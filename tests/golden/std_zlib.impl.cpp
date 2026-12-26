@@ -333,9 +333,9 @@ void objects()
             (bytes) decompress_2, (bytes) flush_3, (bytes) snk_u_5, (::snk::zlib::Compress_*) c,
             (bytes) head, (::snk::zlib::Compress_*) other, (bytes) compress_1, (bytes) tmp_1,
             (bytes) flush_4, (bytes) a, (bytes) compress_2, (bytes) tmp_2, (bytes) flush_5,
-            (bytes) b, (bytes) decompress_3, (bytes) decompress_4, (bytes) words, (bytes) packed,
-            (py::shadow::ErasedWide) held, (Int) wbits, (bytes) compress_3, (bytes) flush_6,
-            (::snk::zlib::Decompress_*) decompressobj_1,
+            (bytes) b, (bytes) decompress_3, (bytes) decompress_4, (str) print_arg0, (bytes) words,
+            (bytes) packed, (py::shadow::ErasedWide) held, (Int) wbits, (bytes) compress_3,
+            (bytes) flush_6, (::snk::zlib::Decompress_*) decompressobj_1,
             (::snk::zlib::Decompress_*) decompressobj_2, (::snk::zlib::Decompress_*) copy_1,
             (py::shadow::ErasedWide) held_2, (bytes) zdict,
             (::snk::zlib::Decompress_*) decompressobj_3, (bytes) decompress_7, (str) value_1,
@@ -413,10 +413,9 @@ void objects()
                 }
             } SNK_EXCEPT_OF(Exception, (::snk::zlib::error, ValueError), err) {
                 // L134: print(type(err).__name__, err)
-                str print_arg0 = py::type_attr_name(py::type_of(err));
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(134);
-                str print_text1 = py::exception_str(err);  SNK_CHECK(134);
-                py::print(print_text1);  SNK_CHECK(134);
+                str print_arg0 = py::type_attr_name(py::type_of(err));  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::text_of_exception(err));
+                        SNK_DROP(print_arg0); SNK_CHECK(134);
             } SNK_END_TRY
         }
     }
@@ -499,7 +498,8 @@ void errors()
     SNK_ROOTS((::snk::zlib::Decompress_*) decompressobj_1,
             (::snk::zlib::Decompress_*) decompressobj_2,
             (::snk::zlib::Decompress_*) decompressobj_3, (::snk::zlib::Compress_*) compressobj_1,
-            (::snk::zlib::Compress_*) compressobj_2, (::snk::zlib::Decompress_*) decompressobj_4);
+            (::snk::zlib::Compress_*) compressobj_2, (::snk::zlib::Decompress_*) decompressobj_4,
+            (str) print_arg1);
 
     for (std::int64_t turn = 0; turn < 17; ) {  SNK_GC_POLL(158);
         const std::int64_t turn_end_1 = py::range_block_end(turn, 17, 1);
@@ -584,10 +584,9 @@ void errors()
                 py::print(turn, "no error");
             } SNK_EXCEPT_OF(Exception, (::snk::zlib::error, ValueError, OverflowError), err) {
                 // L196: print(turn, type(err).__name__, err)
-                str print_arg1 = py::type_attr_name(py::type_of(err));
-                py::print_with(" ", " ", turn, print_arg1);  SNK_CHECK(196);
-                str print_text2 = py::exception_str(err);  SNK_CHECK(196);
-                py::print(print_text2);  SNK_CHECK(196);
+                str print_arg1 = py::type_attr_name(py::type_of(err));  SNK_KEEP(print_arg1);
+                py::print(turn, print_arg1, py::text_of_exception(err));
+                        SNK_DROP(print_arg1); SNK_CHECK(196);
             } SNK_END_TRY
         }
     }

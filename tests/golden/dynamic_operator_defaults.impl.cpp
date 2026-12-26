@@ -194,34 +194,43 @@ void main()
     static constinit const py::dyn::Site site_add_2{"__add__"};
     static constinit const py::dyn::Site site_sub_1{"__sub__"};
     Any o = py::dyn::unbound();  SNK_CHECK(41);
-            SNK_ROOTS(o, (py::shadow::ErasedWide) held, (Money*) _dyn_o_41_4, (Any) tmp_1,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (py::shadow::ErasedWide) held_2, (Any) p);
+            SNK_ROOTS(o, (py::shadow::ErasedWide) held, (Money*) _dyn_o_41_4, (Any) held42,
+                    (Any) held42_2, (Any) held42_3, (Any) held42_4, (Any) held43, (Any) held43_2,
+                    (Any) held43_3, (Any) held43_4, (Any) held43_5, (py::shadow::ErasedWide) held_2,
+                    (Any) p);
     {
         auto&& held = list<Money*>{py::init(py::make<Money>(), 1), py::init(py::make<Coin>(), 2)};
                 SNK_KEEP(held);
         for (Money* _dyn_o_41_4 : held) {  SNK_KEEP(_dyn_o_41_4); SNK_GC_POLL(41);
             o = py::box(_dyn_o_41_4);  SNK_KEEP(o);
             // L42: print(o + 3, o - 3, o * 3, o / 3)
-            Any tmp_1 = py::dyn::add(o, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_CHECK(42);
-            Any tmp_2 = py::dyn::sub(o, py::box(Int(3)));  SNK_KEEP(tmp_2); SNK_CHECK(42);
-            Any tmp_3 = py::dyn::mul(o, py::box(Int(3)));  SNK_KEEP(tmp_3); SNK_CHECK(42);
-            Any tmp_4 = py::dyn::truediv(o, py::box(Int(3)));  SNK_KEEP(tmp_4); SNK_CHECK(42);
-            py::print(tmp_1, tmp_2, tmp_3, tmp_4);  SNK_CHECK(42);
+            Any held42 = py::dyn::add(o, py::box(Int(3)));  SNK_KEEP(held42); SNK_CHECK(42);
+            Any held42_2 = py::dyn::sub(o, py::box(Int(3)));  SNK_KEEP(held42_2); SNK_CHECK(42);
+            Any held42_3 = py::dyn::mul(o, py::box(Int(3)));  SNK_KEEP(held42_3); SNK_CHECK(42);
+            Any held42_4 = py::dyn::truediv(o, py::box(Int(3)));  SNK_KEEP(held42_4); SNK_CHECK(42);
+            py::print_with(" ", " ", held42);  SNK_CHECK(42);
+            py::print_with(" ", " ", held42_2);  SNK_CHECK(42);
+            py::print_with(" ", " ", held42_3);  SNK_CHECK(42);
+            py::print_with(" ", "\n", held42_4);  SNK_CHECK(42);
             // L43: print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(),
             //         o.__truediv__(1, 2, k=3))
-            Any tmp_5 = py::dyn::callmethod(site_add_1, o, {py::box(Int(3))});
-                    SNK_KEEP(tmp_5); SNK_CHECK(43);
-            Any tmp_6 = py::dyn::callmethod(site_add_2, o, {py::box(Int(3)), py::box(Int(4))});
-                    SNK_KEEP(tmp_6); SNK_CHECK(43);
-            Any tmp_7 = py::dyn::run(py::dyn::Op(36), "__add__/more",
-                    {o, py::box(Int(3)), py::box(Int(5))});  SNK_KEEP(tmp_7); SNK_CHECK(43);
-            Any tmp_8 = py::dyn::callmethod(site_sub_1, o, {});  SNK_KEEP(tmp_8); SNK_CHECK(43);
-            Any tmp_9 = py::dyn::run(py::dyn::Op(36), "__truediv__/k",
+            Any held43 = py::dyn::callmethod(site_add_1, o, {py::box(Int(3))});
+                    SNK_KEEP(held43); SNK_CHECK(43);
+            Any held43_2 = py::dyn::callmethod(site_add_2, o, {py::box(Int(3)), py::box(Int(4))});
+                    SNK_KEEP(held43_2); SNK_CHECK(43);
+            Any held43_3 = py::dyn::run(py::dyn::Op(36), "__add__/more",
+                    {o, py::box(Int(3)), py::box(Int(5))});  SNK_KEEP(held43_3); SNK_CHECK(43);
+            Any held43_4 = py::dyn::callmethod(site_sub_1, o, {});
+                    SNK_KEEP(held43_4); SNK_CHECK(43);
+            Any held43_5 = py::dyn::run(py::dyn::Op(36), "__truediv__/k",
                     {o, py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-                    SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(43);
-            py::print(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9);
-                    SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK(43);
+                    SNK_KEEP(held43_5); SNK_DROP(held42, held42_2, held42_3, held42_4);
+                    SNK_CHECK(43);
+            py::print_with(" ", " ", held43);  SNK_DROP(held43); SNK_CHECK(43);
+            py::print_with(" ", " ", held43_2);  SNK_DROP(held43_2); SNK_CHECK(43);
+            py::print_with(" ", " ", held43_3);  SNK_DROP(held43_3); SNK_CHECK(43);
+            py::print_with(" ", " ", held43_4);  SNK_DROP(held43_4); SNK_CHECK(43);
+            py::print_with(" ", "\n", held43_5);  SNK_DROP(held43_5); SNK_CHECK(43);
         }
     }
             SNK_DROP(o);
@@ -230,8 +239,8 @@ void main()
                 py::box(py::init(py::make<Money>(), 3))};  SNK_KEEP(held_2); SNK_GC();
         for (Any p : held_2) {  SNK_KEEP(p); SNK_GC_POLL(44);
             // L45: print(p + 2)
-            Any tmp_10 = py::dyn::add(p, py::box(Int(2)));  SNK_CHECK(45);
-            py::print(tmp_10);  SNK_CHECK(45);
+            Any tmp_1 = py::dyn::add(p, py::box(Int(2)));  SNK_CHECK(45);
+            py::print(tmp_1);  SNK_CHECK(45);
         }
     }
 }

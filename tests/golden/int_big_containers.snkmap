@@ -54,7 +54,7 @@ f 41 220 3 attempt
 243 52 attempt(k, a)
 l 243 244
 247 54 print(k, a, type(e).__name__, e)
-l 246 251
-f 224 256 48 main
-259 57 main()
-f 260 264 1 <module>
+l 246 250
+f 224 255 48 main
+258 57 main()
+f 259 263 1 <module>

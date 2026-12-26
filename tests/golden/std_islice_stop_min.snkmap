@@ -62,13 +62,13 @@ file std_islice_stop_min.impl.cpp std_islice_stop_min.py
 0 18 main()
 29 7 def main() -> None:
 33 8 xs: list[int] = [1, 2, 3]
-36 9 stop: int = -9223372036854775807 - 1
-37 10 try:
-41 11 for x in islice(xs, 0, stop):
-47 12 print(x)
-l 46 50
-l 51 52
-l 38 53
-55 14 print("ValueError", e)
-l 54 58
-f 30 59 7 main
+35 9 stop: int = -9223372036854775807 - 1
+36 10 try:
+40 11 for x in islice(xs, 0, stop):
+46 12 print(x)
+l 45 49
+l 50 51
+l 37 52
+53 14 print("ValueError", e)
+l 53 54
+f 30 55 7 main

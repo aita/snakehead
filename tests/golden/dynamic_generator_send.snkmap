@@ -31,12 +31,12 @@ l 158 159
 164 31 print(v)
 167 32 h = echo()
 169 33 print(h.send(None), next(h))
-172 34 try:
-173 35 next(h)
-l 173 174
-175 37 print("stop", e.value)
-l 175 176
-178 38 print(sum(1 for _ in echo()))
-f 122 187 14 main
-190 41 main()
-f 191 195 1 <module>
+173 34 try:
+174 35 next(h)
+l 174 175
+176 37 print("stop", e.value)
+l 176 177
+179 38 print(sum(1 for _ in echo()))
+f 122 188 14 main
+191 41 main()
+f 192 196 1 <module>

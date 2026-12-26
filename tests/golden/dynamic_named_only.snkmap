@@ -119,17 +119,17 @@ f 181 187 75 last
 229 82 print(rest)
 231 83 t = Tool(2)
 235 84 print(t.n, t.log, count)
-245 85 print(getattr(t, "by_str")("new"), t.log)
-253 86 print(operator.methodcaller("by_caller", 1.5)(t), t.n, t.size)
-265 87 t.size = "large"
-267 88 print(t.size, sorted([1, 3, 2], key=t.key), t.n)
-280 89 print(len(t), t.n, 5 in t, t.log)
-292 90 print(Sub(1).run_hook(), t.run_hook())
-301 91 table = {"h": handler}
-g 308
-309 91 table = {"h": handler}
-314 92 print(table["h"](7), count, hasattr(t, "never"), hasattr(t, "missing"))
-324 94 case Tool(hook=h):
-334 95 print(h())
-f 191 343 1 <module>
-347 4 import operator
+248 85 print(getattr(t, "by_str")("new"), t.log)
+259 86 print(operator.methodcaller("by_caller", 1.5)(t), t.n, t.size)
+273 87 t.size = "large"
+275 88 print(t.size, sorted([1, 3, 2], key=t.key), t.n)
+291 89 print(len(t), t.n, 5 in t, t.log)
+307 90 print(Sub(1).run_hook(), t.run_hook())
+317 91 table = {"h": handler}
+g 324
+325 91 table = {"h": handler}
+331 92 print(table["h"](7), count, hasattr(t, "never"), hasattr(t, "missing"))
+344 94 case Tool(hook=h):
+354 95 print(h())
+f 191 363 1 <module>
+367 4 import operator

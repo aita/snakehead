@@ -382,7 +382,8 @@ SNK_SMALL Any callit(Any o)
 // L142: def keep(k: Keep):
 void keep(Keep* k)
 {
-    SNK_DEF("keep", 142, void);  SNK_ROOTS(k, (str) value_1, (Int) tmp_1, (Any) tmp_2, (str) tmp_3);
+    SNK_DEF("keep", 142, void);
+    SNK_ROOTS(k, (str) value_1, (Int) held146, (Any) held146_2, (str) tmp_1);
 
     for (std::int64_t i = 0; i < 400; i++) {  SNK_GC();
         SNK_WITH(k, 144, Keep*) {
@@ -392,16 +393,18 @@ void keep(Keep* k)
         } SNK_END_WITH  SNK_PASS();
     }
     // L146: print(len(k.seen), k.seen[3])
-    Int tmp_1 = py::dyn::len(k->seen);  SNK_KEEP(tmp_1); SNK_CHECK_GC(146);
-    Any tmp_2 = py::dyn::getitem(k->seen, py::box(Int(3)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(146);
-    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(146);
+    Int held146 = py::dyn::len(k->seen);  SNK_KEEP(held146); SNK_CHECK_GC(146);
+    Any held146_2 = py::dyn::getitem(k->seen, py::box(Int(3)));
+            SNK_KEEP(held146_2); SNK_CHECK_GC(146);
+    py::print_with(" ", " ", held146);  SNK_CHECK_GC(146);
+    py::print_with(" ", "\n", held146_2);  SNK_DROP(held146_2); SNK_CHECK_GC(146);
     SNK_TRY {
         SNK_WITH(k, 148, Keep*) {
         } SNK_END_WITH  SNK_PASS();
     } SNK_EXCEPT(RuntimeError, e) {
         // L151: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(151);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(151);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(151);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(151);
     } SNK_END_TRY
 }
 
@@ -417,7 +420,7 @@ void snk_h_top()
                     (Any) noexc_1, (Any) noexc_2, (Int) fin_1, (list<Int>) comp, (Int) elt,
                     (dynamic_exit::gen*) gen_1, (list<Int>) comp_2, (Int) elt_2,
                     (dynamic_exit::gen*) gen_2, (str) tmp_9, (str) tmp_10, (Any) tmp_11,
-                    (Any) callit_1, (Any) callit_2, (py::shadow::ErasedWide) held_2,
+                    (Any) held85, (Any) held85_2, (py::shadow::ErasedWide) held_2,
                     (Int) _dyn_as_116_16, (py::shadow::ErasedWide) held_3,
                     (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (str) tmp_12,
                     (Keep*) keep_1);
@@ -510,11 +513,15 @@ void snk_h_top()
     py::print(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(78);
 
     // L85: print(callit(W(7)), callit(V("s")))
-    Any callit_1 = dynamic_exit::callit(py::box(py::init(py::make<W>(), py::box(Int(7)))));
-            SNK_KEEP(callit_1); SNK_CHECK_GC(85);
-    Any callit_2 = dynamic_exit::callit(py::box(py::init(py::make<V>(), py::box(str("s")))));
-            SNK_KEEP(callit_2); SNK_CHECK_GC(85);
-    py::print(callit_1, callit_2);  SNK_DROP(callit_1, callit_2); SNK_CHECK_GC(85);
+    Any held85 = dynamic_exit::callit(py::box(py::init(py::make<W>(), py::box(Int(7)))));
+            SNK_KEEP(held85); SNK_CHECK_GC(85);
+
+    Any held85_2 = dynamic_exit::callit(py::box(py::init(py::make<V>(), py::box(str("s")))));
+            SNK_KEEP(held85_2); SNK_CHECK_GC(85);
+
+    py::print_with(" ", " ", held85);  SNK_DROP(held85); SNK_CHECK_GC(85);
+
+    py::print_with(" ", "\n", held85_2);  SNK_DROP(held85_2); SNK_CHECK_GC(85);
 
     {
         auto&& held_2 = mixed_obj.make();  SNK_KEEP(held_2); SNK_GC();

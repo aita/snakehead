@@ -130,15 +130,15 @@ f 290 495 50 every
 721 97 print(xs[bad])
 731 98 xs[bad] = [1, 2, 3]
 l 720 746
-748 100 print("ValueError", e)
-l 747 751
-755 101 try:
-757 102 print(slice(1).indices(-1))
-l 756 763
-765 104 print("ValueError", e)
-l 764 768
-f 499 769 75 main
-772 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""
-776 107 main()
-f 773 777 1 <module>
-781 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""
+747 100 print("ValueError", e)
+l 747 748
+752 101 try:
+754 102 print(slice(1).indices(-1))
+l 753 760
+761 104 print("ValueError", e)
+l 761 762
+f 499 763 75 main
+766 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""
+770 107 main()
+f 767 771 1 <module>
+775 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""

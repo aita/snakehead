@@ -5584,21 +5584,21 @@ file std_tomllib.impl.cpp std_tomllib.py
 l 34 41
 43 26 print("error", e, e.pos, e.lineno, e.colno)
 l 42 50
-52 28 print("ValueError", e)
-l 51 55
-f 28 56 22 run
-59 4 import tomllib
-66 6 DOCS = [
-130 18 PIECES = ["a", "b", ".", "=", " ", "1", "\n", "[", "]", "{", "}", ",", "\"", "'", "\\", "#", "-", "+", ":", "_", "0x", "e", "T",
-167 31 for doc in DOCS:
-176 32 run(doc)
-180 33 state = 7
-181 34 for n in range(300):
-187 35 doc = "a = " if n % 3 == 0 else ""
-191 36 for k in range(n % 13 + 1):
-199 37 state = (state * 1103515245 + 12345) % 2147483648
-203 38 doc += PIECES[(state >> 16) % len(PIECES)]
-213 39 print(repr(doc))
-216 40 run(doc)
-f 60 220 1 <module>
-224 4 import tomllib
+51 28 print("ValueError", e)
+l 51 52
+f 28 53 22 run
+56 4 import tomllib
+63 6 DOCS = [
+127 18 PIECES = ["a", "b", ".", "=", " ", "1", "\n", "[", "]", "{", "}", ",", "\"", "'", "\\", "#", "-", "+", ":", "_", "0x", "e", "T",
+164 31 for doc in DOCS:
+173 32 run(doc)
+177 33 state = 7
+178 34 for n in range(300):
+184 35 doc = "a = " if n % 3 == 0 else ""
+188 36 for k in range(n % 13 + 1):
+196 37 state = (state * 1103515245 + 12345) % 2147483648
+200 38 doc += PIECES[(state >> 16) % len(PIECES)]
+210 39 print(repr(doc))
+213 40 run(doc)
+f 57 217 1 <module>
+221 4 import tomllib

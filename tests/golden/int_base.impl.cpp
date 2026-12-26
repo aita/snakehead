@@ -55,8 +55,7 @@ void main()
                     (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7,
                     (py::shadow::ErasedWide) held_3, (str) s_item_3, (Int) tmp_8, (Int) tmp_9,
                     (Int) tmp_10, (Int) tmp_11, (Int) tmp_12, (Int) tmp_13, (Int) tmp_14,
-                    (Int) tmp_15, (str) print_text1, (py::shadow::ErasedWide) held_4,
-                    (str) s_item_4, (Int) value_1);
+                    (Int) tmp_15, (py::shadow::ErasedWide) held_4, (str) s_item_4, (Int) value_1);
     {
         auto&& held = list<str>{"ff", "FF", "0xff", "0X_1", "1_0", " f "};  SNK_KEEP(held);
         for (str s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
@@ -131,10 +130,7 @@ void main()
         Int parse_3 = int_base::parse("10", 1);  SNK_CHECK(32);
         py::print(parse_3);  SNK_CHECK_GC(32);
     } SNK_EXCEPT(ValueError, e) {
-        // L34: print("value", e)
-        py::print_with(" ", " ", "value");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(34);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(34);
+        py::print("value", py::text_of_exception(e));  SNK_CHECK_GC(34);
     } SNK_END_TRY
     {
         auto&& held_4 = [] {
@@ -164,10 +160,7 @@ void main()
                 }
                 py::print(value_1);  SNK_CHECK(37);
             } SNK_EXCEPT(ValueError, e) {
-                // L39: print("value", e)
-                py::print_with(" ", " ", "value");
-                str print_text1_2 = py::exception_str(e);  SNK_CHECK(39);
-                py::print(print_text1_2);  SNK_CHECK(39);
+                py::print("value", py::text_of_exception(e));  SNK_CHECK(39);
             } SNK_END_TRY
         }
     }

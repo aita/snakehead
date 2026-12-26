@@ -1,0 +1,12 @@
+snakehead-interface 1
+module gc (../../stdlib/gc.py)
+imports 
+def _collect() -> None: may raise KeyboardInterrupt; noalloc
+def _freeze() -> None: may raise Exception; noalloc
+def _unfreeze() -> None: noalloc
+def _frozen() -> int: may allocate
+def collect(generation: int) -> None: may raise ValueError, KeyboardInterrupt; noalloc
+def freeze() -> None: may raise Exception; noalloc
+def unfreeze() -> None: noalloc
+def get_freeze_count() -> int: may allocate
+cpp-interface 025f49da14471d6263f3f32d66696b6e

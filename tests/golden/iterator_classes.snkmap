@@ -175,14 +175,14 @@ l 662 663
 666 85 for x in Broken():
 670 86 print(x)
 l 666 673
-675 88 print("caught", e)
-l 674 678
-679 89 shared: Count = Doubled(2)
-681 90 print([x for x in shared])
-l 687 691
-l 692 693
-f 441 695 60 main
-698 3 import itertools
-702 93 main()
-f 699 703 1 <module>
-707 3 import itertools
+674 88 print("caught", e)
+l 674 675
+676 89 shared: Count = Doubled(2)
+678 90 print([x for x in shared])
+l 684 688
+l 689 690
+f 441 692 60 main
+695 3 import itertools
+699 93 main()
+f 696 700 1 <module>
+704 3 import itertools

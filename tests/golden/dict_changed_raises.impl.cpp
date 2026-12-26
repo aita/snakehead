@@ -162,10 +162,7 @@ void main()
                     dict_changed_raises::comp(dict<Int, Int>{{1, 1}, {2, 2}});  SNK_CHECK(50);
                 }
             } SNK_EXCEPT(RuntimeError, x) {
-                // L52: print(i, x)
-                py::print_with(" ", " ", i);
-                str print_text1 = py::exception_str(x);  SNK_CHECK(52);
-                py::print(print_text1);  SNK_CHECK(52);
+                py::print(i, py::text_of_exception(x));  SNK_CHECK(52);
             } SNK_END_TRY
         }
     }

@@ -316,11 +316,11 @@ l 579 589
 598 118 try:
 600 119 print(k, direct(k, n, 0))
 l 599 603
-605 121 print(k, e)
-l 604 608
-f 563 613 109 main
-616 4 import math
-622 6 BIG = 10**400
-632 124 main()
-f 617 633 1 <module>
-637 4 import math
+604 121 print(k, e)
+l 604 605
+f 563 610 109 main
+613 4 import math
+619 6 BIG = 10**400
+629 124 main()
+f 614 630 1 <module>
+634 4 import math

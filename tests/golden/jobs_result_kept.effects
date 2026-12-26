@@ -1,0 +1,10 @@
+[../../stdlib/gc.py]
+_collect: noraise; noalloc
+collect: may raise ValueError; noalloc
+[jobs_result_kept.py]
+Tally.__init__: noraise; noalloc
+tally: noraise; may allocate: line 14 allocates a str
+label: noraise; may allocate: line 18 allocates a str
+broken: may raise ValueError; noalloc
+churn: may raise ValueError; may allocate: line 28 allocates a list
+main: may raise ValueError, RuntimeError; may allocate: line 35 makes an executor, which allocates

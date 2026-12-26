@@ -333,7 +333,7 @@ void main()
             (Plain*) pl, (Custom*) c, (Int) print_arg1_2, (Derived*) print_arg2_3, (Shape*) shape_1,
             (Polygon*) polygon_1, (list<Shape*>) shapes, (Shape*) item_1, (Shape*) shape_2,
             (Shape*) item_2, (Shape*) polygon_2, (Shape*) shape_3, (Node*) root, (Leaf*) leaf,
-            (Node*) print_arg1_4, (Leaf*) print_arg2_4, (str) value_1);
+            (Node*) print_arg1_4, (Leaf*) print_arg2_4, (str) value_1, (str) print_text1);
 
     py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
     py::stack<Custom> custom_obj;  SNK_KEEP(custom_obj);
@@ -383,9 +383,8 @@ void main()
             0)->eq_(py::init_rooted(derived_obj_1.make(), 1, 0, 0));  SNK_GC();
     Derived* print_arg2_3 = py::init_rooted(derived_obj_2.make(), 1, 2, 3);
             SNK_KEEP(print_arg2_3); SNK_GC();
-    py::print_with(" ", " ", print_arg0, print_arg1_3);  SNK_GC();
-    str print_text2 = print_arg2_3->str_();  SNK_DROP(print_arg2_3); SNK_CHECK(108);
-    py::print(print_text2);  SNK_CHECK_GC(108);
+    py::print(print_arg0, print_arg1_3, py::text_of(print_arg2_3));
+            SNK_DROP(print_arg2_3); SNK_CHECK_GC(108);
     // L109: shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
     Shape* shape_1 = py::init_rooted(py::make<Shape>(), "a", 3);
             SNK_KEEP(shape_1); SNK_CHECK_GC(109);
@@ -422,10 +421,9 @@ void main()
     // L114: print(leaf, leaf.parent, Leaf(3, leaf))
     str value_1 = py::format(print_arg1_4);
             SNK_KEEP(value_1); SNK_DROP(print_arg1_4); SNK_CHECK_GC(114);
-    str print_text1 = value_1;  SNK_DROP(value_1);
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(114);
-    str print_text2_2 = print_arg2_4->str_();  SNK_DROP(print_arg2_4); SNK_CHECK(114);
-    py::print(print_text2_2);  SNK_CHECK_GC(114);
+    str print_text1 = value_1;  SNK_KEEP(print_text1); SNK_DROP(value_1);
+    py::print(print_text1, py::text_of(print_arg2_4));
+            SNK_DROP(print_arg2_4, print_text1); SNK_CHECK_GC(114);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

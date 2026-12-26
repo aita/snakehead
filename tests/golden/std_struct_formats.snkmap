@@ -305,36 +305,36 @@ l 844 845
 1190 439 text = _text(format)
 1192 440 size = _groups(text)[1]
 1195 441 at = _index(offset)
-1196 442 if not -(1 << 63) <= at < 1 << 63:
-1202 443 raise OverflowError("Python int too large to convert to C ssize_t")
-1206 444 b = _held(buffer)
-1208 445 return tuple(_items(text, b, _start(len(b), at, size)))
-1216 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
-1222 455 text = _text(format)
-1224 456 size = _groups(text)[1]
-1227 457 b = _held(buffer)
-1229 458 return _records(text, b, _multiple(len(b), size), size)
-1235 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
-1241 463 text = _text(format)
-1243 464 out = bytearray(_groups(text)[1])
-1248 465 _count("pack", _expected(text), len(values))
-1250 466 _fill(text, out, 0, values)
-1251 467 return bytes(out)
-1257 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-1264 472 text = _text(format)
-1266 473 size = _groups(text)[1]
-1270 474 _count("pack_into", _expected(text), len(values))
-1272 475 index = _index(offset)
-1273 476 if not -(1 << 63) <= index < 1 << 63:
-1279 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
-1285 478 at = _into_start(len(buffer), index, size)
-1286 479 _write_bytes(buffer, at, size, b"")
-1287 480 _fill(text, buffer, at, values)
-1291 115 _AS_INT = 0  # its __index__()
-1294 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-1295 117 _AS_BOOL = 2  # bool() of it, and of any value
-1296 118 _TYPE_NAME = 3  # the name of any value's type
-1301 115 _AS_INT = 0  # its __index__()
+1196 442 if not -sys.maxsize - 1 <= at <= sys.maxsize:
+1199 443 raise OverflowError("Python int too large to convert to C ssize_t")
+1203 444 b = _held(buffer)
+1205 445 return tuple(_items(text, b, _start(len(b), at, size)))
+1213 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+1219 455 text = _text(format)
+1221 456 size = _groups(text)[1]
+1224 457 b = _held(buffer)
+1226 458 return _records(text, b, _multiple(len(b), size), size)
+1232 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
+1238 463 text = _text(format)
+1240 464 out = bytearray(_groups(text)[1])
+1245 465 _count("pack", _expected(text), len(values))
+1247 466 _fill(text, out, 0, values)
+1248 467 return bytes(out)
+1254 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+1261 472 text = _text(format)
+1263 473 size = _groups(text)[1]
+1267 474 _count("pack_into", _expected(text), len(values))
+1269 475 index = _index(offset)
+1270 476 if not -sys.maxsize - 1 <= index <= sys.maxsize:
+1273 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
+1279 478 at = _into_start(len(buffer), index, size)
+1280 479 _write_bytes(buffer, at, size, b"")
+1281 480 _fill(text, buffer, at, values)
+1285 115 _AS_INT = 0  # its __index__()
+1288 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+1289 117 _AS_BOOL = 2  # bool() of it, and of any value
+1290 118 _TYPE_NAME = 3  # the name of any value's type
+1295 115 _AS_INT = 0  # its __index__()
 file std_struct_formats.cppm std_struct_formats.py
 file std_struct_formats.impl.cpp std_struct_formats.py
 29 12 def anys(x: Any) -> str:
@@ -346,49 +346,49 @@ file std_struct_formats.impl.cpp std_struct_formats.py
 f 30 46 12 anys
 49 20 def main() -> None:
 54 21 data = struct.pack("<4sii", b"PWAD", 3, -12)
-84 22 print(data, len(data))
-86 23 magic, count, at = struct.unpack("<4sii", data)
-98 24 print(magic, count + 1, at)
-100 25 print(HEADER.unpack_from(data, 0), HEADER.size, HEADER.format)
-115 26 m, n, o = HEADER.unpack(data)
-127 27 print(m == b"PWAD", n, o)
-128 28 buf = bytearray(20)
-130 29 HEADER.pack_into(buf, 4, b"ab", 1, 2)
-162 30 print(buf)
-164 31 struct.pack_into("<h", buf, 0, -2)
-180 32 print(buf, struct.unpack_from("<h", buf))
-196 33 for a, b in struct.iter_unpack(FMT, bytes([1, 0, 2, 3, 0, 4])):
-247 34 print(a + b)
-l 244 250
-l 251 252
-254 35 print(unpack_from(">Hf", pack(">Hf", 7, 1.5)))
-274 36 (x,) = struct.unpack("?", b"\x02")
-283 37 print(x, struct.unpack("<d", struct.pack("<d", 3))[0] + 1)
-295 38 try:
-297 39 struct.unpack("<I", b"abc")
-l 296 304
-306 41 print("error", e)
-l 305 309
-310 42 try:
-312 43 pack("<B", 256)
-l 311 319
-321 45 print("error", e)
-l 320 324
-326 46 print(Struct("<q").pack(2**62), anys(b"ab"), anys(bytearray(3)), anys(1))
-f 50 341 20 main
-344 52 def at_top() -> None:
-351 53 print(HEADER.unpack(b"WAD!12345678"), struct.unpack(FMT, b"abc"))
-f 345 372 52 at_top
-375 4 import struct
-391 8 HEADER = struct.Struct("<4sii")
-397 9 FMT = "<" + "HB"
-399 49 main()
-401 57 at_top()
-403 58 PAIR = Struct(FMT)
-410 59 print(PAIR.pack(1, 2), HEADER.unpack(b"WAD!12345678"))
-434 60 for h, b in PAIR.iter_unpack(b"abcdef"):
-490 61 print(h, b)
-l 482 495
-l 496 497
-f 376 498 1 <module>
-502 4 import struct
+83 22 print(data, len(data))
+85 23 magic, count, at = struct.unpack("<4sii", data)
+97 24 print(magic, count + 1, at)
+99 25 print(HEADER.unpack_from(data, 0), HEADER.size, HEADER.format)
+114 26 m, n, o = HEADER.unpack(data)
+126 27 print(m == b"PWAD", n, o)
+127 28 buf = bytearray(20)
+129 29 HEADER.pack_into(buf, 4, b"ab", 1, 2)
+161 30 print(buf)
+163 31 struct.pack_into("<h", buf, 0, -2)
+179 32 print(buf, struct.unpack_from("<h", buf))
+195 33 for a, b in struct.iter_unpack(FMT, bytes([1, 0, 2, 3, 0, 4])):
+246 34 print(a + b)
+l 243 249
+l 250 251
+253 35 print(unpack_from(">Hf", pack(">Hf", 7, 1.5)))
+273 36 (x,) = struct.unpack("?", b"\x02")
+282 37 print(x, struct.unpack("<d", struct.pack("<d", 3))[0] + 1)
+294 38 try:
+296 39 struct.unpack("<I", b"abc")
+l 295 303
+304 41 print("error", e)
+l 304 305
+306 42 try:
+308 43 pack("<B", 256)
+l 307 315
+316 45 print("error", e)
+l 316 317
+319 46 print(Struct("<q").pack(2**62), anys(b"ab"), anys(bytearray(3)), anys(1))
+f 50 334 20 main
+337 52 def at_top() -> None:
+344 53 print(HEADER.unpack(b"WAD!12345678"), struct.unpack(FMT, b"abc"))
+f 338 365 52 at_top
+368 4 import struct
+384 8 HEADER = struct.Struct("<4sii")
+390 9 FMT = "<" + "HB"
+392 49 main()
+394 57 at_top()
+396 58 PAIR = Struct(FMT)
+403 59 print(PAIR.pack(1, 2), HEADER.unpack(b"WAD!12345678"))
+427 60 for h, b in PAIR.iter_unpack(b"abcdef"):
+483 61 print(h, b)
+l 475 488
+l 489 490
+f 369 491 1 <module>
+495 4 import struct

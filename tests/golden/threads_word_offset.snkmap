@@ -207,15 +207,15 @@ file struct_.impl.cpp ../../stdlib/struct.py
 467 439 text = _text(format)
 469 440 size = _groups(text)[1]
 472 441 at = _index(offset)
-473 442 if not -(1 << 63) <= at < 1 << 63:
-479 443 raise OverflowError("Python int too large to convert to C ssize_t")
-483 444 b = _held(buffer)
-485 445 return tuple(_items(text, b, _start(len(b), at, size)))
-491 115 _AS_INT = 0  # its __index__()
-494 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-495 117 _AS_BOOL = 2  # bool() of it, and of any value
-496 118 _TYPE_NAME = 3  # the name of any value's type
-501 115 _AS_INT = 0  # its __index__()
+473 442 if not -sys.maxsize - 1 <= at <= sys.maxsize:
+476 443 raise OverflowError("Python int too large to convert to C ssize_t")
+480 444 b = _held(buffer)
+482 445 return tuple(_items(text, b, _start(len(b), at, size)))
+488 115 _AS_INT = 0  # its __index__()
+491 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+492 117 _AS_BOOL = 2  # bool() of it, and of any value
+493 118 _TYPE_NAME = 3  # the name of any value's type
+498 115 _AS_INT = 0  # its __index__()
 file threads_word_offset.cppm threads_word_offset.py
 31 13 def change() -> None:
 40 19 def change_top() -> None:

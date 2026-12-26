@@ -529,10 +529,7 @@ void main()
                     } SNK_EXCEPT(StopIteration) {
                         py::print(how, k, "stop");  SNK_CHECK(89);
                     } SNK_EXCEPT(RuntimeError, e) {
-                        // L91: print(how, k, "runtime", e)
-                        py::print_with(" ", " ", how, k, "runtime");  SNK_CHECK(91);
-                        str print_text3 = py::exception_str(e);  SNK_CHECK(91);
-                        py::print(print_text3);  SNK_CHECK(91);
+                        py::print(how, k, "runtime", py::text_of_exception(e));  SNK_CHECK(91);
                     } SNK_EXCEPT(KeyError) {
                         py::print(how, k, "key");  SNK_CHECK(93);
                     } SNK_END_GUARD  SNK_DROP(hs); SNK_PASS();

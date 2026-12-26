@@ -42,19 +42,19 @@ l 193 195
 l 201 204
 206 47 with Manager("keep"):
 l 199 207
-209 50 print("outside", e)
-l 208 212
-213 51 with Quiet():
-216 52 print(1)
-l 215 217
-219 51 with Quiet():
-221 53 for n in numbers():
-224 54 print(n)
-l 223 227
-l 228 229
-230 55 g = numbers()
-233 56 print(next(g))
-235 57 g.close()
-f 176 236 41 main
-239 60 main()
-f 240 244 1 <module>
+208 50 print("outside", e)
+l 208 209
+210 51 with Quiet():
+213 52 print(1)
+l 212 214
+216 51 with Quiet():
+218 53 for n in numbers():
+221 54 print(n)
+l 220 224
+l 225 226
+227 55 g = numbers()
+230 56 print(next(g))
+232 57 g.close()
+f 176 233 41 main
+236 60 main()
+f 237 241 1 <module>

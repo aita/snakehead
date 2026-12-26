@@ -31,7 +31,7 @@ SNK_SMALL void set_e(Any x)
 // L22: def show():
 void show()
 {
-    SNK_DEF("show", 22, void);  SNK_ROOTS((str) print_text1);
+    SNK_DEF("show", 22, void);
 
     SNK_TRY {
         // L24: print("still", e)
@@ -39,10 +39,7 @@ void show()
                 "name 'e' is not defined"), 24);  SNK_GC();
         py::print("still", dynamic_except_as_global::e);  SNK_CHECK_GC(24);
     } SNK_EXCEPT(NameError, n) {
-        // L26: print("gone", n)
-        py::print_with(" ", " ", "gone");  SNK_GC();
-        str print_text1 = py::exception_str(n);  SNK_KEEP(print_text1); SNK_CHECK_GC(26);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(26);
+        py::print("gone", py::text_of_exception(n));  SNK_CHECK_GC(26);
     } SNK_END_TRY
 }
 

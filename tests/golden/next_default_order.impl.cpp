@@ -106,7 +106,8 @@ Int lambda_closure_0::operator()(Int x)
 // L24: def mx(xs: list[int], fs: list[float], ss: list[str]) -> None:
 void mx(list<Int> xs, list<double> fs, list<str> ss)
 {
-    SNK_DEF("mx", 24, void);  SNK_ROOTS(xs, fs, ss, (Int) max_of_comp, (Int) max_of_comp_2);
+    SNK_DEF("mx", 24, void);
+    SNK_ROOTS(xs, fs, ss, (Int) max_of_comp, (Int) max_of_comp_2, (str) print_arg1);
 
     for (std::int64_t k = 0; k < 8; ) {  SNK_GC_POLL(25);
         const std::int64_t k_end_1 = py::range_block_end(k, 8, 1);
@@ -175,10 +176,9 @@ void mx(list<Int> xs, list<double> fs, list<str> ss)
                 }
             } SNK_EXCEPT_OF(Exception, (ValueError, IndexError), e) {
                 // L36: print(k, type(e).__name__, e)
-                str print_arg1 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", k, print_arg1);  SNK_CHECK(36);
-                str print_text2 = py::exception_str(e);  SNK_CHECK(36);
-                py::print(print_text2);  SNK_CHECK(36);
+                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+                py::print(k, print_arg1, py::text_of_exception(e));
+                        SNK_DROP(print_arg1); SNK_CHECK(36);
             } SNK_END_TRY
         }
     }

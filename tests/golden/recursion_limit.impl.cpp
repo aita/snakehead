@@ -60,7 +60,7 @@ void lowered(Int n)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) bad, (Int) snk_u, (str) print_text1_2,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) bad, (str) print_arg0, (Int) snk_u,
             (Int) snk_u_1);
 
     py::print(py::sys::getrecursionlimit());  SNK_CHECK_GC(22);
@@ -72,10 +72,9 @@ void main()
                 py::sys::setrecursionlimit(bad);  SNK_CHECK(25);
             } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
                 // L27: print(type(e).__name__, e)
-                str print_arg0 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(27);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(27);
-                py::print(print_text1);  SNK_CHECK(27);
+                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::text_of_exception(e));
+                        SNK_DROP(print_arg0); SNK_CHECK(27);
             } SNK_END_TRY
         }
     }
@@ -90,10 +89,7 @@ void main()
         Int down_2 = recursion_limit::down(110);  SNK_CHECK(32);
         py::print(down_2);  SNK_CHECK_GC(32);
     } SNK_EXCEPT(RecursionError, e) {
-        // L34: print("RecursionError", e)
-        py::print_with(" ", " ", "RecursionError");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(34);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(34);
+        py::print("RecursionError", py::text_of_exception(e));  SNK_CHECK_GC(34);
     } SNK_END_TRY
     py::sys::setrecursionlimit(5000);  SNK_CHECK_GC(35);
     // L36: print(sys.getrecursionlimit(), down(150))

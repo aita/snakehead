@@ -67,10 +67,9 @@ void main()
                     (bytearray) part_struct_out_2, (bytes) part_struct_struct_9,
                     (bytes) part_struct_buffer_8, (py::shadow::ErasedWide) held_4,
                     (bytearray) part_struct_out_3, (bytes) part_struct_struct_12,
-                    (bytes) part_struct_buffer_10, (str) print_text1, (bytearray) part_struct_out_4,
-                    (str) print_text1_2, (bytearray) part_struct_out_5,
-                    (bytes) part_struct_struct_15, (str) anys_1, (bytearray) tmp_16, (str) anys_2,
-                    (str) anys_3);
+                    (bytes) part_struct_buffer_10, (bytearray) part_struct_out_4,
+                    (bytearray) part_struct_out_5, (bytes) part_struct_struct_15, (str) anys_1,
+                    (bytearray) tmp_16, (str) anys_2, (str) anys_3);
     bytearray part_struct_out = bytearray::of_count(12);
             SNK_KEEP(part_struct_out); SNK_CHECK_GC(21);
     py::structs::write_bytes(part_struct_out, 0, 4, py::bytes_literal<"PWAD">());  SNK_GC();
@@ -302,10 +301,7 @@ void main()
                 std::tuple<Int>{py::structs::read_uint(part_struct_buffer_10, part_struct_at_10, 4,
                 true)};  SNK_DROP(part_struct_buffer_10);
     } SNK_EXCEPT(::snk::struct_::error, e) {
-        // L41: print("error", e)
-        py::print_with(" ", " ", "error");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(41);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(41);
+        py::print("error", py::text_of_exception(e));  SNK_CHECK_GC(41);
     } SNK_END_TRY
     SNK_TRY {
         // L43: pack("<B", 256)
@@ -317,10 +313,7 @@ void main()
         bytes part_struct_struct_14 = bytes::of_view(part_struct_out_4);
                 SNK_DROP(part_struct_out_4); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
-        // L45: print("error", e)
-        py::print_with(" ", " ", "error");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(45);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(45);
+        py::print("error", py::text_of_exception(e));  SNK_CHECK_GC(45);
     } SNK_END_TRY
     // L46: print(Struct("<q").pack(2**62), anys(b"ab"), anys(bytearray(3)), anys(1))
     std::int64_t part_struct_value1_3 = std::int64_t{4611686018427387904};

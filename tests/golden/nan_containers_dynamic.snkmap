@@ -113,68 +113,68 @@ g 52
 123 41 try:
 125 42 print(d[n])
 l 124 128
-130 44 print("KeyError", e)
-l 129 133
-134 45 d[n] = 4
-135 46 del d[n]
-137 47 print(d, n in d.keys(), (n, 1) in d.items(), n in {1: n}.values())
-141 48 t = {(n, 1): "a"}
-143 49 t[n, 1] = "b"
-144 50 print(t, (n, 1) in t, (n, 2) in t)
-f 81 146 34 dicts
-149 53 def sets(n):
-157 54 s = {n, 1.0}
-162 55 s.add(n)
-164 56 print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
-179 57 s.remove(n)
-180 58 s.discard(n)
-182 59 print(s, n in s, len(frozenset([n, n, 1.0])), n in frozenset([n]))
-191 60 try:
-192 61 s.remove(n)
-l 192 193
+129 44 print("KeyError", e)
+l 129 130
+131 45 d[n] = 4
+132 46 del d[n]
+134 47 print(d, n in d.keys(), (n, 1) in d.items(), n in {1: n}.values())
+138 48 t = {(n, 1): "a"}
+140 49 t[n, 1] = "b"
+141 50 print(t, (n, 1) in t, (n, 2) in t)
+f 81 143 34 dicts
+146 53 def sets(n):
+154 54 s = {n, 1.0}
+159 55 s.add(n)
+161 56 print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
+180 57 s.remove(n)
+181 58 s.discard(n)
+183 59 print(s, n in s, len(frozenset([n, n, 1.0])), n in frozenset([n]))
+192 60 try:
+193 61 s.remove(n)
+l 193 194
 195 63 print("KeyError", e)
-l 194 198
-f 150 199 53 sets
-202 66 def lists(n):
-223 67 xs = [1.0, n, 2.0, n]
-228 68 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
-236 69 xs.remove(n)
-238 70 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
-245 71 ts = [(n, 1), (2.0, 2)]
-250 72 print((n, 1) in ts, ts.index((n, 1)), ts.count((n, 1)), (n, 2) in ts, ts == [(n, 1), (2.0, 2)])
-269 73 print((n, 1) == (n, 1), (n, 1) != (n, 1), ((n,), 1) == ((n,), 1), Vec(n, 1) == Vec(n, 1))
-281 74 v = (n, 1.0)
-283 75 print(n in v, v == (n, 1.0), v.index(n), v.count(n))
-288 76 os = [None, n]
-289 77 us = ["a", n]
-291 78 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
-302 79 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
-311 80 print(n == n, n != n, Box(n) == Box(n))
-f 203 318 66 lists
-321 83 def main() -> None:
-328 84 n = float("nan")
-329 85 dicts(n)
-330 86 sets(n)
-331 87 lists(n)
-332 88 half(n)
-333 89 half(n)
-334 90 pair(n, 1)
-335 91 pair(n, 1)
-336 92 pair(n, 2)
-338 93 print(calls, half.cache_info(), pair.cache_info())
-344 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
-f 322 357 83 main
-360 5 from functools import cache, lru_cache
-365 0 
-368 9 class Vec(NamedTuple):
-372 19 calls: list[str] = []
-375 22 @lru_cache(maxsize=2)
-g 384
-385 22 @lru_cache(maxsize=2)
-390 28 @cache
-g 396
-397 28 @cache
-f 361 401 1 <module>
-405 5 from functools import cache, lru_cache
-424 83 def main() -> None:
-429 98 main()
+l 195 196
+f 147 197 53 sets
+200 66 def lists(n):
+221 67 xs = [1.0, n, 2.0, n]
+226 68 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
+237 69 xs.remove(n)
+239 70 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
+248 71 ts = [(n, 1), (2.0, 2)]
+253 72 print((n, 1) in ts, ts.index((n, 1)), ts.count((n, 1)), (n, 2) in ts, ts == [(n, 1), (2.0, 2)])
+274 73 print((n, 1) == (n, 1), (n, 1) != (n, 1), ((n,), 1) == ((n,), 1), Vec(n, 1) == Vec(n, 1))
+286 74 v = (n, 1.0)
+288 75 print(n in v, v == (n, 1.0), v.index(n), v.count(n))
+296 76 os = [None, n]
+297 77 us = ["a", n]
+299 78 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
+310 79 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
+320 80 print(n == n, n != n, Box(n) == Box(n))
+f 201 327 66 lists
+330 83 def main() -> None:
+338 84 n = float("nan")
+339 85 dicts(n)
+340 86 sets(n)
+341 87 lists(n)
+342 88 half(n)
+343 89 half(n)
+344 90 pair(n, 1)
+345 91 pair(n, 1)
+346 92 pair(n, 2)
+348 93 print(calls, half.cache_info(), pair.cache_info())
+357 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
+f 331 370 83 main
+373 5 from functools import cache, lru_cache
+378 0 
+381 9 class Vec(NamedTuple):
+385 19 calls: list[str] = []
+388 22 @lru_cache(maxsize=2)
+g 397
+398 22 @lru_cache(maxsize=2)
+403 28 @cache
+g 409
+410 28 @cache
+f 374 414 1 <module>
+418 5 from functools import cache, lru_cache
+437 83 def main() -> None:
+442 98 main()

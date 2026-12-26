@@ -2697,57 +2697,57 @@ f 492 704 102 files
 731 136 os.close(r)
 l 731 732
 735 138 print(e.errno == errno.EBADF, e)
-l 733 740
-749 139 with open(Named("fd.bin"), "wb") as f:
-762 140 fd = f.fileno()
-763 141 os.write(fd, b"0123456789")
-765 142 print(os.lseek(fd, 0, os.SEEK_CUR), os.lseek(fd, 2, os.SEEK_SET))
-769 143 os.ftruncate(fd, 5)
-770 144 os.fsync(fd)
-773 145 with open(os.dup(fd), "wb") as g:
-787 146 print(g.fileno() != fd, g.write(b"AB"))
-l 784 792
-l 760 793
-796 147 with open(Named("fd.bin"), "rb") as h:
-810 148 print(h.read())
-l 807 812
-f 708 813 129 descriptors
-816 151 def environment() -> None:
-824 152 os.environ["SNAKEHEAD_TEST"] = "valué"
-828 153 print(os.environ["SNAKEHEAD_TEST"], os.getenv("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ, os.environ.get("SNAKEHEAD_NONE"))
-837 154 print(os.getenv("SNAKEHEAD_NONE", "default"), os.path.expandvars("$SNAKEHEAD_TEST/${SNAKEHEAD_TEST}x/$SNAKEHEAD_NONE/$"))
-847 155 print(os.environ.pop("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ, os.environ.setdefault("SNAKEHEAD_TWO", "2"))
-854 156 del os.environ["SNAKEHEAD_TWO"]
-855 157 try:
-857 158 print(os.environ["SNAKEHEAD_TWO"])
-l 856 860
-862 160 print("KeyError", e)
-l 861 865
-868 161 print(len(os.environ) > 0, all(isinstance(k, str) for k in os.environ), os.getpid() > 0, os.getppid() > 0)
-f 817 880 151 environment
-883 164 def name_of(entry: os.DirEntry[str]) -> str:
-885 165 return entry.name
-889 168 def main() -> None:
-895 169 os.makedirs("build", exist_ok=True)
-897 170 clear(ROOT)
-898 171 directories()
-899 172 walking()
-900 173 files()
-901 174 descriptors()
-902 175 environment()
-903 176 here = os.getcwd()
-904 177 os.chdir(ROOT)
-907 178 print(os.path.basename(os.getcwd()), os.path.exists("one.txt"))
-915 179 os.chdir(here)
-919 180 print(len(os.urandom(300)), os.strerror(errno.ENOENT), os.cpu_count() is not None, os.name in ("posix", "nt"), len(os.linesep))
-929 181 print(repr(os.fspath(Named("x")).replace(os.sep, "/")), os.curdir, os.pardir, os.extsep)
-936 182 clear(ROOT)
-938 183 print(os.path.exists(ROOT))
-f 890 942 168 main
-945 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
-951 3 import errno
-952 4 import os
-954 7 ROOT = "build/os_files.tmp"
-956 186 main()
-f 946 957 1 <module>
-961 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
+l 733 738
+747 139 with open(Named("fd.bin"), "wb") as f:
+760 140 fd = f.fileno()
+761 141 os.write(fd, b"0123456789")
+763 142 print(os.lseek(fd, 0, os.SEEK_CUR), os.lseek(fd, 2, os.SEEK_SET))
+767 143 os.ftruncate(fd, 5)
+768 144 os.fsync(fd)
+771 145 with open(os.dup(fd), "wb") as g:
+785 146 print(g.fileno() != fd, g.write(b"AB"))
+l 782 790
+l 758 791
+794 147 with open(Named("fd.bin"), "rb") as h:
+808 148 print(h.read())
+l 805 810
+f 708 811 129 descriptors
+814 151 def environment() -> None:
+822 152 os.environ["SNAKEHEAD_TEST"] = "valué"
+826 153 print(os.environ["SNAKEHEAD_TEST"], os.getenv("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ, os.environ.get("SNAKEHEAD_NONE"))
+835 154 print(os.getenv("SNAKEHEAD_NONE", "default"), os.path.expandvars("$SNAKEHEAD_TEST/${SNAKEHEAD_TEST}x/$SNAKEHEAD_NONE/$"))
+845 155 print(os.environ.pop("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ, os.environ.setdefault("SNAKEHEAD_TWO", "2"))
+852 156 del os.environ["SNAKEHEAD_TWO"]
+853 157 try:
+855 158 print(os.environ["SNAKEHEAD_TWO"])
+l 854 858
+859 160 print("KeyError", e)
+l 859 860
+863 161 print(len(os.environ) > 0, all(isinstance(k, str) for k in os.environ), os.getpid() > 0, os.getppid() > 0)
+f 815 875 151 environment
+878 164 def name_of(entry: os.DirEntry[str]) -> str:
+880 165 return entry.name
+884 168 def main() -> None:
+890 169 os.makedirs("build", exist_ok=True)
+892 170 clear(ROOT)
+893 171 directories()
+894 172 walking()
+895 173 files()
+896 174 descriptors()
+897 175 environment()
+898 176 here = os.getcwd()
+899 177 os.chdir(ROOT)
+902 178 print(os.path.basename(os.getcwd()), os.path.exists("one.txt"))
+910 179 os.chdir(here)
+914 180 print(len(os.urandom(300)), os.strerror(errno.ENOENT), os.cpu_count() is not None, os.name in ("posix", "nt"), len(os.linesep))
+924 181 print(repr(os.fspath(Named("x")).replace(os.sep, "/")), os.curdir, os.pardir, os.extsep)
+931 182 clear(ROOT)
+933 183 print(os.path.exists(ROOT))
+f 885 937 168 main
+940 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
+946 3 import errno
+947 4 import os
+949 7 ROOT = "build/os_files.tmp"
+951 186 main()
+f 941 952 1 <module>
+956 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""

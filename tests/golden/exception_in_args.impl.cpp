@@ -35,8 +35,8 @@ SNK_SMALL str A::repr_()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) print_arg0, (str) print_arg1, (str) print_text2, (str) tmp_1, (str) tmp_2,
-            (str) print_arg0_2, (KeyError*) print_arg1_2, (str) print_arg2, (str) print_text1);
+    SNK_ROOTS((str) print_arg0, (str) print_arg1, (str) tmp_1, (str) tmp_2, (str) print_arg0_2,
+            (KeyError*) print_arg1_2, (str) print_arg2, (str) print_text1);
 
     exception_in_args::e = py::stored_global<A*>(py::exception_with<A>(py::box(str("x"))));
             SNK_GC();
@@ -47,11 +47,8 @@ void snk_h_top()
             SNK_KEEP(print_arg0); SNK_CHECK_GC(15);
     str print_arg1 = py::exception_own_repr(exception_in_args::b);
             SNK_KEEP(print_arg1); SNK_CHECK_GC(15);
-    py::print_with(" ", " ", print_arg0, print_arg1);
+    py::print(print_arg0, print_arg1, py::own_text_of_exception(exception_in_args::b));
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(15);
-    str print_text2 = py::exception_own_str(exception_in_args::b);
-            SNK_KEEP(print_text2); SNK_CHECK_GC(15);
-    py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(15);
     exception_in_args::c = py::stored_global<B*>(
             py::exception_with<B>(py::box(exception_in_args::e), py::box(Int(1))));  SNK_GC();
     // L17: print(str(c), repr(c))

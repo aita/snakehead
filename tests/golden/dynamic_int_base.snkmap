@@ -1,0 +1,25 @@
+snakehead-sourcemap 1
+file dynamic_int_base.cppm dynamic_int_base.py
+27 16 class Two:
+g 65
+66 16 class Two:
+file dynamic_int_base.impl.cpp dynamic_int_base.py
+25 17 def __index__(self):
+27 18 return 2
+31 3 def number(s, b):
+36 4 return int(s, b)
+f 32 44 3 number
+47 0 
+59 7 print(number("ff", 16), number("0b11", 0), int(number("7", 8)), number(b"12", 5), number(" -1_0 ", 10))
+86 8 print(number("z" * 30, 36))
+89 9 for a in ((5, 10), ("z", 10), ("1", 99), ("1", "a"), ("1", 1), (None, 10), ("", 10)):
+101 10 try:
+103 11 number(*a)
+g 109
+110 11 number(*a)
+l 102 117
+119 13 print(type(e).__name__, e)
+l 118 122
+128 21 print(number("101", Two()))
+f 48 131 1 <module>
+135 0 

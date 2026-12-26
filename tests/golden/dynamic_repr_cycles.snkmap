@@ -17,19 +17,19 @@ file dynamic_repr_cycles.impl.cpp dynamic_repr_cycles.py
 61 15 d = {"a": 1}
 63 16 d["d"] = d
 65 17 print(d, ValueError(d))
-71 18 t = (1, xs)
-72 19 xs.append(t)
-73 20 print(t)
-74 21 print(xs)
-76 22 print(repr(ValueError(t)))
-80 23 print(str(ValueError(X("a"))))
-84 24 return b
-f 32 85 7 f
-88 27 f(1)
-94 28 e = f(2)
-96 29 c = ValueError("in")
-98 30 for i in range(150):
-101 31 c = ValueError(c)
-105 32 print(repr(c), str(c))
-f 89 108 1 <module>
-112 27 f(1)
+69 18 t = (1, xs)
+70 19 xs.append(t)
+71 20 print(t)
+72 21 print(xs)
+74 22 print(repr(ValueError(t)))
+78 23 print(str(ValueError(X("a"))))
+82 24 return b
+f 32 83 7 f
+86 27 f(1)
+92 28 e = f(2)
+94 29 c = ValueError("in")
+96 30 for i in range(150):
+99 31 c = ValueError(c)
+103 32 print(repr(c), str(c))
+f 87 106 1 <module>
+110 27 f(1)

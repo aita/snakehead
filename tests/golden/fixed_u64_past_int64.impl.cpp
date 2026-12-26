@@ -129,20 +129,14 @@ void main()
                 SNK_REQUIRE(py::item_u64(d, x, item_4), 34);
                 py::print(item_4);  SNK_CHECK(34);
             } SNK_EXCEPT(KeyError, e) {
-                // L36: print("KeyError", e)
-                py::print_with(" ", " ", "KeyError");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(36);
-                py::print(print_text1);  SNK_CHECK(36);
+                py::print("KeyError", py::text_of_exception(e));  SNK_CHECK(36);
             } SNK_END_TRY
             SNK_TRY {
                 // L38: print(big.index(x))
                 Int tmp_2 = py::index_u64(big, x);  SNK_CHECK(38);
                 py::print(tmp_2);  SNK_CHECK(38);
             } SNK_EXCEPT(ValueError, e) {
-                // L40: print("ValueError", e)
-                py::print_with(" ", " ", "ValueError");
-                str print_text1_2 = py::exception_str(e);  SNK_CHECK(40);
-                py::print(print_text1_2);  SNK_CHECK(40);
+                py::print("ValueError", py::text_of_exception(e));  SNK_CHECK(40);
             } SNK_END_TRY
         }
     }

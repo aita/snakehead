@@ -3456,11 +3456,25 @@ bool function_attr(Word v, std::string_view name, Word* out)
     return true;
 }
 
+Word gen_throw(GenObj* g, BaseException* e);
+void gen_close(GenObj* g);
 // an exception's own attributes (snakehead::dyn::exception_attr)
 bool exception_attr(Word v, std::string_view name, Word* out)
 {
     snakehead::Any r;
-    if (any_kind(v) != A_OBJ || !is_instance(v.p, &BaseException::descriptor) || !snakehead::dyn::exception_attr(v.p, name, r))
+    if (any_kind(v) != A_OBJ || !is_instance(v.p, &BaseException::descriptor))
+        return false;
+    if (name == "add_note") {
+        *out = new_native_bound(v, name);
+        return true;
+    }
+    if (name == "__notes__") {
+        if (static_cast<BaseException*>(v.p)->notes_ == nullptr)
+            return false;
+        *out = notes_of(static_cast<BaseException*>(v.p));
+        return true;
+    }
+    if (!snakehead::dyn::exception_attr(v.p, name, r))
         return false;
     *out = from_any(r);
     return true;
@@ -4609,6 +4623,13 @@ bool namedtuple_method(const VClass* c, Word* args, std::uint32_t n, std::string
 }
 
 // args[0].name(args[1]...), the last arguments by the keywords kws
+Word add_note_of(Word e, Word note)
+{
+    if (any_kind(note) != A_OBJ || note.p->type != &StrObject::gc_type)
+        return throw_text<TypeError>("add_note() argument must be str, not " + std::string(any_type_name(note))), Word();
+    return snakehead::exception_add_note(static_cast<BaseException*>(e.p), as_str(note)), wp(nullptr);
+}
+
 Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const Names& kws)
 {
     SNAKEHEAD_VM_DEFER(foreign(args[0]), defer(DOp::CallMethod, with_names(name, kws), args, n))
@@ -4648,6 +4669,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return dyn_call(f, args, n, 1, kws);
         else if (Word out; c->namedtuple && namedtuple_method(c, args, n, name, kws, &out))
             return out;
+        else if (name == "add_note" && n == 2 && is_instance(v.p, &BaseException::descriptor))
+            return add_note_of(v, args[1]);
         else
             return no_method(v, name), Word();
         if (raised())
@@ -5085,17 +5108,31 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
     if (is_gen(v) && (name == "send" || name == "throw" || name == "close")) {
         if (name == "send" && n == 2)
             return gen_send(static_cast<GenObj*>(static_cast<Object*>(v.p)), args[1]);
-        return throw_text<TypeError>(std::string(name) + "() of a generator by dynamic code is not supported yet"), Word();
+        auto* const g = static_cast<GenObj*>(static_cast<Object*>(v.p));
+        if (name == "close" && n == 1)
+            return gen_close(g), Word();
+        if (name == "throw" && n == 2) {
+            const Word e = args[1];
+            if (is_typebox(e))   // (a class written in the call is made an exception by the compiler)
+                return throw_text<TypeError>("throw() of a class that is a value is not supported in dynamic code yet: give it an exception"), Word();
+            if (any_kind(e) != A_OBJ || !is_instance(e.p, &BaseException::descriptor))
+                return throw_text<TypeError>("exceptions must be classes or instances deriving from BaseException, not " + std::string(any_type_name(e))), Word();
+            return gen_throw(g, static_cast<BaseException*>(e.p));
+        }
+        return throw_text<TypeError>(std::string(name) + "() of a generator with these arguments by dynamic code is not supported yet"), Word();
     }
+    if (name == "add_note" && n == 2 && any_kind(v) == A_OBJ && is_instance(v.p, &BaseException::descriptor))
+        return add_note_of(v, args[1]);
     return no_method(v, name), Word();
 }
 
 // The next value of generator g, boxed by what it yields: false when it finished or raised (pending). It runs in a
 // nested dispatch loop, as call_function runs a function.
 Word execute(int stop);
+bool unwind(int stop);
 // g's next value; false at its end, *out then what it returned, an Any (None once it had ended before)
-// (`sent`: what g.send() passes)
-bool gen_next(GenObj* g, Word* out, const Word* sent = nullptr)
+// (`sent`: what g.send() passes; `thrown`: raised where it is suspended, by g.throw() and g.close())
+bool gen_next(GenObj* g, Word* out, const Word* sent = nullptr, BaseException* thrown = nullptr)
 {
     if (g->state == G_FINISHED) {
         out->u = 0;
@@ -5120,6 +5157,15 @@ bool gen_next(GenObj* g, Word* out, const Word* sent = nullptr)
     gen_resumed(g);
     const int stop = nframes;
     frames[nframes++] = Frame{g->fn, g->fn->code + g->pc, base, 0, M_NEXT, g};
+    if (thrown != nullptr) {   // (as RESUME does: at its YIELD, with what it handles there as the context)
+        frames[nframes - 1].ip--;
+        BaseException* const h = ctx().handling;
+        ctx().handling = g->exc;
+        snakehead::raise(thrown);
+        ctx().handling = h;
+        if (!unwind(stop))
+            return false;
+    }
     const Word v = execute(stop);
     if (raised())
         return false;
@@ -5168,6 +5214,34 @@ Word gen_send(GenObj* g, Word v)
     if (gen_next(g, &out, &v))
         return out;
     return raised() ? Word() : (gen_ended(out), Word());
+}
+
+// g.throw(e)
+Word gen_throw(GenObj* g, BaseException* e)
+{
+    if (g->state == G_CREATED || g->state == G_FINISHED) {   // e with no context of the caller's
+        finish_gen(g);
+        BaseException* const h = ctx().handling;
+        ctx().handling = nullptr;
+        snakehead::raise(e);
+        ctx().handling = h;
+        return Word();
+    }
+    Word out;
+    if (gen_next(g, &out, nullptr, e))
+        return out;
+    return raised() ? Word() : (gen_ended(out), Word());
+}
+// g.close()
+void gen_close(GenObj* g)
+{
+    if (g->state == G_CREATED || g->state == G_FINISHED)
+        return finish_gen(g);
+    Word out;
+    if (gen_next(g, &out, nullptr, make<GeneratorExit>()))
+        return throw_text<RuntimeError>("generator ignored GeneratorExit");
+    if (snakehead::raised_is<GeneratorExit>())
+        snakehead::take_raised();
 }
 
 // for x in v of dynamic code: a DynIter, which RESUME steps (vm.cpp): a list walked by index
@@ -6206,6 +6280,23 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
     if (name == "declined") {   // `return NotImplemented` of a method whose result is a bool
         snakehead::dyn::declined = true;
         return wi(0);
+    }
+    if (name == "to_raise" || name == "to_cause") {   // raise x, and from x: an exception (of a class, one made of it), or None for a cause
+        if (name == "to_cause" && any_kind(x[0]) == A_NONE)
+            return x[0];
+        const Word e = is_typebox(x[0]) ? dyn_call_any(x, 1, no_names) : x[0];
+        if (raised())
+            return Word();
+        if (any_kind(e) != A_OBJ || !is_instance(e.p, &BaseException::descriptor))
+            return throw_text<TypeError>(name == "to_cause" ? "exception causes must derive from BaseException" : "exceptions must derive from BaseException"), Word();
+        return e;
+    }
+    if (name == "digits_of") {   // int(x, base)'s x: its text
+        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &StrObject::gc_type)
+            return x[0];
+        if (any_kind(x[0]) != A_OBJ || !is_bytes_like(x[0].p))
+            return throw_text<TypeError>("int() can't convert non-string with explicit base"), Word();
+        return of_str(str(bview(x[0]).view()));
     }
     if (name == "float_result") {   // what a __float__ returns: (self, the value)
         if (any_kind(x[1]) != A_FLOAT)
