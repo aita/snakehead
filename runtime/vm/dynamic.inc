@@ -392,6 +392,8 @@ DynIter* new_dyniter_of(VClass& c, const char* name, Word src, DynIterKind kind,
 
 // a range's length, as CPython computes it
 std::uint64_t range_len(const DynIter* r) { return snakehead::dyn::range_count(r->index, r->stop, r->step); }
+// Whether a list can hold what it still gives, as far as that is known: false, with the error pending
+bool left_fits(const DynIter* it) { return it->kind != DI_RANGE || snakehead::dyn::range_fits(range_len(it)); }
 
 Word new_native_bound(Word self, std::string_view name)
 {
@@ -4606,6 +4608,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "extend" && n == 2 && kws.empty() && (is_dyniter(args[1]) || is_gen(args[1]) || script_class(args[1]) != nullptr)) {
             const auto* f = static_cast<const FieldListW*>(v.p);
             auto* it = static_cast<DynIter*>(dyn_iter(args[1], true).p);   // each value appended as it comes
+            if (raised() || !left_fits(it))
+                return Word();
             for (Word x; !raised() && dyn_step(it, &x);)
                 if (const Word made = item_for(f, x); !raised())
                     list_append(f->of, made);
@@ -4823,7 +4827,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "extend" && n == 2) {
             if (is_dyniter(args[1]) || is_gen(args[1]) || script_class(args[1]) != nullptr) {   // each value appended as it comes
                 auto* it = static_cast<DynIter*>(dyn_iter(args[1], true).p);
-                if (raised())
+                if (raised() || !left_fits(it))
                     return Word();
                 for (Word x; dyn_step(it, &x);)
                     l.append(x);
@@ -5419,7 +5423,7 @@ Word dyn_aslist(Word v)
     }
     if (is_gen(v) || is_dyniter(v) || is_range(v) || has_method(v, "__iter__") || has_method(v, "__getitem__")) {   // drained
         auto* it = static_cast<DynIter*>(dyn_iter(v, true).p);
-        if (raised())
+        if (raised() || !left_fits(it))
             return Word();
         list<Word> out;
         Word x;

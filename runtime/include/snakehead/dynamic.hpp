@@ -110,6 +110,12 @@ SNAKEHEAD_RAISES inline std::int64_t range_len_of(std::uint64_t n)
     (void)detail::value_fits(range_size(n), size);
     return size;
 }
+// Whether a list can hold a range's n values: more are the errors CPython gives before it makes the first (SPEC.md 4.3).
+// False: one is pending
+inline bool range_fits(std::uint64_t n)
+{
+    return n <= max_request / 8 || ((void)range_len_of(n), raised() || (raise_kind(FaultKind::MemoryError, ""), false), false);
+}
 
 // a op b of two values they know (false otherwise: an operand is the engine's). Raises
 // CPython's error where CPython raises one (1 + "a", 1 / 0).
