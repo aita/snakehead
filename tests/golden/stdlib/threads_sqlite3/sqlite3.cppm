@@ -202,8 +202,9 @@ constexpr std::int64_t threadsafety = 3;
 struct Warning : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L368: class Error(Exception):
@@ -212,6 +213,7 @@ struct Error : Exception {
     static const py::Descriptor descriptor;
     Int sqlite_errorcode{};
     str sqlite_errorname{};
+    Any dyn_attrs_{};
 
     // L369: def __init__(self, message: str = "") -> None:
     SNK_SMALL void init_(str message = "");
@@ -733,7 +735,8 @@ void snk_h_init();
 
 // the names of class Warning for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::ClassTable snk_dyn_Warning_{&Warning::descriptor, nullptr, 0, nullptr, 0,
-        nullptr, 0, nullptr, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Warning*>(o)->dyn_attrs_; },
+        nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Warning>())); }, "Warning", 0, nullptr,
         0, &py::dyn::clone_object<Warning>};
@@ -754,7 +757,8 @@ inline const py::dyn::Field snk_dyn_Error_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Error_init_[] = {{"message", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, snk_dyn_Error_fields_, 2,
-        nullptr, 0, nullptr, 0, nullptr, snk_dyn_Error_init_, 1,
+        nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Error*>(o)->dyn_attrs_;
+        }, snk_dyn_Error_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("") : py::dyn::to_str(a[0]));
         if (py::raised()) return Any();

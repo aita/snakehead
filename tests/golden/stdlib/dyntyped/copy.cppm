@@ -94,8 +94,9 @@ export namespace snk::copy {
 struct Error : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 inline Any error{};
@@ -178,7 +179,7 @@ void snk_h_init();
 
 // the names of class Error for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, nullptr, nullptr, 0,
+        0, [](Object* o) -> Any* { return &static_cast<Error*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Error>())); }, "Error", 0, nullptr, 0,
         &py::dyn::clone_object<Error>};

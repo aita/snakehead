@@ -311,7 +311,10 @@ const py::Descriptor snk_u_OuterZpNum::descriptor{"Outer.Num", &::snk::_enum::In
         py::Kind::Class, 0, py::object_offset_of<snk_u_OuterZpNum>, 2,
         py::ancestors<::snk::_enum::Enum, ::snk::_enum::IntEnum>};
 
-void snk_u_OuterZpError::trace_fields(py::Tracer&) const {}
+void snk_u_OuterZpError::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType snk_u_OuterZpError::gc_type{sizeof(snk_u_OuterZpError),
         &py::trace_object<snk_u_OuterZpError>, nullptr, false, 0, &snk_u_OuterZpError::descriptor};

@@ -650,7 +650,7 @@ instead, converted at the call ("The host API and the project file").
 - A value of a member's type (or of a subclass of a member) is stored as that member; a union
   of some of the members converts to a larger one.
 - `isinstance(x, T)` with a member `T`, and `x is None` / `x is not None`, test which member it
-  holds. For a local they narrow it, as mypy does: in an `if` and its `else`, in a `while`, after
+  holds. For a local they narrow it, as mypy does: in an `if` and its `else`, in a `while` and after one that no `break` leaves, after
   `and`, after `or` (where the earlier operands were false: `x is None or x.n > 0`), and after
   an `if` whose body returns, raises, breaks or continues. Narrowed to one
   member, the local reads as that member; narrowed to several, it is still the union, and later
@@ -660,7 +660,7 @@ instead, converted at the call ("The host API and the project file").
   function is not believed alone, since what it says is how the value is read. Where the body of a module's function is one `return` of the test for
   just that type (`isinstance(x, T)`, `x is None`, an `or` of them), the call is that test. Otherwise the call is followed by the test, and where
   the two differ it raises `TypeError` (`is_short() gave False for a value of its TypeIs[str]`). A call that narrows nothing
-  (`b = is_short(x)`) is a call of a function that gives a bool. Dynamic code is narrowed only by a body that is the test. `T` is
+  (`b = is_short(x)`) is a call of a function that gives a bool. Dynamic code is narrowed only by a body that is the test, unless its program compiles as typed code alone (then it has typed code's rules). `T` is
   what `isinstance` can show: a class, an Enum, a built-in type, None, `list[Any]`, `dict[str, Any]` or a union of them;
   `TypeIs[list[str]]` is refused, since no test shows it.
   Not yet: a function defined in another, and a function given as a value, whose result is a bool there; an `object` tested for an Enum.
@@ -766,6 +766,7 @@ instead, converted at the call ("The host API and the project file").
   (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an
   `int | str`. A field so narrowed is checked again there: another member by then is a TypeError
   (`field 'v' of 'Box': expected int | str, got NoneType`).
+- `isinstance(x, A)` of a union whose members lie below `A` (`Dog | Cat | None`, asked for `Animal`) holds of each of those, and narrows to them.
 - `isinstance(x, (A, B))` tests each type and narrows to those members. A str, a bytes or a
   bytearray in the tuple that is no member of the union, beside one that is, is never held (a body
   checked for `T = str` may ask `isinstance(x, (str, bytes))` of a `T | Callable[...]`).

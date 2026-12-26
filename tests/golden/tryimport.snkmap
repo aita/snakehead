@@ -330,15 +330,15 @@ file json._scan.impl.cpp ../../../stdlib/json/_scan.py
 891 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
 file json.decoder.cppm ../../../stdlib/json/decoder.py
 48 29 class JSONDecodeError(ValueError):
-90 284 class JSONDecoder:
-g 237
-238 284 class JSONDecoder:
-g 247
-248 284 class JSONDecoder:
-g 251
-252 284 class JSONDecoder:
-g 254
-255 284 class JSONDecoder:
+91 284 class JSONDecoder:
+g 239
+240 284 class JSONDecoder:
+g 249
+250 284 class JSONDecoder:
+g 253
+254 284 class JSONDecoder:
+g 256
+257 284 class JSONDecoder:
 file json.decoder.impl.cpp ../../../stdlib/json/decoder.py
 37 40 def __init__(self, msg: str, doc: str, pos: int) -> None:
 42 41 lineno: int = doc[:pos].count("\n") + 1

@@ -70,8 +70,9 @@ struct snk_u_OuterZpNum : ::snk::_enum::IntEnum {
 struct snk_u_OuterZpError : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L9: class Outer:
@@ -276,7 +277,9 @@ inline const bool snk_dyn_snk_u_OuterZpNum_registered_ =
 
 // the names of class Outer.Error for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpError_{&snk_u_OuterZpError::descriptor,
-        nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
+        nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<snk_u_OuterZpError*>(o)->dyn_attrs_; }, nullptr,
+        0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<snk_u_OuterZpError>())); },
         "Outer.Error", 0, nullptr, 0, &py::dyn::clone_object<snk_u_OuterZpError>};

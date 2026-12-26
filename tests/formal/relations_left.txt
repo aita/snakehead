@@ -1,9 +1,9 @@
-# indexes: 3405 of 4037; 3156 of 3811; 1497 of 1650
+# indexes: 3419 of 4051; 3170 of 3825; 1511 of 1664
 # divisors: 185 of 186; 131 of 132; 75 of 75
 # shift counts: 457 of 459; 320 of 320; 88 of 96
 # pop()s: 140 of 168; 139 of 167; 79 of 83
-# bounds: 29436 of 30933; none claimed; none claimed
-# programs with threads, not checked: 105 of 1498; 105 of 1486; 91 of 1353
+# bounds: 29446 of 30945; none claimed; none claimed
+# programs with threads, not checked: 106 of 1506; 106 of 1494; 92 of 1360
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -33,6 +33,7 @@ tests/cases/assignment_expr_suspend.py:
 tests/cases/assignment_expr_top.py:
 tests/cases/assignment_expr_uses.py:
 tests/cases/attr_narrowing.py:
+tests/cases/aug_mult_wide.py:
 tests/cases/aug_narrowed_container.py:
 tests/cases/aug_reflected.py:
 tests/cases/aug_stores_back.py:
@@ -692,6 +693,15 @@ tests/cases/features_structural.py:
 tests/cases/features_text_bytes.py:
 tests/cases/field_aug_stores.py:
 tests/cases/field_count_test.py:
+tests/cases/field_counters.py:
+  uses: bound 0 to
+tests/cases/field_counters_dynamic.py:
+tests/cases/field_ranges.py:
+  main: bound 0 to
+tests/cases/field_ranges_by_name.py:
+tests/cases/field_ranges_computed_name.py:
+tests/cases/field_ranges_threads.py:
+  a program with threads, not checked
 tests/cases/filter_none_generator.py:
 tests/cases/finally_bare_raise.py:
 tests/cases/finally_inner_loop.py:
@@ -876,6 +886,7 @@ tests/cases/int_big_conversions.py:
 tests/cases/int_bit_count.py:
 tests/cases/int_bits.py:
 tests/cases/int_comparisons.py:
+tests/cases/int_constant_computed.py:
 tests/cases/int_constants.py:
 tests/cases/int_constants_long.py:
 tests/cases/int_eager.py:
