@@ -259,7 +259,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | is -> [ C.s (C.ExprS (C.Call (C.Arrow (C.Id "this", "fields_order_.mark_each"),
                                         [ C.Braced (None, List.map (fun i -> C.Id (string_of_int i)) is) ]))) ])
       | _ -> [] in
-    split pre (above @ C.s (C.ExprS call) :: (if bm.mraises <> [] then [ check_stmt fx sx ] else []))
+    (* (the one @dataclass generates raises what its __post_init__ does) *)
+    let raises = bm.mraises <> [] || (match Semantic.Effects.base_init_runs bm with Some r -> r.mraises <> [] | None -> false) in
+    split pre (above @ C.s (C.ExprS call) :: (if raises then [ check_stmt fx sx ] else []))
   | Pass | SuperInit -> []
   | AugLocal (({ vmaybe = true; vglobal = Some md; _ } as v), _, _) when !init_of <> Some md && not !flag_tested ->
     (* a module variable the top may leave unassigned: its flag tested before the operand runs *)

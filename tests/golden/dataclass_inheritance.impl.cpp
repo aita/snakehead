@@ -199,7 +199,7 @@ SNK_SMALL void Custom::init_(str name, Int depth)
 {
     SNK_DEF("__init__", 62, void);
 
-    Polygon::init_(name, 5, "blue");
+    Polygon::init_(name, 5, "blue");  SNK_CHECK(63);
     py::set_field(this, &Custom::depth, &Custom::fields_set_, 0) = py::stored<Int>(this, depth);
 }
 
