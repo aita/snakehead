@@ -11,7 +11,24 @@ module W = Ast_walk
 
 let kept = "_snk_kept" and documented = "_snk_documented"
 
+(* @show.register on a def whose first parameter has a hint, show under functools.singledispatch: @show.register(hint) *)
+let registered_by_hint (body : A.stmt list) =
+  let is_single (d : A.expr) = match d.desc with A.Name "singledispatch" | A.Attribute (_, "singledispatch") -> true | _ -> false in
+  let generic = List.filter_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f when List.exists is_single f.decorators -> Some f.fname | _ -> None) body in
+  if generic = [] then body
+  else List.map (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef ({ fargs; _ } as f) ->
+        let hint = match fargs.posonlyargs @ fargs.args with { A.annotation = Some a; _ } :: _ -> Some a | _ -> None in
+        let decorator (d : A.expr) = match d.desc, hint with
+          | A.Attribute ({ desc = A.Name n; _ }, "register"), Some a when List.mem n generic -> { d with desc = A.Call (d, [ a ], []) }
+          | _ -> d in
+        { s with s = A.FunctionDef { f with decorators = List.map decorator f.decorators } }
+      | _ -> s) body
+
+let hinted (m : A.module_) : A.module_ = { A.body = registered_by_hint m.body }   (* (before a loaded module's hints are left out) *)
+
 let module_ (m : A.module_) : A.module_ =
+  let m = hinted m in
   let reads_doc = ref false and used = ref [] in
   let use n = if not (List.mem n !used) then used := n :: !used in
   List.iter (fun s -> ignore (Ctxmgr.map_stmt (fun (e : A.expr) ->

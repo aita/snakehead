@@ -51,6 +51,9 @@ let names = [
   (("_dyn_functools", "_lru_cache_wrapper"),
    ("",
     "_hits _maxsize _misses _results _typed"));
+  (("_dyn_functools", "singledispatch"),
+   ("",
+    "_found"));
   (("_dyn_itertools", "chain"),
    ("",
     "_items"));
