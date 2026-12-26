@@ -13474,15 +13474,19 @@ and check_assert fs loc (test : A.expr) (msg : A.expr option) =
   let one s = [ mk_stmt s loc ] in
   (* a failed assert is an error (AssertionError); the message is made only then *)
   let c = check_cond fs test in
-  let m = Option.map (fun (m : A.expr) ->
+  let fail = match msg with
+    | Some { desc = A.Constant (A.Str _) | A.JoinedStr _; _ } | None ->
+      [ mk_stmt (ExprStmt (call_builtin AssertFail TNone loc (List.map (check_expr fs) (Option.to_list msg)))) loc ]
+    | Some m when dynamic_now () ->   (* the exception's argument, whatever it is *)
+      check_block fs [ { A.s = A.Raise (Some (a_call (Hidden.builtin "AssertionError") [ m ] m.loc), None); sloc = loc } ]
+    | Some m ->
       let x = check_expr fs m in
       if x.ty <> TStr then error m.loc "an assert message must be a str yet";
-      x) msg in
-  let fail = mk_stmt (ExprStmt (call_builtin AssertFail TNone loc (Option.to_list m))) loc in
+      [ mk_stmt (ExprStmt (call_builtin AssertFail TNone loc [ x ])) loc ] in
   (* a failed assert does not go on: the rest of the block sees what it narrows (SPEC.md 4.3) *)
   let then_n, _ = narrowings fs c in
   fs.narrowed <- then_n @ fs.narrowed;
-  one (If (mk (Not c) TBool c.loc, [ fail ], []))
+  one (If (mk (Not c) TBool c.loc, fail, []))
 
 (* del xs[a:b] and del xs[a:b:c] *)
 and del_slice fs loc (v : A.expr) lo hi st =
