@@ -1018,6 +1018,9 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
         if (!keywords({"tabsize"}))
             return true;
         const Any* tab = argument(0, "tabsize");
+        // (a C int, as CPython reads it)
+        if (tab != nullptr && is_intlike(*tab) && (int_val(*tab) > INT32_MAX || int_val(*tab) < INT32_MIN))
+            return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C int"), true;
         const Int size = tab == nullptr ? Int(8) : number(*tab);
         if (raised())
             return true;
