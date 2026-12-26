@@ -226,6 +226,7 @@ SNAKEHEAD_INLINE bool by_way(T& out, Call call)
 // A big Int's value as a machine integer; a fatal error for one past 64 bits, which the code that
 // may meet one asks for first (value_fits, index_fits, count_fits, below).
 SNAKEHEAD_COLD std::int64_t big_to_i64(bigint::word w);
+[[noreturn]] SNAKEHEAD_COLD void counted_out(const char* field);   // a counter past the small ints (counted, below): a fatal error
 bool big_to_float(bigint::word w, double& out);   // as to_float() below
 // a << n, n not negative, and a / b, b not 0: their OverflowErrors pending.
 bigint::word big_lshift(bigint::word a, bigint::word n);
@@ -656,6 +657,16 @@ template <unsigned M> SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int mod(Int a, Int b)
     return r;
 }
 }  // namespace own
+
+// n + by, a counter's next value: a field into which the program stores constants, and which it changes by constants
+// alone, is held as a small int without a proof that it stays one (docs/design/program-ranges.md), so the program stops
+// where it would not. By is a constant of the program, of at most 256.
+SNAKEHEAD_INLINE std::int64_t counted(std::int64_t n, std::int64_t by, const char* field)
+{
+    if (by >= 0 ? n > bigint::small_max - by : n < bigint::small_min - by) [[unlikely]]
+        detail::counted_out(field);
+    return n + by;
+}
 
 // + - * of two machine integers whose result may leave 64 bits but not 128 (I2 proved that:
 // docs/design/integers.md section 3): in 64 bits with an overflow test, and in 128 only where that

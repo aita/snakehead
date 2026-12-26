@@ -28,13 +28,16 @@ from syntax.pyast import (
     Call,
     ClassDef,
     Compare,
+    Comprehension,
     Constant,
     Dict,
+    DictComp,
     Expr,
     ExprDesc,
     ExprStmt,
     For,
     FunctionDef,
+    GeneratorExp,
     Handler,
     If,
     Import,
@@ -43,10 +46,12 @@ from syntax.pyast import (
     Keyword,
     Lambda,
     List,
+    ListComp,
     Loc,
     Name,
     Return,
     Set,
+    SetComp,
     Simple,
     SourceError,
     Starred,
@@ -102,6 +107,7 @@ BIND_KEYWORD = "<bind>"
 DELEGATE_NAME = "_dyn_delegate"  # its delegate_, for a `yield from`
 FROM_NAME = "<yield from>"
 VARS_NAME = "_dyn_vars_of"  # vars(x) and x.__dict__: stdlib/_dyn_vars.py's object_dict
+VARS_SORTED_NAME = "_dyn_vars_to_sort"
 OMITTED = "$omitted"  # stands in the def for a default that is held in a variable
 
 
@@ -113,6 +119,20 @@ def class_attr(cname: str, name: str) -> str:
     """The module variable of a class's attribute (class C: x = 1), which the VM finds by the object's class and its
     bases, so that a subclass's own value is read."""
     return made(CLASS_ATTR, [cname, name])
+
+
+def class_scope(x: Expr) -> list[Loc]:
+    """The places of the names that a value in a class body reads in the class's own scope: not those in a function, nor
+    in a comprehension but in what its first `for` goes over, which see the module's."""
+    match x.e:
+        case Name():
+            return [x.loc]
+        case Lambda(a, _):
+            return [l for d in a.defaults + [d for d in a.kw_defaults if d is not None] for l in class_scope(d)]
+        case ListComp(_, gs) | SetComp(_, gs) | GeneratorExp(_, gs) | DictComp(_, _, gs):
+            return class_scope(gs[0].iter) if len(gs) > 0 else []
+        case _:
+            return [l for y in children(x) for l in class_scope(y)]
 
 
 class At:
@@ -425,6 +445,7 @@ class EnumClass:
     def __init__(self, name: str, has_init: bool) -> None:
         self.name = name
         self.has_init = has_init
+        self.scope: list[Loc] = []
         self.members: list[tuple[str, Expr, Loc]] = []
         self.seen: Names = {}
 
@@ -483,7 +504,7 @@ class EnumClass:
     def value(self, x: Expr) -> Expr:
         m = At(x.loc)
         match x.e:
-            case Name(n) if n in self.seen:  # a member named in the body: its value
+            case Name(n) if n in self.seen and x.loc in self.scope:  # a member named in the body: its value
                 return m.attribute(m.name(class_attr(self.name, n)), "_value_")
             case Call(Expr(e=Name("auto") | Attribute(Expr(e=Name()), "auto")), [], []):
                 return m.call(m.attribute(m.name(self.name), "_auto_"), [m.name(class_attr(self.name, MEMBERS))])
@@ -491,6 +512,7 @@ class EnumClass:
                 return x
 
     def made(self, n: str, given: Expr, loc: Loc) -> list[Stmt]:
+        self.scope = class_scope(given)
         v = Mapper(self.value).expr(given)
         if n in self.seen:
             what = f"'{n}' already defined as a member of {self.name} (CPython raises TypeError)"
@@ -597,6 +619,74 @@ def special_def(loc: Loc, n: str) -> Stmt | None:
 # -- built-in functions as values ----------------------------------------------------------------------------------------
 
 
+def named_vars(x: Expr) -> Expr | None:
+    match x.e:
+        case Call(Expr(e=Name(n)) as f, args, []) if n == VARS_NAME:
+            return Expr(Call(name_expr(VARS_SORTED_NAME, f.loc), args, []), x.loc)
+        case _:
+            return None
+
+
+def over_vars(x: Expr) -> Expr | None:
+    match x.e:
+        case Call(Expr(e=Attribute(o, "keys" | "items" as n)) as f, [], []):
+            held = named_vars(o)
+            return None if held is None else Expr(Call(Expr(Attribute(held, n), f.loc), [], []), x.loc)
+        case _:
+            return named_vars(x)
+
+
+def runs_nothing(x: Expr) -> bool:
+    match x.e:
+        case Name() | Constant():
+            return True
+        case Tuple(xs):
+            return all(runs_nothing(y) for y in xs)
+        case _:
+            return False
+
+
+def flat_names(t: Expr) -> bool:
+    match t.e:
+        case Tuple(xs):
+            return all(isinstance(x.e, Name) for x in xs)
+        case _:
+            return isinstance(t.e, Name)
+
+
+def first_name(x: Expr) -> str | None:
+    match x.e:
+        case Name(n):
+            return n
+        case Tuple(xs) if len(xs) > 0:
+            return first_name(xs[0])
+        case _:
+            return None
+
+
+def sorted_items(x: Expr, g: Comprehension) -> Comprehension | None:
+    n = first_name(x)
+    # (no more: what an item runs, it runs in their order)
+    if n is None or n != first_name(g.target) or not runs_nothing(x) or not flat_names(g.target) or len(g.ifs) > 0:
+        return None
+    held = over_vars(g.iter)
+    return None if held is None else Comprehension(g.target, held, [])
+
+
+def vars_to_sort(a: Expr) -> Expr | None:
+    """What sorted() is given alone, where it goes over the names of an object's attributes, or tuples that begin with
+    them: their order does not show, as no two are equal."""
+    match a.e:
+        case GeneratorExp(x, [g]):
+            of = sorted_items(x, g)
+            return None if of is None else Expr(GeneratorExp(x, [of]), a.loc)
+        case ListComp(x, [g]):
+            of = sorted_items(x, g)
+            return None if of is None else Expr(ListComp(x, [of]), a.loc)
+        case _:
+            return over_vars(a)
+
+
 class BuiltIns:
     """`f = max` as `f = _dyn_builtins.max_`: not where one is called, nor a name the module binds anywhere."""
 
@@ -607,6 +697,7 @@ class BuiltIns:
         self.bound = self.names.times
         self.std = std
         self.vars = False
+        self.sorts = False
         self.used = 0
         self.binds = False
         self.delegates = False
@@ -619,6 +710,11 @@ class BuiltIns:
             # (an expression's parts come first: a callee goes back to what it was)
             case Call(Expr(e=Attribute(Expr(e=Name(m)), n)) as f, args, kws) if m == BUILT_INS_MODULE:
                 self.used -= 1
+                if n == "sorted_" and len(args) == 1 and len(kws) == 0:
+                    alone = vars_to_sort(args[0])
+                    if alone is not None:
+                        self.sorts = True
+                        return Expr(Call(name_expr("sorted", f.loc), [alone], []), x.loc)
                 return Expr(Call(name_expr(n[:-1], f.loc), args, kws), x.loc)
             # super().m(*args) binds its arguments with the module's bind_, which the call names in a keyword of its own
             case Call(Expr(e=Attribute(Expr(e=Call(Expr(e=Name("super")))), _)) as f, args, kws) if (
@@ -651,7 +747,10 @@ class BuiltIns:
         if self.binds:
             out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("bind_", BIND_NAME, NO_LOC)], 0), NO_LOC))
         if self.vars:
-            out.append(Stmt(ImportFrom("_dyn_vars", [Alias("object_dict", VARS_NAME, NO_LOC)], 0), NO_LOC))
+            names = [Alias("object_dict", VARS_NAME, NO_LOC)]
+            if self.sorts:
+                names.append(Alias("attributes_to_sort", VARS_SORTED_NAME, NO_LOC))
+            out.append(Stmt(ImportFrom("_dyn_vars", names, 0), NO_LOC))
         if self.delegates:
             out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("delegate_", DELEGATE_NAME, NO_LOC)], 0), NO_LOC))
         return out
@@ -800,7 +899,8 @@ class Defaults:
                     self.needs_field = True
                     m = At(d.loc)
                     var = default_var(path, c.name, x)
-                    before.append(m.assign(var, d))
+                    # (of the field's type, so that every object gets one value, made once)
+                    before.append(m.assign(var, d) if c.type_params else Stmt(AnnAssign(m.name(var), ann, d, True), d.loc))
                     factory = m.e(Lambda(Arguments([], [], None, [], [], None, []), m.name(var)))
                     made_by = m.e(Call(m.name("field"), [], [Keyword("default_factory", factory, d.loc)]))
                     body.append(Stmt(AnnAssign(t, ann, made_by, simple), s.loc))

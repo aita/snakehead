@@ -52,8 +52,8 @@ export namespace snk::dict_key_hashes {
 struct Log : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int hashes{};
-    Int eqs{};
+    std::int64_t hashes{};
+    std::int64_t eqs{};
     std::int64_t fail_at{};
 
     // L6: def __init__(self) -> None:

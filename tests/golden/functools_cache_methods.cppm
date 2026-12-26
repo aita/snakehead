@@ -78,7 +78,7 @@ struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int k{};
-    Int runs{};
+    std::int64_t runs{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 

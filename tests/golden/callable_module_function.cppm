@@ -9,6 +9,7 @@
 // a dataclass field default, a bound method in an attribute, a generic function.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -60,7 +61,7 @@ struct Opts : Object {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L34: def __init__(self) -> None:
     SNK_SMALL void init_();

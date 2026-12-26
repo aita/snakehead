@@ -60,27 +60,27 @@ f 195 234 51 nums
 242 63 raise ValueError(l)
 f 238 243 62 fail
 246 66 t = T()
-258 67 print(",".join(t.ss), "".join(t.ss[1:]), "-".join(t.ss + ["c"]))
-263 68 print("abc".startswith(tuple(t.ss)))
-271 69 nums(t.xs)
-275 70 use(t.ss, 1)
-279 71 use(t.fs, 1)
-283 72 use(t.cs, 1)
-286 73 try:
-288 74 print(t.xs[9])
-l 287 291
-293 76 print(e)
-l 292 295
-296 77 try:
-297 78 t.xs[9] = 1
-l 297 298
-300 80 print(e)
-l 299 302
-303 81 t.cs.append(C(5))
-304 82 try:
-306 83 fail(t.cs)
-l 305 309
-311 85 print(e, repr(e))
-l 310 314
-f 247 315 1 <module>
-319 66 t = T()
+259 67 print(",".join(t.ss), "".join(t.ss[1:]), "-".join(t.ss + ["c"]))
+264 68 print("abc".startswith(tuple(t.ss)))
+273 69 nums(t.xs)
+277 70 use(t.ss, 1)
+281 71 use(t.fs, 1)
+285 72 use(t.cs, 1)
+288 73 try:
+290 74 print(t.xs[9])
+l 289 293
+295 76 print(e)
+l 294 297
+298 77 try:
+299 78 t.xs[9] = 1
+l 299 300
+302 80 print(e)
+l 301 304
+305 81 t.cs.append(C(5))
+306 82 try:
+308 83 fail(t.cs)
+l 307 311
+313 85 print(e, repr(e))
+l 312 316
+f 247 317 1 <module>
+321 66 t = T()

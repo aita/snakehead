@@ -1,0 +1,13 @@
+NameError name 'X' is not defined
+NameError name 'X' is not defined
+AttributeError module 'dyna' has no attribute 'X' (
+name 'X' is not defined
+NameError name 'X' is not defined
+NameError name 'X' is not defined
+AttributeError module 'dynb' has no attribute 'X' (
+name 'X' is not defined
+NameError name 'X' is not defined
+NameError name 'X' is not defined
+AttributeError module 'dync' has no attribute 'X' (
+name 'X' is not defined
+5 ['a'] s 6

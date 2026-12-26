@@ -42,6 +42,17 @@ const char* op_symbol(Op op);
 // type(a).__name__
 const char* type_name(const Any& a);
 std::string tp_name(const Any& a);   // (with its module where CPython has it: datetime.date)
+// CPython's words for `del o[key]` of an object of this type that has no items to delete: a sequence is asked by an
+// int key, as a place in it, and any other object by its key
+inline const char* no_item_deletion(std::string_view type, bool int_key)
+{
+    if (type.starts_with("datetime."))
+        int_key = false;
+    for (const std::string_view other : {"NoneType", "int", "float", "bool", "function", "method", "builtin_function_or_method", "generator"})
+        if (type == other)
+            int_key = false;
+    return int_key ? "doesn't support item deletion" : "does not support item deletion";
+}
 // None, bool, int, float or str: a value these operations know
 bool known(const Any& a);
 
@@ -189,6 +200,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_str_method(const Any& self, std::string_
 // whether CPython's type of a (a built-in one) has the attribute: hasattr()'s answer, which
 // attribute_error tells from an attribute that is not built here yet
 bool builtin_attribute(const Any& a, std::string_view name);
+// v.name, which v has not here: noted (snakehead test) where CPython's object, class, function or module has it
+void note_absent(const Any& v, std::string_view name);
 // and all of them, for dir(): CPython's of the built-in type named (each between blanks), after what
 // every object has; what every object has alone for a type that is none of those
 std::string builtin_names(std::string_view type);
@@ -281,6 +294,7 @@ str as_str(const Any& a);
 // another type a TypeError ("expected int, got str")
 Int to_int(const Any& a);
 double to_float(const Any& a);
+void note_rounded(Int n, double x);   // n was given for a float: noted (snakehead test) where x is not it
 bool to_bool(const Any& a);
 str to_str(const Any& a);
 bytes to_bytes(const Any& a);
@@ -690,17 +704,30 @@ bool item_from(const Any& x, list<T>& out)
     }
 }
 // `same`: whether each item is what it was in the old list (an int given for a float is not)
-void lend(const Any& a, const Object* typed, Given how, const char* type, bool same);
-// (of the list's object, for both engines: `plain` its header's type while it is not lent; whether it was `typed`'s)
-void lend_list(Object* list, const Object* typed, Given how, const char* type, bool same);
+void lend(const Any& a, const Object* typed, Given how, const char* type, bool same, std::size_t item);
+// (of the list's object, for both engines: `plain` its header's type while it is not lent; whether it was `typed`'s; item: the
+// bytes of one of typed's)
+void lend_list(Object* list, const Object* typed, Given how, const char* type, bool same, std::size_t item);
 bool take_back(Object* list, const Object* typed, const GcType* plain, bool* changed);
-bool is_lent(const Object* list);
+// The type that a list has while it is not lent: a program that holds a VM has lists of both, each with its own elements
+const GcType* plain_of_lent(const GcType* t);
+inline bool is_lent(const Object* list) { return list->type->id == snakehead::detail::lent_type; }
+inline bool is_lent(const Object* list, const GcType* plain) { return is_lent(list) && plain_of_lent(list->type) == plain; }
 // A typed list that was made of one of dynamic code (lend, Keep) has a header type of its own, by which dynamic code
 // knows it: a change of it would not reach the other. Typed code's own operations do not look.
 struct CopyType : GcType {
     std::string text;
     const GcType* plain;   // the type it would have
 };
+// `snakehead test` alone (watch_lists, which its runner calls): each list that typed code keeps a copy of is remembered with
+// that copy, so that a read of one whose copy has changed since is a noted refusal, and `is` finds the list behind the copy
+extern bool watching_lists;
+void watch_lists();
+void check_kept(const Object* list);                    // (before a read of a lent list)
+void check_copies();                                    // (after a test)
+const Object* list_behind(const Object* typed);         // the list that typed is the copy of, or typed itself
+void check_same_value(const Any& a, const Any& b);      // (`is` of two that are not one object)
+void check_kept_in(const Any* args, std::size_t n);     // (of every list that the operands hold)
 inline bool is_copy(const Object* list) { return list->type->id == snakehead::detail::copy_type; }
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void refuse_copy(const Object* list);
 // `is` between a list of dynamic code and a typed one that may be the copy of it: CPython has one list there
@@ -781,7 +808,7 @@ struct Lending<list<T>> {
             for (std::int64_t i = 0; i < n; i++)
                 same = same && same_item(items[Int(i)], typed[Int(i)]);
         if (hand == 0)
-            lend(a, typed.object(), how, text.c_str(), same);
+            lend(a, typed.object(), how, text.c_str(), same, sizeof(typename snakehead::detail::ListSlot<T>::type));
         if (raised())
             return;
         const HandedItems inside{hand - 1};
@@ -1518,9 +1545,17 @@ SNAKEHEAD_INLINE Any free(Any a, const char* name)
         return unbound_error(name, true), Any();
     return a;
 }
+SNAKEHEAD_COLD void undefined_error(const char* name);
+SNAKEHEAD_INLINE Any defined(Any a, const char* name)   // a variable of the module's, read in its top
+{
+    if (a.type() == &unbound_desc) [[unlikely]]
+        return undefined_error(name), Any();
+    return a;
+}
 
 // a bound of range(), a start of enumerate(): the int a is, or its __index__'s
 Int index_value(Any a);
+str str_to_find(const Any& a);   // x of `x in s`, s a str
 
 // a name of the program's, its hash with it (made when the program is compiled)
 constexpr std::uint32_t name_hash(std::string_view s)
@@ -1557,6 +1592,7 @@ struct Answer {
     bool of_tuple = false;      // the class is a NamedTuple
 };
 extern const Answer no_answer;   // of a type that no value has
+extern const Descriptor no_type;   // such a type (None's is null)
 
 // Where the compiler knows which few classes have a name (lower/known_classes.ml): whether o is an object of C itself, or of C or a
 // class below it; `plainly`: one without attributes of its own, which would go before a method; and that object
@@ -1603,6 +1639,7 @@ struct Site {
     std::uint32_t size;
     std::uint32_t hash;
     mutable std::atomic<const Answer*> last{&no_answer};
+    mutable std::atomic<const Descriptor*> found{&no_type};   // the type that method_there last found to have the method
     template <std::size_t N>
     constexpr Site(const char (&n)[N]) : name(n), size(N - 1), hash(name_hash(std::string_view(n, N - 1))) {}
 };
@@ -1622,6 +1659,14 @@ SNAKEHEAD_INLINE Any method_held(const Site& s, Any o)
     if (o.type() == a->reads) [[likely]]
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return method_held_of(s, o);
+}
+// o itself, for a call o.m(...) whose arguments do something: CPython's AttributeError where o has no m, raised before they run
+Any method_there_of(const Site& s, Any o);
+SNAKEHEAD_INLINE Any method_there(const Site& s, Any o)
+{
+    if (o.type() == s.found.load(std::memory_order_relaxed)) [[likely]]
+        return o;
+    return method_there_of(s, o);
 }
 void setattr_of(const Site& s, Any o, Any v);
 SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
@@ -1815,6 +1860,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void compare_error(Op op, const Any& a, const Any& b);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void unary_error(Op op, const Any& a);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void attribute_error(const Any& a, std::string_view name);
+// Whether Dynamic.unordered's names have the class `name` ("C "), or with `gives` "+C "
+bool vars_unordered(std::string_view names, std::string_view name, bool gives);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void attribute_store_error(const Any& a, std::string_view name);
 // CPython's AttributeError for setting a read-only property: "property 'n' of 'C' object has no setter"
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_setter(const Any& a, std::string_view name);
 // A class table's set for a property (listed with the class attributes): it is never called; a

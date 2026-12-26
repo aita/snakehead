@@ -421,6 +421,13 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let target = if atomic then field_cpp ~write:true fx co obj f else field_cpp ~update:true fx co obj f in
     let read = if atomic then Some (field_read fx co obj f) else None in
     let write = if atomic then Some (stores target) else None in
+    if Semantic.Field_ranges.is_counter c f then begin
+      (* (a constant, added or taken away) *)
+      let n = Option.get (Semantic.Types.const_big x) in
+      let by = Syntax.Bigint.to_string (if op = Sub then Syntax.Bigint.neg n else n) in
+      let value = C.Call (C.Id "snakehead::counted", [ Option.value read ~default:target; C.Id by; C.Id (Printf.sprintf "%S" (c.cname ^ "." ^ f.fname)) ]) in
+      split (pre @ pre' @ test) [ C.s (match write with Some w -> w value | None -> C.ExprS (C.Bin ("=", target, value))) ]
+    end else
     aug_machine fx sx ?read ?write s target target_h op x (pre @ pre' @ test) split
   | AugField (obj, c, f, op, x) ->
     let target_h = mk (Field (obj, c, f)) f.fty s.sloc in

@@ -31,6 +31,7 @@ from oracle import require_oracle
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build" / "field_ranges_random"
 FIELDS = ["f0", "f1", "f2", "f3", "f4", "f5"]
+COUNTERS = ["g0", "g1"]   # (constants stored, added and taken away, and nothing brings them back)
 LIMITS = [1, 7, 100, 255, 500, 65535, 2**31 - 1, 2**31, 2**32, 2**53, 2**62 - 1, 2**62, 2**63 - 501, 2**63 - 1]
 SMALL = [0, 1, 2, 3, 5, 9, 31, 150]
 
@@ -75,6 +76,8 @@ class Gen:
         return a
 
     def atom(self) -> str:
+        if self.r.random() < 0.06:
+            return f"{self.r.choice(['self', 'other'])}.{self.r.choice(COUNTERS)}"
         k = self.r.randrange(10)
         if k < 5:
             return f"self.{self.r.choice(FIELDS)}"
@@ -144,6 +147,9 @@ class Gen:
         r = self.r
         f = r.choice(FIELDS)
         o = r.choices(["self", "other", "p"], [6, 2, 2])[0]   # (p: a local, which is self or the other)
+        if r.random() < 0.15:
+            self.put(ind, f"{o}.{r.choice(COUNTERS)} {r.choice(['+=', '+=', '-=', '='])} {r.choice([1, 1, 2, 200, 256, '-3'])}")
+            return
         k = r.randrange(5)
         wild = f in self.wild
         if k < 3:
@@ -230,6 +236,8 @@ class Gen:
         self.put(1, f"def __init__(self){none}:")
         for f in FIELDS:
             self.put(2, f"self.{f} = {r.choice([0, 1, -1, r.choice(SMALL), self.limit[f]])}")
+        for g in COUNTERS:
+            self.put(2, f"self.{g} = {r.choice([0, 0, 1, -1, 2**32, -(2**47)])}")
         cut = r.randint(1, methods)
         over = r.sample(range(cut), cut)
         for k in range(methods):
@@ -255,7 +263,7 @@ class Gen:
         text = re.sub(r"\b(self|other)\.(m\d+)\(", lambda m: m[0] if m[2] in above else f"{m[1]}.m0(", text)
         self.lines = [text]
         self.put(0, f"def show(o{node}){none}:")
-        self.put(1, "print(" + ", ".join(f"o.{f}" for f in FIELDS) + ")")
+        self.put(1, "print(" + ", ".join(f"o.{f}" for f in FIELDS + COUNTERS) + ")")
         for f in FIELDS:   # (no value may grow without end)
             self.put(1, f"if abs(o.{f}) > 10**60:")
             self.put(2, f"o.{f} = 1")
@@ -343,6 +351,8 @@ def outside(args: argparse.Namespace, build: Path, seeds: range) -> tuple[list[s
         ranges = {}
         for name, *bounds in re.findall(r"^field s\d+\.Node\.(f\d): \[(.*), (.*)\]; \[(.*), (.*)\]$", found, re.M):
             ranges[name] = tuple(eval(b) for b in bounds)   # (2**62 - 1)
+        for name, *bounds in re.findall(r"^counter s\d+\.Node\.(g\d): \[(.*), (.*)\]$", found, re.M):
+            ranges[name] = tuple(eval(b) for b in bounds) * 2
         fields += len(ranges)
         text = src.read_text(encoding="utf-8").replace("class Node:", "class Node(Watched):", 1)
         watched = src.with_suffix(".watched.py")
@@ -397,7 +407,7 @@ def main() -> int:
                 a, c = next(((x, y) for x, y in pairs if x != y), ("", ""))
                 return f"seed {seed} {flags}: {src}\n    CPython   {a}\n    Snakehead {c}\n    {r.stderr[-600:]}"
         for header in out.rglob(f"c{seed}.hpp"):
-            for ty in re.findall(r"^    (std::int64_t|Int) f\d\{\};", header.read_text(encoding="utf-8"), re.M):
+            for ty in re.findall(r"^    (std::int64_t|Int) [fg]\d\{\};", header.read_text(encoding="utf-8"), re.M):
                 kinds[ty] += 1
         src.unlink()
         return None

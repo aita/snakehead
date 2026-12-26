@@ -184,15 +184,14 @@ void main()
                     (::snk::collections::defaultdict<str, Int>*) print_arg0,
                     (::snk::collections::defaultdict<str, Int>*) _getitem_10, (Int) print_arg1_3,
                     (Int) print_arg2_3, (::snk::collections::defaultdict<Int, P*>*) p,
-                    (Int) snk_u_3, (Int) snk_u_4, (P*) _getitem_15,
+                    (P*) _getitem_15,
                     (::snk::collections::defaultdict<str, ::snk::collections::deque<Int>*>*) q,
                     (::snk::collections::deque<Int>*) _getitem_17,
                     (::snk::collections::deque<Int>*) _getitem_18,
                     (::snk::collections::defaultdict<str, Int>*) n, (Int) _getitem_20,
-                    (fn<Int()>) default_factory),
-                    ((::snk::collections::defaultdict<str, Int>*) m,
-                    (::snk::collections::defaultdict<str, Int>*) c, (Int) print_arg3_3,
-                    (std::pair<str, Int>) print_arg4_3, (Int) print_arg6_2,
+                    (fn<Int()>) default_factory, (::snk::collections::defaultdict<str, Int>*) m,
+                    (::snk::collections::defaultdict<str, Int>*) c),
+                    ((Int) print_arg3_3, (std::pair<str, Int>) print_arg4_3, (Int) print_arg6_2,
                     (::snk::collections::defaultdict<str, Int>*) print_arg2_5,
                     (fn<Int()>) default_factory_1, (::snk::collections::defaultdict<str, Int>*) k2,
                     (fn<Int()>) default_factory_2,
@@ -382,12 +381,12 @@ void main()
             SNK_KEEP(p); SNK_CHECK_GC(50);
     // L51: p[1].n += 3
     P* _getitem_12 = p->snk_u_ZuZugetitem_Zu(1);  SNK_CHECK(51);
-    _getitem_12->n += 3;
+    _getitem_12->n = py::counted(_getitem_12->n, 3, "P.n");
     // L52: print(p[1].n, p[2].n, p[1] is p[1])
     P* _getitem_13 = p->snk_u_ZuZugetitem_Zu(1);  SNK_CHECK(52);
-    Int snk_u_3 = _getitem_13->n;  SNK_KEEP(snk_u_3);
+    std::int64_t snk_u_3 = _getitem_13->n;
     P* _getitem_14 = p->snk_u_ZuZugetitem_Zu(2);  SNK_CHECK(52);
-    Int snk_u_4 = _getitem_14->n;  SNK_KEEP(snk_u_4);
+    std::int64_t snk_u_4 = _getitem_14->n;
     P* _getitem_15 = p->snk_u_ZuZugetitem_Zu(1);  SNK_KEEP(_getitem_15); SNK_CHECK(52);
     P* _getitem_16 = p->snk_u_ZuZugetitem_Zu(1);  SNK_DROP(p); SNK_CHECK(52);
     bool snk_u_5 = py::same_object(_getitem_15, _getitem_16);  SNK_DROP(_getitem_15);

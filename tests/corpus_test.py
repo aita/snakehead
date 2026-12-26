@@ -245,6 +245,7 @@ PROGRAMS += [
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
     # hasattr() of a module of the program's, answered when compiling
     ("hasnames", "tests/modules/hasnames/hasnames.py", "tests/modules/hasnames/hasnames.py", []),
+    ("hastypes", "tests/modules/hastypes/hastypes.py", "tests/modules/hastypes/hastypes.py", []),
     ("importraise", "tests/modules/importraise/importraise.py", "tests/modules/importraise/importraise.py", []),
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
@@ -416,6 +417,12 @@ PROGRAMS += [
     ("dynprop", "tests/modules/dynprop/dynprop.py", "tests/modules/dynprop/dynprop.py", []),
     # methods without hints that override a typed module's
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
+    # abstract methods and ones that only raise: a call gives what the others of the family give
+    ("dynabstract", "tests/modules/dynabstract/abstract.py", "tests/modules/dynabstract/abstract.py", []),
+    ("dynhost", "tests/modules/dynhost/dynhost.py", "tests/modules/dynhost/dynhost.py", []),
+    ("dynstructs", "tests/modules/dynstructs/dynstructs.py", "tests/modules/dynstructs/dynstructs.py", []),
+    ("dynpatched", "tests/modules/dynpatched/dynpatched.py", "tests/modules/dynpatched/dynpatched.py", []),
+    ("dynearly", "tests/modules/dynearly/dynearly.py", "tests/modules/dynearly/dynearly.py", []),
     ("dynstored", "tests/modules/dynstored/dynstored.py", "tests/modules/dynstored/dynstored.py", []),
     ("dynown", "tests/modules/dynown/dynown.py", "tests/modules/dynown/dynown.py", []),
     ("dynownattrs", "tests/modules/dynownattrs/dynownattrs.py", "tests/modules/dynownattrs/dynownattrs.py", []),
@@ -424,6 +431,9 @@ PROGRAMS += [
     ("dynnone", "tests/modules/dynnone/dynnone.py", "tests/modules/dynnone/dynnone.py", []),
     ("dynnone_one", "tests/modules/dynnone/dynnone_one.py", "tests/modules/dynnone/dynnone_one.py", []),
     ("dynnone_typed", "tests/modules/dynnone/dynnone_typed.py", "tests/modules/dynnone/dynnone_typed.py", []),
+    # constants that calls pass to functions without hints, for struct's formats and getattr()'s names
+    ("dynconstargs", "tests/modules/dynconstargs/constargs.py", "tests/modules/dynconstargs/constargs.py", []),
+    ("dynconstvalue", "tests/modules/dynconstargs/constvalue.py", "tests/modules/dynconstargs/constvalue.py", []),
     ("dynbaseinit", "tests/modules/dynbaseinit/dynbaseinit.py", "tests/modules/dynbaseinit/dynbaseinit.py", []),
     ("dynnesteddict", "tests/modules/dynnesteddict/dynnesteddict.py", "tests/modules/dynnesteddict/dynnesteddict.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),

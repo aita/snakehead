@@ -592,11 +592,11 @@ file dynamic_generic_lists.impl.cpp dynamic_generic_lists.py
 29 5 def __init__(self, xs): self.xs = xs; self.r = random.Random(3)
 f 30 39 5 __init__
 42 6 def pick(self): return self.r.choice(self.xs) in self.xs, sorted(map(str, self.r.sample(self.xs, 2))) != [], len(self.r.choices(self.xs, k=4))
-f 43 68 6 pick
-71 7 def mix(self): self.r.shuffle(self.xs); return sorted(self.xs, key=str)
-f 72 85 7 mix
-88 3 import random
-98 8 d = D([1, "a", None]); print(d.pick(), d.mix(), random.choice(d.xs) in d.xs)
-112 9 k = D(["x"]); print(k.r.choice(k.xs))
-f 89 118 1 <module>
-122 3 import random
+f 43 75 6 pick
+78 7 def mix(self): self.r.shuffle(self.xs); return sorted(self.xs, key=str)
+f 79 94 7 mix
+97 3 import random
+108 8 d = D([1, "a", None]); print(d.pick(), d.mix(), random.choice(d.xs) in d.xs)
+122 9 k = D(["x"]); print(k.r.choice(k.xs))
+f 98 129 1 <module>
+133 3 import random

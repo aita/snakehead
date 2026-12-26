@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from hir.hir import Assign, Closure, Expr, Module, Stmt, children, stmt_exprs, sub_blocks
+from hir.hir import Assign, Closure, Expr, Func, Meth, Module, Stmt, children, stmt_exprs, sub_blocks
 from syntax.made import CLASS_ATTR, parts_of
 
 
@@ -26,6 +26,12 @@ def in_expr(x: Expr, out: list[int]) -> None:
         case _:
             for y in children(x):
                 in_expr(y, out)
+
+
+def written(f: Func | Meth) -> str:
+    """Its name in the source: a decorated function's own (Syntax.Decorate)."""
+    own = f.traceback_name
+    return f.name if own is None else own
 
 
 def attribute_classes(body: list[Stmt], out: dict[int, str]) -> None:
@@ -56,8 +62,8 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
         for i in made:
             if i != f.index and i not in makers:
                 makers[i] = f.index
-    for body, name in [(f.body, f.name) for f in m.funcs] + [
-        (x.body, f"{c.name}.{x.name}") for c in m.classes for x in c.methods
+    for body, name in [(f.body, written(f)) for f in m.funcs] + [
+        (x.body, f"{c.name}.{written(x)}") for c in m.classes for x in c.methods
     ]:
         tops: list[int] = []
         find_closures(body, tops)
@@ -66,12 +72,12 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
                 outers[i] = name
     for f, outer in zip(m.closures, m.closure_outers):
         if f.index not in outers:
-            outers[f.index] = outer.name
+            outers[f.index] = written(outer)
     classes: dict[int, str] = {}
     if m.init is not None:
         attribute_classes(m.init.body, classes)
     holders = {f.index: True for f in inner if len(f.params) > 0 and f.params[0].name.startswith(LAMBDA_DEFAULT)}
-    owns = {f.index: "<lambda>" if f.name == "lambda" else f.name for f in inner}
+    owns = {f.index: "<lambda>" if f.name == "lambda" else written(f) for f in inner}
     for f in inner:
         parts = [owns[f.index]]
         at = f.index

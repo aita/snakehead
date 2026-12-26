@@ -295,7 +295,7 @@ l 686 687
 1075 118 _TYPE_NAME = 3  # the name of any value's type
 1080 115 _AS_INT = 0  # its __index__()
 file bytes_words.cppm bytes_words.py
-26 66 class Order:
+27 66 class Order:
 file bytes_words.impl.cpp bytes_words.py
 26 67 def __init__(self) -> None:
 31 68 self.data = bytes(range(16))

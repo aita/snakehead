@@ -51,11 +51,8 @@ struct numbers final : Generator<Any, py::NoneType, py::NoneType> {
     Int n;
     Any x;
     UnboundLocalError* e = nullptr;
+    str tmp_2;
     Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    str tmp_5;
-    Any tmp_4;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* hprev_1 = nullptr;
@@ -101,10 +98,13 @@ template <> inline Any targets<std::pair<Int, Int>>(list<std::pair<Int, Int>> pa
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-    Any seen = py::dyn::unbound();  SNK_CHECK(50);
-    Any a = py::dyn::unbound();  SNK_CHECK(50);
-    Any b = py::dyn::unbound();  SNK_CHECK(50);
-            SNK_ROOTS(pairs, seen, a, b, (py::shadow::ErasedWide) held, (str) tmp_2);
+    static constinit const py::dyn::Site site_append_3{"append"};
+    static constinit const py::dyn::Site site_append_4{"append"};
+    Any seen = py::dyn::unbound();
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
+            SNK_ROOTS(pairs, seen, a, b, (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_4,
+                    (str) tmp_5);
     seen = py::box(list<Any>());  SNK_KEEP(seen); SNK_GC();
     // L51: for a, b in pairs:
     for (auto held : pairs) {  SNK_KEEP(held); SNK_GC();
@@ -112,21 +112,24 @@ template <> inline Any targets<std::pair<Int, Int>>(list<std::pair<Int, Int>> pa
         a = py::box(_dyn_a_51_4);  SNK_KEEP(a);
         b = py::box(_dyn_b_51_4);  SNK_KEEP(b);
         // L52: seen.append(a + b)
-        Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(52);
-        py::dyn::callmethod(site_append_1, seen, {tmp_1});  SNK_CHECK(52);
+        Any tmp_1 = py::dyn::method_there(site_append_1, seen);  SNK_KEEP(tmp_1); SNK_CHECK(52);
+        Any tmp_2 = py::dyn::add(a, b);  SNK_CHECK(52);
+        py::dyn::callmethod(site_append_2, tmp_1, {tmp_2});  SNK_DROP(tmp_1); SNK_CHECK(52);
         // L53: del a, b
-        a = py::dyn::unbound();  SNK_KEEP(a); SNK_CHECK(53);
+        a = py::dyn::unbound();  SNK_KEEP(a);
         // L53: del a, b
-        b = py::dyn::unbound();  SNK_KEEP(b); SNK_CHECK(53);
+        b = py::dyn::unbound();  SNK_KEEP(b);
     }
-            SNK_DROP(a, b, pairs);
+            SNK_DROP(b, pairs);
     SNK_TRY {
         // L55: a
+        Any tmp_3 = py::dyn::bound(a, "a");  SNK_CHECK(55);
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L57: seen.append(str(e))
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
-        py::dyn::callmethod(site_append_2, seen, {py::box(tmp_2)});
-                SNK_DROP(tmp_2); SNK_CHECK_GC(57);
+        Any tmp_4 = py::dyn::method_there(site_append_3, seen);  SNK_KEEP(tmp_4); SNK_CHECK(57);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(57);
+        py::dyn::callmethod(site_append_4, tmp_4, {py::box(tmp_5)});
+                SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(57);
     } SNK_END_TRY
     return seen;
 }
@@ -137,10 +140,13 @@ template <> inline Any targets<std::pair<str, str>>(list<std::pair<str, str>> pa
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-    Any seen = py::dyn::unbound();  SNK_CHECK(50);
-    Any a = py::dyn::unbound();  SNK_CHECK(50);
-    Any b = py::dyn::unbound();  SNK_CHECK(50);
-            SNK_ROOTS(pairs, seen, a, b, (py::shadow::ErasedWide) held, (str) tmp_2);
+    static constinit const py::dyn::Site site_append_3{"append"};
+    static constinit const py::dyn::Site site_append_4{"append"};
+    Any seen = py::dyn::unbound();
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
+            SNK_ROOTS(pairs, seen, a, b, (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_4,
+                    (str) tmp_5);
     seen = py::box(list<Any>());  SNK_KEEP(seen); SNK_GC();
     // L51: for a, b in pairs:
     for (auto held : pairs) {  SNK_KEEP(held); SNK_GC();
@@ -148,21 +154,24 @@ template <> inline Any targets<std::pair<str, str>>(list<std::pair<str, str>> pa
         a = py::box(_dyn_a_51_4);  SNK_KEEP(a);
         b = py::box(_dyn_b_51_4);  SNK_KEEP(b);
         // L52: seen.append(a + b)
-        Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(52);
-        py::dyn::callmethod(site_append_1, seen, {tmp_1});  SNK_CHECK(52);
+        Any tmp_1 = py::dyn::method_there(site_append_1, seen);  SNK_KEEP(tmp_1); SNK_CHECK(52);
+        Any tmp_2 = py::dyn::add(a, b);  SNK_CHECK(52);
+        py::dyn::callmethod(site_append_2, tmp_1, {tmp_2});  SNK_DROP(tmp_1); SNK_CHECK(52);
         // L53: del a, b
-        a = py::dyn::unbound();  SNK_KEEP(a); SNK_CHECK(53);
+        a = py::dyn::unbound();  SNK_KEEP(a);
         // L53: del a, b
-        b = py::dyn::unbound();  SNK_KEEP(b); SNK_CHECK(53);
+        b = py::dyn::unbound();  SNK_KEEP(b);
     }
-            SNK_DROP(a, b, pairs);
+            SNK_DROP(b, pairs);
     SNK_TRY {
         // L55: a
+        Any tmp_3 = py::dyn::bound(a, "a");  SNK_CHECK(55);
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L57: seen.append(str(e))
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
-        py::dyn::callmethod(site_append_2, seen, {py::box(tmp_2)});
-                SNK_DROP(tmp_2); SNK_CHECK_GC(57);
+        Any tmp_4 = py::dyn::method_there(site_append_3, seen);  SNK_KEEP(tmp_4); SNK_CHECK(57);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(57);
+        py::dyn::callmethod(site_append_4, tmp_4, {py::box(tmp_5)});
+                SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(57);
     } SNK_END_TRY
     return seen;
 }

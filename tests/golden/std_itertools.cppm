@@ -86,21 +86,13 @@ struct lambda_closure_4 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L66: lambda x:
-struct lambda_closure_5 {
-    double nan;
-    double operator()(double x);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
 // L15: def main() -> None:
 void main();
 
-// L74: def larger(a: int, b: int) -> int:
+// L72: def larger(a: int, b: int) -> int:
 SNK_SMALL Int larger(Int a, Int b);
 
-// L78: def range_list(n: int) -> list[int]:
+// L76: def range_list(n: int) -> list[int]:
 list<Int> range_list(Int n);
 
 }  // namespace snk::std_itertools

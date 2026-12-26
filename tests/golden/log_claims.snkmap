@@ -209,8 +209,8 @@ l 712 713
 849 185 _made: Final[list[_BuiltIn]] = []
 file log_claims.cppm log_claims.py
 0 68 main()
-29 10 class Node:
-46 33 def walk() -> Iterator[int]:
+30 10 class Node:
+47 33 def walk() -> Iterator[int]:
 file log_claims.impl.cpp log_claims.py
 0 68 main()
 30 11 def __init__(self, name: str) -> None:
@@ -239,35 +239,35 @@ f 191 222 22 quiet
 257 30 return n + 1
 f 226 258 27 job
 261 42 def main() -> None:
-276 43 log.configure(sink=log.Text(sys.stdout, time=False))
-284 44 quiet(1)
-285 45 n = Node("n")
-286 46 log.info("one", n=n)
-297 48 log.info("two", shown=n.shown, a=n, b=[n])
-309 49 print(n.shown)
-310 50 with InterpreterPoolExecutor(max_workers=1) as ex:
-314 51 futures = [ex.submit(job, i) for i in range(2)]
-l 313 323
-324 50 with InterpreterPoolExecutor(max_workers=1) as ex:
-l 324 325
-327 52 print([f.result() for f in futures])
-335 53 for i in walk():
-338 54 log.info("walking", i=i)
-348 55 break
-l 337 351
-l 352 353
-354 56 total = 0
-355 57 for i in range(20000):
-359 59 log.debug("off", i=i, xs=[i])
-370 60 with log.capture() as cap:
-375 61 if i % 100 == 0:
-377 62 log.info("on", i=i, xs=[str(i)] * 3, d={"k": [i, str(i)]})
-l 372 399
-401 60 with log.capture() as cap:
-402 63 total += len(cap.records)
-405 64 print(total)
-f 262 406 42 main
-409 7 from snakehead import log, noraise
-f 410 414 1 <module>
-432 42 def main() -> None:
-437 68 main()
+275 43 log.configure(sink=log.Text(sys.stdout, time=False))
+283 44 quiet(1)
+284 45 n = Node("n")
+285 46 log.info("one", n=n)
+296 48 log.info("two", shown=n.shown, a=n, b=[n])
+308 49 print(n.shown)
+309 50 with InterpreterPoolExecutor(max_workers=1) as ex:
+313 51 futures = [ex.submit(job, i) for i in range(2)]
+l 312 322
+323 50 with InterpreterPoolExecutor(max_workers=1) as ex:
+l 323 324
+326 52 print([f.result() for f in futures])
+334 53 for i in walk():
+337 54 log.info("walking", i=i)
+347 55 break
+l 336 350
+l 351 352
+353 56 total = 0
+354 57 for i in range(20000):
+358 59 log.debug("off", i=i, xs=[i])
+369 60 with log.capture() as cap:
+374 61 if i % 100 == 0:
+376 62 log.info("on", i=i, xs=[str(i)] * 3, d={"k": [i, str(i)]})
+l 371 398
+400 60 with log.capture() as cap:
+401 63 total += len(cap.records)
+404 64 print(total)
+f 262 405 42 main
+408 7 from snakehead import log, noraise
+f 409 413 1 <module>
+431 42 def main() -> None:
+436 68 main()

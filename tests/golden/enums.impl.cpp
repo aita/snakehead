@@ -60,7 +60,7 @@ SNK_SMALL void Unit::hit()
     if (this->state_ == State::DEAD) {
         return;
     }
-    this->hp -= 1;
+    this->hp = py::counted(this->hp, -1, "Unit.hp");
     this->state_ = this->hp == 0 ? State::DEAD : State::ATTACKING;
 }
 
