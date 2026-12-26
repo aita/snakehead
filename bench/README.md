@@ -117,9 +117,6 @@ duum, frames a second at 320x200, three runs in turns:
 | CPython | 39.3 | 38.5, 39.0, 39.3 |
 | PyPy | 161.3 | 161.3, 150.7, 153.5 |
 
-<<<<<<< HEAD
-=======
->>>>>>> ad910818d
 What it costs to compile: 7.1 s of the compiler alone, 1,145 KB of C++ and 1,396 KB of machine code for `engine.py`,
 and 3,403 KB for the whole program.
 
@@ -157,9 +154,9 @@ are-we-fast-yet, milliseconds an iteration, the fastest:
 | NBody | 250000 | 157.0 | 12.8 | 126.2 | 228.2 | 757.2 | 97.5 | 839.5 | 15.2 | 12.1 | 9.8 | 1345.4 | 1.61 | 10.33 | 12.26 | 1.31 |
 
 Geometric means: 1.03 of PyPy's time and 3.97 of node's (13 programs), 3.01 of the typed programs' (12); the typed
-programs take 2.26 of C++'s. The VM with
-its JIT takes 1.28 of the compiled programs' time, and 0.27 of its own without it (12). Seven programs are slower than under PyPy. Json does not build: its `json.py` takes `str()`
-of an object whose class has no `__str__` ("printing a _JsonValue is not supported yet"). Havlak fails on the VM with a
+programs take 2.26 of C++'s. The VM with its JIT takes 1.28 of the compiled programs' time, 1.27 of PyPy's, and 0.27 of
+its own without it (12). Seven programs are slower than under PyPy. Json does not build: its `json.py` takes `str()` of an
+object whose class has no `__str__` ("printing a _JsonValue is not supported yet"). Havlak fails on the VM with a
 RecursionError: `sys.setrecursionlimit(1500)` does not raise the VM's limit.
 
 The most memory a process of five iterations holds, MB:
