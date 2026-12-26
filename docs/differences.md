@@ -255,6 +255,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - In dynamic code a method read from its class (`C.m`) is another object each time: `C.m is C.m` is False (`==` and a dict's
   key are as in CPython). It takes an object of `C` or of a class below; another object, and a static or class method of a
   class that is a value (`c = C; c.make()` where only the run knows `c`), is a `TypeError` that says so.
+- In dynamic code the arguments of `x.m(f())` are evaluated before `m` is looked up in `x`. Where `x` has no `m`, `f` has
+  run when the `AttributeError` is raised; CPython raises it first.
 - In dynamic code `yield from x` in a generator whose hint is `Iterator[...]` or a `Generator` of no `Any` walks `x`: what is
   sent or thrown there does not reach `x`. Without the hint, or with `Generator[Any, Any, Any]`, it does, as in CPython.
 - A hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
