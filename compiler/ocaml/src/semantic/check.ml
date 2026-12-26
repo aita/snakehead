@@ -5771,6 +5771,9 @@ and builtin_issubclass fs loc args kws =
     x in
   let subtype c b = call_rt (runtime ~allocates:nothing (CFunc "snakehead::is_subtype")) TBool loc [ c; b ] in
   match args with
+  | [ c; b ] when dynamic_now () && not (is_name c && (is_name b || (match b.desc with A.Tuple bs -> List.for_all is_name bs | _ -> false))) ->
+    (* the classes known when it runs *)
+    dyn "builtin:issubclass" TBool loc [ as_bound (check_any fs c); as_bound (check_any fs b) ]
   | [ c; { desc = A.Tuple bases; _ } ] when not (is_name c) || not (List.for_all is_name bases) ->
     if bases = [] then (ignore (exc_type_value c); mk (Bool false) TBool loc)
     else begin

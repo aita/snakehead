@@ -6320,6 +6320,30 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return wi(1);
         return wi(snakehead::dyn::instance_of(to_any(x[0]), reinterpret_cast<const Descriptor*>(fields_of(x[1].p)[0].p)) ? 1 : 0);
     }
+    if (name == "issubclass") {   // (a bool of typed code too)
+        if (!is_typebox(x[0]))
+            return throw_text<TypeError>("issubclass() arg 1 must be a class"), Word();
+        if (is_tuple_w(x[1])) {
+            for (std::int64_t i = 0; i < tuple_size(x[1].p); i++) {
+                Word both[2] = {x[0], fields_of(x[1].p)[i]};
+                const bool is = dyn_builtin_kw(name, both, 2, {}).i != 0;
+                if (raised())
+                    return Word();
+                if (is)
+                    return wi(1);
+            }
+            return wi(0);
+        }
+        if (!is_typebox(x[1]))
+            return throw_text<TypeError>("issubclass() arg 2 must be a class, a tuple of classes, or a union"), Word();
+        const auto* const d = reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p);
+        const auto* const t = reinterpret_cast<const Descriptor*>(fields_of(x[1].p)[0].p);
+        if (t == snakehead::dyn::builtin_type("tuple"))
+            for (const auto& [n, k] : linker.classes)
+                if (k->descp == d && k->namedtuple)
+                    return wi(1);
+        return wi(snakehead::dyn::subclass_of(d, t) ? 1 : 0);
+    }
     if (name == "callable") {
         const Word v = x[0];
         const VClass* c = script_class(v);

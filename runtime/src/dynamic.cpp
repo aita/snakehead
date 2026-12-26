@@ -6249,6 +6249,25 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error("isinstance() arg 2 must be a type, a tuple of types, or a union"), Any();
         return Any::of_bool(instance_of(x[0], x[1].type_value()));
     }
+    if (is("issubclass")) {
+        if (x[0].kind() != Kind::Type)
+            return type_error("issubclass() arg 1 must be a class"), Any();
+        if (is_tuple(x[1])) {
+            for (const Any& t : list_of(x[1])) {
+                const Any both[2] = {x[0], t};
+                const Any is = builtin(s, both, 2);
+                if (raised())
+                    return Any();
+                if (is.bool_value())
+                    return Any::of_bool(true);
+            }
+            return Any::of_bool(false);
+        }
+        if (x[1].kind() != Kind::Type)
+            return type_error("issubclass() arg 2 must be a class, a tuple of classes, or a union"), Any();
+        const Descriptor* const d = x[0].type_value();
+        return Any::of_bool(subclass_of(d, x[1].type_value()) || (x[1].type_value() == &tuple_type && namedtuple_of(d) != nullptr));
+    }
     if (is("reversed")) {
         if (s.nkw != 0)
             return type_error("reversed() takes no keyword arguments"), Any();
