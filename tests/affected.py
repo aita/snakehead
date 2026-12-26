@@ -103,6 +103,7 @@ SUITES = [
     suite("cpython-compat", 5, r"cpython-compat/", r"tests/cpython-compat/", script="-m", args="unittest discover -s tests/cpython-compat"),
     suite("unicode-tables", 5, r"tools/unicode_tables\.py", r"runtime/(src|include/snakehead)/.*unicode", r"compiler/.*(width_data|unicode_tables)\.ml",
           script="tools/unicode_tables.py", args="--check"),
+    suite("private-names", 2, r"stdlib/", r"tools/private_names\.py", r"compiler/ocaml/src/semantic/private_names\.ml", script="tools/private_names.py", args="--check"),
     suite("number-tables", 5, r"tools/number_tables\.py", r"runtime/src/core_number_tables\.cpp", script="tools/number_tables.py", args="--check"),
     # the front end: records of what `snakehead check` says
     suite("cli", 2, FRONT, DRIVER),
