@@ -3176,6 +3176,11 @@ let reset_generic_tables () =
   Types.protocol_instances := []; Decl.named_protocols := []; Decl.made_of_named := []; Hashtbl.reset Stdmods.left_out; Hashtbl.reset Types.protocols_ready;
   Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is
 
+(* The order turned round (Flow.first, an experiment) did not do for the program, which is loaded in the present one;
+   the loads it took already, for SNAKEHEAD_FLOW_STATS *)
+exception Turned_gave_up
+let extra_loads = ref 0
+
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
    checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
@@ -3184,7 +3189,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Whose.no_proof;
   Anys.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
   Check.same_name := None;
-  Flow.reset (); Anys.upgrading := false;
+  Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
+  Flow.all_names := Flow.first () && not (Flow.off ()); Anys.flow_first := !Flow.all_names;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
   Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false; Const_params.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
@@ -3193,12 +3199,31 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought;
   let runs = ref 0 in
   let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
+  (* (the order turned round: the names with the solver's hint that an error of the load is about lose it) *)
+  let laid_back = ref 0 and waves = ref 0 in
+  let lay_back e =
+    !Flow.all_names && begin
+      let blamed = List.sort_uniq compare (List.filter (Hashtbl.mem Flow.live) !Anys.flow_blamed) in
+      if !Dynamic.why && blamed <> [] then
+        prerr_endline (Printf.sprintf "flow first: %s; without their hint: %s"
+                         (match e with Some (Syntax.Diag.Error (l, m)) -> Printf.sprintf "%s:%d: %s" !Syntax.Diag.file l.line m | Some e -> Printexc.to_string e | None -> "the load passed")
+                         (String.concat ", " (List.map Anys.text blamed)));
+      List.iter (fun k -> Hashtbl.replace Flow.rejected k (); Hashtbl.remove Flow.live k; incr laid_back) blamed;
+      let later = List.sort_uniq compare (List.filter (Hashtbl.mem Flow.live) !Anys.flow_postponed) in
+      if !Dynamic.why && later <> [] then prerr_endline ("flow first: an Any reaches them, tried again at the end: " ^ String.concat ", " (List.map Anys.text later));
+      List.iter (fun k -> Hashtbl.replace Flow.postponed k (); Hashtbl.remove Flow.live k) later;
+      if blamed <> [] || later <> [] then (incr waves; if !waves > Flow.waves then raise Turned_gave_up);
+      blamed <> [] || later <> []
+    end in
   let rec go again =
     Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
+    Anys.flow_blamed := []; Anys.flow_failed := false; Anys.flow_postponed := [];
     incr runs;
     Anys.coarse := !runs > 30;
     Typed_loops.dropped := false;
     match load_program_once ~first:(!runs = 1) ~again ~project source with
+    | _ when lay_back None -> go false
+    | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e) when lay_back (Some e) -> go false
     (* (what was one name for a field and a method are two in the next) *)
     | _ when !Syntax.Own_member.found -> Check.same_name := None; go true
     | exception (Syntax.Diag.Error _ | Failure _) when !Syntax.Own_member.found -> Check.same_name := None; go true
@@ -3241,6 +3266,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       (* (what fails is of an ordinary module, or known no better) *)
       if not (ordinary || widened) || !runs > 200 then ignore (Anys.all_of_them "(no name to add)");
       Anys.trial := Hashtbl.length Anys.some > Hashtbl.length Anys.whole;
+      ignore (lay_back None);
       go false in
   (* the functions without hints that nothing calls (D7) *)
   let never_called () =
@@ -3252,6 +3278,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Infer.notes := [];
     Syntax.Diag.file := file in
   let finish p =
+    if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then prerr_endline (Printf.sprintf "loads: %d, names that are Anys: %d" !Flow.every_load (Hashtbl.length Anys.names));
     never_called ();
     let left_out = List.map (fun (display, loc, name) -> (display, loc, name, false)) !Infer.dynamic_notes @ (match !unreached_now with
         | None -> []
@@ -3274,6 +3301,11 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
      loads of their own: one that passes with nothing new in the set keeps them typed. A name that an error of such
      a load is about is an Any again in the next; an error about none of them makes all of them Anys again, as
      they were (Flow; docs/design/flow-types.md, 4). *)
+  (* (in the turned order the load before the tries had the solver's hints) *)
+  let as_it_was () =
+    if not (Flow.first ()) || Flow.off () then go false
+    else (Flow.all_names := true; Anys.flow_first := true;
+          Fun.protect ~finally:(fun () -> Flow.all_names := false; Anys.flow_first := false) (fun () -> go false)) in
   let rec typed_more tries p =
     let tried = if tries > Flow.rounds then [] else Hashtbl.fold (fun k () acc -> if Hashtbl.mem Flow.live k || Flow.candidate k then k :: acc else acc)
           (let t = Hashtbl.copy Anys.names in Hashtbl.iter (fun k () -> Hashtbl.replace t k ()) Flow.live; t) [] in
@@ -3289,7 +3321,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     if !Dynamic.why && tries = 0 then
       prerr_endline ("flow: no type for: " ^ String.concat ", " (Hashtbl.fold (fun k () acc -> if List.mem k tried then acc else Anys.text k :: acc) Anys.names []));
     (* (none is left: the load that counts is the one before the tries, done again) *)
-    if tried = [] then (if tries = 0 then p else go false)
+    if tried = [] then (if tries = 0 then p else as_it_was ())
     else begin
       let stats = Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None in
       List.iter (fun k -> Hashtbl.replace Flow.live k (); Hashtbl.remove Anys.names k) tried;
@@ -3356,7 +3388,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         if List.length blamed = List.length tried then begin
           (* (as it was: the load that counts is the one before the tries) *)
           if stats then prerr_endline (Printf.sprintf "flow: none of %d names is typed, in %d loads more" (Hashtbl.length Flow.rejected) (!Flow.loads + 1));
-          go false
+          as_it_was ()
         end
         else typed_more (tries + 1) p
     end in
@@ -3364,8 +3396,29 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then
       prerr_endline (Printf.sprintf "flow: solved %b, %d names are Anys, %d modules with every name an Any" !Flow.solved (Hashtbl.length Anys.names) (Hashtbl.length Anys.whole));
     if !Flow.solved && Hashtbl.length Anys.names > 0 then typed_more 0 p else p in
+  let typed_more p =
+    if not !Flow.all_names then typed_more p
+    else begin
+      if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then
+        prerr_endline (Printf.sprintf "flow first: solved %b, %d names have the solver's hint, %d lost it, %d names are Anys, %d loads; the solver took %.3f s"
+                         !Flow.solved (Hashtbl.length Flow.live) !laid_back (Hashtbl.length Anys.names) !runs !Flow.seconds);
+      Flow.all_names := false; Anys.flow_first := false;
+      (* (it ended with every name of a module an Any, which the present order may do better than: that order, from
+         the start. The solver's sets stay) *)
+      if Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false && !Flow.solved then raise Turned_gave_up
+      else
+      (* (the names that an Any reached, and are Anys now: tried without it, as in the present order) *)
+      if !Flow.solved && Hashtbl.fold (fun k () any -> any || Flow.candidate k) Anys.names false then typed_more p else p
+    end in
+  let present_order () =
+    if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then prerr_endline "flow first: given up, the present order instead";
+    let loads = !Flow.every_load in
+    Flow.gave_up := true;
+    next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var;
+    Fun.protect ~finally:(fun () -> Flow.gave_up := false) (fun () -> extra_loads := loads; load_program ~project source) in
   match go false with
-  | p -> finish (typed_more p)
+  | p -> (match typed_more p with p -> finish p | exception Turned_gave_up -> present_order ())
+  | exception Turned_gave_up -> present_order ()
   | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Types.typed_takes ->
     (* (what compiles without the marker compiles with it) *)
     let file = !Syntax.Diag.file in
@@ -3694,8 +3747,9 @@ and load_program_once ~first ~again ~project source : program =
      && List.for_all (fun (u : Infer.unit_in) -> Stdmods.in_dir u.path || not (Hashtbl.mem Types.dynamic_mods u.cname)) units
      && whole_program ~project st root reached then
     Syntax.Timing.phase "flow" (fun () -> Flow.solve_once (flow_units units));
+  incr Flow.every_load;
   let flow (units : Infer.unit_in list) =
-    if not !Anys.upgrading then ([], [])
+    if not (!Anys.upgrading || !Flow.all_names) then ([], [])
     else begin
       let fns, vars = Flow.hints (flow_units units) in
       (List.map (fun (h : Flow.fn_hint) -> (h.fu, h.floc, h.params, h.ret)) fns, List.map (fun (h : Flow.var_hint) -> (h.vu, h.vloc, h.target, h.hint)) vars)
