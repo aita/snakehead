@@ -1,0 +1,223 @@
+snakehead-sourcemap 1
+file gc.cppm ../../stdlib/gc.py
+file gc.impl.cpp ../../stdlib/gc.py
+32 19 def _collect() -> None: ...
+45 57 def collect(generation: int = 2) -> None:
+49 59 if generation < 0 or generation > 2:
+51 60 raise ValueError("invalid generation")
+54 61 _collect()
+file slots_of_every_write.cppm slots_of_every_write.py
+0 204 main()
+56 8 class Box:
+75 20 class Point:
+89 107 def gen(n: int) -> Iterator[tuple[str, int]]:
+156 163 def change(i: int) -> None:
+file slots_of_every_write.impl.cpp slots_of_every_write.py
+0 204 main()
+31 9 def __init__(self, v: str) -> None:
+33 10 self.v = v
+37 12 def __enter__(self) -> str:
+40 13 return self.v + "in"
+44 15 def __exit__(self, a: object, b: object, c: object) -> None:
+49 16 gc.collect()
+f 45 51 15 __exit__
+74 108 h, j = s(5), b(5)
+89 109 for i in range(n):
+94 110 h, j = h + s(i), j * b(i)
+101 111 gc.collect()
+103 112 yield h, j
+c 64 112 107 gen
+139 25 def s(n: int) -> str:
+143 26 gc.collect()
+145 27 return "s" + str(n)
+f 140 147 25 s
+150 30 def b(n: int) -> int:
+154 31 gc.collect()
+155 32 return 2**70 + n
+f 151 158 30 b
+161 35 def two(n: int) -> tuple[str, int]:
+166 36 return s(n), b(n)
+f 162 169 35 two
+172 39 def bound(n: int) -> str:
+182 40 x, y = s(1), b(1)
+186 41 p, q = two(2)
+198 42 for i in range(n):
+212 43 x += s(i)
+215 44 y += b(i)
+218 45 x, p = p, x
+222 46 y, q = q * b(i), y - b(i)
+230 47 p, q = two(i)
+234 48 (x, y), p = two(i), x + p
+244 49 y //= 3
+246 50 x = x + s(i) if i % 2 else p
+254 51 gc.collect()
+262 43 x += s(i)
+265 44 y += b(i)
+268 45 x, p = p, x
+272 46 y, q = q * b(i), y - b(i)
+280 47 p, q = two(i)
+284 48 (x, y), p = two(i), x + p
+294 49 y //= 3
+296 50 x = x + s(i) if i % 2 else p
+304 51 gc.collect()
+309 52 return x[:20] + str(y) + p[:20] + str(q)
+f 173 312 39 bound
+315 55 def one_of(n: int) -> str:
+319 56 u, v = 2**70, 2**71
+332 57 w, z = "", b(0)
+347 58 for i in range(n):
+361 59 u = u * 3 + b(i)
+363 60 v = v - u
+364 61 gc.collect()
+365 62 u //= 2
+366 63 gc.collect()
+368 64 w += s(i)
+370 65 w += "t"
+371 66 z = -z
+372 67 gc.collect()
+374 68 u, v = v, u
+377 69 gc.collect()
+385 59 u = u * 3 + b(i)
+387 60 v = v - u
+388 61 gc.collect()
+389 62 u //= 2
+390 63 gc.collect()
+392 64 w += s(i)
+394 65 w += "t"
+395 66 z = -z
+396 67 gc.collect()
+398 68 u, v = v, u
+401 69 gc.collect()
+406 70 return str(u) + str(v) + w + str(z)
+f 316 408 55 one_of
+411 73 def walrus(n: int) -> str:
+419 74 c, d = s(0), b(0)
+423 75 r = ""
+429 76 while (c := s(n)) and (d := d * b(n)) and n > 0:
+443 77 r += c + str((d := d - b(1)) % 1000)
+446 78 n -= 1
+447 79 gc.collect()
+453 80 if (e := b(n)) > 3 and s(1) != "":
+457 81 gc.collect()
+459 82 r += str(e)
+464 83 return r + c + str(d % 1000)
+f 412 465 73 walrus
+468 86 def targets(n: int) -> str:
+485 87 f, g = s(0), b(0)
+489 88 r = ""
+494 89 for f, g in [two(i) for i in range(n)]:
+526 90 gc.collect()
+528 91 r += f + str(g)
+535 92 for g in [b(i) for i in range(n)]:
+564 93 gc.collect()
+566 94 r += str(g)
+570 95 for i, f in enumerate([s(i) for i in range(n)]):
+607 96 gc.collect()
+609 97 r += f + str(i)
+616 98 for k, (f, g) in {s(i): two(i) for i in range(n)}.items():
+654 99 gc.collect()
+656 100 r += k + f + str(g)
+660 98 for k, (f, g) in {s(i): two(i) for i in range(n)}.items():
+662 101 for f, g in gen(n):
+669 102 gc.collect()
+671 103 r += f + str(g)
+675 104 return r
+f 469 676 86 targets
+679 115 def withs(n: int) -> str:
+691 116 k, m = s(0), b(0)
+699 117 with Box(s(n)) as k:
+705 118 gc.collect()
+707 119 m = m * b(1)
+709 120 gc.collect()
+l 702 710
+712 117 with Box(s(n)) as k:
+714 121 with Box(k) as l, Box(k + l) as k:
+724 122 gc.collect()
+l 721 725
+727 121 with Box(k) as l, Box(k + l) as k:
+l 716 728
+732 123 return k + l + str(m)
+f 680 734 115 withs
+737 126 def excepts(n: int) -> str:
+744 127 o, t = s(0), b(0)
+748 128 try:
+750 129 t = t * b(n)
+752 130 if n > 0:
+754 131 raise ValueError(s(n))
+l 749 757
+758 133 gc.collect()
+760 134 o, t = str(e) + s(1), t + b(1)
+767 135 gc.collect()
+l 758 768
+769 137 t = -t
+l 769 770
+772 139 t = t - b(2)
+774 140 gc.collect()
+l 771 775
+777 141 return o + str(t)
+f 738 779 126 excepts
+782 144 def matches(v: Point | str | tuple[str, int]) -> str:
+789 145 a, c = s(0), b(0)
+793 147 case Point(a, c):
+796 148 gc.collect()
+798 149 c = c * b(1)
+800 150 gc.collect()
+801 151 case (a, c):
+806 152 gc.collect()
+808 153 a += s(1)
+811 154 case str() as a:
+812 155 gc.collect()
+815 156 gc.collect()
+817 157 return a + str(c)
+f 783 819 144 matches
+821 163 def change(i: int) -> None:
+826 165 a, c = a + s(i), c * b(i)
+836 166 gc.collect()
+f 822 837 163 change
+840 160 def cells(n: int) -> str:
+851 161 a, c = s(0), b(0)
+858 163 def change(i: int) -> None:
+866 168 for i in range(n):
+880 169 change(i)
+881 170 gc.collect()
+883 171 c = c // b(i)
+889 172 a = a[1:] + s(i)
+892 173 gc.collect()
+900 169 change(i)
+901 170 gc.collect()
+903 171 c = c // b(i)
+909 172 a = a[1:] + s(i)
+912 173 gc.collect()
+918 174 return a + str(c)
+f 841 921 160 cells
+924 177 def optional(n: int) -> str:
+928 178 a: int | None = None
+936 179 c: str | int = s(0)
+947 180 for i in range(n):
+961 181 a = b(i) if i % 2 else None
+969 182 gc.collect()
+971 183 c = b(i) if i % 2 else s(i)
+980 184 gc.collect()
+982 185 a = b(i) if a is None else a * b(i)
+992 186 c = s(i) if isinstance(c, int) else b(i)
+1001 187 gc.collect()
+1009 181 a = b(i) if i % 2 else None
+1017 182 gc.collect()
+1019 183 c = b(i) if i % 2 else s(i)
+1030 184 gc.collect()
+1032 185 a = b(i) if a is None else a * b(i)
+1042 186 c = s(i) if isinstance(c, int) else b(i)
+1053 187 gc.collect()
+1058 188 return str(a) + str(c)
+f 925 1063 177 optional
+1066 191 def main() -> None:
+1073 192 print(bound(5))
+1076 193 print(one_of(6))
+1079 194 print(walrus(3))
+1082 195 print(targets(3))
+1085 196 print(withs(1))
+1088 197 print(excepts(0), excepts(1))
+1092 198 print(matches(Point(s(1), b(1))), matches(s(2)), matches(two(3)))
+1108 199 print(cells(4))
+1111 200 print(optional(5))
+f 1067 1113 191 main

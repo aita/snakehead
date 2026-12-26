@@ -383,7 +383,8 @@ void deltas()
             std::variant<double, Int>{std::in_place_index<1>, 0});
             SNK_KEEP(timedelta_15); SNK_CHECK_GC(40);
     bool snk_u_4 = a->eq_(timedelta_15);  SNK_DROP(timedelta_15);
-    py::print(a->eq_(b), !a->eq_(b), snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);  SNK_GC();
+    py::print(a->eq_(b), !a->eq_(b), snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);
+            SNK_KEEP(held); SNK_GC();
     // L41: print(hash(a) == hash(timedelta(3, 7)), {a: "a"}[timedelta(3, 7)])
     Int tmp_1 = py::hash_result(a->hash_());  SNK_KEEP(tmp_1); SNK_GC();
     ::snk::datetime::timedelta* timedelta_16 =

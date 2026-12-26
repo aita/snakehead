@@ -12,8 +12,8 @@
      the body in which a collection may run; a slot emptied once its local is not used again; and
      no frame where collections run only at safe points of the function's own, each given what it
      keeps (without_frame below);
-   - "check": as "live", and a function without a frame ends the program when a collection runs under it
-     (tests/corpus_test.py --stress);
+   - "check": as "live", and a function without a frame ends the program when a collection runs under it, as does a
+     local that refers to an object no slot holds (tests/corpus_test.py --stress);
    - "alloc": as "live", but a slot for every local of a type that is not a number, and the
      frame pushed at the function's start (measured: docs/memory.md);
    - "all": as "alloc", in every function, allocating or not (measured);
@@ -935,7 +935,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
           let own = match g with C.Id f -> starts "::snk::" f || is_root_fn f | C.Lined _ | C.Dot (_, "code") -> true | _ -> false in
           let out = if Lazy.force checked && not own then written e else [] in
           C.Call (ex g, List.map (fun (a : C.expr) -> match a with
-              | C.Id v when Lazy.force checked && not own && v <> "this" && slotted v && not (List.mem v out) -> C.Call (C.Id "std::as_const", [ a ])
+              | C.Id v when Lazy.force checked && not own && v <> "this" && (slotted v || Hashtbl.mem bound v) && not (List.mem v out) -> C.Call (C.Id "std::as_const", [ a ])
               | _ -> ex a) xs)
         | C.Bin (op, a, b) -> C.Bin (op, ex a, ex b)
         | C.Un (op, a) -> C.Un (op, ex a)
@@ -947,6 +947,15 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         | C.Post (op, a) -> C.Post (op, ex a)
         | C.Lined (id, a) -> C.Lined (id, ex a) in
       let store name = C.s (C.ExprS (root (index name) (C.Id name))) in
+      (* SNAKEHEAD_SHADOW_STACK=check: each collection under the scope compares the local with its slot. Not a range loop,
+         whose counter past the end nothing reads, nor a reference (to a field, which the heap holds as it changes), nor `this`, which has no address *)
+      let watch ?(t = "") name =
+        let range = String.starts_with ~prefix:"snakehead::RangeLoop" (snd (Hashtbl.find slots name)) in
+        if Lazy.force checked && context = "" && name <> "this" && not range && not (String.contains t '&') then
+          let k = index name in
+          [ C.s (C.Decl ("[[maybe_unused]] const auto", Printf.sprintf "snk_watch_%d_" k,
+                         C.Eq (C.Call (C.Id (Printf.sprintf "snakehead::shadow::watch<%d>" k), [ C.Id frame_name; C.Id name ])))) ]
+        else [] in
       (* the locals an expression passes to a call that writes them: stored again after it *)
       let outs (e : C.expr) =
         let acc = ref [] in
@@ -989,15 +998,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
           | _ -> () in
         let rec go (e : C.expr) = match e with
           | C.Bin (op, C.Id b, r) when assigns op -> add b; go r
-          (* an exclusive local's new value, its old one given back (integers.md section 7) *)
-          | C.Call (C.Id "snakehead::replace", C.Id b :: rest) -> add b; List.iter go rest
-          | C.Call (g, xs) ->
-            go g;
-            List.iter go xs;
-            (* a result written into the last argument, as [outs] *)
-            (match g, List.rev xs with
-             | (C.Id f | C.Dot (_, f)), (C.Id b | C.Un ("&", C.Id b)) :: _ when Hashtbl.mem result_last (bare f) || reads_item f -> add b
-             | _ -> ())
+          | C.Call (g, xs) -> List.iter add (written e); go g; List.iter go xs
           | C.Bin (_, a, b) | C.Index (a, b) -> go a; go b
           | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> go a
           | C.Cond (a, b, c) -> go a; go b; go c
@@ -1086,7 +1087,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
           List.mapi (fun i x -> (x, List.sort_uniq compare gone.(i))) xs
         end in
       let rec blk ?held ~later (xs : C.stmt list) =
-        let rec go = function
+        let rec go ?(owed = []) = function
           | [] -> []
           | ((x : C.stmt), gone) :: rest ->
             let after = later || List.exists (fun (x, _) -> stmt_collects x) rest in
@@ -1095,6 +1096,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
               | C.Decl (_, name, (C.Brace [] | C.Eq (C.Call (C.Id _, []) | C.Id "nullptr") as i)), ({ C.st = C.Test (C.TRequire (ok, _)); _ }, _) :: _ when (match i with C.Eq (C.Call (C.Id f, [])) -> is_unfilled f | _ -> true) -> slotted name && List.mem name (outs ok)
               | _ -> false in
             (* (x first: the names it binds are those the rest means) *)
+            let name = match x.st with C.Decl (_, name, _) when given -> [ name ] | _ -> [] in
             let x = match st ~later:after x with d :: _ when given -> [ d ] | x -> x in
             (* (no store of a local whose slot is emptied right after it) *)
             let x = if gone = [] then x else List.filter_map (fun (s : C.stmt) -> match s.st with
@@ -1104,7 +1106,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
                   | C.Bin (_, C.Id n, _) when List.mem n gone && slotted n -> Some { s with C.st = C.ExprS v }
                   | _ -> Some s)
                 | _ -> Some s) x in
-            x @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone @ go rest in
+            x @ List.concat_map watch owed @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone @ go ~owed:name rest in
         go (ends ?held ~later xs)
       and one (x : C.stmt) = match st ~later:true x with [ y ] -> y | ys -> { x with st = C.Block ys }
       and st ~later (x : C.stmt) : C.stmt list =
@@ -1122,7 +1124,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
           (* a local declared with no initialiser is default-constructed (a new list), except a
              raw pointer, which holds nothing yet: its slot stays null *)
           let after = List.filter (fun v -> v <> name) (List.concat_map outs (init_exprs i)) |> List.map store in
-          if slotted name && (i <> C.NoInit || is_stack t || not (pointer t)) then d :: store name :: after else d :: after
+          if slotted name && (i <> C.NoInit || is_stack t || not (pointer t)) then d :: store name :: watch ~t name @ after else d :: after
         | C.ExprS e -> { x with st = C.ExprS (ex e) } :: restore [ e ]
         | C.Return e -> [ { x with st = C.Return (Option.map ex e) } ]
         | C.If (c, a, d) -> let r = restore [ c ] in
@@ -1139,7 +1141,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         | C.For (h, a) -> [ { x with st = C.For (h, restore [ h.fcond; h.fstep ] @ loop a) } ]
         | C.ForEach (t, name, r, a) ->
           let a = loop a in
-          [ { x with st = C.ForEach (t, name, ex r, if slotted name then store name :: a else a) } ]
+          [ { x with st = C.ForEach (t, name, ex r, if slotted name then store name :: watch name @ a else a) } ]
         | C.Block a -> [ { x with st = C.Block (blk a) } ]
         | C.Switch (c, a) -> [ { x with st = C.Switch (ex c, blk a) } ]
         | C.TryGuard (a, hs, o, fin) ->
@@ -1161,7 +1163,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
       let types = Hashtbl.fold (fun _ (k, t) acc -> (k, t) :: acc) slots [] |> List.sort compare |> List.map snd in
       let decl =
         C.s (C.ExprS (C.Call (C.Id "SNK_ROOTS", C.Id (if context <> "" then context else if enter then "depth_.context()" else "snakehead::ctx()") :: List.map (fun t -> C.Id t) types))) in
-      let head = decl :: List.map (fun (p, _) -> store p) params in
+      let head = decl :: List.concat_map (fun (p, _) -> store p :: watch p) params in
       if m <> Live then head @ blk ~later:false body
       else begin
         (* "live": the frame is pushed before the first statement of the body in which a
@@ -1179,7 +1181,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         let held = List.filter_map (fun (x : C.stmt) -> match x.st with
             | C.Decl (_, name, _) when slotted name -> Some name
             | _ -> None) before in
-        List.map valued before @ head @ List.map store held @ blk ~held:(List.map fst params @ held) ~later:false rest
+        List.map valued before @ head @ List.concat_map (fun v -> store v :: watch v) held @ blk ~held:(List.map fst params @ held) ~later:false rest
       end
     end
   end

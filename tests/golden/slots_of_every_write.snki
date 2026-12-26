@@ -1,0 +1,27 @@
+snakehead-interface 1
+module slots_of_every_write (slots_of_every_write.py)
+imports gc
+class Box: heap
+  field v: str
+  def __init__(v: str) -> None: noalloc; escapes v
+  def __enter__() -> str: may allocate
+  def __exit__(a: Any, b: Any, c: Any) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; noalloc
+class Point: heap dataclass
+  field x: str
+  field y: int
+  dataclass eq repr; init(x: str, y: int)
+def s(n: int) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def b(n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def two(n: int) -> tuple[str, int]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def bound(n: int) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def one_of(n: int) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def walrus(n: int) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def targets(n: int) -> str: may raise ValueError, KeyboardInterrupt, RecursionError, RuntimeError; may allocate; escapes n
+def gen(n: int) -> Iterator[tuple[str, int]]: generator; may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes n
+def withs(n: int) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def excepts(n: int) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def matches(v: Point | str | tuple[str, int]) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes v
+def cells(n: int) -> str: may raise ValueError, KeyboardInterrupt, RecursionError, ZeroDivisionError; may allocate
+def optional(n: int) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise UnicodeEncodeError, ValueError, KeyboardInterrupt, RecursionError, RuntimeError, ZeroDivisionError; may allocate
+cpp-interface 0bbc8a8cfce0f3a5ce628a5715e39cdc

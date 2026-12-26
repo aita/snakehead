@@ -143,7 +143,7 @@ passed by its address, and `range_bounds`, `replace`, `ipow` and `delegate`. Eve
 - The table is no mark on the argument in the tree, as the decision had it: the callees are few, and a mark on an `Id` would hide it from the passes' patterns.
 - **The proof is the C++ compiler's.** `SNAKEHEAD_SHADOW_STACK=check`, the stress mode's code, gives every argument that is said to be unchanged as
   `std::as_const(x)`: a call that writes it does not compile. Over the sources of the whole corpus it found `ipow` and `delegate`, which are in the
-  table since.
+  table since. A name bound to a part of a pair (`auto& [a, b]`) is given so too.
 - A store right before its slot is emptied is gone, and what an `if`'s condition wrote is stored after the `if` where its branch leaves, not in an `else`.
 - **In the golden files** 39,395 locals are stored for 58,603, and 2 `else` hold only a store for 296.
 - **Instructions**, the code of half of 62 programs with clang 526,626 to 525,380, of a third with GCC 222,102 to 220,907. Some functions are a few longer, as

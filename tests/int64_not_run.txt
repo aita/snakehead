@@ -29,6 +29,7 @@ int_constants: a literal past 64 bits
 int_divide_big: ints past 64 bits
 released_int_shapes: ints past 64 bits
 released_int_slots: ints past 64 bits
+slots_of_every_write: ints past 64 bits
 int_eager: ints past 64 bits
 int_eager_jobs: ints past 64 bits
 int_float_overflow: ints past 64 bits

@@ -144,12 +144,29 @@ struct Slot<ErasedN<N>> {
     }
 };
 
+#if defined(SNAKEHEAD_GC_STRESS)
+// The local whose value a slot holds, in the code SNAKEHEAD_SHADOW_STACK=check makes: a collection, at
+// every safe point in the stress mode, ends the program where the local refers to an object that no
+// slot holds (an assignment that did not store the slot again).
+struct Watched {
+    const void* local = nullptr;   // null: none, or its slot was emptied
+    void (*each)(const void* local, Tracer& t) noexcept = nullptr;
+    const Context* thread = nullptr;   // whose frames may hold it (another thread's collection may trace them)
+    const char* function = nullptr;
+    int line = 0;
+};
+void check_slot(const Watched& w) noexcept;   // core.cpp
+#endif
+
 // Slot I of a frame, of the C++ type T. (Bases of the frame's, and not a std::tuple, whose every
 // base names the rest of the list: a function with a hundred slots had megabytes of names in its
 // debug information, and as many types to make.)
 template <std::size_t I, class T>
 struct Held {
     Slot<T> slot;
+#if defined(SNAKEHEAD_GC_STRESS)
+    Watched watched;
+#endif
 };
 // one that refers to nothing takes no room
 template <std::size_t I, class T>
@@ -161,6 +178,11 @@ template <std::size_t I, class T>
 SNAKEHEAD_INLINE void trace_held(const Held<I, T>& h, Tracer& t) noexcept
 {
     h.slot.trace_slot(t);
+#if defined(SNAKEHEAD_GC_STRESS)
+    if constexpr (!std::is_empty_v<Slot<T>>)
+        if (h.watched.local != nullptr)
+            check_slot(h.watched);
+#endif
 }
 
 // A frame of slots, one per local it keeps, of the locals' C++ types (cv and references dropped).
@@ -280,7 +302,36 @@ template <std::size_t K, class S>
 SNAKEHEAD_INLINE void unroot(Held<K, S>& f) noexcept
 {
     f.slot.clear();
+#if defined(SNAKEHEAD_GC_STRESS)
+    if constexpr (!std::is_empty_v<Slot<S>>)
+        f.watched.local = nullptr;
+#endif
 }
+
+// The local of slot k from here to the end of its scope, for the check above: only in the code
+// SNAKEHEAD_SHADOW_STACK=check makes.
+#if defined(SNAKEHEAD_GC_STRESS)
+template <class H>
+struct Watch {
+    H& held;
+    const Watched before;
+    Watch(H& h, const Watched& now) noexcept : held(h), before(h.watched) { h.watched = now; }
+    ~Watch() { held.watched = before; }
+    Watch(const Watch&) = delete;
+    Watch& operator=(const Watch&) = delete;
+};
+template <std::size_t K, class S, class T>
+auto watch(Held<K, S>& f, const T& local, const char* function = __builtin_FUNCTION(), int line = __builtin_LINE()) noexcept
+{
+    if constexpr (std::is_empty_v<Slot<S>> || !rooted<T> || is_stack<T>::value)
+        return 0;
+    else
+        return Watch<Held<K, S>>(f, Watched{&local, [](const void* p, Tracer& t) noexcept { trace(t, *static_cast<const T*>(p)); }, &ctx(), function, line});
+}
+#else
+template <std::size_t K, class S, class T>
+constexpr int watch(Held<K, S>&, const T&) noexcept { return 0; }
+#endif
 
 // A function the compiler gave no frame, as no collection can run while it does: a frame whose
 // tracing ends the program. Only in the code SNAKEHEAD_SHADOW_STACK=check makes, for the stress mode,

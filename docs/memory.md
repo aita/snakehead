@@ -688,7 +688,9 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   a fatal error that names the function. So each collection of the stress mode tests what `Effects.func_steps`
   and the list of quiet runtime functions claim. Its programs are compiled with
   `-ftrivial-auto-var-init=pattern`, and a slot refuses a local that holds that pattern, naming the
-  C++ function and line (`shadow::refuse_unset`): a declaration that left a pointer unset. A local that a call of the runtime's is given is
+  C++ function and line (`shadow::refuse_unset`): a declaration that left a pointer unset. Each collection also looks at every
+  local that has a slot, until its scope or its use ends (`shadow::watch`): where it refers to an object that no slot of its thread
+  holds, the program ends, naming the function (a write that did not store the slot again). A local that a call of the runtime's is given is
   stored again after it only where the call writes it (`Shadow.written` lists those): in this mode the others are given as `std::as_const(x)`,
   so that the C++ compiler refuses a call that would write one. A new
   object's storage is filled with it too, and its fields are looked at once its constructor has run. What it

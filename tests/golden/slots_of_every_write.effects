@@ -1,0 +1,22 @@
+[../../stdlib/gc.py]
+_collect: noraise; noalloc
+collect: may raise ValueError; noalloc
+[slots_of_every_write.py]
+Box.__init__: noraise; noalloc
+Box.__enter__: noraise; may allocate: line 13 allocates a str
+Box.__exit__: may raise ValueError; noalloc
+s: may raise ValueError; may allocate: line 27 allocates a str
+b: may raise ValueError; may allocate: line 32 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+two: may raise ValueError; may allocate: line 36 calls s, which allocates a str (line 27)
+bound: may raise ValueError; may allocate: line 40 calls s, which allocates a str (line 27)
+one_of: may raise ValueError; may allocate: line 57 calls b, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 32)
+walrus: may raise ValueError; may allocate: line 74 calls s, which allocates a str (line 27)
+targets: may raise ValueError, RuntimeError; may allocate: line 87 calls s, which allocates a str (line 27)
+gen: may raise ValueError; may allocate: line 107 is a generator, whose call allocates its frame
+withs: may raise ValueError; may allocate: line 116 calls s, which allocates a str (line 27)
+excepts: may raise ValueError; may allocate: line 127 calls s, which allocates a str (line 27)
+matches: may raise ValueError; may allocate: line 145 calls s, which allocates a str (line 27)
+cells: may raise ValueError, ZeroDivisionError; may allocate: line 161 calls s, which allocates a str (line 27)
+optional: may raise ValueError; may allocate: line 179 calls s, which allocates a str (line 27)
+main: may raise ValueError, RuntimeError, ZeroDivisionError; may allocate: line 192 calls bound, which calls s, which allocates a str (line 27)
+change (line 163): may raise ValueError; may allocate: line 165 calls s, which allocates a str (line 27)

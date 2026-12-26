@@ -384,6 +384,44 @@ void shadow::unset_local(const char* function, int line) noexcept
     detail::message(text, "a slot of the shadow stack takes a local of ", function, " that has no value yet (line ", line, " of the C++)");
     fatal(Fatal::host_contract, text);
 }
+
+namespace {
+thread_local bool t_looking = false;   // (the frames traced below check nothing themselves)
+}
+
+void shadow::check_slot(const Watched& w) noexcept
+{
+    if (t_looking)
+        return;
+    t_looking = true;
+    struct Find {
+        const Watched& w;
+        const gc::Object* wanted;
+        bool found, all;
+    } find{w, nullptr, false, true};
+    Tracer local(+[](const gc::Object* o, void* p) noexcept {
+        Find& f = *static_cast<Find*>(p);
+        if (!f.all || o == nullptr || detail::is_unset(o))
+            return;
+        f.wanted = o;
+        f.found = false;
+        // (any frame's: a value written through a reference is in a slot of the function that writes it)
+        Tracer in_slots(+[](const gc::Object* x, void* q) noexcept {
+            if (x == static_cast<Find*>(q)->wanted)
+                static_cast<Find*>(q)->found = true;
+        }, &f);
+        for (const auto* at = static_cast<const Frame*>(f.w.thread->shadow_frames); at != nullptr && !f.found; at = at->prev)
+            at->trace(at, in_slots);
+        f.all = f.found;
+    }, &find);
+    w.each(w.local, local);
+    t_looking = false;
+    if (find.all)
+        return;
+    static char text[256];
+    detail::message(text, "a local of ", w.function, " (from line ", w.line, " of the C++) refers to an object that no slot of the shadow stack holds");
+    fatal(Fatal::host_contract, text);
+}
 #endif
 
 // A safe point's step (snakehead/gc/shadow.hpp): taken only where every frame under way is
