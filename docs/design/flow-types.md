@@ -1,0 +1,198 @@
+# The flow of types over the whole program
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built in part** (checked 2026-12-26). Built: the solver without contexts and without narrowing, and its
+types tried on the names that the present inference leaves `Any` (section 4). Not built: narrowing inside the solving, objects kept apart by the place that makes
+them, special methods and library functions that call back followed rather than left open, closed sets of classes
+in the checker and in the C++ (section 7).
+
+The types of a program without hints are found today by the checker's errors, in the order of the program
+([dynamic-speed.md](dynamic-speed.md), section 2). What that loses is told there in section 9. This pass finds
+them from the program's flows instead, before the checker runs, and without regard to the order of its definitions.
+
+## 1. What is solved
+
+For every **place** of the program the set of what it can hold while the program runs:
+
+| place | its key |
+|---|---|
+| a parameter, a local | the function, the name |
+| a result | the function |
+| a field | the object's **own** class (not the one that declares it), the name |
+| a class attribute, a module variable | the class or the module, the name |
+| the items of a list, set or dict, a dict's keys, each position of a tuple | the place in the source that makes the container |
+
+A member of a set is a value of a built-in type (`int`, `float`, `bool`, `str`, `bytes`, `None`, a `range`), an
+object of one class, a class, a function, a method bound to an object's class, a container by the place that makes
+it. A set is one of these members, several, or **anything**. A set of more than 16 members is anything.
+
+The sets are the least ones that the program's statements allow (`semantic/flow.ml`): each function that a call
+reaches is looked at, each statement of it adds to the places it gives a value, and a function is looked at again
+when a place that it read has grown, until nothing grows. Nothing is taken from a set, so the result does not
+depend on the order of the functions, the classes or the modules. A function that nothing reaches is not looked
+at and gets no types, as today (`Unreached`).
+
+A set is an **upper bound**: a value that a place holds in some run and that is not in its set would be a wrong
+program, and nothing later would see it. So the rule of the whole pass: **every way a value can come to a place is
+followed, or the place holds anything.** A construct that is not modelled gives anything, and what goes into it has
+*left* (section 3).
+
+## 2. The order of lookup
+
+`o.name`, for each class C that `o` can be an object of, as CPython finds it:
+
+1. a property of the classes of C's order (its `__mro__`, C3): its getter is called;
+2. what the objects of C have had stored under the name (the field), and what was stored under it into an object
+   that may be any;
+3. a method of the first class of the order whose body has the name: bound to C;
+4. the class attributes of the classes of the order down to that one. A function among them is a method of the
+   object.
+
+2, 3 and 4 are joined, since an object may be read before a store and after it. So a name that only stores give is
+a field, `self.fn(x)` calls what the field holds, and a field beside a method of the same name is both. A store
+`o.name = v` calls a setter of C's order, else adds to the field of C. `None` has no attributes: `x.name` of an `x`
+that may be None gives what the other members give.
+
+A name in a function is a comprehension's variable, a local of the function or of one around it, a variable of
+the module (through its imports, of the module that defines it), a built-in. A module's name that is also a
+built-in's is the built-in until the module has surely bound it.
+
+## 3. What is open
+
+Where the solver stops following, it must take everything as possible:
+
+| what | then |
+|---|---|
+| a value that goes into a place that holds anything, into a call that is not followed, or out of a function that is called so | it has **left** |
+| a function that has left | any call may reach it: its parameters hold anything, its result leaves |
+| a class that has left, or an object of it and the program calls what may be anything | its `__init__` may be called with anything |
+| a container that has left | its items hold anything |
+| `x.name`, `x.name(...)`, `x.name = v` of an `x` that may be anything | every field and class attribute of that name leaves, every method of that name may be called with anything, `v` is in every field of the name |
+| the methods that the runtime calls of itself (`__eq__`, `__iter__`, `write` ...) once an object of the class exists | their parameters hold anything, their results leave (`run`, `keys`, `close` and the like are called without arguments) |
+| a special method given as a value in a class body (`__eq__ = same`) | the value leaves |
+| a class with a decorator (but `final`), a metaclass, a base that is no class of the program (but `object`, the built-in exceptions and `Enum`), `__new__`, `__getattr__`, `__slots__`, a descriptor's methods | **not followed**: making an object gives anything, every method of it and of the classes above it may be called with anything |
+| a standard module | not followed: its classes are such classes, its functions give what their hints say where that is a built-in type, else anything, and what they are given leaves |
+| a generator, a coroutine | its result is anything, what it yields and returns leaves |
+| a function with a decorator the compiler does not know | called with anything, its name holds anything |
+| a written hint | `Any`, `object`, a class of the program, `Callable`: the place holds what comes. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). Any other: anything |
+| the program computes a name (`getattr(o, n)`, `vars()`, `__dict__`, `snakehead.reflect`), has a host, `register=`, or loads modules | **nothing is solved** (the conditions of `Unreached`) |
+
+An Enum's members are objects of its class; what `Enum` itself gives them (`name`, `value`) is anything. An
+operation on None that CPython refuses (`None.x`, `None[i]`, `None + 1`) gives nothing: the other members of the set
+decide.
+
+Not followed yet, so open by these rules: the arguments of an operator's special method (its result is followed),
+comparisons of objects, `with`, the object an `except` clause names, `match`, `*args` and `**kwargs`, a call with
+`*` or `**`, a method of a built-in type taken as a value. Section 7 has the order in which they get rules of
+their own.
+
+## 4. How it meets the inference
+
+**When.** The sets are of the program as it is written, whatever the compiler then makes of a name, so they are
+found once: in the first load (`Front.load_program_once`), where the modules with the marker are still taken as
+ordinary ones, after the unreached functions are left out and before the inference runs. Only for a program with
+dynamic code that is seen whole.
+
+**The present inference runs as it did** ([dynamic-speed.md](dynamic-speed.md), section 2), to its end. Then the
+names that it left `Any` and for which the solver has one type are **tried**: the program is loaded once more with
+those names out of the set of `Any`s and the solver's type as their hint (`Front.load_program`, `typed_more`).
+`Infer` writes the hints with its own writer before its runs, marked as inferred: they are in `--show-inferred`, in
+`snakehead annotate`'s output and in the record of hints like the others.
+
+| set | hint |
+|---|---|
+| one built-in type, one class | that |
+| that and None | `T \| None` |
+| several classes with a base in the program | the base |
+| functions and bound methods of one shape | `Callable[[P...], R]`: the functions that meet in one place get the same parameters, each the join of what all their callers give |
+| lists, sets, dicts, tuples whose items have one such hint | `list[T]` ... |
+| `int` and `float`, `bool` and `int`, classes without a common base, anything, nothing | none: the name stays an `Any` |
+
+**Which names.** A parameter; a local or a module variable, at its first plain assignment; a result; a field, at its
+first assignment in `__init__`, as the join over the class and those below it. A function that is used as a value
+gets the parameters and the result of all the functions it meets in one place, from all their callers. With them the
+parameters of the classes' `__init__` that have no hint, which are no `Any`s: the checker knows a class's fields
+only after a call that makes an object, and a name that is typed now may use one before ("the type of C.x is not
+known yet here"). Not a field that `getattr`, `setattr`, `hasattr` or `del` names: the runtime finds that one.
+
+**Who judges.** The checker, as before: a hint is an ordinary hint to it, and no code is generated from a set that
+it did not accept. A try is taken when its load has no error and no name would be new among the `Any`s.
+
+**How it falls back.**
+
+- An error in a try is laid on the names tried that it is about (`Anys.involved`), the nearest first: what the
+  expression at its place reads, what its statement gives a value and reads, what the calls in it take and give;
+  with each, the names whose value goes to it as it is. They are `Any`s again, and the rest is tried once more.
+- An error that is about none of them takes one kind back at a time: the functions used as values first, then
+  the fields, the results, the rest.
+- When none is left the program is loaded as it was before the tries. So a program is never refused for the pass,
+  and has no `Any` that it had not without it.
+- In a try a name is not made an `Any` because no call of its function is seen, or because a dynamic operation may
+  reach its method by name, where its type is a built-in type, a class or None: the solver saw those calls, and
+  such a call converts its arguments to exactly those. Any other type there (a list, a `Callable`) stays an `Any`,
+  and so does a function that is itself a value in an `Any`, and a list or tuple that an `Any` would have to copy.
+
+**The cost** is one load more where every name tried is taken, some more where names go back, and the load before
+the tries again where none is taken. The solver itself takes 1 to 10 ms on the programs below.
+
+`SNAKEHEAD_FLOW=off` runs without the pass. `SNAKEHEAD_FLOW_STATS=1` tells what was tried and taken, and the loads.
+`SNAKEHEAD_FLOW_SHOW=1` prints the sets and ends (section 6). `SNAKEHEAD_FLOW_WHY=1` tells each place that comes to
+hold anything, and where.
+
+**Measured** (`snakehead check --show-inferred`, the names without a hint that are `Any`, and the seconds of
+`check`; are-we-fast-yet with the marker, 2026-12-26):
+
+| | names | `Any` before | `Any` now | s before | s now |
+|---|---:|---:|---:|---:|---:|
+| Richards | 186 | 82 | 80 | 0.20 | 0.26 |
+| DeltaBlue | 389 | 202 | 198 | 0.97 | 1.08 |
+| CD | 306 | 202 | 187 | 0.65 | 0.77 |
+| Havlak | 336 | 180 | 168 | 0.55 | 0.70 |
+| NBody | 100 | 36 | 12 | 0.13 | 0.16 |
+| Towers | 63 | 28 | 18 | 0.10 | 0.12 |
+| Bounce, Permute, Queens, Sieve, Storage | 259 | 79 | 69 | 0.08 to 0.10 | 0.09 to 0.13 |
+| List, Mandelbrot | 117 | 44 | 43 | 0.08, 0.09 | 0.12, 0.10 |
+
+Json does not compile with or without it (`print` of an object of a class). The programs of `tests/cases` with their
+hints taken out and the marker added (1,175): none is refused that was not, none has more `Any`s, 221 change, and
+those have 5,349 `Any`s where they had 5,795.
+
+What holds the rest back is not the sets. The checker has no type for "one of these classes" (section 7), it
+refuses `x.f` of an `x` that may be None without a test, and a container class used with several types gives its
+members to all (the sets of DeltaBlue, CD and Havlak are wide for that reason until objects are kept apart by the
+place that makes them).
+
+## 5. The flows modelled
+
+Assignments to names, attributes, items and slices, with unpacking; augmented assignments; calls of functions,
+methods, classes (`__init__`), bound methods and class methods, with arguments by place and by name and with
+defaults; `return`, and the None of a body that may come to its end; `super().name(...)`; properties and setters;
+static and class methods; class attributes read through objects and classes; closures and `nonlocal`; lambdas;
+conditional expressions, `and`/`or`; arithmetic of built-in types; list, set, dict and tuple displays;
+comprehensions; indexing and slicing; `for` over lists, sets, dicts, tuples, strs and ranges; the methods of lists,
+dicts, sets and strs; `len`, `min`, `max`, `sum`, `sorted`, `list`, `set`, `enumerate`, `zip`, `map`, `filter`,
+`iter`, `next`, `reversed`, `type`, `getattr` and `setattr` of a constant name, and those built-ins whose result is
+one type; `del` of an attribute.
+
+## 6. The tests
+
+- **Against CPython** (`tests/flow_test.py`). A recorder runs a program under CPython and notes the type of every
+  parameter, result, local, field and module variable it sees; `SNAKEHEAD_FLOW_SHOW=1` prints the solver's sets by
+  the same names; no recorded type may be outside its set. Over `tests/cases`, `tests/corpus` and the programs of
+  are-we-fast-yet. A recorded run sees fewer types than the solver allows, so the test finds a flow that is
+  missing and never a set that is too wide.
+- **Order**: the definitions of a program shuffled give the same sets.
+- **No program slower or refused**: the tests of dynamic code and of inference as they are; the count of names
+  that are `Any` (`check --show-inferred`) with the pass and without it.
+
+## 7. What comes next
+
+1. The rest of the solver: narrowing inside the solving (`x.name` lets through the classes that answer the name,
+   `isinstance`, `is None`); objects kept apart by the place that makes them, which DeltaBlue, CD and Havlak need;
+   lists, dicts, sets and tuples that meet in one place as one group; generators; exceptions to the clauses that
+   catch them; special methods; the library functions that call back.
+2. Closed sets of classes in the checker and in the C++: the base pointer and tests of the class, a field that
+   every member has with one type read through the base, at most four versions of what follows a test. A set over
+   the cap is an `Any`, as today. Classes used as containers are not split into generic ones: measured, that was
+   slower.
