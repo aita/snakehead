@@ -84,7 +84,7 @@ let unknown what k = bad "%S is no %s" k what
 let str j =
   let s = match j with `String s -> s | j -> obj j (fun o -> get o "hex" hex) in
   (* (a name with the mark of the program's own, beside which the C++ names are chosen: Syntax.Own_member) *)
-  if Syntax.Own_member.is_own s then Hashtbl.replace Syntax.Own_member.names (Syntax.Own_member.unmarked s) ();
+  if Syntax.Own_member.is_own s && s <> Syntax.Own_member.mark then Hashtbl.replace Syntax.Own_member.names (Syntax.Own_member.unmarked s) ();
   s
 
 (* -- syntax ------------------------------------------------------------------------------ *)
@@ -747,6 +747,7 @@ let module_ r j : module_ =
 
 (* The tables of one program (as Front.load_program resets them) *)
 let reset () =
+  Hashtbl.reset Syntax.Own_member.names;
   Hashtbl.reset mod_files; Hashtbl.reset mod_private; Hashtbl.reset mod_pynames; Hashtbl.reset rebound_vars; Hashtbl.reset instance_attributes;
   Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset host_unchecked; Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;

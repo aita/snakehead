@@ -37,6 +37,7 @@ from hir.hir import (
     stmt_exprs,
     sub_blocks,
 )
+from hir.type_ops import is_property
 from syntax.pyast import Loc, SourceError
 
 BITS = 64  # of a word of a class's set bits
@@ -321,6 +322,7 @@ class ProtocolReads:
     def __init__(self, p: Program) -> None:
         self.p = p
         self.bindings: list[tuple[Cls, Ty]] = []
+        self.places: list[Loc] = []  # of each binding
         self.checked: dict[tuple[str, str, str], bool] = {}  # by the Protocol's module and name
         self.exposed: dict[tuple[int, str], bool] = {}  # the fields that give such a one their set bit, by their class
         for m in p.modules:
@@ -329,6 +331,8 @@ class ProtocolReads:
             for c in m.classes:
                 for me in c.methods:
                     self.block(me.body)
+        for (proto, t), loc in reversed(list(zip(self.bindings, self.places))):
+            self.properties(proto, t, loc)
         changed = True
         while changed:
             changed = False
@@ -347,6 +351,21 @@ class ProtocolReads:
                             self.exposed[(g.index, a.name)] = True
                 case _:
                     pass
+
+    def properties(self, proto: Cls, t: Ty, loc: Loc) -> None:
+        """A property of the Protocol that a field gives, which has no set bit to read."""
+        match t:
+            case TClass(i) if self.protocol_of(t) is None and not self.p.classes[i].value:
+                c = self.p.classes[i]
+                for m in proto.methods:
+                    if is_property(m) and find_method(c, m.name) is None and bit_owner(c, m.name) is not None:
+                        raise SourceError(
+                            loc,
+                            f"{c.name}'s attribute {m.name}, which may not be set, as the property of the Protocol {proto.name} is not "
+                            "supported yet: set it on every path of __init__, or give the class a property of that name",
+                        )
+            case _:
+                pass
 
     def protocol_of(self, t: Ty) -> Cls | None:
         """The Protocol a value of type t is read through."""
@@ -377,11 +396,13 @@ class ProtocolReads:
                 proto = generic_of(c).erased
                 if proto is not None and len(c.targs) == 1:
                     self.bindings.append((generic_of(proto), c.targs[0]))
+                    self.places.append(Loc(x.line, x.col, x.line, x.col))
             case Call(CGeneric(f, ts), _):
                 for name, t in zip(f.tparams, ts):
                     param = self.p.protocols.get(name)
                     if param is not None:
                         self.bindings.append((generic_of(param), t))
+                        self.places.append(Loc(x.line, x.col, x.line, x.col))
             case _:
                 pass
         for y in children(x):

@@ -143,8 +143,11 @@ class Body:
     def __init__(self, own: Own) -> None:
         self.own = own
         self.bound: list[str] = []
-        self.reads = Scoped(self.name)
         self.texts = Mapper(own.text)
+
+    def reads(self) -> Mapper:
+        """(not a field: __init__ has given the object to nothing before all its fields are set)"""
+        return Scoped(self.name)
 
     def name(self, x: Expr) -> Expr:
         match x.e:
@@ -169,13 +172,13 @@ class Body:
             case Starred(t):
                 return Expr(Starred(self.target(t)), x.loc)
             case _:
-                return self.reads.expr(x)
+                return self.reads().expr(x)
 
     def members(self, ss: list[Stmt]) -> list[Stmt]:
         return [self.member(s) for s in ss]
 
     def member(self, s: Stmt) -> Stmt:
-        read = self.reads
+        read = self.reads()
         match s.s:
             case FunctionDef() as f:
                 decorators = read.exprs(f.decorators)
