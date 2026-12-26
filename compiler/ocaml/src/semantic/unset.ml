@@ -298,7 +298,7 @@ let protocol_bindings (p : program) =
       List.iter (fun (pm : meth) ->
           match t with
           | TClass k when is_property pm && protocol_of t = None && not k.value && find_method k pm.mname = None && bit_field k pm.mname <> None ->
-            Syntax.Diag.error loc "%s's attribute %s, which may not be set, as the property of the Protocol %s is not supported yet: set it on every path of __init__"
+            Syntax.Diag.error loc "%s's attribute %s, which may not be set, as the property of the Protocol %s is not supported yet: set it on every path of __init__, or give the class a property of that name"
               k.cname pm.mname proto.cname
           | _ -> ()) proto.methods) !bindings;
   let bindings = ref (List.map (fun (p, t, _) -> (p, t)) !bindings) in

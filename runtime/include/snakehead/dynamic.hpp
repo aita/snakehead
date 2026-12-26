@@ -1759,6 +1759,7 @@ bool exception_attr(Object* e, std::string_view name, Any& out);
 // e.args = v (`items`: v's values, a list or a tuple of Anys, asked for that name alone), and __cause__, __context__ and
 // __suppress_context__; false for another name
 bool set_exception_attr(Object* e, std::string_view name, const Any& v, const Any& items);
+bool own_of_exception(const Descriptor* type, std::string_view name);
 struct NumberResult {
     Any value, second;
     bool pair = false;

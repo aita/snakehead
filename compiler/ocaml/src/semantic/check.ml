@@ -12302,11 +12302,7 @@ and check_while fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt lis
       (c, b)) in
   join [ !brk; !cont ];
   (* a loop that no `break` leaves ends where its test does not hold, and nothing runs between: what that narrows holds after it *)
-  let rec breaks (s : A.stmt) = match s.s with
-    | A.Break -> true
-    | A.For _ | A.While _ | A.FunctionDef _ | A.ClassDef _ -> false
-    | _ -> List.exists (List.exists breaks) (W.blocks s) in
-  if not (List.exists breaks body) then begin
+  if not (W.breaks body) then begin
     let after = fs.narrowed in
     fs.narrowed <- !at_test;
     let ends = snd (narrowings fs c) in
