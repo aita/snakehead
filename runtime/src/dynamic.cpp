@@ -1639,7 +1639,6 @@ dict<str, Any> sdict_of(const Any& a)
 SetObj* set_obj(const Any& a) { return static_cast<SetObj*>(a.object()); }
 RangeObj* range_obj(const Any& a) { return static_cast<RangeObj*>(a.object()); }
 DynIterator* dyn_iter(const Any& a) { return static_cast<DynIterator*>(a.object()); }
-bool full_generator(const Any& a) { return a.type() == &GenAdapter<Any>::descriptor && static_cast<GenAdapter<Any>*>(dyn_iter(a))->full; }
 FuncObj* func_obj(const Any& a) { return static_cast<FuncObj*>(a.object()); }
 // The object that `is` compares: v's own, a function's closure
 // (of a typed field's list, the list it was read from)
@@ -6300,21 +6299,9 @@ bool is_namedtuple_method(std::string_view name)
     return name == "_replace" || name == "_asdict" || name == "index" || name == "count";
 }
 
-Int delegates(const Any& it)
-{
-    if (full_generator(it))
-        return 2;
-    return (is_iter(it) && std::string_view(it.type()->name) == "generator") || has_table(it) ? 1 : 0;
-}
+void no_generator(const Any& a) { return type_error(std::string("expected a generator, got ") + type_name(a)); }
 
 Any iterator_of(const Any& v) { return make_iter(v, false); }
-
-Generator<Any, Any, Any>* to_generator(const Any& a)
-{
-    if (!full_generator(a))
-        return type_error(std::string("expected a generator, got ") + type_name(a)), nullptr;
-    return static_cast<Generator<Any, Any, Any>*>(static_cast<GenAdapter<Any>*>(dyn_iter(a))->it);
-}
 
 bool has_builtin_method(std::string_view type, std::string_view name)
 {

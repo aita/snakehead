@@ -1076,7 +1076,7 @@ let bind_name = "_dyn_bind"   (* its bind_, as a module that uses it imports it 
 let bind_keyword = "<bind>"
 let delegate_name = "_dyn_delegate"   (* its delegate_, for a `yield from` (Check.delegate_any) *)
 let from_name = "<yield from>"
-let iterator_name = "<iter>"
+let iterator_name = "<delegated>"
 let delegates_name = "<delegates>"
 let as_generator_name = "<as_generator>"
 

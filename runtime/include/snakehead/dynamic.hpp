@@ -1342,10 +1342,15 @@ Any from_generator(Generator<Any, Any, R>* g)
     return Any::of_object(&GenAdapter<Any>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(a)));
 }
 
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_generator(const Any& a);
 // ... and one of those back, for `yield from` (builtin:delegates says of what); null and a TypeError for another value
-Generator<Any, Any, Any>* to_generator(const Any& a);
-// How `yield from` runs an iterator: 0 walked, 1 by delegate_ (stdlib/_dyn_builtins.py), 2 in the generator itself
-Int delegates(const Any& it);
+inline bool delegates(const Any& it) { return it.type() == &GenAdapter<Any>::descriptor && static_cast<GenAdapter<Any>*>(static_cast<DynIterator*>(it.object()))->full; }
+SNAKEHEAD_INLINE Generator<Any, Any, Any>* to_generator(const Any& a)
+{
+    if (!delegates(a)) [[unlikely]]
+        return no_generator(a), nullptr;
+    return static_cast<Generator<Any, Any, Any>*>(static_cast<GenAdapter<Any>*>(static_cast<DynIterator*>(a.object()))->it);
+}
 Any iterator_of(const Any& v);   // iter(v)
 
 // -- the operations as compiled code calls them ------------------------------------------------

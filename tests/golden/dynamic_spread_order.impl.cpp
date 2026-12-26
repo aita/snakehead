@@ -47,48 +47,6 @@ SNK_SMALL Any M::only(tuple_of<Any> _dyn_a, Any end)
 
 Items_ZuZuiter_Zu::Items_ZuZuiter_Zu(Items* self) : self(self) {}
 
-// L53: for: the body, to its next yield (false when it ends)
-bool Items_ZuZuiter_Zu::body_1(Any& out)
-{
-    SNK_PART_OF("Items___iter__", 52);
-
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_from_value_53_8)) {
-            if (!SNK_POLLED()) {
-                tstate_1 = 0;
-                return false;
-            }
-            // L53: yield from ("i", "j")
-            out = _dyn_from_value_53_8;
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                py::tb_here(&fn_, 53);
-                tstate_1 = 0;
-                return false;
-            }
-            py::take_sent<true>(_dyn_from_sent_53_8, sent, "Any");
-            if (!_dyn_from_sent_53_8.is_none()) {
-                py::dyn::callmethod(site_send_1, _dyn_from_it_53_8, {_dyn_from_sent_53_8});
-                if (py::raised()) {
-                    py::tb_here(&fn_, 53);
-                    tstate_1 = 0;
-                    return false;
-                }
-            }
-        }
-        if (py::raised()) {
-            py::tb_here(&fn_, 53);
-            tstate_1 = 0;
-            return false;
-        }
-    }
-    tstate_1 = 0;
-    return false;
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool Items_ZuZuiter_Zu::snk_h_step(Any& out)
 {
@@ -109,62 +67,32 @@ bool Items_ZuZuiter_Zu::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        _dyn_from_it_53_8 = tmp_1;
+        snk_h_from_it = tmp_1;
         // L53: yield from ("i", "j")
-        tmp_2 = py::box(py::dyn::delegates(_dyn_from_it_53_8));  SNK_GC();
+        tmp_2 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 53);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        tmp_3 = py::dyn::to_int(tmp_2);
+        if (!tmp_2) {
+            snk_h_from_it = py::dyn::from_generator(
+                    py::make<::snk::_dyn_builtins::delegate_>(snk_h_from_it));  SNK_GC();
+        }
+        // L53: yield from ("i", "j")
+        inner_1 = py::dyn::to_generator(snk_h_from_it);  SNK_GC();
+    case 1:;
+        inner_1->sent = sent;
+        sent = py::none_value<decltype(sent)>();  SNK_GC();
+        if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
+            state = 1;
+            return true;
+        }
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 53);  SNK_GC();
             state = -1;
             return py::raised_out(this);
-        }
-        _dyn_from_kind_53_8 = tmp_3;
-        if (_dyn_from_kind_53_8 == 1) {
-            _dyn_from_it_53_8 = py::dyn::from_generator(
-                    py::make<::snk::_dyn_builtins::delegate_>(_dyn_from_it_53_8));  SNK_GC();
-        }
-        if (_dyn_from_kind_53_8 == 0) {
-            // L53: yield from ("i", "j")
-            tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_dyn_from_it_53_8}));
-                    SNK_GC();
-            if (py::raised()) {
-                py::tb_here(&fn_, 53);  SNK_GC();
-                state = -1;
-                return py::raised_out(this);
-            }
-            generator_1 = tmp_4;
-        case 1:;
-            if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-                state = 1;
-                return true;
-            }
-                    SNK_GC();
-            if (py::raised()) {
-                py::tb_here(&fn_, 53);  SNK_GC();
-                state = -1;
-                return py::raised_out(this);
-            }
-        } else {
-            // L53: yield from ("i", "j")
-            inner_1 = py::dyn::to_generator(_dyn_from_it_53_8);  SNK_GC();
-        case 2:;
-            inner_1->sent = sent;
-            sent = py::none_value<decltype(sent)>();  SNK_GC();
-            if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
-                state = 2;
-                return true;
-            }
-                    SNK_KEEP(out); SNK_GC();
-            if (py::raised()) {
-                py::tb_here(&fn_, 53);  SNK_GC();
-                state = -1;
-                return py::raised_out(this);
-            }
         }
     }
     state = -1;
@@ -193,13 +121,6 @@ bool Items_ZuZuiter_Zu::next(Any& out)
     const bool yielded_ = snk_h_next(out);
     py::unlink_running(running_);
     return yielded_;
-}
-
-// Lets go of the exceptions it kept, when it has finished.
-void Items_ZuZuiter_Zu::snk_h_release()
-{
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
 }
 
 }  // namespace snk::dynamic_spread_order
@@ -799,17 +720,9 @@ void Items_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
 {
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->self);
-    py::trace(t, this->_dyn_from_it_53_8);
-    py::trace(t, this->_dyn_from_kind_53_8);
-    py::trace(t, this->_dyn_from_value_53_8);
-    py::trace(t, this->_dyn_from_sent_53_8);
+    py::trace(t, this->snk_h_from_it);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
     py::trace(t, this->inner_1);
 }
 

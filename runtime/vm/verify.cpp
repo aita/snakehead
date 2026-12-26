@@ -99,7 +99,7 @@ struct BuiltinRule {
 constexpr std::uint8_t many = 255;
 constexpr BuiltinRule builtin_rules[] = {
     {"all", 0, many, 'a'}, {"any", 0, many, 'a'}, {"bin", 0, many, 'a'}, {"bound", 2, 2, 'a'}, {"bool", 0, many, 'a'}, {"bytearray", 0, many, 'a'},
-    {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'}, {"declined", 0, 0, 'b'}, {"delegates", 1, 1, 'a'}, {"dict", 0, many, 'a'},
+    {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'}, {"declined", 0, 0, 'b'}, {"delegates", 1, 1, 'b'}, {"dict", 0, many, 'a'},
     {"dict_of", 0, many, 'a'}, {"digits_of", 1, 1, 'a'}, {"divmod", 0, many, 'a'}, {"enumerate", 0, many, 'a'}, {"filter", 0, many, 'a'}, {"float", 0, many, 'a'},
     {"float_result", 2, 2, 'a'}, {"floor", 1, 1, 'a'}, {"format", 0, many, 'a'}, {"free", 2, 2, 'a'}, {"frozenset", 0, 1, 'a'},
     {"getattr", 0, many, 'a'}, {"hasattr", 0, many, 'a'}, {"hash", 1, 1, 'a'}, {"hex", 0, many, 'a'}, {"id", 0, many, 'a'}, {"index_of", 1, 1, 'a'},

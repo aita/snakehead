@@ -602,7 +602,7 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.iterator_name ->
     dyn "builtin:iter" TAny loc [ to_any a.loc (check_expr fs a) ]
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.delegates_name ->
-    dyn_to loc ~target:TInt (dyn "builtin:delegates" TAny loc [ check_expr fs a ])
+    dyn "builtin:delegates" TBool loc [ check_expr fs a ]
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.as_generator_name ->
     dyn_to loc ~target:(TGen (TAny, TAny, TAny)) (check_expr fs a)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Dynamic.answer_name || n = Dynamic.peek_name ->
@@ -13590,32 +13590,22 @@ and nested_generator fs loc (f : A.funcdef) =
   let fn = make_closure fs inner f.fname loc params fsig.ret [ mk_stmt (Return (Some call)) loc ] in
   [ mk_stmt (Assign (var, mk (Closure fn) var.vty loc)) loc ]
 
-(* `yield from g` of a value of dynamic code, any iterable. An iterator that takes what is sent or thrown is given it: a
-   generator of dynamic code runs inside this one, as a typed one does, another goes through one that does it as PEP 380 writes it
-   out ([delegate], _dyn_builtins.delegate_); the rest are walked. [target]: the name its result is for. *)
+(* `yield from g` of a value of dynamic code, any iterable: a generator of dynamic code runs inside this one, as a typed one
+   does; another iterator through one that walks it, or does what PEP 380 writes out ([delegate], _dyn_builtins.delegate_).
+   [target]: the name its result is for. The hidden name is one for all of the function's. *)
 and delegate_any fs (loc : A.loc) (g : A.expr) (delegate : A.expr) target =
-  let hid what = Printf.sprintf "_dyn_from_%s_%d_%d" what loc.line loc.col in
-  let name n = a_name (hid n) loc in
   let e d = A.mk d loc and st s = { A.s; sloc = loc } in
-  let none = e (A.Constant A.None_) in
-  let set n v = st (A.Assign ([ name n ], v)) in
-  let let_ n v = st (A.AnnAssign (name n, a_name "Any" loc, Some v, true)) in
-  let has k = a_cmp (name "kind") A.Eq (a_int k loc) loc in
-  let asks = e (A.Compare (name "sent", [ A.IsNot ], [ none ])) in
-  let send = st (A.Expr (e (A.Call (e (A.Attribute (name "it", "send")), [ name "sent" ], [])))) in   (* (CPython's AttributeError) *)
-  let result = match target with
-    | Some (l, n, _) -> [ { A.s = A.Assign ([ A.mk (A.Name n) l ], name "result"); sloc = loc } ]
-    | None -> [] in
-  let inner = e (A.YieldFrom (a_call Dynamic.as_generator_name [ name "it" ] loc)) in
-  List.concat_map (check_stmt fs)
-    ((if target = None then [] else [ let_ "result" none ])
-     @ [ let_ "it" (a_call Dynamic.iterator_name [ g ] loc);
-       a_assign (hid "kind") (a_call Dynamic.delegates_name [ name "it" ] loc) loc;
-       a_if (has 1) [ set "it" (e (A.Call (delegate, [ name "it" ], []))) ] [] loc;
-       a_if (has 0)
-         [ st (A.For (name "value", name "it", [ st (A.Assign ([ name "sent" ], e (A.Yield (Some (name "value"))))); a_if asks [ send ] [] loc ], [])) ]
-         [ (match target with None -> st (A.Expr inner) | Some _ -> set "result" inner) ] loc ]
-     @ result)
+  let it = Hidden.h "from_it" in
+  let given = e (A.Call (a_name Dynamic.iterator_name loc, [ g ], [])) in
+  let set v = if lookup_local fs it <> None then a_assign it v loc else st (A.AnnAssign (a_name it loc, a_name "Any" loc, Some v, true)) in
+  let inner = e (A.YieldFrom (a_call Dynamic.as_generator_name [ a_name it loc ] loc)) in
+  let first = check_stmt fs (set given) in
+  let other = e (A.UnaryOp (A.Not, a_call Dynamic.delegates_name [ a_name it loc ] loc)) in
+  first
+  @ check_stmt fs (a_if other [ set (e (A.Call (delegate, [ a_name it loc ], []))) ] [] loc)
+  @ check_stmt fs (match target with
+      | Some (l, n, _) -> { A.s = A.Assign ([ A.mk (A.Name n) l ], inner); sloc = loc }
+      | None -> st (A.Expr inner))
 
 (* A suspension: yield, yield from or await as a statement, or as the whole value of an
    assignment to a name ([target]: the name, with its annotation when it is declared here),

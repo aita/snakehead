@@ -6294,11 +6294,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         }
         return x[0];
     }
-    if (name == "delegates") {   // how `yield from` runs an iterator (dynamic.cpp)
-        if (is_gen(x[0]))
-            return box_int(yields_anys(x[0].p) ? 2 : 1);
-        return box_int(script_class(x[0]) != nullptr ? 1 : 0);
-    }
+    if (name == "delegates")   // (dynamic.hpp)
+        return wi(is_gen(x[0]) && yields_anys(x[0].p) ? 1 : 0);
     if (name == "enum_twin") {   // (module, Enum, its members here by position): a typed module's (enum_twins)
         const std::string key = "<enum>" + as_str_text(x[0]) + "." + as_str_text(x[1]);
         Word* slot = find_named(linker.globals, key);

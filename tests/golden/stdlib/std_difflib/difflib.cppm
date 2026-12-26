@@ -1116,7 +1116,6 @@ struct _mdiff final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_send_1{"send"};
     Any fromlines;
     Any tolines;
     Any context;
@@ -1131,10 +1130,7 @@ struct _mdiff final : Generator<Any, Any, Any> {
     Any from_line;
     Any to_line;
     Any i;
-    Any _dyn_from_it_1599_8;
-    Int _dyn_from_kind_1599_8;
-    Any _dyn_from_value_1599_8;
-    Any _dyn_from_sent_1599_8;
+    Any snk_h_from_it;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
@@ -1147,47 +1143,39 @@ struct _mdiff final : Generator<Any, Any, Any> {
     Any tmp_10;
     bool tmp_11;
     Iterator<str>* ndiff_1 = nullptr;
+    Any tmp_14;
     Any tmp_16;
-    Any tmp_18;
-    Any tmp_17;
+    Any tmp_15;
     std::pair<Any, Any> values_1;
-    bool tmp_19;
-    Any tmp_21;
-    Any tmp_22;
-    bool tmp_23;
-    bool tmp_24;
+    bool tmp_17;
+    Any tmp_19;
+    Any tmp_20;
+    bool tmp_21;
+    bool tmp_22;
+    Any tmp_23;
+    Any tmp_24;
     Any tmp_25;
     Any tmp_26;
     Any tmp_27;
-    Any tmp_28;
-    Any tmp_29;
     Any tmp_12;
-    Any tmp_13;
-    Int tmp_14;
-    Iterator<Any>* tmp_15 = nullptr;
-    bool tmp_30;
-    Any tmp_31;
+    bool tmp_13;
+    bool tmp_28;
+    Any tmp_29;
     std::tuple<Any, Any, Any> values_3;
-    bool tmp_32;
-    Any tmp_34;
-    Any tmp_33;
+    bool tmp_30;
+    Any tmp_32;
+    Any tmp_31;
     bool returning = false;
-    Iterator<Any>* generator_1 = nullptr;
+    Generator<Any, Any, Any>* inner_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
-    Generator<Any, Any, Any>* inner_1 = nullptr;
-    int tstate_2 = 0;
-    BaseException* hexc_2 = nullptr;
-    BaseException* hprev_2 = nullptr;
+    BaseException* hprev_1 = nullptr;
 
     _mdiff(Any fromlines, Any tolines, Any context = Any(), Any linejunk = Any(),
             Any charjunk = Any::of_type(&py::dyn::omitted));
 
-    // L1599: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
     // L1634: try (except): the body, to its next yield (false when it ends)
-    bool body_2(Any& out);
+    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -1303,9 +1291,8 @@ struct Differ_Zuplain_replace final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
+    static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_send_1{"send"};
     Differ* self = nullptr;
     Any a;
     Any alo;
@@ -1317,10 +1304,7 @@ struct Differ_Zuplain_replace final : Generator<Any, Any, Any> {
     Any second;
     Any g;
     Any _dyn_g_931_8;
-    Any _dyn_from_it_932_12;
-    Int _dyn_from_kind_932_12;
-    Any _dyn_from_value_932_12;
-    Any _dyn_from_sent_932_12;
+    Any snk_h_from_it;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
@@ -1337,18 +1321,10 @@ struct Differ_Zuplain_replace final : Generator<Any, Any, Any> {
     list<Any> _dyn_g_931_8_seq_1;
     py::iterator_of<list<Any>> _dyn_g_931_8_it_1;
     Any tmp_9;
-    Any tmp_10;
-    Int tmp_11;
-    Iterator<Any>* tmp_12 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
+    bool tmp_10;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
     Differ_Zuplain_replace(Differ* self, Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
-
-    // L932: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -1359,9 +1335,6 @@ struct Differ_Zuplain_replace final : Generator<Any, Any, Any> {
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1372,9 +1345,8 @@ struct Differ_Zufancy_helper final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
+    static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_send_1{"send"};
     Differ* self = nullptr;
     Any a;
     Any alo;
@@ -1383,10 +1355,7 @@ struct Differ_Zufancy_helper final : Generator<Any, Any, Any> {
     Any blo;
     Any bhi;
     Any g;
-    Any _dyn_from_it_1036_8;
-    Int _dyn_from_kind_1036_8;
-    Any _dyn_from_value_1036_8;
-    Any _dyn_from_sent_1036_8;
+    Any snk_h_from_it;
     Any tmp_1;
     bool tmp_2;
     bool tmp_4;
@@ -1395,18 +1364,10 @@ struct Differ_Zufancy_helper final : Generator<Any, Any, Any> {
     Generator<Any, Any, Any>* _dump_1 = nullptr;
     Generator<Any, Any, Any>* _plain_replace_1 = nullptr;
     Any tmp_5;
-    Any tmp_6;
-    Int tmp_7;
-    Iterator<Any>* tmp_8 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
+    bool tmp_6;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
     Differ_Zufancy_helper(Differ* self, Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
-
-    // L1036: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -1417,9 +1378,6 @@ struct Differ_Zufancy_helper final : Generator<Any, Any, Any> {
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
 
     void trace_fields(py::Tracer& t) const;
 };
