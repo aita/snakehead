@@ -1494,10 +1494,17 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let t = cty e.ty in
     need "type_traits";
     (pre, C.Call (C.Id "std::visit", [ C.Id (Printf.sprintf "[](const auto& x) { return %s{std::in_place_type<std::decay_t<decltype(x)>>, x}; }" t); c ]), KNone)
+  | ToUnion (0, ({ ty = TVar _; _ } as x)) when (match e.ty with TUnion [ TVar _; TNone ] -> true | _ -> false) ->
+    (* (a T that holds None itself: its None is the union's) *)
+    let pre, c = lexpr fx sx x in
+    (pre, C.Call (C.Id ("snakehead::optional_of<" ^ cty x.ty ^ ">"), [ c ]), KNone)
   | ToUnion (k, x) ->
     let pre, c = lexpr fx sx x in
     let tag = C.Id (Printf.sprintf "std::in_place_index<%d>" k) in
     (pre, C.Braced (Some (cty e.ty), (if x.ty = TNone then [ tag ] else [ tag; c ])), KNone)
+  | UnionGet (({ ty = TUnion [ (TVar _ as t); TNone ]; _ } as x), 0) ->
+    let pre, c = lexpr fx sx x in
+    (pre, C.Call (C.Id ("snakehead::value_of<" ^ cty t ^ ">"), [ c ]), int_k e)
   | UnionGet (x, k) ->
     (* narrowed by a test of this member: it is there *)
     let pre, c = lexpr fx sx x in
@@ -2116,6 +2123,10 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let pre, c = operand x in
     let whole = if k = U32 then C.Call (C.Id "static_cast<std::uint64_t>", [ c ]) else c in
     (test pre (C.Call (C.Id "snakehead::fits_int", [ whole ])), C.Call (C.Id ("static_cast<" ^ raw_int () ^ ">"), [ c ]), KRaw)
+  | UnionGet (({ ty = TUnion [ (TVar _ as t); TNone ]; _ } as x), 0) when may_change x ->
+    let pre, c = operand x in
+    (test pre (C.Call (C.Id ("snakehead::holds_value<" ^ cty t ^ ">"), [ c; field_where x; narrow_expected e.ty; union_names x.ty ])),
+     C.Call (C.Id ("snakehead::value_of<" ^ cty t ^ ">"), [ c ]), int_k e)
   | UnionGet (x, k) when may_change x ->
     (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
     let pre, c = operand x in

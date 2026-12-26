@@ -175,6 +175,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   mypy takes `cur` as a Node and Snakehead still as the optional
   (`tests/rejects/narrowed_by_assignment_shared.py`). Test it (`if cur is not None:`) or use a local.
   A local that no function shares is narrowed as in mypy (SPEC.md 4.3).
+- A field of the type `T | None` in a generic class, given a `T` and read back as one (`self.got = v; return self.got`), raises
+  `TypeError` where `T` is a class that may be None (`C | None`) and `v` is None: the compiled program cannot tell that None from a
+  field emptied meanwhile. CPython returns None. Keep the value in a local, and return that. With `int | None` and the like it is as in CPython.
 - A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
@@ -407,6 +410,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
+- On the register VM a generic function that makes a `T` of a `T | None` again (`if x is not None: t = x`), called with a `T` that is
+  a `C | None` of a class: `shvm` refuses the program when it loads it. Compiled to C++ it runs.
 - **A method by the name of a private method, or a field by the name of a private field, that only Snakehead's own standard library
   has** (`_index_below` or `self._index` in a class deriving from `random.Random`): it would replace that one, where CPython has
   nothing to replace. It is an error that says so; give yours another name. A property is taken as both. One that CPython's class has
