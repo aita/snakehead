@@ -159,6 +159,9 @@ let member_stems =
    with "snk_", the compiler's own prefix (snk_h_, snk_u_). The result holds no "__" and never
    begins with an underscore and a capital. *)
 let cpp name =
+  (* (a program's own name that would meet the C++ of one with the mark) *)
+  if Syntax.Own_member.meets name then escape name else
+  let name = Syntax.Own_member.written ~with_:(if is_hidden name then "$own" else "_") name in
   let len = String.length name in
   let a = ref 0 in
   while !a < len && name.[!a] = '_' do incr a done;

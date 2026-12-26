@@ -504,6 +504,16 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     class (on an object of it works), a static or class method overriding another kind, either in
     a Protocol, a deleter, and an object's method called on its class
     (`C.m(obj)`).
+- **A name that is private to our own standard library** (`tests/corpus/own_private_names.py`, `own_private_names_dynamic.py`,
+  `own_private_names_threads.py`). `random.Random` here has an `_index` that CPython's has not, so in a class below it
+  `self._index = 3` must be a member of its own. `semantic/private_names.ml` lists those names by class (`tools/private_names.py`
+  writes it). Where a class of the program gives itself one of them (`Decl.private_clashes`), the name is noted, the rest of the
+  program is checked to meet the others, and the program is loaded again: `syntax/own_member.ml` then spells the name with a mark
+  in the program's own modules, right after `Mangle`, and never in `stdlib/`. So all that follows sees two names. A person sees the
+  one that was written: in messages, tracebacks, reprs, `fields()`, `vars()`, `__match_args__`, a dataclass's keyword
+  arguments; and it is the text by which `getattr()` finds the member. In the C++ it is `_index_`. Every class of such a program has the marked name;
+  a class whose member of that name comes from a class above it where the name is CPython's too, or a host's, finds that one (`Hir.member_of`).
+  A program without such a pair is loaded once, as ever.
 - **`typing.Self`** (`tests/cases/typing_self.py`, `typing_self_more.py`): in the annotations of a
   class's methods and fields, the class of the object. It is a type of its own to the checker
   (`Types.self_class`: an instance of the class, below it), so a Self is a `Shape` and a `Shape` is no

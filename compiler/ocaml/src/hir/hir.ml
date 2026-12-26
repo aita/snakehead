@@ -1146,11 +1146,23 @@ let rec classes_in_ty acc = function
    Each bridge with its method. Lifetime: one run of the checker. *)
 let bridges : (meth * meth) list ref = ref []
 
-let rec plain_method c name =
+(* What [find] gives for a member's name of the class [c]. A name of the program's own (Syntax.Own_member) that no class of the chain
+   has may be written so for another class's sake: then the member of the name as written, but not a standard module's own *)
+let member_of owner find (c : cls) name =
+  match find c name with
+  | None when Syntax.Own_member.is_own name ->
+    let n = Syntax.Own_member.unmarked name in
+    (match find c n with
+     | Some x when (let (o : cls) = generic_of (owner x) in not (!Syntax.Own_member.is_ours o.cmod o.cname n)) -> Some x
+     | _ -> None)
+  | x -> x
+
+let rec plain_method_ c name =
   let c = generic_of c in
   match List.find_opt (fun m -> m.mname = name) c.methods with
   | Some m -> Some m
-  | None -> ( match c.base with Some b -> plain_method b name | None -> None)
+  | None -> ( match c.base with Some b -> plain_method_ b name | None -> None)
+let plain_method c name = member_of (fun m -> m.mcls) plain_method_ c name
 
 (* The method [name] an object of a [c] has: of a bridge, the method behind it, or what a class at
    or above [c] overrides that with *)
@@ -1177,11 +1189,24 @@ let rec ty_match a b =
   | TClass c, TClass d -> generic_of c == generic_of d && (c.targs = [] || d.targs = [] || List.for_all2 ty_match c.targs d.targs)
   | _ -> equal_ty a b
 
-let rec find_field c name =
+let rec field_and_owner c name =
   let c = generic_of c in
   match List.find_opt (fun f -> f.fname = name) c.fields with
-  | Some f -> Some f
-  | None -> ( match c.base with Some b -> find_field b name | None -> None)
+  | Some f -> Some (c, f)
+  | None -> ( match c.base with Some b -> field_and_owner b name | None -> None)
+let find_field c name = Option.map snd (member_of fst field_and_owner c name)
+
+(* Whether the member that [c] has by the name [n] is a standard module's own *)
+let has_ours c n =
+  let ours (o : cls) = let o = generic_of o in !Syntax.Own_member.is_ours o.cmod o.cname n in
+  match field_and_owner c n with
+  | Some (o, _) -> ours o
+  | None -> (match plain_method_ c n with Some m -> ours m.mcls | None -> false)
+
+(* Whether the program has a member of its own at or above [c] by the name [n] of a standard module's private one *)
+let own_beside c n =
+  let n = n ^ Syntax.Own_member.mark in
+  Hashtbl.length Syntax.Own_member.names > 0 && (field_and_owner c n <> None || plain_method_ c n <> None)
 
 (* A ClassVar of [c] or of a class above it. *)
 let rec find_classvar c name =

@@ -1,0 +1,81 @@
+(* SPDX-License-Identifier: MIT *)
+(* A program's member by the name of a private one that only our own standard library has (Semantic.Private_names): class
+   D(random.Random) with self._index = 3, where CPython's Random has no _index. The program's is a member of its own, as
+   there: once the checker has met such a pair (Decl.private_clashes) the program is loaded again, and in the program's own
+   modules, not in stdlib/, the name is spelled with a mark that no source can hold. Every pass then sees two names; what is
+   shown or found by text while the program runs is the name as written (written below), and the C++ has `_index_`. *)
+
+module A = Ast
+
+let mark = "$own\xEE\x80\x80"
+
+(* The names met, which the loads of one program keep; [found]: one more was met in this load, whose checking goes on to
+   meet the others, and which is loaded again whatever comes of it (Front.load_program) *)
+let names : (string, unit) Hashtbl.t = Hashtbl.create 4
+let found = ref false
+let meet n = if not (Hashtbl.mem names n) then (Hashtbl.replace names n (); found := true)
+
+(* Whether the member [n] of the class of a module is a standard module's own (Decl sets it) *)
+let is_ours : (string -> string -> string -> bool) ref = ref (fun _ _ _ -> false)
+
+let () = Hashtbl.replace Diag.shown_names mark ""
+
+let own n = if Hashtbl.mem names n then n ^ mark else n
+(* Whether [n] is written as the C++ of such a name is *)
+let meets n = Hashtbl.length names > 0 && String.ends_with ~suffix:"_" n && Hashtbl.mem names (String.sub n 0 (String.length n - 1))
+let is_own n = String.ends_with ~suffix:mark n
+let unmarked n = if is_own n then String.sub n 0 (String.length n - String.length mark) else n
+
+(* [s] with each such name in it as the program writes it; [with_]: what stands for the mark *)
+let written ?(with_ = "") s =
+  if not (String.contains s '\xEE') then s
+  else begin
+    let k = String.length mark and n = String.length s in
+    let b = Buffer.create n in
+    let rec go i =
+      if i < n then
+        if i + k <= n && String.sub s i k = mark then (Buffer.add_string b with_; go (i + k)) else (Buffer.add_char b s.[i]; go (i + 1)) in
+    go 0;
+    Buffer.contents b
+  end
+
+let by_text = [ "getattr"; "setattr"; "hasattr"; "delattr" ]
+
+let expr (e : A.expr) = match e.desc with
+  | A.Attribute (b, n) when Hashtbl.mem names n -> { e with desc = A.Attribute (b, own n) }
+  | A.Call (({ desc = A.Name f; _ } as g), o :: ({ desc = A.Constant (A.Str n); _ } as t) :: rest, kws) when List.mem f by_text && Hashtbl.mem names n ->
+    { e with desc = A.Call (g, o :: { t with desc = A.Constant (A.Str (own n)) } :: rest, kws) }
+  | _ -> e
+
+let rec pattern (p : A.pattern) : A.pattern =
+  { p with p = (match p.p with
+        | A.MatchClass (c, ps, ks, kps) -> A.MatchClass (c, List.map pattern ps, List.map own ks, List.map pattern kps)
+        | A.MatchSequence ps -> A.MatchSequence (List.map pattern ps)
+        | A.MatchMapping (ks, ps, r) -> A.MatchMapping (ks, List.map pattern ps, r)
+        | A.MatchAs (q, n) -> A.MatchAs (Option.map pattern q, n)
+        | A.MatchOr ps -> A.MatchOr (List.map pattern ps)
+        | (A.MatchValue _ | A.MatchSingleton _ | A.MatchStar _) as d -> d) }
+
+(* The body of a class: its names are members *)
+let rec member (s : A.stmt) : A.stmt =
+  let name (e : A.expr) = match e.desc with A.Name n -> { e with desc = A.Name (own n) } | _ -> e in
+  let read = Ctxmgr.map_expr name in
+  let text = Ctxmgr.map_expr (fun (e : A.expr) -> match e.desc with A.Constant (A.Str n) -> { e with desc = A.Constant (A.Str (own n)) } | _ -> e) in
+  match s.s with
+  | A.FunctionDef f -> { s with s = A.FunctionDef { f with fname = own f.fname; decorators = List.map read f.decorators } }
+  | A.Assign ([ { desc = A.Name ("__slots__" | "__match_args__"); _ } ] as ts, v) -> { s with s = A.Assign (ts, text v) }
+  | A.Assign (ts, v) -> { s with s = A.Assign (List.map read ts, read v) }
+  | A.AnnAssign (t, a, v, simple) -> { s with s = A.AnnAssign (name t, a, Option.map read v, simple) }
+  | _ -> Ast_walk.map_blocks (List.map member) s
+
+(* The classes in a statement, and the names in its class patterns *)
+and classes (s : A.stmt) : A.stmt =
+  match s.s with
+  | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map (fun s -> member (classes s)) c.cbody } }
+  | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map classes f.body } }
+  | A.Match (x, cases) ->
+    { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with pattern = pattern c.pattern; mbody = List.map classes c.mbody }) cases) }
+  | _ -> Ast_walk.map_blocks (List.map classes) s
+
+let module_ (m : A.module_) : A.module_ =
+  if Hashtbl.length names = 0 then m else { A.body = List.map (fun s -> classes (Ctxmgr.map_stmt expr s)) m.body }

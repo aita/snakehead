@@ -252,10 +252,6 @@ void snk_h_init();
 
 // the names of class _Hash for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Hash_p_fields_[] = {
-    {"_algorithm", [](Object* o) -> Any { return py::box(static_cast<Hash_*>(o)->_algorithm); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Hash_*>(o)->_algorithm = py::stored<Int>(o, x); }, true},
-    py::dyn::any_field("_state", [](Object* o) -> Any* { return &static_cast<Hash_*>(o)->_state; }),
     {"name", [](Object* o) -> Any { return py::box(static_cast<Hash_*>(o)->name); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
         static_cast<Hash_*>(o)->name = py::stored<str>(o, x); }, true},
@@ -302,7 +298,7 @@ inline const py::dyn::Method snk_dyn_Hash_p_methods_[] = {
 };
 inline const py::dyn::Param snk_dyn_Hash_p_init_[] =
         {{"algorithm", 0, false}, {"state", 0, false}, {"digest_size", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Hash_p_{&Hash_::descriptor, snk_dyn_Hash_p_fields_, 5,
+inline const py::dyn::ClassTable snk_dyn_Hash_p_{&Hash_::descriptor, snk_dyn_Hash_p_fields_, 3,
         snk_dyn_Hash_p_methods_, 6, nullptr, 0, nullptr, snk_dyn_Hash_p_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();

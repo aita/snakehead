@@ -110,6 +110,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
   begin
     let shown n = purpose = Dynamic_code || not (Syntax.Ast_walk.is_private n) in
     let c = if purpose = Dynamic_code then c else { c with fields = List.filter (fun (f : field) -> shown f.fname) c.fields } in
+    (* (a standard module's private one that CPython's class has not is not found by name) *)
+    let beside n = Hir.own_beside c n || Hir.has_ours c n in
+    let c = { c with fields = List.filter (fun (f : field) -> not (beside f.fname)) c.fields; methods = List.filter (fun (m : meth) -> not (beside m.mname)) c.methods } in
     let cn = cls_cpp c in
     let id = Semantic.Names.cpp c.cname in
     (* (a class _X is X_ in C++: no two underscores in a row, which C++ reserves) *)
@@ -242,7 +245,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     (* (a field's default_factory: the value it makes, a new one each call) *)
     let ctor_default (p : param) =
       if not (Semantic.Decl.is_factory_default p.pdefault) then p.pdefault
-      else Option.bind (List.find_opt (fun (f : field) -> f.fname = p.pname) c.dfields) (fun f -> f.fopts.ffactory_x) in
+      else Option.bind (List.find_opt (fun (f : field) -> Syntax.Own_member.unmarked f.fname = p.pname) c.dfields) (fun f -> f.fopts.ffactory_x) in
     let lents = Semantic.Given.ctor_lents c cparams in
     let cargs = List.mapi (fun i (p : param) ->
         let a = Printf.sprintf "a[%d]" i in
@@ -263,7 +266,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             (* (its members by name: __init__ may take them in another order, or leave some out) *)
             let given = List.combine (List.map (fun (p : param) -> p.pname) cparams) (List.mapi (fun i (x : string) -> if String.starts_with ~prefix:"a[" x then x else Printf.sprintf "a%d_" i) (List.filter_map Fun.id cargs)) in
             Printf.sprintf "%s{%s}" cn (String.concat ", " (List.filter_map (fun (f : field) ->
-                Option.map (fun x -> Printf.sprintf ".%s = %s" (Semantic.Names.cpp f.fname) x) (List.assoc_opt f.fname given)) c.fields))
+                Option.map (fun x -> Printf.sprintf ".%s = %s" (Semantic.Names.cpp f.fname) x) (List.assoc_opt (Syntax.Own_member.unmarked f.fname) given)) c.fields))
           else if init_two_phase c then Printf.sprintf "snakehead::init(snakehead::make<%s>()%s)" cn (if xs = "" then "" else ", " ^ xs)
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %sreturn snakehead::box(%s); }" held (if c.value then made else "static_cast<const snakehead::Object*>(" ^ made ^ ")") in

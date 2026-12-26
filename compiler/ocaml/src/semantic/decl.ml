@@ -128,7 +128,7 @@ let dc_init_fields (d : cls) =
 let dc_init_params (d : cls) =
   List.map (fun f ->
       let pdefault = if f.fopts.ffactory <> None then Some factory_default else f.fdefault in
-      { pname = f.fname; pty = f.fty; pdefault; pvar = (let v = new_var f.fname f.fty in note_var v; v);   (* (always annotated) *)
+      { pname = Syntax.Own_member.unmarked f.fname; pty = f.fty; pdefault; pvar = (let v = new_var f.fname f.fty in note_var v; v);   (* (always annotated) *)
         pkind = (if f.fopts.fkw_only then KwOnly else Positional) }) (dc_init_fields d)
 
 (* How many of them a call may pass by position (the others are keyword-only). *)
@@ -816,6 +816,7 @@ let declare_slots (cls : cls) (c : A.classdef) =
       | A.Tuple xs | A.List xs | A.Set xs -> List.map name xs
       | _ -> [ name v ] in
     let identifier n =
+      let n = Syntax.Own_member.unmarked n in
       n <> "" && not (n.[0] >= '0' && n.[0] <= '9')
       && String.for_all (fun ch -> ch = '_' || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || Char.code ch >= 128) n in
     let bound = W.assigned_names (List.filter (fun s -> slots_value s = None && (match s.A.s with A.AnnAssign (_, _, None, _) -> false | _ -> true)) c.cbody) in
@@ -1635,6 +1636,73 @@ let with_no_hash (cls : cls) (c : A.classdef) =
     | _ -> c)
   | _ -> c
 
+(* Whether [n] is a private member of a standard module's class that CPython's class has not (Private_names) *)
+let is_ours md cname n =
+  Stdmods.is_std_module md
+  && match List.assoc_opt (md, cname) Private_names.names with
+  | Some (methods, fields) -> List.mem n (String.split_on_char ' ' methods) || List.mem n (String.split_on_char ' ' fields)
+  | None -> false
+let () = Syntax.Own_member.is_ours := is_ours
+let ours_somewhere : (string, unit) Hashtbl.t Lazy.t = lazy (
+  let t = Hashtbl.create 1024 in
+  List.iter (fun (_, (methods, fields)) -> List.iter (fun n -> Hashtbl.replace t n ()) (String.split_on_char ' ' methods @ String.split_on_char ' ' fields)) Private_names.names;
+  t)
+
+(* Notes [x], a member that the class [cls] of a program gives itself, where a class above it has one of that name that is ours
+   alone: the program is loaded again, with a name of its own for it (Syntax.Own_member) *)
+let private_clash (cls : cls) x =
+  if W.is_private x && not (Stdmods.in_std_module ())
+     && List.exists (fun (c : cls) -> let g = generic_of c in is_ours g.cmod g.cname x) (strict_ancestors cls)
+     (* (a file of stdlib/ may be the program itself, by a path from the current directory) *)
+     && not (Stdmods.in_dir (Filename.concat (Sys.getcwd ()) !Syntax.Diag.file)) then Syntax.Own_member.meet x
+
+(* The class statement [c] of [cls], whose methods override those above it by the name as written, where such a name is another
+   class's own and here one that CPython has (queue.Queue._put) *)
+let shared_names (cls : cls) (c : A.classdef) =
+  if Hashtbl.length Syntax.Own_member.names = 0 then c else
+  let name n = match cls.base with
+    | Some b when Syntax.Own_member.is_own n && not (List.exists (fun (k : cls) -> plain_method_ k n <> None) [ b ]) && find_method b n <> None ->
+      Syntax.Own_member.unmarked n
+    | _ -> n in
+  { c with cbody = List.map (fun (s : A.stmt) -> match s.s with
+        | A.FunctionDef f -> { s with s = A.FunctionDef { f with fname = name f.fname } }
+        | _ -> s) c.cbody }
+
+(* The same for what the class statement [c] of [cls] gives it: its methods, its body's names, and what its methods store in their
+   own object *)
+let private_clashes (cls : cls) (c : A.classdef) =
+  if cls.base <> None then begin
+    let rec store self (t : A.expr) = match t.desc with
+      | A.Attribute ({ desc = A.Name n; _ }, x) when Some n = self -> private_clash cls x
+      | A.Tuple ts | A.List ts -> List.iter (store self) ts
+      | A.Starred t -> store self t
+      | _ -> () in
+    let rec inside self (s : A.stmt) =
+      (match s.s with
+       | A.Assign (ts, _) -> List.iter (store self) ts
+       | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) | A.For (t, _, _, _) -> store self t
+       | A.With (items, _) -> List.iter (fun (it : A.withitem) -> Option.iter (store self) it.optional_vars) items
+       | A.FunctionDef f when not (List.exists (fun (a : A.arg) -> Some a.name = self) (f.fargs.posonlyargs @ f.fargs.args @ f.fargs.kwonlyargs)) ->
+         List.iter (inside self) f.body
+       | _ -> ());
+      List.iter (List.iter (inside self)) (W.blocks s) in
+    let rec bound (t : A.expr) = match t.desc with
+      | A.Name x -> private_clash cls x
+      | A.Tuple ts | A.List ts -> List.iter bound ts
+      | _ -> () in
+    List.iter (fun (s : A.stmt) ->
+        match s.s with
+        | A.FunctionDef f ->
+          if Syntax.Ctxmgr.source_name f.fname s.sloc.line = None then private_clash cls f.fname;
+          (match f.fargs.posonlyargs @ f.fargs.args with
+           | first :: _ -> List.iter (inside (Some first.name)) f.body
+           | [] -> ())
+        | A.Assign (ts, _) -> List.iter bound ts
+        | A.AnnAssign (t, _, _, _) -> bound t
+        | _ -> ()) c.cbody;
+    Hashtbl.iter (fun (file, k, x) _ -> if file = !Syntax.Diag.file && k = cls.cname then private_clash cls x) Dynamic.attr_places
+  end
+
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
    methods (their signatures), with its generic type parameters in scope; then what a
    dataclass and a subclass's __init__ need. Gives the generator methods (declare_method). *)
@@ -1644,6 +1712,8 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   fctx.type_bounds <- type_param_bounds menv cls.tparams;
   Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []; fctx.cls <- None) @@ fun () ->
   if cls.ckind = CKProtocol && cls.tparams <> [] then error cls.cloc "a generic Protocol is not supported yet";
+  let c = shared_names cls c in
+  private_clashes cls c;
   let c = with_no_hash cls c in
   let own = ref [] and kw_marker = ref false in
   let class_kw = List.memq cls !dc_kw_only in
@@ -2037,38 +2107,7 @@ let behind_bridges (cls : cls) (b : cls) (bm : meth) (m : meth) =
 
 (* A method a subclass overrides is virtual: same signature (the "may raise" part is checked
    with the effects). *)
-(* A method of a program's class by the name of a private method of a standard module's class above it that CPython's
-   class has not (Private_names): it would run for ours, where CPython has no method to replace. One that CPython's class
-   has too is overridden as there. *)
-let over_private classes =
-  let std (c : cls) = Stdmods.is_std_module (generic_of c).cmod in
-  (* (a file of stdlib/ may be the program itself, by a path from the current directory) *)
-  let ours (c : cls) = std c || match Hashtbl.find_opt mod_files (generic_of c).cmod with
-    | Some f -> Stdmods.in_dir (Filename.concat (Sys.getcwd ()) f)
-    | None -> false in
-  let theirs (c : cls) n =
-    let g = generic_of c in
-    match List.assoc_opt (g.cmod, g.cname) Private_names.names with
-    | Some names -> List.mem n (String.split_on_char ' ' names)
-    | None -> false in
-  let shown (c : cls) =
-    let g = generic_of c in
-    Syntax.Twins.python_name g.cmod ^ "." ^ (match given_name g with Some (n, _) -> n | None -> g.cname) in
-  List.iter (fun ((cls : cls), _, _) ->
-      if List.exists std (strict_ancestors cls) && not (ours cls) then
-        match List.filter std (strict_ancestors cls) with
-        | [] -> ()
-        | first :: _ as above ->
-          List.iter (fun (m : meth) ->
-              match find_method first m.mname with
-              | Some bm when W.is_private m.mname && Syntax.Ctxmgr.source_name m.mname m.mloc.line = None && std bm.mcls
-                             && not (List.exists (fun c -> theirs c m.mname) above) ->
-                error m.mloc "%s of %s has the name of a private method of Snakehead's own %s, which it would replace: not supported yet, give it another name"
-                  m.mname cls.cname (shown first)
-              | _ -> ()) cls.methods) classes
-
 let overrides classes =
-  over_private classes;
   (* a method over a base's constant, or the reverse *)
   List.iter (fun ((cls : cls), _, (s : A.stmt)) ->
       match cls.base with

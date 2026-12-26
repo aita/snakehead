@@ -95,6 +95,7 @@ let img = ref (new_img ())
 let reflect_records = ref false
 
 let const_index k =
+  let k = match k with KStr s -> KStr (Syntax.Own_member.written s) | k -> k in
   let key = match k with
     | KInt n -> "i" ^ Int64.to_string n
     | KFloat f -> "f" ^ Int64.to_string (Int64.bits_of_float f)
@@ -106,7 +107,12 @@ let const_index k =
 (* -- names ----------------------------------------------------------------------------- *)
 
 let func_link (f : func) = device_module f.fmod ^ "." ^ device_name f.fmod f.name
-let meth_link (m : meth) = device_module m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ m.mname
+(* A method's name in the link by which the machine finds it: a standard module's private one that CPython's class has not is found by
+   no text that a program has *)
+let link_name (m : meth) =
+  let g = generic_of m.mcls in
+  if !Syntax.Own_member.is_ours g.cmod g.cname m.mname then "<" ^ m.mname ^ ">" else m.mname
+let meth_link (m : meth) = device_module m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ link_name m
 (* a class's; a generic class's instance (Box[int]) is a class of its own, its name with its type
    arguments *)
 (* a host's exception class (its stub's): made and known by the glue's table *)
@@ -344,7 +350,7 @@ let mlink (recv : cls) (m : meth) =
     let g = generic_of m.mcls in
     let rec up (c : cls) = if generic_of c == g then Some c else match base_of c with Some b -> up b | None -> None in
     let owner = match up (inst recv) with Some c -> c | None -> inst m.mcls in
-    class_link owner ^ "." ^ m.mname
+    class_link owner ^ "." ^ link_name m
   end
 
 (* the link of method m called on x *)
@@ -3918,7 +3924,7 @@ and try_ fc loc body hs orelse fin =
 
 let u32 b n = Buffer.add_int32_le b (Int32.of_int (n land 0xffffffff))
 let u16 b n = Buffer.add_uint16_le b (n land 0xffff)
-let str b s = u32 b (String.length s); Buffer.add_string b s
+let str b s = let s = Syntax.Own_member.written s in u32 b (String.length s); Buffer.add_string b s
 
 (* A function's record in the image: its code and tables. *)
 (* A parameter's default as the image keeps it, for a call of a function value from dynamic code:
@@ -4153,7 +4159,7 @@ let compile_meth ?cls file (m : meth) =
   if m.mhost <> None || m.mast.type_params <> [] then ()
   else begin
     let owner = match cls with Some c -> c | None -> m.mcls in
-    let link = match cls with Some c -> class_link c ^ "." ^ m.mname | None -> meth_link m in
+    let link = match cls with Some c -> class_link c ^ "." ^ link_name m | None -> meth_link m in
     (* (of a constrained generic class: the combination of its instance's arguments) *)
     let m = match cls with
       | Some c when m.mmono <> [] ->
@@ -4220,7 +4226,7 @@ let () =
 
 let () =
   request_meth := fun loc owner m tys ->
-    let link = inst_link (match owner with Some i -> class_link i ^ "." ^ m.mname | None -> meth_link m) tys in
+    let link = inst_link (match owner with Some i -> class_link i ^ "." ^ link_name m | None -> meth_link m) tys in
     if needs_instance link m.mloc then begin
       Hashtbl.replace requested_instances link ();
       (* (the key: a constrained class's arguments, then the method's own constrained ones) *)
@@ -4476,7 +4482,7 @@ let compile_dc_init file (c : cls) =
   let params = if Hashtbl.length Semantic.Types.dynamic_mods = 0 then [] else
       List.map (fun (p : param) ->
           if not (Semantic.Decl.is_factory_default p.pdefault) then p
-          else { p with pdefault = Option.bind (List.find_opt (fun (f : field) -> f.fname = p.pname) inits) (fun f -> f.fopts.ffactory_x) })
+          else { p with pdefault = Option.bind (List.find_opt (fun (f : field) -> Syntax.Own_member.unmarked f.fname = p.pname) inits) (fun f -> f.fopts.ffactory_x) })
         (Semantic.Decl.dc_init_params c) in
   emit_func ~params ~link:(dc_init_link c) ~shown:"__init__" ~qual:(written_name (generic_of c).cname ^ ".__init__") ~file ~defloc:c.cloc ~nparams:(1 + List.length inits)
     ~ptys:(List.map (fun (f : field) -> f.fty) inits) ~ret:TNone fc
@@ -4555,7 +4561,9 @@ let emit_class (c : cls) =
   let fields = class_fields c in
   u32 b (List.length fields);
   (* (each name with a NUL after it: read where the image is; image version 20) *)
-  List.iter (fun (n, t) -> str b n; Buffer.add_char b '\000'; u32 b t) fields;
+  (* (a standard module's private one that CPython's class has not is not found by name) *)
+  let beside n = Hir.own_beside c n || Hir.has_ours c n in
+  List.iter (fun (n, t) -> str b (if beside n then "<" ^ n ^ ">" else n); Buffer.add_char b '\000'; u32 b t) fields;
   (* the generated __repr__ and __eq__ (the nearest dataclass's, unless a class below it has its
      own): the fields they show and compare, as indices of the object's *)
   let rec nearest_dc (x : cls) =
@@ -4671,6 +4679,7 @@ let emit_class (c : cls) =
       let acc = List.fold_left (fun a ((n, _, _) as m) -> if List.exists (fun (x, _, _) -> x = n) a then a else a @ [ m ]) acc own in
       match g.base with Some b when not b.cbuiltin && b.chost = None -> up b acc | _ -> acc in
     up c [] in
+  let members = List.filter (fun (n, _, _) -> not (beside n)) members in
   u32 b (List.length members);
   List.iter (fun (n, k, v) ->
       str b n; Buffer.add_uint8 b k;

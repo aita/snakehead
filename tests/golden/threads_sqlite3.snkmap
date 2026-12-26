@@ -15,74 +15,68 @@ file threading.cppm ../../stdlib/threading.py
 428 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
 430 658 def run() -> None:
 431 660 return run
-g 459
-460 660 return run
-g 462
-463 660 return run
-g 469
-470 660 return run
-g 472
-473 660 return run
-g 475
-476 660 return run
-g 478
-479 660 return run
+g 454
+455 660 return run
+g 457
+458 660 return run
+g 464
+465 660 return run
+g 467
+468 660 return run
+g 470
+471 660 return run
+g 473
+474 660 return run
+g 491
+492 660 return run
+g 494
+495 660 return run
+g 501
+502 660 return run
+g 504
+505 660 return run
+g 507
+508 660 return run
 g 510
 511 660 return run
-g 513
-514 660 return run
-g 520
-521 660 return run
-g 523
-524 660 return run
-g 526
-527 660 return run
-g 529
-530 660 return run
-g 533
-534 660 return run
-g 538
-539 660 return run
-g 541
-542 660 return run
-g 587
-588 660 return run
-g 595
-596 660 return run
-g 602
-603 660 return run
-g 605
-606 660 return run
-g 608
-609 660 return run
-g 611
-612 660 return run
-g 615
-616 660 return run
-g 618
-619 660 return run
+g 552
+553 660 return run
+g 560
+561 660 return run
+g 567
+568 660 return run
+g 570
+571 660 return run
+g 573
+574 660 return run
+g 576
+577 660 return run
+g 580
+581 660 return run
+g 583
+584 660 return run
+g 590
+591 660 return run
+g 594
+595 660 return run
 g 625
 626 660 return run
-g 629
-630 660 return run
-g 660
-661 660 return run
-g 663
-664 660 return run
-g 666
-667 660 return run
-g 669
-670 660 return run
+g 628
+629 660 return run
+g 631
+632 660 return run
+g 634
+635 660 return run
+g 637
+638 660 return run
 g 672
 673 660 return run
-g 710
-711 660 return run
-g 713
-714 660 return run
-g 716
-717 660 return run
-g 722
-723 660 return run
+g 675
+676 660 return run
+g 678
+679 660 return run
+g 684
+685 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0

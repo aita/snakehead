@@ -33,32 +33,36 @@ file datetime.cppm ../../stdlib/datetime.py
 330 1154 class timezone(tzinfo):
 372 1225 class time:
 461 1450 class datetime:
-g 845
-846 1450 class datetime:
-g 877
-878 1450 class datetime:
-g 880
-881 1450 class datetime:
+g 833
+834 1450 class datetime:
+g 865
+866 1450 class datetime:
+g 868
+869 1450 class datetime:
+g 871
+872 1450 class datetime:
+g 875
+876 1450 class datetime:
+g 878
+879 1450 class datetime:
 g 883
 884 1450 class datetime:
-g 887
-888 1450 class datetime:
-g 890
-891 1450 class datetime:
-g 895
-896 1450 class datetime:
-g 900
-901 1450 class datetime:
-g 903
-904 1450 class datetime:
+g 888
+889 1450 class datetime:
+g 891
+892 1450 class datetime:
+g 894
+895 1450 class datetime:
+g 897
+898 1450 class datetime:
+g 902
+903 1450 class datetime:
 g 906
 907 1450 class datetime:
-g 909
-910 1450 class datetime:
-g 914
-915 1450 class datetime:
-g 917
-918 1450 class datetime:
+g 911
+912 1450 class datetime:
+g 916
+917 1450 class datetime:
 g 921
 922 1450 class datetime:
 g 926
@@ -69,218 +73,192 @@ g 936
 937 1450 class datetime:
 g 941
 942 1450 class datetime:
-g 946
-947 1450 class datetime:
-g 951
-952 1450 class datetime:
-g 956
-957 1450 class datetime:
-g 959
-960 1450 class datetime:
-g 1027
-1028 1450 class datetime:
-g 1082
-1083 1450 class datetime:
-g 1087
-1088 1450 class datetime:
-g 1090
-1091 1450 class datetime:
+g 944
+945 1450 class datetime:
+g 1012
+1013 1450 class datetime:
+g 1055
+1056 1450 class datetime:
+g 1060
+1061 1450 class datetime:
+g 1063
+1064 1450 class datetime:
+g 1066
+1067 1450 class datetime:
+g 1069
+1070 1450 class datetime:
+g 1072
+1073 1450 class datetime:
+g 1077
+1078 1450 class datetime:
+g 1080
+1081 1450 class datetime:
+g 1084
+1085 1450 class datetime:
+g 1088
+1089 1450 class datetime:
 g 1093
 1094 1450 class datetime:
 g 1096
 1097 1450 class datetime:
 g 1099
 1100 1450 class datetime:
-g 1104
-1105 1450 class datetime:
+g 1103
+1104 1450 class datetime:
 g 1107
 1108 1450 class datetime:
-g 1111
-1112 1450 class datetime:
-g 1115
-1116 1450 class datetime:
-g 1120
-1121 1450 class datetime:
-g 1123
-1124 1450 class datetime:
-g 1126
-1127 1450 class datetime:
-g 1130
-1131 1450 class datetime:
-g 1134
-1135 1450 class datetime:
-g 1137
-1138 1450 class datetime:
-g 1140
-1141 1450 class datetime:
-g 1152
-1153 1450 class datetime:
-g 1158
-1159 1450 class datetime:
-g 1163
-1164 1450 class datetime:
-g 1168
-1169 1450 class datetime:
-g 1173
-1174 1450 class datetime:
-g 1178
-1179 1450 class datetime:
-g 1183
-1184 1450 class datetime:
-g 1186
-1187 1450 class datetime:
+g 1110
+1111 1450 class datetime:
+g 1113
+1114 1450 class datetime:
+g 1125
+1126 1450 class datetime:
+g 1131
+1132 1450 class datetime:
+g 1136
+1137 1450 class datetime:
+g 1141
+1142 1450 class datetime:
+g 1146
+1147 1450 class datetime:
+g 1151
+1152 1450 class datetime:
+g 1154
+1155 1450 class datetime:
+g 1159
+1160 1450 class datetime:
 g 1191
 1192 1450 class datetime:
-g 1223
-1224 1450 class datetime:
-g 1226
-1227 1450 class datetime:
-g 1231
-1232 1450 class datetime:
-g 1235
-1236 1450 class datetime:
+g 1194
+1195 1450 class datetime:
+g 1199
+1200 1450 class datetime:
+g 1203
+1204 1450 class datetime:
+g 1207
+1208 1450 class datetime:
+g 1227
+1228 1450 class datetime:
+g 1234
+1235 1450 class datetime:
 g 1239
 1240 1450 class datetime:
-g 1270
-1271 1450 class datetime:
-g 1277
-1278 1450 class datetime:
-g 1282
-1283 1450 class datetime:
-g 1285
-1286 1450 class datetime:
-g 1288
-1289 1450 class datetime:
-g 1291
-1292 1450 class datetime:
+g 1242
+1243 1450 class datetime:
+g 1245
+1246 1450 class datetime:
+g 1248
+1249 1450 class datetime:
+g 1252
+1253 1450 class datetime:
+g 1256
+1257 1450 class datetime:
+g 1260
+1261 1450 class datetime:
 g 1294
 1295 1450 class datetime:
-g 1298
-1299 1450 class datetime:
-g 1302
-1303 1450 class datetime:
-g 1306
-1307 1450 class datetime:
-g 1365
-1366 1450 class datetime:
-g 1376
-1377 1450 class datetime:
-g 1380
-1381 1450 class datetime:
-g 1386
-1387 1450 class datetime:
-g 1391
-1392 1450 class datetime:
-g 1396
-1397 1450 class datetime:
-g 1401
-1402 1450 class datetime:
-g 1406
-1407 1450 class datetime:
-g 1411
-1412 1450 class datetime:
-g 1414
-1415 1450 class datetime:
-g 1417
-1418 1450 class datetime:
-g 1420
-1421 1450 class datetime:
-g 1423
-1424 1450 class datetime:
-g 1428
-1429 1450 class datetime:
-g 1431
-1432 1450 class datetime:
-g 1435
-1436 1450 class datetime:
-g 1438
-1439 1450 class datetime:
-g 1442
-1443 1450 class datetime:
-g 1445
-1446 1450 class datetime:
-g 1448
-1449 1450 class datetime:
-g 1451
-1452 1450 class datetime:
-g 1573
-1574 1450 class datetime:
-g 1587
-1588 1450 class datetime:
-g 1590
-1591 1450 class datetime:
-g 1593
-1594 1450 class datetime:
-g 1596
-1597 1450 class datetime:
-g 1599
-1600 1450 class datetime:
-g 1605
-1606 1450 class datetime:
-g 1610
-1611 1450 class datetime:
-g 1613
-1614 1450 class datetime:
-g 1617
-1618 1450 class datetime:
-g 1622
-1623 1450 class datetime:
-g 1632
-1633 1450 class datetime:
-g 1636
-1637 1450 class datetime:
-g 1639
-1640 1450 class datetime:
-g 1642
-1643 1450 class datetime:
-g 1645
-1646 1450 class datetime:
-g 1677
-1678 1450 class datetime:
-g 1680
-1681 1450 class datetime:
-g 1685
-1686 1450 class datetime:
-g 1688
-1689 1450 class datetime:
-g 1694
-1695 1450 class datetime:
-g 1697
-1698 1450 class datetime:
-g 1700
-1701 1450 class datetime:
-g 1704
-1705 1450 class datetime:
-g 1708
-1709 1450 class datetime:
-g 1711
-1712 1450 class datetime:
-g 1714
-1715 1450 class datetime:
-g 1717
-1718 1450 class datetime:
-g 1720
-1721 1450 class datetime:
-g 1723
-1724 1450 class datetime:
-g 1726
-1727 1450 class datetime:
-g 1731
-1732 1450 class datetime:
-g 1735
-1736 1450 class datetime:
-g 1739
-1740 1450 class datetime:
-g 1743
-1744 1450 class datetime:
-g 1747
-1748 1450 class datetime:
-g 1752
-1753 1450 class datetime:
-g 1757
-1758 1450 class datetime:
-g 1761
-1762 1450 class datetime:
+g 1305
+1306 1450 class datetime:
+g 1309
+1310 1450 class datetime:
+g 1315
+1316 1450 class datetime:
+g 1320
+1321 1450 class datetime:
+g 1325
+1326 1450 class datetime:
+g 1330
+1331 1450 class datetime:
+g 1335
+1336 1450 class datetime:
+g 1338
+1339 1450 class datetime:
+g 1341
+1342 1450 class datetime:
+g 1346
+1347 1450 class datetime:
+g 1349
+1350 1450 class datetime:
+g 1353
+1354 1450 class datetime:
+g 1357
+1358 1450 class datetime:
+g 1360
+1361 1450 class datetime:
+g 1363
+1364 1450 class datetime:
+g 1366
+1367 1450 class datetime:
+g 1454
+1455 1450 class datetime:
+g 1468
+1469 1450 class datetime:
+g 1471
+1472 1450 class datetime:
+g 1474
+1475 1450 class datetime:
+g 1477
+1478 1450 class datetime:
+g 1480
+1481 1450 class datetime:
+g 1486
+1487 1450 class datetime:
+g 1491
+1492 1450 class datetime:
+g 1494
+1495 1450 class datetime:
+g 1498
+1499 1450 class datetime:
+g 1503
+1504 1450 class datetime:
+g 1513
+1514 1450 class datetime:
+g 1517
+1518 1450 class datetime:
+g 1520
+1521 1450 class datetime:
+g 1523
+1524 1450 class datetime:
+g 1526
+1527 1450 class datetime:
+g 1558
+1559 1450 class datetime:
+g 1563
+1564 1450 class datetime:
+g 1566
+1567 1450 class datetime:
+g 1572
+1573 1450 class datetime:
+g 1575
+1576 1450 class datetime:
+g 1578
+1579 1450 class datetime:
+g 1582
+1583 1450 class datetime:
+g 1586
+1587 1450 class datetime:
+g 1589
+1590 1450 class datetime:
+g 1592
+1593 1450 class datetime:
+g 1595
+1596 1450 class datetime:
+g 1598
+1599 1450 class datetime:
+g 1603
+1604 1450 class datetime:
+g 1607
+1608 1450 class datetime:
+g 1611
+1612 1450 class datetime:
+g 1615
+1616 1450 class datetime:
+g 1619
+1620 1450 class datetime:
+g 1624
+1625 1450 class datetime:
+g 1628
+1629 1450 class datetime:
 file datetime.impl.cpp ../../stdlib/datetime.py
 62 906 def __repr__(self) -> str:
 70 907 return f"datetime.IsoCalendarDate(year={self.year}, week={self.week}, weekday={self.weekday})"

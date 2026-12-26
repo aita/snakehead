@@ -623,7 +623,7 @@ and check_display fs ?expected (e : A.expr) : expr =
     when (not (dynamic_now ())) && builtin_name fs "type" && W.walrus_in a = [] && not (attr = "__qualname__" && inner_classes ())
          && (match (check_expr fs a).ty with TUnion _ -> true | TOptional t -> (match t with TClass _ -> false | _ -> true) | _ -> false) ->
     union_type_name fs loc (as_bound (check_any fs a))
-  | A.Attribute (base, attr) -> check_attribute fs loc base attr
+  | A.Attribute (base, attr) -> check_attribute fs loc base (seen_name fs base attr)
   | A.Call ({ desc = A.Name "set"; _ }, [], []) when (match expected with Some (TSet _) -> builtin_name fs "set" | _ -> false) ->
     call_builtin_ SetLit (Option.get expected) loc [] []
   | A.Call ({ desc = A.Name "dict"; _ }, [], []) when (match expected with Some (TDict _) -> builtin_name fs "dict" | _ -> false) ->
@@ -4452,7 +4452,7 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
     call_value fs loc (check_expr fs f) args kws
   | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n)
                  && (match global_of fs n with Some (GVar { vty = TAny | TClass _ | TOptional (TClass _) | TUnion _; _ }) -> false | _ -> true) -> call_global fs ?expected loc n args kws
-  | A.Attribute (base, attr) -> call_attribute fs loc f base attr args kws
+  | A.Attribute (base, attr) -> call_attribute fs loc f base (seen_name fs base attr) args kws
   | _ -> (
     let c = settle (Raises "'NoneType' object is not callable") (check_expr fs f) in
     match c.ty with
@@ -4697,7 +4697,7 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
         | Some v -> v
         | None -> (
           order := i :: !order;
-          match List.find_opt (fun f -> f.fname = p.pname) (generic_of c).dfields with
+          match List.find_opt (fun f -> Syntax.Own_member.unmarked f.fname = p.pname) (generic_of c).dfields with
           | Some f when not f.fopts.finitvar -> read x c f
           | _ -> (
             match p.pdefault with
@@ -10118,7 +10118,7 @@ and fill_factories (c : cls) (params : param list) (xs : expr list) =
       else
         (* (the dataclass whose __init__ this is: [c], or the one it inherits it from) *)
         let rec made_by (d : cls) =
-          match List.find_opt (fun f -> f.fname = p.pname) (generic_of d).dfields, d.base with
+          match List.find_opt (fun f -> Syntax.Own_member.unmarked f.fname = p.pname) (generic_of d).dfields, d.base with
           | Some { fopts = { ffactory = Some fx; _ }; _ }, _ -> factory_value d p.pty fx
           | _, Some b -> made_by b
           | _, None -> assert false in
@@ -10913,7 +10913,41 @@ and check_stmt_settled fs (st : A.stmt) : stmt list =
        | _ -> ());
       []
 
+(* The name by which the program's code finds the member [attr] of [base]: a private one of a standard module's class that CPython's
+   class has not is not there for it, and the name with the mark of the program's own (Syntax.Own_member) finds none. [made]: names
+   that the compiler writes into the program's code itself *)
+and seen_name fs (base : A.expr) attr =
+  let made = [ "_as_dict"; "_shown"; "_whole"; "_several"; "_findall_texts"; "_findall_groups"; "_split_texts"; "_taken" ] in
+  if not (W.is_private attr) || Stdmods.in_std_module () || not (Hashtbl.mem (Lazy.force Decl.ours_somewhere) attr) || List.mem attr made then attr
+  else
+    let c = match base.desc with
+      | A.Name n when lookup_local fs n = None -> (match global_of fs n with Some (GClass c) -> Some c | _ -> None)
+      | _ -> None in
+    let c = match c with
+      | Some _ -> c
+      | None -> (match (check_expr_ fs base).ty with TClass c | TOptional (TClass c) -> ensure_fields fs.menv c ~reader:fs; Some c | _ -> None) in
+    match c with
+    | Some c when has_ours c attr -> attr ^ Syntax.Own_member.mark
+    | _ -> attr
+
+and seen_targets fs (st : A.stmt) : A.stmt =
+  let rec target (t : A.expr) = match t.desc with
+    | A.Attribute (b, f) when W.is_private f -> let g = seen_name fs b f in if g == f then t else { t with desc = A.Attribute (b, g) }
+    | A.Tuple ts -> { t with desc = A.Tuple (List.map target ts) }
+    | A.List ts -> { t with desc = A.List (List.map target ts) }
+    | _ -> t in
+  let rec any (t : A.expr) = match t.desc with
+    | A.Attribute (_, f) -> W.is_private f && Hashtbl.mem (Lazy.force Decl.ours_somewhere) f
+    | A.Tuple ts | A.List ts -> List.exists any ts
+    | _ -> false in
+  match st.s with
+  | A.Assign (ts, v) when List.exists any ts -> { st with s = A.Assign (List.map target ts, v) }
+  | A.AugAssign (t, o, v) when any t -> { st with s = A.AugAssign (target t, o, v) }
+  | A.AnnAssign (t, a, v, simple) when any t -> { st with s = A.AnnAssign (target t, a, v, simple) }
+  | _ -> st
+
 and check_stmt_ fs (st : A.stmt) : stmt list =
+  let st = seen_targets fs st in
   Types.scope := Some fs;
   let loc = st.sloc in
   let one s = [ mk_stmt s loc ] in

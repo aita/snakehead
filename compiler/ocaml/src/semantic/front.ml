@@ -926,6 +926,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
+      let ast = if Stdmods.in_dir u.path then ast else Syntax.Own_member.module_ ast in
       let ast = Syntax.Read_params.numeric ast in
       let ast = if dynamic || Stdmods.in_dir u.path then ast else Syntax.Read_params.module_ ~md:u.cname ast in
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
@@ -3075,12 +3076,15 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
+  Hashtbl.reset Syntax.Own_member.names;
   let runs = ref 0 in
   let rec go again =
     Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     incr runs;
     Anys.coarse := !runs > 30;
     match load_program_once ~again ~project source with
+    | _ when !Syntax.Own_member.found -> go true
+    | exception (Syntax.Diag.Error _ | Failure _) when !Syntax.Own_member.found -> go true
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
       else if !Anys.trial then (Anys.trial := false; go false)
@@ -3168,6 +3172,7 @@ and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
   Log_calls.reset ();
   Class_consts.reset ~again;
+  Syntax.Own_member.found := false;
   Def_defaults.reset ~again;
   Syntax.Place.project_dir := Option.map Filename.dirname project.pfile;
   through_object := [];

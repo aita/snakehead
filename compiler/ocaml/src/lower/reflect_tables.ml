@@ -210,7 +210,7 @@ let rec initvar_default (x : expr) =
 (* [c]'s own members, in declaration order: its fields (a dataclass's redefined ones too, and
    its InitVars), its ClassVars, its methods. *)
 (* The C++ name of a property's snakehead::PropertyAccess (its getter's: that and get_). *)
-let property_name (c : cls) (m : meth) = Semantic.Names.join (Semantic.Names.cpp c.cname) ("prop_" ^ m.mname ^ "_")
+let property_name (c : cls) (m : meth) = Semantic.Names.join (Semantic.Names.cpp c.cname) ("prop_" ^ Syntax.Own_member.written ~with_:"_own" m.mname ^ "_")
 
 let members (c : cls) =
   let cn = cls_cpp c in
@@ -270,7 +270,8 @@ let members (c : cls) =
                mvalue = "&" ^ property_name c m; mset = None; morder = None; mdef = 0; mdefault = None }
       else Some { mname_ = m.mname; mkind = "Method"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = []; mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = None })
       c.methods in
-  List.filter (fun m -> not (is_dunder m.mname_)) (own_fields @ classvars) @ methods
+  List.map (fun m -> { m with mname_ = Syntax.Own_member.unmarked m.mname_ })
+    (List.filter (fun m -> not (is_dunder m.mname_ || Hir.has_ours c m.mname_)) (own_fields @ classvars @ methods))
 
 (* A property's getter (step 2): its method called on the object (virtual, where a subclass
    overrides it), the result boxed where reflection reads its type by name; another type's
@@ -353,7 +354,7 @@ let class_decls (c : cls) : C.decl list =
     (* the fields() and vars() orders, as (depth, index) in the classes' own tables *)
     let ref_of name =
       let rec find (k : cls) =
-        match List.find_index (fun m -> m.mname_ = name && m.mkind = "Field") (members k) with
+        match List.find_index (fun m -> m.mname_ = Syntax.Own_member.unmarked name && m.mkind = "Field") (members k) with
         | Some i -> Some (depth k, i)
         | None -> (match k.base with Some b when has_table b -> find b | _ -> None) in
       find c in

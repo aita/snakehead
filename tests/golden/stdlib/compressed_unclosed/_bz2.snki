@@ -25,4 +25,4 @@ class BZ2Decompressor: heap
   field unused_data: bytes
   def __init__() -> None: may raise Exception, OSError, ValueError, MemoryError; may allocate
   def decompress(data: bytes, max_length: int) -> bytes: may raise OverflowError, EOFError, Exception, OSError, ValueError, MemoryError; may allocate; escapes data
-cpp-interface 1c91a039af2e05043eb0678acf10c75c
+cpp-interface 94e31071fc2e3f0c95da8e22583a73bc

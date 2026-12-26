@@ -38,4 +38,4 @@ def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: byt
 def blake2b(data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int, node_offset: int, node_depth: int, inner_size: int, last_node: bool, usedforsecurity: bool) -> _Hash: may raise ValueError, OverflowError, Exception, IndexError; may allocate; escapes digest_size
 def blake2s(data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int, node_offset: int, node_depth: int, inner_size: int, last_node: bool, usedforsecurity: bool) -> _Hash: may raise ValueError, OverflowError, Exception, IndexError; may allocate; escapes digest_size
 def $init() -> None: may raise Exception; may allocate
-cpp-interface b646923f4bcf2343ca72a8d5b9321ec3
+cpp-interface 767c44f0f523e3ad2123db32899cb854

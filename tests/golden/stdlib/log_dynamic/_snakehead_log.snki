@@ -98,4 +98,4 @@ def error(msg: str) -> None: may raise TypeError; may allocate; escapes msg
 def bind() -> Logger: may allocate
 def logger(name: str) -> Logger: may allocate; escapes name
 def $init() -> None: may raise IndexError, KeyError; may allocate
-cpp-interface 44c0df1fdb331c9e556e35470c990d80
+cpp-interface cfeb4d1c810e658425f7b25dc68bb1f9

@@ -714,15 +714,12 @@ inline const py::dyn::Field snk_dyn_stat_result_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
         static_cast<stat_result*>(o)->st_ctime_ = x; }, true},
 };
-inline const py::dyn::Param snk_dyn_stat_result_params2_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_stat_result_params1_[] = {{"other", 0, false}};
 inline const py::dyn::Method snk_dyn_stat_result_methods_[] = {
     {"__init__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<stat_result*>(o)->init_();
         return Any(); }},
-    {"_key", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<stat_result*>(o)->_key()); }},
-    {"__eq__", snk_dyn_stat_result_params2_, 1,
+    {"__eq__", snk_dyn_stat_result_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          if (!py::any_is_object<stat_result>(a[0])) return Any::of_type(&py::dyn::not_implemented);
         const auto a0_ = py::dyn::to_object<stat_result>(a[0], false);
@@ -735,7 +732,7 @@ inline const py::dyn::Method snk_dyn_stat_result_methods_[] = {
          return py::box(static_cast<stat_result*>(o)->repr_()); }},
 };
 inline const py::dyn::ClassTable snk_dyn_stat_result_{&stat_result::descriptor,
-        snk_dyn_stat_result_fields_, 15, snk_dyn_stat_result_methods_, 5, nullptr, 0, nullptr,
+        snk_dyn_stat_result_fields_, 15, snk_dyn_stat_result_methods_, 4, nullptr, 0, nullptr,
         nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<stat_result>()))); },
@@ -743,42 +740,32 @@ inline const py::dyn::ClassTable snk_dyn_stat_result_{&stat_result::descriptor,
 inline const bool snk_dyn_stat_result_registered_ = py::dyn::register_class(&snk_dyn_stat_result_);
 
 // the names of class Environ for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Environ_fields_[] = {
-    {"_data",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute '_data' of a 'Environ'"), Any(); }, nullptr},
-};
 inline const py::dyn::Param snk_dyn_Environ_params1_[] = {{"key", 0, false}};
-inline const py::dyn::Param snk_dyn_Environ_params2_[] = {{"key", 0, false}};
-inline const py::dyn::Param snk_dyn_Environ_params3_[] = {{"key", 0, false}, {"value", 0, false}};
+inline const py::dyn::Param snk_dyn_Environ_params2_[] = {{"key", 0, false}, {"value", 0, false}};
+inline const py::dyn::Param snk_dyn_Environ_params3_[] = {{"key", 0, false}};
 inline const py::dyn::Param snk_dyn_Environ_params4_[] = {{"key", 0, false}};
-inline const py::dyn::Param snk_dyn_Environ_params5_[] = {{"key", 0, false}};
-inline const py::dyn::Param snk_dyn_Environ_params9_[] = {{"key", 0, false}, {"default", 0, true}};
-inline const py::dyn::Param snk_dyn_Environ_params14_[] = {{"key", 0, false}, {"value", 0, false}};
-inline const py::dyn::Param snk_dyn_Environ_params15_[] = {{"key", 0, false}, {"default", 0, true}};
-inline const py::dyn::Param snk_dyn_Environ_params16_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_Environ_params8_[] = {{"key", 0, false}, {"default", 0, true}};
+inline const py::dyn::Param snk_dyn_Environ_params13_[] = {{"key", 0, false}, {"value", 0, false}};
+inline const py::dyn::Param snk_dyn_Environ_params14_[] = {{"key", 0, false}, {"default", 0, true}};
+inline const py::dyn::Param snk_dyn_Environ_params15_[] = {{"other", 0, false}};
 inline const py::dyn::Method snk_dyn_Environ_methods_[] = {
     {"__init__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Environ*>(o)->init_();
         return Any(); }},
-    {"_key", snk_dyn_Environ_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<Environ*>(o)->_key(a0_)); }},
-    {"__getitem__", snk_dyn_Environ_params2_, 1,
+    {"__getitem__", snk_dyn_Environ_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<Environ*>(o)->snk_u_ZuZugetitem_Zu(a0_)); }},
-    {"__setitem__", snk_dyn_Environ_params3_, 2,
+    {"__setitem__", snk_dyn_Environ_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
         if (py::raised()) return Any(); static_cast<Environ*>(o)->snk_u_ZuZusetitem_Zu(a0_, a1_);
         return Any(); }},
-    {"__delitem__", snk_dyn_Environ_params4_, 1,
+    {"__delitem__", snk_dyn_Environ_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
         static_cast<Environ*>(o)->snk_u_ZuZudelitem_Zu(a0_); return Any(); }},
-    {"__contains__", snk_dyn_Environ_params5_, 1,
+    {"__contains__", snk_dyn_Environ_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<Environ*>(o)->snk_u_ZuZucontains_Zu(a0_)); }},
@@ -791,7 +778,7 @@ inline const py::dyn::Method snk_dyn_Environ_methods_[] = {
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Environ*>(o)->repr_()); }},
-    {"get", snk_dyn_Environ_params9_, 2,
+    {"get", snk_dyn_Environ_params8_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = (py::dyn::missing(a[1])
@@ -808,22 +795,22 @@ inline const py::dyn::Method snk_dyn_Environ_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::dyn::box_list(static_cast<Environ*>(o)->items(), "list[tuple[str, str]]"); }},
     {"copy", nullptr, 0, nullptr},
-    {"setdefault", snk_dyn_Environ_params14_, 2,
+    {"setdefault", snk_dyn_Environ_params13_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
         if (py::raised()) return Any();
         return py::box(static_cast<Environ*>(o)->setdefault(a0_, a1_)); }},
-    {"pop", snk_dyn_Environ_params15_, 2,
+    {"pop", snk_dyn_Environ_params14_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = (py::dyn::missing(a[1])
         ? static_cast<Optional<str>>(Optional<str>{py::nothing})
         : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
         return py::dyn::boxed(static_cast<Environ*>(o)->pop(a0_, a1_)); }},
-    {"update", snk_dyn_Environ_params16_, 1, nullptr},
+    {"update", snk_dyn_Environ_params15_, 1, nullptr},
 };
-inline const py::dyn::ClassTable snk_dyn_Environ_{&Environ::descriptor, snk_dyn_Environ_fields_, 1,
-        snk_dyn_Environ_methods_, 17, nullptr, 0, nullptr, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_Environ_{&Environ::descriptor, nullptr, 0,
+        snk_dyn_Environ_methods_, 16, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Environ>()))); },
         "Environ.__init__", 0, nullptr, 0, &py::dyn::clone_object<Environ>};

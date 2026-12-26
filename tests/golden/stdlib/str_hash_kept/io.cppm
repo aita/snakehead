@@ -1555,35 +1555,14 @@ inline const bool snk_dyn_UnsupportedOperation_registered_ =
         py::dyn::register_class(&snk_dyn_UnsupportedOperation_);
 
 // the names of class IOBase for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_IOBase_fields_[] = {
-    {"_closed", [](Object* o) -> Any { return py::box(static_cast<IOBase*>(o)->_closed); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
-        static_cast<IOBase*>(o)->_closed = x; }, true},
-    {"_held", [](Object* o) -> Any { return py::box(static_cast<IOBase*>(o)->_held); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<IOBase*>(o)->_held = py::stored<Int>(o, x); }, true},
-    {"_holder", [](Object* o) -> Any { return py::box(static_cast<IOBase*>(o)->_holder); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<IOBase*>(o)->_holder = py::stored<Int>(o, x); }, true},
-};
+inline const py::dyn::Param snk_dyn_IOBase_params8_[] = {{"offset", 1, false}, {"whence", 1, true}};
+inline const py::dyn::Param snk_dyn_IOBase_params10_[] = {{"size", 1, true}};
 inline const py::dyn::Param snk_dyn_IOBase_params11_[] =
-        {{"offset", 1, false}, {"whence", 1, true}};
-inline const py::dyn::Param snk_dyn_IOBase_params13_[] = {{"size", 1, true}};
-inline const py::dyn::Param snk_dyn_IOBase_params14_[] =
         {{"exc_type", 0, false}, {"exc", 0, false}, {"tb", 0, false}};
 inline const py::dyn::Method snk_dyn_IOBase_methods_[] = {
     {"__init__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<IOBase*>(o)->init_();
         return Any(); }},
-    {"_check_closed", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<IOBase*>(o)->IOBase::_check_closed(); return Any(); }},
-    {"_enter", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<IOBase*>(o)->_enter();
-        return Any(); }},
-    {"_own_repr", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<IOBase*>(o)->IOBase::_own_repr()); }},
     {"close", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<IOBase*>(o)->IOBase::close(); return Any(); }},
@@ -1605,7 +1584,7 @@ inline const py::dyn::Method snk_dyn_IOBase_methods_[] = {
     {"seekable", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<IOBase*>(o)->IOBase::seekable()); }},
-    {"seek", snk_dyn_IOBase_params11_, 2,
+    {"seek", snk_dyn_IOBase_params8_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
@@ -1614,13 +1593,13 @@ inline const py::dyn::Method snk_dyn_IOBase_methods_[] = {
     {"tell", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<IOBase*>(o)->IOBase::tell()); }},
-    {"truncate", snk_dyn_IOBase_params13_, 1,
+    {"truncate", snk_dyn_IOBase_params10_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
         return py::box(static_cast<IOBase*>(o)->IOBase::truncate(a0_)); }},
-    {"__exit__", snk_dyn_IOBase_params14_, 3,
+    {"__exit__", snk_dyn_IOBase_params11_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          py::detail::run_exit(static_cast<IOBase*>(o),
         py::dyn::to_object<BaseException>(a[1], true)); return Any(); }},
@@ -1629,8 +1608,8 @@ inline const py::dyn::Field snk_dyn_IOBase_attrs_[] = {
     {"closed", [](Object* o) -> Any { return py::box(static_cast<IOBase*>(o)->closed()); },
         &py::dyn::property_set},
 };
-inline const py::dyn::ClassTable snk_dyn_IOBase_{&IOBase::descriptor, snk_dyn_IOBase_fields_, 3,
-        snk_dyn_IOBase_methods_, 15, snk_dyn_IOBase_attrs_, 1, nullptr, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_IOBase_{&IOBase::descriptor, nullptr, 0,
+        snk_dyn_IOBase_methods_, 12, snk_dyn_IOBase_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<IOBase>()))); },
         "IOBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<IOBase>};
@@ -1737,9 +1716,8 @@ inline const bool snk_dyn_RawIOBase_registered_ = py::dyn::register_class(&snk_d
 
 // the names of class BufferedIOBase for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Param snk_dyn_BufferedIOBase_params0_[] = {{"size", 1, true}};
-inline const py::dyn::Param snk_dyn_BufferedIOBase_params1_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_BufferedIOBase_params1_[] = {{"buffer", 1, false}};
 inline const py::dyn::Param snk_dyn_BufferedIOBase_params2_[] = {{"buffer", 1, false}};
-inline const py::dyn::Param snk_dyn_BufferedIOBase_params3_[] = {{"buffer", 1, false}};
 inline const py::dyn::Method snk_dyn_BufferedIOBase_methods_[] = {
     {"read1", snk_dyn_BufferedIOBase_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -1747,21 +1725,17 @@ inline const py::dyn::Method snk_dyn_BufferedIOBase_methods_[] = {
         ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
         return py::box(static_cast<BufferedIOBase*>(o)->read1(a0_)); }},
-    {"_piece", snk_dyn_BufferedIOBase_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<BufferedIOBase*>(o)->_piece(a0_)); }},
-    {"readinto", snk_dyn_BufferedIOBase_params2_, 1,
+    {"readinto", snk_dyn_BufferedIOBase_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<BufferedIOBase*>(o)->BufferedIOBase::readinto(a0_)); }},
-    {"readinto1", snk_dyn_BufferedIOBase_params3_, 1,
+    {"readinto1", snk_dyn_BufferedIOBase_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<BufferedIOBase*>(o)->readinto1(a0_)); }},
 };
 inline const py::dyn::ClassTable snk_dyn_BufferedIOBase_{&BufferedIOBase::descriptor, nullptr, 0,
-        snk_dyn_BufferedIOBase_methods_, 4, nullptr, 0, nullptr, nullptr, 0,
+        snk_dyn_BufferedIOBase_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<BufferedIOBase>()))); },
         "IOBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<BufferedIOBase>};
@@ -1770,44 +1744,18 @@ inline const bool snk_dyn_BufferedIOBase_registered_ =
 
 // the names of class FileIO for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_FileIO_fields_[] = {
-    {"_name", [](Object* o) -> Any { return py::dyn::boxed(static_cast<FileIO*>(o)->_name); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_union<std::variant<Int, str>>(v, "int | str"); if (py::raised()) return;
-        static_cast<FileIO*>(o)->_name = py::stored<std::variant<Int, str>>(o, x); }, true},
     {"closefd", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->closefd); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<FileIO*>(o)->closefd = x; }, true},
-    {"_flags", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->_flags); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<FileIO*>(o)->_flags = py::stored<Int>(o, x); }, true},
-    {"_seekable", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->_seekable); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<FileIO*>(o)->_seekable = py::stored<Int>(o, x); }, true},
-    {"_waits", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->_waits); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<FileIO*>(o)->_waits = py::stored<Int>(o, x); }, true},
-    {"_file",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute '_file' of a 'FileIO'"), Any(); }, nullptr},
-    {"_fd", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->_fd); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<FileIO*>(o)->_fd = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_FileIO_params0_[] =
         {{"file", 0, false}, {"mode", 0, true}, {"closefd", 0, true}};
-inline const py::dyn::Param snk_dyn_FileIO_params11_[] =
+inline const py::dyn::Param snk_dyn_FileIO_params10_[] =
         {{"offset", 1, false}, {"whence", 1, true}};
+inline const py::dyn::Param snk_dyn_FileIO_params12_[] = {{"size", 1, true}};
 inline const py::dyn::Param snk_dyn_FileIO_params13_[] = {{"size", 1, true}};
-inline const py::dyn::Param snk_dyn_FileIO_params14_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_FileIO_params15_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_FileIO_params16_[] = {{"buffer", 0, false}};
-inline const py::dyn::Param snk_dyn_FileIO_params17_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_FileIO_params18_[] = {{"size", 1, true}};
-inline const py::dyn::Param snk_dyn_FileIO_params21_[] = {{"buffer", 1, false}};
-inline const py::dyn::Param snk_dyn_FileIO_params22_[] = {{"data", 1, false}};
-inline const py::dyn::Param snk_dyn_FileIO_params24_[] = {{"drain", 0, false}};
-inline const py::dyn::Param snk_dyn_FileIO_params25_[] = {{"size", 0, false}};
-inline const py::dyn::Param snk_dyn_FileIO_params27_[] = {{"data", 0, false}};
+inline const py::dyn::Param snk_dyn_FileIO_params15_[] = {{"buffer", 1, false}};
+inline const py::dyn::Param snk_dyn_FileIO_params16_[] = {{"data", 1, false}};
 inline const py::dyn::Method snk_dyn_FileIO_methods_[] = {
     {"__init__", snk_dyn_FileIO_params0_, 3, nullptr},
     {"write_only", nullptr, 0,
@@ -1816,9 +1764,6 @@ inline const py::dyn::Method snk_dyn_FileIO_methods_[] = {
     {"shown_name", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<FileIO*>(o)->shown_name()); }},
-    {"_check_closed", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<FileIO*>(o)->_check_closed(); return Any(); }},
     {"__enter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<FileIO*>(o)->enter_()); }},
@@ -1840,7 +1785,7 @@ inline const py::dyn::Method snk_dyn_FileIO_methods_[] = {
     {"seekable", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<FileIO*>(o)->seekable()); }},
-    {"seek", snk_dyn_FileIO_params11_, 2,
+    {"seek", snk_dyn_FileIO_params10_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
@@ -1848,29 +1793,13 @@ inline const py::dyn::Method snk_dyn_FileIO_methods_[] = {
     {"tell", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<FileIO*>(o)->tell()); }},
-    {"truncate", snk_dyn_FileIO_params13_, 1,
+    {"truncate", snk_dyn_FileIO_params12_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
         return py::box(static_cast<FileIO*>(o)->truncate(a0_)); }},
-    {"_take", snk_dyn_FileIO_params14_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<FileIO*>(o)->_take(a0_)); }},
-    {"_once", snk_dyn_FileIO_params15_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<FileIO*>(o)->_once(a0_)); }},
-    {"_take_into", snk_dyn_FileIO_params16_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<FileIO*>(o)->_take_into(a0_)); }},
-    {"_whole", snk_dyn_FileIO_params17_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<FileIO*>(o)->_whole(a0_)); }},
-    {"read", snk_dyn_FileIO_params18_, 1,
+    {"read", snk_dyn_FileIO_params13_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
@@ -1879,38 +1808,17 @@ inline const py::dyn::Method snk_dyn_FileIO_methods_[] = {
     {"readall", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<FileIO*>(o)->readall()); }},
-    {"_all_that_comes", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<FileIO*>(o)->_all_that_comes()); }},
-    {"readinto", snk_dyn_FileIO_params21_, 1,
+    {"readinto", snk_dyn_FileIO_params15_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<FileIO*>(o)->readinto(a0_)); }},
-    {"write", snk_dyn_FileIO_params22_, 1,
+    {"write", snk_dyn_FileIO_params16_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<FileIO*>(o)->write(a0_)); }},
     {"close", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<FileIO*>(o)->close();
         return Any(); }},
-    {"_end", snk_dyn_FileIO_params24_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bool(a[0]); if (py::raised()) return Any();
-        static_cast<FileIO*>(o)->_end(a0_); return Any(); }},
-    {"_start_buffer", snk_dyn_FileIO_params25_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<FileIO*>(o)->_start_buffer(a0_); return Any(); }},
-    {"_pending", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<FileIO*>(o)->_pending()); }},
-    {"_put", snk_dyn_FileIO_params27_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
-        static_cast<FileIO*>(o)->_put(a0_); return Any(); }},
-    {"_flush_pending", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<FileIO*>(o)->_flush_pending(); return Any(); }},
 };
 inline const py::dyn::Field snk_dyn_FileIO_attrs_[] = {
     {"name", [](Object* o) -> Any { return py::box(static_cast<FileIO*>(o)->name()); },
@@ -1920,8 +1828,8 @@ inline const py::dyn::Field snk_dyn_FileIO_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_FileIO_init_[] =
         {{"file", 0, false}, {"mode", 0, true}, {"closefd", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_FileIO_{&FileIO::descriptor, snk_dyn_FileIO_fields_, 7,
-        snk_dyn_FileIO_methods_, 29, snk_dyn_FileIO_attrs_, 2, nullptr, snk_dyn_FileIO_init_, 3,
+inline const py::dyn::ClassTable snk_dyn_FileIO_{&FileIO::descriptor, snk_dyn_FileIO_fields_, 1,
+        snk_dyn_FileIO_methods_, 18, snk_dyn_FileIO_attrs_, 2, nullptr, snk_dyn_FileIO_init_, 3,
         nullptr, "FileIO.__init__", 0, nullptr, 0, &py::dyn::clone_object<FileIO>};
 inline const bool snk_dyn_FileIO_registered_ = py::dyn::register_class(&snk_dyn_FileIO_);
 
@@ -1932,35 +1840,16 @@ inline const py::dyn::Field snk_dyn_BufferedFile_fields_[] = {
         static_cast<FileIO*>(static_cast<BufferedFile*>(o)->raw)); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_object<FileIO>(v, false);
         if (py::raised()) return; static_cast<BufferedFile*>(o)->raw = x; }},
-    {"_size", [](Object* o) -> Any { return py::box(static_cast<BufferedFile*>(o)->_size); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<BufferedFile*>(o)->_size = py::stored<Int>(o, x); }, true},
-    {"_data", [](Object* o) -> Any { return py::box(static_cast<BufferedFile*>(o)->_data); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
-        static_cast<BufferedFile*>(o)->_data = py::stored<bytes>(o, x); }, true},
-    {"_pos", [](Object* o) -> Any { return py::box(static_cast<BufferedFile*>(o)->_pos); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<BufferedFile*>(o)->_pos = py::stored<Int>(o, x); }, true},
-    {"_at", [](Object* o) -> Any { return py::box(static_cast<BufferedFile*>(o)->_at); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<BufferedFile*>(o)->_at = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_BufferedFile_params0_[] =
         {{"raw", 0, false}, {"buffer_size", 0, false}};
-inline const py::dyn::Param snk_dyn_BufferedFile_params1_[] = {{"kind", 0, false}};
-inline const py::dyn::Param snk_dyn_BufferedFile_params10_[] = {{"flushed", 0, false}};
-inline const py::dyn::Param snk_dyn_BufferedFile_params12_[] = {{"what", 0, false}};
-inline const py::dyn::Param snk_dyn_BufferedFile_params13_[] = {{"buffer", 1, false}};
+inline const py::dyn::Param snk_dyn_BufferedFile_params8_[] = {{"buffer", 1, false}};
 inline const py::dyn::Method snk_dyn_BufferedFile_methods_[] = {
     {"__init__", snk_dyn_BufferedFile_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         static_cast<BufferedFile*>(o)->init_(a0_, a1_); return Any(); }},
-    {"_shown", snk_dyn_BufferedFile_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<BufferedFile*>(o)->_shown(a0_)); }},
     {"fileno", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<BufferedFile*>(o)->fileno()); }},
@@ -1979,24 +1868,10 @@ inline const py::dyn::Method snk_dyn_BufferedFile_methods_[] = {
     {"flush", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<BufferedFile*>(o)->flush(); return Any(); }},
-    {"_settle", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<BufferedFile*>(o)->_settle(); return Any(); }},
     {"close", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<BufferedFile*>(o)->close(); return Any(); }},
-    {"_shut", snk_dyn_BufferedFile_params10_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bool(a[0]); if (py::raised()) return Any();
-        static_cast<BufferedFile*>(o)->_shut(a0_); return Any(); }},
-    {"_drop", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<BufferedFile*>(o)->_drop(); return Any(); }},
-    {"_enter_open", snk_dyn_BufferedFile_params12_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<BufferedFile*>(o)->_enter_open(a0_); return Any(); }},
-    {"readinto", snk_dyn_BufferedFile_params13_, 1,
+    {"readinto", snk_dyn_BufferedFile_params8_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<BufferedFile*>(o)->readinto(a0_)); }},
@@ -2012,7 +1887,7 @@ inline const py::dyn::Field snk_dyn_BufferedFile_attrs_[] = {
 inline const py::dyn::Param snk_dyn_BufferedFile_init_[] =
         {{"raw", 0, false}, {"buffer_size", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_BufferedFile_{&BufferedFile::descriptor,
-        snk_dyn_BufferedFile_fields_, 5, snk_dyn_BufferedFile_methods_, 14,
+        snk_dyn_BufferedFile_fields_, 1, snk_dyn_BufferedFile_methods_, 9,
         snk_dyn_BufferedFile_attrs_, 3, nullptr, snk_dyn_BufferedFile_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
@@ -2119,22 +1994,6 @@ inline const py::dyn::Field snk_dyn_TextIOWrapper_fields_[] = {
         static_cast<BufferedIOBase*>(static_cast<TextIOWrapper*>(o)->buffer)); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_object<BufferedIOBase>(v, false);
         if (py::raised()) return; static_cast<TextIOWrapper*>(o)->buffer = x; }},
-    {"_encoding", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_encoding);
-        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v);
-        if (py::raised()) return; static_cast<TextIOWrapper*>(o)->_encoding = py::stored<str>(o, x);
-        }, true},
-    {"_kind", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_kind); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_kind = py::stored<Int>(o, x); }, true},
-    {"_codec", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_codec); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_codec = py::stored<str>(o, x); }, true},
-    {"_errors", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_errors); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_errors = py::stored<str>(o, x); }, true},
-    {"_plain", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_plain); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_plain = x; }, true},
     {"line_buffering",
         [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->line_buffering); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
@@ -2146,65 +2005,18 @@ inline const py::dyn::Field snk_dyn_TextIOWrapper_fields_[] = {
     {"mode", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->mode); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
         static_cast<TextIOWrapper*>(o)->mode = py::stored<str>(o, x); }, true},
-    {"_universal",
-        [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_universal); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_universal = x; }, true},
-    {"_translate",
-        [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_translate); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_translate = x; }, true},
-    {"_end", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_end); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_end = py::stored<str>(o, x); }, true},
-    {"_written_end",
-        [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_written_end); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_written_end = py::stored<str>(o, x); }, true},
-    {"_text", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_text); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_text = py::stored<str>(o, x); }, true},
-    {"_at", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_at); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_at = py::stored<Int>(o, x); }, true},
-    {"_tail", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_tail); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_tail = py::stored<bytes>(o, x); }, true},
-    {"_raw", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_raw); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_raw = py::stored<bytes>(o, x); }, true},
-    {"_seen", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_seen); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_seen = py::stored<Int>(o, x); }, true},
-    {"_telling", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_telling); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
-        static_cast<TextIOWrapper*>(o)->_telling = x; }, true},
-    {"_starting", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_starting);
-        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
-        if (py::raised()) return; static_cast<TextIOWrapper*>(o)->_starting = x; }, true},
-    {"_mark_due", [](Object* o) -> Any { return py::box(static_cast<TextIOWrapper*>(o)->_mark_due);
-        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
-        if (py::raised()) return; static_cast<TextIOWrapper*>(o)->_mark_due = x; }, true},
 };
 inline const py::dyn::Param snk_dyn_TextIOWrapper_params0_[] =
         {{"buffer", 0, false}, {"encoding", 0, true}, {"errors", 0, true}, {"newline", 0, true},
         {"line_buffering", 0, true}, {"write_through", 0, true}};
-inline const py::dyn::Param snk_dyn_TextIOWrapper_params4_[] =
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params3_[] =
         {{"line_buffering", 2, true}, {"write_through", 2, true}};
-inline const py::dyn::Param snk_dyn_TextIOWrapper_params12_[] =
-        {{"data", 0, false}, {"final", 0, false}};
-inline const py::dyn::Param snk_dyn_TextIOWrapper_params15_[] = {{"size", 1, true}};
-inline const py::dyn::Param snk_dyn_TextIOWrapper_params16_[] = {{"size", 0, false}};
-inline const py::dyn::Param snk_dyn_TextIOWrapper_params17_[] = {{"start", 0, false}};
-inline const py::dyn::Param snk_dyn_TextIOWrapper_params18_[] = {{"size", 1, true}};
-inline const py::dyn::Param snk_dyn_TextIOWrapper_params19_[] = {{"size", 0, false}};
-inline const py::dyn::Param snk_dyn_TextIOWrapper_params23_[] = {{"s", 1, false}};
-inline const py::dyn::Param snk_dyn_TextIOWrapper_params25_[] = {{"data", 0, false}};
-inline const py::dyn::Param snk_dyn_TextIOWrapper_params27_[] =
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params11_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params12_[] = {{"size", 1, true}};
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params15_[] = {{"s", 1, false}};
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params17_[] =
         {{"cookie", 1, false}, {"whence", 1, true}};
-inline const py::dyn::Param snk_dyn_TextIOWrapper_params28_[] =
-        {{"offset", 0, false}, {"whence", 0, false}};
-inline const py::dyn::Param snk_dyn_TextIOWrapper_params29_[] = {{"pos", 1, true}};
+inline const py::dyn::Param snk_dyn_TextIOWrapper_params18_[] = {{"pos", 1, true}};
 inline const py::dyn::Method snk_dyn_TextIOWrapper_methods_[] = {
     {"__init__", snk_dyn_TextIOWrapper_params0_, 6,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -2229,10 +2041,7 @@ inline const py::dyn::Method snk_dyn_TextIOWrapper_methods_[] = {
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<TextIOWrapper*>(o)->repr_()); }},
-    {"_own_repr", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<TextIOWrapper*>(o)->_own_repr()); }},
-    {"reconfigure", snk_dyn_TextIOWrapper_params4_, 2,
+    {"reconfigure", snk_dyn_TextIOWrapper_params3_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
@@ -2262,76 +2071,37 @@ inline const py::dyn::Method snk_dyn_TextIOWrapper_methods_[] = {
     {"close", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<TextIOWrapper*>(o)->close(); return Any(); }},
-    {"_decode", snk_dyn_TextIOWrapper_params12_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_bool(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<TextIOWrapper*>(o)->_decode(a0_, a1_)); }},
-    {"_more", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<TextIOWrapper*>(o)->_more()); }},
-    {"_start_reading", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<TextIOWrapper*>(o)->_start_reading(); return Any(); }},
-    {"read", snk_dyn_TextIOWrapper_params15_, 1,
+    {"read", snk_dyn_TextIOWrapper_params11_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
         return py::box(static_cast<TextIOWrapper*>(o)->read(a0_)); }},
-    {"_some", snk_dyn_TextIOWrapper_params16_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
-        if (py::raised()) return Any(); return py::box(static_cast<TextIOWrapper*>(o)->_some(a0_));
-        }},
-    {"_line_end", snk_dyn_TextIOWrapper_params17_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<TextIOWrapper*>(o)->_line_end(a0_)); }},
-    {"readline", snk_dyn_TextIOWrapper_params18_, 1,
+    {"readline", snk_dyn_TextIOWrapper_params12_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(-1) : py::dyn::to_int(a[0]));
         if (py::raised()) return Any();
         return py::box(static_cast<TextIOWrapper*>(o)->readline(a0_)); }},
-    {"_line", snk_dyn_TextIOWrapper_params19_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<TextIOWrapper*>(o)->_line(a0_)); }},
     {"__iter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::dyn::from_iterator(static_cast<TextIOWrapper*>(o)->snk_u_ZuZuiter_Zu()); }},
     {"__next__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<TextIOWrapper*>(o)->snk_u_ZuZunext_Zu()); }},
-    {"_forget", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<TextIOWrapper*>(o)->_forget(); return Any(); }},
-    {"write", snk_dyn_TextIOWrapper_params23_, 1,
+    {"write", snk_dyn_TextIOWrapper_params15_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<TextIOWrapper*>(o)->write(a0_)); }},
-    {"_bytes_read", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<TextIOWrapper*>(o)->_bytes_read()); }},
-    {"_characters", snk_dyn_TextIOWrapper_params25_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<TextIOWrapper*>(o)->_characters(a0_)); }},
     {"tell", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<TextIOWrapper*>(o)->tell()); }},
-    {"seek", snk_dyn_TextIOWrapper_params27_, 2,
+    {"seek", snk_dyn_TextIOWrapper_params17_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<TextIOWrapper*>(o)->seek(a0_, a1_)); }},
-    {"_go", snk_dyn_TextIOWrapper_params28_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<TextIOWrapper*>(o)->_go(a0_, a1_)); }},
-    {"truncate", snk_dyn_TextIOWrapper_params29_, 1,
+    {"truncate", snk_dyn_TextIOWrapper_params18_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
@@ -2359,7 +2129,7 @@ inline const py::dyn::Param snk_dyn_TextIOWrapper_init_[] =
         {{"buffer", 0, false}, {"encoding", 0, true}, {"errors", 0, true}, {"newline", 0, true},
         {"line_buffering", 0, true}, {"write_through", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_TextIOWrapper_{&TextIOWrapper::descriptor,
-        snk_dyn_TextIOWrapper_fields_, 21, snk_dyn_TextIOWrapper_methods_, 31,
+        snk_dyn_TextIOWrapper_fields_, 4, snk_dyn_TextIOWrapper_methods_, 20,
         snk_dyn_TextIOWrapper_attrs_, 5, nullptr, snk_dyn_TextIOWrapper_init_, 6,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<BufferedIOBase>(a[0], false);
@@ -2383,11 +2153,6 @@ inline const bool snk_dyn_TextIOWrapper_registered_ =
         py::dyn::register_class(&snk_dyn_TextIOWrapper_);
 
 // the names of class _Standard for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Standard_p_fields_[] = {
-    {"_which", [](Object* o) -> Any { return py::box(static_cast<Standard_*>(o)->_which); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Standard_*>(o)->_which = py::stored<Int>(o, x); }, true},
-};
 inline const py::dyn::Param snk_dyn_Standard_p_params0_[] = {{"which", 0, false}};
 inline const py::dyn::Param snk_dyn_Standard_p_params4_[] = {{"data", 1, false}};
 inline const py::dyn::Method snk_dyn_Standard_p_methods_[] = {
@@ -2417,9 +2182,9 @@ inline const py::dyn::Field snk_dyn_Standard_p_attrs_[] = {
         &py::dyn::property_set},
 };
 inline const py::dyn::Param snk_dyn_Standard_p_init_[] = {{"which", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Standard_p_{&Standard_::descriptor,
-        snk_dyn_Standard_p_fields_, 1, snk_dyn_Standard_p_methods_, 6, snk_dyn_Standard_p_attrs_, 1,
-        nullptr, snk_dyn_Standard_p_init_, 1,
+inline const py::dyn::ClassTable snk_dyn_Standard_p_{&Standard_::descriptor, nullptr, 0,
+        snk_dyn_Standard_p_methods_, 6, snk_dyn_Standard_p_attrs_, 1, nullptr,
+        snk_dyn_Standard_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Standard_>(), a0_))); },

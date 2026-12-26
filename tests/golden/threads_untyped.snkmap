@@ -7,26 +7,26 @@ file threading.cppm ../../stdlib/threading.py
 220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
 222 658 def run() -> None:
 223 660 return run
-g 251
-252 660 return run
-g 254
-255 660 return run
-g 261
-262 660 return run
-g 264
-265 660 return run
-g 267
-268 660 return run
-g 270
-271 660 return run
-g 306
-307 660 return run
-g 309
-310 660 return run
-g 312
-313 660 return run
-g 318
-319 660 return run
+g 246
+247 660 return run
+g 249
+250 660 return run
+g 256
+257 660 return run
+g 259
+260 660 return run
+g 262
+263 660 return run
+g 265
+266 660 return run
+g 298
+299 660 return run
+g 301
+302 660 return run
+g 304
+305 660 return run
+g 310
+311 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0

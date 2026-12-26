@@ -243,11 +243,6 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class Lock for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Lock_fields_[] = {
-    {"_state", [](Object* o) -> Any { return py::box(py::load(static_cast<Lock*>(o)->_state)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::store(static_cast<Lock*>(o)->_state, py::stored<Int>(o, x)); }, true},
-};
 inline const py::dyn::Param snk_dyn_Lock_params1_[] = {{"blocking", 0, true}, {"timeout", 0, true}};
 inline const py::dyn::Param snk_dyn_Lock_params5_[] =
         {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
@@ -276,8 +271,8 @@ inline const py::dyn::Method snk_dyn_Lock_methods_[] = {
          py::detail::run_exit(static_cast<Lock*>(o), py::dyn::to_object<BaseException>(a[1], true));
         return Any(); }},
 };
-inline const py::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, snk_dyn_Lock_fields_, 1,
-        snk_dyn_Lock_methods_, 6, nullptr, 0, nullptr, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, nullptr, 0, snk_dyn_Lock_methods_,
+        6, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Lock>()))); }, "Lock.__init__",
         0, nullptr, 0, &py::dyn::clone_object<Lock>};
@@ -298,9 +293,6 @@ inline const py::dyn::Field snk_dyn_Thread_fields_[] = {
         }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
         if (py::raised()) return; py::store(static_cast<Thread*>(o)->_started,
         py::stored<Int>(o, x)); }, true},
-    {"_done", [](Object* o) -> Any { return py::box(py::load(static_cast<Thread*>(o)->_done)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::store(static_cast<Thread*>(o)->_done, py::stored<Int>(o, x)); }, true},
 };
 inline const py::dyn::Param snk_dyn_Thread_params0_[] =
         {{"target", 2, true}, {"name", 2, true}, {"_target_name", 2, true}};
@@ -329,7 +321,7 @@ inline const py::dyn::Field snk_dyn_Thread_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_Thread_init_[] =
         {{"target", 2, true}, {"name", 2, true}, {"_target_name", 2, true}};
-inline const py::dyn::ClassTable snk_dyn_Thread_{&Thread::descriptor, snk_dyn_Thread_fields_, 5,
+inline const py::dyn::ClassTable snk_dyn_Thread_{&Thread::descriptor, snk_dyn_Thread_fields_, 4,
         snk_dyn_Thread_methods_, 5, snk_dyn_Thread_attrs_, 1, nullptr, snk_dyn_Thread_init_, 3,
         nullptr, "Thread.__init__", 0, nullptr, 0, &py::dyn::clone_object<Thread>};
 inline const bool snk_dyn_Thread_registered_ = py::dyn::register_class(&snk_dyn_Thread_);

@@ -635,11 +635,6 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class _Doomed for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Doomed_p_fields_[] = {
-    {"_record",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute '_record' of a '_Doomed'"), Any(); }, nullptr},
-};
 inline const py::dyn::Param snk_dyn_Doomed_p_params0_[] = {{"path", 0, false}, {"kind", 0, false}};
 inline const py::dyn::Method snk_dyn_Doomed_p_methods_[] = {
     {"__init__", snk_dyn_Doomed_p_params0_, 2,
@@ -651,8 +646,8 @@ inline const py::dyn::Method snk_dyn_Doomed_p_methods_[] = {
         return Any(); }},
 };
 inline const py::dyn::Param snk_dyn_Doomed_p_init_[] = {{"path", 0, false}, {"kind", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Doomed_p_{&Doomed_::descriptor, snk_dyn_Doomed_p_fields_,
-        1, snk_dyn_Doomed_p_methods_, 2, nullptr, 0, nullptr, snk_dyn_Doomed_p_init_, 2,
+inline const py::dyn::ClassTable snk_dyn_Doomed_p_{&Doomed_::descriptor, nullptr, 0,
+        snk_dyn_Doomed_p_methods_, 2, nullptr, 0, nullptr, snk_dyn_Doomed_p_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Doomed_>(), a0_, a1_))); },
@@ -672,11 +667,6 @@ inline const py::dyn::Field snk_dyn_TemporaryDirectory_fields_[] = {
     {"_delete", [](Object* o) -> Any { return py::box(static_cast<TemporaryDirectory*>(o)->_delete);
         }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
         if (py::raised()) return; static_cast<TemporaryDirectory*>(o)->_delete = x; }, true},
-    {"_doomed",
-        [](Object* o) -> Any { return py::box(
-        static_cast<Doomed_*>(static_cast<TemporaryDirectory*>(o)->_doomed)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Doomed_>(v, false);
-        if (py::raised()) return; static_cast<TemporaryDirectory*>(o)->_doomed = x; }},
 };
 inline const py::dyn::Param snk_dyn_TemporaryDirectory_params0_[] =
         {{"suffix", 0, true}, {"prefix", 0, true}, {"dir", 0, true},
@@ -703,7 +693,7 @@ inline const py::dyn::Param snk_dyn_TemporaryDirectory_init_[] =
         {{"suffix", 0, true}, {"prefix", 0, true}, {"dir", 0, true},
         {"ignore_cleanup_errors", 0, true}, {"delete", 2, true}};
 inline const py::dyn::ClassTable snk_dyn_TemporaryDirectory_{&TemporaryDirectory::descriptor,
-        snk_dyn_TemporaryDirectory_fields_, 4, snk_dyn_TemporaryDirectory_methods_, 5, nullptr, 0,
+        snk_dyn_TemporaryDirectory_fields_, 3, snk_dyn_TemporaryDirectory_methods_, 5, nullptr, 0,
         nullptr, snk_dyn_TemporaryDirectory_init_, 5, nullptr, "TemporaryDirectory.__init__", 0,
         nullptr, 0, &py::dyn::clone_object<TemporaryDirectory>};
 inline const bool snk_dyn_TemporaryDirectory_registered_ =

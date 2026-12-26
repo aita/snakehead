@@ -169,14 +169,6 @@ void snk_h_top();
 void snk_h_init();
 
 // the names of class _Bz2Decoder for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Bz2Decoder_p_fields_[] = {
-    {"_stream",
-        [](Object* o) -> Any { return py::box(
-        static_cast<::snk::_bz2::BZ2Decompressor*>(static_cast<Bz2Decoder_*>(o)->_stream)); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_object<::snk::_bz2::BZ2Decompressor>(v, false); if (py::raised()) return;
-        static_cast<Bz2Decoder_*>(o)->_stream = x; }},
-};
 inline const py::dyn::Param snk_dyn_Bz2Decoder_p_params1_[] =
         {{"data", 0, false}, {"max_length", 0, false}};
 inline const py::dyn::Param snk_dyn_Bz2Decoder_p_params6_[] =
@@ -208,9 +200,8 @@ inline const py::dyn::Method snk_dyn_Bz2Decoder_p_methods_[] = {
         if (py::raised()) return Any();
         return py::dyn::boxed(static_cast<Bz2Decoder_*>(o)->follows(a0_, a1_)); }},
 };
-inline const py::dyn::ClassTable snk_dyn_Bz2Decoder_p_{&Bz2Decoder_::descriptor,
-        snk_dyn_Bz2Decoder_p_fields_, 1, snk_dyn_Bz2Decoder_p_methods_, 7, nullptr, 0, nullptr,
-        nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_Bz2Decoder_p_{&Bz2Decoder_::descriptor, nullptr, 0,
+        snk_dyn_Bz2Decoder_p_methods_, 7, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Bz2Decoder_>()))); },
         "_Bz2Decoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bz2Decoder_>};

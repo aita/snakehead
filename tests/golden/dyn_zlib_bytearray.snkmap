@@ -210,18 +210,18 @@ l 394 395
 file zlib.cppm ../../stdlib/zlib.py
 58 131 class error(Exception):
 66 167 class _Compress:
-g 257
-258 167 class _Compress:
+g 253
+254 167 class _Compress:
+g 256
+257 167 class _Compress:
 g 260
 261 167 class _Compress:
 g 264
 265 167 class _Compress:
-g 268
-269 167 class _Compress:
-g 271
-272 167 class _Compress:
-g 274
-275 167 class _Compress:
+g 267
+268 167 class _Compress:
+g 270
+271 167 class _Compress:
 file zlib.impl.cpp ../../stdlib/zlib.py
 50 168 def __init__(self, stream: Any) -> None:
 52 169 self._stream: Any = stream

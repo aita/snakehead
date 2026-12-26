@@ -233,11 +233,6 @@ inline const py::dyn::Param snk_dyn_Globber_params0_[] =
         {"follow_symlinks", 0, false}};
 inline const py::dyn::Param snk_dyn_Globber_params1_[] =
         {{"path", 0, false}, {"parts", 0, false}, {"at", 0, false}, {"exists", 0, false}};
-inline const py::dyn::Param snk_dyn_Globber_params2_[] =
-        {{"path", 0, false}, {"part", 0, false}, {"parts", 0, false}, {"at", 0, false}};
-inline const py::dyn::Param snk_dyn_Globber_params3_[] =
-        {{"path", 0, false}, {"joined", 0, false}, {"parts", 0, false}, {"at", 0, false},
-        {"exists", 0, false}};
 inline const py::dyn::Method snk_dyn_Globber_methods_[] = {
     {"__init__", snk_dyn_Globber_params0_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -253,28 +248,12 @@ inline const py::dyn::Method snk_dyn_Globber_methods_[] = {
         const auto a2_ = py::dyn::to_int(a[2]); const auto a3_ = py::dyn::to_bool(a[3]);
         if (py::raised()) return Any();
         return py::dyn::from_iterator(static_cast<Globber*>(o)->select(a0_, a1_, a2_, a3_)); }},
-    {"_children", snk_dyn_Globber_params2_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
-        const auto a2_ = py::dyn::given<py::dyn::Given::Keep>(a[2],
-        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-        const auto a3_ = py::dyn::to_int(a[3]); if (py::raised()) return Any();
-        return py::dyn::from_iterator(static_cast<Globber*>(o)->_children(a0_, a1_, a2_, a3_)); }},
-    {"_recursive", snk_dyn_Globber_params3_, 5,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
-        const auto a2_ = py::dyn::given<py::dyn::Given::Keep>(a[2],
-        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-        const auto a3_ = py::dyn::to_int(a[3]); const auto a4_ = py::dyn::to_bool(a[4]);
-        if (py::raised()) return Any();
-        return py::dyn::from_iterator(static_cast<Globber*>(o)->_recursive(a0_, a1_, a2_, a3_,
-        a4_)); }},
 };
 inline const py::dyn::Param snk_dyn_Globber_init_[] =
         {{"sep", 0, false}, {"fold", 0, false}, {"pedantic", 0, false},
         {"follow_symlinks", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Globber_{&Globber::descriptor, snk_dyn_Globber_fields_, 4,
-        snk_dyn_Globber_methods_, 4, nullptr, 0, nullptr, snk_dyn_Globber_init_, 4,
+        snk_dyn_Globber_methods_, 2, nullptr, 0, nullptr, snk_dyn_Globber_init_, 4,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_bool(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);
         const auto a3_ = py::dyn::to_bool(a[3]); if (py::raised()) return Any();

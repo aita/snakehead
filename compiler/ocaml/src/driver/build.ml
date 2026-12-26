@@ -406,7 +406,7 @@ let write_generated ?(summaries = false) ?(prune = false) dir (g : generated) =
   write_if_changed (p (g.program ^ ".snkmap")) g.smap;
   let spis =
     if summaries || List.length g.summaries > 1 then
-      List.map (fun (name, text) -> put (name ^ ".snki") text) g.summaries
+      List.map (fun (name, text) -> put (name ^ ".snki") (Syntax.Own_member.written text)) g.summaries
     else [] in
   if prune then begin
     let record = p (g.program ^ ".generated") in

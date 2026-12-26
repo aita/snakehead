@@ -192,25 +192,6 @@ inline const py::dyn::ClassTable snk_dyn_Piece_{&Piece::descriptor, snk_dyn_Piec
 inline const bool snk_dyn_Piece_registered_ = py::dyn::register_class(&snk_dyn_Piece_);
 
 // the names of class Pattern for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Pattern_fields_[] = {
-    {"_sep", [](Object* o) -> Any { return py::box(static_cast<Pattern*>(o)->_sep); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<Pattern*>(o)->_sep = py::stored<str>(o, x); }, true},
-    {"_fold", [](Object* o) -> Any { return py::box(static_cast<Pattern*>(o)->_fold); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
-        static_cast<Pattern*>(o)->_fold = x; }, true},
-    {"_pieces",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Pattern*>(o)->_pieces,
-        "list[Piece]"); }, [](Object* o,
-        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<Piece*> {
-         return py::dyn::to_list_by<Piece*>(v, "list[Piece]",
-        [](const Any& x) -> Piece* { return py::dyn::to_object<Piece>(x, false); }); });
-        if (py::raised()) return; static_cast<Pattern*>(o)->_pieces =
-        py::stored<list<Piece*>>(o, x); }, false,
-        [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<Pattern*>(o)->_pieces, set, fill); }},
-};
 inline const py::dyn::Param snk_dyn_Pattern_params0_[] =
         {{"pattern", 0, false}, {"fold", 0, false}, {"sep", 0, true}};
 inline const py::dyn::Param snk_dyn_Pattern_params1_[] = {{"name", 0, false}};
@@ -228,7 +209,7 @@ inline const py::dyn::Method snk_dyn_Pattern_methods_[] = {
 };
 inline const py::dyn::Param snk_dyn_Pattern_init_[] =
         {{"pattern", 0, false}, {"fold", 0, false}, {"sep", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_Pattern_{&Pattern::descriptor, snk_dyn_Pattern_fields_, 3,
+inline const py::dyn::ClassTable snk_dyn_Pattern_{&Pattern::descriptor, nullptr, 0,
         snk_dyn_Pattern_methods_, 2, nullptr, 0, nullptr, snk_dyn_Pattern_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_bool(a[1]);
