@@ -2290,35 +2290,56 @@ snakehead::str quote(snakehead::str s)
         // L366: if not (97 <= c <= 122 or 65 <= c <= 90 or 43 <= c <= 58 or c == 95 or c == 61 or c == 64 or c == 37):
         //           safe = False
         //           break
-        bool or_1 = snakehead::dyn::le(snakehead::box(snakehead::Int(97)),
-                                       c) && snakehead::dyn::le(c, snakehead::box(snakehead::Int(122)));
-        if (!or_1) {
-            or_1 = snakehead::dyn::le(snakehead::box(snakehead::Int(65)),
-                                      c) && snakehead::dyn::le(c, snakehead::box(snakehead::Int(90)));
-        }
-        if (!or_1) {
-            or_1 = snakehead::dyn::le(snakehead::box(snakehead::Int(43)),
-                                      c) && snakehead::dyn::le(c, snakehead::box(snakehead::Int(58)));
-        }
-        if (!or_1) {
-            bool tmp_2 = snakehead::dyn::eq(c, snakehead::box(snakehead::Int(95)));
+        bool tmp_2 = snakehead::dyn::le(snakehead::box(snakehead::Int(97)), c);
+        SNK_CHECK(366);
+        bool and_1 = tmp_2;
+        if (and_1) {
+            bool tmp_3 = snakehead::dyn::le(c, snakehead::box(snakehead::Int(122)));
             SNK_CHECK(366);
-            or_1 = tmp_2;
+            and_1 = tmp_3;
+        }
+        bool or_1 = and_1;
+        if (!or_1) {
+            bool tmp_4 = snakehead::dyn::le(snakehead::box(snakehead::Int(65)), c);
+            SNK_CHECK(366);
+            bool and_2 = tmp_4;
+            if (and_2) {
+                bool tmp_5 = snakehead::dyn::le(c, snakehead::box(snakehead::Int(90)));
+                SNK_CHECK(366);
+                and_2 = tmp_5;
+            }
+            or_1 = and_2;
         }
         if (!or_1) {
-            bool tmp_3 = snakehead::dyn::eq(c, snakehead::box(snakehead::Int(61)));
+            bool tmp_6 = snakehead::dyn::le(snakehead::box(snakehead::Int(43)), c);
             SNK_CHECK(366);
-            or_1 = tmp_3;
+            bool and_3 = tmp_6;
+            if (and_3) {
+                bool tmp_7 = snakehead::dyn::le(c, snakehead::box(snakehead::Int(58)));
+                SNK_CHECK(366);
+                and_3 = tmp_7;
+            }
+            or_1 = and_3;
         }
         if (!or_1) {
-            bool tmp_4 = snakehead::dyn::eq(c, snakehead::box(snakehead::Int(64)));
+            bool tmp_8 = snakehead::dyn::eq(c, snakehead::box(snakehead::Int(95)));
             SNK_CHECK(366);
-            or_1 = tmp_4;
+            or_1 = tmp_8;
         }
         if (!or_1) {
-            bool tmp_5 = snakehead::dyn::eq(c, snakehead::box(snakehead::Int(37)));
+            bool tmp_9 = snakehead::dyn::eq(c, snakehead::box(snakehead::Int(61)));
             SNK_CHECK(366);
-            or_1 = tmp_5;
+            or_1 = tmp_9;
+        }
+        if (!or_1) {
+            bool tmp_10 = snakehead::dyn::eq(c, snakehead::box(snakehead::Int(64)));
+            SNK_CHECK(366);
+            or_1 = tmp_10;
+        }
+        if (!or_1) {
+            bool tmp_11 = snakehead::dyn::eq(c, snakehead::box(snakehead::Int(37)));
+            SNK_CHECK(366);
+            or_1 = tmp_11;
         }
         if (!or_1) {
             snakehead::shadow::root<1>(snk_roots_, safe = snakehead::box(false));
@@ -2329,10 +2350,10 @@ snakehead::str quote(snakehead::str s)
     snakehead::shadow::unroot<3>(snk_roots_);
     // L370: if safe:
     //           return s
-    bool tmp_6 = snakehead::dyn::truth(safe);
+    bool tmp_12 = snakehead::dyn::truth(safe);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(370);
-    if (tmp_6) {
+    if (tmp_12) {
         return s;
     }
     return snakehead::format("'", s.replace("'", "'\"'\"'"), "'");
