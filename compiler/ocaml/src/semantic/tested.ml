@@ -39,6 +39,13 @@ let rec named (t : A.expr) : types option = match t.desc with
   | _ -> Some [ "?" ]
 and together ts = if List.mem None ts then None else Some (List.sort_uniq compare (List.concat_map Option.get ts))
 
+(* The types that a hint names; None for one that says less than a type, or more (list[int]) *)
+let rec hinted (e : A.expr) : types option = match e.desc with
+  | A.Name n when List.mem n [ "int"; "float"; "bool"; "str"; "bytes"; "bytearray" ] -> Some [ n ]
+  | A.Constant A.None_ -> Some [ "None" ]
+  | A.BinOp (a, A.BitOr, b) -> together [ hinted a; hinted b ]
+  | _ -> None
+
 let constant : A.constant -> types option = function
   | A.Int _ -> Some [ "int" ] | Float _ -> Some [ "float" ] | Str _ -> Some [ "str" ] | Bytes _ -> Some [ "bytes" ]
   | Bool _ -> Some [ "bool" ] | None_ -> Some [ "None" ] | Imag _ | Ellipsis -> None
@@ -229,7 +236,13 @@ let places (m : A.module_) : (A.loc, types) Hashtbl.t =
   and scope ?(f : A.funcdef option) ss =
     let was = !changing in
     changing := (match f with Some f -> bindings f | None -> Hashtbl.create 1);
-    ignore (block Names.empty ss); changing := was
+    (* (a parameter with a hint is an Any too in a module that is compiled alone, whose callers are not seen) *)
+    let k = match f with
+      | None -> Names.empty
+      | Some { fargs = a; _ } -> List.fold_left (fun k (x : A.arg) -> match Option.bind x.annotation hinted with
+          | Some ts -> set x.name ts k
+          | None -> k) Names.empty (a.posonlyargs @ a.args @ a.kwonlyargs) in
+    ignore (block k ss); changing := was
   (* the state after a statement; None: what follows it is not reached from it *)
   and stmt k (s : A.stmt) : known option =
     match s.s with

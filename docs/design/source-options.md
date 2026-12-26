@@ -70,7 +70,8 @@ prints or of the machine: those are on the command line before you.)
   ways may have it.
 - A module compiled alone (`vm --module`) needs nothing of its demand in the image, as was proposed: the VM has Python's int alone, so
   another demand is an error when the module is compiled, and a program that loads modules cannot be compiled with another int.
-- The REPL reads the comments of the file it is given, not of what is typed.
+- The REPL reads the comments of the file it is given, not of what is typed. It gives no warnings, so `--pedantic` and the tags' levels
+  are an error on its command line, and passed over in the file's comment.
 
 ## 5. Tests
 

@@ -91,10 +91,14 @@ let class_of md name =
   | _ -> None
 let rec own_to_the_top (c : cls) = match c.base with None -> true | Some b -> not b.cbuiltin && b.chost = None && own_to_the_top b
 
+(* The special methods that every object has *)
+let of_every_object = [ "__class__"; "__doc__"; "__eq__"; "__ne__"; "__lt__"; "__le__"; "__gt__"; "__ge__"; "__hash__"; "__repr__"; "__str__"; "__format__"; "__init__"; "__new__"; "__dir__";
+                        "__sizeof__"; "__reduce__"; "__reduce_ex__"; "__getattribute__"; "__setattr__"; "__delattr__"; "__dict__"; "__module__" ]
+
 let has (c : cls) n =
   find_method c n <> None || find_field c n <> None || find_classvar c n <> None || const_owner c n <> None
   || List.exists (fun (f : field) -> f.fname = n) (generic_of c).dfields
-  || String.starts_with ~prefix:"__" n || not (own_to_the_top c)
+  || List.mem n of_every_object || not (own_to_the_top c)
 let has_method (c : cls) n = find_method c n <> None || not (own_to_the_top c)
 
 let dunder_of = [ ("add", "add"); ("sub", "sub"); ("mul", "mul"); ("matmul", "matmul"); ("truediv", "truediv"); ("floordiv", "floordiv"); ("mod", "mod"); ("pow", "pow");
@@ -162,8 +166,18 @@ let rec fits md target t =
   | TClass c -> not (List.mem t known_types) && (match class_of md t with Some k -> subclass k c | None -> true)
   | _ -> not (List.mem t known_types)
 
-(* Whether an operation is defined for its operand number [i], of the type [t]; [others]: the types of the rest *)
-let defined md op i t others =
+(* What a str's method takes, where it is not a str alone *)
+let str_takes = [ ("join", containers @ [ "str" ]); ("startswith", [ "str"; "tuple"; "int" ]); ("endswith", [ "str"; "tuple"; "int" ]) ]
+                @ List.map (fun n -> (n, [ "str"; "int"; "None" ])) [ "split"; "rsplit"; "strip"; "lstrip"; "rstrip"; "find"; "rfind"; "index"; "rindex"; "count"; "replace" ]
+                @ List.map (fun n -> (n, [ "str" ])) [ "partition"; "rpartition"; "removeprefix"; "removesuffix" ]
+
+(* Whether an operation is defined for its operand number [i], of the type [t]; [others]: the types of each of the rest;
+   [alone]: whether the operand can be of that type alone *)
+let defined md op i t ~alone others_each =
+  let others = List.concat others_each in
+  (* whether each of the rest is known to be of other types than these *)
+  let none_of ts xs = xs <> [] && List.for_all (fun o -> List.mem o known_types && not (List.mem o ts)) xs in
+  let bytes_like = [ "bytes"; "bytearray" ] in
   let head, name = match String.index_opt op ':' with
     | Some i -> (String.sub op 0 i, List.hd (String.split_on_char '/' (String.sub op (i + 1) (String.length op - i - 1))))
     | None -> (op, "") in
@@ -173,23 +187,50 @@ let defined md op i t others =
     | Some None -> true
     | Some (Some c) -> List.exists (has_method c) dunders in
   let has_name n = match user with
-    | None -> String.starts_with ~prefix:"__" n || List.mem n (attributes t)
+    | None -> List.mem n of_every_object || List.mem n (attributes t) || (List.mem t (sequences @ containers) && List.mem n [ "__len__"; "__iter__"; "__contains__"; "__getitem__" ])
     | Some None -> true
     | Some (Some c) -> has c n in
   let iterable = containers @ [ "str"; "bytes"; "bytearray" ] in
   match head with
   | "getattr" -> has_name name
   | "setattr" -> user <> None && has_name name
-  | "callmethod" -> i > 0 || has_name name
+  | "callmethod" when i = 0 ->
+    has_name name
+    && (match t with
+        | "dict" when name = "pop" -> others <> []
+        | "set" when name = "pop" -> others = []
+        | "str" -> not (List.mem "bytes" others)
+        | "bytes" | "bytearray" -> not (List.mem "str" others) || List.mem name [ "decode"; "hex" ]
+        | _ -> true)
+  | "callmethod" ->
+    (match others_each with
+     | [ "str" ] :: _ -> (match List.assoc_opt name str_takes with Some ts -> not (List.mem t known_types) || List.mem t ts | None -> true)
+     | _ -> true)
   | "call" -> i > 0 || by [] [ "__call__" ]
-  | "getitem" -> i > 0 || by ("dict" :: sequences) [ "__getitem__" ]
+  | "getitem" -> i > 0 || by ("dict" :: sequences) [ "__getitem__" ] && not (List.mem t sequences && none_of [ "int"; "bool" ] others)
   | "setitem" -> i > 0 || by [ "dict"; "list"; "bytearray" ] [ "__setitem__" ]
   | "delitem" -> i > 0 || by [ "dict"; "list"; "bytearray" ] [ "__delitem__" ]
   | "getslice" -> by sequences [ "__getitem__" ]
   | "setslice" -> if i = 0 then by [ "list"; "bytearray" ] [ "__setitem__" ] else by iterable [ "__iter__" ]
   | "delslice" -> by [ "list"; "bytearray" ] [ "__delitem__" ]
   | "iter" | "unpack" -> by iterable [ "__iter__"; "__getitem__" ]
-  | "contains" | "notcontains" -> i > 0 || by iterable [ "__contains__"; "__iter__"; "__getitem__" ]
+  | "contains" | "notcontains" ->
+    let holds container item = match container with
+      | "str" -> not (List.mem item known_types) || item = "str"
+      | "bytes" | "bytearray" -> not (List.mem item known_types) || List.mem item ("int" :: "bool" :: bytes_like)
+      | _ -> true in
+    if i > 0 then List.for_all (fun c -> holds c t) others else by iterable [ "__contains__"; "__iter__"; "__getitem__" ] && List.for_all (holds t) others
+  | "format" ->
+    (* (an object without a __format__ takes no specification) *)
+    let last = if name = "" then ' ' else name.[String.length name - 1] in
+    name = "" || (match user with
+        | Some None -> true
+        | Some (Some c) -> has_method c "__format__"
+        | None -> match last with
+          | 'b' | 'c' | 'd' | 'o' | 'x' | 'X' | 'n' -> t = "int" || t = "bool"
+          | 'e' | 'E' | 'f' | 'F' | 'g' | 'G' | '%' -> List.mem t numbers
+          | 's' -> t = "str"
+          | _ -> t = "str" || List.mem t numbers)
   | "len" -> by iterable [ "__len__" ]
   | "next" -> by [] [ "__next__" ]
   | "int" -> by ("str" :: "bytes" :: numbers) [ "__int__"; "__index__"; "__trunc__" ]
@@ -200,7 +241,10 @@ let defined md op i t others =
   | "lt" | "le" | "gt" | "ge" -> List.for_all (fun o -> ordered md t o) others
   | "builtin" -> (
     match name with
-    | "sorted" | "any" | "all" | "sum" | "list" | "tuple" | "set" | "frozenset" | "enumerate" | "zip" | "bytes_like" -> i > 0 || by iterable [ "__iter__"; "__getitem__" ]
+    | "sum" -> t <> "str" && by iterable [ "__iter__"; "__getitem__" ]
+    | "floor" | "ceil" | "trunc" -> by numbers [ "__" ^ name ^ "__"; "__float__" ]
+    | "bytes" | "bytearray" | "bytes_like" -> by (containers @ bytes_like @ [ "int"; "bool" ]) [ "__bytes__"; "__iter__"; "__index__" ]
+    | "sorted" | "any" | "all" | "list" | "tuple" | "set" | "frozenset" | "enumerate" | "zip" | "iter" | "map" | "filter" -> i > 0 || by iterable [ "__iter__"; "__getitem__" ]
     | "reversed" -> by [ "dict"; "list"; "tuple"; "str"; "bytes"; "bytearray" ] [ "__reversed__"; "__getitem__" ]
     | "min" | "max" -> if others = [] then by iterable [ "__iter__" ] else List.for_all (fun o -> ordered md t o) others
     | "round" -> by numbers [ "__round__" ]
@@ -208,9 +252,12 @@ let defined md op i t others =
     | "seq_index" | "index_of" | "slice_bound" | "range" | "chr" | "hex" | "bin" | "oct" -> by [ "int"; "bool" ] [ "__index__" ]
     | "ord" -> by [ "str"; "bytes" ] []
     | "dict" -> by [ "dict"; "list"; "tuple" ] [ "keys" ]
+    | _ when String.starts_with ~prefix:"dict*" name || String.starts_with ~prefix:"kwargs*" name -> by [ "dict" ] [ "keys" ]
     | _ when String.contains name '*' -> by iterable [ "__iter__"; "keys" ]
     | _ -> true)
   | _ -> match binary head with
+    (* (a str formats what follows its %, which no int does) *)
+    | Some "mod" when i = 0 && t = "str" && not alone -> not (List.exists (fun o -> List.mem o numbers) others)
     | Some op -> List.for_all (fun o -> if i = 0 then combines md op t o else combines md op o t) others
     | None -> true
 
@@ -243,7 +290,7 @@ type operand = Any of expr | Holds of expr * string | Reported | Settled
 
 (* What is asked of an operand: an operation (its name, the operand's number, the types of the others), a type, or
    nothing that a type may lack *)
-type ask = Operation of string * int * string list | Place of ty | Value
+type ask = Operation of string * int * string list list | Place of ty | Value
 
 (* By the expression itself, not by one like it *)
 module Exprs = Hashtbl.Make (struct type t = expr let equal = ( == ) let hash (x : expr) = Hashtbl.hash x.loc end)
@@ -251,6 +298,7 @@ module Exprs = Hashtbl.Make (struct type t = expr let equal = ( == ) let hash (x
 (* What the tree says: the types that were tested, by the places of the expressions, and where patterns are (Tested) *)
 type tree = { md : string; tested : (A.loc, string list) Hashtbl.t; patterns : A.loc list;
               temps : (int, expr) Hashtbl.t; (* what the compiler's own variables hold here (`x and y`'s) *)
+              given : (int, unit) Hashtbl.t;   (* the parameters that the compiler named itself *)
               (* the answers for an operation, which are asked for again by each one around it *)
               known : string list option Exprs.t; reported_ : bool Exprs.t }
 let once table (x : expr) f = match x.e with
@@ -259,7 +307,7 @@ let once table (x : expr) f = match x.e with
     | Some a -> a
     | None -> let a = f x in Exprs.replace table x a; a)
   | _ -> f x
-let made (v : var) = String.starts_with ~prefix:"$" v.vname
+let made (v : var) = String.starts_with ~prefix:"$" v.vname || v.vname = "_gen_iter"   (* (Genexp's parameter) *)
 let held tree (v : var) f =
   let y = Hashtbl.find tree.temps v.vid in
   Hashtbl.remove tree.temps v.vid;   (* (one that holds itself) *)
@@ -318,10 +366,12 @@ let rec operand ?(ask = Value) tree (x : expr) =
     display xs (Holds (x, List.hd (String.split_on_char '_' (String.sub op 8 (String.length op - 8)))))
   | Call (Builtin { bk = Dyn "builtin:union"; _ }, y :: _, _) -> operand ~ask tree y
   | Local v when made v && x.ty = TAny && Hashtbl.mem tree.temps v.vid -> held tree v (operand ~ask tree)
+  (* (what a generator expression goes over, in the function it is: reported where it is given) *)
+  | Local v when made v && Hashtbl.mem tree.given v.vid -> Settled
   | _ when x.ty <> TAny -> Settled
   | _ when known_types_of tree x <> None && not (is_reported tree x) ->
     let ts = Option.get (known_types_of tree x) in
-    let fine t = match ask with Value -> true | Operation (op, i, others) -> t = "?" || defined tree.md op i t others | Place target -> fits tree.md target t in
+    let fine t = match ask with Value -> true | Operation (op, i, others) -> t = "?" || defined tree.md op i t ~alone:(List.compare_length_with ts 1 = 0) others | Place target -> fits tree.md target t in
     if not (List.for_all fine ts) then Any x
     else (match List.find_opt (fun t -> List.mem t containers) ts with Some c -> Holds (x, c) | None -> Settled)
   | Call (Builtin { bk = Dyn op; _ }, args, _) -> if text op args = None then Settled else if is_reported tree x then Reported else Any x
@@ -335,7 +385,7 @@ and is_reported tree (x : expr) = once tree.reported_ x @@ fun x -> match x.e wi
     | Some (_, xs) -> List.exists (fun (i, x) -> match operand ~ask:(asked tree op xs i) tree x with Any _ | Reported -> true | Holds _ -> looks_inside op | Settled -> false)
                         (List.mapi (fun i x -> (i, x)) xs))
   | _ -> false
-and asked tree op xs i = Operation (op, i, List.concat (List.filteri (fun j _ -> j <> i) (List.map (types tree) xs)))
+and asked tree op xs i = Operation (op, i, List.filteri (fun j _ -> j <> i) (List.map (types tree) xs))
 
 (* The functions of the standard modules' other forms (stdlib/_dyn_NAME.py) have no hints to say it: the parameters that
    take any value as it is, by their numbers *)
@@ -351,8 +401,8 @@ let add_warnings ~reported (p : program) =
       | Some (_, _, path), Some display when Anys_report.is_dynamic m.mod_name && Project.own_module path ->
         Syntax.Diag.file := display;
         let tree = match Syntax.Mangle.module_ (Syntax.Parse.module_ m.source) with
-          | tree -> { md = m.mod_name; tested = Tested.places tree; patterns = Tested.patterns tree; temps = Hashtbl.create 4; known = Exprs.create 64; reported_ = Exprs.create 64 }
-          | exception Syntax.Diag.Error _ -> { md = m.mod_name; tested = Hashtbl.create 1; patterns = []; temps = Hashtbl.create 1; known = Exprs.create 1; reported_ = Exprs.create 1 } in
+          | tree -> { md = m.mod_name; tested = Tested.places tree; patterns = Tested.patterns tree; temps = Hashtbl.create 4; given = Hashtbl.create 4; known = Exprs.create 64; reported_ = Exprs.create 64 }
+          | exception Syntax.Diag.Error _ -> { md = m.mod_name; tested = Hashtbl.create 1; patterns = []; temps = Hashtbl.create 1; given = Hashtbl.create 1; known = Exprs.create 1; reported_ = Exprs.create 1 } in
         (* one for each operand: an index is tested, then converted *)
         let seen : (int * int, bool * (unit -> unit)) Hashtbl.t = Hashtbl.create 32 and order = ref [] in
         let note ~conversion (x : expr) warn =
@@ -447,7 +497,11 @@ let add_warnings ~reported (p : program) =
             match s.s with
             | Assign (v, x) when made v -> Hashtbl.replace tree.temps v.vid x
             | _ -> ())) b in
-        List.iter (fun (f : func) -> if f.fmod = m.mod_name then body f.body) (program_funcs p);
+        List.iter (fun (f : func) ->
+            if f.fmod = m.mod_name then begin
+              List.iter (fun (x : param) -> if made x.pvar then Hashtbl.replace tree.given x.pvar.vid ()) f.fsig.params;
+              body f.body
+            end) (program_funcs p);
         Option.iter (fun (f : func) -> body f.body) m.main;
         List.iter (function
             (* (the methods that the compiler writes for a dataclass or a NamedTuple are at its class's first line) *)

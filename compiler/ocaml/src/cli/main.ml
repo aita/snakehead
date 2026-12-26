@@ -575,6 +575,9 @@ let () =
       (match program with
        | f :: _ when not (Sys.file_exists f) || Sys.is_directory f -> failwith ("can't open file '" ^ f ^ "'")
        | _ -> ());
+      (match List.find_opt (fun ((g : Syntax.Options.t), _) -> g.scope = Of_module && g.name <> "dynamic") o.given with
+       | Some (g, v) -> failwith (Printf.sprintf "--%s: the REPL gives no warnings; `snakehead check --%s FILE` does" (Syntax.Options.shown g.name v) (Syntax.Options.shown g.name v))
+       | None -> ());
       let near = match program with f :: _ -> f | [] -> Filename.concat (Sys.getcwd ()) "repl.py" in
       (* (the collector of a machine that --device names is its own) *)
       (match program with f :: _ -> take_comment o ~uses:(fun about -> about = "gc" && o.device = None || about = "libs") f | [] -> ());

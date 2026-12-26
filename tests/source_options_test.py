@@ -228,6 +228,16 @@ def others(snakehead: Path, tmp: Path) -> list[str]:
         r = run(snakehead, *argv, cwd=d)
         if r.returncode == 0 or "the register VM has Python's int only" not in r.stderr:
             wrong.append(f"{' '.join(argv)}: expected the VM's refusal, got (exit {r.returncode})\n{r.stderr}")
+    # a module that is compiled alone has its warnings' levels, by the comment too; the REPL has no warnings
+    text = "def r(n: int) -> int:\n    return 0 if n == 0 else r(n - 1)\n"
+    (d / "alone.py").write_text(text, encoding="utf-8")
+    (d / "levels.py").write_text("# snakehead: cpython-may-diff-warnings=error\n" + text, encoding="utf-8")
+    for argv, want in ((["vm", "--module", "alone.py", "--cpython-may-diff-warnings=error"], "error: may differ from CPython"),
+                       (["vm", "--module", "levels.py"], "error: may differ from CPython"),
+                       (["repl", "--pedantic", "main.py"], "--pedantic: the REPL gives no warnings")):
+        r = run(snakehead, *argv, cwd=d)
+        if r.returncode == 0 or want not in r.stderr:
+            wrong.append(f"{' '.join(argv)}: expected {want!r}, got (exit {r.returncode})\n{r.stderr}")
     # (what only the C++ is built by is passed over)
     (d / "both.py").write_text("# snakehead: static-cxx, gc=mini, no-eager-free\nprint(1)\n", encoding="utf-8")
     for argv in (["vm", "both.py"], ["build", "--kind=bytecode", "both.py"]):

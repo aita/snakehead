@@ -427,3 +427,73 @@ class N(NamedTuple):
     a: Any
     b: int
 print(N(1, 2))
+=== fits_int_str_mod
+def f(x: Any) -> None:
+    if isinstance(x, (int, str)):
+        x % 2  #! unchecked-any
+f(1)
+=== fits_int_float
+def f(x: Any) -> None:
+    if isinstance(x, (int, float)):
+        "".join(x)  #! unchecked-any
+        iter(x)  #! unchecked-any
+        with x: pass  #! unchecked-any
+f(1)
+=== fits_dict_list
+def f(x: Any) -> None:
+    if isinstance(x, (dict, list)):
+        x["a"]  #! unchecked-any
+        ta({**x})  #! unchecked-any
+        x.pop()  #! unchecked-any
+        "a".startswith(x)  #! unchecked-any
+        x[0]
+        x.clear()
+f(1)
+=== fits_str_bytes
+import math
+def f(x: Any) -> None:
+    if isinstance(x, (str, bytes)):
+        "a" in x  #! unchecked-any
+        x.startswith("a")  #! unchecked-any
+        sum(x)  #! unchecked-any
+        x.index("a")  #! unchecked-any
+        x.count("a")  #! unchecked-any
+        x.join(["a"])
+        x.upper()
+        len(x)
+f("a")
+=== fits_str_int_floor
+import math
+def f(x: Any) -> None:
+    if isinstance(x, (str, int)):
+        math.floor(x)  #! unchecked-any
+        bytes(x)  #! unchecked-any
+f("a")
+=== fits_format_spec
+class D:
+    pass
+def f(x: Any, y: Any) -> None:
+    if isinstance(x, (C, D)):
+        f"{x:d}"  #! unchecked-any
+        f"{x}"
+    if isinstance(y, (int, str)):
+        f"{y:>5}"
+        f"{y:d}"  #! unchecked-any
+        f"{y!r:>5}"
+    if isinstance(y, (int, float)):
+        f"{y:.2f}"
+        f"{y:d}"  #! unchecked-any
+f(1, 2)
+=== genexp_free
+def f(a: Any, xs: list[int], ys: list[Any]) -> None:
+    g = (a for x in xs)
+    h = (y for y in ys)
+    k = (y + 1 for y in ys)  #! unchecked-any before arithmetic
+    ta(g)
+f(1, [2], [3])
+=== fits_single_str_pattern
+def f(x: Any) -> None:
+    match x:
+        case "a" | "%d": x % 5
+        case _: pass
+f("a")
