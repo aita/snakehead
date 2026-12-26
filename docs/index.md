@@ -64,6 +64,7 @@ releases
 release-notes
 cpython-survey
 typing-conformance
+pypy-apptests
 spec-history
 Specification <https://github.com/aita/snakehead/blob/main/SPEC.md>
 The compiler's index <https://github.com/aita/snakehead/blob/main/COMPILER.md>
