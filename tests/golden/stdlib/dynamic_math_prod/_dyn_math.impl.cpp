@@ -24,7 +24,7 @@ Any prod(Any iterable, Any start)
 {
     SNK_LIB_FRAME(Any);
 
-    Any x = py::dyn::unbound();  SNK_CHECK(7);
+    Any x = py::dyn::unbound();
     Any _dyn_x_14_4;
             SNK_ROOTS_IN(py::ctx(), iterable, start, x, _dyn_x_14_4, (Iterator<Any>*) generator_1);
     // L14: for x in iterable:

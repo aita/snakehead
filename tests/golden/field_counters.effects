@@ -1,0 +1,14 @@
+Tally.__init__: noraise; noalloc
+Tally.step: noraise; may allocate: line 27 makes an int that has no range (`self.up` is a field of plain int), which may be a big int, which allocates
+Tally.reset: noraise; noalloc
+More.__init__: noraise; may allocate: line 51 makes an int that has no range (`self.up` is a field of plain int), which may be a big int, which allocates
+More.step: noraise; may allocate: line 55 calls Tally.step, which makes an int that has no range (`self.up` is a field of plain int), which may be a big int, which allocates (line 27)
+show: noraise; noalloc
+uses: may raise ZeroDivisionError, OverflowError, KeyError, IndexError, MemoryError; may allocate: line 67 makes an int that has no range (`t.up` is a field of plain int), which may be a big int, which allocates
+give: noraise; noalloc
+Node.__init__: noraise; noalloc
+visit: noraise; may allocate: line 94 makes an int that has no range (`n.visits` is a field of plain int), which may be a big int, which allocates
+main: may raise ZeroDivisionError, OverflowError, KeyError, IndexError, MemoryError; may allocate: line 101 allocates a Tally object (it escapes: captured by a closure at line 115)
+$init: may raise ZeroDivisionError, OverflowError, KeyError, IndexError, MemoryError; may allocate: line 123 calls main, which allocates a Tally object (it escapes: captured by a closure at line 115) (line 101)
+$start: may raise ZeroDivisionError, OverflowError, KeyError, IndexError, MemoryError; may allocate: line 123 calls $init, which calls main, which allocates a Tally object (it escapes: captured by a closure at line 115) (line 101)
+lambda (line 115): noraise; may allocate: line 115 makes an int that has no range (`t.up` is a field of plain int), which may be a big int, which allocates

@@ -372,7 +372,7 @@ struct Field : Object {
 struct Property : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int reads{};
+    std::int64_t reads{};
 
     // L46: def __init__(self) -> None:
     SNK_SMALL void init_();

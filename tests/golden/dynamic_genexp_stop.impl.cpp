@@ -39,25 +39,19 @@ Any stop(Any x)
 }
 
 // L11: def tried(f):
-Any tried(Any f)
+Any tried(fn<Any()> f)
 {
     SNK_DEF("tried", 11, Any);
 
-    Any result = {};
-    bool returning = false;  SNK_ROOTS(f, result, (Any) tmp_1);
+    Any result = {};  SNK_ROOTS(f, result, (Any) result_1);
     SNK_TRY {
         // L13: return f()
-        Any tmp_1 = py::dyn::call(f, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
-        returning = true;
+        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(13);
+        result = result_1;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(Exception, (StopIteration, RuntimeError), e) {
-        returning = false;
         result = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+    } SNK_END_TRY
+    return result;
 }
 
 Any lambda_closure_0::operator()()
@@ -462,13 +456,12 @@ Any lambda_closure_10::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) held20, (Any) tmp_2, (Any) held21, (Any) tmp_3, (Any) held22,
-            (Any) tmp_4, (Any) held23, (Any) tmp_5, (Any) held26, (Any) tmp_6, (Any) held27,
-            (Any) tmp_7, (Any) held28, (Any) tmp_8, (Any) held29, (Any) tmp_9, (Any) held32,
-            (Any) tmp_10, (Any) held33, (Any) tmp_11, (Any) held34, (list<Any>) comp, (Any) x,
-            (Iterator<Any>*) tmp_12, (Iterator<Any>*) generator_1, (Any) held35);
 
-    dynamic_genexp_stop::xs = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_genexp_stop::xs = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((Any) held20, (Any) held21, (Any) held22, (Any) held23, (Any) held26,
+                    (Any) held27, (Any) held28, (Any) held29, (Any) held32, (Any) held33,
+                    (Any) held34, (list<Any>) comp, (Any) x, (Iterator<Any>*) tmp_1,
+                    (Iterator<Any>*) generator_1, (Any) held35);
 
     dynamic_genexp_stop::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
@@ -478,30 +471,10 @@ void snk_h_top()
     //          tried(lambda: set(stop(x) for x in xs)),
     //          tried(lambda: tuple(stop(x) for x in xs)),
     //      )
-    Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    Any held20 = dynamic_genexp_stop::tried(tmp_1);  SNK_KEEP(held20); SNK_CHECK(20);
-    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
-    Any held21 = dynamic_genexp_stop::tried(tmp_2);  SNK_KEEP(held21); SNK_CHECK(21);
-    Any tmp_3 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(22);
-    Any held22 = dynamic_genexp_stop::tried(tmp_3);  SNK_KEEP(held22); SNK_CHECK(22);
-    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(23);
-    Any held23 = dynamic_genexp_stop::tried(tmp_4);  SNK_KEEP(held23); SNK_CHECK(23);
+    Any held20 = dynamic_genexp_stop::tried(lambda_closure_0{});  SNK_KEEP(held20); SNK_CHECK(20);
+    Any held21 = dynamic_genexp_stop::tried(lambda_closure_1{});  SNK_KEEP(held21); SNK_CHECK(21);
+    Any held22 = dynamic_genexp_stop::tried(lambda_closure_2{});  SNK_KEEP(held22); SNK_CHECK(22);
+    Any held23 = dynamic_genexp_stop::tried(lambda_closure_3{});  SNK_KEEP(held23); SNK_CHECK(23);
     py::print_in_turn(held20, held21, held22, held23);  SNK_CHECK_GC(19);
     // L25: print(
     //          tried(lambda: sorted(stop(x) for x in xs)),
@@ -509,30 +482,10 @@ void snk_h_top()
     //          tried(lambda: any(stop(x) for x in xs)),
     //          tried(lambda: all(stop(x) for x in xs)),
     //      )
-    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
-    Any held26 = dynamic_genexp_stop::tried(tmp_5);  SNK_KEEP(held26); SNK_CHECK(26);
-    Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_5{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(27);
-    Any held27 = dynamic_genexp_stop::tried(tmp_6);  SNK_KEEP(held27); SNK_CHECK(27);
-    Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(28);
-    Any held28 = dynamic_genexp_stop::tried(tmp_7);  SNK_KEEP(held28); SNK_CHECK(28);
-    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_7{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(29);
-    Any held29 = dynamic_genexp_stop::tried(tmp_8);  SNK_KEEP(held29); SNK_CHECK(29);
+    Any held26 = dynamic_genexp_stop::tried(lambda_closure_4{});  SNK_KEEP(held26); SNK_CHECK(26);
+    Any held27 = dynamic_genexp_stop::tried(lambda_closure_5{});  SNK_KEEP(held27); SNK_CHECK(27);
+    Any held28 = dynamic_genexp_stop::tried(lambda_closure_6{});  SNK_KEEP(held28); SNK_CHECK(28);
+    Any held29 = dynamic_genexp_stop::tried(lambda_closure_7{});  SNK_KEEP(held29); SNK_CHECK(29);
     py::print_in_turn(held26, held27, held28, held29);  SNK_CHECK_GC(25);
     // L31: print(
     //          tried(lambda: max(stop(x) for x in xs)),
@@ -540,32 +493,17 @@ void snk_h_top()
     //          tried(lambda: ",".join(str(stop(x)) for x in xs)),
     //          sum(x for x in xs),
     //      )
-    Any tmp_9 = py::dyn::function(fn<Any()>(lambda_closure_8{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(32);
-    Any held32 = dynamic_genexp_stop::tried(tmp_9);  SNK_KEEP(held32); SNK_CHECK(32);
-    Any tmp_10 = py::dyn::function(fn<Any()>(lambda_closure_9{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(33);
-    Any held33 = dynamic_genexp_stop::tried(tmp_10);  SNK_KEEP(held33); SNK_CHECK(33);
-    Any tmp_11 = py::dyn::function(fn<Any()>(lambda_closure_10{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(34);
-    Any held34 = dynamic_genexp_stop::tried(tmp_11);  SNK_KEEP(held34); SNK_CHECK(34);
+    Any held32 = dynamic_genexp_stop::tried(lambda_closure_8{});  SNK_KEEP(held32); SNK_CHECK(32);
+    Any held33 = dynamic_genexp_stop::tried(lambda_closure_9{});  SNK_KEEP(held33); SNK_CHECK(33);
+    Any held34 = dynamic_genexp_stop::tried(lambda_closure_10{});  SNK_KEEP(held34); SNK_CHECK(34);
     list<Any> comp;  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any x;  SNK_KEEP(x);
-        Iterator<Any>* tmp_12 = py::dyn::iterate(
+        Iterator<Any>* tmp_1 = py::dyn::iterate(
                 py::dyn::run(py::dyn::Op(43), "", {dynamic_genexp_stop::xs}));
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(35);
-        Iterator<Any>* generator_1 = tmp_12;  SNK_KEEP(generator_1); SNK_DROP(tmp_12);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+        Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
         while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(35);
             part_running = true;
             comp.append(x);  SNK_CHECK(35);
@@ -582,8 +520,7 @@ void snk_h_top()
     Any held35 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp)});
             SNK_KEEP(held35);
             SNK_DROP(comp, held20, held21, held22, held23, held26, held27, held28);
-            SNK_DROP(held29, tmp_1, tmp_10, tmp_11, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(35);
+            SNK_DROP(held29); SNK_CHECK_GC(35);
     py::print_in_turn(held32, held33, held34, held35);
             SNK_DROP(held32, held33, held34, held35); SNK_CHECK_GC(31);
 }

@@ -262,7 +262,7 @@ let places ~(type_is : string -> types option) (m : A.module_) : (A.loc, types) 
       let yes, no = says k c in
       ignore (block yes a);
       let left = block no b in
-      if List.exists breaks a then Some k else left
+      if W.breaks a then Some k else left
     | A.For (t, it, a, b) ->
       let k = expr k it in
       loop k t it;
@@ -319,11 +319,7 @@ let places ~(type_is : string -> types option) (m : A.module_) : (A.loc, types) 
       let given = types_of k { t with desc = A.BinOp (t, op, v) } in
       let k = expr (expr k t) v in
       Some (match t.desc with A.Name _ | A.Attribute _ -> give t given k | _ -> k)
-    | _ -> let k = List.fold_left expr k (W.own_exprs s) in Some (unbind (attributes s) k)
-  and breaks (s : A.stmt) = match s.s with
-    | A.Break -> true
-    | A.For _ | A.While _ | A.FunctionDef _ | A.ClassDef _ -> false
-    | _ -> List.exists (List.exists breaks) (W.blocks s) in
+    | _ -> let k = List.fold_left expr k (W.own_exprs s) in Some (unbind (attributes s) k) in
   scope m.body;
   out
 

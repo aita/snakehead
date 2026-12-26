@@ -80,9 +80,9 @@ l 313 317
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_unshared_bound.cppm threads_unshared_bound.py
-29 6 class Held:
-41 11 class Bound:
-56 19 class Own:
+30 6 class Held:
+42 11 class Bound:
+57 19 class Own:
 file threads_unshared_bound.impl.cpp threads_unshared_bound.py
 29 7 def __init__(self) -> None:
 31 8 self.n = 0
@@ -90,18 +90,18 @@ file threads_unshared_bound.impl.cpp threads_unshared_bound.py
 39 13 self.held = Held()
 f 36 40 12 __init__
 43 15 def go(self) -> None:
-45 16 self.held.n += 1
-50 20 def __init__(self, n: int) -> None:
-52 21 self.n = n
-56 24 def main() -> None:
-62 25 b = Bound()
-64 26 t = Thread(target=b.go)
-68 27 t.start()
-69 28 t.join()
-70 29 own = [Own(i) for i in range(10)]
-79 30 print(b.held.n, sum(o.n for o in own))
-f 57 87 24 main
-90 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""
-96 33 main()
-f 91 97 1 <module>
-101 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""
+46 16 self.held.n += 1
+51 20 def __init__(self, n: int) -> None:
+53 21 self.n = n
+57 24 def main() -> None:
+63 25 b = Bound()
+65 26 t = Thread(target=b.go)
+69 27 t.start()
+70 28 t.join()
+71 29 own = [Own(i) for i in range(10)]
+80 30 print(b.held.n, sum(o.n for o in own))
+f 58 88 24 main
+91 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""
+97 33 main()
+f 92 98 1 <module>
+102 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""

@@ -112,29 +112,22 @@ void s2_closure_5::operator()()
 
 void u_closure_6::operator()()
 {
-    SNK_DEF("u", 16, void);
+    SNK_DEF("u", 16, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
-    Any a = py::dyn::unbound();  SNK_CHECK(17);
-    Any b = py::dyn::unbound();  SNK_CHECK(17);  SNK_ROOTS(a, b, (std::pair<Any, Any>) values_1);
-    // L17: a, b = x
-    std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(x, 2));
-            SNK_KEEP(values_1); SNK_CHECK_GC(17);
-    a = values_1.first;  SNK_KEEP(a);
-    b = values_1.second;  SNK_KEEP(b);
+    auto held = py::dyn::as_pair(py::dyn::unpacked(x, 2));  SNK_KEEP(held); SNK_GC();
+    auto& [a, b] = held;  SNK_CHECK(17);
 }
 
 void u2_closure_7::operator()()
 {
     SNK_DEF("u2", 19, void);
 
-    Any a = py::dyn::unbound();  SNK_CHECK(20);
-    Any b = py::dyn::unbound();  SNK_CHECK(20);
-    Any unpacked20_8 = x;  SNK_ROOTS(a, b, unpacked20_8, (std::pair<Any, Any>) items20_8);
+    Any unpacked20_8 = x;  SNK_ROOTS(unpacked20_8, (std::pair<Any, Any>) items20_8);
     std::pair<Any, Any> items20_8 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked20_8}));
             SNK_KEEP(items20_8); SNK_DROP(unpacked20_8); SNK_CHECK_GC(20);
-    a = std::get<0>(items20_8);  SNK_DROP(a); SNK_GC();
-    b = std::get<1>(items20_8);  SNK_DROP(b, items20_8); SNK_GC();
+    Any a = std::get<0>(items20_8);  SNK_GC();
+    Any b = std::get<1>(items20_8);  SNK_DROP(items20_8); SNK_GC();
 }
 
 Any lambda_closure_8::operator()()

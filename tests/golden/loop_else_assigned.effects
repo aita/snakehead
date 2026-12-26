@@ -1,0 +1,6 @@
+index: noraise; noalloc
+first: noraise; noalloc
+nested: noraise; may allocate: line 28 allocates a str
+halves: noraise; may allocate: line 47 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+tried: noraise; may allocate: line 57 makes an int that has no range (`int(x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+main: noraise; may allocate: line 69 allocates a list

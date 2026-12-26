@@ -26,7 +26,7 @@ void f(Any v)
 {
     SNK_DEF("f", 6, void);
 
-    Any e = py::dyn::unbound();  SNK_CHECK(7);
+    Any e = py::dyn::unbound();
             SNK_ROOTS(v, e, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5,
                     (str) tmp_6);
     e = py::box(py::exception_with<ValueError>(py::box(py::exception_with<KeyError>(v))));
@@ -104,7 +104,10 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void X::trace_fields(py::Tracer&) const {}
+void X::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType X::gc_type{sizeof(X), &py::trace_object<X>, nullptr, false, 0, &X::descriptor};
 const py::Descriptor X::descriptor{"X", &Exception::descriptor, &X::gc_type, "__main__",

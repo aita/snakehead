@@ -41,7 +41,7 @@ SNK_SMALL str Button::click()
 {
     SNK_DEF("click", 84, str);
 
-    this->clicks += 1;  SNK_ROOTS((str) result_1);
+    this->clicks = py::counted(this->clicks, 1, "Button.clicks");  SNK_ROOTS((str) result_1);
     // L86: return self.on_click()
     str result_1 = this->on_click();  SNK_KEEP(result_1); SNK_CHECK_GC(86);
     return result_1;

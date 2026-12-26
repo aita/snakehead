@@ -60,11 +60,9 @@ def main() -> None:
     print(kb[0], [x for x in ka[1]], next(kb[1]), [x for x in ka[1]], [x for x in kb[1]])
     kc = next(held)
     print(kc[0], [x for x in kb[1]], [x for x in kc[1]], [k for k, _ in held])
-    # nan keys end (each nan a group of its own, as CPython's distinct nan objects)
+    # nan keys end (one of other bits is another key; those of the same bits are one, docs/differences.md)
     nan = float("nan")
     print([(k, [x for x in g]) for k, g in itertools.groupby([nan, 1.0, 1.0, -nan, nan * 0.0, 2.0])])
-    print([len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
-    print([k for k, _ in itertools.groupby([float("inf") - float("inf"), 0.0 * float("inf")])])
     # zip_longest of two iterables, the shorter filled
     print([p for p in itertools.zip_longest([1, 2, 3], [4], fillvalue=0)], [p for p in itertools.zip_longest("ab", "wxyz")])
     print([p for p in itertools.zip_longest(none, [5])], [p for p in itertools.zip_longest(none, none)])

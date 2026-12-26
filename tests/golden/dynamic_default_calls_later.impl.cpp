@@ -38,6 +38,9 @@ Any g(Any x, Any f)
     // L12: dict
     bool tmp_1 = py::dyn::is_omitted(f);  SNK_CHECK_GC(12);
     if (tmp_1) {
+        // L12: dict
+        SNK_REQUIRE(py::var_is_set(dynamic_default_calls_later::snk_h_set_Zudyndef_gZd_f,
+                py::FaultKind::NameError, "name '_dyndef_g$_f' is not defined"), 12);  SNK_GC();
         f = dynamic_default_calls_later::snk_u_Zudyndef_gZd_f;  SNK_KEEP(f);
     }
     if (x.is_none()) {
@@ -109,9 +112,9 @@ void snk_h_top()
             (Any) held19_2);
 
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    dynamic_default_calls_later::snk_u_Zudyndef_aZd_f = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen = py::stored_global<Any>(Any());
-            SNK_GC();
+    dynamic_default_calls_later::snk_u_Zudyndef_aZd_f = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen =
+            py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_calls_later::snk_u_Zudyndef_aZd_f =
             py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
     // L6: print(a(1), a("a"))
@@ -137,6 +140,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
     dynamic_default_calls_later::snk_u_Zudyndef_gZd_f = py::stored_global<Any>(tmp_2);
             SNK_CHECK(12);
+    dynamic_default_calls_later::snk_h_set_Zudyndef_gZd_f = true;
     // L19: print(g([1, {"a": "b"}]), g("a"))
     Any tmp_3 = py::box(Int(1));  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(str("b"))});

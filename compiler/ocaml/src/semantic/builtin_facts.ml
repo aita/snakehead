@@ -101,6 +101,7 @@ let info_of (bk : bkind) (ret : ty) : info =
      escape analysis follows the object through it, Escape.flows) *)
   (* dynamic code (only the VM runs it): may raise anything, allocate, call script code *)
   | Dyn "builtin:omitted" -> fact ~allocates:nothing CForm   (* a constant *)
+  | Dyn "builtin:unbound" -> fact ~allocates:nothing CForm   (* (a constant) *)
   | Dyn _ -> fact ~fails:true ~allocates:(Some "runs a dynamic operation, which may do anything") ~level:Heap ~writes:true ~escape:ArgsPassed CForm
   | DynTo _ -> fact ~allocates:nothing ~fails:true ~escape:ArgsPrinted CForm   (* another type: TypeError *)
   | AnyBox | AnyIs _ -> fact ~allocates:nothing ~escape:ArgsPrinted CForm

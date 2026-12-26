@@ -53,6 +53,7 @@ struct JSONDecodeError : ValueError {
     Int pos{};
     Int lineno{};
     Int colno{};
+    Any dyn_attrs_{};
 
     // L40: def __init__(self, msg: str, doc: str, pos: int) -> None:
     void init_(str msg, str doc, Int pos);
@@ -119,6 +120,7 @@ inline Any NegInf{};
 inline Any CONSTANTS_{};
 inline Any WHITESPACE_STR{};
 inline Any scanstring{};
+inline bool snk_h_set_ZuCONSTANTS{};
 
 }  // namespace snk::json::decoder
 
@@ -194,7 +196,8 @@ inline const py::dyn::Field snk_dyn_JSONDecodeError_fields_[] = {
 inline const py::dyn::Param snk_dyn_JSONDecodeError_init_[] =
         {{"msg", 0, false}, {"doc", 0, false}, {"pos", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_JSONDecodeError_{&JSONDecodeError::descriptor,
-        snk_dyn_JSONDecodeError_fields_, 5, nullptr, 0, nullptr, 0, nullptr,
+        snk_dyn_JSONDecodeError_fields_, 5, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<JSONDecodeError*>(o)->dyn_attrs_; },
         snk_dyn_JSONDecodeError_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_int(a[2]);

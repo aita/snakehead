@@ -146,7 +146,7 @@ str Dog::speak()
 // L101: def __init__(self) -> None:
 void Worker::init_()
 {
-    py::store(this, this->n, 0);
+    py::store(this->n, 0);
 }
 
 // L104: def go(self) -> None:
@@ -154,7 +154,7 @@ void Worker::go()
 {
     SNK_DEF("go", 104, void);
 
-    py::store(this, this->n, py::stored<Int>(this, py::load(this->n) + 1));
+    py::store(this->n, py::counted(py::load(this->n), 1, "Worker.n"));
     // L106: say(BY_BOUND[0].text)
     Note* item_1 = nullptr;
     SNK_REQUIRE(py::load_global(threads_vars::BY_BOUND).item(0, item_1), 106);  SNK_ROOTS(item_1);

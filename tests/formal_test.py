@@ -36,6 +36,9 @@ ordinary classes that a build holds by value (docs/design/value-classes.md; --va
 checks, and the interpreter. Their control: a class that must stay an object, held by value all the same (--hold), must be
 refused or make the program print something else.
 
+The int fields that a build holds as machine integers (docs/design/program-ranges.md): in each program every store into one must
+stay in the range found, by the rules of the locals' ranges (snakehead-formal fields); and that range narrower by one is refused.
+
 The gaps of the last two that are known are named here, with why (INTERP_GAPS, UNTYPED). A program that
 snakehead-formal does not take must be one the compiler rejects too, and no program may get worse than
 tests/formal/corpus.txt says it was (a function accepted there and left out now). A program that file does not
@@ -591,7 +594,7 @@ def controls(exe: Path, update: bool) -> int:
         if total["locals"] < 130 or total["expressions"] < 1500:
             print(f"FAIL ranges narrower by one: only {dict(total)} tried")
             failed += 1
-    failed += mutations(exe, update) + relations_control(exe, update) + forgotten(exe, programs) + held_against(exe)
+    failed += mutations(exe, update) + relations_control(exe, update) + forgotten(exe, programs) + held_against(exe) + fields_narrower(exe)
     own = ROOT / "tests" / "formal" / "own_claims.py"
     generators = ROOT / "tests" / "formal" / "generic_generators.py"
     for program, options, line in ((own, ["--forget-raise", "ValueError"], "check: accepted with 1 opaque part, but RAISES ValueError beyond"),
@@ -603,7 +606,7 @@ def controls(exe: Path, update: bool) -> int:
             print(f"FAIL {program.name}: check {' '.join(options)} passes (exit {r.returncode})\n{r.stdout}{r.stderr}")
             failed += 1
     if not failed:
-        print("the controls are refused: ranges and relations narrower by one, a raise left out, parameters said to be lent, a yield of another type, a class held by value that must be an object")
+        print("the controls are refused: ranges, of locals and of fields, and relations narrower by one, a raise left out, parameters said to be lent, a yield of another type, a class held by value that must be an object")
     return failed
 
 
@@ -613,6 +616,41 @@ NOTHING_SHOWN = {"Holds", "Typed", "Made", "Text"}
 NOT_OF_THE_SHAPE = {"Named", "Below", "Self1"}
 # Those whose own __eq__ may say that an object is not equal to itself: no class with such a one is ever a value (semantic/own_eq.ml)
 NEVER_A_VALUE = {"NeverIn", "NeverIndex", "NeverCount", "NeverRemoved", "NeverKey", "NeverMember", "NeverList", "NeverTuple"}
+
+
+# The fields' ends that pass narrower by one: the range found is wider than the rules need
+WIDER_FIELDS = {"claims.py": ["Body.steps held high", "Body.steps settled high"]}
+
+
+def fields_narrower(exe: Path) -> int:
+    """The control of the check of the int fields' ranges: each range narrower by one at an end is refused."""
+    failed = ends = 0
+    for f in sorted((ROOT / "tests" / "cases").glob("field_*.py")) + [ROOT / "tests" / "cases" / "claims.py"]:
+        r = formal(exe, "narrow-fields", f)
+        m = re.search(r"^field ranges narrower by one: (\d+) of (\d+) ends refused$", r.stdout, re.M)
+        passes = re.findall(r"^passes: (.*)$", r.stdout, re.M)
+        if died(r) or r.returncode != 0 or passes != WIDER_FIELDS.get(f.name, []):
+            print(f"FAIL {f.name}: narrow-fields (exit {r.returncode})\n{r.stderr}{r.stdout}")
+            failed += 1
+        ends += int(m.group(2)) if m else 0
+    if ends < 40:
+        print(f"FAIL the fields' ranges narrower by one: only {ends} ends tried")
+        failed += 1
+    return failed
+
+
+def fields_in_range(exe: Path, f: Path) -> tuple[Counter[str], str]:
+    """The int fields that a build holds as machine integers: each store into one stays in its range."""
+    n: Counter[str] = Counter()
+    r = formal(exe, "fields", f, None, "--values")
+    if m := re.search(r"^int fields: (\d+) with a range, (\d+) counters?; (\d+) functions? with (\d+) stores?$", r.stdout, re.M):
+        n.update(field_programs=1, fields=int(m[1]), counters=int(m[2]), field_bodies=int(m[3]), field_stores=int(m[4]))
+    if m := re.search(r"^int fields: (\d+) functions? that reads? one with an assignment", r.stdout, re.M):
+        n["field_not"] = int(m[1])
+    if died(r) or r.returncode != 0:
+        n["failed"] = 1
+        return n, f"FAIL {f.relative_to(ROOT).as_posix()}: the int fields (exit {r.returncode})\n{r.stderr}{r.stdout}"
+    return n, ""
 
 
 def held_against(exe: Path) -> int:
@@ -799,6 +837,9 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
     # what the compiler's (unverified) inference still fills, outside the verified slice
     n["left"] = len(re.findall(r"^left to the compiler's inference", i.stdout, re.M))
     n["same"], n["holes"], n["whole"] = inferred_counts(i)
+    c, said = fields_in_range(exe, f)
+    n += c
+    out += said
     # not run: the demos, which are long, and the range rules' ints that wrap, which are not CPython's
     if f.parent in (ROOT / "tests" / "corpus", ROOT / "tests" / "ranges" / "no_bigint"):
         c, said = rewritten(snakehead, exe, python, f, None)
@@ -1066,6 +1107,8 @@ def main() -> int:
               f"without the rewrites, {n['rewritten_not_run']} no longer run by it ({REWRITTEN_NOT_RUN} expected)")
         print(f"held by value: {n['by_value']} programs with ordinary classes that a build holds so checked again, {n['by_value_runs']} run by the "
               f"interpreter; {n['by_value_rewritten']} of them with the rewrites too, {n['by_value_rewritten_runs']} run")
+        print(f"int fields: {n['fields']} with a range and {n['counters']} counters in {n['field_programs']} programs, {n['field_stores']} stores in "
+              f"{n['field_bodies']} functions checked, {n['field_not']} functions not")
         if n["by_value"] < 50 and args.shard.n == 1:
             print("FAIL fewer than 50 programs have classes held by value")
             failed += 1

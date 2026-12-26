@@ -72,7 +72,6 @@ struct values final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Any sent_1;
-    Any tmp_1;
 
     values();
 

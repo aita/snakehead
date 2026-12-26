@@ -56,8 +56,8 @@ SNK_SMALL void Counter::init_()
 // L37: def bump(self) -> bool:
 SNK_SMALL bool Counter::bump()
 {
-    this->n += 1;
-    return static_cast<std::int64_t>(this->n.low_bits() & 1ULL) == 1;
+    this->n = py::counted(this->n, 1, "Counter.n");
+    return py::mod64(this->n, 2) == 1;
 }
 
 // L7: def yes() -> bool:

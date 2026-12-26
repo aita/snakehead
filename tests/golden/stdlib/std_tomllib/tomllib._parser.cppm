@@ -59,6 +59,7 @@ struct TOMLDecodeError : ValueError {
     Int pos{};
     Int lineno{};
     Int colno{};
+    Any dyn_attrs_{};
 
     // L75: def __init__(self, msg: str, doc: str, pos: int) -> None:
     void init_(str msg, str doc, Int pos);
@@ -147,6 +148,8 @@ inline Int MAX_KEY_PARTS{};
 inline py::dict<str, str> BASIC_STR_ESCAPE_REPLACEMENTS = py::dict<str, str>::of_object(nullptr);
 inline Any snk_h_default_loadZd_parse_float{};
 inline Any snk_h_default_loadsZd_parse_float{};
+inline bool snk_h_set_Zudyncls_FlagsZd_FROZZEN{};
+inline bool snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST{};
 
 }  // namespace snk::tomllib::_parser
 
@@ -349,7 +352,8 @@ inline const py::dyn::Field snk_dyn_TOMLDecodeError_fields_[] = {
 inline const py::dyn::Param snk_dyn_TOMLDecodeError_init_[] =
         {{"msg", 0, false}, {"doc", 0, false}, {"pos", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_TOMLDecodeError_{&TOMLDecodeError::descriptor,
-        snk_dyn_TOMLDecodeError_fields_, 5, nullptr, 0, nullptr, 0, nullptr,
+        snk_dyn_TOMLDecodeError_fields_, 5, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<TOMLDecodeError*>(o)->dyn_attrs_; },
         snk_dyn_TOMLDecodeError_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_int(a[2]);

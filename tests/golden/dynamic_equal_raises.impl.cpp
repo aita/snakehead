@@ -96,7 +96,7 @@ Any tuple_nest(Int n)
 {
     SNK_DEF("tuple_nest", 24, Any);
 
-    Any x = py::dyn::unbound();  SNK_CHECK(25);
+    Any x = py::dyn::unbound();
     x = py::box(std::tuple<>{});  SNK_GC_WITH(n, x);
     // L26: for _ in range(n):
     //          x = (x,)
@@ -336,16 +336,14 @@ void main()
     SNK_DEF("main", 42, void);
 
     py::Cell<Any>* deep = py::make<py::Cell<Any>>();
-    // L43: a = [E(1), 2]
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(43);
-    deep->value = py::stored<Any>(deep, tmp_1);  SNK_CHECK(43);
-            SNK_ROOTS(deep, (Any) tmp_2, (list<Any>) a, (E*) e, (Any) held46, (Any) held47,
+    deep->value = py::stored<Any>(deep, py::dyn::unbound());
+            SNK_ROOTS(deep, (Any) tmp_1, (list<Any>) a, (E*) e, (Any) held46, (Any) held47,
                     (Any) held48, (Any) held49, (Any) held50, (Any) held53, (Any) held54,
                     (Any) held55, (Any) held56, (Any) held58_2, (Any) tried_2,
                     (py::shadow::ErasedWide) held);
     // L43: a = [E(1), 2]
-    Any tmp_2 = py::box(py::init(py::make<E>(), 1));  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
-    list<Any> a{tmp_2, py::box(Int(2))};  SNK_KEEP(a); SNK_DROP(tmp_2); SNK_GC();
+    Any tmp_1 = py::box(py::init(py::make<E>(), 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    list<Any> a{tmp_1, py::box(Int(2))};  SNK_KEEP(a); SNK_DROP(tmp_1); SNK_GC();
     E* e = py::init(py::make<E>(), 2);  SNK_KEEP(e);
     // L45: print(
     //          tried(lambda: a.index(e)),
@@ -400,19 +398,19 @@ void main()
     //          in_set == 1 or in_set == "RecursionError",
     //          in_dict == 1 or in_dict == "RecursionError",
     //      )
-    bool tmp_3 = py::dyn::eq(in_set, py::box(Int(1)));  SNK_CHECK_GC(64);
+    bool tmp_2 = py::dyn::eq(in_set, py::box(Int(1)));  SNK_CHECK_GC(64);
     bool or_1 =
-            tmp_3;
+            tmp_2;
     if (!or_1) {
-        bool tmp_4 = py::dyn::eq(in_set, py::box(str("RecursionError")));  SNK_CHECK_GC(64);
-        or_1 = tmp_4;
+        bool tmp_3 = py::dyn::eq(in_set, py::box(str("RecursionError")));  SNK_CHECK_GC(64);
+        or_1 = tmp_3;
     }
-    bool tmp_5 = py::dyn::eq(in_dict, py::box(Int(1)));  SNK_CHECK_GC(65);
+    bool tmp_4 = py::dyn::eq(in_dict, py::box(Int(1)));  SNK_CHECK_GC(65);
     bool or_2 =
-            tmp_5;
+            tmp_4;
     if (!or_2) {
-        bool tmp_6 = py::dyn::eq(in_dict, py::box(str("RecursionError")));  SNK_CHECK_GC(65);
-        or_2 = tmp_6;
+        bool tmp_5 = py::dyn::eq(in_dict, py::box(str("RecursionError")));  SNK_CHECK_GC(65);
+        or_2 = tmp_5;
     }
     py::print(or_1, or_2);  SNK_GC();
 }

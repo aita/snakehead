@@ -25,36 +25,32 @@ using py::Any, py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_union_alias.py";
 
 // L5: def f(x):
-Any f(Any x)
+std::tuple<bool, bool, bool, bool, bool> f(Any x)
 {
-    SNK_DEF("f", 5, Any);  SNK_ROOTS(x);
+    SNK_DEF("f", 5, std::tuple<bool, bool, bool, bool, bool>);
 
-    return py::box(std::tuple<Any, Any, Any, Any, Any>{
-            py::box(py::any_is_int(x) || py::any_is_str(x)),
-            py::box(py::any_is_int(x) || py::any_is_str(x) || x.is_none()),
-            py::box(py::any_is_int(x) || (py::any_is_int(x) || py::any_is_str(x))),
-            py::box(py::any_is_int(x) || py::any_is_str(x) || py::any_is_float(x)),
-            py::box(py::any_is_list(x) || (py::any_is_int(x) || py::any_is_str(x) ||
-            x.is_none()))});
+    return {py::any_is_int(x) || py::any_is_str(x),
+            py::any_is_int(x) || py::any_is_str(x) || x.is_none(),
+            py::any_is_int(x) || (py::any_is_int(x) || py::any_is_str(x)),
+            py::any_is_int(x) || py::any_is_str(x) || py::any_is_float(x),
+            py::any_is_list(x) || (py::any_is_int(x) || py::any_is_str(x) || x.is_none())};
 }
 
 // L10: def h(x):
-SNK_SMALL Any h(Any x)
+SNK_SMALL str h(Any x)
 {
-    SNK_DEF("h", 10, Any);
+    SNK_DEF("h", 10, str);
 
     if (py::any_is_int(x) || py::any_is_str(x)) {
-        return py::box(str("V"));
+        return "V";
     }
-    return py::box(py::any_is_str(x) || x.is_none() ? str("W") : str("no"));
+    return py::any_is_str(x) || x.is_none() ? str("W") : str("no");
 }
 
 // L18: def g(x):
-SNK_SMALL Any g(Any x)
+SNK_SMALL bool g(std::variant<B*, D*, Int> x)
 {
-    SNK_DEF("g", 18, Any);
-
-    return py::box(py::any_is_object<A>(x) || py::any_is_object<D>(x));
+    return x.index() == 0 || x.index() == 1;
 }
 
 // L20: def k(x: T, y):
@@ -70,45 +66,41 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<B>) b_obj, (py::stack<D>) d_obj, (py::shadow::ErasedWide) held,
-            (Any) _dyn_x_6_0_item_1, (Any) h_1, (Any) h_2, (Any) h_3, (Any) h_4, (Any) g_1,
-            (Any) g_2, (Any) g_3, (Any) k_1, (Any) k_2);
+            (Any) x_item_1, (str) h_1, (str) h_2, (str) h_3, (str) h_4, (Any) k_1, (Any) k_2);
 
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    dynamic_union_alias::x = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_union_alias::FLAGS = py::stored_global<Any>(Any());  SNK_GC();
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), Any(), py::box(1.5),
                 py::box(list<Any>{py::box(Int(1))}), py::box(true)};  SNK_KEEP(held); SNK_GC();
-        for (Any _dyn_x_6_0_item_1 : held) {  SNK_KEEP(_dyn_x_6_0_item_1); SNK_GC();
-            dynamic_union_alias::_dyn_x_6_0 = _dyn_x_6_0_item_1;  SNK_POLL(6);
-            dynamic_union_alias::snk_h_set_Zudyn_x_6_0 = true;
-            // L6: x
-            Any _dyn_x_6_0_1 = dynamic_union_alias::_dyn_x_6_0;
-            dynamic_union_alias::x = py::stored_global<Any>(_dyn_x_6_0_1);
+        for (Any x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+            dynamic_union_alias::x = x_item_1;  SNK_POLL(6);
+            dynamic_union_alias::snk_h_set_x = true;
             // L6: print(f(x))
-            Any f_1 = dynamic_union_alias::f(dynamic_union_alias::x);  SNK_CHECK(6);
-            py::print(f_1);  SNK_CHECK(6);
+            Any x_1 = dynamic_union_alias::x;
+            std::tuple<bool, bool, bool, bool, bool> f_1 = dynamic_union_alias::f(x_1);
+                    SNK_CHECK(6);
+            py::print(f_1);
         }
     }
     // L13: print(h(1), h("a"), h(None), h(1.5))
-    Any h_1 = dynamic_union_alias::h(py::box(Int(1)));  SNK_KEEP(h_1); SNK_CHECK_GC(13);
-    Any h_2 = dynamic_union_alias::h(py::box(str("a")));  SNK_KEEP(h_2); SNK_CHECK_GC(13);
-    Any h_3 = dynamic_union_alias::h(Any());  SNK_KEEP(h_3); SNK_CHECK_GC(13);
-    Any h_4 = dynamic_union_alias::h(py::box(1.5));  SNK_KEEP(h_4); SNK_CHECK_GC(13);
+    str h_1 = dynamic_union_alias::h(py::box(Int(1)));  SNK_KEEP(h_1); SNK_CHECK_GC(13);
+    str h_2 = dynamic_union_alias::h(py::box(str("a")));  SNK_KEEP(h_2); SNK_CHECK_GC(13);
+    str h_3 = dynamic_union_alias::h(Any());  SNK_KEEP(h_3); SNK_CHECK_GC(13);
+    str h_4 = dynamic_union_alias::h(py::box(1.5));  SNK_KEEP(h_4); SNK_CHECK_GC(13);
     py::print(h_1, h_2, h_3, h_4);  SNK_DROP(h_1, h_2, h_3, h_4); SNK_CHECK_GC(13);
-    // L19: print(g(B()), g(D()), g(3))
-    Any g_1 = dynamic_union_alias::g(py::box(b_obj.make()));  SNK_KEEP(g_1); SNK_CHECK_GC(19);
-    Any g_2 = dynamic_union_alias::g(py::box(d_obj.make()));  SNK_KEEP(g_2); SNK_CHECK_GC(19);
-    Any g_3 = dynamic_union_alias::g(py::box(Int(3)));  SNK_KEEP(g_3); SNK_CHECK_GC(19);
-    py::print(g_1, g_2, g_3);  SNK_DROP(g_1, g_2, g_3); SNK_CHECK_GC(19);
+    py::print(dynamic_union_alias::g(
+            std::variant<B*, D*, Int>{std::in_place_index<0>, b_obj.make()}),
+            dynamic_union_alias::g(std::variant<B*, D*, Int>{std::in_place_index<1>, d_obj.make()}),
+            dynamic_union_alias::g(std::variant<B*, D*, Int>{std::in_place_index<2>, 3}));
+            SNK_GC();
     // L21: print(k(1, 2), k("a", None))
     Any k_1 = dynamic_union_alias::k(std::variant<Int, str>{std::in_place_index<0>, 1},
             py::box(Int(2)));  SNK_KEEP(k_1); SNK_CHECK_GC(21);
     Any k_2 = dynamic_union_alias::k(std::variant<Int, str>{std::in_place_index<1>, "a"}, Any());
             SNK_KEEP(k_2); SNK_CHECK_GC(21);
     py::print(k_1, k_2);  SNK_DROP(k_1, k_2); SNK_CHECK_GC(21);
-    dynamic_union_alias::FLAGS = py::stored_global<Any>(py::box(Int(1 | 2)));  SNK_GC();
+    dynamic_union_alias::FLAGS = py::stored_global<Int>(1 | 2);
     py::print(dynamic_union_alias::FLAGS);  SNK_CHECK_GC(23);
 }
 
@@ -132,13 +124,12 @@ void snk_h_init()
     }
 }
 
-// L0: """T = int | str at the top of a module: isinstance() of it, alone or among others, and a
-//         hint.""" T = int | str U = T | None def f(x):
+// L6: for x in [1, "a", None, 1.5, [1], True]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_union_alias::snk_h_init();  SNK_CHECK(0);
+    dynamic_union_alias::snk_h_init();  SNK_CHECK(6);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

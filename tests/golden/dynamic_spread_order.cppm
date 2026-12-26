@@ -57,6 +57,7 @@ inline Any m{};
 inline Any xs{};
 inline Any _dyn_xs_65_0{};
 inline bool snk_h_set_Zudyn_xs_65_0{};
+inline bool snk_h_set_xs{};
 
 // L52: def __iter__(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -144,16 +145,16 @@ SNK_SMALL Any grow(Any xs, Any x);
 SNK_SMALL Any put(Any d, Any k);
 
 // L40: def of_value(f):
-SNK_SMALL Any of_value(Any f);
+Any of_value(Any f);
 
 // L44: def of_object(o):
-SNK_SMALL Any of_object(Any o);
+Any of_object(Any o);
 
 // L56: def say(x):
 Any say(Any x);
 
 // L61: def call(xs):
-SNK_SMALL Any call(Any xs);
+Any call(Any xs);
 
 // L65: (x for x in ["g"])
 struct _genexpr_65_62_closure_0 {

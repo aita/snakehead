@@ -35,9 +35,9 @@ ValueError* f(Int n)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
-    Any xs = py::dyn::unbound();  SNK_CHECK(8);
-    Any d = py::dyn::unbound();  SNK_CHECK(8);
-    Any t = py::dyn::unbound();  SNK_CHECK(8);
+    Any xs = py::dyn::unbound();
+    Any d = py::dyn::unbound();
+    Any t = py::dyn::unbound();
             SNK_ROOTS(n, xs, d, t, (ValueError*) b, (str) tmp_1, (str) tmp_2, (Any) print_arg1,
                     (ValueError*) print_arg1_2, (str) tmp_3, (str) tmp_4);
     xs = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(xs); SNK_GC();
@@ -130,7 +130,10 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void X::trace_fields(py::Tracer&) const {}
+void X::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType X::gc_type{sizeof(X), &py::trace_object<X>, nullptr, false, 0, &X::descriptor};
 const py::Descriptor X::descriptor{"X", &Exception::descriptor, &X::gc_type, "__main__",

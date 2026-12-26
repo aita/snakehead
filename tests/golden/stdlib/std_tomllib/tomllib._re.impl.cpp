@@ -28,24 +28,24 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
 {
     SNK_LIB_FRAME(std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*>);
 
-    Any year_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any month_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any day_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any hour_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any minute_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any sec_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any micros_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any zulu_time = py::dyn::unbound();  SNK_CHECK(55);
-    Any offset_sign_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any offset_hour_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any offset_minute_str = py::dyn::unbound();  SNK_CHECK(55);
-    Any year = py::dyn::unbound();  SNK_CHECK(55);
-    Any month = py::dyn::unbound();  SNK_CHECK(55);
-    Any day = py::dyn::unbound();  SNK_CHECK(55);
-    Any hour = py::dyn::unbound();  SNK_CHECK(55);
-    Any minute = py::dyn::unbound();  SNK_CHECK(55);
-    Any sec = py::dyn::unbound();  SNK_CHECK(55);
-    Any micros = py::dyn::unbound();  SNK_CHECK(55);
+    Any year_str = py::dyn::unbound();
+    Any month_str = py::dyn::unbound();
+    Any day_str = py::dyn::unbound();
+    Any hour_str = py::dyn::unbound();
+    Any minute_str = py::dyn::unbound();
+    Any sec_str = py::dyn::unbound();
+    Any micros_str = py::dyn::unbound();
+    Any zulu_time = py::dyn::unbound();
+    Any offset_sign_str = py::dyn::unbound();
+    Any offset_hour_str = py::dyn::unbound();
+    Any offset_minute_str = py::dyn::unbound();
+    Any year = py::dyn::unbound();
+    Any month = py::dyn::unbound();
+    Any day = py::dyn::unbound();
+    Any hour = py::dyn::unbound();
+    Any minute = py::dyn::unbound();
+    Any sec = py::dyn::unbound();
+    Any micros = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), match, year_str, month_str, day_str, hour_str, minute_str,
                     sec_str, micros_str, zulu_time, offset_sign_str, offset_hour_str,
                     offset_minute_str, year, month, day, hour, minute, sec, micros,
@@ -205,7 +205,7 @@ Any cached_tz(Any hour_str, Any minute_str, Any sign_str)
 {
     SNK_LIB_FRAME(Any);
 
-    Any sign = py::dyn::unbound();  SNK_CHECK(93);
+    Any sign = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), hour_str, minute_str, sign_str, sign, (str) tmp_2, (Int) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (std::variant<double, Int>) tmp_6, (str) tmp_7,
                     (Int) tmp_8, (Any) tmp_9, (std::variant<double, Int>) tmp_11);
@@ -258,11 +258,11 @@ Any cached_tz(Any hour_str, Any minute_str, Any sign_str)
 {
     SNK_LIB_FRAME(::snk::datetime::snk_h_type_time*);
 
-    Any hour_str = py::dyn::unbound();  SNK_CHECK(103);
-    Any minute_str = py::dyn::unbound();  SNK_CHECK(103);
-    Any sec_str = py::dyn::unbound();  SNK_CHECK(103);
-    Any micros_str = py::dyn::unbound();  SNK_CHECK(103);
-    Any micros = py::dyn::unbound();  SNK_CHECK(103);
+    Any hour_str = py::dyn::unbound();
+    Any minute_str = py::dyn::unbound();
+    Any sec_str = py::dyn::unbound();
+    Any micros_str = py::dyn::unbound();
+    Any micros = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), match, hour_str, minute_str, sec_str, micros_str, micros,
                     (tuple_of<Optional<str>>) groups_1, (std::tuple<Any, Any, Any, Any>) values_1,
                     (Int) value_1, (str) tmp_2, (str) tmp_5, (Int) tmp_6, (str) tmp_7, (Int) tmp_8);
@@ -339,7 +339,7 @@ void snk_h_top()
 
     ::snk::datetime::snk_h_init();  SNK_CHECK(8);
     ::snk::re::snk_h_init();
-    _re::TYPE_CHECKING = py::stored_global<Any>(Any());
+    _re::TYPE_CHECKING = py::stored_global<Any>(py::dyn::unbound());
 
     _re::TYPE_CHECKING = py::stored_global<Any>(py::box(false));
     // L12: if TYPE_CHECKING:

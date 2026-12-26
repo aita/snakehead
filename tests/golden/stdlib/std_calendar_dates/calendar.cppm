@@ -218,6 +218,7 @@ struct IllegalMonthError : ValueError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int month{};
+    Any dyn_attrs_{};
 
     // L43: def __init__(self, month: int) -> None:
     SNK_SMALL void init_(Int month);
@@ -233,6 +234,7 @@ struct IllegalWeekdayError : ValueError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int weekday{};
+    Any dyn_attrs_{};
 
     // L51: def __init__(self, weekday: int) -> None:
     SNK_SMALL void init_(Int weekday);
@@ -465,12 +467,11 @@ struct Calendar_iterweekdays final : Generator<Int, py::NoneType, py::NoneType> 
     Int snk_h_part_range0_221_23;
     Int snk_h_part_range1_221_42;
     Int _dyn_i_221_8;
-    Any tmp_1;
     Int _dyn_i_221_8_from_1;
     Int _dyn_i_221_8_to_1;
     py::RangeLoop<true> _dyn_i_221_8_range_1;
-    Any tmp_2;
-    Int tmp_3;
+    Any tmp_1;
+    Int tmp_2;
 
     explicit Calendar_iterweekdays(Calendar* self);
 
@@ -508,45 +509,37 @@ struct Calendar_itermonthdays3 final : Generator<Any, py::NoneType, py::NoneType
     Int _dyn_d_269_8;
     Int _dyn_d_271_8;
     Int _dyn_d_274_8;
+    std::pair<Int, Int> monthrange_1;
+    std::pair<Any, Any> values_1;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
     Any tmp_4;
     Any tmp_5;
-    Any tmp_6;
-    Any tmp_7;
-    Any tmp_8;
-    std::pair<Int, Int> monthrange_1;
-    std::pair<Any, Any> values_1;
-    Any tmp_9;
-    Any tmp_10;
-    Any tmp_11;
-    Any tmp_12;
-    Any tmp_13;
     Any _prevmonth_1;
     std::pair<Any, Any> values_2;
     Any _monthlen_1;
-    Any tmp_14;
-    Any tmp_15;
-    Any tmp_16;
-    Int tmp_17;
+    Any tmp_6;
+    Any tmp_7;
+    Any tmp_8;
+    Int tmp_9;
     Int _dyn_d_269_8_from_1;
-    Any tmp_18;
-    Int tmp_19;
+    Any tmp_10;
+    Int tmp_11;
     Int _dyn_d_269_8_to_1;
     py::RangeLoop<true> _dyn_d_269_8_range_1;
     Int _dyn_d_271_8_from_1;
-    Any tmp_20;
-    Any tmp_21;
-    Int tmp_22;
+    Any tmp_12;
+    Any tmp_13;
+    Int tmp_14;
     Int _dyn_d_271_8_to_1;
     py::RangeLoop<true> _dyn_d_271_8_range_1;
     Any _nextmonth_1;
     std::pair<Any, Any> values_3;
     Int _dyn_d_274_8_from_1;
-    Any tmp_23;
-    Any tmp_24;
-    Int tmp_25;
+    Any tmp_15;
+    Any tmp_16;
+    Int tmp_17;
     Int _dyn_d_274_8_to_1;
     py::RangeLoop<true> _dyn_d_274_8_range_1;
 
@@ -583,14 +576,11 @@ struct Calendar_itermonthdates final
     Any _dyn_y_230_8;
     Any _dyn_m_230_8;
     Any _dyn_d_230_8;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
     calendar::Calendar_itermonthdays3* Calendar_itermonthdays3_1 = nullptr;
     std::tuple<Any, Any, Any> values_1;
-    Int tmp_4;
-    Int tmp_5;
-    Int tmp_6;
+    Int tmp_1;
+    Int tmp_2;
+    Int tmp_3;
     ::snk::datetime::snk_h_type_date* date_1 = nullptr;
 
     Calendar_itermonthdates(Calendar* self, Int year, Int month);
@@ -626,32 +616,27 @@ struct Calendar_itermonthdays final : Generator<Any, py::NoneType, py::NoneType>
     Int _dyn_i_244_8;
     Int _dyn_from_246_8;
     Int _dyn_i_248_8;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Any tmp_5;
     std::pair<Int, Int> monthrange_1;
     std::pair<Any, Any> values_1;
-    Any tmp_6;
-    Any tmp_7;
+    Any tmp_1;
+    Any tmp_2;
     Int _dyn_i_244_8_from_1;
-    Any tmp_8;
-    Int tmp_9;
+    Any tmp_3;
+    Int tmp_4;
     Int _dyn_i_244_8_to_1;
     py::RangeLoop<true> _dyn_i_244_8_range_1;
     Int _dyn_from_246_8_from_1;
-    Any tmp_10;
-    Any tmp_11;
-    Int tmp_12;
+    Any tmp_5;
+    Any tmp_6;
+    Int tmp_7;
     Int _dyn_from_246_8_to_1;
     py::RangeLoop<true> _dyn_from_246_8_range_1;
-    Any tmp_13;
-    Any tmp_14;
-    Any tmp_15;
+    Any tmp_8;
+    Any tmp_9;
+    Any tmp_10;
     Int _dyn_i_248_8_from_1;
-    Any tmp_16;
-    Int tmp_17;
+    Any tmp_11;
+    Int tmp_12;
     Int _dyn_i_248_8_to_1;
     py::RangeLoop<true> _dyn_i_248_8_range_1;
 
@@ -686,14 +671,12 @@ struct Calendar_itermonthdays2 final : Generator<Any, py::NoneType, py::NoneType
     Any snk_h_item256_12;
     Any _dyn_i_256_8;
     Any _dyn_d_256_8;
-    Any tmp_1;
-    Any tmp_2;
     Iterator<Any>* itermonthdays_1 = nullptr;
     Any snk_u;
-    Any tmp_3;
-    Iterator<Any>* tmp_4 = nullptr;
+    Any tmp_1;
+    Iterator<Any>* tmp_2 = nullptr;
     std::pair<Any, Any> values_1;
-    Any tmp_5;
+    Any tmp_3;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -741,15 +724,11 @@ struct Calendar_itermonthdays4 final : Generator<Any, py::NoneType, py::NoneType
     Any _dyn_y_282_8;
     Any _dyn_m_282_8;
     Any _dyn_d_282_8;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
     calendar::Calendar_itermonthdays3* Calendar_itermonthdays3_1 = nullptr;
     std::pair<Any, Any> values_1;
     std::tuple<Any, Any, Any> values_2;
-    Any tmp_5;
-    Any tmp_6;
+    Any tmp_1;
+    Any tmp_2;
 
     Calendar_itermonthdays4(Calendar* self, Int year, Int month);
 
@@ -782,14 +761,16 @@ struct _genexpr_435_20_gen final : Generator<Any, py::NoneType, py::NoneType> {
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
     static inline constinit const py::dyn::Site site_formatmonthname_1{"formatmonthname"};
+    static inline constinit const py::dyn::Site site_formatmonthname_2{"formatmonthname"};
     Any _gen_iter;
     fn<Any()> _gen_read_colwidth;
     Any _gen_self;
     Any theyear;
     Any k;
     Iterator<Any>* tmp_1 = nullptr;
-    Any snk_u;
     Any tmp_2;
+    Any snk_u;
+    Any tmp_3;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -1030,7 +1011,8 @@ inline const py::dyn::Method snk_dyn_IllegalMonthError_methods_[] = {
 inline const py::dyn::Param snk_dyn_IllegalMonthError_init_[] = {{"month", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_IllegalMonthError_{&IllegalMonthError::descriptor,
         snk_dyn_IllegalMonthError_fields_, 1, snk_dyn_IllegalMonthError_methods_, 1, nullptr, 0,
-        nullptr, snk_dyn_IllegalMonthError_init_, 1,
+        [](Object* o) -> Any* { return &static_cast<IllegalMonthError*>(o)->dyn_attrs_; },
+        snk_dyn_IllegalMonthError_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<IllegalMonthError>(), a0_))); },
@@ -1053,7 +1035,8 @@ inline const py::dyn::Method snk_dyn_IllegalWeekdayError_methods_[] = {
 inline const py::dyn::Param snk_dyn_IllegalWeekdayError_init_[] = {{"weekday", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_IllegalWeekdayError_{&IllegalWeekdayError::descriptor,
         snk_dyn_IllegalWeekdayError_fields_, 1, snk_dyn_IllegalWeekdayError_methods_, 1, nullptr, 0,
-        nullptr, snk_dyn_IllegalWeekdayError_init_, 1,
+        [](Object* o) -> Any* { return &static_cast<IllegalWeekdayError*>(o)->dyn_attrs_; },
+        snk_dyn_IllegalWeekdayError_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<IllegalWeekdayError>(), a0_)));
