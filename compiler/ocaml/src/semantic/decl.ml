@@ -1898,6 +1898,19 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         if setter f then [] else Option.to_list (declare_method menv ~const cls s f)
       | _ -> error s.sloc "unsupported statement in a class body") c.cbody) in
   (match cls.ckind with CKTypedDict nr -> cls.ckind <- CKTypedDict (List.filter (( <> ) "") nr) | _ -> ());
+  (* what dynamic code stores into its objects outside __init__, as if it were declared here (Late_fields) *)
+  if (not cls.dataclass) && cls.ckind = CKPlain && declared_slots cls = None then begin
+    let find m n = match Option.bind (Hashtbl.find_opt pctx.module_globals m) (fun g -> Hashtbl.find_opt g n) with Some (GClass c) -> Some c | _ -> None in
+    List.iter (fun (f, fty) ->
+        let has (k : cls) = List.exists (fun (g : field) -> g.fname = f) k.fields || List.exists (fun (m : meth) -> m.mname = f) k.methods in
+        let rec above (k : cls) = has k || (match k.base with Some b -> above (generic_of b) | None -> false) in
+        if not (above cls) then begin
+          let fld = { fname = f; fty; fdefault = None; floc = cls.cloc; fopts = plain_fopts () } in
+          note_field cls.cmod fld;
+          Class_consts.declared := fld :: !Class_consts.declared;
+          cls.fields <- cls.fields @ [ fld ]
+        end) (Late_fields.of_class ~find cls)
+  end;
   if cls.dataclass then begin
     let own_init = List.exists (fun m -> m.mname = "__init__") cls.methods in
     if own_init && not cls.dnoinit then error cls.cloc "a dataclass with its own __init__ is not supported";
