@@ -2957,19 +2957,19 @@ l 694 704
 954 152 self.item_separator, self.key_separator).encode(o)
 955 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
 959 154 def encode(self, o: Any) -> str:
-964 155 """Return a JSON string representation of a Python data structure.
-966 162 text = self._plain(o)
-967 163 if text is None:
-969 164 text = ''.join(self._chunks(o))
-976 165 return text
-981 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-987 181 def _chunks(self, o):
-993 182 writer = _Writer(self)
-999 183 writer.value(o, 0)
-1004 184 return writer.out
-1010 19 from json._encode import PlainEncoder, float_text
-1013 0 
-1018 19 from json._encode import PlainEncoder, float_text
+965 155 """Return a JSON string representation of a Python data structure.
+967 162 text = self._plain(o)
+968 163 if text is None:
+970 164 text = ''.join(self._chunks(o))
+977 165 return text
+982 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+988 181 def _chunks(self, o):
+994 182 writer = _Writer(self)
+1000 183 writer.value(o, 0)
+1005 184 return writer.out
+1011 19 from json._encode import PlainEncoder, float_text
+1014 0 
+1019 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,

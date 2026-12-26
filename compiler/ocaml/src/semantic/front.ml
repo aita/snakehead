@@ -3126,6 +3126,7 @@ and dynamic_copies () =
       end) !all_classes
 
 and load_program_once ~again ~project source : program =
+  Dynamic.forget_stored ();
   Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
   Hashtbl.reset mod_files;
   Log_calls.reset ();

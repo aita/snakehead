@@ -2451,8 +2451,11 @@ and constant_getters fs classes =
 
 and check_attribute fs loc (base : A.expr) attr =
   match class_level_receiver fs base attr with
+  | Some { ty = TClass c; e = Call (Builtin { bk = ClassObject _; _ }, _, _); _ } when dynamic_now () && attr_over_method c attr <> None && class_attr_owner fs c attr <> None ->
+    check_expr fs (A.mk (A.Name (Option.get (class_attr_owner fs c attr))) loc)
   | Some recv when (match recv.ty with TClass c -> find_method c attr <> None | _ -> false) ->
     let c = match recv.ty with TClass c -> c | _ -> assert false in
+    (match recv.e with Call (Builtin { bk = ClassObject _; _ }, _, _) -> () | _ -> no_attr_below loc c attr);
     if not (is_class_level (Option.get (find_method c attr))) then
       error loc "%s.%s is a method of an object: reading it from the class is not supported" c.cname attr;
     field_access fs loc recv attr
@@ -2553,6 +2556,7 @@ and field_access fs loc (b : expr) attr =
   | TClass c -> (
     ensure_fields fs.menv c ~reader:fs;
     match find_field c attr with
+    | Some _ when method_over_field c attr && unboxable b.ty = None -> dyn ("getattr:" ^ attr) TAny loc [ b ]
     | Some f when has_class_value c attr -> instance_attribute fs loc b c f
     | Some f ->
       if mentions_self f.fty then
@@ -2572,6 +2576,7 @@ and field_access fs loc (b : expr) attr =
          cannot have: pathlib's Path.parents, of Paths) *)
       let narrower = find_method c ("_snk_narrow_" ^ attr) in
       match (match narrower with Some _ -> narrower | None -> find_method c attr) with
+      | Some _ when stored_over fs b c attr -> dyn ("getattr:" ^ attr) TAny loc [ b ]
       | Some m when is_property m && implicit_meth m ->
         (* a getter without hints: inferred as a call of it with no arguments is (its result
            from its body) *)
@@ -6940,6 +6945,26 @@ and class_attr_owner fs (c : cls) attr =
     | _ -> (match c.base with Some b -> go b | None -> None) in
   go c
 
+(* The class attribute of dynamic code that [c] has for a method [attr] of a base's: of [c] itself or of a class between the two *)
+and attr_over_method (c : cls) attr =
+  let rec go (c : cls) =
+    if List.exists (fun (m : meth) -> m.mname = attr) (generic_of c).methods then None
+    else if own_class_attr c attr then Some c
+    else Option.bind c.base go in
+  if Hashtbl.length Types.dynamic_mods = 0 || not (Dynamic.is_stored attr) then None else go c
+and own_class_attr (c : cls) attr =
+  match Hashtbl.find_opt pctx.module_globals c.cmod with
+  | Some g -> (match Hashtbl.find_opt g (Dynamic.class_attr_global c.cname attr) with Some (GVar _) -> true | _ -> false)
+  | None -> false
+
+(* An error where a class below [c] has one: what cls.m() calls is then known as it runs alone *)
+and no_attr_below loc (c : cls) attr =
+  if Hashtbl.length Types.dynamic_mods > 0 && Dynamic.is_stored attr then
+    List.iter (fun (d : cls) ->
+        if derives d (generic_of c) && attr_over_method d attr <> None then
+          error loc "%s.%s, which %s gives another value of as a class attribute, looked up on a class that may be any of them is not supported yet" c.cname attr d.cname)
+      !all_classes
+
 (* Whether class [c] has attribute [a] (a field, a method or a ClassVar, its own or inherited). *)
 and has_attribute (c : cls) a = find_field c a <> None || find_method c a <> None || const_owner c a <> None
 
@@ -7366,7 +7391,10 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
     mk (Call (Method m, class_object base.loc i :: xs, 0 :: List.map (fun i -> i + 1) order)) ret loc
   | _ ->
   match class_level_receiver fs base attr with
+  | Some { ty = TClass c; e = Call (Builtin { bk = ClassObject _; _ }, _, _); _ } when dynamic_now () && attr_over_method c attr <> None && class_attr_owner fs c attr <> None ->
+    call_of_any fs loc (to_any f.loc (check_expr fs (A.mk (A.Name (Option.get (class_attr_owner fs c attr))) f.loc))) args kws
   | Some ({ ty = TClass c; _ } as recv) when find_method c attr <> None ->
+    (match recv.e with Call (Builtin { bk = ClassObject _; _ }, _, _) -> () | _ -> no_attr_below loc c attr);
     if not (is_class_level (Option.get (find_method c attr))) then
       error loc "%s.%s is a method of an object: calling it on the class is not supported (call it on an object)" c.cname attr;
     (* C.m() of a class method that always calls cls(...), of arguments C's __init__ never takes *)
@@ -7626,6 +7654,8 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     mk (Call (Func fn, b :: xs, 0 :: List.map (fun i -> i + 1) order)) fn.fsig.ret loc
   | TClass c when subclass c Exceptions.base_exc && List.mem attr [ "add_note"; "with_traceback" ] && find_method c attr = None ->
     exception_method fs loc b c attr args kws
+  | TClass c when stored_over fs b c attr -> stored_call fs loc b attr args kws
+  | TClass c when not (dynamic_now ()) && Hashtbl.mem Types.dynamic_mods c.cmod && Dynamic.is_stored attr -> typed_stored_call fs loc f b c attr args kws
   | TClass c -> object_method_call fs loc f b c attr args kws
   | TList t when attr = "append" -> (
     match simple_args fs loc attr [] kws 0, args with
@@ -7739,10 +7769,64 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     error loc "\"%s\" has no attribute \"%s\"" (ty_name b.ty) attr
   | TOptional _ -> error loc "this value may be None: test `is not None` first"
   | TAny | TType _ when dynamic_now () ->
-    method_by_name fs loc b attr args kws
+    if b.ty = TAny && Dynamic.is_stored attr then stored_call fs loc b attr args kws else method_by_name fs loc b attr args kws
   | TAny -> any_use loc ("calling its method " ^ attr)
   | TUnion ts when not (List.mem TNone (union_left given ts)) -> union_method fs loc f given b ts attr args kws
   | t -> error loc "%s has no method %s" (ty_name t) attr
+
+(* Whether o.attr of an object of [c] is looked up as it runs, though the class has the method: where dynamic code of the
+   program stores that name (Dynamic.stored), the object, or a class below, may have another value for it *)
+and stored_over fs (b : expr) (c : cls) attr =
+  dynamic_now () && Dynamic.is_stored attr
+  && (match find_method c attr with Some m -> not (is_property m) || Dynamic.is_class_stored attr | None -> false)
+  && unboxable b.ty = None && not (is_class_object fs b)
+
+(* Whether [c] has a method of the name of a field of a base's: which of the two an object has is asked as it runs *)
+and method_over_field (c : cls) attr =
+  let rec go (c : cls) =
+    if List.exists (fun (f : field) -> f.fname = attr) (generic_of c).fields then false
+    else List.exists (fun (m : meth) -> m.mname = attr) (generic_of c).methods || (match c.base with Some b -> go b | None -> false) in
+  dynamic_now () && Dynamic.is_stored attr && go c
+
+(* a class given for `self`: C of C.m(), cls of a class method *)
+and is_class_object _fs (b : expr) = match b.e with
+  | Call (Builtin { bk = ClassObject _; _ }, _, _) -> true
+  | Self -> (match fctx.binding with Class _ -> true | _ -> false)
+  | Local v -> (match fctx.binding with Class (Some n) -> v.vname = n | _ -> false)
+  | _ -> false
+
+(* Typed code's call of a method of a class of dynamic code, whose name that code stores: checked as the method's own call,
+   looked up as it runs, and the result taken for the method's type (or CPython would go on with a value of another) *)
+and typed_stored_call fs loc f (b : expr) (c : cls) attr args kws =
+  let own = object_method_call fs loc f b c attr args kws in
+  match own.e with
+  | _ when is_class_object fs b || for_dynamic (fun () -> unboxable b.ty <> None) -> own
+  | Call (Method m, o :: xs, _) when m.mname = attr && List.length xs = List.length args && kws = []
+                                     && for_dynamic (fun () -> dyn_boxable xs) && (own.ty = TNone || own.ty = TAny || unboxable own.ty = None) ->
+    for_dynamic (fun () ->
+        let x = dyn ("callmethod:" ^ attr) TAny loc (to_any loc o :: List.map (fun (x : expr) -> to_any x.loc x) xs) in
+        if own.ty = TNone || own.ty = TAny then x else dyn_to loc ~target:own.ty x)
+  | Call (Method _, _, _) when not (Stdmods.is_std_module c.cmod) && not !Dynamic.late_names ->
+    error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be called this way from typed code yet (give every argument, by position)" c.cname attr
+  | _ -> own
+
+(* The call of such a method: CPython has looked it up before the arguments run, which may store another *)
+and stored_call fs loc (b : expr) attr args kws =
+  let rec quiet (a : A.expr) = match a.desc with
+    | A.Name _ | A.Constant _ | A.Lambda _ -> true
+    | A.Tuple xs | A.List xs -> List.for_all quiet xs
+    | A.UnaryOp (_, { desc = A.Constant _; _ }) -> true
+    | _ -> false in
+  if List.for_all quiet args && List.for_all (fun (k : A.keyword) -> quiet k.value) kws then method_by_name fs loc b attr args kws
+  else
+    let k = Hashtbl.length fs.vars in
+    let f = new_var (Hidden.attribute_of k) TAny in
+    Hashtbl.replace fs.vars f.vname f;
+    let held = mk_stmt (Assign (f, dyn ("getattr:" ^ attr) TAny loc [ b ])) loc in
+    let call = call_of_any fs loc (mk (Local f) TAny loc) args kws in
+    let r = new_var (Hidden.attribute_value k) TAny in
+    Hashtbl.replace fs.vars r.vname r;
+    mk (Comp ([ held; mk_stmt (Assign (r, call)) loc ], r)) TAny loc
 
 (* b.attr(...) of an Any in dynamic code: the method found by its name as it runs *)
 and method_by_name fs loc (b : expr) attr args kws =
@@ -7775,6 +7859,7 @@ and super_call ?(read = false) fs loc attr args kws =
   let b = match c.base with
     | Some b when not b.cbuiltin -> b
     | _ -> error loc "%s has no base class with a method %s (CPython raises AttributeError)" c.cname attr in
+  Option.iter (fun (k : cls) -> error loc "super().%s of what %s has as a class attribute is not supported yet" attr k.cname) (attr_over_method b attr);
   match find_method b attr with
   | None -> error loc "the base classes of %s have no method %s (CPython raises AttributeError)" c.cname attr
   | Some m when m.mhost <> None && is_property m -> error loc "super().%s of a host class's property is not supported yet" attr
@@ -7871,6 +7956,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
     method_by_name fs loc (to_any loc b) attr args kws
   (* self.B(...) of a class defined inside the class (a class attribute of dynamic code) *)
   | None when dynamic_now () && inner_attr fs c attr -> method_by_name fs loc (to_any loc b) attr args kws
+  | None when dynamic_now () && find_field c attr = None && class_attr_owner fs c attr <> None -> stored_call fs loc (to_any loc b) attr args kws
   | None when is_namedtuple c && attr = "_replace" -> nt_replace fs loc b c args kws
   | None when is_typeddict c && attr = "get" -> td_get fs loc b c args kws
   | None when is_typeddict c -> error loc "a TypedDict's %s() is not supported yet (d[k], d.get(k), `k in d`, len(d) and del d[k] are)" attr
@@ -8100,7 +8186,8 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
       (* a method of dict's that the class leaves to the dict it holds (get, keys, items...) *)
       method_call fs loc f (dunder_of fs loc b c "_dict" [] ~order:[ 0 ]) attr args kws
     (* a method the class lacks: a class below it may have it, or it is CPython's AttributeError *)
-    | _ when mixed_now () && unboxable b.ty = None -> dyn_method_call fs loc b attr args kws
+    | _ when mixed_now () && unboxable b.ty = None ->
+      if Dynamic.is_stored attr then stored_call fs loc b attr args kws else dyn_method_call fs loc b attr args kws
     | _ -> of_inner_class loc c attr; error loc "%s has no method %s" c.cname attr)
 
 (* o.x of an attribute of the class that objects are given one of too: the object's where it is set,
@@ -11397,6 +11484,8 @@ and dyn_class_target fs (t : A.expr) =
     match global_of fs m with
     | Some (GClass c) -> (
       match class_attr_owner fs c f with
+      | Some _ when class_attr_owner fs c (Dynamic.special_attr f) <> None ->
+        error t.loc "%s.%s, a special method given as a class attribute, set again is not supported yet" c.cname f
       | Some n -> (match Hashtbl.find_opt fs.menv.globals n with Some (GVar v) -> Some v | _ -> None)
       | None -> None)
     | _ -> None)
