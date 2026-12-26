@@ -40,6 +40,7 @@ PINNED = ROOT / "tests" / "escape_forms.txt"
 NO_OBJECT = {
     "arith": "numbers and text: a class's operator is a call, a value's an operator",
     "neg": "numbers, as arith", "aug_local": "numbers and text: an object's += is a call and an assignment",
+    "operator": "no longer made: an operator of a class held by value is its method's call",
     "chain": "numbers, text and containers: one of objects is dynamic code's, its comparisons two at a time",
     "to_float": "an int", "widen": "an int of a fixed width",
     "not": "a bool: an object is tested by a truth, or by its __bool__'s call", "and": "bools, as not", "or": "bools, as not",
