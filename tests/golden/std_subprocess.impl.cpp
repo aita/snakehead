@@ -893,10 +893,8 @@ void files()
         err = values_1.second;  SNK_KEEP(err); SNK_DROP(values_1);
         // L76: print(out, err, q.returncode, q)
         Optional<Int> print_arg2 = q->returncode;  SNK_KEEP(print_arg2);
-        py::print_with(" ", " ", out_, err, std_subprocess::union_text_(print_arg2));
+        py::print(out_, err, std_subprocess::union_text_(print_arg2), py::text_of(q));
                 SNK_DROP(print_arg2); SNK_CHECK_GC(76);
-        str print_text3 = q->str_();  SNK_CHECK(76);
-        py::print(print_text3);  SNK_CHECK_GC(76);
     } SNK_END_WITH  SNK_PASS();
     bytes big = py::bytes_literal<"0123456789abcdef">() * 40000;  SNK_KEEP(big); SNK_GC();
     // L79: with Popen([SH, "-c", "cat; cat /dev/null >&2"], stdin=PIPE, stdout=PIPE, stderr=PIPE)
@@ -1227,15 +1225,13 @@ void ends()
 void errors()
 {
     SNK_DEF("errors", 119, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (list<str>) args,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (list<str>) args, (str) print_arg0,
             (
             std::variant<::snk::subprocess::CompletedProcess<bytes>*,
             ::snk::subprocess::CompletedProcess<str>*>) run_2, (str) print_arg0_2,
-            (str) print_text1_2,
             (
             std::variant<::snk::subprocess::CompletedProcess<bytes>*,
             ::snk::subprocess::CompletedProcess<str>*>) run_3, (str) print_arg0_3,
-            (str) print_text1_3,
             (
             std::variant<::snk::subprocess::CompletedProcess<bytes>*,
             ::snk::subprocess::CompletedProcess<str>*>) run_4, (str) tmp_1,
@@ -1286,10 +1282,9 @@ void errors()
                         "CompletedProcess|CompletedProcess");  SNK_CHECK(122);
             } SNK_EXCEPT(OSError, e) {
                 // L124: print(type(e).__name__, e)
-                str print_arg0 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(124);
-                str print_text1 = py::exception_own_str(e);  SNK_CHECK(124);
-                py::print(print_text1);  SNK_CHECK(124);
+                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::own_text_of_exception(e));
+                        SNK_DROP(print_arg0); SNK_CHECK(124);
             } SNK_END_TRY
         }
     }
@@ -1320,9 +1315,8 @@ void errors()
     } SNK_EXCEPT(OSError, e) {
         // L128: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(128);
-        str print_text1_2 = py::exception_own_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(128);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(128);
+        py::print(print_arg0_2, py::own_text_of_exception(e));
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(128);
     } SNK_END_TRY
     SNK_TRY {
         // L130: subprocess.run(["true"], process_group=999_999)
@@ -1351,9 +1345,8 @@ void errors()
     } SNK_EXCEPT(OSError, e) {
         // L132: print(type(e).__name__, e)
         str print_arg0_3 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_3); SNK_GC();
-        py::print_with(" ", " ", print_arg0_3);  SNK_DROP(print_arg0_3); SNK_CHECK_GC(132);
-        str print_text1_3 = py::exception_own_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(132);
-        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(132);
+        py::print(print_arg0_3, py::own_text_of_exception(e));
+                SNK_DROP(print_arg0_3); SNK_CHECK_GC(132);
     } SNK_END_TRY
     SNK_TRY {
         // L134: subprocess.run(["a\0b"])

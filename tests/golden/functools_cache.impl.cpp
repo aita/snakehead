@@ -567,10 +567,7 @@ void snk_h_top()
                 double cached_bad_1 = functools_cache::snk_h_cached_bad(2, f_1);  SNK_CHECK(62);
                 py::print(cached_bad_1);
             } SNK_EXCEPT(ValueError, e) {
-                // L64: print("ValueError", e)
-                py::print_with(" ", " ", "ValueError");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(64);
-                py::print(print_text1);  SNK_CHECK(64);
+                py::print("ValueError", py::text_of_exception(e));  SNK_CHECK(64);
             } SNK_END_TRY
         }
     }

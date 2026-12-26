@@ -59,7 +59,7 @@ void snk_h_top()
     dict_repr_changes::di = py::stored_global<dict<Int, K*>>(
             dict<Int, K*>{{1, py::init(py::make<K>(), 1)}, {2, py::init(py::make<K>(), 2)},
             {3, py::init(py::make<K>(), 3)}});
-            SNK_ROOTS((str) value_1, (str) value_2, (str) tmp_1);
+            SNK_ROOTS((str) value_1, (str) value_2, (str) held27, (list<dict<str, K*>>) held27_2);
     py::print(dict_repr_changes::ds);  SNK_CHECK_GC(23);
     py::print(dict_repr_changes::di);  SNK_CHECK_GC(24);
     // L25: print(f"{ds} {di!r}")
@@ -70,9 +70,10 @@ void snk_h_top()
     dict_repr_changes::ds = py::stored_global<dict<str, K*>>(
             dict<str, K*>{{"a", py::init(py::make<K>(), 2)}, {"c", py::init(py::make<K>(), 4)}});
     // L27: print(str(ds), [ds])
-    str tmp_1 = str(repr_text(dict_repr_changes::ds));  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    py::print(tmp_1, list<dict<str, K*>>{dict_repr_changes::ds});
-            SNK_DROP(tmp_1); SNK_CHECK_GC(27);
+    str held27 = str(repr_text(dict_repr_changes::ds));  SNK_KEEP(held27); SNK_CHECK_GC(27);
+    list<dict<str, K*>> held27_2{dict_repr_changes::ds};  SNK_KEEP(held27_2);
+    py::print_with(" ", " ", held27);  SNK_DROP(held27); SNK_CHECK_GC(27);
+    py::print_with(" ", "\n", held27_2);  SNK_DROP(held27_2); SNK_CHECK_GC(27);
 }
 
 // The module's initialisation (dict_repr_changes.py's top): it runs once, at the first import of

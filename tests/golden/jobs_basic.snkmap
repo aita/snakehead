@@ -76,8 +76,8 @@ l 307 308
 309 92 try:
 310 93 ex.submit(collatz, 6, LIMIT)
 l 310 313
-315 95 print("after shutdown:", err)
-l 314 318
-319 96 kept: Future[int] = f
-320 97 print(kept.done())
-f 214 321 61 main
+314 95 print("after shutdown:", err)
+l 314 315
+316 96 kept: Future[int] = f
+317 97 print(kept.done())
+f 214 318 61 main

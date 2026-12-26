@@ -116,10 +116,7 @@ void main()
                     py::print(snk_u, snk_u_1, tmp_10);  SNK_DROP(snk_u_1); SNK_CHECK(29);
                 }
             } SNK_EXCEPT(ValueError, e) {
-                // L31: print(k, e)
-                py::print_with(" ", " ", k);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(31);
-                py::print(print_text1);  SNK_CHECK(31);
+                py::print(k, py::text_of_exception(e));  SNK_CHECK(31);
             } SNK_END_TRY
         }
     }

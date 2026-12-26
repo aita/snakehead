@@ -125,8 +125,8 @@ l 565 566
 599 118 try:
 601 119 print(len(Neg()))
 l 600 604
-606 121 print("ValueError", err)
-l 605 609
-f 279 610 90 main
-613 124 main()
-f 614 618 1 <module>
+605 121 print("ValueError", err)
+l 605 606
+f 279 607 90 main
+610 124 main()
+f 611 615 1 <module>

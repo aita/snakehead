@@ -62,7 +62,7 @@ SNK_SMALL str Own::snk_u_ZuZutrunc_Zu()
 // L35: def show(f, v):
 void show(Any f, Any v)
 {
-    SNK_DEF("show", 35, void);  SNK_ROOTS(f, v, (Any) tmp_1, (str) print_arg0, (str) print_text1);
+    SNK_DEF("show", 35, void);  SNK_ROOTS(f, v, (Any) tmp_1, (str) print_arg0);
 
     SNK_TRY {
         // L37: print(f(v))
@@ -71,9 +71,7 @@ void show(Any f, Any v)
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError, OverflowError), e) {
         // L39: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(39);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(39);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(39);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(39);
     } SNK_END_TRY
 }
 

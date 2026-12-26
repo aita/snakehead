@@ -72,9 +72,9 @@ SNK_SMALL Any f(Any o)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (Any) f_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-            (str) tmp_5, (str) tmp_6, (str) print_text1, (Q*) q_1, (Any) tmp_8, (Any) tmp_9,
-            (Any) f_2, (Any) tmp_10, (Any) tmp_11, (str) tmp_12);
+    SNK_ROOTS((py::stack<P>) p_obj, (Any) f_1, (Any) tmp_1, (Any) held23, (Any) held23_2,
+            (Any) tmp_2, (str) tmp_3, (str) tmp_4, (Q*) q_1, (Any) held49, (Any) held49_2,
+            (Any) held49_3, (Any) held50, (Any) held50_2, (str) tmp_6);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     static constinit const py::dyn::Site site_double_1{"double"};
@@ -96,22 +96,23 @@ void snk_h_top()
             {dynamic_properties::p, py::box(str("double"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     py::print(tmp_1);  SNK_CHECK_GC(22);
     // L23: print(hasattr(p, "double"), hasattr(p, "bad"))
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {dynamic_properties::p, py::box(str("double"))});  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {dynamic_properties::p, py::box(str("bad"))});  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    py::print(tmp_2, tmp_3);  SNK_CHECK_GC(23);
+    Any held23 = py::dyn::run(py::dyn::Op(49), "hasattr",
+            {dynamic_properties::p, py::box(str("double"))});  SNK_KEEP(held23); SNK_CHECK_GC(23);
+    Any held23_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
+            {dynamic_properties::p, py::box(str("bad"))});  SNK_KEEP(held23_2); SNK_CHECK_GC(23);
+    py::print_with(" ", " ", held23);  SNK_CHECK_GC(23);
+    py::print_with(" ", "\n", held23_2);  SNK_CHECK_GC(23);
     // L24: print(getattr(p, "bad", "dflt"))
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr",
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "getattr",
             {dynamic_properties::p, py::box(str("bad")), py::box(str("dflt"))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
-    py::print(tmp_4);  SNK_CHECK_GC(24);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
+    py::print(tmp_2);  SNK_CHECK_GC(24);
     SNK_TRY {
         py::dyn::setattr(site_double_1, dynamic_properties::p, py::box(Int(5)));  SNK_CHECK_GC(26);
     } SNK_EXCEPT(AttributeError, e) {
         // L28: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(28);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(28);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(28);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::run(py::dyn::Op(49), "setattr",
@@ -119,44 +120,45 @@ void snk_h_top()
                 SNK_CHECK_GC(30);
     } SNK_EXCEPT(AttributeError, e) {
         // L32: print(e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(32);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(32);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(32);
+        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(32);
     } SNK_END_TRY
     SNK_TRY {
         // L34: print(p.bad)
-        Any tmp_7 = py::dyn::getattr(site_bad_1, dynamic_properties::p);  SNK_CHECK(34);
-        py::print(tmp_7);  SNK_CHECK_GC(34);
+        Any tmp_5 = py::dyn::getattr(site_bad_1, dynamic_properties::p);  SNK_CHECK(34);
+        py::print(tmp_5);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(AttributeError, e) {
-        // L36: print("caught", e)
-        py::print_with(" ", " ", "caught");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(36);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(36);
+        py::print("caught", py::text_of_exception(e));  SNK_CHECK_GC(36);
     } SNK_END_TRY
 
     // L48: q = Q(5)
     Q* q_1 = py::init(py::make<Q>(), 5);  SNK_KEEP(q_1); SNK_CHECK(48);
     dynamic_properties::q = py::stored_global<Any>(py::box(q_1));  SNK_GC();
     // L49: print(q.double, q.triple, f(q))
-    Any tmp_8 = py::dyn::getattr(site_double_2, dynamic_properties::q);
-            SNK_KEEP(tmp_8); SNK_CHECK(49);
-    Any tmp_9 = py::dyn::getattr(site_triple_1, dynamic_properties::q);
-            SNK_KEEP(tmp_9); SNK_CHECK(49);
-    Any f_2 = dynamic_properties::f(dynamic_properties::q);  SNK_KEEP(f_2); SNK_CHECK(49);
-    py::print(tmp_8, tmp_9, f_2);  SNK_CHECK_GC(49);
+    Any held49 = py::dyn::getattr(site_double_2, dynamic_properties::q);
+            SNK_KEEP(held49); SNK_CHECK(49);
+    Any held49_2 = py::dyn::getattr(site_triple_1, dynamic_properties::q);
+            SNK_KEEP(held49_2); SNK_CHECK(49);
+    Any held49_3 = dynamic_properties::f(dynamic_properties::q);  SNK_KEEP(held49_3); SNK_CHECK(49);
+    py::print_with(" ", " ", held49);  SNK_CHECK_GC(49);
+    py::print_with(" ", " ", held49_2);  SNK_CHECK_GC(49);
+    py::print_with(" ", "\n", held49_3);  SNK_CHECK_GC(49);
     // L50: print(hasattr(q, "double"), getattr(q, "triple"))
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {dynamic_properties::q, py::box(str("double"))});  SNK_KEEP(tmp_10); SNK_CHECK_GC(50);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "getattr",
+    Any held50 = py::dyn::run(py::dyn::Op(49), "hasattr",
+            {dynamic_properties::q, py::box(str("double"))});  SNK_KEEP(held50); SNK_CHECK_GC(50);
+    Any held50_2 = py::dyn::run(py::dyn::Op(49), "getattr",
             {dynamic_properties::q, py::box(str("triple"))});
-            SNK_KEEP(tmp_11); SNK_DROP(f_1, f_2, q_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_8);
-            SNK_DROP(tmp_9); SNK_CHECK_GC(50);
-    py::print(tmp_10, tmp_11);  SNK_DROP(tmp_10, tmp_11); SNK_CHECK_GC(50);
+            SNK_KEEP(held50_2);
+            SNK_DROP(f_1, q_1, held23_2, held23, held49_2, held49_3, held49, tmp_1);
+            SNK_DROP(tmp_2); SNK_CHECK_GC(50);
+    py::print_with(" ", " ", held50);  SNK_DROP(held50); SNK_CHECK_GC(50);
+    py::print_with(" ", "\n", held50_2);  SNK_DROP(held50_2); SNK_CHECK_GC(50);
     SNK_TRY {
         py::dyn::setattr(site_double_3, dynamic_properties::q, py::box(Int(1)));  SNK_CHECK_GC(52);
     } SNK_EXCEPT(AttributeError, e) {
         // L54: print(e)
-        str tmp_12 = py::exception_str(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(54);
-        py::print(tmp_12);  SNK_DROP(tmp_12); SNK_CHECK_GC(54);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(54);
+        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(54);
     } SNK_END_TRY
 }
 

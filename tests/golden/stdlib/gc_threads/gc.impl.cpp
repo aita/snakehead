@@ -12,8 +12,8 @@
 //         disable()
 // all that the program lets go of stays, cycle or not, until enable() or a collect() (the compiler
 //         warns).
-// Not here: freeze, unfreeze, get_count, the thresholds, get_objects and the rest, which say how
-//         CPython's
+// freeze() collects first, and get_freeze_count() counts the collector's objects, not CPython's.
+//         Not here: get_count, the thresholds, get_objects and the rest, which say how CPython's
 // own collector works.
 module;
 
@@ -52,39 +52,39 @@ SNK_SMALL bool _held()
 
 namespace snk::gc {
 
-// L30: def enable() -> None:
+// L42: def enable() -> None:
 // Automatic collections go on.
 SNK_SMALL void enable()
 {
     py::heap::hold(false);
 }
 
-// L35: def disable() -> None:
+// L47: def disable() -> None:
 // No automatic collection is made, in any thread of the program, until enable().
 SNK_SMALL void disable()
 {
     py::heap::hold(true);
 }
 
-// L40: def isenabled() -> bool:
+// L52: def isenabled() -> bool:
 // Whether automatic collections are made.
 SNK_SMALL bool isenabled()
 {
     return !py::heap::held();
 }
 
-// L45: def collect(generation: int = 2) -> None:
+// L57: def collect(generation: int = 2) -> None:
 // A whole collection, whichever generation is named: the collector has none.
 void collect(Int generation)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), generation);
 
     if (generation < 0 || generation > 2) {
-        // L48: raise ValueError("invalid generation")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("invalid generation"))), 48);
+        // L60: raise ValueError("invalid generation")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("invalid generation"))), 60);
     }
             SNK_DROP(generation);
-    py::heap::collect();  SNK_CHECK(49);
+    py::heap::collect();  SNK_CHECK(61);
 }
 
 }  // namespace snk::gc

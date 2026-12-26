@@ -326,10 +326,7 @@ void ZstdCompressor::set_pledged_input_size(Optional<Int> size)
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, size);
 
     if (size != none && (*size < 0 ||
-            *size >=
-            (
-            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {1073741822u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }()))) {
+            py::rshift(py::own::add<1>(py::rshift(*size, Int(1)), Int(1)), Int(63)) > 0)) {
         // L529: raise ValueError("size argument should be a positive int less than
         //         18446744073709551614")
         SNK_RAISE(py::exception_with<ValueError>(

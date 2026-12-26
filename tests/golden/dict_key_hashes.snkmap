@@ -53,12 +53,12 @@ f 61 67 30 counts
 161 64 try:
 162 65 f[Key(i)] = i
 l 162 163
-165 67 print(i, err)
-l 164 168
-171 68 LOG.fail_at = -1
-173 69 print(len(f), [q.n for q in f])
-f 71 180 36 main
-183 12 LOG = Log()
-189 72 main()
-f 184 190 1 <module>
-194 12 LOG = Log()
+164 67 print(i, err)
+l 164 165
+168 68 LOG.fail_at = -1
+170 69 print(len(f), [q.n for q in f])
+f 71 177 36 main
+180 12 LOG = Log()
+186 72 main()
+f 181 187 1 <module>
+191 12 LOG = Log()

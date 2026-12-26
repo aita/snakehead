@@ -85,8 +85,8 @@ SNK_SMALL double Square::diagonal()
 void call0(Shape* s, str name)
 {
     SNK_DEF("call0", 37, void);
-    SNK_ROOTS(s, name, (fn<Int()>) rmeth_value, (Shape*) rmeth_obj, (str) rmeth_name, (fn<Int()>) m,
-            (str) print_text1, (str) print_text1_2);
+    SNK_ROOTS(s, name, (fn<Int()>) rmeth_value, (Shape*) rmeth_obj, (str) rmeth_name,
+            (fn<Int()>) m);
 
     SNK_TRY {
         fn<Int()> rmeth_value;  SNK_KEEP(rmeth_value);
@@ -135,15 +135,9 @@ void call0(Shape* s, str name)
         fn<Int()> m = rmeth_value;  SNK_KEEP(m); SNK_DROP(rmeth_value);
         py::print(name, m());  SNK_DROP(m); SNK_CHECK_GC(40);
     } SNK_EXCEPT(AttributeError, e) {
-        // L42: print("AttributeError:", e)
-        py::print_with(" ", " ", "AttributeError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(42);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(42);
+        py::print("AttributeError:", py::text_of_exception(e));  SNK_CHECK_GC(42);
     } SNK_EXCEPT(TypeError, e) {
-        // L44: print("TypeError:", e)
-        py::print_with(" ", " ", "TypeError:");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(44);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(44);
+        py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 
@@ -162,13 +156,12 @@ void main()
                     (fn<str(str, Int)>) rmeth_value_2, (Shape*) rmeth_obj_2, (str) rmeth_name_2,
                     (fn<str(str, Int)>) d, (str) result_1, (py::shadow::ErasedWide) held,
                     (str) name, (fn<double()>) rmeth_value_3, (Shape*) rmeth_obj_3,
-                    (str) rmeth_name_3, (fn<double()>) g, (str) print_text1,
-                    (fn<double()>) rmeth_value_4, (Shape*) rmeth_obj_4, (str) rmeth_name_4,
-                    (str) print_text1_2, (fn<void()>) rmeth_value_5, (Shape*) rmeth_obj_5,
-                    (str) rmeth_name_5, (fn<void()>) r, (fn<Int(Int)>) rmeth_value_6,
-                    (Shape*) rmeth_obj_6, (str) rmeth_name_6, (fn<Int(Int)>) h,
-                    (fn<Int()>) rmeth_value_7, (Shape*) rmeth_obj_7, (str) rmeth_name_7,
-                    (str) print_text1_3, (list<fn<Int()>>) comp, (py::shadow::ErasedWide) held_2,
+                    (str) rmeth_name_3, (fn<double()>) g, (fn<double()>) rmeth_value_4,
+                    (Shape*) rmeth_obj_4, (str) rmeth_name_4, (fn<void()>) rmeth_value_5,
+                    (Shape*) rmeth_obj_5, (str) rmeth_name_5, (fn<void()>) r,
+                    (fn<Int(Int)>) rmeth_value_6, (Shape*) rmeth_obj_6, (str) rmeth_name_6,
+                    (fn<Int(Int)>) h, (fn<Int()>) rmeth_value_7, (Shape*) rmeth_obj_7,
+                    (str) rmeth_name_7, (list<fn<Int()>>) comp, (py::shadow::ErasedWide) held_2,
                     (str) n, (fn<Int()>) rmeth_value_8, (Shape*) rmeth_obj_8, (str) rmeth_name_8,
                     (list<fn<Int()>>) ms);
     if (rmeth_name == "area") {
@@ -317,10 +310,7 @@ void main()
         double result_2 = g();  SNK_DROP(g); SNK_CHECK_GC(57);
         py::print(result_2);  SNK_GC();
     } SNK_EXCEPT(TypeError, e) {
-        // L59: print("TypeError:", e)
-        py::print_with(" ", " ", "TypeError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(59);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(59);
+        py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(59);
     } SNK_END_TRY
     SNK_TRY {
         fn<double()> rmeth_value_4;  SNK_KEEP(rmeth_value_4);
@@ -377,10 +367,7 @@ void main()
         }
                 SNK_DROP(rmeth_name_4, rmeth_obj_4, rmeth_value_4);
     } SNK_EXCEPT(AttributeError, e) {
-        // L63: print("AttributeError:", e)
-        py::print_with(" ", " ", "AttributeError:");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(63);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(63);
+        py::print("AttributeError:", py::text_of_exception(e));  SNK_CHECK_GC(63);
     } SNK_END_TRY
     fn<void()> rmeth_value_5;  SNK_KEEP(rmeth_value_5);
     // L64: r = reflect.method(s, "reset", None)
@@ -521,10 +508,7 @@ void main()
         }
                 SNK_DROP(rmeth_name_7, rmeth_obj_7, rmeth_value_7);
     } SNK_EXCEPT(TypeError, e) {
-        // L72: print("TypeError:", e)
-        py::print_with(" ", " ", "TypeError:");  SNK_GC();
-        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(72);
-        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(72);
+        py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(72);
     } SNK_END_TRY
     list<fn<Int()>> comp;  SNK_KEEP(comp);
     {

@@ -280,10 +280,7 @@ void instances()
                 double scaled_3 = opt_simplify::scaled<double>(0.5, n);  SNK_CHECK(98);
                 py::print(scaled_3);
             } SNK_EXCEPT(OverflowError, e) {
-                // L100: print("OverflowError", e)
-                py::print_with(" ", " ", "OverflowError");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(100);
-                py::print(print_text1);  SNK_CHECK(100);
+                py::print("OverflowError", py::text_of_exception(e));  SNK_CHECK(100);
             } SNK_END_TRY
         }
     }

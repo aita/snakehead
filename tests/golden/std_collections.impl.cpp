@@ -191,7 +191,8 @@ void snk_h_top()
             (::snk::collections::deque<Int>*) print_arg0_6, (Iterator<str>*) _iter_2,
             (::snk::collections::deque<str>*) print_arg1_6, (list<str>) comp, (str) elt_2,
             (Iterator<str>*) generator_2, (::snk::collections::deque<str>*) print_arg2_2,
-            (Iterator<str>*) _reversed_1, (::snk::collections::deque<str>*) print_arg3_2);
+            (Iterator<str>*) _reversed_1, (::snk::collections::deque<str>*) print_arg3_2,
+            (str) print_text2);
 
     py::stack<::snk::collections::deque<std::pair<Int, str>>> deque_obj;  SNK_KEEP(deque_obj);
     py::stack<::snk::collections::deque<Int>> deque_obj_1;  SNK_KEEP(deque_obj_1);
@@ -428,10 +429,10 @@ void snk_h_top()
     py::print_with(" ", " ", print_text0_6);  SNK_CHECK_GC(74);
     str print_text1 = print_arg1_6->str_();  SNK_DROP(print_arg1_6); SNK_CHECK(74);
     py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(74);
-    str print_text2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(74);
-    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(74);
-    str print_text3 = print_arg3_2->str_();  SNK_DROP(print_arg3_2); SNK_CHECK(74);
-    py::print(print_text3);  SNK_CHECK_GC(74);
+    str print_text2 = print_arg2_2->str_();
+            SNK_KEEP(print_text2); SNK_DROP(print_arg2_2); SNK_CHECK(74);
+    py::print(print_text2, py::text_of(print_arg3_2));
+            SNK_DROP(print_arg3_2, print_text2); SNK_CHECK_GC(74);
 }
 
 // The module's initialisation (std_collections.py's top): it runs once, at the first import of the

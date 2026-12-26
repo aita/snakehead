@@ -69,56 +69,34 @@ l 451 457
 f 428 459 34 <lambda>
 462 0 
 473 18 xs = [1, 2]
-481 20 tried(lambda: sum(stop(x) for x in xs)),
-g 484
-485 20 tried(lambda: sum(stop(x) for x in xs)),
-487 21 tried(lambda: list(stop(x) for x in xs)),
+487 19 print(
 g 490
-491 21 tried(lambda: list(stop(x) for x in xs)),
-493 22 tried(lambda: set(stop(x) for x in xs)),
-g 496
-497 22 tried(lambda: set(stop(x) for x in xs)),
-499 23 tried(lambda: tuple(stop(x) for x in xs)),
+491 19 print(
 g 502
-503 23 tried(lambda: tuple(stop(x) for x in xs)),
-505 19 print(
-506 20 tried(lambda: sum(stop(x) for x in xs)),
-507 21 tried(lambda: list(stop(x) for x in xs)),
-508 22 tried(lambda: set(stop(x) for x in xs)),
-509 23 tried(lambda: tuple(stop(x) for x in xs)),
-516 26 tried(lambda: sorted(stop(x) for x in xs)),
-g 519
-520 26 tried(lambda: sorted(stop(x) for x in xs)),
-522 27 tried(lambda: min(stop(x) for x in xs)),
-g 525
-526 27 tried(lambda: min(stop(x) for x in xs)),
-528 28 tried(lambda: any(stop(x) for x in xs)),
-g 531
-532 28 tried(lambda: any(stop(x) for x in xs)),
-534 29 tried(lambda: all(stop(x) for x in xs)),
-g 537
-538 29 tried(lambda: all(stop(x) for x in xs)),
-540 25 print(
-541 26 tried(lambda: sorted(stop(x) for x in xs)),
-542 27 tried(lambda: min(stop(x) for x in xs)),
-543 28 tried(lambda: any(stop(x) for x in xs)),
-544 29 tried(lambda: all(stop(x) for x in xs)),
-551 32 tried(lambda: max(stop(x) for x in xs)),
-g 554
-555 32 tried(lambda: max(stop(x) for x in xs)),
-557 33 tried(lambda: [stop(x) for x in xs]),
+503 19 print(
+g 514
+515 19 print(
+g 526
+527 19 print(
+545 25 print(
+g 548
+549 25 print(
 g 560
-561 33 tried(lambda: [stop(x) for x in xs]),
-563 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
-g 566
-567 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
-569 35 sum(x for x in xs),
-l 572 582
-l 583 589
-594 31 print(
-595 32 tried(lambda: max(stop(x) for x in xs)),
-596 33 tried(lambda: [stop(x) for x in xs]),
-597 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
-598 35 sum(x for x in xs),
-f 463 599 1 <module>
-603 0 
+561 25 print(
+g 572
+573 25 print(
+g 584
+585 25 print(
+603 31 print(
+g 606
+607 31 print(
+g 618
+619 31 print(
+g 630
+631 31 print(
+639 35 sum(x for x in xs),
+l 642 652
+l 653 659
+660 31 print(
+f 463 669 1 <module>
+673 0 

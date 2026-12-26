@@ -129,8 +129,8 @@ void main()
                     (py::shadow::ErasedWide) held, (str) t, (Any) h, (Int) snk_u_3, (Any) tmp_14,
                     (py::shadow::ErasedWide) held_2, (str) counted39_16,
                     (py::shadow::ErasedWide) held_3, (Any) tmp_18, (Any) tmp_19, (Any) snk_u_4,
-                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Int) tmp_24,
-                    (Any) tmp_25, (Any) tmp_28, (Any) tmp_29, (Any) tmp_31, (Any) tmp_32,
+                    (Any) tmp_20, (Any) held43, (Any) tmp_21, (Any) held43_2, (Int) held43_3,
+                    (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_26, (Any) tmp_27,
                     (::snk::io::TextIOWrapper*) _sys_stdout_1);
     Any first = py::dyn::run(py::dyn::Op(49), "hash", {py::box(s)});
             SNK_KEEP(first); SNK_CHECK_GC(30);
@@ -212,35 +212,39 @@ void main()
     Any tmp_20 = py::box(py::init(py::make<Same>(), "two"));  SNK_KEEP(tmp_20); SNK_CHECK_GC(42);
     py::dyn::setitem(d, tmp_20, snk_u_4);  SNK_CHECK(42);
     // L43: print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
-    Any tmp_21 = py::dyn::getitem(d, py::box(str("two")));  SNK_KEEP(tmp_21); SNK_CHECK_GC(43);
-    Any tmp_22 = py::box(py::init(py::make<Same>(), "one"));  SNK_KEEP(tmp_22); SNK_CHECK_GC(43);
-    Any tmp_23 = py::dyn::getitem(d, tmp_22);  SNK_KEEP(tmp_23); SNK_CHECK(43);
-    Int tmp_24 = py::dyn::len(d);  SNK_KEEP(tmp_24); SNK_CHECK(43);
-    Any tmp_25 = py::box(py::init(py::make<Same>(), "naïve"));  SNK_KEEP(tmp_25); SNK_CHECK_GC(43);
-    bool tmp_26 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_25, d}));
+    Any held43 = py::dyn::getitem(d, py::box(str("two")));  SNK_KEEP(held43); SNK_CHECK_GC(43);
+    // L43: print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
+    Any tmp_21 = py::box(py::init(py::make<Same>(), "one"));  SNK_KEEP(tmp_21); SNK_CHECK_GC(43);
+    Any held43_2 = py::dyn::getitem(d, tmp_21);  SNK_KEEP(held43_2); SNK_CHECK(43);
+    Int held43_3 = py::dyn::len(d);  SNK_KEEP(held43_3); SNK_CHECK(43);
+    // L43: print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
+    Any tmp_22 = py::box(py::init(py::make<Same>(), "naïve"));  SNK_KEEP(tmp_22); SNK_CHECK_GC(43);
+    bool held43_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_22, d}));
             SNK_CHECK_GC(43);
-    bool tmp_27 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("tw") + str("o")), d}));
+    bool held43_5 = py::dyn::as_bool(
+            py::dyn::run(py::dyn::Op(19), "", {py::box(str("tw") + str("o")), d}));
             SNK_CHECK_GC(43);
-    py::print(tmp_21, tmp_23, tmp_24, tmp_26, tmp_27);  SNK_CHECK_GC(43);
+    py::print_with(" ", " ", held43);  SNK_CHECK_GC(43);
+    py::print_with(" ", "\n", held43_2, held43_3, held43_4, held43_5);  SNK_CHECK_GC(43);
     // L44: print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" +
     //         "b"]))
-    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(str("b")), py::box(str("a")), py::box(str("c"))});
-            SNK_KEEP(tmp_28); SNK_CHECK_GC(44);
-    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "set", {py::box(str("cab"))});
-            SNK_KEEP(tmp_29); SNK_CHECK_GC(44);
-    bool tmp_30 = py::dyn::eq(tmp_28, tmp_29);  SNK_CHECK(44);
-    Any tmp_31 = py::dyn::run(py::dyn::Op(49), "frozenset",
+            SNK_KEEP(tmp_23); SNK_CHECK_GC(44);
+    Any tmp_24 = py::dyn::run(py::dyn::Op(49), "set", {py::box(str("cab"))});
+            SNK_KEEP(tmp_24); SNK_CHECK_GC(44);
+    bool tmp_25 = py::dyn::eq(tmp_23, tmp_24);  SNK_CHECK(44);
+    Any tmp_26 = py::dyn::run(py::dyn::Op(49), "frozenset",
             {py::box(list<Any>{py::box(str("ab")), py::box(str("cd"))})});
-            SNK_KEEP(tmp_31); SNK_CHECK_GC(44);
-    Any tmp_32 = py::dyn::run(py::dyn::Op(49), "frozenset",
+            SNK_KEEP(tmp_26); SNK_CHECK_GC(44);
+    Any tmp_27 = py::dyn::run(py::dyn::Op(49), "frozenset",
             {py::box(list<Any>{py::box(str("cd")), py::box(str("a") + str("b"))})});
-            SNK_KEEP(tmp_32); SNK_DROP(grown_1, item_1, s, snk_u_4, tmp_1, tmp_11, tmp_12, tmp_20);
-            SNK_DROP(tmp_21, tmp_22, tmp_23, tmp_25, tmp_28, tmp_29, tmp_3, tmp_5);
+            SNK_KEEP(tmp_27);
+            SNK_DROP(grown_1, item_1, s, held43, held43_2, snk_u_4, tmp_1, tmp_11);
+            SNK_DROP(tmp_12, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_3, tmp_5);
             SNK_DROP(tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(44);
-    bool tmp_33 = py::dyn::eq(tmp_31, tmp_32);  SNK_DROP(tmp_31, tmp_32); SNK_CHECK(44);
-    py::print(tmp_30, tmp_33);  SNK_GC();
+    bool tmp_28 = py::dyn::eq(tmp_26, tmp_27);  SNK_DROP(tmp_26, tmp_27); SNK_CHECK(44);
+    py::print(tmp_25, tmp_28);  SNK_GC();
     // L45: sys.stdout.flush()
     ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();
             SNK_KEEP(_sys_stdout_1); SNK_CHECK(45);

@@ -62,20 +62,20 @@ f 104 111 39 __repr__
 195 68 return "?"
 f 115 196 43 attempt
 199 71 def main() -> None:
-203 72 for how in range(5):
-206 73 for k in range(10):
-209 74 W.xs = [Item(i) for i in range(5)]
-218 75 W.d = {i: Item(i) for i in range(5)}
-229 76 W.how = how
-230 77 W.calls = 0
-232 78 try:
-234 79 r = attempt(k)
-l 233 236
-238 81 r = f"error {e}"
-l 237 240
-242 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
-f 200 254 71 main
-257 11 W = World()
-266 85 main()
-f 258 267 1 <module>
-271 11 W = World()
+205 72 for how in range(5):
+208 73 for k in range(10):
+211 74 W.xs = [Item(i) for i in range(5)]
+220 75 W.d = {i: Item(i) for i in range(5)}
+231 76 W.how = how
+232 77 W.calls = 0
+234 78 try:
+236 79 r = attempt(k)
+l 235 238
+240 81 r = f"error {e}"
+l 239 242
+245 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
+f 200 260 71 main
+263 11 W = World()
+272 85 main()
+f 264 273 1 <module>
+277 11 W = World()

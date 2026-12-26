@@ -126,8 +126,7 @@ namespace snk::decorators_traceback {
 // L39: def show(f: Callable[[int], int], x: int) -> None:
 void show(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF("show", 39, void);
-    SNK_ROOTS(f, x, (Int) result_1, (str) print_arg0, (str) print_text1);
+    SNK_DEF("show", 39, void);  SNK_ROOTS(f, x, (Int) result_1, (str) print_arg0);
 
     SNK_TRY {
         // L41: print(f(x))
@@ -136,9 +135,7 @@ void show(fn<Int(Int)> f, Int x)
     } SNK_EXCEPT_OF(Exception, (ValueError, KeyError), e) {
         // L43: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(43);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(43);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(43);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(43);
     } SNK_END_TRY
 }
 

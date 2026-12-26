@@ -1,0 +1,3 @@
+Base.note: noraise; noalloc
+Sub.note: noraise; may allocate: line 12 calls Sub.note, which allocates a list (line 12)
+main: noraise; may allocate: line 16 allocates a list

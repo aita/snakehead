@@ -412,16 +412,18 @@ template <class T> str Box<T>::show()
 // L42: def info(cls) -> str:
 template <class T> str Box<T>::info()
 {
-    SNK_DEF("info", 42, str);  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) value_1);
+    SNK_DEF("info", 42, str);
+    SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) value_1);
 
     // L43: return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     Int get0_cap_1 = snk_h_get0_cap();
     Int tmp_2 = py::int_text(get0_cap_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
     list<str> get0_tags_1 = snk_h_get0_tags();
+    str tmp_3 = py::format(get0_tags_1);  SNK_KEEP(tmp_3); SNK_GC();
     str kind_1 = kind();
-    str value_1 = py::format(tmp_1, " ", tmp_2, " ", get0_tags_1, " ", kind_1);
-            SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(43);
+    str value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", kind_1);
+            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(43);
     return value_1;
 }
 

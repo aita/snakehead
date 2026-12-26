@@ -12,8 +12,8 @@
 //         disable()
 // all that the program lets go of stays, cycle or not, until enable() or a collect() (the compiler
 //         warns).
-// Not here: freeze, unfreeze, get_count, the thresholds, get_objects and the rest, which say how
-//         CPython's
+// freeze() collects first, and get_freeze_count() counts the collector's objects, not CPython's.
+//         Not here: get_count, the thresholds, get_objects and the rest, which say how CPython's
 // own collector works.
 module;
 
@@ -41,19 +41,19 @@ SNK_SMALL bool _held();
 
 export namespace snk::gc {
 
-// L30: def enable() -> None:
+// L42: def enable() -> None:
 // Automatic collections go on.
 SNK_SMALL void enable();
 
-// L35: def disable() -> None:
+// L47: def disable() -> None:
 // No automatic collection is made, in any thread of the program, until enable().
 SNK_SMALL void disable();
 
-// L40: def isenabled() -> bool:
+// L52: def isenabled() -> bool:
 // Whether automatic collections are made.
 SNK_SMALL bool isenabled();
 
-// L45: def collect(generation: int = 2) -> None:
+// L57: def collect(generation: int = 2) -> None:
 // A whole collection, whichever generation is named: the collector has none.
 void collect(Int generation = 2);
 

@@ -26,6 +26,6 @@ f 57 64 7 __repr__
 129 27 print(log)
 130 28 xs: list[A | int] = [g, 1, g]
 135 29 print(xs, g)
-143 30 print(f"{h.k} {h.u} {g} {h.o} {len(log)}")
-f 68 151 1 <module>
-155 21 log: list[str] = []
+142 30 print(f"{h.k} {h.u} {g} {h.o} {len(log)}")
+f 68 150 1 <module>
+154 21 log: list[str] = []

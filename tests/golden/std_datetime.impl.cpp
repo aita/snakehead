@@ -130,13 +130,14 @@ void deltas()
             (::snk::datetime::timedelta*) print_arg3_2, (::snk::datetime::timedelta*) print_arg4_2,
             (::snk::datetime::timedelta*) print_arg5_2, (::snk::datetime::timedelta*) print_arg6_2,
             (::snk::datetime::timedelta*) print_arg7_2, (::snk::datetime::timedelta*) print_arg9,
-            (::snk::datetime::timedelta*) timedelta_15, (Int) tmp_1,
+            (str) print_text7, (::snk::datetime::timedelta*) timedelta_15, (Int) tmp_1,
             (::snk::datetime::timedelta*) timedelta_16, (Int) tmp_2,
             (dict<::snk::datetime::timedelta*, str>) tmp_3,
             (::snk::datetime::timedelta*) timedelta_17, (str) item_1,
             (::snk::datetime::timedelta*) print_arg1_2, (::snk::datetime::timedelta*) print_arg2_3,
-            (::snk::datetime::timedelta*) print_arg0_3, (list<::snk::datetime::timedelta*>) tmp_4,
-            (::snk::datetime::timedelta*) print_arg1_3);
+            (str) print_text1_3, (::snk::datetime::timedelta*) print_arg0_3,
+            (list<::snk::datetime::timedelta*>) tmp_4, (::snk::datetime::timedelta*) print_arg1_3,
+            (str) print_text0_3);
 
     py::stack<::snk::datetime::timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
     py::stack<::snk::datetime::timedelta> timedelta_obj_1;  SNK_KEEP(timedelta_obj_1);
@@ -362,10 +363,10 @@ void deltas()
     py::print_with(" ", " ", print_text5);  SNK_CHECK_GC(39);
     str print_text6 = print_arg6_2->str_();  SNK_DROP(print_arg6_2); SNK_CHECK(39);
     py::print_with(" ", " ", print_text6);  SNK_CHECK_GC(39);
-    str print_text7 = print_arg7_2->str_();  SNK_DROP(print_arg7_2); SNK_CHECK(39);
-    py::print_with(" ", " ", print_text7, print_arg8);  SNK_CHECK_GC(39);
-    str print_text9 = print_arg9->str_();  SNK_DROP(print_arg9); SNK_CHECK(39);
-    py::print(print_text9);  SNK_CHECK_GC(39);
+    str print_text7 = print_arg7_2->str_();
+            SNK_KEEP(print_text7); SNK_DROP(print_arg7_2); SNK_CHECK(39);
+    py::print(print_text7, print_arg8, py::text_of(print_arg9));
+            SNK_DROP(print_arg9, print_text7); SNK_CHECK_GC(39);
     // L40: print(a == b, a != b, a < b, a <= b, a > b, a >= b, a == timedelta(3, 7))
     bool snk_u = a->snk_u_ZuZult_Zu(b);
     bool snk_u_1 = a->snk_u_ZuZule_Zu(b);
@@ -420,10 +421,10 @@ void deltas()
             SNK_KEEP(print_arg2_3);
     str print_text0_2 = ::snk::datetime::snk_h_class_timedeltaZd_min->str_();  SNK_CHECK(42);
     py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(42);
-    str print_text1_3 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(42);
-    py::print_with(" ", " ", print_text1_3);  SNK_CHECK_GC(42);
-    str print_text2_2 = print_arg2_3->str_();  SNK_DROP(print_arg2_3); SNK_CHECK(42);
-    py::print(print_text2_2);  SNK_CHECK_GC(42);
+    str print_text1_3 = print_arg1_2->str_();
+            SNK_KEEP(print_text1_3); SNK_DROP(print_arg1_2); SNK_CHECK(42);
+    py::print(print_text1_3, py::text_of(print_arg2_3));
+            SNK_DROP(print_arg2_3, print_text1_3); SNK_CHECK_GC(42);
     // L43: print(min(values, key=lambda d: d.total_seconds()), sorted(values, key=lambda d:
     //         d.total_seconds())[-1])
     ::snk::datetime::timedelta* print_arg0_3 = py::list_min_by(values, lambda_closure_0{});
@@ -435,10 +436,10 @@ void deltas()
     ::snk::datetime::timedelta* item_2 = nullptr;
     SNK_REQUIRE(tmp_4.item(-1, item_2), 43);  SNK_DROP(tmp_4);
     ::snk::datetime::timedelta* print_arg1_3 = item_2;  SNK_KEEP(print_arg1_3);
-    str print_text0_3 = print_arg0_3->str_();  SNK_DROP(print_arg0_3); SNK_CHECK(43);
-    py::print_with(" ", " ", print_text0_3);  SNK_CHECK_GC(43);
-    str print_text1_4 = print_arg1_3->str_();  SNK_DROP(print_arg1_3); SNK_CHECK(43);
-    py::print(print_text1_4);  SNK_CHECK_GC(43);
+    str print_text0_3 = print_arg0_3->str_();
+            SNK_KEEP(print_text0_3); SNK_DROP(print_arg0_3); SNK_CHECK(43);
+    py::print(print_text0_3, py::text_of(print_arg1_3));
+            SNK_DROP(print_arg1_3, print_text0_3); SNK_CHECK_GC(43);
     for (std::int64_t make = 0; make < 4; ) {  SNK_GC_POLL(44);
         const std::int64_t make_end_1 = py::range_block_end(make, 4, 1);
         for (; make < make_end_1; make++) {  SNK_GC();
@@ -527,16 +528,17 @@ void dates()
             (::snk::datetime::snk_h_type_date*) print_arg6_2,
             (::snk::datetime::timedelta*) print_arg7_2, (str) print_text0, (str) print_text1_2,
             (str) print_text2, (str) print_text3, (str) print_text4, (str) print_text5,
-            (str) print_text6, (str) print_text7, (::snk::datetime::snk_h_type_date*) part_ordered,
+            (str) print_text6, (::snk::datetime::snk_h_type_date*) part_ordered,
             (::snk::datetime::snk_h_type_date*) part_ordered_with,
             (::snk::datetime::snk_h_type_date*) part_ordered_2,
             (::snk::datetime::snk_h_type_date*) part_ordered_with_2,
             (::snk::datetime::snk_h_type_date*) date_6, (Holiday*) print_arg0_3,
             (Holiday*) holiday_1, (str) print_arg1_2, (Holiday*) part_ordered_3, (str) _format_1,
             (str) _format_2, (str) strftime_1, (list<::snk::datetime::snk_h_type_date*>) tmp_1,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3),
-            ((::snk::datetime::snk_h_type_date*) date_9, (py::shadow::ErasedWide) held_4,
-            (str) text, (::snk::datetime::snk_h_type_date*) print_arg1_3));
+            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
+            (::snk::datetime::snk_h_type_date*) date_9),
+            ((py::shadow::ErasedWide) held_4, (str) text,
+            (::snk::datetime::snk_h_type_date*) print_arg1_3));
 
     py::stack<::snk::datetime::timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
     py::stack<::snk::datetime::timedelta> timedelta_obj_1;  SNK_KEEP(timedelta_obj_1);
@@ -673,9 +675,7 @@ void dates()
     str print_text5 = print_arg5_2->str_();  SNK_KEEP(print_text5); SNK_CHECK(63);
     py::print_with(" ", " ", print_text5);  SNK_CHECK_GC(63);
     str print_text6 = print_arg6_2->str_();  SNK_KEEP(print_text6); SNK_CHECK(63);
-    py::print_with(" ", " ", print_text6);  SNK_CHECK_GC(63);
-    str print_text7 = print_arg7_2->str_();  SNK_KEEP(print_text7); SNK_CHECK(63);
-    py::print(print_text7);  SNK_CHECK_GC(63);
+    py::print(print_text6, py::text_of(print_arg7_2));  SNK_CHECK_GC(63);
     // L65: print(d < date(2024, 4, 1), d >= date(2024, 3, 5), d == date(2024, 3, 5), d != date.max)
     ::snk::datetime::snk_h_type_date* part_ordered = d;  SNK_KEEP(part_ordered);
     ::snk::datetime::snk_h_type_date* part_ordered_with = py::init(date_obj_1.make(), 2024, 4, 1);
@@ -699,7 +699,7 @@ void dates()
             SNK_DROP(part_ordered_with_2, print_arg0_2, print_arg1, print_arg2_2, print_arg3_2);
             SNK_DROP(print_arg4_2, print_arg5_2, print_arg6_2, print_arg7_2, print_text0);
             SNK_DROP(print_text1_2, print_text2, print_text3, print_text4, print_text5);
-            SNK_DROP(print_text6, print_text7, timedelta_1, timedelta_2); SNK_GC();
+            SNK_DROP(print_text6, timedelta_1, timedelta_2); SNK_GC();
     // L66: print(Holiday(2024, 1, 1), repr(Holiday(2024, 1, 1)), Holiday(2024, 1, 1) < d)
     Holiday* print_arg0_3 = py::init(holiday_obj.make(), 2024, 1, 1);
             SNK_KEEP(print_arg0_3); SNK_CHECK_GC(66);
@@ -780,9 +780,7 @@ void dates()
                 ::snk::datetime::snk_h_type_date* print_arg1_3 =
                         py::class_object<::snk::datetime::snk_h_type_date>()->fromisoformat(text);
                         SNK_KEEP(print_arg1_3); SNK_CHECK(77);
-                py::print_with(" ", " ", text);  SNK_CHECK(77);
-                str print_text1_3 = print_arg1_3->str_();  SNK_DROP(print_arg1_3); SNK_CHECK(77);
-                py::print(print_text1_3);  SNK_CHECK(77);
+                py::print(text, py::text_of(print_arg1_3));  SNK_DROP(print_arg1_3); SNK_CHECK(77);
             } SNK_EXCEPT(ValueError, e) {
                 // L79: print(e)
                 str tmp_3 = py::exception_str(e);  SNK_CHECK(79);
@@ -815,7 +813,7 @@ void times()
             (::snk::datetime::snk_h_type_time*) replace_1,
             (::snk::datetime::snk_h_type_time*) replace_2, (str) print_arg1,
             (::snk::datetime::snk_h_type_time*) print_arg2_2,
-            (::snk::datetime::snk_h_type_time*) print_arg3_2,
+            (::snk::datetime::snk_h_type_time*) print_arg3_2, (str) print_text2,
             (::snk::datetime::snk_h_type_time*) part_ordered,
             (::snk::datetime::snk_h_type_time*) part_ordered_with,
             (::snk::datetime::snk_h_type_time*) time_8, (::snk::datetime::snk_h_type_time*) time_9,
@@ -931,10 +929,10 @@ void times()
             SNK_KEEP(print_arg3_2);
     str print_text0 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(91);
     py::print_with(" ", " ", print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(91);
-    str print_text2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(91);
-    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(91);
-    str print_text3 = print_arg3_2->str_();  SNK_DROP(print_arg3_2); SNK_CHECK(91);
-    py::print(print_text3);  SNK_CHECK_GC(91);
+    str print_text2 = print_arg2_2->str_();
+            SNK_KEEP(print_text2); SNK_DROP(print_arg2_2); SNK_CHECK(91);
+    py::print(print_text2, py::text_of(print_arg3_2));
+            SNK_DROP(print_arg3_2, print_text2); SNK_CHECK_GC(91);
     // L92: print(t < time(14), t == time(13, 5, 9, 120000), time(12, tzinfo=UTC) == time(13,
     //         tzinfo=Fixed(60, "+1")))
     ::snk::datetime::snk_h_type_time* part_ordered = t;  SNK_KEEP(part_ordered);
@@ -1048,20 +1046,22 @@ void datetimes()
             (::snk::datetime::datetime*) print_arg0_2, (::snk::datetime::datetime*) print_arg1,
             (::snk::datetime::datetime*) datetime_9, (::snk::datetime::timedelta*) print_arg2_2,
             (::snk::datetime::datetime*) datetime_10, (::snk::datetime::timedelta*) print_arg3_2,
-            (::snk::datetime::datetime*) print_arg0_3, (::snk::datetime::datetime*) print_arg1_2,
-            (Int) print_arg2_3, (Int) print_arg3_3, (::snk::datetime::IsoCalendarDate) print_arg4_2,
-            (::snk::datetime::datetime*) self_1, (::snk::datetime::snk_h_type_date*) date_1,
-            (::snk::datetime::snk_h_type_time*) time_1, (::snk::datetime::datetime*) print_arg0_4,
-            (::snk::datetime::datetime*) self_2, (::snk::datetime::snk_h_type_date*) date_2,
-            (::snk::datetime::snk_h_type_time*) time_2, (::snk::datetime::datetime*) print_arg1_3,
-            (::snk::datetime::datetime*) self_3, (::snk::datetime::snk_h_type_date*) date_3,
-            (::snk::datetime::snk_h_type_time*) time_3, (::snk::datetime::datetime*) print_arg2_4,
-            (::snk::datetime::datetime*) self_4, (::snk::datetime::snk_h_type_date*) date_4,
-            (::snk::datetime::snk_h_type_time*) time_4),
-            ((::snk::datetime::datetime*) print_arg3_4, (::snk::datetime::datetime*) print_arg0_5,
+            (str) print_text2_2, (::snk::datetime::datetime*) print_arg0_3,
+            (::snk::datetime::datetime*) print_arg1_2, (Int) print_arg2_3, (Int) print_arg3_3,
+            (::snk::datetime::IsoCalendarDate) print_arg4_2, (::snk::datetime::datetime*) self_1,
+            (::snk::datetime::snk_h_type_date*) date_1, (::snk::datetime::snk_h_type_time*) time_1,
+            (::snk::datetime::datetime*) print_arg0_4, (::snk::datetime::datetime*) self_2,
+            (::snk::datetime::snk_h_type_date*) date_2, (::snk::datetime::snk_h_type_time*) time_2,
+            (::snk::datetime::datetime*) print_arg1_3, (::snk::datetime::datetime*) self_3,
+            (::snk::datetime::snk_h_type_date*) date_3, (::snk::datetime::snk_h_type_time*) time_3,
+            (::snk::datetime::datetime*) print_arg2_4, (::snk::datetime::datetime*) self_4,
+            (::snk::datetime::snk_h_type_date*) date_4),
+            ((::snk::datetime::snk_h_type_time*) time_4, (::snk::datetime::datetime*) print_arg3_4,
+            (str) print_text2_3, (::snk::datetime::datetime*) print_arg0_5,
             (::snk::datetime::datetime*) print_arg1_4, (::snk::datetime::datetime*) print_arg2_5,
-            (::snk::datetime::timedelta*) print_arg3_5, (::snk::datetime::timedelta*) timedelta_2,
-            (::snk::datetime::datetime*) _add_1, (str) tmp_1));
+            (::snk::datetime::timedelta*) print_arg3_5, (str) print_text2_4,
+            (::snk::datetime::timedelta*) timedelta_2, (::snk::datetime::datetime*) _add_1,
+            (str) tmp_1));
 
     py::stack<::snk::datetime::datetime> datetime_obj;  SNK_KEEP(datetime_obj);
     py::stack<::snk::datetime::timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
@@ -1204,10 +1204,10 @@ void datetimes()
     py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(117);
     str print_text1_2 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(117);
     py::print_with(" ", " ", print_text1_2);  SNK_CHECK_GC(117);
-    str print_text2_2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(117);
-    py::print_with(" ", " ", print_text2_2);  SNK_CHECK_GC(117);
-    str print_text3_2 = print_arg3_2->str_();  SNK_DROP(print_arg3_2); SNK_CHECK(117);
-    py::print(print_text3_2);  SNK_CHECK_GC(117);
+    str print_text2_2 = print_arg2_2->str_();
+            SNK_KEEP(print_text2_2); SNK_DROP(print_arg2_2); SNK_CHECK(117);
+    py::print(print_text2_2, py::text_of(print_arg3_2));
+            SNK_DROP(print_arg3_2, print_text2_2); SNK_CHECK_GC(117);
     // L118: print(a.replace(year=2000, month=1), a.replace(tzinfo=UTC), a.weekday(), a.toordinal(),
     //         a.isocalendar())
     ::snk::datetime::datetime* print_arg0_3 =
@@ -1303,10 +1303,10 @@ void datetimes()
     py::print_with(" ", " ", print_text0_3);  SNK_CHECK_GC(119);
     str print_text1_4 = print_arg1_3->str_();  SNK_DROP(print_arg1_3); SNK_CHECK(119);
     py::print_with(" ", " ", print_text1_4);  SNK_CHECK_GC(119);
-    str print_text2_3 = print_arg2_4->str_();  SNK_DROP(print_arg2_4); SNK_CHECK(119);
-    py::print_with(" ", " ", print_text2_3);  SNK_CHECK_GC(119);
-    str print_text3_3 = print_arg3_4->str_();  SNK_DROP(print_arg3_4); SNK_CHECK(119);
-    py::print(print_text3_3);  SNK_CHECK_GC(119);
+    str print_text2_3 = print_arg2_4->str_();
+            SNK_KEEP(print_text2_3); SNK_DROP(print_arg2_4); SNK_CHECK(119);
+    py::print(print_text2_3, py::text_of(print_arg3_4));
+            SNK_DROP(print_arg3_4, print_text2_3); SNK_CHECK_GC(119);
     // L122: print(datetime.fromordinal(738000), datetime.fromisocalendar(2024, 10, 2),
     //         datetime.min, datetime.resolution)
     ::snk::datetime::datetime* print_arg0_5 =
@@ -1323,10 +1323,10 @@ void datetimes()
     py::print_with(" ", " ", print_text0_4);  SNK_CHECK_GC(122);
     str print_text1_5 = print_arg1_4->str_();  SNK_DROP(print_arg1_4); SNK_CHECK(122);
     py::print_with(" ", " ", print_text1_5);  SNK_CHECK_GC(122);
-    str print_text2_4 = print_arg2_5->str_();  SNK_DROP(print_arg2_5); SNK_CHECK(122);
-    py::print_with(" ", " ", print_text2_4);  SNK_CHECK_GC(122);
-    str print_text3_4 = print_arg3_5->str_();  SNK_DROP(print_arg3_5); SNK_CHECK(122);
-    py::print(print_text3_4);  SNK_CHECK_GC(122);
+    str print_text2_4 = print_arg2_5->str_();
+            SNK_KEEP(print_text2_4); SNK_DROP(print_arg2_5); SNK_CHECK(122);
+    py::print(print_text2_4, py::text_of(print_arg3_5));
+            SNK_DROP(print_arg3_5, print_text2_4); SNK_CHECK_GC(122);
     SNK_TRY {
         // L124: print(datetime.max + timedelta(microseconds=1))
         ::snk::datetime::timedelta* timedelta_2 =
@@ -1368,18 +1368,18 @@ void aware()
             (::snk::datetime::timedelta*) _sub_1, (str) tmp_5, (::snk::datetime::datetime*) self_1,
             (::snk::datetime::datetime*) print_arg1_3, (::snk::datetime::datetime*) print_arg2_3,
             (::snk::datetime::datetime*) print_arg3_2, (::snk::datetime::datetime*) print_arg4_2,
-            (::snk::datetime::datetime*) datetime_1, (::snk::datetime::datetime*) fromutc_1,
-            (Fixed*) f, (::snk::datetime::datetime*) datetime_2,
-            (::snk::datetime::datetime*) print_arg0_4, (::snk::datetime::datetime*) datetime_3,
-            (::snk::datetime::datetime*) print_arg1_4, (str) print_arg0_5,
-            (::snk::datetime::timezone*) print_arg1_5, (str) print_arg2_4, (str) print_arg4_3,
-            (::snk::datetime::timedelta*) timedelta_3, (::snk::datetime::timezone*) timezone_1,
-            (str) print_arg6, (::snk::datetime::timedelta*) timedelta_4,
-            (::snk::datetime::timezone*) timezone_2, (str) print_arg7,
-            (::snk::datetime::timezone*) print_arg0_6, (::snk::datetime::timezone*) print_arg1_6,
-            (::snk::datetime::timedelta*) timedelta_5, (::snk::datetime::timedelta*) timedelta_6,
-            (::snk::datetime::timezone*) print_arg5_2, (::snk::datetime::timedelta*) timedelta_7,
-            (str) tmp_6);
+            (str) print_text3_2, (::snk::datetime::datetime*) datetime_1,
+            (::snk::datetime::datetime*) fromutc_1, (Fixed*) f,
+            (::snk::datetime::datetime*) datetime_2, (::snk::datetime::datetime*) print_arg0_4,
+            (::snk::datetime::datetime*) datetime_3, (::snk::datetime::datetime*) print_arg1_4,
+            (str) print_text0_2, (str) print_arg0_5, (::snk::datetime::timezone*) print_arg1_5,
+            (str) print_arg2_4, (str) print_arg4_3, (::snk::datetime::timedelta*) timedelta_3,
+            (::snk::datetime::timezone*) timezone_1, (str) print_arg6,
+            (::snk::datetime::timedelta*) timedelta_4, (::snk::datetime::timezone*) timezone_2,
+            (str) print_arg7, (::snk::datetime::timezone*) print_arg0_6,
+            (::snk::datetime::timezone*) print_arg1_6, (::snk::datetime::timedelta*) timedelta_5,
+            (::snk::datetime::timedelta*) timedelta_6, (::snk::datetime::timezone*) print_arg5_2,
+            (str) print_text1_4, (::snk::datetime::timedelta*) timedelta_7, (str) tmp_6);
 
     py::stack<::snk::datetime::datetime> datetime_obj;  SNK_KEEP(datetime_obj);
     py::stack<::snk::datetime::datetime> datetime_obj_1;  SNK_KEEP(datetime_obj_1);
@@ -1509,10 +1509,10 @@ void aware()
     py::print_with(" ", " ", print_text1_2);  SNK_CHECK_GC(146);
     str print_text2_2 = print_arg2_3->str_();  SNK_DROP(print_arg2_3); SNK_CHECK(146);
     py::print_with(" ", " ", print_text2_2);  SNK_CHECK_GC(146);
-    str print_text3_2 = print_arg3_2->str_();  SNK_DROP(print_arg3_2); SNK_CHECK(146);
-    py::print_with(" ", " ", print_text3_2);  SNK_CHECK_GC(146);
-    str print_text4 = print_arg4_2->str_();  SNK_DROP(print_arg4_2); SNK_CHECK(146);
-    py::print(print_text4);  SNK_CHECK_GC(146);
+    str print_text3_2 = print_arg3_2->str_();
+            SNK_KEEP(print_text3_2); SNK_DROP(print_arg3_2); SNK_CHECK(146);
+    py::print(print_text3_2, py::text_of(print_arg4_2));
+            SNK_DROP(print_arg4_2, print_text3_2); SNK_CHECK_GC(146);
     // L148: print(est.fromutc(datetime(2024, 1, 1, 12, tzinfo=est)))
     ::snk::datetime::datetime* datetime_1 =
             py::init(datetime_obj_1.make(), 2024, 1, 1, 12, 0, 0, 0, est, 0);
@@ -1538,10 +1538,10 @@ void aware()
             SNK_KEEP(datetime_3); SNK_DROP(f); SNK_CHECK(150);
     ::snk::datetime::datetime* print_arg1_4 = datetime_3->astimezone(::snk::datetime::UTC);
             SNK_KEEP(print_arg1_4); SNK_DROP(datetime_3); SNK_CHECK(150);
-    str print_text0_2 = print_arg0_4->str_();  SNK_DROP(print_arg0_4); SNK_CHECK(150);
-    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(150);
-    str print_text1_3 = print_arg1_4->str_();  SNK_DROP(print_arg1_4); SNK_CHECK(150);
-    py::print(print_text1_3);  SNK_CHECK_GC(150);
+    str print_text0_2 = print_arg0_4->str_();
+            SNK_KEEP(print_text0_2); SNK_DROP(print_arg0_4); SNK_CHECK(150);
+    py::print(print_text0_2, py::text_of(print_arg1_4));
+            SNK_DROP(print_arg1_4, print_text0_2); SNK_CHECK_GC(150);
     // L151: print(repr(UTC), UTC, repr(est), est, repr(jst), jst, repr(timezone(timedelta(0))),
     //         repr(timezone(timedelta(0), "Z")))
     str print_arg0_5 = str(repr_text(::snk::datetime::UTC));
@@ -1586,8 +1586,8 @@ void aware()
     str print_arg7 = str(repr_text(timezone_2));
             SNK_KEEP(print_arg7); SNK_DROP(timezone_2); SNK_CHECK_GC(151);
     py::print_with(" ", " ", print_arg0_5);  SNK_DROP(print_arg0_5); SNK_CHECK_GC(151);
-    str print_text1_4 = print_arg1_5->str_();  SNK_DROP(print_arg1_5); SNK_CHECK(151);
-    py::print_with(" ", " ", print_text1_4, print_arg2_4);
+    str print_text1_3 = print_arg1_5->str_();  SNK_DROP(print_arg1_5); SNK_CHECK(151);
+    py::print_with(" ", " ", print_text1_3, print_arg2_4);
             SNK_DROP(print_arg2_4); SNK_CHECK_GC(151);
     str print_text3_3 = est->str_();  SNK_CHECK(151);
     py::print_with(" ", " ", print_text3_3, print_arg4_3);
@@ -1639,11 +1639,10 @@ void aware()
             SNK_KEEP(print_arg5_2); SNK_DROP(timedelta_6); SNK_CHECK(153);
     str print_text0_3 = print_arg0_6->str_();  SNK_DROP(print_arg0_6); SNK_CHECK(152);
     py::print_with(" ", " ", print_text0_3);  SNK_CHECK_GC(152);
-    str print_text1_5 = print_arg1_6->str_();  SNK_DROP(print_arg1_6); SNK_CHECK(152);
-    py::print_with(" ", " ", print_text1_5, print_arg2_5, print_arg3_3, print_arg4_4);
-            SNK_CHECK_GC(152);
-    str print_text5_2 = print_arg5_2->str_();  SNK_DROP(print_arg5_2); SNK_CHECK(152);
-    py::print(print_text5_2);  SNK_CHECK_GC(152);
+    str print_text1_4 = print_arg1_6->str_();
+            SNK_KEEP(print_text1_4); SNK_DROP(print_arg1_6); SNK_CHECK(152);
+    py::print(print_text1_4, print_arg2_5, print_arg3_3, print_arg4_4, py::text_of(print_arg5_2));
+            SNK_DROP(print_arg5_2, print_text1_4); SNK_CHECK_GC(152);
     SNK_TRY {
         // L155: timezone(timedelta(hours=24))
         ::snk::datetime::timedelta* timedelta_7 =

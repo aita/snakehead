@@ -55,9 +55,9 @@ f 94 98 41 __radd__
 101 45 def tried(what, f):
 106 46 try:
 108 47 print(what, f())
-l 107 110
-112 49 print(what, "TypeError", e)
-l 111 117
+l 107 112
+114 49 print(what, "TypeError", e)
+l 113 117
 f 102 118 45 tried
 120 57 tried(names + " +", lambda: a + b)
 f 121 127 57 <lambda>

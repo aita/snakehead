@@ -1187,15 +1187,13 @@ void main()
     Int v;
             SNK_ROOTS(v,
                     (generator_finally_suspends::index_through_finally*) index_through_finally_1,
-                    (str) print_text1,
                     (generator_finally_suspends::raise_through_finally*) raise_through_finally_1,
-                    (str) print_text1_2, (generator_finally_suspends::nested*) nested_1,
-                    (str) print_text1_3, (generator_finally_suspends::caught*) caught_1,
-                    (generator_finally_suspends::with_error*) with_error_1, (str) print_text1_4,
+                    (generator_finally_suspends::nested*) nested_1,
+                    (generator_finally_suspends::caught*) caught_1,
+                    (generator_finally_suspends::with_error*) with_error_1,
                     (generator_finally_suspends::looping*) looping_1,
                     (generator_finally_suspends::delegating_finally*) delegating_finally_1,
-                    (str) print_text1_5, (Generator<Int, py::NoneType, py::NoneType>*) g,
-                    (Int) tmp_1, (str) print_text1_6);
+                    (Generator<Int, py::NoneType, py::NoneType>*) g, (Int) tmp_1);
     SNK_TRY {
         generator_finally_suspends::index_through_finally* index_through_finally_1 =
                 py::make<generator_finally_suspends::index_through_finally>(list<Int>{7});
@@ -1209,10 +1207,7 @@ void main()
             py::close_generator(index_through_finally_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(index_through_finally_1); SNK_PASS();
     } SNK_EXCEPT(IndexError, e) {
-        // L118: print("IndexError:", e)
-        py::print_with(" ", " ", "IndexError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(118);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(118);
+        py::print("IndexError:", py::text_of_exception(e));  SNK_CHECK_GC(118);
     } SNK_END_TRY
 
     SNK_TRY {
@@ -1228,10 +1223,7 @@ void main()
             py::close_generator(raise_through_finally_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(raise_through_finally_1); SNK_PASS();
     } SNK_EXCEPT(KeyError, e) {
-        // L124: print("KeyError:", e)
-        py::print_with(" ", " ", "KeyError:");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(124);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(124);
+        py::print("KeyError:", py::text_of_exception(e));  SNK_CHECK_GC(124);
     } SNK_END_TRY
 
     SNK_TRY {
@@ -1246,10 +1238,7 @@ void main()
             py::close_generator(nested_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(nested_1); SNK_PASS();
     } SNK_EXCEPT(IndexError, e) {
-        // L130: print("nested IndexError:", e)
-        py::print_with(" ", " ", "nested IndexError:");  SNK_GC();
-        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(130);
-        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(130);
+        py::print("nested IndexError:", py::text_of_exception(e));  SNK_CHECK_GC(130);
     } SNK_END_TRY
 
     generator_finally_suspends::caught* caught_1 =
@@ -1273,10 +1262,7 @@ void main()
             py::close_generator(with_error_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(with_error_1); SNK_PASS();
     } SNK_EXCEPT(IndexError, e) {
-        // L139: print("with IndexError:", e)
-        py::print_with(" ", " ", "with IndexError:");  SNK_GC();
-        str print_text1_4 = py::exception_str(e);  SNK_KEEP(print_text1_4); SNK_CHECK_GC(139);
-        py::print(print_text1_4);  SNK_DROP(print_text1_4); SNK_CHECK_GC(139);
+        py::print("with IndexError:", py::text_of_exception(e));  SNK_CHECK_GC(139);
     } SNK_END_TRY
 
     generator_finally_suspends::looping* looping_1 =
@@ -1304,10 +1290,7 @@ void main()
             py::close_generator(delegating_finally_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(delegating_finally_1); SNK_PASS();
     } SNK_EXCEPT(IndexError, e) {
-        // L148: print("delegating IndexError:", e)
-        py::print_with(" ", " ", "delegating IndexError:");  SNK_GC();
-        str print_text1_5 = py::exception_str(e);  SNK_KEEP(print_text1_5); SNK_CHECK_GC(148);
-        py::print(print_text1_5);  SNK_DROP(print_text1_5); SNK_CHECK_GC(148);
+        py::print("delegating IndexError:", py::text_of_exception(e));  SNK_CHECK_GC(148);
     } SNK_END_TRY
 
     Generator<Int, py::NoneType, py::NoneType>* g =
@@ -1318,10 +1301,7 @@ void main()
     SNK_TRY {
         py::next_or_stop(g);  SNK_CHECK_GC(153);
     } SNK_EXCEPT(IndexError, e) {
-        // L155: print("IndexError:", e)
-        py::print_with(" ", " ", "IndexError:");  SNK_GC();
-        str print_text1_6 = py::exception_str(e);  SNK_KEEP(print_text1_6); SNK_CHECK_GC(155);
-        py::print(print_text1_6);  SNK_DROP(print_text1_6); SNK_CHECK_GC(155);
+        py::print("IndexError:", py::text_of_exception(e));  SNK_CHECK_GC(155);
     } SNK_END_TRY
     SNK_TRY {
         py::next_or_stop(g);  SNK_CHECK_GC(157);
