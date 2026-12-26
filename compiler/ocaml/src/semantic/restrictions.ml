@@ -329,6 +329,14 @@ let module_ (m : module_) =
 
 let program (p : program) = List.iter module_ p.modules
 
+(* The driver's too, for what is written as C++: a Protocol's struct is no base for a class of the program (the VM runs such a class) *)
+let protocol_bases (m : module_) =
+  List.iter (function
+      | IClass { base = Some b; cloc; cname; ckind; _ } when is_protocol b && (match ckind with CKErased _ -> false | _ -> not (Names.is_hidden cname)) ->
+        enter_mod m.mod_name;
+        error cloc "%s names the Protocol %s among its bases: not supported in C++ yet; a class conforms by its members alone, leave the base out" cname b.cname
+      | _ -> ()) m.items
+
 (* The first module of a program built with a generated main: it needs an entry point (its
    main guard, or build(entry=...)), unless snakehead.build names a hand-written main. *)
 let entry_point ~has_entry (m : module_) =

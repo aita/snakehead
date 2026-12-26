@@ -147,10 +147,34 @@ let unimplemented (c : Hir.cls) =
 
 (* Instantiating class [c] at [loc]: CPython's TypeError when it is abstract, at compile time.
    As mypy, whether or not it derives from ABC (CPython checks only under ABCMeta). *)
+(* The attributes that the body and the __init__ of a class below a Protocol give its objects, by abstract_key's of it and ""
+   (Decl.note_given); none of a class of dynamic code *)
+let given : (string, string list) Hashtbl.t = Hashtbl.create 8
+
+(* What class [c] leaves out of a Protocol among its bases: a method that gives a value, which there has no body, or an attribute *)
+let left_out (c : Hir.cls) =
+  let rec walk methods attributes (k : Hir.cls) =
+    let k = Hir.generic_of k in
+    if not (Hir.is_protocol k) then
+      match Hashtbl.find_opt given (abstract_key k ""), k.base with
+      | Some xs, Some b -> walk (List.map (fun (m : Hir.meth) -> m.mname) k.methods @ methods) (xs @ attributes) b
+      | _ -> None
+    else
+      match List.find_opt (fun (m : Hir.meth) -> m.msig.ret <> Hir.TNone && not (List.mem m.mname methods)) k.methods,
+            List.find_opt (fun (f : Hir.field) -> f.fdefault = None && not (List.mem f.fname attributes)) k.fields with
+      | Some m, _ ->
+        Some (Printf.sprintf "%s cannot be made: it has no %s of its own, which the Protocol %s among its bases leaves without a body (as mypy; CPython makes the object, whose %s gives None)"
+                c.cname m.mname k.cname m.mname)
+      | None, Some f ->
+        Some (Printf.sprintf "%s cannot be made: neither its body nor its __init__ gives it the attribute %s, which the Protocol %s among its bases only names (CPython makes the object, which has none)"
+                c.cname f.fname k.cname)
+      | None, None -> None in
+  if Hir.is_protocol c then None else walk [] [] c
+
 let missing_abstract (c : Hir.cls) =
   let c = match c.origin with Some g -> g | None -> c in
   match unimplemented c with
-    | [] -> None
+    | [] -> left_out c
     | [ m ] -> Some (Printf.sprintf "Can't instantiate abstract class %s without an implementation for abstract method '%s'" c.cname m)
     | ms ->
       Some (Printf.sprintf "Can't instantiate abstract class %s without an implementation for abstract methods %s" c.cname

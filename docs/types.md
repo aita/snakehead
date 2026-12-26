@@ -1047,6 +1047,14 @@ at each use (`Types.conform_error`), and an error names what differs (`its metho
 `class File(ReadSeeker, Closable, Protocol)` has the members of every Protocol it names and its own
 (`Decl.protocol_members`, `tests/cases/protocol_bases.py`); a member that two of them have must be of one type.
 
+How a parameter may be given counts as well: one taken by keyword alone, or `*args`, is not met by one taken by position
+(`tests/rejects/protocol_keyword_only.py`, `protocol_any_number.py`).
+
+A class that names a Protocol among its bases has no method from it that gives a value, as the Protocol's have no body: an object of a
+class that leaves out one, or an attribute (which its body or its `__init__` must give), cannot be made, and `super().m()` of one is an
+error (`Stdmods.left_out`, `tests/rejects/protocol_left_out*.py`, `tests/vm/cases/protocol_left_out.py`). CPython makes the object, whose
+method gives None.
+
 A Protocol's method may have default values (`def seek(self, pos: int, whence: int = 0) -> int: ...`), which a call through the
 Protocol gives, and the class's method must have one there. CPython gives the default of the object's class, and reads the names of
 its parameters: a call that leaves an argument out, or gives one by keyword, is an error where a class it may reach, or one below it, has
@@ -1087,7 +1095,7 @@ may raise what the Protocol method does not declare (a Protocol declares nothing
 
 Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
 properties; a value struct (a frozen dataclass or NamedTuple of
-values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
+values) or a host class as a conformer; explicit inheritance from a Protocol, in C++ (`Restrictions.protocol_bases`; the VM runs it); a value held as a
 Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
 object `isinstance(x, C)` of the union would not see). `isinstance(s, C)` of a value held as a
 Protocol asks the object the wrapper holds (`snk_object_()`, `snakehead::proto_object`) and narrows

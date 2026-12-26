@@ -1824,6 +1824,19 @@ let protocol_members classes =
         error cls.cloc "%s, a Protocol with Ordered among its bases, has other members too: not supported yet" cls.cname
       | _ -> ()) classes
 
+(* The attributes that each class below a Protocol gives its objects (Stdmods.given) *)
+let note_given classes =
+  List.iter (fun ((cls : cls), (c : A.classdef), _) ->
+      if not (is_protocol cls || Hashtbl.mem Types.dynamic_mods cls.cmod) && List.exists is_protocol (strict_ancestors cls) then
+        Hashtbl.replace Stdmods.given (Stdmods.abstract_key (generic_of cls) "")
+          (List.map (fun (f : field) -> f.fname) cls.fields
+           @ List.concat_map (fun (s : A.stmt) -> match s.s with
+               | A.Assign (ts, _) -> List.filter_map (fun (t : A.expr) -> match t.desc with A.Name n -> Some n | _ -> None) ts
+               | A.FunctionDef { fname = "__init__"; body; _ } ->
+                 Dynamic.assigned_fields ~surely:true body
+                 @ List.concat_map (fun (s : A.stmt) -> match s.s with A.AnnAssign (t, _, Some _, _) -> Dynamic.self_targets t | _ -> []) body
+               | _ -> []) c.cbody)) classes
+
 let check_bases classes =
   List.iter (fun (cls, _, _) -> match cls.base with
       (* (dynamic code's NamedTuple is an object, whose subclass's is a tuple too) *)
@@ -2066,6 +2079,12 @@ let overrides classes =
                   if bm.mname = m.mname then m
                   else behind_bridges cls b bm m in
                 let fits = overrides_signature seen m.msig || implicit bm.msig || implicit m.msig in
+                (* a call that gives them by their names would give each the other's value (mypy: the same error) *)
+                if fits && not (Hashtbl.mem dynamic_mods cls.cmod) then
+                  List.iteri (fun i (q : param) ->
+                      if q.pkind = Positional && List.exists (fun (j, (r : param)) -> j <> i && r.pname = q.pname) (List.mapi (fun j r -> (j, r)) m.msig.params) then
+                        error m.mloc "%s overrides %s.%s with its parameters in another order: %s is at another place, so a call that gives it by name and one that does not would differ"
+                          (shown_own m.mname) bm.mcls.cname (shown_own m.mname) q.pname) seen.params;
                 let more = not fits && gives_more seen bm m in
                 (* (one that gives an Any, as dynamic code's do once gives_more found them, is overridden through a bridge) *)
                 let bridged = seen.ret = TAny && overrides_signature { seen with ret = m.msig.ret } m.msig in
@@ -2363,7 +2382,7 @@ let check_protocol_calls () =
           if is_protocol m.mcls then List.iter from m.moverrides
           else begin same m; List.iter below (generic_of m.mcls).subclasses end
         end in
-      List.iter from pm.moverrides) (List.rev !protocol_calls)
+      if is_protocol pm.mcls then List.iter from pm.moverrides else from pm) (List.rev !protocol_calls)
 
 (* -- cls(...) in a class method ------------------------------------------------------- *)
 

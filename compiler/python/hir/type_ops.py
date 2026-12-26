@@ -211,6 +211,25 @@ def find_field(c: Cls, name: str) -> FieldRec | None:
     return None if g.base is None else find_field(g.base, name)
 
 
+def taken_as(wanted: str, kind: str) -> bool:
+    """Whether a parameter of the kind takes what a caller may give one of the kind wanted (their names apart)."""
+    if wanted in ("var_args", "var_keywords") or kind in ("var_args", "var_keywords"):
+        return wanted == kind
+    return kind != "positional_only" if wanted == "keyword_only" else kind != "keyword_only"
+
+
+def how_taken(kind: str) -> str:
+    match kind:
+        case "keyword_only":
+            return "taken by keyword alone"
+        case "positional_only":
+            return "taken by position alone"
+        case "positional":
+            return "taken by position too"
+        case _:
+            return "one of any number"
+
+
 def has_class_value(c: Cls, name: str) -> bool:
     """Whether the class binds the name of a field of its objects too."""
     owner = field_owner(c, name)
@@ -967,7 +986,8 @@ class Types:
         for m in proto.methods:
             own = find_method(c, m.name)
             m.is_virtual = True
-            if own is not None and not any(o is own for o in m.overrides):
+            # (a class below the Protocol may have the Protocol's own, which returns None)
+            if own is not None and own is not m and not any(o is own for o in m.overrides):
                 m.overrides.append(own)
         return ""
 
@@ -990,6 +1010,11 @@ class Types:
         params = [self.member_type(c, q.ty) for q in own.params]
         result = self.member_type(c, own.result)
         wanted = [q.ty for q in m.params]
+        if len(params) == len(wanted):
+            for q, r in zip(m.params, own.params):
+                if not taken_as(q.kind, r.kind):
+                    how = (how_taken(r.kind), how_taken(q.kind))
+                    return f"the parameter {r.name} of its method {m.name} is {how[0]}, where {proto.name}'s {q.name} is {how[1]}"
         if params == wanted and (result == m.result or self.narrower(m.result, result)):
             return ""
         mine = self.signature(params, result)

@@ -89,7 +89,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   override is two methods (`Decl.make_bridge`, `Hir.bridges`): a bridge of the base's name and
   signature, which a call through the base's type reaches and no traceback shows, and the method
   itself under a hidden name, which the bridge calls and every other call names
-  (`Hir.find_method`). A class below overrides the latter, with a bridge of its own where its
+  (`Hir.find_method`). An override that takes the same parameters in another order is an error, as in mypy, and so is a call through the base
+  that gives one by its name where a class below names it otherwise (`Decl.check_protocol_calls`; CPython reads the names of the object's
+  class). A class below overrides the latter, with a bridge of its own where its
   defaults differ. Not yet: static and class methods, generic classes, signatures that name Self, and
   an override of an overloaded method. Tests: `tests/cases/override_wider.py`.
   A method of dynamic code (`# snakehead: dynamic`), whose parameters and result have no hints,

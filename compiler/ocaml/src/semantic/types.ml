@@ -905,7 +905,18 @@ let rec conform_error (c : cls) (p : cls) : string option =
             List.find_opt (fun ((q : param), (r : param)) -> match q.pdefault, r.pdefault with
                 | Some _, None -> true
                 | _ -> false) (List.combine pm.msig.params cm.msig.params) in
-        if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then
+        (* how a caller through the Protocol may give each: what the names are is asked where one is given by its name *)
+        let kind_ok (q : param) (r : param) = match q.pkind, r.pkind with
+          | (VarArgs | KwArgs), _ | _, (VarArgs | KwArgs) -> q.pkind = r.pkind
+          | KwOnly, k -> k <> PosOnly
+          | (Positional | PosOnly), k -> k <> KwOnly in
+        let other_kind = if List.length cps <> List.length pps then None else
+            List.find_opt (fun (q, r) -> not (kind_ok q r)) (List.combine pm.msig.params cm.msig.params) in
+        if other_kind <> None then
+          let q, r = Option.get other_kind in
+          let kind (p : param) = match p.pkind with VarArgs | KwArgs -> "one of any number" | KwOnly -> "taken by keyword alone" | PosOnly -> "taken by position alone" | Positional -> "taken by position too" in
+          Some (Printf.sprintf "the parameter %s of its method %s is %s, where %s's %s is %s" r.pname pm.mname (kind r) p.cname q.pname (kind q))
+        else if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then
           Option.map (fun ((q : param), (r : param)) ->
               Printf.sprintf "the parameter %s of its method %s has no default value, where %s's %s has one" r.pname pm.mname p.cname q.pname) other_default
         else Some (Printf.sprintf "its method %s is %s, where %s's is %s" pm.mname (sig_text cps cr) p.cname (sig_text pps pm.msig.ret)) in
@@ -919,7 +930,8 @@ let rec conform_error (c : cls) (p : cls) : string option =
             let cm = Option.get (find_method c pm.mname) in
             Implicit.touch ();
             pm.mvirtual <- true;
-            if not (List.memq cm pm.moverrides) then pm.moverrides <- pm.moverrides @ [ cm ]) p.methods;
+            (* (a class below the Protocol may have the Protocol's own, which returns None) *)
+            if cm != pm && not (List.memq cm pm.moverrides) then pm.moverrides <- pm.moverrides @ [ cm ]) p.methods;
         None)
   end
 

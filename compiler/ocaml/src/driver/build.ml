@@ -182,6 +182,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   Lowering.Shadow.note_finalized !Hir.all_classes;
   let lowered = List.map (fun (m : Hir.module_) ->
       let root = m == p.root in
+      Semantic.Restrictions.protocol_bases m;
       if root && project.main = None then Semantic.Restrictions.entry_point ~has_entry:(project.entry <> None) m;
       let out = Syntax.Timing.phase ~m:m.mod_name "lower" (fun () ->
           Semantic.Settled.during @@ fun () ->
