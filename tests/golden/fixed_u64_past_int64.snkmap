@@ -30,13 +30,13 @@ file fixed_u64_past_int64.impl.cpp fixed_u64_past_int64.py
 126 33 try:
 128 34 print(d[x])
 l 127 131
-133 36 print("KeyError", e)
-l 132 136
-137 37 try:
-139 38 print(big.index(x))
-l 138 141
-143 40 print("ValueError", e)
-l 142 146
-f 28 149 6 main
-152 43 main()
-f 153 157 1 <module>
+132 36 print("KeyError", e)
+l 132 133
+134 37 try:
+136 38 print(big.index(x))
+l 135 138
+139 40 print("ValueError", e)
+l 139 140
+f 28 143 6 main
+146 43 main()
+f 147 151 1 <module>

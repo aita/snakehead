@@ -32,42 +32,42 @@ f 236 242 30 <lambda>
 261 26 try:
 263 27 print(next(k))
 l 262 265
-267 29 print("StopIteration", e)
-l 266 270
-272 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
-276 31 print(max(m), next(iter(map(f, map(f, [2, 3]))), "none"))
-f 246 302 23 nexts
-305 42 def main() -> None:
-319 43 nexts()
-320 44 g = inside([1, 2, 3])
-322 45 print(next(g), next(g))
-325 46 try:
-327 47 print(next(g))
-l 326 329
-331 49 print("RuntimeError", e)
-l 330 334
-335 50 xs = [0, 1, 2, 3]
-336 51 for how in range(9):
-339 52 try:
-340 53 if how == 0:
-343 54 for x in map(f, xs): print(x)
-350 55 elif how == 1: print(list(map(f, xs)))
-362 56 elif how == 2:
-365 57 for y in filter(p, xs): print(y)
-372 58 elif how == 3: print([a + 1 for a in map(f, xs)])
-384 59 elif how == 4:
-385 60 m = map(f, xs)
-388 61 print(next(m), next(m), next(m, -1))
-392 62 elif how == 5:
-393 63 for i, z in enumerate(map(f, xs)): print(i, z)
-407 64 elif how == 6:
-410 65 for u, w in zip(map(f, xs), xs): print(u, w)
-421 66 elif how == 7: print(sum(map(f, xs)))
-435 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
-457 68 print("after", how)
-l 340 458
-460 70 print(how, type(e).__name__, e)
-l 459 464
-f 306 467 42 main
-470 73 main()
-f 471 475 1 <module>
+266 29 print("StopIteration", e)
+l 266 267
+269 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
+273 31 print(max(m), next(iter(map(f, map(f, [2, 3]))), "none"))
+f 246 299 23 nexts
+302 42 def main() -> None:
+316 43 nexts()
+317 44 g = inside([1, 2, 3])
+319 45 print(next(g), next(g))
+322 46 try:
+324 47 print(next(g))
+l 323 326
+327 49 print("RuntimeError", e)
+l 327 328
+329 50 xs = [0, 1, 2, 3]
+330 51 for how in range(9):
+333 52 try:
+334 53 if how == 0:
+337 54 for x in map(f, xs): print(x)
+344 55 elif how == 1: print(list(map(f, xs)))
+356 56 elif how == 2:
+359 57 for y in filter(p, xs): print(y)
+366 58 elif how == 3: print([a + 1 for a in map(f, xs)])
+378 59 elif how == 4:
+379 60 m = map(f, xs)
+382 61 print(next(m), next(m), next(m, -1))
+386 62 elif how == 5:
+387 63 for i, z in enumerate(map(f, xs)): print(i, z)
+401 64 elif how == 6:
+404 65 for u, w in zip(map(f, xs), xs): print(u, w)
+415 66 elif how == 7: print(sum(map(f, xs)))
+429 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
+451 68 print("after", how)
+l 334 452
+454 70 print(how, type(e).__name__, e)
+l 453 457
+f 303 460 42 main
+463 73 main()
+f 464 468 1 <module>

@@ -9,8 +9,8 @@ class Rng: heap
 class Version: heap
   field n: Any
   def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def __lt__(other: Any) -> bool: virtual; may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other; overridden in dynamic_sort_calls.Dev
-  def __gt__(other: Any) -> bool: virtual; may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other; overridden in dynamic_sort_calls.Dev
+  def __lt__(other: Any) -> bool: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes other; overridden in dynamic_sort_calls.Dev
+  def __gt__(other: Any) -> bool: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes other; overridden in dynamic_sort_calls.Dev
 class Dev(Version): heap
   def __lt__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
   def __gt__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other

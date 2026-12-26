@@ -28,17 +28,18 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_args)
     SNK_DEF("inner", 6, Any);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS(_dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(_dyn_args, (Any) args, (Any) held7, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
     // L7: print("call", fn.__name__)
-    Any tmp_1 = py::dyn::getattr(site_name_1, fn);  SNK_KEEP(tmp_1); SNK_CHECK(7);
-    py::print("call", tmp_1);  SNK_CHECK_GC(7);
+    Any held7 = py::dyn::getattr(site_name_1, fn);  SNK_KEEP(held7); SNK_CHECK(7);
+    py::print_with(" ", " ", "call");  SNK_GC();
+    py::print_with(" ", "\n", held7);  SNK_CHECK_GC(7);
     // L8: return fn(*args)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(8);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {fn, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_args, args, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(8);
-    return tmp_4;
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {fn, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, args, held7, tmp_1, tmp_2); SNK_CHECK_GC(8);
+    return tmp_3;
 }
 
 // L5: def told(fn):
@@ -239,9 +240,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_name_3{"__name__"};
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     static constinit const py::dyn::Site site_name_4{"__name__"};
-            SNK_ROOTS((Any) tmp_1, (Any) told_1, (Any) tmp_2, (Any) tmp_3, (Any) outer_1,
-                    (Any) tmp_4, (Any) tmp_5, (list<Any>) comp, (py::shadow::ErasedWide) held,
-                    (Any) f_2, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10);
+            SNK_ROOTS((Any) tmp_1, (Any) told_1, (Any) held13, (Any) held13_2, (Any) outer_1,
+                    (Any) held22, (Any) held22_2, (list<Any>) comp, (py::shadow::ErasedWide) held,
+                    (Any) f_2, (Any) held22_3, (Any) tmp_3, (Any) tmp_4, (Any) held43,
+                    (Any) held43_2, (Any) held43_3);
     // L10: told
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_decorated_names::_decorated_area>,
@@ -254,11 +256,12 @@ void snk_h_top()
     Any told_1 = dynamic_decorated_names::told(tmp_1);  SNK_KEEP(told_1); SNK_CHECK(10);
     dynamic_decorated_names::area = py::stored_global<Any>(told_1);  SNK_CHECK(10);
     // L13: print(area(2, 3), area.__name__)
-    Any tmp_2 = py::dyn::call(dynamic_decorated_names::area, {py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-    Any tmp_3 = py::dyn::getattr(site_name_1, dynamic_decorated_names::area);
-            SNK_KEEP(tmp_3); SNK_CHECK(13);
-    py::print(tmp_2, tmp_3);  SNK_CHECK_GC(13);
+    Any held13 = py::dyn::call(dynamic_decorated_names::area, {py::box(Int(2)), py::box(Int(3))});
+            SNK_KEEP(held13); SNK_CHECK_GC(13);
+    Any held13_2 = py::dyn::getattr(site_name_1, dynamic_decorated_names::area);
+            SNK_KEEP(held13_2); SNK_CHECK(13);
+    py::print_with(" ", " ", held13);  SNK_CHECK_GC(13);
+    py::print_with(" ", "\n", held13_2);  SNK_CHECK_GC(13);
     // L18: print(outer())
     Any outer_1 = dynamic_decorated_names::outer();  SNK_KEEP(outer_1); SNK_CHECK(18);
     py::print(outer_1);  SNK_CHECK_GC(18);
@@ -272,22 +275,26 @@ void snk_h_top()
             [](const py::fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
             })));  SNK_GC();
     // L22: print(same.__name__, same(1), [f.__name__ for f in [area, same]])
-    Any tmp_4 = py::dyn::getattr(site_name_2, dynamic_decorated_names::same);
-            SNK_KEEP(tmp_4); SNK_CHECK(22);
-    Any tmp_5 = py::dyn::call(dynamic_decorated_names::same, {py::box(Int(1))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(22);
+    Any held22 = py::dyn::getattr(site_name_2, dynamic_decorated_names::same);
+            SNK_KEEP(held22); SNK_CHECK(22);
+    Any held22_2 = py::dyn::call(dynamic_decorated_names::same, {py::box(Int(1))});
+            SNK_KEEP(held22_2); SNK_CHECK_GC(22);
+    // L22: print(same.__name__, same(1), [f.__name__ for f in [area, same]])
     list<Any> comp;  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{dynamic_decorated_names::area, dynamic_decorated_names::same};
                 SNK_KEEP(held);
         for (Any f_2 : held) {  SNK_KEEP(f_2); SNK_GC_POLL(22);
-            Any tmp_6 = py::dyn::getattr(site_name_3, f_2);  SNK_CHECK(22);
-            comp.append(tmp_6);  SNK_CHECK(22);
+            Any tmp_2 = py::dyn::getattr(site_name_3, f_2);  SNK_CHECK(22);
+            comp.append(tmp_2);  SNK_CHECK(22);
         }
     }
-    py::print(tmp_4, tmp_5, py::box(comp));  SNK_CHECK_GC(22);
+    Any held22_3 = py::box(comp);  SNK_KEEP(held22_3); SNK_GC();
+    py::print_with(" ", " ", held22);  SNK_CHECK_GC(22);
+    py::print_with(" ", " ", held22_2);  SNK_CHECK_GC(22);
+    py::print_with(" ", "\n", held22_3);  SNK_CHECK_GC(22);
     // L29: names
-    Any tmp_7 =
+    Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_decorated_names::_decorated_size>,
             py::fn<Any(Any, Any)>>(dynamic_decorated_names::_decorated_size,
             []() -> const py::dyn::FuncInfo* {
@@ -295,26 +302,32 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"size", ps, 2}; return &info; }(),
             [](const py::fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });
-            SNK_KEEP(tmp_7); SNK_DROP(outer_1, comp, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, told_1);
-            SNK_CHECK_GC(29);
-    Any names_1 = dynamic_decorated_names::names(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(29);
+            SNK_KEEP(tmp_3);
+            SNK_DROP(outer_1, comp, held13_2, held13, held22_2, held22_3, held22, tmp_1);
+            SNK_DROP(told_1); SNK_CHECK_GC(29);
+    Any names_1 = dynamic_decorated_names::names(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(29);
     dynamic_decorated_names::size = py::stored_global<Any>(names_1);  SNK_CHECK(29);
     // L31: print(size(2, 3))
-    Any tmp_8 = py::dyn::call(dynamic_decorated_names::size, {py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(31);
-    py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(31);
+    Any tmp_4 = py::dyn::call(dynamic_decorated_names::size, {py::box(Int(2)), py::box(Int(3))});
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(31);
+    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(31);
     // L36: print(around())
     Any around_1 = dynamic_decorated_names::around();  SNK_CHECK(36);
     py::print(around_1);  SNK_CHECK_GC(36);
     // L43: print(a().__qualname__, a().__name__, names(a())())
+    // L43: print(a().__qualname__, a().__name__, names(a())())
     Any a_1 = dynamic_decorated_names::a();  SNK_CHECK(43);
-    Any tmp_9 = py::dyn::getattr(site_qualname_1, a_1);  SNK_KEEP(tmp_9); SNK_CHECK(43);
+    Any held43 = py::dyn::getattr(site_qualname_1, a_1);  SNK_KEEP(held43); SNK_CHECK(43);
+    // L43: print(a().__qualname__, a().__name__, names(a())())
     Any a_2 = dynamic_decorated_names::a();  SNK_CHECK(43);
-    Any tmp_10 = py::dyn::getattr(site_name_4, a_2);  SNK_KEEP(tmp_10); SNK_CHECK(43);
+    Any held43_2 = py::dyn::getattr(site_name_4, a_2);  SNK_KEEP(held43_2); SNK_CHECK(43);
+    // L43: print(a().__qualname__, a().__name__, names(a())())
     Any a_3 = dynamic_decorated_names::a();  SNK_CHECK(43);
     Any names_2 = dynamic_decorated_names::names(a_3);  SNK_CHECK(43);
-    Any tmp_11 = py::dyn::call(names_2, {});  SNK_CHECK(43);
-    py::print(tmp_9, tmp_10, tmp_11);  SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(43);
+    Any held43_3 = py::dyn::call(names_2, {});  SNK_KEEP(held43_3); SNK_CHECK(43);
+    py::print_with(" ", " ", held43);  SNK_DROP(held43); SNK_CHECK_GC(43);
+    py::print_with(" ", " ", held43_2);  SNK_DROP(held43_2); SNK_CHECK_GC(43);
+    py::print_with(" ", "\n", held43_3);  SNK_DROP(held43_3); SNK_CHECK_GC(43);
 }
 
 // The module's initialisation (dynamic_decorated_names.py's top): it runs once, at the first import

@@ -873,7 +873,6 @@ IndexError: list index out of range
     - `max()` and `min()` of an iterator with `key=` take all its elements and then call the key, where CPython calls it after each; seen where both have effects or raise.
     - `list(o)` and `sorted(o)` of an object do not ask its `__len__` for a length hint, as CPython does: its effects, and what it raises, are missing.
     - `set(d)` hashes the keys of `d` again, where CPython takes the hashes the dict keeps: `__hash__` runs once more a key.
-    - `print("a", x)` makes every text before it writes the first, so an `x` whose conversion raises leaves nothing written, where CPython has written `a `.
     - In the VM, a `map()` or `filter()` whose function raised `StopIteration` has ended, where a later `next()` goes on in CPython.
 33. **[Proposed]** **A traceback has no `<genexpr>` frame** for a generator expression that `any()` or `all()` takes: compiled code runs it as a loop.
 34. **[Proposed]** **A `range()` counter past 64 bits** raises `OverflowError` in a loop whose variable is held as a machine integer (`docs/design/integers.md`), where CPython counts on.

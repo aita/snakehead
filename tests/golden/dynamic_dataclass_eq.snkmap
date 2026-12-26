@@ -19,11 +19,11 @@ g 50
 68 33 return x == y, x != y
 f 64 73 32 same
 76 0 
-92 27 a = Never(1)
-95 28 nan = float("nan")
-99 29 print([D(a, 1)] == [D(a, 1)], D(a, 1) in [D(a, 1)], {"k": D(a, 1)} == {"k": D(a, 1)}, (D(a, 1),) == (D(a, 1),))
-148 36 print(same(D(a, 1), D(a, 1)), same(G(a), G(a)), same(G(nan), G(nan)), same([G(nan)], [G(nan)]))
-176 37 g = G(nan)
-180 38 print(same(g, g), same([g], [g]), [G(a)].index(G(a)) if G(a) in [G(a)] else None)
-f 77 208 1 <module>
-212 0 
+93 27 a = Never(1)
+96 28 nan = float("nan")
+100 29 print([D(a, 1)] == [D(a, 1)], D(a, 1) in [D(a, 1)], {"k": D(a, 1)} == {"k": D(a, 1)}, (D(a, 1),) == (D(a, 1),))
+152 36 print(same(D(a, 1), D(a, 1)), same(G(a), G(a)), same(G(nan), G(nan)), same([G(nan)], [G(nan)]))
+190 37 g = G(nan)
+194 38 print(same(g, g), same([g], [g]), [G(a)].index(G(a)) if G(a) in [G(a)] else None)
+f 77 226 1 <module>
+230 0 

@@ -36,8 +36,8 @@ GENERATOR = "send(), throw() or close() of a generator by dynamic code is a Type
 NARROWED = "a None where the class that inference found is expected is a TypeError at once, another than the later AttributeError"
 # (in both back ends)
 GAPS = {
-    **dict.fromkeys(("cases/hunted", "cases/generator_errors", "cases/generator_kinds", "cases/generator_stop_iteration", "cases/generator_throw_context",
-                     "cases/recursion_caught", "vm/cases/generator_edges", "vm/cases/generators", "vm/cases/yield_into_globals"), GENERATOR),
+    **dict.fromkeys(("cases/hunted", "cases/generator_kinds",
+                     "vm/cases/yield_into_globals"), GENERATOR),
     **dict.fromkeys(("cases/narrowed_none_attribute", "cases/nonlocal_narrowed"), NARROWED),
     "cases/exit_star_args": "the traceback that dynamic code's __exit__ takes is None (docs/differences.md)",
     "cases/functools_cache": "cache_info()[0] is a TypeError yet",
@@ -70,6 +70,7 @@ NEWER = {
     "cases/std_binascii": "base64's excess data and padding",
     "cases/std_bz2": "a decompressor that raised",
     "cases/std_compression_big_ints": "the text of a size past 32 bits",
+    "cases/std_hashlib_small_ints": "the text of a size that is too large",
     "cases/std_struct_layouts": "an infinity packed as a float",
 }
 MEMORYVIEW = "memoryview() in dynamic code"
@@ -124,10 +125,8 @@ REFUSED: dict[str, str] = {
         "cases/features_generics_unions", "cases/literals", "cases/nested_classes", "cases/type_aliases",
         "cases/type_values", "cases/typevar_generics"), TYPING_VALUE),
     **dict.fromkeys((
-        "cases/class_constants", "cases/class_constants_values", "cases/class_level_final",
-        "cases/declared_types_kept", "cases/property_setters"), CLASS_ATTRIBUTE),
+        "cases/class_constants", "cases/property_setters"), CLASS_ATTRIBUTE),
     "corpus/dunder_raises": "functools.total_ordering",
-    "cases/exit_super": "a raise of an Any",
     "cases/functools_reduce_initial": "reduce(initial=...)",
     "cases/module_forms": "collections.abc as an attribute of collections",
     "cases/next_genexp_order": "next() of a generator expression",

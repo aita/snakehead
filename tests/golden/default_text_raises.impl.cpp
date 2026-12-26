@@ -141,7 +141,7 @@ str Q::str_()
 // L38: def show(b: A) -> None:
 void show(A* b)
 {
-    SNK_DEF("show", 38, void);  SNK_ROOTS(b, (str) t, (str) print_text1);
+    SNK_DEF("show", 38, void);  SNK_ROOTS(b, (str) t);
 
     SNK_TRY {
         // L40: t = f"{b}"
@@ -153,10 +153,7 @@ void show(A* b)
         t = _str_1;  SNK_KEEP(t);
         py::print("made", t);  SNK_DROP(t); SNK_CHECK_GC(43);
     } SNK_EXCEPT(ValueError, e) {
-        // L45: print("error", e)
-        py::print_with(" ", " ", "error");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(45);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(45);
+        py::print("error", py::text_of_exception(e));  SNK_CHECK_GC(45);
     } SNK_END_TRY
 }
 

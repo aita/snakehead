@@ -366,8 +366,8 @@ void snk_h_top()
                     (tuple_of<Any>) unpack_from_1, (std::tuple<Int>) tmp_4, (Any) d_3, (Any) tmp_5,
                     (std::variant<bytearray, bytes>) tmp_6, (tuple_of<Any>) unpack_from_2,
                     (std::tuple<Int>) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (py::shadow::ErasedWide) held_3, (Any) bad_item_1, (bytes) join_1,
-                    (Any) packed_1, (Any) packed_2, (bytes) join_2, (str) tmp_13);
+                    (py::shadow::ErasedWide) held_3, (Any) bad_item_1, (str) print_arg0,
+                    (bytes) held76, (Any) held76_2, (Any) held76_3, (bytes) join_1, (str) tmp_13);
     // L7: HEAD = struct.Struct("<4sHH")
 
     ::snk::struct_::Struct* struct_1 =
@@ -518,31 +518,37 @@ void snk_h_top()
                 py::print(tmp_12);  SNK_CHECK(61);
             } SNK_EXCEPT(::snk::struct_::error, e) {
                 // L63: print(type(e).__name__, e)
-                str print_arg0 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(63);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(63);
-                py::print(print_text1);  SNK_CHECK(63);
+                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::text_of_exception(e));
+                        SNK_DROP(print_arg0); SNK_CHECK(63);
             } SNK_END_TRY
         }
     }
 
     // L76: print(join([(1, 2), (3, -4)], [[1, 2], [3, 4]]), packed([1, 2, 3]), packed((5, 6)))
-    bytes join_1 = dynamic_struct_formats::join<std::pair<Int, Int>>(
+    bytes held76 = dynamic_struct_formats::join<std::pair<Int, Int>>(
             list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}, std::pair<Int, Int>{3, -4}},
-            list<list<Int>>{list<Int>{1, 2}, list<Int>{3, 4}});  SNK_KEEP(join_1); SNK_CHECK(76);
-    Any packed_1 = dynamic_struct_formats::packed(
+            list<list<Int>>{list<Int>{1, 2}, list<Int>{3, 4}});  SNK_KEEP(held76); SNK_CHECK(76);
+
+    Any held76_2 = dynamic_struct_formats::packed(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
-            SNK_KEEP(packed_1); SNK_CHECK_GC(76);
-    Any packed_2 = dynamic_struct_formats::packed(
+            SNK_KEEP(held76_2); SNK_CHECK_GC(76);
+
+    Any held76_3 = dynamic_struct_formats::packed(
             py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(Int(6))}));
-            SNK_KEEP(packed_2); SNK_CHECK_GC(76);
-    py::print(join_1, packed_1, packed_2);  SNK_DROP(join_1, packed_1, packed_2); SNK_CHECK_GC(76);
+            SNK_KEEP(held76_3); SNK_CHECK_GC(76);
+
+    py::print_with(" ", " ", held76);  SNK_DROP(held76); SNK_GC();
+
+    py::print_with(" ", " ", held76_2);  SNK_DROP(held76_2); SNK_CHECK_GC(76);
+
+    py::print_with(" ", "\n", held76_3);  SNK_DROP(held76_3); SNK_CHECK_GC(76);
     SNK_TRY {
         // L78: print(join([(1, 2, 3)], []))
-        bytes join_2 = dynamic_struct_formats::join<std::tuple<Int, Int, Int>>(
+        bytes join_1 = dynamic_struct_formats::join<std::tuple<Int, Int, Int>>(
                 list<std::tuple<Int, Int, Int>>{std::tuple<Int, Int, Int>{1, 2, 3}},
-                list<list<Int>>());  SNK_KEEP(join_2); SNK_CHECK_GC(78);
-        py::print(join_2);  SNK_DROP(join_2); SNK_GC();
+                list<list<Int>>());  SNK_KEEP(join_1); SNK_CHECK_GC(78);
+        py::print(join_1);  SNK_DROP(join_1); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L80: print(e)
         str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(80);

@@ -43,18 +43,20 @@ constexpr const char* snk_file_ = "dyn_compressed_files.py";
 void attempt(str what, fn<Any()> call)
 {
     SNK_DEF("attempt", 13, void);
-    SNK_ROOTS(what, call, (Any) result_1, (str) print_arg1, (str) print_text2);
+    SNK_ROOTS(what, call, (Any) result_1, (Any) held15, (str) print_arg1);
 
     SNK_TRY {
         // L15: print(what, call())
+        // L15: print(what, call())
         Any result_1 = call();  SNK_KEEP(result_1); SNK_CHECK_GC(15);
-        py::print(what, result_1);  SNK_DROP(result_1); SNK_CHECK_GC(15);
+        Any held15 = result_1;  SNK_KEEP(held15); SNK_DROP(result_1);
+        py::print_with(" ", " ", what);  SNK_CHECK_GC(15);
+        py::print_with(" ", "\n", held15);  SNK_DROP(held15); SNK_CHECK_GC(15);
     } SNK_EXCEPT_OF(Exception, (ValueError, OSError), e) {
         // L17: print(what, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
-        py::print_with(" ", " ", what, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(17);
-        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(17);
-        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(17);
+        py::print(what, print_arg1, py::text_of_exception(e));
+                SNK_DROP(print_arg1); SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 
@@ -136,21 +138,21 @@ void main()
                     (::snk::io::TextIOWrapper*) tmp_4, (list<str>) _snk_then_close_readlines_2,
                     (str) mode, (py::shadow::ErasedWide) held, (str) mode_item_1,
                     (std::variant<::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*>) open_3,
-                    (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1,
-                    (str) _dyn_as_31_42, (str) folder, (Any) f, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (py::shadow::ErasedWide) held_2, (Any) snk_u_Zudyn_open_Zu33_8,
+                    (Any) held29, (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1,
+                    (str) _dyn_as_31_42, (str) folder, (Any) f, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (py::shadow::ErasedWide) held_2, (Any) snk_u_Zudyn_open_Zu33_8,
                     (Any) _dyn_with_mgr_34_17, (Any) _dyn_with_got_34_17, (Any) _dyn_with_mgr_36_17,
                     (Any) _dyn_with_got_36_17, (Any) _dyn_with_mgr_38_17, (Any) _dyn_with_got_38_17,
-                    (Any) tmp_14, (py::shadow::ErasedWide) held_3, (str) mode_item_2, (Any) tmp_18,
-                    (std::variant<::snk::io::BinaryBase_*, str>) tmp_19,
+                    (Any) tmp_13, (py::shadow::ErasedWide) held_3, (str) mode_item_2, (Any) tmp_17,
+                    (std::variant<::snk::io::BinaryBase_*, str>) tmp_18,
                     (
                     std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                     str>) file,
                     (
                     std::variant<::snk::io::TextIOWrapper*,
                     ::snk::compression::zstd::ZstdFile*>) open_4, (Any) _dyn_with_mgr_45_17,
-                    (Any) _dyn_with_got_45_17, (Any) tmp_20, (py::shadow::ErasedWide) held_4,
-                    (Any) name, (Any) tmp_24, (Optional<str>) tmp_25,
+                    (Any) _dyn_with_got_45_17, (Any) tmp_19, (py::shadow::ErasedWide) held_4,
+                    (Any) name, (Any) tmp_23, (Optional<str>) tmp_24,
                     (std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>) filename,
                     (::snk::io::BytesIO*) item_1, (::snk::gzip::GzipFile*) gzipfile_1,
                     (::snk::gzip::GzipFile*) _dyn_as_53_64, (::snk::io::BytesIO*) item_2,
@@ -233,16 +235,18 @@ void main()
             mode = mode_item_1;  SNK_KEEP(mode); SNK_POLL(27);
             files.unchecked(0)->seek(0, 0);  SNK_CHECK(28);
             // L29: print(mode, bz2.open(files[0], mode).read())
+            // L29: print(mode, bz2.open(files[0], mode).read())
             std::variant<::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*> open_3 =
                     ::snk::bz2::open(
                     std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>{
                     std::in_place_index<1>, files.unchecked(0)}, mode, 9,
                     Optional<str>{py::nothing}, Optional<str>{py::nothing},
                     Optional<str>{py::nothing});  SNK_KEEP(open_3); SNK_CHECK(29);
-            Any tmp_5 = py::dyn::callmethod(site_read_1,
+            Any held29 = py::dyn::callmethod(site_read_1,
                     std::visit([](const auto& v) { return py::box(v); }, open_3), {});
-                    SNK_DROP(open_3); SNK_CHECK(29);
-            py::print(mode, tmp_5);  SNK_CHECK(29);
+                    SNK_KEEP(held29); SNK_DROP(open_3); SNK_CHECK(29);
+            py::print_with(" ", " ", mode);  SNK_CHECK(29);
+            py::print_with(" ", "\n", held29);  SNK_DROP(held29); SNK_CHECK(29);
         }
     }
 
@@ -302,7 +306,7 @@ void main()
         //          attempt("encoding", lambda: open_(path, "rb", encoding="utf-8"))
         //          attempt("newline", lambda: open_(path, "rb", newline=""))
         //          attempt("mode", lambda: open_(path, "wbt"))
-        Any tmp_6 =
+        Any tmp_5 =
                 py::dyn::module_function<py::dyn::FunctionTag<&dyn_compressed_files::snk_h_called_open_of_gzip>,
                 fn<Any(Any, Any, Any, Any, Any, Any)>>(
                 dyn_compressed_files::snk_h_called_open_of_gzip,
@@ -327,8 +331,8 @@ void main()
                 const auto a5_ = (py::dyn::missing(a[5])
                 ? static_cast<Any>(std::visit([](const auto& v) { return py::box(v); },
                 Optional<str>{py::nothing})) : a[5]); if (py::raised()) return Any();
-                return f(a[0], a1_, a2_, a3_, a4_, a5_); });  SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
-        Any tmp_7 =
+                return f(a[0], a1_, a2_, a3_, a4_, a5_); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(33);
+        Any tmp_6 =
                 py::dyn::module_function<py::dyn::FunctionTag<&dyn_compressed_files::snk_h_called_open_of_bz2>,
                 fn<Any(Any, Any, Any, Any, Any, Any)>>(
                 dyn_compressed_files::snk_h_called_open_of_bz2,
@@ -353,8 +357,8 @@ void main()
                 const auto a5_ = (py::dyn::missing(a[5])
                 ? static_cast<Any>(std::visit([](const auto& v) { return py::box(v); },
                 Optional<str>{py::nothing})) : a[5]); if (py::raised()) return Any();
-                return f(a[0], a1_, a2_, a3_, a4_, a5_); });  SNK_KEEP(tmp_7); SNK_CHECK_GC(33);
-        Any tmp_8 =
+                return f(a[0], a1_, a2_, a3_, a4_, a5_); });  SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
+        Any tmp_7 =
                 py::dyn::module_function<py::dyn::FunctionTag<&dyn_compressed_files::snk_h_called_open_of_lzma>,
                 fn<Any(Any, Any, Any, Any, Any, Any, Any, Any, Any)>>(
                 dyn_compressed_files::snk_h_called_open_of_lzma,
@@ -390,9 +394,9 @@ void main()
                 ? static_cast<Any>(std::visit([](const auto& v) { return py::box(v); },
                 Optional<str>{py::nothing})) : a[8]); if (py::raised()) return Any();
                 return f(a[0], a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_); });
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(33);
+                SNK_KEEP(tmp_7); SNK_CHECK_GC(33);
         {
-            auto&& held_2 = list<Any>{tmp_6, tmp_7, tmp_8};  SNK_KEEP(held_2);
+            auto&& held_2 = list<Any>{tmp_5, tmp_6, tmp_7};  SNK_KEEP(held_2);
             for (Any snk_u_Zudyn_open_Zu33_8 : held_2) {
                         SNK_KEEP(snk_u_Zudyn_open_Zu33_8); SNK_GC_POLL(33);
                 open_->value = py::stored<Any>(open_, snk_u_Zudyn_open_Zu33_8);
@@ -412,11 +416,11 @@ void main()
                         // L34: with open_(path, "wt", encoding="latin-1") as f:   # (compresslevel
                         //         is left out: encoding still counts)
                         //          f.write("\xe9\n")
-                        Any tmp_9 = py::dyn::callmethod(site_exit_1, _dyn_with_mgr_34_17,
+                        Any tmp_8 = py::dyn::callmethod(site_exit_1, _dyn_with_mgr_34_17,
                                 {py::box(py::type_of(_dyn_with_e_34_17)),
                                 py::box(_dyn_with_e_34_17), Any()});  SNK_CHECK(34);
-                        bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(34);
-                        if (!tmp_10) {
+                        bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(34);
+                        if (!tmp_9) {
                             // L34: with open_(path, "wt", encoding="latin-1") as f:   #
                             //         (compresslevel is left out: encoding still counts)
                             //          f.write("\xe9\n")
@@ -438,17 +442,17 @@ void main()
                     SNK_TRY {
                         f = _dyn_with_got_36_17;  SNK_KEEP(f);
                         // L37: print(f.read())
-                        Any tmp_11 = py::dyn::callmethod(site_read_2, f, {});  SNK_CHECK(37);
-                        py::print(tmp_11);  SNK_CHECK(37);
+                        Any tmp_10 = py::dyn::callmethod(site_read_2, f, {});  SNK_CHECK(37);
+                        py::print(tmp_10);  SNK_CHECK(37);
                     } SNK_EXCEPT(BaseException, _dyn_with_e_36_17) {
                         _dyn_with_left_36_17 = true;
                         // L36: with open_(path) as f:
                         //          print(f.read())
-                        Any tmp_12 = py::dyn::callmethod(site_exit_3, _dyn_with_mgr_36_17,
+                        Any tmp_11 = py::dyn::callmethod(site_exit_3, _dyn_with_mgr_36_17,
                                 {py::box(py::type_of(_dyn_with_e_36_17)),
                                 py::box(_dyn_with_e_36_17), Any()});  SNK_CHECK(36);
-                        bool tmp_13 = py::dyn::truth(tmp_12);  SNK_CHECK(36);
-                        if (!tmp_13) {
+                        bool tmp_12 = py::dyn::truth(tmp_11);  SNK_CHECK(36);
+                        if (!tmp_12) {
                             // L36: with open_(path) as f:
                             //          print(f.read())
                             py::raise(_dyn_with_e_36_17);  SNK_PASS();
@@ -470,20 +474,20 @@ void main()
                     SNK_TRY {
                         f = _dyn_with_got_38_17;  SNK_KEEP(f);
                         // L39: print(f.read() == "\xe9\n")
-                        Any tmp_14 = py::dyn::callmethod(site_read_3, f, {});
-                                SNK_KEEP(tmp_14); SNK_CHECK(39);
-                        bool tmp_15 = py::dyn::eq(tmp_14, py::box(str("é\n")));
-                                SNK_DROP(tmp_14); SNK_CHECK(39);
-                        py::print(tmp_15);
+                        Any tmp_13 = py::dyn::callmethod(site_read_3, f, {});
+                                SNK_KEEP(tmp_13); SNK_CHECK(39);
+                        bool tmp_14 = py::dyn::eq(tmp_13, py::box(str("é\n")));
+                                SNK_DROP(tmp_13); SNK_CHECK(39);
+                        py::print(tmp_14);
                     } SNK_EXCEPT(BaseException, _dyn_with_e_38_17) {
                         _dyn_with_left_38_17 = true;
                         // L38: with open_(path, "rt", encoding="latin-1") as f:
                         //          print(f.read() == "\xe9\n")
-                        Any tmp_16 = py::dyn::callmethod(site_exit_5, _dyn_with_mgr_38_17,
+                        Any tmp_15 = py::dyn::callmethod(site_exit_5, _dyn_with_mgr_38_17,
                                 {py::box(py::type_of(_dyn_with_e_38_17)),
                                 py::box(_dyn_with_e_38_17), Any()});  SNK_CHECK(38);
-                        bool tmp_17 = py::dyn::truth(tmp_16);  SNK_CHECK(38);
-                        if (!tmp_17) {
+                        bool tmp_16 = py::dyn::truth(tmp_15);  SNK_CHECK(38);
+                        if (!tmp_16) {
                             // L38: with open_(path, "rt", encoding="latin-1") as f:
                             //          print(f.read() == "\xe9\n")
                             py::raise(_dyn_with_e_38_17);  SNK_PASS();
@@ -515,18 +519,18 @@ void main()
                 //              print(f.read() == "\xe9\n" * 2)
                 //          else:
                 //              f.write("\xe9\n")
-                Any tmp_18 = py::dyn::run(py::dyn::Op(49), "union",
+                Any tmp_17 = py::dyn::run(py::dyn::Op(49), "union",
                         {path->value, py::box(str("_BinaryBase | str")),
                         py::box(&::snk::io::BinaryBase_::descriptor),
-                        py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_18); SNK_CHECK(45);
-                std::variant<::snk::io::BinaryBase_*, str> tmp_19 =
-                        py::dyn::to_union<std::variant<::snk::io::BinaryBase_*, str>>(tmp_18,
-                        "_BinaryBase | str");  SNK_KEEP(tmp_19); SNK_CHECK(45);
+                        py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_17); SNK_CHECK(45);
+                std::variant<::snk::io::BinaryBase_*, str> tmp_18 =
+                        py::dyn::to_union<std::variant<::snk::io::BinaryBase_*, str>>(tmp_17,
+                        "_BinaryBase | str");  SNK_KEEP(tmp_18); SNK_CHECK(45);
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str> file =
                         std::visit([](const auto& x) {
                          return std::variant<::snk::snakehead_files::PathLike*,
                         ::snk::io::BinaryBase_*, str>{std::in_place_type<std::decay_t<decltype(x)>>,
-                        x}; }, tmp_19);  SNK_KEEP(file);
+                        x}; }, tmp_18);  SNK_KEEP(file);
                 std::variant<::snk::io::TextIOWrapper*,
                         ::snk::compression::zstd::ZstdFile*> open_4 =
                         ::snk::compression::zstd::open(file, mode, Optional<Int>{py::nothing},
@@ -535,7 +539,7 @@ void main()
                         Optional<str>{py::nothing});  SNK_KEEP(open_4); SNK_CHECK(45);
                 Any _dyn_with_mgr_45_17 = std::visit([](const auto& v) { return py::box(v); },
                         open_4);
-                        SNK_KEEP(_dyn_with_mgr_45_17); SNK_DROP(file, open_4, tmp_18, tmp_19);
+                        SNK_KEEP(_dyn_with_mgr_45_17); SNK_DROP(file, open_4, tmp_17, tmp_18);
                 Any _dyn_with_got_45_17 = py::dyn::callmethod(site_enter_4, _dyn_with_mgr_45_17,
                         {});  SNK_KEEP(_dyn_with_got_45_17); SNK_CHECK(45);
                 bool _dyn_with_left_45_17 = false;
@@ -544,11 +548,11 @@ void main()
                         f = _dyn_with_got_45_17;  SNK_KEEP(f);
                         if (mode == "rt") {
                             // L47: print(f.read() == "\xe9\n" * 2)
-                            Any tmp_20 = py::dyn::callmethod(site_read_4, f, {});
-                                    SNK_KEEP(tmp_20); SNK_CHECK(47);
-                            bool tmp_21 = py::dyn::eq(tmp_20, py::box(str("é\n") * 2));
-                                    SNK_DROP(tmp_20); SNK_CHECK(47);
-                            py::print(tmp_21);
+                            Any tmp_19 = py::dyn::callmethod(site_read_4, f, {});
+                                    SNK_KEEP(tmp_19); SNK_CHECK(47);
+                            bool tmp_20 = py::dyn::eq(tmp_19, py::box(str("é\n") * 2));
+                                    SNK_DROP(tmp_19); SNK_CHECK(47);
+                            py::print(tmp_20);
                         } else {
                             py::dyn::callmethod(site_write_2, f, {py::box(str("é\n"))});
                                     SNK_CHECK(49);
@@ -560,11 +564,11 @@ void main()
                         //              print(f.read() == "\xe9\n" * 2)
                         //          else:
                         //              f.write("\xe9\n")
-                        Any tmp_22 = py::dyn::callmethod(site_exit_7, _dyn_with_mgr_45_17,
+                        Any tmp_21 = py::dyn::callmethod(site_exit_7, _dyn_with_mgr_45_17,
                                 {py::box(py::type_of(_dyn_with_e_45_17)),
                                 py::box(_dyn_with_e_45_17), Any()});  SNK_CHECK(45);
-                        bool tmp_23 = py::dyn::truth(tmp_22);  SNK_CHECK(45);
-                        if (!tmp_23) {
+                        bool tmp_22 = py::dyn::truth(tmp_21);  SNK_CHECK(45);
+                        if (!tmp_22) {
                             // L45: with zstd.open(path, mode, encoding="latin-1") as f:
                             //          if mode == "rt":
                             //              print(f.read() == "\xe9\n" * 2)
@@ -590,16 +594,16 @@ void main()
 
                 // L53: with gzip.GzipFile(name, "wb", fileobj=files[1]) as f:
                 //          f.write(b"z" * 100)
-                Any tmp_24 = py::dyn::run(py::dyn::Op(49), "union",
+                Any tmp_23 = py::dyn::run(py::dyn::Op(49), "union",
                         {name, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-                        py::box(&py::none_type)});  SNK_KEEP(tmp_24); SNK_CHECK(53);
-                Optional<str> tmp_25 = py::dyn::to_union<Optional<str>>(tmp_24, "str | None");
-                        SNK_KEEP(tmp_25); SNK_CHECK(53);
+                        py::box(&py::none_type)});  SNK_KEEP(tmp_23); SNK_CHECK(53);
+                Optional<str> tmp_24 = py::dyn::to_union<Optional<str>>(tmp_23, "str | None");
+                        SNK_KEEP(tmp_24); SNK_CHECK(53);
                 std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> filename =
                         std::visit([](const auto& x) {
                          return std::variant<::snk::snakehead_files::PathLike*, str,
                         std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-                        tmp_25);  SNK_KEEP(filename); SNK_DROP(tmp_24, tmp_25);
+                        tmp_24);  SNK_KEEP(filename); SNK_DROP(tmp_23, tmp_24);
                 ::snk::io::BytesIO* item_1 = nullptr;
                 SNK_REQUIRE(files.item(1, item_1), 53);  SNK_KEEP(item_1);
                 ::snk::gzip::GzipFile* gzipfile_1 =

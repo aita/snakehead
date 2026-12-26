@@ -40,26 +40,35 @@ SNK_SMALL void nothing()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (Any) shorter_value,
-            (Any) shorter_value_2, (Any) shorter_value_3, (Any) shorter_value_4, (str) tmp_1);
+    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (Any) shorter_value, (Any) held11,
+            (Any) shorter_value_2, (Any) held11_2, (Any) shorter_value_3, (Any) held13,
+            (Any) shorter_value_4, (Any) held13_2, (str) tmp_1);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
     // L11: print(A().hook(), nothing())
+    // L11: print(A().hook(), nothing())
     a_obj.make()->hook();  SNK_GC();
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any held11 = shorter_value;  SNK_KEEP(held11); SNK_DROP(shorter_value);
+    // L11: print(A().hook(), nothing())
     dynamic_ellipsis_body::nothing();  SNK_CHECK(11);
     Any shorter_value_2 = Any();  SNK_KEEP(shorter_value_2); SNK_GC();
-    py::print(shorter_value, shorter_value_2);
-            SNK_DROP(shorter_value_2, shorter_value); SNK_CHECK_GC(11);
+    Any held11_2 = shorter_value_2;  SNK_KEEP(held11_2); SNK_DROP(shorter_value_2);
+    py::print_with(" ", " ", held11);  SNK_DROP(held11); SNK_CHECK_GC(11);
+    py::print_with(" ", "\n", held11_2);  SNK_DROP(held11_2); SNK_CHECK_GC(11);
     SNK_TRY {
+        // L13: print(A().value(), todo())
         // L13: print(A().value(), todo())
         a_obj_1.make()->value();  SNK_GC();
         Any shorter_value_3 = Any();  SNK_KEEP(shorter_value_3); SNK_GC();
+        Any held13 = shorter_value_3;  SNK_KEEP(held13); SNK_DROP(shorter_value_3);
+        // L13: print(A().value(), todo())
         dynamic_ellipsis_body::todo();
         Any shorter_value_4 = Any();  SNK_KEEP(shorter_value_4); SNK_GC();
-        py::print(shorter_value_3, shorter_value_4);
-                SNK_DROP(shorter_value_3, shorter_value_4); SNK_CHECK_GC(13);
+        Any held13_2 = shorter_value_4;  SNK_KEEP(held13_2); SNK_DROP(shorter_value_4);
+        py::print_with(" ", " ", held13);  SNK_DROP(held13); SNK_CHECK_GC(13);
+        py::print_with(" ", "\n", held13_2);  SNK_DROP(held13_2); SNK_CHECK_GC(13);
     } SNK_EXCEPT(Exception, e) {
         // L15: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);

@@ -89,7 +89,7 @@ c 218 241 72 Bag___iter__
 268 72 def __iter__(self):
 f 269 273 72 __iter__
 276 18 def show(s):
-282 19 print(s.label(), s.label(":"), s.label(end="?"))
+281 19 print(s.label(), s.label(":"), s.label(end="?"))
 f 277 290 18 show
 293 27 def grow(xs, x):
 298 28 xs.append(x)
@@ -113,30 +113,30 @@ f 359 365 83 <lambda>
 405 23 show(s)
 408 24 print(s.label())
 415 40 names = ["a", "b"]
-419 41 print(only(*names, end=grow(names, "p")), names)
-g 429
-430 41 print(only(*names, end=grow(names, "p")), names)
-445 42 print(ended("x", *names, end=grow(names, "q")), names)
-g 452
-453 42 print(ended("x", *names, end=grow(names, "q")), names)
-470 43 print(only(*names, grow(names, "r")), names)
-g 477
-478 43 print(only(*names, grow(names, "r")), names)
-495 56 names = ["a"]
-498 57 print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
-515 77 b = Bag()
-517 78 print(max(gen(2), default=tr(1, 9)))
-538 79 print(max(b, default=tr(2, 9)))
-544 80 print(sum(b, tr(3, 1)), sum(gen(2), start=tr(4, 1)))
-561 81 print(sum((x * y for x in b for y in b), tr(5, 1)))
-l 565 584
-l 585 591
-597 82 print(max((x for x in b), default=tr(6, 1)))
-l 602 612
-l 613 619
-626 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 636
-637 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-644 84 print(list(enumerate(b, tr(9, 1))))
-f 369 659 1 <module>
-663 0 
+420 41 print(only(*names, end=grow(names, "p")), names)
+g 430
+431 41 print(only(*names, end=grow(names, "p")), names)
+447 42 print(ended("x", *names, end=grow(names, "q")), names)
+g 454
+455 42 print(ended("x", *names, end=grow(names, "q")), names)
+473 43 print(only(*names, grow(names, "r")), names)
+g 480
+481 43 print(only(*names, grow(names, "r")), names)
+498 56 names = ["a"]
+502 57 print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
+521 77 b = Bag()
+523 78 print(max(gen(2), default=tr(1, 9)))
+544 79 print(max(b, default=tr(2, 9)))
+550 80 print(sum(b, tr(3, 1)), sum(gen(2), start=tr(4, 1)))
+567 81 print(sum((x * y for x in b for y in b), tr(5, 1)))
+l 571 590
+l 591 597
+603 82 print(max((x for x in b), default=tr(6, 1)))
+l 608 618
+l 619 625
+634 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 646
+647 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+655 84 print(list(enumerate(b, tr(9, 1))))
+f 369 670 1 <module>
+674 0 

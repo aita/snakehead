@@ -81,7 +81,7 @@ void main()
 {
     SNK_DEF("main", 33, void);
     SNK_ROOTS((py::stack<P>) p_obj, (P*) part_replaced, (Int) move_1, (P*) part_replaced_result,
-            (P*) print_arg0, (P*) print_arg1, (P*) print_arg2);
+            (P*) print_arg0, (P*) print_arg1, (P*) print_arg2, (str) print_text1);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     // L34: print(replace(origin, x=move()), origin, local())
@@ -95,10 +95,10 @@ void main()
     P* print_arg2 = replace_rebinding::local();  SNK_KEEP(print_arg2); SNK_CHECK(34);
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(34);
     py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(34);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(34);
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(34);
-    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(34);
-    py::print(print_text2);  SNK_CHECK_GC(34);
+    str print_text1 = print_arg1->str_();
+            SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK(34);
+    py::print(print_text1, py::text_of(print_arg2));
+            SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(34);
 }
 
 // replace_rebinding.py's top, which the initialisation runs.

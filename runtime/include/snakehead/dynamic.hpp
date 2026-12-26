@@ -1251,6 +1251,9 @@ Any module_function(F f, const FuncInfo* info, typename FnBox<typename fn_signat
 struct DynIterator : Iterator<Any> {
     // g.send(v) of a generator that takes Anys; false for another iterator
     SNAKEHEAD_INLINE virtual bool send(const Any&, Any&) { return false; }
+    // g.throw(e) and g.close() of a generator
+    virtual Any throw_in(BaseException*) { return Any(); }
+    virtual void close() {}
 };
 
 template <class T>
@@ -1283,6 +1286,22 @@ struct GenAdapter final : DynIterator {
         out = sends(it, v);
         ended = ended || it->state == -1;
         return true;
+    }
+    Any throw_in(BaseException* e) override
+    {
+        const T v = throw_into(it, e);
+        ended = ended || it->state == -1;
+        if (raised())
+            return Any();
+        if constexpr (std::is_same_v<T, Any>)
+            return v;
+        else
+            return boxed(v);
+    }
+    void close() override
+    {
+        close_by_hand(it);
+        ended = ended || it->state == -1;
     }
     Object* stop_args() override { return told ? nullptr : it->stop_args(); }
     void trace_fields(Tracer& t) const { t.edge(it); }
@@ -1503,6 +1522,7 @@ struct Answer {
     Any (*call)(Object* self, const Any* args);
     const char* name;
     Answer* next;
+    bool of_tuple = false;      // the class is a NamedTuple
 };
 extern const Answer no_answer;   // of a type that no value has
 

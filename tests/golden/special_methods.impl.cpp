@@ -302,7 +302,7 @@ void main()
             (Iterator<Int>*) generator_8, (Holder*) h, (Bag*) aug_item109_4, (list<Int>) comp_11,
             (Int) elt_11, (Bag*) part_sized_6, (Iterator<Int>*) part_sized_iter_6,
             (Iterator<Int>*) generator_9, (str) maybe_1, (str) maybe_2, (Int) tmp_3, (Int) tmp_4,
-            (Int) tmp_5, (Int) tmp_7, (Int) tmp_8, (Int) tmp_9, (str) print_text1));
+            (Int) tmp_5, (Int) tmp_7, (Int) tmp_8, (Int) tmp_9));
 
     py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
     py::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
@@ -602,10 +602,7 @@ void main()
                 SNK_KEEP(tmp_9); SNK_CHECK_GC(119);
         py::print(tmp_9);  SNK_CHECK_GC(119);
     } SNK_EXCEPT(ValueError, err) {
-        // L121: print("ValueError", err)
-        py::print_with(" ", " ", "ValueError");  SNK_GC();
-        str print_text1 = py::exception_str(err);  SNK_KEEP(print_text1); SNK_CHECK_GC(121);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(121);
+        py::print("ValueError", py::text_of_exception(err));  SNK_CHECK_GC(121);
     } SNK_END_TRY
 }
 

@@ -381,8 +381,8 @@ void snk_h_top()
             SNK_ROOTS((Any) f_1, (Any) pairs_1, (Any) lit_1, (Any) nested_1, (Any) lists_1,
                     (Any) lol_1, (Any) tup_1, (Any) keyed_1, (Any) dl_1, (Any) sets_1,
                     (Any) default_1, (Any) typed_1, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_r_67_0_item_1, (Q*) q_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) snk_u, (Any) tmp_5, (Any) f_2, (Iterator<Any>*) tmp_7,
+                    (Any) _dyn_r_67_0_item_1, (Q*) q_1, (Any) held71, (Any) tmp_1, (Any) tmp_2,
+                    (Any) held71_2, (Any) snk_u, (Any) tmp_3, (Any) f_2, (Iterator<Any>*) tmp_4,
                     (Iterator<Any>*) generator_1);
     dynamic_list_of_tuples::r = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_list_of_tuples::q = py::stored_global<Any>(Any());  SNK_GC();
@@ -430,21 +430,24 @@ void snk_h_top()
     py::dyn::callmethod(site_add_1, dynamic_list_of_tuples::q, {py::box(str("s"))});
             SNK_CHECK_GC(70);
     // L71: print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-    Any tmp_1 = py::dyn::getattr(site_items_1, dynamic_list_of_tuples::q);
+    Any held71 = py::dyn::getattr(site_items_1, dynamic_list_of_tuples::q);
+            SNK_KEEP(held71); SNK_CHECK(71);
+    // L71: print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
+    Any tmp_1 = py::dyn::getattr(site_items_2, dynamic_list_of_tuples::q);
             SNK_KEEP(tmp_1); SNK_CHECK(71);
-    Any tmp_2 = py::dyn::getattr(site_items_2, dynamic_list_of_tuples::q);
-            SNK_KEEP(tmp_2); SNK_CHECK(71);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(44), "", {tmp_2, Any(), py::box(Int(2)), Any()});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(71);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_3});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(71);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(44), "", {tmp_1, Any(), py::box(Int(2)), Any()});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(71);
+    Any held71_2 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_2});
+            SNK_KEEP(held71_2); SNK_CHECK_GC(71);
+    // L71: print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
     Any snk_u = py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(1))});
             SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_5 = py::dyn::getattr(site_items_3, dynamic_list_of_tuples::q);
-            SNK_KEEP(tmp_5); SNK_CHECK(71);
-    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_5}));
+    Any tmp_3 = py::dyn::getattr(site_items_3, dynamic_list_of_tuples::q);
+            SNK_KEEP(tmp_3); SNK_CHECK(71);
+    bool held71_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_3}));
             SNK_CHECK_GC(71);
-    py::print(tmp_1, tmp_4, tmp_6);  SNK_CHECK_GC(71);
+    py::print_with(" ", " ", held71);  SNK_CHECK_GC(71);
+    py::print_with(" ", "\n", held71_2, held71_3);  SNK_CHECK_GC(71);
     // L72: s = f(1, 2)
     Any f_2 = dynamic_list_of_tuples::f(py::box(Int(1)), py::box(Int(2)));
             SNK_KEEP(f_2); SNK_CHECK_GC(72);
@@ -454,11 +457,11 @@ void snk_h_top()
     py::dyn::callmethod(site_append_1, dynamic_list_of_tuples::s, {Any()});  SNK_CHECK_GC(74);
     // L75: for x in s:
     //          print(x)
-    Iterator<Any>* tmp_7 = py::dyn::iterate(
+    Iterator<Any>* tmp_4 = py::dyn::iterate(
             py::dyn::run(py::dyn::Op(43), "", {dynamic_list_of_tuples::s}));
-            SNK_KEEP(tmp_7); SNK_DROP(f_2, q_1, snk_u, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_KEEP(tmp_4); SNK_DROP(f_2, q_1, held71_2, held71, snk_u, tmp_1, tmp_2, tmp_3);
             SNK_CHECK_GC(75);
-    Iterator<Any>* generator_1 = tmp_7;  SNK_KEEP(generator_1); SNK_DROP(tmp_7);
+    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1); SNK_DROP(tmp_4);
     while (generator_1->next(_dyn_x_75_0)) {  SNK_GC_POLL(75);
         dynamic_list_of_tuples::snk_h_set_Zudyn_x_75_0 = true;
         Any _dyn_x_75_0_1 = dynamic_list_of_tuples::_dyn_x_75_0;

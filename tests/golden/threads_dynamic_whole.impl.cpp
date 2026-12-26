@@ -63,8 +63,8 @@ void main()
             (list<::snk::threading::Thread*>) comp, (fn<void()>) _call3_1,
             (list<::snk::threading::Thread*>) ts, (list<::snk::threading::Thread*>) comp_2,
             (fn<void()>) _call3_2, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2, (Int) snk_u,
-            (Int) sum_of_comp, (Int) b, (Int) snk_u_1, (Any) tmp_1);
+            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+            (Int) sum_of_comp, (Int) b, (Int) held29_2, (Any) held29_4);
 
     bytearray ba = bytearray();  SNK_KEEP(ba); SNK_GC();
     list<Any> xs;  SNK_KEEP(xs);
@@ -112,15 +112,18 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(28);
     }
     // L29: print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
-    Int snk_u = py::len(ba);  SNK_KEEP(snk_u);
+    std::int64_t held29 = py::len(ba).value();
+    // L29: print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (Int b : ba) {  SNK_KEEP(b); SNK_POLL(29);
         sum_of_comp += b;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
-    Int snk_u_1 = py::len(xs);  SNK_KEEP(snk_u_1);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(xs)});
-            SNK_KEEP(tmp_1); SNK_DROP(ba, comp, comp_2, start, t, ts, xs); SNK_CHECK_GC(29);
-    py::print(snk_u, sum_of_comp, snk_u_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(29);
+    Int held29_2 = sum_of_comp;  SNK_KEEP(held29_2);
+    std::int64_t held29_3 = py::len(xs).value();
+    Any held29_4 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(xs)});
+            SNK_KEEP(held29_4); SNK_DROP(ba, comp, comp_2, start, t, ts, xs); SNK_CHECK_GC(29);
+    py::print_with(" ", " ", held29, held29_2, held29_3);  SNK_CHECK_GC(29);
+    py::print_with(" ", "\n", held29_4);  SNK_DROP(held29_4); SNK_CHECK_GC(29);
 }
 
 // L36: def change(done):

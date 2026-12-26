@@ -2217,19 +2217,19 @@ void others()
                     (py::RangeLoop<true>) index157_42_range_1, (Int) index157_42_big_1,
                     (list<double>) got, (pads::Axes*) container161_17, (Int) index161_17_from_1,
                     (Int) index161_17_to_1, (py::RangeLoop<true>) index161_17_range_1,
-                    (Int) index161_17_big_1, (str) print_text1, (str) print_text1_2,
-                    (pads::Seats*) seats, (pads::Pad*) pad_1, (list<Optional<Int>>) comp_6,
+                    (Int) index161_17_big_1, (str) print_text1, (pads::Seats*) seats,
+                    (pads::Pad*) pad_1, (list<Optional<Int>>) comp_6,
                     (pads::Seats*) container171_52, (Int) index171_52_from_1,
                     (Int) index171_52_to_1, (py::RangeLoop<true>) index171_52_range_1,
                     (Int) index171_52_big_1, (pads::Seats*) taken171_60,
                     (pads::Seats*) container171_60, (Int) index171_60_from_1,
                     (Int) index171_60_to_1, (py::RangeLoop<true>) index171_60_range_1,
-                    (Int) index171_60_big_1), ((pads::Pad*) first, (Int) snk_u,
-                    (pads::Pad*) sought174_24, (pads::Seats*) taken174_24,
+                    (Int) index171_60_big_1, (pads::Pad*) first),
+                    ((Int) snk_u, (pads::Pad*) sought174_24, (pads::Seats*) taken174_24,
                     (pads::Seats*) container174_24, (Int) index174_24_from_1,
                     (Int) index174_24_to_1, (py::RangeLoop<true>) index174_24_range_1,
-                    (Int) index174_24_big_1, (Int) tmp_1, (str) print_text1_3, (pads::Plain*) plain,
-                    (Int) len_1, (Int) at_1));
+                    (Int) index174_24_big_1, (Int) tmp_1, (pads::Plain*) plain, (Int) len_1,
+                    (Int) at_1));
     if (index153_16_cut_1) {
         py::RangeLoop<true> index153_16_range_1 =
                 py::RangeLoop<true>(index153_16_from_1, index153_16_to_1, 1);
@@ -2607,10 +2607,7 @@ void others()
                 : decltype(o->at(i))(); }, axes, 2);  SNK_CHECK_GC(166);
         py::print(_getitem_3);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
-        // L168: print("ValueError:", e)
-        py::print_with(" ", " ", "ValueError:");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(168);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(168);
+        py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(168);
     } SNK_END_TRY
     pads::Seats* seats = py::make<pads::Seats>();  SNK_KEEP(seats);
     // L170: seats.sit(Pad(9))
@@ -2789,10 +2786,7 @@ void others()
         Int tmp_1 = py::len_result(_len_15);  SNK_KEEP(tmp_1); SNK_CHECK_GC(176);
         py::print(tmp_1);  SNK_CHECK_GC(176);
     } SNK_EXCEPT(ValueError, e) {
-        // L178: print("ValueError:", e)
-        py::print_with(" ", " ", "ValueError:");  SNK_GC();
-        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(178);
-        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(178);
+        py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(178);
     } SNK_END_TRY
     pads::Plain* plain = py::make<pads::Plain>();  SNK_KEEP(plain);
     // L180: print(plain.len(), plain.at(3))
@@ -2843,10 +2837,7 @@ void claimed()
                         SNK_KEEP(_getitem_2); SNK_DROP(_getitem_1); SNK_CHECK(189);
                 py::print(_getitem_2 == none);  SNK_DROP(_getitem_2);
             } SNK_EXCEPT(IndexError, e) {
-                // L191: print("IndexError:", e)
-                py::print_with(" ", " ", "IndexError:");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(191);
-                py::print(print_text1);  SNK_CHECK(191);
+                py::print("IndexError:", py::text_of_exception(e));  SNK_CHECK(191);
             } SNK_END_TRY
         }
     }

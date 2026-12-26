@@ -67,7 +67,7 @@ Int f(Int k)
     }
     list<Optional<Int>> ys = comp;
     list<Optional<str>> zs{Optional<str>{py::nothing}, Optional<str>{py::nothing}};
-    list<Optional<Int>> ws = 3 * list<Optional<Int>>{Optional<Int>{py::nothing}};
+    list<Optional<Int>> ws = list<Optional<Int>>{Optional<Int>{py::nothing}} * 3;
     SNK_REQUIRE(xs.put(0, py::init(py::make<D>(), 3)), 9);
     SNK_REQUIRE(ys.put(1, Optional<Int>{py::some, 5}), 9);  SNK_GC_WITH(xs, ys, zs, ws);
     zs.set_unchecked(0, Optional<str>{py::some, "a"});

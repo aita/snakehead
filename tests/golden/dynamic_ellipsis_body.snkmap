@@ -12,10 +12,10 @@ file dynamic_ellipsis_body.impl.cpp dynamic_ellipsis_body.py
 34 9 def nothing():
 f 35 37 9 nothing
 40 11 print(A().hook(), nothing())
-55 12 try:
-57 13 print(A().value(), todo())
-l 56 63
-65 15 print(e)
-l 64 67
-f 41 68 1 <module>
-72 11 print(A().hook(), nothing())
+60 12 try:
+63 13 print(A().value(), todo())
+l 61 72
+74 15 print(e)
+l 73 76
+f 41 77 1 <module>
+81 11 print(A().hook(), nothing())

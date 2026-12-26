@@ -59,7 +59,7 @@ inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 inline Any LOG{};
 
 // L31: def show(what, value):
-SNK_SMALL void show(str what, Any value);
+void show(str what, Any value);
 
 // L36: def main():
 void main();

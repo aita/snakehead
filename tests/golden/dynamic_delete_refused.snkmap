@@ -28,8 +28,8 @@ l 140 143
 179 32 try:
 180 33 store(v, 1)
 183 34 print(type(v).__name__, v.zz)
-l 180 188
-190 36 print(e)
-l 189 192
-f 71 195 1 <module>
-199 0 
+l 180 190
+192 36 print(e)
+l 191 194
+f 71 197 1 <module>
+201 0 

@@ -1,0 +1,18 @@
+[../../stdlib/gc.py]
+_collect: noraise; noalloc
+_freeze: may raise Exception; noalloc
+_unfreeze: noraise; noalloc
+collect: may raise ValueError; noalloc
+freeze: may raise Exception; noalloc
+unfreeze: noraise; noalloc
+[gc_freeze_protocol.py]
+Named.size: noraise; noalloc
+Bag.__init__: noraise; may allocate: line 16 allocates a str
+Bag.size: noraise; noalloc
+Rope.__init__: noraise; may allocate: line 26 allocates a list
+Rope.size: noraise; may allocate: line 30 makes an int that has no range (`self.pad` is a field of plain int), which may be a big int, which allocates
+rename: noraise; may allocate: line 35 allocates a str
+churn: may raise ValueError; may allocate: line 41 allocates a list
+main: may raise Exception, ValueError, IndexError; may allocate: line 46 allocates a list
+$init: may raise Exception, ValueError, IndexError; may allocate: line 59 calls main, which allocates a list (line 46)
+$start: may raise Exception, ValueError, IndexError; may allocate: line 3 calls $init, which calls main, which allocates a list (line 46)

@@ -79,7 +79,7 @@ void snk_h_top()
                     (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
                     (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
                     (py::shadow::ErasedWide) held_3, (Any) _dyn_v_31_0_item_1, (Any) _dyn_v_31_0_1,
-                    (str) tmp_23);
+                    (str) held34, (Any) held34_2);
     dynamic_delete_refused::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_delete_refused::v = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_delete_refused::k = py::stored_global<Any>(Any());  SNK_GC();
@@ -180,15 +180,17 @@ void snk_h_top()
                 dynamic_delete_refused::store(dynamic_delete_refused::v, py::box(Int(1)));
                         SNK_CHECK(33);
                 // L34: print(type(v).__name__, v.zz)
-                str tmp_23 = py::dyn::as_str(
+                str held34 = py::dyn::as_str(
                         py::dyn::run(py::dyn::Op(49), "typename", {dynamic_delete_refused::v}));
-                        SNK_KEEP(tmp_23); SNK_CHECK(34);
-                Any tmp_24 = py::dyn::getattr(site_zz_1, dynamic_delete_refused::v);  SNK_CHECK(34);
-                py::print(tmp_23, tmp_24);  SNK_DROP(tmp_23); SNK_CHECK(34);
+                        SNK_KEEP(held34); SNK_CHECK(34);
+                Any held34_2 = py::dyn::getattr(site_zz_1, dynamic_delete_refused::v);
+                        SNK_KEEP(held34_2); SNK_CHECK(34);
+                py::print_with(" ", " ", held34);  SNK_DROP(held34); SNK_CHECK(34);
+                py::print_with(" ", "\n", held34_2);  SNK_DROP(held34_2); SNK_CHECK(34);
             } SNK_EXCEPT(AttributeError, e) {
                 // L36: print(e)
-                str tmp_25 = py::exception_str(e);  SNK_CHECK(36);
-                py::print(tmp_25);  SNK_CHECK(36);
+                str tmp_23 = py::exception_str(e);  SNK_CHECK(36);
+                py::print(tmp_23);  SNK_CHECK(36);
             } SNK_END_GUARD  SNK_DROP(_dyn_v_31_0_1); SNK_PASS();
         }
     }

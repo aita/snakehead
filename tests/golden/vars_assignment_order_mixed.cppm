@@ -286,7 +286,7 @@ template <HasTag_protocol HasTag_h> void retag(HasTag_h h, str t)
 {
     SNK_DEF("retag", 40, void);
 
-    py::proto_set(HasTag_tag_(h)) = py::stored<str>(h, t);
+    py::proto_set(HasTag_tag_(h)) = py::stored<str>(&py::proto_set(HasTag_tag_(h)), t);
 }
 
 // L44: def names(o: Root) -> list[str]:

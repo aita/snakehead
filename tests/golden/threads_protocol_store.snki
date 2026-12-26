@@ -1,0 +1,21 @@
+snakehead-interface 1
+module threads_protocol_store (threads_protocol_store.py)
+imports threading gc
+class Named: heap
+  field unit: str
+  field parts: list[int]
+class Bag: heap
+  field unit: str
+  field parts: list[int]
+  def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
+class Rope: heap
+  field pad: int
+  field parts: list[int]
+  field unit: str
+  def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
+def rename(xs: list[Named], turn: int) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes turn
+def work(turn: int) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate; escapes turn
+def main() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError; may allocate
+cpp-interface 04a2655b57da67087678fbc527a1f820

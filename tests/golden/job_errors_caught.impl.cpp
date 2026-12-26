@@ -106,8 +106,8 @@ void main()
 {
     SNK_DEF("main", 22, void);
     SNK_ROOTS((str) tmp_1, (py::Executor*) executor, (py::Executor*) ex, (py::Future<Int>*) a,
-            (py::Future<Int>*) b, (py::Future<Int>*) c, (Int) value_1, (str) tmp_5, (Int) n,
-            (Int) v, (job_errors_caught::gen*) gen_1);
+            (py::Future<Int>*) b, (py::Future<Int>*) c, (Int) value_1, (str) print_arg0,
+            (str) tmp_5, (Int) n, (Int) v, (job_errors_caught::gen*) gen_1);
 
     SNK_TRY {
         py::make_executor(0);  SNK_CHECK_GC(24);
@@ -148,10 +148,9 @@ void main()
                     py::print(value_1);  SNK_CHECK(34);
                 } SNK_EXCEPT_OF(LookupError, (IndexError, KeyError), e) {
                     // L36: print(type(e).__name__, e)
-                    str print_arg0 = py::type_attr_name(py::type_of(e));
-                    py::print_with(" ", " ", print_arg0);  SNK_CHECK(36);
-                    str print_text1 = py::exception_str(e);  SNK_CHECK(36);
-                    py::print(print_text1);  SNK_CHECK(36);
+                    str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                    py::print(print_arg0, py::text_of_exception(e));
+                            SNK_DROP(print_arg0); SNK_CHECK(36);
                 } SNK_END_TRY
             }
         }

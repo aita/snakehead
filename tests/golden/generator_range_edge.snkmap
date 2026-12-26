@@ -28,8 +28,8 @@ c 138 162 18 inside
 240 32 if x > 2**63 + 3:
 245 33 break
 l 221 249
-251 35 print("OverflowError", e)
-l 250 254
-f 190 255 24 main
-258 38 main()
-f 259 263 1 <module>
+250 35 print("OverflowError", e)
+l 250 251
+f 190 252 24 main
+255 38 main()
+f 256 260 1 <module>

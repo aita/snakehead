@@ -82,7 +82,7 @@ def main() -> int:
             continue   # a module beside the program shadows (or would shadow) the standard one on
                        # purpose; mypy resolves files named like typing/random/math/sys there, so
                        # these programs are checked by the compiler and the corpus, not here
-        if any(is_dynamic(p) for p in d.rglob("*.py")):
+        if any(is_dynamic(p) for p in d.rglob("*.py")) or any("dynamic=True" in p.read_text() for p in d.rglob("snakehead.build")):
             continue   # (the modules of dynamic code, as above, and what calls their functions)
         if d.name in ("madelater", "hasnames", "hastypes", "importraise"):
             continue   # without hints, for inference across modules (infer_test.py checks what it writes); names bound on some paths only; a name imported in either of two ways
@@ -106,7 +106,7 @@ def main() -> int:
     for d in sorted(p for p in (ROOT / "tests" / "expect").iterdir() if p.is_dir()):
         stubs = [(d / m.group(1)).resolve().parent for s in d.glob("*.snkstub")
                  for m in [re.search(r'output="([^"]+)"', s.read_text(encoding="utf-8"))] if m]
-        groups.append((d.relative_to(ROOT).as_posix(), sorted(d.glob("*.py")), d, [d, *stubs]))
+        groups.append((d.relative_to(ROOT).as_posix(), [p for p in sorted(d.glob("*.py")) if p.name != "vars_unordered.py"], d, [d, *stubs]))   # (without hints)
     for d in sorted(p for p in (ROOT / "tests" / "hosts").iterdir() if p.is_dir()):
         twins = {p.with_suffix(".py") for p in d.glob("*.pyi")}
         scripts = [p for p in sorted(d.glob("*.py")) if p not in twins]

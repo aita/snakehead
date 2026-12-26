@@ -614,13 +614,14 @@ void snk_h_top()
     static constinit const py::dyn::Site site_next_1{"next"};
     static constinit const py::dyn::Site site_next_2{"next"};
     static constinit const py::dyn::Site site_next_3{"next"};
-            SNK_ROOTS((py::stack<H>) h_obj, (Any) tmp_1, (Any) tmp_2, (Any) local_1, (Any) choice_1,
-                    (Any) choice_2, (Any) mixed_1, (Any) mixed_2, (Any) named_1, (Any) counts_1,
-                    (Any) again_1, (Any) again_2, (Any) go_1, (::snk::struct_::Struct*) struct_1,
-                    (Any) tmp_3, (Any) tmp_4, (Reader*) reader_1, (Any) tmp_5, (Any) tmp_6,
-                    (Reader*) reader_2, (Any) go2_1, (Any) tmp_7, (str) tmp_9, (Any) f_1, (Any) g_1,
-                    (Any) ov250_h_1, (Any) ov300_h_1, (Any) ov350_h_1, (Any) f2_1,
-                    (Any) ov200_named_1, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
+            SNK_ROOTS((py::stack<H>) h_obj, (Any) tmp_1, (Any) tmp_2, (Any) held55, (Any) held56,
+                    (Any) held57, (Any) held58, (Any) held59, (Any) held60, (Any) held61,
+                    (Any) held62, (Any) held63, (Any) held64, (::snk::struct_::Struct*) struct_1,
+                    (Any) tmp_3, (Any) tmp_4, (Reader*) reader_1, (Any) held93, (Any) held93_2,
+                    (Reader*) reader_2, (Any) held93_3, (Any) held93_4, (Any) held93_5, (str) tmp_5,
+                    (Any) held123, (Any) held123_2, (Any) held123_3, (Any) held123_4,
+                    (Any) held123_5, (Any) held124, (Any) held124_2, (Any) tmp_6, (Any) tmp_7,
+                    (Any) held127, (Any) held127_2);
     py::stack<H> h_obj;  SNK_KEEP(h_obj);
     static constinit const py::dyn::Site site_named_1{"named"};
     static constinit const py::dyn::Site site_h_1{"h"};
@@ -659,36 +660,35 @@ void snk_h_top()
     //          again(d, 1),
     //          R().go(d),
     //      )
-    Any local_1 = dynamic_struct_known::local(dynamic_struct_known::d);
-            SNK_KEEP(local_1); SNK_CHECK(55);
-    Any choice_1 = dynamic_struct_known::choice(dynamic_struct_known::d, py::box(true));
-            SNK_KEEP(choice_1); SNK_CHECK_GC(56);
-    Any choice_2 = dynamic_struct_known::choice(dynamic_struct_known::d, py::box(false));
-            SNK_KEEP(choice_2); SNK_CHECK_GC(57);
-    Any mixed_1 = dynamic_struct_known::mixed(dynamic_struct_known::d, py::box(true));
-            SNK_KEEP(mixed_1); SNK_CHECK_GC(58);
-    Any mixed_2 = dynamic_struct_known::mixed(dynamic_struct_known::d, py::box(false));
-            SNK_KEEP(mixed_2); SNK_CHECK_GC(59);
-    Any named_1 = dynamic_struct_known::named(dynamic_struct_known::d);
-            SNK_KEEP(named_1); SNK_CHECK(60);
-    Any counts_1 = dynamic_struct_known::counts(dynamic_struct_known::d, py::box(Int(3)));
-            SNK_KEEP(counts_1); SNK_CHECK_GC(61);
-    Any again_1 = dynamic_struct_known::again(dynamic_struct_known::d, py::box(Int(0)));
-            SNK_KEEP(again_1); SNK_CHECK_GC(62);
-    Any again_2 = dynamic_struct_known::again(dynamic_struct_known::d, py::box(Int(1)));
-            SNK_KEEP(again_2); SNK_CHECK_GC(63);
-    Any go_1 = py::make<R>()->go(dynamic_struct_known::d);  SNK_KEEP(go_1); SNK_CHECK(64);
-    py::print(
-            py::line_arg(local_1),
-            py::line_arg(choice_1),
-            py::line_arg(choice_2),
-            py::line_arg(mixed_1),
-            py::line_arg(mixed_2),
-            py::line_arg(named_1),
-            py::line_arg(counts_1),
-            py::line_arg(again_1),
-            py::line_arg(again_2),
-            py::line_arg(go_1));  SNK_CHECK_GC(64);
+    Any held55 = dynamic_struct_known::local(dynamic_struct_known::d);
+            SNK_KEEP(held55); SNK_CHECK(54);
+    Any held56 = dynamic_struct_known::choice(dynamic_struct_known::d, py::box(true));
+            SNK_KEEP(held56); SNK_CHECK_GC(54);
+    Any held57 = dynamic_struct_known::choice(dynamic_struct_known::d, py::box(false));
+            SNK_KEEP(held57); SNK_CHECK_GC(54);
+    Any held58 = dynamic_struct_known::mixed(dynamic_struct_known::d, py::box(true));
+            SNK_KEEP(held58); SNK_CHECK_GC(54);
+    Any held59 = dynamic_struct_known::mixed(dynamic_struct_known::d, py::box(false));
+            SNK_KEEP(held59); SNK_CHECK_GC(54);
+    Any held60 = dynamic_struct_known::named(dynamic_struct_known::d);
+            SNK_KEEP(held60); SNK_CHECK(54);
+    Any held61 = dynamic_struct_known::counts(dynamic_struct_known::d, py::box(Int(3)));
+            SNK_KEEP(held61); SNK_CHECK_GC(54);
+    Any held62 = dynamic_struct_known::again(dynamic_struct_known::d, py::box(Int(0)));
+            SNK_KEEP(held62); SNK_CHECK_GC(54);
+    Any held63 = dynamic_struct_known::again(dynamic_struct_known::d, py::box(Int(1)));
+            SNK_KEEP(held63); SNK_CHECK_GC(54);
+    Any held64 = py::make<R>()->go(dynamic_struct_known::d);  SNK_KEEP(held64); SNK_CHECK(54);
+    py::print_with(" ", " ", held55);  SNK_CHECK_GC(54);
+    py::print_with(" ", " ", held56);  SNK_CHECK_GC(54);
+    py::print_with(" ", " ", held57);  SNK_CHECK_GC(54);
+    py::print_with(" ", " ", held58);  SNK_CHECK_GC(54);
+    py::print_with(" ", " ", held59);  SNK_CHECK_GC(54);
+    py::print_with(" ", " ", held60);  SNK_CHECK_GC(54);
+    py::print_with(" ", " ", held61);  SNK_CHECK_GC(54);
+    py::print_with(" ", " ", held62);  SNK_CHECK_GC(54);
+    py::print_with(" ", " ", held63);  SNK_CHECK_GC(54);
+    py::print_with(" ", "\n", held64);  SNK_CHECK_GC(54);
     // L69: HEAD = struct.Struct("<hh")
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
@@ -702,8 +702,8 @@ void snk_h_top()
             SNK_KEEP(tmp_3); SNK_CHECK_GC(91);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_3});
             SNK_KEEP(tmp_4);
-            SNK_DROP(again_1, again_2, choice_1, choice_2, counts_1, go_1, local_1, mixed_1);
-            SNK_DROP(mixed_2, named_1, struct_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(91);
+            SNK_DROP(held55, held56, held57, held58, held59, held60, held61, held62);
+            SNK_DROP(held63, held64, struct_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(91);
     dynamic_struct_known::long_ = py::stored_global<Any>(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(91);
     // L92: r = Reader(False)
     Reader* reader_1 = py::init_rooted(py::make<Reader>(), py::box(false));
@@ -711,61 +711,81 @@ void snk_h_top()
     dynamic_struct_known::r = py::stored_global<Any>(py::box(reader_1));
             SNK_DROP(reader_1); SNK_GC();
     // L93: print(r.go(d), r.go2(d), Reader(True).go2(d), r.next(long), r.next(long))
-    Any tmp_5 = py::dyn::callmethod(site_go_1, dynamic_struct_known::r, {dynamic_struct_known::d});
-            SNK_KEEP(tmp_5); SNK_CHECK(93);
-    Any tmp_6 = py::dyn::callmethod(site_go2_1, dynamic_struct_known::r, {dynamic_struct_known::d});
-            SNK_KEEP(tmp_6); SNK_CHECK(93);
+    Any held93 = py::dyn::callmethod(site_go_1, dynamic_struct_known::r, {dynamic_struct_known::d});
+            SNK_KEEP(held93); SNK_CHECK(93);
+    Any held93_2 = py::dyn::callmethod(site_go2_1, dynamic_struct_known::r,
+            {dynamic_struct_known::d});  SNK_KEEP(held93_2); SNK_CHECK(93);
+    // L93: print(r.go(d), r.go2(d), Reader(True).go2(d), r.next(long), r.next(long))
     Reader* reader_2 = py::init_rooted(py::make<Reader>(), py::box(true));
             SNK_KEEP(reader_2); SNK_CHECK_GC(93);
-    Any go2_1 = reader_2->go2(dynamic_struct_known::d);
-            SNK_KEEP(go2_1); SNK_DROP(reader_2); SNK_CHECK(93);
-    Any tmp_7 = py::dyn::callmethod(site_next_1, dynamic_struct_known::r,
-            {dynamic_struct_known::long_});  SNK_KEEP(tmp_7); SNK_CHECK(93);
-    Any tmp_8 = py::dyn::callmethod(site_next_2, dynamic_struct_known::r,
-            {dynamic_struct_known::long_});  SNK_CHECK(93);
-    py::print(tmp_5, tmp_6, go2_1, tmp_7, tmp_8);
-            SNK_DROP(go2_1, tmp_5, tmp_6, tmp_7); SNK_CHECK_GC(93);
+    Any held93_3 = reader_2->go2(dynamic_struct_known::d);
+            SNK_KEEP(held93_3); SNK_DROP(reader_2); SNK_CHECK(93);
+    Any held93_4 = py::dyn::callmethod(site_next_1, dynamic_struct_known::r,
+            {dynamic_struct_known::long_});  SNK_KEEP(held93_4); SNK_CHECK(93);
+    Any held93_5 = py::dyn::callmethod(site_next_2, dynamic_struct_known::r,
+            {dynamic_struct_known::long_});  SNK_KEEP(held93_5); SNK_CHECK(93);
+    py::print_with(" ", " ", held93);  SNK_DROP(held93); SNK_CHECK_GC(93);
+    py::print_with(" ", " ", held93_2);  SNK_DROP(held93_2); SNK_CHECK_GC(93);
+    py::print_with(" ", " ", held93_3);  SNK_DROP(held93_3); SNK_CHECK_GC(93);
+    py::print_with(" ", " ", held93_4);  SNK_DROP(held93_4); SNK_CHECK_GC(93);
+    py::print_with(" ", "\n", held93_5);  SNK_DROP(held93_5); SNK_CHECK_GC(93);
     SNK_TRY {
         py::dyn::callmethod(site_next_3, dynamic_struct_known::r, {dynamic_struct_known::long_});
                 SNK_CHECK(95);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L97: print(e)
-        str tmp_9 = py::exception_str(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(97);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(97);
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(97);
+        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(97);
     } SNK_END_TRY
     dynamic_struct_known::snk_u_Zudyncls_HZd_FMT = py::stored_global<Any>(py::box(str("<hhi")));
             SNK_GC();
 
     // L123: print(H().f(d), H.g(d), H.h(d), H.h(d, "<ii"), H().h(d, fmt="<q"))
-    Any f_1 = py::make<H>()->f(dynamic_struct_known::d);  SNK_KEEP(f_1); SNK_CHECK(123);
-    Any g_1 = py::class_object<H>()->g(dynamic_struct_known::d);  SNK_KEEP(g_1); SNK_CHECK_GC(123);
-    Any ov250_h_1 = H::snk_h_ov250_h(dynamic_struct_known::d, py::box(str("<hhi")));
-            SNK_KEEP(ov250_h_1); SNK_CHECK_GC(123);
-    Any ov300_h_1 = H::snk_h_ov300_h(dynamic_struct_known::d, py::box(str("<ii")));
-            SNK_KEEP(ov300_h_1); SNK_CHECK_GC(123);
-    Any ov350_h_1 = h_obj.make()->snk_h_ov350_h(dynamic_struct_known::d, py::box(str("<q")));
-            SNK_KEEP(ov350_h_1); SNK_CHECK_GC(123);
-    py::print(f_1, g_1, ov250_h_1, ov300_h_1, ov350_h_1);
-            SNK_DROP(f_1, g_1, ov250_h_1, ov300_h_1, ov350_h_1); SNK_CHECK_GC(123);
+    Any held123 = py::make<H>()->f(dynamic_struct_known::d);  SNK_KEEP(held123); SNK_CHECK(123);
+
+    Any held123_2 = py::class_object<H>()->g(dynamic_struct_known::d);
+            SNK_KEEP(held123_2); SNK_CHECK_GC(123);
+
+    Any held123_3 = H::snk_h_ov250_h(dynamic_struct_known::d, py::box(str("<hhi")));
+            SNK_KEEP(held123_3); SNK_CHECK_GC(123);
+
+    Any held123_4 = H::snk_h_ov300_h(dynamic_struct_known::d, py::box(str("<ii")));
+            SNK_KEEP(held123_4); SNK_CHECK_GC(123);
+
+    Any held123_5 = h_obj.make()->snk_h_ov350_h(dynamic_struct_known::d, py::box(str("<q")));
+            SNK_KEEP(held123_5); SNK_CHECK_GC(123);
+
+    py::print_with(" ", " ", held123);  SNK_DROP(held123); SNK_CHECK_GC(123);
+
+    py::print_with(" ", " ", held123_2);  SNK_DROP(held123_2); SNK_CHECK_GC(123);
+
+    py::print_with(" ", " ", held123_3);  SNK_DROP(held123_3); SNK_CHECK_GC(123);
+
+    py::print_with(" ", " ", held123_4);  SNK_DROP(held123_4); SNK_CHECK_GC(123);
+
+    py::print_with(" ", "\n", held123_5);  SNK_DROP(held123_5); SNK_CHECK_GC(123);
     // L124: print(K().f2(d), K().named("FMT"))
-    Any f2_1 = py::make<K>()->f2(dynamic_struct_known::d);  SNK_KEEP(f2_1); SNK_CHECK(124);
-    Any ov200_named_1 = py::make<K>()->snk_h_ov200_named(py::box(str("FMT")));
-            SNK_KEEP(ov200_named_1); SNK_CHECK_GC(124);
-    py::print(f2_1, ov200_named_1);  SNK_DROP(f2_1, ov200_named_1); SNK_CHECK_GC(124);
+    Any held124 = py::make<K>()->f2(dynamic_struct_known::d);  SNK_KEEP(held124); SNK_CHECK(124);
+    Any held124_2 = py::make<K>()->snk_h_ov200_named(py::box(str("FMT")));
+            SNK_KEEP(held124_2); SNK_CHECK_GC(124);
+    py::print_with(" ", " ", held124);  SNK_DROP(held124); SNK_CHECK_GC(124);
+    py::print_with(" ", "\n", held124_2);  SNK_DROP(held124_2); SNK_CHECK_GC(124);
     // L125: m = H().named
-    Any tmp_10 = py::dyn::getattr(site_named_1, py::box(py::make<H>()));
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(125);
-    dynamic_struct_known::m = py::stored_global<Any>(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK(125);
+    Any tmp_6 = py::dyn::getattr(site_named_1, py::box(py::make<H>()));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(125);
+    dynamic_struct_known::m = py::stored_global<Any>(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(125);
     // L126: n = H.h
-    Any tmp_11 = py::dyn::getattr(site_h_1, py::box(py::class_object<H>()));
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(126);
-    dynamic_struct_known::n = py::stored_global<Any>(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(126);
+    Any tmp_7 = py::dyn::getattr(site_h_1, py::box(py::class_object<H>()));
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(126);
+    dynamic_struct_known::n = py::stored_global<Any>(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(126);
     // L127: print(m("FMT"), n(d, "<bbhi"))
-    Any tmp_12 = py::dyn::call(dynamic_struct_known::m, {py::box(str("FMT"))});
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(127);
-    Any tmp_13 = py::dyn::call(dynamic_struct_known::n,
-            {dynamic_struct_known::d, py::box(str("<bbhi"))});  SNK_KEEP(tmp_13); SNK_CHECK_GC(127);
-    py::print(tmp_12, tmp_13);  SNK_DROP(tmp_12, tmp_13); SNK_CHECK_GC(127);
+    Any held127 = py::dyn::call(dynamic_struct_known::m, {py::box(str("FMT"))});
+            SNK_KEEP(held127); SNK_CHECK_GC(127);
+    Any held127_2 = py::dyn::call(dynamic_struct_known::n,
+            {dynamic_struct_known::d, py::box(str("<bbhi"))});
+            SNK_KEEP(held127_2); SNK_CHECK_GC(127);
+    py::print_with(" ", " ", held127);  SNK_DROP(held127); SNK_CHECK_GC(127);
+    py::print_with(" ", "\n", held127_2);  SNK_DROP(held127_2); SNK_CHECK_GC(127);
 }
 
 // The module's initialisation (dynamic_struct_known.py's top): it runs once, at the first import of

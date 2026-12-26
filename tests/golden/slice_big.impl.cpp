@@ -80,7 +80,7 @@ void more()
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
     list<Int> xs{1, 2, 3};
             SNK_ROOTS(big, xs, (bytearray) ba, (list<Int>) tmp_1, (list<Int>) tmp_2,
-                    (list<Int>) tmp_3, (str) tmp_4, (bytearray) tmp_5);
+                    (list<Int>) tmp_3, (str) tmp_4, (bytearray) tmp_5, (str) print_arg1);
     bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     std::int64_t top = std::int64_t{9223372036854775807};
     // L27: print(xs[2::top], xs[0::-top], xs[2::big], "abc"[1::big], ba[2::top])
@@ -130,10 +130,9 @@ void more()
                 }
             } SNK_EXCEPT_OF(Exception, (OverflowError, IndexError), e) {
                 // L57: print(k, type(e).__name__, e)
-                str print_arg1 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", k, print_arg1);  SNK_CHECK(57);
-                str print_text2 = py::exception_str(e);  SNK_CHECK(57);
-                py::print(print_text2);  SNK_CHECK(57);
+                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+                py::print(k, print_arg1, py::text_of_exception(e));
+                        SNK_DROP(print_arg1); SNK_CHECK(57);
             } SNK_END_TRY
             xs.append(py::small(k));
             ba.append(py::small(k));  SNK_CHECK(59);
@@ -155,7 +154,7 @@ void index(Int k)
     str s = "abc";
     str u = "héé";
             SNK_ROOTS(k, big, xs, s, u, (bytes) b, (bytearray) ba, (tuple_of<Int>) vt,
-                    (list<Int>) ns, (Int) i, (char32_t) code_1);
+                    (list<Int>) ns, (Int) i, (char32_t) code_1, (str) print_arg1);
     bytes b = py::bytes_literal<"abc">();  SNK_KEEP(b); SNK_GC();
     bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     std::tuple<Int, Int, Int> t = std::tuple<Int, Int, Int>{1, 2, 3};
@@ -231,10 +230,9 @@ void index(Int k)
             }
         } SNK_EXCEPT_OF(Exception, (IndexError, OverflowError), e) {
             // L114: print(k, type(e).__name__, e)
-            str print_arg1 = py::type_attr_name(py::type_of(e));
-            py::print_with(" ", " ", k, print_arg1);  SNK_CHECK(114);
-            str print_text2 = py::exception_str(e);  SNK_CHECK(114);
-            py::print(print_text2);  SNK_CHECK(114);
+            str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+            py::print(k, print_arg1, py::text_of_exception(e));
+                    SNK_DROP(print_arg1); SNK_CHECK(114);
         } SNK_END_TRY
     }
 }

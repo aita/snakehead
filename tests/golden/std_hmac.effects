@@ -23,9 +23,9 @@ sha3_384: may raise Exception, IndexError; may allocate: line 184 calls _made, w
 sha3_512: may raise Exception, IndexError; may allocate: line 189 calls _made, which allocates a hash (line 132)
 shake_128: may raise Exception, IndexError; may allocate: line 194 calls _made, which allocates a hash (line 132)
 shake_256: may raise Exception, IndexError; may allocate: line 199 calls _made, which allocates a hash (line 132)
-_blake2: may raise ValueError, OverflowError, Exception, IndexError; may allocate: line 228 allocates a hash
-blake2b: may raise ValueError, OverflowError, Exception, IndexError; may allocate: line 239 calls _blake2, which allocates a hash (line 228)
-blake2s: may raise ValueError, OverflowError, Exception, IndexError; may allocate: line 246 calls _blake2, which allocates a hash (line 228)
+_blake2: may raise ValueError, OverflowError, Exception, IndexError; may allocate: line 220 makes an int that has no range (`node_offset` is a parameter of plain int), which may be a big int, which allocates
+blake2b: may raise ValueError, OverflowError, Exception, IndexError; may allocate: line 239 calls _blake2, which makes an int that has no range (`node_offset` is a parameter of plain int), which may be a big int, which allocates (line 220)
+blake2s: may raise ValueError, OverflowError, Exception, IndexError; may allocate: line 246 calls _blake2, which makes an int that has no range (`node_offset` is a parameter of plain int), which may be a big int, which allocates (line 220)
 _number_of: may raise ValueError; may allocate: line 251 allocates a list
 new: may raise ValueError, Exception, IndexError; may allocate: line 261 calls _number_of, which allocates a list (line 251)
 $init: may raise Exception; may allocate: line 80 allocates a list

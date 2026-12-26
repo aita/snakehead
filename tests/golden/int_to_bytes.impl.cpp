@@ -25,8 +25,7 @@ constexpr const char* snk_file_ = "int_to_bytes.py";
 void show(Int n, Int length, str order, bool signed_)
 {
     SNK_DEF("show", 6, void);
-    SNK_ROOTS(n, length, order, (bytes) tmp_1, (str) print_arg2, (str) print_arg4,
-            (str) print_text5);
+    SNK_ROOTS(n, length, order, (bytes) tmp_1, (str) print_arg2, (str) print_arg4);
 
     SNK_TRY {
         // L8: print(n, length, order, signed, n.to_bytes(length, order, signed=signed).hex())
@@ -37,10 +36,8 @@ void show(Int n, Int length, str order, bool signed_)
         // L10: print(n, length, order, signed, type(e).__name__, e)
         str print_arg2 = order;  SNK_KEEP(print_arg2);
         str print_arg4 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg4); SNK_GC();
-        py::print_with(" ", " ", n, length, print_arg2, signed_, print_arg4);
+        py::print(n, length, print_arg2, signed_, print_arg4, py::text_of_exception(e));
                 SNK_DROP(print_arg2, print_arg4); SNK_CHECK_GC(10);
-        str print_text5 = py::exception_str(e);  SNK_KEEP(print_text5); SNK_CHECK_GC(10);
-        py::print(print_text5);  SNK_DROP(print_text5); SNK_CHECK_GC(10);
     } SNK_END_TRY
 }
 

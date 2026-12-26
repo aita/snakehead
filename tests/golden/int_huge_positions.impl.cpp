@@ -335,7 +335,8 @@ void attempt(Int k, Int n)
 // L143: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 143, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) sign, (Int) big_2);
+    SNK_DEF("main", 143, void);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) sign, (Int) big_2, (str) print_arg2);
 
     {
         auto&& held = list<Int>{1, -1};  SNK_KEEP(held);
@@ -353,10 +354,9 @@ void main()
                     } SNK_EXCEPT_OF(Exception, (ValueError, IndexError, OverflowError, MemoryError),
                             e) {
                         // L150: print(k, sign, type(e).__name__, e)
-                        str print_arg2 = py::type_attr_name(py::type_of(e));
-                        py::print_with(" ", " ", k, sign, print_arg2);  SNK_CHECK(150);
-                        str print_text3 = py::exception_str(e);  SNK_CHECK(150);
-                        py::print(print_text3);  SNK_CHECK(150);
+                        str print_arg2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg2);
+                        py::print(k, sign, print_arg2, py::text_of_exception(e));
+                                SNK_DROP(print_arg2); SNK_CHECK(150);
                     } SNK_END_TRY
                 }
             }
@@ -2920,10 +2920,7 @@ void empty_pops()
                     ba.pop(0);  SNK_CHECK(176);
                 }
             } SNK_EXCEPT(IndexError, e) {
-                // L178: print(k, e)
-                py::print_with(" ", " ", k);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(178);
-                py::print(print_text1);  SNK_CHECK(178);
+                py::print(k, py::text_of_exception(e));  SNK_CHECK(178);
             } SNK_END_TRY
         }
     }

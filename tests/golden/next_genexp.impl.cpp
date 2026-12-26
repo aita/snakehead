@@ -161,7 +161,7 @@ void main()
     list<Int> comp;
             SNK_ROOTS(n, inc, ns, part_iterable, part_default, comp, (Int) x, (Int) part_next,
                     (list<Int>) part_iterable_2, (Int) part_default_2, (list<Int>) comp_2,
-                    (Int) x_2, (Int) part_next_2, (list<K*>) ks, (K*) find_1,
+                    (Int) x_2, (Int) part_next_2, (list<K*>) ks, (K*) held54, (K*) held54_2,
                     (Optional<std::pair<Int, Int>>) pair_1, (Optional<std::pair<Int, Int>>) pair_2,
                     (list<Int>) comp_3, (K*) k, (Int) part_next_3, (list<Int>) comp_4, (K*) k_2,
                     (Int) part_next_4, (list<str>) comp_5, (K*) k_3, (str) part_next_5,
@@ -196,13 +196,14 @@ void main()
         part_next_2 = part_found_2;  SNK_KEEP(part_next_2);
     }
             SNK_DROP(comp_2);
-    py::print(part_next, part_next_2, next_genexp::total, n->value);  SNK_DROP(n); SNK_CHECK_GC(47);
+    py::print(part_next, part_next_2, next_genexp::total, n->value);  SNK_CHECK_GC(47);
     list<K*> ks{py::init_rooted(py::make<K>(), "a", 1), py::init_rooted(py::make<K>(), "b", 2),
             py::init_rooted(py::make<K>(), "b", 3)};  SNK_KEEP(ks); SNK_GC();
     // L54: print(find(ks, "b"), find(ks, "z"))
-    K* find_1 = next_genexp::find(ks, "b");  SNK_KEEP(find_1); SNK_CHECK(54);
-    K* find_2 = next_genexp::find(ks, "z");  SNK_CHECK(54);
-    py::print(find_1, find_2);  SNK_DROP(find_1); SNK_CHECK_GC(54);
+    K* held54 = next_genexp::find(ks, "b");  SNK_KEEP(held54); SNK_CHECK(54);
+    K* held54_2 = next_genexp::find(ks, "z");  SNK_KEEP(held54_2); SNK_CHECK(54);
+    py::print_with(" ", " ", held54);  SNK_DROP(held54); SNK_CHECK_GC(54);
+    py::print_with(" ", "\n", held54_2);  SNK_DROP(n, held54_2); SNK_CHECK_GC(54);
     // L55: print(first_over([1, 5, 7, 9], 4))
     Int first_over_1 = next_genexp::first_over(list<Int>{1, 5, 7, 9}, 4);  SNK_CHECK(55);
     py::print(first_over_1);  SNK_CHECK_GC(55);

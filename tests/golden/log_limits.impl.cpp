@@ -526,7 +526,7 @@ ValueError* made(ValueError* cause, Int i)
 void keys()
 {
     SNK_DEF("keys", 82, void);
-    SNK_ROOTS((str) print_text1, (Optional<dict<str, Any>>) made_87_35_,
+    SNK_ROOTS((Optional<dict<str, Any>>) made_87_35_,
             (fn<void(::snk::_snakehead_log::Record*)>) Json_1,
             (Optional<dict<str, Any>>) made_89_40_);
 
@@ -537,10 +537,7 @@ void keys()
                 dict<str, Any>{{"a", py::box(Int(1))}, {"msg", py::box(Int(2))}}});
                 SNK_CHECK_GC(84);
     } SNK_EXCEPT(ValueError, e) {
-        // L86: print("ValueError:", e)
-        py::print_with(" ", " ", "ValueError:");  SNK_GC();
-        str print_text1 = py::exception_own_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(86);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(86);
+        py::print("ValueError:", py::own_text_of_exception(e));  SNK_CHECK_GC(86);
     } SNK_END_TRY
     if (py::log::on<"log_limits", 20>()) {
         Optional<dict<str, Any>> made_87_35_ =

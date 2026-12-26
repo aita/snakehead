@@ -40,7 +40,7 @@ Any bisect_right(Any a, Any x, Any lo, Any hi, Any key)
         // L43: raise ValueError('lo must be non-negative')
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 43);
     }
-    // L44: if hi is None or hi == -1:   # (-1: "not given" of _bisectmodule.c)
+    // L44: if hi is None or hi == -1:   # (-1: the C module reads it as not given)
     //          hi = len(a)
     bool or_1 = hi.is_none();
     if (!or_1) {
@@ -126,7 +126,7 @@ Any bisect_left(Any a, Any x, Any lo, Any hi, Any key)
         // L97: raise ValueError('lo must be non-negative')
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 97);
     }
-    // L98: if hi is None or hi == -1:   # (-1: "not given" of _bisectmodule.c)
+    // L98: if hi is None or hi == -1:   # (-1: the C module reads it as not given)
     //          hi = len(a)
     bool or_1 = hi.is_none();
     if (!or_1) {

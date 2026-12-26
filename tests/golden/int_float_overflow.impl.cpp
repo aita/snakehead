@@ -447,10 +447,7 @@ void main()
                 double fin_1 = int_float_overflow::fin(big, py::small(k));  SNK_CHECK(82);
                 py::print(fin_1);
             } SNK_EXCEPT(OverflowError, e) {
-                // L84: print(k, e)
-                py::print_with(" ", " ", k);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(84);
-                py::print(print_text1);  SNK_CHECK(84);
+                py::print(k, py::text_of_exception(e));  SNK_CHECK(84);
             } SNK_END_TRY
         }
     }

@@ -83,8 +83,9 @@ void snk_h_top()
                     (Any) snk_u_2, (Never*) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) snk_u_3,
                     (Never*) tmp_14, (Any) tmp_15, (Any) tmp_16, (Never*) tmp_18, (Any) tmp_19,
                     (Any) tmp_20, (Never*) tmp_21, (Any) tmp_22, (Never*) tmp_23, (Any) tmp_24,
-                    (Never*) tmp_25, (Any) tmp_26, (Any) same_1, (Any) same_2, (Any) same_3,
-                    (Any) same_4, (Any) same_5, (Any) same_6, (Any) value_1, (Any) tmp_28);
+                    (Never*) tmp_25, (Any) tmp_26, (Any) held36, (Any) held36_2, (Any) held36_3,
+                    (Any) held36_4, (Any) held38, (Any) held38_2, (Any) value_1, (Any) tmp_28,
+                    (Any) held38_3);
     dynamic_dataclass_eq::a = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_dataclass_eq::g = py::stored_global<Any>(Any());  SNK_GC();
 
@@ -143,6 +144,9 @@ void snk_h_top()
     chain_2 = py::dyn::eq(tmp_20, py::box(std::tuple<Any>{tmp_22}));  SNK_GC();
     py::print(chain_1, tmp_10, tmp_17, chain_2);  SNK_GC();
 
+
+    // L36: print(same(D(a, 1), D(a, 1)), same(G(a), G(a)), same(G(nan), G(nan)), same([G(nan)],
+    //         [G(nan)]))
     // L36: print(same(D(a, 1), D(a, 1)), same(G(a), G(a)), same(G(nan), G(nan)), same([G(nan)],
     //         [G(nan)]))
     Never* tmp_23 = py::dyn::to_object<Never>(dynamic_dataclass_eq::a, false);
@@ -153,17 +157,20 @@ void snk_h_top()
             SNK_KEEP(tmp_25); SNK_CHECK_GC(36);
     Any tmp_26 = py::box(py::init_rooted(py::make<D>(), tmp_25, 1));
             SNK_KEEP(tmp_26); SNK_CHECK_GC(36);
-    Any same_1 = dynamic_dataclass_eq::same(tmp_24, tmp_26);  SNK_KEEP(same_1); SNK_CHECK(36);
-    Any same_2 = dynamic_dataclass_eq::same(
+    Any held36 = dynamic_dataclass_eq::same(tmp_24, tmp_26);  SNK_KEEP(held36); SNK_CHECK(36);
+
+    Any held36_2 = dynamic_dataclass_eq::same(
             py::box(py::init_rooted(py::make<G>(), dynamic_dataclass_eq::a, py::box(Int(1)))),
             py::box(py::init_rooted(py::make<G>(), dynamic_dataclass_eq::a, py::box(Int(1)))));
-            SNK_KEEP(same_2); SNK_CHECK_GC(36);
-    Any same_3 = dynamic_dataclass_eq::same(
+            SNK_KEEP(held36_2); SNK_CHECK_GC(36);
+
+    Any held36_3 = dynamic_dataclass_eq::same(
             py::box(py::init_rooted(py::make<G>(), py::box(dynamic_dataclass_eq::nan),
             py::box(Int(1)))),
             py::box(py::init_rooted(py::make<G>(), py::box(dynamic_dataclass_eq::nan),
-            py::box(Int(1)))));  SNK_KEEP(same_3); SNK_CHECK_GC(36);
-    Any same_4 = dynamic_dataclass_eq::same(
+            py::box(Int(1)))));  SNK_KEEP(held36_3); SNK_CHECK_GC(36);
+
+    Any held36_4 = dynamic_dataclass_eq::same(
             py::box(
             list<Any>{
             py::box(py::init_rooted(py::make<G>(), py::box(dynamic_dataclass_eq::nan),
@@ -171,23 +178,31 @@ void snk_h_top()
             py::box(
             list<Any>{
             py::box(py::init_rooted(py::make<G>(), py::box(dynamic_dataclass_eq::nan),
-            py::box(Int(1))))}));  SNK_KEEP(same_4); SNK_CHECK_GC(36);
-    py::print(same_1, same_2, same_3, same_4);  SNK_CHECK_GC(36);
+            py::box(Int(1))))}));  SNK_KEEP(held36_4); SNK_CHECK_GC(36);
+
+    py::print_with(" ", " ", held36);  SNK_CHECK_GC(36);
+
+    py::print_with(" ", " ", held36_2);  SNK_CHECK_GC(36);
+
+    py::print_with(" ", " ", held36_3);  SNK_CHECK_GC(36);
+
+    py::print_with(" ", "\n", held36_4);  SNK_CHECK_GC(36);
     dynamic_dataclass_eq::g = py::stored_global<Any>(
             py::box(py::init_rooted(py::make<G>(), py::box(dynamic_dataclass_eq::nan),
             py::box(Int(1)))));  SNK_GC();
     // L38: print(same(g, g), same([g], [g]), [G(a)].index(G(a)) if G(a) in [G(a)] else None)
-    Any same_5 = dynamic_dataclass_eq::same(dynamic_dataclass_eq::g, dynamic_dataclass_eq::g);
-            SNK_KEEP(same_5); SNK_CHECK(38);
-    Any same_6 = dynamic_dataclass_eq::same(py::box(list<Any>{dynamic_dataclass_eq::g}),
-            py::box(list<Any>{dynamic_dataclass_eq::g}));  SNK_KEEP(same_6); SNK_CHECK_GC(38);
+    Any held38 = dynamic_dataclass_eq::same(dynamic_dataclass_eq::g, dynamic_dataclass_eq::g);
+            SNK_KEEP(held38); SNK_CHECK(38);
+    Any held38_2 = dynamic_dataclass_eq::same(py::box(list<Any>{dynamic_dataclass_eq::g}),
+            py::box(list<Any>{dynamic_dataclass_eq::g}));  SNK_KEEP(held38_2); SNK_CHECK_GC(38);
+    // L38: print(same(g, g), same([g], [g]), [G(a)].index(G(a)) if G(a) in [G(a)] else None)
     bool tmp_27 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
             {py::box(py::init_rooted(py::make<G>(), dynamic_dataclass_eq::a, py::box(Int(1)))),
             py::box(
             list<Any>{
             py::box(py::init_rooted(py::make<G>(), dynamic_dataclass_eq::a, py::box(Int(1))))})}));
-            SNK_DROP(same_1, same_2, same_3, same_4, snk_u, snk_u_1, snk_u_2, snk_u_3);
+            SNK_DROP(held36_2, held36_3, held36, held36_4, snk_u, snk_u_1, snk_u_2, snk_u_3);
             SNK_DROP(tmp_1, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_18);
             SNK_DROP(tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26);
             SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(38);
@@ -204,7 +219,10 @@ void snk_h_top()
     } else {
         value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
     }
-    py::print(same_5, same_6, value_1);  SNK_DROP(same_5, same_6, value_1); SNK_CHECK_GC(38);
+    Any held38_3 = value_1;  SNK_KEEP(held38_3); SNK_DROP(value_1);
+    py::print_with(" ", " ", held38);  SNK_DROP(held38); SNK_CHECK_GC(38);
+    py::print_with(" ", " ", held38_2);  SNK_DROP(held38_2); SNK_CHECK_GC(38);
+    py::print_with(" ", "\n", held38_3);  SNK_DROP(held38_3); SNK_CHECK_GC(38);
 }
 
 // The module's initialisation (dynamic_dataclass_eq.py's top): it runs once, at the first import of

@@ -16,48 +16,48 @@ f 46 55 15 __eq__
 58 21 def __hash__(self) -> int:
 60 22 return 1
 64 25 def pop() -> None:
-69 26 print("pop", D[0].popitem(), end="; ")
-f 65 75 25 pop
-78 29 def pop_all() -> None:
-84 30 while D[0]:
-89 31 pop()
-f 79 91 29 pop_all
-94 34 def add() -> None:
-99 35 D[0][K(50 + len(D[0]))] = 0
-f 95 103 34 add
-106 38 def pop_add() -> None:
-110 39 pop()
-111 40 add()
-f 107 112 38 pop_add
-115 43 def pops_adds() -> None:
-119 44 pop_all()
-120 45 add()
-121 46 add()
-f 116 122 43 pops_adds
-125 49 def drop_first() -> None:
-132 50 for k in D[0]:
-135 51 del D[0][k]
-136 52 break
-138 50 for k in D[0]:
-f 126 139 49 drop_first
-142 55 def garbage() -> None:
-146 56 xs = [[str(i)] for i in range(20000)]
-154 57 print(len(xs), end="; ")
-f 143 155 55 garbage
-158 60 def main() -> None:
-164 61 for act in [pop, pop_all, add, pop_add, pops_adds, drop_first, garbage]:
-169 62 for x in [1, 3, 9]:
-172 63 d = {K(1): 1, K(2): 2, K(3): 3}
-175 64 print()
-176 65 D[:] = [d]
-178 66 DO[:] = [act]
-181 67 print(d.get(K(x)), d)
-185 68 DO[:] = [act]
-187 69 d[K(x)] = 7
-188 70 print(d)
-f 159 193 60 main
-196 4 D: list["dict[K, int]"] = []
-202 5 DO: list[Callable[[], None]] = []
-204 73 main()
-f 197 205 1 <module>
-209 4 D: list["dict[K, int]"] = []
+70 26 print("pop", D[0].popitem(), end="; ")
+f 65 77 25 pop
+80 29 def pop_all() -> None:
+86 30 while D[0]:
+91 31 pop()
+f 81 93 29 pop_all
+96 34 def add() -> None:
+101 35 D[0][K(50 + len(D[0]))] = 0
+f 97 105 34 add
+108 38 def pop_add() -> None:
+112 39 pop()
+113 40 add()
+f 109 114 38 pop_add
+117 43 def pops_adds() -> None:
+121 44 pop_all()
+122 45 add()
+123 46 add()
+f 118 124 43 pops_adds
+127 49 def drop_first() -> None:
+134 50 for k in D[0]:
+137 51 del D[0][k]
+138 52 break
+140 50 for k in D[0]:
+f 128 141 49 drop_first
+144 55 def garbage() -> None:
+148 56 xs = [[str(i)] for i in range(20000)]
+156 57 print(len(xs), end="; ")
+f 145 157 55 garbage
+160 60 def main() -> None:
+166 61 for act in [pop, pop_all, add, pop_add, pops_adds, drop_first, garbage]:
+171 62 for x in [1, 3, 9]:
+174 63 d = {K(1): 1, K(2): 2, K(3): 3}
+177 64 print()
+178 65 D[:] = [d]
+180 66 DO[:] = [act]
+183 67 print(d.get(K(x)), d)
+187 68 DO[:] = [act]
+189 69 d[K(x)] = 7
+190 70 print(d)
+f 161 195 60 main
+198 4 D: list["dict[K, int]"] = []
+204 5 DO: list[Callable[[], None]] = []
+206 73 main()
+f 199 207 1 <module>
+211 4 D: list["dict[K, int]"] = []

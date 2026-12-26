@@ -43,24 +43,24 @@ l 121 124
 127 52 return "after " + s
 f 114 128 49 text
 131 55 t = Tries(3)
-138 56 for _ in range(4):
-143 57 try:
-145 58 print(tries(t))
-l 144 147
-149 60 print("out", e)
-l 148 152
-156 61 print(text("x"))
-158 62 try:
-159 63 text("")
-l 159 160
-162 65 print("out", e)
-l 161 165
-167 66 items = Items()
-169 67 items.seen.append("first")
+137 56 for _ in range(4):
+142 57 try:
+144 58 print(tries(t))
+l 143 146
+147 60 print("out", e)
+l 147 148
+152 61 print(text("x"))
+154 62 try:
+155 63 text("")
+l 155 156
+157 65 print("out", e)
+l 157 158
+160 66 items = Items()
+162 67 items.seen.append("first")
+163 68 with items:
+167 69 raise OSError("second")
+l 165 168
 170 68 with items:
-174 69 raise OSError("second")
-l 172 175
-177 68 with items:
-178 70 print(items.seen)
-f 132 179 1 <module>
-183 55 t = Tries(3)
+171 70 print(items.seen)
+f 132 172 1 <module>
+176 55 t = Tries(3)

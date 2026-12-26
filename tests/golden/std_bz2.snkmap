@@ -1769,10 +1769,10 @@ l 262 267
 276 69 print("no error")
 l 245 277
 279 71 print(turn, type(e).__name__, e)
-l 278 283
-f 51 286 14 main
-289 3 import bz2
-294 4 import random
-296 74 main()
-f 290 297 1 <module>
-301 3 import bz2
+l 278 282
+f 51 285 14 main
+288 3 import bz2
+293 4 import random
+295 74 main()
+f 289 296 1 <module>
+300 3 import bz2

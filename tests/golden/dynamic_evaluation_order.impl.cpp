@@ -275,18 +275,18 @@ Iterator<Int>* Bag::snk_u_ZuZuiter_Zu()
 // L18: def show(s):
 void show(Square* s)
 {
-    SNK_DEF("show", 18, void);
-    SNK_ROOTS(s, (Any) dflt_label_1, (Any) dflt_label_2, (Any) dflt_label_3);
+    SNK_DEF("show", 18, void);  SNK_ROOTS(s, (Any) held19, (Any) held19_2, (Any) held19_3);
 
     // L19: print(s.label(), s.label(":"), s.label(end="?"))
-    Any dflt_label_1 = s->snk_h_dflt_label(3, py::box(str("=")), py::box(str(".")));
-            SNK_KEEP(dflt_label_1); SNK_CHECK_GC(19);
-    Any dflt_label_2 = s->snk_h_dflt_label(2, py::box(str(":")), py::box(str(".")));
-            SNK_KEEP(dflt_label_2); SNK_CHECK_GC(19);
-    Any dflt_label_3 = s->snk_h_dflt_label(1, py::box(str("=")), py::box(str("?")));
-            SNK_KEEP(dflt_label_3); SNK_DROP(s); SNK_CHECK_GC(19);
-    py::print(dflt_label_1, dflt_label_2, dflt_label_3);
-            SNK_DROP(dflt_label_1, dflt_label_2, dflt_label_3); SNK_CHECK_GC(19);
+    Any held19 = s->snk_h_dflt_label(3, py::box(str("=")), py::box(str(".")));
+            SNK_KEEP(held19); SNK_CHECK_GC(19);
+    Any held19_2 = s->snk_h_dflt_label(2, py::box(str(":")), py::box(str(".")));
+            SNK_KEEP(held19_2); SNK_CHECK_GC(19);
+    Any held19_3 = s->snk_h_dflt_label(1, py::box(str("=")), py::box(str("?")));
+            SNK_KEEP(held19_3); SNK_DROP(s); SNK_CHECK_GC(19);
+    py::print_with(" ", " ", held19);  SNK_DROP(held19); SNK_CHECK_GC(19);
+    py::print_with(" ", " ", held19_2);  SNK_DROP(held19_2); SNK_CHECK_GC(19);
+    py::print_with(" ", "\n", held19_3);  SNK_DROP(held19_3); SNK_CHECK_GC(19);
 }
 
 // L27: def grow(xs, x):
@@ -373,20 +373,20 @@ void snk_h_top()
             (Any) tmp_3, (Any) part_spread_result, (Any) held41, (Any) held41_2, (Any) tmp_4,
             (Any) tmp_5, (Any) snk_u, (Any) grow_1, (Any) tmp_6, (Any) held42, (Any) held42_2,
             (Any) tmp_7, (Any) tmp_8, (Any) grow_2, (Any) tmp_9, (Any) tmp_10, (Any) held43,
-            (Any) held43_2, (Wide*) wide_1, (Any) snk_u_1, (Any) part_spread_2,
-            (Any) part_keyword_0_2, (Any) snk_u_2, (Any) tmp_11, (Any) tmp_12,
-            (Any) part_spread_result_2, (Any) tmp_13, (Iterator<Int>*) taken78_10,
+            (Any) held43_2, (Wide*) wide_1, (Any) held57, (Any) part_spread_2,
+            (Any) part_keyword_0_2, (Any) snk_u_1, (Any) tmp_11, (Any) tmp_12,
+            (Any) part_spread_result_2, (Any) held57_2, (Iterator<Int>*) taken78_10,
             (Int) arg1_of_comp, (Int) max_of_comp, (Int) elt, (Iterator<Int>*) generator_1,
-            (Int) taken_items78_6, (Any) snk_u_3, (Int) tr_1, (Any) tmp_14, (Any) snk_u_4,
-            (Int) tr_2, (Any) tmp_15, (Iterator<Int>*) taken80_28, (Int) arg1_of_comp_2,
+            (Int) taken_items78_6, (Any) snk_u_2, (Int) tr_1, (Any) tmp_13, (Any) snk_u_3,
+            (Int) tr_2, (Any) tmp_14, (Iterator<Int>*) taken80_28, (Int) arg1_of_comp_2,
             (Int) sum_of_comp, (Int) elt_2, (Iterator<Int>*) generator_2, (Int) taken_items80_24,
-            (Int) part_before_1, (list<Any>) comp, (Any) x, (Iterator<Any>*) tmp_16,
-            (Iterator<Any>*) generator_3, (Any) y, (Iterator<Any>*) generator_4, (Any) snk_u_5,
+            (Int) part_before_1, (list<Any>) comp, (Any) x, (Iterator<Any>*) tmp_15,
+            (Iterator<Any>*) generator_3, (Any) y, (Iterator<Any>*) generator_4, (Any) snk_u_4,
             (Any) part_before_result, (Int) part_before_1_2, (list<Any>) comp_2),
-            ((Any) x_2, (Iterator<Any>*) tmp_19, (Iterator<Any>*) generator_5, (Any) snk_u_6,
-            (Any) part_before_result_2, (Any) snk_u_7, (Int) tr_3, (Any) tmp_20, (Any) snk_u_8,
-            (Any) tmp_21, (Int) tr_4, (Any) snk_u_9, (Any) tmp_22, (Any) snk_u_10, (Int) tr_5,
-            (Any) tmp_23, (Any) tmp_24));
+            ((Any) x_2, (Iterator<Any>*) tmp_18, (Iterator<Any>*) generator_5, (Any) snk_u_5,
+            (Any) part_before_result_2, (Any) snk_u_6, (Int) tr_3, (Any) held83, (Any) snk_u_7,
+            (Any) tmp_19, (Int) tr_4, (Any) snk_u_8, (Any) held83_2, (Any) snk_u_9, (Int) tr_5,
+            (Any) tmp_20, (Any) tmp_21));
 
     py::stack<Wide> wide_obj;  SNK_KEEP(wide_obj);
     static constinit const py::dyn::Site site_cells_1{"cells"};
@@ -416,6 +416,7 @@ void snk_h_top()
             py::stored_global<Any>(py::box(list<Any>{py::box(str("a")), py::box(str("b"))}));
             SNK_GC();
     // L41: print(only(*names, end=grow(names, "p")), names)
+    // L41: print(only(*names, end=grow(names, "p")), names)
     Any part_spread = dynamic_evaluation_order::names;  SNK_KEEP(part_spread);
     Any part_keyword_0 = dynamic_evaluation_order::grow(dynamic_evaluation_order::names,
             py::box(str("p")));  SNK_KEEP(part_keyword_0); SNK_CHECK_GC(41);
@@ -442,6 +443,7 @@ void snk_h_top()
     Any held41_2 = dynamic_evaluation_order::names;  SNK_KEEP(held41_2);
     py::print(held41, held41_2);  SNK_CHECK_GC(41);
     // L42: print(ended("x", *names, end=grow(names, "q")), names)
+    // L42: print(ended("x", *names, end=grow(names, "q")), names)
     Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_evaluation_order::ended>,
             fn<Any(Any, tuple_of<Any>, Any)>>(dynamic_evaluation_order::ended,
@@ -466,6 +468,7 @@ void snk_h_top()
             SNK_KEEP(held42); SNK_CHECK_GC(42);
     Any held42_2 = dynamic_evaluation_order::names;  SNK_KEEP(held42_2);
     py::print(held42, held42_2);  SNK_CHECK_GC(42);
+    // L43: print(only(*names, grow(names, "r")), names)
     // L43: print(only(*names, grow(names, "r")), names)
     Any tmp_7 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_evaluation_order::only>,
@@ -495,22 +498,25 @@ void snk_h_top()
     dynamic_evaluation_order::names = py::stored_global<Any>(py::box(list<Any>{py::box(str("a"))}));
             SNK_GC();
     // L57: print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
+    // L57: print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
     Wide* wide_1 = py::init_rooted(wide_obj.make(), dynamic_evaluation_order::names);
             SNK_KEEP(wide_1); SNK_CHECK_GC(57);
-    Any snk_u_1 = wide_1->cells;  SNK_KEEP(snk_u_1);
+    Any held57 = wide_1->cells;  SNK_KEEP(held57);
+    // L57: print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
     Any part_spread_2 = dynamic_evaluation_order::names;  SNK_KEEP(part_spread_2);
     Any part_keyword_0_2 = dynamic_evaluation_order::grow(dynamic_evaluation_order::names,
             py::box(str("t")));  SNK_KEEP(part_keyword_0_2); SNK_CHECK_GC(57);
-    Any snk_u_2 = py::box(&Row::descriptor);  SNK_KEEP(snk_u_2); SNK_GC();
+    Any snk_u_1 = py::box(&Row::descriptor);  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "list*1", {part_spread_2});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(57);
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "kwargs*0",
             {py::box(str("last")), part_keyword_0_2});  SNK_KEEP(tmp_12); SNK_CHECK_GC(57);
-    Any part_spread_result_2 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u_2, tmp_11, tmp_12});
+    Any part_spread_result_2 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u_1, tmp_11, tmp_12});
             SNK_KEEP(part_spread_result_2); SNK_CHECK_GC(57);
-    Any tmp_13 = py::dyn::getattr(site_cells_1, part_spread_result_2);
-            SNK_KEEP(tmp_13); SNK_CHECK(57);
-    py::print(snk_u_1, tmp_13);  SNK_CHECK_GC(57);
+    Any held57_2 = py::dyn::getattr(site_cells_1, part_spread_result_2);
+            SNK_KEEP(held57_2); SNK_CHECK(57);
+    py::print_with(" ", " ", held57);  SNK_CHECK_GC(57);
+    py::print_with(" ", "\n", held57_2);  SNK_CHECK_GC(57);
 
     dynamic_evaluation_order::b = py::stored_global<Bag*>(py::make<Bag>());
     // L78: print(max(gen(2), default=tr(1, 9)))
@@ -535,16 +541,16 @@ void snk_h_top()
     Int taken_items78_6 = max_of_comp;  SNK_KEEP(taken_items78_6);
     py::print(taken_items78_6);  SNK_CHECK_GC(78);
     // L79: print(max(b, default=tr(2, 9)))
-    Any snk_u_3 = py::box(dynamic_evaluation_order::b);  SNK_KEEP(snk_u_3); SNK_GC();
+    Any snk_u_2 = py::box(dynamic_evaluation_order::b);  SNK_KEEP(snk_u_2); SNK_GC();
     Int tr_1 = dynamic_evaluation_order::tr(2, 9);  SNK_KEEP(tr_1); SNK_CHECK(79);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "max/default", {snk_u_3, py::box(tr_1)});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(79);
-    py::print(tmp_14);  SNK_CHECK_GC(79);
+    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "max/default", {snk_u_2, py::box(tr_1)});
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(79);
+    py::print(tmp_13);  SNK_CHECK_GC(79);
     // L80: print(sum(b, tr(3, 1)), sum(gen(2), start=tr(4, 1)))
-    Any snk_u_4 = py::box(dynamic_evaluation_order::b);  SNK_KEEP(snk_u_4); SNK_GC();
+    Any snk_u_3 = py::box(dynamic_evaluation_order::b);  SNK_KEEP(snk_u_3); SNK_GC();
     Int tr_2 = dynamic_evaluation_order::tr(3, 1);  SNK_KEEP(tr_2); SNK_CHECK(80);
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "sum", {snk_u_4, py::box(tr_2)});
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(80);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "sum", {snk_u_3, py::box(tr_2)});
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(80);
     Iterator<Int>* taken80_28 = py::make<dynamic_evaluation_order::gen>(2);  SNK_KEEP(taken80_28);
     Int arg1_of_comp_2 = dynamic_evaluation_order::tr(4, 1);
             SNK_KEEP(arg1_of_comp_2); SNK_CHECK(80);
@@ -556,31 +562,31 @@ void snk_h_top()
     }
             SNK_KEEP(elt_2); SNK_CHECK(80);
     Int taken_items80_24 = sum_of_comp;  SNK_KEEP(taken_items80_24);
-    py::print(tmp_15, taken_items80_24);  SNK_CHECK_GC(80);
+    py::print(tmp_14, taken_items80_24);  SNK_CHECK_GC(80);
     // L81: print(sum((x * y for x in b for y in b), tr(5, 1)))
     Int part_before_1 = dynamic_evaluation_order::tr(5, 1);  SNK_KEEP(part_before_1); SNK_CHECK(81);
     list<Any> comp;  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any x;  SNK_KEEP(x);
-        Iterator<Any>* tmp_16 = py::dyn::iterate(
+        Iterator<Any>* tmp_15 = py::dyn::iterate(
                 py::dyn::run(py::dyn::Op(43), "", {py::box(dynamic_evaluation_order::b)}));
-                SNK_KEEP(tmp_16); SNK_CHECK_GC(81);
-        Iterator<Any>* generator_3 = tmp_16;  SNK_KEEP(generator_3);
+                SNK_KEEP(tmp_15); SNK_CHECK_GC(81);
+        Iterator<Any>* generator_3 = tmp_15;  SNK_KEEP(generator_3);
         while (generator_3->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(81);
             part_running = true;
             Any y;  SNK_KEEP(y);
-            Iterator<Any>* tmp_17 = py::dyn::iterate(
+            Iterator<Any>* tmp_16 = py::dyn::iterate(
                     py::dyn::run(py::dyn::Op(43), "", {py::box(dynamic_evaluation_order::b)}));
                     SNK_CHECK(81);
-            Iterator<Any>* generator_4 = tmp_17;  SNK_KEEP(generator_4);
+            Iterator<Any>* generator_4 = tmp_16;  SNK_KEEP(generator_4);
             while (generator_4->next(y)) {  SNK_KEEP(y); SNK_GC_POLL(81);
-                Any tmp_18 = py::dyn::mul(x, y);  SNK_CHECK(81);
-                comp.append(tmp_18);  SNK_CHECK(81);
+                Any tmp_17 = py::dyn::mul(x, y);  SNK_CHECK(81);
+                comp.append(tmp_17);  SNK_CHECK(81);
             }
                     SNK_DROP(generator_4, y); SNK_CHECK(81);
         }
-                SNK_DROP(generator_3, x, tmp_16); SNK_CHECK(81);
+                SNK_DROP(generator_3, x, tmp_15); SNK_CHECK(81);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
             py::raise(part_stop);  SNK_PASS(); SNK_GC();
@@ -589,9 +595,9 @@ void snk_h_top()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 81);
     } SNK_END_TRY
-    Any snk_u_5 = py::box(comp);  SNK_KEEP(snk_u_5); SNK_GC();
+    Any snk_u_4 = py::box(comp);  SNK_KEEP(snk_u_4); SNK_GC();
     Any part_before_result = py::dyn::run(py::dyn::Op(49), "sum",
-            {snk_u_5, py::box(part_before_1)});  SNK_KEEP(part_before_result); SNK_CHECK_GC(81);
+            {snk_u_4, py::box(part_before_1)});  SNK_KEEP(part_before_result); SNK_CHECK_GC(81);
     py::print(part_before_result);  SNK_CHECK_GC(81);
     // L82: print(max((x for x in b), default=tr(6, 1)))
     Int part_before_1_2 = dynamic_evaluation_order::tr(6, 1);
@@ -600,10 +606,10 @@ void snk_h_top()
     bool part_running_2 = false;
     SNK_TRY {
         Any x_2;  SNK_KEEP(x_2);
-        Iterator<Any>* tmp_19 = py::dyn::iterate(
+        Iterator<Any>* tmp_18 = py::dyn::iterate(
                 py::dyn::run(py::dyn::Op(43), "", {py::box(dynamic_evaluation_order::b)}));
-                SNK_KEEP(tmp_19); SNK_CHECK_GC(82);
-        Iterator<Any>* generator_5 = tmp_19;  SNK_KEEP(generator_5); SNK_DROP(tmp_19);
+                SNK_KEEP(tmp_18); SNK_CHECK_GC(82);
+        Iterator<Any>* generator_5 = tmp_18;  SNK_KEEP(generator_5); SNK_DROP(tmp_18);
         while (generator_5->next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(82);
             part_running_2 = true;
             comp_2.append(x_2);  SNK_CHECK(82);
@@ -617,45 +623,50 @@ void snk_h_top()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop_2), 82);
     } SNK_END_TRY
-    Any snk_u_6 = py::box(comp_2);  SNK_KEEP(snk_u_6); SNK_GC();
+    Any snk_u_5 = py::box(comp_2);  SNK_KEEP(snk_u_5); SNK_GC();
     Any part_before_result_2 = py::dyn::run(py::dyn::Op(49), "max/default",
-            {snk_u_6, py::box(part_before_1_2)});  SNK_KEEP(part_before_result_2); SNK_CHECK_GC(82);
+            {snk_u_5, py::box(part_before_1_2)});  SNK_KEEP(part_before_result_2); SNK_CHECK_GC(82);
     py::print(part_before_result_2);  SNK_CHECK_GC(82);
     // L83: print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8,
     //         1)))
-    Any snk_u_7 = py::box(dynamic_evaluation_order::b);  SNK_KEEP(snk_u_7); SNK_GC();
+    // L83: print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8,
+    //         1)))
+    Any snk_u_6 = py::box(dynamic_evaluation_order::b);  SNK_KEEP(snk_u_6); SNK_GC();
     Int tr_3 = dynamic_evaluation_order::tr(7, 1);  SNK_KEEP(tr_3); SNK_CHECK(83);
-    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "sorted/reverse", {snk_u_7, py::box(tr_3 != 0)});
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(83);
-    Any snk_u_8 = py::dyn::from_iterator(py::make<dynamic_evaluation_order::gen>(2));
-            SNK_KEEP(snk_u_8); SNK_GC();
-    Any tmp_21 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any held83 = py::dyn::run(py::dyn::Op(49), "sorted/reverse", {snk_u_6, py::box(tr_3 != 0)});
+            SNK_KEEP(held83); SNK_CHECK_GC(83);
+    // L83: print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8,
+    //         1)))
+    Any snk_u_7 = py::dyn::from_iterator(py::make<dynamic_evaluation_order::gen>(2));
+            SNK_KEEP(snk_u_7); SNK_GC();
+    Any tmp_19 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(83);
+            SNK_KEEP(tmp_19); SNK_CHECK_GC(83);
     Int tr_4 = dynamic_evaluation_order::tr(8, 1);  SNK_KEEP(tr_4); SNK_CHECK(83);
-    Any snk_u_9 = py::box(tr_4);  SNK_KEEP(snk_u_9); SNK_GC();
-    Any tmp_22 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse", {snk_u_8, tmp_21, snk_u_9});
-            SNK_KEEP(tmp_22); SNK_CHECK_GC(83);
-    py::print(tmp_20, tmp_22);  SNK_CHECK_GC(83);
+    Any snk_u_8 = py::box(tr_4);  SNK_KEEP(snk_u_8); SNK_GC();
+    Any held83_2 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse", {snk_u_7, tmp_19, snk_u_8});
+            SNK_KEEP(held83_2); SNK_CHECK_GC(83);
+    py::print_with(" ", " ", held83);  SNK_CHECK_GC(83);
+    py::print_with(" ", "\n", held83_2);  SNK_CHECK_GC(83);
     // L84: print(list(enumerate(b, tr(9, 1))))
-    Any snk_u_10 = py::box(dynamic_evaluation_order::b);  SNK_KEEP(snk_u_10); SNK_GC();
+    Any snk_u_9 = py::box(dynamic_evaluation_order::b);  SNK_KEEP(snk_u_9); SNK_GC();
     Int tr_5 = dynamic_evaluation_order::tr(9, 1);  SNK_KEEP(tr_5); SNK_CHECK(84);
-    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "enumerate", {snk_u_10, py::box(tr_5)});
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(84);
-    Any tmp_24 = py::dyn::run(py::dyn::Op(49), "list", {tmp_23});
-            SNK_KEEP(tmp_24);
+    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "enumerate", {snk_u_9, py::box(tr_5)});
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(84);
+    Any tmp_21 = py::dyn::run(py::dyn::Op(49), "list", {tmp_20});
+            SNK_KEEP(tmp_21);
             SNK_DROP(generator_1, generator_2, grow_1, grow_2, comp, comp_2, held41_2, held41);
-            SNK_DROP(held42_2, held42, held43_2, held43, part_before_result, part_before_result_2);
-            SNK_DROP(part_keyword_0, part_keyword_0_2, part_spread, part_spread_2);
-            SNK_DROP(part_spread_result, part_spread_result_2, taken78_10, taken80_28, snk_u);
-            SNK_DROP(snk_u_1, snk_u_10, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7);
-            SNK_DROP(snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
-            SNK_DROP(tmp_15, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, wide_1); SNK_CHECK_GC(84);
-    py::print(tmp_24);  SNK_DROP(tmp_24); SNK_CHECK_GC(84);
+            SNK_DROP(held42_2, held42, held43_2, held43, held57_2, held57, held83_2, held83);
+            SNK_DROP(part_before_result, part_before_result_2, part_keyword_0, part_keyword_0_2);
+            SNK_DROP(part_spread, part_spread_2, part_spread_result, part_spread_result_2);
+            SNK_DROP(taken78_10, taken80_28, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5);
+            SNK_DROP(snk_u_6, snk_u_7, snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11, tmp_12);
+            SNK_DROP(tmp_13, tmp_14, tmp_19, tmp_2, tmp_20, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, wide_1); SNK_CHECK_GC(84);
+    py::print(tmp_21);  SNK_DROP(tmp_21); SNK_CHECK_GC(84);
 }
 
 // The module's initialisation (dynamic_evaluation_order.py's top): it runs once, at the first

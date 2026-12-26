@@ -25,17 +25,17 @@ struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L4: def hook(self):
+    // L4: def hook(self) -> None:
     SNK_SMALL void hook();
 
-    // L5: def two(self):
+    // L5: def two(self) -> None:
     // Doc.
     SNK_SMALL void two();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L8: def todo():
+// L8: def todo() -> None:
 SNK_SMALL void todo();
 
 // L9: def after(x: int) -> None:

@@ -319,36 +319,36 @@ l 854 855
 1200 439 text = _text(format)
 1202 440 size = _groups(text)[1]
 1205 441 at = _index(offset)
-1206 442 if not -(1 << 63) <= at < 1 << 63:
-1212 443 raise OverflowError("Python int too large to convert to C ssize_t")
-1216 444 b = _held(buffer)
-1218 445 return tuple(_items(text, b, _start(len(b), at, size)))
-1226 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
-1232 455 text = _text(format)
-1234 456 size = _groups(text)[1]
-1237 457 b = _held(buffer)
-1239 458 return _records(text, b, _multiple(len(b), size), size)
-1245 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
-1251 463 text = _text(format)
-1253 464 out = bytearray(_groups(text)[1])
-1258 465 _count("pack", _expected(text), len(values))
-1260 466 _fill(text, out, 0, values)
-1261 467 return bytes(out)
-1267 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-1274 472 text = _text(format)
-1276 473 size = _groups(text)[1]
-1280 474 _count("pack_into", _expected(text), len(values))
-1282 475 index = _index(offset)
-1283 476 if not -(1 << 63) <= index < 1 << 63:
-1289 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
-1295 478 at = _into_start(len(buffer), index, size)
-1296 479 _write_bytes(buffer, at, size, b"")
-1297 480 _fill(text, buffer, at, values)
-1301 115 _AS_INT = 0  # its __index__()
-1304 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-1305 117 _AS_BOOL = 2  # bool() of it, and of any value
-1306 118 _TYPE_NAME = 3  # the name of any value's type
-1311 115 _AS_INT = 0  # its __index__()
+1206 442 if not -sys.maxsize - 1 <= at <= sys.maxsize:
+1209 443 raise OverflowError("Python int too large to convert to C ssize_t")
+1213 444 b = _held(buffer)
+1215 445 return tuple(_items(text, b, _start(len(b), at, size)))
+1223 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+1229 455 text = _text(format)
+1231 456 size = _groups(text)[1]
+1234 457 b = _held(buffer)
+1236 458 return _records(text, b, _multiple(len(b), size), size)
+1242 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
+1248 463 text = _text(format)
+1250 464 out = bytearray(_groups(text)[1])
+1255 465 _count("pack", _expected(text), len(values))
+1257 466 _fill(text, out, 0, values)
+1258 467 return bytes(out)
+1264 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+1271 472 text = _text(format)
+1273 473 size = _groups(text)[1]
+1277 474 _count("pack_into", _expected(text), len(values))
+1279 475 index = _index(offset)
+1280 476 if not -sys.maxsize - 1 <= index <= sys.maxsize:
+1283 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
+1289 478 at = _into_start(len(buffer), index, size)
+1290 479 _write_bytes(buffer, at, size, b"")
+1291 480 _fill(text, buffer, at, values)
+1295 115 _AS_INT = 0  # its __index__()
+1298 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+1299 117 _AS_BOOL = 2  # bool() of it, and of any value
+1300 118 _TYPE_NAME = 3  # the name of any value's type
+1305 115 _AS_INT = 0  # its __index__()
 file dynamic_struct_known.cppm dynamic_struct_known.py
 32 46 class R:
 44 68 class Reader:
@@ -458,46 +458,26 @@ f 504 571 31 counts
 589 43 return struct.unpack(fmt, d)
 f 575 605 39 again
 608 5 import struct
-629 0 
-640 7 E1 = "<"
-641 8 SIZE = 3
-642 47 F = "<hhi"
-646 53 d = bytes(range(8))
-662 55 local(d),
-664 56 choice(d, True),
-666 57 choice(d, False),
-668 58 mixed(d, True),
-670 59 mixed(d, False),
-672 60 named(d),
-674 61 counts(d, 3),
-676 62 again(d, 0),
-678 63 again(d, 1),
-680 64 R().go(d),
-681 54 print(
-682 55 local(d),
-683 56 choice(d, True),
-684 57 choice(d, False),
-685 58 mixed(d, True),
-686 59 mixed(d, False),
-687 60 named(d),
-688 61 counts(d, 3),
-689 62 again(d, 0),
-690 63 again(d, 1),
-691 64 R().go(d),
+630 0 
+641 7 E1 = "<"
+642 8 SIZE = 3
+643 47 F = "<hhi"
+647 53 d = bytes(range(8))
+663 54 print(
 693 69 HEAD = struct.Struct("<hh")
 701 91 long = bytes(range(16))
 709 92 r = Reader(False)
 714 93 print(r.go(d), r.go2(d), Reader(True).go2(d), r.next(long), r.next(long))
-728 94 try:
-729 95 r.next(long)
-l 729 731
-733 97 print(e)
-l 732 735
-736 101 FMT = "<hhi"
-740 123 print(H().f(d), H.g(d), H.h(d), H.h(d, "<ii"), H().h(d, fmt="<q"))
-751 124 print(K().f2(d), K().named("FMT"))
-756 125 m = H().named
-760 126 n = H.h
-764 127 print(m("FMT"), n(d, "<bbhi"))
-f 609 769 1 <module>
-773 5 import struct
+732 94 try:
+733 95 r.next(long)
+l 733 735
+737 97 print(e)
+l 736 739
+740 101 FMT = "<hhi"
+744 123 print(H().f(d), H.g(d), H.h(d), H.h(d, "<ii"), H().h(d, fmt="<q"))
+768 124 print(K().f2(d), K().named("FMT"))
+774 125 m = H().named
+778 126 n = H.h
+782 127 print(m("FMT"), n(d, "<bbhi"))
+f 609 789 1 <module>
+793 5 import struct

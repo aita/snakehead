@@ -1483,36 +1483,49 @@ void Box::show()
     //           self.b,
     //           self.item and self.item.w,
     //       )
-    Optional<list<Int>> snk_u =
+    Optional<list<Int>> held356 =
             this->xs;
-    Optional<dict<str, Int>> snk_u_1 =
+    Optional<dict<str, Int>> held357 =
             this->d;
-    Optional<Int> snk_u_2 =
+    Optional<Int> held358 =
             this->n;
-    Optional<Int> snk_u_3 =
+    Optional<Int> held359 =
             this->m;
-    Optional<str> snk_u_4 =
+    Optional<str> held360 =
             this->s;
-    Optional<std::pair<Int, Int>> snk_u_5 =
+    Optional<std::pair<Int, Int>> held361 =
             this->pt;
-    Optional<double> snk_u_6 =
+    Optional<double> held362 =
             this->f;
-    Optional<bytes> snk_u_7 =
+    Optional<bytes> held363 =
             this->b;
-            SNK_ROOTS(this, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7,
-                    (Any) boolop);
+            SNK_ROOTS(this, held356, held357, held358, held359, held360, held361, held362, held363,
+                    (Any) boolop, (Any) held364);
+    // L355: print(
+    //           self.xs,
+    //           self.d,
+    //           self.n,
+    //           self.m,
+    //           self.s,
+    //           self.pt,
+    //           self.f,
+    //           self.b,
+    //           self.item and self.item.w,
+    //       )
     Any boolop = py::box(this->item);  SNK_KEEP(boolop); SNK_GC();
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(364);
     if (tmp_1) {
         SNK_REQUIRE(py::not_none_attr_ok(this->item, "w"), 364);
         boolop = py::box(py::not_none(this->item)->w);  SNK_KEEP(boolop); SNK_GC();
     }
-    py::print(dynamic_none::union_text_(snk_u), dynamic_none::union_text_(snk_u_1),
-            dynamic_none::union_text_(snk_u_2), dynamic_none::union_text_(snk_u_3),
-            dynamic_none::union_text_(snk_u_4), dynamic_none::union_text_(snk_u_5),
-            dynamic_none::union_text_(snk_u_6), dynamic_none::union_text_(snk_u_7), boolop);
-            SNK_DROP(boolop, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6);
-            SNK_DROP(snk_u_7); SNK_CHECK_GC(363);
+    Any held364 = boolop;  SNK_KEEP(held364); SNK_DROP(boolop);
+    py::print_with(" ", " ", dynamic_none::union_text_(held356), dynamic_none::union_text_(held357),
+            dynamic_none::union_text_(held358), dynamic_none::union_text_(held359),
+            dynamic_none::union_text_(held360), dynamic_none::union_text_(held361),
+            dynamic_none::union_text_(held362), dynamic_none::union_text_(held363));
+            SNK_DROP(held356, held357, held358, held359, held360, held361, held362, held363);
+            SNK_CHECK_GC(355);
+    py::print_with(" ", "\n", held364);  SNK_DROP(held364); SNK_CHECK_GC(355);
 }
 
 // L65: lambda n:
@@ -1546,7 +1559,7 @@ SNK_SMALL str said(str text)
 // L368: def tried(name, f):
 void tried(str name, fn<Any()> f)
 {
-    SNK_DEF("tried", 368, void);  SNK_ROOTS(name, f, (str) print_arg0, (str) print_text1);
+    SNK_DEF("tried", 368, void);  SNK_ROOTS(name, f, (str) print_arg0);
 
     SNK_TRY {
         py::print_with(" ", " ", name);  SNK_CHECK_GC(370);
@@ -1554,9 +1567,7 @@ void tried(str name, fn<Any()> f)
     } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError), e) {
         // L373: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(373);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(373);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(373);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(373);
     } SNK_END_TRY
 }
 

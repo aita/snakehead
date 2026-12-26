@@ -18,14 +18,14 @@ using py::Int;
 
 constexpr const char* snk_file_ = "ellipsis_body.py";
 
-// L4: def hook(self):
+// L4: def hook(self) -> None:
 SNK_SMALL void A::hook() {}
 
-// L5: def two(self):
+// L5: def two(self) -> None:
 // Doc.
 SNK_SMALL void A::two() {}
 
-// L8: def todo():
+// L8: def todo() -> None:
 SNK_SMALL void todo() {}
 
 // L9: def after(x: int) -> None:

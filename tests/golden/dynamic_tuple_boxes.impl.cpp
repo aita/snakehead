@@ -41,8 +41,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_index_1{"index"};
-            SNK_ROOTS((Any) pick_1, (Any) pick_2, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_13,
+            SNK_ROOTS((Any) pick_1, (Any) held20, (Any) held20_3, (Any) tmp_3, (Any) tmp_4,
+                    (Any) held20_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
                     (Any) object22_0, (Any) aug_item22_0);
     dynamic_tuple_boxes::p = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_tuple_boxes::xs = py::stored_global<Any>(Any());  SNK_GC();
@@ -71,35 +71,39 @@ void snk_h_top()
             SNK_CHECK_GC(19);
     // L20: print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) ==
     //         hash(p))
-    Any pick_2 = dynamic_tuple_boxes::pick(1, dynamic_tuple_boxes::p, "z");
-            SNK_KEEP(pick_2); SNK_CHECK(20);
-    bool tmp_3 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {dynamic_tuple_boxes::p, dynamic_tuple_boxes::xs}));  SNK_CHECK_GC(20);
-    Any tmp_4 = py::dyn::callmethod(site_index_1, dynamic_tuple_boxes::xs,
-            {dynamic_tuple_boxes::p});  SNK_KEEP(tmp_4); SNK_CHECK(20);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {dynamic_tuple_boxes::p, py::box(Int(1))});
+    Any held20 = dynamic_tuple_boxes::pick(1, dynamic_tuple_boxes::p, "z");
+            SNK_KEEP(held20); SNK_CHECK(20);
+    bool held20_2 = py::dyn::as_bool(
+            py::dyn::run(py::dyn::Op(19), "", {dynamic_tuple_boxes::p, dynamic_tuple_boxes::xs}));
+            SNK_CHECK_GC(20);
+    Any held20_3 = py::dyn::callmethod(site_index_1, dynamic_tuple_boxes::xs,
+            {dynamic_tuple_boxes::p});  SNK_KEEP(held20_3); SNK_CHECK(20);
+    // L20: print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) ==
+    //         hash(p))
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {dynamic_tuple_boxes::p, py::box(Int(1))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    Any tmp_4 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(0)));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+    Any held20_4 = py::dyn::getitem(tmp_3, tmp_4);  SNK_KEEP(held20_4); SNK_CHECK(20);
+    bool held20_5 = py::dyn::as_bool(
+            py::dyn::run(py::dyn::Op(19), "", {dynamic_tuple_boxes::nan, dynamic_tuple_boxes::ys}));
+            SNK_CHECK_GC(20);
+    // L20: print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) ==
+    //         hash(p))
+    Any tmp_5 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(0)));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(20);
-    Any tmp_6 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(0)));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(20);
-    Any tmp_7 = py::dyn::getitem(tmp_5, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(20);
-    bool tmp_8 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
-            {dynamic_tuple_boxes::nan, dynamic_tuple_boxes::ys}));  SNK_CHECK_GC(20);
-    Any tmp_9 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(0)));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(20);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_9});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(20);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "hash", {dynamic_tuple_boxes::p});
-            SNK_KEEP(tmp_11); SNK_DROP(pick_1, tmp_5, tmp_6, tmp_9); SNK_CHECK_GC(20);
-    bool tmp_12 = py::dyn::eq(tmp_10, tmp_11);  SNK_DROP(tmp_10, tmp_11); SNK_CHECK(20);
-    py::print(pick_2, tmp_3, tmp_4, tmp_7, tmp_8, tmp_12);
-            SNK_DROP(pick_2, tmp_4, tmp_7); SNK_CHECK_GC(20);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK_GC(20);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "hash", {dynamic_tuple_boxes::p});
+            SNK_KEEP(tmp_7); SNK_DROP(pick_1, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(20);
+    bool held20_6 = py::dyn::eq(tmp_6, tmp_7);  SNK_DROP(tmp_6, tmp_7); SNK_CHECK(20);
+    py::print_with(" ", " ", held20, held20_2);  SNK_DROP(held20); SNK_CHECK_GC(20);
+    py::print_with(" ", " ", held20_3);  SNK_DROP(held20_3); SNK_CHECK_GC(20);
+    py::print_with(" ", "\n", held20_4, held20_5, held20_6);  SNK_DROP(held20_4); SNK_CHECK_GC(20);
     // L21: print(b.pos is None, xs[1] is not None)
     bool snk_u = dynamic_tuple_boxes::b->pos.is_none();  SNK_GC();
-    Any tmp_13 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(1)));
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(21);
-    bool snk_u_1 = !tmp_13.is_none();  SNK_DROP(tmp_13); SNK_GC();
+    Any tmp_8 = py::dyn::getitem(dynamic_tuple_boxes::xs, py::box(Int(1)));
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(21);
+    bool snk_u_1 = !tmp_8.is_none();  SNK_DROP(tmp_8); SNK_GC();
     py::print(snk_u, snk_u_1);  SNK_GC();
     Any object22_0 = dynamic_tuple_boxes::xs;  SNK_KEEP(object22_0);
     Any aug_item22_0 = py::dyn::getitem(object22_0, py::box(Int(0)));

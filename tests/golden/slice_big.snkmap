@@ -53,67 +53,67 @@ f 30 70 4 main
 129 55 del ba[big]
 l 104 131
 133 57 print(k, type(e).__name__, e)
-l 132 137
-138 58 xs.append(k)
-139 59 ba.append(k)
-142 60 print(xs, ba)
-f 74 143 22 more
-146 63 def index(k: int) -> None:
-150 64 big = 1 << 70
-154 65 xs = [1, 2, 3]
-155 66 s = "abc"
-156 67 u = "héé"
-159 68 b = b"abc"
-160 69 ba = bytearray(b"abc")
-161 70 t = (1, 2, 3)
-162 71 vt: tuple[int, ...] = (1, 2, 3)
-163 72 ns = [big, -big]
-164 73 for i in ns:
-165 74 try:
-166 75 if k == 0:
-168 76 print(xs[i])
-171 77 elif k == 1:
-172 78 xs[i] = 1
-173 79 elif k == 2:
-174 80 del xs[i]
-175 81 elif k == 3:
-177 82 print(s[i])
-180 83 elif k == 4:
-182 84 print(u[i])
-185 85 elif k == 5:
-187 86 print(b[i])
-190 87 elif k == 6:
-192 88 print(ba[i])
-195 89 elif k == 7:
-196 90 ba[i] = 1
-197 91 elif k == 8:
-198 92 del ba[i]
-199 93 elif k == 9:
-201 94 print(vt[i])
-204 95 elif k == 10:
-206 96 xs[i] += 1
-209 97 elif k == 11:
-210 98 print(-1)
-211 99 elif k == 12:
-212 100 xs.pop(i)
-213 101 elif k == 13:
-214 102 xs.insert(i, 1)
-215 103 elif k == 14:
-216 104 ba.pop(i)
-217 105 elif k == 15:
-218 106 ba.insert(i, 1)
-219 107 elif k == 16:
-221 108 ba[i] += 1
-224 109 elif k == 17:
-226 110 print(s[i] == "a")
-230 112 print(len(t))
-l 166 232
-234 114 print(k, type(e).__name__, e)
-l 233 238
-f 147 240 63 index
-243 118 main()
-248 119 more()
-249 120 for k in range(19):
-255 121 index(k)
-f 244 259 1 <module>
-263 118 main()
+l 132 136
+137 58 xs.append(k)
+138 59 ba.append(k)
+141 60 print(xs, ba)
+f 74 142 22 more
+145 63 def index(k: int) -> None:
+149 64 big = 1 << 70
+153 65 xs = [1, 2, 3]
+154 66 s = "abc"
+155 67 u = "héé"
+158 68 b = b"abc"
+159 69 ba = bytearray(b"abc")
+160 70 t = (1, 2, 3)
+161 71 vt: tuple[int, ...] = (1, 2, 3)
+162 72 ns = [big, -big]
+163 73 for i in ns:
+164 74 try:
+165 75 if k == 0:
+167 76 print(xs[i])
+170 77 elif k == 1:
+171 78 xs[i] = 1
+172 79 elif k == 2:
+173 80 del xs[i]
+174 81 elif k == 3:
+176 82 print(s[i])
+179 83 elif k == 4:
+181 84 print(u[i])
+184 85 elif k == 5:
+186 86 print(b[i])
+189 87 elif k == 6:
+191 88 print(ba[i])
+194 89 elif k == 7:
+195 90 ba[i] = 1
+196 91 elif k == 8:
+197 92 del ba[i]
+198 93 elif k == 9:
+200 94 print(vt[i])
+203 95 elif k == 10:
+205 96 xs[i] += 1
+208 97 elif k == 11:
+209 98 print(-1)
+210 99 elif k == 12:
+211 100 xs.pop(i)
+212 101 elif k == 13:
+213 102 xs.insert(i, 1)
+214 103 elif k == 14:
+215 104 ba.pop(i)
+216 105 elif k == 15:
+217 106 ba.insert(i, 1)
+218 107 elif k == 16:
+220 108 ba[i] += 1
+223 109 elif k == 17:
+225 110 print(s[i] == "a")
+229 112 print(len(t))
+l 165 231
+233 114 print(k, type(e).__name__, e)
+l 232 236
+f 146 238 63 index
+241 118 main()
+246 119 more()
+247 120 for k in range(19):
+253 121 index(k)
+f 242 257 1 <module>
+261 118 main()

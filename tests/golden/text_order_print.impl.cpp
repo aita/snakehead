@@ -70,8 +70,8 @@ void snk_h_top()
     SNK_ROOTS((H*) h_1, (std::variant<A*, Int>) print_arg1, (A*) print_arg2, (A*) print_arg3,
             (str) value_1, (str) value_2, (std::variant<A*, Int>) print_arg1_2, (str) value_3,
             (list<A*>) print_arg0_3, (A*) print_arg1_3, (A*) print_arg2_2, (str) _str_1,
-            (str) print_sep, (str) value_4, (A*) print_arg1_4, (str) value_5, (str) value_6,
-            (str) tmp_1, (str) _format_1, (str) value_7);
+            (str) print_sep, (str) value_4, (A*) print_arg1_4, (str) value_5, (str) print_text0_4,
+            (str) value_6, (str) tmp_1, (str) _format_1, (str) value_7);
 
     text_order_print::log = py::stored_global<list<str>>(list<str>());  SNK_GC();
     text_order_print::g = py::stored_global<A*>(py::init(py::make<A>(), "g"));
@@ -135,10 +135,9 @@ void snk_h_top()
     A* print_arg1_4 = text_order_print::g;  SNK_KEEP(print_arg1_4);
     // L29: print(xs, g)
     str value_5 = py::format(text_order_print::xs);  SNK_KEEP(value_5); SNK_CHECK_GC(29);
-    str print_text0_4 = value_5;  SNK_DROP(value_5);
-    py::print_with(" ", " ", print_text0_4);  SNK_CHECK_GC(29);
-    str print_text1_4 = print_arg1_4->str_();  SNK_DROP(print_arg1_4); SNK_CHECK(29);
-    py::print(print_text1_4);  SNK_CHECK_GC(29);
+    str print_text0_4 = value_5;  SNK_KEEP(print_text0_4); SNK_DROP(value_5);
+    py::print(print_text0_4, py::text_of(print_arg1_4));
+            SNK_DROP(print_arg1_4, print_text0_4); SNK_CHECK_GC(29);
     // L30: print(f"{h.k} {h.u} {g} {h.o} {len(log)}")
     str value_6 = py::format(text_order_print::h->k);  SNK_KEEP(value_6); SNK_CHECK_GC(30);
     str tmp_1 = str(text_order_print::union_text_(text_order_print::h->u));

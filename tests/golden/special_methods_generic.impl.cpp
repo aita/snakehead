@@ -103,9 +103,9 @@ void main()
             (Int) count_1, (Int) tmp_1, (Int) snk_u, (Box<D*>*) ds, (Int) print_arg2,
             (list<Int>) comp, (D*) d, (Iterator<D*>*) generator_1, (Box<str>*) print_arg0,
             (Box<Box<Int>*>*) print_arg1_2, (Box<std::pair<Int, double>>*) print_arg2_2,
-            (Box<Int>*) ns, (Int) sum_of_comp, (Int) elt, (Iterator<Int>*) generator_2,
-            (Int) print_arg1_3, (list<Int>) comp_2, (Int) elt_2, (Box<Int>*) part_sized,
-            (Iterator<Int>*) part_sized_iter, (Iterator<Int>*) generator_3,
+            (str) print_text1, (Box<Int>*) ns, (Int) sum_of_comp, (Int) elt,
+            (Iterator<Int>*) generator_2, (Int) print_arg1_3, (list<Int>) comp_2, (Int) elt_2,
+            (Box<Int>*) part_sized, (Iterator<Int>*) part_sized_iter, (Iterator<Int>*) generator_3,
             (Table<str, fn<Int(Int)>>*) fs, (fn<Int(Int)>) _getitem_2, (Int) snk_u_2,
             (Table<str, Int>*) counts, (Table<str, list<Int>>*) lists, (list<Int>) alias,
             (list<Int>) aug_item96_4, (fn<str()>) make, (fn<str(Int)>) convert, (str) snk_u_3,
@@ -175,10 +175,10 @@ void main()
             SNK_KEEP(print_arg2_2); SNK_GC();
     str print_text0_2 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(85);
     py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(85);
-    str print_text1 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(85);
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(85);
-    str print_text2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(85);
-    py::print(print_text2);  SNK_CHECK_GC(85);
+    str print_text1 = print_arg1_2->str_();
+            SNK_KEEP(print_text1); SNK_DROP(print_arg1_2); SNK_CHECK(85);
+    py::print(print_text1, py::text_of(print_arg2_2));
+            SNK_DROP(print_arg2_2, print_text1); SNK_CHECK_GC(85);
     Box<Int>* ns = py::init(py::make<Box<Int>>(), list<Int>{1, 2});  SNK_KEEP(ns);
     Int aug_item87_4 = ns->snk_u_ZuZugetitem_Zu(0);  SNK_CHECK(87);
     aug_item87_4 += 10;

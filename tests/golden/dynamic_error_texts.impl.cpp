@@ -96,7 +96,7 @@ void tried(Int k)
                     (str) tmp_10, (Any) snk_u, (Any) ov200_g_5, (Any) snk_u_1, (Any) snk_u_2,
                     (Any) snk_u_3, (Any) part_index, (Int) value_1, (Any) tmp_16,
                     (Int) part_index_result, (str) item_1, (Any) snk_u_4, (Any) snk_u_5,
-                    (Any) snk_u_6, (Any) tmp_20, (str) print_arg1, (str) print_text2);
+                    (Any) snk_u_6, (Any) tmp_20, (str) print_arg1);
     SNK_TRY {
         if (k == 0) {
             // L11: print(g(a, "x") in "abc")
@@ -248,9 +248,7 @@ void tried(Int k)
     } SNK_EXCEPT(Exception, e) {
         // L30: print(k, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
-        py::print_with(" ", " ", k, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(30);
-        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(30);
-        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(30);
+        py::print(k, print_arg1, py::text_of_exception(e));  SNK_DROP(print_arg1); SNK_CHECK_GC(30);
     } SNK_END_TRY
 }
 
@@ -264,7 +262,8 @@ void index(Int k)
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
     list<Int> xs{1, 2, 3};
-            SNK_ROOTS(k, big, xs, (py::shadow::ErasedWide) held, (Int) i, (char32_t) code_1);
+            SNK_ROOTS(k, big, xs, (py::shadow::ErasedWide) held, (Int) i, (char32_t) code_1,
+                    (str) print_arg1);
     {
         auto&& held = list<Int>{big, -big};  SNK_KEEP(held);
         for (Int i : held) {  SNK_KEEP(i); SNK_GC_POLL(38);
@@ -294,10 +293,9 @@ void index(Int k)
                 }
             } SNK_EXCEPT_OF(Exception, (IndexError, OverflowError), e) {
                 // L52: print(k, type(e).__name__, e)
-                str print_arg1 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", k, print_arg1);  SNK_CHECK(52);
-                str print_text2 = py::exception_str(e);  SNK_CHECK(52);
-                py::print(print_text2);  SNK_CHECK(52);
+                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+                py::print(k, print_arg1, py::text_of_exception(e));
+                        SNK_DROP(print_arg1); SNK_CHECK(52);
             } SNK_END_TRY
         }
     }

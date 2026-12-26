@@ -19,7 +19,7 @@ import struct_;
 namespace snk::bytes_words_small {
 
 namespace py = snakehead;
-using py::Int, py::bytearray, py::bytes, py::list, py::str;
+using py::Int, py::bytearray, py::bytes, py::list;
 
 constexpr const char* snk_file_ = "bytes_words_small.py";
 
@@ -28,9 +28,8 @@ void read(bytes data, Int i)
 {
     SNK_DEF("read", 6, void);
     SNK_ROOTS(data, i, (Int) part_struct_at, (Int) part_struct_at_2, (Int) part_struct_at_3,
-            (Int) part_struct_at_4, (Int) part_struct_at_5, (Int) part_struct_at_6,
-            (str) print_text1, (Int) tmp_3, (Int) part_bytes_word_2, (Int) tmp_4,
-            (Int) part_bytes_word_4);
+            (Int) part_struct_at_4, (Int) part_struct_at_5, (Int) part_struct_at_6, (Int) tmp_3,
+            (Int) part_bytes_word_2, (Int) tmp_4, (Int) part_bytes_word_4);
 
     SNK_TRY {
         // L8: print(i, struct.unpack_from("<H", data, i)[0], struct.unpack_from(">h", data, i)[0],
@@ -107,10 +106,7 @@ void read(bytes data, Int i)
                 py::structs::read_uint(data, part_struct_at_6, 4, true).value();
         py::print(i, part_struct_item_3, part_struct_item_4, part_struct_item_5);  SNK_CHECK_GC(9);
     } SNK_EXCEPT(::snk::struct_::error, e) {
-        // L11: print(i, e)
-        py::print_with(" ", " ", i);  SNK_CHECK_GC(11);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(11);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(11);
+        py::print(i, py::text_of_exception(e));  SNK_CHECK_GC(11);
     } SNK_END_TRY
     // L12: print(i, int.from_bytes(data[i : i + 2], "little"), int.from_bytes(data[i : i + 2],
     //         "big", signed=True),
@@ -157,7 +153,7 @@ void write(bytearray out_, Int i, Int v)
     SNK_DEF("write", 16, void);
     SNK_ROOTS(out_, i, v, (bytearray) part_struct_buffer, (Int) part_struct_value1,
             (Int) part_struct_at, (bytearray) part_struct_buffer_2, (Int) part_struct_value1_2,
-            (Int) part_struct_value2, (Int) part_struct_at_2, (str) print_text2);
+            (Int) part_struct_value2, (Int) part_struct_at_2);
 
     SNK_TRY {
         // L18: struct.pack_into("<i", out, i, v)
@@ -223,10 +219,7 @@ void write(bytearray out_, Int i, Int v)
                 SNK_DROP(part_struct_buffer_2);
         bool part_struct_struct_2 = true;
     } SNK_EXCEPT(::snk::struct_::error, e) {
-        // L21: print(i, v, e)
-        py::print_with(" ", " ", i, v);  SNK_CHECK_GC(21);
-        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(21);
-        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(21);
+        py::print(i, v, py::text_of_exception(e));  SNK_CHECK_GC(21);
     } SNK_END_GUARD  SNK_DROP(i, v); SNK_PASS();
     py::print(out_.hex());  SNK_DROP(out_); SNK_CHECK_GC(22);
 }
