@@ -11,6 +11,7 @@ printed on the real stdout, `LINE:COLUMN CLASS: why`, then `watched: N objects a
 dropped. A program is stopped after BUDGET seconds, with what was seen by then. A class with no __init__ of its own or generated, or that no weak reference can be made to, is not seen.
 """
 import gc
+import importlib
 import io
 import os
 import re
@@ -102,6 +103,13 @@ def main() -> int:
     sys.path[0] = os.path.dirname(path)
     w = Watch(path, sites)
     if sites:
+        # (the standard library's modules before the watch, which only looks at the program's own functions: watched, their import takes a second)
+        for m in re.findall(r"^(?:import|from)[ ]+([\w.]+)", open(path, encoding="utf-8").read(), re.M):
+            if m.split(".")[0] in sys.stdlib_module_names and m != "__future__":
+                try:
+                    importlib.import_module(m)
+                except ImportError:   # the program's own error, or a module beside it
+                    pass
         gc.disable()
         sys.setprofile(w)
         try:
