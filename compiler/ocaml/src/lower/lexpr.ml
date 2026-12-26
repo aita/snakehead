@@ -427,6 +427,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "call", "", g :: args -> (f "call" [ g; C.Braced (None, args) ], TAny)
   | "unpack", n, _ when n <> "" && String.for_all (function '0' .. '9' -> true | _ -> false) n -> (f "unpacked" (xs @ [ C.Id n ]), TAny)
   | "builtin", "unbound", [] -> (f "unbound" [], TAny)
+  | "builtin", "omitted", [] -> (f "left_out" [], TAny)
   | "builtin", "index_of", [ _ ] -> (f "index_value" xs, TInt)
   | "builtin", "in_left", [ _ ] -> (f "str_to_find" xs, TStr)
   | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TBool)

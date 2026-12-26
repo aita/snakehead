@@ -319,7 +319,15 @@ solver costs. Giving `Vector._storage` and `Dictionary._buckets` the hint `list[
    the test and the use may store; `x.name` letting through only the classes that answer the name; lists, dicts,
    sets and tuples that meet in one place as one group; generators; exceptions to the clauses that catch them;
    special methods; the library functions that call back.
-2. Closed sets of classes in the checker and in the C++: the base pointer and tests of the class, a
+2. A function given to a parameter that is an `Any` (`vector.for_each(each)`), for the inference of dynamic code. Each
+   call of `for_each` makes the closure and then a box for it (2 to 2.5% of Havlak and of DeltaBlue), and each item
+   is called through the box. `Vector.has_some(fn)` beside it is a `fn<Any(Any)>` and has neither: its callers all
+   give functions of `Any`s. The rule that would do the same for `for_each`: a parameter that is only ever called,
+   with `Any`s, and only ever given functions, is a function of `Any`s; a function with typed parameters given to it
+   is wrapped once where it is made, and the wrapper tests and unboxes as the box does today. The call itself is
+   no cost worth a mend of its own: its frames are under 0.1% of either program, and what the profile shows under
+   the closures' names is their bodies.
+3. Closed sets of classes in the checker and in the C++: the base pointer and tests of the class, a
    field that every member has with one type read through the base, at most four versions of what follows a
    test. A set over the cap is an `Any`, as today. Classes used as containers are not split into generic ones:
    measured, that was slower.
