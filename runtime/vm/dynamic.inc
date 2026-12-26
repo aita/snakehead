@@ -4804,7 +4804,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (raised())
             return Word();
         if (name == "index" && !dyn_contains(items[0], args[1]) && !raised())
-            return throw_text<ValueError>("range.index(x): x not in range"), Word();
+            return throw_text<ValueError>("sequence.index(x): x not in sequence"), Word();
         return raised() ? Word() : dyn_callmethod(items, 2, name);
     }
     if (is_range(v) && (name == "index" || name == "count")) {
@@ -4814,7 +4814,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "count")
             return box_int(in ? 1 : 0);
         if (!in)
-            return throw_text<ValueError>(any_text(args[1], false) + " is not in range"), Word();
+            return throw_text<ValueError>(any_kind(args[1]) != A_INT && any_kind(args[1]) != A_BOOL ? "sequence.index(x): x not in sequence" : "range.index(x): x not in range"), Word();
         const auto* r = static_cast<const DynIter*>(v.p);
         const std::int64_t at = any_kind(args[1]) == A_FLOAT ? static_cast<std::int64_t>(any_float(args[1])) : index_of(args[1]);
         return box_int((at - r->index) / r->step);

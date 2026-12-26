@@ -5333,7 +5333,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
     if (is_range(self) && (name == "index" || name == "count") && !is_num(args[0])) {   // (by ==, one after another)
         const Any items = list_any(values_of(self));
         if (name == "index" && !contains_any(items, args[0]) && !raised())
-            return raise_kind(FaultKind::ValueError, "range.index(x): x not in range"), Any();
+            return raise_kind(FaultKind::ValueError, "sequence.index(x): x not in sequence"), Any();
         return raised() ? Any() : list_method(items, name, args, 1);
     }
     if (is_range(self) && (name == "index" || name == "count")) {
@@ -5343,7 +5343,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         if (name == "count")
             return Any::of_int(in ? 1 : 0);
         if (!in)
-            return raise_built(FaultKind::ValueError, [&] { return text(args[0], false) + " is not in range"; }), Any();
+            return raise_kind(FaultKind::ValueError, args[0].kind() == Kind::Float ? "sequence.index(x): x not in sequence" : "range.index(x): x not in range"), Any();
         const RangeObj* r = range_obj(self);
         return Any::of_int((float_or_int(args[0]) - r->start) / r->step);
     }
