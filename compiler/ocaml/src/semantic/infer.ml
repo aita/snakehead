@@ -698,7 +698,8 @@ let returned_names (f : A.funcdef) =
 let tparam_names = [ "T"; "U"; "V"; "W"; "X"; "Y"; "Z" ]
 
 (* The names that a function's definition reads or binds, in what is nested in it too, the type parameters of what it is in, and
-   the names of its module: none of them may be the name of a type parameter written for it *)
+   the names of its module: none of them may be the name of a type parameter written for it. And the type parameters with
+   constraints of what it is in *)
 let names_met (info : fn_info) =
   let met = Hashtbl.create 16 in
   let add n = Hashtbl.replace met n () in
@@ -723,8 +724,11 @@ let names_met (info : fn_info) =
     List.iter (List.iter stmt) (W.blocks s) in
   W.names_in_stmt met info.istmt;   (* (its hints and defaults) *)
   stmt info.istmt;
+  (* (not one with constraints: what is in it is checked for each of its types, and a function there that takes them has that one) *)
+  let constrained (t : A.type_param) = match t.tbound with Some { desc = A.Tuple _; _ } -> true | _ -> false in
+  let shared = ref [] in
   let rec around (outer : A.type_param list) (s : A.stmt) =
-    if s == info.istmt then List.iter (fun (t : A.type_param) -> add t.tname) outer
+    if s == info.istmt then List.iter (fun (t : A.type_param) -> if constrained t then shared := t.tname :: !shared else add t.tname) outer
     else match s.s with
       | A.FunctionDef f -> List.iter (around (f.type_params @ outer)) f.body
       | A.ClassDef c -> List.iter (around (c.ctype_params @ outer)) c.cbody
@@ -733,7 +737,7 @@ let names_met (info : fn_info) =
   (* (and the module's own, which the C++ would have to write another way: a class T) *)
   Hashtbl.iter (fun n () -> add n) (W.assigned_names info.iu.ast.body);
   List.iter (fun (s : A.stmt) -> match s.s with A.ClassDef c -> add c.cname | _ -> List.iter add (W.import_names s)) info.iu.ast.body;
-  met
+  (met, !shared)
 
 type slot = SParam of A.arg | SRet | SLocal of A.loc * string
 
@@ -797,10 +801,10 @@ let forms_of (info : fn_info) ~(family : bool) (slots : slot list) (vectors : ty
     let groups = ref [] in
     (* (and what the hints of the other parameters name: a class T) *)
     let met = lazy (
-      let met = names_met info in
+      let met, shared = names_met info in
       let words t = String.iter (fun c -> if not (c = '_' || c >= '0' && c <= '9' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z') then Buffer.add_char t ' ' else Buffer.add_char t c) in
       List.iter (List.iter (fun t -> match hint u t with
-          | text -> let b = Buffer.create 32 in words b text; List.iter (fun n -> Hashtbl.replace met n ()) (String.split_on_char ' ' (Buffer.contents b))
+          | text -> let b = Buffer.create 32 in words b text; List.iter (fun n -> if not (List.mem n shared) then Hashtbl.replace met n ()) (String.split_on_char ' ' (Buffer.contents b))
           | exception Unwritable _ -> ())) cols;
       met) in
     List.iter (fun (k, (x : A.arg)) ->
