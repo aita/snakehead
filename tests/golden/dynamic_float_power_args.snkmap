@@ -1,0 +1,98 @@
+snakehead-sourcemap 1
+file errno_.cppm ../../stdlib/errno.py
+file errno_.impl.cpp ../../stdlib/errno.py
+1583 21 EPERM = lib.sys_errno(0)
+1595 22 ENOENT = lib.sys_errno(1)
+1599 23 ESRCH = lib.sys_errno(2)
+1603 24 EINTR = lib.sys_errno(3)
+1607 25 EIO = lib.sys_errno(4)
+1611 26 ENXIO = lib.sys_errno(5)
+1615 27 E2BIG = lib.sys_errno(6)
+1619 28 ENOEXEC = lib.sys_errno(7)
+1623 29 EBADF = lib.sys_errno(8)
+1627 30 ECHILD = lib.sys_errno(9)
+1631 31 EAGAIN = lib.sys_errno(10)
+1635 32 ENOMEM = lib.sys_errno(11)
+1639 33 EACCES = lib.sys_errno(12)
+1643 34 EFAULT = lib.sys_errno(13)
+1647 35 EBUSY = lib.sys_errno(14)
+1651 36 EEXIST = lib.sys_errno(15)
+1655 37 EXDEV = lib.sys_errno(16)
+1659 38 ENODEV = lib.sys_errno(17)
+1663 39 ENOTDIR = lib.sys_errno(18)
+1667 40 EISDIR = lib.sys_errno(19)
+1671 41 EINVAL = lib.sys_errno(20)
+1675 42 ENFILE = lib.sys_errno(21)
+1679 43 EMFILE = lib.sys_errno(22)
+1683 44 ENOTTY = lib.sys_errno(23)
+1687 45 EFBIG = lib.sys_errno(24)
+1691 46 ENOSPC = lib.sys_errno(25)
+1695 47 ESPIPE = lib.sys_errno(26)
+1699 48 EROFS = lib.sys_errno(27)
+1703 49 EMLINK = lib.sys_errno(28)
+1707 50 EPIPE = lib.sys_errno(29)
+1711 51 EDOM = lib.sys_errno(30)
+1715 52 ERANGE = lib.sys_errno(31)
+1719 53 EDEADLK = lib.sys_errno(32)
+1723 54 ENAMETOOLONG = lib.sys_errno(33)
+1727 55 ENOLCK = lib.sys_errno(34)
+1731 56 ENOSYS = lib.sys_errno(35)
+1735 57 ENOTEMPTY = lib.sys_errno(36)
+1739 58 EILSEQ = lib.sys_errno(37)
+1743 59 EWOULDBLOCK = lib.sys_errno(38)
+1747 60 EINPROGRESS = lib.sys_errno(39)
+1751 61 EALREADY = lib.sys_errno(40)
+1755 62 ENOTSOCK = lib.sys_errno(41)
+1759 63 EDESTADDRREQ = lib.sys_errno(42)
+1763 64 EMSGSIZE = lib.sys_errno(43)
+1767 65 EPROTOTYPE = lib.sys_errno(44)
+1771 66 ENOPROTOOPT = lib.sys_errno(45)
+1775 67 EPROTONOSUPPORT = lib.sys_errno(46)
+1779 68 EOPNOTSUPP = lib.sys_errno(47)
+1783 69 EAFNOSUPPORT = lib.sys_errno(48)
+1787 70 EADDRINUSE = lib.sys_errno(49)
+1791 71 EADDRNOTAVAIL = lib.sys_errno(50)
+1795 72 ENETDOWN = lib.sys_errno(51)
+1799 73 ENETUNREACH = lib.sys_errno(52)
+1803 74 ENETRESET = lib.sys_errno(53)
+1807 75 ECONNABORTED = lib.sys_errno(54)
+1811 76 ECONNRESET = lib.sys_errno(55)
+1815 77 ENOBUFS = lib.sys_errno(56)
+1819 78 EISCONN = lib.sys_errno(57)
+1823 79 ENOTCONN = lib.sys_errno(58)
+1827 80 ETIMEDOUT = lib.sys_errno(59)
+1831 81 ECONNREFUSED = lib.sys_errno(60)
+1835 82 ELOOP = lib.sys_errno(61)
+1839 83 EHOSTUNREACH = lib.sys_errno(62)
+1843 84 ECANCELED = lib.sys_errno(63)
+1847 85 EOVERFLOW = lib.sys_errno(64)
+1851 86 ENOTSUP = lib.sys_errno(65)
+1855 87 EPROTO = lib.sys_errno(66)
+1859 88 EIDRM = lib.sys_errno(67)
+1863 89 ENOMSG = lib.sys_errno(68)
+1867 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
+1872 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+1898 21 EPERM = lib.sys_errno(0)
+file dynamic_float_power_args.cppm dynamic_float_power_args.py
+32 7 def power(x, y):
+46 8 try:
+48 9 print(x**y)
+l 47 51
+55 11 print(type(e).__name__, len(e.args), e.args[0] == errno.ERANGE, e.args[0], type(e.args[1]).__name__, str(e) == str(e.args), repr(e) == "OverflowError" + repr(e.args))
+l 52 81
+f 33 82 7 power
+84 7 def power(x, y):
+98 8 try:
+100 9 print(x**y)
+l 99 105
+109 11 print(type(e).__name__, len(e.args), e.args[0] == errno.ERANGE, e.args[0], type(e.args[1]).__name__, str(e) == str(e.args), repr(e) == "OverflowError" + repr(e.args))
+l 106 135
+f 85 136 7 power
+file dynamic_float_power_args.impl.cpp dynamic_float_power_args.py
+25 4 import errno
+31 14 power(2.0, 0.5)
+32 15 power(2.0, 1e9)
+33 16 power(-10.0, 999.0)
+34 17 power(1e200, 2)
+f 26 35 1 <module>
+39 4 import errno

@@ -8,7 +8,7 @@ def attempt(f, *a):
     try:
         return f(*a)
     except (TypeError, ValueError, IndexError, AttributeError, OverflowError, ZeroDivisionError) as e:
-        # (of a power out of a float's range the errno alone: its text is the C library's, in CPython too)
+        # (a power out of a float's range has two args, the errno and the C library's text, which is the platform's in CPython too)
         return type(e).__name__, e.args[0] if len(e.args) == 2 else str(e)
 
 
