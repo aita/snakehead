@@ -218,7 +218,7 @@ SNK_SMALL str item(list<str> xs, Int i)
 // L44: def size(x: SupportsAbs[int], y: SupportsAbs[float]) -> float:
 SNK_SMALL double size(Int x, double y)
 {
-    SNK_DEF("size", 44, double);
+    SNK_DEF_LEAF("size", 44, double);
 
     // L45: return abs(x) + abs(y)
     double value_1{};

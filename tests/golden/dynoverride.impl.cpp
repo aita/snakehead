@@ -47,9 +47,12 @@ SNK_SMALL Any A::snk_h_own_5_ident_A(Any x)
     SNK_DEF("ident", 10, Any);
 
     static constinit const py::dyn::Site site_n_1{"n"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Int) tmp_3);
+            SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3);
     // L11: return bases.Item(x.n + 1)
-    Any tmp_1 = py::dyn::getattr(site_n_1, x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    Any tmp_1 = py::dyn::is_exactly<::snk::bases::Item>(x)
+            ? py::box(py::dyn::as_a<::snk::bases::Item>(x)->n) : py::dyn::is_exactly<V>(x)
+            ? py::dyn::as_a<V>(x)->n : py::dyn::getattr(site_n_1, x);
+            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(11);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(1)));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
     Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(11);
@@ -299,7 +302,8 @@ bool V::snk_h_own_6_ZuZueq_ZuZuV(Any o)
 {
     SNK_DEF("__eq__", 77, bool);
 
-    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, o, (Any) snk_u);
+    static constinit const py::dyn::Site site_n_1{"n"};
+            SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_2);
     // L78: if self.n == 13:
     //          raise bases.Bad("eq")
     bool tmp_1 = py::dyn::eq(this->n, py::box(Int(13)));  SNK_CHECK_GC(78);
@@ -311,7 +315,10 @@ bool V::snk_h_own_6_ZuZueq_ZuZuV(Any o)
     bool and_1 = py::any_is_object<V>(o);  SNK_GC();
     if (and_1) {
         Any snk_u = this->n;  SNK_KEEP(snk_u);
-        Any tmp_2 = py::dyn::getattr(site_n_1, o);  SNK_CHECK(80);
+        Any tmp_2 = py::dyn::is_exactly<::snk::bases::Item>(o)
+                ? py::box(py::dyn::as_a<::snk::bases::Item>(o)->n) : py::dyn::is_exactly<V>(o)
+                ? py::dyn::as_a<V>(o)->n : py::dyn::getattr(site_n_1, o);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(80);
         bool tmp_3 = py::dyn::eq(snk_u, tmp_2);  SNK_CHECK(80);
         and_1 = tmp_3;
     }
@@ -361,8 +368,11 @@ SNK_SMALL bool V::snk_h_own_6_ZuZult_ZuZuV(Any o)
 
     static constinit const py::dyn::Site site_n_1{"n"};
     // L89: return self.n > o.n
-    Any snk_u = this->n;  SNK_ROOTS(snk_u, (Any) tmp_1);
-    Any tmp_1 = py::dyn::getattr(site_n_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(89);
+    Any snk_u = this->n;  SNK_ROOTS(o, snk_u, (Any) tmp_1);
+    Any tmp_1 = py::dyn::is_exactly<::snk::bases::Item>(o)
+            ? py::box(py::dyn::as_a<::snk::bases::Item>(o)->n) : py::dyn::is_exactly<V>(o)
+            ? py::dyn::as_a<V>(o)->n : py::dyn::getattr(site_n_1, o);
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(89);
     bool tmp_2 = py::dyn::gt(snk_u, tmp_1);  SNK_CHECK(89);
     return tmp_2;
 }
@@ -726,10 +736,11 @@ void snk_h_start()
 void A::trace_fields(py::Tracer& t) const
 {
     ::snk::bases::Base::trace_fields(t);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType A::gc_type{sizeof(A), nullptr, ::snk::bases::Base::gc_type.finalize, false, 0,
-        &A::descriptor};
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, ::snk::bases::Base::gc_type.finalize,
+        false, 0, &A::descriptor};
 const py::Descriptor A::descriptor{"A", &::snk::bases::Base::descriptor, &A::gc_type, "__main__",
         py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>, 1,
         py::ancestors<::snk::bases::Base>};
@@ -739,7 +750,8 @@ void B::trace_fields(py::Tracer& t) const
     A::trace_fields(t);
 }
 
-const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
+const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
+        &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
         py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 2,
         py::ancestors<::snk::bases::Base, A>};
@@ -747,10 +759,11 @@ const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
 void C::trace_fields(py::Tracer& t) const
 {
     ::snk::bases::Base::trace_fields(t);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType C::gc_type{sizeof(C), nullptr, ::snk::bases::Base::gc_type.finalize, false, 0,
-        &C::descriptor};
+const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, ::snk::bases::Base::gc_type.finalize,
+        false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", &::snk::bases::Base::descriptor, &C::gc_type, "__main__",
         py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 1,
         py::ancestors<::snk::bases::Base>};
@@ -759,6 +772,7 @@ void V::trace_fields(py::Tracer& t) const
 {
     ::snk::bases::U::trace_fields(t);
     py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType V::gc_type{sizeof(V), &py::trace_object<V>, ::snk::bases::U::gc_type.finalize,
@@ -770,10 +784,11 @@ const py::Descriptor V::descriptor{"V", &::snk::bases::U::descriptor, &V::gc_typ
 void X::trace_fields(py::Tracer& t) const
 {
     ::snk::bases::T::trace_fields(t);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType X::gc_type{sizeof(X), nullptr, ::snk::bases::T::gc_type.finalize, false, 0,
-        &X::descriptor};
+const py::GcType X::gc_type{sizeof(X), &py::trace_object<X>, ::snk::bases::T::gc_type.finalize,
+        false, 0, &X::descriptor};
 const py::Descriptor X::descriptor{"X", &::snk::bases::T::descriptor, &X::gc_type, "__main__",
         py::type_id("__main__", "X"), py::Kind::Class, 0, py::object_offset_of<X>, 1,
         py::ancestors<::snk::bases::T>};

@@ -1200,6 +1200,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   (* (a tuple's order is C++'s: nothing would ask the method) *)
   if is_namedtuple cls && List.mem f.fname Types.order_methods then
     error s.sloc "a NamedTuple's own %s is not supported yet: it is ordered as the tuple it is" f.fname;
+  if is_namedtuple cls && List.mem f.fname [ "__len__"; "__iter__"; "__bool__"; "__getitem__"; "__contains__" ] then
+    error s.sloc "a NamedTuple's own %s is not supported yet: its length, items and truth are the tuple's it is" f.fname;
   if cls.ckind = CKProtocol then begin
     (* a Protocol's method: a signature, its body `...` (or a docstring) *)
     if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" && f.fname <> "__fspath__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;

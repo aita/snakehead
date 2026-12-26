@@ -180,7 +180,7 @@ void main()
     str held29_2 = item_2;  SNK_KEEP(held29_2);
     Any held29_3 = py::dyn::getitem(py::box(std::pair<Int, Int>{4, 5}), a);
             SNK_KEEP(held29_3); SNK_CHECK_GC(29);
-    Any held29_4 = py::dyn::run(py::dyn::Op(44), "", {xs->value, a, Any(), Any()});
+    Any held29_4 = py::dyn::getslice(xs->value, a, Any(), Any());
             SNK_KEEP(held29_4); SNK_CHECK_GC(29);
     py::print_in_turn(held29, held29_2, held29_3, held29_4);  SNK_CHECK_GC(29);
     py::dyn::setitem(xs->value, a, py::box(Int(9)));  SNK_CHECK_GC(30);

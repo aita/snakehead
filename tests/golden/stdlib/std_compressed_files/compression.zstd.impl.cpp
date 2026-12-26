@@ -220,7 +220,9 @@ bytes ZstdFile::_rest()
     // L118: return b"" if c is None or c.last_mode == 2 else c.flush(2)
     bool or_1 = c.is_none();
     if (!or_1) {
-        Any tmp_1 = py::dyn::getattr(site_last_mode_1, c);  SNK_KEEP(tmp_1); SNK_CHECK(118);
+        Any tmp_1 = py::dyn::is_exactly<::snk::_zstd::ZstdCompressor>(c)
+                ? py::box(py::dyn::as_a<::snk::_zstd::ZstdCompressor>(c)->last_mode)
+                : py::dyn::getattr(site_last_mode_1, c);  SNK_KEEP(tmp_1); SNK_CHECK(118);
         bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(2)));  SNK_DROP(tmp_1); SNK_CHECK(118);
         or_1 = tmp_2;
     }
@@ -289,7 +291,9 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(Int mode)
     }
     // L144: if c.last_mode == mode:
     //           return
-    Any tmp_1 = py::dyn::getattr(site_last_mode_1, c);  SNK_KEEP(tmp_1); SNK_CHECK(144);
+    Any tmp_1 = py::dyn::is_exactly<::snk::_zstd::ZstdCompressor>(c)
+            ? py::box(py::dyn::as_a<::snk::_zstd::ZstdCompressor>(c)->last_mode)
+            : py::dyn::getattr(site_last_mode_1, c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(144);
     bool tmp_2 = py::dyn::eq(tmp_1, py::box(mode));  SNK_DROP(tmp_1); SNK_CHECK_GC(144);
     if (tmp_2) {
         return;
@@ -402,6 +406,7 @@ void ZstdDecoder_::trace_fields(py::Tracer& t) const
     py::trace(t, this->_zstd_dict);
     py::trace(t, this->_options);
     py::trace(t, this->_stream);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType ZstdDecoder_::gc_type{sizeof(ZstdDecoder_), &py::trace_object<ZstdDecoder_>,
@@ -417,6 +422,7 @@ void ZstdFile::trace_fields(py::Tracer& t) const
 {
     ::snk::compression::_streams::CompressedFile::trace_fields(t);
     py::trace(t, this->_compressor);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType ZstdFile::gc_type{sizeof(ZstdFile), &py::trace_object<ZstdFile>,

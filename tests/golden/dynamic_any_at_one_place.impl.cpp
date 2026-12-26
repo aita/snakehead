@@ -206,8 +206,7 @@ Any Buf::cut(Any lo, Any hi)
     bytearray part_sliced_result = part_sliced.slice(value_1, value_2);
             SNK_KEEP(part_sliced_result); SNK_GC();
     Any tmp_7 = py::box(part_sliced_result);  SNK_KEEP(tmp_7); SNK_GC();
-    Any tmp_8 = py::dyn::run(py::dyn::Op(44), "", {this->xs, lo, hi, Any()});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(51);
+    Any tmp_8 = py::dyn::getslice(this->xs, lo, hi, Any());  SNK_KEEP(tmp_8); SNK_CHECK_GC(51);
     str part_sliced_2 = this->t;  SNK_KEEP(part_sliced_2);
     Int value_3;  SNK_KEEP(value_3);
     if (py::any_is_int(lo)) {
@@ -272,21 +271,19 @@ Any Buf::cut3(Any lo, Any hi, Any st)
 {
     SNK_DEF("cut3", 53, Any);
     SNK_ROOTS(this, lo, hi, st, (Any) tmp_1, (bytearray) tmp_2, (Any) tmp_3, (Any) tmp_4,
-            (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_8, (bytes) tmp_9, (Any) tmp_10);
+            (Any) tmp_5, (Any) tmp_7, (Any) tmp_8, (bytes) tmp_9, (Any) tmp_10);
 
     // L54: return (self.b[lo:hi:st], self.xs[lo:hi:st], self.t[lo:hi:st], self.raw[lo:hi:st])
-    Any tmp_1 = py::dyn::run(py::dyn::Op(44), "", {py::box(this->b), lo, hi, st});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-    bytearray tmp_2 = py::dyn::to_bytearray(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(54);
-    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::dyn::run(py::dyn::Op(44), "", {this->xs, lo, hi, st});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(54);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(44), "", {py::box(this->t), lo, hi, st});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
-    str tmp_6 = py::dyn::to_str(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(54);
+    Any tmp_1 = py::dyn::getslice(py::box(this->b), lo, hi, st);  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
+    bytearray tmp_2 = py::dyn::to_bytearray(tmp_1);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(54);
+    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+    Any tmp_4 = py::dyn::getslice(this->xs, lo, hi, st);  SNK_KEEP(tmp_4); SNK_CHECK(54);
+    Any tmp_5 = py::dyn::getslice(py::box(this->t), lo, hi, st);  SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
+    str tmp_6 = py::dyn::to_str(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(54);
     Any tmp_7 = py::box(tmp_6);  SNK_KEEP(tmp_7); SNK_GC();
-    Any tmp_8 = py::dyn::run(py::dyn::Op(44), "", {py::box(this->raw), lo, hi, st});
-            SNK_KEEP(tmp_8); SNK_DROP(hi, lo, st, tmp_1, tmp_2, tmp_5, tmp_6); SNK_CHECK_GC(54);
+    Any tmp_8 = py::dyn::getslice(py::box(this->raw), lo, hi, st);
+            SNK_KEEP(tmp_8); SNK_DROP(hi, lo, st); SNK_CHECK_GC(54);
     bytes tmp_9 = py::dyn::to_bytes(tmp_8);  SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(54);
     Any tmp_10 = py::box(tmp_9);  SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_GC();
     return py::box(std::tuple<Any, Any, Any, Any>{tmp_3, tmp_4, tmp_7, tmp_10});
@@ -297,8 +294,7 @@ SNK_SMALL bytearray Buf::fill(Any lo, Any hi, Any v)
 {
     SNK_DEF("fill", 56, bytearray);  SNK_ROOTS(this, lo, hi, v);
 
-    py::dyn::run(py::dyn::Op(45), "", {py::box(this->b), lo, hi, Any(), v});
-            SNK_DROP(hi, lo, v); SNK_CHECK_GC(57);
+    py::dyn::setslice(py::box(this->b), lo, hi, Any(), v);  SNK_DROP(hi, lo, v); SNK_CHECK_GC(57);
     return this->b;
 }
 
@@ -408,8 +404,10 @@ Any lambda_closure_0::operator()()
     // L78: c.at(d[k])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
-    Any tmp_2 = py::dyn::callmethod(site_at_1, dynamic_any_at_one_place::c, {tmp_1});
-            SNK_CHECK(78);
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->at(tmp_1)
+            : py::dyn::callmethod(site_at_1, dynamic_any_at_one_place::c, {tmp_1});
+            SNK_KEEP(tmp_1); SNK_CHECK(78);
     return tmp_2;
 }
 
@@ -421,8 +419,10 @@ Any lambda_closure_1::operator()()
     // L79: c.item(d[k])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
-    Any tmp_2 = py::dyn::callmethod(site_item_1, dynamic_any_at_one_place::c, {tmp_1});
-            SNK_CHECK(79);
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->item(tmp_1)
+            : py::dyn::callmethod(site_item_1, dynamic_any_at_one_place::c, {tmp_1});
+            SNK_KEEP(tmp_1); SNK_CHECK(79);
     return tmp_2;
 }
 
@@ -434,8 +434,10 @@ Any lambda_closure_2::operator()()
     // L80: c.ch(d[k])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
-    Any tmp_2 = py::dyn::callmethod(site_ch_1, dynamic_any_at_one_place::c, {tmp_1});
-            SNK_CHECK(80);
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->ch(tmp_1)
+            : py::dyn::callmethod(site_ch_1, dynamic_any_at_one_place::c, {tmp_1});
+            SNK_KEEP(tmp_1); SNK_CHECK(80);
     return tmp_2;
 }
 
@@ -447,8 +449,10 @@ Any lambda_closure_3::operator()()
     // L81: c.by(d[k])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
-    Any tmp_2 = py::dyn::callmethod(site_by_1, dynamic_any_at_one_place::c, {tmp_1});
-            SNK_CHECK(81);
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->by(tmp_1)
+            : py::dyn::callmethod(site_by_1, dynamic_any_at_one_place::c, {tmp_1});
+            SNK_KEEP(tmp_1); SNK_CHECK(81);
     return tmp_2;
 }
 
@@ -456,13 +460,15 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 82, Any);
 
-    static constinit const py::dyn::Site site_put_1{"put"};  SNK_ROOTS((Any) snk_u);
+    static constinit const py::dyn::Site site_put_1{"put"};  SNK_ROOTS((Any) snk_u, (Any) tmp_1);
     // L82: c.put(1, d[k])
     Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(82);
-    Any tmp_2 = py::dyn::callmethod(site_put_1, dynamic_any_at_one_place::c, {snk_u, tmp_1});
-            SNK_CHECK(82);
+            SNK_KEEP(tmp_1); SNK_CHECK(82);
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->put(snk_u, tmp_1)
+            : py::dyn::callmethod(site_put_1, dynamic_any_at_one_place::c, {snk_u, tmp_1});
+            SNK_KEEP(snk_u, tmp_1); SNK_CHECK(82);
     return tmp_2;
 }
 
@@ -474,8 +480,10 @@ Any lambda_closure_5::operator()()
     // L83: c.put1(d[k])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
-    Any tmp_2 = py::dyn::callmethod(site_put1_1, dynamic_any_at_one_place::c, {tmp_1});
-            SNK_CHECK(83);
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->put1(tmp_1)
+            : py::dyn::callmethod(site_put1_1, dynamic_any_at_one_place::c, {tmp_1});
+            SNK_KEEP(tmp_1); SNK_CHECK(83);
     return tmp_2;
 }
 
@@ -487,7 +495,9 @@ Any lambda_closure_6::operator()()
     // L84: c.put(d[k], 5)
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(84);
-    Any tmp_2 = py::dyn::callmethod(site_put_1, dynamic_any_at_one_place::c,
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->put(tmp_1, py::box(Int(5)))
+            : py::dyn::callmethod(site_put_1, dynamic_any_at_one_place::c,
             {tmp_1, py::box(Int(5))});  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(84);
     return tmp_2;
 }
@@ -502,8 +512,10 @@ Any lambda_closure_7::operator()()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
     Any tmp_2 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(str("f")));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
-    Any tmp_3 = py::dyn::callmethod(site_put_1, dynamic_any_at_one_place::c, {tmp_1, tmp_2});
-            SNK_CHECK(85);
+    Any tmp_3 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->put(tmp_1, tmp_2)
+            : py::dyn::callmethod(site_put_1, dynamic_any_at_one_place::c, {tmp_1, tmp_2});
+            SNK_KEEP(tmp_1, tmp_2); SNK_CHECK(85);
     return tmp_3;
 }
 
@@ -517,8 +529,10 @@ Any lambda_closure_8::operator()()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
     Any tmp_2 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(str("iy")));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
-    Any tmp_3 = py::dyn::callmethod(site_put_1, dynamic_any_at_one_place::c, {tmp_1, tmp_2});
-            SNK_CHECK(86);
+    Any tmp_3 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->put(tmp_1, tmp_2)
+            : py::dyn::callmethod(site_put_1, dynamic_any_at_one_place::c, {tmp_1, tmp_2});
+            SNK_KEEP(tmp_1, tmp_2); SNK_CHECK(86);
     return tmp_3;
 }
 
@@ -530,7 +544,9 @@ Any lambda_closure_9::operator()()
     // L87: c.cut(d[k], None)
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
-    Any tmp_2 = py::dyn::callmethod(site_cut_1, dynamic_any_at_one_place::c, {tmp_1, Any()});
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->cut(tmp_1, Any())
+            : py::dyn::callmethod(site_cut_1, dynamic_any_at_one_place::c, {tmp_1, Any()});
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(87);
     return tmp_2;
 }
@@ -539,13 +555,15 @@ Any lambda_closure_10::operator()()
 {
     SNK_DEF("<lambda>", 88, Any);
 
-    static constinit const py::dyn::Site site_cut_1{"cut"};  SNK_ROOTS((Any) snk_u);
+    static constinit const py::dyn::Site site_cut_1{"cut"};  SNK_ROOTS((Any) snk_u, (Any) tmp_1);
     // L88: c.cut(1, d[k])
     Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(88);
-    Any tmp_2 = py::dyn::callmethod(site_cut_1, dynamic_any_at_one_place::c, {snk_u, tmp_1});
-            SNK_CHECK(88);
+            SNK_KEEP(tmp_1); SNK_CHECK(88);
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->cut(snk_u, tmp_1)
+            : py::dyn::callmethod(site_cut_1, dynamic_any_at_one_place::c, {snk_u, tmp_1});
+            SNK_KEEP(snk_u, tmp_1); SNK_CHECK(88);
     return tmp_2;
 }
 
@@ -553,14 +571,16 @@ Any lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 89, Any);
 
-    static constinit const py::dyn::Site site_cut_1{"cut"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_cut_1{"cut"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L89: c.cut(d["iy"], d[k])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(str("iy")));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(89);
     Any tmp_2 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(89);
-    Any tmp_3 = py::dyn::callmethod(site_cut_1, dynamic_any_at_one_place::c, {tmp_1, tmp_2});
-            SNK_CHECK(89);
+            SNK_KEEP(tmp_2); SNK_CHECK(89);
+    Any tmp_3 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->cut(tmp_1, tmp_2)
+            : py::dyn::callmethod(site_cut_1, dynamic_any_at_one_place::c, {tmp_1, tmp_2});
+            SNK_KEEP(tmp_1, tmp_2); SNK_CHECK(89);
     return tmp_3;
 }
 
@@ -572,7 +592,9 @@ Any lambda_closure_12::operator()()
     // L90: c.cut3(d[k], None, 2)
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
-    Any tmp_2 = py::dyn::callmethod(site_cut3_1, dynamic_any_at_one_place::c,
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->cut3(tmp_1, Any(), py::box(Int(2)))
+            : py::dyn::callmethod(site_cut3_1, dynamic_any_at_one_place::c,
             {tmp_1, Any(), py::box(Int(2))});  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(90);
     return tmp_2;
 }
@@ -582,14 +604,16 @@ Any lambda_closure_13::operator()()
     SNK_DEF("<lambda>", 91, Any);
 
     static constinit const py::dyn::Site site_cut3_1{"cut3"};
-            SNK_ROOTS((Any) snk_u, (Any) snk_u_1);
+            SNK_ROOTS((Any) snk_u, (Any) snk_u_1, (Any) tmp_1);
     // L91: c.cut3(None, None, d[k])
     Any snk_u = Any();  SNK_KEEP(snk_u); SNK_GC();
     Any snk_u_1 = Any();  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(91);
-    Any tmp_2 = py::dyn::callmethod(site_cut3_1, dynamic_any_at_one_place::c,
-            {snk_u, snk_u_1, tmp_1});  SNK_CHECK(91);
+            SNK_KEEP(tmp_1); SNK_CHECK(91);
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->cut3(snk_u, snk_u_1, tmp_1)
+            : py::dyn::callmethod(site_cut3_1, dynamic_any_at_one_place::c,
+            {snk_u, snk_u_1, tmp_1});  SNK_KEEP(snk_u, snk_u_1, tmp_1); SNK_CHECK(91);
     return tmp_2;
 }
 
@@ -598,7 +622,7 @@ Any lambda_closure_14::operator()()
     SNK_DEF("<lambda>", 92, Any);
 
     static constinit const py::dyn::Site site_fill_1{"fill"};
-            SNK_ROOTS((Any) snk_u, (Any) snk_u_1, (Any) value_1);
+            SNK_ROOTS((Any) snk_u, (Any) snk_u_1, (Any) value_1, (Any) tmp_3);
     // L92: c.fill(1, 2, d[k] if k != "ix" else None)
     Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
     Any snk_u_1 = py::box(Int(2));  SNK_KEEP(snk_u_1); SNK_GC();
@@ -611,8 +635,11 @@ Any lambda_closure_14::operator()()
     } else {
         value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
     }
-    Any tmp_3 = py::dyn::callmethod(site_fill_1, dynamic_any_at_one_place::c,
-            {snk_u, snk_u_1, value_1});  SNK_CHECK(92);
+    Any tmp_3 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::box(py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->fill(snk_u, snk_u_1,
+            value_1)) : py::dyn::callmethod(site_fill_1, dynamic_any_at_one_place::c,
+            {snk_u, snk_u_1, value_1});
+            SNK_KEEP(tmp_3); SNK_DROP(snk_u, snk_u_1, value_1); SNK_CHECK_GC(92);
     return tmp_3;
 }
 
@@ -620,13 +647,16 @@ Any lambda_closure_15::operator()()
 {
     SNK_DEF("<lambda>", 93, Any);
 
-    static constinit const py::dyn::Site site_add_1{"add"};  SNK_ROOTS((Any) snk_u);
+    static constinit const py::dyn::Site site_add_1{"add"};
+            SNK_ROOTS((Any) snk_u, (Any) tmp_1, (Any) tmp_2);
     // L93: c.add(1, d[k])
     Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
-            SNK_CHECK(93);
-    Any tmp_2 = py::dyn::callmethod(site_add_1, dynamic_any_at_one_place::c, {snk_u, tmp_1});
-            SNK_CHECK(93);
+            SNK_KEEP(tmp_1); SNK_CHECK(93);
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::box(py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->add(snk_u, tmp_1))
+            : py::dyn::callmethod(site_add_1, dynamic_any_at_one_place::c, {snk_u, tmp_1});
+            SNK_KEEP(tmp_2); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(93);
     return tmp_2;
 }
 
@@ -634,12 +664,14 @@ Any lambda_closure_16::operator()()
 {
     SNK_DEF("<lambda>", 94, Any);
 
-    static constinit const py::dyn::Site site_add1_1{"add1"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_add1_1{"add1"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L94: c.add1(d[k])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
-    Any tmp_2 = py::dyn::callmethod(site_add1_1, dynamic_any_at_one_place::c, {tmp_1});
-            SNK_CHECK(94);
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::box(py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->add1(tmp_1))
+            : py::dyn::callmethod(site_add1_1, dynamic_any_at_one_place::c, {tmp_1});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(94);
     return tmp_2;
 }
 
@@ -651,7 +683,9 @@ Any lambda_closure_17::operator()()
     // L95: c.add(d[k], 1)
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, dynamic_any_at_one_place::k);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
-    Any tmp_2 = py::dyn::callmethod(site_add_1, dynamic_any_at_one_place::c,
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::box(py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->add(tmp_1, py::box(Int(1))))
+            : py::dyn::callmethod(site_add_1, dynamic_any_at_one_place::c,
             {tmp_1, py::box(Int(1))});  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(95);
     return tmp_2;
 }
@@ -662,7 +696,10 @@ Any lambda_closure_18::operator()()
 
     static constinit const py::dyn::Site site_fill_1{"fill"};  SNK_ROOTS((Any) tmp_1);
     // L97: c.fill(1, 2, [1, 2, 3])
-    Any tmp_1 = py::dyn::callmethod(site_fill_1, dynamic_any_at_one_place::c,
+    Any tmp_1 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::box(py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->fill(py::box(Int(1)),
+            py::box(Int(2)), py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})))
+            : py::dyn::callmethod(site_fill_1, dynamic_any_at_one_place::c,
             {py::box(Int(1)), py::box(Int(2)),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
@@ -675,7 +712,10 @@ Any lambda_closure_19::operator()()
 
     static constinit const py::dyn::Site site_fill_1{"fill"};  SNK_ROOTS((Any) tmp_1);
     // L98: c.fill(1, 2, (4, 5))
-    Any tmp_1 = py::dyn::callmethod(site_fill_1, dynamic_any_at_one_place::c,
+    Any tmp_1 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::box(py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->fill(py::box(Int(1)),
+            py::box(Int(2)), py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))})))
+            : py::dyn::callmethod(site_fill_1, dynamic_any_at_one_place::c,
             {py::box(Int(1)), py::box(Int(2)),
             py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
@@ -688,7 +728,10 @@ Any lambda_closure_20::operator()()
 
     static constinit const py::dyn::Site site_fill_1{"fill"};  SNK_ROOTS((Any) tmp_1);
     // L99: c.fill(1, 2, [1, 300])
-    Any tmp_1 = py::dyn::callmethod(site_fill_1, dynamic_any_at_one_place::c,
+    Any tmp_1 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::box(py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->fill(py::box(Int(1)),
+            py::box(Int(2)), py::box(list<Any>{py::box(Int(1)), py::box(Int(300))})))
+            : py::dyn::callmethod(site_fill_1, dynamic_any_at_one_place::c,
             {py::box(Int(1)), py::box(Int(2)),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(300))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(99);
@@ -703,8 +746,10 @@ Any lambda_closure_21::operator()()
     // L100: c.has(d["i"])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(str("i")));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(100);
-    Any tmp_2 = py::dyn::callmethod(site_has_1, dynamic_any_at_one_place::c, {tmp_1});
-            SNK_CHECK(100);
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->has(tmp_1)
+            : py::dyn::callmethod(site_has_1, dynamic_any_at_one_place::c, {tmp_1});
+            SNK_KEEP(tmp_1); SNK_CHECK(100);
     return tmp_2;
 }
 
@@ -716,8 +761,10 @@ Any lambda_closure_22::operator()()
     // L101: c.has(d["s"])
     Any tmp_1 = py::dyn::getitem(dynamic_any_at_one_place::d, py::box(str("s")));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
-    Any tmp_2 = py::dyn::callmethod(site_has_1, dynamic_any_at_one_place::c, {tmp_1});
-            SNK_CHECK(101);
+    Any tmp_2 = py::dyn::is_exactly_plainly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->has(tmp_1)
+            : py::dyn::callmethod(site_has_1, dynamic_any_at_one_place::c, {tmp_1});
+            SNK_KEEP(tmp_1); SNK_CHECK(101);
     return tmp_2;
 }
 
@@ -805,9 +852,13 @@ void snk_h_top()
     dynamic_any_at_one_place::show(lambda_closure_21{});  SNK_CHECK(100);
     dynamic_any_at_one_place::show(lambda_closure_22{});  SNK_CHECK(101);
     // L102: print(c.b, c.xs)
-    Any held102 = py::dyn::getattr(site_b_1, dynamic_any_at_one_place::c);
-            SNK_KEEP(held102); SNK_CHECK(102);
-    Any held102_2 = py::dyn::getattr(site_xs_1, dynamic_any_at_one_place::c);
+    Any held102 = py::dyn::is_exactly<Buf>(dynamic_any_at_one_place::c)
+            ? py::box(py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->b)
+            : py::dyn::getattr(site_b_1, dynamic_any_at_one_place::c);
+            SNK_KEEP(held102); SNK_CHECK_GC(102);
+    Any held102_2 = py::dyn::is_exactly<Buf>(dynamic_any_at_one_place::c)
+            ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->xs
+            : py::dyn::getattr(site_xs_1, dynamic_any_at_one_place::c);
             SNK_KEEP(held102_2); SNK_CHECK(102);
     py::print_in_turn(held102, held102_2);  SNK_DROP(held102_2, held102); SNK_CHECK_GC(102);
 }

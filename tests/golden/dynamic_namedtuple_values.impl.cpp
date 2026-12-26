@@ -338,7 +338,8 @@ void main()
             SNK_CHECK_GC(51);
     Any item_4{};
     SNK_REQUIRE(d.item("q", item_4), 51);  SNK_KEEP(item_4);
-    Any held51_4 = py::dyn::getattr(site_items_1, item_4);  SNK_KEEP(held51_4); SNK_CHECK(51);
+    Any held51_4 = py::dyn::is_exactly<Q>(item_4) ? py::dyn::as_a<Q>(item_4)->items
+            : py::dyn::getattr(site_items_1, item_4);  SNK_KEEP(held51_4); SNK_CHECK(51);
     py::print_in_turn(held51, held51_2, held51_3, held51_4);  SNK_CHECK_GC(51);
     // L52: print(mk(1) < mk(2), mk(1, 2) == (1, 2), (1, 2) == mk(1, 2), {mk(1, 2): 3}[(1, 2)],
     //         mk(1) + (4,), mk(3) * 2, mk(5, 6)[::-1])
@@ -368,7 +369,7 @@ void main()
     Any held52_6 = py::dyn::mul(tmp_21, py::box(Int(2)));  SNK_KEEP(held52_6); SNK_CHECK_GC(52);
     Any tmp_22 = py::dyn::call(mk->value, {py::box(Int(5)), py::box(Int(6))});
             SNK_KEEP(tmp_22); SNK_CHECK_GC(52);
-    Any held52_7 = py::dyn::run(py::dyn::Op(44), "", {tmp_22, Any(), Any(), py::box(Int(-1))});
+    Any held52_7 = py::dyn::getslice(tmp_22, Any(), Any(), py::box(Int(-1)));
             SNK_KEEP(held52_7); SNK_CHECK_GC(52);
     py::print_in_turn(held52, held52_2, held52_3, held52_4, held52_5, held52_6, held52_7);
             SNK_CHECK_GC(52);

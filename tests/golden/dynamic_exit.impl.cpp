@@ -298,7 +298,7 @@ Any noexc(W* m)
     Any result = {};
     bool returning = false;
     Any x = py::dyn::unbound();  SNK_CHECK(40);
-            SNK_ROOTS(m, result, x, (W*) _dyn_as_41_18, (Any) tmp_2);
+            SNK_ROOTS(m, result, x, (W*) _dyn_as_41_18, (Any) tmp_1, (Any) tmp_2);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         bool breaking = false;
         bool continuing = false;
@@ -325,8 +325,10 @@ Any noexc(W* m)
     }
     SNK_WITH_ASKED(m, 46, W*) {
         // L47: return x.r
-        Any tmp_1 = py::dyn::bound(x, "x");  SNK_CHECK(47);
-        Any tmp_2 = py::dyn::getattr(site_r_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(47);
+        Any tmp_1 = py::dyn::bound(x, "x");  SNK_KEEP(tmp_1); SNK_CHECK(47);
+        Any tmp_2 = py::dyn::is_a<W>(tmp_1) ? py::dyn::as_a<W>(tmp_1)->r
+                : py::dyn::getattr(site_r_1, tmp_1);
+                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(47);
         result = tmp_2;  SNK_KEEP(result); SNK_DROP(tmp_2);
         returning = true;
     } SNK_SUPPRESSED {

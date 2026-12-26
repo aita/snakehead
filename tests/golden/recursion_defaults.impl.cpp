@@ -104,7 +104,7 @@ Any grown(Any xs, Any acc)
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {acc, tmp_1}));
-            SNK_CHECK_GC(11);
+            SNK_DROP(tmp_1); SNK_CHECK_GC(11);
     if (tmp_2) {
         acc = recursion_defaults::snk_u_Zudyndef_grownZd_acc;  SNK_KEEP(acc);
     }
@@ -114,7 +114,7 @@ Any grown(Any xs, Any acc)
     if (!tmp_3) {
         value_1 = acc;  SNK_KEEP(value_1);
     } else {
-        Any tmp_4 = py::dyn::run(py::dyn::Op(44), "", {xs, py::box(Int(1)), Any(), Any()});
+        Any tmp_4 = py::dyn::getslice(xs, py::box(Int(1)), Any(), Any());
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
         Any tmp_5 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
         Any tmp_6 = py::dyn::mul(tmp_5, py::box(Int(2)));
