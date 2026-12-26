@@ -4523,6 +4523,35 @@ Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
 // key(x) for sorted(), min(), max(), list.sort(): x itself without a key
 Any key_of(const Any& key, const Any& x) { return key.is_none() ? x : call_value(key, "", &x, 1); }
 
+// The frames of this file's largest functions, on WebAssembly: 3 to 7 KB of the JavaScript stack each in the dev profile, where
+// the recursion limit reckons with 2.5 KB an activation (errors.hpp, default_depth_limit). So such a frame counts as `n`
+// activations more, and a recursion through it ends in RecursionError, not in V8's RangeError. Elsewhere the stack is measured.
+#if defined(__EMSCRIPTEN__)
+class LargeFrame {
+public:
+    explicit LargeFrame(std::int32_t n) : c_(ctx()), in_(n == 0 || c_.depth_left >= n), n_(in_ ? n : 0)
+    {
+        c_.depth_left -= n_;
+        if (!in_) [[unlikely]]
+            raise_recursion();
+    }
+    ~LargeFrame() { c_.depth_left += n_; }
+    LargeFrame(const LargeFrame&) = delete;
+    LargeFrame& operator=(const LargeFrame&) = delete;
+    bool in() const { return in_; }
+
+private:
+    Context& c_;
+    bool in_;
+    std::int32_t n_;
+};
+#else
+struct LargeFrame {
+    explicit LargeFrame(std::int32_t) {}
+    static constexpr bool in() { return true; }
+};
+#endif
+
 void sort_list(list<Any> l, bool reverse, const Any& key = Any())
 {
     list<Any> a, b, ka, kb;   // the values and their keys, in step
@@ -5314,6 +5343,9 @@ constexpr BytesHost bytes_host{
 
 Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
 {
+    const LargeFrame frame(s.nkw != 0 ? 1 : 0);   // (by keywords through eval(), as well)
+    if (!frame.in())
+        return Any();
     if (f.kind() == Kind::Type) {   // a class: an object of it made with the arguments
         const ClassTable* t = table_of(f.type_value());
         if (t == nullptr)
@@ -5767,6 +5799,9 @@ struct Named {
 
 Any builtin(const Spec& s, const Any* x, std::size_t n)
 {
+    const LargeFrame frame(2);
+    if (!frame.in())
+        return Any();
     const std::string_view name = s.name;
     const std::uint32_t hash = name_hash(name);
     const auto is = [&](const Named& x) { return hash == x.hash && name == x.text; };   // (one test for each name that is not it)
