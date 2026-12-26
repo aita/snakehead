@@ -171,6 +171,9 @@ let rec default_cpp (d : expr) =
   match d.e with
   | Call (Builtin { bk = AnyBox; _ }, [ ({ ty = TAny; _ } as x) ], _) -> default_cpp x
   | Call (Builtin { bk = Dyn "builtin:omitted"; _ }, [], _) -> "snakehead::Any::of_type(&snakehead::dyn::omitted)"
+  (* the variable of a default that its def computed, set before anything had the function: no test that it is, whose
+     temporary would have no place here *)
+  | Local ({ vglobal = Some _; _ } as v) -> Cppgen.Emit.expr (loaded_var v (C.Id (var_id v)))
   | _ -> let _, e = lexpr (const_fctx ()) top_sx d in Cppgen.Emit.expr e
 
 (* a function value's defaults, boxed into dynamic code (Lexpr.box_value) *)

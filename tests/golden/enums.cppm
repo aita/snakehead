@@ -371,7 +371,7 @@ struct Unit : Object {
     static const py::Descriptor descriptor;
     str name{};
     State state_{};
-    Int hp{};
+    std::int64_t hp{};
 
     // L84: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(str name);

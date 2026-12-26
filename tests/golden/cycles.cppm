@@ -12,6 +12,7 @@
 // functions that are on no cycle themselves (caller, twice).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module cycles;
@@ -64,7 +65,7 @@ struct Shallow : ::snk::walker::Node {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int calls{};
+    std::int64_t calls{};
 
     // L43: def __init__(self) -> None:
     SNK_SMALL void init_();

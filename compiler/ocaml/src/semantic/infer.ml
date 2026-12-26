@@ -1080,11 +1080,20 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
                     error fi.iu fi.istmt.sloc "is never called but by its name, by dynamic code") uncalled
     end;
     Anys.finish_run ();
+    let listed fi =
+      let public n = List.mem n fi.iu.registered in
+      not (String.contains fi.ikey '@')
+      && (match fi.icls with None -> public fi.idef.fname | Some c -> public c && (fi.idef.fname = "__init__" || not (W.is_private fi.idef.fname))) in
+    (* (in a build for tests all of them at once: one is met after another else) *)
+    (match if !Context.test_names = None then [] else List.filter listed uncalled with
+     | [] -> ()
+     | [ fi ] -> error fi.iu fi.istmt.sloc "%s is never called in the program, and a test may call it: its types cannot be inferred, so it needs written hints" fi.iqual
+     | first :: _ as all ->
+       error first.iu first.istmt.sloc "these are never called in the program, and a test may call them: their types cannot be inferred, so they need written hints: %s"
+         (String.concat ", " (List.map (fun fi -> Printf.sprintf "%s (%s:%d)" fi.iqual fi.iu.display fi.istmt.sloc.line) all)));
     List.iter (fun fi ->
         (* a module a host drives: its callers are not in the program (R1) *)
-        let public n = List.mem n fi.iu.registered in
-        if not (String.contains fi.ikey '@')
-           && (match fi.icls with None -> public fi.idef.fname | Some c -> public c && (fi.idef.fname = "__init__" || not (W.is_private fi.idef.fname))) then
+        if listed fi then
           error fi.iu fi.istmt.sloc "%s is never called in the program, and register= in snakehead.build lists it for a host: its callers are not here, so it needs written hints"
             fi.iqual;
         if fi.iu.root && W.main_guard fi.iu.ast.body = None && fi.icls = None && not (String.contains fi.ikey '@')

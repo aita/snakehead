@@ -9,6 +9,7 @@
 //         its result comes back.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -44,12 +45,12 @@ Int It::snk_u_ZuZunext_Zu()
 {
     SNK_DEF("__next__", 49, Int);
 
-    this->n += 1;
+    this->n = py::counted(this->n, 1, "It.n");
     if (this->n > 3) {
         // L52: raise StopIteration("res", 1)
         SNK_RAISE(py::exception_with<StopIteration>(py::box(str("res")), py::box(Int(1))), 52);
     }
-    return this->n;
+    return py::small(this->n);
 }
 
 // L57: def send(self, v):

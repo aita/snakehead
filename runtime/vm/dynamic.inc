@@ -19,6 +19,16 @@ void throw_text(std::string_view text)
     if (!raised())
         raise_text<E>(text.data(), text.size());
 }
+// ... for what CPython does and Snakehead does not: a program that asks hears of it, also where the exception is caught
+template <class E>
+void throw_refused(std::string_view text)
+{
+#if SNAKEHEAD_VM_LOADING
+    if (!raised())
+        snakehead::loading::note_refused(text);
+#endif
+    throw_text<E>(text);
+}
 
 // raise KeyError(key): its args the key itself, as CPython's
 // a key as the runtime's Any (a tuple as the runtime's tuple, which its repr knows)
@@ -192,7 +202,7 @@ Word box_dynamic(Word v, const Image* im, std::uint32_t t)
     }
     if ((tag == T_DICT || tag == T_LIST || tag == T_OPT || tag == T_TUPLE || tag == T_TUPOF) && v.p != nullptr)
         if (const std::int64_t d = typed_dict_in(im, t); d >= 0)
-            return throw_text<TypeError>("a " + type_text(im, static_cast<std::uint32_t>(d)) + " read by dynamic code is not supported yet: make it a dict[str, Any]"), Word();
+            return throw_refused<TypeError>("a " + type_text(im, static_cast<std::uint32_t>(d)) + " read by dynamic code is not supported yet: make it a dict[str, Any]"), Word();
     if (tag == T_TUPLE && v.p != nullptr) {   // (a tuple of its fields, its lists by reference)
         const std::uint32_t n = static_cast<std::uint32_t>(type.items.size());
         Object* const o = new_tuple(n, TREF_ANY);
@@ -1649,7 +1659,14 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         return false;
     case T_FLOAT:
         if (k == A_FLOAT) { *out = wf(any_float(w)); return true; }
-        if (k == A_INT) { *out = wf(to_float(any_Int(w))); return true; }
+        if (k == A_INT) {
+            *out = wf(to_float(any_Int(w)));
+#if SNAKEHEAD_VM_LOADING
+            if (!im->loaded)
+                snakehead::dyn::note_rounded(any_Int(w), out->f);
+#endif
+            return true;
+        }
         if (k == A_BOOL) { *out = wf(w.u == anyw::true_ ? 1.0 : 0.0); return true; }
         if (Word x; k == A_OBJ && enum_prim(w, false, &x)) { *out = wf(to_float(any_Int(x))); return true; }
         return false;
@@ -1802,7 +1819,7 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
             for (std::int64_t i = 0; i < n && same; i++)
                 same = any_kind(list_get(w.p, i)) == (e == T_INT ? A_INT : A_FLOAT);
         if (hand == 0)
-            snakehead::dyn::lend_list(w.p, out.p, how, type.c_str(), same);
+            snakehead::dyn::lend_list(w.p, out.p, how, type.c_str(), same, visit_own_list(out.p, [](auto l) { return sizeof(l.object()->items[0]); }));
         if (raised())
             return;
         const snakehead::dyn::HandedItems inside{hand - 1};
@@ -1833,6 +1850,9 @@ Word dyn_convert(Word w, const Image* im, std::uint32_t t, const char* where, Gi
         if (raised())
             return Word();
         const std::string expected = type_text(im, t);
+#if SNAKEHEAD_VM_LOADING
+        snakehead::loading::note_hint(expected, any_type_name(w));
+#endif
         snakehead::detail::raise_narrowed_type(snakehead::detail::NarrowForm::narrowed, where, expected.c_str(), nullptr, 0,
                                                any_type_name(w));
         return Word();
@@ -2021,7 +2041,15 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
         case 8: out[i] = from_any(snakehead::Any::of_type(&snakehead::dyn::omitted)); break;   // (one computed when the def ran)
         case 9: out[i] = box_dynamic(*f->image->globals[p->u(0)], f->image, p->u(1)); break;
         default:
-            return throw_text<TypeError>(std::string(shown) + "(): the default of '" + std::string(p->name)
+            // (a dataclass field's default_factory: a function of the image makes its value, Vmgen.compile_dc_init)
+            if (const Func* const make = find_named(linker.funcs, std::string(f->name) + ".$make_" + std::string(p->name)); make != nullptr && make->rtype != 0) {
+                const Word made = call_function(make, nullptr, 0);
+                if (raised())
+                    return out;
+                out[i] = box_dynamic(made, make->image, make->rtype - 1);
+                break;
+            }
+            return throw_refused<TypeError>(std::string(shown) + "(): the default of '" + std::string(p->name)
                                   + "' is not a constant, which Snakehead passes in a direct call only"), out;
         }
     }
@@ -2716,6 +2744,25 @@ bool same_value(Word a, Word b)
     return is_tuple_object(a.p) ? tuple_size(a.p) == 0 && tuple_size(b.p) == 0 : a.p->type == &BytesObject::gc_type && bview(a).size == 0 && bview(b).size == 0;
 }
 
+#if SNAKEHEAD_VM_LOADING
+// `is` of two objects in `snakehead test`, where a list that typed code has a copy of is one with it (dynamic.hpp, watch_lists)
+bool same_watched(Word a, Word b)
+{
+#if SNAKEHEAD_VM_BORDER
+    if (foreign(a) && foreign(b))
+        return defer_truth(DOp::Is, {a, b});
+#endif
+    const auto list = [](Word w) -> const Object* {
+        return is_field_list(w) ? snakehead::dyn::list_behind(static_cast<FieldListW*>(w.p)->of) : is_list_object(w.p) ? w.p : nullptr;
+    };
+    if (const Object* const x = list(a); x != nullptr)
+        return x == list(b);
+    if (is_tuple_object(a.p) && is_tuple_object(b.p) && tuple_size(a.p) == tuple_size(b.p) && tuple_size(a.p) != 0)
+        snakehead::loading::note_refused("`is` between two tuples, which typed code holds by value, so that they may be one object in CPython (compare them with ==)");
+    return false;
+}
+#endif
+
 bool dyn_compare(DOp op, Word a, Word b)
 {
     SNAKEHEAD_VM_DEFER((foreign(a) || foreign(b)) && op != DOp::Is && op != DOp::IsNot, defer_truth(op, {a, b}))
@@ -2724,10 +2771,15 @@ bool dyn_compare(DOp op, Word a, Word b)
         if (any_kind(other) == A_OBJ && other.p != nullptr && is_any_list(other.p))
             snakehead::dyn::check_same_list(other.p, static_cast<FieldListW*>(typed.p)->of);
     }
-    if (op == DOp::Is || op == DOp::IsNot)
-        return (a.u == b.u || same_typebox(a, b) || same_value(a, b)
-                || (is_field_list(a) && is_field_list(b) && static_cast<FieldListW*>(a.p)->of == static_cast<FieldListW*>(b.p)->of))
-            == (op == DOp::Is);
+    if (op == DOp::Is || op == DOp::IsNot) {
+        const bool same = a.u == b.u || same_typebox(a, b) || same_value(a, b)
+                          || (is_field_list(a) && is_field_list(b) && static_cast<FieldListW*>(a.p)->of == static_cast<FieldListW*>(b.p)->of);
+#if SNAKEHEAD_VM_LOADING
+        if (!same && snakehead::dyn::watching_lists && any_kind(a) == A_OBJ && any_kind(b) == A_OBJ && a.p != nullptr && b.p != nullptr) [[unlikely]]
+            return same_watched(a, b) == (op == DOp::Is);
+#endif
+        return same == (op == DOp::Is);
+    }
     if ((op == DOp::Eq || op == DOp::Ne) && a.u == b.u && is_set(a))   // s == s looks its elements up, as set_richcompare
         return set_issubset(a.p, b) == (op == DOp::Eq);
     if ((op == DOp::Eq || op == DOp::Ne) && a.u == b.u && is_dict_a(a))
@@ -2894,6 +2946,7 @@ bool dyn_contains(Word c, Word x)
 // An Enum of dynamic code (stdlib/_enum.py) as a value: its __members__, the dict of its members by
 // name, which the class's iteration, len(), `in`, C[name] and C(value) read
 bool type_getattr(Word v, std::string_view name, Word* out);
+Word default_word(const Func::Param& p, const Image* im);
 bool try_getattr(Word v, std::string_view name, Word* out);
 bool enum_members(Word v, Word* out)
 {
@@ -3459,6 +3512,21 @@ Word field_names(const VClass* c)
         shade_word(fields_of(t)[i] = of_str(str(c->fields[c->eq_fields[i]])));
     return wp(t);
 }
+// What the class of a dataclass itself has of a field: its default, which its __init__ gives by
+bool class_default(const VClass* c, std::string_view name, Word* out)
+{
+    if (field_of(c, name) < 0 || c->slots)   // (with __slots__ a class has a descriptor there)
+        return false;
+    const Func* const init = find_named(linker.funcs, c->link + ".__init__");
+    if (init == nullptr)
+        return false;
+    for (const Func::Param& p : init->params)
+        if (p.name == name && p.dflt != 0 && p.dflt != 7) {
+            *out = default_word(p, init->image);
+            return true;
+        }
+    return false;
+}
 bool type_getattr(Word v, std::string_view name, Word* out)
 {
     const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
@@ -3476,6 +3544,18 @@ bool type_getattr(Word v, std::string_view name, Word* out)
                 *out = *slot;
                 return true;
             }
+            if (const Func* f = class_value(c, name)) {   // a typed class's (its getter does not look at the object)
+                Word self = wp(nullptr);
+                const Word r = call_function(f, &self, 1);
+                *out = raised() || f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
+                return true;
+            }
+            if (class_default(c, name, out))
+                return true;
+#if SNAKEHEAD_VM_LOADING
+            if (is_property(c, name))
+                snakehead::loading::note_refused("the property object '" + std::string(name) + "' of the class '" + std::string(snakehead::type_attr_name(d).view()) + "'");
+#endif
             if (c->namedtuple && (name == "_fields" || name == "_make")) {
                 *out = name == "_fields" ? field_names(c) : new_native_bound(v, name);
                 return true;
@@ -3759,6 +3839,7 @@ Word dyn_getattr(Word v, std::string_view name)
         Word w;
         if (type_getattr(v, name, &w))
             return w;
+        snakehead::dyn::note_absent(to_any(v), name);
         return throw_text<AttributeError>("type object '" + std::string(snakehead::type_attr_name(reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p)).view())
                                    + "' has no attribute '" + std::string(name) + "'"), Word();
     }
@@ -3875,6 +3956,10 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
         if (c->slots)
             return snakehead::dyn::namedtuple_set_error(short_name(c), name, false, has_method(v, name) || class_attr(c, name) != nullptr);
     }
+#if SNAKEHEAD_VM_LOADING
+    if (is_typebox(v) || script_class(v) != nullptr || (any_kind(v) == A_OBJ && v.p != nullptr && v.p->type == &fn_class_gctype()))   // (CPython's takes it, but where the class has __slots__)
+        snakehead::loading::note_refused("setting the attribute '" + std::string(name) + "' of a '" + any_type_name(v) + "', which keeps its attributes in fixed places");
+#endif
     return snakehead::dyn::attribute_store_error(to_any(v), name);
 }
 
@@ -4590,7 +4675,7 @@ struct FormatArgs {
     std::string text(Word v, char conversion, const std::string& spec)
     {
         if (conversion == 'a')
-            return throw_text<TypeError>("the conversion !a is not supported by Snakehead's dynamic code yet"), std::string();
+            return throw_refused<TypeError>("the conversion !a is not supported by Snakehead's dynamic code yet"), std::string();
         Word x = conversion == 0 ? v : of_str(str(any_text(v, conversion == 's')));
         if (raised())
             return std::string();
@@ -4896,7 +4981,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
                 dyn_sort(v.p, key, down);
             return wp(nullptr);
         }
-        return throw_text<TypeError>(std::string(any_tp_name(v)) + "." + std::string(name)
+        return throw_refused<TypeError>(std::string(any_tp_name(v)) + "." + std::string(name)
                               + "() with keyword arguments is not supported by Snakehead's dynamic code yet"), Word();
     }
     if (snakehead::dyn::NumberResult r; n == 1 && snakehead::dyn::number_method(to_any(v), name, r)) {
@@ -5145,7 +5230,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         auto d = dict<str, Word>::of_object(static_cast<VDictS*>(v.p));
         auto key_of = [&](Word k) {
             if (any_kind(k) != A_OBJ || k.p->type != &StrObject::gc_type)
-                return throw_text<TypeError>(std::string("a dict of dynamic code takes str keys (Snakehead), not ") + any_tp_name(k)), str();
+                return throw_refused<TypeError>(std::string("a dict of dynamic code takes str keys (Snakehead), not ") + any_tp_name(k)), str();
             return as_str(k);
         };
         if (name == "get" && (n == 2 || n == 3)) {
@@ -5191,12 +5276,12 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "throw" && n == 2) {
             const Word e = args[1];
             if (is_typebox(e))   // (a class written in the call is made an exception by the compiler)
-                return throw_text<TypeError>("throw() of a class that is a value is not supported in dynamic code yet: give it an exception"), Word();
+                return throw_refused<TypeError>("throw() of a class that is a value is not supported in dynamic code yet: give it an exception"), Word();
             if (any_kind(e) != A_OBJ || !is_instance(e.p, &BaseException::descriptor))
                 return throw_text<TypeError>("exceptions must be classes or instances deriving from BaseException, not " + std::string(any_tp_name(e))), Word();
             return gen_throw(g, static_cast<BaseException*>(e.p));
         }
-        return throw_text<TypeError>(std::string(name) + "() of a generator with these arguments by dynamic code is not supported yet"), Word();
+        return throw_refused<TypeError>(std::string(name) + "() of a generator with these arguments by dynamic code is not supported yet"), Word();
     }
     if (name == "add_note" && n == 2 && any_kind(v) == A_OBJ && is_instance(v.p, &BaseException::descriptor))
         return add_note_of(v, args[1]);
@@ -5282,7 +5367,7 @@ Word sent_as(const GenObj* g, Word v)
     while (k < g->fn->rtypes.size() && g->fn->rtypes[k].reg != g->send_reg)
         k++;
     if (k == g->fn->rtypes.size())
-        return throw_text<TypeError>("send() to this generator by dynamic code is not supported yet (assign the yield's value to a variable of its own)"), Word();
+        return throw_refused<TypeError>("send() to this generator by dynamic code is not supported yet (assign the yield's value to a variable of its own)"), Word();
     return dyn_convert(v, g->fn->image, g->fn->rtypes[k].type(), "send()", Given::Keep);
 }
 
@@ -5481,6 +5566,8 @@ bool dyn_step(DynIter* it, Word* out)
         }
         if (it->index >= list_size(it->src.p)) {
             it->index = -1;
+            if (snakehead::dyn::is_lent(it->src.p))
+                snakehead::dyn::check_kept(it->src.p);
             return false;
         }
         *out = any_of_element(it->src.p, it->index);
@@ -6280,6 +6367,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                 return box_bool(true);
             return snakehead::dyn::attribute_error(to_any(x[0]), attr), Word();
         }
+        snakehead::dyn::note_absent(to_any(x[0]), attr);
         if (name == "hasattr")
             return box_bool(false);
         if (npos == 3)
@@ -6352,6 +6440,9 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (is_float && any_kind(x[0]) == A_INT)
             return box_float(dyn_exec(DOp::Float, "", x, 1).f);
         const std::string expected(as_str(x[1]).view());
+#if SNAKEHEAD_VM_LOADING
+        snakehead::loading::note_hint(expected, any_type_name(x[0]));
+#endif
         snakehead::detail::raise_narrowed_type(snakehead::detail::NarrowForm::narrowed, nullptr, expected.c_str(), nullptr, 0,
                                                any_type_name(x[0]));
         return Word();
@@ -6478,8 +6569,15 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return box_bool(x[0].u != UNBOUND);
     if (name == "vars") {   // the prompt's vars(x): a dict of x's attributes, a copy (CPython's is x's own)
         const VClass* c = script_class(x[0]);
-        if (c == nullptr)
+        if (c == nullptr) {
+            if (is_typebox(x[0]) || (any_kind(x[0]) == A_OBJ && x[0].p != nullptr && x[0].p->type == &fn_class_gctype()))
+                return throw_refused<TypeError>("vars() of a '" + std::string(any_type_name(x[0])) + "' is not supported by Snakehead yet"), Word();
+#if SNAKEHEAD_VM_LOADING
+            if (is_module(x[0]))
+                return throw_refused<TypeError>("vars() of a module is not supported by Snakehead yet"), Word();
+#endif
             return throw_text<TypeError>("vars() argument must have __dict__ attribute"), Word();
+        }
         const Word v = x[0];
         const int attrs = field_of(c, "<attrs>");
         // (n 2: the classes whose attributes' order is not known (Dynamic.unordered), each " " after it)
@@ -6490,7 +6588,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             if (snakehead::dyn::vars_unordered(n == 2 ? as_str(x[1]).view() : std::string_view(), k->name, more && k != c->descp))
                 known = false;
         if (!known && !(n == 2 && as_str(x[1]).view() == "? "))   // ("? ": it does not show)
-            return throw_text<TypeError>("vars() of a '" + short_name(c) + "', whose attributes are not all set in one order, is not supported in dynamic code yet"), Word();
+            return throw_refused<TypeError>("vars() of a '" + short_name(c) + "', whose attributes are not all set in one order, is not supported in dynamic code yet"), Word();
         if (c->closed && !c->slots && (c->set_slot >= 0 || c->has_vars_order)) {   // in the order they were first set
             Word out;
             reflect_vars(v.p, &out);
@@ -6574,7 +6672,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (c == nullptr)   // a value, a type, a function
             return x[0];
         if (c->exception || c->image == nullptr)
-            return throw_text<TypeError>("a copy of a '" + std::string(any_tp_name(x[0])) + "' is not supported by Snakehead's dynamic code yet"), Word();
+            return throw_refused<TypeError>("a copy of a '" + std::string(any_tp_name(x[0])) + "' is not supported by Snakehead's dynamic code yet"), Word();
         Object* made = new_object(const_cast<VClass*>(c));
         std::copy_n(fields_of(x[0].p), c->fields.size(), fields_of(made));
         for (std::size_t i = 0; i < c->fields.size(); i++) {
@@ -6643,7 +6741,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (!only({}) || !arity(1, 1))
             return Word();
         if (any_kind(x[0]) == A_OBJ && !is_typebox(x[0]))
-            return box_int(snakehead::id_number(is_field_list(x[0]) ? static_cast<FieldListW*>(x[0].p)->of : x[0].p).value());
+            return box_int(snakehead::id_number(is_field_list(x[0]) ? snakehead::dyn::list_behind(static_cast<FieldListW*>(x[0].p)->of) : x[0].p).value());
         // a value that is no object: a number of its own, by its hash and its type
         std::int64_t h = 0;
         const char* bad = nullptr;
@@ -6704,7 +6802,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                           || (t == "frozenset" && is_set(x[0]) && is_frozenset_object(x[0].p))
                           || (is_bytes_w(x[0]) && t == any_type_name(x[0])) || (t == "type" && is_typebox(x[0])) ? 1 : 0);
     }
-    return throw_text<TypeError>("the built-in " + std::string(name) + "() of dynamic code is not supported by Snakehead yet"), Word();
+    return throw_refused<TypeError>("the built-in " + std::string(name) + "() of dynamic code is not supported by Snakehead yet"), Word();
 }
 
 Word dyn_unary(DOp op, Word v)
@@ -6879,11 +6977,11 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                 if (const Func* own = c->descp == t && !(c->namedtuple && name == "_make") ? find_method(c, name) : nullptr; own != nullptr) {   // C.m(o, ...), C a class of the program
                     for (const auto& [m, k] : c->members)
                         if (k == 6 && m == name)
-                            return throw_text<TypeError>("a static or class method of a class that is a value is not supported in dynamic code yet: name the class"), Word();
+                            return throw_refused<TypeError>("a static or class method of a class that is a value is not supported in dynamic code yet: name the class"), Word();
                     if (n - 1 <= kws.size())
                         return throw_text<TypeError>(std::string(own->qualname) + "() missing 1 required positional argument: 'self'"), Word();
                     if (!snakehead::dyn::instance_of(to_any(x[1]), t))
-                        return throw_text<TypeError>(std::string(snakehead::type_attr_qualname(t).view()) + "." + std::string(name) + "() of a '" + any_tp_name(x[1])
+                        return throw_refused<TypeError>(std::string(snakehead::type_attr_qualname(t).view()) + "." + std::string(name) + "() of a '" + any_tp_name(x[1])
                                                      + "', which is no object of the class, is not supported in dynamic code yet"), Word();
                     return dyn_call(own, x + 1, n - 1, 1, kws);
                 }
@@ -6957,7 +7055,7 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                 if (c->descp == d)
                     vc = c;
             if (vc == nullptr)
-                return throw_text<TypeError>("calling the type object " + snakehead::type_repr(d).text() + " is not supported yet"), Word();
+                return throw_refused<TypeError>("calling the type object " + snakehead::type_repr(d).text() + " is not supported yet"), Word();
             Word obj = wp(new_object(vc));
             if (const Func* init = find_method(vc, "__init__")) {
                 shade_word(x[0] = obj);   // self, in the argument window (a compaction updates it there)

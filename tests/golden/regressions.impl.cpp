@@ -60,14 +60,14 @@ SNK_SMALL void Plain::init_()
 // L112: def __enter__(self) -> None:
 SNK_SMALL void Plain::enter_()
 {
-    this->depth += 1;
+    this->depth = py::counted(this->depth, 1, "Plain.depth");
 }
 
 // L115: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb:
 //         TracebackType | None) -> None:
 SNK_SMALL bool Plain::exit_(BaseException*)
 {
-    this->depth -= 1;
+    this->depth = py::counted(this->depth, -1, "Plain.depth");
     return false;
 }
 
@@ -375,16 +375,15 @@ SNK_SMALL Int field_or_local(Link* head, bool fresh)
 // L137: def with_plain() -> int:
 Int with_plain()
 {
-    SNK_DEF("with_plain", 137, Int);
-    SNK_ROOTS((py::stack<Plain>) plain_obj, (Plain*) p, (Int) inside);
+    SNK_DEF("with_plain", 137, Int);  SNK_ROOTS((py::stack<Plain>) plain_obj, (Plain*) p);
 
     py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
     Plain* p = py::init(plain_obj.make());  SNK_KEEP(p); SNK_GC();
-    Int inside;  SNK_KEEP(inside);
+    std::int64_t inside;
     py::with_(p, [&](void) {
-        inside = p->depth;  SNK_KEEP(inside);
+        inside = p->depth;
     });  py::expect_none_left(); SNK_GC();
-    return py::own::add<1>(inside * 10, p->depth);
+    return Int(py::Wide(inside) * 10 + p->depth);
 }
 
 Int lambda_closure_0::operator()(Int x)

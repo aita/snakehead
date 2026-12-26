@@ -7,6 +7,7 @@
 // collections.defaultdict from snakehead's standard modules, against CPython's.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -55,7 +56,7 @@ export namespace snk::std_defaultdict {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();

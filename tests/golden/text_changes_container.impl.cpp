@@ -46,7 +46,7 @@ void World::act()
 {
     SNK_DEF("act", 11, void);
 
-    this->calls += 1;
+    this->calls = py::counted(this->calls, 1, "World.calls");
     if (this->calls != 2) {
         return;
     }
