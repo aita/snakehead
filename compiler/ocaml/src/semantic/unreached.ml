@@ -24,6 +24,9 @@ exception Open   (* a name may be computed *)
 
 (* What gives the names an object or a module has, or takes one that is computed *)
 let listing = [ "dir"; "vars"; "_dyn_vars_of"; "_dyn_vars_to_sort"; "globals"; "locals"; "eval"; "exec"; "__dict__"; "getmembers"; "find_type" ]
+(* (those that are built-ins alone: as an attribute, `self.dir`, each is a name of the program's, as no module
+   `builtins` can be imported) *)
+let built_in_listing = [ "dir"; "vars"; "globals"; "locals"; "eval"; "exec" ]
 let by_name = [ "getattr"; "setattr"; "hasattr"; "delattr"; "attrgetter"; "methodcaller" ]
 
 (* Methods that the runtime calls on an object it is given (print(file=o), dict(o)), or CPython's classes on theirs *)
@@ -39,7 +42,8 @@ let words s =
 
 let rec expr use (e : A.expr) =
   (match e.desc with
-   | A.Name n | A.Attribute (_, n) when List.mem n listing -> raise Open
+   | A.Name n when List.mem n listing -> raise Open
+   | A.Attribute (_, n) when List.mem n listing && not (List.mem n built_in_listing) -> raise Open
    | A.Name n | A.Attribute (_, n) -> use n
    | A.Constant (A.Str s) -> List.iter use (words s)
    | A.Call (f, args, _) when (match f.desc with A.Name n | A.Attribute (_, n) -> List.mem n by_name | _ -> false) ->

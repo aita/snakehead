@@ -975,6 +975,8 @@ and eval ctx (e : A.expr) : v =
       | A.Imag _ | A.Ellipsis -> Top)
   | A.JoinedStr xs -> List.iter (fun x -> ignore (ev x)) xs; one Str
   | A.FormattedValue (x, _, spec) -> ignore (ev x); Option.iter (fun x -> ignore (ev x)) spec; one Str
+  (* (the mark of a variable without a value yet: no program reads it) *)
+  | A.Name n when n = Dynamic.unbound_name -> none
   | A.Name n -> (match resolve ctx n with
       | Place (Cattr (c, _) as k) ->
         (* (a class body reads the name of the scope around it until it binds its own) *)
