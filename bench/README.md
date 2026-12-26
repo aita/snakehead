@@ -74,7 +74,7 @@ scripts, for programs that are not ours:
 
 ```
 python bench/awfy/measure.py       # are-we-fast-yet's 14 programs; --only NAME, --runs, --seconds, --json FILE
-python bench/pyperformance/measure.py   # six programs of pyperformance; the same options
+python bench/pyperformance/measure.py   # 43 programs of pyperformance, 70 figures; the same, --build
 python bench/duum/measure.py       # duum, a Doom engine: frames a second; --frames, --runs, --no-check, --json FILE
 ```
 
@@ -95,88 +95,109 @@ compiler and its runtime; `--before DIR` a second one in the same turns, which t
 None of it is in this repository. duum's files are built as they are; are-we-fast-yet's get the line
 `# snakehead: dynamic`, and `run.py` an import in place of `__import__(name)`,
 or the hints of `bench/awfy/typed.json`, which holds the edits alone and not the text around them;
-in pyperformance's a loop that times the calls stands in place of pyperf, for every engine. `bench/duum/` holds the
+in pyperformance's a loop that times the calls stands in place of pyperf, for every engine: the benchmarks that need
+the standard library alone, without asyncio, sockets, processes and sqlite3 (`bench/pyperformance/programs.py`).
+`--build` tells which build and give CPython's results, without times. `bench/duum/` holds the
 platform duum asks for (no window, no sound), the input of the run and the program that times it. Every engine
 must give CPython 3.14's pictures and game state, for 1200 frames and 54 still views, before it is timed.
 
-Figures of 2026-12-26: 0.4 at a17fbee9f. A virtual machine with Linux and 4 CPUs of a Xeon at 2.1 GHz, whose speed
-moves by up to a third between runs; clang 18, PyPy 3.11.15, CPython 3.14.6, node 22.24, ruby 3.3.6.
+Figures of 2026-12-26: 0.4 at 11efba424. A virtual machine with Linux and 4 CPUs of a Xeon at 2.1 GHz, whose speed
+moves by up to a third between runs, so a ratio within a tenth of 1 is no difference; clang 18, PyPy 3.11.15,
+CPython 3.14.6, node 22.24. The fastest of five runs, the engines in turns.
 
 The ways of running Snakehead: as built from the code without hints; `typed`, the same program with type hints
 (`bench/awfy/typed.py`); `no-bigint`, without hints and with `--no-bigint`, so ints are 64 bits and wrap; the register
 VM with and without its JIT. What `typed` gains over the code without hints is what inference can still find; what it
 lacks to C++ is the runtime's own cost.
 
-duum, frames a second at 320x200, three runs in turns:
+duum, frames a second at 320x200 (0.3.2 does not build it):
 
 | engine | frames a second, the fastest run | all runs |
 |---|---:|---|
-| Snakehead | 239.6 | 205.7, 239.6, 238.2 |
-| no-bigint | 316.1 | 311.9, 313.5, 316.1 |
-| VM with JIT | 176.3 | 163.3, 176.3, 148.8 |
-| VM | 50.1 | 47.5, 50.1, 49.1 |
-| CPython | 29.8 | 29.8, 29.5, 29.1 |
-| PyPy | 131.2 | 131.2, 127.6, 126.9 |
+| Snakehead | 242.1 | 239.3, 230.7, 232.2, 242.1, 139.3 |
+| VM with JIT | 180.0 | 165.5, 180.0, 91.6, 178.1, 104.0 |
+| PyPy | 110.1 | 93.9, 108.9, 108.0, 110.1, 92.4 |
+| CPython | 29.4 | 29.1, 27.7, 29.4, 26.1, 18.3 |
 
-What it costs to compile: 9.7 s of the compiler alone, 1,166 KB of C++ and 1,475 KB of machine code for `engine.py`,
-and 3,627 KB for the whole program.
+What it costs to compile: 13.0 s of the compiler alone, 1,119 KB of C++ and 1,450 KB of machine code for `engine.py`,
+and 3,613 KB for the whole program.
 
-pyperformance, milliseconds a call, the fastest:
+pyperformance, milliseconds a call, the slowest against PyPy first:
 
-| program | Snakehead | no-bigint | VM with JIT | VM | PyPy | CPython | Snakehead / PyPy |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| richards | 2.52 | 2.09 | 16.17 | 27.35 | 1.17 | 31.43 | 2.16 |
-| nqueens | 67.20 | 64.83 | 78.26 | 102.67 | 36.87 | 70.04 | 1.82 |
-| fannkuch | 167.73 | 147.76 | 1012.93 | 1057.03 | 78.43 | 289.98 | 2.14 |
-| nbody | 4.61 | 4.60 | 10.31 | 32.35 | 7.95 | 73.69 | 0.58 |
-| chaos | 10.43 | 9.49 | 16.92 | 49.87 | 7.27 | 45.32 | 1.43 |
-| deltablue | does not build | does not build | does not build | does not build | 0.31 | 2.05 |  |
+| program | Snakehead | VM with JIT | PyPy | CPython | Snakehead / PyPy |
+|---|---:|---:|---:|---:|---:|
+| unpack_sequence | 0.036 | 0.050 | 0.0000 | 0.014 | 808.84 |
+| logging_silent | 0.0006 | 0.0020 | 0.0000 | 0.0006 | 68.89 |
+| richards_super | 5.31 | 19.98 | 1.22 | 39.43 | 4.34 |
+| pprint_pformat | 2170 | 2715 | 536 | 1215 | 4.05 |
+| json_loads | 0.531 | 1.10 | 0.135 | 0.405 | 3.94 |
+| pprint_safe_repr | 1034 | 1214 | 269 | 608 | 3.85 |
+| meteor_contest | 197 | 203 | 55.45 | 94.56 | 3.56 |
+| regex_dna | 195 | 1023 | 88.86 | 171 | 2.20 |
+| richards | 2.54 | 16.95 | 1.17 | 30.30 | 2.16 |
+| fannkuch | 165 | 289 | 79.29 | 287 | 2.08 |
+| nqueens | 51.50 | 50.44 | 36.81 | 68.86 | 1.40 |
+| go | 104 | 260 | 79.30 | 93.78 | 1.31 |
+| json_dumps | 7.93 | 19.55 | 6.50 | 6.99 | 1.22 |
+| regex_v8 | 22.78 | 167 | 18.70 | 17.34 | 1.22 |
+| pathlib | 7.48 | 12.60 | 6.58 | 11.49 | 1.14 |
+| telco | 13.37 | 47.98 | 13.07 | 5.12 | 1.02 |
+| spectral_norm | 6.44 | 23.53 | 6.52 | 66.67 | 0.99 |
+| chaos | 6.41 | 14.63 | 7.14 | 42.01 | 0.90 |
+| barnes_hut | 170 | 279 | 268 | 709 | 0.63 |
+| decimal_pi | 824 | 2800 | 1384 | 251 | 0.60 |
+| float | 2.84 | 6.64 | 4.93 | 49.57 | 0.58 |
+| logging_format | 0.016 | 0.033 | 0.032 | 0.050 | 0.50 |
+| logging_simple | 0.013 | 0.029 | 0.027 | 0.046 | 0.49 |
 
-deltablue does not build: it has a class whose base is `list` ("unknown base class list"). The geometric mean of the
-other five is 1.48 of PyPy's time.
+The geometric mean of these 23 is 2.20 of PyPy's time, and 1.41 without unpack_sequence and logging_silent, of
+which PyPy leaves out most of the work. Unfinished: nbody and gc_traversal, whose loops here have changed since,
+are still to be timed again. Not in the table either: regex_effbot builds and fails (an AttributeError), and
+19 programs do not build:
+argparse, base64, bpe_tokeniser, comprehensions, coroutines, deepcopy, deltablue, gc_collect, generators, hexiom, mdp, pickle, pidigits, pyflate, raytrace, regex_compile, scimark, typing_runtime_protocols, xml_etree. decimal_factorial is not measured: it takes more than five minutes, as the product
+of large decimals is quadratic.
 
-are-we-fast-yet, milliseconds an iteration, the fastest:
+are-we-fast-yet, milliseconds an iteration:
 
-| program | inner | Snakehead | typed | no-bigint | VM with JIT | VM | PyPy | CPython | node | java | C++ | ruby | Snakehead / PyPy | Snakehead / node | Snakehead / typed | typed / C++ |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Richards | 50 | 540.9 | 47.9 | 500.9 | 488.4 | 2291.7 | 79.4 | 1521.5 | 55.4 | 39.4 | 38.1 | 1914.8 | 6.81 | 9.77 | 11.29 | 1.26 |
-| DeltaBlue | 6000 | 60.0 |  | 48.8 | 79.9 | 184.1 | 49.0 | 218.7 | 11.0 | 7.4 | 7.5 | 255.5 | 1.22 | 5.47 |  |  |
-| Json | 60 | does not build |  | does not build | does not build | does not build | 78.5 | 383.4 | 31.9 | 35.3 | 18.4 | 679.3 |  |  |  |  |
-| CD | 100 | 107.7 | 58.6 | 102.8 | 173.2 | 645.2 | 128.3 | 681.7 | 29.3 | 13.9 | 13.9 | 878.5 | 0.84 | 3.67 | 1.84 | 4.23 |
-| Havlak | 15 | 776.6 | 723.6 | 692.1 | 980.5 | 1894.3 | 596.1 | 2803.3 | 119.2 | 49.4 | 93.0 | 3052.6 | 1.30 | 6.52 | 1.07 | 7.78 |
-| Bounce | 3000 | 89.5 | 51.3 | 48.6 | 256.8 | 1152.8 | 60.2 | 2423.1 | 57.0 | 28.1 | 26.9 | 2079.8 | 1.48 | 1.57 | 1.75 | 1.91 |
-| List | 300 | 17.4 | 8.2 | 17.7 | 30.6 | 163.0 | 134.4 | 164.4 | 10.5 | 7.2 | 4.6 | 223.1 | 0.13 | 1.66 | 2.11 | 1.78 |
-| Permute | 300 | 64.7 | 23.8 | 46.9 | 63.5 | 418.6 | 144.3 | 419.9 | 14.1 | 6.9 | 5.2 | 423.6 | 0.45 | 4.58 | 2.72 | 4.58 |
-| Queens | 600 | 94.5 | 16.0 | 69.0 | 86.1 | 498.6 | 85.3 | 433.6 | 23.4 | 11.6 | 7.2 | 639.8 | 1.11 | 4.04 | 5.91 | 2.21 |
-| Sieve | 2000 | 42.3 | 32.8 | 23.8 | 80.0 | 315.7 | 68.1 | 938.1 | 53.5 | 21.5 | 23.3 | 1373.2 | 0.62 | 0.79 | 1.29 | 1.41 |
-| Storage | 200 | 77.4 | 85.5 | 73.1 | 99.3 | 141.9 | 65.4 | 274.2 | 19.1 | 11.5 | 45.1 | 318.4 | 1.18 | 4.06 | 0.90 | 1.90 |
-| Towers | 150 | 62.0 | 14.0 | 42.3 | 66.2 | 218.8 | 143.3 | 228.5 | 10.6 | 5.8 | 6.8 | 306.2 | 0.43 | 5.85 | 4.42 | 2.07 |
-| Mandelbrot | 500 | 45.0 | 47.9 | 49.5 | 96.0 | 203.4 | 53.8 | 702.8 | 40.9 | 47.4 | 45.1 | 1072.4 | 0.84 | 1.10 | 0.94 | 1.06 |
-| NBody | 250000 | 152.6 | 16.2 | 111.3 | 190.0 | 832.9 | 110.7 | 1089.9 | 20.8 | 16.2 | 13.4 | 2061.8 | 1.38 | 7.35 | 9.40 | 1.21 |
+| program | inner | Snakehead | 0.3.2 | typed | VM with JIT | PyPy | CPython | node | C++ | Snakehead / PyPy | Snakehead / node | Snakehead / typed | typed / C++ | Snakehead / 0.3.2 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Richards | 50 | 498.1 | 1240.7 | 45.1 | 494.3 | 76.4 | 1522.2 | 52.4 | 33.0 | 6.52 | 9.51 | 11.04 | 1.37 | 0.40 |
+| DeltaBlue | 6000 | 54.5 | 78.5 |  | 86.7 | 45.9 | 200.2 | 8.1 | 6.6 | 1.19 | 6.69 |  |  | 0.69 |
+| Json | 60 | does not build | does not build |  | 364.5 | 72.8 | 395.3 | 36.2 | 18.3 |  |  |  |  |  |
+| CD | 100 | 100.0 | 112.8 | 58.7 | 242.7 | 126.9 | 719.9 | 29.3 | 14.4 | 0.79 | 3.41 | 1.70 | 4.08 | 0.89 |
+| Havlak | 15 | 712.4 | 1567.3 | 666.6 | 1022.7 | 533.8 | 2801.4 | 124.4 | 91.8 | 1.33 | 5.73 | 1.07 | 7.26 | 0.45 |
+| Bounce | 3000 | 28.6 | 141.8 | 28.0 | 200.6 | 59.0 | 2636.1 | 57.5 | 25.9 | 0.49 | 0.50 | 1.02 | 1.08 | 0.20 |
+| List | 300 | 7.8 | 18.6 | 7.7 | 25.1 | 121.8 | 164.1 | 8.8 | 4.2 | 0.06 | 0.89 | 1.02 | 1.84 | 0.42 |
+| Permute | 300 | 24.0 | 61.5 | 21.5 | 164.9 | 135.5 | 418.3 | 13.1 | 5.4 | 0.18 | 1.84 | 1.12 | 3.96 | 0.39 |
+| Queens | 600 | 16.6 | 90.2 | 14.5 | 205.2 | 86.9 | 438.4 | 21.2 | 6.3 | 0.19 | 0.78 | 1.15 | 2.29 | 0.18 |
+| Sieve | 2000 | 31.2 | 39.0 | 30.4 | 74.5 | 63.5 | 928.3 | 48.8 | 21.8 | 0.49 | 0.64 | 1.03 | 1.39 | 0.80 |
+| Storage | 200 | 78.8 | 93.5 | 78.8 | 94.1 | 65.4 | 267.3 | 20.1 | 43.8 | 1.20 | 3.92 | 1.00 | 1.80 | 0.84 |
+| Towers | 150 | 13.7 | 72.7 | 13.4 | 71.7 | 130.6 | 216.0 | 9.6 | 6.6 | 0.10 | 1.42 | 1.02 | 2.04 | 0.19 |
+| Mandelbrot | 500 | 42.6 | 115.6 | 42.8 | 83.8 | 48.6 | 690.2 | 40.2 | 40.8 | 0.88 | 1.06 | 0.99 | 1.05 | 0.37 |
+| NBody | 250000 | 15.2 | 384.0 | 15.2 | 59.3 | 108.9 | 1082.1 | 19.4 | 12.2 | 0.14 | 0.78 | 1.00 | 1.25 | 0.04 |
 
-Geometric means: 0.92 of PyPy's time and 3.44 of node's (13 programs), 2.50 of the typed programs' (12); the typed
-programs take 2.16 of C++'s. The VM with its JIT takes 1.40 of the compiled programs' time, 1.28 of PyPy's, and 0.28 of
-its own without it (13). Seven programs are slower than under PyPy. Json does not build: its `json.py` takes `str()` of an
-object whose class has no `__str__` ("printing a _JsonValue is not supported yet").
+Geometric means: 0.48 of PyPy's time, 1.82 of node's and 0.35 of 0.3.2's (13 programs), 1.32 of the typed programs'
+(12); the typed programs take 2.03 of C++'s. Four programs are slower than under PyPy. Json does not build: the
+compiler compares two types that hold themselves and runs out of its stack ("Out of memory").
 
 The most memory a process of five iterations holds, MB:
 
-| program | Snakehead | typed | no-bigint | VM with JIT | PyPy | node | java | C++ |
+| program | Snakehead | 0.3.2 | typed | VM with JIT | PyPy | CPython | node | C++ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Richards | 6.3 | 5.1 | 6.3 | 12.6 | 190.8 | 45.9 | 48.5 | 3.8 |
-| DeltaBlue | 29.5 |  | 29.4 | 44.5 | 223.0 | 86.9 | 77.1 | 6.8 |
-| Json |  |  |  |  | 210.3 | 51.7 | 187.9 | 4.3 |
-| CD | 8.5 | 7.5 | 8.4 | 14.9 | 210.6 | 60.4 | 167.0 | 4.3 |
-| Havlak | 48.3 | 44.5 | 49.6 | 57.0 | 687.9 | 94.0 | 307.3 | 7.5 |
-| Bounce | 7.2 | 6.7 | 7.1 | 13.6 | 190.2 | 47.4 | 88.4 | 3.9 |
-| List | 6.9 | 5.5 | 6.7 | 13.3 | 190.5 | 44.3 | 46.4 | 3.7 |
-| Permute | 5.0 | 4.2 | 4.9 | 11.3 | 190.6 | 43.5 | 45.0 | 4.0 |
-| Queens | 7.3 | 6.7 | 7.3 | 13.6 | 190.2 | 46.2 | 50.2 | 3.9 |
-| Sieve | 7.0 | 6.5 | 7.0 | 13.4 | 189.6 | 44.7 | 84.2 | 3.9 |
-| Storage | 8.1 | 7.4 | 7.8 | 14.0 | 196.7 | 75.0 | 174.2 | 4.1 |
-| Towers | 5.4 | 4.5 | 5.2 | 11.6 | 189.6 | 43.9 | 47.7 | 3.8 |
-| Mandelbrot | 4.7 | 4.1 | 4.6 | 11.1 | 189.3 | 44.5 | 45.0 | 4.0 |
-| NBody | 4.8 | 4.1 | 4.6 | 11.1 | 189.9 | 44.8 | 45.9 | 3.8 |
+| Richards | 6.2 | 6.2 | 5.1 | 12.6 | 191.0 | 12.8 | 45.9 | 3.8 |
+| DeltaBlue | 29.7 | 22.7 |  | 44.4 | 223.1 | 41.6 | 87.2 | 6.8 |
+| Json |  |  |  | 15.3 | 210.3 | 13.7 | 51.9 | 4.1 |
+| CD | 8.6 | 7.0 | 7.5 | 14.8 | 210.6 | 17.6 | 60.3 | 4.3 |
+| Havlak | 48.3 | 38.3 | 45.9 | 53.6 | 688.0 | 32.0 | 93.8 | 7.4 |
+| Bounce | 6.6 | 6.0 | 6.7 | 12.9 | 190.2 | 12.0 | 47.4 | 3.7 |
+| List | 6.4 | 5.8 | 5.6 | 13.4 | 190.6 | 12.1 | 44.4 | 3.8 |
+| Permute | 4.2 | 5.0 | 4.2 | 11.1 | 190.8 | 11.9 | 43.6 | 4.0 |
+| Queens | 6.5 | 6.0 | 6.7 | 13.5 | 190.3 | 12.1 | 46.0 | 3.8 |
+| Sieve | 6.4 | 5.9 | 6.4 | 13.3 | 189.9 | 12.1 | 44.5 | 3.8 |
+| Storage | 7.6 | 7.0 | 7.4 | 14.1 | 196.7 | 12.5 | 74.9 | 4.2 |
+| Towers | 4.5 | 5.2 | 4.6 | 11.0 | 189.9 | 12.1 | 44.2 | 3.8 |
+| Mandelbrot | 4.2 | 4.8 | 4.1 | 11.0 | 189.5 | 12.1 | 44.1 | 3.7 |
+| NBody | 4.4 | 6.0 | 4.1 | 11.1 | 190.0 | 12.5 | 44.7 | 3.7 |
 
 ## Results (one run of the script)
 
