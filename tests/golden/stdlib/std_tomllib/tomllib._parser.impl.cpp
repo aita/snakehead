@@ -1925,8 +1925,8 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
     Any hex_str = py::dyn::unbound();  SNK_CHECK(555);
     Any hex_int = py::dyn::unbound();  SNK_CHECK(555);
             SNK_ROOTS_IN(py::ctx(), src, pos, hex_len, hex_str, hex_int, (Any) tmp_1, (Int) tmp_2,
-                    (str) tmp_6, (Int) tmp_7, (str) tmp_8, (Int) tmp_9, (str) tmp_11, (Int) tmp_12,
-                    (Any) tmp_13);
+                    (str) tmp_6, (Int) tmp_7, (str) tmp_8, (Int) tmp_9,
+                    (Any) is_unicode_scalar_value_1, (str) tmp_11, (Int) tmp_12, (Any) tmp_13);
     // L555: hex_str = src[pos : pos + hex_len]
     Any tmp_1 = py::dyn::add(pos, hex_len);  SNK_KEEP(tmp_1); SNK_CHECK(555);
     hex_str = py::dyn::getslice(src, pos, tmp_1, Any());  SNK_KEEP(hex_str); SNK_CHECK(555);
@@ -1960,7 +1960,9 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
     //           raise TOMLDecodeError(
     //               "Escaped character is not a Unicode scalar value", src, pos
     //           )
-    bool tmp_10 = py::dyn::truth(_parser::is_unicode_scalar_value(hex_int));  SNK_CHECK(560);
+    Any is_unicode_scalar_value_1 = _parser::is_unicode_scalar_value(hex_int);
+            SNK_KEEP(is_unicode_scalar_value_1); SNK_CHECK(560);
+    bool tmp_10 = py::dyn::truth(is_unicode_scalar_value_1);  SNK_CHECK(560);
     if (!tmp_10) {
         // L561: raise TOMLDecodeError(
         //           "Escaped character is not a Unicode scalar value", src, pos
@@ -1975,7 +1977,8 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
     }
     // L564: return pos, chr(hex_int)
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "chr", {hex_int});
-            SNK_KEEP(tmp_13); SNK_DROP(hex_int, hex_len, hex_str, src, tmp_1, tmp_8);
+            SNK_KEEP(tmp_13);
+            SNK_DROP(hex_int, hex_len, hex_str, is_unicode_scalar_value_1, src, tmp_1, tmp_8);
             SNK_CHECK(564);
     return py::box(std::pair<Any, Any>{pos, tmp_13});
 }
@@ -2449,12 +2452,29 @@ Any parse_value(Any src, Any pos, Any parse_float)
 }
 
 // L707: def is_unicode_scalar_value(codepoint):
-SNK_SMALL Any is_unicode_scalar_value(Any codepoint)
+Any is_unicode_scalar_value(Any codepoint)
 {
-    return py::box(py::dyn::le(py::box(Int(0)), codepoint) &&
-            py::dyn::le(codepoint, py::box(Int(55295))) ||
-            py::dyn::le(py::box(Int(57344)), codepoint) &&
-            py::dyn::le(codepoint, py::box(Int(1114111))));
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), codepoint);
+
+    // L708: return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
+    bool tmp_1 = py::dyn::le(py::box(Int(0)), codepoint);  SNK_CHECK(708);
+    bool and_1 = tmp_1;
+    if (and_1) {
+        bool tmp_2 = py::dyn::le(codepoint, py::box(Int(55295)));  SNK_CHECK(708);
+        and_1 = tmp_2;
+    }
+    bool or_1 = and_1;
+    if (!or_1) {
+        bool tmp_3 = py::dyn::le(py::box(Int(57344)), codepoint);  SNK_CHECK(708);
+        bool and_2 = tmp_3;
+        if (and_2) {
+            bool tmp_4 = py::dyn::le(codepoint, py::box(Int(1114111)));  SNK_CHECK(708);
+            and_2 = tmp_4;
+        }
+        or_1 = and_2;
+    }
+            SNK_DROP(codepoint);
+    return py::box(or_1);
 }
 
 Any safe_parse_float_closure_2::operator()(Any float_str)

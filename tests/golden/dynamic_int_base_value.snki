@@ -1,0 +1,8 @@
+snakehead-interface 1
+module dynamic_int_base_value (dynamic_int_base_value.py)
+imports functools _dyn_functools
+def f(t: Any, _dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes t, _dyn_a, _dyn_k
+def e(g: Any) -> Any: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, ValueError; may allocate; escapes g
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface 6a425936e6101941a4ac38f4c1957753

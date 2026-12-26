@@ -99,7 +99,7 @@ void snk_h_top()
                         static constexpr py::dyn::FuncInfo info{"number", ps, 2}; return &info; }(),
                         [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                          return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK(11);
-                Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*1", {dynamic_int_base::a});
+                Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {dynamic_int_base::a});
                         SNK_KEEP(tmp_2); SNK_CHECK(11);
                 Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                         SNK_KEEP(tmp_3); SNK_CHECK(11);

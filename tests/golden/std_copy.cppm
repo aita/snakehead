@@ -314,8 +314,8 @@ inline const py::dyn::Field snk_dyn_Frozen_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Frozen_init_[] = {{"size", 0, false}, {"names", 0, false}};
 inline const py::dyn::DataField snk_dyn_Frozen_data_[] = {
-    {"size", 7},
-    {"names", 7},
+    {"size", 15},
+    {"names", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Frozen_{&Frozen::descriptor, snk_dyn_Frozen_fields_, 2,
         nullptr, 0, nullptr, 0, nullptr, snk_dyn_Frozen_init_, 2,
@@ -324,7 +324,7 @@ inline const py::dyn::ClassTable snk_dyn_Frozen_{&Frozen::descriptor, snk_dyn_Fr
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Frozen>(), a0_, a1_))); },
-        "Frozen.__init__", 39, snk_dyn_Frozen_data_, 2, &py::dyn::clone_object<Frozen>};
+        "Frozen.__init__", 167, snk_dyn_Frozen_data_, 2, &py::dyn::clone_object<Frozen>};
 inline const bool snk_dyn_Frozen_registered_ = py::dyn::register_class(&snk_dyn_Frozen_);
 
 }  // namespace snk::std_copy

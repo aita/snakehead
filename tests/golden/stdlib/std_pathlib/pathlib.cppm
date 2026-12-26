@@ -378,6 +378,13 @@ struct Path : PurePath {
 
     bytes read_bytes();
 
+    SNK_SMALL std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
+            ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
+            ::snk::io::TextIOWrapper*> open(str mode = "r", Int buffering = -1,
+            Optional<str> encoding = Optional<str>{py::nothing},
+            Optional<str> errors = Optional<str>{py::nothing},
+            Optional<str> newline = Optional<str>{py::nothing});
+
     str read_text(Optional<str> encoding = Optional<str>{py::nothing},
             Optional<str> errors = Optional<str>{py::nothing},
             Optional<str> newline = Optional<str>{py::nothing});
@@ -463,7 +470,7 @@ struct Path : PurePath {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L839: class PosixPath(Path):
+// L846: class PosixPath(Path):
 // Path subclass for non-Windows systems.
 //
 // On a POSIX system, instantiating a Path should return this object.
@@ -471,15 +478,15 @@ struct PosixPath : Path {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L845: def _is_windows(self) -> bool:
+    // L852: def _is_windows(self) -> bool:
     bool _is_windows() override;
 
-    // L839: class PosixPath(Path):
+    // L846: class PosixPath(Path):
     SNK_SMALL PurePath* snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
             str> snk_h_maker_arg0) override;
 
-    // L839: class PosixPath(Path):
+    // L846: class PosixPath(Path):
     SNK_SMALL Path* snk_h_new_1_Path_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
             str> snk_h_maker_arg0) override;
@@ -487,7 +494,7 @@ struct PosixPath : Path {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L851: class WindowsPath(Path):
+// L858: class WindowsPath(Path):
 // Path subclass for Windows systems.
 //
 // On a Windows system, instantiating a Path should return this object.
@@ -495,15 +502,15 @@ struct WindowsPath : Path {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L857: def _is_windows(self) -> bool:
+    // L864: def _is_windows(self) -> bool:
     bool _is_windows() override;
 
-    // L851: class WindowsPath(Path):
+    // L858: class WindowsPath(Path):
     SNK_SMALL PurePath* snk_h_new_0_PurePath_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
             str> snk_h_maker_arg0) override;
 
-    // L851: class WindowsPath(Path):
+    // L858: class WindowsPath(Path):
     SNK_SMALL Path* snk_h_new_1_Path_1(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*,
             str> snk_h_maker_arg0) override;
@@ -511,7 +518,7 @@ struct WindowsPath : Path {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L582: def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool)
+// L589: def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool)
 //         -> Iterator["Path"]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Path_Zuselected final : Generator<Path*, py::NoneType, py::NoneType> {
@@ -546,7 +553,7 @@ struct Path_Zuselected final : Generator<Path*, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L600: def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+// L607: def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 //         follow_symlinks: bool = False) -> Iterator[tuple["Path", list[str], list[str]]]:
 // Walk the directory tree from this directory, similar to os.walk().
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -613,7 +620,7 @@ str _quoted(str path);
 
 export namespace snk::pathlib {
 
-// L832: def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None
+// L839: def _snk_method_open(self: Path, mode: str = "r", buffering: int = -1, encoding: str | None
 //         = None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO
 //         | BufferedReader | BufferedWriter | BufferedRandom:
 // Open the file pointed to by this path and return a file object, as

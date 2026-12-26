@@ -8,15 +8,23 @@ bigint_ranges_of_values: ints past 32 bits
 builtins_more: a literal past 32 bits
 bytes_words: ints past 32 bits
 constant_divisions: a literal past 32 bits
+datetime_operators: datetime computes past 32 bits
 dict_display_probes: hash() is a 32-bit machine's, and an order or a comparison by it
 dict_dunder_calls: a literal past 32 bits
 dict_pop_none: ints past 32 bits
 display_tables: ints past 32 bits
 dynamic_bytes_errors: ints past 32 bits
+dynamic_class_names: decimal needs ints of any size
 dynamic_dict_probes: hash() is a 32-bit machine's, and an order or a comparison by it
 dynamic_hash_of_large: hash() is a 32-bit machine's, and an order or a comparison by it
 dynamic_int_or_float: a literal past 32 bits
+dynamic_issubclass: decimal needs ints of any size
+dynamic_path_open: tempfile reads a host's int past 32 bits
+dynamic_random_choice: ints past 32 bits
 dynamic_set_strs: hash() is a 32-bit machine's, and an order or a comparison by it
+dynamic_statistics: decimal needs ints of any size
+dynamic_statistics_ints: it imports statistics, which needs ints of any size
+dynamic_std_operators: decimal needs ints of any size
 enumerate_big_start: ints past 32 bits
 expandtabs_overflow: ints past 32 bits
 features_operators: hash() is a 32-bit machine's, and an order or a comparison by it
@@ -29,6 +37,7 @@ fixed_u64_past_int64: ints past 32 bits
 fixed_wrap: int() of a u64 past 32 bits
 format_spec_checks: a literal past 32 bits
 format_spec_runtime: ints past 32 bits
+fstring_counter_and_call: ints past 64 bits
 functools_cache: hash() is a 32-bit machine's, and an order or a comparison by it
 functools_cache_full: sums past 32 bits
 hash_of_large: hash() is a 32-bit machine's, and an order or a comparison by it
@@ -73,8 +82,8 @@ log_inject: snakehead.log keeps times in nanoseconds, past 32 bits
 log_levels: snakehead.log keeps times in nanoseconds, past 32 bits
 log_limits: snakehead.log keeps times in nanoseconds, past 32 bits
 log_names: snakehead.log keeps times in nanoseconds, past 32 bits
-log_shown: snakehead.log keeps times in nanoseconds, past 32 bits
 log_pipe: snakehead.log keeps times in nanoseconds, past 32 bits
+log_shown: snakehead.log keeps times in nanoseconds, past 32 bits
 log_sinks: snakehead.log keeps times in nanoseconds, past 32 bits
 log_values: snakehead.log keeps times in nanoseconds, past 32 bits
 long_chain: ints past 32 bits
@@ -106,6 +115,7 @@ presses: a sum past 32 bits
 privateconst: ints past 32 bits
 raising_operand_order: ints past 32 bits
 raising_operations: ints past 32 bits
+random_choice_sequences: ints past 32 bits
 range_computed_step: ints past 32 bits
 range_counter_division: ints past 32 bits
 range_limits: a range() step past 32 bits
@@ -113,6 +123,8 @@ range_nested_big: ints past 32 bits
 range_reversed_big: the bounds of its ranges wrap, and a list of 2**32 ints is made
 recursion_limit: ints past 32 bits
 regressions: ints past 32 bits
+released_int_shapes: ints past 32 bits
+released_int_slots: ints past 32 bits
 set_constants_shared: a literal past 32 bits
 set_order: a literal past 32 bits
 set_text: hash() is a 32-bit machine's, and an order or a comparison by it
@@ -138,6 +150,7 @@ std_decimal_rational: decimal needs ints of any size
 std_decimal_rational_dynamic: decimal needs ints of any size
 std_decimal_threads: decimal needs ints of any size
 std_deepcopy_fields: ints past 32 bits
+std_hashlib_small_ints: ints past 32 bits
 std_ipaddress: ipaddress needs ints of any size
 std_islice_stop_min: a literal past 32 bits
 std_json: a number past 32 bits is parsed
@@ -184,10 +197,6 @@ vm_dynamic_index_loops: ints past 32 bits
 vm_dynamic_numbers: a float's ratio past 32 bits
 vm_dynamic_range_ends: ints past 32 bits
 vm_dynamic_set_constants: hash() is a 32-bit machine's, and an order or a comparison by it
-released_int_shapes: ints past 32 bits
-released_int_slots: ints past 32 bits
 vm_dynamic_sets: ints past 32 bits
 vm_dynamic_typed_loops: ints past 32 bits
 wrap_i64_big: ints past 32 bits
-fstring_counter_and_call: ints past 64 bits
-std_hashlib_small_ints: ints past 32 bits

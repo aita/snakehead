@@ -87,7 +87,10 @@ void f(Any a, Any b)
     // L37: print(b != a, end=" | ")
     bool tmp_4 = py::dyn::ne(b, a);  SNK_CHECK(37);
     py::print_with(" ", " | ", tmp_4);  SNK_GC();
-    py::print(py::dyn::eq(py::box(list<Any>{a}), py::box(list<Any>{b})));  SNK_DROP(a, b); SNK_GC();
+    // L38: print([a] == [b])
+    bool tmp_5 = py::dyn::eq(py::box(list<Any>{a}), py::box(list<Any>{b}));
+            SNK_DROP(a, b); SNK_CHECK_GC(38);
+    py::print(tmp_5);  SNK_GC();
 }
 
 // L41: def main():
