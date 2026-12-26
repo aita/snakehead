@@ -1954,64 +1954,66 @@ g 280
 281 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 283
 284 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 306
-307 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 311
-312 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 315
-316 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 318
-319 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 322
-323 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 326
-327 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 329
-330 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 333
-334 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 336
-337 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 319
+320 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 324
+325 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 328
+329 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 331
+332 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 335
+336 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 339
 340 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 378
-379 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 383
-384 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 386
-387 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 389
-390 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 393
-394 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 396
-397 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 399
-400 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 342
+343 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 346
+347 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 349
+350 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 352
+353 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 397
+398 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 402
 403 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 405
 406 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 408
 409 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 411
-412 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 414
-415 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 419
-420 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 425
-426 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 431
-432 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 437
-438 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 412
+413 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 415
+416 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 418
+419 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 421
+422 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 424
+425 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 427
+428 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 430
+431 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 433
+434 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 436
+437 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 441
 442 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 444
-445 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 450
-451 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 447
+448 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 453
+454 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 459
+460 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 463
+464 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 466
+467 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 472
+473 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 file compression._streams.impl.cpp ../../stdlib/compression/_streams.py
 42 59 def decompress(self, data: bytes, max_length: int) -> bytes:
 47 60 raise NotImplementedError()

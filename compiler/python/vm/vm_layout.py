@@ -111,6 +111,12 @@ def is_ours(c: Cls, name: str) -> bool:
     return name.startswith("_") and c.module in STD and name in NAMES.get(f"{c.module}.{generic_of(c).name}", "").split(" ")
 
 
+def ours_at(c: Cls, owner: Cls, name: str) -> bool:
+    """The same of a member that c has from the class owner: that says so, or a class between them (GzipFile has no _fp in CPython, LZMAFile has)."""
+    c = generic_of(c)
+    return is_ours(c, name) or (c is not generic_of(owner) and c.base is not None and ours_at(c.base, owner, name))
+
+
 def beside(c: Cls, name: str) -> bool:
     """Whether what the class has by this name is not found by it: such a member, or one that the program has one of its own beside."""
     for own in (name + MARK, name):
@@ -119,7 +125,7 @@ def beside(c: Cls, name: str) -> bool:
             m = find_method(c, own)
             k = None if m is None else m.cls
         if k is not None:
-            return own != name or is_ours(k, name)
+            return own != name or ours_at(c, k, name)
     return False
 
 

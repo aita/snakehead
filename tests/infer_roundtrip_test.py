@@ -2040,6 +2040,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/corpus/own_private_names_dynamic.py::File._rest": DYNAMIC_MODULE,
     "tests/corpus/own_private_names_dynamic.py::File._packed": DYNAMIC_MODULE,
     "tests/corpus/own_private_names_dynamic.py::shape": DYNAMIC_MODULE,
+    "tests/corpus/own_private_names_dynamic.py::Zipped.__init__": DYNAMIC_MODULE,
     "tests/corpus/own_private_names_dynamic.py::main": DYNAMIC_MODULE,
     'tests/cases/class_declared_fields.py::Box.__init__': GENERIC_CLASSES,
     'tests/cases/module_forms.py::C.__enter__': 'a method called through a Protocol or by a with statement alone needs its result',

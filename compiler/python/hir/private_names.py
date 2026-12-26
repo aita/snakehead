@@ -27,11 +27,8 @@ NAMES: dict[str, str] = {
     "collections.odict_items": "_od",
     "collections.odict_keys": "_od",
     "collections.odict_values": "_od",
-    "compression._streams.CompressedFile": (
-        "_check_closed _check_not_closed _enter _own_repr _piece _closed _finisher _fp _held _holder _owned _written "
-        "_wrote"
-    ),
-    "compression._streams.DecompressReader": "_fill _next _at _data _decoder _end _finished _fp _size",
+    "compression._streams.CompressedFile": "_check_closed _enter _own_repr _piece _closed _finisher _held _holder _owned _written _wrote",
+    "compression._streams.DecompressReader": "_fill _next _at _data _decoder _end _finished",
     "compression.zstd.ZstdFile": "_check_closed _enter _own_repr _piece _closed _finisher _held _holder _owned _written _wrote",
     "concurrent.futures._base.DoneAndNotDoneFutures": "_pair",
     "concurrent.futures._base.Future": "_call_back _end _wait",

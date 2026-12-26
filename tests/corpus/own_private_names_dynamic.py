@@ -2,6 +2,8 @@
 # snakehead: dynamic
 # own_private_names.py in dynamic code, which finds members by their text when it runs
 import copy
+import gzip
+import io
 import json
 import lzma
 import random
@@ -93,6 +95,14 @@ def store(x):
     return x._index
 
 
+class Zipped(gzip.GzipFile):
+    """CPython's LZMAFile has a _fp, its GzipFile has none"""
+
+    def __init__(self, b: io.BytesIO) -> None:
+        super().__init__(fileobj=b, mode="wb")
+        self._fp = "mine"
+
+
 def shape(n: object) -> str:
     match n:
         case Node(_index=1, _next=None):
@@ -132,6 +142,13 @@ def main() -> None:
     f.close()
     with lzma.open(name) as g:
         print(g.read())
+
+    b = io.BytesIO()
+    z = Zipped(b)
+    z.write(b"abc")
+    print(z._fp, getattr(z, "_fp"), hasattr(f, "_fp"))
+    z.close()
+    print(gzip.decompress(b.getvalue()))
 
 
 main()

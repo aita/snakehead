@@ -1810,14 +1810,8 @@ g 280
 281 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 283
 284 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 306
-307 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 311
-312 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 315
-316 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 318
-319 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 317
+318 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 322
 323 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 326
@@ -1826,48 +1820,56 @@ g 329
 330 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 333
 334 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 336
-337 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 339
-340 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 378
-379 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 383
-384 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 386
-387 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 389
-390 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 393
-394 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 396
-397 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 399
-400 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 402
-403 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 405
-406 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 408
-409 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 411
-412 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 414
-415 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 337
+338 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 340
+341 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 344
+345 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 347
+348 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 350
+351 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 395
+396 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 400
+401 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 403
+404 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 406
+407 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 410
+411 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 413
+414 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 416
+417 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 419
 420 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 422
+423 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 425
 426 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 428
+429 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 g 431
 432 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 437
-438 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 441
-442 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 444
-445 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
-g 450
-451 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 434
+435 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 439
+440 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 445
+446 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 451
+452 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 457
+458 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 461
+462 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 464
+465 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+g 470
+471 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
 file compression._streams.impl.cpp ../../stdlib/compression/_streams.py
 42 59 def decompress(self, data: bytes, max_length: int) -> bytes:
 47 60 raise NotImplementedError()

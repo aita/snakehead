@@ -2,6 +2,8 @@
 # A program's member by the name of a private one that only our standard library has is a member of its own, as in CPython, whose
 # classes have no such name (Syntax.Own_member); one of a private name that CPython's class has too replaces that one
 import copy
+import gzip
+import io
 import lzma
 import random
 from dataclasses import asdict, astuple, dataclass, fields, replace
@@ -76,6 +78,14 @@ class File(lzma.LZMAFile):
         return b"mine too"
 
 
+class Zipped(gzip.GzipFile):
+    """CPython's LZMAFile has a _fp, its GzipFile has none"""
+
+    def __init__(self, b: io.BytesIO) -> None:
+        super().__init__(fileobj=b, mode="wb")
+        self._fp = "mine"
+
+
 def shape(n: object) -> str:
     match n:
         case Node(_index=1, _next=None):
@@ -110,6 +120,13 @@ def main() -> None:
     f.close()
     with lzma.open(name) as g:
         print(g.read())
+
+    b = io.BytesIO()
+    z = Zipped(b)
+    z.write(b"abc")
+    print(z._fp, getattr(z, "_fp"), hasattr(f, "_fp"))
+    z.close()
+    print(gzip.decompress(b.getvalue()))
 
 
 main()

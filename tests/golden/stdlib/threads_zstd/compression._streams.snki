@@ -63,4 +63,4 @@ class CompressedFile(io.BufferedIOBase): heap
   def seek(offset: int, whence: int) -> int: virtual; may raise ValueError, io.UnsupportedOperation, Exception, RecursionError, KeyboardInterrupt, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError, UnicodeEncodeError; may allocate; escapes offset; overridden in compression.zstd.ZstdFile
   def tell() -> int: may raise ValueError; may allocate
 def $init() -> None: noalloc
-cpp-interface 0c10f3f7c6f21fb6754513bbf2177009
+cpp-interface 699e0e3f46cc28e374166bb3737949f1

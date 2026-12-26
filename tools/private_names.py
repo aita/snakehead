@@ -145,6 +145,15 @@ def names_of(c: type) -> set[str]:
     return got
 
 
+def theirs_of(lib: Library, name: Name) -> set[str]:
+    """What CPython's classes of the name have; of a class that CPython has not (CompressedFile), what its classes below have there:
+    LZMAFile's _fp is a name of CPython's, wherever we keep it."""
+    if found := lib.cpython(name):
+        return set[str]().union(*map(names_of, found))
+    below = [c for c, bases in lib.bases.items() if c != name and any(lib.cls(b) == name for b in bases)]
+    return set[str]().union(*(theirs_of(lib, c) for c in below))
+
+
 def found_by_text(lib: Library) -> list[str]:
     """What the classes of dynamic modules define or read of themselves by a private name of our own that is not _snk_x."""
     found: list[str] = []
@@ -155,7 +164,7 @@ def found_by_text(lib: Library) -> list[str]:
             for m in c.body:
                 if isinstance(m, ast.FunctionDef | ast.AsyncFunctionDef) and (ps := m.args.posonlyargs + m.args.args):
                     used |= {x.attr for x in ast.walk(m) if isinstance(x, ast.Attribute) and isinstance(x.value, ast.Name) and x.value.id == ps[0].arg}
-            theirs = set[str]().union(*map(names_of, lib.cpython(name)))
+            theirs = theirs_of(lib, name)
             methods, fields = lib.private(name)
             found += [f"{name[0]}.{name[1]}.{n}" for n in sorted((used & (methods | fields)) - theirs) if not n.startswith("_snk_")]
     return found
@@ -165,7 +174,7 @@ def listed(lib: Library) -> list[tuple[Name, list[str], list[str]]]:
     got: list[tuple[Name, list[str], list[str]]] = []
     for name in sorted(lib.classes):
         methods, fields = lib.private(name)
-        theirs = set[str]().union(*map(names_of, lib.cpython(name))) | {n for n in methods | fields if n.startswith("_snk_")}
+        theirs = theirs_of(lib, name) | {n for n in methods | fields if n.startswith("_snk_")}
         if (methods | fields) - theirs:
             got.append((name, sorted(methods - theirs), sorted(fields - theirs)))
     return got

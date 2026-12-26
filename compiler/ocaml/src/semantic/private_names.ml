@@ -70,11 +70,11 @@ let names = [
    ("",
     "_od"));
   (("compression._streams", "CompressedFile"),
-   ("_check_closed _check_not_closed _enter _own_repr _piece",
-    "_closed _finisher _fp _held _holder _owned _written _wrote"));
+   ("_check_closed _enter _own_repr _piece",
+    "_closed _finisher _held _holder _owned _written _wrote"));
   (("compression._streams", "DecompressReader"),
    ("_fill _next",
-    "_at _data _decoder _end _finished _fp _size"));
+    "_at _data _decoder _end _finished"));
   (("compression.zstd", "ZstdFile"),
    ("_check_closed _enter _own_repr _piece",
     "_closed _finisher _held _holder _owned _written _wrote"));

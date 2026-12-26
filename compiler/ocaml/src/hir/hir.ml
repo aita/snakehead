@@ -1146,14 +1146,21 @@ let rec classes_in_ty acc = function
    Each bridge with its method. Lifetime: one run of the checker. *)
 let bridges : (meth * meth) list ref = ref []
 
+(* Whether the member [n] that [c] has from the class [o] is a standard module's own: [o] says so, or a class between them whose
+   namesake in CPython lacks what those beside it have (GzipFile has no _fp, LZMAFile has) *)
+let rec ours_at (c : cls) (o : cls) n =
+  let c = generic_of c and o = generic_of o in
+  !Syntax.Own_member.is_ours c.cmod c.cname n || (c != o && match c.base with Some b -> ours_at b o n | None -> false)
+
 (* What [find] gives for a member's name of the class [c]. A name of the program's own (Syntax.Own_member) that no class of the chain
    has may be written so for another class's sake: then the member of the name as written, but not a standard module's own *)
 let member_of owner find (c : cls) name =
+  let ours x n = ours_at c (owner x) n in
   match find c name with
   | None when Syntax.Own_member.is_own name ->
     let n = Syntax.Own_member.unmarked name in
     (match find c n with
-     | Some x when (let (o : cls) = generic_of (owner x) in not (!Syntax.Own_member.is_ours o.cmod o.cname n)) -> Some x
+     | Some x when not (ours x n) -> Some x
      | _ -> None)
   | x -> x
 
@@ -1198,10 +1205,9 @@ let find_field c name = Option.map snd (member_of fst field_and_owner c name)
 
 (* Whether the member that [c] has by the name [n] is a standard module's own *)
 let has_ours c n =
-  let ours (o : cls) = let o = generic_of o in !Syntax.Own_member.is_ours o.cmod o.cname n in
   match field_and_owner c n with
-  | Some (o, _) -> ours o
-  | None -> (match plain_method_ c n with Some m -> ours m.mcls | None -> false)
+  | Some (o, _) -> ours_at c o n
+  | None -> (match plain_method_ c n with Some m -> ours_at c m.mcls n | None -> false)
 
 (* Whether the program has a member of its own at or above [c] by the name [n] of a standard module's private one *)
 let own_beside c n =
