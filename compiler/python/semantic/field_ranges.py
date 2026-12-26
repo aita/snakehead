@@ -564,6 +564,10 @@ class Written:
 STEPS = [-(1 << 48), -(1 << 32), -(1 << 16), -(1 << 8), (1 << 8) - 1, (1 << 16) - 1, (1 << 32) - 1, (1 << 48) - 1]
 MOST_ROUNDS = 24  # fields may still wait for each other, one a round
 
+# A counter's longest step, and the size of a constant stored in it
+LONGEST_STEP = 256
+MOST_STORED = 1 << 48
+
 
 def inside(a: Range, b: Range) -> bool:
     """Whether every value of a is one of b."""
@@ -587,6 +591,8 @@ class FieldRanges:
         self.ranges = Ranges(FOLDING.ints)
         self.follow = all(m.name != "threading" for m in self.p.modules)
         self.proven: dict[Key, Kept] = {}
+        # the fields that only count, whose ranges the program tests where it runs
+        self.counters: dict[Key, Range] = {}
         self.writers: list[Writer] = []
         self.first: dict[Key, Kept] = {}
         if self.ranges.ints.big and not self.p.reflects:
@@ -594,7 +600,9 @@ class FieldRanges:
 
     def range(self, c: Cls, f: FieldRec) -> Range | None:
         k = key(c, f) if f.ty == TInt() else None
-        return self.proven[k].held if k is not None and k in self.proven else None
+        if k is None:
+            return None
+        return self.proven[k].held if k in self.proven else self.counters.get(k)
 
     def bodies(self) -> list[Body]:
         out: list[Body] = []
@@ -758,3 +766,40 @@ class FieldRanges:
             self.proven = less_
         elif self.holds(known):
             self.proven = known
+        self.counting(bodies)
+
+    def counting(self, bodies: list[Body]) -> None:
+        """The fields into which constants are stored, and which += and -= of small constants change."""
+        for k, p in self.first.items():
+            if k not in self.proven and inside(p.held, self.ranges.of(-MOST_STORED, MOST_STORED)):
+                self.counters[k] = p.held
+        for b in bodies:
+            self.counted(b.body)
+
+    def counted(self, body: list[Stmt]) -> None:
+        q = self.ranges
+        for s in body:
+            match s.s:
+                case SetField(_, x, c, f):
+                    k = key(c, f) if f.ty == TInt() else None
+                    if k is not None and k in self.counters:
+                        n = FOLDING.const_big(x)
+                        if n is None or abs(n) >= MOST_STORED:
+                            del self.counters[k]
+                        else:
+                            self.counters[k] = q.hull(self.counters[k], q.of(n, n))
+                case AugField(_, f, op, x, c):
+                    k = key(c, f) if f.ty == TInt() else None
+                    if k is not None and k in self.counters:
+                        n = FOLDING.const_big(x)
+                        r = self.counters[k]
+                        if n is None or abs(n) > LONGEST_STEP or op not in ("add", "sub"):
+                            del self.counters[k]
+                        elif (n >= 0) == (op == "add"):
+                            self.counters[k] = q.make(r.lo, fin((1 << 62) - 1))
+                        else:
+                            self.counters[k] = q.make(fin(-(1 << 62)), r.hi)
+                case _:
+                    pass
+            for inner in sub_blocks(s):
+                self.counted(inner)

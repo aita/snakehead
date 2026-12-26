@@ -11,6 +11,9 @@
    anything that may see them: a call, a loop's turn, what may raise, a return. Another thread sees every value: with
    threads each store is settled at once.
 
+   A counter (`self.n += 1`) has no such range, and some 2**54 steps to the end of the small ints are more than a program
+   takes: it is held so too, with a test at each step that stops the program there (docs/differences.md).
+
    Every writer has to be known. [candidates] leaves out the fields that something but an assignment of the program
    writes, and the walk covers the assignments. *)
 open Hir
@@ -29,7 +32,7 @@ module Mine = Map.Make (struct type t = int * key let compare = compare end)
 
 type place = { settled : R.range; held : R.range }
 
-(* The fields proven, with their ranges; an int field that is not here may hold any int. Final from the end of [program]
+(* The fields proven, with their ranges; an int field that is neither here nor in [counters] may hold any int. Final from the end of [program]
    (after the program's rewrites and before the lowering); each key names the class that declares the field, a generic's
    own. Lifetime: one program *)
 let proven : place Keys.t ref = ref Keys.empty
@@ -43,15 +46,20 @@ type store = { at : stmt; into : key; what : R.range }
 let narrowed : key option ref = ref None
 let overlooked : int option ref = ref None
 
+(* The fields that only count: each store is a constant, or += or -= of a small one. No range is proven of them: the
+   program stops where one leaves the small ints (snakehead::counted), so that is the range they have *)
+let counters : R.range Keys.t ref = ref Keys.empty
+
 let key (c : cls) (f : field) : key option =
   Option.map (fun (g : cls) -> (g.cmod, g.cname, f.fname)) (field_owner c f.fname)
 
-let find (c : cls) (f : field) =
-  if Keys.is_empty !proven || f.fty <> TInt then None else Option.bind (key c f) (fun k -> Keys.find_opt k !proven)
+let find known (c : cls) (f : field) = if Keys.is_empty known || f.fty <> TInt then None else Option.bind (key c f) (fun k -> Keys.find_opt k known)
+
+let is_counter c f = find !counters c f <> None
 
 (* The range of every value of the field, where it is held as a machine integer *)
 let range (c : cls) (f : field) : R.range option =
-  let r = Option.map (fun p -> p.held) (find c f) in
+  let r = match find !proven c f with Some p -> Some p.held | None -> find !counters c f in
   Facts.note "field-range" (c.cmod ^ "." ^ c.cname ^ "." ^ f.fname) (fun () ->
       match r with Some r -> R.show_bound r.lo ^ " " ^ R.show_bound r.hi | None -> "");
   r
@@ -384,6 +392,33 @@ let solve ~follow (first : place Keys.t) all : place Keys.t =
   let less = Keys.map (fun (p : place) -> { p with held = R.hull p.settled p.held }) (collect known) in
   if holds less then less else if holds known then known else Keys.empty
 
+(* -- counters ------------------------------------------------------------------------------ *)
+
+(* The longest step, and the bits of a constant stored: nearly 2**54 steps from there to the end of the small ints *)
+let longest_step = B.of_int 256
+let most_bits = 48
+
+let counting (first : place Keys.t) bodies : R.range Keys.t =
+  let constant x = match Types.const_big x with Some n when B.bit_length n <= most_bits -> Some n | _ -> None in
+  let store known (c : cls) (f : field) change =
+    match if f.fty = TInt then key c f else None with
+    | Some k when Keys.mem k known -> (match change (Keys.find k known) with Some r -> Keys.add k r known | None -> Keys.remove k known)
+    | _ -> known in
+  let stmt known (s : stmt) =
+    match s.s with
+    | SetField (_, c, f, x) -> store known c f (fun r -> Option.map (fun n -> R.hull r (R.point n)) (constant x))
+    | AugField (_, c, f, ((Add | Sub) as op), x) ->
+      store known c f (fun r ->
+          match constant x with
+          | Some n when B.compare (B.abs n) longest_step <= 0 ->
+            let up = B.sign n >= 0 = (op = A.Add) in
+            Some (if up then R.make r.lo (Fin R.small_hi) else R.make (Fin R.small_lo) r.hi)
+          | _ -> None)
+    | AugField (_, c, f, _, _) -> store known c f (fun _ -> None)
+    | _ -> known in
+  let first = Keys.filter_map (fun _ (p : place) -> if R.within (B.neg (B.pow2 most_bits)) (B.pow2 most_bits) p.held then Some p.held else None) first in
+  List.fold_left (fun known (_, b) -> List.fold_left (fold_stmt stmt) known b) first bodies
+
 (* Why no field of the program has a range, where none has *)
 let whole ~unseen =
   if not !Syntax.Int_mode.bigint then Some "an int of a fixed size wraps: each field is a machine integer already"
@@ -397,10 +432,14 @@ let follow () = (not !Syntax.Threads.on) || !Syntax.Threads.alone
 
 let program ~unseen (p : program) =
   proven := Keys.empty;
+  counters := Keys.empty;
   if whole ~unseen = None then begin
     let all = bodies p in
     let first = List.fold_left (fun acc (k, r) -> match r with Ok r -> Keys.add k { settled = r; held = r } acc | Error _ -> acc) Keys.empty (fields p all) in
-    if not (Keys.is_empty first) then proven := solve ~follow:(follow ()) first all;
+    if not (Keys.is_empty first) then begin
+      proven := solve ~follow:(follow ()) first all;
+      counters := counting (Keys.filter (fun k _ -> not (Keys.mem k !proven)) first) all
+    end;
     Option.iter (fun k -> proven := Keys.update k (Option.map (fun (p : place) ->
         match p.held.hi with Fin n -> { p with held = R.make p.held.lo (Fin (B.pred n)) } | _ -> p)) !proven) !narrowed
   end
@@ -424,4 +463,4 @@ let left_out ~unseen (p : program) : (key * string) list =
   | None ->
     List.filter_map (fun (k, r) ->
         if Keys.mem k !proven then None
-        else Some (k, match r with Error why -> why | Ok _ -> "a value stored in it is not proven to be a small int")) fields
+        else Some (k, match r with Error why -> why | Ok _ when Keys.mem k !counters -> "it only counts: a small int by the test at each step" | Ok _ -> "a value stored in it is not proven to be a small int")) fields

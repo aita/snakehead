@@ -11,6 +11,7 @@
 // indexes past the end of a list a counter fills (IndexError).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -43,7 +44,7 @@ struct Button : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str label{};
-    Int clicks{};
+    std::int64_t clicks{};
     fn<str()> on_click{};
 
     // L79: def __init__(self, label: str) -> None:

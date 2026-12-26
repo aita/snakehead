@@ -7,6 +7,7 @@
 // A `with` on a field: its object is entered and left, also when the body stores another there.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module with_field;
@@ -26,7 +27,7 @@ export namespace snk::with_field {
 struct Gate : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L6: def __init__(self) -> None:
     SNK_SMALL void init_();

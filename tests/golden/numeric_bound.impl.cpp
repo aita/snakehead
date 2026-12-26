@@ -42,7 +42,7 @@ void snk_h_top()
             3, {588251136u, 790460597u, 86u}}; return py::bigint::constant_int(k); }()));
             SNK_CHECK(51);
             SNK_ROOTS(poly_1, poly_5, (Int) total_1, (Int) dot_1, (Int) snk_u, (Int) snk_u_2,
-                    (Int) snk_u_3, (Int) snk_u_4, (Int) flip_1, (Int) add_1, (Int) snk_u_5);
+                    (Int) snk_u_3, (Int) snk_u_4, (Int) flip_1, (Int) add_1);
     py::print(poly_1, poly_2, static_cast<std::int64_t>(poly_3), static_cast<std::int64_t>(poly_4),
             poly_5);  SNK_CHECK_GC(51);
     // L52: print(
@@ -113,8 +113,8 @@ void snk_h_top()
     double add_2 = numeric_bound::s->add<double>(1.5, 2.5);
     std::int32_t add_3 = numeric_bound::s->add<std::int32_t>(static_cast<std::int32_t>(2147483647),
             static_cast<std::int32_t>(1));
-    Int snk_u_5 =
-            numeric_bound::s->calls;  SNK_KEEP(snk_u_5);
+    std::int64_t snk_u_5 =
+            numeric_bound::s->calls;
     std::int32_t largest_1 = numeric_bound::largest<std::int32_t>(static_cast<std::int32_t>(4),
             static_cast<std::int32_t>(7));  SNK_CHECK(76);
     py::print(add_1, add_2, static_cast<std::int64_t>(add_3), snk_u_5, static_cast<std::int64_t>(

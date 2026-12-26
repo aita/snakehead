@@ -29,14 +29,15 @@ struct Shared : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<::snk::threading::Lock> lock{};
-    Int clamped{};
+    std::int64_t clamped{};
     std::int64_t masked{};
     std::int64_t fixed{};
+    std::int64_t turns{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L13: def run(self, n: int) -> None:
+    // L14: def run(self, n: int) -> None:
     void run(Int n);
 
     void trace_fields(py::Tracer& t) const;

@@ -8,6 +8,7 @@
 // Values given to a slice by an iterator that raises: its error, and the list as it was.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_slices_raise;
@@ -39,7 +40,7 @@ struct Bad : Object {
 struct Bad2 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     Any dyn_attrs_{};
 
     // L17: def __init__(self):
@@ -134,9 +135,7 @@ inline const bool snk_dyn_Bad_registered_ = py::dyn::register_class(&snk_dyn_Bad
 
 // the names of class Bad2 for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Bad2_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<Bad2*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Bad2*>(o)->n = py::stored<Int>(o, x); }, true},
+    {"n", [](Object* o) -> Any { return py::box(Int(static_cast<Bad2*>(o)->n)); }, nullptr, true},
 };
 inline const py::dyn::Method snk_dyn_Bad2_methods_[] = {
     {"__init__", nullptr, 0,

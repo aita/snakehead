@@ -53,7 +53,7 @@ Int f1(N* a)
     SNK_DEF("f1", 24, Int);  SNK_ROOTS(a, (list<Int>) ys, (std::pair<Int, Int>) p, (str) s);
 
     if (global_narrowed_silent::cur != none) {
-        a->hits += 1;
+        a->hits = py::counted(a->hits, 1, "N.hits");
         std::int64_t k = (a->hits > 0 ? Int(1) : Int(2)).value();
         std::int64_t t = py::len(a->xs).value() + py::len(a->name).value();
         if (py::len(a->xs) != 0) {
@@ -92,7 +92,7 @@ Int f2(N* a)
         }
         while (t < 100) {  SNK_GC_WITH(a, t); SNK_POLL(52);
             t = py::own::add<1>(t, global_narrowed_silent::cur->n);
-            a->hits += 1;
+            a->hits = py::counted(a->hits, 1, "N.hits");
         }
         return global_narrowed_silent::cur->n + t;
     }
