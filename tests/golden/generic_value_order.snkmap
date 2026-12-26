@@ -55,10 +55,10 @@ g 93
 129 71 try:
 131 72 print(d(Bad(), Bad()))
 l 130 133
-135 74 print("caught", e)
-l 134 138
-139 75 h: Callable[[list[P], P], bool] = holds
-141 76 print(h([P(1)], P(1)), h([P(1)], P(2)))
-f 100 146 62 main
-149 79 main()
-f 150 154 1 <module>
+134 74 print("caught", e)
+l 134 135
+136 75 h: Callable[[list[P], P], bool] = holds
+138 76 print(h([P(1)], P(1)), h([P(1)], P(2)))
+f 100 143 62 main
+146 79 main()
+f 147 151 1 <module>
