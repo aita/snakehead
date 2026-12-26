@@ -86,28 +86,28 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 477 217 raise ValueError("Cannot convert negative int")
 480 218 if leaf_size > 0xFFFFFFFF:
 482 219 raise OverflowError("leaf_size is too large")
-485 220 if node_offset >> (32 if big else 16) >> 32 > 0:   # (no literal of 2**64: an int may have 64 bits)
-488 221 raise OverflowError("node_offset is too large")
-491 222 if node_depth < 0 or node_depth > 255:
-493 223 raise ValueError("node_depth must be between 0 and 255")
-496 224 if inner_size < 0 or inner_size > most:
-498 225 raise ValueError(f"inner_size must be between 0 and is {most}")
-501 226 if len(key) > most:
-503 227 raise ValueError(f"maximum key length is {most} bytes")
-506 228 state = _open_blake2(big, digest_size, key, salt, person, fanout, depth, leaf_size,
-531 230 if data:
-532 231 _update(state, data)
-538 232 return _Hash(algorithm, state, digest_size)
-549 235 def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
-557 239 return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
-566 242 def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
-574 246 return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
-582 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
-604 82 _DIGEST_SIZES: list[int] = [16, 20, 28, 32, 48, 64, 28, 32, 48, 64, 0, 0, 64, 32]
-623 83 _BLOCK_SIZES: list[int] = [64, 64, 64, 64, 128, 128, 144, 136, 104, 72, 168, 136, 128, 64]
-643 89 algorithms_guaranteed: set[str] = set(_NAMES)
-648 90 algorithms_available: set[str] = set(_NAMES)
-655 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+485 220 if node_offset >> (64 if big else 48) != 0:   # (no 0xFFFFFFFFFFFFFFFF: an int may have 64 bits)
+487 221 raise OverflowError("node_offset is too large")
+490 222 if node_depth < 0 or node_depth > 255:
+492 223 raise ValueError("node_depth must be between 0 and 255")
+495 224 if inner_size < 0 or inner_size > most:
+497 225 raise ValueError(f"inner_size must be between 0 and is {most}")
+500 226 if len(key) > most:
+502 227 raise ValueError(f"maximum key length is {most} bytes")
+505 228 state = _open_blake2(big, digest_size, key, salt, person, fanout, depth, leaf_size,
+530 230 if data:
+531 231 _update(state, data)
+537 232 return _Hash(algorithm, state, digest_size)
+548 235 def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
+556 239 return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
+565 242 def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
+573 246 return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
+581 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+603 82 _DIGEST_SIZES: list[int] = [16, 20, 28, 32, 48, 64, 28, 32, 48, 64, 0, 0, 64, 32]
+622 83 _BLOCK_SIZES: list[int] = [64, 64, 64, 64, 128, 128, 144, 136, 104, 72, 168, 136, 128, 64]
+642 89 algorithms_guaranteed: set[str] = set(_NAMES)
+647 90 algorithms_available: set[str] = set(_NAMES)
+654 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
 file compression.cppm ../../stdlib/compression/__init__.py
 file compression.impl.cpp ../../stdlib/compression/__init__.py
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
