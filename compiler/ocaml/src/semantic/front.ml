@@ -870,6 +870,7 @@ and load_unit ?(again = false) st (u : unit_) =
         Syntax.Cpython_warnings.check parsed;
         Syntax.Ignores.note ~file:u.display ~own:(Project.own_module u.path) src;
         Syntax.Walrus.check parsed;
+        Class_consts.one_meaning parsed;
         type_statements ~top:true parsed.body;
         if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
         (* open(), input() and sys.stdin, which every module sees, are io's *)

@@ -4,6 +4,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 ## Classes
 
+- A name that is both a method (a property) and a value or a field of one class (`x = 1` or `self.x = 1` beside `def x`), or a method
+  by the name of a base class's field, is a compile error with both lines (`Class_consts.one_meaning`, `Check.one_name`): CPython keeps
+  the later one, and an object's field hides a method.
 - A method defined twice in one class body (two `def m` with no `@overload`) is a compile
   error at the second, which names the first's line (`Decl`, as the class is declared): CPython
   keeps the later def, mypy --strict rejects it (`no-redef`), and C++ cannot declare the member
