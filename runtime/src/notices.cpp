@@ -126,6 +126,8 @@ R"notice(- snakehead/stdlib/string.py: Lib/string/__init__.py (Template, its def
 - snakehead/stdlib/_dyn_functools.py: Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and Łukasz Langa; Copyright (C) 2006 Python Software Foundation). Changes: lru_cache is a class; partial has no Placeholder.
 - snakehead/stdlib/_dyn_operator.py: Lib/operator.py (itemgetter, attrgetter, methodcaller and docstrings). Changes: dynamic code.
 - snakehead/stdlib/_dyn_itertools.py: Modules/itertoolsmodule.c (docstrings). Changes: written in Python.
+- snakehead/stdlib/_dyn_contextlib.py: Lib/contextlib.py (contextmanager and _GeneratorContextManager). Changes: dynamic code; no functools.wraps.
+- snakehead/stdlib/_dyn_csv.py: Lib/csv.py (DictReader and DictWriter). Changes: dynamic code; the formatting parameters are written out.
 - snakehead/stdlib/_dyn_re.py: Lib/re/__init__.py and Modules/_sre/sre.c (the functions and the methods of Pattern and Match with their docstrings; Copyright (c) 1997-2001 by Secret Labs AB). Changes: dynamic code; each class holds one of stdlib/re.
 - snakehead/stdlib/re/__init__.py: Lib/re/__init__.py and Modules/_sre/sre.c (the methods of Pattern and Match with their docstrings; Copyright (c) 1997-2001 by Secret Labs AB). Changes: type annotations; Pattern and Match written in Python in the Snakehead subset, generic over str and bytes; a cache for each of the two; no Scanner, no pickling.
 - snakehead/stdlib/re/_constants.py: Lib/re/_constants.py and Modules/_sre/sre_constants.h (Copyright (c) 1998-2001 by Secret Labs AB). Changes: plain ints written out, with lists of their names, instead of named int objects made from a list; functions instead of the replacement dicts.
@@ -137,10 +139,10 @@ R"notice(- snakehead/stdlib/string.py: Lib/string/__init__.py (Template, its def
 - snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c (math_1, is_error, loghelper's check of a float, m_tgamma's and m_lgamma's errors, math_fmod_impl, math_2 with m_remainder, math_pow_impl, math_fma_impl, math_ldexp_impl, math_frexp_impl, math_modf_impl) and Objects/longobject.c (PyLong_FromDouble's errors). Changes: C++ on doubles and 64-bit ints; an error a fault; frexp and modf as two functions each.
 - snakehead/runtime/src/core_hash.cpp: Python/pyhash.c (_Py_HashDouble, siphash13). Changes: a float by its bits, without a loop; words read whole; a key of zeros.
 - snakehead/runtime/include/snakehead/core/hash.hpp: Python/pyhash.c, Objects/tupleobject.c (tuple_hash), Include/internal/pycore_tuple.h, Objects/setobject.c (frozenset_hash). Changes: functions of one element's hash; 64-bit constants only; live entries alone.
-- snakehead/runtime/include/snakehead/listsort.hpp: Objects/listobject.c of CPython 3.14.0 (binarysort, count_run, gallop_left, gallop_right, merge_lo, merge_hi, merge_at, powerloop, found_new_run, merge_force_collapse, merge_compute_minrun, the run loop of list_sort_impl). Changes: C++ templates over the key type, an optional value type and a less-than callable; elements moved; the merge area a std::vector; no error paths; the emptied list, the keys and the reversals for reverse=True in list.hpp.
-- snakehead/runtime/include/snakehead/int.hpp: Objects/floatobject.c (float_rem, _float_div_mod). Changes: two C++ functions; a zero divisor a fault.
 )notice",
-R"notice(- snakehead/runtime/include/snakehead/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: C++ declarations over the tagged word.
+R"notice(- snakehead/runtime/include/snakehead/listsort.hpp: Objects/listobject.c of CPython 3.14.0 (binarysort, count_run, gallop_left, gallop_right, merge_lo, merge_hi, merge_at, powerloop, found_new_run, merge_force_collapse, merge_compute_minrun, the run loop of list_sort_impl). Changes: C++ templates over the key type, an optional value type and a less-than callable; elements moved; the merge area a std::vector; no error paths; the emptied list, the keys and the reversals for reverse=True in list.hpp.
+- snakehead/runtime/include/snakehead/int.hpp: Objects/floatobject.c (float_rem, _float_div_mod). Changes: two C++ functions; a zero divisor a fault.
+- snakehead/runtime/include/snakehead/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: C++ declarations over the tagged word.
 - snakehead/runtime/include/snakehead/core/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: declarations of plain functions over the tagged word.
 - snakehead/runtime/src/core_bigint.cpp: Objects/longobject.c (x_add, x_sub, x_mul, k_mul, k_lopsided_mul, v_iadd, v_isub, v_lshift, v_rshift, inplace_divrem1, x_divrem, long_hash, long_true_divide, PyLong_FromDouble, long_to_decimal_string_internal, long_format_binary, long_from_binary_base, long_from_non_binary_base, long_invmod, long_pow, long_rshift1, long_bitwise, _PyLong_GCD); Lib/_pylong.py (_divmod_pos, _div2n1n, _div3n2n). Changes: free functions over spans of 30-bit digits, scratch digits on the stack or in one block, the result a tagged word or a cell of the collector's heap; the recursive division over whole digits, in place; errors returned as a status; no interrupt checks; the power by plain squaring; the decimal conversion always quadratic.
 - snakehead/runtime/src/core.cpp: Objects/sliceobject.c (PySlice_Unpack, PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase) and Python/bltinmodule.c (cs_to_double). Changes: C++ over 64-bit ints, one function for a slice's first position, step and count; the compensated sum as one loop.
@@ -298,7 +300,8 @@ royalty-free, world-wide license to reproduce, analyze, test, perform
 and/or display publicly, prepare derivative works, distribute, and
 otherwise use the Software alone or in any derivative version,
 provided, however, that the BeOpen Python License is retained in the
-Software, alone or in any derivative version prepared by Licensee.
+)notice",
+R"notice(Software, alone or in any derivative version prepared by Licensee.
 
 3. BeOpen is making the Software available to Licensee on an "AS IS"
 basis.  BEOPEN MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
@@ -310,8 +313,7 @@ INFRINGE ANY THIRD PARTY RIGHTS.
 4. BEOPEN SHALL NOT BE LIABLE TO LICENSEE OR ANY OTHER USERS OF THE
 SOFTWARE FOR ANY INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES OR LOSS
 AS A RESULT OF USING, MODIFYING OR DISTRIBUTING THE SOFTWARE, OR ANY
-)notice",
-R"notice(DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.
+DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.
 
 5. This License Agreement will automatically terminate upon a material
 breach of its terms and conditions.
@@ -538,7 +540,8 @@ https://github.com/hukkin/tomli
 ==============================================================================
 
 What is used, from where, and what was changed:
-- snakehead/stdlib/tomllib (__init__.py, _parser.py, _re.py): CPython 3.14's Lib/tomllib. Changes: compiled as dynamic code; the private functions without annotations; a plain dict for MappingProxyType; no lru_cache; TOMLDecodeError takes msg, doc and pos only.
+)notice",
+R"notice(- snakehead/stdlib/tomllib (__init__.py, _parser.py, _re.py): CPython 3.14's Lib/tomllib. Changes: compiled as dynamic code; the private functions without annotations; a plain dict for MappingProxyType; no lru_cache; TOMLDecodeError takes msg, doc and pos only.
 
 <MIT License>
 Copyright (c) 2021 Taneli Hukkinen
@@ -547,8 +550,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-)notice",
-R"notice(copies of the Software, and to permit persons to whom the Software is
+copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in

@@ -1,0 +1,137 @@
+snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+58 320 def dist(p: Iterable[float], q: Iterable[float], /) -> float:
+63 329 ps = list(p)
+75 330 qs = list(q)
+83 331 if len(ps) != len(qs):
+85 332 raise ValueError("both points must have the same number of dimensions")
+88 333 vec: list[float] = []
+89 334 biggest = 0.0
+90 335 found_nan = False
+97 336 for i in range(len(ps)):
+109 337 x = fabs(ps[i] - qs[i])
+111 338 vec.append(x)
+112 339 found_nan = found_nan or isnan(x)
+113 340 if x > biggest:
+114 341 biggest = x
+119 337 x = fabs(ps[i] - qs[i])
+120 338 vec.append(x)
+121 339 found_nan = found_nan or isnan(x)
+122 340 if x > biggest:
+123 341 biggest = x
+128 342 return _vector_norm(vec, biggest, found_nan)
+136 346 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
+147 438 def fabs(x: float, /) -> float:
+154 552 def isnan(x: float, /) -> bool:
+161 558 def isinf(x: float, /) -> bool:
+168 564 def isfinite(x: float, /) -> bool:
+177 598 def fsum(seq: Iterable[float], /) -> float:
+181 603 partials: list[float] = []
+182 604 special_sum = 0.0
+183 605 inf_sum = 0.0
+223 606 for item in seq:
+227 607 x = item
+228 608 xsave = x
+229 609 i = 0
+241 610 for j in range(len(partials)):
+253 611 y = partials[j]
+254 612 if fabs(x) < fabs(y):
+256 613 x, y = y, x
+260 614 hi = x + y
+261 615 yr = hi - x
+262 616 lo = y - yr
+263 617 if lo != 0.0:
+264 618 partials[i] = lo
+265 619 i += 1
+267 620 x = hi
+271 611 y = partials[j]
+272 612 if fabs(x) < fabs(y):
+274 613 x, y = y, x
+278 614 hi = x + y
+279 615 yr = hi - x
+280 616 lo = y - yr
+281 617 if lo != 0.0:
+282 618 partials[i] = lo
+283 619 i += 1
+285 620 x = hi
+288 621 n = i
+289 622 if x != 0.0:
+290 623 if not isfinite(x):
+291 625 if isfinite(xsave):
+293 626 raise OverflowError("intermediate overflow in fsum")
+296 627 if isinf(xsave):
+297 628 inf_sum += xsave
+299 629 special_sum += xsave
+300 630 n = 0
+302 632 if n < len(partials):
+303 633 partials[n] = x
+305 635 partials.append(x)
+307 636 n += 1
+310 637 del partials[n:]
+313 638 if special_sum != 0.0:
+314 639 if isnan(inf_sum):
+316 640 raise ValueError("-inf + inf in fsum")
+318 641 return special_sum
+320 642 n = len(partials)
+321 643 hi = 0.0
+322 644 if n > 0:
+323 645 n -= 1
+324 646 hi = partials[n]
+325 647 lo = 0.0
+326 649 while n > 0:
+327 650 x = hi
+328 651 n -= 1
+329 652 y = partials[n]
+330 653 hi = x + y
+331 654 yr = hi - x
+332 655 lo = y - yr
+333 656 if lo != 0.0:
+334 657 break
+337 659 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+339 660 y = lo * 2.0
+340 661 x = hi + y
+341 662 yr = x - hi
+342 663 if y == yr:
+343 664 hi = x
+347 665 return hi
+352 671 def factorial(n: int, /) -> int:
+358 673 if n < 0:
+360 674 raise ValueError("factorial() not defined for negative values")
+363 675 if n > 9223372036854775807:
+365 676 raise OverflowError("factorial() argument should not exceed 9223372036854775807")
+368 677 r = 1
+371 678 for i in range(2, n + 1):
+383 679 r *= i
+390 680 return r
+404 785 def perm(n: int, k: int | None = None, /) -> int:
+410 797 if k is None:
+412 798 return factorial(n)
+415 799 if n < 0:
+417 800 raise ValueError("n must be a non-negative integer")
+420 801 if k < 0:
+422 802 raise ValueError("k must be a non-negative integer")
+425 803 if k > n:
+426 804 return 0
+428 806 r = 1
+431 807 for i in range(k):
+443 808 r *= n - i
+450 809 return r
+454 46 inf: Final = float("inf")
+462 47 nan: Final = float("nan")
+468 46 inf: Final = float("inf")
+file _dyn_math.cppm ../../stdlib/_dyn_math.py
+file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
+23 6 def prod(iterable, /, *, start=1):
+27 7 """Calculate the product of all the elements in the input iterable.
+32 14 for x in iterable:
+37 15 start = start * x
+40 16 return start
+file dynamic_math_prod.cppm dynamic_math_prod.py
+file dynamic_math_prod.impl.cpp dynamic_math_prod.py
+28 4 def p(xs): return math.prod(xs)
+f 29 36 4 p
+39 3 import math
+48 5 print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3), math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
+f 40 69 1 <module>
+73 3 import math

@@ -454,7 +454,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   (`print(sep=)`).
 - Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
   `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap`,
-  `zip_longest` and `re` for values of any types (`stdlib/_dyn_*.py`); a `NamedTuple`, or what `namedtuple()`
+  `zip_longest`, `re`, `math.prod`, `csv.writer`, `csv.DictReader`, `csv.DictWriter`, `contextmanager` and `cached_property`
+  for values of any types (`stdlib/_dyn_*.py`); a `NamedTuple`, or what `namedtuple()`
   makes, is an object there that behaves as a tuple (`isinstance(p, tuple)`, unpacking, `==`, slices).
   `x.__dict__` and `vars(x)` are an object there that reads and sets x's attributes (`stdlib/_dyn_vars.py`): those `__init__` sets come
   first in it, whatever their order, and what it gives to iterate over is a copy; it removes none, and has none of a class.

@@ -1,0 +1,14 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def dist(p: Iterator[float], q: Iterator[float]) -> float: may raise ValueError; may allocate
+def _vector_norm(vec: list[float], biggest: float, found_nan: bool) -> float: noalloc
+def fabs(x: float) -> float: noalloc
+def isnan(x: float) -> bool: noalloc
+def isinf(x: float) -> bool: noalloc
+def isfinite(x: float) -> bool: noalloc
+def fsum(seq: Iterator[float]) -> float: may raise ValueError, OverflowError; may allocate
+def factorial(n: int) -> int: may raise ValueError, OverflowError; may allocate
+def perm(n: int, k: int | None) -> int: may raise ValueError, OverflowError; may allocate
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 1f234c3ff9f5b0a569c3cc5f747cc38c

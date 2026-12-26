@@ -836,6 +836,51 @@ let special_def loc n =
       { A.s = A.FunctionDef { A.fname = n; fargs; body = [ { A.s = (if n = "__setitem__" || n = "__delitem__" then A.Expr (mk call) else A.Return (Some (mk call))); sloc = loc } ]; decorators = []; returns = None;
                               type_params = []; is_async = false }; sloc = loc }) given
 
+(* functools.cached_property: a property that computes its value at the first read and keeps it in an attribute of its own,
+   which vars() shows by the property's name (stdlib/_dyn_vars.py):
+
+       @cached_property              def _snk_compute_total(self): ...
+       def total(self): ...    -->   @property
+                                     def total(self):
+                                         if not hasattr(self, "_snk_cached_total"): self._snk_cached_total = self._snk_compute_total()
+                                         return self._snk_cached_total
+                                     @total.setter
+                                     def total(self, value): self._snk_cached_total = value *)
+let cached_properties (body : A.stmt list) =
+  let named = ref [] and modules = ref [] in
+  let rec imports (s : A.stmt) =
+    match s.s with
+    | A.Import als -> List.iter (fun (a : A.alias) -> if a.aname = "functools" then modules := Option.value a.asname ~default:a.aname :: !modules) als; [ s ]
+    | A.ImportFrom (Some ("functools" as m), als, 0) ->
+      let ours, rest = List.partition (fun (a : A.alias) -> a.aname = "cached_property") als in
+      List.iter (fun (a : A.alias) -> named := Option.value a.asname ~default:a.aname :: !named) ours;
+      if ours = [] then [ s ] else [ { s with s = (if rest = [] then A.Pass else A.ImportFrom (Some m, rest, 0)) } ]
+    | _ -> [ Ast_walk.map_blocks (List.concat_map imports) s ] in
+  let body = List.concat_map imports body in
+  let is_cached (d : A.expr) = match d.desc with
+    | A.Name n -> List.mem n !named
+    | A.Attribute ({ desc = A.Name m; _ }, "cached_property") -> List.mem m !modules
+    | _ -> false in
+  let rec stmt ~in_class (s : A.stmt) =
+    match s.s with
+    | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = List.concat_map (stmt ~in_class:true) c.cbody } } ]
+    | A.FunctionDef ({ decorators = [ d ]; fargs = { args = [ self ]; _ }; _ } as f) when in_class && is_cached d ->
+      let e k desc = A.mk desc { d.loc with col = d.loc.col + k } and at k = { d.loc with A.col = d.loc.col + k } in
+      let me k = e k (A.Name self.name) in
+      let kept k = e k (A.Attribute (me k, "_snk_cached_" ^ f.fname)) in
+      let compute = { s with s = A.FunctionDef { f with fname = "_snk_compute_" ^ f.fname; decorators = [] } } in
+      let get = { A.sloc = at 0; s = A.FunctionDef { f with decorators = [ e 0 (A.Name "property") ]; body = [
+          { A.sloc = at 1; s = A.If (e 1 (A.UnaryOp (A.Not, e 1 (A.Call (e 1 (A.Name "hasattr"), [ me 1; e 1 (A.Constant (A.Str ("_snk_cached_" ^ f.fname))) ], [])))),
+                                      [ { A.sloc = at 2; s = A.Assign ([ kept 2 ], e 2 (A.Call (e 2 (A.Attribute (me 2, "_snk_compute_" ^ f.fname)), [], []))) } ], []) };
+          { A.sloc = at 3; s = A.Return (Some (kept 3)) } ] } } in
+      let value = { self with name = "value" } in
+      let set = { A.sloc = at 4; s = A.FunctionDef { f with decorators = [ e 4 (A.Attribute (e 4 (A.Name f.fname), "setter")) ]; returns = None;
+                                                            fargs = { f.fargs with args = [ self; value ] };
+                                                            body = [ { A.sloc = at 5; s = A.Assign ([ kept 5 ], e 5 (A.Name "value")) } ] } } in
+      [ compute; get; set ]
+    | _ -> [ Ast_walk.map_blocks (List.concat_map (stmt ~in_class:false)) s ] in
+  if !named = [] && !modules = [] then body else List.concat_map (stmt ~in_class:false) body
+
 (* A class's __slots__, which is an attribute, as a statement of its own too (Decl.declare_slots): without the names that
    say nothing of a store, and none at all where one is a __dict__. A slot that no method of the class sets is a field that is
    not set yet. *)
@@ -1337,7 +1382,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   path := p;
   note_stores ~std:(Stdmods.in_dir p) m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases body)))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties body))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;

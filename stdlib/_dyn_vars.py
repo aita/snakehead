@@ -13,7 +13,8 @@ class ObjectDict(DictBase):
         self._d = {}
 
     def _held(self):
-        return vars(self._of)
+        d = vars(self._of)
+        return {name.removeprefix("_snk_cached_"): d[name] for name in d}   # (a cached_property's value by its own name)
 
     def __len__(self):
         return len(self._held())

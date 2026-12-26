@@ -26,6 +26,9 @@ let names = [
                  "delitem"; "pow"; "inv"; "index"; "is_none"; "is_not_none"; "iadd"; "isub"; "imul"; "itruediv"; "ifloordiv"; "imod"; "ipow";
                  "ilshift"; "irshift"; "iand"; "ior"; "ixor"; "iconcat"; "itemgetter"; "attrgetter"; "methodcaller" ]);
   ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ]);
+  ("contextlib", [ "contextmanager"; "GeneratorContextManager" ]);
+  ("math", [ "prod" ]);
+  ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
   ("typing", [ "TypeVar" ]);
   ("itertools", [ "accumulate"; "chain"; "groupby"; "starmap"; "zip_longest" ]);
 ]
@@ -87,10 +90,12 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
   let body = block m.body in
   if Hashtbl.length bound = 0 && Hashtbl.length classes = 0 then { A.body }
   else
+    let read = Hashtbl.create 4 in
     let expr (e : A.expr) = match e.desc with
       | A.Attribute (b, n) -> (
         match Option.bind (Option.bind (dotted b) (Hashtbl.find_opt bound)) twin with
         | Some (to_, ns) when List.mem n ns ->
+          Hashtbl.replace read to_ ();
           let chain = match String.split_on_char '.' to_ with
             | first :: rest -> List.fold_left (fun e x -> A.mk (A.Attribute (e, x)) b.loc) (A.mk (A.Name first) b.loc) rest
             | [] -> b in
@@ -111,4 +116,10 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
       | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map hints c.cbody } }
       | A.AnnAssign (t, h, v, simple) -> { s with s = A.AnnAssign (t, Ctxmgr.map_expr expr h, v, simple) }
       | _ -> Ast_walk.map_blocks (List.map hints) s in
-    { A.body = List.map (fun s -> hints (Ctxmgr.map_stmt expr s)) body }
+    let body = List.map (fun s -> hints (Ctxmgr.map_stmt expr s)) body in
+    (* a standard module's other form of which the module reads no name is not imported *)
+    let kept (a : A.alias) = not (String.starts_with ~prefix a.aname) || Hashtbl.mem read a.aname in
+    let rec imports (s : A.stmt) = match s.s with
+      | A.Import als -> { s with s = A.Import (List.filter kept als) }
+      | _ -> Ast_walk.map_blocks (List.map imports) s in
+    { A.body = List.map imports body }

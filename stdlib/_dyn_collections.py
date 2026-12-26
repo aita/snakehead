@@ -170,6 +170,7 @@ class OrderedDict(DictBase):
 
     def __init__(self, other=None, /, **kwds):
         self._d = {}
+        self._in_repr = False
         self.update(other, **kwds)
 
     def update(self, other=None, /, **kwds):
@@ -190,7 +191,13 @@ class OrderedDict(DictBase):
             self[key] = kwds[key]
 
     def __repr__(self):
-        return f"{type(self).__name__}({self._d!r})" if self._d else f"{type(self).__name__}()"
+        if self._in_repr:   # it holds itself
+            return "..."
+        self._in_repr = True
+        try:
+            return f"{type(self).__name__}({self._d!r})" if self._d else f"{type(self).__name__}()"
+        finally:
+            self._in_repr = False
 
     def __eq__(self, other):
         if isinstance(other, OrderedDict):
