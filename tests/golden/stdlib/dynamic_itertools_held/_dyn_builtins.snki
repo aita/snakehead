@@ -1,0 +1,4 @@
+snakehead-interface 1
+module _dyn_builtins (../../stdlib/_dyn_builtins.py)
+imports 
+cpp-interface a1804a25bdf0c6071569eaef6efef7cc
