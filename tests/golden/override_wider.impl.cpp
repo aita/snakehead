@@ -577,7 +577,7 @@ void Shape::trace_fields(py::Tracer& t) const
 const py::GcType Shape::gc_type{sizeof(Shape), &py::trace_object<Shape>,
         ::snk::abc::ABC::gc_type.finalize, false, 0, &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"Shape", &::snk::abc::ABC::descriptor, &Shape::gc_type,
-        "__main__", py::type_id("__main__", "Shape"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Shape>, 1, py::ancestors<::snk::abc::ABC>};
 
 void Square::trace_fields(py::Tracer& t) const
@@ -588,8 +588,8 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
         false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 2,
-        py::ancestors<::snk::abc::ABC, Shape>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>, 2, py::ancestors<::snk::abc::ABC, Shape>};
 
 void Tile::trace_fields(py::Tracer& t) const
 {
@@ -599,8 +599,8 @@ void Tile::trace_fields(py::Tracer& t) const
 const py::GcType Tile::gc_type{sizeof(Tile), &py::trace_object<Tile>, Square::gc_type.finalize,
         false, 0, &Tile::descriptor};
 const py::Descriptor Tile::descriptor{"Tile", &Square::descriptor, &Tile::gc_type, "__main__",
-        py::type_id("__main__", "Tile"), py::Kind::Class, 0, py::object_offset_of<Tile>, 3,
-        py::ancestors<::snk::abc::ABC, Shape, Square>};
+        py::type_id("__main__", "Tile"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tile>, 3, py::ancestors<::snk::abc::ABC, Shape, Square>};
 
 void Mosaic::trace_fields(py::Tracer& t) const
 {
@@ -610,7 +610,7 @@ void Mosaic::trace_fields(py::Tracer& t) const
 const py::GcType Mosaic::gc_type{sizeof(Mosaic), &py::trace_object<Mosaic>, Tile::gc_type.finalize,
         false, 0, &Mosaic::descriptor};
 const py::Descriptor Mosaic::descriptor{"Mosaic", &Tile::descriptor, &Mosaic::gc_type, "__main__",
-        py::type_id("__main__", "Mosaic"), py::Kind::Class, 0, py::object_offset_of<Mosaic>, 4,
-        py::ancestors<::snk::abc::ABC, Shape, Square, Tile>};
+        py::type_id("__main__", "Mosaic"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Mosaic>, 4, py::ancestors<::snk::abc::ABC, Shape, Square, Tile>};
 
 }  // namespace snk::override_wider

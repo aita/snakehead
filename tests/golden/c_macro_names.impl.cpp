@@ -201,7 +201,8 @@ const py::GcType INTPTR_MAX_::gc_type{sizeof(INTPTR_MAX_), &py::trace_object<INT
         CLOCK_REALTIME_::gc_type.finalize, false, 0, &INTPTR_MAX_::descriptor};
 const py::Descriptor INTPTR_MAX_::descriptor{"INTPTR_MAX", &CLOCK_REALTIME_::descriptor,
         &INTPTR_MAX_::gc_type, "__main__", py::type_id("__main__", "INTPTR_MAX"), py::Kind::Class,
-        0, py::object_offset_of<INTPTR_MAX_>, 1, py::ancestors<CLOCK_REALTIME_>};
+        py::DescFlags::identity_eq, py::object_offset_of<INTPTR_MAX_>, 1,
+        py::ancestors<CLOCK_REALTIME_>};
 
 void Based_::trace_fields(py::Tracer& t) const
 {

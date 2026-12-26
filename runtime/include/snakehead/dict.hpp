@@ -40,18 +40,6 @@ class bytearray;
 
 namespace detail {
 
-// The type of a V or None (d.get(k)'s), and a V as one
-template <class V>
-struct or_none {
-    using type = std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>;
-    SNAKEHEAD_INLINE static type of(const V& v) { return v; }
-};
-template <class... Ts>
-struct or_none<std::variant<Ts...>> {
-    using type = std::variant<Ts..., std::monostate>;
-    SNAKEHEAD_INLINE static type of(const std::variant<Ts...>& v) { return widen_union<type>(v); }
-};
-
 struct NoValue {
     inline void trace_fields(Tracer&) const {}
 };
@@ -1698,26 +1686,14 @@ public:
     // d.get(key): None when the key is absent. An object's None is the null pointer (V
     // itself); a value's is a std::variant with std::monostate (as a `T | None` union is), a
     // union's the same variant with it as one member more.
-    SNAKEHEAD_INLINE auto get_or_none(const K& key, [[maybe_unused]] Asked asked = {}) const -> typename detail::or_none<V>::type
+    SNAKEHEAD_INLINE auto get_or_none(const K& key, [[maybe_unused]] Asked asked = {}) const -> Optional<V>
     {
         if constexpr (atomic_operations) {
             const std::optional<V> v = read(key, asked);
-            if constexpr (std::is_pointer_v<V>)
-                return v ? *v : V{};
-            else {
-                if (!v)
-                    return std::monostate{};
-                return detail::or_none<V>::of(*v);
-            }
+            return v ? some_of<V>(*v) : none_of<V>();
         }
         const std::int64_t at = o_->table.find(key);
-        if constexpr (std::is_pointer_v<V>)
-            return at < 0 ? V{} : o_->table.entries[static_cast<std::size_t>(at)].value;
-        else {
-            if (at < 0)
-                return std::monostate{};
-            return detail::or_none<V>::of(o_->table.entries[static_cast<std::size_t>(at)].value);
-        }
+        return at < 0 ? none_of<V>() : some_of<V>(o_->table.entries[static_cast<std::size_t>(at)].value);
     }
 
     // d.copy(): a new dict with the same entries
@@ -1856,23 +1832,19 @@ public:
     SNAKEHEAD_INLINE auto pop_or_none(const K& key) const -> decltype(this->get_or_none(key))
     {
         if constexpr (atomic_operations) {
-            std::optional<V> v = take_out(key);
-            if constexpr (std::is_pointer_v<V>)
-                return v ? *v : V{};
-            else {
-                if (!v)
-                    return std::monostate{};
-                return detail::or_none<V>::of(*v);
-            }
+            const std::optional<V> v = take_out(key);
+            return v ? some_of<V>(*v) : none_of<V>();
         }
         const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
-        if constexpr (std::is_pointer_v<V>)
-            return at < 0 ? V{} : take(at);
-        else {
-            if (at < 0)
-                return std::monostate{};
-            return detail::or_none<V>::of(take(at));
-        }
+        return at < 0 ? none_of<V>() : some_of<V>(take(at));
+    }
+    // d.pop(key) of dynamic code: the value, which may be None, or nothing where the key is absent
+    SNAKEHEAD_INLINE std::optional<V> pop_found(const K& key) const
+    {
+        if constexpr (atomic_operations)
+            return take_out(key);
+        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
+        return at < 0 ? std::optional<V>() : std::optional<V>(take(at));
     }
 
     // del d[key]: a KeyError when absent
@@ -1908,6 +1880,9 @@ public:
         detail::raise_key_of(str("popitem(): dictionary is empty"));
         return unfilled<std::pair<K, V>>();
     }
+
+    // the value of the key taken out, none where it is not there
+    std::optional<V> taken(const K& key) const { return take_out(key, false); }
 
     // the first item removed (functools.lru_cache's oldest); O(1) amortised
     void drop_first() const
@@ -3104,11 +3079,55 @@ bool key_equal(T* a, T* b)
     return py_eq(a, b);
 }
 
+// The values of a Protocol are compared as the objects they were made from: two values of one object are not one
+// (each store as a Protocol makes a wrapper).
+template <class T>
+bool objects_eq(T* a, T* b);
+namespace detail {
+template <class T>
+concept protocol_value = requires(const T* p, Object* o) { p->snk_equal_(o, false); };
+template <class T>
+concept object_has_eq = requires(T* x) { x->eq_(x); } || requires(T* x) { x->eq_(box(x)); } || host_has_eq<T>;
+}  // namespace detail
+// What the __eq__ of obj's class says of obj and the object y, 1 or 0 (obj the right operand where `right`); -1 where
+// it has none, or one that does not take y.
+template <class T>
+int object_equal(T* obj, Object* y, bool right)
+{
+    if constexpr (detail::protocol_value<T>) {
+        return obj->snk_equal_(y, right);
+    } else if constexpr (detail::object_has_eq<T>) {
+        if (y == nullptr || is<T>(y)) {
+            T* const other = static_cast<T*>(y);
+            return right ? objects_eq(other, obj) : objects_eq(obj, other);
+        }
+        if constexpr (!requires { obj->eq_(obj); } && requires { obj->eq_(box(obj)); }) {   // (it takes any object)
+            Asking asking;
+            const bool same = obj->eq_(box_object(descriptor_of(y), static_cast<std::conditional_t<true, Object, T>*>(y)));
+            return asking.no() ? -1 : same;
+        }
+    }
+    return -1;
+}
+template <class T>
+bool protocol_values_eq(T* a, T* b)
+{
+    Object *const x = proto_object(a), *const y = proto_object(b);
+    if (x == y)
+        return true;
+    if (x != nullptr)
+        if (const int said = a->snk_equal_(y, false); said >= 0)
+            return said != 0;
+    return y != nullptr && b->snk_equal_(x, true) > 0;
+}
+
 // a == b of two objects, or None: the class's __eq__, asked of one object and itself too. (A container, a tuple among
 // them, asks whether the two are one object first: py_eq.)
 template <class T>
 bool objects_eq(T* a, T* b)
 {
+    if constexpr (detail::protocol_value<T>)
+        return protocol_values_eq(a, b);
     if (a == nullptr && b == nullptr)
         return true;
     if (a == nullptr || b == nullptr) {

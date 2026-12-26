@@ -53,4 +53,4 @@ class deque: heap
   def __gt__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
   def __ge__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
 def $init() -> None: may allocate
-cpp-interface 66b751690564bdba61bcdca09bed6ae1
+cpp-interface 2aa3c7629e778b5a526f8b7d37bd5acf

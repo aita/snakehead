@@ -243,7 +243,11 @@ let can_omit (e : expr) =
     if is_paren e then any_paren := true else visit_sub e;
     if !first = `None then first := `Expr e
   in
-  visit_sub e;
+  (match e.desc with
+   (* a tuple without parentheses (a return's): its commas come before every operator, so one comma alone leaves
+      the brackets of the first or last item to split at *)
+   | Tuple es when not (tuple_parenthesized e) -> update 13 (List.length es - 1); List.iter visit es
+   | _ -> visit_sub e);
   let parenthesized_ (x : expr) = (match x.desc with Subscript _ -> false | _ -> true) && (has_own_parens x || is_paren x) in
   if not !any_paren then false
   else if !count > 1 then false
@@ -1202,10 +1206,27 @@ and target c (t : expr) =
   | Tuple es when not (tuple_parenthesized t) -> tuple c `Default t es
   | _ -> expr_never c t
 
-(* An assignment's or return's value: an unparenthesized tuple stays so while it fits. *)
+(* An assignment's or return's value: an unparenthesized tuple stays so while it fits. A return's of two items
+   may break at its first or last item's brackets instead, as ruff has it. *)
 and value_tuple ~parent c (v : expr) =
   match v.desc with
-  | Tuple (_ :: _ :: _ as es) when not (tuple_parenthesized v) -> tuple c `Default v es
+  | Tuple (_ :: _ :: _ as es) when not (tuple_parenthesized v) ->
+    (* a trailing comma or a comment of its own: the parentheses *)
+    let written =
+      (match Src.tok_range !src v.loc with
+       | Some (_, b) when real v.loc -> Src.kind !src b = Some Token.COMMA || Src.kind !src (b + 1) = Some Token.COMMA
+       | _ -> false)
+      || (match span v with Some (a, b) -> Src.peek !src a b <> [] | None -> false) in
+    if parent = P_return && not written && can_omit v then
+      optional_parens c (fun inner ->
+          let id = match inner.nl with Ex_some id -> id | _ -> assert false in
+          let items = List.map (fun x -> snd (item_of inner x) inner) es in
+          let rec join = function
+            | [] -> []
+            | [ x ] -> [ x; D.if_break ~id (D.text ",") D.Nil ]
+            | x :: r -> x :: D.text "," :: soft_space_in inner :: join r in
+          D.concat (join items))
+    else tuple c `Default v es
   | _ -> stmt_value ~parent c v
 
 (* A clause: its header (built after its leading comments are taken), then its body. *)

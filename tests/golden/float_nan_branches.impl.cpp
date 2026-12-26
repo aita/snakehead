@@ -185,6 +185,7 @@ void Box::trace_fields(py::Tracer& t) const
 
 const py::GcType Box::gc_type{sizeof(Box), nullptr, nullptr, false, 0, &Box::descriptor};
 const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-        py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
+        py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Box>};
 
 }  // namespace snk::float_nan_branches

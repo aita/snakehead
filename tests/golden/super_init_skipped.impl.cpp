@@ -216,8 +216,8 @@ void Maybe::trace_fields(py::Tracer& t) const
 const py::GcType Maybe::gc_type{sizeof(Maybe), &py::trace_object<Maybe>, Base::gc_type.finalize,
         false, 0, &Maybe::descriptor};
 const py::Descriptor Maybe::descriptor{"Maybe", &Base::descriptor, &Maybe::gc_type, "__main__",
-        py::type_id("__main__", "Maybe"), py::Kind::Class, 0, py::object_offset_of<Maybe>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Maybe"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Maybe>, 1, py::ancestors<Base>};
 
 void Retry::trace_fields(py::Tracer& t) const
 {
@@ -228,8 +228,8 @@ void Retry::trace_fields(py::Tracer& t) const
 const py::GcType Retry::gc_type{sizeof(Retry), &py::trace_object<Retry>, Base::gc_type.finalize,
         false, 0, &Retry::descriptor};
 const py::Descriptor Retry::descriptor{"Retry", &Base::descriptor, &Retry::gc_type, "__main__",
-        py::type_id("__main__", "Retry"), py::Kind::Class, 0, py::object_offset_of<Retry>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Retry"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Retry>, 1, py::ancestors<Base>};
 
 void Bare::trace_fields(py::Tracer& t) const
 {
@@ -239,8 +239,8 @@ void Bare::trace_fields(py::Tracer& t) const
 const py::GcType Bare::gc_type{sizeof(Bare), &py::trace_object<Bare>, Base::gc_type.finalize, false,
         0, &Bare::descriptor};
 const py::Descriptor Bare::descriptor{"Bare", &Base::descriptor, &Bare::gc_type, "__main__",
-        py::type_id("__main__", "Bare"), py::Kind::Class, 0, py::object_offset_of<Bare>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Bare"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bare>, 1, py::ancestors<Base>};
 
 void Never::trace_fields(py::Tracer& t) const
 {
@@ -251,7 +251,7 @@ void Never::trace_fields(py::Tracer& t) const
 const py::GcType Never::gc_type{sizeof(Never), &py::trace_object<Never>, Base::gc_type.finalize,
         false, 0, &Never::descriptor};
 const py::Descriptor Never::descriptor{"Never", &Base::descriptor, &Never::gc_type, "__main__",
-        py::type_id("__main__", "Never"), py::Kind::Class, 0, py::object_offset_of<Never>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Never"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Never>, 1, py::ancestors<Base>};
 
 }  // namespace snk::super_init_skipped

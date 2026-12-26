@@ -1503,7 +1503,7 @@ const py::GcType AddressValueError::gc_type{sizeof(AddressValueError),
         &py::trace_object<AddressValueError>, nullptr, false, 0, &AddressValueError::descriptor};
 const py::Descriptor AddressValueError::descriptor{"ipaddress.AddressValueError",
         &ValueError::descriptor, &AddressValueError::gc_type, "ipaddress",
-        py::type_id("ipaddress", "AddressValueError"), py::Kind::Class, 0,
+        py::type_id("ipaddress", "AddressValueError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<AddressValueError>, 3,
         py::ancestors<BaseException, Exception, ValueError>};
 
@@ -1513,7 +1513,7 @@ const py::GcType NetmaskValueError::gc_type{sizeof(NetmaskValueError),
         &py::trace_object<NetmaskValueError>, nullptr, false, 0, &NetmaskValueError::descriptor};
 const py::Descriptor NetmaskValueError::descriptor{"ipaddress.NetmaskValueError",
         &ValueError::descriptor, &NetmaskValueError::gc_type, "ipaddress",
-        py::type_id("ipaddress", "NetmaskValueError"), py::Kind::Class, 0,
+        py::type_id("ipaddress", "NetmaskValueError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<NetmaskValueError>, 3,
         py::ancestors<BaseException, Exception, ValueError>};
 

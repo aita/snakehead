@@ -18,6 +18,7 @@
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <charconv>
 #include <cctype>
 #include <cerrno>
 #include <climits>
@@ -280,6 +281,21 @@ void detail::pending_where_none_may(const char* where)
     char text[200];
     detail::message(text, "an exception (", descriptor_of(ctx().raised)->name, ") is pending ", where, ": a test after the operation that raised it is missing");
     fatal(Fatal::host_contract, text);
+}
+
+void detail::untested(const char* function, int line)
+{
+    char text[300], number[16];
+    *std::to_chars(number, number + sizeof number - 1, line).ptr = '\0';
+    detail::message(text, "an exception (", descriptor_of(ctx().raised)->name, ") is pending at line ", number, " of the generated ", function,
+                    ": a test after the operation that raised it is missing");
+    fatal(Fatal::host_contract, text);
+}
+
+void expect_tested_but_exit_(const char* function, int line)
+{
+    if (!raised_is<GeneratorExit>())
+        detail::untested(function, line);
 }
 
 void restart()
@@ -915,6 +931,59 @@ Any os_error_attribute(const BaseException* e, int which)
     return e->os_error_ == nullptr ? Any() : detail::ListSlot<Any>::get(os_error_values(e)->items[static_cast<std::size_t>(which)]);
 }
 
+// The bits of an OSError's own attributes that are there: a file name of None that was set is one, as in CPython
+unsigned os_error_there(const BaseException* e)
+{
+    if (e->os_error_ == nullptr)
+        return 0;
+    if (os_error_values(e)->items.size() > 5)
+        return static_cast<unsigned>(os_error_attribute(e, 5).int_value().value());
+    return 3U | (os_error_attribute(e, 2).is_none() ? 0U : 4U) | (os_error_attribute(e, 3).is_none() ? 0U : 8U);
+}
+
+namespace {
+}  // namespace
+
+void set_own_value(BaseException* e, int which, const Any& v)
+{
+    list<Any> own;
+    if (is_instance(e, &OSError::descriptor)) {
+        for (int i = 0; i < 5; i++)
+            own.append(i == which ? v : os_error_attribute(e, i));
+        own.append(Any::of_int(Int(static_cast<std::int64_t>(os_error_there(e) | (1U << which)))));
+    } else {
+        own.append(v);
+    }
+    store(e->os_error_, stored(e, static_cast<Object*>(own.object())));
+}
+
+void exception_set_value(BaseException* e, const Int& which, const Any& v)
+{
+    link_argument_texts();
+    if (which.value() >= 0)
+        return set_own_value(e, static_cast<int>(which.value()), v);
+    // (a StopIteration's value and a SystemExit's code are of the args it was made with)
+    if (e->os_error_ == nullptr) {
+        const std::size_t n = args_size(e);
+        if (is_instance(e, &StopIteration::descriptor) || (n < 2 && is_instance(e, &SystemExit::descriptor)))
+            set_own_value(e, 0, exception_value(e));
+        else if (is_instance(e, &SystemExit::descriptor))
+            set_own_value(e, 0, Any::of_object(&tuple_type, e->args_));
+    }
+    e->key_text_ = nullptr;
+    store(e->args_, stored(e, static_cast<Object*>(v.object())));
+}
+
+void exception_set_cause(BaseException* e, BaseException* c)
+{
+    store(e->cause, stored(e, c));
+    e->suppress_context = true;
+}
+
+void exception_set_context(BaseException* e, BaseException* c) { store(e->context, stored(e, c)); }
+
+void exception_set_suppress_context(BaseException* e, bool v) { e->suppress_context = v; }
+
 namespace {
 // raise TypeError: an errno or a strerror of a type that typeshed's does not allow
 void os_error_holds(const char* name, const char* type, const Any& v)
@@ -1015,7 +1084,7 @@ bool exception_str_into(std::string& out, const BaseException* e)
 #endif
 {
     // OSError.__str__: its file names are not in its args
-    if (e->os_error_ != nullptr) {
+    if (const unsigned there = is_instance(e, &OSError::descriptor) ? os_error_there(e) : 0; (there & 4) != 0 || (there & 3) == 3) {
         const auto show = [&out](const Any& v) {   // str(v), false where its text raises
             if (!any_is_str(v))
                 return any_repr_into(out, v);
@@ -1030,11 +1099,11 @@ bool exception_str_into(std::string& out, const BaseException* e)
         out += "] ";
         if (!show(text))
             return false;
-        if (!file.is_none()) {
+        if ((there & 4) != 0) {
             out += ": ";
             if (!any_repr_into(out, file))
                 return false;
-            if (!file2.is_none()) {
+            if ((there & 8) != 0) {
                 out += " -> ";
                 if (!any_repr_into(out, file2))
                     return false;
@@ -1075,7 +1144,7 @@ void link_key_text() { key_text = key_str_into; }
 
 str exception_str(const BaseException* e)
 {
-    if (args_size(e) == 1 && any_is_str(arg_at(e, 0)) && !is_instance(e, &KeyError::descriptor))
+    if (e->os_error_ == nullptr && args_size(e) == 1 && any_is_str(arg_at(e, 0)) && !is_instance(e, &KeyError::descriptor))
         return unbox_str(arg_at(e, 0));   // (the object itself)
     std::string out;
     (void)exception_str_into(out, e);
@@ -1106,12 +1175,12 @@ list<str> exception_notes(BaseException* e)
 
 std::variant<Int, str, std::monostate> exception_code(const BaseException* e)
 {
-    const std::size_t n = args_size(e);
+    const std::size_t n = has_set_value(e) ? 1 : args_size(e);
     if (n == 0)
         return std::monostate{};
     const char* held = "tuple";
     if (n == 1) {
-        const Any& a = arg_at(e, 0);
+        const Any a = exception_value(e);
         if (a.is_none())
             return std::monostate{};
         if (a.type() == &int_type)
@@ -1130,6 +1199,8 @@ std::variant<Int, str, std::monostate> exception_code(const BaseException* e)
 
 int system_exit_status(const BaseException* e)
 {
+    if (has_set_value(e))
+        return system_exit_status(exception_with<SystemExit>(exception_value(e)));
     if (args_size(e) == 0)
         return 0;
     if (args_size(e) == 1) {
@@ -1592,16 +1663,26 @@ void detail::request_refused(std::uint64_t cpython_bytes)
 void raise_float_range()
 {
     // the C library's text, as CPython's PyErr_SetFromErrno takes it ("Numerical result out of
-    // range" on glibc, "Result too large" on Windows)
+    // range" on glibc, "Result too large" on Windows and macOS), and its number, but on WebAssembly Linux's, as
+    // every errno of the program there (stdlib/errno.py), not the C library's own (68)
+#if defined(__EMSCRIPTEN__)
+    constexpr int number = 34;
+#else
+    constexpr int number = ERANGE;
+#endif
 #if defined(_WIN32)
     char why[96];
     strerror_s(why, sizeof why, ERANGE);
 #else
     const char* why = std::strerror(ERANGE);
 #endif
-    char text[128];
-    const std::size_t n = detail::message(text, "(", ERANGE, ", '", why, "')");
-    raise_kind(FaultKind::OverflowError, text, n);
+    link_argument_texts();
+    OverflowError* const e = make<OverflowError>();
+    tuple_of<Any> args;
+    args.append(box(Int(number)));
+    args.append(box(str(std::string_view(why))));
+    e->args_ = stored(e, static_cast<Object*>(args.object()));
+    raise(e);
 }
 
 // -- the native stack and the recursion limit (SPEC.md 4.3) ----------------------------------

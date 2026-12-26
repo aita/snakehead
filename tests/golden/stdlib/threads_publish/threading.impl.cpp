@@ -221,7 +221,7 @@ const py::GcType Lock::gc_type{sizeof(Lock), &py::trace_object<Lock>, nullptr, f
         &Lock::descriptor};
 const py::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::gc_type, "threading",
         py::type_id("threading", "Lock"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Lock>, 0, nullptr,
-        &Lock_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Lock>, 0, nullptr, &Lock_table_};
 
 }  // namespace snk::threading

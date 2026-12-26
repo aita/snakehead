@@ -1,0 +1,13 @@
+gen: noraise; may allocate: line 6 is a generator, whose call allocates its frame
+plain: noraise; may allocate: line 15 creates a generator, which allocates its frame
+primed: may raise StopIteration, ValueError; may allocate: line 19 creates a generator, which allocates its frame
+mapped: noraise; may allocate: line 25 makes a function value, which allocates
+A.items: noraise; may allocate: line 30 creates a generator, which allocates its frame
+B.items: noraise; may allocate: line 35 calls plain, which creates a generator, which allocates its frame (line 15)
+first: may raise ValueError; may allocate: line 39 resumes a generator, which may do anything
+leave: may raise ValueError, StopIteration; may allocate: line 46 calls plain, which creates a generator, which allocates its frame (line 15)
+local_gen: noraise; may allocate: line 59 is a generator, whose call allocates its frame
+$init: may raise NameError, ValueError, StopIteration, IndexError, KeyError; may allocate: line 74 calls leave, which calls plain, which creates a generator, which allocates its frame (line 15)
+$start: may raise NameError, ValueError, StopIteration, IndexError, KeyError; may allocate: line 3 calls $init, which calls leave, which calls plain, which creates a generator, which allocates its frame (line 15)
+lambda (line 25): noraise; may allocate: line 25 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+local (line 59): noraise; may allocate: line 59 creates a generator, which allocates its frame

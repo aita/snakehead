@@ -86,7 +86,8 @@ template <class T> void V<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType V<T>::gc_type{sizeof(V<T>), &py::trace_object<V<T>>, nullptr,
         false, 0, &V<T>::descriptor};
 template <class T> const py::Descriptor V<T>::descriptor{"V", nullptr, &V<T>::gc_type, "__main__",
-        py::type_id("__main__", "V"), py::Kind::Class, 0, py::object_offset_of<V<T>>};
+        py::type_id("__main__", "V"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<V<T>>};
 
 inline Later* later{};
 inline K* k{};
@@ -178,7 +179,7 @@ template <> Int V<Int>::b();
 // L44: def b(self) -> T:
 template <> double V<double>::b();
 
-template <class T> T f(T x);
+template <class T> SNK_SMALL T f(T x);
 
 template <> inline Int f<Int>(Int x)
 {
@@ -194,7 +195,7 @@ template <> inline double f<double>(double x)
     return numeric_called_early::g<double>(x) + 1.0;
 }
 
-template <class T> T g(T x);
+template <class T> SNK_SMALL T g(T x);
 
 template <> inline Int g<Int>(Int x)
 {

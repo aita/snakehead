@@ -1,0 +1,8 @@
+snakehead-interface 1
+module dynamic_class_named_as_std (dynamic_class_named_as_std.py)
+imports csv
+class excel: heap
+class Dialect: heap
+def $init() -> None: may raise UnicodeEncodeError, AttributeError, ValueError, RecursionError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, AttributeError, ValueError, RecursionError; may allocate
+cpp-interface bd7b1e5df06e304a2fbc9e184067eafa

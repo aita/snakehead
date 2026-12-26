@@ -185,6 +185,8 @@ class Random:
             return 0
         if k <= 32:
             return int(self._next() >> (32 - k))
+        if not _FIXED:
+            return int.from_bytes(self._bytes_of_bits(k), "little")
         result = 0
         shift = 0
         while k > 0:
@@ -201,25 +203,22 @@ class Random:
         if n < 0:
             raise ValueError("negative argument not allowed")
         if _FIXED:
-            return self._bytes_of_words(n)
-        value = self.getrandbits(n * 8)
-        out: list[int] = []
-        for i in range(n):
-            out.append(value & 255)
-            value >>= 8
-        return bytes(out)
+            return self._bytes_of_bits(n * 8)
+        return self.getrandbits(n * 8).to_bytes(n, "little")
 
-    def _bytes_of_words(self, n: int) -> bytes:
-        """What the bits of an int of 8 * n bits are, drawn a word at a time."""
-        out: list[int] = []
-        while n > 0:
+    def _bytes_of_bits(self, k: int) -> bytes:
+        """The bytes of k random bits, the least significant first, drawn a word at a time."""
+        out = bytearray((k + 7) // 8)
+        at = 0
+        while k > 0:
             r = self._next()
-            if n < 4:
-                r >>= 32 - 8 * n
-            for i in range(min(n, 4)):
-                out.append(int(r & 255))
+            if k < 32:
+                r >>= 32 - k
+            for i in range(at, min(at + 4, len(out))):
+                out[i] = int(r & 255)
                 r >>= 8
-            n -= 4
+            at += 4
+            k -= 32
         return bytes(out)
 
     def _step_below(self, start: int, last: u64, step: u64) -> int:

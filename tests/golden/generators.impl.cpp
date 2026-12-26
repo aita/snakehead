@@ -343,6 +343,11 @@ bool values::snk_h_step(Int& out)
         case 1:;  SNK_LEAVE_CHECK(64);
         }
                 SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 63);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
         k_seq_1 = d;
         k_it_1 = k_seq_1.begin();  SNK_GC();
         while (k_it_1 != k_seq_1.end()) {  SNK_GC();
@@ -355,6 +360,11 @@ bool values::snk_h_step(Int& out)
         case 2:;  SNK_LEAVE_CHECK(66);
         }
                 SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 65);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
     }
     state = -1;
     return false;
@@ -1254,8 +1264,8 @@ void Stop::trace_fields(py::Tracer& t) const
 const py::GcType Stop::gc_type{sizeof(Stop), &py::trace_object<Stop>, nullptr, false, 0,
         &Stop::descriptor};
 const py::Descriptor Stop::descriptor{"Stop", &Exception::descriptor, &Stop::gc_type, "__main__",
-        py::type_id("__main__", "Stop"), py::Kind::Class, 0, py::object_offset_of<Stop>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Stop"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Stop>, 2, py::ancestors<BaseException, Exception>};
 
 void Scope::trace_fields(py::Tracer& t) const
 {

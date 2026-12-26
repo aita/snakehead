@@ -2195,7 +2195,7 @@ const py::GcType AllowMissing::gc_type{sizeof(AllowMissing), nullptr, nullptr, f
         &AllowMissing::descriptor};
 const py::Descriptor AllowMissing::descriptor{"snakehead_osbase.AllowMissing", nullptr,
         &AllowMissing::gc_type, "snakehead_osbase", py::type_id("snakehead_osbase", "AllowMissing"),
-        py::Kind::Class, 0, py::object_offset_of<AllowMissing>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<AllowMissing>};
 static const bool AllowMissing_repr_registered_ =
         py::register_object_repr(&AllowMissing::descriptor,
         [](Object* o) -> str { return static_cast<AllowMissing*>(o)->repr_(); });
@@ -2236,8 +2236,8 @@ void Environ::trace_fields(py::Tracer& t) const
 const py::GcType Environ::gc_type{sizeof(Environ), &py::trace_object<Environ>, nullptr, false, 0,
         &Environ::descriptor};
 const py::Descriptor Environ::descriptor{"snakehead_osbase.Environ", nullptr, &Environ::gc_type,
-        "snakehead_osbase", py::type_id("snakehead_osbase", "Environ"), py::Kind::Class, 0,
-        py::object_offset_of<Environ>};
+        "snakehead_osbase", py::type_id("snakehead_osbase", "Environ"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Environ>};
 static const bool Environ_repr_registered_ =
         py::register_object_repr(&Environ::descriptor,
         [](Object* o) -> str { return static_cast<Environ*>(o)->repr_(); });

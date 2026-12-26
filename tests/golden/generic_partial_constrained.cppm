@@ -31,7 +31,7 @@ export namespace snk::generic_partial_constrained {
 
 inline constexpr const char* snk_file_ = "generic_partial_constrained.py";
 
-template <class T, class U> T twice(T x, U y);
+template <class T, class U> SNK_SMALL T twice(T x, U y);
 
 template <class U> inline Int snk_h_twice_mono(Int x, U y)
 {
@@ -45,7 +45,7 @@ template <class U> inline double snk_h_twice_mono(double x, U y)
 
 template <class T, class U> inline T twice(T x, U y) { return snk_h_twice_mono(x, y); }
 
-template <class T, class U> T total(list<T> xs, U y);
+template <class T, class U> SNK_SMALL T total(list<T> xs, U y);
 
 template <class U> inline Int snk_h_total_mono(list<Int> xs, U y)
 {
@@ -110,7 +110,7 @@ template <class U> inline Int snk_h_countdown_mono(double x, U tag)
 template <class T, class U> inline Int countdown(T x, U tag) { return snk_h_countdown_mono(x, tag);
         }
 
-template <class T, class U, class V> std::pair<double, V> scaled(T x, U k, V y);
+template <class T, class U, class V> SNK_SMALL std::pair<double, V> scaled(T x, U k, V y);
 
 template <class V> inline std::pair<double, V> snk_h_scaled_mono(Int x, Int k, V y)
 {
@@ -150,7 +150,7 @@ template <class V> inline std::pair<double, V> snk_h_scaled_mono(double x, doubl
 template <class T, class U, class V> inline std::pair<double, V> scaled(T x, U k,
         V y) { return snk_h_scaled_mono(x, k, y); }
 
-template <class T, class U> T bumped(T x, U extra, Int base = 10);
+template <class T, class U> SNK_SMALL T bumped(T x, U extra, Int base = 10);
 
 template <class U> inline Int snk_h_bumped_mono(Int x, U extra, Int base = 10)
 {
@@ -170,7 +170,7 @@ template <class U> inline double snk_h_bumped_mono(double x, U extra, Int base =
 template <class T, class U> inline T bumped(T x, U extra,
         Int base) { return snk_h_bumped_mono(x, extra, base); }
 
-template <class T> T withargs(T x, tuple_of<Int> rest);
+template <class T> SNK_SMALL T withargs(T x, tuple_of<Int> rest);
 
 template <> inline Int withargs<Int>(Int x, tuple_of<Int> rest)
 {
@@ -194,7 +194,7 @@ template <> inline double withargs<double>(double x, tuple_of<Int> rest)
     return x * 2.0 + value_1;
 }
 
-template <class T, class U> void append_twice(T x, U y, list<T> out_);
+template <class T, class U> SNK_SMALL void append_twice(T x, U y, list<T> out_);
 
 template <class U> inline void snk_h_append_twice_mono(Int x, U y, list<Int> out_)
 {
@@ -239,7 +239,7 @@ template <class U> double lambda_closure_1<U>::operator()(double v)
 
 template <class U> void lambda_closure_1<U>::trace_fields(py::Tracer&) const {}
 
-template <class T, class U> list<T> closed(list<T> xs, U y);
+template <class T, class U> SNK_SMALL list<T> closed(list<T> xs, U y);
 
 template <class U> inline list<Int> snk_h_closed_mono(list<Int> xs, U y)
 {
@@ -269,7 +269,7 @@ template <class T, class U> inline list<T> closed(list<T> xs,
         U y) { return snk_h_closed_mono(xs, y); }
 
 // L48: def keep[T: (int, float), U](x: T, y: U) -> U:
-template <class T, class U> U keep(T x, U y)
+template <class T, class U> SNK_SMALL U keep(T x, U y)
 {
     return y;
 }

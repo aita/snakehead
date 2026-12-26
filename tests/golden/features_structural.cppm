@@ -76,6 +76,7 @@ struct Shape : Object {
     virtual double area() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Shape, stored as a Shape (type erasure): its functions call the object's
@@ -90,6 +91,8 @@ struct Shape_of final : Shape {
     double area() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -210,7 +213,7 @@ struct Options : Object {
 };
 
 // L32: def describe(s: Shape) -> str:
-template <Shape_protocol Shape_s> str describe(Shape_s s)
+template <Shape_protocol Shape_s> SNK_SMALL str describe(Shape_s s)
 {
     SNK_DEF("describe", 32, str);
 

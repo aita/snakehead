@@ -92,17 +92,16 @@ void snk_h_top()
             (Any) tmp_6, (Any) held32_3, (Any) g_2, (Any) held32_4);
 
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(4);
-    dynamic_groupby_nan::nan = py::stored_global<Any>(py::dyn::unbound());
 
     // L22: nan = float("nan")
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(22);
-    dynamic_groupby_nan::nan = py::stored_global<Any>(py::box(tmp_1));  SNK_GC();
+    dynamic_groupby_nan::nan = tmp_1;  SNK_CHECK(22);
     // L23: print(groups([nan, 1.0]), groups([1.0, 1, nan, "b"]), groups([Never(), 2, Never()]))
     Any held23 = dynamic_groupby_nan::groups(
-            py::box(list<Any>{dynamic_groupby_nan::nan, py::box(1.0)}), Any());
+            py::box(list<Any>{py::box(dynamic_groupby_nan::nan), py::box(1.0)}), Any());
             SNK_KEEP(held23); SNK_CHECK_GC(23);
     Any held23_2 = dynamic_groupby_nan::groups(
-            py::box(list<Any>{py::box(1.0), py::box(Int(1)), dynamic_groupby_nan::nan,
+            py::box(list<Any>{py::box(1.0), py::box(Int(1)), py::box(dynamic_groupby_nan::nan),
             py::box(str("b"))}), Any());  SNK_KEEP(held23_2); SNK_CHECK_GC(23);
     Any held23_3 = dynamic_groupby_nan::groups(
             py::box(list<Any>{py::box(py::make<Never>()), py::box(Int(2)),
@@ -128,7 +127,7 @@ void snk_h_top()
     Any item25_13;  SNK_KEEP(item25_13);
     ::snk::_dyn_itertools::groupby* groupby_1 =
             py::make<::snk::_dyn_itertools::groupby>(
-            py::box(list<Any>{dynamic_groupby_nan::nan, py::box(Int(2)), py::box(Int(2)),
+            py::box(list<Any>{py::box(dynamic_groupby_nan::nan), py::box(Int(2)), py::box(Int(2)),
             py::box(str("x"))}), Any());  SNK_KEEP(groupby_1); SNK_GC();
     while (groupby_1->snk_h_next(item25_13)) {  SNK_KEEP(item25_13); SNK_GC_POLL(25);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item25_13, 2));  SNK_KEEP(held);
@@ -141,19 +140,21 @@ void snk_h_top()
     // L27: print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]),
     //         groups([(nan, "a"), (nan, "a")]))
     Any held27 = dynamic_groupby_nan::groups(
-            py::box(list<Any>{dynamic_groupby_nan::nan, dynamic_groupby_nan::nan}), Any());
-            SNK_KEEP(held27); SNK_CHECK_GC(27);
+            py::box(list<Any>{py::box(dynamic_groupby_nan::nan),
+            py::box(dynamic_groupby_nan::nan)}), Any());  SNK_KEEP(held27); SNK_CHECK_GC(27);
     Any held27_2 = dynamic_groupby_nan::groups(
             py::box(list<Any>{py::box(dynamic_groupby_nan::one), py::box(dynamic_groupby_nan::one),
             py::box(py::make<Never>())}), Any());  SNK_KEEP(held27_2); SNK_CHECK_GC(27);
     Any held27_3 = dynamic_groupby_nan::groups(
-            py::box(list<Any>{py::box(str("a")), dynamic_groupby_nan::nan, dynamic_groupby_nan::nan,
-            py::box(Int(1))}), Any());  SNK_KEEP(held27_3); SNK_CHECK_GC(27);
+            py::box(list<Any>{py::box(str("a")), py::box(dynamic_groupby_nan::nan),
+            py::box(dynamic_groupby_nan::nan), py::box(Int(1))}), Any());
+            SNK_KEEP(held27_3); SNK_CHECK_GC(27);
     Any held27_4 = dynamic_groupby_nan::groups(
             py::box(
-            list<Any>{py::box(std::pair<Any, Any>{dynamic_groupby_nan::nan, py::box(str("a"))}),
-            py::box(std::pair<Any, Any>{dynamic_groupby_nan::nan, py::box(str("a"))})}), Any());
-            SNK_KEEP(held27_4); SNK_CHECK_GC(27);
+            list<Any>{
+            py::box(std::pair<Any, Any>{py::box(dynamic_groupby_nan::nan), py::box(str("a"))}),
+            py::box(std::pair<Any, Any>{py::box(dynamic_groupby_nan::nan), py::box(str("a"))})}),
+            Any());  SNK_KEEP(held27_4); SNK_CHECK_GC(27);
     py::print_in_turn(held27, held27_2, held27_3, held27_4);  SNK_CHECK_GC(27);
     // L28: old = list(itertools.groupby([1, 1, 2]))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list",
@@ -239,7 +240,10 @@ void Never::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Never, "Never", "__main__");
+const py::GcType Never::gc_type{sizeof(Never), &py::trace_object<Never>, nullptr, false, 0,
+        &Never::descriptor};
+const py::Descriptor Never::descriptor{"Never", nullptr, &Never::gc_type, "__main__",
+        py::type_id("__main__", "Never"), py::Kind::Class, 0, py::object_offset_of<Never>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

@@ -133,7 +133,7 @@ void Empty::trace_fields(py::Tracer&) const {}
 const py::GcType Empty::gc_type{sizeof(Empty), &py::trace_object<Empty>, nullptr, false, 0,
         &Empty::descriptor};
 const py::Descriptor Empty::descriptor{"Empty", &Exception::descriptor, &Empty::gc_type, "__main__",
-        py::type_id("__main__", "Empty"), py::Kind::Class, 0, py::object_offset_of<Empty>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Empty"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Empty>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::order

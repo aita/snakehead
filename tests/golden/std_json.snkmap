@@ -2,36 +2,36 @@ snakehead-sourcemap 1
 file json._scan.cppm ../../stdlib/json/_scan.py
 47 36 class ScanError(Exception):
 60 56 class Scanner:
-g 193
-194 56 class Scanner:
 g 197
 198 56 class Scanner:
 g 201
 202 56 class Scanner:
 g 205
 206 56 class Scanner:
-g 210
-211 56 class Scanner:
+g 209
+210 56 class Scanner:
 g 214
 215 56 class Scanner:
-g 219
-220 56 class Scanner:
+g 218
+219 56 class Scanner:
 g 223
 224 56 class Scanner:
 g 227
 228 56 class Scanner:
 g 231
 232 56 class Scanner:
-g 236
-237 56 class Scanner:
-g 241
-242 56 class Scanner:
-g 246
-247 56 class Scanner:
+g 235
+236 56 class Scanner:
+g 240
+241 56 class Scanner:
+g 245
+246 56 class Scanner:
 g 250
 251 56 class Scanner:
 g 254
 255 56 class Scanner:
+g 258
+259 56 class Scanner:
 file json._scan.impl.cpp ../../stdlib/json/_scan.py
 39 40 def __init__(self, msg: str, pos: int) -> None:
 43 41 super().__init__(msg)
@@ -296,15 +296,15 @@ file json._scan.impl.cpp ../../stdlib/json/_scan.py
 891 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
 file json.decoder.cppm ../../stdlib/json/decoder.py
 48 29 class JSONDecodeError(ValueError):
-90 284 class JSONDecoder:
-g 237
-238 284 class JSONDecoder:
-g 247
-248 284 class JSONDecoder:
-g 251
-252 284 class JSONDecoder:
-g 254
-255 284 class JSONDecoder:
+91 284 class JSONDecoder:
+g 239
+240 284 class JSONDecoder:
+g 249
+250 284 class JSONDecoder:
+g 253
+254 284 class JSONDecoder:
+g 256
+257 284 class JSONDecoder:
 file json.decoder.impl.cpp ../../stdlib/json/decoder.py
 37 40 def __init__(self, msg: str, doc: str, pos: int) -> None:
 42 41 lineno: int = doc[:pos].count("\n") + 1
@@ -836,117 +836,117 @@ l 229 238
 383 262 elif isinstance(key, float):
 384 263 key = self.floatstr(key)
 399 264 elif key is True:
-402 265 key = 'true'
-415 266 elif key is False:
-418 267 key = 'false'
-419 268 elif key is None:
-420 269 key = 'null'
-421 270 elif isinstance(key, int):
-423 271 key = str(int(key))
-432 272 elif self.encoder.skipkeys:
-438 273 continue
-442 276 f'not {type(key).__name__}')
-445 275 raise TypeError(f'keys must be str, int, float, bool or None, '
-448 276 f'not {type(key).__name__}')
-460 277 if first:
-462 278 first = False
-463 279 if newline_indent is not None:
-464 280 out.append(newline_indent)
-467 282 out.append(item_separator)
-470 283 out.append(self.string(key))
-474 284 out.append(self.encoder.key_separator)
-482 285 try:
-484 286 self.value(value, level + 1)
-l 483 486
-488 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
-495 289 raise
-l 487 496
-502 290 if not first and newline_indent is not None:
-505 291 out.append('\n' + self.indent * level)
-512 292 out.append('}')
-514 293 self.unmark(markerid)
-518 295 def value(self, o, level):
-534 296 if isinstance(o, str):
-540 297 self.out.append(self.string(o))
-545 298 elif o is None:
-546 299 self.out.append('null')
-577 300 elif o is True:
-580 301 self.out.append('true')
-609 302 elif o is False:
-612 303 self.out.append('false')
-615 304 elif isinstance(o, int):
-617 308 self.out.append(str(int(o)))
-624 309 elif isinstance(o, float):
-626 311 self.out.append(self.floatstr(o))
-649 312 elif isinstance(o, (list, tuple)):
-657 313 self.array(o, level)
-674 314 elif isinstance(o, dict):
-682 315 self.object(o, level)
-684 317 markerid = self.mark(o)
-689 318 if self.encoder._snk_default is not None:
-695 319 newobj = self.encoder._snk_default(o)
-699 321 newobj = self.encoder.default(o)
-707 322 try:
-708 323 self.value(newobj, level)
-l 708 709
-712 325 exc.add_note(f'when serializing {type(o).__name__} object')
-719 326 raise
-l 710 720
-721 327 self.unmark(markerid)
-753 178 for chunk in self._snk_chunks(o):
-755 179 yield chunk
-787 168 """Encode the given object and yield each string
-789 178 for chunk in self._snk_chunks(o):
-832 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
-837 57 """Constructor for JSONEncoder, with sensible defaults.
-842 99 self.skipkeys = skipkeys
-843 100 self.ensure_ascii = ensure_ascii
-844 101 self.check_circular = check_circular
-845 102 self.allow_nan = allow_nan
-846 103 self.sort_keys = sort_keys
-847 104 self.indent = indent
-848 105 self.item_separator = ', '
-849 106 self.key_separator = ': '
-850 107 if separators is not None:
-852 108 item_separator, key_separator = separators
-856 109 self.item_separator = item_separator
-857 110 self.key_separator = key_separator
-858 111 elif indent is not None:
-859 112 self.item_separator = ','
-861 114 self._snk_default = default
-881 116 def default(self, o: Any) -> Any:
-887 135 raise TypeError(f'Object of type {type(o).__name__} '
-894 138 def _snk_indent_text(self):
-898 139 if self.indent is None or isinstance(self.indent, str):
-899 140 return self.indent
-902 141 return ' ' * self.indent
-907 143 def _snk_plain(self, o):
-911 144 """o's text where json._encode can make it, else None."""
-916 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
-923 146 if option is not True and option is not False:
-930 147 return None
-935 148 for option in (self.item_separator, self.key_separator):
-939 149 if not isinstance(option, str):
-940 150 return None
-947 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-956 152 self.item_separator, self.key_separator).encode(o)
-957 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-960 152 self.item_separator, self.key_separator).encode(o)
-961 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-965 154 def encode(self, o: Any) -> str:
-970 155 """Return a JSON string representation of a Python data structure.
-972 162 text = self._snk_plain(o)
-973 163 if text is None:
-975 164 text = ''.join(self._snk_chunks(o))
-982 165 return text
-987 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-993 181 def _snk_chunks(self, o):
-999 182 writer = _Writer(self)
-1005 183 writer.value(o, 0)
-1012 184 return writer.out
-1018 19 from json._encode import PlainEncoder, float_text
-1021 0 
-1026 19 from json._encode import PlainEncoder, float_text
+401 265 key = 'true'
+414 266 elif key is False:
+416 267 key = 'false'
+417 268 elif key is None:
+418 269 key = 'null'
+419 270 elif isinstance(key, int):
+421 271 key = str(int(key))
+430 272 elif self.encoder.skipkeys:
+436 273 continue
+440 276 f'not {type(key).__name__}')
+443 275 raise TypeError(f'keys must be str, int, float, bool or None, '
+446 276 f'not {type(key).__name__}')
+458 277 if first:
+460 278 first = False
+461 279 if newline_indent is not None:
+462 280 out.append(newline_indent)
+465 282 out.append(item_separator)
+468 283 out.append(self.string(key))
+472 284 out.append(self.encoder.key_separator)
+480 285 try:
+482 286 self.value(value, level + 1)
+l 481 484
+486 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
+493 289 raise
+l 485 494
+500 290 if not first and newline_indent is not None:
+503 291 out.append('\n' + self.indent * level)
+510 292 out.append('}')
+512 293 self.unmark(markerid)
+516 295 def value(self, o, level):
+532 296 if isinstance(o, str):
+538 297 self.out.append(self.string(o))
+543 298 elif o is None:
+544 299 self.out.append('null')
+575 300 elif o is True:
+577 301 self.out.append('true')
+606 302 elif o is False:
+608 303 self.out.append('false')
+611 304 elif isinstance(o, int):
+613 308 self.out.append(str(int(o)))
+620 309 elif isinstance(o, float):
+622 311 self.out.append(self.floatstr(o))
+645 312 elif isinstance(o, (list, tuple)):
+653 313 self.array(o, level)
+670 314 elif isinstance(o, dict):
+678 315 self.object(o, level)
+680 317 markerid = self.mark(o)
+685 318 if self.encoder._snk_default is not None:
+691 319 newobj = self.encoder._snk_default(o)
+695 321 newobj = self.encoder.default(o)
+703 322 try:
+704 323 self.value(newobj, level)
+l 704 705
+708 325 exc.add_note(f'when serializing {type(o).__name__} object')
+715 326 raise
+l 706 716
+717 327 self.unmark(markerid)
+749 178 for chunk in self._snk_chunks(o):
+751 179 yield chunk
+783 168 """Encode the given object and yield each string
+785 178 for chunk in self._snk_chunks(o):
+828 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
+833 57 """Constructor for JSONEncoder, with sensible defaults.
+838 99 self.skipkeys = skipkeys
+839 100 self.ensure_ascii = ensure_ascii
+840 101 self.check_circular = check_circular
+841 102 self.allow_nan = allow_nan
+842 103 self.sort_keys = sort_keys
+843 104 self.indent = indent
+844 105 self.item_separator = ', '
+845 106 self.key_separator = ': '
+846 107 if separators is not None:
+848 108 item_separator, key_separator = separators
+852 109 self.item_separator = item_separator
+853 110 self.key_separator = key_separator
+854 111 elif indent is not None:
+855 112 self.item_separator = ','
+857 114 self._snk_default = default
+877 116 def default(self, o: Any) -> Any:
+883 135 raise TypeError(f'Object of type {type(o).__name__} '
+890 138 def _snk_indent_text(self):
+894 139 if self.indent is None or isinstance(self.indent, str):
+895 140 return self.indent
+898 141 return ' ' * self.indent
+903 143 def _snk_plain(self, o):
+907 144 """o's text where json._encode can make it, else None."""
+912 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
+919 146 if option is not True and option is not False:
+923 147 return None
+928 148 for option in (self.item_separator, self.key_separator):
+932 149 if not isinstance(option, str):
+933 150 return None
+940 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+949 152 self.item_separator, self.key_separator).encode(o)
+950 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+953 152 self.item_separator, self.key_separator).encode(o)
+954 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+958 154 def encode(self, o: Any) -> str:
+963 155 """Return a JSON string representation of a Python data structure.
+965 162 text = self._snk_plain(o)
+966 163 if text is None:
+968 164 text = ''.join(self._snk_chunks(o))
+975 165 return text
+980 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+986 181 def _snk_chunks(self, o):
+992 182 writer = _Writer(self)
+998 183 writer.value(o, 0)
+1005 184 return writer.out
+1011 19 from json._encode import PlainEncoder, float_text
+1014 0 
+1019 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,

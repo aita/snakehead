@@ -131,7 +131,7 @@ void Skip::trace_fields(py::Tracer&) const {}
 const py::GcType Skip::gc_type{sizeof(Skip), &py::trace_object<Skip>, nullptr, false, 0,
         &Skip::descriptor};
 const py::Descriptor Skip::descriptor{"Skip", &Exception::descriptor, &Skip::gc_type, "__main__",
-        py::type_id("__main__", "Skip"), py::Kind::Class, 0, py::object_offset_of<Skip>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Skip"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Skip>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::module_var_paths

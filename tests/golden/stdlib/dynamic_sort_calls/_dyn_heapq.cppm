@@ -53,68 +53,79 @@ export namespace snk::_dyn_heapq {
 
 inline Any _done{};
 
-// L12: def heappush(heap, item, /):
-// Push item onto heap, maintaining the heap invariant.
-SNK_SMALL void heappush(Any heap, Any item);
+}  // namespace snk::_dyn_heapq
 
-// L18: def heappop(heap, /):
+namespace snk::_dyn_heapq {
+
+// L12: def _no_list(what, x):
+SNK_SMALL Any _no_list(Any what, Any x);
+
+}  // namespace snk::_dyn_heapq
+
+export namespace snk::_dyn_heapq {
+
+// L16: def heappush(heap, item, /):
+// Push item onto heap, maintaining the heap invariant.
+void heappush(Any heap, Any item);
+
+// L24: def heappop(heap, /):
 Any heappop(Any heap);
 
-// L31: def heapreplace(heap, item, /):
+// L39: def heapreplace(heap, item, /):
 Any heapreplace(Any heap, Any item);
 
-// L50: def heappushpop(heap, item, /):
+// L60: def heappushpop(heap, item, /):
 // Fast version of a heappush followed by a heappop.
 Any heappushpop(Any heap, Any item);
 
-// L60: def heapify(x, /):
+// L72: def heapify(x, /):
 void heapify(Any x);
 
 }  // namespace snk::_dyn_heapq
 
 namespace snk::_dyn_heapq {
 
-// L76: def _siftdown(heap, startpos, pos):
+// L90: def _siftdown(heap, startpos, pos):
 void _siftdown(Any heap, Any startpos, Any pos);
 
-// L91: def _siftup(heap, pos):
+// L105: def _siftup(heap, pos):
 void _siftup(Any heap, Any pos);
 
 }  // namespace snk::_dyn_heapq
 
 export namespace snk::_dyn_heapq {
 
-// L109: def nsmallest(n, iterable, key=None):
+// L123: def nsmallest(n, iterable, key=None):
 Any nsmallest(Any n, Any iterable, Any key = Any());
 
-// L170: def nlargest(n, iterable, key=None):
+// L184: def nlargest(n, iterable, key=None):
 Any nlargest(Any n, Any iterable, Any key = Any());
 
-// L228: def heappop_max(heap, /):
+// L242: def heappop_max(heap, /):
 Any heappop_max(Any heap);
 
-// L241: def heapreplace_max(heap, item, /):
+// L257: def heapreplace_max(heap, item, /):
 Any heapreplace_max(Any heap, Any item);
 
-// L251: def heappush_max(heap, item, /):
+// L269: def heappush_max(heap, item, /):
 // Maxheap version of a heappush.
-SNK_SMALL void heappush_max(Any heap, Any item);
+void heappush_max(Any heap, Any item);
 
-// L257: def heappushpop_max(heap, item, /):
+// L277: def heappushpop_max(heap, item, /):
 // Maxheap fast version of a heappush followed by a heappop.
 Any heappushpop_max(Any heap, Any item);
 
-// L267: def heapify_max(x, /):
+// L289: def heapify_max(x, /):
 void heapify_max(Any x);
 
 }  // namespace snk::_dyn_heapq
 
 namespace snk::_dyn_heapq {
 
-// L274: def _siftdown_max(heap, startpos, pos):
+// L298: def _siftdown_max(heap, startpos, pos):
 void _siftdown_max(Any heap, Any startpos, Any pos);
 
-// L289: def _siftup_max(heap, pos):
+// L313: def _siftup_max(heap, pos):
 void _siftup_max(Any heap, Any pos);
 
 }  // namespace snk::_dyn_heapq

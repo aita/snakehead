@@ -383,750 +383,702 @@ l 84 101
 l 102 105
 106 28 try:
 110 29 for x in struct.iter_unpack('b', bytes(range(1, 3))):
-157 30 print(x)
-l 156 160
-l 161 162
-l 107 163
-165 32 print(e)
-l 164 167
-f 31 168 9 t0
-171 35 def t1() -> None:
-190 36 try:
-191 37 b = struct.pack('<l3s 1cs', 2147483647, b'', b"a", b'XE')
-195 38 print(b)
-197 39 print(struct.unpack('<l3s 1cs', b))
-212 40 s = struct.Struct('<l3s 1cs')
-216 41 print(s.unpack(b), s.size, struct.calcsize('<l3s 1cs'))
-l 191 224
-226 43 print(type(e).__name__, e)
-l 225 228
-230 44 buf = bytearray(range(60))
-232 45 try:
-233 46 struct.pack_into('<l3s 1cs', buf, -1, 2147483647, b'', b"a", b'XE')
-l 233 237
-239 48 print(type(e).__name__, e)
-l 238 242
-243 49 print(buf)
-244 50 try:
-246 51 print(repr(struct.unpack_from('<l3s 1cs', buf, -1)))
-l 245 272
-274 53 print(e)
-l 273 276
-277 54 try:
-281 55 for x in struct.iter_unpack('<l3s 1cs', bytes(range(1, 19))):
-326 56 print(x)
-l 325 329
-l 330 331
-l 278 332
-334 58 print(e)
-l 333 336
-f 172 337 35 t1
-340 61 def t2() -> None:
-356 62 try:
-357 63 b = struct.pack('<1lqs0Q', -42889869, 0, b'U\x89\xf5\x9e\x9b\xd0')
-361 64 print(b)
-363 65 print(struct.unpack('<1lqs0Q', b))
-375 66 s = struct.Struct('<1lqs0Q')
-379 67 print(s.unpack(b), s.size, struct.calcsize('<1lqs0Q'))
-l 357 387
-389 69 print(type(e).__name__, e)
+156 30 print(x)
+l 107 159
+161 32 print(e)
+l 160 163
+f 31 164 9 t0
+167 35 def t1() -> None:
+186 36 try:
+187 37 b = struct.pack('<l3s 1cs', 2147483647, b'', b"a", b'XE')
+191 38 print(b)
+193 39 print(struct.unpack('<l3s 1cs', b))
+208 40 s = struct.Struct('<l3s 1cs')
+212 41 print(s.unpack(b), s.size, struct.calcsize('<l3s 1cs'))
+l 187 220
+222 43 print(type(e).__name__, e)
+l 221 224
+226 44 buf = bytearray(range(60))
+228 45 try:
+229 46 struct.pack_into('<l3s 1cs', buf, -1, 2147483647, b'', b"a", b'XE')
+l 229 233
+235 48 print(type(e).__name__, e)
+l 234 238
+239 49 print(buf)
+240 50 try:
+242 51 print(repr(struct.unpack_from('<l3s 1cs', buf, -1)))
+l 241 268
+270 53 print(e)
+l 269 272
+273 54 try:
+277 55 for x in struct.iter_unpack('<l3s 1cs', bytes(range(1, 19))):
+321 56 print(x)
+l 274 324
+326 58 print(e)
+l 325 328
+f 168 329 35 t1
+332 61 def t2() -> None:
+348 62 try:
+349 63 b = struct.pack('<1lqs0Q', -42889869, 0, b'U\x89\xf5\x9e\x9b\xd0')
+353 64 print(b)
+355 65 print(struct.unpack('<1lqs0Q', b))
+367 66 s = struct.Struct('<1lqs0Q')
+371 67 print(s.unpack(b), s.size, struct.calcsize('<1lqs0Q'))
+l 349 379
+381 69 print(type(e).__name__, e)
+l 380 383
+385 70 buf = bytearray(range(60))
+387 71 try:
+388 72 struct.pack_into('<1lqs0Q', buf, -14, -42889869, 0, b'U\x89\xf5\x9e\x9b\xd0')
 l 388 391
-393 70 buf = bytearray(range(60))
-395 71 try:
-396 72 struct.pack_into('<1lqs0Q', buf, -14, -42889869, 0, b'U\x89\xf5\x9e\x9b\xd0')
-l 396 399
-401 74 print(type(e).__name__, e)
-l 400 404
-405 75 print(buf)
-406 76 try:
-408 77 print(repr(struct.unpack_from('<1lqs0Q', buf, -14)))
-l 407 432
-434 79 print(e)
-l 433 436
-437 80 try:
-441 81 for x in struct.iter_unpack('<1lqs0Q', bytes(range(1, 27))):
-482 82 print(x)
-l 481 485
-l 486 487
-l 438 488
-490 84 print(e)
-l 489 492
-f 341 493 61 t2
-496 87 def t3() -> None:
-512 88 try:
-513 89 b = struct.pack('<0q1b 1xBc', 127, 1, b"a")
-517 90 print(b)
-519 91 print(struct.unpack('<0q1b 1xBc', b))
-531 92 s = struct.Struct('<0q1b 1xBc')
-535 93 print(s.unpack(b), s.size, struct.calcsize('<0q1b 1xBc'))
-l 513 543
-545 95 print(type(e).__name__, e)
-l 544 547
-549 96 buf = bytearray(range(60))
-551 97 try:
-552 98 struct.pack_into('<0q1b 1xBc', buf, 0, 127, 1, b"a")
-l 552 555
-557 100 print(type(e).__name__, e)
-l 556 560
-561 101 print(buf)
-562 102 try:
-564 103 print(repr(struct.unpack_from('<0q1b 1xBc', buf, 0)))
-l 563 586
-588 105 print(e)
-l 587 590
-591 106 try:
-595 107 for x in struct.iter_unpack('<0q1b 1xBc', bytes(range(1, 9))):
-636 108 print(x)
-l 635 639
-l 640 641
-l 592 642
-644 110 print(e)
-l 643 646
-f 497 647 87 t3
-650 113 def t4() -> None:
-664 114 try:
-665 115 b = struct.pack('= 0e B', 255)
-667 116 print(b)
-669 117 print(struct.unpack('= 0e B', b))
-676 118 s = struct.Struct('= 0e B')
-680 119 print(s.unpack(b), s.size, struct.calcsize('= 0e B'))
-l 665 688
-690 121 print(type(e).__name__, e)
-l 689 692
-694 122 buf = bytearray(range(60))
-696 123 try:
-697 124 struct.pack_into('= 0e B', buf, 3, 255)
-l 697 699
-701 126 print(type(e).__name__, e)
-l 700 704
-705 127 print(buf)
-706 128 try:
-708 129 print(repr(struct.unpack_from('= 0e B', buf, 3)))
-l 707 724
-726 131 print(e)
-l 725 728
-729 132 try:
-733 133 for x in struct.iter_unpack('= 0e B', bytes(range(1, 3))):
-780 134 print(x)
-l 779 783
-l 784 785
-l 730 786
-788 136 print(e)
-l 787 790
-f 651 791 113 t4
-794 139 def t5() -> None:
-809 140 try:
-810 141 b = struct.pack('> 3Q', 669044901161695951, 0, 16639335038755257970)
-817 142 print(b)
-819 143 print(struct.unpack('> 3Q', b))
-828 144 s = struct.Struct('> 3Q')
-832 145 print(s.unpack(b), s.size, struct.calcsize('> 3Q'))
-l 810 840
-842 147 print(type(e).__name__, e)
-l 841 844
-846 148 buf = bytearray(range(60))
-848 149 try:
-849 150 struct.pack_into('> 3Q', buf, 3, 669044901161695951, 0, 16639335038755257970)
-l 849 857
-859 152 print(type(e).__name__, e)
-l 858 862
-863 153 print(buf)
-864 154 try:
-866 155 print(repr(struct.unpack_from('> 3Q', buf, 3)))
-l 865 885
-887 157 print(e)
-l 886 889
-890 158 try:
-894 159 for x in struct.iter_unpack('> 3Q', bytes(range(1, 50))):
-933 160 print(x)
-l 932 936
-l 937 938
-l 891 939
-941 162 print(e)
-l 940 943
-f 795 944 139 t5
-947 165 def t6() -> None:
-961 166 try:
-962 167 b = struct.pack('@ 1f', 65504.0)
-964 168 print(b)
-966 169 print(struct.unpack('@ 1f', b))
-973 170 s = struct.Struct('@ 1f')
-977 171 print(s.unpack(b), s.size, struct.calcsize('@ 1f'))
-l 962 985
-987 173 print(type(e).__name__, e)
-l 986 989
-991 174 buf = bytearray(range(60))
-993 175 try:
-994 176 struct.pack_into('@ 1f', buf, 40, 65504.0)
-l 994 996
-998 178 print(type(e).__name__, e)
-l 997 1001
-1002 179 print(buf)
-1003 180 try:
-1005 181 print(repr(struct.unpack_from('@ 1f', buf, 40)))
-l 1004 1020
-1022 183 print(e)
-l 1021 1024
-1025 184 try:
-1029 185 for x in struct.iter_unpack('@ 1f', bytes(range(1, 10))):
-1076 186 print(x)
-l 1075 1079
-l 1080 1081
-l 1026 1082
-1084 188 print(e)
-l 1083 1086
-f 948 1087 165 t6
-1090 191 def t7() -> None:
-1104 192 try:
-1105 193 b = struct.pack('>1?i 0d', True, 2147483647)
-1108 194 print(b)
-1110 195 print(struct.unpack('>1?i 0d', b))
-1117 196 s = struct.Struct('>1?i 0d')
-1121 197 print(s.unpack(b), s.size, struct.calcsize('>1?i 0d'))
-l 1105 1129
-1131 199 print(type(e).__name__, e)
-l 1130 1133
-1135 200 buf = bytearray(range(60))
-1137 201 try:
-1138 202 struct.pack_into('>1?i 0d', buf, 3, True, 2147483647)
-l 1138 1141
-1143 204 print(type(e).__name__, e)
-l 1142 1146
-1147 205 print(buf)
-1148 206 try:
-1150 207 print(repr(struct.unpack_from('>1?i 0d', buf, 3)))
-l 1149 1168
-1170 209 print(e)
-l 1169 1172
-1173 210 try:
-1177 211 for x in struct.iter_unpack('>1?i 0d', bytes(range(1, 11))):
-1228 212 print(x)
-l 1227 1231
-l 1232 1233
-l 1174 1234
-1236 214 print(e)
-l 1235 1238
-f 1091 1239 191 t7
-1242 217 def t8() -> None:
-1256 218 try:
-1257 219 b = struct.pack('<0le', 70000.0)
-1259 220 print(b)
-1261 221 print(struct.unpack('<0le', b))
-1268 222 s = struct.Struct('<0le')
-1272 223 print(s.unpack(b), s.size, struct.calcsize('<0le'))
-l 1257 1280
-1282 225 print(type(e).__name__, e)
-l 1281 1284
-1286 226 buf = bytearray(range(60))
-1288 227 try:
-1289 228 struct.pack_into('<0le', buf, -2, 70000.0)
-l 1289 1291
-1293 230 print(type(e).__name__, e)
-l 1292 1296
-1297 231 print(buf)
-1298 232 try:
-1300 233 print(repr(struct.unpack_from('<0le', buf, -2)))
-l 1299 1317
-1319 235 print(e)
-l 1318 1321
-1322 236 try:
-1326 237 for x in struct.iter_unpack('<0le', bytes(range(1, 5))):
-1373 238 print(x)
-l 1372 1376
-l 1377 1378
-l 1323 1379
-1381 240 print(e)
-l 1380 1383
-f 1243 1384 217 t8
-1387 243 def t9() -> None:
-1403 244 try:
-1404 245 b = struct.pack('=3i?h b', -1695548676, -1180591620717411303424, 8, False, -3, 94)
-1412 246 print(b)
-1414 247 print(struct.unpack('=3i?h b', b))
-1426 248 s = struct.Struct('=3i?h b')
-1430 249 print(s.unpack(b), s.size, struct.calcsize('=3i?h b'))
-l 1404 1438
-1440 251 print(type(e).__name__, e)
-l 1439 1442
-1444 252 buf = bytearray(range(60))
-1446 253 try:
-1447 254 struct.pack_into('=3i?h b', buf, 0, -1695548676, -1180591620717411303424, 8, False, -3, 94)
-l 1447 1455
-1457 256 print(type(e).__name__, e)
-l 1456 1460
-1461 257 print(buf)
-1462 258 try:
-1464 259 print(repr(struct.unpack_from('=3i?h b', buf, 0)))
-l 1463 1487
-1489 261 print(e)
-l 1488 1491
-1492 262 try:
-1496 263 for x in struct.iter_unpack('=3i?h b', bytes(range(1, 33))):
-1543 264 print(x)
-l 1542 1546
-l 1547 1548
-l 1493 1549
-1551 266 print(e)
-l 1550 1553
-f 1388 1554 243 t9
-1557 269 def t10() -> None:
-1576 270 try:
-1577 271 b = struct.pack('<h p3B q d', -32768, b'\xf8\xedj', 0, 0, 1, -9223372036854775808, 1e-7)
-1583 272 print(b)
-1585 273 print(struct.unpack('<h p3B q d', b))
-1602 274 s = struct.Struct('<h p3B q d')
-1606 275 print(s.unpack(b), s.size, struct.calcsize('<h p3B q d'))
-l 1577 1614
-1616 277 print(type(e).__name__, e)
-l 1615 1618
-1620 278 buf = bytearray(range(60))
-1622 279 try:
-1623 280 struct.pack_into('<h p3B q d', buf, 40, -32768, b'\xf8\xedj', 0, 0, 1, -9223372036854775808, 1e-7)
-l 1623 1629
-1631 282 print(type(e).__name__, e)
-l 1630 1634
-1635 283 print(buf)
-1636 284 try:
-1638 285 print(repr(struct.unpack_from('<h p3B q d', buf, 40)))
-l 1637 1664
-1666 287 print(e)
-l 1665 1668
-1669 288 try:
-1673 289 for x in struct.iter_unpack('<h p3B q d', bytes(range(1, 45))):
-1723 290 print(x)
-l 1722 1726
-l 1727 1728
-l 1670 1729
-1731 292 print(e)
-l 1730 1733
-f 1558 1734 269 t10
-1737 295 def t11() -> None:
-1751 296 try:
-1752 297 b = struct.pack('!3xB', 1)
-1754 298 print(b)
-1756 299 print(struct.unpack('!3xB', b))
-1763 300 s = struct.Struct('!3xB')
-1767 301 print(s.unpack(b), s.size, struct.calcsize('!3xB'))
-l 1752 1775
-1777 303 print(type(e).__name__, e)
-l 1776 1779
-1781 304 buf = bytearray(range(60))
-1783 305 try:
-1784 306 struct.pack_into('!3xB', buf, 3, 1)
-l 1784 1786
-1788 308 print(type(e).__name__, e)
-l 1787 1791
-1792 309 print(buf)
-1793 310 try:
-1795 311 print(repr(struct.unpack_from('!3xB', buf, 3)))
-l 1794 1811
-1813 313 print(e)
-l 1812 1815
-1816 314 try:
-1820 315 for x in struct.iter_unpack('!3xB', bytes(range(1, 9))):
-1867 316 print(x)
-l 1866 1870
-l 1871 1872
-l 1817 1873
-1875 318 print(e)
-l 1874 1877
-f 1738 1878 295 t11
-1881 321 def t12() -> None:
-1901 322 try:
-1902 323 b = struct.pack('=1l2d2I3p', 0, -2.25, 65504.0, 0, 1, b'\x92')
-1907 324 print(b)
-1909 325 print(struct.unpack('=1l2d2I3p', b))
-1926 326 s = struct.Struct('=1l2d2I3p')
-1930 327 print(s.unpack(b), s.size, struct.calcsize('=1l2d2I3p'))
-l 1902 1938
-1940 329 print(type(e).__name__, e)
-l 1939 1942
-1944 330 buf = bytearray(range(60))
-1946 331 try:
-1947 332 struct.pack_into('=1l2d2I3p', buf, 1, 0, -2.25, 65504.0, 0, 1, b'\x92')
-l 1947 1951
-1953 334 print(type(e).__name__, e)
-l 1952 1956
-1957 335 print(buf)
-1958 336 try:
-1960 337 print(repr(struct.unpack_from('=1l2d2I3p', buf, 1)))
-l 1959 1987
-1989 339 print(e)
-l 1988 1991
-1992 340 try:
-1996 341 for x in struct.iter_unpack('=1l2d2I3p', bytes(range(1, 63))):
-2046 342 print(x)
-l 2045 2049
-l 2050 2051
-l 1993 2052
-2054 344 print(e)
-l 2053 2056
-f 1882 2057 321 t12
-2060 347 def t13() -> None:
-2076 348 try:
-2077 349 b = struct.pack('>B l2h2e', 1, 3, -9120, 0, -0.0, 0.1)
-2080 350 print(b)
-2082 351 print(struct.unpack('>B l2h2e', b))
-2095 352 s = struct.Struct('>B l2h2e')
-2099 353 print(s.unpack(b), s.size, struct.calcsize('>B l2h2e'))
-l 2077 2107
-2109 355 print(type(e).__name__, e)
-l 2108 2111
-2113 356 buf = bytearray(range(60))
-2115 357 try:
-2116 358 struct.pack_into('>B l2h2e', buf, 40, 1, 3, -9120, 0, -0.0, 0.1)
-l 2116 2120
-2122 360 print(type(e).__name__, e)
-l 2121 2125
-2126 361 print(buf)
-2127 362 try:
-2129 363 print(repr(struct.unpack_from('>B l2h2e', buf, 40)))
-l 2128 2153
-2155 365 print(e)
-l 2154 2157
-2158 366 try:
-2162 367 for x in struct.iter_unpack('>B l2h2e', bytes(range(1, 28))):
-2210 368 print(x)
-l 2209 2213
-l 2214 2215
-l 2159 2216
-2218 370 print(e)
-l 2217 2220
-f 2061 2221 347 t13
-2224 373 def t14() -> None:
-2240 374 try:
-2241 375 b = struct.pack('=0f1b3e1Qx', -128, -0.0, 3, -0.0, 18446744073709551615)
-2249 376 print(b)
-2251 377 print(struct.unpack('=0f1b3e1Qx', b))
-2262 378 s = struct.Struct('=0f1b3e1Qx')
-2266 379 print(s.unpack(b), s.size, struct.calcsize('=0f1b3e1Qx'))
-l 2241 2274
-2276 381 print(type(e).__name__, e)
-l 2275 2278
-2280 382 buf = bytearray(range(60))
-2282 383 try:
-2283 384 struct.pack_into('=0f1b3e1Qx', buf, -17, -128, -0.0, 3, -0.0, 18446744073709551615)
-l 2283 2291
-2293 386 print(type(e).__name__, e)
-l 2292 2296
-2297 387 print(buf)
-2298 388 try:
-2300 389 print(repr(struct.unpack_from('=0f1b3e1Qx', buf, -17)))
-l 2299 2324
-2326 391 print(e)
-l 2325 2328
-2329 392 try:
-2333 393 for x in struct.iter_unpack('=0f1b3e1Qx', bytes(range(1, 33))):
-2379 394 print(x)
-l 2378 2382
-l 2383 2384
-l 2330 2385
-2387 396 print(e)
-l 2386 2389
-f 2225 2390 373 t14
-2393 399 def t15() -> None:
-2415 400 try:
-2417 401 b = struct.pack('<?2d2h b3p', False, 1e-7, float("inf"), 1, -29160, 1, b'E\x1b')
-2425 402 print(b)
-2427 403 print(struct.unpack('<?2d2h b3p', b))
-2445 404 s = struct.Struct('<?2d2h b3p')
-2449 405 print(s.unpack(b), s.size, struct.calcsize('<?2d2h b3p'))
-l 2416 2457
-2459 407 print(type(e).__name__, e)
-l 2458 2461
-2463 408 buf = bytearray(range(60))
-2465 409 try:
-2468 410 struct.pack_into('<?2d2h b3p', buf, 3, False, 1e-7, float("inf"), 1, -29160, 1, b'E\x1b')
-l 2466 2476
-2478 412 print(type(e).__name__, e)
-l 2477 2481
-2482 413 print(buf)
-2483 414 try:
-2485 415 print(repr(struct.unpack_from('<?2d2h b3p', buf, 3)))
-l 2484 2514
-2516 417 print(e)
-l 2515 2518
-2519 418 try:
-2523 419 for x in struct.iter_unpack('<?2d2h b3p', bytes(range(1, 52))):
-2576 420 print(x)
-l 2575 2579
-l 2580 2581
-l 2520 2582
-2584 422 print(e)
-l 2583 2586
-f 2394 2587 399 t15
-2590 425 def t16() -> None:
-2606 426 try:
-2607 427 b = struct.pack('< I2Lq3Q', 8, 0, 0, 9223372036854775807, 1, 18446744073709551615, 1)
-2616 428 print(b)
-2618 429 print(struct.unpack('< I2Lq3Q', b))
-2632 430 s = struct.Struct('< I2Lq3Q')
-2636 431 print(s.unpack(b), s.size, struct.calcsize('< I2Lq3Q'))
-l 2607 2644
-2646 433 print(type(e).__name__, e)
-l 2645 2648
-2650 434 buf = bytearray(range(60))
-2652 435 try:
-2653 436 struct.pack_into('< I2Lq3Q', buf, -1, 8, 0, 0, 9223372036854775807, 1, 18446744073709551615, 1)
-l 2653 2661
-2663 438 print(type(e).__name__, e)
-l 2662 2666
-2667 439 print(buf)
-2668 440 try:
-2670 441 print(repr(struct.unpack_from('< I2Lq3Q', buf, -1)))
-l 2669 2696
-2698 443 print(e)
-l 2697 2700
-2701 444 try:
-2705 445 for x in struct.iter_unpack('< I2Lq3Q', bytes(range(1, 89))):
-2755 446 print(x)
-l 2754 2758
-l 2759 2760
-l 2702 2761
-2763 448 print(e)
-l 2762 2765
-f 2591 2766 425 t16
-2769 451 def t17() -> None:
-2789 452 try:
-2790 453 b = struct.pack('<2I0s i 2e', 4294967295, 8, b'\xcc\xaf\x8f', 3, 0.1, 65504.0)
-2795 454 print(b)
-2797 455 print(struct.unpack('<2I0s i 2e', b))
-2814 456 s = struct.Struct('<2I0s i 2e')
-2818 457 print(s.unpack(b), s.size, struct.calcsize('<2I0s i 2e'))
-l 2790 2826
-2828 459 print(type(e).__name__, e)
-l 2827 2830
-2832 460 buf = bytearray(range(60))
-2834 461 try:
-2835 462 struct.pack_into('<2I0s i 2e', buf, 1, 4294967295, 8, b'\xcc\xaf\x8f', 3, 0.1, 65504.0)
-l 2835 2839
-2841 464 print(type(e).__name__, e)
-l 2840 2844
-2845 465 print(buf)
-2846 466 try:
-2848 467 print(repr(struct.unpack_from('<2I0s i 2e', buf, 1)))
-l 2847 2875
-2877 469 print(e)
-l 2876 2879
-2880 470 try:
-2884 471 for x in struct.iter_unpack('<2I0s i 2e', bytes(range(1, 33))):
-2933 472 print(x)
-l 2932 2936
-l 2937 2938
-l 2881 2939
-2941 474 print(e)
-l 2940 2943
-f 2770 2944 451 t17
-2947 477 def t18() -> None:
-2964 478 try:
-2965 479 b = struct.pack('=p2qh ?', b'\xdf\x04\xa4y\xc7', 0, 0, 0, False)
-2968 480 print(b)
-2970 481 print(struct.unpack('=p2qh ?', b))
-2984 482 s = struct.Struct('=p2qh ?')
-2988 483 print(s.unpack(b), s.size, struct.calcsize('=p2qh ?'))
-l 2965 2996
-2998 485 print(type(e).__name__, e)
-l 2997 3000
-3002 486 buf = bytearray(range(60))
-3004 487 try:
-3005 488 struct.pack_into('=p2qh ?', buf, 1, b'\xdf\x04\xa4y\xc7', 0, 0, 0, False)
-l 3005 3009
-3011 490 print(type(e).__name__, e)
-l 3010 3014
-3015 491 print(buf)
-3016 492 try:
-3018 493 print(repr(struct.unpack_from('=p2qh ?', buf, 1)))
-l 3017 3041
-3043 495 print(e)
-l 3042 3045
-3046 496 try:
-3050 497 for x in struct.iter_unpack('=p2qh ?', bytes(range(1, 41))):
-3095 498 print(x)
-l 3094 3098
-l 3099 3100
-l 3047 3101
-3103 500 print(e)
-l 3102 3105
-f 2948 3106 477 t18
-3109 503 def t19() -> None:
-3123 504 try:
-3124 505 b = struct.pack('@0ef', -2.25)
-3126 506 print(b)
-3128 507 print(struct.unpack('@0ef', b))
-3135 508 s = struct.Struct('@0ef')
-3139 509 print(s.unpack(b), s.size, struct.calcsize('@0ef'))
-l 3124 3147
-3149 511 print(type(e).__name__, e)
-l 3148 3151
-3153 512 buf = bytearray(range(60))
-3155 513 try:
-3156 514 struct.pack_into('@0ef', buf, 1, -2.25)
-l 3156 3158
-3160 516 print(type(e).__name__, e)
-l 3159 3163
-3164 517 print(buf)
-3165 518 try:
-3167 519 print(repr(struct.unpack_from('@0ef', buf, 1)))
-l 3166 3182
-3184 521 print(e)
-l 3183 3186
-3187 522 try:
-3191 523 for x in struct.iter_unpack('@0ef', bytes(range(1, 10))):
-3238 524 print(x)
-l 3237 3241
-l 3242 3243
-l 3188 3244
-3246 526 print(e)
-l 3245 3248
-f 3110 3249 503 t19
-3252 529 def t20() -> None:
-3267 530 try:
-3268 531 b = struct.pack('<?BQ', False, 162, 3124932874111753020)
-3271 532 print(b)
-3273 533 print(struct.unpack('<?BQ', b))
-3282 534 s = struct.Struct('<?BQ')
-3286 535 print(s.unpack(b), s.size, struct.calcsize('<?BQ'))
-l 3268 3294
-3296 537 print(type(e).__name__, e)
-l 3295 3298
-3300 538 buf = bytearray(range(60))
-3302 539 try:
-3303 540 struct.pack_into('<?BQ', buf, 100, False, 162, 3124932874111753020)
-l 3303 3306
-3308 542 print(type(e).__name__, e)
-l 3307 3311
-3312 543 print(buf)
-3313 544 try:
-3315 545 print(repr(struct.unpack_from('<?BQ', buf, 100)))
-l 3314 3334
-3336 547 print(e)
-l 3335 3338
-3339 548 try:
-3343 549 for x in struct.iter_unpack('<?BQ', bytes(range(1, 21))):
-3382 550 print(x)
-l 3381 3385
-l 3386 3387
-l 3340 3388
-3390 552 print(e)
-l 3389 3392
-f 3253 3393 529 t20
-3396 555 def t21() -> None:
-3412 556 try:
-3413 557 b = struct.pack('?h1si', True, 0, b'\xee\x19\xf3{!\xf6', -2017032393)
-3417 558 print(b)
-3419 559 print(struct.unpack('?h1si', b))
-3432 560 s = struct.Struct('?h1si')
-3436 561 print(s.unpack(b), s.size, struct.calcsize('?h1si'))
-l 3413 3444
-3446 563 print(type(e).__name__, e)
-l 3445 3448
-3450 564 buf = bytearray(range(60))
-3452 565 try:
-3453 566 struct.pack_into('?h1si', buf, 0, True, 0, b'\xee\x19\xf3{!\xf6', -2017032393)
-l 3453 3457
-3459 568 print(type(e).__name__, e)
-l 3458 3462
-3463 569 print(buf)
-3464 570 try:
-3466 571 print(repr(struct.unpack_from('?h1si', buf, 0)))
-l 3465 3489
-3491 573 print(e)
-l 3490 3493
-3494 574 try:
-3498 575 for x in struct.iter_unpack('?h1si', bytes(range(1, 25))):
-3542 576 print(x)
-l 3541 3545
-l 3546 3547
-l 3495 3548
-3550 578 print(e)
-l 3549 3552
-f 3397 3553 555 t21
-3556 581 def t22() -> None:
-3571 582 try:
-3572 583 b = struct.pack('@1x0fexe', -0.0, 1e-7)
-3574 584 print(b)
-3576 585 print(struct.unpack('@1x0fexe', b))
-3583 586 s = struct.Struct('@1x0fexe')
-3587 587 print(s.unpack(b), s.size, struct.calcsize('@1x0fexe'))
-l 3572 3595
-3597 589 print(type(e).__name__, e)
-l 3596 3599
-3601 590 buf = bytearray(range(60))
-3603 591 try:
-3604 592 struct.pack_into('@1x0fexe', buf, 40, -0.0, 1e-7)
-l 3604 3606
-3608 594 print(type(e).__name__, e)
-l 3607 3611
-3612 595 print(buf)
-3613 596 try:
-3615 597 print(repr(struct.unpack_from('@1x0fexe', buf, 40)))
-l 3614 3632
-3634 599 print(e)
-l 3633 3636
-3637 600 try:
-3641 601 for x in struct.iter_unpack('@1x0fexe', bytes(range(1, 21))):
-3692 602 print(x)
-l 3691 3695
-l 3696 3697
-l 3638 3698
-3700 604 print(e)
-l 3699 3702
-f 3557 3703 581 t22
-3706 607 def t23() -> None:
-3720 608 try:
-3721 609 b = struct.pack('>0?B', 1180591620717411303424)
-3728 610 print(b)
-3730 611 print(struct.unpack('>0?B', b))
-3737 612 s = struct.Struct('>0?B')
-3741 613 print(s.unpack(b), s.size, struct.calcsize('>0?B'))
-l 3721 3749
-3751 615 print(type(e).__name__, e)
-l 3750 3753
-3755 616 buf = bytearray(range(60))
-3757 617 try:
-3758 618 struct.pack_into('>0?B', buf, -1, 1180591620717411303424)
-l 3758 3766
-3768 620 print(type(e).__name__, e)
-l 3767 3771
-3772 621 print(buf)
-3773 622 try:
-3775 623 print(repr(struct.unpack_from('>0?B', buf, -1)))
-l 3774 3793
-3795 625 print(e)
-l 3794 3797
-3798 626 try:
-3802 627 for x in struct.iter_unpack('>0?B', bytes(range(1, 4))):
-3849 628 print(x)
-l 3848 3852
-l 3853 3854
-l 3799 3855
-3857 630 print(e)
-l 3856 3859
-f 3707 3860 607 t23
-3863 4 import struct
-3869 633 t0()
-3870 634 t1()
-3871 635 t2()
-3872 636 t3()
-3873 637 t4()
-3874 638 t5()
-3875 639 t6()
-3876 640 t7()
-3877 641 t8()
-3878 642 t9()
-3879 643 t10()
-3880 644 t11()
-3881 645 t12()
-3882 646 t13()
-3883 647 t14()
-3884 648 t15()
-3885 649 t16()
-3886 650 t17()
-3887 651 t18()
-3888 652 t19()
-3889 653 t20()
-3890 654 t21()
-3891 655 t22()
-3892 656 t23()
-f 3864 3893 1 <module>
-3897 4 import struct
+393 74 print(type(e).__name__, e)
+l 392 396
+397 75 print(buf)
+398 76 try:
+400 77 print(repr(struct.unpack_from('<1lqs0Q', buf, -14)))
+l 399 424
+426 79 print(e)
+l 425 428
+429 80 try:
+433 81 for x in struct.iter_unpack('<1lqs0Q', bytes(range(1, 27))):
+473 82 print(x)
+l 430 476
+478 84 print(e)
+l 477 480
+f 333 481 61 t2
+484 87 def t3() -> None:
+500 88 try:
+501 89 b = struct.pack('<0q1b 1xBc', 127, 1, b"a")
+505 90 print(b)
+507 91 print(struct.unpack('<0q1b 1xBc', b))
+519 92 s = struct.Struct('<0q1b 1xBc')
+523 93 print(s.unpack(b), s.size, struct.calcsize('<0q1b 1xBc'))
+l 501 531
+533 95 print(type(e).__name__, e)
+l 532 535
+537 96 buf = bytearray(range(60))
+539 97 try:
+540 98 struct.pack_into('<0q1b 1xBc', buf, 0, 127, 1, b"a")
+l 540 543
+545 100 print(type(e).__name__, e)
+l 544 548
+549 101 print(buf)
+550 102 try:
+552 103 print(repr(struct.unpack_from('<0q1b 1xBc', buf, 0)))
+l 551 574
+576 105 print(e)
+l 575 578
+579 106 try:
+583 107 for x in struct.iter_unpack('<0q1b 1xBc', bytes(range(1, 9))):
+623 108 print(x)
+l 580 626
+628 110 print(e)
+l 627 630
+f 485 631 87 t3
+634 113 def t4() -> None:
+648 114 try:
+649 115 b = struct.pack('= 0e B', 255)
+651 116 print(b)
+653 117 print(struct.unpack('= 0e B', b))
+660 118 s = struct.Struct('= 0e B')
+664 119 print(s.unpack(b), s.size, struct.calcsize('= 0e B'))
+l 649 672
+674 121 print(type(e).__name__, e)
+l 673 676
+678 122 buf = bytearray(range(60))
+680 123 try:
+681 124 struct.pack_into('= 0e B', buf, 3, 255)
+l 681 683
+685 126 print(type(e).__name__, e)
+l 684 688
+689 127 print(buf)
+690 128 try:
+692 129 print(repr(struct.unpack_from('= 0e B', buf, 3)))
+l 691 708
+710 131 print(e)
+l 709 712
+713 132 try:
+717 133 for x in struct.iter_unpack('= 0e B', bytes(range(1, 3))):
+763 134 print(x)
+l 714 766
+768 136 print(e)
+l 767 770
+f 635 771 113 t4
+774 139 def t5() -> None:
+789 140 try:
+790 141 b = struct.pack('> 3Q', 669044901161695951, 0, 16639335038755257970)
+797 142 print(b)
+799 143 print(struct.unpack('> 3Q', b))
+808 144 s = struct.Struct('> 3Q')
+812 145 print(s.unpack(b), s.size, struct.calcsize('> 3Q'))
+l 790 820
+822 147 print(type(e).__name__, e)
+l 821 824
+826 148 buf = bytearray(range(60))
+828 149 try:
+829 150 struct.pack_into('> 3Q', buf, 3, 669044901161695951, 0, 16639335038755257970)
+l 829 837
+839 152 print(type(e).__name__, e)
+l 838 842
+843 153 print(buf)
+844 154 try:
+846 155 print(repr(struct.unpack_from('> 3Q', buf, 3)))
+l 845 865
+867 157 print(e)
+l 866 869
+870 158 try:
+874 159 for x in struct.iter_unpack('> 3Q', bytes(range(1, 50))):
+912 160 print(x)
+l 871 915
+917 162 print(e)
+l 916 919
+f 775 920 139 t5
+923 165 def t6() -> None:
+937 166 try:
+938 167 b = struct.pack('@ 1f', 65504.0)
+940 168 print(b)
+942 169 print(struct.unpack('@ 1f', b))
+949 170 s = struct.Struct('@ 1f')
+953 171 print(s.unpack(b), s.size, struct.calcsize('@ 1f'))
+l 938 961
+963 173 print(type(e).__name__, e)
+l 962 965
+967 174 buf = bytearray(range(60))
+969 175 try:
+970 176 struct.pack_into('@ 1f', buf, 40, 65504.0)
+l 970 972
+974 178 print(type(e).__name__, e)
+l 973 977
+978 179 print(buf)
+979 180 try:
+981 181 print(repr(struct.unpack_from('@ 1f', buf, 40)))
+l 980 996
+998 183 print(e)
+l 997 1000
+1001 184 try:
+1005 185 for x in struct.iter_unpack('@ 1f', bytes(range(1, 10))):
+1051 186 print(x)
+l 1002 1054
+1056 188 print(e)
+l 1055 1058
+f 924 1059 165 t6
+1062 191 def t7() -> None:
+1076 192 try:
+1077 193 b = struct.pack('>1?i 0d', True, 2147483647)
+1080 194 print(b)
+1082 195 print(struct.unpack('>1?i 0d', b))
+1089 196 s = struct.Struct('>1?i 0d')
+1093 197 print(s.unpack(b), s.size, struct.calcsize('>1?i 0d'))
+l 1077 1101
+1103 199 print(type(e).__name__, e)
+l 1102 1105
+1107 200 buf = bytearray(range(60))
+1109 201 try:
+1110 202 struct.pack_into('>1?i 0d', buf, 3, True, 2147483647)
+l 1110 1113
+1115 204 print(type(e).__name__, e)
+l 1114 1118
+1119 205 print(buf)
+1120 206 try:
+1122 207 print(repr(struct.unpack_from('>1?i 0d', buf, 3)))
+l 1121 1140
+1142 209 print(e)
+l 1141 1144
+1145 210 try:
+1149 211 for x in struct.iter_unpack('>1?i 0d', bytes(range(1, 11))):
+1199 212 print(x)
+l 1146 1202
+1204 214 print(e)
+l 1203 1206
+f 1063 1207 191 t7
+1210 217 def t8() -> None:
+1224 218 try:
+1225 219 b = struct.pack('<0le', 70000.0)
+1227 220 print(b)
+1229 221 print(struct.unpack('<0le', b))
+1236 222 s = struct.Struct('<0le')
+1240 223 print(s.unpack(b), s.size, struct.calcsize('<0le'))
+l 1225 1248
+1250 225 print(type(e).__name__, e)
+l 1249 1252
+1254 226 buf = bytearray(range(60))
+1256 227 try:
+1257 228 struct.pack_into('<0le', buf, -2, 70000.0)
+l 1257 1259
+1261 230 print(type(e).__name__, e)
+l 1260 1264
+1265 231 print(buf)
+1266 232 try:
+1268 233 print(repr(struct.unpack_from('<0le', buf, -2)))
+l 1267 1285
+1287 235 print(e)
+l 1286 1289
+1290 236 try:
+1294 237 for x in struct.iter_unpack('<0le', bytes(range(1, 5))):
+1340 238 print(x)
+l 1291 1343
+1345 240 print(e)
+l 1344 1347
+f 1211 1348 217 t8
+1351 243 def t9() -> None:
+1367 244 try:
+1368 245 b = struct.pack('=3i?h b', -1695548676, -1180591620717411303424, 8, False, -3, 94)
+1376 246 print(b)
+1378 247 print(struct.unpack('=3i?h b', b))
+1390 248 s = struct.Struct('=3i?h b')
+1394 249 print(s.unpack(b), s.size, struct.calcsize('=3i?h b'))
+l 1368 1402
+1404 251 print(type(e).__name__, e)
+l 1403 1406
+1408 252 buf = bytearray(range(60))
+1410 253 try:
+1411 254 struct.pack_into('=3i?h b', buf, 0, -1695548676, -1180591620717411303424, 8, False, -3, 94)
+l 1411 1419
+1421 256 print(type(e).__name__, e)
+l 1420 1424
+1425 257 print(buf)
+1426 258 try:
+1428 259 print(repr(struct.unpack_from('=3i?h b', buf, 0)))
+l 1427 1451
+1453 261 print(e)
+l 1452 1455
+1456 262 try:
+1460 263 for x in struct.iter_unpack('=3i?h b', bytes(range(1, 33))):
+1506 264 print(x)
+l 1457 1509
+1511 266 print(e)
+l 1510 1513
+f 1352 1514 243 t9
+1517 269 def t10() -> None:
+1536 270 try:
+1537 271 b = struct.pack('<h p3B q d', -32768, b'\xf8\xedj', 0, 0, 1, -9223372036854775808, 1e-7)
+1543 272 print(b)
+1545 273 print(struct.unpack('<h p3B q d', b))
+1562 274 s = struct.Struct('<h p3B q d')
+1566 275 print(s.unpack(b), s.size, struct.calcsize('<h p3B q d'))
+l 1537 1574
+1576 277 print(type(e).__name__, e)
+l 1575 1578
+1580 278 buf = bytearray(range(60))
+1582 279 try:
+1583 280 struct.pack_into('<h p3B q d', buf, 40, -32768, b'\xf8\xedj', 0, 0, 1, -9223372036854775808, 1e-7)
+l 1583 1589
+1591 282 print(type(e).__name__, e)
+l 1590 1594
+1595 283 print(buf)
+1596 284 try:
+1598 285 print(repr(struct.unpack_from('<h p3B q d', buf, 40)))
+l 1597 1624
+1626 287 print(e)
+l 1625 1628
+1629 288 try:
+1633 289 for x in struct.iter_unpack('<h p3B q d', bytes(range(1, 45))):
+1682 290 print(x)
+l 1630 1685
+1687 292 print(e)
+l 1686 1689
+f 1518 1690 269 t10
+1693 295 def t11() -> None:
+1707 296 try:
+1708 297 b = struct.pack('!3xB', 1)
+1710 298 print(b)
+1712 299 print(struct.unpack('!3xB', b))
+1719 300 s = struct.Struct('!3xB')
+1723 301 print(s.unpack(b), s.size, struct.calcsize('!3xB'))
+l 1708 1731
+1733 303 print(type(e).__name__, e)
+l 1732 1735
+1737 304 buf = bytearray(range(60))
+1739 305 try:
+1740 306 struct.pack_into('!3xB', buf, 3, 1)
+l 1740 1742
+1744 308 print(type(e).__name__, e)
+l 1743 1747
+1748 309 print(buf)
+1749 310 try:
+1751 311 print(repr(struct.unpack_from('!3xB', buf, 3)))
+l 1750 1767
+1769 313 print(e)
+l 1768 1771
+1772 314 try:
+1776 315 for x in struct.iter_unpack('!3xB', bytes(range(1, 9))):
+1822 316 print(x)
+l 1773 1825
+1827 318 print(e)
+l 1826 1829
+f 1694 1830 295 t11
+1833 321 def t12() -> None:
+1853 322 try:
+1854 323 b = struct.pack('=1l2d2I3p', 0, -2.25, 65504.0, 0, 1, b'\x92')
+1859 324 print(b)
+1861 325 print(struct.unpack('=1l2d2I3p', b))
+1878 326 s = struct.Struct('=1l2d2I3p')
+1882 327 print(s.unpack(b), s.size, struct.calcsize('=1l2d2I3p'))
+l 1854 1890
+1892 329 print(type(e).__name__, e)
+l 1891 1894
+1896 330 buf = bytearray(range(60))
+1898 331 try:
+1899 332 struct.pack_into('=1l2d2I3p', buf, 1, 0, -2.25, 65504.0, 0, 1, b'\x92')
+l 1899 1903
+1905 334 print(type(e).__name__, e)
+l 1904 1908
+1909 335 print(buf)
+1910 336 try:
+1912 337 print(repr(struct.unpack_from('=1l2d2I3p', buf, 1)))
+l 1911 1939
+1941 339 print(e)
+l 1940 1943
+1944 340 try:
+1948 341 for x in struct.iter_unpack('=1l2d2I3p', bytes(range(1, 63))):
+1997 342 print(x)
+l 1945 2000
+2002 344 print(e)
+l 2001 2004
+f 1834 2005 321 t12
+2008 347 def t13() -> None:
+2024 348 try:
+2025 349 b = struct.pack('>B l2h2e', 1, 3, -9120, 0, -0.0, 0.1)
+2028 350 print(b)
+2030 351 print(struct.unpack('>B l2h2e', b))
+2043 352 s = struct.Struct('>B l2h2e')
+2047 353 print(s.unpack(b), s.size, struct.calcsize('>B l2h2e'))
+l 2025 2055
+2057 355 print(type(e).__name__, e)
+l 2056 2059
+2061 356 buf = bytearray(range(60))
+2063 357 try:
+2064 358 struct.pack_into('>B l2h2e', buf, 40, 1, 3, -9120, 0, -0.0, 0.1)
+l 2064 2068
+2070 360 print(type(e).__name__, e)
+l 2069 2073
+2074 361 print(buf)
+2075 362 try:
+2077 363 print(repr(struct.unpack_from('>B l2h2e', buf, 40)))
+l 2076 2101
+2103 365 print(e)
+l 2102 2105
+2106 366 try:
+2110 367 for x in struct.iter_unpack('>B l2h2e', bytes(range(1, 28))):
+2157 368 print(x)
+l 2107 2160
+2162 370 print(e)
+l 2161 2164
+f 2009 2165 347 t13
+2168 373 def t14() -> None:
+2184 374 try:
+2185 375 b = struct.pack('=0f1b3e1Qx', -128, -0.0, 3, -0.0, 18446744073709551615)
+2193 376 print(b)
+2195 377 print(struct.unpack('=0f1b3e1Qx', b))
+2206 378 s = struct.Struct('=0f1b3e1Qx')
+2210 379 print(s.unpack(b), s.size, struct.calcsize('=0f1b3e1Qx'))
+l 2185 2218
+2220 381 print(type(e).__name__, e)
+l 2219 2222
+2224 382 buf = bytearray(range(60))
+2226 383 try:
+2227 384 struct.pack_into('=0f1b3e1Qx', buf, -17, -128, -0.0, 3, -0.0, 18446744073709551615)
+l 2227 2235
+2237 386 print(type(e).__name__, e)
+l 2236 2240
+2241 387 print(buf)
+2242 388 try:
+2244 389 print(repr(struct.unpack_from('=0f1b3e1Qx', buf, -17)))
+l 2243 2268
+2270 391 print(e)
+l 2269 2272
+2273 392 try:
+2277 393 for x in struct.iter_unpack('=0f1b3e1Qx', bytes(range(1, 33))):
+2322 394 print(x)
+l 2274 2325
+2327 396 print(e)
+l 2326 2329
+f 2169 2330 373 t14
+2333 399 def t15() -> None:
+2355 400 try:
+2357 401 b = struct.pack('<?2d2h b3p', False, 1e-7, float("inf"), 1, -29160, 1, b'E\x1b')
+2365 402 print(b)
+2367 403 print(struct.unpack('<?2d2h b3p', b))
+2385 404 s = struct.Struct('<?2d2h b3p')
+2389 405 print(s.unpack(b), s.size, struct.calcsize('<?2d2h b3p'))
+l 2356 2397
+2399 407 print(type(e).__name__, e)
+l 2398 2401
+2403 408 buf = bytearray(range(60))
+2405 409 try:
+2408 410 struct.pack_into('<?2d2h b3p', buf, 3, False, 1e-7, float("inf"), 1, -29160, 1, b'E\x1b')
+l 2406 2416
+2418 412 print(type(e).__name__, e)
+l 2417 2421
+2422 413 print(buf)
+2423 414 try:
+2425 415 print(repr(struct.unpack_from('<?2d2h b3p', buf, 3)))
+l 2424 2454
+2456 417 print(e)
+l 2455 2458
+2459 418 try:
+2463 419 for x in struct.iter_unpack('<?2d2h b3p', bytes(range(1, 52))):
+2515 420 print(x)
+l 2460 2518
+2520 422 print(e)
+l 2519 2522
+f 2334 2523 399 t15
+2526 425 def t16() -> None:
+2542 426 try:
+2543 427 b = struct.pack('< I2Lq3Q', 8, 0, 0, 9223372036854775807, 1, 18446744073709551615, 1)
+2552 428 print(b)
+2554 429 print(struct.unpack('< I2Lq3Q', b))
+2568 430 s = struct.Struct('< I2Lq3Q')
+2572 431 print(s.unpack(b), s.size, struct.calcsize('< I2Lq3Q'))
+l 2543 2580
+2582 433 print(type(e).__name__, e)
+l 2581 2584
+2586 434 buf = bytearray(range(60))
+2588 435 try:
+2589 436 struct.pack_into('< I2Lq3Q', buf, -1, 8, 0, 0, 9223372036854775807, 1, 18446744073709551615, 1)
+l 2589 2597
+2599 438 print(type(e).__name__, e)
+l 2598 2602
+2603 439 print(buf)
+2604 440 try:
+2606 441 print(repr(struct.unpack_from('< I2Lq3Q', buf, -1)))
+l 2605 2632
+2634 443 print(e)
+l 2633 2636
+2637 444 try:
+2641 445 for x in struct.iter_unpack('< I2Lq3Q', bytes(range(1, 89))):
+2690 446 print(x)
+l 2638 2693
+2695 448 print(e)
+l 2694 2697
+f 2527 2698 425 t16
+2701 451 def t17() -> None:
+2721 452 try:
+2722 453 b = struct.pack('<2I0s i 2e', 4294967295, 8, b'\xcc\xaf\x8f', 3, 0.1, 65504.0)
+2727 454 print(b)
+2729 455 print(struct.unpack('<2I0s i 2e', b))
+2746 456 s = struct.Struct('<2I0s i 2e')
+2750 457 print(s.unpack(b), s.size, struct.calcsize('<2I0s i 2e'))
+l 2722 2758
+2760 459 print(type(e).__name__, e)
+l 2759 2762
+2764 460 buf = bytearray(range(60))
+2766 461 try:
+2767 462 struct.pack_into('<2I0s i 2e', buf, 1, 4294967295, 8, b'\xcc\xaf\x8f', 3, 0.1, 65504.0)
+l 2767 2771
+2773 464 print(type(e).__name__, e)
+l 2772 2776
+2777 465 print(buf)
+2778 466 try:
+2780 467 print(repr(struct.unpack_from('<2I0s i 2e', buf, 1)))
+l 2779 2807
+2809 469 print(e)
+l 2808 2811
+2812 470 try:
+2816 471 for x in struct.iter_unpack('<2I0s i 2e', bytes(range(1, 33))):
+2864 472 print(x)
+l 2813 2867
+2869 474 print(e)
+l 2868 2871
+f 2702 2872 451 t17
+2875 477 def t18() -> None:
+2892 478 try:
+2893 479 b = struct.pack('=p2qh ?', b'\xdf\x04\xa4y\xc7', 0, 0, 0, False)
+2896 480 print(b)
+2898 481 print(struct.unpack('=p2qh ?', b))
+2912 482 s = struct.Struct('=p2qh ?')
+2916 483 print(s.unpack(b), s.size, struct.calcsize('=p2qh ?'))
+l 2893 2924
+2926 485 print(type(e).__name__, e)
+l 2925 2928
+2930 486 buf = bytearray(range(60))
+2932 487 try:
+2933 488 struct.pack_into('=p2qh ?', buf, 1, b'\xdf\x04\xa4y\xc7', 0, 0, 0, False)
+l 2933 2937
+2939 490 print(type(e).__name__, e)
+l 2938 2942
+2943 491 print(buf)
+2944 492 try:
+2946 493 print(repr(struct.unpack_from('=p2qh ?', buf, 1)))
+l 2945 2969
+2971 495 print(e)
+l 2970 2973
+2974 496 try:
+2978 497 for x in struct.iter_unpack('=p2qh ?', bytes(range(1, 41))):
+3022 498 print(x)
+l 2975 3025
+3027 500 print(e)
+l 3026 3029
+f 2876 3030 477 t18
+3033 503 def t19() -> None:
+3047 504 try:
+3048 505 b = struct.pack('@0ef', -2.25)
+3050 506 print(b)
+3052 507 print(struct.unpack('@0ef', b))
+3059 508 s = struct.Struct('@0ef')
+3063 509 print(s.unpack(b), s.size, struct.calcsize('@0ef'))
+l 3048 3071
+3073 511 print(type(e).__name__, e)
+l 3072 3075
+3077 512 buf = bytearray(range(60))
+3079 513 try:
+3080 514 struct.pack_into('@0ef', buf, 1, -2.25)
+l 3080 3082
+3084 516 print(type(e).__name__, e)
+l 3083 3087
+3088 517 print(buf)
+3089 518 try:
+3091 519 print(repr(struct.unpack_from('@0ef', buf, 1)))
+l 3090 3106
+3108 521 print(e)
+l 3107 3110
+3111 522 try:
+3115 523 for x in struct.iter_unpack('@0ef', bytes(range(1, 10))):
+3161 524 print(x)
+l 3112 3164
+3166 526 print(e)
+l 3165 3168
+f 3034 3169 503 t19
+3172 529 def t20() -> None:
+3187 530 try:
+3188 531 b = struct.pack('<?BQ', False, 162, 3124932874111753020)
+3191 532 print(b)
+3193 533 print(struct.unpack('<?BQ', b))
+3202 534 s = struct.Struct('<?BQ')
+3206 535 print(s.unpack(b), s.size, struct.calcsize('<?BQ'))
+l 3188 3214
+3216 537 print(type(e).__name__, e)
+l 3215 3218
+3220 538 buf = bytearray(range(60))
+3222 539 try:
+3223 540 struct.pack_into('<?BQ', buf, 100, False, 162, 3124932874111753020)
+l 3223 3226
+3228 542 print(type(e).__name__, e)
+l 3227 3231
+3232 543 print(buf)
+3233 544 try:
+3235 545 print(repr(struct.unpack_from('<?BQ', buf, 100)))
+l 3234 3254
+3256 547 print(e)
+l 3255 3258
+3259 548 try:
+3263 549 for x in struct.iter_unpack('<?BQ', bytes(range(1, 21))):
+3301 550 print(x)
+l 3260 3304
+3306 552 print(e)
+l 3305 3308
+f 3173 3309 529 t20
+3312 555 def t21() -> None:
+3328 556 try:
+3329 557 b = struct.pack('?h1si', True, 0, b'\xee\x19\xf3{!\xf6', -2017032393)
+3333 558 print(b)
+3335 559 print(struct.unpack('?h1si', b))
+3348 560 s = struct.Struct('?h1si')
+3352 561 print(s.unpack(b), s.size, struct.calcsize('?h1si'))
+l 3329 3360
+3362 563 print(type(e).__name__, e)
+l 3361 3364
+3366 564 buf = bytearray(range(60))
+3368 565 try:
+3369 566 struct.pack_into('?h1si', buf, 0, True, 0, b'\xee\x19\xf3{!\xf6', -2017032393)
+l 3369 3373
+3375 568 print(type(e).__name__, e)
+l 3374 3378
+3379 569 print(buf)
+3380 570 try:
+3382 571 print(repr(struct.unpack_from('?h1si', buf, 0)))
+l 3381 3405
+3407 573 print(e)
+l 3406 3409
+3410 574 try:
+3414 575 for x in struct.iter_unpack('?h1si', bytes(range(1, 25))):
+3457 576 print(x)
+l 3411 3460
+3462 578 print(e)
+l 3461 3464
+f 3313 3465 555 t21
+3468 581 def t22() -> None:
+3483 582 try:
+3484 583 b = struct.pack('@1x0fexe', -0.0, 1e-7)
+3486 584 print(b)
+3488 585 print(struct.unpack('@1x0fexe', b))
+3495 586 s = struct.Struct('@1x0fexe')
+3499 587 print(s.unpack(b), s.size, struct.calcsize('@1x0fexe'))
+l 3484 3507
+3509 589 print(type(e).__name__, e)
+l 3508 3511
+3513 590 buf = bytearray(range(60))
+3515 591 try:
+3516 592 struct.pack_into('@1x0fexe', buf, 40, -0.0, 1e-7)
+l 3516 3518
+3520 594 print(type(e).__name__, e)
+l 3519 3523
+3524 595 print(buf)
+3525 596 try:
+3527 597 print(repr(struct.unpack_from('@1x0fexe', buf, 40)))
+l 3526 3544
+3546 599 print(e)
+l 3545 3548
+3549 600 try:
+3553 601 for x in struct.iter_unpack('@1x0fexe', bytes(range(1, 21))):
+3603 602 print(x)
+l 3550 3606
+3608 604 print(e)
+l 3607 3610
+f 3469 3611 581 t22
+3614 607 def t23() -> None:
+3628 608 try:
+3629 609 b = struct.pack('>0?B', 1180591620717411303424)
+3636 610 print(b)
+3638 611 print(struct.unpack('>0?B', b))
+3645 612 s = struct.Struct('>0?B')
+3649 613 print(s.unpack(b), s.size, struct.calcsize('>0?B'))
+l 3629 3657
+3659 615 print(type(e).__name__, e)
+l 3658 3661
+3663 616 buf = bytearray(range(60))
+3665 617 try:
+3666 618 struct.pack_into('>0?B', buf, -1, 1180591620717411303424)
+l 3666 3674
+3676 620 print(type(e).__name__, e)
+l 3675 3679
+3680 621 print(buf)
+3681 622 try:
+3683 623 print(repr(struct.unpack_from('>0?B', buf, -1)))
+l 3682 3701
+3703 625 print(e)
+l 3702 3705
+3706 626 try:
+3710 627 for x in struct.iter_unpack('>0?B', bytes(range(1, 4))):
+3756 628 print(x)
+l 3707 3759
+3761 630 print(e)
+l 3760 3763
+f 3615 3764 607 t23
+3767 4 import struct
+3773 633 t0()
+3774 634 t1()
+3775 635 t2()
+3776 636 t3()
+3777 637 t4()
+3778 638 t5()
+3779 639 t6()
+3780 640 t7()
+3781 641 t8()
+3782 642 t9()
+3783 643 t10()
+3784 644 t11()
+3785 645 t12()
+3786 646 t13()
+3787 647 t14()
+3788 648 t15()
+3789 649 t16()
+3790 650 t17()
+3791 651 t18()
+3792 652 t19()
+3793 653 t20()
+3794 654 t21()
+3795 655 t22()
+3796 656 t23()
+f 3768 3797 1 <module>
+3801 4 import struct

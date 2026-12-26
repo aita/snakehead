@@ -369,7 +369,7 @@ void Wide::trace_fields(py::Tracer& t) const
 const py::GcType Wide::gc_type{sizeof(Wide), &py::trace_object<Wide>, Row::gc_type.finalize, false,
         0, &Wide::descriptor};
 const py::Descriptor Wide::descriptor{"Wide", &Row::descriptor, &Wide::gc_type, "__main__",
-        py::type_id("__main__", "Wide"), py::Kind::Class, 0, py::object_offset_of<Wide>, 1,
-        py::ancestors<Row>};
+        py::type_id("__main__", "Wide"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Wide>, 1, py::ancestors<Row>};
 
 }  // namespace snk::star_args_order

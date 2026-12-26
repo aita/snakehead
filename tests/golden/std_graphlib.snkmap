@@ -36,30 +36,30 @@ l 178 181
 file graphlib.cppm ../../stdlib/graphlib.py
 45 25 class _NodeInfo:
 73 40 class CycleError(ValueError):
-82 55 class TopologicalSorter:
-120 253 def static_order(self) -> Iterator[Any]:
-g 187
-188 253 def static_order(self) -> Iterator[Any]:
-g 226
-227 253 def static_order(self) -> Iterator[Any]:
-g 231
-232 253 def static_order(self) -> Iterator[Any]:
-g 234
-235 253 def static_order(self) -> Iterator[Any]:
-g 238
-239 253 def static_order(self) -> Iterator[Any]:
-g 241
-242 253 def static_order(self) -> Iterator[Any]:
-g 244
-245 253 def static_order(self) -> Iterator[Any]:
-g 247
-248 253 def static_order(self) -> Iterator[Any]:
-g 250
-251 253 def static_order(self) -> Iterator[Any]:
-g 254
-255 253 def static_order(self) -> Iterator[Any]:
-g 257
-258 253 def static_order(self) -> Iterator[Any]:
+83 55 class TopologicalSorter:
+121 253 def static_order(self) -> Iterator[Any]:
+g 188
+189 253 def static_order(self) -> Iterator[Any]:
+g 228
+229 253 def static_order(self) -> Iterator[Any]:
+g 233
+234 253 def static_order(self) -> Iterator[Any]:
+g 236
+237 253 def static_order(self) -> Iterator[Any]:
+g 240
+241 253 def static_order(self) -> Iterator[Any]:
+g 243
+244 253 def static_order(self) -> Iterator[Any]:
+g 246
+247 253 def static_order(self) -> Iterator[Any]:
+g 249
+250 253 def static_order(self) -> Iterator[Any]:
+g 252
+253 253 def static_order(self) -> Iterator[Any]:
+g 256
+257 253 def static_order(self) -> Iterator[Any]:
+g 259
+260 253 def static_order(self) -> Iterator[Any]:
 file graphlib.impl.cpp ../../stdlib/graphlib.py
 36 26 def __init__(self, node):
 38 28 self.node = node

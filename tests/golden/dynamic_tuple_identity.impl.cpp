@@ -53,24 +53,17 @@ void snk_h_top()
     dynamic_tuple_identity::xs = py::stored_global<list<Any>>(
             list<Any>{dynamic_tuple_identity::p, py::box(str("x"))});  SNK_GC();
     // L14: print(b.pos is p, xs[0] is p, xs[0] is b.pos, pick(1, p, "z") is p)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {dynamic_tuple_identity::b->pos, dynamic_tuple_identity::p}));  SNK_CHECK_GC(14);
+    bool tmp_1 = py::dyn::is_same(dynamic_tuple_identity::b->pos, dynamic_tuple_identity::p);
+            SNK_CHECK_GC(14);
     Any item_1{};
     SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_1), 14);  SNK_KEEP(item_1);
-    bool tmp_2 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {item_1, dynamic_tuple_identity::p}));  SNK_CHECK_GC(14);
+    bool tmp_2 = py::dyn::is_same(item_1, dynamic_tuple_identity::p);  SNK_CHECK_GC(14);
     Any item_2{};
     SNK_REQUIRE(dynamic_tuple_identity::xs.item(0, item_2), 14);  SNK_KEEP(item_2);
-    bool tmp_3 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {item_2, dynamic_tuple_identity::b->pos}));  SNK_CHECK_GC(14);
+    bool tmp_3 = py::dyn::is_same(item_2, dynamic_tuple_identity::b->pos);  SNK_CHECK_GC(14);
     Any pick_1 = dynamic_tuple_identity::pick(1, dynamic_tuple_identity::p, "z");
             SNK_KEEP(pick_1); SNK_CHECK(14);
-    bool tmp_4 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {pick_1, dynamic_tuple_identity::p}));  SNK_CHECK_GC(14);
+    bool tmp_4 = py::dyn::is_same(pick_1, dynamic_tuple_identity::p);  SNK_CHECK_GC(14);
     py::print(tmp_1, tmp_2, tmp_3, tmp_4);  SNK_GC();
     // L15: print(operator.is_(xs[0], p), id(xs[0]) == id(p), c.pos == "s")
     Any item_3{};

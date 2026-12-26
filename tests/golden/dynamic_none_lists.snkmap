@@ -18,10 +18,10 @@ g 248
 249 32 class Cells:
 g 251
 252 32 class Cells:
-g 282
-283 32 class Cells:
-g 286
-287 32 class Cells:
+g 289
+290 32 class Cells:
+g 293
+294 32 class Cells:
 file dynamic_none_lists.impl.cpp dynamic_none_lists.py
 34 5 def __init__(self, n): self.n = n; self.next = None
 41 7 def __init__(self): self.piles = None; self.count = 0

@@ -260,7 +260,8 @@ void Selfish::trace_fields(py::Tracer& t) const
 const py::GcType Selfish::gc_type{sizeof(Selfish), &py::trace_object<Selfish>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Selfish::descriptor};
 const py::Descriptor Selfish::descriptor{"Selfish", &::snk::threading::Thread::descriptor,
-        &Selfish::gc_type, "__main__", py::type_id("__main__", "Selfish"), py::Kind::Class, 0,
-        py::object_offset_of<Selfish>, 1, py::ancestors<::snk::threading::Thread>};
+        &Selfish::gc_type, "__main__", py::type_id("__main__", "Selfish"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Selfish>, 1,
+        py::ancestors<::snk::threading::Thread>};
 
 }  // namespace snk::threads_thread

@@ -111,12 +111,15 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
 void P::trace_fields(py::Tracer&) const {}
 
 const py::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
 const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
-        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
+        py::type_id("__main__", "P"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<P>};
 
 }  // namespace snk::eq_with_none

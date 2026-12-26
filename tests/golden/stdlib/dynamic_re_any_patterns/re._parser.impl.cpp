@@ -2940,7 +2940,8 @@ void Item::trace_fields(py::Tracer& t) const
 const py::GcType Item::gc_type{sizeof(Item), &py::trace_object<Item>, nullptr, false, 0,
         &Item::descriptor};
 const py::Descriptor Item::descriptor{"re._parser.Item", nullptr, &Item::gc_type, "re._parser",
-        py::type_id("re._parser", "Item"), py::Kind::Class, 0, py::object_offset_of<Item>};
+        py::type_id("re._parser", "Item"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Item>};
 
 void State::trace_fields(py::Tracer& t) const
 {
@@ -2955,7 +2956,8 @@ void State::trace_fields(py::Tracer& t) const
 const py::GcType State::gc_type{sizeof(State), &py::trace_object<State>, nullptr, false, 0,
         &State::descriptor};
 const py::Descriptor State::descriptor{"re._parser.State", nullptr, &State::gc_type, "re._parser",
-        py::type_id("re._parser", "State"), py::Kind::Class, 0, py::object_offset_of<State>};
+        py::type_id("re._parser", "State"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<State>};
 
 void SubPattern::trace_fields(py::Tracer& t) const
 {
@@ -2968,8 +2970,8 @@ void SubPattern::trace_fields(py::Tracer& t) const
 const py::GcType SubPattern::gc_type{sizeof(SubPattern), &py::trace_object<SubPattern>, nullptr,
         false, 0, &SubPattern::descriptor};
 const py::Descriptor SubPattern::descriptor{"re._parser.SubPattern", nullptr, &SubPattern::gc_type,
-        "re._parser", py::type_id("re._parser", "SubPattern"), py::Kind::Class, 0,
-        py::object_offset_of<SubPattern>};
+        "re._parser", py::type_id("re._parser", "SubPattern"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<SubPattern>};
 
 void Tokenizer::trace_fields(py::Tracer& t) const
 {
@@ -2982,7 +2984,7 @@ void Tokenizer::trace_fields(py::Tracer& t) const
 const py::GcType Tokenizer::gc_type{sizeof(Tokenizer), &py::trace_object<Tokenizer>, nullptr, false,
         0, &Tokenizer::descriptor};
 const py::Descriptor Tokenizer::descriptor{"re._parser.Tokenizer", nullptr, &Tokenizer::gc_type,
-        "re._parser", py::type_id("re._parser", "Tokenizer"), py::Kind::Class, 0,
-        py::object_offset_of<Tokenizer>};
+        "re._parser", py::type_id("re._parser", "Tokenizer"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Tokenizer>};
 
 }  // namespace snk::re::_parser

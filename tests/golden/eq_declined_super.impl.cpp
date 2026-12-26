@@ -111,7 +111,10 @@ void Draft::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Draft, "Draft", "__main__");
+const py::GcType Draft::gc_type{sizeof(Draft), &py::trace_object<Draft>, nullptr, false, 0,
+        &Draft::descriptor};
+const py::Descriptor Draft::descriptor{"Draft", nullptr, &Draft::gc_type, "__main__",
+        py::type_id("__main__", "Draft"), py::Kind::Class, 0, py::object_offset_of<Draft>};
 
 void Named::trace_fields(py::Tracer& t) const
 {

@@ -82,7 +82,7 @@ struct Buf : Object {
     Any cut3(Any lo, Any hi, Any st);
 
     // L56: def fill(self, lo, hi, v):
-    SNK_SMALL Any fill(Any lo, Any hi, Any v);
+    SNK_SMALL Any fill(Int lo, Int hi, Any v);
 
     // L60: def add(self, i, v):
     SNK_SMALL Any add(Any i, Any v);
@@ -97,8 +97,8 @@ struct Buf : Object {
 };
 
 inline Any d{};
-inline Any c{};
 inline Any k{};
+inline Buf* c{};
 inline str _dyn_k_76_0{};
 inline bool snk_h_set_Zudyn_k_76_0{};
 inline bool snk_h_set_k{};
@@ -271,8 +271,8 @@ struct lambda_closure_22 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, d);
-    py::trace(tracer, c);
     py::trace(tracer, k);
+    py::trace(tracer, c);
     py::trace(tracer, _dyn_k_76_0);
 }
 
@@ -308,8 +308,8 @@ inline const py::dyn::ClassTable snk_dyn_Ix_{&Ix::descriptor, snk_dyn_Ix_fields_
         [](Object* o) -> Any* { return &static_cast<Ix*>(o)->dyn_attrs_; }, snk_dyn_Ix_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Ix>(), a0_))); }, "Ix.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Ix>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Ix>(), a0_))); },
+        "Ix.__init__", 0, nullptr, 0, &py::dyn::clone_object<Ix>};
 inline const bool snk_dyn_Ix_registered_ = py::dyn::register_class(&snk_dyn_Ix_);
 
 // the names of class Buf for dynamic code (snakehead::dyn::ClassTable)
@@ -369,7 +369,8 @@ inline const py::dyn::Method snk_dyn_Buf_methods_[] = {
          return static_cast<Buf*>(o)->cut3(a[0], a[1], a[2]); }},
     {"fill", snk_dyn_Buf_params9_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Buf*>(o)->fill(a[0], a[1], a[2]); }},
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); return static_cast<Buf*>(o)->fill(a0_, a1_, a[2]); }},
     {"add", snk_dyn_Buf_params10_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Buf*>(o)->add(a[0], a[1]); }},
@@ -386,7 +387,7 @@ inline const py::dyn::ClassTable snk_dyn_Buf_{&Buf::descriptor, snk_dyn_Buf_fiel
         [](Object* o) -> Any* { return &static_cast<Buf*>(o)->dyn_attrs_; }, snk_dyn_Buf_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Buf>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Buf>(), a0_))); },
         "Buf.__init__", 0, nullptr, 0, &py::dyn::clone_object<Buf>};
 inline const bool snk_dyn_Buf_registered_ = py::dyn::register_class(&snk_dyn_Buf_);
 

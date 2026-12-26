@@ -219,8 +219,8 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A>};
 
 void C::trace_fields(py::Tracer& t) const
 {
@@ -231,8 +231,8 @@ void C::trace_fields(py::Tracer& t) const
 const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, B::gc_type.finalize, false, 0,
         &C::descriptor};
 const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
-        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 2,
-        py::ancestors<A, B>};
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>, 2, py::ancestors<A, B>};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -242,8 +242,8 @@ void D::trace_fields(py::Tracer& t) const
 const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, C::gc_type.finalize, false, 0,
         &D::descriptor};
 const py::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__main__",
-        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>, 3,
-        py::ancestors<A, B, C>};
+        py::type_id("__main__", "D"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<D>, 3, py::ancestors<A, B, C>};
 
 void E::trace_fields(py::Tracer& t) const
 {
@@ -260,8 +260,8 @@ void F::trace_fields(py::Tracer& t) const
 const py::GcType F::gc_type{sizeof(F), &py::trace_object<F>, E::gc_type.finalize, false, 0,
         &F::descriptor};
 const py::Descriptor F::descriptor{"F", &E::descriptor, &F::gc_type, "__main__",
-        py::type_id("__main__", "F"), py::Kind::Class, 0, py::object_offset_of<F>, 1,
-        py::ancestors<E>};
+        py::type_id("__main__", "F"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<F>, 1, py::ancestors<E>};
 
 void G::trace_fields(py::Tracer& t) const
 {
@@ -270,7 +270,9 @@ void G::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(G, "G", "__main__");
+const py::GcType G::gc_type{sizeof(G), &py::trace_object<G>, nullptr, false, 0, &G::descriptor};
+const py::Descriptor G::descriptor{"G", nullptr, &G::gc_type, "__main__",
+        py::type_id("__main__", "G"), py::Kind::Class, 0, py::object_offset_of<G>};
 
 void H::trace_fields(py::Tracer& t) const
 {
@@ -312,12 +314,13 @@ static const bool N_repr_registered_ =
 void X::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->b);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType X::gc_type{sizeof(X), &py::trace_object<X>, nullptr, false, 0, &X::descriptor};
 const py::Descriptor X::descriptor{"X", &ValueError::descriptor, &X::gc_type, "__main__",
-        py::type_id("__main__", "X"), py::Kind::Class, 0, py::object_offset_of<X>, 3,
-        py::ancestors<BaseException, Exception, ValueError>};
+        py::type_id("__main__", "X"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<X>, 3, py::ancestors<BaseException, Exception, ValueError>};
 
 void Y::trace_fields(py::Tracer& t) const
 {
@@ -327,7 +330,7 @@ void Y::trace_fields(py::Tracer& t) const
 const py::GcType Y::gc_type{sizeof(Y), &py::trace_object<Y>, X::gc_type.finalize, false, 0,
         &Y::descriptor};
 const py::Descriptor Y::descriptor{"Y", &X::descriptor, &Y::gc_type, "__main__",
-        py::type_id("__main__", "Y"), py::Kind::Class, 0, py::object_offset_of<Y>, 4,
-        py::ancestors<BaseException, Exception, ValueError, X>};
+        py::type_id("__main__", "Y"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Y>, 4, py::ancestors<BaseException, Exception, ValueError, X>};
 
 }  // namespace snk::dynamic_class_call_errors

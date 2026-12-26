@@ -1,0 +1,13 @@
+Shown.__repr__: noraise; noalloc
+Field.__init__: noraise; may allocate: line 19 allocates the exception's args
+Early.__init__: noraise; may allocate: line 26 allocates the tuple of *args
+Code.__init__: noraise; may allocate: line 33 allocates the exception's args
+Failed.__init__: noraise; may allocate: line 39 allocates the exception's args
+Done.__init__: noraise; may allocate: line 49 allocates what the exception holds
+Coded.__init__: noraise; may allocate: line 56 allocates the exception's args
+outside: noraise; may allocate: line 62 allocates a Shown object (it escapes: passed as *args at line 62)
+as_base: noraise; may allocate: line 66 allocates a str
+caused: noraise; may allocate: line 74 allocates a Field object (an exception)
+main: may raise TypeError, Exception, Code; may allocate: line 86 allocates a Field object (an exception)
+$init: may raise TypeError, Exception, Code; may allocate: line 108 calls main, which allocates a Field object (an exception) (line 86)
+$start: may raise TypeError, Exception, Code; may allocate: line 108 calls $init, which calls main, which allocates a Field object (an exception) (line 86)

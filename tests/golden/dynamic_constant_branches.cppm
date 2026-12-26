@@ -134,8 +134,8 @@ inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1
         snk_dyn_P_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<P>()))); }, "P.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<P>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>()))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 // the names of class C for dynamic code (snakehead::dyn::ClassTable)

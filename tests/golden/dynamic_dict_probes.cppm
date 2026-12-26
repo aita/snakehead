@@ -92,7 +92,7 @@ inline const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 2
         [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<K>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>(), a0_, a1_))); },
         "K.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};
 inline const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 

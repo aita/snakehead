@@ -379,7 +379,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
             params = param_decls ~by_value:(assigned_params f.fsig.params f.body)
                 ~defaults:(f.fast.type_params = [] || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
             qual = ""; inits = [];
-            body; fields = []; fsrc = Some (def_id m f.floc_); prefix = small_prefix (Semantic.Small.func_size f) ^ template_prefix f }
+            body; fields = []; fsrc = Some (def_id m f.floc_); prefix = template_prefix f ^ small_prefix (Semantic.Small.func_size f) }
 
 (* A constrained generic function checked once per combination of its constraints (Hir.func.mono):
    the function template declared, then an explicit specialisation for each combination with its
@@ -604,7 +604,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
      which may be a pointer, a value *)
   let null_init = List.map (function
       | C.MField (t, n, C.NoInit) when String.ends_with ~suffix:"*" t -> C.MField (t, n, C.Eq (C.Id "nullptr"))
-      | C.MField (t, n, C.NoInit) when Shadow.bare_name t -> C.MField (t, n, unset_value t)
+      | C.MField (t, n, C.NoInit) when Shadow.maybe_pointer t -> C.MField (t, n, unset_value t)
       | mem -> mem) in
   let fields = null_init fields and extra_fields = null_init extra_fields in
   let ctor = { C.comment = []; ret = ""; name = gname; params = param_decls f.fsig.params;
@@ -843,8 +843,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = method_qual c me; inits = []; body;
              fields; fsrc = Some (def_id m me.mloc);
-             prefix = small_prefix (Semantic.Small.meth_size me) ^ template_head me.mast.type_params
-                      ^ method_prefix c me } in
+             prefix = template_head me.mast.type_params ^ small_prefix (Semantic.Small.meth_size me) ^ method_prefix c me } in
   if not out_of_line then (C.MFunc f, [])
   else
     (* declared in the struct, defined after every class (it uses one defined later) *)
@@ -1048,10 +1047,10 @@ let dc_init_method (c : cls) =
   (* a field outside __init__ with a constant default: CPython's __init__ does not assign it
      (the class attribute serves), so where it has a set bit it is left unset, its member already
      holding the default (lower_class_), and vars() leaves it out until something assigns it *)
-  let assigned (f : field) = not (Semantic.Unset.class_attribute_only c f.fname) in
+  let assigned (f : field) = not (Semantic.Unset.class_attribute_only c f.fname) && not (by_post_init f) in
   (* (nor a field that only an ordinary class above declares, `x: T` in its body) *)
   let own (f : field) = List.exists (fun (g : field) -> g.fname = f.fname) (generic_of c).dfields in
-  let set (f : field) = if own f && (assigned f || bit_field c f.fname = None) then [ set f ] else [] in
+  let set (f : field) = if own f && not (by_post_init f) && (assigned f || bit_field c f.fname = None) then [ set f ] else [] in
   (* an object that records the order its fields are first set in: the dataclass's fields' order,
      as CPython's generated __init__ assigns them (Semantic.Unset) *)
   let order = match List.filter_map (fun (f : field) -> if assigned f then Semantic.Unset.order_index c f.fname else None) (dc_fields c) with
@@ -1110,6 +1109,7 @@ let repr_method (c : cls) : C.member =
       [ (if i = 0 && named then C.Id (c_string label) else C.Id (c_string ((if i = 0 then c.cname else "") ^ label)));
         (match base_ty f.fty with
          | TStr -> C.Call (C.Id "snakehead::repr", [ v ])
+         | TEnum { erepr = Some _; _ } -> first f (C.Call (C.Id "repr_text", [ v ]))   (* its own *)
          | TEnum _ -> C.Call (C.Id "repr_text", [ v ])   (* <Color.RED: 1>, next to the enum *)
          (* an object field: its repr_ called here (inside a member, the runtime's to_text
             for objects is not chosen with modules) *)
@@ -1117,13 +1117,13 @@ let repr_method (c : cls) : C.member =
          | TClass _ -> first f (C.Call (C.Arrow (v, "repr_"), []))
          | TOptional (TClass _) -> first f (C.Cond (v, C.Call (C.Arrow (v, "repr_"), []), C.Call (C.Id "snakehead::str", [ C.Id "\"None\"" ])))
          (* a union's (a value struct or None): the repr of the member it holds *)
-         | TUnion _ -> first f (union_text "union_repr_" v)
+         | t when is_union t -> first f (union_text "union_repr_" v)
          (* a type parameter's: whatever the instance's type is (an Enum's next to it) *)
-         | TVar _ -> first f (C.Call (C.Id "repr_text", [ v ]))
+         | TVar _ | TUnion _ -> first f (C.Call (C.Id "repr_text", [ v ]))
          | TFixed U64 -> v   (* to_text(std::uint64_t): the whole range *)
          | TFixed U32 -> C.Call (C.Id "static_cast<std::int64_t>", [ v ])
          | _ -> v) ]) fields) in
-  let using = if List.exists (fun (f : field) -> match f.fty with TVar _ -> true | _ -> false) fields
+  let using = if List.exists (fun (f : field) -> match f.fty with TVar _ -> true | t -> open_optional t <> None) fields
     then [ C.s (C.ExprS (C.Id "using snakehead::repr_text")) ] else [] in
   let parts = match fields with
     | [] -> [ C.Id (c_string (if named then "()" else c.cname ^ "()")) ]
@@ -1577,8 +1577,18 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
          (* its kind and flags, and where its Object part sits: `host` when it derives
             from a host class; `closed` and `complete` are not computed yet (unset: reflection
             fails rather than answer wrongly) *)
+         (* `identity_eq`: == of two of its objects is `is`, as neither the class nor one above it has an __eq__ or an
+            __ne__: none written (one given in the class by assignment is a method too), none that @dataclass
+            generates. None comes later: a store into a class does not run in the compiled program (dyn::setattr of
+            a type says so), and one into an object changes nothing of ==. Read from the classes alone, so that the
+            program read back from its HIR gets the same *)
+         let identity_eq =
+           List.for_all (fun (k : cls) ->
+               (match k.ckind with CKPlain -> true | _ -> false) && k.chost = None && not k.dataclass && not k.value
+               && not (List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__ne__") k.methods)) (c :: strict_ancestors c) in
          let flags =
            match (if List.exists (fun (a : cls) -> a.chost <> None) (strict_ancestors c) then [ "snakehead::DescFlags::host" ] else [])
+                 @ (if identity_eq then [ "snakehead::DescFlags::identity_eq" ] else [])
                  @ Reflect_tables.desc_flags c with
            | [] -> "0"
            | fs -> String.concat " | " fs in
@@ -1699,6 +1709,7 @@ let var_decl (v : var) =
     | TMaybe t' -> unset (or_none t')
     | TTuple ts when List.exists (fun t -> unset t <> None) ts ->
       Some (cty t ^ "{" ^ String.concat ", " (List.map (fun t -> Option.value (unset t) ~default:(cty t ^ "{}")) ts) ^ "}")
+    | TUnion [ (TVar _ as v); TNone ] -> Some ("snakehead::none_of<" ^ cty v ^ ">()")
     | TUnion ts when List.mem TNone ts -> Some (cty t ^ "{std::monostate{}}")
     | TUnion (first :: _) -> Option.map (fun x -> cty t ^ "{" ^ x ^ "}") (unset first)
     | _ -> None in

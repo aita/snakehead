@@ -45,7 +45,7 @@ inline Any x{};
 inline Any _dyn_x_8_0{};
 inline bool snk_h_set_Zudyn_x_8_0{};
 
-template <class T, class U> Any f(T a, U b);
+template <class T, class U> SNK_SMALL Any f(T a, U b);
 
 template <> inline Any f<Int, Int>(Int a, Int b)
 {

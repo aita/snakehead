@@ -59,45 +59,38 @@ SNK_SMALL Any tries(Any f, tuple_of<Any> _dyn_a)
 }
 
 // L10: def named(first, *rest, sep=", ", **more):
-Any named(Any first, tuple_of<Any> _dyn_rest, Any sep, dict<str, Any> _dyn_more)
+str named(Any first, tuple_of<Any> _dyn_rest, str sep, dict<str, Any> _dyn_more)
 {
-    SNK_DEF("named", 10, Any);
+    SNK_DEF("named", 10, str);
 
-    static constinit const py::dyn::Site site_join_1{"join"};
-    static constinit const py::dyn::Site site_join_2{"join"};
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(first, _dyn_rest, sep, _dyn_more, (Any) rest, (Any) more, (Any) tmp_1,
-                    (str) tmp_2, (list<str>) tmp_3, (list<str>) comp, (Any) r,
-                    (py::dyn::Loop) loop_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-                    (str) tmp_9, (Any) tmp_10);
+            SNK_ROOTS(first, _dyn_rest, sep, _dyn_more, (Any) rest, (Any) more, (str) tmp_1,
+                    (list<str>) tmp_2, (list<str>) comp, (Any) r, (py::dyn::Loop) loop_1,
+                    (str) tmp_4, (Any) tmp_5, (Any) tmp_6, (str) tmp_7);
 
     Any rest = py::box(_dyn_rest);  SNK_KEEP(rest); SNK_GC();
 
     Any more = py::box(_dyn_more);  SNK_KEEP(more); SNK_GC();
     // L11: return sep.join([str(first)] + [str(r) for r in rest]) + str(sorted(more.items()))
-    Any tmp_1 = py::dyn::method_there(site_join_1, sep);  SNK_KEEP(tmp_1); SNK_CHECK(11);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {first}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-    list<str> tmp_3 = list<str>{tmp_2};  SNK_KEEP(tmp_3);
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {first}));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    list<str> tmp_2 = list<str>{tmp_1};  SNK_KEEP(tmp_2);
     list<str> comp;  SNK_KEEP(comp);
     Any r;  SNK_KEEP(r);
     py::dyn::Loop loop_1 = py::dyn::loop(rest);  SNK_KEEP(loop_1); SNK_CHECK_GC(11);
     while (loop_1.next(r)) {  SNK_KEEP(r); SNK_GC_POLL(11);
-        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));  SNK_CHECK(11);
-        comp.append(tmp_4);
+        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));  SNK_CHECK(11);
+        comp.append(tmp_3);
     }
             SNK_KEEP(r); SNK_CHECK_GC(11);
-    Any tmp_5 = py::dyn::box_copy(tmp_3 + comp);  SNK_KEEP(tmp_5); SNK_CHECK_GC(11);
-    Any tmp_6 = py::dyn::callmethod(site_join_2, tmp_1, {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK(11);
-    Any tmp_7 = py::dyn::callmethod(site_items_1, more, {});  SNK_KEEP(tmp_7); SNK_CHECK(11);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_7});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(11);
-    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_8}));
-            SNK_KEEP(tmp_9); SNK_DROP(_dyn_more, _dyn_rest, first, loop_1, more, rest, sep, comp);
-            SNK_DROP(r, tmp_1, tmp_2, tmp_3, tmp_5, tmp_7, tmp_8); SNK_CHECK_GC(11);
-    Any tmp_10 = py::dyn::add(tmp_6, py::box(tmp_9));
-            SNK_KEEP(tmp_10); SNK_DROP(tmp_6, tmp_9); SNK_CHECK_GC(11);
-    return tmp_10;
+    str tmp_4 = sep.join(tmp_2 + comp);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::callmethod(site_items_1, more, {});  SNK_KEEP(tmp_5); SNK_CHECK(11);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_5});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
+    str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_6}));
+            SNK_KEEP(tmp_7); SNK_DROP(_dyn_more, _dyn_rest, first, loop_1, more, rest, sep, comp);
+            SNK_DROP(r, tmp_1, tmp_2, tmp_5, tmp_6); SNK_CHECK_GC(11);
+    return tmp_4 + tmp_7;
 }
 
 // L14: def total(n, *xs: int) -> int:
@@ -124,7 +117,7 @@ void snk_h_top()
 
     dynamic_packed_arguments::xs = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) held34, (Any) held34_2, (Any) tmp_2, (Any) held34_3,
-                    (Any) tmp_3, (Any) held34_4, (Any) held35, (Any) held35_2, (Any) held35_3,
+                    (Any) tmp_3, (Any) held34_4, (str) named_1, (str) named_2, (str) named_3,
                     (Int) total_1, (Log*) log_1, (Int) add_1, (Int) add_2);
 
     dynamic_packed_arguments::xs = py::stored_global<Any>(
@@ -159,17 +152,15 @@ void snk_h_top()
     py::print_in_turn(held34, held34_2, held34_3, held34_4);
             SNK_DROP(held34_2, held34_3, held34_4, held34); SNK_CHECK_GC(34);
     // L35: print(named(1), named(1, "b", 2.5), named("x", 3, sep="-", k=1, j=None))
-    Any held35 = dynamic_packed_arguments::named(py::box(Int(1)), tuple_of<Any>(),
-            py::box(str(", ")), dict<str, Any>());  SNK_KEEP(held35); SNK_CHECK_GC(35);
-    Any held35_2 = dynamic_packed_arguments::named(py::box(Int(1)),
-            tuple_of<Any>{py::box(str("b")), py::box(2.5)}, py::box(str(", ")), dict<str, Any>());
-            SNK_KEEP(held35_2); SNK_CHECK_GC(35);
-    Any held35_3 = dynamic_packed_arguments::named(py::box(str("x")),
-            tuple_of<Any>{py::box(Int(3))}, py::box(str("-")),
-            dict<str, Any>{{"k", py::box(Int(1))}, {"j", Any()}});
-            SNK_KEEP(held35_3); SNK_CHECK_GC(35);
-    py::print_in_turn(held35, held35_2, held35_3);
-            SNK_DROP(held35_2, held35_3, held35); SNK_CHECK_GC(35);
+    str named_1 = dynamic_packed_arguments::named(py::box(Int(1)), tuple_of<Any>(), ", ",
+            dict<str, Any>());  SNK_KEEP(named_1); SNK_CHECK_GC(35);
+    str named_2 = dynamic_packed_arguments::named(py::box(Int(1)),
+            tuple_of<Any>{py::box(str("b")), py::box(2.5)}, ", ", dict<str, Any>());
+            SNK_KEEP(named_2); SNK_CHECK_GC(35);
+    str named_3 = dynamic_packed_arguments::named(py::box(str("x")), tuple_of<Any>{py::box(Int(3))},
+            "-", dict<str, Any>{{"k", py::box(Int(1))}, {"j", Any()}});
+            SNK_KEEP(named_3); SNK_CHECK_GC(35);
+    py::print(named_1, named_2, named_3);  SNK_DROP(named_1, named_2, named_3); SNK_CHECK_GC(35);
     // L36: print(total(1), total(1, 2, 3))
     Int total_1 = dynamic_packed_arguments::total(1, tuple_of<Int>());
             SNK_KEEP(total_1); SNK_CHECK_GC(36);

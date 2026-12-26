@@ -163,7 +163,7 @@ struct _genexpr_47_12_closure_1 {
     void trace_fields(py::Tracer&) const;
 };
 
-template <class U> void change(Any l, U n);
+template <class U> SNK_SMALL void change(Any l, U n);
 
 template <> inline void change<Int>(Any l, Int n)
 {
@@ -480,8 +480,8 @@ inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 3
         snk_dyn_T_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<T>()))); }, "T.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<T>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>()))); },
+        "T.__init__", 0, nullptr, 0, &py::dyn::clone_object<T>};
 inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 // the names of class I for dynamic code (snakehead::dyn::ClassTable)

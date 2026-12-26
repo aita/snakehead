@@ -68,7 +68,7 @@ inline bool snk_h_set_k{};
 // L16: def f(k):
 Any f(Any k);
 
-template <class U> Any g(U k);
+template <class U> SNK_SMALL Any g(U k);
 
 template <> inline Any g<Int>(Int k)
 {

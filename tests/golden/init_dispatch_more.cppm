@@ -109,16 +109,16 @@ struct Box : Object {
     str text{};
 
     // L45: def __init__(self, item: T) -> None:
-    void init_(T item);
+    SNK_SMALL void init_(T item);
 
     // L50: def show(self) -> str:
-    str show();
+    SNK_SMALL str show();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L45: def __init__(self, item: T) -> None:
-template <class T> void Box<T>::init_(T item)
+template <class T> SNK_SMALL void Box<T>::init_(T item)
 {
     SNK_DEF("__init__", 45, void);
 
@@ -128,7 +128,7 @@ template <class T> void Box<T>::init_(T item)
 }
 
 // L50: def show(self) -> str:
-template <class T> str Box<T>::show()
+template <class T> SNK_SMALL str Box<T>::show()
 {
     return "box";
 }
@@ -142,7 +142,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L54: class Labelled:
@@ -168,16 +168,16 @@ struct GBox : Labelled {
     list<T> items{};
 
     // L64: def __init__(self, item: T) -> None:
-    void init_(T item);
+    SNK_SMALL void init_(T item);
 
     // L68: def show(self) -> str:
-    str show() override;
+    SNK_SMALL str show() override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L64: def __init__(self, item: T) -> None:
-template <class T> void GBox<T>::init_(T item)
+template <class T> SNK_SMALL void GBox<T>::init_(T item)
 {
     SNK_DEF("__init__", 64, void);
 
@@ -186,7 +186,7 @@ template <class T> void GBox<T>::init_(T item)
 }
 
 // L68: def show(self) -> str:
-template <class T> str GBox<T>::show()
+template <class T> SNK_SMALL str GBox<T>::show()
 {
     SNK_DEF("show", 68, str);  SNK_ROOTS(this);
 
@@ -202,8 +202,8 @@ template <class T> void GBox<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType GBox<T>::gc_type{sizeof(GBox<T>), &py::trace_object<GBox<T>>,
         Labelled::gc_type.finalize, false, 0, &GBox<T>::descriptor};
 template <class T> const py::Descriptor GBox<T>::descriptor{"GBox", &Labelled::descriptor,
-        &GBox<T>::gc_type, "__main__", py::type_id("__main__", "GBox"), py::Kind::Class, 0,
-        py::object_offset_of<GBox<T>>, 1, py::ancestors<Labelled>};
+        &GBox<T>::gc_type, "__main__", py::type_id("__main__", "GBox"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<GBox<T>>, 1, py::ancestors<Labelled>};
 
 // L72: class Root:
 struct Root : Object {

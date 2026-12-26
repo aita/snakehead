@@ -8,4 +8,6 @@ Point.__post_init__: may raise AttributeError; noalloc
 Point.show: may raise AttributeError; noalloc
 Named.__init__: may raise AttributeError; noalloc
 Named.show: may raise AttributeError; noalloc
-main: may raise AttributeError; may allocate: line 63 allocates a Under object (in a loop, making it may raise where the exception is caught)
+Tested.__init__: may raise AttributeError; noalloc
+Tested.show: may raise AttributeError; noalloc
+main: may raise AttributeError; may allocate: line 73 allocates a Under object (in a loop, making it may raise where the exception is caught)

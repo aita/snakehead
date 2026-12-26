@@ -364,19 +364,28 @@ Proof.
   apply (wt_all cl sg locals ret); intros; cbn [inst_stmt map option_map fst snd];
     try match goal with V : virt_s _ = true |- _ => parts V | V : forallb _ (_ :: _) = true |- _ => parts V end.
   - (* [x = e]: where [e]'s type is an object's or a plain value's only once instantiated, the fact it would give is left out *)
-    assert (C : told x tx t = told x (inst tx) (inst t) \/ told x tx t = []) by (destruct tx; simpl; auto; destruct t; simpl; auto).
+    assert (C : told x tx t = told x (inst tx) (inst t) \/ told x tx t = []) by 
+      (destruct tx; simpl; auto; destruct t; simpl; auto;
+       match goal with |- (if forallb is_class ?ts then _ else _) = _ \/ _ =>
+         destruct (forallb is_class ts) eqn:Hc; [left | right; reflexivity];
+         assert (Hall : forallb is_class (map inst ts) = true)
+           by (apply forallb_forall; intros a Ha; apply in_map_iff in Ha as (b & <- & Hb);
+               pose proof (proj1 (forallb_forall _ _) Hc b Hb) as Hk; destruct b; try discriminate Hk; reflexivity);
+         rewrite Hall; reflexivity
+       end).
     destruct C as [C | C].
     + assert (E : assign_narrow x tx t n = assign_narrow x (inst tx) (inst t) n) by (unfold assign_narrow; rewrite C; reflexivity).
       rewrite E. eapply WT_Assign; [exact (local_inst _ _ H) | apply (expr_inst _ _ _ H0); assumption | exact (sub_inst _ _ H1)].
-    + assert (E : assign_narrow x tx t n = assign_narrow x (inst tx) (TUnion [inst t]) n) by (unfold assign_narrow; rewrite C; destruct (inst tx); reflexivity).
+    + assert (E : assign_narrow x tx t n = assign_narrow x (inst tx) (TUnion [TUnion [inst t]]) n) by (unfold assign_narrow; rewrite C; destruct (inst tx); reflexivity).
       rewrite E. eapply WT_Assign; [exact (local_inst _ _ H) | |].
-      * eapply WT_Sub; [apply (expr_inst _ _ _ H0); assumption | apply Sub_Union; left; reflexivity].
-      * apply Sub_Each. constructor; [exact (sub_inst _ _ H1) | constructor].
+      * eapply WT_Sub; [apply (expr_inst _ _ _ H0); assumption |].
+        apply Sub_Member with (u := TUnion [inst t]); [left; reflexivity | apply Sub_Union; left; reflexivity].
+      * apply Sub_Each. constructor; [| constructor]. apply Sub_Each. constructor; [exact (sub_inst _ _ H1) | constructor].
   - eapply WT_SetField; [apply (expr_inst _ _ _ H) | exact (field_inst _ _ _ H0) | apply (expr_inst _ _ _ H1)]; assumption.
   - eapply WT_SetFieldUnion; [apply (expr_inst _ _ _ H) | exact (fields_union _ _ _ H0) | apply (expr_inst _ _ _ H1)]; assumption.
   - eapply WT_ExprStmt. apply (expr_inst _ _ _ H); assumption.
   - eapply WT_If; [apply (expr_inst _ _ _ H); assumption | rewrite narrow_inst; eauto | rewrite narrow_inst; eauto | assumption | assumption].
-  - eapply WT_While; [assumption | apply (expr_inst _ _ _ H0); assumption | rewrite narrow_inst; eauto | assumption].
+  - eapply WT_While with (inv := inv); [exact H | apply (expr_inst _ _ _ H0); assumption | rewrite narrow_inst; eauto | assumption | rewrite narrow_inst; assumption].
   - eapply WT_ForRange; [exact (local_inst _ _ H) | apply (expr_inst _ _ _ H0); assumption | apply (expr_inst _ _ _ H1); assumption | assumption | assumption | eauto | assumption].
   - eapply WT_SetIndex; [apply (expr_inst _ _ _ H) | apply (expr_inst _ _ _ H0) | apply (expr_inst _ _ _ H1)]; assumption.
   - eapply WT_ListLoop; [exact (local_inst _ _ H) | exact (local_inst _ _ H0) | exact (local_inst _ _ H1) | assumption | assumption | assumption | eauto | assumption].

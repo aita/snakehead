@@ -45,13 +45,13 @@ struct Box : Object {
     str show();
 
     // L23: def label(self) -> str:
-    str label();
+    SNK_SMALL str label();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L23: def label(self) -> str:
-template <class T> str Box<T>::label()
+template <class T> SNK_SMALL str Box<T>::label()
 {
     return "box";
 }
@@ -64,7 +64,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L27: class Acc[T: (int, float)]:
@@ -75,10 +75,10 @@ struct Acc : Object {
     list<T> items{};
 
     // L28: def __init__(self, first: T) -> None:
-    void init_(T first);
+    SNK_SMALL void init_(T first);
 
     // L31: def add(self, x: T) -> None:
-    void add(T x);
+    SNK_SMALL void add(T x);
 
     T sum2();
 
@@ -86,7 +86,7 @@ struct Acc : Object {
 };
 
 // L28: def __init__(self, first: T) -> None:
-template <class T> void Acc<T>::init_(T first)
+template <class T> SNK_SMALL void Acc<T>::init_(T first)
 {
     SNK_DEF("__init__", 28, void);
 
@@ -94,7 +94,7 @@ template <class T> void Acc<T>::init_(T first)
 }
 
 // L31: def add(self, x: T) -> None:
-template <class T> void Acc<T>::add(T x)
+template <class T> SNK_SMALL void Acc<T>::add(T x)
 {
     this->items.append(x);
 }
@@ -107,7 +107,7 @@ template <class T> void Acc<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Acc<T>::gc_type{sizeof(Acc<T>), &py::trace_object<Acc<T>>,
         nullptr, false, 0, &Acc<T>::descriptor};
 template <class T> const py::Descriptor Acc<T>::descriptor{"Acc", nullptr, &Acc<T>::gc_type,
-        "__main__", py::type_id("__main__", "Acc"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Acc"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Acc<T>>};
 
 // L41: class Grid[T: (int, float), U: (int, float)]:
@@ -134,8 +134,8 @@ template <class T, class U> void Grid<T, U>::trace_fields(py::Tracer& t) const
 template <class T, class U> const py::GcType Grid<T, U>::gc_type{sizeof(Grid<T, U>),
         &py::trace_object<Grid<T, U>>, nullptr, false, 0, &Grid<T, U>::descriptor};
 template <class T, class U> const py::Descriptor Grid<T, U>::descriptor{"Grid", nullptr,
-        &Grid<T, U>::gc_type, "__main__", py::type_id("__main__", "Grid"), py::Kind::Class, 0,
-        py::object_offset_of<Grid<T, U>>};
+        &Grid<T, U>::gc_type, "__main__", py::type_id("__main__", "Grid"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Grid<T, U>>};
 
 // L50: class Show[T: (int, float)]:
 template <class T>
@@ -150,13 +150,13 @@ struct Show : Object {
     T doubled();
 
     // L58: def show(self) -> None:
-    void show();
+    SNK_SMALL void show();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L58: def show(self) -> None:
-template <class T> void Show<T>::show()
+template <class T> SNK_SMALL void Show<T>::show()
 {
     SNK_DEF("show", 58, void);  SNK_ROOTS(this);
 
@@ -172,7 +172,7 @@ template <class T> void Show<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Show<T>::gc_type{sizeof(Show<T>), &py::trace_object<Show<T>>,
         nullptr, false, 0, &Show<T>::descriptor};
 template <class T> const py::Descriptor Show<T>::descriptor{"Show", nullptr, &Show<T>::gc_type,
-        "__main__", py::type_id("__main__", "Show"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Show"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Show<T>>};
 
 // L62: @dataclass
@@ -194,7 +194,7 @@ struct Pair : Object {
     str str_();
 
     // L67: def total(self) -> T:
-    T total();
+    SNK_SMALL T total();
 
     T twice();
 
@@ -228,7 +228,7 @@ template <class T> str Pair<T>::str_()
 }
 
 // L67: def total(self) -> T:
-template <class T> T Pair<T>::total()
+template <class T> SNK_SMALL T Pair<T>::total()
 {
     SNK_DEF("total", 67, T);
 

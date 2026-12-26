@@ -1,0 +1,79 @@
+snakehead-sourcemap 1
+file break_in_loop_else.cppm break_in_loop_else.py
+file break_in_loop_else.impl.cpp break_in_loop_else.py
+28 6 def after_test(x: int | str) -> str:
+32 7 while isinstance(x, str):
+33 8 for _ in range(1):
+35 11 break
+39 13 return str(x) + "!"
+f 29 42 6 after_test
+45 16 def after_assignment(x: int | str) -> str:
+49 17 while isinstance(x, str):
+50 21 if len(x) > 1:
+51 22 break
+53 23 x = 1
+56 24 return "str" if isinstance(x, str) else str(x + 1)
+f 46 64 16 after_assignment
+67 27 def after_none(x: int | None) -> str:
+71 28 while x is None:
+72 29 for _ in range(0):
+74 32 break
+77 34 return "none" if x is None else str(x + 1)
+f 68 85 27 after_none
+88 37 def two_deep(x: int | None) -> str:
+92 38 while x is None:
+94 39 for _ in range(1):
+96 42 for _ in range(1):
+98 45 break
+101 47 return "none" if x is None else str(x + 1)
+f 89 109 37 two_deep
+112 50 def inner_only(x: int | None) -> int:
+116 51 while x is None:
+117 52 for i in range(3):
+118 53 if i == 1:
+119 54 break
+122 55 x = 3
+124 56 return x + 1  # (no break of its own: an int)
+f 113 125 50 inner_only
+128 59 def reached(n: int) -> int:
+133 60 while True:
+134 61 for i in range(n):
+153 62 if i == 2:
+154 63 break
+160 62 if i == 2:
+161 63 break
+166 61 for i in range(n):
+167 65 break
+169 66 n -= 1
+171 67 print("left", n)
+172 68 return n
+f 129 173 59 reached
+176 71 def bound(n: int) -> str:
+181 72 while True:
+182 73 while n > 5:
+183 74 n -= 1
+185 76 s = "bound"
+186 77 break
+188 78 return s
+f 177 189 71 bound
+192 81 def with_else(n: int) -> str:
+197 82 out = ""
+199 83 while n > 0:
+203 84 for i in range(n):
+223 85 if i == 3:
+224 86 break
+230 85 if i == 3:
+231 86 break
+236 84 for i in range(n):
+237 88 out += "b"
+238 89 break
+241 90 n -= 5
+244 83 while n > 0:
+245 92 out += "e"
+247 93 return out
+f 193 248 81 with_else
+251 96 print(after_test("abc"), after_test(4), after_assignment("abc"), after_assignment("a"))
+274 97 print(after_none(None), after_none(4), two_deep(None), two_deep(4), inner_only(None))
+285 98 print(reached(5), bound(9), with_else(5), with_else(6), with_else(3), with_else(0))
+f 252 293 1 <module>
+297 96 print(after_test("abc"), after_test(4), after_assignment("abc"), after_assignment("a"))

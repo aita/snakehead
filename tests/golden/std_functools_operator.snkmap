@@ -96,22 +96,22 @@ file functools.cppm ../../stdlib/functools.py
 107 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
-59 103 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
-117 116 total = total + element if func is None else func(total, element)
-119 117 yield total
-146 106 it = iter(iterable)
-147 107 if initial is not None:
-148 108 total = initial
-151 110 first = _take(it)
-153 111 if len(first) == 0:
-154 112 return
-157 113 total = first[0]
-160 114 yield total
-165 115 for element in it:
-230 376 def _take[T](it: Iterator[T]) -> list[T]:
-237 377 for x in it:
-239 378 return [x]
-242 379 return []
+57 103 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
+115 116 total = total + element if func is None else func(total, element)
+117 117 yield total
+144 106 it = iter(iterable)
+145 107 if initial is not None:
+146 108 total = initial
+149 110 first = _take(it)
+151 111 if len(first) == 0:
+152 112 return
+155 113 total = first[0]
+158 114 yield total
+163 115 for element in it:
+228 376 def _take[T](it: Iterator[T]) -> list[T]:
+235 377 for x in it:
+237 378 return [x]
+240 379 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file std_functools_operator.cppm std_functools_operator.py
 0 57 main()

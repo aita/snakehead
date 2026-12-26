@@ -39,6 +39,7 @@ struct SupportsClose_ : Object {
     virtual void close() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to _SupportsClose, stored as a _SupportsClose (type erasure): its functions
@@ -54,6 +55,8 @@ struct SupportsClose_of_ final : SupportsClose_ {
     void close() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -109,33 +112,33 @@ struct closing : Object {
     T thing{};
 
     // L28: def __init__(self, thing: T) -> None:
-    void init_(T thing);
+    SNK_SMALL void init_(T thing);
 
     // L31: def __enter__(self) -> T:
-    T enter_();
+    SNK_SMALL T enter_();
 
     // L34: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
     //         traceback: TracebackType | None) -> None:
-    bool exit_(BaseException*);
+    SNK_SMALL bool exit_(BaseException*);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L28: def __init__(self, thing: T) -> None:
-template <class T> void closing<T>::init_(T thing)
+template <class T> SNK_SMALL void closing<T>::init_(T thing)
 {
     this->thing = py::stored<T>(this, thing);
 }
 
 // L31: def __enter__(self) -> T:
-template <class T> T closing<T>::enter_()
+template <class T> SNK_SMALL T closing<T>::enter_()
 {
     return this->thing;
 }
 
 // L34: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback:
 //         TracebackType | None) -> None:
-template <class T> bool closing<T>::exit_(BaseException*)
+template <class T> SNK_SMALL bool closing<T>::exit_(BaseException*)
 {
     SNK_DEF("__exit__", 34, bool);
 
@@ -151,11 +154,11 @@ template <class T> void closing<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType closing<T>::gc_type{sizeof(closing<T>),
         &py::trace_object<closing<T>>, nullptr, false, 0, &closing<T>::descriptor};
 template <class T> const py::Descriptor closing<T>::descriptor{"closing", nullptr,
-        &closing<T>::gc_type, "__main__", py::type_id("__main__", "closing"), py::Kind::Class, 0,
-        py::object_offset_of<closing<T>>};
+        &closing<T>::gc_type, "__main__", py::type_id("__main__", "closing"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<closing<T>>};
 
 // L23: def keep[T: _SupportsClose](x: T) -> T:
-template <class T> T keep(T x)
+template <class T> SNK_SMALL T keep(T x)
 {
     return x;
 }

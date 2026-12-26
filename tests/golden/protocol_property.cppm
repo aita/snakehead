@@ -95,6 +95,7 @@ struct Named : Object {
     virtual str greet(Int n) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // Named.name, a property, of a T that conforms: T's property, or its field
@@ -139,6 +140,8 @@ struct Named_of final : Named {
     str greet(Int n) override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -181,6 +184,7 @@ struct Sized : Object {
     virtual Int size() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // Sized.size, a property, of a T that conforms: T's property, or its field
@@ -208,6 +212,8 @@ struct Sized_of final : Sized {
     Int size() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -249,6 +255,7 @@ struct NamedSized : Object {
     virtual Int size() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // NamedSized.name, a property, of a T that conforms: T's property, or its field
@@ -309,6 +316,8 @@ struct NamedSized_of final : NamedSized {
     Int size() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -428,6 +437,7 @@ struct Owner : Object {
     virtual Animal* animal() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // Owner.animal, a property, of a T that conforms: T's property, or its field
@@ -455,6 +465,8 @@ struct Owner_of final : Owner {
     Animal* animal() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -510,6 +522,7 @@ struct Calls : Object {
     virtual Int callback() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // Calls.callback, a property, of a T that conforms: T's property, or its field
@@ -537,6 +550,8 @@ struct Calls_of final : Calls {
     Int callback() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -591,7 +606,7 @@ struct Callback : Object {
 };
 
 // L119: def show(x: Named) -> None:
-template <Named_protocol Named_x> void show(Named_x x)
+template <Named_protocol Named_x> SNK_SMALL void show(Named_x x)
 {
     SNK_DEF("show", 119, void);
     SNK_ROOTS(x, (Animal*) pet, (str) name_1, (Int) snk_u, (str) greet_1);
@@ -612,7 +627,7 @@ template <Named_protocol Named_x> void show(Named_x x)
 Int total(list<NamedSized*> xs);
 
 // L128: def sound(o: Owner) -> str:
-template <Owner_protocol Owner_o> str sound(Owner_o o)
+template <Owner_protocol Owner_o> SNK_SMALL str sound(Owner_o o)
 {
     SNK_DEF("sound", 128, str);  SNK_ROOTS((Animal*) animal_1);
 
@@ -622,7 +637,8 @@ template <Owner_protocol Owner_o> str sound(Owner_o o)
 }
 
 // L132: def largest(a: Sized, b: Sized) -> int:
-template <Sized_protocol Sized_a, Sized_protocol Sized_b> Int largest(Sized_a a, Sized_b b)
+template <Sized_protocol Sized_a, Sized_protocol Sized_b> SNK_SMALL Int largest(Sized_a a,
+        Sized_b b)
 {
     SNK_DEF("largest", 132, Int);
 

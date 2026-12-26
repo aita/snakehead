@@ -865,7 +865,9 @@ void N0::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N0, "N0", "__main__");
+const py::GcType N0::gc_type{sizeof(N0), &py::trace_object<N0>, nullptr, false, 0, &N0::descriptor};
+const py::Descriptor N0::descriptor{"N0", nullptr, &N0::gc_type, "__main__",
+        py::type_id("__main__", "N0"), py::Kind::Class, 0, py::object_offset_of<N0>};
 
 void N1::trace_fields(py::Tracer& t) const
 {
@@ -873,7 +875,9 @@ void N1::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N1, "N1", "__main__");
+const py::GcType N1::gc_type{sizeof(N1), &py::trace_object<N1>, nullptr, false, 0, &N1::descriptor};
+const py::Descriptor N1::descriptor{"N1", nullptr, &N1::gc_type, "__main__",
+        py::type_id("__main__", "N1"), py::Kind::Class, 0, py::object_offset_of<N1>};
 
 void N2::trace_fields(py::Tracer& t) const
 {
@@ -881,7 +885,9 @@ void N2::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N2, "N2", "__main__");
+const py::GcType N2::gc_type{sizeof(N2), &py::trace_object<N2>, nullptr, false, 0, &N2::descriptor};
+const py::Descriptor N2::descriptor{"N2", nullptr, &N2::gc_type, "__main__",
+        py::type_id("__main__", "N2"), py::Kind::Class, 0, py::object_offset_of<N2>};
 
 void N3::trace_fields(py::Tracer& t) const
 {
@@ -889,7 +895,9 @@ void N3::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N3, "N3", "__main__");
+const py::GcType N3::gc_type{sizeof(N3), &py::trace_object<N3>, nullptr, false, 0, &N3::descriptor};
+const py::Descriptor N3::descriptor{"N3", nullptr, &N3::gc_type, "__main__",
+        py::type_id("__main__", "N3"), py::Kind::Class, 0, py::object_offset_of<N3>};
 
 void N4::trace_fields(py::Tracer& t) const
 {
@@ -897,7 +905,9 @@ void N4::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N4, "N4", "__main__");
+const py::GcType N4::gc_type{sizeof(N4), &py::trace_object<N4>, nullptr, false, 0, &N4::descriptor};
+const py::Descriptor N4::descriptor{"N4", nullptr, &N4::gc_type, "__main__",
+        py::type_id("__main__", "N4"), py::Kind::Class, 0, py::object_offset_of<N4>};
 
 void N5::trace_fields(py::Tracer& t) const
 {
@@ -905,7 +915,9 @@ void N5::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N5, "N5", "__main__");
+const py::GcType N5::gc_type{sizeof(N5), &py::trace_object<N5>, nullptr, false, 0, &N5::descriptor};
+const py::Descriptor N5::descriptor{"N5", nullptr, &N5::gc_type, "__main__",
+        py::type_id("__main__", "N5"), py::Kind::Class, 0, py::object_offset_of<N5>};
 
 void N6::trace_fields(py::Tracer& t) const
 {
@@ -913,7 +925,9 @@ void N6::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N6, "N6", "__main__");
+const py::GcType N6::gc_type{sizeof(N6), &py::trace_object<N6>, nullptr, false, 0, &N6::descriptor};
+const py::Descriptor N6::descriptor{"N6", nullptr, &N6::gc_type, "__main__",
+        py::type_id("__main__", "N6"), py::Kind::Class, 0, py::object_offset_of<N6>};
 
 void N7::trace_fields(py::Tracer& t) const
 {
@@ -921,7 +935,9 @@ void N7::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N7, "N7", "__main__");
+const py::GcType N7::gc_type{sizeof(N7), &py::trace_object<N7>, nullptr, false, 0, &N7::descriptor};
+const py::Descriptor N7::descriptor{"N7", nullptr, &N7::gc_type, "__main__",
+        py::type_id("__main__", "N7"), py::Kind::Class, 0, py::object_offset_of<N7>};
 
 void N8::trace_fields(py::Tracer& t) const
 {
@@ -929,7 +945,9 @@ void N8::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N8, "N8", "__main__");
+const py::GcType N8::gc_type{sizeof(N8), &py::trace_object<N8>, nullptr, false, 0, &N8::descriptor};
+const py::Descriptor N8::descriptor{"N8", nullptr, &N8::gc_type, "__main__",
+        py::type_id("__main__", "N8"), py::Kind::Class, 0, py::object_offset_of<N8>};
 
 void N9::trace_fields(py::Tracer& t) const
 {
@@ -937,7 +955,9 @@ void N9::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N9, "N9", "__main__");
+const py::GcType N9::gc_type{sizeof(N9), &py::trace_object<N9>, nullptr, false, 0, &N9::descriptor};
+const py::Descriptor N9::descriptor{"N9", nullptr, &N9::gc_type, "__main__",
+        py::type_id("__main__", "N9"), py::Kind::Class, 0, py::object_offset_of<N9>};
 
 void N10::trace_fields(py::Tracer& t) const
 {
@@ -945,7 +965,10 @@ void N10::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N10, "N10", "__main__");
+const py::GcType N10::gc_type{sizeof(N10), &py::trace_object<N10>, nullptr, false, 0,
+        &N10::descriptor};
+const py::Descriptor N10::descriptor{"N10", nullptr, &N10::gc_type, "__main__",
+        py::type_id("__main__", "N10"), py::Kind::Class, 0, py::object_offset_of<N10>};
 
 void N11::trace_fields(py::Tracer& t) const
 {
@@ -953,7 +976,10 @@ void N11::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N11, "N11", "__main__");
+const py::GcType N11::gc_type{sizeof(N11), &py::trace_object<N11>, nullptr, false, 0,
+        &N11::descriptor};
+const py::Descriptor N11::descriptor{"N11", nullptr, &N11::gc_type, "__main__",
+        py::type_id("__main__", "N11"), py::Kind::Class, 0, py::object_offset_of<N11>};
 
 void N12::trace_fields(py::Tracer& t) const
 {
@@ -961,7 +987,10 @@ void N12::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N12, "N12", "__main__");
+const py::GcType N12::gc_type{sizeof(N12), &py::trace_object<N12>, nullptr, false, 0,
+        &N12::descriptor};
+const py::Descriptor N12::descriptor{"N12", nullptr, &N12::gc_type, "__main__",
+        py::type_id("__main__", "N12"), py::Kind::Class, 0, py::object_offset_of<N12>};
 
 void N13::trace_fields(py::Tracer& t) const
 {
@@ -969,7 +998,10 @@ void N13::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N13, "N13", "__main__");
+const py::GcType N13::gc_type{sizeof(N13), &py::trace_object<N13>, nullptr, false, 0,
+        &N13::descriptor};
+const py::Descriptor N13::descriptor{"N13", nullptr, &N13::gc_type, "__main__",
+        py::type_id("__main__", "N13"), py::Kind::Class, 0, py::object_offset_of<N13>};
 
 void N14::trace_fields(py::Tracer& t) const
 {
@@ -977,7 +1009,10 @@ void N14::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N14, "N14", "__main__");
+const py::GcType N14::gc_type{sizeof(N14), &py::trace_object<N14>, nullptr, false, 0,
+        &N14::descriptor};
+const py::Descriptor N14::descriptor{"N14", nullptr, &N14::gc_type, "__main__",
+        py::type_id("__main__", "N14"), py::Kind::Class, 0, py::object_offset_of<N14>};
 
 void N15::trace_fields(py::Tracer& t) const
 {
@@ -985,7 +1020,10 @@ void N15::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N15, "N15", "__main__");
+const py::GcType N15::gc_type{sizeof(N15), &py::trace_object<N15>, nullptr, false, 0,
+        &N15::descriptor};
+const py::Descriptor N15::descriptor{"N15", nullptr, &N15::gc_type, "__main__",
+        py::type_id("__main__", "N15"), py::Kind::Class, 0, py::object_offset_of<N15>};
 
 void N16::trace_fields(py::Tracer& t) const
 {
@@ -993,7 +1031,10 @@ void N16::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N16, "N16", "__main__");
+const py::GcType N16::gc_type{sizeof(N16), &py::trace_object<N16>, nullptr, false, 0,
+        &N16::descriptor};
+const py::Descriptor N16::descriptor{"N16", nullptr, &N16::gc_type, "__main__",
+        py::type_id("__main__", "N16"), py::Kind::Class, 0, py::object_offset_of<N16>};
 
 void N17::trace_fields(py::Tracer& t) const
 {
@@ -1001,7 +1042,10 @@ void N17::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N17, "N17", "__main__");
+const py::GcType N17::gc_type{sizeof(N17), &py::trace_object<N17>, nullptr, false, 0,
+        &N17::descriptor};
+const py::Descriptor N17::descriptor{"N17", nullptr, &N17::gc_type, "__main__",
+        py::type_id("__main__", "N17"), py::Kind::Class, 0, py::object_offset_of<N17>};
 
 void N18::trace_fields(py::Tracer& t) const
 {
@@ -1009,7 +1053,10 @@ void N18::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N18, "N18", "__main__");
+const py::GcType N18::gc_type{sizeof(N18), &py::trace_object<N18>, nullptr, false, 0,
+        &N18::descriptor};
+const py::Descriptor N18::descriptor{"N18", nullptr, &N18::gc_type, "__main__",
+        py::type_id("__main__", "N18"), py::Kind::Class, 0, py::object_offset_of<N18>};
 
 void N19::trace_fields(py::Tracer& t) const
 {
@@ -1017,6 +1064,9 @@ void N19::trace_fields(py::Tracer& t) const
     py::trace(t, this->right);
 }
 
-SNK_CLASS_TABLES(N19, "N19", "__main__");
+const py::GcType N19::gc_type{sizeof(N19), &py::trace_object<N19>, nullptr, false, 0,
+        &N19::descriptor};
+const py::Descriptor N19::descriptor{"N19", nullptr, &N19::gc_type, "__main__",
+        py::type_id("__main__", "N19"), py::Kind::Class, 0, py::object_offset_of<N19>};
 
 }  // namespace snk::union_many

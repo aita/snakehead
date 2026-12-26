@@ -292,7 +292,8 @@ void Temp::trace_fields(py::Tracer& t) const
 
 const py::GcType Temp::gc_type{sizeof(Temp), nullptr, nullptr, false, 0, &Temp::descriptor};
 const py::Descriptor Temp::descriptor{"Temp", nullptr, &Temp::gc_type, "__main__",
-        py::type_id("__main__", "Temp"), py::Kind::Class, 0, py::object_offset_of<Temp>};
+        py::type_id("__main__", "Temp"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Temp>};
 
 void inner_closure_0::trace_fields(py::Tracer& t) const
 {

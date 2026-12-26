@@ -141,13 +141,13 @@ SNK_SMALL Int length(str s);
 SNK_SMALL str pick(Int x);
 
 // L53: def same[T](x: T) -> T:
-template <class T> T same(T x)
+template <class T> SNK_SMALL T same(T x)
 {
     return x;
 }
 
 // L57: def twice[S: (str, bytes)](a: S, b: S) -> S:
-template <class S> S twice(S a, S b)
+template <class S> SNK_SMALL S twice(S a, S b)
 {
     SNK_DEF("twice", 57, S);  SNK_ROOTS(a, b);
 
@@ -155,7 +155,7 @@ template <class S> S twice(S a, S b)
 }
 
 // L61: def shown[N: Node](n: N) -> str:
-template <class N> str shown(N n)
+template <class N> SNK_SMALL str shown(N n)
 {
     SNK_DEF("shown", 61, str);  SNK_ROOTS(n, (str) shout_1);
 

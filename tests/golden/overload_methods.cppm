@@ -98,22 +98,22 @@ struct Shelf : Object {
     list<T> items{};
 
     // L64: def __init__(self, items: list[T]) -> None:
-    void init_(list<T> items);
+    SNK_SMALL void init_(list<T> items);
 
     // L71: def __getitem__(self, i: int | str) -> T:
-    T snk_u_ZuZugetitem_Zu(std::variant<Int, str> i);
+    SNK_SMALL T snk_u_ZuZugetitem_Zu(std::variant<Int, str> i);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L64: def __init__(self, items: list[T]) -> None:
-template <class T> void Shelf<T>::init_(list<T> items)
+template <class T> SNK_SMALL void Shelf<T>::init_(list<T> items)
 {
     this->items = py::stored<list<T>>(this, items);
 }
 
 // L71: def __getitem__(self, i: int | str) -> T:
-template <class T> T Shelf<T>::snk_u_ZuZugetitem_Zu(std::variant<Int, str> i)
+template <class T> SNK_SMALL T Shelf<T>::snk_u_ZuZugetitem_Zu(std::variant<Int, str> i)
 {
     SNK_DEF_LEAF("__getitem__", 71, T);
 
@@ -137,7 +137,7 @@ template <class T> void Shelf<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Shelf<T>::gc_type{sizeof(Shelf<T>), &py::trace_object<Shelf<T>>,
         nullptr, false, 0, &Shelf<T>::descriptor};
 template <class T> const py::Descriptor Shelf<T>::descriptor{"Shelf", nullptr, &Shelf<T>::gc_type,
-        "__main__", py::type_id("__main__", "Shelf"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Shelf"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Shelf<T>>};
 
 // L77: @dataclass(frozen=True)

@@ -1514,15 +1514,15 @@ void Export::trace_fields(py::Tracer& t) const
 const py::GcType Export::gc_type{sizeof(Export), &py::trace_object<Export>, nullptr, false, 0,
         &Export::descriptor};
 const py::Descriptor Export::descriptor{"snakehead_memoryview.Export", nullptr, &Export::gc_type,
-        "snakehead_memoryview", py::type_id("snakehead_memoryview", "Export"), py::Kind::Class, 0,
-        py::object_offset_of<Export>};
+        "snakehead_memoryview", py::type_id("snakehead_memoryview", "Export"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Export>};
 
 void Memory::trace_fields(py::Tracer&) const {}
 
 const py::GcType Memory::gc_type{sizeof(Memory), nullptr, nullptr, false, 0, &Memory::descriptor};
 const py::Descriptor Memory::descriptor{"snakehead_memoryview.Memory", nullptr, &Memory::gc_type,
-        "snakehead_memoryview", py::type_id("snakehead_memoryview", "Memory"), py::Kind::Class, 0,
-        py::object_offset_of<Memory>};
+        "snakehead_memoryview", py::type_id("snakehead_memoryview", "Memory"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Memory>};
 
 void memoryview::trace_fields(py::Tracer& t) const
 {

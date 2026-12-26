@@ -35,6 +35,10 @@ let alone = ref false
    no prover (tests/selfhost_test.py). Lifetime: the process. *)
 let off = ref false
 
+(* Whether the standard library's functions are proven too: false where no C++ is written and no report asked for (Passes.analyse,
+   which sets it again where an error could rest on such a proof). Lifetime: the process. *)
+let standard = ref true
+
 (* The host said that threads of its own run the program's code: build(host_threads=True), the
    option --host-threads, or the program's HIR read back. Lifetime: the process. *)
 let host_threads = ref false
@@ -2308,7 +2312,8 @@ let program ~(text : string -> loc -> string) (p : program) =
   Touches.compute p;
   let vars (sg : signature) = List.map (fun (p : param) -> p.pvar) sg.params in
   List.iter (fun (m : module_) ->
-      enter_mod m.mod_name;
+      if !standard || not (Stdmods.is_std_module m.mod_name) then
+      let () = enter_mod m.mod_name in
       left := max_module;
       let text = text m.source in
       let one name params body = if has_questions body then walk ~name ~text ~params body in

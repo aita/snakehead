@@ -176,6 +176,7 @@ str listed(Point* p)
                     SNK_KEEP(out_);
         }
     }
+            SNK_CHECK(110);
     return py::own::share(out_, out_room);
 }
 
@@ -329,8 +330,9 @@ void Expr::trace_fields(py::Tracer& t) const
 const py::GcType Expr::gc_type{sizeof(Expr), &py::trace_object<Expr>, nullptr, false, 0,
         &Expr::descriptor};
 const py::Descriptor Expr::descriptor{"Expr", nullptr, &Expr::gc_type, "__main__",
-        py::type_id("__main__", "Expr"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Expr>, 0, nullptr, &Expr_table_};
+        py::type_id("__main__", "Expr"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Expr>, 0, nullptr,
+        &Expr_table_};
 
 void Num::trace_fields(py::Tracer& t) const
 {
@@ -377,8 +379,9 @@ void Own::trace_fields(py::Tracer& t) const
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, Expr::gc_type.finalize, false, 0,
         &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &Expr::descriptor, &Own::gc_type, "__main__",
-        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Own>, 1, py::ancestors<Expr>, &Own_table_};
+        py::type_id("__main__", "Own"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Own>, 1,
+        py::ancestors<Expr>, &Own_table_};
 
 void Point::trace_fields(py::Tracer& t) const
 {
@@ -390,8 +393,9 @@ void Point::trace_fields(py::Tracer& t) const
 const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
         &Point::descriptor};
 const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
-        py::type_id("__main__", "Point"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Point>, 0, nullptr, &Point_table_};
+        py::type_id("__main__", "Point"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Point>, 0, nullptr,
+        &Point_table_};
 
 void Named::trace_fields(py::Tracer& t) const
 {
@@ -402,8 +406,9 @@ void Named::trace_fields(py::Tracer& t) const
 const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, Point::gc_type.finalize,
         false, 0, &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", &Point::descriptor, &Named::gc_type, "__main__",
-        py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Named>, 1, py::ancestors<Point>, &Named_table_};
+        py::type_id("__main__", "Named"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Named>, 1,
+        py::ancestors<Point>, &Named_table_};
 
 void Counted::trace_fields(py::Tracer& t) const
 {
@@ -414,8 +419,9 @@ void Counted::trace_fields(py::Tracer& t) const
 const py::GcType Counted::gc_type{sizeof(Counted), &py::trace_object<Counted>,
         Point::gc_type.finalize, false, 0, &Counted::descriptor};
 const py::Descriptor Counted::descriptor{"Counted", &Point::descriptor, &Counted::gc_type,
-        "__main__", py::type_id("__main__", "Counted"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Counted>, 1, py::ancestors<Point>, &Counted_table_};
+        "__main__", py::type_id("__main__", "Counted"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Counted>, 1,
+        py::ancestors<Point>, &Counted_table_};
 
 void Failure::trace_fields(py::Tracer& t) const
 {
@@ -425,16 +431,17 @@ void Failure::trace_fields(py::Tracer& t) const
 const py::GcType Failure::gc_type{sizeof(Failure), &py::trace_object<Failure>, nullptr, false, 0,
         &Failure::descriptor};
 const py::Descriptor Failure::descriptor{"Failure", &Exception::descriptor, &Failure::gc_type,
-        "__main__", py::type_id("__main__", "Failure"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<Failure>, 2, py::ancestors<BaseException, Exception>, &Failure_table_};
+        "__main__", py::type_id("__main__", "Failure"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Failure>, 2,
+        py::ancestors<BaseException, Exception>, &Failure_table_};
 
 void Shape::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
         py::type_id("__main__", "Shape"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Shape>, 0, nullptr,
-        &Shape_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Shape>, 0, nullptr, &Shape_table_};
 
 void Square::trace_fields(py::Tracer& t) const
 {
@@ -445,7 +452,7 @@ const py::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finaliz
         &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
         py::type_id("__main__", "Square"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Square>, 1,
-        py::ancestors<Shape>, &Square_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Square>, 1, py::ancestors<Shape>, &Square_table_};
 
 }  // namespace snk::class_declared_fields

@@ -1,0 +1,22 @@
+[../../stdlib/abc.py]
+abstractmethod: noraise; noalloc
+[dynamic_abstract_family.py]
+Shape.__init__: noraise; noalloc
+Shape.area: may raise NotImplementedError; noalloc
+Shape.describe: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 runs a dynamic operation, which may do anything
+Shape.twice: may raise NotImplementedError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError; may allocate: line 22 calls Square.area, which runs a dynamic operation, which may do anything (line 31)
+Square.__init__: noraise; noalloc
+Square.area: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 runs a dynamic operation, which may do anything
+Square.describe: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 calls Shape.describe, which runs a dynamic operation, which may do anything (line 19)
+Circle.__init__: noraise; noalloc
+Circle.area: noraise; may allocate: line 42 calls Circle.$own_4_area_Circle, which makes an int that has no range (`self.r` is a field of plain int), which may be a big int, which allocates (line 43)
+Circle.$own_4_area_Circle: noraise; may allocate: line 43 makes an int that has no range (`self.r` is a field of plain int), which may be a big int, which allocates
+Circle.describe: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 46 runs a dynamic operation, which may do anything
+Dot.__init__: noraise; noalloc
+Other.area: noraise; noalloc
+Other.describe: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 59 runs a dynamic operation, which may do anything
+total: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 65 runs a dynamic operation, which may do anything
+names: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 70 allocates a list
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 74 allocates a Square object (it escapes: stored in a literal at line 74)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 84 calls main, which allocates a Square object (it escapes: stored in a literal at line 74) (line 74)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 6 calls $init, which calls main, which allocates a Square object (it escapes: stored in a literal at line 74) (line 74)

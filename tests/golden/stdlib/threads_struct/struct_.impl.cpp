@@ -1351,8 +1351,8 @@ void error::trace_fields(py::Tracer&) const {}
 const py::GcType error::gc_type{sizeof(error), &py::trace_object<error>, nullptr, false, 0,
         &error::descriptor};
 const py::Descriptor error::descriptor{"struct.error", &Exception::descriptor, &error::gc_type,
-        "struct", py::type_id("struct", "error"), py::Kind::Class, 0, py::object_offset_of<error>,
-        2, py::ancestors<BaseException, Exception>};
+        "struct", py::type_id("struct", "error"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<error>, 2, py::ancestors<BaseException, Exception>};
 
 void Struct::trace_fields(py::Tracer& t) const
 {
@@ -1363,7 +1363,8 @@ void Struct::trace_fields(py::Tracer& t) const
 const py::GcType Struct::gc_type{sizeof(Struct), &py::trace_object<Struct>, nullptr, false, 0,
         &Struct::descriptor};
 const py::Descriptor Struct::descriptor{"struct.Struct", nullptr, &Struct::gc_type, "struct",
-        py::type_id("struct", "Struct"), py::Kind::Class, 0, py::object_offset_of<Struct>};
+        py::type_id("struct", "Struct"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Struct>};
 
 void _records::trace_fields(py::Tracer& t) const
 {

@@ -302,7 +302,7 @@ by copying. A copy that anything else can see is a wrong program. So:
    thread that came upon the old one, empty, is done again. In the VM typed code works on the object as it is (`with_strs`), whose
    header type then says that it takes strs only. Typed code that only reads the dict (`LRead`) takes a copy, or the object in
    the VM, and nothing changes.
-6. Sets are not converted: typed code takes no set of dynamic code.
+6. Typed dicts and sets go both ways as one object ([typed-tables.md](typed-tables.md)).
 
 A `list[Any]` in a name of that type is still fast to index: the list and the index are known, the element is not.
 
@@ -338,7 +338,7 @@ Any n = py::dyn::is_a<Task>(t) ? py::dyn::as_a<Task>(t)->link : py::dyn::getattr
   (section 3) holds its class in memory, which hides both.
 - **A family, not a class**: `is_a` is asked of a class with others below it, which share the field, or whose methods are one virtual function. A class
   below that has the name for another thing (a class attribute, a property, a field) takes the family out.
-- **What the runtime would find** (`make_answer`), and nothing else: a method without decorators whose parameters are all `Any`s, called with as many arguments by position; no
+- **What the runtime would find** (`make_answer`), and nothing else: a method without decorators (or with `@abstractmethod` alone, which changes nothing of the call: a class below has the one that runs; DeltaBlue 1,103M instructions a round to 1,020M) whose parameters are all `Any`s, called with as many arguments by position; no
   special name; `plainly`: the object has no attribute of its own set later, which would hide the method. A field is there from the start (not
   one that may be unset) and of any type; a store is into one that is an `Any`, of a class that is not frozen.
 - **Not** in a program with threads, whose reads of fields are atomic, nor of a class that the module does not import. The VM has no such test.
@@ -510,7 +510,24 @@ them"), its operands and result in registers:
 - a method or a function value called by position with every argument given gets them as they are, with nothing bound or copied;
 - a collection may run below a call made by compiled code. It could not before, so a program whose main loop ran in a method called on an `Any` freed nothing;
 - the safe point is inside these functions, not after each call of them;
-- a `range()` loop with a body that is not small is written once.
+- a `range()` loop with a body that is not small is written once;
+- `a is b` and `a is not b` are `dyn::is_same(a, b)` and `dyn::is_not_same(a, b)`: an object of a class is itself alone, so two of
+  them are compared by their addresses at the place; a function, a list read from a typed field, a dict of strs, a number and the empty
+  tuple go one call deep (`is_same_other`). It was the general operation by its number, with a boxed bool for its result: a fifth of
+  DeltaBlue's instructions, whose containers ask `it is obj` of each item (one iteration 1,423M to 1,079M; Havlak 6,729M to 6,436M;
+  Storage, which has none, 3,445M to 3,432M);
+- an item of a list of `Any`s is given any value at the place, by the list's own store of an element (`list<Any>::store_element`), which
+  tells the collector and takes the lock of a list that another thread reaches. Only an int or a float was stored at the place before, and an
+  object went three calls deep: Storage, which builds a tree of lists, 3,432M to 3,047M a round, Havlak 6,436M to 6,085M with the next
+  point; DeltaBlue the same to 2% either way, by the build. Not a list that typed code has lent, nor an index outside the list, which go
+  the way they went;
+- `len()` of a list of `Any`s or of a tuple is read at the place;
+- `a == b` and `a != b` of two objects whose classes have no `__eq__` are `is`, with no look for the method. The class's descriptor says so
+  (`DescFlags::identity_eq`): neither the class nor one above it has an `__eq__` or an `__ne__`, written or made by `@dataclass`. None
+  comes later: a store into a class (`C.__eq__ = f`, a `setattr` of a class) does not run in the compiled program, and the day it does it
+  must take the mark off the class and those below it. The mark is read from the classes alone, so the HIR read back gives the same. Both operands must have
+  the mark: an object of a class with an `__eq__` is asked, from either side. Havlak 6,036M instructions a round to 5,633M. In the C++ the
+  usual class's `SNK_CLASS_TABLES` has the mark, a class below another shows it in its descriptor, and one with an `__eq__` is written out.
 
 The size of the objects had another cause than the code: a shadow frame kept its slots in a `std::tuple`, each of whose
 bases names the rest of the list, and debug information spells those names out (for a program of 3,400 lines, 120 MB of

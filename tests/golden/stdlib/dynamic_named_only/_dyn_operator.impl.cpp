@@ -130,6 +130,6 @@ const py::GcType methodcaller::gc_type{sizeof(methodcaller), &py::trace_object<m
         nullptr, false, 0, &methodcaller::descriptor};
 const py::Descriptor methodcaller::descriptor{"operator.methodcaller", nullptr,
         &methodcaller::gc_type, "operator", py::type_id("operator", "methodcaller"),
-        py::Kind::Class, 0, py::object_offset_of<methodcaller>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<methodcaller>};
 
 }  // namespace snk::_dyn_operator

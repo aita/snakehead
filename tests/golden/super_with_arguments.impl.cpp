@@ -117,8 +117,8 @@ void T::trace_fields(py::Tracer& t) const
 const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, S::gc_type.finalize, false, 0,
         &T::descriptor};
 const py::Descriptor T::descriptor{"T", &S::descriptor, &T::gc_type, "__main__",
-        py::type_id("__main__", "T"), py::Kind::Class, 0, py::object_offset_of<T>, 1,
-        py::ancestors<S>};
+        py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<T>, 1, py::ancestors<S>};
 
 void U::trace_fields(py::Tracer& t) const
 {
@@ -128,7 +128,7 @@ void U::trace_fields(py::Tracer& t) const
 const py::GcType U::gc_type{sizeof(U), &py::trace_object<U>, T::gc_type.finalize, false, 0,
         &U::descriptor};
 const py::Descriptor U::descriptor{"U", &T::descriptor, &U::gc_type, "__main__",
-        py::type_id("__main__", "U"), py::Kind::Class, 0, py::object_offset_of<U>, 2,
-        py::ancestors<S, T>};
+        py::type_id("__main__", "U"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<U>, 2, py::ancestors<S, T>};
 
 }  // namespace snk::super_with_arguments

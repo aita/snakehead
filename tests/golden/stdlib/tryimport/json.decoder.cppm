@@ -53,6 +53,7 @@ struct JSONDecodeError : ValueError {
     Int pos{};
     Int lineno{};
     Int colno{};
+    Any dyn_attrs_{};
 
     // L40: def __init__(self, msg: str, doc: str, pos: int) -> None:
     void init_(str msg, str doc, Int pos);
@@ -195,14 +196,15 @@ inline const py::dyn::Field snk_dyn_JSONDecodeError_fields_[] = {
 inline const py::dyn::Param snk_dyn_JSONDecodeError_init_[] =
         {{"msg", 0, false}, {"doc", 0, false}, {"pos", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_JSONDecodeError_{&JSONDecodeError::descriptor,
-        snk_dyn_JSONDecodeError_fields_, 5, nullptr, 0, nullptr, 0, nullptr,
+        snk_dyn_JSONDecodeError_fields_, 5, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<JSONDecodeError*>(o)->dyn_attrs_; },
         snk_dyn_JSONDecodeError_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_str(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<JSONDecodeError>(), a0_, a1_, a2_))); }, "JSONDecodeError.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<JSONDecodeError>};
+        py::init_rooted(py::make<JSONDecodeError>(), a0_, a1_, a2_))); },
+        "JSONDecodeError.__init__", 0, nullptr, 0, &py::dyn::clone_object<JSONDecodeError>};
 inline const bool snk_dyn_JSONDecodeError_registered_ =
         py::dyn::register_class(&snk_dyn_JSONDecodeError_);
 
@@ -273,7 +275,7 @@ inline const py::dyn::ClassTable snk_dyn_JSONDecoder_{&JSONDecoder::descriptor,
         : py::dyn::to_bool(a[4])); const auto a5_ =
         (py::dyn::missing(a[5]) ? static_cast<Any>(Any()) : a[5]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<JSONDecoder>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
+        py::init_rooted(py::make<JSONDecoder>(), a0_, a1_, a2_, a3_, a4_, a5_))); },
         "JSONDecoder.__init__", 0, nullptr, 0, &py::dyn::clone_object<JSONDecoder>};
 inline const bool snk_dyn_JSONDecoder_registered_ = py::dyn::register_class(&snk_dyn_JSONDecoder_);
 

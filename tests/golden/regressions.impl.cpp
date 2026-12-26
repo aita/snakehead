@@ -565,14 +565,15 @@ void Stop::trace_fields(py::Tracer&) const {}
 const py::GcType Stop::gc_type{sizeof(Stop), &py::trace_object<Stop>, nullptr, false, 0,
         &Stop::descriptor};
 const py::Descriptor Stop::descriptor{"Stop", &Exception::descriptor, &Stop::gc_type, "__main__",
-        py::type_id("__main__", "Stop"), py::Kind::Class, 0, py::object_offset_of<Stop>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Stop"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Stop>, 2, py::ancestors<BaseException, Exception>};
 
 void A::trace_fields(py::Tracer&) const {}
 
 const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
 const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
 
 void B::trace_fields(py::Tracer& t) const
 {
@@ -581,8 +582,8 @@ void B::trace_fields(py::Tracer& t) const
 
 const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A>};
 
 void Later::trace_fields(py::Tracer& t) const
 {
@@ -618,13 +619,15 @@ void Grabber::trace_fields(py::Tracer&) const {}
 const py::GcType Grabber::gc_type{sizeof(Grabber), nullptr, nullptr, false, 0,
         &Grabber::descriptor};
 const py::Descriptor Grabber::descriptor{"Grabber", nullptr, &Grabber::gc_type, "__main__",
-        py::type_id("__main__", "Grabber"), py::Kind::Class, 0, py::object_offset_of<Grabber>};
+        py::type_id("__main__", "Grabber"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Grabber>};
 
 void Runner::trace_fields(py::Tracer&) const {}
 
 const py::GcType Runner::gc_type{sizeof(Runner), nullptr, nullptr, false, 0, &Runner::descriptor};
 const py::Descriptor Runner::descriptor{"Runner", nullptr, &Runner::gc_type, "__main__",
-        py::type_id("__main__", "Runner"), py::Kind::Class, 0, py::object_offset_of<Runner>};
+        py::type_id("__main__", "Runner"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Runner>};
 
 void Relay::trace_fields(py::Tracer& t) const
 {

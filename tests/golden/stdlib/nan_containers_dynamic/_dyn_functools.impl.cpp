@@ -203,9 +203,7 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     //              del results[key]
     //              results[key] = result
     //          return result
-    bool tmp_15 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {result, _dyn_functools::_missing}));
-            SNK_CHECK(72);
+    bool tmp_15 = py::dyn::is_not_same(result, _dyn_functools::_missing);  SNK_CHECK(72);
     if (tmp_15) {
         Any aug_item73_12 = this->_snk_hits;  SNK_KEEP(aug_item73_12);
         aug_item73_12 = py::dyn::iadd(aug_item73_12, py::box(Int(1)));
@@ -439,8 +437,8 @@ void CacheInfo::trace_fields(py::Tracer& t) const
 const py::GcType CacheInfo::gc_type{sizeof(CacheInfo), &py::trace_object<CacheInfo>, nullptr, false,
         0, &CacheInfo::descriptor};
 const py::Descriptor CacheInfo::descriptor{"functools.CacheInfo", nullptr, &CacheInfo::gc_type,
-        "functools", py::type_id("functools", "CacheInfo"), py::Kind::Class, 0,
-        py::object_offset_of<CacheInfo>};
+        "functools", py::type_id("functools", "CacheInfo"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<CacheInfo>};
 
 void _lru_cache_wrapper::trace_fields(py::Tracer& t) const
 {
@@ -458,7 +456,7 @@ const py::GcType _lru_cache_wrapper::gc_type{sizeof(_lru_cache_wrapper),
         &py::trace_object<_lru_cache_wrapper>, nullptr, false, 0, &_lru_cache_wrapper::descriptor};
 const py::Descriptor _lru_cache_wrapper::descriptor{"functools._lru_cache_wrapper", nullptr,
         &_lru_cache_wrapper::gc_type, "functools", py::type_id("functools", "_lru_cache_wrapper"),
-        py::Kind::Class, 0, py::object_offset_of<_lru_cache_wrapper>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<_lru_cache_wrapper>};
 
 void decorating_function_closure_0::trace_fields(py::Tracer& t) const
 {

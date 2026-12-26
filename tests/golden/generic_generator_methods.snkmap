@@ -1,0 +1,159 @@
+snakehead-sourcemap 1
+file generic_generator_methods.cppm generic_generator_methods.py
+33 6 class Item:
+48 14 class Box[T]:
+87 61 class Named(Box[str]):
+97 67 class Base[T]:
+122 75 class Below[T](Base[T]):
+144 81 class Largest[T: Item]:
+161 82 def __init__(self) -> None:
+165 83 self.best: T | None = None
+166 84 self.seen: list[T | None] = []
+f 162 167 82 __init__
+170 86 def offer(self, x: T) -> T | None:
+174 87 old = self.best
+175 88 if old is None or x.size() > old.size():
+176 89 self.best = x
+178 90 self.seen.append(x)
+179 91 return old
+f 171 180 86 offer
+196 27 def walk(self) -> Iterator[T]:
+238 28 for x in self.items:
+244 29 yield x
+c 229 253 27 Box_walk
+295 31 def every(self, step: int, first: int = 0) -> Iterator[T]:
+343 32 i = first
+344 33 while i < len(self.items):
+346 34 yield self.items[i]
+352 35 i += step
+c 334 357 31 Box_every
+400 37 def guarded(self) -> Iterator[T]:
+449 39 for x in self.items:
+459 40 yield x
+c 444 472 37 Box_guarded
+487 38 try:
+495 42 print("closed")
+496 38 try:
+c 476 505 37 Box_guarded
+562 44 def twice(self) -> Iterator[T]:
+604 45 for x in self.walk():
+607 46 yield x
+613 45 for x in self.walk():
+619 47 yield from self.walk()
+c 595 634 44 Box_twice
+676 56 def repeat(x: T, n: int) -> Iterator[T]:
+720 57 for _ in range(n):
+725 58 yield x
+c 711 734 56 Box_repeat
+779 62 def shout(self) -> Iterator[str]:
+805 71 def walk(self) -> Iterator[T]:
+845 72 yield self.x
+c 835 857 71 Base_walk
+896 76 def walk(self) -> Iterator[T]:
+936 77 yield self.x
+946 78 yield self.x
+c 926 958 76 Below_walk
+997 15 def __init__(self) -> None:
+1001 16 self.items: list[T] = []
+f 998 1002 15 __init__
+1005 18 def add(self, x: T) -> "Box[T]":
+1007 19 self.items.append(x)
+1008 20 return self
+1012 22 def swap(self, i: int, j: int) -> None:
+1017 23 a = self.items[i]
+1021 24 self.items[i] = self.items[j]
+1024 25 self.items[j] = a
+f 1013 1025 22 swap
+1028 27 def walk(self) -> Iterator[T]:
+f 1029 1033 27 walk
+1036 31 def every(self, step: int, first: int = 0) -> Iterator[T]:
+f 1037 1041 31 every
+1044 37 def guarded(self) -> Iterator[T]:
+f 1045 1049 37 guarded
+1052 44 def twice(self) -> Iterator[T]:
+f 1053 1057 44 twice
+1060 49 def count(self) -> int:
+1064 50 n = 0
+1066 51 for _ in self.every(2):
+1070 52 n += 1
+1073 53 return n
+f 1061 1074 49 count
+1077 56 def repeat(x: T, n: int) -> Iterator[T]:
+f 1078 1082 56 repeat
+1085 68 def __init__(self, x: T) -> None:
+1087 69 self.x = x
+1091 71 def walk(self) -> Iterator[T]:
+f 1092 1096 71 walk
+1099 76 def walk(self) -> Iterator[T]:
+f 1100 1104 76 walk
+1110 102 def lengths[T](b: Box[T]) -> int:
+1114 103 n = 0
+1116 104 for _ in b.twice():
+1119 105 n += 1
+1122 106 return n
+f 1111 1123 102 lengths
+file generic_generator_methods.impl.cpp generic_generator_methods.py
+22 7 def __init__(self, n: int) -> None:
+24 8 self.n = n
+28 10 def size(self) -> int:
+30 11 return self.n
+46 63 for s in self.walk():
+49 64 yield s.upper()
+55 63 for s in self.walk():
+c 37 63 62 Named_shout
+90 62 def shout(self) -> Iterator[str]:
+f 91 95 62 shout
+98 94 def total(b: Box[int]) -> int:
+102 95 t = 0
+104 96 for x in b.walk():
+110 97 for y in b.every(2, first=1):
+114 98 t += x * y
+119 99 return t
+f 99 120 94 total
+123 109 def main() -> None:
+139 110 b: Box[int] = Box()
+141 111 b.add(1).add(2).add(3)
+144 112 b.swap(0, 2)
+146 113 print(list(b.walk()), total(b), b.count(), lengths(b))
+159 114 for x in b.guarded():
+163 115 print(x)
+164 116 if x == 2:
+165 117 break
+l 162 169
+l 170 171
+172 118 try:
+173 119 for x in b.guarded():
+178 120 raise ValueError(x)
+l 176 181
+l 182 183
+l 173 184
+185 122 print("raised", e)
+l 185 186
+187 123 s = Named()
+189 124 s.add("a").add("b")
+192 125 for w in s.shout():
+195 126 print(w)
+198 127 for w in s.walk():
+202 128 print(w)
+206 129 for k in Box.repeat(7, 2):
+209 130 print(k)
+212 131 objs: Box[Item] = Box()
+213 132 for i in range(200):
+216 133 objs.add(Item(i))
+219 134 t = 0
+221 135 for o in objs.every(3):
+225 136 t += o.n
+228 137 print(t)
+229 138 bases: list[Base[int]] = [Base(1), Below(2)]
+231 139 for h in bases:
+235 140 for v in h.walk():
+239 141 print(v)
+l 238 242
+l 243 244
+247 142 big: Largest[Item] = Largest()
+249 143 print(big.offer(Item(3)) is None)
+251 144 old = big.offer(Item(5))
+254 145 print(old.n if old is not None else 0, big.best.n if big.best is not None else 0, len(big.seen))
+f 124 263 109 main
+266 148 main()
+f 267 271 1 <module>

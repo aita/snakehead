@@ -8,7 +8,6 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
-#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -436,10 +435,7 @@ void main()
         v = i < 4 ? std::variant<Int, str>{std::in_place_index<1>, *std::get_if<1>(&v) + "x"}
                 : std::variant<Int, str>{std::in_place_index<0>, i};  SNK_KEEP(v);
     }
-    py::print(type_is::union_text_(v));  SNK_CHECK_GC(148);
-    if (!(v.index() == 0)) {
-        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(149);
-    }
+    py::print(*std::get_if<0>(&v));  SNK_CHECK_GC(148);
     // L150: print(v, Reader.is_int(x=3))
     bool is_int_1 = Reader::is_int(py::box(Int(3)));  SNK_CHECK_GC(150);
     py::print(*std::get_if<0>(&v), is_int_1);  SNK_DROP(v); SNK_CHECK_GC(150);
@@ -493,8 +489,8 @@ void Dog::trace_fields(py::Tracer& t) const
 const py::GcType Dog::gc_type{sizeof(Dog), &py::trace_object<Dog>, Animal::gc_type.finalize, false,
         0, &Dog::descriptor};
 const py::Descriptor Dog::descriptor{"Dog", &Animal::descriptor, &Dog::gc_type, "__main__",
-        py::type_id("__main__", "Dog"), py::Kind::Class, 0, py::object_offset_of<Dog>, 1,
-        py::ancestors<Animal>};
+        py::type_id("__main__", "Dog"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dog>, 1, py::ancestors<Animal>};
 
 void Reader::trace_fields(py::Tracer& t) const
 {
@@ -516,6 +512,8 @@ void W::trace_fields(py::Tracer& t) const
     py::trace(t, this->s);
 }
 
-SNK_CLASS_TABLES(W, "W", "__main__");
+const py::GcType W::gc_type{sizeof(W), &py::trace_object<W>, nullptr, false, 0, &W::descriptor};
+const py::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
+        py::type_id("__main__", "W"), py::Kind::Class, 0, py::object_offset_of<W>};
 
 }  // namespace snk::type_is

@@ -165,6 +165,7 @@ void snk_h_top()
             py::dyn::include(comp, py::box(k.slice(1, py::len(k))));  SNK_CHECK(14);
         }
     }
+            SNK_CHECK(14);
     Any held14_2 = py::dyn::run(py::dyn::Op(49), "sorted", {comp});
             SNK_KEEP(held14_2); SNK_CHECK_GC(14);
     py::print_in_turn(held14, held14_2);  SNK_CHECK_GC(14);

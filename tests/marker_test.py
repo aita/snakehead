@@ -21,8 +21,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 MARKER = "# snakehead: dynamic"
-CONVERTS = {"generic_constrained_bool_int.py", "generic_constrained_default.py", "hunt_accepts.py"}
-WHEN_RUN = {"hash_of_large.py", "int_big.py", "released_int_slots.py", "sequences.py", "std_sys.py", "system_exit.py"}
+CONVERTS = {"generic_constrained_bool_int.py", "generic_constrained_default.py", "hunt_accepts.py", "union_equal_nested.py"}
+WHEN_RUN = {"exception_own_attributes.py", "hash_of_large.py", "int_big.py", "released_int_slots.py", "sequences.py", "std_sys.py", "system_exit.py"}
 
 
 def hir(path: Path, *options: str) -> subprocess.CompletedProcess[bytes]:

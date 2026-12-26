@@ -283,7 +283,11 @@ void snk_u_OuterZpItem::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(snk_u_OuterZpItem, "Outer.Item", "__main__");
+const py::GcType snk_u_OuterZpItem::gc_type{sizeof(snk_u_OuterZpItem),
+        &py::trace_object<snk_u_OuterZpItem>, nullptr, false, 0, &snk_u_OuterZpItem::descriptor};
+const py::Descriptor snk_u_OuterZpItem::descriptor{"Outer.Item", nullptr,
+        &snk_u_OuterZpItem::gc_type, "__main__", py::type_id("__main__", "Outer.Item"),
+        py::Kind::Class, 0, py::object_offset_of<snk_u_OuterZpItem>};
 
 void snk_u_OuterZpColor::trace_fields(py::Tracer& t) const
 {
@@ -295,7 +299,7 @@ const py::GcType snk_u_OuterZpColor::gc_type{sizeof(snk_u_OuterZpColor),
         &snk_u_OuterZpColor::descriptor};
 const py::Descriptor snk_u_OuterZpColor::descriptor{"Outer.Color", &::snk::_enum::Enum::descriptor,
         &snk_u_OuterZpColor::gc_type, "__main__", py::type_id("__main__", "Outer.Color"),
-        py::Kind::Class, 0, py::object_offset_of<snk_u_OuterZpColor>, 1,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<snk_u_OuterZpColor>, 1,
         py::ancestors<::snk::_enum::Enum>};
 
 void snk_u_OuterZpNum::trace_fields(py::Tracer& t) const
@@ -311,13 +315,16 @@ const py::Descriptor snk_u_OuterZpNum::descriptor{"Outer.Num", &::snk::_enum::In
         py::Kind::Class, 0, py::object_offset_of<snk_u_OuterZpNum>, 2,
         py::ancestors<::snk::_enum::Enum, ::snk::_enum::IntEnum>};
 
-void snk_u_OuterZpError::trace_fields(py::Tracer&) const {}
+void snk_u_OuterZpError::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType snk_u_OuterZpError::gc_type{sizeof(snk_u_OuterZpError),
         &py::trace_object<snk_u_OuterZpError>, nullptr, false, 0, &snk_u_OuterZpError::descriptor};
 const py::Descriptor snk_u_OuterZpError::descriptor{"Outer.Error", &Exception::descriptor,
         &snk_u_OuterZpError::gc_type, "__main__", py::type_id("__main__", "Outer.Error"),
-        py::Kind::Class, 0, py::object_offset_of<snk_u_OuterZpError>, 2,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<snk_u_OuterZpError>, 2,
         py::ancestors<BaseException, Exception>};
 
 void Outer::trace_fields(py::Tracer& t) const

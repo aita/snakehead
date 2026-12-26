@@ -538,8 +538,8 @@ void Globber::trace_fields(py::Tracer& t) const
 const py::GcType Globber::gc_type{sizeof(Globber), &py::trace_object<Globber>, nullptr, false, 0,
         &Globber::descriptor};
 const py::Descriptor Globber::descriptor{"snakehead_glob.Globber", nullptr, &Globber::gc_type,
-        "snakehead_glob", py::type_id("snakehead_glob", "Globber"), py::Kind::Class, 0,
-        py::object_offset_of<Globber>};
+        "snakehead_glob", py::type_id("snakehead_glob", "Globber"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Globber>};
 SNK_GENERATOR_TABLES(Globber_Zurecursive, "Globber__recursive");
 SNK_GENERATOR_TABLES(Globber_Zuchildren, "Globber__children");
 

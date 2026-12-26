@@ -249,8 +249,8 @@ void Leaf::trace_fields(py::Tracer& t) const
 const py::GcType Leaf::gc_type{sizeof(Leaf), &py::trace_object<Leaf>, Node::gc_type.finalize, false,
         0, &Leaf::descriptor};
 const py::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::gc_type, "__main__",
-        py::type_id("__main__", "Leaf"), py::Kind::Class, 0, py::object_offset_of<Leaf>, 1,
-        py::ancestors<Node>};
+        py::type_id("__main__", "Leaf"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Leaf>, 1, py::ancestors<Node>};
 
 void Counted::trace_fields(py::Tracer& t) const
 {
@@ -265,7 +265,10 @@ void Frozen::trace_fields(py::Tracer& t) const
     py::trace(t, this->names);
 }
 
-SNK_CLASS_TABLES(Frozen, "Frozen", "__main__");
+const py::GcType Frozen::gc_type{sizeof(Frozen), &py::trace_object<Frozen>, nullptr, false, 0,
+        &Frozen::descriptor};
+const py::Descriptor Frozen::descriptor{"Frozen", nullptr, &Frozen::gc_type, "__main__",
+        py::type_id("__main__", "Frozen"), py::Kind::Class, 0, py::object_offset_of<Frozen>};
 static const bool Frozen_repr_registered_ =
         py::register_object_repr(&Frozen::descriptor,
         [](Object* o) -> str { return static_cast<Frozen*>(o)->repr_(); });

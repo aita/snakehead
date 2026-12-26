@@ -545,13 +545,19 @@ void Key::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Key, "Key", "__main__");
+const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
+        &Key::descriptor};
+const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
+        py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 
 void Bad::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Bad, "Bad", "__main__");
+const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
+        &Bad::descriptor};
+const py::Descriptor Bad::descriptor{"Bad", nullptr, &Bad::gc_type, "__main__",
+        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>};
 
 }  // namespace snk::dyn_dict_items

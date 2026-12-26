@@ -69,6 +69,7 @@ Int f(dict<K1*, Int> m)
             t = py::own::add<3>(t, k->n + v);  SNK_KEEP(t);
         }
     }
+            SNK_CHECK(19);
     for (K1* k_item_1 : m) {  SNK_KEEP(k_item_1); SNK_GC();
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(21);
         t = py::own::add<1>(t, k->n);  SNK_KEEP(t);
@@ -166,6 +167,8 @@ void K1::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(K1, "K1", "__main__");
+const py::GcType K1::gc_type{sizeof(K1), &py::trace_object<K1>, nullptr, false, 0, &K1::descriptor};
+const py::Descriptor K1::descriptor{"K1", nullptr, &K1::gc_type, "__main__",
+        py::type_id("__main__", "K1"), py::Kind::Class, 0, py::object_offset_of<K1>};
 
 }  // namespace snk::dict_views_key_errors

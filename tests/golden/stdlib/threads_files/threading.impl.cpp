@@ -369,7 +369,8 @@ void Lock::trace_fields(py::Tracer& t) const
 const py::GcType Lock::gc_type{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0,
         &Lock::descriptor};
 const py::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::gc_type, "threading",
-        py::type_id("threading", "Lock"), py::Kind::Class, 0, py::object_offset_of<Lock>};
+        py::type_id("threading", "Lock"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Lock>};
 
 void Thread::trace_fields(py::Tracer& t) const
 {
@@ -383,6 +384,7 @@ void Thread::trace_fields(py::Tracer& t) const
 const py::GcType Thread::gc_type{sizeof(Thread), &py::trace_object<Thread>, nullptr, false, 0,
         &Thread::descriptor};
 const py::Descriptor Thread::descriptor{"threading.Thread", nullptr, &Thread::gc_type, "threading",
-        py::type_id("threading", "Thread"), py::Kind::Class, 0, py::object_offset_of<Thread>};
+        py::type_id("threading", "Thread"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Thread>};
 
 }  // namespace snk::threading

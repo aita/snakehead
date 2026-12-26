@@ -775,16 +775,20 @@ void NodeInfo_::trace_fields(py::Tracer& t) const
 const py::GcType NodeInfo_::gc_type{sizeof(NodeInfo_), &py::trace_object<NodeInfo_>, nullptr, false,
         0, &NodeInfo_::descriptor};
 const py::Descriptor NodeInfo_::descriptor{"graphlib._NodeInfo", nullptr, &NodeInfo_::gc_type,
-        "graphlib", py::type_id("graphlib", "_NodeInfo"), py::Kind::Class, 0,
-        py::object_offset_of<NodeInfo_>};
+        "graphlib", py::type_id("graphlib", "_NodeInfo"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<NodeInfo_>};
 
-void CycleError::trace_fields(py::Tracer&) const {}
+void CycleError::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType CycleError::gc_type{sizeof(CycleError), &py::trace_object<CycleError>, nullptr,
         false, 0, &CycleError::descriptor};
 const py::Descriptor CycleError::descriptor{"graphlib.CycleError", &ValueError::descriptor,
-        &CycleError::gc_type, "graphlib", py::type_id("graphlib", "CycleError"), py::Kind::Class, 0,
-        py::object_offset_of<CycleError>, 3, py::ancestors<BaseException, Exception, ValueError>};
+        &CycleError::gc_type, "graphlib", py::type_id("graphlib", "CycleError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<CycleError>, 3,
+        py::ancestors<BaseException, Exception, ValueError>};
 
 void TopologicalSorter::trace_fields(py::Tracer& t) const
 {
@@ -799,7 +803,7 @@ const py::GcType TopologicalSorter::gc_type{sizeof(TopologicalSorter),
         &py::trace_object<TopologicalSorter>, nullptr, false, 0, &TopologicalSorter::descriptor};
 const py::Descriptor TopologicalSorter::descriptor{"graphlib.TopologicalSorter", nullptr,
         &TopologicalSorter::gc_type, "graphlib", py::type_id("graphlib", "TopologicalSorter"),
-        py::Kind::Class, 0, py::object_offset_of<TopologicalSorter>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<TopologicalSorter>};
 
 void TopologicalSorter_static_order::trace_fields(py::Tracer& t) const
 {

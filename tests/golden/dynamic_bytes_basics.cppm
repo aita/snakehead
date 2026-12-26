@@ -6,7 +6,10 @@
 // does not read like the Python.
 module;
 
+#include <string>
 #include <string_view>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_bytes_basics;
@@ -16,16 +19,40 @@ import snakehead;
 namespace snk::dynamic_bytes_basics {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::bytearray, py::bytes;
+using py::Any, py::Int, py::bytearray, py::bytes, py::dict;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_bytes_basics
 
 export namespace snk::dynamic_bytes_basics {
 
-inline Any name{};
 inline Any ba{};
-inline Any d{};
-inline Any c{};
+inline bytes name{};
+inline dict<bytes, Int> d = dict<bytes, Int>::of_object(nullptr);
+inline Int c{};
 inline bool snk_h_set_c{};
 inline bytes e{};
 
@@ -38,8 +65,8 @@ SNK_SMALL void g(bytearray x);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, name);
     py::trace(tracer, ba);
+    py::trace(tracer, name);
     py::trace(tracer, d);
     py::trace(tracer, c);
     py::trace(tracer, e);

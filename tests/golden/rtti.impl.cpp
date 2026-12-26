@@ -431,8 +431,8 @@ void Circle::trace_fields(py::Tracer& t) const
 const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>, Shape::gc_type.finalize,
         false, 0, &Circle::descriptor};
 const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
-        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Circle"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Circle>, 1, py::ancestors<Shape>};
 
 void Square::trace_fields(py::Tracer& t) const
 {
@@ -443,8 +443,8 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
         false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>, 1, py::ancestors<Shape>};
 
 void Cube::trace_fields(py::Tracer& t) const
 {
@@ -455,8 +455,8 @@ void Cube::trace_fields(py::Tracer& t) const
 const py::GcType Cube::gc_type{sizeof(Cube), &py::trace_object<Cube>, Square::gc_type.finalize,
         false, 0, &Cube::descriptor};
 const py::Descriptor Cube::descriptor{"Cube", &Square::descriptor, &Cube::gc_type, "__main__",
-        py::type_id("__main__", "Cube"), py::Kind::Class, 0, py::object_offset_of<Cube>, 2,
-        py::ancestors<Shape, Square>};
+        py::type_id("__main__", "Cube"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Cube>, 2, py::ancestors<Shape, Square>};
 
 void Holder::trace_fields(py::Tracer& t) const
 {
@@ -479,14 +479,20 @@ void Movie::trace_fields(py::Tracer& t) const
     py::trace(t, this->title);
 }
 
-SNK_CLASS_TABLES(Movie, "Movie", "__main__");
+const py::GcType Movie::gc_type{sizeof(Movie), &py::trace_object<Movie>, nullptr, false, 0,
+        &Movie::descriptor};
+const py::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type, "__main__",
+        py::type_id("__main__", "Movie"), py::Kind::Class, 0, py::object_offset_of<Movie>};
 
 void Unit::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Unit, "Unit", "__main__");
+const py::GcType Unit::gc_type{sizeof(Unit), &py::trace_object<Unit>, nullptr, false, 0,
+        &Unit::descriptor};
+const py::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
+        py::type_id("__main__", "Unit"), py::Kind::Class, 0, py::object_offset_of<Unit>};
 
 void Tank::trace_fields(py::Tracer& t) const
 {

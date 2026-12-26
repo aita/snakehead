@@ -607,6 +607,7 @@ void Hash_::trace_fields(py::Tracer& t) const
 const py::GcType Hash_::gc_type{sizeof(Hash_), &py::trace_object<Hash_>, nullptr, false, 0,
         &Hash_::descriptor};
 const py::Descriptor Hash_::descriptor{"hashlib._Hash", nullptr, &Hash_::gc_type, "hashlib",
-        py::type_id("hashlib", "_Hash"), py::Kind::Class, 0, py::object_offset_of<Hash_>};
+        py::type_id("hashlib", "_Hash"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Hash_>};
 
 }  // namespace snk::hashlib

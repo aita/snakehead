@@ -1,24 +1,24 @@
 snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
 55 223 class _GroupBy[T: Ordered]:
-103 253 def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
-144 254 while True:
-145 255 self.id += 1
-146 257 while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
-149 258 if not self.advance():
-151 259 return
-156 260 self.tgtkey = [self.currkey[0]]
-162 261 self.same = True
-164 262 yield (self.currkey[0], self.grouper(self.id))
-214 264 def grouper(self, id: int) -> Iterator[T]:
-260 266 while self.id == id:
-263 267 if len(self.value) == 0 and not self.advance():
-269 268 return
-272 269 if not self.same_key():
-273 270 return
-277 271 v = self.value[0]
-283 272 self.value = []
-285 273 yield v
+104 264 def grouper(self, id: int) -> Iterator[T]:
+150 266 while self.id == id:
+153 267 if len(self.value) == 0 and not self.advance():
+159 268 return
+162 269 if not self.same_key():
+163 270 return
+167 271 v = self.value[0]
+173 272 self.value = []
+175 273 yield v
+223 253 def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
+264 254 while True:
+265 255 self.id += 1
+266 257 while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
+269 258 if not self.advance():
+271 259 return
+276 260 self.tgtkey = [self.currkey[0]]
+282 261 self.same = True
+284 262 yield (self.currkey[0], self.grouper(self.id))
 336 228 def __init__(self, it: Iterator[T], key: Callable[[T], T] | None) -> None:
 338 229 self.it = it
 339 230 self.key = key

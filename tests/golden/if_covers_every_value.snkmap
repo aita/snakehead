@@ -1,0 +1,167 @@
+snakehead-sourcemap 1
+file if_covers_every_value.cppm if_covers_every_value.py
+154 88 class A:
+162 92 class B:
+170 149 class Box:
+186 168 class Node:
+253 191 def generic[T: (int, str)](x: T, c: Color) -> T:
+257 192 if c is Color.RED:
+258 193 return x
+259 194 elif c is Color.GREEN:
+260 195 return x + x
+262 197 return x
+f 254 264 191 generic
+267 201 def swap() -> None:
+file if_covers_every_value.impl.cpp if_covers_every_value.py
+31 150 def __init__(self, c: Color) -> None:
+33 151 self.c = c
+34 152 if c is Color.RED:
+35 153 self.n = 1
+36 154 elif c is Color.GREEN:
+37 155 self.n = 2
+39 157 self.n = 3
+44 159 def of_field(self) -> str:
+46 160 if self.c is Color.RED:
+47 161 return "r"
+48 162 elif self.c is Color.GREEN:
+49 163 return "g"
+51 165 return "b"
+56 169 def __init__(self, v: int | str, color: Color) -> None:
+58 170 self.v = v
+59 171 self.color = color
+63 173 def kind(self) -> str:
+65 174 if isinstance(self.v, int):
+66 175 return "int"
+68 177 return "str"
+73 19 def by_eq(c: Color) -> str:
+75 20 if c == Color.RED:
+76 21 return "r"
+77 22 elif c == Color.GREEN:
+78 23 return "g"
+80 25 return "b"
+85 28 def by_is(c: Color) -> int:
+87 29 if c is Color.RED:
+88 30 return 1
+90 31 if c is Color.GREEN:
+91 32 return 2
+93 34 return 3
+97 37 def by_in(c: Color) -> int:
+99 38 if c in (Color.RED, Color.GREEN):
+100 39 return 1
+102 41 return 3
+107 44 def level(v: Level) -> str:
+109 45 if v is Level.LOW:
+110 46 return "low"
+112 48 return "high"
+117 51 def lit(m: Literal["r", "w"]) -> int:
+119 52 if m == "r":
+120 53 return 1
+122 55 return 2
+127 58 def flag(b: bool) -> int:
+129 59 if b is True:
+130 60 return 1
+132 62 return 0
+137 65 def truth(b: bool) -> int:
+139 66 if b:
+140 67 return 1
+142 69 return 0
+147 72 def union(v: int | str | list[int]) -> str:
+149 73 if isinstance(v, int):
+150 74 return "int"
+151 75 elif isinstance(v, str):
+152 76 return "str"
+154 78 return "list"
+159 81 def optional(v: str | None) -> str:
+161 82 if v is None:
+162 83 return "none"
+164 85 return v
+169 96 def objs(v: A | B) -> str:
+171 97 if isinstance(v, A):
+172 98 return "A"
+174 100 return "B"
+179 103 def nested(c: Color, b: bool) -> int:
+181 104 if b:
+182 105 if c is Color.RED:
+183 106 return 1
+184 107 elif c is Color.GREEN:
+185 108 return 2
+187 110 return 3
+190 112 return 0
+195 115 def assigned(c: Color) -> str:
+198 116 if c is Color.RED:
+199 117 name = "red"
+200 118 elif c is Color.GREEN:
+201 119 name = "green"
+203 121 name = "blue"
+205 122 return name
+209 125 def never(what: str) -> Never:
+214 126 raise AssertionError(what)
+f 210 215 125 never
+218 129 def with_never(c: Color) -> int:
+222 130 if c is Color.RED:
+223 131 return 1
+224 132 elif c is Color.GREEN:
+225 133 return 2
+226 134 elif c is Color.BLUE:
+227 135 return 3
+229 137 assert_never(c)
+f 219 232 129 with_never
+235 140 def with_own_never(v: int | str) -> int:
+237 141 if isinstance(v, int):
+238 142 return 1
+240 144 return 2
+245 180 def through(n: Node, log: list[str]) -> str:
+247 181 if n.color == Color.RED:
+248 182 return "r"
+250 183 log.append("not red")
+251 184 if n.color != Color.GREEN:
+252 185 if n.color == Color.BLUE:
+253 186 return "b"
+255 187 return "?"
+257 188 return "g"
+260 201 def swap() -> None:
+262 203 v = "s" if isinstance(v, int) else 1
+268 200 def shared(v: int | str) -> str:
+274 201 def swap() -> None:
+276 205 swap()
+277 206 if isinstance(v, int):
+278 207 return "int"
+279 208 elif isinstance(v, str):
+280 209 return "str"
+282 208 elif isinstance(v, str):
+f 269 288 200 shared
+291 212 def loop(cs: list[Color]) -> str:
+295 213 for c in cs:
+297 214 if c is Color.RED:
+298 215 continue
+299 216 elif c is Color.GREEN:
+300 217 return "green"
+301 218 elif c is Color.BLUE:
+302 219 break
+305 220 print("never")
+307 213 for c in cs:
+308 222 return "all red"
+310 223 return "blue"
+f 292 311 212 loop
+314 226 def tried(c: Color, s: str) -> int:
+319 227 try:
+320 228 if c is Color.RED:
+322 229 return int(s)
+326 231 return 0
+l 320 329
+330 233 return -1
+l 330 331
+332 235 print("done")
+l 332 333
+334 227 try:
+f 315 335 226 tried
+338 238 for c in Color:
+363 239 print(by_eq(c), by_is(c), by_in(c), nested(c, True), nested(c, False), assigned(c), with_never(c))
+380 240 print(Box(c).n, Box(c).of_field())
+387 241 print(level(Level.LOW), level(Level.HIGH), lit("r"), lit("w"), flag(True), flag(False), truth(True), truth(False))
+392 242 print(union(1), union("a"), union([1]), optional(None), optional("s"), objs(A()), objs(B()), with_own_never(3), with_own_never("s"))
+408 243 print(Node(1, Color.RED).kind(), Node("", Color.RED).kind(), [through(Node(1, c), []) for c in Color])
+425 244 print(generic(3, Color.GREEN), generic("a", Color.GREEN), generic(4, Color.BLUE), shared(1), shared("a"))
+439 245 print(loop([Color.RED]), loop([Color.RED, Color.GREEN]), loop([Color.BLUE]), tried(Color.RED, "x"), tried(Color.RED, "5"), tried(Color.BLUE, "5"))
+f 339 450 1 <module>
+454 238 for c in Color:

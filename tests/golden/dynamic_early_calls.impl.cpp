@@ -657,15 +657,18 @@ void Deep::trace_fields(py::Tracer& t) const
 const py::GcType Deep::gc_type{sizeof(Deep), &py::trace_object<Deep>, Base::gc_type.finalize, false,
         0, &Deep::descriptor};
 const py::Descriptor Deep::descriptor{"Deep", &Base::descriptor, &Deep::gc_type, "__main__",
-        py::type_id("__main__", "Deep"), py::Kind::Class, 0, py::object_offset_of<Deep>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Deep"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Deep>, 1, py::ancestors<Base>};
 
 void Prop::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Prop, "Prop", "__main__");
+const py::GcType Prop::gc_type{sizeof(Prop), &py::trace_object<Prop>, nullptr, false, 0,
+        &Prop::descriptor};
+const py::Descriptor Prop::descriptor{"Prop", nullptr, &Prop::gc_type, "__main__",
+        py::type_id("__main__", "Prop"), py::Kind::Class, 0, py::object_offset_of<Prop>};
 
 void Prop_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
 {

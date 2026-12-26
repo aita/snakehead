@@ -1,0 +1,91 @@
+snakehead-sourcemap 1
+file exception_own_attributes.cppm exception_own_attributes.py
+54 8 class Point:
+69 12 class Shown:
+80 17 class Field(Exception):
+92 24 class Early(ValueError):
+104 31 class Code(SystemExit):
+115 37 class Failed(OSError):
+126 46 class Done(StopIteration):
+138 52 class Coded(Exception):
+file exception_own_attributes.impl.cpp exception_own_attributes.py
+g 34
+40 13 def __repr__(self) -> str:
+42 14 return "<shown>"
+46 18 def __init__(self, m: str) -> None:
+50 19 super().__init__(m)
+51 20 self.args = ("field", m)
+53 21 self.m = m
+f 47 54 18 __init__
+57 25 def __init__(self, n: int) -> None:
+61 26 self.args = (n, n)
+62 27 self.n = n
+63 28 super().__init__(n)  # (sets args again)
+f 58 64 25 __init__
+67 32 def __init__(self, n: int) -> None:
+71 33 super().__init__("text")
+72 34 self.code = n if n > 0 else "none"
+f 68 77 32 __init__
+80 38 def __init__(self, n: int, what: str) -> None:
+84 39 super().__init__(what)
+85 40 self.errno = n
+88 41 if n > 5:
+89 42 self.strerror = what
+92 43 self.filename = "f" + what
+f 81 94 38 __init__
+97 47 def __init__(self, p: Point) -> None:
+101 48 super().__init__()
+102 49 self.value = p
+f 98 103 47 __init__
+106 55 def __init__(self, code: int, value: str) -> None:
+110 56 super().__init__(code)
+111 57 self.code = code
+112 58 self.value = value
+f 107 113 55 __init__
+116 61 def outside(e: Exception) -> None:
+120 62 e.args = (Shown(), Point(2), 1.5, None)
+f 117 124 61 outside
+127 65 def as_base(e: BaseException) -> str:
+132 66 return f"{e} {e!r} {len(e.args)}"
+f 128 135 65 as_base
+138 69 def caused() -> None:
+142 70 try:
+143 71 try:
+145 72 raise KeyError("first")
+l 144 146
+147 74 new = Field("second")
+149 75 new.__cause__ = e
+150 76 new.__context__ = None
+152 77 raise new
+l 147 153
+l 143 154
+156 79 print(repr(e.__cause__), repr(e.__context__), e.__suppress_context__)
+162 80 e.__suppress_context__ = False
+163 81 e.__cause__ = None
+164 82 print(e.__cause__ is None, e.__suppress_context__)
+l 155 165
+f 139 166 69 caused
+169 85 def main() -> None:
+180 86 f = Field("m")
+182 87 print(as_base(f), f.m)
+184 88 outside(f)
+186 89 print(as_base(f))
+189 90 print(as_base(Early(3)))
+194 91 for c in [Code(3), Code(0)]:
+200 92 print(as_base(c), c.code)
+210 93 for o in [Failed(2, "a"), Failed(7, "b")]:
+218 94 print(as_base(o), o.errno, o.strerror)
+227 95 d = Done(Point(4))
+230 96 print(as_base(d), isinstance(d.value, Point))
+232 97 k = Coded(5, "v")
+234 98 print(as_base(k), k.code + 1, k.value)
+236 99 q = SystemExit(2)
+237 100 q.args = (5,)
+239 101 print(q.code, q)
+243 102 q.code = 6
+248 103 print(q.code, q)
+253 104 caused()
+255 105 raise Code(9)
+f 170 257 85 main
+260 108 main()
+f 261 265 1 <module>

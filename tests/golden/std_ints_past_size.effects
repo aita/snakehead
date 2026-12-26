@@ -10,12 +10,12 @@ islice: may raise TypeError, ValueError; may allocate: line 344 creates a genera
 _islice: may raise OverflowError, ValueError, IndexError, RuntimeError, Exception, KeyError, TypeError, MemoryError; may allocate: line 347 is a generator, whose call allocates its frame
 _advance: may raise OverflowError, ValueError, IndexError, RuntimeError, Exception, KeyError, TypeError, MemoryError; may allocate: line 371 resumes a generator, which may do anything
 _take: may raise OverflowError, ValueError, IndexError, RuntimeError, Exception, KeyError, TypeError, MemoryError; may allocate: line 377 resumes a generator, which may do anything
-permutations: may raise OverflowError, ValueError, IndexError, RuntimeError, Exception, KeyError, TypeError, MemoryError; may allocate: line 491 allocates a list
-_permutations: may raise IndexError; may allocate: line 499 is a generator, whose call allocates its frame
-combinations: may raise OverflowError, ValueError, IndexError, RuntimeError, Exception, KeyError, TypeError, MemoryError; may allocate: line 536 allocates a list
-_combinations: may raise IndexError; may allocate: line 539 is a generator, whose call allocates its frame
-combinations_with_replacement: may raise OverflowError, ValueError, IndexError, RuntimeError, Exception, KeyError, TypeError, MemoryError; may allocate: line 566 allocates a list
-_combinations_with_replacement: may raise IndexError; may allocate: line 569 is a generator, whose call allocates its frame
+permutations: may raise OverflowError, ValueError, IndexError, RuntimeError, Exception, KeyError, TypeError, MemoryError; may allocate: line 511 allocates a list
+_permutations: may raise IndexError; may allocate: line 519 is a generator, whose call allocates its frame
+combinations: may raise OverflowError, ValueError, IndexError, RuntimeError, Exception, KeyError, TypeError, MemoryError; may allocate: line 556 allocates a list
+_combinations: may raise IndexError; may allocate: line 559 is a generator, whose call allocates its frame
+combinations_with_replacement: may raise OverflowError, ValueError, IndexError, RuntimeError, Exception, KeyError, TypeError, MemoryError; may allocate: line 586 allocates a list
+_combinations_with_replacement: may raise IndexError; may allocate: line 589 is a generator, whose call allocates its frame
 [../../stdlib/re/_casefix.py]
 $init: noraise; may allocate: line 16 allocates the tuple of *args
 [../../stdlib/re/_constants.py]

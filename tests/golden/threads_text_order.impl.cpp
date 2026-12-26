@@ -421,7 +421,10 @@ void Pair::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(Pair, "Pair", "__main__");
+const py::GcType Pair::gc_type{sizeof(Pair), &py::trace_object<Pair>, nullptr, false, 0,
+        &Pair::descriptor};
+const py::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "__main__",
+        py::type_id("__main__", "Pair"), py::Kind::Class, 0, py::object_offset_of<Pair>};
 
 void Holder::trace_fields(py::Tracer& t) const
 {
@@ -444,6 +447,7 @@ void Pop::trace_fields(py::Tracer&) const {}
 
 const py::GcType Pop::gc_type{sizeof(Pop), nullptr, nullptr, false, 0, &Pop::descriptor};
 const py::Descriptor Pop::descriptor{"Pop", nullptr, &Pop::gc_type, "__main__",
-        py::type_id("__main__", "Pop"), py::Kind::Class, 0, py::object_offset_of<Pop>};
+        py::type_id("__main__", "Pop"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Pop>};
 
 }  // namespace snk::threads_text_order

@@ -654,14 +654,14 @@ void heap::hold(bool held) noexcept
     tell_allocator();
 }
 namespace {
-std::atomic<std::int64_t> frozen_objects{0};
+std::atomic<std::size_t> frozen_objects{0};   // (a word of the target: a Cortex-M has no atomic of 64 bits)
 }
 void heap::keep_frozen() noexcept
 {
 #if defined(SNAKEHEAD_GC_FREEZE)
-    frozen_objects.store(static_cast<std::int64_t>(snakehead::gc::mini::freeze()), std::memory_order_relaxed);
+    frozen_objects.store(static_cast<std::size_t>(snakehead::gc::mini::freeze()), std::memory_order_relaxed);
 #else
-    frozen_objects.store(static_cast<std::int64_t>(heap_stats().live_objects), std::memory_order_relaxed);
+    frozen_objects.store(static_cast<std::size_t>(heap_stats().live_objects), std::memory_order_relaxed);
 #endif
 }
 void heap::freeze()
@@ -677,7 +677,7 @@ void heap::unfreeze() noexcept
 #endif
     frozen_objects.store(0, std::memory_order_relaxed);
 }
-Int heap::frozen() noexcept { return Int(frozen_objects.load(std::memory_order_relaxed)); }
+Int heap::frozen() noexcept { return Int(static_cast<std::int64_t>(frozen_objects.load(std::memory_order_relaxed))); }
 bool heap::held() noexcept { return !in_job && program_holds.load(std::memory_order_relaxed); }
 
 detail::JobCollections::JobCollections() noexcept : was_in_job_(in_job)

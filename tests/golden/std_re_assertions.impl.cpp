@@ -22,7 +22,7 @@ import re;
 namespace snk::std_re_assertions {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::Optional, py::bytes, py::list, py::none, py::str, py::tuple_of;
+using py::Int, py::Optional, py::bytes, py::list, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_re_assertions.py";
 
@@ -53,11 +53,11 @@ void main()
             SNK_ROOTS(subs, (list<str>) shapes, (list<str>) texts, (::snk::re::Pattern<str>*) p,
                     (str) text, (str) sub, (str) shape, (str) a, (py::shadow::ErasedWide) held,
                     (str) whole, (str) text_item_1, (list<std::pair<Int, Int>>) comp,
-                    (::snk::re::Match<str>*) m_2, (Iterator<::snk::re::Match<str>*>*) generator_1,
+                    (::snk::re::Match<str>*) m_2,
+                    (::snk::re::Pattern_finditer<str>*) Pattern_finditer_1,
                     (::snk::re::Pattern<bytes>*) b, (list<std::pair<Int, Int>>) comp_2,
                     (::snk::re::Match<bytes>*) m_3,
-                    (Iterator<::snk::re::Match<bytes>*>*) finditer_2,
-                    (Iterator<::snk::re::Match<bytes>*>*) generator_2,
+                    (::snk::re::Pattern_finditer<bytes>*) Pattern_finditer_2,
                     (py::shadow::ErasedWide) held_2, (str) last, (str) value_1,
                     (py::shadow::ErasedWide) held_3, (str) text_item_2, (::snk::re::Match<str>*) m,
                     (std::pair<Int, Int>) span_3, (tuple_of<Optional<str>>) groups_1,
@@ -85,21 +85,17 @@ void main()
                         //            p.search(text, 1, n - 1) is not None)
                         list<std::pair<Int, Int>> comp;  SNK_KEEP(comp);
                         ::snk::re::Match<str>* m_2 = nullptr;
-                        Iterator<::snk::re::Match<str>*>* finditer_1 =
-                                p->finditer(text, 0, std::int64_t{4611686018427387903});
-                        Iterator<::snk::re::Match<str>*>* generator_1 = finditer_1;
-                                SNK_KEEP(generator_1);
-                        SNK_TRY {
-                            while (generator_1->next(m_2)) {  SNK_KEEP(m_2); SNK_GC_POLL(17);
-                                std::pair<Int, Int> span_1 =
-                                        m_2->span(std::variant<Int, str>{std::in_place_index<0>,
-                                        0});  SNK_CHECK(17);
-                                comp.append(span_1);
-                            }
-                                    SNK_KEEP(m_2);
-                        } SNK_FINALLY {
-                            py::close_generator(generator_1);
-                        } SNK_END_GUARD  SNK_CHECK(17);
+                        ::snk::re::Pattern_finditer<str>* Pattern_finditer_1 =
+                                py::make<::snk::re::Pattern_finditer<str>>(p, text, 0,
+                                std::int64_t{4611686018427387903});  SNK_KEEP(Pattern_finditer_1);
+                        while (Pattern_finditer_1->snk_h_next(m_2)) {
+                                    SNK_KEEP(m_2); SNK_GC_POLL(17);
+                            std::pair<Int, Int> span_1 =
+                                    m_2->span(std::variant<Int, str>{std::in_place_index<0>, 0});
+                                    SNK_CHECK(17);
+                            comp.append(span_1);
+                        }
+                                SNK_KEEP(m_2); SNK_CHECK(17);
                         ::snk::re::Match<str>* match_1 =
                                 p->match(text, 1, std::int64_t{4611686018427387903});
                                 SNK_CHECK(17);
@@ -125,20 +121,15 @@ void main()
     // L20: print([m.span() for m in b.finditer(b"\xe9\xe9bab")])
     list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
     ::snk::re::Match<bytes>* m_3 = nullptr;
-    Iterator<::snk::re::Match<bytes>*>* finditer_2 =
-            b->finditer(py::bytes_literal<"\351\351bab">(), 0, std::int64_t{4611686018427387903});
-            SNK_KEEP(finditer_2); SNK_GC();
-    Iterator<::snk::re::Match<bytes>*>* generator_2 = finditer_2;  SNK_KEEP(generator_2);
-    SNK_TRY {
-        while (generator_2->next(m_3)) {  SNK_KEEP(m_3); SNK_GC_POLL(20);
-            std::pair<Int, Int> span_2 = m_3->span(
-                    std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(20);
-            comp_2.append(span_2);
-        }
-                SNK_KEEP(m_3);
-    } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_GC();
-    } SNK_END_GUARD  SNK_CHECK(20);
+    ::snk::re::Pattern_finditer<bytes>* Pattern_finditer_2 =
+            py::make<::snk::re::Pattern_finditer<bytes>>(b, py::bytes_literal<"\351\351bab">(), 0,
+            std::int64_t{4611686018427387903});  SNK_KEEP(Pattern_finditer_2); SNK_GC();
+    while (Pattern_finditer_2->snk_h_next(m_3)) {  SNK_KEEP(m_3); SNK_GC_POLL(20);
+        std::pair<Int, Int> span_2 = m_3->span(std::variant<Int, str>{std::in_place_index<0>, 0});
+                SNK_CHECK(20);
+        comp_2.append(span_2);
+    }
+            SNK_KEEP(m_3); SNK_CHECK(20);
     py::print(comp_2);  SNK_CHECK_GC(20);
 
     for (std::int64_t groups = 0; groups < 5; ) {  SNK_GC_POLL(22);

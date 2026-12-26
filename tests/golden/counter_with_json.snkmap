@@ -2,36 +2,36 @@ snakehead-sourcemap 1
 file json._scan.cppm ../../stdlib/json/_scan.py
 47 36 class ScanError(Exception):
 60 56 class Scanner:
-g 193
-194 56 class Scanner:
 g 197
 198 56 class Scanner:
 g 201
 202 56 class Scanner:
 g 205
 206 56 class Scanner:
-g 210
-211 56 class Scanner:
+g 209
+210 56 class Scanner:
 g 214
 215 56 class Scanner:
-g 219
-220 56 class Scanner:
+g 218
+219 56 class Scanner:
 g 223
 224 56 class Scanner:
 g 227
 228 56 class Scanner:
 g 231
 232 56 class Scanner:
-g 236
-237 56 class Scanner:
-g 241
-242 56 class Scanner:
-g 246
-247 56 class Scanner:
+g 235
+236 56 class Scanner:
+g 240
+241 56 class Scanner:
+g 245
+246 56 class Scanner:
 g 250
 251 56 class Scanner:
 g 254
 255 56 class Scanner:
+g 258
+259 56 class Scanner:
 file json._scan.impl.cpp ../../stdlib/json/_scan.py
 39 40 def __init__(self, msg: str, pos: int) -> None:
 43 41 super().__init__(msg)
@@ -296,15 +296,15 @@ file json._scan.impl.cpp ../../stdlib/json/_scan.py
 891 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
 file json.decoder.cppm ../../stdlib/json/decoder.py
 48 29 class JSONDecodeError(ValueError):
-90 284 class JSONDecoder:
-g 237
-238 284 class JSONDecoder:
-g 247
-248 284 class JSONDecoder:
-g 251
-252 284 class JSONDecoder:
-g 254
-255 284 class JSONDecoder:
+91 284 class JSONDecoder:
+g 239
+240 284 class JSONDecoder:
+g 249
+250 284 class JSONDecoder:
+g 253
+254 284 class JSONDecoder:
+g 256
+257 284 class JSONDecoder:
 file json.decoder.impl.cpp ../../stdlib/json/decoder.py
 37 40 def __init__(self, msg: str, doc: str, pos: int) -> None:
 42 41 lineno: int = doc[:pos].count("\n") + 1
@@ -836,117 +836,117 @@ l 229 238
 383 262 elif isinstance(key, float):
 384 263 key = self.floatstr(key)
 399 264 elif key is True:
-402 265 key = 'true'
-415 266 elif key is False:
-418 267 key = 'false'
-419 268 elif key is None:
-420 269 key = 'null'
-421 270 elif isinstance(key, int):
-423 271 key = str(int(key))
-432 272 elif self.encoder.skipkeys:
-438 273 continue
-442 276 f'not {type(key).__name__}')
-445 275 raise TypeError(f'keys must be str, int, float, bool or None, '
-448 276 f'not {type(key).__name__}')
-460 277 if first:
-462 278 first = False
-463 279 if newline_indent is not None:
-464 280 out.append(newline_indent)
-467 282 out.append(item_separator)
-470 283 out.append(self.string(key))
-474 284 out.append(self.encoder.key_separator)
-482 285 try:
-484 286 self.value(value, level + 1)
-l 483 486
-488 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
-495 289 raise
-l 487 496
-502 290 if not first and newline_indent is not None:
-505 291 out.append('\n' + self.indent * level)
-512 292 out.append('}')
-514 293 self.unmark(markerid)
-518 295 def value(self, o, level):
-534 296 if isinstance(o, str):
-540 297 self.out.append(self.string(o))
-545 298 elif o is None:
-546 299 self.out.append('null')
-577 300 elif o is True:
-580 301 self.out.append('true')
-609 302 elif o is False:
-612 303 self.out.append('false')
-615 304 elif isinstance(o, int):
-617 308 self.out.append(str(int(o)))
-624 309 elif isinstance(o, float):
-626 311 self.out.append(self.floatstr(o))
-649 312 elif isinstance(o, (list, tuple)):
-657 313 self.array(o, level)
-674 314 elif isinstance(o, dict):
-682 315 self.object(o, level)
-684 317 markerid = self.mark(o)
-689 318 if self.encoder._snk_default is not None:
-695 319 newobj = self.encoder._snk_default(o)
-699 321 newobj = self.encoder.default(o)
-707 322 try:
-708 323 self.value(newobj, level)
-l 708 709
-712 325 exc.add_note(f'when serializing {type(o).__name__} object')
-719 326 raise
-l 710 720
-721 327 self.unmark(markerid)
-753 178 for chunk in self._snk_chunks(o):
-755 179 yield chunk
-787 168 """Encode the given object and yield each string
-789 178 for chunk in self._snk_chunks(o):
-832 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
-837 57 """Constructor for JSONEncoder, with sensible defaults.
-842 99 self.skipkeys = skipkeys
-843 100 self.ensure_ascii = ensure_ascii
-844 101 self.check_circular = check_circular
-845 102 self.allow_nan = allow_nan
-846 103 self.sort_keys = sort_keys
-847 104 self.indent = indent
-848 105 self.item_separator = ', '
-849 106 self.key_separator = ': '
-850 107 if separators is not None:
-852 108 item_separator, key_separator = separators
-856 109 self.item_separator = item_separator
-857 110 self.key_separator = key_separator
-858 111 elif indent is not None:
-859 112 self.item_separator = ','
-861 114 self._snk_default = default
-881 116 def default(self, o: Any) -> Any:
-887 135 raise TypeError(f'Object of type {type(o).__name__} '
-894 138 def _snk_indent_text(self):
-898 139 if self.indent is None or isinstance(self.indent, str):
-899 140 return self.indent
-902 141 return ' ' * self.indent
-907 143 def _snk_plain(self, o):
-911 144 """o's text where json._encode can make it, else None."""
-916 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
-923 146 if option is not True and option is not False:
-930 147 return None
-935 148 for option in (self.item_separator, self.key_separator):
-939 149 if not isinstance(option, str):
-940 150 return None
-947 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-956 152 self.item_separator, self.key_separator).encode(o)
-957 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-960 152 self.item_separator, self.key_separator).encode(o)
-961 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-965 154 def encode(self, o: Any) -> str:
-970 155 """Return a JSON string representation of a Python data structure.
-972 162 text = self._snk_plain(o)
-973 163 if text is None:
-975 164 text = ''.join(self._snk_chunks(o))
-982 165 return text
-987 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-993 181 def _snk_chunks(self, o):
-999 182 writer = _Writer(self)
-1005 183 writer.value(o, 0)
-1012 184 return writer.out
-1018 19 from json._encode import PlainEncoder, float_text
-1021 0 
-1026 19 from json._encode import PlainEncoder, float_text
+401 265 key = 'true'
+414 266 elif key is False:
+416 267 key = 'false'
+417 268 elif key is None:
+418 269 key = 'null'
+419 270 elif isinstance(key, int):
+421 271 key = str(int(key))
+430 272 elif self.encoder.skipkeys:
+436 273 continue
+440 276 f'not {type(key).__name__}')
+443 275 raise TypeError(f'keys must be str, int, float, bool or None, '
+446 276 f'not {type(key).__name__}')
+458 277 if first:
+460 278 first = False
+461 279 if newline_indent is not None:
+462 280 out.append(newline_indent)
+465 282 out.append(item_separator)
+468 283 out.append(self.string(key))
+472 284 out.append(self.encoder.key_separator)
+480 285 try:
+482 286 self.value(value, level + 1)
+l 481 484
+486 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
+493 289 raise
+l 485 494
+500 290 if not first and newline_indent is not None:
+503 291 out.append('\n' + self.indent * level)
+510 292 out.append('}')
+512 293 self.unmark(markerid)
+516 295 def value(self, o, level):
+532 296 if isinstance(o, str):
+538 297 self.out.append(self.string(o))
+543 298 elif o is None:
+544 299 self.out.append('null')
+575 300 elif o is True:
+577 301 self.out.append('true')
+606 302 elif o is False:
+608 303 self.out.append('false')
+611 304 elif isinstance(o, int):
+613 308 self.out.append(str(int(o)))
+620 309 elif isinstance(o, float):
+622 311 self.out.append(self.floatstr(o))
+645 312 elif isinstance(o, (list, tuple)):
+653 313 self.array(o, level)
+670 314 elif isinstance(o, dict):
+678 315 self.object(o, level)
+680 317 markerid = self.mark(o)
+685 318 if self.encoder._snk_default is not None:
+691 319 newobj = self.encoder._snk_default(o)
+695 321 newobj = self.encoder.default(o)
+703 322 try:
+704 323 self.value(newobj, level)
+l 704 705
+708 325 exc.add_note(f'when serializing {type(o).__name__} object')
+715 326 raise
+l 706 716
+717 327 self.unmark(markerid)
+749 178 for chunk in self._snk_chunks(o):
+751 179 yield chunk
+783 168 """Encode the given object and yield each string
+785 178 for chunk in self._snk_chunks(o):
+828 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
+833 57 """Constructor for JSONEncoder, with sensible defaults.
+838 99 self.skipkeys = skipkeys
+839 100 self.ensure_ascii = ensure_ascii
+840 101 self.check_circular = check_circular
+841 102 self.allow_nan = allow_nan
+842 103 self.sort_keys = sort_keys
+843 104 self.indent = indent
+844 105 self.item_separator = ', '
+845 106 self.key_separator = ': '
+846 107 if separators is not None:
+848 108 item_separator, key_separator = separators
+852 109 self.item_separator = item_separator
+853 110 self.key_separator = key_separator
+854 111 elif indent is not None:
+855 112 self.item_separator = ','
+857 114 self._snk_default = default
+877 116 def default(self, o: Any) -> Any:
+883 135 raise TypeError(f'Object of type {type(o).__name__} '
+890 138 def _snk_indent_text(self):
+894 139 if self.indent is None or isinstance(self.indent, str):
+895 140 return self.indent
+898 141 return ' ' * self.indent
+903 143 def _snk_plain(self, o):
+907 144 """o's text where json._encode can make it, else None."""
+912 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
+919 146 if option is not True and option is not False:
+923 147 return None
+928 148 for option in (self.item_separator, self.key_separator):
+932 149 if not isinstance(option, str):
+933 150 return None
+940 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+949 152 self.item_separator, self.key_separator).encode(o)
+950 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+953 152 self.item_separator, self.key_separator).encode(o)
+954 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+958 154 def encode(self, o: Any) -> str:
+963 155 """Return a JSON string representation of a Python data structure.
+965 162 text = self._snk_plain(o)
+966 163 if text is None:
+968 164 text = ''.join(self._snk_chunks(o))
+975 165 return text
+980 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+986 181 def _snk_chunks(self, o):
+992 182 writer = _Writer(self)
+998 183 writer.value(o, 0)
+1005 184 return writer.out
+1011 19 from json._encode import PlainEncoder, float_text
+1014 0 
+1019 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -996,171 +996,172 @@ g 315
 457 124 _default_decoder = JSONDecoder()
 465 112 from json.decoder import JSONDecodeError, JSONDecoder
 file collections.cppm ../../stdlib/collections.py
-60 824 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
-72 770 class Counter[K]:
-172 829 def elements(self) -> Iterator[K]:
-220 831 for elem, count in self._d.items():
-229 832 for _ in range(count):
-234 833 yield elem
-290 778 def __init__(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
-294 783 self._d: dict[K, int] = {}
-295 784 self.update(iterable, _mapping=_mapping)
-299 786 def _dict(self) -> dict[K, int]:
-301 787 return self._d
-305 789 def _as_dict(self) -> dict[K, int]:
-307 790 return self._d
-311 792 def __len__(self) -> int:
-313 793 return len(self._d)
-317 795 def __iter__(self) -> Iterator[K]:
-321 796 return iter(self._d.keys())
-325 798 def __reversed__(self) -> Iterator[K]:
-329 799 return reversed(self._d.keys())
-333 801 def __contains__(self, key: K, /) -> bool:
-335 802 return key in self._d
-340 804 def __getitem__(self, key: K, /) -> int:
-342 806 return self._d.get(key, 0)
-346 808 def __setitem__(self, key: K, value: int, /) -> None:
-348 809 self._d[key] = value
-353 811 def __delitem__(self, elem: K, /) -> None:
-357 813 if elem in self._d:
-358 814 del self._d[elem]
-364 816 def total(self) -> int:
-368 818 return sum(self._d.values())
-374 820 def most_common(self, n: int | None = None) -> list[tuple[K, int]]:
-380 824 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
-384 825 if n is None:
-385 826 return items
-387 827 return items[:max(n, 0)]
-392 829 def elements(self) -> Iterator[K]:
-402 835 def update(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
-409 840 if iterable is not None:
-412 841 for elem in iterable:
-414 842 self._d[elem] = self._d.get(elem, 0) + 1
-419 843 if _mapping is not None:
-420 844 for elem, count in _mapping.items():
-427 845 self._d[elem] = count + self._d.get(elem, 0)
-430 844 for elem, count in _mapping.items():
-441 847 def subtract(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
-448 854 if iterable is not None:
-451 855 for elem in iterable:
-453 856 self._d[elem] = self._d.get(elem, 0) - 1
-458 857 if _mapping is not None:
-459 858 for elem, count in _mapping.items():
-466 859 self._d[elem] = self._d.get(elem, 0) - count
-469 858 for elem, count in _mapping.items():
-478 861 def popitem(self) -> tuple[K, int]:
-483 867 return self._d.popitem()
-489 869 def copy(self) -> "Counter[K]":
-494 871 return Counter(_mapping=self._d)
-501 873 def __copy__(self) -> "Counter[K]":
-506 875 return self.copy()
-511 877 def __repr__(self) -> str:
-519 878 if not self._d:
-520 879 return "Counter()"
-522 880 shown = {elem: count for elem, count in self.most_common()}
-532 881 return f"Counter({shown!r})"
-538 883 def __eq__(self, other: object) -> bool:
-543 887 return self <= other and other <= self
-554 889 def __le__(self, other: "Counter[K]", /) -> bool:
-559 891 for elem in self._d:
-561 892 if self[elem] > other[elem]:
-562 893 return False
-565 891 for elem in self._d:
-566 894 for elem in other._d:
-568 895 if self[elem] > other[elem]:
-569 896 return False
-572 894 for elem in other._d:
-573 897 return True
-578 899 def __lt__(self, other: "Counter[K]", /) -> bool:
-583 901 return self <= other and self != other
-594 903 def __ge__(self, other: "Counter[K]", /) -> bool:
-599 905 return other <= self
-605 907 def __gt__(self, other: "Counter[K]", /) -> bool:
-610 909 return self >= other and self != other
-621 911 def __add__(self, other: "Counter[K]", /) -> "Counter[K]":
-629 913 result: Counter[K] = Counter()
-633 914 for elem, count in self._d.items():
-640 915 newcount = count + other[elem]
-641 916 if newcount > 0:
-642 917 result[elem] = newcount
-646 914 for elem, count in self._d.items():
-647 918 for elem, count in other._d.items():
-654 919 if elem not in self._d and count > 0:
-655 920 result[elem] = count
-659 918 for elem, count in other._d.items():
-660 921 return result
-665 923 def __sub__(self, other: "Counter[K]", /) -> "Counter[K]":
-673 925 result: Counter[K] = Counter()
-677 926 for elem, count in self._d.items():
-684 927 newcount = count - other[elem]
-685 928 if newcount > 0:
-686 929 result[elem] = newcount
-690 926 for elem, count in self._d.items():
-691 930 for elem, count in other._d.items():
-698 931 if elem not in self._d and count < 0:
-699 932 result[elem] = 0 - count
-703 930 for elem, count in other._d.items():
-704 933 return result
-709 935 def __or__(self, other: "Counter[K]", /) -> "Counter[K]":
-716 937 result: Counter[K] = Counter()
-720 938 for elem, count in self._d.items():
-727 939 newcount = max(count, other[elem])
-729 940 if newcount > 0:
-730 941 result[elem] = newcount
-734 938 for elem, count in self._d.items():
-735 942 for elem, count in other._d.items():
-742 943 if elem not in self._d and count > 0:
-743 944 result[elem] = count
-747 942 for elem, count in other._d.items():
-748 945 return result
-753 947 def __and__(self, other: "Counter[K]", /) -> "Counter[K]":
-759 949 result: Counter[K] = Counter()
-762 950 for elem, count in self._d.items():
-766 951 newcount = min(count, other[elem])
-768 952 if newcount > 0:
-769 953 result[elem] = newcount
-773 950 for elem, count in self._d.items():
-774 954 return result
-779 956 def __pos__(self) -> "Counter[K]":
-785 958 result: Counter[K] = Counter()
-788 959 for elem, count in self._d.items():
-792 960 if count > 0:
-793 961 result[elem] = count
-797 959 for elem, count in self._d.items():
-798 962 return result
-804 964 def __neg__(self) -> "Counter[K]":
-810 968 result: Counter[K] = Counter()
-813 969 for elem, count in self._d.items():
-817 970 if count < 0:
-818 971 result[elem] = 0 - count
-822 969 for elem, count in self._d.items():
-823 972 return result
-828 974 def _keep_positive(self) -> "Counter[K]":
-834 976 for elem in [elem for elem, count in self._d.items() if not count > 0]:
-847 977 del self._d[elem]
-849 978 return self
-854 980 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
-861 982 for elem, count in other._d.items():
-865 983 self[elem] += count
-870 982 for elem, count in other._d.items():
-872 984 return self._keep_positive()
-878 986 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
-885 988 for elem, count in other._d.items():
-889 989 self[elem] -= count
-894 988 for elem, count in other._d.items():
-896 990 return self._keep_positive()
-902 992 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
-909 994 for elem, other_count in other._d.items():
-913 995 if other_count > self[elem]:
-914 996 self[elem] = other_count
-918 994 for elem, other_count in other._d.items():
-920 997 return self._keep_positive()
-926 999 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
-933 1001 for elem, count in self._d.items():
-937 1002 if other[elem] < count:
-938 1003 self[elem] = other[elem]
-944 1004 return self._keep_positive()
-948 824 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+60 823 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+72 769 class Counter[K]:
+172 828 def elements(self) -> Iterator[K]:
+220 830 for elem, count in self._d.items():
+229 831 for _ in range(count):
+234 832 yield elem
+240 830 for elem, count in self._d.items():
+291 777 def __init__(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
+295 782 self._d: dict[K, int] = {}
+296 783 self.update(iterable, _mapping=_mapping)
+300 785 def _dict(self) -> dict[K, int]:
+302 786 return self._d
+306 788 def _as_dict(self) -> dict[K, int]:
+308 789 return self._d
+312 791 def __len__(self) -> int:
+314 792 return len(self._d)
+318 794 def __iter__(self) -> Iterator[K]:
+322 795 return iter(self._d.keys())
+326 797 def __reversed__(self) -> Iterator[K]:
+330 798 return reversed(self._d.keys())
+334 800 def __contains__(self, key: K, /) -> bool:
+336 801 return key in self._d
+341 803 def __getitem__(self, key: K, /) -> int:
+343 805 return self._d.get(key, 0)
+347 807 def __setitem__(self, key: K, value: int, /) -> None:
+349 808 self._d[key] = value
+354 810 def __delitem__(self, elem: K, /) -> None:
+358 812 if elem in self._d:
+359 813 del self._d[elem]
+365 815 def total(self) -> int:
+369 817 return sum(self._d.values())
+375 819 def most_common(self, n: int | None = None) -> list[tuple[K, int]]:
+381 823 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+385 824 if n is None:
+386 825 return items
+388 826 return items[:max(n, 0)]
+393 828 def elements(self) -> Iterator[K]:
+403 834 def update(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
+410 839 if iterable is not None:
+413 840 for elem in iterable:
+415 841 self._d[elem] = self._d.get(elem, 0) + 1
+420 842 if _mapping is not None:
+421 843 for elem, count in _mapping.items():
+428 844 self._d[elem] = count + self._d.get(elem, 0)
+431 843 for elem, count in _mapping.items():
+442 846 def subtract(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
+449 853 if iterable is not None:
+452 854 for elem in iterable:
+454 855 self._d[elem] = self._d.get(elem, 0) - 1
+459 856 if _mapping is not None:
+460 857 for elem, count in _mapping.items():
+467 858 self._d[elem] = self._d.get(elem, 0) - count
+470 857 for elem, count in _mapping.items():
+479 860 def popitem(self) -> tuple[K, int]:
+484 866 return self._d.popitem()
+490 868 def copy(self) -> "Counter[K]":
+495 870 return Counter(_mapping=self._d)
+502 872 def __copy__(self) -> "Counter[K]":
+507 874 return self.copy()
+512 876 def __repr__(self) -> str:
+520 877 if not self._d:
+521 878 return "Counter()"
+523 879 shown = {elem: count for elem, count in self.most_common()}
+533 880 return f"Counter({shown!r})"
+539 882 def __eq__(self, other: object) -> bool:
+544 886 return self <= other and other <= self
+555 888 def __le__(self, other: "Counter[K]", /) -> bool:
+560 890 for elem in self._d:
+562 891 if self[elem] > other[elem]:
+563 892 return False
+566 890 for elem in self._d:
+567 893 for elem in other._d:
+569 894 if self[elem] > other[elem]:
+570 895 return False
+573 893 for elem in other._d:
+574 896 return True
+579 898 def __lt__(self, other: "Counter[K]", /) -> bool:
+584 900 return self <= other and self != other
+595 902 def __ge__(self, other: "Counter[K]", /) -> bool:
+600 904 return other <= self
+606 906 def __gt__(self, other: "Counter[K]", /) -> bool:
+611 908 return self >= other and self != other
+622 910 def __add__(self, other: "Counter[K]", /) -> "Counter[K]":
+630 912 result: Counter[K] = Counter()
+634 913 for elem, count in self._d.items():
+641 914 newcount = count + other[elem]
+642 915 if newcount > 0:
+643 916 result[elem] = newcount
+647 913 for elem, count in self._d.items():
+648 917 for elem, count in other._d.items():
+655 918 if elem not in self._d and count > 0:
+656 919 result[elem] = count
+660 917 for elem, count in other._d.items():
+661 920 return result
+666 922 def __sub__(self, other: "Counter[K]", /) -> "Counter[K]":
+674 924 result: Counter[K] = Counter()
+678 925 for elem, count in self._d.items():
+685 926 newcount = count - other[elem]
+686 927 if newcount > 0:
+687 928 result[elem] = newcount
+691 925 for elem, count in self._d.items():
+692 929 for elem, count in other._d.items():
+699 930 if elem not in self._d and count < 0:
+700 931 result[elem] = 0 - count
+704 929 for elem, count in other._d.items():
+705 932 return result
+710 934 def __or__(self, other: "Counter[K]", /) -> "Counter[K]":
+717 936 result: Counter[K] = Counter()
+721 937 for elem, count in self._d.items():
+728 938 newcount = max(count, other[elem])
+730 939 if newcount > 0:
+731 940 result[elem] = newcount
+735 937 for elem, count in self._d.items():
+736 941 for elem, count in other._d.items():
+743 942 if elem not in self._d and count > 0:
+744 943 result[elem] = count
+748 941 for elem, count in other._d.items():
+749 944 return result
+754 946 def __and__(self, other: "Counter[K]", /) -> "Counter[K]":
+760 948 result: Counter[K] = Counter()
+763 949 for elem, count in self._d.items():
+767 950 newcount = min(count, other[elem])
+769 951 if newcount > 0:
+770 952 result[elem] = newcount
+774 949 for elem, count in self._d.items():
+775 953 return result
+780 955 def __pos__(self) -> "Counter[K]":
+786 957 result: Counter[K] = Counter()
+789 958 for elem, count in self._d.items():
+793 959 if count > 0:
+794 960 result[elem] = count
+798 958 for elem, count in self._d.items():
+799 961 return result
+805 963 def __neg__(self) -> "Counter[K]":
+811 967 result: Counter[K] = Counter()
+814 968 for elem, count in self._d.items():
+818 969 if count < 0:
+819 970 result[elem] = 0 - count
+823 968 for elem, count in self._d.items():
+824 971 return result
+829 973 def _keep_positive(self) -> "Counter[K]":
+835 975 for elem in [elem for elem, count in self._d.items() if not count > 0]:
+849 976 del self._d[elem]
+851 977 return self
+856 979 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
+863 981 for elem, count in other._d.items():
+867 982 self[elem] += count
+872 981 for elem, count in other._d.items():
+874 983 return self._keep_positive()
+880 985 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
+887 987 for elem, count in other._d.items():
+891 988 self[elem] -= count
+896 987 for elem, count in other._d.items():
+898 989 return self._keep_positive()
+904 991 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
+911 993 for elem, other_count in other._d.items():
+915 994 if other_count > self[elem]:
+916 995 self[elem] = other_count
+920 993 for elem, other_count in other._d.items():
+922 996 return self._keep_positive()
+928 998 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
+935 1000 for elem, count in self._d.items():
+939 1001 if other[elem] < count:
+940 1002 self[elem] = other[elem]
+946 1003 return self._keep_positive()
+950 823 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
 file collections.impl.cpp ../../stdlib/collections.py
 file counter_with_json.cppm counter_with_json.py
 file counter_with_json.impl.cpp counter_with_json.py

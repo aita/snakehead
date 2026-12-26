@@ -726,8 +726,9 @@ void Pipes::trace_fields(py::Tracer& t) const
 const py::GcType Pipes::gc_type{sizeof(Pipes), &py::trace_object<Pipes>,
         ::snk::csv::_core::Dialect::gc_type.finalize, false, 0, &Pipes::descriptor};
 const py::Descriptor Pipes::descriptor{"Pipes", &::snk::csv::_core::Dialect::descriptor,
-        &Pipes::gc_type, "__main__", py::type_id("__main__", "Pipes"), py::Kind::Class, 0,
-        py::object_offset_of<Pipes>, 1, py::ancestors<::snk::csv::_core::Dialect>};
+        &Pipes::gc_type, "__main__", py::type_id("__main__", "Pipes"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pipes>, 1,
+        py::ancestors<::snk::csv::_core::Dialect>};
 
 void Semi::trace_fields(py::Tracer& t) const
 {
@@ -737,8 +738,9 @@ void Semi::trace_fields(py::Tracer& t) const
 const py::GcType Semi::gc_type{sizeof(Semi), &py::trace_object<Semi>,
         ::snk::csv::_core::excel::gc_type.finalize, false, 0, &Semi::descriptor};
 const py::Descriptor Semi::descriptor{"Semi", &::snk::csv::_core::excel::descriptor, &Semi::gc_type,
-        "__main__", py::type_id("__main__", "Semi"), py::Kind::Class, 0, py::object_offset_of<Semi>,
-        2, py::ancestors<::snk::csv::_core::Dialect, ::snk::csv::_core::excel>};
+        "__main__", py::type_id("__main__", "Semi"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Semi>, 2,
+        py::ancestors<::snk::csv::_core::Dialect, ::snk::csv::_core::excel>};
 
 void Out::trace_fields(py::Tracer& t) const
 {

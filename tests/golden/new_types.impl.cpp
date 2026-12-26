@@ -226,6 +226,9 @@ void User::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(User, "User", "__main__");
+const py::GcType User::gc_type{sizeof(User), &py::trace_object<User>, nullptr, false, 0,
+        &User::descriptor};
+const py::Descriptor User::descriptor{"User", nullptr, &User::gc_type, "__main__",
+        py::type_id("__main__", "User"), py::Kind::Class, 0, py::object_offset_of<User>};
 
 }  // namespace snk::new_types

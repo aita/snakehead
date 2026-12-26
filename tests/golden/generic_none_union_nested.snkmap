@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file generic_none_union_nested.cppm generic_none_union_nested.py
+0 52 main()
+63 6 class Node:
+75 11 class Box:
+80 12 def get[T](self, x: T | None, d: T) -> T:
+82 13 if x is None:
+83 14 return d
+85 15 return x
+89 17 def first[T](self, x: T | None) -> T | None:
+89 18 return x
+95 21 def pair[T](x: T | None, n: int) -> tuple[T | None, int]:
+97 22 return (x, n)
+101 25 def each[T](x: T | None, f: Callable[[T | None], int]) -> list[T | None]:
+105 26 return [x, None] if f(x) > 1 else [None]
+f 102 106 25 each
+115 48 print([x is None for x in each(mk(4), lambda x: 0 if x is None else x.v)], [x is None for x in each(mk(1), lambda x: 0 if x is None else x.v)])
+file generic_none_union_nested.impl.cpp generic_none_union_nested.py
+0 52 main()
+25 7 def __init__(self, v: int) -> None:
+27 8 self.v = v
+31 29 def u(n: int) -> int | str:
+33 30 if n > 1:
+34 31 return n
+36 32 return "a"
+40 35 def mk(n: int) -> Node | None:
+44 36 if n > 1:
+45 37 return Node(n)
+47 38 return None
+f 41 48 35 mk
+50 48 print([x is None for x in each(mk(4), lambda x: 0 if x is None else x.v)], [x is None for x in each(mk(1), lambda x: 0 if x is None else x.v)])
+61 41 def main() -> None:
+73 42 print(pair(u(2), 1), pair(u(0), 2))
+83 43 print(Box().get(u(2), u(0)), Box().get(u(0), u(2)))
+96 44 r = Box().first(mk(3))
+100 45 print(r is None, r.v if r is not None else 0, Box().first(mk(0)) is None)
+106 46 n, k = pair(mk(2), 5)
+109 47 print(n.v if n is not None else 0, k)
+112 48 print([x is None for x in each(mk(4), lambda x: 0 if x is None else x.v)], [x is None for x in each(mk(1), lambda x: 0 if x is None else x.v)])
+f 62 129 41 main
