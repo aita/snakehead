@@ -5758,8 +5758,21 @@ and builtin_round fs loc args (kws : A.keyword list) =
 (* divmod(a, b): (a // b, a % b) of ints, or of floats where either is a float *)
 and builtin_divmod fs loc args kws =
   match simple_args fs loc "divmod" args kws 2 with
+  | [ a; ({ ty = TClass cb; _ } as b) ] when Dunders.find b.ty "__rdivmod__" <> None && a.ty <> TAny && not (equal_ty a.ty b.ty) -> (
+    (* (as reflected_binop: a's __divmod__ where it has one that takes b, else b's __rdivmod__) *)
+    let attempt f = try Ok (f ()) with Syntax.Diag.Error _ as e -> Error e in
+    Dunders.check_first loc a.ty b.ty "__divmod__" "__rdivmod__";
+    let right () = dunder_of fs loc b cb "__rdivmod__" [ (loc, unwiden a) ] ~order:[ 1; 0 ] in
+    match (a.ty, Dunders.find a.ty "__divmod__") with
+    | TClass ca, Some own -> (
+      let mine = own :: List.map snd (Dunders.own_below ca "__divmod__") in
+      match attempt (fun () -> Option.get (special_result fs loc a [ "__divmod__" ] [ b ] None)) with
+      | Ok r when not (List.exists Dunders.declines mine) -> r
+      | Error _ when Stdmods.is_std_module own.mcls.cmod && List.length mine = 1 -> right ()
+      | Error e when not (List.exists Dunders.declines mine) -> raise e
+      | _ -> error loc "divmod() where both classes may have a method for it (__divmod__, __rdivmod__) is not supported yet")
+    | _ -> right ())
   | [ ({ ty = TClass _; _ } as a); b ] when Dunders.find a.ty "__divmod__" <> None ->
-    if Dunders.find b.ty "__rdivmod__" <> None then error loc "divmod() where both classes may have a method for it (__divmod__, __rdivmod__) is not supported yet";
     Option.get (special_result fs loc a [ "__divmod__" ] [ b ] None)
   | [ a; b ] -> (
     let a = enum_as_value a and b = enum_as_value b in

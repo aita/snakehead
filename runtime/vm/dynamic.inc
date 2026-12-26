@@ -2282,8 +2282,9 @@ const char* binary_dunder(DOp op, bool reflected)
 {
     static const char* const names[] = {"add", "sub", "mul", "matmul", "truediv", "floordiv", "mod", "pow",
                                         "lshift", "rshift", "and", "or", "xor"};
-    static char buf[24];
-    snk_message name = snk_message_on(buf, sizeof buf);
+    static char bufs[2][24];
+    char* const buf = bufs[reflected ? 1 : 0];
+    snk_message name = snk_message_on(buf, sizeof bufs[0]);
     for (const std::string_view part : {"__", reflected ? "r" : "", names[static_cast<int>(op)], "__"})
         snk_message_text(&name, part.data(), part.size());
     return buf;
@@ -2292,19 +2293,21 @@ const char* binary_dunder(DOp op, bool reflected)
 // a op b by a dunder method of either operand's class (a.__add__(b), then b.__radd__(a)); two objects of
 // one class have a's asked alone, and b's goes first where its class derives from a's and has another
 // __radd__ than a's (CPython's binary_op1 and slot functions)
-bool binary_dunder_call(DOp op, Word a, Word b, Word* out)
+bool either_dunder(const char* name, const char* reflected, Word a, Word b, Word* out)
 {
     const VClass *ca = script_class(a), *cb = script_class(b);
     bool b_first = false;
     if (ca != nullptr && cb != nullptr && ca != cb) {
-        const char* const reflected = binary_dunder(op, true);
         const Func* theirs = find_method(cb, reflected);
         b_first = theirs != nullptr && theirs != find_method(ca, reflected) && is_instance(b.p, ca->descp);
     }
-    if (b_first && dunder(b, binary_dunder(op, true), &a, 1, out))
+    if (b_first && dunder(b, reflected, &a, 1, out))
         return true;
-    return dunder(a, binary_dunder(op, false), &b, 1, out)
-           || (!b_first && (ca == nullptr || ca != cb) && dunder(b, binary_dunder(op, true), &a, 1, out));
+    return dunder(a, name, &b, 1, out) || (!b_first && (ca == nullptr || ca != cb) && dunder(b, reflected, &a, 1, out));
+}
+bool binary_dunder_call(DOp op, Word a, Word b, Word* out)
+{
+    return either_dunder(binary_dunder(op, false), binary_dunder(op, true), a, b, out);
 }
 
 // a list[Any] of the values (a typed list's boxed)
@@ -6171,7 +6174,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
     if (name == "divmod") {
         if (!only({}) || !arity(2, 2))
             return Word();
-        if (Word r; dunder(x[0], "__divmod__", x + 1, 1, &r) || dunder(x[1], "__rdivmod__", x, 1, &r))
+        if (Word r; either_dunder("__divmod__", "__rdivmod__", x[0], x[1], &r))
             return r;
         if (!snakehead::dyn::divmod_takes(to_any(x[0]), to_any(x[1])))
             return Word();

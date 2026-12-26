@@ -321,6 +321,10 @@ PROGRAMS += [
     # (decimal imports CPython's numbers, which tests/cases/numbers.py would shadow)
     ("std_decimal", "tests/modules/std_decimal/std_decimal.py",
      "tests/modules/std_decimal/std_decimal.py", []),
+    ("divmod_reflected", "tests/modules/divmod_reflected/divmod_reflected.py",
+     "tests/modules/divmod_reflected/divmod_reflected.py", []),
+    ("dyn_divmod_reflected", "tests/modules/dyn_divmod_reflected/dyn_divmod_reflected.py",
+     "tests/modules/dyn_divmod_reflected/dyn_divmod_reflected.py", []),
     ("std_decimal_random", "tests/modules/std_decimal_random/std_decimal_random.py",
      "tests/modules/std_decimal_random/std_decimal_random.py", []),
     ("std_decimal_math", "tests/modules/std_decimal_math/std_decimal_math.py",

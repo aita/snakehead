@@ -1859,6 +1859,12 @@ class Decimal:
         context._check()
         return ans
 
+    def __rdivmod__(self, other: int) -> "tuple[Decimal, Decimal]":
+        context = getcontext()
+        ans = _from_int(other)._divmod(self, context)
+        context._check()
+        return ans
+
     def __floordiv__(self, other: "Decimal | int") -> "Decimal":
         context = getcontext()
         ans = self._floordiv(_operand(other), context)

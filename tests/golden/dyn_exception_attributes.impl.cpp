@@ -7,6 +7,7 @@
 module;
 
 #include <cstdint>
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -410,15 +411,23 @@ void of_an_end()
     static constinit const py::dyn::Site site_args_2{"args"};
     static constinit const py::dyn::Site site_code_4{"code"};
     static constinit const py::dyn::Site site_code_5{"code"};
+    static constinit const py::dyn::Site site_args_3{"args"};
+    static constinit const py::dyn::Site site_args_4{"args"};
+    static constinit const py::dyn::Site site_args_5{"args"};
+    static constinit const py::dyn::Site site_args_6{"args"};
     static constinit const py::dyn::Site site_value_3{"value"};
     static constinit const py::dyn::Site site_value_4{"value"};
     Any e = py::dyn::unbound();  SNK_CHECK(105);
     Any x = py::dyn::unbound();  SNK_CHECK(105);
     Any c = py::dyn::unbound();  SNK_CHECK(105);
+    Any name = py::dyn::unbound();  SNK_CHECK(105);
     Any r = py::dyn::unbound();  SNK_CHECK(105);
-            SNK_ROOTS(e, x, c, r, (Any) held108, (Any) held108_2, (Any) held108_3, (Any) held112,
-                    (Any) held112_2, (Any) held112_3, (Any) held112_4, (Any) held115,
-                    (Any) held115_2, (Any) held115_3, (str) tmp_1, (Any) held121, (Any) held121_2);
+            SNK_ROOTS(e, x, c, name, r, (Any) held108, (Any) held108_2, (Any) held108_3,
+                    (Any) held112, (Any) held112_2, (Any) held112_3, (Any) held112_4, (Any) held115,
+                    (Any) held115_2, (Any) held115_3, (py::shadow::ErasedWide) held,
+                    (Any) _dyn_x_116_4, (Any) held119, (Any) held119_2, (Any) held119_3,
+                    (Any) tmp_1, (Any) held123, (Any) held123_2, (Any) held123_3, (str) tmp_2,
+                    (Any) held129, (Any) held129_2);
     e = py::box(py::exception_with<Ended>(py::box(Int(1))));  SNK_KEEP(e); SNK_GC();
     py::dyn::setattr(site_value_1, e, py::box(list<Any>{py::box(Int(2))}));  SNK_CHECK_GC(106);
     static_cast<void>(py::dyn::is_a<WithInit>(e)
@@ -428,10 +437,8 @@ void of_an_end()
     // L108: print(e.value, e.args, vars(e))
     Any held108 = py::dyn::getattr(site_value_2, e);  SNK_KEEP(held108); SNK_CHECK(108);
     Any held108_2 = py::dyn::getattr(site_args_1, e);  SNK_KEEP(held108_2); SNK_CHECK(108);
-    Any held108_3 = ::snk::_dyn_vars::object_dict(e);
-            SNK_KEEP(held108_3); SNK_DROP(e); SNK_CHECK(108);
-    py::print_in_turn(held108, held108_2, held108_3);
-            SNK_DROP(held108, held108_2, held108_3); SNK_CHECK_GC(108);
+    Any held108_3 = ::snk::_dyn_vars::object_dict(e);  SNK_KEEP(held108_3); SNK_CHECK(108);
+    py::print_in_turn(held108, held108_2, held108_3);  SNK_CHECK_GC(108);
     x = py::box(py::exception_with<Exit>(py::box(str("text"))));  SNK_KEEP(x); SNK_GC();
     py::dyn::setattr(site_free_1, x, py::box(Int(1)));  SNK_CHECK_GC(110);
     static_cast<void>(py::dyn::is_a<WithInit>(x)
@@ -443,10 +450,8 @@ void of_an_end()
             : py::dyn::getattr(site_code_3, x);  SNK_KEEP(held112); SNK_CHECK(112);
     Any held112_2 = x;  SNK_KEEP(held112_2);
     Any held112_3 = py::dyn::getattr(site_args_2, x);  SNK_KEEP(held112_3); SNK_CHECK(112);
-    Any held112_4 = ::snk::_dyn_vars::object_dict(x);
-            SNK_KEEP(held112_4); SNK_DROP(x); SNK_CHECK(112);
-    py::print_in_turn(held112, held112_2, held112_3, held112_4);
-            SNK_DROP(held112, held112_2, held112_3, held112_4); SNK_CHECK_GC(112);
+    Any held112_4 = ::snk::_dyn_vars::object_dict(x);  SNK_KEEP(held112_4); SNK_CHECK(112);
+    py::print_in_turn(held112, held112_2, held112_3, held112_4);  SNK_CHECK_GC(112);
     c = py::box(py::exception_with<Coded>(py::box(Int(1))));  SNK_KEEP(c); SNK_GC();
     static_cast<void>(py::dyn::is_a<WithInit>(c)
             ? static_cast<void>(py::dyn::as_a<WithInit>(c)->code =
@@ -456,23 +461,58 @@ void of_an_end()
     Any held115 = py::dyn::is_a<WithInit>(c) ? py::dyn::as_a<WithInit>(c)->code
             : py::dyn::getattr(site_code_5, c);  SNK_KEEP(held115); SNK_CHECK(115);
     Any held115_2 = dyn_exception_attributes::snk_u_Zudyncls_CodedZd_code;  SNK_KEEP(held115_2);
-    Any held115_3 = ::snk::_dyn_vars::object_dict(c);
-            SNK_KEEP(held115_3); SNK_DROP(c); SNK_CHECK(115);
-    py::print_in_turn(held115, held115_2, held115_3);
-            SNK_DROP(held115, held115_2, held115_3); SNK_CHECK_GC(115);
+    Any held115_3 = ::snk::_dyn_vars::object_dict(c);  SNK_KEEP(held115_3); SNK_CHECK(115);
+    py::print_in_turn(held115, held115_2, held115_3);  SNK_CHECK_GC(115);
+    {
+        auto&& held = list<Any>{py::box(py::exception_with<Exit>(py::box(Int(2)))),
+                py::box(py::exception_with<Exit>(py::box(Int(1)), py::box(Int(2)))),
+                py::box(py::make<Exit>()), py::box(py::exception_with<Ended>(py::box(Int(2)))),
+                py::box(py::exception_with<Ended>(py::box(Int(1)), py::box(Int(2))))};
+                SNK_KEEP(held); SNK_GC();
+        for (Any _dyn_x_116_4 : held) {  SNK_KEEP(_dyn_x_116_4); SNK_GC_POLL(116);
+            x = _dyn_x_116_4;  SNK_KEEP(x);
+            name = py::box(py::any_is_object<SystemExit>(x) ? str("code") : str("value"));
+                    SNK_KEEP(name);
+            py::dyn::setattr(site_args_3, x, py::box(std::tuple<Any>{py::box(Int(5))}));
+                    SNK_CHECK(118);
+            // L119: print(getattr(x, name), x, x.args)
+            Any held119 = py::dyn::run(py::dyn::Op(49), "getattr", {x, name});
+                    SNK_KEEP(held119); SNK_CHECK(119);
+            Any held119_2 = x;  SNK_KEEP(held119_2);
+            Any held119_3 = py::dyn::getattr(site_args_4, x);  SNK_KEEP(held119_3); SNK_CHECK(119);
+            py::print_in_turn(held119, held119_2, held119_3);  SNK_CHECK(119);
+            py::dyn::setattr(site_args_5, x, py::box(std::tuple<Any>{py::box(Int(6))}));
+                    SNK_CHECK(120);
+            // L121: print(getattr(x, name))
+            Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {x, name});
+                    SNK_KEEP(tmp_1); SNK_CHECK(121);
+            py::print(tmp_1);  SNK_CHECK(121);
+            py::dyn::run(py::dyn::Op(49), "setattr", {x, name, py::box(Int(7))});  SNK_CHECK(122);
+            // L123: print(getattr(x, name), x.args, vars(x))
+            Any held123 = py::dyn::run(py::dyn::Op(49), "getattr", {x, name});
+                    SNK_KEEP(held123); SNK_DROP(held119, held119_2, held119_3, tmp_1);
+                    SNK_CHECK(123);
+            Any held123_2 = py::dyn::getattr(site_args_6, x);  SNK_KEEP(held123_2); SNK_CHECK(123);
+            Any held123_3 = ::snk::_dyn_vars::object_dict(x);  SNK_KEEP(held123_3); SNK_CHECK(123);
+            py::print_in_turn(held123, held123_2, held123_3);
+                    SNK_DROP(held123, held123_2, held123_3); SNK_CHECK(123);
+        }
+    }
+            SNK_DROP(c, e, name, held108, held108_2, held108_3, held112, held112_2);
+            SNK_DROP(held112_3, held112_4, held115, held115_2, held115_3, x);
     r = py::box(py::exception_with<Read>(py::box(Int(1))));  SNK_KEEP(r); SNK_GC();
     SNK_TRY {
-        py::dyn::setattr(site_value_3, r, py::box(Int(3)));  SNK_CHECK_GC(118);
+        py::dyn::setattr(site_value_3, r, py::box(Int(3)));  SNK_CHECK_GC(126);
     } SNK_EXCEPT(AttributeError, y) {
-        // L120: print(y)
-        str tmp_1 = py::exception_own_str(y);  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(120);
+        // L128: print(y)
+        str tmp_2 = py::exception_own_str(y);  SNK_KEEP(tmp_2); SNK_CHECK_GC(128);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(128);
     } SNK_END_TRY
-    // L121: print(r.value, vars(r))
-    Any held121 = py::dyn::getattr(site_value_4, r);  SNK_KEEP(held121); SNK_CHECK(121);
-    Any held121_2 = ::snk::_dyn_vars::object_dict(r);
-            SNK_KEEP(held121_2); SNK_DROP(r); SNK_CHECK(121);
-    py::print_in_turn(held121, held121_2);  SNK_DROP(held121, held121_2); SNK_CHECK_GC(121);
+    // L129: print(r.value, vars(r))
+    Any held129 = py::dyn::getattr(site_value_4, r);  SNK_KEEP(held129); SNK_CHECK(129);
+    Any held129_2 = ::snk::_dyn_vars::object_dict(r);
+            SNK_KEEP(held129_2); SNK_DROP(r); SNK_CHECK(129);
+    py::print_in_turn(held129, held129_2);  SNK_DROP(held129, held129_2); SNK_CHECK_GC(129);
 }
 
 // dyn_exception_attributes.py's top, which the initialisation runs.
@@ -485,10 +525,10 @@ void snk_h_top()
     dyn_exception_attributes::snk_u_Zudyncls_CodedZd_code = py::stored_global<Any>(py::box(Int(5)));
             SNK_GC();
 
-    dyn_exception_attributes::main();  SNK_CHECK(124);
-    dyn_exception_attributes::of_the_base();  SNK_CHECK(125);
-    dyn_exception_attributes::of_an_os_error();  SNK_CHECK(126);
-    dyn_exception_attributes::of_an_end();  SNK_CHECK(127);
+    dyn_exception_attributes::main();  SNK_CHECK(132);
+    dyn_exception_attributes::of_the_base();  SNK_CHECK(133);
+    dyn_exception_attributes::of_an_os_error();  SNK_CHECK(134);
+    dyn_exception_attributes::of_an_end();  SNK_CHECK(135);
 }
 
 // The module's initialisation (dyn_exception_attributes.py's top): it runs once, at the first

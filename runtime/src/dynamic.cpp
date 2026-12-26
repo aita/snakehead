@@ -2392,9 +2392,8 @@ constinit const Site inplace_sites[] = {"__iadd__", "__isub__", "__imul__", "__i
 // a op b by a dunder method of either operand's class (a.__add__(b), then b.__radd__(a)); two objects of
 // one class have a's asked alone, and b's goes first where its class derives from a's and has another
 // __radd__ than a's (CPython's binary_op1 and slot functions)
-bool binary_dunder_call(Op op, const Any& a, const Any& b, Any& out)
+bool either_dunder(const Site& name, const Site& reflected, const Any& a, const Any& b, Any& out)
 {
-    const Site &name = binary_sites[static_cast<int>(op)][0], &reflected = binary_sites[static_cast<int>(op)][1];
     if (has_table(a) && has_table(b)) {
         if (a.type() == b.type())
             return dunder(a, name, &b, 1, out);
@@ -2403,6 +2402,10 @@ bool binary_dunder_call(Op op, const Any& a, const Any& b, Any& out)
             return dunder(b, reflected, &a, 1, out) || dunder(a, name, &b, 1, out);
     }
     return dunder(a, name, &b, 1, out) || dunder(b, reflected, &a, 1, out);
+}
+bool binary_dunder_call(Op op, const Any& a, const Any& b, Any& out)
+{
+    return either_dunder(binary_sites[static_cast<int>(op)][0], binary_sites[static_cast<int>(op)][1], a, b, out);
 }
 
 // a op b by __eq__ ... __ge__ (the reflected one of b: __eq__, __ne__, __gt__ ...); != by __eq__
@@ -6350,7 +6353,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     if (is("divmod")) {
         if (!only({}) || !arity(2, 2))
             return Any();
-        if (Any r; dunder(x[0], "__divmod__"_site, x + 1, 1, r) || dunder(x[1], "__rdivmod__"_site, x, 1, r))
+        if (Any r; either_dunder("__divmod__"_site, "__rdivmod__"_site, x[0], x[1], r))
             return r;
         if (!divmod_takes(x[0], x[1]))
             return Any();
@@ -6692,6 +6695,10 @@ bool set_exception_attr(Object* o, std::string_view name, const Any& v, const An
         return false;
     auto* const e = static_cast<BaseException*>(o);
     if (name == "args") {
+        // (a StopIteration's value and a SystemExit's code are of the args it was made with)
+        for (const std::string_view held : {"value", "code"})
+            if (Any was; own_value_at(o, held) >= 0 && !has_set_value(e) && exception_attr(o, held, was))
+                set_own_value(e, 0, was);
         const list<Any> copy = list_of(items).copy();
         store(e->args_, stored(o, static_cast<Object*>(copy.object())));
         return true;
@@ -6882,7 +6889,7 @@ bool instance_of(const Any& a, const Descriptor* t)
 bool operand_declined(const Descriptor* t, std::string_view name)
 {
     static constexpr std::string_view modules[] = {"datetime", "decimal", "fractions", "ipaddress", "pathlib", "statistics"};
-    static constexpr std::string_view orders[] = {"__lt__", "__le__", "__gt__", "__ge__", "__divmod__"};
+    static constexpr std::string_view orders[] = {"__lt__", "__le__", "__gt__", "__ge__", "__divmod__", "__rdivmod__"};
     const BaseException* const e = ctx().raised;
     if (descriptor_of(e) != &TypeError::descriptor || e->args_ == nullptr)
         return false;

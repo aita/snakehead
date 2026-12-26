@@ -113,6 +113,14 @@ def of_an_end():
     c = Coded(1)
     c.code = 7
     print(c.code, Coded.code, vars(c))
+    for x in [Exit(2), Exit(1, 2), Exit(), Ended(2), Ended(1, 2)]:
+        name = "code" if isinstance(x, SystemExit) else "value"
+        x.args = (5,)
+        print(getattr(x, name), x, x.args)
+        x.args = (6,)
+        print(getattr(x, name))
+        setattr(x, name, 7)
+        print(getattr(x, name), x.args, vars(x))
     r = Read(1)
     try:
         r.value = 3

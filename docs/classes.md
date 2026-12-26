@@ -403,8 +403,8 @@ What follows is the full rules.
     truth of an object that only a class below decides (its `__bool__`), in whichever module that
     class is (below). `-o`, `+o`, `~o`: `__neg__`, `__pos__`, `__invert__`.
   - `abs(o)`, `round(o)`, `round(o, n)`, `int(o)`, `float(o)`, `divmod(o, p)`: `__abs__`, `__round__`,
-    `__int__` (else `__index__`), `__float__` (else `__index__`), `__divmod__`
-    (`Check.special_result`; `tests/cases/number_methods.py`). Not yet: `__rdivmod__`, `math.floor()`,
+    `__int__` (else `__index__`), `__float__` (else `__index__`), `__divmod__`, or p's `__rdivmod__`
+    (`Check.special_result`; `tests/cases/number_methods.py`, `divmod_reflected.py`). Not yet: `math.floor()`,
     `ceil()` and `trunc()` of objects, `hex()` and the like through `__index__`.
   - `o == v` of a `v` of a type no object of o's class has (an int, a str, an object of an unrelated
     class): False, and `o != v` True, both evaluated, where each side's `__eq__` begins by answering
