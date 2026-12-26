@@ -103,9 +103,10 @@ void go(Any m)
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
+    static constinit const py::dyn::Site site_exit_3{"__exit__"};
     Any x = py::dyn::unbound();  SNK_CHECK(32);
     Any _dyn_with_mgr_32_9 = m;
-            SNK_ROOTS(m, x, _dyn_with_mgr_32_9, (Any) _dyn_with_got_32_9, (Any) tmp_2);
+            SNK_ROOTS(m, x, _dyn_with_mgr_32_9, (Any) _dyn_with_got_32_9, (Any) tmp_2, (Any) tmp_3);
     Any _dyn_with_got_32_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_32_9, {});
             SNK_KEEP(_dyn_with_got_32_9); SNK_CHECK_GC(32);
     bool _dyn_with_left_32_9 = false;
@@ -123,11 +124,13 @@ void go(Any m)
             // L32: with m as x:
             //          print(x is m)
             //          raise ValueError(1)
-            Any tmp_2 = py::dyn::callmethod(site_exit_1, _dyn_with_mgr_32_9,
+            Any tmp_2 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_32_9);
+                    SNK_KEEP(tmp_2); SNK_CHECK(32);
+            Any tmp_3 = py::dyn::callmethod(site_exit_2, tmp_2,
                     {py::box(py::type_of(_dyn_with_e_32_9)), py::box(_dyn_with_e_32_9), Any()});
-                    SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
-            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(32);
-            if (!tmp_3) {
+                    SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(32);
+            bool tmp_4 = py::dyn::truth(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(32);
+            if (!tmp_4) {
                 // L32: with m as x:
                 //          print(x is m)
                 //          raise ValueError(1)
@@ -136,7 +139,7 @@ void go(Any m)
         } SNK_END_TRY
     } SNK_FINALLY {
         if (!_dyn_with_left_32_9) {
-            py::dyn::callmethod(site_exit_2, _dyn_with_mgr_32_9, {Any(), Any(), Any()});
+            py::dyn::callmethod(site_exit_3, _dyn_with_mgr_32_9, {Any(), Any(), Any()});
                     SNK_CHECK_GC(32);
         }
     } SNK_END_TRY
@@ -150,9 +153,10 @@ Any quiet(Any m)
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
+    static constinit const py::dyn::Site site_exit_3{"__exit__"};
     Any result = {};
     bool returning = false;
-    Any _dyn_with_mgr_38_9 = m;  SNK_ROOTS(result, _dyn_with_mgr_38_9, (Any) tmp_1);
+    Any _dyn_with_mgr_38_9 = m;  SNK_ROOTS(result, _dyn_with_mgr_38_9, (Any) tmp_1, (Any) tmp_2);
     py::dyn::callmethod(site_enter_1, _dyn_with_mgr_38_9, {});  SNK_CHECK_GC(38);
     bool _dyn_with_left_38_9 = false;
     SNK_TRY {
@@ -164,11 +168,13 @@ Any quiet(Any m)
             _dyn_with_left_38_9 = true;
             // L38: with m:
             //          return 5
-            Any tmp_1 = py::dyn::callmethod(site_exit_1, _dyn_with_mgr_38_9,
+            Any tmp_1 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_38_9);
+                    SNK_KEEP(tmp_1); SNK_CHECK(38);
+            Any tmp_2 = py::dyn::callmethod(site_exit_2, tmp_1,
                     {py::box(py::type_of(_dyn_with_e_38_9)), py::box(_dyn_with_e_38_9), Any()});
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-            bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(38);
-            if (!tmp_2) {
+                    SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(38);
+            if (!tmp_3) {
                 // L38: with m:
                 //          return 5
                 py::raise(_dyn_with_e_38_9);  SNK_PASS(); SNK_GC();
@@ -178,7 +184,7 @@ Any quiet(Any m)
             return;
     } SNK_FINALLY {
         if (!_dyn_with_left_38_9) {
-            py::dyn::callmethod(site_exit_2, _dyn_with_mgr_38_9, {Any(), Any(), Any()});
+            py::dyn::callmethod(site_exit_3, _dyn_with_mgr_38_9, {Any(), Any(), Any()});
                     SNK_CHECK_GC(38);
         }
     } SNK_END_GUARD  SNK_DROP(_dyn_with_mgr_38_9); SNK_PASS();
@@ -196,9 +202,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
-            SNK_ROOTS((Any) _dyn_with_mgr_43_5, (Any) _dyn_with_got_43_5, (Any) tmp_1, (Any) held45,
-                    (Any) held45_2, (Any) held45_3, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (Any) m_item_1, (Any) m_1, (str) tmp_4);
+    static constinit const py::dyn::Site site_exit_4{"__exit__"};
+            SNK_ROOTS((Any) _dyn_with_mgr_43_5, (Any) _dyn_with_got_43_5, (Any) tmp_1, (Any) tmp_2,
+                    (Any) held45, (Any) held45_2, (Any) held45_3, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (Any) m_item_1, (Any) m_1, (str) tmp_5);
 
     dynamic_exit_any::go(py::box(py::make<V>()));  SNK_CHECK_GC(42);
     Any _dyn_with_mgr_43_5 = py::box(py::make<V>());  SNK_KEEP(_dyn_with_mgr_43_5); SNK_GC();
@@ -215,11 +222,13 @@ void snk_h_top()
             _dyn_with_left_43_5 = true;
             // L43: with V() as v:
             //          raise KeyError("k")
-            Any tmp_1 = py::dyn::callmethod(site_exit_1, _dyn_with_mgr_43_5,
+            Any tmp_1 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_43_5);
+                    SNK_KEEP(tmp_1); SNK_CHECK(43);
+            Any tmp_2 = py::dyn::callmethod(site_exit_2, tmp_1,
                     {py::box(py::type_of(_dyn_with_e_43_5)), py::box(_dyn_with_e_43_5), Any()});
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-            bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(43);
-            if (!tmp_2) {
+                    SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(43);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(43);
+            if (!tmp_3) {
                 // L43: with V() as v:
                 //          raise KeyError("k")
                 py::raise(_dyn_with_e_43_5);  SNK_PASS(); SNK_GC();
@@ -227,7 +236,7 @@ void snk_h_top()
         } SNK_END_TRY
     } SNK_FINALLY {
         if (!_dyn_with_left_43_5) {
-            py::dyn::callmethod(site_exit_2, _dyn_with_mgr_43_5, {Any(), Any(), Any()});
+            py::dyn::callmethod(site_exit_3, _dyn_with_mgr_43_5, {Any(), Any(), Any()});
                     SNK_CHECK_GC(43);
         }
     } SNK_END_GUARD  SNK_DROP(_dyn_with_got_43_5, _dyn_with_mgr_43_5); SNK_PASS();
@@ -260,17 +269,17 @@ void snk_h_top()
             dynamic_exit_any::snk_h_set_m = true;
             // L52: print(m.__exit__(None, None, None))
             Any m_1 = dynamic_exit_any::m;  SNK_KEEP(m_1);
-            Any tmp_3 = py::dyn::callmethod(site_exit_3, m_1, {Any(), Any(), Any()});
+            Any tmp_4 = py::dyn::callmethod(site_exit_4, m_1, {Any(), Any(), Any()});
                     SNK_DROP(m_1); SNK_CHECK(52);
-            py::print(tmp_3);  SNK_CHECK(52);
+            py::print(tmp_4);  SNK_CHECK(52);
         }
     }
     SNK_TRY {
         dynamic_exit_any::go(py::box(py::make<T>()));  SNK_CHECK_GC(54);
     } SNK_EXCEPT(ValueError, e) {
         // L56: print("out", repr(e))
-        str tmp_4 = py::exception_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(56);
-        py::print("out", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(56);
+        str tmp_5 = py::exception_repr(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(56);
+        py::print("out", tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(56);
     } SNK_END_TRY
 }
 

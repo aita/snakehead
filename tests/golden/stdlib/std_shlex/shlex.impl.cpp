@@ -75,20 +75,23 @@ Any Text_::readline()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_find_1{"find"};
+    static constinit const py::dyn::Site site_find_2{"find"};
     Any end = py::dyn::unbound();  SNK_CHECK(40);
     Any line = py::dyn::unbound();  SNK_CHECK(40);
-            SNK_ROOTS_IN(py::ctx(), this, end, line, (Any) value_1);
-    end = py::dyn::callmethod(site_find_1, this->text, {py::box(str("\n")), this->pos});
-            SNK_KEEP(end); SNK_CHECK(40);
+            SNK_ROOTS_IN(py::ctx(), this, end, line, (Any) tmp_1, (Any) value_1);
+    // L40: end = self.text.find("\n", self.pos)
+    Any tmp_1 = py::dyn::method_there(site_find_1, this->text);  SNK_KEEP(tmp_1); SNK_CHECK(40);
+    end = py::dyn::callmethod(site_find_2, tmp_1, {py::box(str("\n")), this->pos});
+            SNK_KEEP(end); SNK_DROP(tmp_1); SNK_CHECK(40);
     // L41: end = len(self.text) if end < 0 else end + 1
-    bool tmp_1 = py::dyn::lt(end, py::box(Int(0)));  SNK_CHECK(41);
+    bool tmp_2 = py::dyn::lt(end, py::box(Int(0)));  SNK_CHECK(41);
     Any value_1;  SNK_KEEP(value_1);
-    if (tmp_1) {
-        Int tmp_2 = py::dyn::len(this->text);  SNK_CHECK(41);
-        value_1 = py::box(tmp_2);  SNK_KEEP(value_1);
+    if (tmp_2) {
+        Int tmp_3 = py::dyn::len(this->text);  SNK_CHECK(41);
+        value_1 = py::box(tmp_3);  SNK_KEEP(value_1);
     } else {
-        Any tmp_3 = py::dyn::add(end, py::box(Int(1)));  SNK_CHECK(41);
-        value_1 = tmp_3;  SNK_KEEP(value_1);
+        Any tmp_4 = py::dyn::add(end, py::box(Int(1)));  SNK_CHECK(41);
+        value_1 = tmp_4;  SNK_KEEP(value_1);
     }
     end = value_1;  SNK_KEEP(end); SNK_DROP(value_1);
     line = py::dyn::getslice(this->text, this->pos, end, Any());  SNK_KEEP(line); SNK_CHECK(42);
@@ -131,12 +134,13 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
     static constinit const py::dyn::Site site_maketrans_1{"maketrans"};
+    static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
+    static constinit const py::dyn::Site site_maketrans_2{"maketrans"};
     static constinit const py::dyn::Site site_translate_1{"translate"};
     Any t = py::dyn::unbound();  SNK_CHECK(68);
-            SNK_ROOTS_IN(py::ctx(), this, instream, infile, punctuation_chars, t, (Any) snk_u,
-                    (Any) tmp_5, (Any) tmp_6, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_7);
+            SNK_ROOTS_IN(py::ctx(), this, instream, infile, punctuation_chars, t, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) snk_u, (Any) snk_u_1, (Any) tmp_8);
     if (py::any_is_str(instream)) {
         instream = py::box(py::init(py::make<Text_>(), instream));  SNK_KEEP(instream);
     }
@@ -210,18 +214,19 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
                 SNK_CHECK(104);
         this->wordchars = py::stored<str>(this, this->wordchars + "~-./*?=");
         // L108: t = self.wordchars.maketrans(dict.fromkeys(punctuation_chars))
-        Any snk_u = py::box(this->wordchars);  SNK_KEEP(snk_u);
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
+        Any tmp_5 = py::dyn::method_there(site_maketrans_1, py::box(this->wordchars));
                 SNK_KEEP(tmp_5); SNK_CHECK(108);
-        Any tmp_6 = py::dyn::callmethod(site_fromkeys_1, tmp_5, {punctuation_chars});
+        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
                 SNK_KEEP(tmp_6); SNK_CHECK(108);
-        t = py::dyn::callmethod(site_maketrans_1, snk_u, {tmp_6});  SNK_KEEP(t); SNK_CHECK(108);
+        Any tmp_7 = py::dyn::callmethod(site_fromkeys_1, tmp_6, {punctuation_chars});
+                SNK_KEEP(tmp_7); SNK_CHECK(108);
+        t = py::dyn::callmethod(site_maketrans_2, tmp_5, {tmp_7});  SNK_KEEP(t); SNK_CHECK(108);
         // L109: self.wordchars = self.wordchars.translate(t)
-        Any snk_u_1 = py::box(this);  SNK_KEEP(snk_u_1);
-        Any snk_u_2 = py::box(str("wordchars"));  SNK_KEEP(snk_u_2);
-        Any tmp_7 = py::dyn::callmethod(site_translate_1, py::box(this->wordchars), {t});
-                SNK_KEEP(tmp_7); SNK_CHECK(109);
-        py::dyn::run(py::dyn::Op(49), "setattr", {snk_u_1, snk_u_2, tmp_7});  SNK_CHECK(109);
+        Any snk_u = py::box(this);  SNK_KEEP(snk_u);
+        Any snk_u_1 = py::box(str("wordchars"));  SNK_KEEP(snk_u_1);
+        Any tmp_8 = py::dyn::callmethod(site_translate_1, py::box(this->wordchars), {t});
+                SNK_KEEP(tmp_8); SNK_CHECK(109);
+        py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, snk_u_1, tmp_8});  SNK_CHECK(109);
     }
 }
 
@@ -253,11 +258,16 @@ void shlex::push_source(Any newstream, Optional<str> newfile)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_insert_1{"insert"};
-            SNK_ROOTS_IN(py::ctx(), this, newstream, newfile, (str) tmp_1, (str) tmp_2);
+    static constinit const py::dyn::Site site_insert_2{"insert"};
+            SNK_ROOTS_IN(py::ctx(), this, newstream, newfile, (Any) tmp_1, (str) tmp_2,
+                    (str) tmp_3);
     if (py::any_is_str(newstream)) {
         newstream = py::box(py::init(py::make<Text_>(), newstream));  SNK_KEEP(newstream);
     }
-    py::dyn::callmethod(site_insert_1, this->filestack,
+    // L125: self.filestack.insert(0, (self.infile, self.instream, self.lineno))
+    Any tmp_1 = py::dyn::method_there(site_insert_1, this->filestack);
+            SNK_KEEP(tmp_1); SNK_CHECK(125);
+    py::dyn::callmethod(site_insert_2, tmp_1,
             {py::box(Int(0)),
             py::box(std::tuple<Any, Any, Any>{this->infile, this->instream,
             py::box(this->lineno)})});  SNK_CHECK(125);
@@ -268,14 +278,14 @@ void shlex::push_source(Any newstream, Optional<str> newfile)
     if (this->debug != 0) {
         if (newfile != none) {
             // L131: print('shlex: pushing to file %s' % (self.infile,))
-            str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->infile}));
-                    SNK_KEEP(tmp_1); SNK_CHECK(131);
-            py::print(py::format("shlex: pushing to file ", tmp_1));  SNK_CHECK(131);
+            str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->infile}));
+                    SNK_KEEP(tmp_2); SNK_CHECK(131);
+            py::print(py::format("shlex: pushing to file ", tmp_2));  SNK_CHECK(131);
         } else {
             // L133: print('shlex: pushing to stream %s' % (self.instream,))
-            str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->instream}));
-                    SNK_KEEP(tmp_2); SNK_CHECK(133);
-            py::print(py::format("shlex: pushing to stream ", tmp_2));  SNK_CHECK(133);
+            str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {this->instream}));
+                    SNK_KEEP(tmp_3); SNK_CHECK(133);
+            py::print(py::format("shlex: pushing to stream ", tmp_3));  SNK_CHECK(133);
         }
     }
 }

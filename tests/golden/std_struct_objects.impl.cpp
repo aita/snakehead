@@ -75,15 +75,18 @@ SNK_SMALL Int Grow::snk_u_ZuZuindex_Zu()
     SNK_DEF("__index__", 79, Int);
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
-    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(this);
+    static constinit const py::dyn::Site site_extend_2{"extend"};
+    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS(this, (Any) tmp_2);
     // L80: if self.grow:
     //          self.b.extend(b"x" * 100)
     //      else:
     //          self.b.clear()
     bool tmp_1 = py::dyn::truth(this->grow);  SNK_CHECK_GC(80);
     if (tmp_1) {
-        py::dyn::callmethod(site_extend_1, this->b, {py::box(py::bytes_literal<"x">() * 100)});
-                SNK_CHECK_GC(81);
+        // L81: self.b.extend(b"x" * 100)
+        Any tmp_2 = py::dyn::method_there(site_extend_1, this->b);  SNK_KEEP(tmp_2); SNK_CHECK(81);
+        py::dyn::callmethod(site_extend_2, tmp_2, {py::box(py::bytes_literal<"x">() * 100)});
+                SNK_DROP(tmp_2); SNK_CHECK_GC(81);
     } else {
         py::dyn::callmethod(site_clear_1, this->b, {});  SNK_CHECK(83);
     }

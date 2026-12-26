@@ -18,53 +18,53 @@ f 32 36 13 __init__
 45 17 return f"K{self.x}"
 f 40 48 16 __repr__
 51 19 def __hash__(self):
-57 20 LOG.append(self.x)
-59 21 return self.x % 4
-f 52 62 19 __hash__
-65 23 def __eq__(self, other):
-74 24 LOG.append((self.x, other.x))
-81 25 return self.x == other.x
-f 66 86 23 __eq__
-89 31 def show(what, value):
-95 32 print(what, value, LOG)
-97 33 LOG.clear()
-f 90 98 31 show
-101 36 def main():
-112 37 a = {1: 2, "x": 3}
-131 38 b = {3: 4, 1: 5}
-135 39 print(a | b, b | a, a, b, a | a)
-140 40 try:
-142 41 print(a | 3)
-l 141 144
-146 43 print(err)
-l 145 148
-150 44 d = {K(1): 1, K(5): 5, K(2): 2}
-161 45 e = {K(5): 6, K(7): 7}
-168 46 show("made", d)
-170 47 show("|", d | e)
-173 48 show("pop", d.pop(K(5)))
-178 49 show("pop default", d.pop(K(9), None))
-184 50 show("setdefault", d.setdefault(K(6), 0))
-190 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
-203 52 d.update(e)
-204 53 show("update", d)
-206 54 del d[K(7)]
-209 55 show("del", d)
-211 56 show("popitem", d.popitem())
-213 57 try:
-215 58 del {}[K(3)]
-l 214 221
-223 60 show("del of an empty dict", repr(err))
-l 222 226
-228 61 s = {K(1), K(5), K(9)}
-237 62 t = {K(9), K(2), K(1)}
-246 63 show("isdisjoint", s.isdisjoint(t))
-249 64 show("s == s", s == s)
-252 65 show("s != s", s != s)
-255 66 print({P(i, i) for i in range(9)})
-f 102 273 36 main
-276 0 
-282 28 LOG = []
-284 69 main()
-f 277 285 1 <module>
-289 0 
+60 20 LOG.append(self.x)
+64 21 return self.x % 4
+f 52 67 19 __hash__
+70 23 def __eq__(self, other):
+81 24 LOG.append((self.x, other.x))
+89 25 return self.x == other.x
+f 71 94 23 __eq__
+97 31 def show(what, value):
+103 32 print(what, value, LOG)
+105 33 LOG.clear()
+f 98 106 31 show
+109 36 def main():
+123 37 a = {1: 2, "x": 3}
+142 38 b = {3: 4, 1: 5}
+146 39 print(a | b, b | a, a, b, a | a)
+151 40 try:
+153 41 print(a | 3)
+l 152 155
+157 43 print(err)
+l 156 159
+161 44 d = {K(1): 1, K(5): 5, K(2): 2}
+172 45 e = {K(5): 6, K(7): 7}
+179 46 show("made", d)
+181 47 show("|", d | e)
+184 48 show("pop", d.pop(K(5)))
+190 49 show("pop default", d.pop(K(9), None))
+197 50 show("setdefault", d.setdefault(K(6), 0))
+204 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
+217 52 d.update(e)
+218 53 show("update", d)
+220 54 del d[K(7)]
+223 55 show("del", d)
+225 56 show("popitem", d.popitem())
+227 57 try:
+229 58 del {}[K(3)]
+l 228 235
+237 60 show("del of an empty dict", repr(err))
+l 236 240
+242 61 s = {K(1), K(5), K(9)}
+251 62 t = {K(9), K(2), K(1)}
+260 63 show("isdisjoint", s.isdisjoint(t))
+263 64 show("s == s", s == s)
+266 65 show("s != s", s != s)
+269 66 print({P(i, i) for i in range(9)})
+f 110 287 36 main
+290 0 
+296 28 LOG = []
+298 69 main()
+f 291 299 1 <module>
+303 0 

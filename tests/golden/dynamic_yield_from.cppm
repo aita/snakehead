@@ -81,13 +81,15 @@ struct gen final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     static inline constinit const py::dyn::Site site_append_1{"append"};
     static inline constinit const py::dyn::Site site_append_2{"append"};
+    static inline constinit const py::dyn::Site site_append_3{"append"};
     Any got;
     Any sent_1;
     KeyError* e = nullptr;
     Any tmp_1;
     Any tmp_2;
     Int tmp_3;
-    str tmp_5;
+    Any tmp_5;
+    str tmp_6;
     Int tmp_4;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

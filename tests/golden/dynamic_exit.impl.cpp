@@ -143,30 +143,32 @@ Any Keep::exit_(Any t, Any v, Any tb)
     SNK_DEF("__exit__", 135, Any);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+            SNK_ROOTS(this, t, v, (Any) tmp_1, (Any) value_1, (Any) tmp_4);
     // L136: self.seen.append((t.__name__ if t else None, v))
-    Any snk_u = this->seen;  SNK_ROOTS(t, v, snk_u, (Any) value_1, (Any) snk_u_1, (Any) tmp_3);
-    bool tmp_1 = py::dyn::truth(t);  SNK_CHECK_GC(136);
+    Any tmp_1 = py::dyn::method_there(site_append_1, this->seen);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(136);
+    bool tmp_2 = py::dyn::truth(t);  SNK_CHECK(136);
     Any value_1;  SNK_KEEP(value_1);
-    if (tmp_1) {
-        Any tmp_2 = py::dyn::getattr(site_name_1, t);  SNK_CHECK(136);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+    if (tmp_2) {
+        Any tmp_3 = py::dyn::getattr(site_name_1, t);  SNK_CHECK(136);
+        value_1 = tmp_3;  SNK_KEEP(value_1);
     } else {
         value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
     }
             SNK_DROP(t);
-    Any snk_u_1 = py::box(std::pair<Any, Any>{value_1, v});
-            SNK_KEEP(snk_u_1); SNK_DROP(value_1); SNK_GC();
-    py::dyn::callmethod(site_append_1, snk_u, {snk_u_1});  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(136);
+    py::dyn::callmethod(site_append_2, tmp_1, {py::box(std::pair<Any, Any>{value_1, v})});
+            SNK_DROP(tmp_1, value_1); SNK_CHECK_GC(136);
     if (v.is_none()) {
         // L138: raise RuntimeError("from exit")
         SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("from exit"))), 138);
     }
             SNK_DROP(v); SNK_GC();
     // L139: return [0] * 3
-    Any tmp_3 = py::dyn::box_copy(list<Int>{0} * 3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(139);
-    return tmp_3;
+    Any tmp_4 = py::dyn::box_copy(list<Int>{0} * 3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(139);
+    return tmp_4;
 }
 
 gen::gen(W* m) : m(m) {}

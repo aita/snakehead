@@ -52,12 +52,15 @@ SNK_SMALL Any call(Any o, Any n)
 {
     SNK_DEF("call", 20, Any);
 
-    static constinit const py::dyn::Site site_last_1{"last"};  SNK_ROOTS(o, n, (Any) tmp_1);
+    static constinit const py::dyn::Site site_last_1{"last"};
+    static constinit const py::dyn::Site site_last_2{"last"};
+            SNK_ROOTS(n, (Any) tmp_1, (Any) tmp_2);
     // L21: return o.last(n + 1)
-    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(21);
-    Any tmp_2 = py::dyn::is_exactly_plainly<D>(o) ? py::dyn::as_a<D>(o)->last(tmp_1)
-            : py::dyn::callmethod(site_last_1, o, {tmp_1});  SNK_KEEP(tmp_1); SNK_CHECK(21);
-    return tmp_2;
+    Any tmp_1 = py::dyn::method_there(site_last_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    Any tmp_2 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_DROP(n); SNK_CHECK_GC(21);
+    Any tmp_3 = py::dyn::is_exactly_plainly<D>(tmp_1) ? py::dyn::as_a<D>(tmp_1)->last(tmp_2)
+            : py::dyn::callmethod(site_last_2, tmp_1, {tmp_2});  SNK_KEEP(tmp_2); SNK_CHECK(21);
+    return tmp_3;
 }
 
 Any lambda_closure_0::operator()()
