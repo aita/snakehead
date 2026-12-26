@@ -863,10 +863,7 @@ void main()
 
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     // L65: a = bytearray(range(20))
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 20; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 20, 1);  SNK_KEEP(comp); SNK_GC();
     bytearray a = bytearray::of_ints(comp);  SNK_KEEP(a); SNK_DROP(comp); SNK_CHECK_GC(65);
     // L66: reads(memoryview(a))
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =

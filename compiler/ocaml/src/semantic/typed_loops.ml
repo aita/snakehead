@@ -437,8 +437,9 @@ let copy fn ~sure ~nested (loop : A.stmt) : A.stmt option =
     let starts = List.filter_map (fun n ->
         if not (renamed n) then None
         else Some { A.s = A.AnnAssign (name (own n), hint (kind_at n), Some (if coming n then name n else first (kind_at n)), true); sloc = at loop.sloc }) typed in
-    let ends = List.filter_map (fun n ->
-        if renamed n && coming n && assigned n && (nested || fn.outside loop n) then Some (give n) else None) typed in
+    (* (each, also one that is read nowhere after the loop: Opt.Bounds may stop the copy before its end, and what is left
+       is the loop itself, which goes on from these) *)
+    let ends = List.filter_map (fun n -> if renamed n && coming n && assigned n then Some (give n) else None) typed in
     let tests = List.filter_map (fun n ->
         if not (coming n) then None
         else

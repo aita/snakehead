@@ -913,14 +913,14 @@ l 828 830
 f 628 853 40 writes
 856 64 def main() -> None:
 866 65 a = bytearray(range(20))
-872 66 reads(memoryview(a))
-879 67 reads(memoryview(bytes(a)))
-886 68 reads(memoryview(b"xx" + bytes(a))[2:])
-896 69 writes(a)
-f 857 897 64 main
-900 1 """struct over a memoryview: read and written in place, a part and a cast view too."""
-905 2 import struct
-908 5 PAIR = struct.Struct("<IH")
-915 72 main()
-f 901 916 1 <module>
-920 1 """struct over a memoryview: read and written in place, a part and a cast view too."""
+869 66 reads(memoryview(a))
+876 67 reads(memoryview(bytes(a)))
+883 68 reads(memoryview(b"xx" + bytes(a))[2:])
+893 69 writes(a)
+f 857 894 64 main
+897 1 """struct over a memoryview: read and written in place, a part and a cast view too."""
+902 2 import struct
+905 5 PAIR = struct.Struct("<IH")
+912 72 main()
+f 898 913 1 <module>
+917 1 """struct over a memoryview: read and written in place, a part and a cast view too."""

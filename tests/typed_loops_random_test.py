@@ -59,7 +59,7 @@ def run(k, f, data, buf, *args):
         print(k, type(e).__name__, e if TEXTS else "", list(buf))
 """
 
-NAMES = ["a", "b", "c", "d", "g"]
+NAMES = ["a", "b", "c", "d", "boolop"]   # (the last: what the compiler calls a temporary of `or`, too)
 VALUES = [
     "0",
     "1",
@@ -140,6 +140,8 @@ class Function:
             return f"({self.expr(known, depth - 1)} if {self.test(known)} else {self.expr(known, depth - 1)})"
         if p < 0.45:
             return f"int({self.expr(known, depth - 1)})"
+        if p < 0.48:
+            return f"({self.expr(known, depth - 1)} {r.choice(['or', 'and'])} {self.expr(known, depth - 1)})"
         op = r.choice(
             ["+", "-", "*", "+", "-", "*", "&", "^", ">>", "//", "%"]
             + (["/"] if r.random() < 0.2 else [])
@@ -287,6 +289,9 @@ class Function:
             if x in self.params
             or re.search(rf"(?m)^ *(\w, )?{x}(, \w)? = |^ *for {x} in", body)
         ]
+        # (often of some names alone: a name that nothing reads after the loop is the loop's own, whichever copy ends it)
+        if r.random() < 0.5:
+            bound = [x for x in bound if r.random() < 0.3]
         add("    r = []")
         for x in bound:
             self.lines += [

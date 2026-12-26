@@ -606,24 +606,24 @@ f 622 745 55 stores
 f 748 754 92 <lambda>
 757 85 def equal() -> None:
 800 86 a = bytearray(range(250, 256)) + bytearray(10)
-808 87 i = memoryview(a).cast("I")
-816 88 one = memoryview(b"\x01\0\0\0").cast("I")
-825 89 print(i == i, i == a, a == i, i == memoryview(a).cast("i"), memoryview(a).cast("b") == memoryview(a), i == memoryview(bytes(a)).cast("I"))
-861 90 print(one == memoryview(b"\x01"), one == b"\x01", one == b"\x01\0\0\0", one != b"\x01")
-878 91 print(hash(memoryview(b"ab").cast("b")) == hash(b"ab"))
-888 92 error("hash", lambda: hash(one))
-891 93 print(bytes(i) == a, bytearray(i) == a, a.find(i[1:2]), int.from_bytes(i[1:2], "little") == i[1])
-f 758 907 85 equal
-910 96 def main() -> None:
-928 97 a = bytearray(range(1, 17))
-934 98 kinds(memoryview(a))
-941 99 kinds(memoryview(bytes(range(240, 256))))
-953 100 parts(memoryview(a))
-960 101 errors(memoryview(a))
-966 102 stores(a)
-967 103 equal()
-f 911 968 96 main
-971 2 """memoryview.cast(): a view's bytes as ints of a size, and back."""
-977 106 main()
-f 972 978 1 <module>
-982 2 """memoryview.cast(): a view's bytes as ints of a size, and back."""
+805 87 i = memoryview(a).cast("I")
+813 88 one = memoryview(b"\x01\0\0\0").cast("I")
+822 89 print(i == i, i == a, a == i, i == memoryview(a).cast("i"), memoryview(a).cast("b") == memoryview(a), i == memoryview(bytes(a)).cast("I"))
+858 90 print(one == memoryview(b"\x01"), one == b"\x01", one == b"\x01\0\0\0", one != b"\x01")
+875 91 print(hash(memoryview(b"ab").cast("b")) == hash(b"ab"))
+885 92 error("hash", lambda: hash(one))
+888 93 print(bytes(i) == a, bytearray(i) == a, a.find(i[1:2]), int.from_bytes(i[1:2], "little") == i[1])
+f 758 904 85 equal
+907 96 def main() -> None:
+925 97 a = bytearray(range(1, 17))
+928 98 kinds(memoryview(a))
+935 99 kinds(memoryview(bytes(range(240, 256))))
+944 100 parts(memoryview(a))
+951 101 errors(memoryview(a))
+957 102 stores(a)
+958 103 equal()
+f 908 959 96 main
+962 2 """memoryview.cast(): a view's bytes as ints of a size, and back."""
+968 106 main()
+f 963 969 1 <module>
+973 2 """memoryview.cast(): a view's bytes as ints of a size, and back."""

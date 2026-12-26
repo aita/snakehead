@@ -4777,13 +4777,17 @@ and star_held fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list) =
 (* add = xs.append, a statement of a function's own body, where [xs] is a list, a dict, a set or a text and every other use
    of [add] is a call after it: the object is held, and each call is of its method. (Its methods cannot be replaced.)
    A statement that holds the object, for that one *)
-and bound_method fs (st : A.stmt) = match st.s with
+and bound_method fs (st : A.stmt) =
+  let built_in_name = function
+    | TList _ -> "list" | TDict _ -> "dict" | TSet _ -> "set" | TByteArray -> "bytearray" | TStr -> "str" | TBytes -> "bytes" | _ -> "" in
+  match st.s with
   | A.Assign ([ { desc = A.Name n; loc } ], { desc = A.Attribute (o, attr); _ })
     when types_looked_for () && Whose.is_built_in attr && not (String.starts_with ~prefix:"__" attr) && fs.comp_state = None
          && List.memq st fs.body_ast && not (match !top_scope with Some t -> t == fs | None -> false)
          && not (List.mem n fs.param_names || Hashtbl.mem fs.cells n) && called_only n st fs.body_ast ->
     (match (try Anys.tried (fun () -> Anys.unreached (fun () -> (as_bound (check_expr fs o)).ty)) with Syntax.Diag.Error _ -> TAny) with
-     | TList _ | TDict _ | TSet _ | TByteArray | TStr | TBytes ->
+     (* (an attribute that the type has not is an AttributeError here, whether or not [add] is ever called) *)
+     | (TList _ | TDict _ | TSet _ | TByteArray | TStr | TBytes) as t when List.mem attr (Unchecked.attributes (built_in_name t)) ->
        let held = "_dyn_self_" ^ n in
        fs.bound_methods <- (n, (held, attr)) :: List.remove_assoc n fs.bound_methods;
        Hashtbl.replace fs.local_names held ();

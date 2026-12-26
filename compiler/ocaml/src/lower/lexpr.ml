@@ -200,6 +200,26 @@ type ik =
               operand of such arithmetic, never a value lexpr_k gives *)
   | KNone  (** not an int *)
 
+(* list(range(a, b, k)), checked as a comprehension whose loop appends its own variable: the body with one call of the
+   runtime in the loop's place, snakehead::dyn::range_list where dynamic code tests first that a list can hold them
+   (Check.range_room: the bounds held, then the test) *)
+let listed_range (b : stmt list) (into : var) : stmt list option =
+  let listed ~fails name a k z =
+    Semantic.Builtin_facts.(call_rt (runtime ~fails ~allocates:(Some "allocates a list") (CFunc name)) into.vty a.loc [ a; z; mk (Int k) TInt a.loc ]) in
+  let loop (made : stmt) (s : stmt) = match made.s, s.s with
+    | Assign (c, { e = ListLit []; _ }), ForRange (v, a, z, k, [ { s = ExprStmt { e = Call (Builtin { bk = Append; _ }, [ { e = Local c'; _ }; { e = Local v'; _ } ], _); _ }; _ } ])
+      when c == into && c' == c && v' == v && c.vty = TList TInt && v.vty = TInt && not (c.boxed || v.boxed) -> Some (a, z, k)
+    | _ -> None in
+  match b with
+  | [ made; s ] ->
+    Option.map (fun (a, z, k) -> [ { made with s = Assign (into, listed ~fails:false "snakehead::range_list" a k z) } ]) (loop made s)
+  | [ made; { s = Assign (p, a); _ }; { s = Assign (q, z); _ }; { s = If _; _ }; s ] ->
+    (match loop made s with
+     | Some ({ e = Local p'; loc; _ }, { e = Local q'; _ }, k) when p' == p && q' == q && p.vname = Semantic.Context.Hidden.part "range_start" loc ->
+       Some [ { made with s = Assign (into, listed ~fails:true "snakehead::dyn::range_list" a k z) } ]
+     | _ -> None)
+  | _ -> None
+
 let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> KNone
 
 (* ... of a field read: a std::int64_t where every value stored in it is proven to be a small int (Semantic.Field_ranges) *)
@@ -1405,6 +1425,8 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let pre, c, k = lexpr_shape fx sx ~text ~raw:true e in
     let t = fresh_temp fx "part" in
     (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq c)) ], C.Id t, k)
+  | Comp (b, v) when listed_range b v <> None ->
+    lexpr_k fx sx ~text { e with e = Comp (Option.get (listed_range b v), v) }
   | Comp (b, v) ->
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)

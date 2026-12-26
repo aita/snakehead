@@ -1289,6 +1289,9 @@ private:
 template <bool Up>
 SNAKEHEAD_INLINE void trace(Tracer& t, const RangeLoop<Up>& r) { r.trace_words(t); }
 
+// list(range(from, to, step))
+list<Int> range_list(Int from, Int to, std::int64_t step);
+
 // The end of a range() loop whose 64-bit counter range_bounds cut at the edge: the next value
 // passes 64 bits (OverflowError, left pending); false (the loop ends) where it was not cut. A break leaves the
 // loop without it.

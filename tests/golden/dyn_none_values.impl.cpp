@@ -17,7 +17,7 @@ import _dyn_builtins;
 namespace snk::dyn_none_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::NotImplementedError, py::list, py::str;
+using py::Any, py::Int, py::NotImplementedError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_none_values.py";
 
@@ -114,41 +114,38 @@ Any T::go(Any xs)
     SNK_DEF("go", 27, Any);
 
     Any x;
-            SNK_ROOTS(this, xs, x, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1,
-                    (Any) part_none_2, (Any) shorter_value_4, (Any) part_none_3,
-                    (Any) shorter_value_5, (Any) name, (Any) names, (Any) kinds, (Any) given,
-                    (Any) defaults, (Any) tmp_4, (Any) _super_args_31_76, (Any) tmp_5,
+            SNK_ROOTS(this, xs, x, (py::dyn::Loop) loop_1, (Any) part_none_2, (Any) shorter_value_4,
+                    (Any) part_none_3, (Any) shorter_value_5, (Any) name, (Any) names, (Any) kinds,
+                    (Any) given, (Any) defaults, (Any) tmp_3, (Any) _super_args_31_76, (Any) tmp_4,
                     (Any) part_none_4, (Any) name_1, (Any) names_1, (Any) kinds_1, (Any) given_1,
-                    (Any) defaults_1, (Any) tmp_6, (Any) _super_args_31_97, (Any) tmp_7,
+                    (Any) defaults_1, (Any) tmp_5, (Any) _super_args_31_97, (Any) tmp_6,
                     (Any) part_none_5);
     // L28: for x in xs:
     //          if self.verify(super().bench()) or self.verify(self.bench()):
     //              return 1
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {xs}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(28);
+    py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(28);
+    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(28);
         // L29: if self.verify(super().bench()) or self.verify(self.bench()):
         //          return 1
         S::bench();  SNK_CHECK(29);
         Any part_none = Any();
         verify(part_none);  SNK_CHECK(29);
         Any shorter_value = Any();
-        bool tmp_2 = py::dyn::truth(shorter_value);  SNK_CHECK(29);
-        bool or_1 = tmp_2;
+        bool tmp_1 = py::dyn::truth(shorter_value);  SNK_CHECK(29);
+        bool or_1 = tmp_1;
         if (!or_1) {
             bench();  SNK_CHECK(29);
             Any shorter_value_2 = Any();
             verify(shorter_value_2);  SNK_CHECK(29);
             Any shorter_value_3 = Any();
-            bool tmp_3 = py::dyn::truth(shorter_value_3);  SNK_CHECK(29);
-            or_1 = tmp_3;
+            bool tmp_2 = py::dyn::truth(shorter_value_3);  SNK_CHECK(29);
+            or_1 = tmp_2;
         }
         if (or_1) {
             return py::box(Int(1));
         }
     }
-            SNK_KEEP(x); SNK_CHECK(28);
+            SNK_KEEP(x); SNK_CHECK_GC(28);
     // L31: return self.verify(super().bench()), self.verify(super().bench()), [super().verify(*xs),
     //         super().verify(*xs)]
     S::bench();  SNK_CHECK(31);
@@ -164,30 +161,30 @@ Any T::go(Any xs)
     Any kinds = py::box(str("n"));  SNK_KEEP(kinds); SNK_GC();
     Any given = py::box(str("0"));  SNK_KEEP(given); SNK_GC();
     Any defaults = py::box(list<Any>{Any()});  SNK_KEEP(defaults); SNK_GC();
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list*1", {xs});  SNK_KEEP(tmp_4); SNK_CHECK_GC(31);
-    Any _super_args_31_76 = ::snk::_dyn_builtins::bind_(name, names, kinds, given, defaults, tmp_4,
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*1", {xs});  SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
+    Any _super_args_31_76 = ::snk::_dyn_builtins::bind_(name, names, kinds, given, defaults, tmp_3,
             py::box(list<Any>()), py::box(str("__main__.")));
             SNK_KEEP(_super_args_31_76); SNK_CHECK_GC(31);
-    Any tmp_5 = py::dyn::getitem(_super_args_31_76, py::box(Int(0)));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(31);
-    S::verify(tmp_5);  SNK_CHECK(31);
+    Any tmp_4 = py::dyn::getitem(_super_args_31_76, py::box(Int(0)));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(31);
+    S::verify(tmp_4);  SNK_CHECK(31);
     Any part_none_4 = Any();  SNK_KEEP(part_none_4); SNK_GC();
     Any name_1 = py::box(str("S.verify"));  SNK_KEEP(name_1); SNK_GC();
     Any names_1 = py::box(list<Any>{py::box(str("r"))});  SNK_KEEP(names_1); SNK_GC();
     Any kinds_1 = py::box(str("n"));  SNK_KEEP(kinds_1); SNK_GC();
     Any given_1 = py::box(str("0"));  SNK_KEEP(given_1); SNK_GC();
     Any defaults_1 = py::box(list<Any>{Any()});  SNK_KEEP(defaults_1); SNK_GC();
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*1", {xs});
-            SNK_KEEP(tmp_6);
-            SNK_DROP(_super_args_31_76, defaults, generator_1, given, kinds, name, names);
-            SNK_DROP(part_none_2, part_none_3, tmp_1, tmp_4, tmp_5, x, xs); SNK_CHECK_GC(31);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*1", {xs});
+            SNK_KEEP(tmp_5);
+            SNK_DROP(_super_args_31_76, defaults, given, kinds, loop_1, name, names, part_none_2);
+            SNK_DROP(part_none_3, tmp_3, tmp_4, x, xs); SNK_CHECK_GC(31);
     Any _super_args_31_97 = ::snk::_dyn_builtins::bind_(name_1, names_1, kinds_1, given_1,
-            defaults_1, tmp_6, py::box(list<Any>()), py::box(str("__main__.")));
+            defaults_1, tmp_5, py::box(list<Any>()), py::box(str("__main__.")));
             SNK_KEEP(_super_args_31_97);
-            SNK_DROP(defaults_1, given_1, kinds_1, name_1, names_1, tmp_6); SNK_CHECK_GC(31);
-    Any tmp_7 = py::dyn::getitem(_super_args_31_97, py::box(Int(0)));
-            SNK_KEEP(tmp_7); SNK_DROP(_super_args_31_97); SNK_CHECK_GC(31);
-    S::verify(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(31);
+            SNK_DROP(defaults_1, given_1, kinds_1, name_1, names_1, tmp_5); SNK_CHECK_GC(31);
+    Any tmp_6 = py::dyn::getitem(_super_args_31_97, py::box(Int(0)));
+            SNK_KEEP(tmp_6); SNK_DROP(_super_args_31_97); SNK_CHECK_GC(31);
+    S::verify(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(31);
     Any part_none_5 = Any();  SNK_KEEP(part_none_5); SNK_GC();
     return py::box(std::tuple<Any, Any, Any>{shorter_value_4, shorter_value_5,
             py::box(list<Any>{part_none_4, part_none_5})});

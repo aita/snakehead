@@ -228,23 +228,23 @@ l 348 349
 365 54 for i in range(10):
 368 55 e[i % 3] += 1
 377 56 print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
-396 57 e.clear()
-398 58 print(e, e.setdefault(5, 6), e)
-400 59 try:
-401 60 e.pop(1234)
-l 401 402
-403 62 print("KeyError", err)
-l 403 404
-405 63 try:
-409 64 for k2 in e:
-412 65 e[k2 + 1] = 0
-l 411 415
-l 416 417
-l 406 418
-420 67 print(err2)
-l 419 422
-f 59 423 11 main
-426 3 import collections
-430 70 main()
-f 427 431 1 <module>
-435 3 import collections
+393 57 e.clear()
+395 58 print(e, e.setdefault(5, 6), e)
+397 59 try:
+398 60 e.pop(1234)
+l 398 399
+400 62 print("KeyError", err)
+l 400 401
+402 63 try:
+406 64 for k2 in e:
+409 65 e[k2 + 1] = 0
+l 408 412
+l 413 414
+l 403 415
+417 67 print(err2)
+l 416 419
+f 59 420 11 main
+423 3 import collections
+427 70 main()
+f 424 428 1 <module>
+432 3 import collections

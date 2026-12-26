@@ -4337,68 +4337,68 @@ f 40 214 11 written
 217 28 def read(path: str, a: bytearray) -> None:
 248 29 v = memoryview(a)
 254 30 Path(path).write_bytes(bytes(range(100, 130)))
-276 31 with open(path, "rb") as f:
-289 32 print(f.readinto(v[1:5]), a.hex())
-298 33 print(f.readinto(v.cast("I")), a.hex())
-306 34 print(f.readinto(v[2:2]), f.readinto1(v[:3]), a.hex())
-321 35 f.seek(-3, 2)
-323 36 print(f.readinto(v), a.hex())
-326 37 try:
-328 38 f.readinto(v.toreadonly())
-l 327 335
-337 40 print(e)
-l 336 339
-l 285 340
-343 41 with open(path, "rb", buffering=0) as raw:
-354 42 print(raw.readinto(v[:6]), a.hex())
-l 351 362
-363 43 big = bytearray(20_000)
-365 44 Path(path).write_bytes(bytes(i % 251 for i in range(20_000)))
-379 45 whole = memoryview(big)
-389 46 with open(path, "rb") as f:
-402 47 at = 0
-406 48 while n := f.readinto(whole[at : at + 7_000]):
-417 49 at += n
-l 399 419
-421 50 print(at, zlib.crc32(whole), zlib.crc32(big) == zlib.crc32(bytes(big)))
-f 218 427 28 read
-430 53 def in_memory(a: bytearray) -> None:
-441 54 v = memoryview(a)
-446 55 b = io.BytesIO()
-449 56 print(b.write(v[1:3]), b.write(a), b.getvalue().hex())
-457 57 b.seek(1)
-459 58 print(b.readinto(v[4:]), a.hex())
-467 59 v.release()
-468 60 for k in range(2):
-471 61 try:
-473 62 print(b.write(v) if k == 0 else b.readinto(v))
-l 472 485
-487 64 print(type(e).__name__, e)
-l 486 490
-f 431 493 53 in_memory
-496 67 def others(a: bytearray) -> None:
-510 68 v = memoryview(a)
-516 69 h = hashlib.sha256(v[2:])
-521 70 h.update(a)
-523 71 print(h.hexdigest() == hashlib.sha256(bytes(a[2:]) + bytes(a)).hexdigest())
-534 72 print(binascii.hexlify(v[:4]), binascii.crc32(v) == zlib.crc32(a), zlib.decompress(memoryview(zlib.compress(v))) == a)
-f 497 555 67 others
-558 75 def main() -> None:
-572 76 with tempfile.TemporaryDirectory() as d:
-580 77 path = os.path.join(d, "x")
-586 78 written(path, bytearray(range(1, 13)))
-594 79 read(path, bytearray(12))
-l 578 596
-598 80 in_memory(bytearray(range(8)))
-606 81 others(bytearray(range(50, 80)))
-f 559 613 75 main
-616 1 """Files written from a bytearray and a memoryview, and read into a memoryview; and the other modules' data."""
-622 2 import binascii
-623 3 import hashlib
-624 5 import os
-625 6 import tempfile
-626 7 import zlib
-627 8 from pathlib import Path
-629 84 main()
-f 617 630 1 <module>
-634 1 """Files written from a bytearray and a memoryview, and read into a memoryview; and the other modules' data."""
+273 31 with open(path, "rb") as f:
+286 32 print(f.readinto(v[1:5]), a.hex())
+295 33 print(f.readinto(v.cast("I")), a.hex())
+303 34 print(f.readinto(v[2:2]), f.readinto1(v[:3]), a.hex())
+318 35 f.seek(-3, 2)
+320 36 print(f.readinto(v), a.hex())
+323 37 try:
+325 38 f.readinto(v.toreadonly())
+l 324 332
+334 40 print(e)
+l 333 336
+l 282 337
+340 41 with open(path, "rb", buffering=0) as raw:
+351 42 print(raw.readinto(v[:6]), a.hex())
+l 348 359
+360 43 big = bytearray(20_000)
+362 44 Path(path).write_bytes(bytes(i % 251 for i in range(20_000)))
+376 45 whole = memoryview(big)
+386 46 with open(path, "rb") as f:
+399 47 at = 0
+403 48 while n := f.readinto(whole[at : at + 7_000]):
+414 49 at += n
+l 396 416
+418 50 print(at, zlib.crc32(whole), zlib.crc32(big) == zlib.crc32(bytes(big)))
+f 218 424 28 read
+427 53 def in_memory(a: bytearray) -> None:
+438 54 v = memoryview(a)
+443 55 b = io.BytesIO()
+446 56 print(b.write(v[1:3]), b.write(a), b.getvalue().hex())
+454 57 b.seek(1)
+456 58 print(b.readinto(v[4:]), a.hex())
+464 59 v.release()
+465 60 for k in range(2):
+468 61 try:
+470 62 print(b.write(v) if k == 0 else b.readinto(v))
+l 469 482
+484 64 print(type(e).__name__, e)
+l 483 487
+f 428 490 53 in_memory
+493 67 def others(a: bytearray) -> None:
+507 68 v = memoryview(a)
+513 69 h = hashlib.sha256(v[2:])
+518 70 h.update(a)
+520 71 print(h.hexdigest() == hashlib.sha256(bytes(a[2:]) + bytes(a)).hexdigest())
+531 72 print(binascii.hexlify(v[:4]), binascii.crc32(v) == zlib.crc32(a), zlib.decompress(memoryview(zlib.compress(v))) == a)
+f 494 552 67 others
+555 75 def main() -> None:
+569 76 with tempfile.TemporaryDirectory() as d:
+577 77 path = os.path.join(d, "x")
+583 78 written(path, bytearray(range(1, 13)))
+588 79 read(path, bytearray(12))
+l 575 590
+592 80 in_memory(bytearray(range(8)))
+597 81 others(bytearray(range(50, 80)))
+f 556 601 75 main
+604 1 """Files written from a bytearray and a memoryview, and read into a memoryview; and the other modules' data."""
+610 2 import binascii
+611 3 import hashlib
+612 5 import os
+613 6 import tempfile
+614 7 import zlib
+615 8 from pathlib import Path
+617 84 main()
+f 605 618 1 <module>
+622 1 """Files written from a bytearray and a memoryview, and read into a memoryview; and the other modules' data."""

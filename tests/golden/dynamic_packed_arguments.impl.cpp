@@ -16,7 +16,7 @@ import _dyn_builtins;
 namespace snk::dynamic_packed_arguments {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_packed_arguments.py";
 
@@ -68,8 +68,8 @@ Any named(Any first, tuple_of<Any> _dyn_rest, Any sep, dict<str, Any> _dyn_more)
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS(first, _dyn_rest, sep, _dyn_more, (Any) rest, (Any) more, (Any) tmp_1,
                     (str) tmp_2, (list<str>) tmp_3, (list<str>) comp, (Any) r,
-                    (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9, (str) tmp_10, (Any) tmp_11);
+                    (py::dyn::Loop) loop_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
+                    (str) tmp_9, (Any) tmp_10);
 
     Any rest = py::box(_dyn_rest);  SNK_KEEP(rest); SNK_GC();
 
@@ -81,26 +81,23 @@ Any named(Any first, tuple_of<Any> _dyn_rest, Any sep, dict<str, Any> _dyn_more)
     list<str> tmp_3 = list<str>{tmp_2};  SNK_KEEP(tmp_3);
     list<str> comp;  SNK_KEEP(comp);
     Any r;  SNK_KEEP(r);
-    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {rest}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(11);
-    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
-    while (generator_1->next(r)) {  SNK_KEEP(r); SNK_GC_POLL(11);
-        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));  SNK_CHECK(11);
-        comp.append(tmp_5);
+    py::dyn::Loop loop_1 = py::dyn::loop(rest);  SNK_KEEP(loop_1); SNK_CHECK_GC(11);
+    while (loop_1.next(r)) {  SNK_KEEP(r); SNK_GC_POLL(11);
+        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));  SNK_CHECK(11);
+        comp.append(tmp_4);
     }
-            SNK_KEEP(r); SNK_CHECK(11);
-    Any tmp_6 = py::dyn::box_copy(tmp_3 + comp);  SNK_KEEP(tmp_6); SNK_CHECK_GC(11);
-    Any tmp_7 = py::dyn::callmethod(site_join_2, tmp_1, {tmp_6});  SNK_KEEP(tmp_7); SNK_CHECK(11);
-    Any tmp_8 = py::dyn::callmethod(site_items_1, more, {});  SNK_KEEP(tmp_8); SNK_CHECK(11);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_8});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(11);
-    str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_9}));
-            SNK_KEEP(tmp_10);
-            SNK_DROP(_dyn_more, _dyn_rest, first, generator_1, more, rest, sep, comp);
-            SNK_DROP(r, tmp_1, tmp_2, tmp_3, tmp_4, tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(11);
-    Any tmp_11 = py::dyn::add(tmp_7, py::box(tmp_10));
-            SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_7); SNK_CHECK_GC(11);
-    return tmp_11;
+            SNK_KEEP(r); SNK_CHECK_GC(11);
+    Any tmp_5 = py::dyn::box_copy(tmp_3 + comp);  SNK_KEEP(tmp_5); SNK_CHECK_GC(11);
+    Any tmp_6 = py::dyn::callmethod(site_join_2, tmp_1, {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK(11);
+    Any tmp_7 = py::dyn::callmethod(site_items_1, more, {});  SNK_KEEP(tmp_7); SNK_CHECK(11);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_7});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(11);
+    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_8}));
+            SNK_KEEP(tmp_9); SNK_DROP(_dyn_more, _dyn_rest, first, loop_1, more, rest, sep, comp);
+            SNK_DROP(r, tmp_1, tmp_2, tmp_3, tmp_5, tmp_7, tmp_8); SNK_CHECK_GC(11);
+    Any tmp_10 = py::dyn::add(tmp_6, py::box(tmp_9));
+            SNK_KEEP(tmp_10); SNK_DROP(tmp_6, tmp_9); SNK_CHECK_GC(11);
+    return tmp_10;
 }
 
 // L14: def total(n, *xs: int) -> int:

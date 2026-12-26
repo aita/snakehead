@@ -69,7 +69,7 @@ f 282 357 79 annotated
 428 73 s[0] = (0, 0)
 430 74 s.append(None)
 433 75 for x in s:
-440 76 print(x)
-446 85 print(annotated(2))
-f 361 448 1 <module>
-452 0 
+438 76 print(x)
+444 85 print(annotated(2))
+f 361 446 1 <module>
+450 0 
