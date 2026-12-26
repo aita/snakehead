@@ -279,12 +279,12 @@ let protocol_bindings (p : program) =
     match x.e with
     | Call (Ctor (i, _), _, _) -> (
       match ((generic_of i).ckind, i.targs) with
-      | CKErased proto, [ t ] -> bindings := (generic_of proto, t) :: !bindings
+      | CKErased proto, [ t ] -> bindings := (generic_of proto, t, x.loc) :: !bindings
       | _ -> ())
     | Call (Generic (f, tys), _, _) ->
       List.iteri (fun n (tp : Syntax.Ast.type_param) ->
           match (Hashtbl.find_opt protocol_tvars tp.tname, List.nth_opt tys n) with
-          | Some proto, Some t -> bindings := (generic_of proto, t) :: !bindings
+          | Some proto, Some t -> bindings := (generic_of proto, t, x.loc) :: !bindings
           | _ -> ()) f.fast.type_params
     | _ -> () in
   each_expr p expr;
@@ -294,6 +294,14 @@ let protocol_bindings (p : program) =
     | None, TClass k when not k.value -> bit_field k name <> None   (* a class default too: a write records it *)
     | _ -> false in
   let changed = ref true in
+  List.iter (fun ((proto : cls), t, (loc : Syntax.Ast.loc)) ->
+      List.iter (fun (pm : meth) ->
+          match t with
+          | TClass k when is_property pm && protocol_of t = None && not k.value && find_method k pm.mname = None && bit_field k pm.mname <> None ->
+            Syntax.Diag.error loc "%s's attribute %s, which may not be set, as the property of the Protocol %s is not supported yet: set it on every path of __init__"
+              k.cname pm.mname proto.cname
+          | _ -> ()) proto.methods) !bindings;
+  let bindings = ref (List.map (fun (p, t, _) -> (p, t)) !bindings) in
   while !changed do
     changed := false;
     List.iter (fun (proto, t) ->

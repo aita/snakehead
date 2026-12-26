@@ -9,6 +9,7 @@
 // default_factory assigned again, the classes compared with one another, + and - of a Counter.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -58,7 +59,7 @@ struct M : Object {
     py::member<::snk::collections::deque<M*>> q{};
     py::member<::snk::collections::defaultdict<str, M*>> d{};
     py::member<::snk::collections::OrderedDict<str, M*>> o{};
-    Int which{};
+    std::int64_t which{};
 
     // L15: def __init__(self) -> None:
     SNK_SMALL void init_();

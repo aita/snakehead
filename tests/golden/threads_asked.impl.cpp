@@ -46,7 +46,7 @@ SNK_SMALL void Box::init_()
     py::store(this, this->table, py::stored<dict<Int, Int>>(this, dict<Int, Int>()));  SNK_GC();
     py::store(this, this->cells, py::stored<dict<Int, Cell*>>(this, dict<Int, Cell*>()));  SNK_GC();
     py::store(this->stop, false);
-    py::store(this, this->count, 0);
+    py::store(this->count, 0);
     py::store(this, this->began, py::init_rooted(py::make<::snk::threading::Event>()));  SNK_GC();
 }
 
@@ -299,7 +299,7 @@ void shorten(Box* box)
         for (std::int64_t _ = 0; _ < 60; _++) {  SNK_GC();
             xs.append(7, py::Asked{xs_own_2});
         }
-        py::store(box, box->count, py::stored<Int>(box, py::load(box->count) + 1));
+        py::store(box->count, py::counted(py::load(box->count), 1, "Box.count"));
         py::load(box->began)->set();  SNK_CHECK(90);
     }
 }

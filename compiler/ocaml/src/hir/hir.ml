@@ -1146,11 +1146,30 @@ let rec classes_in_ty acc = function
    Each bridge with its method. Lifetime: one run of the checker. *)
 let bridges : (meth * meth) list ref = ref []
 
-let rec plain_method c name =
+(* Whether the member [n] that [c] has from the class [o] is a standard module's own: [o] says so, or a class between them whose
+   namesake in CPython lacks what those beside it have (GzipFile has no _fp, LZMAFile has) *)
+let rec ours_at (c : cls) (o : cls) n =
+  let c = generic_of c and o = generic_of o in
+  !Syntax.Own_member.is_ours c.cmod c.cname n || (c != o && match c.base with Some b -> ours_at b o n | None -> false)
+
+(* What [find] gives for a member's name of the class [c]. A name of the program's own (Syntax.Own_member) that no class of the chain
+   has may be written so for another class's sake: then the member of the name as written, but not a standard module's own *)
+let member_of owner find (c : cls) name =
+  let ours x n = ours_at c (owner x) n in
+  match find c name with
+  | None when Syntax.Own_member.is_own name ->
+    let n = Syntax.Own_member.unmarked name in
+    (match find c n with
+     | Some x when not (ours x n) -> Some x
+     | _ -> None)
+  | x -> x
+
+let rec plain_method_ c name =
   let c = generic_of c in
   match List.find_opt (fun m -> m.mname = name) c.methods with
   | Some m -> Some m
-  | None -> ( match c.base with Some b -> plain_method b name | None -> None)
+  | None -> ( match c.base with Some b -> plain_method_ b name | None -> None)
+let plain_method c name = member_of (fun m -> m.mcls) plain_method_ c name
 
 (* The method [name] an object of a [c] has: of a bridge, the method behind it, or what a class at
    or above [c] overrides that with *)
@@ -1177,11 +1196,23 @@ let rec ty_match a b =
   | TClass c, TClass d -> generic_of c == generic_of d && (c.targs = [] || d.targs = [] || List.for_all2 ty_match c.targs d.targs)
   | _ -> equal_ty a b
 
-let rec find_field c name =
+let rec field_and_owner c name =
   let c = generic_of c in
   match List.find_opt (fun f -> f.fname = name) c.fields with
-  | Some f -> Some f
-  | None -> ( match c.base with Some b -> find_field b name | None -> None)
+  | Some f -> Some (c, f)
+  | None -> ( match c.base with Some b -> field_and_owner b name | None -> None)
+let find_field c name = Option.map snd (member_of fst field_and_owner c name)
+
+(* Whether the member that [c] has by the name [n] is a standard module's own *)
+let has_ours c n =
+  match field_and_owner c n with
+  | Some (o, _) -> ours_at c o n
+  | None -> (match plain_method_ c n with Some m -> ours_at c m.mcls n | None -> false)
+
+(* Whether the program has a member of its own at or above [c] by the name [n] of a standard module's private one *)
+let own_beside c n =
+  let n = n ^ Syntax.Own_member.mark in
+  field_and_owner c n <> None || plain_method_ c n <> None
 
 (* A ClassVar of [c] or of a class above it. *)
 let rec find_classvar c name =
@@ -1516,15 +1547,17 @@ let lambda_default = "_dyn_default_"
    method (Class.m) or the closure whose body holds each, then ".<locals>." and its own name
    (<lambda> for a lambda). *)
 let closure_qualnames (m : module_) : (func * string) list =
-  let own (f : func) = if f.name = "lambda" then "<lambda>" else f.name in
+  (* (a decorated function by its own name: Syntax.Decorate) *)
+  let written name (l : Syntax.Ast.loc) = Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files m.mod_name) name l.line) ~default:name in
+  let own (f : func) = if f.name = "lambda" then "<lambda>" else written f.name f.floc_ in
   let holds body (c : func) =
     List.exists (exists_stmt (fun s ->
         List.exists (exists_expr (fun (x : expr) -> match x.e with Closure g -> g == c | _ -> false)) (stmt_exprs s))) body in
   let inner = List.map fst m.closures @ List.map fst m.method_closures in
   let outers =
     List.concat_map (function
-        | IFunc f -> [ (f.body, fun () -> f.name) ]
-        | IClass k -> List.map (fun (me : meth) -> (me.mbody, fun () -> k.cname ^ "." ^ me.mname)) k.methods
+        | IFunc f -> [ (f.body, fun () -> written f.name f.floc_) ]
+        | IClass k -> List.map (fun (me : meth) -> (me.mbody, fun () -> k.cname ^ "." ^ written me.mname me.mloc)) k.methods
         | _ -> []) m.items in
   let memo = ref [] in
   let rec qual (c : func) =
@@ -1541,7 +1574,7 @@ let closure_qualnames (m : module_) : (func * string) list =
           | None -> (
               match List.find_opt (fun (body, _) -> holds body c) outers with
               | Some (_, name) -> Some (name ())
-              | None -> Option.map (fun (o : func) -> o.name) (List.assq_opt c m.closures)) in
+              | None -> Option.map (fun (o : func) -> written o.name o.floc_) (List.assq_opt c m.closures)) in
         (* (one made at the module's top, in no function: by its name alone, or a class attribute's of dynamic code by its class) *)
         let of_class () =
           let rec attr_of (s : stmt) = match s.s with

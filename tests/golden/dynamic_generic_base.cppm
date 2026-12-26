@@ -34,7 +34,7 @@ struct A : Object {
     virtual Int v();
 
     // L9: def w(self):
-    SNK_SMALL Any w();
+    SNK_SMALL Int w();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -46,13 +46,11 @@ template <class T> Int A<T>::v()
 }
 
 // L9: def w(self):
-template <class T> SNK_SMALL Any A<T>::w()
+template <class T> SNK_SMALL Int A<T>::w()
 {
-    SNK_DEF("w", 9, Any);
+    SNK_DEF("w", 9, Int);
 
-    // L10: return self.v()
-    Int v_1 = v();
-    return py::box(v_1);
+    return v();
 }
 
 template <class T> void A<T>::trace_fields(py::Tracer&) const {}
@@ -82,7 +80,7 @@ struct C : B {
 };
 
 // L22: def f(o):
-Any f(Any o);
+Any f(B* o);
 
 // dynamic_generic_base.py's top, which the initialisation runs.
 void snk_h_top();
@@ -100,7 +98,8 @@ inline const py::dyn::Method snk_dyn_B_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<B*>(o)->B::v()); }},
     {"w", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<B*>(o)->w(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B*>(o)->w()); }},
 };
 inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 2,
         nullptr, 0, nullptr, nullptr, 0,

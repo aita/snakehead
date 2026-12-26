@@ -72,7 +72,7 @@ import snakehead;
 namespace snk::random {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::Object, py::Optional, py::bytes, py::list, py::none;
+using py::Any, py::Int, py::Iterator, py::Object, py::Optional, py::bytes, py::list, py::none;
 
 Int _range_length(Int start, Int stop, Int step);
 
@@ -89,7 +89,7 @@ struct Random : Object {
     static const py::Descriptor descriptor;
     list<std::uint32_t> _state{};
     Int _index{};
-    Optional<double> _gauss_next{};
+    Any gauss_next{};
 
     SNK_SMALL void init_(Optional<Int> x = Optional<Int>{py::nothing});
 

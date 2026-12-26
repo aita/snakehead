@@ -9,6 +9,7 @@
 //         ways).
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -29,7 +30,7 @@ export namespace snk::threads_unshared_bound {
 struct Held : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();

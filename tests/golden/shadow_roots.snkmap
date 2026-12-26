@@ -9,16 +9,16 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 55 378 prefixed_lines.append(line)
 59 379 return "".join(prefixed_lines)
 file shadow_roots.cppm shadow_roots.py
-35 39 class Resource:
-55 52 class Boom(Exception):
-67 168 class Quiet:
-81 176 class Res:
-93 181 class Mgr:
-107 200 class Named:
-125 233 class Box:
-140 21 def chunks(n: int) -> Iterator[list[str]]:
-171 33 def pairs(n: int) -> Iterator[tuple[str, list[int]]]:
-249 258 def swap() -> None:
+36 39 class Resource:
+56 52 class Boom(Exception):
+68 168 class Quiet:
+82 176 class Res:
+94 181 class Mgr:
+108 200 class Named:
+126 233 class Box:
+141 21 def chunks(n: int) -> Iterator[list[str]]:
+172 33 def pairs(n: int) -> Iterator[tuple[str, list[int]]]:
+250 258 def swap() -> None:
 file shadow_roots.impl.cpp shadow_roots.py
 34 40 def __init__(self, name: str) -> None:
 36 41 self.name = name

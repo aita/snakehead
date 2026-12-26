@@ -1,0 +1,16 @@
+snakehead-sourcemap 1
+file none_lists_hinted.cppm none_lists_hinted.py
+28 2 class D:
+file none_lists_hinted.impl.cpp none_lists_hinted.py
+27 3 def __init__(self, n: int) -> None: self.n = n
+33 4 def f(k: int) -> int:
+38 5 xs: list[D | None] = [None] * k
+40 6 ys: list[int | None] = [None for _ in range(k)]
+69 7 zs: list[str | None] = [None, None]
+70 8 ws: list[int | None] = [None] * 3
+71 9 xs[0] = D(3); ys[1] = 5; zs[0] = "a"; ws[2] = 1
+75 10 x = xs[0]
+76 11 return (x.n if x is not None else 0) + len(ys) + len(zs) + len(ws)
+f 34 78 4 f
+81 12 print(f(3))
+f 82 88 1 <module>

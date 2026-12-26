@@ -137,8 +137,8 @@ void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular
     static constinit const py::dyn::Site site_iterencode_1{"iterencode"};
     static constinit const py::dyn::Site site_iterencode_2{"iterencode"};
     static constinit const py::dyn::Site site_write_1{"write"};
-    Any iterable = py::dyn::unbound();  SNK_CHECK(130);
-    Any chunk = py::dyn::unbound();  SNK_CHECK(130);
+    Any iterable = py::dyn::unbound();
+    Any chunk = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), obj, fp, cls, indent, separators, default_, kw, iterable, chunk,
                     (Any) tmp_1, (Any) tmp_2, (Any) _dyn_chunk_188_4, (Iterator<Any>*) generator_1);
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() &&
@@ -429,11 +429,11 @@ void snk_h_top()
 
     json::decoder::snk_h_init();  SNK_CHECK(112);
     json::encoder::snk_h_init();
-    json::snk_u_ZuZuversion_Zu = py::stored_global<Any>(Any());
-    json::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
-    json::snk_u_ZuZuauthor_Zu = py::stored_global<Any>(Any());
-    json::_default_encoder = py::stored_global<Any>(Any());
-    json::_default_decoder = py::stored_global<Any>(Any());
+    json::snk_u_ZuZuversion_Zu = py::stored_global<Any>(py::dyn::unbound());
+    json::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+    json::snk_u_ZuZuauthor_Zu = py::stored_global<Any>(py::dyn::unbound());
+    json::_default_encoder = py::stored_global<Any>(py::dyn::unbound());
+    json::_default_decoder = py::stored_global<Any>(py::dyn::unbound());
 
     json::snk_u_ZuZuversion_Zu = py::stored_global<Any>(py::box(str("2.0.9")));
 

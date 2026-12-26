@@ -105,6 +105,8 @@ inline Any snk_u_Zudyncls_OuterZd_Item{};
 inline Any snk_u_Zudyncls_OuterZd_Color{};
 inline Any snk_u_Zudyncls_OuterZd_Num{};
 inline Any snk_u_Zudyncls_OuterZd_Error{};
+inline bool snk_h_set_Zudyncls_OuterZpColorZd_RED{};
+inline bool snk_h_set_Zudyncls_OuterZpNumZd_ONE{};
 
 // L34: def attempt(f):
 void attempt(fn<Any()> f);

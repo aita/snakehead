@@ -1,7 +1,7 @@
 # `--pedantic`: compile errors for code that is likely broken
 
-Status: **decided**, 2026-12-09, and the tags `untyped` and `unchecked-any` (sections 2.7 and 2.8) on 2026-12-25; a part of 0.4.
-Steps 1 to 4 are built; section 7 is the order of the steps.
+**Status: built**, steps 1 to 4 of section 7 (2026-12-26, for 0.4). Decided on 2026-12-09, and the tags `untyped` and
+`unchecked-any` (sections 2.7 and 2.8) on 2026-12-25.
 
 Snakehead's baseline is mypy `--strict` (SPEC.md 3.1). Today the compiler warns with three
 tags (`cpython-diff`, `cpython-may-diff`, `always-raises`; SPEC.md 8.1, COMPILER.md
@@ -268,6 +268,9 @@ def port(config: Any) -> int:
   with it (`functools.reduce(x, xs)`, `itertools.chain(x, x)`, `Counter(x)`).
 - **What a `defaultdict`, a `Counter` or an `OrderedDict` gives is an `Any` in dynamic code**, whatever hint the name has: `narrow(int, c["a"])`.
   **A limit:** `d: defaultdict[str, list[int]] = defaultdict(list)` says the type, and should count; dynamic code does not read it yet.
+- **A hint with no arguments** (`items: list`, dynamic code alone) is an `Any` that the program wrote, like
+  `list[Any]`: declaring it is fine and `untyped` says nothing of it; an item of it is an `Any` to test before use.
+  Where inference gives it a type (`list[int]`), there is no `Any` left to report.
 - **`typing.cast` is no way out**: it checks nothing under CPython, so a wrong one could not be found (SPEC.md 3.1). The
   message names `isinstance()` and `narrow()`.
 - **Every `Any` counts that reaches an operation**: a parameter's, a library function's (`json.loads`), an item of a

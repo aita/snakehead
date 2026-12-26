@@ -44,7 +44,7 @@ HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
 ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
-           "early.py", "early2.py", "early_late.py", *(f"across_{n}.py" for n in ACROSS))
+           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", *(f"across_{n}.py" for n in ACROSS))
 
 # (a module that does not compile, what the error says)
 NOT_COMPILED = {
@@ -241,7 +241,7 @@ class Suite:
     def __init__(self, snakehead: Path, shvm: Path, out: Path) -> None:
         self.snakehead, self.shvm, self.out = snakehead, shvm, out
         # (AddressSanitizer's own limit on the memory a process holds: an address space's would not leave it room)
-        self.env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "ASAN_OPTIONS": "hard_rss_limit_mb=1500"}
+        self.env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "SNAKEHEAD_HASH_SEED": "0", "ASAN_OPTIONS": "hard_rss_limit_mb=1500"}
         self.failures = 0
         self.compiled: list[str] | None = None   # (the options of `snakehead build`, where the programs are compiled to C++)
         self.stress = False
@@ -307,7 +307,7 @@ class Suite:
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
+        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
             w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins", *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
             g = subprocess.run([*self.program(HERE, name, project), str(images), *args], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
             if (w.returncode, w.stdout) != (g.returncode, g.stdout) or w.returncode != 0:

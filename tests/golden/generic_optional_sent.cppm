@@ -125,8 +125,8 @@ struct echo final : Generator<Optional<T>, Optional<T>, py::NoneType> {
     using py::Generator<py::Optional<T>, py::Optional<T>, py::NoneType>::sent;
     using py::Generator<py::Optional<T>, py::Optional<T>, py::NoneType>::returned;
     T first = snakehead::unset<T>();
-    Optional<T> x;
-    Optional<T> y;
+    Optional<T> x = snakehead::unset<snakehead::Optional<T>>();
+    Optional<T> y = snakehead::unset<snakehead::Optional<T>>();
 
     explicit echo(T first);
 

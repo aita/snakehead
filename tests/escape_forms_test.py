@@ -103,7 +103,7 @@ def whole(forms: list[tuple[str, str]]) -> str:
 
 
 def env(python_only: bool = True) -> dict[str, str]:
-    return {**os.environ, "PYTHONHASHSEED": "0", **({"PYTHONPATH": str(ROOT / "cpython-compat")} if python_only else {})}
+    return {**os.environ, "PYTHONHASHSEED": "0", "SNAKEHEAD_HASH_SEED": "0", **({"PYTHONPATH": str(ROOT / "cpython-compat")} if python_only else {})}
 
 
 def held(python: str, f: Path, sites: str) -> tuple[list[str], str]:

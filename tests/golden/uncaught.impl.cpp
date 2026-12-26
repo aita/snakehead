@@ -8,6 +8,7 @@
 // user exception, re-raised by a bare raise through a finally: reported at its first raise.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module uncaught;

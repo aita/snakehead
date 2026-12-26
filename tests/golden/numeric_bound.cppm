@@ -28,7 +28,7 @@ inline constexpr const char* snk_file_ = "numeric_bound.py";
 struct Sums : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int calls{};
+    std::int64_t calls{};
 
     // L43: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -42,19 +42,19 @@ inline Sums* s{};
 // L46: def add[T: Numeric](self, a: T, b: T) -> T:
 template <> inline Int Sums::add<Int>(Int a, Int b)
 {
-    this->calls += 1;
+    this->calls = py::counted(this->calls, 1, "Sums.calls");
     return a + b;
 }
 // L46: def add[T: Numeric](self, a: T, b: T) -> T:
 template <> inline double Sums::add<double>(double a, double b)
 {
-    this->calls += 1;
+    this->calls = py::counted(this->calls, 1, "Sums.calls");
     return a + b;
 }
 // L46: def add[T: Numeric](self, a: T, b: T) -> T:
 template <> inline std::int32_t Sums::add<std::int32_t>(std::int32_t a, std::int32_t b)
 {
-    this->calls += 1;
+    this->calls = py::counted(this->calls, 1, "Sums.calls");
     return py::fixed_add<std::int32_t>(a, b);
 }
 

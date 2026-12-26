@@ -128,20 +128,20 @@ struct lambda_closure_0 {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int LIMIT{};
+    std::int64_t LIMIT{};
     str NAME{};
     double RATE{};
-    Int repr_text_{};
-    Int to_text_{};
-    Int snk_u_enum_name_{};
-    Int snk_u_enum_value_{};
-    Int str_text{};
-    Int free{};
-    Int format{};
-    Int py_eq{};
-    Int fmod{};
-    Int floor{};
-    Int move{};
+    std::int64_t repr_text_{};
+    std::int64_t to_text_{};
+    std::int64_t snk_u_enum_name_{};
+    std::int64_t snk_u_enum_value_{};
+    std::int64_t str_text{};
+    std::int64_t free{};
+    std::int64_t format{};
+    std::int64_t py_eq{};
+    std::int64_t fmod{};
+    std::int64_t floor{};
+    std::int64_t move{};
 
     // L26: def __init__(self) -> None:
     SNK_SMALL void init_();

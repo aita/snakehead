@@ -28,6 +28,7 @@ export namespace snk::dynamic_string_template {
 inline Any t{};
 inline str _dyn_t_10_0{};
 inline bool snk_h_set_Zudyn_t_10_0{};
+inline bool snk_h_set_t{};
 
 // L5: def e(f):
 Any e(fn<Any()> f);

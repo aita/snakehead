@@ -122,14 +122,15 @@ void main()
             (str) r, (str) snk_u);
 
     {
-        auto&& held = list<Int>{(-std::int64_t{9223372036854775807} - 1),
+        auto&& held = list<Int>{py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
                 -std::int64_t{4611686018427387904},
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}};
                 return py::bigint::constant_int(k); }()), 0, 5,
                 py::int_constant<std::int64_t{4611686018427387904}>(),
-                std::int64_t{9223372036854775807}, std::int64_t{9223372036854775768},
+                py::int_constant<std::int64_t{9223372036854775807}>(),
+                py::int_constant<std::int64_t{9223372036854775768}>(),
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
@@ -137,7 +138,7 @@ void main()
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                return py::bigint::constant_int(k); }())};  SNK_KEEP(held); SNK_GC();
+                return py::bigint::constant_int(k); }())};  SNK_KEEP(held);
         for (Int w : held) {  SNK_KEEP(w); SNK_GC_POLL(22);
             {
                 auto&& held_2 = [] {
@@ -167,12 +168,12 @@ void main()
                     }
                     SNK_TRY {
                         str r = str_padding_huge::run(k, w);  SNK_KEEP(r); SNK_CHECK(29);
-                        py::print(k, w, py::len(r), r.slice(0, 20));  SNK_CHECK(30);
+                        py::print(k, w, py::len(r), r.slice(0, 20));  SNK_DROP(r); SNK_CHECK(30);
                     } SNK_EXCEPT_OF(Exception, (OverflowError, MemoryError, ValueError), e) {
                         // L32: print(k, w, type(e).__name__, str(e))
                         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                         str tmp_1 = py::exception_str(e);  SNK_CHECK(32);
-                        py::print(k, w, snk_u, tmp_1);  SNK_CHECK(32);
+                        py::print(k, w, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(32);
                     } SNK_END_TRY
                 }
             }

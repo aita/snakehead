@@ -86,20 +86,18 @@ f 85 91 99 <lambda>
 175 86 ns = Box([1, 2])
 176 87 ns[0] += 10
 181 88 print(ns, sum(ns), list(ns))
-l 199 203
-l 204 205
-209 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
-212 90 print(fs["a"](1), len(fs.d))
-215 91 counts: Table[str, int] = Table(int)
-217 92 counts["a"] += 2
-220 93 lists: Table[str, list[int]] = Table(list)
-223 94 lists["a"].append(1)
-225 95 alias = lists["a"]
-226 96 lists["a"] += [2, 3]
-230 97 print(counts, lists, alias)
-232 98 make: Callable[[], str] = str
-233 99 convert: Callable[[int], str] = str
-235 100 print(repr(make()), convert(5))
-f 95 238 80 main
-241 103 main()
-f 242 246 1 <module>
+205 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
+208 90 print(fs["a"](1), len(fs.d))
+211 91 counts: Table[str, int] = Table(int)
+213 92 counts["a"] += 2
+216 93 lists: Table[str, list[int]] = Table(list)
+219 94 lists["a"].append(1)
+221 95 alias = lists["a"]
+222 96 lists["a"] += [2, 3]
+226 97 print(counts, lists, alias)
+228 98 make: Callable[[], str] = str
+229 99 convert: Callable[[int], str] = str
+231 100 print(repr(make()), convert(5))
+f 95 234 80 main
+237 103 main()
+f 238 242 1 <module>

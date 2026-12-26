@@ -10,7 +10,7 @@ def _range_length(start: int, stop: int, step: int) -> int: may raise ValueError
 class Random: heap
   field _state: list[u32]
   field _index: int
-  field _gauss_next: float | None
+  field gauss_next: Any
   def __init__(x: int | None) -> None: may raise IndexError; may allocate; escapes x
   def _start(x: int | None) -> None: virtual; may raise IndexError; may allocate; escapes x; overridden in random._Shared
   def seed(a: int | None) -> None: virtual; may raise IndexError; may allocate; escapes a; overridden in random._Shared
@@ -40,7 +40,7 @@ class Random: heap
   def uniform(a: float, b: float) -> float: may raise IndexError; may allocate
   def triangular(low: float, high: float, mode: float | None) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate; escapes low, high
   def normalvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
-  def gauss(mu: float, sigma: float) -> float: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+  def gauss(mu: float, sigma: float) -> float: may raise TypeError, IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
   def lognormvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
   def expovariate(lambd: float) -> float: may raise ZeroDivisionError, IndexError, ValueError, OverflowError; may allocate
   def vonmisesvariate(mu: float, kappa: float) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate
@@ -56,4 +56,4 @@ class _Shared(Random): heap
   def random() -> float: noalloc
 def randrange(start: int, stop: int | None, step: int) -> int: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError; may allocate; escapes start, stop, step
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface 22b872b4a3dfa68c2d5fcb67ec4d887f
+cpp-interface d21dab9866191f4003212917fe249bf2

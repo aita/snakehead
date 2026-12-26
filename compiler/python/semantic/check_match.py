@@ -906,8 +906,9 @@ class Matching:
                     raise SourceError(l, f"a sequence pattern on a {self.name(t)}, {several}")
                 return ([Test(isinstance_at(path, self.type_expr(members[0], l), l))], members[0])
             case TAny() if self.body.dynamic:
-                # a list, a tuple, a range (and a NamedTuple): collections.abc.Sequence's here
-                kinds = [isinstance_at(path, name_at(n, l), l) for n in ("list", "tuple", "range")]
+                # a list, a tuple, a range, a deque (and a NamedTuple): collections.abc.Sequence's here
+                kinds = [isinstance_at(path, name_at(n, l), l) for n in ("list", "tuple")]
+                kinds.append(isinstance_at(path, Expr(Constant("str", b"<sequence>"), l), l))
                 return ([Test(either(kinds, l))], TAny())
             case TAny():
                 # of what an object holds in typed code a list and a tuple are sequences: held as a list[Any]
@@ -939,13 +940,13 @@ class Matching:
             case TTupleOf(item):
                 return tests + self.items_pattern(path, item, ps, star, True, l)
             case TAny():
-                return tests + self.items_pattern(path, inner, ps, star, True, l)
+                return tests + self.items_pattern(path, inner, ps, star, True, l, True)
             case TTuple(ts):
                 return tests + self.tuple_pattern(path, inner, list(ts), ps, star, l)
             case _:
                 return tests
 
-    def items_pattern(self, path: Expr, item: Ty, ps: list[Pattern], star: int, is_tuple: bool, l: Loc) -> list[Step]:
+    def items_pattern(self, path: Expr, item: Ty, ps: list[Pattern], star: int, is_tuple: bool, l: Loc, is_any: bool = False) -> list[Step]:
         """Of a list or a tuple of any length: its length, then each item by its index."""
         n = len(ps)
         length = call_at("len", [path], l)
@@ -963,7 +964,9 @@ class Matching:
             if name is not None:
                 after = n - 1 - star
                 stop = None if after == 0 else Expr(UnaryOp("USub", number_at(after, l)), l)
-                rest = Expr(Subscript(path, Expr(Slice(number_at(star, l), stop, None), l)), l)
+                # (a deque has no slices)
+                whole = call_at("list", [path], l) if is_any else path
+                rest = Expr(Subscript(whole, Expr(Slice(number_at(star, l), stop, None), l)), l)
                 # (of a tuple[T, ...] too, a starred name is a list)
                 out.append(Let(assign_at(name, call_at("list", [rest], l) if is_tuple else rest, q.loc), True))
         return out

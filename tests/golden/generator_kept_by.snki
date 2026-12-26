@@ -1,0 +1,35 @@
+snakehead-interface 1
+module generator_kept_by (generator_kept_by.py)
+imports functools itertools
+def _decorated_cached(n: int) -> Iterator[int]: may raise RecursionError; may allocate; escapes n
+def $cached_cached($how: int, n: int) -> Iterator[int]: may raise KeyError, RecursionError; may allocate; escapes $how, n
+def $value_cached(n: int) -> Iterator[int]: may raise KeyError, RecursionError; may allocate; escapes n
+def cached(n: int) -> Iterator[int]: may raise KeyError, RecursionError; may allocate; escapes n
+def $info_cached() -> CacheInfo: may allocate
+def $clear_cached() -> None: noalloc
+def numbers() -> Iterator[int]: generator; may raise RecursionError; noalloc
+class P: heap
+  field g: Iterator[int]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def items() -> Iterator[int]: noalloc
+  def __iter__() -> Iterator[int]: noalloc
+class Source: heap
+  def source() -> Iterator[int]: virtual; may raise RecursionError; noalloc; overridden in generator_kept_by.Q
+class Q: heap
+  field g: Iterator[int]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def source() -> Iterator[int]: noalloc
+def use[Source_s](s: Source) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def same(g: Iterator[int]) -> Iterator[int]: noalloc; escapes g
+def captured() -> tuple[Iterator[int], Callable[[], int]]: may raise RecursionError; may allocate
+def both() -> Iterator[int]: may raise StopIteration, ValueError, RecursionError; may allocate
+class Base: heap
+  def items() -> Iterator[int]: virtual; may raise RecursionError; may allocate; overridden in generator_kept_by.Holds
+class Holds(Base): heap
+  field g: Iterator[int]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def items() -> Iterator[int]: noalloc
+class Below(Holds): heap
+def $init() -> None: may raise KeyError, RecursionError, ValueError, KeyboardInterrupt, TypeError, StopIteration, IndexError; may allocate
+def $start() -> None: may raise KeyError, RecursionError, ValueError, KeyboardInterrupt, TypeError, StopIteration, IndexError; may allocate
+cpp-interface c912f5e63a243e53842055a07673a2e3

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_list_of_tuples {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_list_of_tuples
 
@@ -43,15 +43,16 @@ inline Any r{};
 inline Any s{};
 inline Any _dyn_r_67_0{};
 inline bool snk_h_set_Zudyn_r_67_0{};
+inline bool snk_h_set_r{};
 inline Q* q{};
 inline Any x{};
 inline bool snk_h_set_x{};
 
 // L5: def f(px, py):
-Any f(Any px, Any py);
+Any f(Int px, Int py);
 
 // L10: def pairs(xs):
-Any pairs(Any xs);
+Any pairs(str xs);
 
 // L14: def lit(a):
 Any lit(Any a);
@@ -63,10 +64,10 @@ Any nested(Any a);
 Any lists(Any a);
 
 // L28: def lol(a):
-Any lol(Any a);
+Any lol(str a);
 
 // L32: def tup(a):
-SNK_SMALL Any tup(Any a);
+SNK_SMALL Any tup(Int a);
 
 // L36: def keyed(a):
 Any keyed(Any a);

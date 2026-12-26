@@ -43,7 +43,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<::snk::datetime::timedelta>) timedelta_obj,
             (py::stack<::snk::datetime::timedelta>) timedelta_obj_1,
-            (py::stack<::snk::collections::Counter<str>>) counter_obj,
+            (py::stack<::snk::collections::Counter<str>>) counter_obj, (py::stack<R>) r_obj,
             (::snk::random::Random*) random_1, (list<Int>) choices_1,
             (::snk::datetime::timedelta*) print_arg0, (::snk::datetime::timedelta*) timedelta_1,
             (::snk::datetime::timedelta*) print_arg1, (list<str>) comp, (str) elt,
@@ -53,6 +53,7 @@ void snk_h_top()
     py::stack<::snk::datetime::timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
     py::stack<::snk::datetime::timedelta> timedelta_obj_1;  SNK_KEEP(timedelta_obj_1);
     py::stack<::snk::collections::Counter<str>> counter_obj;  SNK_KEEP(counter_obj);
+    py::stack<R> r_obj;  SNK_KEEP(r_obj);
 
     ::snk::random::snk_h_init();  SNK_CHECK_GC(4);
     ::snk::datetime::snk_h_init();  SNK_CHECK(6);
@@ -114,20 +115,16 @@ void snk_h_top()
             Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(21);
     Iterator<str>* generator_1 = counter_1->snk_u_ZuZuiter_Zu();
             SNK_KEEP(generator_1); SNK_DROP(counter_1);
-    SNK_TRY {
-        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(21);
-            comp.append(elt);
-        }
-                SNK_KEEP(elt);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(21);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(21);
+        comp.append(elt);
+    }
+            SNK_DROP(generator_1, elt); SNK_CHECK(21);
     comp.sort(false);  SNK_GC();
     list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), print_arg2);
             SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK_GC(21);
     // L22: print(R(3).twice())
-    R* r_1 = py::init_rooted(py::make<R>(), Optional<Int>{py::some, 3});
+    R* r_1 = py::init_rooted(r_obj.make(), Optional<Int>{py::some, 3});
             SNK_KEEP(r_1); SNK_CHECK_GC(22);
     double twice_1 = r_1->twice();  SNK_DROP(r_1); SNK_CHECK(22);
     py::print(twice_1);  SNK_GC();

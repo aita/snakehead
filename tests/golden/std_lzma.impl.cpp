@@ -100,7 +100,8 @@ void main()
 {
     SNK_LARGE_FRAME(278720, void);
     SNK_DEF("main", 28, void);
-    SNK_ROOTS_GROUPS(((py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
+    SNK_ROOTS_GROUPS(((py::stack<::snk::random::Random>) random_obj,
+            (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
             (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj,
             (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_1,
             (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_2,
@@ -120,9 +121,10 @@ void main()
             (str) tried_10, (py::shadow::ErasedWide) held_5, (Int) at_item_1, (bytes) tmp_2,
             (Int) item_1, (bytes) tmp_3, (bytes) tmp_4, (bytes) decompress_9, (bytes) tmp_5,
             (dict<str, Any>) lzma2, (list<list<Any>>) specs, (str) chain_1, (list<Any>) spec,
-            (str) chain_3, (str) chain_4, (list<Int>) comp_3),
-            ((Int) print_arg3, (str) snk_u_3, (str) value_2));
+            (str) chain_3, (str) chain_4),
+            ((list<Int>) comp_3, (Int) print_arg3, (str) snk_u_3, (str) value_2));
 
+    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;  SNK_KEEP(lzmacompressor_obj);
     py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj;  SNK_KEEP(lzmadecompressor_obj);
     py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_1;
@@ -132,8 +134,8 @@ void main()
     py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj_1;  SNK_KEEP(lzmacompressor_obj_1);
     py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_3;
             SNK_KEEP(lzmadecompressor_obj_3);
-    ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
-            Optional<Int>{py::some, 12});  SNK_KEEP(rng); SNK_CHECK_GC(29);
+    ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 12});
+            SNK_KEEP(rng); SNK_CHECK_GC(29);
     bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
             SNK_KEEP(text); SNK_GC();
     // L31: noise = bytes([rng.randrange(256) for _ in range(6000)])
@@ -145,7 +147,6 @@ void main()
             comp.append(randrange_1);
         }
     }
-            SNK_DROP(rng);
     bytes noise = bytes::of_ints(comp);  SNK_KEEP(noise); SNK_DROP(comp); SNK_CHECK_GC(31);
     ::snk::_lzma::LZMACompressor* c;
     bytes packed;  SNK_KEEP(packed);

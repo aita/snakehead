@@ -66,7 +66,7 @@ struct accumulate final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     Iterator<T>* iterable = nullptr;
     fn<T(T, T)> func;
-    Optional<T> initial;
+    Optional<T> initial = snakehead::unset<snakehead::Optional<T>>();
     Iterator<T>* it = nullptr;
     T total = snakehead::unset<T>();
     list<T> first;

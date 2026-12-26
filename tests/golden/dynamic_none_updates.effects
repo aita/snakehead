@@ -1,0 +1,12 @@
+B.__init__: noraise; noalloc
+B.fill: noraise; may allocate: line 6 allocates a list
+B.swap: noraise; may allocate: line 7 allocates a list
+B2.__init__: noraise; noalloc
+B2.fill: noraise; noalloc
+B2.swap: noraise; noalloc
+B3.__init__: noraise; noalloc
+B3.fill: noraise; may allocate: line 20 allocates a list
+B3.swap: noraise; may allocate: line 21 allocates a list
+B3.go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 22 calls B3.swap, which allocates a list (line 21)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 allocates a B object (it escapes: stored in a module variable at line 8)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which allocates a B object (it escapes: stored in a module variable at line 8) (line 8)

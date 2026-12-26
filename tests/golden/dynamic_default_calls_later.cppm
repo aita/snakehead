@@ -45,6 +45,7 @@ inline Any snk_u_Zudyndef_aZd_f{};
 inline Any snk_u_Zudyndef_CZd_mZd_seen{};
 inline C* c{};
 inline Any snk_u_Zudyndef_gZd_f{};
+inline bool snk_h_set_Zudyndef_gZd_f{};
 // L8: def m(self, x, seen={}):
 template <> inline Int C::m<Int>(Int x, Any seen)
 {

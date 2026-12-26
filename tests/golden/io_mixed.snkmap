@@ -2152,7 +2152,7 @@ file random.impl.cpp ../../stdlib/random.py
 81 611 def _start(self, x: int | None) -> None:
 84 614 def seed(self, a: int | None = None) -> None:
 88 615 _seed(_entropy() if a is None else a)
-89 616 self._gauss_next = None
+89 616 self.gauss_next = None
 93 618 def _next(self) -> u32:
 95 619 return u32(_word())
 99 621 def random(self) -> float:
@@ -2160,7 +2160,7 @@ file random.impl.cpp ../../stdlib/random.py
 109 106 def __init__(self, x: int | None = None) -> None:
 113 107 self._state: list[u32] = []
 114 108 self._index = 625
-115 109 self._gauss_next: float | None = None
+115 109 self.gauss_next: Any = None  # (a float or None; an Any, which vars() reads)
 116 110 self._start(x)
 120 112 def _start(self, x: int | None) -> None:
 124 113 self.seed(x)
@@ -2173,7 +2173,7 @@ file random.impl.cpp ../../stdlib/random.py
 138 122 if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
 139 123 break
 142 124 self._init_by_array(key)
-143 125 self._gauss_next = None
+143 125 self.gauss_next = None
 147 127 def _init_by_array(self, key: list[u32]) -> None:
 151 128 mt = [u32(19650218)]
 154 129 for i in range(1, 624):
@@ -2446,153 +2446,153 @@ file random.impl.cpp ../../stdlib/random.py
 1107 427 break
 1110 428 return mu + z * sigma
 1115 430 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1119 432 z = self._gauss_next
-1120 433 self._gauss_next = None
-1121 434 if z is None:
-1123 435 x2pi = self.random() * (2.0 * _math.pi)
-1126 436 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-1132 437 z = _math.cos(x2pi) * g2rad
-1135 438 self._gauss_next = _math.sin(x2pi) * g2rad
-1138 439 return mu + z * sigma
-1143 441 def lognormvariate(self, mu: float, sigma: float) -> float:
-1148 443 return _math.exp(self.normalvariate(mu, sigma))
-1155 445 def expovariate(self, lambd: float = 1.0) -> float:
-1160 447 return -_math.log(1.0 - self.random()) / lambd
-1171 449 def vonmisesvariate(self, mu: float, kappa: float) -> float:
-1175 451 twopi = 2.0 * _math.pi
-1176 452 if kappa <= 1e-6:
-1178 453 return twopi * self.random()
-1182 454 s = 0.5 / kappa
-1186 455 r = s + _math.sqrt(1.0 + s * s)
-1189 456 while True:
-1190 457 u1 = self.random()
-1191 458 z = _math.cos(_math.pi * u1)
-1193 459 d = z / (r + z)
-1196 460 u2 = self.random()
-1199 461 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
-1205 462 break
-1209 463 q = 1.0 / r
-1213 464 f = (q + z) / (1.0 + q * z)
-1216 465 u3 = self.random()
-1218 466 if u3 > 0.5:
-1220 467 theta = (mu + _math.acos(f)) % twopi
-1226 469 theta = (mu - _math.acos(f)) % twopi
-1231 470 return theta
-1236 472 def gammavariate(self, alpha: float, beta: float) -> float:
-1240 474 if alpha <= 0.0 or beta <= 0.0:
-1242 475 raise ValueError("gammavariate: alpha and beta must be > 0.0")
-1247 476 if alpha > 1.0:
-1248 477 ainv = _math.sqrt(2.0 * alpha - 1.0)
-1250 478 bbb = alpha - _math.log(4.0)
-1253 479 ccc = alpha + ainv
-1254 480 while True:
-1255 481 u1 = self.random()
-1256 482 if not 1e-7 < u1 < 0.9999999:
-1257 483 continue
-1260 484 u2 = 1.0 - self.random()
-1263 485 v = _math.log(u1 / (1.0 - u1)) / ainv
-1273 486 x = alpha * _math.exp(v)
-1275 487 z = u1 * u1 * u2
-1276 488 r = bbb + ccc * v - x
-1279 489 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
-1291 490 return x * beta
-1294 491 elif alpha == 1.0:
-1296 492 return -_math.log(1.0 - self.random()) * beta
-1302 494 while True:
-1303 495 u = self.random()
-1304 496 b = (_math.e + alpha) / _math.e
-1305 497 p = b * u
-1306 498 if p <= 1.0:
-1308 499 x = p ** (1.0 / alpha)
-1315 501 x = -_math.log((b - p) / alpha)
-1323 502 u1 = self.random()
-1324 503 if p > 1.0:
-1327 504 if u1 <= x ** (alpha - 1.0):
-1330 505 break
-1335 506 elif u1 <= _math.exp(-x):
-1337 507 break
-1341 508 return x * beta
-1348 510 def betavariate(self, alpha: float, beta: float) -> float:
-1352 512 y = self.gammavariate(alpha, 1.0)
-1353 513 if y:
-1355 514 return y / (y + self.gammavariate(beta, 1.0))
-1360 515 return 0.0
-1365 517 def paretovariate(self, alpha: float) -> float:
-1370 519 u = 1.0 - self.random()
-1373 520 return float(u ** (-1.0 / alpha))
-1382 522 def weibullvariate(self, alpha: float, beta: float) -> float:
-1387 524 u = 1.0 - self.random()
-1390 525 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
-1404 529 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
-1409 536 if n < 0:
-1411 537 raise ValueError("n must be non-negative")
-1413 538 if p <= 0.0 or p >= 1.0:
-1414 539 if p == 0.0:
-1415 540 return 0
-1417 541 if p == 1.0:
-1418 542 return n
-1421 543 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
-1425 546 if n == 1:
-1427 547 return 1 if self.random() < p else 0
-1431 550 if p > 0.5:
-1433 551 return n - self.binomialvariate(n, 1.0 - p)
-1455 553 if n * p < 10.0:
-1458 555 x = 0
-1459 556 y = 0
-1460 557 c = _math.log2(1.0 - p)
-1462 558 if not c:
-1463 559 return x
-1465 560 while True:
-1466 561 u = self.random()
-1467 562 if u == 0.0:
-1468 563 continue  # Reject case where random() returned 0.0
-1471 564 y += _math.floor(_math.log2(u) / c) + 1
-1478 565 if y > n:
-1479 566 return x
-1481 567 x += 1
-1485 570 setup_complete = False
-1487 571 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
-1490 572 b = 1.15 + 2.53 * spq
-1491 573 a = -0.0873 + 0.0248 * b + 0.01 * p
-1493 574 c = n * p + 0.5
-1497 575 vr = 0.92 - 4.2 / b
-1500 576 alpha = 0.0
-1501 577 lpq = 0.0
-1502 578 m = 0
-1503 579 h = 0.0
-1505 581 while True:
-1507 582 u = self.random()
-1508 583 u -= 0.5
-1509 584 us = 0.5 - _math.fabs(u)
-1511 585 k = _math.floor((2.0 * a / us + b) * u + c)
-1516 586 if k < 0 or k > n:
-1517 587 continue
-1519 588 v = self.random()
-1521 592 if us >= 0.07 and v <= vr:
-1522 593 return k
-1525 595 if not setup_complete:
-1527 596 alpha = (2.83 + 5.1 / b) * spq
-1531 597 lpq = _math.log(p / (1.0 - p))
-1537 598 m = _math.floor((n + 1) * p)  # Mode of the distribution
-1542 599 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
-1549 600 setup_complete = True  # Only needs to be done once
-1553 603 v *= alpha / (a / (us * us) + b)
-1561 604 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
-1573 605 return k
-1585 77 def _seed(n: int, /) -> None: ...
-1596 81 def random() -> float:
-1606 87 def _word() -> int: ...
-1613 91 def _entropy() -> int:
-1619 96 def _range_length(start: int, stop: int, step: int) -> int:
-1623 97 if step == 0:
-1625 98 raise ValueError("range() arg 3 must not be zero")
-1630 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
-1642 100 return n if n > 0 else 0
-1650 57 import math as _math
-1655 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1659 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1663 624 _inst: _Shared = _Shared()
-1670 57 import math as _math
+1119 432 held = self.gauss_next
+1120 433 self.gauss_next = None
+1121 434 if held is not None:
+1123 435 return mu + narrow(float, held) * sigma
+1127 436 x2pi = self.random() * (2.0 * _math.pi)
+1130 437 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+1136 438 self.gauss_next = _math.sin(x2pi) * g2rad
+1139 439 return mu + _math.cos(x2pi) * g2rad * sigma
+1145 441 def lognormvariate(self, mu: float, sigma: float) -> float:
+1150 443 return _math.exp(self.normalvariate(mu, sigma))
+1157 445 def expovariate(self, lambd: float = 1.0) -> float:
+1162 447 return -_math.log(1.0 - self.random()) / lambd
+1173 449 def vonmisesvariate(self, mu: float, kappa: float) -> float:
+1177 451 twopi = 2.0 * _math.pi
+1178 452 if kappa <= 1e-6:
+1180 453 return twopi * self.random()
+1184 454 s = 0.5 / kappa
+1188 455 r = s + _math.sqrt(1.0 + s * s)
+1191 456 while True:
+1192 457 u1 = self.random()
+1193 458 z = _math.cos(_math.pi * u1)
+1195 459 d = z / (r + z)
+1198 460 u2 = self.random()
+1201 461 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
+1207 462 break
+1211 463 q = 1.0 / r
+1215 464 f = (q + z) / (1.0 + q * z)
+1218 465 u3 = self.random()
+1220 466 if u3 > 0.5:
+1222 467 theta = (mu + _math.acos(f)) % twopi
+1228 469 theta = (mu - _math.acos(f)) % twopi
+1233 470 return theta
+1238 472 def gammavariate(self, alpha: float, beta: float) -> float:
+1242 474 if alpha <= 0.0 or beta <= 0.0:
+1244 475 raise ValueError("gammavariate: alpha and beta must be > 0.0")
+1249 476 if alpha > 1.0:
+1250 477 ainv = _math.sqrt(2.0 * alpha - 1.0)
+1252 478 bbb = alpha - _math.log(4.0)
+1255 479 ccc = alpha + ainv
+1256 480 while True:
+1257 481 u1 = self.random()
+1258 482 if not 1e-7 < u1 < 0.9999999:
+1259 483 continue
+1262 484 u2 = 1.0 - self.random()
+1265 485 v = _math.log(u1 / (1.0 - u1)) / ainv
+1275 486 x = alpha * _math.exp(v)
+1277 487 z = u1 * u1 * u2
+1278 488 r = bbb + ccc * v - x
+1281 489 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
+1293 490 return x * beta
+1296 491 elif alpha == 1.0:
+1298 492 return -_math.log(1.0 - self.random()) * beta
+1304 494 while True:
+1305 495 u = self.random()
+1306 496 b = (_math.e + alpha) / _math.e
+1307 497 p = b * u
+1308 498 if p <= 1.0:
+1310 499 x = p ** (1.0 / alpha)
+1317 501 x = -_math.log((b - p) / alpha)
+1325 502 u1 = self.random()
+1326 503 if p > 1.0:
+1329 504 if u1 <= x ** (alpha - 1.0):
+1332 505 break
+1337 506 elif u1 <= _math.exp(-x):
+1339 507 break
+1343 508 return x * beta
+1350 510 def betavariate(self, alpha: float, beta: float) -> float:
+1354 512 y = self.gammavariate(alpha, 1.0)
+1355 513 if y:
+1357 514 return y / (y + self.gammavariate(beta, 1.0))
+1362 515 return 0.0
+1367 517 def paretovariate(self, alpha: float) -> float:
+1372 519 u = 1.0 - self.random()
+1375 520 return float(u ** (-1.0 / alpha))
+1384 522 def weibullvariate(self, alpha: float, beta: float) -> float:
+1389 524 u = 1.0 - self.random()
+1392 525 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
+1406 529 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+1411 536 if n < 0:
+1413 537 raise ValueError("n must be non-negative")
+1415 538 if p <= 0.0 or p >= 1.0:
+1416 539 if p == 0.0:
+1417 540 return 0
+1419 541 if p == 1.0:
+1420 542 return n
+1423 543 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+1427 546 if n == 1:
+1429 547 return 1 if self.random() < p else 0
+1433 550 if p > 0.5:
+1435 551 return n - self.binomialvariate(n, 1.0 - p)
+1457 553 if n * p < 10.0:
+1460 555 x = 0
+1461 556 y = 0
+1462 557 c = _math.log2(1.0 - p)
+1464 558 if not c:
+1465 559 return x
+1467 560 while True:
+1468 561 u = self.random()
+1469 562 if u == 0.0:
+1470 563 continue  # Reject case where random() returned 0.0
+1473 564 y += _math.floor(_math.log2(u) / c) + 1
+1480 565 if y > n:
+1481 566 return x
+1483 567 x += 1
+1487 570 setup_complete = False
+1489 571 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+1492 572 b = 1.15 + 2.53 * spq
+1493 573 a = -0.0873 + 0.0248 * b + 0.01 * p
+1495 574 c = n * p + 0.5
+1499 575 vr = 0.92 - 4.2 / b
+1502 576 alpha = 0.0
+1503 577 lpq = 0.0
+1504 578 m = 0
+1505 579 h = 0.0
+1507 581 while True:
+1509 582 u = self.random()
+1510 583 u -= 0.5
+1511 584 us = 0.5 - _math.fabs(u)
+1513 585 k = _math.floor((2.0 * a / us + b) * u + c)
+1518 586 if k < 0 or k > n:
+1519 587 continue
+1521 588 v = self.random()
+1523 592 if us >= 0.07 and v <= vr:
+1524 593 return k
+1527 595 if not setup_complete:
+1529 596 alpha = (2.83 + 5.1 / b) * spq
+1533 597 lpq = _math.log(p / (1.0 - p))
+1539 598 m = _math.floor((n + 1) * p)  # Mode of the distribution
+1544 599 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
+1551 600 setup_complete = True  # Only needs to be done once
+1555 603 v *= alpha / (a / (us * us) + b)
+1563 604 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
+1575 605 return k
+1587 77 def _seed(n: int, /) -> None: ...
+1598 81 def random() -> float:
+1608 87 def _word() -> int: ...
+1615 91 def _entropy() -> int:
+1621 96 def _range_length(start: int, stop: int, step: int) -> int:
+1625 97 if step == 0:
+1627 98 raise ValueError("range() arg 3 must not be zero")
+1632 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+1644 100 return n if n > 0 else 0
+1652 57 import math as _math
+1657 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1661 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1665 624 _inst: _Shared = _Shared()
+1672 57 import math as _math
 file io_mixed.cppm io_mixed.py
 file io_mixed.impl.cpp io_mixed.py
 34 12 def content() -> bytes:
@@ -2607,144 +2607,144 @@ f 35 64 12 content
 l 89 99
 f 68 100 17 start
 103 22 def mixed(mode: str, size: int, seed: int) -> None:
-114 23 rng = random.Random(seed)
-116 24 start()
-117 25 seen: list[str] = []
-155 26 with io.BufferedRandom(io.FileIO(PATH, mode), size) as f:
-163 27 for step in range(300):
-166 28 op = rng.randrange(15)
-168 29 n = rng.choice([0, 1, 2, 5, 7, 16, 17, 40, 100])
-183 30 try:
-184 31 if op == 0:
-186 32 got = repr(f.read(n))
-189 33 elif op == 1:
-191 34 got = repr(f.read1(n))
-194 35 elif op == 2:
-196 36 got = repr(f.readline())
-199 37 elif op == 3:
-201 38 got = repr(f.readline(n))
-204 39 elif op == 4:
-206 40 got = repr(f.peek()[:1])
-208 41 elif op in (5, 6, 7):
-210 42 got = str(f.write(bytes([65 + step % 26]) * n))
-216 43 elif op == 8:
-218 44 got = str(f.seek(rng.randrange(0, 260)))
-223 45 elif op == 9:
-225 46 got = str(f.seek(rng.randrange(-30, 30), 1))
-230 47 elif op == 10:
-232 48 got = str(f.seek(-n, 2))
-235 49 elif op == 11:
-236 50 f.flush()
-238 51 got = repr(content())
-240 52 elif op == 12:
-241 53 b = bytearray(n)
-243 54 got = str(f.readinto(b)) + repr(b)
-247 55 elif op == 13:
-249 56 got = str(f.truncate() if n == 7 else f.tell())
-263 58 got = repr(f.read()) if n == 5 else f"{f.read(3)!r} {f.write(b'--')} {f.read(3)!r}"
-l 184 280
-282 60 got = f"{type(e).__name__} {e}"
-l 281 285
-287 61 seen.append(f"{op}:{got}@{f.tell()}")
-l 161 294
-297 62 print(mode, size, seed, binascii.crc32("\n".join(seen).encode()), len(content()), content()[:30])
-f 104 307 22 mixed
-311 65 def update() -> None:
-325 67 with open(PATH, "wb") as f:
-338 68 f.write(bytes(300_000))
-l 335 340
-352 69 with open(PATH, "r+b") as g:
-363 70 for i in range(0, 9000, 30):
-366 71 g.seek(i * 32)
-367 72 d = g.read(8)
-368 73 g.seek(-8, 1)
-370 74 g.write(bytes([b + i % 251 for b in d]))
-379 75 g.seek(0)
-381 76 print(sum(list(g.read())), g.tell())
-385 77 g.seek(150_000)
-386 78 g.write(b"x" * 140_000)   # more than the buffer
-388 79 print(g.tell(), g.read(3), g.tell())
-l 361 392
-394 80 print(sum(list(content())))
-f 312 396 65 update
-399 83 def text() -> None:
-405 84 start()
-417 85 with open(PATH, "r+", encoding="utf-8") as f:
-429 86 print(f.readline(), f.tell())
-432 87 at = f.tell()
-433 88 f.seek(at)
-434 89 f.write("LINE")
-435 90 f.seek(0)
-437 91 print(f.read(40))
-439 92 f.seek(0, 2)
-440 93 f.write("the end\n")
-441 94 f.seek(at)
-443 95 print(f.readlines()[-1])
-l 426 447
-f 400 448 83 text
-451 98 def reader(size: int, seed: int) -> None:
-458 99 rng = random.Random(seed)
-460 100 start()
-484 101 with io.BufferedReader(io.FileIO(PATH), size) as f:
-492 102 for _ in range(300):
-495 103 op = rng.randrange(8)
-497 104 n = rng.choice([0, 1, 5, 16, 33, 90])
-499 105 if op == 0:
-501 106 print(f.read(n), end=" ")
-503 107 elif op == 1:
-505 108 print(f.readline(n), end=" ")
-507 109 elif op == 2:
-509 110 print(f.seek(rng.randrange(0, 260)), end=" ")
-513 111 elif op == 3:
-514 112 b = bytearray(n)
-516 113 print(f.readinto(b), b, end=" ")
-518 114 elif op == 4:
-520 115 print(f.seek(-n, 2), end=" ")
-530 116 elif op == 5 and f.tell() >= n:
-537 117 print(f.seek(-n, 1), end=" ")
-539 118 elif op == 6:
-540 119 found = f.read1(n)   # (how much is there is the system's to say)
-543 120 print(len(found) <= n, f.seek(-len(found), 1), end=" ")
-549 122 print(f.tell(), end=" ")
-555 123 print()
-l 490 556
-f 452 557 98 reader
-560 126 def large() -> None:
-578 127 with open(PATH, "wb") as w:
-591 128 w.write(bytes([i for i in range(253)]) * 2000)
-l 588 598
-608 129 with open(PATH, "rb") as f:
-619 130 b = bytearray(200_000)
-621 131 print(f.read(10), f.readinto(b), b[:3], b[-3:], f.tell())
-631 132 print(f.readinto(b), b[-3:], f.tell(), f.readinto(b), b[99_980:99_992], f.readinto(b), f.tell())
-641 133 f.seek(100)
-643 134 print(len(f.read(300_000)), f.read(2), len(f.read(300_000)), f.tell())
-650 135 f.seek(-131_072, 2)
-652 136 print(f.readinto(b), f.read(1), f.readinto(bytearray()))
-l 617 656
-660 137 with io.FileIO(PATH) as raw:
-665 138 small = bytearray(20)
-667 139 print(raw.readinto(small), small, raw.tell())
-l 663 670
-f 561 671 126 large
-674 142 def main() -> None:
-682 143 for mode in ["rb+", "ab+", "wb+"]:
-685 144 for size in [1, 7, 16, 64, 8192]:
-689 145 for seed in range(4):
-692 146 mixed(mode, size, seed)
-699 147 update()
-700 148 text()
-701 149 for size in [2, 16, 100, 8192]:
-705 150 reader(size, size)
-708 151 large()
-709 152 os.remove(PATH)
-f 675 711 142 main
-714 1 """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the
-719 3 import binascii
-720 5 import os
-721 6 import random
-723 8 os.makedirs("build", exist_ok=True)
-725 9 PATH = "build/io_mixed.tmp"
-727 155 main()
-f 715 728 1 <module>
-732 1 """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the
+116 23 rng = random.Random(seed)
+118 24 start()
+119 25 seen: list[str] = []
+157 26 with io.BufferedRandom(io.FileIO(PATH, mode), size) as f:
+165 27 for step in range(300):
+168 28 op = rng.randrange(15)
+170 29 n = rng.choice([0, 1, 2, 5, 7, 16, 17, 40, 100])
+185 30 try:
+186 31 if op == 0:
+188 32 got = repr(f.read(n))
+191 33 elif op == 1:
+193 34 got = repr(f.read1(n))
+196 35 elif op == 2:
+198 36 got = repr(f.readline())
+201 37 elif op == 3:
+203 38 got = repr(f.readline(n))
+206 39 elif op == 4:
+208 40 got = repr(f.peek()[:1])
+210 41 elif op in (5, 6, 7):
+212 42 got = str(f.write(bytes([65 + step % 26]) * n))
+218 43 elif op == 8:
+220 44 got = str(f.seek(rng.randrange(0, 260)))
+225 45 elif op == 9:
+227 46 got = str(f.seek(rng.randrange(-30, 30), 1))
+232 47 elif op == 10:
+234 48 got = str(f.seek(-n, 2))
+237 49 elif op == 11:
+238 50 f.flush()
+240 51 got = repr(content())
+242 52 elif op == 12:
+243 53 b = bytearray(n)
+245 54 got = str(f.readinto(b)) + repr(b)
+249 55 elif op == 13:
+251 56 got = str(f.truncate() if n == 7 else f.tell())
+265 58 got = repr(f.read()) if n == 5 else f"{f.read(3)!r} {f.write(b'--')} {f.read(3)!r}"
+l 186 282
+284 60 got = f"{type(e).__name__} {e}"
+l 283 287
+289 61 seen.append(f"{op}:{got}@{f.tell()}")
+l 163 296
+299 62 print(mode, size, seed, binascii.crc32("\n".join(seen).encode()), len(content()), content()[:30])
+f 104 309 22 mixed
+313 65 def update() -> None:
+327 67 with open(PATH, "wb") as f:
+340 68 f.write(bytes(300_000))
+l 337 342
+354 69 with open(PATH, "r+b") as g:
+365 70 for i in range(0, 9000, 30):
+368 71 g.seek(i * 32)
+369 72 d = g.read(8)
+370 73 g.seek(-8, 1)
+372 74 g.write(bytes([b + i % 251 for b in d]))
+381 75 g.seek(0)
+383 76 print(sum(list(g.read())), g.tell())
+387 77 g.seek(150_000)
+388 78 g.write(b"x" * 140_000)   # more than the buffer
+390 79 print(g.tell(), g.read(3), g.tell())
+l 363 394
+396 80 print(sum(list(content())))
+f 314 398 65 update
+401 83 def text() -> None:
+407 84 start()
+419 85 with open(PATH, "r+", encoding="utf-8") as f:
+431 86 print(f.readline(), f.tell())
+434 87 at = f.tell()
+435 88 f.seek(at)
+436 89 f.write("LINE")
+437 90 f.seek(0)
+439 91 print(f.read(40))
+441 92 f.seek(0, 2)
+442 93 f.write("the end\n")
+443 94 f.seek(at)
+445 95 print(f.readlines()[-1])
+l 428 449
+f 402 450 83 text
+453 98 def reader(size: int, seed: int) -> None:
+462 99 rng = random.Random(seed)
+464 100 start()
+488 101 with io.BufferedReader(io.FileIO(PATH), size) as f:
+496 102 for _ in range(300):
+499 103 op = rng.randrange(8)
+501 104 n = rng.choice([0, 1, 5, 16, 33, 90])
+503 105 if op == 0:
+505 106 print(f.read(n), end=" ")
+507 107 elif op == 1:
+509 108 print(f.readline(n), end=" ")
+511 109 elif op == 2:
+513 110 print(f.seek(rng.randrange(0, 260)), end=" ")
+517 111 elif op == 3:
+518 112 b = bytearray(n)
+520 113 print(f.readinto(b), b, end=" ")
+522 114 elif op == 4:
+524 115 print(f.seek(-n, 2), end=" ")
+534 116 elif op == 5 and f.tell() >= n:
+541 117 print(f.seek(-n, 1), end=" ")
+543 118 elif op == 6:
+544 119 found = f.read1(n)   # (how much is there is the system's to say)
+547 120 print(len(found) <= n, f.seek(-len(found), 1), end=" ")
+553 122 print(f.tell(), end=" ")
+559 123 print()
+l 494 560
+f 454 561 98 reader
+564 126 def large() -> None:
+582 127 with open(PATH, "wb") as w:
+595 128 w.write(bytes([i for i in range(253)]) * 2000)
+l 592 602
+612 129 with open(PATH, "rb") as f:
+623 130 b = bytearray(200_000)
+625 131 print(f.read(10), f.readinto(b), b[:3], b[-3:], f.tell())
+635 132 print(f.readinto(b), b[-3:], f.tell(), f.readinto(b), b[99_980:99_992], f.readinto(b), f.tell())
+645 133 f.seek(100)
+647 134 print(len(f.read(300_000)), f.read(2), len(f.read(300_000)), f.tell())
+654 135 f.seek(-131_072, 2)
+656 136 print(f.readinto(b), f.read(1), f.readinto(bytearray()))
+l 621 660
+664 137 with io.FileIO(PATH) as raw:
+669 138 small = bytearray(20)
+671 139 print(raw.readinto(small), small, raw.tell())
+l 667 674
+f 565 675 126 large
+678 142 def main() -> None:
+686 143 for mode in ["rb+", "ab+", "wb+"]:
+689 144 for size in [1, 7, 16, 64, 8192]:
+693 145 for seed in range(4):
+696 146 mixed(mode, size, seed)
+703 147 update()
+704 148 text()
+705 149 for size in [2, 16, 100, 8192]:
+709 150 reader(size, size)
+712 151 large()
+713 152 os.remove(PATH)
+f 679 715 142 main
+718 1 """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the
+723 3 import binascii
+724 5 import os
+725 6 import random
+727 8 os.makedirs("build", exist_ok=True)
+729 9 PATH = "build/io_mixed.tmp"
+731 155 main()
+f 719 732 1 <module>
+736 1 """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the

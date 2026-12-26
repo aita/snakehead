@@ -85,38 +85,6 @@ struct lambda_closure_4 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L33: lambda:
-struct lambda_closure_5 {
-    py::Cell<Any>* s;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L33: lambda:
-struct lambda_closure_6 {
-    py::Cell<Any>* s;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L33: lambda:
-struct lambda_closure_7 {
-    py::Cell<Any>* s;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L33: lambda:
-struct lambda_closure_8 {
-    py::Cell<Any>* s;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
 // L23: def main():
 void main();
 

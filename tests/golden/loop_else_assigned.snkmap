@@ -1,0 +1,75 @@
+snakehead-sourcemap 1
+file loop_else_assigned.cppm loop_else_assigned.py
+0 77 main()
+file loop_else_assigned.impl.cpp loop_else_assigned.py
+0 77 main()
+27 5 def index(xs: list[int], u: int) -> int:
+31 6 for i in range(len(xs)):
+49 7 if u < xs[i]:
+50 8 at = i
+51 9 break
+57 7 if u < xs[i]:
+58 8 at = i
+59 9 break
+64 6 for i in range(len(xs)):
+65 11 at = len(xs)
+67 12 return at
+f 28 68 5 index
+71 15 def first(xs: list[str], prefix: str) -> str:
+75 16 for x in xs:
+79 17 if x.startswith(prefix):
+80 18 break
+84 16 for x in xs:
+85 20 return "none"
+87 21 return x
+f 72 88 15 first
+91 24 def nested(rows: list[list[int]], n: int) -> str:
+95 25 for row in rows:
+98 26 for v in row:
+102 27 if v == n:
+104 28 found = f"in {row}"
+106 29 break
+111 26 for v in row:
+112 31 if len(row) > 3:
+113 32 found = "long"
+114 33 break
+117 34 continue
+119 35 break
+122 25 for row in rows:
+123 37 found = "nowhere"
+125 38 return found
+f 92 126 24 nested
+129 41 def halves(n: int) -> tuple[int, int]:
+133 42 steps = 0
+134 43 while n > 1:
+137 44 if n % 2:
+138 45 left = n
+139 46 break
+142 47 n //= 2
+143 48 steps += 1
+145 43 while n > 1:
+146 50 left = 0
+148 51 return left, steps
+f 130 149 41 halves
+152 54 def tried(xs: list[str]) -> int:
+156 55 for x in xs:
+161 56 try:
+163 57 n = int(x)
+165 58 break
+l 162 167
+169 60 continue
+l 168 170
+171 62 print("tried", x)
+l 171 172
+173 56 try:
+178 55 for x in xs:
+179 64 n = -1
+181 65 return n
+f 153 182 54 tried
+185 68 def main() -> None:
+190 69 print([index([1, 3, 5], u) for u in range(7)])
+203 70 print(first(["ab", "cd"], "c"), first([], "c"))
+208 71 print(nested([[1], [2, 3]], 3), nested([[1, 2, 3, 4], [5]], 5), nested([[1]], 9))
+215 72 print(halves(12), halves(8))
+220 73 print(tried(["a", "7"]), tried(["b"]))
+f 186 223 68 main
