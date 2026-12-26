@@ -42,7 +42,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
 ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators")
-PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
+PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
            "early.py", "early2.py", "early_late.py", *(f"across_{n}.py" for n in ACROSS))
 
 # (a module that does not compile, what the error says)
