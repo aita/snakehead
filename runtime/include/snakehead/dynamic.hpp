@@ -1876,6 +1876,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_item_assignment(const Any& a);
 // object with the method), where CPython hands it a slice object, which dynamic code does not have
 enum class SliceUse { Get, Set, Del };
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_slice(const Any& a, SliceUse use, bool keys);
+// The ValueError of zip() or map() (`name`) with strict=True: the argument at place `at` (from 0) is shorter, or longer, than those before
+SNAKEHEAD_COLD std::string uneven_text(const char* name, std::size_t at, bool shorter);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_iterable(const Any& a, const char* text = nullptr);   // (text: another one, the type's name after one that ends in a space)
 inline constexpr const char* no_spread = "Value after * must be an iterable, not ";
 inline constexpr const char* no_spread_args = "argument after * must be an iterable, not ";

@@ -1357,6 +1357,12 @@ void no_slice(const Any& a, SliceUse use, bool keys)
         return no_item_assignment(a);
     return type_error(quoted(a) + " object does not support item deletion");
 }
+std::string uneven_text(const char* name, std::size_t at, bool shorter)
+{
+    return std::string(name) + "() argument " + std::to_string(at + 1) + " is " + (shorter ? "shorter" : "longer") + " than argument"
+           + (at == 1 ? " 1" : "s 1-" + std::to_string(at));
+}
+
 void not_iterable(const Any& a, const char* text)
 {
     if (text == nullptr)
@@ -1561,6 +1567,7 @@ struct ZipIter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Any its;   // a list of iterators
+    bool strict = false;
     bool next(Any& out) override;
     void trace_fields(Tracer& t) const { trace(t, its); }
 };
@@ -1572,6 +1579,7 @@ struct MapIter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Any f, its;   // a list of iterators
+    bool strict = false;
     Object* stop = nullptr;   // the args of f's StopIteration in the last step
     bool next(Any& out) override;
     Object* stop_args() override { return stop; }
@@ -3702,6 +3710,25 @@ bool EnumIter::next(Any& out)
     return true;
 }
 
+// zip() and map() with strict=True, whose iterator number `ended` was the first at its end: ValueError unless all are
+void ends_together(const list<Any>& its, std::size_t ended, const char* name)
+{
+    std::size_t other = ended;
+    if (ended == 0) {
+        const auto n = static_cast<std::size_t>(its.size().value());
+        for (other = 1; other < n; other++) {
+            Any more;
+            if (next_of(its.unchecked(static_cast<std::int64_t>(other)), more))
+                break;
+            if (raised())
+                return;
+        }
+        if (other == n)
+            return;
+    }
+    raise_built(FaultKind::ValueError, [&] { return uneven_text(name, other, ended != 0); });
+}
+
 bool ZipIter::next(Any& out)
 {
     const list<Any> l = list<Any>::of_object(static_cast<ListObject<Any>*>(its.object()));
@@ -3710,8 +3737,11 @@ bool ZipIter::next(Any& out)
     list<Any> t;
     for (const Any& i : l) {
         Any v;
-        if (!next_of(i, v))
+        if (!next_of(i, v)) {
+            if (strict && !raised())
+                ends_together(l, static_cast<std::size_t>(t.size().value()), "zip");
             return false;
+        }
         t.append(v);
     }
     out = tuple_any(t);
@@ -3729,8 +3759,11 @@ bool MapIter::next(Any& out)
     list<Any> args;
     for (const Any& i : l) {
         Any v;
-        if (!next_of(i, v))
+        if (!next_of(i, v)) {
+            if (strict && !raised())
+                ends_together(l, static_cast<std::size_t>(args.size().value()), "map");
             return false;
+        }
         args.append(v);
     }
     const std::size_t n = static_cast<std::size_t>(args.size().value());
@@ -4384,6 +4417,19 @@ bool slice_bounds(const Any& from, const Any& to, Bound& lo, Bound& hi)
     return !raised();
 }
 
+// a + b of two tuples, one of them empty: the other, itself, as in CPython (null: a new tuple)
+const Any* tuple_unchanged(const Any& a, const Any& b)
+{
+    const Any* const one = list_of(b).size() == 0 ? &a : list_of(a).size() == 0 ? &b : nullptr;
+    return one != nullptr && is_plain_tuple(*one) ? one : nullptr;
+}
+
+// A slice of the tuple t, its items given: t itself where they are all of it, as in CPython
+Any tuple_slice(const Any& t, const list<Any>& items, Int step)
+{
+    return is_plain_tuple(t) && step == 1 && items.size() == list_of(t).size() ? t : tuple_any(items);
+}
+
 Int slice_step(const Any& a)
 {
     const Int st(a.is_none() ? 1 : slice_bound(a).value);
@@ -4417,19 +4463,6 @@ bool contains_any(const Any& c, const Any& x)
                 return !raised();
         return false;
     }
-// a + b of two tuples, one of them empty: the other, itself, as in CPython (null: a new tuple)
-const Any* tuple_unchanged(const Any& a, const Any& b)
-{
-    const Any* const one = list_of(b).size() == 0 ? &a : list_of(a).size() == 0 ? &b : nullptr;
-    return one != nullptr && is_plain_tuple(*one) ? one : nullptr;
-}
-
-// A slice of the tuple t, its items given: t itself where they are all of it, as in CPython
-Any tuple_slice(const Any& t, const list<Any>& items, Int step)
-{
-    return is_plain_tuple(t) && step == 1 && items.size() == list_of(t).size() ? t : tuple_any(items);
-}
-
     if (is_dict(c))
         return dict_find(c, x).has_value();
     if (is_set(c))
@@ -5691,6 +5724,8 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
     }
     const bool la = is_list(a), lb = is_list(b), ta = is_tuple(a), tb = is_tuple(b);
     if (o == Op::Add && ((la && lb) || (ta && tb))) {
+        if (const Any* one = ta ? tuple_unchanged(a, b) : nullptr; one != nullptr)
+            return *one;
         const list<Any> l = list_of(a).joined(list_of(b));
         return la ? list_any(l) : tuple_any(l);
     }
@@ -5718,14 +5753,14 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
             return Any();
         if (times > 0 && items.size().value() > INT64_MAX / static_cast<std::int64_t>(sizeof(Any)) / times)
             return raise_kind(FaultKind::MemoryError, ""), Any();
+        if (is_plain_tuple(l) && (times == 1 || items.size() == 0))   // (as CPython's: no other tuple of the same items)
+            return l;
         // (all of it asked for at once: what memory does not hold is a MemoryError now)
         const list<Any> out = times > 0 ? list<Any>::repeated(items, times, static_cast<std::uint64_t>(items.size().value() * times)) : list<Any>();
         return is_list(l) ? list_any(out) : tuple_any(out);
     }
     return binary_error(o, a, b, in), Any();
 }
-        if (const Any* one = ta ? tuple_unchanged(a, b) : nullptr; one != nullptr)
-            return *one;
 
 // a op= b: a list, a set or a dict changed in place (another name of it sees the change), an
 // object's __iadd__ and the rest, else a op b
@@ -5753,8 +5788,6 @@ Any inplace(Op o, const Any& a, const Any& b)
         (void)set_method(a, o == Op::Or ? "update" : o == Op::And ? "intersection_update" : o == Op::Sub ? "difference_update"
                                                                                           : "symmetric_difference_update", &b, 1);
         return a;
-        if (is_plain_tuple(l) && (times == 1 || items.size() == 0))   // (as CPython's: no other tuple of the same items)
-            return l;
     }
     if (is_dict(a) && o == Op::Or) {
         (void)dict_method(a, "update", &b, 1);
@@ -5827,6 +5860,35 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error(std::string(name) + "() takes " + (lo == hi ? std::to_string(lo) : "from " + std::to_string(lo) + " to " + std::to_string(hi))
                        + " positional argument" + (hi == 1 ? "" : "s") + " but " + std::to_string(npos) + (npos == 1 ? " was" : " were") + " given"), false;
         return true;
+    };
+    // The arguments of a built-in whose parameters have names, each by position or by name: into `into`, what is not
+    // given left as it is. False: a TypeError is pending.
+    auto named = [&](std::initializer_list<std::string_view> names, std::size_t least, Any* into) {
+        if (!only(names))
+            return false;
+        if (npos > names.size())
+            return arity(least, names.size());
+        std::copy(x, x + npos, into);
+        std::uint32_t there = (1u << npos) - 1;
+        for (std::size_t i = 0; i < s.nkw; i++) {
+            const auto at = static_cast<std::size_t>(std::find(names.begin(), names.end(), s.kw[i]) - names.begin());
+            if ((there >> at & 1) != 0)
+                return type_error("argument for " + std::string(name) + "() given by name ('" + std::string(s.kw[i]) + "') and position (" + std::to_string(at + 1) + ")"), false;
+            there |= 1u << at;
+            into[at] = x[npos + i];
+        }
+        for (std::size_t i = 0; i < least; i++)
+            if ((there >> i & 1) == 0)
+                return type_error(std::string(name) + "() missing required argument '" + std::string(names.begin()[i]) + "' (pos " + std::to_string(i + 1) + ")"), false;
+        return true;
+    };
+    // strict= of zip() and map()
+    bool strict = false;
+    auto lengths = [&] {
+        if (!only({"strict"}))
+            return false;
+        strict = s.nkw != 0 && truth_value(x[npos]);
+        return !raised();
     };
     if (is("give_back")) {   // (a list, the typed one made of it by reference): the end of the call it was made for
         give_back(x[0], x[1]);
@@ -6278,16 +6340,15 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return make_iter(x[0], false);
     }
     if (is("enumerate")) {
-        if (!only({"start"}))
-            return Any();
         if (npos + s.nkw > 2)
             return type_error("enumerate() takes at most 2 arguments (" + std::to_string(npos + s.nkw) + " given)"), Any();
-        if (!arity(1, 2))
+        Any given[2] = {Any(), Any::of_int(0)};
+        if (!named({"iterable", "start"}, 1, given))
             return Any();
-        const Any start = need_intlike(npos == 2 ? x[1] : kw("start", Any::of_int(0)));
+        const Any start = need_intlike(given[1]);
         if (raised())
             return Any();
-        const Any src = make_iter(x[0]);
+        const Any src = make_iter(given[0]);
         if (raised())
             return Any();
         EnumIter* e = make<EnumIter>();
@@ -6296,7 +6357,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return Any::of_object(&EnumIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(e)));
     }
     if (is("zip")) {
-        if (!only({}))
+        if (!lengths())
             return Any();
         list<Any> its;
         for (std::size_t i = 0; i < npos; i++) {
@@ -6306,10 +6367,11 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         }
         ZipIter* z = make<ZipIter>();
         z->its = stored_new(z, list_any(its));
+        z->strict = strict;
         return Any::of_object(&ZipIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(z)));
     }
     if (is("map") || is("filter")) {
-        if (!only({}))
+        if (is("map") ? !lengths() : !only({}))
             return Any();
         if (is("filter") && !arity(2, 2))
             return Any();
@@ -6330,6 +6392,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         MapIter* it = make<MapIter>();
         it->f = stored_new(it, x[0]);
         it->its = stored_new(it, list_any(its));
+        it->strict = strict;
         return iter_any(it);
     }
     if (is("object")) {
@@ -6444,14 +6507,14 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return new_iter(r);
     }
     if (is("pow")) {   // pow(b, e) is b ** e; pow(b, e, m) of ints, as CPython's
-        if (!only({}) || !arity(2, 3))
+        Any r, given[3];
+        if (!named({"base", "exp", "mod"}, 2, given))
             return Any();
-        Any r;
-        if (npos == 2 || x[2].is_none())
-            return arithmetic(Op::Pow, x[0], x[1], false);
-        if (dunder(x[0], "__pow__"_site, x + 1, 2, r))
+        if (given[2].is_none())
+            return arithmetic(Op::Pow, given[0], given[1], false);
+        if (dunder(given[0], "__pow__"_site, given + 1, 2, r))
             return r;
-        return pow_mod_any(x[0], x[1], x[2]);
+        return pow_mod_any(given[0], given[1], given[2]);
     }
     if (is("divmod")) {
         if (!only({}) || !arity(2, 2))
@@ -6464,18 +6527,19 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return raised() ? Any() : tuple_any(list<Any>{whole, eval(Op::Mod, "", {x[0], x[1]})});
     }
     if (is("round")) {
-        if (!only({"ndigits"}) || !arity(1, 2))
+        Any both[2];
+        if (!named({"number", "ndigits"}, 1, both))
             return Any();
-        bool given = npos == 2;
-        const Any nd = npos == 2 ? x[1] : kw("ndigits", Any(), &given);
+        const bool given = npos + s.nkw == 2;
+        const Any &number = both[0], &nd = both[1];
         const Any digits = given ? indexed(nd) : Any();
         if (raised())
             return Any();
-        if (Any r; round_any(x[0], digits, r))
+        if (Any r; round_any(number, digits, r))
             return r;
-        if (Any r; dunder(x[0], "__round__"_site, &nd, given ? 1 : 0, r))
+        if (Any r; dunder(number, "__round__"_site, &nd, given ? 1 : 0, r))
             return r;
-        return type_error(std::string("type ") + tp_name(x[0]) + " doesn't define __round__ method"), Any();
+        return type_error(std::string("type ") + tp_name(number) + " doesn't define __round__ method"), Any();
     }
     if (is("format")) {
         if (!only({}) || !arity(1, 2))
@@ -8132,6 +8196,8 @@ Any arith_rest(Op op, Any a, Any b)
     if ((op == Op::Add || op == Op::IAdd) && a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor)
         return settled(of_str(str_of(a) + str_of(b)));
     if (op == Op::Add && a.type() == b.type() && (a.type() == list_desc() || a.type() == &tuple_type)) {
+        if (const Any* one = a.type() == &tuple_type ? tuple_unchanged(a, b) : nullptr; one != nullptr)
+            return settled(*one);
         const list<Any> l = list_of(a).joined(list_of(b));
         return settled(a.type() == &tuple_type ? tuple_any(l) : list_any(l));
     }
@@ -8196,8 +8262,6 @@ Any mod(Any a, Any b)
 }
 Any lshift(Any a, Any b)
 {
-        if (const Any* one = a.type() == &tuple_type ? tuple_unchanged(a, b) : nullptr; one != nullptr)
-            return settled(*one);
     if (two_small(a, b) && b.int_value() >= Int(0) && b.int_value() < Int(32)) {
         const std::int64_t x = a.int_value().value();
         if (x >= -(std::int64_t{1} << 28) && x < std::int64_t{1} << 28)
