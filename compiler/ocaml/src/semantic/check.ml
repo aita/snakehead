@@ -12015,13 +12015,15 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
   match iter.desc with
   | A.Call ({ desc = A.Name "range"; _ }, args, []) when builtin_name fs "range" && not (dynamic_now () && (later_runs args || computed_step args)) ->
     let start, stop, step = range_args fs iter.loc args in
-    loop TInt (fun var b -> ForRange (var, start, stop, step, b))
+    let pre, start, stop = range_room fs loc target source_body iter.loc start stop step in
+    pre @ loop TInt (fun var b -> ForRange (var, start, stop, step, b))
   | A.Call ({ desc = A.Name "reversed"; _ }, [ { desc = A.Call ({ desc = A.Name "range"; _ }, args, []); loc = rloc } ], [])
     when builtin_name fs "reversed" && builtin_name fs "range" ->
     (* the range backwards: from its last value down to start, by -step *)
     let start, stop, step = range_args fs rloc args in
+    let room, start, stop = range_room fs loc target source_body rloc start stop step in
     let pre, start = match start.e with
-      | Int _ | Const _ | Local _ -> ([], start)
+      | Int _ | Const _ | Local _ -> (room, start)
       | _ ->
         (* start is read twice: once into a temporary *)
         let v = declare_var fs rloc (Hidden.start rloc) TInt in
@@ -12161,6 +12163,41 @@ and int_arg fs (a : A.expr) message =
   let x = if dyn_any [ x ] then dyn_to a.loc ~target:TInt (dyn "builtin:index_of" TAny a.loc [ x ]) else x in
   if x.ty <> TInt then error a.loc "%s" message;
   x
+
+(* list(range(a, b)) and its like in dynamic code: how many items there are is known before the first is made. More
+   than a list can hold are the errors CPython gives at once (SPEC.md 4.3), not a loop that ends when memory does.
+   The statements before the loop, and its bounds, held. *)
+and range_room fs loc (target : A.expr) (body : A.stmt list) rloc (start : expr) (stop : expr) step =
+  let whole = match fs.comp_state, body with
+    | Some { cs_kind = `List; cs_append; _ }, [ s ] -> s == cs_append && target.desc = A.Name Hidden.elt
+    | _ -> false in
+  let small (e : expr) = match const_int e with Some n -> Int64.abs n < 0x100000000000000L && n <> Int64.min_int | None -> false in
+  if not (whole && dynamic_now () && !Syntax.Int_mode.bigint) || (small start && small stop) then ([], start, stop)
+  else begin
+    let at desc = A.mk desc rloc in
+    let int n = at (A.Constant (A.Int (Int64.to_string n))) in
+    let name part = at (A.Name (Hidden.part part rloc)) in
+    let hold part x =
+      let v = declare_var fs rloc (Hidden.part part rloc) TInt in
+      (mk_stmt (Assign (v, x)) loc, mk (Local v) TInt rloc) in
+    let first, start = hold "range_start" start in
+    let second, stop = hold "range_stop" stop in
+    let span = at (A.BinOp (name "range_stop", A.Sub, name "range_start")) in
+    let count =
+      if step = 1L then span
+      else if step > 0L then at (A.BinOp (at (A.BinOp (span, A.Add, int (Int64.pred step))), A.FloorDiv, int step))
+      else
+        (* (the same of the range the other way round: -step may be no int of 64 bits, so step stays below 0) *)
+        at (A.BinOp (at (A.BinOp (span, A.Add, at (A.UnaryOp (A.USub, int (Int64.neg (Int64.succ step)))))), A.FloorDiv, at (A.BinOp (at (A.UnaryOp (A.USub, int (Int64.neg (Int64.succ step)))), A.Sub, int 1L)))) in
+    let stmt s = { A.s; sloc = loc } in
+    let raised exc args = stmt (A.Raise (Some (a_call (Hidden.builtin exc) args rloc), None)) in
+    let above n b = stmt (A.If (at (A.Compare (count, [ A.Gt ], [ int n ])), b, [])) in
+    let checked = check_block fs [
+      above 0x200000000000000L   (* (2 ** 60 bytes, 8 an item) *)
+        [ above Int64.max_int [ raised "OverflowError" [ at (A.Constant (A.Str "Python int too large to convert to C ssize_t")) ] ];
+          raised "MemoryError" [] ] ] in
+    ((first :: second :: checked), start, stop)
+  end
 
 and range_args fs loc (args : A.expr list) =
   let ints = List.map (fun a -> int_arg fs a "range() takes ints") args in

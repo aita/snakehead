@@ -897,6 +897,7 @@ struct Func {
     // (the calls and loop rounds left before it is asked for: jit::ready)
     mutable std::uint32_t countdown = 1;
     mutable bool met = false;
+    mutable std::uint8_t boxes = 0;   // how its result becomes an Any (jit::Boxes; 0: not asked yet)
 #endif
     Function tb{nullptr, nullptr, 0};   // what a traceback entry names
     std::uint32_t line_at(std::uint32_t pc) const
@@ -995,6 +996,9 @@ struct VClass {
     int attrs_slot = -1;
     // whether an object of it was given one of a method's name: a call asks the object first from then on (own_attr)
     mutable bool hides = false;
+#if SNAKEHEAD_VM_JIT
+    mutable std::uint8_t by_identity = 0;   // whether == of its objects is `is` (jit::by_identity): 1, 2 no, 0 not asked yet
+#endif
     // whether a field or a class attribute of it hides a method of a base (hidden_methods): 0 no, 1 yes, -1 not asked yet
     mutable std::int8_t covers = -1;
     // the class defaults a read of a field not set finds (CPython's class attribute): by index

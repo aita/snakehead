@@ -3446,6 +3446,8 @@ Any new_iter(const list<Any>& items) { return seq_iter(list_any(items)); }
 
 // the next value of an iterator: false at its end, or with an exception pending (a generator's)
 bool next_of(const Any& it, Any& out) { return dyn_iter(it)->next(out); }
+// Whether a list can hold what the iterator still gives, as far as that is known: false, with the error pending (range_fits)
+bool left_fits(const Any& it) { return it.type() != &RangeIter::descriptor || range_fits(static_cast<const RangeIter*>(dyn_iter(it))->left); }
 
 std::int64_t length(const Any& a);
 
@@ -3772,9 +3774,13 @@ list<Any> values_of(const Any& v)
     } else if (is_range(v)) {
         const RangeObj* r = range_obj(v);
         const std::uint64_t n = range_len(r);
+        if (!range_fits(n))
+            return out;
         for (std::uint64_t i = 0; i < n; i++)
             out.append(Any::of_int(range_at(r->start, r->step, i)));
     } else if (is_iter(v)) {
+        if (!left_fits(v))
+            return out;
         for (Any x; next_of(v, x);)
             out.append(x);
     } else if (has_method(v, "__iter__"_site) || has_method(v, "__getitem__"_site)) {
@@ -4679,6 +4685,8 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
         if (name == "extend" && n == 1 && args[0].kind() != Kind::Str && !is_set(args[0]) && !is_dict(args[0]) && view_kind(args[0]) < 0) {
             const FieldList* const f = field_list(self);
             const Any it = make_iter(args[0]);   // each value appended as it comes
+            if (raised() || !left_fits(it))
+                return Any();
             for (Any x; !raised() && next_of(it, x);)
                 if (const Any made = item_for(self, x); !raised())
                     f->kind->append(f->of, made);
@@ -4779,6 +4787,8 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
             return Any();
         }
         const Any it = make_iter(args[0]);   // any iterable: each value appended as it comes
+        if (raised() || !left_fits(it))
+            return Any();
         for (Any x; !raised() && next_of(it, x);)
             l.append(x);
         return Any();

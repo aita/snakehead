@@ -392,6 +392,8 @@ DynIter* new_dyniter_of(VClass& c, const char* name, Word src, DynIterKind kind,
 
 // a range's length, as CPython computes it
 std::uint64_t range_len(const DynIter* r) { return snakehead::dyn::range_count(r->index, r->stop, r->step); }
+// Whether a list can hold what it still gives, as far as that is known: false, with the error pending
+bool left_fits(const DynIter* it) { return it->kind != DI_RANGE || snakehead::dyn::range_fits(range_len(it)); }
 
 Word new_native_bound(Word self, std::string_view name)
 {
@@ -4629,6 +4631,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "extend" && n == 2 && kws.empty() && (is_dyniter(args[1]) || is_gen(args[1]) || script_class(args[1]) != nullptr)) {
             const auto* f = static_cast<const FieldListW*>(v.p);
             auto* it = static_cast<DynIter*>(dyn_iter(args[1], true).p);   // each value appended as it comes
+            if (raised() || !left_fits(it))
+                return Word();
             for (Word x; !raised() && dyn_step(it, &x);)
                 if (const Word made = item_for(f, x); !raised())
                     list_append(f->of, made);
@@ -4846,7 +4850,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "extend" && n == 2) {
             if (is_dyniter(args[1]) || is_gen(args[1]) || script_class(args[1]) != nullptr) {   // each value appended as it comes
                 auto* it = static_cast<DynIter*>(dyn_iter(args[1], true).p);
-                if (raised())
+                if (raised() || !left_fits(it))
                     return Word();
                 for (Word x; dyn_step(it, &x);)
                     l.append(x);
@@ -5493,7 +5497,7 @@ Word dyn_aslist(Word v)
     }
     if (is_gen(v) || is_dyniter(v) || is_range(v) || has_method(v, "__iter__") || has_method(v, "__getitem__")) {   // drained
         auto* it = static_cast<DynIter*>(dyn_iter(v, true).p);
-        if (raised())
+        if (raised() || !left_fits(it))
             return Word();
         list<Word> out;
         Word x;
@@ -5708,6 +5712,53 @@ Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
     return dyn_builtin_kw(name, x, n, kws);
 }
 
+// range(...) of its n arguments
+Word dyn_range(const Word* x, std::uint32_t npos)
+{
+    if (npos == 0)
+        return throw_text<TypeError>("range expected at least 1 argument, got 0"), Word();
+    if (npos > 3)
+        return throw_text<TypeError>("range expected at most 3 arguments, got " + std::to_string(npos)), Word();
+    std::int64_t v[3] = {0, 0, 1};
+    for (std::uint32_t i = 0; i < npos; i++) {
+        const Word at = indexed(x[i]);
+        if (raised())
+            return Word();
+        if (any_kind(at) != A_INT && any_kind(at) != A_BOOL)
+            return throw_text<TypeError>(std::string("'") + any_type_name(at) + "' object cannot be interpreted as an integer"), Word();
+        const Int n = any_kind(at) == A_INT ? any_Int(at) : Int(index_of(at));
+        if (n != Int(n.clamped()))
+            return throw_text<OverflowError>(snakehead::dyn::range_past_64), Word();
+        v[npos == 1 ? 1 : i] = n.value();
+    }
+    if (v[2] == 0)
+        return throw_text<ValueError>("range() arg 3 must not be zero"), Word();
+    DynIter* r = new_dyniter_of(range_class, "range", wp(nullptr), DI_RANGE, v[0]);
+    r->stop = v[1];
+    r->step = v[2];
+    return wp(r);
+}
+// isinstance(x[0], x[1]): a bool of typed code, 1 or 0
+Word dyn_isinstance(const Word* x)
+{
+    if (is_tuple_w(x[1])) {
+        for (std::int64_t i = 0; i < tuple_size(x[1].p); i++) {
+            Word both[2] = {x[0], fields_of(x[1].p)[i]};
+            const bool is = dyn_isinstance(both).i != 0;
+            if (raised())
+                return Word();
+            if (is)
+                return wi(1);
+        }
+        return wi(0);
+    }
+    if (!is_typebox(x[1]))
+        return throw_text<TypeError>("isinstance() arg 2 must be a type, a tuple of types, or a union"), Word();
+    if (is_namedtuple_w(x[0]) && reinterpret_cast<const Descriptor*>(fields_of(x[1].p)[0].p) == snakehead::dyn::builtin_type("tuple"))
+        return wi(1);
+    return wi(snakehead::dyn::instance_of(to_any(x[0]), reinterpret_cast<const Descriptor*>(fields_of(x[1].p)[0].p)) ? 1 : 0);
+}
+
 Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names& kws)
 {
     if (name.find('*') != std::string_view::npos)
@@ -5735,6 +5786,11 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                                   + " positional argument" + (hi == 1 ? "" : "s") + " but " + std::to_string(npos) + (npos == 1 ? " was" : " were") + " given"), false;
         return true;
     };
+    // (the names are tried one after the other: these two first, which loops ask most)
+    if (name == "range")
+        return only({}) ? dyn_range(x, npos) : Word();
+    if (name == "isinstance")
+        return dyn_isinstance(x);
     if (name == "list" || name == "tuple") {
         if (!kws.empty())
             return throw_text<TypeError>(std::string(name) + "() takes no keyword arguments"), Word();
@@ -5863,32 +5919,6 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             if (shade_word(fields_of(t)[i] = dyn_iter(x[i], true)); raised())
                 return Word();
         return new_dyniter(wp(t), DI_ZIP, 0);
-    }
-    if (name == "range") {
-        if (!only({}))
-            return Word();
-        if (npos == 0)
-            return throw_text<TypeError>("range expected at least 1 argument, got 0"), Word();
-        if (npos > 3)
-            return throw_text<TypeError>("range expected at most 3 arguments, got " + std::to_string(npos)), Word();
-        std::int64_t v[3] = {0, 0, 1};
-        for (std::uint32_t i = 0; i < npos; i++) {
-            const Word at = indexed(x[i]);
-            if (raised())
-                return Word();
-            if (any_kind(at) != A_INT && any_kind(at) != A_BOOL)
-                return throw_text<TypeError>(std::string("'") + any_type_name(at) + "' object cannot be interpreted as an integer"), Word();
-            const Int n = any_kind(at) == A_INT ? any_Int(at) : Int(index_of(at));
-            if (n != Int(n.clamped()))
-                return throw_text<OverflowError>(snakehead::dyn::range_past_64), Word();
-            v[npos == 1 ? 1 : i] = n.value();
-        }
-        if (v[2] == 0)
-            return throw_text<ValueError>("range() arg 3 must not be zero"), Word();
-        DynIter* r = new_dyniter_of(range_class, "range", wp(nullptr), DI_RANGE, v[0]);
-        r->stop = v[1];
-        r->step = v[2];
-        return wp(r);
     }
     if (name == "iter") {
         if (!only({}))
@@ -6171,24 +6201,6 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         snakehead::detail::raise_narrowed_type(snakehead::detail::NarrowForm::narrowed, nullptr, expected.c_str(), nullptr, 0,
                                                any_type_name(x[0]));
         return Word();
-    }
-    if (name == "isinstance") {   // (a bool of typed code: 1 or 0)
-        if (is_tuple_w(x[1])) {
-            for (std::int64_t i = 0; i < tuple_size(x[1].p); i++) {
-                Word both[2] = {x[0], fields_of(x[1].p)[i]};
-                const bool is = dyn_builtin_kw(name, both, 2, {}).i != 0;
-                if (raised())
-                    return Word();
-                if (is)
-                    return wi(1);
-            }
-            return wi(0);
-        }
-        if (!is_typebox(x[1]))
-            return throw_text<TypeError>("isinstance() arg 2 must be a type, a tuple of types, or a union"), Word();
-        if (is_namedtuple_w(x[0]) && reinterpret_cast<const Descriptor*>(fields_of(x[1].p)[0].p) == snakehead::dyn::builtin_type("tuple"))
-            return wi(1);
-        return wi(snakehead::dyn::instance_of(to_any(x[0]), reinterpret_cast<const Descriptor*>(fields_of(x[1].p)[0].p)) ? 1 : 0);
     }
     if (name == "callable") {
         const Word v = x[0];
