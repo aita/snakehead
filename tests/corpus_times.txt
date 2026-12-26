@@ -1,3 +1,5 @@
 # The programs of corpus_test that take much longer than the others, by the test's options, and "*", the
 # middling program: OPTIONS: PROGRAM SECONDS. --shard deals the programs to its parts by them (shard.py).
 # Written from a run of the CI: python .github/ci/ci.py times RUN
+--cc msvc --threads --release: * 106
+--cc msvc --threads --release: large_frames 800

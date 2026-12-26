@@ -3,22 +3,10 @@ import threading
 from collections.abc import Iterator
 
 
-# (in a build without optimisation its frame is larger than the stack that is kept free, 256 KiB)
+# (in a build without optimisation its frame is larger than the stack that is kept free, 256 KiB: some 310 KiB with clang.
+# No longer than that asks: with half as many lines again an optimiser takes three times as long)
 def deep(k: int, left: int) -> int:
     t = 0
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-    t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
     t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
     t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
     t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
@@ -89,19 +77,6 @@ class Walker:
         t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
         t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
         t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
         yield t
         if left > 0:
             yield from self.walk(left - 1)
@@ -109,19 +84,6 @@ class Walker:
     def deep(self, left: int) -> int:
         k = self.k
         t = 0
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-        t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
         t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
         t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
         t += k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k + k ** k // k
