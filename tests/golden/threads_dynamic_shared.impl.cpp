@@ -155,9 +155,10 @@ void one_thread()
             SNK_KEEP(held34_2); SNK_CHECK(34);
     // L34: print(bad, len(SEEN), sorted(SEEN)[:3], len(KEYED))
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "sorted",
-            {py::load_global(threads_dynamic_shared::SEEN)});  SNK_KEEP(tmp_10); SNK_CHECK_GC(34);
-    Any held34_3 = py::dyn::run(py::dyn::Op(44), "", {tmp_10, Any(), py::box(Int(3)), Any()});
-            SNK_KEEP(held34_3); SNK_DROP(bad, i, tmp_10); SNK_CHECK_GC(34);
+            {py::load_global(threads_dynamic_shared::SEEN)});
+            SNK_KEEP(tmp_10); SNK_DROP(bad, i); SNK_CHECK_GC(34);
+    Any held34_3 = py::dyn::getslice(tmp_10, Any(), py::box(Int(3)), Any());
+            SNK_KEEP(held34_3); SNK_DROP(tmp_10); SNK_CHECK_GC(34);
     Int held34_4 = py::dyn::len(py::load_global(threads_dynamic_shared::KEYED));
             SNK_KEEP(held34_4); SNK_CHECK(34);
     py::print_with(" ", " ", held34, held34_2);  SNK_DROP(held34); SNK_CHECK_GC(34);

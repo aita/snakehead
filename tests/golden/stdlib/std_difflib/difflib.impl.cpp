@@ -840,7 +840,7 @@ bool unified_diff::body_2(str& out)
             }
             if (tmp_27) {
                 // L1195: for line in a[i1:i2]:
-                tmp_28 = py::dyn::run(py::dyn::Op(44), "", {a, i1, i2, Any()});
+                tmp_28 = py::dyn::getslice(a, i1, i2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
@@ -878,7 +878,7 @@ bool unified_diff::body_2(str& out)
             }
             if (tmp_33) {
                 // L1199: for line in a[i1:i2]:
-                tmp_34 = py::dyn::run(py::dyn::Op(44), "", {a, i1, i2, Any()});
+                tmp_34 = py::dyn::getslice(a, i1, i2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
@@ -915,7 +915,7 @@ bool unified_diff::body_2(str& out)
             }
             if (tmp_39) {
                 // L1202: for line in b[j1:j2]:
-                tmp_40 = py::dyn::run(py::dyn::Op(44), "", {b, j1, j2, Any()});
+                tmp_40 = py::dyn::getslice(b, j1, j2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
@@ -2041,7 +2041,7 @@ bool context_diff::body_2(str& out)
             }
             if (tmp_31) {
                 // L1286: for line in a[i1:i2]:
-                tmp_32 = py::dyn::run(py::dyn::Op(44), "", {a, i1, i2, Any()});
+                tmp_32 = py::dyn::getslice(a, i1, i2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
@@ -2149,7 +2149,7 @@ bool context_diff::body_4(str& out)
             }
             if (tmp_44) {
                 // L1295: for line in b[j1:j2]:
-                tmp_45 = py::dyn::run(py::dyn::Op(44), "", {b, j1, j2, Any()});
+                tmp_45 = py::dyn::getslice(b, j1, j2, Any());
                 if (py::raised()) {
                     tstate_4 = 0;
                     return false;
@@ -5614,9 +5614,8 @@ bool _line_iterator::snk_h_step(Any& out)
                                                     if (tmp_43) {
                                                         // L1515: yield
                                                         //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                                                        tmp_44 = py::dyn::run(py::dyn::Op(44), "",
-                                                                {lines, Any(), Any(), Any()});
-                                                                SNK_LEAVE_PASS();
+                                                        tmp_44 = py::dyn::getslice(lines, Any(),
+                                                                Any(), Any());  SNK_LEAVE_PASS();
                                                         _make_line_13 =
                                                                 difflib::_make_line(tmp_44, Any(),
                                                                 py::box(Int(0)), num_lines);
@@ -6533,7 +6532,7 @@ bool restore::body_1(str& out)
             line = _dyn_line_2108_4;
             // L2109: if line[:2] in prefixes:
             //            yield line[2:]
-            tmp_8 = py::dyn::run(py::dyn::Op(44), "", {line, Any(), py::box(Int(2)), Any()});
+            tmp_8 = py::dyn::getslice(line, Any(), py::box(Int(2)), Any());
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -6545,7 +6544,7 @@ bool restore::body_1(str& out)
             }
             if (tmp_9) {
                 // L2110: yield line[2:]
-                tmp_10 = py::dyn::run(py::dyn::Op(44), "", {line, py::box(Int(2)), Any(), Any()});
+                tmp_10 = py::dyn::getslice(line, py::box(Int(2)), Any(), Any());
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
@@ -8780,9 +8779,9 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     Any line1 = py::dyn::unbound();  SNK_CHECK(1818);
     Any line2 = py::dyn::unbound();  SNK_CHECK(1818);
             SNK_ROOTS(this, data_list, line_num, text, size, max, i, n, mark, line1, line2,
-                    (Int) tmp_2, (Any) tmp_4, (Any) tmp_5, (Int) i_2, (Int) max_2, (Int) n_2,
-                    (Int) size_2, (Int) value_1, (Int) value_2, (Int) value_3, (Any) tmp_16,
-                    (Any) tmp_18, (Any) tmp_21);
+                    (Any) tmp_4, (Any) tmp_5, (Int) i_2, (Int) max_2, (Int) n_2, (Int) size_2,
+                    (Int) value_1, (Int) value_2, (Int) value_3, (Any) tmp_16, (Any) tmp_18,
+                    (Any) tmp_21);
     // L1827: if not line_num:
     //            data_list.append((line_num,text))
     //            return
@@ -8794,7 +8793,7 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     }
 
     // L1832: size = len(text)
-    Int tmp_2 = py::dyn::len(text);  SNK_KEEP(tmp_2); SNK_CHECK(1832);
+    Int tmp_2 = py::dyn::len(text);  SNK_CHECK(1832);
     size = py::box(tmp_2);  SNK_KEEP(size); SNK_GC();
     max = this->_wrapcolumn;  SNK_KEEP(max);
     // L1834: if (size <= max) or ((size -(text.count('\0')*3)) <= max):
@@ -8953,12 +8952,11 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
             }
         }
     }
-            SNK_GC();
+            SNK_DROP(max, n, size); SNK_GC();
 
-    line1 = py::dyn::run(py::dyn::Op(44), "", {text, Any(), i, Any()});
-            SNK_KEEP(line1); SNK_CHECK_GC(1856);
-    line2 = py::dyn::run(py::dyn::Op(44), "", {text, i, Any(), Any()});
-            SNK_KEEP(line2); SNK_DROP(i, max, n, size, text); SNK_CHECK_GC(1857);
+    line1 = py::dyn::getslice(text, Any(), i, Any());  SNK_KEEP(line1); SNK_CHECK_GC(1856);
+    line2 = py::dyn::getslice(text, i, Any(), Any());
+            SNK_KEEP(line2); SNK_DROP(i, text); SNK_CHECK_GC(1857);
 
     // L1862: if mark:
     //            line1 = line1 + '\1'
@@ -9709,8 +9707,7 @@ list<str> get_close_matches(str word, Any possibilities, Int n, double cutoff)
     // L751: result = sorted(result, reverse=True)[:n]
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted/reverse", {result, py::box(true)});
             SNK_KEEP(tmp_9); SNK_CHECK(751);
-    result = py::dyn::run(py::dyn::Op(44), "", {tmp_9, Any(), py::box(n), Any()});
-            SNK_KEEP(result); SNK_CHECK(751);
+    result = py::dyn::getslice(tmp_9, Any(), py::box(n), Any());  SNK_KEEP(result); SNK_CHECK(751);
     list<str> comp;  SNK_KEEP(comp);
     Any item753_18;  SNK_KEEP(item753_18);
     // L753: [x for score, x in result]
@@ -10082,10 +10079,9 @@ Any _make_line(Any lines, Any format_key, Any side, Any num_lines)
             SNK_ROOTS_IN(py::ctx(), lines, format_key, side, num_lines, text, markers, sub_info,
                     key, begin, end, (Any) aug_item1415_4, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_5, (Any) tmp_6, (std::pair<Any, Any>) values_1, (Any) item1427_12,
-                    (Any) tmp_7, (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held, (Any) _dyn_key_1427_8,
-                    (py::shadow::ErasedWide) held_2, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_16, (Any) tmp_19,
+                    (Any) tmp_7, (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held,
+                    (Any) _dyn_key_1427_8, (py::shadow::ErasedWide) held_2, (Any) tmp_9,
+                    (Any) tmp_11, (Any) tmp_13, (Any) tmp_14, (Any) tmp_16, (Any) tmp_19,
                     (Any) tmp_20);
     Any aug_item1415_4 = py::dyn::getitem(num_lines, side);
             SNK_KEEP(aug_item1415_4); SNK_CHECK(1415);
@@ -10097,7 +10093,7 @@ Any _make_line(Any lines, Any format_key, Any side, Any num_lines)
         Any tmp_1 = py::dyn::getitem(num_lines, side);  SNK_KEEP(tmp_1); SNK_CHECK(1419);
         Any tmp_2 = py::dyn::callmethod(site_pop_1, lines, {py::box(Int(0))});
                 SNK_KEEP(tmp_2); SNK_CHECK(1419);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(44), "", {tmp_2, py::box(Int(2)), Any(), Any()});
+        Any tmp_3 = py::dyn::getslice(tmp_2, py::box(Int(2)), Any(), Any());
                 SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(1419);
         return py::box(std::pair<Any, Any>{tmp_1, tmp_3});
     }
@@ -10136,7 +10132,7 @@ Any _make_line(Any lines, Any format_key, Any side, Any num_lines)
         Any tmp_7 = py::dyn::run(py::dyn::Op(49), "reversed", {sub_info});
                 SNK_KEEP(tmp_7); SNK_CHECK(1427);
         Iterator<Any>* tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_7}));
-                SNK_KEEP(tmp_8); SNK_CHECK(1427);
+                SNK_DROP(tmp_5, tmp_6, tmp_7, values_1); SNK_CHECK(1427);
         Iterator<Any>* generator_1 = tmp_8;  SNK_KEEP(generator_1);
         while (generator_1->next(item1427_12)) {  SNK_KEEP(item1427_12);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item1427_12, 2));  SNK_KEEP(held);
@@ -10144,35 +10140,31 @@ Any _make_line(Any lines, Any format_key, Any side, Any num_lines)
             Any _dyn_key_1427_8 = unpacked1427;  SNK_KEEP(_dyn_key_1427_8);
             auto held_2 = py::dyn::as_pair(py::dyn::unpacked(unpacked1427_2, 2));  SNK_KEEP(held_2);
             auto& [_dyn_begin_1427_8, _dyn_end_1427_8] = held_2;  SNK_CHECK(1427);
-            key = _dyn_key_1427_8;  SNK_KEEP(key);
+            key = _dyn_key_1427_8;  SNK_KEEP(key); SNK_DROP(_dyn_key_1427_8);
             begin = _dyn_begin_1427_8;  SNK_KEEP(begin);
             end = _dyn_end_1427_8;  SNK_KEEP(end);
             // L1428: text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
-            Any tmp_9 = py::dyn::run(py::dyn::Op(44), "", {text, py::box(Int(0)), begin, Any()});
+            Any tmp_9 = py::dyn::getslice(text, py::box(Int(0)), begin, Any());
                     SNK_KEEP(tmp_9); SNK_CHECK(1428);
             Any tmp_10 = py::dyn::add(tmp_9, py::box(str(std::string_view("\000", 1))));
-                    SNK_KEEP(tmp_10); SNK_CHECK(1428);
+                    SNK_DROP(tmp_9); SNK_CHECK(1428);
             Any tmp_11 = py::dyn::add(tmp_10, key);  SNK_KEEP(tmp_11); SNK_CHECK(1428);
-            Any tmp_12 = py::dyn::run(py::dyn::Op(44), "", {text, begin, end, Any()});
-                    SNK_KEEP(tmp_12); SNK_CHECK(1428);
-            Any tmp_13 = py::dyn::add(tmp_11, tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(1428);
+            Any tmp_12 = py::dyn::getslice(text, begin, end, Any());  SNK_CHECK(1428);
+            Any tmp_13 = py::dyn::add(tmp_11, tmp_12);
+                    SNK_KEEP(tmp_13); SNK_DROP(tmp_11); SNK_CHECK(1428);
             Any tmp_14 = py::dyn::add(tmp_13, py::box(str("\001")));
-                    SNK_KEEP(tmp_14); SNK_CHECK(1428);
-            Any tmp_15 = py::dyn::run(py::dyn::Op(44), "", {text, end, Any(), Any()});
-                    SNK_DROP(_dyn_key_1427_8, tmp_10, tmp_11, tmp_12, tmp_13, tmp_9);
-                    SNK_CHECK(1428);
+                    SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK(1428);
+            Any tmp_15 = py::dyn::getslice(text, end, Any(), Any());  SNK_CHECK(1428);
             text = py::dyn::add(tmp_14, tmp_15);  SNK_KEEP(text); SNK_DROP(tmp_14); SNK_CHECK(1428);
         }
-                SNK_KEEP(item1427_12); SNK_CHECK(1427);
-        text = py::dyn::run(py::dyn::Op(44), "", {text, py::box(Int(2)), Any(), Any()});
-                SNK_KEEP(text);
-                SNK_DROP(generator_1, item1427_12, tmp_5, tmp_6, tmp_7, tmp_8, values_1);
-                SNK_CHECK(1429);
+                SNK_DROP(generator_1, item1427_12); SNK_CHECK(1427);
+        text = py::dyn::getslice(text, py::box(Int(2)), Any(), Any());
+                SNK_KEEP(text); SNK_CHECK(1429);
     } else {
         // L1432: text = lines.pop(0)[2:]
         Any tmp_16 = py::dyn::callmethod(site_pop_4, lines, {py::box(Int(0))});
                 SNK_KEEP(tmp_16); SNK_CHECK(1432);
-        text = py::dyn::run(py::dyn::Op(44), "", {tmp_16, py::box(Int(2)), Any(), Any()});
+        text = py::dyn::getslice(tmp_16, py::box(Int(2)), Any(), Any());
                 SNK_KEEP(text); SNK_DROP(tmp_16); SNK_CHECK(1432);
         // L1435: if not text:
         //            text = ' '

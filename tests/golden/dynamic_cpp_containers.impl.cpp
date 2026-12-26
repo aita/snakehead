@@ -72,7 +72,7 @@ void pairs()
     Int held10_5 = py::dyn::len(t);  SNK_KEEP(held10_5); SNK_CHECK(10);
     Any held10_6 = py::dyn::getitem(t, py::box(Int(1)));  SNK_KEEP(held10_6); SNK_CHECK_GC(10);
     Any held10_7 = py::dyn::getitem(t, py::box(Int(-1)));  SNK_KEEP(held10_7); SNK_CHECK_GC(10);
-    Any held10_8 = py::dyn::run(py::dyn::Op(44), "", {t, py::box(Int(0)), py::box(Int(2)), Any()});
+    Any held10_8 = py::dyn::getslice(t, py::box(Int(0)), py::box(Int(2)), Any());
             SNK_KEEP(held10_8); SNK_CHECK_GC(10);
     Any held10_9 = py::dyn::add(t, py::box(std::tuple<Any>{Any()}));
             SNK_KEEP(held10_9); SNK_CHECK_GC(10);

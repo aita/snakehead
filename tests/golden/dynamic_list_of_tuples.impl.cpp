@@ -417,8 +417,7 @@ void snk_h_top()
     // L71: print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
     Any held71 = dynamic_list_of_tuples::q->items;  SNK_KEEP(held71);
     // L71: print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(44), "",
-            {dynamic_list_of_tuples::q->items, Any(), py::box(Int(2)), Any()});
+    Any tmp_1 = py::dyn::getslice(dynamic_list_of_tuples::q->items, Any(), py::box(Int(2)), Any());
             SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
     Any held71_2 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_1});
             SNK_KEEP(held71_2); SNK_CHECK_GC(71);

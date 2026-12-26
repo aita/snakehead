@@ -112,7 +112,7 @@ SNK_SMALL Any sets(Any b, Any x)
 {
     SNK_DEF("sets", 49, Any);  SNK_ROOTS(b, x);
 
-    py::dyn::run(py::dyn::Op(45), "", {b, py::box(Int(0)), py::box(Int(2)), Any(), x});
+    py::dyn::setslice(b, py::box(Int(0)), py::box(Int(2)), Any(), x);
             SNK_DROP(x); SNK_CHECK_GC(50);
     return b;
 }
@@ -122,8 +122,7 @@ SNK_SMALL Any sets2(Any b, Any x)
 {
     SNK_DEF("sets2", 54, Any);  SNK_ROOTS(b, x);
 
-    py::dyn::run(py::dyn::Op(45), "", {b, Any(), Any(), py::box(Int(2)), x});
-            SNK_DROP(x); SNK_CHECK_GC(55);
+    py::dyn::setslice(b, Any(), Any(), py::box(Int(2)), x);  SNK_DROP(x); SNK_CHECK_GC(55);
     return b;
 }
 
@@ -848,29 +847,29 @@ void run(Any b)
     bool held158_2 = py::bytes_literal<"">() == bytes();  SNK_GC();
     // L158: print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
     Any tmp_75 = py::dyn::run(py::dyn::Op(49), "bytearray", {b});
-            SNK_KEEP(tmp_75); SNK_CHECK_GC(158);
-    bool held158_3 = py::dyn::eq(b, tmp_75);  SNK_CHECK(158);
-    Any held158_4 = py::dyn::run(py::dyn::Op(44), "", {b, Any(), py::box(Int(0)), Any()});
+            SNK_KEEP(tmp_75); SNK_DROP(_dyn_v_146_4, ba, c, d, either_1, either_2, either_3, f);
+            SNK_DROP(free_1, generator_1, generator_2, it, join_typed_1, make_1, make_2, opt_1);
+            SNK_DROP(opt_2, p, pair_1, parts_1, q, r, s, boolop);
+            SNK_DROP(chained136_4, comp, comp_2, held123, held123_2, held123_3, held123_4, held131);
+            SNK_DROP(held131_2, held135, held135_2, held152, held152_2, held153, held153_2);
+            SNK_DROP(held153_3, held153_4, held154, held154_2, held155, held155_2, held155_3);
+            SNK_DROP(held155_4, held155_5, held156, held156_2, held156_3, held156_4, held157_3);
+            SNK_DROP(items143_4, unpacked143_4, i, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);
+            SNK_DROP(snk_u_5, snk_u_6, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
+            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_25);
+            SNK_DROP(tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32);
+            SNK_DROP(tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_4);
+            SNK_DROP(tmp_40, tmp_41, tmp_42, tmp_43, tmp_45, tmp_46, tmp_47, tmp_48);
+            SNK_DROP(tmp_49, tmp_5, tmp_50, tmp_52, tmp_55, tmp_56, tmp_57, tmp_58);
+            SNK_DROP(tmp_59, tmp_6, tmp_60, tmp_61, tmp_62, tmp_64, tmp_65, tmp_68);
+            SNK_DROP(tmp_7, tmp_8, tmp_9, v, x, y, z); SNK_CHECK_GC(158);
+    bool held158_3 = py::dyn::eq(b, tmp_75);  SNK_DROP(tmp_75); SNK_CHECK(158);
+    Any held158_4 = py::dyn::getslice(b, Any(), py::box(Int(0)), Any());
             SNK_KEEP(held158_4); SNK_CHECK_GC(158);
-    Any held158_5 = py::dyn::run(py::dyn::Op(44), "", {b, py::box(Int(5)), Any(), Any()});
+    Any held158_5 = py::dyn::getslice(b, py::box(Int(5)), Any(), Any());
             SNK_KEEP(held158_5); SNK_CHECK_GC(158);
-    Any held158_6 = py::dyn::run(py::dyn::Op(44), "", {b, py::box(Int(-2)), Any(), Any()});
-            SNK_KEEP(held158_6); SNK_DROP(_dyn_v_146_4, b, ba, c, d, either_1, either_2, either_3);
-            SNK_DROP(f, free_1, generator_1, generator_2, it, join_typed_1, make_1, make_2);
-            SNK_DROP(opt_1, opt_2, p, pair_1, parts_1, q, r, s);
-            SNK_DROP(boolop, chained136_4, comp, comp_2, held123, held123_2, held123_3, held123_4);
-            SNK_DROP(held131, held131_2, held135, held135_2, held152, held152_2, held153);
-            SNK_DROP(held153_2, held153_3, held153_4, held154, held154_2, held155, held155_2);
-            SNK_DROP(held155_3, held155_4, held155_5, held156, held156_2, held156_3, held156_4);
-            SNK_DROP(held157_3, items143_4, unpacked143_4, i, snk_u, snk_u_1, snk_u_2, snk_u_3);
-            SNK_DROP(snk_u_4, snk_u_5, snk_u_6, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13);
-            SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20);
-            SNK_DROP(tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31);
-            SNK_DROP(tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39);
-            SNK_DROP(tmp_4, tmp_40, tmp_41, tmp_42, tmp_43, tmp_45, tmp_46, tmp_47);
-            SNK_DROP(tmp_48, tmp_49, tmp_5, tmp_50, tmp_52, tmp_55, tmp_56, tmp_57);
-            SNK_DROP(tmp_58, tmp_59, tmp_6, tmp_60, tmp_61, tmp_62, tmp_64, tmp_65);
-            SNK_DROP(tmp_68, tmp_7, tmp_75, tmp_8, tmp_9, v, x, y); SNK_DROP(z); SNK_CHECK_GC(158);
+    Any held158_6 = py::dyn::getslice(b, py::box(Int(-2)), Any(), Any());
+            SNK_KEEP(held158_6); SNK_DROP(b); SNK_CHECK_GC(158);
     py::print_with(" ", " ", held158, held158_2, held158_3);  SNK_GC();
     py::print_with(" ", " ", held158_4);  SNK_DROP(held158_4); SNK_CHECK_GC(158);
     py::print_with(" ", " ", held158_5);  SNK_DROP(held158_5); SNK_CHECK_GC(158);

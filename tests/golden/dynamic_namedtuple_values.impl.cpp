@@ -397,7 +397,7 @@ void main()
     //         mk(1) + (4,), mk(3) * 2, mk(5, 6)[::-1])
     Any tmp_22 = py::dyn::call(mk->value, {py::box(Int(5)), py::box(Int(6))});
             SNK_KEEP(tmp_22); SNK_CHECK_GC(52);
-    Any held52_7 = py::dyn::run(py::dyn::Op(44), "", {tmp_22, Any(), Any(), py::box(Int(-1))});
+    Any held52_7 = py::dyn::getslice(tmp_22, Any(), Any(), py::box(Int(-1)));
             SNK_KEEP(held52_7); SNK_CHECK_GC(52);
     py::print_with(" ", " ", held52, held52_2, held52_3);  SNK_GC();
     py::print_with(" ", " ", held52_4);  SNK_CHECK_GC(52);

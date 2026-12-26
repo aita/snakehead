@@ -83,14 +83,13 @@ void use(Any l, Int n)
         // L26: print("some", l[n], l[-1], l[0:1], l[::-1], l[n:], l[:n])
         Any held26 = py::dyn::getitem(l, py::box(n));  SNK_KEEP(held26); SNK_CHECK_GC(26);
         Any held26_2 = py::dyn::getitem(l, py::box(Int(-1)));  SNK_KEEP(held26_2); SNK_CHECK_GC(26);
-        Any held26_3 = py::dyn::run(py::dyn::Op(44), "",
-                {l, py::box(Int(0)), py::box(Int(1)), Any()});
+        Any held26_3 = py::dyn::getslice(l, py::box(Int(0)), py::box(Int(1)), Any());
                 SNK_KEEP(held26_3); SNK_CHECK_GC(26);
-        Any held26_4 = py::dyn::run(py::dyn::Op(44), "", {l, Any(), Any(), py::box(Int(-1))});
+        Any held26_4 = py::dyn::getslice(l, Any(), Any(), py::box(Int(-1)));
                 SNK_KEEP(held26_4); SNK_CHECK_GC(26);
-        Any held26_5 = py::dyn::run(py::dyn::Op(44), "", {l, py::box(n), Any(), Any()});
+        Any held26_5 = py::dyn::getslice(l, py::box(n), Any(), Any());
                 SNK_KEEP(held26_5); SNK_CHECK_GC(26);
-        Any held26_6 = py::dyn::run(py::dyn::Op(44), "", {l, Any(), py::box(n), Any()});
+        Any held26_6 = py::dyn::getslice(l, Any(), py::box(n), Any());
                 SNK_KEEP(held26_6); SNK_CHECK_GC(26);
         py::print_with(" ", " ", "some");  SNK_GC();
         py::print_with(" ", " ", held26);  SNK_DROP(held26); SNK_CHECK_GC(26);
@@ -308,16 +307,15 @@ void nums(Any l)
     Any rest = std::get<1>(items53_4);  SNK_KEEP(rest); SNK_GC();
     py::print(x, rest);  SNK_CHECK_GC(54);
     ys = py::dyn::box_copy(list<Int>{0} * 5);  SNK_KEEP(ys); SNK_CHECK_GC(55);
-    py::dyn::run(py::dyn::Op(45), "", {ys, py::box(Int(1)), py::box(Int(3)), Any(), l});
-            SNK_CHECK_GC(56);
+    py::dyn::setslice(ys, py::box(Int(1)), py::box(Int(3)), Any(), l);  SNK_CHECK_GC(56);
     // L57: print(ys, isinstance(l, list), type(l).__name__)
     bool snk_u = py::any_is_list(l);  SNK_GC();
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {l}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
-    py::print(ys, snk_u, tmp_1);  SNK_CHECK_GC(57);
-    py::dyn::run(py::dyn::Op(45), "", {l, py::box(Int(1)), py::box(Int(2)), Any(), l});
+            SNK_KEEP(tmp_1);
             SNK_DROP(rest, held52, held52_2, held52_3, held52_4, held52_5, held52_6, held52_8);
-            SNK_DROP(held52_9, items53_4, unpacked53_4, tmp_1, x, ys); SNK_CHECK_GC(58);
+            SNK_DROP(held52_9, items53_4, unpacked53_4, x); SNK_CHECK_GC(57);
+    py::print(ys, snk_u, tmp_1);  SNK_DROP(tmp_1, ys); SNK_CHECK_GC(57);
+    py::dyn::setslice(l, py::box(Int(1)), py::box(Int(2)), Any(), l);  SNK_CHECK_GC(58);
     py::print(l);  SNK_DROP(l); SNK_CHECK_GC(59);
 }
 

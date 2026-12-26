@@ -350,17 +350,17 @@ void main()
     py::print_with(" ", " ", held57_7, held57_8, held57_9);  SNK_CHECK_GC(57);
     py::print_with(" ", "\n", held57_10);  SNK_CHECK_GC(57);
     // L58: print(xs[1:3], xs[::-1], xs[:-1], s[::2], s[1:], s[5:])
-    Any held58 = py::dyn::run(py::dyn::Op(44), "", {xs, py::box(Int(1)), py::box(Int(3)), Any()});
+    Any held58 = py::dyn::getslice(xs, py::box(Int(1)), py::box(Int(3)), Any());
             SNK_KEEP(held58); SNK_CHECK_GC(58);
-    Any held58_2 = py::dyn::run(py::dyn::Op(44), "", {xs, Any(), Any(), py::box(Int(-1))});
+    Any held58_2 = py::dyn::getslice(xs, Any(), Any(), py::box(Int(-1)));
             SNK_KEEP(held58_2); SNK_CHECK_GC(58);
-    Any held58_3 = py::dyn::run(py::dyn::Op(44), "", {xs, Any(), py::box(Int(-1)), Any()});
+    Any held58_3 = py::dyn::getslice(xs, Any(), py::box(Int(-1)), Any());
             SNK_KEEP(held58_3); SNK_CHECK_GC(58);
-    Any held58_4 = py::dyn::run(py::dyn::Op(44), "", {s, Any(), Any(), py::box(Int(2))});
+    Any held58_4 = py::dyn::getslice(s, Any(), Any(), py::box(Int(2)));
             SNK_KEEP(held58_4); SNK_CHECK_GC(58);
-    Any held58_5 = py::dyn::run(py::dyn::Op(44), "", {s, py::box(Int(1)), Any(), Any()});
+    Any held58_5 = py::dyn::getslice(s, py::box(Int(1)), Any(), Any());
             SNK_KEEP(held58_5); SNK_CHECK_GC(58);
-    Any held58_6 = py::dyn::run(py::dyn::Op(44), "", {s, py::box(Int(5)), Any(), Any()});
+    Any held58_6 = py::dyn::getslice(s, py::box(Int(5)), Any(), Any());
             SNK_KEEP(held58_6); SNK_CHECK_GC(58);
     py::print_with(" ", " ", held58);  SNK_CHECK_GC(58);
     py::print_with(" ", " ", held58_2);  SNK_CHECK_GC(58);
@@ -369,8 +369,8 @@ void main()
     py::print_with(" ", " ", held58_5);  SNK_CHECK_GC(58);
     py::print_with(" ", "\n", held58_6);  SNK_CHECK_GC(58);
     zs = py::dyn::run(py::dyn::Op(49), "list", {xs});  SNK_KEEP(zs); SNK_CHECK_GC(59);
-    py::dyn::run(py::dyn::Op(45), "",
-            {zs, py::box(Int(1)), py::box(Int(3)), Any(), py::box(str("pq"))});  SNK_CHECK_GC(60);
+    py::dyn::setslice(zs, py::box(Int(1)), py::box(Int(3)), Any(), py::box(str("pq")));
+            SNK_CHECK_GC(60);
     py::dyn::run(py::dyn::Op(46), "", {zs, py::box(Int(0))});  SNK_CHECK_GC(61);
     zs = py::dyn::iadd(zs, py::box(str("r")));  SNK_KEEP(zs); SNK_CHECK_GC(62);
     py::dyn::run(py::dyn::Op(47), "", {zs, Any(), Any(), py::box(Int(2))});  SNK_CHECK_GC(63);
@@ -516,7 +516,7 @@ void main()
     // L83: print(max("abc"), any([0, "", None]), any(vals), all(vals), all([]), list("ab"), list(),
     //         list(d)[:0] == [])
     Any tmp_22 = py::dyn::run(py::dyn::Op(49), "list", {d});  SNK_KEEP(tmp_22); SNK_CHECK_GC(83);
-    Any tmp_23 = py::dyn::run(py::dyn::Op(44), "", {tmp_22, Any(), py::box(Int(0)), Any()});
+    Any tmp_23 = py::dyn::getslice(tmp_22, Any(), py::box(Int(0)), Any());
             SNK_KEEP(tmp_23); SNK_CHECK_GC(83);
     bool held83_8 = py::dyn::eq(tmp_23, py::box(list<Any>()));  SNK_CHECK_GC(83);
     py::print_with(" ", " ", held83);  SNK_CHECK_GC(83);

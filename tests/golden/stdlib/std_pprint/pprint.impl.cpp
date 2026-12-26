@@ -1884,7 +1884,7 @@ Any _words(Any line)
             i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(134);
         }
         // L135: parts.append(line[start:i])
-        Any tmp_13 = py::dyn::run(py::dyn::Op(44), "", {line, start, i, Any()});  SNK_CHECK(135);
+        Any tmp_13 = py::dyn::getslice(line, start, i, Any());  SNK_CHECK(135);
         py::dyn::callmethod(site_append_1, parts, {tmp_13});  SNK_CHECK(135);
         start = i;  SNK_KEEP(start);
     }

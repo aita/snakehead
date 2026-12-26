@@ -1792,311 +1792,311 @@ file calendar.impl.cpp ../../stdlib/calendar.py
 1172 311 """
 1173 317 months = [self._weeks_of_dates(year, m) for m in range(1, 13)]
 1183 318 return [months[i:i+width] for i in range(0, len(months), width) ]
-1206 320 def yeardays2calendar(self, year: int, width: int = 3) -> list[Any]:
-1210 321 """
-1211 328 months = [self.monthdays2calendar(year, m) for m in range(1, 13)]
-1223 329 return [months[i:i+width] for i in range(0, len(months), width) ]
-1246 331 def yeardayscalendar(self, year: int, width: int = 3) -> list[Any]:
-1250 332 """
-1251 337 months = [self.monthdayscalendar(year, m) for m in range(1, 13)]
-1263 338 return [months[i:i+width] for i in range(0, len(months), width) ]
-1287 347 def prweek(self, theweek: Any, width: int) -> None:
-1292 351 print(self.formatweek(theweek, width), end='')
-1297 353 def formatday(self, day: int, weekday: int, width: int) -> str:
-1302 354 """
-1303 357 if day == 0:
-1304 358 s = ''
-1306 360 s = '%2i' % day             # right-align single-digit days
-1310 361 return s.center(width)
-1317 363 def formatweek(self, theweek: Any, width: int) -> str:
-1322 367 return ' '.join(self.formatday(d, wd, width) for (d, wd) in theweek)
-l 1327 1341
-l 1342 1348
-1353 369 def formatweekday(self, day: int, width: int) -> str:
-1358 370 """
-1359 373 if width >= 9:
-1360 374 names = day_name
-1362 376 names = day_abbr
-1366 377 return names[day][:width].center(width)
-1376 379 def formatweekheader(self, width: int) -> str:
-1381 383 return ' '.join(self.formatweekday(i, width) for i in self.iterweekdays())
-l 1385 1393
-l 1394 1397
-1403 385 def formatmonthname(self, theyear: int, themonth: int, width: int, withyear: bool = True) -> str:
-1408 386 """
-1410 389 _validate_month(themonth)
-1412 391 s = month_name[themonth]
-1413 392 if withyear:
-1415 393 s = "%s %r" % (s, theyear)
-1421 394 return s.center(width)
-1428 396 def prmonth(self, theyear: int, themonth: int, w: int = 0, l: int = 0) -> None:
-1433 400 print(self.formatmonth(theyear, themonth, w, l), end='')
-1438 402 def formatmonth(self, theyear: int, themonth: int, w: int = 0, l: int = 0) -> str:
-1443 403 """
-1445 406 w = max(2, w)
-1446 407 l = max(1, l)
-1451 408 s = self.formatmonthname(theyear, themonth, 7 * (w + 1) - 1)
-1454 409 s = s.rstrip()
-1456 410 s += '\n' * l
-1459 411 s += self.formatweekheader(w).rstrip()
-1463 412 s += '\n' * l
-1468 413 for week in self.monthdays2calendar(theyear, themonth):
-1473 414 s += self.formatweek(week, w).rstrip()
-1477 415 s += '\n' * l
-1481 416 return s
-1486 418 def formatyear(self, theyear: int, w: int = 2, l: int = 1, c: int = 6, m: int = 3) -> str:
-1501 419 """
-1519 422 w = max(2, w)
-1520 423 l = max(1, l)
-1521 424 c = max(2, c)
-1539 425 colwidth = (w + 1) * 7 - 1
-1541 426 v = []
-1542 427 a = v.append
-1544 428 a(repr(theyear).center(colwidth*m+c*(m-1)).rstrip())
-1554 429 a('\n'*l)
-1557 430 header = self.formatweekheader(w)
-1559 431 for (i, row) in enumerate(self.yeardays2calendar(theyear, m)):
-1592 433 months = range(m*i+1, min(m*(i+1)+1, 13))
-1602 434 a('\n'*l)
-1606 435 names = (self.formatmonthname(theyear, k, colwidth, False)
-1616 437 a(formatstring(names, colwidth, c).rstrip())
-1621 438 a('\n'*l)
-1624 439 headers = (header for k in months)
-1632 440 a(formatstring(headers, colwidth, c).rstrip())
-1637 441 a('\n'*l)
-1641 444 height = max(len(cal) for cal in row)
-l 1646 1659
-l 1660 1667
-1680 445 for j in range(height):
-1698 446 weeks = []
-1705 447 for cal in row:
-1714 448 if j >= len(cal):
-1717 449 weeks.append('')
-1721 451 weeks.append(self.formatweek(cal[j], w))
-1730 452 a(formatstring(weeks, colwidth, c).rstrip())
-1736 453 a('\n' * l)
-1750 454 return ''.join(v)
-1757 456 def pryear(self, theyear: int, w: int = 0, l: int = 0, c: int = 6, m: int = 3) -> None:
-1762 458 print(self.formatyear(theyear, w, l, c, m), end='')
-1770 435 names = (self.formatmonthname(theyear, k, colwidth, False)
-1788 439 headers = (header for k in months)
-1802 487 def formatday(self, day: int, weekday: int) -> str:
-1810 491 if day == 0:
-1812 493 return '<td class="%s">&nbsp;</td>' % self.cssclass_noday
-1819 495 return '<td class="%s">%d</td>' % (self.cssclasses[weekday], day)
-1832 497 def formatweek(self, theweek: Any) -> str:
-1836 498 """
-1838 501 s = ''.join(self.formatday(d, wd) for (d, wd) in theweek)
-l 1843 1857
-l 1858 1864
-1867 502 return '<tr>%s</tr>' % s
-1874 504 def formatweekday(self, day: int) -> str:
-1882 509 self.cssclasses_weekday_head[day], day_abbr[day])
-1887 508 return '<th class="%s">%s</th>' % (
-1892 509 self.cssclasses_weekday_head[day], day_abbr[day])
-1896 511 def formatweekheader(self) -> str:
-1900 512 """
-1902 515 s = ''.join(self.formatweekday(i) for i in self.iterweekdays())
-l 1906 1914
-l 1915 1918
-1921 516 return '<tr>%s</tr>' % s
-1927 518 def formatmonthname(self, theyear: int, themonth: int, withyear: bool = True) -> str:
-1932 519 """
-1935 522 _validate_month(themonth)
-1936 523 if withyear:
-1938 524 s = '%s %s' % (month_name[themonth], theyear)
-1946 526 s = '%s' % month_name[themonth]
-1952 528 self.cssclass_month_head, s)
-1956 527 return '<tr><th colspan="7" class="%s">%s</th></tr>' % (
-1959 528 self.cssclass_month_head, s)
-1963 530 def formatmonth(self, theyear: int, themonth: int, withyear: bool = True) -> str:
-1970 531 """
-1976 534 v = []
-1977 535 a = v.append
-1980 536 a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' % (
-1983 537 self.cssclass_month))
+1205 320 def yeardays2calendar(self, year: int, width: int = 3) -> list[Any]:
+1209 321 """
+1210 328 months = [self.monthdays2calendar(year, m) for m in range(1, 13)]
+1222 329 return [months[i:i+width] for i in range(0, len(months), width) ]
+1244 331 def yeardayscalendar(self, year: int, width: int = 3) -> list[Any]:
+1248 332 """
+1249 337 months = [self.monthdayscalendar(year, m) for m in range(1, 13)]
+1261 338 return [months[i:i+width] for i in range(0, len(months), width) ]
+1284 347 def prweek(self, theweek: Any, width: int) -> None:
+1289 351 print(self.formatweek(theweek, width), end='')
+1294 353 def formatday(self, day: int, weekday: int, width: int) -> str:
+1299 354 """
+1300 357 if day == 0:
+1301 358 s = ''
+1303 360 s = '%2i' % day             # right-align single-digit days
+1307 361 return s.center(width)
+1314 363 def formatweek(self, theweek: Any, width: int) -> str:
+1319 367 return ' '.join(self.formatday(d, wd, width) for (d, wd) in theweek)
+l 1324 1338
+l 1339 1345
+1350 369 def formatweekday(self, day: int, width: int) -> str:
+1355 370 """
+1356 373 if width >= 9:
+1357 374 names = day_name
+1359 376 names = day_abbr
+1363 377 return names[day][:width].center(width)
+1374 379 def formatweekheader(self, width: int) -> str:
+1379 383 return ' '.join(self.formatweekday(i, width) for i in self.iterweekdays())
+l 1383 1391
+l 1392 1395
+1401 385 def formatmonthname(self, theyear: int, themonth: int, width: int, withyear: bool = True) -> str:
+1406 386 """
+1408 389 _validate_month(themonth)
+1410 391 s = month_name[themonth]
+1411 392 if withyear:
+1413 393 s = "%s %r" % (s, theyear)
+1419 394 return s.center(width)
+1426 396 def prmonth(self, theyear: int, themonth: int, w: int = 0, l: int = 0) -> None:
+1431 400 print(self.formatmonth(theyear, themonth, w, l), end='')
+1436 402 def formatmonth(self, theyear: int, themonth: int, w: int = 0, l: int = 0) -> str:
+1441 403 """
+1443 406 w = max(2, w)
+1444 407 l = max(1, l)
+1449 408 s = self.formatmonthname(theyear, themonth, 7 * (w + 1) - 1)
+1452 409 s = s.rstrip()
+1454 410 s += '\n' * l
+1457 411 s += self.formatweekheader(w).rstrip()
+1461 412 s += '\n' * l
+1466 413 for week in self.monthdays2calendar(theyear, themonth):
+1471 414 s += self.formatweek(week, w).rstrip()
+1475 415 s += '\n' * l
+1479 416 return s
+1484 418 def formatyear(self, theyear: int, w: int = 2, l: int = 1, c: int = 6, m: int = 3) -> str:
+1499 419 """
+1517 422 w = max(2, w)
+1518 423 l = max(1, l)
+1519 424 c = max(2, c)
+1537 425 colwidth = (w + 1) * 7 - 1
+1539 426 v = []
+1540 427 a = v.append
+1542 428 a(repr(theyear).center(colwidth*m+c*(m-1)).rstrip())
+1552 429 a('\n'*l)
+1555 430 header = self.formatweekheader(w)
+1557 431 for (i, row) in enumerate(self.yeardays2calendar(theyear, m)):
+1590 433 months = range(m*i+1, min(m*(i+1)+1, 13))
+1600 434 a('\n'*l)
+1604 435 names = (self.formatmonthname(theyear, k, colwidth, False)
+1614 437 a(formatstring(names, colwidth, c).rstrip())
+1619 438 a('\n'*l)
+1622 439 headers = (header for k in months)
+1630 440 a(formatstring(headers, colwidth, c).rstrip())
+1635 441 a('\n'*l)
+1639 444 height = max(len(cal) for cal in row)
+l 1644 1657
+l 1658 1665
+1678 445 for j in range(height):
+1696 446 weeks = []
+1703 447 for cal in row:
+1712 448 if j >= len(cal):
+1715 449 weeks.append('')
+1719 451 weeks.append(self.formatweek(cal[j], w))
+1728 452 a(formatstring(weeks, colwidth, c).rstrip())
+1734 453 a('\n' * l)
+1748 454 return ''.join(v)
+1755 456 def pryear(self, theyear: int, w: int = 0, l: int = 0, c: int = 6, m: int = 3) -> None:
+1760 458 print(self.formatyear(theyear, w, l, c, m), end='')
+1768 435 names = (self.formatmonthname(theyear, k, colwidth, False)
+1786 439 headers = (header for k in months)
+1800 487 def formatday(self, day: int, weekday: int) -> str:
+1808 491 if day == 0:
+1810 493 return '<td class="%s">&nbsp;</td>' % self.cssclass_noday
+1817 495 return '<td class="%s">%d</td>' % (self.cssclasses[weekday], day)
+1830 497 def formatweek(self, theweek: Any) -> str:
+1834 498 """
+1836 501 s = ''.join(self.formatday(d, wd) for (d, wd) in theweek)
+l 1841 1855
+l 1856 1862
+1865 502 return '<tr>%s</tr>' % s
+1872 504 def formatweekday(self, day: int) -> str:
+1880 509 self.cssclasses_weekday_head[day], day_abbr[day])
+1885 508 return '<th class="%s">%s</th>' % (
+1890 509 self.cssclasses_weekday_head[day], day_abbr[day])
+1894 511 def formatweekheader(self) -> str:
+1898 512 """
+1900 515 s = ''.join(self.formatweekday(i) for i in self.iterweekdays())
+l 1904 1912
+l 1913 1916
+1919 516 return '<tr>%s</tr>' % s
+1925 518 def formatmonthname(self, theyear: int, themonth: int, withyear: bool = True) -> str:
+1930 519 """
+1933 522 _validate_month(themonth)
+1934 523 if withyear:
+1936 524 s = '%s %s' % (month_name[themonth], theyear)
+1944 526 s = '%s' % month_name[themonth]
+1950 528 self.cssclass_month_head, s)
+1954 527 return '<tr><th colspan="7" class="%s">%s</th></tr>' % (
+1957 528 self.cssclass_month_head, s)
+1961 530 def formatmonth(self, theyear: int, themonth: int, withyear: bool = True) -> str:
+1968 531 """
+1974 534 v = []
+1975 535 a = v.append
+1978 536 a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' % (
+1981 537 self.cssclass_month))
+1983 536 a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' % (
+1984 537 self.cssclass_month))
 1985 536 a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' % (
-1986 537 self.cssclass_month))
-1987 536 a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' % (
-1988 538 a('\n')
-1990 539 a(self.formatmonthname(theyear, themonth, withyear=withyear))
-1993 540 a('\n')
-1995 541 a(self.formatweekheader())
-1997 542 a('\n')
-2001 543 for week in self.monthdays2calendar(theyear, themonth):
-2006 544 a(self.formatweek(week))
-2008 545 a('\n')
-2011 546 a('</table>')
-2012 547 a('\n')
-2014 548 return ''.join(v)
-2020 550 def formatyear(self, theyear: int, width: int = 3) -> str:
-2028 551 """
-2038 554 v = []
-2039 555 a = v.append
-2040 556 width = max(width, 1)
-2043 557 a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' %
-2046 558 self.cssclass_year)
+1986 538 a('\n')
+1988 539 a(self.formatmonthname(theyear, themonth, withyear=withyear))
+1991 540 a('\n')
+1993 541 a(self.formatweekheader())
+1995 542 a('\n')
+1999 543 for week in self.monthdays2calendar(theyear, themonth):
+2004 544 a(self.formatweek(week))
+2006 545 a('\n')
+2009 546 a('</table>')
+2010 547 a('\n')
+2012 548 return ''.join(v)
+2018 550 def formatyear(self, theyear: int, width: int = 3) -> str:
+2026 551 """
+2036 554 v = []
+2037 555 a = v.append
+2038 556 width = max(width, 1)
+2041 557 a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' %
+2044 558 self.cssclass_year)
+2046 557 a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' %
+2047 558 self.cssclass_year)
 2048 557 a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' %
-2049 558 self.cssclass_year)
-2050 557 a('<table border="0" cellpadding="0" cellspacing="0" class="%s">' %
-2051 559 a('\n')
-2054 560 a('<tr><th colspan="%d" class="%s">%s</th></tr>' % (
-2057 561 width, self.cssclass_year_head, theyear))
+2049 559 a('\n')
+2052 560 a('<tr><th colspan="%d" class="%s">%s</th></tr>' % (
+2055 561 width, self.cssclass_year_head, theyear))
+2057 560 a('<tr><th colspan="%d" class="%s">%s</th></tr>' % (
+2058 561 width, self.cssclass_year_head, theyear))
 2059 560 a('<tr><th colspan="%d" class="%s">%s</th></tr>' % (
-2060 561 width, self.cssclass_year_head, theyear))
-2061 560 a('<tr><th colspan="%d" class="%s">%s</th></tr>' % (
-2073 562 for i in range(JANUARY, JANUARY+12, width):
-2082 564 months = range(i, min(i+width, 13))
-2086 565 a('<tr>')
-2092 566 for m in months:
-2097 567 a('<td>')
-2099 568 a(self.formatmonth(theyear, m, withyear=False))
-2103 569 a('</td>')
-2106 570 a('</tr>')
-2111 571 a('</table>')
-2113 572 return ''.join(v)
-2120 574 def formatyearpage(self, theyear: int, width: int = 3, css: str | None = 'calendar.css', encoding: str | None = None) -> str:
-2126 575 """
-2128 578 if encoding is None:
-2129 579 encoding = 'utf-8'
-2132 580 v = []
-2133 581 a = v.append
-2135 582 a('<?xml version="1.0" encoding="%s"?>\n' % encoding)
-2138 583 a('<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">\n')
-2144 584 a('<html>\n')
-2145 585 a('<head>\n')
-2147 586 a('<meta http-equiv="Content-Type" content="text/html; charset=%s" />\n' % encoding)
-2153 587 if css is not None:
-2155 588 a('<link rel="stylesheet" type="text/css" href="%s" />\n' % css)
-2163 589 a('<title>Calendar for %d</title>\n' % theyear)
-2166 590 a('</head>\n')
-2167 591 a('<body>\n')
-2169 592 a(self.formatyear(theyear, width))
-2172 593 a('</body>\n')
-2173 594 a('</html>\n')
-2175 595 return ''.join(v)
-2182 137 def isleap(year: int) -> bool:
-2184 139 return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
-2191 142 def leapdays(y1: int, y2: int) -> int:
-2193 145 y1 -= 1
-2194 146 y2 -= 1
-2195 147 return (y2//4 - y1//4) - (y2//100 - y1//100) + (y2//400 - y1//400)
-2206 150 def _ordinal(year, month, day):
-2210 151 "The proleptic Gregorian ordinal of a date, 1 for January 1 of year 1 (date.toordinal)"
-2220 152 if not 1 <= day <= _monthlen(year, month):
-2230 153 raise ValueError(f"day {day} must be in range 1..{_monthlen(year, month)} for month {month} in year {year}")
-2244 154 y = year - 1
-2246 155 days = y*365 + y//4 - y//100 + y//400 + day
-2256 156 for m in range(1, month):
-2274 157 days += _monthlen(year, m)
-2280 156 for m in range(1, month):
-2282 157 days += _monthlen(year, m)
-2286 158 return days
-2295 161 def weekday(year: int, month: int, day: int) -> int:
-2300 163 if not 1 <= month <= 12:
-2302 164 raise ValueError(f"month must be in 1..12, not {month}")
-2306 165 if not 1 <= year <= 9999:
-2307 166 year = 2000 + year % 400
-2310 167 return (_ordinal(year, month, day) + 6) % 7
-2324 170 def _validate_month(month):
-2328 171 if not 1 <= month <= 12:
-2330 172 raise IllegalMonthError(month)
-2340 174 def monthrange(year: int, month: int) -> tuple[int, int]:
-2344 175 """Return weekday of first day of month (0-6 ~ Mon-Sun)
-2347 177 _validate_month(month)
-2349 178 day1 = weekday(year, month, 1)
-2352 179 ndays = mdays[month] + (month == FEBRUARY and isleap(year))
-2356 180 return day1, ndays
-2366 183 def _monthlen(year, month):
-2371 184 return mdays[month] + (month == FEBRUARY and isleap(year))
-2384 187 def _prevmonth(year, month):
-2392 188 if month == 1:
-2395 189 return year-1, 12
-2399 191 return year, month-1
-2402 188 if month == 1:
-2406 194 def _nextmonth(year, month):
-2414 195 if month == 12:
-2417 196 return year+1, 1
-2421 198 return year, month+1
-2424 195 if month == 12:
-2432 602 def firstweekday() -> int:
-2438 603 return c.getfirstweekday()
-2446 606 def setfirstweekday(firstweekday: int) -> None:
-2452 607 if not MONDAY <= firstweekday <= SUNDAY:
-2454 608 raise IllegalWeekdayError(firstweekday)
-2456 609 c.setfirstweekday(firstweekday)
-2461 612 def monthcalendar(year: int, month: int) -> list[Any]:
-2468 613 return c.monthdayscalendar(year, month)
-2475 616 def prweek(theweek: Any, width: int) -> None:
-2481 617 c.prweek(theweek, width)
-2485 620 def week(theweek: Any, width: int) -> str:
-2492 621 return c.formatweek(theweek, width)
-2499 624 def weekheader(width: int) -> str:
-2506 625 return c.formatweekheader(width)
-2513 628 def prmonth(theyear: int, themonth: int, w: int = 0, l: int = 0) -> None:
-2519 629 c.prmonth(theyear, themonth, w, l)
-2524 632 def month(theyear: int, themonth: int, w: int = 0, l: int = 0) -> str:
-2531 633 return c.formatmonth(theyear, themonth, w, l)
-2538 636 def calendar(theyear: int, w: int = 2, l: int = 1, c: int = 6, m: int = 3) -> str:
-2545 637 return _text_calendar().formatyear(theyear, w, l, c, m)
-2552 640 def prcal(theyear: int, w: int = 0, l: int = 0, c: int = 6, m: int = 3) -> None:
-2558 641 _text_calendar().pryear(theyear, w, l, c, m)
-2567 644 def _text_calendar():
-2569 645 return c
-2578 653 def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
-2583 655 print(formatstring(cols, colwidth, spacing))
-2589 658 def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
-2597 660 return (spacing * ' ').join(c.center(colwidth) for c in cols)
-l 2601 2612
-l 2613 2619
-2624 667 def timegm(tuple: Any) -> int:
-2628 668 """Unrelated but handy function to calculate Unix timestamp from GMT."""
-2642 669 year, month, day, hour, minute, second = tuple[:6]
-2656 670 days = _ordinal(year, month, 1) - _EPOCH_ORD + day - 1
-2662 671 hours = days*24 + hour
-2665 672 minutes = hours*60 + minute
-2668 673 seconds = minutes*60 + second
-2671 674 return seconds
-2676 22 import datetime
-2681 0 
-2698 40 error = ValueError
-2700 74 JANUARY: int = 1
-2701 75 FEBRUARY: int = 2
-2702 76 MARCH: int = 3
-2703 77 APRIL: int = 4
-2704 78 MAY: int = 5
-2705 79 JUNE: int = 6
-2706 80 JULY: int = 7
-2707 81 AUGUST: int = 8
-2708 82 SEPTEMBER: int = 9
-2709 83 OCTOBER: int = 10
-2710 84 NOVEMBER: int = 11
-2711 85 DECEMBER: int = 12
-2713 99 MONDAY: int = 0
-2714 100 TUESDAY: int = 1
-2715 101 WEDNESDAY: int = 2
-2716 102 THURSDAY: int = 3
-2717 103 FRIDAY: int = 4
-2718 104 SATURDAY: int = 5
-2719 105 SUNDAY: int = 6
-2721 109 mdays = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-2727 128 day_name = _Names(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'])
-2732 129 day_abbr = _Names(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
-2737 132 month_name = _Names(['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
-2743 134 month_abbr = _Names(['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])
-2750 467 cssclasses = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
-2755 470 cssclasses_weekday_head = cssclasses
-2758 473 cssclass_noday = "noday"
-2761 476 cssclass_month_head = "month"
-2764 479 cssclass_month = "month"
-2767 482 cssclass_year_head = "year"
-2770 485 cssclass_year = "year"
-2773 599 c = TextCalendar()
-2775 653 def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
-2779 658 def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
-2783 663 EPOCH: int = 1970
-2784 664 _EPOCH_ORD = 719163   # January 1, 1970
-2789 22 import datetime
+2071 562 for i in range(JANUARY, JANUARY+12, width):
+2080 564 months = range(i, min(i+width, 13))
+2084 565 a('<tr>')
+2090 566 for m in months:
+2095 567 a('<td>')
+2097 568 a(self.formatmonth(theyear, m, withyear=False))
+2101 569 a('</td>')
+2104 570 a('</tr>')
+2109 571 a('</table>')
+2111 572 return ''.join(v)
+2118 574 def formatyearpage(self, theyear: int, width: int = 3, css: str | None = 'calendar.css', encoding: str | None = None) -> str:
+2124 575 """
+2126 578 if encoding is None:
+2127 579 encoding = 'utf-8'
+2130 580 v = []
+2131 581 a = v.append
+2133 582 a('<?xml version="1.0" encoding="%s"?>\n' % encoding)
+2136 583 a('<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">\n')
+2142 584 a('<html>\n')
+2143 585 a('<head>\n')
+2145 586 a('<meta http-equiv="Content-Type" content="text/html; charset=%s" />\n' % encoding)
+2151 587 if css is not None:
+2153 588 a('<link rel="stylesheet" type="text/css" href="%s" />\n' % css)
+2161 589 a('<title>Calendar for %d</title>\n' % theyear)
+2164 590 a('</head>\n')
+2165 591 a('<body>\n')
+2167 592 a(self.formatyear(theyear, width))
+2170 593 a('</body>\n')
+2171 594 a('</html>\n')
+2173 595 return ''.join(v)
+2180 137 def isleap(year: int) -> bool:
+2182 139 return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+2189 142 def leapdays(y1: int, y2: int) -> int:
+2191 145 y1 -= 1
+2192 146 y2 -= 1
+2193 147 return (y2//4 - y1//4) - (y2//100 - y1//100) + (y2//400 - y1//400)
+2204 150 def _ordinal(year, month, day):
+2208 151 "The proleptic Gregorian ordinal of a date, 1 for January 1 of year 1 (date.toordinal)"
+2218 152 if not 1 <= day <= _monthlen(year, month):
+2228 153 raise ValueError(f"day {day} must be in range 1..{_monthlen(year, month)} for month {month} in year {year}")
+2242 154 y = year - 1
+2244 155 days = y*365 + y//4 - y//100 + y//400 + day
+2254 156 for m in range(1, month):
+2272 157 days += _monthlen(year, m)
+2278 156 for m in range(1, month):
+2280 157 days += _monthlen(year, m)
+2284 158 return days
+2293 161 def weekday(year: int, month: int, day: int) -> int:
+2298 163 if not 1 <= month <= 12:
+2300 164 raise ValueError(f"month must be in 1..12, not {month}")
+2304 165 if not 1 <= year <= 9999:
+2305 166 year = 2000 + year % 400
+2308 167 return (_ordinal(year, month, day) + 6) % 7
+2322 170 def _validate_month(month):
+2326 171 if not 1 <= month <= 12:
+2328 172 raise IllegalMonthError(month)
+2338 174 def monthrange(year: int, month: int) -> tuple[int, int]:
+2342 175 """Return weekday of first day of month (0-6 ~ Mon-Sun)
+2345 177 _validate_month(month)
+2347 178 day1 = weekday(year, month, 1)
+2350 179 ndays = mdays[month] + (month == FEBRUARY and isleap(year))
+2354 180 return day1, ndays
+2364 183 def _monthlen(year, month):
+2369 184 return mdays[month] + (month == FEBRUARY and isleap(year))
+2382 187 def _prevmonth(year, month):
+2390 188 if month == 1:
+2393 189 return year-1, 12
+2397 191 return year, month-1
+2400 188 if month == 1:
+2404 194 def _nextmonth(year, month):
+2412 195 if month == 12:
+2415 196 return year+1, 1
+2419 198 return year, month+1
+2422 195 if month == 12:
+2430 602 def firstweekday() -> int:
+2436 603 return c.getfirstweekday()
+2444 606 def setfirstweekday(firstweekday: int) -> None:
+2450 607 if not MONDAY <= firstweekday <= SUNDAY:
+2452 608 raise IllegalWeekdayError(firstweekday)
+2454 609 c.setfirstweekday(firstweekday)
+2459 612 def monthcalendar(year: int, month: int) -> list[Any]:
+2466 613 return c.monthdayscalendar(year, month)
+2473 616 def prweek(theweek: Any, width: int) -> None:
+2479 617 c.prweek(theweek, width)
+2483 620 def week(theweek: Any, width: int) -> str:
+2490 621 return c.formatweek(theweek, width)
+2497 624 def weekheader(width: int) -> str:
+2504 625 return c.formatweekheader(width)
+2511 628 def prmonth(theyear: int, themonth: int, w: int = 0, l: int = 0) -> None:
+2517 629 c.prmonth(theyear, themonth, w, l)
+2522 632 def month(theyear: int, themonth: int, w: int = 0, l: int = 0) -> str:
+2529 633 return c.formatmonth(theyear, themonth, w, l)
+2536 636 def calendar(theyear: int, w: int = 2, l: int = 1, c: int = 6, m: int = 3) -> str:
+2543 637 return _text_calendar().formatyear(theyear, w, l, c, m)
+2550 640 def prcal(theyear: int, w: int = 0, l: int = 0, c: int = 6, m: int = 3) -> None:
+2556 641 _text_calendar().pryear(theyear, w, l, c, m)
+2565 644 def _text_calendar():
+2567 645 return c
+2576 653 def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
+2581 655 print(formatstring(cols, colwidth, spacing))
+2587 658 def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
+2595 660 return (spacing * ' ').join(c.center(colwidth) for c in cols)
+l 2599 2610
+l 2611 2617
+2622 667 def timegm(tuple: Any) -> int:
+2626 668 """Unrelated but handy function to calculate Unix timestamp from GMT."""
+2640 669 year, month, day, hour, minute, second = tuple[:6]
+2654 670 days = _ordinal(year, month, 1) - _EPOCH_ORD + day - 1
+2660 671 hours = days*24 + hour
+2663 672 minutes = hours*60 + minute
+2666 673 seconds = minutes*60 + second
+2669 674 return seconds
+2674 22 import datetime
+2679 0 
+2696 40 error = ValueError
+2698 74 JANUARY: int = 1
+2699 75 FEBRUARY: int = 2
+2700 76 MARCH: int = 3
+2701 77 APRIL: int = 4
+2702 78 MAY: int = 5
+2703 79 JUNE: int = 6
+2704 80 JULY: int = 7
+2705 81 AUGUST: int = 8
+2706 82 SEPTEMBER: int = 9
+2707 83 OCTOBER: int = 10
+2708 84 NOVEMBER: int = 11
+2709 85 DECEMBER: int = 12
+2711 99 MONDAY: int = 0
+2712 100 TUESDAY: int = 1
+2713 101 WEDNESDAY: int = 2
+2714 102 THURSDAY: int = 3
+2715 103 FRIDAY: int = 4
+2716 104 SATURDAY: int = 5
+2717 105 SUNDAY: int = 6
+2719 109 mdays = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+2725 128 day_name = _Names(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'])
+2730 129 day_abbr = _Names(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])
+2735 132 month_name = _Names(['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+2741 134 month_abbr = _Names(['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'])
+2748 467 cssclasses = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+2753 470 cssclasses_weekday_head = cssclasses
+2756 473 cssclass_noday = "noday"
+2759 476 cssclass_month_head = "month"
+2762 479 cssclass_month = "month"
+2765 482 cssclass_year_head = "year"
+2768 485 cssclass_year = "year"
+2771 599 c = TextCalendar()
+2773 653 def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
+2777 658 def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
+2781 663 EPOCH: int = 1970
+2782 664 _EPOCH_ORD = 719163   # January 1, 1970
+2787 22 import datetime
 file std_calendar.cppm std_calendar.py
 0 33 main()
 31 7 class Marked(calendar.TextCalendar):

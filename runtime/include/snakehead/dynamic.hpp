@@ -1678,6 +1678,8 @@ Any greater(Any a, Any b);
 
 // The other operations: eval(), and a safe point
 Any run(Op op, std::string_view name, std::initializer_list<Any> args);
+Any getslice(Any o, Any from, Any to, Any step);
+void setslice(Any o, Any from, Any to, Any step, Any v);
 
 // The iterator eval(Op::Iter) gave, for a for loop
 Iterator<Any>* iterate(const Any& it);

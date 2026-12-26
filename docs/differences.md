@@ -61,7 +61,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
 - **A file left open** (named, with no `with` and no `close()`; one never named, as in
-  `open(p).read()`, is closed at once) is written and closed after the collection that finds
+  `open(p).read()`, is closed at once, but not in dynamic code where its mode is known only as the program runs or a
+  function gives it) is written and closed after the collection that finds
   it unreachable, or at the program's end, where CPython closes it as its last reference goes. Until
   then another reader may see it short of its last bytes, and an error of that last write is lost
   (CPython prints it as ignored). Opening many files asks for a collection, so that a loop that

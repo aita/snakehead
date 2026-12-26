@@ -39,8 +39,8 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 389 162 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
 427 163 if missing:
 431 164 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-464 165 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-483 166 return values
+463 165 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+482 166 return values
 file dyn_none_values.cppm dyn_none_values.py
 27 4 class B:
 45 18 class S(B):

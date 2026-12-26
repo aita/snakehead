@@ -268,8 +268,7 @@ Any churn()
             // L88: for k in kept[i::30]:
             //          del index[k]
             //          index[k] = k.n + 1000
-            Any tmp_8 = py::dyn::run(py::dyn::Op(44), "",
-                    {kept, py::box(Int(i)), Any(), py::box(Int(30))});
+            Any tmp_8 = py::dyn::getslice(kept, py::box(Int(i)), Any(), py::box(Int(30)));
                     SNK_KEEP(tmp_8); SNK_CHECK(88);
             Iterator<Any>* tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_8}));
                     SNK_KEEP(tmp_9); SNK_CHECK(88);

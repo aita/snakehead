@@ -321,9 +321,8 @@ void main()
                         [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f();
                         });  SNK_KEEP(tmp_12); SNK_CHECK(33);
                 list<Any> acts{tmp_9, tmp_10, tmp_11, tmp_12};  SNK_KEEP(acts);
-                py::dyn::run(py::dyn::Op(45), "",
-                        {dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(),
-                        py::box(list<Any>{acts.unchecked(act)})});  SNK_CHECK(34);
+                py::dyn::setslice(dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(),
+                        py::box(list<Any>{acts.unchecked(act)}));  SNK_CHECK(34);
                 K* x = py::init(py::make<K>(), 77, 1);  SNK_KEEP(x);
                 r = Any();  SNK_KEEP(r);
                 SNK_TRY {
@@ -391,12 +390,11 @@ void main()
                     // L65: print(e)
                     str tmp_27 = py::exception_str(e);  SNK_CHECK(65);
                     py::print(tmp_27);  SNK_CHECK(65);
-                } SNK_END_TRY
-                py::dyn::run(py::dyn::Op(45), "",
-                        {dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(),
-                        py::box(list<Any>())});
+                } SNK_END_GUARD
                         SNK_DROP(acts, comp_2, comp_3, tmp_10, tmp_11, tmp_12, tmp_9, x);
-                        SNK_CHECK(66);
+                        SNK_PASS();
+                py::dyn::setslice(dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(),
+                        py::box(list<Any>()));  SNK_CHECK(66);
                 py::print(op, act, s->value, t, r);  SNK_CHECK(67);
             }
         }

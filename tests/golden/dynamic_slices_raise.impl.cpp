@@ -135,7 +135,7 @@ SNK_SMALL void s1(Any a, Any v)
 {
     SNK_DEF("s1", 37, void);  SNK_ROOTS(a, v);
 
-    py::dyn::run(py::dyn::Op(45), "", {a, py::box(Int(1)), py::box(Int(3)), Any(), v});
+    py::dyn::setslice(a, py::box(Int(1)), py::box(Int(3)), Any(), v);
             SNK_DROP(a, v); SNK_CHECK_GC(38);
 }
 
@@ -144,8 +144,7 @@ SNK_SMALL void s2(Any a, Any v)
 {
     SNK_DEF("s2", 41, void);  SNK_ROOTS(a, v);
 
-    py::dyn::run(py::dyn::Op(45), "", {a, Any(), Any(), py::box(Int(2)), v});
-            SNK_DROP(a, v); SNK_CHECK_GC(42);
+    py::dyn::setslice(a, Any(), Any(), py::box(Int(2)), v);  SNK_DROP(a, v); SNK_CHECK_GC(42);
 }
 
 // L45: def s3(a, v):
