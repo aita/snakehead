@@ -496,16 +496,12 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
-- **An object's own field by the name of a method** (`self.run = self.quick` in a class with a `def run`), ordinary in Python, where
-  the field hides the method for that object. So are a class's value and a method of one name (CPython keeps the later),
-  a method by the name of a base class's field, and in typed code a field by the name of a base class's method. Each is an
-  error with both lines; give one of the two another name. That holds of a dataclass's field with a default over a base's
-  read-only property too, where CPython has the field. A private method that only Snakehead's own standard library has is no such name.
-
-- **A method by the name of a private method that only Snakehead's own standard library has** (`_index_below` in a class
-  deriving from `random.Random`): it would replace that one, where CPython has nothing to replace. It is an error that says so;
-  give the method another name. A private method that CPython's class has too (`_randbelow`) is overridden as in CPython. The compiler
-  could give the program's method another name in the C++ itself, in a program with such a pair of names: not done.
+- **A field by the name of a private field, or a method or a property by the name of any private member, that only Snakehead's own
+  standard library has** (`self._index` or `_index_below` in a class deriving from `random.Random`): it would replace that one, where
+  CPython has nothing to replace. It is an error that says so; give yours another name. A field that a method stores by the name of a private method works.
+  One that CPython's class has too (`_randbelow`) is overridden as in CPython. In dynamic code a store in an object whose class is not known (`x._index = 3`) is an
+  error too where a class of the program, defined before it, derives from such a class, whatever `x` is; `setattr()` of such an
+  object is not seen.
 
 - An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
   members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in
