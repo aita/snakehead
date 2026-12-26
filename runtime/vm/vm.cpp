@@ -7271,7 +7271,7 @@ void reflect_native(int op, Word* a, Word* r)
         const std::uint8_t k = member_kind(c, n);
         if (k == 5)
             reflect_attribute_error("property '" + n + "' of '" + short_name(c) + "' object has no setter");
-        else if (k == 1 || k == 2 || k == 3)
+        else if (k == 1 || k == 2 || k == 3 || k == 6)
             reflect_attribute_error("'" + short_name(c) + "' object attribute '" + n + "' is read-only");
         else
             reflect_attribute_error("'" + short_name(c) + "' object has no attribute '" + n + "' and no __dict__ for setting new attributes");

@@ -1064,6 +1064,7 @@ struct Method {
     const Param* params;
     std::uint16_t nparams;
     Any (*call)(Object* self, const Any* args);
+    bool class_level = false;   // a static or class method: on an object, whose class it is for
 };
 
 // A dataclass's field, and the generated methods it takes part in; which of them the class has.

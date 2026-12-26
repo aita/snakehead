@@ -4653,12 +4653,12 @@ let emit_class (c : cls) =
         u32 b (List.length o.fmeta); List.iter (fun (key, v) -> str b key; tag_value b f.floc v) o.fmeta) listed
   end;
   (* the names of its other members (methods, class variables, InitVars), each with its kind:
-     1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property *)
+     1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property, 6 a static or class method *)
   let members =
     let rec up (k : cls) acc =
       let g = generic_of k in
       let own = List.filter_map (fun (m : meth) -> if m.mname.[0] = '_' && String.length m.mname > 1 && m.mname.[1] = '_' || Semantic.Names.is_hidden m.mname then None
-                                    else Some (m.mname, if is_user_property m then 5 else 1)) g.methods
+                                    else Some (m.mname, if is_user_property m then 5 else if is_class_level m then 6 else 1)) g.methods
                 @ List.filter_map (fun (f : field) -> if f.fopts.finitvar then Some (f.fname, if f.fdefault <> None then 3 else 4) else None) g.dfields
                 @ List.map (fun (k : Hir.const) -> (k.Hir.kname, 2)) g.classvars @ List.map (fun (n, _) -> (n, 2)) g.moved in
       let own = List.map (fun (n, k) ->

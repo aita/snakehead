@@ -196,7 +196,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
               | None -> Some x
               | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of p.pdefault)) ps in
       let held, given = Dyn_conv.held_args (List.filter_map Fun.id args) in
-      let call = Printf.sprintf "%s->%s(%s)" cast (cpp_name me) given in
+      (* (the class's own, whose subclass may have another: C.m(o), and an object's is found in its class first) *)
+      let own = if me.mvirtual && not c.value && not (Hir.is_class_level me) then cn ^ "::" else "" in
+      let call = Printf.sprintf "%s->%s%s(%s)" cast own (cpp_name me) given in
       let body =
         if pointers then
           (* called with its class and traceback taken from the exception, as a with calls it *)
@@ -220,8 +222,8 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
       let fn = match body with
         | Some b -> Printf.sprintf "[](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" b
         | None -> "nullptr" in
-      Printf.sprintf "    {%s, %s, %d, %s}," (c_string (Hir.shown_own me.mname))
-        (if ps = [] then "nullptr" else params_name i) (List.length ps) fn in
+      Printf.sprintf "    {%s, %s, %d, %s%s}," (c_string (Hir.shown_own me.mname))
+        (if ps = [] then "nullptr" else params_name i) (List.length ps) fn (if Hir.is_class_level me then ", true" else "") in
     let array name ty entries =
       if entries = [] then ([], "nullptr")
       else ([ Printf.sprintf "inline const snakehead::dyn::%s %s_%s_[] = {" ty pre name ] @ entries @ [ "};" ], Printf.sprintf "%s_%s_" pre name) in

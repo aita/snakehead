@@ -7,21 +7,21 @@ file dynamic_class_call_errors.cppm dynamic_class_call_errors.py
 68 28 class E:
 77 32 class F(E):
 89 38 class G:
-103 44 class H(G):
-115 48 class I(H):
-123 52 class N(NamedTuple):
-143 57 class X(ValueError):
-155 63 class Y(X):
-g 192
-193 63 class Y(X):
-g 225
-226 63 class Y(X):
-g 267
-268 63 class Y(X):
-g 343
-344 63 class Y(X):
-g 346
-347 63 class Y(X):
+104 44 class H(G):
+116 48 class I(H):
+124 52 class N(NamedTuple):
+144 57 class X(ValueError):
+156 63 class Y(X):
+g 193
+194 63 class Y(X):
+g 226
+227 63 class Y(X):
+g 268
+269 63 class Y(X):
+g 345
+346 63 class Y(X):
+g 348
+349 63 class Y(X):
 file dynamic_class_call_errors.impl.cpp dynamic_class_call_errors.py
 26 10 def __init__(self, x, *, k=1):
 28 11 self.x = x

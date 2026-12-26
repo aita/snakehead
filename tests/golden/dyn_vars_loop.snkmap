@@ -4,14 +4,14 @@ file dyn_vars_loop.cppm dyn_vars_loop.py
 37 12 class M:
 51 20 class K(M):
 67 30 class P:
-g 125
-126 30 class P:
-g 146
-147 30 class P:
-g 169
-170 30 class P:
-g 172
-173 30 class P:
+g 126
+127 30 class P:
+g 147
+148 30 class P:
+g 170
+171 30 class P:
+g 173
+174 30 class P:
 file dyn_vars_loop.impl.cpp dyn_vars_loop.py
 23 7 def __init__(self, **kw):
 30 8 for k in kw:

@@ -748,7 +748,8 @@ int value_equal(Word a, Word b)
     }
     if (is_native_bound(a) && is_native_bound(b)) {   // (its value and the method's name)
         const Word x = static_cast<const DynIter*>(a.p)->src, y = static_cast<const DynIter*>(b.p)->src;
-        return fields_of(x.p)[0].u == fields_of(y.p)[0].u && any_equal(fields_of(x.p)[1], fields_of(y.p)[1]) ? 1 : 0;
+        const Word s = fields_of(x.p)[0], t = fields_of(y.p)[0];
+        return (s.u == t.u || (is_typebox(s) && is_typebox(t) && fields_of(s.p)[0].u == fields_of(t.p)[0].u)) && any_equal(fields_of(x.p)[1], fields_of(y.p)[1]) ? 1 : 0;
     }
     return -1;
 }
@@ -842,6 +843,16 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
             *bad = any_type_name(w);
             return false;
         }
+    }
+    if (is_native_bound(w)) {   // by its value, or its class, and its name
+        const Word* bound = fields_of(static_cast<const DynIter*>(o)->src.p);
+        std::int64_t of = 0;
+        if (any_kind(bound[0]) == A_OBJ && !is_typebox(bound[0].p))
+            of = snakehead::identity_hash(bound[0].p);
+        else if (!hash_of(bound[0], &of, bad))
+            return false;
+        *out = snk_hash_fix(of ^ snakehead::detail::hash_text(as_str(bound[1])));
+        return true;
     }
     if (is_bound_method(o)) {   // by its object and its function
         const auto* m = static_cast<const FnObj*>(o);
@@ -3363,6 +3374,10 @@ bool type_getattr(Word v, std::string_view name, Word* out)
             }
             if (c->namedtuple && (name == "_fields" || name == "_make")) {
                 *out = name == "_fields" ? field_names(c) : new_native_bound(v, name);
+                return true;
+            }
+            if (find_method(c, name) != nullptr && !is_property(c, name) && !name.starts_with("$")) {   // C.m: a function of an object of C
+                *out = new_native_bound(v, name);
                 return true;
             }
         }
@@ -6661,6 +6676,18 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
         const std::string_view name = as_str(bound[1]).view();
         if (is_typebox(bound[0])) {   // str.upper(s)
             const auto* t = reinterpret_cast<const Descriptor*>(fields_of(bound[0].p)[0].p);
+            for (const auto& [link, c] : linker.classes)
+                if (const Func* own = c->descp == t && !(c->namedtuple && name == "_make") ? find_method(c, name) : nullptr; own != nullptr) {   // C.m(o, ...), C a class of the program
+                    for (const auto& [m, k] : c->members)
+                        if (k == 6 && m == name)
+                            return throw_text<TypeError>("a static or class method of a class that is a value is not supported in dynamic code yet: name the class"), Word();
+                    if (n - 1 <= kws.size())
+                        return throw_text<TypeError>(std::string(own->qualname) + "() missing 1 required positional argument: 'self'"), Word();
+                    if (!snakehead::dyn::instance_of(to_any(x[1]), t))
+                        return throw_text<TypeError>(std::string(snakehead::type_attr_qualname(t).view()) + "." + std::string(name) + "() of a '" + any_type_name(x[1])
+                                                     + "', which is no object of the class, is not supported in dynamic code yet"), Word();
+                    return dyn_call(own, x + 1, n - 1, 1, kws);
+                }
             if (name == "_make") {   // a NamedTuple's
                 if (n != 2 || !kws.empty())
                     return throw_text<TypeError>(std::string(snakehead::type_attr_name(t).view()) + "._make() takes 2 positional arguments but "

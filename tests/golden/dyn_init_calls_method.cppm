@@ -331,7 +331,7 @@ inline const py::dyn::Method snk_dyn_Reg_methods_[] = {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
         static_cast<Reg*>(o)->init_(a0_); return Any(); }},
     {"reset", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Reg*>(o)->reset();
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Reg*>(o)->Reg::reset();
         return Any(); }},
 };
 inline const py::dyn::Field snk_dyn_Reg_attrs_[] = {
