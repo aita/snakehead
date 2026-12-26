@@ -166,6 +166,12 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
   let classes = program_classes p in
   let say k loc v = report := (k, loc, v) :: !report in
   let mine (u : unit_) = not (Stdmods.is_std_module u.cname) in
+  (* as a frozen dataclass it would be held by reference (Decl.may_be_value) *)
+  let unsure (k : cls) =
+    let own (u : unit_) = u.cname = k.cmod && List.exists (fun (s : A.stmt) -> match s.s with
+        | A.ClassDef c -> c.cname = k.cname && not (Own_eq.sure_of_itself c (List.map (fun (f : field) -> (f.fname, f.fty)) k.fields))
+        | _ -> false) u.ast.body in
+    List.exists own units in
   List.iter (fun (u : unit_) ->
       if mine u then
         List.iter (fun (s : A.stmt) ->
@@ -182,7 +188,7 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
   let frozen = ref [] in
   if Hashtbl.length live > 0 then begin
     List.iter (fun (c : cls) ->
-        if c.frozen && (not c.value) && c.base = None && c.tparams = [] && c.origin = None && c.chost = None && not c.cbuiltin && not (Stdmods.is_std_module c.cmod) then
+        if c.frozen && (not c.value) && c.base = None && c.tparams = [] && c.origin = None && c.chost = None && not c.cbuiltin && not (Stdmods.is_std_module c.cmod) && not (unsure c) then
           frozen := c :: !frozen) classes;
     let rec settle () =
       let is_one (k : cls) = Hashtbl.mem live (key k) || List.memq k !frozen in
@@ -334,6 +340,10 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
                   if not (live_one && me.mname = "__init__") then block me.mbody) c.methods) m.items;
         List.iter (fun (f, _) -> func f) m.closures;
         List.iter (fun (f, _) -> func f) m.method_closures) p.modules;
+
+    List.iter (fun (c, _) -> if unsure c then
+                  drop (Option.map (fun (m : meth) -> (c.cmod, m.mloc)) (find_method c "__eq__")) "its __eq__ may say that an object is not equal to itself" c)
+      (List.of_seq (Hashtbl.to_seq_values live));
 
     (* the fields: values all, those of each other's types too *)
     let rec value_field = function
