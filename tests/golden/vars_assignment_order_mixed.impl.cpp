@@ -208,6 +208,7 @@ snakehead::list<snakehead::str> names(Root* o)
             out_.append(k);
         }
     }
+    SNK_CHECK(46);
     return out_;
 }
 

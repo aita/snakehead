@@ -1760,6 +1760,7 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(349);
     // L353: return logger
     Logger* tmp_18 = snakehead::dyn::to_object<Logger>(logger, false);
     snakehead::shadow::root<1>(snk_roots_, logger);
@@ -1900,6 +1901,7 @@ void basicConfig(snakehead::dict<snakehead::str, snakehead::Any> kwargs)
             }
         }
     }
+    SNK_CHECK(366);
     // L371: if root.handlers:
     //           return
     SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_root, snakehead::FaultKind::NameError, "name 'root' is not defined"),

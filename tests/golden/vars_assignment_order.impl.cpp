@@ -105,6 +105,7 @@ void Child::hook()
             names.append(k);
         }
     }
+    SNK_CHECK(30);
     snakehead::print("in hook", names);
     snakehead::shadow::root<0>(snk_roots_, names);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -351,6 +352,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
                 out_.append(k);
             }
         }
+        SNK_CHECK(88);
     } else if (o.index() == 1) {
         // L91: for k, v in vars(o).items():
         //          out.append(k)
@@ -374,6 +376,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
                 out_.append(k);
             }
         }
+        SNK_CHECK(91);
     } else {
         // L94: for k, v in vars(o).items():
         //          out.append(k)
@@ -397,6 +400,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
                 out_.append(k);
             }
         }
+        SNK_CHECK(94);
     }
     return out_;
 }

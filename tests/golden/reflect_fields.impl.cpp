@@ -358,6 +358,7 @@ void load(Drone* obj, snakehead::dict<snakehead::str, snakehead::Any> saved)
             }
         }
     }
+    SNK_CHECK(85);
 }
 
 // L92: def names(p: Point) -> None:
@@ -404,6 +405,7 @@ void names(Point* p)
             }
         }
     }
+    SNK_CHECK(93);
 }
 
 // L100: def main() -> None:

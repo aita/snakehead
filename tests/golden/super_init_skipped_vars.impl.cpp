@@ -152,6 +152,7 @@ void show(Base* o)
             names.append(k);
         }
     }
+    SNK_CHECK(36);
     snakehead::print(snakehead::type_attr_name(snakehead::type_of(o)), names);
     snakehead::shadow::root<1>(snk_roots_, names);
     snakehead::shadow::unroot<1>(snk_roots_);

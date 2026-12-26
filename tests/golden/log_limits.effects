@@ -46,7 +46,7 @@ _Pipe.__init__: noraise; noalloc
 _Pipe.write: may raise SystemExit, ValueError; may allocate: line 324 calls a function value, which may do anything
 pipe: noraise; may allocate: line 336 allocates a _Pipe object (it escapes: kept by a bound method at line 336)
 _State.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
-configure: may raise ValueError, SystemExit, RuntimeError; may allocate: line 360 allocates a list
+configure: may raise RuntimeError, ValueError, SystemExit; may allocate: line 360 allocates a list
 _deliver: may raise SystemExit; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _untyped: may raise TypeError; noalloc
 Logger.__init__: noraise; noalloc
@@ -70,17 +70,17 @@ logger: noraise; may allocate: line 553 allocates a dict
 $init: may raise IndexError, KeyError, ValueError; may allocate: line 185 allocates a list
 [log_limits.py]
 Out.write: may raise ValueError; may allocate: line 12 allocates a str
-levels: may raise ValueError, SystemExit, RuntimeError, IndexError, KeyError; may allocate: line 20 calls configure, which allocates a list (line 360)
+levels: may raise RuntimeError, ValueError, SystemExit, IndexError, KeyError; may allocate: line 20 calls configure, which allocates a list (line 360)
 nested: noraise; may allocate: line 43 allocates a list
-deep: may raise IndexError, KeyError, ValueError, SystemExit, RuntimeError; may allocate: line 50 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 50)
+deep: may raise IndexError, KeyError, ValueError, RuntimeError, SystemExit; may allocate: line 50 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 50)
 made: noraise; noalloc
 own: noraise; may allocate: line 78 allocates a dict
-keys: may raise SystemExit, RuntimeError, IndexError, KeyError, ValueError; may allocate: line 84 allocates a dict
+keys: may raise RuntimeError, SystemExit, IndexError, KeyError, ValueError; may allocate: line 84 allocates a dict
 Leaves.__repr__: may raise SystemExit; noalloc
-leaves: may raise IndexError, KeyError, ValueError, SystemExit, RuntimeError, TypeError; may allocate: line 98 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 98)
-main: may raise ValueError, SystemExit, RuntimeError, IndexError, KeyError, TypeError; may allocate: line 110 calls levels, which calls configure, which allocates a list (line 360)
+leaves: may raise IndexError, KeyError, ValueError, RuntimeError, SystemExit, TypeError; may allocate: line 98 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 98)
+main: may raise RuntimeError, ValueError, SystemExit, IndexError, KeyError, TypeError; may allocate: line 110 calls levels, which calls configure, which allocates a list (line 360)
 $init: may raise IndexError, KeyError, ValueError; may allocate: line 7 calls $init, which allocates a list (line 185)
-$start: may raise ValueError, SystemExit, RuntimeError, IndexError, KeyError, TypeError; may allocate: line 109 calls $init, which calls $init, which allocates a list (line 185)
+$start: may raise RuntimeError, ValueError, SystemExit, IndexError, KeyError, TypeError; may allocate: line 109 calls $init, which calls $init, which allocates a list (line 185)
 lambda (line 33): noraise; may allocate: line 33 appends to a list, which can allocate
 lambda (line 33): noraise; may allocate: line 33 makes a function value, which allocates
 lambda (line 36): noraise; may allocate: line 36 appends to a list, which can allocate

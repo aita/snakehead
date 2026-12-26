@@ -85,7 +85,7 @@ class _State: heap
   field sink: Callable[[Record], None]
   field stacks: dict[int, list[Callable[[Record], None]]]
   def __init__() -> None: may raise IndexError, KeyError, ValueError; may allocate
-def configure(level: int | None, levels: dict[str, int] | None, sink: Callable[[Record], None] | None, redact: list[str] | None, values: dict[str, Any] | None) -> None: may raise ValueError, TypeError, RuntimeError; may allocate; escapes sink
+def configure(level: int | None, levels: dict[str, int] | None, sink: Callable[[Record], None] | None, redact: list[str] | None, values: dict[str, Any] | None) -> None: may raise RuntimeError, ValueError, TypeError; may allocate; escapes sink
 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None: may raise KeyboardInterrupt; may allocate; escapes values, logger, level, msg, file, line, func
 def _push(sink: Callable[[Record], None]) -> None: may raise TypeError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate; escapes sink
 def _pop() -> None: may raise IndexError, KeyError, ValueError; may allocate

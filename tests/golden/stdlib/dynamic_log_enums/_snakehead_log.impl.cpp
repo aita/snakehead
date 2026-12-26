@@ -764,6 +764,7 @@ void configure(std::variant<snakehead::Int, std::monostate> level,
                 }
             }
         }
+        SNK_CHECK(356);
     }
     if (redact.index() != 1) {
         // L360: _set_redact("".join([k.lower() + "\n" for k in redact]))

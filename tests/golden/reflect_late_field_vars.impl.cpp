@@ -119,6 +119,7 @@ void Child::announce()
             SNK_CHECK(27);
         }
     }
+    SNK_CHECK(26);
 }
 
 void Child::trace_fields(snakehead::Tracer& t) const
@@ -171,6 +172,7 @@ void main()
             SNK_CHECK(34);
         }
     }
+    SNK_CHECK(33);
 }
 
 }  // namespace snk::reflect_late_field_vars

@@ -29,7 +29,7 @@ Counter.__or__: may raise RuntimeError, ValueError; may allocate: line 922 alloc
 Counter.__and__: may raise RuntimeError, ValueError; may allocate: line 934 allocates a Counter object (it escapes: returned at line 939)
 Counter.__pos__: may raise RuntimeError, ValueError; may allocate: line 943 allocates a Counter object (it escapes: returned at line 947)
 Counter.__neg__: may raise RuntimeError, ValueError; may allocate: line 953 allocates a Counter object (it escapes: returned at line 957)
-Counter._keep_positive: may raise ValueError, IndexError, KeyError; may allocate: line 961 allocates a list
+Counter._keep_positive: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 961 allocates a list
 Counter.__iadd__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 968 makes an int that has no range (`$aug_item968_12` has no range), which may be a big int, which allocates
 Counter.__isub__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 974 makes an int that has no range (`$aug_item974_12` has no range), which may be a big int, which allocates
 Counter.__ior__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 981 calls Counter.__setitem__, which stores into a dict, which can allocate (line 794)

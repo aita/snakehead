@@ -306,6 +306,7 @@ void main()
             SNK_CHECK(50);
         }
     }
+    SNK_CHECK(49);
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
     snakehead::shadow::root<21>(snk_roots_, c);
     SNK_CHECK(51);

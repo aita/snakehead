@@ -63,8 +63,8 @@ f 612 619 41 ends
 f 623 630 41 ends
 639 50 def swapped[K, V](d: Mapping[K, V]) -> list[tuple[V, K]]:
 644 51 return [(v, k) for k, v in d.items()]
-f 640 662 50 swapped
-700 138 count(range(10), lambda n: n % 3 == 0),
+f 640 663 50 swapped
+701 138 count(range(10), lambda n: n % 3 == 0),
 file read_params.impl.cpp read_params.py
 20 76 def __init__(self) -> None:
 27 77 self.items: list[int] = []

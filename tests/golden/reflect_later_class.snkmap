@@ -15,6 +15,7 @@ file reflect_later_class.impl.cpp reflect_later_class.py
 87 20 print(k)
 94 21 for k, v in vars(a.b).items():
 113 22 print(k)
-f 63 118 16 main
-121 25 main()
-f 122 129 1 <module>
+118 21 for k, v in vars(a.b).items():
+f 63 119 16 main
+122 25 main()
+f 123 130 1 <module>
