@@ -140,23 +140,32 @@ the tries again where none is taken. The solver itself takes 1 to 10 ms on the p
 `SNAKEHEAD_FLOW_SHOW=1` prints the sets and ends (section 6). `SNAKEHEAD_FLOW_WHY=1` tells each place that comes to
 hold anything, and where.
 
-**Measured** (`snakehead check --show-inferred`, the names without a hint that are `Any`, and the seconds of
-`check`; are-we-fast-yet with the marker, 2026-12-26):
+**Measured** (are-we-fast-yet with the marker, 2026-12-26: the names without a hint that are `Any`, of
+`snakehead check --show-inferred`; the seconds of `check`; the instructions of one iteration of a release build
+under valgrind, now over before):
 
-| | names | `Any` before | `Any` now | s before | s now |
-|---|---:|---:|---:|---:|---:|
-| Richards | 186 | 82 | 80 | 0.20 | 0.26 |
-| DeltaBlue | 389 | 202 | 198 | 0.97 | 1.08 |
-| CD | 306 | 202 | 187 | 0.65 | 0.77 |
-| Havlak | 336 | 180 | 168 | 0.55 | 0.70 |
-| NBody | 100 | 36 | 12 | 0.13 | 0.16 |
-| Towers | 63 | 28 | 18 | 0.10 | 0.12 |
-| Bounce, Permute, Queens, Sieve, Storage | 259 | 79 | 69 | 0.08 to 0.10 | 0.09 to 0.13 |
-| List, Mandelbrot | 117 | 44 | 43 | 0.08, 0.09 | 0.12, 0.10 |
+| | names | `Any` before | `Any` now | s before | s now | instructions |
+|---|---:|---:|---:|---:|---:|---:|
+| Richards | 186 | 82 | 76 | 0.18 | 0.27 | 1.011 |
+| DeltaBlue | 389 | 202 | 194 | 1.31 | 1.46 | 1.005 |
+| CD | 306 | 202 | 187 | 0.85 | 0.99 | 1.000 |
+| Havlak | 336 | 180 | 168 | 0.67 | 0.86 | 0.989 |
+| NBody | 100 | 36 | 12 | 0.20 | 0.17 | 0.145 |
+| Towers | 63 | 28 | 18 | 0.17 | 0.17 | 0.961 |
+| Permute | 48 | 18 | 14 | 0.11 | 0.19 | 0.880 |
+| Queens | 59 | 21 | 17 | 0.10 | 0.17 | 0.911 |
+| Storage | 50 | 13 | 11 | 0.13 | 0.17 | 0.983 |
+| Bounce, Sieve | 102 | 27 | 23 | 0.12 to 0.16 | 0.18 | 1.000 |
+| List, Mandelbrot | 117 | 44 | 43 | 0.13 to 0.21 | 0.12 to 0.21 | 1.000 |
 
-Json does not compile with or without it (`print` of an object of a class). The programs of `tests/cases` with their
-hints taken out and the marker added (1,175): none is refused that was not, none has more `Any`s, 221 change, and
-those have 5,349 `Any`s where they had 5,795.
+Json does not compile with or without it (`print` of an object of a class). Richards and DeltaBlue run 1.1% and
+0.5% more instructions: a name that is typed now and is only used by dynamic operations is boxed at each of them,
+where it was an `Any` all along. **Open**: such a name should stay an `Any`.
+
+The programs of `tests/cases` with their hints taken out and the marker added (1,175): none is refused that was
+not, none has more `Any`s, 220 change, and those have 5,234 `Any`s where they had 5,784. Of the 159 that have
+names typed, built to C++ and run, 149 print what CPython prints and 10 differ from it with the pass and without
+it alike.
 
 What holds the rest back is not the sets. The checker has no type for "one of these classes" (section 7), it
 refuses `x.f` of an `x` that may be None without a test, and a container class used with several types gives its
