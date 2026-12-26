@@ -49,7 +49,7 @@ SNK_SMALL str C::repr_()
 }
 
 // L16: def __init__(self):
-SNK_SMALL void snk_h_type_T::init_()
+SNK_SMALL void T::init_()
 {
     SNK_DEF("__init__", 16, void);
 
@@ -197,15 +197,15 @@ void clear_closure_4::operator()(list<Int> l)
 void main()
 {
     SNK_DEF("main", 50, void);
-    SNK_ROOTS((py::stack<snk_h_type_T>) t_obj, (Any) r, (snk_h_type_T*) t, (list<Int>) xs,
-            (Any) tmp_1, (Any) held54, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-            (Int) tmp_6, (Any) tmp_7, (C*) c, (list<C*>) snk_u, (C*) item_1, (Any) tmp_8,
-            (Any) tmp_9, (fn<void(list<Int>)>) srt, (fn<Int(list<Int>)>) walk, (Int) result_1,
-            (fn<Any(Any)>) back, (Any) tmp_10, (Any) result_2, (fn<void(list<Int>)>) clear);
+    SNK_ROOTS((py::stack<T>) t_obj, (Any) r, (T*) t, (list<Int>) xs, (Any) tmp_1, (Any) held54,
+            (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Int) tmp_6, (Any) tmp_7, (C*) c,
+            (list<C*>) snk_u, (C*) item_1, (Any) tmp_8, (Any) tmp_9, (fn<void(list<Int>)>) srt,
+            (fn<Int(list<Int>)>) walk, (Int) result_1, (fn<Any(Any)>) back, (Any) tmp_10,
+            (Any) result_2, (fn<void(list<Int>)>) clear);
 
-    py::stack<snk_h_type_T> t_obj;  SNK_KEEP(t_obj);
+    py::stack<T> t_obj;  SNK_KEEP(t_obj);
     Any r = py::dyn::unbound();  SNK_KEEP(r);
-    snk_h_type_T* t = py::init_rooted(t_obj.make());  SNK_KEEP(t); SNK_CHECK_GC(51);
+    T* t = py::init_rooted(t_obj.make());  SNK_KEEP(t); SNK_CHECK_GC(51);
     list<Int> xs{1, 2};  SNK_KEEP(xs);
     // L53: r = grow(xs, 7)
     Any tmp_1 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
@@ -406,7 +406,7 @@ void C::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(C, "C", "__main__");
 
-void snk_h_type_T::trace_fields(py::Tracer& t) const
+void T::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
     py::trace(t, this->fs);
@@ -416,7 +416,7 @@ void snk_h_type_T::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(snk_h_type_T, "T", "__main__");
+SNK_CLASS_TABLES(T, "T", "__main__");
 
 void Q::trace_fields(py::Tracer& t) const
 {

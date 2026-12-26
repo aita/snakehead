@@ -49,7 +49,7 @@ struct C : Object {
 };
 
 // L15: class T:
-struct snk_h_type_T : Object {
+struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Int> xs{};
@@ -89,7 +89,7 @@ inline Q* q{};
 // L24: def grow(l, v):
 SNK_SMALL Any grow(Any l, Any v);
 
-template <class T> void all_ways(list<T> l, T v);
+template <class U> void all_ways(list<U> l, U v);
 
 template <> inline void all_ways<Int>(list<Int> l, Int v)
 {
@@ -293,68 +293,57 @@ inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_T_fields_[] = {
-    {"xs",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_h_type_T*>(o)->xs,
-        "list[int]"); },
+    {"xs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->xs, "list[int]"); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return; static_cast<snk_h_type_T*>(o)->xs = py::stored<list<Int>>(o, x);
-        }, false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<snk_h_type_T*>(o)->xs, set, fill);
-        }},
-    {"fs",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_h_type_T*>(o)->fs,
-        "list[float]"); }, [](Object* o,
-        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<double> { return py::dyn::to_list_float(v); });
-        if (py::raised()) return; static_cast<snk_h_type_T*>(o)->fs =
-        py::stored<list<double>>(o, x); }, false,
+        if (py::raised()) return; static_cast<T*>(o)->xs = py::stored<list<Int>>(o, x); }, false,
         [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<snk_h_type_T*>(o)->fs, set, fill); }},
-    {"ss",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_h_type_T*>(o)->ss,
-        "list[str]"); },
+         return py::dyn::field_list(o, static_cast<T*>(o)->xs, set, fill); }},
+    {"fs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->fs, "list[float]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<double> { return py::dyn::to_list_float(v); });
+        if (py::raised()) return; static_cast<T*>(o)->fs = py::stored<list<double>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<T*>(o)->fs, set, fill); }},
+    {"ss", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->ss, "list[str]"); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-        if (py::raised()) return; static_cast<snk_h_type_T*>(o)->ss = py::stored<list<str>>(o, x);
-        }, false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<snk_h_type_T*>(o)->ss, set, fill);
-        }},
-    {"cs",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_h_type_T*>(o)->cs,
-        "list[C]"); },
+        if (py::raised()) return; static_cast<T*>(o)->ss = py::stored<list<str>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<T*>(o)->ss, set, fill); }},
+    {"cs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->cs, "list[C]"); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<C*> { return py::dyn::to_list_by<C*>(v, "list[C]",
         [](const Any& x) -> C* { return py::dyn::to_object<C>(x, false); }); });
-        if (py::raised()) return; static_cast<snk_h_type_T*>(o)->cs = py::stored<list<C*>>(o, x); },
-        false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<snk_h_type_T*>(o)->cs, set, fill);
-        }},
+        if (py::raised()) return; static_cast<T*>(o)->cs = py::stored<list<C*>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<T*>(o)->cs, set, fill); }},
     {"os",
-        [](Object* o) -> Any { return py::dyn::box_list<true>(static_cast<snk_h_type_T*>(o)->os,
+        [](Object* o) -> Any { return py::dyn::box_list<true>(static_cast<T*>(o)->os,
         "list[C | None]"); }, [](Object* o,
         const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<C*> { return py::dyn::to_list_by<C*>(v, "list[C | None]",
         [](const Any& x) -> C* { return py::dyn::to_object<C>(x, true); }); });
-        if (py::raised()) return; static_cast<snk_h_type_T*>(o)->os = py::stored<list<C*>>(o, x); },
-        false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<snk_h_type_T*>(o)->os, set, fill);
-        }},
+        if (py::raised()) return; static_cast<T*>(o)->os = py::stored<list<C*>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<T*>(o)->os, set, fill); }},
 };
 inline const py::dyn::Method snk_dyn_T_methods_[] = {
     {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<snk_h_type_T*>(o)->init_(); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<T*>(o)->init_();
+        return Any(); }},
 };
-inline const py::dyn::ClassTable snk_dyn_T_{&snk_h_type_T::descriptor, snk_dyn_T_fields_, 5,
+inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 5,
         snk_dyn_T_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<snk_h_type_T*>(o)->dyn_attrs_; }, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<snk_h_type_T>()))); },
-        "T.__init__", 0, nullptr, 0, &py::dyn::clone_object<snk_h_type_T>};
+         return py::box(static_cast<const Object*>(py::init(py::make<T>()))); }, "T.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<T>};
 inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)

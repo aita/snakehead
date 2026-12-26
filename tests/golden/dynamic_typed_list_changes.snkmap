@@ -73,10 +73,10 @@ f 169 292 25 change
 413 57 print(l)
 415 58 tries(l.pop)
 f 295 417 25 change
-g 480
-481 58 tries(l.pop)
-g 494
-495 58 tries(l.pop)
+g 476
+477 58 tries(l.pop)
+g 490
+491 58 tries(l.pop)
 file dynamic_typed_list_changes.impl.cpp dynamic_typed_list_changes.py
 26 7 def __init__(self):
 30 8 self.xs: list[int] = [1, 2, 3, 4, 5, 6]

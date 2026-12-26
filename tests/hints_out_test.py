@@ -47,7 +47,6 @@ GAPS = {
     "cases/std_copy": "a change of a list that typed code copied is a TypeError (docs/differences.md)",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",
     "cases/std_ordered_dict": "the text of the RuntimeError of an OrderedDict changed in a loop (docs/differences.md)",
-    "cases/typing_names": "int | str as a value is a TypeError yet",
 }
 # (on the VM alone)
 ONLY_VM = {
@@ -58,7 +57,6 @@ UNION_FIELD = "a field that is a union, read by dynamic code, is a TypeError whe
 COMPILED = {
     **dict.fromkeys(("cases/match_or_nested", "cases/threads_dataclass", "cases/union_classes", "cases/union_many", "cases/union_nested_fields"), UNION_FIELD),
     "cases/std_sqlite3": "Cursor.execute() called by dynamic code runs on the VM alone yet",
-    "cases/nan_containers": "`in` of a deque of Anys does not compile yet",
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",
     "cases/threads_whole_reads": "a set or a dict that takes the elements of another one while other threads read it (docs/differences.md)",
@@ -134,6 +132,7 @@ REFUSED: dict[str, str] = {
     "cases/std_traceback": "a raise of an Any",
     "cases/typing_self_more": "add_note() of an Any",
     "cases/union_operations": "an augmented assignment to a narrowed field",
+    "cases/nan_containers": "`in` of a deque of Anys: its body compares them (Any_args)",
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}

@@ -754,7 +754,15 @@ let forms_of (info : fn_info) ~(family : bool) (slots : slot list) (vectors : ty
         match List.find_opt (fun (_, members, gc) -> List.for_all2 equal gc c && List.exists (fun (y : A.arg) -> linked f x.name y.name) members) !groups with
         | Some (n, members, gc) -> groups := List.map (fun (n', m, g) -> if n' = n then (n, x :: members, gc) else (n', m, g)) !groups; ignore members; ignore gc
         | None ->
-          let n = let i = List.length !groups in if i < List.length tparam_names then List.nth tparam_names i else "T" ^ string_of_int i in
+          (* (one that neither the function nor the module has a use for) *)
+          let used = Hashtbl.create 16 in
+          List.iter (fun (y : A.arg) -> Hashtbl.replace used y.name ()) (f.fargs.posonlyargs @ f.fargs.args @ f.fargs.kwonlyargs @ Option.to_list f.fargs.vararg @ Option.to_list f.fargs.kwarg);
+          List.iter (W.names_in_stmt used) f.body;
+          List.iter (fun t -> Hashtbl.iter (Hashtbl.replace used) (W.assigned_names t)) [ f.body; u.ast.body ];
+          List.iter (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Hashtbl.replace used c.cname () | _ -> ()) u.ast.body;
+          let free n = not (Hashtbl.mem used n || List.exists (fun (m, _, _) -> m = n) !groups) in
+          let rec numbered i = let n = "T" ^ string_of_int i in if free n then n else numbered (i + 1) in
+          let n = Option.value (List.find_opt free tparam_names) ~default:(numbered 1) in
           groups := !groups @ [ (n, [ x ], c) ]) pslots;
     let groups = !groups in
     let var_of (x : A.arg) = List.find_map (fun (n, ms, _) -> if List.memq x ms then Some n else None) groups in
