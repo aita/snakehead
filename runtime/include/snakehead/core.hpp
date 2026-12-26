@@ -2669,8 +2669,10 @@ template <class F>
 struct detail::or_none<fn<F>> {   // (None: no function)
     using type = fn<F>;
 };
+namespace detail {   // (reopened: MSVC takes no other place for it in a module)
 template <class F>
-inline constexpr bool detail::none_is_null<fn<F>> = true;
+inline constexpr bool none_is_null<fn<F>> = true;
+}
 
 // isinstance(o, d) of an object (not null).
 SNAKEHEAD_INLINE bool is_instance(const Object* o, const Descriptor* d) { return is_subtype(descriptor_of(o), d); }
