@@ -1216,27 +1216,6 @@ let other_param (c : cls) =
   let cn = cls_cpp c in
   if c.value then "const " ^ cn ^ "& " ^ other else "const " ^ cn ^ "* " ^ other
 
-(* A class held by value whose __eq__ may say that an object is not equal to itself: one it defines, or a dataclass's generated
-   one that asks such a field's *)
-let rec unequal_to_itself (c : cls) =
-  c.value && (Option.is_some (find_method c "__eq__")
-              || (c.dataclass && not (is_namedtuple c) && List.exists (fun (f : field) -> match base_ty f.fty with TClass k -> unequal_to_itself k | _ -> false) c.fields))
-
-(* Of such a class: whether two of its values are what a program would take for one object, their fields' bits the same.
-   CPython asks that before the __eq__, in a container (snakehead::py_eq) and in a generated __eq__. *)
-let same_method (c : cls) : C.member list =
-  if not (unequal_to_itself c) then []
-  else
-    let rec fields a b (c : cls) = List.concat_map (fun (f : field) ->
-        let n = Semantic.Names.cpp f.fname in
-        let a = a ^ n and b = b ^ "." ^ n in
-        match base_ty f.fty with
-        | TClass k when k.value -> fields (a ^ ".") b k
-        | TFloat | TFixed F32 -> [ Printf.sprintf "snakehead::same_bits(%s, %s)" a b ]
-        | _ -> [ Printf.sprintf "%s == %s" a b ]) c.fields in
-    let all = match fields "" other c with [] -> "true" | xs -> String.concat " && " xs in
-    [ C.MBlank; C.MText (Printf.sprintf "bool snk_same_(%s) const { return %s; }   // (the same object)" (other_param c) all) ]
-
 (* The __eq__ @dataclass makes, for ==: the same object, or field by field (an object first,
    so that a nan field equals itself, as CPython's identity check gives); an object of a class
    with subclasses only equals one of its own class, as CPython compares classes first. *)
@@ -1262,9 +1241,7 @@ let eq_method (c : cls) : C.member =
   let fields =
     if (generic_of c).subclasses <> [] || root != c then C.Bin ("&&", C.Bin ("==", C.Id "type", C.Arrow (C.Id other, "type")), fields)
     else fields in
-  let body = if c.value then
-      if unequal_to_itself c then C.Bin ("||", C.Call (C.Id "snk_same_", [ C.Id other ]), fields) else fields
-    else C.Bin ("||", C.Bin ("==", C.Id "this", C.Id other), fields) in
+  let body = if c.value then fields else C.Bin ("||", C.Bin ("==", C.Id "this", C.Id other), fields) in
   if root != c then
     (* overriding the eq_ of a dataclass above: it takes that class's objects, of this class
        once their classes are found equal *)
@@ -1463,7 +1440,6 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
          @ default_text_methods c
          @ default_ne_method c
          @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
-         @ same_method c
          @ (if c.ordered then order_methods c else []))
     @ Structural.class_members c
     @ List.concat_map (fun me ->

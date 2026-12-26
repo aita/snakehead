@@ -3398,9 +3398,7 @@ bool py_eq(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
 template <class T>
 bool py_eq(const T& a, const T& b)
 {
-    if constexpr (requires { a.snk_same_(b); })
-        return a.snk_same_(b) || a.eq_(b);   // (one with an __eq__ of its own: the same object first)
-    else if constexpr (requires { a.eq_(b); })
+    if constexpr (requires { a.eq_(b); })
         return a.eq_(b);   // a frozen value dataclass
     else
         return a == b;

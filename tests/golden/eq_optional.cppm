@@ -54,8 +54,6 @@ struct V {
     static const py::Descriptor descriptor;
     Int x;
 
-    bool snk_same_(const V& snk_h_other) const { return x == snk_h_other.x; }   // (the same object)
-
     // L26: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(const V& other) const;
 

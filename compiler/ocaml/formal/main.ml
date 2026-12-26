@@ -40,11 +40,6 @@ let usage =
   check --opt, interp --opt: FILE's program as a build compiles it, its HIR rewritten (src/opt). check says
                  how many places were rewritten first, and nothing else where none was
 
-  check --values, interp --values: FILE's program as build compiles it, its ordinary classes held by value where
-                 nothing can tell (docs/design/value-classes.md). check says first how many are, and nothing else
-                 where none is. With --opt too, both
-  --hold CLASS   the control of --values: CLASS held by value whatever the compiler found of its uses
-
   --project FILE, --int SIZE, --no-bigint, and for build -o DIR, --cc clang|gcc[=PATH], --modules: as snakehead's
 |}
 
@@ -58,11 +53,10 @@ type opts = {
   mutable cc : string;
   mutable modules : bool option;
   mutable opt : bool;
-  mutable values : bool;
 }
 
 let parse_opts args =
-  let o = { file = None; project = None; int_size = None; out = "build"; cc = "clang"; modules = None; opt = false; values = false } in
+  let o = { file = None; project = None; int_size = None; out = "build"; cc = "clang"; modules = None; opt = false } in
   let rec go = function
     | [] -> o
     | "--project" :: p :: rest -> o.project <- Some p; go rest
@@ -74,8 +68,6 @@ let parse_opts args =
     | "--keep-all" :: rest -> Formal.Relations_bridge.keep_all := true; go rest
     | "--extras" :: rest -> Formal.Relations_bridge.extras := true; go rest
     | "--opt" :: rest -> o.opt <- true; go rest
-    | "--values" :: rest -> o.values <- true; go rest
-    | "--hold" :: c :: rest -> o.values <- true; Semantic.Value_classes.forced := c :: !Semantic.Value_classes.forced; go rest
     | "--no-bigint" :: rest -> o.int_size <- Some Syntax.Int_mode.Native; go rest
     | "--int" :: s :: rest when Syntax.Int_mode.size_of_text s <> None -> o.int_size <- Syntax.Int_mode.size_of_text s; go rest
     | "-o" :: d :: rest -> o.out <- d; go rest
@@ -165,19 +157,9 @@ let () =
       let p = Semantic.Front.load_program ~project file in
       Formal.Relations_bridge.prove p;
       p in
-    if o.values then begin
-      (* (a second check that fails is an error, not the program as it was) *)
-      Unix.putenv "SNAKEHEAD_VALUE_CLASSES" "check";
-      Semantic.Value_classes.enabled := true
-    end;
     match cmd with
     | "check" ->
       let p = Semantic.Front.load_program ~project file in
-      if o.values then begin
-        let n = Semantic.Value_classes.count () in
-        Printf.printf "held by value: %d class%s\n" n (if n = 1 then "" else "es");
-        if n = 0 && !Semantic.Value_classes.forced = [] then exit 0
-      end;
       if o.opt then begin
         let n = Rewrites.run ~project p in
         Printf.printf "rewritten: %d place%s\n" n (if n = 1 then "" else "s");

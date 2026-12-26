@@ -9,19 +9,19 @@ file value_classes.cppm value_classes.py
 59 9 class Vec:
 85 36 class Ray:
 99 45 class Big:
-118 60 class Money:
-142 77 class Bare:
-155 86 class Body:
-173 101 class Tag:
-182 105 class Slot:
-202 148 class P:
-211 194 class Pt:
-222 202 class Cell:
-246 178 big = max(ys, key=lambda p: p.x)
-253 179 ys.sort(key=lambda p: -p.x)
-260 180 ws = sorted(zs, key=lambda p: p.x)
-267 188 m = list(map(lambda p: p.x, ys))
-274 189 n = [p for p in filter(lambda p: p.x > 2, ys)]
+115 60 class Money:
+136 77 class Bare:
+149 86 class Body:
+167 101 class Tag:
+176 105 class Slot:
+196 148 class P:
+205 194 class Pt:
+216 202 class Cell:
+240 178 big = max(ys, key=lambda p: p.x)
+247 179 ys.sort(key=lambda p: -p.x)
+254 180 ws = sorted(zs, key=lambda p: p.x)
+261 188 m = list(map(lambda p: p.x, ys))
+268 189 n = [p for p in filter(lambda p: p.x > 2, ys)]
 file value_classes.impl.cpp value_classes.py
 35 17 def __add__(self, o: Vec) -> Vec:
 37 18 return Vec(self.x + o.x, self.y + o.y, self.z + o.z)

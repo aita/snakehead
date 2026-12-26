@@ -48,6 +48,8 @@ struct R : Object {
 inline std::uint64_t hash_key(R* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(R* a, R* b) { return py::py_eq(a, b); }
 inline std::pair<Int, str> as_tuple_(const R* o) { return {o->a, o->b}; }
+inline std::uint64_t hash_key(const R* o) { return py::hash_key(as_tuple_(o)); }
+inline bool key_equal(const R* a, const R* b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L21: class U(NamedTuple):
 struct U : Object {

@@ -239,8 +239,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   another sign or payload stay apart, and `==` of two floats is never true of a nan. SPEC.md 4.3 rows 7 to 8a.
 - A dataclass held by value (a frozen one, and one that `snakehead check --values` names) is the same as another whose fields
   have the same bits: of `K(x: float)`, `K(n) == K(n)` is True of a nan `n` in C++, where CPython, and the register VM, have two objects and False.
-  Where its class has an `__eq__` of its own a container asks that first, as CPython asks whether the two are one object: with one
-  that always answers False, `k in [k]` is True as in CPython, and so is `K(1.0) in [K(1.0)]`, which CPython finds False.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - `g.throw(cls)` in dynamic code where `cls` is a variable that holds a class, and `e.__notes__.append(...)` in dynamic code on the register VM, are a
   `TypeError` that says so: write `g.throw(ValueError)` or `g.throw(cls())`, and `e.add_note(...)`.

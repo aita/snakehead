@@ -101,9 +101,6 @@ struct Big {
     Int n;
     bool on;
 
-    bool snk_same_(const Big& snk_h_other) const { return n == snk_h_other.n &&
-            on == snk_h_other.on; }   // (the same object)
-
     // L52: def times(self, k: int) -> Big:
     Big times(Int k) const;
 
@@ -118,9 +115,6 @@ struct Big {
 struct Money {
     static const py::Descriptor descriptor;
     Int cents;
-
-    bool snk_same_(const Money& snk_h_other) const { return cents == snk_h_other.cents; }  
-            // (the same object)
 
     // L64: def __eq__(self, o: object) -> bool:
     SNK_SMALL bool eq_(const Money& o) const;

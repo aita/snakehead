@@ -36,235 +36,225 @@ file value_classes_kept.cppm value_classes_kept.py
 582 243 def named(o: Named) -> int:
 586 244 return o.x
 f 583 587 243 named
-617 369 make: Callable[[int], Made] = Made
+617 361 make: Callable[[int], Made] = Made
 file value_classes_kept.impl.cpp value_classes_kept.py
-31 11 def __init__(self, x: int) -> None:
-33 12 self.x = x
-37 16 def __init__(self, x: int) -> None:
-39 17 self.x = x
-43 21 def __init__(self, x: int) -> None:
-45 22 self.x = x
-49 26 def __init__(self, x: int, y: int) -> None:
-51 27 self.x = x
-52 28 self.y = y
-56 32 def __init__(self, x: int) -> None:
-58 33 self.x = x
-62 37 def __init__(self, b: ByField) -> None:
-64 38 self.b = b
-68 42 def __init__(self, x: int) -> None:
-70 43 self.x = x
-74 47 def __init__(self, x: int) -> None:
-76 48 self.x = x
-80 56 def __init__(self, x: int) -> None:
-82 57 self.x = x
-86 59 def __eq__(self, other: object) -> bool:
-88 60 return False
-92 62 def __hash__(self) -> int:
-94 63 return self.x
-98 67 def __init__(self, x: int) -> None:
-100 68 self.x = x
-104 70 def __eq__(self, other: object) -> bool:
-106 71 return False
-110 73 def __hash__(self) -> int:
-112 74 return self.x
-116 78 def __init__(self, x: int) -> None:
-118 79 self.x = x
-122 81 def __eq__(self, other: object) -> bool:
-124 82 return False
-128 84 def __hash__(self) -> int:
-130 85 return self.x
-134 89 def __init__(self, x: int) -> None:
-136 90 self.x = x
-140 92 def __eq__(self, other: object) -> bool:
-142 93 return False
-146 95 def __hash__(self) -> int:
-148 96 return self.x
-152 100 def __init__(self, x: int) -> None:
-154 101 self.x = x
-158 103 def __eq__(self, other: object) -> bool:
-160 104 return False
-164 106 def __hash__(self) -> int:
-166 107 return self.x
-170 111 def __init__(self, x: int) -> None:
-172 112 self.x = x
-176 114 def __eq__(self, other: object) -> bool:
-178 115 return False
-182 117 def __hash__(self) -> int:
-184 118 return self.x
-188 122 def __init__(self, x: int) -> None:
-190 123 self.x = x
-194 125 def __eq__(self, other: object) -> bool:
-196 126 return False
-200 128 def __hash__(self) -> int:
-202 129 return self.x
-206 133 def __init__(self, x: int) -> None:
-208 134 self.x = x
-212 136 def __eq__(self, other: object) -> bool:
-214 137 return False
-218 139 def __hash__(self) -> int:
-220 140 return self.x
-224 144 def __init__(self, x: int) -> None:
-226 145 self.x = x
-230 149 def __init__(self, x: int) -> None:
-232 150 self.x = x
-239 158 def __init__(self, x: int) -> None:
-241 159 self.x = x
-245 163 def __init__(self, x: int) -> None:
-247 164 self.x = x
-251 168 def __init__(self, x: int) -> None:
-253 169 self.x = x
-257 173 def __init__(self, x: int) -> None:
-259 174 self.x = x
-263 178 def __init__(self, x: int) -> None:
-265 179 self.x = x
-269 188 def __init__(self, x: int) -> None:
-271 189 self.x = x
-275 191 def who(self) -> str:
-277 192 return "base"
-281 196 def who(self) -> str:
-283 197 return "below"
-287 201 def __init__(self, x: int) -> None:
-289 202 self.x = x
-293 204 def grow(self) -> Self1:
-295 205 self.x += 1
-296 206 return self
-300 210 def __init__(self, x: int) -> None:
-302 211 self.x = x
-306 213 def grow(self) -> None:
-308 214 me = self
-309 215 me.x += 1
-313 219 def __init__(self, x: int, after: Next | None) -> None:
-315 220 self.x = x
-316 221 self.after = after
-320 225 def __init__(self, x: str) -> None:
-322 226 self.x = x
-338 238 c = Counted(n)
-339 239 for _ in range(3):
-341 240 yield c
-c 329 349 237 each
-376 233 def set_x(o: Stored, x: int) -> None:
-378 234 o.x = x
-382 247 def through(o: object) -> bool:
-386 248 return isinstance(o, Anything)
-f 383 387 247 through
-390 251 def neverin() -> None:
-394 252 n = NeverIn(1)
-396 253 print(n in [n], NeverIn(1) in [n])
-f 391 400 251 neverin
-403 256 def neverindex() -> None:
-407 257 n = NeverIndex(1)
-408 258 ns = [n]
-410 259 print(ns.index(n))
-412 260 try:
-414 261 print(ns.index(NeverIndex(1)))
-l 413 417
-418 263 print("no other")
-l 418 419
-f 404 420 256 neverindex
-423 266 def nevercount() -> None:
-427 267 n = NeverCount(1)
-429 268 print([n, n].count(n), [n].count(NeverCount(1)))
-f 424 433 266 nevercount
-436 271 def neverremoved() -> None:
-440 272 n = NeverRemoved(1)
-441 273 ns = [n, n]
-442 274 ns.remove(n)
-443 275 try:
-444 276 ns.remove(NeverRemoved(1))
-l 444 445
-446 278 print("no other")
-l 446 447
-448 279 print(len(ns))
-f 437 449 271 neverremoved
-452 282 def neverkey() -> None:
-456 283 n = NeverKey(1)
-457 284 d = {n: 1}
-459 285 print(n in d, d[n], d.get(n), d.get(NeverKey(1)))
-f 453 465 282 neverkey
-468 288 def nevermember() -> None:
-472 289 n = NeverMember(1)
-473 290 s = {n}
-474 291 s.add(n)
-475 292 print(len(s), n in s, len({n, NeverMember(1)}))
-f 469 478 288 nevermember
-481 295 def neverlist() -> None:
-485 296 n = NeverList(1)
-486 297 print([n] == [n], [n] == [NeverList(1)])
-f 482 489 295 neverlist
-492 300 def nevertuple() -> None:
-496 301 n = NeverTuple(1)
-497 302 print((n, 1) == (n, 1), (n, 1) == (NeverTuple(1), 1))
-f 493 501 300 nevertuple
-503 369 make: Callable[[int], Made] = Made
-509 305 def main() -> None:
-543 306 s = Stored(1)
-544 307 t = s
-545 308 set_x(t, 5)
-546 309 print(s.x, t.x)
-549 311 for c in each(3):
-552 312 c.x += 1
-553 313 print(c.x, end=" ")
-556 314 print()
-558 316 o = Looped(0)
-559 317 p = o
-560 318 for j in range(4):
-561 319 o.x += j
-564 320 print(p.x)
-566 322 u = Unpacked(1, 2)
-567 323 v = u
-568 324 u.x, u.y = u.y, u.x
-572 325 print(v.x, v.y)
-574 327 h = Holds(ByField(1))
-575 328 b = h.b
-576 329 h.b.x = 7
-577 330 print(b.x)
-579 332 x = Same(1)
-580 333 y = Same(1)
-581 334 print(x is x, x is y, x is not y)
-584 336 i = InList(1)
-587 337 print(i in [i], InList(1) in [i], [i].index(i), [i, i].count(i), [i] == [i], [i] == [InList(1)])
-595 339 neverin()
-596 340 neverindex()
-597 341 nevercount()
-598 342 neverremoved()
-599 343 neverkey()
-600 344 nevermember()
-601 345 neverlist()
-602 346 nevertuple()
-604 348 k = Key(1)
-605 349 d = {k: "one"}
-607 350 print(k in d, Key(1) in d, d[k])
-612 351 m = Member(1)
-613 352 print(len({m, m}), len({m, Member(1)}))
-616 354 q = Seen(3)
-618 355 print(named(q), q.x)
-620 356 a = Anything(1)
-622 357 print(through(a))
-624 358 r = Generic1(1)
-625 359 pick(r, Generic1(1)).x = 6
-626 360 print(r.x)
-627 361 w = Typed(1)
-628 362 print(type(w).__name__, type(w) is Typed)
-631 364 z = SetByName(1)
-632 365 z2 = z
-633 366 setattr(z, "x", 9)
-634 367 print(z2.x, getattr(z, "x"))
-636 369 make: Callable[[int], Made] = Made
-637 370 print(make(4).x)
-639 372 bs: list[Base] = [Base(1), Below(2)]
-641 373 print([j.who() for j in bs])
-649 375 s1 = Self1(1)
-650 376 s2 = s1.grow()
-652 377 print(s1.x, s1.grow() is s2)
-656 378 al = Aliased(1)
-657 379 al2 = al
-658 380 al.grow()
-659 381 print(al2.x)
-661 383 chain = Next(1, Next(2, None))
-663 384 if chain.after is not None:
-665 385 chain.after.x = 5
-668 386 print(chain.after.x)
-672 387 print(Text("a").x)
-f 510 673 305 main
-676 390 main()
-f 677 681 1 <module>
+30 11 def __init__(self, x: int) -> None:
+32 12 self.x = x
+36 16 def __init__(self, x: int) -> None:
+38 17 self.x = x
+42 21 def __init__(self, x: int) -> None:
+44 22 self.x = x
+48 26 def __init__(self, x: int, y: int) -> None:
+50 27 self.x = x
+51 28 self.y = y
+55 32 def __init__(self, x: int) -> None:
+57 33 self.x = x
+61 37 def __init__(self, b: ByField) -> None:
+63 38 self.b = b
+67 42 def __init__(self, x: int) -> None:
+69 43 self.x = x
+73 47 def __init__(self, x: int) -> None:
+75 48 self.x = x
+79 56 def __init__(self, x: int) -> None:
+81 57 self.x = x
+85 59 def __eq__(self, other: object) -> bool:
+87 60 return False
+91 62 def __hash__(self) -> int:
+93 63 return self.x
+97 67 def __init__(self, x: int) -> None:
+99 68 self.x = x
+103 70 def __eq__(self, other: object) -> bool:
+105 71 return False
+109 73 def __hash__(self) -> int:
+111 74 return self.x
+115 78 def __init__(self, x: int) -> None:
+117 79 self.x = x
+121 81 def __eq__(self, other: object) -> bool:
+123 82 return False
+127 84 def __hash__(self) -> int:
+129 85 return self.x
+133 89 def __init__(self, x: int) -> None:
+135 90 self.x = x
+139 92 def __eq__(self, other: object) -> bool:
+141 93 return False
+145 95 def __hash__(self) -> int:
+147 96 return self.x
+151 100 def __init__(self, x: int) -> None:
+153 101 self.x = x
+157 103 def __eq__(self, other: object) -> bool:
+159 104 return False
+163 106 def __hash__(self) -> int:
+165 107 return self.x
+169 111 def __init__(self, x: int) -> None:
+171 112 self.x = x
+175 114 def __eq__(self, other: object) -> bool:
+177 115 return False
+181 117 def __hash__(self) -> int:
+183 118 return self.x
+187 122 def __init__(self, x: int) -> None:
+189 123 self.x = x
+193 125 def __eq__(self, other: object) -> bool:
+195 126 return False
+199 128 def __hash__(self) -> int:
+201 129 return self.x
+205 133 def __init__(self, x: int) -> None:
+207 134 self.x = x
+211 136 def __eq__(self, other: object) -> bool:
+213 137 return False
+217 139 def __hash__(self) -> int:
+219 140 return self.x
+223 144 def __init__(self, x: int) -> None:
+225 145 self.x = x
+229 149 def __init__(self, x: int) -> None:
+231 150 self.x = x
+238 158 def __init__(self, x: int) -> None:
+240 159 self.x = x
+244 163 def __init__(self, x: int) -> None:
+246 164 self.x = x
+250 168 def __init__(self, x: int) -> None:
+252 169 self.x = x
+256 173 def __init__(self, x: int) -> None:
+258 174 self.x = x
+262 178 def __init__(self, x: int) -> None:
+264 179 self.x = x
+268 188 def __init__(self, x: int) -> None:
+270 189 self.x = x
+274 191 def who(self) -> str:
+276 192 return "base"
+280 196 def who(self) -> str:
+282 197 return "below"
+286 201 def __init__(self, x: int) -> None:
+288 202 self.x = x
+292 204 def grow(self) -> Self1:
+294 205 self.x += 1
+295 206 return self
+299 210 def __init__(self, x: int) -> None:
+301 211 self.x = x
+305 213 def grow(self) -> None:
+307 214 me = self
+308 215 me.x += 1
+312 219 def __init__(self, x: int, after: Next | None) -> None:
+314 220 self.x = x
+315 221 self.after = after
+319 225 def __init__(self, x: str) -> None:
+321 226 self.x = x
+337 238 c = Counted(n)
+338 239 for _ in range(3):
+340 240 yield c
+c 328 348 237 each
+375 233 def set_x(o: Stored, x: int) -> None:
+377 234 o.x = x
+381 247 def through(o: object) -> bool:
+385 248 return isinstance(o, Anything)
+f 382 386 247 through
+389 251 def neverin() -> None:
+393 252 n = NeverIn(1)
+395 253 print(n in [n], NeverIn(1) in [n])
+f 390 399 251 neverin
+402 256 def neverindex() -> None:
+406 257 n = NeverIndex(1)
+407 258 ns = [n]
+409 259 print(ns.index(n))
+f 403 411 256 neverindex
+414 262 def nevercount() -> None:
+418 263 n = NeverCount(1)
+419 264 print([n, n].count(n))
+f 415 420 262 nevercount
+423 267 def neverremoved() -> None:
+427 268 n = NeverRemoved(1)
+428 269 ns = [n, n]
+429 270 ns.remove(n)
+430 271 print(len(ns))
+f 424 431 267 neverremoved
+434 274 def neverkey() -> None:
+438 275 n = NeverKey(1)
+439 276 d = {n: 1}
+441 277 print(n in d, d[n], d.get(n))
+f 435 446 274 neverkey
+449 280 def nevermember() -> None:
+453 281 n = NeverMember(1)
+454 282 s = {n}
+455 283 s.add(n)
+456 284 print(len(s), n in s)
+f 450 457 280 nevermember
+460 287 def neverlist() -> None:
+464 288 n = NeverList(1)
+465 289 print([n] == [n])
+f 461 466 287 neverlist
+469 292 def nevertuple() -> None:
+473 293 n = NeverTuple(1)
+474 294 print((n, 1) == (n, 1))
+f 470 476 292 nevertuple
+478 361 make: Callable[[int], Made] = Made
+484 297 def main() -> None:
+518 298 s = Stored(1)
+519 299 t = s
+520 300 set_x(t, 5)
+521 301 print(s.x, t.x)
+524 303 for c in each(3):
+527 304 c.x += 1
+528 305 print(c.x, end=" ")
+531 306 print()
+533 308 o = Looped(0)
+534 309 p = o
+535 310 for j in range(4):
+536 311 o.x += j
+539 312 print(p.x)
+541 314 u = Unpacked(1, 2)
+542 315 v = u
+543 316 u.x, u.y = u.y, u.x
+547 317 print(v.x, v.y)
+549 319 h = Holds(ByField(1))
+550 320 b = h.b
+551 321 h.b.x = 7
+552 322 print(b.x)
+554 324 x = Same(1)
+555 325 y = Same(1)
+556 326 print(x is x, x is y, x is not y)
+559 328 i = InList(1)
+562 329 print(i in [i], InList(1) in [i], [i].index(i), [i, i].count(i), [i] == [i], [i] == [InList(1)])
+570 331 neverin()
+571 332 neverindex()
+572 333 nevercount()
+573 334 neverremoved()
+574 335 neverkey()
+575 336 nevermember()
+576 337 neverlist()
+577 338 nevertuple()
+579 340 k = Key(1)
+580 341 d = {k: "one"}
+582 342 print(k in d, Key(1) in d, d[k])
+587 343 m = Member(1)
+588 344 print(len({m, m}), len({m, Member(1)}))
+591 346 q = Seen(3)
+593 347 print(named(q), q.x)
+595 348 a = Anything(1)
+597 349 print(through(a))
+599 350 r = Generic1(1)
+600 351 pick(r, Generic1(1)).x = 6
+601 352 print(r.x)
+602 353 w = Typed(1)
+603 354 print(type(w).__name__, type(w) is Typed)
+606 356 z = SetByName(1)
+607 357 z2 = z
+608 358 setattr(z, "x", 9)
+609 359 print(z2.x, getattr(z, "x"))
+611 361 make: Callable[[int], Made] = Made
+612 362 print(make(4).x)
+614 364 bs: list[Base] = [Base(1), Below(2)]
+616 365 print([j.who() for j in bs])
+624 367 s1 = Self1(1)
+625 368 s2 = s1.grow()
+627 369 print(s1.x, s1.grow() is s2)
+631 370 al = Aliased(1)
+632 371 al2 = al
+633 372 al.grow()
+634 373 print(al2.x)
+636 375 chain = Next(1, Next(2, None))
+638 376 if chain.after is not None:
+640 377 chain.after.x = 5
+643 378 print(chain.after.x)
+647 379 print(Text("a").x)
+f 485 648 297 main
+651 382 main()
+f 652 656 1 <module>

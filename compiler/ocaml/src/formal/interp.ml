@@ -3074,7 +3074,7 @@ and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
     | `Count -> [ F.Assign (r, xp (F.PBin F.Add) [ F.Local r; int 1 ]) ] in
   let cl = fresh ctx in
   push pre (F.Assign (cl, c));
-  push pre (F.ListLoop (it, cl, k, [ F.If (same_object env elt (F.Local it) x, on_hit, stmts_of hit_pre @ [ F.If (hit_e, on_hit, []) ]);
+  push pre (F.ListLoop (it, cl, k, [ F.If (xp F.PIs [ F.Local it; x ], on_hit, stmts_of hit_pre @ [ F.If (hit_e, on_hit, []) ]);
                                      F.Assign (n, xp (F.PBin F.Add) [ F.Local n; int 1 ]) ]));
   (match kind with
    | `Index -> push pre (F.If (xp (F.PCmp F.Eq0) [ F.Local r; int (-1) ],
@@ -3083,23 +3083,6 @@ and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
                                 [ raise_ (new_exc "ValueError" [ str "list.remove(x): x not in list" ]) ], []))
    | _ -> ());
   F.Local r
-
-(* Whether two values of type t (each a local) are the same object, as a container asks before their ==. One held by value has no
-   identity: two whose fields have the same bits are the same (a nan is any other, 0.0 is not -0.0), as compiled code takes them. *)
-and same_object env (t : ty) (a : F.expr) (b : F.expr) : F.expr =
-  match[@warning "-4"] t with
-  | TClass c when (canon c).value ->
-    let c = canon c in
-    List.fold_left (fun e (f : field) ->
-        let of_ o = F.Field (o, cls_index env c, field_index c f) in
-        let same = match[@warning "-4"] f.fty with
-          | TClass _ -> same_object env f.fty (of_ a) (of_ b)
-          | TFloat | TFixed F32 -> let text o = F.X (F.XShow true, [ of_ o ]) in xp (F.PCmp F.Eq0) [ text a; text b ]
-          | _ -> same_item (of_ a) (of_ b) in
-        if e = F.Bool true then same else F.And (e, same)) (F.Bool true) (layout c)
-  | TOptional (TClass c as t) when (canon c).value ->
-    F.IfExp (F.Or (xp F.PIs [ a; F.None_ ], xp F.PIs [ b; F.None_ ]), xp F.PIs [ a; b ], same_object env t a b)
-  | _ -> xp F.PIs [ a; b ]
 
 (* Two items of a container are the same nan or equal, as `in` asks it *)
 and same_item (a : F.expr) (b : F.expr) : F.expr = xp F.PContains [ a; xp F.PTuple [ b ] ]
@@ -3118,7 +3101,7 @@ and deep_eq env ctx pre (t : ty) (a : F.expr) (b : F.expr) : F.expr =
      (* the same object; None against an object: the object's __eq__ with None *)
      let sub = ref [] in
      let e = rich_eq env ctx sub ~ne:false t t a b in
-     push pre (F.If (same_object env t a b, [ F.Assign (r, F.Bool true) ], stmts_of sub @ [ F.Assign (r, e) ]))
+     push pre (F.If (xp F.PIs [ a; b ], [ F.Assign (r, F.Bool true) ], stmts_of sub @ [ F.Assign (r, e) ]))
    | TOptional t' ->
      let st, e = eqs t' a b in
      push pre (F.If (xp F.PIs [ a; b ], [ F.Assign (r, F.Bool true) ],
@@ -3368,7 +3351,7 @@ and user_lookup env ctx pre ~is_set (kt : ty) (c : F.expr) (tab : F.expr) (hx : 
   let eq_pre, eq_e = let sub = ref [] in let e = rich_eq env ctx sub ~ne:false kt kt ith x in (stmts_of sub, e) in
   push pre (F.ListLoop (it, l, k,
     [ F.If (xp F.PContains [ ith; tab ], [], [ stuck ]);
-      F.If (same_object env kt ith x, (F.If (xp (F.PCmp F.NotEq) [ xp F.PGetItem [ tab; ith ]; hx ], [ stuck ], []) :: hit), []);
+      F.If (xp F.PIs [ ith; x ], (F.If (xp (F.PCmp F.NotEq) [ xp F.PGetItem [ tab; ith ]; hx ], [ stuck ], []) :: hit), []);
       F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ tab; ith ]; hx ],
             [ F.Assign (cnt, xp (F.PBin F.Add) [ F.Local cnt; int 1 ]);
               (* a set's probes run linearly for nine slots, then jump: past that its order is the table's *)
@@ -6408,7 +6391,7 @@ and translate_plain env (k : key) : F.func =
         stmts_of sub @ [ F.If (eq, [], [ F.Return (Some (F.Bool false)) ]) ]) compared in
     let same = xp (F.PCmp F.Eq0) [ xp F.PTypeName [ F.Local 0 ]; xp F.PTypeName [ F.Local 1 ] ] in
     { F.fparams = [ F.TNone; F.TNone ]; fextra = List.init (ctx.n - 2) (fun _ -> F.TNone); fret = F.TNone;
-      fbody = [ F.If (same_object env (TClass c) (F.Local 0) (F.Local 1), [ F.Return (Some (F.Bool true)) ], []);
+      fbody = [ F.If (xp F.PIs [ F.Local 0; F.Local 1 ], [ F.Return (Some (F.Bool true)) ], []);
                 F.If (same, stmts_of pre @ checks @ [ F.Return (Some (F.Bool true)) ],
                       [ F.Return (Some (xp F.PIs [ F.Local 0; F.Local 1 ])) ]) ] }
   | KDefault "__eq__" -> { F.fparams = [ F.TNone; F.TNone ]; fextra = []; fret = F.TNone; fbody = [ F.Return (Some (xp (F.PCmp F.Eq0) [ F.Local 0; F.Local 1 ])) ] }

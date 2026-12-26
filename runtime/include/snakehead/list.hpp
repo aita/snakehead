@@ -58,15 +58,6 @@ SNAKEHEAD_INLINE bool same_float(T a, T b)
         return false;
     return a == b || std::memcmp(&a, &b, sizeof a) == 0;   // (equal, or one of them a nan)
 }
-}  // namespace detail
-// Two floats of the same bits: one object, for what a program can tell of a value's field (0.0 and -0.0 are two)
-template <class T>
-    requires std::is_floating_point_v<T>
-SNAKEHEAD_INLINE bool same_bits(T a, T b)
-{
-    return std::memcmp(&a, &b, sizeof a) == 0;
-}
-namespace detail {
 // Whether a T is a union that a float may be a member of
 template <class T>
 inline constexpr bool union_with_float = false;

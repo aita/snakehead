@@ -48,8 +48,8 @@ class InList:
         self.x = x
 
 
-# Each is equal to nothing by its __eq__; CPython's containers ask for the same object first and find it, and do not find another
-# made of the same number. A value has no identity: the other would be found too.
+# Each is equal to nothing by its __eq__; CPython's containers ask for the same object first and find it. A value would
+# be compared by its __eq__ alone, and print another line.
 
 
 class NeverIn:
@@ -257,49 +257,41 @@ def neverindex() -> None:
     n = NeverIndex(1)
     ns = [n]
     print(ns.index(n))
-    try:
-        print(ns.index(NeverIndex(1)))
-    except ValueError:
-        print("no other")
 
 
 def nevercount() -> None:
     n = NeverCount(1)
-    print([n, n].count(n), [n].count(NeverCount(1)))
+    print([n, n].count(n))
 
 
 def neverremoved() -> None:
     n = NeverRemoved(1)
     ns = [n, n]
     ns.remove(n)
-    try:
-        ns.remove(NeverRemoved(1))
-    except ValueError:
-        print("no other")
     print(len(ns))
 
 
 def neverkey() -> None:
     n = NeverKey(1)
     d = {n: 1}
-    print(n in d, d[n], d.get(n), d.get(NeverKey(1)))
+    print(n in d, d[n], d.get(n))
 
 
 def nevermember() -> None:
     n = NeverMember(1)
     s = {n}
     s.add(n)
-    print(len(s), n in s, len({n, NeverMember(1)}))
+    print(len(s), n in s)
 
 
 def neverlist() -> None:
     n = NeverList(1)
-    print([n] == [n], [n] == [NeverList(1)])
+    print([n] == [n])
 
 
 def nevertuple() -> None:
     n = NeverTuple(1)
-    print((n, 1) == (n, 1), (n, 1) == (NeverTuple(1), 1))
+    print((n, 1) == (n, 1))
 
 
 def main() -> None:

@@ -118,8 +118,8 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 1179 programs, 52637 functions are typed the same, 21540 of them with something to infer and
-5189 of those with no part typed by the compiler; 210 are not inferred; 282 definitions (519 types) are left to the
+Over 1177 programs, 52612 functions are typed the same, 21523 of them with something to infer and
+5184 of those with no part typed by the compiler; 208 are not inferred; 280 definitions (515 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). The
 functions that are typed otherwise are named in the test with why (`NARROWER`, `DISPLAYS`): `typing.cast`, which
@@ -448,8 +448,8 @@ check accepts, no run gives an int local a value outside its range, and each exp
 it is computed, a value in its range. A bound that a relation between values gives is taken as known (`EMeet`: in a run, the value is in it):
 where the walk of `Relations.v` proves it, that is so; the others are counted (`N of them given M bounds by relations between values, not proven`: 2049 in 716 functions, most of them in the programs with threads, where the walk proves none). Both hold with ints of any size and with ints of `n` bits, for every `n` (`--int 64`, `--int 32`),
 which wrap modulo 2^`n`: there a result that may leave the `n` bits has no range (`op_range_sound`). `compiler/ocaml/src/formal/range_bridge.ml` states each function in these terms
-and runs the check: every function of the test programs passes (32052 functions, 362613 expressions; 31731 functions with ints
-of 64 bits, 16710 of 32, where a literal past the bits is an error), and a range narrower by one is refused
+and runs the check: every function of the test programs passes (32039 functions, 362538 expressions; 31718 functions with ints
+of 64 bits, 16697 of 32, where a literal past the bits is an error), and a range narrower by one is refused
 (a control in the tree: one end of one local passes, where the compiler's range is wider than the rules'). The mode was brought to light
 by a review, not by the proof, which first knew ints of any size alone; the check then refused what the compiler said in it. A function with an
 assignment expression (`x := e`), which gives a local a value in the middle of an expression, is not checked (326
@@ -508,7 +508,7 @@ bridge, with which bodies a call may run; that a container has at most 2^48 item
 | a shift's count not negative | 359 of 361 | 253 of 253 | 64 of 68 |
 | a `pop()` of a list not empty | 117 of 138 | 116 of 137 | 69 of 73 |
 | an int between two bounds | 24098 of 25446 | none claimed | none claimed |
-| programs with threads, not checked | 105 of 1434 | 105 of 1422 | 91 of 1300 |
+| programs with threads, not checked | 105 of 1432 | 105 of 1420 | 91 of 1298 |
 <!-- /relations -->
 
 What it does not prove is in `tests/formal/relations_left.txt`, by program and function. A place that is proven and is no longer fails
@@ -550,17 +550,9 @@ the program after that, and `tests/formal_test.py --corpus` does both for each p
 must hold, and the interpreter must do what it does with the program as written. That is a test, program by program, of
 each rewrite against the verified semantics, not a proof of the rewrite.
 
-A build also holds some ordinary classes by value (`docs/design/value-classes.md`), and compiles another program than the one
-checked above. `check --values` and `interp --values` read that program, and `--corpus` does both for each program with such a
-class, without the rewrites and with them: the same checks must hold, and the interpreter must do what it does with the program as
-written. The interpreter gives a value no identity: where a container asks whether two values are the same object, it compares the
-bits of their fields, as the C++ does. The control is `--hold CLASS`, a class held by value whatever the compiler found of its
-uses: of the classes of `tests/cases/value_classes_kept.py` each that must stay an object is then refused by the checker, or the
-interpreter prints something else.
-
 `tests/formal_test.py` also runs controls, in which the compiler's word is made wrong and the check must
 fail: each range narrower by one (`snakehead-formal narrow`), each claim of the relations likewise (`snakehead-formal relations --narrower`), a class left out of the raise sets, every
-parameter said to be lent, each generator said to yield another type, a class that must stay an object held by value. `snakehead-formal mutate` makes each claim
+parameter said to be lent, each generator said to yield another type. `snakehead-formal mutate` makes each claim
 about a function wrong by itself. On `tests/formal` (`tests/formal/mutations.txt`), refused, silent (only a
 verdict changes, exit 0) and of no effect (the claim is not needed, such as a parameter with no object):
 
@@ -661,13 +653,13 @@ reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
-module as plain Python), as `tests/corpus_test.py` does. The corpus (1454
-programs) gives: 887 identical to CPython, 27 stopping as their
+module as plain Python), as `tests/corpus_test.py` does. The corpus (1452
+programs) gives: 886 identical to CPython, 27 stopping as their
 `# expect:` line and the compiled program do (some of them replaying a host), 20 rejected by the
 compiler's checker (programs the compiler refuses, exit 1), 29 different, named with why in the test
 (`INTERP_GAPS`: five print a set, which the interpreter keeps in insertion order and the runtime in CPython's
 table order; the others meet what the runtime has learned since, such as the limit of 4300 digits or an
-`__eq__` that changes the list being searched), 8 that take more than its 60 s, and 483 not run: they
+`__eq__` that changes the list being searched), 8 that take more than its 60 s, and 482 not run: they
 use what the interpreter does not model (dynamic code, type objects as values, reflection of
 properties and containers, a class attribute read through an object, a set or dict of what has the program's
 own `__eq__`, threads, host code beyond the trace), reach a value it cannot use, or are the demos, which are only checked. In a program built with 64-bit ints
@@ -793,12 +785,12 @@ CI at every push: a removal without one fails it. It counts them again in the pr
 (2274 of an index, 152 of a divisor, 250 of a shift's count, 85 of a `pop()`) and 6389 ranges narrowed, each with its certificate. What a certificate does not say (that a fact holds where it is used) is then tested,
 not proved: `tests/relations_test.py`, and `tests/corpus_test.py --assert-ranges`.
 
-How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 1157 programs of
-`tests/cases`, 500 have every function in the slice and every raise set and frame placement verified, 481 of
+How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 1155 programs of
+`tests/cases`, 499 have every function in the slice and every raise set and frame placement verified, 480 of
 them given the compiler's word for some opaque part and 19 without it. In the
-others the theorems speak of a part of the program, with the rest as opaque parts. Over all 1454 test
-programs, 53895 functions are accepted, 35877 of them with opaque parts, and 4237 are outside the slice; 13869
-raise sets are verified and 40026 given the compiler's; 44924 frame placements are verified and 8971 given the
+others the theorems speak of a part of the program, with the rest as opaque parts. Over all 1452 test
+programs, 53869 functions are accepted, 35860 of them with opaque parts, and 4236 are outside the slice; 13863
+raise sets are verified and 40006 given the compiler's; 44905 frame placements are verified and 8964 given the
 compiler's; none of either is not verified. Of the programs about class
 attributes, inherited generic classes and decorators, 502 functions were accepted and 76 left out when they came (not counted again since): mostly a
 decorator's wrapper (27, a closure that captures a function value) and a class whose base is outside the slice.
