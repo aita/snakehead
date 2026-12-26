@@ -14,4 +14,4 @@ class Own: heap
 def main() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
 def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
 def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
-cpp-interface f46cafc422009ddb8c1334f81cef6cb2
+cpp-interface 67a91d6b178571e2bc611162cd9accc9

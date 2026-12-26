@@ -223,7 +223,9 @@ let one source out =
   write out (W.to_string ~beside:(beside result) ~source p)
 
 let () =
-  Syntax.Diag.all_off ();
+  Syntax.Diag.diff_mode := Off;
+  Syntax.Diag.may_diff_mode := Off;
+  Syntax.Diag.raises_mode := Off;
   match Array.to_list Sys.argv with
   | [ _; what; list ] ->
     part := what;

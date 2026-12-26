@@ -13,57 +13,49 @@ export module std_random;
 
 import snakehead;
 
-namespace snk::std_random {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::std_random
-
 export namespace snk::std_random {
 
 // L7: class Card:
-struct Card : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Card : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline Int seed{};
+inline snakehead::Int seed{};
 inline bool snk_h_set_seed{};
 inline double a{};
 
 // L12: def floats(xs: list[float]) -> str:
-str floats(list<double> xs);
+snakehead::str floats(snakehead::list<double> xs);
 
 // L16: def shared(seed: int) -> None:
-void shared(Int seed);
+void shared(snakehead::Int seed);
 
 // L43: def binomial(seed: int) -> None:
-void binomial(Int seed);
+void binomial(snakehead::Int seed);
 
 // L54: def own(seed: int) -> None:
-void own(Int seed);
+void own(snakehead::Int seed);
 
 // L72: def errors() -> None:
 void errors();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, seed);
+    snakehead::trace(snk_h_tracer, seed);
 }
 
 // std_random.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_random.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_random.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L3: import random from random import Random

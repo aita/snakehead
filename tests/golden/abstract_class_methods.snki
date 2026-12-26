@@ -16,4 +16,4 @@ def use(a: A) -> None: may raise ValueError, NotImplementedError, RecursionError
 def main() -> None: may raise RecursionError, ValueError, NotImplementedError; may allocate
 def $init() -> None: may raise RecursionError, ValueError, NotImplementedError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, NotImplementedError; may allocate
-cpp-interface fe170fa8c49f7d3f015f11fb0135c722
+cpp-interface bdfdfb0ec061708aea28c8b7fa745e64

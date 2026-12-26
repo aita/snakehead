@@ -13,90 +13,84 @@ export module or_and_values;
 
 import snakehead;
 
-namespace snk::or_and_values {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::list, py::str;
-
-}  // namespace snk::or_and_values
-
 export namespace snk::or_and_values {
 
 // L4: class C:
-struct C : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    py::member<C> next{};
-    list<str> tags{};
+struct C : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    snakehead::member<C> next{};
+    snakehead::list<snakehead::str> tags{};
 
     // L5: def __init__(self, n: int, next: "C | None" = None) -> None:
-    SNK_SMALL void init_(Int n, C* next = nullptr);
+    SNK_SMALL void init_(snakehead::Int n, C* next = nullptr);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L11: class Sized:
-struct Sized : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Sized : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L12: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L15: def __len__(self) -> int:
-    SNK_SMALL Int snk_u_ZuZulen_Zu();
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline list<str> calls = list<str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> calls = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L22: def get(xs: list[int]) -> list[int]:
-SNK_SMALL list<Int> get(list<Int> xs);
+SNK_SMALL snakehead::list<snakehead::Int> get(snakehead::list<snakehead::Int> xs);
 
 // L27: def text(s: str | None, d: str = "dflt") -> str:
-SNK_SMALL str text(Optional<str> s, str d = "dflt");
+SNK_SMALL snakehead::str text(std::variant<snakehead::str, std::monostate> s,
+                              snakehead::str d = "dflt");
 
 // L31: def num(n: int | None) -> int:
-SNK_SMALL Int num(Optional<Int> n);
+SNK_SMALL snakehead::Int num(std::variant<snakehead::Int, std::monostate> n);
 
 // L35: def node(c: C | None) -> C:
 SNK_SMALL C* node(C* c);
 
 // L39: def first(a: str, b: str, c: str) -> str:
-SNK_SMALL str first(str a, str b, str c);
+SNK_SMALL snakehead::str first(snakehead::str a, snakehead::str b, snakehead::str c);
 
 // L43: def last(a: str, b: str, c: str) -> str:
-SNK_SMALL str last(str a, str b, str c);
+SNK_SMALL snakehead::str last(snakehead::str a, snakehead::str b, snakehead::str c);
 
 // L47: def both(xs: list[int], ys: list[int]) -> list[int]:
-SNK_SMALL list<Int> both(list<Int> xs, list<Int> ys);
+SNK_SMALL snakehead::list<snakehead::Int> both(snakehead::list<snakehead::Int> xs,
+                                               snakehead::list<snakehead::Int> ys);
 
 // L51: def boolean(a: int, b: int) -> bool:
-SNK_SMALL bool boolean(Int a, Int b);
+SNK_SMALL bool boolean(snakehead::Int a, snakehead::Int b);
 
 // L55: def name_len(c: C | None) -> int:
-SNK_SMALL Int name_len(C* c);
+SNK_SMALL snakehead::Int name_len(C* c);
 
 // L60: def sized(a: Sized, b: Sized) -> int:
-SNK_SMALL Int sized(Sized* a, Sized* b);
+SNK_SMALL snakehead::Int sized(Sized* a, Sized* b);
 
 // L64: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, calls);
+    snakehead::trace(snk_h_tracer, calls);
 }
 
 // or_and_values.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (or_and_values.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (or_and_values.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L19: calls:

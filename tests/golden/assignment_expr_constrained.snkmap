@@ -1,54 +1,54 @@
 snakehead-sourcemap 1
 file assignment_expr_constrained.cppm assignment_expr_constrained.py
 0 47 main()
-33 29 class Box[T: (int, float)]:
-48 33 def bump(self, by: T) -> T:
-53 34 self.x = by + (by := by + self.x) + by
-57 35 return self.x
-f 49 58 33 bump
+22 29 class Box[T: (int, float)]:
+37 33 def bump(self, by: T) -> T:
+43 34 self.x = by + (by := by + self.x) + by
+54 35 return self.x
+f 38 55 33 bump
 77 5 def grown[T: (int, float)](x: T) -> T:
-81 6 y = x
-83 7 y += (y := y * 2)
-90 8 return y + (y := y * 3) + y
-f 78 93 5 grown
-95 5 def grown[T: (int, float)](x: T) -> T:
-99 6 y = x
-101 7 y += (y := y * 2)
-108 8 return y + (y := y * 3) + y
-f 96 111 5 grown
-114 11 def joined[T: (int, str)](xs: list[T], start: T) -> T:
-118 12 out = start
-119 13 for x in xs:
-121 14 out = out + (out := out + x) + x
-125 15 return out
-f 115 126 11 joined
-129 18 def pair[T: (int, float), U: (int, str)](x: T, u: U) -> tuple[T, U, T]:
-134 19 return (x, u, (x := x + x))
-f 130 137 18 pair
-141 22 def positive[T: (int, float)](xs: list[T]) -> T:
-146 23 total = xs[0]
-153 24 if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
-158 25 total = total + last + (last := total) + last
-164 26 return total
-f 142 165 22 positive
-167 22 def positive[T: (int, float)](xs: list[T]) -> T:
-172 23 total = xs[0]
-179 24 if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
-184 25 total = total + last + (last := total) + last
-190 26 return total
-f 168 191 22 positive
+82 6 y = x
+84 7 y += (y := y * 2)
+91 8 return y + (y := y * 3) + y
+f 78 94 5 grown
+96 5 def grown[T: (int, float)](x: T) -> T:
+101 6 y = x
+103 7 y += (y := y * 2)
+110 8 return y + (y := y * 3) + y
+f 97 113 5 grown
+116 11 def joined[T: (int, str)](xs: list[T], start: T) -> T:
+121 12 out = start
+125 13 for x in xs:
+130 14 out = out + (out := out + x) + x
+136 15 return out
+f 117 137 11 joined
+140 18 def pair[T: (int, float), U: (int, str)](x: T, u: U) -> tuple[T, U, T]:
+146 19 return (x, u, (x := x + x))
+f 141 154 18 pair
+158 22 def positive[T: (int, float)](xs: list[T]) -> T:
+164 23 total = xs[0]
+171 24 if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
+176 25 total = total + last + (last := total) + last
+182 26 return total
+f 159 183 22 positive
+185 22 def positive[T: (int, float)](xs: list[T]) -> T:
+191 23 total = xs[0]
+198 24 if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
+203 25 total = total + last + (last := total) + last
+209 26 return total
+f 186 210 22 positive
 file assignment_expr_constrained.impl.cpp assignment_expr_constrained.py
 0 47 main()
-27 30 def __init__(self, x: T) -> None:
-32 31 self.x: T = x + (x := x * 2) + x
-f 28 35 30 __init__
-38 30 def __init__(self, x: T) -> None:
-43 31 self.x: T = x + (x := x * 2) + x
-f 39 46 30 __init__
-49 38 def main() -> None:
-59 39 print(grown(3), grown(1.5))
-63 40 print(joined([1, 2, 3], 1), joined(["a", "b"], "-"))
-69 41 print(pair(1, 2), pair(0.5, "u"))
-75 42 print(positive([1, 2, 3]), positive([0.5, -1.0]), positive([0.5, 2.5]))
-83 43 print(Box(1).bump(2), Box(0.5).bump(0.25))
-f 50 88 38 main
+22 30 def __init__(self, x: T) -> None:
+28 31 self.x: T = x + (x := x * 2) + x
+f 23 32 30 __init__
+35 30 def __init__(self, x: T) -> None:
+41 31 self.x: T = x + (x := x * 2) + x
+f 36 44 30 __init__
+47 38 def main() -> None:
+61 39 print(grown(3), grown(1.5))
+72 40 print(joined([1, 2, 3], 1), joined(["a", "b"], "-"))
+84 41 print(pair(1, 2), pair(0.5, "u"))
+97 42 print(positive([1, 2, 3]), positive([0.5, -1.0]), positive([0.5, 2.5]))
+113 43 print(Box(1).bump(2), Box(0.5).bump(0.25))
+f 48 132 38 main

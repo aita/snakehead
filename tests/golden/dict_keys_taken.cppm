@@ -13,21 +13,14 @@ export module dict_keys_taken;
 
 import snakehead;
 
-namespace snk::dict_keys_taken {
-
-namespace py = snakehead;
-using py::Int, py::dict, py::str;
-
-}  // namespace snk::dict_keys_taken
-
 export namespace snk::dict_keys_taken {
 
 // L6: lambda k:
 struct lambda_closure_0 {
-    dict<str, Int> d;
-    Int operator()(str k);
+    snakehead::dict<snakehead::str, snakehead::Int> d;
+    snakehead::Int operator()(snakehead::str k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L4: def main() -> None:
@@ -36,8 +29,7 @@ void main();
 // dict_keys_taken.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dict_keys_taken.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (dict_keys_taken.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L17: main()

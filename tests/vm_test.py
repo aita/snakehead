@@ -513,9 +513,6 @@ def main() -> int:
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--shvm", type=Path)
     ap.add_argument("--sanitize", choices=["address"], help="build shvm under this sanitizer")
-    ap.add_argument("--gc", choices=["mini", "incremental", "checked", "steps"], help="build shvm with this collector (default: the one it has by itself); checked: the incremental one, "
-                    "at work at every safe point, each mark checked by a second one (runtime/vm/build.py --gc-stress); steps: the same of the mini one's steps "
-                    "(--gc-steps, docs/design/mini-steps.md), in a small arena")
     ap.add_argument("--device", help="the REPL's device command (default: shvm --repl)")
     ap.add_argument("--corpus", action="store_true",
                     help="also run every program of corpus_test the VM compiles, against CPython")
@@ -542,10 +539,8 @@ def main() -> int:
 
     shvm = args.shvm.resolve() if args.shvm else None
     if shvm is None:
-        kind = "-".join(["vm", *([args.sanitize] if args.sanitize else []), *([args.gc] if args.gc else [])])
-        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(ROOT / "build" / kind),
-                            *(["--sanitize", args.sanitize] if args.sanitize else []), *(["--gc", {"checked": "incremental", "steps": "mini"}.get(args.gc, args.gc)] if args.gc else []),
-                            *(["--gc-stress"] if args.gc == "checked" else ["--gc-steps", "--arena", str(4 << 20)] if args.gc == "steps" else [])], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"),
+                            *(["-o", str(ROOT / "build" / f"vm-{args.sanitize}"), "--sanitize", args.sanitize] if args.sanitize else [])], capture_output=True, text=True)
         if r.returncode != 0:
             print(r.stdout + r.stderr)
             print("FAIL: shvm does not build")
@@ -555,10 +550,6 @@ def main() -> int:
             print(f"FAIL: runtime/vm/build.py's stdout is not shvm's path alone: {r.stdout!r}")
             failures += 1
         shvm = Path(r.stdout.strip().splitlines()[-1])
-    if args.gc == "checked":
-        os.environ["SNAKEHEAD_VM_GC_STEPS"] = "1"
-    if args.gc == "steps":
-        os.environ["SNAKEHEAD_GC_MINI_STEPS_TEST"] = "1"
     env = dict(os.environ, SNAKEHEAD_SHVM=str(shvm))
     out = ROOT / "build" / "vm_tests"
     out.mkdir(parents=True, exist_ok=True)

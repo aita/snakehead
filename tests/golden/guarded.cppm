@@ -11,63 +11,54 @@ export module guarded;
 
 import snakehead;
 
-namespace snk::guarded {
-
-namespace py = snakehead;
-using py::BaseException, py::Exception, py::Object, py::str;
-
-}  // namespace snk::guarded
-
 export namespace snk::guarded {
 
 // L4: class Oops(Exception):
-struct Oops : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str why{};
+struct Oops : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str why{};
 
     // L5: def __init__(self, why: str) -> None:
-    SNK_SMALL void init_(str why);
+    SNK_SMALL void init_(snakehead::str why);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L10: class Box:
-struct Box : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str tag{};
+struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str tag{};
 
     // L11: def __init__(self, tag: str) -> None:
-    SNK_SMALL void init_(str tag);
+    SNK_SMALL void init_(snakehead::str tag);
 
     // L14: def __enter__(self) -> "Box":
     SNK_SMALL Box* enter_();
 
-    // L18: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
-    //         TracebackType | None) -> None:
-    SNK_SMALL bool exit_(BaseException*);
+    // L18: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline Box* OPENED{};
-inline str TAG{};
-inline str LAST{};
+inline snakehead::str TAG{};
+inline snakehead::str LAST{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, OPENED);
-    py::trace(tracer, TAG);
-    py::trace(tracer, LAST);
+    snakehead::trace(snk_h_tracer, OPENED);
+    snakehead::trace(snk_h_tracer, TAG);
+    snakehead::trace(snk_h_tracer, LAST);
 }
 
 // guarded.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (guarded.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (guarded.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::guarded

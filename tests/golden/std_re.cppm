@@ -19,14 +19,11 @@ import re;
 
 namespace snk::std_re {
 
-namespace py = snakehead;
-using py::Int, py::bytes, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -38,7 +35,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -51,7 +48,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::std_re {
 
 // L5: def shown(m: re.Match[str] | None) -> str:
-SNK_SMALL str shown(::snk::re::Match<str>* m);
+SNK_SMALL snakehead::str shown(::snk::re::Match<snakehead::str>* m);
 
 // L11: def functions() -> None:
 void functions();
@@ -61,17 +58,17 @@ void the_match();
 
 // L40: def double(m: re.Match[str]) -> str:
 struct double_closure_0 {
-    str operator()(::snk::re::Match<str>* m);
+    snakehead::str operator()(::snk::re::Match<snakehead::str>* m);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L43: lambda m:
 struct lambda_closure_1 {
-    Int n;
-    str operator()(::snk::re::Match<str>* m);
+    snakehead::Int n;
+    snakehead::str operator()(::snk::re::Match<snakehead::str>* m);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L39: def callbacks() -> None:
@@ -82,9 +79,9 @@ void wide();
 
 // L65: lambda m:
 struct lambda_closure_2 {
-    bytes operator()(::snk::re::Match<bytes>* m);
+    snakehead::bytes operator()(::snk::re::Match<snakehead::bytes>* m);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L59: def of_bytes() -> None:
@@ -99,8 +96,7 @@ void errors();
 // std_re.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_re.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (std_re.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L2: import re def shown(m: re.Match[str] | None) -> str:

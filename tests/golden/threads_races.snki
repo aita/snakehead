@@ -13,13 +13,13 @@ class Cell: heap dataclass
   field link: Cell | None
   dataclass eq repr; init(value: int | str | None, pair: tuple[str, int], text: str, link: Cell | None = None)
 def push(xs: list[int], table: dict[Key, int], names: dict[str, list[int]], who: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate; escapes table
-def take(xs: list[int], got: list[int]) -> None: may raise KeyError, KeyboardInterrupt, RecursionError; may allocate
+def take(xs: list[int], got: list[int]) -> None: may raise KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 def write(c: Cell, who: int, stop: Event) -> None: may raise ValueError, MemoryError, OverflowError, KeyboardInterrupt, RecursionError; may allocate; escapes who
 def read(c: Cell, bad: list[str]) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def spin(flag: list[bool], out: list[int]) -> None: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
-def churn(n: int) -> int: may raise IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate
-def counted() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, OverflowError, KeyError, IndexError, ValueError; may allocate
-def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, OverflowError, KeyError, IndexError, ValueError, AssertionError, UnicodeEncodeError; may allocate
+def churn(n: int) -> int: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def counted() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, OverflowError, KeyError, ValueError, IndexError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, OverflowError, KeyError, ValueError, IndexError, AssertionError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, KeyError, IndexError, ValueError, AssertionError, UnicodeEncodeError; may allocate
-cpp-interface 142281c46f753ad9776c06ee857e34aa
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, KeyError, ValueError, IndexError, AssertionError, UnicodeEncodeError; may allocate
+cpp-interface 43bab571fcae4dddcc95dbf455b006c2

@@ -1,35 +1,36 @@
 snakehead-sourcemap 1
 file fault_class_method.cppm fault_class_method.py
 0 43 main()
-28 5 class Level:
-55 29 class Deep(Level):
+20 5 class Level:
+47 29 class Deep(Level):
 file fault_class_method.impl.cpp fault_class_method.py
 0 43 main()
-26 6 def __init__(self, n: int) -> None:
-30 7 self._n = 0
-31 8 self.n = n
-f 27 32 6 __init__
-35 11 def n(self) -> int:
-37 12 return self._n
-41 15 def n(self, value: int) -> None:
-45 16 if value > 9:
-47 17 raise ValueError(self.text(value))
-50 18 self._n = value
-f 42 51 15 n
-54 21 def text(value: int) -> str:
-59 22 return "level " + str(value)
-f 55 61 21 text
-64 25 def parse(cls, s: str) -> "Level":
-69 26 return cls(int(s))
-f 65 72 25 parse
+20 6 def __init__(self, n: int) -> None:
+25 7 self._n = 0
+28 8 self.n = n
+f 21 31 6 __init__
+34 11 def n(self) -> int:
+36 12 return self._n
+40 15 def n(self, value: int) -> None:
+48 16 if value > 9:
+50 17 raise ValueError(self.text(value))
+56 18 self._n = value
+f 41 57 15 n
+60 21 def text(value: int) -> str:
+67 22 return "level " + str(value)
+f 61 72 21 text
 75 25 def parse(cls, s: str) -> "Level":
-87 29 class Deep(Level):
-100 33 def main() -> None:
-105 34 print(Deep.parse("4").n)
-107 35 try:
-108 36 Level.parse("x")
-l 108 109
-111 38 print(e)
-l 110 113
-115 39 print(Deep.parse("12").n)
-f 101 117 33 main
+83 26 return cls(int(s))
+f 76 90 25 parse
+93 25 def parse(cls, s: str) -> "Level":
+122 29 class Deep(Level):
+152 33 def main() -> None:
+159 34 print(Deep.parse("4").n)
+167 35 try:
+170 36 Level.parse("x")
+l 168 173
+177 38 print(e)
+l 174 186
+187 35 try:
+189 39 print(Deep.parse("12").n)
+f 153 197 33 main

@@ -20,14 +20,11 @@ import collections;
 
 namespace snk::std_counter {
 
-namespace py = snakehead;
-using py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -39,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,7 +49,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::std_counter {
 
 // L7: def show(c: Counter[str]) -> None:
-void show(::snk::collections::Counter<str>* c);
+void show(::snk::collections::Counter<snakehead::str>* c);
 
 // L11: def main() -> None:
 void main();
@@ -60,8 +57,7 @@ void main();
 // std_counter.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_counter.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_counter.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L3: import collections from collections import Counter def show(c: Counter[str]) -> None:

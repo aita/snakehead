@@ -14,12 +14,6 @@ export module report;
 
 import snakehead;
 
-namespace snk::report {
-
-namespace py = snakehead;
-
-}  // namespace snk::report
-
 export namespace snk::report {
 
 // L6: def main() -> None:

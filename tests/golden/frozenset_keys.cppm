@@ -15,12 +15,6 @@ export module frozenset_keys;
 
 import snakehead;
 
-namespace snk::frozenset_keys {
-
-namespace py = snakehead;
-
-}  // namespace snk::frozenset_keys
-
 export namespace snk::frozenset_keys {
 
 // L6: def main() -> None:

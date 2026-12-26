@@ -20,11 +20,11 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 43 354 self._kwargs = kwargs
 47 356 def __call__(self, obj, /):
 52 357 return getattr(obj, self._name)(*self._args, **self._kwargs)
-63 359 def __repr__(self):
-72 360 args = [repr(self._name)]
-83 361 args.extend([repr(a) for a in self._args])
-96 362 args.extend([f"{k}={v!r}" for k, v in self._kwargs.items()])
-116 363 return f"operator.methodcaller({', '.join(args)})"
+62 359 def __repr__(self):
+71 360 args = [repr(self._name)]
+82 361 args.extend([repr(a) for a in self._args])
+95 362 args.extend([f"{k}={v!r}" for k, v in self._kwargs.items()])
+115 363 return f"operator.methodcaller({', '.join(args)})"
 file dynamic_named_only.cppm dynamic_named_only.py
 29 7 class Tool:
 79 58 class Sub(Tool):
@@ -121,15 +121,15 @@ f 181 187 75 last
 235 84 print(t.n, t.log, count)
 242 85 print(getattr(t, "by_str")("new"), t.log)
 249 86 print(operator.methodcaller("by_caller", 1.5)(t), t.n, t.size)
-260 87 t.size = "large"
-262 88 print(t.size, sorted([1, 3, 2], key=t.key), t.n)
-274 89 print(len(t), t.n, 5 in t, t.log)
-284 90 print(Sub(1).run_hook(), t.run_hook())
-291 91 table = {"h": handler}
-g 298
-299 91 table = {"h": handler}
-304 92 print(table["h"](7), count, hasattr(t, "never"), hasattr(t, "missing"))
-314 94 case Tool(hook=h):
-324 95 print(h())
-f 191 333 1 <module>
-337 4 import operator
+259 87 t.size = "large"
+261 88 print(t.size, sorted([1, 3, 2], key=t.key), t.n)
+273 89 print(len(t), t.n, 5 in t, t.log)
+283 90 print(Sub(1).run_hook(), t.run_hook())
+290 91 table = {"h": handler}
+g 297
+298 91 table = {"h": handler}
+303 92 print(table["h"](7), count, hasattr(t, "never"), hasattr(t, "missing"))
+313 94 case Tool(hook=h):
+323 95 print(h())
+f 191 332 1 <module>
+336 4 import operator

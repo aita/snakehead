@@ -17,25 +17,32 @@ import snakehead;
 
 namespace snk::visibility {
 
-namespace py = snakehead;
-using py::Int;
-
-constexpr const char* snk_file_ = "visibility.py";
-
 // L10: def __init__(self, base: int) -> None:
-SNK_SMALL void Helper_::init_(Int base)
+SNK_SMALL void Helper_::init_(snakehead::Int base)
 {
-    this->base = py::stored<Int>(this, base);
+    this->base = snakehead::stored<snakehead::Int>(this, base);
 }
 
 // L13: def apply(self, x: int) -> int:
-SNK_SMALL Int Helper_::apply(Int x)
+SNK_SMALL snakehead::Int Helper_::apply(snakehead::Int x)
 {
-    return py::own::add<2>(this->base, x * Int(SCALE));
+    return snakehead::own::add<2>(base, x * snakehead::Int(SCALE));
 }
 
+void Helper_::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->base);
+}
+
+const snakehead::GcType Helper_::gc_type{sizeof(Helper_), &snakehead::trace_object<Helper_>,
+                                         nullptr, false, 0, &Helper_::descriptor};
+const snakehead::Descriptor Helper_::descriptor{"_Helper", nullptr, &Helper_::gc_type, "__main__",
+                                                snakehead::type_id("__main__", "_Helper"),
+                                                snakehead::Kind::Class, 0,
+                                                snakehead::object_offset_of<Helper_>};
+
 // L17: def _shifted(x: int) -> int:
-SNK_SMALL Int _shifted(Int x)
+SNK_SMALL snakehead::Int _shifted(snakehead::Int x)
 {
     return x + OFFSET_;
 }
@@ -45,32 +52,28 @@ SNK_SMALL Int _shifted(Int x)
 namespace snk::visibility {
 
 // L21: def compute(x: int) -> int:
-SNK_SMALL Int compute(Int x)
+SNK_SMALL snakehead::Int compute(snakehead::Int x)
 {
-    SNK_DEF("compute", 21, Int);
-
-    py::stack<Helper_> _helper_obj;
-    return py::init(_helper_obj.make(), visibility::_shifted(x))->apply(x);
+    static constexpr snakehead::Function fn_{"compute", "visibility.py", 21};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::stack<Helper_> _helper_obj;
+    return snakehead::init(_helper_obj.make(), ::snk::visibility::_shifted(x))->apply(x);
 }
 
 // L25: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 25, void);
-
+    static constexpr snakehead::Function fn_{"main", "visibility.py", 25};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L26: print(compute(2), compute(-1))
-    Int compute_1 = visibility::compute(2);  SNK_CHECK(26);
-    Int compute_2 = visibility::compute(-1);  SNK_CHECK(26);
-    py::print(compute_1, compute_2);  SNK_CHECK(26);
+    snakehead::Int compute_1 = ::snk::visibility::compute(2);
+    SNK_CHECK(26);
+    snakehead::Int compute_2 = ::snk::visibility::compute(-1);
+    SNK_CHECK(26);
+    snakehead::print(compute_1, compute_2);
+    SNK_CHECK(26);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Helper_::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->base);
-}
-
-SNK_CLASS_TABLES(Helper_, "_Helper", "__main__");
 
 }  // namespace snk::visibility

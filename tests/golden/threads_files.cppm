@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Files in a program with threads: one that several write, a wait for a pipe that holds up no
-//         collection, and
+// Files in a program with threads: one that several write, a wait for a pipe that holds up no collection, and
 // each thread's own.
 module;
 
@@ -20,79 +19,67 @@ import snakehead;
 import io;
 import threading;
 
-namespace snk::threads_files {
-
-namespace py = snakehead;
-using py::Int, py::bytes, py::list, py::str;
-
-}  // namespace snk::threads_files
-
 export namespace snk::threads_files {
 
 // L21: class Reader(threading.Thread):
 struct Reader : ::snk::threading::Thread {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int fd{};
-    list<str> lines{};
-    bytes whole{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int fd{};
+    snakehead::list<snakehead::str> lines{};
+    snakehead::bytes whole{};
 
     // L22: def __init__(self, fd: int) -> None:
-    SNK_SMALL void init_(Int fd);
+    SNK_SMALL void init_(snakehead::Int fd);
 
     // L28: def run(self) -> None:
     void run() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L36: class Own(threading.Thread):
 struct Own : ::snk::threading::Thread {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int who{};
-    Int total{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int who{};
+    snakehead::Int total{};
 
-    SNK_SMALL void init_(Int who);
+    SNK_SMALL void init_(snakehead::Int who);
 
     void run() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline str ROOT{};
+inline snakehead::str ROOT{};
 inline ::snk::io::TextIOWrapper* SHARED{};
 inline ::snk::io::BufferedWriter* RAW{};
 
 // L13: def writes(who: int) -> None:
-void writes(Int who);
+void writes(snakehead::Int who);
 
 // L54: def garbage(turns: int) -> int:
-Int garbage(Int turns);
+snakehead::Int garbage(snakehead::Int turns);
 
 // L65: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, ROOT);
-    py::trace(tracer, SHARED);
-    py::trace(tracer, RAW);
+    snakehead::trace(snk_h_tracer, ROOT);
+    snakehead::trace(snk_h_tracer, SHARED);
+    snakehead::trace(snk_h_tracer, RAW);
 }
 
 // threads_files.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_files.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_files.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """Files in a program with threads: one that several write, a wait for a pipe that holds up
-//         no collection, and each thread's own.""" import os import tempfile import threading ROOT
-//         = tempfile.mkdtemp() SHARED = open(os.path.join(ROOT, "shared.txt"), "w",
-//         encoding="utf-8") RAW = open(os.path.join(ROOT, "raw.bin"), "wb") def writes(who: int) ->
-//         None:
+// L1: """Files in a program with threads: one that several write, a wait for a pipe that holds up no collection, and each thread's own.""" import os import tempfile import threading ROOT = tempfile.mkdtemp() SHARED = open(os.path.join(ROOT, "shared.txt"), "w", encoding="utf-8") RAW = open(os.path.join(ROOT, "raw.bin"), "wb") def writes(who: int) -> None:
 void snk_h_start();
 
 }  // namespace snk::threads_files

@@ -26,4 +26,4 @@ class BZ2Decompressor: heap
   def __init__() -> None: may raise Exception, OSError, ValueError, MemoryError; may allocate
   def decompress(data: bytes, max_length: int) -> bytes: may raise OverflowError, EOFError, Exception, OSError, ValueError, MemoryError; may allocate; escapes data
 def compress(data: bytes, compresslevel: int) -> bytes: may raise ValueError, Exception, OSError, MemoryError; may allocate
-cpp-interface a23e59f23a4b8362c0d68871b99a5d57
+cpp-interface 7905e84b621a9e8bfa426f68fd472536

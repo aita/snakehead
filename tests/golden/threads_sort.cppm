@@ -15,72 +15,66 @@ export module threads_sort;
 import snakehead;
 import threading;
 
-namespace snk::threads_sort {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::threads_sort
-
 export namespace snk::threads_sort {
 
 // L5: class Item:
-struct Item : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    str word{};
+struct Item : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    snakehead::str word{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L11: class Shelf:
-struct Shelf : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<Item*> items{};
-    list<list<Item*>> lists{};
+struct Shelf : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<Item*> items{};
+    snakehead::list<snakehead::list<Item*>> lists{};
 
     // L12: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L20: lambda x:
 struct lambda_closure_0 {
-    py::Cell<Int>* i;
-    Int operator()(Item* x);
+    snakehead::Cell<snakehead::Int>* i;
+    snakehead::Int operator()(Item* x);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: def sorts(xs: list[Item], rounds: int) -> None:
-void sorts(list<Item*> xs, Int rounds);
+void sorts(snakehead::list<Item*> xs, snakehead::Int rounds);
 
 // L25: def reads(xs: list[Item], rounds: int, lock: Lock, out: list[int]) -> None:
-void reads(list<Item*> xs, Int rounds, ::snk::threading::Lock* lock, list<Int> out_);
+void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::Lock* lock,
+           snakehead::list<snakehead::Int> out_);
 
 // L37: def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int:
-SNK_SMALL Int publishes(Shelf* shelf, list<Item*> xs, Item* x);
+SNK_SMALL snakehead::Int publishes(Shelf* shelf, snakehead::list<Item*> xs, Item* x);
 
 // L43: def churn(rounds: int) -> int:
-Int churn(Int rounds);
+snakehead::Int churn(snakehead::Int rounds);
 
 // L56: lambda x:
 struct lambda_closure_1 {
     Shelf* shelf;
-    py::Cell<list<Item*>>* mine;
-    Int operator()(Item* x);
+    snakehead::Cell<snakehead::list<Item*>>* mine;
+    snakehead::Int operator()(Item* x);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L52: def own(shelf: Shelf, rounds: int) -> None:
-void own(Shelf* shelf, Int rounds);
+void own(Shelf* shelf, snakehead::Int rounds);
 
 // L60: def main() -> None:
 void main();
@@ -88,8 +82,7 @@ void main();
 // threads_sort.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_sort.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_sort.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L60: def main() -> None:

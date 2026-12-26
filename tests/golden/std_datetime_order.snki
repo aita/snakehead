@@ -4,4 +4,4 @@ imports datetime
 def main() -> None: may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError, ZeroDivisionError, KeyboardInterrupt, TypeError, Exception, UnicodeEncodeError, NotImplementedError; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, RecursionError, MemoryError, KeyboardInterrupt, Exception, UnicodeEncodeError, NotImplementedError; may allocate
 def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, RecursionError, MemoryError, KeyboardInterrupt, Exception, UnicodeEncodeError, NotImplementedError; may allocate
-cpp-interface ce8cb775a9f23837826f536431befc77
+cpp-interface db95b3e15ddebe8382f4159e88fe35db

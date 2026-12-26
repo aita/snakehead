@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: MIT
 """What CPython 3.14's compiler reports as a SyntaxWarning, which Snakehead always rejects (compiler/ocaml/src/syntax/
-cpython_warnings.ml; SPEC.md 7.1): `is` with a literal, an assert of a tuple that is not empty, `return`, `break` and
-`continue` leaving a `finally`, a call of a literal, and a literal subscripted, or indexed by a literal of another type,
-where it cannot be. Two SyntaxErrors CPython gives once it
+cpython_warnings.ml; SPEC.md 7.1): `is` with a literal, an assert of a tuple that is not empty, a call of a literal, and a
+literal subscripted, or indexed by a literal of another type, where it cannot be. Two SyntaxErrors CPython gives once it
 has the tree are found here too: a parameter's name given twice, and a bare except clause before another one."""
 
 from __future__ import annotations
@@ -41,7 +40,6 @@ from syntax.pyast import (
     Return,
     Set,
     SetComp,
-    Simple,
     Slice,
     SourceError,
     Starred,
@@ -243,18 +241,12 @@ def last_bare(hs: list[Handler]) -> None:
             raise SourceError(h.loc, "default 'except:' must be last")
 
 
-def block(ss: list[Stmt], final: bool) -> None:
+def block(ss: list[Stmt]) -> None:
     for s in ss:
-        stmt(s, final)
+        stmt(s)
 
 
-def leaves(s: Stmt, final: bool, what: str) -> None:
-    if final:
-        raise warning(s.loc, f"'{what}' in a 'finally' block")
-
-
-def stmt(s: Stmt, final: bool) -> None:
-    """`final`: the statement is in a finally clause, and in no function or loop inside that clause."""
+def stmt(s: Stmt) -> None:
     match s.s:
         case FunctionDef(_, args, body, decorators, returns, type_params):
             exprs(decorators)
@@ -263,21 +255,16 @@ def stmt(s: Stmt, final: bool) -> None:
             exprs(args.default_values())
             optional(returns)
             bounds(type_params)
-            block(body, False)
+            block(body)
         case ClassDef(_, bases, keywords, body, decorators, type_params):
             exprs(decorators)
             exprs(bases)
             for k in keywords:
                 expr(k.value, False)
             bounds(type_params)
-            block(body, final)
+            block(body)
         case Return(value):
-            leaves(s, final, "return")
             optional(value)
-        case Simple("Break"):
-            leaves(s, final, "break")
-        case Simple("Continue"):
-            leaves(s, final, "continue")
         case Delete(ts):
             for t in ts:
                 expr(t, True)
@@ -295,32 +282,28 @@ def stmt(s: Stmt, final: bool) -> None:
         case For(t, it, body, orelse):
             expr(it, False)
             expr(t, True)
-            block(body, False)
-            block(orelse, final)
-        case While(c, body, orelse):
+            block(body)
+            block(orelse)
+        case While(c, body, orelse) | If(c, body, orelse):
             expr(c, False)
-            block(body, False)
-            block(orelse, final)
-        case If(c, body, orelse):
-            expr(c, False)
-            block(body, final)
-            block(orelse, final)
+            block(body)
+            block(orelse)
         case With(items, body):
             for i in items:
                 expr(i.context, False)
                 if i.target is not None:
                     expr(i.target, True)
-            block(body, final)
+            block(body)
         case Raise(exc, cause):
             exprs(present([exc, cause]))
-        case Try(body, hs, orelse, last):
+        case Try(body, hs, orelse, final):
             last_bare(hs)
-            block(body, final)
+            block(body)
             for h in hs:
                 optional(h.type)
-                block(h.body, final)
-            block(orelse, final)
-            block(last, True)
+                block(h.body)
+            block(orelse)
+            block(final)
         case Assert(x, msg):
             match x.e:
                 case Tuple(xs) if len(xs) > 0:
@@ -336,11 +319,11 @@ def stmt(s: Stmt, final: bool) -> None:
             for case in cases:
                 exprs(pattern_exprs(case.pattern))
                 optional(case.guard)
-                block(case.body, final)
+                block(case.body)
         case _:
             pass
 
 
 def check(body: list[Stmt]) -> None:
     """Every statement of a module's tree, in source order: the first such construct is the error."""
-    block(body, False)
+    block(body)

@@ -1,97 +1,95 @@
 [../../stdlib/collections.py]
-_size: may raise OverflowError; noalloc
-_bad_index: noraise; may allocate: line 46 allocates a IndexError
-_deque_items: may raise RuntimeError, IndexError; may allocate: line 49 is a generator, whose call allocates its frame
-_deque_items_reversed: may raise RuntimeError, IndexError; may allocate: line 60 is a generator, whose call allocates its frame
-_move: may raise IndexError, KeyError; may allocate: line 74 appends to a list, which can allocate
-deque.__init__: may raise OverflowError, ValueError, RuntimeError, IndexError, KeyError; may allocate: line 89 allocates a list
+_deque_items: may raise RuntimeError, IndexError; may allocate: line 36 is a generator, whose call allocates its frame
+_deque_items_reversed: may raise RuntimeError, IndexError; may allocate: line 47 is a generator, whose call allocates its frame
+_move: may raise IndexError, KeyError, ValueError; may allocate: line 61 appends to a list, which can allocate
+deque.__init__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 76 allocates a list
 deque.maxlen: noraise; noalloc
-deque._fill_left: may raise ValueError; may allocate: line 106 appends to a list, which can allocate
-deque._fill_right: may raise ValueError; may allocate: line 113 appends to a list, which can allocate
-deque.append: may raise IndexError, ValueError, KeyError; may allocate: line 118 appends to a list, which can allocate
-deque.appendleft: may raise IndexError, ValueError, KeyError; may allocate: line 125 appends to a list, which can allocate
-deque.pop: may raise IndexError, ValueError, KeyError; may allocate: line 135 calls deque._fill_right, which appends to a list, which can allocate (line 113)
-deque.popleft: may raise IndexError, ValueError, KeyError; may allocate: line 144 calls deque._fill_left, which appends to a list, which can allocate (line 106)
-deque.extend: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 150 resumes a generator, which may do anything
-deque.extendleft: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 155 resumes a generator, which may do anything
-deque._items: may raise ValueError; may allocate: line 159 allocates a list
+deque._fill_left: may raise ValueError; may allocate: line 93 appends to a list, which can allocate
+deque._fill_right: may raise ValueError; may allocate: line 100 appends to a list, which can allocate
+deque.append: may raise IndexError, ValueError, KeyError; may allocate: line 105 appends to a list, which can allocate
+deque.appendleft: may raise IndexError, ValueError, KeyError; may allocate: line 112 appends to a list, which can allocate
+deque.pop: may raise IndexError, ValueError, KeyError; may allocate: line 122 calls deque._fill_right, which appends to a list, which can allocate (line 100)
+deque.popleft: may raise IndexError, ValueError, KeyError; may allocate: line 131 calls deque._fill_left, which appends to a list, which can allocate (line 93)
+deque.extend: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 137 resumes a generator, which may do anything
+deque.extendleft: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 142 resumes a generator, which may do anything
+deque._items: may raise ValueError; may allocate: line 146 allocates a list
 deque.__len__: noraise; noalloc
-deque.__iter__: noraise; may allocate: line 167 creates a generator, which allocates its frame
-deque._iter_of: may raise ValueError; may allocate: line 172 calls deque._items, which allocates a list (line 159)
-deque.__reversed__: noraise; may allocate: line 176 creates a generator, which allocates its frame
-deque.__getitem__: may raise IndexError; may allocate: line 181 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-deque.__setitem__: may raise IndexError; may allocate: line 191 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-deque.__delitem__: may raise IndexError, KeyError; may allocate: line 202 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-deque.__contains__: may raise IndexError, RuntimeError; may allocate: line 214 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 181)
-deque.__repr__: may raise ValueError; may allocate: line 228 calls deque._items, which allocates a list (line 159)
-deque.clear: noraise; may allocate: line 239 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates
-deque.copy: may raise ValueError, OverflowError, RuntimeError, IndexError, KeyError; may allocate: line 243 calls deque._items, which allocates a list (line 159)
-deque.__copy__: may raise ValueError, OverflowError, RuntimeError, IndexError, KeyError; may allocate: line 247 calls deque.copy, which calls deque._items, which allocates a list (line 159)
+deque.__iter__: noraise; may allocate: line 154 creates a generator, which allocates its frame
+deque._iter_of: may raise ValueError; may allocate: line 159 calls deque._items, which allocates a list (line 146)
+deque.__reversed__: noraise; may allocate: line 163 creates a generator, which allocates its frame
+deque.__getitem__: may raise IndexError; may allocate: line 168 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__setitem__: may raise IndexError; may allocate: line 178 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__delitem__: may raise IndexError, KeyError, ValueError; may allocate: line 189 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.__contains__: may raise IndexError, RuntimeError; may allocate: line 201 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
+deque.__repr__: may raise ValueError; may allocate: line 215 calls deque._items, which allocates a list (line 146)
+deque.clear: noraise; may allocate: line 226 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates
+deque.copy: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 230 calls deque._items, which allocates a list (line 146)
+deque.__copy__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 234 calls deque.copy, which calls deque._items, which allocates a list (line 146)
 deque.reverse: noraise; noalloc
-deque.rotate: may raise OverflowError, ValueError, IndexError, KeyError; may allocate: line 259 makes an int that has no range (`len(self)` is a call's result of plain int), which may be a big int, which allocates
-deque.insert: may raise OverflowError, IndexError; may allocate: line 285 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-deque.count: may raise IndexError, RuntimeError; may allocate: line 299 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 181)
-deque.index: may raise IndexError, RuntimeError, ValueError; may allocate: line 313 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
-deque.remove: may raise IndexError, KeyError, ValueError; may allocate: line 331 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 181)
-deque.__iadd__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 341 calls deque.extend, which resumes a generator, which may do anything (line 150)
-deque.__add__: may raise ValueError, OverflowError, RuntimeError, IndexError, KeyError; may allocate: line 345 calls deque.copy, which calls deque._items, which allocates a list (line 159)
-deque.__mul__: may raise ValueError, OverflowError, RuntimeError, IndexError, KeyError; may allocate: line 351 calls deque.copy, which calls deque._items, which allocates a list (line 159)
-deque.__imul__: may raise ValueError, IndexError, KeyError; may allocate: line 357 calls deque.clear, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 239)
-deque.__eq__: may raise ValueError; may allocate: line 368 calls deque._items, which allocates a list (line 159)
-defaultdict.__init__: may raise RuntimeError, IndexError, ValueError; may allocate: line 391 allocates a dict
+deque.rotate: may raise ValueError, IndexError, KeyError; may allocate: line 245 makes an int that has no range (`len(self)` is a call's result of plain int), which may be a big int, which allocates
+deque.insert: may raise IndexError, OverflowError; may allocate: line 270 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+deque.count: may raise IndexError, RuntimeError; may allocate: line 284 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
+deque.index: may raise IndexError, RuntimeError, ValueError; may allocate: line 298 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
+deque.remove: may raise IndexError, KeyError, ValueError; may allocate: line 316 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
+deque.__iadd__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 326 calls deque.extend, which resumes a generator, which may do anything (line 137)
+deque.__add__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 330 calls deque.copy, which calls deque._items, which allocates a list (line 146)
+deque.__mul__: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 336 calls deque.copy, which calls deque._items, which allocates a list (line 146)
+deque.__imul__: may raise ValueError, IndexError, KeyError; may allocate: line 342 calls deque.clear, which makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates (line 226)
+deque.__eq__: may raise ValueError; may allocate: line 353 calls deque._items, which allocates a list (line 146)
+defaultdict.__init__: may raise RuntimeError, IndexError, ValueError; may allocate: line 376 allocates a dict
 defaultdict._dict: noraise; noalloc
 defaultdict._as_dict: noraise; noalloc
 defaultdict.__len__: noraise; noalloc
-defaultdict.__iter__: noraise; may allocate: line 408 allocates an iterator
-defaultdict.__reversed__: noraise; may allocate: line 411 allocates an iterator
-defaultdict.__contains__: noraise; noalloc
-defaultdict.__getitem__: may raise KeyError; may allocate: line 420 calls a function value, which may do anything
-defaultdict.__setitem__: noraise; may allocate: line 425 stores into a dict, which can allocate
-defaultdict.__delitem__: may raise IndexError, KeyError; noalloc
-defaultdict.__repr__: noraise; may allocate: line 433 allocates a str
+defaultdict.__iter__: noraise; may allocate: line 393 allocates an iterator
+defaultdict.__reversed__: noraise; may allocate: line 396 allocates an iterator
+defaultdict.__contains__: may raise ValueError; noalloc
+defaultdict.__getitem__: may raise ValueError, KeyError; may allocate: line 405 calls a function value, which may do anything
+defaultdict.__setitem__: may raise ValueError; may allocate: line 410 stores into a dict, which can allocate
+defaultdict.__delitem__: may raise ValueError, IndexError, KeyError; noalloc
+defaultdict.__repr__: noraise; may allocate: line 418 allocates a str
 defaultdict.popitem: may raise KeyError; noalloc
-defaultdict.copy: may raise RuntimeError, IndexError, ValueError; may allocate: line 450 allocates a defaultdict object (it escapes: returned at line 450)
-defaultdict.__copy__: may raise RuntimeError, IndexError, ValueError; may allocate: line 454 calls defaultdict.copy, which allocates a defaultdict object (it escapes: returned at line 450) (line 450)
+defaultdict.copy: may raise RuntimeError, IndexError, ValueError; may allocate: line 435 allocates a defaultdict object (it escapes: returned at line 435)
+defaultdict.__copy__: may raise RuntimeError, IndexError, ValueError; may allocate: line 439 calls defaultdict.copy, which allocates a defaultdict object (it escapes: returned at line 435) (line 435)
 defaultdict.__eq__: noraise; noalloc
-defaultdict.__or__: may raise RuntimeError, IndexError, ValueError; may allocate: line 462 calls defaultdict.copy, which allocates a defaultdict object (it escapes: returned at line 450) (line 450)
-defaultdict.__ior__: noraise; may allocate: line 467 can insert into a dict, which can allocate
-Counter.__init__: may raise RuntimeError, IndexError, ValueError; may allocate: line 783 allocates a dict
+defaultdict.__or__: may raise RuntimeError, IndexError, ValueError; may allocate: line 447 calls defaultdict.copy, which allocates a defaultdict object (it escapes: returned at line 435) (line 435)
+defaultdict.__ior__: may raise ValueError; may allocate: line 452 can insert into a dict, which can allocate
+Counter.__init__: may raise RuntimeError, IndexError, ValueError; may allocate: line 768 allocates a dict
 Counter._dict: noraise; noalloc
 Counter._as_dict: noraise; noalloc
 Counter.__len__: noraise; noalloc
-Counter.__iter__: noraise; may allocate: line 796 allocates an iterator
-Counter.__reversed__: noraise; may allocate: line 799 allocates an iterator
-Counter.__contains__: noraise; noalloc
-Counter.__getitem__: noraise; noalloc
-Counter.__setitem__: noraise; may allocate: line 809 stores into a dict, which can allocate
-Counter.__delitem__: may raise IndexError, KeyError; noalloc
-Counter.total: noraise; may allocate: line 818 allocates a list
-Counter.most_common: may raise ValueError; may allocate: line 824 allocates a list
-Counter.elements: noraise; may allocate: line 829 creates a generator, which allocates its frame
-Counter.update: may raise RuntimeError, IndexError, ValueError; may allocate: line 841 resumes a generator, which may do anything
-Counter.subtract: may raise RuntimeError, IndexError, ValueError; may allocate: line 855 resumes a generator, which may do anything
+Counter.__iter__: noraise; may allocate: line 781 allocates an iterator
+Counter.__reversed__: noraise; may allocate: line 784 allocates an iterator
+Counter.__contains__: may raise ValueError; noalloc
+Counter.__getitem__: may raise ValueError; noalloc
+Counter.__setitem__: may raise ValueError; may allocate: line 794 stores into a dict, which can allocate
+Counter.__delitem__: may raise ValueError, IndexError, KeyError; noalloc
+Counter.total: noraise; may allocate: line 803 allocates a list
+Counter.most_common: may raise ValueError; may allocate: line 809 allocates a list
+Counter.elements: noraise; may allocate: line 814 creates a generator, which allocates its frame
+Counter.update: may raise RuntimeError, IndexError, ValueError; may allocate: line 826 resumes a generator, which may do anything
+Counter.subtract: may raise RuntimeError, IndexError, ValueError; may allocate: line 840 resumes a generator, which may do anything
 Counter.popitem: may raise KeyError; noalloc
-Counter.copy: may raise RuntimeError, IndexError, ValueError; may allocate: line 871 allocates a Counter object (it escapes: returned at line 871)
-Counter.__copy__: may raise RuntimeError, IndexError, ValueError; may allocate: line 875 calls Counter.copy, which allocates a Counter object (it escapes: returned at line 871) (line 871)
-Counter.__repr__: may raise ValueError; may allocate: line 880 allocates a dict
-Counter.__eq__: may raise RuntimeError; noalloc
-Counter.__le__: may raise RuntimeError; noalloc
-Counter.__lt__: may raise RuntimeError; noalloc
-Counter.__ge__: may raise RuntimeError; noalloc
-Counter.__gt__: may raise RuntimeError; noalloc
-Counter.__add__: may raise RuntimeError, IndexError, ValueError; may allocate: line 913 allocates a Counter object (it escapes: returned at line 921)
-Counter.__sub__: may raise RuntimeError, IndexError, ValueError; may allocate: line 925 allocates a Counter object (it escapes: returned at line 933)
-Counter.__or__: may raise RuntimeError, IndexError, ValueError; may allocate: line 937 allocates a Counter object (it escapes: returned at line 945)
-Counter.__and__: may raise RuntimeError, IndexError, ValueError; may allocate: line 949 allocates a Counter object (it escapes: returned at line 954)
-Counter.__pos__: may raise RuntimeError, IndexError, ValueError; may allocate: line 958 allocates a Counter object (it escapes: returned at line 962)
-Counter.__neg__: may raise RuntimeError, IndexError, ValueError; may allocate: line 968 allocates a Counter object (it escapes: returned at line 972)
-Counter._keep_positive: may raise IndexError, KeyError; may allocate: line 976 allocates a list
-Counter.__iadd__: may raise RuntimeError, IndexError, KeyError; may allocate: line 983 makes an int that has no range (`$aug_item983_12` has no range), which may be a big int, which allocates
-Counter.__isub__: may raise RuntimeError, IndexError, KeyError; may allocate: line 989 makes an int that has no range (`$aug_item989_12` has no range), which may be a big int, which allocates
-Counter.__ior__: may raise RuntimeError, IndexError, KeyError; may allocate: line 996 calls Counter.__setitem__, which stores into a dict, which can allocate (line 809)
-Counter.__iand__: may raise RuntimeError, IndexError, KeyError; may allocate: line 1003 calls Counter.__setitem__, which stores into a dict, which can allocate (line 809)
-Counter_elements: noraise; may allocate: line 829 is a generator, whose call allocates its frame
-lambda (line 824): noraise; noalloc
+Counter.copy: may raise RuntimeError, IndexError, ValueError; may allocate: line 856 allocates a Counter object (it escapes: returned at line 856)
+Counter.__copy__: may raise RuntimeError, IndexError, ValueError; may allocate: line 860 calls Counter.copy, which allocates a Counter object (it escapes: returned at line 856) (line 856)
+Counter.__repr__: may raise ValueError; may allocate: line 865 allocates a dict
+Counter.__eq__: may raise RuntimeError, ValueError; noalloc
+Counter.__le__: may raise RuntimeError, ValueError; noalloc
+Counter.__lt__: may raise RuntimeError, ValueError; noalloc
+Counter.__ge__: may raise RuntimeError, ValueError; noalloc
+Counter.__gt__: may raise RuntimeError, ValueError; noalloc
+Counter.__add__: may raise RuntimeError, IndexError, ValueError; may allocate: line 898 allocates a Counter object (it escapes: returned at line 906)
+Counter.__sub__: may raise RuntimeError, IndexError, ValueError; may allocate: line 910 allocates a Counter object (it escapes: returned at line 918)
+Counter.__or__: may raise RuntimeError, IndexError, ValueError; may allocate: line 922 allocates a Counter object (it escapes: returned at line 930)
+Counter.__and__: may raise RuntimeError, IndexError, ValueError; may allocate: line 934 allocates a Counter object (it escapes: returned at line 939)
+Counter.__pos__: may raise RuntimeError, IndexError, ValueError; may allocate: line 943 allocates a Counter object (it escapes: returned at line 947)
+Counter.__neg__: may raise RuntimeError, IndexError, ValueError; may allocate: line 953 allocates a Counter object (it escapes: returned at line 957)
+Counter._keep_positive: may raise ValueError, IndexError, KeyError; may allocate: line 961 allocates a list
+Counter.__iadd__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 968 makes an int that has no range (`$aug_item968_12` has no range), which may be a big int, which allocates
+Counter.__isub__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 974 makes an int that has no range (`$aug_item974_12` has no range), which may be a big int, which allocates
+Counter.__ior__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 981 calls Counter.__setitem__, which stores into a dict, which can allocate (line 794)
+Counter.__iand__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 988 calls Counter.__setitem__, which stores into a dict, which can allocate (line 794)
+Counter_elements: noraise; may allocate: line 814 is a generator, whose call allocates its frame
+lambda (line 809): noraise; noalloc
 [special_methods_truth.py]
 A.__init__: noraise; noalloc
 A.__len__: noraise; noalloc
@@ -99,8 +97,8 @@ B.__len__: noraise; may allocate: line 16 makes an int that has no range (`self.
 pick: may raise ValueError; may allocate: line 20 calls B.__len__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 16)
 loud: noraise; noalloc
 opt: noraise; noalloc
-main: may raise ValueError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate: line 35 allocates a A object (it escapes: stored in a literal at line 35)
-$init: may raise ValueError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate: line 60 calls main, which allocates a A object (it escapes: stored in a literal at line 35) (line 35)
-$start: may raise ValueError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate: line 3 calls $init, which calls main, which allocates a A object (it escapes: stored in a literal at line 35) (line 35)
+main: may raise ValueError, IndexError, KeyError, AssertionError, RuntimeError; may allocate: line 35 allocates a A object (it escapes: stored in a literal at line 35)
+$init: may raise ValueError, IndexError, KeyError, AssertionError, RuntimeError; may allocate: line 60 calls main, which allocates a A object (it escapes: stored in a literal at line 35) (line 35)
+$start: may raise ValueError, IndexError, KeyError, AssertionError, RuntimeError; may allocate: line 3 calls $init, which calls main, which allocates a A object (it escapes: stored in a literal at line 35) (line 35)
 lambda (line 49): noraise; noalloc
 lambda (line 53): noraise; noalloc

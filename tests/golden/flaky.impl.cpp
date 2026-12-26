@@ -17,53 +17,52 @@ import state_;
 
 namespace snk::flaky {
 
-namespace py = snakehead;
-using py::Int;
-
-constexpr const char* snk_file_ = "flaky.py";
-
 // L6: def check() -> int:
-Int check()
+snakehead::Int check()
 {
-    SNK_DEF("check", 6, Int);
-
+    static constexpr snakehead::Function fn_{"check", "flaky.py", 6};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     ::snk::state_::TRIES.append(1);
-    if (py::len(::snk::state_::TRIES) == 1) {
+    if (snakehead::len(::snk::state_::TRIES) == 1) {
         // L9: raise state.Flaky()
-        SNK_RAISE(py::make<::snk::state_::Flaky>(), 9);
+        SNK_RAISE(snakehead::make<::snk::state_::Flaky>(), 9);
     }
-    return py::len(::snk::state_::TRIES);
+    return snakehead::len(::snk::state_::TRIES);
 }
 
 // flaky.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    ::snk::state_::snk_h_init();  SNK_CHECK_GC(3);
-
+    static constexpr snakehead::Function fn_{"<module>", "flaky.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::state_::snk_h_init();
+    SNK_CHECK(3);
+    snakehead::shadow::safe_point();
     // L13: VALUE = check()
-    Int check_1 = flaky::check();  SNK_CHECK(13);
-    flaky::VALUE = py::stored_global<Int>(check_1);  SNK_CHECK(13);
+    snakehead::Int check_1 = ::snk::flaky::check();
+    SNK_CHECK(13);
+    ::snk::flaky::VALUE = snakehead::stored_global<snakehead::Int>(check_1);
+    SNK_CHECK(13);
 }
 
-// The module's initialisation (flaky.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (flaky.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 

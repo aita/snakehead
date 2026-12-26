@@ -16,114 +16,117 @@ export module raising_values;
 
 import snakehead;
 
-namespace snk::raising_values {
-
-namespace py = snakehead;
-using py::Exception, py::Int, py::Object, py::fn, py::list, py::str;
-
-}  // namespace snk::raising_values
-
 export namespace snk::raising_values {
 
-inline constexpr const char* snk_file_ = "raising_values.py";
-
 // L8: class Stop(Exception):
-struct Stop : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str why{};
+struct Stop : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str why{};
 
     // L9: def __init__(self, why: str) -> None:
-    SNK_SMALL void init_(str why);
+    SNK_SMALL void init_(snakehead::str why);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L14: class Retry(Exception):
-struct Retry : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Retry : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L54: class Gate:
-struct Gate : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int limit{};
+struct Gate : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int limit{};
 
     // L55: def __init__(self, limit: int) -> None:
-    SNK_SMALL void init_(Int limit);
+    SNK_SMALL void init_(snakehead::Int limit);
 
     // L58: def pass_(self, x: int) -> int:
-    Int pass_(Int x);
+    snakehead::Int pass_(snakehead::Int x);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L18: def check_positive(x: int) -> int:
-Int check_positive(Int x);
+snakehead::Int check_positive(snakehead::Int x);
 
 // L24: def apply(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int apply(fn<Int(Int)> f, Int x);
+SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
 
 // L28: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
-list<Int> apply_all(list<fn<Int(Int)>> fs, Int x);
+snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs,
+                                          snakehead::Int x);
 
 // L39: def run(action: Callable[[], None]) -> str:
-str run(fn<void()> action);
+snakehead::str run(snakehead::fn<void()> action);
 
 // L47: def first_of[T](xs: list[T], test: Callable[[T], bool]) -> T:
-template <class T> T first_of(list<T> xs, fn<bool(T)> test)
+template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test)
 {
-    SNK_DEF("first_of", 47, T);  SNK_ROOTS(xs, test, (T) x);
-
-    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(48);
+    static constexpr snakehead::Function fn_{"first_of", "raising_values.py", 47};
+    SNK_FRAME(T);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(test), T);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, test);
+    for (T x : xs) {
+        snakehead::shadow::root<2>(snk_roots_, x);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(48);
         if (test(x)) {
+            snakehead::shadow::root<2>(snk_roots_, x);
             return x;
+        } else {
+            snakehead::shadow::root<2>(snk_roots_, x);
         }
     }
     // L51: raise Stop("none matched")
-    Stop* stop_1 = py::init(py::make<Stop>(), "none matched");  SNK_CHECK(51);
+    Stop* stop_1 = snakehead::init(snakehead::make<Stop>(), "none matched");
+    SNK_CHECK(51);
     SNK_RAISE(stop_1, 51);
 }
 
 // L72: def capped(x: int) -> int:
 struct capped_closure_0 {
-    Int limit;
-    Int operator()(Int x);
+    snakehead::Int limit;
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L76: lambda x:
 struct lambda_closure_1 {
-    Int operator()(Int x);
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L80: def flaky() -> None:
 struct flaky_closure_2 {
-    py::Cell<Int>* attempts;
+    snakehead::Cell<snakehead::Int>* attempts;
     void operator()();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L93: lambda x:
 struct lambda_closure_3 {
-    bool operator()(Int x);
+    bool operator()(snakehead::Int x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L94: lambda s:
 struct lambda_closure_4 {
-    bool operator()(str s);
+    bool operator()(snakehead::str s);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L64: def main() -> None:

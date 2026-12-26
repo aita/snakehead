@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Jobs that allocate enough for collections while they run: what the caller holds is there after
-//         (with the mini
+// Jobs that allocate enough for collections while they run: what the caller holds is there after (with the mini
 // collector, a job is run at once, in the caller's heap).
 module;
 
@@ -18,64 +17,97 @@ import snakehead;
 
 namespace snk::jobs_collect {
 
-namespace py = snakehead;
-using py::Int, py::list, py::str;
-
-constexpr const char* snk_file_ = "jobs_collect.py";
-
 // L7: def __init__(self, v: int) -> None:
-SNK_SMALL void N::init_(Int v)
+SNK_SMALL void N::init_(snakehead::Int v)
 {
-    SNK_DEF("__init__", 7, void);
-
-    this->v = py::stored<Int>(this, v);  SNK_ROOTS(this, (str) value_1);
+    static constexpr snakehead::Function fn_{"__init__", "jobs_collect.py", 7};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    this->v = snakehead::stored<snakehead::Int>(this, v);
     // L9: self.name = f"n{v}"
-    str value_1 = py::format("n", v);  SNK_KEEP(value_1); SNK_CHECK_GC(9);
-    this->name = py::stored<str>(this, value_1);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::str value_1 = snakehead::format("n", v);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(9);
+    snakehead::shadow::safe_point();
+    name = snakehead::stored<snakehead::str>(this, value_1);
 }
 
-// L12: def work(n: int) -> int:
-Int work(Int n)
+void N::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF("work", 12, Int);
-    SNK_ROOTS((py::stack<N>) n_obj, (Int) t, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    snakehead::trace(t, this->v);
+    snakehead::trace(t, this->name);
+}
 
-    py::stack<N> n_obj;  SNK_KEEP(n_obj);
-    Int t = 0;  SNK_KEEP(t);
+const snakehead::GcType N::gc_type{sizeof(N), &snakehead::trace_object<N>, nullptr, false, 0,
+                                   &N::descriptor};
+const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
+                                          snakehead::type_id("__main__", "N"),
+                                          snakehead::Kind::Class, 0,
+                                          snakehead::object_offset_of<N>};
+
+// L12: def work(n: int) -> int:
+snakehead::Int work(snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"work", "jobs_collect.py", 12};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<N>, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
+    snakehead::stack<N> n_obj;
+    snakehead::shadow::root<0>(snk_roots_, n_obj);
+    snakehead::Int t = 0;
+    snakehead::shadow::root<1>(snk_roots_, t);
     // L14: for i in range(n):
     //          t += len([i, i + 1, i + 2])
     //          t += N(i).v % 2
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::shadow::root<2>(snk_roots_, i_from_1);
+    snakehead::Int i_to_1 = n;
+    snakehead::shadow::root<3>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    snakehead::shadow::root<2>(snk_roots_, i_from_1);
+    snakehead::shadow::root<3>(snk_roots_, i_to_1);
     if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::root<4>(snk_roots_, i_range_1);
+        snakehead::shadow::root<2>(snk_roots_, i_from_1);
+        snakehead::shadow::root<3>(snk_roots_, i_to_1);
+        snakehead::shadow::safe_point();
+        snakehead::Int i_big_1;
+        snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(14);
-            t = py::own::add<1>(t, py::len(list<Int>{i_big_1, i_big_1 + 1, i_big_1 + 2}));
-                    SNK_KEEP(t);
+            snakehead::shadow::root<5>(snk_roots_, i_big_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(14);
+            snakehead::shadow::root<1>(snk_roots_,
+                                       t = snakehead::own::add<1>(t, snakehead::len(snakehead::list<snakehead::Int>{i_big_1, i_big_1 + 1, i_big_1 + 2})));
             // L16: t += N(i).v % 2
-            N* n_1 = py::init_rooted(n_obj.make(), i_big_1);  SNK_CHECK(16);
-            t = py::own::add<1>(t, Int(static_cast<std::int64_t>(n_1->v.low_bits() & 1ULL)));
-                    SNK_KEEP(t);
+            N* n_1 = snakehead::init_rooted(n_obj.make(), i_big_1);
+            SNK_CHECK(16);
+            snakehead::shadow::root<1>(snk_roots_,
+                                       t = snakehead::own::add<1>(t, snakehead::Int(static_cast<std::int64_t>(n_1->v.low_bits() & 1ULL))));
         }
-                SNK_GC();
+        snakehead::shadow::safe_point();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(14);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                t = py::own::add<1>(t, py::len(list<Int>{i, Int(i) + 1, Int(i) + 2}));  SNK_KEEP(t);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(14);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point();
+                snakehead::shadow::root<1>(snk_roots_,
+                                           t = snakehead::own::add<1>(t, snakehead::len(snakehead::list<snakehead::Int>{i, snakehead::Int(i) + 1, snakehead::Int(i) + 2})));
                 // L16: t += N(i).v % 2
-                N* n_2 = py::init_rooted(n_obj.make(), i);  SNK_CHECK(16);
-                t = py::own::add<1>(t, Int(static_cast<std::int64_t>(n_2->v.low_bits() & 1ULL)));
-                        SNK_KEEP(t);
+                N* n_2 = snakehead::init_rooted(n_obj.make(), i);
+                SNK_CHECK(16);
+                snakehead::shadow::root<1>(snk_roots_,
+                                           t = snakehead::own::add<1>(t, snakehead::Int(static_cast<std::int64_t>(n_2->v.low_bits() & 1ULL))));
             }
         }
     }
@@ -85,76 +117,120 @@ Int work(Int n)
 // L20: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 20, void);
-
-    list<N*> comp;
-            SNK_ROOTS(comp, (list<N*>) keep, (py::Executor*) executor, (list<Int>) rs,
-                    (py::Executor*) ex, (list<py::Future<Int>*>) comp_2,
-                    (list<py::Future<Int>*>) fs, (list<Int>) comp_3, (py::Future<Int>*) f,
-                    (Int) sum_of_comp, (N*) k, (str) snk_u, (N*) k_2, (str) tmp_3);
-    for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(21);
-        const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+    static constexpr snakehead::Function fn_{"main", "jobs_collect.py", 20};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::list<N*> snk_h_comp_21_11;
+    SNK_ROOTS(depth_.context(), snakehead::list<N*>, snakehead::list<N*>, snakehead::Executor*,
+              snakehead::list<snakehead::Int>, snakehead::Executor*,
+              snakehead::list<snakehead::Future<snakehead::Int>*>,
+              snakehead::list<snakehead::Future<snakehead::Int>*>, snakehead::list<snakehead::Int>,
+              snakehead::Future<snakehead::Int>*, snakehead::Int, N*, snakehead::str, N*,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_21_11);
+    for (std::int64_t snk_h_v_i_21_11 = 0; snk_h_v_i_21_11 < 200; ) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(21);
+        const std::int64_t snk_h_v_i_21_11_end_1 = snakehead::range_block_end(snk_h_v_i_21_11, 200,
+                                                                              1);
+        for (; snk_h_v_i_21_11 < snk_h_v_i_21_11_end_1; snk_h_v_i_21_11++) {
+            snakehead::shadow::safe_point();
             // L21: [N(i) for i in range(200)]
-            N* n_1 = py::init_rooted(py::make<N>(), py::small(i));  SNK_CHECK(21);
-            comp.append(n_1);
+            N* n_1 = snakehead::init_rooted(snakehead::make<N>(),
+                                            snakehead::small(snk_h_v_i_21_11));
+            SNK_CHECK(21);
+            snk_h_comp_21_11.append(n_1);
         }
     }
-    list<N*> keep = comp;  SNK_KEEP(keep);
-    py::Executor* executor = py::make_executor(2);  SNK_KEEP(executor); SNK_CHECK_GC(22);
-    list<Int> rs = py::unset<list<Int>>();  SNK_KEEP(rs);
-    SNK_TRY {
-        py::Executor* ex = executor;  SNK_KEEP(ex);
-        list<py::Future<Int>*> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t ZuZu23_13 = 0; ZuZu23_13 < 3; ZuZu23_13++) {  SNK_GC();
-            // L23: [ex.submit(work, 20000) for _ in range(3)]
-            py::Future<Int>* tmp_1 = py::submit_job(ex,
-                    +[](Int a0) -> Int { return jobs_collect::work(a0); }, 20000);  SNK_CHECK(23);
-            comp_2.append(tmp_1);
-        }
-                SNK_DROP(ex);
-        list<py::Future<Int>*> fs = comp_2;  SNK_KEEP(fs); SNK_DROP(comp_2);
-        list<Int> comp_3;  SNK_KEEP(comp_3);
-        for (py::Future<Int>* f : fs) {  SNK_KEEP(f); SNK_GC_POLL(24);
-            // L24: [f.result() for f in fs]
-            Int tmp_2 = f->result();  SNK_CHECK(24);
-            comp_3.append(tmp_2);
-        }
-                SNK_DROP(fs);
-        rs = comp_3;  SNK_KEEP(rs); SNK_DROP(comp_3);
-    } SNK_FINALLY {
-        executor->shutdown(true);
-    } SNK_END_GUARD  SNK_DROP(comp, executor); SNK_PASS();
+    snakehead::list<N*> keep = snk_h_comp_21_11;
+    snakehead::shadow::root<1>(snk_roots_, keep);
+    snakehead::Executor* snk_h_executor_22_9 = snakehead::make_executor(2);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_executor_22_9);
+    SNK_CHECK(22);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Int> rs = snakehead::unset<snakehead::list<snakehead::Int>>();
+    snakehead::shadow::root<3>(snk_roots_, rs);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            snakehead::Executor* ex = snk_h_executor_22_9;
+            snakehead::shadow::root<4>(snk_roots_, ex);
+            snakehead::list<snakehead::Future<snakehead::Int>*> snk_h_comp_23_13;
+            snakehead::shadow::root<5>(snk_roots_, snk_h_comp_23_13);
+            for (std::int64_t snk_h_v_ZuZu23_13 = 0; snk_h_v_ZuZu23_13 < 3; snk_h_v_ZuZu23_13++) {
+                snakehead::shadow::safe_point();
+                // L23: [ex.submit(work, 20000) for _ in range(3)]
+                snakehead::Future<snakehead::Int>* tmp_1 = snakehead::submit_job(ex,
+                                                                                 +[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_collect::work(a0); },
+                                                                                 20000);
+                snakehead::shadow::root<4>(snk_roots_, ex);
+                SNK_CHECK(23);
+                snk_h_comp_23_13.append(tmp_1);
+            }
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::list<snakehead::Future<snakehead::Int>*> fs = snk_h_comp_23_13;
+            snakehead::shadow::root<6>(snk_roots_, fs);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::list<snakehead::Int> snk_h_comp_24_13;
+            snakehead::shadow::root<7>(snk_roots_, snk_h_comp_24_13);
+            for (snakehead::Future<snakehead::Int>* snk_h_v_f_24_13 : fs) {
+                snakehead::shadow::root<8>(snk_roots_, snk_h_v_f_24_13);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(24);
+                // L24: [f.result() for f in fs]
+                snakehead::Int tmp_2 = snk_h_v_f_24_13->result();
+                SNK_CHECK(24);
+                snk_h_comp_24_13.append(tmp_2);
+            }
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::root<3>(snk_roots_, rs = snk_h_comp_24_13);
+            snakehead::shadow::unroot<7>(snk_roots_);
+        },
+        snakehead::finally([&] {
+            snk_h_executor_22_9->shutdown(true);
+        }));
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_PASS
     // L25: print(rs, sum(k.v for k in keep), keep[7].name, all(k.name == f"n{k.v}" for k in keep))
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (N* k : keep) {  SNK_KEEP(k); SNK_POLL(25);
-        sum_of_comp += k->v;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+    snakehead::Int snk_h_sum_of_comp_25_17 = 0;
+    snakehead::shadow::root<9>(snk_roots_, snk_h_sum_of_comp_25_17);
+    for (N* snk_h_v_k_25_17 : keep) {
+        snakehead::shadow::root<10>(snk_roots_, snk_h_v_k_25_17);
+        SNK_SAFEPOINT(25);
+        snakehead::shadow::root<9>(snk_roots_, snk_h_sum_of_comp_25_17 += snk_h_v_k_25_17->v);
+        snakehead::shadow::safe_point_big(snk_h_sum_of_comp_25_17);
+        snakehead::shadow::root<9>(snk_roots_, snk_h_sum_of_comp_25_17);
     }
     N* item_1 = nullptr;
     SNK_REQUIRE(keep.item(7, item_1), 25);
-    str snk_u = item_1->name;  SNK_KEEP(snk_u);
-    bool comp_4 = true;
-    for (N* k_2 : keep) {  SNK_KEEP(k_2); SNK_GC_POLL(25);
-        str tmp_3 = k_2->name;  SNK_KEEP(tmp_3);
-        str value_1 = py::format("n", k_2->v);  SNK_CHECK(25);
+    snakehead::str snk_u = item_1->name;
+    snakehead::shadow::root<11>(snk_roots_, snk_u);
+    bool snk_h_comp_25_52 = true;
+    for (N* snk_h_v_k_25_52 : keep) {
+        snakehead::shadow::root<12>(snk_roots_, snk_h_v_k_25_52);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(25);
+        // L25: all(k.name == f"n{k.v}" for k in keep))
+        snakehead::str tmp_3 = snk_h_v_k_25_52->name;
+        snakehead::shadow::root<13>(snk_roots_, tmp_3);
+        snakehead::str value_1 = snakehead::format("n", snk_h_v_k_25_52->v);
+        SNK_CHECK(25);
         if (!(tmp_3 == value_1)) {
-            comp_4 = false;
+            snk_h_comp_25_52 = false;
             break;
         }
-                SNK_DROP(tmp_3);
+        snakehead::shadow::unroot<13>(snk_roots_);
     }
-            SNK_DROP(keep);
-    py::print(rs, sum_of_comp, snk_u, comp_4);  SNK_DROP(rs, snk_u); SNK_CHECK_GC(25);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::print(rs, snk_h_sum_of_comp_25_17, snk_u, snk_h_comp_25_52);
+    snakehead::shadow::root<3>(snk_roots_, rs);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_sum_of_comp_25_17);
+    snakehead::shadow::root<11>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(25);
+    snakehead::shadow::safe_point();
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void N::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->v);
-    py::trace(t, this->name);
-}
-
-SNK_CLASS_TABLES(N, "N", "__main__");
 
 }  // namespace snk::jobs_collect

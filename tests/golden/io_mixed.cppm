@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Reads, writes and seeks of one file in every order, with buffers of several sizes: each result,
-//         the
+// Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the
 // position, and what another file object finds on the disk after a flush, as CPython's.
 module;
 
@@ -17,25 +16,18 @@ export module io_mixed;
 
 import snakehead;
 
-namespace snk::io_mixed {
-
-namespace py = snakehead;
-using py::Int, py::bytes, py::str;
-
-}  // namespace snk::io_mixed
-
 export namespace snk::io_mixed {
 
-inline str PATH{};
+inline snakehead::str PATH{};
 
 // L12: def content() -> bytes:
-bytes content();
+snakehead::bytes content();
 
 // L17: def start() -> None:
 void start();
 
 // L22: def mixed(mode: str, size: int, seed: int) -> None:
-void mixed(str mode, Int size, Int seed);
+void mixed(snakehead::str mode, snakehead::Int size, snakehead::Int seed);
 
 // L65: def update() -> None:
 // Records changed in place, near each other and far.
@@ -45,7 +37,7 @@ void update();
 void text();
 
 // L98: def reader(size: int, seed: int) -> None:
-void reader(Int size, Int seed);
+void reader(snakehead::Int size, snakehead::Int seed);
 
 // L126: def large() -> None:
 void large();
@@ -54,22 +46,18 @@ void large();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, PATH);
+    snakehead::trace(snk_h_tracer, PATH);
 }
 
 // io_mixed.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_mixed.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (io_mixed.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """Reads, writes and seeks of one file in every order, with buffers of several sizes: each
-//         result, the position, and what another file object finds on the disk after a flush, as
-//         CPython's.""" import binascii import io import os import random os.makedirs("build",
-//         exist_ok=True) PATH = "build/io_mixed.tmp" def content() -> bytes:
+// L1: """Reads, writes and seeks of one file in every order, with buffers of several sizes: each result, the position, and what another file object finds on the disk after a flush, as CPython's.""" import binascii import io import os import random os.makedirs("build", exist_ok=True) PATH = "build/io_mixed.tmp" def content() -> bytes:
 void snk_h_start();
 
 }  // namespace snk::io_mixed

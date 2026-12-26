@@ -51,14 +51,14 @@ class _BuiltIn: heap
 const _KEPT: int = 32
 def _same(a: Callable[[Record], None], b: Callable[[Record], None]) -> bool: noalloc
 def _known(sink: Callable[[Record], None]) -> _BuiltIn: may allocate; escapes sink
-def _remember(sink: Callable[[Record], None], plan: int, low: int) -> Callable[[Record], None]: may raise IndexError, KeyError; may allocate; escapes sink, plan, low
+def _remember(sink: Callable[[Record], None], plan: int, low: int) -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate; escapes sink, plan, low
 class _Planned: heap
   field plan: int
   def __init__(plan: int) -> None: noalloc; escapes plan
   def write(r: Record) -> None: may raise TypeError; noalloc
-def _planned(kind: int, stream: int, color: bool, time: bool) -> Callable[[Record], None]: may raise IndexError, KeyError; may allocate
-def _sink_of(plan: int) -> Callable[[Record], None]: may raise IndexError, KeyError; may allocate; escapes plan
-def stderr() -> Callable[[Record], None]: may raise IndexError, KeyError; may allocate
+def _planned(kind: int, stream: int, color: bool, time: bool) -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate
+def _sink_of(plan: int) -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate; escapes plan
+def stderr() -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate
 def File(path: str, text: bool, max_bytes: int, keep: int) -> Callable[[Record], None]: may raise ValueError, OSError, IndexError, KeyError; may allocate; escapes path
 def _said(e: Exception) -> str: may allocate
 def _sink_raised(e: Exception) -> None: may allocate
@@ -66,7 +66,7 @@ class _Tee: heap
   field sinks: tuple[tuple[int, Callable[[Record], None]], ...]
   def __init__(sinks: tuple[tuple[int, Callable[[Record], None]], ...]) -> None: noalloc; escapes sinks
   def write(r: Record) -> None: may raise KeyboardInterrupt, RecursionError; may allocate; escapes r
-def tee(sinks: tuple[tuple[int, Callable[[Record], None]], ...]) -> Callable[[Record], None]: may raise ValueError, IndexError, KeyError; may allocate; escapes sinks
+def tee(sinks: tuple[tuple[int, Callable[[Record], None]], ...]) -> Callable[[Record], None]: may raise IndexError, KeyError, ValueError; may allocate; escapes sinks
 class _Pipe: heap
   field sink: Callable[[Record], None]
   field fs: tuple[Callable[[Record], Record | None], ...]
@@ -76,7 +76,7 @@ def pipe(sink: Callable[[Record], None], fs: tuple[Callable[[Record], Record | N
 class _State: heap
   field sink: Callable[[Record], None]
   field stacks: dict[int, list[Callable[[Record], None]]]
-  def __init__() -> None: may raise IndexError, KeyError; may allocate
+  def __init__() -> None: may raise IndexError, KeyError, ValueError; may allocate
 def configure(level: int | None, levels: dict[str, int] | None, sink: Callable[[Record], None] | None, redact: list[str] | None, values: dict[str, Any] | None) -> None: may raise ValueError, TypeError, RuntimeError; may allocate; escapes sink
 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None: may raise KeyboardInterrupt; may allocate; escapes values, logger, level, msg, file, line, func
 def _untyped() -> None: may raise TypeError; noalloc
@@ -98,5 +98,5 @@ def info(msg: str) -> None: may raise TypeError, KeyboardInterrupt; may allocate
 def warning(msg: str) -> None: may raise TypeError, KeyboardInterrupt; may allocate; escapes msg
 def error(msg: str) -> None: may raise TypeError, KeyboardInterrupt; may allocate; escapes msg
 def logger(name: str) -> Logger: may allocate; escapes name
-def $init() -> None: may raise IndexError, KeyError; may allocate
-cpp-interface 836f54ff8be4accf54adbb9af184aa69
+def $init() -> None: may raise IndexError, KeyError, ValueError; may allocate
+cpp-interface 1ba4ca7b64972bfdae720cd7ea581537

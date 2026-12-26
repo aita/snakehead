@@ -13,6 +13,8 @@ when it compiles them, which Snakehead always rejects (SPEC.md 7.1): when the
 Python running this test is 3.14 or later, compiling the file must give a SyntaxWarning there
 too, so that the list stays CPython's.
 
+One whose second line starts `# snakehead: --no-bigint` is compiled with that option.
+
     python tests/rejects_test.py [--snakehead PATH]
 """
 from __future__ import annotations
@@ -61,7 +63,8 @@ def main() -> int:
                 continue
             line, col, text = m.group(1), m.group(2), m.group(3)
             where = f"{line}:{col}: " if line else ""
-            for argv in (["check", "--no-ast-compare", str(f)], ["cpp", str(f), "-o", tmp]):
+            extra = ["--no-bigint"] if any(l.startswith("# snakehead: --no-bigint") for l in source.splitlines()[1:2]) else []
+            for argv in (["check", "--no-ast-compare", *extra, str(f)], ["cpp", *extra, str(f), "-o", tmp]):
                 r = subprocess.run([str(args.snakehead), *argv], capture_output=True, text=True)
                 if line:
                     placed = f":{line}:{col}: error: " in r.stderr

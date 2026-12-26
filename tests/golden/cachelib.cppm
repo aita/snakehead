@@ -18,75 +18,66 @@ export module cachelib;
 import snakehead;
 import functools;
 
-namespace snk::cachelib {
-
-namespace py = snakehead;
-using py::Int, py::dict, py::str;
-
-}  // namespace snk::cachelib
-
 export namespace snk::cachelib {
 
 struct Shape;
-Int snk_h_cached_ShapeZd_area(Int snk_h_how, const Shape& snk_h_self, Int k);
+snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, const Shape& snk_h_self,
+                                         snakehead::Int k);
 
 // L23: @dataclass(frozen=True)
 // L24: class Shape:
 struct Shape {
-    static const py::Descriptor descriptor;
-    Int n;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n;
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Shape& snk_h_other) const;
 
     // L27: @cache def area(self, k: int = 1) -> int:
-    SNK_SMALL Int _cached_cachelib_5_Shape_area(Int k = 1) const;
+    SNK_SMALL snakehead::Int _cached_cachelib_5_Shape_area(snakehead::Int k = 1) const;
 
     // L27: cache def area(self, k: int = 1) -> int:
-    SNK_SMALL Int area(Int k = 1) const;
+    SNK_SMALL snakehead::Int area(snakehead::Int k = 1) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 // (the __hash__ @dataclass generates)
-inline std::uint64_t hash_key(const Shape& o) { return py::hash_fields(o.n); }
-inline std::int64_t tuple_hash(const Shape& o) { return py::detail::hash_of_fields(o.n); }
-inline bool key_equal(const Shape& a, const Shape& b) { return py::py_eq(a, b); }
+inline std::uint64_t hash_key(const Shape& o) { return snakehead::hash_fields(o.n); }
+inline std::int64_t tuple_hash(const Shape& o) { return snakehead::detail::hash_of_fields(o.n); }
+inline bool key_equal(const Shape& a, const Shape& b) { return snakehead::py_eq(a, b); }
 
-inline dict<std::tuple<Int, Int, str>, Int> snk_h_cache_square =
-        dict<std::tuple<Int, Int, str>, Int>::of_object(nullptr);
-inline Int snk_h_hits_square{};
-inline Int snk_h_misses_square{};
-inline dict<std::pair<Int, Int>, Int> snk_h_cache_Zuprivate =
-        dict<std::pair<Int, Int>, Int>::of_object(nullptr);
-inline Int snk_h_hits_Zuprivate{};
-inline Int snk_h_misses_Zuprivate{};
-inline dict<std::tuple<Int, Shape, Int>, Int> snk_h_cache_ShapeZd_area =
-        dict<std::tuple<Int, Shape, Int>, Int>::of_object(nullptr);
-inline Int snk_h_hits_ShapeZd_area{};
-inline Int snk_h_misses_ShapeZd_area{};
+inline snakehead::dict<std::tuple<snakehead::Int, snakehead::Int, snakehead::str>, snakehead::Int> snk_h_cache_square = snakehead::dict<std::tuple<snakehead::Int, snakehead::Int, snakehead::str>, snakehead::Int>::of_object(nullptr);
+inline snakehead::Int snk_h_hits_square{};
+inline snakehead::Int snk_h_misses_square{};
+inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_Zuprivate = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(nullptr);
+inline snakehead::Int snk_h_hits_Zuprivate{};
+inline snakehead::Int snk_h_misses_Zuprivate{};
+inline snakehead::dict<std::tuple<snakehead::Int, Shape, snakehead::Int>, snakehead::Int> snk_h_cache_ShapeZd_area = snakehead::dict<std::tuple<snakehead::Int, Shape, snakehead::Int>, snakehead::Int>::of_object(nullptr);
+inline snakehead::Int snk_h_hits_ShapeZd_area{};
+inline snakehead::Int snk_h_misses_ShapeZd_area{};
 
 }  // namespace snk::cachelib
 
 namespace snk::cachelib {
 
 // L7: @cache def square(x: int, name: str = "n") -> int:
-SNK_SMALL Int _decorated_square(Int x, str name = "n");
+SNK_SMALL snakehead::Int _decorated_square(snakehead::Int x, snakehead::str name = "n");
 
 }  // namespace snk::cachelib
 
 export namespace snk::cachelib {
 
 // L7: e def square(x: int, name: str = "n") -> int:
-Int snk_h_cached_square(Int snk_h_how, Int x, str name);
+snakehead::Int snk_h_cached_square(snakehead::Int snk_h_how, snakehead::Int x, snakehead::str name);
 
 // L7: def square(x: int, name: str = "n") -> int:
-Int snk_h_value_square(Int x, str name);
+snakehead::Int snk_h_value_square(snakehead::Int x, snakehead::str name);
 
 // L7: def square(x: int, name: str = "n") -> int:
-SNK_SMALL Int square(Int x, str name = "n");
+SNK_SMALL snakehead::Int square(snakehead::Int x, snakehead::str name = "n");
 
 // L7: def square(x: int, name: str = "n") -> int:
 ::snk::functools::CacheInfo* snk_h_info_square();
@@ -99,24 +90,24 @@ void snk_h_clear_square();
 namespace snk::cachelib {
 
 // L13: @lru_cache(maxsize=1) def _private(x: int) -> int:
-SNK_SMALL Int snk_u_Zudecorated_Zuprivate(Int x);
+SNK_SMALL snakehead::Int snk_u_Zudecorated_Zuprivate(snakehead::Int x);
 
 }  // namespace snk::cachelib
 
 export namespace snk::cachelib {
 
 // L13: cache(maxsize=1) def _private(x: int) -> int:
-Int snk_h_cached_Zuprivate(Int snk_h_how, Int x);
+snakehead::Int snk_h_cached_Zuprivate(snakehead::Int snk_h_how, snakehead::Int x);
 
 // L13: ache(maxsize=1) def _private(x: int) -> int:
-Int snk_h_value_Zuprivate(Int x);
+snakehead::Int snk_h_value_Zuprivate(snakehead::Int x);
 
 }  // namespace snk::cachelib
 
 namespace snk::cachelib {
 
 // L13: che(maxsize=1) def _private(x: int) -> int:
-SNK_SMALL Int _private(Int x);
+SNK_SMALL snakehead::Int _private(snakehead::Int x);
 
 }  // namespace snk::cachelib
 
@@ -129,13 +120,14 @@ export namespace snk::cachelib {
 void snk_h_clear_Zuprivate();
 
 // L19: def through(x: int) -> int:
-SNK_SMALL Int through(Int x);
+SNK_SMALL snakehead::Int through(snakehead::Int x);
 
 // L27: e def area(self, k: int = 1) -> int:
-Int snk_h_cached_ShapeZd_area(Int snk_h_how, const Shape& snk_h_self, Int k);
+snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, const Shape& snk_h_self,
+                                         snakehead::Int k);
 
 // L27: def area(self, k: int = 1) -> int:
-Int snk_h_value_ShapeZd_area(const Shape& snk_h_self, Int k);
+snakehead::Int snk_h_value_ShapeZd_area(const Shape& snk_h_self, snakehead::Int k);
 
 // L27: def area(self, k: int = 1) -> int:
 ::snk::functools::CacheInfo* snk_h_info_ShapeZd_area();
@@ -144,24 +136,23 @@ Int snk_h_value_ShapeZd_area(const Shape& snk_h_self, Int k);
 void snk_h_clear_ShapeZd_area();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, snk_h_cache_square);
-    py::trace(tracer, snk_h_hits_square);
-    py::trace(tracer, snk_h_misses_square);
-    py::trace(tracer, snk_h_cache_Zuprivate);
-    py::trace(tracer, snk_h_hits_Zuprivate);
-    py::trace(tracer, snk_h_misses_Zuprivate);
-    py::trace(tracer, snk_h_cache_ShapeZd_area);
-    py::trace(tracer, snk_h_hits_ShapeZd_area);
-    py::trace(tracer, snk_h_misses_ShapeZd_area);
+    snakehead::trace(snk_h_tracer, snk_h_cache_square);
+    snakehead::trace(snk_h_tracer, snk_h_hits_square);
+    snakehead::trace(snk_h_tracer, snk_h_misses_square);
+    snakehead::trace(snk_h_tracer, snk_h_cache_Zuprivate);
+    snakehead::trace(snk_h_tracer, snk_h_hits_Zuprivate);
+    snakehead::trace(snk_h_tracer, snk_h_misses_Zuprivate);
+    snakehead::trace(snk_h_tracer, snk_h_cache_ShapeZd_area);
+    snakehead::trace(snk_h_tracer, snk_h_hits_ShapeZd_area);
+    snakehead::trace(snk_h_tracer, snk_h_misses_ShapeZd_area);
 }
 
 // cachelib.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (cachelib.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (cachelib.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::cachelib

@@ -1,21 +1,24 @@
 snakehead-sourcemap 1
 file generator_local_rename_collision.cppm generator_local_rename_collision.py
-31 8 def steps(words: list[str]) -> Iterator[str]:
+23 8 def steps(words: list[str]) -> Iterator[str]:
 file generator_local_rename_collision.impl.cpp generator_local_rename_collision.py
-37 11 yield str(int(w))
-c 31 61 8 steps
-71 15 yield str({"a": 1}[w])
-c 65 95 8 steps
+32 11 yield str(int(w))
+c 25 56 8 steps
+67 15 yield str({"a": 1}[w])
+c 60 91 8 steps
 108 9 for w in words:
-115 10 try:
-124 13 yield "value " + str(e)
-134 14 try:
-142 17 e_1 = KeyError("mine")
-144 18 yield "key " + str(e) + " " + str(e_1)
-c 99 158 8 steps
-195 21 def main() -> None:
-200 22 for s in steps(["1", "a", "b"]):
-204 23 print(s)
-f 196 207 21 main
-210 26 main()
-f 211 215 1 <module>
+121 10 try:
+130 13 yield "value " + str(e)
+146 10 try:
+152 14 try:
+160 17 e_1 = KeyError("mine")
+162 18 yield "key " + str(e) + " " + str(e_1)
+185 14 try:
+c 95 194 8 steps
+262 21 def main() -> None:
+268 22 for s in steps(["1", "a", "b"]):
+278 23 print(s)
+285 22 for s in steps(["1", "a", "b"]):
+f 263 287 21 main
+290 26 main()
+f 291 298 1 <module>

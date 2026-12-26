@@ -4,7 +4,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 ## Building and running
 
-Needs OCaml 5.1 or later, dune and yojson (opam), and clang++, MSVC, Emscripten or (Linux,
+Needs OCaml 5.1 or later, dune, Menhir and yojson (opam), and clang++, MSVC, Emscripten or (Linux,
 the header form) g++ 13 or later for `build`.
 
 ```
@@ -32,9 +32,7 @@ snakehead run app.py --dynamic                # every module of the program as d
 snakehead run app.py --assert-ranges          # check every proven int range where it runs (a test mode)
 snakehead run app.py --no-eager-free          # leave every big int to the collector (none given back at once)
 snakehead run app.py --no-opt                 # without the rewrites of the checked program (below)
-snakehead check --pedantic app.py             # code that is likely broken is an error (differences.md, "Warnings")
 snakehead check --opts app.py                 # what they rewrite, and what they leave and why
-snakehead check --values app.py               # the ordinary classes held by value, and why the others are not
 ```
 
 Before it writes C++ or bytecode, the compiler rewrites the checked program where that is cheaper and
@@ -58,20 +56,6 @@ the other clocks in nanoseconds, and the modules `datetime`, `base64` and `binas
 `ipaddress` are with 64 too. The register
 VM has `big` only, the default (docs/design/integers.md, docs/design/int-size.md).
 
-A file can carry its options itself, in a comment among its first ten lines and before its first statement
-([design/source-options.md](design/source-options.md)):
-
-```python
-# snakehead: dynamic, pedantic
-# snakehead: no-bigint, gc=mini
-```
-
-The words are the command line's options without the dashes. `dynamic`, `pedantic` and the warnings' levels are of the module that
-has them. `int=`, `no-bigint` and `threads=racy` are of the program: the main file says them, and an imported module that has one
-is an error in a program compiled otherwise. How the program is built (`gc=`, `kind=`, `libs=`, `static-cxx`, `modules`...) counts in the main
-file alone. The profile (`release`), paths and tools are given on the command line or in the project file. The command line wins
-over the comment, and the comment over `snakehead.build`; `check --show-options` prints what holds and where it is from.
-
 `--dynamic` (`check`, `build`, `run`, `vm`, `cpp`, `hir`, `annotate`; or `build(dynamic=True)` in
 `snakehead.build`) takes every module of the program as dynamic code (SPEC.md 3.2), as if each had the
 line `# snakehead: dynamic`, so that a program written for CPython need not be changed. A module that would
@@ -84,8 +68,7 @@ Python imports them; the option replaces the project file's.
 
 `check --show-inferred` prints the types found, and for each module how many of its names without hints are `Any`s;
 `SNAKEHEAD_DYNAMIC_WHY=1` prints each error that made names `Any`s, and which. A hint on such a name, a parameter above all,
-often gives the code after it its types back. `check --untyped-warnings=warn` names them, one for each cause, with the
-hint to write (differences.md, "Warnings"); `--pedantic` makes them errors. Five small programs without hints (`bench/dynamic`), in seconds; every
+often gives the code after it its types back. Five small programs without hints (`bench/dynamic`), in seconds; every
 name of them has a type:
 
 | | fib | loop | lists | floats | attrs |
@@ -243,9 +226,6 @@ the optimised build, the one to ship and to time:
 | GCC | `-O0`; lld when found | `-O3`; lld when found (no link-time optimisation) |
 | Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--no-debug` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
 
-MSVC compiles generated C++ with its standard preprocessor, `/Zc:preprocessor` (`snakehead/roots.hpp` stops with an error without it):
-a host with a build of its own that includes a generated header needs the option too.
-
 - **`--size=small`** (or `build(size="small")` in snakehead.build, which `--size=normal` overrides) is a
   release build for size before speed: `-Oz` with clang and Emscripten, `-Os` with GCC, `/O1` with
   MSVC, in a directory of its own (`<toolchain>-release-small`). The program does the same, its error
@@ -253,14 +233,6 @@ a host with a build of its own that includes a generated header needs the option
   takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. For
   the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
   so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
-- **`--cpu NAME`** (or `build(cpu="NAME")` in snakehead.build, which `--cpu baseline` overrides) is a release
-  build that may use every instruction of the processor NAME, in a directory of its own
-  (`<toolchain>-release-<NAME>`), the runtime too. NAME is the C++ compiler's (`-march`): `x86-64-v3` has AVX2,
-  `x86-64-v4` AVX-512, `native` is the machine that builds; MSVC takes the three levels `x86-64-v2` to
-  `-v4`. Without it a build runs on every machine of its target, and loops are vectorised for that
-  one's instructions (SSE2 on x86-64). The results are the same, floats included (no `a * b + c` becomes one operation).
-  On a processor without those instructions the program is stopped by the system: `--cpu native` is for a
-  program that stays where it was built. The dev profile does not change.
 - **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
   (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang; `-Wl,--stack,8388608` with MinGW's GCC),
   Linux's default, instead of the linkers' 1 MiB: 4.3's depth limit of 1000 activations
@@ -300,12 +272,9 @@ a host with a build of its own that includes a generated header needs the option
 
   A release build that breaks one of the left column goes on, and what it does then is undefined.
   So test a host in the dev profile, or with `--debug-checks`, before it is shipped.
-- `SNAKEHEAD_GC_PACE=1` in a built program's environment: the collector works more often, for less memory (up to a third less
-  where much is kept, and up to a quarter more time; docs/memory.md, "When a mark starts").
-- `--gc mini` builds with the mini collector, the microcontroller's, instead of the incremental one, which is the
-  default (`-DSNAKEHEAD_GC_MINI`; `--gc incremental` or `--gc default` goes back). It is for testing that collector
-  on a desktop: see [design/microcontroller.md](design/microcontroller.md). With `--kind=bytecode` (in `run`) and `--kind=bundle` it is
-  the VM's collector: "The register VM and the REPL", below.
+- `--gc mini` builds with the mini collector, the microcontroller's, instead of the
+  default one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
+  on a desktop: see [design/microcontroller.md](design/microcontroller.md).
 - `--libs=auto|system|static|source` (or `build(libs="source")` in snakehead.build) says where the C
   library of a standard module comes from, in a program that imports one (`zlib`, `sqlite3`, `bz2`, `lzma`, `compression.zstd`): `auto`, the
   default, takes the system's (Debian and Ubuntu: `zlib1g-dev`, `libsqlite3-dev`, `libbz2-dev`, `liblzma-dev`, `libzstd-dev`) where a small test program links with it, else
@@ -377,15 +346,6 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - `snakehead vm FILE` compiles FILE to an image for the register VM (FILE.shbc, or `-o PATH`).
   With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a subset;
   anything else is an error saying "not supported by the VM yet".
-- The VM on this machine has the collector of programs compiled to C++, which works in small steps beside the program. `--gc mini` gives it
-  the boards' instead, which stops the program for each collection, to try what a board will do:
-  `snakehead vm FILE --run --gc mini`, `snakehead repl --gc mini`, `snakehead run --kind=bytecode --gc mini FILE`,
-  `snakehead build --kind=bundle --gc mini FILE`, or `build(vm_options=["gc=mini"])` in the project file (`--gc default` goes back to the
-  other). [memory.md](memory.md), "The two collectors", compares them. It is another `shvm`, built when it is first asked for (about 45 seconds on four
-  cores) and kept beside the first. A board has the mini collector alone, so
-  `--gc incremental` is an error with `--device` and with a board's `vm_profile`; so is `--gc` where the VM is given (`SNAKEHEAD_SHVM`, `--shvm`).
-- `snakehead vm --module FILE.py` (or a package's directory) compiles a module alone, for a program to load while it
-  runs: "Modules loaded while a program runs", below.
 - `snakehead repl` is the REPL. Each chunk you type is compiled on the host, with what is defined so
   far as context, and runs on the device, which keeps the definitions and the globals. A chunk is a
   line, more of them while a bracket or a triple-quoted string is open or the line ends with a
@@ -408,8 +368,7 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   `build/vm/shvm` (`shvm.exe` on Windows, with clang++; for a program that imports `zlib` or `sqlite3` with the C library, into
   `build/vm-native-zlib`; a shvm without it refuses such an image). The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and
-  [build.md](build.md), "The register VM's options". On x86-64 Linux shvm compiles hot functions to machine
-  code as it runs (`SNAKEHEAD_VM_JIT=off`: it interprets); that needs a clang when shvm is built.
+  [build.md](build.md), "The register VM's options".
 - On QEMU's Cortex-M3 under FreeRTOS:
 
   ```bash
@@ -441,74 +400,6 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - `python tests/vm_test.py` compares the VM with CPython (tests/vm/cases), replays a REPL
   transcript, and types sessions at the REPL and at CPython's prompt (tests/vm/repl_sessions.txt).
   `--device CMD` runs the transcript and the sessions against another device.
-
-## Modules loaded while a program runs
-
-A program can load modules that it did not know when it was compiled: plug-ins, a user's scripts
-([design/loading.md](design/loading.md), section 3). They are bytecode. A program compiled to C++ holds the register VM to run them; one that
-runs on the VM (`snakehead vm --run`, `--kind=bytecode`, `--kind=bundle`) has it already.
-
-```python
-# app.py
-import importlib
-import sys
-
-import api
-
-sys.path.insert(0, "plugins")
-for name in ["greet"]:
-    importlib.import_module(name).register(api.App())
-```
-
-```python
-# plugins/greet.py
-import api
-
-
-def register(app: api.App) -> None:
-    app.add("greet", lambda who: f"hello {who}")
-```
-
-```python
-# snakehead.build, beside app.py: what the modules it loads may import of it
-build(register=["api"])
-```
-
-```bash
-snakehead vm --module plugins/greet.py    # plugins/greet.shbc
-snakehead run app.py                      # compiled to C++; or: snakehead vm app.py --run
-```
-
-CPython runs the same files, from `greet.py`.
-
-- **Where it is found**: among the modules imported already, then the program's own, then `NAME.shbc` in the directories of
-  `sys.path`, which is empty until the program adds to it. A package is one image: `snakehead vm --module plugins/pack` makes
-  `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.
-- **What it gives** is a module whose attributes are read when the program runs: a module of the program that imports
-  `importlib` is taken as with `--dynamic`. Its functions, classes and variables are the module's own; an exception
-  of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`. A class of its own derives from another of
-  its own or a built-in exception, not from one of the program's yet.
-- **What a loaded module is**: dynamic code. Its hints are not read, as CPython does not either, so an argument
-  of another type than a hint says is no error of the call; the functions of the program that it calls check theirs. It has of the
-  standard library `typing`, `dataclasses`, `enum`, `abc`, `collections`, `functools`, `itertools`, `operator`, `bisect`, `heapq`,
-  `math`, `time`, `sys`, `string`, `textwrap`, `pprint`, `graphlib` and `colorsys`, each a copy of its own
-  in the image; an import of another is an error of `vm --module`. The program gives it files and the rest, by functions in a module it exports.
-- **What it may import** of the program: the modules that `build(register=[...])` names, with their public names. Another
-  module of the program is an `ImportError` that says so.
-- **It is checked before it runs**: its instructions against the types of their operands, its tables, its version. A
-  damaged file, one made by another version, or one that is not what `vm --module` writes, is an `ImportError` naming the file and what is wrong; it
-  never reads or writes memory that is not its. That is no sandbox: a module that is loaded calls whatever the program exports, may
-  run without end, and may take all the memory there is.
-- **In a program compiled to C++** the loaded module works on the program's own objects: a list, a dict or an object that goes over is the
-  same one on both sides. Hot functions of the module are compiled to machine code as they run, on x86-64 Linux (`SNAKEHEAD_VM_JIT=off`: not). The executable
-  grows by the VM, about 3 MB; a program that loads nothing has none of it. Not yet, each an error that says so:
-  - with `import threading`; with `--int 64`, `32` or `native`; with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;
-  - setting a variable of the program's module from the loaded one (`api.LIMIT = 5`): give it a function that does;
-  - what dynamic code in C++ cannot take of an exported module: a generic function, a coroutine, a type it has no form for. The error names it.
-  - `itertools.islice`, `tee` and `compress` in a loaded module (an error of `vm --module`, on the VM too).
-- **A function of the module where the program's typed code takes a `Callable`** is called with its arguments, and its result is converted, a
-  `TypeError` where it is of another type. On the VM typed code cannot give one to a function that calls it itself, such as `sort(key=...)`.
-- A loaded module cannot have the name of the program's first file on the VM. A board's firmware loads none.
 
 ## The formatter
 

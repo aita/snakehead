@@ -1,42 +1,48 @@
 snakehead-sourcemap 1
 file constant_raises.cppm constant_raises.py
 file constant_raises.impl.cpp constant_raises.py
-27 6 def main() -> None:
-34 7 try:
-36 8 x = 1 // 0
-39 9 print("no", x)
-l 35 40
-42 11 print("div", str(e))
-l 41 44
-45 12 try:
-47 13 x = 1 % 0
-50 14 print("no", x)
-l 46 51
-53 16 print("mod", str(e))
-l 52 55
-56 17 try:
-58 18 x = 1 << -1
-61 19 print("no", x)
-l 57 62
-64 21 print("shift", str(e))
-l 63 66
-67 22 a = 3
-68 23 try:
-70 24 x = a >> -2
-73 25 print("no", x)
-l 69 74
-76 27 print("rshift", str(e))
-l 75 78
-79 28 try:
-81 29 print("no", int("10", 1))
-l 80 83
-85 31 print("base", str(e))
-l 84 87
-88 32 try:
-90 33 print("no", 1.5 / 0.0)
-l 89 93
-95 35 print("float", str(e))
-l 94 97
-f 28 98 6 main
-101 38 main()
-f 102 106 1 <module>
+22 6 def main() -> None:
+31 7 try:
+35 8 x = 1 // 0
+38 9 print("no", x)
+l 32 42
+46 11 print("div", str(e))
+l 43 55
+56 7 try:
+57 12 try:
+61 13 x = 1 % 0
+64 14 print("no", x)
+l 58 68
+72 16 print("mod", str(e))
+l 69 81
+82 12 try:
+83 17 try:
+87 18 x = 1 << -1
+90 19 print("no", x)
+l 84 94
+98 21 print("shift", str(e))
+l 95 107
+108 17 try:
+109 22 a = 3
+110 23 try:
+114 24 x = a >> -2
+117 25 print("no", x)
+l 111 121
+125 27 print("rshift", str(e))
+l 122 134
+135 23 try:
+136 28 try:
+140 29 print("no", int("10", 1))
+l 137 148
+152 31 print("base", str(e))
+l 149 161
+162 28 try:
+163 32 try:
+167 33 print("no", 1.5 / 0.0)
+l 164 171
+175 35 print("float", str(e))
+l 172 184
+185 32 try:
+f 23 186 6 main
+189 38 main()
+f 190 197 1 <module>

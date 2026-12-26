@@ -18,48 +18,91 @@ import tomllib._parser;
 
 namespace snk::std_tomllib {
 
-namespace py = snakehead;
-using py::Any, py::Int, py::ValueError, py::dict, py::list, py::str;
-
-constexpr const char* snk_file_ = "std_tomllib.py";
-
 // L22: def run(doc):
-void run(str doc)
+void run(snakehead::str doc)
 {
-    SNK_DEF("run", 22, void);
-    SNK_ROOTS(doc, (dict<str, Any>) loads_1, (str) tmp_1, (Int) print_arg2, (Int) print_arg3,
-            (Int) print_arg4);
-
-    SNK_TRY {
-        // L24: print(repr(tomllib.loads(doc)))
-        dict<str, Any> loads_1 = ::snk::tomllib::_parser::loads(doc,
-                ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
-                SNK_KEEP(loads_1); SNK_CHECK_GC(24);
-        str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(loads_1)}));
-                SNK_KEEP(tmp_1); SNK_DROP(loads_1); SNK_CHECK_GC(24);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);
-    } SNK_EXCEPT(::snk::tomllib::_parser::TOMLDecodeError, e) {
-        // L26: print("error", e, e.pos, e.lineno, e.colno)
-        Int print_arg2 = e->pos;  SNK_KEEP(print_arg2);
-        Int print_arg3 = e->lineno;  SNK_KEEP(print_arg3);
-        Int print_arg4 = e->colno;  SNK_KEEP(print_arg4);
-        py::print("error", py::own_text_of_exception(e), print_arg2, print_arg3, print_arg4);
-                SNK_CHECK_GC(26);
-    } SNK_EXCEPT(ValueError, e) {
-        py::print("ValueError", py::own_text_of_exception(e));  SNK_CHECK_GC(28);
-    } SNK_END_TRY
+    static constexpr snakehead::Function fn_{"run", "std_tomllib.py", 22};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(doc), snakehead::dict<snakehead::str, snakehead::Any>,
+              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, doc);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L24: print(repr(tomllib.loads(doc)))
+            snakehead::dict<snakehead::str, snakehead::Any> loads_1 = ::snk::tomllib::_parser::loads(doc,
+                                                                                                     ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
+            snakehead::shadow::root<1>(snk_roots_, loads_1);
+            SNK_CHECK(24);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
+                                                                              "",
+                                                                              {snakehead::box(loads_1)}));
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, loads_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(24);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(24);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<::snk::tomllib::_parser::TOMLDecodeError>([&](::snk::tomllib::_parser::TOMLDecodeError* e) {
+            SNK_FRAME(void);
+            // L26: print("error", e, e.pos, e.lineno, e.colno)
+            snakehead::Int snk_h_print_arg2_26_8 = e->pos;
+            snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_26_8);
+            snakehead::Int snk_h_print_arg3_26_8 = e->lineno;
+            snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_26_8);
+            snakehead::Int snk_h_print_arg4_26_8 = e->colno;
+            snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg4_26_8);
+            snakehead::str snk_h_print_text1_26_8 = snakehead::exception_own_str(e);
+            snakehead::shadow::root<6>(snk_roots_, snk_h_print_text1_26_8);
+            SNK_CHECK(26);
+            snakehead::shadow::safe_point();
+            snakehead::print("error", snk_h_print_text1_26_8, snk_h_print_arg2_26_8,
+                             snk_h_print_arg3_26_8, snk_h_print_arg4_26_8);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_26_8);
+            snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_26_8);
+            snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg4_26_8);
+            snakehead::shadow::root<6>(snk_roots_, snk_h_print_text1_26_8);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(26);
+            snakehead::shadow::safe_point();
+        }),
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
+            // L28: print("ValueError", e)
+            snakehead::str tmp_2 = snakehead::exception_own_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            SNK_CHECK(28);
+            snakehead::shadow::safe_point();
+            snakehead::print("ValueError", tmp_2);
+            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(28);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
 }
 
 // std_tomllib.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) doc_item_1, (Int) n_1, (Int) n_2, (str) doc_2);
-
-    ::snk::tomllib::snk_h_init();  SNK_CHECK_GC(4);
-
-    std_tomllib::DOCS = py::stored_global<list<str>>([] {
-        static constexpr py::TextRow snk_rows_[] = {
+    static constexpr snakehead::Function fn_{"<module>", "std_tomllib.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int,
+              snakehead::Int, snakehead::str);
+    ::snk::tomllib::snk_h_init();
+    SNK_CHECK(4);
+    snakehead::shadow::safe_point();
+    ::snk::std_tomllib::DOCS = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
             "",
             "a=1",
             "a = 1\r\nb = 2\r\n",
@@ -119,11 +162,10 @@ void snk_h_top()
             "a.'b'.\"c\" = 1",
             "x = [[1, 2], ['a'], [{}]]",
         };
-        return py::of_rows<list<str>>(snk_rows_);
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
     }());
-
-    std_tomllib::PIECES = py::stored_global<list<str>>([] {
-        static constexpr py::TextRow snk_rows_[] = {
+    ::snk::std_tomllib::PIECES = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
             "a",
             "b",
             ".",
@@ -156,108 +198,101 @@ void snk_h_top()
             "u",
             "Z",
         };
-        return py::of_rows<list<str>>(snk_rows_);
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
     }());
-
     {
-        auto&& held = std_tomllib::DOCS;  SNK_KEEP(held);
-
-        for (str doc_item_1 : held) {  SNK_KEEP(doc_item_1); SNK_GC();
-            std_tomllib::doc = doc_item_1;  SNK_POLL(31);
-
-
-            std_tomllib::snk_h_set_doc = true;
+        auto&& snk_held_62 = ::snk::std_tomllib::DOCS;
+        snakehead::shadow::root<0>(snk_roots_, snk_held_62);
+        for (snakehead::str doc_item_1 : snk_held_62) {
+            snakehead::shadow::root<1>(snk_roots_, doc_item_1);
+            snakehead::shadow::safe_point();
+            ::snk::std_tomllib::doc = doc_item_1;
+            SNK_SAFEPOINT(31);
+            ::snk::std_tomllib::snk_h_set_doc = true;
             // L32: run(doc)
-            str doc_1 = std_tomllib::doc;
-            std_tomllib::run(doc_1);  SNK_CHECK(32);
+            snakehead::str doc_1 = ::snk::std_tomllib::doc;
+            ::snk::std_tomllib::run(doc_1);
+            SNK_CHECK(32);
         }
     }
-    std_tomllib::state_ = 7;
-    for (std::int64_t n_i_1 = 0; n_i_1 < 300; ) {  SNK_GC_POLL(34);
-        const std::int64_t n_i_1_end_1 = py::range_block_end(n_i_1, 300, 1);
-        for (; n_i_1 < n_i_1_end_1; n_i_1++) {  SNK_GC();
-            std_tomllib::n = n_i_1;
-            std_tomllib::snk_h_set_n = true;
+    ::snk::std_tomllib::state_ = 7;
+    for (std::int64_t n_i_1 = 0; n_i_1 < 300; ) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(34);
+        const std::int64_t n_i_1_end_1 = snakehead::range_block_end(n_i_1, 300, 1);
+        for (; n_i_1 < n_i_1_end_1; n_i_1++) {
+            snakehead::shadow::safe_point();
+            ::snk::std_tomllib::n = n_i_1;
+            ::snk::std_tomllib::snk_h_set_n = true;
             // L35: doc = "a = " if n % 3 == 0 else ""
-            Int n_1 = std_tomllib::n;  SNK_KEEP(n_1);
-            std_tomllib::doc = py::stored_global<str>(py::mod64(n_1.value(), 3) == 0 ? str("a = ")
-                    : str(""));
-            std_tomllib::snk_h_set_doc = true;
-            Int n_2 = std_tomllib::n;  SNK_KEEP(n_2);
-            for (std::int64_t k_i_1 = 0; k_i_1 < py::mod64(n_2.value(), 13) + 1; ) {
-                        SNK_GC_POLL(36);
-                const std::int64_t k_i_1_end_1 =
-                        py::range_block_end(k_i_1, py::mod64(n_2.value(), 13) + 1, 1);
-                for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
-                    std_tomllib::k = k_i_1;
-                    std_tomllib::snk_h_set_k = true;
-                    std_tomllib::state_ = py::stored_global<Int>(
-                            static_cast<std::int64_t>(std_tomllib::state_.low_bits() *
-                            1103515245ULL + 12345ULL & 2147483647ULL));
+            snakehead::Int n_1 = ::snk::std_tomllib::n;
+            snakehead::shadow::root<2>(snk_roots_, n_1);
+            ::snk::std_tomllib::doc = snakehead::stored_global<snakehead::str>(snakehead::mod64(n_1.value(),
+                                                                                                3) == 0 ? snakehead::str("a = ") : snakehead::str(""));
+            ::snk::std_tomllib::snk_h_set_doc = true;
+            snakehead::Int n_2 = ::snk::std_tomllib::n;
+            snakehead::shadow::root<3>(snk_roots_, n_2);
+            for (std::int64_t k_i_1 = 0; k_i_1 < snakehead::mod64(n_2.value(), 13) + 1; ) {
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(36);
+                const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1,
+                                                                            snakehead::mod64(n_2.value(), 13) + 1,
+                                                                            1);
+                for (; k_i_1 < k_i_1_end_1; k_i_1++) {
+                    snakehead::shadow::safe_point();
+                    ::snk::std_tomllib::k = k_i_1;
+                    ::snk::std_tomllib::snk_h_set_k = true;
+                    ::snk::std_tomllib::state_ = snakehead::stored_global<snakehead::Int>(static_cast<std::int64_t>(::snk::std_tomllib::state_.low_bits() * 1103515245ULL + 12345ULL & 2147483647ULL));
                     // L38: doc += PIECES[(state >> 16) % len(PIECES)]
                     std::int64_t mod64_1{};
-                    SNK_REQUIRE(py::mod64(py::rshift64(std_tomllib::state_.value(), 16),
-                            py::len(std_tomllib::PIECES).value(), mod64_1), 38);
-                    str item_1{};
-                    SNK_REQUIRE(std_tomllib::PIECES.item(mod64_1, item_1), 38);
-                    std_tomllib::doc += item_1;
-                    std_tomllib::doc = py::stored_global<str>(std_tomllib::doc);
+                    SNK_REQUIRE(snakehead::mod64(snakehead::rshift64(::snk::std_tomllib::state_.value(), 16), snakehead::len(::snk::std_tomllib::PIECES).value(), mod64_1),
+                                38);
+                    snakehead::str item_1{};
+                    SNK_REQUIRE(::snk::std_tomllib::PIECES.item(mod64_1, item_1), 38);
+                    ::snk::std_tomllib::doc += item_1;
+                    ::snk::std_tomllib::doc = snakehead::stored_global<snakehead::str>(::snk::std_tomllib::doc);
                 }
             }
             // L39: print(repr(doc))
-            str doc_2 = std_tomllib::doc;  SNK_KEEP(doc_2);
-            py::print(py::repr(doc_2));  SNK_DROP(doc_2); SNK_CHECK(39);
+            snakehead::str doc_2 = ::snk::std_tomllib::doc;
+            snakehead::shadow::root<4>(snk_roots_, doc_2);
+            snakehead::print(snakehead::repr(doc_2));
+            snakehead::shadow::root<4>(snk_roots_, doc_2);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(39);
             // L40: run(doc)
-            str doc_3 = std_tomllib::doc;
-            std_tomllib::run(doc_3);  SNK_CHECK(40);
+            snakehead::str doc_3 = ::snk::std_tomllib::doc;
+            ::snk::std_tomllib::run(doc_3);
+            SNK_CHECK(40);
         }
     }
 }
 
-// The module's initialisation (std_tomllib.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_tomllib.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
-// L4: import tomllib DOCS = ["", "a=1", "a = 1\r\nb = 2\r\n", "# c\n[a.b.c]\nd = \"e\"", "a.b =
-//         1\na.c = 2\n[a.d]\n", "[[x]]\n[x.y]\nz=1\n[[x]]\n", "s = \"\"\"\nline\\\n next \\u0041
-//         \\U0001F600\"\"\"", "l = '''\n'raw' \\n'''", "q = \"\"\"a\"\"\"\"", "q2 = '''a'''''", "i
-//         = [+1, -2, 0x_1, 1_000, 0o17, 0b1_1]", "i = [0xDEAD_beef, 0o17, 0b11, -0]", "f = [1.0,
-//         -0.0, 5e+22, 1e1_0, inf, -inf, nan, +nan]", "d = [1987-07-05T17:45:00Z,
-//         1987-07-05t17:45:00.1234567+05:45, 1987-07-05 17:45:00-00:00]", "d = 1987-02-30", "t =
-//         24:00:00", "t = [00:00:00.5, 23:59:59]", "a = {}", "a = {b = {c = []}, d.e = 1}", "a = {b
-//         = 1,}", "a = {b = 1, b = 2}", "a = {b={}, b.c=1}", "a = [\n "a =", "a = \"x", "a =
-//         'x\n'", "a = \"\\x\"", "a = \"\\uD800\"", "a = \"\\u12\"", "[a", "[[a]", "a = [1 2]", "a
-//         = {b 1}", "a = tru", "a = 01", "a = 1.", "a = .1", "a b = 1", "\"\" = 1", "''.'' = 2",
-//         "\"a.b\".c = 1", "a = 1 b = 2", " "a = \"\"\"x", "a = '''x", "\t a \t = \t 1 \t #
-//         t\n\n\n", "a-b_c9 = 1", "1234 = 1", "a.'b'.\"c\" = 1", "x = [[1, 2], ['a'], [{}]]",]
-//         PIECES = ["a", "b", ".", "=", " ", "1", "\n", "[", "]", "{", "}", ",", "\"", "'", "\\", "
-//         "true", "inf", "2020-01-02", "07:08:09", "\"\"\"", "'''", "u", "Z"] def run(doc): try:
-//         print(repr(tomllib.loads(doc))) except tomllib.TOMLDecodeError as e: print("error", e,
-//         e.pos, e.lineno, e.colno) except ValueError as e: print("ValueError", e) for doc in DOCS:
-//         run(doc) state = 7 for n in range(300): doc = "a = " if n % 3 == 0 else "" for k in
-//         range(n % 13 + 1): state = (state * 1103515245 + 12345) % 2147483648 doc += PIECES[(state
-//         >> 16) % len(PIECES)] print(repr(doc)) run(doc)
+// L4: import tomllib DOCS = ["", "a=1", "a = 1\r\nb = 2\r\n", "# c\n[a.b.c]\nd = \"e\"", "a.b = 1\na.c = 2\n[a.d]\n", "[[x]]\n[x.y]\nz=1\n[[x]]\n", "s = \"\"\"\nline\\\n next \\u0041 \\U0001F600\"\"\"", "l = '''\n'raw' \\n'''", "q = \"\"\"a\"\"\"\"", "q2 = '''a'''''", "i = [+1, -2, 0x_1, 1_000, 0o17, 0b1_1]", "i = [0xDEAD_beef, 0o17, 0b11, -0]", "f = [1.0, -0.0, 5e+22, 1e1_0, inf, -inf, nan, +nan]", "d = [1987-07-05T17:45:00Z, 1987-07-05t17:45:00.1234567+05:45, 1987-07-05 17:45:00-00:00]", "d = 1987-02-30", "t = 24:00:00", "t = [00:00:00.5, 23:59:59]", "a = {}", "a = {b = {c = []}, d.e = 1}", "a = {b = 1,}", "a = {b = 1, b = 2}", "a = {b={}, b.c=1}", "a = [\n "a =", "a = \"x", "a = 'x\n'", "a = \"\\x\"", "a = \"\\uD800\"", "a = \"\\u12\"", "[a", "[[a]", "a = [1 2]", "a = {b 1}", "a = tru", "a = 01", "a = 1.", "a = .1", "a b = 1", "\"\" = 1", "''.'' = 2", "\"a.b\".c = 1", "a = 1 b = 2", " "a = \"\"\"x", "a = '''x", "\t a \t = \t 1 \t # t\n\n\n", "a-b_c9 = 1", "1234 = 1", "a.'b'.\"c\" = 1", "x = [[1, 2], ['a'], [{}]]",] PIECES = ["a", "b", ".", "=", " ", "1", "\n", "[", "]", "{", "}", ",", "\"", "'", "\\", " "true", "inf", "2020-01-02", "07:08:09", "\"\"\"", "'''", "u", "Z"] def run(doc): try: print(repr(tomllib.loads(doc))) except tomllib.TOMLDecodeError as e: print("error", e, e.pos, e.lineno, e.colno) except ValueError as e: print("ValueError", e) for doc in DOCS: run(doc) state = 7 for n in range(300): doc = "a = " if n % 3 == 0 else "" for k in range(n % 13 + 1): state = (state * 1103515245 + 12345) % 2147483648 doc += PIECES[(state >> 16) % len(PIECES)] print(repr(doc)) run(doc)
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    std_tomllib::snk_h_init();  SNK_CHECK(4);
+    ::snk::std_tomllib::snk_h_init();
+    SNK_CHECK(4);
 }
 
 }  // namespace snk::std_tomllib

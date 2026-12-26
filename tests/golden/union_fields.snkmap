@@ -1,44 +1,44 @@
 snakehead-sourcemap 1
 file union_fields.cppm union_fields.py
-55 8 class A:
-69 14 class B:
-83 20 class C:
-92 29 class D:
-105 34 class Plain:
+52 8 class A:
+66 14 class B:
+80 20 class C:
+89 29 class D:
+102 34 class Plain:
 file union_fields.impl.cpp union_fields.py
-50 35 def __init__(self, line: int) -> None:
-54 36 self.line = line
-55 37 self.kids: list[A | Plain] = []
-f 51 57 35 __init__
-60 39 def twice(self) -> int:
-62 40 return self.line * 2
-66 24 def f(r: A | B | C) -> int:
-68 25 return r.line + 1
-73 43 def many(r: A | B | None, d: A | D, p: A | Plain | None) -> None:
-85 44 if r is not None:
-86 45 print(r.line)
-90 46 print(d.line)
-94 47 if p is None or p.line == 3:
-96 48 return
-99 49 both: list[A | Plain] = [p, p]
-102 50 print(p.line, [q.line for q in both])
-110 51 if not isinstance(p, A):
-111 52 for k in p.kids:
-114 53 print(k.line, end=" ")
-119 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
-f 75 138 43 many
-141 57 def pick(n: int) -> A | B:
-145 58 print("pick", n)
-146 59 return A(n, "") if n % 2 == 0 else B(n, n)
-f 142 149 57 pick
-152 62 def deep(d: D) -> str:
-157 63 return f"{d.next.line}" if d.next is not None else "end"
-f 153 175 62 deep
-178 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
-218 67 pl = Plain(9)
-221 68 pl.kids += [A(4, "x"), Plain(8)]
-228 69 many(A(7, ""), D("dd", None), pl)
-236 70 many(None, A(1, ""), Plain(3))
-243 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
-f 179 258 1 <module>
-262 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+92 35 def __init__(self, line: int) -> None:
+97 36 self.line = line
+100 37 self.kids: list[A | Plain] = []
+f 93 104 35 __init__
+107 39 def twice(self) -> int:
+109 40 return self.line * 2
+126 24 def f(r: A | B | C) -> int:
+128 25 return r.line + 1
+132 43 def many(r: A | B | None, d: A | D, p: A | Plain | None) -> None:
+147 44 if r is not None:
+148 45 print(r.line)
+154 46 print(d.line)
+161 47 if p is None or p.line == 3:
+163 48 return
+168 49 both: list[A | Plain] = [p, p]
+177 50 print(p.line, [q.line for q in both])
+197 51 if not isinstance(p, A):
+198 52 for k in p.kids:
+207 53 print(k.line, end=" ")
+215 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
+f 134 257 43 many
+260 57 def pick(n: int) -> A | B:
+267 58 print("pick", n)
+271 59 return A(n, "") if n % 2 == 0 else B(n, n)
+f 261 273 57 pick
+276 62 def deep(d: D) -> str:
+282 63 return f"{d.next.line}" if d.next is not None else "end"
+f 277 306 62 deep
+309 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+364 67 pl = Plain(9)
+372 68 pl.kids += [A(4, "x"), Plain(8)]
+386 69 many(A(7, ""), D("dd", None), pl)
+395 70 many(None, A(1, ""), Plain(3))
+410 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
+f 310 440 1 <module>
+443 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)

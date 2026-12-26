@@ -1,8 +1,8 @@
 snakehead-interface 1
 module os_pread (os_pread.py)
 imports snakehead_sys errno_ os os.path
-def shown(name: str, call: Callable[[], bytes | int]) -> None: may raise AttributeError, Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, RecursionError, UnicodeEncodeError; may allocate
+def shown(name: str, call: Callable[[], bytes | int]) -> None: may raise AttributeError, Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, RecursionError; may allocate
 def main() -> None: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, AttributeError; may allocate
-def $init() -> None: may raise Exception, MemoryError, OverflowError, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, AttributeError; may allocate
-def $start() -> None: may raise Exception, MemoryError, OverflowError, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, AttributeError; may allocate
-cpp-interface 98869f6897d341f906005b74757654c4
+def $init() -> None: may raise Exception, ValueError, MemoryError, OverflowError, IndexError, RuntimeError, TypeError, LookupError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, AttributeError; may allocate
+def $start() -> None: may raise Exception, ValueError, MemoryError, OverflowError, IndexError, RuntimeError, TypeError, LookupError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, AttributeError; may allocate
+cpp-interface e3bbe7046ba736b3d7b78870f53d9482

@@ -5,6 +5,6 @@ Table.__init__: noraise; may allocate: line 64 allocates a list
 noisy: noraise; noalloc
 total: noraise; may allocate: line 74 makes an int that has no range (`sum(xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 rows_of_words: noraise; may allocate: line 79 allocates a list
-main: may raise IndexError, KeyError; may allocate: line 86 makes the text it prints, which allocates
+main: may raise IndexError, KeyError, ValueError; may allocate: line 86 makes the text it prints, which allocates
 $init: may raise ValueError; may allocate: line 17 allocates a str
 $start: may raise ValueError, IndexError, KeyError; may allocate: line 85 calls $init, which allocates a str (line 17)

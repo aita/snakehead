@@ -2,7 +2,7 @@ Bag.__init__: noraise; noalloc
 Bag.__len__: noraise; noalloc
 Bag.__getitem__: may raise IndexError; noalloc
 Bag.__setitem__: may raise IndexError; noalloc
-Bag.__delitem__: may raise IndexError, KeyError; noalloc
+Bag.__delitem__: may raise IndexError, KeyError, ValueError; noalloc
 Bag.__contains__: noraise; noalloc
 Bag.__iter__: noraise; may allocate: line 28 creates a generator, which allocates its frame
 Bag.__reversed__: noraise; may allocate: line 33 allocates an iterator

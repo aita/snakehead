@@ -19,111 +19,103 @@ export module int_big;
 
 import snakehead;
 
-namespace snk::int_big {
-
-namespace py = snakehead;
-using py::Generator, py::Int, py::Object, py::list;
-
-}  // namespace snk::int_big
-
 export namespace snk::int_big {
 
 void edges();
 
-inline const Int BIG =
-        (
-        []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4, 4,
-        {0u, 0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
-inline const Int NEG =
-        (
-        []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3, -3,
-        {1073741819u, 1073741823u, 1023u}}; return py::bigint::constant_int(k); }());
+inline const snakehead::Int BIG = ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
+                                                                                                     4,
+                                                                                                     4,
+                                                                                                     {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
+inline const snakehead::Int NEG = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                                     3,
+                                                                                                     -3,
+                                                                                                     {1073741819u, 1073741823u, 1023u}}; return snakehead::bigint::constant_int(k); }());
 constexpr std::int64_t BACK = 7;
 constexpr std::int64_t TOP = std::int64_t{9223372036854775807};
 
 // L16: class Limits:
-struct Limits : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static inline const Int HUGE_ = (
-            []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
-            4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }());
+struct Limits : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static inline const snakehead::Int HUGE_ = ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
+                                                                                                                  4,
+                                                                                                                  4,
+                                                                                                                  {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }());
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L56: def counted(a: int, b: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct counted final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct counted final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Int a;
-    Int b;
-    Int i;
-    Int i_from_1;
-    Int i_to_1;
-    py::RangeLoop<true> i_range_1;
+    snakehead::Int a;
+    snakehead::Int b;
+    snakehead::Int i;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::RangeLoop<true> i_range_1;
 
-    counted(Int a, Int b);
+    counted(snakehead::Int a, snakehead::Int b);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L61: def wide(a: int, b: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct wide final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct wide final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Int a;
-    Int b;
-    Int i;
-    Int i_from_1;
-    Int i_to_1;
-    py::RangeLoop<true> i_range_1;
+    snakehead::Int a;
+    snakehead::Int b;
+    snakehead::Int i;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::RangeLoop<true> i_range_1;
 
-    wide(Int a, Int b);
+    wide(snakehead::Int a, snakehead::Int b);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L20: def factorial(n: int) -> int:
-Int factorial(Int n);
+snakehead::Int factorial(snakehead::Int n);
 
 // L27: def fib(n: int) -> int:
-Int fib(Int n);
+snakehead::Int fib(snakehead::Int n);
 
 // L34: def churn(n: int) -> list[int]:
-list<Int> churn(Int n);
+snakehead::list<snakehead::Int> churn(snakehead::Int n);
 
 // L41: def first(a: int, b: int, step: int) -> list[int]:
-list<Int> first(Int a, Int b, Int step);
+snakehead::list<snakehead::Int> first(snakehead::Int a, snakehead::Int b, snakehead::Int step);
 
 // L68: def down(a: int, b: int) -> list[int]:
-list<Int> down(Int a, Int b);
+snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b);
 
 // L75: def ranges() -> None:
 void ranges();
@@ -132,16 +124,16 @@ void ranges();
 void main();
 
 // L131: def walk(a: int, b: int, keep: list[int]) -> int:
-Int walk(Int a, Int b, list<Int> keep);
+snakehead::Int walk(snakehead::Int a, snakehead::Int b, snakehead::list<snakehead::Int> keep);
 
 // L141: def walk_down(a: int, b: int, keep: list[int]) -> int:
-Int walk_down(Int a, Int b, list<Int> keep);
+snakehead::Int walk_down(snakehead::Int a, snakehead::Int b, snakehead::list<snakehead::Int> keep);
 
 // L149: def leap(a: int, b: int) -> list[int]:
-list<Int> leap(Int a, Int b);
+snakehead::list<snakehead::Int> leap(snakehead::Int a, snakehead::Int b);
 
 // L157: def first_past(a: int, b: int, limit: int) -> int:
-Int first_past(Int a, Int b, Int limit);
+snakehead::Int first_past(snakehead::Int a, snakehead::Int b, snakehead::Int limit);
 
 // L165: def edges() -> None:
 void edges();
@@ -149,8 +141,7 @@ void edges();
 // int_big.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_big.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (int_big.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L101: def main() -> None:

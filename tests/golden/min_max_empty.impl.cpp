@@ -15,133 +15,195 @@ import snakehead;
 
 namespace snk::min_max_empty {
 
-namespace py = snakehead;
-using py::Int, py::ValueError, py::list, py::str;
-
-constexpr const char* snk_file_ = "min_max_empty.py";
-
-Int lambda_closure_0::operator()(Int x)
+snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     return -x;
 }
 
-str lambda_closure_1::operator()(double x)
-{
-    SNK_DEF("<lambda>", 21, str);
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
-    return py::to_str(x);
+snakehead::str lambda_closure_1::operator()(double x)
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "min_max_empty.py", 21};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    return snakehead::to_str(x);
 }
 
-Int lambda_closure_2::operator()(str key)
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
+
+snakehead::Int lambda_closure_2::operator()(snakehead::str snk_h_key)
 {
-    return py::len(key);
+    return snakehead::len(snk_h_key);
 }
 
-std::pair<str, Int> lambda_closure_3::operator()(std::pair<Int, str> x)
-{
-    SNK_DEF("<lambda>", 25, std::pair<str, Int>);
+void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
+std::pair<snakehead::str, snakehead::Int> lambda_closure_3::operator()(std::pair<snakehead::Int,
+                                                                       snakehead::str> x)
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "min_max_empty.py", 25};
+    SNK_FRAME(std::pair<snakehead::str, snakehead::Int>);
+    SNK_ENTER();
     return {std::get<1>(x), std::get<0>(x)};
 }
 
-Int lambda_closure_4::operator()(std::pair<Int, str> x)
-{
-    SNK_DEF("<lambda>", 27, Int);
+void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
+snakehead::Int lambda_closure_4::operator()(std::pair<snakehead::Int, snakehead::str> x)
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "min_max_empty.py", 27};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return std::get<0>(x);
 }
 
-Int lambda_closure_5::operator()(Int x)
+void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
+
+snakehead::Int lambda_closure_5::operator()(snakehead::Int x)
 {
     return x;
 }
 
+void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
+
 // L3: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 3, void);
-
-    list<Int> i;
-    list<double> f;
-    list<str> s;
-    list<std::pair<Int, str>> t;  SNK_ROOTS(i, f, s, t, (Int) snk_u, (str) snk_u_1);
-    for (std::int64_t k = 0; k < 10; ) {  SNK_GC_POLL(8);
-        const std::int64_t k_end_1 = py::range_block_end(k, 10, 1);
-        for (; k < k_end_1; k++) {  SNK_GC();
-            SNK_TRY {
+    static constexpr snakehead::Function fn_{"main", "min_max_empty.py", 3};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::list<snakehead::Int> i;
+    snakehead::list<double> f;
+    snakehead::list<snakehead::str> s;
+    snakehead::list<std::pair<snakehead::Int, snakehead::str>> t;
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<double>,
+              snakehead::list<snakehead::str>, snakehead::list<std::pair<snakehead::Int,
+              snakehead::str>>, snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, i);
+    snakehead::shadow::root<1>(snk_roots_, f);
+    snakehead::shadow::root<2>(snk_roots_, s);
+    snakehead::shadow::root<3>(snk_roots_, t);
+    for (std::int64_t k = 0; k < 10; k++) {
+        snakehead::shadow::safe_point();
+        snakehead::try_(
+            [&] {
+                SNK_FRAME(void);
                 if (k == 0) {
                     // L11: print(min(i))
-                    Int tmp_1 = py::list_min(i);  SNK_CHECK(11);
-                    py::print(tmp_1);  SNK_CHECK(11);
+                    snakehead::Int tmp_1 = snakehead::list_min(i);
+                    snakehead::shadow::root<0>(snk_roots_, i);
+                    SNK_CHECK(11);
+                    snakehead::print(tmp_1);
+                    SNK_CHECK(11);
                 } else if (k == 1) {
                     // L13: print(max(f))
-                    double tmp_2 = py::list_max(f);  SNK_CHECK(13);
-                    py::print(tmp_2);
+                    double tmp_2 = snakehead::list_max(f);
+                    snakehead::shadow::root<1>(snk_roots_, f);
+                    SNK_CHECK(13);
+                    snakehead::print(tmp_2);
                 } else if (k == 2) {
                     // L15: print(min(s))
-                    str tmp_3 = py::list_min(s);  SNK_CHECK(15);
-                    py::print(tmp_3);  SNK_CHECK(15);
+                    snakehead::str tmp_3 = snakehead::list_min(s);
+                    snakehead::shadow::root<2>(snk_roots_, s);
+                    SNK_CHECK(15);
+                    snakehead::print(tmp_3);
+                    SNK_CHECK(15);
                 } else if (k == 3) {
                     // L17: print(max(t))
-                    std::pair<Int, str> tmp_4 = py::list_max(t);  SNK_CHECK(17);
-                    py::print(tmp_4);  SNK_CHECK(17);
+                    std::pair<snakehead::Int, snakehead::str> tmp_4 = snakehead::list_max(t);
+                    snakehead::shadow::root<3>(snk_roots_, t);
+                    SNK_CHECK(17);
+                    snakehead::print(tmp_4);
+                    SNK_CHECK(17);
                 } else if (k == 4) {
                     // L19: print(min(i, key=lambda x: -x))
-                    Int tmp_5 = py::list_min_by(i, lambda_closure_0{});  SNK_CHECK(19);
-                    py::print(tmp_5);  SNK_CHECK(19);
+                    snakehead::Int tmp_5 = snakehead::list_min_by(i, lambda_closure_0{});
+                    snakehead::shadow::root<0>(snk_roots_, i);
+                    SNK_CHECK(19);
+                    snakehead::print(tmp_5);
+                    SNK_CHECK(19);
                 } else if (k == 5) {
                     // L21: print(max(f, key=lambda x: str(x)))
-                    double tmp_6 = py::list_max_by(f, lambda_closure_1{});  SNK_CHECK(21);
-                    py::print(tmp_6);
+                    double tmp_6 = snakehead::list_max_by(f, lambda_closure_1{});
+                    snakehead::shadow::root<1>(snk_roots_, f);
+                    SNK_CHECK(21);
+                    snakehead::print(tmp_6);
                 } else if (k == 6) {
                     // L23: print(min(s, key=len))
-                    str tmp_7 = py::list_min_by(s, lambda_closure_2{});  SNK_CHECK(23);
-                    py::print(tmp_7);  SNK_CHECK(23);
+                    snakehead::str tmp_7 = snakehead::list_min_by(s, lambda_closure_2{});
+                    snakehead::shadow::root<2>(snk_roots_, s);
+                    SNK_CHECK(23);
+                    snakehead::print(tmp_7);
+                    SNK_CHECK(23);
                 } else if (k == 7) {
                     // L25: print(max(t, key=lambda x: (x[1], x[0])))
-                    std::pair<Int, str> tmp_8 = py::list_max_by(t, lambda_closure_3{});
-                            SNK_CHECK(25);
-                    py::print(tmp_8);  SNK_CHECK(25);
+                    std::pair<snakehead::Int, snakehead::str> tmp_8 = snakehead::list_max_by(t,
+                                                                                             lambda_closure_3{});
+                    snakehead::shadow::root<3>(snk_roots_, t);
+                    SNK_CHECK(25);
+                    snakehead::print(tmp_8);
+                    SNK_CHECK(25);
                 } else if (k == 8) {
                     // L27: print(min(t, key=lambda x: x[0]))
-                    std::pair<Int, str> tmp_9 = py::list_min_by(t, lambda_closure_4{});
-                            SNK_CHECK(27);
-                    py::print(tmp_9);  SNK_CHECK(27);
+                    std::pair<snakehead::Int, snakehead::str> tmp_9 = snakehead::list_min_by(t,
+                                                                                             lambda_closure_4{});
+                    snakehead::shadow::root<3>(snk_roots_, t);
+                    SNK_CHECK(27);
+                    snakehead::print(tmp_9);
+                    SNK_CHECK(27);
                 } else {
-                    // L29: print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x,
-                    //         default=4))
-                    Int snk_u = py::list_min_or(i, 3);  SNK_KEEP(snk_u);
-                    str snk_u_1 = py::list_max_or(s, "none");  SNK_KEEP(snk_u_1);
-                    Int tmp_10 = py::list_min_by(i, lambda_closure_5{}, 4);  SNK_CHECK(29);
-                    py::print(snk_u, snk_u_1, tmp_10);  SNK_DROP(snk_u_1); SNK_CHECK(29);
+                    // L29: print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
+                    snakehead::Int snk_u = snakehead::list_min_or(i, 3);
+                    snakehead::shadow::root<4>(snk_roots_, snk_u);
+                    snakehead::shadow::root<0>(snk_roots_, i);
+                    snakehead::str snk_u_1 = snakehead::list_max_or(s, "none");
+                    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+                    snakehead::shadow::root<2>(snk_roots_, s);
+                    snakehead::Int tmp_10 = snakehead::list_min_by(i, lambda_closure_5{}, 4);
+                    snakehead::shadow::root<0>(snk_roots_, i);
+                    SNK_CHECK(29);
+                    snakehead::print(snk_u, snk_u_1, tmp_10);
+                    snakehead::shadow::root<4>(snk_roots_, snk_u);
+                    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+                    snakehead::shadow::unroot<5>(snk_roots_);
+                    SNK_CHECK(29);
                 }
-            } SNK_EXCEPT(ValueError, e) {
-                py::print(k, py::text_of_exception(e));  SNK_CHECK(31);
-            } SNK_END_TRY
-        }
+            },
+            snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+                SNK_FRAME(void);
+                // L31: print(k, e)
+                snakehead::str tmp_11 = snakehead::exception_str(e);
+                SNK_CHECK(31);
+                snakehead::print(k, tmp_11);
+                SNK_CHECK(31);
+            }));
+        SNK_PASS
     }
 }
 
 // min_max_empty.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    min_max_empty::main();  SNK_CHECK_GC(34);
+    static constexpr snakehead::Function fn_{"<module>", "min_max_empty.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::min_max_empty::main();
+    SNK_CHECK(34);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (min_max_empty.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (min_max_empty.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -149,22 +211,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    min_max_empty::snk_h_init();  SNK_CHECK(34);
+    ::snk::min_max_empty::snk_h_init();
+    SNK_CHECK(34);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void lambda_closure_0::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_1::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_2::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_3::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_4::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::min_max_empty

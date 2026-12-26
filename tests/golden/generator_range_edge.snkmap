@@ -1,35 +1,39 @@
 snakehead-sourcemap 1
 file generator_range_edge.cppm generator_range_edge.py
-28 6 def cut(n: int) -> Iterator[int]:
-66 18 def inside(n: int) -> Iterator[int]:
+20 6 def cut(n: int) -> Iterator[int]:
+57 18 def inside(n: int) -> Iterator[int]:
 file generator_range_edge.impl.cpp generator_range_edge.py
-34 9 for i in range(2**63 - 3, n):
-42 10 total += 1
-43 11 if total > 100:
-44 12 break
-c 29 50 6 cut
-63 7 total = 0
-66 8 try:
-75 14 yield -1
+27 9 for i in range(2**63 - 3, n):
+35 10 total += 1
+36 11 if total > 100:
+37 12 break
+c 23 43 6 cut
+58 7 total = 0
+61 8 try:
+71 14 yield -1
+83 8 try:
 88 15 yield total
-c 54 100 6 cut
-147 19 for i in range(2**63 - 3, n):
-152 20 yield i
-158 21 print("end")
-c 138 162 18 inside
-189 24 def main() -> None:
-194 25 print(list(cut(2**63 - 1)))
-208 26 print(list(cut(2**70)))
-220 27 try:
-222 28 for x in inside(2**63):
-229 29 print(x)
-232 30 for x in inside(2**66):
-239 31 print(x)
-240 32 if x > 2**63 + 3:
-245 33 break
-l 221 249
-250 35 print("OverflowError", e)
-l 250 251
-f 190 252 24 main
-255 38 main()
-f 256 260 1 <module>
+c 47 101 6 cut
+171 19 for i in range(2**63 - 3, n):
+182 20 yield i
+193 21 print("end")
+c 159 198 18 inside
+241 24 def main() -> None:
+247 25 print(list(cut(2**63 - 1)))
+274 26 print(list(cut(2**70)))
+297 27 try:
+302 28 for x in inside(2**63):
+311 29 print(x)
+317 28 for x in inside(2**63):
+318 30 for x in inside(2**66):
+327 31 print(x)
+330 32 if x > 2**63 + 3:
+333 33 break
+337 30 for x in inside(2**66):
+l 298 338
+342 35 print("OverflowError", e)
+l 339 351
+352 27 try:
+f 242 353 24 main
+356 38 main()
+f 357 364 1 <module>

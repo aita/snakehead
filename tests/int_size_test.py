@@ -311,23 +311,6 @@ def linked(cc: str, tmp: Path) -> str | None:
     return None
 
 
-# every standard module of stdlib/ is checked with an int of 64 bits, as --no-bigint builds it on a 64-bit target: none
-# holds a literal past them, but for these, which need ints of any size and are refused (docs/stdlib.md)
-NEED_BIG = {"decimal", "ipaddress", "statistics"}
-# and these are no modules a program may import by that name, with any int
-NOT_IMPORTED = {"concurrent", "concurrent.futures.thread"}
-
-
-def standard_modules() -> list[str]:
-    """The names a program imports: stdlib/'s files and packages that are not the compiler's own (_x, snakehead_x, nofiles)."""
-    names = []
-    for f in sorted((ROOT / "stdlib").rglob("*.py")):
-        parts = [p for p in f.relative_to(ROOT / "stdlib").with_suffix("").parts if p != "__init__"]
-        if parts[0] != "nofiles" and ".".join(parts) not in NOT_IMPORTED and not any(p.startswith(("_", "snakehead_")) for p in parts):
-            names.append(".".join(parts))
-    return names
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"))
@@ -372,13 +355,6 @@ def main() -> int:
                 print(f"FAIL wrapped_noraise_{bits}: not refused:\n{r.stderr}")
         if 64 in (a.size or [64]):
             check("limits", LIMITS, LIMITS_WANT, "--int", "64")
-            for module in standard_modules():
-                src = Path(tmp) / "imports.py"
-                src.write_text(f"import {module}\n", encoding="utf-8")
-                r = subprocess.run([a.snakehead, "check", str(src), "--int", "64", "--no-ast-compare"], capture_output=True, text=True)
-                if (r.returncode != 0) != (module in NEED_BIG):
-                    failed += 1
-                    print(f"FAIL import {module} with --int 64: status {r.returncode}\n{r.stderr[-800:]}")
             check("rationals", RATIONALS, ["past"] * 6 + ["1/2"], "--int", "64")
         if 32 in (a.size or [32]):
             check("narrow", NARROW, narrow_wants(), "--int", "32")

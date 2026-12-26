@@ -16,84 +16,97 @@ import cyclepkg;
 
 namespace snk::cyclepkg::world {
 
-namespace py = snakehead;
-using py::list, py::str;
-
-constexpr const char* snk_file_ = "cyclepkg/world.py";
-
 // L7: def __init__(self) -> None:
 SNK_SMALL void World::init_()
 {
-    SNK_DEF("__init__", 7, void);  SNK_ROOTS(this);
-
-    this->units = py::stored<list<::snk::cyclepkg::units::Unit*>>(this,
-            list<::snk::cyclepkg::units::Unit*>());  SNK_GC();
+    static constexpr snakehead::Function fn_{"__init__", "cyclepkg/world.py", 7};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    units = snakehead::stored<snakehead::list<::snk::cyclepkg::units::Unit*>>(this,
+                                                                              snakehead::list<::snk::cyclepkg::units::Unit*>());
+    snakehead::shadow::safe_point();
 }
 
 // L10: def add(self, u: Unit) -> None:
 SNK_SMALL void World::add(::snk::cyclepkg::units::Unit* u)
 {
-    this->units.append(u);
+    units.append(u);
 }
 
 // L13: def spawn(self, name: str) -> Unit:
-SNK_SMALL ::snk::cyclepkg::units::Unit* World::spawn(str name)
+SNK_SMALL ::snk::cyclepkg::units::Unit* World::spawn(snakehead::str name)
 {
-    SNK_DEF("spawn", 13, ::snk::cyclepkg::units::Unit*);
-
-    ::snk::cyclepkg::units::Unit* u = py::init(py::make<::snk::cyclepkg::units::Unit>(), name);
-            SNK_ROOTS(u);
-    u->place(this);  SNK_CHECK_GC(15);
+    static constexpr snakehead::Function fn_{"spawn", "cyclepkg/world.py", 13};
+    SNK_FRAME(::snk::cyclepkg::units::Unit*);
+    SNK_ENTER();
+    ::snk::cyclepkg::units::Unit* u = snakehead::init(snakehead::make<::snk::cyclepkg::units::Unit>(),
+                                                      name);
+    SNK_ROOTS(depth_.context(), ::snk::cyclepkg::units::Unit*);
+    snakehead::shadow::root<0>(snk_roots_, u);
+    u->place(this);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     return u;
 }
 
 // L18: def names(self) -> str:
-str World::names()
+snakehead::str World::names()
 {
-    SNK_DEF("names", 18, str);
-
+    static constexpr snakehead::Function fn_{"names", "cyclepkg/world.py", 18};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L19: return ", ".join(u.name for u in self.units)
-    list<str> comp;  SNK_ROOTS(this, comp, (::snk::cyclepkg::units::Unit*) u);
-    for (::snk::cyclepkg::units::Unit* u : this->units) {  SNK_KEEP(u); SNK_GC_POLL(19);
-        comp.append(u->name);
+    snakehead::list<snakehead::str> snk_h_comp_19_24;
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::str>,
+              ::snk::cyclepkg::units::Unit*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_19_24);
+    for (::snk::cyclepkg::units::Unit* snk_h_v_u_19_24 : units) {
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_u_19_24);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(19);
+        snk_h_comp_19_24.append(snk_h_v_u_19_24->name);
     }
-    return str(", ").join(comp);
+    return snakehead::str(", ").join(snk_h_comp_19_24);
 }
+
+void World::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->units);
+}
+
+const snakehead::GcType World::gc_type{sizeof(World), &snakehead::trace_object<World>, nullptr,
+                                       false, 0, &World::descriptor};
+const snakehead::Descriptor World::descriptor{"cyclepkg.world.World", nullptr, &World::gc_type,
+                                              "cyclepkg.world",
+                                              snakehead::type_id("cyclepkg.world", "World"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<World>};
 
 // cyclepkg/world.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    ::snk::cyclepkg::units::snk_h_init();  SNK_CHECK(2);
+    static constexpr snakehead::Function fn_{"<module>", "cyclepkg/world.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::cyclepkg::units::snk_h_init();
+    SNK_CHECK(2);
 }
 
-// The module's initialisation (cyclepkg/world.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (cyclepkg/world.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void World::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->units);
-}
-
-const py::GcType World::gc_type{sizeof(World), &py::trace_object<World>, nullptr, false, 0,
-        &World::descriptor};
-const py::Descriptor World::descriptor{"cyclepkg.world.World", nullptr, &World::gc_type,
-        "cyclepkg.world", py::type_id("cyclepkg.world", "World"), py::Kind::Class, 0,
-        py::object_offset_of<World>};
 
 }  // namespace snk::cyclepkg::world

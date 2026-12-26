@@ -1,25 +1,26 @@
 snakehead-sourcemap 1
 file decorators_none_result.cppm decorators_none_result.py
 file decorators_none_result.impl.cpp decorators_none_result.py
-26 24 @q
-30 26 if s == "x":
-32 27 raise ValueError(s)
-34 28 print(s)
-f 27 35 24 say
-42 24 @q
-47 8 try:
-48 9 r = f(*args, **kwargs)
-l 48 50
-51 11 print("failed")
-52 12 r = f(*args, **kwargs)
-l 51 54
-55 13 for _ in range(2):
-57 14 out = r
-59 15 print(out)
-63 16 while r is not None:
-66 18 print(r)
-f 43 68 24 wrapper
-71 31 say("a")
-76 32 say("b")
-f 72 77 1 <module>
-81 31 say("a")
+20 24 @q
+25 26 if s == "x":
+27 27 raise ValueError(s)
+29 28 print(s)
+f 21 31 24 say
+38 24 @q
+46 8 try:
+49 9 r = f(*args, **kwargs)
+l 47 52
+55 11 print("failed")
+57 12 r = f(*args, **kwargs)
+l 53 60
+62 8 try:
+63 13 for _ in range(2):
+66 14 out = r
+68 15 print(out)
+72 16 while r is not None:
+76 18 print(r)
+f 39 79 24 wrapper
+82 31 say("a")
+90 32 say("b")
+f 83 92 1 <module>
+95 31 say("a")

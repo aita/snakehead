@@ -1,5 +1,0 @@
-$ (no option)
-exit 0
-
-$ --pedantic
-exit 0

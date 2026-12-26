@@ -11,28 +11,21 @@ export module for_concat;
 
 import snakehead;
 
-namespace snk::for_concat {
-
-namespace py = snakehead;
-using py::Int, py::Object;
-
-}  // namespace snk::for_concat
-
 export namespace snk::for_concat {
 
 // L1: class Box:
-struct Box : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L2: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L5: def next(self) -> Box:
     SNK_SMALL Box* next();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L9: def main() -> None:

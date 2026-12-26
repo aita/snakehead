@@ -3,4 +3,4 @@ module struct_ (../../stdlib/struct.py)
 imports 
 class error(Exception): heap
 def $init() -> None: noalloc
-cpp-interface 5bc4161633be28906d4245a6a0c9e0e2
+cpp-interface 7a12ed449971031da009a5427026b191

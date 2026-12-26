@@ -21,14 +21,11 @@ import collections;
 
 namespace snk::std_collections {
 
-namespace py = snakehead;
-using py::Int, py::Iterator, py::Object, py::Optional, py::dict, py::list, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -40,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -53,77 +50,77 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::std_collections {
 
 // L9: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
-    py::member<::snk::collections::deque<Node*>> kids{};
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+    snakehead::member<::snk::collections::deque<Node*>> kids{};
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // L10: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L14: def __repr__(self) -> str:
-    str repr_();
+    snakehead::str repr_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline ::snk::collections::deque<str>* HISTORY{};
-inline str w{};
+inline ::snk::collections::deque<snakehead::str>* HISTORY{};
+inline snakehead::str w{};
 inline bool snk_h_set_w{};
 inline Node* n{};
-inline ::snk::collections::deque<Optional<Int>>* opt{};
+inline ::snk::collections::deque<std::variant<snakehead::Int, std::monostate>>* opt{};
 inline ::snk::collections::deque<double>* fl{};
-inline ::snk::collections::OrderedDict<str, ::snk::collections::Counter<str>*>* inv{};
-inline ::snk::collections::defaultdict<str, ::snk::collections::deque<str>*>* idx{};
-inline str a{};
-inline str b{};
+inline ::snk::collections::OrderedDict<snakehead::str, ::snk::collections::Counter<snakehead::str>*>* inv{};
+inline ::snk::collections::defaultdict<snakehead::str, ::snk::collections::deque<snakehead::str>*>* idx{};
+inline snakehead::str a{};
+inline snakehead::str b{};
 inline bool snk_h_set_a{};
 inline bool snk_h_set_b{};
-inline Iterator<Int>* gen{};
+inline snakehead::Iterator<snakehead::Int>* gen{};
 
 // L18: def bfs(g: dict[str, list[str]], start: str) -> list[str]:
-list<str> bfs(dict<str, list<str>> g, str start);
+snakehead::list<snakehead::str> bfs(snakehead::dict<snakehead::str,
+                                    snakehead::list<snakehead::str>> g, snakehead::str start);
 
 // L32: def total(q: deque[int]) -> int:
-Int total(::snk::collections::deque<Int>* q);
+snakehead::Int total(::snk::collections::deque<snakehead::Int>* q);
 
 // L36: def drain(q: deque[tuple[int, str]]) -> None:
-void drain(::snk::collections::deque<std::pair<Int, str>>* q);
+void drain(::snk::collections::deque<std::pair<snakehead::Int, snakehead::str>>* q);
 
 // L45: def remember(s: str) -> None:
-SNK_SMALL void remember(str s);
+SNK_SMALL void remember(snakehead::str s);
 
 // L66: lambda:
 struct lambda_closure_0 {
-    ::snk::collections::deque<str>* operator()();
+    ::snk::collections::deque<snakehead::str>* operator()();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, HISTORY);
-    py::trace(tracer, w);
-    py::trace(tracer, n);
-    py::trace(tracer, opt);
-    py::trace(tracer, fl);
-    py::trace(tracer, inv);
-    py::trace(tracer, idx);
-    py::trace(tracer, a);
-    py::trace(tracer, b);
-    py::trace(tracer, gen);
+    snakehead::trace(snk_h_tracer, HISTORY);
+    snakehead::trace(snk_h_tracer, w);
+    snakehead::trace(snk_h_tracer, n);
+    snakehead::trace(snk_h_tracer, opt);
+    snakehead::trace(snk_h_tracer, fl);
+    snakehead::trace(snk_h_tracer, inv);
+    snakehead::trace(snk_h_tracer, idx);
+    snakehead::trace(snk_h_tracer, a);
+    snakehead::trace(snk_h_tracer, b);
+    snakehead::trace(snk_h_tracer, gen);
 }
 
 // std_collections.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_collections.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_collections.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L4: from collections import Counter

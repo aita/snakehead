@@ -1,0 +1,18 @@
+snakehead-interface 1
+module snakehead_glob (../../stdlib/snakehead_glob.py)
+imports os os.path
+class Piece: heap
+  field kind: int
+  field chars: str
+  field ranges: list[tuple[str, str]]
+  def __init__(kind: int, chars: str, ranges: list[tuple[str, str]]) -> None: noalloc; escapes kind, chars, ranges
+  def takes(c: str) -> bool: noalloc
+def _set(stuff: str) -> Piece: may raise IndexError, KeyError, ValueError; may allocate; escapes stuff
+class Pattern: heap
+  field _sep: str
+  field _fold: bool
+  field _pieces: list[Piece]
+  def __init__(pattern: str, fold: bool, sep: str) -> None: may raise IndexError, KeyError, ValueError; may allocate; escapes pattern, fold, sep
+  def matches(name: str) -> bool: may raise IndexError; may allocate
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+cpp-interface 7f30e3530c84ed6d6601aac1ddf4a46d

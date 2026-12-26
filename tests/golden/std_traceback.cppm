@@ -22,15 +22,11 @@ import snakehead;
 
 namespace snk::std_traceback {
 
-namespace py = snakehead;
-using py::BaseException, py::Exception, py::Int, py::KeyError, py::Object, py::dict, py::list,
-        py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -42,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -54,55 +50,61 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_traceback {
 
-list<Int> lines(py::Traceback* tb);
+snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb);
+
+}  // namespace snk::std_traceback
+
+export namespace snk::std_traceback {
 
 // L10: class Tagged(Exception):
-struct Tagged : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Tagged : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L11: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L15: def __str__(self) -> str:
-    SNK_SMALL str str_();
+    SNK_SMALL snakehead::str str_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L59: class Watch:
-struct Watch : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Watch : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L60: def __enter__(self) -> "Watch":
     SNK_SMALL Watch* enter_();
 
-    // L63: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, tb:
-    //         TracebackType | None) -> bool:
-    SNK_SMALL bool exit_(const py::Descriptor*, BaseException*, py::Traceback* tb);
+    // L63: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
+    SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                         snakehead::Traceback* tb);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L19: def lines(tb: TracebackType | None) -> list[int]:
-list<Int> lines(py::Traceback* tb);
+snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb);
 
 // L27: def lookup(d: dict[str, int], k: str) -> int:
-SNK_SMALL Int lookup(dict<str, Int> d, str k);
+SNK_SMALL snakehead::Int lookup(snakehead::dict<snakehead::str, snakehead::Int> d,
+                                snakehead::str k);
 
 // L31: def through(d: dict[str, int], k: str) -> int:
-SNK_SMALL Int through(dict<str, Int> d, str k);
+SNK_SMALL snakehead::Int through(snakehead::dict<snakehead::str, snakehead::Int> d,
+                                 snakehead::str k);
 
 // L36: def reraise() -> None:
 void reraise();
 
 // L43: def raise_again(e: KeyError) -> None:
-void raise_again(KeyError* e);
+void raise_again(snakehead::KeyError* e);
 
 // L47: def no_paths(parts: list[str]) -> list[str]:
-list<str> no_paths(list<str> parts);
+snakehead::list<snakehead::str> no_paths(snakehead::list<snakehead::str> parts);
 
 // L69: def main() -> None:
 void main();
@@ -110,8 +112,7 @@ void main();
 // std_traceback.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_traceback.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_traceback.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L69: def main() -> None:

@@ -16,12 +16,6 @@ export module pkgcycle;
 
 import snakehead;
 
-namespace snk::pkgcycle {
-
-namespace py = snakehead;
-
-}  // namespace snk::pkgcycle
-
 export namespace snk::pkgcycle {
 
 // L9: def main() -> None:
@@ -30,8 +24,7 @@ SNK_SMALL void main();
 // pkgcycle.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (pkgcycle.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (pkgcycle.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L9: def main() -> None:

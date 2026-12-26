@@ -1,29 +1,30 @@
 snakehead-sourcemap 1
 file jobs_collect.cppm jobs_collect.py
 0 29 main()
-28 6 class N:
+20 6 class N:
 file jobs_collect.impl.cpp jobs_collect.py
 0 29 main()
-27 7 def __init__(self, v: int) -> None:
-31 8 self.v = v
-33 9 self.name = f"n{v}"
-f 28 35 7 __init__
-38 12 def work(n: int) -> int:
-45 13 t = 0
-49 14 for i in range(n):
-62 15 t += len([i, i + 1, i + 2])
-65 16 t += N(i).v % 2
-74 15 t += len([i, i + 1, i + 2])
-76 16 t += N(i).v % 2
-82 17 return t
-f 39 83 12 work
-86 20 def main() -> None:
-90 21 keep = [N(i) for i in range(200)]
-104 22 with InterpreterPoolExecutor(2) as ex:
-108 23 fs = [ex.submit(work, 20000) for _ in range(3)]
-117 24 rs = [f.result() for f in fs]
-l 107 125
-126 22 with InterpreterPoolExecutor(2) as ex:
-l 126 127
-129 25 print(rs, sum(k.v for k in keep), keep[7].name, all(k.name == f"n{k.v}" for k in keep))
-f 87 148 20 main
+21 7 def __init__(self, v: int) -> None:
+26 8 self.v = v
+30 9 self.name = f"n{v}"
+f 22 35 7 __init__
+51 12 def work(n: int) -> int:
+60 13 t = 0
+65 14 for i in range(n):
+88 15 t += len([i, i + 1, i + 2])
+91 16 t += N(i).v % 2
+100 14 for i in range(n):
+104 15 t += len([i, i + 1, i + 2])
+107 16 t += N(i).v % 2
+114 17 return t
+f 52 115 12 work
+118 20 def main() -> None:
+123 21 keep = [N(i) for i in range(200)]
+147 22 with InterpreterPoolExecutor(2) as ex:
+158 23 fs = [ex.submit(work, 20000) for _ in range(3)]
+174 24 rs = [f.result() for f in fs]
+l 154 188
+190 22 with InterpreterPoolExecutor(2) as ex:
+l 189 191
+196 25 print(rs, sum(k.v for k in keep), keep[7].name, all(k.name == f"n{k.v}" for k in keep))
+f 119 234 20 main

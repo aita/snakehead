@@ -21,14 +21,11 @@ import io;
 
 namespace snk::io_text {
 
-namespace py = snakehead;
-using py::BaseException, py::Int, py::bytes, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -40,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,16 +49,16 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::io_text {
 
-inline str PATH{};
+inline snakehead::str PATH{};
 
 // L11: def fails(what: str, e: BaseException) -> None:
-void fails(str what, BaseException* e);
+SNK_SMALL void fails(snakehead::str what, snakehead::BaseException* e);
 
 // L15: def put(data: bytes) -> None:
-void put(bytes data);
+void put(snakehead::bytes data);
 
 // L20: def got() -> bytes:
-bytes got();
+snakehead::bytes got();
 
 // L25: def writing() -> None:
 void writing();
@@ -79,29 +76,27 @@ void positions();
 void memory();
 
 // L236: def count(f: TextIO) -> int:
-Int count(::snk::io::TextIOBase* f);
+snakehead::Int count(::snk::io::TextIOBase* f);
 
 // L240: def shout(f: IO[str], text: str) -> None:
-SNK_SMALL void shout(::snk::io::TextIOBase* f, str text);
+SNK_SMALL void shout(::snk::io::TextIOBase* f, snakehead::str text);
 
 // L244: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, PATH);
+    snakehead::trace(snk_h_tracer, PATH);
 }
 
 // io_text.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_text.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (io_text.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """Text files: encodings, error handlers, line ends, positions, and what they raise."""
-//         import io import os import sys from typing import IO
+// L1: """Text files: encodings, error handlers, line ends, positions, and what they raise.""" import io import os import sys from typing import IO
 void snk_h_start();
 
 }  // namespace snk::io_text

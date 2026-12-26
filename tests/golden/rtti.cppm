@@ -20,19 +20,13 @@ export module rtti;
 
 import snakehead;
 
-namespace snk::rtti {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::str;
-
-}  // namespace snk::rtti
-
 export namespace snk::rtti {
 
 // L54: class Color(Enum):
 enum class Color { RED, GREEN };
-inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "Color"), py::Kind::Enum};
+inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+                                                   snakehead::type_id("__main__", "Color"),
+                                                   snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -45,14 +39,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline Int enum_value_(Color c)
+inline snakehead::Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, Int value)
+inline int enum_index_(Color, snakehead::Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -62,15 +56,15 @@ inline int enum_index_(Color, Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
 {
     static std::string message;
-    message = py::to_text(value) + " is not a valid Color";
+    message = snakehead::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const str& name)
+inline int enum_name_index_(Color, const snakehead::str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -82,31 +76,31 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 // L11: class Shape:
-struct Shape : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
 
     // L12: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L15: def area(self) -> float:
     virtual double area();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L19: class Circle(Shape):
 struct Circle : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double r{};
 
     // L20: def __init__(self, r: float) -> None:
@@ -115,13 +109,13 @@ struct Circle : Shape {
     // L24: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L28: class Square(Shape):
 struct Square : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double side{};
 
     // L29: def __init__(self, side: float) -> None:
@@ -130,109 +124,109 @@ struct Square : Shape {
     // L33: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L37: class Cube(Square):
 struct Cube : Square {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int depth{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int depth{};
 
     // L38: def __init__(self, side: float, depth: int) -> None:
-    SNK_SMALL void init_(double side, Int depth);
+    SNK_SMALL void init_(double side, snakehead::Int depth);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L43: class Holder:
-struct Holder : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Shape> item{};
+struct Holder : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Shape> item{};
 
     // L44: def __init__(self, item: Shape | None) -> None:
     SNK_SMALL void init_(Shape* item);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L48: @dataclass(frozen=True)
 // L49: class Point:
 struct Point {
-    static const py::Descriptor descriptor;
-    Int x;
-    Int y;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int x;
+    snakehead::Int y;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L59: class Movie(TypedDict):
-struct Movie : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str title{};
-    py::KeyOrder<1> keys_;
+struct Movie : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str title{};
+    snakehead::KeyOrder<1> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Movie(py::KeyOrder<1> snk_h_keys, str title);
+    Movie(snakehead::KeyOrder<1> snk_h_keys, snakehead::str title);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L63: @dataclass
 // L64: class Unit:
-struct Unit : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Unit : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t LIMIT = 3;
-    str name{};
+    snakehead::str name{};
 
     // (the __init__ @dataclass generates)
-    void init_(str name);
+    void init_(snakehead::str name);
 
     // (the __repr__ @dataclass generates)
-    virtual str repr_() const;
+    virtual snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Unit* snk_h_other) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L69: @dataclass
 // L70: class Tank(Unit):
 struct Tank : Unit {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int armor{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int armor{};
 
     // (the __init__ @dataclass generates)
-    void init_(str name, Int armor = 5);
+    void init_(snakehead::str name, snakehead::Int armor = 5);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const override;
+    snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Unit* snk_h_other_) const override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L74: def structural() -> None:
 void structural();
 
 // L85: def describe(s: Shape) -> str:
-SNK_SMALL str describe(Shape* s);
+SNK_SMALL snakehead::str describe(Shape* s);
 
 // L96: def exact(s: Shape) -> str:
-SNK_SMALL str exact(Shape* s);
+SNK_SMALL snakehead::str exact(Shape* s);
 
 // L107: def either(s: Shape | None) -> str:
-SNK_SMALL str either(Shape* s);
+SNK_SMALL snakehead::str either(Shape* s);
 
 // L118: def held(h: Holder) -> float:
 SNK_SMALL double held(Holder* h);

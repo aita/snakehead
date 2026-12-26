@@ -2,4 +2,4 @@ snakehead-interface 1
 module snakehead_pattern (../../stdlib/snakehead_pattern.py)
 imports 
 def $init() -> None: noalloc
-cpp-interface e2cf5bc7fc0e06312e62b58fc5945447
+cpp-interface 782cc16cf29c0f142b838d0b26811e00

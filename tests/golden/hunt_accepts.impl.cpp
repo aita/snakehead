@@ -23,17 +23,20 @@ import snakehead;
 
 namespace snk::hunt_accepts {
 
-namespace py = snakehead;
-using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::none, py::str;
-using py::operator*;
-
-constexpr const char* snk_file_ = "hunt_accepts.py";
-
 // L12: def area(self) -> float:
 double Shape::area()
 {
     return 0.0;
 }
+
+void Shape::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
+                                       &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Shape"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Shape>};
 
 // L17: def area(self) -> float:
 SNK_SMALL double Square::area()
@@ -41,219 +44,373 @@ SNK_SMALL double Square::area()
     return 4.0;
 }
 
+void Square::trace_fields(snakehead::Tracer& t) const
+{
+    Shape::trace_fields(t);
+}
+
+const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
+                                        &Square::descriptor};
+const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
+                                               "__main__", snakehead::type_id("__main__", "Square"),
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<Square>, 1,
+                                               snakehead::ancestors<Shape>};
+
 // L22: def area(self) -> float:
 SNK_SMALL double Circle::area()
 {
     return 3.0;
 }
 
+void Circle::trace_fields(snakehead::Tracer& t) const
+{
+    Shape::trace_fields(t);
+}
+
+const snakehead::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
+                                        &Circle::descriptor};
+const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
+                                               "__main__", snakehead::type_id("__main__", "Circle"),
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<Circle>, 1,
+                                               snakehead::ancestors<Shape>};
+
 // L26: def scaled(k: int = 3) -> int:
-SNK_SMALL Int scaled(Int k)
+SNK_SMALL snakehead::Int scaled(snakehead::Int k)
 {
     return k * 2;
 }
 
 // L30: def add(a: int, b: int = 10) -> int:
-SNK_SMALL Int add(Int a, Int b)
+SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b)
 {
     return a + b;
 }
 
 // L38: def bump(x: int | None) -> int | None:
-SNK_SMALL Optional<Int> bump(Optional<Int> x)
+SNK_SMALL std::variant<snakehead::Int, std::monostate> bump(std::variant<snakehead::Int,
+                                                            std::monostate> x)
 {
-    if (x == none) {
-        return Optional<Int>{py::nothing};
+    if (x.index() == 1) {
+        return std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
     }
-    return Optional<Int>{py::some, *x + 1};
+    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                                                        *std::get_if<0>(&x) + 1};
 }
 
 // L49: def parse(s: str) -> int:
-Int parse(str s)
+snakehead::Int parse(snakehead::str s)
 {
-    SNK_DEF("parse", 49, Int);
-
-    Int result = 0;
+    static constexpr snakehead::Function fn_{"parse", "hunt_accepts.py", 49};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int result = 0;
     bool returning = false;
-    Int v;  SNK_ROOTS(s, result, v, (Int) tmp_1);
-    SNK_TRY {
-        // L51: v = int(s)
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
-        v = tmp_1;  SNK_KEEP(v);
-    } SNK_EXCEPT(ValueError) {
-        result = -1;  SNK_KEEP(result);
-        returning = true;
-    } SNK_ELSE {
-        result = v;  SNK_KEEP(result);
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(s); py::expect_none_left();
+    snakehead::Int v;
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::root<1>(snk_roots_, result);
+    snakehead::shadow::root<2>(snk_roots_, v);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L51: v = int(s)
+            snakehead::Int tmp_1 = snakehead::parse_int(s);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, s);
+            SNK_CHECK(51);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, v = tmp_1);
+        },
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+            snakehead::shadow::root<1>(snk_roots_, result = -1);
+            returning = true;
+        }),
+        snakehead::otherwise([&] {
+            snakehead::shadow::root<1>(snk_roots_, result = v);
+            returning = true;
+        }));
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::expect_none_left();
     if (returning)
-        return result;  SNK_GC();
-    py::unreachable();  SNK_GC();
+        return result;
+    snakehead::shadow::safe_point();
+    snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
-Int get_closure_3::operator()(Int i)
+snakehead::Int get_closure_3::operator()(snakehead::Int i)
 {
     return i;
 }
 
-Int lambda_closure_4::operator()()
-{
-    SNK_DEF("<lambda>", 63, Int);  SNK_ROOTS((Int) result_1);
+void get_closure_3::trace_fields(snakehead::Tracer&) const {}
 
-    // L63: get
-    Int result_1 = snk_h_shorter_fn_63_18(get_i_default);  SNK_KEEP(result_1); SNK_CHECK_GC(63);
+snakehead::Int lambda_closure_4::operator()()
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "hunt_accepts.py", 63};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L63: get)
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int result_1 = snk_h_shorter_fn_63_18(get_i_default);
+    snakehead::shadow::root<0>(snk_roots_, result_1);
+    SNK_CHECK(63);
+    snakehead::shadow::safe_point();
     return result_1;
 }
 
-// L58: def makers() -> list[Callable[[], int]]:
-list<fn<Int()>> makers()
+void lambda_closure_4::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF("makers", 58, list<fn<Int()>>);
+    snakehead::trace(t, this->snk_h_shorter_fn_63_18);
+    snakehead::trace(t, this->get_i_default);
+}
 
-    list<fn<Int()>> fs;
-    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(fs); SNK_POLL(60);
-        const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-        for (; i < i_end_1; i++) {  SNK_GC_WITH(fs);
+// L58: def makers() -> list[Callable[[], int]]:
+snakehead::list<snakehead::fn<snakehead::Int()>> makers()
+{
+    static constexpr snakehead::Function fn_{"makers", "hunt_accepts.py", 58};
+    SNK_FRAME(snakehead::list<snakehead::fn<snakehead::Int()>>);
+    SNK_ENTER();
+    snakehead::list<snakehead::fn<snakehead::Int()>> fs;
+    for (std::int64_t i = 0; i < 3; ) {
+        snakehead::shadow::safe_point_with(fs);
+        SNK_SAFEPOINT(60);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
+        for (; i < i_end_1; i++) {
+            snakehead::shadow::safe_point_with(fs);
             std::int64_t get_i_default = i;
-            fn<Int(Int)> get = get_closure_3{};
+            snakehead::fn<snakehead::Int(snakehead::Int)> get = get_closure_3{};
             // L63: fs.append(get)
-            fn<Int(Int)> shorter_fn = get;
-            fn<Int()> shorter_value = lambda_closure_4{shorter_fn, get_i_default};
-            fs.append(shorter_value);  SNK_CHECK(63);
+            snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_shorter_fn_63_18 = get;
+            snakehead::fn<snakehead::Int()> snk_h_shorter_value_63_18 = lambda_closure_4{snk_h_shorter_fn_63_18,
+                                                                                         get_i_default};
+            fs.append(snk_h_shorter_value_63_18);
+            SNK_CHECK(63);
         }
     }
     return fs;
 }
 
-Int lambda_closure_0::operator()()
+snakehead::Int lambda_closure_0::operator()()
 {
-    SNK_DEF_LEAF("<lambda>", 70, Int);
-
-    // L70: n * 10
-    SNK_REQUIRE(py::var_is_set(hunt_accepts::snk_h_set_n, py::FaultKind::NameError,
-            "name 'n' is not defined"), 70);
-    return hunt_accepts::n * 10;
+    static constexpr snakehead::Function fn_{"<lambda>", "hunt_accepts.py", 70};
+    SNK_FRAME(snakehead::Int);
+    // L70: n * 10)
+    SNK_REQUIRE(snakehead::var_is_set(::snk::hunt_accepts::snk_h_set_n, snakehead::FaultKind::NameError, "name 'n' is not defined"),
+                70);
+    return ::snk::hunt_accepts::n * 10;
 }
 
-Int lambda_closure_1::operator()()
-{
-    SNK_DEF("<lambda>", 80, Int);  SNK_ROOTS((Int) result_1);
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
+snakehead::Int lambda_closure_1::operator()()
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "hunt_accepts.py", 80};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L80: scaled
-    Int result_1 = snk_h_shorter_fn_80_23(Int(3));  SNK_KEEP(result_1); SNK_CHECK_GC(80);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int result_1 = snk_h_shorter_fn_80_23(snakehead::Int(3));
+    snakehead::shadow::root<0>(snk_roots_, result_1);
+    SNK_CHECK(80);
+    snakehead::shadow::safe_point();
     return result_1;
 }
 
-Int lambda_closure_2::operator()(Int shorter_arg0)
+void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF("<lambda>", 81, Int);  SNK_ROOTS(shorter_arg0);
+    snakehead::trace(t, this->snk_h_shorter_fn_80_23);
+}
 
-    return snk_h_shorter_fn_81_26(shorter_arg0, Int(10));
+snakehead::Int lambda_closure_2::operator()(snakehead::Int snk_h_shorter_arg0)
+{
+    static constexpr snakehead::Function fn_{"<lambda>", "hunt_accepts.py", 81};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(snk_h_shorter_arg0));
+    snakehead::shadow::root<0>(snk_roots_, snk_h_shorter_arg0);
+    return snk_h_shorter_fn_81_26(snk_h_shorter_arg0, snakehead::Int(10));
+}
+
+void lambda_closure_2::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->snk_h_shorter_fn_81_26);
 }
 
 // hunt_accepts.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<double>) comp, (py::shadow::ErasedWide) held, (Shape*) s, (Int) result_1,
-            (Int) result_2, (list<Int>) comp_2, (list<fn<Int()>>) makers_1, (fn<Int()>) f,
-            (list<Int>) comp_3, (py::shadow::ErasedWide) held_2, (fn<Int()>) f_2, (Int) tmp_1,
-            (Int) parse_1);
-
-    hunt_accepts::late = py::stored_global<list<fn<Int()>>>(list<fn<Int()>>());  SNK_GC();
-    for (std::int64_t n_value = 0; n_value < 3; n_value++) {  SNK_GC();
-        hunt_accepts::n = py::stored_global<Int>(n_value);
-        hunt_accepts::snk_h_set_n = true;
-        hunt_accepts::late.append(lambda_closure_0{});  SNK_CHECK(70);
+    static constexpr snakehead::Function fn_{"<module>", "hunt_accepts.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::shadow::ErasedWide, Shape*,
+              snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::fn<snakehead::Int()>>, snakehead::fn<snakehead::Int()>,
+              snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
+              snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int);
+    ::snk::hunt_accepts::late = snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::Int()>>>(snakehead::list<snakehead::fn<snakehead::Int()>>());
+    snakehead::shadow::safe_point();
+    for (std::int64_t n_value = 0; n_value < 3; n_value++) {
+        snakehead::shadow::safe_point();
+        ::snk::hunt_accepts::n = snakehead::stored_global<snakehead::Int>(n_value);
+        ::snk::hunt_accepts::snk_h_set_n = true;
+        ::snk::hunt_accepts::late.append(lambda_closure_0{});
+        SNK_CHECK(70);
     }
-
-    hunt_accepts::shapes = py::stored_global<list<Shape*>>(
-            list<Shape*>{py::make<Square>(), py::make<Circle>(), py::make<Square>()});
+    ::snk::hunt_accepts::shapes = snakehead::stored_global<snakehead::list<Shape*>>(snakehead::list<Shape*>{snakehead::make<Square>(),
+                                                                                                            snakehead::make<Circle>(),
+                                                                                                            snakehead::make<Square>()});
     // L73: print([s.area() for s in shapes])
-    list<double> comp;  SNK_KEEP(comp);
+    snakehead::list<double> snk_h_comp_73_6;
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_73_6);
     {
-        auto&& held = hunt_accepts::shapes;  SNK_KEEP(held);
-        for (Shape* s : held) {  SNK_KEEP(s); SNK_GC_POLL(73);
-            double area_1 = s->area();
-            comp.append(area_1);
+        auto&& snk_held_1 = ::snk::hunt_accepts::shapes;
+        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        for (Shape* snk_h_v_s_73_6 : snk_held_1) {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_s_73_6);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(73);
+            // L73: [s.area() for s in shapes])
+            double area_1 = snk_h_v_s_73_6->area();
+            snk_h_comp_73_6.append(area_1);
         }
     }
-    py::print(comp);  SNK_GC();
-    hunt_accepts::maybe = py::stored_global<list<Shape*>>(
-            list<Shape*>{py::make<Square>(), nullptr, py::make<Circle>()});
-    py::print(py::len(hunt_accepts::maybe), hunt_accepts::maybe.unchecked(1) == none);  SNK_GC();
-    hunt_accepts::none_first = py::stored_global<list<Square*>>(
-            list<Square*>{nullptr, py::make<Square>()});
-    py::print(py::len(hunt_accepts::none_first), hunt_accepts::none_first.unchecked(0) == none);
-            SNK_GC();
-    hunt_accepts::mixed = py::stored_global<list<double>>(list<double>{1.0, 2.5, 3.0});
-    py::print(py::list_fsum(hunt_accepts::mixed, 0.0), hunt_accepts::mixed.unchecked(1));  SNK_GC();
+    snakehead::print(snk_h_comp_73_6);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_73_6);
+    snakehead::shadow::safe_point();
+    ::snk::hunt_accepts::maybe = snakehead::stored_global<snakehead::list<Shape*>>(snakehead::list<Shape*>{snakehead::make<Square>(),
+                                                                                                           nullptr,
+                                                                                                           snakehead::make<Circle>()});
+    snakehead::print(snakehead::len(::snk::hunt_accepts::maybe),
+                     ::snk::hunt_accepts::maybe.unchecked(1) == nullptr);
+    snakehead::shadow::safe_point();
+    ::snk::hunt_accepts::none_first = snakehead::stored_global<snakehead::list<Square*>>(snakehead::list<Square*>{nullptr,
+                                                                                                                  snakehead::make<Square>()});
+    snakehead::print(snakehead::len(::snk::hunt_accepts::none_first),
+                     ::snk::hunt_accepts::none_first.unchecked(0) == nullptr);
+    snakehead::shadow::safe_point();
+    ::snk::hunt_accepts::mixed = snakehead::stored_global<snakehead::list<double>>(snakehead::list<double>{1.0,
+                                                                                                           2.5,
+                                                                                                           3.0});
+    snakehead::print(snakehead::list_fsum(::snk::hunt_accepts::mixed, 0.0),
+                     ::snk::hunt_accepts::mixed.unchecked(1));
+    snakehead::shadow::safe_point();
     // L80: g: Callable[[], int] = scaled
-    fn<Int(Int)> shorter_fn = hunt_accepts::scaled;
-    fn<Int()> shorter_value = lambda_closure_1{shorter_fn};
-    hunt_accepts::g = py::stored_global<fn<Int()>>(shorter_value);
+    snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_shorter_fn_80_23 = ::snk::hunt_accepts::scaled;
+    snakehead::fn<snakehead::Int()> snk_h_shorter_value_80_23 = lambda_closure_1{snk_h_shorter_fn_80_23};
+    ::snk::hunt_accepts::g = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(snk_h_shorter_value_80_23);
     // L81: h: Callable[[int], int] = add
-    fn<Int(Int, Int)> shorter_fn_2 = hunt_accepts::add;
-    fn<Int(Int)> shorter_value_2 = lambda_closure_2{shorter_fn_2};
-    hunt_accepts::h = py::stored_global<fn<Int(Int)>>(shorter_value_2);  SNK_DROP(comp);
+    snakehead::fn<snakehead::Int(snakehead::Int,
+                                 snakehead::Int)> snk_h_shorter_fn_81_26 = ::snk::hunt_accepts::add;
+    snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_shorter_value_81_26 = lambda_closure_2{snk_h_shorter_fn_81_26};
+    ::snk::hunt_accepts::h = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(snk_h_shorter_value_81_26);
+    snakehead::shadow::unroot<0>(snk_roots_);
     // L82: print(g(), h(1), [f() for f in makers()])
-    Int result_1 = hunt_accepts::g();  SNK_KEEP(result_1); SNK_CHECK(82);
-    Int result_2 = hunt_accepts::h(Int(1));  SNK_KEEP(result_2); SNK_CHECK(82);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    list<fn<Int()>> makers_1 = hunt_accepts::makers();  SNK_KEEP(makers_1); SNK_CHECK(82);
-    for (fn<Int()> f : makers_1) {  SNK_KEEP(f); SNK_GC_POLL(82);
-        Int result_3 = f();  SNK_CHECK(82);
-        comp_2.append(result_3);
+    snakehead::Int result_1 = ::snk::hunt_accepts::g();
+    snakehead::shadow::root<3>(snk_roots_, result_1);
+    SNK_CHECK(82);
+    snakehead::Int result_2 = ::snk::hunt_accepts::h(snakehead::Int(1));
+    snakehead::shadow::root<4>(snk_roots_, result_2);
+    SNK_CHECK(82);
+    snakehead::list<snakehead::Int> snk_h_comp_82_17;
+    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_82_17);
+    // L82: [f() for f in makers()])
+    snakehead::list<snakehead::fn<snakehead::Int()>> makers_1 = ::snk::hunt_accepts::makers();
+    snakehead::shadow::root<6>(snk_roots_, makers_1);
+    SNK_CHECK(82);
+    for (snakehead::fn<snakehead::Int()> snk_h_v_f_82_17 : makers_1) {
+        snakehead::shadow::root<7>(snk_roots_, snk_h_v_f_82_17);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(82);
+        // L82: [f() for f in makers()])
+        snakehead::Int result_3 = snk_h_v_f_82_17();
+        SNK_CHECK(82);
+        snk_h_comp_82_17.append(result_3);
     }
-            SNK_DROP(makers_1);
-    py::print(result_1, result_2, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(82);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::print(result_1, result_2, snk_h_comp_82_17);
+    snakehead::shadow::root<3>(snk_roots_, result_1);
+    snakehead::shadow::root<4>(snk_roots_, result_2);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_82_17);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(82);
+    snakehead::shadow::safe_point();
     // L83: print([f() for f in late])
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    snakehead::list<snakehead::Int> snk_h_comp_83_6;
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_83_6);
     {
-        auto&& held_2 = hunt_accepts::late;  SNK_KEEP(held_2);
-        for (fn<Int()> f_2 : held_2) {  SNK_KEEP(f_2); SNK_GC_POLL(83);
-            Int result_4 = f_2();  SNK_CHECK(83);
-            comp_3.append(result_4);
+        auto&& snk_held_2 = ::snk::hunt_accepts::late;
+        snakehead::shadow::root<9>(snk_roots_, snk_held_2);
+        for (snakehead::fn<snakehead::Int()> snk_h_v_f_83_6 : snk_held_2) {
+            snakehead::shadow::root<10>(snk_roots_, snk_h_v_f_83_6);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(83);
+            // L83: [f() for f in late])
+            snakehead::Int result_4 = snk_h_v_f_83_6();
+            SNK_CHECK(83);
+            snk_h_comp_83_6.append(result_4);
         }
     }
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(83);
-    py::print(str(" ").join(str("abc").chars()),
-            str("-").join(str("xyz").slice(1, py::len("xyz")).chars()));  SNK_CHECK_GC(84);
-    hunt_accepts::c = py::len(py::sys::argv) > 5;
-    hunt_accepts::x = hunt_accepts::c ? 1.5 : 2.0;
-    hunt_accepts::y = !hunt_accepts::c ? 2.0 : 1.5;
-    py::print(hunt_accepts::x + 0.5, hunt_accepts::y + 0.5);  SNK_GC();
-    py::overload_member<1>(hunt_accepts::bump(Optional<Int>{py::nothing}), "bump", "NoneType",
-            "int|NoneType");  SNK_CHECK_GC(89);
+    snakehead::print(snk_h_comp_83_6);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_83_6);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(83);
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::str(" ").join(snakehead::str("abc").chars()),
+                     snakehead::str("-").join(snakehead::str("xyz").slice(1, snakehead::len("xyz")).chars()));
+    SNK_CHECK(84);
+    snakehead::shadow::safe_point();
+    ::snk::hunt_accepts::c = snakehead::len(snakehead::sys::argv) > 5;
+    ::snk::hunt_accepts::x = ::snk::hunt_accepts::c ? 1.5 : 2.0;
+    ::snk::hunt_accepts::y = !::snk::hunt_accepts::c ? 2.0 : 1.5;
+    snakehead::print(::snk::hunt_accepts::x + 0.5, ::snk::hunt_accepts::y + 0.5);
+    snakehead::shadow::safe_point();
+    snakehead::overload_member<1>(::snk::hunt_accepts::bump(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+                                  "bump", "NoneType", "int|NoneType");
+    SNK_CHECK(89);
+    snakehead::shadow::safe_point();
     // L90: print(bump(3))
-    Int tmp_1 = py::overload_member<0>(hunt_accepts::bump(Optional<Int>{py::some, 3}), "bump",
-            "int", "int|NoneType");  SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
-    py::print(tmp_1);  SNK_CHECK_GC(90);
+    snakehead::Int tmp_1 = snakehead::overload_member<0>(::snk::hunt_accepts::bump(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}),
+                                                         "bump", "int", "int|NoneType");
+    snakehead::shadow::root<11>(snk_roots_, tmp_1);
+    SNK_CHECK(90);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_1);
+    snakehead::shadow::root<11>(snk_roots_, tmp_1);
+    SNK_CHECK(90);
+    snakehead::shadow::safe_point();
     // L91: print(parse("3"), parse("x"))
-    Int parse_1 = hunt_accepts::parse("3");  SNK_KEEP(parse_1); SNK_CHECK(91);
-    Int parse_2 = hunt_accepts::parse("x");  SNK_CHECK(91);
-    py::print(parse_1, parse_2);  SNK_CHECK_GC(91);
-    py::print(true, true, false);  SNK_GC();
+    snakehead::Int parse_1 = ::snk::hunt_accepts::parse("3");
+    snakehead::shadow::root<12>(snk_roots_, parse_1);
+    SNK_CHECK(91);
+    snakehead::Int parse_2 = ::snk::hunt_accepts::parse("x");
+    SNK_CHECK(91);
+    snakehead::print(parse_1, parse_2);
+    snakehead::shadow::root<12>(snk_roots_, parse_1);
+    SNK_CHECK(91);
+    snakehead::shadow::safe_point();
+    snakehead::print(true, true, false);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (hunt_accepts.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (hunt_accepts.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -261,58 +418,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    hunt_accepts::snk_h_init();  SNK_CHECK(68);
-}
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Shape::trace_fields(py::Tracer&) const {}
-
-const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
-const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
-
-void Square::trace_fields(py::Tracer& t) const
-{
-    Shape::trace_fields(t);
-}
-
-const py::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
-        &Square::descriptor};
-const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
-        py::ancestors<Shape>};
-
-void Circle::trace_fields(py::Tracer& t) const
-{
-    Shape::trace_fields(t);
-}
-
-const py::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
-        &Circle::descriptor};
-const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
-        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
-        py::ancestors<Shape>};
-
-void get_closure_3::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_4::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->snk_h_shorter_fn_63_18);
-    py::trace(t, this->get_i_default);
-}
-
-void lambda_closure_0::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_1::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->snk_h_shorter_fn_80_23);
-}
-
-void lambda_closure_2::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->snk_h_shorter_fn_81_26);
+    ::snk::hunt_accepts::snk_h_init();
+    SNK_CHECK(68);
 }
 
 }  // namespace snk::hunt_accepts

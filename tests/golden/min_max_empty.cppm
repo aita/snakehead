@@ -12,55 +12,49 @@ export module min_max_empty;
 
 import snakehead;
 
-namespace snk::min_max_empty {
-
-namespace py = snakehead;
-using py::Int, py::str;
-
-}  // namespace snk::min_max_empty
-
 export namespace snk::min_max_empty {
 
 // L19: lambda x:
 struct lambda_closure_0 {
-    Int operator()(Int x);
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L21: lambda x:
 struct lambda_closure_1 {
-    str operator()(double x);
+    snakehead::str operator()(double x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L23: len
 struct lambda_closure_2 {
-    Int operator()(str snk_h_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L25: lambda x:
 struct lambda_closure_3 {
-    std::pair<str, Int> operator()(std::pair<Int, str> x);
+    std::pair<snakehead::str, snakehead::Int> operator()(std::pair<snakehead::Int,
+                                                         snakehead::str> x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L27: lambda x:
 struct lambda_closure_4 {
-    Int operator()(std::pair<Int, str> x);
+    snakehead::Int operator()(std::pair<snakehead::Int, snakehead::str> x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L29: lambda x:
 struct lambda_closure_5 {
-    Int operator()(Int x);
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L3: def main() -> None:
@@ -69,8 +63,7 @@ void main();
 // min_max_empty.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (min_max_empty.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (min_max_empty.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L34: main()

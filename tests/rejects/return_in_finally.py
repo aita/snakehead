@@ -1,4 +1,4 @@
-# error: 6:9: 'return' in a 'finally' block (a SyntaxWarning in CPython)
+# error: 6:9: return inside finally is not allowed
 def f(a: int) -> int:
     try:
         a += 1

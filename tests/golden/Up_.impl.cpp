@@ -13,11 +13,8 @@ import snakehead;
 
 namespace snk::Up_ {
 
-namespace py = snakehead;
-using py::Int;
-
 // L1: def thrice(x: int) -> int:
-SNK_SMALL Int thrice(Int x)
+SNK_SMALL snakehead::Int thrice(snakehead::Int x)
 {
     return x * 3;
 }

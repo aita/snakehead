@@ -1,5 +1,0 @@
-tests/infer/fields_and_defaults.py:8: def clamp[T: (int, float)](low: T, x: T, high: T) -> T
-tests/infer/fields_and_defaults.py:12: def total[T: (tuple[int, int, int], tuple[int, int])](row: T) -> int
-tests/infer/fields_and_defaults.py:20: def Level.__init__(self, points: list[tuple[int, int]], width: int = ..., rate: float = ...) -> None
-tests/infer/fields_and_defaults.py:25: def Level.first(self) -> tuple[float, float]
-tests/infer/fields_and_defaults.py:29: def main() -> None

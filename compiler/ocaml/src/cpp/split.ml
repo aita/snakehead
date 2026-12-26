@@ -262,30 +262,6 @@ let rec split_decl ?(members = true) ?(templates = members) d : decl list * decl
     ((if hs = [] then [] else [ DNamespace (n, false, hs) ]), if ss = [] then [] else [ DNamespace (n, false, ss) ])
   | DComment _ | DText _ | DStruct _ | DBlank -> ([ d ], [])
 
-(* What the collector and reflection read of the classes, and no line of the program's: a source has it at its end. *)
-let is_table = function
-  | DText t -> not (String.starts_with ~prefix:"template" t) && (is_gc_type_definition t || is_descriptor_definition t || is_str_registration t)
-  | DFunc f -> f.prefix = "" && String.ends_with ~suffix:"::trace_fields" f.name
-  | _ -> false
-
-let tables_last (ds : decl list) =
-  let inside = List.concat_map (function DNamespace (_, _, ds) -> List.filter is_table ds | _ -> []) ds in
-  if inside = [] then ds
-  else begin
-    (* (one blank line before each class's) *)
-    let spaced = List.concat_map (function DFunc _ as d -> [ DBlank; d; DBlank ] | d -> [ d ]) inside in
-    let tables = [ DBlank; DComment [ "---- The classes' tables: for the collector and for reflection ----" ]; DBlank ] @ spaced in
-    let rec go = function
-      | DNamespace (n, e, ds) :: rest ->
-        let own = List.filter (fun d -> not (is_table d)) ds in
-        if List.exists (function DNamespace _ -> true | _ -> false) rest then
-          (match trim own with [] -> go rest | own -> DNamespace (n, e, own) :: go rest)
-        else DNamespace (n, e, trim (own @ tables)) :: rest
-      | d :: rest -> d :: go rest
-      | [] -> [] in
-    go ds
-  end
-
 (* [f], a module's C++ (its module form), as its header and its source. [header_name] is the
    header's file name; [imports] are the headers of the program's modules it imports, and
    [closure] those of its whole import closure, each after the ones it includes: the source
@@ -298,7 +274,7 @@ let split ?(members = true) (f : file) ~header_name ~imports ~closure : file * f
                         local_includes = ("snakehead/snakehead.hpp" :: f.local_includes) @ imports;
                         decls = List.concat hs } in
   let source = { header = f.header; pragma_once = false; includes = []; local_includes = closure @ [ header_name ];
-                 module_name = None; imports = []; decls = tables_last (List.concat ss); names = [] } in
+                 module_name = None; imports = []; decls = List.concat ss } in
   (header, source)
 
 (* -- the module form: interface and implementation units (COMPILER.md "Build speed", S2) ------ *)
@@ -334,7 +310,7 @@ let rec split_module_decl ~templates d : decl list * decl list =
    imports. *)
 let split_module ?(templates = true) (f : file) : file * file =
   let hs, ss = List.split (List.map (split_module_decl ~templates) f.decls) in
-  ({ f with decls = List.concat hs }, { f with decls = tables_last (List.concat ss) })
+  ({ f with decls = List.concat hs }, { f with decls = List.concat ss })
 
 (* The generated entry point, which includes the first module's header instead of importing
    the modules, after the headers of its import closure ([closure], as [split]'s). *)

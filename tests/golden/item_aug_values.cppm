@@ -17,12 +17,6 @@ export module item_aug_values;
 
 import snakehead;
 
-namespace snk::item_aug_values {
-
-namespace py = snakehead;
-
-}  // namespace snk::item_aug_values
-
 export namespace snk::item_aug_values {
 
 // L7: def main() -> None:

@@ -29,7 +29,7 @@ Any f(Int k)
     static constinit const py::dyn::Site site_more_1{"more"};
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(k, result, (Any) tmp_1, (Any) part_none, (Any) tmp_3, (str) tmp_5);
+            SNK_ROOTS(k, result, (Any) tmp_1, (Any) none_10_29, (Any) tmp_3, (str) tmp_5);
     SNK_TRY {
         if (k == 0) {
             // L10: return math.nope(print("not run"))
@@ -37,9 +37,9 @@ Any f(Int k)
                     {py::box(str("math")), py::box(str("nope"))});
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
             py::print("not run");  SNK_GC();
-            Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
-            Any tmp_2 = py::dyn::call(tmp_1, {part_none});
-                    SNK_DROP(part_none, tmp_1); SNK_CHECK(10);
+            Any none_10_29 = Any();  SNK_KEEP(none_10_29); SNK_GC();
+            Any tmp_2 = py::dyn::call(tmp_1, {none_10_29});
+                    SNK_DROP(none_10_29, tmp_1); SNK_CHECK(10);
             result = tmp_2;  SNK_KEEP(result);
             returning = true;
             return;

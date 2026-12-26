@@ -20,14 +20,11 @@ import snakehead;
 
 namespace snk::os_path {
 
-namespace py = snakehead;
-using py::list, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -39,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -51,29 +48,24 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::os_path {
 
-inline list<str> PATHS = list<str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> PATHS = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L12: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, PATHS);
+    snakehead::trace(snk_h_tracer, PATHS);
 }
 
 // os_path.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (os_path.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (os_path.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import ntpath import os import posixpath PATHS = ["", "a", "/", "//", "///x", "a/b", "a/b/",
-//         "/a/b.c/d.tar.gz", ".hidden", "..", "a/../b", "a/./b//c", "/..", "../../x", ".a.b", "a.",
-//         "~", "~/x", "~none/x", "C:", "C:\\", "C:a", "C:\\a\\b.txt", "c:/a/../b", "\\a",
-//         "\\\\server\\share\\x\\y", "\\\\?\\C:\\x", "//server/share/x",
-//         "\\\\?\\UNC\\server\\share\\x", "a\\b/c\\", "C:\\..\\x", "x:y:z"] def main() -> None:
+// L3: import ntpath import os import posixpath PATHS = ["", "a", "/", "//", "///x", "a/b", "a/b/", "/a/b.c/d.tar.gz", ".hidden", "..", "a/../b", "a/./b//c", "/..", "../../x", ".a.b", "a.", "~", "~/x", "~none/x", "C:", "C:\\", "C:a", "C:\\a\\b.txt", "c:/a/../b", "\\a", "\\\\server\\share\\x\\y", "\\\\?\\C:\\x", "//server/share/x", "\\\\?\\UNC\\server\\share\\x", "a\\b/c\\", "C:\\..\\x", "x:y:z"] def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::os_path

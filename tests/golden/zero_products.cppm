@@ -14,29 +14,22 @@ export module zero_products;
 
 import snakehead;
 
-namespace snk::zero_products {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list;
-
-}  // namespace snk::zero_products
-
 export namespace snk::zero_products {
 
 // L5: class Counter:
-struct Counter : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Counter : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L10: def total(xs: list[int]) -> int:
-Int total(list<Int> xs);
+snakehead::Int total(snakehead::list<snakehead::Int> xs);
 
 // L17: def main() -> None:
 void main();

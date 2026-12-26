@@ -9,4 +9,4 @@ def work(k: int) -> None: may raise ValueError, IndexError, RecursionError; may 
 def sorts(k: int) -> None: may raise RecursionError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, NameError, RuntimeError, ValueError, OverflowError, RecursionError, IndexError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, NameError, RuntimeError, ValueError, OverflowError, RecursionError, IndexError; may allocate
-cpp-interface c4cc8da8b0081ae4503d44028cfc257f
+cpp-interface f65906f7f9809c334038bceb23629d31

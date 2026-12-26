@@ -15,59 +15,52 @@ export module private_names;
 
 import snakehead;
 
-namespace snk::private_names {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::str;
-
-}  // namespace snk::private_names
-
 export namespace snk::private_names {
 
 // L7: class P:
-struct P : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct P : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t snk_u_ZuP_Zucount = 2;
-    Int snk_u_ZuP_Zupriv{};
+    snakehead::Int snk_u_ZuP_Zupriv{};
 
     // L10: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L14: def get(self) -> int:
-    SNK_SMALL Int get();
+    SNK_SMALL snakehead::Int get();
 
     // L17: def __helper(self) -> int:
-    SNK_SMALL Int snk_u_ZuP_Zuhelper();
+    SNK_SMALL snakehead::Int snk_u_ZuP_Zuhelper();
 
     // L20: def __repr__(self) -> str:
-    SNK_SMALL str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     // L23: def count(self) -> int:
-    SNK_SMALL Int count();
+    SNK_SMALL snakehead::Int count();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L27: class Q(P):
 struct Q : P {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int snk_u_ZuQ_Zupriv{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int snk_u_ZuQ_Zupriv{};
 
     // L28: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L32: def get2(self) -> int:
-    SNK_SMALL Int get2();
+    SNK_SMALL snakehead::Int get2();
 
     // L35: def __helper(self) -> int:
-    SNK_SMALL Int snk_u_ZuQ_Zuhelper();
+    SNK_SMALL snakehead::Int snk_u_ZuQ_Zuhelper();
 
     // L38: def peek(self, other: "Q") -> int:
-    SNK_SMALL Int peek(Q* other);
+    SNK_SMALL snakehead::Int peek(Q* other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 }  // namespace snk::private_names
@@ -75,18 +68,18 @@ struct Q : P {
 namespace snk::private_names {
 
 // L43: class _Under:
-struct Under_ : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int snk_u_ZuUnder_Zux{};
+struct Under_ : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int snk_u_ZuUnder_Zux{};
 
     // L44: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L47: def x(self) -> int:
-    SNK_SMALL Int x();
+    SNK_SMALL snakehead::Int x();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 }  // namespace snk::private_names
@@ -95,25 +88,25 @@ export namespace snk::private_names {
 
 // L51: @dataclass
 // L52: class D:
-struct D : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int snk_u_ZuD_Zua{};
-    Int b{};
+struct D : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int snk_u_ZuD_Zua{};
+    snakehead::Int b{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int snk_u_ZuD_Zua, Int b = 2);
+    void init_(snakehead::Int snk_u_ZuD_Zua, snakehead::Int b = 2);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // L56: def total(self) -> int:
-    SNK_SMALL Int total();
+    SNK_SMALL snakehead::Int total();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L60: def run() -> None:
@@ -122,8 +115,7 @@ void run();
 // private_names.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (private_names.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (private_names.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L70: run()

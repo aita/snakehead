@@ -18,41 +18,34 @@ export module int_machine_ops;
 
 import snakehead;
 
-namespace snk::int_machine_ops {
-
-namespace py = snakehead;
-using py::Int, py::str;
-
-}  // namespace snk::int_machine_ops
-
 export namespace snk::int_machine_ops {
 
 // L9: def floors() -> int:
-Int floors();
+snakehead::Int floors();
 
 // L20: def by_constant() -> int:
-Int by_constant();
+snakehead::Int by_constant();
 
 // L28: def hashing(s: str) -> int:
-Int hashing(str s);
+snakehead::Int hashing(snakehead::str s);
 
 // L36: def shifts() -> int:
-Int shifts();
+snakehead::Int shifts();
 
 // L44: def powers() -> int:
-Int powers();
+snakehead::Int powers();
 
 // L56: def divide(a: int, b: int) -> int:
-SNK_SMALL Int divide(Int a, Int b);
+SNK_SMALL snakehead::Int divide(snakehead::Int a, snakehead::Int b);
 
 // L61: def zero(n: int) -> str:
-str zero(Int n);
+snakehead::str zero(snakehead::Int n);
 
 // L72: def negative_count(n: int) -> str:
-str negative_count(Int n);
+snakehead::str negative_count(snakehead::Int n);
 
 // L83: def updates(n: int) -> str:
-str updates(Int n);
+snakehead::str updates(snakehead::Int n);
 
 // L124: def main() -> None:
 void main();
@@ -60,8 +53,7 @@ void main();
 // int_machine_ops.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_machine_ops.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (int_machine_ops.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L137: main()

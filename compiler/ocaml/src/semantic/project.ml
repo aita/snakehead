@@ -170,10 +170,10 @@ let ffi_library_path dir l =
    --dynamic=a,b.c, those *)
 type dynamic = Marked | Every | Named of string list
 (* The forms a program is built in (docs/design/build-kinds.md) *)
-let kinds = Syntax.Options.(choices (Option.get (find "kind")))
+let kinds = [ "native"; "bytecode"; "bundle"; "wasm" ]
 
 (* The files an executable is packed in ([kinds] says what is in it) *)
-let packs = Syntax.Options.(choices (Option.get (find "pack")))
+let packs = [ "file"; "appimage"; "app" ]
 
 (* application(...): what a packed program says of itself to the system it is installed on *)
 type application = {
@@ -205,7 +205,6 @@ type t = {
   pack : string list;  (** build(pack="appimage"), or a list: those of [packs] that snakehead build makes; none: file *)
   application : application option;
   kind : string list;  (** build(kind="bundle"), or a list: the kinds of [kinds] that snakehead build makes; none: native *)
-  given : (Syntax.Options.t * string option) list;  (** the options that build(...) gives, as the command line has them *)
   entry : string option;  (** the C++ function the generated main calls *)
   runner : string option;
       (** a host function the generated main hands the entry to, runner(entry, argc, argv,
@@ -225,7 +224,6 @@ type t = {
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
   static_cxx : bool;  (** the C++ standard library linked into the program: build(static_cxx=True) *)
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
-  cpu : string option;  (** the processor a release build is for: build(cpu="x86-64-v3") (--cpu overrides it) *)
   small : bool;  (** a release build for size before speed: build(size="small") (--size overrides it) *)
   int_size : Syntax.Int_mode.size option;
       (** build(int="big" | "native" | 64 | 32); build(bigint=False) is "native", True "big" *)
@@ -238,9 +236,6 @@ type t = {
   register : register;
       (** build(register=True), or a list of modules' Python names: a record of their public functions and
           classes for a host (docs/hosts.md) *)
-  pedantic : bool;  (** build(pedantic=True) (--pedantic and --no-pedantic override it) *)
-  warnings : (Syntax.Diag.tag * Syntax.Diag.mode) list;
-      (** warnings(always_raises="error", ...): the mode of a tag, which the tag's own option overrides *)
   opt : opt;  (** the rewrites of the HIR (docs/design/hir-opt.md): build(opt=...) *)
   dynamic : dynamic;
   notices : string list;
@@ -266,32 +261,18 @@ type t = {
           NAME=VALUE of runtime/vm/profiles.py (image, quicken, caches, hot_sram, dispatch) *)
 }
 
-let empty = { pfile = None; given = []; pack = []; application = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; cpu = None; int_size = None; host_threads = false; host_shares = false; register = Reg_none; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+let empty = { pfile = None; pack = []; application = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; int_size = None; host_threads = false; host_shares = false; register = Reg_none; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
 
 let dynamic_key = function Marked -> "marked" | Every -> "every" | Named ns -> String.concat "," ns
 
-(* The installed package that a path is in: its parts, to the name after site-packages; None: in none *)
-let installed path =
-  let parts = List.filter (fun p -> p <> "" && p <> ".") (String.split_on_char '/' (String.map (fun c -> if c = '\\' then '/' else c) path)) in
-  let rec upto before = function
-    | [] -> None
-    | p :: rest -> (match upto (p :: before) rest with
-        | Some found -> Some found
-        | None when p = "site-packages" || p = "dist-packages" -> Some (List.rev (List.filteri (fun i _ -> i = 0) rest @ (p :: before)))
-        | None -> None) in
-  upto [] parts
-
-(* The first module of the program being compiled (Front.load_program): where that is an installed package's, the
-   package is the program *)
-let main_path = ref ""
-
 (* Whether a module found at [path] is the program's: no standard module, nor one of an installed package *)
 let own_module path =
-  not (Stdmods.in_dir path) && (match installed path with None -> true | package -> package = installed !main_path)
+  let parts = String.split_on_char '/' (String.map (fun c -> if c = '\\' then '/' else c) path) in
+  not (Stdmods.in_dir path || List.mem "site-packages" parts || List.mem "dist-packages" parts)
 
 (* Whether the module [name], a file at [path], is dynamic code by the option *)
 let takes_as_dynamic d ~name ~path =
@@ -308,26 +289,6 @@ let has_files (p : t) = Option.value p.files ~default:(p.main = None && p.runner
 (* --host-shares *)
 let host_shares = ref false
 
-(* A keyword of build(...) that is an option too, of the values that the table of options has for it *)
-let choice loc k v =
-  let vs = Syntax.Options.(choices (Option.get (find k))) and s = str loc k v in
-  if not (List.mem s vs) then error loc "%s= takes %s, not %S" k (Syntax.Options.either (List.map (Printf.sprintf "%S") vs)) s;
-  s
-
-(* What a keyword of build(...) is as an option; none for one that is no option, or that leaves the default *)
-let option_of k v =
-  let find n = Syntax.Options.find (String.map (fun c -> if c = '_' then '-' else c) n) in
-  let of_ name value = match find name with Some o -> [ (o, value) ] | None -> [] in
-  match k, v with
-  | "bigint", VBool false -> of_ "no-bigint" None
-  | "opt", VBool false -> of_ "no-opt" None
-  | ("opt" | "bigint" | "main" | "paths"), _ -> []
-  | "int", VInt n -> of_ k (Some (string_of_int n))
-  | _, VBool true -> of_ k None
-  | _, VStr s -> of_ k (Some s)
-  | _, VList vs -> of_ k (Some (String.concat "," (List.filter_map (function VStr s -> Some s | _ -> None) vs)))
-  | _ -> []
-
 let has_host p = p.entry <> None || p.runner <> None || p.main <> None || p.sources <> [] || p.stubs <> [] || p.libraries <> [] || p.cffi_modules <> []
 
 (* Whether the program has a host that says it shares no object of it *)
@@ -336,7 +297,7 @@ let host_keeps p = has_host p && not (p.host_shares || !host_shares || p.host_th
 let read path : t =
   let dir = Filename.dirname path in
   let p = ref { empty with pfile = Some path } in
-  let seen_build = ref false and seen_warnings = ref false in
+  let seen_build = ref false in
   List.iter (fun (loc, f, args, kws) ->
       match f with
       | "build" ->
@@ -344,7 +305,6 @@ let read path : t =
         seen_build := true;
         if args <> [] then error loc "build(...) takes keyword arguments";
         List.iter (fun (k, v) ->
-            p := { !p with given = !p.given @ option_of k v };
             match k with
             | "entry" -> p := { !p with entry = Some (str loc "entry" v) }
             | "runner" -> p := { !p with runner = Some (str loc "runner" v) }
@@ -364,7 +324,6 @@ let read path : t =
                             error loc "pack= takes %s, or a list of them, not %S" (String.concat " or " (List.map (Printf.sprintf "%S") packs)) k) ps;
               if ps = [] then error loc "pack= takes at least one packing";
               p := { !p with pack = List.fold_left (fun acc k -> if List.mem k acc then acc else acc @ [ k ]) [] ps }
-            | "pedantic" -> p := { !p with pedantic = bool_ loc "pedantic" v }
             | "release" -> p := { !p with release = bool_ loc "release" v }
             | "dynamic" ->
               p := { !p with dynamic = (match v with
@@ -381,11 +340,16 @@ let read path : t =
                | Some s when s <> size -> error loc "int= and bigint= say different sizes"
                | _ -> p := { !p with int_size = Some size })
             | "size" ->
-              p := { !p with small = choice loc "size" v = "small" }
-            | "cpu" -> p := { !p with cpu = Some (str loc "cpu" v) }
+              p := { !p with small = (match str loc "size" v with
+                  | "small" -> true
+                  | "normal" -> false
+                  | s -> error loc "size= takes \"small\" or \"normal\", not %S" s) }
             | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
             | "libs" ->
-              p := { !p with libs = Some (choice loc "libs" v) }
+              let m = str loc "libs" v in
+              if not (List.mem m [ "auto"; "system"; "static"; "source" ]) then
+                error loc "libs= takes \"auto\", \"system\", \"static\" or \"source\", not %S" m;
+              p := { !p with libs = Some m }
             | "files" -> p := { !p with files = Some (bool_ loc "files" v) }
             | "host_threads" -> p := { !p with host_threads = bool_ loc "host_threads" v }
             | "host_shares" -> p := { !p with host_shares = bool_ loc "host_shares" v }
@@ -409,13 +373,13 @@ let read path : t =
             | "vm_options" ->
               let os = strs loc "vm_options" v in
               let known = [ ("image", [ "ram"; "flash" ]); ("quicken", [ "on"; "off" ]); ("caches", [ "on"; "off" ]);
-                            ("hot_sram", [ "on"; "off" ]); ("dispatch", [ "goto"; "switch" ]); ("gc", [ "default"; "mini"; "incremental" ]) ] in
+                            ("hot_sram", [ "on"; "off" ]); ("dispatch", [ "goto"; "switch" ]) ] in
               List.iter (fun o ->
                   match String.index_opt o '=' with
                   | Some k when (match List.assoc_opt (String.sub o 0 k) known with
                       | Some vs -> List.mem (String.sub o (k + 1) (String.length o - k - 1)) vs
                       | None -> false) -> ()
-                  | _ -> error loc "vm_options= takes NAME=VALUE: image=ram|flash, quicken=on|off, caches=on|off, hot_sram=on|off, dispatch=goto|switch, gc=mini|incremental; not %S" o) os;
+                  | _ -> error loc "vm_options= takes NAME=VALUE: image=ram|flash, quicken=on|off, caches=on|off, hot_sram=on|off, dispatch=goto|switch; not %S" o) os;
               p := { !p with vm_options = os }
             | "include_dirs" -> p := { !p with include_dirs = List.map (resolve dir) (strs loc "include_dirs" v) }
             | "defines" ->
@@ -435,21 +399,6 @@ let read path : t =
         if !p.entry <> None && !p.main <> None then error loc "build(...) takes entry= or main=, not both";
         if !p.runner <> None && !p.main <> None then error loc "build(...) takes runner= or main=, not both";
         if !p.source_path && !p.runner = None then error loc "build(...) takes source_path= only with runner="
-      | "warnings" ->
-        (* a tag's name with _ for -, as a keyword is a name *)
-        if !seen_warnings then error loc "warnings(...) may appear only once";
-        seen_warnings := true;
-        if args <> [] then error loc "warnings(...) takes keyword arguments";
-        p := { !p with warnings = List.map (fun (k, v) ->
-            let dashed = String.map (fun c -> if c = '_' then '-' else c) k in
-            match Syntax.Diag.tag_named dashed with
-            | None ->
-              error loc "there is no warning tag %s: warnings(...) takes %s" k
-                (String.concat ", " (List.map (String.map (fun c -> if c = '-' then '_' else c)) Syntax.Diag.tag_names))
-            | Some tag ->
-              match Syntax.Diag.mode_named (str loc k v) with
-              | Some mode -> (tag, mode)
-              | None -> error loc "%s= takes \"error\", \"warn\" or \"off\"" k) kws }
       | "application" ->
         if !p.application <> None then error loc "application(...) may appear only once";
         if args <> [] then error loc "application(...) takes keyword arguments";
@@ -513,7 +462,7 @@ let read path : t =
             let f = resolve dir f in
             if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f) args in
         p := { !p with cffi_modules = !p.cffi_modules @ files }
-      | _ -> error loc "unknown call %s (snakehead.build knows build, warnings, application, sources, stubgen_files, notices, ffi_library, cffi_modules)" f) (calls path);
+      | _ -> error loc "unknown call %s (snakehead.build knows build, application, sources, stubgen_files, notices, ffi_library, cffi_modules)" f) (calls path);
   (* one stub file per Python module *)
   let rec dups = function
     | [] -> ()

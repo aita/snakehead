@@ -15,34 +15,32 @@ import snakehead;
 
 namespace snk::classreg {
 
-namespace py = snakehead;
-using py::list, py::str;
-
 // classreg.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    classreg::names = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    static constexpr snakehead::Function fn_{"<module>", "classreg.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::classreg::names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (classreg.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (classreg.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 

@@ -15,20 +15,13 @@ export module list_order;
 
 import snakehead;
 
-namespace snk::list_order {
-
-namespace py = snakehead;
-using py::Int, py::list, py::str;
-
-}  // namespace snk::list_order
-
 export namespace snk::list_order {
 
 // L13: lambda x:
 struct lambda_closure_0 {
-    Int operator()(list<str> x);
+    snakehead::Int operator()(snakehead::list<snakehead::str> x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L5: def main() -> None:
@@ -37,8 +30,7 @@ void main();
 // list_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (list_order.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (list_order.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L19: main()

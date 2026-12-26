@@ -14,12 +14,6 @@ export module bool_arithmetic;
 
 import snakehead;
 
-namespace snk::bool_arithmetic {
-
-namespace py = snakehead;
-
-}  // namespace snk::bool_arithmetic
-
 export namespace snk::bool_arithmetic {
 
 // L5: def main() -> None:
@@ -28,8 +22,7 @@ void main();
 // bool_arithmetic.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (bool_arithmetic.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (bool_arithmetic.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L21: main()

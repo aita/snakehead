@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file percent_order.cppm percent_order.py
-25 8 class A:
+18 8 class A:
 file percent_order.impl.cpp percent_order.py
-23 9 def __init__(self, n: int) -> None:
-25 10 self.n = n
-29 12 def __str__(self) -> str:
-34 14 g += 1
-36 15 shown += 1
-38 16 self.n += 1
-40 17 return f"P{self.n}"
-f 30 42 12 __str__
-45 19 def __repr__(self) -> str:
-50 21 g += 10
-52 22 self.n += 10
-54 23 return f"R{self.n}"
-f 46 56 19 __repr__
-59 4 g = 65
-64 5 shown = 0
-66 26 a = A(0)
-67 27 b = A(1)
-81 28 print("%s %s %s" % (a, g, [b]))
-88 29 print("%s %s %d" % (a, g, g))
-99 30 print("%s %d" % (a, a.n))
-107 31 print("%s %s" % (a, a.n))
-112 32 print("%s%% %r %s" % (a, b, g))
-118 33 print("%5s|%-5.2s|%s" % (a, b, g + 1))
-126 34 print("%100s %s" % (a, g))
-134 35 print("%.100s %s" % (a, g))
-142 36 print("%+s %05s %s" % (a, b, g))
-149 37 print("%s %s %s" % (a, b, a))
-155 38 print("%s %x %s" % (g, g, a))
-161 39 t = (a, g, b)
-164 40 print("%s %s %s" % t, g)
-176 41 print("%s %*d %s" % (a, 5, g, g))
-186 42 fmt = "%s %s"
-188 43 print("%r" % (a,) + "%s" % (g,), "%s" % a, g)
-195 44 print("%s: %s" % ([a, b], g), shown)
-f 60 200 1 <module>
-204 4 g = 65
+30 9 def __init__(self, n: int) -> None:
+32 10 self.n = n
+36 12 def __str__(self) -> str:
+42 14 g += 1
+44 15 shown += 1
+46 16 self.n += 1
+50 17 return f"P{self.n}"
+f 37 55 12 __str__
+58 19 def __repr__(self) -> str:
+64 21 g += 10
+66 22 self.n += 10
+70 23 return f"R{self.n}"
+f 59 75 19 __repr__
+78 4 g = 65
+84 5 shown = 0
+85 26 a = A(0)
+87 27 b = A(1)
+101 28 print("%s %s %s" % (a, g, [b]))
+128 29 print("%s %s %d" % (a, g, g))
+164 30 print("%s %d" % (a, a.n))
+191 31 print("%s %s" % (a, a.n))
+203 32 print("%s%% %r %s" % (a, b, g))
+224 33 print("%5s|%-5.2s|%s" % (a, b, g + 1))
+248 34 print("%100s %s" % (a, g))
+271 35 print("%.100s %s" % (a, g))
+294 36 print("%+s %05s %s" % (a, b, g))
+316 37 print("%s %s %s" % (a, b, a))
+335 38 print("%s %x %s" % (g, g, a))
+356 39 t = (a, g, b)
+360 40 print("%s %s %s" % t, g)
+401 41 print("%s %*d %s" % (a, 5, g, g))
+432 42 fmt = "%s %s"
+434 43 print("%r" % (a,) + "%s" % (g,), "%s" % a, g)
+457 44 print("%s: %s" % ([a, b], g), shown)
+f 79 473 1 <module>
+476 4 g = 65

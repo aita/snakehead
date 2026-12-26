@@ -20,19 +20,13 @@ export module attr_narrowing;
 
 import snakehead;
 
-namespace snk::attr_narrowing {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::attr_narrowing
-
 export namespace snk::attr_narrowing {
 
 // L8: class Gear(Enum):
 enum class Gear { LOW, HIGH };
-inline constexpr py::Descriptor Gear_type_{"Gear", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "Gear"), py::Kind::Enum};
+inline constexpr snakehead::Descriptor Gear_type_{"Gear", nullptr, nullptr, "__main__",
+                                                  snakehead::type_id("__main__", "Gear"),
+                                                  snakehead::Kind::Enum};
 
 inline constexpr std::array<Gear, 2> enum_members_(Gear)
 {
@@ -45,14 +39,14 @@ inline const char* enum_name_(Gear c)
     return names[static_cast<int>(c)];
 }
 
-inline Int enum_value_(Gear c)
+inline snakehead::Int enum_value_(Gear c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Gear(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Gear, Int value)
+inline int enum_index_(Gear, snakehead::Int value)
 {
     for (Gear c : enum_members_(Gear{}))
         if (enum_value_(c) == value)
@@ -62,15 +56,15 @@ inline int enum_index_(Gear, Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Gear, Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Gear, snakehead::Int value, int)
 {
     static std::string message;
-    message = py::to_text(value) + " is not a valid Gear";
+    message = snakehead::to_text(value) + " is not a valid Gear";
     return message.c_str();
 }
 
 // Gear[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Gear, const str& name)
+inline int enum_name_index_(Gear, const snakehead::str& name)
 {
     for (Gear c : enum_members_(Gear{}))
         if (name == enum_name_(c))
@@ -82,31 +76,31 @@ inline std::string to_text(Gear c) { return std::string("Gear.") + enum_name_(c)
 
 inline std::string repr_text(Gear c)
 {
-    return std::string("<Gear.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
+    return std::string("<Gear.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Gear c) { return py::hash_key(Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Gear c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Gear a, Gear b) { return a == b; }
-Int walk_speed(str m);
-Int on_land(str m);
-str low_name(Gear g);
-str land_name(str m);
+snakehead::Int walk_speed(snakehead::str m);
+snakehead::Int on_land(snakehead::str m);
+snakehead::str low_name(Gear g);
+snakehead::str land_name(snakehead::str m);
 
 // L13: class Shape:
-struct Shape : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L14: def area(self) -> float:
     virtual double area();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L18: class Circle(Shape):
 struct Circle : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double r{};
 
     // L19: def __init__(self, r: float) -> None:
@@ -115,164 +109,164 @@ struct Circle : Shape {
     // L22: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L26: class Leaf:
-struct Leaf : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int v{};
+struct Leaf : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int v{};
 
     // L27: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L31: class Mid:
-struct Mid : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Leaf> leaf{};
-    std::variant<Int, str> tag{};
+struct Mid : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Leaf> leaf{};
+    std::variant<snakehead::Int, snakehead::str> tag{};
 
     // L32: def __init__(self, leaf: Leaf | None) -> None:
     SNK_SMALL void init_(Leaf* leaf);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L37: class Body:
-struct Body : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Shape> shape{};
+struct Body : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Shape> shape{};
 
     // L38: def __init__(self, shape: Shape) -> None:
     SNK_SMALL void init_(Shape* shape);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L42: class Config:
-struct Config : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str mode{};
+struct Config : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str mode{};
     Gear gear{};
 
     // L43: def __init__(self, mode: Literal["run", "swim", "walk"], gear: Gear) -> None:
-    SNK_SMALL void init_(str mode, Gear gear);
+    SNK_SMALL void init_(snakehead::str mode, Gear gear);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L48: class Top:
-struct Top : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Mid> mid{};
-    py::member<Body> body{};
-    py::member<Config> cfg{};
-    str mode{};
+struct Top : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Mid> mid{};
+    snakehead::member<Body> body{};
+    snakehead::member<Config> cfg{};
+    snakehead::str mode{};
 
     // L49: def __init__(self, leaf: Leaf | None, mode: Literal["run", "swim", "walk"]) -> None:
-    SNK_SMALL void init_(Leaf* leaf, str mode);
+    SNK_SMALL void init_(Leaf* leaf, snakehead::str mode);
 
     // L55: def leaf_value(self) -> int:
-    SNK_SMALL Int leaf_value();
+    SNK_SMALL snakehead::Int leaf_value();
 
     // L60: def leaf_or_zero(self) -> int:
-    SNK_SMALL Int leaf_or_zero();
+    SNK_SMALL snakehead::Int leaf_or_zero();
 
     // L65: def radius(self) -> float:
     SNK_SMALL double radius();
 
     // L70: def tag_length(self) -> int:
-    SNK_SMALL Int tag_length();
+    SNK_SMALL snakehead::Int tag_length();
 
     // L75: def speed(self) -> int:
-    SNK_SMALL Int speed();
+    SNK_SMALL snakehead::Int speed();
 
     // L85: def deep_speed(self) -> int:
-    SNK_SMALL Int deep_speed();
+    SNK_SMALL snakehead::Int deep_speed();
 
     // L90: def gear_name(self) -> str:
-    SNK_SMALL str gear_name();
+    SNK_SMALL snakehead::str gear_name();
 
     // L95: def not_swimming(self) -> str:
-    SNK_SMALL str not_swimming();
+    SNK_SMALL snakehead::str not_swimming();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L139: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int v{};
-    py::member<Node> next{};
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int v{};
+    snakehead::member<Node> next{};
 
     // L140: def __init__(self, v: int, next: "Node | None") -> None:
-    SNK_SMALL void init_(Int v, Node* next);
+    SNK_SMALL void init_(snakehead::Int v, Node* next);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L145: class Cursor:
-struct Cursor : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Node> at{};
+struct Cursor : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Node> at{};
 
     // L146: def __init__(self, at: Node) -> None:
     SNK_SMALL void init_(Node* at);
 
     // L149: def walk_to_end(self) -> int:
-    Int walk_to_end();
+    snakehead::Int walk_to_end();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L101: def walk_speed(m: Literal["walk"]) -> int:
-SNK_SMALL Int walk_speed(str m);
+SNK_SMALL snakehead::Int walk_speed(snakehead::str m);
 
 // L105: def on_land(m: Literal["run", "walk"]) -> int:
-SNK_SMALL Int on_land(str m);
+SNK_SMALL snakehead::Int on_land(snakehead::str m);
 
 // L109: def low_name(g: Literal[Gear.LOW]) -> str:
-SNK_SMALL str low_name(Gear g);
+SNK_SMALL snakehead::str low_name(Gear g);
 
 // L113: def land_name(m: Literal["run", "walk"]) -> str:
-SNK_SMALL str land_name(str m);
+SNK_SMALL snakehead::str land_name(snakehead::str m);
 
 // L117: def early(t: Top) -> str:
-SNK_SMALL str early(Top* t);
+SNK_SMALL snakehead::str early(Top* t);
 
 // L123: def through_union(x: Mid | int) -> int:
-SNK_SMALL Int through_union(std::variant<Mid*, Int> x);
+SNK_SMALL snakehead::Int through_union(std::variant<Mid*, snakehead::Int> x);
 
 // L132: def chained(t: Top) -> int:
-SNK_SMALL Int chained(Top* t);
+SNK_SMALL snakehead::Int chained(Top* t);
 
 // L156: def leaf_else(t: Top) -> int:
-SNK_SMALL Int leaf_else(Top* t);
+SNK_SMALL snakehead::Int leaf_else(Top* t);
 
 // L163: def assigned_path(t: Top) -> int:
-SNK_SMALL Int assigned_path(Top* t);
+SNK_SMALL snakehead::Int assigned_path(Top* t);
 
 // L169: def survives_plain_code(t: Top, xs: list[int]) -> str:
-str survives_plain_code(Top* t, list<Int> xs);
+snakehead::str survives_plain_code(Top* t, snakehead::list<snakehead::Int> xs);
 
 // L179: def one_constant(t: Top) -> int:
-SNK_SMALL Int one_constant(Top* t);
+SNK_SMALL snakehead::Int one_constant(Top* t);
 
 // L185: def leaving_branch_runs_code(t: Top) -> str:
-SNK_SMALL str leaving_branch_runs_code(Top* t);
+SNK_SMALL snakehead::str leaving_branch_runs_code(Top* t);
 
 // L193: def elif_after_call(t: Top) -> int:
-SNK_SMALL Int elif_after_call(Top* t);
+SNK_SMALL snakehead::Int elif_after_call(Top* t);
 
 // L204: def show(t: Top) -> None:
 void show(Top* t);

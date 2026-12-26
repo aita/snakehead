@@ -7,21 +7,25 @@
 //
 //     snakehead::Int area(const snakehead::list<snakehead::Int>& xs, snakehead::Int i, snakehead::Int d)
 //     {
-//         SNK_DEF("area", 11, snakehead::Int);                // the frame and the depth (question 4)
-//
+//         static constexpr snakehead::Function fn_{"area", "shapes.py", 11};
+//         SNK_FRAME(snakehead::Int);
+//         SNK_ENTER();                                        // the depth (question 4)
 //         const snakehead::Int* t1 = xs.at(i);
 //         SNK_REQUIRE(t1 != nullptr, 13);                     // IndexError is pending
-//         snakehead::Int y = scale(*t1);  SNK_CHECK(14);
+//         snakehead::Int y = scale(*t1);
+//         SNK_CHECK(14);
 //         return y;
 //     }
-//
-// What a function does for the runtime stands in few words, behind the statement it belongs to (docs/design/
-// readable-cpp.md): SNK_KEEP and SNK_DROP (a root is written, is emptied), SNK_CHECK (an exception is pending:
-// return), SNK_GC (the collector may run here), SNK_POLL (a loop asks for a pending interrupt), and SNK_CHECK_GC and
-// SNK_GC_POLL, two of them in one. Each is one statement.
 #pragma once
 
-#include "snakehead/roots.hpp"
+// The shadow stack's frame (snakehead/gc/shadow.hpp, SPEC.md 10, Snakehead 0.2), for the module
+// form: the same definition as there.
+#ifndef SNK_ROOTS
+#define SNK_ROOTS(C, ...)                                                                          \
+    snakehead::Context& snk_roots_ctx_ = (C);                                                      \
+    snakehead::shadow::Roots<__VA_ARGS__> snk_roots_{snk_roots_ctx_};                              \
+    snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.prev}
+#endif
 
 // On a function the inliner must take whatever its size: a generator's next without the running
 // link (snk_h_next), called by a loop over the generator call and by its next(), so that the loop
@@ -90,87 +94,48 @@
     }                                                                                              \
     ()
 
-// A function's head: its entry in a traceback (its Python name and def line; snk_file_ is the module's file), what a
-// failed test returns, and the depth.
-#define SNK_DEF(name, line, ...)                                                                   \
-    SNK_DEF_LEAF(name, line, __VA_ARGS__);                                                         \
-    SNK_ENTER()
-// The same in a function on a cycle of calls, whose entry is a safe point of 4.6.
-#define SNK_DEF_RECURSIVE(name, line, ...)                                                         \
-    SNK_DEF_LEAF(name, line, __VA_ARGS__);                                                         \
-    SNK_ENTER_POLL()
-// The same in a function that calls nothing of the program's, and counts no depth.
-#define SNK_DEF_LEAF(name, line, ...)                                                              \
-    static constexpr snakehead::Function fn_{name, snk_file_, line};                               \
-    SNK_FRAME(__VA_ARGS__)
-// The first two in a module of stdlib/.
-#define SNK_LIB_DEF(...)                                                                           \
-    SNK_LIB_FRAME(__VA_ARGS__);                                                                    \
-    SNK_ENTER()
-#define SNK_LIB_DEF_RECURSIVE(...)                                                                 \
-    SNK_LIB_FRAME(__VA_ARGS__);                                                                    \
-    SNK_ENTER_POLL()
-// In a machine function of a generator: a part of the generator's frame.
-#define SNK_PART_OF(name, line)                                                                    \
-    [[maybe_unused]] static constexpr snakehead::Function fn_{name, snk_file_, line}
-
 // The safe points of 4.6 (interrupt.hpp): the entry of a function on a cycle of calls
-// (SNK_ENTER_POLL instead of SNK_ENTER) and a loop's back edge (SNK_POLL). A shipping build
+// (SNK_ENTER_POLL instead of SNK_ENTER) and a loop's back edge (SNK_SAFEPOINT). A shipping build
 // under a host (SNAKEHEAD_NO_INTERRUPT_CHECKS, which the driver defines for every unit it
 // compiles for the program: its modules, the host's sources and main; the runtime is the same
-// in every kind) has none: SNK_ENTER_POLL counts the depth alone and SNK_POLLED() is true. The
+// in every kind) has none: SNK_ENTER_POLL counts the depth alone and SNK_POLL() is true. The
 // generated code is the same in every kind of build.
 #if defined(SNAKEHEAD_NO_INTERRUPT_CHECKS)
 #define SNK_ENTER_POLL() SNK_ENTER()
-#define SNK_POLLED() true
+#define SNK_POLL() true
 #else
 #define SNK_ENTER_POLL()                                                                           \
     if (!snakehead::enter_and_poll()) [[unlikely]]                                                 \
         return snk_ret_();                                                                         \
     snakehead::activation depth_
-#define SNK_POLLED() snakehead::safepoint()
+#define SNK_POLL() snakehead::safepoint()
 #endif
-
-// After a call, and after an operation whose failure only the flag shows.
-#define SNK_CHECK(line) SNK_REQUIRE(!snakehead::raised(), line)
-
-// After an operation whose own result says it failed (a null place, a false status).
-#define SNK_REQUIRE(ok, line)                                                                      \
-    do {                                                                                           \
-        if (!(ok)) [[unlikely]] {                                                                  \
-            SNK_HERE_(line);                                                                       \
-            return snk_ret_();                                                                     \
-        }                                                                                          \
-    } while (0)
-
-// Where no entry is added: after a guard for an exception already pending inside it, after a
-// bare raise.
-#define SNK_PASS()                                                                                 \
-    do {                                                                                           \
-        if (snakehead::raised()) [[unlikely]]                                                      \
-            return snk_ret_();                                                                     \
-    } while (0)
-
-// A safe point: the collector may run here.
-#define SNK_GC() snakehead::shadow::safe_point()
 
 // At a loop's back edge (the top of its body) in a function with a frame: KeyboardInterrupt,
 // raised by the safe point, is pending.
-#define SNK_POLL(line) SNK_REQUIRE(SNK_POLLED(), line)
+#define SNK_SAFEPOINT(line) SNK_REQUIRE(SNK_POLL(), line)
 
-// The two pairs that stand together most often.
-#define SNK_CHECK_GC(line)                                                                         \
-    do {                                                                                           \
-        SNK_CHECK(line);                                                                           \
-        SNK_GC();                                                                                  \
-    } while (0)
-#define SNK_GC_POLL(line)                                                                          \
-    do {                                                                                           \
-        SNK_GC();                                                                                  \
-        SNK_POLL(line);                                                                            \
-    } while (0)
+// After a call, and after an operation whose failure only the flag shows.
+#define SNK_CHECK(line)                                                                            \
+    if (snakehead::raised()) [[unlikely]] {                                                        \
+        SNK_HERE_(line);                                                                           \
+        return snk_ret_();                                                                         \
+    }
 
-// raise X, raise X from Y: after the object is made. The printer puts an object whose text has a
+// After an operation whose own result says it failed (a null place, a false status).
+#define SNK_REQUIRE(ok, line)                                                                      \
+    if (!(ok)) [[unlikely]] {                                                                      \
+        SNK_HERE_(line);                                                                           \
+        return snk_ret_();                                                                         \
+    }
+
+// Where no entry is added: after a guard for an exception already pending inside it, after a
+// bare raise.
+#define SNK_PASS                                                                                   \
+    if (snakehead::raised()) [[unlikely]]                                                          \
+        return snk_ret_();
+
+// raise X, raise X from Y: after the object is made. The lowering puts an object whose text has a
 // comma outside brackets (a template's arguments) in parentheses.
 #define SNK_RAISE(object, line)                                                                    \
     do {                                                                                           \
@@ -178,74 +143,3 @@
         SNK_HERE_(line);                                                                           \
         return snk_ret_();                                                                         \
     } while (0)
-
-// The tests in a generator's machine, which leaves with the exception (raised_out): after a call; after an
-// operation whose result says it failed; where no entry is added; and at a loop's back edge.
-#define SNK_LEAVE_REQUIRE(ok, line)                                                                \
-    do {                                                                                           \
-        if (!(ok)) {                                                                               \
-            snakehead::tb_here(&fn_, line);                                                        \
-            state = -1;                                                                            \
-            return snakehead::raised_out(this);                                                    \
-        }                                                                                          \
-    } while (0)
-#define SNK_LEAVE_CHECK(line) SNK_LEAVE_REQUIRE(!snakehead::raised(), line)
-#define SNK_LEAVE_UNLESS_(ok)                                                                      \
-    do {                                                                                           \
-        if (!(ok)) {                                                                               \
-            state = -1;                                                                            \
-            return snakehead::raised_out(this);                                                    \
-        }                                                                                          \
-    } while (0)
-#define SNK_LEAVE_PASS() SNK_LEAVE_UNLESS_(!snakehead::raised())
-#define SNK_LEAVE_POLL() SNK_LEAVE_UNLESS_(SNK_POLLED())
-
-// try, except, else and finally, and with (snakehead::try_, with_: errors.hpp). Each block is a lambda's body, so a
-// `return` in one leaves the block alone: the compiler writes the function's after it.
-//
-//     SNK_TRY {
-//         ...
-//     } SNK_EXCEPT(ValueError, e) {                       // except ValueError as e; SNK_EXCEPT(ValueError) without it
-//         ...
-//     } SNK_EXCEPT_OF(LookupError, (KeyError, IndexError), e) {   // except (KeyError, IndexError) as e: e is a LookupError
-//         ...
-//     } SNK_ELSE {
-//         ...
-//     } SNK_FINALLY {
-//         ...
-//     } SNK_END_TRY                                       // and an exception that is still pending: return
-//
-// SNK_END_GUARD ends one after which something else is to be done (or nothing may be pending).
-#define SNK_BLOCK_ using snk_ret_ [[maybe_unused]] = void;
-#define SNK_TRY snakehead::try_(([&] { SNK_BLOCK_
-#define SNK_EXCEPT(T, ...) }), snakehead::except<T>([&](T* __VA_ARGS__) { SNK_BLOCK_
-#define SNK_EXCEPT_OF(T, classes, ...) }), snakehead::except_as<T, SNK_REM_ classes>([&](T* __VA_ARGS__) { SNK_BLOCK_
-#define SNK_ELSE }), snakehead::otherwise([&] { SNK_BLOCK_
-#define SNK_FINALLY }), snakehead::finally([&] { SNK_BLOCK_
-#define SNK_END_GUARD }));
-#define SNK_END_TRY SNK_END_GUARD SNK_PASS();
-
-//     SNK_WITH(manager, 12, T v) {
-//         ...
-//     } SNK_END_WITH
-//
-// SNK_WITH_ASKED, where __exit__ may suppress an exception: SNK_SUPPRESSED { } is what is done then.
-#define SNK_WITH(manager, line, ...) snakehead::with_(snk_fn_, line, manager, [&](__VA_ARGS__) { SNK_BLOCK_
-#define SNK_END_WITH });
-#define SNK_WITH_ASKED(manager, line, ...) if (SNK_WITH(manager, line, __VA_ARGS__)
-#define SNK_SUPPRESSED }))
-
-// A class's tables for the collector and for reflection: the usual case (no base, no finalizer), and a generator's.
-#define SNK_CLASS_TABLES(C, name, module)                                                          \
-    const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, nullptr, false,     \
-                                       0, &C::descriptor};                                         \
-    const snakehead::Descriptor C::descriptor{name, nullptr, &C::gc_type, module,                  \
-                                              snakehead::type_id(module, name),                    \
-                                              snakehead::Kind::Class, 0,                           \
-                                              snakehead::object_offset_of<C>}
-#define SNK_GENERATOR_TABLES(C, name)                                                              \
-    const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, nullptr, true, 0,   \
-                                       &C::descriptor};                                            \
-    const snakehead::Descriptor C::descriptor{name, nullptr, &C::gc_type, nullptr, 0,              \
-                                              snakehead::Kind::Class, 0,                           \
-                                              snakehead::object_offset_of<C>}

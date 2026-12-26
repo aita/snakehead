@@ -11,41 +11,31 @@ export module protocol_bases;
 
 import snakehead;
 
-namespace snk::protocol_bases {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::protocol_bases
-
 export namespace snk::protocol_bases {
 
-inline constexpr const char* snk_file_ = "protocol_bases.py";
-
 // L6: class Closable(Protocol):
-struct Closable : Object {
+struct Closable : snakehead::Object {
 
     // L7: def close(self) -> None:
     virtual void close() = 0;
 
-    virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
-// a T that conforms to Closable, stored as a Closable (type erasure): its functions call the
-//         object's
+// a T that conforms to Closable, stored as a Closable (type erasure): its functions call the object's
 template <class T>
 struct Closable_of final : Closable {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     T obj;
 
     explicit Closable_of(T obj);
 
     void close() override;
 
-    Object* snk_object_() const override { return py::proto_object(obj); }
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 template <class T> Closable_of<T>::Closable_of(T obj) : obj(obj) {}
@@ -55,16 +45,20 @@ template <class T> void Closable_of<T>::close()
     obj->close();
 }
 
-template <class T> void Closable_of<T>::trace_fields(py::Tracer& t) const
+template <class T> void Closable_of<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->obj);
+    snakehead::trace(t, this->obj);
 }
 
-template <class T> const py::GcType Closable_of<T>::gc_type{sizeof(Closable_of<T>),
-        &py::trace_object<Closable_of<T>>, nullptr, false, 0, &Closable_of<T>::descriptor};
-template <class T> const py::Descriptor Closable_of<T>::descriptor{"Closable", nullptr,
-        &Closable_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
-        py::object_offset_of<Closable_of<T>>};
+template <class T> const snakehead::GcType Closable_of<T>::gc_type{sizeof(Closable_of<T>),
+                                                                   &snakehead::trace_object<Closable_of<T>>,
+                                                                   nullptr, false, 0,
+                                                                   &Closable_of<T>::descriptor};
+template <class T> const snakehead::Descriptor Closable_of<T>::descriptor{"Closable", nullptr,
+                                                                          &Closable_of<T>::gc_type,
+                                                                          nullptr, 0,
+                                                                          snakehead::Kind::Class, 0,
+                                                                          snakehead::object_offset_of<Closable_of<T>>};
 
 // what Closable asks of a class (the checker has checked the types)
 template <class T>
@@ -73,202 +67,213 @@ concept Closable_protocol = requires(T x) { x->close(); };
 template <Closable_protocol Closable_c> void shut(Closable_c c);
 
 // L10: class Reader(Protocol):
-struct Reader : Object {
-    str& name;
+struct Reader : snakehead::Object {
+    snakehead::str& name;
 
     // (the attributes: references to the object's own fields)
-    explicit Reader(str& name);
+    explicit Reader(snakehead::str& name);
 
     // L13: def read(self, n: int) -> str:
-    virtual str read(Int n) = 0;
+    virtual snakehead::str read(snakehead::Int n) = 0;
 
-    virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Reader, stored as a Reader (type erasure): its functions call the object's
 template <class T>
 struct Reader_of final : Reader {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     T obj;
 
     explicit Reader_of(T obj);
 
-    str read(Int n) override;
+    snakehead::str read(snakehead::Int n) override;
 
-    Object* snk_object_() const override { return py::proto_object(obj); }
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 template <class T> Reader_of<T>::Reader_of(T obj) : Reader(obj->name), obj(obj) {}
 
-template <class T> str Reader_of<T>::read(Int n)
+template <class T> snakehead::str Reader_of<T>::read(snakehead::Int n)
 {
     return obj->read(n);
 }
 
-template <class T> void Reader_of<T>::trace_fields(py::Tracer& t) const
+template <class T> void Reader_of<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->obj);
+    snakehead::trace(t, this->obj);
 }
 
-template <class T> const py::GcType Reader_of<T>::gc_type{sizeof(Reader_of<T>),
-        &py::trace_object<Reader_of<T>>, nullptr, false, 0, &Reader_of<T>::descriptor};
-template <class T> const py::Descriptor Reader_of<T>::descriptor{"Reader", nullptr,
-        &Reader_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Reader_of<T>>};
+template <class T> const snakehead::GcType Reader_of<T>::gc_type{sizeof(Reader_of<T>),
+                                                                 &snakehead::trace_object<Reader_of<T>>,
+                                                                 nullptr, false, 0,
+                                                                 &Reader_of<T>::descriptor};
+template <class T> const snakehead::Descriptor Reader_of<T>::descriptor{"Reader", nullptr,
+                                                                        &Reader_of<T>::gc_type,
+                                                                        nullptr, 0,
+                                                                        snakehead::Kind::Class, 0,
+                                                                        snakehead::object_offset_of<Reader_of<T>>};
 
 // what Reader asks of a class (the checker has checked the types)
 template <class T>
-concept Reader_protocol = requires(T x, Int a1) { x->read(a1); x->name; };
+concept Reader_protocol = requires(T x, snakehead::Int a1) { x->read(a1); x->name; };
 
 // L16: class Seekable(Protocol):
-struct Seekable : Object {
+struct Seekable : snakehead::Object {
 
     // L17: def seek(self, pos: int) -> int:
-    virtual Int seek(Int pos) = 0;
+    virtual snakehead::Int seek(snakehead::Int pos) = 0;
 
     // L19: def tell(self) -> int:
-    virtual Int tell() = 0;
+    virtual snakehead::Int tell() = 0;
 
-    virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
-// a T that conforms to Seekable, stored as a Seekable (type erasure): its functions call the
-//         object's
+// a T that conforms to Seekable, stored as a Seekable (type erasure): its functions call the object's
 template <class T>
 struct Seekable_of final : Seekable {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     T obj;
 
     explicit Seekable_of(T obj);
 
-    Int seek(Int pos) override;
+    snakehead::Int seek(snakehead::Int pos) override;
 
-    Int tell() override;
+    snakehead::Int tell() override;
 
-    Object* snk_object_() const override { return py::proto_object(obj); }
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 template <class T> Seekable_of<T>::Seekable_of(T obj) : obj(obj) {}
 
-template <class T> Int Seekable_of<T>::seek(Int pos)
+template <class T> snakehead::Int Seekable_of<T>::seek(snakehead::Int pos)
 {
     return obj->seek(pos);
 }
 
-template <class T> Int Seekable_of<T>::tell()
+template <class T> snakehead::Int Seekable_of<T>::tell()
 {
     return obj->tell();
 }
 
-template <class T> void Seekable_of<T>::trace_fields(py::Tracer& t) const
+template <class T> void Seekable_of<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->obj);
+    snakehead::trace(t, this->obj);
 }
 
-template <class T> const py::GcType Seekable_of<T>::gc_type{sizeof(Seekable_of<T>),
-        &py::trace_object<Seekable_of<T>>, nullptr, false, 0, &Seekable_of<T>::descriptor};
-template <class T> const py::Descriptor Seekable_of<T>::descriptor{"Seekable", nullptr,
-        &Seekable_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
-        py::object_offset_of<Seekable_of<T>>};
+template <class T> const snakehead::GcType Seekable_of<T>::gc_type{sizeof(Seekable_of<T>),
+                                                                   &snakehead::trace_object<Seekable_of<T>>,
+                                                                   nullptr, false, 0,
+                                                                   &Seekable_of<T>::descriptor};
+template <class T> const snakehead::Descriptor Seekable_of<T>::descriptor{"Seekable", nullptr,
+                                                                          &Seekable_of<T>::gc_type,
+                                                                          nullptr, 0,
+                                                                          snakehead::Kind::Class, 0,
+                                                                          snakehead::object_offset_of<Seekable_of<T>>};
 
 // what Seekable asks of a class (the checker has checked the types)
 template <class T>
-concept Seekable_protocol = requires(T x, Int a1) { x->seek(a1); x->tell(); };
+concept Seekable_protocol = requires(T x, snakehead::Int a1) { x->seek(a1); x->tell(); };
 
 // L22: class ReadSeeker(Reader, Seekable, Protocol):
-struct ReadSeeker : Object {
-    str& name;
+struct ReadSeeker : snakehead::Object {
+    snakehead::str& name;
 
     // (the attributes: references to the object's own fields)
-    explicit ReadSeeker(str& name);
+    explicit ReadSeeker(snakehead::str& name);
 
     // L13: def read(self, n: int) -> str:
-    virtual str read(Int n) = 0;
+    virtual snakehead::str read(snakehead::Int n) = 0;
 
     // L17: def seek(self, pos: int) -> int:
-    virtual Int seek(Int pos) = 0;
+    virtual snakehead::Int seek(snakehead::Int pos) = 0;
 
     // L19: def tell(self) -> int:
-    virtual Int tell() = 0;
+    virtual snakehead::Int tell() = 0;
 
-    virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
-// a T that conforms to ReadSeeker, stored as a ReadSeeker (type erasure): its functions call the
-//         object's
+// a T that conforms to ReadSeeker, stored as a ReadSeeker (type erasure): its functions call the object's
 template <class T>
 struct ReadSeeker_of final : ReadSeeker {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     T obj;
 
     explicit ReadSeeker_of(T obj);
 
-    str read(Int n) override;
+    snakehead::str read(snakehead::Int n) override;
 
-    Int seek(Int pos) override;
+    snakehead::Int seek(snakehead::Int pos) override;
 
-    Int tell() override;
+    snakehead::Int tell() override;
 
-    Object* snk_object_() const override { return py::proto_object(obj); }
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 template <class T> ReadSeeker_of<T>::ReadSeeker_of(T obj) : ReadSeeker(obj->name), obj(obj) {}
 
-template <class T> str ReadSeeker_of<T>::read(Int n)
+template <class T> snakehead::str ReadSeeker_of<T>::read(snakehead::Int n)
 {
     return obj->read(n);
 }
 
-template <class T> Int ReadSeeker_of<T>::seek(Int pos)
+template <class T> snakehead::Int ReadSeeker_of<T>::seek(snakehead::Int pos)
 {
     return obj->seek(pos);
 }
 
-template <class T> Int ReadSeeker_of<T>::tell()
+template <class T> snakehead::Int ReadSeeker_of<T>::tell()
 {
     return obj->tell();
 }
 
-template <class T> void ReadSeeker_of<T>::trace_fields(py::Tracer& t) const
+template <class T> void ReadSeeker_of<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->obj);
+    snakehead::trace(t, this->obj);
 }
 
-template <class T> const py::GcType ReadSeeker_of<T>::gc_type{sizeof(ReadSeeker_of<T>),
-        &py::trace_object<ReadSeeker_of<T>>, nullptr, false, 0, &ReadSeeker_of<T>::descriptor};
-template <class T> const py::Descriptor ReadSeeker_of<T>::descriptor{"ReadSeeker", nullptr,
-        &ReadSeeker_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
-        py::object_offset_of<ReadSeeker_of<T>>};
+template <class T> const snakehead::GcType ReadSeeker_of<T>::gc_type{sizeof(ReadSeeker_of<T>),
+                                                                     &snakehead::trace_object<ReadSeeker_of<T>>,
+                                                                     nullptr, false, 0,
+                                                                     &ReadSeeker_of<T>::descriptor};
+template <class T> const snakehead::Descriptor ReadSeeker_of<T>::descriptor{"ReadSeeker", nullptr,
+                                                                            &ReadSeeker_of<T>::gc_type,
+                                                                            nullptr, 0,
+                                                                            snakehead::Kind::Class,
+                                                                            0,
+                                                                            snakehead::object_offset_of<ReadSeeker_of<T>>};
 
 // what ReadSeeker asks of a class (the checker has checked the types)
 template <class T>
-concept ReadSeeker_protocol = requires(T x, Int a1, Int a2) { x->read(a1); x->seek(a2); x->tell();
-        x->name; };
+concept ReadSeeker_protocol = requires(T x, snakehead::Int a1, snakehead::Int a2) { x->read(a1); x->seek(a2); x->tell(); x->name; };
 
 // L26: class File(ReadSeeker, Closable, Protocol):
-struct File : Object {
-    str& name;
-    Int& size;
+struct File : snakehead::Object {
+    snakehead::str& name;
+    snakehead::Int& size;
 
     // (the attributes: references to the object's own fields)
-    File(str& name, Int& size);
+    File(snakehead::str& name, snakehead::Int& size);
 
     // L13: def read(self, n: int) -> str:
-    virtual str read(Int n) = 0;
+    virtual snakehead::str read(snakehead::Int n) = 0;
 
     // L17: def seek(self, pos: int) -> int:
-    virtual Int seek(Int pos) = 0;
+    virtual snakehead::Int seek(snakehead::Int pos) = 0;
 
     // L19: def tell(self) -> int:
-    virtual Int tell() = 0;
+    virtual snakehead::Int tell() = 0;
 
     // L7: def close(self) -> None:
     virtual void close() = 0;
@@ -276,46 +281,46 @@ struct File : Object {
     // L31: def flush(self) -> None:
     virtual void flush() = 0;
 
-    virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to File, stored as a File (type erasure): its functions call the object's
 template <class T>
 struct File_of final : File {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     T obj;
 
     explicit File_of(T obj);
 
-    str read(Int n) override;
+    snakehead::str read(snakehead::Int n) override;
 
-    Int seek(Int pos) override;
+    snakehead::Int seek(snakehead::Int pos) override;
 
-    Int tell() override;
+    snakehead::Int tell() override;
 
     void close() override;
 
     void flush() override;
 
-    Object* snk_object_() const override { return py::proto_object(obj); }
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 template <class T> File_of<T>::File_of(T obj) : File(obj->name, obj->size), obj(obj) {}
 
-template <class T> str File_of<T>::read(Int n)
+template <class T> snakehead::str File_of<T>::read(snakehead::Int n)
 {
     return obj->read(n);
 }
 
-template <class T> Int File_of<T>::seek(Int pos)
+template <class T> snakehead::Int File_of<T>::seek(snakehead::Int pos)
 {
     return obj->seek(pos);
 }
 
-template <class T> Int File_of<T>::tell()
+template <class T> snakehead::Int File_of<T>::tell()
 {
     return obj->tell();
 }
@@ -330,41 +335,44 @@ template <class T> void File_of<T>::flush()
     obj->flush();
 }
 
-template <class T> void File_of<T>::trace_fields(py::Tracer& t) const
+template <class T> void File_of<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->obj);
+    snakehead::trace(t, this->obj);
 }
 
-template <class T> const py::GcType File_of<T>::gc_type{sizeof(File_of<T>),
-        &py::trace_object<File_of<T>>, nullptr, false, 0, &File_of<T>::descriptor};
-template <class T> const py::Descriptor File_of<T>::descriptor{"File", nullptr,
-        &File_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<File_of<T>>};
+template <class T> const snakehead::GcType File_of<T>::gc_type{sizeof(File_of<T>),
+                                                               &snakehead::trace_object<File_of<T>>,
+                                                               nullptr, false, 0,
+                                                               &File_of<T>::descriptor};
+template <class T> const snakehead::Descriptor File_of<T>::descriptor{"File", nullptr,
+                                                                      &File_of<T>::gc_type, nullptr,
+                                                                      0, snakehead::Kind::Class, 0,
+                                                                      snakehead::object_offset_of<File_of<T>>};
 
 // what File asks of a class (the checker has checked the types)
 template <class T>
-concept File_protocol = requires(T x, Int a1, Int a2) { x->read(a1); x->seek(a2); x->tell();
-        x->close(); x->flush(); x->name; x->size; };
+concept File_protocol = requires(T x, snakehead::Int a1, snakehead::Int a2) { x->read(a1); x->seek(a2); x->tell(); x->close(); x->flush(); x->name; x->size; };
 
 // L34: class Text:
-struct Text : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
-    str text{};
-    Int pos{};
-    Int size{};
+struct Text : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+    snakehead::str text{};
+    snakehead::Int pos{};
+    snakehead::Int size{};
 
     // L35: def __init__(self, text: str) -> None:
-    SNK_SMALL void init_(str text);
+    SNK_SMALL void init_(snakehead::str text);
 
     // L41: def read(self, n: int) -> str:
-    virtual str read(Int n);
+    virtual snakehead::str read(snakehead::Int n);
 
     // L46: def seek(self, pos: int) -> int:
-    SNK_SMALL Int seek(Int pos);
+    SNK_SMALL snakehead::Int seek(snakehead::Int pos);
 
     // L50: def tell(self) -> int:
-    SNK_SMALL Int tell();
+    SNK_SMALL snakehead::Int tell();
 
     // L53: def close(self) -> None:
     SNK_SMALL void close();
@@ -372,99 +380,121 @@ struct Text : Object {
     // L56: def flush(self) -> None:
     SNK_SMALL void flush();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L60: class Loud(Text):
 struct Loud : Text {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L61: def read(self, n: int) -> str:
-    SNK_SMALL str read(Int n) override;
+    SNK_SMALL snakehead::str read(snakehead::Int n) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline Text* t{};
-inline list<File*> files = list<File*>::of_object(nullptr);
+inline snakehead::list<File*> files = snakehead::list<File*>::of_object(nullptr);
 inline File* f{};
 inline bool snk_h_set_f{};
 inline ReadSeeker* kept{};
-inline list<Closable*> closers = list<Closable*>::of_object(nullptr);
+inline snakehead::list<Closable*> closers = snakehead::list<Closable*>::of_object(nullptr);
 inline Closable* c{};
 inline bool snk_h_set_c{};
 
 // L66: def head(f: Reader) -> str:
-template <Reader_protocol Reader_f> str head(Reader_f f)
+template <Reader_protocol Reader_f> snakehead::str head(Reader_f f)
 {
-    SNK_DEF("head", 66, str);  SNK_ROOTS(f, (str) read_1);
-
+    static constexpr snakehead::Function fn_{"head", "protocol_bases.py", 66};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L67: return f.read(2)
-    str read_1 = f->read(2);  SNK_KEEP(read_1); SNK_DROP(f); SNK_CHECK_GC(67);
+    SNK_ROOTS(depth_.context(), decltype(f), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, f);
+    snakehead::str read_1 = f->read(2);
+    snakehead::shadow::root<1>(snk_roots_, read_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(67);
+    snakehead::shadow::safe_point();
     return read_1;
 }
 
 // L70: def twice(f: ReadSeeker) -> str:
-template <ReadSeeker_protocol ReadSeeker_f> str twice(ReadSeeker_f f)
+template <ReadSeeker_protocol ReadSeeker_f> snakehead::str twice(ReadSeeker_f f)
 {
-    SNK_DEF("twice", 70, str);
-
-    Int at = f->tell();  SNK_CHECK(71);  SNK_ROOTS(f, at, (str) a);
-    str a = protocol_bases::head<ReadSeeker_f>(f);  SNK_KEEP(a); SNK_CHECK_GC(72);
-    f->seek(at);  SNK_CHECK(73);
+    static constexpr snakehead::Function fn_{"twice", "protocol_bases.py", 70};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    snakehead::Int at = f->tell();
+    SNK_CHECK(71);
+    SNK_ROOTS(depth_.context(), decltype(f), snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, f);
+    snakehead::shadow::root<1>(snk_roots_, at);
+    snakehead::str a = ::snk::protocol_bases::head<ReadSeeker_f>(f);
+    snakehead::shadow::root<2>(snk_roots_, a);
+    SNK_CHECK(72);
+    snakehead::shadow::safe_point();
+    f->seek(at);
+    SNK_CHECK(73);
     // L74: return a + f.read(3) + f.name
-    str read_1 = f->read(3);  SNK_CHECK(74);
-    return py::format(a, read_1, f->name);
+    snakehead::str read_1 = f->read(3);
+    SNK_CHECK(74);
+    return snakehead::format(a, read_1, f->name);
 }
 
 // L77: def same[T: ReadSeeker](f: T) -> T:
 template <class T> T same(T f)
 {
-    SNK_DEF("same", 77, T);
-
-    f->seek(1);  SNK_CHECK(78);
+    static constexpr snakehead::Function fn_{"same", "protocol_bases.py", 77};
+    SNK_FRAME(T);
+    SNK_ENTER();
+    f->seek(1);
+    SNK_CHECK(78);
     return f;
 }
 
 // L82: def finish(f: File) -> int:
-template <File_protocol File_f> Int finish(File_f f)
+template <File_protocol File_f> snakehead::Int finish(File_f f)
 {
-    SNK_DEF("finish", 82, Int);
-
-    f->flush();  SNK_CHECK(83);
-    protocol_bases::shut<File_f>(f);  SNK_CHECK(84);
+    static constexpr snakehead::Function fn_{"finish", "protocol_bases.py", 82};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    f->flush();
+    SNK_CHECK(83);
+    ::snk::protocol_bases::shut<File_f>(f);
+    SNK_CHECK(84);
     return f->size;
 }
 
 // L88: def shut(c: Closable) -> None:
 template <Closable_protocol Closable_c> void shut(Closable_c c)
 {
-    SNK_DEF("shut", 88, void);
-
-    c->close();  SNK_CHECK(89);
+    static constexpr snakehead::Function fn_{"shut", "protocol_bases.py", 88};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    c->close();
+    SNK_CHECK(89);
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, t);
-    py::trace(tracer, files);
-    py::trace(tracer, f);
-    py::trace(tracer, kept);
-    py::trace(tracer, closers);
-    py::trace(tracer, c);
+    snakehead::trace(snk_h_tracer, t);
+    snakehead::trace(snk_h_tracer, files);
+    snakehead::trace(snk_h_tracer, f);
+    snakehead::trace(snk_h_tracer, kept);
+    snakehead::trace(snk_h_tracer, closers);
+    snakehead::trace(snk_h_tracer, c);
 }
 
 // protocol_bases.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (protocol_bases.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (protocol_bases.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L92: t = Text("abcdef") print(twice(t), same(t).size, same(t).tell(), finish(t))
-//         print(twice(Loud("xyzw"))) files:
+// L92: t = Text("abcdef") print(twice(t), same(t).size, same(t).tell(), finish(t)) print(twice(Loud("xyzw"))) files:
 void snk_h_start();
 
 }  // namespace snk::protocol_bases

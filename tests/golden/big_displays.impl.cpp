@@ -17,17 +17,13 @@ import snakehead;
 
 namespace snk::big_displays {
 
-namespace py = snakehead;
-using py::Int, py::dict, py::list, py::set, py::str;
-
-constexpr const char* snk_file_ = "big_displays.py";
-
 // L25: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 25, void);
-
-    list<Int> ints = [] {
+    static constexpr snakehead::Function fn_{"main", "big_displays.py", 25};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::list<snakehead::Int> ints = [] {
         static constexpr std::int32_t snk_rows_[] = {
             0,
             7,
@@ -330,10 +326,10 @@ void main()
             220,
             227,
         };
-        return py::of_rows<list<Int>>(snk_rows_);
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
     }();
-    dict<str, Int> codes = [] {
-        static constexpr std::pair<py::TextRow, std::int32_t> snk_rows_[] = {
+    snakehead::dict<snakehead::str, snakehead::Int> codes = [] {
+        static constexpr std::pair<snakehead::TextRow, std::int32_t> snk_rows_[] = {
             {"k0", 0},
             {"k1", 1},
             {"k2", 2},
@@ -475,11 +471,10 @@ void main()
             {"k138", 138},
             {"k139", 139},
         };
-        return py::of_rows<dict<str, Int>>(snk_rows_);
+        return snakehead::of_rows<snakehead::dict<snakehead::str, snakehead::Int>>(snk_rows_);
     }();
-    dict<std::pair<Int, Int>, Int> pairs = [] {
-        static constexpr std::pair<std::pair<std::int32_t, std::int32_t>,
-                std::int32_t> snk_rows_[] = {
+    snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> pairs = [] {
+        static constexpr std::pair<std::pair<std::int32_t, std::int32_t>, std::int32_t> snk_rows_[] = {
             {{0, 1}, 0},
             {{1, 1}, 1},
             {{2, 1}, 2},
@@ -621,9 +616,9 @@ void main()
             {{138, 1}, 138},
             {{139, 1}, 139},
         };
-        return py::of_rows<dict<std::pair<Int, Int>, Int>>(snk_rows_);
+        return snakehead::of_rows<snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>(snk_rows_);
     }();
-    set<Int> some = [] {
+    snakehead::set<snakehead::Int> some = [] {
         static constexpr std::int32_t snk_rows_[] = {
             0,
             7,
@@ -926,10 +921,10 @@ void main()
             220,
             227,
         };
-        return py::of_rows<set<Int>>(snk_rows_);
+        return snakehead::of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
     }();
-    list<str> strs = [] {
-        static constexpr py::TextRow snk_rows_[] = {
+    snakehead::list<snakehead::str> strs = [] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
             "s0",
             "s1",
             "s2",
@@ -1231,35 +1226,63 @@ void main()
             "s298",
             "s299",
         };
-        return py::of_rows<list<str>>(snk_rows_);
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
     }();
     // L120: print(len(NAMES), NAMES[149], len(ints), sum(ints), codes['k139'], list(codes)[70:73])
-    Int snk_u = py::len(big_displays::NAMES);
-    str item_1{};
-    SNK_REQUIRE(big_displays::NAMES.item(149, item_1), 120);
-    Int snk_u_1 = py::len(ints);
-            SNK_ROOTS(codes, pairs, some, strs, snk_u, item_1, snk_u_1, (Int) snk_u_2, (Int) item_2,
-                    (Int) item_3);
-    Int snk_u_2 = py::list_sum(ints);  SNK_KEEP(snk_u_2); SNK_GC();
-    Int item_2{};
-    SNK_REQUIRE(codes.item("k139", item_2), 120);  SNK_KEEP(item_2);
-    py::print(snk_u, item_1, snk_u_1, snk_u_2, item_2, codes.keys_view().list().slice(70, 73));
-            SNK_DROP(codes, item_1); SNK_CHECK_GC(120);
-    // L121: print(pairs[(139, 1)], len(pairs), len(some), 13 in some, 311 in some, strs[299],
-    //         len(strs))
-    Int item_3{};
-    SNK_REQUIRE(pairs.item(std::pair<Int, Int>{139, 1}, item_3), 121);  SNK_KEEP(item_3);
-    py::print(item_3, py::len(pairs), py::len(some), some.contains(13), some.contains(311),
-            strs.unchecked(299), py::len(strs));  SNK_DROP(pairs, some, strs); SNK_CHECK_GC(121);
+    snakehead::Int snk_u = snakehead::len(::snk::big_displays::NAMES);
+    snakehead::str item_1{};
+    SNK_REQUIRE(::snk::big_displays::NAMES.item(149, item_1), 120);
+    snakehead::Int snk_u_1 = snakehead::len(ints);
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>,
+              snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>,
+              snakehead::set<snakehead::Int>, snakehead::list<snakehead::str>, snakehead::Int,
+              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, codes);
+    snakehead::shadow::root<1>(snk_roots_, pairs);
+    snakehead::shadow::root<2>(snk_roots_, some);
+    snakehead::shadow::root<3>(snk_roots_, strs);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
+    snakehead::shadow::root<5>(snk_roots_, item_1);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+    snakehead::Int snk_u_2 = snakehead::list_sum(ints);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
+    snakehead::Int item_2{};
+    SNK_REQUIRE(codes.item("k139", item_2), 120);
+    snakehead::shadow::root<8>(snk_roots_, item_2);
+    snakehead::print(snk_u, item_1, snk_u_1, snk_u_2, item_2,
+                     codes.keys_view().list().slice(70, 73));
+    snakehead::shadow::root<5>(snk_roots_, item_1);
+    snakehead::shadow::root<8>(snk_roots_, item_2);
+    snakehead::shadow::root<4>(snk_roots_, snk_u);
+    snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(120);
+    snakehead::shadow::safe_point();
+    // L121: print(pairs[(139, 1)], len(pairs), len(some), 13 in some, 311 in some, strs[299], len(strs))
+    snakehead::Int item_3{};
+    SNK_REQUIRE(pairs.item(std::pair<snakehead::Int, snakehead::Int>{139, 1}, item_3), 121);
+    snakehead::shadow::root<9>(snk_roots_, item_3);
+    snakehead::print(item_3, snakehead::len(pairs), snakehead::len(some), some.contains(13),
+                     some.contains(311), strs.unchecked(299), snakehead::len(strs));
+    snakehead::shadow::root<9>(snk_roots_, item_3);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(121);
+    snakehead::shadow::safe_point();
 }
 
 // big_displays.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    big_displays::NAMES = py::stored_global<dict<Int, str>>([] {
-        static constexpr std::pair<std::int32_t, py::TextRow> snk_rows_[] = {
+    static constexpr snakehead::Function fn_{"<module>", "big_displays.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::big_displays::NAMES = snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::str>>([] {
+        static constexpr std::pair<std::int32_t, snakehead::TextRow> snk_rows_[] = {
             {0, "v0"},
             {1, "v1"},
             {2, "v2"},
@@ -1411,27 +1434,26 @@ void snk_h_top()
             {148, "v148"},
             {149, "v149"},
         };
-        return py::of_rows<dict<Int, str>>(snk_rows_);
+        return snakehead::of_rows<snakehead::dict<snakehead::Int, snakehead::str>>(snk_rows_);
     }());
 }
 
-// The module's initialisation (big_displays.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (big_displays.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -1439,9 +1461,10 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    big_displays::snk_h_init();  SNK_CHECK(25);
-    big_displays::main();  SNK_CHECK(125);
+    ::snk::big_displays::snk_h_init();
+    SNK_CHECK(25);
+    ::snk::big_displays::main();
+    SNK_CHECK(125);
 }
 
 }  // namespace snk::big_displays

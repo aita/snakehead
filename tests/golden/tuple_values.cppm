@@ -18,26 +18,19 @@ export module tuple_values;
 
 import snakehead;
 
-namespace snk::tuple_values {
-
-namespace py = snakehead;
-using py::Int;
-
-}  // namespace snk::tuple_values
-
 export namespace snk::tuple_values {
 
 // L8: @dataclass(frozen=True)
 // L9: class Point:
 struct Point {
-    static const py::Descriptor descriptor;
-    Int x;
-    Int y;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int x;
+    snakehead::Int y;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Point& snk_h_other) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L14: def main() -> None:

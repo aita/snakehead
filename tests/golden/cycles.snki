@@ -19,4 +19,4 @@ class Chain: heap
   def __init__(n: int) -> None: may raise RecursionError, KeyboardInterrupt; may allocate; escapes n
   def length() -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, Other, walker.Bad; may allocate
-cpp-interface 1075bf2382da253999b1dce78b4c9ab1
+cpp-interface 45c00c04e0a37fdee2b395edcd95d7eb

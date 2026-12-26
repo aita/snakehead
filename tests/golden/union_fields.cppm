@@ -19,14 +19,11 @@ import snakehead;
 
 namespace snk::union_fields {
 
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -38,7 +35,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,102 +49,99 @@ export namespace snk::union_fields {
 
 // L7: @dataclass
 // L8: class A:
-struct A : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int line{};
-    str a{};
+struct A : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int line{};
+    snakehead::str a{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int line, str a);
+    void init_(snakehead::Int line, snakehead::str a);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L13: @dataclass
 // L14: class B:
-struct B : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int line{};
-    Int b{};
+struct B : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int line{};
+    snakehead::Int b{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int line, Int b);
+    void init_(snakehead::Int line, snakehead::Int b);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L19: @dataclass(frozen=True)
 // L20: class C:
 struct C {
-    static const py::Descriptor descriptor;
-    Int line;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int line;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L28: @dataclass
 // L29: class D:
-struct D : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str line{};
+struct D : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str line{};
     std::variant<A*, D*, std::monostate> next{};
 
     // (the __init__ @dataclass generates)
-    void init_(str line, std::variant<A*, D*, std::monostate> next);
+    void init_(snakehead::str line, std::variant<A*, D*, std::monostate> next);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L34: class Plain:
-struct Plain : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int line{};
-    list<std::variant<A*, Plain*>> kids{};
+struct Plain : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int line{};
+    snakehead::list<std::variant<A*, Plain*>> kids{};
 
     // L35: def __init__(self, line: int) -> None:
-    SNK_SMALL void init_(Int line);
+    SNK_SMALL void init_(snakehead::Int line);
 
     // L39: def twice(self) -> int:
-    SNK_SMALL Int twice();
+    SNK_SMALL snakehead::Int twice();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline Plain* pl{};
 
 // L24: def f(r: A | B | C) -> int:
-SNK_SMALL Int f(std::variant<A*, B*, C> r);
+SNK_SMALL snakehead::Int f(std::variant<A*, B*, C> r);
 
 // L43: def many(r: A | B | None, d: A | D, p: A | Plain | None) -> None:
-void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d,
-        std::variant<A*, Plain*, std::monostate> p);
+void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d, std::variant<A*, Plain*,
+          std::monostate> p);
 
 // L57: def pick(n: int) -> A | B:
-SNK_SMALL std::variant<A*, B*> pick(Int n);
+SNK_SMALL std::variant<A*, B*> pick(snakehead::Int n);
 
 // L62: def deep(d: D) -> str:
-str deep(D* d);
+snakehead::str deep(D* d);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, pl);
+    snakehead::trace(snk_h_tracer, pl);
 }
 
 // union_fields.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (union_fields.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (union_fields.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L66: print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10) pl = Plain(9)
-//         pl.kids += [A(4, "x"), Plain(8)] many(A(7, ""), D("dd", None), pl) many(None, A(1, ""),
-//         Plain(3)) print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
+// L66: print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10) pl = Plain(9) pl.kids += [A(4, "x"), Plain(8)] many(A(7, ""), D("dd", None), pl) many(None, A(1, ""), Plain(3)) print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
 void snk_h_start();
 
 }  // namespace snk::union_fields

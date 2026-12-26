@@ -15,48 +15,45 @@ import snakehead;
 
 namespace snk::tools {
 
-namespace py = snakehead;
-using py::Int, py::Object, py::str;
-
-Int helper(Int n);
+snakehead::Int helper(snakehead::Int n);
 
 }  // namespace snk::tools
 
 export namespace snk::tools {
 
 // L17: class Counter:
-struct Counter : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Counter : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L18: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L21: def bump(self) -> int:
-    SNK_SMALL Int bump();
+    SNK_SMALL snakehead::Int bump();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L5: def double(n: int) -> int:
-SNK_SMALL Int double_(Int n);
+SNK_SMALL snakehead::Int double_(snakehead::Int n);
 
 // L9: def triple(n: int) -> int:
-SNK_SMALL Int triple(Int n);
+SNK_SMALL snakehead::Int triple(snakehead::Int n);
 
 }  // namespace snk::tools
 
 namespace snk::tools {
 
 // L13: def helper(n: int) -> int:
-SNK_SMALL Int helper(Int n);
+SNK_SMALL snakehead::Int helper(snakehead::Int n);
 
 }  // namespace snk::tools
 
 export namespace snk::tools {
 
 // L26: def lookup(key: str) -> int:
-SNK_SMALL Int lookup(str key);
+SNK_SMALL snakehead::Int lookup(snakehead::str key);
 
 }  // namespace snk::tools

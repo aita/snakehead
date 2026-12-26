@@ -15,36 +15,29 @@ export module strings;
 
 import snakehead;
 
-namespace snk::strings {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::str;
-
-}  // namespace snk::strings
-
 export namespace snk::strings {
 
 // L6: @dataclass
 // L7: class Named:
-struct Named : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
-    Int size{};
+struct Named : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+    snakehead::Int size{};
 
     // (the __init__ @dataclass generates)
-    void init_(str name, Int size);
+    void init_(snakehead::str name, snakehead::Int size);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    str format_(str);
+    snakehead::str format_(snakehead::str);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L12: def main() -> None:

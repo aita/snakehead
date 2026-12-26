@@ -1,835 +1,839 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-49 54 def sqrt(x: float, /) -> float:
-62 66 def exp(x: float, /) -> float:
-78 87 def _log(x: float, /) -> float: ...
-90 90 def _ln(x: int | float) -> float:
-94 93 if isinstance(x, int):
-96 94 return _log_int(x, 0)
-100 95 return _log(x)
-105 99 def _log2(x: float, /) -> float: ...
-115 103 def _log10(x: float, /) -> float: ...
-126 106 def _log_by(x: float, which: int) -> float:
-131 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-152 111 def _log_int(x: int, which: int) -> float:
-156 114 if x <= 0:
-158 115 raise ValueError("expected a positive input")
-160 116 e = _bit_length(x)
-161 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+45 54 def sqrt(x: float, /) -> float:
+58 66 def exp(x: float, /) -> float:
+74 87 def _log(x: float, /) -> float: ...
+86 90 def _ln(x: int | float) -> float:
+89 93 if isinstance(x, int):
+91 94 return _log_int(x, 0)
+96 95 return _log(x)
+102 99 def _log2(x: float, /) -> float: ...
+112 103 def _log10(x: float, /) -> float: ...
+123 106 def _log_by(x: float, which: int) -> float:
+127 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+151 111 def _log_int(x: int, which: int) -> float:
+154 114 if x <= 0:
+156 115 raise ValueError("expected a positive input")
+159 116 e = _bit_length(x)
+160 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
 163 118 return _log_by(float(x), which)
-168 119 m = x >> (e - 64)
-169 120 if m << (e - 64) != x:
-170 121 m |= 1   # (what is cut off, for the rounding of float(m))
-173 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-195 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-199 144 if base is None:
-201 145 return _ln(x)
-205 146 return _ln(x) / _ln(base)
-214 153 def log2(x: int | float, /) -> float:
-218 155 if isinstance(x, int):
-220 156 return _log_int(x, 1)
-224 157 return _log2(x)
-230 190 def sin(x: float, /) -> float:
-243 196 def cos(x: float, /) -> float:
-258 217 def acos(x: float, /) -> float:
-274 371 def lgamma(x: float, /) -> float:
-290 380 def _floor(x: float, /) -> int: ...
-300 384 def _ceil(x: float, /) -> int: ...
-317 399 def floor(x: int | float, /) -> int:
-321 404 if isinstance(x, int):
-322 405 return x
-325 406 return _floor(x)
-333 413 def ceil(x: int | float, /) -> int:
-337 418 if isinstance(x, int):
-338 419 return x
-341 420 return _ceil(x)
-347 438 def fabs(x: float, /) -> float:
-354 564 def isfinite(x: float, /) -> bool:
-365 712 def _bit_length(n: int) -> int:
-367 714 return n.bit_length()
-375 46 inf: Final = float("inf")
-383 47 nan: Final = float("nan")
-389 46 inf: Final = float("inf")
+169 119 m = x >> (e - 64)
+170 120 if m << (e - 64) != x:
+171 121 m |= 1   # (what is cut off, for the rounding of float(m))
+174 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+198 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+202 144 if base is None:
+204 145 return _ln(x)
+209 146 return _ln(x) / _ln(base)
+221 153 def log2(x: int | float, /) -> float:
+224 155 if isinstance(x, int):
+226 156 return _log_int(x, 1)
+231 157 return _log2(x)
+238 190 def sin(x: float, /) -> float:
+251 196 def cos(x: float, /) -> float:
+266 217 def acos(x: float, /) -> float:
+282 371 def lgamma(x: float, /) -> float:
+298 380 def _floor(x: float, /) -> int: ...
+308 384 def _ceil(x: float, /) -> int: ...
+325 399 def floor(x: int | float, /) -> int:
+328 404 if isinstance(x, int):
+329 405 return x
+332 406 return _floor(x)
+341 413 def ceil(x: int | float, /) -> int:
+344 418 if isinstance(x, int):
+345 419 return x
+348 420 return _ceil(x)
+355 438 def fabs(x: float, /) -> float:
+362 564 def isfinite(x: float, /) -> bool:
+373 712 def _bit_length(n: int) -> int:
+375 714 return n.bit_length()
+383 46 inf: Final = float("inf")
+392 47 nan: Final = float("nan")
+399 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
-85 96 class Random:
-168 591 class _Shared(Random):
-197 357 def choice[T](self, seq: list[T]) -> T:
-202 359 return seq[self._index_below(len(seq))]
-210 361 def shuffle[T](self, x: list[T]) -> None:
-214 363 for i in range(len(x) - 1, 0, -1):
-215 365 j = self._randbelow(i + 1)
-217 366 x[i], x[j] = x[j], x[i]
-230 368 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-235 370 pool = list(population)
-245 371 return [pool[j] for j in self._sample_indices(len(pool), k)]
-260 373 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-266 376 w = None if weights is None else list(weights)
-287 377 c = None if cum_weights is None else list(cum_weights)
-302 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+78 96 class Random:
+173 591 class _Shared(Random):
+204 357 def choice[T](self, seq: list[T]) -> T:
+211 359 return seq[self._index_below(len(seq))]
+220 361 def shuffle[T](self, x: list[T]) -> None:
+226 363 for i in range(len(x) - 1, 0, -1):
+227 365 j = self._randbelow(i + 1)
+230 366 x[i], x[j] = x[j], x[i]
+244 368 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+249 370 pool = list(population)
+271 371 return [pool[j] for j in self._sample_indices(len(pool), k)]
+287 373 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+294 376 w = None if weights is None else list(weights)
+332 377 c = None if cum_weights is None else list(cum_weights)
+357 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
 file random.impl.cpp ../../stdlib/random.py
-81 594 def _start(self, x: int | None) -> None:
-84 597 def seed(self, a: int | None = None) -> None:
-88 598 _seed(_entropy() if a is None else a)
-89 599 self._gauss_next = None
-93 601 def _next(self) -> u32:
-95 602 return u32(_word())
-99 604 def random(self) -> float:
-101 605 return random()
-109 99 def __init__(self, x: int | None = None) -> None:
-113 100 self._state: list[u32] = []
-114 101 self._index = 625
-115 102 self._gauss_next: float | None = None
-116 103 self._start(x)
-120 105 def _start(self, x: int | None) -> None:
-124 106 self.seed(x)
-129 108 def seed(self, a: int | None = None) -> None:
-133 110 n = _entropy() if a is None else abs(a)
-134 111 key: list[u32] = []
-135 112 while True:
-136 113 key.append(u32(n))
-137 114 n >>= 32
-138 115 if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
-139 116 break
-142 117 self._init_by_array(key)
-143 118 self._gauss_next = None
-147 120 def _init_by_array(self, key: list[u32]) -> None:
-151 121 mt = [u32(19650218)]
-154 122 for i in range(1, 624):
-156 123 prev = mt[i - 1]
-157 124 mt.append((prev ^ (prev >> 30)) * 1812433253 + i)
-163 125 i = 1
-164 126 j = 0
-176 127 for k in range(max(624, len(key))):
-186 128 prev = mt[i - 1]
-188 129 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-197 130 i += 1
-198 131 j += 1
-199 132 if i >= 624:
-200 133 mt[0] = mt[623]
-201 134 i = 1
-203 135 if j >= len(key):
-204 136 j = 0
-209 128 prev = mt[i - 1]
-211 129 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-220 130 i += 1
-221 131 j += 1
-222 132 if i >= 624:
-223 133 mt[0] = mt[623]
-224 134 i = 1
-226 135 if j >= len(key):
-227 136 j = 0
-231 137 for k in range(623):
-232 138 prev = mt[i - 1]
-234 139 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
-243 140 i += 1
-244 141 if i >= 624:
-245 142 mt[0] = mt[623]
-246 143 i = 1
-249 144 mt[0] = u32(0x80000000)
-250 145 self._state = mt
-251 146 self._index = 624
-255 148 def _next(self) -> u32:
-259 149 mt = self._state
-260 150 i = self._index  # (read once: another thread may draw from the same generator)
-262 151 if i >= 624:
-263 152 for k in range(624):
-265 153 y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
-274 154 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
-283 155 i = 0
-286 156 y = mt[i]
-289 157 self._index = i + 1
-290 158 y ^= y >> 11
-291 159 y ^= (y << 7) & u32(0x9D2C5680)
-294 160 y ^= (y << 15) & u32(0xEFC60000)
-297 161 y ^= y >> 18
-298 162 return y
-303 164 def random(self) -> float:
-308 166 a = float(self._next() >> 5)
-313 167 b = float(self._next() >> 6)
-317 168 return (a * 67108864.0 + b) * _RECIP_BPF
-322 170 def getrandbits(self, k: int) -> int:
-326 173 if k > _INT_BITS and _FIXED:
-328 174 raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
-332 175 if k < 0:
-334 176 raise ValueError("Cannot convert negative int")
-336 177 if k == 0:
-337 178 return 0
-339 179 if k <= 32:
-341 180 return int(self._next() >> (32 - k))
-345 181 result = 0
-346 182 shift = 0
-347 183 while k > 0:
-348 184 r = self._next()
-349 185 if k < 32:
-350 186 r >>= 32 - k
-352 187 result |= int(r) << shift
-355 188 shift += 32
-356 189 k -= 32
-358 190 return result
-363 192 def randbytes(self, n: int) -> bytes:
-369 194 if n < 0:
-371 195 raise ValueError("negative argument not allowed")
-374 196 if _FIXED:
-376 197 return self._bytes_of_words(n)
-379 198 value = self.getrandbits(n * 8)
-380 199 out: list[int] = []
-384 200 for i in range(n):
-396 201 out.append(value & 255)
-397 202 value >>= 8
-401 201 out.append(value & 255)
-402 202 value >>= 8
-406 203 return bytes(out)
-412 205 def _bytes_of_words(self, n: int) -> bytes:
-416 207 out: list[int] = []
-419 208 while n > 0:
-420 209 r = self._next()
-421 210 if n < 4:
-422 211 r >>= 32 - 8 * n
-427 212 for i in range(min(n, 4)):
-439 213 out.append(int(r & 255))
-442 214 r >>= 8
-446 213 out.append(int(r & 255))
-449 214 r >>= 8
-452 215 n -= 4
-456 216 return bytes(out)
-463 218 def _step_below(self, start: int, last: u64, step: u64) -> int:
-467 221 k = 0
-468 222 n = last + 1
-471 223 if n == 0:
-472 224 k = 65
-474 225 while n != 0:
-475 226 n >>= 1
-476 227 k += 1
-478 228 while True:
-479 229 r = u64(0)
-480 230 fits = True
-489 231 for i in range(0, k, 32):
-502 232 w = u64(self._next())
-504 233 if k - i < 32:
-505 234 w >>= 32 - (k - i)
-508 235 if i < 64:
-509 236 r |= w << i
-511 237 elif w != 0:
-512 238 fits = False
-518 232 w = u64(self._next())
-520 233 if k - i < 32:
-521 234 w >>= 32 - (k - i)
-523 235 if i < 64:
-524 236 r |= w << i
-525 237 elif w != 0:
-526 238 fits = False
-530 239 if fits and r <= last:
-531 240 return int(i64(u64(start) + r * step))
-543 242 def _randbelow(self, n: int) -> int:
-547 244 k = n.bit_length()
-548 245 r = self.getrandbits(k)  # 0 <= r < 2**k
-549 246 while r >= n:
-550 247 r = self.getrandbits(k)
-552 248 return r
-557 252 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
-563 254 if stop is None:
-564 255 if step != 1:
-566 256 raise TypeError("Missing a non-None stop argument")
-569 257 if start > 0:
-571 258 return self._randbelow(start)
-575 259 raise ValueError("empty range for randrange()")
-577 260 width = stop - start
-578 261 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
-581 263 if step > 0 and stop > start:
-584 264 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
-598 265 if step < 0 and stop < start:
-601 266 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
-617 267 if step == 1:
-618 268 if width > 0:
-620 269 return start + self._randbelow(width)
-624 270 raise ValueError(f"empty range in randrange({start}, {stop})")
-630 271 if step > 0:
-631 272 n = (width + step - 1) // step
-632 273 elif step < 0:
-633 274 n = (width + step + 1) // step
-636 276 raise ValueError("zero step for randrange()")
-638 277 if n <= 0:
-640 278 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
-647 279 return start + step * self._randbelow(n)
-653 281 def randint(self, a: int, b: int) -> int:
-657 283 if b < a:
-659 284 raise ValueError(f"empty range in randint({a}, {b})")
-663 285 n = b - a + 1
-664 286 if n <= 0:  # (past an int of a fixed size)
-666 287 return self._step_below(a, u64(b) - u64(a), u64(1))
-675 288 return a + self._randbelow(n)
-680 292 def _index_below(self, n: int) -> int:
-684 293 if not n:
-686 294 raise IndexError("Cannot choose from an empty sequence")
-690 295 return self._randbelow(n)
-695 297 def _sample_indices(self, n: int, k: int) -> list[int]:
-704 298 if not 0 <= k <= n:
-706 299 raise ValueError("Sample larger than population or is negative")
-709 300 result: list[int] = []
-710 301 setsize = 21  # size of a small set minus size of an empty list
-711 302 if k > 5:
-713 303 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
-724 304 if n <= setsize:
-726 305 pool = list(range(n))
-752 306 for i in range(k):
-764 307 j = self._randbelow(n - i)
-767 308 result.append(pool[j])
-770 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-774 307 j = self._randbelow(n - i)
-776 308 result.append(pool[j])
-779 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-783 311 selected: set[int] = set()
-790 312 for i in range(k):
-802 313 j = self._randbelow(n)
-803 314 while j in selected:
-804 315 j = self._randbelow(n)
-806 316 selected.add(j)
-807 317 result.append(j)
-811 313 j = self._randbelow(n)
-812 314 while j in selected:
-813 315 j = self._randbelow(n)
-815 316 selected.add(j)
-816 317 result.append(j)
-820 318 return result
-825 320 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
-836 322 if cum_weights is None:
-837 323 if weights is None:
-839 324 fn = float(n)
-842 325 return [_math.floor(self.random() * fn) for i in range(k)]
-876 326 cum: list[float] = []
-877 327 total = 0.0
-878 328 for w in weights:
-881 329 total += w
-882 330 cum.append(total)
-885 331 elif weights is not None:
-887 332 raise TypeError("Cannot specify both weights and cumulative weights")
-890 334 cum = cum_weights
-893 335 if len(cum) != n:
-895 336 raise ValueError("The number of weights does not match the population")
-899 337 total = cum[-1] + 0.0
-902 338 if total <= 0.0:
-904 339 raise ValueError("Total of weights must be greater than zero")
-907 340 if not _math.isfinite(total):
-909 341 raise ValueError("Total of weights must be finite")
-912 342 hi = n - 1
-913 343 out: list[int] = []
-925 344 for i in range(k):
-938 345 x = self.random() * total
-940 346 lo = 0
-941 347 top = hi
-942 348 while lo < top:
-943 349 mid = (lo + top) // 2
-944 350 if x < cum[mid]:
-945 351 top = mid
-947 353 lo = mid + 1
-950 354 out.append(lo)
-955 345 x = self.random() * total
-957 346 lo = 0
-958 347 top = hi
-959 348 while lo < top:
-960 349 mid = (lo + top) // 2
-961 350 if x < cum[mid]:
-962 351 top = mid
-964 353 lo = mid + 1
-967 354 out.append(lo)
-970 355 return out
-975 382 def uniform(self, a: float, b: float) -> float:
-980 384 return a + (b - a) * self.random()
-987 386 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
-991 388 u = self.random()
-993 389 if mode is None:
-994 390 c = 0.5
-995 391 elif high == low:
-996 392 return low
-999 394 c = (mode - low) / (high - low)
-1003 395 if u > c:
-1004 396 u = 1.0 - u
-1005 397 c = 1.0 - c
-1007 398 low, high = high, low
-1012 399 return low + (high - low) * _math.sqrt(u * c)
-1018 401 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1023 403 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
-1029 404 while True:
-1030 405 u1 = self.random()
-1032 406 u2 = 1.0 - self.random()
-1035 407 z = magic * (u1 - 0.5) / u2
-1038 408 zz = z * z / 4.0
-1041 409 if zz <= -_math.log(u2):
-1044 410 break
-1047 411 return mu + z * sigma
-1052 413 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1056 415 z = self._gauss_next
-1057 416 self._gauss_next = None
-1058 417 if z is None:
-1060 418 x2pi = self.random() * (2.0 * _math.pi)
-1063 419 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-1069 420 z = _math.cos(x2pi) * g2rad
-1072 421 self._gauss_next = _math.sin(x2pi) * g2rad
-1075 422 return mu + z * sigma
-1080 424 def lognormvariate(self, mu: float, sigma: float) -> float:
-1085 426 return _math.exp(self.normalvariate(mu, sigma))
-1092 428 def expovariate(self, lambd: float = 1.0) -> float:
-1097 430 return -_math.log(1.0 - self.random()) / lambd
-1108 432 def vonmisesvariate(self, mu: float, kappa: float) -> float:
-1112 434 twopi = 2.0 * _math.pi
-1113 435 if kappa <= 1e-6:
-1115 436 return twopi * self.random()
-1119 437 s = 0.5 / kappa
-1123 438 r = s + _math.sqrt(1.0 + s * s)
-1126 439 while True:
-1127 440 u1 = self.random()
-1128 441 z = _math.cos(_math.pi * u1)
-1130 442 d = z / (r + z)
-1133 443 u2 = self.random()
-1136 444 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
-1142 445 break
-1146 446 q = 1.0 / r
-1150 447 f = (q + z) / (1.0 + q * z)
-1153 448 u3 = self.random()
-1155 449 if u3 > 0.5:
-1157 450 theta = (mu + _math.acos(f)) % twopi
-1163 452 theta = (mu - _math.acos(f)) % twopi
-1168 453 return theta
-1173 455 def gammavariate(self, alpha: float, beta: float) -> float:
-1177 457 if alpha <= 0.0 or beta <= 0.0:
-1179 458 raise ValueError("gammavariate: alpha and beta must be > 0.0")
-1184 459 if alpha > 1.0:
-1185 460 ainv = _math.sqrt(2.0 * alpha - 1.0)
-1187 461 bbb = alpha - _math.log(4.0)
-1190 462 ccc = alpha + ainv
-1191 463 while True:
-1192 464 u1 = self.random()
-1193 465 if not 1e-7 < u1 < 0.9999999:
-1194 466 continue
-1197 467 u2 = 1.0 - self.random()
-1200 468 v = _math.log(u1 / (1.0 - u1)) / ainv
-1210 469 x = alpha * _math.exp(v)
-1212 470 z = u1 * u1 * u2
-1213 471 r = bbb + ccc * v - x
-1216 472 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
-1228 473 return x * beta
-1231 474 elif alpha == 1.0:
-1233 475 return -_math.log(1.0 - self.random()) * beta
-1239 477 while True:
-1240 478 u = self.random()
-1241 479 b = (_math.e + alpha) / _math.e
-1242 480 p = b * u
-1243 481 if p <= 1.0:
-1245 482 x = p ** (1.0 / alpha)
-1252 484 x = -_math.log((b - p) / alpha)
-1260 485 u1 = self.random()
-1261 486 if p > 1.0:
-1264 487 if u1 <= x ** (alpha - 1.0):
-1267 488 break
-1272 489 elif u1 <= _math.exp(-x):
-1274 490 break
-1278 491 return x * beta
-1285 493 def betavariate(self, alpha: float, beta: float) -> float:
-1289 495 y = self.gammavariate(alpha, 1.0)
-1290 496 if y:
-1292 497 return y / (y + self.gammavariate(beta, 1.0))
-1297 498 return 0.0
-1302 500 def paretovariate(self, alpha: float) -> float:
-1307 502 u = 1.0 - self.random()
-1310 503 return float(u ** (-1.0 / alpha))
-1319 505 def weibullvariate(self, alpha: float, beta: float) -> float:
-1324 507 u = 1.0 - self.random()
-1327 508 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
-1341 512 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
-1346 519 if n < 0:
-1348 520 raise ValueError("n must be non-negative")
-1350 521 if p <= 0.0 or p >= 1.0:
-1351 522 if p == 0.0:
-1352 523 return 0
-1354 524 if p == 1.0:
-1355 525 return n
-1358 526 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
-1362 529 if n == 1:
-1364 530 return 1 if self.random() < p else 0
-1368 533 if p > 0.5:
-1370 534 return n - self.binomialvariate(n, 1.0 - p)
-1392 536 if n * p < 10.0:
-1395 538 x = 0
-1396 539 y = 0
-1397 540 c = _math.log2(1.0 - p)
-1399 541 if not c:
-1400 542 return x
-1402 543 while True:
-1403 544 u = self.random()
-1404 545 if u == 0.0:
-1405 546 continue  # Reject case where random() returned 0.0
-1408 547 y += _math.floor(_math.log2(u) / c) + 1
-1415 548 if y > n:
-1416 549 return x
-1418 550 x += 1
-1422 553 setup_complete = False
-1424 554 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
-1427 555 b = 1.15 + 2.53 * spq
-1428 556 a = -0.0873 + 0.0248 * b + 0.01 * p
-1430 557 c = n * p + 0.5
-1434 558 vr = 0.92 - 4.2 / b
-1437 559 alpha = 0.0
-1438 560 lpq = 0.0
-1439 561 m = 0
-1440 562 h = 0.0
-1442 564 while True:
-1444 565 u = self.random()
-1445 566 u -= 0.5
-1446 567 us = 0.5 - _math.fabs(u)
-1448 568 k = _math.floor((2.0 * a / us + b) * u + c)
-1453 569 if k < 0 or k > n:
-1454 570 continue
-1456 571 v = self.random()
-1458 575 if us >= 0.07 and v <= vr:
-1459 576 return k
-1462 578 if not setup_complete:
-1464 579 alpha = (2.83 + 5.1 / b) * spq
-1468 580 lpq = _math.log(p / (1.0 - p))
-1474 581 m = _math.floor((n + 1) * p)  # Mode of the distribution
-1479 582 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
-1486 583 setup_complete = True  # Only needs to be done once
-1490 586 v *= alpha / (a / (us * us) + b)
-1498 587 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
-1510 588 return k
-1522 77 def _seed(n: int, /) -> None: ...
-1533 81 def random() -> float:
-1543 87 def _word() -> int: ...
-1550 91 def _entropy() -> int:
-1560 57 import math as _math
-1565 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1569 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1573 607 _inst: _Shared = _Shared()
-1580 57 import math as _math
+90 594 def _start(self, x: int | None) -> None:
+93 597 def seed(self, a: int | None = None) -> None:
+98 598 _seed(_entropy() if a is None else a)
+100 599 self._gauss_next = None
+104 601 def _next(self) -> u32:
+106 602 return u32(_word())
+110 604 def random(self) -> float:
+112 605 return random()
+134 99 def __init__(self, x: int | None = None) -> None:
+140 100 self._state: list[u32] = []
+142 101 self._index = 625
+143 102 self._gauss_next: float | None = None
+144 103 self._start(x)
+149 105 def _start(self, x: int | None) -> None:
+154 106 self.seed(x)
+160 108 def seed(self, a: int | None = None) -> None:
+166 110 n = _entropy() if a is None else abs(a)
+170 111 key: list[u32] = []
+171 112 while True:
+172 113 key.append(u32(n))
+173 114 n >>= 32
+174 115 if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
+175 116 break
+178 117 self._init_by_array(key)
+180 118 self._gauss_next = None
+184 120 def _init_by_array(self, key: list[u32]) -> None:
+187 121 mt = [u32(19650218)]
+190 122 for i in range(1, 624):
+192 123 prev = mt[i - 1]
+193 124 mt.append((prev ^ (prev >> 30)) * 1812433253 + i)
+196 125 i = 1
+197 126 j = 0
+209 127 for k in range(max(624, len(key))):
+219 128 prev = mt[i - 1]
+221 129 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+227 130 i += 1
+228 131 j += 1
+229 132 if i >= 624:
+230 133 mt[0] = mt[623]
+231 134 i = 1
+233 135 if j >= len(key):
+234 136 j = 0
+239 128 prev = mt[i - 1]
+241 129 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+247 130 i += 1
+248 131 j += 1
+249 132 if i >= 624:
+250 133 mt[0] = mt[623]
+251 134 i = 1
+253 135 if j >= len(key):
+254 136 j = 0
+258 137 for k in range(623):
+259 138 prev = mt[i - 1]
+261 139 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
+265 140 i += 1
+266 141 if i >= 624:
+267 142 mt[0] = mt[623]
+268 143 i = 1
+271 144 mt[0] = u32(0x80000000)
+272 145 self._state = mt
+273 146 self._index = 624
+277 148 def _next(self) -> u32:
+280 149 mt = self._state
+281 150 i = self._index  # (read once: another thread may draw from the same generator)
+283 151 if i >= 624:
+284 152 for k in range(624):
+286 153 y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
+295 154 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
+300 155 i = 0
+303 156 y = mt[i]
+306 157 self._index = i + 1
+307 158 y ^= y >> 11
+308 159 y ^= (y << 7) & u32(0x9D2C5680)
+310 160 y ^= (y << 15) & u32(0xEFC60000)
+312 161 y ^= y >> 18
+313 162 return y
+318 164 def random(self) -> float:
+322 166 a = float(self._next() >> 5)
+327 167 b = float(self._next() >> 6)
+331 168 return (a * 67108864.0 + b) * _RECIP_BPF
+336 170 def getrandbits(self, k: int) -> int:
+343 173 if k > _INT_BITS and _FIXED:
+345 174 raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
+353 175 if k < 0:
+355 176 raise ValueError("Cannot convert negative int")
+358 177 if k == 0:
+359 178 return 0
+361 179 if k <= 32:
+363 180 return int(self._next() >> (32 - k))
+368 181 result = 0
+370 182 shift = 0
+372 183 while k > 0:
+373 184 r = self._next()
+375 185 if k < 32:
+376 186 r >>= 32 - k
+378 187 result |= int(r) << shift
+381 188 shift += 32
+383 189 k -= 32
+385 190 return result
+390 192 def randbytes(self, n: int) -> bytes:
+398 194 if n < 0:
+400 195 raise ValueError("negative argument not allowed")
+403 196 if _FIXED:
+405 197 return self._bytes_of_words(n)
+409 198 value = self.getrandbits(n * 8)
+412 199 out: list[int] = []
+417 200 for i in range(n):
+438 201 out.append(value & 255)
+439 202 value >>= 8
+444 201 out.append(value & 255)
+445 202 value >>= 8
+450 203 return bytes(out)
+458 205 def _bytes_of_words(self, n: int) -> bytes:
+461 207 out: list[int] = []
+467 208 while n > 0:
+468 209 r = self._next()
+470 210 if n < 4:
+471 211 r >>= 32 - 8 * n
+477 212 for i in range(min(n, 4)):
+497 213 out.append(int(r & 255))
+499 214 r >>= 8
+503 213 out.append(int(r & 255))
+505 214 r >>= 8
+508 215 n -= 4
+512 216 return bytes(out)
+521 218 def _step_below(self, start: int, last: u64, step: u64) -> int:
+524 221 k = 0
+525 222 n = last + 1
+531 223 if n == 0:
+532 224 k = 65
+534 225 while n != 0:
+535 226 n >>= 1
+536 227 k += 1
+538 228 while True:
+539 229 r = u64(0)
+540 230 fits = True
+549 231 for i in range(0, k, 32):
+570 232 w = u64(self._next())
+573 233 if k - i < 32:
+574 234 w >>= 32 - (k - i)
+577 235 if i < 64:
+578 236 r |= w << i
+580 237 elif w != 0:
+581 238 fits = False
+587 232 w = u64(self._next())
+590 233 if k - i < 32:
+591 234 w >>= 32 - (k - i)
+594 235 if i < 64:
+595 236 r |= w << i
+597 237 elif w != 0:
+598 238 fits = False
+602 239 if fits and r <= last:
+603 240 return int(i64(u64(start) + r * step))
+613 242 def _randbelow(self, n: int) -> int:
+616 244 k = n.bit_length()
+621 245 r = self.getrandbits(k)  # 0 <= r < 2**k
+624 246 while r >= n:
+625 247 r = self.getrandbits(k)
+628 248 return r
+633 252 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
+644 254 if stop is None:
+645 255 if step != 1:
+647 256 raise TypeError("Missing a non-None stop argument")
+650 257 if start > 0:
+652 258 return self._randbelow(start)
+657 259 raise ValueError("empty range for randrange()")
+660 260 width = stop - start
+663 261 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
+666 263 if step > 0 and stop > start:
+669 264 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
+680 265 if step < 0 and stop < start:
+683 266 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
+697 267 if step == 1:
+698 268 if width > 0:
+700 269 return start + self._randbelow(width)
+705 270 raise ValueError(f"empty range in randrange({start}, {stop})")
+719 271 if step > 0:
+720 272 n = (width + step - 1) // step
+723 273 elif step < 0:
+724 274 n = (width + step + 1) // step
+729 276 raise ValueError("zero step for randrange()")
+732 277 if n <= 0:
+734 278 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
+749 279 return start + step * self._randbelow(n)
+756 281 def randint(self, a: int, b: int) -> int:
+764 283 if b < a:
+766 284 raise ValueError(f"empty range in randint({a}, {b})")
+773 285 n = b - a + 1
+775 286 if n <= 0:  # (past an int of a fixed size)
+777 287 return self._step_below(a, u64(b) - u64(a), u64(1))
+785 288 return a + self._randbelow(n)
+791 292 def _index_below(self, n: int) -> int:
+797 293 if not n:
+799 294 raise IndexError("Cannot choose from an empty sequence")
+803 295 return self._randbelow(n)
+809 297 def _sample_indices(self, n: int, k: int) -> list[int]:
+822 298 if not 0 <= k <= n:
+824 299 raise ValueError("Sample larger than population or is negative")
+827 300 result: list[int] = []
+829 301 setsize = 21  # size of a small set minus size of an empty list
+831 302 if k > 5:
+833 303 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
+851 304 if n <= setsize:
+853 305 pool = list(range(n))
+894 306 for i in range(k):
+914 307 j = self._randbelow(n - i)
+918 308 result.append(pool[j])
+921 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+925 307 j = self._randbelow(n - i)
+929 308 result.append(pool[j])
+932 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+936 311 selected: set[int] = set()
+944 312 for i in range(k):
+964 313 j = self._randbelow(n)
+966 314 while j in selected:
+968 315 j = self._randbelow(n)
+972 316 selected.add(j)
+974 317 result.append(j)
+978 313 j = self._randbelow(n)
+980 314 while j in selected:
+982 315 j = self._randbelow(n)
+986 316 selected.add(j)
+988 317 result.append(j)
+992 318 return result
+996 320 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
+1017 322 if cum_weights is None:
+1018 323 if weights is None:
+1020 324 fn = float(n)
+1023 325 return [_math.floor(self.random() * fn) for i in range(k)]
+1071 326 cum: list[float] = []
+1072 327 total = 0.0
+1073 328 for w in weights:
+1078 329 total += w
+1079 330 cum.append(total)
+1082 331 elif weights is not None:
+1084 332 raise TypeError("Cannot specify both weights and cumulative weights")
+1087 334 cum = cum_weights
+1091 335 if len(cum) != n:
+1093 336 raise ValueError("The number of weights does not match the population")
+1097 337 total = cum[-1] + 0.0
+1100 338 if total <= 0.0:
+1102 339 raise ValueError("Total of weights must be greater than zero")
+1105 340 if not _math.isfinite(total):
+1107 341 raise ValueError("Total of weights must be finite")
+1110 342 hi = n - 1
+1112 343 out: list[int] = []
+1125 344 for i in range(k):
+1147 345 x = self.random() * total
+1150 346 lo = 0
+1151 347 top = hi
+1152 348 while lo < top:
+1153 349 mid = (lo + top) // 2
+1154 350 if x < cum[mid]:
+1155 351 top = mid
+1157 353 lo = mid + 1
+1160 354 out.append(lo)
+1165 345 x = self.random() * total
+1168 346 lo = 0
+1169 347 top = hi
+1170 348 while lo < top:
+1171 349 mid = (lo + top) // 2
+1172 350 if x < cum[mid]:
+1173 351 top = mid
+1175 353 lo = mid + 1
+1178 354 out.append(lo)
+1181 355 return out
+1186 382 def uniform(self, a: float, b: float) -> float:
+1190 384 return a + (b - a) * self.random()
+1197 386 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
+1200 388 u = self.random()
+1203 389 if mode is None:
+1204 390 c = 0.5
+1205 391 elif high == low:
+1206 392 return low
+1209 394 c = (mode - low) / (high - low)
+1213 395 if u > c:
+1214 396 u = 1.0 - u
+1215 397 c = 1.0 - c
+1217 398 low, high = high, low
+1222 399 return low + (high - low) * _math.sqrt(u * c)
+1229 401 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1233 403 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
+1241 404 while True:
+1242 405 u1 = self.random()
+1245 406 u2 = 1.0 - self.random()
+1249 407 z = magic * (u1 - 0.5) / u2
+1252 408 zz = z * z / 4.0
+1255 409 if zz <= -_math.log(u2):
+1261 410 break
+1264 411 return mu + z * sigma
+1269 413 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1272 415 z = self._gauss_next
+1273 416 self._gauss_next = None
+1274 417 if z is None:
+1276 418 x2pi = self.random() * (2.0 * _math.pi)
+1280 419 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+1290 420 z = _math.cos(x2pi) * g2rad
+1294 421 self._gauss_next = _math.sin(x2pi) * g2rad
+1298 422 return mu + z * sigma
+1303 424 def lognormvariate(self, mu: float, sigma: float) -> float:
+1309 426 return _math.exp(self.normalvariate(mu, sigma))
+1318 428 def expovariate(self, lambd: float = 1.0) -> float:
+1322 430 return -_math.log(1.0 - self.random()) / lambd
+1336 432 def vonmisesvariate(self, mu: float, kappa: float) -> float:
+1339 434 twopi = 2.0 * _math.pi
+1340 435 if kappa <= 1e-6:
+1342 436 return twopi * self.random()
+1347 437 s = 0.5 / kappa
+1351 438 r = s + _math.sqrt(1.0 + s * s)
+1355 439 while True:
+1356 440 u1 = self.random()
+1358 441 z = _math.cos(_math.pi * u1)
+1361 442 d = z / (r + z)
+1364 443 u2 = self.random()
+1368 444 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
+1375 445 break
+1379 446 q = 1.0 / r
+1383 447 f = (q + z) / (1.0 + q * z)
+1386 448 u3 = self.random()
+1389 449 if u3 > 0.5:
+1391 450 theta = (mu + _math.acos(f)) % twopi
+1398 452 theta = (mu - _math.acos(f)) % twopi
+1404 453 return theta
+1409 455 def gammavariate(self, alpha: float, beta: float) -> float:
+1414 457 if alpha <= 0.0 or beta <= 0.0:
+1416 458 raise ValueError("gammavariate: alpha and beta must be > 0.0")
+1421 459 if alpha > 1.0:
+1422 460 ainv = _math.sqrt(2.0 * alpha - 1.0)
+1425 461 bbb = alpha - _math.log(4.0)
+1431 462 ccc = alpha + ainv
+1432 463 while True:
+1433 464 u1 = self.random()
+1435 465 if not 1e-7 < u1 < 0.9999999:
+1436 466 continue
+1439 467 u2 = 1.0 - self.random()
+1443 468 v = _math.log(u1 / (1.0 - u1)) / ainv
+1454 469 x = alpha * _math.exp(v)
+1457 470 z = u1 * u1 * u2
+1458 471 r = bbb + ccc * v - x
+1461 472 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
+1476 473 return x * beta
+1479 474 elif alpha == 1.0:
+1481 475 return -_math.log(1.0 - self.random()) * beta
+1490 477 while True:
+1491 478 u = self.random()
+1493 479 b = (_math.e + alpha) / _math.e
+1494 480 p = b * u
+1495 481 if p <= 1.0:
+1497 482 x = p ** (1.0 / alpha)
+1504 484 x = -_math.log((b - p) / alpha)
+1513 485 u1 = self.random()
+1515 486 if p > 1.0:
+1518 487 if u1 <= x ** (alpha - 1.0):
+1521 488 break
+1526 489 elif u1 <= _math.exp(-x):
+1529 490 break
+1533 491 return x * beta
+1540 493 def betavariate(self, alpha: float, beta: float) -> float:
+1545 495 y = self.gammavariate(alpha, 1.0)
+1547 496 if y:
+1549 497 return y / (y + self.gammavariate(beta, 1.0))
+1555 498 return 0.0
+1560 500 def paretovariate(self, alpha: float) -> float:
+1564 502 u = 1.0 - self.random()
+1568 503 return float(u ** (-1.0 / alpha))
+1577 505 def weibullvariate(self, alpha: float, beta: float) -> float:
+1581 507 u = 1.0 - self.random()
+1585 508 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
+1601 512 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+1609 519 if n < 0:
+1611 520 raise ValueError("n must be non-negative")
+1614 521 if p <= 0.0 or p >= 1.0:
+1615 522 if p == 0.0:
+1616 523 return 0
+1618 524 if p == 1.0:
+1619 525 return n
+1622 526 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+1625 529 if n == 1:
+1627 530 return 1 if self.random() < p else 0
+1632 533 if p > 0.5:
+1634 534 return n - self.binomialvariate(n, 1.0 - p)
+1657 536 if n * p < 10.0:
+1660 538 x = 0
+1662 539 y = 0
+1664 540 c = _math.log2(1.0 - p)
+1668 541 if not c:
+1669 542 return x
+1671 543 while True:
+1674 544 u = self.random()
+1676 545 if u == 0.0:
+1677 546 continue  # Reject case where random() returned 0.0
+1680 547 y += _math.floor(_math.log2(u) / c) + 1
+1689 548 if y > n:
+1690 549 return x
+1692 550 x += 1
+1696 553 setup_complete = False
+1698 554 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+1702 555 b = 1.15 + 2.53 * spq
+1703 556 a = -0.0873 + 0.0248 * b + 0.01 * p
+1705 557 c = n * p + 0.5
+1709 558 vr = 0.92 - 4.2 / b
+1712 559 alpha = 0.0
+1713 560 lpq = 0.0
+1714 561 m = 0
+1716 562 h = 0.0
+1717 564 while True:
+1720 565 u = self.random()
+1722 566 u -= 0.5
+1723 567 us = 0.5 - _math.fabs(u)
+1725 568 k = _math.floor((2.0 * a / us + b) * u + c)
+1731 569 if k < 0 or k > n:
+1732 570 continue
+1734 571 v = self.random()
+1736 575 if us >= 0.07 and v <= vr:
+1737 576 return k
+1739 578 if not setup_complete:
+1741 579 alpha = (2.83 + 5.1 / b) * spq
+1745 580 lpq = _math.log(p / (1.0 - p))
+1753 581 m = _math.floor((n + 1) * p)  # Mode of the distribution
+1759 582 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
+1769 583 setup_complete = True  # Only needs to be done once
+1772 586 v *= alpha / (a / (us * us) + b)
+1779 587 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
+1797 588 return k
+1810 77 def _seed(n: int, /) -> None: ...
+1821 81 def random() -> float:
+1831 87 def _word() -> int: ...
+1838 91 def _entropy() -> int:
+1848 57 import math as _math
+1853 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1856 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1858 607 _inst: _Shared = _Shared()
+1867 57 import math as _math
 file zlib.cppm ../../stdlib/zlib.py
-70 131 class error(Exception):
-78 167 class _Compress:
-121 215 class _Decompress:
+64 131 class error(Exception):
+72 167 class _Compress:
+115 215 class _Decompress:
 file zlib.impl.cpp ../../stdlib/zlib.py
-50 168 def __init__(self, stream: Any) -> None:
-52 169 self._stream: Any = stream
-64 171 def compress(self, data: bytes, /) -> bytes:
-68 181 reply = _deflate(self._stream, data, Z_NO_FLUSH)
-69 182 _check(reply)
-71 183 return _data(reply)
-83 185 def flush(self, mode: int = 4, /) -> bytes:
-89 196 if _c_int(mode) == Z_NO_FLUSH:
-92 197 return b""
-94 198 reply = _deflate(self._stream, b"", mode)
-96 199 _check(reply)
-98 200 return _data(reply)
-104 202 def copy(self) -> _Compress:
-108 204 reply = _copy(self._stream)
-109 205 _check(reply)
-111 206 return _Compress(_made(reply))
-116 208 def __copy__(self) -> _Compress:
-121 209 return self.copy()
-126 211 def __deepcopy__(self, memo: Any, /) -> _Compress:
-131 212 return self.copy()
-136 216 def __init__(self, stream: Any, zdict: bytes) -> None:
-138 217 self._stream: Any = stream
-139 218 self._zdict: bytes = zdict
-140 219 self.unused_data: bytes = b""
-141 220 self.unconsumed_tail: bytes = b""
-142 221 self.eof: bool = False
-147 223 def _save(self, data: bytes, reply: Any) -> None:
-151 225 left = _left(reply)
-152 226 if left < 0:
-153 227 return
-155 228 rest = data[len(data) - left:]
-163 229 if _ended(reply):
-165 232 if left:
-166 233 self.unused_data += rest
-168 234 left = 0
-170 235 if left or self.unconsumed_tail:
-171 239 self.unconsumed_tail = rest
-188 241 def decompress(self, data: bytes, /, max_length: int = 0) -> bytes:
-194 255 if _c_ssize_t(max_length) < 0:
-198 256 raise ValueError("max_length must be non-negative")
-201 257 reply = _inflate(self._stream, data, self._zdict, max_length, False)
-203 258 self._save(data, reply)
-206 259 if _ended(reply):
-208 260 self.eof = True
-210 261 _check(reply)
-212 262 return _data(reply)
-221 264 def flush(self, length: int = 16384, /) -> bytes:
-227 270 if _c_ssize_t(length) <= 0:
-231 271 raise ValueError("length must be greater than zero")
-235 272 data = self.unconsumed_tail
-236 273 reply = _inflate(self._stream, data, b"", 0, True)
-238 274 self._save(data, reply)
-241 275 if _ended(reply):
-243 276 self.eof = True
-245 277 _check(reply)
-247 278 return _data(reply)
-253 280 def copy(self) -> _Decompress:
-257 282 reply = _copy(self._stream)
-258 283 _check(reply)
-260 284 other = _Decompress(_made(reply), self._zdict)
-262 285 other.unused_data = self.unused_data
-263 286 other.unconsumed_tail = self.unconsumed_tail
-264 287 other.eof = self.eof
-265 288 return other
-269 290 def __copy__(self) -> _Decompress:
-274 291 return self.copy()
-279 293 def __deepcopy__(self, memo: Any, /) -> _Decompress:
-284 294 return self.copy()
-293 44 def _failure(reply: Any) -> int: ...
-303 48 def _message(reply: Any) -> str: ...
-313 52 def _data(reply: Any) -> bytes: ...
-323 56 def _ended(reply: Any) -> bool: ...
-333 60 def _left(reply: Any) -> int: ...
-343 64 def _made(reply: Any) -> Any: ...
-353 68 def _compress(data: bytes, level: int, wbits: int) -> Any: ...
-359 72 def _decompress(data: bytes, wbits: int, bufsize: int) -> Any: ...
-366 76 def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy: int, zdict: bytes) -> Any: ...
-373 80 def _open_inflate(wbits: int, zdict: bytes) -> Any: ...
-379 84 def _deflate(stream: Any, data: bytes, flush: int) -> Any: ...
-389 88 def _inflate(stream: Any, data: bytes, zdict: bytes, max_length: int, finish: bool) -> Any: ...
-400 92 def _copy(stream: Any) -> Any: ...
-410 96 def _crc32(data: bytes, value: int) -> int: ...
-416 100 def _adler32(data: bytes, value: int) -> int: ...
-422 104 def _version(runtime: bool) -> str: ...
-429 139 def _check(reply: Any) -> None:
-433 141 failure = _failure(reply)
-434 142 if failure == 1:
-436 143 raise error(_message(reply))
-439 144 if failure == 2:
-441 145 raise ValueError(_message(reply))
-444 146 if failure == 3:
-446 147 raise MemoryError(_message(reply))
-452 150 def _c_int(value: int) -> int:
-456 151 if value > 2147483647 or value < -2147483648:
-458 152 raise OverflowError("Python int too large to convert to C int")
-461 153 return value
-465 156 def _c_ssize_t(value: int) -> int:
-469 157 if value > 9223372036854775807 or value < -9223372036854775808:
-472 158 raise OverflowError("Python int too large to convert to C ssize_t")
-475 159 return value
-479 162 def _check_zdict(zdict: bytes) -> None:
-483 163 if len(zdict) > 4294967295:
-485 164 raise OverflowError("zdict length does not fit in an unsigned int")
-503 352 def compress(data: bytes, /, level: int = -1, wbits: int = 15) -> bytes:
-508 362 reply = _compress(data, _c_int(level), _c_int(wbits))
-511 363 _check(reply)
-513 364 return _data(reply)
-526 367 def decompress(data: bytes, /, wbits: int = 15, bufsize: int = 16384) -> bytes:
-530 377 _c_int(wbits)
-533 378 if _c_ssize_t(bufsize) < 0:
-537 379 raise ValueError("bufsize must be non-negative")
-540 380 reply = _decompress(data, wbits, bufsize)
-541 381 _check(reply)
-543 382 return _data(reply)
-572 385 def compressobj(level: int = -1, method: int = 8, wbits: int = 15,
-576 411 _check_zdict(zdict)
-579 412 reply = _open_deflate(_c_int(level), _c_int(method), _c_int(wbits), _c_int(memLevel), _c_int(strategy), zdict)
-585 413 _check(reply)
-587 414 return _Compress(_made(reply))
-599 417 def decompressobj(wbits: int = 15, zdict: bytes = b"") -> _Decompress:
-603 426 _check_zdict(zdict)
-605 427 reply = _open_inflate(_c_int(wbits), zdict)
-607 428 _check(reply)
-609 429 return _Decompress(_made(reply), zdict)
-620 432 def crc32(data: bytes, value: int = 0, /) -> int:
-622 440 return _crc32(data, value & 0xFFFFFFFF)
-632 443 def adler32(data: bytes, value: int = 1, /) -> int:
-634 451 return _adler32(data, value & 0xFFFFFFFF)
-638 127 ZLIB_VERSION: str = _version(False)
-641 128 ZLIB_RUNTIME_VERSION: str = _version(True)
-646 127 ZLIB_VERSION: str = _version(False)
+55 168 def __init__(self, stream: Any) -> None:
+57 169 self._stream: Any = stream
+69 171 def compress(self, data: bytes, /) -> bytes:
+75 181 reply = _deflate(self._stream, data, Z_NO_FLUSH)
+78 182 _check(reply)
+81 183 return _data(reply)
+94 185 def flush(self, mode: int = 4, /) -> bytes:
+99 196 if _c_int(mode) == Z_NO_FLUSH:
+106 197 return b""
+108 198 reply = _deflate(self._stream, b"", mode)
+112 199 _check(reply)
+115 200 return _data(reply)
+122 202 def copy(self) -> _Compress:
+125 204 reply = _copy(self._stream)
+127 205 _check(reply)
+130 206 return _Compress(_made(reply))
+136 208 def __copy__(self) -> _Compress:
+142 209 return self.copy()
+148 211 def __deepcopy__(self, memo: Any, /) -> _Compress:
+154 212 return self.copy()
+172 216 def __init__(self, stream: Any, zdict: bytes) -> None:
+174 217 self._stream: Any = stream
+175 218 self._zdict: bytes = zdict
+176 219 self.unused_data: bytes = b""
+177 220 self.unconsumed_tail: bytes = b""
+178 221 self.eof: bool = False
+183 223 def _save(self, data: bytes, reply: Any) -> None:
+191 225 left = _left(reply)
+195 226 if left < 0:
+196 227 return
+198 228 rest = data[len(data) - left:]
+208 229 if _ended(reply):
+213 232 if left:
+214 233 self.unused_data += rest
+216 234 left = 0
+218 235 if left or self.unconsumed_tail:
+219 239 self.unconsumed_tail = rest
+236 241 def decompress(self, data: bytes, /, max_length: int = 0) -> bytes:
+241 255 if _c_ssize_t(max_length) < 0:
+251 256 raise ValueError("max_length must be non-negative")
+254 257 reply = _inflate(self._stream, data, self._zdict, max_length, False)
+260 258 self._save(data, reply)
+264 259 if _ended(reply):
+268 260 self.eof = True
+270 261 _check(reply)
+273 262 return _data(reply)
+284 264 def flush(self, length: int = 16384, /) -> bytes:
+289 270 if _c_ssize_t(length) <= 0:
+298 271 raise ValueError("length must be greater than zero")
+302 272 data = self.unconsumed_tail
+304 273 reply = _inflate(self._stream, data, b"", 0, True)
+309 274 self._save(data, reply)
+313 275 if _ended(reply):
+317 276 self.eof = True
+319 277 _check(reply)
+322 278 return _data(reply)
+330 280 def copy(self) -> _Decompress:
+335 282 reply = _copy(self._stream)
+337 283 _check(reply)
+340 284 other = _Decompress(_made(reply), self._zdict)
+343 285 other.unused_data = self.unused_data
+344 286 other.unconsumed_tail = self.unconsumed_tail
+345 287 other.eof = self.eof
+346 288 return other
+350 290 def __copy__(self) -> _Decompress:
+356 291 return self.copy()
+362 293 def __deepcopy__(self, memo: Any, /) -> _Decompress:
+368 294 return self.copy()
+396 44 def _failure(reply: Any) -> int: ...
+406 48 def _message(reply: Any) -> str: ...
+416 52 def _data(reply: Any) -> bytes: ...
+426 56 def _ended(reply: Any) -> bool: ...
+436 60 def _left(reply: Any) -> int: ...
+446 64 def _made(reply: Any) -> Any: ...
+456 68 def _compress(data: bytes, level: int, wbits: int) -> Any: ...
+463 72 def _decompress(data: bytes, wbits: int, bufsize: int) -> Any: ...
+470 76 def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy: int, zdict: bytes) -> Any: ...
+478 80 def _open_inflate(wbits: int, zdict: bytes) -> Any: ...
+484 84 def _deflate(stream: Any, data: bytes, flush: int) -> Any: ...
+495 88 def _inflate(stream: Any, data: bytes, zdict: bytes, max_length: int, finish: bool) -> Any: ...
+506 92 def _copy(stream: Any) -> Any: ...
+516 96 def _crc32(data: bytes, value: int) -> int: ...
+522 100 def _adler32(data: bytes, value: int) -> int: ...
+528 104 def _version(runtime: bool) -> str: ...
+535 139 def _check(reply: Any) -> None:
+538 141 failure = _failure(reply)
+540 142 if failure == 1:
+542 143 raise error(_message(reply))
+546 144 if failure == 2:
+548 145 raise ValueError(_message(reply))
+552 146 if failure == 3:
+554 147 raise MemoryError(_message(reply))
+561 150 def _c_int(value: int) -> int:
+564 151 if value > 2147483647 or value < -2147483648:
+566 152 raise OverflowError("Python int too large to convert to C int")
+569 153 return value
+573 156 def _c_ssize_t(value: int) -> int:
+576 157 if value > 9223372036854775807 or value < -9223372036854775808:
+578 158 raise OverflowError("Python int too large to convert to C ssize_t")
+581 159 return value
+585 162 def _check_zdict(zdict: bytes) -> None:
+588 163 if len(zdict) > 4294967295:
+590 164 raise OverflowError("zdict length does not fit in an unsigned int")
+608 352 def compress(data: bytes, /, level: int = -1, wbits: int = 15) -> bytes:
+613 362 reply = _compress(data, _c_int(level), _c_int(wbits))
+621 363 _check(reply)
+624 364 return _data(reply)
+638 367 def decompress(data: bytes, /, wbits: int = 15, bufsize: int = 16384) -> bytes:
+641 377 _c_int(wbits)
+645 378 if _c_ssize_t(bufsize) < 0:
+654 379 raise ValueError("bufsize must be non-negative")
+657 380 reply = _decompress(data, wbits, bufsize)
+663 381 _check(reply)
+666 382 return _data(reply)
+695 385 def compressobj(level: int = -1, method: int = 8, wbits: int = 15,
+699 411 _check_zdict(zdict)
+702 412 reply = _open_deflate(_c_int(level), _c_int(method), _c_int(wbits), _c_int(memLevel), _c_int(strategy), zdict)
+714 413 _check(reply)
+717 414 return _Compress(_made(reply))
+730 417 def decompressobj(wbits: int = 15, zdict: bytes = b"") -> _Decompress:
+733 426 _check_zdict(zdict)
+736 427 reply = _open_inflate(_c_int(wbits), zdict)
+742 428 _check(reply)
+745 429 return _Decompress(_made(reply), zdict)
+757 432 def crc32(data: bytes, value: int = 0, /) -> int:
+759 440 return _crc32(data, value & 0xFFFFFFFF)
+770 443 def adler32(data: bytes, value: int = 1, /) -> int:
+772 451 return _adler32(data, value & 0xFFFFFFFF)
+777 127 ZLIB_VERSION: str = _version(False)
+780 128 ZLIB_RUNTIME_VERSION: str = _version(True)
+784 127 ZLIB_VERSION: str = _version(False)
 file std_zlib.cppm std_zlib.py
 file std_zlib.impl.cpp std_zlib.py
-29 34 def noise(rng: random.Random, size: int, kinds: int) -> bytes:
-34 35 return bytes([rng.randrange(kinds) for _ in range(size)])
-f 30 69 34 noise
-72 38 def round_trips() -> None:
-81 39 rng = random.Random(7)
-83 40 good = 0
-84 41 for size in [0, 1, 2, 100, 5000, 40000]:
-87 42 for kinds in [1, 4, 256]:
-90 43 data = noise(rng, size, kinds)
-91 44 for level in [-1, 0, 1, 5, 9]:
-94 45 for wbits in [15, 9, -15, 31]:
-97 46 packed = zlib.compress(data, level=level, wbits=wbits)
-101 47 good += zlib.decompress(packed, wbits=wbits, bufsize=rng.randrange(3000)) == data
-110 48 for strategy in [zlib.Z_DEFAULT_STRATEGY, zlib.Z_FILTERED, zlib.Z_HUFFMAN_ONLY, zlib.Z_RLE, zlib.Z_FIXED]:
-117 49 c = zlib.compressobj(6, zlib.DEFLATED, 12, rng.randrange(1, 10), strategy)
-124 50 good += zlib.decompress(c.compress(data) + c.flush()) == data
-139 51 print("round trips", good)
-f 73 140 38 round_trips
-143 54 def pieces() -> None:
-150 55 rng = random.Random(8)
-152 56 good = 0
-153 57 for turn in range(60):
-157 58 data = noise(rng, rng.randrange(1, 9000), rng.choice([2, 30, 256]))
-163 59 c = zlib.compressobj(rng.randrange(10))
-167 60 packed = b""
-168 61 at = 0
-170 62 while at < len(data):
-171 63 step = rng.randrange(1, 1500)
-174 64 packed += c.compress(data[at:at + step])
-179 65 if rng.random() < 0.2:
-183 66 packed += c.flush(rng.choice([zlib.Z_SYNC_FLUSH, zlib.Z_FULL_FLUSH, zlib.Z_NO_FLUSH]))
-189 67 at += step
-192 68 packed += c.flush()
-194 69 d = zlib.decompressobj()
-196 70 out = b""
-197 71 at = 0
-198 72 limit = rng.randrange(1, 700)
-200 73 while not d.eof:
-201 74 step = rng.randrange(1, 400)
-203 75 part = d.decompress(d.unconsumed_tail + packed[at:at + step], limit)
-205 76 at += step
-206 77 good += len(part) <= limit
-207 78 out += part
-208 79 if at > len(packed) + 100000:
-209 80 break
-213 81 good += 1000 if out == data and d.unused_data == b"" and d.unconsumed_tail == b"" else 0
-220 82 print("pieces", good >= 60000)
-f 144 221 54 pieces
-224 85 def outcome(data: bytes, wbits: int) -> str:
-230 86 try:
-232 87 return str(zlib.crc32(zlib.decompress(data, wbits)))
-l 231 237
-239 89 return str(e)
-l 238 241
-242 86 try:
-f 225 243 85 outcome
-246 92 def damaged() -> None:
-254 93 rng = random.Random(9)
-258 94 for stream, wbits in [(STREAM, 15), (RAW, -15), (GZIP, 31), (GZIP, 47)]:
-266 95 print(outcome(stream, wbits), outcome(stream + b"more", wbits))
-270 96 for _ in range(25):
-274 97 bad = bytearray(stream)
-275 98 for _ in range(rng.randrange(1, 3)):
-284 99 bad[rng.randrange(len(bad))] ^= 1 << rng.randrange(8)
-296 100 print(outcome(bytes(bad), wbits))
-301 101 for cut in [0, 1, 2, 10, len(stream) // 2, len(stream) - 1]:
-306 102 print(cut < len(stream), outcome(stream[:cut], wbits))
-313 103 for _ in range(20):
-318 104 print(outcome(noise(rng, 30, 256), rng.choice([15, -15, 31, 47])))
-f 247 325 92 damaged
-328 107 def objects() -> None:
-345 108 d = zlib.decompressobj()
-347 109 first = d.decompress(STREAM + b"tail", 100)
-349 110 print(first == TEXT[:100], d.eof, len(d.unconsumed_tail) > 4, d.unused_data)
-351 111 e = d.copy()
-352 112 rest = d.decompress(d.unconsumed_tail)
-353 113 print(first + rest == TEXT, d.eof, d.unconsumed_tail, d.unused_data)
-356 114 print(e.eof, first + e.flush() == TEXT, e.eof, e.unconsumed_tail, e.unused_data)
-361 115 print(d.decompress(b" and more"), d.unused_data, d.flush(), d.unused_data)
-367 116 d = zlib.decompressobj()
-369 117 print(d.decompress(STREAM[:-6]) == TEXT[:0], d.eof, d.flush(10)[:9], d.eof)
-377 119 c = zlib.compressobj()
-379 120 head = c.compress(TEXT)
-380 121 other = c.copy()
-382 122 a = head + c.compress(b"one") + c.flush()
-388 123 b = head + other.compress(b"two") + other.flush()
-394 124 print(zlib.decompress(a) == TEXT + b"one", zlib.decompress(b) == TEXT + b"two")
-403 125 for again in range(3):
-406 126 try:
-407 127 if again == 0:
-408 128 c.compress(b"x")
-409 129 elif again == 1:
-410 130 c.flush()
-412 132 c.copy()
-l 407 414
-416 134 print(type(err).__name__, err)
-l 415 419
-423 136 words = b"typed subset of Python to C++"
-425 137 for wbits in [15, -15]:
-428 138 c = zlib.compressobj(wbits=wbits, zdict=words)
-430 139 packed = c.compress(TEXT) + c.flush()
-435 140 print(zlib.decompressobj(wbits, words).decompress(packed) == TEXT, zlib.decompressobj(wbits, zdict=words).copy().decompress(packed) == TEXT)
-447 141 for zdict in [b"other words"]:
-450 142 try:
-452 143 print(zlib.decompressobj(wbits, zdict).decompress(packed) == TEXT)
-l 451 458
-460 145 print(str(err)[:40] if wbits > 0 else "raw")
-l 459 468
-473 147 c = zlib.compressobj(zdict=words)
-475 148 packed = c.compress(TEXT) + c.flush()
-478 149 wrong = zlib.decompressobj(zdict=b"other words")
-481 150 for data in (packed, b"\0" * 9):
-485 151 try:
-486 152 wrong.decompress(data)
-l 486 487
-488 154 print(wrong.unconsumed_tail, wrong.unused_data, wrong.eof)
-l 488 489
-f 329 492 107 objects
-495 157 def errors() -> None:
-504 158 for turn in range(17):
-507 159 try:
-508 160 if turn == 0:
-509 161 zlib.compress(b"a", 10)
-510 162 elif turn == 1:
-511 163 zlib.compress(b"a", 2**31)
-513 164 elif turn == 2:
-514 165 zlib.compress(b"a", wbits=3)
-515 166 elif turn == 3:
-516 167 zlib.decompress(STREAM, bufsize=-1)
-517 168 elif turn == 4:
-518 169 zlib.decompress(STREAM, bufsize=2**70)
-523 170 elif turn == 5:
-524 171 zlib.decompress(STREAM, wbits=99)
-525 172 elif turn == 6:
-526 173 zlib.compressobj(level=99)
-528 174 elif turn == 7:
-529 175 zlib.compressobj(method=3)
-531 176 elif turn == 8:
-532 177 zlib.compressobj(memLevel=0)
-534 178 elif turn == 9:
-535 179 zlib.compressobj(strategy=77)
-537 180 elif turn == 10:
-538 181 zlib.decompressobj(wbits=-99)
-539 182 elif turn == 11:
-541 183 zlib.decompressobj().decompress(STREAM, -1)
-546 184 elif turn == 12:
-548 185 zlib.decompressobj().decompress(STREAM, 2**64)
-557 186 elif turn == 13:
-559 187 zlib.decompressobj().flush(0)
-563 188 elif turn == 14:
-565 189 zlib.compressobj().flush(99)
-569 190 elif turn == 15:
-571 191 zlib.compressobj().flush(-2**40)
-578 193 zlib.decompressobj().decompress(b"nonsense")
-584 194 print(turn, "no error")
-l 508 585
-587 196 print(turn, type(err).__name__, err)
-l 586 590
-f 496 593 157 errors
-596 199 def checksums() -> None:
-603 200 rng = random.Random(10)
-605 201 for size in [0, 1, 5, 4000, 70000]:
-608 202 data = noise(rng, size, 256)
-609 203 half = size // 2
-612 204 print(zlib.crc32(data), zlib.adler32(data), zlib.crc32(data, 12345), zlib.adler32(data, 12345))
-620 205 print(zlib.crc32(data[half:], zlib.crc32(data[:half])) == zlib.crc32(data),
-633 207 print(zlib.crc32(b"ab", -1), zlib.crc32(b"ab", 2**70 + 5), zlib.adler32(b"ab", -1))
-f 597 641 199 checksums
-644 210 def many() -> None:
-648 212 total = 0
-649 213 for n in range(3000):
-652 214 c = zlib.compressobj()
-655 215 total += len(c.compress(b"dropped")) >= 0
-658 216 d = zlib.decompressobj()
-660 217 d.decompress(STREAM, 10)
-661 218 total += not d.eof
-664 219 print("many", total)
-f 645 665 210 many
-668 4 import random
-675 5 import zlib
-678 7 TEXT = b"Snakehead compiles a typed subset of Python to C++. " * 6 + bytes(range(256))
-697 8 STREAM = bytes.fromhex(
-710 16 RAW = bytes.fromhex(
-723 24 GZIP = bytes.fromhex(
-729 222 round_trips()
-730 223 pieces()
-731 224 damaged()
-732 225 objects()
-733 226 errors()
-734 227 checksums()
-735 228 many()
-736 229 print(zlib.MAX_WBITS, zlib.DEF_BUF_SIZE, zlib.Z_BEST_COMPRESSION, zlib.ZLIB_VERSION != "", zlib.ZLIB_RUNTIME_VERSION != "")
-f 669 738 1 <module>
-742 4 import random
+23 34 def noise(rng: random.Random, size: int, kinds: int) -> bytes:
+29 35 return bytes([rng.randrange(kinds) for _ in range(size)])
+f 24 96 34 noise
+99 38 def round_trips() -> None:
+110 39 rng = random.Random(7)
+116 40 good = 0
+118 41 for size in [0, 1, 2, 100, 5000, 40000]:
+125 42 for kinds in [1, 4, 256]:
+132 43 data = noise(rng, size, kinds)
+135 44 for level in [-1, 0, 1, 5, 9]:
+142 45 for wbits in [15, 9, -15, 31]:
+149 46 packed = zlib.compress(data, level=level, wbits=wbits)
+154 47 good += zlib.decompress(packed, wbits=wbits, bufsize=rng.randrange(3000)) == data
+170 48 for strategy in [zlib.Z_DEFAULT_STRATEGY, zlib.Z_FILTERED, zlib.Z_HUFFMAN_ONLY, zlib.Z_RLE, zlib.Z_FIXED]:
+182 49 c = zlib.compressobj(6, zlib.DEFLATED, 12, rng.randrange(1, 10), strategy)
+196 50 good += zlib.decompress(c.compress(data) + c.flush()) == data
+218 51 print("round trips", good)
+f 100 222 38 round_trips
+225 54 def pieces() -> None:
+234 55 rng = random.Random(8)
+240 56 good = 0
+242 57 for turn in range(60):
+249 58 data = noise(rng, rng.randrange(1, 9000), rng.choice([2, 30, 256]))
+262 59 c = zlib.compressobj(rng.randrange(10))
+270 60 packed = b""
+272 61 at = 0
+276 62 while at < len(data):
+279 63 step = rng.randrange(1, 1500)
+283 64 packed += c.compress(data[at:at + step])
+289 65 if rng.random() < 0.2:
+293 66 packed += c.flush(rng.choice([zlib.Z_SYNC_FLUSH, zlib.Z_FULL_FLUSH, zlib.Z_NO_FLUSH]))
+301 67 at += step
+304 68 packed += c.flush()
+308 69 d = zlib.decompressobj()
+312 70 out = b""
+314 71 at = 0
+315 72 limit = rng.randrange(1, 700)
+319 73 while not d.eof:
+322 74 step = rng.randrange(1, 400)
+325 75 part = d.decompress(d.unconsumed_tail + packed[at:at + step], limit)
+329 76 at += step
+330 77 good += len(part) <= limit
+332 78 out += part
+333 79 if at > len(packed) + 100000:
+334 80 break
+338 81 good += 1000 if out == data and d.unused_data == b"" and d.unconsumed_tail == b"" else 0
+346 82 print("pieces", good >= 60000)
+f 226 348 54 pieces
+351 85 def outcome(data: bytes, wbits: int) -> str:
+362 86 try:
+366 87 return str(zlib.crc32(zlib.decompress(data, wbits)))
+l 363 376
+380 89 return str(e)
+l 377 385
+386 86 try:
+f 352 388 85 outcome
+391 92 def damaged() -> None:
+400 93 rng = random.Random(9)
+408 94 for stream, wbits in [(STREAM, 15), (RAW, -15), (GZIP, 31), (GZIP, 47)]:
+424 95 print(outcome(stream, wbits), outcome(stream + b"more", wbits))
+434 96 for _ in range(25):
+441 97 bad = bytearray(stream)
+443 98 for _ in range(rng.randrange(1, 3)):
+460 99 bad[rng.randrange(len(bad))] ^= 1 << rng.randrange(8)
+480 100 print(outcome(bytes(bad), wbits))
+489 101 for cut in [0, 1, 2, 10, len(stream) // 2, len(stream) - 1]:
+499 102 print(cut < len(stream), outcome(stream[:cut], wbits))
+510 103 for _ in range(20):
+518 104 print(outcome(noise(rng, 30, 256), rng.choice([15, -15, 31, 47])))
+f 392 533 92 damaged
+536 107 def objects() -> None:
+553 108 d = zlib.decompressobj()
+557 109 first = d.decompress(STREAM + b"tail", 100)
+562 110 print(first == TEXT[:100], d.eof, len(d.unconsumed_tail) > 4, d.unused_data)
+565 111 e = d.copy()
+568 112 rest = d.decompress(d.unconsumed_tail)
+571 113 print(first + rest == TEXT, d.eof, d.unconsumed_tail, d.unused_data)
+576 114 print(e.eof, first + e.flush() == TEXT, e.eof, e.unconsumed_tail, e.unused_data)
+588 115 print(d.decompress(b" and more"), d.unused_data, d.flush(), d.unused_data)
+602 116 d = zlib.decompressobj()
+607 117 print(d.decompress(STREAM[:-6]) == TEXT[:0], d.eof, d.flush(10)[:9], d.eof)
+627 119 c = zlib.compressobj()
+632 120 head = c.compress(TEXT)
+635 121 other = c.copy()
+639 122 a = head + c.compress(b"one") + c.flush()
+656 123 b = head + other.compress(b"two") + other.flush()
+674 124 print(zlib.decompress(a) == TEXT + b"one", zlib.decompress(b) == TEXT + b"two")
+690 125 for again in range(3):
+696 126 try:
+699 127 if again == 0:
+700 128 c.compress(b"x")
+702 129 elif again == 1:
+703 130 c.flush()
+706 132 c.copy()
+l 697 709
+713 134 print(type(err).__name__, err)
+l 710 721
+722 126 try:
+725 136 words = b"typed subset of Python to C++"
+730 137 for wbits in [15, -15]:
+737 138 c = zlib.compressobj(wbits=wbits, zdict=words)
+741 139 packed = c.compress(TEXT) + c.flush()
+751 140 print(zlib.decompressobj(wbits, words).decompress(packed) == TEXT, zlib.decompressobj(wbits, zdict=words).copy().decompress(packed) == TEXT)
+770 141 for zdict in [b"other words"]:
+777 142 try:
+781 143 print(zlib.decompressobj(wbits, zdict).decompress(packed) == TEXT)
+l 778 791
+795 145 print(str(err)[:40] if wbits > 0 else "raw")
+l 792 811
+812 142 try:
+817 147 c = zlib.compressobj(zdict=words)
+820 148 packed = c.compress(TEXT) + c.flush()
+831 149 wrong = zlib.decompressobj(zdict=b"other words")
+836 150 for data in (packed, b"\0" * 9):
+845 151 try:
+848 152 wrong.decompress(data)
+l 846 850
+852 154 print(wrong.unconsumed_tail, wrong.unused_data, wrong.eof)
+l 851 853
+854 151 try:
+f 537 857 107 objects
+860 157 def errors() -> None:
+868 158 for turn in range(17):
+874 159 try:
+877 160 if turn == 0:
+878 161 zlib.compress(b"a", 10)
+880 162 elif turn == 1:
+881 163 zlib.compress(b"a", 2**31)
+884 164 elif turn == 2:
+885 165 zlib.compress(b"a", wbits=3)
+887 166 elif turn == 3:
+888 167 zlib.decompress(STREAM, bufsize=-1)
+890 168 elif turn == 4:
+891 169 zlib.decompress(STREAM, bufsize=2**70)
+894 170 elif turn == 5:
+895 171 zlib.decompress(STREAM, wbits=99)
+897 172 elif turn == 6:
+898 173 zlib.compressobj(level=99)
+900 174 elif turn == 7:
+901 175 zlib.compressobj(method=3)
+903 176 elif turn == 8:
+904 177 zlib.compressobj(memLevel=0)
+906 178 elif turn == 9:
+907 179 zlib.compressobj(strategy=77)
+909 180 elif turn == 10:
+910 181 zlib.decompressobj(wbits=-99)
+912 182 elif turn == 11:
+914 183 zlib.decompressobj().decompress(STREAM, -1)
+921 184 elif turn == 12:
+923 185 zlib.decompressobj().decompress(STREAM, 2**64)
+931 186 elif turn == 13:
+933 187 zlib.decompressobj().flush(0)
+940 188 elif turn == 14:
+942 189 zlib.compressobj().flush(99)
+950 190 elif turn == 15:
+952 191 zlib.compressobj().flush(-2**40)
+962 193 zlib.decompressobj().decompress(b"nonsense")
+970 194 print(turn, "no error")
+l 875 971
+975 196 print(turn, type(err).__name__, err)
+l 972 983
+984 159 try:
+f 861 987 157 errors
+990 199 def checksums() -> None:
+998 200 rng = random.Random(10)
+1004 201 for size in [0, 1, 5, 4000, 70000]:
+1011 202 data = noise(rng, size, 256)
+1014 203 half = size // 2
+1017 204 print(zlib.crc32(data), zlib.adler32(data), zlib.crc32(data, 12345), zlib.adler32(data, 12345))
+1025 205 print(zlib.crc32(data[half:], zlib.crc32(data[:half])) == zlib.crc32(data),
+1043 207 print(zlib.crc32(b"ab", -1), zlib.crc32(b"ab", 2**70 + 5), zlib.adler32(b"ab", -1))
+f 991 1059 199 checksums
+1062 210 def many() -> None:
+1067 212 total = 0
+1069 213 for n in range(3000):
+1075 214 c = zlib.compressobj()
+1080 215 total += len(c.compress(b"dropped")) >= 0
+1084 216 d = zlib.decompressobj()
+1088 217 d.decompress(STREAM, 10)
+1090 218 total += not d.eof
+1094 219 print("many", total)
+f 1063 1096 210 many
+1099 4 import random
+1109 5 import zlib
+1111 7 TEXT = b"Snakehead compiles a typed subset of Python to C++. " * 6 + bytes(range(256))
+1138 8 STREAM = bytes.fromhex(
+1153 16 RAW = bytes.fromhex(
+1168 24 GZIP = bytes.fromhex(
+1175 222 round_trips()
+1177 223 pieces()
+1179 224 damaged()
+1181 225 objects()
+1183 226 errors()
+1185 227 checksums()
+1187 228 many()
+1189 229 print(zlib.MAX_WBITS, zlib.DEF_BUF_SIZE, zlib.Z_BEST_COMPRESSION, zlib.ZLIB_VERSION != "", zlib.ZLIB_RUNTIME_VERSION != "")
+f 1100 1193 1 <module>
+1196 4 import random

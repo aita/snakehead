@@ -15,75 +15,67 @@ export module std_itertools;
 
 import snakehead;
 
-namespace snk::std_itertools {
-
-namespace py = snakehead;
-using py::Generator, py::Int, py::list;
-
-}  // namespace snk::std_itertools
-
 export namespace snk::std_itertools {
 
-Int larger(Int a, Int b);
-list<Int> range_list(Int n);
+snakehead::Int larger(snakehead::Int a, snakehead::Int b);
+snakehead::list<snakehead::Int> range_list(snakehead::Int n);
 
 // L8: def squares() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct squares final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Int n;
+    snakehead::Int n;
 
     squares();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L30: lambda a, b:
 struct lambda_closure_0 {
-    Int operator()(Int a, Int b);
+    snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L33: lambda x:
 struct lambda_closure_1 {
-    bool operator()(Int x);
+    bool operator()(snakehead::Int x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L34: lambda x:
 struct lambda_closure_2 {
-    bool operator()(Int x);
+    bool operator()(snakehead::Int x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L35: lambda x:
 struct lambda_closure_3 {
-    bool operator()(Int x);
+    bool operator()(snakehead::Int x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L48: lambda x:
 struct lambda_closure_4 {
-    Int operator()(Int x);
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L66: lambda x:
@@ -91,16 +83,16 @@ struct lambda_closure_5 {
     double nan;
     double operator()(double x);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L15: def main() -> None:
 void main();
 
 // L74: def larger(a: int, b: int) -> int:
-SNK_SMALL Int larger(Int a, Int b);
+SNK_SMALL snakehead::Int larger(snakehead::Int a, snakehead::Int b);
 
 // L78: def range_list(n: int) -> list[int]:
-list<Int> range_list(Int n);
+snakehead::list<snakehead::Int> range_list(snakehead::Int n);
 
 }  // namespace snk::std_itertools

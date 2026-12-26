@@ -17,21 +17,22 @@ import snakehead;
 
 namespace snk::std_sys_maxsize {
 
-namespace py = snakehead;
-
-constexpr const char* snk_file_ = "std_sys_maxsize.py";
-
 // L7: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 7, void);
-
-    py::print(py::int_constant<std::int64_t{9223372036854775807}>());  SNK_GC();
-    py::print(std::int64_t{9223372036854775807} == std::int64_t{9223372036854775807},
-            std::int64_t{9223372036854775807} > 0, py::type_attr_name(&py::int_type));
-            SNK_CHECK_GC(9);
-    py::print(std::int64_t{4611686018427387903},
-            py::int_constant<std::int64_t{9223372036854775806}>(), 7);  SNK_GC();
+    static constexpr snakehead::Function fn_{"main", "std_sys_maxsize.py", 7};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::print(snakehead::int_constant<std::int64_t{9223372036854775807}>());
+    snakehead::shadow::safe_point();
+    snakehead::print(std::int64_t{9223372036854775807} == std::int64_t{9223372036854775807},
+                     std::int64_t{9223372036854775807} > 0,
+                     snakehead::type_attr_name(&snakehead::int_type));
+    SNK_CHECK(9);
+    snakehead::shadow::safe_point();
+    snakehead::print(std::int64_t{4611686018427387903},
+                     snakehead::int_constant<std::int64_t{9223372036854775806}>(), 7);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::std_sys_maxsize

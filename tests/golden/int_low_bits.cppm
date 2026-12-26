@@ -5,10 +5,8 @@
 // does not read like the Python.
 //
 // Int expressions whose low bits alone are read (docs/design/integers.md section 9): under a
-// constant mask, a remainder by a power of two or a conversion to a fixed width, computed in 64
-//         bits
-// that wrap whatever the size of what they are made of; and the operations beside them that need
-//         the
+// constant mask, a remainder by a power of two or a conversion to a fixed width, computed in 64 bits
+// that wrap whatever the size of what they are made of; and the operations beside them that need the
 // whole value. tests/int_fuzz_test.py tries random ones.
 module;
 
@@ -20,62 +18,55 @@ export module int_low_bits;
 
 import snakehead;
 
-namespace snk::int_low_bits {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list;
-
-}  // namespace snk::int_low_bits
-
 export namespace snk::int_low_bits {
 
 // L11: class Rng:
-struct Rng : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int state_{};
+struct Rng : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int state_{};
 
     // L12: def __init__(self, seed: int) -> None:
-    SNK_SMALL void init_(Int seed);
+    SNK_SMALL void init_(snakehead::Int seed);
 
     // L15: def below(self, n: int) -> int:
-    SNK_SMALL Int below(Int n);
+    SNK_SMALL snakehead::Int below(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline list<Int> VALUES = list<Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> VALUES = snakehead::list<snakehead::Int>::of_object(nullptr);
 
 // L20: def masked(a: int, b: int) -> list[int]:
-list<Int> masked(Int a, Int b);
+snakehead::list<snakehead::Int> masked(snakehead::Int a, snakehead::Int b);
 
 // L38: def remainders(a: int, b: int) -> list[int]:
-list<Int> remainders(Int a, Int b);
+snakehead::list<snakehead::Int> remainders(snakehead::Int a, snakehead::Int b);
 
 // L43: def widths(a: int, b: int) -> tuple[u8, i32, u32, u64]:
-SNK_SMALL std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths(Int a, Int b);
+SNK_SMALL std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths(snakehead::Int a,
+                                                                                      snakehead::Int b);
 
 // L47: def shifted(a: int, n: int) -> int:
-SNK_SMALL Int shifted(Int a, Int n);
+SNK_SMALL snakehead::Int shifted(snakehead::Int a, snakehead::Int n);
 
 // L51: def one_value(a: int) -> int:
 // The mask of a value on its own, held as a machine integer after it.
-SNK_SMALL Int one_value(Int a);
+SNK_SMALL snakehead::Int one_value(snakehead::Int a);
 
 // L58: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, VALUES);
+    snakehead::trace(snk_h_tracer, VALUES);
 }
 
 // int_low_bits.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_low_bits.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (int_low_bits.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L58: def main() -> None:

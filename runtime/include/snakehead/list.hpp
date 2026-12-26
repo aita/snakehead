@@ -44,122 +44,31 @@ struct ListSlot<bool> {
     static inline const bool& get(const type& s) { return s.v; }
 };
 
-}  // namespace detail
-
-namespace detail {
-// Two floats of containers, or two keys: equal, or the same nan. CPython asks whether the two are one object before
-// it asks ==, which of numbers alone a nan shows; a float here is no object, and is the same where its bits are, as
-// PyPy's is (SPEC.md 4.3 rows 7 to 8a).
-template <class T>
-    requires std::is_floating_point_v<T>
-SNAKEHEAD_INLINE bool same_float(T a, T b)
-{
-    if (a < b || a > b)   // (one test and one jump, as == of two that differ takes)
-        return false;
-    return a == b || std::memcmp(&a, &b, sizeof a) == 0;   // (equal, or one of them a nan)
-}
-// Whether a T is a union that a float may be a member of
-template <class T>
-inline constexpr bool union_with_float = false;
-template <class... Ts>
-inline constexpr bool union_with_float<std::variant<Ts...>> = (std::is_same_v<Ts, double> || ...);
-// == of two items of a container whose type compares by its C++ ==, and a float among them, or in a tuple, as above
-template <class T>
-SNAKEHEAD_INLINE bool same_item(const T& a, const T& b)
-{
-    if constexpr (std::is_floating_point_v<T>)
-        return same_float(a, b);
-    else if constexpr (requires { std::tuple_size<T>::value; })
-        return [&]<std::size_t... I>(std::index_sequence<I...>) {
-            return (same_item(std::get<I>(a), std::get<I>(b)) && ...);
-        }(std::make_index_sequence<std::tuple_size_v<T>>{});
-    else if constexpr (std::is_same_v<T, std::optional<double>>)
-        return a == b || (a && b && same_float(*a, *b));
-    else if constexpr (union_with_float<T>) {
-        const double *x = std::get_if<double>(&a), *y = std::get_if<double>(&b);
-        return a == b || (x != nullptr && y != nullptr && same_float(*x, *y));
-    } else
-        return a == b;
-}
-
-// Whether a T is a tuple that holds a float, or a tuple with one
-template <class T>
-inline constexpr bool tuple_with_float = false;
-template <class A, class B>
-inline constexpr bool tuple_with_float<std::pair<A, B>> = std::is_same_v<A, double> || std::is_same_v<B, double> || tuple_with_float<A> || tuple_with_float<B>;
-template <class... Ts>
-inline constexpr bool tuple_with_float<std::tuple<Ts...>> = ((std::is_same_v<Ts, double> || tuple_with_float<Ts>) || ...);
-
-// op(a, b), op one of < <= > >=, of two items or two keys. Of tuples the first items that are not the same decide, as CPython
-// looks for them: the same nan is one item (SPEC.md 4.3 row 8). std::pair's and std::tuple's own operators (through
-// <=>) do that where no float is held; they stop at a nan, which is not equal to itself.
-template <class T, class Op>
-SNAKEHEAD_INLINE bool ordered(const T& a, const T& b, Op op);
-template <class T>
-SNAKEHEAD_INLINE bool same_place(const T& a, const T& b)
-{
-    if constexpr (std::is_floating_point_v<T>)
-        return same_float(a, b);
-    else if constexpr (tuple_with_float<T>)
-        return [&]<std::size_t... I>(std::index_sequence<I...>) {
-            return (same_place(std::get<I>(a), std::get<I>(b)) && ...);
-        }(std::make_index_sequence<std::tuple_size_v<T>>{});
-    else if constexpr (!requires { std::tuple_size<T>::value; } && requires { a == b; })
-        return a == b;
-    else   // (a list, or a tuple with one: of a type with an order only)
-        return !(a < b) && !(b < a);
-}
-template <std::size_t I, class T, class Op>
-SNAKEHEAD_INLINE bool ordered_from(const T& a, const T& b, Op op)
-{
-    if constexpr (I == std::tuple_size_v<T>)
-        return op(0, 0);
-    else
-        return same_place(std::get<I>(a), std::get<I>(b)) ? ordered_from<I + 1>(a, b, op) : ordered(std::get<I>(a), std::get<I>(b), op);
-}
-template <class T, class Op>
-SNAKEHEAD_INLINE bool ordered(const T& a, const T& b, Op op)
-{
-    if constexpr (tuple_with_float<T>)
-        return ordered_from<0>(a, b, op);
-    else
-        return op(a, b);
-}
-
-// a < b of two elements or two keys of a sort, of min() and max(). A float alone: CPython's sort and min_max use only <,
-// and listsort.hpp makes the same comparisons.
+// Tuples (a sort key, an element sorted, min/max) compare by value (SPEC.md 4.3 row 8): under
+// C++20, std::pair's and std::tuple's < go through <=>, which stops at the first items that are
+// not equal, an unordered nan included, so (nan, 1) < (nan, 2) is False, as CPython answers for
+// two nan objects. CPython takes the same float object as equal to itself first, which compiled
+// code cannot tell (8.1 item 13). A float alone: CPython's sort and min_max use only <, and
+// listsort.hpp makes the same comparisons.
 //
-// A pair (a dict's items) stops at the first items that are not equal as <=> does: MSVC's module form does not find
-// the items' own < from std::pair's <=> when the pairs come from a dict view.
+// list.sort compares a pair (a dict's items) through sort_less, which stops at the first items
+// that are not equal as <=> does: MSVC's module form does not find the items' own < from
+// std::pair's <=> when the pairs come from a dict view.
 template <class A, class B>
 bool sort_less(const std::pair<A, B>& a, const std::pair<A, B>& b);
 template <class T>
 bool sort_less(const T& a, const T& b)
 {
-    return ordered(a, b, [](const auto& x, const auto& y) { return x < y; });
+    return a < b;
 }
 template <class A, class B>
 bool sort_less(const std::pair<A, B>& a, const std::pair<A, B>& b)
 {
-    if constexpr (tuple_with_float<std::pair<A, B>>)
-        return ordered(a, b, [](const auto& x, const auto& y) { return x < y; });
-    else {
-        if (!(a.first == b.first))
-            return sort_less(a.first, b.first);
-        return sort_less(a.second, b.second);
-    }
+    if (!(a.first == b.first))
+        return sort_less(a.first, b.first);
+    return sort_less(a.second, b.second);
 }
 }  // namespace detail
-
-// a < b and the others of two values of a type parameter, or of two tuples with a float
-template <class T>
-SNAKEHEAD_INLINE bool py_lt(const T& a, const T& b) { return detail::ordered(a, b, [](const auto& x, const auto& y) { return x < y; }); }
-template <class T>
-SNAKEHEAD_INLINE bool py_le(const T& a, const T& b) { return detail::ordered(a, b, [](const auto& x, const auto& y) { return x <= y; }); }
-template <class T>
-SNAKEHEAD_INLINE bool py_gt(const T& a, const T& b) { return detail::ordered(a, b, [](const auto& x, const auto& y) { return x > y; }); }
-template <class T>
-SNAKEHEAD_INLINE bool py_ge(const T& a, const T& b) { return detail::ordered(a, b, [](const auto& x, const auto& y) { return x >= y; }); }
 
 namespace detail {
 // A container handle made from its heap object (list::of_object, dict::of_object).
@@ -571,11 +480,6 @@ public:
     {
 #if defined(SNAKEHEAD_THREADS_RACY) || !defined(SNAKEHEAD_THREADS)
         return stored(o_, value);
-#elif defined(SNAKEHEAD_GC_FREEZE)
-        if constexpr (refers)
-            return stored(o_, value);
-        else
-            return value;
 #else
         return detail::only_shaded(value);
 #endif
@@ -804,14 +708,8 @@ public:
     {
         const LockedRead hold(o_);
         std::int64_t n = 0;
-        if constexpr (std::is_floating_point_v<T>)
-            if (value != value) [[unlikely]] {   // (a nan: asked for once, not at each item)
-                for (auto& s : o_->items)
-                    n += detail::same_float(Slot::get(s), value) ? 1 : 0;
-                return n;
-            }
         for (auto& s : o_->items)
-            if (plain_same(Slot::get(s), value))
+            if (Slot::get(s) == value)
                 ++n;
         return n;
     }
@@ -1115,7 +1013,7 @@ public:
         using K = std::decay_t<decltype(key(std::declval<T&>()))>;
         // the program's safe points in the key function may collect: this list, the key function and
         // the scratch are kept in a frame
-        SNK_ROOT_SLOTS(ctx(), list, F, detail::SortScratch<T, K>*);
+        SNK_ROOTS(ctx(), list, F, detail::SortScratch<T, K>*);
         shadow::root<0>(snk_roots_, *this);
         shadow::root<1>(snk_roots_, key);
         auto* scratch = make<detail::SortScratch<T, K>>();
@@ -1164,7 +1062,7 @@ public:
                     std::reverse(keys.begin(), keys.end());
                     std::reverse(first, first + n);
                 }
-                detail::listsort(keys.begin(), first, n, [](const K& a, const K& b) { return detail::sort_less(a, b); });
+                detail::listsort(keys.begin(), first, n, [](const K& a, const K& b) { return a < b; });
                 if (descending)
                     std::reverse(first, first + n);
             });
@@ -1560,25 +1458,10 @@ private:
     }
     std::int64_t find_held(const T& value) const
     {
-        if constexpr (std::is_floating_point_v<T>)
-            if (value != value) [[unlikely]] {   // (a nan: asked for once, not at each item)
-                for (std::size_t i = 0; i < o_->items.size(); ++i)
-                    if (detail::same_float(Slot::get(o_->items[i]), value))
-                        return static_cast<std::int64_t>(i);
-                return -1;
-            }
         for (std::size_t i = 0; i < o_->items.size(); ++i)
-            if (plain_same(Slot::get(o_->items[i]), value))
+            if (Slot::get(o_->items[i]) == value)
                 return static_cast<std::int64_t>(i);
         return -1;
-    }
-    // (value is no nan, but may be a tuple with one)
-    static SNAKEHEAD_INLINE bool plain_same(const T& a, const T& value)
-    {
-        if constexpr (std::is_floating_point_v<T>)
-            return a == value;
-        else
-            return detail::same_item(a, value);
     }
     // the place index names, or -1 (the list's lock held)
     SNAKEHEAD_INLINE std::int64_t position(std::int64_t i) const
@@ -1706,7 +1589,7 @@ T list_max_less(const list<T>& xs, F greater, std::type_identity_t<T> fallback)
 
 // min(xs) and max(xs) as CPython's min_max walks them: the first element, replaced by a
 // later one that compares less (min) or greater (max), so a float nan is the result only
-// where it is first; ValueError on an empty list.
+// where it is first; ValueError on an empty list. Tuples compare by value (row 8).
 template <class T>
 T list_min(const list<T>& given)
 {
@@ -1717,7 +1600,7 @@ T list_min(const list<T>& given)
     }
     T best = xs.unchecked(0);
     for (std::int64_t i = 1; i < xs.size().value(); ++i)
-        if (detail::sort_less<T>(xs.unchecked(i), best))
+        if (xs.unchecked(i) < best)
             best = xs.unchecked(i);
     return best;
 }
@@ -1731,7 +1614,7 @@ T list_max(const list<T>& given)
     }
     T best = xs.unchecked(0);
     for (std::int64_t i = 1; i < xs.size().value(); ++i)
-        if (detail::sort_less<T>(best, xs.unchecked(i)))
+        if (best < xs.unchecked(i))
             best = xs.unchecked(i);
     return best;
 }
@@ -1761,7 +1644,7 @@ T list_min_by_(const list<T>& xs, T best, F key)   // (best: its first; the key 
 {
     using K = std::decay_t<decltype(key(std::declval<T&>()))>;
     const Unrooted held(!detail::key_kept<F>);
-    SNK_ROOT_SLOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
+    SNK_ROOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
     shadow::root<0>(snk_roots_, xs);
     shadow::root<1>(snk_roots_, key);
     shadow::root<2>(snk_roots_, best);
@@ -1777,7 +1660,7 @@ T list_min_by_(const list<T>& xs, T best, F key)   // (best: its first; the key 
         auto k = key(x);
         if (raised()) [[unlikely]]
             return best;
-        if (detail::sort_less(k, best_key)) {
+        if (k < best_key) {
             best = shadow::root<2>(snk_roots_, x);
             best_key = shadow::root<3>(snk_roots_, k);
         }
@@ -1789,7 +1672,7 @@ T list_max_by_(const list<T>& xs, T best, F key)   // (best: its first; the key 
 {
     using K = std::decay_t<decltype(key(std::declval<T&>()))>;
     const Unrooted held(!detail::key_kept<F>);
-    SNK_ROOT_SLOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
+    SNK_ROOTS(ctx(), list<T>, F, T, K, T);   // (kept while the next key runs)
     shadow::root<0>(snk_roots_, xs);
     shadow::root<1>(snk_roots_, key);
     shadow::root<2>(snk_roots_, best);
@@ -1805,7 +1688,7 @@ T list_max_by_(const list<T>& xs, T best, F key)   // (best: its first; the key 
         auto k = key(x);
         if (raised()) [[unlikely]]
             return best;
-        if (detail::sort_less(best_key, k)) {
+        if (best_key < k) {
             best = shadow::root<2>(snk_roots_, x);
             best_key = shadow::root<3>(snk_roots_, k);
         }
@@ -1868,7 +1751,7 @@ T min_by(F key, T first, Ts... rest)
 {
     using K = std::decay_t<decltype(key(first))>;
     const Unrooted held(!detail::key_kept<F>);
-    SNK_ROOT_SLOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
+    SNK_ROOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
     shadow::root<0>(snk_roots_, key);
     shadow::root<1>(snk_roots_, std::tuple<T, detail::same_as_first<T, Ts>...>(first, rest...));
     T best = first;
@@ -1882,7 +1765,7 @@ T min_by(F key, T first, Ts... rest)
         auto k = key(x);
         if (raised()) [[unlikely]]
             return;
-        if (detail::sort_less(k, best_key)) {
+        if (k < best_key) {
             best = x;
             best_key = shadow::root<2>(snk_roots_, k);
         }
@@ -1894,7 +1777,7 @@ T max_by(F key, T first, Ts... rest)
 {
     using K = std::decay_t<decltype(key(first))>;
     const Unrooted held(!detail::key_kept<F>);
-    SNK_ROOT_SLOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
+    SNK_ROOTS(ctx(), F, std::tuple<T, detail::same_as_first<T, Ts>...>, K);   // (kept while the next key runs)
     shadow::root<0>(snk_roots_, key);
     shadow::root<1>(snk_roots_, std::tuple<T, detail::same_as_first<T, Ts>...>(first, rest...));
     T best = first;
@@ -1908,7 +1791,7 @@ T max_by(F key, T first, Ts... rest)
         auto k = key(x);
         if (raised()) [[unlikely]]
             return;
-        if (detail::sort_less(best_key, k)) {
+        if (best_key < k) {
             best = x;
             best_key = shadow::root<2>(snk_roots_, k);
         }

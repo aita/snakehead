@@ -1,2158 +1,2022 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-48 380 def _floor(x: float, /) -> int: ...
-65 399 def floor(x: int | float, /) -> int:
-69 404 if isinstance(x, int):
-70 405 return x
-73 406 return _floor(x)
-79 438 def fabs(x: float, /) -> float:
-89 492 def _frexp_mantissa(x: float, /) -> float: ...
-95 496 def _frexp_exponent(x: float, /) -> int: ...
-109 499 def frexp(x: float, /) -> tuple[float, int]:
-111 505 return (_frexp_mantissa(x), _frexp_exponent(x))
-119 509 def _modf_fraction(x: float, /) -> float: ...
-125 513 def _modf_integer(x: float, /) -> float: ...
-138 516 def modf(x: float, /) -> tuple[float, float]:
-140 521 return (_modf_fraction(x), _modf_integer(x))
-145 552 def isnan(x: float, /) -> bool:
-152 558 def isinf(x: float, /) -> bool:
-159 564 def isfinite(x: float, /) -> bool:
-165 46 inf: Final = float("inf")
-173 47 nan: Final = float("nan")
-179 46 inf: Final = float("inf")
+44 380 def _floor(x: float, /) -> int: ...
+61 399 def floor(x: int | float, /) -> int:
+64 404 if isinstance(x, int):
+65 405 return x
+68 406 return _floor(x)
+75 438 def fabs(x: float, /) -> float:
+85 492 def _frexp_mantissa(x: float, /) -> float: ...
+91 496 def _frexp_exponent(x: float, /) -> int: ...
+105 499 def frexp(x: float, /) -> tuple[float, int]:
+107 505 return (_frexp_mantissa(x), _frexp_exponent(x))
+115 509 def _modf_fraction(x: float, /) -> float: ...
+121 513 def _modf_integer(x: float, /) -> float: ...
+134 516 def modf(x: float, /) -> tuple[float, float]:
+136 521 return (_modf_fraction(x), _modf_integer(x))
+141 552 def isnan(x: float, /) -> bool:
+148 558 def isinf(x: float, /) -> bool:
+155 564 def isfinite(x: float, /) -> bool:
+161 46 inf: Final = float("inf")
+170 47 nan: Final = float("nan")
+177 46 inf: Final = float("inf")
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
-38 59 def time() -> float:
-47 69 def time_ns() -> int:
+34 59 def time() -> float:
+43 69 def time_ns() -> int:
 file datetime.cppm ../../stdlib/datetime.py
-131 709 class timedelta:
-211 901 class IsoCalendarDate(NamedTuple):
-231 910 class date:
-311 1117 class tzinfo:
-330 1154 class timezone(tzinfo):
-372 1225 class time:
-461 1450 class datetime:
-g 845
-846 1450 class datetime:
+132 709 class timedelta:
+214 901 class IsoCalendarDate(NamedTuple):
+235 910 class date:
+322 1117 class tzinfo:
+341 1154 class timezone(tzinfo):
+385 1225 class time:
+482 1450 class datetime:
+g 874
+g 875
+g 876
 g 877
-878 1450 class datetime:
+g 878
+g 879
 g 880
-881 1450 class datetime:
+g 881
+g 882
 g 883
-884 1450 class datetime:
+g 884
+g 885
+g 886
 g 887
-888 1450 class datetime:
+g 888
+g 889
 g 890
-891 1450 class datetime:
+g 891
+g 892
+g 893
+g 894
 g 895
 896 1450 class datetime:
-g 900
-901 1450 class datetime:
-g 903
-904 1450 class datetime:
-g 906
-907 1450 class datetime:
-g 909
-910 1450 class datetime:
-g 914
-915 1450 class datetime:
-g 917
-918 1450 class datetime:
-g 921
-922 1450 class datetime:
-g 926
-927 1450 class datetime:
-g 931
-932 1450 class datetime:
-g 936
-937 1450 class datetime:
-g 941
-942 1450 class datetime:
-g 946
-947 1450 class datetime:
+g 913
+914 1450 class datetime:
+g 947
+g 948
+g 949
+g 950
 g 951
-952 1450 class datetime:
+g 952
+g 953
+g 954
+g 955
 g 956
-957 1450 class datetime:
+g 957
+g 958
 g 959
-960 1450 class datetime:
-g 1027
-1028 1450 class datetime:
-g 1082
-1083 1450 class datetime:
-g 1087
-1088 1450 class datetime:
-g 1090
-1091 1450 class datetime:
-g 1093
-1094 1450 class datetime:
-g 1096
-1097 1450 class datetime:
-g 1099
-1100 1450 class datetime:
-g 1104
-1105 1450 class datetime:
-g 1107
-1108 1450 class datetime:
-g 1111
-1112 1450 class datetime:
+g 960
+g 961
+g 962
+g 963
+g 964
+g 965
+g 966
+g 967
+g 968
+g 969
+g 970
+g 971
+g 972
+973 1450 class datetime:
+g 989
+g 990
+g 991
+g 992
+g 993
+994 1450 class datetime:
+g 1010
+g 1011
+g 1012
+g 1013
+g 1014
+g 1015
+g 1016
+g 1017
+g 1018
+g 1019
+1020 1450 class datetime:
+g 1047
+g 1048
+g 1049
+g 1050
+g 1051
+g 1052
+g 1053
+g 1054
+g 1055
+g 1056
+g 1057
+g 1058
+g 1059
+g 1060
+g 1061
+g 1062
+g 1063
+g 1064
+g 1065
+g 1066
+g 1067
+1068 1450 class datetime:
+g 1114
 g 1115
-1116 1450 class datetime:
+g 1116
+g 1117
+g 1118
+g 1119
 g 1120
-1121 1450 class datetime:
+g 1121
+g 1122
 g 1123
-1124 1450 class datetime:
+g 1124
+g 1125
 g 1126
-1127 1450 class datetime:
+g 1127
+g 1128
+g 1129
 g 1130
-1131 1450 class datetime:
+g 1131
+g 1132
+g 1133
 g 1134
-1135 1450 class datetime:
+g 1135
+g 1136
 g 1137
-1138 1450 class datetime:
+g 1138
+g 1139
 g 1140
-1141 1450 class datetime:
+g 1141
+g 1142
+g 1143
+g 1144
+g 1145
+g 1146
+g 1147
+g 1148
+g 1149
+g 1150
+g 1151
 g 1152
 1153 1450 class datetime:
-g 1158
-1159 1450 class datetime:
-g 1163
-1164 1450 class datetime:
-g 1168
-1169 1450 class datetime:
-g 1173
-1174 1450 class datetime:
-g 1178
-1179 1450 class datetime:
-g 1183
-1184 1450 class datetime:
-g 1186
-1187 1450 class datetime:
-g 1191
-1192 1450 class datetime:
-g 1223
-1224 1450 class datetime:
-g 1226
-1227 1450 class datetime:
-g 1231
-1232 1450 class datetime:
-g 1235
-1236 1450 class datetime:
-g 1239
-1240 1450 class datetime:
-g 1270
-1271 1450 class datetime:
-g 1277
-1278 1450 class datetime:
-g 1282
-1283 1450 class datetime:
-g 1285
-1286 1450 class datetime:
-g 1288
-1289 1450 class datetime:
-g 1291
-1292 1450 class datetime:
-g 1294
-1295 1450 class datetime:
-g 1298
-1299 1450 class datetime:
-g 1302
-1303 1450 class datetime:
-g 1306
-1307 1450 class datetime:
-g 1365
-1366 1450 class datetime:
-g 1376
-1377 1450 class datetime:
-g 1380
-1381 1450 class datetime:
-g 1386
-1387 1450 class datetime:
-g 1391
-1392 1450 class datetime:
-g 1396
-1397 1450 class datetime:
-g 1401
-1402 1450 class datetime:
-g 1406
-1407 1450 class datetime:
-g 1411
-1412 1450 class datetime:
-g 1414
-1415 1450 class datetime:
-g 1417
-1418 1450 class datetime:
-g 1420
-1421 1450 class datetime:
-g 1423
-1424 1450 class datetime:
-g 1428
-1429 1450 class datetime:
-g 1431
-1432 1450 class datetime:
-g 1435
-1436 1450 class datetime:
-g 1438
-1439 1450 class datetime:
-g 1442
-1443 1450 class datetime:
-g 1445
-1446 1450 class datetime:
-g 1448
-1449 1450 class datetime:
-g 1451
-1452 1450 class datetime:
-g 1573
-1574 1450 class datetime:
-g 1587
-1588 1450 class datetime:
-g 1590
-1591 1450 class datetime:
-g 1593
-1594 1450 class datetime:
-g 1596
-1597 1450 class datetime:
-g 1599
-1600 1450 class datetime:
-g 1605
-1606 1450 class datetime:
-g 1610
-1611 1450 class datetime:
-g 1613
-1614 1450 class datetime:
-g 1617
-1618 1450 class datetime:
-g 1622
-1623 1450 class datetime:
-g 1632
-1633 1450 class datetime:
-g 1636
-1637 1450 class datetime:
-g 1639
-1640 1450 class datetime:
-g 1642
-1643 1450 class datetime:
-g 1645
-1646 1450 class datetime:
-g 1677
-1678 1450 class datetime:
-g 1680
-1681 1450 class datetime:
-g 1685
-1686 1450 class datetime:
-g 1688
-1689 1450 class datetime:
-g 1694
-1695 1450 class datetime:
-g 1697
-1698 1450 class datetime:
-g 1700
-1701 1450 class datetime:
-g 1704
-1705 1450 class datetime:
-g 1708
-1709 1450 class datetime:
-g 1711
-1712 1450 class datetime:
-g 1714
-1715 1450 class datetime:
-g 1717
-1718 1450 class datetime:
-g 1720
-1721 1450 class datetime:
-g 1723
-1724 1450 class datetime:
-g 1726
-1727 1450 class datetime:
-g 1731
-1732 1450 class datetime:
-g 1735
-1736 1450 class datetime:
-g 1739
-1740 1450 class datetime:
-g 1743
-1744 1450 class datetime:
-g 1747
-1748 1450 class datetime:
-g 1752
-1753 1450 class datetime:
-g 1757
-1758 1450 class datetime:
-g 1761
-1762 1450 class datetime:
 file datetime.impl.cpp ../../stdlib/datetime.py
-62 906 def __repr__(self) -> str:
-70 907 return f"datetime.IsoCalendarDate(year={self.year}, week={self.week}, weekday={self.weekday})"
-78 725 def __init__(self, days: int | float = 0, seconds: int | float = 0,
-85 731 total = 0
-86 732 leftover = 0.0
-87 733 about = 0.0
-95 734 for value, factor in ((microseconds, 1), (milliseconds, 1000), (seconds, _US),
-107 737 if isinstance(value, float):
-108 738 _check_finite(value)
-110 739 frac, whole = _math.modf(value)
-114 740 total += int(whole) * factor
-117 741 about += value * factor
-120 742 if frac != 0.0:
-122 743 frac, whole = _math.modf(float(factor) * frac)
-128 744 total += int(whole)
-130 745 leftover += frac
-133 747 total += value * factor
-134 748 if _FIXED:
-136 749 about += float(value) * factor
-145 750 if _FIXED:
-146 751 _check_span(about)
-148 752 if leftover != 0.0:
-150 754 frac, whole = _math.modf(leftover)
-153 755 if frac >= 0.5:
-154 756 whole += 1.0
-155 757 elif frac <= -0.5:
-156 758 whole -= 1.0
-158 759 if _math.fabs(whole - leftover) == 0.5:
-159 760 odd = total & 1
-160 761 half = (leftover + odd) * 0.5
-162 762 frac, whole = _math.modf(half)
-165 763 if frac >= 0.5:
-166 764 whole += 1.0
-167 765 elif frac <= -0.5:
-168 766 whole -= 1.0
-170 767 whole = 2.0 * whole - odd
-173 768 total += int(whole)
-177 770 q, us = divmod(total, _US)
-179 771 d, s = divmod(q, _DAY_SECONDS)
-182 773 if not -999999999 <= d <= 999999999:
-183 774 if not -2147483648 <= d <= 2147483647:
-185 775 raise OverflowError("Python int too large to convert to C int")
-189 776 raise OverflowError(f"days={d}; must have magnitude <= 999999999")
-194 778 self._days = d
-195 779 self._seconds = s
-196 780 self._microseconds = us
-200 782 def __repr__(self) -> str:
-205 783 args: list[str] = []
-206 784 if self._days:
-208 785 args.append(f"days={self._days}")
-211 786 if self._seconds:
-213 787 args.append(f"seconds={self._seconds}")
-216 788 if self._microseconds:
-218 789 args.append(f"microseconds={self._microseconds}")
-221 790 if not args:
-222 791 args.append("0")
-224 792 return f"{_class_name(type(self).__name__)}({', '.join(args)})"
-229 794 def __str__(self) -> str:
-237 795 mm, ss = divmod(self._seconds, 60)
-240 796 hh, mm = divmod(mm, 60)
-243 797 s = f"{hh}:{mm:02d}:{ss:02d}"
-250 798 if self._days:
-251 799 plural = "s" if self._days != 1 and self._days != -1 else ""
-252 800 s = f"{self._days} day{plural}, " + s
-257 801 if self._microseconds:
-259 802 s = s + f".{self._microseconds:06d}"
-262 803 return s
-266 805 def __format__(self, fmt: str) -> str:
-271 806 if fmt:
-274 807 raise TypeError("unsupported format string passed to datetime.timedelta.__format__")
-280 808 return str(self)
-286 810 def total_seconds(self) -> float:
-291 812 return self._to_microseconds() / 10**6
-298 816 def days(self) -> int:
-300 818 return self._days
-305 821 def seconds(self) -> int:
-307 823 return self._seconds
-312 826 def microseconds(self) -> int:
-314 828 return self._microseconds
-318 833 def __add__(self, other: timedelta) -> timedelta:
-325 834 return timedelta(self._days + other._days, self._seconds + other._seconds,
-329 835 self._microseconds + other._microseconds)
-334 834 return timedelta(self._days + other._days, self._seconds + other._seconds,
-338 837 def __sub__(self, other: timedelta) -> timedelta:
-345 838 return timedelta(self._days - other._days, self._seconds - other._seconds,
-349 839 self._microseconds - other._microseconds)
-354 838 return timedelta(self._days - other._days, self._seconds - other._seconds,
-358 841 def __neg__(self) -> timedelta:
-363 842 return timedelta(-self._days, -self._seconds, -self._microseconds)
-375 844 def __pos__(self) -> timedelta:
-377 845 return self
-381 847 def __abs__(self) -> timedelta:
-385 849 if self._days < 0:
-387 850 return -self
-390 851 return self
-394 853 def __mul__(self, other: int | float) -> timedelta:
-399 854 if isinstance(other, float):
-401 855 return timedelta(0, 0, _scaled(self._to_microseconds(), other))
-413 856 if _FIXED:
-415 857 _check_span(float(self._to_microseconds()) * other)
-422 858 return timedelta(self._days * other, self._seconds * other, self._microseconds * other)
-437 860 def _to_microseconds(self) -> int:
-439 861 return (self._days * _DAY_SECONDS + self._seconds) * _US + self._microseconds
-445 863 def __floordiv__(self, other: int) -> timedelta:
-450 864 return timedelta(0, 0, self._to_microseconds() // other)
-465 866 def __truediv__(self, other: timedelta) -> float:
-470 867 return self._to_microseconds() / other._to_microseconds()
-476 869 def __mod__(self, other: timedelta) -> timedelta:
-481 870 return timedelta(0, 0, self._to_microseconds() % other._to_microseconds())
-496 874 def __eq__(self, other: object) -> bool:
-498 876 return (self._days == other._days and self._seconds == other._seconds
-499 877 and self._microseconds == other._microseconds)
-503 880 def __lt__(self, other: timedelta) -> bool:
-505 881 return self._to_microseconds() < other._to_microseconds()
-509 883 def __le__(self, other: timedelta) -> bool:
-511 884 return self._to_microseconds() <= other._to_microseconds()
-515 886 def __gt__(self, other: timedelta) -> bool:
-517 887 return self._to_microseconds() > other._to_microseconds()
-521 889 def __ge__(self, other: timedelta) -> bool:
-523 890 return self._to_microseconds() >= other._to_microseconds()
-527 892 def __hash__(self) -> int:
-529 893 return hash((self._days, self._seconds, self._microseconds))
-534 895 def __bool__(self) -> bool:
-536 896 return self._days != 0 or self._seconds != 0 or self._microseconds != 0
-540 709 class timedelta:
-558 917 def __init__(self, year: int, month: int, day: int) -> None:
-562 918 _check_date_fields(year, month, day)
-563 919 self._year = year
-564 920 self._month = month
-565 921 self._day = day
-570 924 def year(self) -> int:
-572 926 return self._year
-577 929 def month(self) -> int:
-579 931 return self._month
-584 934 def day(self) -> int:
-586 936 return self._day
-594 938 def toordinal(self) -> int:
-599 944 return _ymd2ord(self._year, self._month, self._day)
-607 946 def weekday(self) -> int:
-612 950 return (self.toordinal() + 6) % 7
-619 952 def isoweekday(self) -> int:
-624 956 return (self.toordinal() + 6) % 7 + 1
-630 958 def isocalendar(self) -> IsoCalendarDate:
-634 960 year = self._year
-635 961 week1monday = _isoweek1monday(year)
-636 962 today = self.toordinal()
-637 963 week, day = divmod(today - week1monday, 7)
-638 964 if week < 0:
-639 965 year -= 1
-640 966 week1monday = _isoweek1monday(year)
-642 967 week, day = divmod(today - week1monday, 7)
-645 968 elif week >= 52:
-649 969 if today >= _isoweek1monday(year + 1):
-651 970 year += 1
-652 971 week = 0
-655 972 return IsoCalendarDate(year, week + 1, day + 1)
-660 977 def fromtimestamp(cls, timestamp: int | float) -> date:
-664 979 t = _floor_seconds(timestamp)
-667 980 ordinal = (t + _local_offset(t)) // _DAY_SECONDS + _EPOCH_ORDINAL
-670 981 _check_ordinal(ordinal)
-671 982 y, m, d = _ord2ymd(ordinal)
-674 983 return date(y, m, d)
-680 986 def today(cls) -> date:
-685 988 return date.fromtimestamp(_clock.time())
-693 991 def fromordinal(cls, ordinal: int) -> date:
-697 993 _check_ordinal(ordinal)
-698 994 y, m, d = _ord2ymd(ordinal)
-700 995 return date(y, m, d)
-706 998 def fromisoformat(cls, date_string: str) -> date:
-712 1000 if len(date_string) == 7 or len(date_string) == 8 or len(date_string) == 10:
-716 1001 try:
-718 1002 y, m, d = _parse_isoformat_date(date_string)
-l 717 724
-726 1004 raise ValueError(f"Invalid isoformat string: {date_string!r}")
-l 725 729
-731 1005 return date(y, m, d)
-735 1006 raise ValueError(f"Invalid isoformat string: {date_string!r}")
-743 1009 def fromisocalendar(cls, year: int, week: int, day: int) -> date:
-747 1014 y, m, d = _isoweek_to_gregorian(year, week, day)
-749 1015 return date(y, m, d)
-754 1019 def __repr__(self) -> str:
-760 1020 return f"{_class_name(type(self).__name__)}({self._year}, {self._month}, {self._day})"
-767 1022 def ctime(self) -> str:
-771 1024 weekday = self.isoweekday()
-774 1025 return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} "
-780 1026 f"{self._day:2d} 00:00:00 {self._year:04d}")
-781 1025 return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} "
-787 1028 def strftime(self, format: str) -> str:
-793 1030 return _wrap_strftime(format, self._year, self._month, self._day, 0, 0, 0, 0, None, "")
-799 1032 def __format__(self, fmt: str) -> str:
-804 1033 if fmt:
-806 1034 return self.strftime(fmt)
-811 1035 return str(self)
-817 1037 def isoformat(self) -> str:
-822 1039 return f"{self._year:04d}-{self._month:02d}-{self._day:02d}"
-829 1041 def __str__(self) -> str:
-835 1042 return self.isoformat()
-842 1044 def replace(self, year: int | None = None, month: int | None = None,
-850 1047 return date(self._year if year is None else year,
-852 1048 self._month if month is None else month,
-853 1049 self._day if day is None else day)
-854 1047 return date(self._year if year is None else year,
-858 1053 def __eq__(self, other: object) -> bool:
-860 1055 return self._cmp(other) == 0
-864 1058 def __le__(self, other: date) -> bool:
-866 1059 return self._cmp(other) <= 0
-870 1061 def __lt__(self, other: date) -> bool:
-872 1062 return self._cmp(other) < 0
-876 1064 def __ge__(self, other: date) -> bool:
-878 1065 return self._cmp(other) >= 0
-882 1067 def __gt__(self, other: date) -> bool:
-884 1068 return self._cmp(other) > 0
-888 1070 def _cmp(self, other: date) -> int:
-890 1071 a = (self._year, self._month, self._day)
-891 1072 b = (other._year, other._month, other._day)
-893 1073 return 0 if a == b else 1 if a > b else -1
-897 1075 def __hash__(self) -> int:
-899 1076 return hash((self._year, self._month, self._day))
-903 1080 def __add__(self, other: timedelta) -> date:
-909 1081 o = self.toordinal() + other.days
-911 1082 if 0 < o <= _MAXORDINAL:
-913 1083 return date.fromordinal(o)
-918 1084 raise OverflowError("date value out of range")
-923 1088 def __sub__(self, other: date) -> timedelta:
-929 1090 return timedelta(self.toordinal() - other.toordinal())
-944 910 class date:
-962 1120 def __repr__(self) -> str:
-965 1121 return f"<{type(self).__name__} object>"
-970 1123 def tzname(self, dt: datetime | None, /) -> str | None:
-975 1125 raise NotImplementedError("a tzinfo subclass must implement tzname()")
-981 1127 def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
-986 1129 raise NotImplementedError("a tzinfo subclass must implement utcoffset()")
-992 1131 def dst(self, dt: datetime | None, /) -> timedelta | None:
-997 1133 raise NotImplementedError("a tzinfo subclass must implement dst()")
-1003 1135 def fromutc(self, dt: datetime, /) -> datetime:
-1008 1137 if dt.tzinfo is not self:
-1010 1138 raise ValueError("fromutc: dt.tzinfo is not self")
-1013 1139 dtoff = dt.utcoffset()
-1014 1140 if dtoff is None:
-1016 1141 raise ValueError("fromutc: non-None utcoffset() result required")
-1019 1142 dtdst = dt.dst()
-1020 1143 if dtdst is None:
-1022 1144 raise ValueError("fromutc: non-None dst() result required")
-1025 1145 delta = dtoff - dtdst
-1026 1146 if delta:
-1027 1147 dt = dt + delta
-1028 1148 dtdst = dt.dst()
-1029 1149 if dtdst is None:
-1032 1150 raise ValueError("fromutc: tz.dst() gave inconsistent results; cannot convert")
-1039 1151 return dt + dtdst
-1044 1164 def __init__(self, offset: timedelta, name: str | None = None) -> None:
-1048 1165 _check_utc_offset(offset)
-1049 1166 self._offset = offset
-1050 1167 self._name = name
-1054 1169 def __eq__(self, other: object) -> bool:
-1056 1171 return self._offset == other._offset
-1060 1174 def __hash__(self) -> int:
-1062 1175 return hash(self._offset)
-1074 1177 def __repr__(self) -> str:
-1079 1187 name = self._name
-1081 1188 if name is None:
-1082 1189 if not self._offset:
-1083 1190 return "datetime.timezone.utc"
-1086 1191 return f"datetime.timezone({self._offset!r})"
-1090 1192 return f"datetime.timezone({self._offset!r}, {name!r})"
-1095 1194 def __str__(self) -> str:
-1101 1195 return self._tzname()
-1106 1197 def _tzname(self) -> str:
-1110 1198 name = self._name
-1111 1199 if name is None:
-1112 1200 if not self._offset:
-1113 1201 return "UTC"
-1116 1202 return "UTC" + _format_offset(self._offset, ":")
-1120 1203 return name
-1124 1205 def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
-1126 1206 return self._offset
-1130 1208 def tzname(self, dt: datetime | None, /) -> str | None:
-1135 1209 return self._tzname()
-1140 1211 def dst(self, dt: datetime | None, /) -> timedelta | None:
-1142 1212 return None
-1146 1214 def fromutc(self, dt: datetime, /) -> datetime:
-1150 1215 if dt.tzinfo is not self:
-1152 1216 raise ValueError("fromutc: dt.tzinfo is not self")
-1156 1217 return dt + self._offset
-1161 1154 class timezone(tzinfo):
-1180 1236 def __init__(self, hour: int = 0, minute: int = 0, second: int = 0, microsecond: int = 0,
-1185 1238 _check_time_fields(hour, minute, second, microsecond, fold)
-1186 1239 self._hour = hour
-1187 1240 self._minute = minute
-1188 1241 self._second = second
-1189 1242 self._microsecond = microsecond
-1190 1243 self._tzinfo = tzinfo
-1191 1244 self._fold = fold
-1196 1248 def hour(self) -> int:
-1198 1250 return self._hour
-1203 1253 def minute(self) -> int:
-1205 1255 return self._minute
-1210 1258 def second(self) -> int:
-1212 1260 return self._second
-1217 1263 def microsecond(self) -> int:
-1219 1265 return self._microsecond
-1224 1268 def tzinfo(self) -> _TZInfo | None:
-1226 1270 return self._tzinfo
-1230 1273 def fold(self) -> int:
-1232 1274 return self._fold
-1237 1277 def fromisoformat(cls, time_string: str) -> time:
-1244 1282 text = time_string[1:] if time_string.startswith("T") else time_string
-1251 1283 try:
-1254 1284 hour, minute, second, microsecond, tz, next_day = _parse_isoformat_time(text, True)
-l 1252 1263
-1266 1286 if str(e) == "Invalid isoformat string":
-1269 1287 raise ValueError(f"Invalid isoformat string: {time_string!r}")
-1275 1288 raise
-l 1264 1276
-1278 1289 return time(hour, minute, second, microsecond, tz)
-1284 1293 def __eq__(self, other: object) -> bool:
-1289 1295 return self._cmp(other, True) == 0
-1294 1298 def __le__(self, other: time) -> bool:
-1299 1299 return self._cmp(other, False) <= 0
-1304 1301 def __lt__(self, other: time) -> bool:
-1309 1302 return self._cmp(other, False) < 0
-1314 1304 def __ge__(self, other: time) -> bool:
-1319 1305 return self._cmp(other, False) >= 0
-1324 1307 def __gt__(self, other: time) -> bool:
-1329 1308 return self._cmp(other, False) > 0
-1334 1310 def _cmp(self, other: time, allow_mixed: bool) -> int:
-1338 1311 mytz = self._tzinfo
-1339 1312 ottz = other._tzinfo
-1340 1313 myoff: timedelta | None = None
-1341 1314 otoff: timedelta | None = None
-1342 1315 base_compare = mytz is ottz
-1343 1316 if not base_compare:
-1344 1317 myoff = self.utcoffset()
-1345 1318 otoff = other.utcoffset()
-1346 1319 base_compare = _same_offset(myoff, otoff)
-1348 1320 if base_compare:
-1349 1321 a = (self._hour, self._minute, self._second, self._microsecond)
-1352 1322 b = (other._hour, other._minute, other._second, other._microsecond)
-1355 1323 return 0 if a == b else 1 if a > b else -1
-1357 1324 if myoff is None or otoff is None:
-1358 1325 if allow_mixed:
-1359 1326 return 2  # arbitrary non-zero value
-1362 1327 raise TypeError("can't compare offset-naive and offset-aware times")
-1365 1328 x = self._day_microseconds() - myoff._to_microseconds()
-1366 1329 y = other._day_microseconds() - otoff._to_microseconds()
-1367 1330 return 0 if x == y else 1 if x > y else -1
-1371 1332 def _day_microseconds(self) -> int:
-1373 1333 return (self._hour * 3600 + self._minute * 60 + self._second) * _US + self._microsecond
-1379 1335 def __hash__(self) -> int:
-1384 1336 t = self
-1385 1337 if self._fold:
-1386 1338 t = self.replace(fold=0)
-1391 1339 tzoff = t.utcoffset()
-1392 1340 if tzoff is None:
-1393 1341 return hash((t._day_microseconds(), 0))
-1395 1342 return hash((t._day_microseconds() - tzoff._to_microseconds(), 1))
-1401 1346 def _tzstr(self) -> str:
-1406 1348 return _format_offset(self.utcoffset(), ":")
-1412 1350 def __repr__(self) -> str:
-1418 1351 if self._microsecond != 0:
-1420 1352 s = f", {self._second}, {self._microsecond}"
-1422 1353 elif self._second != 0:
-1424 1354 s = f", {self._second}"
-1427 1356 s = ""
-1430 1357 s = f"{_class_name(type(self).__name__)}({self._hour}, {self._minute}{s})"
-1433 1358 tz = self._tzinfo
-1434 1359 if tz is not None:
-1436 1360 s = s[:-1] + f", tzinfo={tz!r})"
-1441 1361 if self._fold:
-1442 1362 s = s[:-1] + ", fold=1)"
-1444 1363 return s
-1452 1365 def isoformat(self, timespec: str = "auto") -> str:
-1457 1371 s = _format_time(self._hour, self._minute, self._second, self._microsecond, timespec)
-1460 1372 tz = self._tzstr()
-1461 1373 if tz:
-1462 1374 s += tz
-1464 1375 return s
-1468 1377 def __str__(self) -> str:
-1474 1378 return self.isoformat()
-1480 1380 def strftime(self, format: str) -> str:
-1486 1382 return _wrap_strftime(format, 1900, 1, 1, self._hour, self._minute, self._second,
-1490 1383 self._microsecond, self.utcoffset(), self._zone())
-1491 1382 return _wrap_strftime(format, 1900, 1, 1, self._hour, self._minute, self._second,
-1501 1385 def _zone(self) -> str:
-1505 1386 name = self.tzname()
-1506 1387 return "" if name is None else name
-1510 1389 def __format__(self, fmt: str) -> str:
-1515 1390 if fmt:
-1517 1391 return self.strftime(fmt)
-1522 1392 return str(self)
-1528 1396 def utcoffset(self) -> timedelta | None:
-1532 1398 tz = self._tzinfo
-1533 1399 if tz is None:
-1534 1400 return None
-1537 1401 return _check_utc_offset(tz.utcoffset(None))
-1545 1403 def tzname(self) -> str | None:
-1549 1405 tz = self._tzinfo
-1550 1406 if tz is None:
-1551 1407 return None
-1555 1408 return tz.tzname(None)
-1561 1410 def dst(self) -> timedelta | None:
-1565 1412 tz = self._tzinfo
-1566 1413 if tz is None:
-1567 1414 return None
-1570 1415 return _check_utc_offset(tz.dst(None))
-1579 1417 def replace(self, hour: int | None = None, minute: int | None = None,
-1591 1421 return time(self._hour if hour is None else hour,
-1593 1422 self._minute if minute is None else minute,
-1594 1421 return time(self._hour if hour is None else hour,
-1595 1423 self._second if second is None else second,
-1596 1421 return time(self._hour if hour is None else hour,
-1597 1424 self._microsecond if microsecond is None else microsecond,
-1598 1425 _replaced_tz(tzinfo, self._tzinfo),
-1600 1421 return time(self._hour if hour is None else hour,
-1602 1425 _replaced_tz(tzinfo, self._tzinfo),
-1603 1426 fold=self._fold if fold is None else fold)
-1604 1421 return time(self._hour if hour is None else hour,
-1608 1225 class time:
-1628 1463 def __init__(self, year: int, month: int, day: int, hour: int = 0, minute: int = 0,
-1633 1466 _check_date_fields(year, month, day)
-1634 1467 self._year = year
-1635 1468 self._month = month
-1636 1469 self._day = day
-1637 1470 _check_time_fields(hour, minute, second, microsecond, fold)
-1638 1471 self._hour = hour
-1639 1472 self._minute = minute
-1640 1473 self._second = second
-1641 1474 self._microsecond = microsecond
-1642 1475 self._tzinfo = tzinfo
-1643 1476 self._fold = fold
-1648 1479 def year(self) -> int:
-1650 1481 return self._year
-1655 1484 def month(self) -> int:
-1657 1486 return self._month
-1662 1489 def day(self) -> int:
-1664 1491 return self._day
-1672 1493 def toordinal(self) -> int:
-1677 1499 return _ymd2ord(self._year, self._month, self._day)
-1685 1501 def weekday(self) -> int:
-1690 1505 return (self.toordinal() + 6) % 7
-1697 1507 def isoweekday(self) -> int:
-1702 1511 return (self.toordinal() + 6) % 7 + 1
-1708 1513 def isocalendar(self) -> IsoCalendarDate:
-1712 1515 year = self._year
-1713 1516 week1monday = _isoweek1monday(year)
-1714 1517 today = self.toordinal()
-1715 1518 week, day = divmod(today - week1monday, 7)
-1716 1519 if week < 0:
-1717 1520 year -= 1
-1718 1521 week1monday = _isoweek1monday(year)
-1720 1522 week, day = divmod(today - week1monday, 7)
-1723 1523 elif week >= 52:
-1727 1524 if today >= _isoweek1monday(year + 1):
-1729 1525 year += 1
-1730 1526 week = 0
-1733 1527 return IsoCalendarDate(year, week + 1, day + 1)
-1738 1531 def hour(self) -> int:
-1740 1533 return self._hour
-1745 1536 def minute(self) -> int:
-1747 1538 return self._minute
-1752 1541 def second(self) -> int:
-1754 1543 return self._second
-1759 1546 def microsecond(self) -> int:
-1761 1548 return self._microsecond
-1766 1551 def tzinfo(self) -> _TZInfo | None:
-1768 1553 return self._tzinfo
-1772 1556 def fold(self) -> int:
-1774 1557 return self._fold
-1779 1562 def fromtimestamp(cls, timestamp: int | float, tz: _TZInfo | None = None) -> datetime:
-1788 1564 if isinstance(timestamp, float):
-1789 1565 frac, whole = _math.modf(timestamp)
-1791 1566 t = _floor_seconds(whole)
-1794 1567 us = round(frac * 1e6)
-1796 1569 t = _floor_seconds(timestamp)
-1797 1570 us = 0
-1800 1571 if us >= _US:
-1801 1572 t += 1
-1802 1573 us -= _US
-1803 1574 elif us < 0:
-1804 1575 t -= 1
-1805 1576 us += _US
-1807 1577 utc = tz is not None
-1809 1578 local = t if utc else t + _local_offset(t)
-1817 1579 result = _from_seconds(local, us, tz, 0)
-1819 1580 if tz is None:
-1820 1582 max_fold_seconds = 24 * 3600
-1821 1583 probe = t - max_fold_seconds
-1823 1584 earlier = probe + _local_offset(probe)
-1825 1586 if earlier < -_EPOCH_ORDINAL * _DAY_SECONDS + _DAY_SECONDS:
-1827 1587 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not 0")
-1831 1588 trans = local - earlier - max_fold_seconds
-1832 1589 if trans < 0:
-1833 1590 probe = t + trans
-1836 1591 if probe + _local_offset(probe) == local:
-1838 1592 result = _from_seconds(local, us, None, 1)
-1843 1594 result = tz.fromutc(result)
-1845 1595 return result
-1852 1598 def now(cls, tz: _TZInfo | None = None) -> datetime:
-1858 1603 ns = _clock.time_ns()
-1859 1604 t, rest = divmod(ns, 1000000000)
-1861 1605 us = rest // 1000
-1862 1606 if tz is None:
-1864 1607 return datetime.fromtimestamp(t).replace(microsecond=us)
-1875 1608 return tz.fromutc(_from_seconds(t, us, tz, 0))
-1882 1611 def today(cls) -> datetime:
-1887 1613 return datetime.now()
-1893 1616 def fromordinal(cls, ordinal: int) -> datetime:
-1897 1618 _check_ordinal(ordinal)
-1898 1619 y, m, d = _ord2ymd(ordinal)
-1900 1620 return datetime(y, m, d)
-1907 1623 def fromisocalendar(cls, year: int, week: int, day: int) -> datetime:
-1911 1625 y, m, d = _isoweek_to_gregorian(year, week, day)
-1913 1626 return datetime(y, m, d)
-1921 1629 def combine(cls, date: _Date, time: _Time, tzinfo: _TZInfo | bool | None = True) -> datetime:
-1928 1631 return datetime(date.year, date.month, date.day, time.hour, time.minute, time.second,
-1935 1632 time.microsecond, _replaced_tz(tzinfo, time.tzinfo), fold=time.fold)
-1937 1631 return datetime(date.year, date.month, date.day, time.hour, time.minute, time.second,
-1939 1632 time.microsecond, _replaced_tz(tzinfo, time.tzinfo), fold=time.fold)
-1940 1631 return datetime(date.year, date.month, date.day, time.hour, time.minute, time.second,
-1945 1635 def fromisoformat(cls, date_string: str) -> datetime:
-1954 1637 if len(date_string) < 7:
-1956 1638 raise ValueError(f"Invalid isoformat string: {date_string!r}")
-1963 1639 try:
-1965 1640 separator_location = _find_isoformat_datetime_separator(date_string)
-1969 1641 y, m, d = _parse_isoformat_date(date_string[:separator_location])
-l 1964 1975
-1977 1643 raise ValueError(f"Invalid isoformat string: {date_string!r}")
-l 1976 1979
-1980 1644 tstr = date_string[separator_location + 1:]
-1981 1645 if not tstr:
-1982 1646 if len(date_string) > separator_location:
-1984 1647 raise ValueError(f"Invalid isoformat string: {date_string!r}")
-1989 1648 return datetime(y, m, d)
-1999 1649 try:
-2002 1650 hour, minute, second, microsecond, tz, next_day = _parse_isoformat_time(tstr, False)
-l 2000 2011
-2014 1652 if str(e) == "Invalid isoformat string":
-2017 1653 raise ValueError(f"Invalid isoformat string: {date_string!r}")
-2023 1654 raise
-l 2012 2024
-2025 1655 if (next_day or hour == 24) and m <= 12:
-2027 1658 dim = _days_in_month(y, m) if m else 0
-2035 1659 if d <= dim:
-2036 1660 if not next_day:
-2038 1661 raise ValueError(_HOUR_24)
-2042 1662 d += 1
-2043 1663 if d > dim:
-2044 1664 d = 1
-2045 1665 m += 1
-2046 1666 if m > 12:
-2047 1667 m = 1
-2048 1668 y += 1
-2054 1669 return datetime(y, m, d, hour, minute, second, microsecond, tz)
-2061 1673 def date(self) -> _Date:
-2066 1675 return date(self._year, self._month, self._day)
-2073 1677 def time(self) -> _Time:
-2079 1679 return time(self._hour, self._minute, self._second, self._microsecond, fold=self._fold)
-2086 1681 def timetz(self) -> _Time:
-2092 1683 return time(self._hour, self._minute, self._second, self._microsecond, self._tzinfo,
-2094 1684 fold=self._fold)
-2095 1683 return time(self._hour, self._minute, self._second, self._microsecond, self._tzinfo,
-2103 1686 def replace(self, year: int | None = None, month: int | None = None, day: int | None = None,
-2118 1691 return datetime(self._year if year is None else year,
-2120 1692 self._month if month is None else month,
-2121 1691 return datetime(self._year if year is None else year,
-2122 1693 self._day if day is None else day,
-2123 1691 return datetime(self._year if year is None else year,
-2124 1694 self._hour if hour is None else hour,
-2125 1691 return datetime(self._year if year is None else year,
-2126 1695 self._minute if minute is None else minute,
-2127 1691 return datetime(self._year if year is None else year,
-2128 1696 self._second if second is None else second,
-2129 1691 return datetime(self._year if year is None else year,
-2130 1697 self._microsecond if microsecond is None else microsecond,
-2131 1698 _replaced_tz(tzinfo, self._tzinfo),
-2133 1691 return datetime(self._year if year is None else year,
-2135 1698 _replaced_tz(tzinfo, self._tzinfo),
-2136 1699 fold=self._fold if fold is None else fold)
-2137 1691 return datetime(self._year if year is None else year,
-2141 1701 def _local_timezone(self) -> timezone:
-2146 1702 if self._tzinfo is None:
-2147 1703 ts = self._mktime()
-2150 1705 ts = self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS
-2152 1706 off = self.utcoffset()
-2153 1707 if off is not None:
-2154 1708 ts -= off.days * _DAY_SECONDS + off.seconds
-2159 1709 return timezone(timedelta(seconds=_local_offset(ts)), _local_name(ts))
-2176 1711 def astimezone(self, tz: _TZInfo | None = None) -> datetime:
-2180 1713 mytz = self._tzinfo
-2181 1714 myoffset: timedelta | None = None
-2182 1715 if mytz is not None:
-2183 1716 if mytz is tz:
-2184 1717 return self
-2186 1718 myoffset = mytz.utcoffset(self)
-2191 1720 if myoffset is None:
-2193 1723 utc = _from_seconds(self._mktime(), self._microsecond, None, 0)
-2198 1725 utc = self + -myoffset
-2202 1726 if tz is None:
-2204 1727 local = utc.replace(tzinfo=timezone.utc)._local_timezone()
-2213 1728 return local.fromutc(utc.replace(tzinfo=local))
-2222 1730 return tz.fromutc(utc.replace(tzinfo=tz))
-2233 1734 def ctime(self) -> str:
-2237 1736 weekday = self.isoweekday()
-2240 1737 return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} {self._day:2d} "
-2248 1738 f"{self._hour:02d}:{self._minute:02d}:{self._second:02d} {self._year:04d}")
-2249 1737 return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} {self._day:2d} "
-2260 1740 def isoformat(self, sep: str = "T", timespec: str = "auto") -> str:
-2267 1745 if len(sep) != 1:
-2269 1746 raise TypeError("isoformat() argument 1 must be a unicode character, not str")
-2272 1747 s = f"{self._year:04d}-{self._month:02d}-{self._day:02d}{sep}" + _format_time(
-2279 1748 self._hour, self._minute, self._second, self._microsecond, timespec)
-2281 1747 s = f"{self._year:04d}-{self._month:02d}-{self._day:02d}{sep}" + _format_time(
-2284 1749 tz = _format_offset(self.utcoffset(), ":")
-2286 1750 if tz:
-2287 1751 s += tz
-2289 1752 return s
-2293 1754 def __repr__(self) -> str:
-2302 1755 parts = [str(self._year), str(self._month), str(self._day), str(self._hour),
-2306 1756 str(self._minute)]
-2307 1755 parts = [str(self._year), str(self._month), str(self._day), str(self._hour),
-2308 1756 str(self._minute)]
-2309 1757 if self._microsecond != 0:
-2311 1758 parts.append(str(self._second))
-2314 1759 parts.append(str(self._microsecond))
-2316 1760 elif self._second != 0:
-2318 1761 parts.append(str(self._second))
-2321 1762 tz = self._tzinfo
-2322 1763 if self._fold:
-2323 1764 parts.append("fold=1")
-2325 1765 if tz is not None:
-2327 1766 parts.append(f"tzinfo={tz!r}")
-2330 1767 return f"{_class_name(type(self).__name__)}({', '.join(parts)})"
-2335 1769 def __str__(self) -> str:
-2341 1770 return self.isoformat(sep=" ")
-2347 1772 def strftime(self, format: str) -> str:
-2354 1774 name = self.tzname()
-2359 1775 return _wrap_strftime(format, self._year, self._month, self._day, self._hour, self._minute,
-2365 1776 self._second, self._microsecond, self.utcoffset(),
-2366 1775 return _wrap_strftime(format, self._year, self._month, self._day, self._hour, self._minute,
-2375 1779 def __format__(self, fmt: str) -> str:
-2380 1780 if fmt:
-2382 1781 return self.strftime(fmt)
-2387 1782 return str(self)
-2393 1784 def timestamp(self) -> float:
-2397 1786 if self._tzinfo is None:
-2399 1787 return self._mktime() + self._microsecond / 1e6
-2406 1788 off = self.utcoffset()
-2407 1789 if off is None:
-2409 1790 return self._mktime() + self._microsecond / 1e6
-2419 1791 us = ((self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS) * _US + self._microsecond
-2425 1793 return us / 10**6
-2431 1795 def _naive_seconds(self) -> int:
-2437 1796 return (self.toordinal() * _DAY_SECONDS + self._hour * 3600 + self._minute * 60
-2441 1797 + self._second)
-2446 1799 def _mktime(self) -> int:
-2451 1801 return _mktime(self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS, self._fold)
-2459 1805 def utcoffset(self) -> timedelta | None:
-2463 1807 tz = self._tzinfo
-2464 1808 if tz is None:
-2465 1809 return None
-2468 1810 return _check_utc_offset(tz.utcoffset(self))
-2476 1812 def tzname(self) -> str | None:
-2480 1814 tz = self._tzinfo
-2481 1815 if tz is None:
-2482 1816 return None
-2486 1817 return tz.tzname(self)
-2492 1819 def dst(self) -> timedelta | None:
-2496 1821 tz = self._tzinfo
-2497 1822 if tz is None:
-2498 1823 return None
-2501 1824 return _check_utc_offset(tz.dst(self))
-2507 1828 def __eq__(self, other: object) -> bool:
-2513 1830 return self._cmp(other, True) == 0
-2518 1833 def __le__(self, other: datetime) -> bool:
-2523 1834 return self._cmp(other, False) <= 0
-2528 1836 def __lt__(self, other: datetime) -> bool:
-2534 1837 return self._cmp(other, False) < 0
-2539 1839 def __ge__(self, other: datetime) -> bool:
-2544 1840 return self._cmp(other, False) >= 0
-2549 1842 def __gt__(self, other: datetime) -> bool:
-2554 1843 return self._cmp(other, False) > 0
-2559 1845 def _cmp(self, other: datetime, allow_mixed: bool) -> int:
-2563 1846 mytz = self._tzinfo
-2564 1847 ottz = other._tzinfo
-2565 1848 myoff: timedelta | None = None
-2566 1849 otoff: timedelta | None = None
-2567 1850 base_compare = mytz is ottz
-2571 1851 if not base_compare:
-2572 1852 myoff = self.utcoffset()
-2573 1853 otoff = other.utcoffset()
-2574 1855 if allow_mixed:
-2577 1856 if not _same_offset(myoff, self.replace(fold=1 - self._fold).utcoffset()):
-2585 1857 return 2
-2589 1858 if not _same_offset(otoff, other.replace(fold=1 - other._fold).utcoffset()):
-2597 1859 return 2
-2600 1860 base_compare = _same_offset(myoff, otoff)
-2602 1861 if base_compare:
-2604 1862 a = (self.toordinal(), self._hour, self._minute, self._second, self._microsecond)
-2610 1863 b = (other.toordinal(), other._hour, other._minute, other._second, other._microsecond)
-2614 1864 return 0 if a == b else 1 if a > b else -1
-2616 1865 if myoff is None or otoff is None:
-2617 1866 if allow_mixed:
-2618 1867 return 2  # arbitrary non-zero value
-2621 1868 raise TypeError("can't compare offset-naive and offset-aware datetimes")
-2625 1869 x = self._naive_seconds() * _US + self._microsecond - myoff._to_microseconds()
-2629 1870 y = other._naive_seconds() * _US + other._microsecond - otoff._to_microseconds()
-2632 1871 return 0 if x == y else 1 if x > y else -1
-2637 1875 def __add__(self, other: timedelta) -> datetime:
-2643 1877 us = (self._naive_seconds() * _US + self._microsecond) + other._to_microseconds()
-2649 1878 seconds, us = divmod(us, _US)
-2652 1879 ordinal, rem = divmod(seconds, _DAY_SECONDS)
-2654 1880 if 0 < ordinal <= _MAXORDINAL:
-2655 1881 y, m, d = _ord2ymd(ordinal)
-2658 1882 hour, rem = divmod(rem, 3600)
-2661 1883 minute, second = divmod(rem, 60)
-2664 1884 return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
-2669 1885 raise OverflowError("date value out of range")
-2674 1889 def __sub__(self, other: datetime) -> timedelta:
-2681 1891 base = (self._naive_seconds() - other._naive_seconds()) * _US + (
-2684 1892 self._microsecond - other._microsecond)
-2686 1893 if self._tzinfo is other._tzinfo:
-2688 1894 return timedelta(microseconds=base)
-2698 1895 myoff = self.utcoffset()
-2699 1896 otoff = other.utcoffset()
-2700 1897 if _same_offset(myoff, otoff):
-2702 1898 return timedelta(microseconds=base)
-2712 1899 if myoff is None or otoff is None:
-2714 1900 raise TypeError("can't subtract offset-naive and offset-aware datetimes")
-2719 1901 return timedelta(microseconds=base - myoff._to_microseconds() + otoff._to_microseconds())
-2732 1903 def __hash__(self) -> int:
-2737 1904 t = self
-2738 1905 if self._fold:
-2739 1906 t = self.replace(fold=0)
-2745 1907 tzoff = t.utcoffset()
-2747 1908 us = t._naive_seconds() * _US + t._microsecond
-2750 1909 if tzoff is None:
-2751 1910 return hash((us, 0))
-2753 1911 return hash((us - tzoff._to_microseconds(), 1))
-2757 1450 class datetime:
-2779 73 def _local_offset(t: int, /) -> int: ...
-2789 77 def _local_name(t: int, /) -> str: ...
-2796 80 def _is_leap(year: int) -> bool:
-2798 82 return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
-2804 85 def _days_before_year(year: int) -> int:
-2806 87 y = year - 1
-2807 88 return y * 365 + y // 4 - y // 100 + y // 400
-2813 91 def _days_in_month(year: int, month: int) -> int:
-2817 93 if month == 2 and _is_leap(year):
-2818 94 return 29
-2821 95 return _DAYS_IN_MONTH[month]
-2828 98 def _days_before_month(year: int, month: int) -> int:
-2833 100 return _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and _is_leap(year) else 0)
-2840 103 def _ymd2ord(year: int, month: int, day: int) -> int:
-2845 105 return _days_before_year(year) + _days_before_month(year, month) + day
-2852 113 def _ord2ymd(n: int) -> tuple[int, int, int]:
-2856 115 n -= 1
-2858 116 n400, n = divmod(n, _DI400Y)
-2861 117 year = n400 * 400 + 1  # ..., -399, 1, 401, ...
-2863 118 n100, n = divmod(n, _DI100Y)
-2867 119 n4, n = divmod(n, _DI4Y)
-2871 120 n1, n = divmod(n, 365)
-2874 121 year += n100 * 100 + n4 * 4 + n1
-2875 122 if n1 == 4 or n100 == 4:
-2876 123 return year - 1, 12, 31
-2878 124 leapyear = n1 == 3 and (n4 != 24 or n100 == 3)
-2879 125 month = (n + 50) >> 5
-2881 126 preceding = _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and leapyear else 0)
-2884 127 if preceding > n:  # estimate is too large
-2885 128 month -= 1
-2887 129 preceding -= _DAYS_IN_MONTH[month] + (1 if month == 2 and leapyear else 0)
-2891 130 n -= preceding
-2892 131 return year, month, n + 1
-2897 134 def _isoweek1monday(year: int) -> int:
-2901 136 thursday = 3
-2902 137 firstday = _ymd2ord(year, 1, 1)
-2903 138 firstweekday = (firstday + 6) % 7  # See weekday() above
-2904 139 week1monday = firstday - firstweekday
-2905 140 if firstweekday > thursday:
-2906 141 week1monday += 7
-2908 142 return week1monday
-2912 145 def _isoweek_to_gregorian(year: int, week: int, day: int) -> tuple[int, int, int]:
-2916 146 if not MINYEAR <= year <= MAXYEAR:
-2918 147 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
-2922 148 if not 0 < week < 53:
-2923 149 out_of_range = True
-2924 150 if week == 53:
-2926 153 first_weekday = _ymd2ord(year, 1, 1) % 7
-2928 154 if first_weekday == 4 or (first_weekday == 3 and _is_leap(year)):
-2929 155 out_of_range = False
-2932 156 if out_of_range:
-2934 157 raise ValueError(f"Invalid week: {week}")
-2938 158 if not 0 < day < 8:
-2940 159 raise ValueError(f"Invalid weekday: {day} (range is [1, 7])")
-2943 160 day_offset = (week - 1) * 7 + (day - 1)
-2945 161 ord_day = _isoweek1monday(year) + day_offset
-2948 162 return _ord2ymd(ord_day)
-2953 165 def _check_ordinal(n: int) -> None:
-2957 166 if n < 1:
-2959 167 raise ValueError("ordinal must be >= 1")
-2961 168 if n > _MAXORDINAL:
-2963 169 year = _ord2ymd(n)[0]
-2966 170 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
-2973 173 def _check_date_fields(year: int, month: int, day: int) -> None:
-2977 174 if not MINYEAR <= year <= MAXYEAR:
-2979 175 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
-2983 176 if not 1 <= month <= 12:
-2985 177 raise ValueError(f"month must be in 1..12, not {month}")
-2988 178 dim = _days_in_month(year, month)
-2989 179 if not 1 <= day <= dim:
-2992 180 raise ValueError(f"day {day} must be in range 1..{dim} for month {month} in year {year}")
-3000 183 def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fold: int) -> None:
-3004 184 if not 0 <= hour <= 23:
-3006 185 raise ValueError(f"hour must be in 0..23, not {hour}")
-3009 186 if not 0 <= minute <= 59:
-3011 187 raise ValueError(f"minute must be in 0..59, not {minute}")
-3014 188 if not 0 <= second <= 59:
-3016 189 raise ValueError(f"second must be in 0..59, not {second}")
-3019 190 if not 0 <= microsecond <= 999999:
-3021 191 raise ValueError(f"microsecond must be in 0..999999, not {microsecond}")
-3025 192 if fold != 0 and fold != 1:
-3027 193 raise ValueError(f"fold must be either 0 or 1, not {fold}")
-3037 196 def _divide_and_round(a: int, b: int) -> int:
-3041 202 q, r = divmod(a, b)
-3042 203 r *= 2
-3043 204 greater_than_half = r > b if b > 0 else r < b
-3044 205 if greater_than_half or r == b and q % 2 == 1:
-3045 206 q += 1
-3047 207 return q
-3052 210 def _ratio(x: float) -> tuple[int, int]:
-3056 212 if _math.isinf(x):
-3058 213 raise OverflowError("cannot convert Infinity to integer ratio")
-3061 214 if _math.isnan(x):
-3063 215 raise ValueError("cannot convert NaN to integer ratio")
-3066 216 m, e = _math.frexp(x)
-3068 217 for i in range(300):
-3071 218 if m == _math.floor(m):
-3074 219 break
-3076 220 m *= 2.0
-3077 221 e -= 1
-3079 222 n = int(m)
-3080 223 if e > 0:
-3082 224 return n * 2 ** e, 1
-3087 225 return n, 2 ** -e
-3095 228 def _check_span(us: float) -> None:
-3099 230 if not -9.2e18 < us < 9.2e18:
-3102 231 raise OverflowError("a timedelta of more than 2**63 microseconds does not fit (an int has 64 bits)")
-3112 234 def _scaled(n: int, x: float) -> int:
-3118 236 if not _FIXED or not _math.isfinite(x):
-3119 237 a, b = _ratio(x)
-3122 238 return _divide_and_round(n * a, b)
-3126 240 _check_span(float(n) * x)
-3129 241 m, e = _math.frexp(_math.fabs(x))
-3132 242 f, g = u64(int(m * 9007199254740992.0)), u64(abs(n))
-3137 243 e -= 53
-3138 244 low = f * g
-3140 245 if e >= 0:
-3141 246 q = low << e if low != 0 else u64(0)
-3143 247 elif e <= -128:
-3144 248 q = u64(0)
-3146 250 f0, f1, g0, g1 = f & 0xFFFFFFFF, f >> 32, g & 0xFFFFFFFF, g >> 32
-3152 251 middle = f1 * g0 + ((f0 * g0) >> 32)
-3154 252 high = f1 * g1 + (middle >> 32) + (((middle & 0xFFFFFFFF) + f0 * g1) >> 32)
-3161 253 k = -e
-3163 254 if k > 64:  # (of what falls off below, only whether there is any)
-3164 255 sticky = u64(1) if low != 0 else u64(0)
-3167 256 q, rest = high >> (k - 64), (high << (128 - k)) | sticky
-3174 257 elif k == 64:
-3176 258 q, rest = high, low
-3182 260 q, rest = (high << (64 - k)) | (low >> k), low << (64 - k)
-3190 261 half = u64(1) << 63
-3191 262 if rest > half or (rest == half and (q & 1) == 1):
-3193 263 q += 1
-3196 264 return -int(q) if (n < 0) != (x < 0.0) else int(q)
-3201 267 def _class_name(name: str) -> str:
-3205 269 if name in ("date", "datetime", "time", "timedelta", "timezone"):
-3207 270 return f"datetime.{name}"
-3209 271 return name
-3213 276 def _pad(text: str, width: int, pad: str) -> str:
-3217 277 if len(text) >= width:
-3218 278 return text
-3222 279 fill = pad * (width - len(text))
-3224 280 if pad == "0" and text.startswith("-"):
-3225 281 return "-" + fill + text[1:]
-3228 282 return fill + text
-3234 285 def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str:
-3238 288 if flag == "-":
-3240 289 return _pad(str(value), width, " ")
-3244 290 if flag == "_":
-3245 291 fill = " "
-3246 292 elif flag == "0":
-3247 293 fill = "0"
-3251 294 return _pad(str(value), width if width > digits else digits, fill)
-3258 297 def _text(value: str, flag: str, width: int) -> str:
-3262 298 if flag == "0":
-3264 299 return _pad(value, width, "0")
-3269 300 return _pad(value, width, " ")
-3278 303 def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
-3283 308 new: list[str] = []
-3284 309 i = 0
-3285 310 n = len(format)
-3289 311 while i < n:
-3290 312 ch = format[i]
-3291 313 i += 1
-3292 314 if ch != "%" or i >= n:
-3293 315 new.append(ch)
-3294 316 continue
-3296 317 ch = format[i]
-3297 318 i += 1
-3298 319 if ch == "f":
-3300 320 new.append(_pad(str(microsecond), 6, "0"))
-3303 321 elif ch == "z":
-3305 322 new.append(_format_offset(offset, ""))
-3307 323 elif ch == ":" and i < n and format[i] == "z":
-3308 324 i += 1
-3310 325 new.append(_format_offset(offset, ":"))
-3312 326 elif ch == "Z":
-3313 327 new.append(zone.replace("%", "%%"))
-3314 328 elif ch == "Y" and year < 1000:
-3316 329 new.append(_pad(str(year), 4, "0"))
-3319 330 elif ch == "G" and year < 1000:
-3321 331 new.append(_pad(str(_iso_week(_ymd2ord(year, month, day), year)[0]), 4, "0"))
-3328 332 elif ch == "C" and year < 1000:
-3330 333 new.append(_pad(str(year // 100), 2, "0"))
-3333 334 elif ch == "F" and year < 1000:
-3335 335 new.append(f"{_pad(str(year), 4, '0')}-{month:02d}-{day:02d}")
-3342 337 new.append("%" + ch)
-3348 338 return _strftime("".join(new), year, month, day, hour, minute, second)
-3355 341 def _iso_week(ordinal: int, year: int) -> tuple[int, int]:
-3360 343 week = (ordinal - _isoweek1monday(year)) // 7
-3362 344 if week < 0:
-3363 345 year -= 1
-3365 346 week = (ordinal - _isoweek1monday(year)) // 7
-3371 347 elif week >= 52 and ordinal >= _isoweek1monday(year + 1):
-3374 348 year += 1
-3375 349 week = 0
-3379 350 return year, week + 1
-3385 353 def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
-3393 356 ordinal = _ymd2ord(year, month, day)
-3395 357 weekday = (ordinal + 6) % 7  # Monday == 0
-3396 358 yday = ordinal - _days_before_year(year)  # 1-based
-3397 359 hour12 = (hour + 11) % 12 + 1
-3398 360 iso_year, week = _iso_week(ordinal, year)
-3400 361 out: list[str] = []
-3401 362 i = 0
-3402 363 n = len(format)
-3403 364 while i < n:
-3404 365 ch = format[i]
-3405 366 i += 1
-3406 367 if ch != "%":
-3407 368 out.append(ch)
-3408 369 continue
-3410 370 start = i - 1
-3411 371 if i >= n:
-3412 372 out.append("%")
-3413 373 break
-3415 375 flag = ""
-3416 376 upper = False
-3417 377 while i < n and format[i] in "-_0^#":
-3418 378 if format[i] == "^":
-3419 379 upper = True
-3420 380 elif format[i] != "#":
-3421 381 flag = format[i]
-3423 382 i += 1
-3425 383 width = 0
-3426 384 while i < n and format[i] in "0123456789" and width < 1000000:
-3429 385 width = width * 10 + ord(format[i]) - ord("0")
-3433 386 i += 1
-3435 387 modifier = ""
-3436 388 if i < n and format[i] in "EO":
-3437 389 modifier = format[i]
-3438 390 i += 1
-3440 391 if i >= n:
-3442 392 out.append(_text(format[start:], flag, width))
-3445 393 break
-3447 394 ch = format[i]
-3448 395 i += 1
-3449 396 done = len(out)
-3450 397 if modifier == "E" and ch not in "cCnpPrRstTuxXyYzZ%" or (
-3453 399 out.append(_text(format[start:i], flag, width))
-3456 400 elif ch == "Y":
-3458 401 out.append(_number(year, 1, "0", flag, width))
-3460 402 elif ch == "m":
-3462 403 out.append(_number(month, 2, "0", flag, width))
-3464 404 elif ch == "d":
-3466 405 out.append(_number(day, 2, "0", flag, width))
-3468 406 elif ch == "H":
-3470 407 out.append(_number(hour, 2, "0", flag, width))
-3472 408 elif ch == "M":
-3474 409 out.append(_number(minute, 2, "0", flag, width))
-3476 410 elif ch == "S":
-3478 411 out.append(_number(second, 2, "0", flag, width))
-3480 412 elif ch == "y":
-3482 413 out.append(_number(year % 100, 2, "0", flag, width))
-3485 414 elif ch == "C":
-3487 415 out.append(_number(year // 100, 1, "0", flag, width))
-3490 416 elif ch == "j":
-3492 417 out.append(_number(yday, 3, "0", flag, width))
-3494 418 elif ch == "e":
-3496 419 out.append(_number(day, 2, " ", flag, width))
-3498 420 elif ch == "k":
-3500 421 out.append(_number(hour, 2, " ", flag, width))
-3502 422 elif ch == "I":
-3504 423 out.append(_number(hour12, 2, "0", flag, width))
-3507 424 elif ch == "l":
-3509 425 out.append(_number(hour12, 2, " ", flag, width))
-3512 426 elif ch == "U":
-3514 427 out.append(_number((yday + 6 - (weekday + 1) % 7) // 7, 2, "0", flag, width))
-3519 428 elif ch == "W":
-3521 429 out.append(_number((yday + 6 - weekday) // 7, 2, "0", flag, width))
-3525 430 elif ch == "V":
-3527 431 out.append(_number(week, 2, "0", flag, width))
-3529 432 elif ch == "G":
-3531 433 out.append(_number(iso_year, 1, "0", flag, width))
-3534 434 elif ch == "g":
-3536 435 out.append(_number(iso_year % 100, 2, "0", flag, width))
-3539 436 elif ch == "u":
-3541 437 out.append(_number(weekday + 1, 1, "0", flag, width))
-3544 438 elif ch == "w":
-3546 439 out.append(_number((weekday + 1) % 7, 1, "0", flag, width))
-3549 440 elif ch == "s":
-3550 441 naive = (ordinal - _EPOCH_ORDINAL) * _DAY_SECONDS + hour * 3600 + minute * 60 + second
-3555 442 out.append(_number(_mktime(naive, 0), 1, " ", flag, width))
-3559 443 elif ch == "a":
-3561 444 out.append(_text(_DAYNAMES[weekday + 1], flag, width))
-3565 445 elif ch == "A":
-3567 446 out.append(_text(_FULL_DAYNAMES[weekday + 1], flag, width))
-3571 447 elif ch == "b" or ch == "h":
-3573 448 out.append(_text(_MONTHNAMES[month], flag, width))
-3577 449 elif ch == "B":
-3579 450 out.append(_text(_FULL_MONTHNAMES[month], flag, width))
-3583 451 elif ch == "p":
-3585 452 out.append(_text("AM" if hour < 12 else "PM", flag, width))
-3588 453 elif ch == "P":
-3590 454 out.append(_text("am" if hour < 12 else "pm", flag, width))
-3593 455 upper = False
-3594 456 elif ch == "n":
-3596 457 out.append(_text("\n", flag, width))
-3598 458 elif ch == "t":
-3600 459 out.append(_text("\t", flag, width))
-3602 460 elif ch == "%":
-3604 461 out.append(_text("%", flag, width))
-3606 462 elif ch == "z":
-3607 464 out.append("")
-3608 465 elif ch == "Z":
-3610 466 out.append(_text("", "" if flag == "-" else flag, 0 if flag == "-" else width))
-3613 467 elif ch == "F":
-3615 469 text = _pad(str(year), width - 6, "0" if flag == "0" else " ")
-3619 470 out.append(f"{text}-{month:02d}-{day:02d}")
-3623 472 composite = ""
-3624 473 if ch == "D" or ch == "x":
-3625 474 composite = "%m/%d/%y"
-3626 475 elif ch == "T" or ch == "X":
-3627 476 composite = "%H:%M:%S"
-3628 477 elif ch == "R":
-3629 478 composite = "%H:%M"
-3630 479 elif ch == "r":
-3631 480 composite = "%I:%M:%S %p"
-3632 481 elif ch == "c":
-3633 483 composite = "%a %b %e %H:%M:%S %-Y"
-3635 484 if composite:
-3639 485 out.append(_text(_strftime(composite, year, month, day, hour, minute, second),
-3645 488 out.append(_text(format[start:i], flag, width))
-3652 489 if upper:
-3655 490 for k in range(done, len(out)):
-3668 491 out[k] = out[k].upper()
-3681 492 return "".join(out)
-3685 495 def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
-3691 496 if timespec == "auto":
-3692 498 timespec = "microseconds" if us else "seconds"
-3694 499 if timespec == "hours":
-3696 500 return f"{hh:02d}"
-3699 501 if timespec == "minutes":
-3701 502 return f"{hh:02d}:{mm:02d}"
-3705 503 if timespec == "seconds":
-3707 504 return f"{hh:02d}:{mm:02d}:{ss:02d}"
-3712 505 if timespec == "milliseconds":
-3714 506 return f"{hh:02d}:{mm:02d}:{ss:02d}.{us // 1000:03d}"
-3720 507 if timespec == "microseconds":
-3722 508 return f"{hh:02d}:{mm:02d}:{ss:02d}.{us:06d}"
-3730 509 raise ValueError("Unknown timespec value")
-3734 512 def _format_offset(off: timedelta | None, sep: str) -> str:
-3739 513 if off is None:
-3740 514 return ""
-3742 515 us = off._to_microseconds()
-3743 516 sign = "+"
-3744 517 if us < 0:
-3745 518 sign = "-"
-3746 519 us = -us
-3751 520 hh, us = divmod(us, 3600 * _US)
-3755 521 mm, us = divmod(us, 60 * _US)
-3759 522 ss, us = divmod(us, _US)
-3762 523 s = f"{sign}{hh:02d}{sep}{mm:02d}"
-3767 524 if ss or us:
-3769 525 s += f"{sep}{ss:02d}"
-3771 526 if us:
-3773 527 s += f".{us:06d}"
-3777 528 return s
-3781 533 def _is_ascii_digit(c: str) -> bool:
-3783 534 return c != "" and c in "0123456789"
-3788 537 def _digits(s: str, pos: int, count: int) -> int:
-3792 539 if pos + count > len(s):
-3794 540 raise ValueError("Invalid isoformat string")
-3796 541 value = 0
-3797 542 for i in range(pos, pos + count):
-3804 543 c = s[i]
-3807 544 if c not in "0123456789":
-3809 545 raise ValueError("Invalid isoformat string")
-3813 546 value = value * 10 + ord(c) - ord("0")
-3819 547 return value
-3823 550 def _find_isoformat_datetime_separator(dtstr: str) -> int:
-3827 552 len_dtstr = len(dtstr)
-3828 553 if len_dtstr == 7:
-3829 554 return 7
-3845 555 if dtstr[4] == "-":
-3859 556 if dtstr[5] == "W":
-3862 557 if len_dtstr < 8:
-3864 558 raise ValueError("Invalid isoformat string")
-3867 559 if len_dtstr > 8 and dtstr[8] == "-":
-3868 560 if len_dtstr == 9:
-3870 561 raise ValueError("Invalid isoformat string")
-3873 562 if len_dtstr > 10 and _is_ascii_digit(dtstr[10]):
-3874 563 return 8
-3876 564 return 10
-3878 566 return 8
-3880 568 return 10
-3882 569 if dtstr[4] == "W":
-3883 571 idx = 7
-3884 572 while idx < len_dtstr:
-3885 573 if not _is_ascii_digit(dtstr[idx]):
-3886 574 break
-3888 575 idx += 1
-3890 576 if idx < 9:
-3891 577 return idx
-3893 578 if idx % 2 == 0:
-3894 579 return 7
-3896 580 return 8
-3898 582 return 8
-3902 585 def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
-3908 586 if len(dtstr) != 7 and len(dtstr) != 8 and len(dtstr) != 10:
-3910 587 raise ValueError("Invalid isoformat string")
-3912 588 year = _digits(dtstr, 0, 4)
-3913 589 has_sep = dtstr[4] == "-"
-3914 590 pos = 5 if has_sep else 4
-3915 591 if dtstr[pos:pos + 1] == "W":
-3916 593 pos += 1
-3917 594 weekno = _digits(dtstr, pos, 2)
-3919 595 pos += 2
-3920 596 dayno = 1
-3921 597 if len(dtstr) > pos:
-3922 598 if (dtstr[pos:pos + 1] == "-") != has_sep:
-3924 599 raise ValueError("Invalid isoformat string")
-3927 600 pos += 1 if has_sep else 0
-3928 601 dayno = _digits(dtstr, pos, 1)
-3931 602 y, m, d = _isoweek_to_gregorian(year, weekno, dayno)
-3933 603 return y, m, d
-3935 604 month = _digits(dtstr, pos, 2)
-3937 605 pos += 2
-3938 606 if (dtstr[pos:pos + 1] == "-") != has_sep:
-3940 607 raise ValueError("Invalid isoformat string")
-3942 608 pos += 1 if has_sep else 0
-3943 610 day = _digits(dtstr, pos, 2)
-3944 611 return year, month, day
-3950 614 def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
-3954 617 len_str = len(tstr)
-3955 618 comps = [0, 0, 0, 0]
-3956 619 pos = 0
-3957 620 has_sep = False
-3958 621 for comp in range(0, 3):
-3960 622 comps[comp] = _digits(tstr, pos, 2)
-3962 623 pos += 2
-3963 624 if comp == 0:
-3964 625 has_sep = tstr[pos:pos + 1] == ":"
-3966 626 if pos >= len_str:
-3967 627 return comps, False
-3969 628 c = tstr[pos]
-3970 629 pos += 1
-3971 630 if pos >= len_str:
-3972 631 return comps, True
-3974 632 if has_sep and c == ":" and comp < 2:
-3975 633 continue
-3977 634 if c == "." or c == ",":
-3978 635 if comp < 2:
-3980 636 raise ValueError("Invalid isoformat string")
-3983 637 break
-3986 638 if has_sep:
-3988 639 raise ValueError("Invalid isoformat string")
-3991 640 pos -= 1
-3993 641 count = min(len_str - pos, 6)
-3994 642 value = _digits(tstr, pos, count)
-3995 643 pos += count
-3996 644 for k in range(count, 6):
-3997 645 value *= 10
-3999 646 comps[3] = value
-4002 647 while pos < len_str and tstr[pos] in "0123456789":
-4011 648 pos += 1
-4013 649 return comps, pos < len_str
-4019 652 def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo | None, bool]:
-4023 654 len_str = len(tstr)
-4027 655 if len_str < 2:
-4029 656 raise ValueError("Invalid isoformat string")
-4031 657 tz_pos = tstr.find("-") + 1
-4032 658 if tz_pos == 0:
-4033 659 tz_pos = tstr.find("+") + 1
-4035 660 if tz_pos == 0:
-4036 661 tz_pos = tstr.find("Z") + 1
-4038 662 timestr = tstr[:tz_pos - 1] if tz_pos > 0 else tstr
-4039 663 comps, leftover = _parse_hh_mm_ss_ff(timestr)
-4041 664 if leftover and tz_pos == 0:
-4043 665 raise ValueError("Invalid isoformat string")
-4046 666 hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
-4056 667 next_day = False
-4057 668 if hour == 24:
-4058 669 if minute == 0 and second == 0 and microsecond == 0:
-4059 670 hour = 0
-4060 671 next_day = True
-4063 672 bad_hour = alone and hour == 24
-4064 673 tzi: tzinfo | None = None
-4065 674 if tz_pos == len_str and tstr[-1] == "Z":
-4066 675 if bad_hour:
-4068 676 raise ValueError(_HOUR_24)
-4072 677 tzi = timezone.utc
-4073 678 elif tz_pos > 0:
-4074 679 tzstr = tstr[tz_pos:]
-4078 680 if len(tzstr) == 0 or len(tzstr) == 1 or len(tzstr) == 3 or tstr[tz_pos - 1] == "Z":
-4092 681 raise ValueError("Invalid isoformat string")
-4096 682 offs, leftover = _parse_hh_mm_ss_ff(tzstr)
-4100 683 if leftover:
-4102 684 raise ValueError("Invalid isoformat string")
-4106 685 th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
-4117 686 if bad_hour:
-4119 687 raise ValueError(_HOUR_24)
-4123 689 if th == 0 and tm == 0 and ts == 0:
-4124 690 tzi = timezone.utc
-4126 692 sign = -1 if tstr[tz_pos - 1] == "-" else 1
-4128 693 total = sign * ((th * 3600 + tm * 60 + ts) * _US + tus)
-4133 694 tzi = timezone(timedelta(microseconds=total))
-4146 695 if bad_hour:
-4148 696 raise ValueError(_HOUR_24)
-4151 697 return hour, minute, second, microsecond, tzi, next_day
-4155 700 def _check_finite(x: float) -> None:
-4159 701 if _math.isnan(x):
-4161 702 raise ValueError("cannot convert float NaN to integer")
-4164 703 if _math.isinf(x):
-4166 704 raise OverflowError("cannot convert float infinity to integer")
-4172 1093 def _floor_seconds(timestamp: int | float) -> int:
-4176 1094 if isinstance(timestamp, float):
-4177 1095 if _math.isnan(timestamp):
-4179 1096 raise ValueError("Invalid value NaN (not a number)")
-4182 1097 if not -1e17 < timestamp < 1e17:
-4184 1098 raise OverflowError("timestamp out of range for platform time_t")
-4188 1099 return _math.floor(timestamp)
-4191 1100 if not -100000000000000000 < timestamp < 100000000000000000:
-4194 1101 raise OverflowError("timestamp out of range for platform time_t")
-4197 1102 return timestamp
-4201 1105 def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
-4205 1106 if offset is None:
-4206 1107 return None
-4208 1108 us = offset._to_microseconds()
-4209 1109 if not -_DAY_SECONDS * _US < us < _DAY_SECONDS * _US:
-4212 1110 raise ValueError("offset must be a timedelta strictly between "
-4219 1112 return offset
-4224 1429 def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
-4229 1431 if new is None:
-4230 1432 return None
-4232 1433 if isinstance(new, tzinfo):
-4233 1434 return new
-4235 1435 if not new:
-4238 1436 raise TypeError("tzinfo argument must be None or of a tzinfo subclass, not type 'bool'")
-4243 1437 return old
-4247 1440 def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
-4249 1441 if a is None or b is None:
-4250 1442 return a is None and b is None
-4252 1443 return a == b
-4257 1919 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
-4263 1921 days, rem = divmod(t, _DAY_SECONDS)
-4265 1922 ordinal = days + _EPOCH_ORDINAL
-4266 1923 _check_ordinal(ordinal)
-4267 1924 y, m, d = _ord2ymd(ordinal)
-4270 1925 hh, rem = divmod(rem, 3600)
-4273 1926 mm, ss = divmod(rem, 60)
-4276 1927 return datetime(y, m, d, hh, mm, ss, us, tz, fold=fold)
-4283 1930 def _mktime(t: int, fold: int) -> int:
-4287 1932 max_fold_seconds = 24 * 3600
-4289 1934 a = _local_offset(t)
-4290 1935 u1 = t - a
-4292 1936 t1 = u1 + _local_offset(u1)
-4294 1937 b = 0
-4296 1938 if t1 == t:
-4297 1942 u2 = u1 + (max_fold_seconds if fold else -max_fold_seconds)
-4298 1943 b = _local_offset(u2)
-4299 1944 if a == b:
-4300 1945 return u1
-4303 1947 b = t1 - u1
-4305 1948 u2 = t - b
-4307 1949 t2 = u2 + _local_offset(u2)
-4309 1950 if t2 == t:
-4310 1951 return u2
-4312 1952 if t1 == t:
-4313 1953 return u1
-4315 1957 return min(u1, u2) if fold else max(u1, u2)
-4323 39 import math as _math
-4328 55 _FIXED: Final[bool] = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-4332 56 _MAX_DAYS: Final[int] = 106481480 if _FIXED else 999999999
-4335 60 _DAYS_IN_MONTH: Final = [-1, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-4353 61 _DAYS_BEFORE_MONTH: Final = [-1, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
-4372 63 _MONTHNAMES: Final = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-4390 65 _DAYNAMES: Final = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-4403 66 _FULL_MONTHNAMES: Final = ["", "January", "February", "March", "April", "May", "June", "July",
-4421 68 _FULL_DAYNAMES: Final = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
-4436 720 min: ClassVar[timedelta] = timedelta(-_MAX_DAYS)
-4448 721 max: ClassVar[timedelta] = timedelta(days=_MAX_DAYS, hours=23, minutes=59, seconds=59,
-4459 723 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
-4471 913 min: ClassVar[date] = date(1, 1, 1)
-4475 914 max: ClassVar[date] = date(9999, 12, 31)
-4479 915 resolution: ClassVar[timedelta] = timedelta(days=1)
-4491 1157 utc: ClassVar[timezone] = timezone(timedelta(0))
-4504 1161 min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
-4517 1162 max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
-4530 1220 UTC: timezone = timezone.utc
-4534 1232 min: ClassVar[time] = time(0, 0, 0)
-4539 1233 max: ClassVar[time] = time(23, 59, 59, 999999)
-4544 1234 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
-4556 1459 min: ClassVar[datetime] = datetime(1, 1, 1)
-4561 1460 max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
-4566 1461 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
-4580 39 import math as _math
+75 906 def __repr__(self) -> str:
+83 907 return f"datetime.IsoCalendarDate(year={self.year}, week={self.week}, weekday={self.weekday})"
+205 725 def __init__(self, days: int | float = 0, seconds: int | float = 0,
+212 731 total = 0
+213 732 leftover = 0.0
+214 733 about = 0.0
+231 734 for value, factor in ((microseconds, 1), (milliseconds, 1000), (seconds, _US),
+257 737 if isinstance(value, float):
+258 738 _check_finite(value)
+261 739 frac, whole = _math.modf(value)
+265 740 total += int(whole) * factor
+269 741 about += value * factor
+272 742 if frac != 0.0:
+274 743 frac, whole = _math.modf(float(factor) * frac)
+280 744 total += int(whole)
+283 745 leftover += frac
+286 747 total += value * factor
+287 748 if _FIXED:
+289 749 about += float(value) * factor
+298 750 if _FIXED:
+299 751 _check_span(about)
+302 752 if leftover != 0.0:
+304 754 frac, whole = _math.modf(leftover)
+307 755 if frac >= 0.5:
+308 756 whole += 1.0
+309 757 elif frac <= -0.5:
+310 758 whole -= 1.0
+312 759 if _math.fabs(whole - leftover) == 0.5:
+313 760 odd = total & 1
+314 761 half = (leftover + odd) * 0.5
+316 762 frac, whole = _math.modf(half)
+319 763 if frac >= 0.5:
+320 764 whole += 1.0
+321 765 elif frac <= -0.5:
+322 766 whole -= 1.0
+324 767 whole = 2.0 * whole - odd
+327 768 total += int(whole)
+331 770 q, us = divmod(total, _US)
+336 771 d, s = divmod(q, _DAY_SECONDS)
+340 773 if not -999999999 <= d <= 999999999:
+341 774 if not -2147483648 <= d <= 2147483647:
+343 775 raise OverflowError("Python int too large to convert to C int")
+347 776 raise OverflowError(f"days={d}; must have magnitude <= 999999999")
+354 778 self._days = d
+355 779 self._seconds = s
+356 780 self._microseconds = us
+360 782 def __repr__(self) -> str:
+364 783 args: list[str] = []
+368 784 if self._days:
+370 785 args.append(f"days={self._days}")
+374 786 if self._seconds:
+376 787 args.append(f"seconds={self._seconds}")
+380 788 if self._microseconds:
+382 789 args.append(f"microseconds={self._microseconds}")
+386 790 if not args:
+387 791 args.append("0")
+389 792 return f"{_class_name(type(self).__name__)}({', '.join(args)})"
+394 794 def __str__(self) -> str:
+402 795 mm, ss = divmod(self._seconds, 60)
+407 796 hh, mm = divmod(mm, 60)
+412 797 s = f"{hh}:{mm:02d}:{ss:02d}"
+429 798 if self._days:
+430 799 plural = "s" if self._days != 1 and self._days != -1 else ""
+432 800 s = f"{self._days} day{plural}, " + s
+439 801 if self._microseconds:
+441 802 s = s + f".{self._microseconds:06d}"
+449 803 return s
+453 805 def __format__(self, fmt: str) -> str:
+460 806 if fmt:
+462 807 raise TypeError("unsupported format string passed to datetime.timedelta.__format__")
+467 808 return str(self)
+474 810 def total_seconds(self) -> float:
+478 812 return self._to_microseconds() / 10**6
+485 816 def days(self) -> int:
+487 818 return self._days
+492 821 def seconds(self) -> int:
+494 823 return self._seconds
+499 826 def microseconds(self) -> int:
+501 828 return self._microseconds
+505 833 def __add__(self, other: timedelta) -> timedelta:
+514 834 return timedelta(self._days + other._days, self._seconds + other._seconds,
+516 835 self._microseconds + other._microseconds)
+518 834 return timedelta(self._days + other._days, self._seconds + other._seconds,
+523 837 def __sub__(self, other: timedelta) -> timedelta:
+532 838 return timedelta(self._days - other._days, self._seconds - other._seconds,
+534 839 self._microseconds - other._microseconds)
+536 838 return timedelta(self._days - other._days, self._seconds - other._seconds,
+541 841 def __neg__(self) -> timedelta:
+547 842 return timedelta(-self._days, -self._seconds, -self._microseconds)
+567 844 def __pos__(self) -> timedelta:
+569 845 return self
+573 847 def __abs__(self) -> timedelta:
+578 849 if self._days < 0:
+580 850 return -self
+584 851 return self
+588 853 def __mul__(self, other: int | float) -> timedelta:
+595 854 if isinstance(other, float):
+597 855 return timedelta(0, 0, _scaled(self._to_microseconds(), other))
+620 856 if _FIXED:
+622 857 _check_span(float(self._to_microseconds()) * other)
+631 858 return timedelta(self._days * other, self._seconds * other, self._microseconds * other)
+652 860 def _to_microseconds(self) -> int:
+654 861 return (self._days * _DAY_SECONDS + self._seconds) * _US + self._microseconds
+659 863 def __floordiv__(self, other: int) -> timedelta:
+663 864 return timedelta(0, 0, self._to_microseconds() // other)
+687 866 def __truediv__(self, other: timedelta) -> float:
+691 867 return self._to_microseconds() / other._to_microseconds()
+697 869 def __mod__(self, other: timedelta) -> timedelta:
+701 870 return timedelta(0, 0, self._to_microseconds() % other._to_microseconds())
+725 874 def __eq__(self, other: object) -> bool:
+727 876 return (self._days == other._days and self._seconds == other._seconds
+728 877 and self._microseconds == other._microseconds)
+732 880 def __lt__(self, other: timedelta) -> bool:
+734 881 return self._to_microseconds() < other._to_microseconds()
+738 883 def __le__(self, other: timedelta) -> bool:
+740 884 return self._to_microseconds() <= other._to_microseconds()
+744 886 def __gt__(self, other: timedelta) -> bool:
+746 887 return self._to_microseconds() > other._to_microseconds()
+750 889 def __ge__(self, other: timedelta) -> bool:
+752 890 return self._to_microseconds() >= other._to_microseconds()
+756 892 def __hash__(self) -> int:
+758 893 return hash((self._days, self._seconds, self._microseconds))
+763 895 def __bool__(self) -> bool:
+765 896 return self._days != 0 or self._seconds != 0 or self._microseconds != 0
+769 709 class timedelta:
+787 917 def __init__(self, year: int, month: int, day: int) -> None:
+790 918 _check_date_fields(year, month, day)
+792 919 self._year = year
+793 920 self._month = month
+794 921 self._day = day
+799 924 def year(self) -> int:
+801 926 return self._year
+806 929 def month(self) -> int:
+808 931 return self._month
+813 934 def day(self) -> int:
+815 936 return self._day
+823 938 def toordinal(self) -> int:
+827 944 return _ymd2ord(self._year, self._month, self._day)
+835 946 def weekday(self) -> int:
+839 950 return (self.toordinal() + 6) % 7
+847 952 def isoweekday(self) -> int:
+851 956 return (self.toordinal() + 6) % 7 + 1
+858 958 def isocalendar(self) -> IsoCalendarDate:
+861 960 year = self._year
+862 961 week1monday = _isoweek1monday(year)
+864 962 today = self.toordinal()
+866 963 week, day = divmod(today - week1monday, 7)
+868 964 if week < 0:
+869 965 year -= 1
+870 966 week1monday = _isoweek1monday(year)
+873 967 week, day = divmod(today - week1monday, 7)
+878 968 elif week >= 52:
+882 969 if today >= _isoweek1monday(year + 1):
+885 970 year += 1
+886 971 week = 0
+889 972 return IsoCalendarDate(year, week + 1, day + 1)
+894 977 def fromtimestamp(cls, timestamp: int | float) -> date:
+897 979 t = _floor_seconds(timestamp)
+902 980 ordinal = (t + _local_offset(t)) // _DAY_SECONDS + _EPOCH_ORDINAL
+907 981 _check_ordinal(ordinal)
+909 982 y, m, d = _ord2ymd(ordinal)
+914 983 return date(y, m, d)
+921 986 def today(cls) -> date:
+925 988 return date.fromtimestamp(_clock.time())
+933 991 def fromordinal(cls, ordinal: int) -> date:
+936 993 _check_ordinal(ordinal)
+938 994 y, m, d = _ord2ymd(ordinal)
+941 995 return date(y, m, d)
+948 998 def fromisoformat(cls, date_string: str) -> date:
+954 1000 if len(date_string) == 7 or len(date_string) == 8 or len(date_string) == 10:
+961 1001 try:
+965 1002 y, m, d = _parse_isoformat_date(date_string)
+l 962 975
+979 1004 raise ValueError(f"Invalid isoformat string: {date_string!r}")
+l 976 981
+982 1001 try:
+984 1005 return date(y, m, d)
+989 1006 raise ValueError(f"Invalid isoformat string: {date_string!r}")
+997 1009 def fromisocalendar(cls, year: int, week: int, day: int) -> date:
+1001 1014 y, m, d = _isoweek_to_gregorian(year, week, day)
+1004 1015 return date(y, m, d)
+1010 1019 def __repr__(self) -> str:
+1017 1020 return f"{_class_name(type(self).__name__)}({self._year}, {self._month}, {self._day})"
+1025 1022 def ctime(self) -> str:
+1028 1024 weekday = self.isoweekday()
+1032 1025 return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} "
+1041 1026 f"{self._day:2d} 00:00:00 {self._year:04d}")
+1043 1025 return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} "
+1051 1028 def strftime(self, format: str) -> str:
+1057 1030 return _wrap_strftime(format, self._year, self._month, self._day, 0, 0, 0, 0, None, "")
+1064 1032 def __format__(self, fmt: str) -> str:
+1071 1033 if fmt:
+1073 1034 return self.strftime(fmt)
+1079 1035 return str(self)
+1086 1037 def isoformat(self) -> str:
+1092 1039 return f"{self._year:04d}-{self._month:02d}-{self._day:02d}"
+1104 1041 def __str__(self) -> str:
+1111 1042 return self.isoformat()
+1118 1044 def replace(self, year: int | None = None, month: int | None = None,
+1126 1047 return date(self._year if year is None else year,
+1127 1048 self._month if month is None else month,
+1128 1049 self._day if day is None else day)
+1129 1047 return date(self._year if year is None else year,
+1134 1053 def __eq__(self, other: object) -> bool:
+1136 1055 return self._cmp(other) == 0
+1140 1058 def __le__(self, other: date) -> bool:
+1142 1059 return self._cmp(other) <= 0
+1146 1061 def __lt__(self, other: date) -> bool:
+1148 1062 return self._cmp(other) < 0
+1152 1064 def __ge__(self, other: date) -> bool:
+1154 1065 return self._cmp(other) >= 0
+1158 1067 def __gt__(self, other: date) -> bool:
+1160 1068 return self._cmp(other) > 0
+1164 1070 def _cmp(self, other: date) -> int:
+1166 1071 a = (self._year, self._month, self._day)
+1169 1072 b = (other._year, other._month, other._day)
+1172 1073 return 0 if a == b else 1 if a > b else -1
+1177 1075 def __hash__(self) -> int:
+1179 1076 return hash((self._year, self._month, self._day))
+1184 1080 def __add__(self, other: timedelta) -> date:
+1189 1081 o = self.toordinal() + other.days
+1194 1082 if 0 < o <= _MAXORDINAL:
+1196 1083 return date.fromordinal(o)
+1201 1084 raise OverflowError("date value out of range")
+1207 1088 def __sub__(self, other: date) -> timedelta:
+1212 1090 return timedelta(self.toordinal() - other.toordinal())
+1239 910 class date:
+1257 1120 def __repr__(self) -> str:
+1262 1121 return f"<{type(self).__name__} object>"
+1267 1123 def tzname(self, dt: datetime | None, /) -> str | None:
+1271 1125 raise NotImplementedError("a tzinfo subclass must implement tzname()")
+1277 1127 def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
+1281 1129 raise NotImplementedError("a tzinfo subclass must implement utcoffset()")
+1287 1131 def dst(self, dt: datetime | None, /) -> timedelta | None:
+1291 1133 raise NotImplementedError("a tzinfo subclass must implement dst()")
+1297 1135 def fromutc(self, dt: datetime, /) -> datetime:
+1303 1137 if dt.tzinfo is not self:
+1305 1138 raise ValueError("fromutc: dt.tzinfo is not self")
+1308 1139 dtoff = dt.utcoffset()
+1311 1140 if dtoff is None:
+1313 1141 raise ValueError("fromutc: non-None utcoffset() result required")
+1316 1142 dtdst = dt.dst()
+1319 1143 if dtdst is None:
+1321 1144 raise ValueError("fromutc: non-None dst() result required")
+1324 1145 delta = dtoff - dtdst
+1327 1146 if delta:
+1328 1147 dt = dt + delta
+1330 1148 dtdst = dt.dst()
+1332 1149 if dtdst is None:
+1334 1150 raise ValueError("fromutc: tz.dst() gave inconsistent results; cannot convert")
+1341 1151 return dt + dtdst
+1347 1164 def __init__(self, offset: timedelta, name: str | None = None) -> None:
+1350 1165 _check_utc_offset(offset)
+1352 1166 self._offset = offset
+1353 1167 self._name = name
+1357 1169 def __eq__(self, other: object) -> bool:
+1359 1171 return self._offset == other._offset
+1363 1174 def __hash__(self) -> int:
+1365 1175 return hash(self._offset)
+1377 1177 def __repr__(self) -> str:
+1381 1187 name = self._name
+1386 1188 if name is None:
+1387 1189 if not self._offset:
+1388 1190 return "datetime.timezone.utc"
+1391 1191 return f"datetime.timezone({self._offset!r})"
+1397 1192 return f"datetime.timezone({self._offset!r}, {name!r})"
+1405 1194 def __str__(self) -> str:
+1412 1195 return self._tzname()
+1418 1197 def _tzname(self) -> str:
+1421 1198 name = self._name
+1426 1199 if name is None:
+1427 1200 if not self._offset:
+1428 1201 return "UTC"
+1431 1202 return "UTC" + _format_offset(self._offset, ":")
+1436 1203 return name
+1440 1205 def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
+1442 1206 return self._offset
+1446 1208 def tzname(self, dt: datetime | None, /) -> str | None:
+1452 1209 return self._tzname()
+1458 1211 def dst(self, dt: datetime | None, /) -> timedelta | None:
+1460 1212 return None
+1464 1214 def fromutc(self, dt: datetime, /) -> datetime:
+1470 1215 if dt.tzinfo is not self:
+1472 1216 raise ValueError("fromutc: dt.tzinfo is not self")
+1476 1217 return dt + self._offset
+1482 1154 class timezone(tzinfo):
+1500 1236 def __init__(self, hour: int = 0, minute: int = 0, second: int = 0, microsecond: int = 0,
+1505 1238 _check_time_fields(hour, minute, second, microsecond, fold)
+1507 1239 self._hour = hour
+1508 1240 self._minute = minute
+1509 1241 self._second = second
+1510 1242 self._microsecond = microsecond
+1511 1243 self._tzinfo = tzinfo
+1512 1244 self._fold = fold
+1517 1248 def hour(self) -> int:
+1519 1250 return self._hour
+1524 1253 def minute(self) -> int:
+1526 1255 return self._minute
+1531 1258 def second(self) -> int:
+1533 1260 return self._second
+1538 1263 def microsecond(self) -> int:
+1540 1265 return self._microsecond
+1545 1268 def tzinfo(self) -> _TZInfo | None:
+1547 1270 return self._tzinfo
+1551 1273 def fold(self) -> int:
+1553 1274 return self._fold
+1558 1277 def fromisoformat(cls, time_string: str) -> time:
+1567 1282 text = time_string[1:] if time_string.startswith("T") else time_string
+1579 1283 try:
+1583 1284 hour, minute, second, microsecond, tz, next_day = _parse_isoformat_time(text, True)
+l 1580 1599
+1604 1286 if str(e) == "Invalid isoformat string":
+1609 1287 raise ValueError(f"Invalid isoformat string: {time_string!r}")
+1614 1288 raise
+l 1600 1616
+1617 1283 try:
+1619 1289 return time(hour, minute, second, microsecond, tz)
+1626 1293 def __eq__(self, other: object) -> bool:
+1630 1295 return self._cmp(other, True) == 0
+1636 1298 def __le__(self, other: time) -> bool:
+1640 1299 return self._cmp(other, False) <= 0
+1646 1301 def __lt__(self, other: time) -> bool:
+1650 1302 return self._cmp(other, False) < 0
+1656 1304 def __ge__(self, other: time) -> bool:
+1660 1305 return self._cmp(other, False) >= 0
+1666 1307 def __gt__(self, other: time) -> bool:
+1670 1308 return self._cmp(other, False) > 0
+1676 1310 def _cmp(self, other: time, allow_mixed: bool) -> int:
+1679 1311 mytz = self._tzinfo
+1680 1312 ottz = other._tzinfo
+1681 1313 myoff: timedelta | None = None
+1682 1314 otoff: timedelta | None = None
+1683 1315 base_compare = mytz is ottz
+1684 1316 if not base_compare:
+1685 1317 myoff = self.utcoffset()
+1687 1318 otoff = other.utcoffset()
+1689 1319 base_compare = _same_offset(myoff, otoff)
+1691 1320 if base_compare:
+1692 1321 a = (self._hour, self._minute, self._second, self._microsecond)
+1696 1322 b = (other._hour, other._minute, other._second, other._microsecond)
+1700 1323 return 0 if a == b else 1 if a > b else -1
+1703 1324 if myoff is None or otoff is None:
+1704 1325 if allow_mixed:
+1705 1326 return 2  # arbitrary non-zero value
+1708 1327 raise TypeError("can't compare offset-naive and offset-aware times")
+1711 1328 x = self._day_microseconds() - myoff._to_microseconds()
+1712 1329 y = other._day_microseconds() - otoff._to_microseconds()
+1713 1330 return 0 if x == y else 1 if x > y else -1
+1717 1332 def _day_microseconds(self) -> int:
+1719 1333 return (self._hour * 3600 + self._minute * 60 + self._second) * _US + self._microsecond
+1724 1335 def __hash__(self) -> int:
+1728 1336 t = self
+1732 1337 if self._fold:
+1733 1338 t = self.replace(fold=0)
+1737 1339 tzoff = t.utcoffset()
+1740 1340 if tzoff is None:
+1741 1341 return hash((t._day_microseconds(), 0))
+1744 1342 return hash((t._day_microseconds() - tzoff._to_microseconds(), 1))
+1750 1346 def _tzstr(self) -> str:
+1754 1348 return _format_offset(self.utcoffset(), ":")
+1762 1350 def __repr__(self) -> str:
+1770 1351 if self._microsecond != 0:
+1772 1352 s = f", {self._second}, {self._microsecond}"
+1775 1353 elif self._second != 0:
+1777 1354 s = f", {self._second}"
+1781 1356 s = ""
+1784 1357 s = f"{_class_name(type(self).__name__)}({self._hour}, {self._minute}{s})"
+1789 1358 tz = self._tzinfo
+1791 1359 if tz is not None:
+1793 1360 s = s[:-1] + f", tzinfo={tz!r})"
+1804 1361 if self._fold:
+1805 1362 s = s[:-1] + ", fold=1)"
+1807 1363 return s
+1815 1365 def isoformat(self, timespec: str = "auto") -> str:
+1819 1371 s = _format_time(self._hour, self._minute, self._second, self._microsecond, timespec)
+1826 1372 tz = self._tzstr()
+1829 1373 if tz:
+1830 1374 s += tz
+1834 1375 return s
+1838 1377 def __str__(self) -> str:
+1845 1378 return self.isoformat()
+1852 1380 def strftime(self, format: str) -> str:
+1857 1382 return _wrap_strftime(format, 1900, 1, 1, self._hour, self._minute, self._second,
+1861 1383 self._microsecond, self.utcoffset(), self._zone())
+1862 1382 return _wrap_strftime(format, 1900, 1, 1, self._hour, self._minute, self._second,
+1884 1385 def _zone(self) -> str:
+1889 1386 name = self.tzname()
+1892 1387 return "" if name is None else name
+1896 1389 def __format__(self, fmt: str) -> str:
+1903 1390 if fmt:
+1905 1391 return self.strftime(fmt)
+1911 1392 return str(self)
+1918 1396 def utcoffset(self) -> timedelta | None:
+1921 1398 tz = self._tzinfo
+1922 1399 if tz is None:
+1923 1400 return None
+1926 1401 return _check_utc_offset(tz.utcoffset(None))
+1935 1403 def tzname(self) -> str | None:
+1938 1405 tz = self._tzinfo
+1939 1406 if tz is None:
+1940 1407 return None
+1945 1408 return tz.tzname(None)
+1952 1410 def dst(self) -> timedelta | None:
+1955 1412 tz = self._tzinfo
+1956 1413 if tz is None:
+1957 1414 return None
+1960 1415 return _check_utc_offset(tz.dst(None))
+1969 1417 def replace(self, hour: int | None = None, minute: int | None = None,
+1984 1421 return time(self._hour if hour is None else hour,
+1986 1422 self._minute if minute is None else minute,
+1987 1421 return time(self._hour if hour is None else hour,
+1988 1423 self._second if second is None else second,
+1989 1421 return time(self._hour if hour is None else hour,
+1990 1424 self._microsecond if microsecond is None else microsecond,
+1991 1425 _replaced_tz(tzinfo, self._tzinfo),
+1993 1421 return time(self._hour if hour is None else hour,
+1994 1425 _replaced_tz(tzinfo, self._tzinfo),
+1995 1426 fold=self._fold if fold is None else fold)
+1996 1421 return time(self._hour if hour is None else hour,
+2001 1225 class time:
+2019 1463 def __init__(self, year: int, month: int, day: int, hour: int = 0, minute: int = 0,
+2024 1466 _check_date_fields(year, month, day)
+2026 1467 self._year = year
+2027 1468 self._month = month
+2028 1469 self._day = day
+2029 1470 _check_time_fields(hour, minute, second, microsecond, fold)
+2031 1471 self._hour = hour
+2032 1472 self._minute = minute
+2033 1473 self._second = second
+2034 1474 self._microsecond = microsecond
+2035 1475 self._tzinfo = tzinfo
+2036 1476 self._fold = fold
+2041 1479 def year(self) -> int:
+2043 1481 return self._year
+2048 1484 def month(self) -> int:
+2050 1486 return self._month
+2055 1489 def day(self) -> int:
+2057 1491 return self._day
+2065 1493 def toordinal(self) -> int:
+2069 1499 return _ymd2ord(self._year, self._month, self._day)
+2077 1501 def weekday(self) -> int:
+2081 1505 return (self.toordinal() + 6) % 7
+2089 1507 def isoweekday(self) -> int:
+2093 1511 return (self.toordinal() + 6) % 7 + 1
+2100 1513 def isocalendar(self) -> IsoCalendarDate:
+2103 1515 year = self._year
+2104 1516 week1monday = _isoweek1monday(year)
+2106 1517 today = self.toordinal()
+2108 1518 week, day = divmod(today - week1monday, 7)
+2110 1519 if week < 0:
+2111 1520 year -= 1
+2112 1521 week1monday = _isoweek1monday(year)
+2115 1522 week, day = divmod(today - week1monday, 7)
+2120 1523 elif week >= 52:
+2124 1524 if today >= _isoweek1monday(year + 1):
+2127 1525 year += 1
+2128 1526 week = 0
+2131 1527 return IsoCalendarDate(year, week + 1, day + 1)
+2136 1531 def hour(self) -> int:
+2138 1533 return self._hour
+2143 1536 def minute(self) -> int:
+2145 1538 return self._minute
+2150 1541 def second(self) -> int:
+2152 1543 return self._second
+2157 1546 def microsecond(self) -> int:
+2159 1548 return self._microsecond
+2164 1551 def tzinfo(self) -> _TZInfo | None:
+2166 1553 return self._tzinfo
+2170 1556 def fold(self) -> int:
+2172 1557 return self._fold
+2177 1562 def fromtimestamp(cls, timestamp: int | float, tz: _TZInfo | None = None) -> datetime:
+2191 1564 if isinstance(timestamp, float):
+2192 1565 frac, whole = _math.modf(timestamp)
+2196 1566 t = _floor_seconds(whole)
+2199 1567 us = round(frac * 1e6)
+2202 1569 t = _floor_seconds(timestamp)
+2204 1570 us = 0
+2207 1571 if us >= _US:
+2208 1572 t += 1
+2209 1573 us -= _US
+2210 1574 elif us < 0:
+2211 1575 t -= 1
+2212 1576 us += _US
+2214 1577 utc = tz is not None
+2216 1578 local = t if utc else t + _local_offset(t)
+2228 1579 result = _from_seconds(local, us, tz, 0)
+2231 1580 if tz is None:
+2232 1582 max_fold_seconds = 24 * 3600
+2233 1583 probe = t - max_fold_seconds
+2236 1584 earlier = probe + _local_offset(probe)
+2241 1586 if earlier < -_EPOCH_ORDINAL * _DAY_SECONDS + _DAY_SECONDS:
+2243 1587 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not 0")
+2246 1588 trans = local - earlier - max_fold_seconds
+2249 1589 if trans < 0:
+2250 1590 probe = t + trans
+2253 1591 if probe + _local_offset(probe) == local:
+2258 1592 result = _from_seconds(local, us, None, 1)
+2264 1594 result = tz.fromutc(result)
+2267 1595 return result
+2274 1598 def now(cls, tz: _TZInfo | None = None) -> datetime:
+2280 1603 ns = _clock.time_ns()
+2281 1604 t, rest = divmod(ns, 1000000000)
+2285 1605 us = rest // 1000
+2287 1606 if tz is None:
+2289 1607 return datetime.fromtimestamp(t).replace(microsecond=us)
+2317 1608 return tz.fromutc(_from_seconds(t, us, tz, 0))
+2326 1611 def today(cls) -> datetime:
+2330 1613 return datetime.now()
+2337 1616 def fromordinal(cls, ordinal: int) -> datetime:
+2340 1618 _check_ordinal(ordinal)
+2342 1619 y, m, d = _ord2ymd(ordinal)
+2345 1620 return datetime(y, m, d)
+2353 1623 def fromisocalendar(cls, year: int, week: int, day: int) -> datetime:
+2356 1625 y, m, d = _isoweek_to_gregorian(year, week, day)
+2359 1626 return datetime(y, m, d)
+2367 1629 def combine(cls, date: _Date, time: _Time, tzinfo: _TZInfo | bool | None = True) -> datetime:
+2373 1631 return datetime(date.year, date.month, date.day, time.hour, time.minute, time.second,
+2380 1632 time.microsecond, _replaced_tz(tzinfo, time.tzinfo), fold=time.fold)
+2382 1631 return datetime(date.year, date.month, date.day, time.hour, time.minute, time.second,
+2383 1632 time.microsecond, _replaced_tz(tzinfo, time.tzinfo), fold=time.fold)
+2384 1631 return datetime(date.year, date.month, date.day, time.hour, time.minute, time.second,
+2390 1635 def fromisoformat(cls, date_string: str) -> datetime:
+2401 1637 if len(date_string) < 7:
+2403 1638 raise ValueError(f"Invalid isoformat string: {date_string!r}")
+2414 1639 try:
+2418 1640 separator_location = _find_isoformat_datetime_separator(date_string)
+2423 1641 y, m, d = _parse_isoformat_date(date_string[:separator_location])
+l 2415 2435
+2439 1643 raise ValueError(f"Invalid isoformat string: {date_string!r}")
+l 2436 2441
+2442 1639 try:
+2443 1644 tstr = date_string[separator_location + 1:]
+2445 1645 if not tstr:
+2446 1646 if len(date_string) > separator_location:
+2448 1647 raise ValueError(f"Invalid isoformat string: {date_string!r}")
+2452 1648 return datetime(y, m, d)
+2467 1649 try:
+2471 1650 hour, minute, second, microsecond, tz, next_day = _parse_isoformat_time(tstr, False)
+l 2468 2488
+2493 1652 if str(e) == "Invalid isoformat string":
+2498 1653 raise ValueError(f"Invalid isoformat string: {date_string!r}")
+2503 1654 raise
+l 2489 2505
+2508 1649 try:
+2509 1655 if (next_day or hour == 24) and m <= 12:
+2511 1658 dim = _days_in_month(y, m) if m else 0
+2522 1659 if d <= dim:
+2523 1660 if not next_day:
+2525 1661 raise ValueError(_HOUR_24)
+2528 1662 d += 1
+2529 1663 if d > dim:
+2530 1664 d = 1
+2531 1665 m += 1
+2532 1666 if m > 12:
+2533 1667 m = 1
+2534 1668 y += 1
+2540 1669 return datetime(y, m, d, hour, minute, second, microsecond, tz)
+2548 1673 def date(self) -> _Date:
+2552 1675 return date(self._year, self._month, self._day)
+2560 1677 def time(self) -> _Time:
+2564 1679 return time(self._hour, self._minute, self._second, self._microsecond, fold=self._fold)
+2572 1681 def timetz(self) -> _Time:
+2577 1683 return time(self._hour, self._minute, self._second, self._microsecond, self._tzinfo,
+2578 1684 fold=self._fold)
+2579 1683 return time(self._hour, self._minute, self._second, self._microsecond, self._tzinfo,
+2585 1686 def replace(self, year: int | None = None, month: int | None = None, day: int | None = None,
+2605 1691 return datetime(self._year if year is None else year,
+2607 1692 self._month if month is None else month,
+2608 1691 return datetime(self._year if year is None else year,
+2609 1693 self._day if day is None else day,
+2610 1691 return datetime(self._year if year is None else year,
+2611 1694 self._hour if hour is None else hour,
+2612 1691 return datetime(self._year if year is None else year,
+2613 1695 self._minute if minute is None else minute,
+2614 1691 return datetime(self._year if year is None else year,
+2615 1696 self._second if second is None else second,
+2616 1691 return datetime(self._year if year is None else year,
+2617 1697 self._microsecond if microsecond is None else microsecond,
+2618 1698 _replaced_tz(tzinfo, self._tzinfo),
+2620 1691 return datetime(self._year if year is None else year,
+2621 1698 _replaced_tz(tzinfo, self._tzinfo),
+2622 1699 fold=self._fold if fold is None else fold)
+2623 1691 return datetime(self._year if year is None else year,
+2628 1701 def _local_timezone(self) -> timezone:
+2632 1702 if self._tzinfo is None:
+2633 1703 ts = self._mktime()
+2637 1705 ts = self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS
+2640 1706 off = self.utcoffset()
+2642 1707 if off is not None:
+2643 1708 ts -= off.days * _DAY_SECONDS + off.seconds
+2650 1709 return timezone(timedelta(seconds=_local_offset(ts)), _local_name(ts))
+2681 1711 def astimezone(self, tz: _TZInfo | None = None) -> datetime:
+2684 1713 mytz = self._tzinfo
+2685 1714 myoffset: timedelta | None = None
+2686 1715 if mytz is not None:
+2687 1716 if mytz is tz:
+2688 1717 return self
+2690 1718 myoffset = mytz.utcoffset(self)
+2699 1720 if myoffset is None:
+2701 1723 utc = _from_seconds(self._mktime(), self._microsecond, None, 0)
+2708 1725 utc = self + -myoffset
+2714 1726 if tz is None:
+2716 1727 local = utc.replace(tzinfo=timezone.utc)._local_timezone()
+2741 1728 return local.fromutc(utc.replace(tzinfo=local))
+2766 1730 return tz.fromutc(utc.replace(tzinfo=tz))
+2793 1734 def ctime(self) -> str:
+2796 1736 weekday = self.isoweekday()
+2800 1737 return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} {self._day:2d} "
+2813 1738 f"{self._hour:02d}:{self._minute:02d}:{self._second:02d} {self._year:04d}")
+2815 1737 return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} {self._day:2d} "
+2832 1740 def isoformat(self, sep: str = "T", timespec: str = "auto") -> str:
+2841 1745 if len(sep) != 1:
+2843 1746 raise TypeError("isoformat() argument 1 must be a unicode character, not str")
+2846 1747 s = f"{self._year:04d}-{self._month:02d}-{self._day:02d}{sep}" + _format_time(
+2859 1748 self._hour, self._minute, self._second, self._microsecond, timespec)
+2861 1747 s = f"{self._year:04d}-{self._month:02d}-{self._day:02d}{sep}" + _format_time(
+2873 1749 tz = _format_offset(self.utcoffset(), ":")
+2878 1750 if tz:
+2879 1751 s += tz
+2883 1752 return s
+2887 1754 def __repr__(self) -> str:
+2897 1755 parts = [str(self._year), str(self._month), str(self._day), str(self._hour),
+2909 1756 str(self._minute)]
+2912 1755 parts = [str(self._year), str(self._month), str(self._day), str(self._hour),
+2913 1756 str(self._minute)]
+2915 1757 if self._microsecond != 0:
+2917 1758 parts.append(str(self._second))
+2921 1759 parts.append(str(self._microsecond))
+2924 1760 elif self._second != 0:
+2926 1761 parts.append(str(self._second))
+2930 1762 tz = self._tzinfo
+2932 1763 if self._fold:
+2933 1764 parts.append("fold=1")
+2935 1765 if tz is not None:
+2937 1766 parts.append(f"tzinfo={tz!r}")
+2945 1767 return f"{_class_name(type(self).__name__)}({', '.join(parts)})"
+2950 1769 def __str__(self) -> str:
+2957 1770 return self.isoformat(sep=" ")
+2964 1772 def strftime(self, format: str) -> str:
+2972 1774 name = self.tzname()
+2978 1775 return _wrap_strftime(format, self._year, self._month, self._day, self._hour, self._minute,
+2989 1776 self._second, self._microsecond, self.utcoffset(),
+2991 1775 return _wrap_strftime(format, self._year, self._month, self._day, self._hour, self._minute,
+3007 1779 def __format__(self, fmt: str) -> str:
+3014 1780 if fmt:
+3016 1781 return self.strftime(fmt)
+3022 1782 return str(self)
+3029 1784 def timestamp(self) -> float:
+3032 1786 if self._tzinfo is None:
+3034 1787 return self._mktime() + self._microsecond / 1e6
+3042 1788 off = self.utcoffset()
+3044 1789 if off is None:
+3046 1790 return self._mktime() + self._microsecond / 1e6
+3056 1791 us = ((self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS) * _US + self._microsecond
+3061 1793 return us / 10**6
+3067 1795 def _naive_seconds(self) -> int:
+3072 1796 return (self.toordinal() * _DAY_SECONDS + self._hour * 3600 + self._minute * 60
+3076 1797 + self._second)
+3081 1799 def _mktime(self) -> int:
+3085 1801 return _mktime(self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS, self._fold)
+3095 1805 def utcoffset(self) -> timedelta | None:
+3098 1807 tz = self._tzinfo
+3099 1808 if tz is None:
+3100 1809 return None
+3103 1810 return _check_utc_offset(tz.utcoffset(self))
+3112 1812 def tzname(self) -> str | None:
+3115 1814 tz = self._tzinfo
+3116 1815 if tz is None:
+3117 1816 return None
+3122 1817 return tz.tzname(self)
+3129 1819 def dst(self) -> timedelta | None:
+3132 1821 tz = self._tzinfo
+3133 1822 if tz is None:
+3134 1823 return None
+3137 1824 return _check_utc_offset(tz.dst(self))
+3145 1828 def __eq__(self, other: object) -> bool:
+3152 1830 return self._cmp(other, True) == 0
+3158 1833 def __le__(self, other: datetime) -> bool:
+3164 1834 return self._cmp(other, False) <= 0
+3170 1836 def __lt__(self, other: datetime) -> bool:
+3177 1837 return self._cmp(other, False) < 0
+3183 1839 def __ge__(self, other: datetime) -> bool:
+3189 1840 return self._cmp(other, False) >= 0
+3195 1842 def __gt__(self, other: datetime) -> bool:
+3201 1843 return self._cmp(other, False) > 0
+3207 1845 def _cmp(self, other: datetime, allow_mixed: bool) -> int:
+3210 1846 mytz = self._tzinfo
+3211 1847 ottz = other._tzinfo
+3212 1848 myoff: timedelta | None = None
+3213 1849 otoff: timedelta | None = None
+3214 1850 base_compare = mytz is ottz
+3223 1851 if not base_compare:
+3224 1852 myoff = self.utcoffset()
+3226 1853 otoff = other.utcoffset()
+3228 1855 if allow_mixed:
+3231 1856 if not _same_offset(myoff, self.replace(fold=1 - self._fold).utcoffset()):
+3253 1857 return 2
+3257 1858 if not _same_offset(otoff, other.replace(fold=1 - other._fold).utcoffset()):
+3279 1859 return 2
+3282 1860 base_compare = _same_offset(myoff, otoff)
+3284 1861 if base_compare:
+3286 1862 a = (self.toordinal(), self._hour, self._minute, self._second, self._microsecond)
+3295 1863 b = (other.toordinal(), other._hour, other._minute, other._second, other._microsecond)
+3303 1864 return 0 if a == b else 1 if a > b else -1
+3306 1865 if myoff is None or otoff is None:
+3307 1866 if allow_mixed:
+3308 1867 return 2  # arbitrary non-zero value
+3311 1868 raise TypeError("can't compare offset-naive and offset-aware datetimes")
+3315 1869 x = self._naive_seconds() * _US + self._microsecond - myoff._to_microseconds()
+3320 1870 y = other._naive_seconds() * _US + other._microsecond - otoff._to_microseconds()
+3324 1871 return 0 if x == y else 1 if x > y else -1
+3329 1875 def __add__(self, other: timedelta) -> datetime:
+3334 1877 us = (self._naive_seconds() * _US + self._microsecond) + other._to_microseconds()
+3343 1878 seconds, us = divmod(us, _US)
+3348 1879 ordinal, rem = divmod(seconds, _DAY_SECONDS)
+3352 1880 if 0 < ordinal <= _MAXORDINAL:
+3353 1881 y, m, d = _ord2ymd(ordinal)
+3358 1882 hour, rem = divmod(rem, 3600)
+3364 1883 minute, second = divmod(rem, 60)
+3369 1884 return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
+3375 1885 raise OverflowError("date value out of range")
+3381 1889 def __sub__(self, other: datetime) -> timedelta:
+3387 1891 base = (self._naive_seconds() - other._naive_seconds()) * _US + (
+3393 1892 self._microsecond - other._microsecond)
+3399 1893 if self._tzinfo is other._tzinfo:
+3401 1894 return timedelta(microseconds=base)
+3419 1895 myoff = self.utcoffset()
+3422 1896 otoff = other.utcoffset()
+3426 1897 if _same_offset(myoff, otoff):
+3428 1898 return timedelta(microseconds=base)
+3446 1899 if myoff is None or otoff is None:
+3448 1900 raise TypeError("can't subtract offset-naive and offset-aware datetimes")
+3452 1901 return timedelta(microseconds=base - myoff._to_microseconds() + otoff._to_microseconds())
+3472 1903 def __hash__(self) -> int:
+3476 1904 t = self
+3480 1905 if self._fold:
+3481 1906 t = self.replace(fold=0)
+3485 1907 tzoff = t.utcoffset()
+3489 1908 us = t._naive_seconds() * _US + t._microsecond
+3495 1909 if tzoff is None:
+3496 1910 return hash((us, 0))
+3498 1911 return hash((us - tzoff._to_microseconds(), 1))
+3503 1450 class datetime:
+3525 73 def _local_offset(t: int, /) -> int: ...
+3535 77 def _local_name(t: int, /) -> str: ...
+3542 80 def _is_leap(year: int) -> bool:
+3544 82 return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+3550 85 def _days_before_year(year: int) -> int:
+3552 87 y = year - 1
+3553 88 return y * 365 + y // 4 - y // 100 + y // 400
+3559 91 def _days_in_month(year: int, month: int) -> int:
+3562 93 if month == 2 and _is_leap(year):
+3563 94 return 29
+3566 95 return _DAYS_IN_MONTH[month]
+3573 98 def _days_before_month(year: int, month: int) -> int:
+3577 100 return _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and _is_leap(year) else 0)
+3585 103 def _ymd2ord(year: int, month: int, day: int) -> int:
+3589 105 return _days_before_year(year) + _days_before_month(year, month) + day
+3597 113 def _ord2ymd(n: int) -> tuple[int, int, int]:
+3600 115 n -= 1
+3602 116 n400, n = divmod(n, _DI400Y)
+3606 117 year = n400 * 400 + 1  # ..., -399, 1, 401, ...
+3608 118 n100, n = divmod(n, _DI100Y)
+3613 119 n4, n = divmod(n, _DI4Y)
+3618 120 n1, n = divmod(n, 365)
+3622 121 year += n100 * 100 + n4 * 4 + n1
+3623 122 if n1 == 4 or n100 == 4:
+3624 123 return year - 1, 12, 31
+3626 124 leapyear = n1 == 3 and (n4 != 24 or n100 == 3)
+3627 125 month = (n + 50) >> 5
+3629 126 preceding = _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and leapyear else 0)
+3633 127 if preceding > n:  # estimate is too large
+3634 128 month -= 1
+3636 129 preceding -= _DAYS_IN_MONTH[month] + (1 if month == 2 and leapyear else 0)
+3641 130 n -= preceding
+3642 131 return year, month, n + 1
+3647 134 def _isoweek1monday(year: int) -> int:
+3650 136 thursday = 3
+3651 137 firstday = _ymd2ord(year, 1, 1)
+3653 138 firstweekday = (firstday + 6) % 7  # See weekday() above
+3654 139 week1monday = firstday - firstweekday
+3655 140 if firstweekday > thursday:
+3656 141 week1monday += 7
+3658 142 return week1monday
+3662 145 def _isoweek_to_gregorian(year: int, week: int, day: int) -> tuple[int, int, int]:
+3667 146 if not MINYEAR <= year <= MAXYEAR:
+3669 147 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+3674 148 if not 0 < week < 53:
+3675 149 out_of_range = True
+3676 150 if week == 53:
+3678 153 first_weekday = _ymd2ord(year, 1, 1) % 7
+3681 154 if first_weekday == 4 or (first_weekday == 3 and _is_leap(year)):
+3682 155 out_of_range = False
+3685 156 if out_of_range:
+3687 157 raise ValueError(f"Invalid week: {week}")
+3693 158 if not 0 < day < 8:
+3695 159 raise ValueError(f"Invalid weekday: {day} (range is [1, 7])")
+3699 160 day_offset = (week - 1) * 7 + (day - 1)
+3702 161 ord_day = _isoweek1monday(year) + day_offset
+3706 162 return _ord2ymd(ord_day)
+3712 165 def _check_ordinal(n: int) -> None:
+3715 166 if n < 1:
+3717 167 raise ValueError("ordinal must be >= 1")
+3720 168 if n > _MAXORDINAL:
+3722 169 year = _ord2ymd(n)[0]
+3726 170 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+3734 173 def _check_date_fields(year: int, month: int, day: int) -> None:
+3737 174 if not MINYEAR <= year <= MAXYEAR:
+3739 175 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+3744 176 if not 1 <= month <= 12:
+3746 177 raise ValueError(f"month must be in 1..12, not {month}")
+3750 178 dim = _days_in_month(year, month)
+3752 179 if not 1 <= day <= dim:
+3754 180 raise ValueError(f"day {day} must be in range 1..{dim} for month {month} in year {year}")
+3762 183 def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fold: int) -> None:
+3766 184 if not 0 <= hour <= 23:
+3768 185 raise ValueError(f"hour must be in 0..23, not {hour}")
+3772 186 if not 0 <= minute <= 59:
+3774 187 raise ValueError(f"minute must be in 0..59, not {minute}")
+3778 188 if not 0 <= second <= 59:
+3780 189 raise ValueError(f"second must be in 0..59, not {second}")
+3784 190 if not 0 <= microsecond <= 999999:
+3786 191 raise ValueError(f"microsecond must be in 0..999999, not {microsecond}")
+3791 192 if fold != 0 and fold != 1:
+3793 193 raise ValueError(f"fold must be either 0 or 1, not {fold}")
+3804 196 def _divide_and_round(a: int, b: int) -> int:
+3807 202 q, r = divmod(a, b)
+3809 203 r *= 2
+3810 204 greater_than_half = r > b if b > 0 else r < b
+3811 205 if greater_than_half or r == b and q % 2 == 1:
+3812 206 q += 1
+3814 207 return q
+3819 210 def _ratio(x: float) -> tuple[int, int]:
+3822 212 if _math.isinf(x):
+3824 213 raise OverflowError("cannot convert Infinity to integer ratio")
+3827 214 if _math.isnan(x):
+3829 215 raise ValueError("cannot convert NaN to integer ratio")
+3832 216 m, e = _math.frexp(x)
+3834 217 for i in range(300):
+3837 218 if m == _math.floor(m):
+3841 219 break
+3843 220 m *= 2.0
+3844 221 e -= 1
+3846 222 n = int(m)
+3848 223 if e > 0:
+3850 224 return n * 2 ** e, 1
+3855 225 return n, 2 ** -e
+3862 228 def _check_span(us: float) -> None:
+3865 230 if not -9.2e18 < us < 9.2e18:
+3867 231 raise OverflowError("a timedelta of more than 2**63 microseconds does not fit (an int has 64 bits)")
+3874 234 def _scaled(n: int, x: float) -> int:
+3881 236 if not _FIXED or not _math.isfinite(x):
+3882 237 a, b = _ratio(x)
+3887 238 return _divide_and_round(n * a, b)
+3892 240 _check_span(float(n) * x)
+3896 241 m, e = _math.frexp(_math.fabs(x))
+3900 242 f, g = u64(int(m * 9007199254740992.0)), u64(abs(n))
+3906 243 e -= 53
+3908 244 low = f * g
+3910 245 if e >= 0:
+3911 246 q = low << e if low != 0 else u64(0)
+3913 247 elif e <= -128:
+3914 248 q = u64(0)
+3916 250 f0, f1, g0, g1 = f & 0xFFFFFFFF, f >> 32, g & 0xFFFFFFFF, g >> 32
+3922 251 middle = f1 * g0 + ((f0 * g0) >> 32)
+3924 252 high = f1 * g1 + (middle >> 32) + (((middle & 0xFFFFFFFF) + f0 * g1) >> 32)
+3926 253 k = -e
+3928 254 if k > 64:  # (of what falls off below, only whether there is any)
+3929 255 sticky = u64(1) if low != 0 else u64(0)
+3932 256 q, rest = high >> (k - 64), (high << (128 - k)) | sticky
+3936 257 elif k == 64:
+3938 258 q, rest = high, low
+3944 260 q, rest = (high << (64 - k)) | (low >> k), low << (64 - k)
+3949 261 half = u64(1) << 63
+3951 262 if rest > half or (rest == half and (q & 1) == 1):
+3953 263 q += 1
+3956 264 return -int(q) if (n < 0) != (x < 0.0) else int(q)
+3961 267 def _class_name(name: str) -> str:
+3965 269 if name in ("date", "datetime", "time", "timedelta", "timezone"):
+3966 270 return f"datetime.{name}"
+3968 271 return name
+3972 276 def _pad(text: str, width: int, pad: str) -> str:
+3975 277 if len(text) >= width:
+3976 278 return text
+3983 279 fill = pad * (width - len(text))
+3988 280 if pad == "0" and text.startswith("-"):
+3989 281 return "-" + fill + text[1:]
+3992 282 return fill + text
+3998 285 def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str:
+4009 288 if flag == "-":
+4011 289 return _pad(str(value), width, " ")
+4018 290 if flag == "_":
+4019 291 fill = " "
+4020 292 elif flag == "0":
+4021 293 fill = "0"
+4025 294 return _pad(str(value), width if width > digits else digits, fill)
+4035 297 def _text(value: str, flag: str, width: int) -> str:
+4042 298 if flag == "0":
+4044 299 return _pad(value, width, "0")
+4050 300 return _pad(value, width, " ")
+4059 303 def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
+4065 308 new: list[str] = []
+4066 309 i = 0
+4067 310 n = len(format)
+4084 311 while i < n:
+4085 312 ch = format[i]
+4087 313 i += 1
+4088 314 if ch != "%" or i >= n:
+4089 315 new.append(ch)
+4090 316 continue
+4092 317 ch = format[i]
+4093 318 i += 1
+4094 319 if ch == "f":
+4096 320 new.append(_pad(str(microsecond), 6, "0"))
+4102 321 elif ch == "z":
+4104 322 new.append(_format_offset(offset, ""))
+4107 323 elif ch == ":" and i < n and format[i] == "z":
+4108 324 i += 1
+4110 325 new.append(_format_offset(offset, ":"))
+4113 326 elif ch == "Z":
+4114 327 new.append(zone.replace("%", "%%"))
+4115 328 elif ch == "Y" and year < 1000:
+4117 329 new.append(_pad(str(year), 4, "0"))
+4123 330 elif ch == "G" and year < 1000:
+4125 331 new.append(_pad(str(_iso_week(_ymd2ord(year, month, day), year)[0]), 4, "0"))
+4138 332 elif ch == "C" and year < 1000:
+4140 333 new.append(_pad(str(year // 100), 2, "0"))
+4146 334 elif ch == "F" and year < 1000:
+4148 335 new.append(f"{_pad(str(year), 4, '0')}-{month:02d}-{day:02d}")
+4170 337 new.append("%" + ch)
+4179 338 return _strftime("".join(new), year, month, day, hour, minute, second)
+4188 341 def _iso_week(ordinal: int, year: int) -> tuple[int, int]:
+4192 343 week = (ordinal - _isoweek1monday(year)) // 7
+4196 344 if week < 0:
+4197 345 year -= 1
+4199 346 week = (ordinal - _isoweek1monday(year)) // 7
+4207 347 elif week >= 52 and ordinal >= _isoweek1monday(year + 1):
+4211 348 year += 1
+4212 349 week = 0
+4216 350 return year, week + 1
+4221 353 def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
+4240 356 ordinal = _ymd2ord(year, month, day)
+4244 357 weekday = (ordinal + 6) % 7  # Monday == 0
+4245 358 yday = ordinal - _days_before_year(year)  # 1-based
+4247 359 hour12 = (hour + 11) % 12 + 1
+4248 360 iso_year, week = _iso_week(ordinal, year)
+4252 361 out: list[str] = []
+4254 362 i = 0
+4255 363 n = len(format)
+4256 364 while i < n:
+4259 365 ch = format[i]
+4261 366 i += 1
+4262 367 if ch != "%":
+4263 368 out.append(ch)
+4264 369 continue
+4266 370 start = i - 1
+4267 371 if i >= n:
+4268 372 out.append("%")
+4269 373 break
+4271 375 flag = ""
+4273 376 upper = False
+4274 377 while i < n and format[i] in "-_0^#":
+4277 378 if format[i] == "^":
+4278 379 upper = True
+4279 380 elif format[i] != "#":
+4280 381 flag = format[i]
+4282 382 i += 1
+4284 383 width = 0
+4286 384 while i < n and format[i] in "0123456789" and width < 1000000:
+4291 385 width = width * 10 + ord(format[i]) - ord("0")
+4297 386 i += 1
+4299 387 modifier = ""
+4301 388 if i < n and format[i] in "EO":
+4302 389 modifier = format[i]
+4303 390 i += 1
+4305 391 if i >= n:
+4307 392 out.append(_text(format[start:], flag, width))
+4311 393 break
+4313 394 ch = format[i]
+4314 395 i += 1
+4315 396 done = len(out)
+4316 397 if modifier == "E" and ch not in "cCnpPrRstTuxXyYzZ%" or (
+4319 399 out.append(_text(format[start:i], flag, width))
+4322 400 elif ch == "Y":
+4324 401 out.append(_number(year, 1, "0", flag, width))
+4327 402 elif ch == "m":
+4329 403 out.append(_number(month, 2, "0", flag, width))
+4332 404 elif ch == "d":
+4334 405 out.append(_number(day, 2, "0", flag, width))
+4337 406 elif ch == "H":
+4339 407 out.append(_number(hour, 2, "0", flag, width))
+4342 408 elif ch == "M":
+4344 409 out.append(_number(minute, 2, "0", flag, width))
+4347 410 elif ch == "S":
+4349 411 out.append(_number(second, 2, "0", flag, width))
+4352 412 elif ch == "y":
+4354 413 out.append(_number(year % 100, 2, "0", flag, width))
+4357 414 elif ch == "C":
+4359 415 out.append(_number(year // 100, 1, "0", flag, width))
+4363 416 elif ch == "j":
+4365 417 out.append(_number(yday, 3, "0", flag, width))
+4368 418 elif ch == "e":
+4370 419 out.append(_number(day, 2, " ", flag, width))
+4373 420 elif ch == "k":
+4375 421 out.append(_number(hour, 2, " ", flag, width))
+4378 422 elif ch == "I":
+4380 423 out.append(_number(hour12, 2, "0", flag, width))
+4384 424 elif ch == "l":
+4386 425 out.append(_number(hour12, 2, " ", flag, width))
+4390 426 elif ch == "U":
+4392 427 out.append(_number((yday + 6 - (weekday + 1) % 7) // 7, 2, "0", flag, width))
+4396 428 elif ch == "W":
+4398 429 out.append(_number((yday + 6 - weekday) // 7, 2, "0", flag, width))
+4402 430 elif ch == "V":
+4404 431 out.append(_number(week, 2, "0", flag, width))
+4407 432 elif ch == "G":
+4409 433 out.append(_number(iso_year, 1, "0", flag, width))
+4412 434 elif ch == "g":
+4414 435 out.append(_number(iso_year % 100, 2, "0", flag, width))
+4418 436 elif ch == "u":
+4420 437 out.append(_number(weekday + 1, 1, "0", flag, width))
+4424 438 elif ch == "w":
+4426 439 out.append(_number((weekday + 1) % 7, 1, "0", flag, width))
+4430 440 elif ch == "s":
+4431 441 naive = (ordinal - _EPOCH_ORDINAL) * _DAY_SECONDS + hour * 3600 + minute * 60 + second
+4434 442 out.append(_number(_mktime(naive, 0), 1, " ", flag, width))
+4439 443 elif ch == "a":
+4441 444 out.append(_text(_DAYNAMES[weekday + 1], flag, width))
+4446 445 elif ch == "A":
+4448 446 out.append(_text(_FULL_DAYNAMES[weekday + 1], flag, width))
+4453 447 elif ch == "b" or ch == "h":
+4455 448 out.append(_text(_MONTHNAMES[month], flag, width))
+4460 449 elif ch == "B":
+4462 450 out.append(_text(_FULL_MONTHNAMES[month], flag, width))
+4467 451 elif ch == "p":
+4469 452 out.append(_text("AM" if hour < 12 else "PM", flag, width))
+4473 453 elif ch == "P":
+4475 454 out.append(_text("am" if hour < 12 else "pm", flag, width))
+4479 455 upper = False
+4480 456 elif ch == "n":
+4482 457 out.append(_text("\n", flag, width))
+4485 458 elif ch == "t":
+4487 459 out.append(_text("\t", flag, width))
+4490 460 elif ch == "%":
+4492 461 out.append(_text("%", flag, width))
+4495 462 elif ch == "z":
+4496 464 out.append("")
+4497 465 elif ch == "Z":
+4499 466 out.append(_text("", "" if flag == "-" else flag, 0 if flag == "-" else width))
+4503 467 elif ch == "F":
+4505 469 text = _pad(str(year), width - 6, "0" if flag == "0" else " ")
+4515 470 out.append(f"{text}-{month:02d}-{day:02d}")
+4531 472 composite = ""
+4533 473 if ch == "D" or ch == "x":
+4534 474 composite = "%m/%d/%y"
+4535 475 elif ch == "T" or ch == "X":
+4536 476 composite = "%H:%M:%S"
+4537 477 elif ch == "R":
+4538 478 composite = "%H:%M"
+4539 479 elif ch == "r":
+4540 480 composite = "%I:%M:%S %p"
+4541 481 elif ch == "c":
+4542 483 composite = "%a %b %e %H:%M:%S %-Y"
+4544 484 if composite:
+4547 485 out.append(_text(_strftime(composite, year, month, day, hour, minute, second),
+4555 488 out.append(_text(format[start:i], flag, width))
+4565 489 if upper:
+4568 490 for k in range(done, len(out)):
+4591 491 out[k] = out[k].upper()
+4596 490 for k in range(done, len(out)):
+4600 491 out[k] = out[k].upper()
+4613 492 return "".join(out)
+4617 495 def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
+4629 496 if timespec == "auto":
+4630 498 timespec = "microseconds" if us else "seconds"
+4633 499 if timespec == "hours":
+4635 500 return f"{hh:02d}"
+4640 501 if timespec == "minutes":
+4642 502 return f"{hh:02d}:{mm:02d}"
+4651 503 if timespec == "seconds":
+4653 504 return f"{hh:02d}:{mm:02d}:{ss:02d}"
+4666 505 if timespec == "milliseconds":
+4668 506 return f"{hh:02d}:{mm:02d}:{ss:02d}.{us // 1000:03d}"
+4685 507 if timespec == "microseconds":
+4687 508 return f"{hh:02d}:{mm:02d}:{ss:02d}.{us:06d}"
+4709 509 raise ValueError("Unknown timespec value")
+4714 512 def _format_offset(off: timedelta | None, sep: str) -> str:
+4718 513 if off is None:
+4719 514 return ""
+4721 515 us = off._to_microseconds()
+4722 516 sign = "+"
+4723 517 if us < 0:
+4724 518 sign = "-"
+4725 519 us = -us
+4734 520 hh, us = divmod(us, 3600 * _US)
+4741 521 mm, us = divmod(us, 60 * _US)
+4748 522 ss, us = divmod(us, _US)
+4754 523 s = f"{sign}{hh:02d}{sep}{mm:02d}"
+4770 524 if ss or us:
+4772 525 s += f"{sep}{ss:02d}"
+4782 526 if us:
+4784 527 s += f".{us:06d}"
+4794 528 return s
+4798 533 def _is_ascii_digit(c: str) -> bool:
+4800 534 return c != "" and c in "0123456789"
+4805 537 def _digits(s: str, pos: int, count: int) -> int:
+4808 539 if pos + count > len(s):
+4810 540 raise ValueError("Invalid isoformat string")
+4813 541 value = 0
+4814 542 for i in range(pos, pos + count):
+4821 543 c = s[i]
+4824 544 if c not in "0123456789":
+4826 545 raise ValueError("Invalid isoformat string")
+4830 546 value = value * 10 + ord(c) - ord("0")
+4838 547 return value
+4842 550 def _find_isoformat_datetime_separator(dtstr: str) -> int:
+4845 552 len_dtstr = len(dtstr)
+4846 553 if len_dtstr == 7:
+4847 554 return 7
+4863 555 if dtstr[4] == "-":
+4877 556 if dtstr[5] == "W":
+4880 557 if len_dtstr < 8:
+4882 558 raise ValueError("Invalid isoformat string")
+4885 559 if len_dtstr > 8 and dtstr[8] == "-":
+4886 560 if len_dtstr == 9:
+4888 561 raise ValueError("Invalid isoformat string")
+4891 562 if len_dtstr > 10 and _is_ascii_digit(dtstr[10]):
+4892 563 return 8
+4894 564 return 10
+4896 566 return 8
+4898 568 return 10
+4900 569 if dtstr[4] == "W":
+4901 571 idx = 7
+4902 572 while idx < len_dtstr:
+4903 573 if not _is_ascii_digit(dtstr[idx]):
+4904 574 break
+4906 575 idx += 1
+4908 576 if idx < 9:
+4909 577 return idx
+4911 578 if idx % 2 == 0:
+4912 579 return 7
+4914 580 return 8
+4916 582 return 8
+4920 585 def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
+4926 586 if len(dtstr) != 7 and len(dtstr) != 8 and len(dtstr) != 10:
+4928 587 raise ValueError("Invalid isoformat string")
+4931 588 year = _digits(dtstr, 0, 4)
+4934 589 has_sep = dtstr[4] == "-"
+4935 590 pos = 5 if has_sep else 4
+4936 591 if dtstr[pos:pos + 1] == "W":
+4937 593 pos += 1
+4938 594 weekno = _digits(dtstr, pos, 2)
+4941 595 pos += 2
+4942 596 dayno = 1
+4944 597 if len(dtstr) > pos:
+4945 598 if (dtstr[pos:pos + 1] == "-") != has_sep:
+4947 599 raise ValueError("Invalid isoformat string")
+4950 600 pos += 1 if has_sep else 0
+4951 601 dayno = _digits(dtstr, pos, 1)
+4955 602 y, m, d = _isoweek_to_gregorian(year, weekno, dayno)
+4959 603 return y, m, d
+4961 604 month = _digits(dtstr, pos, 2)
+4964 605 pos += 2
+4965 606 if (dtstr[pos:pos + 1] == "-") != has_sep:
+4967 607 raise ValueError("Invalid isoformat string")
+4970 608 pos += 1 if has_sep else 0
+4971 610 day = _digits(dtstr, pos, 2)
+4973 611 return year, month, day
+4979 614 def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
+4982 617 len_str = len(tstr)
+4983 618 comps = [0, 0, 0, 0]
+4984 619 pos = 0
+4985 620 has_sep = False
+4989 621 for comp in range(0, 3):
+4991 622 comps[comp] = _digits(tstr, pos, 2)
+4994 623 pos += 2
+4995 624 if comp == 0:
+4996 625 has_sep = tstr[pos:pos + 1] == ":"
+4998 626 if pos >= len_str:
+4999 627 return comps, False
+5001 628 c = tstr[pos]
+5003 629 pos += 1
+5004 630 if pos >= len_str:
+5005 631 return comps, True
+5007 632 if has_sep and c == ":" and comp < 2:
+5008 633 continue
+5010 634 if c == "." or c == ",":
+5011 635 if comp < 2:
+5013 636 raise ValueError("Invalid isoformat string")
+5016 637 break
+5019 638 if has_sep:
+5021 639 raise ValueError("Invalid isoformat string")
+5024 640 pos -= 1
+5026 641 count = min(len_str - pos, 6)
+5027 642 value = _digits(tstr, pos, count)
+5030 643 pos += count
+5031 644 for k in range(count, 6):
+5032 645 value *= 10
+5034 646 comps[3] = value
+5037 647 while pos < len_str and tstr[pos] in "0123456789":
+5046 648 pos += 1
+5048 649 return comps, pos < len_str
+5053 652 def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo | None, bool]:
+5058 654 len_str = len(tstr)
+5063 655 if len_str < 2:
+5065 656 raise ValueError("Invalid isoformat string")
+5068 657 tz_pos = tstr.find("-") + 1
+5069 658 if tz_pos == 0:
+5070 659 tz_pos = tstr.find("+") + 1
+5072 660 if tz_pos == 0:
+5073 661 tz_pos = tstr.find("Z") + 1
+5075 662 timestr = tstr[:tz_pos - 1] if tz_pos > 0 else tstr
+5076 663 comps, leftover = _parse_hh_mm_ss_ff(timestr)
+5080 664 if leftover and tz_pos == 0:
+5082 665 raise ValueError("Invalid isoformat string")
+5086 666 hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
+5100 667 next_day = False
+5101 668 if hour == 24:
+5102 669 if minute == 0 and second == 0 and microsecond == 0:
+5103 670 hour = 0
+5105 671 next_day = True
+5108 672 bad_hour = alone and hour == 24
+5109 673 tzi: tzinfo | None = None
+5111 674 if tz_pos == len_str and tstr[-1] == "Z":
+5112 675 if bad_hour:
+5114 676 raise ValueError(_HOUR_24)
+5117 677 tzi = timezone.utc
+5118 678 elif tz_pos > 0:
+5119 679 tzstr = tstr[tz_pos:]
+5123 680 if len(tzstr) == 0 or len(tzstr) == 1 or len(tzstr) == 3 or tstr[tz_pos - 1] == "Z":
+5137 681 raise ValueError("Invalid isoformat string")
+5141 682 offs, leftover = _parse_hh_mm_ss_ff(tzstr)
+5148 683 if leftover:
+5150 684 raise ValueError("Invalid isoformat string")
+5154 685 th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
+5169 686 if bad_hour:
+5171 687 raise ValueError(_HOUR_24)
+5174 689 if th == 0 and tm == 0 and ts == 0:
+5175 690 tzi = timezone.utc
+5178 692 sign = -1 if tstr[tz_pos - 1] == "-" else 1
+5179 693 total = sign * ((th * 3600 + tm * 60 + ts) * _US + tus)
+5183 694 tzi = timezone(timedelta(microseconds=total))
+5205 695 if bad_hour:
+5207 696 raise ValueError(_HOUR_24)
+5210 697 return hour, minute, second, microsecond, tzi, next_day
+5214 700 def _check_finite(x: float) -> None:
+5217 701 if _math.isnan(x):
+5219 702 raise ValueError("cannot convert float NaN to integer")
+5222 703 if _math.isinf(x):
+5224 704 raise OverflowError("cannot convert float infinity to integer")
+5230 1093 def _floor_seconds(timestamp: int | float) -> int:
+5233 1094 if isinstance(timestamp, float):
+5234 1095 if _math.isnan(timestamp):
+5236 1096 raise ValueError("Invalid value NaN (not a number)")
+5239 1097 if not -1e17 < timestamp < 1e17:
+5241 1098 raise OverflowError("timestamp out of range for platform time_t")
+5245 1099 return _math.floor(timestamp)
+5249 1100 if not -100000000000000000 < timestamp < 100000000000000000:
+5251 1101 raise OverflowError("timestamp out of range for platform time_t")
+5254 1102 return timestamp
+5258 1105 def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
+5261 1106 if offset is None:
+5262 1107 return None
+5264 1108 us = offset._to_microseconds()
+5265 1109 if not -_DAY_SECONDS * _US < us < _DAY_SECONDS * _US:
+5268 1110 raise ValueError("offset must be a timedelta strictly between "
+5273 1112 return offset
+5278 1429 def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
+5282 1431 if new is None:
+5283 1432 return None
+5285 1433 if isinstance(new, tzinfo):
+5286 1434 return new
+5288 1435 if not new:
+5290 1436 raise TypeError("tzinfo argument must be None or of a tzinfo subclass, not type 'bool'")
+5293 1437 return old
+5297 1440 def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
+5299 1441 if a is None or b is None:
+5300 1442 return a is None and b is None
+5302 1443 return a == b
+5307 1919 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
+5317 1921 days, rem = divmod(t, _DAY_SECONDS)
+5321 1922 ordinal = days + _EPOCH_ORDINAL
+5322 1923 _check_ordinal(ordinal)
+5324 1924 y, m, d = _ord2ymd(ordinal)
+5329 1925 hh, rem = divmod(rem, 3600)
+5335 1926 mm, ss = divmod(rem, 60)
+5340 1927 return datetime(y, m, d, hh, mm, ss, us, tz, fold=fold)
+5348 1930 def _mktime(t: int, fold: int) -> int:
+5351 1932 max_fold_seconds = 24 * 3600
+5352 1934 a = _local_offset(t)
+5354 1935 u1 = t - a
+5356 1936 t1 = u1 + _local_offset(u1)
+5359 1937 b = 0
+5361 1938 if t1 == t:
+5362 1942 u2 = u1 + (max_fold_seconds if fold else -max_fold_seconds)
+5364 1943 b = _local_offset(u2)
+5366 1944 if a == b:
+5367 1945 return u1
+5370 1947 b = t1 - u1
+5372 1948 u2 = t - b
+5374 1949 t2 = u2 + _local_offset(u2)
+5377 1950 if t2 == t:
+5378 1951 return u2
+5380 1952 if t1 == t:
+5381 1953 return u1
+5383 1957 return min(u1, u2) if fold else max(u1, u2)
+5392 39 import math as _math
+5397 55 _FIXED: Final[bool] = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+5401 56 _MAX_DAYS: Final[int] = 106481480 if _FIXED else 999999999
+5402 60 _DAYS_IN_MONTH: Final = [-1, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+5420 61 _DAYS_BEFORE_MONTH: Final = [-1, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+5438 63 _MONTHNAMES: Final = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+5456 65 _DAYNAMES: Final = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+5469 66 _FULL_MONTHNAMES: Final = ["", "January", "February", "March", "April", "May", "June", "July",
+5487 68 _FULL_DAYNAMES: Final = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+5501 720 min: ClassVar[timedelta] = timedelta(-_MAX_DAYS)
+5521 721 max: ClassVar[timedelta] = timedelta(days=_MAX_DAYS, hours=23, minutes=59, seconds=59,
+5540 723 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+5559 913 min: ClassVar[date] = date(1, 1, 1)
+5564 914 max: ClassVar[date] = date(9999, 12, 31)
+5569 915 resolution: ClassVar[timedelta] = timedelta(days=1)
+5588 1157 utc: ClassVar[timezone] = timezone(timedelta(0))
+5611 1161 min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
+5634 1162 max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
+5656 1220 UTC: timezone = timezone.utc
+5658 1232 min: ClassVar[time] = time(0, 0, 0)
+5664 1233 max: ClassVar[time] = time(23, 59, 59, 999999)
+5670 1234 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+5689 1459 min: ClassVar[datetime] = datetime(1, 1, 1)
+5695 1460 max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
+5701 1461 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+5722 39 import math as _math
 file traceback.cppm ../../stdlib/traceback.py
-97 78 class FrameSummary:
-g 259
-260 78 class FrameSummary:
-g 268
-269 78 class FrameSummary:
-g 273
-274 78 class FrameSummary:
+92 78 class FrameSummary:
+g 247
+g 248
+g 249
+250 78 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
-72 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
-76 104 self.filename = filename
-77 105 self.lineno = lineno
-78 106 self.name = name
-79 109 text: str | None = None
-81 110 if line is not None:
-83 111 text = line.split("\n", 1)[0].strip()
-85 112 elif lineno is not None:
-86 113 text = ""
-88 114 self.line = text
-94 116 def __eq__(self, other: object) -> bool:
-96 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-101 123 def __repr__(self) -> str:
-107 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-118 49 def _tb_name(tb: TracebackType, /) -> str:
-125 55 def _tb_filename(tb: TracebackType, /) -> str:
-132 61 def _tb_source(tb: TracebackType, /) -> str:
-139 67 def _type_name(exc: BaseException, /) -> str:
-146 73 def _safe_str(exc: BaseException, /) -> str:
-168 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-172 143 frames: list[FrameSummary] = []
-175 144 while tb is not None:
-178 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-185 146 tb = tb.tb_next
-188 147 if limit is not None:
-189 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-193 149 return frames
-202 152 def _format_frame(frame: FrameSummary) -> str:
-207 154 row = f'  File "{frame.filename}", line {frame.lineno}, in {frame.name}\n'
-212 155 line = frame.line
-213 156 if line is not None and line.strip() != "":
-214 157 row += f"    {line.strip()}\n"
-217 158 return row
-221 161 def _repeated(count: int) -> str:
-225 162 count -= _RECURSIVE_CUTOFF
-227 163 return f"  [Previous line repeated {count} more time{'s' if count > 1 else ''}]\n"
-236 166 def _format_frames(frames: list[FrameSummary]) -> list[str]:
-240 169 result: list[str] = []
-241 170 last: FrameSummary | None = None
-242 171 count = 0
-243 172 for frame in frames:
-244 173 if last is None or last.filename != frame.filename or last.lineno != frame.lineno or last.name != frame.name:
-246 174 if count > _RECURSIVE_CUTOFF:
-248 175 result.append(_repeated(count))
-251 176 last = frame
-252 177 count = 0
-254 178 count += 1
-255 179 if count > _RECURSIVE_CUTOFF:
-256 180 continue
-259 181 result.append(_format_frame(frame))
-263 182 if count > _RECURSIVE_CUTOFF:
-265 183 result.append(_repeated(count))
-268 184 return result
-273 231 def _exception_only(exc: BaseException | None) -> list[str]:
-277 233 if exc is None:
-278 234 return ["NoneType: None\n"]
-282 235 text = _safe_str(exc)
-283 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
-286 237 try:
-288 238 notes = exc.__notes__
-l 287 290
-291 240 notes = []
-l 291 292
-293 241 for note in notes:
-296 242 for part in note.split("\n"):
-298 243 lines.append(part + "\n")
-302 244 return lines
-306 251 def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
-308 252 for s in seen:
-309 253 if s is exc:
-310 254 return True
-313 255 return False
-329 258 def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
-333 270 if exc is None:
-334 271 return ["NoneType: None\n"]
-336 274 seen: list[BaseException] = [exc]
-337 275 links: list[tuple[str, BaseException]] = [("", exc)]
-338 276 e = exc
-342 277 while chain:
-343 278 cause = e.__cause__
-344 279 context = e.__context__
-345 280 if cause is not None and not _seen_in(cause, seen):
-346 281 links.append((_CAUSE, cause))
-347 282 e = cause
-348 283 elif cause is None and context is not None and not e.__suppress_context__ and not _seen_in(context, seen):
-350 284 links.append((_CONTEXT, context))
-351 285 e = context
-353 287 break
-356 288 seen.append(e)
-358 289 out: list[str] = []
-359 290 for k in range(len(links) - 1, -1, -1):
-360 291 exc_k = links[k][1]
-362 292 frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
-367 293 if frames:
-368 294 out.append("Traceback (most recent call last):\n")
-369 295 out.extend(frames)
-373 296 out.extend(_exception_only(exc_k))
-376 297 if k > 0:
-377 298 out.append(links[k][0])   # the sentence between it and the exception it led to
-380 299 return out
-385 302 def format_exc(limit: int | None = None, chain: bool = True) -> str:
-390 304 return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
-396 45 _RECURSIVE_CUTOFF = 3
-400 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-402 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-408 45 _RECURSIVE_CUTOFF = 3
+64 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+69 104 self.filename = filename
+70 105 self.lineno = lineno
+71 106 self.name = name
+72 109 text: str | None = None
+79 110 if line is not None:
+81 111 text = line.split("\n", 1)[0].strip()
+87 112 elif lineno is not None:
+88 113 text = ""
+91 114 self.line = text
+97 116 def __eq__(self, other: object) -> bool:
+99 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+103 123 def __repr__(self) -> str:
+110 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+142 49 def _tb_name(tb: TracebackType, /) -> str:
+149 55 def _tb_filename(tb: TracebackType, /) -> str:
+156 61 def _tb_source(tb: TracebackType, /) -> str:
+163 67 def _type_name(exc: BaseException, /) -> str:
+170 73 def _safe_str(exc: BaseException, /) -> str:
+192 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+196 143 frames: list[FrameSummary] = []
+203 144 while tb is not None:
+205 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+227 146 tb = tb.tb_next
+231 147 if limit is not None:
+232 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
+236 149 return frames
+245 152 def _format_frame(frame: FrameSummary) -> str:
+249 154 row = f'  File "{frame.filename}", line {frame.lineno}, in {frame.name}\n'
+260 155 line = frame.line
+263 156 if line is not None and line.strip() != "":
+265 157 row += f"    {line.strip()}\n"
+272 158 return row
+276 161 def _repeated(count: int) -> str:
+279 162 count -= _RECURSIVE_CUTOFF
+283 163 return f"  [Previous line repeated {count} more time{'s' if count > 1 else ''}]\n"
+295 166 def _format_frames(frames: list[FrameSummary]) -> list[str]:
+298 169 result: list[str] = []
+299 170 last: FrameSummary | None = None
+300 171 count = 0
+306 172 for frame in frames:
+308 173 if last is None or last.filename != frame.filename or last.lineno != frame.lineno or last.name != frame.name:
+309 174 if count > _RECURSIVE_CUTOFF:
+311 175 result.append(_repeated(count))
+315 176 last = frame
+316 177 count = 0
+318 178 count += 1
+319 179 if count > _RECURSIVE_CUTOFF:
+320 180 continue
+323 181 result.append(_format_frame(frame))
+329 182 if count > _RECURSIVE_CUTOFF:
+331 183 result.append(_repeated(count))
+335 184 return result
+340 231 def _exception_only(exc: BaseException | None) -> list[str]:
+343 233 if exc is None:
+344 234 return ["NoneType: None\n"]
+350 235 text = _safe_str(exc)
+353 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
+362 237 try:
+366 238 notes = exc.__notes__
+l 363 370
+372 240 notes = []
+l 371 373
+375 237 try:
+376 241 for note in notes:
+380 242 for part in note.split("\n"):
+385 243 lines.append(part + "\n")
+389 244 return lines
+393 251 def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
+395 252 for s in seen:
+396 253 if s is exc:
+397 254 return True
+400 255 return False
+415 258 def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
+420 270 if exc is None:
+421 271 return ["NoneType: None\n"]
+423 274 seen: list[BaseException] = [exc]
+424 275 links: list[tuple[str, BaseException]] = [("", exc)]
+426 276 e = exc
+437 277 while chain:
+438 278 cause = e.__cause__
+441 279 context = e.__context__
+444 280 if cause is not None and not _seen_in(cause, seen):
+445 281 links.append((_CAUSE, cause))
+447 282 e = cause
+448 283 elif cause is None and context is not None and not e.__suppress_context__ and not _seen_in(context, seen):
+451 284 links.append((_CONTEXT, context))
+453 285 e = context
+456 287 break
+460 288 seen.append(e)
+462 289 out: list[str] = []
+464 290 for k in range(len(links) - 1, -1, -1):
+465 291 exc_k = links[k][1]
+468 292 frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
+476 293 if frames:
+477 294 out.append("Traceback (most recent call last):\n")
+478 295 out.extend(frames)
+484 296 out.extend(_exception_only(exc_k))
+488 297 if k > 0:
+489 298 out.append(links[k][0])   # the sentence between it and the exception it led to
+492 299 return out
+497 302 def format_exc(limit: int | None = None, chain: bool = True) -> str:
+503 304 return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
+513 45 _RECURSIVE_CUTOFF = 3
+516 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+517 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+521 45 _RECURSIVE_CUTOFF = 3
 file logging.cppm ../../stdlib/logging/__init__.py
-60 71 class LogRecord:
-85 100 class Formatter:
-106 142 class Handler:
-132 172 class StreamHandler(Handler):
-146 190 class NullHandler(Handler):
-161 203 class Logger:
-g 353
-354 203 class Logger:
+51 71 class LogRecord:
+77 100 class Formatter:
+102 142 class Handler:
+128 172 class StreamHandler(Handler):
+142 190 class NullHandler(Handler):
+157 203 class Logger:
+g 357
 g 358
 359 203 class Logger:
-g 389
-390 203 class Logger:
+g 373
+g 374
+g 375
+g 376
+377 203 class Logger:
+g 395
+g 396
+g 397
+g 398
+g 399
 g 400
 401 203 class Logger:
-g 406
-407 203 class Logger:
-g 409
-410 203 class Logger:
-g 447
-448 203 class Logger:
-g 452
-453 203 class Logger:
-g 455
-456 203 class Logger:
-g 458
-459 203 class Logger:
+g 414
+g 415
+416 203 class Logger:
+g 425
+g 426
+427 203 class Logger:
+g 459
+g 460
 g 461
-462 203 class Logger:
+g 462
+g 463
 g 464
-465 203 class Logger:
-g 490
-491 203 class Logger:
-g 495
-496 203 class Logger:
-g 515
-516 203 class Logger:
-g 518
-519 203 class Logger:
-g 575
-576 203 class Logger:
-g 581
-582 203 class Logger:
-g 584
-585 203 class Logger:
-g 587
-588 203 class Logger:
-g 591
-592 203 class Logger:
-g 594
-595 203 class Logger:
-g 597
-598 203 class Logger:
-g 600
-601 203 class Logger:
-g 604
-605 203 class Logger:
-g 608
-609 203 class Logger:
-g 611
-612 203 class Logger:
-g 616
-617 203 class Logger:
-g 621
-622 203 class Logger:
-g 626
-627 203 class Logger:
-g 631
-632 203 class Logger:
-g 636
-637 203 class Logger:
-g 641
-642 203 class Logger:
-g 646
-647 203 class Logger:
-g 651
-652 203 class Logger:
+g 465
+g 466
+g 467
+g 468
+g 469
+g 470
+g 471
+g 472
+g 473
+g 474
+g 475
+g 476
+g 477
+478 203 class Logger:
 file logging.impl.cpp ../../stdlib/logging/__init__.py
-44 74 def __init__(self, name: str, level: int, msg: Any, args: Any, exc_text: str) -> None:
-49 75 self.name = name
-53 76 self.levelno = level
-55 77 self.levelname = getLevelName(level)
-58 78 self.msg = msg
-61 80 if len(args) == 1 and isinstance(args[0], dict) and args[0]:
-71 81 args = args[0]
-76 82 self.args = args
-78 83 now = datetime.datetime.now()
-81 84 self.created = now
-83 85 self.msecs = now.microsecond // 1000
-87 86 self.exc_text = exc_text
-88 87 self.message = ""
-92 89 def getMessage(self) -> str:
-96 90 """Return the message for this LogRecord, the arguments merged in."""
-98 91 msg = str(self.msg)
-102 92 if self.args:
-104 93 msg = msg % self.args
-107 94 return msg
-112 193 def handle(self, record: Any) -> None:
-115 196 def emit(self, record: Any) -> None:
-119 103 def __init__(self, fmt: str | None = None, datefmt: str | None = None, style: str = "%") -> None:
-126 104 if style != "%":
-135 105 raise ValueError("logging: only the % style is supported")
-138 106 self._fmt = "%(message)s" if fmt is None else fmt
-139 107 self.datefmt = datefmt
-141 109 rest = self._fmt.replace("%%", "")
-143 110 parts = rest.split("%(")
-150 111 for part in parts[1:]:
-158 112 field = part.split(")")[0]
-163 113 if field not in _fields:
-167 114 raise ValueError("logging: %(" + field + ") is not supported")
-179 116 def formatTime(self, record: Any, datefmt: str | None = None) -> str:
-190 117 if datefmt is not None and datefmt:
-192 118 return record.created.strftime(datefmt)
-200 119 return "%s,%03d" % (record.created.strftime("%Y-%m-%d %H:%M:%S"), record.msecs)
-213 121 def usesTime(self) -> bool:
-218 122 return "%(asctime)" in self._fmt
-225 124 def format(self, record: Any) -> str:
-237 125 """Format the specified record as text."""
-243 126 record.message = record.getMessage()
-249 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
-256 128 "message": record.message}
-257 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
-259 128 "message": record.message}
-262 129 if self.usesTime():
-265 130 values["asctime"] = self.formatTime(record, self.datefmt)
-275 131 s = self._fmt % values
-280 132 if record.exc_text:
-285 133 if s[-1:] != "\n":
-289 134 s = s + "\n"
-292 135 s = s + record.exc_text
-296 136 return s
-301 145 def __init__(self, level: Any = NOTSET) -> None:
-306 146 self.level = _checkLevel(level)
-308 147 self.formatter: Any = None
-312 149 def setLevel(self, level: Any) -> None:
-317 150 self.level = _checkLevel(level)
-322 152 def setFormatter(self, fmt: Any) -> None:
-324 153 self.formatter = fmt
-328 155 def format(self, record: Any) -> str:
-333 156 fmt = self.formatter if self.formatter is not None else _defaultFormatter
-336 157 return fmt.format(record)
-342 159 def emit(self, record: Any) -> None:
-347 160 raise NotImplementedError("emit must be implemented by Handler subclasses")
-352 162 def handle(self, record: Any) -> None:
-356 163 self.emit(record)
-360 165 def handleError(self, record: Any, error: Exception) -> None:
-368 167 print("--- Logging error ---", file=sys.stderr)
-370 168 print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
-374 169 print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
-384 175 def __init__(self, stream: Any = None) -> None:
-388 176 super().__init__()
-389 177 self.stream = stream
-393 179 def emit(self, record: Any) -> None:
-398 180 try:
-402 181 msg = self.format(record)
-404 182 if self.stream is None:
-405 183 print(msg, file=sys.stderr)
-408 185 self.stream.write(msg + "\n")
-l 401 412
-413 187 self.handleError(record, e)
-l 413 414
-418 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-422 207 self.name = name
-424 208 self.level = _checkLevel(level)
-427 209 self.parent: Any = None
-428 210 self.propagate = True
-429 211 self.handlers: list[Any] = []
-430 212 self.disabled = False
-434 214 def setLevel(self, level: Any) -> None:
-439 215 self.level = _checkLevel(level)
-444 217 def getEffectiveLevel(self) -> int:
-452 218 logger: Any = self
-453 219 while logger is not None:
-456 220 if logger.level:
-460 221 return logger.level
-464 222 logger = logger.parent
-466 223 return NOTSET
-470 225 def isEnabledFor(self, level: int) -> bool:
-476 226 if self.disabled or _disable[0] >= level:
-485 227 return False
-488 228 return level >= self.getEffectiveLevel()
-493 230 def addHandler(self, hdlr: Any) -> None:
-499 231 if hdlr not in self.handlers:
-503 232 self.handlers.append(hdlr)
-508 234 def removeHandler(self, hdlr: Any) -> None:
-516 235 if hdlr in self.handlers:
-520 236 self.handlers.remove(hdlr)
-525 238 def hasHandlers(self) -> bool:
-532 239 c: Any = self
-533 240 while c is not None:
-536 241 if c.handlers:
-539 242 return True
-543 243 if not c.propagate:
-546 244 break
-548 245 c = c.parent
-550 246 return False
-554 248 def getChild(self, suffix: str) -> Any:
-558 249 if self is not root:
-560 250 suffix = self.name + "." + suffix
-565 251 return getLogger(suffix)
-571 253 def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
-575 254 exc_text = ""
-594 255 for key in kwargs:
-609 256 if key == "exc_info":
-615 257 if kwargs[key]:
-619 258 exc_text = traceback.format_exc().rstrip("\n")
-625 259 if exc_text == "NoneType: None":
-627 260 exc_text = ""
-636 261 elif key in ("extra", "stack_info", "stacklevel"):
-648 262 raise NotImplementedError("logging: " + key + "= is not supported")
-656 264 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
-668 265 record = LogRecord(self.name, level, msg, args, exc_text)
-673 266 self.handle(record)
-677 268 def handle(self, record: Any) -> None:
-691 269 if self.disabled:
-700 270 return
-702 271 c: Any = self
-703 272 found = 0
-704 273 while c is not None:
-710 274 for hdlr in c.handlers:
-716 275 found += 1
-719 276 if record.levelno >= hdlr.level:
-723 277 hdlr.handle(record)
-728 278 c = c.parent if c.propagate else None
-743 280 if found == 0 and record.levelno >= WARNING:
-751 281 print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
-772 283 def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-778 285 if self.isEnabledFor(DEBUG):
-780 286 self._log(DEBUG, msg, args, kwargs)
-786 288 def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-792 290 if self.isEnabledFor(INFO):
-794 291 self._log(INFO, msg, args, kwargs)
-800 293 def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-806 295 if self.isEnabledFor(WARNING):
-808 296 self._log(WARNING, msg, args, kwargs)
-813 298 def warn(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-819 299 self.warning(msg, *args, **kwargs)
-829 301 def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-835 303 if self.isEnabledFor(ERROR):
-837 304 self._log(ERROR, msg, args, kwargs)
-843 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-848 308 if "exc_info" not in kwargs:
-849 309 kwargs["exc_info"] = True
-852 310 self.error(msg, *args, **kwargs)
-862 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-868 314 if self.isEnabledFor(CRITICAL):
-870 315 self._log(CRITICAL, msg, args, kwargs)
-875 317 def fatal(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-881 318 self.critical(msg, *args, **kwargs)
-890 320 def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-894 321 if not isinstance(level, int):
-896 322 raise TypeError("level must be an integer")
-900 323 if self.isEnabledFor(level):
-902 324 self._log(level, msg, args, kwargs)
-908 46 def getLevelName(level: Any) -> Any:
-914 48 if level in _names:
-918 49 return _names[level]
-923 50 if level in _levels:
-927 51 return _levels[level]
-931 52 return "Level %s" % level
-937 55 def addLevelName(level: int, levelName: str) -> None:
-941 57 _names[level] = levelName
-942 58 _levels[levelName] = level
-950 61 def _checkLevel(level: Any) -> int:
-954 62 if isinstance(level, int):
-956 63 return level
-959 64 if isinstance(level, str):
-962 65 if level not in _levels:
-966 66 raise ValueError("Unknown level: %r" % level)
-970 67 return _levels[level]
-975 68 raise TypeError("Level not an integer or a valid string: %r" % (level,))
-986 331 def getLogger(name: str | None = None) -> Logger:
-1001 332 """Return a logger with the specified name (the root logger without one)."""
-1009 333 if name is None or name == "" or name == root.name:
-1024 334 return root
-1027 335 if name in _loggers:
-1029 336 return _loggers[name]
-1036 337 logger = Logger(name)
-1040 338 _loggers[name] = logger
-1041 340 logger.parent = root
-1042 341 i = name.rfind(".")
-1049 342 while i > 0:
-1054 343 above = name[:i]
-1071 344 if above in _loggers:
-1074 345 logger.parent = _loggers[above]
-1078 346 break
-1081 347 i = name.rfind(".", 0, i)
-1085 348 prefix = name + "."
-1086 349 for other in _loggers:
-1091 350 child = _loggers[other]
-1098 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
-1113 352 child.parent = logger
-1121 353 return logger
-1127 356 def disable(level: int = CRITICAL) -> None:
-1131 358 _disable[0] = level
-1135 361 def basicConfig(**kwargs: Any) -> None:
-1146 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
-1157 364 if "force" in kwargs and kwargs["force"]:
-1163 365 root.handlers.clear()
-1167 366 for key in kwargs:
-1172 367 if key in ("filename", "filemode", "encoding", "errors"):
-1189 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
-1198 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
-1214 370 raise ValueError("Unrecognised argument(s): " + key)
-1228 371 if root.handlers:
-1232 372 return
-1234 373 if "handlers" in kwargs and "stream" in kwargs:
-1237 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
-1244 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
-1266 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
-1288 377 for h in handlers:
-1296 378 if h.formatter is None:
-1298 379 h.setFormatter(fmt)
-1301 380 root.addHandler(h)
-1304 381 if "level" in kwargs:
-1306 382 root.setLevel(kwargs["level"])
-1317 385 def _ready() -> Any:
-1324 387 if not root.handlers:
-1327 388 basicConfig()
-1329 389 return root
-1337 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
-1343 393 _ready().debug(msg, *args, **kwargs)
-1352 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
-1358 397 _ready().info(msg, *args, **kwargs)
-1367 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
-1373 401 _ready().warning(msg, *args, **kwargs)
-1382 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
-1388 405 _ready().warning(msg, *args, **kwargs)
-1397 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
-1403 409 _ready().error(msg, *args, **kwargs)
-1412 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
-1418 413 _ready().exception(msg, *args, **kwargs)
-1427 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
-1433 417 _ready().critical(msg, *args, **kwargs)
-1442 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-1448 421 _ready().log(level, msg, *args, **kwargs)
-1457 19 import datetime
-1463 21 import traceback
-1464 0 
-1473 29 CRITICAL: int = 50
-1474 30 FATAL: int = 50
-1475 31 ERROR: int = 40
-1476 32 WARNING: int = 30
-1477 33 WARN: int = 30
-1478 34 INFO: int = 20
-1479 35 DEBUG: int = 10
-1480 36 NOTSET: int = 0
-1482 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
-1488 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
-1498 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
-1506 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
-1512 139 _defaultFormatter = Formatter()
-1517 145 def __init__(self, level: Any = NOTSET) -> None:
-1520 200 _disable = [0]
-1522 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-1526 327 root = Logger("root", WARNING)
-1529 328 _loggers: dict[str, Any] = {}
-1531 356 def disable(level: int = CRITICAL) -> None:
-1536 19 import datetime
+37 74 def __init__(self, name: str, level: int, msg: Any, args: Any, exc_text: str) -> None:
+42 75 self.name = name
+56 76 self.levelno = level
+59 77 self.levelname = getLevelName(level)
+64 78 self.msg = msg
+67 80 if len(args) == 1 and isinstance(args[0], dict) and args[0]:
+85 81 args = args[0]
+95 82 self.args = args
+98 83 now = datetime.datetime.now()
+102 84 self.created = now
+104 85 self.msecs = now.microsecond // 1000
+112 86 self.exc_text = exc_text
+115 87 self.message = ""
+119 89 def getMessage(self) -> str:
+122 90 """Return the message for this LogRecord, the arguments merged in."""
+128 91 msg = str(self.msg)
+134 92 if self.args:
+137 93 msg = msg % self.args
+141 94 return msg
+215 193 def handle(self, record: Any) -> None:
+218 196 def emit(self, record: Any) -> None:
+255 103 def __init__(self, fmt: str | None = None, datefmt: str | None = None, style: str = "%") -> None:
+262 104 if style != "%":
+284 105 raise ValueError("logging: only the % style is supported")
+287 106 self._fmt = "%(message)s" if fmt is None else fmt
+290 107 self.datefmt = datefmt
+293 109 rest = self._fmt.replace("%%", "")
+296 110 parts = rest.split("%(")
+305 111 for part in parts[1:]:
+320 112 field = part.split(")")[0]
+329 113 if field not in _fields:
+334 114 raise ValueError("logging: %(" + field + ") is not supported")
+347 111 for part in parts[1:]:
+351 116 def formatTime(self, record: Any, datefmt: str | None = None) -> str:
+365 117 if datefmt is not None and datefmt:
+368 118 return record.created.strftime(datefmt)
+384 119 return "%s,%03d" % (record.created.strftime("%Y-%m-%d %H:%M:%S"), record.msecs)
+410 121 def usesTime(self) -> bool:
+416 122 return "%(asctime)" in self._fmt
+423 124 def format(self, record: Any) -> str:
+434 125 """Format the specified record as text."""
+447 126 record.message = record.getMessage()
+454 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
+471 128 "message": record.message}
+474 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
+475 128 "message": record.message}
+476 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
+479 129 if self.usesTime():
+483 130 values["asctime"] = self.formatTime(record, self.datefmt)
+497 131 s = self._fmt % values
+503 132 if record.exc_text:
+511 133 if s[-1:] != "\n":
+519 134 s = s + "\n"
+524 135 s = s + record.exc_text
+530 136 return s
+536 145 def __init__(self, level: Any = NOTSET) -> None:
+542 146 self.level = _checkLevel(level)
+547 147 self.formatter: Any = None
+551 149 def setLevel(self, level: Any) -> None:
+557 150 self.level = _checkLevel(level)
+565 152 def setFormatter(self, fmt: Any) -> None:
+567 153 self.formatter = fmt
+571 155 def format(self, record: Any) -> str:
+575 156 fmt = self.formatter if self.formatter is not None else _defaultFormatter
+584 157 return fmt.format(record)
+592 159 def emit(self, record: Any) -> None:
+596 160 raise NotImplementedError("emit must be implemented by Handler subclasses")
+601 162 def handle(self, record: Any) -> None:
+606 163 self.emit(record)
+611 165 def handleError(self, record: Any, error: Exception) -> None:
+621 167 print("--- Logging error ---", file=sys.stderr)
+623 168 print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
+633 169 print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
+659 175 def __init__(self, stream: Any = None) -> None:
+665 176 super().__init__()
+667 177 self.stream = stream
+671 179 def emit(self, record: Any) -> None:
+675 180 try:
+685 181 msg = self.format(record)
+688 182 if self.stream is None:
+689 183 print(msg, file=sys.stderr)
+693 185 self.stream.write(msg + "\n")
+l 682 701
+704 187 self.handleError(record, e)
+l 702 706
+707 180 try:
+711 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+718 207 self.name = name
+722 208 self.level = _checkLevel(level)
+728 209 self.parent: Any = None
+729 210 self.propagate = True
+730 211 self.handlers: list[Any] = []
+732 212 self.disabled = False
+736 214 def setLevel(self, level: Any) -> None:
+742 215 self.level = _checkLevel(level)
+750 217 def getEffectiveLevel(self) -> int:
+757 218 logger: Any = self
+759 219 while logger is not None:
+762 220 if logger.level:
+768 221 return logger.level
+774 222 logger = logger.parent
+778 223 return NOTSET
+782 225 def isEnabledFor(self, level: int) -> bool:
+790 226 if self.disabled or _disable[0] >= level:
+805 227 return False
+808 228 return level >= self.getEffectiveLevel()
+814 230 def addHandler(self, hdlr: Any) -> None:
+822 231 if hdlr not in self.handlers:
+826 232 self.handlers.append(hdlr)
+832 234 def removeHandler(self, hdlr: Any) -> None:
+841 235 if hdlr in self.handlers:
+845 236 self.handlers.remove(hdlr)
+851 238 def hasHandlers(self) -> bool:
+858 239 c: Any = self
+860 240 while c is not None:
+863 241 if c.handlers:
+868 242 return True
+872 243 if not c.propagate:
+877 244 break
+879 245 c = c.parent
+882 246 return False
+886 248 def getChild(self, suffix: str) -> Any:
+892 249 if self is not root:
+894 250 suffix = self.name + "." + suffix
+905 251 return getLogger(suffix)
+913 253 def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
+917 254 exc_text = ""
+948 255 for key in kwargs:
+967 256 if key == "exc_info":
+974 257 if kwargs[key]:
+980 258 exc_text = traceback.format_exc().rstrip("\n")
+990 259 if exc_text == "NoneType: None":
+994 260 exc_text = ""
+1003 261 elif key in ("extra", "stack_info", "stacklevel"):
+1018 262 raise NotImplementedError("logging: " + key + "= is not supported")
+1029 264 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
+1047 255 for key in kwargs:
+1049 265 record = LogRecord(self.name, level, msg, args, exc_text)
+1065 266 self.handle(record)
+1070 268 def handle(self, record: Any) -> None:
+1083 269 if self.disabled:
+1100 270 return
+1102 271 c: Any = self
+1104 272 found = 0
+1105 273 while c is not None:
+1112 274 for hdlr in c.handlers:
+1125 275 found += 1
+1130 276 if record.levelno >= hdlr.level:
+1139 277 hdlr.handle(record)
+1146 274 for hdlr in c.handlers:
+1148 278 c = c.parent if c.propagate else None
+1168 280 if found == 0 and record.levelno >= WARNING:
+1180 281 print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
+1213 283 def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+1224 285 if self.isEnabledFor(DEBUG):
+1227 286 self._log(DEBUG, msg, args, kwargs)
+1236 288 def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+1247 290 if self.isEnabledFor(INFO):
+1250 291 self._log(INFO, msg, args, kwargs)
+1259 293 def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+1270 295 if self.isEnabledFor(WARNING):
+1273 296 self._log(WARNING, msg, args, kwargs)
+1281 298 def warn(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+1292 299 self.warning(msg, *args, **kwargs)
+1310 301 def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+1321 303 if self.isEnabledFor(ERROR):
+1324 304 self._log(ERROR, msg, args, kwargs)
+1333 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+1343 308 if "exc_info" not in kwargs:
+1344 309 kwargs["exc_info"] = True
+1347 310 self.error(msg, *args, **kwargs)
+1365 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+1376 314 if self.isEnabledFor(CRITICAL):
+1379 315 self._log(CRITICAL, msg, args, kwargs)
+1387 317 def fatal(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+1398 318 self.critical(msg, *args, **kwargs)
+1415 320 def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+1426 321 if not isinstance(level, int):
+1429 322 raise TypeError("level must be an integer")
+1436 323 if self.isEnabledFor(level):
+1439 324 self._log(level, msg, args, kwargs)
+1448 46 def getLevelName(level: Any) -> Any:
+1455 48 if level in _names:
+1460 49 return _names[level]
+1466 50 if level in _levels:
+1471 51 return _levels[level]
+1476 52 return "Level %s" % level
+1483 55 def addLevelName(level: int, levelName: str) -> None:
+1489 57 _names[level] = levelName
+1494 58 _levels[levelName] = level
+1506 61 def _checkLevel(level: Any) -> int:
+1511 62 if isinstance(level, int):
+1514 63 return level
+1521 64 if isinstance(level, str):
+1525 65 if level not in _levels:
+1530 66 raise ValueError("Unknown level: %r" % level)
+1536 67 return _levels[level]
+1545 68 raise TypeError("Level not an integer or a valid string: %r" % (level,))
+1559 331 def getLogger(name: str | None = None) -> Logger:
+1573 332 """Return a logger with the specified name (the root logger without one)."""
+1587 333 if name is None or name == "" or name == root.name:
+1616 334 return root
+1620 335 if name in _loggers:
+1623 336 return _loggers[name]
+1636 337 logger = Logger(name)
+1643 338 _loggers[name] = logger
+1645 340 logger.parent = root
+1647 341 i = name.rfind(".")
+1655 342 while i > 0:
+1660 343 above = name[:i]
+1667 344 if above in _loggers:
+1673 345 logger.parent = _loggers[above]
+1679 346 break
+1684 347 i = name.rfind(".", 0, i)
+1692 348 prefix = name + "."
+1694 349 for other in _loggers:
+1702 350 child = _loggers[other]
+1709 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
+1735 352 child.parent = logger
+1747 353 return logger
+1755 356 def disable(level: int = CRITICAL) -> None:
+1760 358 _disable[0] = level
+1767 361 def basicConfig(**kwargs: Any) -> None:
+1777 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
+1798 364 if "force" in kwargs and kwargs["force"]:
+1805 365 root.handlers.clear()
+1811 366 for key in kwargs:
+1817 367 if key in ("filename", "filemode", "encoding", "errors"):
+1837 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
+1849 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
+1875 370 raise ValueError("Unrecognised argument(s): " + key)
+1890 371 if root.handlers:
+1896 372 return
+1898 373 if "handlers" in kwargs and "stream" in kwargs:
+1900 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
+1904 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
+1932 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
+1966 377 for h in handlers:
+1987 378 if h.formatter is None:
+1991 379 h.setFormatter(fmt)
+1995 380 root.addHandler(h)
+2003 377 for h in handlers:
+2004 381 if "level" in kwargs:
+2006 382 root.setLevel(kwargs["level"])
+2018 385 def _ready() -> Any:
+2024 387 if not root.handlers:
+2029 388 basicConfig()
+2032 389 return root
+2040 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
+2050 393 _ready().debug(msg, *args, **kwargs)
+2068 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
+2078 397 _ready().info(msg, *args, **kwargs)
+2096 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
+2106 401 _ready().warning(msg, *args, **kwargs)
+2124 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
+2134 405 _ready().warning(msg, *args, **kwargs)
+2152 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
+2162 409 _ready().error(msg, *args, **kwargs)
+2180 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
+2190 413 _ready().exception(msg, *args, **kwargs)
+2208 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
+2218 417 _ready().critical(msg, *args, **kwargs)
+2236 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+2247 421 _ready().log(level, msg, *args, **kwargs)
+2266 19 import datetime
+2272 21 import traceback
+2273 0 
+2281 29 CRITICAL: int = 50
+2282 30 FATAL: int = 50
+2283 31 ERROR: int = 40
+2284 32 WARNING: int = 30
+2285 33 WARN: int = 30
+2286 34 INFO: int = 20
+2287 35 DEBUG: int = 10
+2288 36 NOTSET: int = 0
+2289 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
+2292 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
+2300 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
+2306 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
+2312 139 _defaultFormatter = Formatter()
+2322 145 def __init__(self, level: Any = NOTSET) -> None:
+2323 200 _disable = [0]
+2324 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+2326 327 root = Logger("root", WARNING)
+2333 328 _loggers: dict[str, Any] = {}
+2335 356 def disable(level: int = CRITICAL) -> None:
+2339 19 import datetime
 file std_logging.cppm std_logging.py
-26 5 class Out:
-40 14 class Point:
-g 94
-95 14 class Point:
+19 5 class Out:
+33 14 class Point:
+g 85
+g 86
+87 14 class Point:
+g 97
 g 98
 99 14 class Point:
-g 117
-118 14 class Point:
-g 121
-122 14 class Point:
 file std_logging.impl.cpp std_logging.py
-25 6 def write(self, s: str) -> int:
-29 7 print("out:", s, end="")
-30 8 return len(s)
-f 26 31 6 write
-34 10 def flush(self) -> None:
-37 15 def __init__(self, x: int) -> None:
-39 16 self.x = x
-43 18 def __str__(self) -> str:
-49 19 return f"Point({self.x})"
-f 44 51 18 __str__
-54 28 def use(n: int, name: str) -> None:
-58 29 log.debug("not shown %s", n)
-60 30 log.info("n=%s name=%r pi=%.3f", n, name, 3.14159)
-63 31 log.warning("point %s and %d%%", Point(n), 50)
-66 32 log.error("%(a)s-%(b)s", {"a": n, "b": name})
-69 33 log.critical("no args 100%")
-71 34 log.log(25, "custom level %s", None)
-73 35 logging.info("from the module %s", True)
-f 55 75 28 use
-78 71 def through(one: logging.Logger) -> None:
-82 72 one.critical("through a parameter %d", 7)
-f 79 84 71 through
-87 2 import logging
-99 22 log = logging.getLogger("app.db.pool")
-103 23 log.warning("before any handler %s", 1)
-105 24 logging.basicConfig(stream=Out(), format="%(levelname)s|%(name)s|%(levelno)d|%(message)s 100%%", level="INFO")
-108 25 logging.basicConfig(format="ignored")
-111 38 use(3, "x")
-113 39 db = logging.getLogger("app.db")
-118 40 app = logging.getLogger("app")
-122 41 print(log.getEffectiveLevel(), log.isEnabledFor(logging.DEBUG), log.hasHandlers())
-127 42 db.setLevel(logging.ERROR)
-128 43 log.warning("hidden by the parent's level")
-130 44 log.error("shown")
-133 45 own = logging.StreamHandler(Out())
-139 46 own.setFormatter(logging.Formatter("own %(message)s"))
-145 47 own.setLevel("CRITICAL")
-146 48 app.addHandler(own)
-147 49 log.error("root alone")
-149 50 log.critical("both")
-151 51 app.propagate = False
-152 52 log.critical("own alone")
-154 53 app.removeHandler(own)
-155 54 logging.addLevelName(35, "NOTICE")
-156 55 db.setLevel(0)
-157 56 app.propagate = True
-158 57 log.log(35, "a level of its own")
-160 58 for level in [35, 7]:
-166 59 named = logging.getLevelName(level)
-172 60 if isinstance(named, str):
-175 61 print(named)
-182 62 try:
-184 63 raise KeyError("k")
-l 183 185
-186 65 log.error("caught", exc_info=False)
-l 186 188
-189 66 logging.disable(logging.ERROR)
-190 67 log.error("disabled")
-192 68 log.critical("still")
-195 75 through(log)
-f 88 196 1 <module>
-200 2 import logging
+19 6 def write(self, s: str) -> int:
+24 7 print("out:", s, end="")
+26 8 return len(s)
+f 20 27 6 write
+30 10 def flush(self) -> None:
+41 15 def __init__(self, x: int) -> None:
+43 16 self.x = x
+47 18 def __str__(self) -> str:
+56 19 return f"Point({self.x})"
+f 48 61 18 __str__
+78 28 def use(n: int, name: str) -> None:
+86 29 log.debug("not shown %s", n)
+92 30 log.info("n=%s name=%r pi=%.3f", n, name, 3.14159)
+99 31 log.warning("point %s and %d%%", Point(n), 50)
+104 32 log.error("%(a)s-%(b)s", {"a": n, "b": name})
+113 33 log.critical("no args 100%")
+118 34 log.log(25, "custom level %s", None)
+123 35 logging.info("from the module %s", True)
+f 79 128 28 use
+131 71 def through(one: logging.Logger) -> None:
+138 72 one.critical("through a parameter %d", 7)
+f 132 144 71 through
+147 2 import logging
+160 22 log = logging.getLogger("app.db.pool")
+166 23 log.warning("before any handler %s", 1)
+171 24 logging.basicConfig(stream=Out(), format="%(levelname)s|%(name)s|%(levelno)d|%(message)s 100%%", level="INFO")
+175 25 logging.basicConfig(format="ignored")
+179 38 use(3, "x")
+182 39 db = logging.getLogger("app.db")
+189 40 app = logging.getLogger("app")
+196 41 print(log.getEffectiveLevel(), log.isEnabledFor(logging.DEBUG), log.hasHandlers())
+207 42 db.setLevel(logging.ERROR)
+210 43 log.warning("hidden by the parent's level")
+215 44 log.error("shown")
+221 45 own = logging.StreamHandler(Out())
+229 46 own.setFormatter(logging.Formatter("own %(message)s"))
+246 47 own.setLevel("CRITICAL")
+249 48 app.addHandler(own)
+252 49 log.error("root alone")
+257 50 log.critical("both")
+262 51 app.propagate = False
+265 52 log.critical("own alone")
+270 53 app.removeHandler(own)
+273 54 logging.addLevelName(35, "NOTICE")
+275 55 db.setLevel(0)
+278 56 app.propagate = True
+281 57 log.log(35, "a level of its own")
+286 58 for level in [35, 7]:
+296 59 named = logging.getLevelName(level)
+306 60 if isinstance(named, str):
+311 61 print(named)
+322 62 try:
+326 63 raise KeyError("k")
+l 323 328
+331 65 log.error("caught", exc_info=False)
+l 329 337
+338 62 try:
+339 66 logging.disable(logging.ERROR)
+341 67 log.error("disabled")
+346 68 log.critical("still")
+351 75 through(log)
+f 148 353 1 <module>
+356 2 import logging

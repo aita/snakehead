@@ -92,10 +92,10 @@ and sdesc = function
   | j -> bad j
 
 let func = function
-  | `List [ comment; ret; name; params; qual; inits; body; fsrc; prefix; fields ] ->
+  | `List [ comment; ret; name; params; qual; inits; body; fsrc; prefix ] ->
     let member_init = function `List [ n; e ] -> (str n, expr e) | j -> bad j in
     { comment = strs comment; ret = str ret; name = str name; params = strs params; qual = str qual;
-      inits = list member_init inits; body = stmts body; fsrc = opt int fsrc; prefix = str prefix; fields = strs fields }
+      inits = list member_init inits; body = stmts body; fsrc = opt int fsrc; prefix = str prefix }
   | j -> bad j
 
 let member = function
@@ -117,16 +117,16 @@ let rec decl = function
 let file : json -> file = function
   | `List [ header; once; includes; local; name; imports; decls ] ->
     { header = strs header; pragma_once = bool once; includes = strs includes; local_includes = strs local;
-      module_name = opt str name; imports = strs imports; decls = list decl decls; names = [] }
+      module_name = opt str name; imports = strs imports; decls = list decl decls }
   | j -> bad j
 
 let field k = function `Assoc l -> List.assoc k l | j -> bad j
 
-type module_ = { name : string; namespace : string; imports : string list; closure : string list; tree : file; digests : (string * string) list }
+type module_ = { name : string; imports : string list; closure : string list; tree : file; digests : (string * string) list }
 
 let module_ j =
   let digest = function `List [ n; d ] -> (str n, str d) | j -> bad j in
-  { name = str (field "name" j); namespace = str (field "namespace" j); imports = strs (field "imports" j); closure = strs (field "closure" j);
+  { name = str (field "name" j); imports = strs (field "imports" j); closure = strs (field "closure" j);
     tree = file (field "tree" j); digests = list digest (field "digests" j) }
 
 (* A printed file, its records after it. *)
@@ -149,8 +149,6 @@ let files m =
       let h, s = Split.split ~members m.tree ~header_name:(m.name ^ ".hpp") ~imports:(List.map (fun i -> i ^ ".hpp") m.imports)
           ~closure:m.closure in
       let i, c = Split.split_module ~templates:members m.tree in
-      let named = Spelling.give [] (Spelling.module_of ~ns:m.namespace m.tree) in
-      let h, s = named (h, s) and i, c = named (i, c) in
       [ (end_ "h", printed (Emit.file h)); (end_ "s", printed (Emit.file s));
         (end_ "i", printed (Emit.file i)); (end_ "m", printed (Emit.file ~implementation:true c)) ]) [ true; false ]
 

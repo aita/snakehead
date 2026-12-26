@@ -15,41 +15,35 @@ import snakehead;
 
 namespace snk::counter_a {
 
-namespace py = snakehead;
-using py::Int;
-
-constexpr const char* snk_file_ = "counter_a.py";
-
 // counter_a.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    counter_a::count = 0;
-
-    ::snk::counter_b::snk_h_init();  SNK_CHECK(4);
-
-    counter_a::count = 5;
-    counter_a::seen = py::stored_global<Int>(::snk::counter_b::first);
+    static constexpr snakehead::Function fn_{"<module>", "counter_a.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::counter_a::count = 0;
+    ::snk::counter_b::snk_h_init();
+    SNK_CHECK(4);
+    ::snk::counter_a::count = 5;
+    ::snk::counter_a::seen = snakehead::stored_global<snakehead::Int>(::snk::counter_b::first);
 }
 
-// The module's initialisation (counter_a.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (counter_a.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 

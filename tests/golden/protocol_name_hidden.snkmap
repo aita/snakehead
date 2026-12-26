@@ -3,21 +3,21 @@ file protocol_name_hidden.cppm protocol_name_hidden.py
 113 12 class Sq:
 129 21 class Other:
 147 34 def name(n: Named) -> str:
-151 35 return n.Named
-f 148 152 34 name
+152 35 return n.Named
+f 148 153 34 name
 file protocol_name_hidden.impl.cpp protocol_name_hidden.py
-24 13 def __init__(self, n: int) -> None:
-26 14 self.n = n
-27 15 self.Named = "sq"
-31 17 def area(self) -> int:
-33 18 return self.n * self.n
-37 22 def __init__(self) -> None:
-39 23 self.Shape = 4
-43 26 def tot(xs: list[Shape]) -> int:
-48 27 return sum(x.area() for x in xs)
-f 44 54 26 tot
-57 30 def loc(Shape: int) -> int:
-62 31 return tot([Sq(Shape)])
-f 58 66 30 loc
-69 38 print(tot([Sq(2), Sq(3)]), Other().Shape, loc(5), name(Sq(1)))
-f 70 88 1 <module>
+20 13 def __init__(self, n: int) -> None:
+22 14 self.n = n
+23 15 self.Named = "sq"
+27 17 def area(self) -> int:
+29 18 return self.n * self.n
+46 22 def __init__(self) -> None:
+48 23 self.Shape = 4
+64 26 def tot(xs: list[Shape]) -> int:
+70 27 return sum(x.area() for x in xs)
+f 65 80 26 tot
+83 30 def loc(Shape: int) -> int:
+91 31 return tot([Sq(Shape)])
+f 84 98 30 loc
+101 38 print(tot([Sq(2), Sq(3)]), Other().Shape, loc(5), name(Sq(1)))
+f 102 137 1 <module>

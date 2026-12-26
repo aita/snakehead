@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.log: a sink is any function of a record; tee(), to(), capture(), and sinks that raise
-//         or log.
+// snakehead.log: a sink is any function of a record; tee(), to(), capture(), and sinks that raise or log.
 module;
 
 #include <utility>
@@ -17,35 +16,28 @@ export module log_sinks;
 import snakehead;
 import _snakehead_log;
 
-namespace snk::log_sinks {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::fn, py::list, py::str;
-
-}  // namespace snk::log_sinks
-
 export namespace snk::log_sinks {
 
 // L9: class Out:
-struct Out : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Out : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
 
     // L10: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L13: def write(self, s: str, /) -> int:
-    SNK_SMALL Int write(str s);
+    SNK_SMALL snakehead::Int write(snakehead::str s);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L18: class Counter:
-struct Counter : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Counter : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L19: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -53,7 +45,7 @@ struct Counter : Object {
     // L22: def count(self, r: log.Record) -> None:
     SNK_SMALL void count(::snk::_snakehead_log::Record* r);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L27: def shown(r: log.Record) -> None:
@@ -61,25 +53,24 @@ void shown(::snk::_snakehead_log::Record* r);
 
 // L35: ept.append
 struct lambda_closure_0 {
-    list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
+    snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
     void operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnakehead_a0);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L35: kept.append
 struct lambda_closure_1 {
-    fn<void(::snk::_snakehead_log::Record*)> operator()(
-            list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L35: lambda r:
 struct lambda_closure_2 {
     void operator()(::snk::_snakehead_log::Record* r);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L32: def kinds() -> None:
@@ -87,18 +78,17 @@ void kinds();
 
 // L49: ept.append
 struct lambda_closure_3 {
-    list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
+    snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
     void operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnakehead_a0);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L49: kept.append
 struct lambda_closure_4 {
-    fn<void(::snk::_snakehead_log::Record*)> operator()(
-            list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L47: def tees() -> None:
@@ -106,25 +96,24 @@ void tees();
 
 // L71: ept.append
 struct lambda_closure_5 {
-    list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
+    snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
     void operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnakehead_a0);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L71: kept.append
 struct lambda_closure_6 {
-    fn<void(::snk::_snakehead_log::Record*)> operator()(
-            list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L61: def standard() -> None:
 void standard();
 
 // L78: def is_masked(r: log.Record, key: str) -> bool:
-SNK_SMALL bool is_masked(::snk::_snakehead_log::Record* r, str key);
+SNK_SMALL bool is_masked(::snk::_snakehead_log::Record* r, snakehead::str key);
 
 // L83: def blocks() -> None:
 void blocks();
@@ -133,34 +122,34 @@ void blocks();
 struct bad_closure_7 {
     void operator()(::snk::_snakehead_log::Record* r);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L108: def logs(r: log.Record) -> None:
 struct logs_closure_8 {
     void operator()(::snk::_snakehead_log::Record* r);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L116: lambda r:
 struct lambda_closure_9 {
     void operator()(::snk::_snakehead_log::Record* r);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L104: def raising() -> None:
 void raising();
 
 // L123: def later(f: Callable[[], None]) -> None:
-SNK_SMALL void later(fn<void()> f);
+SNK_SMALL void later(snakehead::fn<void()> f);
 
 // L133: lambda:
 struct lambda_closure_10 {
     void operator()();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L127: def main() -> None:
@@ -169,8 +158,7 @@ void main();
 // log_sinks.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_sinks.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (log_sinks.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L127: def main() -> None:

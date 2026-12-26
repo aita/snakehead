@@ -1,9 +1,0 @@
-Canvas.__init__: may raise OverflowError, ValueError, MemoryError; may allocate: line 15 makes an int that has no range (`w` is a parameter of plain int), which may be a big int, which allocates
-Canvas.clear: may raise MemoryError, OverflowError, ValueError; may allocate: line 19 allocates a list
-Canvas.column: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 34 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
-Canvas.rect: may raise IndexError, ValueError; may allocate: line 59 makes an int that has no range (`y0` is a parameter of plain int), which may be a big int, which allocates
-Canvas.blend: may raise IndexError, ValueError, OverflowError; may allocate: line 67 makes an int that has no range (`y` is a parameter of plain int), which may be a big int, which allocates
-Canvas.total: noraise; may allocate: line 75 makes an int that has no range (`s` has no range), which may be a big int, which allocates
-main: may raise OverflowError, ValueError, MemoryError, ZeroDivisionError, IndexError; may allocate: line 80 calls Canvas.__init__, which makes an int that has no range (`w` is a parameter of plain int), which may be a big int, which allocates (line 15)
-$init: may raise OverflowError, ValueError, MemoryError, ZeroDivisionError, IndexError; may allocate: line 93 calls main, which allocates a list (line 81)
-$start: may raise OverflowError, ValueError, MemoryError, ZeroDivisionError, IndexError; may allocate: line 0 calls $init, which calls main, which allocates a list (line 81)

@@ -14,74 +14,69 @@ export module exit_star_args;
 
 import snakehead;
 
-namespace snk::exit_star_args {
-
-namespace py = snakehead;
-using py::BaseException, py::Object, py::str;
-
-}  // namespace snk::exit_star_args
-
 export namespace snk::exit_star_args {
 
 // L7: class Quiet:
-struct Quiet : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Quiet : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
 
     // L8: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L11: def __enter__(self) -> "Quiet":
     SNK_SMALL Quiet* enter_();
 
     // L15: def __exit__(self, *exc: object) -> None:
-    virtual bool exit_(const py::Descriptor*, BaseException*, py::Traceback*);
+    virtual bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                       snakehead::Traceback*);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L19: class Told(Quiet):
 struct Told : Quiet {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L20: def __exit__(self, *exc: object) -> None:
-    SNK_SMALL bool exit_(const py::Descriptor* snk_h_exc_type, BaseException* snk_h_exc_value,
-            py::Traceback* snk_h_exc_tb) override;
+    SNK_SMALL bool exit_(const snakehead::Descriptor* snk_h_exc_type,
+                         snakehead::BaseException* snk_h_exc_value,
+                         snakehead::Traceback* snk_h_exc_tb) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L26: class Swallows:
-struct Swallows : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Swallows : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L27: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
     // L30: def __exit__(self, *args: Any) -> bool:
-    SNK_SMALL bool exit_(BaseException* snk_h_args_value);
+    SNK_SMALL bool exit_(snakehead::BaseException* snk_h_args_value);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L34: class Outer:
-struct Outer : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Outer : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L35: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
     // L38: def done(self, e: BaseException | None) -> bool:
-    SNK_SMALL bool done(BaseException* e);
+    SNK_SMALL bool done(snakehead::BaseException* e);
 
     // L42: def __exit__(self, *exc: Any) -> None:
-    SNK_SMALL bool exit_(BaseException* snk_h_exc_value);
+    SNK_SMALL bool exit_(snakehead::BaseException* snk_h_exc_value);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L46: def main() -> None:
@@ -90,8 +85,7 @@ void main();
 // exit_star_args.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (exit_star_args.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (exit_star_args.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L70: main()

@@ -1,116 +1,123 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
-53 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
-59 47 if len(args) > 1:
-61 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-65 49 it = iter(iterable)
-67 50 if len(args) == 1:
-68 51 value = args[0]
-70 53 first = _take(it)
-71 54 if len(first) == 0:
-73 55 raise TypeError("reduce() of empty iterable with no initial value")
-76 56 value = first[0]
-82 57 for element in it:
-84 58 value = function(value, element)
-87 59 return value
-95 62 def _take[T](it: Iterable[T]) -> list[T]:
-102 63 for x in it:
-104 64 return [x]
-107 65 return []
+48 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+57 47 if len(args) > 1:
+59 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+62 49 it = iter(iterable)
+66 50 if len(args) == 1:
+67 51 value = args[0]
+69 53 first = _take(it)
+72 54 if len(first) == 0:
+74 55 raise TypeError("reduce() of empty iterable with no initial value")
+77 56 value = first[0]
+86 57 for element in it:
+91 58 value = function(value, element)
+96 57 for element in it:
+97 59 return value
+105 62 def _take[T](it: Iterable[T]) -> list[T]:
+111 63 for x in it:
+117 64 return [x]
+122 63 for x in it:
+123 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
-68 60 def count(start: int = 0, step: int = 1) -> Iterator[int]:
-98 347 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
-151 349 taken = 0
-152 350 at = start
-153 351 while True:
-154 352 while taken < at:
-156 353 skipped = _advance(it)
-158 354 if not skipped:
-159 355 return
-162 356 taken += 1
-164 357 if stop != -1 and taken >= stop:
-165 358 return
-169 359 found = _take(it)
-171 360 if len(found) == 0:
-172 361 return
-175 362 taken += 1
-176 363 old = at
-177 364 at += step
-178 365 if at < old or (stop != -1 and at > stop):
-179 366 at = stop
-182 367 yield found[0]
-249 310 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
-253 325 count = len(args)
-256 326 if count < 1:
-258 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-261 328 if count > 3:
-263 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-266 330 start: int | None = None if count == 1 else args[0]
-267 331 stop: int | None = args[0] if count == 1 else args[1]
-268 332 step: int | None = None if count < 3 else args[2]
-269 333 if stop is not None and (stop < 0 or not _fits(stop)):
-270 335 if stop == -1 or not _fits(stop):
-273 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-281 337 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-286 338 first = 0 if start is None else start
-287 339 by = 1 if step is None else step
-288 340 if first < 0 or not _fits(first):
-291 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-296 342 if by < 1 or not _fits(by):
-298 343 raise ValueError("Step for islice() must be a positive integer or None.")
-302 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-310 370 def _advance[T](it: Iterator[T]) -> bool:
-317 371 for _ in it:
-319 372 return True
-322 373 return False
-326 376 def _take[T](it: Iterator[T]) -> list[T]:
-333 377 for x in it:
-335 378 return [x]
-338 379 return []
+62 48 def count(start: int = 0, step: int = 1) -> Iterator[int]:
+91 335 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+148 337 taken = 0
+149 338 at = start
+150 339 while True:
+151 340 while taken < at:
+153 341 skipped = _advance(it)
+159 342 if not skipped:
+160 343 return
+163 344 taken += 1
+165 345 if stop != -1 and taken >= stop:
+166 346 return
+170 347 found = _take(it)
+176 348 if len(found) == 0:
+177 349 return
+180 350 taken += 1
+181 351 old = at
+182 352 at += step
+183 353 if at < old or (stop != -1 and at > stop):
+184 354 at = stop
+187 355 yield found[0]
+258 298 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+263 313 count = len(args)
+269 314 if count < 1:
+271 315 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+274 316 if count > 3:
+276 317 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+279 318 start: int | None = None if count == 1 else args[0]
+281 319 stop: int | None = args[0] if count == 1 else args[1]
+283 320 step: int | None = None if count < 3 else args[2]
+285 321 if stop is not None and stop < 0:
+287 323 if stop == -1:
+290 324 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+296 325 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+301 326 first = 0 if start is None else start
+304 327 by = 1 if step is None else step
+307 328 if first < 0:
+309 329 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+312 330 if by < 1:
+314 331 raise ValueError("Step for islice() must be a positive integer or None.")
+320 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+330 358 def _advance[T](it: Iterator[T]) -> bool:
+336 359 for _ in it:
+342 360 return True
+345 359 for _ in it:
+346 361 return False
+350 364 def _take[T](it: Iterator[T]) -> list[T]:
+356 365 for x in it:
+362 366 return [x]
+367 365 for x in it:
+368 367 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
-60 70 n = start
-61 71 while True:
-63 72 yield n
-67 73 n += step
-98 46 def _fits(n: int) -> bool:
-100 48 return -sys.maxsize - 1 <= n <= sys.maxsize
+59 58 n = start
+60 59 while True:
+62 60 yield n
+70 61 n += step
 file std_counted_args.cppm std_counted_args.py
 0 42 main()
 file std_counted_args.impl.cpp std_counted_args.py
 0 42 main()
-31 11 def add(a: int, b: int) -> int:
-33 12 return a + b
-37 15 def main() -> None:
-41 16 xs = [1, 2, 3]
-49 17 print(reduce(add, xs, initial=5))
-53 18 print(functools.reduce(add, xs, initial=7))
-56 19 empty: list[int] = []
-58 20 print(reduce(add, empty, initial=0))
-61 21 one: list[int] = [0]
-63 22 print(reduce(add, xs, *one))
-67 23 two: list[int] = [1, 2]
-68 24 try:
-70 25 print(reduce(add, xs, *two))
-l 69 73
-74 27 print("TypeError", e)
-l 74 75
-76 28 stop: list[int | None] = [2]
-80 29 for x in islice(xs, *stop):
-86 30 print(x)
-l 85 89
-l 90 91
-92 31 four: list[int | None] = [1, 2, 3, 4]
-94 32 try:
-97 33 for x in islice(xs, *four):
-103 34 print(x)
-l 102 106
-l 107 108
-l 95 109
-110 36 print("TypeError", e)
-l 110 111
-114 37 for x in itertools.islice(xs, 1, None):
-120 38 print(x)
-l 119 123
-l 124 125
-f 38 126 15 main
+25 11 def add(a: int, b: int) -> int:
+27 12 return a + b
+31 15 def main() -> None:
+36 16 xs = [1, 2, 3]
+48 17 print(reduce(add, xs, initial=5))
+60 18 print(functools.reduce(add, xs, initial=7))
+71 19 empty: list[int] = []
+74 20 print(reduce(add, empty, initial=0))
+86 21 one: list[int] = [0]
+89 22 print(reduce(add, xs, *one))
+102 23 two: list[int] = [1, 2]
+104 24 try:
+108 25 print(reduce(add, xs, *two))
+l 105 120
+124 27 print("TypeError", e)
+l 121 133
+135 24 try:
+136 28 stop: list[int | None] = [2]
+143 29 for x in islice(xs, *stop):
+162 30 print(x)
+l 156 167
+l 168 172
+174 29 for x in islice(xs, *stop):
+175 31 four: list[int | None] = [1, 2, 3, 4]
+184 32 try:
+189 33 for x in islice(xs, *four):
+207 34 print(x)
+l 201 212
+l 213 217
+219 33 for x in islice(xs, *four):
+l 185 220
+224 36 print("TypeError", e)
+l 221 233
+235 32 try:
+238 37 for x in itertools.islice(xs, 1, None):
+256 38 print(x)
+l 250 261
+l 262 266
+267 37 for x in itertools.islice(xs, 1, None):
+f 32 268 15 main

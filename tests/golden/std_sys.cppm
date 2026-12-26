@@ -18,14 +18,11 @@ import snakehead;
 
 namespace snk::std_sys {
 
-namespace py = snakehead;
-using py::Int, py::fn, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -37,7 +34,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -50,7 +47,8 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::std_sys {
 
 // L7: def leave(how: Callable[[int | str | None], None]) -> None:
-SNK_SMALL void leave(fn<void(std::variant<Int, str, std::monostate>)> how);
+SNK_SMALL void leave(snakehead::fn<void(std::variant<snakehead::Int, snakehead::str,
+                                        std::monostate>)> how);
 
 // L11: def main() -> None:
 void main();
@@ -58,13 +56,10 @@ void main();
 // std_sys.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_sys.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (std_sys.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """sys: platform, float_info, version_info and exit as a value.""" import sys from
-//         collections.abc import Callable def leave(how: Callable[[int | str | None], None]) ->
-//         None:
+// L1: """sys: platform, float_info, version_info and exit as a value.""" import sys from collections.abc import Callable def leave(how: Callable[[int | str | None], None]) -> None:
 void snk_h_start();
 
 }  // namespace snk::std_sys

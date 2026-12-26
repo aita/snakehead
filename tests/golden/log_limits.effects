@@ -25,27 +25,27 @@ SupportsWrite.write: noraise; noalloc
 _BuiltIn.__init__: noraise; noalloc
 _same: noraise; noalloc
 _known: noraise; may allocate: line 197 allocates a _BuiltIn object (it escapes: returned at line 197)
-_remember: may raise IndexError, KeyError; may allocate: line 203 allocates a _BuiltIn object (it escapes: stored in a list at line 203)
+_remember: may raise IndexError, KeyError, ValueError; may allocate: line 203 allocates a _BuiltIn object (it escapes: stored in a list at line 203)
 _Planned.__init__: noraise; noalloc
 _Planned.write: may raise SystemExit; noalloc
-_planned: may raise IndexError, KeyError; may allocate: line 216 makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_sink_of: may raise IndexError, KeyError; may allocate: line 223 allocates a _Planned object (it escapes: kept by a bound method at line 223)
+_planned: may raise IndexError, KeyError, ValueError; may allocate: line 216 makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_sink_of: may raise IndexError, KeyError, ValueError; may allocate: line 223 allocates a _Planned object (it escapes: kept by a bound method at line 223)
 _Streamed.__init__: noraise; noalloc
 _Streamed.write: may raise SystemExit, ValueError; may allocate: line 234 allocates a str
 _Std.__init__: noraise; noalloc
 _Std.write: noraise; noalloc
-stderr: may raise IndexError, KeyError; may allocate: line 250 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
-Text: may raise IndexError, KeyError; may allocate: line 256 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
-Json: may raise IndexError, KeyError; may allocate: line 263 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
+stderr: may raise IndexError, KeyError, ValueError; may allocate: line 250 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
+Text: may raise IndexError, KeyError, ValueError; may allocate: line 256 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
+Json: may raise IndexError, KeyError, ValueError; may allocate: line 263 calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
 _said: noraise; may allocate: line 281 allocates a str
 _sink_raised: noraise; may allocate: line 286 calls _said, which allocates a str (line 281)
 _Tee.__init__: noraise; noalloc
 _Tee.write: may raise SystemExit; may allocate: line 297 calls a function value, which may do anything
-tee: may raise IndexError, KeyError; may allocate: line 304 allocates a _Tee object (it escapes: kept by a bound method at line 304)
+tee: may raise IndexError, KeyError, ValueError; may allocate: line 304 allocates a _Tee object (it escapes: kept by a bound method at line 304)
 _Pipe.__init__: noraise; noalloc
 _Pipe.write: may raise SystemExit, ValueError; may allocate: line 324 calls a function value, which may do anything
 pipe: noraise; may allocate: line 336 allocates a _Pipe object (it escapes: kept by a bound method at line 336)
-_State.__init__: may raise IndexError, KeyError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
+_State.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
 configure: may raise ValueError, SystemExit, RuntimeError; may allocate: line 360 allocates a list
 _deliver: may raise SystemExit; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _untyped: may raise TypeError; noalloc
@@ -67,7 +67,7 @@ log: may raise TypeError, SystemExit; may allocate: line 541 allocates a dict
 enabled: noraise; noalloc
 bind: noraise; may allocate: line 549 allocates a dict
 logger: noraise; may allocate: line 553 allocates a dict
-$init: may raise IndexError, KeyError; may allocate: line 185 allocates a list
+$init: may raise IndexError, KeyError, ValueError; may allocate: line 185 allocates a list
 [log_limits.py]
 Out.write: may raise ValueError; may allocate: line 12 allocates a str
 levels: may raise ValueError, SystemExit, RuntimeError, IndexError, KeyError; may allocate: line 20 calls configure, which allocates a list (line 360)
@@ -79,7 +79,7 @@ keys: may raise SystemExit, RuntimeError, IndexError, KeyError, ValueError; may 
 Leaves.__repr__: may raise SystemExit; noalloc
 leaves: may raise IndexError, KeyError, ValueError, SystemExit, RuntimeError, TypeError; may allocate: line 98 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 98)
 main: may raise ValueError, SystemExit, RuntimeError, IndexError, KeyError, TypeError; may allocate: line 110 calls levels, which calls configure, which allocates a list (line 360)
-$init: may raise IndexError, KeyError; may allocate: line 7 calls $init, which allocates a list (line 185)
+$init: may raise IndexError, KeyError, ValueError; may allocate: line 7 calls $init, which allocates a list (line 185)
 $start: may raise ValueError, SystemExit, RuntimeError, IndexError, KeyError, TypeError; may allocate: line 109 calls $init, which calls $init, which allocates a list (line 185)
 lambda (line 33): noraise; may allocate: line 33 appends to a list, which can allocate
 lambda (line 33): noraise; may allocate: line 33 makes a function value, which allocates

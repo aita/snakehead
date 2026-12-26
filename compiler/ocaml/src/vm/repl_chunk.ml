@@ -76,7 +76,7 @@ let compile_chunk (p : program) ~fresh ~again ~shows ~place ~lines ~first ~chunk
   let name = Printf.sprintf "%s.$chunk%d" m.mod_name chunk in
   emit_func ~link:name ~shown:"<module>" ~file:"<stdin>" ~defloc:{ A.no_loc with line = first } ~nparams:n fc;
   compile_instances ();
-  let image = write_image ~entry:name () in
+  let image = write_image ~entry:name in
   let variables = match Hashtbl.find_opt Semantic.Context.pctx.module_globals m.mod_name with
     | Some globals -> Hashtbl.fold (fun _ g acc -> match g with
         | Semantic.Context.GVar v when v.vglobal = Some m.mod_name -> (global_link v, link_ty v.vty) :: acc

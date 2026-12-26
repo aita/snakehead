@@ -14,30 +14,23 @@ export module unpack_list;
 
 import snakehead;
 
-namespace snk::unpack_list {
-
-namespace py = snakehead;
-using py::Object, py::str, py::tuple_of;
-
-}  // namespace snk::unpack_list
-
 export namespace snk::unpack_list {
 
 // L8: class Point:
-struct Point : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str x{};
-    str y{};
+struct Point : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str x{};
+    snakehead::str y{};
 
     // L9: def __init__(self, text: str) -> None:
-    void init_(str text);
+    void init_(snakehead::str text);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L4: def pair(s: str) -> tuple[str, ...]:
-SNK_SMALL tuple_of<str> pair(str s);
+SNK_SMALL snakehead::tuple_of<snakehead::str> pair(snakehead::str s);
 
 // L13: def main() -> None:
 void main();

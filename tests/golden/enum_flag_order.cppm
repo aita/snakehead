@@ -16,19 +16,13 @@ export module enum_flag_order;
 
 import snakehead;
 
-namespace snk::enum_flag_order {
-
-namespace py = snakehead;
-using py::Int, py::Optional, py::list, py::str;
-
-}  // namespace snk::enum_flag_order
-
 export namespace snk::enum_flag_order {
 
 // L7: class Down(Flag):
 enum class Down : std::int64_t { R = 4, W = 2, X = 1, RW = 6, NONE = 0 };
-inline constexpr py::Descriptor Down_type_{"Down", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "Down"), py::Kind::Enum};
+inline constexpr snakehead::Descriptor Down_type_{"Down", nullptr, nullptr, "__main__",
+                                                  snakehead::type_id("__main__", "Down"),
+                                                  snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Down, 3> enum_members_(Down)
@@ -36,41 +30,39 @@ inline constexpr std::array<Down, 3> enum_members_(Down)
     return {Down::R, Down::W, Down::X};
 }
 
-inline Int enum_value_(Down c) { return static_cast<std::int64_t>(c); }
+inline snakehead::Int enum_value_(Down c) { return static_cast<std::int64_t>(c); }
 
 // a member's name, or its members' joined by | (bits no member has as a number); empty for none
 inline std::string enum_flag_name_(Down c)
 {
     constexpr std::int64_t values[] = {4, 2, 1, 6, 0};
     constexpr const char* names[] = {"R", "W", "X", "RW", "NONE"};
-    return py::flag_name(static_cast<std::int64_t>(c), values, names, 5);
+    return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 5);
 }
 
-inline Optional<str> enum_name_or_none_(Down c)
+inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Down c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
         return std::monostate{};
-    return str(name);
+    return snakehead::str(name);
 }
 
-// Down(value): the value when its bits are members', -1 otherwise (then the caller raises
-//         ValueError)
-inline std::int64_t enum_index_(Down, Int value)
+// Down(value): the value when its bits are members', -1 otherwise (then the caller raises ValueError)
+inline std::int64_t enum_index_(Down, snakehead::Int value)
 {
     return (value.value() & ~std::int64_t{7}) == 0 ? value.value() : -1;
 }
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Down, Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Down, snakehead::Int value, int)
 {
     static std::string message;
-    message = "<flag 'Down'> invalid value " + py::to_text(value);
+    message = "<flag 'Down'> invalid value " + snakehead::to_text(value);
     const auto length = [](std::int64_t x) {
         int n = 0;
-        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x)
-        : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
+        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
             ++n;
         return n;
     };
@@ -90,7 +82,7 @@ inline std::int64_t enum_index_(Down, Int value)
 }
 
 // Down[name]: the member's value, -1 for none (then the caller raises KeyError)
-inline std::int64_t enum_name_index_(Down, const str& name)
+inline std::int64_t enum_name_index_(Down, const snakehead::str& name)
 {
     if (name == "R")
         return 4;
@@ -106,53 +98,51 @@ inline std::int64_t enum_name_index_(Down, const str& name)
 }
 
 // combinations
-inline Down operator|(Down a, Down b) {
-         return static_cast<Down>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
-inline Down operator&(Down a, Down b) {
-         return static_cast<Down>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
-inline Down operator^(Down a, Down b) {
-         return static_cast<Down>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
+inline Down operator|(Down a,
+                      Down b) { return static_cast<Down>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
+inline Down operator&(Down a,
+                      Down b) { return static_cast<Down>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
+inline Down operator^(Down a,
+                      Down b) { return static_cast<Down>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
 inline Down enum_invert_(Down a) { return static_cast<Down>(static_cast<std::int64_t>(a) ^ 7); }
 inline bool enum_contains_(Down whole,
-        Down part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
-        static_cast<std::int64_t>(part); }
+                           Down part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) == static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
-inline list<Down> enum_value_members_(Down v)
+inline snakehead::list<Down> enum_value_members_(Down v)
 {
-    list<Down> out;
+    snakehead::list<Down> out;
     for (Down c : enum_members_(Down{}))
         if (enum_contains_(v, c))
             out.append(c);
     return out;
 }
-inline Int enum_bit_count_(Down v)
+inline snakehead::Int enum_bit_count_(Down v)
 {
     std::int64_t n = 0;
-    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
-        bits &= bits - 1)
+    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0; bits &= bits - 1)
         ++n;
     return n;
 }
 
-inline std::string to_text(Down c) { std::string name = enum_flag_name_(c);
-        return name.empty() ? std::string("Down(") + py::to_text(enum_value_(c)) + ")"
-        : std::string("Down.") + name; }
+inline std::string to_text(Down c) { std::string name = enum_flag_name_(c); return name.empty() ? std::string("Down(") + snakehead::to_text(enum_value_(c)) + ")" : std::string("Down.") + name; }
 
 inline std::string repr_text(Down c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Down") + (name.empty() ? "" : "." + name) + ": " +
-        py::to_text(enum_value_(c)) + ">";
+snakehead::to_text(enum_value_(c)) +
+">";
 }
 
-inline std::uint64_t hash_key(Down c) { return py::hash_key(static_cast<std::int64_t>(c)); }
+inline std::uint64_t hash_key(Down c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Down a, Down b) { return a == b; }
 
 // L15: class Mixed(Flag):
 enum class Mixed : std::int64_t { B = 2, D = 8, A = 1, C = 4 };
-inline constexpr py::Descriptor Mixed_type_{"Mixed", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "Mixed"), py::Kind::Enum};
+inline constexpr snakehead::Descriptor Mixed_type_{"Mixed", nullptr, nullptr, "__main__",
+                                                   snakehead::type_id("__main__", "Mixed"),
+                                                   snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Mixed, 4> enum_members_(Mixed)
@@ -160,41 +150,39 @@ inline constexpr std::array<Mixed, 4> enum_members_(Mixed)
     return {Mixed::B, Mixed::D, Mixed::A, Mixed::C};
 }
 
-inline Int enum_value_(Mixed c) { return static_cast<std::int64_t>(c); }
+inline snakehead::Int enum_value_(Mixed c) { return static_cast<std::int64_t>(c); }
 
 // a member's name, or its members' joined by | (bits no member has as a number); empty for none
 inline std::string enum_flag_name_(Mixed c)
 {
     constexpr std::int64_t values[] = {2, 8, 1, 4};
     constexpr const char* names[] = {"B", "D", "A", "C"};
-    return py::flag_name(static_cast<std::int64_t>(c), values, names, 4);
+    return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 4);
 }
 
-inline Optional<str> enum_name_or_none_(Mixed c)
+inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Mixed c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
         return std::monostate{};
-    return str(name);
+    return snakehead::str(name);
 }
 
-// Mixed(value): the value when its bits are members', -1 otherwise (then the caller raises
-//         ValueError)
-inline std::int64_t enum_index_(Mixed, Int value)
+// Mixed(value): the value when its bits are members', -1 otherwise (then the caller raises ValueError)
+inline std::int64_t enum_index_(Mixed, snakehead::Int value)
 {
     return (value.value() & ~std::int64_t{15}) == 0 ? value.value() : -1;
 }
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Mixed, Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Mixed, snakehead::Int value, int)
 {
     static std::string message;
-    message = "<flag 'Mixed'> invalid value " + py::to_text(value);
+    message = "<flag 'Mixed'> invalid value " + snakehead::to_text(value);
     const auto length = [](std::int64_t x) {
         int n = 0;
-        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x)
-        : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
+        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
             ++n;
         return n;
     };
@@ -214,7 +202,7 @@ inline std::int64_t enum_index_(Mixed, Int value)
 }
 
 // Mixed[name]: the member's value, -1 for none (then the caller raises KeyError)
-inline std::int64_t enum_name_index_(Mixed, const str& name)
+inline std::int64_t enum_name_index_(Mixed, const snakehead::str& name)
 {
     if (name == "B")
         return 2;
@@ -230,53 +218,51 @@ inline std::int64_t enum_name_index_(Mixed, const str& name)
 }
 
 // combinations
-inline Mixed operator|(Mixed a, Mixed b) {
-         return static_cast<Mixed>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
-inline Mixed operator&(Mixed a, Mixed b) {
-         return static_cast<Mixed>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
-inline Mixed operator^(Mixed a, Mixed b) {
-         return static_cast<Mixed>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
+inline Mixed operator|(Mixed a,
+                       Mixed b) { return static_cast<Mixed>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
+inline Mixed operator&(Mixed a,
+                       Mixed b) { return static_cast<Mixed>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
+inline Mixed operator^(Mixed a,
+                       Mixed b) { return static_cast<Mixed>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
 inline Mixed enum_invert_(Mixed a) { return static_cast<Mixed>(static_cast<std::int64_t>(a) ^ 15); }
 inline bool enum_contains_(Mixed whole,
-        Mixed part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
-        static_cast<std::int64_t>(part); }
+                           Mixed part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) == static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
-inline list<Mixed> enum_value_members_(Mixed v)
+inline snakehead::list<Mixed> enum_value_members_(Mixed v)
 {
-    list<Mixed> out;
+    snakehead::list<Mixed> out;
     for (Mixed c : enum_members_(Mixed{}))
         if (enum_contains_(v, c))
             out.append(c);
     return out;
 }
-inline Int enum_bit_count_(Mixed v)
+inline snakehead::Int enum_bit_count_(Mixed v)
 {
     std::int64_t n = 0;
-    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
-        bits &= bits - 1)
+    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0; bits &= bits - 1)
         ++n;
     return n;
 }
 
-inline std::string to_text(Mixed c) { std::string name = enum_flag_name_(c);
-        return name.empty() ? std::string("Mixed(") + py::to_text(enum_value_(c)) + ")"
-        : std::string("Mixed.") + name; }
+inline std::string to_text(Mixed c) { std::string name = enum_flag_name_(c); return name.empty() ? std::string("Mixed(") + snakehead::to_text(enum_value_(c)) + ")" : std::string("Mixed.") + name; }
 
 inline std::string repr_text(Mixed c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Mixed") + (name.empty() ? "" : "." + name) + ": " +
-        py::to_text(enum_value_(c)) + ">";
+snakehead::to_text(enum_value_(c)) +
+">";
 }
 
-inline std::uint64_t hash_key(Mixed c) { return py::hash_key(static_cast<std::int64_t>(c)); }
+inline std::uint64_t hash_key(Mixed c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Mixed a, Mixed b) { return a == b; }
 
 // L23: class Up(Flag):
 enum class Up : std::int64_t { A = 1, B = 2, C = 4 };
-inline constexpr py::Descriptor Up_type_{"Up", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "Up"), py::Kind::Enum};
+inline constexpr snakehead::Descriptor Up_type_{"Up", nullptr, nullptr, "__main__",
+                                                snakehead::type_id("__main__", "Up"),
+                                                snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Up, 3> enum_members_(Up)
@@ -284,40 +270,39 @@ inline constexpr std::array<Up, 3> enum_members_(Up)
     return {Up::A, Up::B, Up::C};
 }
 
-inline Int enum_value_(Up c) { return static_cast<std::int64_t>(c); }
+inline snakehead::Int enum_value_(Up c) { return static_cast<std::int64_t>(c); }
 
 // a member's name, or its members' joined by | (bits no member has as a number); empty for none
 inline std::string enum_flag_name_(Up c)
 {
     constexpr std::int64_t values[] = {1, 2, 4};
     constexpr const char* names[] = {"A", "B", "C"};
-    return py::flag_name(static_cast<std::int64_t>(c), values, names, 3);
+    return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 3);
 }
 
-inline Optional<str> enum_name_or_none_(Up c)
+inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Up c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
         return std::monostate{};
-    return str(name);
+    return snakehead::str(name);
 }
 
 // Up(value): the value when its bits are members', -1 otherwise (then the caller raises ValueError)
-inline std::int64_t enum_index_(Up, Int value)
+inline std::int64_t enum_index_(Up, snakehead::Int value)
 {
     return (value.value() & ~std::int64_t{7}) == 0 ? value.value() : -1;
 }
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Up, Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Up, snakehead::Int value, int)
 {
     static std::string message;
-    message = "<flag 'Up'> invalid value " + py::to_text(value);
+    message = "<flag 'Up'> invalid value " + snakehead::to_text(value);
     const auto length = [](std::int64_t x) {
         int n = 0;
-        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x)
-        : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
+        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
             ++n;
         return n;
     };
@@ -337,7 +322,7 @@ inline std::int64_t enum_index_(Up, Int value)
 }
 
 // Up[name]: the member's value, -1 for none (then the caller raises KeyError)
-inline std::int64_t enum_name_index_(Up, const str& name)
+inline std::int64_t enum_name_index_(Up, const snakehead::str& name)
 {
     if (name == "A")
         return 1;
@@ -350,55 +335,50 @@ inline std::int64_t enum_name_index_(Up, const str& name)
 
 // combinations
 inline Up operator|(Up a,
-        Up b) { return static_cast<Up>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b));
-        }
+                    Up b) { return static_cast<Up>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
 inline Up operator&(Up a,
-        Up b) { return static_cast<Up>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b));
-        }
+                    Up b) { return static_cast<Up>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
 inline Up operator^(Up a,
-        Up b) { return static_cast<Up>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b));
-        }
+                    Up b) { return static_cast<Up>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
 inline Up enum_invert_(Up a) { return static_cast<Up>(static_cast<std::int64_t>(a) ^ 7); }
 inline bool enum_contains_(Up whole,
-        Up part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
-        static_cast<std::int64_t>(part); }
+                           Up part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) == static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
-inline list<Up> enum_value_members_(Up v)
+inline snakehead::list<Up> enum_value_members_(Up v)
 {
-    list<Up> out;
+    snakehead::list<Up> out;
     for (Up c : enum_members_(Up{}))
         if (enum_contains_(v, c))
             out.append(c);
     return out;
 }
-inline Int enum_bit_count_(Up v)
+inline snakehead::Int enum_bit_count_(Up v)
 {
     std::int64_t n = 0;
-    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
-        bits &= bits - 1)
+    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0; bits &= bits - 1)
         ++n;
     return n;
 }
 
-inline std::string to_text(Up c) { std::string name = enum_flag_name_(c);
-        return name.empty() ? std::string("Up(") + py::to_text(enum_value_(c)) + ")"
-        : std::string("Up.") + name; }
+inline std::string to_text(Up c) { std::string name = enum_flag_name_(c); return name.empty() ? std::string("Up(") + snakehead::to_text(enum_value_(c)) + ")" : std::string("Up.") + name; }
 
 inline std::string repr_text(Up c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Up") + (name.empty() ? "" : "." + name) + ": " +
-        py::to_text(enum_value_(c)) + ">";
+snakehead::to_text(enum_value_(c)) +
+">";
 }
 
-inline std::uint64_t hash_key(Up c) { return py::hash_key(static_cast<std::int64_t>(c)); }
+inline std::uint64_t hash_key(Up c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Up a, Up b) { return a == b; }
 
 // L29: class Bits(IntFlag):
 enum class Bits : std::int64_t { HIGH = 16, LOW = 1, MID = 4 };
-inline constexpr py::Descriptor Bits_type_{"Bits", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "Bits"), py::Kind::Enum};
+inline constexpr snakehead::Descriptor Bits_type_{"Bits", nullptr, nullptr, "__main__",
+                                                  snakehead::type_id("__main__", "Bits"),
+                                                  snakehead::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Bits, 3> enum_members_(Bits)
@@ -406,42 +386,41 @@ inline constexpr std::array<Bits, 3> enum_members_(Bits)
     return {Bits::HIGH, Bits::LOW, Bits::MID};
 }
 
-inline Int enum_value_(Bits c) { return static_cast<std::int64_t>(c); }
+inline snakehead::Int enum_value_(Bits c) { return static_cast<std::int64_t>(c); }
 
 // a member's name, or its members' joined by | (bits no member has as a number); empty for none
 inline std::string enum_flag_name_(Bits c)
 {
     constexpr std::int64_t values[] = {16, 1, 4};
     constexpr const char* names[] = {"HIGH", "LOW", "MID"};
-    return py::flag_name(static_cast<std::int64_t>(c), values, names, 3);
+    return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 3);
 }
 
-inline Optional<str> enum_name_or_none_(Bits c)
+inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Bits c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
         return std::monostate{};
-    return str(name);
+    return snakehead::str(name);
 }
 
-// Bits(value): any value of no negative bits, -1 for a negative one (then the caller raises
-//         ValueError)
-inline std::int64_t enum_index_(Bits, Int value)
+// Bits(value): any value of no negative bits, -1 for a negative one (then the caller raises ValueError)
+inline std::int64_t enum_index_(Bits, snakehead::Int value)
 {
     return value.value() >= 0 ? value.value() : -1;
 }
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Bits, Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Bits, snakehead::Int value, int)
 {
     static std::string message;
-    message = "<flag 'Bits'> invalid value " + py::to_text(value);
+    message = "<flag 'Bits'> invalid value " + snakehead::to_text(value);
     return message.c_str();
 }
 
 // Bits[name]: the member's value, -1 for none (then the caller raises KeyError)
-inline std::int64_t enum_name_index_(Bits, const str& name)
+inline std::int64_t enum_name_index_(Bits, const snakehead::str& name)
 {
     if (name == "HIGH")
         return 16;
@@ -453,47 +432,45 @@ inline std::int64_t enum_name_index_(Bits, const str& name)
 }
 
 // combinations
-inline Bits operator|(Bits a, Bits b) {
-         return static_cast<Bits>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
-inline Bits operator&(Bits a, Bits b) {
-         return static_cast<Bits>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
-inline Bits operator^(Bits a, Bits b) {
-         return static_cast<Bits>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
-inline Bits enum_invert_(Bits a) {
-         return static_cast<Bits>(py::flag_invert(static_cast<std::int64_t>(a), 21)); }
+inline Bits operator|(Bits a,
+                      Bits b) { return static_cast<Bits>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
+inline Bits operator&(Bits a,
+                      Bits b) { return static_cast<Bits>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
+inline Bits operator^(Bits a,
+                      Bits b) { return static_cast<Bits>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
+inline Bits enum_invert_(Bits a) { return static_cast<Bits>(snakehead::flag_invert(static_cast<std::int64_t>(a),
+                                                                                   21)); }
 inline bool enum_contains_(Bits whole,
-        Bits part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
-        static_cast<std::int64_t>(part); }
+                           Bits part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) == static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
-inline list<Bits> enum_value_members_(Bits v)
+inline snakehead::list<Bits> enum_value_members_(Bits v)
 {
-    list<Bits> out;
+    snakehead::list<Bits> out;
     for (Bits c : enum_members_(Bits{}))
         if (enum_contains_(v, c))
             out.append(c);
     return out;
 }
-inline Int enum_bit_count_(Bits v)
+inline snakehead::Int enum_bit_count_(Bits v)
 {
     std::int64_t n = 0;
-    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
-        bits &= bits - 1)
+    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0; bits &= bits - 1)
         ++n;
     return n;
 }
 
-inline std::string to_text(Bits c) { return py::to_text(enum_value_(c)); } 
-        // str() of an IntFlag value: its value
+inline std::string to_text(Bits c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntFlag value: its value
 
 inline std::string repr_text(Bits c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Bits") + (name.empty() ? "" : "." + name) + ": " +
-        py::to_text(enum_value_(c)) + ">";
+snakehead::to_text(enum_value_(c)) +
+">";
 }
 
-inline std::uint64_t hash_key(Bits c) { return py::hash_key(static_cast<std::int64_t>(c)); }
+inline std::uint64_t hash_key(Bits c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Bits a, Bits b) { return a == b; }
 
 }  // namespace snk::enum_flag_order
@@ -504,7 +481,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -516,7 +493,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -546,8 +523,7 @@ SNK_SMALL void main();
 // enum_flag_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (enum_flag_order.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (enum_flag_order.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L75: main()

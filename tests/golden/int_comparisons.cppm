@@ -16,47 +16,40 @@ export module int_comparisons;
 
 import snakehead;
 
-namespace snk::int_comparisons {
-
-namespace py = snakehead;
-using py::Int;
-
-}  // namespace snk::int_comparisons
-
 export namespace snk::int_comparisons {
 
 constexpr std::int64_t TWO53 = std::int64_t{9007199254740992};
 constexpr std::int64_t ODD = TWO53 + 1;
 
 // L12: def same(n: int) -> bool:
-SNK_SMALL bool same(Int n);
+SNK_SMALL bool same(snakehead::Int n);
 
 // L16: def count_below(lo: int, hi: int, n: int) -> int:
-Int count_below(Int lo, Int hi, Int n);
+snakehead::Int count_below(snakehead::Int lo, snakehead::Int hi, snakehead::Int n);
 
 // L24: def count_range(n: int) -> int:
-Int count_range(Int n);
+snakehead::Int count_range(snakehead::Int n);
 
 // L33: def literals(n: int) -> None:
-void literals(Int n);
+void literals(snakehead::Int n);
 
 // L40: def limits(top: int, bottom: int) -> None:
-void limits(Int top, Int bottom);
+void limits(snakehead::Int top, snakehead::Int bottom);
 
 // L47: def negatives(n: int) -> None:
-SNK_SMALL void negatives(Int n);
+SNK_SMALL void negatives(snakehead::Int n);
 
 // L52: def counters(n: int) -> None:
-void counters(Int n);
+void counters(snakehead::Int n);
 
 // L57: def constants(n: int) -> None:
-SNK_SMALL void constants(Int n);
+SNK_SMALL void constants(snakehead::Int n);
 
 // L62: def floats(n: int, m: int) -> None:
-void floats(Int n, Int m);
+void floats(snakehead::Int n, snakehead::Int m);
 
 // L70: def fixed(top: int) -> None:
-void fixed(Int top);
+void fixed(snakehead::Int top);
 
 // L80: def main() -> None:
 void main();

@@ -1,32 +1,33 @@
 snakehead-sourcemap 1
 file init_dispatch_special.cppm init_dispatch_special.py
-28 7 class Seq:
-48 23 class Other(Seq):
-59 28 class Longer(Seq):
+20 7 class Seq:
+40 23 class Other(Seq):
+51 28 class Longer(Seq):
 file init_dispatch_special.impl.cpp init_dispatch_special.py
-26 8 def __init__(self) -> None:
-30 9 self.items = [1, 2]
-31 10 self.total = 0
-32 11 self.n = 0
-36 12 for x in self:
-40 13 self.total += x
-l 39 43
-l 44 45
-47 14 self.n = len(self)
-f 27 50 8 __init__
-53 16 def __iter__(self) -> Iterator[int]:
-57 17 return iter(self.items)
-f 54 58 16 __iter__
-61 19 def __len__(self) -> int:
-63 20 return len(self.items)
-67 24 def __iter__(self) -> Iterator[int]:
-71 25 return iter([10, 20])
-f 68 72 24 __iter__
-75 29 def __len__(self) -> int:
-77 30 return 10
-81 33 def main() -> None:
-97 34 print(Seq().total, Other().total, Longer().total)
-105 35 print(Seq().n, Other().n, Longer().n)
-f 82 112 33 main
-115 38 main()
-f 116 120 1 <module>
+20 8 def __init__(self) -> None:
+25 9 self.items = [1, 2]
+27 10 self.total = 0
+28 11 self.n = 0
+37 12 for x in self:
+51 13 self.total += x
+l 45 54
+l 55 59
+61 12 for x in self:
+63 14 self.n = len(self)
+f 21 69 8 __init__
+72 16 def __iter__(self) -> Iterator[int]:
+79 17 return iter(self.items)
+f 73 80 16 __iter__
+83 19 def __len__(self) -> int:
+85 20 return len(self.items)
+103 24 def __iter__(self) -> Iterator[int]:
+108 25 return iter([10, 20])
+f 104 109 24 __iter__
+125 29 def __len__(self) -> int:
+127 30 return 10
+144 33 def main() -> None:
+166 34 print(Seq().total, Other().total, Longer().total)
+192 35 print(Seq().n, Other().n, Longer().n)
+f 145 217 33 main
+220 38 main()
+f 221 228 1 <module>

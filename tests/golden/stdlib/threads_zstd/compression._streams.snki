@@ -32,16 +32,13 @@ class DecompressReader: heap
   def tell() -> int: may allocate
   def seekable() -> bool: may raise ValueError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation; may allocate
   def seek(offset: int, whence: int) -> int: may raise ValueError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError, UnicodeEncodeError; may allocate; escapes offset
-def _finishing(file: CompressedFile) -> Iterator[None]: generator; may raise NotImplementedError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyboardInterrupt, BaseException; may allocate; escapes file
 class CompressedFile(io.BufferedIOBase): heap
   field _fp: _BinaryBase
   field _owned: bool
   field _reader: DecompressReader | None
   field _written: int
   field _wrote: bool
-  field _finisher: Iterator[None] | None
   def __init__(fp: _BinaryBase, owned: bool) -> None: noalloc; escapes fp, owned
-  def _finish_when_dropped() -> None: may raise TypeError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, EOFError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, _zstd.ZstdError, BaseException, UnicodeEncodeError, StopIteration; may allocate; escapes self
   def _abandon() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, BaseException; may allocate
   def _packed(data: bytes) -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in compression.zstd.ZstdFile
   def _rest() -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in compression.zstd.ZstdFile
@@ -63,4 +60,4 @@ class CompressedFile(io.BufferedIOBase): heap
   def seek(offset: int, whence: int) -> int: virtual; may raise ValueError, io.UnsupportedOperation, Exception, RecursionError, KeyboardInterrupt, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError, UnicodeEncodeError; may allocate; escapes offset; overridden in compression.zstd.ZstdFile
   def tell() -> int: may raise ValueError; may allocate
 def $init() -> None: noalloc
-cpp-interface c0862dd0c72343d255089ddaa7dae26f
+cpp-interface 0558e2a42c7a51d47e97a0f33f158956

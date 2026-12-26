@@ -4,7 +4,7 @@ _lock_acquire: noraise; noalloc
 _lock_release: may raise RuntimeError; noalloc
 _lock_locked: noraise; noalloc
 _lock_restore: noraise; noalloc
-_thread_start: may raise MemoryError, OverflowError, KeyError, IndexError, RuntimeError; may allocate: line 62 allocates a thread
+_thread_start: may raise MemoryError, OverflowError, KeyError, ValueError, IndexError, RuntimeError; may allocate: line 62 allocates a thread
 _thread_join: noraise; noalloc
 _thread_done: noraise; noalloc
 _isnan: noraise; noalloc
@@ -44,8 +44,8 @@ Event.clear: may raise ValueError, OverflowError, AssertionError, RuntimeError; 
 Event.wait: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError; may allocate: line 393 calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
 _newname: may raise RuntimeError; may allocate: line 570 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
 Thread.__init__: may raise RuntimeError; may allocate: line 595 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 570)
-Thread.start: may raise MemoryError, OverflowError, KeyError, IndexError, RuntimeError; may allocate: line 606 makes a function value, which allocates
-Thread.run: may raise MemoryError, OverflowError, KeyError, IndexError; may allocate: line 617 calls a function value, which may do anything
+Thread.start: may raise MemoryError, OverflowError, KeyError, ValueError, IndexError, RuntimeError; may allocate: line 606 makes a function value, which allocates
+Thread.run: may raise MemoryError, OverflowError, KeyError, ValueError, IndexError; may allocate: line 617 calls a function value, which may do anything
 Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 628 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Thread.ident: noraise; noalloc
 Thread.is_alive: noraise; noalloc
@@ -55,9 +55,9 @@ _call2: noraise; may allocate: line 664 makes a function value, which allocates
 _call3: noraise; may allocate: line 670 makes a function value, which allocates
 _call4: noraise; may allocate: line 676 makes a function value, which allocates
 $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
-run (line 652): may raise MemoryError, OverflowError, KeyError, IndexError; may allocate: line 653 calls a function value, which may do anything
+run (line 652): may raise MemoryError, OverflowError, KeyError, ValueError, IndexError; may allocate: line 653 calls a function value, which may do anything
 run (line 658): noraise; may allocate: line 659 calls a function value, which may do anything
-run (line 664): may raise KeyError, IndexError; may allocate: line 665 calls a function value, which may do anything
+run (line 664): may raise KeyError, ValueError, IndexError; may allocate: line 665 calls a function value, which may do anything
 run (line 670): may raise MemoryError, OverflowError; may allocate: line 671 calls a function value, which may do anything
 run (line 676): noraise; may allocate: line 677 calls a function value, which may do anything
 [threads_races.py]
@@ -65,14 +65,14 @@ Key.__init__: noraise; noalloc
 Key.__eq__: noraise; noalloc
 Key.__hash__: noraise; noalloc
 push: noraise; may allocate: line 33 makes an int that has no range (`who` is a parameter of plain int), which may be a big int, which allocates
-take: may raise KeyError; may allocate: line 39 allocates a list
+take: may raise KeyError, ValueError; may allocate: line 39 allocates a list
 write: may raise MemoryError, OverflowError; may allocate: line 51 makes an int that has no range (`n` has no range), which may be a big int, which allocates
 read: noraise; may allocate: line 59 makes an int that has no range (`ROUNDS` is a module variable), which may be a big int, which allocates
 spin: may raise IndexError; may allocate: line 81 makes an int that has no range (`n` has no range), which may be a big int, which allocates
-churn: may raise IndexError, KeyError; may allocate: line 86 allocates a list
-counted: may raise RuntimeError, MemoryError, OverflowError, KeyError, IndexError, ValueError; may allocate: line 97 makes a function value, which allocates
-main: may raise RuntimeError, MemoryError, OverflowError, KeyError, IndexError, ValueError, AssertionError; may allocate: line 113 allocates a list
+churn: may raise IndexError, KeyError, ValueError; may allocate: line 86 allocates a list
+counted: may raise RuntimeError, MemoryError, OverflowError, KeyError, ValueError, IndexError; may allocate: line 97 makes a function value, which allocates
+main: may raise RuntimeError, MemoryError, OverflowError, KeyError, ValueError, IndexError, AssertionError; may allocate: line 113 allocates a list
 $init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
-$start: may raise RuntimeError, MemoryError, OverflowError, KeyError, IndexError, ValueError, AssertionError; may allocate: line 112 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise RuntimeError, MemoryError, OverflowError, KeyError, ValueError, IndexError, AssertionError; may allocate: line 112 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 add (line 97): noraise; may allocate: line 101 makes an int that has no range (`total` is shared with a closure that assigns it), which may be a big int, which allocates
 lambda (line 106): noraise; may allocate: line 106 calls a function value, which may do anything

@@ -1,79 +1,79 @@
 snakehead-sourcemap 1
 file default_values_computed.cppm default_values_computed.py
-29 15 class P:
-43 23 class Item:
-62 49 class C:
-76 61 class D(C):
+21 15 class P:
+35 23 class Item:
+54 49 class C:
+71 61 class D(C):
 131 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
 file default_values_computed.impl.cpp default_values_computed.py
-27 18 def __init__(self, n: int = W) -> None:
-29 19 self.n = n
-g 40
+21 18 def __init__(self, n: int = W) -> None:
+23 19 self.n = n
 g 46
-52 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
-57 53 names.append(str(x))
-59 54 return names
-f 53 60 52 m
-63 56 def n(self, item: Item = Item("i", [])) -> Item:
-67 57 item.tags.append(str(len(item.tags)))
-68 58 return item
-f 64 69 56 n
-72 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
-93 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
-98 63 return super().m(x, names) + super().m()
-f 94 102 62 m
-105 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
-123 10 def noisy(n: int) -> int:
-127 11 print("computed", n)
-128 12 return n
-f 124 129 10 noisy
-132 31 def f(w: int = W, h: int = H + 1) -> int:
-134 32 return w * 100 + h
-138 35 def g(p: P = ORIGIN, *, q: "P | None" = P(50), k: int = noisy(1)) -> int:
-140 36 p.n += 1
-141 37 if q is not None:
-142 38 q.n += k
-143 39 return p.n + q.n
-145 40 return p.n
-149 43 def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
-153 44 xs.append(1)
-155 45 d["a"].append(len(xs))
-159 46 return len(xs) + len(d["a"])
-f 150 163 43 h
-167 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
-171 71 tup[1].append(w)
-173 72 return up(w) + len(tup[1])
-f 168 175 70 late
-178 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
-182 86 if n > 0:
-183 87 acc.append(n)
-184 88 recursive(n - 1)
-187 89 return acc
-f 179 188 85 recursive
-190 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
-196 6 W = 3
-212 7 H: int = W * 2
-214 18 def __init__(self, n: int = W) -> None:
-217 28 ORIGIN = P(1)
-219 31 def f(w: int = W, h: int = H + 1) -> int:
-225 35 def g(p: P = ORIGIN, *, q: "P | None" = P(50), k: int = noisy(1)) -> int:
-235 43 def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
-243 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
-250 56 def n(self, item: Item = Item("i", [])) -> Item:
-253 50 seen: list[str] = []
-256 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
-262 66 W = 9
-263 67 H = 0
-265 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
-276 75 print(f(), f(1), f(h=2), P().n)
-283 76 print(g(), g(), g(P(9)), g(q=None), ORIGIN.n)
-296 77 print(h(), h(), h([5]), h())
-305 78 c = C()
-307 79 print(c.m(), c.m(5), c.m(names=[]), c.n(), c.n() is c.n())
-329 80 print(D().m(), D().m(), c.m())
-337 81 W = 100
-339 82 print(late(), late(1), late())
-349 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
-353 92 print(recursive(3), recursive(2), recursive(1, []))
-f 197 363 1 <module>
-367 6 W = 3
+g 52
+91 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
+99 53 names.append(str(x))
+104 54 return names
+f 92 105 52 m
+108 56 def n(self, item: Item = Item("i", [])) -> Item:
+115 57 item.tags.append(str(len(item.tags)))
+117 58 return item
+f 109 118 56 n
+121 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
+150 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
+159 63 return super().m(x, names) + super().m()
+f 151 168 62 m
+171 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
+199 10 def noisy(n: int) -> int:
+204 11 print("computed", n)
+206 12 return n
+f 200 207 10 noisy
+210 31 def f(w: int = W, h: int = H + 1) -> int:
+212 32 return w * 100 + h
+216 35 def g(p: P = ORIGIN, *, q: "P | None" = P(50), k: int = noisy(1)) -> int:
+218 36 p.n += 1
+219 37 if q is not None:
+220 38 q.n += k
+221 39 return p.n + q.n
+223 40 return p.n
+227 43 def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
+233 44 xs.append(1)
+235 45 d["a"].append(len(xs))
+239 46 return len(xs) + len(d["a"])
+f 229 243 43 h
+246 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
+257 71 tup[1].append(w)
+261 72 return up(w) + len(tup[1])
+f 249 268 70 late
+271 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
+279 86 if n > 0:
+280 87 acc.append(n)
+281 88 recursive(n - 1)
+286 89 return acc
+f 272 287 85 recursive
+289 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
+297 6 W = 3
+319 7 H: int = W * 2
+320 18 def __init__(self, n: int = W) -> None:
+321 28 ORIGIN = P(1)
+323 31 def f(w: int = W, h: int = H + 1) -> int:
+325 35 def g(p: P = ORIGIN, *, q: "P | None" = P(50), k: int = noisy(1)) -> int:
+334 43 def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
+340 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
+346 56 def n(self, item: Item = Item("i", [])) -> Item:
+350 50 seen: list[str] = []
+353 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
+358 66 W = 9
+359 67 H = 0
+360 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
+364 75 print(f(), f(1), f(h=2), P().n)
+371 76 print(g(), g(), g(P(9)), g(q=None), ORIGIN.n)
+394 77 print(h(), h(), h([5]), h())
+415 78 c = C()
+417 79 print(c.m(), c.m(5), c.m(names=[]), c.n(), c.n() is c.n())
+457 80 print(D().m(), D().m(), c.m())
+478 81 W = 100
+480 82 print(late(), late(1), late())
+499 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
+502 92 print(recursive(3), recursive(2), recursive(1, []))
+f 298 524 1 <module>
+527 6 W = 3

@@ -48,7 +48,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -127,13 +126,6 @@ STEPS: list[tuple[str, list[tuple[str, str, str]], set[str] | None]] = [
 
 
 RUNTIME = "compile (runtime) "
-# --explain's lines on the classes, held by value or objects (Semantic.Value_classes.lines): they say nothing of the cache
-VALUE_CLASS = re.compile(r"no ordinary class is held by value: |.+:\d+: .+? is (?:held by value \(\d+ bytes\)$|an object: )")
-
-
-def cache_lines(stdout: str) -> list[str]:
-    """What --explain says of the build: its lines without those on the classes."""
-    return [ln for ln in stdout.strip().splitlines() if not VALUE_CLASS.match(ln)]
 
 
 def build(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], form: list[str]) -> tuple[set[str], bool, str, float]:
@@ -161,7 +153,7 @@ def explain_lines(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str,
                        capture_output=True, text=True, env=env)
     if r.returncode != 0:
         raise SystemExit(f"build failed:\n{r.stdout}{r.stderr}")
-    return cache_lines(r.stdout)[:-1]
+    return r.stdout.strip().splitlines()[:-1]
 
 
 def run_exe(exe: str) -> str:
@@ -792,7 +784,7 @@ def main() -> int:
         r = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "-o", str(work / "build-fail"), "--explain",
                             "-j", "3", *form], capture_output=True, text=True, env=bad_env)
         reported = r.stderr.count("snakehead_cache_test_missing.h' file not found")
-        lines = cache_lines(r.stdout)
+        lines = r.stdout.strip().splitlines()
         good = r.returncode != 0 and reported == 1 and len(lines) == 1 and lines[0].startswith(RUNTIME)
         rows.append(f"| every compile fails, -j 3 | {'the first failure alone' if good else 'NOT AS SERIAL'} | | |")
         if not good:

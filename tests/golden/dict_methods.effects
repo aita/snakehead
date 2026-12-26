@@ -1,3 +1,3 @@
 Box.__init__: noraise; noalloc
 gen: noraise; may allocate: line 22 is a generator, whose call allocates its frame
-main: may raise Exception; may allocate: line 30 allocates a dict
+main: may raise Exception, ValueError; may allocate: line 30 allocates a dict

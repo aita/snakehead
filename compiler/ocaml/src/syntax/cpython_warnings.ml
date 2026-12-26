@@ -2,12 +2,11 @@
 (* What CPython 3.14's compiler reports as a SyntaxWarning, which Snakehead always rejects
     (SPEC.md 7.1). The lexer rejects the lexical ones (an
    invalid escape sequence, an invalid octal escape, a number followed at once by a keyword:
-   SW1 to SW3). This pass rejects the rest, which CPython finds on the tree (Python/codegen.c,
-   Python/ast_preprocess.c): `is` with a literal (SW4), an assert of a non-empty tuple (SW5),
-   `return`, `break` and `continue` leaving a `finally` (PEP 765, SW6 and SW7), a call of
+   SW1 to SW3) and the checker `return`, `break` and `continue` leaving a `finally` (PEP 765, SW6
+   and SW7). This pass rejects the rest, which CPython's code generator finds on the tree
+   (Python/codegen.c): `is` with a literal (SW4), an assert of a non-empty tuple (SW5), a call of
    a literal (SW8), and a literal subscripted, or indexed by a literal of another type, where it
-   cannot be (SW9, SW10). (A `return` in a loop inside a `finally`, of which CPython does not warn,
-   is the checker's error.) Each error is CPython's own message, the "perhaps you missed a comma?"
+   cannot be (SW9, SW10). Each error is CPython's own message, the "perhaps you missed a comma?"
    included; it runs on each module's tree before the checker, so the error is the same whatever
    the checker would have said of the expression.
 
@@ -124,27 +123,22 @@ let arguments (a : A.arguments) =
   List.iter (fun x -> expr x) a.defaults;
   List.iter (Option.iter (fun x -> expr x)) a.kw_defaults
 
-(* [final]: the statement is in a finally clause, and in no function or loop inside that clause *)
-let rec stmt ~final (s : A.stmt) =
-  let e x = expr x and t x = expr ~store:true x and body = List.iter (stmt ~final) and inner = List.iter (stmt ~final:false) in
-  let leaves what = if final then warning s.sloc "'%s' in a 'finally' block" what in
+let rec stmt (s : A.stmt) =
+  let e x = expr x and t x = expr ~store:true x and body = List.iter stmt in
   match s.s with
   | A.FunctionDef f ->
     List.iter e f.decorators; arguments f.fargs; Option.iter e f.returns;
-    List.iter (fun (p : A.type_param) -> Option.iter e p.tbound) f.type_params; inner f.body
+    List.iter (fun (p : A.type_param) -> Option.iter e p.tbound) f.type_params; body f.body
   | A.ClassDef c ->
     List.iter e c.cdecorators; List.iter e c.bases; List.iter (fun (k : A.keyword) -> e k.value) c.keywords;
     List.iter (fun (p : A.type_param) -> Option.iter e p.tbound) c.ctype_params; body c.cbody
-  | A.Return v -> leaves "return"; Option.iter e v
-  | A.Break -> leaves "break"
-  | A.Continue -> leaves "continue"
+  | A.Return v -> Option.iter e v
   | A.Delete ts -> List.iter t ts
   | A.Assign (ts, v) -> e v; List.iter t ts
   | A.AugAssign (x, _, v) -> t x; e v
   | A.AnnAssign (x, a, v, _) -> e a; Option.iter e v; t x
-  | A.For (x, it, b, o) -> e it; t x; inner b; body o
-  | A.While (c, b, o) -> e c; inner b; body o
-  | A.If (c, b, o) -> e c; body b; body o
+  | A.For (x, it, b, o) -> e it; t x; body b; body o
+  | A.While (c, b, o) | A.If (c, b, o) -> e c; body b; body o
   | A.With (items, b) ->
     List.iter (fun (it : A.withitem) -> e it.context_expr; Option.iter t it.optional_vars) items; body b
   | A.Raise (x, y) -> Option.iter e x; Option.iter e y
@@ -154,7 +148,7 @@ let rec stmt ~final (s : A.stmt) =
       | _ :: rest -> last_bare rest
       | [] -> () in
     last_bare hs;
-    body b; List.iter (fun (h : A.handler) -> Option.iter e h.htype; body h.hbody) hs; body o; List.iter (stmt ~final:true) f
+    body b; List.iter (fun (h : A.handler) -> Option.iter e h.htype; body h.hbody) hs; body o; body f
   | A.Assert (x, m) ->
     (* SW5: codegen_assert *)
     (match x.desc with
@@ -169,4 +163,4 @@ let rec stmt ~final (s : A.stmt) =
   | _ -> ()
 
 (* Every statement of a module's tree, in source order: the first such construct is the error. *)
-let check (m : A.module_) = List.iter (stmt ~final:false) m.body
+let check (m : A.module_) = List.iter stmt m.body

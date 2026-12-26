@@ -15,48 +15,33 @@ export module os_realpath;
 
 import snakehead;
 
-namespace snk::os_realpath {
-
-namespace py = snakehead;
-using py::list, py::str;
-
-}  // namespace snk::os_realpath
-
 export namespace snk::os_realpath {
 
-inline str ROOT{};
-inline list<std::pair<str, str>> LINKS = list<std::pair<str, str>>::of_object(nullptr);
-inline list<str> PATHS = list<str>::of_object(nullptr);
+inline snakehead::str ROOT{};
+inline snakehead::list<std::pair<snakehead::str, snakehead::str>> LINKS = snakehead::list<std::pair<snakehead::str, snakehead::str>>::of_object(nullptr);
+inline snakehead::list<snakehead::str> PATHS = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L14: def shown(p: str, base: str) -> str:
-SNK_SMALL str shown(str p, str base);
+SNK_SMALL snakehead::str shown(snakehead::str p, snakehead::str base);
 
 // L18: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, ROOT);
-    py::trace(tracer, LINKS);
-    py::trace(tracer, PATHS);
+    snakehead::trace(snk_h_tracer, ROOT);
+    snakehead::trace(snk_h_tracer, LINKS);
+    snakehead::trace(snk_h_tracer, PATHS);
 }
 
 // os_realpath.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (os_realpath.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (os_realpath.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """os.path.realpath() with strict= of each kind, on a system with symbolic links.""" import
-//         os import shutil import sys ROOT = "build/os_realpath.tmp" LINKS = [("file", "to_file"),
-//         ("dir", "to_dir"), ("none", "broken"), ("loop", "loop"), ("two", "one"), ("one", "two"),
-//         ("dir/../to_file", "around"), ("to_dir/", "slashed"), ("none/x/..", "up"), (".", "here"),
-//         ("to_file/..", "through")] PATHS = ["", "to_file", "to_dir/deep", "to_dir/none",
-//         "broken", "broken/x", "loop", "loop/x", "one", "one/..", "around", "file/", "file/.",
-//         "file/..", "to_file/", "to_file/x", "slashed/deep/", "up", "here/here/to_dir", "through",
-//         "dir/deep/../../to_dir/deep"] def shown(p: str, base: str) -> str:
+// L1: """os.path.realpath() with strict= of each kind, on a system with symbolic links.""" import os import shutil import sys ROOT = "build/os_realpath.tmp" LINKS = [("file", "to_file"), ("dir", "to_dir"), ("none", "broken"), ("loop", "loop"), ("two", "one"), ("one", "two"), ("dir/../to_file", "around"), ("to_dir/", "slashed"), ("none/x/..", "up"), (".", "here"), ("to_file/..", "through")] PATHS = ["", "to_file", "to_dir/deep", "to_dir/none", "broken", "broken/x", "loop", "loop/x", "one", "one/..", "around", "file/", "file/.", "file/..", "to_file/", "to_file/x", "slashed/deep/", "up", "here/here/to_dir", "through", "dir/deep/../../to_dir/deep"] def shown(p: str, base: str) -> str:
 void snk_h_start();
 
 }  // namespace snk::os_realpath

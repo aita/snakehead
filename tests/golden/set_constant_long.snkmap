@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file set_constant_long.cppm set_constant_long.py
 file set_constant_long.impl.cpp set_constant_long.py
-27 4 s29 = {
-65 35 print(s29)
-66 36 s30 = {
-101 68 print(s30)
-102 69 s31 = {
-138 102 print(s31)
-139 103 s32 = {
-176 137 print(s32)
-177 138 s100 = {
-282 240 print(s100)
-f 28 283 1 <module>
-287 4 s29 = {
+21 4 s29 = {
+60 35 print(s29)
+63 36 s30 = {
+98 68 print(s30)
+101 69 s31 = {
+137 102 print(s31)
+140 103 s32 = {
+177 137 print(s32)
+180 138 s100 = {
+285 240 print(s100)
+f 22 288 1 <module>
+291 4 s29 = {
