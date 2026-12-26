@@ -432,6 +432,7 @@ whether the solver has proved that this expression gives a T and nothing else, a
 | are-we-fast-yet, 14 | 115, 89 | 4.6, 3.5 | 454, 405 of 1,934 |
 | pyperformance, 5 | 37, 34 | 2.1, 1.9 | 61, 51 of 395 |
 | `tests/flow`, the shapes without hints, 44 | 299, 313 | 3.8, 3.7 | 950, 926 of 1,466 |
+| `tests/cases/dyn*.py`, 219 | 1,460, 1,760 | 47, 49 | 10,629, 10,550 of 12,592 |
 | programs that import `json`, `re`, `argparse`; duum | the same | the same | the same: section 9, item 2 |
 
 | instructions | today | both | |
@@ -456,5 +457,5 @@ whether the solver has proved that this expression gives a T and nothing else, a
   in a loop weighs more than fifty beside it.
 
 **What it costs**: nqueens and fannkuch lose a little (fannkuch has two names more as `Any`s), and a small program that is no ordinary one
-takes a load more.
+takes a load more; one that is given up (every name of a module an `Any` at the end) takes its loads twice.
 The programs that the solver leaves alone (section 9, item 2) are as before.

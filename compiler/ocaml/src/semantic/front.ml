@@ -3434,13 +3434,19 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       if !Flow.solved && Hashtbl.fold (fun k () any -> any || Flow.candidate k) Anys.names false then typed_more p else p
     end in
   let present_order () =
-    if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then prerr_endline "flow first: given up, the present order instead";
+    if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None || !Dynamic.why then prerr_endline "flow first: given up, the present order instead";
     let loads = !Flow.every_load in
     Flow.gave_up := true;
     next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var;
     Fun.protect ~finally:(fun () -> Flow.gave_up := false) (fun () -> extra_loads := loads; load_program ~project source) in
   match go false with
-  | p -> (match typed_more p with p -> finish p | exception Turned_gave_up -> present_order ())
+  | p ->
+    (* (every name of a module may be an Any only after the last tries, too) *)
+    let turned = !Flow.all_names in
+    (match typed_more p with
+     | _ when turned && Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false -> present_order ()
+     | p -> finish p
+     | exception Turned_gave_up -> present_order ())
   | exception Turned_gave_up -> present_order ()
   (* (a program is refused for what the present order says of it) *)
   | exception (Syntax.Diag.Error _ | Failure _) when !Flow.all_names -> present_order ()
