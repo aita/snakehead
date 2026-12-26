@@ -943,14 +943,49 @@ def any_of(g: Gen, members: list[Ty], line: int) -> int:
                 out.append(type_index(g, t, line))
             case _:
                 pass
+    if tagged() and len(ts) > 1 and any(is_adict(t) for t in ts):
+        out.append(type_index(g, TNone(), line))  # (it holds others than the dict too)
     return im.add_type("A" + commas(out), [18, len(out)] + out)
 
 
 def tagged_type(g: Gen, k: Ty, v: Ty, line: int) -> int:
     """A dict of dynamic code whose keys and values are of these types (only one of an Any's members, or a parameter's)."""
-    ki = type_index(g, k, line)
-    vi = type_index(g, v, line)
+    ki = precise(g, k, line)
+    vi = precise(g, v, line)
     return g.image.add_type(f"D{ki},{vi}", [23, ki, vi])
+
+
+def precise(g: Gen, t: Ty, line: int) -> int:
+    """A type by which a value that dynamic code puts into such a dict is checked: of a union every member, as of a
+    parameter."""
+    im = g.image
+    held = adict_kv(t) if tagged() else None
+    if held is not None:
+        return tagged_type(g, held[0], held[1], line)
+    match t:
+        case TVar(name) if name in BOUND and resolve(g, t) != t:
+            return precise(g, resolve(g, t), line)
+        case TLiteral(b, _) if enum_of(g, t) is None and flag_of(g, t) is None:
+            return precise(g, b, line)
+        case TUnion():
+            us: list[Ty] = []
+            param_flat(g, t, us)
+            if not union_ok(g, t) or any(is_opaque(g, u) and not (is_set(u) or is_adict(u)) for u in us):
+                return type_index(g, t, line)
+            ms = [precise(g, u, line) for u in us]
+            return im.add_type("U" + commas(ms), [21, len(ms)] + ms)
+        case TOptional(e):
+            i = precise(g, e, line)
+            return im.add_type(f"o{i}", [8, i])
+        case TTuple(ts):
+            return tuple_desc(g, [precise(g, u, line) for u in ts])
+        case TTupleOf(e):
+            i = precise(g, e, line)
+            return im.add_type(f"T{i}", [14, i])
+        case TClass() if protocol_of(g, t) is not None:
+            return param_type(g, t, line)
+        case _:
+            return type_index(g, t, line)
 
 
 def member_kind(g: Gen, named: Ty, line: int) -> int:

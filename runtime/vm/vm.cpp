@@ -4797,7 +4797,7 @@ std::int64_t any_member(Word w, const Image* im, const TypeDesc& d)
         return -1;
     for (const std::uint32_t t : d.items) {
         const TypeTag tag = im->types[t].tag;
-        if (tag == T_TAGGED)   // (its words are Anys: tagged_member)
+        if (tag == T_TAGGED || tag == T_NONE)   // (its words are Anys; there are other members too)
             continue;
         if (tag == T_DICT ? is_dict_object(w.p) : tag == T_LIST ? is_list_object(w.p) : is_tuple_object(w.p))
             return t;

@@ -118,7 +118,7 @@ bool has_tagged(const Image* im, std::uint32_t t)
     const TypeDesc& d = im->types[t];
     return d.tag == T_TAGGED ? d.dict != nullptr
          : d.tag == T_OPT || d.tag == T_TUPOF ? has_tagged(im, d.a)
-         : (d.tag == T_ANY || d.tag == T_TUPLE) && std::any_of(d.items.begin(), d.items.end(), [&](std::uint32_t x) { return has_tagged(im, x); });
+         : (d.tag == T_ANY || d.tag == T_TUPLE || d.tag == T_UNION) && std::any_of(d.items.begin(), d.items.end(), [&](std::uint32_t x) { return has_tagged(im, x); });
 }
 // v, a value of typed code of type t, an Any, goes to dynamic code: each dict in it knows its type from then on
 void mark_tagged(Word v, const Image* im, std::uint32_t t)
@@ -128,7 +128,7 @@ void mark_tagged(Word v, const Image* im, std::uint32_t t)
     const TypeDesc& d = im->types[t];
     switch (d.tag) {
     case T_OPT: return mark_tagged(v, im, d.a);
-    case T_ANY:
+    case T_ANY: case T_UNION:
         for (const std::uint32_t x : d.items)
             mark_tagged(v, im, x);
         return;
@@ -327,7 +327,9 @@ Word item_for(const FieldListW* f, Word x)
     if (!snakehead::dyn::changing_typed(f->of))
         return Word();
     Word out;
-    if (!dyn_to(x, f->im, e, &out))
+    const TypeTag tag = f->im->types[e].tag;   // (an IntEnum's or a StrEnum's member would be its value)
+    const bool member = any_kind(x) == A_OBJ && (tag == T_INT || tag == T_FLOAT || (tag == T_STR && x.p->type != &StrObject::gc_type));
+    if (member || !dyn_to(x, f->im, e, &out))
         return raised() ? void() : throw_text<TypeError>("a " + type_text(f->im, f->t) + " takes no " + any_type_name(x) + " (typed code holds the list, whose hint gives its items' type)"), Word();
     lend_word(x, f->im, e, out, Given::Keep);
     return out;
@@ -1961,6 +1963,7 @@ Word held_word(Word w, const Image* im, std::uint32_t t)
 
 // w, an Any that dynamic code puts into a dict of typed code (or that is in one typed code takes), as a dict of typed code has
 // a t: *out, an Any too, a list in it typed and held by its type. False: it is no t, or an exception is pending.
+bool tagged_member(Word w, const Image* im, const TypeDesc& d, Word* out);
 bool tagged_item(Word w, const Image* im, std::uint32_t t, Word* out)
 {
     const TypeDesc& d = im->types[t];
@@ -1968,6 +1971,31 @@ bool tagged_item(Word w, const Image* im, std::uint32_t t, Word* out)
     *out = w;
     if (held_at_once(w, im, t))
         return true;
+    if (k == A_OBJ && (d.tag == T_INT || d.tag == T_FLOAT || d.tag == T_STR))   // (an IntEnum's or a StrEnum's member would be its value)
+        return false;
+    if (d.tag == T_OPT)
+        return k == A_NONE || tagged_item(w, im, d.a, out);
+    if (d.tag == T_UNION)
+        return tagged_member(w, im, d, out);
+    if (d.tag == T_TUPLE || d.tag == T_TUPOF) {   // (a tuple of Anys: itself where nothing in it is another then)
+        if (k != A_OBJ || w.p == nullptr)
+            return false;
+        const Word given = as_tuple_w(w);
+        if (raised() || !is_tuple_object(given.p) || (d.tag == T_TUPLE && tuple_size(given.p) != static_cast<std::int64_t>(d.items.size())))
+            return false;
+        const std::int64_t n = tuple_size(given.p);
+        Object* const made = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
+        bool same = true;
+        for (std::int64_t i = 0; i < n; i++) {
+            Word x;
+            if (!tagged_item(fields_of(given.p)[i], im, d.tag == T_TUPLE ? d.items[static_cast<std::size_t>(i)] : d.a, &x))
+                return false;
+            same = same && x.u == fields_of(given.p)[i].u;
+            shade_word(fields_of(made)[i] = x);
+        }
+        *out = same ? given : wp(made);
+        return true;
+    }
     const bool read = std::exchange(only_read, false), held = std::exchange(only_held, false);
     Word typed;
     const bool fits = dyn_to(w, im, t, &typed) && !raised();
@@ -1979,15 +2007,36 @@ bool tagged_item(Word w, const Image* im, std::uint32_t t, Word* out)
         return false;
     if (is_field_list(w) && typed.p == static_cast<const FieldListW*>(w.p)->of)
         return true;
-    const Word x = box_dynamic(typed, im, t);
-    if (raised())
-        return false;
-    // (a tuple of which nothing changed is itself)
-    if (k == A_OBJ && x.p != w.p && any_kind(x) == A_OBJ && is_tuple_object(w.p) && is_tuple_object(x.p) && tuple_size(w.p) == tuple_size(x.p)
-        && std::memcmp(static_cast<const void*>(fields_of(w.p)), static_cast<const void*>(fields_of(x.p)), static_cast<std::size_t>(tuple_size(x.p)) * sizeof(Word)) == 0)
-        return true;
-    *out = x;
-    return true;
+    *out = box_dynamic(typed, im, t);
+    return !raised();
+}
+// ... of a union, the first of its members that has it as it is; else a bool as the int, an int as the float (union_takes)
+bool tagged_member(Word w, const Image* im, const TypeDesc& d, Word* out)
+{
+    const AnyKind k = any_kind(w);
+    *out = w;
+    bool has_int = false, has_float = false;
+    for (const std::uint32_t t : d.items) {
+        const TypeTag tag = im->types[t].tag;
+        has_int = has_int || tag == T_INT;
+        has_float = has_float || tag == T_FLOAT;
+        if (tag == T_INT || tag == T_FLOAT || tag == T_BOOL || tag == T_NONE || tag == T_STR) {
+            if (tag == T_INT && k == A_BOOL)
+                continue;
+            if (any_isinstance(w, im, false, t))
+                return true;
+        } else if (tagged_item(w, im, t, out)) {
+            return true;
+        } else if (raised()) {
+            return false;
+        }
+        *out = w;
+    }
+    if (k == A_BOOL && has_int)
+        return *out = box_int(w.u == anyw::true_ ? 1 : 0), true;
+    if (k == A_INT && has_float)
+        return *out = box_float(to_float(any_Int(w))), true;
+    return false;
 }
 // d[key] = x by dynamic code, of a dict that typed code holds by a type: key and x as that type has them, else the TypeError
 // (false). A key that is there stays the one it is.
@@ -2039,7 +2088,7 @@ bool take_dict(Word w, const Image* im, std::uint32_t t)
             Word x;
             if (only_read ? !dyn_to(key, im, types.a, &x) || !dyn_to(value, im, types.b, &x) : !tagged_item(key, im, types.a, &x) || !tagged_item(value, im, types.b, &x))
                 return false;
-            floats = floats || (any_kind(value) == A_INT && x.u != value.u);
+            floats = floats || (any_kind(value) != A_OBJ && x.u != value.u);
             now.append(x);
         }
     }
@@ -2067,6 +2116,8 @@ bool as_member(Word w, const Image* im, std::uint32_t t, Word* out)
     if (d.tag != T_ANY)
         return dyn_to(w, im, t, out);
     const bool tuple = any_kind(w) == A_OBJ && is_tuple_object(w.p);
+    if (d.items.size() == 1 && im->types[d.items[0]].tag == T_TAGGED)   // (a dict alone, not a union with one)
+        return dyn_to(w, im, d.items[0], out);
     if (d.items.empty() || any_kind(w) != A_OBJ || !(tuple || is_list_object(w.p) || is_dict_object(w.p)))
         return true;
     for (const std::uint32_t m : d.items) {

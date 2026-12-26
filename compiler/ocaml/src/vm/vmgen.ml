@@ -581,6 +581,7 @@ let rec has_tagged (t : ty) =
 (* DYNTO's C, and a parameter's: what becomes of the list a typed one is made of (image version 31) *)
 let lent_number = function LKeep -> 0 | LRead -> 1 | LHold -> 2 | LBack -> 3 | LRefuse -> 4
 
+let protocol_type : (loc -> ty -> int) ref = ref (fun _ _ -> 0)   (* (param_type of one, below) *)
 let rec type_index loc (t : ty) : int =
   let raw = t in
   let t = base_ty t in
@@ -665,11 +666,40 @@ and any_of loc (ts : ty list) =
         | _ when !tagged && is_adict t -> (match adict_kv t with TAny, TAny -> None | k, v -> Some (tagged_type loc k v))
         | TDict (k, v) when is_adict t -> let k = item k in let v = item v in Some (intern !img.types (Printf.sprintf "d%d,%d" k v) (fun () -> DDict (k, v)))
         | TList _ | TDict _ -> Some (type_index loc t)
-        | _ -> None) ts)
+        | _ -> None) ts
+                @ (if List.length ts > 1 && List.exists is_adict ts && !tagged then [ type_index loc TNone ] else []))   (* (it holds others than the dict too) *)
   end
 
 (* a dict of dynamic code whose keys and values are of these types *)
-and tagged_type loc k v = let k = type_index loc k in let v = type_index loc v in intern !img.types (Printf.sprintf "D%d,%d" k v) (fun () -> DTagged (k, v))
+and tagged_type loc k v = let k = precise loc k in let v = precise loc v in intern !img.types (Printf.sprintf "D%d,%d" k v) (fun () -> DTagged (k, v))
+
+(* a type by which a value that dynamic code puts into such a dict is checked: of a union every member, as of a parameter *)
+and precise loc (t : ty) : int =
+  match t with
+  | _ when !tagged && is_adict t -> let k, v = adict_kv t in tagged_type loc k v
+  | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> precise loc (resolve t)
+  | TLiteral (b, _) when enum_of t = None && flag_of t = None -> precise loc b
+  | TMaybe t -> precise loc (or_none t)
+  | TUnion us ->
+    let rec flat t = match t with
+      | TUnion us -> List.concat_map flat us
+      | TOptional u -> flat u @ [ TNone ]
+      | TVar n when List.mem_assoc n !tsubst && resolve t <> t -> flat (resolve t)
+      | t -> [ t ] in
+    let us = List.concat_map flat us in
+    if not (union_ok t) || List.exists opaque us then type_index loc t
+    else let ms = List.map (precise loc) us in intern !img.types ("U" ^ String.concat "," (List.map string_of_int ms)) (fun () -> DUnion ms)
+  | TOptional e -> let i = precise loc e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
+  | TTuple us -> let us = List.map (precise loc) us in intern !img.types ("t" ^ String.concat "," (List.map string_of_int us)) (fun () -> DTuple us)
+  | TTupleOf e -> let i = precise loc e in intern !img.types (Printf.sprintf "T%d" i) (fun () -> DTupleOf i)
+  | TClass c when is_protocol c -> !protocol_type loc t
+  | _ -> type_index loc t
+
+(* a host's object, or any value: nothing to check *)
+and opaque t = match base_ty t with
+  | TAny | TJob _ | TExecutor | TTraceback | TArray _ -> not (is_set t || is_adict t)
+  | TClass c -> is_host_class c
+  | _ -> false
 
 and intern_any d =
   let key = match d with DAnyOf ts -> "A" ^ String.concat "," (List.map string_of_int ts) | _ -> "a" in
@@ -730,6 +760,8 @@ let rec param_type loc (t : ty) =
   | TOptional e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
   | TTupleOf e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "T%d" i) (fun () -> DTupleOf i)
   | _ -> type_index loc t
+
+let () = protocol_type := param_type
 
 (* whether a tuple holds a typed list, which dynamic code changes where it is, and no typed dict, which it does not read *)
 let shares_lists (t : ty) =
