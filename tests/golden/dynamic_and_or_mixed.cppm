@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -28,10 +29,13 @@ inline Any b{};
 inline Any c{};
 inline Any _dyn_a_30_0{};
 inline bool snk_h_set_Zudyn_a_30_0{};
+inline bool snk_h_set_a{};
 inline Optional<double> _dyn_b_31_4 = Optional<double>{std::monostate{}};
 inline bool snk_h_set_Zudyn_b_31_4{};
+inline bool snk_h_set_b{};
 inline Any _dyn_c_32_8{};
 inline bool snk_h_set_Zudyn_c_32_8{};
+inline bool snk_h_set_c{};
 
 // L6: def told(name, v):
 SNK_SMALL Any told(str name, Any v);
@@ -43,7 +47,7 @@ Any both(Any a, Any b, Any c);
 Any either(Any a, Any b, Any c);
 
 // L19: def nested(a, b, c, d):
-Any nested(Any a, Any b, Any c, Any d);
+Any nested(Any a, Any b, Any c, std::int64_t d);
 
 // L26: def kind(o):
 Any kind(Any o);

@@ -1,0 +1,17 @@
+snakehead-sourcemap 1
+file dynamic_object_text.cppm dynamic_object_text.py
+30 4 class V:
+44 7 class D:
+59 11 class E:
+file dynamic_object_text.impl.cpp dynamic_object_text.py
+28 5 def __init__(self, x): self.x = x
+47 13 def cut(s): return "?".join([p.split(" at 0x")[0] for p in s.split(">")])
+f 48 60 13 cut
+63 14 def f(d, xs):
+71 15 print(cut(str(d)), cut(repr(d)), cut(f"{d} {d!r}"), cut(str(xs)), cut(f"{xs}"))
+91 16 print(cut("%s %r" % (d, xs)), cut("{} {!r}".format(d, d)))
+f 64 105 14 f
+108 17 d = D(V(1), 2)
+116 18 f(d, [V(1)]); print(cut(str(E(d))), cut(str({"a": d})), cut(str((V(1), 1))), cut(str([V(3)])), cut(str(V(2))))
+f 109 148 1 <module>
+152 17 d = D(V(1), 2)

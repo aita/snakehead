@@ -93,6 +93,7 @@ inline Any g{};
 inline Any h{};
 inline A* a{};
 inline Int n{};
+inline bool snk_h_set_n{};
 inline Any add{};
 
 // L9: =i:
@@ -118,7 +119,7 @@ struct lambda_closure_5 {
 };
 
 // L6: def loop(n):
-Any loop(Any n);
+Any loop(std::int64_t n);
 
 // L19: =v
 struct lambda_closure_6 {

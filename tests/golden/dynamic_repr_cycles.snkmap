@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_repr_cycles.cppm dynamic_repr_cycles.py
 27 2 class X(Exception):
-g 66
-67 2 class X(Exception):
+g 67
+68 2 class X(Exception):
 file dynamic_repr_cycles.impl.cpp dynamic_repr_cycles.py
 25 3 def __str__(self):
 27 4 return "X!"

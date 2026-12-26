@@ -85,23 +85,14 @@ bool delegate_::body_2(Any& out)
 bool delegate_::snk_h_step(Any& out)
 {
     const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_10);
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_7);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L125: """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has
-        //         it."""
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        value = tmp_1;
-        // L125: """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has
-        //         it."""
-        tmp_2 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        given = tmp_2;
-        // L125: """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has
-        //         it."""
-        tmp_3 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        thrown = tmp_3;
+        value = py::dyn::unbound();
+        given = py::dyn::unbound();
+        thrown = py::dyn::unbound();
         // L126: if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of
         //         the program's may end with a value)
         //           for value in it:
@@ -109,20 +100,20 @@ bool delegate_::snk_h_step(Any& out)
         //               if given is not None:
         //                   it.send(given)  # (CPython's AttributeError)
         //           return None
-        tmp_4 = py::dyn::run(py::dyn::Op(49), "type", {it});  SNK_LEAVE_PASS();
-        tmp_5 = py::dyn::getattr(site_module_1, tmp_4);  SNK_LEAVE_PASS();
-        tmp_6 = py::dyn::eq(tmp_5, py::box(str("builtins")));  SNK_LEAVE_PASS();
-        and_1 = tmp_6;
+        tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {it});  SNK_LEAVE_PASS();
+        tmp_2 = py::dyn::getattr(site_module_1, tmp_1);  SNK_LEAVE_PASS();
+        tmp_3 = py::dyn::eq(tmp_2, py::box(str("builtins")));  SNK_LEAVE_PASS();
+        and_1 = tmp_3;
         if (and_1) {
-            tmp_7 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("send"))});
+            tmp_4 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("send"))});
                     SNK_LEAVE_PASS();
-            tmp_8 = py::dyn::truth(tmp_7);  SNK_LEAVE_PASS();
-            and_1 = !tmp_8;
+            tmp_5 = py::dyn::truth(tmp_4);  SNK_LEAVE_PASS();
+            and_1 = !tmp_5;
         }
         if (and_1) {
             // L127: for value in it:
-            tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));  SNK_LEAVE_PASS();
-            generator_1 = tmp_9;
+            tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));  SNK_LEAVE_PASS();
+            generator_1 = tmp_6;
         case 1:;
             if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
@@ -142,48 +133,47 @@ bool delegate_::snk_h_step(Any& out)
                     {
                         // L137: if not hasattr(it, "throw"):
                         //           raise thrown
-                        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                                {it, py::box(str("throw"))});  SNK_KEEP(tmp_10);
+                        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "hasattr",
+                                {it, py::box(str("throw"))});  SNK_KEEP(tmp_7);
                         if (py::raised())
                             return;
-                        bool tmp_11 = py::dyn::truth(tmp_10);
+                        bool tmp_8 = py::dyn::truth(tmp_7);
                         if (py::raised())
                             return;
-                        if (!tmp_11) {
+                        if (!tmp_8) {
                             // L138: raise thrown
-                            Any tmp_12 = py::dyn::run(py::dyn::Op(49), "to_raise", {thrown});
+                            Any tmp_9 = py::dyn::run(py::dyn::Op(49), "to_raise", {thrown});
                             if (py::raised())
                                 return;
-                            BaseException* tmp_13 = py::dyn::to_object<BaseException>(tmp_12,
-                                    false);
+                            BaseException* tmp_10 = py::dyn::to_object<BaseException>(tmp_9, false);
                             if (py::raised())
                                 return;
-                            py::raise(tmp_13);
+                            py::raise(tmp_10);
                             return;
                         }
                     }
                     {
                         // L139: value = it.throw(thrown)
-                        Any tmp_14 = py::dyn::callmethod(site_throw_1, it, {thrown});
+                        Any tmp_11 = py::dyn::callmethod(site_throw_1, it, {thrown});
                         if (py::raised())
                             return;
-                        value = tmp_14;
+                        value = tmp_11;
                     }
                 } else if (given.is_none()) {
                     {
                         // L141: value = next(it)
-                        Any tmp_15 = py::dyn::run(py::dyn::Op(42), "", {it});
+                        Any tmp_12 = py::dyn::run(py::dyn::Op(42), "", {it});
                         if (py::raised())
                             return;
-                        value = tmp_15;
+                        value = tmp_12;
                     }
                 } else {
                     {
                         // L143: value = it.send(given)
-                        Any tmp_16 = py::dyn::callmethod(site_send_2, it, {given});
+                        Any tmp_13 = py::dyn::callmethod(site_send_2, it, {given});
                         if (py::raised())
                             return;
-                        value = tmp_16;
+                        value = tmp_13;
                     }
                 }
             } SNK_EXCEPT(StopIteration, stop) {
@@ -207,10 +197,10 @@ bool delegate_::snk_h_step(Any& out)
                 py::generator_handle(this, py::take_raised(), hprev_2);
                 // L150: if hasattr(it, "close"):
                 //           it.close()
-                tmp_17 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("close"))});
+                tmp_14 = py::dyn::run(py::dyn::Op(49), "hasattr", {it, py::box(str("close"))});
                         SNK_LEAVE_PASS();
-                tmp_18 = py::dyn::truth(tmp_17);  SNK_LEAVE_PASS();
-                if (tmp_18) {
+                tmp_15 = py::dyn::truth(tmp_14);  SNK_LEAVE_PASS();
+                if (tmp_15) {
                     py::dyn::callmethod(site_close_1, it, {});  SNK_LEAVE_PASS();
                 }
                 // L152: raise
@@ -269,23 +259,23 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     static constinit const py::dyn::Site site_index_2{"index"};
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_join_2{"join"};
-    Any kwds = py::dyn::unbound();  SNK_CHECK(158);
-    Any part = py::dyn::unbound();  SNK_CHECK(158);
-    Any key = py::dyn::unbound();  SNK_CHECK(158);
-    Any values = py::dyn::unbound();  SNK_CHECK(158);
-    Any have = py::dyn::unbound();  SNK_CHECK(158);
-    Any positional = py::dyn::unbound();  SNK_CHECK(158);
-    Any i = py::dyn::unbound();  SNK_CHECK(158);
-    Any value = py::dyn::unbound();  SNK_CHECK(158);
-    Any least = py::dyn::unbound();  SNK_CHECK(158);
-    Any most = py::dyn::unbound();  SNK_CHECK(158);
-    Any takes = py::dyn::unbound();  SNK_CHECK(158);
-    Any rest = py::dyn::unbound();  SNK_CHECK(158);
-    Any at = py::dyn::unbound();  SNK_CHECK(158);
-    Any what = py::dyn::unbound();  SNK_CHECK(158);
-    Any letters = py::dyn::unbound();  SNK_CHECK(158);
-    Any missing = py::dyn::unbound();  SNK_CHECK(158);
-    Any shown = py::dyn::unbound();  SNK_CHECK(158);
+    Any kwds = py::dyn::unbound();
+    Any part = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any values = py::dyn::unbound();
+    Any have = py::dyn::unbound();
+    Any positional = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any value = py::dyn::unbound();
+    Any least = py::dyn::unbound();
+    Any most = py::dyn::unbound();
+    Any takes = py::dyn::unbound();
+    Any rest = py::dyn::unbound();
+    Any at = py::dyn::unbound();
+    Any what = py::dyn::unbound();
+    Any letters = py::dyn::unbound();
+    Any missing = py::dyn::unbound();
+    Any shown = py::dyn::unbound();
             SNK_ROOTS_GROUPS_IN(py::ctx(),
                     (name, names, kinds, given, defaults, args, keywords, module_, kwds, part, key,
                     values, have, positional, i, value, least, most, takes, rest, at, what, letters,
@@ -390,7 +380,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
         auto& [i_2, c_2] = held;
         count169_32 += 1;  SNK_KEEP(count169_32);
         // L169: [i for i, c in enumerate(kinds) if c in "pn"]
-        str tmp_11 = py::dyn::to_str(c_2);  SNK_CHECK(169);
+        str tmp_11 = py::dyn::str_to_find(c_2);  SNK_CHECK(169);
         if (py::text_has("pn", tmp_11)) {
             comp_2.append(i_2);  SNK_CHECK(169);
         }
@@ -529,7 +519,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
             bool tmp_35 = py::dyn::eq(n, key);  SNK_CHECK(182);
             if (tmp_35) {
                 Any tmp_36 = py::dyn::getitem(kinds, i_4);  SNK_CHECK(182);
-                str tmp_37 = py::dyn::to_str(tmp_36);  SNK_CHECK(182);
+                str tmp_37 = py::dyn::str_to_find(tmp_36);  SNK_CHECK(182);
                 if (py::text_has("nk", tmp_37)) {
                     comp_3.append(i_4);  SNK_CHECK(182);
                 }
@@ -732,15 +722,12 @@ void delegate_::trace_fields(py::Tracer& t) const
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
+    py::trace(t, this->and_1);
     py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
     py::trace(t, this->tmp_6);
-    py::trace(t, this->and_1);
-    py::trace(t, this->tmp_7);
-    py::trace(t, this->tmp_8);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_17);
-    py::trace(t, this->tmp_18);
+    py::trace(t, this->tmp_14);
+    py::trace(t, this->tmp_15);
     py::trace(t, this->returning);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);

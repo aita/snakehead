@@ -21,11 +21,13 @@ import snakehead;
 namespace snk::dynamic_slots {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_slots
 
 export namespace snk::dynamic_slots {
+
+inline constexpr const char* snk_file_ = "dynamic_slots.py";
 
 // L4: class S:
 struct S : Object {
@@ -45,7 +47,7 @@ struct S : Object {
 };
 
 // L19: class T(S):
-struct T : S {
+struct snk_h_type_T : S {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
@@ -129,18 +131,29 @@ struct W : Object {
 
 inline Any snk_u_Zudyncls_SZd_ZuZuslots_Zu{};
 inline Any snk_u_Zudyncls_SZd_k{};
-inline Any s{};
-inline Any t{};
 inline Any snk_u_Zudyncls_UZd_ZuZuslots_Zu{};
-inline Any u{};
 inline Any snk_u_Zudyncls_EZd_ZuZuslots_Zu{};
-inline Any m{};
 inline Any snk_u_Zudyncls_OZd_ZuZuslots_Zu{};
-inline Any o{};
 inline Any snk_u_Zudyncls_DZd_ZuZuslots_Zu{};
-inline Any d{};
-inline Any q{};
 inline Any snk_u_Zudyncls_WZd_ZuZuslots_Zu{};
+inline S* s{};
+inline snk_h_type_T* t{};
+inline bool snk_h_set_t{};
+inline bool snk_h_set_Zudyncls_UZd_ZuZuslots_Zu{};
+inline U* u{};
+inline bool snk_h_set_u{};
+inline bool snk_h_set_Zudyncls_EZd_ZuZuslots_Zu{};
+inline M* m{};
+inline bool snk_h_set_m{};
+inline bool snk_h_set_Zudyncls_OZd_ZuZuslots_Zu{};
+inline O* o{};
+inline bool snk_h_set_o{};
+inline bool snk_h_set_Zudyncls_DZd_ZuZuslots_Zu{};
+inline D* d{};
+inline bool snk_h_set_d{};
+inline Any q{};
+inline bool snk_h_set_q{};
+inline bool snk_h_set_Zudyncls_WZd_ZuZuslots_Zu{};
 
 // L9: def f(o, n, x):
 Any f(Any o, Any n, Any x);
@@ -148,26 +161,51 @@ Any f(Any o, Any n, Any x);
 // L13: def g(o, x):
 Any g(Any o, Any x);
 
-// L45: def h(o, x):
-SNK_SMALL Any h(Any o, Any x);
+template <class T> Any h(W* o, T x);
+
+template <> inline Any h<Int>(W* o, Int x)
+{
+    SNK_DEF("h", 45, Any);
+
+    static constinit const py::dyn::Site site_q_1{"q"};
+    static constinit const py::dyn::Site site_q_2{"q"};  SNK_ROOTS(o, x, (Any) tmp_1);
+    py::dyn::setattr(site_q_1, py::box(o), py::box(x));  SNK_DROP(x); SNK_CHECK_GC(45);
+    // L45: return o.q
+    Any tmp_1 = py::dyn::getattr(site_q_2, py::box(o));
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(45);
+    return tmp_1;
+}
+
+template <> inline Any h<str>(W* o, str x)
+{
+    SNK_DEF("h", 45, Any);
+
+    static constinit const py::dyn::Site site_q_1{"q"};
+    static constinit const py::dyn::Site site_q_2{"q"};  SNK_ROOTS(o, x, (Any) tmp_1);
+    py::dyn::setattr(site_q_1, py::box(o), py::box(x));  SNK_DROP(x); SNK_CHECK_GC(45);
+    // L45: return o.q
+    Any tmp_1 = py::dyn::getattr(site_q_2, py::box(o));
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(45);
+    return tmp_1;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_SZd_ZuZuslots_Zu);
     py::trace(tracer, snk_u_Zudyncls_SZd_k);
+    py::trace(tracer, snk_u_Zudyncls_UZd_ZuZuslots_Zu);
+    py::trace(tracer, snk_u_Zudyncls_EZd_ZuZuslots_Zu);
+    py::trace(tracer, snk_u_Zudyncls_OZd_ZuZuslots_Zu);
+    py::trace(tracer, snk_u_Zudyncls_DZd_ZuZuslots_Zu);
+    py::trace(tracer, snk_u_Zudyncls_WZd_ZuZuslots_Zu);
     py::trace(tracer, s);
     py::trace(tracer, t);
-    py::trace(tracer, snk_u_Zudyncls_UZd_ZuZuslots_Zu);
     py::trace(tracer, u);
-    py::trace(tracer, snk_u_Zudyncls_EZd_ZuZuslots_Zu);
     py::trace(tracer, m);
-    py::trace(tracer, snk_u_Zudyncls_OZd_ZuZuslots_Zu);
     py::trace(tracer, o);
-    py::trace(tracer, snk_u_Zudyncls_DZd_ZuZuslots_Zu);
     py::trace(tracer, d);
     py::trace(tracer, q);
-    py::trace(tracer, snk_u_Zudyncls_WZd_ZuZuslots_Zu);
 }
 
 // dynamic_slots.py's top, which the initialisation runs.
@@ -216,11 +254,11 @@ inline const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
 
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Param snk_dyn_T_init_[] = {{"a", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        nullptr, snk_dyn_T_init_, 1,
+inline const py::dyn::ClassTable snk_dyn_T_{&snk_h_type_T::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, nullptr, snk_dyn_T_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<T>(), a[0]))); }, "S.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<T>};
+         return py::box(static_cast<const Object*>(py::init(py::make<snk_h_type_T>(), a[0]))); },
+        "S.__init__", 0, nullptr, 0, &py::dyn::clone_object<snk_h_type_T>};
 inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 // the names of class U for dynamic code (snakehead::dyn::ClassTable)

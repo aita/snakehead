@@ -50,6 +50,7 @@ inline Any d{};
 inline Int i{};
 inline bool snk_h_set_i{};
 inline Q* q{};
+inline bool snk_h_set_q{};
 
 // L23: def bfs(self, g, s):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -68,17 +69,14 @@ struct Q_bfs final : Generator<Any, py::NoneType, py::NoneType> {
     Any m;
     ::snk::_dyn_collections::deque* q = nullptr;
     Any _dyn_m_28_12;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
     ::snk::_dyn_collections::deque* deque_1 = nullptr;
-    Any tmp_4;
+    Any tmp_1;
     Int _len_1;
     Any popleft_1;
-    Any tmp_5;
-    Iterator<Any>* tmp_6 = nullptr;
+    Any tmp_2;
+    Iterator<Any>* tmp_3 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
-    bool tmp_7;
+    bool tmp_4;
 
     Q_bfs(Q* self, Any g, Int s);
 

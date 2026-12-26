@@ -296,10 +296,14 @@ void shared(Int seed)
 void binomial(Int seed)
 {
     SNK_DEF("binomial", 43, void);
-    SNK_ROOTS(seed, (list<Int>) comp, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (::snk::random::Random*) random_1,
-            (Int) binomialvariate_2, (::snk::random::Random*) random_2, (str) tmp_1);
+    SNK_ROOTS(seed, (py::stack<::snk::random::Random>) random_obj,
+            (py::stack<::snk::random::Random>) random_obj_1, (list<Int>) comp,
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (::snk::random::Random*) random_1, (Int) binomialvariate_2,
+            (::snk::random::Random*) random_2, (str) tmp_1);
 
+    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<::snk::random::Random> random_obj_1;  SNK_KEEP(random_obj_1);
     ::snk::random::seed(Optional<Int>{py::some, seed});  SNK_GC();
     // L45: print([random.binomialvariate(n, p) for n, p in [(1, 0.5), (10, 0.3), (10, 0.9), (1000,
     //         0.4), (100, 0.0),
@@ -326,12 +330,12 @@ void binomial(Int seed)
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(45);
     // L47: print(Random(seed).binomialvariate(), Random(seed).binomialvariate(50))
     ::snk::random::Random* random_1 =
-            py::init_rooted(py::make<::snk::random::Random>(), Optional<Int>{py::some, seed});
+            py::init_rooted(random_obj.make(), Optional<Int>{py::some, seed});
             SNK_KEEP(random_1); SNK_CHECK_GC(47);
     Int binomialvariate_2 = random_1->binomialvariate(1, 0.5);
             SNK_KEEP(binomialvariate_2); SNK_DROP(random_1); SNK_CHECK(47);
     ::snk::random::Random* random_2 =
-            py::init_rooted(py::make<::snk::random::Random>(), Optional<Int>{py::some, seed});
+            py::init_rooted(random_obj_1.make(), Optional<Int>{py::some, seed});
             SNK_KEEP(random_2); SNK_DROP(seed); SNK_CHECK_GC(47);
     Int binomialvariate_3 = random_2->binomialvariate(50, 0.5);  SNK_DROP(random_2); SNK_CHECK(47);
     py::print(binomialvariate_2, binomialvariate_3);  SNK_CHECK_GC(47);
@@ -348,14 +352,17 @@ void binomial(Int seed)
 void own(Int seed)
 {
     SNK_DEF("own", 54, void);
-    SNK_ROOTS(seed, (::snk::random::Random*) r, (::snk::random::Random*) s, (list<double>) comp,
-            (str) floats_1, (Int) getrandbits_1, (Int) randint_1, (Int) randrange_1, (list<Int>) xs,
-            (Int) choice_1, (list<Int>) comp_2, (list<Int>) sample_1, (list<Int>) choices_1,
-            (str) snk_u);
+    SNK_ROOTS(seed, (py::stack<::snk::random::Random>) random_obj,
+            (py::stack<::snk::random::Random>) random_obj_1, (::snk::random::Random*) r,
+            (::snk::random::Random*) s, (list<double>) comp, (str) floats_1, (Int) getrandbits_1,
+            (Int) randint_1, (Int) randrange_1, (list<Int>) xs, (Int) choice_1, (list<Int>) comp_2,
+            (list<Int>) sample_1, (list<Int>) choices_1, (str) snk_u);
 
-    ::snk::random::Random* r = py::init_rooted(py::make<::snk::random::Random>(),
-            Optional<Int>{py::some, seed});  SNK_KEEP(r); SNK_CHECK_GC(55);
-    ::snk::random::Random* s = py::init_rooted(py::make<::snk::random::Random>(),
+    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<::snk::random::Random> random_obj_1;  SNK_KEEP(random_obj_1);
+    ::snk::random::Random* r = py::init_rooted(random_obj.make(), Optional<Int>{py::some, seed});
+            SNK_KEEP(r); SNK_CHECK_GC(55);
+    ::snk::random::Random* s = py::init_rooted(random_obj_1.make(),
             Optional<Int>{py::some, seed + 1});  SNK_KEEP(s); SNK_CHECK_GC(56);
     // L57: print(floats([r.random() for _ in range(3)] + [s.random()]), r.getrandbits(100),
     //         r.randint(0, 99),
@@ -484,9 +491,13 @@ void errors()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) seed_item_1, (::snk::random::Random*) random_1,
+    SNK_ROOTS((py::stack<::snk::random::Random>) random_obj,
+            (py::stack<::snk::random::Random>) random_obj_1, (py::shadow::ErasedWide) held,
+            (Int) seed_item_1, (::snk::random::Random*) random_1,
             (::snk::random::Random*) random_3);
 
+    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<::snk::random::Random> random_obj_1;  SNK_KEEP(random_obj_1);
     ::snk::random::snk_h_init();  SNK_CHECK_GC(3);
 
     {
@@ -527,11 +538,11 @@ void snk_h_top()
     // L110: print(a != random.random(), Random().random() != Random().random())
     bool snk_u = std_random::a != py::random::random();  SNK_GC();
     ::snk::random::Random* random_1 =
-            py::init_rooted(py::make<::snk::random::Random>(), Optional<Int>{py::nothing});
+            py::init_rooted(random_obj.make(), Optional<Int>{py::nothing});
             SNK_KEEP(random_1); SNK_CHECK_GC(110);
     double random_2 = random_1->random();  SNK_DROP(random_1); SNK_CHECK(110);
     ::snk::random::Random* random_3 =
-            py::init_rooted(py::make<::snk::random::Random>(), Optional<Int>{py::nothing});
+            py::init_rooted(random_obj_1.make(), Optional<Int>{py::nothing});
             SNK_KEEP(random_3); SNK_CHECK_GC(110);
     double random_4 = random_3->random();  SNK_DROP(random_3); SNK_CHECK(110);
     py::print(snk_u, random_2 != random_4);  SNK_GC();

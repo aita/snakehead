@@ -60,20 +60,19 @@ void snk_h_top()
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_add_2{"add"};
-            SNK_ROOTS((list<Any>) comp, (Any) comp_2, (Any) tmp_2, (Any) tmp_3, (Int) sum_of_comp,
-                    (Any) x_3, (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1,
-                    (Int) sum_of_comp_2, (Any) x_4, (Iterator<Any>*) tmp_6,
-                    (Iterator<Any>*) generator_2, (Int) tmp_8, (Iterator<Any>*) tmp_9,
-                    (Iterator<Any>*) generator_3, (Int) tmp_10, (Int) tmp_11, (Any) tmp_12,
-                    (Any) x_5, (Iterator<Any>*) tmp_13, (Iterator<Any>*) generator_4, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_17, (Any) comp_4, (Any) x_6, (Iterator<Any>*) tmp_19,
-                    (Iterator<Any>*) generator_5, (Int) tmp_21, (Any) tmp_22, (Any) tmp_23,
-                    (Any) tmp_24);
-    dyn_identity_meets_ints::nodes = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_identity_meets_ints::d = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_identity_meets_ints::s = py::stored_global<Any>(Any());  SNK_GC();
+    dyn_identity_meets_ints::nodes = py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_meets_ints::d = py::stored_global<Any>(py::dyn::unbound());
+    dyn_identity_meets_ints::s = py::stored_global<Any>(py::dyn::unbound());
 
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp;
+            SNK_ROOTS(comp, (Any) comp_2, (Any) tmp_2, (Any) tmp_3, (Int) sum_of_comp, (Any) x_3,
+                    (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1, (Int) sum_of_comp_2,
+                    (Any) x_4, (Iterator<Any>*) tmp_6, (Iterator<Any>*) generator_2, (Int) tmp_8,
+                    (Iterator<Any>*) tmp_9, (Iterator<Any>*) generator_3, (Int) tmp_10,
+                    (Int) tmp_11, (Any) tmp_12, (Any) x_5, (Iterator<Any>*) tmp_13,
+                    (Iterator<Any>*) generator_4, (Any) tmp_14, (Any) tmp_15, (Any) tmp_17,
+                    (Any) comp_4, (Any) x_6, (Iterator<Any>*) tmp_19, (Iterator<Any>*) generator_5,
+                    (Int) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24);
 
     for (std::int64_t ZuZu17_8 = 0; ZuZu17_8 < 50; ) {  SNK_GC_POLL(17);
 

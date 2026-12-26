@@ -117,7 +117,7 @@ void numbers()
 {
     SNK_DEF("numbers", 39, void);
 
-    Any d = py::dyn::unbound();  SNK_CHECK(40);
+    Any d = py::dyn::unbound();
             SNK_ROOTS(d, (list<Int>) ints, (Int) i, (str) value_1, (Int) held44, (list<Any>) comp,
                     (Int) i_2, (Any) lookup_1, (str) value_2, (Any) held44_2, (Any) snk_u,
                     (Int) held49, (Any) held49_2, (Any) held49_3, (Any) held49_4, (Any) held49_5,
@@ -273,8 +273,8 @@ void mixed(std::int64_t n)
 
     static constinit const py::dyn::Site site_values_1{"values"};
     static constinit const py::dyn::Site site_items_1{"items"};
-    Any seen = py::dyn::unbound();  SNK_CHECK(72);
-    Any k = py::dyn::unbound();  SNK_CHECK(72);
+    Any seen = py::dyn::unbound();
+    Any k = py::dyn::unbound();
             SNK_ROOTS(seen, k, (Any) tmp_1, (std::tuple<Any, Any, Any>) values_1, (Any) d,
                     (Any) seed, (Any) tmp_2, (Any) tmp_3, (Any) r, (Any) tmp_4, (Any) kind,
                     (str) tmp_6, (Any) tmp_9, (Any) what, (Any) tmp_14, (Int) held92,
@@ -421,7 +421,7 @@ void grown()
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_copy_1{"copy"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
-    Any d = py::dyn::unbound();  SNK_CHECK(104);
+    Any d = py::dyn::unbound();
             SNK_ROOTS(d, (Any) tmp_1, (Int) total, (Any) tmp_2, (Any) e, (Any) held116,
                     (Int) held116_2, (Any) held116_3);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(104);
@@ -470,7 +470,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = py::stored_global<Any>(Any());  SNK_GC();
+    dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = py::stored_global<Any>(py::dyn::unbound());
     dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
 
     dyn_dict_items::numbers();  SNK_CHECK(121);

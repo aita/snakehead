@@ -7,42 +7,36 @@ file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 227 238 class _Std:
 246 342 class _State:
 265 469 class Logger:
-g 508
-509 469 class Logger:
-g 511
-512 469 class Logger:
-g 515
-516 469 class Logger:
-g 587
-588 469 class Logger:
-g 591
-592 469 class Logger:
-g 626
-627 469 class Logger:
-g 648
-649 469 class Logger:
-g 652
-653 469 class Logger:
-g 676
-677 469 class Logger:
-g 705
-706 469 class Logger:
-g 709
-710 469 class Logger:
-g 713
-714 469 class Logger:
-g 717
-718 469 class Logger:
-g 721
-722 469 class Logger:
-g 725
-726 469 class Logger:
-g 729
-730 469 class Logger:
-g 733
-734 469 class Logger:
-g 736
-737 469 class Logger:
+g 506
+507 469 class Logger:
+g 577
+578 469 class Logger:
+g 581
+582 469 class Logger:
+g 616
+617 469 class Logger:
+g 638
+639 469 class Logger:
+g 642
+643 469 class Logger:
+g 666
+667 469 class Logger:
+g 686
+687 469 class Logger:
+g 690
+691 469 class Logger:
+g 694
+695 469 class Logger:
+g 698
+699 469 class Logger:
+g 702
+703 469 class Logger:
+g 706
+707 469 class Logger:
+g 710
+711 469 class Logger:
+g 714
+715 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 58 145 def with_values(self) -> Record:
 63 147 return self._with_values({})

@@ -73,8 +73,9 @@ export namespace snk::graphlib {
 struct CycleError : ValueError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L55: class TopologicalSorter:
@@ -123,14 +124,14 @@ struct TopologicalSorter_static_order final : Generator<Any, py::NoneType, py::N
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
+    static inline constinit const py::dyn::Site site_done_1{"done"};
     TopologicalSorter* self = nullptr;
     Any node_group;
     Any _dyn_from_265_12;
-    Any tmp_1;
     bool is_active_1;
     tuple_of<Any> get_ready_1;
-    Iterator<Any>* tmp_2 = nullptr;
-    Any snk_u;
+    Iterator<Any>* tmp_1 = nullptr;
+    Any tmp_2;
     Any tmp_3;
     Any tmp_4;
     Iterator<Any>* generator_1 = nullptr;
@@ -199,7 +200,8 @@ inline const bool snk_dyn_NodeInfo_p_registered_ = py::dyn::register_class(&snk_
 
 // the names of class CycleError for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::ClassTable snk_dyn_CycleError_{&CycleError::descriptor, nullptr, 0, nullptr,
-        0, nullptr, 0, nullptr, nullptr, 0,
+        0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<CycleError*>(o)->dyn_attrs_; },
+        nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<CycleError>())); }, "CycleError", 0,
         nullptr, 0, &py::dyn::clone_object<CycleError>};

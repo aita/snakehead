@@ -40,10 +40,12 @@ from hir.hir import (
     generic_of,
     is_default_text,
 )
+from syntax.own_member import MARK
 from vm.image import Unsupported, float_bits, text, u8, u32, ztext
 from vm.vm_code import Code, Frame, emit_func
 from vm.vm_expr import expr
 from vm.vm_layout import (
+    beside,
     chain,
     class_default_of,
     closed,
@@ -125,7 +127,7 @@ def compile_dc_init(g: Gen, file: str, c: Cls) -> None:
         for f in inits:
             kind = "keyword_only" if f.keyword_only else "positional"
             var = Var(-1, f.ty, False, False, False, f.name)
-            params.append(Param(f.name, f.ty, kind, f.default if f.factory is None else f.factory, var))
+            params.append(Param(f.name.removesuffix(MARK), f.ty, kind, f.default if f.factory is None else f.factory, var))
     frame = Frame(class_link(g, c) + ".__init__", "__init__", name, file, line, 1 + len(inits), params, NONE)
     frame.types = [f.ty for f in inits]
     emit_func(g, frame, code)
@@ -231,19 +233,41 @@ def carries_attrs(g: Gen, c: Cls) -> bool:
     k: Cls | None = c
     while k is not None and not k.builtin:
         o = generic_of(k)
-        if g.dynamic_modules.get(k.module, False) and not (o.dataclass and (o.frozen or o.dslots)) and is_plain(k):
+        if g.dynamic_modules.get(k.module, False) and not (o.dataclass and (o.frozen or o.dslots)) and is_plain(k) and has_dict(k):
             return True
         k = k.base
     return False
 
 
+def has_dict(c: Cls) -> bool:
+    """Whether an object of c has a __dict__: a class above it, or it, says no slots (a Protocol and abc's ABC do)."""
+    k: Cls | None = c
+    while k is not None:
+        g = generic_of(k)
+        bare = g.kind == "protocol" or (g.name == "ABC" and g.module == "abc")
+        if g.host or g.builtin or not (g.dslots or bare):
+            return True
+        k = g.base
+    return False
+
+
 def is_plain(c: Cls) -> bool:
+    """A class with none of the built-in ones above it but the exceptions."""
     k: Cls | None = c
     while k is not None:
         if k.builtin:
-            return False
+            return is_exception(k)
         k = k.base
     return True
+
+
+def is_exception(c: Cls) -> bool:
+    k: Cls | None = c
+    while k is not None:
+        if k.builtin and k.name == "BaseException":
+            return True
+        k = k.base
+    return False
 
 
 def class_fields(g: Gen, c: Cls) -> list[tuple[str, int]]:
@@ -406,7 +430,7 @@ def emit_class(g: Gen, c: Cls) -> None:
     fields = class_fields(g, c)
     u32(b, len(fields))
     for name, ty in fields:
-        ztext(b, name.encode("utf-8"))
+        ztext(b, (f"<{name}>" if beside(c, name) else name).encode("utf-8"))
         u32(b, ty)
     index: dict[str, int] = {}
     for i, (name, _) in enumerate(fields):
@@ -429,7 +453,9 @@ def emit_class(g: Gen, c: Cls) -> None:
         hashed = (e.dhash or e.kind == "named_tuple") and generated(c, "__hash__") is not None
     facts = field_facts(g, c)
     listing = nearest_dataclass(c)
-    facts_needed = g.program.reflects and (listing is not None or any(f.width != 255 or f.annotated for f in facts))
+    facts_needed = (listing is not None and g.dynamic_modules.get("_dyn_dataclasses", False)) or (
+        g.program.reflects and (listing is not None or any(f.width != 255 or f.annotated for f in facts))
+    )
     names = vars_order(d)
     ordered = sorted(names) == sorted([name for name, _ in fields if not name.startswith("<")])
     u8(
@@ -455,7 +481,7 @@ def emit_class(g: Gen, c: Cls) -> None:
         put_indices(b, 0, [index_of(name) for name in names])
     if facts_needed:
         put_facts(g, b, c, listing, facts, len(fields), index)
-    members = members_of(g, c)
+    members = [m for m in members_of(g, c) if not beside(c, m.name)]
     u32(b, len(members))
     for m in members:
         text(b, m.name.encode("utf-8"))

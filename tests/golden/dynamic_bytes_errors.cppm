@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -17,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_bytes_errors {
 
 namespace py = snakehead;
-using py::Any, py::bytearray;
+using py::Any, py::bytearray, py::fn;
 
 }  // namespace snk::dynamic_bytes_errors
 
@@ -33,7 +34,7 @@ inline bytearray B = bytearray::of_object(nullptr);
 SNK_SMALL Any v(Any x);
 
 // L13: def show(what, f):
-void show(Any what, Any f);
+void show(std::int64_t what, fn<Any()> f);
 
 // L20: lambda:
 struct lambda_closure_0 {

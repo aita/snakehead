@@ -191,9 +191,15 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - Reflection (section 6; Reflection): where the member table cannot prove CPython's
   answer, a computed name faults (a class that is not closed, a field that may not be set yet, a
   method's bound method, an InitVar's class default, a dunder name, `setattr` of an unknown name
-  or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
+  or of a value of another type); `vars()` of an object below `Fraction` or a class of `pathlib` has their own fields too, which CPython keeps in slots
+  (one of `Fraction`'s set to a value of another type is a TypeError there, where CPython stores it); `o.closed = v` of an object below `io.StringIO` is
+  CPython's AttributeError with the text of a property; `vars(e)` of an exception has no `__notes__` after `add_note()`;
+  `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- In dynamic code the attributes that CPython's own exception classes have are set there, as in CPython (`args`, `__cause__`, `__context__`,
+  `__suppress_context__`, a `__traceback__` of None, `value`, `code`, `errno`, `strerror`, `filename`, `filename2`). Setting another of theirs after
+  `__init__` (`msg` or `lineno` of a class below `SyntaxError`, `name` below `ImportError`, `__notes__`) is a TypeError that says so.
 - In dynamic code a field that `__init__` may leave unset (first set under an `if`, or in another method) comes in `vars(o)`
   after those that `__init__` always sets: with `if f: self.x = 1` before `self.y = 2`, `vars(o)` has `y`, then `x`, where
   CPython's order is that of the assignments. Fields of the first kind keep theirs among themselves.
@@ -210,10 +216,12 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   mypy takes `cur` as a Node and Snakehead still as the optional
   (`tests/rejects/narrowed_by_assignment_shared.py`). Test it (`if cur is not None:`) or use a local.
   A local that no function shares is narrowed as in mypy (SPEC.md 4.3).
-- A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
-  and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
-  the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
-  is left out.)
+- A function whose result is a `TypeIs[T]` is not believed alone (SPEC.md 4.3, row 12a). In typed code a call that narrows its argument
+  tests the type too, unless the function's body is that test and no more, and where the two differ it raises `TypeError`; mypy trusts the
+  function and CPython goes on. So `def is_short(x: object) -> TypeIs[str]: return isinstance(x, str) and len(x) < 4` raises for a
+  long str (`tests/expect/raise/type_is_wrong.py`): its result is a `bool`, not a `TypeIs[str]`. In dynamic code nothing is tested.
+- The exit of a loop that has a `break` does not narrow: after `while v is None: ...` with a `break` where `v` was just
+  assigned, mypy takes `v` as what both ways out leave, and Snakehead as the union. Test it again after the loop.
 - Where a built-in calls the program's code (SPEC.md 8.1 item 32): `max()` and `min()` of an iterator
   with `key=` take all its elements before the first call of the key; `set(d)` hashes the keys again. Each saves a step or an iterator that
   nearly no program can tell from CPython's.
@@ -226,6 +234,14 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - On the C++ path, a frozen dataclass or NamedTuple of a typed module whose fields are all values (ints, floats, bools)
   is held by value: each time it goes into an `Any` of dynamic code it is an object of its own, so `is` and `id()`
   tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
+- `vars(x)` in dynamic code lists the attributes in the order they were first set, as CPython does. Where the paths
+  of `__init__` set them in different orders (`if k: self.b = 1; self.a = 2`, and the other way round in the `else`),
+  or a class below one that gives only some objects an attribute sets its own after it, it is a `TypeError` that says so.
+- `s |= t`, `s.update(t)` and `d.update(e)` of a set or a dict of dynamic code that threads share add one element at a time,
+  as the elements may be of any type, whose `__eq__` may run: another thread may see a part of them there, where CPython
+  adds numbers and strings all at once; and `s ^ t` reads one after the other. (A list's operations are one step for the others.)
+- An OrderedDict changed while dynamic code iterates over it raises a dict's `RuntimeError` ("dictionary changed size
+  during iteration"), and `move_to_end()` during the iteration raises none.
 - A bool that dynamic code gives to typed code as an `int` (an argument, a field, an item of a `list[int]`) arrives
   as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
 - A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here it is done and the view
@@ -239,6 +255,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises
   TypeError; here it is done, and the test goes on with the resized bytearray. (`b.find()`, `b.insert()`, `b[x]` and
   the others are CPython's.)
+- The random secret of a str's and a bytes' hash is fixed by `SNAKEHEAD_HASH_SEED`, not by CPython's `PYTHONHASHSEED`, whose values it takes and
+  gives the same hashes for. It is read at the first hash of a str or a bytes: a bad value does not stop a program that makes none. A build for a microcontroller or
+  WebAssembly has the seed 0 and reads no variable ([Options](options.md#the-seed-of-the-hashes)).
 - CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
   object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
 - On the VM, an iterator built-in that takes from another (`map(f, map(g, xs))`) is over where the inner one's function
@@ -254,8 +273,12 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   And two equal ones written in different orders print each in its own order, where CPython shows
   both in the first's, if an element of one is written as `//`, `%`, `/`, `>>`, `&`, `|` or `^` of an
   int past 64 bits, a true division of ints past 2**53, or an operation on complex numbers.
+- A set display of three constants or more with a str that CPython holds already as it compiles the display may iterate and print in another order than CPython's, under
+  the same seed too. CPython interns the strs of such a constant, and where one is there before, it builds the set anew from the first one's order.
+  Which strs those are depends on the interpreter and on what it has imported: `"date"` is one from the start, so `{"apple", "banana", "cherry", "date"}`
+  differs, and with `"datum"` it does not. Sets of ints are not concerned.
 - A nan is found by its bits, as in PyPy, where CPython asks for the same float object: as a key of a dict, in a set, and in a list,
-  a tuple or a deque (`in`, `index()`, `count()`, `remove()`, `==` and the order of two containers), and `hash()` of one is made of its bits. One nan gives
+  a tuple or a deque (`in`, `index()`, `count()`, `remove()`, `==` and the order of two containers), as a key of `itertools.groupby()`, and `hash()` of one is made of its bits. One nan gives
   CPython's results (`x in [x]`, `{x: 1}[x]`). Two nans made apart with the same bits count as one: `float("nan") in [float("nan")]` and
   `(float("nan"), 1) == (float("nan"), 1)` are True, and `len({float("nan"), float("nan")})` is 1, where CPython has False, False and 2. Nans of
   another sign or payload stay apart, and `==` of two floats is never true of a nan. SPEC.md 4.3 rows 7 to 8a.
@@ -266,13 +289,20 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - An operator of an `IntEnum`'s member in dynamic code that raises names the member's value, not its class, and the operator without its `=`:
   `E.A &= 1.5` says `unsupported operand type(s) for &: 'int' and 'float'`, where CPython says `for &=: 'E' and 'float'`. `stdlib/_enum.py` computes with the value.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
+- `open(p)` in dynamic code takes a `str` where the type of `p` is not known when compiling: a `Path`, `bytes` or a descriptor there is a `TypeError`
+  (`expected str, got Path`), so `open(str(p))`.
 - `g.throw(cls)` in dynamic code where `cls` is a variable that holds a class, and `e.__notes__.append(...)` in dynamic code on the register VM, are a
   `TypeError` that says so: write `g.throw(ValueError)` or `g.throw(cls())`, and `e.add_note(...)`.
 - In dynamic code a method read from its class (`C.m`) is another object each time: `C.m is C.m` is False (`==` and a dict's
   key are as in CPython). It takes an object of `C` or of a class below; another object, and a static or class method of a
   class that is a value (`c = C; c.make()` where only the run knows `c`), is a `TypeError` that says so.
+- In dynamic code the arguments of `x.m(f())` are evaluated before `m` is looked up in `x`. Where `x` has no `m`, `f` has
+  run when the `AttributeError` is raised; CPython raises it first.
 - In dynamic code `yield from x` in a generator whose hint is `Iterator[...]` or a `Generator` of no `Any` walks `x`: what is
   sent or thrown there does not reach `x`. Without the hint, or with `Generator[Any, Any, Any]`, it does, as in CPython.
+- A hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
+  parameter is an error, where CPython checks no hint. `dict`, `set` and `frozenset` hold an `Any`, so another value
+  there is not noticed.
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
@@ -337,11 +367,12 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 
 - In dynamic code `print()` takes the text of every argument before it writes any; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints.
+- In dynamic code `d == vars(x)` of a dict `d` asks the values' `__eq__` in the order of `x`'s attributes, CPython in `d`'s. Where the order in which `x` got its
+  attributes is not known when compiling, `vars(x)` and `x.__dict__` raise a TypeError wherever that order could show, also as the right operand of an `==`
+  that another class answers.
 - `setattr(o, name, f)` in dynamic code, with a name made as the program runs, may put a value over a method. Typed code calls that value, but
   where it reads the method without calling it, takes the object as a Protocol, or calls it with arguments or for a result that it cannot pass
   through the look-up, it has the class's own method. With a name that the program writes these are compile-time errors.
-- In dynamic code the AttributeError of a method that the object does not have comes after the call's arguments ran
-  (`o.nothing(f())` runs `f`); CPython raises it before them.
 - `is` of two ints, two floats or two complex numbers of dynamic code compares their values, as PyPy's does: `x + 1 is y + 1` is True
   where the sums are equal, and CPython's answer depends on what it keeps (small ints, a constant used twice).
 - **A `sqlite3` cursor dropped in the middle of its rows** (`con.execute("select v from t").fetchone()`) holds its
@@ -465,7 +496,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   expected are reported where the value is an `Any`; so is what looks at the items of a container of them (`sorted(xs)`,
   `print(xs)`). Binding it, passing it on as an `Any`, putting it in a list or a dict, `is None`, `isinstance()`, a class pattern
   and `snakehead.types.narrow(T, x)` are not. The checker makes each operation on an `Any` a node of its own, so the
-  program that was checked says where they are, and nothing is checked twice. A name that `isinstance()` or a pattern tested on
+  program that was checked says where they are, and nothing is checked twice. A name that `isinstance()`, a function of a `TypeIs[T]` or a pattern tested on
   every way to a place counts as tested there (`tested.ml`); the items of a tested dict or list are `Any`s again. Of `x.a.b` the first
   operation is reported. One on a name that `untyped` reports is not, unless that tag is off. Limits: `narrow()` takes a class
   by its name (`narrow(list, x)`, not `narrow(list[int], x)`); what a `defaultdict` or a `Counter` gives is an `Any`
@@ -514,12 +545,11 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
-- **A field by the name of a private field, or a method or a property by the name of any private member, that only Snakehead's own
-  standard library has** (`self._index` or `_index_below` in a class deriving from `random.Random`): it would replace that one, where
-  CPython has nothing to replace. It is an error that says so; give yours another name. A field that a method stores by the name of a private method works.
-  One that CPython's class has too (`_randbelow`) is overridden as in CPython. In dynamic code a store in an object whose class is not known (`x._index = 3`) is an
-  error too where a class of the program, defined before it, derives from such a class, whatever `x` is; `setattr()` of such an
-  object is not seen.
+- **An object's own field by the name of a method** (`self.run = self.quick` in a class with a `def run`), ordinary in Python, where
+  the field hides the method for that object. So are a class's value and a method of one name (CPython keeps the later),
+  a method by the name of a base class's field, and in typed code a field by the name of a base class's method. Each is an
+  error with both lines; give one of the two another name. That holds of a dataclass's field with a default over a base's
+  read-only property too, where CPython has the field. A private member that only Snakehead's own standard library has is no such name ([classes.md](classes.md)).
 
 - An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
   members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in
@@ -637,7 +667,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   values (`y * w + x` in a flat grid), what holds of every element (the rows of a grid all of one
   length), what a function gives back; no hoisting of loop-invariant conversions.
 - Classes beyond the supported part: printing an object without `__str__`, `__repr__` or a
-  generated `__repr__` (CPython shows its address: rejected, as is printing a
+  generated `__repr__` in typed code (CPython shows its address: rejected; dynamic code shows one too, another in each run; so is printing a
   `@dataclass(repr=False)` object; so is `repr()` of a declared type whose class has only
   `__str__`, even where a subclass adds `__repr__`), a format spec on an object whose class has
   no `__format__` of its own or inherited (even where a subclass has one), a union or a
@@ -646,7 +676,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   dataclass. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
   generic class, a static or class method called on a class deriving from a host class, one
   overriding another kind of method or in a Protocol, `C.m(obj)` of an object's method, a
-  property's deleter, a property under the name of a base's field, a setter of another type than the getter's, a property in a Protocol, and
+  property's deleter, a property under the name of a base's field, a setter of another type than the getter's, a property's setter in a Protocol, and
   `setattr()` with a computed name of a property with a setter. A class's
   attributes are assigned only through the class that binds them (`C.count += 1`; not `B.count = v`
   below it or `cls.count = v`), or on an object (`self.count = v`, a value of its own), not both ways, and are not bound

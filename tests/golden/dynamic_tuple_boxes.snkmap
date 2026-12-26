@@ -1,0 +1,31 @@
+snakehead-sourcemap 1
+file dynamic_tuple_boxes.cppm dynamic_tuple_boxes.py
+55 4 class Place:
+g 111
+112 4 class Place:
+file dynamic_tuple_boxes.impl.cpp dynamic_tuple_boxes.py
+29 5 def __init__(self, pos):
+31 6 self.pos = pos
+35 9 def pick(k, a, b):
+39 10 return a if k else b
+f 36 40 9 pick
+43 26 def rows(n: int) -> list[tuple[int, ...]]:
+47 27 return [(1, 2), (n,)]
+f 44 48 26 rows
+51 30 def same(x):
+53 31 return x
+57 0 
+76 13 p = (1, 2)
+78 14 b = Place(p)
+80 15 c = Place("s")
+82 16 xs = [p, "x"]
+85 17 nan = (float("nan"), 1)
+88 18 ys = [nan, "x"]
+91 19 print(b.pos == p, xs, pick(0, p, "z"), c.pos)
+98 20 print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0]) == hash(p))
+121 21 print(b.pos is None, xs[1] is not None)
+126 22 xs[0] += (3,)
+132 23 print(xs, p)
+136 34 print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6), "x"])
+f 58 186 1 <module>
+190 0 

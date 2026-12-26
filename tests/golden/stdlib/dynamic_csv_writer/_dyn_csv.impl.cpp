@@ -35,7 +35,7 @@ using py::Any, py::Int, py::Iterator, py::Optional, py::StopIteration, py::Value
 // L16: def __init__(self, made):
 SNK_SMALL void _writer::init_(Any made)
 {
-    this->_made = py::stored<Any>(this, made);
+    this->_snk_made = py::stored<Any>(this, made);
 }
 
 // L19: def writerow(self, row, /):
@@ -46,12 +46,12 @@ SNK_SMALL Any _writer::writerow(Any row)
 
     static constinit const py::dyn::Site site_writerow_1{"writerow"};
             SNK_ROOTS_IN(py::ctx(), this, row);
-    // L21: return self._made.writerow(row)
-    Any tmp_1 = py::dyn::is_exactly_plainly<_writer>(this->_made)
-            ? py::dyn::as_a<_writer>(this->_made)->writerow(row)
-            : py::dyn::is_exactly_plainly<DictWriter>(this->_made)
-            ? py::dyn::as_a<DictWriter>(this->_made)->writerow(row)
-            : py::dyn::callmethod(site_writerow_1, this->_made, {row});
+    // L21: return self._snk_made.writerow(row)
+    Any tmp_1 = py::dyn::is_exactly_plainly<_writer>(this->_snk_made)
+            ? py::dyn::as_a<_writer>(this->_snk_made)->writerow(row)
+            : py::dyn::is_exactly_plainly<DictWriter>(this->_snk_made)
+            ? py::dyn::as_a<DictWriter>(this->_snk_made)->writerow(row)
+            : py::dyn::callmethod(site_writerow_1, this->_snk_made, {row});
             SNK_KEEP(row); SNK_CHECK(21);
     return tmp_1;
 }
@@ -62,21 +62,21 @@ void _writer::writerows(Any rows)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_writerow_1{"writerow"};
-    Any row = py::dyn::unbound();  SNK_CHECK(24);
+    Any row = py::dyn::unbound();
     Any _dyn_row_25_8;
             SNK_ROOTS_IN(py::ctx(), this, rows, row, _dyn_row_25_8, (Iterator<Any>*) generator_1);
     // L25: for row in rows:
-    //          self._made.writerow(row)
+    //          self._snk_made.writerow(row)
     Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {rows}));
             SNK_CHECK(25);
     Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_row_25_8)) {  SNK_KEEP(_dyn_row_25_8);
         row = _dyn_row_25_8;  SNK_KEEP(row);
-        static_cast<void>(py::dyn::is_exactly_plainly<_writer>(this->_made)
-                ? py::dyn::as_a<_writer>(this->_made)->writerow(row)
-                : py::dyn::is_exactly_plainly<DictWriter>(this->_made)
-                ? py::dyn::as_a<DictWriter>(this->_made)->writerow(row)
-                : py::dyn::callmethod(site_writerow_1, this->_made, {row}));
+        static_cast<void>(py::dyn::is_exactly_plainly<_writer>(this->_snk_made)
+                ? py::dyn::as_a<_writer>(this->_snk_made)->writerow(row)
+                : py::dyn::is_exactly_plainly<DictWriter>(this->_snk_made)
+                ? py::dyn::as_a<DictWriter>(this->_snk_made)->writerow(row)
+                : py::dyn::callmethod(site_writerow_1, this->_snk_made, {row}));
                 SNK_KEEP(row); SNK_CHECK(26);
     }
             SNK_KEEP(_dyn_row_25_8); SNK_CHECK(25);
@@ -177,12 +177,12 @@ Any DictReader::snk_u_ZuZunext_Zu()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_line_num_1{"line_num"};
-    Any row = py::dyn::unbound();  SNK_CHECK(69);
-    Any names = py::dyn::unbound();  SNK_CHECK(69);
-    Any d = py::dyn::unbound();  SNK_CHECK(69);
-    Any lf = py::dyn::unbound();  SNK_CHECK(69);
-    Any lr = py::dyn::unbound();  SNK_CHECK(69);
-    Any key = py::dyn::unbound();  SNK_CHECK(69);
+    Any row = py::dyn::unbound();
+    Any names = py::dyn::unbound();
+    Any d = py::dyn::unbound();
+    Any lf = py::dyn::unbound();
+    Any lr = py::dyn::unbound();
+    Any key = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, row, names, d, lf, lr, key, (Any) tmp_2, (Any) tmp_4,
                     (Int) tmp_5, (Int) tmp_6, (Any) _dyn_key_87_12, (Any) tmp_10,
                     (Iterator<Any>*) generator_1);
@@ -318,15 +318,17 @@ SNK_SMALL Any DictWriter::writeheader()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_writerow_1{"writerow"};
-            SNK_ROOTS_IN(py::ctx(), this);
+    static constinit const py::dyn::Site site_writerow_2{"writerow"};
+            SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
     // L109: return self.writer.writerow(self.fieldnames)
-    Any tmp_1 = py::dyn::is_exactly_plainly<_writer>(this->writer)
-            ? py::dyn::as_a<_writer>(this->writer)->writerow(this->fieldnames)
-            : py::dyn::is_exactly_plainly<DictWriter>(this->writer)
-            ? py::dyn::as_a<DictWriter>(this->writer)->writerow(this->fieldnames)
-            : py::dyn::callmethod(site_writerow_1, this->writer, {this->fieldnames});
-            SNK_CHECK(109);
-    return tmp_1;
+    Any tmp_1 = py::dyn::method_there(site_writerow_1, this->writer);
+            SNK_KEEP(tmp_1); SNK_CHECK(109);
+    Any tmp_2 = py::dyn::is_exactly_plainly<_writer>(tmp_1)
+            ? py::dyn::as_a<_writer>(tmp_1)->writerow(this->fieldnames)
+            : py::dyn::is_exactly_plainly<DictWriter>(tmp_1)
+            ? py::dyn::as_a<DictWriter>(tmp_1)->writerow(this->fieldnames)
+            : py::dyn::callmethod(site_writerow_2, tmp_1, {this->fieldnames});  SNK_CHECK(109);
+    return tmp_2;
 }
 
 // L111: def _dict_to_list(self, rowdict):
@@ -336,7 +338,8 @@ Any DictWriter::_dict_to_list(Any rowdict)
 
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_get_1{"get"};
-    Any wrong_fields = py::dyn::unbound();  SNK_CHECK(112);
+    static constinit const py::dyn::Site site_get_2{"get"};
+    Any wrong_fields = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, rowdict, wrong_fields, (list<Any>) comp, (Any) x,
                     (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (str) tmp_4, (str) tmp_6,
                     (list<Any>) comp_2, (Any) key, (Iterator<Any>*) generator_2);
@@ -385,8 +388,9 @@ Any DictWriter::_dict_to_list(Any rowdict)
     Iterator<Any>* generator_2 = tmp_7;  SNK_KEEP(generator_2);
     while (generator_2->next(key)) {  SNK_KEEP(key);
         // L116: [rowdict.get(key, self.restval) for key in self.fieldnames]
-        Any tmp_8 = py::dyn::callmethod(site_get_1, rowdict, {key, this->restval});  SNK_CHECK(116);
-        comp_2.append(tmp_8);  SNK_CHECK(116);
+        Any tmp_8 = py::dyn::method_there(site_get_1, rowdict);  SNK_CHECK(116);
+        Any tmp_9 = py::dyn::callmethod(site_get_2, tmp_8, {key, this->restval});  SNK_CHECK(116);
+        comp_2.append(tmp_9);  SNK_CHECK(116);
     }
             SNK_DROP(generator_2, key); SNK_CHECK(116);
     return py::box(comp_2);
@@ -398,16 +402,19 @@ SNK_SMALL Any DictWriter::writerow(Any rowdict)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_writerow_1{"writerow"};
+    static constinit const py::dyn::Site site_writerow_2{"writerow"};
+            SNK_ROOTS_IN(py::ctx(), this, rowdict, (Any) tmp_1, (Any) _dict_to_list_1);
     // L119: return self.writer.writerow(self._dict_to_list(rowdict))
-    Any snk_u = this->writer;  SNK_ROOTS_IN(py::ctx(), this, rowdict, snk_u, (Any) _dict_to_list_1);
+    Any tmp_1 = py::dyn::method_there(site_writerow_1, this->writer);
+            SNK_KEEP(tmp_1); SNK_CHECK(119);
     Any _dict_to_list_1 = _dict_to_list(rowdict);  SNK_KEEP(_dict_to_list_1); SNK_CHECK(119);
-    Any tmp_1 = py::dyn::is_exactly_plainly<_writer>(snk_u)
-            ? py::dyn::as_a<_writer>(snk_u)->writerow(_dict_to_list_1)
-            : py::dyn::is_exactly_plainly<DictWriter>(snk_u)
-            ? py::dyn::as_a<DictWriter>(snk_u)->writerow(_dict_to_list_1)
-            : py::dyn::callmethod(site_writerow_1, snk_u, {_dict_to_list_1});
+    Any tmp_2 = py::dyn::is_exactly_plainly<_writer>(tmp_1)
+            ? py::dyn::as_a<_writer>(tmp_1)->writerow(_dict_to_list_1)
+            : py::dyn::is_exactly_plainly<DictWriter>(tmp_1)
+            ? py::dyn::as_a<DictWriter>(tmp_1)->writerow(_dict_to_list_1)
+            : py::dyn::callmethod(site_writerow_2, tmp_1, {_dict_to_list_1});
             SNK_KEEP(_dict_to_list_1); SNK_CHECK(119);
-    return tmp_1;
+    return tmp_2;
 }
 
 // L121: def writerows(self, rowdicts):
@@ -415,7 +422,7 @@ void DictWriter::writerows(Any rowdicts)
 {
     SNK_LIB_FRAME(void);
 
-    Any rowdict = py::dyn::unbound();  SNK_CHECK(122);
+    Any rowdict = py::dyn::unbound();
     Any _dyn_rowdict_122_8;
             SNK_ROOTS_IN(py::ctx(), this, rowdicts, rowdict, _dyn_rowdict_122_8,
                     (Iterator<Any>*) generator_1);
@@ -478,7 +485,7 @@ void snk_h_init()
 
 void _writer::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_made);
+    py::trace(t, this->_snk_made);
     py::trace(t, this->dyn_attrs_);
 }
 

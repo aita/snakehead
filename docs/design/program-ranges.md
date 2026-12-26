@@ -69,6 +69,7 @@ field; an int field that is neither in it nor a counter (`Field_ranges.counters`
 each field of the table holds before the first store and every store of the program into one, with the range of the value stored: each is inside the field's range, given the table for what the program reads, so the table is one step of an
 induction over the program's stores. The range of a stored value may be smaller than that of its expression alone: it may use what the same body stored or tested before (`if self.x > 500: self.x = 500`), which
 is what *settled* is for. A checker without that second fact accepts the fields whose every store is inside by its expression alone (a mask, a remainder, constants). `left_out` says of each other int field why it has no range.
+`snakehead-formal fields` checks the table, *settled* too, by rules proven for locals ([formal/README.md](../../formal/README.md)), at each run of `tests/formal_test.py --corpus`.
 Two controls, `narrowed` and `overlooked`, give a table that is wrong by one at one end, and one whose walk missed a store; `tests/field_ranges_random_test.py --stores` asks both.
 
 **Measured** (are-we-fast-yet, no hints, clang 18, `--release`; instructions of an iteration, and milliseconds, the fastest of 30):

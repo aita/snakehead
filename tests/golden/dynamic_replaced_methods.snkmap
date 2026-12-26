@@ -1,0 +1,236 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+27 67 def len_(obj, /):
+32 68 return len(obj)
+file dynamic_replaced_methods.cppm dynamic_replaced_methods.py
+28 4 class Task:
+47 28 class Chosen:
+68 43 class Below(Chosen):
+79 51 class Always:
+100 70 class Sized:
+118 83 self.show = lambda: "shown"
+124 78 class Lengthy(Sized):
+138 90 class Kinds:
+159 116 class Kept:
+174 129 class A:
+186 132 class run:
+202 131 class B(A):
+210 136 class E(A):
+222 139 class Base:
+239 143 def __init__(self): self.take = lambda: "k2"
+245 142 class K2(Base):
+257 144 class K3(Base): take = str
+265 149 class Field(A):
+288 16 t.total = lambda: v
+308 22 setattr(b, "total", lambda: 1.5)
+315 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+322 107 k.plain = lambda: 11
+329 108 k.named = lambda: 12
+336 145 print(go(A()), go(B()), go(E(lambda: "field")))
+343 155 print(go(Field(lambda: "held")))
+g 378
+379 155 print(go(Field(lambda: "held")))
+g 382
+383 155 print(go(Field(lambda: "held")))
+g 385
+386 155 print(go(Field(lambda: "held")))
+g 402
+403 155 print(go(Field(lambda: "held")))
+g 406
+407 155 print(go(Field(lambda: "held")))
+g 409
+410 155 print(go(Field(lambda: "held")))
+g 412
+413 155 print(go(Field(lambda: "held")))
+g 429
+430 155 print(go(Field(lambda: "held")))
+g 445
+446 155 print(go(Field(lambda: "held")))
+g 448
+449 155 print(go(Field(lambda: "held")))
+g 451
+452 155 print(go(Field(lambda: "held")))
+g 454
+455 155 print(go(Field(lambda: "held")))
+g 474
+475 155 print(go(Field(lambda: "held")))
+g 478
+479 155 print(go(Field(lambda: "held")))
+g 494
+495 155 print(go(Field(lambda: "held")))
+g 497
+498 155 print(go(Field(lambda: "held")))
+g 512
+513 155 print(go(Field(lambda: "held")))
+g 515
+516 155 print(go(Field(lambda: "held")))
+g 518
+519 155 print(go(Field(lambda: "held")))
+g 521
+522 155 print(go(Field(lambda: "held")))
+g 535
+536 155 print(go(Field(lambda: "held")))
+g 538
+539 155 print(go(Field(lambda: "held")))
+g 552
+553 155 print(go(Field(lambda: "held")))
+g 568
+569 155 print(go(Field(lambda: "held")))
+g 571
+572 155 print(go(Field(lambda: "held")))
+g 604
+605 155 print(go(Field(lambda: "held")))
+g 618
+619 155 print(go(Field(lambda: "held")))
+g 621
+622 155 print(go(Field(lambda: "held")))
+g 638
+639 155 print(go(Field(lambda: "held")))
+g 670
+671 155 print(go(Field(lambda: "held")))
+file dynamic_replaced_methods.impl.cpp dynamic_replaced_methods.py
+27 5 def __init__(self, n):
+31 6 self.n = n
+f 28 32 5 __init__
+35 8 def total(self):
+37 9 return self.n
+41 11 def twice(self):
+49 12 return self.total() + self.total()
+f 42 55 11 twice
+58 29 def __init__(self, fast):
+64 30 if fast:
+66 31 self.run = self.quick
+f 59 73 29 __init__
+76 33 def run(self):
+78 34 return "slow"
+82 36 def quick(self):
+84 37 return "quick"
+88 39 def go(self):
+94 40 return self.run()
+f 89 97 39 go
+100 44 def run(self):
+102 45 return "below"
+106 52 def __init__(self, f):
+110 53 self.step = f
+112 54 self.make = f
+f 107 114 52 __init__
+117 56 def step(self):
+119 57 return 1
+123 60 def make():
+125 61 return 2
+129 63 def both(self):
+137 64 return self.step(), self.make()
+f 130 142 63 both
+145 71 def __init__(self, n):
+149 72 self.size = n
+f 146 150 71 __init__
+153 74 def show(self):
+155 75 return self.size
+159 79 def size(self):
+161 80 return 5
+165 82 def reset(self):
+171 83 self.show = lambda: "shown"
+g 175
+176 83 self.show = lambda: "shown"
+178 84 return self
+f 166 179 82 reset
+182 92 def plain():
+184 93 return 1
+188 96 def named(cls):
+194 97 return cls.__name__
+f 189 197 96 named
+200 99 def __len__(self):
+202 100 return 4
+206 102 def go(self):
+214 103 return self.plain(), self.named(), len(self)
+f 207 220 102 go
+223 117 def total(self):
+225 118 return 1
+229 120 def go(self):
+235 121 return self.total()
+f 230 238 120 go
+241 130 def run(self): return "method"
+247 133 def __init__(self): self.k = 1
+f 248 252 133 __init__
+255 134 def __repr__(self): return "inner"
+261 137 def __init__(self, f): self.run = f
+267 140 def go(self): return self.take()
+f 268 276 140 go
+279 141 def take(self): return "base"
+285 143 def __init__(self): self.take = lambda: "k2"
+g 294
+295 143 def __init__(self): self.take = lambda: "k2"
+f 286 297 143 __init__
+300 150 def __init__(self, f):
+302 151 self.held = f
+303 152 self.run = self.held
+307 83 self.show = lambda: "shown"
+f 308 312 83 <lambda>
+315 143 def __init__(self): self.take = lambda: "k2"
+f 316 320 143 <lambda>
+322 16 t.total = lambda: v
+f 323 327 16 <lambda>
+330 15 def patch(t, v):
+336 16 t.total = lambda: v
+g 340
+341 16 t.total = lambda: v
+f 331 343 15 patch
+346 112 def put(o, name, v):
+350 113 setattr(o, name, v)
+f 347 352 112 put
+355 135 def other(self): return "other"
+f 356 360 135 other
+363 138 def go(x): return x.run()
+f 364 372 138 go
+374 22 setattr(b, "total", lambda: 1.5)
+f 375 379 22 <lambda>
+381 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+f 382 386 67 <lambda>
+388 107 k.plain = lambda: 11
+f 389 393 107 <lambda>
+395 108 k.named = lambda: 12
+f 396 400 108 <lambda>
+402 145 print(go(A()), go(B()), go(E(lambda: "field")))
+f 403 407 145 <lambda>
+409 155 print(go(Field(lambda: "held")))
+f 410 414 155 <lambda>
+417 0 
+451 19 a, b = Task(3), Task(4)
+471 20 patch(a, 7)
+473 21 print(a.total(), a.twice(), b.total(), b.twice())
+483 22 setattr(b, "total", lambda: 1.5)
+g 488
+489 22 setattr(b, "total", lambda: 1.5)
+492 23 print(b.twice(), Task(5).twice())
+499 24 f = a.total
+503 25 print(f())
+507 48 print([x(k).go() for x in (Chosen, Below) for k in (0, 1)], Chosen(1).run())
+560 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+g 563
+564 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+g 576
+577 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+590 87 print(Sized(1).show(), Lengthy(2).show(), Lengthy(3).size, Lengthy(4).reset().show())
+610 106 k = Kinds()
+612 107 k.plain = lambda: 11
+g 615
+616 107 k.plain = lambda: 11
+619 108 k.named = lambda: 12
+g 622
+623 108 k.named = lambda: 12
+626 109 print(k.go(), Kinds().go(), Kinds.plain(), Kinds.named())
+634 124 p = Kept()
+635 125 put(p, "tot" + "als", 2)
+638 126 print(p.go(), p.totals)
+643 134 def __repr__(self): return "inner"
+647 144 class K3(Base): take = str
+653 145 print(go(A()), go(B()), go(E(lambda: "field")))
+g 659
+660 145 print(go(A()), go(B()), go(E(lambda: "field")))
+665 146 print(Base().go(), K2().go(), K3().go())
+675 155 print(go(Field(lambda: "held")))
+g 678
+679 155 print(go(Field(lambda: "held")))
+f 418 690 1 <module>
+694 0 

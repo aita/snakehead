@@ -178,8 +178,8 @@ Btn(on).click()
 class B:
     def do_x(self, n):  #! untyped does not see what calls B.do_x
         return n
-b = B()  #! untyped
-getattr(b, "do_" + "x")(1)
+b = B()
+getattr(b, "do_" + "x")(1)  #! unchecked-any
 === decorator
 def deco(f):  #! untyped && untyped
     def inner(*a):  #! untyped does not see what calls
@@ -331,7 +331,7 @@ class A[T]:
 class B(A[int]):
     def v(self) -> int:  #! error
         return 1
-B(1)
+print(B(1).v)
 === mention none raw
 # write # snakehead: ignore[TAG] on the line
 # or: # snakehead: ignore[nothing]
@@ -497,3 +497,22 @@ def f(x: Any) -> None:
         case "a" | "%d": x % 5
         case _: pass
 f("a")
+=== type_is
+from typing import TypeIs
+def is_int(x: object) -> TypeIs[int]:
+    return isinstance(x, int)
+def is_pair(x: object, n: int) -> TypeIs[dict[str, Any]]:
+    return isinstance(x, dict) and len(x) == n
+def is_known(x: object) -> bool:
+    return isinstance(x, int)
+def f(x: Any, y: Any) -> None:
+    if is_int(x):
+        print(x + 1)
+    elif is_pair(x, 2) and not is_int(y):
+        print(x["a"] is None)
+        y + 1  #! unchecked-any
+    else:
+        x + 2  #! unchecked-any
+    if is_known(y):
+        y + 1  #! unchecked-any
+f(1, 2)

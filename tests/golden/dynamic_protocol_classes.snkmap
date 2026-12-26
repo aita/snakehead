@@ -1,0 +1,26 @@
+snakehead-sourcemap 1
+file dynamic_protocol_classes.cppm dynamic_protocol_classes.py
+29 6 class HasArea(Protocol):
+41 10 class Square:
+57 18 class Movie(TypedDict):
+g 99
+100 18 class Movie(TypedDict):
+g 118
+119 18 class Movie(TypedDict):
+file dynamic_protocol_classes.impl.cpp dynamic_protocol_classes.py
+27 7 def area(self): ...
+30 11 def __init__(self, n):
+32 12 self.n = n
+36 14 def area(self):
+38 15 return self.n * self.n
+45 23 def total(shapes):
+50 24 return sum([s.area() for s in shapes])
+f 46 55 23 total
+58 27 def either(x):
+62 28 return x is None, x is not None
+f 59 63 27 either
+66 31 print(total([Square(2), Square(3)]), either(1), either("a"), either(None))
+83 32 m = Movie(title="Alien", year=1979)
+85 33 print(m["year"], m["title"])
+f 67 87 1 <module>
+91 31 print(total([Square(2), Square(3)]), either(1), either("a"), either(None))

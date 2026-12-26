@@ -49,7 +49,7 @@ void t_closure_0::operator()(Any n, Any f)
     SNK_DEF("t", 7, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any r = py::dyn::unbound();  SNK_CHECK(8);  SNK_ROOTS(n, f, r, (Any) tmp_1);
+    Any r = py::dyn::unbound();  SNK_ROOTS(n, f, r, (Any) tmp_1);
     SNK_TRY {
         // L8: r = f()
         Any tmp_1 = py::dyn::call(f, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
@@ -449,61 +449,57 @@ Any g(Any p)
     py::Cell<Any>* out_ = py::make<py::Cell<Any>>();
     py::Cell<Any>* q = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_write_1{"write"};
-    // L6: out = []
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(6);
-    out_->value = py::stored<Any>(out_, tmp_1);  SNK_CHECK(6);
-    // L6: out = []
-    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(6);
-    q->value = py::stored<Any>(q, tmp_2);  SNK_CHECK(6);
-    Any f = py::dyn::unbound();  SNK_CHECK(6);
-            SNK_ROOTS(p, out_, q, tmp_1, tmp_2, f, (fn<void(Any, Any)>) t, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (str) tmp_10,
+    out_->value = py::stored<Any>(out_, py::dyn::unbound());
+    q->value = py::stored<Any>(q, py::dyn::unbound());
+    Any f = py::dyn::unbound();
+            SNK_ROOTS(p, out_, q, f, (fn<void(Any, Any)>) t, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) tmp_8,
                     (std::variant<::snk::snakehead_files::PathLike*, str>) a, (str) join_1,
-                    (Any) tmp_11, (str) tmp_12,
+                    (Any) tmp_9, (str) tmp_10,
                     (
                     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                     ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-                    ::snk::io::TextIOWrapper*>) open_1, (::snk::io::TextIOWrapper*) tmp_13,
-                    (::snk::io::TextIOWrapper*) _dyn_as_14_25, (Any) tmp_14, (Any) tmp_15,
-                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
-                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
-                    (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
-                    (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35,
-                    (Any) tmp_36, (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40,
-                    (Any) tmp_41);
+                    ::snk::io::TextIOWrapper*>) open_1, (::snk::io::TextIOWrapper*) tmp_11,
+                    (::snk::io::TextIOWrapper*) _dyn_as_14_25, (Any) tmp_12, (Any) tmp_13,
+                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
+                    (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23,
+                    (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
+                    (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33,
+                    (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (Any) tmp_38,
+                    (Any) tmp_39);
     out_->value = py::stored<Any>(out_, py::box(list<Any>()));  SNK_GC();
     fn<void(Any, Any)> t = t_closure_0{out_};  SNK_KEEP(t);
     // L11: t("mk", lambda: os.makedirs(p))
-    Any tmp_3 = py::box(str("mk"));  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_1{p}),
+    Any tmp_1 = py::box(str("mk"));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_1{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(11);
-    t(tmp_3, tmp_4);  SNK_CHECK_GC(11);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
+    t(tmp_1, tmp_2);  SNK_CHECK_GC(11);
     // L12: t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-    Any tmp_5 = py::box(str("isdir"));  SNK_KEEP(tmp_5); SNK_GC();
-    Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_2{p}),
+    Any tmp_3 = py::box(str("isdir"));  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_2{p}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
+            return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
+    t(tmp_3, tmp_4);  SNK_CHECK_GC(12);
+    Any tmp_5 = py::box(str("list"));  SNK_KEEP(tmp_5); SNK_GC();
+    Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_3{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(12);
     t(tmp_5, tmp_6);  SNK_CHECK_GC(12);
-    Any tmp_7 = py::box(str("list"));  SNK_KEEP(tmp_7); SNK_GC();
-    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_3{p}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
-            return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(12);
-    t(tmp_7, tmp_8);  SNK_CHECK_GC(12);
     // L13: q = os.path.join(p, "a.txt")
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_KEEP(tmp_9); SNK_CHECK_GC(13);
-    str tmp_10 = py::dyn::to_str(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(13);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "fspath", {p});  SNK_KEEP(tmp_7); SNK_CHECK_GC(13);
+    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(13);
     std::variant<::snk::snakehead_files::PathLike*, str> a =
-            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_10};
+            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_8};
             SNK_KEEP(a);
     str join_1 = ::snk::os::path::join(a,
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
@@ -511,152 +507,151 @@ Any g(Any p)
             SNK_KEEP(join_1);
     q->value = py::stored<Any>(q, py::box(join_1));  SNK_GC();
     // L14: with open(q, "w") as f: f.write("k=1\n")
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "fspath", {q->value});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(14);
-    str tmp_12 = py::dyn::to_str(tmp_11);  SNK_KEEP(tmp_12); SNK_CHECK(14);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "fspath", {q->value});
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(14);
+    str tmp_10 = py::dyn::to_str(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(14);
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-            std::in_place_index<2>, tmp_12}, "w", -1, Optional<str>{py::nothing},
+            std::in_place_index<2>, tmp_10}, "w", -1, Optional<str>{py::nothing},
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
             SNK_KEEP(open_1); SNK_CHECK(14);
-    ::snk::io::TextIOWrapper* tmp_13 =
+    ::snk::io::TextIOWrapper* tmp_11 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(14);
-    SNK_WITH(tmp_13, 14, ::snk::io::TextIOWrapper* _dyn_as_14_25) {
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(14);
+    SNK_WITH(tmp_11, 14, ::snk::io::TextIOWrapper* _dyn_as_14_25) {
                 SNK_KEEP(_dyn_as_14_25);
         f = py::box(_dyn_as_14_25);  SNK_KEEP(f); SNK_GC();
         py::dyn::callmethod(site_write_1, f, {py::box(str("k=1\n"))});  SNK_CHECK_GC(14);
     } SNK_END_WITH  SNK_PASS();
     // L15: t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-    Any tmp_14 = py::box(str("size"));  SNK_KEEP(tmp_14); SNK_GC();
-    Any tmp_15 = py::dyn::function(fn<Any()>(lambda_closure_4{q}),
+    Any tmp_12 = py::box(str("size"));  SNK_KEEP(tmp_12); SNK_GC();
+    Any tmp_13 = py::dyn::function(fn<Any()>(lambda_closure_4{q}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
+            return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(15);
+    t(tmp_12, tmp_13);  SNK_CHECK_GC(15);
+    Any tmp_14 = py::box(str("glob"));  SNK_KEEP(tmp_14); SNK_GC();
+    Any tmp_15 = py::dyn::function(fn<Any()>(lambda_closure_5{q}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_15); SNK_CHECK_GC(15);
     t(tmp_14, tmp_15);  SNK_CHECK_GC(15);
-    Any tmp_16 = py::box(str("glob"));  SNK_KEEP(tmp_16); SNK_GC();
-    Any tmp_17 = py::dyn::function(fn<Any()>(lambda_closure_5{q}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
-            return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(15);
-    t(tmp_16, tmp_17);  SNK_CHECK_GC(15);
     // L16: t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
-    Any tmp_18 = py::box(str("walk"));  SNK_KEEP(tmp_18); SNK_GC();
-    Any tmp_19 = py::dyn::function(fn<Any()>(lambda_closure_6{p}),
+    Any tmp_16 = py::box(str("walk"));  SNK_KEEP(tmp_16); SNK_GC();
+    Any tmp_17 = py::dyn::function(fn<Any()>(lambda_closure_6{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(16);
-    t(tmp_18, tmp_19);  SNK_CHECK_GC(16);
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(16);
+    t(tmp_16, tmp_17);  SNK_CHECK_GC(16);
     // L17: t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
-    Any tmp_20 = py::box(str("copy"));  SNK_KEEP(tmp_20); SNK_GC();
-    Any tmp_21 = py::dyn::function(fn<Any()>(lambda_closure_7{q, p}),
+    Any tmp_18 = py::box(str("copy"));  SNK_KEEP(tmp_18); SNK_GC();
+    Any tmp_19 = py::dyn::function(fn<Any()>(lambda_closure_7{q, p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(17);
-    t(tmp_20, tmp_21);  SNK_CHECK_GC(17);
+            SNK_KEEP(tmp_19); SNK_CHECK_GC(17);
+    t(tmp_18, tmp_19);  SNK_CHECK_GC(17);
     // L18: t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in
     //         os.scandir(p)))
-    Any tmp_22 = py::box(str("stat"));  SNK_KEEP(tmp_22); SNK_GC();
-    Any tmp_23 = py::dyn::function(fn<Any()>(lambda_closure_8{p}),
+    Any tmp_20 = py::box(str("stat"));  SNK_KEEP(tmp_20); SNK_GC();
+    Any tmp_21 = py::dyn::function(fn<Any()>(lambda_closure_8{p}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
+            return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_21); SNK_CHECK_GC(18);
+    t(tmp_20, tmp_21);  SNK_CHECK_GC(18);
+    Any tmp_22 = py::box(str("scandir"));  SNK_KEEP(tmp_22); SNK_GC();
+    Any tmp_23 = py::dyn::function(fn<Any()>(lambda_closure_9{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_23); SNK_CHECK_GC(18);
     t(tmp_22, tmp_23);  SNK_CHECK_GC(18);
-    Any tmp_24 = py::box(str("scandir"));  SNK_KEEP(tmp_24); SNK_GC();
-    Any tmp_25 = py::dyn::function(fn<Any()>(lambda_closure_9{p}),
+    // L19: t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda:
+    //         os.remove(os.path.join(p, "c.txt")))
+    Any tmp_24 = py::box(str("rename"));  SNK_KEEP(tmp_24); SNK_GC();
+    Any tmp_25 = py::dyn::function(fn<Any()>(lambda_closure_10{q, p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(18);
-    t(tmp_24, tmp_25);  SNK_CHECK_GC(18);
-    // L19: t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda:
-    //         os.remove(os.path.join(p, "c.txt")))
-    Any tmp_26 = py::box(str("rename"));  SNK_KEEP(tmp_26); SNK_GC();
-    Any tmp_27 = py::dyn::function(fn<Any()>(lambda_closure_10{q, p}),
+            SNK_KEEP(tmp_25); SNK_CHECK_GC(19);
+    t(tmp_24, tmp_25);  SNK_CHECK_GC(19);
+    Any tmp_26 = py::box(str("rm"));  SNK_KEEP(tmp_26); SNK_GC();
+    Any tmp_27 = py::dyn::function(fn<Any()>(lambda_closure_11{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_27); SNK_CHECK_GC(19);
     t(tmp_26, tmp_27);  SNK_CHECK_GC(19);
-    Any tmp_28 = py::box(str("rm"));  SNK_KEEP(tmp_28); SNK_GC();
-    Any tmp_29 = py::dyn::function(fn<Any()>(lambda_closure_11{p}),
+    // L20: t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d));
+    //         t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) ==
+    //         str(p))
+    Any tmp_28 = py::box(str("split"));  SNK_KEEP(tmp_28); SNK_GC();
+    Any tmp_29 = py::dyn::function(fn<Any()>(lambda_closure_12{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_29); SNK_CHECK_GC(19);
-    t(tmp_28, tmp_29);  SNK_CHECK_GC(19);
-    // L20: t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d));
-    //         t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) ==
-    //         str(p))
-    Any tmp_30 = py::box(str("split"));  SNK_KEEP(tmp_30); SNK_GC();
-    Any tmp_31 = py::dyn::function(fn<Any()>(lambda_closure_12{p}),
+            SNK_KEEP(tmp_29); SNK_CHECK_GC(20);
+    t(tmp_28, tmp_29);  SNK_CHECK_GC(20);
+    Any tmp_30 = py::box(str("rel"));  SNK_KEEP(tmp_30); SNK_GC();
+    Any tmp_31 = py::dyn::function(fn<Any()>(lambda_closure_13{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_31); SNK_CHECK_GC(20);
     t(tmp_30, tmp_31);  SNK_CHECK_GC(20);
-    Any tmp_32 = py::box(str("rel"));  SNK_KEEP(tmp_32); SNK_GC();
-    Any tmp_33 = py::dyn::function(fn<Any()>(lambda_closure_13{p}),
+    Any tmp_32 = py::box(str("isabs"));  SNK_KEEP(tmp_32); SNK_GC();
+    Any tmp_33 = py::dyn::function(fn<Any()>(lambda_closure_14{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_33); SNK_CHECK_GC(20);
     t(tmp_32, tmp_33);  SNK_CHECK_GC(20);
-    Any tmp_34 = py::box(str("isabs"));  SNK_KEEP(tmp_34); SNK_GC();
-    Any tmp_35 = py::dyn::function(fn<Any()>(lambda_closure_14{p}),
+    Any tmp_34 = py::box(str("norm"));  SNK_KEEP(tmp_34); SNK_GC();
+    Any tmp_35 = py::dyn::function(fn<Any()>(lambda_closure_15{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_35); SNK_CHECK_GC(20);
     t(tmp_34, tmp_35);  SNK_CHECK_GC(20);
-    Any tmp_36 = py::box(str("norm"));  SNK_KEEP(tmp_36); SNK_GC();
-    Any tmp_37 = py::dyn::function(fn<Any()>(lambda_closure_15{p}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
-            return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_37); SNK_CHECK_GC(20);
-    t(tmp_36, tmp_37);  SNK_CHECK_GC(20);
     // L21: t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-    Any tmp_38 = py::box(str("rmtree"));  SNK_KEEP(tmp_38); SNK_GC();
-    Any tmp_39 = py::dyn::function(fn<Any()>(lambda_closure_16{p}),
+    Any tmp_36 = py::box(str("rmtree"));  SNK_KEEP(tmp_36); SNK_GC();
+    Any tmp_37 = py::dyn::function(fn<Any()>(lambda_closure_16{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_39); SNK_CHECK_GC(21);
-    t(tmp_38, tmp_39);  SNK_CHECK_GC(21);
-    Any tmp_40 = py::box(str("ex"));  SNK_KEEP(tmp_40); SNK_GC();
-    Any tmp_41 = py::dyn::function(fn<Any()>(lambda_closure_17{p}),
+            SNK_KEEP(tmp_37); SNK_CHECK_GC(21);
+    t(tmp_36, tmp_37);  SNK_CHECK_GC(21);
+    Any tmp_38 = py::box(str("ex"));  SNK_KEEP(tmp_38); SNK_GC();
+    Any tmp_39 = py::dyn::function(fn<Any()>(lambda_closure_17{p}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"g.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_41); SNK_DROP(a, join_1, open_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_14);
+            SNK_KEEP(tmp_39); SNK_DROP(a, join_1, open_1, tmp_1, tmp_10, tmp_12, tmp_13, tmp_14);
             SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21);
             SNK_DROP(tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29);
             SNK_DROP(tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36);
-            SNK_DROP(tmp_37, tmp_38, tmp_39, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
-            SNK_CHECK_GC(21);
-    t(tmp_40, tmp_41);  SNK_DROP(tmp_40, tmp_41); SNK_CHECK_GC(21);
+            SNK_DROP(tmp_37, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(21);
+    t(tmp_38, tmp_39);  SNK_DROP(tmp_38, tmp_39); SNK_CHECK_GC(21);
     return out_->value;
 }
 
@@ -683,7 +678,7 @@ void snk_h_top()
     ::snk::logging::snk_h_init();  SNK_CHECK(3);
     ::snk::gzip::snk_h_init();  SNK_CHECK(3);
     ::snk::zlib::snk_h_init();
-    dynamic_paths_files::d = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_paths_files::d = py::stored_global<Any>(py::dyn::unbound());
     ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(3);
     // L4: d = tempfile.mkdtemp()
     str mkdtemp_1 = ::snk::tempfile::mkdtemp(Optional<str>{py::nothing}, Optional<str>{py::nothing},

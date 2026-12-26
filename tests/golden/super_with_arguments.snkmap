@@ -1,0 +1,22 @@
+snakehead-sourcemap 1
+file super_with_arguments.cppm super_with_arguments.py
+28 3 class S:
+43 11 class T(S):
+58 20 class U(T):
+file super_with_arguments.impl.cpp super_with_arguments.py
+26 4 def __init__(self, a: int) -> None:
+28 5 self.a = a
+32 7 def name(self) -> str:
+34 8 return "S"
+38 12 def __init__(self, a: int, b: int) -> None:
+42 13 super(T, self).__init__(a)
+43 14 self.b = b
+f 39 44 12 __init__
+47 16 def name(self) -> str:
+51 17 return super(T, self).name() + "T"
+f 48 52 16 name
+55 21 def name(self) -> str:
+60 22 return super(U, self).name() + "U"
+f 56 62 21 name
+65 25 print(U(1, 2).name(), U(1, 2).a)
+f 66 78 1 <module>

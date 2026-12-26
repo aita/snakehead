@@ -132,8 +132,8 @@ Any work(Any n)
     static constinit const py::dyn::Site site_step_2{"step"};
     static constinit const py::dyn::Site site_v_2{"v"};
     static constinit const py::dyn::Site site_kind_2{"kind"};
-    Any seen = py::dyn::unbound();  SNK_CHECK(39);
-    Any y = py::dyn::unbound();  SNK_CHECK(39);
+    Any seen = py::dyn::unbound();
+    Any y = py::dyn::unbound();
             SNK_ROOTS(n, seen, y, (Any) x, (Any) z, (Any) a, (Any) b, (Int) i_2, (Int) n_2,
                     (Any) tmp_1, (Any) tmp_2, (Any) pick_1, (Any) pick_2, (Any) tmp_5, (str) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (str) tmp_10, (Any) tmp_11, (Any) tmp_12,
@@ -387,9 +387,9 @@ void snk_h_top()
                     (Int) tmp_7, (Int) snk_u, (Any) item_1, (Int) tmp_8, (Int) tmp_9, (Any) tmp_10,
                     (str) tmp_11);
     ::snk::threading::snk_h_init();  SNK_GC();
-    py::store_global(threads_untyped::snk_u_Zudyncls_BoxZd_kind, py::stored_global<Any>(Any()));
-            SNK_GC();
-    py::store_global(threads_untyped::box, py::stored_global<Any>(Any()));  SNK_GC();
+    py::store_global(threads_untyped::snk_u_Zudyncls_BoxZd_kind,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(threads_untyped::box, py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_untyped::snk_u_Zudyncls_BoxZd_kind,
             py::stored_global<Any>(py::box(Int(1))));  SNK_GC();
 

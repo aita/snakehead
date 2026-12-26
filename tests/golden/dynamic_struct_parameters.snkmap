@@ -1,0 +1,239 @@
+snakehead-sourcemap 1
+file struct_.cppm ../../stdlib/struct.py
+67 52 class error(Exception):
+file struct_.impl.cpp ../../stdlib/struct.py
+61 59 def _snapshot(buffer: bytearray, /) -> bytearray: ...
+67 63 def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
+73 67 def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
+79 71 def _read_bool(buffer: bytes, at: int, /) -> bool: ...
+85 75 def _read_float(buffer: bytes, at: int, size: int, little: bool, /) -> float: ...
+91 79 def _read_bytes(buffer: bytes, at: int, n: int, /) -> bytes: ...
+97 83 def _read_pascal(buffer: bytes, at: int, n: int, /) -> bytes: ...
+107 103 def _native_long() -> int: ...
+113 107 def _native_pointer() -> int: ...
+119 111 def _number(value: Any, kind: int, /) -> Any: ...
+129 165 def _name(value: Any) -> str:
+133 166 name = _number(value, _TYPE_NAME)
+135 167 return name if isinstance(name, str) else "object"
+146 170 def _index(offset: Any) -> int:
+150 171 value = _number(offset, _AS_INT)
+151 172 if isinstance(value, bool):
+153 173 return 1 if value else 0
+156 174 if isinstance(value, int):
+158 175 return value
+163 176 raise TypeError(f"'{_name(offset)}' object cannot be interpreted as an integer")
+175 179 def _start(length: int, offset: int, size: int) -> int:
+179 181 if offset < 0:
+180 182 if offset + size > 0:
+182 183 raise error(f"not enough data to unpack {size} bytes at offset {offset}")
+186 184 if offset + length < 0:
+188 185 raise error(f"offset {offset} out of range for {length}-byte buffer")
+192 186 offset += length
+194 187 if length - offset < size:
+198 188 raise error(f"unpack_from requires a buffer of at least {size + offset} bytes for unpacking "
+203 190 return offset
+212 221 def _item_size(code: str, native: bool) -> int:
+214 223 if code in "xcbB?sp":
+215 224 return 1
+217 225 if code in "hHe":
+218 226 return 2
+220 227 if code in "iIf":
+221 228 return 4
+223 229 if code in "qQd":
+224 230 return 8
+226 231 if code in "lL":
+227 232 return _native_long() if native else 4
+229 233 if native and code in "nNP":
+230 234 return _native_pointer()
+232 235 return 0
+237 238 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+241 240 groups: list[tuple[str, int, int, int]] = []
+242 241 native = True
+243 242 i = 0
+244 243 n = len(format)
+245 244 if n and format[0] in "@=<>!":
+246 245 native = format[0] == "@"
+247 246 i = 1
+249 247 size = 0
+250 248 while i < n:
+251 249 c = format[i]
+252 250 i += 1
+253 251 if c in " \t\n\r\f\v":
+254 252 continue
+256 253 count = 1
+257 254 if c in "0123456789":
+259 255 count = ord(c) - ord("0")
+262 256 while i < n and format[i] in "0123456789":
+264 257 digit = ord(format[i]) - ord("0")
+267 258 if count > (_MAX - digit) // 10:
+271 259 raise error("total struct size too long")
+274 260 count = count * 10 + digit
+275 261 i += 1
+277 262 if i >= n:
+279 263 raise error("repeat count given without format specifier")
+282 264 c = format[i]
+283 265 i += 1
+285 266 item = _item_size(c, native)
+286 267 if item == 0:
+288 268 raise error("bad char in struct format")
+290 269 if native and item > 1:
+291 270 size = (size + item - 1) // item * item
+296 271 if count > (_MAX - size) // item:
+300 272 raise error("total struct size too long")
+302 273 groups.append((c, count, size, item))
+303 274 size += count * item
+305 275 return groups, size
+310 278 def _text(format: str | bytes) -> str:
+315 280 if isinstance(format, bytes):
+316 281 text = format.decode("latin-1")
+318 283 format.encode("ascii")
+319 284 text = format
+322 285 if "\0" in text:
+324 286 raise error("embedded null character")
+326 287 return text
+330 298 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
+338 299 little = not format.startswith((">", "!"))
+339 300 out: list[Any] = []
+358 301 for code, count, offset, size in _groups(format)[0]:
+364 302 at = start + offset
+365 303 if code == "s":
+366 304 out.append(_read_bytes(buffer, at, count))
+367 305 elif code == "p":
+368 306 out.append(_read_pascal(buffer, at, count))
+369 307 elif code != "x":
+381 308 for k in range(count):
+394 309 if code == "c":
+395 310 out.append(_read_bytes(buffer, at + k, 1))
+397 311 elif code == "?":
+398 312 out.append(_read_bool(buffer, at + k))
+400 313 elif code in "efd":
+401 314 out.append(_read_float(buffer, at + k * size, size, little))
+405 315 elif code in "bhilqn":
+406 316 out.append(_read_int(buffer, at + k * size, size, little))
+411 318 out.append(_read_uint(buffer, at + k * size, size, little))
+419 309 if code == "c":
+420 310 out.append(_read_bytes(buffer, at + k, 1))
+422 311 elif code == "?":
+423 312 out.append(_read_bool(buffer, at + k))
+425 313 elif code in "efd":
+426 314 out.append(_read_float(buffer, at + k * size, size, little))
+430 315 elif code in "bhilqn":
+431 316 out.append(_read_int(buffer, at + k * size, size, little))
+436 318 out.append(_read_uint(buffer, at + k * size, size, little))
+446 319 return out
+450 434 def _held(buffer: bytes | bytearray) -> bytes:
+454 435 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
+465 446 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+472 448 text = _text(format)
+474 449 size = _groups(text)[1]
+477 450 at = _index(offset)
+478 451 if not -sys.maxsize - 1 <= at <= sys.maxsize:
+481 452 raise OverflowError("Python int too large to convert to C ssize_t")
+485 453 b = _held(buffer)
+487 454 return tuple(_items(text, b, _start(len(b), at, size)))
+493 115 _AS_INT = 0  # its __index__()
+496 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+497 117 _AS_BOOL = 2  # bool() of it, and of any value
+498 118 _TYPE_NAME = 3  # the name of any value's type
+503 115 _AS_INT = 0  # its __index__()
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+47 46 inf: Final = float("inf")
+55 47 nan: Final = float("nan")
+61 46 inf: Final = float("inf")
+file _dyn_math.cppm ../../stdlib/_dyn_math.py
+file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
+file dynamic_struct_parameters.cppm dynamic_struct_parameters.py
+30 53 class M:
+48 9 def g(x):
+58 18 def g():
+68 24 def g():
+75 27 def w():
+82 29 def nn():
+90 33 def fmt(): return "fn"
+97 32 def dd():
+104 35 def ii():
+111 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
+g 153
+154 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
+file dynamic_struct_parameters.impl.cpp dynamic_struct_parameters.py
+32 54 def acc2(self, d, fmt, *, got={}):
+50 55 got[fmt] = struct.unpack_from(fmt, d)[0]
+63 56 return dict(got)
+f 33 67 54 acc2
+69 9 def g(x):
+75 11 case [fmt, _]: return fmt
+98 12 case {"k": fmt}: return fmt
+115 13 case str() as fmt: return fmt
+123 14 return "none"
+f 70 124 9 g
+127 8 def f(d, fmt):
+131 9 def g(x):
+136 15 return struct.unpack_from(fmt, d), g([5, 6]), g({"k": 1}), g("s"), g(1)
+f 128 155 8 f
+157 18 def g():
+162 19 try: raise ValueError("v")
+l 163 165
+167 20 except ValueError as fmt: return str(fmt)
+l 166 169
+170 19 try: raise ValueError("v")
+f 158 171 18 g
+174 17 def e(d, fmt):
+178 18 def g():
+182 21 return struct.unpack_from(fmt, d), g()
+f 175 196 17 e
+198 24 def g():
+202 25 for fmt in (1, 2): pass
+210 26 return fmt
+f 199 212 24 g
+214 27 def w():
+220 28 if (fmt := 3): return fmt
+f 215 225 27 w
+227 29 def nn():
+231 31 fmt = "changed"
+f 228 232 29 nn
+234 33 def fmt(): return "fn"
+239 32 def dd():
+243 33 def fmt(): return "fn"
+245 34 return fmt()
+f 240 247 32 dd
+249 35 def ii():
+253 36 import math as fmt
+254 37 return fmt.pi
+f 250 255 35 ii
+257 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
+263 23 def h(d, fmt):
+269 24 def g():
+271 27 def w():
+272 29 def nn():
+273 32 def dd():
+274 35 def ii():
+282 38 a = struct.unpack_from(fmt, d)
+299 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
+319 40 nn()
+320 41 return r, fmt
+f 264 321 23 h
+324 44 def acc(d, fmt, got=[]):
+343 45 got.append(struct.unpack_from(fmt, d)[0])
+363 46 return got
+f 325 364 44 acc
+367 48 def t():
+371 49 print("t")
+372 50 return 5
+f 368 373 48 t
+376 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
+f 377 403 51 kk
+406 4 import struct
+418 0 
+423 5 D = b"\x01\x00\xfe\xff"
+426 16 print(f(D, "<h"), f(D, "<b"))
+432 22 print(e(D, "<h"))
+436 42 print(h(D, "<h"), h(D, "<b"))
+442 44 def acc(d, fmt, got=[]):
+445 47 print(list(acc(D, "<h")), list(acc(D, "<b")), list(acc(D, "<h", [7])))
+463 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
+467 52 print(kk(D, "<h"), kk(D, "<b"))
+475 54 def acc2(self, d, fmt, *, got={}):
+480 57 print(M().acc2(D, "<h"), M().acc2(D, "<b"))
+f 407 492 1 <module>
+496 4 import struct

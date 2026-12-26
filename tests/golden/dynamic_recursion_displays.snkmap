@@ -1,0 +1,43 @@
+snakehead-sourcemap 1
+file dynamic_recursion_displays.cppm dynamic_recursion_displays.py
+file dynamic_recursion_displays.impl.cpp dynamic_recursion_displays.py
+29 4 def queens(n, row, cols):
+33 5 if row == n:
+34 6 return 1
+36 7 count = 0
+37 8 for c in range(n):
+42 9 if all(c != d and abs(c - d) != row - i for i, d in enumerate(cols)):
+55 10 count += queens(n, row + 1, cols + [c])
+61 11 return count
+f 30 62 4 queens
+65 13 def walk(n, seen):
+69 14 if n == 0:
+70 15 return len(seen)
+74 16 return walk(n - 1, seen | {n})
+f 66 77 13 walk
+80 17 def fill(n, d):
+84 18 if n:
+86 19 d[n] = str(n)
+88 20 fill(n - 1, d)
+90 21 return d
+f 81 91 17 fill
+94 22 def last(n, best):
+98 23 if n == 0:
+99 24 return best
+103 25 return last(n - 1, n if best is None else best)
+f 95 107 22 last
+110 27 def mixed(n, out):
+114 28 if n:
+116 29 out.append(n if n % 2 else str(n))
+124 30 mixed(n - 1, out)
+126 31 return out
+f 111 127 27 mixed
+130 33 def pairs(n, d):
+136 34 return d if n == 0 else pairs(n - 1, d | {n: n * n})
+f 131 150 33 pairs
+153 12 print(queens(6, 0, []))
+165 26 print(walk(3, set()), fill(3, {}), last(4, None))
+172 32 print(mixed(3, []), mixed(2, [None]))
+180 35 print(pairs(3, {}), pairs(1, {5: 5}))
+f 154 190 1 <module>
+194 12 print(queens(6, 0, []))

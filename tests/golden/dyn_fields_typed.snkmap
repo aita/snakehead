@@ -1,15 +1,9 @@
 snakehead-sourcemap 1
 file dyn_fields_typed.cppm dyn_fields_typed.py
 26 5 class Body:
-40 11 class Sys:
-56 21 class Base:
-68 29 class NB(Base):
-g 103
-104 29 class NB(Base):
-g 134
-135 29 class NB(Base):
-g 137
-138 29 class NB(Base):
+39 11 class Sys:
+54 21 class Base:
+65 29 class NB(Base):
 file dyn_fields_typed.impl.cpp dyn_fields_typed.py
 24 6 def __init__(self, x, m):
 26 7 self.x = x

@@ -1,0 +1,93 @@
+snakehead-sourcemap 1
+file dynamic_none_lists.cppm dynamic_none_lists.py
+58 4 class D:
+72 6 class Piles:
+95 25 class Late:
+111 32 class Cells:
+g 201
+202 32 class Cells:
+g 206
+207 32 class Cells:
+g 233
+234 32 class Cells:
+g 236
+237 32 class Cells:
+g 268
+269 32 class Cells:
+file dynamic_none_lists.impl.cpp dynamic_none_lists.py
+34 5 def __init__(self, n): self.n = n; self.next = None
+41 7 def __init__(self): self.piles = None; self.count = 0
+48 8 def push(self, d, i):
+53 9 top = self.piles[i]
+57 10 if top is not None and d.n >= top.n: raise Exception("big")
+61 11 d.next = top
+63 12 self.piles[i] = d
+f 49 67 8 push
+70 13 def pop(self, i):
+75 14 top = self.piles[i]
+79 15 if top is None: raise Exception("empty")
+83 16 self.piles[i] = top.next
+89 17 top.next = None
+90 18 return top
+f 71 91 13 pop
+94 19 def go(self):
+98 20 self.piles = [None, None, None]
+100 21 for i in range(5, 0, -1): self.push(D(i), 0)
+107 22 self.push(self.pop(0), 1)
+110 23 return self.piles[1].n, self.piles[2] is None
+f 95 121 19 go
+124 26 def __init__(self): self.v = None
+130 27 def go(self):
+134 28 self.v = []
+137 29 self.v.append(3)
+140 30 return len(self.v)
+f 131 142 27 go
+145 33 def __init__(self, n):
+149 34 self.cells = [None for _ in range(n)]
+157 35 self.rows = None
+f 146 159 33 __init__
+162 36 def fill(self):
+167 37 for i in range(len(self.cells)): self.cells[i] = i * 2
+195 38 self.rows = {}
+198 39 self.rows["a"] = [1]
+203 40 return len(self.cells), self.cells[1] + self.cells[2]
+f 163 226 36 fill
+229 41 def table(n):
+233 42 t = [None for _ in range(n)]
+241 43 for i in range(n): t[i] = str(i)
+247 44 return t
+f 230 248 41 table
+251 45 def early(n):
+258 46 xs = [None] * n
+261 47 try: print(xs[0] + 1)
+l 262 268
+270 48 except TypeError as e: print(e)
+l 269 272
+273 49 xs[0] = 1
+275 50 print(xs[0] + 1, xs)
+f 252 279 45 early
+282 51 def leaf(n): return [None] * n
+f 283 289 51 leaf
+292 62 def build(depth):
+296 63 if depth == 1:
+297 64 return [None] * 3
+299 65 arr = [None] * 4
+300 66 for i in range(4):
+304 67 arr[i] = build(depth - 1)
+309 68 return arr
+f 293 310 62 build
+313 24 print(Piles().go())
+326 31 print(Late().go())
+329 52 c = Cells(4)
+332 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
+342 54 g = Cells(2)
+344 55 print(g.cells, g.rows)
+346 56 try: g.rows["x"]
+l 347 352
+354 57 except TypeError as e: print(e)
+l 353 356
+357 58 early(2)
+360 71 tree = build(3)
+363 72 print(tree, len(tree[0]), tree[1][2] is None)
+f 314 373 1 <module>
+377 24 print(Piles().go())

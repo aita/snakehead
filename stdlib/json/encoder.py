@@ -111,7 +111,7 @@ class JSONEncoder:
         elif indent is not None:
             self.item_separator = ','
         # called in place of the method default() (CPython sets self.default)
-        self._default = default
+        self._snk_default = default
 
     def default(self, o: Any) -> Any:
         """Implement this method in a subclass such that it returns
@@ -135,12 +135,12 @@ class JSONEncoder:
         raise TypeError(f'Object of type {type(o).__name__} '
                         f'is not JSON serializable')
 
-    def _indent_text(self):
+    def _snk_indent_text(self):
         if self.indent is None or isinstance(self.indent, str):
             return self.indent
         return ' ' * self.indent
 
-    def _plain(self, o):
+    def _snk_plain(self, o):
         """o's text where json._encode can make it, else None."""
         for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
             if option is not True and option is not False:
@@ -148,7 +148,7 @@ class JSONEncoder:
         for option in (self.item_separator, self.key_separator):
             if not isinstance(option, str):
                 return None
-        return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
+        return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
                             self.item_separator, self.key_separator).encode(o)
 
     def encode(self, o: Any) -> str:
@@ -159,9 +159,9 @@ class JSONEncoder:
         '{"foo": ["bar", "baz"]}'
 
         """
-        text = self._plain(o)
+        text = self._snk_plain(o)
         if text is None:
-            text = ''.join(self._chunks(o))
+            text = ''.join(self._snk_chunks(o))
         return text
 
     def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
@@ -175,10 +175,10 @@ class JSONEncoder:
 
         Snakehead: the whole object is encoded when the first chunk is taken.
         """
-        for chunk in self._chunks(o):
+        for chunk in self._snk_chunks(o):
             yield chunk
 
-    def _chunks(self, o):
+    def _snk_chunks(self, o):
         writer = _Writer(self)
         writer.value(o, 0)
         return writer.out
@@ -190,7 +190,7 @@ class _Writer:
     def __init__(self, encoder):
         self.encoder = encoder
         self.markers = {} if encoder.check_circular else None
-        self.indent = encoder._indent_text()
+        self.indent = encoder._snk_indent_text()
         self.out = []
 
     def string(self, s):
@@ -315,8 +315,8 @@ class _Writer:
             self.object(o, level)
         else:
             markerid = self.mark(o)
-            if self.encoder._default is not None:
-                newobj = self.encoder._default(o)
+            if self.encoder._snk_default is not None:
+                newobj = self.encoder._snk_default(o)
             else:
                 newobj = self.encoder.default(o)
             try:
