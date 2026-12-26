@@ -660,7 +660,7 @@ instead, converted at the call ("The host API and the project file").
   function is not believed alone, since what it says is how the value is read. Where the body of a module's function is one `return` of the test for
   just that type (`isinstance(x, T)`, `x is None`, an `or` of them), the call is that test. Otherwise the call is followed by the test, and where
   the two differ it raises `TypeError` (`is_short() gave False for a value of its TypeIs[str]`). A call that narrows nothing
-  (`b = is_short(x)`) is a call of a function that gives a bool. Dynamic code is narrowed only by a body that is the test. `T` is
+  (`b = is_short(x)`) is a call of a function that gives a bool. Dynamic code is narrowed only by a body that is the test, unless its program compiles as typed code alone (then it has typed code's rules). `T` is
   what `isinstance` can show: a class, an Enum, a built-in type, None, `list[Any]`, `dict[str, Any]` or a union of them;
   `TypeIs[list[str]]` is refused, since no test shows it.
   Not yet: a function defined in another, and a function given as a value, whose result is a bool there; an `object` tested for an Enum.

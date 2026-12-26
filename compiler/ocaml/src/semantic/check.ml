@@ -1883,7 +1883,8 @@ and check_cond fs (e : A.expr) : expr = Crossing.ask fs (Cond e) (fun () -> chec
 and told fs (e : A.expr) (x : expr) : expr =
   let rec place (a : A.expr) = match a.desc with A.Name _ -> true | A.Attribute (o, _) -> place o | _ -> false in
   if Hashtbl.length Decl.type_is = 0 || x.ty <> TBool then x else
-  let dynamic = dynamic_now () || Hashtbl.mem marked_mods !cur_mod in
+  (* (a marked module is told where its program compiles as typed code alone: Types.as_typed) *)
+  let dynamic () = dynamic_now () || (Hashtbl.mem marked_mods !cur_mod && not (as_typed ())) in
   match e.desc, x.e with
   | A.Call (callee, a :: rest, kws), Call ((Func _ | Method _) as f, _, _) when place a ->
     let key, name, of_object = match f with
@@ -1895,7 +1896,7 @@ and told fs (e : A.expr) (x : expr) : expr =
         ((m.mcls.cmod, m.mname, m.mloc), m.mcls.cname ^ "." ^ m.mname, is_static_method m || is_class_method m || not class_named)
       | _ -> assert false in
     (match Hashtbl.find_opt Decl.type_is key with
-     | Some (ts, bare) when of_object && (bare || not dynamic) && builtin_name fs "isinstance"
+     | Some (ts, bare) when of_object && (bare || not (dynamic ())) && builtin_name fs "isinstance"
                              && lookup_local fs "TypeError" = None && (match global_of fs "TypeError" with Some (GClass c) -> c == Exceptions.find "TypeError" | _ -> false) ->
        let v = check_expr fs a in
        (match type_is_tests fs e.loc (whole v).ty ts with
@@ -1905,7 +1906,7 @@ and told fs (e : A.expr) (x : expr) : expr =
           let tested () = Narrow.told_of := whole v :: !Narrow.told_of in
           if (match narrowings_of fs test with [], [] -> true | _ -> false) then x
           else if bare && rest = [] && kws = [] then (tested (); test)
-          else if dynamic then x
+          else if dynamic () then x
           else begin
             tested ();
             let loc = e.loc in
