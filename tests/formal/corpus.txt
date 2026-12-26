@@ -1,38 +1,38 @@
-# functions accepted: 47221
-# of them with opaque parts: 30832
-# outside the slice: 3754
+# functions accepted: 47226
+# of them with opaque parts: 30834
+# outside the slice: 3759
 # of them rejected for what the checker cannot see: 514
-# raise sets verified: 12372
-# raise sets given the compiler's: 34849
+# raise sets verified: 12374
+# raise sets given the compiler's: 34852
 # raise sets not verified: 0
-# frame placements verified: 39541
-# frame placements given the compiler's: 7680
+# frame placements verified: 39545
+# frame placements given the compiler's: 7681
 # frame placements not verified: 0
 # reuses in a loop verified: 43
 # reuses in a loop not verified: 0
-# side-effect levels verified: 6447
+# side-effect levels verified: 6449
 # side-effect levels given the compiler's: 10197
 # side-effect levels not verified: 0
-# allocating nothing verified: 6198
+# allocating nothing verified: 6200
 # allocating nothing given the compiler's: 5929
 # allocating nothing not verified: 0
-# classes whose fields are set before they are read: 3876
+# classes whose fields are set before they are read: 3885
 # functions giving integers back early: 1348
 # generic functions checked once: 2160
 # generic functions checked per instance: 297
-# functions with their int ranges verified: 27757
+# functions with their int ranges verified: 27759
 # of them given bounds by relations between values that are not proven: 629
 # such bounds: 1807
 # functions with an assignment expression, their int ranges not checked: 280
-# int expressions with a range: 318991
-# functions with their int ranges verified, --int 64: 27436
-# functions with their int ranges verified, --int 32: 13829
-# programs run by the interpreter: 933
+# int expressions with a range: 318999
+# functions with their int ranges verified, --int 64: 27438
+# functions with their int ranges verified, --int 32: 13831
+# programs run by the interpreter: 934
 # of them held to their expect line: 33
-# functions inferred the same: 49992
+# functions inferred the same: 50001
 # of them with something to infer: 16713
 # definitions left to the compiler's inference: 9
-# programs of tests/cases: 1072
+# programs of tests/cases: 1073
 # of them with every function in the slice and every claim verified: 467
 # of these with none given the compiler's word: 19
 # of these with no opaque part: 17
@@ -448,6 +448,7 @@ tests/cases/generic_base.py: accepted 13, outside 8, raise sets 4/9, frames 7/6,
 tests/cases/generic_base_match.py: accepted 4, outside 1, raise sets 0/4, frames 1/3, levels 0/3, no allocation 0/1, ranges 4/0, run
 tests/cases/generic_base_members.py: accepted 7, outside 5, raise sets 0/7, frames 2/5, levels 0/2, no allocation 0/5, ranges 7/0, generics once 3/0, run
 tests/cases/generic_base_operators.py: accepted 1, outside 2, raise sets 0/1, frames 1/0, ranges 6/0
+tests/cases/generic_base_text.py: accepted 5, outside 5, raise sets 2/3, frames 4/1, levels 2/0, no allocation 2/0, ranges 2/0, run
 tests/cases/generic_class_bounds.py: accepted 19, outside 2, raise sets 11/8, frames 18/1, levels 8/2, no allocation 2/6, ranges 2/0, generics once 5/0, run
 tests/cases/generic_class_constrained.py: accepted 35, outside 0, raise sets 15/20, frames 34/1, levels 12/18, no allocation 2/0, ranges 11/0, run
 tests/cases/generic_class_more.py: accepted 10, outside 5, raise sets 2/8, frames 9/1, levels 2/0, ranges 4/0, generics once 6/5
