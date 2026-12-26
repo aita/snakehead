@@ -29,6 +29,8 @@ let names = [
   ("contextlib", [ "contextmanager"; "GeneratorContextManager" ]);
   ("math", [ "prod" ]);
   ("string", [ "Template" ]);
+  ("statistics", [ "mean"; "harmonic_mean"; "median"; "median_low"; "median_high"; "mode"; "multimode"; "quantiles"; "variance"; "pvariance";
+                   "stdev"; "pstdev" ]);
   ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
   ("typing", [ "TypeVar" ]);

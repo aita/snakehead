@@ -12,6 +12,7 @@ dynamic_bytes_errors: indexes past 64 bits
 dynamic_hash_of_large: hash() of an int past 64 bits
 dynamic_int_or_float: ints past 64 bits
 dynamic_issubclass: decimal needs ints of any size
+dynamic_statistics: decimal needs ints of any size
 dynamic_std_operators: decimal needs ints of any size
 enumerate_big_start: ints past 64 bits
 field_count_test: ints past 64 bits
