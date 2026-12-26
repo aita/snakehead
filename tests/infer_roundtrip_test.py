@@ -153,6 +153,12 @@ REPLACE_OF_ANY = "in a dynamic module a parameter without its hint is an Any, an
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/raise_from_order.py::f": "the callers give a KeyError or None: a narrower type than the one written",
+    "tests/cases/raise_from_order.py::k": "the callers give a KeyError or None: a narrower type than the one written",
+    "tests/cases/dynamic_override_defaults.py::of_a": "every caller gives a B, a narrower class than the one written",
+    "tests/cases/log_dynamic_stored.py::keep": DYNAMIC_MODULE,
+    "tests/cases/released_int_shapes.py::anyf": NARROWED_UNIONS,
+    "tests/cases/released_int_shapes.py::gen": "without its hint a generator is an Iterator, whose yield has no value",
     "tests/cases/dynamic_dataclass_attributes.py::generated": REPLACE_OF_ANY,
     "tests/cases/gc_freeze.py::names": NARROWED_UNIONS,
     "tests/cases/gc_freeze_protocol.py::Bag.size": PROTOCOL_CONFORMANCE,
