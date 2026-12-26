@@ -1,0 +1,49 @@
+snakehead-sourcemap 1
+file dynamic_hints_dropped.cppm dynamic_hints_dropped.py
+29 28 class Row:
+45 35 class Tray:
+66 48 def gen(xs) -> Iterable[Optional[int]]:
+g 165
+166 48 def gen(xs) -> Iterable[Optional[int]]:
+g 170
+171 48 def gen(xs) -> Iterable[Optional[int]]:
+file dynamic_hints_dropped.impl.cpp dynamic_hints_dropped.py
+36 36 def __init__(self, xs: list[int]) -> None:
+41 37 self.span: range = range(len(xs))
+45 38 self.xs = xs
+f 37 48 36 __init__
+51 40 def any_big(self, xs: Iterable[Optional[int]]) -> bool:
+56 41 return any(x > 3 for x in xs if x)
+l 60 76
+l 77 83
+f 52 85 40 any_big
+100 49 for x in xs:
+106 50 yield x or None
+c 91 120 48 gen
+147 8 def half(xs: range) -> range:
+152 9 return xs[: len(xs) // 2]
+f 148 158 8 half
+161 12 def nothing_given(n) -> int:
+165 13 if n > 5:
+166 14 return n
+168 13 if n > 5:
+f 162 169 12 nothing_given
+172 17 def another() -> int:
+174 18 return "a str"
+178 21 def rebound(n: int) -> str:
+182 22 text: int = "abc"
+184 23 text = text * n
+186 24 return text
+f 179 187 21 rebound
+190 44 def kept(x: float, n: int) -> float:
+192 45 return x
+196 0 
+215 53 print(half(range(10)), nothing_given(3), nothing_given(7), another(), rebound(2))
+226 54 r = Row("a", range(2), ["x", None])
+231 55 r.notes.append(1)
+233 56 print(r, r == Row("a", range(2), ["x", None], [1]))
+244 57 t = Tray([1, 5])
+248 58 print(t.span, t.any_big(t.xs), t.any_big([None, 1]), t.any_big(iter([4])))
+277 59 print(kept(2.5, 1), list(gen([0, 1])), next(gen([7])))
+f 197 287 1 <module>
+291 0 
