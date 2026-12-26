@@ -661,7 +661,9 @@ def sample() -> int:
     if not base and branch not in RELEASE_BRANCHES:   # (a branch's first: what differs from the newest release branch's last)
         base = next((b for r in reversed(RELEASE_BRANCHES) if (b := last_plans(r)[1])), "")
     changed: list[str] = []
-    if base and subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", base], cwd=ROOT).returncode == 0:
+    # (fetched only where it is not there, as on the CI's machines: --depth 1 of a commit that is there would cut this checkout's history at it)
+    if base and (subprocess.run(["git", "cat-file", "-e", f"{base}^{{commit}}"], cwd=ROOT, stderr=subprocess.DEVNULL).returncode == 0
+                 or subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", base], cwd=ROOT).returncode == 0):
         paths = affected.changed_paths(base)
         lines = affected.table_lines(base, paths)
         changed = [p.name for p in affected.programs() if "cpp" in p.paths and affected.concerned(p, paths, lines)]
