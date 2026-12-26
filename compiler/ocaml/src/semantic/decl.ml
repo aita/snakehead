@@ -2331,7 +2331,10 @@ let make_trampoline (m : meth) =
 let add_default_trampolines classes =
   let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
   let script_base (x : meth) = match x.mcls.base with
-    | Some b -> (match plain_method b x.mname with Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin -> Some bm | _ -> None)
+    | Some b -> (match plain_method b x.mname with
+        (* (one that dynamic code calls by name is not of its overrides' family: loose_methods) *)
+        | Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin && not (by_name bm && not (List.memq x bm.moverrides)) -> Some bm
+        | _ -> None)
     | None -> None in
   let same_defaults (a : meth) (b : meth) =
     List.length a.msig.params = List.length b.msig.params && List.for_all2 same_default a.msig.params b.msig.params in

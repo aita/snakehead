@@ -248,12 +248,38 @@ let rec assigned_fields ~surely (body : A.stmt list) =
       | A.Match (_, cases) -> if surely then [] else List.concat_map (fun (c : A.match_case) -> block c.mbody) cases
       | _ -> []) body
 
+(* The orders in which the paths through a block may first assign the fields of self *)
+let rec field_orders (body : A.stmt list) =
+  let add seen x = if List.mem x seen then seen else seen @ [ x ] in
+  let distinct xs = List.sort_uniq compare xs in
+  let after a b = distinct (List.concat_map (fun x -> List.map (List.fold_left add x) b) a) in
+  List.fold_left (fun acc (s : A.stmt) ->
+      if List.length acc > 16 then acc else
+      after acc (match s.s with
+        | A.Assign (ts, _) -> [ List.concat_map self_targets ts ]
+        | A.If (_, a, b) -> field_orders a @ field_orders b
+        | A.With (items, a) -> after [ List.concat_map (fun (w : A.withitem) -> List.concat_map self_targets (Option.to_list w.optional_vars)) items ] (field_orders a)
+        | A.For (t, _, a, b) -> after ([] :: after [ self_targets t ] (field_orders a)) (field_orders b)
+        | A.While (_, a, b) -> after ([] :: field_orders a) (field_orders b)
+        | A.Try (a, hs, b, c) ->
+          let body = field_orders a in
+          (* (a handler runs after any part of the body) *)
+          let raised = [] :: List.concat_map (fun (h : A.handler) -> let h = field_orders h.hbody in h @ after body h) hs in
+          after (after body (field_orders b) @ raised) (field_orders c)
+        | A.Match (_, cases) -> [] :: List.concat_map (fun (c : A.match_case) -> field_orders c.mbody) cases
+        | _ -> [ [] ])) [ [] ] body
+
+(* The classes vars() refuses an object of, as the order in which its attributes were first set is not known: by
+   name those whose __init__ has paths that set them in different orders; as "+C" those that give some objects an
+   attribute, which comes before those of a class below. Lifetime: one program (Front.load_program). *)
+let unordered : (string, unit) Hashtbl.t = Hashtbl.create 4
+
 (* The fields __init__ sets, declared Any (those of [annotated] excepted): the first `self.x = v` of
    its own statements is `self.x: Any = v`; one that a statement's every path sets (an if's two
    branches), or that is set again later, is declared None before it; one set on some paths only is
    an attribute the object may not have, as in CPython (setattr(self, "x", v)), but an exception's
    ([may_lack] false), which is None there. *)
-let fields ~may_lack annotated (body : A.stmt list) =
+let fields ~cname ~may_lack annotated (body : A.stmt list) =
   let seen = ref annotated in
   let self_attr loc x = A.mk (A.Attribute (A.mk (A.Name "self") loc, x)) loc in
   let declare loc x = seen := x :: !seen; { A.s = A.AnnAssign (self_attr loc x, any_ann loc, Some (none loc), false); sloc = loc } in
@@ -281,6 +307,17 @@ let fields ~may_lack annotated (body : A.stmt list) =
       let later = assigned_fields ~surely:true rest in
       let some = List.filter (fun x -> not (List.mem x sure)) (unseen (assigned_fields ~surely:false [ s ])) in
       let again, lacked = List.partition (fun x -> not may_lack || List.mem x later) some in
+      let sure = match List.sort_uniq compare (List.filter_map (fun order ->
+          let mine = List.filter (fun x -> List.mem x sure || List.mem x lacked) order in
+          if List.for_all (fun x -> List.mem x mine) sure then Some mine else None) (field_orders [ s ])) with
+        | [ order ] -> List.filter (fun x -> List.mem x sure) order
+        | orders ->
+          let own = List.sort_uniq compare (List.map (List.filter (fun x -> List.mem x sure)) orders) in
+          let rec late = function x :: rest -> if List.mem x lacked then List.exists (fun y -> List.mem y sure) rest || late rest else late rest | [] -> false in
+          if List.length own <> 1 || List.exists late orders then Hashtbl.replace unordered cname ();
+          (match own with [ order ] -> order | _ -> sure) in
+      if again <> [] then Hashtbl.replace unordered cname ();
+      if lacked <> [] then Hashtbl.replace unordered ("+" ^ cname) ();
       let decls = List.map (declare s.sloc) (sure @ again) in
       let s = if lacked = [] then s else set_attrs lacked s in
       decls @ s :: go rest in
@@ -343,7 +380,7 @@ let may_give_more path (at : A.loc) =
 (* The hidden parameter of a `*args` or `**kwargs` *)
 let packed_name n = "_dyn_" ^ n
 
-let rec func ~at ~is_method ?(looked_up = true) ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
+let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
   let any n = local at n || (is_method && is_dunder f.fname) in
   let ann (x : A.arg) = match x.annotation with
     | Some _ -> x
@@ -391,7 +428,7 @@ let rec func ~at ~is_method ?(looked_up = true) ?(may_lack = true) ~class_fields
   let params = List.map (fun (x : A.arg) -> x.name) packed @ params in
   let declared = List.filter (local at) (to_declare ~params f.body) in
   let body = loops (List.map (fun (x : A.arg) -> x.name) packed @ declared) (nested f.body) in
-  let body = if is_method && f.fname = "__init__" then fields ~may_lack (class_fields @ typed_fields body) body else body in
+  let body = if is_method && f.fname = "__init__" then fields ~cname ~may_lack (class_fields @ typed_fields body) body else body in
   let decls = List.map (fun n ->
       let loc = match f.body with s :: _ -> s.sloc | [] -> A.no_loc in
       local_declaration loc n) declared in
@@ -434,7 +471,7 @@ and cls (c : A.classdef) : A.classdef =
         let static = List.exists (fun (d : A.expr) -> match d.desc with A.Name "staticmethod" -> true | _ -> false) f.decorators in
         let looked_up = is_dunder f.fname || not (List.exists (fun (d : A.expr) -> match d.desc with
             | A.Name ("property" | "staticmethod" | "classmethod") -> true | _ -> false) f.decorators) in
-        { s with s = A.FunctionDef (func ~at:s.sloc ~is_method:(not static) ~looked_up ~may_lack ~class_fields:annotated f) }
+        { s with s = A.FunctionDef (func ~at:s.sloc ~is_method:(not static) ~cname:c.cname ~looked_up ~may_lack ~class_fields:annotated f) }
       | A.ClassDef k -> { s with s = A.ClassDef (cls k) }
       | _ -> s) c.cbody in
   { c with cbody }

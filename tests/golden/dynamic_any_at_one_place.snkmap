@@ -1103,7 +1103,7 @@ f 307 334 60 add
 364 66 return self.b
 f 338 365 64 add1
 368 68 def has(self, v):
-373 69 return (v in self.xs, v in self.t, v in self.raw)
+374 69 return (v in self.xs, v in self.t, v in self.raw)
 f 369 383 68 has
 386 16 def show(f):
 391 17 try:

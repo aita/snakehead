@@ -367,17 +367,17 @@ bytearray Buf::add1(Any v)
 // L68: def has(self, v):
 Any Buf::has(Any v)
 {
-    SNK_DEF("has", 68, Any);  SNK_ROOTS(this, v, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6);
+    SNK_DEF("has", 68, Any);
+    SNK_ROOTS(this, v, (Any) tmp_2, (str) tmp_3, (Any) tmp_4, (Any) tmp_6);
 
     // L69: return (v in self.xs, v in self.t, v in self.raw)
     bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {v, this->xs}));
             SNK_CHECK_GC(69);
     Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {v, py::box(this->t)}));
-            SNK_CHECK_GC(69);
-    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    str tmp_3 = py::dyn::str_to_find(v);  SNK_KEEP(tmp_3); SNK_CHECK(69);
+    Any tmp_4 = py::box(this->t.contains(tmp_3));  SNK_KEEP(tmp_4); SNK_GC();
     bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {v, py::box(this->raw)}));
-            SNK_DROP(v); SNK_CHECK_GC(69);
+            SNK_DROP(tmp_3, v); SNK_CHECK_GC(69);
     Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
     return py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_4, tmp_6});
 }

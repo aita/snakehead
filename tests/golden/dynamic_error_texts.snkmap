@@ -1,0 +1,61 @@
+snakehead-sourcemap 1
+file dynamic_error_texts.cppm dynamic_error_texts.py
+31 7 class A: pass
+file dynamic_error_texts.impl.cpp dynamic_error_texts.py
+30 6 def g(o, n): return getattr(o, n)
+f 31 40 6 g
+f 44 53 6 g
+f 57 66 6 g
+f 70 79 6 g
+82 9 def tried(k):
+100 10 try:
+101 11 if k == 0: print(g(a, "x") in "abc")
+108 12 elif k == 1: print(g(a, "y") in "abc")
+115 13 elif k == 2: print(g(a, "z") in "abc")
+122 14 elif k == 3: print(g(a, "x") not in "abc")
+129 15 elif k == 4: print(g(a, "x") in b"abc")
+138 16 elif k == 5: print(g(a, "y") in b"abc")
+147 17 elif k == 6: print(g(a, "z") in b"abc")
+156 18 elif k == 7: print(g(a, "q") in b"abc")
+165 19 elif k == 8: print(g(a, "x") in str(k))
+173 20 elif k == 10: print("x".join(g(a, "x")))
+181 21 elif k == 11: print("xyz".find(g(a, "x")))
+189 22 elif k == 12: print("xyz".startswith(g(a, "x")))
+197 23 elif k == 13: print("xyz" < g(a, "x"))
+204 24 elif k == 15: print("xyz"[g(a, "x")])
+224 25 elif k == 16: print("x" * g(a, "x"))
+231 26 elif k == 17: print("x,y".split(g(a, "y")))
+239 27 elif k == 18: a.y.w = 1
+245 28 elif k == 19: "s".w = 2
+l 101 248
+250 30 print(k, type(e).__name__, e)
+l 249 254
+f 83 255 9 tried
+258 35 def index(k):
+262 36 big = 1 << 70
+266 37 xs = [1, 2, 3]
+268 38 for i in [big, -big]:
+271 39 try:
+272 40 if k == 0:
+274 41 xs[i] += 1
+277 42 elif k == 1:
+278 43 xs[i] = 2
+279 44 elif k == 2:
+281 45 print("abc"[i] == 'a')
+284 46 elif k == 3:
+286 47 print((1,2,3)[i])
+289 48 elif k == 4:
+290 49 t = (1, 2, 3)
+292 50 print(t[i])
+l 272 295
+297 52 print(k, type(e).__name__, e)
+l 296 301
+f 259 304 35 index
+307 8 a = A(); a.x = None; a.y = 5; a.z = "b"; a.q = b"a"
+322 31 for i in range(20):
+328 32 tried(i)
+332 53 for k in range(5):
+338 54 print(k)
+341 55 index(k)
+f 308 345 1 <module>
+349 8 a = A(); a.x = None; a.y = 5; a.z = "b"; a.q = b"a"

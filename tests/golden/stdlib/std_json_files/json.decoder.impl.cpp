@@ -1053,7 +1053,7 @@ Any _number(Any s, Any idx)
     bool tmp_24 = py::dyn::lt(pos, size);  SNK_CHECK(235);
     if (tmp_24) {
         Any tmp_25 = py::dyn::getitem(s, pos);  SNK_KEEP(tmp_25); SNK_CHECK(235);
-        str tmp_26 = py::dyn::to_str(tmp_25);  SNK_KEEP(tmp_26); SNK_CHECK(235);
+        str tmp_26 = py::dyn::str_to_find(tmp_25);  SNK_KEEP(tmp_26); SNK_CHECK(235);
         if (py::text_has("eE", tmp_26)) {
             at = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(at); SNK_CHECK(236);
             // L237: if at < size and s[at] in "+-":
@@ -1061,7 +1061,7 @@ Any _number(Any s, Any idx)
             bool tmp_27 = py::dyn::lt(at, size);  SNK_CHECK(237);
             if (tmp_27) {
                 Any tmp_28 = py::dyn::getitem(s, at);  SNK_CHECK(237);
-                str tmp_29 = py::dyn::to_str(tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(237);
+                str tmp_29 = py::dyn::str_to_find(tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(237);
                 if (py::text_has("+-", tmp_29)) {
                     at = py::dyn::iadd(at, py::box(Int(1)));  SNK_KEEP(at); SNK_CHECK(238);
                 }

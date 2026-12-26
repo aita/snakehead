@@ -718,7 +718,7 @@ Optional<str> shlex::read_token()
                     //               break   # emit current token
                     //           else:
                     //               continue
-                    str tmp_10 = py::dyn::to_str(nextchar);  SNK_KEEP(tmp_10); SNK_CHECK(196);
+                    str tmp_10 = py::dyn::str_to_find(nextchar);  SNK_KEEP(tmp_10); SNK_CHECK(196);
                     if (this->whitespace.contains(tmp_10)) {
                         if (this->debug >= 2) {
                             py::print("shlex: I see whitespace in whitespace state");
@@ -769,7 +769,8 @@ Optional<str> shlex::read_token()
                         //               break   # emit current token
                         //           else:
                         //               continue
-                        str tmp_14 = py::dyn::to_str(nextchar);  SNK_KEEP(tmp_14); SNK_CHECK(203);
+                        str tmp_14 = py::dyn::str_to_find(nextchar);
+                                SNK_KEEP(tmp_14); SNK_CHECK(203);
                         if (this->commenters.contains(tmp_14)) {
                             py::dyn::callmethod(site_readline_1, this->instream, {});
                                     SNK_CHECK(204);
@@ -800,7 +801,7 @@ Optional<str> shlex::read_token()
                             bool tmp_15 = py::dyn::truth(this->posix);  SNK_CHECK(206);
                             bool and_3 = tmp_15;
                             if (and_3) {
-                                str tmp_16 = py::dyn::to_str(nextchar);  SNK_CHECK(206);
+                                str tmp_16 = py::dyn::str_to_find(nextchar);  SNK_CHECK(206);
                                 and_3 = this->escape.contains(tmp_16);
                             }
                             if (and_3) {
@@ -826,7 +827,7 @@ Optional<str> shlex::read_token()
                                 //               break   # emit current token
                                 //           else:
                                 //               continue
-                                str tmp_17 = py::dyn::to_str(nextchar);
+                                str tmp_17 = py::dyn::str_to_find(nextchar);
                                         SNK_KEEP(tmp_17); SNK_CHECK(209);
                                 if (this->wordchars.contains(tmp_17)) {
                                     this->token = py::stored<Any>(this, nextchar);
@@ -868,7 +869,7 @@ Optional<str> shlex::read_token()
                                         //               break   # emit current token
                                         //           else:
                                         //               continue
-                                        str tmp_19 = py::dyn::to_str(nextchar);
+                                        str tmp_19 = py::dyn::str_to_find(nextchar);
                                                 SNK_KEEP(tmp_19); SNK_CHECK(215);
                                         if (this->quotes.contains(tmp_19)) {
                                             // L216: if not self.posix:
@@ -1002,7 +1003,7 @@ Optional<str> shlex::read_token()
                 //                   break   # emit current token
                 //               else:
                 //                   continue
-                str tmp_24 = py::dyn::to_str(this->state_);  SNK_KEEP(tmp_24); SNK_CHECK(228);
+                str tmp_24 = py::dyn::str_to_find(this->state_);  SNK_KEEP(tmp_24); SNK_CHECK(228);
                 if (this->quotes.contains(tmp_24)) {
                     quoted = py::box(true);  SNK_KEEP(quoted);
                     // L230: if not nextchar:      # end of file
@@ -1062,11 +1063,11 @@ Optional<str> shlex::read_token()
                         bool tmp_28 = py::dyn::truth(this->posix);  SNK_CHECK(242);
                         bool and_5 = tmp_28;
                         if (and_5) {
-                            str tmp_29 = py::dyn::to_str(nextchar);  SNK_CHECK(242);
+                            str tmp_29 = py::dyn::str_to_find(nextchar);  SNK_CHECK(242);
                             and_5 = this->escape.contains(tmp_29);
                         }
                         if (and_5) {
-                            str tmp_30 = py::dyn::to_str(this->state_);  SNK_CHECK(242);
+                            str tmp_30 = py::dyn::str_to_find(this->state_);  SNK_CHECK(242);
                             and_5 =
                                     this->escapedquotes.contains(tmp_30);
                         }
@@ -1145,7 +1146,8 @@ Optional<str> shlex::read_token()
                     //                   break   # emit current token
                     //               else:
                     //                   continue
-                    str tmp_31 = py::dyn::to_str(this->state_);  SNK_KEEP(tmp_31); SNK_CHECK(248);
+                    str tmp_31 = py::dyn::str_to_find(this->state_);
+                            SNK_KEEP(tmp_31); SNK_CHECK(248);
                     if (this->escape.contains(tmp_31)) {
                         // L249: if not nextchar:      # end of file
                         //           if self.debug >= 2:
@@ -1164,7 +1166,7 @@ Optional<str> shlex::read_token()
                         // L256: if (escapedstate in self.quotes and
                         //               nextchar != self.state and nextchar != escapedstate):
                         //           self.token += self.state
-                        str tmp_33 = py::dyn::to_str(escapedstate);
+                        str tmp_33 = py::dyn::str_to_find(escapedstate);
                                 SNK_KEEP(tmp_33); SNK_CHECK(256);
                         if (this->quotes.contains(tmp_33)) {
                             bool tmp_34 = py::dyn::ne(nextchar, this->state_);  SNK_CHECK(257);
@@ -1346,7 +1348,7 @@ Optional<str> shlex::read_token()
                                 //               break   # emit current token
                                 //           else:
                                 //               continue
-                                str tmp_39 = py::dyn::to_str(nextchar);
+                                str tmp_39 = py::dyn::str_to_find(nextchar);
                                         SNK_KEEP(tmp_39); SNK_CHECK(265);
                                 if (this->whitespace.contains(tmp_39)) {
                                     if (this->debug >= 2) {
@@ -1413,7 +1415,7 @@ Optional<str> shlex::read_token()
                                     //               break   # emit current token
                                     //           else:
                                     //               continue
-                                    str tmp_43 = py::dyn::to_str(nextchar);
+                                    str tmp_43 = py::dyn::str_to_find(nextchar);
                                             SNK_KEEP(tmp_43); SNK_CHECK(273);
                                     if (this->commenters.contains(tmp_43)) {
                                         py::dyn::callmethod(site_readline_2, this->instream, {});
@@ -1509,7 +1511,7 @@ Optional<str> shlex::read_token()
                                             } else {
                                                 // L286: if nextchar not in self.whitespace:
                                                 //           self._pushback_chars.append(nextchar)
-                                                str tmp_50 = py::dyn::to_str(nextchar);
+                                                str tmp_50 = py::dyn::str_to_find(nextchar);
                                                         SNK_KEEP(tmp_50); SNK_CHECK(286);
                                                 if (!this->whitespace.contains(tmp_50)) {
                                                     // L287: self._pushback_chars.append(nextchar)
@@ -1553,7 +1555,7 @@ Optional<str> shlex::read_token()
                                                     SNK_CHECK(290);
                                             bool and_8 = tmp_52;
                                             if (and_8) {
-                                                str tmp_53 = py::dyn::to_str(nextchar);
+                                                str tmp_53 = py::dyn::str_to_find(nextchar);
                                                         SNK_CHECK(290);
                                                 and_8 = this->quotes.contains(tmp_53);
                                             }
@@ -1588,7 +1590,7 @@ Optional<str> shlex::read_token()
                                                         SNK_CHECK(292);
                                                 bool and_9 = tmp_54;
                                                 if (and_9) {
-                                                    str tmp_55 = py::dyn::to_str(nextchar);
+                                                    str tmp_55 = py::dyn::str_to_find(nextchar);
                                                             SNK_CHECK(292);
                                                     and_9 = this->escape.contains(tmp_55);
                                                 }
@@ -1618,11 +1620,11 @@ Optional<str> shlex::read_token()
                                                     //               break   # emit current token
                                                     //           else:
                                                     //               continue
-                                                    str tmp_56 = py::dyn::to_str(nextchar);
+                                                    str tmp_56 = py::dyn::str_to_find(nextchar);
                                                             SNK_KEEP(tmp_56); SNK_CHECK(295);
                                                     bool or_6 = this->wordchars.contains(tmp_56);
                                                     if (!or_6) {
-                                                        str tmp_57 = py::dyn::to_str(nextchar);
+                                                        str tmp_57 = py::dyn::str_to_find(nextchar);
                                                                 SNK_CHECK(295);
                                                         or_6 = this->quotes.contains(tmp_57);
                                                     }

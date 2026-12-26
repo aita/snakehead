@@ -9603,7 +9603,7 @@ Any _marker_runs(Any markers)
         //            while i < len(markers) and markers[i] == mark:
         //                i += 1
         //            runs.append((mark, (begin, i)))
-        str tmp_3 = py::dyn::to_str(mark);  SNK_KEEP(tmp_3); SNK_CHECK(1392);
+        str tmp_3 = py::dyn::str_to_find(mark);  SNK_KEEP(tmp_3); SNK_CHECK(1392);
         if (py::text_has("+-^", tmp_3)) {
             // L1393: while i < len(markers) and markers[i] == mark:
             //            i += 1
