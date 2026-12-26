@@ -1,0 +1,129 @@
+(* SPDX-License-Identifier: MIT *)
+(* `list`, `dict`, `set`, `tuple`, `frozenset`, `deque` as a hint with no arguments, in dynamic code (SPEC.md 3.2).
+
+   It means one filled with Anys, as mypy takes it (Types.ann_ty). Where the inference finds the elements' type that
+   hint is met too, and the program is faster: so a module taken with inferred types has such hints left out of its
+   tree first, where the type found can only be one of that kind or is compared with it (Infer: met). A name whose
+   type is not, or that an error blames, has its hint back in the next load, as an exception's Any is written (Anys). *)
+open Syntax
+module A = Ast
+
+type kind = List | Dict | Set | Tuple | Frozenset | Deque
+type t = { kind : kind; optional : bool }
+
+let kinds = [ ("list", List); ("dict", Dict); ("set", Set); ("tuple", Tuple); ("frozenset", Frozenset); ("deque", Deque) ]
+
+let rec of_hint (e : A.expr) = match e.desc with
+  | A.Name n -> Option.map (fun kind -> { kind; optional = false }) (List.assoc_opt n kinds)
+  | A.Attribute ({ desc = A.Name "collections"; _ }, "deque") -> Some { kind = Deque; optional = false }
+  | A.BinOp (a, A.BitOr, { desc = A.Constant A.None_; _ }) | A.BinOp ({ desc = A.Constant A.None_; _ }, A.BitOr, a)
+  | A.Subscript ({ desc = A.Name "Optional"; _ }, a) -> Option.map (fun b -> { b with optional = true }) (of_hint a)
+  | _ -> None
+
+let of_kind kind (t : Hir.ty) = match kind, t with
+  | List, TList _ | Dict, TDict _ | Set, TSet _ | Tuple, (TTuple _ | TTupleOf _) | Frozenset, TFrozenSet _ -> true
+  | Deque, TClass c -> c.cname = "deque" || String.starts_with ~prefix:"deque[" c.cname
+  | _ -> false
+
+(* Whether a type that was inferred is one that the hint names *)
+let met b (t : Hir.ty) = match t with
+  | TOptional t -> b.optional && of_kind b.kind t
+  | TNone -> b.optional
+  | t -> of_kind b.kind t
+
+(* The hints left out, by the name that had them *)
+let left_out : (Anys.key, t) Hashtbl.t = Hashtbl.create 16
+let reset () = Hashtbl.reset left_out
+let () = Anys.keeps_kind := (fun k -> match Hashtbl.find_opt left_out k with Some { kind = List | Tuple | Deque; _ } -> true | _ -> false)
+
+(* An inferred type that does not meet the hint of its name: the hint is back in the next load *)
+let compare_ key t = match Hashtbl.find_opt left_out key with
+  | Some b when not (met b t) -> ignore (Anys.add [ key ])
+  | _ -> ()
+
+let named names (e : A.expr) = match e.desc with
+  | A.Name n | A.Attribute (_, n) -> List.mem n names
+  | A.Call ({ desc = A.Name n | A.Attribute (_, n); _ }, _, _) -> List.mem n names
+  | _ -> false
+
+(* (of a module whose names are all Anys, only the class attributes) *)
+let module_ path (m : A.module_) : A.module_ =
+  let own = List.filter (fun (n, _) -> n <> "deque" && Implicit_import.binds n m.body) kinds in
+  let of_hint (e : A.expr) =
+    match of_hint e with
+    | Some b when List.exists (fun (_, k) -> k = b.kind) own -> None
+    | b -> b in
+  let class_var (e : A.expr) = match e.desc with
+    | A.Subscript ({ desc = A.Name "ClassVar"; _ }, a) -> of_hint a <> None
+    | _ -> false in
+  let leaves key b = if Anys.is path key then false else (Hashtbl.replace left_out key b; true) in
+  (* what is surely of the kind: a display, a call of the class, a parameter with such a hint *)
+  let sure params b (v : A.expr) =
+    match b.kind, v.desc with
+    | _, A.Constant A.None_ -> b.optional
+    | List, (A.List _ | A.ListComp _) | Dict, (A.Dict _ | A.DictComp _) | Set, (A.Set _ | A.SetComp _) | Tuple, A.Tuple _ -> true
+    | _, A.Call (f, _, _) -> (match of_hint f with Some f -> f.kind = b.kind | None -> false)
+    | _, A.Name n -> (match List.assoc_opt n params with Some p -> p.kind = b.kind && (b.optional || not p.optional) | None -> false)
+    | _ -> false in
+  let global_names = ref [] in
+  let rec stmt ~fn ~params (s : A.stmt) : A.stmt =
+    let block = List.map (stmt ~fn ~params) in
+    match s.s with
+    | A.FunctionDef f when List.exists (named [ "overload"; "abstractmethod" ]) f.decorators || f.type_params <> [] -> s
+    | A.FunctionDef f ->
+      let key n = Anys.Local (path, Anys.at s.sloc, n) in
+      let hints = ref [] in
+      let arg (x : A.arg) = match Option.bind x.annotation of_hint with
+        | Some b ->
+          hints := (x.name, b) :: !hints;
+          if leaves (key x.name) b then { x with annotation = None } else x
+        | None -> x in
+      let a = f.fargs in
+      let fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; kwonlyargs = List.map arg a.kwonlyargs } in
+      let returns = match Option.bind f.returns of_hint with
+        | Some b when not (f.is_async || Anys.yields f.body) && leaves (Anys.Result (path, Anys.at s.sloc)) b -> None
+        | _ -> f.returns in
+      let saved = !global_names in
+      global_names := List.map fst (Ast_walk.global_decls f.body) @ Ast_walk.nonlocal_names f.body;
+      let rebound = Ast_walk.assigned_names f.body in
+      let params = List.filter (fun (n, _) -> not (Hashtbl.mem rebound n)) !hints in
+      let body = List.map (stmt ~fn:(Some s.sloc) ~params) f.body in
+      global_names := saved;
+      { s with s = A.FunctionDef { f with fargs; returns; body } }
+    | A.ClassDef c when c.cdecorators <> [] || List.exists (named [ "Protocol"; "NamedTuple"; "TypedDict"; "Enum" ]) c.bases ->
+      (* (its fields are their hints) *)
+      let member (s : A.stmt) = match s.s with
+        | A.FunctionDef _ when not (List.exists (named [ "Protocol" ]) c.bases) -> stmt ~fn:None ~params:[] s
+        | A.AnnAssign (t, hint, Some v, _) when class_var hint -> { s with s = A.Assign ([ t ], v) }
+        | _ -> s in
+      { s with s = A.ClassDef { c with cbody = List.map member c.cbody } }
+    | A.ClassDef c ->
+      (* `items: list` in the body, where __init__ gives it a value that is surely one *)
+      let given x b = List.exists (fun (s : A.stmt) -> match s.s with
+          | A.FunctionDef ({ fname = "__init__"; _ } as f) ->
+            let rebound = Ast_walk.assigned_names f.body in
+            let params = List.filter_map (fun (a : A.arg) -> if Hashtbl.mem rebound a.name then None else Option.map (fun b -> (a.name, b)) (Option.bind a.annotation of_hint)) (f.fargs.args @ f.fargs.kwonlyargs) in
+            List.exists (fun (s : A.stmt) -> match s.s with
+                | A.Assign ([ { desc = A.Attribute ({ desc = A.Name "self"; _ }, y); _ } ], v) -> x = y && sure params b v
+                | _ -> false) f.body
+          | _ -> false) c.cbody in
+      let member (s : A.stmt) = match s.s with
+        | A.AnnAssign ({ desc = A.Name x; _ }, hint, None, _) -> (
+          match of_hint hint with
+          | Some b when given x b && leaves (Anys.Field x) b -> { s with s = A.Pass }
+          | _ -> s)
+        (* (a list or a dict there is no constant, which a field with a hint takes: an attribute without one) *)
+        | A.AnnAssign (({ desc = A.Name _; _ } as t), hint, Some v, _) when of_hint hint <> None || class_var hint -> { s with s = A.Assign ([ t ], v) }
+        | _ -> stmt ~fn:None ~params:[] s in
+      { s with s = A.ClassDef { c with cbody = List.map member c.cbody } }
+    | A.AnnAssign (t, hint, Some v, _) -> (
+      let key = match t.desc, fn with
+        | A.Name n, Some at when not (List.mem n !global_names) -> Some (Anys.Local (path, Anys.at at, n))
+        | A.Name n, None -> Some (Anys.Global (path, n))
+        | A.Attribute ({ desc = A.Name "self"; _ }, x), Some _ -> Some (Anys.Field x)
+        | _ -> None in
+      match of_hint hint, key with
+      | Some b, Some key when sure params b v && leaves key b -> { s with s = A.Assign ([ t ], v) }
+      | _ -> s)
+    | _ -> Ast_walk.map_blocks block s in
+  { A.body = List.map (stmt ~fn:None ~params:[]) m.body }

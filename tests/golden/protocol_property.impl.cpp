@@ -59,7 +59,7 @@ str Property::name()
 {
     SNK_DEF("name", 50, str);
 
-    this->reads += 1;  SNK_ROOTS(this, (str) value_1);
+    this->reads = py::counted(this->reads, 1, "Property.reads");  SNK_ROOTS(this, (str) value_1);
     // L52: return f"read {self.reads}"
     str value_1 = py::format("read ", this->reads);  SNK_KEEP(value_1); SNK_CHECK_GC(52);
     return value_1;
@@ -82,7 +82,7 @@ Int Property::size()
         // L61: raise ValueError("too many reads")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("too many reads"))), 61);
     }
-    return this->reads;
+    return py::small(this->reads);
 }
 
 // L64: def greet(self, n: int) -> str:

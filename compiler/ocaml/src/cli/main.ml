@@ -347,9 +347,9 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "no-modules" -> o.modules <- Some false
   | "show-inferred" -> o.show_inferred <- true
   | "show-options" -> o.show_options <- true
-  | "emit-annotated" -> o.emit_annotated <- true
+  | "emit-annotated" -> o.emit_annotated <- true; Semantic.Const_params.off := true
   | "record" -> Semantic.Infer.record_file := value
-  | "write-record" -> o.write_record <- value
+  | "write-record" -> o.write_record <- value; Semantic.Const_params.off := true
   | _ -> if not (Syntax.Options.set_warnings Syntax.Diag.command option value) then failwith ("--" ^ option.name ^ ": an option that nothing takes")
 
 let parse_opts ?tests args =
@@ -458,6 +458,7 @@ let () =
     | _ -> prerr_string usage; exit 2
   end;
   if cmd = "annotate" then begin
+    Semantic.Const_params.off := true;
     Semantic.Typed_loops.enabled := false;
     (* snakehead annotate FILE... [--check] [--diff] [--project FILE] [--record FILE]: type inference
        over each program, and the hints it filled written into its modules; --check lists the

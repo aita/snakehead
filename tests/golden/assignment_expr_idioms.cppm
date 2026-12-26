@@ -8,6 +8,7 @@
 // Common ways to write an assignment expression.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -43,7 +44,7 @@ struct Lexer : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str s{};
-    Int i{};
+    std::int64_t i{};
     py::member<P> cur{};
 
     // L36: def __init__(self, s: str) -> None:

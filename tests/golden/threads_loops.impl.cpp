@@ -46,13 +46,13 @@ SNK_SMALL void Gate::init_(Int n)
     str value_1 = py::format("g", n);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
     py::store(this, this->word, py::stored<str>(this, value_1));
     py::store(this, this->n, py::stored<Int>(this, n));
-    py::store(this, this->inside, 0);
+    py::store(this->inside, 0);
 }
 
 // L19: def __enter__(self) -> int:
 SNK_SMALL Int Gate::enter_()
 {
-    py::store(this, this->inside, py::stored<Int>(this, py::load(this->inside) + 1));
+    py::store(this->inside, py::counted(py::load(this->inside), 1, "Gate.inside"));
     return py::load(this->n);
 }
 
@@ -63,7 +63,7 @@ SNK_SMALL bool Gate::exit_(BaseException*)
     SNK_DEF("__exit__", 23, bool);
 
     py::Unrooted unrooted_;
-    py::store(this, this->inside, py::stored<Int>(this, py::load(this->inside) - 1));
+    py::store(this->inside, py::counted(py::load(this->inside), -1, "Gate.inside"));
     // L25: assert self.word == f"g{self.n}"
     str tmp_1 = py::load(this->word);  SNK_ROOTS(this, tmp_1, (str) value_1);
     str value_1 = py::format("g", py::load(this->n));  SNK_KEEP(value_1); SNK_CHECK_GC(25);

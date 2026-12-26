@@ -33,10 +33,10 @@ SNK_SMALL Any rd()
 // dynamic_except_as_module.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1, (Any) rd_1, (str) tmp_2, (str) tmp_3);
+    SNK_DEF("<module>", 1, void);
 
-    dynamic_except_as_module::s = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_except_as_module::snk_h_set_s = true;
+    dynamic_except_as_module::s = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((str) tmp_1, (Any) rd_1, (str) tmp_2, (str) tmp_3);
     dynamic_except_as_module::s = py::stored_global<Any>(py::box(Int(5)));  SNK_GC();
     dynamic_except_as_module::snk_h_set_s = true;
 

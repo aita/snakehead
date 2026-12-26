@@ -1,0 +1,20 @@
+snakehead-interface 1
+module field_counters_dynamic (field_counters_dynamic.py)
+imports copy
+class Hits: heap
+  field seen: int
+  field left: int
+  field poked: int
+  field named: int
+  def __init__() -> None: noalloc
+  def hit() -> None: may allocate
+class Row: heap dataclass
+  field count: int
+  dataclass eq repr; init(count: int = 0)
+  def add() -> None: may allocate
+def read(o: Hits) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError; may allocate; escapes o
+def poke(o: Hits) -> None: noalloc
+def main() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError; may allocate
+cpp-interface a7d050abc05d87921224878cf5e43f28

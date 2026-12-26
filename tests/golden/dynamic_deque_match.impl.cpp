@@ -183,6 +183,7 @@ void snk_h_top()
             (::snk::_dyn_collections::deque*) deque_4, (Any) tmp_12, (py::shadow::ErasedWide) held,
             (Any) x_item_1);
 
+    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
     // L12: for x in [deque(), deque([1, 2]), deque([1, 5, 6, 9]), range(4), range(2), (1, 2, 9),
     //         [3, 4, 5], "ab", b"ab", {1, 2}, {"k": 3}, deque("xyz"), None, 5]: print(m(x))
     ::snk::_dyn_collections::deque* deque_1 =

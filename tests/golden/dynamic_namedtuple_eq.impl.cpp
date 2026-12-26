@@ -241,8 +241,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields =
             py::stored_global<Any>(py::box(

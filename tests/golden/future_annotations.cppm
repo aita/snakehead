@@ -11,6 +11,7 @@
 // the import changes nothing else.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module future_annotations;
@@ -52,7 +53,7 @@ struct Node : Object {
 struct Tree : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int count{};
+    std::int64_t count{};
     py::member<Node> root{};
 
     SNK_SMALL void init_(Int root_value);

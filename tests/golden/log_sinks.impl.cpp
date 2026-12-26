@@ -53,7 +53,7 @@ SNK_SMALL void Counter::count(::snk::_snakehead_log::Record* r)
 {
     SNK_DEF("count", 22, void);
 
-    this->n += 1;
+    this->n = py::counted(this->n, 1, "Counter.n");
     py::print("counted", this->n, r->msg);  SNK_CHECK(24);
 }
 

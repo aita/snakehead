@@ -65,15 +65,11 @@ void main()
 
     py::Cell<Any>* x = py::make<py::Cell<Any>>();
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-    // L26: seqs = [(1,), [2], "ab", b"cd", bytearray(b"ef")]
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(26);
-    x->value = py::stored<Any>(x, tmp_1);  SNK_CHECK(26);
-    // L26: seqs = [(1,), [2], "ab", b"cd", bytearray(b"ef")]
-    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(26);
-    s->value = py::stored<Any>(s, tmp_2);  SNK_CHECK(26);
-            SNK_ROOTS(x, s, tmp_1, tmp_2, (list<Any>) seqs, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_x_27_4, (Any) _dyn_s_28_8, (Any) tmp_3, (Any) tmp_4,
-                    (py::shadow::ErasedWide) held_2, (Any) f);
+    x->value = py::stored<Any>(x, py::dyn::unbound());
+    s->value = py::stored<Any>(s, py::dyn::unbound());
+            SNK_ROOTS(x, s, (list<Any>) seqs, (py::shadow::ErasedWide) held, (Any) _dyn_x_27_4,
+                    (Any) _dyn_s_28_8, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held_2,
+                    (Any) f);
     list<Any> seqs{py::box(std::tuple<Any>{py::box(Int(1))}), py::box(list<Any>{py::box(Int(2))}),
             py::box(str("ab")), py::box(py::bytes_literal<"cd">()),
             py::box(bytearray::of_view(py::bytes_literal<"ef">()))};  SNK_KEEP(seqs); SNK_GC();
@@ -92,29 +88,29 @@ void main()
                 //              print(f())
                 //          except TypeError as e:
                 //              print(e)
-                Any tmp_3 = py::dyn::function(fn<Any()>(lambda_closure_0{x, s}),
+                Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_0{x, s}),
                         []() -> const py::dyn::FuncInfo* {
                          static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr,
                         0}; return &info; }(),
                         [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f();
-                        });  SNK_KEEP(tmp_3); SNK_CHECK(29);
-                Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_1{s, x}),
+                        });  SNK_KEEP(tmp_1); SNK_CHECK(29);
+                Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_1{s, x}),
                         []() -> const py::dyn::FuncInfo* {
                          static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr,
                         0}; return &info; }(),
                         [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f();
-                        });  SNK_KEEP(tmp_4); SNK_CHECK(29);
+                        });  SNK_KEEP(tmp_2); SNK_CHECK(29);
                 {
-                    auto&& held_2 = list<Any>{tmp_3, tmp_4};  SNK_KEEP(held_2);
+                    auto&& held_2 = list<Any>{tmp_1, tmp_2};  SNK_KEEP(held_2);
                     for (Any f : held_2) {  SNK_KEEP(f); SNK_GC_POLL(29);
                         SNK_TRY {
                             // L31: print(f())
-                            Any tmp_5 = py::dyn::call(f, {});  SNK_CHECK(31);
-                            py::print(tmp_5);  SNK_CHECK(31);
+                            Any tmp_3 = py::dyn::call(f, {});  SNK_CHECK(31);
+                            py::print(tmp_3);  SNK_CHECK(31);
                         } SNK_EXCEPT(TypeError, e) {
                             // L33: print(e)
-                            str tmp_6 = py::exception_str(e);  SNK_CHECK(33);
-                            py::print(tmp_6);  SNK_CHECK(33);
+                            str tmp_4 = py::exception_str(e);  SNK_CHECK(33);
+                            py::print(tmp_4);  SNK_CHECK(33);
                         } SNK_END_TRY
                     }
                 }

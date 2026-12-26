@@ -60,7 +60,7 @@ void snk_h_top()
             SNK_ROOTS((py::stack<Q>) q_obj, (Any) held16, (Any) held16_2, (P*) make_1, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5);
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    dynamic_type_values::t = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_type_values::t = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_type_values::t = py::stored_global<Any>(py::box(&Q::descriptor));  SNK_GC();
     // L16: print(t.__name__, t)

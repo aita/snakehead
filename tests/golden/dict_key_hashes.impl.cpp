@@ -39,7 +39,7 @@ void Key::init_(Int n)
 // L19: def __eq__(self, other: object) -> bool:
 bool Key::eq_(Key* other)
 {
-    dict_key_hashes::LOG->eqs += 1;
+    dict_key_hashes::LOG->eqs = py::counted(dict_key_hashes::LOG->eqs, 1, "Log.eqs");
     return this->n == other->n;
 }
 
@@ -48,8 +48,8 @@ Int Key::hash_()
 {
     SNK_DEF("__hash__", 23, Int);
 
-    dict_key_hashes::LOG->hashes += 1;
-    if (dict_key_hashes::LOG->hashes == py::small(dict_key_hashes::LOG->fail_at)) {
+    dict_key_hashes::LOG->hashes = py::counted(dict_key_hashes::LOG->hashes, 1, "Log.hashes");
+    if (dict_key_hashes::LOG->hashes == dict_key_hashes::LOG->fail_at) {
         // L26: raise ValueError("hash")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("hash"))), 26);
     }

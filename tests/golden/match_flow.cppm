@@ -194,7 +194,7 @@ struct Machine : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     State state_{};
-    Int steps{};
+    std::int64_t steps{};
 
     // L43: def __init__(self) -> None:
     SNK_SMALL void init_();

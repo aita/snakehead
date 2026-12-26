@@ -8,6 +8,7 @@
 // asdict(), astuple(), fields(), replace() and is_dataclass() of objects of no known type.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -71,15 +72,15 @@ SNK_SMALL Any P::_make(Any iterable)
 {
     SNK_DEF("_make", 24, Any);
 
-    Any made = py::dyn::unbound();  SNK_CHECK(24);
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
+    const py::Descriptor* made = py::type_of(this);
+            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L24: P
+    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK_GC(24);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(24);
     return tmp_3;
 }
 
@@ -101,9 +102,7 @@ SNK_SMALL str P::repr_()
 // L26: def __init__(self):
 SNK_SMALL void Plain::init_()
 {
-    SNK_DEF("__init__", 26, void);
-
-    this->v = py::stored<Any>(this, py::box(Int(1)));
+    this->v = 1;
 }
 
 // L27: def dump(o):
@@ -208,42 +207,43 @@ void snk_h_top()
     static constinit const py::dyn::Site site_kw_only_1{"kw_only"};
     static constinit const py::dyn::Site site_name_3{"name"};
     static constinit const py::dyn::Site site_init_2{"init"};
-    ::snk::copy::snk_h_init();
             SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) snk_u, (Any) y, (Any) tmp_2, (Any) snk_u_1,
-                    (Any) tmp_3, (Any) y_1, (Any) tmp_4, (Any) dump_1, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) y_2, (Any) tmp_10, (Any) y_3,
-                    (Any) tmp_11, (Any) tmp_12, (Any) y_4, (Any) tmp_13, (Any) u, (Any) y_5,
-                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+                    (Any) tmp_3, (Any) y_1, (Any) tmp_4, (A*) a, (Any) dump_1, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) y_2, (Any) tmp_10,
+                    (Any) y_3, (Any) tmp_11, (Any) tmp_12, (Any) y_4, (Any) tmp_13, (Any) u,
+                    (Any) y_5, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
                     (::snk::_dyn_collections::defaultdict*) defaultdict_1, (Any) tmp_17,
                     (Any) tmp_18, (Any) tmp_19, (py::shadow::ErasedWide) held,
                     (Any) _dyn_o_34_0_item_1, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (Plain*) plain_1, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) y_6,
-                    (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (py::shadow::ErasedWide) held_2,
-                    (Any) _dyn_o_35_0_item_1, (Any) _dyn_o_35_0_1, (Any) held35, (Any) tmp_29,
-                    (Any) held35_2, (Any) tmp_30, (Any) held35_3, (Any) tmp_31, (Any) held35_4,
-                    (Any) tmp_32, (Any) held36, (list<Any>) comp, (Any) f_2, (Any) fields_1,
-                    (Iterator<Any>*) tmp_33, (Iterator<Any>*) generator_1, (Any) held36_2,
-                    (list<Any>) comp_2, (Any) f_3, (Any) fields_2),
-                    ((Iterator<Any>*) tmp_35, (Iterator<Any>*) generator_2, (Any) tmp_36,
+                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) y_6, (Any) tmp_26, (Any) tmp_27,
+                    (Any) tmp_28, (py::shadow::ErasedWide) held_2, (Any) _dyn_o_35_0_item_1,
+                    (Any) _dyn_o_35_0_1, (Any) o_2, (Any) held35, (Any) tmp_29, (Any) o_3,
+                    (Any) held35_2, (Any) tmp_30, (Any) o_4, (Any) held35_3, (Any) tmp_31,
+                    (Any) o_5, (Any) held35_4, (Any) tmp_32, (Any) held36, (list<Any>) comp,
+                    (Any) f_2, (Any) fields_1, (Iterator<Any>*) tmp_33,
+                    (Iterator<Any>*) generator_1),
+                    ((Any) held36_2, (list<Any>) comp_2, (Any) f_3, (Any) fields_2,
+                    (Iterator<Any>*) tmp_35, (Iterator<Any>*) generator_2, (Any) tmp_36,
                     (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) held36_3,
                     (list<Any>) comp_3, (Any) f_4, (Any) fields_3, (Iterator<Any>*) tmp_41,
                     (Iterator<Any>*) generator_3, (Any) tmp_42, (Any) tmp_43, (Any) held36_4,
                     (Any) held38, (Any) held38_2, (Any) tmp_44, (Any) held38_3, (Any) tmp_45,
                     (Any) held38_4, (Any) y_7, (Any) tmp_46, (Any) o, (Any) held38_5, (Any) y_8,
-                    (Any) tmp_47, (Any) o_1, (Any) r_1, (str) held38_6, (Any) held39, (Any) obj,
+                    (Any) tmp_47, (Any) o_6, (Any) r_1, (str) held38_6, (Any) held39, (Any) obj,
                     (Any) tmp_48, (Any) held39_2, (Any) obj_1, (Any) tmp_49, (Any) asdict_1,
                     (str) held39_3, (Any) y_9, (Any) tmp_50, (Any) obj_2, (Any) tmp_51,
                     (Any) held40, (Any) held40_2, (Any) y_10, (Any) tmp_52, (Any) obj_3,
                     (Any) tmp_53, (Any) asdict_2, (Any) y_11, (Any) tmp_54, (Any) obj_4,
                     (Any) tmp_55));
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::copy::snk_h_init();
+    ::snk::json::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_dataclasses::snk_h_init();  SNK_CHECK(4);
-    dynamic_dataclass_functions::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_dataclass_functions::l = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_dataclass_functions::b = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_dataclass_functions::d = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_dataclass_functions::o = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_dataclass_functions::snk_u_Zudyncls_PZd_Zufields =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_functions::b = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_functions::d = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_functions::o = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_functions::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("u")), py::box(str("v"))}));  SNK_GC();
@@ -256,15 +256,15 @@ void snk_h_top()
             SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u, snk_u_1});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
-    dynamic_dataclass_functions::l = py::stored_global<Any>(py::box(list<Any>{tmp_1, tmp_3}));
-            SNK_GC();
+    dynamic_dataclass_functions::l = py::stored_global<list<Any>>(list<Any>{tmp_1, tmp_3});
     // L32: b = B(A(1, "q"), l)
     Any y_1 = py::box(str("q"));  SNK_KEEP(y_1); SNK_GC();
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(32);
+    A* a = py::init_rooted(py::make<A>(), 1, y_1, tmp_4);  SNK_KEEP(a); SNK_GC();
     dynamic_dataclass_functions::b =
             py::stored_global<Any>(py::box(
-            py::init_rooted(py::make<B>(), py::init_rooted(py::make<A>(), 1, y_1, tmp_4),
-            dynamic_dataclass_functions::l, 7)));  SNK_GC();
+            py::init_rooted(py::make<B>(), a, py::box(dynamic_dataclass_functions::l), 7)));
+            SNK_GC();
     // L33: d = dump(b); print(d); d[0]["n"].append(9); print(l)
     Any dump_1 = dynamic_dataclass_functions::dump(dynamic_dataclass_functions::b);
             SNK_KEEP(dump_1); SNK_CHECK(33);
@@ -274,7 +274,7 @@ void snk_h_top()
             SNK_KEEP(tmp_5); SNK_CHECK_GC(33);
     Any tmp_6 = py::dyn::getitem(tmp_5, py::box(str("n")));  SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
     py::dyn::callmethod(site_append_1, tmp_6, {py::box(Int(9))});  SNK_CHECK_GC(33);
-    py::print(dynamic_dataclass_functions::l);  SNK_CHECK_GC(33);
+    py::print(py::box(dynamic_dataclass_functions::l));  SNK_CHECK_GC(33);
     // L34: for o in [F(1), F((1, F(2))), Q(), C(4, [A(5)]), A(1, P(A(1), 2)), A(1,
     //         collections.defaultdict(list, a=[F(1)]))]: print(dump(o))
     Any tmp_7 = py::box(py::init_rooted(py::make<F>(), py::box(Int(1)), 1.5));
@@ -318,8 +318,9 @@ void snk_h_top()
             dynamic_dataclass_functions::snk_h_set_Zudyn_o_34_0 = true;
             Any _dyn_o_34_0_1 = dynamic_dataclass_functions::_dyn_o_34_0;
             dynamic_dataclass_functions::o = py::stored_global<Any>(_dyn_o_34_0_1);
-            Any dump_2 = dynamic_dataclass_functions::dump(dynamic_dataclass_functions::o);
-                    SNK_CHECK(34);
+            dynamic_dataclass_functions::snk_h_set_o = true;
+            Any o_1 = dynamic_dataclass_functions::o;
+            Any dump_2 = dynamic_dataclass_functions::dump(o_1);  SNK_CHECK(34);
             py::print(dump_2);  SNK_CHECK(34);
         }
     }
@@ -328,8 +329,7 @@ void snk_h_top()
     Any tmp_20 = py::box(Int(1));  SNK_KEEP(tmp_20); SNK_GC();
     Any tmp_21 = py::box(str("a"));  SNK_KEEP(tmp_21); SNK_GC();
     Any tmp_22 = Any();  SNK_KEEP(tmp_22); SNK_GC();
-    Plain* plain_1 = py::init(py::make<Plain>());  SNK_KEEP(plain_1); SNK_CHECK(35);
-    Any tmp_23 = py::box(plain_1);  SNK_KEEP(tmp_23); SNK_GC();
+    Any tmp_23 = py::box(py::init(py::make<Plain>()));  SNK_KEEP(tmp_23); SNK_GC();
     Any tmp_24 = py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(Int(2))));
             SNK_KEEP(tmp_24); SNK_GC();
     Any tmp_25 = py::box(&A::descriptor);  SNK_KEEP(tmp_25); SNK_GC();
@@ -347,7 +347,9 @@ void snk_h_top()
             dynamic_dataclass_functions::snk_h_set_Zudyn_o_35_0 = true;
             Any _dyn_o_35_0_1 = dynamic_dataclass_functions::_dyn_o_35_0;  SNK_KEEP(_dyn_o_35_0_1);
             dynamic_dataclass_functions::o = py::stored_global<Any>(_dyn_o_35_0_1);
-            Any held35 = ::snk::_dyn_dataclasses::is_dataclass(dynamic_dataclass_functions::o);
+            dynamic_dataclass_functions::snk_h_set_o = true;
+            Any o_2 = dynamic_dataclass_functions::o;  SNK_KEEP(o_2);
+            Any held35 = ::snk::_dyn_dataclasses::is_dataclass(o_2);
                     SNK_KEEP(held35); SNK_CHECK(35);
             Any tmp_29 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_dataclasses::asdict>,
@@ -361,9 +363,9 @@ void snk_h_top()
                     ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[1]);
                     if (py::raised()) return Any(); return f(a[0], a1_); });
                     SNK_KEEP(tmp_29); SNK_CHECK(35);
-            Any held35_2 = dynamic_dataclass_functions::e(tmp_29,
-                    tuple_of<Any>{dynamic_dataclass_functions::o}, dict<str, Any>());
-                    SNK_KEEP(held35_2); SNK_CHECK(35);
+            Any o_3 = dynamic_dataclass_functions::o;  SNK_KEEP(o_3);
+            Any held35_2 = dynamic_dataclass_functions::e(tmp_29, tuple_of<Any>{o_3},
+                    dict<str, Any>());  SNK_KEEP(held35_2); SNK_CHECK(35);
             Any tmp_30 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_dataclasses::astuple>,
                     fn<Any(Any, Any)>>(::snk::_dyn_dataclasses::astuple,
@@ -376,9 +378,9 @@ void snk_h_top()
                     ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[1]);
                     if (py::raised()) return Any(); return f(a[0], a1_); });
                     SNK_KEEP(tmp_30); SNK_CHECK(35);
-            Any held35_3 = dynamic_dataclass_functions::e(tmp_30,
-                    tuple_of<Any>{dynamic_dataclass_functions::o}, dict<str, Any>());
-                    SNK_KEEP(held35_3); SNK_CHECK(35);
+            Any o_4 = dynamic_dataclass_functions::o;  SNK_KEEP(o_4);
+            Any held35_3 = dynamic_dataclass_functions::e(tmp_30, tuple_of<Any>{o_4},
+                    dict<str, Any>());  SNK_KEEP(held35_3); SNK_CHECK(35);
             Any tmp_31 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_dataclasses::replace>,
                     fn<Any(Any, dict<str, Any>)>>(::snk::_dyn_dataclasses::replace,
@@ -390,10 +392,11 @@ void snk_h_top()
                     const fn<Any(Any, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
                      const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
                     return f(a[0], a1_); });
-                    SNK_KEEP(tmp_31); SNK_DROP(_dyn_o_35_0_1, tmp_29, tmp_30); SNK_CHECK(35);
-            Any held35_4 = dynamic_dataclass_functions::e(tmp_31,
-                    tuple_of<Any>{dynamic_dataclass_functions::o}, dict<str, Any>());
-                    SNK_KEEP(held35_4); SNK_DROP(tmp_31); SNK_CHECK(35);
+                    SNK_KEEP(tmp_31); SNK_DROP(_dyn_o_35_0_1, o_2, o_3, o_4, tmp_29, tmp_30);
+                    SNK_CHECK(35);
+            Any o_5 = dynamic_dataclass_functions::o;  SNK_KEEP(o_5);
+            Any held35_4 = dynamic_dataclass_functions::e(tmp_31, tuple_of<Any>{o_5},
+                    dict<str, Any>());  SNK_KEEP(held35_4); SNK_DROP(o_5, tmp_31); SNK_CHECK(35);
             py::print_in_turn(held35, held35_2, held35_3, held35_4);
                     SNK_DROP(held35_4, held35, held35_2, held35_3); SNK_CHECK(35);
         }
@@ -512,8 +515,8 @@ void snk_h_top()
             SNK_KEEP(held38_5); SNK_CHECK_GC(38);
     Any y_8 = Any();  SNK_KEEP(y_8); SNK_GC();
     Any tmp_47 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_47); SNK_CHECK_GC(38);
-    Any o_1 = py::box(py::init_rooted(py::make<C>(), 1, y_8, tmp_47));  SNK_KEEP(o_1); SNK_GC();
-    Any r_1 = dynamic_dataclass_functions::r(o_1, dict<str, Any>());
+    Any o_6 = py::box(py::init_rooted(py::make<C>(), 1, y_8, tmp_47));  SNK_KEEP(o_6); SNK_GC();
+    Any r_1 = dynamic_dataclass_functions::r(o_6, dict<str, Any>());
             SNK_KEEP(r_1); SNK_CHECK_GC(38);
     str held38_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {r_1}));
             SNK_KEEP(held38_6); SNK_CHECK_GC(38);
@@ -561,16 +564,16 @@ void snk_h_top()
             SNK_KEEP(obj_4); SNK_GC();
     Any tmp_55 = py::dyn::run(py::dyn::Op(49), "omitted", {});
             SNK_KEEP(tmp_55);
-            SNK_DROP(asdict_1, defaultdict_1, dump_1, fields_1, fields_2, fields_3, generator_1);
-            SNK_DROP(generator_2, generator_3, o, o_1, obj, obj_1, obj_2, obj_3);
-            SNK_DROP(plain_1, r_1, comp_3, comp, comp_2, held36_4, held36_2, held36_3);
-            SNK_DROP(held36, held38_2, held38_3, held38_4, held38_5, held38, held38_6, held39_2);
-            SNK_DROP(held39, held39_3, f_4, f_2, f_3, snk_u, snk_u_1, tmp_1);
-            SNK_DROP(tmp_10, tmp_11, tmp_13, tmp_14, tmp_16, tmp_17, tmp_18, tmp_2);
-            SNK_DROP(tmp_26, tmp_3, tmp_32, tmp_33, tmp_35, tmp_4, tmp_41, tmp_44);
-            SNK_DROP(tmp_45, tmp_46, tmp_47, tmp_48, tmp_49, tmp_5, tmp_50, tmp_51);
-            SNK_DROP(tmp_52, tmp_53, tmp_54, tmp_6, u, y, y_1, y_10);
-            SNK_DROP(y_11, y_2, y_3, y_4, y_5, y_6, y_7, y_8); SNK_DROP(y_9); SNK_CHECK_GC(40);
+            SNK_DROP(a, asdict_1, defaultdict_1, dump_1, fields_1, fields_2, fields_3, generator_1);
+            SNK_DROP(generator_2, generator_3, o, o_6, obj, obj_1, obj_2, obj_3);
+            SNK_DROP(r_1, comp_3, comp, comp_2, held36_4, held36_2, held36_3, held36);
+            SNK_DROP(held38_2, held38_3, held38_4, held38_5, held38, held38_6, held39_2, held39);
+            SNK_DROP(held39_3, f_4, f_2, f_3, snk_u, snk_u_1, tmp_1, tmp_10);
+            SNK_DROP(tmp_11, tmp_13, tmp_14, tmp_16, tmp_17, tmp_18, tmp_2, tmp_26);
+            SNK_DROP(tmp_3, tmp_32, tmp_33, tmp_35, tmp_4, tmp_41, tmp_44, tmp_45);
+            SNK_DROP(tmp_46, tmp_47, tmp_48, tmp_49, tmp_5, tmp_50, tmp_51, tmp_52);
+            SNK_DROP(tmp_53, tmp_54, tmp_6, u, y, y_1, y_10, y_11);
+            SNK_DROP(y_2, y_3, y_4, y_5, y_6, y_7, y_8, y_9); SNK_CHECK_GC(40);
     Any asdict_3 = ::snk::_dyn_dataclasses::asdict(obj_4, tmp_55);
             SNK_DROP(obj_4, tmp_55); SNK_CHECK(40);
     bool held40_3 = py::dyn::eq(asdict_2, asdict_3);  SNK_DROP(asdict_2); SNK_CHECK(40);

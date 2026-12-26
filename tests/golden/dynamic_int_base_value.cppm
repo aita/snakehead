@@ -15,23 +15,24 @@ module;
 export module dynamic_int_base_value;
 
 import snakehead;
+import _dyn_functools;
 
 namespace snk::dynamic_int_base_value {
 
 namespace py = snakehead;
-using py::Any, py::dict, py::str, py::tuple_of;
+using py::Any, py::dict, py::fn, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_int_base_value
 
 export namespace snk::dynamic_int_base_value {
 
-inline Any b{};
+inline ::snk::_dyn_functools::partial* b{};
 
 // L4: def f(t, *a, **k):
 SNK_SMALL Any f(Any t, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
 // L5: def e(g):
-Any e(Any g);
+Any e(fn<Any()> g);
 
 // L9: lambda:
 struct lambda_closure_0 {
