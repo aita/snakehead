@@ -81,30 +81,22 @@ Any f(Any k)
 Any g(Any k)
 {
     SNK_DEF("g", 19, Any);
-    SNK_ROOTS(k, (py::stack<T>) t_obj, (py::stack<T>) t_obj_1, (T*) print_arg2, (str) print_text1,
-            (Any) part_none, (Any) x, (T*) print_arg2_2, (str) print_text1_2, (Any) part_none_2,
-            (Any) part_none_3, (Any) tmp_2);
+    SNK_ROOTS(k, (py::stack<T>) t_obj, (py::stack<T>) t_obj_1, (T*) print_arg2, (Any) part_none,
+            (Any) x, (T*) print_arg2_2, (Any) part_none_2, (Any) part_none_3, (Any) tmp_2);
 
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
     // L20: x = print("g", k, T())
     T* print_arg2 = t_obj.make();  SNK_KEEP(print_arg2); SNK_GC();
-    py::print_with(" ", " ", "g");  SNK_GC();
-    str print_text1 = py::format(k);  SNK_KEEP(print_text1); SNK_GC();
-    py::print_with(" ", " ", print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(20);
-    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2);
-    py::print(print_text2);  SNK_CHECK_GC(20);
+    py::print_in_turn("g", k, py::text_of(print_arg2));  SNK_DROP(print_arg2); SNK_CHECK_GC(20);
     Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
     Any x = part_none;  SNK_KEEP(x); SNK_DROP(part_none);
     // L21: if k: return print("g", k, T())
     bool tmp_1 = py::dyn::truth(k);  SNK_CHECK(21);
     if (tmp_1) {
         T* print_arg2_2 = t_obj_1.make();  SNK_KEEP(print_arg2_2); SNK_GC();
-        py::print_with(" ", " ", "g");  SNK_GC();
-        str print_text1_2 = py::format(k);  SNK_KEEP(print_text1_2); SNK_GC();
-        py::print_with(" ", " ", print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(21);
-        str print_text2_2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2);
-        py::print(print_text2_2);  SNK_CHECK_GC(21);
+        py::print_in_turn("g", k, py::text_of(print_arg2_2));
+                SNK_DROP(print_arg2_2); SNK_CHECK_GC(21);
         Any part_none_2 = Any();  SNK_KEEP(part_none_2); SNK_GC();
         return part_none_2;
     }
@@ -144,18 +136,15 @@ void snk_h_top()
             py::dyn::run(py::dyn::Op(46), "", {dynamic_return_print::s, dynamic_return_print::k});
                     SNK_DROP(_dyn_k_26_0_1); SNK_CHECK(28);
             // L29: print(s.say(k), f(k), s.__setitem__(k, k))
-            Any held29 = py::dyn::is_exactly_plainly<S>(dynamic_return_print::s)
-                    ? py::dyn::as_a<S>(dynamic_return_print::s)->say(dynamic_return_print::k)
-                    : py::dyn::callmethod(site_say_1, dynamic_return_print::s,
+            Any held29 = py::dyn::callmethod(site_say_1, dynamic_return_print::s,
                     {dynamic_return_print::k});  SNK_KEEP(held29); SNK_CHECK(29);
             Any held29_2 = dynamic_return_print::f(dynamic_return_print::k);
                     SNK_KEEP(held29_2); SNK_CHECK(29);
             Any held29_3 = py::dyn::callmethod(site_setitem_1, dynamic_return_print::s,
                     {dynamic_return_print::k, dynamic_return_print::k});
                     SNK_KEEP(held29_3); SNK_CHECK(29);
-            py::print_with(" ", " ", held29);  SNK_DROP(held29); SNK_CHECK(29);
-            py::print_with(" ", " ", held29_2);  SNK_DROP(held29_2); SNK_CHECK(29);
-            py::print_with(" ", "\n", held29_3);  SNK_DROP(held29_3); SNK_CHECK(29);
+            py::print_in_turn(held29, held29_2, held29_3);
+                    SNK_DROP(held29, held29_2, held29_3); SNK_CHECK(29);
         }
     }
     // L30: print(g(1), g(T()), g(0))
@@ -163,9 +152,8 @@ void snk_h_top()
     Any held30_2 = dynamic_return_print::g(py::box(py::make<T>()));
             SNK_KEEP(held30_2); SNK_CHECK_GC(30);
     Any held30_3 = dynamic_return_print::g(py::box(Int(0)));  SNK_KEEP(held30_3); SNK_CHECK_GC(30);
-    py::print_with(" ", " ", held30);  SNK_DROP(held30); SNK_CHECK_GC(30);
-    py::print_with(" ", " ", held30_2);  SNK_DROP(held30_2); SNK_CHECK_GC(30);
-    py::print_with(" ", "\n", held30_3);  SNK_DROP(held30_3); SNK_CHECK_GC(30);
+    py::print_in_turn(held30, held30_2, held30_3);
+            SNK_DROP(held30_2, held30_3, held30); SNK_CHECK_GC(30);
 }
 
 // The module's initialisation (dynamic_return_print.py's top): it runs once, at the first import of
