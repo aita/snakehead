@@ -2,4 +2,5 @@ dynamic_types_kept.py:12: def clamp[T: (int, float)](low: T, x: T, high: T) -> T
 dynamic_types_kept.py:16: def smaller[T: (int, bool, str, float), U: (float, int, bool, str)](a: T, b: U) -> Any
 dynamic_types_kept.py:35: def grown(xs: list[int] = ...) -> list[int]
 dynamic_types_kept.py:78: held: list[Any]
-dynamic_types_kept.py: 46 names without hints: 24 are Any (parameters 7 of 13, results 4 of 6, locals 3 of 8, fields 3 of 3, module variables 7 of 16), 1 hold Any items
+dynamic_types_kept.py:105: def in_turn(items: Any) -> Iterator[Any]
+dynamic_types_kept.py: 52 names without hints: 29 are Any (parameters 8 of 14, results 4 of 7, locals 6 of 11, fields 3 of 3, module variables 8 of 17), 2 hold Any items

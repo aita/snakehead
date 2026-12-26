@@ -2232,9 +2232,7 @@ struct NativeEntry {
     Native fn;
 };
 #if defined(SNAKEHEAD_VM_USES)
-// The natives the VM itself calls by name (dynamic.inc's find_native), which no image lists
-constexpr std::string_view own_natives[] = {"list.insert", "list.pop", "list.reverse", "list.clear", "list.copy"};
-constexpr bool native_linked(std::string_view name) { return is_listed(used_natives, name) || is_listed(own_natives, name); }
+constexpr bool native_linked(std::string_view name) { return is_listed(used_natives, name); }
 // The rows the image uses, picked when this is compiled: the functions of the others are not linked.
 template <std::size_t N>
 consteval std::size_t count_used(const NativeEntry (&all)[N])

@@ -4823,13 +4823,14 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
         return Any();
     }
     if (name == "pop" && n <= 1) {
-        if (l.size() == 0)
+        const std::int64_t i = n == 0 ? -1 : need_int(args[0]);   // (what is no int before the empty list)
+        if (raised())
+            return Any();
+        const std::int64_t size = l.size().value();
+        if (size == 0)
             return raise_kind(FaultKind::IndexError, "pop from empty list"), Any();
         if (n == 0)
             return l.pop();
-        const std::int64_t i = need_int(args[0]), size = l.size().value();
-        if (raised())
-            return Any();
         const std::int64_t at = i < 0 ? i + size : i;
         if (at < 0 || at >= size)
             return raise_kind(FaultKind::IndexError, "pop index out of range"), Any();

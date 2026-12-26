@@ -265,7 +265,8 @@ each byte read or written was a call of a native.
 | | before | now |
 |---|---|---|
 | duum, frames a second | 60 | 155 |
-| pyperformance's nqueens, ms | 150 | 98 |
+| pyperformance's nqueens, ms | 150 | 65 |
+| fannkuch | 1,009 | 368 |
 | richards | 22.9 | 20.8 |
 | are-we-fast-yet's Mandelbrot | 121 | 100 |
 
@@ -278,7 +279,12 @@ each byte read or written was a call of a native.
 | `POWF`, `LAPPENDV`, an append that makes the list grow; `POWI`, `FDIVF`, `MODF`, `PARSEI`, `PARSEF`, `LIN`, `LFIND`, `ORD`, `DDEL`, a dict's keys, values and items as a list | a helper |
 | `NOTNONE`, `CHECK` | one test (`NOTZERO`); the error is the interpreter's |
 
-The branch after a `CMPIF` is `JF`'s own stencil, which reads the answer from `t`. One stencil for both was not tried.
+Not all of it was the JIT's. `set(x for x in xs)` with items of no known type was an error to the checker, which then took every name of
+nqueens for an `Any`; and each `pop()` and `insert()` of a list that dynamic code holds looked for its native by name in the whole table, 60% of
+fannkuch's instructions.
+
+The branch after a `CMPIF` is `JF`'s own stencil, which reads the answer from `t`. One stencil for both was not made: duum compares so 71
+thousand times a frame of 78 million instructions, so five instructions less each time would be half a percent.
 
 What is left to the interpreter: `RAISE`, `RERAISE`, `NEWEXC`, `EXCSTR`, `PRINT`, `ECHO`, `BIND`, `BINDV` and `HALT`. `tests/vm_jit_test.py` holds
 this list (`NOT_COMPILED`) and runs 16 common loops without hints, compiled after 100 calls or rounds: it fails where one leaves

@@ -43,9 +43,6 @@ void throw_key(Word key)
     snakehead::raise_key_with_text(message.data(), message.size(), snakehead::key_args(key_any(key)));
 }
 
-// a native called from here: what it raises is left pending
-void call_native(Image::Native fn, Word* args, std::uint32_t n, Word* out) { fn(args, n, out); }
-
 // Whether a value of type t in a typed container is not the Any it would be there (a word without
 // a tag, a tuple of such words): a list's elements (a dict's values: in_dict) of it are not
 // dynamic code's as they stand.
@@ -3823,22 +3820,9 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
     return snakehead::dyn::attribute_error(to_any(v), name);
 }
 
-// (own_natives, vm.cpp, names those asked for here: a VM for one program keeps them)
-Image::Native find_native(std::string_view qualified) { return native_named(std::string(qualified)); }
 
 // a bool as the int it is
 Word raw_int(Word w) { return any_kind(w) == A_BOOL ? box_int(w.u == anyw::true_ ? 1 : 0) : w; }
-
-// an Any word as a native's argument: an int, float or bool raw, a reference as it is
-Word raw_arg(Word w)
-{
-    switch (any_kind(w)) {
-    case A_INT: return wI(any_Int(w));
-    case A_FLOAT: return wf(any_float(w));
-    case A_BOOL: return wi(w.u == anyw::true_ ? 1 : 0);
-    default: return w;
-    }
-}
 
 void no_method(Word v, std::string_view name)
 {
@@ -4671,8 +4655,12 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
                 l.append(args[1]);
                 return wp(nullptr);
             }
-            if (n == 1 && name == "pop" && l.size() != 0)
-                return l.pop();
+            if (name == "pop" && l.size() != 0 && (n == 1 || (n == 2 && anyw::is_int48(args[1]))))
+                return n == 1 ? l.pop() : l.pop(any_Int(args[1]));
+            if (n == 3 && name == "insert" && anyw::is_int48(args[1])) {
+                l.insert(any_Int(args[1]), args[2]);
+                return wp(nullptr);
+            }
         } else if (is_a_dict(v.p) && (n == 2 || n == 3) && name == "get") {
             const Word* x = dict_a(v).find(AnyKey{args[1]});
             return x != nullptr ? *x : n == 3 ? args[2] : wp(nullptr);
@@ -4898,11 +4886,6 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
     }
     if (set_view(v) && name == "isdisjoint")
         return box_bool(set_used(view_and(v, args[1])) == 0);   // (or pending)
-    Word raw[8];
-    if (n > 8)
-        return throw_text<TypeError>("too many arguments to a method of dynamic code"), Word();
-    for (std::uint32_t i = 0; i < n; i++)
-        raw[i] = raw_arg(args[i]);
     Word out;
     out.u = 0;
     if (is_any_list(v.p)) {
@@ -4937,11 +4920,10 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return out;
         }
         if (name == "insert" && n == 3) {
-            raw[1] = wi(need_int(args[1]));
+            const Word at = wi(need_int(args[1]));
             if (raised())
                 return Word();
-            raw[2] = args[2];
-            call_native(find_native("list.insert"), raw, n, &out);
+            l.insert(iv(at), args[2]);
             return wp(nullptr);
         }
         if (name == "extend" && n == 2) {
@@ -4962,12 +4944,15 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return out;
         }
         if (name == "pop" || name == "reverse" || name == "clear" || name == "copy") {
-            if (n > 1)
-                raw[1] = wi(need_int(args[1]));
+            const Word at = wi(n > 1 ? need_int(args[1]) : 0);
             if (raised())
                 return Word();
-            call_native(find_native("list." + std::string(name)), raw, n, &out);
-            return name == "pop" ? out : name == "copy" ? out : wp(nullptr);
+            if (name == "pop")
+                return n > 1 ? l.pop(iv(at)) : l.pop();
+            if (name == "copy")
+                return wp(list_copy(v.p));
+            name == "reverse" ? l.reverse() : l.clear();
+            return wp(nullptr);
         }
         return no_method(v, name), Word();
     }
