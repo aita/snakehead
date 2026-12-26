@@ -11,10 +11,7 @@ from hir.hir import (
     CBuiltin,
     CCtor,
     Cls,
-    Enum,
     Expr,
-    FieldRec,
-    Func,
     Meth,
     Program,
     Stmt,
@@ -22,7 +19,6 @@ from hir.hir import (
     TClass,
     TDict,
     TDictView,
-    TEnum,
     TFrozenSet,
     TList,
     TOptional,
@@ -61,21 +57,9 @@ def is_log_call(b: Builtin) -> bool:
 
 
 
-def generated_fields(c: Cls) -> list[FieldRec]:
-    """The fields that the methods @dataclass generates read of an object of c: a dataclass's, or, in a class that only derives
-    from one and inherits those methods, the nearest dataclass's above it."""
-    k: Cls | None = c
-    while k is not None:
-        if k.dataclass:
-            return k.dfields
-        k = None if k.base is None else generic_of(k.base)
-    return []
-
-
 class Texts:
     def __init__(self, p: Program) -> None:
         self.program = p
-        self.texted = [en for m in p.modules for en in m.enums if en.own_str is not None or en.own_repr is not None]
         self.held: list[Meth] = []  # those of the objects an exception's args may hold (`raise B(e)`)
         self.held_classes: list[Cls] = []  # what the args of the program's exceptions hold
         self.holds_anything = False  # an Any among them
@@ -95,23 +79,17 @@ class Texts:
         g = generic_of(c)
         if not any(g is d for d in out):
             out.append(g)
-            if g.kind == "protocol":  # the objects its values are made from: type arguments of the wrapper
-                self.add_given(out)
-            for f in generated_fields(g):
-                self.add_classes(f.ty, out)
-
-    def add_given(self, out: list[Cls]) -> None:
-        """Any class the program gives a type parameter."""
-        for c in self.program.type_arguments:
-            if not any(generic_of(c) is d for d in out):
-                self.add_class(c, out)
+            if g.dataclass:
+                for f in g.dfields:
+                    self.add_classes(f.ty, out)
 
     def add_classes(self, t: Ty, out: list[Cls]) -> None:
         match t:
             case TClass():
                 self.add_class(self.program.classes[t.cls], out)
-            case TVar():
-                self.add_given(out)
+            case TVar():  # any class the program gives a type parameter
+                for c in self.program.type_arguments:
+                    self.add_class(c, out)
             case TList(x) | TTupleOf(x) | TOptional(x) | TSet(x) | TFrozenSet(x):
                 self.add_classes(x, out)
             case TDict(k, v) | TDictView(_, k, v):
@@ -122,58 +100,6 @@ class Texts:
                     self.add_classes(y, out)
             case _:
                 pass
-
-    def enum_texts(self, t: Ty, by_repr: bool = False) -> list[Func]:
-        """The __str__ and __repr__ of the Enums (a function each, no method of a class) that the text of a value of type t
-        runs besides the classes' methods: the __str__ of a member by itself, or its __repr__ for repr(); the __repr__ of one
-        inside. A type parameter's value may be a member of any."""
-        out: list[Func] = []
-        self.add_enum_texts(by_repr, t, out)
-        seen: list[Cls] = []
-        for c in self.classes_in(t):
-            for u in c.targs:
-                self.add_enum_texts(True, u, out)
-            self.add_field_texts(c, seen, out)
-        return out
-
-    def add_enum_texts(self, inside: bool, t: Ty, out: list[Func]) -> None:
-        match t:
-            case TEnum(i):
-                self.add_enum(inside, self.program.enums[i], out)
-            case TOptional(x):
-                self.add_enum_texts(inside, x, out)
-            case TUnion(xs):
-                for x in xs:
-                    self.add_enum_texts(inside, x, out)
-            case TVar():
-                for en in self.texted:
-                    self.add_enum(inside, en, out)
-            case TList(x) | TTupleOf(x) | TSet(x) | TFrozenSet(x):
-                self.add_enum_texts(True, x, out)
-            case TDict(k, v) | TDictView(_, k, v):
-                self.add_enum_texts(True, k, out)
-                self.add_enum_texts(True, v, out)
-            case TTuple(xs):
-                for x in xs:
-                    self.add_enum_texts(True, x, out)
-            case _:
-                pass
-
-    def add_enum(self, inside: bool, en: Enum, out: list[Func]) -> None:
-        f = en.own_repr if inside else en.own_str
-        if f is not None and not any(f is g for g in out):
-            out.append(f)
-
-    def add_field_texts(self, c: Cls, seen: list[Cls], out: list[Func]) -> None:
-        g = generic_of(c)
-        if any(g is s for s in seen):
-            return
-        seen.append(g)
-        for f in generated_fields(g):
-            if f.in_repr:
-                self.add_enum_texts(True, f.ty, out)
-        for s in g.subclasses:
-            self.add_field_texts(s, seen, out)
 
     def of(self, x: Expr) -> list[Meth]:
         """str(e) or repr(e) of an exception by its args, where a class of the program below the

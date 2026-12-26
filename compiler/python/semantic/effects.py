@@ -99,7 +99,6 @@ from hir.hir import (
     TFloat,
     TFrozenSet,
     TFunc,
-    TGen,
     TInt,
     TIter,
     TList,
@@ -191,8 +190,7 @@ VALUE_ERROR = frozenset(
         "set_slice", "erase_slice", "append", "insert", "snakehead::list_min", "snakehead::list_max", "snakehead::list_min_by",
         "snakehead::list_max_by", "snakehead::min_by", "snakehead::max_by", "rsplit", "partition", "rpartition", "rindex",
         "snakehead::sorted_by", "sort_by", "snakehead::sorted_less", "sort_less", "snakehead::list_min_less",
-        "snakehead::list_max_less", "snakehead::frozenset_of", "snakehead::hash_float", "snakehead::hash_tuple",
-        "snakehead::hash_frozenset",
+        "snakehead::list_max_less",
     ]
 )  # fmt: skip
 
@@ -282,27 +280,6 @@ def nonzero(x: Expr) -> bool:
 
 
 # -- types ------------------------------------------------------------------------------------
-
-
-def hashes_float(t: Ty) -> bool:
-    """Whether a key of type t may be a nan, which the runtime refuses to hash."""
-    match t:
-        case TFloat() | TVar():
-            return True
-        case TTuple(ts) | TUnion(ts):
-            return any(hashes_float(x) for x in ts)
-        case TTupleOf(x) | TOptional(x):
-            return hashes_float(x)
-        case _:
-            return False
-
-
-def keyed_by_float(t: Ty) -> bool:
-    match t:
-        case TDict(k, _) | TSet(k) | TFrozenSet(k):
-            return hashes_float(k)
-        case _:
-            return False
 
 
 def repeated_ty(t: Ty) -> bool:
@@ -444,32 +421,23 @@ def iterates_dict(x: Expr) -> bool:
             return False
 
 
-def holds_code(t: Ty) -> bool:
-    """Whether a value of type t holds, or may be, a generator or a function."""
-    match t:
-        case TGen() | TIter() | TFunc() | TAny() | TVar():
+def writes_dict(x: Expr) -> bool:
+    match x.e:
+        case Call(CBuiltin(Builtin("dict_set" | "del_item")), _):
             return True
-        case TList(x) | TTupleOf(x) | TOptional(x) | TSet(x) | TFrozenSet(x):
-            return holds_code(x)
-        case TDict(k, v) | TDictView(_, k, v):
-            return holds_code(k) or holds_code(v)
-        case TTuple(xs) | TUnion(xs):
-            return any(holds_code(x) for x in xs)
+        case Call(CBuiltin(Builtin(writes_receiver=True)), [Expr(ty=TDict()), *_]):
+            return True
+        case Call(CFunc() | CGeneric() | CMethod() | CGenericMethod() | CSuper() | CCtor(), _) | Operator() | CallValue():
+            return True
         case _:
-            return False
+            return any(writes_dict(y) for y in children(x))
 
 
-def special_method(m: Meth) -> bool:
-    """One that the runtime may call, which the program wrote."""
-    return m.name.startswith("__") and m.name != "__init__" and not is_default_text(m)
-
-
-def special_below(c: Cls) -> bool:
-    return any(special_method(m) for m in c.methods) or any(special_below(s) for s in c.subclasses)
-
-
-def special_above(c: Cls) -> bool:
-    return any(special_method(m) for m in c.methods) or (c.base is not None and special_above(generic_of(c.base)))
+def may_write_dict(body: list[Stmt]) -> bool:
+    for s in body:
+        if isinstance(s.s, With) or any(writes_dict(x) for x in stmt_exprs(s)) or any(may_write_dict(b) for b in sub_blocks(s)):
+            return True
+    return False
 
 
 def own_attribute_read(x: Expr) -> bool:
@@ -728,8 +696,6 @@ class Effects:
         for f in c.dfields:
             for k in self.classes_in(f.ty):
                 out.extend(self.runtime_runs(k, name))
-            if name == "__repr__":
-                out.extend([NFunc(g) for g in self.texts.enum_texts(f.ty, True)])
             if name == "__eq__":
                 for k in self.hashed_in(f.ty):
                     out.extend(self.runtime_runs(k, "__hash__"))
@@ -864,14 +830,12 @@ class Effects:
                 return []
             case "snakehead::len_result":  # a negative __len__
                 return self.err("ValueError")
-            case "snakehead::delitem_u64" | "popitem":
+            case "snakehead::delitem_u64" | "popitem" | "snakehead::key_check" | "snakehead::del_key":
                 return self.err("KeyError")
-            case "snakehead::key_check" | "snakehead::del_key":
-                return self.err("KeyError", "ValueError")
             case "snakehead::free_var":
                 return self.err("NameError")
             case "pop" | "erase":
-                return self.err("IndexError", "KeyError", "ValueError")
+                return self.err("IndexError", "KeyError")
             case "remove":
                 return self.err("ValueError", "KeyError")
             case "clear" | "snakehead::list_fsum" | "snakehead::sorted" | "sort" | "snakehead::py_contains" | "snakehead::py_count":
@@ -898,6 +862,12 @@ class Effects:
             return self.err("TypeError")
         if name.startswith("snakehead::format_"):
             return self.err("ValueError")
+        if name.startswith("snakehead::ffi::dlopen"):
+            return self.err("OSError", "TypeError", "UnicodeEncodeError", "MemoryError")
+        if name == "snakehead::ffi::dlclose":
+            return self.err("Exception")
+        if name.startswith("snakehead::ffi::library_function"):
+            return self.err("Exception", "MemoryError")
         if name.startswith("snakehead::ffi::"):
             return self.err("IndexError", "RuntimeError", "OverflowError", "TypeError", "ValueError", "MemoryError")
         if name.startswith("snakehead::array_"):
@@ -923,13 +893,13 @@ class Effects:
         match b:
             case Builtin("assert_fail"):
                 return self.err("AssertionError")
-            case Builtin("enum_of" | "executor_new" | "parse_int" | "parse_int_base" | "parse_float" | "chr" | "pow_mod" | "hash" | "frozenset"):
+            case Builtin("enum_of" | "executor_new" | "parse_int" | "parse_int_base" | "parse_float" | "chr" | "pow_mod"):
                 return self.err("ValueError")
             case Builtin("enum_named"):
                 return self.err("KeyError")
             case Builtin("store_fixed") | Builtin("round_digits", _, TFloat()):
                 return self.err("OverflowError")
-            case Builtin("generator_op" | "job_op"):
+            case Builtin("generator_op" | "job_op" | "hash" | "frozenset"):  # (what the __hash__ of a class given for a T raises: runtime_calls_raise)
                 return []
             case Builtin("job_submit"):
                 return self.err("RuntimeError")
@@ -940,11 +910,9 @@ class Effects:
             case Builtin("divmod"):
                 return self.err("ZeroDivisionError")
             case Builtin("del_item"):
-                return self.err("IndexError", "KeyError", "ValueError")
+                return self.err("IndexError", "KeyError")
             case Builtin("any_get"):
                 return self.err("TypeError", "AttributeError")
-            case Builtin("dynamic", "builtin:unbound"):
-                return []
             case Builtin("dynamic"):
                 return self.dynamic_raises()
             case Builtin("reflect", "setattr" | "set" | "getattr" | "getattr_or" | "get" | "get_optional"):
@@ -1005,8 +973,6 @@ class Effects:
             own = union(own, self.meth_raises(o))
         if is_default_text(m):
             own = union(own, self.generated_text_raises(m.cls))
-            for g in self.texts.enum_texts(TClass(m.cls.index), True):
-                own = union(own, self.callee_raises(CFunc(g)))
             for held in self.generated_text_runs(m.cls):
                 if held is not m:
                     own = union(own, self.meth_raises(held))
@@ -1223,7 +1189,7 @@ class Effects:
 
     def argument_raises(self, x: Expr, b: Builtin, xs: list[Expr]) -> list[Cls]:
         """What a built-in raises for its arguments' values, its own table apart: the text of an int past 4300 digits, an
-        int past the machine's, a nan as a key."""
+        int past the machine's."""
         shown = b.form == "function" and b.cpp in EXCEPTION_TEXTS
         if b.op in ("print", "str", "repr"):
             shown = shown or any(self.exception_in_text(y.ty) for y in xs)
@@ -1240,8 +1206,6 @@ class Effects:
             out = union(out, self.format_raises(xs[1:]))
         if any(not self.fits_word(y) for y in word_arguments(b, xs)):
             out = union(out, self.err("OverflowError"))
-        if (len(xs) > 1 and keyed_by_float(xs[0].ty)) or (len(xs) > 0 and keyed_by_float(x.ty)):
-            out = union(out, self.err("ValueError"))
         return union(before, out)
 
     def format_raises(self, spec: list[Expr]) -> list[Cls]:
@@ -1292,8 +1256,8 @@ class Effects:
                 return self.err("OverflowError") if self.float_overflows(y) else []
             case Index(a, _):
                 match a.ty:
-                    case TDict(k, _):
-                        return self.err("KeyError", "ValueError") if hashes_float(k) else self.err("KeyError")
+                    case TDict():
+                        return self.err("KeyError")
                     case TList() | TStr() | TTuple() | TTupleOf() | TBytes() | TByteArray() | TArray():
                         return self.err("IndexError")
                     case _:
@@ -1361,47 +1325,7 @@ class Effects:
 
     def loop_may_change(self, x: Expr, body: list[Stmt]) -> bool:
         """Whether a loop over x may find its dict changed: by its body, or by another thread."""
-        return iterates_dict(x) and (self.threads or self.may_write_dict(body))
-
-    def runs_code(self, t: Ty) -> bool:
-        """Whether what the runtime does with a value of type t may run code of the program: a generator resumed, a function
-        called, a method of an object's (its text, a comparison, a hash, its length)."""
-        if holds_code(t) or len(self.texts.enum_texts(t)) > 0:
-            return True
-        return any(not c.builtin and (special_below(c) or special_above(c)) for c in self.classes_in(t))
-
-    def writes_dict(self, x: Expr) -> bool:
-        match x.e:
-            case Call(CBuiltin(Builtin("dict_set" | "del_item")), _):
-                return True
-            case Call(CBuiltin(Builtin(writes_receiver=True)), [Expr(ty=TDict()), *_]):
-                return True
-            case Call(CFunc() | CGeneric() | CMethod() | CGenericMethod() | CSuper() | CCtor(), _) | Operator() | CallValue():
-                return True
-            case Call(CBuiltin(Builtin(cpp="snakehead::heap::collect" | "snakehead::heap::freeze")), _):
-                return True  # (dropped generators' cleanups)
-            case Call(CBuiltin(Builtin("len")), [Expr(ty=TList() | TDict() | TSet() | TTuple() | TTupleOf() | TFrozenSet())]):
-                pass
-            case Call(CBuiltin(), _) | Format() | Compare() | Chain() | Index() | Test("truth") | Arith():
-                if any(self.runs_code(y.ty) for y in children(x)):
-                    return True
-            case _:
-                pass
-        return any(self.writes_dict(y) for y in children(x))
-
-    def may_write_dict(self, body: list[Stmt]) -> bool:
-        for s in body:
-            if any(self.writes_dict(x) for x in stmt_exprs(s)) or any(self.may_write_dict(b) for b in sub_blocks(s)):
-                return True
-            match s.s:
-                case With() | Yield() | YieldFrom() | Await() | ForIter():
-                    return True  # (a yield lets the consumer run, and a loop over a generator its body)
-                case Unpack() | AugLocal() | AugField() | AugIndex() | SetIndex():
-                    if any(self.runs_code(x.ty) for x in stmt_exprs(s)):
-                        return True
-                case _:
-                    pass
-        return False
+        return iterates_dict(x) and (self.threads or may_write_dict(body))
 
     def has_checked_read(self, x: Expr) -> bool:
         if id(x) not in self.checked_reads:
@@ -1474,15 +1398,12 @@ class Effects:
         for s in c.subclasses:
             self.shown_fields(s, seen, found)
 
-    def dunders_raise(self, names: list[str], x: Expr, by_repr: bool = False) -> list[Cls]:
+    def dunders_raise(self, names: list[str], x: Expr) -> list[Cls]:
         """What the methods the runtime calls on the objects x may hold raise."""
-        return self.dunders_raise_of(names, x.ty, by_repr)
+        return self.dunders_raise_of(names, x.ty)
 
-    def dunders_raise_of(self, names: list[str], t: Ty, by_repr: bool = False) -> list[Cls]:
+    def dunders_raise_of(self, names: list[str], t: Ty) -> list[Cls]:
         out: list[Cls] = []
-        if "__repr__" in names:
-            for f in self.texts.enum_texts(t, by_repr):
-                out = union(out, self.callee_raises(CFunc(f)))
         for c in self.classes_for(names, t):
             for n in names:
                 made = generated_name(n)
@@ -1503,10 +1424,7 @@ class Effects:
                 out = union(out, self.meth_raises(m))
             return out
         match x.e:
-            case Call(CBuiltin(Builtin("repr")), xs):
-                for y in xs:
-                    out = union(out, self.dunders_raise(TEXT_DUNDERS, y, True))
-            case Call(CBuiltin(Builtin("print" | "str")), xs) | Format(xs):
+            case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 for y in xs:
                     out = union(out, self.dunders_raise(TEXT_DUNDERS, y))
             case Call(CBuiltin(Builtin(cpp=form)), _) if form in NO_KEY_RUN:
@@ -1685,9 +1603,8 @@ class Effects:
             case AugField(o, f, op, x):
                 unset = self.err("AttributeError") if self.checked_field(o, f) else []
                 return union(unset, self.arith_raises(op, f.ty, x))
-            case AugIndex(Expr(ty=TDict(kt, vt)), k, op, x):
-                read = self.err("KeyError", "ValueError") if hashes_float(kt) else self.err("KeyError")
-                return union(union(read, self.arith_raises(op, vt, x)), self.dunders_raise(KEY_DUNDERS, k))
+            case AugIndex(Expr(ty=TDict(_, vt)), k, op, x):
+                return union(union(self.err("KeyError"), self.arith_raises(op, vt, x)), self.dunders_raise(KEY_DUNDERS, k))
             case AugIndex(Expr(ty=TList(t)), _, op, x):
                 return union(self.err("IndexError"), self.arith_raises(op, t, x))
             case AugIndex(Expr(ty=TByteArray()), _, op, x):
@@ -1696,8 +1613,8 @@ class Effects:
                 return union(self.err("IndexError", "OverflowError"), self.arith_raises(op, t, x))
             case AugIndex(_, _, op, x):
                 return union(self.err("IndexError", "KeyError"), self.arith_raises(op, TAny(), x))
-            case SetIndex(Expr(ty=TDict(kt, _)), k, _):
-                return union(self.dunders_raise(KEY_DUNDERS, k), self.err("ValueError") if hashes_float(kt) else [])
+            case SetIndex(Expr(ty=TDict()), k, _):
+                return self.dunders_raise(KEY_DUNDERS, k)
             case SetIndex(Expr(ty=TList()), _, _):
                 return self.err("IndexError")
             case SetIndex(Expr(ty=TByteArray()), _, _):
@@ -1846,12 +1763,10 @@ class Effects:
             for b in sub_blocks(s):
                 self.calls_of(b, out)
 
-    def runs_on(self, names: list[str], x: Expr, out: list[Node], by_repr: bool = False) -> None:
-        self.runs_on_type(names, x.ty, out, by_repr)
+    def runs_on(self, names: list[str], x: Expr, out: list[Node]) -> None:
+        self.runs_on_type(names, x.ty, out)
 
-    def runs_on_type(self, names: list[str], t: Ty, out: list[Node], by_repr: bool = False) -> None:
-        if "__repr__" in names:
-            out.extend([NFunc(f) for f in self.texts.enum_texts(t, by_repr)])
+    def runs_on_type(self, names: list[str], t: Ty, out: list[Node]) -> None:
         for c in self.classes_for(names, t):
             for n in names:
                 out.extend(self.runtime_runs(c, n))
@@ -1873,14 +1788,14 @@ class Effects:
                     out.append(NMeth(made))
             case Call(CBuiltin(Builtin("generator_op")), _):
                 out.append(NSet(RESUMED_BY_CALL))
+            case Call(CBuiltin(Builtin(cpp="snakehead::heap::collect")), _):
+                # gc.collect(): the cleanups of the generators that it finds dropped
+                out.append(NSet(RESUMED_BY_CALL))
             case Call(CBuiltin(Builtin(cpp="snakehead::ffi::release")), _):
                 # ffi.release: a destructor, which may call the program as any C function
                 if len(self.program.called_by_c) > 0:
                     out.append(NSet(HOST_REENTRY))
-            case Call(CBuiltin(Builtin("repr")), xs):
-                for y in xs:
-                    self.runs_on(TEXT_DUNDERS, y, out, True)
-            case Call(CBuiltin(Builtin("print" | "str")), xs) | Format(xs):
+            case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 for y in xs:
                     self.runs_on(TEXT_DUNDERS, y, out)
             case Call(CBuiltin(b), xs) if is_log_call(b):
@@ -1963,12 +1878,10 @@ class Effects:
 
     # -- what a body reads of other functions --
 
-    def dunder_reads(self, names: list[str], x: Expr, out: list[Node], by_repr: bool = False) -> None:
-        self.dunder_reads_of(names, x.ty, out, by_repr)
+    def dunder_reads(self, names: list[str], x: Expr, out: list[Node]) -> None:
+        self.dunder_reads_of(names, x.ty, out)
 
-    def dunder_reads_of(self, names: list[str], t: Ty, out: list[Node], by_repr: bool = False) -> None:
-        if "__repr__" in names:
-            out.extend([NFunc(f) for f in self.texts.enum_texts(t, by_repr)])
+    def dunder_reads_of(self, names: list[str], t: Ty, out: list[Node]) -> None:
         for c in self.classes_for(names, t):
             for n in names:
                 for m in self.runtime_dunder(c, n):
@@ -1983,7 +1896,6 @@ class Effects:
         if is_default_text(m):
             for held in self.generated_text_runs(m.cls):
                 out.append(NVirtual(held))
-            out.extend([NFunc(f) for f in self.texts.enum_texts(TClass(m.cls.index), True)])
 
     def reads_of(self, body: list[Stmt], out: list[Node]) -> bool:
         """Every function and method whose raise set or fail flag the effects of a body look at; the
@@ -2029,10 +1941,7 @@ class Effects:
                     self.meth_reads(made, out)
             case Call(CBuiltin(Builtin("generator_op" | "job_op")), _) | CallValue():
                 shared = True
-            case Call(CBuiltin(Builtin("repr")), xs):
-                for y in xs:
-                    self.dunder_reads(TEXT_DUNDERS, y, out, True)
-            case Call(CBuiltin(Builtin("print" | "str")), xs) | Format(xs):
+            case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 for y in xs:
                     self.dunder_reads(TEXT_DUNDERS, y, out)
             case Call(CBuiltin(b), xs) if is_log_call(b):

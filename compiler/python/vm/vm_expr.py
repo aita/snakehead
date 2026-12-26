@@ -522,6 +522,10 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
             pack(g, code, line, elt_of(line, x.ty), xs, spread, d)
         case Format() as fmt:
             format_(g, code, line, fmt, d)
+        case Comp(body, result) if isinstance(x.ty, TNone) and not isinstance(result.ty, TNone):
+            # (a print() or a log call with statements before it: its local, of any type, is no value of it)
+            vm_stmt.stmts(g, code, body)
+            code.abc(LOADNIL, d, 0, 0)
         case Comp(body, result):
             vm_stmt.stmts(g, code, body)
             code.move(d, code.reg_of(result, line))
@@ -1054,7 +1058,7 @@ def is_list_or_tuple_with(t: Ty) -> bool:
 
 def is_tuple_list(t: Ty) -> bool:
     match t:
-        case TList(TTuple()):
+        case TList(TTuple() | TTupleOf()):
             return True
         case _:
             return False
@@ -1394,13 +1398,13 @@ def contains(g: Gen, code: Code, line: int, a: Expr, b: Expr, d: int) -> None:
         case TStr():
             code.abc(SIN, d, rx, rc)
         case TTuple(ts) if all(base_ty(u) == base_ty(a.ty) for u in ts):
-            # in a fixed tuple: == with each item in turn, the first equal one ending it
+            # in a fixed tuple: == with each item in turn (itself first: EQT's bit), the first equal one ending it
             one = code.temp(line)
             ends: list[int] = []
             for i in range(len(ts)):
                 code.abc(TGET, one, rc, i)
-                code.abc(EQT, one, rx, one)
-                code.word(type_index(g, a.ty, line))
+                code.abc(EQT, one, one, rx)
+                code.word(type_index(g, a.ty, line) | 1 << 30)
                 jf = code.jump(JF, one)
                 code.abc(LOADB, d, 1, 0)
                 ends.append(code.jump(JMP, 0))
@@ -1610,6 +1614,11 @@ def method_call(g: Gen, code: Code, line: int, named: Meth, virtual: bool, given
             virtual = m.is_virtual
             # (the receiver as that class: a method of a generic class above it is its instance's)
             args = [Expr(args[0].e, TClass(k.index), args[0].line, args[0].col)] + args[1:]
+        elif m.user_property:
+            # a Protocol's property that a field of the class gives, or one of a Protocol's value, found by its name
+            o = args[0] if k is None else Expr(args[0].e, TClass(k.index), args[0].line, args[0].col)
+            read_field(g, code, line, o, m.name, m.cls if k is None else k, d)
+            return
     if is_default_text(m):
         default_text(g, code, line, m, args, d)
         return
