@@ -1,7 +1,8 @@
 """A nan in containers, as the interpreter the proofs are about takes it (SPEC.md 4.3 rows 7 to 8a): the same nan as a
-key, an element and an item, in a tuple, a NamedTuple and a list; a dataclass's field compares by ==."""
+key, an element and an item, in a tuple, a NamedTuple and a list; a dataclass's field compares by ==,
+but for one held by value."""
 from dataclasses import dataclass
-from typing import NamedTuple
+from typing import NamedTuple, TypedDict
 
 
 class Vec(NamedTuple):
@@ -26,6 +27,21 @@ class Pair(NamedTuple):
 @dataclass
 class Box:
     w: float
+
+
+class T(TypedDict):
+    x: float
+
+
+@dataclass(frozen=True)
+class K:
+    x: float
+
+
+@dataclass(frozen=True)
+class P:
+    k: K
+    n: int
 
 
 @dataclass(order=True)
@@ -98,9 +114,17 @@ def order(n: float) -> None:
     xs, ys = [n, 1.0], [n, 2.0]
     print(xs < ys, xs <= ys, xs >= ys, xs > ys, [n] <= [n], [n] < [n], [xs, ys] == [[n, 1.0], [n, 2.0]])
     print(sorted([[n, 2.0], [n, 1.0]]), min([ys, xs]), max([xs, ys]), [(n, 1)] <= [(n, 1)])
-    # a tuple's order takes a nan by value: here as CPython does, the nans being two objects
-    m = float("nan")
-    print((n, 1) < (m, 2), (n, 1) <= (m, 1), (n, 1) > (m, 0), Vec(n, 1) <= Vec(m, 2), ((n,), 1) <= ((m,), 1))
+    print((n, 1) < (n, 2), (n, 1) <= (n, 1), (n, 1) > (n, 0), Vec(n, 1) < Vec(n, 2), ((n,), 1) <= ((n,), 1))
+    print(sorted([(n, 2), (n, 1)]), min([(n, 2), (n, 1)]), (n, 1.0) < (1.0, n))
+
+
+def values(n: float) -> None:
+    # of a dataclass held by value (K(n) == K(n) of two is where Snakehead differs: docs/differences.md)
+    k = K(n)
+    print(k == k, k != k, k in [k], [k].count(k), {k: 1}.get(k), k in {k}, (k, 1) == (k, 1), P(k, 1) == P(k, 2))
+    p: T = {"x": n}
+    q: T = {"x": n}
+    print(p == q, p != q)
 
 
 def main() -> None:
@@ -110,6 +134,7 @@ def main() -> None:
     lists(n)
     own(n)
     order(n)
+    values(n)
     print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
 
 

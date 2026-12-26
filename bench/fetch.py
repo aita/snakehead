@@ -68,15 +68,50 @@ def pypy() -> str | None:
     return os.environ.get("PYPY") or shutil.which("pypy3") or shutil.which("pypy3.11") or shutil.which("pypy")
 
 
-def snakehead(tree: Path) -> list[str]:
-    """The command that builds a program with a checkout's compiler and runtime, in the release profile.
+# The ways of running a program with Snakehead, and the options of each
+WAYS = {
+    "Snakehead": [], "typed": [], "before": [],
+    "no-bigint": ["--no-bigint"],
+    "VM with JIT": ["--kind=bytecode"], "VM": ["--kind=bytecode"],
+}
+
+
+class Snakehead:
+    """A checkout's compiler and runtime, and how it runs a program in one of WAYS.
 
     Both are named: the compiler alone would take the runtime of the current directory's checkout."""
-    r = subprocess.run(["dune", "build", "./compiler/ocaml/src/cli/main.exe"], cwd=tree, capture_output=True, text=True)
-    if r.returncode != 0:
-        sys.exit(f"dune build failed in {tree}:\n{r.stderr}")
-    exe = tree.resolve() / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
-    return [str(exe), "build", "--runtime", str(tree.resolve() / "runtime"), "--cc", "clang", "--release", "--no-debug"]
+
+    def __init__(self, tree: Path, way: str, native: tuple[str, ...] = ()) -> None:
+        self.tree = tree.resolve()
+        self.way = way
+        self.exe = self.tree / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
+        self._made(["dune", "build", "./compiler/ocaml/src/cli/main.exe"])
+        self.vm = ""
+        if way.startswith("VM"):
+            libraries = [x for name in native for x in ("--native", name)]
+            self.vm = self._made([sys.executable, str(self.tree / "runtime" / "vm" / "build.py"), *libraries]).splitlines()[-1]
+
+    def _made(self, cmd: list[str]) -> str:
+        r = subprocess.run(cmd, cwd=self.tree, capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit(f"{' '.join(cmd)} failed in {self.tree}:\n{r.stderr}")
+        return r.stdout
+
+    def build(self, source: Path, out: Path, *options: str) -> list[str]:
+        """The command that builds a program, in the release profile."""
+        return [str(self.exe), "build", str(source), *options, *WAYS[self.way], "--runtime", str(self.tree / "runtime"),
+                *([] if self.vm else ["--cc", "clang", "--release", "--no-debug"]), "-o", str(out)]
+
+    def command(self, source: Path, out: Path) -> list[str]:
+        """The command that runs what build made."""
+        if self.vm:
+            return [self.vm, str(out / "bytecode" / f"{source.stem}.shbc")]
+        return [str(next(out.glob(f"*-release/{source.stem}.exe")))]
+
+
+def environment(engine: str) -> dict[str, str]:
+    """The environment an engine runs in."""
+    return {**os.environ, "SNAKEHEAD_VM_JIT": "off"} if engine == "VM" else dict(os.environ)
 
 
 def version(tree: Path) -> str:

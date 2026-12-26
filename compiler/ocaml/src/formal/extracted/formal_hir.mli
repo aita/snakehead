@@ -1000,10 +1000,6 @@ val veqd : program -> heap -> value -> value -> bool
 
 val vsame : program -> heap -> value -> value -> bool
 
-val tuple_eq : program -> int -> heap -> value -> value -> bool
-
-val item_eq : program -> int -> heap -> value -> value -> bool
-
 val vcmp : program -> int -> heap -> value -> value -> comparison option
 
 val cmp_holds : cmpop -> comparison -> bool
