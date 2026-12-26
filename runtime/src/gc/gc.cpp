@@ -1105,6 +1105,33 @@ void Tracer::mark(const Object *o) noexcept
     h.records->grey.push(const_cast<Object *>(o));
 }
 
+void Tracer::mark_as(const Object *o, const Type *t) noexcept
+{
+    if (mode_ == Mode::mark) [[likely]] {
+        const std::uint16_t entry = detail::entry_of(o), id = entry & id_mask;
+        /* no page's, a tombstone, or inside a run, whose later pages have no header */
+        if (id == detail::no_id || id == detail::tomb_id || (entry & detail::cont_bit) != 0)
+            return;
+        const auto a = reinterpret_cast<std::uintptr_t>(o);
+        const std::uintptr_t cells = (a & ~(page_size - 1)) + page_header;
+        if (a < cells)
+            return;
+        const Cell c = cell_of(o);
+        if (c.index >= c.page->cells || a != cells + c.index * c.page->cell)
+            return;
+        /* (another heap's page: its bits are for its own thread to read) */
+        if (id == heap_->state.id) {
+            if ((c.page->alloc[c.word()] & c.bit()) == 0)
+                return;
+            if (c.page->kind == detail::PageKind::small && in_class(heap_->state, c))  /* (not handed out) */
+                return;
+        }
+        if (o->type != t)
+            return;
+    }
+    mark(o);
+}
+
 #if defined(SNAKEHEAD_GC_CONSERVATIVE)
 /* -- words of no known kind (conservative.hpp) -- */
 namespace conservative {
