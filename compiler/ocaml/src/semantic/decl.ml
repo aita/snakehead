@@ -1241,7 +1241,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
       let name (a : A.arg) = A.mk (A.Name (if a.name = "cls" then Hidden.class_object else a.name)) s.sloc in
       let names = List.map name (f.fargs.posonlyargs @ f.fargs.args)
                   @ List.map (fun a -> A.mk (A.Starred (name a)) s.sloc) (Option.to_list f.fargs.vararg) in
-      let kws = List.map (fun (a : A.arg) -> { A.arg = Some a.name; value = name a; kloc = s.sloc }) f.fargs.kwonlyargs in
+      let kws = List.map (fun (a : A.arg) -> { A.arg = Some a.name; value = name a; kloc = s.sloc }) f.fargs.kwonlyargs
+                @ List.map (fun (a : A.arg) -> { A.arg = None; value = name a; kloc = s.sloc }) (Option.to_list f.fargs.kwarg) in
       let call = A.mk (A.Call (A.mk (A.Name gname) s.sloc, names, kws)) s.sloc in
       ((if f.is_async then { msig with ret = TCoro msig.ret } else msig),
        { f with body = [ { A.s = A.Return (Some call); sloc = s.sloc } ]; is_async = false })
