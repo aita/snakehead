@@ -1,0 +1,61 @@
+Plain.__init__: noraise; noalloc
+Plain.__eq__: may raise ValueError; noalloc
+Plain.__hash__: may raise ValueError; noalloc
+Plain.__str__: may raise ValueError; noalloc
+Plain.__repr__: may raise ValueError; noalloc
+Plain.__lt__: may raise ValueError; noalloc
+Plain.__neg__: may raise ValueError; may allocate: line 42 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Plain.__abs__: may raise ValueError; noalloc
+Plain.__invert__: may raise ValueError; may allocate: line 52 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Plain.__radd__: may raise ValueError; may allocate: line 57 makes an int that has no range (`o` is a parameter of plain int), which may be a big int, which allocates
+Plain.__mul__: may raise ValueError; noalloc
+Plain.__bool__: may raise ValueError; noalloc
+Plain.__len__: may raise ValueError; noalloc
+Plain.__contains__: may raise ValueError; noalloc
+Plain.__getitem__: may raise ValueError; noalloc
+Plain.__iter__: may raise ValueError; may allocate: line 87 allocates a list
+Plain.__int__: may raise ValueError; noalloc
+Plain.__float__: may raise ValueError; noalloc
+Plain.__call__: may raise ValueError; noalloc
+Plain.__format__: may raise ValueError; noalloc
+Frozen.__eq__: may raise ValueError; noalloc
+Frozen.__hash__: may raise ValueError; noalloc
+Frozen.__str__: may raise ValueError; noalloc
+Frozen.__repr__: may raise ValueError; noalloc
+Frozen.__lt__: may raise ValueError; noalloc
+Frozen.__neg__: may raise ValueError; may allocate: line 142 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Frozen.__abs__: may raise ValueError; noalloc
+Frozen.__invert__: may raise ValueError; may allocate: line 152 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Frozen.__radd__: may raise ValueError; may allocate: line 157 makes an int that has no range (`o` is a parameter of plain int), which may be a big int, which allocates
+Frozen.__mul__: may raise ValueError; noalloc
+Frozen.__bool__: may raise ValueError; noalloc
+Frozen.__len__: may raise ValueError; noalloc
+Frozen.__contains__: may raise ValueError; noalloc
+Frozen.__getitem__: may raise ValueError; noalloc
+Frozen.__iter__: may raise ValueError; may allocate: line 187 allocates a list
+Frozen.__int__: may raise ValueError; noalloc
+Frozen.__float__: may raise ValueError; noalloc
+Frozen.__call__: may raise ValueError; noalloc
+Frozen.__format__: may raise ValueError; noalloc
+Named.__eq__: may raise ValueError; noalloc
+Named.__hash__: may raise ValueError; noalloc
+Named.__str__: may raise ValueError; noalloc
+Named.__repr__: may raise ValueError; noalloc
+Differs.__ne__: may raise ValueError; noalloc
+Differs.__enter__: may raise ValueError; noalloc
+Differs.__exit__: may raise ValueError; noalloc
+plain: noraise; may allocate: line 283 appends to a list, which can allocate
+frozen: noraise; may allocate: line 475 appends to a list, which can allocate
+named: noraise; may allocate: line 667 appends to a list, which can allocate
+enum: noraise; may allocate: line 750 appends to a list, which can allocate
+held: noraise; may allocate: line 813 appends to a list, which can allocate
+differs: noraise; may allocate: line 861 appends to a list, which can allocate
+main: noraise; may allocate: line 873 allocates a list
+Color_str_: may raise ValueError; noalloc
+Color_repr_: may raise ValueError; noalloc
+$init: noraise; may allocate: line 884 calls main, which allocates a list (line 873)
+$start: noraise; may allocate: line 884 calls $init, which calls main, which allocates a list (line 873)
+lambda (line 372): may raise ValueError; noalloc
+lambda (line 442): may raise ValueError; noalloc
+lambda (line 564): may raise ValueError; noalloc
+lambda (line 634): may raise ValueError; noalloc

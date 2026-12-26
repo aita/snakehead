@@ -372,8 +372,9 @@ void main()
             (str) named_text_1, (str) named_text_2, (str) named_text_3, (str) tagged_text_1,
             (str) tagged_text_2, (py::shadow::ErasedWide) held, (Root*) r, (Money*) m, (Euros*) e,
             (list<Euros*>) print_arg1, (Point*) p, (Pixel*) q, (list<Point*>) print_arg2,
-            (Shade) print_arg0, (str) print_arg1_2, (str) print_arg2_2, (str) print_arg3,
-            (str) print_arg4, (list<Shade>) print_arg5, (str) print_text0);
+            (Color) snk_u_2, (str) snk_u_3, (str) tmp_1, (Shade) print_arg0, (str) print_arg1_2,
+            (str) print_arg2_2, (str) print_arg3, (str) print_arg4, (list<Shade>) print_arg5,
+            (str) print_text0);
 
     py::stack<Three> three_obj;  SNK_KEEP(three_obj);
     py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
@@ -476,9 +477,13 @@ void main()
     py::print_in_turn(py::text_of(p), py::text_of(q), print_arg2);
             SNK_DROP(p, q, print_arg2); SNK_CHECK_GC(178);
 
-    py::print(Color::RED, str(to_text(Color::GREEN)), str(repr_text(Color::RED)),
-            py::format(Color::RED), py::format(Color::GREEN), list<Color>{Color::RED});
-            SNK_CHECK_GC(180);
+    // L180: print(Color.RED, str(Color.GREEN), repr(Color.RED), f"{Color.RED}", format(Color.GREEN,
+    //         ""), [Color.RED])
+    Color snk_u_2 = Color::RED;  SNK_KEEP(snk_u_2);
+    str snk_u_3 = str(to_text(Color::GREEN));  SNK_KEEP(snk_u_3); SNK_GC();
+    str tmp_1 = str(repr_text(Color::RED));  SNK_KEEP(tmp_1); SNK_CHECK_GC(180);
+    py::print(snk_u_2, snk_u_3, tmp_1, py::format(Color::RED), py::format(Color::GREEN),
+            list<Color>{Color::RED});  SNK_DROP(snk_u_2, snk_u_3, tmp_1); SNK_CHECK_GC(180);
     // L181: print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}",
     //         format(Shade.DARK, ""), [Shade.DARK])
     Shade print_arg0 = Shade::DARK;  SNK_KEEP(print_arg0);

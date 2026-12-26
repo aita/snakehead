@@ -1166,6 +1166,19 @@ bool with_(const Function* fn, std::int32_t line, Manager* manager, Body&& body)
 {
     return detail::with_at(fn, line, manager, body);
 }
+// `with v:` of a value (a frozen dataclass held by value), a copy of which is entered and left.
+template <class Manager, class Body>
+    requires std::is_class_v<Manager>
+bool with_(Manager manager, Body&& body)
+{
+    return detail::with_at(nullptr, 0, &manager, body);
+}
+template <class Manager, class Body>
+    requires std::is_class_v<Manager>
+bool with_(const Function* fn, std::int32_t line, Manager manager, Body&& body)
+{
+    return detail::with_at(fn, line, &manager, body);
+}
 // `with self.gate:`: a field, whose object is taken once, before the body can store another.
 template <class Manager, class Body>
 bool with_(const snakehead::gc::Ref<Manager>& manager, Body&& body)

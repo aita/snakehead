@@ -3711,6 +3711,8 @@ and compare_checked fs loc ops xs =
     let c = match x.ty with TClass c -> c | _ -> c0 in
     frame_summary_tuple loc x y;
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
+    if op = A.NotEq && is_namedtuple c && find_method c "__eq__" <> None && find_method c "__ne__" = None then
+      error loc "!= on %s, a NamedTuple with its own __eq__ and no __ne__, is not supported: CPython compares the tuples there, without calling __eq__ (write a __ne__, or not (a == b))" c.cname;
     comparing x.ty (fun () ->
         if find_method c "__eq__" = None && not (dc_eq_dispatches c) then
           error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname;
@@ -15944,7 +15946,8 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
         | _ -> ignore who
       and dunders names ~deep (t : ty) =
         let cs = if deep then classes_in_ty [] t else match t with TClass c | TOptional (TClass c) when not c.cbuiltin -> [ c ] | _ -> [] in
-        List.iter (fun c -> List.iter (fun n -> match find_method c n with Some m -> meth m | None -> ()) names) cs
+        List.iter (fun c -> List.iter (fun n -> match find_method c n with Some m -> meth m | None -> ()) names) cs;
+        if List.mem "__repr__" names then List.iter func (Runtime_calls.enum_texts t)
       and elements (t : ty) = match t with TList e | TSet e | TFrozenSet e | TTupleOf e | TIter e -> e | TDict (k, _) -> k | t -> t
       (* a call of a function value of type [t] *)
       and value_call (t : ty) =
