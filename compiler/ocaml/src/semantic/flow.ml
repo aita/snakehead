@@ -1196,6 +1196,10 @@ let show () =
   let lines = ref [] in
   let out fmt = Printf.ksprintf (fun l -> lines := l :: !lines) fmt in
   let file (u : unit_in) = Filename.basename u.path in
+  (* (a copy of a function for a constant that a call gives it, Const_params, by the function's own name) *)
+  let own (f : fn) =
+    let n = f.name in
+    if String.length n > 3 && String.sub n 0 3 = "$ov" then (match String.index_opt n '_' with Some i -> String.sub n (i + 1) (String.length n - i - 1) | None -> n) else n in
   (* (the line CPython has for a function: its first decorator's) *)
   let line (f : fn) = match f.body with
     | Def d -> List.fold_left (fun l (x : A.expr) -> min l x.loc.line) f.loc.line d.decorators
@@ -1210,10 +1214,10 @@ let show () =
       match k with
       | Var (id, n) when not (String.contains n '@') ->
         let f = s.fns.(id) in
-        if f.reached && (match f.body with Module _ -> false | _ -> true) then out "v %s %d %s %s\t%s" (file f.u) (line f) f.name n (set_text p.v)
+        if f.reached && (match f.body with Module _ -> false | _ -> true) then out "v %s %d %s %s\t%s" (file f.u) (line f) (own f) n (set_text p.v)
       | Ret id ->
         let f = s.fns.(id) in
-        if f.reached && (match f.body with Module _ -> false | _ -> true) then out "r %s %d %s\t%s" (file f.u) (line f) f.name (if f.gen then "*" else set_text p.v)
+        if f.reached && (match f.body with Module _ -> false | _ -> true) then out "r %s %d %s\t%s" (file f.u) (line f) (own f) (if f.gen then "*" else set_text p.v)
       | Field (c, n) when not (empty p.v) -> out "f %s %s\t%s" (short (cls_of c).cdef.cname) n (set_text p.v)
       | Wild n when not (empty p.v) -> out "w %s\t%s" n (set_text p.v)
       | Glob (m, n) ->

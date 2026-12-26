@@ -143,38 +143,36 @@ the tries again where none is taken. The solver itself takes 1 to 10 ms on the p
 `SNAKEHEAD_FLOW_SHOW=1` prints the sets and ends (section 6). `SNAKEHEAD_FLOW_WHY=1` tells each place that comes to
 hold anything, and where.
 
-**Measured** (are-we-fast-yet with the marker, 2026-12-26: the names without a hint that are `Any`, of
-`snakehead check --show-inferred`; the seconds of `check`; the instructions of one iteration of a release build
-under valgrind, now over before):
+**Measured** (2026-12-26), on the rules of [dynamic-speed.md](dynamic-speed.md) that type an attribute by the one
+class that has it and call stored methods by name: are-we-fast-yet with the marker, the names without a hint that
+are `Any` (`snakehead check --show-inferred`) and the seconds of `check`.
 
-| | names | `Any` before | `Any` now | s before | s now | instructions |
+| | names | `Any` without the pass | with it | names the solver has no one type for | s without | s with |
 |---|---:|---:|---:|---:|---:|---:|
-| Richards | 186 | 82 | 80 | 0.18 | 0.35 | 0.999 |
-| DeltaBlue | 389 | 202 | 197 | 1.31 | 1.58 | 1.007 |
-| CD | 306 | 202 | 190 | 0.85 | 1.18 | 1.000 |
-| Havlak | 336 | 180 | 173 | 0.67 | 1.20 | 0.989 |
-| NBody | 100 | 36 | 12 | 0.20 | 0.18 | 0.145 |
-| Towers | 63 | 28 | 18 | 0.17 | 0.18 | 0.961 |
-| Permute | 48 | 18 | 15 | 0.11 | 0.11 | 0.880 |
-| Queens | 59 | 21 | 17 | 0.10 | 0.15 | 0.911 |
-| Storage | 50 | 13 | 11 | 0.13 | 0.10 | 0.983 |
-| Bounce, Sieve | 102 | 27 | 23 | 0.12 to 0.16 | 0.10 | 1.000 |
-| List, Mandelbrot | 117 | 44 | 43 | 0.13 to 0.21 | 0.15 | 1.000 |
+| DeltaBlue | 387 | 151 | 141 | 50 of the 76 names of the set | 1.52 | 1.89 |
+| Havlak | 345 | 138 | 135 | 62 of 67 | 0.63 | 0.91 |
+| Json | 164 | 21 | 16 | 6 of 8 | 0.74 | 0.92 |
+| Storage | 50 | 2 | 2 | 2 of 2 | 0.11 | 0.11 |
+| Mandelbrot, NBody | 162 | 4 | 4 | (the harness's, no names of the set) | 0.10 to 0.15 | 0.10 to 0.14 |
+| Richards, Bounce, List, Permute, Queens, Sieve, Towers | 516 | 0 | 0 | | 0.09 to 0.27 | 0.09 to 0.22 |
+| CD | 320 | 320 | 320 | (every name an `Any`: the program falls back whole) | 0.40 | 0.45 |
 
-Json does not compile with or without it (`print` of an object of a class). The seconds are of a machine whose
-load changed between the columns; the loads are what counts: one to seven more. DeltaBlue runs 0.7% more
-instructions: `Vector.at(idx: int)` and three parameters of a class are typed now and are given `Any`s, which each
-call converts. **Open**: whether a name that only `Any`s reach should stay one.
+Those rules leave little for this pass on these programs. What stays `Any` in DeltaBlue and Havlak is almost
+all names for which the sets give **no one type**: a container class of the program's own (`Vector`,
+`Dictionary`) is used with several types of items, and without contexts its items are the join of all (section 7,
+the first point). Storage's two are a list of lists of lists, which no hint says.
+
+Before those rules (0.4 as it was on 2026-12-25) the pass took NBody from 36 `Any`s to 12 and its instructions to
+0.145 of what they were, Permute to 0.880, Queens to 0.911, Towers to 0.961; Richards and DeltaBlue stayed within
+1%.
 
 The programs of `tests/cases` with their hints taken out and the marker added (1,175): none is refused that was
-not, none has more `Any`s, 220 change, and those have 5,234 `Any`s where they had 5,784. Of the 159 that have
-names typed, built to C++ and run, 149 print what CPython prints and 10 differ from it with the pass and without
-it alike.
+not, none has more `Any`s, 209 change, and those have 4,815 `Any`s where they had 5,301. Of the 148 that have
+names typed, built to C++ and run, 143 print what CPython prints, 4 differ from it with the pass and without it
+alike, and one prints the count of a race, another at each run.
 
-What holds the rest back is not the sets. The checker has no type for "one of these classes" (section 7), it
-refuses `x.f` of an `x` that may be None without a test, and a container class used with several types gives its
-members to all (the sets of DeltaBlue, CD and Havlak are wide for that reason until objects are kept apart by the
-place that makes them).
+Where the solver has a type and the name stays an `Any`, the checker refuses it: it has no type for "one of these
+classes" (section 7), and it refuses `x.f` of an `x` that may be None without a test.
 
 ## 5. The flows modelled
 
