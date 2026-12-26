@@ -956,6 +956,7 @@ STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
     "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
     "released_int_slots": "tens of thousands of objects made between collections of its own: more than ten minutes",
+    "vm_dynamic_recursion_limit": "3,000 frames deep, and those of this mode's code, with its checks and not optimised, take more than 8 MB of stack",
     "suspended_at_end": "a hundred thousand objects live at every collection: more than ten minutes",
 }
 
