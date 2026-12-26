@@ -267,6 +267,7 @@ def port(config: Any) -> int:
   `object` or a plain `T` that is only passed on (`json.dumps(x)`, `copy.copy(x)`, `operator.is_(x, y)`), and needs a test where the function works
   with it (`functools.reduce(x, xs)`, `itertools.chain(x, x)`, `Counter(x)`).
 - **What a `defaultdict`, a `Counter` or an `OrderedDict` gives is an `Any` in dynamic code**, whatever hint the name has: `narrow(int, c["a"])`.
+  **A limit:** `d: defaultdict[str, list[int]] = defaultdict(list)` says the type, and should count; dynamic code does not read it yet.
 - **`typing.cast` is no way out**: it checks nothing under CPython, so a wrong one could not be found (SPEC.md 3.1). The
   message names `isinstance()` and `narrow()`.
 - **Every `Any` counts that reaches an operation**: a parameter's, a library function's (`json.loads`), an item of a

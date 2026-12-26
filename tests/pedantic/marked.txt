@@ -410,3 +410,8 @@ def f() -> None:
     d = {k: v for k, v in zip("abc", range(3))}  #! untyped what the dict is given as its keys has no one type
     print(d["a"] + 1)
 f()
+=== known_results
+def f(n: int, e: SystemExit) -> None:
+    print(e.code, len(e.args), hash(2**100) == hash(n), 2**n, -(2**n))
+    e.args[0] + 1  #! unchecked-any
+f(1, SystemExit(2))

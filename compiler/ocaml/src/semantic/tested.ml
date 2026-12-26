@@ -45,6 +45,19 @@ let constant : A.constant -> types option = function
 
 let numeric ts = ts <> [] && List.for_all (fun t -> List.mem t [ "int"; "float"; "bool" ]) ts
 
+(* The types of a [op] b for numbers. A power of two ints is a float where the exponent is negative, which no test could
+   tell before: "?" *)
+let arithmetic (op : A.binop) (x : types) (y : types) : types option =
+  match op with
+  | A.Add | Sub | Mult | FloorDiv | Mod ->
+    (* a float where one of the two is: always, or it may be *)
+    let always = x = [ "float" ] || y = [ "float" ] and may = List.mem "float" (x @ y) in
+    Some (if always then [ "float" ] else if may then [ "float"; "int" ] else [ "int" ])
+  | Div -> Some [ "float" ]
+  | Pow -> Some (if x = [ "float" ] || y = [ "float" ] then [ "float" ] else [ "?" ])
+  | MatMult -> None
+  | LShift | RShift | BitOr | BitXor | BitAnd -> if List.mem "float" (x @ y) then None else Some [ "int" ]
+
 (* The types of what an expression gives, where the tests before it say so *)
 let rec types_of (k : known) (e : A.expr) : types option =
   match e.desc with
@@ -55,15 +68,7 @@ let rec types_of (k : known) (e : A.expr) : types option =
   | A.UnaryOp ((A.USub | A.UAdd), x) -> (match types_of k x with Some ts when numeric ts -> Some (List.map (fun t -> if t = "bool" then "int" else t) ts) | _ -> None)
   | A.BinOp (a, op, b) -> (
     match types_of k a, types_of k b with
-    | Some x, Some y when numeric x && numeric y ->
-      (match op with
-       | A.Add | Sub | Mult | FloorDiv | Mod ->
-         (* a float where one of the two is: always, or it may be *)
-         let always = x = [ "float" ] || y = [ "float" ] and may = List.mem "float" (x @ y) in
-         Some (if always then [ "float" ] else if may then [ "float"; "int" ] else [ "int" ])
-       | Div -> Some [ "float" ]
-       | Pow -> Some [ "float"; "int" ]
-       | _ -> if List.mem "float" (x @ y) then None else Some [ "int" ])
+    | Some x, Some y when numeric x && numeric y -> arithmetic op x y
     | _ -> None)
   | A.Name _ | A.Attribute _ -> find e k
   | A.UnaryOp (A.Not, _) | A.Call ({ desc = A.Name "isinstance"; _ }, _, _) | A.Compare (_, [ (A.Is | A.IsNot | A.In | A.NotIn) ], _) -> Some [ "bool" ]

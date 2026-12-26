@@ -247,16 +247,47 @@ type ask = Operation of string * int * string list | Place of ty | Value
 
 (* What the tree says: the types that were tested, by the places of the expressions, and where patterns are (Tested) *)
 type tree = { md : string; tested : (A.loc, string list) Hashtbl.t; patterns : A.loc list;
-              temps : (int, expr) Hashtbl.t (* what `x and y`'s variable holds here *) }
+              temps : (int, expr) Hashtbl.t (* what the compiler's own variables hold here (`x and y`'s) *) }
+let made (v : var) = String.starts_with ~prefix:"$" v.vname
+let held tree (v : var) f =
+  let y = Hashtbl.find tree.temps v.vid in
+  Hashtbl.remove tree.temps v.vid;   (* (one that holds itself) *)
+  Fun.protect (fun () -> f y) ~finally:(fun () -> Hashtbl.replace tree.temps v.vid y)
 let in_pattern tree (l : loc) =
   let l = A.written l in
   let at = (l.line, l.col) in
   List.exists (fun (p : A.loc) -> (p.line, p.col) <= at && at < (p.end_line, p.end_col)) tree.patterns
 
 let bare (x : expr) = match x.e with Call (Builtin { bk = AnyBox | Dyn ("reflist" | "boxlist"); _ }, [ y ], _) -> y | _ -> x
-let types tree (x : expr) =
+
+let binops = [ ("add", A.Add); ("sub", Sub); ("mul", Mult); ("matmul", MatMult); ("truediv", Div); ("floordiv", FloorDiv); ("mod", Mod); ("pow", Pow);
+               ("lshift", LShift); ("rshift", RShift); ("and", BitAnd); ("or", BitOr); ("xor", BitXor) ]
+
+(* The types of an Any: tested, or what an operation gives of values whose types are known; None: not known *)
+let rec known_types_of tree (x : expr) =
+  match Hashtbl.find_opt tree.tested (A.written x.loc), x.e with
+  | (Some _ as ts), _ -> ts
+  | None, Call (Builtin { bk = Dyn op; _ }, args, _) -> (
+    match binary op, args with
+    | Some op, [ a; b ] ->
+      let a = types tree a and b = types tree b in
+      if Tested.numeric a && Tested.numeric b then Tested.arithmetic (List.assoc op binops) a b
+      else if List.exists (fun x -> (bare x).ty = TAny && known_types_of tree (bare x) = Some [ "?" ]) args then Some [ "?" ] else None
+    | _, [ a ] when op = "neg" || op = "pos" || op = "abs" ->
+      let ts = types tree a in
+      if Tested.numeric ts then Some ts else if (bare a).ty = TAny && known_types_of tree (bare a) = Some [ "?" ] then Some ts else None
+    (* (an exception's own: a SystemExit's code is of any type, and no hint could say it) *)
+    | _, [ a ] when op = "getattr:code" && (match (bare a).ty with TClass c -> c.cbuiltin | _ -> false) -> Some [ "?" ]
+    | _, [ a ] when op = "getattr:args" && (match (bare a).ty with TClass _ -> true | _ -> false) -> Some [ "tuple" ]
+    | _ -> match op with
+      | "builtin:hash" | "builtin:id" | "builtin:ord" | "len" -> Some [ "int" ]
+      | "builtin:hex" | "builtin:bin" | "builtin:oct" | "builtin:chr" | "str" | "repr" -> Some [ "str" ]
+      | _ -> None)
+  | None, Local v when made v && Hashtbl.mem tree.temps v.vid -> held tree v (fun y -> if y.ty = TAny then known_types_of tree y else Some (names_of y.ty))
+  | None, _ -> None
+and types tree (x : expr) =
   let y = bare x in
-  if y.ty <> TAny then names_of y.ty else Option.value (Hashtbl.find_opt tree.tested (A.written y.loc)) ~default:[ "?" ]
+  if y.ty <> TAny then names_of y.ty else Option.value (known_types_of tree y) ~default:[ "?" ]
 
 let rec operand ?(ask = Value) tree (x : expr) =
   (* a display: by its items, which may be of known types that are not one *)
@@ -275,14 +306,10 @@ let rec operand ?(ask = Value) tree (x : expr) =
   | Call (Builtin { bk = Dyn op; _ }, xs, _) when is_display op ->
     display xs (Holds (x, List.hd (String.split_on_char '_' (String.sub op 8 (String.length op - 8)))))
   | Call (Builtin { bk = Dyn "builtin:union"; _ }, y :: _, _) -> operand ~ask tree y
-  | Local { vname = "$boolop"; vid; _ } when Hashtbl.mem tree.temps vid ->
-    let y = Hashtbl.find tree.temps vid in
-    Hashtbl.remove tree.temps vid;   (* (one that holds itself) *)
-    let found = operand ~ask tree y in
-    Hashtbl.replace tree.temps vid y; found
+  | Local v when made v && x.ty = TAny && Hashtbl.mem tree.temps v.vid -> held tree v (operand ~ask tree)
   | _ when x.ty <> TAny -> Settled
-  | _ when Hashtbl.mem tree.tested (A.written x.loc) && not (is_reported tree x) ->
-    let ts = Hashtbl.find tree.tested (A.written x.loc) in
+  | _ when known_types_of tree x <> None && not (is_reported tree x) ->
+    let ts = Option.get (known_types_of tree x) in
     let fine t = match ask with Value -> true | Operation (op, i, others) -> t = "?" || defined tree.md op i t others | Place target -> fits tree.md target t in
     if not (List.for_all fine ts) then Any x
     else (match List.find_opt (fun t -> List.mem t containers) ts with Some c -> Holds (x, c) | None -> Settled)
@@ -328,7 +355,7 @@ let add_warnings ~reported (p : program) =
               if known = None then order := (at, l) :: !order;
               Hashtbl.replace seen at (conversion, fun () -> warn l) in
         (* what a test left open *)
-        let left (x : expr) = match Hashtbl.find_opt tree.tested (A.written x.loc) with
+        let left (x : expr) = match known_types_of tree x with
           | Some ts when not (List.mem "?" ts) && not (is_reported tree x) -> Printf.sprintf " (here it may be of the type%s %s)" (if List.length ts = 1 then "" else "s") (String.concat " or " ts)
           | _ -> "" in
         let hint = "test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types" in
@@ -407,7 +434,7 @@ let add_warnings ~reported (p : program) =
         let body b = List.iter (iter_stmt (fun s ->
             List.iter expr (stmt_exprs s);
             match s.s with
-            | Assign (({ vname = "$boolop"; _ } as v), x) -> Hashtbl.replace tree.temps v.vid x
+            | Assign (v, x) when made v -> Hashtbl.replace tree.temps v.vid x
             | _ -> ())) b in
         List.iter (fun (f : func) -> if f.fmod = m.mod_name then body f.body) (program_funcs p);
         Option.iter (fun (f : func) -> body f.body) m.main;
