@@ -1,7 +1,7 @@
 A.label: noraise; noalloc
 B.label: noraise; may allocate: line 13 allocates a str
-C.label: noraise; may allocate: line 18 allocates a str
-D.label: noraise; may allocate: line 23 allocates a str
+C.label: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 18 runs a dynamic operation, which may do anything
+D.label: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 runs a dynamic operation, which may do anything
 show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 runs a dynamic operation, which may do anything
 of_a: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 runs a dynamic operation, which may do anything
 of_b: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 35 runs a dynamic operation, which may do anything

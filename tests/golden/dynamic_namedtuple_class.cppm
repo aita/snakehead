@@ -62,7 +62,7 @@ void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
 // L29: lambda:
 struct lambda_closure_0 {
-    py::Cell<Any>* q;
+    Any q;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -70,7 +70,7 @@ struct lambda_closure_0 {
 
 // L30: lambda:
 struct lambda_closure_1 {
-    py::Cell<Any>* f;
+    Any f;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -78,7 +78,7 @@ struct lambda_closure_1 {
 
 // L31: lambda:
 struct lambda_closure_2 {
-    py::Cell<Any>* q;
+    Any q;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -86,7 +86,7 @@ struct lambda_closure_2 {
 
 // L33: def d1():
 struct d1_closure_3 {
-    py::Cell<Any>* f;
+    Any f;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -94,7 +94,7 @@ struct d1_closure_3 {
 
 // L36: def d2():
 struct d2_closure_4 {
-    py::Cell<Any>* q;
+    Any q;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -102,7 +102,7 @@ struct d2_closure_4 {
 
 // L45: lambda:
 struct lambda_closure_5 {
-    py::Cell<Any>* mk;
+    Any mk;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -117,7 +117,7 @@ struct lambda_closure_6 {
 
 // L47: lambda:
 struct lambda_closure_7 {
-    py::Cell<Any>* mk;
+    Any mk;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -132,7 +132,7 @@ struct lambda_closure_8 {
 
 // L49: lambda:
 struct lambda_closure_9 {
-    py::Cell<Any>* mk;
+    Any mk;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -140,7 +140,7 @@ struct lambda_closure_9 {
 
 // L50: lambda:
 struct lambda_closure_10 {
-    py::Cell<Any>* mk;
+    Any mk;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

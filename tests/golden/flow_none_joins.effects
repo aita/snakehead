@@ -1,9 +1,9 @@
 Node.__init__: noraise; noalloc
-Node.last: may raise TypeError; noalloc
+Node.last: may raise AttributeError, TypeError; noalloc
 Owner.__init__: noraise; noalloc
 Owner.add: may raise AttributeError, TypeError; may allocate: line 26 allocates a Node object (it escapes: stored in a field at line 29)
-Owner.find: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 35 runs a dynamic operation, which may do anything
+Owner.find: noraise; noalloc
 note: noraise; noalloc
-main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 52 allocates a Owner object (it escapes: passed to Owner.add, which keeps it at line 55)
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 64 calls main, which allocates a Owner object (it escapes: passed to Owner.add, which keeps it at line 55) (line 52)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which calls main, which allocates a Owner object (it escapes: passed to Owner.add, which keeps it at line 55) (line 52)
+main: may raise AttributeError, TypeError; may allocate: line 52 allocates a Owner object (it escapes: passed to Owner.add, which keeps it at line 55)
+$init: may raise AttributeError, TypeError; may allocate: line 64 calls main, which allocates a Owner object (it escapes: passed to Owner.add, which keeps it at line 55) (line 52)
+$start: may raise AttributeError, TypeError; may allocate: line 43 calls $init, which calls main, which allocates a Owner object (it escapes: passed to Owner.add, which keeps it at line 55) (line 52)

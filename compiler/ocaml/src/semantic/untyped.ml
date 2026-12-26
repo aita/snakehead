@@ -211,7 +211,7 @@ let add_warnings ~left_out (p : program) =
       let k = match Anys.params fn @ Anys.result fn with k :: _ -> Hashtbl.find_opt Anys.causes k | [] -> None in
       let n = match fn.f.fname, fn.cls with "__init__", Some c -> c | n, _ -> n in
       (match k with Some Anys.No_call_seen -> true | Some (Anys.Stopped (_, _, m)) -> m = "is never called" | _ -> false)
-      && not (mem (Called n) || mem (Read n) || mem (Value n) || mem Everything) in
+      && not (mem (Called n) || mem (Read n) || mem (Value n) || mem Any_read) in
   (* (what is passed to __exit__ has the types that the language gives it) *)
   let exit_parameter key = match key with
     | Anys.Local (path, l, n) -> (match function_at path l with
@@ -293,8 +293,8 @@ let add_warnings ~left_out (p : program) =
     | Some (By (Set n)) -> Because (Set_by_name n)
     | Some (By (Read n | Called n | Result_of n)) -> unseen n
     | Some (By (Value n)) -> Because (Unseen n)
-    | Some (By Everything) | None when !Anys.whole_for <> "" -> (match of_values gs with Written -> Written | _ -> Because (Every !Anys.whole_for))
-    | Some (By Everything) | None -> of_operation k gs
+    | Some (By (Any_read | Any_set)) | None when !Anys.whole_for <> "" -> (match of_values gs with Written -> Written | _ -> Because (Every !Anys.whole_for))
+    | Some (By (Any_read | Any_set)) | None -> of_operation k gs
   and of_operation k gs =
     match of_values gs with
     | Because _ | Written as a -> a

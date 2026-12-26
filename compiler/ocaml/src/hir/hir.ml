@@ -1516,15 +1516,17 @@ let lambda_default = "_dyn_default_"
    method (Class.m) or the closure whose body holds each, then ".<locals>." and its own name
    (<lambda> for a lambda). *)
 let closure_qualnames (m : module_) : (func * string) list =
-  let own (f : func) = if f.name = "lambda" then "<lambda>" else f.name in
+  (* (a decorated function by its own name: Syntax.Decorate) *)
+  let written name (l : Syntax.Ast.loc) = Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files m.mod_name) name l.line) ~default:name in
+  let own (f : func) = if f.name = "lambda" then "<lambda>" else written f.name f.floc_ in
   let holds body (c : func) =
     List.exists (exists_stmt (fun s ->
         List.exists (exists_expr (fun (x : expr) -> match x.e with Closure g -> g == c | _ -> false)) (stmt_exprs s))) body in
   let inner = List.map fst m.closures @ List.map fst m.method_closures in
   let outers =
     List.concat_map (function
-        | IFunc f -> [ (f.body, fun () -> f.name) ]
-        | IClass k -> List.map (fun (me : meth) -> (me.mbody, fun () -> k.cname ^ "." ^ me.mname)) k.methods
+        | IFunc f -> [ (f.body, fun () -> written f.name f.floc_) ]
+        | IClass k -> List.map (fun (me : meth) -> (me.mbody, fun () -> k.cname ^ "." ^ written me.mname me.mloc)) k.methods
         | _ -> []) m.items in
   let memo = ref [] in
   let rec qual (c : func) =
@@ -1541,7 +1543,7 @@ let closure_qualnames (m : module_) : (func * string) list =
           | None -> (
               match List.find_opt (fun (body, _) -> holds body c) outers with
               | Some (_, name) -> Some (name ())
-              | None -> Option.map (fun (o : func) -> o.name) (List.assq_opt c m.closures)) in
+              | None -> Option.map (fun (o : func) -> written o.name o.floc_) (List.assq_opt c m.closures)) in
         (* (one made at the module's top, in no function: by its name alone, or a class attribute's of dynamic code by its class) *)
         let of_class () =
           let rec attr_of (s : stmt) = match s.s with

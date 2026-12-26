@@ -137,10 +137,11 @@ void main()
     SNK_DEF("main", 38, void);
     SNK_ROOTS((py::stack<Sheets>) sheets_obj, (Any) xs, (Sheets*) t, (Any) held40, (Any) held40_2,
             (Any) held40_3, (Any) held40_4, (str) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (py::shadow::ErasedWide) held, (Any) make, (Any) tmp_4);
+            (py::shadow::ErasedWide) held, (Any) make, (Any) tmp_4, (Any) tmp_5);
 
     py::stack<Sheets> sheets_obj;  SNK_KEEP(sheets_obj);
-    Any xs = py::dyn::unbound();  SNK_KEEP(xs); SNK_CHECK(39);
+    static constinit const py::dyn::Site site_sort_1{"sort"};
+    Any xs = py::dyn::unbound();  SNK_KEEP(xs);
     Sheets* t = py::init_rooted(py::make<Sheets>(), dict<str, str>{{"A", "a"}, {"B", "b"}}, false);
             SNK_KEEP(t); SNK_CHECK_GC(39);
     // L40: print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
@@ -191,14 +192,15 @@ void main()
                     SNK_KEEP(xs);
             SNK_TRY {
                 // L48: xs.sort(key=make(xs))
-                Any tmp_4 = py::dyn::call(make, {xs});  SNK_KEEP(tmp_4); SNK_CHECK(48);
-                py::dyn::run(py::dyn::Op(36), "sort/key", {xs, tmp_4});
-                        SNK_DROP(tmp_4); SNK_CHECK(48);
+                Any tmp_4 = py::dyn::method_there(site_sort_1, xs);  SNK_KEEP(tmp_4); SNK_CHECK(48);
+                Any tmp_5 = py::dyn::call(make, {xs});  SNK_KEEP(tmp_5); SNK_CHECK(48);
+                py::dyn::run(py::dyn::Op(36), "sort/key", {tmp_4, tmp_5});
+                        SNK_DROP(tmp_4, tmp_5); SNK_CHECK(48);
                 py::print("sorted", xs);  SNK_CHECK(49);
             } SNK_EXCEPT(ValueError, e) {
                 // L51: print(e, xs)
-                str tmp_5 = py::exception_str(e);  SNK_CHECK(51);
-                py::print(tmp_5, xs);  SNK_CHECK(51);
+                str tmp_6 = py::exception_str(e);  SNK_CHECK(51);
+                py::print(tmp_6, xs);  SNK_CHECK(51);
             } SNK_END_TRY
         }
     }

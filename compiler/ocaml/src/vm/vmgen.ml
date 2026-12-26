@@ -1135,7 +1135,7 @@ let unbound_check (x : expr) (v : var) =
           else rt "snakehead::module_var" [ read; flag; str v.vname; str (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) ])
   | Local _ when Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, x.loc) ->
     let free = Hashtbl.find Semantic.Defassign.maybe_unbound (v.vid, x.loc) in
-    Some (Semantic.Builtin_facts.call (Dyn (if free then "builtin:free" else "builtin:bound")) TAny x.loc
+    Some (Semantic.Builtin_facts.call (Dyn (if v.vglobal <> None then "builtin:defined" else if free then "builtin:free" else "builtin:bound")) TAny x.loc
             [ { x with loc = { x.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = x.loc } ])
   | _ -> None
 

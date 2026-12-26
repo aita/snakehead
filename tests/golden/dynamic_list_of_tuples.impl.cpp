@@ -49,7 +49,7 @@ Any f(Int px, Int py)
 {
     SNK_DEF("f", 5, Any);
 
-    Any spots = py::dyn::unbound();  SNK_CHECK(6);
+    Any spots = py::dyn::unbound();
     list<Any> comp;
     {
         auto held = list<Int>{0, 90};
@@ -89,7 +89,7 @@ Any lit(Int a)
     SNK_DEF("lit", 14, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any v = py::dyn::unbound();  SNK_CHECK(15);  SNK_ROOTS(a, v);
+    Any v = py::dyn::unbound();  SNK_ROOTS(a, v);
     v =
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(a), py::box(Int(1))}),
             py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(a)})});  SNK_KEEP(v); SNK_GC();
@@ -211,8 +211,8 @@ Any typed(Int n)
 {
     SNK_DEF("typed", 52, Any);
 
-    Any xs = py::dyn::unbound();  SNK_CHECK(53);
-    Any zs = py::dyn::unbound();  SNK_CHECK(53);
+    Any xs = py::dyn::unbound();
+    Any zs = py::dyn::unbound();
     list<Any> comp;
     // L53: [i for i in range(n)]
     Int i_from_1 = Int(0);
@@ -366,18 +366,18 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
+    dynamic_list_of_tuples::r = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_list_of_tuples::s = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) f_1, (Any) pairs_1, (Any) lit_1, (Any) nested_1, (Any) lists_1,
                     (Any) lol_1, (Any) tup_1, (Any) keyed_1, (Any) dl_1, (Any) sets_1,
                     (Any) default_1, (Any) typed_1, (py::shadow::ErasedWide) held,
                     (Any) _dyn_r_67_0_item_1, (Q*) q_1, (Any) held71, (Any) tmp_1, (Any) held71_2,
                     (Any) f_2, (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1);
-    dynamic_list_of_tuples::r = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_list_of_tuples::s = py::stored_global<Any>(Any());  SNK_GC();
-
     // L67: for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1),
     //         keyed(2), dl(4), sets(9), default(), typed(2)]:
     //          print(r)
-    Any f_1 = dynamic_list_of_tuples::f(1, 2);  SNK_KEEP(f_1); SNK_CHECK(67);
+
+    Any f_1 = dynamic_list_of_tuples::f(1, 2);  SNK_KEEP(f_1); SNK_CHECK_GC(67);
     Any pairs_1 = dynamic_list_of_tuples::pairs("ab");  SNK_KEEP(pairs_1); SNK_CHECK(67);
     Any lit_1 = dynamic_list_of_tuples::lit(5);  SNK_KEEP(lit_1); SNK_CHECK(67);
     Any nested_1 = dynamic_list_of_tuples::nested(1.5);  SNK_KEEP(nested_1); SNK_CHECK(67);
@@ -401,7 +401,11 @@ void snk_h_top()
 
             Any _dyn_r_67_0_1 = dynamic_list_of_tuples::_dyn_r_67_0;
             dynamic_list_of_tuples::r = py::stored_global<Any>(_dyn_r_67_0_1);
-            py::print(dynamic_list_of_tuples::r);  SNK_CHECK(68);
+
+            dynamic_list_of_tuples::snk_h_set_r = true;
+            // L68: print(r)
+            Any r_1 = dynamic_list_of_tuples::r;
+            py::print(r_1);  SNK_CHECK(68);
         }
     }
     // L69: q = Q(3)

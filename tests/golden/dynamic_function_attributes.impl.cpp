@@ -74,9 +74,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_run_2{"run"};
     static constinit const py::dyn::Site site_run_3{"run"};
     static constinit const py::dyn::Site site_run_4{"run"};
+    dynamic_function_attributes::snk_u_Zudyncls_BZd_run =
+            py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) held30, (Any) held30_2, (Fast*) fast_1, (Any) held30_3,
                     (Fast*) fast_2, (Any) held30_4);
-    dynamic_function_attributes::snk_u_Zudyncls_BZd_run = py::stored_global<Any>(Any());  SNK_GC();
     // L14: run = other
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_function_attributes::other>,
@@ -97,11 +98,15 @@ void snk_h_top()
             SNK_KEEP(held30_2); SNK_CHECK_GC(30);
 
     Fast* fast_1 = py::init_rooted(py::make<Fast>(), true);  SNK_KEEP(fast_1); SNK_CHECK_GC(30);
-    Any held30_3 = py::dyn::callmethod(site_run_3, py::box(fast_1), {});
+    Any held30_3 = py::dyn::is_exactly_plainly<Fast>(py::box(fast_1))
+            ? py::box(static_cast<Fast*>(fast_1)->run())
+            : py::dyn::callmethod(site_run_3, py::box(fast_1), {});
             SNK_KEEP(held30_3); SNK_DROP(fast_1); SNK_CHECK_GC(30);
 
     Fast* fast_2 = py::init_rooted(py::make<Fast>(), false);  SNK_KEEP(fast_2); SNK_CHECK_GC(30);
-    Any held30_4 = py::dyn::callmethod(site_run_4, py::box(fast_2), {});
+    Any held30_4 = py::dyn::is_exactly_plainly<Fast>(py::box(fast_2))
+            ? py::box(static_cast<Fast*>(fast_2)->run())
+            : py::dyn::callmethod(site_run_4, py::box(fast_2), {});
             SNK_KEEP(held30_4); SNK_DROP(fast_2); SNK_CHECK_GC(30);
 
     py::print_in_turn(held30, held30_2, held30_3, held30_4);

@@ -2548,10 +2548,9 @@ constexpr NativeEntry native_table[] = {
     {"int.bit_length", NV(x) *r = wI(snakehead::int_bit_length(iv(a[0]))); NE},
     {"bit_count", NV(x) *r = wi(__builtin_popcountll(static_cast<std::uint64_t>(iv(a[0]).value()))); NE},
     {"tuple.at", NV(x)   // (t, i, its length): negative from the end
-        const Int at = iv(a[1]);
-        if (at != Int(at.clamped()))
-            return raise_text<IndexError>("cannot fit 'int' into an index-sized integer");
-        std::int64_t i = at.value();
+        std::int64_t i = 0;
+        if (!snakehead::detail::index_fits(iv(a[1]), i))
+            return;   // (past 64 bits: raised)
         const std::int64_t len = iv(a[2]).value();
         if (i < 0)
             i += len;
@@ -4105,6 +4104,9 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
         return same(dict<Int, Word>::of_object(static_cast<VDictI*>(a.p)), dict<Int, Word>::of_object(static_cast<VDictI*>(b.p)));
     }
     case T_ANY:
+        if (direct)   // (one object in both is asked by its __eq__ all the same)
+            if (const int r = dunder_equal(a, b); r >= 0)
+                return r != 0;
         if (const std::int64_t m = any_member(a, im, d); m >= 0 && any_member(b, im, d) == m) {
             const TypeDesc& md = im->types[static_cast<std::size_t>(m)];
             if (md.tag != T_TUPLE && md.tag != T_TUPOF)
@@ -5043,6 +5045,11 @@ slog::Value log_any(slog::Convert& c, Word w)
         });
     if (is_set_object(o))
         return snakehead::raise_kind(FaultKind::TypeError, "log: a set has no order; pass sorted(s)"), slog::Value();
+    // an Enum's member of dynamic code (stdlib/_enum.py): Color.RED, whatever its __str__ and __repr__
+    if (const VClass* k = script_class(w); k != nullptr && std::ranges::find(k->fields, "_sort_order_") != k->fields.end())
+        if (const auto at = std::ranges::find(k->fields, "_name_"); at != k->fields.end())
+            if (const Word name = fields_of(o)[at - k->fields.begin()]; any_kind(name) == A_OBJ && name.p->type == &StrObject::gc_type)
+                return c.text(std::string(any_type_name(w)) + "." + std::string(as_str(name).view()));
     return log_object(c, {w, nullptr, 0});
 }
 
@@ -6607,6 +6614,9 @@ SNAKEHEAD_COLD void print_before(const Word* regs, std::uint32_t at, const std::
     snakehead::write_text((opC(*ip) & 1) != 0 ? Stream::err : Stream::out, line);
 }
 
+namespace {
+void reflect_vars(Object* o, Word* r);
+}
 #include "dynamic.inc"
 #if SNAKEHEAD_VM_BORDER
 #include "border.inc"

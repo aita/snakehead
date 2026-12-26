@@ -47,15 +47,15 @@ SNK_SMALL Int number(Any s, Any b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) number_1, (Int) number_2, (Int) number_3, (Int) number_4, (Int) number_5,
-            (Int) number_6, (py::shadow::ErasedWide) held, (Any) _dyn_a_9_0_item_1,
-            (Any) _dyn_a_9_0_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0,
-            (Int) number_7);
 
-    dynamic_int_base::a = py::stored_global<Any>(Any());  SNK_GC();
-
+    dynamic_int_base::a = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((Int) number_1, (Int) number_2, (Int) number_3, (Int) number_4,
+                    (Int) number_5, (Int) number_6, (py::shadow::ErasedWide) held,
+                    (Any) _dyn_a_9_0_item_1, (Any) _dyn_a_9_0_1, (Any) tmp_1, (Any) a_1,
+                    (Any) tmp_2, (Any) tmp_3, (str) print_arg0, (Int) number_7);
     // L7: print(number("ff", 16), number("0b11", 0), int(number("7", 8)), number(b"12", 5),
     //         number(" -1_0 ", 10))
+
     Int number_1 = dynamic_int_base::number(py::box(str("ff")), py::box(Int(16)));
             SNK_KEEP(number_1); SNK_CHECK_GC(7);
     Int number_2 = dynamic_int_base::number(py::box(str("0b11")), py::box(Int(0)));
@@ -83,6 +83,7 @@ void snk_h_top()
             // L9: a
             Any _dyn_a_9_0_1 = dynamic_int_base::_dyn_a_9_0;  SNK_KEEP(_dyn_a_9_0_1);
             dynamic_int_base::a = py::stored_global<Any>(_dyn_a_9_0_1);
+            dynamic_int_base::snk_h_set_a = true;
             SNK_TRY {
                 // L11: number(*a)
                 Any tmp_1 =
@@ -93,12 +94,13 @@ void snk_h_top()
                         static constexpr py::dyn::FuncInfo info{"number", ps, 2}; return &info; }(),
                         [](const fn<Int(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                          return py::box(f(a[0], a[1])); });  SNK_KEEP(tmp_1); SNK_CHECK(11);
-                Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*1", {dynamic_int_base::a});
+                Any a_1 = dynamic_int_base::a;  SNK_KEEP(a_1);
+                Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*1", {a_1});
                         SNK_KEEP(tmp_2); SNK_CHECK(11);
                 Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                         SNK_KEEP(tmp_3); SNK_CHECK(11);
                 py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-                        SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(11);
+                        SNK_DROP(a_1, tmp_1, tmp_2, tmp_3); SNK_CHECK(11);
             } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
                 // L13: print(type(e).__name__, e)
                 str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);

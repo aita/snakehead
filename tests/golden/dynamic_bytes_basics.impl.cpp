@@ -45,6 +45,7 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
+    dynamic_bytes_basics::ba = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Int) item_1, (bytes) snk_u, (Int) snk_u_1, (Int) snk_u_2, (bytes) tmp_1,
                     (Int) item_2, (Any) tmp_2, (Any) held14, (Int) held14_2, (Any) held14_3,
                     (Any) held14_4, (py::shadow::ErasedWide) held, (Int) c_item_1, (bytes) snk_u_3,
@@ -53,7 +54,6 @@ void snk_h_top()
                     (Any) tmp_9, (Any) tmp_10, (Any) tmp_12, (Any) tmp_13, (bytes) held35,
                     (Any) held35_6, (Any) held35_7, (bytes) held36, (bytes) held36_2,
                     (Any) held36_3, (list<Int>) held36_4, (Any) held36_5, (Any) held36_6);
-    dynamic_bytes_basics::ba = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_bytes_basics::name = py::stored_global<bytes>(py::bytes_literal<"POSS">());  SNK_GC();
     py::print(dynamic_bytes_basics::name);  SNK_GC();
     // L6: print(name[0], name[1:3], len(name), name[-1], name[::-1])

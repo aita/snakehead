@@ -32,9 +32,13 @@ void run(str doc)
 
     SNK_TRY {
         // L24: print(repr(tomllib.loads(doc)))
+        SNK_REQUIRE(py::var_is_set(::snk::tomllib::_parser::snk_h_set_Zddefault_loadsZd_parse_float,
+                py::FaultKind::AttributeError,
+                "module 'tomllib._parser' has no attribute '$default_loads$_parse_float'"), 24);
+                SNK_GC();
         dict<str, Any> loads_1 = ::snk::tomllib::_parser::loads(doc,
                 ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
-                SNK_KEEP(loads_1); SNK_CHECK_GC(24);
+                SNK_KEEP(loads_1); SNK_CHECK(24);
         str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(loads_1)}));
                 SNK_KEEP(tmp_1); SNK_DROP(loads_1); SNK_CHECK_GC(24);
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);

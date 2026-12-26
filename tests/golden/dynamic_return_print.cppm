@@ -18,11 +18,13 @@ import snakehead;
 namespace snk::dynamic_return_print {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_return_print
 
 export namespace snk::dynamic_return_print {
+
+inline constexpr const char* snk_file_ = "dynamic_return_print.py";
 
 // L5: class S:
 struct S : Object {
@@ -61,12 +63,69 @@ inline Any s{};
 inline Any k{};
 inline Any _dyn_k_26_0{};
 inline bool snk_h_set_Zudyn_k_26_0{};
+inline bool snk_h_set_k{};
 
 // L16: def f(k):
 Any f(Any k);
 
-// L19: def g(k):
-Any g(Any k);
+template <class U> Any g(U k);
+
+template <> inline Any g<Int>(Int k)
+{
+    SNK_DEF("g", 19, Any);
+    SNK_ROOTS(k, (py::stack<T>) t_obj, (py::stack<T>) t_obj_1, (T*) print_arg2, (Any) part_none,
+            (Any) x, (T*) print_arg2_2, (Any) part_none_2, (Any) part_none_3, (Any) tmp_1);
+
+    py::stack<T> t_obj;  SNK_KEEP(t_obj);
+    py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
+    // L20: x = print("g", k, T())
+    T* print_arg2 = t_obj.make();  SNK_KEEP(print_arg2); SNK_GC();
+    py::print("g", k, py::text_of(print_arg2));  SNK_DROP(print_arg2); SNK_CHECK_GC(20);
+    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any x = part_none;  SNK_KEEP(x); SNK_DROP(part_none);
+    if (k != 0) {
+        // L21: return print("g", k, T())
+        T* print_arg2_2 = t_obj_1.make();  SNK_KEEP(print_arg2_2); SNK_GC();
+        py::print("g", k, py::text_of(print_arg2_2));  SNK_DROP(print_arg2_2); SNK_CHECK_GC(21);
+        Any part_none_2 = Any();  SNK_KEEP(part_none_2); SNK_GC();
+        return part_none_2;
+    }
+    // L22: return x, [print(k, k)], x is None
+    py::print(k, k);  SNK_DROP(k); SNK_CHECK_GC(22);
+    Any part_none_3 = Any();  SNK_KEEP(part_none_3); SNK_GC();
+    Any tmp_1 = py::box(list<Any>{part_none_3});  SNK_KEEP(tmp_1); SNK_DROP(part_none_3); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any>{x, tmp_1, py::box(x.is_none())});
+}
+
+template <> inline Any g<T*>(T* k)
+{
+    SNK_DEF("g", 19, Any);
+    SNK_ROOTS(k, (py::stack<T>) t_obj, (py::stack<T>) t_obj_1, (T*) print_arg2, (Any) part_none,
+            (Any) x, (T*) print_arg2_2, (Any) part_none_2, (Any) part_none_3, (Any) tmp_2);
+
+    py::stack<T> t_obj;  SNK_KEEP(t_obj);
+    py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
+    // L20: x = print("g", k, T())
+    T* print_arg2 = t_obj.make();  SNK_KEEP(print_arg2); SNK_GC();
+    py::print("g", py::text_of(k), py::text_of(print_arg2));
+            SNK_DROP(print_arg2); SNK_CHECK_GC(20);
+    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any x = part_none;  SNK_KEEP(x); SNK_DROP(part_none);
+    // L21: if k: return print("g", k, T())
+    bool tmp_1 = py::dyn::truth(py::box(k));  SNK_CHECK_GC(21);
+    if (tmp_1) {
+        T* print_arg2_2 = t_obj_1.make();  SNK_KEEP(print_arg2_2); SNK_GC();
+        py::print("g", py::text_of(k), py::text_of(print_arg2_2));
+                SNK_DROP(print_arg2_2); SNK_CHECK_GC(21);
+        Any part_none_2 = Any();  SNK_KEEP(part_none_2); SNK_GC();
+        return part_none_2;
+    }
+    // L22: return x, [print(k, k)], x is None
+    py::print(py::text_of(k), py::text_of(k));  SNK_DROP(k); SNK_CHECK_GC(22);
+    Any part_none_3 = Any();  SNK_KEEP(part_none_3); SNK_GC();
+    Any tmp_2 = py::box(list<Any>{part_none_3});  SNK_KEEP(tmp_2); SNK_DROP(part_none_3); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any>{x, tmp_2, py::box(x.is_none())});
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

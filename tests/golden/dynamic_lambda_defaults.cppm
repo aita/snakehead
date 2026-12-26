@@ -91,8 +91,11 @@ inline bool snk_h_set_k{};
 inline bool snk_h_set_c{};
 inline Any g{};
 inline Any h{};
+inline bool snk_h_set_g{};
+inline bool snk_h_set_h{};
 inline A* a{};
 inline Int n{};
+inline bool snk_h_set_n{};
 inline Any add{};
 
 // L9: =i:

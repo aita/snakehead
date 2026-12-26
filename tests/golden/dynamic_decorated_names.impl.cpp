@@ -26,22 +26,24 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("inner", 10, Any);
 
+    static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_items_1{"items"};
-    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
     static constinit const py::dyn::Site site_items_2{"items"};
-    static constinit const py::dyn::Site site_append_2{"append"};
+    static constinit const py::dyn::Site site_append_4{"append"};
             SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) _, (Int) snk_u_Zudyn_ZuZu11_12_from_1,
                     (Any) tmp_1, (Int) tmp_2, (Int) snk_u_Zudyn_ZuZu11_12_to_1,
                     (py::RangeLoop<true>) snk_u_Zudyn_ZuZu11_12_range_1,
-                    (Int) snk_u_Zudyn_ZuZu11_12_big_1, (str) tmp_3, (Any) tmp_4, (str) tmp_5,
-                    (str) tmp_6, (Any) tmp_7, (Any) tmp_8, (str) tmp_9, (str) tmp_10, (Any) tmp_11,
-                    (str) tmp_12, (str) tmp_13, (Any) tmp_14, (Any) tmp_15, (str) tmp_16,
-                    (Any) tmp_17, (Any) tmp_18);
+                    (Int) snk_u_Zudyn_ZuZu11_12_big_1, (Any) tmp_3, (str) tmp_4, (Any) tmp_5,
+                    (str) tmp_6, (str) tmp_7, (Any) tmp_8, (Any) tmp_9, (str) tmp_10, (Any) tmp_11,
+                    (str) tmp_12, (Any) tmp_13, (str) tmp_14, (str) tmp_15, (Any) tmp_16,
+                    (Any) tmp_17, (str) tmp_18, (Any) tmp_19, (Any) tmp_20);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
-    Any _ = py::dyn::unbound();  SNK_KEEP(_); SNK_CHECK(11);
+    Any _ = py::dyn::unbound();  SNK_KEEP(_);
     // L11: for _ in range(times):
     //          log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
     Int snk_u_Zudyn_ZuZu11_12_from_1 = Int(0);  SNK_KEEP(snk_u_Zudyn_ZuZu11_12_from_1);
@@ -65,21 +67,23 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
                     SNK_KEEP_MOVED(snk_u_Zudyn_ZuZu11_12_range_1); SNK_GC_POLL(11);
             _ = py::box(snk_u_Zudyn_ZuZu11_12_big_1);  SNK_KEEP(_);
             // L12: log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
-            str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {prefix}));
+            Any tmp_3 = py::dyn::method_there(site_append_3, dynamic_decorated_names::log);
                     SNK_KEEP(tmp_3); SNK_CHECK(12);
-            Any tmp_4 = py::dyn::getattr(site_name_2, f);  SNK_KEEP(tmp_4); SNK_CHECK(12);
-            str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_4}));
-                    SNK_KEEP(tmp_5); SNK_CHECK(12);
-            str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {a}));
+            str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {prefix}));
+                    SNK_KEEP(tmp_4); SNK_CHECK(12);
+            Any tmp_5 = py::dyn::getattr(site_name_2, f);  SNK_KEEP(tmp_5); SNK_CHECK(12);
+            str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_5}));
                     SNK_KEEP(tmp_6); SNK_CHECK(12);
-            Any tmp_7 = py::dyn::callmethod(site_items_2, k, {});  SNK_KEEP(tmp_7); SNK_CHECK(12);
-            Any tmp_8 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_7});
-                    SNK_KEEP(tmp_8); SNK_CHECK(12);
-            str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_8}));
-                    SNK_KEEP(tmp_9); SNK_DROP(tmp_4, tmp_7, tmp_8); SNK_CHECK(12);
-            py::dyn::callmethod(site_append_2, dynamic_decorated_names::log,
-                    {py::box(py::format(tmp_3, tmp_5, tmp_6, tmp_9))});
-                    SNK_DROP(tmp_3, tmp_5, tmp_6, tmp_9); SNK_CHECK(12);
+            str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {a}));
+                    SNK_KEEP(tmp_7); SNK_CHECK(12);
+            Any tmp_8 = py::dyn::callmethod(site_items_2, k, {});  SNK_KEEP(tmp_8); SNK_CHECK(12);
+            Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_8});
+                    SNK_KEEP(tmp_9); SNK_CHECK(12);
+            str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_9}));
+                    SNK_KEEP(tmp_10); SNK_DROP(tmp_5, tmp_8, tmp_9); SNK_CHECK(12);
+            py::dyn::callmethod(site_append_4, tmp_3,
+                    {py::box(py::format(tmp_4, tmp_6, tmp_7, tmp_10))});
+                    SNK_DROP(tmp_10, tmp_3, tmp_4, tmp_6, tmp_7); SNK_CHECK(12);
         }
                 SNK_GC();
     } else {
@@ -91,31 +95,33 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
                         SNK_GC();
                 _ = py::box(Int(snk_u_Zudyn_ZuZu11_12));  SNK_KEEP(_);
                 // L12: log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
-                str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {prefix}));
-                        SNK_KEEP(tmp_10); SNK_CHECK(12);
-                Any tmp_11 = py::dyn::getattr(site_name_1, f);  SNK_KEEP(tmp_11); SNK_CHECK(12);
-                str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_11}));
+                Any tmp_11 = py::dyn::method_there(site_append_1, dynamic_decorated_names::log);
+                        SNK_KEEP(tmp_11); SNK_CHECK(12);
+                str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {prefix}));
                         SNK_KEEP(tmp_12); SNK_CHECK(12);
-                str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {a}));
-                        SNK_KEEP(tmp_13); SNK_CHECK(12);
-                Any tmp_14 = py::dyn::callmethod(site_items_1, k, {});
+                Any tmp_13 = py::dyn::getattr(site_name_1, f);  SNK_KEEP(tmp_13); SNK_CHECK(12);
+                str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_13}));
                         SNK_KEEP(tmp_14); SNK_CHECK(12);
-                Any tmp_15 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_14});
+                str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {a}));
                         SNK_KEEP(tmp_15); SNK_CHECK(12);
-                str tmp_16 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_15}));
-                        SNK_KEEP(tmp_16); SNK_DROP(tmp_11, tmp_14, tmp_15); SNK_CHECK(12);
-                py::dyn::callmethod(site_append_1, dynamic_decorated_names::log,
-                        {py::box(py::format(tmp_10, tmp_12, tmp_13, tmp_16))});
-                        SNK_DROP(tmp_10, tmp_12, tmp_13, tmp_16); SNK_CHECK(12);
+                Any tmp_16 = py::dyn::callmethod(site_items_1, k, {});
+                        SNK_KEEP(tmp_16); SNK_CHECK(12);
+                Any tmp_17 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_16});
+                        SNK_KEEP(tmp_17); SNK_CHECK(12);
+                str tmp_18 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_17}));
+                        SNK_KEEP(tmp_18); SNK_DROP(tmp_13, tmp_16, tmp_17); SNK_CHECK(12);
+                py::dyn::callmethod(site_append_2, tmp_11,
+                        {py::box(py::format(tmp_12, tmp_14, tmp_15, tmp_18))});
+                        SNK_DROP(tmp_11, tmp_12, tmp_14, tmp_15, tmp_18); SNK_CHECK(12);
             }
         }
     }
     // L13: return f(*a, **k)
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(13);
-    Any tmp_18 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_17});
-            SNK_KEEP(tmp_18); SNK_DROP(_, _dyn_a, _dyn_k, a, k, tmp_1, tmp_17); SNK_CHECK_GC(13);
-    return tmp_18;
+    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
+            SNK_KEEP(tmp_19); SNK_CHECK_GC(13);
+    Any tmp_20 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_19});
+            SNK_KEEP(tmp_20); SNK_DROP(_, _dyn_a, _dyn_k, a, k, tmp_1, tmp_19); SNK_CHECK_GC(13);
+    return tmp_20;
 }
 
 Any deco_closure_1::operator()(Any f)
@@ -163,10 +169,13 @@ SNK_SMALL Any register_(Any f)
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
-            SNK_ROOTS(f, (Any) tmp_1);
+            SNK_ROOTS(f, (Any) snk_u);
     // L24: registry[f.__name__] = f
-    Any tmp_1 = py::dyn::getattr(site_name_1, f);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    py::dyn::setitem(dynamic_decorated_names::registry, tmp_1, f);  SNK_DROP(tmp_1); SNK_CHECK(24);
+    SNK_REQUIRE(py::var_is_set(dynamic_decorated_names::snk_h_set_registry,
+            py::FaultKind::NameError, "name 'registry' is not defined"), 24);  SNK_GC();
+    Any snk_u = dynamic_decorated_names::registry;  SNK_KEEP(snk_u);
+    Any tmp_1 = py::dyn::getattr(site_name_1, f);  SNK_CHECK(24);
+    py::dyn::setitem(snk_u, tmp_1, f);  SNK_DROP(snk_u); SNK_CHECK(24);
     // L25: print(f.__qualname__)
     Any tmp_2 = py::dyn::getattr(site_qualname_1, f);  SNK_CHECK(25);
     py::print(tmp_2);  SNK_CHECK_GC(25);
@@ -220,18 +229,20 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
+    dynamic_decorated_names::log = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_decorated_names::registry = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) logged_1, (Any) tmp_2, (Any) tmp_3, (Any) logged_2,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) register_1, (Any) held44,
-                    (Any) held44_2, (Any) held44_3, (Any) held44_4, (Any) held44_5, (Any) held44_6,
-                    (str) tmp_7);
-    dynamic_decorated_names::log = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_decorated_names::registry = py::stored_global<Any>(Any());  SNK_GC();
+                    (Any) held44_2, (Any) held44_3, (Any) held44_4, (Any) held44_5,
+                    (Any) registry_1, (Any) held44_6, (str) tmp_7);
 
     dynamic_decorated_names::log = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
 
     // L20: registry = {}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
     dynamic_decorated_names::registry = py::stored_global<Any>(tmp_1);  SNK_CHECK(20);
+
+    dynamic_decorated_names::snk_h_set_registry = true;
 
     // L29: logged("> ")
     Any logged_1 = dynamic_decorated_names::logged(py::box(str("> ")), py::box(Int(1)));
@@ -296,10 +307,11 @@ void snk_h_top()
     Any held44_5 = py::dyn::getattr(site_name_1, dynamic_decorated_names::one);
             SNK_KEEP(held44_5); SNK_CHECK(44);
 
-    Any held44_6 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_decorated_names::registry});
+    Any registry_1 = dynamic_decorated_names::registry;  SNK_KEEP(registry_1);
+    Any held44_6 = py::dyn::run(py::dyn::Op(49), "list", {registry_1});
             SNK_KEEP(held44_6);
-            SNK_DROP(logged_1, logged_2, register_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6); SNK_CHECK_GC(44);
+            SNK_DROP(logged_1, logged_2, register_1, registry_1, tmp_1, tmp_2, tmp_3, tmp_4);
+            SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(44);
 
     py::print_in_turn(held44, held44_2, held44_3, held44_4, held44_5, held44_6);
             SNK_DROP(held44_2, held44_3, held44_4, held44_5, held44_6, held44); SNK_CHECK_GC(44);

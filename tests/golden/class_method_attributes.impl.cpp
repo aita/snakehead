@@ -197,21 +197,22 @@ void main()
 // class_method_attributes.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<module>", 1, void);
 
-    class_method_attributes::snk_u_Zudyncls_CounterZd_total = py::stored_global<Any>(Any());
-            SNK_GC();
-    class_method_attributes::snk_u_Zudyncls_CounterZd_label = py::stored_global<Any>(Any());
-            SNK_GC();
-    class_method_attributes::snk_u_Zudyncls_SingleZd_Zuone = py::stored_global<Any>(Any());
-            SNK_GC();
-    class_method_attributes::snk_u_Zudyncls_RegistryZd_entries = py::stored_global<Any>(Any());
-            SNK_GC();
-    class_method_attributes::snk_u_Zudyncls_RegistryZd_tag = py::stored_global<Any>(Any());
-            SNK_GC();
-    class_method_attributes::snk_u_Zudyncls_SharesZd_tag = py::stored_global<Any>(Any());  SNK_GC();
-    class_method_attributes::snk_u_Zudyncls_OwnZd_entries = py::stored_global<Any>(Any());
-            SNK_GC();
+    class_method_attributes::snk_u_Zudyncls_CounterZd_total =
+            py::stored_global<Any>(py::dyn::unbound());
+    class_method_attributes::snk_u_Zudyncls_CounterZd_label =
+            py::stored_global<Any>(py::dyn::unbound());
+    class_method_attributes::snk_u_Zudyncls_SingleZd_Zuone =
+            py::stored_global<Any>(py::dyn::unbound());
+    class_method_attributes::snk_u_Zudyncls_RegistryZd_entries =
+            py::stored_global<Any>(py::dyn::unbound());
+    class_method_attributes::snk_u_Zudyncls_RegistryZd_tag =
+            py::stored_global<Any>(py::dyn::unbound());
+    class_method_attributes::snk_u_Zudyncls_SharesZd_tag =
+            py::stored_global<Any>(py::dyn::unbound());
+    class_method_attributes::snk_u_Zudyncls_OwnZd_entries =
+            py::stored_global<Any>(py::dyn::unbound());  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     class_method_attributes::snk_u_Zudyncls_CounterZd_total =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
     class_method_attributes::snk_u_Zudyncls_CounterZd_label =

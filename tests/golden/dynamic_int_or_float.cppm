@@ -117,7 +117,7 @@ template <> inline void one<Int>(Int v)
 {
     SNK_DEF("one", 51, void);
 
-    Any f = py::dyn::unbound();  SNK_CHECK(52);
+    Any f = py::dyn::unbound();
             SNK_ROOTS(v, f, (str) show_1, (str) show_none_1, (str) show_str_1, (str) show_default_1,
                     (str) show_default_2, (std::variant<double, Int>) snk_u,
                     (std::variant<double, Int>) result_2, (Box*) b,
@@ -278,7 +278,7 @@ template <> inline void one<double>(double v)
 {
     SNK_DEF("one", 51, void);
 
-    Any f = py::dyn::unbound();  SNK_CHECK(52);
+    Any f = py::dyn::unbound();
             SNK_ROOTS(f, (str) show_1, (str) show_none_1, (str) show_str_1, (str) show_default_1,
                     (str) show_default_2, (std::variant<double, Int>) snk_u,
                     (std::variant<double, Int>) result_2, (Box*) b,

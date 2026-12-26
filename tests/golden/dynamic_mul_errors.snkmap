@@ -22,19 +22,19 @@ file dynamic_mul_errors.impl.cpp dynamic_mul_errors.py
 f 44 50 29 <lambda>
 f 53 59 29 <lambda>
 62 25 def main():
-69 26 seqs = [(1,), [2], "ab", b"cd", bytearray(b"ef")]
-80 27 for x in [R(), M(), S(), Three(), 2, True, 2.0, None, (3,), [4], "x", b"y"]:
-88 28 for s in seqs:
-95 29 for f in (lambda: s * x, lambda: x * s):
-g 99
-100 29 for f in (lambda: s * x, lambda: x * s):
-g 105
-106 29 for f in (lambda: s * x, lambda: x * s):
-110 30 try:
-112 31 print(f())
+68 26 seqs = [(1,), [2], "ab", b"cd", bytearray(b"ef")]
+76 27 for x in [R(), M(), S(), Three(), 2, True, 2.0, None, (3,), [4], "x", b"y"]:
+84 28 for s in seqs:
+91 29 for f in (lambda: s * x, lambda: x * s):
+g 95
+96 29 for f in (lambda: s * x, lambda: x * s):
+g 101
+102 29 for f in (lambda: s * x, lambda: x * s):
+106 30 try:
+108 31 print(f())
+l 107 110
+112 33 print(e)
 l 111 114
-116 33 print(e)
-l 115 118
-f 63 124 25 main
-127 36 main()
-f 128 132 1 <module>
+f 63 120 25 main
+123 36 main()
+f 124 128 1 <module>

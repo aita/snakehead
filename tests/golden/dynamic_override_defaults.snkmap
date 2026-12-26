@@ -14,27 +14,30 @@ g 147
 148 21 class D(C):
 file dynamic_override_defaults.impl.cpp dynamic_override_defaults.py
 26 7 def label(self):
-28 8 return "A"
-32 12 def label(self, end="."):
-34 13 return "B" + end
-38 17 def label(self, end="!"):
-40 18 return "C" + end
-44 22 def label(self, end="?", *more):
-49 23 return "D" + end
-f 45 50 22 label
-53 26 def show(s):
-59 27 print(s.label())
-f 54 62 26 show
-65 30 def of_a(s: A):
-71 31 print(s.label())
-f 66 74 30 of_a
-77 34 def of_b(s: B):
-85 35 print(s.label(), s.label("-"), s.label(end="+"))
-f 78 93 34 of_b
-96 38 for o in (B(), C(), D()):
-113 39 show(o)
-116 40 of_a(o)
-119 41 of_b(o)
-124 42 print([x.label() for x in [A(), B(), C(), D()]])
-f 97 134 1 <module>
-138 38 for o in (B(), C(), D()):
+30 8 return "A"
+f 27 31 7 label
+34 12 def label(self, end="."):
+38 13 return "B" + end
+f 35 39 12 label
+42 17 def label(self, end="!"):
+47 18 return "C" + end
+f 43 50 17 label
+53 22 def label(self, end="?", *more):
+59 23 return "D" + end
+f 54 62 22 label
+65 26 def show(s):
+71 27 print(s.label())
+f 66 74 26 show
+77 30 def of_a(s: A):
+83 31 print(s.label())
+f 78 86 30 of_a
+89 34 def of_b(s: B):
+97 35 print(s.label(), s.label("-"), s.label(end="+"))
+f 90 105 34 of_b
+108 38 for o in (B(), C(), D()):
+125 39 show(o)
+128 40 of_a(o)
+131 41 of_b(o)
+136 42 print([x.label() for x in [A(), B(), C(), D()]])
+f 109 146 1 <module>
+150 38 for o in (B(), C(), D()):

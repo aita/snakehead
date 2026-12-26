@@ -127,6 +127,8 @@ JOBS = [
         py("tests/dynamic_random_test.py", "--seeds", "0:300"),
         py("tests/typed_loops_random_test.py", "--seeds", "0:60"),
         py("tests/stored_methods_random_test.py", "--seeds", "0:100"),
+        py("tests/whose_random_test.py", "--seeds", "0:100"),
+        py("tests/class_proof_random_test.py", "--seeds", "0:200"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs"),
         py("tests/cpython_lib_test.py"),
@@ -216,6 +218,8 @@ JOBS = [
     # (the boards' collector, whole: `snakehead vm` has the incremental one by itself)
     Job("vm-corpus-mini", FULL, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
     Job("vm-corpus-no-opt", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
+    # the tests' programs without their hints: every one on the VM, and some compiled, others in each run
+    Job("hints-out", FULL, LLVM, [py("tests/hints_out_test.py", "--native", "60")]),
     Job("vm-asan", FULL, LLVM, [py("tests/vm_test.py", "--sanitize", "address", "--gc", "mini")]),
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),

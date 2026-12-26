@@ -103,14 +103,13 @@ SNK_SMALL void Sheets::_read(Any data)
     static constinit const py::dyn::Site site_width_1{"width"};
     // L32: self.names.append(data)
     SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 1, "names"), 32);
-            SNK_ROOTS(this, data, (Any) snk_u);
+            SNK_ROOTS(this, data, (Int) tmp_1);
     py::dyn::callmethod(site_append_1,
             py::get_field(this, &Sheets::names, &Sheets::fields_set_, 1, "names"), {data});
             SNK_CHECK_GC(32);
     // L33: self.width = len(data)
-    Int tmp_1 = py::dyn::len(data);  SNK_DROP(data); SNK_CHECK(33);
-    Any snk_u = py::box(tmp_1);  SNK_KEEP(snk_u); SNK_GC();
-    py::dyn::setattr(site_width_1, py::box(this), snk_u);  SNK_DROP(snk_u); SNK_CHECK_GC(33);
+    Int tmp_1 = py::dyn::len(data);  SNK_KEEP(tmp_1); SNK_DROP(data); SNK_CHECK(33);
+    py::dyn::setattr(site_width_1, py::box(this), py::box(tmp_1));  SNK_CHECK_GC(33);
 }
 
 // L35: def get(self, k):
@@ -394,7 +393,7 @@ void snk_h_top()
                     (Any) result_1, (C*) c_1, (Any) held127, (C*) c_2, (C*) c_3, (Any) tmp_4,
                     (str) tmp_5, (A*) a_1, (Any) held153, (A*) a_2, (str) tmp_6);
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    dyn_init_calls_method::snk_u_Zudyncls_RegZd_all = py::stored_global<Any>(Any());  SNK_GC();
+    dyn_init_calls_method::snk_u_Zudyncls_RegZd_all = py::stored_global<Any>(py::dyn::unbound());
 
     // L41: w = Store("main")
     Store* store_1 = py::init_rooted(py::make<Store>(), "main");

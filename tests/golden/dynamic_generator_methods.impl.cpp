@@ -127,7 +127,7 @@ void loop::snk_h_release()
     hprev_1 = nullptr;
 }
 
-cleanup::cleanup(Any name) : name(name) {}
+cleanup::cleanup(str name) : name(name) {}
 
 // L17: try (finally): the body, to its next yield (false when it ends)
 bool cleanup::body_1(Any& out)
@@ -233,7 +233,7 @@ bool outer::body_1(Any& out)
     switch (tstate_1) {
     case 0:
         // L25: yield from cleanup("inner")
-        inner_1 = py::make<dynamic_generator_methods::cleanup>(py::box(str("inner")));
+        inner_1 = py::make<dynamic_generator_methods::cleanup>("inner");
     case 1:;
         inner_1->sent = sent;
         sent = py::none_value<decltype(sent)>();
@@ -448,32 +448,7 @@ bool catches::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L38: try:
-        //          x = yield 1
-        //      except ValueError as e:
-        //          got = yield str(e)
-        //          print("got", got)
-        //          return "returned"
-        tmp_1 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 38);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        x = tmp_1;
-        // L38: try:
-        //          x = yield 1
-        //      except ValueError as e:
-        //          got = yield str(e)
-        //          print("got", got)
-        //          return "returned"
-        tmp_2 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 38);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        got = tmp_2;
+        x = py::dyn::unbound();
         // L38: try:
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -486,13 +461,13 @@ bool catches::snk_h_step(Any& out)
             e = py::take_raised<ValueError>();  SNK_GC();
             py::generator_handle(this, e, hprev_1);  SNK_GC();
             // L41: got = yield str(e)
-            tmp_3 = py::exception_str(e);  SNK_GC();
+            tmp_1 = py::exception_str(e);  SNK_GC();
             if (py::raised()) {
                 py::tb_here(&fn_, 41);  SNK_GC();
                 state = -1;
                 return py::raised_out(this);
             }
-            out = py::box(tmp_3);  SNK_KEEP(out); SNK_GC();
+            out = py::box(tmp_1);  SNK_KEEP(out); SNK_GC();
             state = 2;
             return true;
         case 2:;
@@ -784,60 +759,67 @@ void main()
     static constinit const py::dyn::Site site_throw_2{"throw"};
     static constinit const py::dyn::Site site_throw_3{"throw"};
     static constinit const py::dyn::Site site_throw_4{"throw"};
+    static constinit const py::dyn::Site site_throw_5{"throw"};
+    static constinit const py::dyn::Site site_throw_6{"throw"};
+    static constinit const py::dyn::Site site_throw_7{"throw"};
+    static constinit const py::dyn::Site site_throw_8{"throw"};
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_close_2{"close"};
     static constinit const py::dyn::Site site_close_3{"close"};
-    static constinit const py::dyn::Site site_throw_5{"throw"};
-    static constinit const py::dyn::Site site_close_4{"close"};
-    static constinit const py::dyn::Site site_throw_6{"throw"};
-    static constinit const py::dyn::Site site_send_1{"send"};
-    static constinit const py::dyn::Site site_throw_7{"throw"};
-    static constinit const py::dyn::Site site_throw_8{"throw"};
     static constinit const py::dyn::Site site_throw_9{"throw"};
+    static constinit const py::dyn::Site site_throw_10{"throw"};
+    static constinit const py::dyn::Site site_close_4{"close"};
+    static constinit const py::dyn::Site site_throw_11{"throw"};
+    static constinit const py::dyn::Site site_throw_12{"throw"};
+    static constinit const py::dyn::Site site_send_1{"send"};
+    static constinit const py::dyn::Site site_throw_13{"throw"};
+    static constinit const py::dyn::Site site_throw_14{"throw"};
+    static constinit const py::dyn::Site site_throw_15{"throw"};
+    static constinit const py::dyn::Site site_throw_16{"throw"};
+    static constinit const py::dyn::Site site_throw_17{"throw"};
     static constinit const py::dyn::Site site_close_5{"close"};
-    Any c = py::dyn::unbound();  SNK_CHECK(55);
-    Any o = py::dyn::unbound();  SNK_CHECK(55);
-    Any k = py::dyn::unbound();  SNK_CHECK(55);
-    Any n = py::dyn::unbound();  SNK_CHECK(55);
+    Any c = py::dyn::unbound();
+    Any o = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any n = py::dyn::unbound();
     Iterator<Int>* g = py::make<dynamic_generator_methods::loop>();
-            SNK_ROOTS(c, o, k, n, g, (Int) held56, (Any) snk_u, (Any) snk_u_1, (Any) held56_2,
-                    (Int) held56_3, (Any) snk_u_2, (Any) snk_u_3, (Any) held56_4, (Any) snk_u_4,
-                    (Any) snk_u_5, (Any) held56_5, (Any) snk_u_6, (Any) snk_u_7, (str) print_arg0,
-                    (BaseException*) print_arg1, (list<Int>) comp, (Int) elt,
+            SNK_ROOTS(c, o, k, n, g, (Int) held56, (Any) tmp_1, (Any) held56_2, (Int) held56_3,
+                    (Any) tmp_2, (Any) held56_4, (Any) tmp_3, (Any) held56_5, (Any) tmp_4,
+                    (str) print_arg0, (BaseException*) print_arg1, (list<Int>) comp, (Int) elt,
                     (Iterator<Int>*) generator_1, (list<Int>) print_arg2, (str) print_text1,
-                    (Any) tmp_1, (BaseException*) print_arg1_2, (str) print_text1_2,
-                    (Iterator<Int>*) a, (str) tmp_2, (Any) tmp_3, (Any) print_arg1_3,
-                    (Iterator<Int>*) h, (Any) snk_u_8, (Any) snk_u_9, (str) tmp_4, (str) tmp_5,
-                    (py::shadow::ErasedWide) held, (Any) bad, (Iterator<Int>*) l,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_106_11, (Any) tmp_7,
-                    (Iterator<Any>*) result_1, (Any) genexpr_106_11, (Any) expr, (Any) tmp_8,
-                    (Any) tmp_9);
+                    (Any) tmp_5, (Any) tmp_6, (BaseException*) print_arg1_2, (str) print_text1_2,
+                    (Iterator<Int>*) a, (str) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+                    (Any) print_arg1_3, (Iterator<Int>*) h, (Any) tmp_11, (str) tmp_12,
+                    (str) tmp_13, (py::shadow::ErasedWide) held, (Any) bad, (Iterator<Int>*) l,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_106_11, (Any) tmp_15,
+                    (Iterator<Any>*) result_1, (Any) genexpr_106_11, (Any) expr, (Any) tmp_16,
+                    (Any) tmp_17);
     // L56: print(next(g), g.throw(ValueError("a", 1)), next(g), g.throw(KeyError("k")),
     //         g.throw(TypeError))
     Int held56 = py::next_or_stop(g);  SNK_KEEP(held56); SNK_CHECK_GC(56);
-    Any snk_u = py::dyn::from_iterator(g);  SNK_KEEP(snk_u); SNK_GC();
-    Any snk_u_1 = py::box(py::exception_with<ValueError>(py::box(str("a")), py::box(Int(1))));
-            SNK_KEEP(snk_u_1); SNK_GC();
-    Any held56_2 = py::dyn::callmethod(site_throw_1, snk_u, {snk_u_1});
-            SNK_KEEP(held56_2); SNK_CHECK(56);
+    Any tmp_1 = py::dyn::method_there(site_throw_1, py::dyn::from_iterator(g));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+    Any held56_2 = py::dyn::callmethod(site_throw_2, tmp_1,
+            {py::box(py::exception_with<ValueError>(py::box(str("a")), py::box(Int(1))))});
+            SNK_KEEP(held56_2); SNK_CHECK_GC(56);
     Int held56_3 = py::next_or_stop(g);  SNK_KEEP(held56_3); SNK_CHECK_GC(56);
-    Any snk_u_2 = py::dyn::from_iterator(g);  SNK_KEEP(snk_u_2); SNK_GC();
-    Any snk_u_3 = py::box(py::exception_with<KeyError>(py::box(str("k"))));
-            SNK_KEEP(snk_u_3); SNK_GC();
-    Any held56_4 = py::dyn::callmethod(site_throw_2, snk_u_2, {snk_u_3});
-            SNK_KEEP(held56_4); SNK_CHECK(56);
-    Any snk_u_4 = py::dyn::from_iterator(g);  SNK_KEEP(snk_u_4); SNK_GC();
-    Any snk_u_5 = py::box(py::exception_with<TypeError>());  SNK_KEEP(snk_u_5); SNK_GC();
-    Any held56_5 = py::dyn::callmethod(site_throw_3, snk_u_4, {snk_u_5});
-            SNK_KEEP(held56_5); SNK_CHECK(56);
+    Any tmp_2 = py::dyn::method_there(site_throw_3, py::dyn::from_iterator(g));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
+    Any held56_4 = py::dyn::callmethod(site_throw_4, tmp_2,
+            {py::box(py::exception_with<KeyError>(py::box(str("k"))))});
+            SNK_KEEP(held56_4); SNK_CHECK_GC(56);
+    Any tmp_3 = py::dyn::method_there(site_throw_5, py::dyn::from_iterator(g));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(56);
+    Any held56_5 = py::dyn::callmethod(site_throw_6, tmp_3,
+            {py::box(py::exception_with<TypeError>())});  SNK_KEEP(held56_5); SNK_CHECK_GC(56);
     py::print_in_turn(held56, held56_2, held56_3, held56_4, held56_5);  SNK_CHECK_GC(56);
     SNK_TRY {
         // L58: g.throw(OSError("x"))
-        Any snk_u_6 = py::dyn::from_iterator(g);  SNK_KEEP(snk_u_6); SNK_GC();
-        Any snk_u_7 = py::box(py::exception_with<OSError>(py::box(str("x"))));
-                SNK_KEEP(snk_u_7); SNK_GC();
-        py::dyn::callmethod(site_throw_4, snk_u_6, {snk_u_7});
-                SNK_DROP(snk_u_6, snk_u_7); SNK_CHECK(58);
+        Any tmp_4 = py::dyn::method_there(site_throw_7, py::dyn::from_iterator(g));
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(58);
+        py::dyn::callmethod(site_throw_8, tmp_4,
+                {py::box(py::exception_with<OSError>(py::box(str("x"))))});
+                SNK_DROP(tmp_4); SNK_CHECK_GC(58);
     } SNK_EXCEPT(OSError, e) {
         // L60: print(repr(e), e.__context__, list(g))
         str print_arg0 = py::exception_repr(e);  SNK_KEEP(print_arg0); SNK_CHECK_GC(60);
@@ -856,16 +838,15 @@ void main()
                 SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(60);
         py::print(print_text1, print_arg2);  SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(60);
     } SNK_END_TRY
-    c =
-            py::dyn::from_generator(py::make<dynamic_generator_methods::cleanup>(
-            py::box(str("closed"))));  SNK_KEEP(c); SNK_GC();
+    c = py::dyn::from_generator(py::make<dynamic_generator_methods::cleanup>("closed"));
+            SNK_KEEP(c); SNK_GC();
     py::dyn::run(py::dyn::Op(42), "", {c});  SNK_CHECK_GC(62);
     py::dyn::callmethod(site_close_1, c, {});  SNK_CHECK(63);
     py::dyn::callmethod(site_close_2, c, {});  SNK_CHECK(64);
     // L65: print(list(c))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {c});  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
-    py::print(tmp_1);  SNK_CHECK_GC(65);
-    py::close_by_hand(py::make<dynamic_generator_methods::cleanup>(py::box(str("not started"))));
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list", {c});  SNK_KEEP(tmp_5); SNK_CHECK_GC(65);
+    py::print(tmp_5);  SNK_CHECK_GC(65);
+    py::close_by_hand(py::make<dynamic_generator_methods::cleanup>("not started"));
             SNK_CHECK_GC(66);
     o = py::dyn::from_generator(py::make<dynamic_generator_methods::outer>());
             SNK_KEEP(o); SNK_GC();
@@ -875,8 +856,11 @@ void main()
             SNK_KEEP(o); SNK_GC();
     py::dyn::run(py::dyn::Op(42), "", {o});  SNK_CHECK_GC(71);
     SNK_TRY {
-        py::dyn::callmethod(site_throw_5, o,
-                {py::box(py::exception_with<ValueError>(py::box(str("q"))))});  SNK_CHECK_GC(73);
+        // L73: o.throw(ValueError("q"))
+        Any tmp_6 = py::dyn::method_there(site_throw_9, o);  SNK_KEEP(tmp_6); SNK_CHECK(73);
+        py::dyn::callmethod(site_throw_10, tmp_6,
+                {py::box(py::exception_with<ValueError>(py::box(str("q"))))});
+                SNK_DROP(tmp_6); SNK_CHECK_GC(73);
     } SNK_EXCEPT(ValueError, e) {
         // L75: print(e, e.__context__)
         BaseException* print_arg1_2 = py::exception_context(e);  SNK_KEEP(print_arg1_2); SNK_GC();
@@ -891,17 +875,18 @@ void main()
         py::dyn::callmethod(site_close_4, py::dyn::from_iterator(a), {});  SNK_CHECK_GC(79);
     } SNK_EXCEPT(RuntimeError, e) {
         // L81: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(81);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(81);
+        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(81);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(81);
     } SNK_END_TRY
     k = py::dyn::from_generator(py::make<dynamic_generator_methods::catches>());
             SNK_KEEP(k); SNK_GC();
     py::dyn::run(py::dyn::Op(42), "", {k});  SNK_CHECK_GC(83);
     // L84: print(k.throw(ValueError("caught")))
-    Any tmp_3 = py::dyn::callmethod(site_throw_6, k,
+    Any tmp_8 = py::dyn::method_there(site_throw_11, k);  SNK_KEEP(tmp_8); SNK_CHECK(84);
+    Any tmp_9 = py::dyn::callmethod(site_throw_12, tmp_8,
             {py::box(py::exception_with<ValueError>(py::box(str("caught"))))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(84);
-    py::print(tmp_3);  SNK_CHECK_GC(84);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(84);
+    py::print(tmp_9);  SNK_CHECK_GC(84);
     SNK_TRY {
         py::dyn::callmethod(site_send_1, k, {py::box(str("sent"))});  SNK_CHECK_GC(86);
     } SNK_EXCEPT(StopIteration, e) {
@@ -910,9 +895,11 @@ void main()
     n = py::dyn::from_generator(py::make<dynamic_generator_methods::catches>());
             SNK_KEEP(n); SNK_GC();
     SNK_TRY {
-        py::dyn::callmethod(site_throw_7, n,
+        // L91: n.throw(ValueError("before the start"))
+        Any tmp_10 = py::dyn::method_there(site_throw_13, n);  SNK_KEEP(tmp_10); SNK_CHECK(91);
+        py::dyn::callmethod(site_throw_14, tmp_10,
                 {py::box(py::exception_with<ValueError>(py::box(str("before the start"))))});
-                SNK_CHECK_GC(91);
+                SNK_DROP(tmp_10); SNK_CHECK_GC(91);
     } SNK_EXCEPT(ValueError, e) {
         // L93: print(e, list(n))
         Any print_arg1_3 = py::dyn::run(py::dyn::Op(49), "list", {n});
@@ -924,17 +911,17 @@ void main()
     py::next_or_stop(h);  SNK_CHECK_GC(95);
     SNK_TRY {
         // L97: h.throw(IndexError("i"))
-        Any snk_u_8 = py::dyn::from_iterator(h);  SNK_KEEP(snk_u_8); SNK_GC();
-        Any snk_u_9 = py::box(py::exception_with<IndexError>(py::box(str("i"))));
-                SNK_KEEP(snk_u_9); SNK_GC();
-        py::dyn::callmethod(site_throw_8, snk_u_8, {snk_u_9});
-                SNK_DROP(snk_u_8, snk_u_9); SNK_CHECK(97);
+        Any tmp_11 = py::dyn::method_there(site_throw_15, py::dyn::from_iterator(h));
+                SNK_KEEP(tmp_11); SNK_CHECK_GC(97);
+        py::dyn::callmethod(site_throw_16, tmp_11,
+                {py::box(py::exception_with<IndexError>(py::box(str("i"))))});
+                SNK_DROP(tmp_11); SNK_CHECK_GC(97);
     } SNK_EXCEPT(IndexError, e) {
         // L99: print(repr(e), repr(e.__context__))
-        str tmp_4 = py::exception_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(99);
-        str tmp_5 = py::exception_repr_or_none(py::exception_context(e));
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(99);
-        py::print(tmp_4, tmp_5);  SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(99);
+        str tmp_12 = py::exception_repr(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(99);
+        str tmp_13 = py::exception_repr_or_none(py::exception_context(e));
+                SNK_KEEP(tmp_13); SNK_CHECK_GC(99);
+        py::print(tmp_12, tmp_13);  SNK_DROP(tmp_12, tmp_13); SNK_CHECK_GC(99);
     } SNK_END_TRY
     {
         auto&& held = list<Any>{py::box(Int(3)), py::box(str("x"))};  SNK_KEEP(held); SNK_GC();
@@ -944,35 +931,34 @@ void main()
                 // L102: next(l := loop())
                 l = py::make<dynamic_generator_methods::loop>();  SNK_KEEP(l);
                 py::next_or_stop(l);  SNK_CHECK(102);
-                py::dyn::callmethod(site_throw_9, py::dyn::from_iterator(l), {bad});
+                py::dyn::callmethod(site_throw_17, py::dyn::from_iterator(l), {bad});
                         SNK_DROP(l); SNK_CHECK(103);
             } SNK_EXCEPT(TypeError, e) {
                 // L105: print(e)
-                str tmp_6 = py::exception_str(e);  SNK_CHECK(105);
-                py::print(tmp_6);  SNK_CHECK(105);
+                str tmp_14 = py::exception_str(e);  SNK_CHECK(105);
+                py::print(tmp_14);  SNK_CHECK(105);
             } SNK_END_TRY
         }
     }
     // L106: expr = (x * 2 for x in [1, 2, 3])
     fn<Iterator<Any>*(Any)> _genexpr_106_11 = _genexpr_106_11_closure_0{};
             SNK_KEEP(_genexpr_106_11);
-    Any tmp_7 = py::dyn::iterator_of(
+    Any tmp_15 = py::dyn::iterator_of(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(106);
-    Iterator<Any>* result_1 = _genexpr_106_11(tmp_7);  SNK_KEEP(result_1); SNK_CHECK_GC(106);
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(106);
+    Iterator<Any>* result_1 = _genexpr_106_11(tmp_15);  SNK_KEEP(result_1); SNK_CHECK_GC(106);
     Any genexpr_106_11 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_106_11); SNK_GC();
     Any expr = genexpr_106_11;  SNK_KEEP(expr);
     // L107: print(next(expr))
-    Any tmp_8 = py::dyn::run(py::dyn::Op(42), "", {expr});  SNK_KEEP(tmp_8); SNK_CHECK_GC(107);
-    py::print(tmp_8);  SNK_CHECK_GC(107);
+    Any tmp_16 = py::dyn::run(py::dyn::Op(42), "", {expr});  SNK_KEEP(tmp_16); SNK_CHECK_GC(107);
+    py::print(tmp_16);  SNK_CHECK_GC(107);
     py::dyn::callmethod(site_close_5, expr, {});  SNK_CHECK(108);
     // L109: print(list(expr))
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "list", {expr});
-            SNK_KEEP(tmp_9); SNK_DROP(_genexpr_106_11, a, c, expr, g, genexpr_106_11, h, k);
-            SNK_DROP(n, o, result_1, held56_2, held56_4, held56_5, snk_u, snk_u_1);
-            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, snk_u_5, tmp_1, tmp_3, tmp_7, tmp_8);
-            SNK_CHECK_GC(109);
-    py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(109);
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list", {expr});
+            SNK_KEEP(tmp_17); SNK_DROP(_genexpr_106_11, a, c, expr, g, genexpr_106_11, h, k);
+            SNK_DROP(n, o, result_1, held56_2, held56_4, held56_5, tmp_1, tmp_15);
+            SNK_DROP(tmp_16, tmp_2, tmp_3, tmp_5, tmp_8, tmp_9); SNK_CHECK_GC(109);
+    py::print(tmp_17);  SNK_DROP(tmp_17); SNK_CHECK_GC(109);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -1038,11 +1024,9 @@ void catches::trace_fields(py::Tracer& t) const
 {
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->x);
-    py::trace(t, this->got);
     py::trace(t, this->e);
+    py::trace(t, this->got);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
     py::trace(t, this->hprev_1);

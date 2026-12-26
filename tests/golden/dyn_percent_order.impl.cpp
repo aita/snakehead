@@ -90,22 +90,23 @@ void f(Any x, Any y)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) _str_1, (Int) tmp_1, (str) tmp_2, (str) value_1, (Any) tmp_3, (Any) tmp_4,
-            (str) _str_2, (str) value_2, (str) _str_3, (str) tmp_5, (str) value_3, (str) _str_4,
-            (str) tmp_6, (str) _str_5, (str) tmp_7, (str) value_4, (Any) tmp_8, (Any) tmp_9,
-            (str) _str_6, (str) _str_7, (str) tmp_10, (str) value_5, (str) _str_8, (str) _str_9,
-            (str) _str_10, (Any) tmp_11, (Any) held40, (Int) held40_2, (Any) tmp_12, (str) tmp_13,
-            (str) value_6, (str) held43, (Any) held43_2, (Int) held43_3, (str) tmp_14,
-            (str) value_7, (Any) x, (Any) tmp_15);
 
-    dyn_percent_order::t = py::stored_global<Any>(Any());  SNK_GC();
+    dyn_percent_order::t = py::stored_global<Any>(py::dyn::unbound());
     dyn_percent_order::g = 65;
     dyn_percent_order::shown = 0;
 
     dyn_percent_order::a = py::stored_global<A*>(py::init(py::make<A>(), 0));
     dyn_percent_order::b = py::stored_global<A*>(py::init(py::make<A>(), 1));
+            SNK_ROOTS((str) _str_1, (Int) tmp_1, (str) tmp_2, (str) value_1, (Any) tmp_3,
+                    (Any) tmp_4, (str) _str_2, (str) value_2, (str) _str_3, (str) tmp_5,
+                    (str) value_3, (str) _str_4, (str) tmp_6, (str) _str_5, (str) tmp_7,
+                    (str) value_4, (Any) tmp_8, (Any) tmp_9, (str) _str_6, (str) _str_7,
+                    (str) tmp_10, (str) value_5, (str) _str_8, (str) _str_9, (str) _str_10,
+                    (Any) tmp_11, (Any) held40, (Int) held40_2, (Any) tmp_12, (str) tmp_13,
+                    (str) value_6, (str) held43, (Any) held43_2, (Int) held43_3, (str) tmp_14,
+                    (str) value_7, (Any) x, (Any) tmp_15);
     // L28: print("%s %s %s" % (a, g, [b]))
-    str _str_1 = dyn_percent_order::a->str_();  SNK_KEEP(_str_1); SNK_CHECK(28);
+    str _str_1 = dyn_percent_order::a->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(28);
     Int tmp_1 = py::int_text(dyn_percent_order::g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     str tmp_2 =
             py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",

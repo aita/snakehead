@@ -20,8 +20,6 @@ namespace snk::dynamic_return_print {
 namespace py = snakehead;
 using py::Any, py::Int, py::list, py::str;
 
-constexpr const char* snk_file_ = "dynamic_return_print.py";
-
 // L6: def __setitem__(self, k, v):
 SNK_SMALL void S::snk_u_ZuZusetitem_Zu(Any k, Any v)
 {
@@ -77,36 +75,6 @@ Any f(Any k)
     return part_none;
 }
 
-// L19: def g(k):
-Any g(Any k)
-{
-    SNK_DEF("g", 19, Any);
-    SNK_ROOTS(k, (py::stack<T>) t_obj, (py::stack<T>) t_obj_1, (T*) print_arg2, (Any) part_none,
-            (Any) x, (T*) print_arg2_2, (Any) part_none_2, (Any) part_none_3, (Any) tmp_2);
-
-    py::stack<T> t_obj;  SNK_KEEP(t_obj);
-    py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
-    // L20: x = print("g", k, T())
-    T* print_arg2 = t_obj.make();  SNK_KEEP(print_arg2); SNK_GC();
-    py::print_in_turn("g", k, py::text_of(print_arg2));  SNK_DROP(print_arg2); SNK_CHECK_GC(20);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
-    Any x = part_none;  SNK_KEEP(x); SNK_DROP(part_none);
-    // L21: if k: return print("g", k, T())
-    bool tmp_1 = py::dyn::truth(k);  SNK_CHECK(21);
-    if (tmp_1) {
-        T* print_arg2_2 = t_obj_1.make();  SNK_KEEP(print_arg2_2); SNK_GC();
-        py::print_in_turn("g", k, py::text_of(print_arg2_2));
-                SNK_DROP(print_arg2_2); SNK_CHECK_GC(21);
-        Any part_none_2 = Any();  SNK_KEEP(part_none_2); SNK_GC();
-        return part_none_2;
-    }
-    // L22: return x, [print(k, k)], x is None
-    py::print(k, k);  SNK_DROP(k); SNK_CHECK_GC(22);
-    Any part_none_3 = Any();  SNK_KEEP(part_none_3); SNK_GC();
-    Any tmp_2 = py::box(list<Any>{part_none_3});  SNK_KEEP(tmp_2); SNK_DROP(part_none_3); SNK_GC();
-    return py::box(std::tuple<Any, Any, Any>{x, tmp_2, py::box(x.is_none())});
-}
-
 // dynamic_return_print.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -114,11 +82,11 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_say_1{"say"};
     static constinit const py::dyn::Site site_setitem_1{"__setitem__"};
+    dynamic_return_print::s = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_return_print::k = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_k_26_0_item_1, (Any) _dyn_k_26_0_1,
-                    (Any) held29, (Any) held29_2, (Any) held29_3, (Any) held30, (Any) held30_2,
-                    (Any) held30_3);
-    dynamic_return_print::s = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_return_print::k = py::stored_global<Any>(Any());  SNK_GC();
+                    (Any) k_1, (Any) k_2, (Any) k_3, (Any) k_4, (Any) held29, (Any) held29_2,
+                    (Any) held29_3, (Any) held30, (Any) held30_2, (Any) held30_3);
 
     dynamic_return_print::s = py::stored_global<Any>(py::box(py::make<S>()));  SNK_GC();
     {
@@ -131,29 +99,35 @@ void snk_h_top()
             // L26: k
             Any _dyn_k_26_0_1 = dynamic_return_print::_dyn_k_26_0;  SNK_KEEP(_dyn_k_26_0_1);
             dynamic_return_print::k = py::stored_global<Any>(_dyn_k_26_0_1);
-            py::dyn::setitem(dynamic_return_print::s, dynamic_return_print::k,
-                    dynamic_return_print::k);  SNK_CHECK(27);
-            py::dyn::run(py::dyn::Op(46), "", {dynamic_return_print::s, dynamic_return_print::k});
-                    SNK_DROP(_dyn_k_26_0_1); SNK_CHECK(28);
+            dynamic_return_print::snk_h_set_k = true;
+            // L27: s[k] = k
+            Any k_1 = dynamic_return_print::k;  SNK_KEEP(k_1);
+            Any k_2 = dynamic_return_print::k;  SNK_KEEP(k_2);
+            py::dyn::setitem(dynamic_return_print::s, k_2, k_1);  SNK_CHECK(27);
+            // L28: del s[k]
+            Any k_3 = dynamic_return_print::k;  SNK_KEEP(k_3);
+            py::dyn::run(py::dyn::Op(46), "", {dynamic_return_print::s, k_3});
+                    SNK_DROP(_dyn_k_26_0_1, k_1, k_2, k_3); SNK_CHECK(28);
             // L29: print(s.say(k), f(k), s.__setitem__(k, k))
+            Any k_4 = dynamic_return_print::k;  SNK_KEEP(k_4);
             Any held29 = py::dyn::is_exactly_plainly<S>(dynamic_return_print::s)
-                    ? py::dyn::as_a<S>(dynamic_return_print::s)->say(dynamic_return_print::k)
-                    : py::dyn::callmethod(site_say_1, dynamic_return_print::s,
-                    {dynamic_return_print::k});  SNK_KEEP(held29); SNK_CHECK(29);
-            Any held29_2 = dynamic_return_print::f(dynamic_return_print::k);
-                    SNK_KEEP(held29_2); SNK_CHECK(29);
-            Any held29_3 = py::dyn::callmethod(site_setitem_1, dynamic_return_print::s,
-                    {dynamic_return_print::k, dynamic_return_print::k});
+                    ? py::dyn::as_a<S>(dynamic_return_print::s)->say(k_4)
+                    : py::dyn::callmethod(site_say_1, dynamic_return_print::s, {k_4});
+                    SNK_KEEP(held29); SNK_DROP(k_4); SNK_CHECK(29);
+            Any k_5 = dynamic_return_print::k;
+            Any held29_2 = dynamic_return_print::f(k_5);  SNK_KEEP(held29_2); SNK_CHECK(29);
+            Any k_6 = dynamic_return_print::k;
+            Any k_7 = dynamic_return_print::k;
+            Any held29_3 = py::dyn::callmethod(site_setitem_1, dynamic_return_print::s, {k_6, k_7});
                     SNK_KEEP(held29_3); SNK_CHECK(29);
             py::print_in_turn(held29, held29_2, held29_3);
                     SNK_DROP(held29, held29_2, held29_3); SNK_CHECK(29);
         }
     }
     // L30: print(g(1), g(T()), g(0))
-    Any held30 = dynamic_return_print::g(py::box(Int(1)));  SNK_KEEP(held30); SNK_CHECK_GC(30);
-    Any held30_2 = dynamic_return_print::g(py::box(py::make<T>()));
-            SNK_KEEP(held30_2); SNK_CHECK_GC(30);
-    Any held30_3 = dynamic_return_print::g(py::box(Int(0)));  SNK_KEEP(held30_3); SNK_CHECK_GC(30);
+    Any held30 = dynamic_return_print::g<Int>(1);  SNK_KEEP(held30); SNK_CHECK(30);
+    Any held30_2 = dynamic_return_print::g<T*>(py::make<T>());  SNK_KEEP(held30_2); SNK_CHECK(30);
+    Any held30_3 = dynamic_return_print::g<Int>(0);  SNK_KEEP(held30_3); SNK_CHECK(30);
     py::print_in_turn(held30, held30_2, held30_3);
             SNK_DROP(held30_2, held30_3, held30); SNK_CHECK_GC(30);
 }

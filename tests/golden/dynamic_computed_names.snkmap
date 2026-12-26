@@ -1,0 +1,50 @@
+snakehead-sourcemap 1
+file dynamic_computed_names.cppm dynamic_computed_names.py
+25 4 class P:
+45 13 class Q(P):
+g 100
+101 13 class Q(P):
+g 103
+104 13 class Q(P):
+g 106
+107 13 class Q(P):
+g 129
+130 13 class Q(P):
+file dynamic_computed_names.impl.cpp dynamic_computed_names.py
+23 6 def __init__(self, x):
+27 7 self.x = x
+28 8 self.items = [x]
+f 24 29 6 __init__
+32 9 def twice(self, n):
+37 10 return self.x * n
+f 33 39 9 twice
+42 11 def wide(self, a, b=2):
+46 12 return [a, b]
+f 43 47 11 wide
+50 14 def twice(self, n):
+52 15 return n
+56 16 def show(o, names):
+60 17 for n in names:
+62 18 print(n, getattr(o, n, None))
+f 57 66 16 show
+69 19 def call(o, n, *a):
+76 20 return getattr(o, n)(*a)
+f 70 83 19 call
+86 19 def call(o, n, *a):
+94 20 return getattr(o, n)(*a)
+f 87 100 19 call
+103 19 def call(o, n, *a):
+111 20 return getattr(o, n)(*a)
+f 104 117 19 call
+120 21 def fib(n):
+125 22 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 121 134 21 fib
+137 0 
+145 5 kind = "p"
+148 23 p = P(3)
+150 24 show(p, ["x", "items", "kind", "none"])
+154 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))
+168 26 getattr(p, "ite" + "ms").append("s")
+175 27 print(p.items, fib(10))
+f 138 178 1 <module>
+182 0 

@@ -301,6 +301,8 @@ module Hidden = struct
 
   let is_matched_alt name = String.starts_with ~prefix:(h "matched_alt_") name
 
+  let is_broke name = let p = h "broke" in String.length name > String.length p && String.starts_with ~prefix:p name && (match name.[String.length p] with '0' .. '9' -> true | _ -> false)
+
   let is_matched name = String.starts_with ~prefix:(h "matched_") name
 
   (* a comprehension's own variable [name] in C++: one per comprehension. A program's name is

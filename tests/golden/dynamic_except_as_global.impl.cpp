@@ -47,10 +47,9 @@ void show()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) e_1, (str) tmp_1, (Any) e_2, (str) tmp_2, (Any) e_3);
 
-    dynamic_except_as_global::e = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_except_as_global::snk_h_set_e = true;
+    dynamic_except_as_global::e = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((Any) e_1, (str) tmp_1, (Any) e_2, (str) tmp_2, (Any) e_3);
 
     dynamic_except_as_global::e = py::stored_global<Any>(Any());  SNK_GC();
 

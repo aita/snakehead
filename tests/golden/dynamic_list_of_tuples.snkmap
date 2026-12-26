@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dynamic_list_of_tuples.cppm dynamic_list_of_tuples.py
 27 59 class Q:
-g 117
-118 59 class Q:
-g 121
-122 59 class Q:
+g 118
+119 59 class Q:
+g 122
+123 59 class Q:
 file dynamic_list_of_tuples.impl.cpp dynamic_list_of_tuples.py
 26 60 def __init__(self, a):
 30 61 self.items = [(a, i) for i in range(2)]
@@ -61,15 +61,15 @@ f 211 282 52 typed
 f 286 361 79 annotated
 364 0 
 380 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
-404 68 print(r)
-408 69 q = Q(3)
-410 70 q.add("s")
-412 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-423 72 s = f(1, 2)
-425 73 s[0] = (0, 0)
-427 74 s.append(None)
-430 75 for x in s:
-437 76 print(x)
-443 85 print(annotated(2))
-f 365 445 1 <module>
-449 0 
+407 68 print(r)
+412 69 q = Q(3)
+414 70 q.add("s")
+416 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
+427 72 s = f(1, 2)
+429 73 s[0] = (0, 0)
+431 74 s.append(None)
+434 75 for x in s:
+441 76 print(x)
+447 85 print(annotated(2))
+f 365 449 1 <module>
+453 0 

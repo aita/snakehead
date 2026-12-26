@@ -608,6 +608,7 @@ let rec builtin_raises (b : builtin) =
     | AnyGet _ -> [ type_error; attribute_error ]
     (* dynamic code (docs/design/microcontroller.md, 9.8): an operation may run any method of
        the program and raise what CPython's operations raise; a conversion, a TypeError *)
+    | Dyn "builtin:unbound" -> []
     | Dyn _ ->
       let own = List.filter (fun (c : cls) -> c.chost = None && not c.cbuiltin && subclass c base_exc) (List.rev !all_classes) in
       union [ type_error; attribute_error; value_error; index_error; key_error; zero_division; overflow; stop_iteration;

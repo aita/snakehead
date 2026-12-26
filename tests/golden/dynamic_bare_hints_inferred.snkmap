@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file dynamic_bare_hints_inferred.cppm dynamic_bare_hints_inferred.py
+25 4 class Bag:
+file dynamic_bare_hints_inferred.impl.cpp dynamic_bare_hints_inferred.py
+23 6 def __init__(self, items: list) -> None:
+27 7 self.items = items
+28 8 self.seen: dict = {}
+f 24 29 6 __init__
+32 9 def total(xs: list) -> int:
+36 10 n = 0
+37 11 for x in xs:
+38 12 n += x
+40 13 return n
+f 33 41 9 total
+44 14 def double(xs: list) -> list:
+48 15 return [x * 2 for x in xs]
+f 45 53 14 double
+56 16 def count(words: list) -> dict:
+60 17 d: dict = {}
+61 18 for w in words:
+62 19 d[w] = d.get(w, 0) + 1
+64 20 return d
+f 57 65 16 count
+68 21 b = Bag([1, 2])
+77 22 b.seen["a"] = 1
+79 23 print(total([1, 2, 3]), double([1, 2]), count(["a", "b", "a"]), b.items, b.seen)
+f 69 87 1 <module>
+91 21 b = Bag([1, 2])

@@ -1,5 +1,5 @@
 [../../stdlib/_dyn_builtins.py]
-bind_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 158 runs a dynamic operation, which may do anything
+bind_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 161 runs a dynamic operation, which may do anything
 [dyn_none_values.py]
 B.bench: may raise NotImplementedError; noalloc
 B.verify: may raise NotImplementedError; noalloc
@@ -8,6 +8,6 @@ S.verify: noraise; may allocate: line 20 makes the text it prints, which allocat
 S.bench: noraise; noalloc
 T.go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 28 runs a dynamic operation, which may do anything
 show: noraise; may allocate: line 38 makes the text it prints, which allocates
-U.many: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 runs a dynamic operation, which may do anything
+U.many: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 calls S.verify, which makes the text it prints, which allocates (line 20)
 $init: may raise NotImplementedError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError; may allocate: line 34 calls B.loop, which runs a dynamic operation, which may do anything (line 13)
 $start: may raise NotImplementedError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError; may allocate: line 0 calls $init, which allocates a list (line 34)

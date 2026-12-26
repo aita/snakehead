@@ -18,16 +18,14 @@ import snakehead;
 namespace snk::flow_none_joins {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::none, py::str;
+using py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "flow_none_joins.py";
 
 // L8: def __init__(self, value):
 SNK_SMALL void Node::init_(Int value)
 {
-    SNK_DEF("__init__", 8, void);
-
-    this->value = py::stored<Any>(this, py::box(value));
+    this->value = py::stored<Int>(this, value);
     this->next = nullptr;
     this->owner = nullptr;
 }
@@ -38,10 +36,17 @@ Node* Node::last()
     SNK_DEF("last", 13, Node*);
 
     Node* node = this;
-    while (node->next != none) {  SNK_POLL(15);
+    // L15: while node.next is not None:
+    //          node = node.next
+    while (true) {
+        SNK_REQUIRE(py::not_none_attr_ok(node, "next"), 15);
+        if (!(py::not_none(node)->next != none))
+            break;  SNK_POLL(15);
         // L16: node = node.next
-        SNK_REQUIRE(py::not_none_ok(node->next, "field 'next' of 'Node'", "Node"), 16);
-        node = py::not_none(node->next);
+        SNK_REQUIRE(py::not_none_attr_ok(node, "next"), 16);
+        Node* value_1 = py::not_none(node)->next;
+        SNK_REQUIRE(py::not_none_ok(value_1, "field 'next' of 'Node'", "Node"), 16);
+        node = py::not_none(value_1);
     }
     return node;
 }
@@ -58,51 +63,39 @@ SNK_SMALL Node* Owner::add(Int value)
 {
     SNK_DEF("add", 25, Node*);
 
-    Node* node = py::init(py::make<Node>(), value);  SNK_CHECK(26);
-    node->owner = this;
+    Node* node = py::init(py::make<Node>(), value);
+    node->owner = this;  SNK_ROOTS(this, node, (Node*) last_1);
     if (this->first == none) {
         this->first = node;
     } else {
         // L31: self.first.last().next = node
         SNK_REQUIRE(py::not_none_attr_ok(this->first, "last"), 31);
-        Node* last_1 = py::not_none(this->first)->last();  SNK_CHECK(31);
-        last_1->next = node;
+        Node* last_1 = py::not_none(this->first)->last();  SNK_KEEP(last_1); SNK_CHECK(31);
+        SNK_REQUIRE(py::not_none_store_ok(last_1, "next"), 31);  SNK_GC();
+        py::not_none(last_1)->next = node;
     }
     return node;
 }
 
 // L34: def find(self, value):
-Any Owner::find(Any value)
+Node* Owner::find(Int value)
 {
-    SNK_DEF("find", 34, Any);
+    SNK_DEF("find", 34, Node*);
 
-    static constinit const py::dyn::Site site_value_1{"value"};
-    static constinit const py::dyn::Site site_next_1{"next"};
-    Any node = py::dyn::unbound();  SNK_CHECK(35);  SNK_ROOTS(this, value, node);
-    node = py::box(this->first);  SNK_KEEP(node); SNK_GC();
-    while (!node.is_none()) {  SNK_GC_POLL(36);
-        // L37: if node.value == value:
-        //          return node
-        Any tmp_1 = py::dyn::is_exactly<Node>(node) ? py::dyn::as_a<Node>(node)->value
-                : py::dyn::getattr(site_value_1, node);  SNK_CHECK(37);
-        bool tmp_2 = py::dyn::eq(tmp_1, value);  SNK_CHECK(37);
-        if (tmp_2) {
+    Node* node = this->first;
+    while (node != none) {  SNK_POLL(36);
+        if (node->value == value) {
             return node;
         }
-        node = py::dyn::is_exactly<Node>(node)
-                ? py::box(static_cast<Node*>(py::dyn::as_a<Node>(node)->next))
-                : py::dyn::getattr(site_next_1, node);  SNK_KEEP(node); SNK_CHECK(39);
+        node = node->next;
     }
-            SNK_DROP(node, value); SNK_GC();
-    return Any();
+    return nullptr;
 }
 
 // L46: def note(node):
 SNK_SMALL void note(Node* node)
 {
-    SNK_DEF("note", 46, void);
-
-    flow_none_joins::latest = py::stored_global<Any>(py::box(node));
+    flow_none_joins::latest = py::stored_global<Node*>(node);
 }
 
 // L51: def main():
@@ -110,77 +103,41 @@ void main()
 {
     SNK_DEF("main", 51, void);
 
-    static constinit const py::dyn::Site site_owner_1{"owner"};
-    static constinit const py::dyn::Site site_value_1{"value"};
-    static constinit const py::dyn::Site site_owner_2{"owner"};
-    static constinit const py::dyn::Site site_name_1{"name"};
-    static constinit const py::dyn::Site site_next_1{"next"};
-    static constinit const py::dyn::Site site_value_2{"value"};
-    static constinit const py::dyn::Site site_last_1{"last"};
-    static constinit const py::dyn::Site site_value_3{"value"};
     Owner* o = py::init(py::make<Owner>(), "o");
-            SNK_ROOTS(o, (Any) find_1, (py::shadow::ErasedWide) held, (Int) v, (Any) found,
-                    (Any) tmp_1, (Any) held58, (Any) tmp_2, (Any) held58_2, (Any) tmp_3,
-                    (Any) find_2, (Any) held61, (Any) tmp_4, (Any) held61_2);
     // L53: print(o.find(1) is None)
-    Any find_1 = o->find(py::box(Int(1)));  SNK_KEEP(find_1); SNK_CHECK_GC(53);
-    py::print(find_1.is_none());  SNK_DROP(find_1); SNK_GC();
+    Node* find_1 = o->find(1);  SNK_CHECK(53);
+            SNK_ROOTS(o, find_1, (py::shadow::ErasedWide) held, (Int) v, (Node*) found, (Int) snk_u,
+                    (Node*) find_2, (Int) snk_u_1, (Node*) last_1);
+    py::print(find_1 == none);  SNK_DROP(find_1); SNK_GC();
     {
         auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
         for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(54);
             // L55: note(o.add(v))
             Node* add_1 = o->add(v);  SNK_CHECK(55);
-            flow_none_joins::note(add_1);  SNK_CHECK(55);
+            flow_none_joins::note(add_1);
         }
     }
-    Any found = o->find(py::box(Int(1)));  SNK_KEEP(found); SNK_CHECK_GC(56);
-    // L57: if found is not None and found.owner is not None:
-    //          print(found.value, found.owner.name, found.next is not None)
-    if (!found.is_none()) {
-        Any tmp_1 = py::dyn::is_exactly<Node>(found)
-                ? py::box(static_cast<Owner*>(py::dyn::as_a<Node>(found)->owner))
-                : py::dyn::getattr(site_owner_1, found);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
-        if (!tmp_1.is_none()) {
-            // L58: print(found.value, found.owner.name, found.next is not None)
-            Any held58 = py::dyn::is_exactly<Node>(found) ? py::dyn::as_a<Node>(found)->value
-                    : py::dyn::getattr(site_value_1, found);  SNK_KEEP(held58); SNK_CHECK(58);
-            Any tmp_2 = py::dyn::is_exactly<Node>(found)
-                    ? py::box(static_cast<Owner*>(py::dyn::as_a<Node>(found)->owner))
-                    : py::dyn::getattr(site_owner_2, found);  SNK_KEEP(tmp_2); SNK_CHECK_GC(58);
-            Any held58_2 = py::dyn::is_exactly<Owner>(tmp_2)
-                    ? py::box(py::dyn::as_a<Owner>(tmp_2)->name)
-                    : py::dyn::getattr(site_name_1, tmp_2);
-                    SNK_KEEP(held58_2); SNK_DROP(tmp_2); SNK_CHECK_GC(58);
-            Any tmp_3 = py::dyn::is_exactly<Node>(found)
-                    ? py::box(static_cast<Node*>(py::dyn::as_a<Node>(found)->next))
-                    : py::dyn::getattr(site_next_1, found);  SNK_KEEP(tmp_3); SNK_CHECK_GC(58);
-            bool held58_3 = !tmp_3.is_none();  SNK_DROP(tmp_3); SNK_GC();
-            py::print_in_turn(held58, held58_2, held58_3);
-                    SNK_DROP(held58, held58_2); SNK_CHECK_GC(58);
-        }
-                SNK_DROP(tmp_1); SNK_GC();
+    Node* found = o->find(1);  SNK_KEEP(found); SNK_CHECK(56);
+    if (found != none && found->owner != none) {
+        // L58: print(found.value, found.owner.name, found.next is not None)
+        Int snk_u = found->value;  SNK_KEEP(snk_u);
+        SNK_REQUIRE(py::not_none_attr_ok(found->owner, "name"), 58);
+        py::print(snk_u, py::not_none(found->owner)->name, found->next != none);  SNK_CHECK_GC(58);
     }
-            SNK_DROP(found); SNK_GC();
+            SNK_DROP(found);
     // L59: print(o.find(7) is None, latest is not None)
-    Any find_2 = o->find(py::box(Int(7)));  SNK_KEEP(find_2); SNK_DROP(o); SNK_CHECK_GC(59);
-    bool snk_u = find_2.is_none();  SNK_DROP(find_2); SNK_GC();
-    py::print(snk_u, !flow_none_joins::latest.is_none());  SNK_GC();
-    if (!flow_none_joins::latest.is_none()) {
+    Node* find_2 = o->find(7);  SNK_KEEP(find_2); SNK_DROP(o); SNK_CHECK(59);
+    py::print(find_2 == none, flow_none_joins::latest != none);  SNK_DROP(find_2); SNK_GC();
+    if (flow_none_joins::latest != none) {
         // L61: print(latest.value, latest.last().value)
-        Any held61 = py::dyn::is_exactly<Node>(flow_none_joins::latest)
-                ? py::dyn::as_a<Node>(flow_none_joins::latest)->value
-                : py::dyn::getattr(site_value_2, flow_none_joins::latest);
-                SNK_KEEP(held61); SNK_CHECK(61);
-        Any tmp_4 = py::dyn::is_exactly_plainly<Node>(flow_none_joins::latest)
-                ? py::box(py::dyn::as_a<Node>(flow_none_joins::latest)->last())
-                : py::dyn::callmethod(site_last_1, flow_none_joins::latest, {});
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(61);
-        Any held61_2 = py::dyn::is_exactly<Node>(tmp_4) ? py::dyn::as_a<Node>(tmp_4)->value
-                : py::dyn::getattr(site_value_3, tmp_4);
-                SNK_KEEP(held61_2); SNK_DROP(tmp_4); SNK_CHECK(61);
-        py::print_in_turn(held61, held61_2);  SNK_DROP(held61, held61_2); SNK_CHECK_GC(61);
+        SNK_REQUIRE(py::not_none_attr_ok(flow_none_joins::latest, "value"), 61);
+        Int snk_u_1 = py::not_none(flow_none_joins::latest)->value;  SNK_KEEP(snk_u_1);
+        SNK_REQUIRE(py::not_none_attr_ok(flow_none_joins::latest, "last"), 61);
+        Node* last_1 = py::not_none(flow_none_joins::latest)->last();
+                SNK_KEEP(last_1); SNK_CHECK(61);
+        SNK_REQUIRE(py::not_none_attr_ok(last_1, "value"), 61);
+        py::print(snk_u_1, py::not_none(last_1)->value);  SNK_DROP(last_1); SNK_CHECK_GC(61);
     }
-            SNK_GC();
 }
 
 // flow_none_joins.py's top, which the initialisation runs.
@@ -188,11 +145,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    flow_none_joins::latest = py::stored_global<Any>(Any());  SNK_GC();
+    flow_none_joins::latest = py::stored_global<Node*>(nullptr);
 
-    flow_none_joins::latest = py::stored_global<Any>(Any());  SNK_GC();
-
-    flow_none_joins::main();  SNK_CHECK(64);
+    flow_none_joins::main();  SNK_CHECK_GC(64);
 }
 
 // The module's initialisation (flow_none_joins.py's top): it runs once, at the first import of the
@@ -215,13 +170,12 @@ void snk_h_init()
     }
 }
 
-// L0: """The flow of types: a field and a result that hold an object or None, whatever the order in
-//         which the program stores them; a module variable set by a function.""" class Node:
+// L43: latest = None def note(node):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    flow_none_joins::snk_h_init();  SNK_CHECK(0);
+    flow_none_joins::snk_h_init();  SNK_CHECK(43);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

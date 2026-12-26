@@ -188,7 +188,7 @@ struct _genexpr_112_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
     Any _gen_self;
     Any x;
     Iterator<Any>* tmp_1 = nullptr;
-    Any tmp_2;
+    Int tmp_2;
     Any tmp_3;
     Any result_1;
     Any tmp_4;

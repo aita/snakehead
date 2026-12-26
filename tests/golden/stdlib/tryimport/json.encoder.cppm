@@ -158,10 +158,9 @@ struct JSONEncoder_iterencode final : Generator<str, py::NoneType, py::NoneType>
     bool _one_shot;
     Any chunk;
     Any _dyn_chunk_178_8;
-    Any tmp_1;
     Any _chunks_1;
-    Iterator<Any>* tmp_2 = nullptr;
-    str tmp_3;
+    Iterator<Any>* tmp_1 = nullptr;
+    str tmp_2;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

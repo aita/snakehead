@@ -19,11 +19,13 @@ import snakehead;
 namespace snk::dynamic_exit_any {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Object, py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Int, py::Object, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_exit_any
 
 export namespace snk::dynamic_exit_any {
+
+inline constexpr const char* snk_file_ = "dynamic_exit_any.py";
 
 // L5: class V:
 struct V : Object {
@@ -79,8 +81,83 @@ inline bool snk_h_set_m{};
 // L31: def go(m):
 void go(Any m);
 
-// L37: def quiet(m):
-Any quiet(Any m);
+template <class U> Int quiet(U m);
+
+template <> inline Int quiet<V*>(V* m)
+{
+    SNK_DEF("quiet", 37, Int);
+
+    static constinit const py::dyn::Site site_enter_1{"__enter__"};
+    static constinit const py::dyn::Site site_exit_1{"__exit__"};
+    static constinit const py::dyn::Site site_exit_2{"__exit__"};
+    static constinit const py::dyn::Site site_exit_3{"__exit__"};
+    Int result = 0;
+    bool returning = false;  SNK_ROOTS(result, (Any) _dyn_with_mgr_38_9, (Any) tmp_1, (Any) tmp_2);
+    Any _dyn_with_mgr_38_9 = py::box(m);  SNK_KEEP(_dyn_with_mgr_38_9); SNK_GC();
+    py::dyn::callmethod(site_enter_1, _dyn_with_mgr_38_9, {});  SNK_CHECK(38);
+    bool _dyn_with_left_38_9 = false;
+    SNK_TRY {
+        SNK_TRY {
+            result = 5;  SNK_KEEP(result);
+            returning = true;
+        } SNK_EXCEPT(BaseException, _dyn_with_e_38_9) {
+            returning = false;
+            _dyn_with_left_38_9 = true;
+            // L38: with m:
+            //          return 5
+            Any tmp_1 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_38_9);
+                    SNK_KEEP(tmp_1); SNK_CHECK(38);
+            Any tmp_2 = py::dyn::callmethod(site_exit_2, tmp_1,
+                    {py::box(py::type_of(_dyn_with_e_38_9)), py::box(_dyn_with_e_38_9), Any()});
+                    SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(38);
+            if (!tmp_3) {
+                // L38: with m:
+                //          return 5
+                py::raise(_dyn_with_e_38_9);  SNK_PASS(); SNK_GC();
+            }
+        } SNK_END_TRY
+        if (returning)
+            return;
+    } SNK_FINALLY {
+        if (!_dyn_with_left_38_9) {
+            py::dyn::callmethod(site_exit_3, _dyn_with_mgr_38_9, {Any(), Any(), Any()});
+                    SNK_CHECK_GC(38);
+        }
+    } SNK_END_GUARD  SNK_DROP(_dyn_with_mgr_38_9); SNK_PASS();
+    if (returning)
+        return result;
+    py::unreachable();  SNK_GC();
+}
+
+template <> inline Int quiet<M*>(M* m)
+{
+    SNK_DEF("quiet", 37, Int);
+
+    Int result = 0;
+    bool returning = false;
+    SNK_WITH_ASKED(m, 38, M*) {
+        result = 5;
+        returning = true;
+    } SNK_SUPPRESSED {
+        returning = false;
+    }
+            SNK_PASS();
+    if (returning)
+        return result;  SNK_ROOTS(result);
+    py::unreachable();  SNK_GC();
+}
+
+template <> inline Int quiet<T*>(T* m)
+{
+    SNK_DEF("quiet", 37, Int);
+
+    Int result = 0;
+    SNK_WITH(m, 38, T*) {
+        result = 5;
+    } SNK_END_WITH  SNK_PASS();
+    return result;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

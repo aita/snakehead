@@ -254,6 +254,9 @@ def port(config: Any) -> int:
   condition, printing or formatting it, and passing, returning or storing it where another type is expected.
 - **Allowed:** binding it to a name, passing it on as an `Any`, putting it in a container of them, `is None`, and what
   tells its type: `isinstance()`, a `match`'s pattern, `narrow(T, x)`.
+- **A hint with no arguments** (`items: list`, dynamic code alone) is an `Any` that the program wrote, like
+  `list[Any]`: declaring it is fine and `untyped` says nothing of it; an item of it is an `Any` to test before use.
+  Where inference gives it a type (`list[int]`), there is no `Any` left to report.
 - **A pattern is a test**, one of a literal too: `case {"type": "a", "v": int(v)}`, `case "a"`, `case 1 | 2`. A comparison with a
   literal cannot go wrong for want of a type, and JSON with a tag is read so. After it the value has the literal's type.
 - **A test of several types counts, and all of them must fit what is done.** Typed code leaves `x` an `Any` after

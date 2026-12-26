@@ -1,0 +1,42 @@
+[../../stdlib/struct.py]
+_snapshot: noraise; may allocate: line 59 allocates a bytearray
+_read_uint: noraise; may allocate: line 63 makes an int that has no range (`def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_read_int: noraise; may allocate: line 67 makes an int that has no range (`def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_read_bool: noraise; noalloc
+_read_float: noraise; noalloc
+_read_bytes: noraise; may allocate: line 79 allocates a bytes
+_read_pascal: noraise; may allocate: line 83 allocates a bytes
+_native_long: noraise; may allocate: line 103 makes an int that has no range (`def _native_long() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_native_pointer: noraise; may allocate: line 107 makes an int that has no range (`def _native_pointer() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_number: may raise Exception; may allocate: line 111 runs an object's __index__, __float__ or __bool__
+_name: may raise Exception, TypeError, AttributeError; may allocate: line 166 runs an object's __index__, __float__ or __bool__
+_index: may raise Exception, TypeError, AttributeError; may allocate: line 171 runs an object's __index__, __float__ or __bool__
+_start: may raise error; may allocate: line 182 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
+_item_size: noraise; may allocate: line 232 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_groups: may raise TypeError, error, ZeroDivisionError; may allocate: line 240 allocates a list
+_text: may raise UnicodeEncodeError, error; may allocate: line 281 allocates a str
+_items: may raise TypeError, error, ZeroDivisionError; may allocate: line 300 allocates a list
+_held: noraise; may allocate: line 435 allocates a bytearray
+unpack_from: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 448 calls _text, which allocates a str (line 281)
+$init: noraise; noalloc
+[../../stdlib/math.py]
+$init: may raise ValueError; noalloc
+[dynamic_struct_parameters.py]
+f: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, IndexError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 makes a function value, which allocates
+e: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 18 makes a function value, which allocates
+h: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, UnboundLocalError, ValueError, IndexError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 makes a function value, which allocates
+acc: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, UnicodeEncodeError, Exception; may allocate: line 44 runs a dynamic operation, which may do anything
+t: noraise; noalloc
+kk: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, UnicodeEncodeError, Exception; may allocate: line 51 runs a dynamic operation, which may do anything
+M.acc2: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, UnicodeEncodeError, Exception; may allocate: line 54 runs a dynamic operation, which may do anything
+$init: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, IndexError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnboundLocalError; may allocate: line 16 calls f, which makes a function value, which allocates (line 9)
+$start: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, IndexError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnboundLocalError; may allocate: line 4 calls $init, which calls f, which makes a function value, which allocates (line 9)
+g (line 9): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 11 runs a dynamic operation, which may do anything
+g (line 18): noraise; may allocate: line 20 allocates a str
+g (line 24): may raise UnboundLocalError; may allocate: line 25 allocates a list
+w (line 27): noraise; noalloc
+nn (line 29): noraise; noalloc
+fmt (line 33): noraise; noalloc
+dd (line 32): noraise; may allocate: line 33 makes a function value, which allocates
+ii (line 35): may raise ValueError; noalloc
+lambda (line 39): noraise; noalloc

@@ -38,6 +38,7 @@ struct Two : Object {
 inline Any a{};
 inline Any _dyn_a_9_0{};
 inline bool snk_h_set_Zudyn_a_9_0{};
+inline bool snk_h_set_a{};
 
 // L3: def number(s, b):
 SNK_SMALL Int number(Any s, Any b);

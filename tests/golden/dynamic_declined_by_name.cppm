@@ -49,7 +49,7 @@ struct A : Object {
 };
 
 // L25: class T:
-struct snk_h_type_T : Object {
+struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
@@ -98,10 +98,12 @@ inline A* a{};
 inline bool snk_h_set_a{};
 inline Any _dyn_x_86_0{};
 inline bool snk_h_set_Zudyn_x_86_0{};
+inline bool snk_h_set_x{};
 inline M* o{};
 inline bool snk_h_set_o{};
+inline bool snk_h_set_f{};
 
-template <class T> Any div(A* a, T b);
+template <class U> Any div(A* a, U b);
 
 template <> inline Any div<Int>(A* a, Int b)
 {
@@ -129,7 +131,7 @@ template <> inline Any div<A*>(A* a, A* b)
 SNK_SMALL Any add(A* a, Int b);
 
 // L43: def less(a, b):
-SNK_SMALL bool less(snk_h_type_T* a, snk_h_type_T* b);
+SNK_SMALL bool less(T* a, T* b);
 
 // L82: def eq(a, b):
 SNK_SMALL Any eq(Any a, Any b);
@@ -204,17 +206,16 @@ inline const py::dyn::Param snk_dyn_T_params1_[] = {{"o", 0, false}};
 inline const py::dyn::Method snk_dyn_T_methods_[] = {
     {"__eq__", snk_dyn_T_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<snk_h_type_T*>(o)->eq_(a[0])); }},
+         return py::box(static_cast<T*>(o)->eq_(a[0])); }},
     {"__lt__", snk_dyn_T_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<snk_h_type_T*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+         return py::box(static_cast<T*>(o)->snk_u_ZuZult_Zu(a[0])); }},
 };
-inline const py::dyn::ClassTable snk_dyn_T_{&snk_h_type_T::descriptor, nullptr, 0,
-        snk_dyn_T_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<snk_h_type_T*>(o)->dyn_attrs_; }, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<snk_h_type_T>())); }, "T", 0, nullptr,
-        0, &py::dyn::clone_object<snk_h_type_T>};
+         return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
+        &py::dyn::clone_object<T>};
 inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 // the names of class M for dynamic code (snakehead::dyn::ClassTable)

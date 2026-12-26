@@ -231,17 +231,17 @@ let reads_item f = let f = bare f in f = "snakehead::item_u64" || f = "snakehead
 (* The operations of dynamic code (snakehead/dynamic.hpp): each that may run the program's code or
    allocate any amount has its safe point inside. These do neither. *)
 let dyn_prefix = "snakehead::dyn::"
-let dyn_quiet = List.map (fun f -> dyn_prefix ^ f) [ "unbound"; "bound"; "free"; "to_int"; "to_float"; "to_bool"; "to_str"; "as_bool"; "as_int"; "as_float"; "as_str" ]
+let dyn_quiet = List.map (fun f -> dyn_prefix ^ f) [ "unbound"; "bound"; "free"; "defined"; "to_int"; "to_float"; "to_bool"; "to_str"; "as_bool"; "as_int"; "as_float"; "as_str" ]
 let is_dyn_operation f =
   starts dyn_prefix f
   && List.mem (String.sub f (String.length dyn_prefix) (String.length f - String.length dyn_prefix))
     [ "add"; "sub"; "iadd"; "isub"; "mul"; "truediv"; "floordiv"; "mod"; "bit_and"; "bit_or"; "bit_xor"; "lshift"; "rshift"; "arith"; "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "truth";
-      "len"; "neg"; "whole_of"; "number_of"; "getitem"; "setitem"; "getslice"; "setslice"; "getattr"; "method_held"; "setattr"; "callmethod"; "call"; "index_value"; "unpacked"; "lesser"; "greater"; "run" ]
+      "len"; "neg"; "whole_of"; "number_of"; "getitem"; "setitem"; "getslice"; "setslice"; "getattr"; "method_held"; "method_there"; "setattr"; "callmethod"; "call"; "index_value"; "str_to_find"; "unpacked"; "lesser"; "greater"; "run" ]
 
 let reach_of (g : C.expr) =
   match g with
   | C.Id f when List.mem f dyn_quiet || starts "snakehead::dyn::is_a" f || starts "snakehead::dyn::is_exactly" f || starts "snakehead::dyn::as_a<" f -> Quiet
-  | C.Id f when is_dyn_operation f -> Steps
+  | C.Id f when is_dyn_operation f || starts "snakehead::dyn::attr_as<" f || starts "snakehead::dyn::object_attr<" f -> Steps
   | C.Lined (k, _) when k = C.mark_pure || (k = C.mark_quiet && not !on_cycle) -> Quiet
   | C.Lined (k, _) when k = C.mark_quiet -> Steps
   | C.Lined (k, _) when k = C.mark_int -> Quiet

@@ -34,32 +34,32 @@ f 68 80 11 clear
 94 21 return x
 f 84 95 18 bad
 98 24 def main():
-102 25 for make in [grow, clear]:
-g 119
-120 25 for make in [grow, clear]:
-g 127
-128 25 for make in [grow, clear]:
-132 26 xs = [3, 1, 2]
-134 27 try:
-136 28 xs.sort(key=make(xs))
-139 29 print("sorted", xs)
-l 135 140
-142 31 print(e, xs)
-l 141 144
-147 32 xs = [3, 1, 2]
-149 33 try:
-151 34 xs.sort(key=bad)
-g 157
-158 34 xs.sort(key=bad)
-l 150 160
-162 36 print(repr(e), xs)
-l 161 164
-165 37 xs.sort(reverse=True)
-167 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-g 182
-183 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-f 99 189 24 main
-192 0 
-196 41 main()
-f 193 197 1 <module>
-201 0 
+103 25 for make in [grow, clear]:
+g 121
+122 25 for make in [grow, clear]:
+g 129
+130 25 for make in [grow, clear]:
+134 26 xs = [3, 1, 2]
+136 27 try:
+138 28 xs.sort(key=make(xs))
+142 29 print("sorted", xs)
+l 137 143
+145 31 print(e, xs)
+l 144 147
+150 32 xs = [3, 1, 2]
+152 33 try:
+154 34 xs.sort(key=bad)
+g 160
+161 34 xs.sort(key=bad)
+l 153 163
+165 36 print(repr(e), xs)
+l 164 167
+168 37 xs.sort(reverse=True)
+170 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+g 185
+186 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+f 99 192 24 main
+195 0 
+199 41 main()
+f 196 200 1 <module>
+204 0 

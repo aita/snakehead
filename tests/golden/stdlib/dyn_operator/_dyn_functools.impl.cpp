@@ -35,9 +35,9 @@ Any reduce(Any function, Any iterable, Any initial)
 {
     SNK_LIB_FRAME(Any);
 
-    Any it = py::dyn::unbound();  SNK_CHECK(17);
-    Any value = py::dyn::unbound();  SNK_CHECK(17);
-    Any element = py::dyn::unbound();  SNK_CHECK(17);
+    Any it = py::dyn::unbound();
+    Any value = py::dyn::unbound();
+    Any element = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), function, iterable, initial, it, value, element, (Any) tmp_1,
                     (Any) _dyn_element_28_4, (Iterator<Any>*) generator_1);
     // L16: _missing
@@ -46,6 +46,9 @@ Any reduce(Any function, Any iterable, Any initial)
     bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {initial, tmp_1}));
             SNK_CHECK(16);
     if (tmp_2) {
+        // L16: _missing
+        SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zudyndef_reduceZd_initial,
+                py::FaultKind::NameError, "name '_dyndef_reduce$_initial' is not defined"), 16);
         initial = _dyn_functools::snk_u_Zudyndef_reduceZd_initial;  SNK_KEEP(initial);
     }
     SNK_TRY {
@@ -64,14 +67,21 @@ Any reduce(Any function, Any iterable, Any initial)
     //              raise TypeError("reduce() of empty iterable with no initial value")
     //      else:
     //          value = initial
+    SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zumissing, py::FaultKind::NameError,
+            "name '_missing' is not defined"), 22);
     bool tmp_4 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
             {initial, _dyn_functools::_missing}));  SNK_CHECK(22);
     if (tmp_4) {
+        // L23: value = next(it, _missing)
+        SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zumissing, py::FaultKind::NameError,
+                "name '_missing' is not defined"), 23);
         value = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_functools::_missing});
                 SNK_KEEP(value); SNK_CHECK(23);
         // L24: if value is _missing:
         //          raise TypeError("reduce() of empty iterable with no initial value")
+        SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zumissing, py::FaultKind::NameError,
+                "name '_missing' is not defined"), 24);
         bool tmp_5 =
                 py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
                 {value, _dyn_functools::_missing}));  SNK_CHECK(24);
@@ -100,23 +110,31 @@ Any reduce(Any function, Any iterable, Any initial)
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_FRAME(void);
 
-    _dyn_functools::_missing = py::stored_global<Any>(Any());
-    _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(Any());
-    _dyn_functools::_kwd_mark = py::stored_global<Any>(Any());
-
+    _dyn_functools::_missing = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::_kwd_mark = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) _missing_1, (Any) tmp_2);
     // L13: _missing = object()
+
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(13);
     _dyn_functools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(13);
 
-    _dyn_functools::snk_u_Zudyndef_reduceZd_initial =
-            py::stored_global<Any>(_dyn_functools::_missing);
+    _dyn_functools::snk_h_set_Zumissing = true;
+
+    // L16: _missing
+    Any _missing_1 = _dyn_functools::_missing;  SNK_KEEP(_missing_1);
+    _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(_missing_1);
+
+    _dyn_functools::snk_h_set_Zudyndef_reduceZd_initial = true;
 
     // L33: _kwd_mark = (object(),)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(33);
+            SNK_KEEP(tmp_2); SNK_DROP(_missing_1, tmp_1); SNK_CHECK(33);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
+
+    _dyn_functools::snk_h_set_Zukwd_mark = true;
 }
 
 // The module's initialisation (../../stdlib/_dyn_functools.py's top): it runs once, at the first

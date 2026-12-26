@@ -31,7 +31,7 @@ struct A : Object {
     Any dyn_attrs_{};
 
     // L7: def label(self):
-    SNK_SMALL str label();
+    SNK_SMALL Any label();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -42,7 +42,7 @@ struct B : A {
     static const py::Descriptor descriptor;
 
     // L12: def label(self, end="."):
-    SNK_SMALL str label(str end = ".");
+    SNK_SMALL Any label(str end = ".");
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -53,7 +53,7 @@ struct C : B {
     static const py::Descriptor descriptor;
 
     // L17: def label(self, end="!"):
-    SNK_SMALL str label(str end = "!");
+    SNK_SMALL Any label(Any end = py::box(str("!")));
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -64,7 +64,7 @@ struct D : C {
     static const py::Descriptor descriptor;
 
     // L22: def label(self, end="?", *more):
-    SNK_SMALL str label(str end, tuple_of<Any> _dyn_more);
+    SNK_SMALL Any label(Any end, tuple_of<Any> _dyn_more);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -100,8 +100,8 @@ void snk_h_start();
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Method snk_dyn_A_methods_[] = {
     {"label", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<A*>(o)->label()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<A*>(o)->label();
+        }},
 };
 inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
@@ -116,7 +116,7 @@ inline const py::dyn::Method snk_dyn_B_methods_[] = {
     {"label", snk_dyn_B_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>(".") : py::dyn::to_str(a[0]));
-        if (py::raised()) return Any(); return py::box(static_cast<B*>(o)->label(a0_)); }},
+        if (py::raised()) return Any(); return static_cast<B*>(o)->label(a0_); }},
 };
 inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 1,
         nullptr, 0, nullptr, nullptr, 0,
@@ -130,8 +130,8 @@ inline const py::dyn::Param snk_dyn_C_params0_[] = {{"end", 0, true}};
 inline const py::dyn::Method snk_dyn_C_methods_[] = {
     {"label", snk_dyn_C_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("!") : py::dyn::to_str(a[0]));
-        if (py::raised()) return Any(); return py::box(static_cast<C*>(o)->label(a0_)); }},
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(str("!"))) : a[0]);
+        if (py::raised()) return Any(); return static_cast<C*>(o)->label(a0_); }},
 };
 inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 1,
         nullptr, 0, nullptr, nullptr, 0,
@@ -145,9 +145,9 @@ inline const py::dyn::Param snk_dyn_D_params0_[] = {{"end", 0, true}, {"_dyn_mor
 inline const py::dyn::Method snk_dyn_D_methods_[] = {
     {"label", snk_dyn_D_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("?") : py::dyn::to_str(a[0]));
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(str("?"))) : a[0]);
         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<D*>(o)->label(a0_, a1_)); }},
+        return static_cast<D*>(o)->label(a0_, a1_); }},
 };
 inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, snk_dyn_D_methods_, 1,
         nullptr, 0, nullptr, nullptr, 0,

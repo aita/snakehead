@@ -1,0 +1,11 @@
+snakehead-interface 1
+module dynamic_groupby_nan (dynamic_groupby_nan.py)
+imports itertools _dyn_itertools
+class Never: heap
+  def __eq__(other: Any) -> bool: noalloc
+  def __hash__() -> int: noalloc
+  def __repr__() -> str: noalloc
+def groups(xs: Any, key: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, StopIteration, KeyboardInterrupt; may allocate; escapes xs, key
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface 1cd4da5d8977e19a8b065b4c563e42cd

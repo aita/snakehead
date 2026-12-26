@@ -314,7 +314,10 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
         ty
       | None, _ when !Implicit.active -> Implicit.param_placeholder   (* an implicit template (Implicit) *)
       | None, _ -> error x.aloc "parameter %s needs a type annotation" x.name in
-    if ty = TNone && not none_params && not (Hashtbl.mem Syntax.Overloads.none_params (!Syntax.Diag.file, x.aloc)) then error x.aloc "a parameter of type None is not supported";
+    if ty = TNone && not none_params && not (Hashtbl.mem Syntax.Overloads.none_params (!Syntax.Diag.file, x.aloc)) then begin
+      if x.annotation <> None && Hashtbl.length Anys.trees > 0 then Anys.suspect := Some (Param_at (!Syntax.Diag.file, x.aloc));
+      error x.aloc "a parameter of type None is not supported"
+    end;
     ty in
   let make_param (x : A.arg) ty kind (d : A.expr option) =
     (* `[]` in a host's stub, a std::span's `{}`: no list is made (Host_spans) *)
@@ -2107,6 +2110,24 @@ let overrides classes =
         List.iter (fun n -> match find_method b n with
             | Some m -> error s.sloc "%s.%s, a constant of the class, overrides the method %s.%s: not supported" cls.cname n m.mcls.cname n
             | None -> ()) (List.map (fun (k : const) -> k.kname) cls.classvars @ List.map fst cls.moved)) classes;
+  (* a class of the body over a base's method, or the reverse (dynamic code looks such a name up as it runs) *)
+  let inner (c : cls) n = List.exists (fun (k : cls) -> k.cmod = c.cmod && k.cname = c.cname ^ "." ^ n) (List.map (fun (k, _, _) -> k) classes @ !all_classes) in
+  let rec above (c : cls) = match c.base with Some b -> b :: above b | None -> [] in
+  List.iter (fun ((cls : cls), _, (s : A.stmt)) ->
+      if not (Hashtbl.mem dynamic_mods cls.cmod) then begin
+        List.iter (fun (m : meth) ->
+            Option.iter (fun (o : cls) -> error m.mloc "%s overrides %s.%s, a class defined inside the class, with a method: not supported" m.mname o.cname m.mname)
+              (List.find_opt (fun b -> inner b m.mname) (above cls))) cls.methods;
+        match Syntax.Nested.outer cls.cname with
+        | None -> ()
+        | Some o ->
+          let n = Syntax.Nested.own_name cls.cname in
+          List.iter (fun ((c : cls), _, _) ->
+              if c.cname = o then
+                match Option.bind c.base (fun b -> find_method b n) with
+                | Some m -> error s.sloc "%s, a class defined inside the class, overrides the method %s.%s: not supported" cls.cname m.mcls.cname n
+                | None -> ()) classes
+      end) classes;
   (* typing's @final and @override, with mypy's messages: no class derives from a final class,
      no method overrides a final method, and an @override method overrides one (object's
      methods count) *)
@@ -2392,7 +2413,10 @@ let make_trampoline (m : meth) =
 let add_default_trampolines classes =
   let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
   let script_base (x : meth) = match x.mcls.base with
-    | Some b -> (match plain_method b x.mname with Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin -> Some bm | _ -> None)
+    | Some b -> (match plain_method b x.mname with
+        (* (one that dynamic code calls by name is not of its overrides' family: loose_methods) *)
+        | Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin && not (by_name bm && not (List.memq x bm.moverrides)) -> Some bm
+        | _ -> None)
     | None -> None in
   let same_defaults (a : meth) (b : meth) =
     List.length a.msig.params = List.length b.msig.params && List.for_all2 same_default a.msig.params b.msig.params in

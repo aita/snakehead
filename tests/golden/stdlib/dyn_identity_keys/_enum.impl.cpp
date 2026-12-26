@@ -120,7 +120,7 @@ Any Enum::_add_(Any members, Any member)
     static constinit const py::dyn::Site site_sort_order_1{"_sort_order_"};
     static constinit const py::dyn::Site site_sort_order_2{"_sort_order_"};
     static constinit const py::dyn::Site site_name_2{"_name_"};
-    Any m = py::dyn::unbound();  SNK_CHECK(43);
+    Any m = py::dyn::unbound();
     Any _dyn_m_44_8;
             SNK_ROOTS_IN(py::ctx(), members, member, m, _dyn_m_44_8, (Any) tmp_1,
                     (Iterator<Any>*) generator_1, (Any) tmp_3, (Any) tmp_7, (Any) tmp_8);
@@ -180,13 +180,14 @@ Any Enum::_auto_(Any members)
 
     static constinit const py::dyn::Site site_values_1{"values"};
     static constinit const py::dyn::Site site_value_1{"_value_"};
-    static constinit const py::dyn::Site site_value_2{"_value_"};
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any values = py::dyn::unbound();  SNK_CHECK(56);
-    Any m = py::dyn::unbound();  SNK_CHECK(56);
+    static constinit const py::dyn::Site site_value_2{"_value_"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    Any values = py::dyn::unbound();
+    Any m = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), members, values, m, (Any) _dyn_m_58_8, (Any) tmp_1,
                     (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (Any) part_asked,
-                    (Any) value_1, (Any) tmp_5);
+                    (Any) tmp_3, (Any) value_1, (Any) tmp_6);
     values = py::box(list<Any>());  SNK_KEEP(values);
     Any _dyn_m_58_8;  SNK_KEEP(_dyn_m_58_8);
     // L58: for m in members.values():
@@ -211,18 +212,19 @@ Any Enum::_auto_(Any members)
                     py::box(str("unable to sort non-numeric values"))), 60);
         }
         // L61: values.append(m._value_)
-        Any tmp_3 = py::dyn::is_a<Enum>(m) ? py::dyn::as_a<Enum>(m)->_value_
+        Any tmp_3 = py::dyn::method_there(site_append_1, values);  SNK_KEEP(tmp_3); SNK_CHECK(61);
+        Any tmp_4 = py::dyn::is_a<Enum>(m) ? py::dyn::as_a<Enum>(m)->_value_
                 : py::dyn::getattr(site_value_2, m);  SNK_CHECK(61);
-        py::dyn::callmethod(site_append_1, values, {tmp_3});  SNK_CHECK(61);
+        py::dyn::callmethod(site_append_2, tmp_3, {tmp_4});  SNK_DROP(tmp_3); SNK_CHECK(61);
     }
             SNK_KEEP(_dyn_m_58_8); SNK_CHECK(58);
     // L62: return max(values) + 1 if values else 1
-    bool tmp_4 = py::dyn::truth(values);  SNK_CHECK(62);
+    bool tmp_5 = py::dyn::truth(values);  SNK_CHECK(62);
     Any value_1;  SNK_KEEP(value_1);
-    if (tmp_4) {
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "max", {values});  SNK_KEEP(tmp_5); SNK_CHECK(62);
-        Any tmp_6 = py::dyn::add(tmp_5, py::box(Int(1)));  SNK_CHECK(62);
-        value_1 = tmp_6;  SNK_KEEP(value_1);
+    if (tmp_5) {
+        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "max", {values});  SNK_KEEP(tmp_6); SNK_CHECK(62);
+        Any tmp_7 = py::dyn::add(tmp_6, py::box(Int(1)));  SNK_CHECK(62);
+        value_1 = tmp_7;  SNK_KEEP(value_1);
     } else {
         value_1 = py::box(Int(1));  SNK_KEEP(value_1);
     }

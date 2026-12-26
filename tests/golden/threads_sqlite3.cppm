@@ -29,11 +29,17 @@ inline ::snk::threading::Lock* lock{};
 inline list<Int> sums = list<Int>::of_object(nullptr);
 inline list<list<str>> kept = list<list<str>>::of_object(nullptr);
 inline ::snk::sqlite3::Connection* shared{};
+inline bool snk_h_set_shared{};
 inline ::snk::sqlite3::Connection* small{};
+inline bool snk_h_set_small{};
 inline ::snk::sqlite3::Connection* strict{};
+inline bool snk_h_set_strict{};
 inline list<str> said = list<str>::of_object(nullptr);
+inline bool snk_h_set_said{};
 inline ::snk::sqlite3::Connection* endless{};
+inline bool snk_h_set_endless{};
 inline ::snk::threading::Event* stopped{};
+inline bool snk_h_set_stopped{};
 inline list<::snk::threading::Thread*> threads =
         list<::snk::threading::Thread*>::of_object(nullptr);
 inline ::snk::threading::Thread* t{};

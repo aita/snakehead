@@ -53,12 +53,17 @@ Int K::hash_()
     SNK_DEF("__hash__", 19, Int);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, (Any) tmp_1);
-    py::dyn::callmethod(site_append_1, dynamic_dict_or::LOG, {this->x});  SNK_CHECK_GC(20);
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    // L20: LOG.append(self.x)
+    Any tmp_1 = py::dyn::method_there(site_append_1, dynamic_dict_or::LOG);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+    py::dyn::callmethod(site_append_2, tmp_1, {this->x});  SNK_DROP(tmp_1); SNK_CHECK(20);
     // L21: return self.x % 4
-    Any tmp_1 = py::dyn::mod(this->x, py::box(Int(4)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(21);
-    return tmp_2;
+    Any tmp_2 = py::dyn::mod(this->x, py::box(Int(4)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(21);
+    return tmp_3;
 }
 
 // L23: def __eq__(self, other):
@@ -67,22 +72,25 @@ bool K::eq_(Any other)
     SNK_DEF("__eq__", 23, bool);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_x_1{"x"};
+    static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_x_2{"x"};
+            SNK_ROOTS(this, other, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) snk_u);
     // L24: LOG.append((self.x, other.x))
-    Any tmp_1 = this->x;  SNK_ROOTS(this, other, tmp_1, (Any) tmp_2, (Any) snk_u);
-    Any tmp_2 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
-            : py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-    py::dyn::callmethod(site_append_1, dynamic_dict_or::LOG,
-            {py::box(std::pair<Any, Any>{tmp_1, tmp_2})});
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(24);
+    Any tmp_1 = py::dyn::method_there(site_append_1, dynamic_dict_or::LOG);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+    Any tmp_2 = this->x;  SNK_KEEP(tmp_2);
+    Any tmp_3 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
+            : py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_3); SNK_CHECK(24);
+    py::dyn::callmethod(site_append_2, tmp_1, {py::box(std::pair<Any, Any>{tmp_2, tmp_3})});
+            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(24);
     // L25: return self.x == other.x
     Any snk_u = this->x;  SNK_KEEP(snk_u);
-    Any tmp_3 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
+    Any tmp_4 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
             : py::dyn::getattr(site_x_2, other);  SNK_DROP(other); SNK_CHECK(25);
-    bool tmp_4 = py::dyn::eq(snk_u, tmp_3);  SNK_CHECK(25);
-    return tmp_4;
+    bool tmp_5 = py::dyn::eq(snk_u, tmp_4);  SNK_CHECK(25);
+    return tmp_5;
 }
 
 // L31: def show(what, value):
@@ -104,22 +112,25 @@ void main()
 
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_pop_2{"pop"};
+    static constinit const py::dyn::Site site_pop_3{"pop"};
+    static constinit const py::dyn::Site site_pop_4{"pop"};
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
+    static constinit const py::dyn::Site site_setdefault_2{"setdefault"};
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_popitem_1{"popitem"};
     static constinit const py::dyn::Site site_isdisjoint_1{"isdisjoint"};
     static constinit const py::dyn::Site site_add_1{"add"};
-    Any b = py::dyn::unbound();  SNK_CHECK(37);
-    Any d = py::dyn::unbound();  SNK_CHECK(37);
-    Any e = py::dyn::unbound();  SNK_CHECK(37);
-    Any s = py::dyn::unbound();  SNK_CHECK(37);
-    Any t = py::dyn::unbound();  SNK_CHECK(37);
+    Any b = py::dyn::unbound();
+    Any d = py::dyn::unbound();
+    Any e = py::dyn::unbound();
+    Any s = py::dyn::unbound();
+    Any t = py::dyn::unbound();
             SNK_ROOTS_GROUPS((b, d, e, s, t, (Any) a, (Any) held39, (Any) held39_2, (Any) held39_3,
                     (Any) held39_4, (Any) tmp_1, (str) tmp_2, (K*) k_1, (Any) tmp_3, (Any) snk_u,
                     (K*) k_2, (Any) tmp_4, (Any) snk_u_1, (K*) k_3, (Any) tmp_5, (K*) k_4,
-                    (Any) tmp_6, (Any) snk_u_2, (K*) k_5, (Any) tmp_7, (Any) tmp_8, (K*) k_6,
-                    (Any) tmp_9, (Any) tmp_10, (K*) k_7, (Any) tmp_11, (Any) tmp_12, (K*) k_8,
-                    (Any) tmp_13, (Any) tmp_14, (K*) k_9, (Any) tmp_15, (Any) snk_u_3, (K*) k_10,
+                    (Any) tmp_6, (Any) snk_u_2, (K*) k_5, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
+                    (K*) k_6, (Any) tmp_10, (Any) tmp_11, (K*) k_7, (Any) tmp_12, (Any) tmp_13,
+                    (K*) k_8, (Any) tmp_14, (K*) k_9, (Any) tmp_15, (Any) snk_u_3, (K*) k_10,
                     (Any) tmp_16, (Any) snk_u_4, (K*) k_11, (Any) tmp_17, (Any) tmp_18, (K*) k_12,
                     (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (K*) k_13, (Any) tmp_23, (str) tmp_24,
                     (K*) k_14, (Any) tmp_25, (K*) k_15, (Any) tmp_26, (K*) k_16, (Any) tmp_27,
@@ -170,20 +181,21 @@ void main()
     Any tmp_8 = py::dyn::bit_or(d, e);  SNK_KEEP(tmp_8); SNK_CHECK(47);
     dynamic_dict_or::show("|", tmp_8);  SNK_CHECK(47);
     // L48: show("pop", d.pop(K(5)))
+    Any tmp_9 = py::dyn::method_there(site_pop_1, d);  SNK_KEEP(tmp_9); SNK_CHECK(48);
     K* k_6 = py::init(py::make<K>(), 5);  SNK_KEEP(k_6); SNK_CHECK(48);
-    Any tmp_9 = py::box(k_6);  SNK_KEEP(tmp_9); SNK_CHECK_GC(48);
-    Any tmp_10 = py::dyn::callmethod(site_pop_1, d, {tmp_9});  SNK_KEEP(tmp_10); SNK_CHECK(48);
+    Any tmp_10 = py::dyn::callmethod(site_pop_2, tmp_9, {py::box(k_6)});
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(48);
     dynamic_dict_or::show("pop", tmp_10);  SNK_CHECK(48);
     // L49: show("pop default", d.pop(K(9), None))
+    Any tmp_11 = py::dyn::method_there(site_pop_3, d);  SNK_KEEP(tmp_11); SNK_CHECK(49);
     K* k_7 = py::init(py::make<K>(), 9);  SNK_KEEP(k_7); SNK_CHECK(49);
-    Any tmp_11 = py::box(k_7);  SNK_KEEP(tmp_11); SNK_CHECK_GC(49);
-    Any tmp_12 = py::dyn::callmethod(site_pop_2, d, {tmp_11, Any()});
+    Any tmp_12 = py::dyn::callmethod(site_pop_4, tmp_11, {py::box(k_7), Any()});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(49);
     dynamic_dict_or::show("pop default", tmp_12);  SNK_CHECK(49);
     // L50: show("setdefault", d.setdefault(K(6), 0))
+    Any tmp_13 = py::dyn::method_there(site_setdefault_1, d);  SNK_KEEP(tmp_13); SNK_CHECK(50);
     K* k_8 = py::init(py::make<K>(), 6);  SNK_KEEP(k_8); SNK_CHECK(50);
-    Any tmp_13 = py::box(k_8);  SNK_KEEP(tmp_13); SNK_CHECK_GC(50);
-    Any tmp_14 = py::dyn::callmethod(site_setdefault_1, d, {tmp_13, py::box(Int(0))});
+    Any tmp_14 = py::dyn::callmethod(site_setdefault_2, tmp_13, {py::box(k_8), py::box(Int(0))});
             SNK_KEEP(tmp_14); SNK_CHECK_GC(50);
     dynamic_dict_or::show("setdefault", tmp_14);  SNK_CHECK(50);
     // L51: show("==", d == {K(1): 1, K(2): 2, K(6): 0})
@@ -277,7 +289,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_dict_or::LOG = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_dict_or::LOG = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_dict_or::LOG = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
 

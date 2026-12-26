@@ -32,41 +32,38 @@ struct V : Object {
     SNK_SMALL void init_(Any x);
 
     // L14: def __add__(self, o):
-    SNK_SMALL Any operator+(Any o);
+    SNK_SMALL V* operator+(Any o);
 
     // L17: def __iadd__(self, o):
-    SNK_SMALL Any snk_u_ZuZuiadd_Zu(Any o);
+    SNK_SMALL V* snk_u_ZuZuiadd_Zu(Any o);
 
     // L21: def __abs__(self):
-    SNK_SMALL Any snk_u_ZuZuabs_Zu();
+    SNK_SMALL V* snk_u_ZuZuabs_Zu();
 
     // L24: def __repr__(self):
     SNK_SMALL str repr_();
 
     // L27: def times(self, n):
-    SNK_SMALL Any times(Any n);
+    SNK_SMALL V* times(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any xs{};
+inline Any d{};
+inline Any r{};
 inline Any ops{};
 inline Any k{};
 inline Any f{};
-inline Any v{};
+inline bool snk_h_set_k{};
+inline bool snk_h_set_f{};
+inline V* v{};
 inline Any w{};
-inline Any xs{};
-inline Any d{};
+inline bool snk_h_set_xs{};
 inline Any g{};
-inline Any r{};
+inline bool snk_h_set_g{};
 inline Any h{};
-inline Any _dyn_k_32_0{};
-inline Any _dyn_f_32_0{};
-inline bool snk_h_set_Zudyn_k_32_0{};
-inline bool snk_h_set_Zudyn_f_32_0{};
-inline Any _dyn_g_47_0{};
-inline bool snk_h_set_Zudyn_g_47_0{};
-inline Any _dyn_h_69_0{};
-inline bool snk_h_set_Zudyn_h_69_0{};
+inline bool snk_h_set_h{};
 inline Int total{};
 
 // L56: def fold(f, xs, *start):
@@ -141,20 +138,16 @@ struct lambda_closure_8 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, xs);
+    py::trace(tracer, d);
+    py::trace(tracer, r);
     py::trace(tracer, ops);
     py::trace(tracer, k);
     py::trace(tracer, f);
     py::trace(tracer, v);
     py::trace(tracer, w);
-    py::trace(tracer, xs);
-    py::trace(tracer, d);
     py::trace(tracer, g);
-    py::trace(tracer, r);
     py::trace(tracer, h);
-    py::trace(tracer, _dyn_k_32_0);
-    py::trace(tracer, _dyn_f_32_0);
-    py::trace(tracer, _dyn_g_47_0);
-    py::trace(tracer, _dyn_h_69_0);
     py::trace(tracer, total);
 }
 
@@ -183,19 +176,19 @@ inline const py::dyn::Method snk_dyn_V_methods_[] = {
         return Any(); }},
     {"__add__", snk_dyn_V_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<V*>(o)->operator+(a[0]); }},
+         return py::box(static_cast<V*>(o)->operator+(a[0])); }},
     {"__iadd__", snk_dyn_V_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<V*>(o)->snk_u_ZuZuiadd_Zu(a[0]); }},
+         return py::box(static_cast<V*>(o)->snk_u_ZuZuiadd_Zu(a[0])); }},
     {"__abs__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<V*>(o)->snk_u_ZuZuabs_Zu(); }},
+         return py::box(static_cast<V*>(o)->snk_u_ZuZuabs_Zu()); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<V*>(o)->repr_()); }},
     {"times", snk_dyn_V_params5_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<V*>(o)->times(a[0]); }},
+         return py::box(static_cast<V*>(o)->times(a[0])); }},
 };
 inline const py::dyn::Param snk_dyn_V_init_[] = {{"x", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,

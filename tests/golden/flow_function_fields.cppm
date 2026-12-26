@@ -46,7 +46,7 @@ struct Task : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any link{};
-    py::member<Record> record{};
+    Any record{};
     Any fn{};
     Any dyn_attrs_{};
 
@@ -154,10 +154,7 @@ inline const bool snk_dyn_Record_registered_ = py::dyn::register_class(&snk_dyn_
 // the names of class Task for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Task_fields_[] = {
     py::dyn::any_field("link", [](Object* o) -> Any* { return &static_cast<Task*>(o)->link; }),
-    {"record",
-        [](Object* o) -> Any { return py::box(static_cast<Record*>(static_cast<Task*>(o)->record));
-        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Record>(v, false);
-        if (py::raised()) return; static_cast<Task*>(o)->record = x; }},
+    py::dyn::any_field("record", [](Object* o) -> Any* { return &static_cast<Task*>(o)->record; }),
     py::dyn::any_field("fn", [](Object* o) -> Any* { return &static_cast<Task*>(o)->fn; }),
 };
 inline const py::dyn::Param snk_dyn_Task_params0_[] =

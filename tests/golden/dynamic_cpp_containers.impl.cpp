@@ -30,19 +30,19 @@ void pairs()
 
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_index_1{"index"};
-    Any t = py::dyn::unbound();  SNK_CHECK(8);
-    Any a = py::dyn::unbound();  SNK_CHECK(8);
-    Any b = py::dyn::unbound();  SNK_CHECK(8);
-    Any c = py::dyn::unbound();  SNK_CHECK(8);
-    Any x = py::dyn::unbound();  SNK_CHECK(8);
-    Any y = py::dyn::unbound();  SNK_CHECK(8);
-    Any q = py::dyn::unbound();  SNK_CHECK(8);
-    Any r = py::dyn::unbound();  SNK_CHECK(8);
-    Any first = py::dyn::unbound();  SNK_CHECK(8);
-    Any second = py::dyn::unbound();  SNK_CHECK(8);
-    Any u = py::dyn::unbound();  SNK_CHECK(8);
-    Any v = py::dyn::unbound();  SNK_CHECK(8);
-    Any w = py::dyn::unbound();  SNK_CHECK(8);
+    Any t = py::dyn::unbound();
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
+    Any c = py::dyn::unbound();
+    Any x = py::dyn::unbound();
+    Any y = py::dyn::unbound();
+    Any q = py::dyn::unbound();
+    Any r = py::dyn::unbound();
+    Any first = py::dyn::unbound();
+    Any second = py::dyn::unbound();
+    Any u = py::dyn::unbound();
+    Any v = py::dyn::unbound();
+    Any w = py::dyn::unbound();
             SNK_ROOTS(t, a, b, c, x, y, q, r, first, second, u, v, w,
                     (std::tuple<Any, Any, Any>) values_1, (Any) held10, (Int) held10_2,
                     (Any) held10_3, (Any) held10_4, (Any) held10_5, (Any) held10_6, (Any) held10_7,
@@ -183,12 +183,12 @@ void tables()
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_items_3{"items"};
-    Any d = py::dyn::unbound();  SNK_CHECK(28);
-    Any k = py::dyn::unbound();  SNK_CHECK(28);
-    Any v = py::dyn::unbound();  SNK_CHECK(28);
-    Any keys = py::dyn::unbound();  SNK_CHECK(28);
-    Any counts = py::dyn::unbound();  SNK_CHECK(28);
-    Any w = py::dyn::unbound();  SNK_CHECK(28);
+    Any d = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any v = py::dyn::unbound();
+    Any keys = py::dyn::unbound();
+    Any counts = py::dyn::unbound();
+    Any w = py::dyn::unbound();
             SNK_ROOTS(d, k, v, keys, counts, w, (Any) held29, (Any) held29_2, (Any) held29_3,
                     (Any) held29_4, (Any) held29_5, (Int) held29_6, (Any) held32, (Any) held32_2,
                     (Any) held32_3, (Any) held32_4, (Any) tmp_1, (Any) held32_5, (Any) item33_8,
@@ -338,19 +338,22 @@ void groups()
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_union_1{"union"};
     static constinit const py::dyn::Site site_intersection_1{"intersection"};
+    static constinit const py::dyn::Site site_intersection_2{"intersection"};
     static constinit const py::dyn::Site site_difference_update_1{"difference_update"};
+    static constinit const py::dyn::Site site_difference_update_2{"difference_update"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_issubset_1{"issubset"};
-    Any s = py::dyn::unbound();  SNK_CHECK(54);
-    Any a = py::dyn::unbound();  SNK_CHECK(54);
-    Any b = py::dyn::unbound();  SNK_CHECK(54);
-    Any c = py::dyn::unbound();  SNK_CHECK(54);
+    static constinit const py::dyn::Site site_issubset_2{"issubset"};
+    Any s = py::dyn::unbound();
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
+    Any c = py::dyn::unbound();
             SNK_ROOTS(s, a, b, c, (Any) held57, (Int) held57_2, (Any) held57_5, (Any) held57_6,
                     (Any) held57_7, (Any) comp, (Any) held60, (Any) held60_2, (Any) held60_3,
-                    (Any) held60_4, (Any) tmp_1, (Any) held60_7, (Any) tmp_2, (Any) held60_8,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) held64, (Any) held64_2,
-                    (Any) held64_3, (Any) tmp_6, (Any) held64_4, (Any) tmp_7, (Any) tmp_8,
-                    (Any) held64_6, (Any) tmp_9);
+                    (Any) held60_4, (Any) tmp_1, (Any) held60_7, (Any) tmp_2, (Any) tmp_3,
+                    (Any) held60_8, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (Any) held64, (Any) held64_2, (Any) held64_3, (Any) tmp_8, (Any) tmp_9,
+                    (Any) held64_4, (Any) tmp_10, (Any) tmp_11, (Any) held64_6, (Any) tmp_12);
     s = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(Int(5)), py::box(Int(1)), py::box(Int(9)), py::box(Int(33)), py::box(Int(17)),
             py::box(Int(1))});  SNK_KEEP(s); SNK_CHECK_GC(54);
@@ -393,44 +396,48 @@ void groups()
     Any held60_7 = py::dyn::callmethod(site_union_1, a,
             {py::box(list<Any>{py::box(Int(10)), py::box(Int(11))})});
             SNK_KEEP(held60_7); SNK_CHECK_GC(60);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(4))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
-    Any held60_8 = py::dyn::callmethod(site_intersection_1, a, {b, tmp_2});
+    Any tmp_2 = py::dyn::method_there(site_intersection_1, a);  SNK_KEEP(tmp_2); SNK_CHECK(60);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(4))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(60);
+    Any held60_8 = py::dyn::callmethod(site_intersection_2, tmp_2, {b, tmp_3});
             SNK_KEEP(held60_8); SNK_CHECK(60);
     py::print_in_turn(held60, held60_2, held60_3, held60_4, held60_5, held60_6, held60_7, held60_8);
             SNK_CHECK_GC(60);
     // L61: c = set(range(20))
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(20))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(61);
-    c = py::dyn::run(py::dyn::Op(49), "set", {tmp_3});  SNK_KEEP(c); SNK_CHECK_GC(61);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(20))});
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(61);
+    c = py::dyn::run(py::dyn::Op(49), "set", {tmp_4});  SNK_KEEP(c); SNK_CHECK_GC(61);
     // L62: c -= {0} if False else set()
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(62);
-    c = py::dyn::isub(c, tmp_4);  SNK_KEEP(c); SNK_CHECK(62);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(62);
+    c = py::dyn::isub(c, tmp_5);  SNK_KEEP(c); SNK_CHECK(62);
     // L63: c.difference_update(range(0, 20, 2))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range",
+    Any tmp_6 = py::dyn::method_there(site_difference_update_1, c);  SNK_KEEP(tmp_6); SNK_CHECK(63);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "range",
             {py::box(Int(0)), py::box(Int(20)), py::box(Int(2))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(63);
-    py::dyn::callmethod(site_difference_update_1, c, {tmp_5});  SNK_CHECK(63);
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(63);
+    py::dyn::callmethod(site_difference_update_2, tmp_6, {tmp_7});  SNK_CHECK(63);
     // L64: print(c, c.pop(), c, c.issubset(range(30)), hash((1, 2)) == hash((1, 2)), hash(-1),
     //         hash(None) != 0)
     Any held64 = c;  SNK_KEEP(held64);
     Any held64_2 = py::dyn::callmethod(site_pop_1, c, {});  SNK_KEEP(held64_2); SNK_CHECK(64);
     Any held64_3 = c;  SNK_KEEP(held64_3);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(30))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(64);
-    Any held64_4 = py::dyn::callmethod(site_issubset_1, c, {tmp_6});
+    Any tmp_8 = py::dyn::method_there(site_issubset_1, c);  SNK_KEEP(tmp_8); SNK_CHECK(64);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(30))});
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(64);
+    Any held64_4 = py::dyn::callmethod(site_issubset_2, tmp_8, {tmp_9});
             SNK_KEEP(held64_4); SNK_CHECK(64);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "hash",
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(64);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "hash",
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(64);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(64);
-    bool held64_5 = py::dyn::eq(tmp_7, tmp_8);  SNK_CHECK(64);
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(64);
+    bool held64_5 = py::dyn::eq(tmp_10, tmp_11);  SNK_CHECK(64);
     Any held64_6 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(Int(-1))});
             SNK_KEEP(held64_6); SNK_CHECK_GC(64);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "hash", {Any()});  SNK_KEEP(tmp_9); SNK_CHECK_GC(64);
-    bool held64_7 = py::dyn::ne(tmp_9, py::box(Int(0)));  SNK_CHECK_GC(64);
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "hash", {Any()});
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(64);
+    bool held64_7 = py::dyn::ne(tmp_12, py::box(Int(0)));  SNK_CHECK_GC(64);
     py::print_in_turn(held64, held64_2, held64_3, held64_4, held64_5, held64_6, held64_7);
             SNK_CHECK_GC(64);
     SNK_TRY {
@@ -447,15 +454,15 @@ void walks()
 
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_upper_1{"upper"};
-    Any r = py::dyn::unbound();  SNK_CHECK(72);
-    Any i = py::dyn::unbound();  SNK_CHECK(72);
-    Any ch = py::dyn::unbound();  SNK_CHECK(72);
-    Any p = py::dyn::unbound();  SNK_CHECK(72);
-    Any q = py::dyn::unbound();  SNK_CHECK(72);
-    Any it = py::dyn::unbound();  SNK_CHECK(72);
-    Any n = py::dyn::unbound();  SNK_CHECK(72);
-    Any late = py::dyn::unbound();  SNK_CHECK(72);
-    Any words = py::dyn::unbound();  SNK_CHECK(72);
+    Any r = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any ch = py::dyn::unbound();
+    Any p = py::dyn::unbound();
+    Any q = py::dyn::unbound();
+    Any it = py::dyn::unbound();
+    Any n = py::dyn::unbound();
+    Any late = py::dyn::unbound();
+    Any words = py::dyn::unbound();
             SNK_ROOTS(r, i, ch, p, q, it, n, late, words, (Any) held73, (Int) held73_2,
                     (Any) held73_3, (Any) held73_4, (Any) held73_7, (Any) tmp_1, (Any) held73_8,
                     (Any) tmp_2, (Any) held73_9, (py::shadow::ErasedWide) held, (str) counted74_17,

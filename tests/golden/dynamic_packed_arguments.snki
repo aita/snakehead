@@ -1,0 +1,15 @@
+snakehead-interface 1
+module dynamic_packed_arguments (dynamic_packed_arguments.py)
+imports _dyn_builtins
+def tries(f: Any, _dyn_a: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes f, _dyn_a
+def named(first: Any, _dyn_rest: tuple[Any, ...], sep: str, _dyn_more: dict[str, Any]) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes first, _dyn_rest, _dyn_more
+def total(n: int, xs: tuple[int, ...]) -> int: may raise RecursionError; may allocate; escapes xs
+def two(xs: Any, n: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs, n
+class Log: heap
+  field name: str
+  field parts: Any
+  def __init__(name: str, _dyn_parts: tuple[Any, ...]) -> None: may raise RecursionError; noalloc; escapes name, _dyn_parts
+  def add(_dyn_parts: tuple[Any, ...]) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_parts
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 060e4abac6fc728147207ca3a079ea6a

@@ -143,30 +143,32 @@ Any Keep::exit_(Any t, Any v, Any tb)
     SNK_DEF("__exit__", 135, Any);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+            SNK_ROOTS(this, t, v, (Any) tmp_1, (Any) value_1, (Any) tmp_4);
     // L136: self.seen.append((t.__name__ if t else None, v))
-    Any snk_u = this->seen;  SNK_ROOTS(t, v, snk_u, (Any) value_1, (Any) snk_u_1, (Any) tmp_3);
-    bool tmp_1 = py::dyn::truth(t);  SNK_CHECK_GC(136);
+    Any tmp_1 = py::dyn::method_there(site_append_1, this->seen);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(136);
+    bool tmp_2 = py::dyn::truth(t);  SNK_CHECK(136);
     Any value_1;  SNK_KEEP(value_1);
-    if (tmp_1) {
-        Any tmp_2 = py::dyn::getattr(site_name_1, t);  SNK_CHECK(136);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+    if (tmp_2) {
+        Any tmp_3 = py::dyn::getattr(site_name_1, t);  SNK_CHECK(136);
+        value_1 = tmp_3;  SNK_KEEP(value_1);
     } else {
         value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
     }
             SNK_DROP(t);
-    Any snk_u_1 = py::box(std::pair<Any, Any>{value_1, v});
-            SNK_KEEP(snk_u_1); SNK_DROP(value_1); SNK_GC();
-    py::dyn::callmethod(site_append_1, snk_u, {snk_u_1});  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(136);
+    py::dyn::callmethod(site_append_2, tmp_1, {py::box(std::pair<Any, Any>{value_1, v})});
+            SNK_DROP(tmp_1, value_1); SNK_CHECK_GC(136);
     if (v.is_none()) {
         // L138: raise RuntimeError("from exit")
         SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("from exit"))), 138);
     }
             SNK_DROP(v); SNK_GC();
     // L139: return [0] * 3
-    Any tmp_3 = py::dyn::box_copy(list<Int>{0} * 3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(139);
-    return tmp_3;
+    Any tmp_4 = py::dyn::box_copy(list<Int>{0} * 3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(139);
+    return tmp_4;
 }
 
 gen::gen(W* m) : m(m) {}
@@ -297,7 +299,7 @@ Any noexc(W* m)
     static constinit const py::dyn::Site site_r_1{"r"};
     Any result = {};
     bool returning = false;
-    Any x = py::dyn::unbound();  SNK_CHECK(40);
+    Any x = py::dyn::unbound();
             SNK_ROOTS(m, result, x, (W*) _dyn_as_41_18, (Any) tmp_1, (Any) tmp_2);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         bool breaking = false;
@@ -424,8 +426,8 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (str) tmp_12,
                     (Keep*) keep_1);
     py::stack<Mixed> mixed_obj;  SNK_KEEP(mixed_obj);
-    dynamic_exit::w = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_exit::three = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_exit::w = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_exit::three = py::stored_global<Any>(py::dyn::unbound());
 
     // L66: for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
     //          go(W(r))
@@ -527,7 +529,11 @@ void snk_h_top()
                     SNK_KEEP(_dyn_as_116_16);
 
             dynamic_exit::three = py::stored_global<Any>(py::box(_dyn_as_116_16));  SNK_GC();
-            py::print(dynamic_exit::three);  SNK_CHECK_GC(117);
+
+            dynamic_exit::snk_h_set_three = true;
+            // L117: print(three)
+            Any three_1 = dynamic_exit::three;
+            py::print(three_1);  SNK_CHECK_GC(117);
             // L118: raise OSError(2, "no")
             SNK_RAISE(py::exception_with<OSError>(py::box(Int(2)), py::box(str("no"))), 118);
         } SNK_END_WITH

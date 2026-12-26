@@ -1,0 +1,91 @@
+snakehead-sourcemap 1
+file _enum.cppm ../../stdlib/_enum.py
+34 12 class Enum:
+g 92
+93 12 class Enum:
+g 95
+96 12 class Enum:
+g 98
+99 12 class Enum:
+g 101
+102 12 class Enum:
+g 104
+105 12 class Enum:
+g 107
+108 12 class Enum:
+g 110
+111 12 class Enum:
+g 113
+114 12 class Enum:
+file _enum.impl.cpp ../../stdlib/_enum.py
+30 13 def __init__(self, member_name_, member_value_):
+32 14 self._name_ = member_name_
+33 15 self._value_ = member_value_
+34 16 self._sort_order_ = 0
+38 19 def name(self) -> str:
+43 20 return self._name_
+48 23 def value(self):
+50 24 return self._value_
+54 26 def __repr__(self):
+60 27 return f"<{type(self).__name__}.{self._name_}: {self._value_!r}>"
+68 29 def __str__(self):
+74 30 return f"{type(self).__name__}.{self._name_}"
+80 32 def __hash__(self):
+86 33 return hash(self._name_)
+92 35 def __copy__(self):
+97 36 return self
+102 38 def __deepcopy__(self, memo):
+107 39 return self
+112 42 def _add_(members, member):
+123 43 """A new member: the earlier one of its value, where it only gives that another name."""
+134 44 for m in members.values():
+143 45 if m._value_ == member._value_:
+150 46 members[member._name_] = m
+153 47 return m
+158 49 m._sort_order_ + 1
+162 48 member._sort_order_ = (
+165 49 m._sort_order_ + 1
+170 51 members[member._name_] = member
+173 52 return member
+177 55 def _auto_(members):
+186 56 """auto(): one more than the largest value so far."""
+191 57 values = []
+197 58 for m in members.values():
+205 59 if not isinstance(m._value_, (int, float)):
+211 60 raise TypeError("unable to sort non-numeric values")
+215 61 values.append(m._value_)
+222 62 return max(values) + 1 if values else 1
+file dynamic_class_scope.cppm dynamic_class_scope.py
+27 6 class C:
+36 18 class E(Enum):
+60 12 t = (lambda: x)()
+67 15 q = lambda x=x: x
+file dynamic_class_scope.impl.cpp dynamic_class_scope.py
+25 12 t = (lambda: x)()
+f 26 30 12 <lambda>
+32 15 q = lambda x=x: x
+f 38 49 15 <lambda>
+g 60
+61 15 q = lambda x=x: x
+f 52 66 15 <lambda>
+69 4 from enum import Enum
+75 0 
+90 5 x = "g"
+103 7 x = 1
+104 8 y = [x for _ in range(2)]
+109 9 w = [i for i in range(x)]
+139 10 v = x
+141 11 u = {k: x for k in "a"}
+150 12 t = (lambda: x)()
+153 13 s = list(x for _ in "a")
+162 14 r = [x for x in "ab"]
+171 15 q = lambda x=x: x
+174 16 p = [(x, i) for i in (x, 2) if x]
+187 17 print(C.y, C.w, C.v, C.u, C.t, C.s, C.r, C.q(), C.x, C.p)
+204 18 class E(Enum):
+208 19 A = 1
+215 20 B = A + 1
+228 21 D = sum([A for A in (3, 4)])
+244 22 print(list(E))
+f 70 252 1 <module>
+256 4 from enum import Enum

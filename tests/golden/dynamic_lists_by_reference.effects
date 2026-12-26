@@ -3,13 +3,13 @@ C.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyErro
 T.__init__: noraise; may allocate: line 17 allocates a list
 grow: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 runs a dynamic operation, which may do anything
 all_ways: may raise TypeError, IndexError, ValueError, KeyError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 grows a list, which can allocate
-main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 51 runs a dynamic operation, which may do anything
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 51 calls T.__init__, which allocates a list (line 17)
 pairs: may raise TypeError; may allocate: line 116 allocates a list
 ints: may raise TypeError; may allocate: line 120 allocates a list
 Q.__init__: may raise TypeError; may allocate: line 125 allocates a list
 Q.add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 128 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 111 calls main, which runs a dynamic operation, which may do anything (line 51)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 0 calls $init, which calls main, which runs a dynamic operation, which may do anything (line 51)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 111 calls main, which allocates a list (line 52)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 0 calls $init, which calls main, which allocates a list (line 52)
 lambda (line 72): noraise; may allocate: line 72 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
 srt (line 70): may raise TypeError, ValueError; may allocate: line 71 sorts a list, which can allocate (the merge area)
 walk (line 77): may raise TypeError; may allocate: line 80 makes an int that has no range (`n` has no range), which may be a big int, which allocates

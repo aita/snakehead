@@ -30,7 +30,7 @@ struct Owner;
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any value{};
+    Int value{};
     py::member<Node> next{};
     py::member<Owner> owner{};
     Any dyn_attrs_{};
@@ -59,12 +59,12 @@ struct Owner : Object {
     SNK_SMALL Node* add(Int value);
 
     // L34: def find(self, value):
-    Any find(Any value);
+    Node* find(Int value);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any latest{};
+inline Node* latest{};
 
 // L46: def note(node):
 SNK_SMALL void note(Node* node);
@@ -85,13 +85,14 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L0: """The flow of types: a field and a result that hold an object or None, whatever the order in
-//         which the program stores them; a module variable set by a function.""" class Node:
+// L43: latest = None def note(node):
 void snk_h_start();
 
 // the names of class Node for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Node_fields_[] = {
-    py::dyn::any_field("value", [](Object* o) -> Any* { return &static_cast<Node*>(o)->value; }),
+    {"value", [](Object* o) -> Any { return py::box(static_cast<Node*>(o)->value); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Node*>(o)->value = py::stored<Int>(o, x); }, true},
     {"next", [](Object* o) -> Any { return py::box(static_cast<Node*>(static_cast<Node*>(o)->next));
         }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node>(v, true);
         if (py::raised()) return; static_cast<Node*>(o)->next = x; }},
@@ -144,7 +145,8 @@ inline const py::dyn::Method snk_dyn_Owner_methods_[] = {
         return py::box(static_cast<Owner*>(o)->add(a0_)); }},
     {"find", snk_dyn_Owner_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Owner*>(o)->find(a[0]); }},
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Owner*>(o)->find(a0_)); }},
 };
 inline const py::dyn::Param snk_dyn_Owner_init_[] = {{"name", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Owner_{&Owner::descriptor, snk_dyn_Owner_fields_, 2,

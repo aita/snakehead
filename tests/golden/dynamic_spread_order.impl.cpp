@@ -315,37 +315,42 @@ SNK_SMALL Any put(Any d, Any k)
 }
 
 // L40: def of_value(f):
-SNK_SMALL Any of_value(Any f)
+Any of_value(Any f)
 {
     SNK_DEF("of_value", 40, Any);
-    SNK_ROOTS(f, (Any) snk_u, (Any) grow_1, (Any) tmp_1, (Any) tmp_2);
 
     // L41: return f(*names, end=grow(names, "x"))
-    Any snk_u = py::box(str("end"));  SNK_KEEP(snk_u); SNK_GC();
-    Any grow_1 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("x")));
-            SNK_KEEP(grow_1); SNK_CHECK_GC(41);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {snk_u, grow_1});
+    Any part_spread = dynamic_spread_order::names;
+            SNK_ROOTS(f, part_spread, (Any) part_keyword_0, (Any) tmp_1, (Any) part_spread_result);
+    Any part_keyword_0 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("x")));
+            SNK_KEEP(part_keyword_0); SNK_CHECK_GC(41);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("end")), part_keyword_0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, dynamic_spread_order::names, tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(f, grow_1, snk_u, tmp_1); SNK_CHECK_GC(41);
-    return tmp_2;
+    Any part_spread_result = py::dyn::run(py::dyn::Op(37), "/*", {f, part_spread, tmp_1});
+            SNK_KEEP(part_spread_result); SNK_DROP(f, part_keyword_0, part_spread, tmp_1);
+            SNK_CHECK_GC(41);
+    return part_spread_result;
 }
 
 // L44: def of_object(o):
-SNK_SMALL Any of_object(Any o)
+Any of_object(Any o)
 {
     SNK_DEF("of_object", 44, Any);
-    SNK_ROOTS(o, (Any) snk_u, (Any) grow_1, (Any) tmp_1, (Any) tmp_2);
 
+    static constinit const py::dyn::Site site_only_1{"only"};
     // L45: return o.only(*names, end=grow(names, "y"))
-    Any snk_u = py::box(str("end"));  SNK_KEEP(snk_u); SNK_GC();
-    Any grow_1 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("y")));
-            SNK_KEEP(grow_1); SNK_CHECK_GC(45);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {snk_u, grow_1});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(36), "only/*", {o, dynamic_spread_order::names, tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(grow_1, o, snk_u, tmp_1); SNK_CHECK_GC(45);
-    return tmp_2;
+    Any part_spread = dynamic_spread_order::names;
+            SNK_ROOTS(o, part_spread, (Any) part_keyword_0, (Any) tmp_1, (Any) tmp_2,
+                    (Any) part_spread_result);
+    Any part_keyword_0 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("y")));
+            SNK_KEEP(part_keyword_0); SNK_CHECK_GC(45);
+    Any tmp_1 = py::dyn::method_there(site_only_1, o);  SNK_KEEP(tmp_1); SNK_CHECK(45);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("end")), part_keyword_0});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
+    Any part_spread_result = py::dyn::run(py::dyn::Op(36), "only/*", {tmp_1, part_spread, tmp_2});
+            SNK_KEEP(part_spread_result); SNK_DROP(o, part_keyword_0, part_spread, tmp_1, tmp_2);
+            SNK_CHECK_GC(45);
+    return part_spread_result;
 }
 
 // L56: def say(x):
@@ -368,12 +373,16 @@ Any say(Any x)
 }
 
 // L61: def call(xs):
-SNK_SMALL Any call(Any xs)
+Any call(Any xs)
 {
     SNK_DEF("call", 61, Any);
-    SNK_ROOTS(xs, (Any) tmp_1, (Any) say_1, (Any) snk_u, (Any) say_2, (Any) tmp_2, (Any) tmp_3);
+    SNK_ROOTS(xs, (Any) part_spread, (Any) part_keyword_0, (Any) tmp_1, (Any) tmp_2,
+            (Any) part_spread_result);
 
     // L62: return only(*say(xs), end=say("e"))
+    Any part_spread = dynamic_spread_order::say(xs);  SNK_KEEP(part_spread); SNK_CHECK_GC(62);
+    Any part_keyword_0 = dynamic_spread_order::say(py::box(str("e")));
+            SNK_KEEP(part_keyword_0); SNK_CHECK_GC(62);
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_spread_order::only>,
             fn<Any(tuple_of<Any>, Any)>>(dynamic_spread_order::only,
@@ -385,14 +394,12 @@ SNK_SMALL Any call(Any xs)
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
-    Any say_1 = dynamic_spread_order::say(xs);  SNK_KEEP(say_1); SNK_CHECK(62);
-    Any snk_u = py::box(str("end"));  SNK_KEEP(snk_u); SNK_GC();
-    Any say_2 = dynamic_spread_order::say(py::box(str("e")));  SNK_KEEP(say_2); SNK_CHECK_GC(62);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {snk_u, say_2});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("end")), part_keyword_0});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, say_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(say_1, say_2, snk_u, tmp_1, tmp_2, xs); SNK_CHECK_GC(62);
-    return tmp_3;
+    Any part_spread_result = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, part_spread, tmp_2});
+            SNK_KEEP(part_spread_result); SNK_DROP(part_keyword_0, part_spread, tmp_1, tmp_2, xs);
+            SNK_CHECK_GC(62);
+    return part_spread_result;
 }
 
 Iterator<Any>* _genexpr_65_62_closure_0::operator()(Any _gen_iter)
@@ -417,25 +424,27 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_only_1{"only"};
-            SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) snk_u, (Any) grow_1, (Any) tmp_3,
-                    (Any) held32, (Any) held32_2, (Any) tmp_4, (Any) tmp_5, (Any) snk_u_1,
-                    (Any) grow_2, (Any) tmp_6, (Any) held33, (Any) held33_2, (Any) tmp_7,
-                    (Any) tmp_8, (Any) snk_u_2, (Any) grow_3, (Any) tmp_9, (Any) held34,
-                    (Any) held34_2, (Any) tmp_10, (Any) snk_u_3, (Any) grow_4, (Any) snk_u_4,
-                    (Any) grow_5, (Any) tmp_11, (Any) tmp_12, (Any) held35, (Any) held35_2,
-                    (Any) tmp_13, (Any) tmp_14, (Any) snk_u_5, (Any) put_1, (Any) tmp_15,
-                    (Any) held36, (Any) held36_2, (Any) snk_u_6, (Any) grow_6, (Any) tmp_16,
-                    (Any) held37, (Any) held37_2, (Any) tmp_17, (Any) held48, (Any) tmp_18,
-                    (Any) held48_2, (Any) held48_3, (Any) held48_4, (Any) tmp_19, (Any) tmp_20,
-                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_65_62, (Any) tmp_25,
+    static constinit const py::dyn::Site site_only_2{"only"};
+    dynamic_spread_order::names = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_spread_order::d = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_spread_order::m = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_spread_order::xs = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) part_spread, (Any) part_keyword_0, (Any) tmp_2,
+                    (Any) tmp_3, (Any) part_spread_result, (Any) held32, (Any) tmp_4, (Any) tmp_5,
+                    (Any) snk_u, (Any) grow_1, (Any) tmp_6, (Any) held33, (Any) held33_2,
+                    (Any) tmp_7, (Any) tmp_8, (Any) snk_u_1, (Any) grow_2, (Any) tmp_9,
+                    (Any) held34, (Any) held34_2, (Any) tmp_10, (Any) snk_u_2, (Any) grow_3,
+                    (Any) snk_u_3, (Any) grow_4, (Any) tmp_11, (Any) tmp_12, (Any) held35,
+                    (Any) held35_2, (Any) tmp_13, (Any) d_1, (Any) tmp_14, (Any) snk_u_4, (Any) d_2,
+                    (Any) put_1, (Any) tmp_15, (Any) held36, (Any) d_3, (Any) part_spread_2,
+                    (Any) part_keyword_0_2, (Any) tmp_16, (Any) tmp_17, (Any) part_spread_result_2,
+                    (Any) held37, (Any) tmp_18, (Any) held48, (Any) tmp_19, (Any) held48_2,
+                    (Any) held48_3, (Any) held48_4, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
+                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_65_62, (Any) tmp_26,
                     (Iterator<Any>*) result_1, (Any) genexpr_65_62, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_xs_65_0_item_1, (Any) snk_u_7, (Any) snk_u_8, (Any) tmp_26,
-                    (Any) held70), ((Any) held70_2));
-    dynamic_spread_order::names = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_spread_order::d = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_spread_order::m = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_spread_order::xs = py::stored_global<Any>(Any());  SNK_GC();
+                    (Any) _dyn_xs_65_0_item_1, (Any) snk_u_5),
+                    ((Any) snk_u_6, (Any) tmp_27, (Any) held70, (Any) held70_2));
 
     dynamic_spread_order::names = py::stored_global<Any>(py::box(list<Any>{py::box(str("up"))}));
             SNK_GC();
@@ -443,8 +452,12 @@ void snk_h_top()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("z")), py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     dynamic_spread_order::d = py::stored_global<Any>(tmp_1);  SNK_CHECK(30);
+    dynamic_spread_order::snk_h_set_d = true;
     dynamic_spread_order::m = py::stored_global<Any>(py::box(py::make<M>()));  SNK_GC();
     // L32: print(only(*names, end=grow(names, "p")), names)
+    Any part_spread = dynamic_spread_order::names;  SNK_KEEP(part_spread);
+    Any part_keyword_0 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("p")));
+            SNK_KEEP(part_keyword_0); SNK_CHECK_GC(32);
     Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_spread_order::only>,
             fn<Any(tuple_of<Any>, Any)>>(dynamic_spread_order::only,
@@ -456,15 +469,12 @@ void snk_h_top()
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
-    Any snk_u = py::box(str("end"));  SNK_KEEP(snk_u); SNK_GC();
-    Any grow_1 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("p")));
-            SNK_KEEP(grow_1); SNK_CHECK_GC(32);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {snk_u, grow_1});
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("end")), part_keyword_0});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(32);
-    Any held32 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_2, dynamic_spread_order::names, tmp_3});
-            SNK_KEEP(held32); SNK_CHECK_GC(32);
-    Any held32_2 = dynamic_spread_order::names;  SNK_KEEP(held32_2);
-    py::print(held32, held32_2);  SNK_CHECK_GC(32);
+    Any part_spread_result = py::dyn::run(py::dyn::Op(37), "/*", {tmp_2, part_spread, tmp_3});
+            SNK_KEEP(part_spread_result); SNK_CHECK_GC(32);
+    Any held32 = dynamic_spread_order::names;  SNK_KEEP(held32);
+    py::print(part_spread_result, held32);  SNK_CHECK_GC(32);
     // L33: print(only("x", *names, end=grow(names, "q")), names)
     Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_spread_order::only>,
@@ -479,10 +489,10 @@ void snk_h_top()
             SNK_KEEP(tmp_4); SNK_CHECK_GC(33);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*01",
             {py::box(str("x")), dynamic_spread_order::names});  SNK_KEEP(tmp_5); SNK_CHECK_GC(33);
-    Any snk_u_1 = py::box(str("end"));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any grow_2 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("q")));
-            SNK_KEEP(grow_2); SNK_CHECK_GC(33);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {snk_u_1, grow_2});
+    Any snk_u = py::box(str("end"));  SNK_KEEP(snk_u); SNK_GC();
+    Any grow_1 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("q")));
+            SNK_KEEP(grow_1); SNK_CHECK_GC(33);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {snk_u, grow_1});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
     Any held33 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_4, tmp_5, tmp_6});
             SNK_KEEP(held33); SNK_CHECK_GC(33);
@@ -503,10 +513,10 @@ void snk_h_top()
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list*11",
             {dynamic_spread_order::names, dynamic_spread_order::names});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(34);
-    Any snk_u_2 = py::box(str("end"));  SNK_KEEP(snk_u_2); SNK_GC();
-    Any grow_3 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("r")));
-            SNK_KEEP(grow_3); SNK_CHECK_GC(34);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {snk_u_2, grow_3});
+    Any snk_u_1 = py::box(str("end"));  SNK_KEEP(snk_u_1); SNK_GC();
+    Any grow_2 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("r")));
+            SNK_KEEP(grow_2); SNK_CHECK_GC(34);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {snk_u_1, grow_2});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(34);
     Any held34 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_7, tmp_8, tmp_9});
             SNK_KEEP(held34); SNK_CHECK_GC(34);
@@ -527,15 +537,15 @@ void snk_h_top()
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
             const auto a2_ = py::dyn::to_dict(a[2]); if (py::raised()) return Any();
             return f(a0_, a1_, a2_); });  SNK_KEEP(tmp_10); SNK_CHECK_GC(35);
-    Any snk_u_3 = py::box(str("end"));  SNK_KEEP(snk_u_3); SNK_GC();
-    Any grow_4 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("s")));
+    Any snk_u_2 = py::box(str("end"));  SNK_KEEP(snk_u_2); SNK_GC();
+    Any grow_3 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("s")));
+            SNK_KEEP(grow_3); SNK_CHECK_GC(35);
+    Any snk_u_3 = py::box(str("u"));  SNK_KEEP(snk_u_3); SNK_GC();
+    Any grow_4 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("t")));
             SNK_KEEP(grow_4); SNK_CHECK_GC(35);
-    Any snk_u_4 = py::box(str("u"));  SNK_KEEP(snk_u_4); SNK_GC();
-    Any grow_5 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("t")));
-            SNK_KEEP(grow_5); SNK_CHECK_GC(35);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_4, grow_5});
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_3, grow_4});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(35);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "kwargs*01", {snk_u_3, grow_4, tmp_11});
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "kwargs*01", {snk_u_2, grow_3, tmp_11});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(35);
     Any held35 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_10, dynamic_spread_order::names, tmp_12});
             SNK_KEEP(held35); SNK_CHECK_GC(35);
@@ -556,31 +566,34 @@ void snk_h_top()
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
             const auto a2_ = py::dyn::to_dict(a[2]); if (py::raised()) return Any();
             return f(a0_, a1_, a2_); });  SNK_KEEP(tmp_13); SNK_CHECK_GC(36);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {dynamic_spread_order::d});
+    Any d_1 = dynamic_spread_order::d;  SNK_KEEP(d_1);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {d_1});
             SNK_KEEP(tmp_14); SNK_CHECK_GC(36);
-    Any snk_u_5 = py::box(str("end"));  SNK_KEEP(snk_u_5); SNK_GC();
-    Any put_1 = dynamic_spread_order::put(dynamic_spread_order::d, py::box(str("y")));
+    Any snk_u_4 = py::box(str("end"));  SNK_KEEP(snk_u_4); SNK_GC();
+    Any d_2 = dynamic_spread_order::d;  SNK_KEEP(d_2);
+    Any put_1 = dynamic_spread_order::put(d_2, py::box(str("y")));
             SNK_KEEP(put_1); SNK_CHECK_GC(36);
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "kwargs*10", {tmp_14, snk_u_5, put_1});
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "kwargs*10", {tmp_14, snk_u_4, put_1});
             SNK_KEEP(tmp_15); SNK_CHECK_GC(36);
     Any held36 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_13, dynamic_spread_order::names, tmp_15});
             SNK_KEEP(held36); SNK_CHECK_GC(36);
-    Any held36_2 = dynamic_spread_order::d;  SNK_KEEP(held36_2);
-    py::print(held36, held36_2);  SNK_CHECK_GC(36);
+    Any d_3 = dynamic_spread_order::d;  SNK_KEEP(d_3);
+    py::print(held36, d_3);  SNK_CHECK_GC(36);
     // L37: print(m.only(*names, end=grow(names, "w")), names)
-    Any snk_u_6 = py::box(str("end"));  SNK_KEEP(snk_u_6); SNK_GC();
-    Any grow_6 = dynamic_spread_order::grow(dynamic_spread_order::names, py::box(str("w")));
-            SNK_KEEP(grow_6); SNK_CHECK_GC(37);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {snk_u_6, grow_6});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(37);
-    Any held37 = py::dyn::run(py::dyn::Op(36), "only/*",
-            {dynamic_spread_order::m, dynamic_spread_order::names, tmp_16});
-            SNK_KEEP(held37); SNK_CHECK_GC(37);
-    Any held37_2 = dynamic_spread_order::names;  SNK_KEEP(held37_2);
-    py::print(held37, held37_2);  SNK_CHECK_GC(37);
+    Any part_spread_2 = dynamic_spread_order::names;  SNK_KEEP(part_spread_2);
+    Any part_keyword_0_2 = dynamic_spread_order::grow(dynamic_spread_order::names,
+            py::box(str("w")));  SNK_KEEP(part_keyword_0_2); SNK_CHECK_GC(37);
+    Any tmp_16 = py::dyn::method_there(site_only_1, dynamic_spread_order::m);
+            SNK_KEEP(tmp_16); SNK_CHECK(37);
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("end")), part_keyword_0_2});
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(37);
+    Any part_spread_result_2 = py::dyn::run(py::dyn::Op(36), "only/*",
+            {tmp_16, part_spread_2, tmp_17});  SNK_KEEP(part_spread_result_2); SNK_CHECK_GC(37);
+    Any held37 = dynamic_spread_order::names;  SNK_KEEP(held37);
+    py::print(part_spread_result_2, held37);  SNK_CHECK_GC(37);
 
     // L48: print(of_value(only), of_value(m.only), of_object(m), names)
-    Any tmp_17 =
+    Any tmp_18 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_spread_order::only>,
             fn<Any(tuple_of<Any>, Any)>>(dynamic_spread_order::only,
             []() -> const py::dyn::FuncInfo* {
@@ -590,12 +603,12 @@ void snk_h_top()
              const auto a0_ = py::dyn::to_tuple(a[0]);
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(48);
-    Any held48 = dynamic_spread_order::of_value(tmp_17);  SNK_KEEP(held48); SNK_CHECK(48);
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(48);
+    Any held48 = dynamic_spread_order::of_value(tmp_18);  SNK_KEEP(held48); SNK_CHECK(48);
 
-    Any tmp_18 = py::dyn::getattr(site_only_1, dynamic_spread_order::m);
-            SNK_KEEP(tmp_18); SNK_CHECK(48);
-    Any held48_2 = dynamic_spread_order::of_value(tmp_18);  SNK_KEEP(held48_2); SNK_CHECK(48);
+    Any tmp_19 = py::dyn::getattr(site_only_2, dynamic_spread_order::m);
+            SNK_KEEP(tmp_19); SNK_CHECK(48);
+    Any held48_2 = dynamic_spread_order::of_value(tmp_19);  SNK_KEEP(held48_2); SNK_CHECK(48);
 
     Any held48_3 = dynamic_spread_order::of_object(dynamic_spread_order::m);
             SNK_KEEP(held48_3); SNK_CHECK(48);
@@ -610,24 +623,24 @@ void snk_h_top()
     //              print(call(xs))
     //          except TypeError:
     //              print("TypeError")
-    Any tmp_19 = py::box(list<Any>{py::box(str("a"))});  SNK_KEEP(tmp_19); SNK_GC();
-    Any tmp_20 = py::box(std::pair<Any, Any>{py::box(str("b")), py::box(str("c"))});
-            SNK_KEEP(tmp_20); SNK_GC();
-    Any tmp_21 = py::box(str("de"));  SNK_KEEP(tmp_21); SNK_GC();
-    Any tmp_22 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(Int(1))});
-            SNK_KEEP(tmp_22); SNK_CHECK_GC(65);
-    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(str("s"))});
+    Any tmp_20 = py::box(list<Any>{py::box(str("a"))});  SNK_KEEP(tmp_20); SNK_GC();
+    Any tmp_21 = py::box(std::pair<Any, Any>{py::box(str("b")), py::box(str("c"))});
+            SNK_KEEP(tmp_21); SNK_GC();
+    Any tmp_22 = py::box(str("de"));  SNK_KEEP(tmp_22); SNK_GC();
+    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(Int(1))});
             SNK_KEEP(tmp_23); SNK_CHECK_GC(65);
-    Any tmp_24 = py::box(py::make<Items>());  SNK_KEEP(tmp_24); SNK_GC();
+    Any tmp_24 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(str("s"))});
+            SNK_KEEP(tmp_24); SNK_CHECK_GC(65);
+    Any tmp_25 = py::box(py::make<Items>());  SNK_KEEP(tmp_25); SNK_GC();
 
     fn<Iterator<Any>*(Any)> _genexpr_65_62 = _genexpr_65_62_closure_0{};  SNK_KEEP(_genexpr_65_62);
 
-    Any tmp_25 = py::dyn::iterator_of(py::box(list<Any>{py::box(str("g"))}));
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(65);
-    Iterator<Any>* result_1 = _genexpr_65_62(tmp_25);  SNK_KEEP(result_1); SNK_CHECK_GC(65);
+    Any tmp_26 = py::dyn::iterator_of(py::box(list<Any>{py::box(str("g"))}));
+            SNK_KEEP(tmp_26); SNK_CHECK_GC(65);
+    Iterator<Any>* result_1 = _genexpr_65_62(tmp_26);  SNK_KEEP(result_1); SNK_CHECK_GC(65);
     Any genexpr_65_62 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_65_62); SNK_GC();
     {
-        auto&& held = list<Any>{tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, genexpr_65_62,
+        auto&& held = list<Any>{tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, genexpr_65_62,
                 py::box(list<Any>()), py::box(Int(5)), Any()};  SNK_KEEP(held); SNK_GC();
 
         for (Any _dyn_xs_65_0_item_1 : held) {  SNK_KEEP(_dyn_xs_65_0_item_1); SNK_GC();
@@ -638,9 +651,12 @@ void snk_h_top()
 
             Any _dyn_xs_65_0_1 = dynamic_spread_order::_dyn_xs_65_0;
             dynamic_spread_order::xs = py::stored_global<Any>(_dyn_xs_65_0_1);
+
+            dynamic_spread_order::snk_h_set_xs = true;
             SNK_TRY {
                 // L67: print(call(xs))
-                Any call_1 = dynamic_spread_order::call(dynamic_spread_order::xs);  SNK_CHECK(67);
+                Any xs_1 = dynamic_spread_order::xs;
+                Any call_1 = dynamic_spread_order::call(xs_1);  SNK_CHECK(67);
                 py::print(call_1);  SNK_CHECK(67);
             } SNK_EXCEPT(TypeError) {
                 py::print("TypeError");
@@ -648,25 +664,26 @@ void snk_h_top()
         }
     }
     // L70: print(max(*[3, 1], key=lambda v: -v), sorted(*[[2, 1]], reverse=True))
-    Any snk_u_7 = py::box(Int(3));  SNK_KEEP(snk_u_7); SNK_GC();
-    Any snk_u_8 = py::box(Int(1));  SNK_KEEP(snk_u_8); SNK_GC();
-    Any tmp_26 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any snk_u_5 = py::box(Int(3));  SNK_KEEP(snk_u_5); SNK_GC();
+    Any snk_u_6 = py::box(Int(1));  SNK_KEEP(snk_u_6); SNK_GC();
+    Any tmp_27 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_26); SNK_CHECK_GC(70);
-    Any held70 = py::dyn::run(py::dyn::Op(49), "max/key", {snk_u_7, snk_u_8, tmp_26});
+            SNK_KEEP(tmp_27); SNK_CHECK_GC(70);
+    Any held70 = py::dyn::run(py::dyn::Op(49), "max/key", {snk_u_5, snk_u_6, tmp_27});
             SNK_KEEP(held70); SNK_CHECK_GC(70);
     Any held70_2 = py::dyn::run(py::dyn::Op(49), "sorted/reverse",
             {py::box(list<Any>{py::box(Int(2)), py::box(Int(1))}), py::box(true)});
             SNK_KEEP(held70_2);
-            SNK_DROP(_genexpr_65_62, grow_1, grow_2, grow_3, grow_4, grow_5, grow_6, put_1);
-            SNK_DROP(result_1, held32_2, held32, held33_2, held33, held34_2, held34, held35_2);
-            SNK_DROP(held35, held36_2, held36, held37_2, held37, held48_2, held48_3, held48_4);
-            SNK_DROP(held48, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6);
-            SNK_DROP(snk_u_7, snk_u_8, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
-            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_2, tmp_25, tmp_26, tmp_3);
+            SNK_DROP(_genexpr_65_62, d_1, d_2, d_3, grow_1, grow_2, grow_3, grow_4);
+            SNK_DROP(put_1, result_1, held32, held33_2, held33, held34_2, held34, held35_2);
+            SNK_DROP(held35, held36, held37, held48_2, held48_3, held48_4, held48, part_keyword_0);
+            SNK_DROP(part_keyword_0_2, part_spread, part_spread_2, part_spread_result);
+            SNK_DROP(part_spread_result_2, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5);
+            SNK_DROP(snk_u_6, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_26, tmp_27, tmp_3);
             SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(70);
     py::print_in_turn(held70, held70_2);  SNK_DROP(held70_2, held70); SNK_CHECK_GC(70);
 }

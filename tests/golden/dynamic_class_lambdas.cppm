@@ -240,10 +240,13 @@ inline Any snk_u_Zudyncls_VZd_x{};
 inline Any s{};
 inline Any _dyn_o_37_0{};
 inline bool snk_h_set_Zudyn_o_37_0{};
+inline bool snk_h_set_o{};
 inline Any _dyn_q_87_0{};
 inline bool snk_h_set_Zudyn_q_87_0{};
+inline bool snk_h_set_q{};
 inline Any _dyn_s_121_0{};
 inline bool snk_h_set_Zudyn_s_121_0{};
+inline bool snk_h_set_s{};
 
 // L20: def f(o):
 Any f(Any o);
