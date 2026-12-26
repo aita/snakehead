@@ -4921,7 +4921,10 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
             return type_error(std::string(shown) + "() takes no arguments"), Any();
         Any bound[max_params];
         bind_args(shown, t->init_params, t->ninit, 1, args, s.npos, s.kw.data(), s.nkw, bound);
-        return raised() ? Any() : t->make(bound);
+        if (raised())
+            return Any();
+        const Unrooted unrooted(held);
+        return t->make(bound);
     }
     if (is_func(f))
         return call_function(func_obj(f), args, s.npos, s.kw.data(), s.nkw, held);
