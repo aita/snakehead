@@ -1913,10 +1913,10 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
   | _ when dynamic_now () ->
     check_lambda fs ~expected:(TFunc (List.map (fun _ -> TAny) args.args, TAny)) loc args body
   | _ when !Implicit.active ->
-    let key = "lambda@" ^ place_key loc in
+    let key = "lambda@" ^ place_key loc and home = !cur_mod in
     let names = List.map (fun (x : A.arg) -> x.name) args.args in
     let call loc' tys =
-      closure_instance loc' key tys names (fun _ ->
+      closure_instance ~home loc' key tys names (fun _ ->
           match (check_lambda fs ~expected:(TFunc (tys, TVar "?lambda'")) loc args body).ty with
           | TFunc (_, r) -> r
           | _ -> TNone) in
@@ -8339,7 +8339,9 @@ and field_by_name fs loc (b : expr) attr : (ty * (cls * field) list) option =
     | cs -> (
       match (try Anys.tried (fun () -> Anys.unreached (fun () -> List.map field cs)) with Syntax.Diag.Error _ -> [ None ]) with
       | Some (t, _) :: _ as all when List.for_all (function Some (u, _) -> equal_ty t u | None -> false) all -> Some (t, List.map (fun x -> snd (Option.get x)) all)
-      | _ -> None)
+      | _ -> None
+      (* (no call before this one says the field's type, and what is checked is not put off until one does: an Any) *)
+      | exception Implicit.Unfilled _ when not (Implicit.may_wait ()) -> None)
 
 and read_by_name fs loc (b : expr) attr =
   let name = "getattr:" ^ attr in
@@ -8387,7 +8389,8 @@ and method_of_name fs loc (f : A.expr) (b : expr) attr args kws =
                       && List.for_all (fun (k : A.keyword) -> List.exists (fun p -> Some p.pname = k.arg) ps) kws in
            match if not fits then None
              (* (an error in the body is the body's own, which says what names to add) *)
-             else if !Implicit.active && implicit_meth m then Some (Anys.unreached call)
+             else if !Implicit.active && implicit_meth m then
+               (match Anys.unreached call with x -> Some x | exception Implicit.Unfilled _ when not (Implicit.may_wait ()) -> None)
              else (try Some (Anys.tried (fun () -> Anys.unreached call)) with Syntax.Diag.Error _ -> None) with
            | Some r when (r.ty = TNone || kept_in_any r.ty)
                       && (!Implicit.active || List.for_all (fun (p : param) -> p.pty = TAny || kept_in_any p.pty) m.msig.params) ->
@@ -11470,8 +11473,9 @@ and placeholder_call fs loc (c : expr) args kws =
     | _ -> error loc "this call is not supported")
   | _ -> error loc "this call is not supported"
 
-(* An instance of a lambda or a nested function, recorded as an implicit template's. *)
-and closure_instance loc key (tys : ty list) (names : string list) (check : Implicit.inst -> ty) =
+(* An instance of a lambda or a nested function of the module [home], recorded as an implicit template's: what calls it may
+   be another module's. *)
+and closure_instance ~home loc key (tys : ty list) (names : string list) (check : Implicit.inst -> ty) =
   let ikey = key ^ "(" ^ String.concat ", " (List.map ty_name tys) ^ ")" in
   Implicit.note_called key;
   match Hashtbl.find_opt Implicit.instances ikey with
@@ -11487,8 +11491,15 @@ and closure_instance loc key (tys : ty list) (names : string list) (check : Impl
     Implicit.order := i :: !Implicit.order;
     let saved = !Implicit.stack in
     Implicit.stack := i :: saved;
-    let r = (try check i with ex -> Implicit.stack := saved; Hashtbl.remove Implicit.instances ikey; raise ex) in
-    Implicit.stack := saved;
+    let from = !cur_mod in
+    let restore () = Implicit.stack := saved; if home <> from then enter_mod from in
+    let r = (try if home <> from then enter_mod home; check i with ex ->
+        (* (an error in the body is one of its module's file) *)
+        let file = !Syntax.Diag.file in
+        restore (); Hashtbl.remove Implicit.instances ikey;
+        (match ex with Syntax.Diag.Error _ -> Syntax.Diag.file := file | _ -> ());
+        raise ex) in
+    restore ();
     i.ret <- Some r; i.done_ <- true;
     r
 
@@ -14358,11 +14369,11 @@ and nested_def fs loc (f : A.funcdef) =
   if implicit then begin
     (* a nested function whose types are inferred: each call checks it for its argument types,
        under a name of its own *)
-    let key = "def@" ^ place_key loc in
+    let key = "def@" ^ place_key loc and home = !cur_mod in
     let names = List.map (fun (x : A.arg) -> x.name) f.fargs.args in
     let count = ref 0 in
     let call _ tys =
-      closure_instance loc key tys names (fun i ->
+      closure_instance ~home loc key tys names (fun i ->
           incr count;
           let retv = Implicit.fresh_var "r" (Implicit.PRet i) in
           let args = List.mapi (fun k (x : A.arg) ->

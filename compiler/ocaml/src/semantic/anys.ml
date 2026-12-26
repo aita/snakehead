@@ -78,14 +78,15 @@ let fail file loc msg =
 (* Whether an error in [file] can be dealt with there: a module with the marker *)
 let ours file = Hashtbl.mem marked file || Hashtbl.fold (fun _ (d, _) acc -> acc || d = file) trees false
 
-(* [f ()], a check whose error its caller catches, to check the same body in another way: no error in it adds names *)
+(* [f ()], a check whose error its caller catches, to check the same body in another way: no error in it adds names, and
+   the place of the next is not of the module that this one was in *)
 let trying = ref false
 let tried f =
-  let saved = !trying in
+  let saved = !trying and file = !Syntax.Diag.file in
   trying := true;
   match Fun.protect ~finally:(fun () -> trying := saved) f with
   | r -> r
-  | exception e -> suspect := None; raise e
+  | exception e -> suspect := None; Syntax.Diag.file := file; raise e
 
 (* What a statement that failed would have given a type, in this run: locals by their ids, names of a module's
    top, fields, results by their instances. A statement that reads one fails with [cascade], which blames
