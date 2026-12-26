@@ -416,8 +416,8 @@ class Functions:
             return False
         return all(class_key(d) not in self.asked.classes for d in [c] + above(c) + below(c))
 
-    def meth_ok(self, m: Meth, captured: dict[int, bool], setters: list[int], protocol: dict[str, bool]) -> bool:
-        if m.host or m.is_async or len(m.instances) > 0 or len(m.tparams) > 0 or m.user_property or m.index in setters:
+    def meth_ok(self, m: Meth, captured: dict[int, bool], protocol: dict[str, bool]) -> bool:
+        if m.host or m.is_async or len(m.instances) > 0 or len(m.tparams) > 0 or m.user_property or m.name.startswith("$set_"):
             return False
         if not self.class_ok(m.cls) or is_bridge(m) or shown_own(m.name) != m.name:
             return False
@@ -435,7 +435,6 @@ class Functions:
         for f in self.functions:
             for v in f.captures:
                 captured[v.id] = True
-        setters = [m.setter.index for m in self.methods if m.setter is not None]
         protocol = {m.name: True for c in self.p.classes if c.kind == "protocol" for m in c.methods}
         for f in self.functions:
             if self.func_ok(f, captured):
@@ -448,7 +447,7 @@ class Functions:
             groups.setdefault(self.family(m), []).append(m)
         for k, ms in groups.items():
             first = ms[0]
-            if all(self.meth_ok(m, captured, setters, protocol) and self.same_shape(m, first) for m in ms):
+            if all(self.meth_ok(m, captured, protocol) and self.same_shape(m, first) for m in ms):
                 self.known[k] = first.params
                 self.result[k] = first.result
                 self.bodies[k] = [Body(m.params, m.body) for m in ms]
