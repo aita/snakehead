@@ -1,4 +1,4 @@
-41 programs lose every type
+40 programs lose every type
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
 dynamic_call_errors: iterating a tuple whose items have no one type
 dynamic_chained_assignment: a T made into an Any would be another object
@@ -17,7 +17,6 @@ dynamic_random_choice: iterating a tuple whose items have no one type
 dynamic_spread_order: iterating a tuple whose items have no one type
 dynamic_std_functions: iterating a tuple whose items have no one type
 dynamic_unassigned_globals: A.__str__() reads module variable tag, which is assigned only later in the module's top: CPython raises NameError here (assign tag before this line)
-dynamic_union_alias: isinstance() with a type that is not a member of B | D | int
 dynlists: a T made into an Any
 dynoverride: an Any value where only T was seen
 dynsigs: a T made into an Any
