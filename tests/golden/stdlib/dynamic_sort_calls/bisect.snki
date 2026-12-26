@@ -1,0 +1,4 @@
+snakehead-interface 1
+module bisect (../../stdlib/bisect.py)
+imports 
+cpp-interface b1175a9e776c5e74e29a01a472d3cd36

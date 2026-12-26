@@ -23,12 +23,12 @@ class Job: heap
 class Grows: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
-  def __lt__(other: Any) -> bool: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes self, other
+  def __lt__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, other
 def key(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
 class C: heap
   field n: Any
   def __init__(n: Any) -> None: noalloc; escapes n
-  def __lt__(other: Any) -> bool: may raise IndexError, NameError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes other
+  def __lt__(other: Any) -> bool: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 43419a51d62ab5aba5c7510ea3461035
+cpp-interface 0d715e889aa88a2dc9676524427797b7

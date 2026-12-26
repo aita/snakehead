@@ -1021,6 +1021,17 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
        of the module's top that nothing names: it is not compiled) *)
     let named fi = fi.icls <> None || String.contains fi.ikey '@' || List.mem fi.idef.fname fi.iu.reachable in
     List.iter (fun fi -> if Hashtbl.mem Types.mixed_mods fi.iu.cname && named fi then Anys.fail fi.iu.display fi.istmt.sloc "is never called") uncalled;
+    (* ... nor a method of a module whose types all are known, whose name dynamic code of another module calls on what it is
+       given (logging, a stream's write): the module is checked again as one that may have Anys *)
+    if Hashtbl.length Types.marked_mods > 0 && Hashtbl.length Types.dynamic_mods > 0 then begin
+      let names = Hashtbl.create 64 in
+      let rec expr (e : A.expr) = (match e.desc with A.Attribute (_, n) -> Hashtbl.replace names n () | _ -> ()); List.iter expr (W.children e) in
+      let rec stmt (s : A.stmt) = List.iter expr (W.stmt_exprs s); List.iter (List.iter stmt) (W.blocks s);
+        match s.s with A.FunctionDef f -> List.iter stmt f.body | A.ClassDef c -> List.iter stmt c.cbody | _ -> () in
+      List.iter (fun (u : unit_in) -> if Hashtbl.mem Types.dynamic_mods u.cname then List.iter stmt u.ast.body) units;
+      List.iter (fun fi -> if Hashtbl.mem Types.marked_mods fi.iu.cname && fi.icls <> None && Hashtbl.mem names fi.idef.fname then
+                    error fi.iu fi.istmt.sloc "is never called but by its name, by dynamic code") uncalled
+    end;
     Anys.finish_run ();
     List.iter (fun fi ->
         (* a module a host drives: its callers are not in the program (R1) *)

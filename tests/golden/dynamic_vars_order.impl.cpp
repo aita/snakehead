@@ -24,13 +24,13 @@ SNK_SMALL void Base::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "dynamic_vars_order.py", 4};
     SNK_FRAME(void);
     SNK_ENTER();
-    static constinit const snakehead::dyn::Site site_b_1{"b"};
     a = 1;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, k);
     if (k != 0) {
-        snakehead::dyn::setattr(site_b_1, snakehead::box(this), snakehead::box(snakehead::Int(2)));
+        snakehead::dyn::run(snakehead::dyn::Op(49), "setattr",
+                            {snakehead::box(this), snakehead::box(snakehead::str("b")), snakehead::box(snakehead::Int(2))});
         SNK_CHECK(6);
         snakehead::shadow::safe_point();
     }
@@ -138,13 +138,13 @@ SNK_SMALL void Lazy::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "dynamic_vars_order.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
-    static constinit const snakehead::dyn::Site site_x_1{"x"};
     q = 1;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, k);
     if (k != 0) {
-        snakehead::dyn::setattr(site_x_1, snakehead::box(this), snakehead::box(snakehead::Int(7)));
+        snakehead::dyn::run(snakehead::dyn::Op(49), "setattr",
+                            {snakehead::box(this), snakehead::box(snakehead::str("x")), snakehead::box(snakehead::Int(7))});
         SNK_CHECK(22);
         snakehead::shadow::safe_point();
     }
@@ -330,10 +330,11 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_more_1{"more"};
-    ::snk::dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     SNK_ROOTS(depth_.context(), D*, snakehead::Any, Base*, snakehead::Any, snakehead::Any, Lazy*,
               snakehead::Any, Lazy*, snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any,
               N*, E*);
+    ::snk::dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    snakehead::shadow::safe_point();
     ::snk::dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(5)));
     snakehead::shadow::safe_point();
     // L25: for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)

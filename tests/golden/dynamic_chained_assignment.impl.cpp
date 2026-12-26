@@ -41,11 +41,17 @@ void f(snakehead::Any o, snakehead::Any k)
     static constinit const snakehead::dyn::Site site_p_3{"p"};
     static constinit const snakehead::dyn::Site site_p_4{"p"};
     snakehead::Any x = snakehead::dyn::unbound();
+    SNK_CHECK(6);
     snakehead::Any y = snakehead::dyn::unbound();
+    SNK_CHECK(6);
     snakehead::Any d = snakehead::dyn::unbound();
+    SNK_CHECK(6);
     snakehead::Any a = snakehead::dyn::unbound();
+    SNK_CHECK(6);
     snakehead::Any b = snakehead::dyn::unbound();
+    SNK_CHECK(6);
     snakehead::Any z = snakehead::dyn::unbound();
+    SNK_CHECK(6);
     SNK_ROOTS(depth_.context(), decltype(o), decltype(k), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -194,9 +200,11 @@ void snk_h_top()
     static constinit const snakehead::dyn::Site site_x_1{"x"};
     static constinit const snakehead::dyn::Site site_x_2{"x"};
     static constinit const snakehead::dyn::Site site_x_3{"x"};
-    ::snk::dynamic_chained_assignment::c = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
-    ::snk::dynamic_chained_assignment::g = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
+    ::snk::dynamic_chained_assignment::c = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    snakehead::shadow::safe_point();
+    ::snk::dynamic_chained_assignment::g = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    snakehead::shadow::safe_point();
     ::snk::dynamic_chained_assignment::c = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::make<C>()));
     snakehead::shadow::safe_point();
     ::snk::dynamic_chained_assignment::f(::snk::dynamic_chained_assignment::c,

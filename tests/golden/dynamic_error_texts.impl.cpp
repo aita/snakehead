@@ -708,9 +708,13 @@ void index(snakehead::Any k)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any big = snakehead::dyn::unbound();
+    SNK_CHECK(36);
     snakehead::Any xs = snakehead::dyn::unbound();
+    SNK_CHECK(36);
     snakehead::Any i = snakehead::dyn::unbound();
+    SNK_CHECK(36);
     snakehead::Any t = snakehead::dyn::unbound();
+    SNK_CHECK(36);
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any,
               snakehead::Any, snakehead::Int, char32_t, snakehead::str);
@@ -893,10 +897,13 @@ void snk_h_top()
     static constinit const snakehead::dyn::Site site_y_1{"y"};
     static constinit const snakehead::dyn::Site site_z_1{"z"};
     static constinit const snakehead::dyn::Site site_q_1{"q"};
-    ::snk::dynamic_error_texts::a = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
-    ::snk::dynamic_error_texts::i = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
-    ::snk::dynamic_error_texts::k = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
+    ::snk::dynamic_error_texts::a = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    snakehead::shadow::safe_point();
+    ::snk::dynamic_error_texts::i = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    snakehead::shadow::safe_point();
+    ::snk::dynamic_error_texts::k = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    snakehead::shadow::safe_point();
     ::snk::dynamic_error_texts::a = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::make<A>()));
     snakehead::shadow::safe_point();
     snakehead::dyn::setattr(site_x_1, ::snk::dynamic_error_texts::a, snakehead::Any());
@@ -928,10 +935,7 @@ void snk_h_top()
             snakehead::shadow::root<0>(snk_roots_, _dyn_i_31_0_1);
             ::snk::dynamic_error_texts::i = snakehead::stored_global<snakehead::Any>(snakehead::box(_dyn_i_31_0_1));
             snakehead::shadow::root<0>(snk_roots_, _dyn_i_31_0_1);
-            ::snk::dynamic_error_texts::snk_h_set_i = true;
-            // L32: tried(i)
-            snakehead::Any i_1 = ::snk::dynamic_error_texts::i;
-            ::snk::dynamic_error_texts::tried(i_1);
+            ::snk::dynamic_error_texts::tried(::snk::dynamic_error_texts::i);
             SNK_CHECK(32);
         }
     }
@@ -949,14 +953,9 @@ void snk_h_top()
             snakehead::shadow::root<1>(snk_roots_, _dyn_k_53_0_1);
             ::snk::dynamic_error_texts::k = snakehead::stored_global<snakehead::Any>(snakehead::box(_dyn_k_53_0_1));
             snakehead::shadow::root<1>(snk_roots_, _dyn_k_53_0_1);
-            ::snk::dynamic_error_texts::snk_h_set_k = true;
-            // L54: print(k)
-            snakehead::Any k_1 = ::snk::dynamic_error_texts::k;
-            snakehead::print(k_1);
+            snakehead::print(::snk::dynamic_error_texts::k);
             SNK_CHECK(54);
-            // L55: index(k)
-            snakehead::Any k_2 = ::snk::dynamic_error_texts::k;
-            ::snk::dynamic_error_texts::index(k_2);
+            ::snk::dynamic_error_texts::index(::snk::dynamic_error_texts::k);
             SNK_CHECK(55);
         }
     }

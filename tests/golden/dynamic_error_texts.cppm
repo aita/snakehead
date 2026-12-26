@@ -32,10 +32,8 @@ inline snakehead::Any i{};
 inline snakehead::Any k{};
 inline snakehead::Int _dyn_i_31_0{};
 inline bool snk_h_set_Zudyn_i_31_0{};
-inline bool snk_h_set_i{};
 inline snakehead::Int _dyn_k_53_0{};
 inline bool snk_h_set_Zudyn_k_53_0{};
-inline bool snk_h_set_k{};
 
 // L6: def g(o, n):
 SNK_SMALL snakehead::Any g(snakehead::Any o, snakehead::Any n);

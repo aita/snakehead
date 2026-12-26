@@ -50,7 +50,9 @@ snakehead::Any heappop(snakehead::Any heap)
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_pop_1{"pop"};
     snakehead::Any lastelt = snakehead::dyn::unbound();
+    SNK_CHECK(19);
     snakehead::Any returnitem = snakehead::dyn::unbound();
+    SNK_CHECK(19);
     // L20: if not heap:
     //          raise IndexError("index out of range")
     SNK_ROOTS(snakehead::ctx(), decltype(heap), snakehead::Any, snakehead::Any);
@@ -92,6 +94,7 @@ snakehead::Any heapreplace(snakehead::Any heap, snakehead::Any item)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any returnitem = snakehead::dyn::unbound();
+    SNK_CHECK(32);
     // L42: if not heap:
     //          raise IndexError("index out of range")
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(item), snakehead::Any);
@@ -167,7 +170,9 @@ void heapify(snakehead::Any x)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any n = snakehead::dyn::unbound();
+    SNK_CHECK(61);
     snakehead::Any i = snakehead::dyn::unbound();
+    SNK_CHECK(61);
     // L62: n = len(x)
     SNK_ROOTS(snakehead::ctx(), decltype(x), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::RangeLoop<false>, snakehead::Int);
@@ -219,8 +224,11 @@ void _siftdown(snakehead::Any heap, snakehead::Any startpos, snakehead::Any pos)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any size = snakehead::dyn::unbound();
+    SNK_CHECK(77);
     snakehead::Any parentpos = snakehead::dyn::unbound();
+    SNK_CHECK(77);
     snakehead::Any before = snakehead::dyn::unbound();
+    SNK_CHECK(77);
     // L77: size = len(heap)
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(startpos), decltype(pos), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int,
@@ -318,8 +326,11 @@ void _siftup(snakehead::Any heap, snakehead::Any pos)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any endpos = snakehead::dyn::unbound();
+    SNK_CHECK(92);
     snakehead::Any startpos = snakehead::dyn::unbound();
+    SNK_CHECK(92);
     snakehead::Any childpos = snakehead::dyn::unbound();
+    SNK_CHECK(92);
     // L92: endpos = len(heap)
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(pos), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any,
@@ -443,16 +454,27 @@ snakehead::Any nsmallest(snakehead::Any n, snakehead::Any iterable, snakehead::A
     snakehead::Any result_1 = {};
     bool returning = false;
     snakehead::Any it = snakehead::dyn::unbound();
+    SNK_CHECK(110);
     snakehead::Any sentinel = snakehead::dyn::unbound();
+    SNK_CHECK(110);
     snakehead::Any result = snakehead::dyn::unbound();
+    SNK_CHECK(110);
     snakehead::Any size = snakehead::dyn::unbound();
+    SNK_CHECK(110);
     snakehead::Any top = snakehead::dyn::unbound();
+    SNK_CHECK(110);
     snakehead::Any order = snakehead::dyn::unbound();
+    SNK_CHECK(110);
     snakehead::Any _heapreplace = snakehead::dyn::unbound();
+    SNK_CHECK(110);
     snakehead::Any elem = snakehead::dyn::unbound();
+    SNK_CHECK(110);
     snakehead::Any _order = snakehead::dyn::unbound();
+    SNK_CHECK(110);
     snakehead::Any k = snakehead::dyn::unbound();
+    SNK_CHECK(110);
     snakehead::Any _elem = snakehead::dyn::unbound();
+    SNK_CHECK(110);
     // L116: if n == 1:
     //           it = iter(iterable)
     //           sentinel = object()
@@ -866,16 +888,27 @@ snakehead::Any nlargest(snakehead::Any n, snakehead::Any iterable, snakehead::An
     snakehead::Any result_1 = {};
     bool returning = false;
     snakehead::Any it = snakehead::dyn::unbound();
+    SNK_CHECK(171);
     snakehead::Any sentinel = snakehead::dyn::unbound();
+    SNK_CHECK(171);
     snakehead::Any result = snakehead::dyn::unbound();
+    SNK_CHECK(171);
     snakehead::Any size = snakehead::dyn::unbound();
+    SNK_CHECK(171);
     snakehead::Any top = snakehead::dyn::unbound();
+    SNK_CHECK(171);
     snakehead::Any order = snakehead::dyn::unbound();
+    SNK_CHECK(171);
     snakehead::Any _heapreplace = snakehead::dyn::unbound();
+    SNK_CHECK(171);
     snakehead::Any elem = snakehead::dyn::unbound();
+    SNK_CHECK(171);
     snakehead::Any _order = snakehead::dyn::unbound();
+    SNK_CHECK(171);
     snakehead::Any k = snakehead::dyn::unbound();
+    SNK_CHECK(171);
     snakehead::Any _elem = snakehead::dyn::unbound();
+    SNK_CHECK(171);
     // L177: if n == 1:
     //           it = iter(iterable)
     //           sentinel = object()
@@ -1308,7 +1341,9 @@ snakehead::Any heappop_max(snakehead::Any heap)
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_pop_1{"pop"};
     snakehead::Any lastelt = snakehead::dyn::unbound();
+    SNK_CHECK(229);
     snakehead::Any returnitem = snakehead::dyn::unbound();
+    SNK_CHECK(229);
     // L230: if not heap:
     //           raise IndexError("index out of range")
     SNK_ROOTS(snakehead::ctx(), decltype(heap), snakehead::Any, snakehead::Any);
@@ -1350,6 +1385,7 @@ snakehead::Any heapreplace_max(snakehead::Any heap, snakehead::Any item)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any returnitem = snakehead::dyn::unbound();
+    SNK_CHECK(242);
     // L243: if not heap:
     //           raise IndexError("index out of range")
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(item), snakehead::Any);
@@ -1447,7 +1483,9 @@ void heapify_max(snakehead::Any x)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any n = snakehead::dyn::unbound();
+    SNK_CHECK(268);
     snakehead::Any i = snakehead::dyn::unbound();
+    SNK_CHECK(268);
     // L269: n = len(x)
     SNK_ROOTS(snakehead::ctx(), decltype(x), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::RangeLoop<false>, snakehead::Int);
@@ -1499,8 +1537,11 @@ void _siftdown_max(snakehead::Any heap, snakehead::Any startpos, snakehead::Any 
 {
     SNK_LIB_FRAME(void);
     snakehead::Any size = snakehead::dyn::unbound();
+    SNK_CHECK(275);
     snakehead::Any parentpos = snakehead::dyn::unbound();
+    SNK_CHECK(275);
     snakehead::Any before = snakehead::dyn::unbound();
+    SNK_CHECK(275);
     // L275: size = len(heap)
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(startpos), decltype(pos), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int,
@@ -1598,8 +1639,11 @@ void _siftup_max(snakehead::Any heap, snakehead::Any pos)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any endpos = snakehead::dyn::unbound();
+    SNK_CHECK(290);
     snakehead::Any startpos = snakehead::dyn::unbound();
+    SNK_CHECK(290);
     snakehead::Any childpos = snakehead::dyn::unbound();
+    SNK_CHECK(290);
     // L290: endpos = len(heap)
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(pos), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any,
@@ -1718,13 +1762,12 @@ namespace snk::_dyn_heapq {
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    ::snk::_dyn_heapq::_done = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::_dyn_heapq::_done = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     // L307: _done = object()
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "object", {});
     SNK_CHECK(307);
     ::snk::_dyn_heapq::_done = snakehead::stored_global<snakehead::Any>(tmp_1);
     SNK_CHECK(307);
-    ::snk::_dyn_heapq::snk_h_set_Zudone = true;
 }
 
 // The module's initialisation (../../stdlib/_dyn_heapq.py's top): it runs once, at the first import of the module (again after one that raised).

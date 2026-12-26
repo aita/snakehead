@@ -475,8 +475,9 @@ struct _items_of final : snakehead::Generator<snakehead::Any, snakehead::NoneTyp
     snakehead::Any mapping;
     snakehead::Any key;
     snakehead::Any _dyn_key_613_4;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any tmp_2;
+    snakehead::Any tmp_1;
+    snakehead::Iterator<snakehead::Any>* tmp_2 = nullptr;
+    snakehead::Any tmp_3;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -512,8 +513,9 @@ struct _values_of final : snakehead::Generator<snakehead::Any, snakehead::NoneTy
     snakehead::Any mapping;
     snakehead::Any key;
     snakehead::Any _dyn_key_618_4;
-    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
-    snakehead::Any tmp_2;
+    snakehead::Any tmp_1;
+    snakehead::Iterator<snakehead::Any>* tmp_2 = nullptr;
+    snakehead::Any tmp_3;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

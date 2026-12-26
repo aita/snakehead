@@ -123,10 +123,8 @@ inline snakehead::list<snakehead::Any> heap = snakehead::list<snakehead::Any>::o
 inline snakehead::Any x{};
 inline bool snk_h_set_x{};
 inline snakehead::list<snakehead::Any> held = snakehead::list<snakehead::Any>::of_object(nullptr);
-inline bool snk_h_set_held{};
 inline Rng* rng{};
 inline snakehead::list<snakehead::Any> xs = snakehead::list<snakehead::Any>::of_object(nullptr);
-inline bool snk_h_set_xs{};
 inline snakehead::list<snakehead::Any> h = snakehead::list<snakehead::Any>::of_object(nullptr);
 inline snakehead::Any g{};
 inline snakehead::Any m{};
@@ -134,7 +132,6 @@ inline double nan{};
 inline snakehead::list<snakehead::Any> ys = snakehead::list<snakehead::Any>::of_object(nullptr);
 inline snakehead::list<snakehead::Any> zs = snakehead::list<snakehead::Any>::of_object(nullptr);
 inline snakehead::list<snakehead::Int> count = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline bool snk_h_set_count{};
 inline snakehead::list<snakehead::Any> ws = snakehead::list<snakehead::Any>::of_object(nullptr);
 
 // L43: def shown(vs):

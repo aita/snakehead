@@ -41,16 +41,10 @@ inline snakehead::Any a{};
 inline snakehead::Any b{};
 inline snakehead::Any ee{};
 inline snakehead::Any s{};
-inline bool snk_h_set_c{};
-inline bool snk_h_set_k{};
-inline bool snk_h_set_v{};
-inline bool snk_h_set_i{};
 inline snakehead::Any _dyn_a_14_0{};
 inline snakehead::Any _dyn_b_14_0{};
 inline bool snk_h_set_Zudyn_a_14_0{};
 inline bool snk_h_set_Zudyn_b_14_0{};
-inline bool snk_h_set_a{};
-inline bool snk_h_set_b{};
 
 // L42: def ordered():
 void ordered();

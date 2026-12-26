@@ -242,7 +242,8 @@ void change(snakehead::Any done)
     static constinit const snakehead::dyn::Site site_clear_2{"clear"};
     static constinit const snakehead::dyn::Site site_set_1{"set"};
     snakehead::Any more = snakehead::dyn::unbound();
-    SNK_ROOTS(depth_.context(), decltype(done), snakehead::Any, snakehead::Any);
+    SNK_CHECK(37);
+    SNK_ROOTS(depth_.context(), decltype(done), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, done);
     snakehead::shadow::root<1>(snk_roots_, more);
     snakehead::shadow::root<1>(snk_roots_,
@@ -261,14 +262,9 @@ void change(snakehead::Any done)
             SNK_CHECK(39);
             for (std::int64_t i = 0; i < 64; i++) {
                 snakehead::shadow::safe_point();
-                // L41: TABLE[i + k] = 1
-                snakehead::Any snk_u = snakehead::box(snakehead::Int(1));
-                snakehead::shadow::root<2>(snk_roots_, snk_u);
-                SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_whole::snk_h_set_TABLE), snakehead::FaultKind::NameError, "name 'TABLE' is not defined"),
-                            41);
                 snakehead::dyn::setitem(snakehead::load_global(::snk::threads_dynamic_whole::TABLE),
-                                        snakehead::box(snakehead::Int(i + k)), snk_u);
-                snakehead::shadow::unroot<2>(snk_roots_);
+                                        snakehead::box(snakehead::Int(i + k)),
+                                        snakehead::box(snakehead::Int(1)));
                 SNK_CHECK(41);
             }
             if (snakehead::mod64(k, 5) == 4) {
@@ -280,9 +276,6 @@ void change(snakehead::Any done)
                                            snakehead::load_global(::snk::threads_dynamic_whole::ONES),
                                            {});
                 SNK_CHECK(44);
-                // L45: TABLE.clear()
-                SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_whole::snk_h_set_TABLE), snakehead::FaultKind::NameError, "name 'TABLE' is not defined"),
-                            45);
                 snakehead::dyn::callmethod(site_clear_2,
                                            snakehead::load_global(::snk::threads_dynamic_whole::TABLE),
                                            {});
@@ -556,9 +549,6 @@ void look(snakehead::Any done, snakehead::Any torn)
                 snakehead::shadow::root<36>(snk_roots_, read);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(54);
-                // L55: read(TABLE)
-                SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_whole::snk_h_set_TABLE), snakehead::FaultKind::NameError, "name 'TABLE' is not defined"),
-                            55);
                 snakehead::dyn::call(read,
                                      {snakehead::load_global(::snk::threads_dynamic_whole::TABLE)});
                 SNK_CHECK(55);
@@ -718,9 +708,11 @@ void snk_h_top()
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_dynamic_whole::ONES,
-                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
+                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
+    snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_dynamic_whole::TABLE,
-                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
+                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
+    snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_dynamic_whole::ONES,
                             snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>())));
     snakehead::shadow::safe_point();
@@ -733,7 +725,6 @@ void snk_h_top()
                             snakehead::stored_global<snakehead::Any>(tmp_1));
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(33);
-    snakehead::store_global(::snk::threads_dynamic_whole::snk_h_set_TABLE, true);
     ::snk::threads_dynamic_whole::main();
     SNK_CHECK(69);
     ::snk::threads_dynamic_whole::whole();

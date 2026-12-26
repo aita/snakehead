@@ -31,31 +31,31 @@ l 682 700
 f 55 702 9 tried
 705 35 def index(k):
 710 36 big = 1 << 70
-725 37 xs = [1, 2, 3]
-743 38 for i in [big, -big]:
-754 39 try:
-768 40 if k == 0:
-771 41 xs[i] += 1
-792 42 elif k == 1:
-795 43 xs[i] = 2
-805 44 elif k == 2:
-809 45 print("abc"[i] == 'a')
-837 46 elif k == 3:
-842 47 print((1,2,3)[i])
-851 48 elif k == 4:
-855 49 t = (1, 2, 3)
-858 50 print(t[i])
-l 755 867
-871 52 print(k, type(e).__name__, e)
-l 868 880
-881 39 try:
-f 706 884 35 index
-887 0 
-900 8 a = A(); a.x = None; a.y = 5; a.z = "b"; a.q = b"a"
-917 31 for i in range(20):
-933 32 tried(i)
-938 53 for k in range(5):
-954 54 print(k)
+729 37 xs = [1, 2, 3]
+747 38 for i in [big, -big]:
+758 39 try:
+772 40 if k == 0:
+775 41 xs[i] += 1
+796 42 elif k == 1:
+799 43 xs[i] = 2
+809 44 elif k == 2:
+813 45 print("abc"[i] == 'a')
+841 46 elif k == 3:
+846 47 print((1,2,3)[i])
+855 48 elif k == 4:
+859 49 t = (1, 2, 3)
+862 50 print(t[i])
+l 759 871
+875 52 print(k, type(e).__name__, e)
+l 872 884
+885 39 try:
+f 706 888 35 index
+891 0 
+907 8 a = A(); a.x = None; a.y = 5; a.z = "b"; a.q = b"a"
+924 31 for i in range(20):
+938 32 tried(i)
+942 53 for k in range(5):
+956 54 print(k)
 958 55 index(k)
-f 888 963 1 <module>
-966 0 
+f 892 962 1 <module>
+965 0 

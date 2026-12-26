@@ -44,7 +44,6 @@ void _siftup_max(snakehead::Any heap, snakehead::Any pos);
 export namespace snk::_dyn_heapq {
 
 inline snakehead::Any _done{};
-inline bool snk_h_set_Zudone{};
 
 // L12: def heappush(heap, item, /):
 // Push item onto heap, maintaining the heap invariant.

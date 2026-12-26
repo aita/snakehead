@@ -26,6 +26,7 @@ snakehead::Any bisect_right(snakehead::Any a, snakehead::Any x, snakehead::Any l
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any mid = snakehead::dyn::unbound();
+    SNK_CHECK(30);
     // L42: if lo < 0:
     //          raise ValueError('lo must be non-negative')
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(x), decltype(lo), decltype(hi), decltype(key),
@@ -141,6 +142,7 @@ snakehead::Any bisect_left(snakehead::Any a, snakehead::Any x, snakehead::Any lo
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any mid = snakehead::dyn::unbound();
+    SNK_CHECK(84);
     // L96: if lo < 0:
     //          raise ValueError('lo must be non-negative')
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(x), decltype(lo), decltype(hi), decltype(key),

@@ -19,7 +19,6 @@ export namespace snk::threads_dynamic_whole {
 
 inline snakehead::Any ONES{};
 inline snakehead::Any TABLE{};
-inline bool snk_h_set_TABLE{};
 
 // L6: def add(start, ba, xs):
 void add(snakehead::Any start, snakehead::Any ba, snakehead::Any xs);

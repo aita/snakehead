@@ -95,9 +95,7 @@ struct Bag : snakehead::Object {
 inline snakehead::Any names{};
 inline Square* s{};
 inline bool snk_h_set_s{};
-inline bool snk_h_set_names{};
 inline Bag* b{};
-inline bool snk_h_set_b{};
 
 // L65: def gen(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
