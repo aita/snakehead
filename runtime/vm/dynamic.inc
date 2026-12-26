@@ -2287,6 +2287,7 @@ Object* list_of_tuple(Object* t)
 
 bool dyn_compare(DOp op, Word a, Word b);
 
+bool any_eq(Word a, Word b) { return dyn_compare(DOp::Eq, a, b); }
 // two items of containers: the same object, or == (PyObject_RichCompareBool)
 bool item_equal(Word a, Word b) { return (any_kind(a) == A_OBJ && a.u == b.u) || dyn_compare(DOp::Eq, a, b); }
 
