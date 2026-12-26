@@ -1569,14 +1569,26 @@ and set_inplace fc loc o (cur : expr) (v : expr) =
 and union_member fc loc (a : expr) m d =
   match base_ty m with
   | TNone -> abc fc "LOADNIL" d 0 0
-  | TUnion _ | TOptional _ -> into fc a d   (* a member that is a union itself: the same Any *)
+  | TUnion _ -> into fc a d   (* a member that is a union itself: the same Any *)
   | TClass c when is_protocol c -> into fc a d   (* the object itself, of any class that conforms *)
   | _ -> member_of_reg fc loc (expr fc a) m d
 
 (* ... out of a union in a register *)
 and member_of_reg fc loc r m d =
   match base_ty m with
-  | TUnion _ | TOptional _ -> if r <> d then abc fc "MOV" d r 0
+  | TUnion _ -> if r <> d then abc fc "MOV" d r 0
+  | TClass c | TOptional (TClass c) when is_protocol c -> if r <> d then abc fc "MOV" d r 0
+  | TOptional e ->   (* (T | None of a T that is an X | None: None, or the X, a reference) *)
+    let saved = fc.top in
+    let t = temp loc fc in
+    abc fc "ANYIS" t r 0; word fc (type_index loc TNone);
+    let some = jump fc "JF" t in
+    fc.top <- saved;
+    abc fc "LOADNIL" d 0 0;
+    let after = jump fc "JMP" 0 in
+    patch fc some (here fc);
+    member_of_reg fc loc r e d;
+    patch fc after (here fc)
   | TClass c when not c.cbuiltin -> abc fc "UNBOX" d r 3; word fc (classref c); word fc 0
   | _ -> abc fc "UNBOX" d r 2; word fc (type_index loc m); word fc 0
 
