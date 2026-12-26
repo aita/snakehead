@@ -79,4 +79,4 @@ def exception(msg: Any, args: tuple[Any, ...], kwargs: dict[str, Any]) -> None: 
 def critical(msg: Any, args: tuple[Any, ...], kwargs: dict[str, Any]) -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes msg, args, kwargs
 def log(level: int, msg: Any, args: tuple[Any, ...], kwargs: dict[str, Any]) -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError; may allocate; escapes level, msg, args, kwargs
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 2ed9c9c5cf2e21a4d7f785c5fdefeff7
+cpp-interface 7be3008b0d94acedea0ea13aeec0f2ba

@@ -18,12 +18,36 @@ let names = [
   (("_dyn_collections", "DictBase"),
    ("",
     "_d"));
+  (("_dyn_collections", "ItemsView"),
+   ("",
+    "_mapping"));
+  (("_dyn_collections", "KeysView"),
+   ("",
+    "_mapping"));
   (("_dyn_collections", "OrderedDict"),
    ("",
     "_d"));
+  (("_dyn_collections", "ValuesView"),
+   ("",
+    "_mapping"));
+  (("_dyn_collections", "_SetView"),
+   ("",
+    "_mapping"));
+  (("_dyn_collections", "_View"),
+   ("",
+    "_mapping"));
   (("_dyn_collections", "defaultdict"),
    ("",
     "_d _in_repr"));
+  (("_dyn_collections", "odict_items"),
+   ("",
+    "_mapping"));
+  (("_dyn_collections", "odict_keys"),
+   ("",
+    "_mapping"));
+  (("_dyn_collections", "odict_values"),
+   ("",
+    "_mapping"));
   (("_dyn_functools", "_Key"),
    ("",
     "_compare"));

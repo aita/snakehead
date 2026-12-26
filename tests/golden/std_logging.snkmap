@@ -1618,27 +1618,28 @@ file logging.cppm ../../stdlib/logging/__init__.py
 128 172 class StreamHandler(Handler):
 142 190 class NullHandler(Handler):
 157 203 class Logger:
+g 359
 g 360
-g 361
-362 203 class Logger:
+361 203 class Logger:
+g 375
 g 376
 g 377
 g 378
-g 379
-380 203 class Logger:
+379 203 class Logger:
+g 397
 g 398
 g 399
 g 400
 g 401
 g 402
-g 403
-404 203 class Logger:
+403 203 class Logger:
+g 416
 g 417
-g 418
-419 203 class Logger:
+418 203 class Logger:
+g 427
 g 428
-g 429
-430 203 class Logger:
+429 203 class Logger:
+g 461
 g 462
 g 463
 g 464
@@ -1657,8 +1658,7 @@ g 476
 g 477
 g 478
 g 479
-g 480
-481 203 class Logger:
+480 203 class Logger:
 file logging.impl.cpp ../../stdlib/logging/__init__.py
 37 74 def __init__(self, name: str, level: int, msg: Any, args: Any, exc_text: str) -> None:
 42 75 self.name = name
@@ -1948,7 +1948,7 @@ l 692 696
 2355 327 root = Logger("root", WARNING)
 2363 328 _loggers: dict[str, Any] = {}
 2366 356 def disable(level: int = CRITICAL) -> None:
-2371 19 import datetime
+2370 19 import datetime
 file std_logging.cppm std_logging.py
 19 5 class Out:
 33 14 class Point:

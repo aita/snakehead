@@ -2364,7 +2364,6 @@ void snk_h_top()
                                                                                                          snakehead::Any>());
     ::snk::logging::snk_h_set_Zuloggers = true;
     ::snk::logging::snk_h_default_disableZd_level = snakehead::stored_global<snakehead::Int>(::snk::logging::CRITICAL);
-    ::snk::logging::snk_h_set_Zddefault_disableZd_level = true;
 }
 
 // The module's initialisation (../../stdlib/logging/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
