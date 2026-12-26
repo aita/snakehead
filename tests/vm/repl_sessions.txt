@@ -2178,3 +2178,25 @@ class Below(Plain):
     pass
 
 repr(Below())[:26]
+=== slices of an object, __init_subclass__ and __getattr__ at the prompt
+class V:
+    def __getitem__(self, i): return i
+
+v = V()
+v[1:2], v[::3]
+def f(x): return x[1:]
+
+f(v), f([1, 2]), f("abc")
+s = slice(1, 3)
+[1, 2, 3, 4][s], isinstance(s, slice)
+class P:
+    def __init_subclass__(cls, **k): print("sub", cls.__name__, k)
+
+class A(P): pass
+
+class B(P, z=1): pass
+
+class G:
+    def __getattr__(self, n): return n * 2
+
+G().ab, G().f

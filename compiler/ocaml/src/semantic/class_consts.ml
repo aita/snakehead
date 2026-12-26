@@ -89,7 +89,27 @@ let plain_texts ~md (m : A.module_) : A.module_ =
         { s with s = A.ClassDef { c with cbody = c.cbody @ [ def ] } }
       | _ -> s) m.body }
 
+(* Whether o[a:b] of dynamic code may give a class of the program a slice object: each such module that writes a slice
+   imports the class (stdlib/_dyn_slice.py) when the program is loaded again. Lifetime: one program. *)
+let slices = ref false
+let slices_at_load = ref false   (* its value as this load began *)
+let slice_name = "_snk_slice"
+let need_slices () = slices := true; if not !slices_at_load then raise Load_again
+let slice_objects (m : A.module_) : A.module_ =
+  let module I = Syntax.Implicit_import in
+  let named = I.(reads "slice" m.body || annotates "slice" m.body) && not (I.binds "slice" m.body) in
+  let written = !slices_at_load && (let found = ref false in
+                            List.iter (fun s -> ignore (Syntax.Ctxmgr.map_stmt (fun (e : A.expr) -> (match e.desc with A.Slice _ -> found := true | _ -> ()); e) s)) m.body;
+                            !found) in
+  let import n body = I.add ~m:"_dyn_slice" ~as_:n "slice" body in
+  (* (a module whose names nothing reads is not loaded) *)
+  let read (body : A.stmt list) = match body with s :: _ -> body @ [ { s with s = A.Expr (A.mk (A.Name slice_name) s.sloc) } ] | [] -> body in
+  let body = if written then import slice_name (read m.body) else m.body in
+  { A.body = if named then import "slice" body else body }
+
 let reset ~again =
+  if not again then slices := false;
+  slices_at_load := !slices;
   declared := [];
   if not again then (Hashtbl.reset assigned; Hashtbl.reset printed_plain; Hashtbl.reset Hir.instance_attributes);
   Hashtbl.reset class_only; Hashtbl.reset object_targets;

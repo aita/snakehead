@@ -824,6 +824,7 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.NamedExpr ({ desc = A.Name n; _ }, value) -> check_walrus fs loc n value
   | A.NamedExpr _ -> error loc "cannot use assignment expressions with this target"
   | A.Starred _ -> error loc "* is not supported here (only in a list display, [a, *xs], and in a call's arguments)"
+  | A.Slice (lo, hi, st) when dynamic_now () -> dynamic_slice fs loc lo hi st   (* (m[1:, 2]) *)
   | A.Slice _ -> error loc "slices are not supported yet"
   | A.FormattedValue _ -> error loc "unexpected f-string part"
 
@@ -1280,7 +1281,9 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
 and check_subscript_ fs loc (v : expr) (i : A.expr) =
   if dyn_any [ v ] then begin
     match i.desc with
-    | A.Slice (lo, hi, st) -> dyn "getslice" TAny loc (v :: dyn_slice_bounds fs loc lo hi st)
+    | A.Slice (lo, hi, st) ->
+      let args = v :: dyn_slice_bounds fs loc lo hi st in
+      (match slice_maker fs loc [ "__getitem__" ] with Some k -> dyn "builtin:getslice" TAny loc (args @ [ k ]) | None -> dyn "getslice" TAny loc args)
     | _ -> dyn "getitem" TAny loc [ v; as_bound (check_any fs i) ]
   end else
   let by_ints = match i.desc, v.ty with
@@ -1295,7 +1298,11 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
   let by_any = dynamic_now () && dyn_boxable [ v ] && (match (v.ty, i.desc) with
       | (TStr | TBytes | TByteArray | TList _ | TTupleOf _ | TTuple _), A.Slice (lo, hi, st) ->
         List.exists (function Some b -> (check_expr fs b).ty = TAny | None -> false) [ lo; hi; st ]
-      | TTuple _, _ -> (check_expr fs i).ty = TAny
+      | TTuple _, _ when (check_expr fs i).ty = TAny -> true
+      (* (an index that may be a slice object) *)
+      | (TStr | TBytes | TByteArray | TList _ | TTupleOf _ | TTuple _), _ ->
+        slices_in_use () && (match i.desc with A.Slice _ -> false | _ -> true)
+        && (match (check_expr fs i).ty with TAny -> true | TClass c -> c.cmod = "_dyn_slice" | _ -> false)
       | _ -> false) in
   if by_any then
     let ty = v.ty in
@@ -1430,9 +1437,25 @@ and is_slice_object fs (i : A.expr) =
   | None, _ | _, (A.Constant _ | A.Slice _ | A.BinOp _ | A.UnaryOp _ | A.Tuple _ | A.Lambda _) -> false
   | Some c, _ -> (match (check_expr fs i).ty with TClass k -> k == c | _ -> false)
 
+(* The class of dynamic code's slice objects (stdlib/_dyn_slice.py), where a class of the program has one of the
+   methods [names], which may take one; the module imports it when the program is loaded again *)
+and slice_maker fs loc names =
+  let takes (c : cls) = not c.cbuiltin && not (Stdmods.is_std_module c.cmod) && List.exists (fun (m : meth) -> List.mem m.mname names) c.methods in
+  if Stdmods.in_std_module () || not (!Dynamic.late_names || List.exists takes !all_classes) then None else Some (to_any loc (mk (TypeRef (TClass (dynamic_slice_class loc))) (TType (TClass (dynamic_slice_class loc))) loc))
+and slices_in_use () = Hashtbl.mem pctx.module_globals "_dyn_slice" && not (Stdmods.in_std_module ())
+and dynamic_slice_class loc =
+  Class_consts.need_slices ();
+  match Option.bind (Hashtbl.find_opt pctx.module_globals "_dyn_slice") (fun g -> Hashtbl.find_opt g "slice") with
+  | Some (GClass c) -> c
+  | _ -> error loc "slices are not supported yet"
+and dynamic_slice fs loc lo hi st =
+  let bound = function Some x -> x | None -> A.mk (A.Constant A.None_) loc in
+  construct fs loc (dynamic_slice_class loc) [ bound lo; bound hi; bound st ] []
+
 (* a:b:c given to a class's __getitem__, __setitem__ or __delitem__: the slice object *)
 and slice_object fs (i : A.expr) name owner =
   match i.desc, slice_class () with
+  | A.Slice (lo, hi, st), _ when dynamic_now () && not (Stdmods.in_std_module ()) -> dynamic_slice fs i.loc lo hi st
   | A.Slice (lo, hi, st), Some c ->
     let bound = function Some x -> x | None -> A.mk (A.Constant A.None_) i.loc in
     construct fs i.loc c [ bound lo; bound hi; bound st ] []
@@ -13658,7 +13681,9 @@ and del_slice fs loc (v : A.expr) lo hi st =
   let one s = [ mk_stmt s loc ] in
   let l = sliced_by_any fs loc (check_expr fs v) [ lo; hi; st ] in
   match l.ty with
-  | TAny when dynamic_now () -> one (ExprStmt (dyn "delslice" TNone loc (l :: dyn_slice_bounds fs loc lo hi st)))
+  | TAny when dynamic_now () ->
+    let args = l :: dyn_slice_bounds fs loc lo hi st in
+    one (ExprStmt (match slice_maker fs loc [ "__delitem__" ] with Some k -> dyn "builtin:delslice" TAny loc (args @ [ k ]) | None -> dyn "delslice" TNone loc args))
   | TList _ ->
     let lo = slice_bound fs lo and hi = slice_bound fs hi in
     let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
@@ -13696,6 +13721,7 @@ and del_item fs loc (t : A.expr) =
     pre @ check_stmt fs { A.s = A.Delete [ part ]; sloc = loc }
   | _ ->
   match (check_expr_ fs t).e with
+  | Call (Builtin { bk = Dyn "getitem"; _ }, [ v; k ], _) -> one (ExprStmt (dyn "delitem" TNone loc [ v; k ]))   (* (a typed list, by what may be a slice) *)
   | Index (({ ty = TDict _; _ } as d'), k') when u64_as_int k' ->
     (* del d[m]: by its value, a KeyError above 2**63 - 1 *)
     one (ExprStmt (call_rt (runtime ~allocates:nothing ~fails:true ~writes:true ~level:Heap (CFunc "snakehead::delitem_u64")) TNone loc [ d'; unwiden k' ]))
@@ -14625,7 +14651,10 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
   match l.ty with
   | TAny when dynamic_now () ->
     let x = as_bound (check_any fs value) in
-    one (ExprStmt (dyn_ordered "setslice" TNone loc ((l :: dyn_slice_bounds fs loc lo hi st) @ [ x ]) [ 4; 0; 1; 2; 3 ]))
+    let args = (l :: dyn_slice_bounds fs loc lo hi st) @ [ x ] in
+    one (ExprStmt (match slice_maker fs loc [ "__setitem__" ] with
+        | Some k -> dyn_ordered "builtin:setslice" TAny loc (args @ [ k ]) [ 4; 0; 1; 2; 3; 5 ]
+        | None -> dyn_ordered "setslice" TNone loc args [ 4; 0; 1; 2; 3 ]))
   | TList _ ->
     let lo = slice_bound fs lo and hi = slice_bound fs hi in
     let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in

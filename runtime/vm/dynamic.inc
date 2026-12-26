@@ -2938,8 +2938,17 @@ constexpr snakehead::dyn::BytesHost bytes_host{
     [](const snakehead::Any& a) { return to_any(indexed(from_any(a))); },
     [](const snakehead::Any& a) { return any_truth(from_any(a)); }};
 
+// Whether the built-in sequence v is indexed by an object, which may be a slice (stdlib/_dyn_slice.py)
+inline bool takes_slice(Word v, Word key)
+{
+    return script_class(key) != nullptr && !is_dict_w(v) && (script_class(v) == nullptr || is_namedtuple_w(v));
+}
+
 Word dyn_getitem(Word v, Word key)
 {
+    if (takes_slice(v, key)) [[unlikely]]
+        if (Word out; dunder(key, "_snk_get", &v, 1, &out))
+            return out;
     SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetItem, {}, {v, key}))
     if (Word members; enum_members(v, &members))
         return dyn_getitem(members, key);
@@ -3009,6 +3018,9 @@ Word dyn_getitem(Word v, Word key)
 
 void dyn_setitem(Word v, Word key, Word x)
 {
+    if (takes_slice(v, key)) [[unlikely]]
+        if (Word given[2] = {v, x}, out; dunder(key, "_snk_set", given, 2, &out))
+            return;
     SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::SetItem, {}, {v, key, x}))
     SNAKEHEAD_VM_HOLD(v.p);
     if (any_kind(v) == A_OBJ && is_any_list(v.p)) {
@@ -3175,6 +3187,9 @@ void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
 
 void dyn_delitem(Word v, Word key)
 {
+    if (takes_slice(v, key)) [[unlikely]]
+        if (Word out; dunder(key, "_snk_del", &v, 1, &out))
+            return;
     SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::DelItem, {}, {v, key}))
     SNAKEHEAD_VM_HOLD(v.p);
     if (any_kind(v) == A_OBJ && is_list_object(v.p)) {
@@ -6218,6 +6233,24 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (Word r; dunder(x[0], "__pow__", x + 1, 2, &r))
             return r;
         return from_any(snakehead::dyn::pow_mod_any(to_any(x[0]), to_any(x[1]), to_any(x[2])));
+    }
+    if (name == "getslice" || name == "setslice" || name == "delslice") {   // x[0][x[1]:x[2]:x[3]] (= x[4]), where a class of the program takes a slice, which the last one makes
+        const bool get = name == "getslice", set = name == "setslice";
+        const char* const method = get ? "__getitem__" : set ? "__setitem__" : "__delitem__";
+        if (!has_method(x[0], method)) {
+            if (get)
+                return dyn_getslice(x[0], x[1], x[2], x[3]);
+            if (set)
+                dyn_setslice(x[0], x[1], x[2], x[3], x[4]);
+            else
+                dyn_delslice(x[0], x[1], x[2], x[3]);
+            return wp(nullptr);
+        }
+        Word bounds[4] = {x[n - 1], x[1], x[2], x[3]};
+        Word given[2] = {dyn_call_any(bounds, 4, no_names), set ? x[4] : Word()}, out = Word();
+        if (!raised())
+            dunder(x[0], method, given, set ? 2 : 1, &out);
+        return raised() || !get ? wp(nullptr) : out;
     }
     if (name == "seq_index") {   // the index of a typed list, tuple or str: (x, "list", "tuple" or "string")
         const Word a = indexed(x[0]);

@@ -1279,6 +1279,8 @@ void not_subscriptable(const Any& a) { return type_error(quoted(a) + " object is
 void no_item_assignment(const Any& a) { return type_error(quoted(a) + " object does not support item assignment"); }
 void no_slice(const Any& a, SliceUse use, bool keys)
 {
+    if (keys && quoted(a) == "'collections.deque'")
+        return type_error("sequence index must be integer, not 'slice'");
     if (keys)
         return type_error("a slice of a " + quoted(a) + " object is not supported in dynamic code yet");
     if (use == SliceUse::Get)
@@ -2337,6 +2339,13 @@ bool generated_dunder(const Any& v, std::string_view name, const Any* rest, Any&
     out = Any::of_bool(eq ? equal(a, b)
                           : seq_compare(name == "__lt__" ? Op::Lt : name == "__le__" ? Op::Le : name == "__gt__" ? Op::Gt : Op::Ge, a, b));
     return true;
+}
+
+bool is_dict(const Any& a);
+// Whether the built-in sequence `of` is indexed by an object, which may be a slice (stdlib/_dyn_slice.py)
+inline bool takes_slice(const Any& of, const Any& key)
+{
+    return has_table(key) && !is_dict(of) && (!has_table(of) || namedtuple_table(of) != nullptr);
 }
 
 // v.__name__(rest...) of v's class, if it has that dunder method
@@ -6437,6 +6446,15 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         const Any code = indexed(x[0]);
         return raised() ? Any() : chr_any(code);
     }
+    if (is("getslice") || is("setslice") || is("delslice")) {   // x[0][x[1]:x[2]:x[3]] (= x[4]), where a class of the program takes a slice, which the last one makes
+        const Site& name = is("getslice") ? "__getitem__"_site : is("setslice") ? "__setitem__"_site : "__delitem__"_site;
+        if (!has_table(x[0]) || !has_method(x[0], name))
+            return eval(is("getslice") ? Op::GetSlice : is("setslice") ? Op::SetSlice : Op::DelSlice, "", {x[0], x[1], x[2], x[3], is("setslice") ? x[4] : Any()});
+        Any given[2] = {call_value(x[n - 1], "", x + 1, 3), is("setslice") ? x[4] : Any()}, out;
+        if (!raised())
+            dunder(x[0], name, given, is("setslice") ? 2 : 1, out);
+        return raised() || !is("getslice") ? Any() : out;
+    }
     if (is("seq_index")) {   // the index of a typed list, tuple or str: (x, "list", "tuple" or "string")
         const Any a = indexed(x[0]);
         if (raised())
@@ -7440,6 +7458,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::GetItem:
         if (Any members; enum_members(x[0], members))
             return eval(Op::GetItem, "", {members, x[1]});
+        if (takes_slice(x[0], x[1]) && dunder(x[1], "_snk_get"_site, x, 1, r))
+            return r;
         if (x[0].kind() == Kind::Str || is_bytes_like(x[0])) {
             const Any at = indexed(x[1]);
             if (raised() || getitem(x[0], is_intlike(at) ? at : x[1], r))   // (an error names what was given)
@@ -7485,6 +7505,9 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return r;
         return not_subscriptable(x[0]), Any();
     case Op::SetItem:
+        if (takes_slice(x[0], x[1]))
+            if (const Any given[2] = {x[0], x[2]}; dunder(x[1], "_snk_set"_site, given, 2, r))
+                return Any();
         if (is_list(x[0])) {
             const std::int64_t size = seq_size(x[0]);
             const Any key = indexed(x[1]);
@@ -7591,6 +7614,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         return Any();
     }
     case Op::DelItem:
+        if (takes_slice(x[0], x[1]) && dunder(x[1], "_snk_del"_site, x, 1, r))
+            return Any();
         if (is_list(x[0])) {
             const Any key = indexed(x[1]);
             if (raised())

@@ -14,6 +14,7 @@ module;
 module dynamic_namedtuple_values;
 
 import snakehead;
+import _dyn_slice;
 
 namespace snk::dynamic_namedtuple_values {
 
@@ -213,7 +214,7 @@ Any lambda_closure_7::operator()()
 // L41: def main():
 void main()
 {
-    SNK_LARGE_FRAME(278864, void);
+    SNK_LARGE_FRAME(280264, void);
     SNK_DEF("main", 41, void);
 
     py::Cell<Any>* mk = py::make<py::Cell<Any>>();
@@ -369,8 +370,9 @@ void main()
     Any held52_6 = py::dyn::mul(tmp_21, py::box(Int(2)));  SNK_KEEP(held52_6); SNK_CHECK_GC(52);
     Any tmp_22 = py::dyn::call(mk->value, {py::box(Int(5)), py::box(Int(6))});
             SNK_KEEP(tmp_22); SNK_CHECK_GC(52);
-    Any held52_7 = py::dyn::getslice(tmp_22, Any(), Any(), py::box(Int(-1)));
-            SNK_KEEP(held52_7); SNK_CHECK_GC(52);
+    Any held52_7 = py::dyn::run(py::dyn::Op(49), "getslice",
+            {tmp_22, Any(), Any(), py::box(Int(-1)),
+            py::box(&::snk::_dyn_slice::slice::descriptor)});  SNK_KEEP(held52_7); SNK_CHECK_GC(52);
     py::print_in_turn(held52, held52_2, held52_3, held52_4, held52_5, held52_6, held52_7);
             SNK_CHECK_GC(52);
     // L53: print(sorted([mk(2, 1), (1, 5), mk(1, 4)]), mk(*[1, "b"]), mk(**{"a": 1, "b": 2}),
@@ -628,6 +630,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    ::snk::_dyn_slice::snk_h_init();  SNK_GC();
     dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(Any());
             SNK_GC();
 
@@ -636,6 +639,7 @@ void snk_h_top()
             std::pair<Any, Any>{py::box(str("a")), py::box(str("b"))}));  SNK_GC();
 
     dynamic_namedtuple_values::main();  SNK_CHECK(80);
+    // L4: from dataclasses import dataclass, field
 }
 
 // The module's initialisation (dynamic_namedtuple_values.py's top): it runs once, at the first
@@ -658,12 +662,12 @@ void snk_h_init()
     }
 }
 
-// L0: from dataclasses import dataclass
+// L4: from dataclasses import dataclass
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_namedtuple_values::snk_h_init();  SNK_CHECK(0);
+    dynamic_namedtuple_values::snk_h_init();  SNK_CHECK(4);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

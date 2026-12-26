@@ -941,6 +941,7 @@ and load_unit ?(again = false) st (u : unit_) =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
           if not whole then Hashtbl.replace Types.mixed_mods u.cname ();
+          let ast = if Stdmods.in_dir u.path then ast else Class_consts.slice_objects ast in
           Dynamic.own_kinds := if Stdmods.in_dir u.path then [ "Enum" ] else Dynamic.enum_kinds;
           Dynamic.module_ ~path:u.path ~known:(if forced then !Dynamic.known else [])
             ~note:(fun tree -> if not whole then (Hashtbl.replace Anys.trees u.path (u.display, tree); ignore (Anys.start u.path)))

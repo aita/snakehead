@@ -1,0 +1,237 @@
+snakehead-sourcemap 1
+file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
+37 9 class slice:
+g 118
+119 9 class slice:
+g 122
+123 9 class slice:
+g 125
+126 9 class slice:
+g 128
+129 9 class slice:
+g 131
+132 9 class slice:
+g 134
+135 9 class slice:
+g 137
+138 9 class slice:
+g 140
+141 9 class slice:
+file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
+30 12 def __init__(self, *args):
+39 13 if not args:
+42 14 raise TypeError("slice expected at least 1 argument, got 0")
+47 15 if len(args) > 3:
+50 16 raise TypeError(f"slice expected at most 3 arguments, got {len(args)}")
+56 17 self.start = args[0] if len(args) > 1 else None
+66 18 self.stop = args[1] if len(args) > 1 else args[0]
+77 19 self.step = args[2] if len(args) == 3 else None
+89 21 def __repr__(self):
+95 22 return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
+105 24 def __eq__(self, other):
+112 25 if not isinstance(other, slice):
+114 26 return NotImplemented
+119 27 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
+134 29 def __hash__(self):
+140 30 return hash((self.start, self.stop, self.step))
+148 32 def indices(self, length, /):
+152 34 if length < 0:
+164 35 raise ValueError("length should not be negative")
+168 36 step = 1 if self.step is None else _index(self.step)
+178 37 if step == 0:
+181 38 raise ValueError("slice step cannot be zero")
+184 39 lower = -1 if step < 0 else 0
+187 40 upper = length - 1 if step < 0 else length
+197 41 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
+203 42 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
+208 43 return start, stop, step
+212 45 def _snk_get(self, of, /):
+217 46 return of[self.start:self.stop:self.step]
+222 48 def _snk_set(self, of, values, /):
+226 49 of[self.start:self.stop:self.step] = values
+230 51 def _snk_del(self, of, /):
+234 52 del of[self.start:self.stop:self.step]
+242 55 def _index(x):
+247 56 if isinstance(x, int):
+248 57 return x
+252 58 if hasattr(x, "__index__"):
+257 59 return x.__index__()
+262 60 raise TypeError("slice indices must be integers or None or have an __index__ method")
+268 63 def _bound(x, length, lower, upper, default):
+272 64 if x is None:
+275 65 return default
+278 66 at = _index(x)
+281 67 if at < 0:
+284 68 return max(at + length, lower)
+290 69 return min(at, upper)
+299 0 
+302 10 __slots__ = ("start", "stop", "step")
+310 0 
+file dynamic_slice_objects.cppm dynamic_slice_objects.py
+28 3 class Vec:
+56 21 class S:
+68 35 class Grid:
+87 50 class Log:
+109 74 class Text:
+128 90 class Echo:
+166 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
+215 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 270
+271 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 273
+274 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 276
+277 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 279
+280 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 282
+283 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 298
+299 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 316
+317 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 319
+320 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 322
+323 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 342
+343 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 345
+346 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 348
+349 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 351
+352 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 373
+374 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 377
+378 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 380
+381 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+g 397
+398 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+file dynamic_slice_objects.impl.cpp dynamic_slice_objects.py
+g 29
+35 4 def __init__(self, xs): self.xs = list(xs)
+f 36 43 4 __init__
+46 5 def __len__(self): return len(self.xs)
+f 47 53 5 __len__
+56 6 def __getitem__(self, i):
+60 7 if isinstance(i, slice):
+62 8 return Vec(self.xs[i])
+69 9 return self.xs[i]
+f 57 71 6 __getitem__
+74 10 def __setitem__(self, i, v):
+78 11 if isinstance(i, slice):
+80 12 self.xs[i] = list(v)
+83 13 else: self.xs[i] = v
+f 75 86 10 __setitem__
+89 14 def __repr__(self): return f"Vec({self.xs})"
+f 90 98 14 __repr__
+101 22 def __getitem__(self, k): return k
+107 36 def __init__(self): self.d = {}
+f 108 114 36 __init__
+117 37 def __getitem__(self, key):
+122 38 r, c = key
+130 39 if isinstance(r, slice) or isinstance(c, slice): return "slice"
+136 40 return self.d.get((r, c), 0)
+f 118 140 37 __getitem__
+143 41 def __setitem__(self, key, v): self.d[key] = v
+f 144 148 41 __setitem__
+151 51 def __init__(self): self.log = []
+f 152 156 51 __init__
+159 52 def __getitem__(self, i): self.log.append(("get", i)); return i
+f 160 167 52 __getitem__
+170 53 def __setitem__(self, i, v): self.log.append(("set", i, v))
+f 171 178 53 __setitem__
+181 54 def __delitem__(self, i): self.log.append(("del", i))
+f 182 188 54 __delitem__
+191 75 def __init__(self, s): self.s = s
+197 76 def __getitem__(self, i):
+202 78 case slice(): return "sl " + self.s[i]
+209 79 case int(): return self.s[i]
+220 77 match i:
+f 198 221 76 __getitem__
+224 80 def cut(self, a, b): return self[a:b]
+f 225 236 80 cut
+239 91 def __getitem__(self, i):
+241 92 return i
+245 46 def get(o, i): return o[i]
+f 246 253 46 get
+256 56 def f(n): print("f", n); return n
+f 257 262 56 f
+265 83 def first(seq, n): return seq[:n]
+f 266 274 83 first
+277 95 def turned(make):
+282 96 return make()[::-1]
+f 278 288 95 turned
+290 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
+f 291 300 67 <lambda>
+f 303 313 67 <lambda>
+f 316 330 67 <lambda>
+f 333 345 67 <lambda>
+f 348 361 67 <lambda>
+f 364 371 67 <lambda>
+f 374 382 67 <lambda>
+384 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+f 385 389 99 <lambda>
+f 392 396 99 <lambda>
+f 399 403 99 <lambda>
+406 3 class Vec:
+478 0 
+483 15 v = Vec(range(6))
+488 16 print(v[1:3], v[::2], v[-1], v[:], v[::-1])
+517 17 v[1:3] = [7]
+525 18 print(v, len(v))
+529 23 s = S()
+531 24 print(s[1:2], s[::], s[1:2:3], s[1, 2:3], s["a":"b"])
+553 25 k = s[1:5]
+558 26 print(k.start, k.stop, k.step, type(k).__name__, k == slice(1, 5), k.indices(3))
+585 29 xs = list(range(10))
+595 30 sl = slice(2, 8, 2)
+602 31 print(xs[sl], "abcdefghij"[sl], tuple(xs)[sl], sl)
+613 32 print(xs[slice(3)], xs[slice(None, None, -1)])
+627 42 g = Grid(); g[1, 2] = 5
+633 43 print(g[1, 2], g[0, 0], g[1:, 2])
+649 47 print(get([1, 2, 3], slice(1, None)), isinstance(slice(1), slice), isinstance(3, (slice, int)))
+665 55 t = Log()
+668 57 t[f(1):f(2)] = f(3)
+677 58 del t[1:], t[2]
+683 59 t[:, 1] ; t[1:2, ::3] = 5
+702 60 print(t.log)
+707 61 xs = [1, 2, 3, 4, 5]
+711 62 s = slice(1, 3)
+716 63 xs[s] = [9]; print(xs); del xs[slice(0, 1)]; print(xs)
+726 64 b = bytearray(b"abcdef"); b[slice(0, 2)] = b"X"; print(b, b[slice(1, 3)], b"abc"[slice(None, None, -1)])
+751 65 print(range(10)[slice(2, 8, 3)], (1, 2, 3)[slice(-2, None)])
+768 66 print(slice(1).indices(5), slice(None, None, -1).indices(5), slice(-3, 100, 2).indices(10), hash(slice(1, 2)) == hash(slice(1, 2)))
+800 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
+g 803
+804 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
+g 808
+809 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
+g 813
+814 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
+g 818
+819 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
+g 823
+824 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
+g 828
+829 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
+g 833
+834 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
+841 68 try: print(bad())
+l 842 845
+846 69 except Exception as e: print(type(e).__name__, e)
+l 846 849
+854 70 print(type(s), slice, repr(slice), isinstance(s, slice), isinstance([], slice), {s: 1}[slice(1, 3)])
+877 71 print(slice(1, 2) == slice(1, 2, None), slice(1) != slice(2), s)
+899 81 t = Text("hello")
+902 82 print(t[1:3], t[0], t.cut(2, None))
+913 84 print(first(t, 2), first("xyz", 2), first([1, 2, 3], 1))
+921 85 n = 0
+922 86 for w in [t, "abcdef", [1, 2, 3]]: n += len(w[1:])
+956 87 print(n)
+959 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+f 407 982 1 <module>
+986 3 class Vec:
