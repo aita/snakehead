@@ -26,6 +26,7 @@ let run ~(t : Tests.t) ~dir ~note ~each ~go_on command =
         | Some why -> Error why
         | None when (not each) && List.mem_assoc f.name !seen ->
           Error (Printf.sprintf "%s has the same name, and one process has one module of a name (rename one, or give --each-file)" (List.assoc f.name !seen))
+        | None when f.syntax <> None -> Error ""
         | None -> Option.to_result ~none:"it does not compile as a module that is loaded" (compile ~project:t.project ~dir f helpers) in
       seen := (f.name, f.path) :: !seen;
       (f, where)) t.files in
@@ -47,7 +48,7 @@ let run ~(t : Tests.t) ~dir ~note ~each ~go_on command =
   if each then List.iter (fun f -> go [ f ]) planned else go planned;
   Option.iter print_endline note;
   let n = List.length t.files in
-  let none = List.for_all (fun ((f : Tests.file), _) -> f.whole = None && f.tests = []) t.files in
+  let none = List.for_all (fun ((f : Tests.file), _) -> f.whole = None && f.syntax = None && f.tests = []) t.files in
   Printf.printf "%d test file%s, %s\n%!" n (if n = 1 then "" else "s")
     (if !failed then "with failures or refusals" else if none then "no tests" else "all passed");
   (* (pytest's) *)

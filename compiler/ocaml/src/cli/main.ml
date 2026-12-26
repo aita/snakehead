@@ -850,7 +850,8 @@ let () =
     | "test" ->
       if o.args <> [] then failwith "test: a test takes no arguments (after --)";
       let build_dir = Filename.concat (Option.value o.out ~default:"build") "test" in
-      let t = Driver.Tests.prepare ~project ~given:(Option.value o.tests ~default:[]) file in
+      let t = try Driver.Tests.prepare ~project ~given:(Option.value o.tests ~default:[]) file
+        with Driver.Tests.No_tests (status, why) -> prerr_endline ("snakehead test: " ^ why); exit status in
       Syntax.Place.moved := false;
       if native then begin
         compile_with_gc o;

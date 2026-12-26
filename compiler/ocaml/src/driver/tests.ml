@@ -20,6 +20,7 @@ type file = {
   name : string;  (** the module's *)
   tests : (string * kind) list;
   whole : string option;  (** why none of the file's tests can run *)
+  syntax : string option;  (** the file does not parse, and where *)
   imports : string list;  (** the names of the modules that it may import *)
   mentions : string list;  (** the private names in it *)
 }
@@ -121,7 +122,14 @@ let read path =
         (match e.desc with A.Attribute (_, n) | A.Constant (A.Str n) -> mention n | _ -> ()); false) e)) (W.stmt_exprs s);
     List.iter (List.iter all) (W.blocks s) in
   List.iter all tree.body;
-  { path; name; tests = !tests; whole = !whole; imports = List.rev !imports; mentions = !mentions }
+  { path; name; tests = !tests; whole = !whole; syntax = None; imports = List.rev !imports; mentions = !mentions }
+
+(* ... of one that does not parse, that *)
+let read path =
+  try read path with Syntax.Diag.Error (loc, msg) ->
+    Syntax.Diag.file := "";
+    { path; name = Filename.remove_extension (Filename.basename path); tests = []; whole = None; syntax = Some (Printf.sprintf "%s (%s, line %d)" msg (Filename.basename path) loc.line);
+      imports = []; mentions = [] }
 
 let is_test_file f = Filename.check_suffix f ".py" && (String.starts_with ~prefix:"test_" f || Filename.check_suffix f "_test.py")
 
@@ -146,15 +154,18 @@ let files_in dir =
 (* Those of the program's directory *)
 let found_beside program = files_in (Filename.dirname program)
 
+(* There is nothing to run: pytest's exit status, and why *)
+exception No_tests of int * string
+
 (* The files of [given], files and directories; without any, [found_beside]'s *)
 let find ~program given =
   let found = match given with
     | [] -> found_beside program
     | _ -> List.concat_map (fun f ->
-        if not (Sys.file_exists f) then failwith ("no test file " ^ f)
+        if not (Sys.file_exists f) then raise (No_tests (4, "no test file " ^ f))
         else if Sys.is_directory f then files_in f else [ f ]) given in
   let found = List.rev (fst (List.fold_left (fun (out, seen) f -> let r = Unix.realpath f in if List.mem r seen then (out, seen) else (f :: out, r :: seen)) ([], []) found)) in
-  if found = [] then failwith (Printf.sprintf "no test files (test_*.py, *_test.py) %s" (if given = [] then "beside " ^ program ^ " or below" else "in " ^ String.concat ", " given));
+  if found = [] then raise (No_tests (5, Printf.sprintf "no test files (test_*.py, *_test.py) %s" (if given = [] then "beside " ^ program ^ " or below" else "in " ^ String.concat ", " given)));
   found
 
 (* The modules beside a test file that it imports, directly or not, which are compiled as it is *)
@@ -253,6 +264,8 @@ def _load():
             files[-1][2] = line[7:]
         elif line.startswith("whole "):
             files[-1][6] = line[6:]
+        elif line.startswith("syntax "):
+            files[-1][5] = SyntaxError(line[7:])
         elif line and line != "go on":
             files[-1][3].append(line)
     for file in files:
@@ -306,7 +319,9 @@ for _path, _dir, _name, _tests, _module, _error, _why in _files:
     sys.stdout.flush()
 _now("done")
 if _stop:
-    print(f"Interrupted: {_errors} error{'s' if _errors > 1 else ''} during collection, so no test ran (--continue-on-collection-errors: the other files' tests do)")
+    _others = [_file[0] for _file in _files if _file[5] is None and not _file[6]]
+    _not = "no test of " + ", ".join(_others) + " ran" if _others else "no test ran"
+    print(f"Interrupted: {_errors} error{'s' if _errors > 1 else ''} during collection, so {_not} (--continue-on-collection-errors: the other files' tests do)")
 print(f"{_count['ok']} passed, {_count['FAILED']} failed, {_count['refused']} refused")
 sys.stdout.flush()
 if _stop:
@@ -324,6 +339,7 @@ let plan ~go_on files =
       let line s = s ^ "\n" in
       line ("file " ^ f.path)
       ^ match where with
+      | _ when f.syntax <> None -> line ("module " ^ f.name) ^ line ("syntax " ^ Option.get f.syntax)
       | Error why -> line ("module " ^ f.name) ^ line ("whole " ^ why)
       | Ok dir ->
         line ("dir " ^ dir) ^ line ("module " ^ f.name)
