@@ -219,7 +219,7 @@ by copying. A copy that anything else can see is a wrong program. So:
    thread that came upon the old one, empty, is done again. In the VM typed code works on the object as it is (`with_strs`), whose
    header type then says that it takes strs only. Typed code that only reads the dict (`LRead`) takes a copy, or the object in
    the VM, and nothing changes.
-6. Sets are not converted: typed code takes no set of dynamic code.
+6. Typed dicts and sets go both ways as one object ([typed-tables.md](typed-tables.md)).
 
 A `list[Any]` in a name of that type is still fast to index: the list and the index are known, the element is not.
 

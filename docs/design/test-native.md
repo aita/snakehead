@@ -32,7 +32,7 @@ So the build for the tests is another one, in `build/test/`, and the command's l
 
 In this order, none of it in the first step:
 
-1. Typed dicts and sets across the border (`dict[str, int]`, `set[str]`): what most of the refused tests meet.
+1. Typed dicts without `--native`, on the VM ([typed-tables.md](typed-tables.md); with `--native` they are built).
 2. Generic functions and classes, callable for the types that the build holds.
 3. More of the standard library in a loaded module, then pytest's `raises`, `parametrize` and fixtures.
 4. Replacing a function or a variable of the program in a build for tests, where every call would go through a table.

@@ -2910,17 +2910,48 @@ bool typed_find(const TypedTable* t, const Any& key, Any* value, const char* as)
     }
     return false;
 }
+// The key in it that is equal to `key`, as it holds it
+bool typed_key(const TypedTable* t, const Any& key, Any& held, const char* as)
+{
+    const std::int64_t h = py_hash(key, as);
+    if (raised())
+        return false;
+    for (std::int64_t i = 0; i < t->kind->places(t->of); i++) {
+        if (!t->kind->entry(t->of, i, &held, nullptr) || py_hash(held, as) != h)
+            continue;
+        const bool same = item_equal(key, held);
+        if (same || raised())
+            return !raised();
+    }
+    return false;
+}
 // d[key] = v, s.add(key): a key that is there stays the object it was, as in CPython
 void typed_put(const TypedTable* t, const Any& key, const Any& v, const char* as)
 {
-    (void)key, (void)v, (void)as;
-    return refuse_table(t, "a change");
+    if (t->kind->fits(key, v))
+        return raised() ? void() : t->kind->put(t->of, key, v);
+    if (raised())
+        return;
+    Any held;
+    const bool there = typed_key(t, key, held, as);
+    if (raised() || (there && t->kind->slot != nullptr))
+        return;
+    if (there && t->kind->fits(held, v))
+        return raised() ? void() : t->kind->put(t->of, held, v);
+    if (raised())
+        return;
+    const std::string what = t->kind->slot != nullptr ? type_name(key) : std::string(type_name(key)) + ": " + type_name(v);
+    return refusal(std::string("a ") + t->text + " takes no " + what + " (typed code holds it, whose hint gives the types in it)");
 }
 // (value: null of a set)
 bool typed_take(const TypedTable* t, const Any& key, Any* value, const char* as)
 {
-    (void)key, (void)value, (void)as;
-    return refuse_table(t, "a change"), true;
+    if (t->kind->take(t->of, key, value))
+        return true;
+    if (raised() || t->kind->find(t->of, key, nullptr) >= 0 || raised())
+        return false;
+    Any held;
+    return typed_key(t, key, held, as) && t->kind->take(t->of, held, value);
 }
 // The key of a dict[str, Any] that `key` is: itself, a str, or the one that an object with a __hash__ and an __eq__ of
 // its own (a StrEnum's member) equals, which is looked for among all. False where there is none, or an exception is
@@ -5180,8 +5211,29 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
     }
     const auto strs = strs_of(self);
     if (TypedTable* const t = strs ? nullptr : typed_of(self); t != nullptr) {
-        if (name == "pop" || name == "setdefault" || name == "clear" || name == "popitem")
-            return refuse_table(t, std::string(name) + "()"), Any();
+        if (name == "pop" && (n == 1 || n == 2)) {
+            Any v;
+            const bool empty = t->kind->size(t->of) == 0;   // (it hashes no key then)
+            if (!empty && typed_take(t, args[0], &v, "dict key"))
+                return v;
+            return raised() ? Any() : n == 2 ? args[1] : (key_error(args[0]), Any());
+        }
+        if (name == "setdefault" && (n == 1 || n == 2)) {
+            if (const std::optional<Any> v = dict_find(self, args[0]); v || raised())
+                return v ? *v : Any();
+            dict_set(self, args[0], n == 2 ? args[1] : Any());
+            const std::optional<Any> now = raised() ? std::nullopt : dict_find(self, args[0]);
+            return now ? *now : Any();
+        }
+        if (name == "clear" && n == 0)
+            return t->kind->clear(t->of), Any();
+        if (name == "popitem" && n == 0) {
+            Any k, v;
+            for (std::int64_t i = t->kind->places(t->of) - 1; i >= 0; i--)
+                if (t->kind->entry(t->of, i, &k, &v) && t->kind->take(t->of, k, &v))
+                    return tuple_any(list<Any>{k, v});
+            return detail::raise_key_of(str("popitem(): dictionary is empty")), Any();
+        }
         if (name == "copy" && n == 0) {
             const Any d = box_adict(ADict());
             const list<Any> items = dict_list(self, 2);
@@ -5271,8 +5323,31 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
 // A method that changes a set that typed code holds
 Any change_typed_set(const TypedTable* t, std::string_view name, const Any* args, std::size_t n)
 {
-    (void)args, (void)n;
-    return refuse_table(t, std::string(name) + "()"), Any();
+    const auto put = [&](const Any& x) { typed_put(t, x, Any(), "set element"); };
+    if (name == "add" && n == 1)
+        return put(args[0]), Any();
+    if ((name == "discard" || name == "remove") && n == 1) {
+        if (!typed_take(t, args[0], nullptr, "set element") && !raised()) {
+            if ((void)py_hash(args[0], "set element"); !raised() && name == "remove")
+                key_error(args[0]);
+        }
+        return Any();
+    }
+    if (name == "clear" && n == 0)
+        return t->kind->clear(t->of), Any();
+    const char op = name == "update" ? '|' : name == "intersection_update" ? '&' : name == "difference_update" ? '-' : name == "symmetric_difference_update" ? '^' : 0;
+    for (std::size_t i = 0; op != 0 && i < n && !raised(); i++) {
+        if (is_set(args[i])) {
+            if (!t->kind->change(t->of, op, args[i]) && !raised())
+                return refuse_table(t, std::string(name) + "() with a " + type_name(args[i]) + " of other elements"), Any();
+        } else if (op == '|' && !is_dict(args[i])) {
+            each_value(args[i], [&](const Any& x) { return put(x), true; });
+        } else {
+            return refuse_table(t, std::string(name) + "() with a " + type_name(args[i])), Any();
+        }
+    }
+    // (a pop() takes them in an order that depends on the pops before)
+    return op != 0 ? Any() : (refuse_table(t, std::string(name) + "()"), Any());
 }
 
 Any set_method(const Any& self, std::string_view name, const Any* args, std::size_t n)

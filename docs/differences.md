@@ -261,8 +261,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   is the int, and an int in a `list[float]` the float. A list of tuples takes no new item from
   dynamic code yet, a `TypeError` too.
   This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
-  generator gives; one in a typed dict (`dict[str, list[int]]`) or given to a callback refuses the change with a
+  generator gives; one given to a callback refuses the change with a
   `TypeError`.
+- A dict or a set whose hint gives its types (`dict[str, int]`, `set[str]`) and that dynamic code holds is the same one there, and takes no key or value of
+  another type, a `TypeError` that says so. A bool in a `dict[str, int]` is the int, an int in a `dict[str, float]` the float. One made by dynamic code and given where a
+  hint says such a type is that one from then on, for dynamic code too; where the hint would make floats of its ints, or other typed code holds it as another type,
+  it is a `TypeError`. `pop()` of such a set by dynamic code is one too. In the VM a typed dict in dynamic code is still a `TypeError` ([design/typed-tables.md](design/typed-tables.md)).
   In the VM a list in a tuple that a typed field holds as a union (`self.g: tuple[list[int], int] | int`) refuses it too:
   `b.g[0].append(9)` in dynamic code is a `TypeError` (`'append' of a 'list' is not supported in dynamic code yet`), where
   CPython appends. Reading it shows what the list has now. On the C++ path reading such a field is already the `TypeError`.

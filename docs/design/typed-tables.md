@@ -1,0 +1,56 @@
+# Typed dicts and sets in dynamic code
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built on the C++ path** (2026-12-26), so for `snakehead test --native` too. On the register VM a typed set is a set of dynamic code anyway, and so is a dict whose keys are no strs and no ints. A `dict[str, int]` is still
+refused there, by a `TypeError` that says so: its words have no tags, and it needs a form of its own.
+
+A `dict[str, int]`, a `set[str]`, a `frozenset[int]` that a hint gives its type, in dynamic code: read and changed there as any other, and one of dynamic code
+given to typed code. In both directions there is **one object**, as in CPython.
+
+## Typed to dynamic: by reference
+
+The `Any` holds a `TypedTable` (`runtime/include/snakehead/dynamic.hpp`): the typed dict or set, and the functions that read and change one of its types (`TableKind`): size, what is at a
+place, find a key, put, take. It is what `FieldList` is for a list. A copy would not see what typed code changes later, and nothing would say so.
+
+- **A key** is looked up as its equal of the table's type (`d[1.0]` in a `dict[int, str]`). One whose type does not tell (a `StrEnum`'s member) is looked for among the entries of its hash.
+- **A key that is there stays** when it is set again as an equal one, as in CPython.
+- **A value or a new key of another type** is a `TypeError`: typed code would read it as what the hint says. The rule of a list's items holds: a bool in a `dict[str, int]` is the int, an int in a `dict[str, float]` the float.
+- **Only where a hint gives the type.** The type of a dict that inference found is a guess, which what dynamic code stores may prove wrong; that dict becomes one of `Any`s, as before.
+
+## Dynamic to typed: the one becomes the other
+
+Typed code that only reads the dict (`Semantic.Given`, which says it of lists) has a copy. Else the entries move into a typed one, and the old object names that one as its successor (`become`), as
+`take_strs` did for `dict[str, Any]` already. Whoever holds the old one reads and changes the new one. So nothing is lent, and no later change is refused.
+
+- A set's table goes over slot for slot, with the dummies, so its order stays.
+- An iterator that is under way goes on at its place.
+- Another thread may change the dict while its items are converted: the move compares each entry again under the dict's lock, and is done anew if one differs.
+- **Refused**: a dict that one typed function holds as `dict[str, int]` and another takes as `dict[str, float]`; ints in a dict that is kept or changed as `dict[str, float]` (a function that may run code the compiler does not see counts as keeping it), as they would become floats for dynamic
+  code too (one that is only read may have them); a list in the dict follows the rules of lists.
+
+## No place forgotten
+
+A dict of dynamic code has three forms now (its own table, a `dict[str, Any]`, a typed one), a set two. Its table is reached through `on_dict` and `on_set` alone, which take a function for each form: a
+place that leaves one out does not compile. `own_dict` and `strs_of` give one form for a faster way, and nothing for the others.
+
+## What it costs
+
+Instructions of one operation on a dict or a set of dynamic code, before and after (release, x86-64, by callgrind; a loop around it included):
+
+| | before | after |
+|---|---:|---:|
+| `d[k]`, `d[k] = v`, `k in d` | 185, 204, 180 | 185, 204, 180 |
+| `d.get(k)` | 343 | 341 |
+| `x in s` | 383 | 373 |
+| `s.add(x)` | 225 | 227 |
+| `len(d)` | 60 | 62 |
+| `d is s` | 97 | 100 |
+| a step of `for k in d`, of `for x in s` | 139, 163 | 149, 168 |
+| `d[k] = v; d.pop(k)` | 1184 | 1210 |
+
+A program without dynamic code has the C++ it had. One with it grows where a class or a function has such a type, and what was a refusal is now an entry.
+
+## Not yet
+
+`pop()` of a typed set by dynamic code, whose order depends on the pops before; `intersection_update()`, `difference_update()` and `symmetric_difference_update()` of one with what is no set; `TypedDict`s; the VM's typed dicts.

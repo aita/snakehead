@@ -548,7 +548,7 @@ ok       test_total
 FAILED   test_no_such_item
 Traceback (most recent call last):
   ...
-refused  test_counts: module 'shop' has no attribute 'counts' that a loaded module can use: its result is of type dict[str, int] (Snakehead)
+refused  test_first: module 'shop' has no attribute 'first' that a loaded module can use: it is generic (Snakehead)
 1 passed, 1 failed, 1 refused
 ```
 
@@ -564,7 +564,7 @@ refused  test_counts: module 'shop' has no attribute 'counts' that a loaded modu
   - what is no test yet: a function with parameters (there are no fixtures), a class of tests, `async def`, a generator, a file with `setup_module()`,
     `setup_function()` or their like. `conftest.py` is not read, which a run that finds one says;
   - a test file that does not compile as a loaded module: it has the few standard modules listed above, so no `pytest`, `unittest`, `json`, `os` or `re`;
-  - a function or method with a type that dynamic code has no form for (`dict[str, int]`, `set[str]`), a generic function or class;
+  - a generic function or class; without `--native`, a dict with a hint of its types (`dict[str, int]`) that a test reads or gives;
   - an argument of another type than a hint says, which CPython does not look at;
   - a list of the test's that a typed function changes: it would change a copy. Give it as `list(...)` where the change does not matter;
   - **replacing something of the program** (monkeypatching): its functions, classes, methods, an attribute that the class does not have, and with `--native`

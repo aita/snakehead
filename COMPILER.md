@@ -125,6 +125,7 @@ experiment (made to measure, not a part of a release); dropped.
 | CPython's libraries, through a linked CPython | planned, an experiment for 0.5 | [docs/design/cpython-bridge.md](docs/design/cpython-bridge.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | decided, for 0.4 | [docs/design/loading.md](docs/design/loading.md) |
 | A compiled program that holds the VM: the border between the two, the VM on the incremental collector | built in part | [docs/design/vm-in-programs.md](docs/design/vm-in-programs.md) |
+| Typed dicts and sets in dynamic code, by reference | built in part (not the VM's dicts) | [docs/design/typed-tables.md](docs/design/typed-tables.md) |
 | `snakehead test`: tests on the register VM, against the release build's C++ with `--native` | built in part | [docs/design/test-native.md](docs/design/test-native.md) |
 | Standard modules over C libraries: zlib, sqlite3, hashlib, bz2, lzma, zstd | built in part | [docs/design/native-libs.md](docs/design/native-libs.md) |
 | Files and the operating system | built | [docs/design/files.md](docs/design/files.md) |

@@ -338,12 +338,12 @@ void run()
 - **Values cross as `snakehead::Any`**: `snakehead::box(v)` makes one, `unbox_int`, `unbox_str` and the others of
   `snakehead/any.hpp` read it, `v.object()` is an object's pointer. An argument is converted to the parameter's type,
   with CPython's `TypeError` where a call does not fit the parameters. A typed list is a copy on the way (`list[int]`
-  from and to a `list[Any]`), so what the function appends to it the host does not see. A frozen dataclass or a
+  from and to a `list[Any]`), so what the function appends to it the host does not see; a `dict[str, int]` or a `set[str]` is the program's own, by reference. A frozen dataclass or a
   `NamedTuple` of values goes in a box: `call_method` and `get` take the `Any` itself. Nothing holds a result: keep an
   object in a `Handle` across a collection.
 - **What cannot be called by name yet is listed, with the reason** in `refused` (a function's, a class's) or
   `method_refused`, `field_refused` and `property_refused` (by the member's index): a generic function or class, a
-  coroutine function, more than 16 parameters, a type an `Any` does not carry (`dict[str, int]`, `set[str]`, a
+  coroutine function, more than 16 parameters, a type an `Any` does not carry (a
   function, an enum as a parameter). A call of one is a `TypeError` that says so. `print` of an `Any` that holds a
   dataclass shows CPython's default text, `<acts.Prop object at 0x...>`: its generated `__repr__` is the typed code's
   only.
