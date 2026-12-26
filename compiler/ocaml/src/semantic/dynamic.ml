@@ -1389,9 +1389,11 @@ let vars_to_sort (a : A.expr) =
     | A.Call (({ desc = A.Attribute (o, ("keys" | "items")); _ } as f), [], []) ->
       Option.map (fun o -> { x with desc = A.Call ({ f with desc = (match f.desc with A.Attribute (_, n) -> A.Attribute (o, n) | d -> d) }, [], []) }) (named o)
     | _ -> named x in
-  let calls (e : A.expr) = Ast_walk.exists_expr (fun (e : A.expr) -> match e.desc with A.Call _ | A.NamedExpr _ -> true | _ -> false) e in
+  (* (no more: what an item runs, it runs in their order) *)
+  let rec quiet (e : A.expr) = match e.desc with A.Name _ | A.Constant _ -> true | A.Tuple xs -> List.for_all quiet xs | _ -> false in
+  let flat (t : A.expr) = List.for_all (fun (x : A.expr) -> match x.desc with A.Name _ -> true | _ -> false) (match t.desc with A.Tuple xs -> xs | _ -> [ t ]) in
   let rec first (e : A.expr) = match e.desc with A.Name k -> Some k | A.Tuple (x :: _) -> first x | _ -> None in
-  let one x (g : A.comprehension) = first x <> None && first x = first g.target && not (calls x) && not (List.exists calls g.ifs) in
+  let one x (g : A.comprehension) = first x <> None && first x = first g.target && quiet x && flat g.target && g.ifs = [] in
   match a.desc with
   | A.GeneratorExp (x, [ g ]) when one x g -> Option.map (fun iter -> { a with desc = A.GeneratorExp (x, [ { g with iter } ]) }) (over g.iter)
   | A.ListComp (x, [ g ]) when one x g -> Option.map (fun iter -> { a with desc = A.ListComp (x, [ { g with iter } ]) }) (over g.iter)

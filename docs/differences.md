@@ -358,6 +358,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 
 - In dynamic code `print()` takes the text of every argument before it writes any; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints.
+- In dynamic code `d == vars(x)` of a dict `d` asks the values' `__eq__` in the order of `x`'s attributes, CPython in `d`'s. Where the order in which `x` got its
+  attributes is not known when compiling, `vars(x)` and `x.__dict__` raise a TypeError wherever that order could show, also as the right operand of an `==`
+  that another class answers.
 - `setattr(o, name, f)` in dynamic code, with a name made as the program runs, may put a value over a method. Typed code calls that value, but
   where it reads the method without calling it, takes the object as a Protocol, or calls it with arguments or for a result that it cannot pass
   through the look-up, it has the class's own method. With a name that the program writes these are compile-time errors.

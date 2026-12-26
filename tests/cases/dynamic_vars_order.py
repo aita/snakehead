@@ -58,5 +58,5 @@ class More(Few):
 m = More(1)
 m.late = 3
 def names(o):
-    return sorted(vars(o)), sorted(vars(o).items()), sorted(k for k, _ in vars(o).items()), sorted((k, v) for k, v in vars(o).items() if v != 2)
+    return sorted(vars(o)), sorted(vars(o).items()), sorted(k for k, _ in vars(o).items()), sorted((k, v) for k, v in vars(o).items()), vars(o) == {'a': 2, 'late': 3, 'p': 1}
 print(names(m), names(More(0)))

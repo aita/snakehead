@@ -49,7 +49,6 @@ from syntax.pyast import (
     ListComp,
     Loc,
     Name,
-    NamedExpr,
     Return,
     Set,
     SetComp,
@@ -637,12 +636,22 @@ def over_vars(x: Expr) -> Expr | None:
             return named_vars(x)
 
 
-def has_calls(x: Expr) -> bool:
+def runs_nothing(x: Expr) -> bool:
     match x.e:
-        case Call() | NamedExpr():
+        case Name() | Constant():
             return True
+        case Tuple(xs):
+            return all(runs_nothing(y) for y in xs)
         case _:
-            return any(has_calls(y) for y in children(x))
+            return False
+
+
+def flat_names(t: Expr) -> bool:
+    match t.e:
+        case Tuple(xs):
+            return all(isinstance(x.e, Name) for x in xs)
+        case _:
+            return isinstance(t.e, Name)
 
 
 def first_name(x: Expr) -> str | None:
@@ -657,10 +666,11 @@ def first_name(x: Expr) -> str | None:
 
 def sorted_items(x: Expr, g: Comprehension) -> Comprehension | None:
     n = first_name(x)
-    if n is None or n != first_name(g.target) or has_calls(x) or any(has_calls(c) for c in g.ifs):
+    # (no more: what an item runs, it runs in their order)
+    if n is None or n != first_name(g.target) or not runs_nothing(x) or not flat_names(g.target) or len(g.ifs) > 0:
         return None
     held = over_vars(g.iter)
-    return None if held is None else Comprehension(g.target, held, g.ifs)
+    return None if held is None else Comprehension(g.target, held, [])
 
 
 def vars_to_sort(a: Expr) -> Expr | None:

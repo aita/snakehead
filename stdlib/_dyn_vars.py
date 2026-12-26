@@ -33,7 +33,11 @@ class ObjectDict(DictBase):
         return key in self._snk_named()
 
     def __eq__(self, other):
-        return self._snk_named() == (other._snk_held() if isinstance(other, DictBase) else other)
+        if isinstance(other, ObjectDict):
+            return self._snk_named() == other._snk_named()
+        if type(other) is dict:
+            return self._snk_named() == other
+        return self._snk_held() == (other._snk_held() if isinstance(other, DictBase) else other)   # (its own == may show the order)
 
     def keys(self):
         return self._snk_held().keys()
