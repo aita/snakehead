@@ -389,6 +389,13 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   no `TypeError`. An `except` of a base left out does not catch them, and the exception goes on.
 - `decimal` in dynamic code: a context's `traps` and `flags` cannot be set one by one (`c.traps[Inexact] = True` is an error); its other
   attributes can.
+- `pickle.dumps()` writes values nested to any depth, where CPython raises `RecursionError` at some thousands. A stream that uses a tuple nested
+  very deep as a key is a `RecursionError` in `loads()`, where CPython 3.14 ends with a segmentation fault.
+- `pickle.dumps()` gives CPython's bytes, but where one object is written once and referred to afterwards, and only CPython has it as one object:
+  a str or bytes that it computes when compiling (`"ab" + "c"`, `"x" * 9` twice in a program). What is read back is equal.
+- `pickle.loads()` imports no module: a stream that names one that the program does not hold is a `ModuleNotFoundError`, and one that names a
+  function of `builtins` (`eval`, `getattr`) an `UnpicklingError`. A stream calls the types with what a pickle gives them alone: `bytes` of a number or `list` of a
+  `range` is a `TypeError`, as a few bytes could ask for all memory so.
 
 ### The REPL
 

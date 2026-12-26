@@ -1,5 +1,5 @@
-# error: 2:20: from pickle import loads
-from pickle import loads
+# error: 2:20: from shelve import open
+from shelve import open
 
 
 def f() -> int:

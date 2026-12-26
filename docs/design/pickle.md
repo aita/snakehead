@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (2026-12-26), nothing built. For 0.4 (SPEC.md section 10). What is measured below is measured on this
-repository's compiler and on CPython 3.14.6.
+**Status: decided** (2026-12-26); step 1 of the order below is built. For 0.4 (SPEC.md section 10). What is measured below is measured on
+this repository's compiler and on CPython 3.14.6.
 
 `stdlib/pickle.py` is CPython's `Lib/pickle.py` as dynamic code, as `copy` and `argparse` are, over a few functions of the runtime's.
 It writes and reads CPython's format, protocols 0 to 5, 5 by default.
@@ -55,14 +55,18 @@ It writes and reads CPython's format, protocols 0 to 5, 5 by default.
   3. A class with a `__setstate__` of its own has a "set" bit for each field, which the compiler has already for fields that `__init__` may leave out: a read there is
      CPython's `AttributeError`.
   4. Before code of the program runs in the middle of a load (`__setstate__`, `__hash__`, `__eq__`, a function a `__reduce__` named), its arguments are
-     walked for an unfinished object of a class without those bits. One found is an `UnpicklingError` that names both classes. The case: a child with a
-     `__setstate__` whose state refers to its parent. CPython runs it; giving the parent a `__setstate__` makes it run here.
+     walked for an unfinished object of a class without those bits. Only where one is within reach, it is an `UnpicklingError` that names both classes
+     and the way out: a `__setstate__` of the unfinished one's class, or a `__reduce__`. CPython runs the code.
+  5. **A `__setstate__` that only stores what it is given runs all the same**: the usual tree, whose nodes refer to their parent. The compiler sees
+     that the method (and what it calls of its own class) takes values out of the state, tests their types and puts them into fields of `self`, and does
+     nothing else: it reads no other object's field, compares, hashes and shows nothing, and calls nothing of the program. No one can then see that
+     the parent is unfinished. To run such calls later, after the parent's own BUILD, would not do: the parent's state may read the child.
 
 ## The bytes
 
-**The aim is the C pickler's bytes.** Its Python twin gave the same ones for 16 kinds of values in all six protocols, so
-porting `pickle.py` ports them: frames of 64 KiB, large bytes outside them, batches of 1000, the short forms, a memo by identity. Identity is
-CPython's already for objects, lists, literals, strs of one character and the names of fields, in both engines. Other bytes, for an equal result:
+**The aim is the C pickler's bytes.** `pickle.py` gives the same ones but for the batches: the two part where a container has a multiple of 1000
+entries, or one more. The port follows the C code there. The rest is `pickle.py`'s: frames of 64 KiB, large bytes outside them, the short forms, a
+memo by identity. Identity is CPython's already for objects, lists, literals, strs of one character and the names of fields, in both engines. Other bytes, for an equal result:
 
 - a value without identity: a tuple in typed code, a frozen dataclass of numbers;
 - a set in another order than CPython's; a str that CPython folds at compile time (`"ab" + "c"`);
@@ -96,7 +100,7 @@ Data from a stranger must not be loaded, as with CPython: it can call any functi
 
 ## Order
 
-1. Built-in types, `dumps()` and `loads()`.
+1. Built-in types, `dumps()` and `loads()` (built).
 2. Classes, dataclasses, enums, named tuples; typed containers; sharing and cycles; the rules for unfinished objects.
 3. `__reduce__`, `__reduce_ex__`, `__getstate__`, `__setstate__`, `__getnewargs__`, `__getnewargs_ex__`, `copyreg`; exceptions; then `copy`.
 4. `dump()`, `load()`, `Pickler`, `Unpickler` and classes derived from them: `persistent_id`, `persistent_load`, `find_class`, `reducer_override`, `dispatch_table`.
@@ -106,9 +110,11 @@ Not planned: `PickleBuffer` and out-of-band buffers (`buffer_callback=`, `buffer
 **Tests**: `tests/cases` for each step, on both engines; streams written here and read by CPython and the reverse, in each protocol, equal
 bytes where this page says so; CPython's own `test_pickle`; damaged streams (bytes changed, cut, opcodes at random) under the address sanitizer, in both engines.
 
-## To decide
+## Decided
 
 1. Frozen dataclasses of numbers stay values, at the price of bytes that differ where one is shared. As objects they would slow the whole program and
-   break `@noalloc` claims in modules that know nothing of `pickle`.
-2. The refusal of rule 4. The alternative, "set" bits for every class of a program that loads, tests one at each read of a field and breaks `@noraise` claims.
-3. A missing or an unknown attribute is an error at once, where CPython loads the object.
+   break `@noalloc` claims in modules that know nothing of `pickle`. No program could tell two of them apart by `is` before either.
+2. The refusal of rule 4, with rule 5 beside it. The alternative, "set" bits for every class of a program that loads, tests one at each read of a field and
+   breaks `@noraise` claims.
+3. A missing or an unknown attribute is an error at once, which names the class and the attribute, where CPython loads the object. A field that was added
+   to the class later and has a default takes it, as CPython reads the class attribute.

@@ -262,6 +262,8 @@ python tests/rejects_test.py                        # tests/rejects: the expecte
 python tests/ffi_test.py [--cc msvc] [--cc wasm] [--modules]  # snakehead.ffi: tests/ffi against CPython's cffi (or tests/ffi/expected.json), with a library built from tests/ffi/tiny.c
 python tests/loading_test.py [--sanitize address] [--gc checked] [--compiled] [--fuzz N] [--seed S]  # importlib.import_module on the VM: tests/loading as CPython, what is
                                                     # refused, tests/cases as modules, whole images that lie, and damaged ones, which never end the VM
+python tests/pickle_test.py [--sanitize address] [--compiled] [--fuzz N] [--seed S]  # pickle's streams, damaged ones among them: loads() gives what
+                                                    # CPython's C unpickler gives, or the same exception
 python tests/io_test.py [--cc msvc] [--no-vm]        # tests/io: input(), a Ctrl+C while a read waits, few descriptors: as CPython
 python tests/expect_test.py [--cc msvc] [--modules] [--python EXE] [--stress]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked
                                                     # (`# python: >= 3.14` among the header lines: an older CPython skips that check)

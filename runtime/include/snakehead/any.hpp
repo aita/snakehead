@@ -907,6 +907,10 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> narrow_any_dict(const Any& a)
 {
     if (a.type() == &DictObject<str, Any>::descriptor) [[likely]]
         return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
+    // (dynamic code's, whose keys are all strs: as unbox_dict)
+    if (const auto hook = dyn_dict_hook.load(std::memory_order_relaxed); hook != nullptr)
+        if (dict<str, Any> held; hook(a, held))
+            return held;
     detail::narrow_any_failed("dict", a);
     return dict<str, Any>();
 }

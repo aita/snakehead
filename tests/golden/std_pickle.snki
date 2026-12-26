@@ -1,0 +1,8 @@
+snakehead-interface 1
+module std_pickle (std_pickle.py)
+imports pickle
+def main() -> None: may raise TypeError, KeyboardInterrupt, RecursionError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, BaseException, EOFError, UnicodeEncodeError; may allocate
+def names_of(n: int) -> list[Any]: may raise ValueError, TypeError, KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, LookupError, KeyboardInterrupt, BaseException, EOFError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, pickle.PickleError, pickle.PicklingError, pickle.UnpicklingError, LookupError, KeyboardInterrupt, BaseException, EOFError, UnicodeEncodeError; may allocate
+cpp-interface 5d756692a9120302f377ea9dd763de9c
