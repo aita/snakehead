@@ -1805,7 +1805,8 @@ struct BoundObj : Object {
     static const Descriptor descriptor;
     Any self;
     const Method* method = nullptr;
-    void trace_fields(Tracer& t) const { trace(t, self); }
+    Any func;   // where method is null: the function its class was given as an attribute (take = other)
+    void trace_fields(Tracer& t) const { trace(t, self); trace(t, func); }
 };
 const GcType BoundObj::gc_type = heap_type<BoundObj>();
 const Descriptor BoundObj::descriptor = detail::runtime_descriptor<BoundObj>("method");
@@ -1845,6 +1846,23 @@ std::string_view shown_name(const FuncInfo* info)
     const std::string_view n = info->name;
     return n.starts_with("<built-in>") ? n.substr(10) : n;
 }
+
+// Whether a class attribute's value is a function that an object of the class has as its method, as CPython's
+// function.__get__ makes it: one that Python code defines, not a built-in (size = len)
+bool binds(const Any& f) { return is_func(f) && shown_name(func_obj(f)->info).data() == func_obj(f)->info->name; }
+
+// what o.name gives of its class's attribute x
+Any of_class(const Any& o, const Any& x)
+{
+    if (!binds(x)) [[likely]]
+        return x;
+    BoundObj* const b = make<BoundObj>();
+    b->self = stored_new(b, o);
+    b->func = stored_new(b, x);
+    return Any::of_object(&BoundObj::descriptor, b);
+}
+// the name of the method b in CPython's errors and texts
+std::string_view bound_name(const BoundObj* b) { return b->method != nullptr ? std::string_view(b->method->name) : shown_name(func_obj(b->func)->info); }
 
 // The arguments of a call bound to the parameters as CPython binds them (npos by position, then
 // those named in kw by keyword, the rest left missing() for their defaults), with CPython's
@@ -2378,7 +2396,8 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         return true;
     }
     if (is_bound(v) && name == "__name__") {
-        out = of_str(str(bound_obj(v)->method->name));
+        const std::string_view n = bound_name(bound_obj(v));
+        out = of_str(str(n.substr(n.rfind('.') + 1)));   // (npos + 1: all of it)
         return true;
     }
     if (is_native_bound(v) && name == "__name__") {
@@ -2419,7 +2438,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
     }
     if (c.attr != nullptr) {
         if (c.attr->set != &property_set) {
-            out = c.attr->get(v.object());
+            out = of_class(v, c.attr->get(v.object()));
             return true;
         }
         // a property's getter: what it raises is pending, for getattr(o, n, default) to take an AttributeError
@@ -2579,7 +2598,10 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         }
     }
     if (is_bound(a)) {   // by its object and its method
-        *out = seen(snakehead::identity_hash(bound_obj(a)->self.object()) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
+        const BoundObj* const b = bound_obj(a);
+        const std::int64_t of = b->method != nullptr ? static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(b->method) >> 4)
+                                                     : snakehead::identity_hash(identity(b->func));
+        *out = seen(snakehead::identity_hash(b->self.object()) ^ of);
         return true;
     }
     // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
@@ -3859,7 +3881,8 @@ bool equal(const Any& a, const Any& b)
     if (is_native_bound(a) && is_native_bound(b))
         return equal(native_bound(a)->name, native_bound(b)->name) && native_bound(a)->self.object() == native_bound(b)->self.object();
     if (is_bound(a) && is_bound(b))   // the same method of the same object
-        return bound_obj(a)->method == bound_obj(b)->method && bound_obj(a)->self.object() == bound_obj(b)->self.object();
+        return bound_obj(a)->method == bound_obj(b)->method && bound_obj(a)->self.object() == bound_obj(b)->self.object()
+               && (bound_obj(a)->method != nullptr || identity(bound_obj(a)->func) == identity(bound_obj(b)->func));
     return a.type() == b.type() && identity(a) == identity(b);
 }
 
@@ -4040,9 +4063,11 @@ void repr_into(std::string& out, const Any& a)
     } else if (is_bound(a)) {
         const BoundObj* b = bound_obj(a);
         out += "<bound method ";
-        out += method_class(b->self, b->method);
-        out += '.';
-        out += b->method->name;
+        if (b->method != nullptr) {
+            out += method_class(b->self, b->method);
+            out += '.';
+        }
+        out += bound_name(b);
         out += " of ";
         repr_into(out, b->self);
         if (raised())
@@ -4995,6 +5020,7 @@ Any set_method(const Any& self, std::string_view name, const Any* args, std::siz
 }
 
 Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, bool held = true);
+Any call_with_self(const Any& f, const Any& self, const Spec& s, const Any* args, bool held);
 
 Any builtin(const Spec& s, const Any* x, std::size_t n);
 
@@ -5140,7 +5166,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
     }
     if (is_bound(f)) {
         const BoundObj* b = bound_obj(f);
-        return call_bound(b->self, b->method, args, s.npos, s.kw.data(), s.nkw, held);
+        return b->method != nullptr ? call_bound(b->self, b->method, args, s.npos, s.kw.data(), s.nkw, held)
+                                    : call_with_self(b->func, b->self, s, args, held);
     }
     if (has_table(f)) {
         if (const Method* const own = method_at(f, "__call__"_site))
@@ -5196,6 +5223,16 @@ bool namedtuple_method(const Any& n, const ClassTable* t, const Spec& s, const A
     return false;
 }
 
+// f(self, args...) of a function that is a method by a class attribute
+Any call_with_self(const Any& f, const Any& self, const Spec& s, const Any* args, bool held)
+{
+    list<Any> all;
+    all.append(self);
+    for (std::size_t i = 0; i < s.npos + s.nkw; i++)
+        all.append(args[i]);
+    return call_function(func_obj(f), static_cast<ListObject<Any>*>(all.object())->items.begin(), s.npos + 1, s.kw.data(), s.nkw, held);
+}
+
 Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, bool held)
 {
     const std::string_view name = s.name;
@@ -5207,8 +5244,10 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         const ClassMember c = find_member(self, name);
         if (c.method != nullptr)
             return call_bound(self, c.method, args, s.npos, s.kw.data(), s.nkw, held);
-        if (c.attr != nullptr)
-            return call_spec(c.attr->get(self.object()), s, args, held);
+        if (c.attr != nullptr) {
+            const Any f = c.attr->get(self.object());
+            return c.attr->set != &property_set && binds(f) ? call_with_self(f, self, s, args, held) : call_spec(f, s, args, held);
+        }
         if (const ClassTable* t = namedtuple_table(self))
             if (Any out; namedtuple_method(self, t, s, args, out))
                 return out;
@@ -7564,7 +7603,7 @@ namespace {
         if (Any x; extra_at(a, s, o, x))
             return x;
         if (a->what == Answer::OfClass)
-            return a->field->get(o.object_unchecked());
+            return of_class(o, a->field->get(o.object_unchecked()));
     }
     return run(Op::GetAttr, std::string_view(s.name, s.size), {o});
 }
@@ -7575,7 +7614,8 @@ Any getattr_of(const Site& s, Any o)
     // a class attribute of the class seen last, of an object without attributes of its own
     if (const Answer* const a = s.last.load(std::memory_order_acquire); a->type == o.type() && a->global != nullptr) [[likely]]
         if (const Any* const own = extras_at(a, o); own == nullptr || load(*own).is_none()) [[likely]]
-            return load_global(*a->global);
+            if (const Any x = load_global(*a->global); !is_func(x)) [[likely]]
+                return x;
     return getattr_by_answer(s, o);
 }
 

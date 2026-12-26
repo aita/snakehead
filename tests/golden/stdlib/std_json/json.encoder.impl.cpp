@@ -966,10 +966,11 @@ str JSONEncoder::encode(Any o)
 {
     SNK_LIB_FRAME(str);
 
+    static constinit const py::dyn::Site site_plain_1{"_plain"};
     static constinit const py::dyn::Site site_join_1{"join"};
     Any text = py::dyn::unbound();  SNK_CHECK(155);
             SNK_ROOTS_IN(py::ctx(), this, o, text, (Any) snk_u, (Any) _chunks_1);
-    text = _plain(o);  SNK_KEEP(text); SNK_CHECK(162);
+    text = py::dyn::callmethod(site_plain_1, py::box(this), {o});  SNK_KEEP(text); SNK_CHECK(162);
     if (text.is_none()) {
         // L164: text = ''.join(self._chunks(o))
         Any snk_u = py::box(str(""));  SNK_KEEP(snk_u);

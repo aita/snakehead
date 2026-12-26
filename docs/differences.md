@@ -300,6 +300,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 - In dynamic code `print()` takes the text of every argument before it writes any; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints.
+- In dynamic code the AttributeError of a method that the object does not have comes after the call's arguments ran
+  (`o.nothing(f())` runs `f`); CPython raises it before them.
 - `is` of two ints, two floats or two complex numbers of dynamic code compares their values, as PyPy's does: `x + 1 is y + 1` is True
   where the sums are equal, and CPython's answer depends on what it keeps (small ints, a constant used twice).
 - **A `sqlite3` cursor dropped in the middle of its rows** (`con.execute("select v from t").fetchone()`) holds its

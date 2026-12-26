@@ -216,7 +216,7 @@ Any call_over(Word fn, const std::vector<snakehead::dyn::Param>& params, const A
 Any function_over(Word w)
 {
     auto* const o = w.p->type == &fn_class_gctype() ? static_cast<FnObj*>(w.p) : nullptr;
-    const auto& params = o != nullptr ? params_of(o->fn, o->self_ != nullptr ? 1 : 0) : any_params;
+    const auto& params = o != nullptr ? params_of(o->fn, o->self_ != nullptr && !o->loose ? 1 : 0) : any_params;
     VmFunction* const f = make<VmFunction>();
     f->own = snakehead::dyn::FuncInfo(o != nullptr ? o->fn->qualname.data() : any_type_name(w), params.data(), static_cast<std::uint16_t>(params.size()));
     f->info = &f->own;
@@ -224,8 +224,8 @@ Any function_over(Word w)
     f->closure = [](const snakehead::dyn::FuncObj* self) -> const Object* { return static_cast<const VmFunction*>(self)->fn; };
     f->invoke = [](snakehead::dyn::FuncObj* self, const Any* a) -> Any {
         Object* const own = static_cast<VmFunction*>(self)->fn;
-        const bool fn = own->type == &fn_class_gctype();
-        return call_over(wp(own), fn ? params_of(static_cast<FnObj*>(own)->fn, static_cast<FnObj*>(own)->self_ != nullptr ? 1 : 0) : any_params, a);
+        const auto* const o = own->type == &fn_class_gctype() ? static_cast<FnObj*>(own) : nullptr;
+        return call_over(wp(own), o != nullptr ? params_of(o->fn, o->self_ != nullptr && !o->loose ? 1 : 0) : any_params, a);
     };
     return Any::of_object(&VmFunction::descriptor, f);
 }
@@ -403,10 +403,13 @@ bool own_attribute(const Any& v, std::string_view name, Any& out)
     if (c == nullptr)
         return false;
     const Word* x = extra_attr(c, v.object(), name);
-    if (x == nullptr && find_method(c, name) == nullptr)
-        x = class_attr(c, name);
-    if (x == nullptr)
-        return false;
+    if (x == nullptr) {
+        x = seen_method(c, name) == nullptr ? class_attr(c, name) : nullptr;
+        if (x == nullptr)
+            return false;
+        out = over(of_class(wp(v.object()), *x));
+        return true;
+    }
     out = over(*x);
     return true;
 }

@@ -123,31 +123,31 @@ f 38 97 14 write
 148 25 elif isinstance(v, str):
 150 26 seen += len(v)
 159 27 out.append(seen >= 0)
-f 101 161 19 read
-164 30 def main():
-170 31 c = Cell()
-185 32 names = ["".join(["", "a"]), "".join(["", "b"])]
-188 33 out = []
-195 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
-202 34 ts = [
-203 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
-204 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
-215 34 ts = [
-216 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
-217 37 Thread(target=read, args=(c, names, 20000, out)),
-222 34 ts = [
-223 37 Thread(target=read, args=(c, names, 20000, out)),
-224 38 Thread(target=read, args=(c, names, 20000, out)),
-229 34 ts = [
-230 38 Thread(target=read, args=(c, names, 20000, out)),
-231 34 ts = [
-235 40 for t in ts:
-240 41 t.start()
-246 42 for t in ts:
-254 43 t.join()
-257 44 print(out)
-f 165 258 30 main
-261 3 """Fields of an object set and read by names computed when they run, from several threads."""
-267 47 main()
-f 262 268 1 <module>
-272 3 """Fields of an object set and read by names computed when they run, from several threads."""
+f 101 165 19 read
+168 30 def main():
+174 31 c = Cell()
+189 32 names = ["".join(["", "a"]), "".join(["", "b"])]
+192 33 out = []
+199 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
+206 34 ts = [
+207 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
+208 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
+219 34 ts = [
+220 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
+221 37 Thread(target=read, args=(c, names, 20000, out)),
+226 34 ts = [
+227 37 Thread(target=read, args=(c, names, 20000, out)),
+228 38 Thread(target=read, args=(c, names, 20000, out)),
+233 34 ts = [
+234 38 Thread(target=read, args=(c, names, 20000, out)),
+235 34 ts = [
+239 40 for t in ts:
+244 41 t.start()
+250 42 for t in ts:
+258 43 t.join()
+261 44 print(out)
+f 169 262 30 main
+265 3 """Fields of an object set and read by names computed when they run, from several threads."""
+271 47 main()
+f 266 272 1 <module>
+276 3 """Fields of an object set and read by names computed when they run, from several threads."""

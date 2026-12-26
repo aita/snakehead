@@ -724,6 +724,7 @@ const Func* find_method(const VClass* c, std::string_view name);
 const Func* seen_method(const VClass* c, std::string_view name);
 bool hidden_methods(const VClass* c);
 Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, const Names& kws);
+Word* items_of(Object* l);
 
 std::int64_t frozenset_hash(Object* s);
 
@@ -744,7 +745,8 @@ int value_equal(Word a, Word b)
     }
     if (is_bound(a) && is_bound(b)) {
         const auto *x = static_cast<const FnObj*>(a.p), *y = static_cast<const FnObj*>(b.p);
-        return x->fn == y->fn && x->self_ == y->self_ ? 1 : 0;
+        return x->fn == y->fn && x->self_ == y->self_ && x->ncap == y->ncap
+               && (x->ncap == 0 || std::memcmp(const_cast<FnObj*>(x)->caps(), const_cast<FnObj*>(y)->caps(), x->ncap * sizeof(Word)) == 0);
     }
     if (is_native_bound(a) && is_native_bound(b)) {   // (its value and the method's name)
         const Word x = static_cast<const DynIter*>(a.p)->src, y = static_cast<const DynIter*>(b.p)->src;
@@ -1667,7 +1669,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
     }
     case T_CLASS: return k == A_OBJ && is_instance(w.p, im->classrefs[d.a].desc);
     case T_EXC: return k == A_OBJ && is_instance(w.p, &BaseException::descriptor);
-    case T_FUNC: return k == A_OBJ && w.p->type == &fn_class_gctype();
+    case T_FUNC: return k == A_OBJ && w.p->type == &fn_class_gctype() && !static_cast<const FnObj*>(w.p)->loose;
     case T_GEN:
 #if SNAKEHEAD_VM_LOADING
         if (k == A_OBJ && im->loaded && w.p->type == &gen_class_gctype() && !yields_anys(w.p))
@@ -2066,6 +2068,17 @@ Word dyn_call_value(Word fn, Word* args, std::uint32_t n, const Names& kws = no_
 {
     auto* o = static_cast<FnObj*>(fn.p);
     const Func* f = o->fn;
+    if (o->loose) [[unlikely]] {   // the function itself, of the object and the arguments
+        SNAKEHEAD_VM_HOLD(o);
+        list<Word> all;
+        all.append(wp(o->self_));
+        for (std::uint32_t i = 0; i < n; i++)
+            all.append(args[i]);
+        FnObj* const plain = new_fn(f, nullptr, o->ncap);
+        for (std::uint32_t i = 0; i < o->ncap; i++)
+            plain->caps()[i] = o->caps()[i];
+        return dyn_call_value(wp(plain), items_of(all.object()), n + 1, kws);
+    }
     if (o->ncap != 0 || o->self_ != nullptr) {
         // a closure or a bound method: its own arguments bound and converted, then call_value
         const std::uint32_t skip = o->self_ != nullptr ? 1 : 0;
@@ -2086,6 +2099,14 @@ Word dyn_call_value(Word fn, Word* args, std::uint32_t n, const Names& kws = no_
         return f->rtype == 0 ? r : box_dynamic(r, f->image, f->rtype - 1);
     }
     return dyn_call(f, args, n, 0, kws);
+}
+
+Word dyn_call_loose(Word fn, const Word* args, std::uint32_t n)
+{
+    Few<Word> given(n);
+    for (std::uint32_t i = 0; i < n; i++)
+        given[i] = args[i];
+    return dyn_call_value(fn, given.data(), n);
 }
 
 // a dunder method of an object's class, called with the other operands, or false
@@ -3290,6 +3311,32 @@ Word* class_attr(const VClass* c, std::string_view name)
     return i < 0 ? nullptr : linker.globals[static_cast<std::size_t>(i)].second;
 }
 
+// Whether a class attribute's value is a function that an object of the class has as its method, as CPython's
+// function.__get__ makes it: one that Python code defines, not a built-in (size = len)
+bool binds(Word x)
+{
+    if (any_kind(x) != A_OBJ || x.p == nullptr || x.p->type != &fn_class_gctype())
+        return false;
+    const auto* f = static_cast<const FnObj*>(x.p);
+    return f->self_ == nullptr && !f->fn->name.starts_with("_dyn_builtins.");
+}
+// what o.name gives of its class's attribute x
+Word of_class(Word o, Word x)
+{
+    if (!binds(x)) [[likely]]
+        return x;
+    const Word object = o, func = x;
+    SNAKEHEAD_VM_HOLD(object.p);
+    SNAKEHEAD_VM_HOLD(func.p);
+    auto* const f = static_cast<FnObj*>(func.p);
+    FnObj* const b = new_fn(f->fn, object.p, f->ncap);
+    for (std::uint32_t i = 0; i < f->ncap; i++)
+        b->caps()[i] = f->caps()[i];
+    b->loose = f->fn->nparams == 0 || (!f->fn->params.empty() && f->fn->params[0].kind > 1)
+               || f->fn->ptypes.size() == 0 || f->fn->ptypes[0] == 0 || !f->fn->image->types[f->fn->ptypes[0] - 1].any_value();
+    return wp(b);
+}
+
 Object* extra_attrs(Object* o)
 {
     const VClass* c = class_of(o);
@@ -3468,7 +3515,7 @@ bool try_getattr(Word v, std::string_view name, Word* out)
             return true;
         }
         if (Word* slot = class_attr(c, name)) {
-            *out = *slot;
+            *out = of_class(v, *slot);
             return true;
         }
         if (c->namedtuple && snakehead::dyn::is_namedtuple_method(name)) {
@@ -3552,7 +3599,7 @@ std::vector<std::string> attribute_names(Word v, bool methods)
             const std::size_t dot = module_end(c);
             const std::string prefix = c->link.substr(0, dot + 1) + "_dyncls_" + c->link.substr(dot + 1) + "$_";
             for (const auto& [name, slot] : linker.globals)
-                if (name.starts_with(prefix))
+                if (name.starts_with(prefix) && !std::string_view(name).substr(prefix.size()).starts_with("_snk_"))
                     add(std::string_view(name).substr(prefix.size()), false);
             base = c->descp->base;
             c = base != nullptr && base->type != nullptr && base->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(base->type) : nullptr;
@@ -3653,7 +3700,7 @@ Word dyn_getattr(Word v, std::string_view name)
             return wp(new_fn(f, v.p, 0));
         }
         if (Word* slot = class_attr(c, name))
-            return *slot;
+            return of_class(v, *slot);
         if (c->namedtuple && snakehead::dyn::is_namedtuple_method(name))
             return new_native_bound(v, name);
     }
@@ -3838,7 +3885,7 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
     }
     // (an object given one of its own keeps it among its attributes)
     if (i <= -2 && op == DOp::GetAttr && (c->attrs_slot < 0 || fields_of(x[0].p)[c->attrs_slot].p == nullptr)) {
-        *out = *linker.globals[static_cast<std::size_t>(-2 - i)].second;
+        *out = of_class(x[0], *linker.globals[static_cast<std::size_t>(-2 - i)].second);
         return true;
     }
     if (i < 0 || c->image == nullptr || static_cast<std::size_t>(i) >= c->field_types.size())
@@ -4015,6 +4062,8 @@ SNAKEHEAD_VM_HOT const Func* dyn_direct(DOp op, const Word* x, std::uint32_t n, 
     if ((w >> 8) != 0 || any_kind(x[0]) != A_OBJ || x[0].p->type != &fn_class_gctype())   // (keywords: bound by name)
         return nullptr;
     const auto* o = static_cast<const FnObj*>(x[0].p);
+    if (o->loose) [[unlikely]]
+        return nullptr;
     *fn_value = true;
     *skip = o->self_ != nullptr ? 1 : 0;
     *flags = direct_flags(o->fn, n - 1 + *skip, *skip);
@@ -4160,6 +4209,8 @@ const Func* dyn_bind_kw(DOp op, Word* x, std::uint32_t n, const Image* im, std::
         *base = x;
     } else {
         if (any_kind(x[0]) != A_OBJ || x[0].p->type != &fn_class_gctype())
+            return nullptr;
+        if (static_cast<FnObj*>(x[0].p)->loose) [[unlikely]]
             return nullptr;
         *fn = static_cast<FnObj*>(x[0].p);
         f = (*fn)->fn;
@@ -4581,6 +4632,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (const Func* f = called_method(c, name); f != nullptr && own_attr(c, v.p, name) == nullptr)
             return asked_by_name(f, [&] { return dyn_call(f, args, n, 1, kws); });
         Word fn = wp(nullptr);
+        bool method = false;   // (a function given as a class attribute: the object is its first argument)
         const int i = field_of(c, name);
         if (is_property(c, name))   // o.p(x): what the getter gives, called
             fn = dyn_getattr(v, name);
@@ -4588,8 +4640,10 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             fn = box_dynamic(w, c->image, c->field_types[static_cast<std::size_t>(i)]);
         else if (Word* x = extra_attr(c, v.p, name))
             fn = *x;
-        else if (Word* slot = class_attr(c, name))
+        else if (Word* slot = class_attr(c, name)) {
             fn = *slot;
+            method = binds(fn);
+        }
         else if (const Func* f = find_method(c, name))   // (hidden by a field that is not set)
             return dyn_call(f, args, n, 1, kws);
         else if (Word out; c->namedtuple && namedtuple_method(c, args, n, name, kws, &out))
@@ -4600,9 +4654,9 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return Word();
         list<Word> call;   // the callee, then the arguments
         call.append(fn);
-        for (std::uint32_t k = 1; k < n; k++)
+        for (std::uint32_t k = method ? 0 : 1; k < n; k++)
             call.append(args[k]);
-        return dyn_call_any(items_of(call.object()), n, kws);
+        return dyn_call_any(items_of(call.object()), method ? n + 1 : n, kws);
     }
     if (is_field_list(v)) {
         if (name == "append" && n == 2 && kws.empty()) {

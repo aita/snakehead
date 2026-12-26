@@ -245,6 +245,30 @@ Any n = py::dyn::is_a<Task>(t) ? py::dyn::as_a<Task>(t)->link : py::dyn::getattr
 Measured (instructions, time): a method called on 100 objects of a `[None] * 100`: 242M to 162M, 16.4 to 10.9 ms; pyperformance's richards 1196M to 827M,
 76 to 54 ms; the engine of section 9 57.8M to 57.3M a frame. Machine code: 0.3% more for the engine, 1.5% for richards.
 
+### Methods whose name the program stores
+
+`self.run()` of an object whose class is known calls the class's method, and so does the test above. In CPython the call finds first a property of
+the class, then the object's own attribute, then what the class or its nearest base has, a method or not. The two agree unless the program gives
+the name another value, so the names it stores are collected before anything is checked (`Dynamic.note_stores`): `o.run = f` of any `o`,
+`run = f` in a class body, `setattr(o, "run", f)`. Each module of dynamic code counts.
+
+- **A method of such a name** is called and read by the whole look-up, whatever is known of the object (`Check.stored_over`), from typed code too.
+  Any other method is called directly: one name costs, the rest of the program nothing.
+- **`setattr` with a computed name**, or `setattr` as a value, may store any name: then every method is looked up. argparse's own such stores count
+  only where the program gives `parse_args` an object of its own. The prompt, which has not seen what comes, looks every method up.
+- **Before the arguments**: `o.step(f(o))` reads `o.step` and then runs `f`, for such a name. Where the arguments run nothing it is one call by name.
+- **A function as a class attribute** (`take = other`, `take = lambda self, q: q`) is a method of the class's objects; a built-in or a class is not. The
+  runtimes bind it where it is read (`of_class`), and a call passes the object without making the method object.
+- **A special method as a class attribute** (`__eq__ = same`): the class gets a def of the name that calls the value (`Dynamic.special_def`), so
+  that operators find it as any other. `__init__`, `__new__`, `__getattr__` and the like given so are errors.
+- **A field with the name of a method** of its own class (`self.run = f` beside `def run`) is no field of the C++ class: the object keeps it with the
+  attributes set later (`Dynamic.fields`). Where the field is a base's, a read asks as it runs which of the two the object has.
+- **Errors, not guesses**: `super().run()` where a class between has `run` as a class attribute; `cls.make()` where a class below has one;
+  a name that a class body binds to a value after its `def`; such a field of an exception's class.
+- **Known difference**: of a name that the object has nowhere, `o.nothing(f())` runs `f` before the AttributeError; CPython raises it first.
+
+`tests/stored_methods_random_test.py` compares random classes with CPython.
+
 ## 5. Tested entries
 
 After section 2 the slow parts are functions reached by an `Any` argument (one list of mixed objects, one function
