@@ -21,3 +21,14 @@ print(pick(1, p, "z"), p in xs, xs.index(p), {p: 1}[xs[0]], nan in ys, hash(xs[0
 print(b.pos is None, xs[1] is not None)
 xs[0] += (3,)
 print(xs, p)
+
+
+def rows(n: int) -> list[tuple[int, ...]]:
+    return [(1, 2), (n,)]
+
+
+def same(x):
+    return x
+
+
+print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6), "x"])
