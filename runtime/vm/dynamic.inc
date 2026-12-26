@@ -728,6 +728,26 @@ Word* items_of(Object* l);
 
 std::int64_t frozenset_hash(Object* s);
 
+// The __hash__ of class c: the nearest class's that has one, unless a class below it writes (or, a
+// dataclass, generates) an __eq__ alone, which sets its __hash__ to None in CPython
+const Func* hash_method(const VClass* c)
+{
+    while (c != nullptr) {
+        bool eq = false;
+        for (const auto& [n, f] : c->methods) {
+            if (n == "__hash__")
+                return f;
+            eq = eq || n == "__eq__";
+        }
+        const Descriptor* b = c->descp->base;
+        const VClass* above = b != nullptr && b->type != nullptr && b->type->trace == trace_vobj ? reinterpret_cast<const VClass*>(b->type) : nullptr;
+        if (eq || (c->dataclass_eq && (above == nullptr || !above->dataclass_eq || above->eq_fields != c->eq_fields)))
+            return nullptr;
+        c = above;
+    }
+    return nullptr;
+}
+
 // hash(w), false (and the type in *bad) for an unhashable one; true too with an exception pending
 bool is_bound(Word w) { return any_kind(w) == A_OBJ && w.p->type == &fn_class_gctype() && static_cast<const FnObj*>(w.p)->self_ != nullptr; }
 
@@ -831,7 +851,7 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     // a class's own __hash__; one with __eq__ and no __hash__ is unhashable (CPython sets its
     // __hash__ to None)
     if (const VClass* c = script_class(w); c != nullptr) {
-        if (const Func* f = find_method(c, "__hash__")) {
+        if (const Func* f = hash_method(c)) {
             Word self = w;
             const Word r = dyn_call(f, &self, 1, 1, {});
             if (raised())

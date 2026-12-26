@@ -2094,10 +2094,32 @@ bool is_generated(const Descriptor* type, std::string_view name)
     return which != 0 && generated_by(type, name, which) != nullptr;
 }
 
+// Whether a class has no __hash__ though one above it has: the nearest class that has either
+// writes (or generates) an __eq__ alone, which sets its __hash__ to None in CPython
+bool hash_is_none(const Descriptor* type)
+{
+    for (const Descriptor* d = type; d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d)) {
+            bool eq = (t->generated & data_eq) != 0;
+            for (std::uint16_t i = 0; i < t->nmethods; i++) {
+                if (std::string_view("__hash__") == t->methods[i].name)
+                    return false;
+                eq = eq || std::string_view("__eq__") == t->methods[i].name;
+            }
+            if ((t->generated & data_hash) != 0)
+                return false;
+            if (eq)
+                return true;
+        }
+    return false;
+}
+
 Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
 {
     const std::string_view name(s.name, s.size);
     Answer* a = new Answer{type, &missing_desc, &missing_desc, &missing_desc, s.hash, Answer::Nothing, false, false, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, s.name, nullptr};
+    if (name == "__hash__" && hash_is_none(type))
+        return a;   // (hash_of: unhashable)
     a->generated = is_generated(type, name);
     a->of_tuple = namedtuple_of(type) != nullptr;
     const auto offset_of = [&](const Any* at) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(at) - reinterpret_cast<const char*>(o)); };
