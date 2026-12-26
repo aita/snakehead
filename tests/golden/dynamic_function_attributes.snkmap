@@ -1,0 +1,32 @@
+snakehead-sourcemap 1
+file dynamic_function_attributes.cppm dynamic_function_attributes.py
+28 12 class A:
+43 19 class B(A):
+54 23 class C(B):
+g 83
+84 23 class C(B):
+g 86
+87 23 class C(B):
+g 99
+100 23 class C(B):
+g 112
+113 23 class C(B):
+file dynamic_function_attributes.impl.cpp dynamic_function_attributes.py
+23 13 __init__ = start
+f 24 29 13 __init__
+32 15 def run(self):
+36 16 return "A.run"
+f 33 37 15 run
+40 20 run = other
+f 41 47 20 run
+50 24 def run(self):
+55 25 return super().run() + "!"
+f 51 59 24 run
+62 4 def start(self):
+67 5 self.n = 1
+f 63 68 4 start
+71 8 def other(self):
+75 9 return "other"
+f 72 76 8 other
+79 28 print(A().n, A().run(), B().run(), C().run())
+f 80 109 1 <module>
