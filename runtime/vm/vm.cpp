@@ -239,6 +239,22 @@ inline int compare_int_float(Int i, double d)
 #endif
 }
 inline Word wf(double v) { Word w; w.f = v; return w; }
+// CMPIF's: an int against a float exactly, as w says (0 ==, 1 !=, 2 <, 3 <=, 4 >, 5 >= as written; bit 3: the float on the left)
+inline bool compare_mixed(Word b, Word c, std::uint32_t w)
+{
+    const bool swapped = (w & 8) != 0;
+    int r = compare_int_float(iv(swapped ? c : b), (swapped ? b : c).f);
+    if (swapped && r != 2)
+        r = -r;
+    switch (w & 7) {
+    case 0: return r == 0;
+    case 1: return r != 0;
+    case 2: return r == -1;
+    case 3: return r == -1 || r == 0;
+    case 4: return r == 1;
+    default: return r == 1 || r == 0;
+    }
+}
 inline Word wp(const void* p) { Word w; w.u = 0; w.p = static_cast<Object*>(const_cast<void*>(p)); return w; }
 
 using VDictI = DictObject<Int, Word>;
@@ -4744,6 +4760,13 @@ Word any_of_element(Object* o, std::int64_t i)
 {
     if (is_typed_ref(o)) [[unlikely]]
         return typed_ref_item(o, i);
+#if !defined(SNAKEHEAD_THREADS)   // (else under its lock)
+    if (o->type == &ListObject<Word>::gc_type) {   // (what a loop walks)
+        const auto& items = static_cast<ListObject<Word>*>(o)->items;
+        if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]
+            return items[static_cast<std::size_t>(i)];
+    }
+#endif
     return visit_list(o, [&](auto l) -> Word {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         const auto x = l[Int(i)];
@@ -7722,26 +7745,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             VM_JIT_HERE();
             VM_NEXT;
         }
-        VM_CASE(CMPIF) {
-            // an int R[B] against a float R[C], exactly (C swapped: the float first): W is
-            // 0 ==, 1 !=, 2 <, 3 <=, 4 >, 5 >= as written; bit 3: the float is on the left
-            const std::uint32_t w = *ip++;
-            const bool swapped = (w & 8) != 0;
-            int c = compare_int_float(iv(R[swapped ? opC(ins) : opB(ins)]), R[swapped ? opB(ins) : opC(ins)].f);
-            if (swapped && c != 2)
-                c = -c;
-            bool r;
-            switch (w & 7) {
-            case 0: r = c == 0; break;
-            case 1: r = c != 0; break;
-            case 2: r = c == -1; break;
-            case 3: r = c == -1 || c == 0; break;
-            case 4: r = c == 1; break;
-            default: r = c == 1 || c == 0; break;
-            }
-            R[a] = wi(r);
-            break;
-        }
+        VM_CASE(CMPIF) { const std::uint32_t w = *ip++; R[a] = wi(compare_mixed(R[opB(ins)], R[opC(ins)], w) ? 1 : 0); } VM_NEXT;
         VM_CASE(NOTNONE)
             // a field narrowed by `is not None`, None again by now: CPython's error for the use
             if (R[a].p == nullptr) {

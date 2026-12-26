@@ -23,6 +23,7 @@ static_assert(sizeof(F) == sizeof(Frame) && offsetof(F, fn) == offsetof(Frame, f
               && offsetof(F, mode) == offsetof(Frame, mode) && offsetof(F, gen) == offsetof(Frame, gen)
               && offsetof(F, jret) == offsetof(Frame, jret) && offsetof(F, mode) == offsetof(F, ret) + 2);
 static_assert(M_NEXT == 0 && sizeof(W) == sizeof(Word));
+static_assert(offsetof(TupleHead, n) == offsetof(VObj, nfields));
 static_assert(UNBOUND == 4);   // (BOUND, stencils.cpp)
 
 bool ready(const Func* f);
@@ -747,6 +748,70 @@ JH(h_eqt)
     R[opA(ins)] = wi(r ? 1 : 0);
     return 0;
 }
+JH(h_set_add)
+{
+    set_add(R[opB(ins)].p, R[opB(ins) + 1]);
+    if (raised())
+        return 1;
+    R[opA(ins)].u = 0;
+    return 0;
+}
+JH(h_cmpif)
+{
+    R[opA(ins)] = wi(compare_mixed(R[opB(ins)], R[opC(ins)], ip[1]) ? 1 : 0);
+    return 0;
+}
+JH(h_powf)
+{
+    const double r = fpow(R[opB(ins)].f, R[opC(ins)].f);
+    if (raised())
+        return 1;
+    R[opA(ins)] = wf(r);
+    return 0;
+}
+JH(h_unbox)
+{
+    const std::string where = ip[2] != 0 ? as_str_text(im->consts[ip[2] - 1]) : std::string();
+    Word v;
+    if (!any_unbox(R[opB(ins)], im, (opC(ins) & 1) != 0, ip[1], (opC(ins) & 2) != 0, ip[2] != 0 ? where.c_str() : nullptr, &v))
+        return 1;
+    R[opA(ins)] = v;
+    return 0;
+}
+// LAPPEND's and its like, where the list grows, is of another kind than its type says, or the collector marks
+JH(h_append)
+{
+    list_append(R[opA(ins)].p, R[opB(ins)]);
+    return raised() ? 1 : 0;
+}
+// The place of the word with field i's bit, for the stencil's cell (is_set, stencils.cpp)
+void know_set_word(Cell* cell, const Object* o, std::uint32_t i)
+{
+    const VClass* const c = class_of(o);
+    const std::size_t at = c->set_slot < 0 ? 0 : c->field_offset / 8 + static_cast<std::size_t>(c->set_slot) + i / 60;
+    if (at != 0 && at <= 0xffff)
+        __atomic_store_n(&cell->place, reinterpret_cast<std::uint64_t>(o->type) | static_cast<std::uint64_t>(at) << 48, __ATOMIC_RELEASE);
+}
+JH(h_getfc)
+{
+    Object* const o = R[opB(ins)].p;
+    Word v;
+    if (!read_field(o, opC(ins), &v))
+        snakehead::detail::raise_no_attribute(o, class_of(o)->fields[opC(ins)].data());
+    if (raised())
+        return 1;
+    know_set_word(cell, o, opC(ins));
+    R[opA(ins)] = v;
+    return 0;
+}
+JH(h_setfs)
+{
+    Object* const o = R[opA(ins)].p;
+    shade_word(fields_of(o)[opB(ins)] = R[opC(ins)]);
+    record_set(o, opB(ins));
+    know_set_word(cell, o, opB(ins));
+    return 0;
+}
 // ARITH's: what the interpreter's cases do
 std::uint64_t h_arith(Word* R, Frame* fr)
 {
@@ -1061,6 +1126,9 @@ struct Compiler {
             case NEGF: case ABSF: case F2I:
                 if (b == r) return true;
                 break;
+            case CMPIF:
+                if (((fn->code[pc + 1] & 8) != 0 ? b : c) == r) return true;
+                break;
             case JFEQF: case JFNEF: case JFLTF: case JFLEF: case JFGTF: case JFGEF:
                 return a == r || b == r;
             case LOADK: case GETF: case GETG: case LGETF: case LGET: case LGETI: case LGETR: case MOV:
@@ -1121,6 +1189,25 @@ struct Compiler {
         p.slow = ST_KEEP;
         p.v[H_helper] = reinterpret_cast<std::uint64_t>(&h_dyn);
     }
+    // (the same by another helper)
+    static Piece& kept(Piece& p, Helper h, StencilId how = ST_KEEP)
+    {
+        p.slow = how;
+        p.v[H_helper] = reinterpret_cast<std::uint64_t>(h);
+        return p;
+    }
+    // the type an object has where it is an `UNBOX`'s or `ANYIS`'s what for certain; null: the VM's function asks
+    const void* sure_type(bool cls, std::uint32_t what) const
+    {
+        if (cls)
+            return im->classrefs[what].vc != nullptr ? &im->classrefs[what].vc->gctype : nullptr;
+        const TypeDesc& d = im->types[what];
+        if (d.tag == T_ANY && d.a != 0)   // (fits_any)
+            return d.a == 1 ? static_cast<const void*>(&BytesObject::gc_type) : &ByteArrayObject::gc_type;
+        if (d.tag == T_STR)
+            return &StrObject::gc_type;
+        return d.tag == T_LIST && im->types[d.a].any_value() ? &ListObject<Word>::gc_type : nullptr;
+    }
     // a call of dynamic code: DCALL or DAPPEND with FILL behind it, or FILL alone
     void dyn_call(std::uint32_t pc, StencilId id)
     {
@@ -1146,6 +1233,7 @@ struct Compiler {
 };
 
 #define T6(N) {ST_##N##_MM, ST_##N##_MT, ST_##N##_MK, ST_##N##_TM, ST_##N##_TT, ST_##N##_TK}
+#define T4I(N) {ST_##N##_MM, ST_##N##_MF, ST_##N##_TM, ST_##N##_TF}
 #define T4(N) {ST_##N##_MM, ST_##N##_MF, ST_##N##_FM, ST_##N##_FF}
 #define T8(N) {ST_##N##_MM, ST_##N##_MT, ST_##N##_TM, ST_##N##_TT, ST_##N##_MK, ST_##N##_TK, ST_##N##_MF, ST_##N##_TF}
 
@@ -1213,6 +1301,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
     }
     case DOp::GetItem:
         emit(now.in_t(b) ? ST_DGETITEM_TM : now.in_t(c) ? ST_DGETITEM_MT : ST_DGETITEM_MM, pc).v[H_C] = reg(c);
+        pieces.back().v[H_OFS] = align8(sizeof(VTuple));   // (tuple_class's field_offset, which the first tuple sets)
         by_dyn(pieces.back());
         wrote_t(a);
         return true;
@@ -1239,7 +1328,12 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
     case DOp::CallMethod: {
         const std::string_view name = const_name(im, w >> 8);
         // (append: of a list of Anys with room; the rest is FILL's, a class's own append too)
-        dyn_call(pc, name == "append" && opC(ins) == 2 ? ST_DAPPEND : name.find('/') == std::string_view::npos ? ST_DCALL : ST_FILL);
+        const bool add = name == "add" && opC(ins) == 2;
+        dyn_call(pc, name == "append" && opC(ins) == 2 ? ST_DAPPEND : add ? ST_DSETADD : name.find('/') == std::string_view::npos ? ST_DCALL : ST_FILL);
+        if (add) {
+            pieces.back().v[H_P] = reinterpret_cast<std::uint64_t>(&set_class.gctype);
+            pieces.back().v[H_helper] = reinterpret_cast<std::uint64_t>(&h_set_add);
+        }
         return true;
     }
     case DOp::Call:
@@ -1418,10 +1512,14 @@ void Compiler::instruction(std::uint32_t pc)
         known.fill(false);
         break;
     case CALLN: {
-        static const Image::Native sqrt_native = native_named("math.sqrt");
+        static const Image::Native sqrt_native = native_named("math.sqrt"), get_native = native_named("b.get"), set_native = native_named("b.set");
         if (im->natives[w] == sqrt_native) {
             emit(now.in_f(a) ? ST_SQRT_F : ST_SQRT_M, pc);
             wrote_f(a);
+        } else if (im->natives[w] == get_native || im->natives[w] == set_native) {
+            kept(emit(im->natives[w] == get_native ? ST_BGET : ST_BSET, pc), &h_calln);
+            forget_from(a);
+            wrote_t(a);
         } else {
             helper(pc, &h_calln, a);
         }
@@ -1480,12 +1578,71 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     }
     case LSETB: emit(now.in_t(b) ? ST_LSETB_TM : now.in_t(c) ? ST_LSETB_MT : ST_LSETB_MM, pc); break;
-    case LAPPEND: emit(now.in_f(b) ? ST_LAPPENDW_F : now.in_t(b) ? ST_LAPPENDW_T : ST_LAPPENDW_M, pc); SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE); break;
-    case LAPPENDI: case LAPPENDR: case LAPPENDF:
-        emit(now.in_f(b) ? ST_LAPPEND_F : now.in_t(b) ? ST_LAPPEND_T : ST_LAPPEND_M, pc);
-        SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE);
+    case LAPPEND: kept(emit(now.in_f(b) ? ST_LAPPENDW_F : now.in_t(b) ? ST_LAPPENDW_T : ST_LAPPENDW_M, pc), &h_append, ST_KEEPS); break;
+    case LAPPENDI: case LAPPENDR: case LAPPENDF: kept(emit(now.in_f(b) ? ST_LAPPEND_F : now.in_t(b) ? ST_LAPPEND_T : ST_LAPPEND_M, pc), &h_append, ST_KEEPS); break;
+    case LAPPENDB: kept(emit(ST_LAPPENDB_M, pc), &h_append, ST_KEEPS); break;
+    case LAPPENDV: helper(pc, &h_append, 256); break;
+    case GETFC: case SETFS: {
+        const std::uint32_t field = op == GETFC ? c : b;
+        Piece& p = kept(emit(op == SETFS ? ST_SETFS : now.in_t(b) ? ST_GETFC_T : ST_GETFC_M, pc), op == GETFC ? &h_getfc : &h_setfs);
+        p.v[H_CELL] = reinterpret_cast<std::uint64_t>(new_cell());
+        p.v[H_OFS] = reg(field);
+        p.v[H_P] = std::uint64_t{2} << (field % 60);   // (its bit in the word of an int)
+        op == GETFC ? wrote_t(a) : now.set_t(a);
         break;
-    case LAPPENDB: emit(ST_LAPPENDB_M, pc); break;
+    }
+    case POWF: helper(pc, &h_powf, a); break;
+    case CMPIF: {
+        // (bit 3: the float is on the left: the int against it the other way round)
+        static constexpr StencilId is[6][4] = {T4I(IEQF), T4I(INEF), T4I(ILTF), T4I(ILEF), T4I(IGTF), T4I(IGEF)};
+        static constexpr std::uint8_t turned[6] = {0, 1, 4, 5, 2, 3};
+        const bool swapped = (w & 8) != 0;
+        const std::uint32_t i = swapped ? c : b, d = swapped ? b : c;
+        Piece& p = kept(emit(is[swapped ? turned[w & 7] : w & 7][(now.in_t(i) ? 2 : 0) + (now.in_f(d) ? 1 : 0)], pc), &h_cmpif);
+        p.v[H_B] = reg(i);
+        p.v[H_C] = reg(d);
+        wrote_t(a);
+        break;
+    }
+    case UNBOX: {
+        const bool cls = (c & 1) != 0, t = now.in_t(b);
+        const TypeTag tag = cls ? T_CLASS : im->types[w].tag;
+        if (tag == T_FLOAT) {
+            kept(emit(t ? ST_UNBOX_FLOAT_T : ST_UNBOX_FLOAT_M, pc), &h_unbox, ST_KEEPF);
+            wrote_f(a);
+            break;
+        }
+        if (const void* const type = sure_type(cls, w); type != nullptr)
+            kept(emit(t ? ST_UNBOX_TYPE_T : ST_UNBOX_TYPE_M, pc), &h_unbox).v[H_P] = reinterpret_cast<std::uint64_t>(type);
+        else if (tag == T_INT)
+            kept(emit(t ? ST_TO_INT_T : ST_TO_INT_M, pc), &h_unbox);
+        else if (tag == T_BOOL)
+            kept(emit(t ? ST_UNBOX_BOOL_T : ST_UNBOX_BOOL_M, pc), &h_unbox);
+        else {
+            helper(pc, &h_unbox, a);
+            break;
+        }
+        wrote_t(a);
+        break;
+    }
+    case ANYIS: {
+        const bool cls = (c & 1) != 0, t = now.in_t(b);
+        const TypeTag tag = cls ? T_CLASS : im->types[w].tag;
+        if (const void* const type = sure_type(cls, w); type != nullptr)
+            kept(emit(t ? ST_ANYIS_TYPE_T : ST_ANYIS_TYPE_M, pc), &h_more).v[H_P] = reinterpret_cast<std::uint64_t>(type);
+        else if (tag == T_INT)
+            kept(emit(t ? ST_ANYIS_INT_T : ST_ANYIS_INT_M, pc), &h_more);
+        else if (tag == T_FLOAT)
+            emit(t ? ST_ANYIS_FLOAT_T : ST_ANYIS_FLOAT_M, pc);
+        else if (tag == T_BOOL)
+            emit(t ? ST_ANYIS_BOOL_T : ST_ANYIS_BOOL_M, pc);
+        else {
+            helper(pc, &h_more, a);
+            break;
+        }
+        wrote_t(a);
+        break;
+    }
     case LLEN: emit(now.in_t(b) ? ST_LLEN_T : ST_LLEN_M, pc); wrote_t(a); break;
     case LGETV: helper(pc, &h_lgetv, a); break;
     case LSETV: helper(pc, &h_lsetv, 256); break;
@@ -1499,7 +1656,7 @@ void Compiler::instruction(std::uint32_t pc)
     case CONCAT: helper(pc, &h_concat, a); break;
     case NEWTUP: helper(pc, &h_newtup, a); break;
     case LTS: case LES: case GTS: case GES: case STRMUL: case SLICE: case SIN: case JOIN: case TOSTR: case REPR:
-    case FIXED: case NEWLIST: case LSLICE: case NEWDICT: case DLEN: case TRUTH: case ANYIS: case FUNC:
+    case FIXED: case NEWLIST: case LSLICE: case NEWDICT: case DLEN: case TRUTH: case FUNC:
         helper(pc, &h_more, a);
         break;
     case ISINST: helper(pc, &h_isinst, a); break;
@@ -1514,8 +1671,8 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     case DYNTO:
         switch (im->types[w].tag) {
-        case T_INT: emit(now.in_t(b) ? ST_TO_INT_T : ST_TO_INT_M, pc); wrote_t(a); break;
-        case T_FLOAT: emit(now.in_t(b) ? ST_TO_FLOAT_T : ST_TO_FLOAT_M, pc); wrote_f(a); break;
+        case T_INT: kept(emit(now.in_t(b) ? ST_TO_INT_T : ST_TO_INT_M, pc), &h_dynto); wrote_t(a); break;
+        case T_FLOAT: kept(emit(now.in_t(b) ? ST_TO_FLOAT_T : ST_TO_FLOAT_M, pc), &h_dynto, ST_KEEPF); wrote_f(a); break;
         default: helper(pc, &h_dynto, a); break;
         }
         break;
@@ -1632,6 +1789,7 @@ bool Compiler::run(FnCode* out)
             case H_frames_last: v = reinterpret_cast<std::uint64_t>(&frame_last); break;
             case H_list_word_type: v = reinterpret_cast<std::uint64_t>(&ListObject<Word>::gc_type); break;
             case H_str_type: v = reinterpret_cast<std::uint64_t>(&StrObject::gc_type); break;
+            case H_tuple_type: v = reinterpret_cast<std::uint64_t>(&tuple_class.gctype); break;
             case H_bytes_type: v = reinterpret_cast<std::uint64_t>(&BytesObject::gc_type); break;
 #if defined(SNAKEHEAD_THREADS)   // (one's bytes are read under its lock)
             case H_bytearray_type: v = 1; break;
