@@ -161,7 +161,9 @@ already makes them (a type parameter with constraints), where its body allows it
 **Constants through a call** (`Const_params`). What `struct.unpack()` gives has a type where the format is known when
 compiling: `struct.unpack_from("<hh", d, i)` is a `tuple[int, int]`, read in place where `d` is a bytes, a bytearray, a
 view or an array, and by the module's own function where that is not known. Where only counts are computed (`"<%dH" % n`,
-`f"<{n}H"`), it is a `tuple[int, ...]`. A function without hints that gives a parameter to `struct` as the format, or to
+`f"<{n}H"`), it is a `tuple[int, ...]`. A format is known too where it is a local that one statement binds, one of
+two (`"<hhi" if big else "<hhI"`, where both give one type), or an f-string of constants; and a field's `struct.Struct` where one
+statement of the whole program stores an attribute of that name and none is stored by a computed name. A function without hints that gives a parameter to `struct` as the format, or to
 `getattr(o, name)` as the name, has a copy for each constant that a call passes there: `rows(data, "<hh", 4)` calls one
 whose result is a `list[tuple[int, int]]`, and `field(p, "x")` one that reads `p.x`. A call that passes what is computed
 calls the function as it is written, and so does a call past the eighth copy of a function, or the 64th of the

@@ -98,6 +98,10 @@ let module_ ~file (m : A.module_) : A.module_ =
     { A.body = List.map (Syntax.Ctxmgr.map_stmt call) (List.concat_map top m.body) }
   end
 
+(* The formats of the fields that hold a struct.Struct (`self.s = struct.Struct("<hhi")`), by the field's name, where one
+   statement of the whole program stores an attribute of that name, whatever its object. Lifetime: one load *)
+let struct_fields : (string, string) Hashtbl.t = Hashtbl.create 4
+
 (* -- what to copy -- *)
 
 type unit_in = {
@@ -117,12 +121,20 @@ let rec exprs (s : A.stmt) =
   W.own_exprs s @ List.concat_map (List.concat_map exprs) (W.blocks s)
   @ (match s.s with A.FunctionDef f -> List.concat_map exprs f.body | A.Delete ts -> ts | _ -> [])
 
+let rec exprs_all (s : A.stmt) = match s.s with
+  | A.ClassDef c -> c.cdecorators @ c.bases @ List.concat_map exprs_all c.cbody
+  | A.FunctionDef f -> f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults @ List.concat_map exprs_all f.body
+  | _ -> W.own_exprs s @ (match s.s with A.Delete ts -> ts | _ -> []) @ List.concat_map (List.concat_map exprs_all) (W.blocks s)
+
 let formats = [ "unpack"; "unpack_from"; "iter_unpack"; "pack"; "pack_into"; "Struct" ]
 let builtin_getattr u = u.imported "getattr" = None && not (Hashtbl.mem u.defs "getattr") && not (Hashtbl.mem (W.assigned_names u.ast.body) "getattr")
 
 (* The parameters of [f] that its body needs to be constants, and gives no other value *)
-let needed u (f : A.funcdef) =
-  let a = f.fargs in
+let needed u ~is_method (f : A.funcdef) =
+  let a = match f.fargs with   (* (a method's self is given by no argument) *)
+    | { posonlyargs = _ :: rest; _ } as a when is_method -> { a with posonlyargs = rest }
+    | { posonlyargs = []; args = _ :: rest; _ } as a when is_method -> { a with args = rest }
+    | a -> a in
   let params = List.filter_map (fun (x : A.arg) -> match x.annotation with
       | None | Some { desc = A.Name "Any"; _ } -> Some x.name   (* (an Any that Dynamic wrote, or the source) *)
       | _ -> None) (a.posonlyargs @ a.args @ a.kwonlyargs) in
@@ -171,6 +183,38 @@ let rec constant units u depth (e : A.expr) : A.expr option =
     | None, _ -> None)
   | _ -> None
 
+let find_struct_fields (units : unit_in list) =
+  Hashtbl.reset struct_fields;
+  let stores = Hashtbl.create 64 and by_name = ref false in
+  let store ?value x = Hashtbl.add stores x value in
+  let rec stmt u ~in_class (s : A.stmt) =
+    let target ?value (t : A.expr) = List.iter (fun (e : A.expr) -> match e.desc with
+        | A.Attribute (_, x) -> store ?value:(if e == t then value else None) x
+        | A.Name x when in_class -> store x
+        | _ -> ()) (inside t) in
+    (match s.s with
+     | A.Assign ([ t ], v) | A.AnnAssign (t, _, Some v, _) -> target ~value:(u, v) t
+     | A.Assign (ts, _) | A.Delete ts -> List.iter target ts
+     | A.AnnAssign (t, _, None, _) | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> target t
+     | A.With (items, _) -> List.iter (fun (i : A.withitem) -> Option.iter target i.optional_vars) items
+     | A.FunctionDef f -> if in_class then store f.fname; List.iter (stmt u ~in_class:false) f.body
+     | A.ClassDef c -> if in_class then store c.cname; List.iter (stmt u ~in_class:true) c.cbody
+     | _ -> ());
+    List.iter (List.iter (stmt u ~in_class)) (W.blocks s) in
+  List.iter (fun u ->
+      List.iter (fun (e : A.expr) -> match e.desc with
+          | A.Name ("setattr" | "delattr" | "vars" | "exec" | "eval" | "globals") | A.Attribute (_, ("__dict__" | "__setattr__" | "__delattr__" | "update_from")) -> by_name := true
+          | _ -> ()) (List.concat_map inside (List.concat_map exprs_all u.ast.body));
+      List.iter (stmt u ~in_class:false) u.ast.body) units;
+  if not !by_name then
+    Hashtbl.iter (fun x value -> match value with
+        | Some (u, { A.desc = A.Call (g, [ f ], []); _ }) when List.length (Hashtbl.find_all stores x) = 1
+                                                              && Option.bind (W.dotted_name g) u.imported = Some ("struct", "Struct") ->
+          (match constant units u 0 f with
+           | Some { desc = A.Constant (A.Str s | A.Bytes s); _ } -> Hashtbl.replace struct_fields x s
+           | _ -> ())
+        | _ -> ()) stores
+
 let is_static (f : A.funcdef) = List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators
 
 (* What the call passes for each parameter that [fn] needs, where it is a constant *)
@@ -187,7 +231,7 @@ let given units u fn (args : A.expr list) (kws : A.keyword list) =
             let from = List.length pos - List.length a.defaults in
             if i >= from then List.nth_opt a.defaults (i - from) else None
           | None -> Option.bind (List.find_index (fun (x : A.arg) -> x.name = p) a.kwonlyargs) (fun i -> List.nth a.kw_defaults i) in
-        let value = match Option.bind index (fun i -> List.nth_opt args (i - skip)) with
+        let value = match Option.bind index (fun i -> if i < skip then None else List.nth_opt args (i - skip)) with
           | Some x -> Option.map (fun x -> (u, x)) (Some x)
           | None -> (
             match List.find_opt (fun (k : A.keyword) -> k.arg = Some p) kws with
@@ -219,7 +263,7 @@ let find (units : unit_in list) : bool =
   let candidate u cls (s : A.stmt) (f : A.funcdef) =
     let plain = List.for_all (fun (d : A.expr) -> match d.desc with A.Name ("staticmethod" | "classmethod") -> true | _ -> false) f.decorators in
     if plain && not (f.is_async || String.starts_with ~prefix:"__" f.fname || String.starts_with ~prefix:"$" f.fname) then
-      match needed u f with
+      match needed u ~is_method:(cls <> None && not (is_static f)) f with
       | [] -> ()
       | needs -> fns := { u; cls; f; sloc = s.sloc; needs } :: !fns in
   if !round < rounds then
@@ -274,6 +318,13 @@ let find (units : unit_in list) : bool =
                | Some d when not (local (List.hd (String.split_on_char '.' d))) -> u.imported (d ^ "." ^ n)
                | _ -> None) with
            | Some (m, x) -> Option.iter (note n) (top m x)
+           (* (C.m(o, ...) gives self as an argument) *)
+           | None when (match W.dotted_name b with
+               | Some d ->
+                 let is_class v x = match Hashtbl.find_opt v.defs x with Some { A.s = A.ClassDef _; _ } -> true | _ -> false in
+                 is_class u d || (match u.imported d with Some (m, x) -> List.exists (fun v -> v.name = m && is_class v x) units | None -> false)
+               | None -> false)
+                       && List.exists (fun fn -> fn.cls <> None && fn.f.fname = n && fn.f.decorators = []) fns -> ()
            | None -> Option.iter (note n) (List.find_opt (fun fn -> fn.cls <> None && fn.f.fname = n) fns))
          | _ -> ())
       | _ -> () in

@@ -3038,9 +3038,11 @@ let unreached_functions ~(project : Project.t) ~looked_for st (root : unit_) rea
 (* The copies of functions for the constants that calls pass them (Const_params): whether there are more to make *)
 let constants_passed ~(project : Project.t) st =
   let looked_for (u : unit_) = Hashtbl.mem Types.mixed_mods u.cname || Hashtbl.mem Types.marked_mods u.cname in
-  if !Const_params.off || !Anys.trial || !Class_consts.open_ended || Project.has_host project || project.register <> Project.Reg_none || !loaded <> None || !Dynamic.late_names
+  Hashtbl.reset Const_params.struct_fields;
+  if !Class_consts.open_ended || Project.has_host project || project.register <> Project.Reg_none || !loaded <> None || !Dynamic.late_names
      || not (List.exists looked_for st.order) then false
-  else Const_params.find (List.filter_map (fun (u : unit_) ->
+  else
+    let units = List.filter_map (fun (u : unit_) ->
       if Stdmods.in_dir u.path then None else
         let imported n =
           match Hashtbl.find_opt u.names n with
@@ -3051,7 +3053,9 @@ let constants_passed ~(project : Project.t) st =
         let by_from n = List.exists (fun (s : A.stmt) -> match s.s with
             | A.ImportFrom (_, names, _) -> List.exists (fun (a : A.alias) -> Option.value a.asname ~default:a.aname = n) names
             | _ -> false) u.parsed.body in
-        Some { Const_params.name = u.pyname; file = u.display; ast = u.ast; takes_part = looked_for u; defs = u.defs; imported; by_from }) st.order)
+        Some { Const_params.name = u.pyname; file = u.display; ast = u.ast; takes_part = looked_for u; defs = u.defs; imported; by_from }) st.order in
+    if Hashtbl.mem st.units "struct" then Const_params.find_struct_fields units;
+    (not (!Const_params.off || !Anys.trial)) && Const_params.find units
 
 (* What becomes of the lists that dynamic code passes to typed code, written into a checked program (Opt.Lend, which
    sets it) *)

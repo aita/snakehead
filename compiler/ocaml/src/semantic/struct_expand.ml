@@ -358,14 +358,18 @@ let expand h loc name (l : layout) (args : expr list) =
        { (whole h loc (first @ sets @ start @ body) (flag loc true)) with ty = TNone })
   | _ -> error loc "struct.%s() is not supported yet" name
 
-(* What unpack() and unpack_from() of a format give, where its items' types are known: [text], where the format is a
-   constant; else [pattern], where only counts in it are not ("<%dI" % n), each of them a 2 here, and its items are all
+(* What unpack() and unpack_from() of a format give, where its items' types are known: [texts], what it may be, each with
+   whether it is that very text or has a 2 for each count computed ("<%dI" % n): of one tuple type, or with items all
    of one type *)
-let unpacked ~text ~pattern =
-  let items f = match layout f with l -> List.map (fun i -> item_ty i.code) l.items | exception Bad _ -> [] in
-  match Option.map items text, Option.map items pattern with
-  | Some (_ :: _ as ts), _ -> Some (TTuple ts)
-  | None, Some (t :: ts) when List.for_all (( = ) t) ts -> Some (TTupleOf t)
-  | _ -> None
+let unpacked texts =
+  let items (f, _) = match layout f with l -> List.map (fun i -> item_ty i.code) l.items | exception Bad _ -> [] in
+  match List.map items texts with
+  | [] -> None
+  | (first :: _) as all when List.mem [] all -> ignore first; None
+  | (first :: _) as all ->
+    if List.for_all snd texts && List.for_all (( = ) first) all then Some (TTuple first)
+    else
+      let t = List.hd first in
+      if List.for_all (List.for_all (( = ) t)) all then Some (TTupleOf t) else None
 
 let functions = [ "pack"; "unpack"; "unpack_from"; "pack_into"; "iter_unpack" ]
