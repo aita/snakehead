@@ -195,14 +195,10 @@ void main()
             SNK_KEEP(part_sized_iter); SNK_CHECK(88);
     py::len_result(part_sized->snk_u_ZuZulen_Zu());  SNK_DROP(part_sized); SNK_CHECK_GC(88);
     Iterator<Int>* generator_1 = part_sized_iter;  SNK_KEEP(generator_1); SNK_DROP(part_sized_iter);
-    SNK_TRY {
-        while (generator_1->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(88);
-            comp_2.append(elt_2);
-        }
-                SNK_KEEP(elt_2);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(88);
+    while (generator_1->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(88);
+        comp_2.append(elt_2);
+    }
+            SNK_KEEP(elt_2); SNK_DROP(generator_1); SNK_CHECK(88);
     list<Int> print_arg2_3 = comp_2;  SNK_KEEP(print_arg2_3); SNK_DROP(comp_2);
     py::print(py::text_of(ns), print_arg1_3, print_arg2_3);
             SNK_DROP(ns, print_arg2_3); SNK_CHECK_GC(88);

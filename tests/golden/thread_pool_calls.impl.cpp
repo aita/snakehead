@@ -335,14 +335,10 @@ void main()
                 SNK_KEEP(part_pool6_result); SNK_DROP(part_pool6); SNK_CHECK_GC(54);
         Iterator<Int>* generator_1 = part_pool6_result;
                 SNK_KEEP(generator_1); SNK_DROP(part_pool6_result);
-        SNK_TRY {
-            while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(54);
-                comp.append(elt);
-            }
-                    SNK_KEEP(elt);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(54);
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(54);
+            comp.append(elt);
+        }
+                SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(54);
         list<Int> comp_2;  SNK_KEEP(comp_2);
         Int elt_2;  SNK_KEEP(elt_2);
         ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool6_2 = ex;
@@ -355,14 +351,10 @@ void main()
                 SNK_KEEP(part_pool6_result_2); SNK_DROP(fn, part_pool6_2); SNK_CHECK_GC(54);
         Iterator<Int>* generator_2 = part_pool6_result_2;
                 SNK_KEEP(generator_2); SNK_DROP(part_pool6_result_2);
-        SNK_TRY {
-            while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(54);
-                comp_2.append(elt_2);
-            }
-                    SNK_KEEP(elt_2);
-        } SNK_FINALLY {
-            py::close_generator(generator_2);  SNK_GC();
-        } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(54);
+        while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(54);
+            comp_2.append(elt_2);
+        }
+                SNK_KEEP(elt_2); SNK_DROP(generator_2); SNK_CHECK(54);
         Int deep_1 = thread_pool_calls::deep(ex, 5);  SNK_CHECK(54);
         py::print(comp, comp_2, deep_1);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(54);
         Any _;  SNK_KEEP(_);
@@ -385,13 +377,9 @@ void main()
                 ys, Optional<double>{py::nothing}, 1);
                 SNK_DROP(_none2_2, part_pool2, xs, ys); SNK_CHECK(55);
         Iterator<Any>* generator_3 = part_pool2_result;  SNK_KEEP(generator_3);
-        SNK_TRY {
-            while (generator_3->next(_)) {  SNK_KEEP(_); SNK_GC_POLL(55);
-            }
-                    SNK_KEEP(_);
-        } SNK_FINALLY {
-            py::close_generator(generator_3);  SNK_GC();
-        } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(55);
+        while (generator_3->next(_)) {  SNK_KEEP(_); SNK_GC_POLL(55);
+        }
+                SNK_KEEP(_); SNK_DROP(generator_3); SNK_CHECK(55);
         py::print(py::sorted(py::load_global(thread_pool_calls::table).items_view().list(), false));
                 SNK_CHECK_GC(57);
         // L58: results = ex.map(item, [0, 1, 2, 0])

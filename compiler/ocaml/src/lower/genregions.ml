@@ -247,13 +247,13 @@ let lgen_for_closing fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
   @ after_jumps fx sx [ s ]
 
 (* for over a generator known only by its type (a generator value, or an overridden generator
-   method's): its next() through the base class. A loop over a call's generator closes it when
-   the loop ends, as CPython drops it; one held in a variable stays open. *)
+   method's): its next() through the base class. A loop over one that a call made for it closes it
+   when the loop ends, as CPython drops it; one that may be held elsewhere stays open (Let_go). *)
 let lfor_value fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
   let lp = { break_flag = None; cont_flag = None } in
   let pre, cg = lexpr fx sx g in
   let gv = fresh fx "generator" in
-  (* nothing to close: a value held elsewhere, or an iterator that owns no generator (a list's,
+  (* nothing to close: a value that may be held elsewhere, or an iterator that owns no generator (a list's,
      or map() and filter() of lists and borrowed sources) *)
   let rec held (g : expr) = match g.e with
     | Local _ | Field _ | Self -> true
@@ -261,7 +261,8 @@ let lfor_value fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
     | Call (Builtin { bk = IterOp ("map" | "filter"); _ }, _ :: sources, _)
     | Call (Builtin { bk = IterOp ("filter_true" | "zip"); _ }, sources, _) -> List.for_all held sources
     | Call (Builtin { bk = IterOp "enumerate"; _ }, source :: _, _) -> held source
-    | _ -> false in
+    | Call (Builtin { bk = IterOp _; _ }, _, _) -> false
+    | _ -> not (Semantic.Let_go.made g) in
   let held = held g in
   let src = Some s.id in
   let mark = with_src s.id in

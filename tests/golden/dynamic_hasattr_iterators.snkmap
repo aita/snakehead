@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file dynamic_hasattr_iterators.cppm dynamic_hasattr_iterators.py
+27 2 def gen():
+54 22 f("genexp", (x for x in [1]))
+file dynamic_hasattr_iterators.impl.cpp dynamic_hasattr_iterators.py
+37 3 yield 1
+c 27 49 2 gen
+89 22 f("genexp", (x for x in [1]))
+c 83 112 22 _genexpr_22_12_gen
+c 116 147 22 _genexpr_22_12_gen
+185 6 def f(name, v):
+189 7 r = []
+191 8 for a in ("__iter__", "__next__", "__len__", "__getitem__", "send", "throw", "close", "append", "keys", "no_such", "__class__", "__name__"):
+210 9 try:
+213 10 if hasattr(v, a):
+217 11 r.append(a)
+l 211 219
+221 13 r.append(f"{a}: {type(e).__name__} {e}")
+l 220 224
+228 14 print(name, r)
+f 186 229 6 f
+231 22 f("genexp", (x for x in [1]))
+f 232 236 22 _genexpr_22_12
+239 17 f("gen", gen())
+252 18 f("iter", iter([1]))
+256 19 f("map", map(str, [1]))
+262 20 f("zip", zip([1], [2]))
+267 21 f("enumerate", enumerate([1]))
+272 22 f("genexp", (x for x in [1]))
+280 23 f("reversed", reversed([1]))
+284 24 f("range", range(3))
+287 25 f("list", [1])
+289 26 f("dict", {1: 2})
+293 27 f("set", {1})
+296 28 f("str", "a")
+297 29 f("int", 1)
+299 30 f("keys", {1: 2}.keys())
+305 31 f("tuple", (1,))
+f 240 307 1 <module>
+311 17 f("gen", gen())

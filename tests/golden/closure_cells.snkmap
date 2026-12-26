@@ -1,24 +1,24 @@
 snakehead-sourcemap 1
 file closure_cells.cppm closure_cells.py
 0 184 main()
-35 82 self.on_click: Callable[[], str] = lambda: self.label + " clicked " + str(self.clicks)
-42 78 class Button:
-60 90 class Vec:
-76 95 return lambda k: Vec(self.x * k, self.y * k)
-84 101 class Account:
-100 111 class Savings(Account):
-111 13 def bump() -> int:
-119 18 def peek() -> int:
-130 26 def add(s: str) -> str:
-141 38 f: Callable[[], int] = lambda: x * 10
-152 45 def fact(k: int) -> int:
-163 55 def fib(k: int) -> int:
-175 67 def greet(name: str, greeting: str = "hello", times: int = 1) -> str:
-188 148 def remember(k: int) -> None:
-196 154 def add_seen() -> None:
-208 169 def setk(v: int) -> None:
-216 174 def deep() -> None:
-224 173 def outer() -> int:
+36 82 self.on_click: Callable[[], str] = lambda: self.label + " clicked " + str(self.clicks)
+43 78 class Button:
+61 90 class Vec:
+77 95 return lambda k: Vec(self.x * k, self.y * k)
+85 101 class Account:
+101 111 class Savings(Account):
+112 13 def bump() -> int:
+120 18 def peek() -> int:
+131 26 def add(s: str) -> str:
+142 38 f: Callable[[], int] = lambda: x * 10
+153 45 def fact(k: int) -> int:
+164 55 def fib(k: int) -> int:
+176 67 def greet(name: str, greeting: str = "hello", times: int = 1) -> str:
+189 148 def remember(k: int) -> None:
+197 154 def add_seen() -> None:
+209 169 def setk(v: int) -> None:
+217 174 def deep() -> None:
+225 173 def outer() -> int:
 file closure_cells.impl.cpp closure_cells.py
 0 184 main()
 30 79 def __init__(self, label: str) -> None:

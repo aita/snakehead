@@ -48,10 +48,10 @@ SNK_SMALL void Clock::init_()
 // L88: def tick(self) -> bool:
 SNK_SMALL bool Clock::tick()
 {
-    this->ticks -= 1;
+    this->ticks = py::counted(this->ticks, -1, "Clock.ticks");
     if (this->ticks == 0) {
         this->ticks = 3;
-        this->rung += 1;
+        this->rung = py::counted(this->rung, 1, "Clock.rung");
         return true;
     }
     return false;

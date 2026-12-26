@@ -156,10 +156,10 @@ void BZ2File::init_(
             SNK_DROP(underlying_1);
     this->_compressor = nullptr;
     if (mode == "" || mode == "r" || mode == "rb") {
-        // L90: self._reader = DecompressReader(self._fp, _Bz2Decoder())
+        // L90: self._snk_reader = DecompressReader(self._fp, _Bz2Decoder())
         ::snk::io::BinaryBase_* fp = this->_fp;  SNK_KEEP(fp);
         Bz2Decoder_* _bz2decoder_1 = py::init_rooted(py::make<Bz2Decoder_>());  SNK_CHECK(90);
-        this->_reader = py::init(py::make<::snk::compression::_streams::DecompressReader>(), fp,
+        this->_snk_reader = py::init(py::make<::snk::compression::_streams::DecompressReader>(), fp,
                 _bz2decoder_1);
     } else {
         // L92: self._compressor = BZ2Compressor(compresslevel)
@@ -167,7 +167,7 @@ void BZ2File::init_(
                 py::init_rooted(py::make<::snk::_bz2::BZ2Compressor>(), compresslevel);
                 SNK_CHECK(92);
         this->_compressor = bz2compressor_1;
-        _finish_when_dropped();  SNK_CHECK(93);
+        _snk_finish_when_dropped();  SNK_CHECK(93);
     }
 }
 
@@ -180,8 +180,8 @@ SNK_SMALL BZ2File* BZ2File::enter_()
     return this;
 }
 
-// L99: def _packed(self, data: bytes) -> bytes:
-SNK_SMALL bytes BZ2File::_packed(bytes data)
+// L99: def _snk_packed(self, data: bytes) -> bytes:
+SNK_SMALL bytes BZ2File::_snk_packed(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
@@ -197,8 +197,8 @@ SNK_SMALL bytes BZ2File::_packed(bytes data)
     return value_1;
 }
 
-// L102: def _rest(self) -> bytes:
-SNK_SMALL bytes BZ2File::_rest()
+// L102: def _snk_rest(self) -> bytes:
+SNK_SMALL bytes BZ2File::_snk_rest()
 {
     SNK_LIB_FRAME(bytes);
 

@@ -93,7 +93,7 @@ constexpr std::int64_t LIMIT = 10;
 struct snk_h_type_B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L15: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -113,14 +113,14 @@ struct lambda_closure_0 {
 struct snk_h_type_A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int B{};
-    Int helper{};
-    Int LIMIT{};
+    std::int64_t B{};
+    std::int64_t helper{};
+    std::int64_t LIMIT{};
     snk_h_type_Color Color{};
-    Int print{};
+    std::int64_t print{};
     py::member<snk_h_type_B> b{};
-    Int snakehead_{};
-    Int std_{};
+    std::int64_t snakehead_{};
+    std::int64_t std_{};
 
     // L27: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -176,7 +176,7 @@ struct snk_h_type_Fib : Object {
 struct snk_h_type_S : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int S{};
+    std::int64_t S{};
 
     // L103: def __init__(self) -> None:
     SNK_SMALL void init_();

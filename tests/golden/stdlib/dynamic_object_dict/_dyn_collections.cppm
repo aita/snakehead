@@ -18,7 +18,9 @@
 //         is stdlib/collections.py's.
 module;
 
+#include <cstddef>
 #include <cstdint>
+#include <tuple>
 #include "snakehead/check.hpp"
 
 export module _dyn_collections;
@@ -30,6 +32,9 @@ namespace snk::_dyn_collections {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] =
+        "_snk_d\000_snk_held\000keys\000values\000items\000get\000setdefault\000pop\000popitem\000clear\000update\000";
 void _fill(Any d, Any other);
 
 }  // namespace snk::_dyn_collections
@@ -41,9 +46,10 @@ export namespace snk::_dyn_collections {
 struct DictBase : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _d{};
+    Any _snk_d{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
+    py::FieldOrder<2> fields_order_;   // the order of first assignments, for vars()
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  
@@ -52,8 +58,8 @@ struct DictBase : Object {
     // L19: def __init__(self):
     SNK_SMALL void init_();
 
-    // L22: def _held(self):
-    virtual Any _held();
+    // L22: def _snk_held(self):
+    virtual Any _snk_held();
 
     // L25: def __len__(self):
     virtual Int snk_u_ZuZulen_Zu();
@@ -111,6 +117,38 @@ struct DictBase : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+// DictBase's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType DictBase_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member DictBase_members_[] =
+        {{0, py::MemberKind::Field, 1166, &DictBase_types_[0],
+        static_cast<std::uint32_t>(offsetof(DictBase, _snk_d) - py::object_offset_of<DictBase>), 0,
+        0, 0, 0, nullptr,
+        static_cast<std::uint32_t>(offsetof(DictBase, fields_set_) -
+        py::object_offset_of<DictBase>), 0, 0},
+        {7, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {17, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {22, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {29, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {35, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {39, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {50, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {54, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {62, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {68, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t DictBase_by_name_[] = {0, 1, 9, 5, 4, 2, 7, 8, 6, 10, 3};
+inline constexpr py::TypeTable DictBase_table_{reflect_pool_, DictBase_members_, DictBase_by_name_,
+        11, nullptr, nullptr, nullptr, 0, nullptr, 0, 1,
+        static_cast<std::int32_t>(offsetof(DictBase, fields_order_) -
+        py::object_offset_of<DictBase>)};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
+inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 }  // namespace snk::_dyn_collections
 
@@ -124,11 +162,25 @@ SNK_SMALL void _fill(Any d, Any other);
 
 export namespace snk::_dyn_collections {
 
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, snk_u_Zudyndef_ChainMapZd_updateZd_other);
+}
+
+// ../../stdlib/_dyn_collections.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/_dyn_collections.py's top): it runs once, at the first
+//         import of the module (again after one that raised).
+void snk_h_init();
+
 // the names of class DictBase for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_DictBase_fields_[] = {
-    {"_d", [](Object* o) -> Any { return static_cast<DictBase*>(o)->_d; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<DictBase*>(o), &DictBase::_d,
-        &DictBase::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
+    {"_snk_d", [](Object* o) -> Any { return static_cast<DictBase*>(o)->_snk_d; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<DictBase*>(o), &DictBase::_snk_d,
+        &DictBase::fields_set_, 0, &DictBase::fields_order_, 0) = py::stored<Any>(o, v); }, false,
+        nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<DictBase*>(o),
         &DictBase::fields_set_, 0); }},
 };
@@ -150,9 +202,9 @@ inline const py::dyn::Method snk_dyn_DictBase_methods_[] = {
     {"__init__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<DictBase*>(o)->init_();
         return Any(); }},
-    {"_held", nullptr, 0,
+    {"_snk_held", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<DictBase*>(o)->DictBase::_held(); }},
+         return static_cast<DictBase*>(o)->DictBase::_snk_held(); }},
     {"__len__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<DictBase*>(o)->DictBase::snk_u_ZuZulen_Zu()); }},

@@ -14,7 +14,6 @@ from hir.hir import (
     BaseInit,
     Builtin,
     Call,
-    CallValue,
     CBuiltin,
     Cls,
     Expr,
@@ -673,15 +672,13 @@ def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -
 
 
 def for_iter(g: Gen, code: Code, line: int, v: Var, iterable: Expr, body: list[Stmt]) -> None:
-    """Over a generator: a generator call (closed when the loop is left early, as CPython closes the one the
-    loop held), or one held elsewhere (left open)."""
+    """Over a generator: one made for the loop (closed when the loop is left early, as CPython closes the one the
+    loop held), or one that may be held elsewhere (left open)."""
     x = iterable
-    owned = False
+    owned = g.let_go.made(iterable)
     match iterable.e:
         case Call(CBuiltin(Builtin("iterator_op", "borrow")), [held], _):
             x = held
-        case Call() | CallValue():
-            owned = True
         case _:
             pass
     gen = code.temp(line)

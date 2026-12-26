@@ -155,7 +155,7 @@ void snk_h_top()
             (Any) _dyn_x_8_0_item_1, (Any) held14, (Any) held14_2);
 
     ::snk::pathlib::snk_h_init();  SNK_CHECK_GC(3);
-    dynamic_paths::x = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_paths::x = py::stored_global<Any>(py::dyn::unbound());
     // L5: print(f(4, 2), f(pathlib.Path("a"), "x"), f(pathlib.Path("a"), pathlib.Path("q")), f("z",
     //         pathlib.Path("q")))
     Any held5 = dynamic_paths::f<Int, Int>(4, 2);  SNK_KEEP(held5); SNK_CHECK(5);

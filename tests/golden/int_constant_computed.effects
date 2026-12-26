@@ -1,0 +1,5 @@
+Held.__init__: noraise; may allocate: line 10 allocates a list
+Held.turn: may raise IndexError; noalloc
+main: may raise IndexError; may allocate: line 19 calls Held.__init__, which allocates a list (line 10)
+$init: may raise IndexError; may allocate: line 27 calls main, which makes an int that has no range (`TOP` is a module variable), which may be a big int, which allocates (line 24)
+$start: may raise IndexError; may allocate: line 3 calls $init, which calls main, which makes an int that has no range (`TOP` is a module variable), which may be a big int, which allocates (line 24)

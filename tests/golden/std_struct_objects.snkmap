@@ -394,36 +394,36 @@ f 58 63 27 __index__
 68 76 self.b = b
 69 77 self.grow = grow
 73 79 def __index__(self):
-83 80 if self.grow:
-85 81 self.b.extend(b"x" * 100)
-88 83 self.b.clear()
-90 84 return 1
-f 74 91 79 __index__
-94 31 def t(f, *a, **k):
-102 32 try:
-104 33 print(f(*a, **k))
-l 103 109
-111 35 print(type(e).__name__, e)
-l 110 113
-f 95 114 31 t
-118 38 def native(c, v):
-127 40 try:
-129 41 return len(struct.pack(c, v)) // struct.calcsize(c)
-l 128 150
-153 43 raise struct.error(str(e).partition(" requires ")[0]) from None
-l 151 159
-160 40 try:
-f 119 163 38 native
-166 46 def main():
-171 47 b = bytes(range(16))
-191 48 for off in (2**70, -2**70, 2**63, 2**63 - 1, -2**63, I(4), I(2**70), True, 1.0, "1", None, 16, -16, -17, 13):
-222 49 t(struct.unpack_from, "<i", b, off)
-g 233
-234 49 t(struct.unpack_from, "<i", b, off)
-243 50 t(struct.pack_into, "<i", bytearray(16), off, 7)
-g 254
-255 50 t(struct.pack_into, "<i", bytearray(16), off, 7)
-264 51 t(struct.Struct("<i").unpack_from, b, offset=off)
+84 80 if self.grow:
+87 81 self.b.extend(b"x" * 100)
+91 83 self.b.clear()
+93 84 return 1
+f 74 94 79 __index__
+97 31 def t(f, *a, **k):
+105 32 try:
+107 33 print(f(*a, **k))
+l 106 112
+114 35 print(type(e).__name__, e)
+l 113 116
+f 98 117 31 t
+121 38 def native(c, v):
+130 40 try:
+132 41 return len(struct.pack(c, v)) // struct.calcsize(c)
+l 131 153
+156 43 raise struct.error(str(e).partition(" requires ")[0]) from None
+l 154 162
+163 40 try:
+f 122 166 38 native
+169 46 def main():
+175 47 b = bytes(range(16))
+190 48 for off in (2**70, -2**70, 2**63, 2**63 - 1, -2**63, I(4), I(2**70), True, 1.0, "1", None, 16, -16, -17, 13):
+220 49 t(struct.unpack_from, "<i", b, off)
+g 231
+232 49 t(struct.unpack_from, "<i", b, off)
+241 50 t(struct.pack_into, "<i", bytearray(16), off, 7)
+g 252
+253 50 t(struct.pack_into, "<i", bytearray(16), off, 7)
+263 51 t(struct.Struct("<i").unpack_from, b, offset=off)
 275 52 for c in "bBhHiIlLqQnN":
 279 53 for v in (I(5), I(-1), I(300), I(2**70), F(), Raises(), True, 1.0, "1", None):
 293 54 if c in "lLnN":   # (of another size on WebAssembly)
@@ -456,7 +456,7 @@ g 474
 482 68 t(struct.pack, "3p", v)
 g 491
 492 68 t(struct.pack, "3p", v)
-f 167 500 46 main
+f 170 500 46 main
 503 87 def resized():
 507 88 for grow in (True, False):
 513 89 for n in range(3):

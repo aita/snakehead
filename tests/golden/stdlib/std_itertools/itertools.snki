@@ -25,7 +25,7 @@ class _GroupBy: heap
   field id: int
   def __init__(it: Iterator[T], key: Callable[[T], T] | None) -> None: may allocate; escapes it, key
   def advance() -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError; may allocate
-  def same_key() -> bool: may raise IndexError; noalloc
+  def same_key() -> bool: noalloc
   def groups() -> Iterator[tuple[T, Iterator[T]]]: may allocate; escapes self
   def grouper(id: int) -> Iterator[T]: may allocate; escapes self, id
 def zip_longest[T](a: Iterator[T], b: Iterator[T], fillvalue: T | None) -> Iterator[tuple[T | None, T | None]]: generator; may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes a, b, fillvalue
@@ -51,7 +51,7 @@ def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: m
 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
 def combinations_with_replacement[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes r
 def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
-def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: generator; may raise IndexError, ValueError, OverflowError, KeyboardInterrupt, RecursionError; may allocate; escapes self
+def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: generator; may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes self
 def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes self, id
 def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes self
-cpp-interface 186580b61e05fc3e9b3443061283fbc3
+cpp-interface faf011fc824b2143e4f89284abd9e7ce

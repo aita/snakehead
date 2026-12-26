@@ -95,6 +95,7 @@ let img = ref (new_img ())
 let reflect_records = ref false
 
 let const_index k =
+  let k = match k with KStr s -> KStr (Syntax.Own_member.written s) | k -> k in
   let key = match k with
     | KInt n -> "i" ^ Int64.to_string n
     | KFloat f -> "f" ^ Int64.to_string (Int64.bits_of_float f)
@@ -106,7 +107,12 @@ let const_index k =
 (* -- names ----------------------------------------------------------------------------- *)
 
 let func_link (f : func) = device_module f.fmod ^ "." ^ device_name f.fmod f.name
-let meth_link (m : meth) = device_module m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ m.mname
+(* A method's name in the link by which the machine finds it: a standard module's private one that CPython's class has not is found by
+   no text that a program has *)
+let link_name (m : meth) =
+  let g = generic_of m.mcls in
+  if !Syntax.Own_member.is_ours g.cmod g.cname m.mname then "<" ^ m.mname ^ ">" else m.mname
+let meth_link (m : meth) = device_module m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ link_name m
 (* a class's; a generic class's instance (Box[int]) is a class of its own, its name with its type
    arguments *)
 (* a host's exception class (its stub's): made and known by the glue's table *)
@@ -148,6 +154,9 @@ let private_link : (string -> string) ref = ref Fun.id
    instruction alone does not. [typed]: the type of the new list or dict in register r, in a NOP after it;
    [set]: that a variable or a field of an object holds one, as it does once the module's code has set it. *)
 let verified = ref false
+
+(* Whether the iterator of dynamic code being compiled is the one a for loop walks itself (Dyn "iter") *)
+let walked_here = ref false
 let emitted : (string, unit) Hashtbl.t = Hashtbl.create 64   (* the functions such an image has *)
 
 let funcref name = let name = !private_link name in intern !img.funcrefs name (fun () -> name)
@@ -344,7 +353,7 @@ let mlink (recv : cls) (m : meth) =
     let g = generic_of m.mcls in
     let rec up (c : cls) = if generic_of c == g then Some c else match base_of c with Some b -> up b | None -> None in
     let owner = match up (inst recv) with Some c -> c | None -> inst m.mcls in
-    class_link owner ^ "." ^ m.mname
+    class_link owner ^ "." ^ link_name m
   end
 
 (* the link of method m called on x *)
@@ -686,7 +695,8 @@ let rec param_type loc (t : ty) =
         let name = const_index (KStr m.mname) in
         let ret = word m.msig.ret in
         let ps = List.map (fun (p : param) -> try 1 + param_type loc p.pty with Unsupported _ -> 0) m.msig.params in
-        name :: (List.length ps + 1) :: ret :: ps) c.methods in
+        (* (a property, which a field gives too: 2^31) *)
+        name :: (if is_property m then 1 lsl 31 else List.length ps + 1) :: ret :: ps) c.methods in
     let ms = fields @ methods in
     intern !img.types (Printf.sprintf "P%d:%s" n (String.concat "," (List.map string_of_int ms))) (fun () -> DProtocol (n, ms))
   | TOptional e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
@@ -1135,7 +1145,7 @@ let unbound_check (x : expr) (v : var) =
           else rt "snakehead::module_var" [ read; flag; str v.vname; str (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) ])
   | Local _ when Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, x.loc) ->
     let free = Hashtbl.find Semantic.Defassign.maybe_unbound (v.vid, x.loc) in
-    Some (Semantic.Builtin_facts.call (Dyn (if free then "builtin:free" else "builtin:bound")) TAny x.loc
+    Some (Semantic.Builtin_facts.call (Dyn (if v.vglobal <> None then "builtin:defined" else if free then "builtin:free" else "builtin:bound")) TAny x.loc
             [ { x with loc = { x.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = x.loc } ])
   | _ -> None
 
@@ -2020,10 +2030,16 @@ and call fc loc ty callee args order d =
         | _ -> None in
       (match stands with
        (* (the receiver as that class: a method of a generic class above it is its instance's) *)
-       | Some c -> (match find_method c m.mname with Some m' -> (Method m', { recv with ty = TClass c } :: others) | None -> (callee, args))
+       | Some c -> (match find_method c m.mname with Some m' -> (Method m', { recv with ty = TClass c } :: others) | None -> (callee, { recv with ty = TClass c } :: others))
        | None -> (callee, args))
     | _ -> (callee, args) in
   let args = Semantic.Host_spans.as_lists callee args in
+  match callee, args with
+  (* a Protocol's property that a field of the class gives *)
+  | Method m, [ ({ ty = TClass c; _ } as o) ] when is_protocol m.mcls && is_property m && not (is_protocol c) && find_field c m.mname <> None ->
+    let f = Option.get (find_field c m.mname) in
+    into fc { e = Field (o, c, f); ty; loc } d
+  | _ ->
   match callee with
   | Func ({ extern = Some { cpp; _ }; _ } as f) when String.starts_with ~prefix:system_wrapper cpp ->
     (* a function of the system that stdlib/ calls (snakehead_system): a native of a desktop's shvm
@@ -2088,6 +2104,8 @@ and call fc loc ty callee args order d =
     word fc (native "object.format");
     if base <> d then abc fc "MOV" d base 0
   | Method m when is_default_text m -> unsupported loc "a format spec on an object in the VM"
+  | Method m when is_protocol m.mcls && is_property m ->
+    attr_native fc loc "attr.get" [ List.hd args; { e = Str m.mname; ty = TStr; loc } ] [ 0; 1 ] d
   | Method m when is_protocol m.mcls ->
     (* on a Protocol's value: the method its class has by that name *)
     let base = window fc loc args order in
@@ -2572,10 +2590,20 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | Dyn "builtin:dict_of" when List.length args > max_display -> long_dict fc loc ty args d
   | Dyn "builtin:set_of" when List.length args > max_display -> long_set fc loc ty args d   (* (set_ofc's are 30 at most) *)
   (* a typed list that something holds, as an Any: by reference (BOX's third form; image version 30) *)
+  | Dyn "iter" when !verified && not !walked_here && base_ty ty = TIter TAny ->
+    (* given to typed code, in an image that is verified: a generator that walks it (an iterator of dynamic code is none there) *)
+    walked_here := true;
+    let base = temp loc fc in
+    into fc { e = Call (Builtin b, args, order); ty; loc } base;
+    let link = !request_iter loc "each" [ TAny ] [ false ] TAny in
+    abc fc "CALL" base 1 0;
+    word fc (funcref link);
+    if base <> d then abc fc "MOV" d base 0
   | Dyn "reflist" ->
     let r = expr fc (arg 0) in
     abc fc "BOX" d r 2; word fc (type_index loc (arg 0).ty)
   | Dyn op ->
+    walked_here := false;
     (* a dynamic operation (runtime/vm/dynamic.inc): its arguments (Anys) in a window *)
     let args = match op, args with
       | "builtin:enum_twin", ({ e = Call (f, [ ({ e = Str md; _ } as s) ], o); _ } as x) :: rest ->
@@ -3149,7 +3177,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     let owned = List.map (fun (a : expr) ->
         match a.e, base_ty a.ty with
         | Call (Builtin { bk = IterOp "borrow"; _ }, _, _), _ -> false
-        | _, (TIter _ | TGen _) -> true
+        | _, (TIter _ | TGen _) -> Semantic.Let_go.made a
         | _ -> false) args in
     (* (reversed() of a list: its length now, the second argument) *)
     let rev_list = op = "reversed" && (match args with [ a ] -> (match base_ty a.ty with TList _ -> true | _ -> false) | _ -> false) in
@@ -3579,13 +3607,13 @@ and stmt fc (s : stmt) =
      patch fc jf (here fc);
      patch_breaks fc)
    | ForIter (v, e, body) ->
-     (* over a generator: a generator call (closed when the loop is left early, as CPython
-        closes the one the loop held), or one held elsewhere (left open) *)
+     (* over a generator: one made for the loop (closed when the loop is left early, as CPython
+        closes the one the loop held), or one that may be held elsewhere (left open) *)
      let e, owned = match e.e with
        | Call (Builtin { bk = IterOp "borrow"; _ }, [ g ], _) -> (g, false)
-       | Call _ | CallValue _ -> (e, true)
-       | _ -> (e, false) in
+       | _ -> (e, Semantic.Let_go.made e) in
      let g = temp loc fc in
+     walked_here := (match e.e with Call (Builtin { bk = Dyn "iter"; _ }, _, _) -> true | _ -> false);
      into fc e g;
      let sent = temp loc fc in
      abc fc "LOADNIL" sent 0 0;
@@ -3941,7 +3969,7 @@ and try_ fc loc body hs orelse fin =
 
 let u32 b n = Buffer.add_int32_le b (Int32.of_int (n land 0xffffffff))
 let u16 b n = Buffer.add_uint16_le b (n land 0xffff)
-let str b s = u32 b (String.length s); Buffer.add_string b s
+let str b s = let s = Syntax.Own_member.written s in u32 b (String.length s); Buffer.add_string b s
 
 (* A function's record in the image: its code and tables. *)
 (* A parameter's default as the image keeps it, for a call of a function value from dynamic code:
@@ -3958,6 +3986,7 @@ let rec default_word b (d : expr option) =
   | Some { e = Int n; _ } -> Buffer.add_uint8 b 4; Buffer.add_int64_le b n
   | Some { e = Neg { e = Int n; _ }; _ } -> Buffer.add_uint8 b 4; Buffer.add_int64_le b (Int64.neg n)
   | Some { e = Float (f, _); _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float f)
+  | Some { e = ToFloat { e = Int n; _ }; _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float (Int64.to_float n))
   | Some { e = Neg { e = Float (f, _); _ }; _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float (-.f))
   | Some { e = Str x; _ } -> Buffer.add_uint8 b 6; u32 b (String.length x); Buffer.add_string b x
   | Some { e = Call (Builtin { bk = Dyn "builtin:omitted"; _ }, [], _); _ } -> Buffer.add_uint8 b 8
@@ -4176,7 +4205,7 @@ let compile_meth ?cls file (m : meth) =
   if m.mhost <> None || m.mast.type_params <> [] then ()
   else begin
     let owner = match cls with Some c -> c | None -> m.mcls in
-    let link = match cls with Some c -> class_link c ^ "." ^ m.mname | None -> meth_link m in
+    let link = match cls with Some c -> class_link c ^ "." ^ link_name m | None -> meth_link m in
     (* (of a constrained generic class: the combination of its instance's arguments) *)
     let m = match cls with
       | Some c when m.mmono <> [] ->
@@ -4243,7 +4272,7 @@ let () =
 
 let () =
   request_meth := fun loc owner m tys ->
-    let link = inst_link (match owner with Some i -> class_link i ^ "." ^ m.mname | None -> meth_link m) tys in
+    let link = inst_link (match owner with Some i -> class_link i ^ "." ^ link_name m | None -> meth_link m) tys in
     if needs_instance link m.mloc then begin
       Hashtbl.replace requested_instances link ();
       (* (the key: a constrained class's arguments, then the method's own constrained ones) *)
@@ -4316,8 +4345,13 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
     go_on (fun () -> abc fc "RESUME" t g sent; word fc 1);
     ends := jump fc "JT" (t + 1) :: !ends;
     t in
+  if op = "each" then (abc fc "DYN" (p 0) (p 0) 1; word fc (List.assoc "iter" dyn_ops));
   let top = here fc in
   (match op, tys with
+   | "each", _ ->
+     let t = next_of (p 0) in
+     abc fc "YIELD" t 0 0;
+     jump_to fc "LOOP" 0 top
    | ("dictiter0" | "dictiter1" | "dictiter2"), [ dt; TInt ] ->
      let w = temps loc fc 4 in
      abc fc "MOV" w (p 0) 0;
@@ -4499,8 +4533,17 @@ let compile_dc_init file (c : cls) =
   let params = if Hashtbl.length Semantic.Types.dynamic_mods = 0 then [] else
       List.map (fun (p : param) ->
           if not (Semantic.Decl.is_factory_default p.pdefault) then p
-          else { p with pdefault = Option.bind (List.find_opt (fun (f : field) -> f.fname = p.pname) inits) (fun f -> f.fopts.ffactory_x) })
+          else { p with pdefault = Option.bind (List.find_opt (fun (f : field) -> Syntax.Own_member.unmarked f.fname = p.pname) inits) (fun f -> f.fopts.ffactory_x) })
         (Semantic.Decl.dc_init_params c) in
+  (* (... which this function of the image makes, a new one each call) *)
+  if params <> [] && !Semantic.Front.loads then
+    List.iter (fun (f : field) -> match f.fopts.ffactory_x with
+        | Some e ->
+          let mk = new_fc ~echo:false in
+          let r = expr mk e in
+          abc mk "RET" r 0 0;
+          emit_func ~link:(dc_init_link c ^ ".$make_" ^ f.fname) ~shown:(Semantic.Names.hidden "make") ~file ~defloc:c.cloc ~nparams:0 ~ret:f.fty mk
+        | None -> ()) inits;
   emit_func ~params ~link:(dc_init_link c) ~shown:"__init__" ~qual:(written_name (generic_of c).cname ^ ".__init__") ~file ~defloc:c.cloc ~nparams:(1 + List.length inits)
     ~ptys:(List.map (fun (f : field) -> f.fty) inits) ~ret:TNone fc
 
@@ -4579,7 +4622,9 @@ let emit_class (c : cls) =
   let fields = class_fields c in
   u32 b (List.length fields);
   (* (each name with a NUL after it: read where the image is; image version 20) *)
-  List.iter (fun (n, t) -> str b n; Buffer.add_char b '\000'; u32 b t) fields;
+  (* (a standard module's private one that CPython's class has not is not found by name) *)
+  let beside n = Hir.own_beside c n || Hir.has_ours c n in
+  List.iter (fun (n, t) -> str b (if beside n then "<" ^ n ^ ">" else n); Buffer.add_char b '\000'; u32 b t) fields;
   (* the generated __repr__ and __eq__ (the nearest dataclass's, unless a class below it has its
      own): the fields they show and compare, as indices of the object's *)
   let rec nearest_dc (x : cls) =
@@ -4697,6 +4742,7 @@ let emit_class (c : cls) =
       let acc = List.fold_left (fun a ((n, _, _) as m) -> if List.exists (fun (x, _, _) -> x = n) a then a else a @ [ m ]) acc own in
       match g.base with Some b when not b.cbuiltin && b.chost = None -> up b acc | _ -> acc in
     up c [] in
+  let members = List.filter (fun (n, _, _) -> not (beside n)) members in
   u32 b (List.length members);
   List.iter (fun (n, k, v) ->
       str b n; Buffer.add_uint8 b k;
@@ -4764,6 +4810,7 @@ let exports_table ~name (p : program) =
           str b n;
           word (match target with
               | Semantic.Front.Module m -> (3, const_index (KStr m), line)
+              | Unnamed | Unseen -> (5, 0, 0)
               | Defined (cname, x) ->
                 let link = !private_link (device_module cname ^ "." ^ device_name cname x) in
                 match Hashtbl.find_opt !img.globals.idx link with

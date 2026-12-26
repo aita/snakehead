@@ -269,7 +269,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
                 state = 3;
                 return true;
             }
-            py::close_generator(generator_1);  SNK_LEAVE_PASS();
+                    SNK_LEAVE_PASS();
         }
     }
     state = -1;

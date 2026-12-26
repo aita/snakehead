@@ -9,6 +9,7 @@
 // runs, though another thread (or the body itself) stores another there.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -49,7 +50,7 @@ struct Gate : Object {
     static const py::Descriptor descriptor;
     str word{};
     Int n{};
-    Int inside{};
+    std::int64_t inside{};
 
     // L14: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);

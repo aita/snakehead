@@ -1283,7 +1283,7 @@ class Unifier:
                 | (TSet(a), TSet(b))
                 | (TFrozenSet(a), TFrozenSet(b))
                 | (TOptional(a), TOptional(b))
-                | (TIter(a), TIter(b))
+                | (TIter(a), TIter(b) | TGen(b))
                 | (TJob(a), TJob(b))
                 | (TType(a), TType(b))
             ):

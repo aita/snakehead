@@ -86,9 +86,9 @@ l 313 317
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_loops.cppm threads_loops.py
 0 116 main()
-34 7 class Item:
-47 13 class Gate:
-68 32 class State:
+35 7 class Item:
+48 13 class Gate:
+69 32 class State:
 file threads_loops.impl.cpp threads_loops.py
 0 116 main()
 30 8 def __init__(self, n: int) -> None:

@@ -12,6 +12,7 @@
 // functions that are on no cycle themselves (caller, twice).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module cycles;
@@ -55,7 +56,7 @@ Int Counter::down(Int n)
 {
     SNK_DEF_RECURSIVE("down", 46, Int);
 
-    this->calls += 1;
+    this->calls = py::counted(this->calls, 1, "Counter.calls");
     if (n == 0) {
         return 0;
     }

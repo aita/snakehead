@@ -36,7 +36,7 @@ Any choice(Any seq)
 {
     SNK_LIB_FRAME(Any);
 
-    Any n = py::dyn::unbound();  SNK_CHECK(17);  SNK_ROOTS_IN(py::ctx(), seq, n, (Int) randrange_1);
+    Any n = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), seq, n, (Int) randrange_1);
     // L18: n = len(seq)
     Int tmp_1 = py::dyn::len(seq);  SNK_CHECK(18);
     n = py::box(tmp_1);  SNK_KEEP(n);

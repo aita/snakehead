@@ -66,6 +66,9 @@ module;
 #include <sys/stat.h>   // place.cpp, log.cpp
 #if !defined(_WIN32)
 #include <unistd.h>
+#if !defined(__wasm__)
+#include <sys/random.h>   // builtins.cpp: the secret of the hashes
+#endif
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>   // place.cpp
 #include <TargetConditionals.h>   // ffi.cpp
@@ -101,6 +104,7 @@ module;
 #include <io.h>   // text.cpp: the outputs' handles; _isatty (log.cpp)
 #include <corecrt_startup.h>  // _configure_wide_argv (modules.cpp)
 #include <dbghelp.h>
+#include <bcrypt.h>   // builtins.cpp: the secret of the hashes
 #include <malloc.h>
 #include <fcntl.h>   // _O_BINARY (text.cpp)
 #include <share.h>   // files.hpp

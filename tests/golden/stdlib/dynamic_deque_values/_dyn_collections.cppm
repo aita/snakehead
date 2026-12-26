@@ -41,29 +41,32 @@ void _move(Any a, Any b, Any n);
 
 export namespace snk::_dyn_collections {
 
-// L653: class deque:
+// L870: class deque:
 // A list-like sequence optimized for data accesses near its endpoints.
 struct deque : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _left{};
-    Any _right{};
-    Int _limit{};
-    Int _state{};
-    Any _in_repr{};
+    Any _snk_left{};
+    Any _snk_right{};
+    Int _snk_limit{};
+    Int _snk_state{};
+    Any _snk_in_repr{};
     Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
+    // (object.__str__: its __repr__)
+    str str_();
+
     void init_(Any iterable = Any(), Any maxlen = Any());
 
     SNK_SMALL Any maxlen();
 
-    void _fill_left();
+    void _snk_fill_left();
 
-    void _fill_right();
+    void _snk_fill_right();
 
     virtual void append(Any x);
 
@@ -77,7 +80,7 @@ struct deque : Object {
 
     void extendleft(Any iterable);
 
-    SNK_SMALL Any _items();
+    Any _snk_items();
 
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
@@ -123,41 +126,42 @@ struct deque : Object {
 
     Any snk_u_ZuZuimul_Zu(Any value);
 
-    bool eq_(Any other);
+    SNK_SMALL bool eq_(Any other);
 
-    bool snk_u_ZuZult_Zu(Any other);
+    SNK_SMALL bool snk_u_ZuZult_Zu(Any other);
 
-    bool snk_u_ZuZule_Zu(Any other);
+    SNK_SMALL bool snk_u_ZuZule_Zu(Any other);
 
-    bool snk_u_ZuZugt_Zu(Any other);
+    SNK_SMALL bool snk_u_ZuZugt_Zu(Any other);
 
-    bool snk_u_ZuZuge_Zu(Any other);
+    SNK_SMALL bool snk_u_ZuZuge_Zu(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };
+
+inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 }  // namespace snk::_dyn_collections
 
 namespace snk::_dyn_collections {
 
-// L625: def _deque_items(d, state):
+// L842: def _deque_items(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_state_1{"_state"};
+    static inline constinit const py::dyn::Site site_snk_state_1{"_snk_state"};
     Any d;
     Any state_;
     Any i;
     Any tmp_1;
-    Any tmp_2;
-    bool tmp_3;
-    Int tmp_4;
-    bool tmp_5;
+    bool tmp_2;
+    Int tmp_3;
+    bool tmp_4;
+    Any tmp_5;
     Any tmp_6;
-    Any tmp_7;
 
     _deque_items(Any d, Any state_);
 
@@ -174,24 +178,23 @@ struct _deque_items final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L636: def _deque_items_reversed(d, state):
+// L853: def _deque_items_reversed(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items_reversed final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_state_1{"_state"};
+    static inline constinit const py::dyn::Site site_snk_state_1{"_snk_state"};
     Any d;
     Any state_;
     Any i;
-    Any tmp_1;
-    Int tmp_2;
-    Any tmp_3;
+    Int tmp_1;
+    Any tmp_2;
+    bool tmp_3;
     bool tmp_4;
-    bool tmp_5;
+    Any tmp_5;
     Any tmp_6;
-    Any tmp_7;
 
     _deque_items_reversed(Any d, Any state_);
 
@@ -211,36 +214,51 @@ struct _deque_items_reversed final : Generator<Any, Any, Any> {
 // L97: def _new(cls, *args):
 SNK_SMALL Any _new(Any cls, tuple_of<Any> _dyn_args);
 
-// L606: def _size(n):
+// L823: def _size(n):
 // n, which a C integer holds (a Py_ssize_t)
 Any _size(Any n);
 
-// L613: def _place(i):
+// L830: def _place(i):
 // i, an index of a deque
 Any _place(Any i);
 
-// L620: def _bad_index(i):
+// L837: def _bad_index(i):
 Any _bad_index(Any i);
 
-// L647: def _move(a, b, n):
+// L864: def _move(a, b, n):
 void _move(Any a, Any b, Any n);
 
 }  // namespace snk::_dyn_collections
 
 export namespace snk::_dyn_collections {
 
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, snk_u_Zudyndef_ChainMapZd_updateZd_other);
+}
+
+// ../../stdlib/_dyn_collections.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/_dyn_collections.py's top): it runs once, at the first
+//         import of the module (again after one that raised).
+void snk_h_init();
+
 // the names of class deque for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_deque_fields_[] = {
-    py::dyn::any_field("_left", [](Object* o) -> Any* { return &static_cast<deque*>(o)->_left; }),
-    py::dyn::any_field("_right", [](Object* o) -> Any* { return &static_cast<deque*>(o)->_right; }),
-    {"_limit", [](Object* o) -> Any { return py::box(static_cast<deque*>(o)->_limit); },
+    py::dyn::any_field("_snk_left",
+        [](Object* o) -> Any* { return &static_cast<deque*>(o)->_snk_left; }),
+    py::dyn::any_field("_snk_right",
+        [](Object* o) -> Any* { return &static_cast<deque*>(o)->_snk_right; }),
+    {"_snk_limit", [](Object* o) -> Any { return py::box(static_cast<deque*>(o)->_snk_limit); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<deque*>(o)->_limit = py::stored<Int>(o, x); }, true},
-    {"_state", [](Object* o) -> Any { return py::box(static_cast<deque*>(o)->_state); },
+        static_cast<deque*>(o)->_snk_limit = py::stored<Int>(o, x); }, true},
+    {"_snk_state", [](Object* o) -> Any { return py::box(static_cast<deque*>(o)->_snk_state); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<deque*>(o)->_state = py::stored<Int>(o, x); }, true},
-    py::dyn::any_field("_in_repr",
-        [](Object* o) -> Any* { return &static_cast<deque*>(o)->_in_repr; }),
+        static_cast<deque*>(o)->_snk_state = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("_snk_in_repr",
+        [](Object* o) -> Any* { return &static_cast<deque*>(o)->_snk_in_repr; }),
 };
 inline const py::dyn::Param snk_dyn_deque_params0_[] = {{"iterable", 0, true}, {"maxlen", 0, true}};
 inline const py::dyn::Param snk_dyn_deque_params3_[] = {{"x", 1, false}};
@@ -273,12 +291,12 @@ inline const py::dyn::Method snk_dyn_deque_methods_[] = {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any(); static_cast<deque*>(o)->init_(a0_, a1_); return Any(); }},
-    {"_fill_left", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<deque*>(o)->_fill_left();
-        return Any(); }},
-    {"_fill_right", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<deque*>(o)->_fill_right();
-        return Any(); }},
+    {"_snk_fill_left", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<deque*>(o)->_snk_fill_left(); return Any(); }},
+    {"_snk_fill_right", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<deque*>(o)->_snk_fill_right(); return Any(); }},
     {"append", snk_dyn_deque_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<deque*>(o)->deque::append(a[0]); return Any(); }},
@@ -297,9 +315,9 @@ inline const py::dyn::Method snk_dyn_deque_methods_[] = {
     {"extendleft", snk_dyn_deque_params8_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<deque*>(o)->extendleft(a[0]); return Any(); }},
-    {"_items", nullptr, 0,
+    {"_snk_items", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<deque*>(o)->_items(); }},
+         return static_cast<deque*>(o)->_snk_items(); }},
     {"__len__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<deque*>(o)->snk_u_ZuZulen_Zu()); }},

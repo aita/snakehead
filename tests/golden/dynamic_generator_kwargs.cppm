@@ -136,7 +136,6 @@ struct S_where final : Generator<Any, Any, Any> {
     bool snk_h_comp_15_15;
     StopIteration* snk_h_part_stop_15_15 = nullptr;
     bool snk_h_part_running_15_15;
-    Any tmp_1;
     list<Any> _dyn_it_14_8_seq_1;
     py::iterator_of<list<Any>> _dyn_it_14_8_it_1;
 

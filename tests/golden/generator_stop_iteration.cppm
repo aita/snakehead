@@ -11,6 +11,7 @@
 // throw(). Caught inside the generator, it does not; a method of the program may raise it.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generator_stop_iteration;
@@ -32,7 +33,7 @@ Int helper(Iterator<Int>* it);
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int i{};
+    std::int64_t i{};
     Int n{};
 
     // L9: def __init__(self, n: int) -> None:

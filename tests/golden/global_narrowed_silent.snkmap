@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file global_narrowed_silent.cppm global_narrowed_silent.py
-30 7 class N:
+31 7 class N:
 file global_narrowed_silent.impl.cpp global_narrowed_silent.py
 29 8 def __init__(self, n: int) -> None:
 33 9 self.n = n

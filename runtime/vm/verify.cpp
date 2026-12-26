@@ -55,7 +55,7 @@ constexpr NativeRule native_rules[] = {
     {"format_float", "fs>s"}, {"format_int", "is>s"}, {"format_str", "ss>s"}, {"free_var", "bsb>n"}, {"hash_result", "i>i"},
     {"heap.collections", ">i"}, {"heap.last_pause", ">f"}, {"heap.live_bytes", ">i"}, {"heap.longest_pause", ">f"},
     {"heap.shared_bytes", ">i"}, {"heap.shared_collections", ">i"}, {"heap.used_bytes", ">i"}, {"import.first", "s>a"},
-    {"import.from", "ss>a"}, {"import.module", "s>a"}, {"import.path", ">S"}, {"int.bit_count", "i>i"}, {"int.bit_length", "i>i"}, {"int.from_bytes", "Bsb>i"},
+    {"import.from", "ss>a"}, {"import.module", "s>a"}, {"import.path", ">S"}, {"import.refused", ">s"}, {"int.bit_count", "i>i"}, {"int.bit_length", "i>i"}, {"int.from_bytes", "Bsb>i"},
     {"int.to_bytes", "iisb>M"}, {"int_base", "si>i"}, {"len_result", "i>i"}, {"list.as_floats", "J>F"}, {"list.sort_f", "F?b>n"},
     {"list.sort_i", "J?b>n"}, {"list.sort_s", "S?b>n"}, {"math.acos", "f>f"}, {"math.acosh", "f>f"}, {"math.asin", "f>f"},
     {"math.asinh", "f>f"}, {"math.atan", "f>f"}, {"math.atan2", "ff>f"}, {"math.atanh", "f>f"}, {"math.cbrt", "f>f"},
@@ -99,17 +99,17 @@ struct BuiltinRule {
 constexpr std::uint8_t many = 255;
 constexpr BuiltinRule builtin_rules[] = {
     {"all", 0, many, 'a'}, {"any", 0, many, 'a'}, {"bin", 0, many, 'a'}, {"bound", 2, 2, 'a'}, {"bool", 0, many, 'a'}, {"bytearray", 0, many, 'a'},
-    {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'}, {"dataclass_fields", 1, 1, 'a'}, {"declined", 0, 0, 'b'}, {"delegates", 1, 1, 'b'}, {"dict", 0, many, 'a'},
+    {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'}, {"dataclass_fields", 1, 1, 'a'}, {"declined", 0, 0, 'b'}, {"defined", 2, 2, 'a'}, {"delegates", 1, 1, 'b'}, {"dict", 0, many, 'a'},
     {"dict_of", 0, many, 'a'}, {"digits_of", 1, 1, 'a'}, {"divmod", 0, many, 'a'}, {"enumerate", 0, many, 'a'}, {"filter", 0, many, 'a'}, {"float", 0, many, 'a'},
     {"float_result", 2, 2, 'a'}, {"floor", 1, 1, 'a'}, {"format", 0, many, 'a'}, {"free", 2, 2, 'a'}, {"frozenset", 0, 1, 'a'}, {"fspath", 1, 1, 'a'},
-    {"getattr", 0, many, 'a'}, {"hasattr", 0, many, 'a'}, {"hash", 1, 1, 'a'}, {"hex", 0, many, 'a'}, {"id", 0, many, 'a'}, {"index_of", 1, 1, 'a'},
+    {"getattr", 0, many, 'a'}, {"hasattr", 0, many, 'a'}, {"hash", 1, 1, 'a'}, {"hex", 0, many, 'a'}, {"id", 0, many, 'a'}, {"in_left", 1, 1, 's'}, {"index_of", 1, 1, 'a'},
     {"int", 0, many, 'a'}, {"isinstance", 2, 2, 'b'}, {"isinstance_builtin", 2, 2, 'b'}, {"issubclass", 2, 2, 'b'}, {"iter", 0, many, 'a'}, {"list", 0, many, 'a'},
-    {"map", 0, many, 'a'}, {"max", 0, many, 'a'}, {"method_held", 2, 2, 'a'}, {"min", 0, many, 'a'}, {"module_attribute", 2, 2, 'a'}, {"notimplemented", 0, 0, 'a'}, {"object", 0, many, 'a'},
+    {"map", 0, many, 'a'}, {"max", 0, many, 'a'}, {"method_held", 2, 2, 'a'}, {"method_there", 2, 2, 'a'}, {"min", 0, many, 'a'}, {"module_attribute", 2, 2, 'a'}, {"notimplemented", 0, 0, 'a'}, {"object", 0, many, 'a'},
     {"oct", 0, many, 'a'}, {"omitted", 0, 0, 'a'}, {"ord", 0, many, 'a'}, {"pow", 0, many, 'a'}, {"range", 0, many, 'a'}, {"reversed", 0, many, 'a'},
     {"round", 0, many, 'a'}, {"seq_index", 2, 2, 'a'}, {"set", 0, many, 'a'}, {"set_of", 0, many, 'a'}, {"set_ofc", 0, many, 'a'},
     {"setattr", 0, many, 'a'}, {"slice_bound", 2, 2, 'a'}, {"sorted", 0, many, 'a'}, {"str", 0, many, 'a'}, {"sum", 0, many, 'a'}, {"to_cause", 1, 1, 'a'}, {"to_raise", 1, 1, 'a'}, {"trunc", 1, 1, 'a'}, {"tuple", 0, many, 'a'},
     {"tuple_of", 1, 1, 'a'},
-    {"type", 0, many, 'a'}, {"typeis", 2, 2, 'b'}, {"typename", 1, 1, 's'}, {"typeobj", 1, 1, 'a'}, {"unbound", 0, 0, 'a'}, {"vars", 1, 1, 'a'},
+    {"type", 0, many, 'a'}, {"typeis", 2, 2, 'b'}, {"typename", 1, 1, 's'}, {"typeobj", 1, 1, 'a'}, {"unbound", 0, 0, 'a'}, {"vars", 1, 2, 'a'},
     {"zip", 0, many, 'a'},
 };
 
@@ -1048,7 +1048,7 @@ struct Verifier {
                     for (std::uint32_t k = 1; same && k < f.nparams; k++)
                         same = f.ptypes[k] == g.ptypes[k];
                     if (!same)
-                        for (std::uint32_t k = at; k != nothing && j < classes[k].loose.size(); k = classes[k].base)
+                        for (std::uint32_t k = c.base; k != nothing && j < classes[k].loose.size(); k = classes[k].base)
                             classes[k].loose[j] = true;
                 }
             }
@@ -1557,7 +1557,9 @@ struct Verifier {
                 keywords(name, n);
                 if (f == "dict_of")
                     need(n % 2 == 0, "a key without a value");
-                if (f == "bound" || f == "free" || f == "seq_index" || f == "typeis" || f == "isinstance_builtin")
+                if (f == "bound" || f == "defined" || f == "free" || f == "method_held" || f == "method_there" || f == "seq_index" || f == "typeis" || f == "isinstance_builtin")
+                    letter(b + 1, 's');
+                if (f == "vars" && n == 2)
                     letter(b + 1, 's');
                 if (f == "typeobj") {
                     letter(b, 's');
@@ -1823,7 +1825,7 @@ struct Verifier {
         settle_types();
         for (Global& g : globals) {
             g.type = type_at(g.type);
-            if (g.name.find("_dyncls_") != std::string_view::npos && g.type != s_any)
+            if (g.name.find("._dyncls_") != std::string_view::npos && g.type != s_any)   // (not mod.$set__dyncls_C$_x, whether it is set)
                 refuse("the class attribute " + std::string(g.name) + " is no Any");
         }
         settle_functions();

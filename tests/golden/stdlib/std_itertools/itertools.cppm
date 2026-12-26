@@ -451,7 +451,7 @@ struct accumulate final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     Iterator<T>* iterable = nullptr;
     fn<T(T, T)> func;
-    Optional<T> initial;
+    Optional<T> initial = snakehead::unset<snakehead::Optional<T>>();
     Iterator<T>* it = nullptr;
     T total = snakehead::unset<T>();
     list<T> first;
@@ -1449,13 +1449,13 @@ struct zip_longest final
             py::NoneType>::returned;
     Iterator<T>* a = nullptr;
     Iterator<T>* b = nullptr;
-    Optional<T> fillvalue;
+    Optional<T> fillvalue = snakehead::unset<snakehead::Optional<T>>();
     Iterator<T>* ia = nullptr;
     Iterator<T>* ib = nullptr;
     bool adone;
     bool bdone;
-    Optional<T> x;
-    Optional<T> y;
+    Optional<T> x = snakehead::unset<snakehead::Optional<T>>();
+    Optional<T> y = snakehead::unset<snakehead::Optional<T>>();
     list<T> got;
     list<T> _take_1;
     list<T> _take_2;
@@ -3012,7 +3012,6 @@ struct GroupBy_Zugrouper final : Generator<T, py::NoneType, py::NoneType> {
     T v = snakehead::unset<T>();
     bool and_1;
     bool advance_1;
-    bool same_key_1;
     T item_1 = snakehead::unset<T>();
 
     GroupBy_Zugrouper(GroupBy_<T>* self, Int id);
@@ -3057,10 +3056,7 @@ template <class T> bool GroupBy_Zugrouper<T>::snk_h_step(T& out)
                 state = -1;
                 return false;
             }
-            // L269: if not self.same_key():
-            //           return
-            same_key_1 = self->same_key();  SNK_LEAVE_PASS();
-            if (!same_key_1) {
+            if (!self->same_key()) {
                 state = -1;
                 return false;
             }
@@ -3109,7 +3105,6 @@ template <class T> void GroupBy_Zugrouper<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
     py::trace(t, this->and_1);
     py::trace(t, this->advance_1);
-    py::trace(t, this->same_key_1);
     py::trace(t, this->item_1);
 }
 
@@ -3132,9 +3127,6 @@ struct GroupBy_Zugroups final : Generator<std::pair<T, Iterator<T>*>, py::NoneTy
     using py::Generator<std::pair<T, py::Iterator<T>*>, py::NoneType, py::NoneType>::sent;
     using py::Generator<std::pair<T, py::Iterator<T>*>, py::NoneType, py::NoneType>::returned;
     GroupBy_<T>* self = nullptr;
-    bool or_1;
-    bool and_1;
-    bool same_key_1;
     bool advance_1;
     T item_1 = snakehead::unset<T>();
     T tmp_1 = snakehead::unset<T>();
@@ -3168,21 +3160,7 @@ template <class T> bool GroupBy_Zugroups<T>::snk_h_step(std::pair<T, Iterator<T>
     case 0:
         while (true) {
             self->id += 1;
-            // L257: while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
-            //           if not self.advance():
-            //               return
-            while (true) {
-                or_1 = py::len(self->currkey) == 0;
-                if (!or_1) {
-                    and_1 = py::len(self->tgtkey) == 1;
-                    if (and_1) {
-                        same_key_1 = self->same_key();  SNK_LEAVE_PASS();
-                        and_1 = same_key_1;
-                    }
-                    or_1 = and_1;
-                }
-                if (!or_1)
-                    break;
+            while (py::len(self->currkey) == 0 || py::len(self->tgtkey) == 1 && self->same_key()) {
                 // L258: if not self.advance():
                 //           return
                 advance_1 = self->advance();  SNK_LEAVE_PASS();
@@ -3235,9 +3213,6 @@ template <class T> void GroupBy_Zugroups<T>::trace_fields(py::Tracer& t) const
 {
     Generator<std::pair<T, Iterator<T>*>, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->self);
-    py::trace(t, this->or_1);
-    py::trace(t, this->and_1);
-    py::trace(t, this->same_key_1);
     py::trace(t, this->advance_1);
     py::trace(t, this->item_1);
     py::trace(t, this->tmp_1);
@@ -3387,18 +3362,7 @@ template <class T> bool GroupBy_<T>::advance()
 // CPython's PyObject_RichCompareBool(tgtkey, currkey, Py_EQ): identity, then ==.
 template <class T> bool GroupBy_<T>::same_key()
 {
-    SNK_LIB_FRAME(bool);
-
-    // L251: return self.same or self.tgtkey[0] == self.currkey[0]
-    bool or_1 = this->same;
-    if (!or_1) {
-        T item_1 = py::unfilled<T>();
-        SNK_REQUIRE(this->tgtkey.item(0, item_1), 251);
-        T item_2 = py::unfilled<T>();
-        SNK_REQUIRE(this->currkey.item(0, item_2), 251);
-        or_1 = py::py_eq<T>(item_1, item_2);
-    }
-    return or_1;
+    return this->same || py::py_eq(this->tgtkey, this->currkey);
 }
 
 // L253: def groups(self) -> Iterator[tuple[T, Iterator[T]]]:

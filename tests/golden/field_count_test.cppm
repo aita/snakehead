@@ -9,6 +9,7 @@
 // comparison, at the ends of the small ints and past them, in and out of loops that allocate.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module field_count_test;
@@ -53,8 +54,8 @@ struct Holder : Object {
 struct Clock : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int ticks{};
-    Int rung{};
+    std::int64_t ticks{};
+    std::int64_t rung{};
 
     // L84: def __init__(self) -> None:
     SNK_SMALL void init_();

@@ -34,23 +34,23 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     static constinit const py::dyn::Site site_index_2{"index"};
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_join_2{"join"};
-    Any kwds = py::dyn::unbound();  SNK_CHECK(158);
-    Any part = py::dyn::unbound();  SNK_CHECK(158);
-    Any key = py::dyn::unbound();  SNK_CHECK(158);
-    Any values = py::dyn::unbound();  SNK_CHECK(158);
-    Any have = py::dyn::unbound();  SNK_CHECK(158);
-    Any positional = py::dyn::unbound();  SNK_CHECK(158);
-    Any i = py::dyn::unbound();  SNK_CHECK(158);
-    Any value = py::dyn::unbound();  SNK_CHECK(158);
-    Any least = py::dyn::unbound();  SNK_CHECK(158);
-    Any most = py::dyn::unbound();  SNK_CHECK(158);
-    Any takes = py::dyn::unbound();  SNK_CHECK(158);
-    Any rest = py::dyn::unbound();  SNK_CHECK(158);
-    Any at = py::dyn::unbound();  SNK_CHECK(158);
-    Any what = py::dyn::unbound();  SNK_CHECK(158);
-    Any letters = py::dyn::unbound();  SNK_CHECK(158);
-    Any missing = py::dyn::unbound();  SNK_CHECK(158);
-    Any shown = py::dyn::unbound();  SNK_CHECK(158);
+    Any kwds = py::dyn::unbound();
+    Any part = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any values = py::dyn::unbound();
+    Any have = py::dyn::unbound();
+    Any positional = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any value = py::dyn::unbound();
+    Any least = py::dyn::unbound();
+    Any most = py::dyn::unbound();
+    Any takes = py::dyn::unbound();
+    Any rest = py::dyn::unbound();
+    Any at = py::dyn::unbound();
+    Any what = py::dyn::unbound();
+    Any letters = py::dyn::unbound();
+    Any missing = py::dyn::unbound();
+    Any shown = py::dyn::unbound();
             SNK_ROOTS_GROUPS_IN(py::ctx(),
                     (name, names, kinds, given, defaults, args, keywords, module_, kwds, part, key,
                     values, have, positional, i, value, least, most, takes, rest, at, what, letters,
@@ -155,7 +155,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
         auto& [i_2, c_2] = held;
         count169_32 += 1;  SNK_KEEP(count169_32);
         // L169: [i for i, c in enumerate(kinds) if c in "pn"]
-        str tmp_11 = py::dyn::to_str(c_2);  SNK_CHECK(169);
+        str tmp_11 = py::dyn::str_to_find(c_2);  SNK_CHECK(169);
         if (py::text_has("pn", tmp_11)) {
             comp_2.append(i_2);  SNK_CHECK(169);
         }
@@ -294,7 +294,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
             bool tmp_35 = py::dyn::eq(n, key);  SNK_CHECK(182);
             if (tmp_35) {
                 Any tmp_36 = py::dyn::getitem(kinds, i_4);  SNK_CHECK(182);
-                str tmp_37 = py::dyn::to_str(tmp_36);  SNK_CHECK(182);
+                str tmp_37 = py::dyn::str_to_find(tmp_36);  SNK_CHECK(182);
                 if (py::text_has("nk", tmp_37)) {
                     comp_3.append(i_4);  SNK_CHECK(182);
                 }

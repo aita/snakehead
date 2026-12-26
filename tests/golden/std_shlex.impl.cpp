@@ -105,7 +105,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::shlex::snk_h_init();
+    ::snk::shlex::snk_h_init();  SNK_GC();
 }
 
 // The module's initialisation (std_shlex.py's top): it runs once, at the first import of the module

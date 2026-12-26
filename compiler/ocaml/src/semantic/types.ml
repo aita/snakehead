@@ -489,6 +489,11 @@ let is_numeric ts = ts == !numeric   (* (the list itself: a program's own list o
 let bound_only loc n =
   error loc "%s is a bound, not a type of its own: write def f[T: %s](x: T)" n n
 
+(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
+   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
+   each use a dynamic operation (Dyn) that only the register VM runs. *)
+let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
 (* The generic types an annotation may name, with the form that gives their arguments. *)
 let bare_generics =
   [ ("list", "list[T]"); ("dict", "dict[K, V]"); ("set", "set[T]"); ("tuple", "tuple[A, B]");
@@ -553,6 +558,12 @@ let is_never menv (e : A.expr) = match e.desc with
   | A.Name (("Never" | "NoReturn") as n) -> Hashtbl.find_opt menv.globals n = Some (GTyping n)
   | _ -> false
 
+(* The T of a result TypeIs[T] *)
+let rec type_is_of menv (r : A.expr) = match r.desc with
+  | A.Subscript ({ desc = A.Name "TypeIs"; _ }, t) when Hashtbl.find_opt menv.globals "TypeIs" = Some (GTyping "TypeIs") -> Some t
+  | A.Constant (A.Str s) when String.starts_with ~prefix:"TypeIs" s -> type_is_of menv (W.parse_string_annotation r.loc s)
+  | _ -> None
+
 (* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
    unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
    each use a dynamic operation (Dyn) that only the register VM runs. *)
@@ -571,6 +582,9 @@ let rec ann_ty menv (e : A.expr) : ty =
     ann_ty menv { e with desc = A.Subscript ({ g with desc = A.Name (List.assoc n typing_names) }, args) }
   | A.Name "NoneType" when of_typing "NoneType" -> TNone
   | A.Name n when is_never menv e -> error e.loc "%s is supported as a function's result alone yet" n
+  | A.Name "TypeIs" when of_typing "TypeIs" -> error e.loc "TypeIs needs the type it tells of: TypeIs[T]"
+  | A.Subscript ({ desc = A.Name "TypeIs"; _ }, _) when of_typing "TypeIs" ->
+    error e.loc "TypeIs[T] is supported as the whole result of a function alone (it tells of the argument)"
   (* (a type checker refuses the writes) *)
   | A.Subscript ({ desc = A.Name "ReadOnly"; _ }, t) when of_typing "ReadOnly" -> ann_ty menv t
   (* (abs() of a number is of its own type) *)
@@ -640,6 +654,8 @@ let rec ann_ty menv (e : A.expr) : ty =
     (match given_class g tys with Some c -> TClass c | None -> TClass (instantiate g tys))
   | A.Name n -> (
     match Hashtbl.find_opt menv.globals n with
+    (* a bare generic in dynamic code is one of Anys, as mypy takes it (SPEC.md 3.2) *)
+    | Some (GClass c) when c.tparams <> [] && Hashtbl.mem dynamic_mods !cur_mod -> TClass (instantiate c (List.map (fun _ -> TAny) c.tparams))
     | Some (GClass c) when c.tparams <> [] ->
       error e.loc "the generic class %s needs its type arguments here: %s[%s]" n n
         (String.concat ", " (List.map (fun (p : A.type_param) -> p.tname) c.tparams))
@@ -650,6 +666,10 @@ let rec ann_ty menv (e : A.expr) : ty =
     | Some (GTyping "Any") -> TAny
     | None when n = Syntax.Exit_args.traceback -> TTraceback
     | None when n = "object" -> TAny   (* SPEC.md 8.1 item 30: the Any-like top type *)
+    | _ when n = "list" && Hashtbl.mem dynamic_mods !cur_mod -> TList TAny
+    | _ when n = "tuple" && Hashtbl.mem dynamic_mods !cur_mod -> TTupleOf TAny
+    (* (no dict or set has keys of any type but as an Any) *)
+    | _ when (n = "dict" || n = "set" || n = "frozenset") && Hashtbl.mem dynamic_mods !cur_mod -> TAny
     | _ when List.mem_assoc n bare_generics ->
       (* mypy --strict (disallow_any_generics): a bare generic type would have Any arguments *)
       error e.loc "%s needs its type arguments: write %s (a bare generic type has implicit Any arguments, which mypy --strict rejects)"
@@ -684,6 +704,7 @@ let rec ann_ty menv (e : A.expr) : ty =
     error e.loc "a tuple type with items unpacked in it (*tuple[T, ...]) is not supported yet: write tuple[A, B] of a fixed length, or tuple[T, ...]"
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
+  | A.Subscript ({ desc = A.Name "tuple"; _ }, t) -> TTuple [ ann_ty menv t ]
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
   | A.Subscript ({ desc = A.Name (("dict_keys" | "dict_values" | "dict_items") as n); _ }, { desc = A.Tuple [ k; v ]; _ })
     when Stdmods.in_std_module () && Hashtbl.find_opt menv.globals n = Some (GTyping n) ->
@@ -727,7 +748,14 @@ let rec ann_ty menv (e : A.expr) : ty =
     union_ann e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (match args.desc with A.Tuple ts -> ts | _ -> [ args ]))
   | A.BinOp (_, A.BitOr, _) ->
     let rec leaves (x : A.expr) = match x.desc with A.BinOp (a, A.BitOr, b) -> leaves a @ leaves b | _ -> [ x ] in
-    union_ann e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (leaves e))
+    let ls = leaves e in
+    (* (a dict or a set of dynamic code, held as an Any, beside another type: an Any holds either) *)
+    let held (x : A.expr) = match x.desc with
+      | A.Name ("dict" | "set" | "frozenset") -> Hashtbl.mem dynamic_mods !cur_mod && ann_ty menv x = TAny
+      | _ -> false in
+    let none (x : A.expr) = x.desc = A.Constant A.None_ in
+    if List.exists held ls && List.exists (fun x -> not (held x || none x)) ls then (List.iter (fun x -> if not (none x) then ignore (ann_ty menv x)) ls; TAny)
+    else union_ann e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) ls)
   | A.Subscript ({ desc = A.Name n; _ }, { desc = A.Tuple [ k; v ]; _ }) when n = Syntax.Memo.table ->
     (* functools.cache's: a tuple of the arguments, each of a type that can be a key itself *)
     let kt = ann_ty menv k in
@@ -904,6 +932,8 @@ let own_value_over ?(named = false) (c : cls) name =
   let dynamic (c : cls) = Hashtbl.mem dynamic_mods c.cmod in
   let rec above (c : cls) = dynamic c || (match c.base with Some b -> above b | None -> false) in
   Hashtbl.length dynamic_mods > 0 && Dynamic.is_stored name
+  (* (a private one of a standard module's that CPython's class has not: what a program stores by that name is a member of its own) *)
+  && not (has_ours c name)
   && Dynamic.given ~first:(above c) ~named c.cname name
 
 let rec conform_error (c : cls) (p : cls) : string option =
@@ -914,6 +944,8 @@ let rec conform_error (c : cls) (p : cls) : string option =
     !ensure_fields_hook (generic_of c);
     let field_err (pf : field) =
       match find_field c pf.fname with
+      | None when (match find_method c pf.fname with Some m -> is_property m | None -> false) ->
+        Some (Printf.sprintf "its %s is a property, where %s's is an attribute, which can be assigned too (declare it in %s as a property to read it only)" pf.fname p.cname p.cname)
       | None -> Some (Printf.sprintf "it has no attribute %s" pf.fname)
       | Some _ when has_class_value c pf.fname -> Some (Printf.sprintf "its attribute %s is the class's where the object has none, which is not supported yet" pf.fname)
       | Some f ->
@@ -921,16 +953,32 @@ let rec conform_error (c : cls) (p : cls) : string option =
         if equal_ty t pf.fty then None
         else Some (Printf.sprintf "its attribute %s is of type %s, where %s's is of type %s" pf.fname (ty_name t) p.cname (ty_name pf.fty)) in
     let sig_text ps r = "(" ^ String.concat ", " (List.map ty_name ps) ^ ") -> " ^ ty_name r in
+    let gives t u = equal_ty t u || (match (u, t) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
+    (* (what is only read: an object where one or None is expected too, the same pointer) *)
+    let reads t u = gives t u || (match (u, t) with TOptional (TClass _ as b), (TClass _ as d | TOptional (TClass _ as d)) -> gives d b | _ -> false) in
     let meth_err (pm : meth) =
       match find_method c pm.mname with
+      (* a property is only read: a property of the class or a field gives it, of its type or of a class below it *)
+      | found when is_property pm ->
+        let had what t =
+          if reads t pm.msig.ret then None
+          else Some (Printf.sprintf "its %s %s is of type %s, where %s's is of type %s" what pm.mname (ty_name t) p.cname (ty_name pm.msig.ret)) in
+        (match found, find_field c pm.mname with
+         | Some cm, _ when is_property cm -> had "property" (member_ty c cm.msig.ret)
+         | Some _, _ -> Some (Printf.sprintf "its %s is a method, where %s's is a property" pm.mname p.cname)
+         | None, Some _ when has_class_value c pm.mname ->
+           Some (Printf.sprintf "its attribute %s is the class's where the object has none, which is not supported yet" pm.mname)
+         | None, Some f -> had "attribute" (member_ty c f.fty)
+         | None, None when const_owner c pm.mname <> None ->
+           Some (Printf.sprintf "its %s is a value of the class, which is not supported as a Protocol's property yet" pm.mname)
+         | None, None -> Some (Printf.sprintf "it has no attribute %s" pm.mname))
       | None -> Some (Printf.sprintf "it has no method %s" pm.mname)
       | Some _ when own_value_over ~named:true c pm.mname ->
         Some (Printf.sprintf "an object may have another value for its method %s, which dynamic code of the program stores: a call through a Protocol does not look it up yet" pm.mname)
       | Some cm ->
         let cps = List.map (fun q -> member_ty c q.pty) cm.msig.params and cr = member_ty c cm.msig.ret in
         let pps = List.map (fun q -> q.pty) pm.msig.params in
-        let ret_ok = equal_ty cr pm.msig.ret
-                     || (match (pm.msig.ret, cr) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
+        let ret_ok = not (is_property cm) && gives cr pm.msig.ret in
         (* (whether the values are the same: Decl.check_protocol_calls, of the calls that leave one out) *)
         let other_default = if List.length cps <> List.length pps then None else
             List.find_opt (fun ((q : param), (r : param)) -> match q.pdefault, r.pdefault with
@@ -947,10 +995,10 @@ let rec conform_error (c : cls) (p : cls) : string option =
       | Some e -> Some e
       | None ->
         List.iter (fun (pm : meth) ->
-            let cm = Option.get (find_method c pm.mname) in
             Implicit.touch ();
             pm.mvirtual <- true;
-            if not (List.memq cm pm.moverrides) then pm.moverrides <- pm.moverrides @ [ cm ]) p.methods;
+            (* (none: a field, which gives a property) *)
+            Option.iter (fun cm -> if not (List.memq cm pm.moverrides) then pm.moverrides <- pm.moverrides @ [ cm ]) (find_method c pm.mname)) p.methods;
         None)
   end
 
@@ -1232,6 +1280,12 @@ let rec fresh (e : expr) =
   match e.e with
   | _ when (match e.ty with TIter _ | TGen _ | TDictView _ -> true | _ -> false) -> false   (* (it gives what another list holds) *)
   | ListLit xs -> flat || List.for_all fresh xs
+  (* (what struct's unpack() gives, a tuple made at the end of its reads: Struct_expand) *)
+  | Comp (b, r) when (match e.ty, List.rev b with
+      | (TTuple _ | TTupleOf _), { s = Assign (r', ({ e = TupleLit _ | Call (Builtin _, _, _); _ } as x)); _ } :: _ -> r' == r && Names.is_hidden r.vname && fresh x
+      | _ -> false) -> true
+  | Call (Builtin { bk = DynTo (TTuple _, _); _ }, [ { e = Call (Builtin { bk = AnyBox; _ }, [ { e = Call (Func f, _, _); _ } ], _); _ } ], _) ->
+    Stdmods.is_std_module f.fmod && not (copied e.ty)
   | Comp _ | Arith _ -> flat
   | Local v when Hidden.is_comp v.vname -> flat   (* (a comprehension whose loops come before the statement, read this once) *)
   | Or xs | And xs -> List.for_all (fun (x : expr) -> fresh x || not (copied x.ty)) xs
@@ -1247,7 +1301,10 @@ let rec fresh (e : expr) =
     List.for_all (fun (x : expr) -> (match x.ty with TInt | TFloat | TStr | TBool | TBytes -> true | t -> (equal_ty t e.ty && flat) || not (holds t))) xs
   | _ -> false
 (* ... or of a type that a hint gives (a typed module's result too): copied, as docs/differences.md says *)
-let hinted_value (e : expr) = hinted_place e || match e.e with
+let hinted_temps : (int, unit) Hashtbl.t = Hashtbl.create 16   (* the compiler's own names that hold one for a moment: an item of a loop, a part of an unpacking *)
+let rec hinted_value (e : expr) = hinted_place e || match e.e with
+  | Local v -> Hashtbl.mem hinted_temps v.vid
+  | Index (x, _) -> hinted_value x
   | Call (Func f, _, _) ->
     (not (Hashtbl.mem mixed_mods f.fmod)) || (match f.fast.body with st :: _ -> Hashtbl.mem hinted_rets (f.fmod, st.sloc) | [] -> false)
   | Call (Method m, _, _) ->
@@ -1265,11 +1322,45 @@ let takes_anys (ps : param list) =
   List.for_all (fun p -> match p.pkind with VarArgs -> p.pty = TTupleOf TAny | KwArgs -> p.pty = TDict (TStr, TAny) | _ -> p.pty = TAny) ps
 let any_defs : (int, unit) Hashtbl.t = Hashtbl.create 8
 
+(* Whether the program asks which object a value is, `x is y` or id(x), of values that may be tuples (once seen, so for
+   all later loads), and whether this load made typed tuples into Anys because it was not known to: a new
+   object each time, which nothing else shows of a tuple of plain values *)
+let identity_asked = ref false
+let tuples_made = ref false
+let note_identity () =
+  if not !identity_asked && not (Stdmods.is_std_module !cur_mod && not (String.ends_with ~suffix:"_dyn_operator" !cur_mod)) then begin
+    identity_asked := true;
+    if !tuples_made then Anys.imports_asked := true
+  end
+let rec may_be_tuple = function
+  | TAny | TTuple _ | TTupleOf _ -> true
+  | TOptional t | TMaybe t -> may_be_tuple t
+  | TUnion ts -> List.exists may_be_tuple ts
+  | _ -> false
+(* (not one that may hold a container, whose repr could lead back to the tuple) *)
+let rec plain_tuple = function
+  | TTuple ts -> List.for_all plain_tuple ts
+  | TTupleOf t | TOptional t -> plain_tuple t
+  | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ -> true
+  | _ -> false
+let loop_over : expr option ref = ref None   (* what the loop being checked iterates over *)
+(* `a = b = (1, x)`: the held tuple, the Any that every target of an Any takes (CPython has one
+   tuple there: `a is b`), and how many took it *)
+let one_box : (var * var * int ref) option ref = ref None
+let note_temp (v : var) (from : expr) =
+  (* (`_dyn_` ones are Dynamic's) *)
+  if (String.starts_with ~prefix:"$" v.vname || String.starts_with ~prefix:"_dyn_" v.vname) && hinted_value from then Hashtbl.replace hinted_temps v.vid ()
 let to_any loc (e : expr) =
+  match (e.e, !one_box) with
+  | Local v, Some (held, box, taken) when v == held -> incr taken; { e with e = Local box; ty = TAny }
+  | _ ->
   if mixed_now () then begin
     if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
     match (e.e, e.ty) with
+    (* (the star parameter's tuple in dynamic code: the box holds that one) *)
+    | _, TTupleOf TAny -> ()
     (* (its identity: `is`, and a repr that leads back to it, see a new one each time) *)
+    | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) && plain_tuple e.ty && not !identity_asked -> tuples_made := true
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) -> error loc "a %s made into an Any would be another object" (ty_name e.ty)
     | _, TFunc (_, r) when copied r -> error loc "a function of %s made into an Any" (ty_name e.ty)
     | FuncRef f, _ -> Hashtbl.replace Anys.reached (Value f.name) ()
@@ -1339,8 +1430,10 @@ let note_reach op (args : expr list) =
     | _ -> (
       match (op, args) with
       | ("builtin:getattr" | "builtin:method_held"), _ :: { e = Str n; _ } :: _ -> note (Read n)
+      | "builtin:method_there", _ -> ()   (* (the call itself is noted) *)
       | "builtin:setattr", _ :: { e = Str n; _ } :: _ -> note (Set n)
-      | ("getattr" | "setattr" | "builtin:getattr" | "builtin:setattr"), _ -> note Everything
+      | ("getattr" | "builtin:getattr"), _ -> note Any_read
+      | ("setattr" | "builtin:setattr"), _ -> note Any_set
       | _ -> ())
   end
 
@@ -1538,7 +1631,10 @@ and settle loc (target : ty) (t : ty) =
     | TVar n, t -> (
       match Hashtbl.find_opt Implicit.placeholders n with
       | Some (Implicit.PPartial (key, kind)) when not (Implicit.mentions_placeholder t) && t <> TNone ->
-        let t = if kind = "none" then union_ty loc [ (loc, t); (loc, TNone) ] else t in
+        (* (a list of `list[Any] | None` would be copied to become an Any, as a function that fills one with what it gives itself
+           makes it do: a list of Anys) *)
+        let nested = match t with TList TAny | TDict (_, TAny) | TTupleOf TAny -> mixed_now () | _ -> false in
+        let t = if kind = "none" then if nested then TAny else union_ty loc [ (loc, t); (loc, TNone) ] else t in
         Implicit.set_partial key (ty_name t);
         if mixed_now () then (Implicit.settled_some := true; raise Implicit.Settled) else raise Implicit.Restart
       | _ -> ())
@@ -1625,6 +1721,13 @@ let iterate_object (e : expr) : expr option =
     | Some m -> Some (mk (Call (Method m, [ e ], [ 0 ])) (member_ty c m.msig.ret) e.loc)
     | None -> None)
   | _ -> None
+(* Whether the module's names without hints have types that are looked for: a dynamic module that is not all Anys *)
+let types_looked_for () = mixed_now () || Hashtbl.mem marked_mods !cur_mod
+
+(* A `T | None` of dynamic code, whose operations are T's behind one test of None *)
+let but_none = function TOptional t | TUnion [ t; TNone ] -> Some t | _ -> None
+let may_be_none (e : expr) = types_looked_for () && but_none e.ty <> None
+
 (* A value of type `T | Any` (TMaybe), read as the `T | None` it is held as *)
 let maybe_none (e : expr) = match e.e with Widen { ty = TMaybe _; _ } -> true | _ -> false
 
@@ -1632,7 +1735,9 @@ let maybe_none (e : expr) = match e.e with Widen { ty = TMaybe _; _ } -> true | 
 let settle (use : none_use) (e : expr) =
   match e.e with
   | Widen ({ ty = TMaybe t; _ } as x) -> mk (NotNone ({ x with ty = or_none t }, use)) t e.loc
-  | _ -> e
+  | _ -> match but_none e.ty with
+    | Some t when may_be_none e -> mk (NotNone (e, use)) t e.loc
+    | _ -> e
 
 (* The scope being checked, for what expect_ty makes of a value there (settled_items) *)
 let scope : fscope option ref = ref None
@@ -1800,6 +1905,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
          && List.for_all2 (fun t (x : expr) -> equal_ty t x.ty || (t = TFloat && x.ty = TInt)) ts xs ->
     (* (1, 2) where a tuple[float, float] is expected: each int converted *)
     mk (TupleLit (List.map2 (fun t x -> expect_ty loc ~target:t x) ts xs)) target e.loc
+  (* a tuple[int, ...] of dynamic code where a hint says a tuple of anything *)
+  | TTupleOf TAny, _ when dynamic_now () && (match e.ty with TTupleOf t -> t <> TAny | _ -> false) -> expect_ty loc ~target (to_any loc e)
   | TTupleOf t, TupleLit xs ->
     (* (1, 2) where a tuple[int, ...] is expected *)
     mk (Pack (List.map (fun x -> (expect_ty loc ~target:t x, false)) xs)) target e.loc
@@ -1858,6 +1965,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | TTuple us -> (match e.e with
           | TupleLit xs -> List.length us = List.length xs && List.for_all2 (fun u (x : expr) -> equal_ty u x.ty || (u = TFloat && x.ty = TInt)) us xs
           | _ -> false)
+      | TTupleOf u -> (match e.ty with TTuple us -> List.for_all (equal_ty u) us | _ -> false)
       | _ -> false in
     match find 0 ts with
     | Some (k, m) ->
@@ -1915,6 +2023,7 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
   match (p, t) with
   | TVar n, _ when unknown n -> bind n t
   | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TMaybe p, TMaybe t | TIter p, TIter t | TJob p, TJob t | TType p, TType t) -> unify p t
+  | TIter p, TGen (t, _, _) -> unify p t   (* a generator is an iterator *)
   | TDict (p, q), TDict (t, u) -> unify p t; unify q u
   | TDictView (w, p, q), TDictView (w', t, u) when w = w' -> unify p t; unify q u
   | (TTuple ps, TTuple ts | TUnion ps, TUnion ts) when List.length ps = List.length ts -> List.iter2 unify ps ts

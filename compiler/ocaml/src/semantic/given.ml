@@ -317,6 +317,11 @@ let run (p : program) =
         (match n with Callgraph.F f -> enter_mod f.fmod | M me -> enter_mod me.mcls.cmod | _ -> ());
         let k = Callgraph.key_of n in
         let now = eval n in
+        (* (with what was found before: a lambda checked twice is two functions of one key) *)
+        let now = match Hashtbl.find_opt by_key k with
+          | Some was when Array.length was.uses = Array.length now.uses ->
+            { uses = Array.map2 both was.uses now.uses; seen = was.seen || now.seen; anys = was.anys || now.anys }
+          | _ -> now in
         if Hashtbl.find_opt by_key k <> Some now then (Hashtbl.replace by_key k now; again := true)) all
   done;
   if Sys.getenv_opt "SNAKEHEAD_GIVEN" <> None then

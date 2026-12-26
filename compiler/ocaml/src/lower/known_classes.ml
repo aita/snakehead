@@ -30,7 +30,9 @@ let rec below (c : cls) = List.concat_map (fun (d : cls) -> d :: below d) c.subc
 let own_field (c : cls) name = List.find_opt (fun (f : field) -> f.fname = name) c.fields
 let own_method (c : cls) name = List.find_opt (fun (me : meth) -> me.mname = name) c.methods
 let own_attr (c : cls) name = Hashtbl.mem attrs (c.cmod, c.cname, name) || List.exists (fun (x : const) -> x.kname = name) c.classvars
-let has (c : cls) name = own_field c name <> None || own_method c name <> None || own_attr c name
+(* (a standard module's private one that CPython's class has not is found by no name of the program's: Syntax.Own_member) *)
+let has (c : cls) name =
+  (own_field c name <> None || own_method c name <> None || own_attr c name) && not (!Syntax.Own_member.is_ours c.cmod c.cname name)
 
 (* The classes of the program that are the first of their line to have the name: what is asked is whether a value's class is one of
    them or below it. Those this module's C++ may name; None: more have it than are asked for *)
@@ -106,7 +108,7 @@ let call (o : C.expr) name (args : C.expr list) (general : C.expr) =
       | Some me when plain (List.length args) me && own_field c name = None && not (own_attr c name)
                      && List.for_all (fun (d : cls) -> match own_method d name with
                          | None -> not (has d name)
-                         | Some below -> me.mvirtual && plain (List.length args) below && below.msig.ret = me.msig.ret && own_field d name = None && not (own_attr d name)) (below c) ->
+                         | Some below -> me.mvirtual && plain (List.length args) below && equal_ty below.msig.ret me.msig.ret && own_field d name = None && not (own_attr d name)) (below c) ->
         boxed me.msig.ret (C.Call (C.Arrow (as_class c o, Semantic.Names.cpp name), args))
       | _ -> None)
 
@@ -123,7 +125,8 @@ let member (c : cls) (o : C.expr) (f : field) = C.Arrow (as_class c o, Semantic.
 let read (o : C.expr) name (general : C.expr) =
   choose ~plainly:false o name general (fun c ->
       Option.bind (field_of c name) (fun (f : field) ->
-          boxed ~field:true f.fty (member c o f)))
+          let at = member c o f in
+          boxed ~field:true f.fty (if Semantic.Field_ranges.is_machine c f then C.Call (C.Id "snakehead::Int", [ at ]) else at)))
 
 (* o.name = v, of a field that takes any value *)
 let store (o : C.expr) name (v : C.expr) (general : C.expr) =

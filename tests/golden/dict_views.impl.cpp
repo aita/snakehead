@@ -188,45 +188,34 @@ void main()
     std::pair<str, Int> item34_8;  SNK_KEEP(item34_8);
     // L34: for k, v in zip(ks, vs):
     //          print(k, v)
-    Iterator<std::pair<str, Int>>* generator_1 = py::zip_iter(py::iter_view(ks), py::iter_view(vs));
+    Iterator<std::pair<str, Int>>* generator_1 =
+            py::zip_iter(py::borrow(py::iter_view(ks)), py::borrow(py::iter_view(vs)));
             SNK_KEEP(generator_1); SNK_GC();
-    SNK_TRY {
-        while (generator_1->next(item34_8)) {  SNK_KEEP(item34_8); SNK_GC_POLL(34);
-            // L34: for k, v in zip(ks, vs):
-            std::pair<str, Int> values_3 = item34_8;
-            k = values_3.first;  SNK_KEEP(k);
-            v = values_3.second;  SNK_KEEP(v);
-            py::print(k, v);  SNK_CHECK(35);
-        }
-                SNK_KEEP(item34_8);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, item34_8); SNK_CHECK(34);
+    while (generator_1->next(item34_8)) {  SNK_KEEP(item34_8); SNK_GC_POLL(34);
+        // L34: for k, v in zip(ks, vs):
+        std::pair<str, Int> values_3 = item34_8;
+        k = values_3.first;  SNK_KEEP(k);
+        v = values_3.second;  SNK_KEEP(v);
+        py::print(k, v);  SNK_CHECK(35);
+    }
+            SNK_DROP(generator_1, item34_8); SNK_CHECK(34);
     // L36: print(list(reversed(ks)), list(map(len, ks)))
     list<str> comp_4;  SNK_KEEP(comp_4);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* generator_2 = py::reversed_view(ks);  SNK_KEEP(generator_2); SNK_GC();
-    SNK_TRY {
-        while (generator_2->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(36);
-            comp_4.append(elt);
-        }
-                SNK_KEEP(elt);
-    } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_2, elt); SNK_CHECK(36);
+    while (generator_2->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(36);
+        comp_4.append(elt);
+    }
+            SNK_DROP(generator_2, elt); SNK_CHECK(36);
     list<Int> comp_5;  SNK_KEEP(comp_5);
     Int elt_2;  SNK_KEEP(elt_2);
     fn<Int(str)> snk_u_19 = lambda_closure_0{};  SNK_KEEP(snk_u_19);
-    Iterator<Int>* generator_3 = py::map_iter(snk_u_19, py::iter_view(ks));
+    Iterator<Int>* generator_3 = py::map_iter(snk_u_19, py::borrow(py::iter_view(ks)));
             SNK_KEEP(generator_3); SNK_DROP(snk_u_19); SNK_GC();
-    SNK_TRY {
-        while (generator_3->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(36);
-            comp_5.append(elt_2);
-        }
-                SNK_KEEP(elt_2);
-    } SNK_FINALLY {
-        py::close_generator(generator_3);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(36);
+    while (generator_3->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(36);
+        comp_5.append(elt_2);
+    }
+            SNK_KEEP(elt_2); SNK_DROP(generator_3); SNK_CHECK(36);
     py::print(comp_4, comp_5);  SNK_DROP(comp_4, comp_5); SNK_CHECK_GC(36);
     dict<Int, double> nums = dict<Int, double>{{1, 0.5}, {2, 1.5}};  SNK_KEEP(nums);
     py::print(nums.keys_view(), nums.values_view(), nums.items_view(),
@@ -253,16 +242,12 @@ void main()
     list<str> comp_8;  SNK_KEEP(comp_8);
     str elt_5;  SNK_KEEP(elt_5);
     fn<bool(str)> snk_u_20 = lambda_closure_1{};  SNK_KEEP(snk_u_20);
-    Iterator<str>* generator_5 = py::filter_iter(snk_u_20, py::iter_view(ks));
+    Iterator<str>* generator_5 = py::filter_iter(snk_u_20, py::borrow(py::iter_view(ks)));
             SNK_KEEP(generator_5); SNK_DROP(snk_u_20); SNK_GC();
-    SNK_TRY {
-        while (generator_5->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(40);
-            comp_8.append(elt_5);
-        }
-                SNK_KEEP(elt_5);
-    } SNK_FINALLY {
-        py::close_generator(generator_5);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_5, elt_5); SNK_CHECK(40);
+    while (generator_5->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(40);
+        comp_8.append(elt_5);
+    }
+            SNK_DROP(generator_5, elt_5); SNK_CHECK(40);
     py::print(tmp_23, comp_6, comp_7, comp_8);  SNK_DROP(comp_6, comp_7, comp_8); SNK_CHECK_GC(40);
     SNK_TRY {
         for (str k_item_2 : ks) {  SNK_KEEP(k_item_2); SNK_GC();
@@ -278,20 +263,16 @@ void main()
         // L47: for k, v in zip(ks, vs):
         //          del d[k]
         Iterator<std::pair<str, Int>>* generator_6 =
-                py::zip_iter(py::iter_view(ks), py::iter_view(vs));
+                py::zip_iter(py::borrow(py::iter_view(ks)), py::borrow(py::iter_view(vs)));
                 SNK_KEEP(generator_6); SNK_GC();
-        SNK_TRY {
-            while (generator_6->next(item47_12)) {  SNK_KEEP(item47_12); SNK_GC_POLL(47);
-                // L47: for k, v in zip(ks, vs):
-                std::pair<str, Int> values_4 = item47_12;
-                k = values_4.first;  SNK_KEEP(k);
-                v = values_4.second;  SNK_KEEP(v);
-                d.erase(k);  SNK_CHECK(48);
-            }
-                    SNK_KEEP(item47_12);
-        } SNK_FINALLY {
-            py::close_generator(generator_6);  SNK_GC();
-        } SNK_END_GUARD  SNK_DROP(generator_6, item47_12); SNK_CHECK(47);
+        while (generator_6->next(item47_12)) {  SNK_KEEP(item47_12); SNK_GC_POLL(47);
+            // L47: for k, v in zip(ks, vs):
+            std::pair<str, Int> values_4 = item47_12;
+            k = values_4.first;  SNK_KEEP(k);
+            v = values_4.second;  SNK_KEEP(v);
+            d.erase(k);  SNK_CHECK(48);
+        }
+                SNK_DROP(generator_6, item47_12); SNK_CHECK(47);
     } SNK_EXCEPT(RuntimeError, err) {
         // L50: print("RuntimeError:", err, len(d))
         std::int64_t print_arg2 = py::len(d).value();
@@ -302,14 +283,10 @@ void main()
         //          d.pop(k)
         Iterator<str>* generator_7 = py::reversed_view(d.keys_view());
                 SNK_KEEP(generator_7); SNK_GC();
-        SNK_TRY {
-            while (generator_7->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(52);
-                d.pop(k);  SNK_CHECK(53);
-            }
-                    SNK_KEEP(k);
-        } SNK_FINALLY {
-            py::close_generator(generator_7);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(52);
+        while (generator_7->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(52);
+            d.pop(k);  SNK_CHECK(53);
+        }
+                SNK_KEEP(k); SNK_CHECK(52);
     } SNK_EXCEPT(RuntimeError, err) {
         // L55: print("RuntimeError:", err, len(d))
         std::int64_t print_arg2_2 = py::len(d).value();

@@ -2896,6 +2896,24 @@ let same_values = with_exprs (fun e -> match[@warning "-4"] e with
       F.IfExp (F.X (F.XOpaque (F.TBool, [ t ], rs, [ true ]), [ a ]), a, a)
     | e -> e)
 
+(* ... and an argument of a parameter that is an int, a bool or a str is an expression of its value that no object comes from
+   (the escape check, whose theorem knows no types, follows locals: the int of a `T | int` that holds a borrowed T, where a test
+   says that it is the int). The call was accepted, so its argument is of the parameter's type. *)
+let scalar_arguments (funcs : F.func list) =
+  let params = Array.of_list (List.map (fun (fn : F.func) -> Array.of_list fn.fparams) funcs) in
+  let param f i = if f < Array.length params && i < Array.length params.(f) then Some params.(f).(i) else None in
+  let value (t : F.ty option) (a : F.expr) = match[@warning "-4"] t, a with
+    | Some F.TInt, F.Local _ -> F.Arith (F.Add, a, F.Int Z.zero)
+    | Some F.TBool, F.Local _ -> F.Not (F.Not a)
+    | Some F.TStr, F.Local _ -> F.Concat (a, F.Str [])
+    | _ -> a in
+  with_exprs (fun e -> match[@warning "-4"] e with
+      | F.Call (F.Func f, args) -> F.Call (F.Func f, List.mapi (fun i a -> value (param f i) a) args)
+      | F.Call (F.Virt ((((_, f) :: _) as tbl), s), args) ->
+        let at i = let t = param f i in if List.for_all (fun (_, g) -> param g i = t) tbl then t else None in
+        F.Call (F.Virt (tbl, s), List.mapi (fun i a -> value (at i) a) args)
+      | e -> e)
+
 (* The same with opaque parts that keep none of their arguments, but for those of the translation's
    own (which raise nothing even in the worst case): a store into a module variable keeps its value *)
 let lending fn = with_exprs (fun e -> match[@warning "-4"] e with
@@ -3031,7 +3049,7 @@ let check (p : program) : (unit_ * verdict * effects) list =
     else (related 1 worst Range_bridge.place_proven, if same then related 2 trusted (fun _ -> true) else trusted) in
   let raises_worst, claims_worst = settle_raises claims raising_worst.fp.funcs in
   let raises_given, claims_given = settle_raises claims raising_given.fp.funcs in
-  let flowing (sl : sliced) = { sl with fp = { sl.fp with funcs = List.map same_values sl.fp.funcs } } in
+  let flowing (sl : sliced) = { sl with fp = { sl.fp with funcs = List.map (fun fn -> scalar_arguments sl.fp.funcs (same_values fn)) sl.fp.funcs } } in
   let worst_flow = flowing worst and trusted_flow = flowing trusted in
   let frames_worst, _, lent_worst = settle_frames frame borrowed makers worst_flow.fp.funcs in
   let frames_given, _, lent_given = settle_frames (frame_of trusted.fp) borrowed makers trusted_flow.fp.funcs in

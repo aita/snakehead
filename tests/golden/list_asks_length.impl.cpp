@@ -127,14 +127,10 @@ void snk_h_top()
                             py::len_result(_len_1);  SNK_CHECK(27);
                             Iterator<Int>* generator_1 = part_sized_iter;
                                     SNK_KEEP(generator_1); SNK_DROP(part_sized_iter);
-                            SNK_TRY {
-                                while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(27);
-                                    comp.append(elt);
-                                }
-                                        SNK_KEEP(elt);
-                            } SNK_FINALLY {
-                                py::close_generator(generator_1);
-                            } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(27);
+                            while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(27);
+                                comp.append(elt);
+                            }
+                                    SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(27);
                             py::print(comp);  SNK_DROP(comp); SNK_CHECK(27);
                         } else {
                             // L28: elif k == 1:
@@ -171,15 +167,11 @@ void snk_h_top()
                                 py::len_result(_len_2);  SNK_CHECK(29);
                                 Iterator<Int>* generator_2 = part_sized_iter_2;
                                         SNK_KEEP(generator_2); SNK_DROP(part_sized_iter_2);
-                                SNK_TRY {
-                                    while (generator_2->next(elt_2)) {
-                                                SNK_KEEP(elt_2); SNK_GC_POLL(29);
-                                        comp_2.append(elt_2);
-                                    }
-                                            SNK_KEEP(elt_2);
-                                } SNK_FINALLY {
-                                    py::close_generator(generator_2);
-                                } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(29);
+                                while (generator_2->next(elt_2)) {
+                                            SNK_KEEP(elt_2); SNK_GC_POLL(29);
+                                    comp_2.append(elt_2);
+                                }
+                                        SNK_KEEP(elt_2); SNK_DROP(generator_2); SNK_CHECK(29);
                                 comp_2.sort(false);
                                 py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK(29);
                             } else {
@@ -291,15 +283,12 @@ void snk_h_top()
                                             Iterator<Int>* generator_5 = part_sized_iter_3;
                                                     SNK_KEEP(generator_5);
                                                     SNK_DROP(part_sized_iter_3);
-                                            SNK_TRY {
-                                                while (generator_5->next(elt_5)) {
-                                                            SNK_KEEP(elt_5); SNK_GC_POLL(36);
-                                                    comp_5.append(elt_5);
-                                                }
-                                                        SNK_KEEP(elt_5);
-                                            } SNK_FINALLY {
-                                                py::close_generator(generator_5);
-                                            } SNK_END_GUARD  SNK_DROP(generator_5); SNK_CHECK(36);
+                                            while (generator_5->next(elt_5)) {
+                                                        SNK_KEEP(elt_5); SNK_GC_POLL(36);
+                                                comp_5.append(elt_5);
+                                            }
+                                                    SNK_KEEP(elt_5); SNK_DROP(generator_5);
+                                                    SNK_CHECK(36);
                                             ys_1.extend(comp_5);  SNK_DROP(comp_5, ys_1);
                                             // L37: print(ys)
                                             list<Int> ys_2 = list_asks_length::ys;
@@ -386,17 +375,12 @@ void snk_h_top()
                                                     Iterator<Int>* generator_7 = part_sized_iter_4;
                                                             SNK_KEEP(generator_7);
                                                             SNK_DROP(part_sized_iter_4);
-                                                    SNK_TRY {
-                                                        while (generator_7->next(elt_7)) {
-                                                                    SNK_KEEP(elt_7);
-                                                                    SNK_GC_POLL(42);
-                                                            comp_7.append(elt_7);
-                                                        }
-                                                                SNK_KEEP(elt_7);
-                                                    } SNK_FINALLY {
-                                                        py::close_generator(generator_7);
-                                                    } SNK_END_GUARD
-                                                            SNK_DROP(generator_7); SNK_CHECK(42);
+                                                    while (generator_7->next(elt_7)) {
+                                                                SNK_KEEP(elt_7); SNK_GC_POLL(42);
+                                                        comp_7.append(elt_7);
+                                                    }
+                                                            SNK_KEEP(elt_7); SNK_DROP(generator_7);
+                                                            SNK_CHECK(42);
                                                     py::print(comp_7 + list<Int>{5});
                                                             SNK_DROP(comp_7); SNK_CHECK(42);
                                                 } else {

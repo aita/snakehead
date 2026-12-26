@@ -1,0 +1,39 @@
+[../../stdlib/struct.py]
+_snapshot: noraise; may allocate: line 59 allocates a bytearray
+_read_uint: noraise; may allocate: line 63 makes an int that has no range (`def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_read_int: noraise; may allocate: line 67 makes an int that has no range (`def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_read_bool: noraise; noalloc
+_read_float: noraise; noalloc
+_read_bytes: noraise; may allocate: line 79 allocates a bytes
+_read_pascal: noraise; may allocate: line 83 allocates a bytes
+_native_long: noraise; may allocate: line 103 makes an int that has no range (`def _native_long() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_native_pointer: noraise; may allocate: line 107 makes an int that has no range (`def _native_pointer() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_exact: may raise error; noalloc
+_item_size: noraise; may allocate: line 232 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_groups: may raise TypeError, error, ZeroDivisionError; may allocate: line 240 allocates a list
+_text: may raise UnicodeEncodeError, error; may allocate: line 281 allocates a str
+calcsize: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError; may allocate: line 292 calls _text, which allocates a str (line 281)
+_items: may raise TypeError, error, ZeroDivisionError; may allocate: line 300 allocates a list
+_held: noraise; may allocate: line 435 allocates a bytearray
+unpack: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError; may allocate: line 440 calls _text, which allocates a str (line 281)
+$init: noraise; noalloc
+[dynamic_constant_branches.py]
+P.__init__: noraise; noalloc
+get: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 7 runs a dynamic operation, which may do anything
+text: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 11 runs a dynamic operation, which may do anything
+text2: may raise TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 15 runs a dynamic operation, which may do anything
+items: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 20 runs a dynamic operation, which may do anything
+order: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 24 allocates a str
+read: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, UnicodeEncodeError; may allocate: line 30 runs a dynamic operation, which may do anything
+bad: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, UnicodeEncodeError; may allocate: line 34 runs a dynamic operation, which may do anything
+$ov200_bad: may raise error; may allocate: line 34 makes an int that has no range (`struct.unpack(fmt, data)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+size: may raise IndexError, UnicodeEncodeError, error, TypeError, ZeroDivisionError; may allocate: line 38 allocates a str
+pick: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 43 runs a dynamic operation, which may do anything
+$ov200_pick: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 44 runs a dynamic operation, which may do anything
+$ov250_pick: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 44 runs a dynamic operation, which may do anything
+conv: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 50 runs a dynamic operation, which may do anything
+rd: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, UnicodeEncodeError; may allocate: line 54 runs a dynamic operation, which may do anything
+$ov200_rd: may raise error, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 55 calls conv, which runs a dynamic operation, which may do anything (line 50)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, UnicodeEncodeError; may allocate: line 9 allocates a P object (it escapes: passed to get, which keeps it at line 9)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error, UnicodeEncodeError; may allocate: line 0 calls $init, which allocates a P object (it escapes: passed to get, which keeps it at line 9) (line 9)
+lambda (line 9): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, error; may allocate: line 9 runs a dynamic operation, which may do anything

@@ -9,6 +9,7 @@
 // through the base), a setter that raises, setattr() with a constant name.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -51,7 +52,7 @@ void Thermostat::snk_h_set_celsius(double value)
                 py::box(py::format("below absolute zero: ", value))), 20);
     }
     this->_c = value;
-    this->writes += 1;
+    this->writes = py::counted(this->writes, 1, "Thermostat.writes");
 }
 
 // L25: def fahrenheit(self) -> float:
