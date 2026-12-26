@@ -50,3 +50,11 @@ for f, name in ((up, "up"), (down, "down")):
             print(name, f(n))
         except (MemoryError, OverflowError) as e:
             print(name, type(e).__name__, e)
+
+
+def long_steps(a, b):   # (a step past what a small int holds)
+    return (list(range(a, b, 4611686018427387904)), list(range(b, a, -4611686018427387904)), list(range(a, b, 9223372036854775807)),
+            list(range(b, a, -9223372036854775807)))
+
+
+print(long_steps(-2**63, 2**63), long_steps(0, 5))

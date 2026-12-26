@@ -1906,7 +1906,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         let rec above (k : cls) = has k || (match k.base with Some b -> above (generic_of b) | None -> false) in
         if not (above cls) then begin
           let fld = { fname = f; fty; fdefault = None; floc = cls.cloc; fopts = plain_fopts () } in
-          note_field cls.cmod fld;
+          (* (not as a hint: a value of another type stored into it is an error, and takes the declaration away) *)
           Class_consts.declared := fld :: !Class_consts.declared;
           cls.fields <- cls.fields @ [ fld ]
         end) (Late_fields.of_class ~find cls)

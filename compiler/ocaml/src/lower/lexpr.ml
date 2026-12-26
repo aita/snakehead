@@ -205,7 +205,9 @@ type ik =
    (Check.range_room: the bounds held, then the test) *)
 let listed_range (b : stmt list) (into : var) : stmt list option =
   let listed ~fails name a k z =
-    Semantic.Builtin_facts.(call_rt (runtime ~fails ~allocates:(Some "allocates a list") (CFunc name)) into.vty a.loc [ a; z; mk (Int k) TInt a.loc ]) in
+    (* (an int past 62 bits would be written as an Int) *)
+    let step = mk (Int k) (if Int64.abs k < 0x2000000000000000L && k <> Int64.min_int then TInt else TFixed I64) a.loc in
+    Semantic.Builtin_facts.(call_rt (runtime ~fails ~allocates:(Some "allocates a list") (CFunc name)) into.vty a.loc [ a; z; step ]) in
   let loop (made : stmt) (s : stmt) = match made.s, s.s with
     | Assign (c, { e = ListLit []; _ }), ForRange (v, a, z, k, [ { s = ExprStmt { e = Call (Builtin { bk = Append; _ }, [ { e = Local c'; _ }; { e = Local v'; _ } ], _); _ }; _ } ])
       when c == into && c' == c && v' == v && c.vty = TList TInt && v.vty = TInt && not (c.boxed || v.boxed) -> Some (a, z, k)
