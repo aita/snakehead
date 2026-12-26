@@ -2,7 +2,7 @@
 """CPython 3.14's own tests, one method at a time, through Snakehead.
 
     python tests/cpython_survey.py [-j N] [--engine vm,cpp] [--only test_int,test_str.StrTest.test_x]
-                                   [--shard I/N] [--json FILE]
+                                   [--group language] [--shard I/N] [--check | --update] [--json FILE]
     python tests/cpython_survey.py --markdown | --list REGEX [--json FILE]    (of a run's results)
     python tests/cpython_survey.py --show MODULE.CLASS.METHOD                 (its program)
 
@@ -43,6 +43,7 @@ import argparse
 import ast
 import collections
 import copy
+import datetime
 import doctest
 import hashlib
 import importlib
@@ -57,6 +58,7 @@ from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import ratchet
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -703,7 +705,7 @@ def units(only: list[str]) -> list[Unit]:
 # ---------------------------------------------------------------- running
 
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
-SHVM = ROOT / "build" / "vm" / "shvm"
+SHVM = ROOT / "build" / "vm-survey" / "shvm"  # (one that loads modules: some tests import while they run)
 Result = tuple[object, str, str]  # exit status, stdout, stderr
 
 
@@ -1055,7 +1057,7 @@ REASONS: list[tuple[str, str, str]] = [
 
 # An error at run time that says itself that Snakehead has not built what was asked. Any other one,
 # where CPython goes on or raises another, is a wrong result, whatever words are in its text.
-NOT_BUILT = re.compile(r"is not supported in dynamic code|not supported by Snakehead|does not run on the C\+\+ path|, which Snakehead passes")
+NOT_BUILT = re.compile(r"is not supported in dynamic code|not supported by Snakehead|does not run on the C\+\+ path|, which Snakehead passes|is not supported yet")
 
 
 def classify(x: dict[str, object]) -> tuple[str, str]:
@@ -1117,7 +1119,9 @@ def main() -> int:
     ap.add_argument("--engine", default="vm,cpp")
     ap.add_argument("--only", default="", help="modules, classes or methods, by the start of their dotted name")
     ap.add_argument("--group", choices=list(GROUPS), help="the files of one group")
-    ap.add_argument("--shard", default="1/1")
+    ap.add_argument("--shard", default="1/1", help="I/N, or night/N: the part of N that is today's")
+    ap.add_argument("--check", action="store_true", help="fail where a method gives other than tests/cpython_survey_ENGINE.status says")
+    ap.add_argument("--update", action="store_true", help="write what the methods give into those files")
     ap.add_argument("--json", type=Path, default=WORK / "results.json")
     ap.add_argument("--markdown", action="store_true", help="print the tables of the results --json names, and stop")
     ap.add_argument("--list", default="", help="print the reasons whose label or text matches this, of the results --json names")
@@ -1144,13 +1148,17 @@ def main() -> int:
             if u.id == args.show:
                 print(u.excluded or u.text(True))
         return 0
-    i, n = map(int, args.shard.split("/"))
+    night, _, of = args.shard.partition("/")
+    if night == "night":  # a part that changes from day to day, the whole in N days
+        night = str(datetime.date.today().toordinal() % int(of) + 1)
+    i, n = int(night), int(of)
     todo = todo[i - 1::n]
     built = SNAKEHEAD.stat().st_mtime
     if any(f.stat().st_mtime > built for f in (ROOT / "compiler").rglob("*.ml")):
         raise SystemExit(f"{SNAKEHEAD} is older than the compiler's sources: run dune build first")
     # (only what changed is compiled)
-    subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(SHVM.parent), "--loading"], check=True,
+                   stdout=subprocess.DEVNULL)
     engines = [Engine(x) for x in args.engine.split(",")]
     cpython = Engine("cpython")
     import queue
@@ -1170,12 +1178,26 @@ def main() -> int:
     t0 = time.time()
     with ThreadPoolExecutor(args.j) as ex:
         results = list(ex.map(one, todo))
+    args.json.parent.mkdir(parents=True, exist_ok=True)
     args.json.write_text(json.dumps(results, indent=0))
     print(f"{len(todo)} methods in {time.time() - t0:.0f} s -> {args.json}")
     for e in engines:
         print(e.name, dict(collections.Counter(
             r[e.name]["status"] if e.name in r else "excluded" for r in results)))  # type: ignore[index]
-    return 0
+    faults = 0
+    for e in engines if args.check or args.update else []:
+        got = {(str(r["module"]), str(r["id"]).split(".", 1)[1]):
+               str(r[e.name]["status"]) if e.name in r else None for r in results}  # type: ignore[index]
+        faults += ratchet.check(status_file(e.name), STATUS_HEADER, got, complete=not only and n == 1, update=args.update)
+    return 1 if faults else 0
+
+
+STATUS_HEADER = f"""What each test method of CPython {TAG[1:]} gives through Snakehead (tests/cpython_survey.py, which says
+what the words are; tests/ratchet.py the form). --check holds a run against this, --update writes it."""
+
+
+def status_file(engine: str) -> Path:
+    return ROOT / "tests" / f"cpython_survey_{engine}.status"
 
 
 if __name__ == "__main__":
