@@ -215,6 +215,13 @@ def others(snakehead: Path, tmp: Path) -> list[str]:
         r = run(snakehead, *argv, cwd=d)
         if r.returncode != 0:
             wrong.append(f"{' '.join(argv)}: exit {r.returncode}\n{r.stderr}")
+    # a package's directory: its __main__.py
+    (d / "pack").mkdir()
+    for words, want in (("int=32", "int=32                       "), ("int=33", "__main__.py:1:14: error: int takes")):
+        (d / "pack" / "__main__.py").write_text(f"# snakehead: {words}\nprint(1)\n", encoding="utf-8")
+        r = run(snakehead, "check", "--no-ast-compare", "--show-options", "pack", cwd=d)
+        if want not in r.stdout + r.stderr:
+            wrong.append(f"a package with {words}: {r.stdout}{r.stderr}")
     text = '"""Doc."""\n\n# snakehead: dynamic,pedantic\n# snakehead: gc=mini ,  kind=native, bytecode\nprint(1)\n'
     (d / "fmt.py").write_text(text, encoding="utf-8")
     run(snakehead, "fmt", "fmt.py", cwd=d)

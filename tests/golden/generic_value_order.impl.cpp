@@ -106,7 +106,7 @@ void main()
     V* p = py::init(py::make<V>(), 2);
     V* q = py::init(py::make<V>(), 1);
             SNK_ROOTS(a, b, c, p, q, (list<Int>) comp, (list<V*>) result_4, (V*) v, (V*) result_5,
-                    (fn<bool(Bad*, Bad*)>) d, (str) print_text1, (fn<bool(list<P*>, P*)>) h);
+                    (fn<bool(Bad*, Bad*)>) d, (fn<bool(list<P*>, P*)>) h);
     // L68: print(a(p, q), a(q, p), a(p, p))
     bool result_1 = a(p, q);  SNK_CHECK_GC(68);
     bool result_2 = a(q, p);  SNK_DROP(q); SNK_CHECK_GC(68);
@@ -131,10 +131,7 @@ void main()
         bool result_6 = d(py::make<Bad>(), py::make<Bad>());  SNK_CHECK_GC(72);
         py::print(result_6);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
-        // L74: print("caught", e)
-        py::print_with(" ", " ", "caught");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(74);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(74);
+        py::print("caught", py::text_of_exception(e));  SNK_CHECK_GC(74);
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
     fn<bool(list<P*>, P*)> h = generic_value_order::holds<P*>;  SNK_KEEP(h);
     // L76: print(h([P(1)], P(1)), h([P(1)], P(2)))

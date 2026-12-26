@@ -367,12 +367,20 @@ let parse_opts args =
 (* The options of the program in the comment at the top of its main file (docs/design/source-options.md): the command
    line's win. [uses]: whether the command has a use for an option about how it is built. *)
 let take_comment o ~uses file =
+  (* (a package's directory is its __main__.py; vm --module's may have none, and says nothing for a program) *)
+  let is_dir = Sys.file_exists file && Sys.is_directory file in
+  let file = if is_dir then Filename.concat file "__main__.py" else file in
+  let words = if is_dir && not (Sys.file_exists file) then [] else begin
+      Syntax.Diag.file := file;
+      let words = Syntax.Options.in_source (Syntax.Parse.read_file file) in
+      Syntax.Diag.file := ""; words
+    end in
   List.iter (fun (w : Syntax.Options.word) ->
       let about = Syntax.Options.subject w.option in
       if w.option.scope <> Of_module && not (List.exists (fun (g, _) -> Syntax.Options.subject g = about) o.given) then begin
         o.from_comment <- o.from_comment @ [ w ];
         if w.option.scope = Meaning || uses about then take ~comment:true o w.option w.value
-      end) (Syntax.Options.in_source (Syntax.Parse.read_file file))
+      end) words
 
 (* check --show-options: each option that is not the default, and where it is from *)
 let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
