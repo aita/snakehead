@@ -111,6 +111,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Generated C++ that reads like the program | built in part | [docs/design/readable-cpp.md](docs/design/readable-cpp.md) |
 | The tables of dict and set in the core | proposed | [docs/design/core-tables.md](docs/design/core-tables.md) |
 | The runtime's output without stdio | built | [docs/design/output.md](docs/design/output.md) |
+| Compiler options written in the source | decided, not built | [docs/design/source-options.md](docs/design/source-options.md) |
 | A C compiler that lowers to MIR | planned | [docs/design/c-compiler.md](docs/design/c-compiler.md) |
 | MIR ahead of the plan: a report | experiment | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
 | Self-hosting: what is ported, and what the pilot found | built in part | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
