@@ -103,16 +103,23 @@ str Box::str_()
 void show(Int k)
 {
     SNK_DEF("show", 33, void);
-    SNK_ROOTS(k, (py::stack<Bad>) bad_obj, (py::stack<Box>) box_obj, (str) tmp_1, (str) _format_1,
-            (str) value_1, (str) _str_1, (dict<Odd*, Int>) tmp_3, (Int) item_1, (Int) tmp_6,
-            (Int) tmp_7, (str) tmp_8, (str) tmp_11);
+    SNK_ROOTS(k, (py::stack<Bad>) bad_obj, (py::stack<Box>) box_obj, (list<Bad*>) held36,
+            (dict<Int, Bad*>) held38, (str) tmp_1, (str) _format_1, (str) value_1, (str) _str_1,
+            (dict<Odd*, Int>) tmp_3, (Int) item_1, (Int) tmp_6, (Int) tmp_7, (str) tmp_8,
+            (str) tmp_11);
 
     py::stack<Bad> bad_obj;  SNK_KEEP(bad_obj);
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     if (k == 0) {
-        py::print("x", list<Bad*>{py::make<Bad>()}, 2);  SNK_CHECK_GC(36);
+        // L36: print("x", [Bad()], 2)
+        list<Bad*> held36{py::make<Bad>()};  SNK_KEEP(held36);
+        py::print_with(" ", " ", "x");  SNK_GC();
+        py::print_with(" ", "\n", held36, 2);  SNK_DROP(held36); SNK_CHECK_GC(36);
     } else if (k == 1) {
-        py::print("x", dict<Int, Bad*>{{1, py::make<Bad>()}});  SNK_CHECK_GC(38);
+        // L38: print("x", {1: Bad()})
+        dict<Int, Bad*> held38 = dict<Int, Bad*>{{1, py::make<Bad>()}};  SNK_KEEP(held38);
+        py::print_with(" ", " ", "x");  SNK_GC();
+        py::print_with(" ", "\n", held38);  SNK_DROP(held38); SNK_CHECK_GC(38);
     } else if (k == 2) {
         // L40: print(str((1, Bad())))
         str tmp_1 = str(py::repr_text(std::pair<Int, Bad*>{1, py::make<Bad>()}));
@@ -191,7 +198,7 @@ void show(Int k)
 // L71: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 71, void);
+    SNK_DEF("main", 71, void);  SNK_ROOTS((str) print_arg1);
 
     for (std::int64_t k = 0; k < 19; ) {  SNK_GC_POLL(72);
         const std::int64_t k_end_1 = py::range_block_end(k, 19, 1);
@@ -201,10 +208,9 @@ void main()
             } SNK_EXCEPT(Exception, e) {
                 py::print();
                 // L77: print(k, type(e).__name__, e)
-                str print_arg1 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", k, print_arg1);  SNK_CHECK(77);
-                str print_text2 = py::exception_str(e);  SNK_CHECK(77);
-                py::print(print_text2);  SNK_CHECK(77);
+                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+                py::print(k, print_arg1, py::text_of_exception(e));
+                        SNK_DROP(print_arg1); SNK_CHECK(77);
             } SNK_END_TRY
         }
     }

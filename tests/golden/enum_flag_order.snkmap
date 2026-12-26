@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file enum_flag_order.cppm enum_flag_order.py
+file enum_flag_order.impl.cpp enum_flag_order.py
+27 35 def down() -> None:
+31 36 v = Down.X | Down.R
+35 37 print(v, repr(v), v.name, f"{v}", v.value)
+39 38 print(Down(7), repr(Down(7)), Down(3), Down(5), Down(6), Down.RW, Down(0), repr(Down.R & Down.W))
+72 39 print(~Down.R, repr(~Down.X), Down.RW ^ Down.R, Down.RW | Down.X, len(Down), Down.R in v, Down.W in v)
+78 40 for m in Down(7):
+86 41 print(m, m.name, m.value)
+90 42 for m in Down:
+94 43 print(m)
+f 28 97 35 down
+100 46 def mixed() -> None:
+107 47 v = Mixed(15)
+114 48 print(v, repr(v), v.name, Mixed(3), Mixed(12), Mixed.AA, ~Mixed.D, len(Mixed))
+129 49 for m in v:
+132 50 print(m)
+f 101 135 46 mixed
+138 53 def up() -> None:
+142 54 v = Up.C | Up.A
+144 55 print(v, repr(v), Up(7), ~Up.B, len(Up))
+153 56 for m in Up(7):
+160 57 print(m)
+f 139 163 53 up
+166 60 def bits() -> None:
+170 61 v = Bits.MID | Bits.HIGH
+174 62 print(repr(v), int(v), v.name)
+178 63 print(repr(Bits(1 | 16 | 8)), repr(Bits(64 | 4 | 16)), repr(Bits(8)), repr(~Bits.LOW), repr(Bits.LOW | 2), Bits(21))
+213 64 for m in Bits(1 | 4 | 16 | 32):
+222 65 print(repr(m))
+f 167 225 60 bits
+228 68 def main() -> None:
+232 69 down()
+233 70 mixed()
+234 71 up()
+235 72 bits()
+f 229 236 68 main
+239 75 main()
+f 240 244 1 <module>

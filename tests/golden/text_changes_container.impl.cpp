@@ -179,10 +179,10 @@ str attempt(Int k)
 
     list<Item*> xs = text_changes_container::W->xs;
             SNK_ROOTS(k, xs, (str) tmp_1, (str) value_1, (str) tmp_2, (str) tmp_3, (str) tmp_4,
-                    (list<Int>) comp, (list<Item*>) tmp_5, (Item*) x, (str) tmp_6, (Item*) tmp_7,
-                    (str) tmp_8, (list<Int>) comp_2, (Int) y, (fn<Int(Item*)>) snk_u,
-                    (Iterator<Int>*) tmp_9, (Iterator<Int>*) generator_1, (str) tmp_10,
-                    (list<Int>) comp_3, (Item*) x_2, (fn<bool(Item*)>) snk_u_1,
+                    (dict<Int, Item*>) held66, (list<Int>) comp, (list<Item*>) tmp_5, (Item*) x,
+                    (str) tmp_6, (Item*) tmp_7, (str) tmp_8, (list<Int>) comp_2, (Int) y,
+                    (fn<Int(Item*)>) snk_u, (Iterator<Int>*) tmp_9, (Iterator<Int>*) generator_1,
+                    (str) tmp_10, (list<Int>) comp_3, (Item*) x_2, (fn<bool(Item*)>) snk_u_1,
                     (Iterator<Item*>*) tmp_11, (Iterator<Item*>*) generator_2, (str) tmp_12,
                     (list<str>) comp_4, (Item*) x_3, (dict<Int, Int>) comp_5, (Item*) x_4,
                     (str) tmp_13, (Item*) x_5, (str) tmp_14, (str) tmp_15, (str) tmp_16,
@@ -223,8 +223,10 @@ str attempt(Int k)
     }
     if (k == 5) {
         // L66: print(xs, W.d, xs)
-        dict<Int, Item*> held66 = text_changes_container::W->d;
-        py::print(xs, held66, xs);  SNK_CHECK_GC(66);
+        dict<Int, Item*> held66 = text_changes_container::W->d;  SNK_KEEP(held66);
+        py::print_with(" ", " ", xs);  SNK_CHECK_GC(66);
+        py::print_with(" ", " ", held66);  SNK_DROP(held66); SNK_CHECK_GC(66);
+        py::print_with(" ", "\n", xs);  SNK_CHECK_GC(66);
         return "printed";
     }
     if (k == 6) {

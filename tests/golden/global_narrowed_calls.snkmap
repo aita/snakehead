@@ -77,7 +77,7 @@ f 171 185 89 a7
 205 101 try:
 207 102 print(f())
 l 206 210
-212 104 print("AE", e)
-l 211 215
-f 189 218 1 <module>
-222 15 cur: N | None = None
+211 104 print("AE", e)
+l 211 212
+f 189 215 1 <module>
+219 15 cur: N | None = None

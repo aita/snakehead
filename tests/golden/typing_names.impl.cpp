@@ -222,9 +222,8 @@ void main()
     SNK_DEF("main", 69, void);
     SNK_ROOTS((py::stack<Parser>) parser_obj, (py::stack<Parser>) parser_obj_1,
             (py::stack<Row>) row_obj, (Int) positive_1, (Int) number_1,
-            (py::shadow::ErasedWide) held, (Optional<Int>) x, (str) print_text1_2,
-            (list<str>) old_1, (list<Int>) comp, (Int) elt, (typing_names::numbers*) numbers_1,
-            (Row*) row);
+            (py::shadow::ErasedWide) held, (Optional<Int>) x, (list<str>) old_1, (list<Int>) comp,
+            (Int) elt, (typing_names::numbers*) numbers_1, (Row*) row);
 
     py::stack<Parser> parser_obj;  SNK_KEEP(parser_obj);
     py::stack<Parser> parser_obj_1;  SNK_KEEP(parser_obj_1);
@@ -244,20 +243,14 @@ void main()
                 Int positive_2 = typing_names::positive(x);  SNK_CHECK(73);
                 py::print(positive_2);  SNK_CHECK(73);
             } SNK_EXCEPT(ValueError, e) {
-                // L75: print("ValueError", e)
-                py::print_with(" ", " ", "ValueError");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(75);
-                py::print(print_text1);  SNK_CHECK(75);
+                py::print("ValueError", py::text_of_exception(e));  SNK_CHECK(75);
             } SNK_END_TRY
         }
     }
     SNK_TRY {
         py::init(parser_obj_1.make(), "x")->number();  SNK_CHECK_GC(77);
     } SNK_EXCEPT(py::SyntaxError, e) {
-        // L79: print("SyntaxError", e)
-        py::print_with(" ", " ", "SyntaxError");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(79);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(79);
+        py::print("SyntaxError", py::text_of_exception(e));  SNK_CHECK_GC(79);
     } SNK_END_TRY
     // L80: print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
     list<str> old_1 = typing_names::old(list<Int>{1}, dict<str, Int>{{"a", 2}}, tuple_of<Int>{1, 2},

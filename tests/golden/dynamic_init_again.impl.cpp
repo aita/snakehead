@@ -42,8 +42,8 @@ void main()
     static constinit const py::dyn::Site site_init_2{"__init__"};
     Any o = py::dyn::unbound();  SNK_CHECK(15);
             SNK_ROOTS(o, (py::shadow::ErasedWide) held, (const py::Descriptor*) c, (A*) tcall_value,
-                    (const py::Descriptor*) tcall_type, (Any) tmp_1, (Any) tmp_2, (Any) f,
-                    (Any) tmp_4);
+                    (const py::Descriptor*) tcall_type, (Any) held19, (Any) held19_2,
+                    (Any) held19_3, (Any) f, (Any) held22, (Any) held22_2);
     {
         auto&& held = list<const py::Descriptor*>{&A::descriptor, &B::descriptor};  SNK_KEEP(held);
         for (const py::Descriptor* c : held) {  SNK_KEEP(c); SNK_GC_POLL(15);
@@ -70,22 +70,25 @@ void main()
             py::dyn::run(py::dyn::Op(36), "__init__/y", {o, py::box(Int(7)), py::box(Int(8))});
                     SNK_DROP(tcall_type, tcall_value); SNK_CHECK(18);
             // L19: print(o.x, o.y, o.z)
-            Any tmp_1 = py::dyn::getattr(site_x_1, o);  SNK_KEEP(tmp_1); SNK_CHECK(19);
-            Any tmp_2 = py::dyn::getattr(site_y_1, o);  SNK_KEEP(tmp_2); SNK_CHECK(19);
-            Any tmp_3 = py::dyn::getattr(site_z_2, o);  SNK_CHECK(19);
-            py::print(tmp_1, tmp_2, tmp_3);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(19);
+            Any held19 = py::dyn::getattr(site_x_1, o);  SNK_KEEP(held19); SNK_CHECK(19);
+            Any held19_2 = py::dyn::getattr(site_y_1, o);  SNK_KEEP(held19_2); SNK_CHECK(19);
+            Any held19_3 = py::dyn::getattr(site_z_2, o);  SNK_KEEP(held19_3); SNK_CHECK(19);
+            py::print_with(" ", " ", held19);  SNK_DROP(held19); SNK_CHECK(19);
+            py::print_with(" ", " ", held19_2);  SNK_DROP(held19_2); SNK_CHECK(19);
+            py::print_with(" ", "\n", held19_3);  SNK_DROP(held19_3); SNK_CHECK(19);
             Any f = py::dyn::getattr(site_init_1, o);  SNK_KEEP(f); SNK_CHECK(20);
             py::dyn::call(f, {py::box(Int(3))});  SNK_DROP(f); SNK_CHECK(21);
             // L22: print(o.x, o.y)
-            Any tmp_4 = py::dyn::getattr(site_x_2, o);  SNK_KEEP(tmp_4); SNK_CHECK(22);
-            Any tmp_5 = py::dyn::getattr(site_y_2, o);  SNK_CHECK(22);
-            py::print(tmp_4, tmp_5);  SNK_DROP(tmp_4); SNK_CHECK(22);
+            Any held22 = py::dyn::getattr(site_x_2, o);  SNK_KEEP(held22); SNK_CHECK(22);
+            Any held22_2 = py::dyn::getattr(site_y_2, o);  SNK_KEEP(held22_2); SNK_CHECK(22);
+            py::print_with(" ", " ", held22);  SNK_DROP(held22); SNK_CHECK(22);
+            py::print_with(" ", "\n", held22_2);  SNK_DROP(held22_2); SNK_CHECK(22);
             SNK_TRY {
                 py::dyn::callmethod(site_init_2, o, {});  SNK_CHECK(24);
             } SNK_EXCEPT(TypeError, e) {
                 // L26: print(e)
-                str tmp_6 = py::exception_str(e);  SNK_CHECK(26);
-                py::print(tmp_6);  SNK_CHECK(26);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(26);
+                py::print(tmp_1);  SNK_CHECK(26);
             } SNK_END_TRY
         }
     }

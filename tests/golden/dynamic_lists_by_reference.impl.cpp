@@ -198,10 +198,10 @@ void main()
 {
     SNK_DEF("main", 50, void);
     SNK_ROOTS((py::stack<snk_h_type_T>) t_obj, (Any) r, (snk_h_type_T*) t, (list<Int>) xs,
-            (Any) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Int) tmp_8,
-            (Any) tmp_9, (C*) c, (list<C*>) snk_u, (C*) item_1, (Any) tmp_10, (Any) tmp_11,
-            (fn<void(list<Int>)>) srt, (fn<Int(list<Int>)>) walk, (Int) result_1,
-            (fn<Any(Any)>) back, (Any) tmp_12, (Any) result_2, (fn<void(list<Int>)>) clear);
+            (Any) tmp_1, (Any) held54, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+            (Int) tmp_6, (Any) tmp_7, (C*) c, (list<C*>) snk_u, (C*) item_1, (Any) tmp_8,
+            (Any) tmp_9, (fn<void(list<Int>)>) srt, (fn<Int(list<Int>)>) walk, (Int) result_1,
+            (fn<Any(Any)>) back, (Any) tmp_10, (Any) result_2, (fn<void(list<Int>)>) clear);
 
     py::stack<snk_h_type_T> t_obj;  SNK_KEEP(t_obj);
     Any r = py::dyn::unbound();  SNK_KEEP(r); SNK_CHECK(51);
@@ -211,20 +211,25 @@ void main()
     Any tmp_1 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
     r = dynamic_lists_by_reference::grow(tmp_1, py::box(Int(7)));  SNK_KEEP(r); SNK_CHECK_GC(53);
     // L54: print(xs, r, r is xs, id(r) == id(xs))
+    Any held54 = r;  SNK_KEEP(held54);
+    // L54: print(xs, r, r is xs, id(r) == id(xs))
     Any tmp_2 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(54);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {r, tmp_2}));  SNK_CHECK_GC(54);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "id", {r});  SNK_KEEP(tmp_4); SNK_CHECK_GC(54);
-    Any tmp_5 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "id", {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK_GC(54);
-    bool tmp_7 = py::dyn::eq(tmp_4, tmp_6);  SNK_CHECK(54);
-    py::print(xs, r, tmp_3, tmp_7);  SNK_CHECK_GC(54);
+    bool held54_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {r, tmp_2}));
+            SNK_CHECK_GC(54);
+    // L54: print(xs, r, r is xs, id(r) == id(xs))
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "id", {r});  SNK_KEEP(tmp_3); SNK_CHECK_GC(54);
+    Any tmp_4 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_4); SNK_CHECK_GC(54);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "id", {tmp_4});  SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
+    bool held54_3 = py::dyn::eq(tmp_3, tmp_5);  SNK_CHECK(54);
+    py::print_with(" ", " ", xs);  SNK_CHECK_GC(54);
+    py::print_with(" ", "\n", held54, held54_2, held54_3);  SNK_CHECK_GC(54);
     xs.append(8);
     // L56: print(r, len(r))
-    Int tmp_8 = py::dyn::len(r);  SNK_KEEP(tmp_8); SNK_CHECK(56);
-    py::print(r, tmp_8);  SNK_CHECK_GC(56);
+    Int tmp_6 = py::dyn::len(r);  SNK_KEEP(tmp_6); SNK_CHECK(56);
+    py::print(r, tmp_6);  SNK_CHECK_GC(56);
     // L57: grow(t.xs, 9)
-    Any tmp_9 = py::dyn::box_list(t->xs, "list[int]");  SNK_KEEP(tmp_9); SNK_CHECK_GC(57);
-    dynamic_lists_by_reference::grow(tmp_9, py::box(Int(9)));  SNK_CHECK_GC(57);
+    Any tmp_7 = py::dyn::box_list(t->xs, "list[int]");  SNK_KEEP(tmp_7); SNK_CHECK_GC(57);
+    dynamic_lists_by_reference::grow(tmp_7, py::box(Int(9)));  SNK_CHECK_GC(57);
     py::print(t->xs);  SNK_CHECK_GC(58);
     dynamic_lists_by_reference::all_ways<Int>(t->xs, 5);  SNK_CHECK(59);
     py::print(t->xs);  SNK_CHECK_GC(60);
@@ -238,13 +243,13 @@ void main()
     SNK_REQUIRE(t->cs.item(0, item_1), 65);  SNK_KEEP(item_1);
     py::print(snk_u, py::same_object(item_1, c));  SNK_CHECK_GC(65);
     // L66: grow(t.os, None)
-    Any tmp_10 = py::dyn::box_list<true>(t->os, "list[C | None]");
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(66);
-    dynamic_lists_by_reference::grow(tmp_10, Any());  SNK_CHECK_GC(66);
+    Any tmp_8 = py::dyn::box_list<true>(t->os, "list[C | None]");
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(66);
+    dynamic_lists_by_reference::grow(tmp_8, Any());  SNK_CHECK_GC(66);
     // L67: grow(t.os, c)
-    Any tmp_11 = py::dyn::box_list<true>(t->os, "list[C | None]");
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(67);
-    dynamic_lists_by_reference::grow(tmp_11, py::box(c));  SNK_CHECK_GC(67);
+    Any tmp_9 = py::dyn::box_list<true>(t->os, "list[C | None]");
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(67);
+    dynamic_lists_by_reference::grow(tmp_9, py::box(c));  SNK_CHECK_GC(67);
     py::print(t->os);  SNK_CHECK_GC(68);
 
     fn<void(list<Int>)> srt = srt_closure_1{};  SNK_KEEP(srt);
@@ -261,10 +266,10 @@ void main()
     fn<Any(Any)> back = back_closure_3{};  SNK_KEEP(back);
 
     // L101: print(back(xs))
-    Any tmp_12 = py::dyn::box_list(xs, "list[int]");
-            SNK_KEEP(tmp_12); SNK_DROP(c, item_1, r, snk_u, srt, t, tmp_1, tmp_10);
-            SNK_DROP(tmp_11, tmp_2, tmp_4, tmp_5, tmp_6, tmp_9, walk); SNK_CHECK_GC(101);
-    Any result_2 = back(tmp_12);  SNK_KEEP(result_2); SNK_DROP(back, tmp_12); SNK_CHECK_GC(101);
+    Any tmp_10 = py::dyn::box_list(xs, "list[int]");
+            SNK_KEEP(tmp_10); SNK_DROP(c, item_1, r, held54, snk_u, srt, t, tmp_1);
+            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_7, tmp_8, tmp_9, walk); SNK_CHECK_GC(101);
+    Any result_2 = back(tmp_10);  SNK_KEEP(result_2); SNK_DROP(back, tmp_10); SNK_CHECK_GC(101);
     py::print(result_2);  SNK_DROP(result_2); SNK_CHECK_GC(101);
 
     fn<void(list<Int>)> clear = clear_closure_4{};  SNK_KEEP(clear);
@@ -342,7 +347,7 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-            SNK_ROOTS((Any) pairs_1, (Any) ints_1, (Q*) q_1);
+            SNK_ROOTS((Any) pairs_1, (Any) ints_1, (Q*) q_1, (Any) held138_2, (Any) held138_3);
     dynamic_lists_by_reference::p = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_lists_by_reference::n = py::stored_global<Any>(Any());  SNK_GC();
 
@@ -368,8 +373,13 @@ void snk_h_top()
     dynamic_lists_by_reference::q->add(py::box(Int(7)));  SNK_CHECK_GC(136);
     py::dyn::setitem(dynamic_lists_by_reference::q->items, py::box(Int(0)), Any());
             SNK_CHECK_GC(137);
-    py::print(dynamic_lists_by_reference::p, dynamic_lists_by_reference::n,
-            dynamic_lists_by_reference::q->items);  SNK_CHECK_GC(138);
+    // L138: print(p, n, q.items)
+    Any held138 = dynamic_lists_by_reference::p;
+    Any held138_2 = dynamic_lists_by_reference::n;  SNK_KEEP(held138_2);
+    Any held138_3 = dynamic_lists_by_reference::q->items;  SNK_KEEP(held138_3);
+    py::print_with(" ", " ", held138);  SNK_CHECK_GC(138);
+    py::print_with(" ", " ", held138_2);  SNK_DROP(held138_2); SNK_CHECK_GC(138);
+    py::print_with(" ", "\n", held138_3);  SNK_DROP(held138_3); SNK_CHECK_GC(138);
 }
 
 // The module's initialisation (dynamic_lists_by_reference.py's top): it runs once, at the first

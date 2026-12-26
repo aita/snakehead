@@ -54,24 +54,24 @@ f 135 150 50 held
 f 154 241 63 triangle
 244 71 def huge(x: int) -> None:
 248 72 a = x & M63
-250 73 try:
-252 74 print(float(a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a))
-l 251 256
-258 76 print("OverflowError", e)
-l 257 261
-f 245 262 71 huge
-265 79 def main() -> None:
-271 80 values = [0, 1, 2, 3, 97, (1 << 31) - 1, 1 << 31, (1 << 32) + 1, 3037000499, 3037000500, 1 << 40, (1 << 61) + 3,
-282 82 for x in values:
-283 83 for y in values:
-284 84 one(x, y)
-285 85 several(x, y)
-286 86 small(x, y)
-288 87 back(x)
-289 88 constants(x)
-291 89 print(held(x, Box(x)))
-293 90 huge(x)
-297 91 print(triangle([1.0] * 40))
-f 266 299 79 main
-302 94 main()
-f 303 307 1 <module>
+249 73 try:
+251 74 print(float(a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a))
+l 250 255
+256 76 print("OverflowError", e)
+l 256 257
+f 245 258 71 huge
+261 79 def main() -> None:
+267 80 values = [0, 1, 2, 3, 97, (1 << 31) - 1, 1 << 31, (1 << 32) + 1, 3037000499, 3037000500, 1 << 40, (1 << 61) + 3,
+278 82 for x in values:
+279 83 for y in values:
+280 84 one(x, y)
+281 85 several(x, y)
+282 86 small(x, y)
+284 87 back(x)
+285 88 constants(x)
+287 89 print(held(x, Box(x)))
+289 90 huge(x)
+293 91 print(triangle([1.0] * 40))
+f 262 295 79 main
+298 94 main()
+f 299 303 1 <module>

@@ -33,7 +33,7 @@ f 65 70 22 out
 197 38 print(a, b, file=sys.stdout)
 210 40 print(f"{a}{b}", b)
 l 107 225
-227 42 print("|", e)
-l 226 230
-f 74 235 1 <module>
-239 27 for args in [(1, 2), (1, 0), (0, 1)]:
+226 42 print("|", e)
+l 226 227
+f 74 232 1 <module>
+236 27 for args in [(1, 2), (1, 0), (0, 1)]:

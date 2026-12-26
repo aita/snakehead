@@ -36,6 +36,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `frames`, what SPEC.md 8.1 item 4 allows. Its keys and values are checked when compiling, where the twin raises ValueError or
   TypeError at the call (stdlib.md, "The log library").
 
+- After `gc.disable()`, a program with the mini collector (a board, `--gc mini`) is still collected when its memory is all taken, rather than end. CPython goes on
+  freeing by its reference counts and makes no such collection.
+
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (at `gc.collect()`; between the calls of a host) or at a stand-alone program's end, where CPython
@@ -237,6 +240,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A dataclass held by value (a frozen one, and one that `snakehead check --values` names) is the same as another whose fields
   have the same bits: of `K(x: float)`, `K(n) == K(n)` is True of a nan `n` in C++, where CPython, and the register VM, have two objects and False.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
+- `g.throw(cls)` in dynamic code where `cls` is a variable that holds a class, and `e.__notes__.append(...)` in dynamic code on the register VM, are a
+  `TypeError` that says so: write `g.throw(ValueError)` or `g.throw(cls())`, and `e.add_note(...)`.
 - `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` (`send() to this
   generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
@@ -283,6 +288,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   it is given.
 - `xs.sort()` whose elements' `__lt__` raises leaves the list as it was; CPython leaves it partly sorted.
 - `set(d)` of a dict calls each key's `__hash__` again; CPython takes the hashes that the dict keeps.
+- A loop over a dict that the loop's body changes: where CPython rebuilds or sizes the dict's table otherwise, it may
+  end or raise `RuntimeError` ("dictionary keys changed during iteration") where Snakehead does the other. A dict of
+  str keys that is given a key of another type in the loop is rebuilt in CPython and the loop ends; here it raises. A
+  display with many repeated keys has a larger table in CPython than in compiled C++, which ends a loop where CPython
+  raises (the register VM raises).
+- In dynamic code the `keys()`, `values()` and `items()` of an `OrderedDict` are a dict's views: they print as
+  `dict_keys(...)`, where CPython's print as `odict_keys(...)`.
 - `a, b, *c = it` of an object whose `__next__` is its own calls its `__iter__` once; CPython calls it again for the rest.
 - `__radd__ = __add__` in a class body: a traceback names the method `__radd__` where CPython's says
   `__add__`, the function's own name.
@@ -505,6 +517,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `Ex(code=1)`. One with a `__repr__` of its own is shown by it.
 - An exception class's own `__format__`, and a generic exception class's own `__str__` or
   `__repr__`, are refused.
+- `pow` as a value outside dynamic code (`f = pow`, `map(pow, a, b)`) is an error, "unknown name pow": write a lambda.
 - Standard modules beyond the supported part, each with what it waits on: the table of
   [stdlib.md](stdlib.md#what-names-and-where-it-stands). Beside what it lists, in typed
   code: `accumulate()` with a function of two types. A traceback through an order that `total_ordering` makes has the

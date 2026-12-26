@@ -286,6 +286,8 @@ a host with a build of its own that includes a generated header needs the option
 
   A release build that breaks one of the left column goes on, and what it does then is undefined.
   So test a host in the dev profile, or with `--debug-checks`, before it is shipped.
+- `SNAKEHEAD_GC_PACE=1` in a built program's environment: the collector works more often, for less memory (up to a third less
+  where much is kept, and up to a quarter more time; docs/memory.md, "When a mark starts").
 - `--gc mini` builds with the mini collector, the microcontroller's, instead of the incremental one, which is the
   default (`-DSNAKEHEAD_GC_MINI`; `--gc incremental` or `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md). With `--kind=bytecode` (in `run`) and `--kind=bundle` it is

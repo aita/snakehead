@@ -471,10 +471,7 @@ tuple_of<Any> unpack_from(std::variant<bytes, str> format, std::variant<bytearra
     Int size = std::get<1>(_groups_1);  SNK_KEEP(size);
     Int at = struct_::_index(offset);  SNK_KEEP(at); SNK_CHECK(441);
     if (!((-std::int64_t{9223372036854775807} - 1) <= at &&
-            at <
-            (
-            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }()))) {
+            at <= std::int64_t{9223372036854775807})) {
         // L443: raise OverflowError("Python int too large to convert to C ssize_t")
         SNK_RAISE(py::exception_with<OverflowError>(
                 py::box(str("Python int too large to convert to C ssize_t"))), 443);

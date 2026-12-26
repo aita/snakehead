@@ -259,7 +259,7 @@ template <Named_protocol Named_n> void rename(Named_n n, str to)
 {
     SNK_DEF("rename", 61, void);
 
-    py::proto_set(Named_name_(n)) = py::stored<str>(n, to);
+    py::proto_set(Named_name_(n)) = py::stored<str>(&py::proto_set(Named_name_(n)), to);
 }
 
 // L65: def both(x: Labelled) -> str:

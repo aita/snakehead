@@ -26,24 +26,21 @@ constexpr const char* snk_file_ = "format_digits_limit.py";
 // L6: def show(v: float, spec: str) -> None:
 void show(double v, str spec)
 {
-    SNK_DEF("show", 6, void);  SNK_ROOTS(spec, (str) tmp_1, (str) print_text1);
+    SNK_DEF("show", 6, void);  SNK_ROOTS(spec, (str) tmp_1);
 
     SNK_TRY {
         // L8: print(f"{v:{spec}}")
         str tmp_1 = py::format_float(v, py::format(spec));  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
         py::print(py::format(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK_GC(8);
     } SNK_EXCEPT(ValueError, e) {
-        // L10: print("ValueError", e)
-        py::print_with(" ", " ", "ValueError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(10);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(10);
+        py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(10);
     } SNK_END_TRY
 }
 
 // L13: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 13, void);  SNK_ROOTS((str) print_text1);
+    SNK_DEF("main", 13, void);
 
     format_digits_limit::show(1.5, "8.2f");  SNK_CHECK_GC(14);
     format_digits_limit::show(1.5, "9999999999999999999");  SNK_CHECK(15);
@@ -52,10 +49,7 @@ void main()
     SNK_TRY {
         py::print(py::format(py::format_float(2.5, ".9000000000000000000f")));  SNK_CHECK_GC(19);
     } SNK_EXCEPT(ValueError, e) {
-        // L21: print("ValueError", e)
-        py::print_with(" ", " ", "ValueError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(21);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(21);
+        py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(21);
     } SNK_END_TRY
 }
 

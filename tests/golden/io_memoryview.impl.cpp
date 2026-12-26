@@ -434,7 +434,8 @@ void in_memory(bytearray a)
             (::snk::snakehead_memoryview::memoryview*) v, (::snk::io::BytesIO*) b,
             (::snk::snakehead_memoryview::memoryview*) _part_1, (Int) write_1, (Int) write_2,
             (bytes) getvalue_1, (fn<Int(bytearray)>) readinto,
-            (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) _filled_by_1, (Int) value_1);
+            (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) _filled_by_1, (Int) value_1,
+            (str) print_arg0);
 
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     ::snk::snakehead_memoryview::memoryview* v =
@@ -483,10 +484,9 @@ void in_memory(bytearray a)
                 py::print(value_1);  SNK_CHECK(62);
             } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
                 // L64: print(type(e).__name__, e)
-                str print_arg0 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(64);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(64);
-                py::print(print_text1);  SNK_CHECK(64);
+                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::text_of_exception(e));
+                        SNK_DROP(print_arg0); SNK_CHECK(64);
             } SNK_END_TRY
         }
     }

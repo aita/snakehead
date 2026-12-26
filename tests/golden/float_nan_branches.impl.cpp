@@ -95,7 +95,7 @@ void main()
 {
     SNK_DEF("main", 51, void);
     SNK_ROOTS((py::stack<Box>) box_obj, (py::shadow::ErasedWide) held, (str) snk_u, (Box*) b,
-            (py::shadow::ErasedWide) held_2);
+            (str) print_arg0, (py::shadow::ErasedWide) held_2);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     double nan = py::parse_float("nan");  SNK_CHECK_GC(52);
@@ -129,10 +129,9 @@ void main()
                 float_nan_branches::raises(x);  SNK_CHECK(59);
             } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
                 // L61: print(type(e).__name__, e)
-                str print_arg0 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(61);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(61);
-                py::print(print_text1);  SNK_CHECK(61);
+                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::text_of_exception(e));
+                        SNK_DROP(print_arg0); SNK_CHECK(61);
             } SNK_END_TRY
             {
                 auto&& held_2 = list<double>{0.0, nan};  SNK_KEEP(held_2);

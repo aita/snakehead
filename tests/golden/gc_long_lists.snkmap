@@ -2,10 +2,10 @@ snakehead-sourcemap 1
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
-45 45 def collect(generation: int = 2) -> None:
-49 47 if generation < 0 or generation > 2:
-51 48 raise ValueError("invalid generation")
-54 49 _collect()
+45 57 def collect(generation: int = 2) -> None:
+49 59 if generation < 0 or generation > 2:
+51 60 raise ValueError("invalid generation")
+54 61 _collect()
 file gc_long_lists.cppm gc_long_lists.py
 27 6 class Item:
 file gc_long_lists.impl.cpp gc_long_lists.py

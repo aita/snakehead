@@ -62,8 +62,7 @@ void main()
 {
     SNK_DEF("main", 27, void);
     SNK_ROOTS((py::stack<K>) k_obj, (py::stack<K>) k_obj_1, (py::stack<K>) k_obj_2, (set<K*>) s,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (K*) k,
-            (str) print_text1, (str) print_text1_2, (str) print_text1_3, (set<K*>) t,
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (K*) k, (set<K*>) t,
             (set<K*>) value_1, (Int) tmp_9, (set<K*>) value_2, (Int) tmp_10, (set<K*>) value_3,
             (Int) tmp_11, (set<K*>) value_4);
 
@@ -96,10 +95,7 @@ void main()
     SNK_TRY {
         s.add(py::init(py::make<K>(), 4, 99));  SNK_CHECK_GC(38);
     } SNK_EXCEPT(ValueError, e) {
-        // L40: print("VE", e)
-        py::print_with(" ", " ", "VE");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(40);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(40);
+        py::print("VE", py::text_of_exception(e));  SNK_CHECK_GC(40);
     } SNK_END_TRY
     // L41: print(len(s))
     Int tmp_6 = py::len(s);  SNK_CHECK(41);
@@ -107,10 +103,7 @@ void main()
     SNK_TRY {
         s.add(py::init(py::make<K>(), 99, 5));  SNK_CHECK_GC(43);
     } SNK_EXCEPT(KeyError, e) {
-        // L45: print("KE", e)
-        py::print_with(" ", " ", "KE");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(45);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(45);
+        py::print("KE", py::text_of_exception(e));  SNK_CHECK_GC(45);
     } SNK_END_TRY
     // L46: print(len(s))
     Int tmp_7 = py::len(s);  SNK_CHECK(46);
@@ -125,10 +118,7 @@ void main()
         bool tmp_8 = s.contains(py::init(k_obj_2.make(), 99, 5));  SNK_CHECK_GC(52);
         py::print(tmp_8);  SNK_GC();
     } SNK_EXCEPT(KeyError, e) {
-        // L54: print("KE", e)
-        py::print_with(" ", " ", "KE");  SNK_GC();
-        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(54);
-        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(54);
+        py::print("KE", py::text_of_exception(e));  SNK_CHECK_GC(54);
     } SNK_END_TRY
     set<K*> t = set<K*>{a, py::init(py::make<K>(), 8, 6)};  SNK_KEEP(t); SNK_CHECK(55);
     // L56: u = s | t

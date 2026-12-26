@@ -748,7 +748,8 @@ template <class T> str deque<T>::repr_()
         return "[...]";
     }
     py::store(this->_in_repr, true);
-            SNK_ROOTS_IN(py::ctx(), this, result, (list<T>) _items_1, (list<T>) _items_2);
+            SNK_ROOTS_IN(py::ctx(), this, result, (list<T>) _items_1, (list<T>) _items_2,
+                    (str) value_2);
     SNK_TRY {
         if (py::load(this->_limit) < 0) {
             // L228: return f"deque({self._items()!r})"
@@ -759,9 +760,10 @@ template <class T> str deque<T>::repr_()
         }
         // L229: return f"deque({self._items()!r}, maxlen={self._limit})"
         list<T> _items_2 = _items();  SNK_KEEP(_items_2); SNK_CHECK(229);
-        str value_2 = py::format("deque(", _items_2, ", maxlen=", py::load(this->_limit), ")");
+        str value_2 = py::format(_items_2);  SNK_KEEP(value_2); SNK_CHECK(229);
+        str value_3 = py::format("deque(", value_2, ", maxlen=", py::load(this->_limit), ")");
                 SNK_CHECK(229);
-        result = value_2;  SNK_KEEP(result);
+        result = value_3;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::store(this->_in_repr, false);
     } SNK_END_TRY

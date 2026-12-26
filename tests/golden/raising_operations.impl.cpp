@@ -601,10 +601,7 @@ void main()
                                 SNK_CHECK(119);
                         py::print(k, direct_1);
                     } SNK_EXCEPT(OverflowError, e) {
-                        // L121: print(k, e)
-                        py::print_with(" ", " ", k);
-                        str print_text1 = py::exception_str(e);  SNK_CHECK(121);
-                        py::print(print_text1);  SNK_CHECK(121);
+                        py::print(k, py::text_of_exception(e));  SNK_CHECK(121);
                     } SNK_END_TRY
                 }
             }

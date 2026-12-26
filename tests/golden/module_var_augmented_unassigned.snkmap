@@ -14,23 +14,23 @@ f 48 57 19 h
 64 33 try:
 66 34 n *= 2
 l 65 71
-73 36 print("inner", e)
-l 72 76
-77 37 n = 5
-80 38 n -= 1
-85 39 print(n)
-f 61 88 31 inner
-91 3 if len(sys.argv) > 50:
-96 4 s = "a"
-98 5 n = 1
-100 6 xs = [1]
-105 24 for k in (f, g, h):
-115 25 try:
-117 26 k()
-l 116 119
-121 28 print(e)
-l 120 123
-127 42 inner()
-128 43 g()
-f 92 129 1 <module>
-133 3 if len(sys.argv) > 50:
+72 36 print("inner", e)
+l 72 73
+74 37 n = 5
+77 38 n -= 1
+82 39 print(n)
+f 61 85 31 inner
+88 3 if len(sys.argv) > 50:
+93 4 s = "a"
+95 5 n = 1
+97 6 xs = [1]
+102 24 for k in (f, g, h):
+112 25 try:
+114 26 k()
+l 113 116
+118 28 print(e)
+l 117 120
+124 42 inner()
+125 43 g()
+f 89 126 1 <module>
+130 3 if len(sys.argv) > 50:

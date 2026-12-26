@@ -927,7 +927,7 @@ void numbers()
     SNK_ROOTS((vectors::Cell*) cell_1, (vectors::Cell*) self_1, (vectors::Cell*) cell_2,
             (Int) _sub_1, (vectors::Cell*) cell_3, (vectors::Cell*) _add_1, (Int) snk_u,
             (vectors::Cell*) cell_4, (Int) snk_u_1, (vectors::Cell*) cell_5, (Int) snk_u_2,
-            (vectors::Cell*) cell_6, (vectors::Cell*) _add_2, (str) print_text1);
+            (vectors::Cell*) cell_6, (vectors::Cell*) _add_2);
 
     // L179: print(Cell(5, 5) - Cell(1, 2), (Cell(1, 1) + 4).col, hash(Cell(2, 1)), hash(Cell(0,
     //         -1)))
@@ -972,10 +972,7 @@ void numbers()
                 SNK_KEEP(_add_2); SNK_DROP(cell_6); SNK_CHECK_GC(181);
         py::print(_add_2->col);  SNK_DROP(_add_2); SNK_CHECK_GC(181);
     } SNK_EXCEPT(ValueError, e) {
-        // L183: print("ValueError:", e)
-        py::print_with(" ", " ", "ValueError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(183);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(183);
+        py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(183);
     } SNK_END_TRY
 }
 
@@ -1283,10 +1280,7 @@ void unpacking()
                 b = unpacked205_2;  SNK_KEEP(b); SNK_DROP(unpacked205_2);
                 c = unpacked205_3;  SNK_KEEP(c);
             } SNK_EXCEPT(ValueError, e) {
-                // L207: print("ValueError:", e)
-                py::print_with(" ", " ", "ValueError:");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(207);
-                py::print(print_text1);  SNK_CHECK(207);
+                py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK(207);
             } SNK_END_TRY
         }
     }

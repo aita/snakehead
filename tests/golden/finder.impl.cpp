@@ -30,11 +30,11 @@ void load(str name)
 
     bool returning = false;
             SNK_ROOTS(name, (const py::Descriptor*) t, (const py::Descriptor*) ftype_value,
-                    (str) ftype_name, (str) ftype_attr, (str) print_text1,
-                    (::snk::addons::Plugin*) tcall_value, (const py::Descriptor*) tcall_type,
-                    (::snk::addons::Plugin*) p, (str) snk_u, (str) snk_u_1, (str) run_1,
-                    (fn<str(str)>) rmeth_value, (::snk::addons::Plugin*) rmeth_obj,
-                    (str) rmeth_name, (fn<str(str)>) shout, (str) result_1, (str) print_text1_2);
+                    (str) ftype_name, (str) ftype_attr, (::snk::addons::Plugin*) tcall_value,
+                    (const py::Descriptor*) tcall_type, (::snk::addons::Plugin*) p, (str) snk_u,
+                    (str) snk_u_1, (str) run_1, (fn<str(str)>) rmeth_value,
+                    (::snk::addons::Plugin*) rmeth_obj, (str) rmeth_name, (fn<str(str)>) shout,
+                    (str) result_1);
     const py::Descriptor* t;
     SNK_TRY {
         const py::Descriptor* ftype_value;
@@ -114,10 +114,7 @@ void load(str name)
                 SNK_DROP(ftype_name);
         t = ftype_value;  SNK_KEEP(t); SNK_DROP(ftype_value);
     } SNK_EXCEPT(TypeError, e) {
-        // L13: print("TypeError:", e)
-        py::print_with(" ", " ", "TypeError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(13);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(13);
+        py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(13);
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -186,10 +183,7 @@ void load(str name)
         str result_1 = shout("hi");  SNK_KEEP(result_1); SNK_DROP(shout); SNK_CHECK_GC(22);
         py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(22);
     } SNK_EXCEPT(AttributeError, e) {
-        // L24: print("AttributeError:", e)
-        py::print_with(" ", " ", "AttributeError:");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(24);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(24);
+        py::print("AttributeError:", py::text_of_exception(e));  SNK_CHECK_GC(24);
     } SNK_END_TRY
 }
 

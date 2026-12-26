@@ -139,7 +139,8 @@ void run()
     SNK_DEF("run", 60, void);
     SNK_ROOTS((py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1, (py::stack<Under_>) _under_obj,
             (py::stack<Under_>) _under_obj_1, (py::stack<D>) d_obj, (Q*) q, (Int) get_1,
-            (Int) snk_u, (Q*) q_1, (Int) snk_u_1, (Int) snk_u_2, (str) tmp_1, (D*) d);
+            (Int) snk_u, (Q*) q_1, (Int) snk_u_1, (Int) snk_u_2, (str) tmp_1, (D*) d,
+            (Int) print_arg0);
 
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
     py::stack<Q> q_obj_1;  SNK_KEEP(q_obj_1);
@@ -161,10 +162,8 @@ void run()
             SNK_CHECK_GC(64);
     D* d = py::init_rooted(d_obj.make(), 5, 2);  SNK_KEEP(d); SNK_GC();
     // L66: print(d.total(), d)
-    Int print_arg0 = d->total();
-    py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(66);
-    str print_text1 = d->str_();  SNK_DROP(d); SNK_CHECK(66);
-    py::print(print_text1);  SNK_CHECK_GC(66);
+    Int print_arg0 = d->total();  SNK_KEEP(print_arg0);
+    py::print(print_arg0, py::text_of(d));  SNK_DROP(d); SNK_CHECK_GC(66);
     py::print(q->snk_u_ZuQ_Zupriv, true);  SNK_DROP(q); SNK_CHECK_GC(67);
 }
 

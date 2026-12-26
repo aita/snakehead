@@ -941,27 +941,27 @@ file std_difflib.impl.cpp std_difflib.py
 71 13 print(block, block.a + block.size)
 75 14 longest = s.find_longest_match(0, 5)
 79 15 print(longest.size, longest)
-84 16 print(difflib.get_close_matches("appel", ["ape", "apple", "peach", "puppy"]))
-88 17 a = "one\ntwo\nthree\n".splitlines(keepends=True)
-89 18 b = "ore\ntree\nemu\n".splitlines(keepends=True)
-91 19 delta: list[str] = list(difflib.ndiff(a, b))
-l 99 103
-l 104 105
-107 20 print("".join(delta), end="")
-109 21 print("".join(difflib.restore(delta, 1)), end="")
-l 115 119
-l 120 121
-126 22 for line in difflib.unified_diff(a, b, "before", "after", n=1):
-133 23 print(line, end="")
-l 132 136
-l 137 138
-140 24 print("".join(list(difflib.context_diff(a, b, "x", "y"))), end="")
-l 148 152
-l 153 154
-158 25 print(difflib.HtmlDiff(wrapcolumn=20).make_table(a, b, "x", "y", context=True, numlines=1))
-172 26 print(len(difflib.HtmlDiff().make_file(["é\n"], ["e\n"], charset="us-ascii")))
-f 29 178 7 main
-181 4 import difflib
-f 182 186 1 <module>
-204 7 def main() -> None:
-209 30 main()
+82 16 print(difflib.get_close_matches("appel", ["ape", "apple", "peach", "puppy"]))
+86 17 a = "one\ntwo\nthree\n".splitlines(keepends=True)
+87 18 b = "ore\ntree\nemu\n".splitlines(keepends=True)
+89 19 delta: list[str] = list(difflib.ndiff(a, b))
+l 97 101
+l 102 103
+105 20 print("".join(delta), end="")
+107 21 print("".join(difflib.restore(delta, 1)), end="")
+l 113 117
+l 118 119
+124 22 for line in difflib.unified_diff(a, b, "before", "after", n=1):
+131 23 print(line, end="")
+l 130 134
+l 135 136
+138 24 print("".join(list(difflib.context_diff(a, b, "x", "y"))), end="")
+l 146 150
+l 151 152
+156 25 print(difflib.HtmlDiff(wrapcolumn=20).make_table(a, b, "x", "y", context=True, numlines=1))
+170 26 print(len(difflib.HtmlDiff().make_file(["é\n"], ["e\n"], charset="us-ascii")))
+f 29 176 7 main
+179 4 import difflib
+f 180 184 1 <module>
+202 7 def main() -> None:
+207 30 main()

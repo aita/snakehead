@@ -106,7 +106,7 @@ void one(Int k, Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_item_1, (Int) print_arg0);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_item_1, (Int) print_arg0, (str) print_arg1);
 
     ::snk::lzma::snk_h_init();  SNK_GC();
     ::snk::compression::zstd::snk_h_init();
@@ -175,10 +175,9 @@ void snk_h_top()
                         // L32: print(k, type(e).__name__, e)
                         Int k_5 = std_compression_big_ints::k;
                         Int print_arg0 = k_5;  SNK_KEEP(print_arg0);
-                        str print_arg1 = py::type_attr_name(py::type_of(e));
-                        py::print_with(" ", " ", print_arg0, print_arg1);  SNK_CHECK(32);
-                        str print_text2 = py::exception_str(e);  SNK_CHECK(32);
-                        py::print(print_text2);  SNK_CHECK(32);
+                        str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+                        py::print(print_arg0, print_arg1, py::text_of_exception(e));
+                                SNK_DROP(print_arg1); SNK_CHECK(32);
                     } SNK_END_TRY
                 }
             }
