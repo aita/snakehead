@@ -73,7 +73,7 @@ struct Made : Object {
 
 // L60: def walk(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct walk final : Generator<Any, py::NoneType, py::NoneType> {
+struct walk final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;

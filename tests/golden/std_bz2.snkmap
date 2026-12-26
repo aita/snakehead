@@ -1763,16 +1763,16 @@ f 30 47 7 tried
 260 63 d.decompress(b"no stream")
 l 260 261
 263 65 print(e, d.needs_input, d.eof)
-l 262 267
-268 66 d.decompress(packed)
-270 68 d.decompress(packed, 2**63)
-276 69 print("no error")
-l 245 277
-279 71 print(turn, type(e).__name__, e)
-l 278 282
-f 51 285 14 main
-288 3 import bz2
-293 4 import random
-295 74 main()
-f 289 296 1 <module>
-300 3 import bz2
+l 262 266
+267 66 d.decompress(packed)
+269 68 d.decompress(packed, 2**63)
+275 69 print("no error")
+l 245 276
+278 71 print(turn, type(e).__name__, e)
+l 277 281
+f 51 284 14 main
+287 3 import bz2
+292 4 import random
+294 74 main()
+f 288 295 1 <module>
+299 3 import bz2

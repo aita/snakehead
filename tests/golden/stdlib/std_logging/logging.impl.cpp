@@ -147,7 +147,7 @@ void Formatter::init_(Optional<str> fmt, Optional<str> datefmt, str style)
     //           field = part.split(")")[0]
     //           if field not in _fields:
     //               raise ValueError("logging: %(" + field + ") is not supported")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(44), "", {parts, py::box(Int(1)), Any(), Any()});
+    Any tmp_1 = py::dyn::getslice(parts, py::box(Int(1)), Any(), Any());
             SNK_KEEP(tmp_1); SNK_CHECK(111);
     Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
             SNK_KEEP(tmp_2); SNK_CHECK(111);
@@ -242,7 +242,7 @@ str Formatter::format(Any record)
     Any s = py::dyn::unbound();  SNK_CHECK(125);
             SNK_ROOTS_IN(py::ctx(), this, record, values, s, (Any) tmp_1, (Any) snk_u, (Any) tmp_2,
                     (Any) snk_u_1, (Any) tmp_3, (Any) snk_u_2, (Any) tmp_4, (Any) snk_u_3,
-                    (Any) tmp_5, (Any) snk_u_4, (Any) tmp_8, (Any) tmp_10);
+                    (Any) tmp_5, (Any) snk_u_4, (Any) tmp_10);
     // L126: record.message = record.getMessage()
     Any tmp_1 = py::dyn::is_exactly_plainly<LogRecord>(record)
             ? py::box(py::dyn::as_a<LogRecord>(record)->getMessage())
@@ -287,18 +287,19 @@ str Formatter::format(Any record)
         py::dyn::setitem(values, py::box(str("asctime")), snk_u_4);
                 SNK_DROP(snk_u_4); SNK_CHECK(130);
     }
-    s = py::dyn::mod(this->_fmt, values);  SNK_KEEP(s); SNK_CHECK(131);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_5);
+    s = py::dyn::mod(this->_fmt, values);  SNK_KEEP(s); SNK_DROP(values); SNK_CHECK(131);
     // L132: if record.exc_text:
     //           if s[-1:] != "\n":
     //               s = s + "\n"
     //           s = s + record.exc_text
     Any tmp_8 = py::dyn::is_exactly<LogRecord>(record) ? py::dyn::as_a<LogRecord>(record)->exc_text
-            : py::dyn::getattr(site_exc_text_1, record);  SNK_KEEP(tmp_8); SNK_CHECK(132);
+            : py::dyn::getattr(site_exc_text_1, record);  SNK_CHECK(132);
     bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(132);
     if (tmp_9) {
         // L133: if s[-1:] != "\n":
         //           s = s + "\n"
-        Any tmp_10 = py::dyn::run(py::dyn::Op(44), "", {s, py::box(Int(-1)), Any(), Any()});
+        Any tmp_10 = py::dyn::getslice(s, py::box(Int(-1)), Any(), Any());
                 SNK_KEEP(tmp_10); SNK_CHECK(133);
         bool tmp_11 = py::dyn::ne(tmp_10, py::box(str("\n")));  SNK_DROP(tmp_10); SNK_CHECK(133);
         if (tmp_11) {

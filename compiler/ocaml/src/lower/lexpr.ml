@@ -412,6 +412,8 @@ let dyn_operation ?(site = fun _ -> None) ~line (spec : string) (xs : C.expr lis
   | "float", "", [ _ ] -> (f "number_of" xs, TFloat)
   | "getitem", _, _ -> (f "getitem" xs, TAny)
   | "setitem", _, _ -> (f "setitem" xs, TNone)
+  | "getslice", _, [ _; _; _; _ ] -> (f "getslice" xs, TAny)
+  | "setslice", _, [ _; _; _; _; _ ] -> (f "setslice" xs, TNone)
   | "getattr", _, [ o ] -> let c, t = at_site "getattr" xs in (Known_classes.read o rest c, t)
   | "getattr", _, _ -> at_site "getattr" xs
   | "setattr", _, [ o; v ] -> let c, _ = at_site "setattr" xs in (Known_classes.store o rest v c, TNone)
@@ -423,6 +425,8 @@ let dyn_operation ?(site = fun _ -> None) ~line (spec : string) (xs : C.expr lis
   | "unpack", n, _ when n <> "" && String.for_all (function '0' .. '9' -> true | _ -> false) n -> (f "unpacked" (xs @ [ C.Id n ]), TAny)
   | "builtin", "unbound", [] -> (f "unbound" [], TAny)
   | "builtin", "index_of", [ _ ] -> (f "index_value" xs, TInt)
+  | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TBool)
+  | "builtin", "iter", [ _ ] -> (f "iterator_of" xs, TAny)
   | "builtin", "min", [ _; _ ] -> (f "lesser" xs, TAny)
   | "builtin", "max", [ _; _ ] -> (f "greater" xs, TAny)
   | _ -> by_eval ()
@@ -952,7 +956,9 @@ let box_value (x : expr) ((c : C.expr), k) =
       | BoundMethod (_, m) -> Some (Semantic.Given.meth_lents m)
       | _ -> None in
     let name, params = match x.e with
-      | FuncRef f -> ((if f.fmod = built_ins_module then "<built-in>" else "") ^ Semantic.Names.shown (func_shown f), Some f.fsig.params)
+      (* (a decorated function by its own name: Syntax.Decorate) *)
+      | FuncRef f -> ((if f.fmod = built_ins_module then "<built-in>" else "")
+                      ^ Semantic.Names.shown (Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:(func_shown f)), Some f.fsig.params)
       | Closure f ->
         let own = if f.name = "lambda" then "<lambda>" else f.name in
         ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
@@ -1184,6 +1190,8 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
         | _ -> box_value x ck) args kargs in
     let call, given = match (op, args, operands) with
       | "reflist", _, [ c ] | "boxlist", [ { ty = TList _; _ } ], [ c ] -> (c, TAny)
+      | _, [ _; { e = Str name; _ } ], [ o; _ ] when spec = "builtin:method_held" && site name <> None ->
+        (Known_classes.read o name (C.Call (C.Id "snakehead::dyn::method_held", [ C.Id (Option.get (site name)); o ])), TAny)
       | _ -> dyn_operation ~site ~line:e.loc.line spec operands in
     let call = if e.ty = given || given = TNone || given = TAny then call else C.Call (C.Id "snakehead::box", [ call ]) in
     (match e.ty with
@@ -1223,6 +1231,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     let f = match t with
       | TDict (TStr, TAny) when l = LRead -> "to_dict_read"
       | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str" | TBytes -> "to_bytes" | TByteArray -> "to_bytearray"
+      | TGen (TAny, TAny, TAny) -> "to_generator"
       | TList TAny -> "to_list"
       | TTupleOf TAny -> "to_tuple"
       | TList TInt -> "to_list_int" | TList TFloat -> "to_list_float" | TList TBool -> "to_list_bool" | TList TStr -> "to_list_str"

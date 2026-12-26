@@ -120,7 +120,6 @@ void main()
             // L43: print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
             Any held43 = x;  SNK_KEEP(held43);
             Any held43_2 = py::box(list<Any>{x});  SNK_KEEP(held43_2);
-            // L43: print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
             str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {x}));
                     SNK_KEEP(tmp_2); SNK_CHECK(43);
             str held43_3 = py::format(tmp_2);  SNK_KEEP(held43_3);
@@ -128,15 +127,12 @@ void main()
                     SNK_KEEP(held43_4); SNK_CHECK(43);
             str held43_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
                     SNK_KEEP(held43_5); SNK_CHECK(43);
-            // L43: print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
             Any tmp_3 = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_DROP(tmp_2); SNK_CHECK(43);
             Any tmp_4 = py::dyn::getattr(site_qualname_1, tmp_3);  SNK_CHECK(43);
             str held43_6 = py::dyn::to_str(tmp_4);  SNK_KEEP(held43_6); SNK_CHECK(43);
-            py::print_with(" ", " ", held43);  SNK_DROP(held43); SNK_CHECK(43);
-            py::print_with(" ", " ", held43_2, held43_3);
-                    SNK_DROP(held43_2, held43_3); SNK_CHECK(43);
-            py::print_with(" ", "\n", held43_4, held43_5, held43_6);
-                    SNK_DROP(held43_4, held43_5, held43_6); SNK_CHECK(43);
+            py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5, held43_6);
+                    SNK_DROP(held43, held43_2, held43_3, held43_4, held43_5, held43_6);
+                    SNK_CHECK(43);
         }
     }
             SNK_DROP(tmp_1);
@@ -276,6 +272,7 @@ void snk_u_OuterZpItem::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
     py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(snk_u_OuterZpItem, "Outer.Item", "__main__");

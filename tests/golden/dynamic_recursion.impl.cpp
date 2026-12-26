@@ -193,6 +193,7 @@ bool walk::snk_h_step(Any& out)
                 state = 1;
                 return true;
             case 1:;  SNK_LEAVE_CHECK(63);
+                sent = py::none_value<decltype(sent)>();
             }
                     SNK_GC();
             if (py::raised()) {
@@ -211,6 +212,7 @@ bool walk::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
+        sent = py::none_value<decltype(sent)>();  SNK_GC();
     }
     state = -1;
     return false;
@@ -474,8 +476,7 @@ void main()
             SNK_KEEP(held92); SNK_CHECK_GC(92);
     Any held92_2 = dynamic_recursion::pick(fs->value, py::box(Int(101)));
             SNK_KEEP(held92_2); SNK_CHECK_GC(92);
-    py::print_with(" ", " ", held92);  SNK_CHECK_GC(92);
-    py::print_with(" ", "\n", held92_2);  SNK_CHECK_GC(92);
+    py::print_in_turn(held92, held92_2);  SNK_CHECK_GC(92);
     Node* a = py::init(py::make<Node>(), py::box(Int(20)));  SNK_KEEP(a); SNK_GC();
     // L94: print(a.down(a), (a + 1), a.depth, a < Node(21), alone(a))
     Int held94 = a->down(a);  SNK_KEEP(held94); SNK_CHECK(94);
@@ -484,22 +485,18 @@ void main()
     bool held94_4 = a->snk_u_ZuZult_Zu(py::box(py::init(py::make<Node>(), py::box(Int(21)))));
             SNK_CHECK_GC(94);
     Any held94_5 = dynamic_recursion::alone(a);  SNK_KEEP(held94_5); SNK_CHECK(94);
-    py::print_with(" ", " ", held94);  SNK_CHECK_GC(94);
-    py::print_with(" ", " ", held94_2, held94_3, held94_4);  SNK_CHECK_GC(94);
-    py::print_with(" ", "\n", held94_5);  SNK_CHECK_GC(94);
+    py::print_in_turn(held94, held94_2, held94_3, held94_4, held94_5);  SNK_CHECK_GC(94);
     // L95: print(by_key([3, 1, 2], 5), list(walk(5)), len(make([Made], 7)))
     Int held95 = dynamic_recursion::by_key(list<Int>{3, 1, 2}, 5);  SNK_KEEP(held95); SNK_CHECK(95);
     Any held95_2 = py::dyn::run(py::dyn::Op(49), "list",
-            {py::dyn::from_iterator(py::make<dynamic_recursion::walk>(py::box(Int(5))))});
+            {py::dyn::from_generator(py::make<dynamic_recursion::walk>(py::box(Int(5))))});
             SNK_KEEP(held95_2);
             SNK_DROP(a, held92, held92_2, held94_2, held94_5, tmp_1, tmp_2, tmp_3);
             SNK_CHECK_GC(95);
-    // L95: print(by_key([3, 1, 2], 5), list(walk(5)), len(make([Made], 7)))
     Any make_1 = dynamic_recursion::make(list<const py::Descriptor*>{&Made::descriptor}, 7);
             SNK_CHECK(95);
     Int held95_3 = py::dyn::len(make_1);  SNK_KEEP(held95_3); SNK_CHECK(95);
-    py::print_with(" ", " ", held95);  SNK_CHECK_GC(95);
-    py::print_with(" ", "\n", held95_2, held95_3);  SNK_DROP(held95_2); SNK_CHECK_GC(95);
+    py::print_in_turn(held95, held95_2, held95_3);  SNK_DROP(held95_2); SNK_CHECK_GC(95);
     dynamic_recursion::deep("pick", lambda_closure_1{fs});  SNK_DROP(fs); SNK_CHECK(96);
     Node* b = py::init(py::make<Node>(), py::box(Int(100000)));  SNK_KEEP(b); SNK_GC();
     dynamic_recursion::deep("down", lambda_closure_2{b});  SNK_CHECK(98);
@@ -561,7 +558,7 @@ SNK_CLASS_TABLES(Made, "Made", "__main__");
 
 void walk::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->n);
     py::trace(t, this->x);
     py::trace(t, this->tmp_1);

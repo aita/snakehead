@@ -458,11 +458,11 @@ inline const py::dyn::Method snk_dyn_Handler_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Handler*>(o)->format(a[0])); }},
     {"emit", snk_dyn_Handler_params4_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Handler*>(o)->emit(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Handler*>(o)->Handler::emit(a[0]); return Any(); }},
     {"handle", snk_dyn_Handler_params5_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Handler*>(o)->handle(a[0]); return Any(); }},
+         static_cast<Handler*>(o)->Handler::handle(a[0]); return Any(); }},
     {"handleError", snk_dyn_Handler_params6_, 2, nullptr},
 };
 inline const py::dyn::Param snk_dyn_Handler_init_[] = {{"level", 0, true}};

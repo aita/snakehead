@@ -238,8 +238,8 @@ f 622 636 316 text
 f 640 656 325 text_same
 659 334 def printed(w: int) -> int:
 663 336 cur = N(5)
-664 337 if cur is not None:
-666 338 print(shown, cur.k)
+665 337 if cur is not None:
+667 338 print(shown, cur.k)
 672 339 return 0
 674 340 return 0
 f 660 675 334 printed

@@ -1,0 +1,16 @@
+snakehead-sourcemap 1
+file dynamic_star_of_failed.cppm dynamic_star_of_failed.py
+file dynamic_star_of_failed.impl.cpp dynamic_star_of_failed.py
+26 6 def parts(s):
+33 7 out = []
+39 8 n = 1
+40 9 n = "|"
+47 10 for piece in s.split(n) + [n]:
+54 11 word, *rest = piece[1:-1].split()
+63 12 out.append([word, rest])
+67 13 if len(out) == 2:
+69 14 break
+73 15 return out
+f 27 74 6 parts
+77 18 print(parts("{a b c}|{d}|"))
+f 78 86 1 <module>

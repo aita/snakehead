@@ -1,0 +1,26 @@
+$ (no option)
+tests/pedantic/always_raises.py:9:16: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write float(x) where the int becomes a float
+tests/pedantic/always_raises.py:9:16: warning: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+tests/pedantic/always_raises.py:15:16: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 2.0 (a float literal)
+exit 0
+
+$ --pedantic
+tests/pedantic/always_raises.py:9:16: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write float(x) where the int becomes a float
+tests/pedantic/always_raises.py:15:16: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 2.0 (a float literal)
+tests/pedantic/always_raises.py:9:16: error: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+exit 1
+
+$ --pedantic --always-raises-warnings=warn
+tests/pedantic/always_raises.py:9:16: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write float(x) where the int becomes a float
+tests/pedantic/always_raises.py:9:16: warning: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+tests/pedantic/always_raises.py:15:16: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 2.0 (a float literal)
+exit 0

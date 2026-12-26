@@ -78,7 +78,8 @@ What else holds back tests of CPython's in the modules here: objects of generic 
 6. Run, besides those: `corpus_test`, `vm_test` and `vm_test --corpus`, `mypy_test`,
    `infer_roundtrip_test` (a hint only a dynamic module's `Any` explains is a known gap,
    `INTO_DYNAMIC`), `dynamic_tables_test`, and `spdx_test` after `git add`.
-7. Add its row to the table in stdlib.md: the tests that pass, what differs, what is left out.
+7. Run `python tools/private_names.py`: it lists the private methods and fields that CPython's classes have not, whose names a program's class may not use.
+8. Add its row to the table in stdlib.md: the tests that pass, what differs, what is left out.
 
 ## Forms of CPython's code that need a change
 

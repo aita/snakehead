@@ -1,0 +1,24 @@
+snakehead-interface 1
+module dynamic_yield_from (dynamic_yield_from.py)
+imports _dyn_builtins
+def gen() -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def outer(g: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate; escapes g
+def drop(g: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate; escapes g
+def use(g: Any, _dyn_vs: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes g, _dyn_vs
+class It: heap
+  field n: int
+  def __init__() -> None: noalloc
+  def __iter__() -> It: noalloc; escapes self
+  def __next__() -> int: may raise StopIteration, RecursionError; may allocate
+class It2(It): heap
+  def send(v: Any) -> Any: may raise RecursionError; may allocate; escapes v
+  def throw(e: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes e
+  def close() -> None: may raise RecursionError; noalloc
+def flat(x: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate; escapes x
+def two(x: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate; escapes x
+def three(x: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError; may allocate; escapes x
+def catches(x: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, ValueError; may allocate; escapes x
+def bad() -> Iterator[int]: generator; may raise ValueError, RecursionError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError, StopIteration; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeEncodeError, StopIteration; may allocate
+cpp-interface 9179fb5579ab1e6c28edef2e0443acea

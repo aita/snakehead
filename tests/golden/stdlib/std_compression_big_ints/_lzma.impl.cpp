@@ -121,7 +121,7 @@ SNK_SMALL bytes LZMACompressor::compress(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(261);  SNK_ROOTS_IN(py::ctx(), this, data, reply);
+    Any reply = py::dyn::unbound();  SNK_CHECK(261);  SNK_ROOTS_IN(py::ctx(), data, reply);
     reply = py::lzma::compress(this->_stream, data, false);  SNK_KEEP(reply); SNK_CHECK(268);
     _lzma::snk_u_Zuraise(reply);  SNK_CHECK(269);
     // L270: return _data(reply)
@@ -241,14 +241,15 @@ bytes LZMADecompressor::decompress(bytes data, Int max_length)
     // L351: reply = _decompress(self._stream, given, max_length)
     Any snk_u = this->_stream;  SNK_KEEP(snk_u);
     bytes tmp_1 = py::dyn::to_bytes(given);  SNK_KEEP(tmp_1); SNK_CHECK_GC(351);
-    reply = py::lzma::decompress(snk_u, tmp_1, max_length);  SNK_KEEP(reply); SNK_CHECK_GC(351);
+    reply = py::lzma::decompress(snk_u, tmp_1, max_length);
+            SNK_KEEP(reply); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(351);
     // L352: self.check = _check_of(self._stream)
     Int tmp_2 = py::lzma::check(this->_stream);  SNK_KEEP(tmp_2); SNK_CHECK_GC(352);
     this->check = py::stored<Int>(this, tmp_2);
     _lzma::snk_u_Zuraise(reply);  SNK_CHECK(353);
     // L354: out = _data(reply)
-    bytes tmp_3 = py::lzma::data(reply);  SNK_KEEP(tmp_3); SNK_CHECK_GC(354);
-    out_ = py::box(tmp_3);  SNK_KEEP(out_); SNK_GC();
+    bytes tmp_3 = py::lzma::data(reply);  SNK_KEEP(tmp_3); SNK_DROP(data); SNK_CHECK_GC(354);
+    out_ = py::box(tmp_3);  SNK_KEEP(out_); SNK_DROP(tmp_3); SNK_GC();
     // L355: left = _left(reply)
     Int tmp_4 = py::lzma::left(reply);  SNK_KEEP(tmp_4); SNK_CHECK_GC(355);
     left = py::box(tmp_4);  SNK_KEEP(left); SNK_GC();
@@ -258,13 +259,12 @@ bytes LZMADecompressor::decompress(bytes data, Int max_length)
     if (tmp_5) {
         Int tmp_6 = py::dyn::len(given);  SNK_KEEP(tmp_6); SNK_CHECK(356);
         Any tmp_7 = py::dyn::sub(py::box(tmp_6), left);  SNK_KEEP(tmp_7); SNK_CHECK_GC(356);
-        Any tmp_8 = py::dyn::run(py::dyn::Op(44), "", {given, tmp_7, Any(), Any()});
+        Any tmp_8 = py::dyn::getslice(given, tmp_7, Any(), Any());
                 SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(356);
         value_1 = tmp_8;  SNK_KEEP(value_1); SNK_DROP(tmp_8);
     } else {
         value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1); SNK_GC();
     }
-            SNK_DROP(data, snk_u, tmp_1, tmp_3);
     rest = value_1;  SNK_KEEP(rest); SNK_DROP(value_1);
     // L357: if _ended(reply):
     //           self.eof = True

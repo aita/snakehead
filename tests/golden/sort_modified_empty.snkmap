@@ -33,12 +33,12 @@ f 76 81 37 sort_inside
 96 46 xs.sort(key=key)
 97 47 print("sorted", xs)
 l 96 98
-100 49 print("ValueError:", e, xs)
-l 99 103
-106 50 xs[:] = [3, 1, 2]
-107 51 xs.sort(key=add_pop, reverse=True)
-f 85 108 42 main
-111 7 xs: list[int] = [3, 1, 2]
-117 54 main()
-f 112 118 1 <module>
-122 7 xs: list[int] = [3, 1, 2]
+99 49 print("ValueError:", e, xs)
+l 99 101
+104 50 xs[:] = [3, 1, 2]
+105 51 xs.sort(key=add_pop, reverse=True)
+f 85 106 42 main
+109 7 xs: list[int] = [3, 1, 2]
+115 54 main()
+f 110 116 1 <module>
+120 7 xs: list[int] = [3, 1, 2]

@@ -182,7 +182,9 @@ void raised(bool r, Int n)
         }
         x = value_1;  SNK_KEEP(x);
     } SNK_EXCEPT(ValueError, e) {
-        py::print(assign_reads_itself::union_text_(x), py::text_of_exception(e));  SNK_CHECK_GC(91);
+        // L91: print(x, e)
+        py::print_with(" ", " ", assign_reads_itself::union_text_(x));  SNK_CHECK_GC(91);
+        py::print(py::text_of_exception(e));  SNK_CHECK_GC(91);
     } SNK_END_TRY
 }
 

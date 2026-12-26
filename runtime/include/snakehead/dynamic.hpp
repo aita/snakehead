@@ -110,6 +110,12 @@ SNAKEHEAD_RAISES inline std::int64_t range_len_of(std::uint64_t n)
     (void)detail::value_fits(range_size(n), size);
     return size;
 }
+// Whether a list can hold a range's n values: more are the errors CPython gives before it makes the first (SPEC.md 4.3).
+// False: one is pending
+inline bool range_fits(std::uint64_t n)
+{
+    return n <= max_request / 8 || ((void)range_len_of(n), raised() || (raise_kind(FaultKind::MemoryError, ""), false), false);
+}
 
 // a op b of two values they know (false otherwise: an operand is the engine's). Raises
 // CPython's error where CPython raises one (1 + "a", 1 / 0).
@@ -1064,6 +1070,7 @@ struct Method {
     const Param* params;
     std::uint16_t nparams;
     Any (*call)(Object* self, const Any* args);
+    bool class_level = false;   // a static or class method: on an object, whose class it is for
 };
 
 // A dataclass's field, and the generated methods it takes part in; which of them the class has.
@@ -1254,11 +1261,14 @@ struct GenAdapter final : DynIterator {
     using Send = Any (*)(Iterator<T>*, const Any&);
     Iterator<T>* it;
     Send sends;
+    bool full;   // a Generator<Any, Any, Any>
     bool ended = false, told = false;   // (its StopIteration has what it returned once)
-    explicit GenAdapter(Iterator<T>* i, Send s = nullptr) : it(stored_new(this, i)), sends(s) {}
+    explicit GenAdapter(Iterator<T>* i, Send s = nullptr, bool f = false) : it(stored_new(this, i)), sends(s), full(f) {}
     bool next(Any& out) override
     {
         T v{};
+        if (it->state == -1) [[unlikely]]   // (ended by a yield from, or before it was an Any)
+            ended = true;
         if (!it->next(v)) {
             told = ended;
             ended = true;
@@ -1272,8 +1282,21 @@ struct GenAdapter final : DynIterator {
     }
     bool send(const Any& v, Any& out) override
     {
-        if (sends == nullptr)
-            return false;
+        if (sends == nullptr) {   // (one whose yields' values nothing reads: what is sent goes nowhere)
+            if (it->takes_sent())
+                return false;
+            if (it->state == 0 && !v.is_none()) {
+                raise_text<TypeError>("can't send non-None value to a just-started generator");
+                return false;
+            }
+            const T x = next_or_stop(it);
+            ended = ended || it->state == -1;
+            if constexpr (std::is_same_v<T, Any>)
+                out = x;
+            else if (!raised())
+                out = boxed(x);
+            return true;
+        }
         out = sends(it, v);
         ended = ended || it->state == -1;
         return true;
@@ -1321,9 +1344,20 @@ Any from_generator(Generator<Any, Any, R>* g)
         return Any();
     GenAdapter<Any>* a = make<GenAdapter<Any>>(static_cast<Iterator<Any>*>(g), [](Iterator<Any>* it, const Any& v) {
         return snakehead::send(static_cast<Generator<Any, Any, R>*>(it), v);
-    });
+    }, std::is_same_v<R, Any>);
     return Any::of_object(&GenAdapter<Any>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(a)));
 }
+
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_generator(const Any& a);
+// ... and one of those back, for `yield from` (builtin:delegates says of what); null and a TypeError for another value
+inline bool delegates(const Any& it) { return it.type() == &GenAdapter<Any>::descriptor && static_cast<GenAdapter<Any>*>(static_cast<DynIterator*>(it.object()))->full; }
+SNAKEHEAD_INLINE Generator<Any, Any, Any>* to_generator(const Any& a)
+{
+    if (!delegates(a)) [[unlikely]]
+        return no_generator(a), nullptr;
+    return static_cast<Generator<Any, Any, Any>*>(static_cast<GenAdapter<Any>*>(static_cast<DynIterator*>(a.object()))->it);
+}
+Any iterator_of(const Any& v);   // iter(v)
 
 // -- the operations as compiled code calls them ------------------------------------------------
 //
@@ -1572,6 +1606,15 @@ SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return getattr_of(s, o);
 }
+// o.m of a call o.m(...), before its arguments run: any other value than a class's has its method looked up at the call
+Any method_held_of(const Site& s, Any o);
+SNAKEHEAD_INLINE Any method_held(const Site& s, Any o)
+{
+    const Answer* const a = s.last.load(std::memory_order_acquire);
+    if (o.type() == a->reads) [[likely]]
+        return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
+    return method_held_of(s, o);
+}
 void setattr_of(const Site& s, Any o, Any v);
 SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
 {
@@ -1669,6 +1712,8 @@ Any greater(Any a, Any b);
 
 // The other operations: eval(), and a safe point
 Any run(Op op, std::string_view name, std::initializer_list<Any> args);
+Any getslice(Any o, Any from, Any to, Any step);
+void setslice(Any o, Any from, Any to, Any step, Any v);
 
 // The iterator eval(Op::Iter) gave, for a for loop
 Iterator<Any>* iterate(const Any& it);

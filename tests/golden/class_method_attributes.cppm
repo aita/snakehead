@@ -125,10 +125,10 @@ inline const py::dyn::Method snk_dyn_Counter_methods_[] = {
     {"add", snk_dyn_Counter_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
-        if (py::raised()) return Any(); return static_cast<Counter*>(o)->add(a0_); }},
+        if (py::raised()) return Any(); return static_cast<Counter*>(o)->add(a0_); }, true},
     {"reset", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Counter*>(o)->reset();
-        return Any(); }},
+        return Any(); }, true},
 };
 inline const py::dyn::Field snk_dyn_Counter_attrs_[] = {
     {"total", [](Object* ) -> Any { return class_method_attributes::snk_u_Zudyncls_CounterZd_total;
@@ -154,7 +154,7 @@ inline const bool snk_dyn_Counter_registered_ = py::dyn::register_class(&snk_dyn
 inline const py::dyn::Method snk_dyn_Single_methods_[] = {
     {"get", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Single*>(o)->get();
-        }},
+        }, true},
 };
 inline const py::dyn::Field snk_dyn_Single_attrs_[] = {
     {"_one", [](Object* ) -> Any { return class_method_attributes::snk_u_Zudyncls_SingleZd_Zuone; },
@@ -176,13 +176,13 @@ inline const py::dyn::Method snk_dyn_Registry_methods_[] = {
     {"add", snk_dyn_Registry_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Registry*>(o)->add(a0_); return Any(); }},
+        static_cast<Registry*>(o)->add(a0_); return Any(); }, true},
     {"show", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Registry*>(o)->show(); }},
+         return static_cast<Registry*>(o)->show(); }, true},
     {"missing", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Registry*>(o)->missing(); }},
+         return static_cast<Registry*>(o)->missing(); }, true},
 };
 inline const py::dyn::Field snk_dyn_Registry_attrs_[] = {
     {"entries",

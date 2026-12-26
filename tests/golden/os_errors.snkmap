@@ -67,21 +67,21 @@ f 63 82 24 show
 149 50 raise OSError(2, "No such file or directory", "missing")
 l 148 151
 154 52 print("caught", e, e.errno == 2)
-l 152 159
-160 53 try:
-162 54 raise OSError(17, "File exists")
-l 161 163
-165 56 print("caught", type(e).__name__, name(e.filename))
-l 164 168
-169 57 try:
-171 58 raise NamedError("deep")
-l 170 174
-175 60 number = e.errno
-176 61 if number is not None:
-178 62 print(number + 1, e.strerror)
-l 175 182
-f 86 183 29 main
-186 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
-192 65 main()
-f 187 193 1 <module>
-197 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
+l 152 157
+158 53 try:
+160 54 raise OSError(17, "File exists")
+l 159 161
+163 56 print("caught", type(e).__name__, name(e.filename))
+l 162 166
+167 57 try:
+169 58 raise NamedError("deep")
+l 168 172
+173 60 number = e.errno
+174 61 if number is not None:
+176 62 print(number + 1, e.strerror)
+l 173 180
+f 86 181 29 main
+184 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
+190 65 main()
+f 185 191 1 <module>
+195 1 """OSError made from an errno: the subclass it is, its attributes and its text."""

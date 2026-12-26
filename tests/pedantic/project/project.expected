@@ -1,0 +1,22 @@
+$ (no option)
+tests/pedantic/project/project.py:11:15: error: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+exit 1
+
+$ --pedantic
+tests/pedantic/project/project.py:11:15: error: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+exit 1
+
+$ --pedantic --no-pedantic
+tests/pedantic/project/project.py:11:15: warning: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+exit 0
+
+$ --pedantic --no-pedantic --pedantic
+tests/pedantic/project/project.py:11:15: error: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+exit 1
+
+$ --pedantic --always-raises-warnings=off
+exit 0

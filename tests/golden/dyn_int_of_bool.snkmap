@@ -13,6 +13,6 @@ f 24 39 3 f
 59 13 return "no"
 f 43 60 9 g
 63 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
-98 17 print(g(True), g(False), g(7), g(2.0))
-f 64 103 1 <module>
-107 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
+91 17 print(g(True), g(False), g(7), g(2.0))
+f 64 96 1 <module>
+100 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))

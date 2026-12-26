@@ -48,38 +48,34 @@ SNK_SMALL Any len_(Any obj)
 Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
-    SNK_ROOTS(_dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_ROOTS(_dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1, (Any) tmp_2);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L72: return max(*args, **kwds)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(72);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "max/*", {tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, tmp_1, tmp_2);
-            SNK_CHECK_GC(72);
-    return tmp_3;
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max/*", {args, tmp_1});
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, tmp_1); SNK_CHECK_GC(72);
+    return tmp_2;
 }
 
 // L75: def min_(*args, **kwds):
 Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
-    SNK_ROOTS(_dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_ROOTS(_dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1, (Any) tmp_2);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     // L76: return min(*args, **kwds)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "min/*", {tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, tmp_1, tmp_2);
-            SNK_CHECK_GC(76);
-    return tmp_3;
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "min/*", {args, tmp_1});
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_args, _dyn_kwds, args, kwds, tmp_1); SNK_CHECK_GC(76);
+    return tmp_2;
 }
 
 // L120: def sum_(iterable, /, start=0):

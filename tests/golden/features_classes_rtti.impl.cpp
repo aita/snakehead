@@ -81,7 +81,7 @@ SNK_SMALL double Circle::area()
 // L35: def describe(self) -> str:
 SNK_SMALL str Circle::describe()
 {
-    SNK_DEF("describe", 35, str);  SNK_ROOTS((str) describe_1);
+    SNK_DEF("describe", 35, str);  SNK_ROOTS(this, (str) describe_1);
 
     // L36: return "C:" + super().describe()
     str describe_1 = Shape::describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(36);
@@ -322,7 +322,8 @@ void main()
             (dict<Counter*, str>) seen, (Int) snk_u_2, (str) item_1, (Point*) p, (Point*) p2,
             (Bag*) bag, (list<Int>) print_arg1, (Rank*) r1, (Rank*) r2, (str) _str_2, (str) _str_3,
             (Color) snk_u_3, (Color) snk_u_4, (list<Color>) comp, (py::shadow::ErasedWide) held,
-            (Color) x, (str) spades, (Perm) p3, (Point*) print_arg0, (list<str>) comp_2,
+            (Color) x, (str) spades, (Perm) p3, (Point*) print_arg0,
+            (std::pair<Int, Int>) print_arg1_2, (dict<str, Int>) print_arg2_2, (list<str>) comp_2,
             (list<py::reflect::DcField*>) tmp_2, (py::reflect::DcField*) f);
 
     py::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
@@ -374,17 +375,14 @@ void main()
     // L132: print(p, p2, p == Point(1, 5), p != p2)
     bool print_arg2 = p->eq_(py::init_rooted(point_obj_2.make(), 1, 5));  SNK_GC();
     bool print_arg3 = !p->eq_(p2);  SNK_KEEP(p2);
-    str print_text0 = p->str_();  SNK_CHECK(132);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(132);
-    str print_text1 = p2->str_();  SNK_DROP(p2); SNK_CHECK(132);
-    py::print(print_text1, print_arg2, print_arg3);  SNK_CHECK_GC(132);
+    py::print(py::text_of(p), py::text_of(p2), print_arg2, print_arg3);
+            SNK_DROP(p2); SNK_CHECK_GC(132);
     Bag* bag = py::init_rooted(bag_obj.make(), list<Int>(), "bag");  SNK_KEEP(bag); SNK_GC();
     bag->items.append(1);
     // L135: print(bag, Bag([1, 2], "b").items)
     list<Int> print_arg1 = py::init_rooted(bag_obj_1.make(), list<Int>{1, 2}, "b")->items;
             SNK_KEEP(print_arg1); SNK_GC();
-    str print_text0_2 = bag->str_();  SNK_DROP(bag); SNK_CHECK(135);
-    py::print(print_text0_2, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(135);
+    py::print(py::text_of(bag), print_arg1);  SNK_DROP(bag, print_arg1); SNK_CHECK_GC(135);
     Rank* r1 = py::init_rooted(rank_obj.make(), 10, "a");  SNK_KEEP(r1); SNK_DROP(a); SNK_GC();
     Rank* r2 = py::init_rooted(rank_obj_1.make(), 20, "b");  SNK_KEEP(r2); SNK_DROP(b); SNK_GC();
     py::print(r1, r1->lt_(r2), r1->le_(r1), r2->gt_(r1));  SNK_DROP(r1, r2); SNK_CHECK_GC(138);
@@ -440,10 +438,11 @@ void main()
     // L157: print(replace(p, y=9), astuple(p), asdict(p))
     Point* print_arg0 = py::init_rooted(point_obj_3.make(), p->x, 9);
             SNK_KEEP(print_arg0); SNK_GC();
-    std::pair<Int, Int> print_arg1_2 = std::pair<Int, Int>{p->x, p->y};
-    dict<str, Int> print_arg2_2 = dict<str, Int>{{"x", p->x}, {"y", p->y}};  SNK_DROP(p);
-    str print_text0_3 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(157);
-    py::print(print_text0_3, print_arg1_2, print_arg2_2);  SNK_CHECK_GC(157);
+    std::pair<Int, Int> print_arg1_2 = std::pair<Int, Int>{p->x, p->y};  SNK_KEEP(print_arg1_2);
+    dict<str, Int> print_arg2_2 = dict<str, Int>{{"x", p->x}, {"y", p->y}};
+            SNK_KEEP(print_arg2_2); SNK_DROP(p);
+    py::print(py::text_of(print_arg0), print_arg1_2, print_arg2_2);
+            SNK_DROP(print_arg0, print_arg1_2, print_arg2_2); SNK_CHECK_GC(157);
     // L158: print([f.name for f in fields(Point)])
     list<str> comp_2;  SNK_KEEP(comp_2);
     list<py::reflect::DcField*> tmp_2 = py::reflect::dc_fields_of(&Point::descriptor);

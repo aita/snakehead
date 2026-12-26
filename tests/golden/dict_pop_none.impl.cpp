@@ -312,8 +312,10 @@ void collections()
     // L98: print(c.pop("a", None), c.pop("z", None), c)
     Optional<Int> print_arg0 = c->_dict().pop_or_none("a");  SNK_KEEP(print_arg0); SNK_GC();
     Optional<Int> print_arg1 = c->_dict().pop_or_none("z");  SNK_KEEP(print_arg1); SNK_GC();
-    py::print(dict_pop_none::union_text_(print_arg0), dict_pop_none::union_text_(print_arg1),
-            py::text_of(c));  SNK_DROP(c, print_arg0, print_arg1); SNK_CHECK_GC(98);
+    py::print_with(" ", " ", dict_pop_none::union_text_(print_arg0),
+            dict_pop_none::union_text_(print_arg1));
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(98);
+    py::print(py::text_of(c));  SNK_DROP(c); SNK_CHECK_GC(98);
     ::snk::collections::OrderedDict<str, Int>* od =
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
             Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(od); SNK_CHECK_GC(99);

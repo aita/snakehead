@@ -408,8 +408,7 @@ bool plain::next(Int& out)
 void show(Generator<Int, py::NoneType, py::NoneType>* g, ValueError* e)
 {
     SNK_DEF("show", 36, void);
-    SNK_ROOTS(g, e, (Int) tmp_1, (str) print_arg0, (str) print_arg3, (str) print_arg5,
-            (str) print_text1);
+    SNK_ROOTS(g, e, (Int) tmp_1, (str) print_arg0, (str) print_arg3, (str) print_arg5);
 
     // L37: print(next(g))
     Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
@@ -424,10 +423,8 @@ void show(Generator<Int, py::NoneType, py::NoneType>* g, ValueError* e)
                 SNK_KEEP(print_arg3); SNK_CHECK_GC(41);
         str print_arg5 = py::exception_repr_or_none(py::exception_cause(x));
                 SNK_KEEP(print_arg5); SNK_CHECK_GC(41);
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(41);
-        str print_text1 = py::exception_str(x);  SNK_KEEP(print_text1); SNK_CHECK_GC(41);
-        py::print(print_text1, "| context", print_arg3, "| cause", print_arg5);
-                SNK_DROP(print_arg3, print_arg5, print_text1); SNK_CHECK_GC(41);
+        py::print(print_arg0, py::text_of_exception(x), "| context", print_arg3, "| cause",
+                print_arg5);  SNK_DROP(print_arg0, print_arg3, print_arg5); SNK_CHECK_GC(41);
     } SNK_END_TRY
 }
 
@@ -448,8 +445,7 @@ void main()
                     (str) tmp_1, (Generator<Int, py::NoneType, py::NoneType>*) g1, (Int) v,
                     (Generator<Int, py::NoneType, py::NoneType>*) generator_1, (str) tmp_2,
                     (ValueError*) pre, (KeyError*) k,
-                    (Generator<Int, py::NoneType, py::NoneType>*) g, (Int) tmp_3, (str) print_arg3,
-                    (str) print_text1);
+                    (Generator<Int, py::NoneType, py::NoneType>*) g, (Int) tmp_3, (str) print_arg3);
     ValueError* e = py::exception_with<ValueError>(py::box(str("v")));  SNK_KEEP(e); SNK_GC();
     generator_throw_context::show(g_1, e);  SNK_DROP(e, g_1); SNK_CHECK(45);
     // L46: show(in_finally(), ValueError("w"))
@@ -541,10 +537,8 @@ void main()
         // L81: print("KeyError", x, "| context", repr(x.__context__))
         str print_arg3 = py::exception_repr_or_none(py::exception_context(x));
                 SNK_KEEP(print_arg3); SNK_CHECK_GC(81);
-        py::print_with(" ", " ", "KeyError");  SNK_GC();
-        str print_text1 = py::exception_str(x);  SNK_KEEP(print_text1); SNK_CHECK_GC(81);
-        py::print(print_text1, "| context", print_arg3);
-                SNK_DROP(print_arg3, print_text1); SNK_CHECK_GC(81);
+        py::print("KeyError", py::text_of_exception(x), "| context", print_arg3);
+                SNK_DROP(print_arg3); SNK_CHECK_GC(81);
     } SNK_END_TRY
 }
 

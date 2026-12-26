@@ -112,8 +112,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Rect*) rect_1, (py::shadow::ErasedWide) held, (Rect*) s_item_1, (Rect*) s_1,
-            (str) label_1, (Rect*) s_2, (Counter*) counter_1, (Int) total_1, (Int) total_2,
-            (Optional<Int>) snk_u, (Int) last_1, (Counter*) counter_2);
+            (str) label_1, (Rect*) s_2, (Rect*) print_arg0, (Counter*) counter_1, (Int) total_1,
+            (Int) total_2, (Optional<Int>) snk_u, (Int) last_1, (Counter*) counter_2);
 
     // L46: shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
 
@@ -134,10 +134,9 @@ void snk_h_top()
         }
     }
     // L49: print(shapes[0], shapes[0].area * 2)
-    Rect* print_arg0 = properties::shapes.unchecked(0);
+    Rect* print_arg0 = properties::shapes.unchecked(0);  SNK_KEEP(print_arg0);
     double print_arg1 = properties::shapes.unchecked(0)->area() * 2.0;
-    str print_text0 = print_arg0->str_();
-    py::print(print_text0, print_arg1);  SNK_CHECK_GC(49);
+    py::print(py::text_of(print_arg0), print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(49);
     // L50: c = Counter()
     Counter* counter_1 = py::init_rooted(py::make<Counter>());
             SNK_KEEP(counter_1); SNK_CHECK_GC(50);

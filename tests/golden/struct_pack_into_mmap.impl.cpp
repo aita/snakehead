@@ -130,7 +130,6 @@ void snk_h_top()
                     part_struct_buffer->_packed(py::small(part_struct_offset), part_struct_data);
                             SNK_CHECK(11);
                 } SNK_END_GUARD  SNK_DROP(part_struct_buffer, part_struct_data); SNK_PASS();
-                bool part_struct_struct = true;
             } SNK_EXCEPT(::snk::struct_::error, e) {
                 // L13: print(e)
                 str tmp_1 = py::exception_str(e);  SNK_CHECK(13);
@@ -176,7 +175,7 @@ void snk_h_top()
             py::structs::write_int(part_struct_buffer_2, part_struct_at_2 + 3, 2, true, _int_6);
         }
                 SNK_DROP(part_struct_buffer_2);
-        bool part_struct_struct_2 = true;
+        bool part_struct_struct = true;
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L19: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);

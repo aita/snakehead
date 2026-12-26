@@ -283,10 +283,10 @@ void snk_h_top()
             (py::stack<Delta>) delta_obj_11, (Int) num_1, (Delta*) delta_1, (Delta*) self_1,
             (Delta*) print_arg0, (str) print_arg1, (str) print_arg2, (Date*) _add_1, (Int) snk_u,
             (str) _radd_1, (str) _radd_2, (Delta*) _rmul_2, (Delta*) print_arg0_2,
-            (Delta*) print_arg1_2, (Delta*) print_arg2_2, (str) print_text1,
-            (py::shadow::ErasedWide) held, (Int) bad_item_1, (Delta*) self_2, (Int) bad_1,
-            (py::shadow::ErasedWide) held_2, (Delta*) d_item_1, (Delta*) self_3, (Delta*) d_1,
-            (Int) _floordiv_2, (str) tmp_3, (Int) _floordiv_3, (str) tmp_4);
+            (Delta*) print_arg1_2, (Delta*) print_arg2_2, (py::shadow::ErasedWide) held,
+            (Int) bad_item_1, (Delta*) self_2, (Int) bad_1, (py::shadow::ErasedWide) held_2,
+            (Delta*) d_item_1, (Delta*) self_3, (Delta*) d_1, (Int) _floordiv_2, (str) tmp_3,
+            (Int) _floordiv_3, (str) tmp_4);
 
     py::stack<Delta> delta_obj;  SNK_KEEP(delta_obj);
     py::stack<Delta> delta_obj_1;  SNK_KEEP(delta_obj_1);
@@ -329,9 +329,8 @@ void snk_h_top()
     str print_arg2 = py::init(delta_obj_2.make(),
             3)->snk_u_ZuZursub_Zu(std::variant<Int, str>{std::in_place_index<1>, "x"});
             SNK_KEEP(print_arg2); SNK_CHECK_GC(98);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(98);
-    py::print(print_text0, print_arg1, print_arg2);
-            SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(98);
+    py::print(py::text_of(print_arg0), print_arg1, print_arg2);
+            SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK_GC(98);
     // L99: print(Date(1) + Delta(2))
     Date* _add_1 = py::init(date_obj.make(), 1)->operator+(py::init(delta_obj_3.make(), 2));
             SNK_KEEP(_add_1); SNK_CHECK_GC(99);
@@ -365,12 +364,8 @@ void snk_h_top()
     Delta* print_arg2_2 = py::init(delta_obj_7.make(),
             1)->operator+(std::variant<Delta*, Int>{std::in_place_index<1>, 4});
             SNK_KEEP(print_arg2_2); SNK_CHECK_GC(104);
-    str print_text0_2 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(104);
-    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(104);
-    str print_text1 = print_arg1_2->str_();
-            SNK_KEEP(print_text1); SNK_DROP(print_arg1_2); SNK_CHECK(104);
-    py::print(print_text1, py::text_of(print_arg2_2));
-            SNK_DROP(print_arg2_2, print_text1); SNK_CHECK_GC(104);
+    py::print(py::text_of(print_arg0_2), py::text_of(print_arg1_2), py::text_of(print_arg2_2));
+            SNK_DROP(print_arg0_2, print_arg1_2, print_arg2_2); SNK_CHECK_GC(104);
     {
         auto&& held = list<Int>{0, 1};  SNK_KEEP(held);
         for (Int bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();

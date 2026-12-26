@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
+from plain import Shape
 from stores import A
 
 
@@ -9,3 +10,12 @@ class B(A):
 
 def show(o):
     print(o.run(1), o.calls if type(o) is B else o.calls())
+
+
+class Named(Shape):
+    name = lambda self: "Named"
+
+
+class Odd(Shape):
+    def __init__(self):
+        self.name = lambda: "Odd"

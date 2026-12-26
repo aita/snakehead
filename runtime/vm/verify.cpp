@@ -99,12 +99,12 @@ struct BuiltinRule {
 constexpr std::uint8_t many = 255;
 constexpr BuiltinRule builtin_rules[] = {
     {"all", 0, many, 'a'}, {"any", 0, many, 'a'}, {"bin", 0, many, 'a'}, {"bound", 2, 2, 'a'}, {"bool", 0, many, 'a'}, {"bytearray", 0, many, 'a'},
-    {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'}, {"declined", 0, 0, 'b'}, {"dict", 0, many, 'a'},
+    {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'}, {"declined", 0, 0, 'b'}, {"delegates", 1, 1, 'b'}, {"dict", 0, many, 'a'},
     {"dict_of", 0, many, 'a'}, {"digits_of", 1, 1, 'a'}, {"divmod", 0, many, 'a'}, {"enumerate", 0, many, 'a'}, {"filter", 0, many, 'a'}, {"float", 0, many, 'a'},
     {"float_result", 2, 2, 'a'}, {"floor", 1, 1, 'a'}, {"format", 0, many, 'a'}, {"free", 2, 2, 'a'}, {"frozenset", 0, 1, 'a'},
     {"getattr", 0, many, 'a'}, {"hasattr", 0, many, 'a'}, {"hash", 1, 1, 'a'}, {"hex", 0, many, 'a'}, {"id", 0, many, 'a'}, {"index_of", 1, 1, 'a'},
     {"int", 0, many, 'a'}, {"isinstance", 2, 2, 'b'}, {"isinstance_builtin", 2, 2, 'b'}, {"iter", 0, many, 'a'}, {"list", 0, many, 'a'},
-    {"map", 0, many, 'a'}, {"max", 0, many, 'a'}, {"min", 0, many, 'a'}, {"module_attribute", 2, 2, 'a'}, {"notimplemented", 0, 0, 'a'}, {"object", 0, many, 'a'},
+    {"map", 0, many, 'a'}, {"max", 0, many, 'a'}, {"method_held", 2, 2, 'a'}, {"min", 0, many, 'a'}, {"module_attribute", 2, 2, 'a'}, {"notimplemented", 0, 0, 'a'}, {"object", 0, many, 'a'},
     {"oct", 0, many, 'a'}, {"omitted", 0, 0, 'a'}, {"ord", 0, many, 'a'}, {"pow", 0, many, 'a'}, {"range", 0, many, 'a'}, {"reversed", 0, many, 'a'},
     {"round", 0, many, 'a'}, {"seq_index", 2, 2, 'a'}, {"set", 0, many, 'a'}, {"set_of", 0, many, 'a'}, {"set_ofc", 0, many, 'a'},
     {"setattr", 0, many, 'a'}, {"slice_bound", 2, 2, 'a'}, {"sorted", 0, many, 'a'}, {"str", 0, many, 'a'}, {"sum", 0, many, 'a'}, {"to_cause", 1, 1, 'a'}, {"to_raise", 1, 1, 'a'}, {"trunc", 1, 1, 'a'}, {"tuple", 0, many, 'a'},
@@ -1483,8 +1483,8 @@ struct Verifier {
     }
     void spread(std::uint32_t reg) const
     {
-        const Val &xs = at(reg), &kw = at(reg + 1);
-        need(xs.k == V_REF && xs.t == s_list_any && kw.k == V_KWARGS, "a spread call without its list and its dict");
+        want_any(reg);   // (the positional ones' list, or f(*xs, k=v)'s xs, which spread_args takes the items of)
+        need(at(reg + 1).k == V_KWARGS, "a spread call without its dict");
     }
 
     Val dynamic(std::uint32_t w, std::uint32_t b, std::uint32_t c, bool two)

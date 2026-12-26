@@ -365,9 +365,8 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             Int item_11{};
             SNK_REQUIRE(xs.item(i, item_11), 104);
             t += item_11;  SNK_KEEP(t);
-            ys.set_slice(nullptr, nullptr,
-                    ys.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()));
-                    SNK_CHECK(105);
+            ys.set_part(nullptr, nullptr, ys, 1,
+                    py::int_constant<std::int64_t{9223372036854775807}>(), 1);  SNK_CHECK(105);
         }
                 SNK_GC();
     } else if (k == 11) {
@@ -785,9 +784,8 @@ void main()
             } SNK_EXCEPT(IndexError, e) {
                 // L225: print(k, e, xs)
                 list<Int> print_arg2 = xs->value;  SNK_KEEP(print_arg2);
-                py::print_with(" ", " ", k);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(225);
-                py::print(print_text1, print_arg2);  SNK_DROP(print_arg2); SNK_CHECK(225);
+                py::print(k, py::text_of_exception(e), print_arg2);
+                        SNK_DROP(print_arg2); SNK_CHECK(225);
             } SNK_END_GUARD  SNK_DROP(cut, p); SNK_PASS();
         }
     }

@@ -87,14 +87,10 @@ void main()
     ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 =
             py::make<::snk::calendar::Calendar_iterweekdays>(
             py::init(py::make<::snk::calendar::Calendar>(), 3));  SNK_KEEP(Calendar_iterweekdays_1);
-    SNK_TRY {
-        while (Calendar_iterweekdays_1->snk_h_next(d)) {  SNK_KEEP(d); SNK_GC_POLL(20);
-            comp_2.append(d);
-        }
-                SNK_KEEP(d); SNK_CHECK(20);
-    } SNK_FINALLY {
-        py::close_generator(Calendar_iterweekdays_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(Calendar_iterweekdays_1); SNK_PASS();
+    while (Calendar_iterweekdays_1->snk_h_next(d)) {  SNK_KEEP(d); SNK_GC_POLL(20);
+        comp_2.append(d);
+    }
+            SNK_KEEP(d); SNK_DROP(Calendar_iterweekdays_1); SNK_CHECK(20);
     py::print(snk_u_4, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(20);
     SNK_TRY {
         ::snk::calendar::monthrange(2024, 13);  SNK_CHECK(22);
@@ -130,8 +126,7 @@ void main()
     } SNK_EXCEPT(::snk::calendar::IllegalWeekdayError, e) {
         // L28: print(e, e.weekday)
         Int print_arg1 = e->weekday;  SNK_KEEP(print_arg1);
-        str print_text0 = e->str_();  SNK_CHECK(28);
-        py::print(print_text0, print_arg1);  SNK_CHECK_GC(28);
+        py::print(py::text_of(e), print_arg1);  SNK_CHECK_GC(28);
     } SNK_END_TRY
     // L29: print(Marked(6).formatweekheader(2))
     str formatweekheader_1 = py::init(py::make<Marked>(), 6)->formatweekheader(2);  SNK_CHECK(29);

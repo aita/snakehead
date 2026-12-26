@@ -6,6 +6,9 @@ from __future__ import annotations
 from hir.hir import Closure, Expr, Module, Stmt, children, stmt_exprs, sub_blocks
 
 
+LAMBDA_DEFAULT = "_dyn_default_"  # what the parameters of a lambda that holds another's defaults are named by (Hir.lambda_default)
+
+
 def find_closures(body: list[Stmt], out: list[int]) -> None:
     """The closures a body makes, those in its comprehensions included."""
     for s in body:
@@ -46,13 +49,17 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
     for f, outer in zip(m.closures, m.closure_outers):
         if f.index not in outers:
             outers[f.index] = outer.name
+    holders = {f.index: True for f in inner if len(f.params) > 0 and f.params[0].name.startswith(LAMBDA_DEFAULT)}
     owns = {f.index: "<lambda>" if f.name == "lambda" else f.name for f in inner}
     for f in inner:
         parts = [owns[f.index]]
         at = f.index
         while at in makers:
             at = makers[at]
-            parts.append(owns[at])
+            if at in holders:  # (a lambda inside the one that holds its defaults: that one's name)
+                parts[-1] = owns[at]
+            else:
+                parts.append(owns[at])
         if at in outers and outers[at] != "$init":  # (one made at the module's top, in no function: by its name alone)
             parts.append(outers[at])
         out[f.index] = ".<locals>.".join(reversed(parts))

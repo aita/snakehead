@@ -49,7 +49,7 @@ SNK_SMALL Int D::add(Int x, Int y, Int z)
 // L93: def fact(self, n: int) -> int:
 Int D::fact(Int n)
 {
-    SNK_DEF_RECURSIVE("fact", 93, Int);  SNK_ROOTS((Int) fact_1);
+    SNK_DEF_RECURSIVE("fact", 93, Int);  SNK_ROOTS(this, (Int) fact_1);
 
     // L94: return super().fact(n) + 1
     Int fact_1 = C::fact(n);  SNK_KEEP(fact_1); SNK_CHECK_GC(94);
@@ -504,8 +504,7 @@ void main()
             c->say();  SNK_CHECK(115);
             // L116: print(c, str(c))
             str print_arg1 = c->str_();  SNK_KEEP(print_arg1); SNK_CHECK(116);
-            str print_text0 = c->str_();  SNK_CHECK(116);
-            py::print(print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK(116);
+            py::print(py::text_of(c), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK(116);
         }
     }
     // L117: print(B().go())

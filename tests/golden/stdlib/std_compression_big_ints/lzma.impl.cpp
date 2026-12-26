@@ -366,6 +366,7 @@ void LzmaDecoder_::trace_fields(py::Tracer& t) const
     py::trace(t, this->_format);
     py::trace(t, this->_filters);
     py::trace(t, this->_stream);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType LzmaDecoder_::gc_type{sizeof(LzmaDecoder_), &py::trace_object<LzmaDecoder_>,
@@ -380,6 +381,7 @@ void LZMAFile::trace_fields(py::Tracer& t) const
 {
     ::snk::compression::_streams::CompressedFile::trace_fields(t);
     py::trace(t, this->_compressor);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType LZMAFile::gc_type{sizeof(LZMAFile), &py::trace_object<LZMAFile>,

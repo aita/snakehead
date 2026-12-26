@@ -1458,7 +1458,12 @@ into it gets its own exception as context, never the resumer's. So a later excep
 throws into it and goes on as a `for` step. A generator whose send type cannot hold None checks
 each resumption: `next()` or a `for` loop resuming `x = yield v` raises the C++ path's
 `TypeError` (`gen.check_sent`). A `yield from` passes on whether its own resumption sent None
-(bit 7 of the mode word).
+(bit 7 of the mode word), and whether what it was sent is an `Any` (bit 8, and 2 in the C of its `YIELD`, as in that of any
+`x = yield v` whose `x` is one): a generator that wants another type converts it. In dynamic code `yield from x` of an `Any`
+runs `iter(x)` in the generator itself, as a typed one, where it is a generator whose three types are `Any`
+(`builtin:delegates`); another iterator goes through `delegate_` (`stdlib/_dyn_builtins.py`), which walks it, or does what PEP 380
+writes out where it has a `send()`, a `throw()` or a `close()`. (The loop is not written into the generator: with it the C++
+object is past the heap's 256 bytes for a small one, and making it takes four times as long.)
 
 **Unions are `Any`s** (section 4.4). Their members may be int, float, bool, None, str, lists,
 dicts and objects. Members an `Any` cannot tell apart from another (an enum's int, a

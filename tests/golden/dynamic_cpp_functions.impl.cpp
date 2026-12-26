@@ -304,12 +304,7 @@ void values()
     Any held44_6 = py::dyn::run(py::dyn::Op(37), "/scale",
             {p->value, py::box(Int(2)), py::box(Int(3)), py::box(Int(2))});
             SNK_KEEP(held44_6); SNK_CHECK_GC(44);
-    py::print_with(" ", " ", held44);  SNK_CHECK_GC(44);
-    py::print_with(" ", " ", held44_2);  SNK_CHECK_GC(44);
-    py::print_with(" ", " ", held44_3);  SNK_CHECK_GC(44);
-    py::print_with(" ", " ", held44_4);  SNK_CHECK_GC(44);
-    py::print_with(" ", " ", held44_5);  SNK_CHECK_GC(44);
-    py::print_with(" ", "\n", held44_6);  SNK_CHECK_GC(44);
+    py::print_in_turn(held44, held44_2, held44_3, held44_4, held44_5, held44_6);  SNK_CHECK_GC(44);
     // L45: inc = lambda v, by=1: v + by
     Any tmp_4 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
@@ -327,15 +322,11 @@ void values()
     Any held47_2 = py::dyn::run(py::dyn::Op(37), "/by",
             {inc->value, py::box(Int(1)), py::box(Int(5))});  SNK_KEEP(held47_2); SNK_CHECK_GC(47);
     Any held47_3 = py::dyn::call(twice, {py::box(Int(10))});  SNK_KEEP(held47_3); SNK_CHECK_GC(47);
-    // L47: print(inc(1), inc(1, by=5), twice(10), compose(p, inc)(2))
     Any compose_1 = dynamic_cpp_functions::compose(p->value, inc->value);
             SNK_KEEP(compose_1); SNK_CHECK(47);
     Any held47_4 = py::dyn::call(compose_1, {py::box(Int(2))});
             SNK_KEEP(held47_4); SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47);  SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47_2);  SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47_3);  SNK_CHECK_GC(47);
-    py::print_with(" ", "\n", held47_4);  SNK_CHECK_GC(47);
+    py::print_in_turn(held47, held47_2, held47_3, held47_4);  SNK_CHECK_GC(47);
     // L48: table = {"sq": p, "inc": inc, "neg": lambda v: -v}
     Any snk_u = p->value;  SNK_KEEP(snk_u);
     Any snk_u_1 = inc->value;  SNK_KEEP(snk_u_1);
@@ -352,13 +343,11 @@ void values()
         auto&& held = py::sorted(table.keys_view().list(), false);  SNK_KEEP(held); SNK_GC();
         for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(49);
             // L50: print(name, table[name](7))
-            // L50: print(name, table[name](7))
             Any item_1{};
             SNK_REQUIRE(table.item(name, item_1), 50);  SNK_KEEP(item_1);
             Any held50 = py::dyn::call(item_1, {py::box(Int(7))});
                     SNK_KEEP(held50); SNK_DROP(item_1); SNK_CHECK(50);
-            py::print_with(" ", " ", name);  SNK_CHECK(50);
-            py::print_with(" ", "\n", held50);  SNK_DROP(held50); SNK_CHECK(50);
+            py::print_in_turn(name, held50);  SNK_DROP(held50); SNK_CHECK(50);
         }
     }
     // L51: print(apply_all([p, inc, twice, len], [1, 2, 3]) if False else apply_all([p, inc,
@@ -461,7 +450,6 @@ void keys()
             py::box(list<Any>{py::box(str("pear")), py::box(str("fig")), py::box(str("banana")),
             py::box(str("kiwi"))});  SNK_KEEP(words); SNK_GC();
     // L61: print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
-    // L61: print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
             fn<Any(Any)>>(::snk::_dyn_builtins::len_,
@@ -472,7 +460,6 @@ void keys()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     Any held61 = py::dyn::run(py::dyn::Op(49), "sorted/key", {words, tmp_1});
             SNK_KEEP(held61); SNK_CHECK_GC(61);
-    // L61: print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
     Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_9{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"w", 0, false}};
@@ -481,9 +468,7 @@ void keys()
             });  SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
     Any held61_2 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse",
             {words, tmp_2, py::box(true)});  SNK_KEEP(held61_2); SNK_CHECK_GC(61);
-    py::print_with(" ", " ", held61);  SNK_CHECK_GC(61);
-    py::print_with(" ", "\n", held61_2);  SNK_CHECK_GC(61);
-    // L62: print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+    py::print_in_turn(held61, held61_2);  SNK_CHECK_GC(61);
     // L62: print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
@@ -495,7 +480,6 @@ void keys()
             SNK_KEEP(tmp_3); SNK_CHECK_GC(62);
     Any held62 = py::dyn::run(py::dyn::Op(49), "min/key", {words, tmp_3});
             SNK_KEEP(held62); SNK_CHECK_GC(62);
-    // L62: print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
     Any tmp_4 = py::dyn::function(fn<Any(Any)>(lambda_closure_10{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"w", 0, false}};
@@ -504,8 +488,7 @@ void keys()
             });  SNK_KEEP(tmp_4); SNK_CHECK_GC(62);
     Any held62_2 = py::dyn::run(py::dyn::Op(49), "max/key", {words, tmp_4});
             SNK_KEEP(held62_2); SNK_CHECK_GC(62);
-    py::print_with(" ", " ", held62);  SNK_CHECK_GC(62);
-    py::print_with(" ", "\n", held62_2);  SNK_CHECK_GC(62);
+    py::print_in_turn(held62, held62_2);  SNK_CHECK_GC(62);
     nums = py::box(list<Any>{py::box(Int(5)), py::box(Int(-3)), py::box(Int(2)), py::box(Int(-8))});
             SNK_KEEP(nums); SNK_GC();
     // L64: nums.sort(key=abs)
@@ -627,8 +610,7 @@ void generators()
     Any held88_3 = py::dyn::run(py::dyn::Op(42), "", {ev, py::box(str("none"))});
             SNK_KEEP(held88_3); SNK_DROP(c, ev, evens_1, evens_2, g, generator_1, it, comp);
             SNK_DROP(snk_u, snk_u_1, tmp_3, tmp_4, tmp_7); SNK_CHECK_GC(88);
-    py::print_with(" ", " ", held88, held88_2);  SNK_GC();
-    py::print_with(" ", "\n", held88_3);  SNK_DROP(held88_3); SNK_CHECK_GC(88);
+    py::print_in_turn(held88, held88_2, held88_3);  SNK_DROP(held88_3); SNK_CHECK_GC(88);
     list<Int> seen;  SNK_KEEP(seen);
     dynamic_cpp_functions::counter* counter_1 = py::make<dynamic_cpp_functions::counter>(1);
             SNK_KEEP(counter_1);

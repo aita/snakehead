@@ -33,7 +33,7 @@ CASES = [
     b"if x:\n  y\n z\n", b"if x:\n    y\n\x0c    z\n", b"if x:\n  \\\n    y\n  z\n", b"\\\n  x\n", b"x = \\\n", b"x \\ y\n", b"(\n#c\n  a,\n\n b)\nc\n",
     b"0x_ff 0X1F 0o17 0b101 0b2 \n", b"0o18", b"0b12", b"0x", b"0b", b"1__0", b"1_", b"0x1_", b"00 0_0 007", b"1e5 1E-5 1e+ 1.e3 .5e2 1.5j 3J 1_0.0_1", b"1if x", b"0x1for",
     b"1.0abc", b"0x" + b"f" * 200, b"9" * 300, b"1e400 1e-400 0.1 123456789.123456789", b"1..real", b"x...y", b"$", b"?", b"!", b"`", b"\x01", b"\x7f", b"a\0b", b"\n\xff\n",
-    b"'\xe3\x81\x82' # \xe3\x81\x82\n\xe3\x81\x82 = 1\n", b"'\\q'", b"'\\\xe3\x81\x82'", b"'\\400' '\\377' '\\0' '\\12a'", b"'\\x4' ", b"'\\x41\\u3042\\U0001F600'", b"'\\ud800'",
+    b"'\xe3\x81\x82' # \xe3\x81\x82\n\xe3\x81\x82 = 1\n", b"'\\q'", b"'\\\xe3\x81\x82'", b"f'\\\xe3\x81\x82{x}'", b"b'\\\xc3\xa9'", b"'\\400' '\\377' '\\0' '\\12a'", b"'\\x4' ", b"'\\x41\\u3042\\U0001F600'", b"'\\ud800'",
     b"'\\U00110000'", b"'\\UFFFFFFFF'", b"'\\N{DASH}'", b"b'\\u1234\\N'", b"b'\xe3'", b"b'\xc3\xa9'", b"rb'\\\xc3\xa9'", b"b'\\xff\\377'", b"r'\\' ' x'", b"r'\\\n'", b"'a\\\nb'",
     b"'''a\r\nb\\\r\nc'''", b"'abc", b"'''abc", b"'a\nb'", b"u'a' U'a' R'\\d' Br'x' bR'x' t'x' tr'x'", b"x if'a'else 1", b"ab'c'", b"in'c'",
     b"f'' f'{x}' f'{{}}' f'a{x!r}b{y:>{w}}c'", b"f'{x=}' f'{x = }' f'{x=!s}' f'{x=:5}' f'{x==y}' f'{x!=y}' f'{x<=y}'", b"f'{'a'}' f'{f'{1}'}' f\"{d['k']}\" f'{rf\"\\{x}\"}'",

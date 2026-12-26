@@ -11,15 +11,15 @@ file dynamic_int_base.impl.cpp dynamic_int_base.py
 f 32 45 3 number
 48 0 
 60 7 print(number("ff", 16), number("0b11", 0), int(number("7", 8)), number(b"12", 5), number(" -1_0 ", 10))
-87 8 print(number("z" * 30, 36))
-90 9 for a in ((5, 10), ("z", 10), ("1", 99), ("1", "a"), ("1", 1), (None, 10), ("", 10)):
-102 10 try:
-104 11 number(*a)
-g 110
-111 11 number(*a)
-l 103 118
-120 13 print(type(e).__name__, e)
-l 119 123
-129 21 print(number("101", Two()))
-f 49 132 1 <module>
-136 0 
+78 8 print(number("z" * 30, 36))
+81 9 for a in ((5, 10), ("z", 10), ("1", 99), ("1", "a"), ("1", 1), (None, 10), ("", 10)):
+93 10 try:
+95 11 number(*a)
+g 101
+102 11 number(*a)
+l 94 109
+111 13 print(type(e).__name__, e)
+l 110 114
+120 21 print(number("101", Two()))
+f 49 123 1 <module>
+127 0 

@@ -125,8 +125,7 @@ void main()
             SNK_ROOTS(c, args, kw, (py::shadow::ErasedWide) held, (Any) _dyn_c_68_4,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_args_69_8, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held_3,
-                    (Any) _dyn_kw_70_12, (Any) tmp_6, (Any) tmp_7, (Any) held73_2, (Any) held73_3,
-                    (str) print_text2);
+                    (Any) _dyn_kw_70_12, (Any) tmp_6, (Any) held73, (Any) print_arg0);
     {
         auto&& held = list<Any>{py::box(&A::descriptor), py::box(&B::descriptor),
                 py::box(&C::descriptor), py::box(&D::descriptor), py::box(&E::descriptor),
@@ -167,31 +166,22 @@ void main()
                             kw = _dyn_kw_70_12;  SNK_KEEP(kw);
                             SNK_TRY {
                                 // L72: c(*args, **kw)
-                                Any tmp_6 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+                                Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});
                                         SNK_KEEP(tmp_6); SNK_CHECK(72);
-                                Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});
-                                        SNK_KEEP(tmp_7); SNK_CHECK(72);
-                                py::dyn::run(py::dyn::Op(37), "/*", {c, tmp_6, tmp_7});
-                                        SNK_DROP(tmp_6, tmp_7); SNK_CHECK(72);
+                                py::dyn::run(py::dyn::Op(37), "/*", {c, args, tmp_6});
+                                        SNK_DROP(tmp_6); SNK_CHECK(72);
                                 // L73: print(c.__name__, args, kw, "ok")
-                                Any held73 = py::dyn::getattr(site_name_1, c);  SNK_CHECK(73);
-                                Any held73_2 = args;  SNK_KEEP(held73_2);
-                                Any held73_3 = kw;  SNK_KEEP(held73_3);
-                                py::print_with(" ", " ", held73);  SNK_CHECK(73);
-                                py::print_with(" ", " ", held73_2);
-                                        SNK_DROP(held73_2); SNK_CHECK(73);
-                                py::print_with(" ", "\n", held73_3, "ok");
-                                        SNK_DROP(held73_3); SNK_CHECK(73);
+                                Any held73 = py::dyn::getattr(site_name_1, c);
+                                        SNK_KEEP(held73); SNK_CHECK(73);
+                                py::print_in_turn(held73, args, kw, "ok");
+                                        SNK_DROP(held73); SNK_CHECK(73);
                             } SNK_EXCEPT(TypeError, e) {
                                 // L75: print(c.__name__, args, kw, e)
-                                Any print_arg0 = py::dyn::getattr(site_name_2, c);  SNK_CHECK(75);
-                                str print_text0 = py::format(print_arg0);
-                                py::print_with(" ", " ", print_text0);  SNK_CHECK(75);
-                                str print_text1 = py::format(args);
-                                py::print_with(" ", " ", print_text1);  SNK_CHECK(75);
-                                str print_text2 = py::format(kw);  SNK_KEEP(print_text2);
-                                py::print(print_text2, py::own_text_of_exception(e));
-                                        SNK_DROP(print_text2); SNK_CHECK(75);
+                                Any print_arg0 = py::dyn::getattr(site_name_2, c);
+                                        SNK_KEEP(print_arg0); SNK_CHECK(75);
+                                py::print_in_turn(print_arg0, args, kw,
+                                        py::own_text_of_exception(e));
+                                        SNK_DROP(print_arg0); SNK_CHECK(75);
                             } SNK_END_TRY
                         }
                     }
@@ -313,6 +303,7 @@ void G::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
     py::trace(t, this->b);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(G, "G", "__main__");

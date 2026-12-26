@@ -19,7 +19,7 @@ With --gc-mini[=BYTES] every program is built with the mini collector of the mic
 (`--gc mini`: conservative roots, a collection inside an allocation) in a small arena (default
 256 KiB, the Pico's 128 KiB for 64-bit pointers), so that it collects many times in each
 program; its builds go to their own directories. The arena does not grow (SNAKEHEAD_GC_MINI_NO_GROW:
-the program must fit a board's RAM) unless --gc-mini-grow; --gc-mini-large=BYTES gives it a
+the program must fit a board's RAM) unless --gc-mini-grow, or for a program of MINI_GROW; --gc-mini-large=BYTES gives it a
 large-object arena of BYTES as well (SNAKEHEAD_GC_MINI_LARGE_ARENA). With SNAKEHEAD_GC_MINI_STRESS=N in the
 environment, the programs collect before every N-th allocation as well, and with
 SNAKEHEAD_GC_MINI_MOVE=1 every collection compacts, poisoning what the blocks leave
@@ -126,6 +126,7 @@ PROGRAMS = [
     ("paths", "tests/corpus/paths.py", "tests/corpus/paths.py", []),
     # (not in tests/cases: its golden C++ would be that of the fifteen modules it asks)
     ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
+    ("private_names_of_std", "tests/corpus/private_names_of_std.py", "tests/corpus/private_names_of_std.py", []),
     # (not in tests/cases: its golden C++ would be long lines of nothing else)
     ("large_frames", "tests/corpus/large_frames.py", "tests/corpus/large_frames.py", []),
     ("dunder_raises", "tests/corpus/dunder_raises.py", "tests/corpus/dunder_raises.py", []),
@@ -392,6 +393,9 @@ PROGRAMS += [
     # methods without hints that override a typed module's
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
     ("dynstored", "tests/modules/dynstored/dynstored.py", "tests/modules/dynstored/dynstored.py", []),
+    ("dynown", "tests/modules/dynown/dynown.py", "tests/modules/dynown/dynown.py", []),
+    ("dynownattrs", "tests/modules/dynownattrs/dynownattrs.py", "tests/modules/dynownattrs/dynownattrs.py", []),
+    ("dynowncalls", "tests/modules/dynowncalls/dynowncalls.py", "tests/modules/dynowncalls/dynowncalls.py", []),
     # methods that give None alone, overridden with a value in another module, and in the same one
     ("dynnone", "tests/modules/dynnone/dynnone.py", "tests/modules/dynnone/dynnone.py", []),
     ("dynnone_one", "tests/modules/dynnone/dynnone_one.py", "tests/modules/dynnone/dynnone_one.py", []),
@@ -932,7 +936,7 @@ WASM_NOT_RUN = {
 
 # Programs that start child processes, which Snakehead does not on Windows and WebAssembly yet (some_systems.py
 # runs there)
-CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "threads_children"}
+CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "threads_children", "os_putenv"}
 
 # Programs that --all-threads does not run, and why
 ALL_THREADS_NOT_RUN = {
@@ -952,6 +956,9 @@ MINI_NOT_RUN = {
     "poison": "reads a freed object through a pointer with no root",
     # counts the collections of collect_step(), paced by the precise collector
     "reflect_gc": "counts the precise collector's collections",
+    # dropped(): a leftover word of the stack keeps a dropped cursor, and its lock, past the collection that the
+    # blocked call makes (docs/differences.md, the sqlite3 cursor dropped in the middle of its rows)
+    "std_sqlite3": "a dropped cursor may hold its lock longer than CPython's (docs/differences.md)",
 }
 # Under --gc-mini: the programs whose live data does not fit the default arena, with the arena
 # they need ("gc-mini: N bytes asked for" on stderr is then a known end, and any other program's
@@ -970,6 +977,23 @@ MINI_ARENA_NEEDS = {
     # it, as it runs the others here
     "int_divide_big": 2 << 20,
     "dynamic_equal_raises": 4 << 20,   # a tuple nested 80,000 deep
+}
+
+# Under --gc-mini: the programs that run out of the default arena ("gc-mini: N bytes asked for") and are not listed
+# above with the arena they need: they are built with arenas that grow (as --gc-mini-grow builds every program), so
+# that what they print is still compared
+MINI_GROW = {
+    "bytes_literals", "compressed_unclosed", "dataclass_key_object_field", "default_text_raises",
+    "dict_changed_in_eq", "dyn_compressed_files", "dynamic_exit", "dynamic_set_changed_by_eq",
+    "exception_text_deep", "functools_cache_full", "identity_numbers", "int_huge_positions", "io_binary", "io_held",
+    "io_in_scope", "io_large", "io_memoryview", "io_mixed", "io_pieces", "io_text", "io_unclosed", "io_unnamed",
+    "log_file", "log_inject", "log_limits", "os_pread", "recursion_limit_deep", "set_of_objects_hashes",
+    "shadow_quiet", "std_bz2", "std_collections_more", "std_compressed_files", "std_configparser",
+    "std_csv_sniffer", "std_difflib", "std_gzip", "std_hashlib", "std_html", "std_htmlparser", "std_json_files",
+    "std_lzma", "std_mimetypes", "std_pathlib", "std_re", "std_re_assertions", "std_subprocess",
+    "std_tomllib_typed", "std_zlib", "std_zstd", "str_find_periodic", "suspended_at_end",
+    "vm_dynamic_compat_containers", "vm_dynamic_compat_limits", "vm_dynamic_function_identity",
+    "vm_dynamic_place_caches",
 }
 
 # (-Wno-reserved-module-identifier: a module of the program may be named _scan)
@@ -1188,18 +1212,21 @@ def main() -> int:
                 label += " release"
             checks = release and program in DEBUG_CHECK_PROGRAMS and not args.debug_checks
             headers = not args.modules or cc.split("=")[0] == "gcc"
+            grows = args.gc_mini is not None and (args.gc_mini_grow or program in MINI_GROW)
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
                          + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "") + (f"-{args.sanitize}" if args.sanitize else "")
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-steps" if args.gc_steps else "")
                          + ("-freeze" if args.gc_freeze else "")
-                         + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
+                         + ("-grow" if grows else "")
                          + ("-checks" if checks or args.debug_checks else "")
                          + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + (f"-int{args.int}" if args.int else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else []), *(["--debug-checks"] if checks else [])]
             cc_env = reserved_env(cc, build_env)
+            if grows and cc_env is not None:
+                cc_env = {**cc_env, "SNAKEHEAD_CLANG_FLAGS": cc_env["SNAKEHEAD_CLANG_FLAGS"].replace("-DSNAKEHEAD_GC_MINI_NO_GROW", "")}
             b = run(cmd, env=cc_env)
             if headers and program in MODULE_HOSTS:
                 rejected = b.returncode != 0 and MODULE_HOST_ERROR in b.stderr

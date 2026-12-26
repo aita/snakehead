@@ -184,15 +184,13 @@ void snk_h_top()
     py::print(tmp_12);  SNK_CHECK_GC(41);
     dyn_percent_order::fmt = py::stored_global<str>("%s %s");
     // L43: print("%r" % (a,) + "%s" % (g,), "%s" % a, g)
-    // L43: print("%r" % (a,) + "%s" % (g,), "%s" % a, g)
     str tmp_13 = str(repr_text(dyn_percent_order::a));  SNK_KEEP(tmp_13); SNK_CHECK_GC(43);
     str value_6 = py::format(tmp_13, dyn_percent_order::g);  SNK_KEEP(value_6); SNK_CHECK_GC(43);
     str held43 = value_6;  SNK_KEEP(held43);
     Any held43_2 = py::dyn::mod(py::box(str("%s")), py::box(dyn_percent_order::a));
             SNK_KEEP(held43_2); SNK_CHECK_GC(43);
     Int held43_3 = dyn_percent_order::g;  SNK_KEEP(held43_3);
-    py::print_with(" ", " ", held43);  SNK_CHECK_GC(43);
-    py::print_with(" ", "\n", held43_2, held43_3);  SNK_CHECK_GC(43);
+    py::print_in_turn(held43, held43_2, held43_3);  SNK_CHECK_GC(43);
     // L44: print("%s: %s" % ([a, b], g), shown)
     str tmp_14 =
             py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "",

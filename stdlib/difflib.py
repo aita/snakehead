@@ -1379,7 +1379,7 @@ def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUN
     + tree
     + emu
     """
-    return Differ(linejunk, charjunk).compare(a, b)
+    yield from Differ(linejunk, charjunk).compare(a, b)
 
 def _marker_runs(markers):
     "Each run of one of + - ^ in a line of an ndiff's marks: the mark, and where it starts and ends"

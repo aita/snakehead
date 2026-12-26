@@ -44,12 +44,12 @@ void runs()
             std::variant<::snk::subprocess::CompletedProcess<bytes>*,
             ::snk::subprocess::CompletedProcess<str>*>) run_1,
             (::snk::subprocess::CompletedProcess<str>*) r, (str) stdout_1, (list<str>) print_arg1,
-            (str) print_arg2, (Int) print_arg3, (str) print_text0,
+            (str) print_arg2, (Int) print_arg3,
             (
             std::variant<::snk::subprocess::CompletedProcess<bytes>*,
             ::snk::subprocess::CompletedProcess<str>*>) run_2,
             (::snk::subprocess::CompletedProcess<bytes>*) b, (bytes) print_arg1_2,
-            (std::variant<list<str>, str>) print_arg2_2, (str) print_text0_2,
+            (std::variant<list<str>, str>) print_arg2_2, (str) print_text0,
             (
             std::variant<::snk::subprocess::CompletedProcess<bytes>*,
             ::snk::subprocess::CompletedProcess<str>*>) run_3,
@@ -73,7 +73,7 @@ void runs()
             (std::variant<list<str>, str>) print_arg2_3,
             (std::variant<bytes, str, std::monostate>) print_arg3_2,
             (std::variant<bytes, str, std::monostate>) print_arg4,
-            (std::variant<bytes, str, std::monostate>) print_arg5, (str) print_text0_3,
+            (std::variant<bytes, str, std::monostate>) print_arg5, (str) print_text0_2,
             (str) print_arg1_4);
 
     // L13: r = subprocess.run([SH, "-c", "echo out; echo err >&2; exit 3"], capture_output=True,
@@ -107,8 +107,7 @@ void runs()
     list<str> print_arg1 = stdout_1.splitlines();  SNK_KEEP(print_arg1); SNK_GC();
     str print_arg2 = r->stderr_();  SNK_KEEP(print_arg2); SNK_CHECK(14);
     Int print_arg3 = r->returncode;  SNK_KEEP(print_arg3);
-    str print_text0 = r->str_();  SNK_KEEP(print_text0); SNK_CHECK(14);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3);  SNK_CHECK_GC(14);
+    py::print(py::text_of(r), print_arg1, print_arg2, print_arg3);  SNK_CHECK_GC(14);
     // L15: b = subprocess.run([SH, "-c", "cat"], input=b"\x00\xff\r\n", stdout=PIPE)
     std::variant<::snk::subprocess::CompletedProcess<bytes>*,
             ::snk::subprocess::CompletedProcess<str>*> run_2 =
@@ -139,8 +138,8 @@ void runs()
     // L16: print(b, b.stdout, b.args)
     bytes print_arg1_2 = b->stdout_();  SNK_KEEP(print_arg1_2); SNK_CHECK(16);
     std::variant<list<str>, str> print_arg2_2 = b->args;  SNK_KEEP(print_arg2_2);
-    str print_text0_2 = b->str_();  SNK_KEEP(print_text0_2); SNK_CHECK(16);
-    py::print(print_text0_2, print_arg1_2, std_subprocess::union_text_(print_arg2_2));
+    str print_text0 = b->str_();  SNK_KEEP(print_text0); SNK_CHECK(16);
+    py::print(print_text0, print_arg1_2, std_subprocess::union_text_(print_arg2_2));
             SNK_CHECK_GC(16);
     // L17: print(subprocess.run("echo $0 $1; true", shell=True, stdout=PIPE,
     //         encoding="utf-8").stdout)
@@ -336,9 +335,9 @@ void runs()
             -1, Optional<Int>{py::nothing});
             SNK_KEEP(check_output_2);
             SNK_DROP(check_output_1, run_1, run_2, run_3, run_4, run_5, run_6, print_arg1);
-            SNK_DROP(print_arg1_2, print_arg2, print_arg2_2, print_text0, print_text0_2, stdout_1);
-            SNK_DROP(stdout_2, stdout_3, stdout_4, stdout_5, tmp_1, tmp_2, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(22);
+            SNK_DROP(print_arg1_2, print_arg2, print_arg2_2, print_text0, stdout_1, stdout_2);
+            SNK_DROP(stdout_3, stdout_4, stdout_5, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6); SNK_CHECK_GC(22);
     str tmp_8 = py::overload_member<1>(check_output_2, "check_output", "str", "bytes|str");
             SNK_KEEP(tmp_8); SNK_DROP(check_output_2); SNK_CHECK_GC(22);
     py::print(tmp_7, tmp_8);  SNK_DROP(tmp_7, tmp_8); SNK_CHECK_GC(22);
@@ -434,11 +433,11 @@ void runs()
         std::variant<bytes, str, std::monostate> print_arg3_2 = e->output;  SNK_KEEP(print_arg3_2);
         std::variant<bytes, str, std::monostate> print_arg4 = e->stderr_;  SNK_KEEP(print_arg4);
         std::variant<bytes, str, std::monostate> print_arg5 = e->stdout_();  SNK_KEEP(print_arg5);
-        str print_text0_3 = e->str_();  SNK_KEEP(print_text0_3); SNK_CHECK(29);
-        py::print(print_text0_3, print_arg1_3, std_subprocess::union_text_(print_arg2_3),
+        str print_text0_2 = e->str_();  SNK_KEEP(print_text0_2); SNK_CHECK(29);
+        py::print(print_text0_2, print_arg1_3, std_subprocess::union_text_(print_arg2_3),
                 std_subprocess::union_text_(print_arg3_2), std_subprocess::union_text_(print_arg4),
                 std_subprocess::union_text_(print_arg5));
-                SNK_DROP(print_arg2_3, print_arg3_2, print_arg4, print_arg5, print_text0_3);
+                SNK_DROP(print_arg2_3, print_arg3_2, print_arg4, print_arg5, print_text0_2);
                 SNK_CHECK_GC(29);
     } SNK_END_TRY
     SNK_TRY {
@@ -447,8 +446,7 @@ void runs()
         // L33: print(e, repr(e.output))
         str print_arg1_4 = str(std_subprocess::union_repr_(e->output));
                 SNK_KEEP(print_arg1_4); SNK_GC();
-        str print_text0_4 = e->str_();  SNK_CHECK(33);
-        py::print(print_text0_4, print_arg1_4);  SNK_DROP(print_arg1_4); SNK_CHECK_GC(33);
+        py::print(py::text_of(e), print_arg1_4);  SNK_DROP(print_arg1_4); SNK_CHECK_GC(33);
     } SNK_END_TRY
     SNK_LARGE_FRAME_END();
 }
@@ -893,8 +891,9 @@ void files()
         err = values_1.second;  SNK_KEEP(err); SNK_DROP(values_1);
         // L76: print(out, err, q.returncode, q)
         Optional<Int> print_arg2 = q->returncode;  SNK_KEEP(print_arg2);
-        py::print(out_, err, std_subprocess::union_text_(print_arg2), py::text_of(q));
+        py::print_with(" ", " ", out_, err, std_subprocess::union_text_(print_arg2));
                 SNK_DROP(print_arg2); SNK_CHECK_GC(76);
+        py::print(py::text_of(q));  SNK_CHECK_GC(76);
     } SNK_END_WITH  SNK_PASS();
     bytes big = py::bytes_literal<"0123456789abcdef">() * 40000;  SNK_KEEP(big); SNK_GC();
     // L79: with Popen([SH, "-c", "cat; cat /dev/null >&2"], stdin=PIPE, stdout=PIPE, stderr=PIPE)

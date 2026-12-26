@@ -944,7 +944,9 @@ let record_of (r : result) : Record.t =
 
 (* The warnings of a run, printed once the program is loaded: a module taken again with its names as Anys
    starts them over (Front.load_program). *)
-let notes : string list ref = ref []
+let notes : (string * A.loc * string) list ref = ref []
+(* ... and of dynamic modules, which `untyped` has (Untyped) *)
+let dynamic_notes : (string * A.loc * string) list ref = ref []
 
 (* Runs inference over [units] with [check] (the checker over the given trees, its state
    reset). The record [record] gives the hints inferred again. *)
@@ -1054,10 +1056,9 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
              error fi.iu fi.istmt.sloc "%s overrides a method called in a module checked before this one, which does not see it: its types cannot be inferred there yet, so it needs written hints"
                fi.iqual
          | _ -> ());
-        (* (dynamic code runs without its types: nothing to tell) *)
-        if not (Hashtbl.mem Types.marked_mods fi.iu.cname || Hashtbl.mem Types.mixed_mods fi.iu.cname) then
-        notes := !notes @ [ Printf.sprintf "%s:%d:%d: warning: %s is never called, so its types are not inferred: it is not compiled (add hints, or call it)"
-                         fi.iu.display fi.istmt.sloc.line (fi.istmt.sloc.col + 1) fi.iqual ]) uncalled;
+        (* (dynamic code runs without its types: nothing to tell unless its types are asked for) *)
+        let notes = if Hashtbl.mem Types.marked_mods fi.iu.cname || Hashtbl.mem Types.mixed_mods fi.iu.cname then dynamic_notes else notes in
+        notes := !notes @ [ (fi.iu.display, fi.istmt.sloc, fi.iqual) ]) uncalled;
     (* each function's hints *)
     let insts fkey = List.rev (List.filter (fun (i : Implicit.inst) -> i.fkey = fkey && i.done_) !Implicit.order) in
     (* in a dynamic module, what has no one type is an Any in the next run: the others are looked at too *)

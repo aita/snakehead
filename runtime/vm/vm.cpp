@@ -898,6 +898,7 @@ struct Func {
     // (the calls and loop rounds left before it is asked for: jit::ready)
     mutable std::uint32_t countdown = 1;
     mutable bool met = false;
+    mutable std::uint8_t boxes = 0;   // how its result becomes an Any (jit::Boxes; 0: not asked yet)
 #endif
     Function tb{nullptr, nullptr, 0};   // what a traceback entry names
     std::uint32_t line_at(std::uint32_t pc) const
@@ -996,6 +997,9 @@ struct VClass {
     int attrs_slot = -1;
     // whether an object of it was given one of a method's name: a call asks the object first from then on (own_attr)
     mutable bool hides = false;
+#if SNAKEHEAD_VM_JIT
+    mutable std::uint8_t by_identity = 0;   // whether == of its objects is `is` (jit::by_identity): 1, 2 no, 0 not asked yet
+#endif
     // whether a field or a class attribute of it hides a method of a base (hidden_methods): 0 no, 1 yes, -1 not asked yet
     mutable std::int8_t covers = -1;
     // the class defaults a read of a field not set finds (CPython's class attribute): by index
@@ -2541,7 +2545,10 @@ constexpr NativeEntry native_table[] = {
     {"int.bit_length", NV(x) *r = wI(snakehead::int_bit_length(iv(a[0]))); NE},
     {"bit_count", NV(x) *r = wi(__builtin_popcountll(static_cast<std::uint64_t>(iv(a[0]).value()))); NE},
     {"tuple.at", NV(x)   // (t, i, its length): negative from the end
-        std::int64_t i = iv(a[1]).value();
+        const Int at = iv(a[1]);
+        if (at != Int(at.clamped()))
+            return raise_text<IndexError>("cannot fit 'int' into an index-sized integer");
+        std::int64_t i = at.value();
         const std::int64_t len = iv(a[2]).value();
         if (i < 0)
             i += len;
@@ -7285,7 +7292,7 @@ void reflect_native(int op, Word* a, Word* r)
         const std::uint8_t k = member_kind(c, n);
         if (k == 5)
             reflect_attribute_error("property '" + n + "' of '" + short_name(c) + "' object has no setter");
-        else if (k == 1 || k == 2 || k == 3)
+        else if (k == 1 || k == 2 || k == 3 || k == 6)
             reflect_attribute_error("'" + short_name(c) + "' object attribute '" + n + "' is read-only");
         else
             reflect_attribute_error("'" + short_name(c) + "' object has no attribute '" + n + "' and no __dict__ for setting new attributes");
@@ -7972,7 +7979,11 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 }
             }
             auto* g = static_cast<GenObj*>(resumed->type == &dyniter_class.gctype ? static_cast<DynIter*>(resumed)->src.p : resumed);
-            const Word sent = R[opC(ins)];
+            Word sent = R[opC(ins)];
+            if ((mode_word & 0x100) != 0 && mode == M_FOR && sent.u != 0 && converts_sent(g)) [[unlikely]] {   // (an Any into another type)
+                sent = sent_as(g, sent);
+                VM_RAISED();
+            }
             const bool throwing = mode == M_THROW || mode == M_FORTHROW;
             if (mode == M_FORTHROW)
                 mode = M_FOR;   // (its outcome's)

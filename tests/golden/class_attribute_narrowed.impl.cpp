@@ -548,10 +548,8 @@ void snk_h_top()
     }
     bool print_arg2 = attribute_value_34 == attribute_value_35;
             SNK_DROP(attribute_value_34, attribute_value_35);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(91);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(91);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(91);
-    py::print(print_text1, print_arg2);  SNK_CHECK_GC(91);
+    py::print(py::text_of(print_arg0), py::text_of(print_arg1), print_arg2);
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(91);
 }
 
 // The module's initialisation (class_attribute_narrowed.py's top): it runs once, at the first

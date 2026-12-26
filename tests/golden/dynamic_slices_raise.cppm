@@ -63,7 +63,7 @@ inline bool snk_h_set_Zudyn_v_54_4{};
 
 // L6: def g():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct g final : Generator<Any, py::NoneType, py::NoneType> {
+struct g final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;

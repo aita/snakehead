@@ -266,29 +266,23 @@ void same(U* a, U* b)
 
     SNK_TRY {
         // L100: print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-        // L100: print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
         bool eq_1 = py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
                 SNK_CHECK_GC(100);
         bool held100 = eq_1;
-        // L100: print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
         Int _hash_1 = a->hash_();  SNK_CHECK(100);
         Int held100_2 = py::hash_result(_hash_1);  SNK_KEEP(held100_2); SNK_GC();
         list<U*> held100_3{a, b};  SNK_KEEP(held100_3);
         dict<U*, Int> held100_4 = dict<U*, Int>{{a, 1}};  SNK_KEEP(held100_4); SNK_CHECK(100);
         bool held100_5 = a->snk_u_ZuZult_Zu(b);  SNK_CHECK(100);
         Int held100_6 = a->operator+(1);  SNK_KEEP(held100_6); SNK_CHECK(100);
-        // L100: print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
         list<U*> snk_u = list<U*>{a, b};
         fn<bool(U*, U*)> snk_u_1 = lambda_closure_0{};
         list<U*> held100_7 = py::sorted_less(snk_u, snk_u_1, false);
                 SNK_KEEP(held100_7); SNK_CHECK_GC(100);
         str held100_8 = a->str_();  SNK_KEEP(held100_8); SNK_CHECK(100);
-        py::print_with(" ", " ", held100, held100_2);  SNK_CHECK_GC(100);
-        py::print_with(" ", " ", held100_3);  SNK_DROP(held100_3); SNK_CHECK_GC(100);
-        py::print_with(" ", " ", held100_4, held100_5, held100_6);
-                SNK_DROP(held100_4); SNK_CHECK_GC(100);
-        py::print_with(" ", "\n", held100_7, held100_8);
-                SNK_DROP(held100_7, held100_8); SNK_CHECK_GC(100);
+        py::print_in_turn(held100, held100_2, held100_3, held100_4, held100_5, held100_6, held100_7,
+                held100_8);
+                SNK_DROP(held100_3, held100_4, held100_7, held100_8); SNK_CHECK_GC(100);
     } SNK_EXCEPT(Bad, e) {
         py::print("Bad", py::text_of_exception(e));  SNK_CHECK_GC(102);
     } SNK_END_TRY

@@ -122,7 +122,6 @@ void ask(Any x, list<Any> values)
     SNK_DEF("ask", 36, void);
 
     // L37: print([x == v for v in values], [v == x for v in values], [x != v for v in values])
-    // L37: print([x == v for v in values], [v == x for v in values], [x != v for v in values])
     list<Any> comp;
             SNK_ROOTS(x, values, comp, (Any) v, (Any) held37, (list<Any>) comp_2, (Any) v_2,
                     (Any) held37_2, (list<Any>) comp_3, (Any) v_3, (Any) held37_3);
@@ -131,14 +130,12 @@ void ask(Any x, list<Any> values)
         comp.append(py::box(tmp_1));  SNK_CHECK(37);
     }
     Any held37 = py::box(comp);  SNK_KEEP(held37); SNK_DROP(comp); SNK_GC();
-    // L37: print([x == v for v in values], [v == x for v in values], [x != v for v in values])
     list<Any> comp_2;  SNK_KEEP(comp_2);
     for (Any v_2 : values) {  SNK_KEEP(v_2); SNK_GC_POLL(37);
         bool tmp_2 = py::dyn::eq(v_2, x);  SNK_CHECK(37);
         comp_2.append(py::box(tmp_2));  SNK_CHECK(37);
     }
     Any held37_2 = py::box(comp_2);  SNK_KEEP(held37_2); SNK_DROP(comp_2); SNK_GC();
-    // L37: print([x == v for v in values], [v == x for v in values], [x != v for v in values])
     list<Any> comp_3;  SNK_KEEP(comp_3);
     for (Any v_3 : values) {  SNK_KEEP(v_3); SNK_GC_POLL(37);
         bool tmp_3 = py::dyn::ne(x, v_3);  SNK_CHECK(37);
@@ -146,9 +143,8 @@ void ask(Any x, list<Any> values)
     }
             SNK_DROP(values, x);
     Any held37_3 = py::box(comp_3);  SNK_KEEP(held37_3); SNK_DROP(comp_3); SNK_GC();
-    py::print_with(" ", " ", held37);  SNK_DROP(held37); SNK_CHECK_GC(37);
-    py::print_with(" ", " ", held37_2);  SNK_DROP(held37_2); SNK_CHECK_GC(37);
-    py::print_with(" ", "\n", held37_3);  SNK_DROP(held37_3); SNK_CHECK_GC(37);
+    py::print_in_turn(held37, held37_2, held37_3);
+            SNK_DROP(held37, held37_2, held37_3); SNK_CHECK_GC(37);
 }
 
 // dyn_eq_object.py's top, which the initialisation runs.
@@ -195,26 +191,18 @@ void snk_h_top()
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
             {dyn_eq_object::x, py::box(list<Any>{py::box(str("two")), py::box(str("one"))})}));
             SNK_CHECK_GC(44);
-    // L44: print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in
-    //         {"one"}, [None, "one"].index(x), ["one", x].count("one"))
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("one")), py::box(Int(1))});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(44);
     bool held44_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {dyn_eq_object::x, tmp_16}));
             SNK_CHECK_GC(44);
-    // L44: print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in
-    //         {"one"}, [None, "one"].index(x), ["one", x].count("one"))
     Any snk_u = py::box(str("one"));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "dict_of", {dyn_eq_object::x, py::box(Int(1))});
             SNK_KEEP(tmp_17); SNK_CHECK_GC(44);
     bool held44_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_17}));
             SNK_CHECK_GC(44);
-    // L44: print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in
-    //         {"one"}, [None, "one"].index(x), ["one", x].count("one"))
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("one")), py::box(Int(7))});
             SNK_KEEP(tmp_18); SNK_CHECK_GC(44);
     Any held44_4 = py::dyn::getitem(tmp_18, dyn_eq_object::x);  SNK_KEEP(held44_4); SNK_CHECK(44);
-    // L44: print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in
-    //         {"one"}, [None, "one"].index(x), ["one", x].count("one"))
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(str("one"))});
             SNK_KEEP(tmp_19); SNK_CHECK_GC(44);
     bool held44_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {dyn_eq_object::x, tmp_19}));
@@ -224,10 +212,8 @@ void snk_h_top()
     Any held44_7 = py::dyn::callmethod(site_count_1,
             py::box(list<Any>{py::box(str("one")), dyn_eq_object::x}), {py::box(str("one"))});
             SNK_KEEP(held44_7); SNK_CHECK_GC(44);
-    py::print_with(" ", " ", held44, held44_2, held44_3);  SNK_GC();
-    py::print_with(" ", " ", held44_4, held44_5);  SNK_CHECK_GC(44);
-    py::print_with(" ", " ", held44_6);  SNK_CHECK_GC(44);
-    py::print_with(" ", "\n", held44_7);  SNK_CHECK_GC(44);
+    py::print_in_turn(held44, held44_2, held44_3, held44_4, held44_5, held44_6, held44_7);
+            SNK_CHECK_GC(44);
     // L45: ask(Louder("one"), ["one", 3, None])
     Any tmp_20 = py::box(py::init(py::make<Louder>(), "one"));  SNK_KEEP(tmp_20); SNK_CHECK_GC(45);
     dyn_eq_object::ask(tmp_20, list<Any>{py::box(str("one")), py::box(Int(3)), Any()});

@@ -93,12 +93,8 @@ void show(Any a, Any b)
 
     static constinit const py::dyn::Site site_clear_1{"clear"};
     // L26: print(a, b, LOG)
-    Any held26 = a;
-    Any held26_2 = b;
-    Any held26_3 = dynamic_set_small_table::LOG;  SNK_ROOTS(held26_2, held26_3);
-    py::print_with(" ", " ", held26);  SNK_CHECK_GC(26);
-    py::print_with(" ", " ", held26_2);  SNK_DROP(held26_2); SNK_CHECK_GC(26);
-    py::print_with(" ", "\n", held26_3);  SNK_DROP(held26_3); SNK_CHECK_GC(26);
+    Any held26 = dynamic_set_small_table::LOG;  SNK_ROOTS(a, b, held26);
+    py::print_in_turn(a, b, held26);  SNK_DROP(a, b, held26); SNK_CHECK_GC(26);
     py::dyn::callmethod(site_clear_1, dynamic_set_small_table::LOG, {});  SNK_CHECK(27);
 }
 

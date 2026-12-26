@@ -456,9 +456,8 @@ Any lambda_closure_32::operator()()
     SNK_DEF_RECURSIVE("<lambda>", 103, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L103: b[Sh(b, 0):]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(44), "",
-            {b->value, py::box(py::init(py::make<Sh>(), b->value, 0)), Any(), Any()});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
+    Any tmp_1 = py::dyn::getslice(b->value, py::box(py::init(py::make<Sh>(), b->value, 0)), Any(),
+            Any());  SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
     return tmp_1;
 }
 

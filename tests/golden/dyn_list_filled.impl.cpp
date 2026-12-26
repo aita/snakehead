@@ -131,17 +131,14 @@ void snk_h_top()
     Counter* counter_1 = py::init(py::make<Counter>());  SNK_KEEP(counter_1); SNK_CHECK(28);
     dyn_list_filled::c = py::stored_global<Any>(py::box(counter_1));  SNK_GC();
     // L29: print(table(4), [None] * c.next(), [c.n] * c.next(), [c] * 0)
-    // L29: print(table(4), [None] * c.next(), [c.n] * c.next(), [c] * 0)
     list<Any> table_1 = dyn_list_filled::table(4);  SNK_KEEP(table_1); SNK_CHECK(29);
     Any held29 = py::box(table_1);  SNK_KEEP(held29); SNK_GC();
-    // L29: print(table(4), [None] * c.next(), [c.n] * c.next(), [c] * 0)
     Any snk_u = py::box(list<Any>{Any()});  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::is_exactly_plainly<Counter>(dyn_list_filled::c)
             ? py::dyn::as_a<Counter>(dyn_list_filled::c)->next()
             : py::dyn::callmethod(site_next_1, dyn_list_filled::c, {});
             SNK_KEEP(tmp_1); SNK_CHECK(29);
     Any held29_2 = py::dyn::mul(snk_u, tmp_1);  SNK_KEEP(held29_2); SNK_CHECK(29);
-    // L29: print(table(4), [None] * c.next(), [c.n] * c.next(), [c] * 0)
     Any tmp_2 = py::dyn::is_exactly<Counter>(dyn_list_filled::c)
             ? py::dyn::as_a<Counter>(dyn_list_filled::c)->n
             : py::dyn::getattr(site_n_1, dyn_list_filled::c);  SNK_KEEP(tmp_2); SNK_CHECK(29);
@@ -152,9 +149,7 @@ void snk_h_top()
             SNK_KEEP(tmp_3); SNK_CHECK(29);
     Any held29_3 = py::dyn::mul(snk_u_1, tmp_3);  SNK_KEEP(held29_3); SNK_CHECK(29);
     Any held29_4 = py::box(list<Any>::filled(dyn_list_filled::c, 0));  SNK_KEEP(held29_4); SNK_GC();
-    py::print_with(" ", " ", held29);  SNK_CHECK_GC(29);
-    py::print_with(" ", " ", held29_2);  SNK_CHECK_GC(29);
-    py::print_with(" ", "\n", held29_3, held29_4);  SNK_CHECK_GC(29);
+    py::print_in_turn(held29, held29_2, held29_3, held29_4);  SNK_CHECK_GC(29);
     dyn_list_filled::xs = py::stored_global<list<Any>>(list<Any>::filled(dyn_list_filled::c, 3));
             SNK_GC();
     py::dyn::setattr(site_n_2, dyn_list_filled::xs.unchecked(1), py::box(Int(9)));

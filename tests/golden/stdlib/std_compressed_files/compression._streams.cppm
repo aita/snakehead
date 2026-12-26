@@ -266,24 +266,24 @@ inline const py::dyn::Method snk_dyn_Decoder_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<Decoder*>(o)->decompress(a0_, a1_)); }},
+        return py::box(static_cast<Decoder*>(o)->Decoder::decompress(a0_, a1_)); }},
     {"ended", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Decoder*>(o)->ended()); }},
+         return py::box(static_cast<Decoder*>(o)->Decoder::ended()); }},
     {"needs_input", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Decoder*>(o)->needs_input()); }},
+         return py::box(static_cast<Decoder*>(o)->Decoder::needs_input()); }},
     {"unused_data", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Decoder*>(o)->unused_data()); }},
+         return py::box(static_cast<Decoder*>(o)->Decoder::unused_data()); }},
     {"another", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Decoder*>(o)->another()); }},
+         return py::box(static_cast<Decoder*>(o)->Decoder::another()); }},
     {"follows", snk_dyn_Decoder_params5_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         if (py::raised()) return Any();
-        return py::dyn::boxed(static_cast<Decoder*>(o)->follows(a0_, a1_)); }},
+        return py::dyn::boxed(static_cast<Decoder*>(o)->Decoder::follows(a0_, a1_)); }},
 };
 inline const py::dyn::ClassTable snk_dyn_Decoder_{&Decoder::descriptor, nullptr, 0,
         snk_dyn_Decoder_methods_, 6, nullptr, 0, nullptr, nullptr, 0,
@@ -340,10 +340,10 @@ inline const py::dyn::Method snk_dyn_DecompressReader_methods_[] = {
     {"more", snk_dyn_DecompressReader_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<DecompressReader*>(o)->more(a0_)); }},
+        return py::box(static_cast<DecompressReader*>(o)->DecompressReader::more(a0_)); }},
     {"rewind", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<DecompressReader*>(o)->rewind(); return Any(); }},
+         static_cast<DecompressReader*>(o)->DecompressReader::rewind(); return Any(); }},
     {"_fill", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<DecompressReader*>(o)->_fill()); }},
@@ -444,10 +444,10 @@ inline const py::dyn::Method snk_dyn_CompressedFile_methods_[] = {
     {"_packed", snk_dyn_CompressedFile_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<CompressedFile*>(o)->_packed(a0_)); }},
+        return py::box(static_cast<CompressedFile*>(o)->CompressedFile::_packed(a0_)); }},
     {"_rest", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<CompressedFile*>(o)->_rest()); }},
+         return py::box(static_cast<CompressedFile*>(o)->CompressedFile::_rest()); }},
     {"_check_not_closed", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<CompressedFile*>(o)->_check_not_closed(); return Any(); }},
@@ -459,52 +459,52 @@ inline const py::dyn::Method snk_dyn_CompressedFile_methods_[] = {
          static_cast<CompressedFile*>(o)->close(); return Any(); }},
     {"fileno", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<CompressedFile*>(o)->fileno()); }},
+         return py::box(static_cast<CompressedFile*>(o)->CompressedFile::fileno()); }},
     {"seekable", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<CompressedFile*>(o)->seekable()); }},
+         return py::box(static_cast<CompressedFile*>(o)->CompressedFile::seekable()); }},
     {"readable", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<CompressedFile*>(o)->readable()); }},
+         return py::box(static_cast<CompressedFile*>(o)->CompressedFile::readable()); }},
     {"writable", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<CompressedFile*>(o)->writable()); }},
+         return py::box(static_cast<CompressedFile*>(o)->CompressedFile::writable()); }},
     {"peek", snk_dyn_CompressedFile_params12_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(-1) : py::dyn::to_int(a[0]));
-        if (py::raised()) return Any(); return py::box(static_cast<CompressedFile*>(o)->peek(a0_));
-        }},
+        if (py::raised()) return Any();
+        return py::box(static_cast<CompressedFile*>(o)->CompressedFile::peek(a0_)); }},
     {"read", snk_dyn_CompressedFile_params13_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
-        return py::box(static_cast<CompressedFile*>(o)->read(a0_)); }},
+        return py::box(static_cast<CompressedFile*>(o)->CompressedFile::read(a0_)); }},
     {"read1", snk_dyn_CompressedFile_params14_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
-        return py::box(static_cast<CompressedFile*>(o)->read1(a0_)); }},
+        return py::box(static_cast<CompressedFile*>(o)->CompressedFile::read1(a0_)); }},
     {"readline", snk_dyn_CompressedFile_params15_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
-        return py::box(static_cast<CompressedFile*>(o)->readline(a0_)); }},
+        return py::box(static_cast<CompressedFile*>(o)->CompressedFile::readline(a0_)); }},
     {"write", snk_dyn_CompressedFile_params16_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<CompressedFile*>(o)->write(a0_)); }},
+        return py::box(static_cast<CompressedFile*>(o)->CompressedFile::write(a0_)); }},
     {"flush", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<CompressedFile*>(o)->flush(); return Any(); }},
+         static_cast<CompressedFile*>(o)->CompressedFile::flush(); return Any(); }},
     {"seek", snk_dyn_CompressedFile_params18_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
         if (py::raised()) return Any();
-        return py::box(static_cast<CompressedFile*>(o)->seek(a0_, a1_)); }},
+        return py::box(static_cast<CompressedFile*>(o)->CompressedFile::seek(a0_, a1_)); }},
     {"tell", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<CompressedFile*>(o)->tell()); }},

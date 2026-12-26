@@ -61,7 +61,7 @@ SNK_SMALL str S::repr_()
 {
     SNK_DEF("__repr__", 16, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) _repr_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) _repr_1);
     // L17: return "S" + super().__repr__()
     str _repr_1 = R::repr_();  SNK_KEEP(_repr_1); SNK_CHECK_GC(17);
     return "S" + _repr_1;
@@ -97,10 +97,8 @@ void show(P* p)
     str tmp_1 = str(repr_text(p));  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     str print_arg2 = py::format(tmp_1);  SNK_KEEP(print_arg2); SNK_DROP(tmp_1); SNK_GC();
     str print_arg3 = p->str_();  SNK_KEEP(print_arg3); SNK_CHECK(33);
-    str print_text0 = p->str_();  SNK_DROP(p); SNK_CHECK(33);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(33);
-    py::print(print_arg1, print_arg2, print_arg3);
-            SNK_DROP(print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(33);
+    py::print_in_turn(py::text_of(p), print_arg1, print_arg2, print_arg3);
+            SNK_DROP(p, print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(33);
 }
 
 // dataclass_written_repr.py's top, which the initialisation runs.
@@ -118,8 +116,8 @@ void snk_h_top()
     S* print_arg0 = dataclass_written_repr::r;  SNK_KEEP(print_arg0);
     str print_arg1 = str(repr_text(dataclass_written_repr::r));
             SNK_KEEP(print_arg1); SNK_CHECK_GC(42);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(42);
-    py::print(print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(42);
+    py::print(py::text_of(print_arg0), print_arg1);
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(42);
 }
 
 // The module's initialisation (dataclass_written_repr.py's top): it runs once, at the first import

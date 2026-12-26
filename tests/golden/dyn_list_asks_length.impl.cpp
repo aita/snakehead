@@ -44,12 +44,11 @@ Int L::snk_u_ZuZulen_Zu()
 // L14: def __iter__(self):
 Any L::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF_RECURSIVE("__iter__", 14, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("__iter__", 14, Any);  SNK_ROOTS((Any) tmp_1);
 
     py::print("iter");  SNK_GC();
     // L16: return iter([2, 1])
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
-            {py::box(list<Any>{py::box(Int(2)), py::box(Int(1))})});
+    Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(2)), py::box(Int(1))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     return tmp_1;
 }
@@ -67,12 +66,11 @@ Int Odd::snk_u_ZuZulen_Zu()
 // L24: def __iter__(self):
 Any Odd::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF_RECURSIVE("__iter__", 24, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("__iter__", 24, Any);  SNK_ROOTS((Any) tmp_1);
 
     py::print("iter");  SNK_GC();
     // L26: return iter([2, 1])
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
-            {py::box(list<Any>{py::box(Int(2)), py::box(Int(1))})});
+    Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(2)), py::box(Int(1))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
     return tmp_1;
 }
@@ -167,8 +165,7 @@ Any f(Any x, Int k)
     }
     if (k == 10) {
         ys = py::box(list<Any>{py::box(Int(0)), py::box(Int(1))});  SNK_KEEP(ys); SNK_GC();
-        py::dyn::run(py::dyn::Op(45), "", {ys, py::box(Int(1)), Any(), Any(), x});
-                SNK_CHECK_GC(61);
+        py::dyn::setslice(ys, py::box(Int(1)), Any(), Any(), x);  SNK_CHECK_GC(61);
         return ys;
     }
     if (k == 11) {

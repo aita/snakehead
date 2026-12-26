@@ -169,8 +169,7 @@ void one(Int k, Any held)
     } SNK_EXCEPT(SystemExit, e) {
         // L44: print(k, "SystemExit", e.code)
         Any held44 = py::dyn::getattr(site_code_1, py::box(e));  SNK_KEEP(held44); SNK_CHECK_GC(44);
-        py::print_with(" ", " ", k, "SystemExit");  SNK_CHECK_GC(44);
-        py::print_with(" ", "\n", held44);  SNK_DROP(held44); SNK_CHECK_GC(44);
+        py::print_in_turn(k, "SystemExit", held44);  SNK_DROP(held44); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 

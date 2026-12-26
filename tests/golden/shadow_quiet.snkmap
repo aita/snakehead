@@ -122,13 +122,13 @@ f 416 485 123 replaced
 525 142 print(sum(check(n, 30) for n in nodes))
 l 524 531
 533 144 print(e, e.node.tag, total(e.node))
-l 532 537
-539 145 print(length(chain(10000)))
-542 146 kept = in_a_branch(nodes)
-545 147 print([(k.tag, total(k)) for k in kept])
-554 148 print(grids(20, 15))
-556 149 bags = [Bag(k) for k in range(6)]
-567 150 print([(b.label, sum(n.tag for n in b.items)) for b in bags])
-579 151 print([big_locals(c, k) for k, c in enumerate(counters)])
-590 152 print([replaced(c, 30) for c in counters])
-f 489 597 137 main
+l 532 536
+538 145 print(length(chain(10000)))
+541 146 kept = in_a_branch(nodes)
+544 147 print([(k.tag, total(k)) for k in kept])
+553 148 print(grids(20, 15))
+555 149 bags = [Bag(k) for k in range(6)]
+566 150 print([(b.label, sum(n.tag for n in b.items)) for b in bags])
+578 151 print([big_locals(c, k) for k, c in enumerate(counters)])
+589 152 print([replaced(c, 30) for c in counters])
+f 489 596 137 main

@@ -34,6 +34,7 @@ struct Rec : Object {
     bytearray buf{};
     Optional<bytes> opt{};
     Int n{};
+    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(bytes tag, bytearray buf, Optional<bytes> opt = Optional<bytes>{py::nothing},
@@ -162,7 +163,8 @@ inline const py::dyn::DataField snk_dyn_Rec_data_[] = {
     {"n", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_Rec_{&Rec::descriptor, snk_dyn_Rec_fields_, 4, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_Rec_init_, 4,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Rec*>(o)->dyn_attrs_; },
+        snk_dyn_Rec_init_, 4,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bytes(a[0]);
         const auto a1_ = py::dyn::to_bytearray(a[1]);
         const auto a2_ = (py::dyn::missing(a[2])

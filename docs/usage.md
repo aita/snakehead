@@ -32,6 +32,7 @@ snakehead run app.py --dynamic                # every module of the program as d
 snakehead run app.py --assert-ranges          # check every proven int range where it runs (a test mode)
 snakehead run app.py --no-eager-free          # leave every big int to the collector (none given back at once)
 snakehead run app.py --no-opt                 # without the rewrites of the checked program (below)
+snakehead check --pedantic app.py             # code that is likely broken is an error (differences.md, "Warnings")
 snakehead check --opts app.py                 # what they rewrite, and what they leave and why
 snakehead check --values app.py               # the ordinary classes held by value, and why the others are not
 ```
@@ -57,6 +58,20 @@ the other clocks in nanoseconds, and the modules `datetime`, `base64` and `binas
 `ipaddress` are with 64 too. The register
 VM has `big` only, the default (docs/design/integers.md, docs/design/int-size.md).
 
+A file can carry its options itself, in a comment among its first ten lines and before its first statement
+([design/source-options.md](design/source-options.md)):
+
+```python
+# snakehead: dynamic, pedantic
+# snakehead: no-bigint, gc=mini
+```
+
+The words are the command line's options without the dashes. `dynamic`, `pedantic` and the warnings' levels are of the module that
+has them. `int=`, `no-bigint` and `threads=racy` are of the program: the main file says them, and an imported module that has one
+is an error in a program compiled otherwise. How the program is built (`gc=`, `kind=`, `libs=`, `static-cxx`, `modules`...) counts in the main
+file alone. The profile (`release`), paths and tools are given on the command line or in the project file. The command line wins
+over the comment, and the comment over `snakehead.build`; `check --show-options` prints what holds and where it is from.
+
 `--dynamic` (`check`, `build`, `run`, `vm`, `cpp`, `hir`, `annotate`; or `build(dynamic=True)` in
 `snakehead.build`) takes every module of the program as dynamic code (SPEC.md 3.2), as if each had the
 line `# snakehead: dynamic`, so that a program written for CPython need not be changed. A module that would
@@ -69,7 +84,8 @@ Python imports them; the option replaces the project file's.
 
 `check --show-inferred` prints the types found, and for each module how many of its names without hints are `Any`s;
 `SNAKEHEAD_DYNAMIC_WHY=1` prints each error that made names `Any`s, and which. A hint on such a name, a parameter above all,
-often gives the code after it its types back. Five small programs without hints (`bench/dynamic`), in seconds; every
+often gives the code after it its types back. `check --untyped-warnings=warn` names them, one for each cause, with the
+hint to write (differences.md, "Warnings"); `--pedantic` makes them errors. Five small programs without hints (`bench/dynamic`), in seconds; every
 name of them has a type:
 
 | | fib | loop | lists | floats | attrs |

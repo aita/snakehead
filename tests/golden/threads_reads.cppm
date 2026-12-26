@@ -93,7 +93,7 @@ template <class T> void one(list<T> xs, list<T> make, Random* r)
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(make.item(below_1, item_1), 41);
     T x = item_1;
-    std::int64_t n = py::len(xs).value();  SNK_ROOTS(xs, make, r, k, x, (Int) a);
+    std::int64_t n = py::len(xs).value();  SNK_ROOTS(xs, make, r, k, x);
     if (n < 40) {
         xs.extend(make);  SNK_GC();
     } else if (n > 400) {
@@ -123,8 +123,8 @@ template <class T> void one(list<T> xs, list<T> make, Random* r)
     } else if (k == 7) {
         xs.set_slice(nullptr, nullptr, make);  SNK_CHECK_GC(62);
     } else if (k == 8) {
-        Int a = r->below(py::small(n - 20));  SNK_KEEP(a); SNK_CHECK(64);
-        xs.set_slice(a, a + 20, make.slice(0, 10));  SNK_CHECK_GC(65);
+        Int a = r->below(py::small(n - 20));  SNK_CHECK(64);
+        xs.set_part(a, a + 20, make, 0, 10, 1);  SNK_CHECK_GC(65);
     } else if (k == 9) {
         xs.set_slice(0, 20, 2, make.slice(0, 10));  SNK_CHECK_GC(67);
     } else if (k == 10) {

@@ -399,10 +399,8 @@ void main()
     Optional<Int> print_arg9 = int_constants::opt(false);  SNK_KEEP(print_arg9);
     Int print_arg10 = int_constants::either(true, 1);  SNK_KEEP(print_arg10);
     Int print_arg11 = int_constants::default_(py::int_constant<LOW>());  SNK_KEEP(print_arg11);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(129);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(129);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(129);
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(129);
+    py::print_with(" ", " ", py::text_of(print_arg0), py::text_of(print_arg1));
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(129);
     py::print(print_arg2, print_arg3, print_arg4, print_arg5, print_arg6, print_arg7,
             int_constants::union_text_(print_arg8), int_constants::union_text_(print_arg9),
             print_arg10, print_arg11);

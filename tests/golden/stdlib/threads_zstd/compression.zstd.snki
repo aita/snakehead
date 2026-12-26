@@ -27,4 +27,4 @@ class ZstdFile(compression._streams.CompressedFile): heap
   def $get4_FLUSH_FRAME() -> int: noalloc
 def open(file: PathLike | _BinaryBase | str, mode: str, level: int | None, options: dict[int, int] | None, zstd_dict: Any, encoding: str | None, errors: str | None, newline: str | None) -> TextIOWrapper | ZstdFile: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError, KeyboardInterrupt, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, BaseException, EOFError; may allocate; escapes file, options, zstd_dict, encoding, errors, newline
 def $init() -> None: may allocate
-cpp-interface 69ef09f0e09d02b1729502ff4ab640c7
+cpp-interface f4976766cf375a1cee674ff19b1abdd3

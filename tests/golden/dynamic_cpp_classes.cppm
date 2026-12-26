@@ -330,8 +330,8 @@ inline const py::dyn::Method snk_dyn_Shape_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Shape*>(o)->describe(); }},
     {"area", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Shape*>(o)->area();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Shape*>(o)->Shape::area(); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Shape*>(o)->repr_()); }},

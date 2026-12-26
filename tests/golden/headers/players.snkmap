@@ -178,58 +178,58 @@ f 1789 2182 136 made_as_asked
 2585 161 for a in axes:
 2593 162 got.append(a)
 l 2552 2597
-2599 164 print("ValueError:", e, got)
-l 2598 2602
-2603 165 try:
-2605 166 print(axes[2])
-l 2604 2609
-2610 168 print("ValueError:", e)
-l 2610 2611
-2612 169 seats = Seats()
-2614 170 seats.sit(Pad(9))
-2619 171 print([s.id if s is not None else None for s in seats], None in seats)
-2719 172 first = seats[0]
-2723 173 if first is not None:
-2725 174 print(first.id, first in seats)
-2782 175 try:
-2784 176 print(len(Odd()))
-l 2783 2788
-2789 178 print("ValueError:", e)
-l 2789 2790
-2791 179 plain = Plain()
-2793 180 print(plain.len(), plain.at(3))
-f 2186 2802 151 others
-2806 183 def claimed() -> None:
-2810 185 names, seats = Names(), Seats()
-2819 186 for i in (2, 3, -4):
-2822 187 try:
-2824 188 print(names[i], end=" ")
-2833 189 print(seats[i] is None)
-l 2823 2839
-2840 191 print("IndexError:", e)
-l 2840 2841
-2845 192 print([n for n in names], len(seats))
-f 2807 2899 183 claimed
-2902 195 def squads() -> None:
-2906 196 a, b = Squad(), Squad()
-2915 197 a.plug(Pad(1))
-2920 198 print(a.len(), a.at(3), a.eq(b), a.hash(), len(a), a[0].id, [p.id for p in a], len(b))
-2981 199 print([a] == [b], [a] == [a], (a, 1) == (b, 1), b in [a], [b, a].index(a), [a, b].count(b))
-f 2903 2988 195 squads
-2991 202 def main() -> None:
-3001 203 basics()
-3002 204 changing()
-3003 205 as_iterable()
-3004 206 made_as_asked()
-3005 207 others()
-3006 208 team = Team("red")
-3008 209 print(len(team), bool(team))
-3016 210 team.plug(Pad(4))
-3021 211 team.plug(Pad(5))
-3026 212 print(team.name, len(team), team.ids(), team[-1].id, team.total(), sum_x(team))
-3039 213 claimed()
-3040 214 squads()
-3042 215 print(Room().swap(), garbage(5))
-3047 216 print([Deck(n).last() for n in range(1, 4)], len(Deck()))
-3064 217 print(ports(2)[2].id)   # IndexError, uncaught
-f 2992 3072 202 main
+2598 164 print("ValueError:", e, got)
+l 2598 2599
+2600 165 try:
+2602 166 print(axes[2])
+l 2601 2606
+2607 168 print("ValueError:", e)
+l 2607 2608
+2609 169 seats = Seats()
+2611 170 seats.sit(Pad(9))
+2616 171 print([s.id if s is not None else None for s in seats], None in seats)
+2716 172 first = seats[0]
+2720 173 if first is not None:
+2722 174 print(first.id, first in seats)
+2779 175 try:
+2781 176 print(len(Odd()))
+l 2780 2785
+2786 178 print("ValueError:", e)
+l 2786 2787
+2788 179 plain = Plain()
+2790 180 print(plain.len(), plain.at(3))
+f 2186 2799 151 others
+2803 183 def claimed() -> None:
+2807 185 names, seats = Names(), Seats()
+2816 186 for i in (2, 3, -4):
+2819 187 try:
+2821 188 print(names[i], end=" ")
+2830 189 print(seats[i] is None)
+l 2820 2836
+2837 191 print("IndexError:", e)
+l 2837 2838
+2842 192 print([n for n in names], len(seats))
+f 2804 2896 183 claimed
+2899 195 def squads() -> None:
+2903 196 a, b = Squad(), Squad()
+2912 197 a.plug(Pad(1))
+2917 198 print(a.len(), a.at(3), a.eq(b), a.hash(), len(a), a[0].id, [p.id for p in a], len(b))
+2978 199 print([a] == [b], [a] == [a], (a, 1) == (b, 1), b in [a], [b, a].index(a), [a, b].count(b))
+f 2900 2985 195 squads
+2988 202 def main() -> None:
+2998 203 basics()
+2999 204 changing()
+3000 205 as_iterable()
+3001 206 made_as_asked()
+3002 207 others()
+3003 208 team = Team("red")
+3005 209 print(len(team), bool(team))
+3013 210 team.plug(Pad(4))
+3018 211 team.plug(Pad(5))
+3023 212 print(team.name, len(team), team.ids(), team[-1].id, team.total(), sum_x(team))
+3036 213 claimed()
+3037 214 squads()
+3039 215 print(Room().swap(), garbage(5))
+3044 216 print([Deck(n).last() for n in range(1, 4)], len(Deck()))
+3061 217 print(ports(2)[2].id)   # IndexError, uncaught
+f 2989 3069 202 main

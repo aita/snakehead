@@ -292,8 +292,7 @@ void steps(Any l)
 {
     SNK_DEF_RECURSIVE("steps", 61, void);  SNK_ROOTS(l);
 
-    py::dyn::run(py::dyn::Op(45), "",
-            {l, Any(), Any(), py::box(Int(2)), py::box(list<Any>{py::box(Int(1))})});
+    py::dyn::setslice(l, Any(), Any(), py::box(Int(2)), py::box(list<Any>{py::box(Int(1))}));
             SNK_DROP(l); SNK_CHECK_GC(62);
 }
 

@@ -341,8 +341,8 @@ void run(Int k)
             SNK_KEEP(part_chosen); SNK_DROP(part_operand); SNK_GC();
     list<str> print_arg2 = py::sorted(list<str>{"b", part_chosen}, false);
             SNK_KEEP(print_arg2); SNK_DROP(part_chosen); SNK_GC();
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(104);
-    py::print(print_text0, print_arg1, print_arg2);  SNK_DROP(print_arg2); SNK_CHECK_GC(104);
+    py::print(py::text_of(print_arg0), print_arg1, print_arg2);
+            SNK_DROP(print_arg0, print_arg2); SNK_CHECK_GC(104);
     py::fn<Optional<str>(Int)> g = lambda_closure_2{};  SNK_KEEP(g);
     // L106: print(g(k), [y for y in map(text, [0, 1, k])])
     Optional<str> result_2 = g(k);  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(106);

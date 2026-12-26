@@ -100,20 +100,14 @@ SNK_SMALL Any Other::snk_u_ZuZuradd_Zu(Any other)
 // L45: def tried(what, f):
 void tried(Any what, Any f)
 {
-    SNK_DEF("tried", 45, void);
-    SNK_ROOTS(what, f, (Any) held47, (Any) held47_2, (str) print_text0);
+    SNK_DEF("tried", 45, void);  SNK_ROOTS(what, f, (Any) held47);
 
     SNK_TRY {
         // L47: print(what, f())
-        Any held47 = what;  SNK_KEEP(held47);
-        Any held47_2 = py::dyn::call(f, {});  SNK_KEEP(held47_2); SNK_CHECK_GC(47);
-        py::print_with(" ", " ", held47);  SNK_DROP(held47); SNK_CHECK_GC(47);
-        py::print_with(" ", "\n", held47_2);  SNK_DROP(held47_2); SNK_CHECK_GC(47);
+        Any held47 = py::dyn::call(f, {});  SNK_KEEP(held47); SNK_CHECK_GC(47);
+        py::print_in_turn(what, held47);  SNK_DROP(held47); SNK_CHECK_GC(47);
     } SNK_EXCEPT(TypeError, e) {
-        // L49: print(what, "TypeError", e)
-        str print_text0 = py::format(what);  SNK_KEEP(print_text0); SNK_GC();
-        py::print(print_text0, "TypeError", py::text_of_exception(e));
-                SNK_DROP(print_text0); SNK_CHECK_GC(49);
+        py::print(what, "TypeError", py::text_of_exception(e));  SNK_CHECK_GC(49);
     } SNK_END_TRY
 }
 

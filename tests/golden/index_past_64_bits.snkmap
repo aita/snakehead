@@ -1,0 +1,117 @@
+snakehead-sourcemap 1
+file index_past_64_bits.cppm index_past_64_bits.py
+file index_past_64_bits.impl.cpp index_past_64_bits.py
+29 5 def go(k: int) -> None:
+33 6 tup = (1, 2, 3)
+34 7 xs = [1, 2, 3]
+35 8 s = "abc"
+44 9 b = b"abc"
+45 10 ba = bytearray(b"abc")
+46 11 tv: tuple[int, ...] = (1, 2, 3)
+47 12 try:
+49 13 print(tup[k])
+l 48 51
+52 15 print("tup", e)
+l 52 53
+54 16 try:
+56 17 print(tv[k])
+l 55 59
+60 19 print("tv", e)
+l 60 61
+62 20 try:
+64 21 print(xs[k])
+l 63 67
+68 23 print("xs", e)
+l 68 69
+70 24 try:
+72 25 print(s[k])
+l 71 75
+76 27 print("s", e)
+l 76 77
+78 28 try:
+80 29 print(b[k])
+l 79 83
+84 31 print("b", e)
+l 84 85
+86 32 try:
+88 33 print(ba[k])
+l 87 91
+92 35 print("ba", e)
+l 92 93
+94 36 try:
+95 37 xs[k] = 1
+l 95 96
+97 39 print("set", e)
+l 97 98
+99 40 try:
+100 41 del xs[k]
+l 100 101
+102 43 print("del", e)
+l 102 103
+104 44 try:
+105 45 ba[k] = 1
+l 105 106
+107 47 print("baset", e)
+l 107 108
+109 48 try:
+110 49 xs.pop(k)
+l 110 111
+113 51 print("pop", type(e).__name__, e)
+l 112 116
+117 52 try:
+118 53 xs.insert(k, 4)
+119 54 print(xs)
+l 118 120
+122 56 print("insert", type(e).__name__, e)
+l 121 125
+126 57 try:
+141 58 print(
+144 61 xs[::k],
+145 58 print(
+150 66 s[::k],
+151 58 print(
+154 69 b[::k],
+155 70 tv[::k],
+156 58 print(
+157 61 xs[::k],
+158 66 s[::k],
+159 69 b[::k],
+160 70 tv[::k],
+l 127 163
+165 73 print("slice", type(e).__name__, e)
+l 164 168
+169 74 try:
+171 75 print(s * k)
+l 170 173
+175 77 print("mul", type(e).__name__, e)
+l 174 178
+179 78 try:
+181 79 print(xs * k)
+l 180 183
+185 81 print("lmul", type(e).__name__, e)
+l 184 188
+189 82 try:
+193 83 print(
+195 84 s.find("a", k), s.find("a", -k, k), s.index("c", 0, k)
+196 83 print(
+197 84 s.find("a", k), s.find("a", -k, k), s.index("c", 0, k)
+l 190 198
+200 87 print("find", type(e).__name__, e)
+l 199 203
+204 88 try:
+206 89 print(len(s.center(k)))
+l 205 208
+210 91 print("center", type(e).__name__, e)
+l 209 213
+214 92 try:
+216 93 xs[k] += 1
+l 215 219
+220 95 print("aug", e)
+l 220 221
+f 30 222 5 go
+225 98 go(2**70)
+233 99 go(-(2**70))
+237 100 go(2**63)
+241 101 go(-(2**63) - 1)
+f 226 245 1 <module>
+249 98 go(2**70)

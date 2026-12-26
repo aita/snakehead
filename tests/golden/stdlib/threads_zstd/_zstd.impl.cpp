@@ -412,10 +412,9 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
     Any rest = py::dyn::unbound();  SNK_CHECK(561);
     // L584: limit = _c_size(max_length)
     Int _c_size_1 = _zstd::_c_size(max_length);  SNK_CHECK(584);
-            SNK_ROOTS(this, data, max_length, limit, given, reply, out_, left, rest, _c_size_1,
-                    (Any) snk_u, (bytes) tmp_1, (Int) tmp_2, (bytes) tmp_3, (Int) tmp_4,
-                    (Any) value_1, (Int) tmp_6, (Any) tmp_7, (Any) tmp_8, (bytes) tmp_10,
-                    (bytes) tmp_11, (bytes) tmp_14);
+            SNK_ROOTS(this, data, max_length, limit, given, reply, out_, left, rest, (Any) snk_u,
+                    (bytes) tmp_1, (bytes) tmp_3, (Int) tmp_4, (Any) value_1, (Int) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (bytes) tmp_10, (bytes) tmp_11, (bytes) tmp_14);
     limit = py::box(_c_size_1);  SNK_KEEP(limit); SNK_GC();
     if (py::load(this->eof)) {
         // L586: raise EOFError("Already at the end of a Zstandard frame.")
@@ -429,12 +428,13 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
     // L590: reply = _decompress(self._stream, given, limit)
     Any snk_u = py::load(this->_stream);  SNK_KEEP(snk_u);
     bytes tmp_1 = py::dyn::to_bytes(given);  SNK_KEEP(tmp_1); SNK_CHECK_GC(590);
-    Int tmp_2 = py::dyn::to_int(limit);  SNK_KEEP(tmp_2); SNK_CHECK(590);
-    reply = py::zstd::decompress(snk_u, tmp_1, tmp_2);  SNK_KEEP(reply); SNK_CHECK_GC(590);
+    Int tmp_2 = py::dyn::to_int(limit);  SNK_CHECK(590);
+    reply = py::zstd::decompress(snk_u, tmp_1, tmp_2);
+            SNK_KEEP(reply); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(590);
     _zstd::snk_u_Zuraise(reply);  SNK_CHECK(591);
     // L592: out = _data(reply)
-    bytes tmp_3 = py::zstd::data(reply);  SNK_KEEP(tmp_3); SNK_CHECK_GC(592);
-    out_ = py::box(tmp_3);  SNK_KEEP(out_); SNK_GC();
+    bytes tmp_3 = py::zstd::data(reply);  SNK_KEEP(tmp_3); SNK_DROP(data); SNK_CHECK_GC(592);
+    out_ = py::box(tmp_3);  SNK_KEEP(out_); SNK_DROP(tmp_3); SNK_GC();
     // L593: left = _left(reply)
     Int tmp_4 = py::zstd::left(reply);  SNK_KEEP(tmp_4); SNK_CHECK_GC(593);
     left = py::box(tmp_4);  SNK_KEEP(left); SNK_GC();
@@ -444,13 +444,12 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
     if (tmp_5) {
         Int tmp_6 = py::dyn::len(given);  SNK_KEEP(tmp_6); SNK_CHECK(594);
         Any tmp_7 = py::dyn::sub(py::box(tmp_6), left);  SNK_KEEP(tmp_7); SNK_CHECK_GC(594);
-        Any tmp_8 = py::dyn::run(py::dyn::Op(44), "", {given, tmp_7, Any(), Any()});
+        Any tmp_8 = py::dyn::getslice(given, tmp_7, Any(), Any());
                 SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(594);
         value_1 = tmp_8;  SNK_KEEP(value_1); SNK_DROP(tmp_8);
     } else {
         value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1); SNK_GC();
     }
-            SNK_DROP(data, snk_u, tmp_1, tmp_3);
     rest = value_1;  SNK_KEEP(rest); SNK_DROP(value_1);
     // L595: if _ended(reply):
     //           self.eof = True

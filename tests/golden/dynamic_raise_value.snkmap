@@ -20,38 +20,38 @@ f 36 42 10 error
 57 16 if x == 1:
 59 17 raise pick(x)
 67 18 raise pick(x) from pick(0)
-f 46 78 13 go
-81 21 def pick(x):
-87 22 return [KeyError("k"), E("one"), ValueError("two"), 5, None][x]
-f 82 97 21 pick
-100 32 def again(e):
-105 33 raise e
-f 101 106 32 again
-109 45 def caused(c):
-117 46 try:
-119 47 raise ValueError("v") from c
-l 118 126
-128 49 return repr(e.__cause__), e.__suppress_context__
-l 127 135
-137 51 return str(e)
-l 136 140
-141 46 try:
-f 110 144 45 caused
-147 25 for i in range(5):
-163 26 try:
-165 27 P().go(i)
-l 164 168
-170 29 print(type(e).__name__, e, repr(e.__cause__), e.__suppress_context__)
-l 169 178
-182 36 try:
-183 37 try:
-184 38 [].pop()
-l 184 185
-186 40 again(z)
-l 186 187
-l 183 188
-190 42 print(e, e.__context__)
-l 189 196
+f 46 81 13 go
+84 21 def pick(x):
+90 22 return [KeyError("k"), E("one"), ValueError("two"), 5, None][x]
+f 85 100 21 pick
+103 32 def again(e):
+108 33 raise e
+f 104 109 32 again
+112 45 def caused(c):
+120 46 try:
+122 47 raise ValueError("v") from c
+l 121 129
+131 49 return repr(e.__cause__), e.__suppress_context__
+l 130 138
+140 51 return str(e)
+l 139 143
+144 46 try:
+f 113 147 45 caused
+150 25 for i in range(5):
+166 26 try:
+168 27 P().go(i)
+l 167 171
+173 29 print(type(e).__name__, e, repr(e.__cause__), e.__suppress_context__)
+l 172 179
+183 36 try:
+184 37 try:
+185 38 [].pop()
+l 185 186
+187 40 again(z)
+l 187 188
+l 184 189
+191 42 print(e, e.__context__)
+l 190 196
 199 54 print(caused(None), caused(KeyError(1)), caused(3))
-f 148 213 1 <module>
-217 25 for i in range(5):
+f 151 210 1 <module>
+214 25 for i in range(5):

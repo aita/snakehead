@@ -47,18 +47,17 @@ void methodcaller::init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_
 Any methodcaller::snk_u_ZuZucall_Zu(Any obj)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
-    SNK_ROOTS(this, obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_ROOTS(this, obj, (Any) tmp_1, (Any) snk_u, (Any) tmp_2, (Any) tmp_3);
 
     // L357: return getattr(obj, self._name)(*self._args, **self._kwargs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_name});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(357);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {this->_args});
+    Any snk_u = this->_args;  SNK_KEEP(snk_u);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_kwargs});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(357);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_kwargs});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(357);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(obj, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(357);
-    return tmp_4;
+    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, snk_u, tmp_2});
+            SNK_KEEP(tmp_3); SNK_DROP(obj, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(357);
+    return tmp_3;
 }
 
 // L359: def __repr__(self):

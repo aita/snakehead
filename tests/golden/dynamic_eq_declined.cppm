@@ -104,7 +104,7 @@ inline const py::dyn::Param snk_dyn_A_params0_[] = {{"other", 0, false}};
 inline const py::dyn::Method snk_dyn_A_methods_[] = {
     {"__eq__", snk_dyn_A_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<A*>(o)->eq_(a[0])); }},
+         return py::box(static_cast<A*>(o)->A::eq_(a[0])); }},
 };
 inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,

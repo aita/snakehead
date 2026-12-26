@@ -37,6 +37,6 @@ g 90
 162 47 print(
 163 50 of_list([V(5), V(1), V(3)]).n,
 165 47 print(
-171 52 print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
-f 136 179 1 <module>
-183 47 print(
+168 52 print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
+f 136 176 1 <module>
+180 47 print(

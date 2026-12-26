@@ -76,15 +76,13 @@ void main()
             n = n_i_1;  SNK_KEEP(n);
             SNK_TRY {
                 // L23: print(n, JSONDecoder().raw_decode(' 1 "é"', n))
-                // L23: print(n, JSONDecoder().raw_decode(' 1 "é"', n))
                 ::snk::json::decoder::JSONDecoder* jsondecoder_1 =
                         py::init_rooted(py::make<::snk::json::decoder::JSONDecoder>(), Any(), Any(),
                         Any(), Any(), true, Any());  SNK_KEEP(jsondecoder_1); SNK_CHECK(23);
                 std::pair<Any, Int> raw_decode_1 = jsondecoder_1->raw_decode(" 1 \"é\"", n);
                         SNK_DROP(jsondecoder_1); SNK_CHECK(23);
                 Any held23 = py::box(raw_decode_1);  SNK_KEEP(held23);
-                py::print_with(" ", " ", n);  SNK_CHECK(23);
-                py::print_with(" ", "\n", held23);  SNK_DROP(held23); SNK_CHECK(23);
+                py::print_in_turn(n, held23);  SNK_DROP(held23); SNK_CHECK(23);
             } SNK_EXCEPT_OF(ValueError, (::snk::json::decoder::JSONDecodeError, ValueError), e) {
                 // L25: print(n, type(e).__name__, e)
                 str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);

@@ -117,7 +117,7 @@ inline const py::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
 inline const py::dyn::Method snk_dyn_P_methods_[] = {
     {"_make", snk_dyn_P_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<P*>(o)->_make(a[0]); }},
+         return static_cast<P*>(o)->_make(a[0]); }, true},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<P*>(o)->repr_()); }},

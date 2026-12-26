@@ -61,7 +61,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
 - **A file left open** (named, with no `with` and no `close()`; one never named, as in
-  `open(p).read()`, is closed at once) is written and closed after the collection that finds
+  `open(p).read()`, is closed at once, but not in dynamic code where its mode is known only as the program runs or a
+  function gives it) is written and closed after the collection that finds
   it unreachable, or at the program's end, where CPython closes it as its last reference goes. Until
   then another reader may see it short of its last bytes, and an error of that last write is lost
   (CPython prints it as ignored). Opening many files asks for a collection, so that a loop that
@@ -175,6 +176,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
+- In dynamic code a field that `__init__` may leave unset (first set under an `if`, or in another method) comes in `vars(o)`
+  after those that `__init__` always sets: with `if f: self.x = 1` before `self.y = 2`, `vars(o)` has `y`, then `x`, where
+  CPython's order is that of the assignments. Fields of the first kind keep theirs among themselves.
 - `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
   errors: attributes are read and set directly, so CPython would call them and compiled code would
   not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,
@@ -246,8 +250,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - `g.throw(cls)` in dynamic code where `cls` is a variable that holds a class, and `e.__notes__.append(...)` in dynamic code on the register VM, are a
   `TypeError` that says so: write `g.throw(ValueError)` or `g.throw(cls())`, and `e.add_note(...)`.
-- `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` (`send() to this
-  generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).
+- In dynamic code a method read from its class (`C.m`) is another object each time: `C.m is C.m` is False (`==` and a dict's
+  key are as in CPython). It takes an object of `C` or of a class below; another object, and a static or class method of a
+  class that is a value (`c = C; c.make()` where only the run knows `c`), is a `TypeError` that says so.
+- In dynamic code `yield from x` in a generator whose hint is `Iterator[...]` or a `Generator` of no `Any` walks `x`: what is
+  sent or thrown there does not reach `x`. Without the hint, or with `Generator[Any, Any, Any]`, it does, as in CPython.
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
@@ -312,6 +319,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 - In dynamic code `print()` takes the text of every argument before it writes any; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints.
+- `setattr(o, name, f)` in dynamic code, with a name made as the program runs, may put a value over a method. Typed code calls that value, but
+  where it reads the method without calling it, takes the object as a Protocol, or calls it with arguments or for a result that it cannot pass
+  through the look-up, it has the class's own method. With a name that the program writes these are compile-time errors.
 - In dynamic code the AttributeError of a method that the object does not have comes after the call's arguments ran
   (`o.nothing(f())` runs `f`); CPython raises it before them.
 - `is` of two ints, two floats or two complex numbers of dynamic code compares their values, as PyPy's does: `x + 1 is y + 1` is True
@@ -374,7 +384,7 @@ definition:
 
 **CPython's SyntaxWarnings are errors** (SPEC.md 7.1), always, with CPython 3.14's message and " (a SyntaxWarning in CPython)" after it. The
 lexer (`compiler/ocaml/src/syntax/lexer.ml`) rejects an invalid escape sequence in a str, bytes or f-string
-literal (`"\d"`, `b"A"`, `f"\{n}"`), an octal escape above `\377`, and a number followed
+literal (`"\d"`, `b"\u0041"`, `f"\{n}"`; a backslash before a character that is not ASCII is kept, as in CPython, which does not warn), an octal escape above `\377`, and a number followed
 at once by a letter, a digit or `_` (`1if x else 2`, `0x1for x in xs`: "invalid decimal
 literal", hexadecimal, octal, binary or imaginary; CPython warns before a keyword and rejects
 the rest). `compiler/ocaml/src/syntax/cpython_warnings.ml`, run on each module's tree as it is loaded
@@ -382,8 +392,9 @@ the rest). `compiler/ocaml/src/syntax/cpython_warnings.ml`, run on each module's
 with a constant other than None, True, False and `...`, or a tuple of constants; an assert of a
 non-empty tuple; a call of a literal; a literal subscripted that cannot be (None, `...`, a
 number, a set, a generator expression, a lambda); a str, bytes, tuple or list literal indexed by
-a literal that is not an int or a slice. `return`, `break` and `continue` leaving a `finally`
-(PEP 765) are the checker's errors, as before. `tests/rejects/syntaxwarning_*.py` and the
+a literal that is not an int or a slice; and `return`, `break` and `continue` leaving a `finally`
+(PEP 765). So they are errors in a function that nothing calls too. A `return` in a loop inside a `finally`,
+of which CPython does not warn, is the checker's error. `tests/rejects/syntaxwarning_*.py` and the
 finally rejects carry a line `# cpython: SyntaxWarning`, and `tests/rejects_test.py` checks, under
 CPython 3.14 or later, that CPython warns of each.
 
@@ -396,16 +407,65 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   hint: write 2.0 (a float literal)
 ```
 
-- Three tags: `cpython-diff`, where the behaviour certainly differs, and `cpython-may-diff`
+- The tags (`Diag.kinds`; each prints as `WHERE: warning: HEADING: WHAT [TAG]`):
+
+  | tag | heading | default | with `--pedantic` |
+  |---|---|---|---|
+  | `cpython-diff` | differs from CPython | warn | warn |
+  | `cpython-may-diff` | may differ from CPython | warn | warn |
+  | `always-raises` | always raises | warn | error |
+  | `unused-ignore` | unused ignore | off | error |
+  | `untyped` | no type found | off | error |
+  | `unchecked-any` | unchecked Any | off | error |
+  | `never-called` | never called | warn | warn |
+
+- `cpython-diff` is where the behaviour certainly differs, and `cpython-may-diff`
   ("may differ from CPython"), where it depends on the run; and `always-raises` ("always
   raises"), for code that raises whenever it runs, as it does in CPython:
   a read the order of initialisation of an import cycle shows always fails (D1,
   modules.md).
 - `# snakehead: ignore[cpython-diff]` (or another tag, or several separated by commas) on
-  the line silences the warnings of those tags there.
-- `--no-cpython-diff-warnings` / `--cpython-diff-warnings=off|warn|error` for `check`, `cpp`,
-  `build` and `run`, and the same for `cpython-may-diff` and `always-raises`; `error` prints
-  them as errors and stops.
+  the line silences the warnings of those tags there. A tag that there is not is an error in a module of the
+  program's own. The comments are the lexer's (`compiler/ocaml/src/syntax/ignores.ml`), so a str that holds
+  such a text is none; nor is a comment that only speaks of one: it counts at the comment's start, or after another tool's
+  (`# type: ignore[x]  # snakehead: ignore[TAG]`, `# noqa`). One that names no tag, or is written otherwise
+  (`# snakehead:ignore[TAG]`), does nothing, and a plain warning says so.
+- `unused-ignore`: a tag of such a comment that silences nothing, at the tag's place (`Diag.unused_ignores`).
+  Not judged are an ignore of a tag that is off, one in a function that nothing reaches (its body is not checked:
+  `Front.judged_ignores`), and those of `stdlib/` and of installed packages. Where a warning is given for one
+  target or one size of `int` alone, `ignore[cpython-diff, unused-ignore]` says so.
+- `untyped` (`compiler/ocaml/src/semantic/untyped.ml`): in dynamic code, a parameter, result, local, field or module
+  variable without a hint that is an `Any`, or holds items that are. One warning for a cause, at the first of its names,
+  with the number of the others. A cause is the error that the checker had for the names' types; what an
+  operation gives (`json.loads(s)`), or the items of a display; a call that the compiler does not see; a name that may be
+  unbound; an attribute whose name is computed. A name whose value is another's has that one's cause. Not reported: what
+  follows from an `Any` that the program wrote, so that `x: Any` settles `x` and all that comes of it; the result of a
+  lambda, which has no name; `stdlib/` and installed packages. A function without hints that nothing calls has one report,
+  at its `def`, as its types would be anyone's guess.
+- `unchecked-any` (`compiler/ocaml/src/semantic/unchecked.ml`): typed code's rule for an `Any` (types.md, "Any") in dynamic code. An
+  attribute, a call, an index, an operator, a comparison, a loop, a condition, printing, and a place where another type is
+  expected are reported where the value is an `Any`; so is what looks at the items of a container of them (`sorted(xs)`,
+  `print(xs)`). Binding it, passing it on as an `Any`, putting it in a list or a dict, `is None`, `isinstance()`, a class pattern
+  and `snakehead.types.narrow(T, x)` are not. The checker makes each operation on an `Any` a node of its own, so the
+  program that was checked says where they are, and nothing is checked twice. A name that `isinstance()` or a pattern tested on
+  every way to a place counts as tested there (`tested.ml`); the items of a tested dict or list are `Any`s again. Of `x.a.b` the first
+  operation is reported. One on a name that `untyped` reports is not, unless that tag is off. Limits: `narrow()` takes a class
+  by its name (`narrow(list, x)`, not `narrow(list[int], x)`); what a `defaultdict` or a `Counter` gives is an `Any`
+  whatever hint it has.
+- `never-called`: a function or method without hints that nothing in the program calls, so that it is not compiled (types.md,
+  "Inference"), at the `def` of each. Where the program has an error, it is given
+  before that, as it may explain it. Dynamic code gives none.
+- `--no-TAG-warnings` / `--TAG-warnings=off|warn|error` for `check`, `cpp`, `build` and `run`;
+  `error` prints them as errors and stops. In `snakehead.build`, `warnings(cpython_diff="off",
+  always_raises="error")`, the tags with `_` for `-`; and for one module in the comment at its top,
+  `# snakehead: pedantic, cpython-diff-warnings=off` (usage.md). The option wins over the comment, and that over the project file.
+- **`--pedantic`**, or `build(pedantic=True)` in `snakehead.build`: code that is likely broken is an error
+  ([design/pedantic.md](design/pedantic.md)): the tags with "error" in the table's last column. `--no-pedantic`
+  undoes the project file's. A tag's own mode, by its option or in `warnings(...)`, wins over `--pedantic`
+  wherever either is given; an option wins over the project file's word on the same thing. What is said is all
+  that these options change: neither the types found nor the generated C++ depends on them. They raise a tag in the
+  program's own modules only: in `stdlib/` and in installed packages (`site-packages`, `dist-packages`) a tag keeps its default,
+  or is off where an option turns it off.
 - A cause that does not depend on the site (`warn ~once`) is printed once per build, at its first
   site, with "(and N more sites)"; the others once per site.
 - A probe whose code is not compiled gives none (`Diag.quietly`).
@@ -431,10 +491,17 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   a float that is not a constant; `==`, ordering and `in` on lists and tuples of floats.
   SPEC.md 8.1 says, item by item, what is warned about and what is not visible.
 - `tests/warnings_test.py` checks what `tests/warnings/*.py` print (`*.expected`) and the
-  options. The inference's warning of a function never called is printed as before (not one of
-  these tags).
+  options; `tests/pedantic_test.py` what `tests/pedantic/*.py` give without an option, with `--pedantic` and with
+  options of single tags, and that the C++ is the same.
 
 ## Not yet
+
+- **A field by the name of a private field, or a method or a property by the name of any private member, that only Snakehead's own
+  standard library has** (`self._index` or `_index_below` in a class deriving from `random.Random`): it would replace that one, where
+  CPython has nothing to replace. It is an error that says so; give yours another name. A field that a method stores by the name of a private method works.
+  One that CPython's class has too (`_randbelow`) is overridden as in CPython. In dynamic code a store in an object whose class is not known (`x._index = 3`) is an
+  error too where a class of the program, defined before it, derives from such a class, whatever `x` is; `setattr()` of such an
+  object is not seen.
 
 - An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
   members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in

@@ -1,0 +1,81 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 124 def delegate_(it):
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+34 127 for value in it:
+40 128 given = yield value
+49 129 if given is not None:
+50 130 it.send(given)  # (CPython's AttributeError)
+72 148 given = yield value
+97 125 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+114 126 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+126 127 for value in it:
+136 131 return None
+140 132 given = None
+141 133 thrown = None
+142 134 while True:
+143 135 try:
+144 136 if thrown is not None:
+145 137 if not hasattr(it, "throw"):
+157 138 raise thrown
+168 139 value = it.throw(thrown)
+175 140 elif given is None:
+176 141 value = next(it)
+184 143 value = it.send(given)
+l 144 192
+194 145 return stop.value
+l 193 196
+197 135 try:
+201 146 thrown = None
+204 147 try:
+213 150 if hasattr(it, "close"):
+217 151 it.close()
+220 152 raise
+224 147 try:
+228 154 thrown = e
+file dynamic_yield_from_mixed.cppm dynamic_yield_from_mixed.py
+29 14 class W:
+51 6 def gen():
+88 20 def __iter__(self):
+117 23 def run(self):
+g 170
+171 23 def run(self):
+g 173
+174 23 def run(self):
+g 176
+177 23 def run(self):
+file dynamic_yield_from_mixed.impl.cpp dynamic_yield_from_mixed.py
+35 8 x = yield 1
+46 9 x = yield x + 1
+c 29 65 6 gen
+83 7 try:
+100 11 print("fin")
+101 7 try:
+c 69 110 6 gen
+159 21 yield from self.g
+c 149 195 20 W___iter__
+235 24 yield from self.g
+269 25 yield self.mix
+c 225 282 23 W_run
+309 15 def __init__(self, g):
+313 16 self.g = g
+314 17 self.mix = 1
+315 18 self.mix = "s"
+f 310 316 15 __init__
+319 20 def __iter__(self):
+f 320 324 20 __iter__
+327 23 def run(self):
+f 328 332 23 run
+335 0 
+347 28 g = W(gen()).run()
+353 29 print(next(g), g.send(5))
+358 30 g.close()
+359 31 print("after")
+362 32 for x in W([1, 2]):
+370 33 print(x)
+376 34 for x in W("ab").run():
+383 35 print(x)
+l 380 387
+l 388 389
+f 336 390 1 <module>
+394 0 

@@ -63,9 +63,6 @@ void snk_h_top()
     Any held7_2 = dynamic_int_base::number(py::box(str("0b11")), py::box(Int(0)));
             SNK_KEEP(held7_2); SNK_CHECK_GC(7);
 
-
-    // L7: print(number("ff", 16), number("0b11", 0), int(number("7", 8)), number(b"12", 5),
-    //         number(" -1_0 ", 10))
     Any number_1 = dynamic_int_base::number(py::box(str("7")), py::box(Int(8)));
             SNK_KEEP(number_1); SNK_CHECK_GC(7);
     Int held7_3 = py::dyn::whole_of(number_1);  SNK_KEEP(held7_3); SNK_CHECK(7);
@@ -76,13 +73,7 @@ void snk_h_top()
     Any held7_5 = dynamic_int_base::number(py::box(str(" -1_0 ")), py::box(Int(10)));
             SNK_KEEP(held7_5); SNK_CHECK_GC(7);
 
-    py::print_with(" ", " ", held7);  SNK_CHECK_GC(7);
-
-    py::print_with(" ", " ", held7_2, held7_3);  SNK_CHECK_GC(7);
-
-    py::print_with(" ", " ", held7_4);  SNK_CHECK_GC(7);
-
-    py::print_with(" ", "\n", held7_5);  SNK_CHECK_GC(7);
+    py::print_in_turn(held7, held7_2, held7_3, held7_4, held7_5);  SNK_CHECK_GC(7);
     // L8: print(number("z" * 30, 36))
     Any number_2 = dynamic_int_base::number(py::box(str("z") * 30), py::box(Int(36)));
             SNK_KEEP(number_2); SNK_CHECK_GC(8);

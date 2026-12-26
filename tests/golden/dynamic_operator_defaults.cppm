@@ -122,12 +122,13 @@ inline const py::dyn::Method snk_dyn_Money_methods_[] = {
     {"__add__", snk_dyn_Money_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(7))) : a[1]);
-        if (py::raised()) return Any(); return static_cast<Money*>(o)->snk_u_ZuZuadd_Zu(a[0], a1_);
-        }},
+        if (py::raised()) return Any();
+        return static_cast<Money*>(o)->Money::snk_u_ZuZuadd_Zu(a[0], a1_); }},
     {"__sub__", snk_dyn_Money_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(1))) : a[0]);
-        if (py::raised()) return Any(); return static_cast<Money*>(o)->snk_u_ZuZusub_Zu(a0_); }},
+        if (py::raised()) return Any(); return static_cast<Money*>(o)->Money::snk_u_ZuZusub_Zu(a0_);
+        }},
     {"__mul__", snk_dyn_Money_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();

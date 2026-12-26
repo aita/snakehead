@@ -42,7 +42,7 @@ SNK_SMALL bool Quiet::exit_(BaseException*)
 // L29: def __init__(self, k: int) -> None:
 SNK_SMALL void Derived::init_(Int k)
 {
-    SNK_DEF("__init__", 29, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 29, void);
 
     Base::init_(k);  SNK_CHECK_GC(30);
 }
@@ -76,7 +76,7 @@ void Named::init_(Int x, Int y, str name)
 // L60: def __init__(self, x: int) -> None:
 SNK_SMALL void Placed::init_(Int x)
 {
-    SNK_DEF("__init__", 60, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 60, void);
 
     Point::init_(x, x + 1);  SNK_GC();
 }
@@ -99,7 +99,7 @@ SNK_SMALL void Strict::init_(Int k)
 {
     SNK_DEF("__init__", 76, void);
 
-    this->tag = py::stored<Int>(this, k * 3);  SNK_ROOTS(this);
+    this->tag = py::stored<Int>(this, k * 3);
     Checked::init_(k);  SNK_CHECK_GC(78);
 }
 

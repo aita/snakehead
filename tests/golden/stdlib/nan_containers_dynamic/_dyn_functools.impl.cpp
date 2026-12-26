@@ -102,8 +102,7 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
                     (list<Any>) comp_2, (Any) v, (Any) tmp_9, (Iterator<Any>*) tmp_10,
                     (Iterator<Any>*) generator_3, (Any) tmp_12, (Int) tmp_13, (Any) tmp_14,
                     (Any) tmp_16, (Any) aug_item73_12, (Any) aug_item78_8, (Any) snk_u,
-                    (Any) tmp_19, (Any) tmp_20, (Int) tmp_23, (Any) snk_u_1, (Any) tmp_25,
-                    (Any) tmp_26);
+                    (Any) tmp_19, (Int) tmp_22, (Any) snk_u_1, (Any) tmp_24, (Any) tmp_25);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
@@ -233,11 +232,9 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     this->_misses = py::stored<Any>(this, aug_item78_8);
     // L79: result = self.__wrapped__(*args, **kwds)
     Any snk_u = py::box(this);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
             SNK_KEEP(tmp_19); SNK_CHECK_GC(79);
-    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(79);
-    result = py::dyn::run(py::dyn::Op(36), "__wrapped__/*", {snk_u, tmp_19, tmp_20});
+    result = py::dyn::run(py::dyn::Op(36), "__wrapped__/*", {snk_u, args, tmp_19});
             SNK_KEEP(result); SNK_CHECK_GC(79);
     if (this->_maxsize.is_none()) {
         py::dyn::setitem(results, key, result);  SNK_CHECK(81);
@@ -246,24 +243,23 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
         //          if key not in results and len(results) >= self._maxsize:
         //              del results[next(iter(results))]
         //          results[key] = result
-        bool tmp_21 = py::dyn::gt(this->_maxsize, py::box(Int(0)));  SNK_CHECK_GC(82);
-        if (tmp_21) {
+        bool tmp_20 = py::dyn::gt(this->_maxsize, py::box(Int(0)));  SNK_CHECK_GC(82);
+        if (tmp_20) {
             // L83: if key not in results and len(results) >= self._maxsize:
             //          del results[next(iter(results))]
-            bool tmp_22 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key, results}));
+            bool tmp_21 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key, results}));
                     SNK_CHECK_GC(83);
-            if (tmp_22) {
-                Int tmp_23 = py::dyn::len(results);  SNK_KEEP(tmp_23); SNK_CHECK(83);
-                Any snk_u_1 = py::box(tmp_23);  SNK_KEEP(snk_u_1); SNK_GC();
-                bool tmp_24 = py::dyn::ge(snk_u_1, this->_maxsize);  SNK_CHECK(83);
-                if (tmp_24) {
+            if (tmp_21) {
+                Int tmp_22 = py::dyn::len(results);  SNK_KEEP(tmp_22); SNK_CHECK(83);
+                Any snk_u_1 = py::box(tmp_22);  SNK_KEEP(snk_u_1); SNK_GC();
+                bool tmp_23 = py::dyn::ge(snk_u_1, this->_maxsize);  SNK_CHECK(83);
+                if (tmp_23) {
                     // L84: del results[next(iter(results))]
-                    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "iter", {results});
+                    Any tmp_24 = py::dyn::iterator_of(results);  SNK_KEEP(tmp_24); SNK_CHECK_GC(84);
+                    Any tmp_25 = py::dyn::run(py::dyn::Op(42), "", {tmp_24});
                             SNK_KEEP(tmp_25); SNK_CHECK_GC(84);
-                    Any tmp_26 = py::dyn::run(py::dyn::Op(42), "", {tmp_25});
-                            SNK_KEEP(tmp_26); SNK_CHECK_GC(84);
-                    py::dyn::run(py::dyn::Op(46), "", {results, tmp_26});
-                            SNK_DROP(tmp_25, tmp_26); SNK_CHECK_GC(84);
+                    py::dyn::run(py::dyn::Op(46), "", {results, tmp_25});
+                            SNK_DROP(tmp_24, tmp_25); SNK_CHECK_GC(84);
                 }
                         SNK_DROP(snk_u_1);
             }
@@ -271,7 +267,7 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
         }
     }
             SNK_DROP(_dyn_args, _dyn_kwds, args, item, key, kwds, results, aug_item78_8);
-            SNK_DROP(snk_u, tmp_19, tmp_20); SNK_GC();
+            SNK_DROP(snk_u, tmp_19); SNK_GC();
     return result;
 }
 

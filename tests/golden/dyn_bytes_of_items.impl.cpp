@@ -47,7 +47,6 @@ void f(Any row)
     Any held7_3 = c;  SNK_KEEP(held7_3);
     Any held7_4 = py::dyn::run(py::dyn::Op(49), "bytes", {row});
             SNK_KEEP(held7_4); SNK_CHECK_GC(7);
-    // L7: print(a, b, c, bytes(row), bytes(x + 1 for x in row))
     list<Any> comp;  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
@@ -71,10 +70,8 @@ void f(Any row)
     } SNK_END_TRY
     Any held7_5 = py::dyn::run(py::dyn::Op(49), "bytes", {py::box(comp)});
             SNK_KEEP(held7_5); SNK_DROP(a, b, c, row, comp, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(7);
-    py::print_with(" ", " ", held7, held7_2, held7_3);
-            SNK_DROP(held7, held7_2, held7_3); SNK_CHECK_GC(7);
-    py::print_with(" ", " ", held7_4);  SNK_DROP(held7_4); SNK_CHECK_GC(7);
-    py::print_with(" ", "\n", held7_5);  SNK_DROP(held7_5); SNK_CHECK_GC(7);
+    py::print_in_turn(held7, held7_2, held7_3, held7_4, held7_5);
+            SNK_DROP(held7, held7_2, held7_3, held7_4, held7_5); SNK_CHECK_GC(7);
 }
 
 // dyn_bytes_of_items.py's top, which the initialisation runs.

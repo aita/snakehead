@@ -48,8 +48,7 @@ str D::repr_() const
 // L27: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 27, void);
-    SNK_ROOTS((str) print_arg1, (str) print_text0, (str) print_arg1_2, (str) print_text0_2);
+    SNK_DEF("main", 27, void);  SNK_ROOTS((str) print_arg1, (str) print_arg1_2);
 
     SNK_TRY {
         // L29: raise ValueError(C())
@@ -57,8 +56,8 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L31: print(e, repr(e))
         str print_arg1 = py::exception_own_repr(e);  SNK_KEEP(print_arg1); SNK_CHECK_GC(31);
-        str print_text0 = py::exception_own_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(31);
-        py::print(print_text0, print_arg1);  SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(31);
+        py::print(py::own_text_of_exception(e), print_arg1);
+                SNK_DROP(print_arg1); SNK_CHECK_GC(31);
     } SNK_END_TRY
     SNK_TRY {
         // L33: raise ValueError("m", E(3))
@@ -67,9 +66,8 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L35: print(e, repr(e))
         str print_arg1_2 = py::exception_own_repr(e);  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(35);
-        str print_text0_2 = py::exception_own_str(e);  SNK_KEEP(print_text0_2); SNK_CHECK_GC(35);
-        py::print(print_text0_2, print_arg1_2);
-                SNK_DROP(print_arg1_2, print_text0_2); SNK_CHECK_GC(35);
+        py::print(py::own_text_of_exception(e), print_arg1_2);
+                SNK_DROP(print_arg1_2); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 

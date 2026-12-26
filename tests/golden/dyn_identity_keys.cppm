@@ -139,6 +139,7 @@ struct Data : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any a{};
+    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Any a);
@@ -350,7 +351,8 @@ inline const py::dyn::DataField snk_dyn_Data_data_[] = {
     {"a", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_Data_{&Data::descriptor, snk_dyn_Data_fields_, 1, nullptr,
-        0, nullptr, 0, nullptr, snk_dyn_Data_init_, 1,
+        0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Data*>(o)->dyn_attrs_; },
+        snk_dyn_Data_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Data>(), a[0]))); },
         "Data.__init__", 3, snk_dyn_Data_data_, 1, &py::dyn::clone_object<Data>};

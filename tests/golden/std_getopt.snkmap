@@ -126,21 +126,21 @@ file std_getopt.impl.cpp std_getopt.py
 59 20 print(rest)
 l 35 60
 62 22 print(e, "|", e.opt, "|", e.msg)
-l 61 67
-f 26 70 11 run
-73 2 import getopt
-79 4 SHORT = "ab:c::"
-80 5 LONG = ["alpha", "beta=", "gamma=?", "gap"]
-81 6 LINES = ["", "-a", "-a -b x y", "-abx -a", "-c z", "-cz z", "--alpha --beta 1 --beta=2 rest -a",
-110 25 for line in LINES:
-119 26 run(line.split(), SHORT)
-122 27 run(line.split(), "+" + SHORT)
-127 28 try:
-128 29 getopt.getopt(["-q"], "")
-l 128 130
-132 31 print(e)
-l 131 134
-136 32 opts, rest = getopt.getopt(["-v", "file"], "v")
-141 33 print(opts, rest)
-f 74 142 1 <module>
-146 2 import getopt
+l 61 66
+f 26 69 11 run
+72 2 import getopt
+78 4 SHORT = "ab:c::"
+79 5 LONG = ["alpha", "beta=", "gamma=?", "gap"]
+80 6 LINES = ["", "-a", "-a -b x y", "-abx -a", "-c z", "-cz z", "--alpha --beta 1 --beta=2 rest -a",
+109 25 for line in LINES:
+118 26 run(line.split(), SHORT)
+121 27 run(line.split(), "+" + SHORT)
+126 28 try:
+127 29 getopt.getopt(["-q"], "")
+l 127 129
+131 31 print(e)
+l 130 133
+135 32 opts, rest = getopt.getopt(["-v", "file"], "v")
+140 33 print(opts, rest)
+f 73 141 1 <module>
+145 2 import getopt

@@ -246,7 +246,7 @@ void once()
     SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Bag>) bag_obj, (Holder*) h,
             (::snk::collections::Counter<str>*) old,
             (::snk::collections::Counter<str>*) object111_4, (Int) aug_item111_4,
-            (::snk::collections::Counter<str>*) print_arg1, (str) print_text0, (Bag*) b,
+            (::snk::collections::Counter<str>*) print_arg1, (Bag*) b,
             (::snk::collections::Counter<str>*) object116_4, (Bag*) bag, (Bag*) aug_item119_4);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
@@ -261,9 +261,8 @@ void once()
     object111_4->snk_u_ZuZusetitem_Zu("a", aug_item111_4);  SNK_DROP(object111_4);
     // L112: print(old, h.c)
     ::snk::collections::Counter<str>* print_arg1 = h->c;  SNK_KEEP(print_arg1);
-    str print_text0 = old->str_();  SNK_KEEP(print_text0); SNK_DROP(old); SNK_CHECK(112);
-    py::print(print_text0, py::text_of(print_arg1));
-            SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(112);
+    py::print(py::text_of(old), py::text_of(print_arg1));
+            SNK_DROP(old, print_arg1); SNK_CHECK_GC(112);
     Bag* b = py::init(bag_obj.make(), list<Int>{0, 0, 0});  SNK_KEEP(b); SNK_GC();
     Int key114_6 = special_methods_aug::i;
     Int aug_item114_4 = b->snk_u_ZuZugetitem_Zu(key114_6);  SNK_CHECK(114);
@@ -391,8 +390,7 @@ void plain()
     ::snk::collections::deque<Int>* item_4 = nullptr;
     SNK_REQUIRE(k.item("x", item_4), 142);  SNK_DROP(k);
     bool print_arg2 = py::same_object(item_4, d);  SNK_CHECK(142);
-    str print_text0 = d->str_();  SNK_DROP(d); SNK_CHECK(142);
-    py::print(print_text0, print_arg1, print_arg2);  SNK_CHECK_GC(142);
+    py::print(py::text_of(d), print_arg1, print_arg2);  SNK_DROP(d); SNK_CHECK_GC(142);
 }
 
 // L145: def main() -> None:

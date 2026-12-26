@@ -82,242 +82,240 @@ g 1861
 1862 2164 def __next__(self) -> str:
 g 1864
 1865 2164 def __next__(self) -> str:
-g 1869
-1870 2164 def __next__(self) -> str:
-g 1872
-1873 2164 def __next__(self) -> str:
-g 1878
-1879 2164 def __next__(self) -> str:
-g 1906
-1907 2164 def __next__(self) -> str:
-g 1912
-1913 2164 def __next__(self) -> str:
-g 1916
-1917 2164 def __next__(self) -> str:
-g 1922
-1923 2164 def __next__(self) -> str:
-g 1929
-1930 2164 def __next__(self) -> str:
-g 1932
-1933 2164 def __next__(self) -> str:
-g 1935
-1936 2164 def __next__(self) -> str:
-g 1938
-1939 2164 def __next__(self) -> str:
-g 1941
-1942 2164 def __next__(self) -> str:
-g 1944
-1945 2164 def __next__(self) -> str:
-g 1950
-1951 2164 def __next__(self) -> str:
-g 1956
-1957 2164 def __next__(self) -> str:
-g 1963
-1964 2164 def __next__(self) -> str:
-g 1968
-1969 2164 def __next__(self) -> str:
-g 1982
-1983 2164 def __next__(self) -> str:
-g 1999
-2000 2164 def __next__(self) -> str:
-g 2005
-2006 2164 def __next__(self) -> str:
-g 2009
-2010 2164 def __next__(self) -> str:
-g 2013
-2014 2164 def __next__(self) -> str:
-g 2068
-2069 2164 def __next__(self) -> str:
-g 2071
-2072 2164 def __next__(self) -> str:
-g 2074
-2075 2164 def __next__(self) -> str:
-g 2077
-2078 2164 def __next__(self) -> str:
-g 2080
-2081 2164 def __next__(self) -> str:
-g 2083
-2084 2164 def __next__(self) -> str:
-g 2086
-2087 2164 def __next__(self) -> str:
-g 2089
-2090 2164 def __next__(self) -> str:
-g 2092
-2093 2164 def __next__(self) -> str:
-g 2095
-2096 2164 def __next__(self) -> str:
-g 2098
-2099 2164 def __next__(self) -> str:
-g 2103
-2104 2164 def __next__(self) -> str:
-g 2106
-2107 2164 def __next__(self) -> str:
-g 2112
-2113 2164 def __next__(self) -> str:
-g 2116
-2117 2164 def __next__(self) -> str:
-g 2120
-2121 2164 def __next__(self) -> str:
-g 2124
-2125 2164 def __next__(self) -> str:
-g 2128
-2129 2164 def __next__(self) -> str:
-g 2134
-2135 2164 def __next__(self) -> str:
-g 2137
-2138 2164 def __next__(self) -> str:
-g 2140
-2141 2164 def __next__(self) -> str:
-g 2144
-2145 2164 def __next__(self) -> str:
-g 2148
-2149 2164 def __next__(self) -> str:
-g 2151
-2152 2164 def __next__(self) -> str:
-g 2155
-2156 2164 def __next__(self) -> str:
-g 2159
-2160 2164 def __next__(self) -> str:
-g 2162
-2163 2164 def __next__(self) -> str:
-g 2166
-2167 2164 def __next__(self) -> str:
-g 2210
-2211 2164 def __next__(self) -> str:
-g 2215
-2216 2164 def __next__(self) -> str:
-g 2219
-2220 2164 def __next__(self) -> str:
-g 2222
-2223 2164 def __next__(self) -> str:
-g 2225
-2226 2164 def __next__(self) -> str:
-g 2228
-2229 2164 def __next__(self) -> str:
-g 2231
-2232 2164 def __next__(self) -> str:
-g 2234
-2235 2164 def __next__(self) -> str:
-g 2237
-2238 2164 def __next__(self) -> str:
-g 2240
-2241 2164 def __next__(self) -> str:
-g 2243
-2244 2164 def __next__(self) -> str:
-g 2247
-2248 2164 def __next__(self) -> str:
-g 2250
-2251 2164 def __next__(self) -> str:
-g 2254
-2255 2164 def __next__(self) -> str:
-g 2297
-2298 2164 def __next__(self) -> str:
-g 2303
-2304 2164 def __next__(self) -> str:
-g 2306
-2307 2164 def __next__(self) -> str:
-g 2309
-2310 2164 def __next__(self) -> str:
-g 2312
-2313 2164 def __next__(self) -> str:
-g 2315
-2316 2164 def __next__(self) -> str:
-g 2318
-2319 2164 def __next__(self) -> str:
-g 2322
-2323 2164 def __next__(self) -> str:
-g 2325
-2326 2164 def __next__(self) -> str:
-g 2329
-2330 2164 def __next__(self) -> str:
-g 2333
-2334 2164 def __next__(self) -> str:
-g 2339
-2340 2164 def __next__(self) -> str:
-g 2343
-2344 2164 def __next__(self) -> str:
-g 2349
-2350 2164 def __next__(self) -> str:
-g 2353
-2354 2164 def __next__(self) -> str:
-g 2358
-2359 2164 def __next__(self) -> str:
-g 2364
-2365 2164 def __next__(self) -> str:
-g 2368
-2369 2164 def __next__(self) -> str:
-g 2374
-2375 2164 def __next__(self) -> str:
-g 2377
-2378 2164 def __next__(self) -> str:
-g 2405
-2406 2164 def __next__(self) -> str:
-g 2411
-2412 2164 def __next__(self) -> str:
-g 2414
-2415 2164 def __next__(self) -> str:
-g 2417
-2418 2164 def __next__(self) -> str:
-g 2420
-2421 2164 def __next__(self) -> str:
-g 2423
-2424 2164 def __next__(self) -> str:
-g 2427
-2428 2164 def __next__(self) -> str:
-g 2433
-2434 2164 def __next__(self) -> str:
-g 2436
-2437 2164 def __next__(self) -> str:
-g 2473
-2474 2164 def __next__(self) -> str:
-g 2479
-2480 2164 def __next__(self) -> str:
-g 2482
-2483 2164 def __next__(self) -> str:
-g 2485
-2486 2164 def __next__(self) -> str:
-g 2488
-2489 2164 def __next__(self) -> str:
-g 2491
-2492 2164 def __next__(self) -> str:
-g 2494
-2495 2164 def __next__(self) -> str:
-g 2498
-2499 2164 def __next__(self) -> str:
-g 2501
-2502 2164 def __next__(self) -> str:
-g 2505
-2506 2164 def __next__(self) -> str:
-g 2510
-2511 2164 def __next__(self) -> str:
-g 2516
-2517 2164 def __next__(self) -> str:
-g 2520
-2521 2164 def __next__(self) -> str:
-g 2526
-2527 2164 def __next__(self) -> str:
-g 2531
-2532 2164 def __next__(self) -> str:
-g 2537
-2538 2164 def __next__(self) -> str:
-g 2541
-2542 2164 def __next__(self) -> str:
-g 2547
-2548 2164 def __next__(self) -> str:
-g 2550
-2551 2164 def __next__(self) -> str:
-g 2582
-2583 2164 def __next__(self) -> str:
-g 2588
-2589 2164 def __next__(self) -> str:
-g 2592
-2593 2164 def __next__(self) -> str:
-g 2597
-2598 2164 def __next__(self) -> str:
-g 2604
-2605 2164 def __next__(self) -> str:
-g 2607
-2608 2164 def __next__(self) -> str:
+g 1870
+1871 2164 def __next__(self) -> str:
+g 1873
+1874 2164 def __next__(self) -> str:
+g 1879
+1880 2164 def __next__(self) -> str:
+g 1907
+1908 2164 def __next__(self) -> str:
+g 1913
+1914 2164 def __next__(self) -> str:
+g 1917
+1918 2164 def __next__(self) -> str:
+g 1923
+1924 2164 def __next__(self) -> str:
+g 1930
+1931 2164 def __next__(self) -> str:
+g 1934
+1935 2164 def __next__(self) -> str:
+g 1937
+1938 2164 def __next__(self) -> str:
+g 1940
+1941 2164 def __next__(self) -> str:
+g 1943
+1944 2164 def __next__(self) -> str:
+g 1946
+1947 2164 def __next__(self) -> str:
+g 1952
+1953 2164 def __next__(self) -> str:
+g 1958
+1959 2164 def __next__(self) -> str:
+g 1965
+1966 2164 def __next__(self) -> str:
+g 1970
+1971 2164 def __next__(self) -> str:
+g 1984
+1985 2164 def __next__(self) -> str:
+g 2001
+2002 2164 def __next__(self) -> str:
+g 2007
+2008 2164 def __next__(self) -> str:
+g 2011
+2012 2164 def __next__(self) -> str:
+g 2015
+2016 2164 def __next__(self) -> str:
+g 2070
+2071 2164 def __next__(self) -> str:
+g 2073
+2074 2164 def __next__(self) -> str:
+g 2076
+2077 2164 def __next__(self) -> str:
+g 2079
+2080 2164 def __next__(self) -> str:
+g 2082
+2083 2164 def __next__(self) -> str:
+g 2085
+2086 2164 def __next__(self) -> str:
+g 2088
+2089 2164 def __next__(self) -> str:
+g 2091
+2092 2164 def __next__(self) -> str:
+g 2094
+2095 2164 def __next__(self) -> str:
+g 2097
+2098 2164 def __next__(self) -> str:
+g 2100
+2101 2164 def __next__(self) -> str:
+g 2105
+2106 2164 def __next__(self) -> str:
+g 2108
+2109 2164 def __next__(self) -> str:
+g 2114
+2115 2164 def __next__(self) -> str:
+g 2118
+2119 2164 def __next__(self) -> str:
+g 2122
+2123 2164 def __next__(self) -> str:
+g 2126
+2127 2164 def __next__(self) -> str:
+g 2130
+2131 2164 def __next__(self) -> str:
+g 2136
+2137 2164 def __next__(self) -> str:
+g 2139
+2140 2164 def __next__(self) -> str:
+g 2142
+2143 2164 def __next__(self) -> str:
+g 2146
+2147 2164 def __next__(self) -> str:
+g 2150
+2151 2164 def __next__(self) -> str:
+g 2153
+2154 2164 def __next__(self) -> str:
+g 2157
+2158 2164 def __next__(self) -> str:
+g 2161
+2162 2164 def __next__(self) -> str:
+g 2164
+2165 2164 def __next__(self) -> str:
+g 2168
+2169 2164 def __next__(self) -> str:
+g 2212
+2213 2164 def __next__(self) -> str:
+g 2217
+2218 2164 def __next__(self) -> str:
+g 2221
+2222 2164 def __next__(self) -> str:
+g 2224
+2225 2164 def __next__(self) -> str:
+g 2227
+2228 2164 def __next__(self) -> str:
+g 2230
+2231 2164 def __next__(self) -> str:
+g 2233
+2234 2164 def __next__(self) -> str:
+g 2236
+2237 2164 def __next__(self) -> str:
+g 2239
+2240 2164 def __next__(self) -> str:
+g 2242
+2243 2164 def __next__(self) -> str:
+g 2245
+2246 2164 def __next__(self) -> str:
+g 2249
+2250 2164 def __next__(self) -> str:
+g 2252
+2253 2164 def __next__(self) -> str:
+g 2256
+2257 2164 def __next__(self) -> str:
+g 2299
+2300 2164 def __next__(self) -> str:
+g 2305
+2306 2164 def __next__(self) -> str:
+g 2308
+2309 2164 def __next__(self) -> str:
+g 2311
+2312 2164 def __next__(self) -> str:
+g 2314
+2315 2164 def __next__(self) -> str:
+g 2317
+2318 2164 def __next__(self) -> str:
+g 2320
+2321 2164 def __next__(self) -> str:
+g 2324
+2325 2164 def __next__(self) -> str:
+g 2327
+2328 2164 def __next__(self) -> str:
+g 2331
+2332 2164 def __next__(self) -> str:
+g 2335
+2336 2164 def __next__(self) -> str:
+g 2341
+2342 2164 def __next__(self) -> str:
+g 2345
+2346 2164 def __next__(self) -> str:
+g 2351
+2352 2164 def __next__(self) -> str:
+g 2355
+2356 2164 def __next__(self) -> str:
+g 2360
+2361 2164 def __next__(self) -> str:
+g 2366
+2367 2164 def __next__(self) -> str:
+g 2370
+2371 2164 def __next__(self) -> str:
+g 2376
+2377 2164 def __next__(self) -> str:
+g 2379
+2380 2164 def __next__(self) -> str:
+g 2407
+2408 2164 def __next__(self) -> str:
+g 2413
+2414 2164 def __next__(self) -> str:
+g 2416
+2417 2164 def __next__(self) -> str:
+g 2419
+2420 2164 def __next__(self) -> str:
+g 2422
+2423 2164 def __next__(self) -> str:
+g 2425
+2426 2164 def __next__(self) -> str:
+g 2429
+2430 2164 def __next__(self) -> str:
+g 2435
+2436 2164 def __next__(self) -> str:
+g 2438
+2439 2164 def __next__(self) -> str:
+g 2475
+2476 2164 def __next__(self) -> str:
+g 2481
+2482 2164 def __next__(self) -> str:
+g 2484
+2485 2164 def __next__(self) -> str:
+g 2487
+2488 2164 def __next__(self) -> str:
+g 2490
+2491 2164 def __next__(self) -> str:
+g 2493
+2494 2164 def __next__(self) -> str:
+g 2496
+2497 2164 def __next__(self) -> str:
+g 2500
+2501 2164 def __next__(self) -> str:
+g 2503
+2504 2164 def __next__(self) -> str:
+g 2507
+2508 2164 def __next__(self) -> str:
+g 2512
+2513 2164 def __next__(self) -> str:
+g 2518
+2519 2164 def __next__(self) -> str:
+g 2522
+2523 2164 def __next__(self) -> str:
+g 2528
+2529 2164 def __next__(self) -> str:
+g 2533
+2534 2164 def __next__(self) -> str:
+g 2539
+2540 2164 def __next__(self) -> str:
+g 2543
+2544 2164 def __next__(self) -> str:
+g 2549
+2550 2164 def __next__(self) -> str:
+g 2552
+2553 2164 def __next__(self) -> str:
+g 2584
+2585 2164 def __next__(self) -> str:
+g 2590
+2591 2164 def __next__(self) -> str:
+g 2594
+2595 2164 def __next__(self) -> str:
+g 2599
+2600 2164 def __next__(self) -> str:
+g 2606
+2607 2164 def __next__(self) -> str:
 g 2610
 2611 2164 def __next__(self) -> str:
 g 2613
@@ -326,26 +324,26 @@ g 2616
 2617 2164 def __next__(self) -> str:
 g 2619
 2620 2164 def __next__(self) -> str:
-g 2625
-2626 2164 def __next__(self) -> str:
-g 2630
-2631 2164 def __next__(self) -> str:
-g 2637
-2638 2164 def __next__(self) -> str:
-g 2642
-2643 2164 def __next__(self) -> str:
-g 2753
-2754 2164 def __next__(self) -> str:
-g 2770
-2771 2164 def __next__(self) -> str:
+g 2622
+2623 2164 def __next__(self) -> str:
+g 2628
+2629 2164 def __next__(self) -> str:
+g 2633
+2634 2164 def __next__(self) -> str:
+g 2640
+2641 2164 def __next__(self) -> str:
+g 2645
+2646 2164 def __next__(self) -> str:
+g 2756
+2757 2164 def __next__(self) -> str:
 g 2773
 2774 2164 def __next__(self) -> str:
 g 2776
 2777 2164 def __next__(self) -> str:
 g 2779
 2780 2164 def __next__(self) -> str:
-g 2788
-2789 2164 def __next__(self) -> str:
+g 2782
+2783 2164 def __next__(self) -> str:
 g 2791
 2792 2164 def __next__(self) -> str:
 g 2794
@@ -360,54 +358,56 @@ g 2806
 2807 2164 def __next__(self) -> str:
 g 2809
 2810 2164 def __next__(self) -> str:
-g 2814
-2815 2164 def __next__(self) -> str:
+g 2812
+2813 2164 def __next__(self) -> str:
 g 2817
 2818 2164 def __next__(self) -> str:
 g 2820
 2821 2164 def __next__(self) -> str:
-g 2826
-2827 2164 def __next__(self) -> str:
-g 2831
-2832 2164 def __next__(self) -> str:
-g 2835
-2836 2164 def __next__(self) -> str:
-g 2840
-2841 2164 def __next__(self) -> str:
-g 2844
-2845 2164 def __next__(self) -> str:
+g 2823
+2824 2164 def __next__(self) -> str:
+g 2829
+2830 2164 def __next__(self) -> str:
+g 2834
+2835 2164 def __next__(self) -> str:
+g 2838
+2839 2164 def __next__(self) -> str:
+g 2843
+2844 2164 def __next__(self) -> str:
 g 2847
 2848 2164 def __next__(self) -> str:
 g 2850
 2851 2164 def __next__(self) -> str:
 g 2853
 2854 2164 def __next__(self) -> str:
-g 2857
-2858 2164 def __next__(self) -> str:
+g 2856
+2857 2164 def __next__(self) -> str:
 g 2860
 2861 2164 def __next__(self) -> str:
-g 2864
-2865 2164 def __next__(self) -> str:
+g 2863
+2864 2164 def __next__(self) -> str:
 g 2867
 2868 2164 def __next__(self) -> str:
-g 2873
-2874 2164 def __next__(self) -> str:
-g 2878
-2879 2164 def __next__(self) -> str:
-g 2884
-2885 2164 def __next__(self) -> str:
-g 2938
-2939 2164 def __next__(self) -> str:
-g 2942
-2943 2164 def __next__(self) -> str:
+g 2870
+2871 2164 def __next__(self) -> str:
+g 2876
+2877 2164 def __next__(self) -> str:
+g 2881
+2882 2164 def __next__(self) -> str:
+g 2887
+2888 2164 def __next__(self) -> str:
+g 2941
+2942 2164 def __next__(self) -> str:
 g 2945
 2946 2164 def __next__(self) -> str:
 g 2948
 2949 2164 def __next__(self) -> str:
 g 2951
 2952 2164 def __next__(self) -> str:
-g 2955
-2956 2164 def __next__(self) -> str:
+g 2954
+2955 2164 def __next__(self) -> str:
+g 2958
+2959 2164 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1601 101 def __init__(self) -> None:
 1603 102 self._closed = False
@@ -2409,189 +2409,189 @@ l 440 450
 452 88 return text, scanner.place(scanner.end)
 465 94 def JSONObject(decoder, s, end):
 473 95 object_hook = decoder.object_hook
-496 96 object_pairs_hook = decoder.object_pairs_hook
-500 97 _ws = WHITESPACE_STR
-501 98 pairs = []
-503 101 nextchar = s[end:end + 1]
-522 103 if nextchar != '"':
-527 104 if nextchar and nextchar in _ws:
-533 105 end = _space(s, end)
-538 106 nextchar = s[end:end + 1]
-554 108 if nextchar == '}':
-556 109 if object_pairs_hook is not None:
-557 110 result = object_pairs_hook(pairs)
-560 111 return result, end + 1
-564 112 pairs = {}
-566 113 if object_hook is not None:
-567 114 pairs = object_hook(pairs)
-571 115 return pairs, end + 1
-577 116 elif nextchar != '"':
-581 118 "Expecting property name enclosed in double quotes", s, end)
-582 117 raise JSONDecodeError(
-586 118 "Expecting property name enclosed in double quotes", s, end)
-588 117 raise JSONDecodeError(
-592 119 end += 1
-593 120 while True:
-595 121 key, end = scanstring(s, end, decoder.strict)
-610 124 if s[end:end + 1] != ':':
-616 125 end = _space(s, end)
-622 126 if s[end:end + 1] != ':':
-628 127 raise JSONDecodeError("Expecting ':' delimiter", s, end)
-636 128 end += 1
-638 130 try:
-643 131 if s[end] in _ws:
-648 132 end += 1
-652 133 if s[end] in _ws:
-657 134 end = _space(s, end + 1)
-l 639 666
-l 667 667
-669 138 try:
-671 139 value, end = _scan_once(decoder, s, end)
-l 670 677
-679 141 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 678 686
-687 142 pairs.append((key, value))
-689 143 try:
-691 144 nextchar = s[end]
-696 145 if nextchar in _ws:
-700 146 end = _space(s, end + 1)
-706 147 nextchar = s[end]
-l 690 709
-710 149 nextchar = ''
-l 710 711
-712 150 end += 1
-718 152 if nextchar == '}':
-720 153 break
-724 154 elif nextchar != ',':
-727 155 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-736 156 comma_idx = end - 1
-738 157 end = _space(s, end)
-743 158 nextchar = s[end:end + 1]
-747 159 end += 1
-754 160 if nextchar != '"':
-759 161 if nextchar == '}':
-763 162 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
-773 164 "Expecting property name enclosed in double quotes", s, end - 1)
-774 163 raise JSONDecodeError(
-779 164 "Expecting property name enclosed in double quotes", s, end - 1)
-780 163 raise JSONDecodeError(
-783 165 if object_pairs_hook is not None:
-784 166 result = object_pairs_hook(pairs)
-785 167 return result, end
-788 168 pairs = dict(pairs)
-790 169 if object_hook is not None:
-791 170 pairs = object_hook(pairs)
-794 171 return pairs, end
-798 174 def JSONArray(decoder, s, end):
-803 175 _ws = WHITESPACE_STR
-815 176 values = []
-817 177 nextchar = s[end:end + 1]
-823 178 if nextchar in _ws:
-827 179 end = _space(s, end + 1)
-833 180 nextchar = s[end:end + 1]
-839 182 if nextchar == ']':
-842 183 return values, end + 1
-845 184 while True:
-846 185 try:
-848 186 value, end = _scan_once(decoder, s, end)
-l 847 854
-856 188 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 855 863
-864 189 values.append(value)
-866 190 nextchar = s[end:end + 1]
-872 191 if nextchar in _ws:
-876 192 end = _space(s, end + 1)
-882 193 nextchar = s[end:end + 1]
-886 194 end += 1
-891 195 if nextchar == ']':
-893 196 break
-897 197 elif nextchar != ',':
-900 198 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-909 199 comma_idx = end - 1
-910 200 try:
-915 201 if s[end] in _ws:
-920 202 end += 1
-924 203 if s[end] in _ws:
-929 204 end = _space(s, end + 1)
-938 205 nextchar = s[end:end + 1]
-l 911 942
-l 943 943
-947 208 if nextchar == ']':
-951 209 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
-962 211 return values, end
-966 214 def _number(s, idx):
-970 215 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
-980 217 size = len(s)
-982 218 digits = "0123456789"
-983 219 pos = idx
-986 220 if s[pos:pos + 1] == "-":
-991 221 pos += 1
-995 222 if pos >= size or s[pos] not in digits:
-1004 223 return None
-1011 224 if s[pos] == "0":
-1014 225 pos += 1
-1018 227 while pos < size and s[pos] in digits:
-1029 228 pos += 1
-1032 229 real = False
-1038 230 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
-1051 231 real = True
-1052 232 pos += 1
-1055 233 while pos < size and s[pos] in digits:
-1067 234 pos += 1
-1083 235 if pos < size and s[pos] in "eE":
-1088 236 at = pos + 1
-1091 237 if at < size and s[at] in "+-":
-1096 238 at += 1
-1105 239 if at < size and s[at] in digits:
-1111 240 real = True
-1114 241 while at < size and s[at] in digits:
-1126 242 at += 1
-1128 243 pos = at
-1136 244 return pos, real
-1140 247 def _scan_once(decoder, string, idx):
-1150 248 if idx < 0:
-1168 249 raise ValueError("idx cannot be negative")
-1171 250 nextchar = string[idx:idx + 1]
-1176 251 if not nextchar:
-1179 252 raise StopIteration(idx)
-1194 254 if nextchar == '"':
-1197 255 return scanstring(string, idx + 1, decoder.strict)
-1217 256 elif nextchar == '{':
-1220 257 return JSONObject(decoder, string, idx + 1)
-1233 258 elif nextchar == '[':
-1236 259 return JSONArray(decoder, string, idx + 1)
-1248 260 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
-1261 261 return None, idx + 4
-1270 262 elif nextchar == 't' and string[idx:idx + 4] == 'true':
-1284 263 return True, idx + 4
-1291 264 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
-1302 265 return False, idx + 5
-1314 267 m = _number(string, idx)
-1315 268 if m is not None:
-1317 269 end, real = m
-1321 270 text = string[idx:end]
-1325 271 if real:
-1328 272 return decoder.parse_float(text), end
-1333 273 return decoder.parse_int(text), end
-1345 274 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
-1357 275 return decoder.parse_constant('NaN'), idx + 3
-1368 276 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
-1381 277 return decoder.parse_constant('Infinity'), idx + 8
-1391 278 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
-1404 279 return decoder.parse_constant('-Infinity'), idx + 9
-1411 281 raise StopIteration(idx)
-1416 268 if m is not None:
-1424 19 from json._scan import ScanError, Scanner
-1429 0 
-1438 24 NaN = float("nan")
-1441 25 PosInf = float("inf")
-1444 26 NegInf = float("-inf")
-1452 51 _CONSTANTS = {
-1457 57 WHITESPACE_STR = ' \t\n\r'
-1460 91 scanstring = py_scanstring
-g 1467
-1468 91 scanstring = py_scanstring
-1475 19 from json._scan import ScanError, Scanner
+494 96 object_pairs_hook = decoder.object_pairs_hook
+498 97 _ws = WHITESPACE_STR
+499 98 pairs = []
+501 101 nextchar = s[end:end + 1]
+519 103 if nextchar != '"':
+524 104 if nextchar and nextchar in _ws:
+530 105 end = _space(s, end)
+535 106 nextchar = s[end:end + 1]
+551 108 if nextchar == '}':
+553 109 if object_pairs_hook is not None:
+554 110 result = object_pairs_hook(pairs)
+557 111 return result, end + 1
+561 112 pairs = {}
+563 113 if object_hook is not None:
+564 114 pairs = object_hook(pairs)
+568 115 return pairs, end + 1
+574 116 elif nextchar != '"':
+578 118 "Expecting property name enclosed in double quotes", s, end)
+579 117 raise JSONDecodeError(
+583 118 "Expecting property name enclosed in double quotes", s, end)
+585 117 raise JSONDecodeError(
+589 119 end += 1
+590 120 while True:
+592 121 key, end = scanstring(s, end, decoder.strict)
+607 124 if s[end:end + 1] != ':':
+612 125 end = _space(s, end)
+618 126 if s[end:end + 1] != ':':
+624 127 raise JSONDecodeError("Expecting ':' delimiter", s, end)
+632 128 end += 1
+634 130 try:
+639 131 if s[end] in _ws:
+644 132 end += 1
+648 133 if s[end] in _ws:
+653 134 end = _space(s, end + 1)
+l 635 662
+l 663 663
+665 138 try:
+667 139 value, end = _scan_once(decoder, s, end)
+l 666 673
+675 141 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 674 682
+683 142 pairs.append((key, value))
+685 143 try:
+687 144 nextchar = s[end]
+692 145 if nextchar in _ws:
+696 146 end = _space(s, end + 1)
+702 147 nextchar = s[end]
+l 686 705
+706 149 nextchar = ''
+l 706 707
+708 150 end += 1
+714 152 if nextchar == '}':
+716 153 break
+720 154 elif nextchar != ',':
+723 155 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+732 156 comma_idx = end - 1
+734 157 end = _space(s, end)
+739 158 nextchar = s[end:end + 1]
+742 159 end += 1
+749 160 if nextchar != '"':
+754 161 if nextchar == '}':
+758 162 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
+768 164 "Expecting property name enclosed in double quotes", s, end - 1)
+769 163 raise JSONDecodeError(
+774 164 "Expecting property name enclosed in double quotes", s, end - 1)
+775 163 raise JSONDecodeError(
+778 165 if object_pairs_hook is not None:
+779 166 result = object_pairs_hook(pairs)
+780 167 return result, end
+783 168 pairs = dict(pairs)
+785 169 if object_hook is not None:
+786 170 pairs = object_hook(pairs)
+789 171 return pairs, end
+793 174 def JSONArray(decoder, s, end):
+798 175 _ws = WHITESPACE_STR
+809 176 values = []
+811 177 nextchar = s[end:end + 1]
+816 178 if nextchar in _ws:
+820 179 end = _space(s, end + 1)
+826 180 nextchar = s[end:end + 1]
+832 182 if nextchar == ']':
+835 183 return values, end + 1
+838 184 while True:
+839 185 try:
+841 186 value, end = _scan_once(decoder, s, end)
+l 840 847
+849 188 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 848 856
+857 189 values.append(value)
+859 190 nextchar = s[end:end + 1]
+864 191 if nextchar in _ws:
+868 192 end = _space(s, end + 1)
+874 193 nextchar = s[end:end + 1]
+878 194 end += 1
+883 195 if nextchar == ']':
+885 196 break
+889 197 elif nextchar != ',':
+892 198 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+901 199 comma_idx = end - 1
+902 200 try:
+907 201 if s[end] in _ws:
+912 202 end += 1
+916 203 if s[end] in _ws:
+921 204 end = _space(s, end + 1)
+931 205 nextchar = s[end:end + 1]
+l 903 935
+l 936 936
+940 208 if nextchar == ']':
+944 209 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
+955 211 return values, end
+959 214 def _number(s, idx):
+963 215 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
+973 217 size = len(s)
+975 218 digits = "0123456789"
+976 219 pos = idx
+979 220 if s[pos:pos + 1] == "-":
+983 221 pos += 1
+987 222 if pos >= size or s[pos] not in digits:
+996 223 return None
+1003 224 if s[pos] == "0":
+1006 225 pos += 1
+1010 227 while pos < size and s[pos] in digits:
+1021 228 pos += 1
+1024 229 real = False
+1030 230 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
+1042 231 real = True
+1043 232 pos += 1
+1046 233 while pos < size and s[pos] in digits:
+1058 234 pos += 1
+1074 235 if pos < size and s[pos] in "eE":
+1079 236 at = pos + 1
+1082 237 if at < size and s[at] in "+-":
+1087 238 at += 1
+1096 239 if at < size and s[at] in digits:
+1102 240 real = True
+1105 241 while at < size and s[at] in digits:
+1117 242 at += 1
+1119 243 pos = at
+1127 244 return pos, real
+1131 247 def _scan_once(decoder, string, idx):
+1141 248 if idx < 0:
+1159 249 raise ValueError("idx cannot be negative")
+1162 250 nextchar = string[idx:idx + 1]
+1167 251 if not nextchar:
+1170 252 raise StopIteration(idx)
+1185 254 if nextchar == '"':
+1188 255 return scanstring(string, idx + 1, decoder.strict)
+1208 256 elif nextchar == '{':
+1211 257 return JSONObject(decoder, string, idx + 1)
+1224 258 elif nextchar == '[':
+1227 259 return JSONArray(decoder, string, idx + 1)
+1239 260 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
+1252 261 return None, idx + 4
+1261 262 elif nextchar == 't' and string[idx:idx + 4] == 'true':
+1274 263 return True, idx + 4
+1281 264 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
+1291 265 return False, idx + 5
+1303 267 m = _number(string, idx)
+1304 268 if m is not None:
+1306 269 end, real = m
+1310 270 text = string[idx:end]
+1313 271 if real:
+1316 272 return decoder.parse_float(text), end
+1321 273 return decoder.parse_int(text), end
+1333 274 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
+1345 275 return decoder.parse_constant('NaN'), idx + 3
+1356 276 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
+1369 277 return decoder.parse_constant('Infinity'), idx + 8
+1379 278 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
+1392 279 return decoder.parse_constant('-Infinity'), idx + 9
+1399 281 raise StopIteration(idx)
+1404 268 if m is not None:
+1412 19 from json._scan import ScanError, Scanner
+1417 0 
+1426 24 NaN = float("nan")
+1429 25 PosInf = float("inf")
+1432 26 NegInf = float("-inf")
+1440 51 _CONSTANTS = {
+1445 57 WHITESPACE_STR = ' \t\n\r'
+1448 91 scanstring = py_scanstring
+g 1455
+1456 91 scanstring = py_scanstring
+1463 19 from json._scan import ScanError, Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
 49 23 class _Other(Exception):
 61 94 class PlainEncoder:
@@ -2957,19 +2957,19 @@ l 697 707
 972 152 self.item_separator, self.key_separator).encode(o)
 973 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
 977 154 def encode(self, o: Any) -> str:
-983 155 """Return a JSON string representation of a Python data structure.
-985 162 text = self._plain(o)
-986 163 if text is None:
-988 164 text = ''.join(self._chunks(o))
-995 165 return text
-1000 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-1006 181 def _chunks(self, o):
-1012 182 writer = _Writer(self)
-1018 183 writer.value(o, 0)
-1023 184 return writer.out
-1029 19 from json._encode import PlainEncoder, float_text
-1032 0 
-1037 19 from json._encode import PlainEncoder, float_text
+982 155 """Return a JSON string representation of a Python data structure.
+984 162 text = self._plain(o)
+985 163 if text is None:
+987 164 text = ''.join(self._chunks(o))
+994 165 return text
+999 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+1005 181 def _chunks(self, o):
+1011 182 writer = _Writer(self)
+1017 183 writer.value(o, 0)
+1022 184 return writer.out
+1028 19 from json._encode import PlainEncoder, float_text
+1031 0 
+1036 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,

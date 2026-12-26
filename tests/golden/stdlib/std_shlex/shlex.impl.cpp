@@ -55,11 +55,10 @@ Any Text_::read(Any size)
     // L35: chars = self.text[self.pos:self.pos + size]
     Any snk_u = this->text;
     Any snk_u_1 = this->pos;
-            SNK_ROOTS(this, size, chars, snk_u, snk_u_1, (Any) tmp_1, (Any) aug_item36_8,
-                    (Int) tmp_2);
+            SNK_ROOTS(this, chars, snk_u, snk_u_1, (Any) tmp_1, (Any) aug_item36_8, (Int) tmp_2);
     Any tmp_1 = py::dyn::add(this->pos, size);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-    chars = py::dyn::run(py::dyn::Op(44), "", {snk_u, snk_u_1, tmp_1, Any()});
-            SNK_KEEP(chars); SNK_DROP(size, snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(35);
+    chars = py::dyn::getslice(snk_u, snk_u_1, tmp_1, Any());
+            SNK_KEEP(chars); SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(35);
     Any aug_item36_8 = this->pos;  SNK_KEEP(aug_item36_8);
     // L36: self.pos += len(chars)
     Int tmp_2 = py::dyn::len(chars);  SNK_KEEP(tmp_2); SNK_CHECK(36);
@@ -90,9 +89,8 @@ Any Text_::readline()
         Any tmp_3 = py::dyn::add(end, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
         value_1 = tmp_3;  SNK_KEEP(value_1); SNK_DROP(tmp_3);
     }
-    end = value_1;  SNK_KEEP(end);
-    line = py::dyn::run(py::dyn::Op(44), "", {this->text, this->pos, end, Any()});
-            SNK_KEEP(line); SNK_DROP(value_1); SNK_CHECK_GC(42);
+    end = value_1;  SNK_KEEP(end); SNK_DROP(value_1);
+    line = py::dyn::getslice(this->text, this->pos, end, Any());  SNK_KEEP(line); SNK_CHECK_GC(42);
     this->pos = py::stored<Any>(this, end);
     return line;
 }

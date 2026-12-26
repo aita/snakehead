@@ -151,12 +151,13 @@ void main()
             (py::stack<Bag>) bag_obj_3, (py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1,
             (py::stack<Key>) key_obj_2, (py::stack<Key>) key_obj_3, (py::stack<Point>) point_obj,
             (py::stack<Point>) point_obj_1, (py::stack<Point>) point_obj_2,
-            (py::stack<Point>) point_obj_3, (Item*) a, (Item*) b, (Item*) c, (Bag*) bag1,
-            (Item*) item_1, (Bag*) bag2, (Bag*) bag3, (list<Item*>) items, (Item*) item_2,
-            (Item*) item_3, (Item*) item_4, (Int) tmp_1, (Int) snk_u_2, (Item*) item_5,
-            (Item*) item_6, (Key*) k1, (dict<Key*, str>) seen, (Int) snk_u_3, (str) item_7,
-            (set<Point*>) pts, (Money) m, (str) print_arg1_2, (str) print_arg2_2, (str) print_arg3,
-            (list<Money>) print_arg4, (Item*) item_8);
+            (py::stack<Point>) point_obj_3, (Item*) a, (str) print_arg1, (Int) print_arg2,
+            (Item*) b, (Item*) c, (Bag*) bag1, (Item*) item_1, (Bag*) bag2, (Bag*) bag3,
+            (list<Item*>) items, (Item*) item_2, (Item*) item_3, (Item*) item_4, (Int) tmp_1,
+            (Int) snk_u_2, (Item*) item_5, (Item*) item_6, (Key*) k1, (dict<Key*, str>) seen,
+            (Int) snk_u_3, (str) item_7, (set<Point*>) pts, (Money) m, (str) print_arg1_2,
+            (str) print_arg2_2, (str) print_arg3, (list<Money>) print_arg4, (str) print_text0,
+            (Item*) item_8);
 
     py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
     py::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
@@ -173,10 +174,9 @@ void main()
     Item* a = py::init_rooted(py::make<Item>(), "  Apple ", list<str>{"red"}, 0);
             SNK_KEEP(a); SNK_CHECK_GC(67);
     // L68: print(a, a.name, a.qty)
-    str print_arg1 = a->name;
-    Int print_arg2 = a->qty;
-    str print_text0 = a->str_();  SNK_CHECK(68);
-    py::print(print_text0, print_arg1, print_arg2);  SNK_CHECK_GC(68);
+    str print_arg1 = a->name;  SNK_KEEP(print_arg1);
+    Int print_arg2 = a->qty;  SNK_KEEP(print_arg2);
+    py::print(py::text_of(a), print_arg1, print_arg2);  SNK_DROP(print_arg1); SNK_CHECK_GC(68);
     Item* b = py::init_rooted(py::make<Item>(), "apple", list<str>{"red"}, 1);
             SNK_KEEP(b); SNK_CHECK_GC(69);
     Item* c = py::init_rooted(py::make<Item>(), "apple", list<str>{"green"}, 1);
@@ -245,10 +245,10 @@ void main()
     str _str_1 = m.str_();  SNK_CHECK(90);
     str print_arg3 = py::format(_str_1);  SNK_KEEP(print_arg3); SNK_GC();
     list<Money> print_arg4{m, Money{5}};  SNK_KEEP(print_arg4);
-    str print_text0_2 = m.str_();  SNK_DROP(m); SNK_CHECK(90);
-    py::print_with(" ", " ", print_text0_2, print_arg1_2, print_arg2_2, print_arg3);
-            SNK_DROP(print_arg1_2, print_arg2_2, print_arg3); SNK_CHECK_GC(90);
-    py::print(print_arg4);  SNK_DROP(print_arg4); SNK_CHECK_GC(90);
+    str print_text0 = m.str_();  SNK_KEEP(print_text0); SNK_DROP(m); SNK_CHECK(90);
+    py::print_in_turn(print_text0, print_arg1_2, print_arg2_2, print_arg3, print_arg4);
+            SNK_DROP(print_arg1_2, print_arg2_2, print_arg3, print_arg4, print_text0);
+            SNK_CHECK_GC(90);
     // L91: items.remove(Item("pear", []))
     Item* item_8 = py::init_rooted(py::make<Item>(), "pear", list<str>(), 1);
             SNK_KEEP(item_8); SNK_CHECK_GC(91);

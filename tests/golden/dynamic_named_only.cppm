@@ -154,14 +154,14 @@ inline const py::dyn::Method snk_dyn_Tool_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Tool*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
     {"hook", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Tool*>(o)->hook();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Tool*>(o)->Tool::hook(); }},
     {"run_hook", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Tool*>(o)->run_hook(); }},
     {"never", snk_dyn_Tool_params8_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Tool*>(o)->never(a[0]);
-        return Any(); }},
+        return Any(); }, true},
     {"nor_this", snk_dyn_Tool_params9_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Tool*>(o)->nor_this(a[0]);
         return Any(); }},

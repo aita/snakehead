@@ -24,87 +24,87 @@ f 33 42 8 __len__
 45 14 def __iter__(self):
 49 15 print("iter")
 51 16 return iter([2, 1])
-f 46 55 14 __iter__
-58 20 def __len__(self):
-62 21 print("len")
-64 22 raise TypeError("not told")
-f 59 65 20 __len__
-68 24 def __iter__(self):
-72 25 print("iter")
-74 26 return iter([2, 1])
-f 69 78 24 __iter__
-81 29 def star(*a):
-86 30 return a
-f 82 87 29 star
-90 33 def f(x, k):
-97 34 if k == 0:
-109 35 return list(x)
-112 36 if k == 1:
-114 37 return sorted(x)
-118 38 if k == 2:
-120 39 return tuple(x)
-123 40 if k == 3:
-125 41 return sorted(set(x))
-130 42 if k == 4:
-131 43 ys = [0]
-132 44 ys.extend(x)
-133 45 return ys
-136 46 if k == 5:
-137 47 a, *b = x
-143 48 return a, b
-145 49 if k == 6:
-146 50 ys = [0]
-147 51 ys += x
-148 52 return ys
-150 53 if k == 7:
-152 54 return sum(x), max(x)
-156 55 if k == 8:
-158 56 return [*x, 5]
-162 57 if k == 9:
-164 58 return (*x, 5)
-168 59 if k == 10:
-169 60 ys = [0, 1]
-170 61 ys[1:] = x
-172 62 return ys
-174 63 if k == 11:
-176 64 return dict.fromkeys(x)
-182 65 if k == 12:
-184 66 return list(enumerate(x))
-190 67 if k == 13:
-192 68 return list(zip(x, x))
-198 69 if k == 14:
-200 70 return list(map(str, x))
-208 71 if k == 15:
-210 72 return frozenset(x) == {1, 2}
-217 73 if k == 16:
-219 74 return star(*x)
-g 225
-226 74 return star(*x)
-236 75 if k == 17:
-238 76 return "".join(str(i) for i in x)
-l 241 252
-l 253 259
-262 77 if k == 18:
-264 78 return bytes(x), bytearray(x)
-270 79 if k == 19:
-272 80 return star(0, *x)
-g 278
-279 80 return star(0, *x)
-289 81 if k == 20:
-290 82 b = bytearray()
-291 83 b.extend(x)
-292 84 return b
-295 85 return list(reversed(list(x)))
-f 91 301 33 f
-304 88 for o in [L(2), L(-1), Odd(), [3, 4], "ab", 5]:
-320 89 for k in range(22):
-327 90 if o == 5 and k in (8, 9, 10, 16, 19):
-349 91 continue  # (the error's words differ)
-353 92 print("--", k)
-355 93 try:
-357 94 print(f(o, k))
-l 356 361
-363 96 print(type(e).__name__, e)
-l 362 366
-f 305 371 1 <module>
-375 88 for o in [L(2), L(-1), Odd(), [3, 4], "ab", 5]:
+f 46 54 14 __iter__
+57 20 def __len__(self):
+61 21 print("len")
+63 22 raise TypeError("not told")
+f 58 64 20 __len__
+67 24 def __iter__(self):
+71 25 print("iter")
+73 26 return iter([2, 1])
+f 68 76 24 __iter__
+79 29 def star(*a):
+84 30 return a
+f 80 85 29 star
+88 33 def f(x, k):
+95 34 if k == 0:
+107 35 return list(x)
+110 36 if k == 1:
+112 37 return sorted(x)
+116 38 if k == 2:
+118 39 return tuple(x)
+121 40 if k == 3:
+123 41 return sorted(set(x))
+128 42 if k == 4:
+129 43 ys = [0]
+130 44 ys.extend(x)
+131 45 return ys
+134 46 if k == 5:
+135 47 a, *b = x
+141 48 return a, b
+143 49 if k == 6:
+144 50 ys = [0]
+145 51 ys += x
+146 52 return ys
+148 53 if k == 7:
+150 54 return sum(x), max(x)
+154 55 if k == 8:
+156 56 return [*x, 5]
+160 57 if k == 9:
+162 58 return (*x, 5)
+166 59 if k == 10:
+167 60 ys = [0, 1]
+168 61 ys[1:] = x
+169 62 return ys
+171 63 if k == 11:
+173 64 return dict.fromkeys(x)
+179 65 if k == 12:
+181 66 return list(enumerate(x))
+187 67 if k == 13:
+189 68 return list(zip(x, x))
+195 69 if k == 14:
+197 70 return list(map(str, x))
+205 71 if k == 15:
+207 72 return frozenset(x) == {1, 2}
+214 73 if k == 16:
+216 74 return star(*x)
+g 222
+223 74 return star(*x)
+233 75 if k == 17:
+235 76 return "".join(str(i) for i in x)
+l 238 249
+l 250 256
+259 77 if k == 18:
+261 78 return bytes(x), bytearray(x)
+267 79 if k == 19:
+269 80 return star(0, *x)
+g 275
+276 80 return star(0, *x)
+286 81 if k == 20:
+287 82 b = bytearray()
+288 83 b.extend(x)
+289 84 return b
+292 85 return list(reversed(list(x)))
+f 89 298 33 f
+301 88 for o in [L(2), L(-1), Odd(), [3, 4], "ab", 5]:
+317 89 for k in range(22):
+324 90 if o == 5 and k in (8, 9, 10, 16, 19):
+346 91 continue  # (the error's words differ)
+350 92 print("--", k)
+352 93 try:
+354 94 print(f(o, k))
+l 353 358
+360 96 print(type(e).__name__, e)
+l 359 363
+f 302 368 1 <module>
+372 88 for o in [L(2), L(-1), Odd(), [3, 4], "ab", 5]:

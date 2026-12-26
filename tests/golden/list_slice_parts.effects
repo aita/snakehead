@@ -1,0 +1,7 @@
+Node.__init__: noraise; noalloc
+turned: may raise ValueError; may allocate: line 12 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+parts: may raise ValueError; may allocate: line 17 allocates a list
+nodes: may raise ValueError, IndexError; may allocate: line 26 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+main: may raise ValueError, IndexError; may allocate: line 37 allocates a list
+$init: may raise ValueError, IndexError; may allocate: line 54 calls main, which allocates a list (line 37)
+$start: may raise ValueError, IndexError; may allocate: line 54 calls $init, which calls main, which allocates a list (line 37)

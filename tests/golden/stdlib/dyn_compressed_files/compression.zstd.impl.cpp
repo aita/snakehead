@@ -415,6 +415,7 @@ void ZstdDecoder_::trace_fields(py::Tracer& t) const
     py::trace(t, this->_zstd_dict);
     py::trace(t, this->_options);
     py::trace(t, this->_stream);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType ZstdDecoder_::gc_type{sizeof(ZstdDecoder_), &py::trace_object<ZstdDecoder_>,
@@ -430,6 +431,7 @@ void ZstdFile::trace_fields(py::Tracer& t) const
 {
     ::snk::compression::_streams::CompressedFile::trace_fields(t);
     py::trace(t, this->_compressor);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType ZstdFile::gc_type{sizeof(ZstdFile), &py::trace_object<ZstdFile>,

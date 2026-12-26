@@ -130,8 +130,7 @@ void main()
             SNK_KEEP(held40); SNK_CHECK(40);
     Any held40_2 = py::dyn::is_exactly<V>(w) ? py::dyn::as_a<V>(w)->x
             : py::dyn::getattr(site_x_2, w);  SNK_KEEP(held40_2); SNK_CHECK(40);
-    py::print_with(" ", " ", held40);  SNK_CHECK_GC(40);
-    py::print_with(" ", "\n", held40_2);  SNK_CHECK_GC(40);
+    py::print_in_turn(held40, held40_2);  SNK_CHECK_GC(40);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), Any()};
                 SNK_KEEP(held); SNK_GC();

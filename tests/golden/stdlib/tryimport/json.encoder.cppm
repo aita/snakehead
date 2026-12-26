@@ -88,7 +88,7 @@ struct JSONEncoder : Object {
 
     Any _plain(Any o);
 
-    str encode(Any o);
+    SNK_SMALL str encode(Any o);
 
     SNK_SMALL Iterator<str>* iterencode(Any o, bool _one_shot = false);
 

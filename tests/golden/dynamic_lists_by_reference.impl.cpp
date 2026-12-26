@@ -162,16 +162,16 @@ Any back_closure_3::operator()(Any l)
     Any tmp_8 = py::dyn::add(py::box(list<Any>{py::box(Int(0))}), l);
             SNK_KEEP(tmp_8); SNK_CHECK_GC(94);
     Any tmp_9 = py::dyn::mul(l, py::box(Int(2)));  SNK_KEEP(tmp_9); SNK_CHECK_GC(95);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(44), "", {l, py::box(Int(1)), py::box(Int(3)), Any()});
+    Any tmp_10 = py::dyn::getslice(l, py::box(Int(1)), py::box(Int(3)), Any());
             SNK_KEEP(tmp_10); SNK_CHECK_GC(96);
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "tuple", {l});  SNK_KEEP(tmp_11); SNK_CHECK_GC(97);
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "enumerate", {l});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(98);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list", {tmp_12});
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(98);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(44), "", {tmp_13, Any(), py::box(Int(2)), Any()});
-            SNK_KEEP(tmp_14); SNK_DROP(generator_1, l, comp, v, tmp_1, tmp_12, tmp_13, tmp_2);
+            SNK_KEEP(tmp_13); SNK_DROP(generator_1, l, comp, v, tmp_1, tmp_12, tmp_2);
             SNK_CHECK_GC(98);
+    Any tmp_14 = py::dyn::getslice(tmp_13, Any(), py::box(Int(2)), Any());
+            SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(98);
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>{tmp_3,
             tmp_4,
             tmp_5,
@@ -212,17 +212,14 @@ void main()
     r = dynamic_lists_by_reference::grow(tmp_1, py::box(Int(7)));  SNK_KEEP(r); SNK_CHECK_GC(53);
     // L54: print(xs, r, r is xs, id(r) == id(xs))
     Any held54 = r;  SNK_KEEP(held54);
-    // L54: print(xs, r, r is xs, id(r) == id(xs))
     Any tmp_2 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(54);
     bool held54_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {r, tmp_2}));
             SNK_CHECK_GC(54);
-    // L54: print(xs, r, r is xs, id(r) == id(xs))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "id", {r});  SNK_KEEP(tmp_3); SNK_CHECK_GC(54);
     Any tmp_4 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_4); SNK_CHECK_GC(54);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "id", {tmp_4});  SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
     bool held54_3 = py::dyn::eq(tmp_3, tmp_5);  SNK_CHECK(54);
-    py::print_with(" ", " ", xs);  SNK_CHECK_GC(54);
-    py::print_with(" ", "\n", held54, held54_2, held54_3);  SNK_CHECK_GC(54);
+    py::print_in_turn(xs, held54, held54_2, held54_3);  SNK_CHECK_GC(54);
     xs.append(8);
     // L56: print(r, len(r))
     Int tmp_6 = py::dyn::len(r);  SNK_KEEP(tmp_6); SNK_CHECK(56);
@@ -347,7 +344,8 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-            SNK_ROOTS((Any) pairs_1, (Any) ints_1, (Q*) q_1, (Any) held138_2, (Any) held138_3);
+            SNK_ROOTS((Any) pairs_1, (Any) ints_1, (Q*) q_1, (Any) held138, (Any) held138_2,
+                    (Any) held138_3);
     dynamic_lists_by_reference::p = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_lists_by_reference::n = py::stored_global<Any>(Any());  SNK_GC();
 
@@ -374,12 +372,11 @@ void snk_h_top()
     py::dyn::setitem(dynamic_lists_by_reference::q->items, py::box(Int(0)), Any());
             SNK_CHECK_GC(137);
     // L138: print(p, n, q.items)
-    Any held138 = dynamic_lists_by_reference::p;
+    Any held138 = dynamic_lists_by_reference::p;  SNK_KEEP(held138);
     Any held138_2 = dynamic_lists_by_reference::n;  SNK_KEEP(held138_2);
     Any held138_3 = dynamic_lists_by_reference::q->items;  SNK_KEEP(held138_3);
-    py::print_with(" ", " ", held138);  SNK_CHECK_GC(138);
-    py::print_with(" ", " ", held138_2);  SNK_DROP(held138_2); SNK_CHECK_GC(138);
-    py::print_with(" ", "\n", held138_3);  SNK_DROP(held138_3); SNK_CHECK_GC(138);
+    py::print_in_turn(held138, held138_2, held138_3);
+            SNK_DROP(held138_3, held138, held138_2); SNK_CHECK_GC(138);
 }
 
 // The module's initialisation (dynamic_lists_by_reference.py's top): it runs once, at the first

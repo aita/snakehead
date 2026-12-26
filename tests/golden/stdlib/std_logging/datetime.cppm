@@ -1099,23 +1099,23 @@ inline const py::dyn::Method snk_dyn_date_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
         if (py::raised()) return Any();
-        return py::box(static_cast<snk_h_type_date*>(o)->fromtimestamp(a0_)); }},
+        return py::box(static_cast<snk_h_type_date*>(o)->fromtimestamp(a0_)); }, true},
     {"today", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<snk_h_type_date*>(o)->today()); }},
+         return py::box(static_cast<snk_h_type_date*>(o)->today()); }, true},
     {"fromordinal", snk_dyn_date_params7_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<snk_h_type_date*>(o)->fromordinal(a0_)); }},
+        return py::box(static_cast<snk_h_type_date*>(o)->fromordinal(a0_)); }, true},
     {"fromisoformat", snk_dyn_date_params8_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<snk_h_type_date*>(o)->fromisoformat(a0_)); }},
+        return py::box(static_cast<snk_h_type_date*>(o)->fromisoformat(a0_)); }, true},
     {"fromisocalendar", snk_dyn_date_params9_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();
-        return py::box(static_cast<snk_h_type_date*>(o)->fromisocalendar(a0_, a1_, a2_)); }},
+        return py::box(static_cast<snk_h_type_date*>(o)->fromisocalendar(a0_, a1_, a2_)); }, true},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<snk_h_type_date*>(o)->repr_()); }},
@@ -1221,23 +1221,24 @@ inline const py::dyn::Param snk_dyn_tzinfo_params4_[] = {{"dt", 1, false}};
 inline const py::dyn::Method snk_dyn_tzinfo_methods_[] = {
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<snk_h_type_tzinfo*>(o)->repr_()); }},
+         return py::box(static_cast<snk_h_type_tzinfo*>(o)->snk_h_type_tzinfo::repr_()); }},
     {"tzname", snk_dyn_tzinfo_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<datetime>(a[0], true); if (py::raised()) return Any();
-        return py::dyn::boxed(static_cast<snk_h_type_tzinfo*>(o)->tzname(a0_)); }},
+        return py::dyn::boxed(static_cast<snk_h_type_tzinfo*>(o)->snk_h_type_tzinfo::tzname(a0_));
+        }},
     {"utcoffset", snk_dyn_tzinfo_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<datetime>(a[0], true); if (py::raised()) return Any();
-        return py::box(static_cast<snk_h_type_tzinfo*>(o)->utcoffset(a0_)); }},
+        return py::box(static_cast<snk_h_type_tzinfo*>(o)->snk_h_type_tzinfo::utcoffset(a0_)); }},
     {"dst", snk_dyn_tzinfo_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<datetime>(a[0], true); if (py::raised()) return Any();
-        return py::box(static_cast<snk_h_type_tzinfo*>(o)->dst(a0_)); }},
+        return py::box(static_cast<snk_h_type_tzinfo*>(o)->snk_h_type_tzinfo::dst(a0_)); }},
     {"fromutc", snk_dyn_tzinfo_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<datetime>(a[0], false); if (py::raised()) return Any();
-        return py::box(static_cast<snk_h_type_tzinfo*>(o)->fromutc(a0_)); }},
+        return py::box(static_cast<snk_h_type_tzinfo*>(o)->snk_h_type_tzinfo::fromutc(a0_)); }},
 };
 inline const py::dyn::ClassTable snk_dyn_tzinfo_{&snk_h_type_tzinfo::descriptor, nullptr, 0,
         snk_dyn_tzinfo_methods_, 5, nullptr, 0, nullptr, nullptr, 0,
@@ -1374,7 +1375,7 @@ inline const py::dyn::Method snk_dyn_time_methods_[] = {
     {"fromisoformat", snk_dyn_time_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<snk_h_type_time*>(o)->fromisoformat(a0_)); }},
+        return py::box(static_cast<snk_h_type_time*>(o)->fromisoformat(a0_)); }, true},
     {"__eq__", snk_dyn_time_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          if (!py::any_is_object<snk_h_type_time>(a[0])) return Any::of_type(
@@ -1599,24 +1600,24 @@ inline const py::dyn::Method snk_dyn_datetime_methods_[] = {
          const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
         : py::dyn::to_object<snk_h_type_tzinfo>(a[1], true)); if (py::raised()) return Any();
-        return py::box(static_cast<datetime*>(o)->fromtimestamp(a0_, a1_)); }},
+        return py::box(static_cast<datetime*>(o)->fromtimestamp(a0_, a1_)); }, true},
     {"now", snk_dyn_datetime_params6_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<snk_h_type_tzinfo*>(nullptr)
         : py::dyn::to_object<snk_h_type_tzinfo>(a[0], true)); if (py::raised()) return Any();
-        return py::box(static_cast<datetime*>(o)->now(a0_)); }},
+        return py::box(static_cast<datetime*>(o)->now(a0_)); }, true},
     {"today", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<datetime*>(o)->today()); }},
+         return py::box(static_cast<datetime*>(o)->today()); }, true},
     {"fromordinal", snk_dyn_datetime_params8_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<datetime*>(o)->fromordinal(a0_)); }},
+        return py::box(static_cast<datetime*>(o)->fromordinal(a0_)); }, true},
     {"fromisocalendar", snk_dyn_datetime_params9_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();
-        return py::box(static_cast<datetime*>(o)->fromisocalendar(a0_, a1_, a2_)); }},
+        return py::box(static_cast<datetime*>(o)->fromisocalendar(a0_, a1_, a2_)); }, true},
     {"combine", snk_dyn_datetime_params10_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<snk_h_type_date>(a[0], false);
@@ -1626,11 +1627,11 @@ inline const py::dyn::Method snk_dyn_datetime_methods_[] = {
         std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true})
         : py::dyn::to_union<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(a[2],
         "bool | tzinfo | None")); if (py::raised()) return Any();
-        return py::box(static_cast<datetime*>(o)->combine(a0_, a1_, a2_)); }},
+        return py::box(static_cast<datetime*>(o)->combine(a0_, a1_, a2_)); }, true},
     {"fromisoformat", snk_dyn_datetime_params11_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<datetime*>(o)->fromisoformat(a0_)); }},
+        return py::box(static_cast<datetime*>(o)->fromisoformat(a0_)); }, true},
     {"date", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<datetime*>(o)->date()); }},
