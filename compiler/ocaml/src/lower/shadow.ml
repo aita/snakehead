@@ -1131,7 +1131,10 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
           (* a local declared with no initialiser is default-constructed (a new list), except a
              raw pointer, which holds nothing yet: its slot stays null *)
           let after = List.filter (fun v -> v <> name) (List.concat_map outs (init_exprs i)) |> List.map store in
-          if slotted name && (i <> C.NoInit || is_stack t || not (pointer t)) then d :: store name :: watch ~t name @ after else d :: after
+          if slotted name && (i <> C.NoInit || is_stack t || not (pointer t)) then d :: store name :: watch ~t name @ after
+          (* (a pointer with no value yet, which each branch gives one: its slot is null until then) *)
+          else if slotted name && context = "" then d :: watch ~t name @ after
+          else d :: after
         | C.ExprS e -> { x with st = C.ExprS (ex e) } :: restore [ e ]
         | C.Return e -> [ { x with st = C.Return (Option.map ex e) } ]
         | C.If (c, a, d) -> let r = restore [ c ] in

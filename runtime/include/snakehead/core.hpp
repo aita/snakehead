@@ -2329,11 +2329,33 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t widen_u64(std::uint64_t v)
 // Two-phase construction (specification 4.2): an object of a class with an
 // __init__, allocated by make<T>(), then its init_ runs; the caller checks snakehead::raised()
 // after, as for any call.
+#if defined(SNAKEHEAD_GC_STRESS)
+namespace detail {
+// The stress mode: an object whose __init__ runs under init(), which keeps it in no slot, as the compiler found that no
+// collection comes meanwhile (else it writes init_rooted). A collection that finds this frame ends the program where
+// no slot holds the object.
+struct Unkept : shadow::Frame {
+    explicit Unkept(const Object* o, const char* of) noexcept : shadow::Frame{static_cast<shadow::Frame*>(ctx().shadow_frames), &found}, object(o), function(of)
+    {
+        ctx().shadow_frames = static_cast<shadow::Frame*>(this);
+    }
+    ~Unkept() { ctx().shadow_frames = prev; }
+    Unkept(const Unkept&) = delete;
+    Unkept& operator=(const Unkept&) = delete;
+    static void found(const shadow::Frame* f, Tracer& t) noexcept;   // core.cpp
+    const Object* object;
+    const char* function;
+};
+}  // namespace detail
+#endif
 template <class T, class... A>
 SNAKEHEAD_INLINE T* init(unbuilt<T> u, A&&... args)
 {
 #if defined(SNAKEHEAD_SHARE_AT_CALL)
     detail::share_sometimes();
+#endif
+#if defined(SNAKEHEAD_GC_STRESS)
+    const detail::Unkept unkept(static_cast<const Object*>(u.object), __PRETTY_FUNCTION__);
 #endif
     u.object->init_(std::forward<A>(args)...);
     return u.object;

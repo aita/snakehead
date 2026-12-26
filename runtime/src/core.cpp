@@ -422,6 +422,13 @@ void shadow::check_slot(const Watched& w) noexcept
     detail::message(text, "a local of ", w.function, " (from line ", w.line, " of the C++) refers to an object that no slot of the shadow stack holds");
     fatal(Fatal::host_contract, text);
 }
+
+void detail::Unkept::found(const shadow::Frame* f, Tracer&) noexcept
+{
+    const auto* u = static_cast<const Unkept*>(f);
+    shadow::check_slot(shadow::Watched{&u->object, [](const void* p, Tracer& t) noexcept { t.mark(*static_cast<const Object* const*>(p)); },
+                                       &ctx(), u->function, 0});
+}
 #endif
 
 // A safe point's step (snakehead/gc/shadow.hpp): taken only where every frame under way is
