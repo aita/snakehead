@@ -267,6 +267,12 @@ order, with the order Python evaluates them in.
   integers, frozen dataclasses hashed by their fields, or tuples and unions of those; not of floats, bytes, frozensets or
   other objects, though a bytes and a frozenset are keys themselves.
   A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
+- A tuple whose items are of narrower types than the tuple expected has them, as mypy types it, is given as a new tuple
+  of the converted items (`Types.tuple_fits`): a `tuple[int, str]` where a `tuple[object, ...]` or a `tuple[Any, ...]` is
+  expected, a `tuple[Dog, Dog]` or a `tuple[Dog, ...]` for a `tuple[Animal, ...]`, a `tuple[int, int]` for a
+  `tuple[int | None, int]`. No program sees the copy: a tuple does not change, and `is` and `id()` do not take one.
+  Not an int as a float (CPython keeps the int), nor an item that no `Any` holds (a `list[int]`).
+  `tests/cases/tuple_wider_items.py`.
 - `f(*xs)`: a list, a `tuple[T, ...]` or a tuple of `T`s spreads into `*args`
   (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of the item type, or of a class below it (`spreads_as`): they are read into the call's own tuple.
   `*t` of a `tuple[T, ...]` alone is `t` itself, as in CPython (a tuple is never changed); a
