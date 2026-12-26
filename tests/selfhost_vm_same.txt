@@ -40,6 +40,7 @@ bool_arithmetic
 bool_values
 bound_method_of_field
 boundimport
+break_in_loop_else
 builtins_more
 bytearray_alias_grow
 bytearray_loop_changes
@@ -221,6 +222,7 @@ dyn_bytes_of_items
 dyn_compressed_files
 dyn_dict_items
 dyn_eq_object
+dyn_exception_attributes
 dyn_fields_typed
 dyn_identity_keys
 dyn_identity_meets_ints
@@ -730,6 +732,7 @@ io_unnamed
 isinstance_evaluated
 isinstance_generic
 isinstance_generic_below
+isinstance_members_below
 isinstance_value_call
 item_aug_values
 items_contains
@@ -798,6 +801,7 @@ long_line_string_brackets
 loop_else_print
 loop_over_made_list
 loop_variable_comprehension
+machine_ints_large
 macromod
 madelater
 mandel_jobs
@@ -860,6 +864,7 @@ narrowed_by_assignment_tests
 narrowed_lazily
 narrowed_none_attribute
 narrowing_after_calls
+narrowing_after_while
 ne_default_virtual
 neg_of_big_part
 nested_classes

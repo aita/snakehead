@@ -215,6 +215,28 @@ Proof. vm_compute. reflexivity. Qed.
 Example assigned_maybe_none : check_program (of_family None_) = false /\ check_program (of_family (Local 0)) = false.
 Proof. vm_compute. split; reflexivity. Qed.
 
+(** After a loop that no [break] leaves its test does not hold; and an [int] or an object is not None:
+    <<
+    def found(n: Node | None) -> int:
+        while n is None:
+            n = Node(1, None)      # with a break here, n may be None still
+        return n.value
+    >> *)
+Definition of_node (body : list stmt) : program :=
+  {| classes := [node];
+     funcs := [{| fparams := [TOptional 0; TUnion [TClass 0; TNone; TInt]]; fextra := []; fret := TInt; fbody := body |}] ; meta := []; rt := ex_rt |}.
+Definition found (body : list stmt) : list stmt := [While (IsNone (Local 0) true) body; Return (Some (Field (Local 0) 0 0))].
+Example loop_ends : check_program (of_node (found [Assign 0 (Call (Ctor 0 0) [Int 1; None_])])) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example loop_left : check_program (of_node (found [If (Compare Gt (Int 1) (Int 0)) [Break] []; Assign 0 (Call (Ctor 0 0) [Int 1; None_])])) = false.
+Proof. vm_compute. reflexivity. Qed.
+Definition either (k : kind) : list stmt :=
+  [If (Not (Or (X (XIsKind VKRef) [Local 1]) (X (XIsKind k) [Local 1]))) [Return (Some (Int 0))] [];
+   If (X (XIsKind VKInt) [Local 1]) [Return (Some (Local 1))] [];
+   Return (Some (Field (Local 1) 0 0))].
+Example or_is_not_none : check_program (of_node (either VKInt)) = true /\ check_program (of_node (either VKNone)) = false.
+Proof. vm_compute. split; reflexivity. Qed.
+
 (** ** Exceptions
 
     <<

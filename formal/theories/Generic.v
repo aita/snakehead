@@ -385,7 +385,7 @@ Proof.
   - eapply WT_SetFieldUnion; [apply (expr_inst _ _ _ H) | exact (fields_union _ _ _ H0) | apply (expr_inst _ _ _ H1)]; assumption.
   - eapply WT_ExprStmt. apply (expr_inst _ _ _ H); assumption.
   - eapply WT_If; [apply (expr_inst _ _ _ H); assumption | rewrite narrow_inst; eauto | rewrite narrow_inst; eauto | assumption | assumption].
-  - eapply WT_While; [assumption | apply (expr_inst _ _ _ H0); assumption | rewrite narrow_inst; eauto | assumption].
+  - eapply WT_While with (inv := inv); [exact H | apply (expr_inst _ _ _ H0); assumption | rewrite narrow_inst; eauto | assumption | rewrite narrow_inst; assumption].
   - eapply WT_ForRange; [exact (local_inst _ _ H) | apply (expr_inst _ _ _ H0); assumption | apply (expr_inst _ _ _ H1); assumption | assumption | assumption | eauto | assumption].
   - eapply WT_SetIndex; [apply (expr_inst _ _ _ H) | apply (expr_inst _ _ _ H0) | apply (expr_inst _ _ _ H1)]; assumption.
   - eapply WT_ListLoop; [exact (local_inst _ _ H) | exact (local_inst _ _ H0) | exact (local_inst _ _ H1) | assumption | assumption | assumption | eauto | assumption].

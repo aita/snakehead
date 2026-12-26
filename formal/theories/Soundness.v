@@ -571,15 +571,6 @@ Proof.
     rewrite (kind_ok_store _ _ _ _ Hn Ev) in H. discriminate.
 Qed.
 
-Lemma meet_l m n : incl (meet m n) m.
-Proof. intros f Hf. apply filter_In in Hf as [Hf _]. exact Hf. Qed.
-
-Lemma meet_r m n : incl (meet m n) n.
-Proof.
-  intros f Hf. apply filter_In in Hf as [_ Hf]. apply existsb_exists in Hf as (g & Hg & E).
-  apply fact_eqb_eq in E. subst. exact Hg.
-Qed.
-
 Lemma narrow_ok_assign tg n st x v tx t :
   narrow_ok n st -> has_type tg v t -> narrow_ok (assign_narrow x tx t n) (update st x v).
 Proof.
@@ -626,13 +617,13 @@ Proof.
     apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | | | | | |]; try discriminate.
     + simpl. destruct b.
       * apply narrow_ok_app; eapply IH; eauto.
-      * eapply narrow_ok_incl; [apply meet_r | eapply IH; eauto].
-    + inversion E. subst. eapply narrow_ok_incl; [apply meet_l | eapply IH; eauto].
+      * eapply narrow_ok_entails; [apply meet_r | eapply IH; eauto].
+    + inversion E. subst. eapply narrow_ok_entails; [apply meet_l | eapply IH; eauto].
   - (* Or *)
     apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | | | | | |]; try discriminate.
-    + inversion E. subst. eapply narrow_ok_incl; [apply meet_l | eapply IH; eauto].
+    + inversion E. subst. eapply narrow_ok_entails; [apply meet_l | eapply IH; eauto].
     + simpl. destruct b.
-      * eapply narrow_ok_incl; [apply meet_r | eapply IH; eauto].
+      * eapply narrow_ok_entails; [apply meet_r | eapply IH; eauto].
       * apply narrow_ok_app; eapply IH; eauto.
   - (* IsNone *)
     destruct c; try (apply narrow_ok_nil; fail).
@@ -1264,7 +1255,7 @@ Proof.
            match goal with Hd : false = true \/ _ |- _ =>
              destruct Hd as [Hd | Hd]; [discriminate |] end.
            eapply sound_mono.
-           { apply (IHs locals ret lp inv st' h0 h' (While c body) inv false);
+           { apply (IHs locals ret lp inv st' h0 h' (While c body) out false);
                [eauto with ext | eapply WT_While; eauto using incl_refl | auto | auto
                | eapply narrow_ok_incl; eauto]. }
            intros r Hr. eapply result_ok_ext; [| exact Hr]. eauto with ext.
@@ -1272,12 +1263,15 @@ Proof.
            intuition eauto with ext.
         -- destruct Hr as (? & ? & ? & lc & lb & Hl & Hlc). injection Hl as <- <-.
            eapply sound_mono.
-           { apply (IHs locals ret lp inv st' h0 h' (While c body) inv false);
+           { apply (IHs locals ret lp inv st' h0 h' (While c body) out false);
                [eauto with ext | eapply WT_While; eauto using incl_refl | auto | auto | auto]. }
            intros r Hr. eapply result_ok_ext; [| exact Hr]. eauto with ext.
         -- intuition eauto with ext.
         -- intuition eauto with ext.
-      * simpl. intuition eauto with ext.
+      * assert (Hout : narrow_ok out st)
+          by (match goal with Hi : incl out _ |- _ => eapply narrow_ok_incl; [exact Hi |] end;
+              apply narrow_ok_app; [eapply cond_facts; eauto | auto]).
+        simpl. intuition eauto with ext.
     + (* for range *)
       match goal with
       | Hx : nth_error locals x = Some TInt, Hni : Forall (fun f => fact_local f <> x) inv,
