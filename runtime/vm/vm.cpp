@@ -3669,6 +3669,16 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
 {
     if (e->args_ == nullptr)
         return false;
+    if (const unsigned there = as_repr || !is_instance(e, &OSError::descriptor) ? 0 : snakehead::os_error_there(e); (there & 4) != 0 || (there & 3) == 3) {   // OSError.__str__: its file names are not in its args
+        const snakehead::Any win = os_error_attribute(e, 4), file = os_error_attribute(e, 2), file2 = os_error_attribute(e, 3);
+        *out = (win.is_none() ? "[Errno " + any_text(from_any(os_error_attribute(e, 0)), true) : "[WinError " + any_text(from_any(win), true)) + "] ";
+        *out += any_text(from_any(os_error_attribute(e, 1)), true);
+        if ((there & 4) != 0)
+            *out += ": " + any_text(from_any(file), false);
+        if ((there & 4) != 0 && (there & 8) != 0)
+            *out += " -> " + any_text(from_any(file2), false);
+        return true;
+    }
     const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args_)->items;
     bool own = false;
     for (const snakehead::Any& a : items)
@@ -8179,6 +8189,15 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             if ((mode_word & 0x100) != 0 && mode == M_FOR && sent.u != 0 && converts_sent(g)) [[unlikely]] {   // (an Any into another type)
                 sent = sent_as(g, sent);
                 VM_RAISED();
+            }
+            if ((mode == M_CLOSE || mode == M_FORTHROW) && g->fn->name.starts_with('$')) [[unlikely]] {
+                // yield from a built-in iterator (iter(), map(), zip()...: the compiler's own), which has no close() or throw(): it goes on
+                if (mode == M_CLOSE) {
+                    R[a].u = 0;
+                    break;
+                }
+                snakehead::raise(static_cast<BaseException*>(sent.p));
+                return {false, {}};
             }
             const bool throwing = mode == M_THROW || mode == M_FORTHROW;
             if (mode == M_FORTHROW)

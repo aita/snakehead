@@ -12,4 +12,4 @@ def work[T](a: int, b: T) -> Any: may raise TypeError, AttributeError, ValueErro
 def main() -> None: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface b6c8e6a1d91852ef257912e11a7d577d
+cpp-interface 052665de49dd33b321290cc98bf4805a

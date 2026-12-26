@@ -111,7 +111,7 @@ SNK_SMALL str rest(tuple_of<std::variant<double, Int>> xs);
 // L47: def float_or_str(x: float | str) -> str:
 SNK_SMALL str float_or_str(std::variant<double, str> x);
 
-template <class T> void one(T v);
+template <class T> SNK_SMALL void one(T v);
 
 template <> inline void one<Int>(Int v)
 {

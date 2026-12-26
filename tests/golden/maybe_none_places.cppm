@@ -23,7 +23,6 @@ namespace snk::maybe_none_places {
 
 namespace py = snakehead;
 using py::Int, py::Object, py::Optional, py::none, py::str;
-using py::operator*;
 
 }  // namespace snk::maybe_none_places
 
@@ -154,11 +153,11 @@ struct Sub : Base {
 inline Optional<str> NAME = Optional<str>{std::monostate{}};
 
 // L23: def give[T](x: T | Any, d: T) -> T:
-template <class T> T give(Optional<T> x, T d)
+template <class T> SNK_SMALL T give(Optional<T> x, T d)
 {
     SNK_DEF("give", 23, T);
 
-    return x != none ? *x : d;
+    return x != none ? py::value_of<T>(x) : d;
 }
 
 // L30: def setname(s: str) -> None:

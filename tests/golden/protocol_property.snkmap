@@ -18,8 +18,8 @@ f 610 624 119 show
 635 129 return o.animal.sound
 f 631 637 128 sound
 640 132 def largest(a: Sized, b: Sized) -> int:
-645 133 return a.size if a.size > b.size else b.size
-f 641 656 132 largest
+646 133 return a.size if a.size > b.size else b.size
+f 642 657 132 largest
 file protocol_property.impl.cpp protocol_property.py
 28 7 def __init__(self, sound: str) -> None:
 30 8 self.sound = sound

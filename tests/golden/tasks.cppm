@@ -82,7 +82,7 @@ struct Counter : Object {
 
     SNK_SMALL py::Coroutine<Int>* tick(Int n);
 
-    template <class T> py::Coroutine<T>* double_(T x);
+    template <class T> SNK_SMALL py::Coroutine<T>* double_(T x);
 
     void trace_fields(py::Tracer& t) const;
 };

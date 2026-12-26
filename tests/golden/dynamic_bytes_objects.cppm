@@ -89,7 +89,7 @@ void t(fn<Any()> f);
 // L47: def iadd(x, y):
 SNK_SMALL Any iadd(Any x, R* y);
 
-template <class T> Any imul(Any x, T y);
+template <class T> SNK_SMALL Any imul(Any x, T y);
 
 template <> inline Any imul<R*>(Any x, R* y)
 {

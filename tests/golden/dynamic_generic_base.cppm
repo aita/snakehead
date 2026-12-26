@@ -34,7 +34,7 @@ struct A : Object {
     virtual Int v();
 
     // L9: def w(self):
-    Int w();
+    SNK_SMALL Int w();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -46,7 +46,7 @@ template <class T> Int A<T>::v()
 }
 
 // L9: def w(self):
-template <class T> Int A<T>::w()
+template <class T> SNK_SMALL Int A<T>::w()
 {
     SNK_DEF("w", 9, Int);
 

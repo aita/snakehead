@@ -48,7 +48,7 @@ struct Board : Object {
 
 inline Board* b{};
 
-template <class T> Any run(Board* board, str command, T arg);
+template <class T> SNK_SMALL Any run(Board* board, str command, T arg);
 
 template <> inline Any run<str>(Board* board, str command, str arg)
 {

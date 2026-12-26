@@ -926,14 +926,10 @@ void plain(Plain* v, Plain* w, list<str> seen)
         Int _len_2 = part_sized->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_2); SNK_CHECK(422);
         py::len_result(_len_2);  SNK_CHECK_GC(422);
         Iterator<Int>* generator_1 = part_sized_iter;  SNK_KEEP(generator_1);
-        SNK_TRY {
-            while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(422);
-                comp.append(elt);
-            }
-                    SNK_KEEP(elt);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(422);
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(422);
+            comp.append(elt);
+        }
+                SNK_KEEP(elt); SNK_CHECK(422);
         seen.append("after list(v)");
                 SNK_DROP(generator_1, comp, part_sized, part_sized_iter); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
@@ -1331,14 +1327,10 @@ void frozen(Frozen* v, Frozen* w, list<str> seen)
         Int _len_2 = part_sized->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_2); SNK_CHECK(614);
         py::len_result(_len_2);  SNK_CHECK_GC(614);
         Iterator<Int>* generator_1 = part_sized_iter;  SNK_KEEP(generator_1);
-        SNK_TRY {
-            while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(614);
-                comp.append(elt);
-            }
-                    SNK_KEEP(elt);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(614);
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(614);
+            comp.append(elt);
+        }
+                SNK_KEEP(elt); SNK_CHECK(614);
         seen.append("after list(v)");
                 SNK_DROP(generator_1, comp, part_sized, part_sized_iter); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {

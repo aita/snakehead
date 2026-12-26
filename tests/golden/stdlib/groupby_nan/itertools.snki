@@ -18,4 +18,4 @@ class _GroupBy: heap
 def _take[T](it: Iterator[T]) -> list[T]: may raise IndexError, ValueError; may allocate
 def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: generator; may raise ValueError, IndexError; may allocate; escapes self
 def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may raise ValueError, IndexError; may allocate; escapes self, id
-cpp-interface b96412ebca286d3ea5923645e021fcdd
+cpp-interface 6c03aa3393b5bcd9bcd5a6c2c5d93e4d

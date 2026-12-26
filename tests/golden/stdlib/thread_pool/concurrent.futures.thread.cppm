@@ -65,20 +65,20 @@ struct Call_ : Work_ {
     py::fn<T()> call{};
 
     // L54: def __init__(self, future: Future[T], call: Callable[[], T]) -> None:
-    void init_(::snk::concurrent::futures::_base::Future<T>* future, py::fn<T()> call);
+    SNK_SMALL void init_(::snk::concurrent::futures::_base::Future<T>* future, py::fn<T()> call);
 
     // L58: def run(self) -> None:
     void run() override;
 
     // L68: def cancel(self) -> None:
-    void cancel() override;
+    SNK_SMALL void cancel() override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L54: def __init__(self, future: Future[T], call: Callable[[], T]) -> None:
-template <class T> void Call_<T>::init_(::snk::concurrent::futures::_base::Future<T>* future,
-        py::fn<T()> call)
+template <class T> SNK_SMALL void Call_<T>::init_(
+        ::snk::concurrent::futures::_base::Future<T>* future, py::fn<T()> call)
 {
     py::store(this, this->future, future);
     py::store(this, this->call, py::stored<py::fn<T()>>(this, call));
@@ -109,7 +109,7 @@ template <class T> void Call_<T>::run()
 }
 
 // L68: def cancel(self) -> None:
-template <class T> void Call_<T>::cancel()
+template <class T> SNK_SMALL void Call_<T>::cancel()
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
@@ -216,8 +216,8 @@ SNK_SMALL Int _usable_cores();
 SNK_SMALL void _at_end(py::fn<void()> run);
 
 // L204: def _add[T](executor: ThreadPoolExecutor, call: Callable[[], T]) -> Future[T]:
-template <class T> ::snk::concurrent::futures::_base::Future<T>* _add(ThreadPoolExecutor* executor,
-        py::fn<T()> call)
+template <class T> SNK_SMALL ::snk::concurrent::futures::_base::Future<T>* _add(
+        ThreadPoolExecutor* executor, py::fn<T()> call)
 {
     SNK_LIB_FRAME(::snk::concurrent::futures::_base::Future<T>*);
     SNK_ROOTS_IN(py::ctx(), executor, call, (::snk::concurrent::futures::_base::Future<T>*) future);

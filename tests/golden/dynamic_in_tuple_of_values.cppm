@@ -67,7 +67,7 @@ inline Any b{};
 inline bool snk_h_set_a{};
 inline bool snk_h_set_b{};
 
-template <class T, class U> bool g(T x, U y);
+template <class T, class U> SNK_SMALL bool g(T x, U y);
 
 template <> inline bool g<double, double>(double x, double y)
 {

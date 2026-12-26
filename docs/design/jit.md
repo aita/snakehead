@@ -470,3 +470,21 @@ The compiler in jit.inc, the selection of stencils and the exits are the same ev
 
 The estimate is that arm64 is mostly work in build_stencils.py and in stencils.cpp's inline assembly,
 and Windows mostly work around faults. Neither was tried.
+
+## Optimisations to take up
+
+From a review of a catalogue of optimisation passes (<https://optdict.kumagi.com/>), 2026-12-26: what Snakehead does not do yet and could, in the
+order of gain for the work. The order is an estimate; none is measured. No further gain for the speed of code without hints was found there.
+
+1. **VM and JIT: small functions inlined** (0.5, with the work on the JIT). `semantic/small.ml` picks them already, for C++ alone. A traceback's
+   lines and the recursion's depth stay as they are.
+2. **JIT: `//` and `%` by a constant** as a multiplication and a shift (0.5; small).
+3. **VM and JIT: a jump by a table** for a chain of `if`/`elif` or a `match` over int constants (0.5).
+4. **VM and JIT: `len()`, globals and fields read once before a loop** that calls nothing (with the JIT). `semantic/touches.ml` knows what may
+   change them. In a build with threads they are still read again at each round, as now.
+5. **C++ and VM: an object made on the heap only on the paths where it escapes** (partial escape analysis, on the HIR; 0.5 or later). First count
+   why `--escapes` leaves objects on the heap.
+6. **VM: constants folded** (small, of little weight).
+
+Not taken, since they change results: `x**2` as `x*x` for floats, fused multiply-add and other orders of float operations, and tail calls (a
+traceback would lose its lines).

@@ -1,0 +1,135 @@
+snakehead-sourcemap 1
+file itertools.cppm ../../stdlib/itertools.py
+69 60 def count(start: int = 0, step: int = 1) -> Iterator[int]:
+99 347 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+152 349 taken = 0
+153 350 at = start
+154 351 while True:
+155 352 while taken < at:
+157 353 skipped = _advance(it)
+159 354 if not skipped:
+160 355 return
+163 356 taken += 1
+165 357 if stop != -1 and taken >= stop:
+166 358 return
+170 359 found = _take(it)
+172 360 if len(found) == 0:
+173 361 return
+176 362 taken += 1
+177 363 old = at
+178 364 at += step
+179 365 if at < old or (stop != -1 and at > stop):
+180 366 at = stop
+183 367 yield found[0]
+241 382 def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
+291 393 yield (a, b)
+299 394 a = b
+319 387 it = iter(iterable)
+321 388 first = _take(it)
+323 389 if len(first) == 0:
+324 390 return
+327 391 a = first[0]
+329 392 for b in it:
+390 397 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+440 400 if predicate(x):
+442 401 yield x
+451 403 break
+473 399 for x in iterable:
+549 310 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+553 325 count = len(args)
+556 326 if count < 1:
+558 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+561 328 if count > 3:
+563 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+566 330 start: int | None = None if count == 1 else args[0]
+567 331 stop: int | None = args[0] if count == 1 else args[1]
+568 332 step: int | None = None if count < 3 else args[2]
+569 333 if stop is not None and (stop < 0 or not _fits(stop)):
+570 335 if stop == -1 or not _fits(stop):
+573 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+581 337 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+586 338 first = 0 if start is None else start
+587 339 by = 1 if step is None else step
+588 340 if first < 0 or not _fits(first):
+591 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+596 342 if by < 1 or not _fits(by):
+598 343 raise ValueError("Step for islice() must be a positive integer or None.")
+602 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+610 370 def _advance[T](it: Iterator[T]) -> bool:
+617 371 for _ in it:
+619 372 return True
+622 373 return False
+626 376 def _take[T](it: Iterator[T]) -> list[T]:
+633 377 for x in it:
+635 378 return [x]
+638 379 return []
+file itertools.impl.cpp ../../stdlib/itertools.py
+61 70 n = start
+62 71 while True:
+64 72 yield n
+68 73 n += step
+99 46 def _fits(n: int) -> bool:
+101 48 return -sys.maxsize - 1 <= n <= sys.maxsize
+file dynamic_itertools_given.cppm dynamic_itertools_given.py
+27 5 class Bag:
+43 13 class Row:
+59 45 def bad():
+87 52 for x in itertools.takewhile(lambda x: True, g):
+g 119
+120 52 for x in itertools.takewhile(lambda x: True, g):
+g 122
+123 52 for x in itertools.takewhile(lambda x: True, g):
+g 138
+139 52 for x in itertools.takewhile(lambda x: True, g):
+file dynamic_itertools_given.impl.cpp dynamic_itertools_given.py
+27 6 def __init__(self, xs):
+29 7 self.xs = xs
+33 9 def __iter__(self):
+38 10 return iter(self.xs)
+f 34 40 9 __iter__
+43 14 def __getitem__(self, i):
+49 15 if i > 3:
+52 16 raise IndexError(i)
+55 17 return i * i
+f 44 57 14 __getitem__
+73 46 yield 1
+83 47 raise ValueError("bad")
+c 63 90 45 bad
+117 20 def take(v, n):
+123 21 try:
+125 22 print(list(itertools.islice(v, n)), list(itertools.pairwise(v)))
+l 124 138
+139 24 print("TypeError", e)
+l 139 140
+f 118 141 20 take
+144 31 def changed():
+150 32 xs = [1, 2]
+155 33 xs = xs if len(xs) else None
+157 34 out = []
+163 35 for x in itertools.islice(xs, 6):
+170 36 out.append(x)
+173 37 if len(xs) < 5:
+176 38 xs.append(x * 10)
+l 169 183
+l 184 185
+186 39 print(out)
+f 145 187 31 changed
+189 52 for x in itertools.takewhile(lambda x: True, g):
+195 50 def raising(g):
+201 51 try:
+205 52 for x in itertools.takewhile(lambda x: True, g):
+213 53 print(x)
+l 212 216
+l 217 218
+l 202 219
+220 55 print("ValueError", e)
+l 220 221
+f 196 222 50 raising
+225 2 import itertools
+235 27 for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5, None, 1.5]:
+257 28 take(v, 2)
+262 42 changed()
+264 58 raising(bad())
+266 59 raising(bad() if len("a") else None)
+f 226 269 1 <module>
+273 2 import itertools

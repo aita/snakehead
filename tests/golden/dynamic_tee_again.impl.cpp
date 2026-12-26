@@ -183,60 +183,40 @@ void main()
     Iterator<Int>* item_7 = nullptr;
     SNK_REQUIRE(v.item(1, item_7), 25);
     Iterator<Int>* generator_6 = item_7;  SNK_KEEP(generator_6);
-    SNK_TRY {
-        while (generator_6->next(elt_6)) {  SNK_KEEP(elt_6); SNK_GC_POLL(25);
-            comp_6.append(elt_6);
-        }
-                SNK_KEEP(elt_6);
-    } SNK_FINALLY {
-        py::close_generator(generator_6);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_6); SNK_CHECK(25);
+    while (generator_6->next(elt_6)) {  SNK_KEEP(elt_6); SNK_GC_POLL(25);
+        comp_6.append(elt_6);
+    }
+            SNK_KEEP(elt_6); SNK_DROP(generator_6); SNK_CHECK(25);
     list<Int> comp_7;  SNK_KEEP(comp_7);
     Int elt_7;  SNK_KEEP(elt_7);
     Iterator<Int>* item_8 = nullptr;
     SNK_REQUIRE(u.item(2, item_8), 25);
     Iterator<Int>* generator_7 = item_8;  SNK_KEEP(generator_7);
-    SNK_TRY {
-        while (generator_7->next(elt_7)) {  SNK_KEEP(elt_7); SNK_GC_POLL(25);
-            comp_7.append(elt_7);
-        }
-                SNK_KEEP(elt_7);
-    } SNK_FINALLY {
-        py::close_generator(generator_7);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_7); SNK_CHECK(25);
+    while (generator_7->next(elt_7)) {  SNK_KEEP(elt_7); SNK_GC_POLL(25);
+        comp_7.append(elt_7);
+    }
+            SNK_KEEP(elt_7); SNK_DROP(generator_7); SNK_CHECK(25);
     list<Int> comp_8;  SNK_KEEP(comp_8);
     Int elt_8;  SNK_KEEP(elt_8);
     Iterator<Int>* generator_8 = u[1];  SNK_KEEP(generator_8);
-    SNK_TRY {
-        while (generator_8->next(elt_8)) {  SNK_KEEP(elt_8); SNK_GC_POLL(25);
-            comp_8.append(elt_8);
-        }
-                SNK_KEEP(elt_8);
-    } SNK_FINALLY {
-        py::close_generator(generator_8);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_8); SNK_CHECK(25);
+    while (generator_8->next(elt_8)) {  SNK_KEEP(elt_8); SNK_GC_POLL(25);
+        comp_8.append(elt_8);
+    }
+            SNK_KEEP(elt_8); SNK_DROP(generator_8); SNK_CHECK(25);
     list<Int> comp_9;  SNK_KEEP(comp_9);
     Int elt_9;  SNK_KEEP(elt_9);
     Iterator<Int>* generator_9 = u[0];  SNK_KEEP(generator_9); SNK_DROP(u);
-    SNK_TRY {
-        while (generator_9->next(elt_9)) {  SNK_KEEP(elt_9); SNK_GC_POLL(25);
-            comp_9.append(elt_9);
-        }
-                SNK_KEEP(elt_9);
-    } SNK_FINALLY {
-        py::close_generator(generator_9);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_9); SNK_CHECK(25);
+    while (generator_9->next(elt_9)) {  SNK_KEEP(elt_9); SNK_GC_POLL(25);
+        comp_9.append(elt_9);
+    }
+            SNK_KEEP(elt_9); SNK_DROP(generator_9); SNK_CHECK(25);
     list<Int> comp_10;  SNK_KEEP(comp_10);
     Int elt_10;  SNK_KEEP(elt_10);
     Iterator<Int>* generator_10 = v[0];  SNK_KEEP(generator_10); SNK_DROP(v);
-    SNK_TRY {
-        while (generator_10->next(elt_10)) {  SNK_KEEP(elt_10); SNK_GC_POLL(25);
-            comp_10.append(elt_10);
-        }
-                SNK_KEEP(elt_10);
-    } SNK_FINALLY {
-        py::close_generator(generator_10);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_10); SNK_CHECK(25);
+    while (generator_10->next(elt_10)) {  SNK_KEEP(elt_10); SNK_GC_POLL(25);
+        comp_10.append(elt_10);
+    }
+            SNK_KEEP(elt_10); SNK_DROP(generator_10); SNK_CHECK(25);
     py::print(comp_6, comp_7, comp_8, comp_9, comp_10, log);
             SNK_DROP(log, comp_6, comp_7, comp_8, comp_9, comp_10); SNK_CHECK_GC(25);
     // L26: print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
@@ -257,31 +237,27 @@ void main()
     Iterator<double>* item_10 = nullptr;
     SNK_REQUIRE(tee_5.item(0, item_10), 27);  SNK_DROP(tee_5);
     Iterator<double>* generator_11 = item_10;  SNK_KEEP(generator_11);
-    SNK_TRY {
-        while (generator_11->next(x)) {  SNK_GC_POLL(27);
-            py::print(x);
-        }
-    } SNK_FINALLY {
-        py::close_generator(generator_11);  SNK_GC();
-    } SNK_END_GUARD  SNK_CHECK(27);
+    while (generator_11->next(x)) {  SNK_GC_POLL(27);
+        py::print(x);
+    }
+            SNK_CHECK(27);
 }
 
 // L34: def drawn(xs):
 void drawn(Any xs)
 {
     SNK_DEF("drawn", 34, void);
-    SNK_ROOTS(xs, (Any) tmp_1, (Any) tmp_2, (list<Any>) tmp_3,
-            (tuple_of<Iterator<Any>*>) unpacked35_4, (Iterator<Any>*) p, (Iterator<Any>*) q,
-            (tuple_of<Iterator<Any>*>) unpacked37_4, (Iterator<Any>*) r, (Iterator<Any>*) s,
-            (Any) held38, (Any) held38_2, (Any) held38_3, (Any) held38_4, (Any) held38_5,
-            (Any) held38_6);
+    SNK_ROOTS(xs, (Any) tmp_1, (Iterator<Any>*) tmp_2, (tuple_of<Iterator<Any>*>) unpacked35_4,
+            (Iterator<Any>*) p, (Iterator<Any>*) q, (tuple_of<Iterator<Any>*>) unpacked37_4,
+            (Iterator<Any>*) r, (Iterator<Any>*) s, (Any) held38, (Any) held38_2, (Any) held38_3,
+            (Any) held38_4, (Any) held38_5, (Any) held38_6);
 
     // L35: p, q = tee(iter(xs))
     Any tmp_1 = py::dyn::iterator_of(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
-    list<Any> tmp_3 = py::dyn::to_list(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
-    tuple_of<Iterator<Any>*> unpacked35_4 = ::snk::itertools::tee<Any>(py::iter_list(tmp_3), 2);
-            SNK_KEEP(unpacked35_4); SNK_CHECK_GC(35);
+    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
+    tuple_of<Iterator<Any>*> unpacked35_4 = ::snk::itertools::tee<Any>(tmp_2, 2);
+            SNK_KEEP(unpacked35_4); SNK_CHECK(35);
     if (py::len(unpacked35_4) < 2) {
         // L35: p, q = tee(iter(xs))
         SNK_RAISE(py::exception_with<ValueError>(
@@ -324,7 +300,7 @@ void drawn(Any xs)
             SNK_KEEP(held38_5); SNK_CHECK_GC(38);
     Any held38_6 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(r)});
             SNK_KEEP(held38_6); SNK_DROP(p, q, r, s, unpacked35_4, unpacked37_4, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, xs); SNK_CHECK_GC(38);
+            SNK_DROP(xs); SNK_CHECK_GC(38);
     py::print_in_turn(held38, held38_2, held38_3, held38_4, held38_5, held38_6);
             SNK_DROP(held38, held38_2, held38_3, held38_4, held38_5, held38_6); SNK_CHECK_GC(38);
 }

@@ -59,7 +59,7 @@ struct GeneratorContextManager_ : Object {
     Generator<T, py::NoneType, py::NoneType>* gen{};
 
     // L46: def __init__(self, gen: Generator[T, None, None]) -> None:
-    void init_(Generator<T, py::NoneType, py::NoneType>* gen);
+    SNK_SMALL void init_(Generator<T, py::NoneType, py::NoneType>* gen);
 
     // L49: def __enter__(self) -> T:
     T enter_();
@@ -76,7 +76,7 @@ struct GeneratorContextManager_ : Object {
 };
 
 // L46: def __init__(self, gen: Generator[T, None, None]) -> None:
-template <class T> void GeneratorContextManager_<T>::init_(
+template <class T> SNK_SMALL void GeneratorContextManager_<T>::init_(
         Generator<T, py::NoneType, py::NoneType>* gen)
 {
     this->gen = py::stored<Generator<T, py::NoneType, py::NoneType>*>(this, gen);

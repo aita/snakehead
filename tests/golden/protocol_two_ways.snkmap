@@ -14,8 +14,8 @@ f 131 144 35 units
 153 42 return (xs[0].size(), xs[0].unit)
 f 149 157 41 first
 160 45 def larger[T: Sized2](xs: list[T], extra: Sized2) -> int:
-165 46 return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
-f 161 172 45 larger
+166 46 return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
+f 162 173 45 larger
 file protocol_two_ways.impl.cpp protocol_two_ways.py
 23 7 def __init__(self, items: list[int]) -> None:
 25 8 self.items = items

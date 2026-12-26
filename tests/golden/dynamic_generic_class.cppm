@@ -29,22 +29,22 @@ struct Box : Object {
     T v{};
 
     // L8: def __init__(self, v: T) -> None:
-    void init_(T v);
+    SNK_SMALL void init_(T v);
 
     // L11: def get(self) -> T:
-    T get();
+    SNK_SMALL T get();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L8: def __init__(self, v: T) -> None:
-template <class T> void Box<T>::init_(T v)
+template <class T> SNK_SMALL void Box<T>::init_(T v)
 {
     this->v = py::stored<T>(this, v);
 }
 
 // L11: def get(self) -> T:
-template <class T> T Box<T>::get()
+template <class T> SNK_SMALL T Box<T>::get()
 {
     return this->v;
 }

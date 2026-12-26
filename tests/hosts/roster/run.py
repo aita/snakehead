@@ -67,7 +67,7 @@ def main() -> None:
 
     print("mark", "callable")
     print("many", "it has more than 16 parameters")
-    print("open_all", "its parameter boxes is of type dict[str, list[int]]")
+    print("open_all", "callable")
     print("fits", True)
     print("misfit", "the program's record is of version 2, this host's of version 1")
     print("misfit", True, True)

@@ -103,7 +103,7 @@ inline M* o{};
 inline bool snk_h_set_o{};
 inline bool snk_h_set_f{};
 
-template <class U> Any div(A* a, U b);
+template <class U> SNK_SMALL Any div(A* a, U b);
 
 template <> inline Any div<Int>(A* a, Int b)
 {

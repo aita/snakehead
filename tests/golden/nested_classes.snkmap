@@ -18,8 +18,8 @@ file nested_classes.cppm nested_classes.py
 547 116 class Conf:
 570 43 def values(self) -> Iterator[int]:
 594 127 def label(x: Shape.Named) -> str:
-599 128 return x.label()
-f 595 601 127 label
+600 128 return x.label()
+f 596 602 127 label
 file nested_classes.impl.cpp nested_classes.py
 0 169 main()
 g 36

@@ -79,7 +79,7 @@ struct double_closure_1 {
 // L25: def chain():
 Task* chain();
 
-template <class T> list<Any> each(list<T> xs, py::fn<Any(Any)> f);
+template <class T> SNK_SMALL list<Any> each(list<T> xs, py::fn<Any(Any)> f);
 
 template <> inline list<Any> each<Int>(list<Int> xs, py::fn<Any(Any)> f)
 {

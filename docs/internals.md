@@ -276,6 +276,7 @@ python tests/escape_forms_test.py [--update] [--build] [--programs]  # an object
                                                     # is held by nothing after its function, as CPython says (tests/escape_oracle.py)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
 python tests/types_lost.py [--suites]                # the programs without hints that lose every type for one error, and the error; checks_test holds the list
+python tests/check_counts_test.py [--update]        # how often a check loads a program and checks its statements again (SNAKEHEAD_CHECK_STATS=1): eleven programs, each with a bound
 python tests/opts_test.py [--update]                # tests/opts: each rewrite of the HIR, and each candidate left and why (--opts);
                                                     # --no-opt and its other forms; no verdict depends on them
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
@@ -290,6 +291,7 @@ python tests/typed_loops_random_test.py [--seeds A:B] [--cpp]  # random loops th
 python tests/stored_methods_random_test.py [--seeds A:B] [--cpp]  # random classes whose methods the program stores over, against CPython
 python tests/whose_random_test.py [--seeds A:B] [--cpp]  # random classes whose attributes are used through values of no known class, against CPython
 python tests/class_proof_random_test.py [--seeds A:B] [--cpp]  # random programs that try to make a proof of an object's class wrong, against CPython
+python tests/generic_optional_random_test.py [--seeds A:B] [--vm]  # random generic functions over T | None, for a T that holds None and one that does not, against CPython
 python tests/relations_test.py [--update] [--fuzz N] [--seed S]  # tests/relations: the proofs about indexes (--checks, --relations); then
                                                     # every answer (indexes, divisors, counts, pop(), ranges) tested as CPython
                                                     # runs random programs with it, half as many with 64-bit ints that wrap

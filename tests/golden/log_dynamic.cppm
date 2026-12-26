@@ -63,7 +63,7 @@ struct Out : Object {
 // L22: def keep(r: log.Record) -> None:
 SNK_SMALL void keep(::snk::_snakehead_log::Record* r);
 
-template <class T> Any work(Int a, T b);
+template <class T> SNK_SMALL Any work(Int a, T b);
 
 template <> inline Any work<Int>(Int a, Int b)
 {

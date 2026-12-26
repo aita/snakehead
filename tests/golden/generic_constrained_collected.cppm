@@ -52,7 +52,7 @@ struct Joiner : Object {
     T sep{};
 
     // L19: def __init__(self, sep: T) -> None:
-    void init_(T sep);
+    SNK_SMALL void init_(T sep);
 
     // L22: def parts(self, x: T, k: int) -> tuple[list[T], Node]:
     std::pair<list<T>, Node*> parts(T x, Int k);
@@ -63,7 +63,7 @@ struct Joiner : Object {
 };
 
 // L19: def __init__(self, sep: T) -> None:
-template <class T> void Joiner<T>::init_(T sep)
+template <class T> SNK_SMALL void Joiner<T>::init_(T sep)
 {
     this->sep = py::stored<T>(this, sep);
 }

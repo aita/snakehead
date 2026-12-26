@@ -78,7 +78,7 @@ template <> inline Int C::m<str>(str x, Any seen)
 }
 
 // L3: def a(x, f=[]):
-template <class T> T a(T x, Any f = Any::of_type(&py::dyn::omitted))
+template <class T> SNK_SMALL T a(T x, Any f = Any::of_type(&py::dyn::omitted))
 {
     SNK_DEF("a", 3, T);  SNK_ROOTS(x, f);
 
@@ -91,7 +91,7 @@ template <class T> T a(T x, Any f = Any::of_type(&py::dyn::omitted))
 }
 
 // L5: def inner(o, f):
-template <class T> T inner(T o, Any f)
+template <class T> SNK_SMALL T inner(T o, Any f)
 {
     return o;
 }

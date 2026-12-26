@@ -39,8 +39,13 @@ let macros : (string, unit) Hashtbl.t =
   List.iter (fun n -> Hashtbl.replace t n ()) C_macros.names;
   t
 
+let keywords : (string, unit) Hashtbl.t =
+  let t = Hashtbl.create 256 in
+  List.iter (fun n -> Hashtbl.replace t n ()) cpp_keywords;
+  t
+
 (* (SNK_...: the macros of generated code, snakehead/check.hpp) *)
-let is_cpp_keyword name = List.mem name cpp_keywords || Hashtbl.mem macros name || String.starts_with ~prefix:"SNK_" name
+let is_cpp_keyword name = Hashtbl.mem keywords name || Hashtbl.mem macros name || String.starts_with ~prefix:"SNK_" name
 
 (* C++ reserves ([lex.name]) every identifier holding "__" anywhere and every one beginning
    with an underscore and a capital letter (and, at global scope, one beginning with an

@@ -26,7 +26,7 @@ export namespace snk::generic_constrained_mono {
 
 inline constexpr const char* snk_file_ = "generic_constrained_mono.py";
 
-template <class T> T double_(T x);
+template <class T> SNK_SMALL T double_(T x);
 
 template <> inline Int double_<Int>(Int x)
 {
@@ -38,7 +38,7 @@ template <> inline double double_<double>(double x)
     return x * 2.0;
 }
 
-template <class T> double halve(T x);
+template <class T> SNK_SMALL double halve(T x);
 
 template <> inline double halve<Int>(Int x)
 {
@@ -55,7 +55,7 @@ template <> inline double halve<double>(double x)
     return x / 2.0;
 }
 
-template <class S> str shout(S x);
+template <class S> SNK_SMALL str shout(S x);
 
 template <> inline str shout<str>(str x)
 {
@@ -88,7 +88,7 @@ template <class T> T total(list<T> xs)
     return t;
 }
 
-template <class T, class U> double scaled(T x, U k);
+template <class T, class U> SNK_SMALL double scaled(T x, U k);
 
 template <> inline double scaled<Int, Int>(Int x, Int k)
 {
@@ -125,7 +125,7 @@ template <> inline double scaled<double, double>(double x, double k)
     return x * k * 1.0;
 }
 
-template <class T> T rem3(T x);
+template <class T> SNK_SMALL T rem3(T x);
 
 template <> inline Int rem3<Int>(Int x)
 {

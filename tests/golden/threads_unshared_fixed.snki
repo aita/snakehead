@@ -18,4 +18,4 @@ def go(b: Base[int]) -> None: may raise ValueError, RecursionError; noalloc
 def main() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
 def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
 def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
-cpp-interface 7c48408646a13d57ef15bf8c6e47bbe2
+cpp-interface cf71e1a0907434a4dc5f1224dfb528a0

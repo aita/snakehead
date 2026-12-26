@@ -67,40 +67,40 @@ file random.cppm ../../stdlib/random.py
 282 382 w = None if weights is None else list(weights)
 303 383 c = None if cum_weights is None else list(cum_weights)
 318 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 416
-417 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 422
-423 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 428
-429 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 431
-432 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 435
-436 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 439
-440 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 443
-444 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 447
-448 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 415
+416 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 421
+422 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 427
+428 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 430
+431 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 434
+435 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 438
+439 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 442
+443 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 451
+452 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 456
 457 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 461
-462 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 464
-465 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 468
-469 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 472
-473 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 459
+460 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 463
+464 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 467
+468 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 475
+476 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 480
 481 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 485
-486 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 495
-496 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 502
-503 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 490
+491 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 497
+498 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 504
+505 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 509
 510 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 514
@@ -111,16 +111,14 @@ g 524
 525 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 529
 530 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 534
-535 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 533
+534 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 538
 539 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 543
-544 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 564
-565 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 570
-571 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 559
+560 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 565
+566 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:

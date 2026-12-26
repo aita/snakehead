@@ -606,7 +606,7 @@ struct Callback : Object {
 };
 
 // L119: def show(x: Named) -> None:
-template <Named_protocol Named_x> void show(Named_x x)
+template <Named_protocol Named_x> SNK_SMALL void show(Named_x x)
 {
     SNK_DEF("show", 119, void);
     SNK_ROOTS(x, (Animal*) pet, (str) name_1, (Int) snk_u, (str) greet_1);
@@ -627,7 +627,7 @@ template <Named_protocol Named_x> void show(Named_x x)
 Int total(list<NamedSized*> xs);
 
 // L128: def sound(o: Owner) -> str:
-template <Owner_protocol Owner_o> str sound(Owner_o o)
+template <Owner_protocol Owner_o> SNK_SMALL str sound(Owner_o o)
 {
     SNK_DEF("sound", 128, str);  SNK_ROOTS((Animal*) animal_1);
 
@@ -637,7 +637,8 @@ template <Owner_protocol Owner_o> str sound(Owner_o o)
 }
 
 // L132: def largest(a: Sized, b: Sized) -> int:
-template <Sized_protocol Sized_a, Sized_protocol Sized_b> Int largest(Sized_a a, Sized_b b)
+template <Sized_protocol Sized_a, Sized_protocol Sized_b> SNK_SMALL Int largest(Sized_a a,
+        Sized_b b)
 {
     SNK_DEF("largest", 132, Int);
 

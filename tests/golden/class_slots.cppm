@@ -158,13 +158,13 @@ struct Node : Object {
     py::member<Node<T>> next{};
 
     // L73: def __init__(self, value: T, next: "Node[T] | None" = None) -> None:
-    void init_(T value, Node<T>* next = nullptr);
+    SNK_SMALL void init_(T value, Node<T>* next = nullptr);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L73: def __init__(self, value: T, next: "Node[T] | None" = None) -> None:
-template <class T> void Node<T>::init_(T value, Node<T>* next)
+template <class T> SNK_SMALL void Node<T>::init_(T value, Node<T>* next)
 {
     this->value = py::stored<T>(this, value);
     this->next = next;

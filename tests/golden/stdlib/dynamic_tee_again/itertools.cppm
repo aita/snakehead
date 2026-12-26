@@ -61,11 +61,11 @@ struct TeeData_ : Object {
     bool done{};
     bool running{};
 
-    void init_(Iterator<T>* it);
+    SNK_SMALL void init_(Iterator<T>* it);
 
     bool fill(Int i);
 
-    Iterator<T>* reader();
+    SNK_SMALL Iterator<T>* reader();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -238,7 +238,7 @@ template <class T> Iterator<T>* TeeData_<T>::reader()
 }
 
 // L42: def _as_tuple[T](*items: T) -> tuple[T, ...]:
-template <class T> tuple_of<T> _as_tuple(tuple_of<T> items)
+template <class T> SNK_SMALL tuple_of<T> _as_tuple(tuple_of<T> items)
 {
     return items;
 }
@@ -331,7 +331,7 @@ namespace snk::itertools {
 // L424: def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
 // A copy of the generator `it`, or None if another function made it than `like` (the
 // compiler calls the runtime's in its place).
-template <class T> Iterator<T>* _copied(Iterator<T>* it, Iterator<T>* like)
+template <class T> SNK_SMALL Iterator<T>* _copied(Iterator<T>* it, Iterator<T>* like)
 {
     return nullptr;
 }

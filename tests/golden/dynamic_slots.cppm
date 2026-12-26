@@ -155,7 +155,7 @@ inline Any q{};
 inline bool snk_h_set_q{};
 inline bool snk_h_set_Zudyncls_WZd_ZuZuslots_Zu{};
 
-template <class V, class X> Any f(V o, str n, X x);
+template <class V, class X> SNK_SMALL Any f(V o, str n, X x);
 
 template <> inline Any f<S*, Int>(S* o, str n, Int x)
 {
@@ -436,7 +436,7 @@ template <> inline Any f<D*, str>(D* o, str n, str x)
 // L13: def g(o, x):
 Any g(Any o, Any x);
 
-template <class V> Any h(W* o, V x);
+template <class V> SNK_SMALL Any h(W* o, V x);
 
 template <> inline Any h<Int>(W* o, Int x)
 {

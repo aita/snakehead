@@ -80,31 +80,16 @@ c 80 151 13 again
 267 31 print(next(u[0]), next(u[0]), next(u[1]), log)
 275 32 v = tee(u[1])
 277 33 print(list(v[1]), list(u[2]), list(u[1]), list(u[0]), list(v[0]), log)
-l 283 287
-l 288 289
-l 296 300
-l 301 302
-l 307 311
-l 312 313
-l 318 322
-l 323 324
-l 329 333
-l 334 335
-339 34 print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
-347 35 held: list[Iterator[int]] = []
-348 36 w = tee(again(held))
-351 37 held.append(w[1])
-355 38 print(list(w[0]), list(w[1]))
-l 359 363
-l 364 365
-l 370 374
-l 375 376
-381 39 for x in tee([1.5, 2.5])[0]:
-389 40 print(x)
-l 388 391
-l 392 393
-f 179 394 22 main
-397 4 from itertools import tee
-401 43 main()
-f 398 402 1 <module>
-406 4 from itertools import tee
+319 34 print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
+327 35 held: list[Iterator[int]] = []
+328 36 w = tee(again(held))
+331 37 held.append(w[1])
+335 38 print(list(w[0]), list(w[1]))
+353 39 for x in tee([1.5, 2.5])[0]:
+360 40 print(x)
+362 39 for x in tee([1.5, 2.5])[0]:
+f 179 363 22 main
+366 4 from itertools import tee
+370 43 main()
+f 367 371 1 <module>
+375 4 from itertools import tee

@@ -1236,6 +1236,16 @@ constexpr struct {
     {"generator",
      " __class_getitem__ __del__ __iter__ __name__ __next__ __qualname__ close gi_code gi_frame gi_running gi_suspended "
      "gi_yieldfrom send throw "},
+    {"map",
+     " __iter__ __next__ __setstate__ "},
+    {"zip",
+     " __iter__ __next__ __setstate__ "},
+    {"enumerate",
+     " __class_getitem__ __iter__ __next__ "},
+    {"filter",
+     " __iter__ __next__ "},
+    {"iterator",   // (CPython's are a type for each container; those of some have __setstate__ too: listed_whole)
+     " __iter__ __length_hint__ __next__ "},
     {"dict_keys",
      " __and__ __contains__ __iter__ __len__ __or__ __rand__ __reversed__ __ror__ __rsub__ __rxor__ __sub__ "
      "__xor__ isdisjoint mapping "},
@@ -1257,6 +1267,14 @@ bool builtin_attribute(const Any& a, std::string_view name)
     if (name == "with_traceback" && a.object() != nullptr && !known(a) && is_instance(a.object(), &BaseException::descriptor))
         return true;
     return a.is_none() && object_names.find(word) != std::string_view::npos;
+}
+
+// Whether builtin_attribute knows all that a value of a's type has: what it does not name, a lacks
+bool listed_whole(const Any& a, std::string_view name)
+{
+    const std::string_view type = type_name(a);
+    return std::any_of(std::begin(type_names), std::end(type_names), [&](const auto& t) { return type == t.type; })
+        && !(type == "iterator" && name == "__setstate__");
 }
 
 std::string builtin_names(std::string_view type)
@@ -1394,10 +1412,14 @@ std::int64_t seen(std::int64_t h) { return detail::hash_seen_word(snk_hash_fix(h
 // A set of dynamic code: CPython's open-addressed table (Objects/setobject.c), so that it
 // iterates and prints in CPython's order (a str hashes as
 // under CPython with the same seed: hash_str).
+// (24 bytes: a new set's table of 8 is an object of the collector's small sizes. A slot with no element holds None and a
+// hash that None has not)
 struct SetSlot {
     Any key;
-    std::int64_t hash;
-    std::uint8_t state;   // 0 empty, 1 live, 2 dummy
+    std::int64_t hash = 0;
+    bool live() const { return !key.is_none() || hash == snk_hash_none; }
+    bool empty() const { return key.is_none() && hash == 0; }
+    bool dummy() const { return key.is_none() && hash == -1; }
 };
 struct SetObj : Object {
     static const GcType gc_type;
@@ -1411,7 +1433,7 @@ struct SetObj : Object {
     {
         t.edge(now);
         for (const SetSlot& s : table)
-            if (s.state == 1)
+            if (s.live())
                 trace(t, s.key);
         table.trace_buffer(t);   // (last: HeapVec::trace_buffer)
     }
@@ -2788,7 +2810,7 @@ std::int64_t elements_hash(const SetObj* s)
     const LockedRead hold(s);
     std::uint64_t h = 0;
     for (const SetSlot& e : s->table)
-        if (e.state == 1)
+        if (e.live())
             h = snk_hash_set_add(h, e.hash);
     return detail::hash_seen_word(snk_hash_set_end(h, static_cast<std::uint64_t>(s->used)));
 }
@@ -3319,7 +3341,7 @@ constexpr std::uint64_t LINEAR_PROBES = 9;
 
 void table_reset(SetObj* s, std::uint64_t size)
 {
-    s->table.assign(static_cast<std::size_t>(size), SetSlot{Any(), 0, 0});
+    s->table.assign(static_cast<std::size_t>(size), SetSlot{});
     s->mask = size - 1;
     s->tables++;
 }
@@ -3345,7 +3367,7 @@ bool slot_kept(const SetObj* s, std::uint32_t tables, std::uint64_t j, const Set
     if (s->tables != tables)
         return false;
     const SetSlot& now = s->table[static_cast<std::size_t>(j)];
-    return now.state == 1 && now.hash == e.hash && AnyKey{now.key}.unchanged(AnyKey{e.key});
+    return now.live() && now.hash == e.hash && AnyKey{now.key}.unchanged(AnyKey{e.key});
 }
 
 // In a program with threads (SPEC.md 5.3 T7) a set's table is read and changed under the set's lock alone,
@@ -3391,8 +3413,8 @@ void set_seek(SetObj* s, const Any& key, std::int64_t h, bool adding, F&& f)
             asked.reset();
             while (!asked) {
                 const SetSlot& e = s->table[static_cast<std::size_t>(j)];
-                if (e.state == 0) {
-                    if (freeslot >= 0 && s->table[static_cast<std::size_t>(freeslot)].state != 2) {   // an __eq__ took it
+                if (e.empty()) {
+                    if (freeslot >= 0 && !s->table[static_cast<std::size_t>(freeslot)].dummy()) {   // an __eq__ took it
                         perturb = static_cast<std::uint64_t>(h);
                         i = j = perturb & mask;
                         freeslot = -1;
@@ -3401,7 +3423,7 @@ void set_seek(SetObj* s, const Any& key, std::int64_t h, bool adding, F&& f)
                     f(false, j, freeslot);
                     return;
                 }
-                if (e.state == 1 && e.hash == h) {
+                if (e.live() && e.hash == h) {
                     if (two_small(e.key, key) ? e.key.int_value().value() == key.int_value().value()
                                               : key.type() == &StrObject::descriptor && e.key.type() == key.type() && e.key.object_unchecked() == key.object_unchecked()) {
                         f(true, j, std::int64_t{-1});   // (the same small int, the same str: no code of the program's to ask)
@@ -3410,7 +3432,7 @@ void set_seek(SetObj* s, const Any& key, std::int64_t h, bool adding, F&& f)
                     asked = e;
                     break;
                 }
-                if (e.state == 2)
+                if (e.dummy())
                     freeslot = static_cast<std::int64_t>(j);
                 step();
             }
@@ -3421,8 +3443,43 @@ void set_seek(SetObj* s, const Any& key, std::int64_t h, bool adding, F&& f)
     }
 }
 
+// Whether a small int or a str is in the table, by set_seek's own steps: 1 or 0; -1 where an element with the hash is to be
+// asked whether it is equal
+inline int set_peek_now(const SetObj* s, const Any& key, std::int64_t h)   // (under the lock)
+{
+    const std::uint64_t mask = s->mask;
+    std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask, j = i;
+    for (;;) {
+        const SetSlot& e = s->table[static_cast<std::size_t>(j)];
+        if (e.empty())
+            return 0;
+        if (e.live() && e.hash == h) {
+            if (two_small(e.key, key)) {
+                if (e.key.int_value().value() == key.int_value().value())
+                    return 1;
+            } else if (e.key.type() == key.type() && e.key.type() == &StrObject::descriptor && e.key.object_unchecked() == key.object_unchecked()) {
+                return 1;
+            } else {
+                return -1;
+            }
+        }
+        if (j < (i + LINEAR_PROBES <= mask ? i + LINEAR_PROBES : i)) {
+            j++;
+        } else {
+            perturb >>= 5;
+            i = j = (i * 5 + 1 + perturb) & mask;
+        }
+    }
+}
+int set_peek(SetObj* s, const Any& key, std::int64_t h)
+{
+    const LockedRead hold(s);
+    return set_peek_now(s, key, h);
+}
 bool set_has_h(SetObj* s, const Any& key, std::int64_t h)
 {
+    if (const int at = set_peek(s, key, h); at >= 0) [[likely]]
+        return at != 0;
     bool there = false;
     set_seek(s, key, h, false, [&](bool found, std::uint64_t, std::int64_t) { there = found; });
     return there;
@@ -3461,7 +3518,7 @@ SetObj* set_read(const Any& a)
                                     Any key;
                                     if (state == 0 || (state == 1 && !t->kind->entry(t->of, i, &key, nullptr)))
                                         continue;
-                                    s->table.in_place(static_cast<std::size_t>(i)) = state == 1 ? SetSlot{stored(s, key), h, 1} : SetSlot{Any(), -1, 2};
+                                    s->table.in_place(static_cast<std::size_t>(i)) = state == 1 ? SetSlot{stored(s, key), h} : SetSlot{Any(), -1};
                                     s->fill++;
                                     s->used += state == 1 ? 1 : 0;
                                 }
@@ -3478,15 +3535,15 @@ void insert_clean(detail::HeapVec<SetSlot>& t, std::uint64_t mask, const Any& ke
     std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask;
     for (;;) {
         std::uint64_t e = i;
-        if (t[e].state == 0) {
-            t.in_place(static_cast<std::size_t>(e)) = SetSlot{stored(&t, key), h, 1};
+        if (t[e].empty()) {
+            t.in_place(static_cast<std::size_t>(e)) = SetSlot{stored(&t, key), h};
             return;
         }
         if (i + LINEAR_PROBES <= mask)
             for (std::uint64_t j = 0; j < LINEAR_PROBES; j++) {
                 e++;
-                if (t[e].state == 0) {
-                    t.in_place(static_cast<std::size_t>(e)) = SetSlot{stored(&t, key), h, 1};
+                if (t[e].empty()) {
+                    t.in_place(static_cast<std::size_t>(e)) = SetSlot{stored(&t, key), h};
                     return;
                 }
             }
@@ -3503,9 +3560,9 @@ void set_resize(SetObj* s, std::int64_t minused)
     if (size == 8 && s->mask == 7 && s->fill == s->used)
         return;   // no dummies, so nothing to do
     detail::HeapVec<SetSlot> table;
-    table.assign(static_cast<std::size_t>(size), SetSlot{Any(), 0, 0});
+    table.assign(static_cast<std::size_t>(size), SetSlot{});
     for (const SetSlot& e : s->table)
-        if (e.state == 1)
+        if (e.live())
             insert_clean(table, size - 1, e.key, e.hash);
     s->table.swap(table);
     table_moved(s, size - 1);
@@ -3519,7 +3576,7 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
     set_seek(s, key, h, true, [&](bool found, std::uint64_t at, std::int64_t dummy) {
         if (found)
             return;
-        s->table.in_place(static_cast<std::size_t>(dummy >= 0 ? static_cast<std::uint64_t>(dummy) : at)) = SetSlot{stored(s, key), h, 1};
+        s->table.in_place(static_cast<std::size_t>(dummy >= 0 ? static_cast<std::uint64_t>(dummy) : at)) = SetSlot{stored(s, key), h};
         s->used++;
         if (dummy >= 0)
             return;
@@ -3527,6 +3584,32 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
         if (static_cast<std::uint64_t>(s->fill) * 5 >= s->mask * 3)
             set_resize(s, s->used > 50000 ? s->used * 2 : s->used * 4);
     });
+}
+
+// The same for a key that no element of s equals, of a set that no other thread knows yet: it goes to the place set_seek finds.
+// An element with the key's own hash is still asked, as CPython asks it.
+void set_add_new(SetObj* s, const Any& key, std::int64_t h)
+{
+    const std::uint64_t mask = s->mask;
+    std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask, j = i;
+    for (;;) {
+        const SetSlot& e = s->table[static_cast<std::size_t>(j)];
+        if (e.empty())
+            break;
+        if (e.hash == h || e.dummy())
+            return set_add_h(s, key, h);
+        if (j < (i + LINEAR_PROBES <= mask ? i + LINEAR_PROBES : i)) {
+            j++;
+        } else {
+            perturb >>= 5;
+            i = j = (i * 5 + 1 + perturb) & mask;
+        }
+    }
+    s->table.in_place(static_cast<std::size_t>(j)) = SetSlot{stored(s, key), h};
+    s->used++;
+    s->fill++;
+    if (static_cast<std::uint64_t>(s->fill) * 5 >= mask * 3)
+        set_resize(s, s->used > 50000 ? s->used * 2 : s->used * 4);
 }
 
 void set_add(SetObj* s, const Any& key)
@@ -3550,7 +3633,7 @@ bool set_discard_h(SetObj* s, const Any& key, std::int64_t h)
             return;
         SetSlot& e = s->table.in_place(static_cast<std::size_t>(at));
         detail::dropping(e.key);
-        e = SetSlot{Any(), -1, 2};
+        e = SetSlot{Any(), -1};
         s->used--;
     });
     return there;
@@ -3568,7 +3651,7 @@ list<Any> set_list(SetObj* s)
     list<Any> out;
     const LockedRead hold(s);
     for (const SetSlot& e : s->table)
-        if (e.state == 1)
+        if (e.live())
             out.append(e.key);
     return out;
 }
@@ -3579,10 +3662,10 @@ template <class F>
 void set_each(SetObj* s, F fn)
 {
     for (std::uint64_t i = 0;; i++) {
-        SetSlot e{Any(), 0, 0};
+        SetSlot e;
         {
             const LockedRead hold(s);
-            while (i <= s->mask && s->table[static_cast<std::size_t>(i)].state != 1)
+            while (i <= s->mask && !s->table[static_cast<std::size_t>(i)].live())
                 i++;
             if (i > s->mask)
                 return;
@@ -3602,7 +3685,7 @@ void set_clear(SetObj* s)
 {
     const Locked hold(s);
     for (const SetSlot& e : s->table)
-        if (e.state == 1)
+        if (e.live())
             detail::dropping(e.key);
     table_reset(s, 8);
     s->fill = 0;
@@ -3622,12 +3705,12 @@ void set_merge(SetObj* so, SetObj* other)
         if (so->fill == 0) {   // (no element to compare with)
             if (so->mask == other->mask && other->fill == other->used) {   // the same size and no dummies: the slots copied
                 for (std::uint64_t i = 0; i <= other->mask; i++)
-                    if (const SetSlot& e = other->table[static_cast<std::size_t>(i)]; e.state == 1)
-                        so->table.in_place(static_cast<std::size_t>(i)) = SetSlot{stored(so, e.key), e.hash, 1};
+                    if (const SetSlot& e = other->table[static_cast<std::size_t>(i)]; e.live())
+                        so->table.in_place(static_cast<std::size_t>(i)) = SetSlot{stored(so, e.key), e.hash};
                 so->fill = other->fill;
             } else {
                 for (const SetSlot& e : other->table)
-                    if (e.state == 1)
+                    if (e.live())
                         insert_clean(so->table, so->mask, e.key, e.hash);
                 so->fill = other->used;
             }
@@ -3719,11 +3802,11 @@ Any set_pop(SetObj* s)
         const Locked hold(s);
         if (s->used != 0) {
             std::uint64_t e = s->finger & s->mask;
-            while (s->table[static_cast<std::size_t>(e)].state != 1)
+            while (!s->table[static_cast<std::size_t>(e)].live())
                 e = e + 1 > s->mask ? 0 : e + 1;
             const Any key = s->table[static_cast<std::size_t>(e)].key;
             detail::dropping(key);
-            s->table.in_place(static_cast<std::size_t>(e)) = SetSlot{Any(), -1, 2};
+            s->table.in_place(static_cast<std::size_t>(e)) = SetSlot{Any(), -1};
             s->used--;
             s->finger = e + 1;
             return key;
@@ -3763,7 +3846,7 @@ SetObj* set_intersection(SetObj* so, const Any& other)
             std::swap(a, b);
         set_each(b, [&](const Any& k, std::int64_t h) {
             if (set_has_h(a, k, h) && !raised())
-                set_add_h(r, k, h);
+                set_add_new(r, k, h);
         });
         return r;
     }
@@ -3822,7 +3905,7 @@ SetObj* set_difference(SetObj* so, const Any& other)
         if (raised())
             return;
         if (!in)
-            set_add_h(r, k, h);
+            set_add_new(r, k, h);
     });
     return r;
 }
@@ -3871,6 +3954,21 @@ bool set_issubset(SetObj* so, const Any& other)
     SetObj* o = set_read(other);
     if (set_len(so) > set_len(o))
         return false;
+    if (!snakehead::detail::shared_now(so) && !snakehead::detail::shared_now(o)) {   // (small ints and strs: no code runs)
+        bool asks = false;
+        for (const SetSlot& e : so->table)
+            if (e.live()) {
+                const int at = set_peek_now(o, e.key, e.hash);
+                if (at == 0)
+                    return false;
+                if (at < 0) {
+                    asks = true;
+                    break;
+                }
+            }
+        if (!asks)
+            return true;
+    }
     bool all = true;
     set_each(so, [&](const Any& k, std::int64_t h) { return all = set_has_h(o, k, h); });
     return all;
@@ -4091,22 +4189,32 @@ SNK_AT_ONCE TableStep dict_iter_next(TableIter& it, const T& t, KeyAny key_any, 
     return TableStep::found;
 }
 
-SNK_AT_ONCE TableStep set_iter_next(TableIter& it, const SetObj* s, Any& key)   // (CPython's setiter)
+// a step over a set's table from the place `at`, `used` its size when the walk began (CPython's setiter)
+SNK_AT_ONCE TableStep set_step(const SetObj* s, std::int64_t& used, std::int64_t& at, Any& key)
 {
-    if (it.used != s->used) {
-        it.used = -1;
+    if (used != s->used) {
+        used = -1;
         return TableStep::size_changed;
     }
-    auto i = static_cast<std::size_t>(it.index);
-    while (i <= s->mask && s->table[i].state != 1)
+    auto i = static_cast<std::size_t>(at);
+    while (i <= s->mask && !s->table[i].live())
         ++i;
-    it.index = static_cast<std::int64_t>(i) + 1;
-    if (i > s->mask) {
-        it.over = Any();
+    at = static_cast<std::int64_t>(i) + 1;
+    if (i > s->mask)
         return TableStep::ended;
-    }
     key = s->table[i].key;
     return TableStep::found;
+}
+SNK_AT_ONCE TableStep set_iter_next(TableIter& it, const SetObj* s, Any& key)
+{
+    const TableStep found = set_step(s, it.used, it.index, key);
+    if (found == TableStep::ended)
+        it.over = Any();
+    return found;
+}
+void size_changed(bool set)
+{
+    return raise_built(FaultKind::RuntimeError, [&] { return std::string(set ? "Set" : "dictionary") + " changed size during iteration"; });
 }
 
 // ... of one that typed code holds
@@ -4169,7 +4277,7 @@ SNK_AT_ONCE bool stepped(const TableIter& it, const Any& from, TableStep step, c
     if (step == TableStep::found) [[likely]]
         return out = it.mode == 0 ? key : it.mode == 1 ? value : tuple_any(list<Any>{key, value}), true;
     if (step == TableStep::size_changed)
-        raise_built(FaultKind::RuntimeError, [&] { return std::string(is_set(from) ? "Set" : "dictionary") + " changed size during iteration"; });
+        size_changed(is_set(from));
     else if (step == TableStep::keys_changed)
         raise_kind(FaultKind::RuntimeError, "dictionary keys changed during iteration", 40);
     return false;
@@ -4450,22 +4558,28 @@ bool equal(const Any& a, const Any& b)
 
 bool seq_compare(Op op, const Any& a, const Any& b);
 
+// subset and superset (CPython's set_richcompare)
+bool order_sets(Op op, const Any& a, const Any& b)
+{
+    SetObj *x = set_read(a), *y = set_read(b);
+    switch (op) {
+    case Op::Le: return set_issubset(x, b);
+    case Op::Ge: return set_issuperset(x, b);
+    case Op::Lt: return x->used < y->used && set_issubset(x, b);
+    default: return x->used > y->used && set_issuperset(x, b);
+    }
+}
+
 bool order(Op op, const Any& a, const Any& b)
 {
     bool r = false;
-    if (compare(op, a, b, r))
+    const bool sets = a.object() != nullptr && is_set(a) && is_set(b);
+    if (!sets && compare(op, a, b, r))
         return r;
     if ((is_list(a) && is_list(b)) || (is_tuple(a) && is_tuple(b)))
         return seq_compare(op, a, b);
-    if (is_set(a) && is_set(b)) {   // subset and superset (CPython's set_richcompare)
-        SetObj *x = set_read(a), *y = set_read(b);
-        switch (op) {
-        case Op::Le: return set_issubset(x, b);
-        case Op::Ge: return set_issuperset(x, b);
-        case Op::Lt: return x->used < y->used && set_issubset(x, b);
-        default: return x->used > y->used && set_issuperset(x, b);
-        }
-    }
+    if (sets)
+        return order_sets(op, a, b);
     if (views(a, b))
         return view_compare(op, a, b);
     if (const ClassTable* t = a.type() == b.type() && answer_of("__lt__"_site, a)->generated ? generated_by(a, "__lt__", data_order) : nullptr)
@@ -5486,8 +5600,7 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
         // (of a dict[str, Any]: an adict's is above; one operation, T7)
         str k;
         if (sdict_key(self, args[0], k)) {
-            const auto taken = strs.value().pop_or_none(k);
-            if (const Any* v = std::get_if<0>(&taken))
+            if (const std::optional<Any> v = strs.value().pop_found(k))
                 return *v;
         }
         if (raised())
@@ -6235,6 +6348,36 @@ struct Named {
     consteval Named(const char (&t)[N]) : text(t, N - 1), hash(name_hash(std::string_view(t, N - 1))) {}
 };
 
+bool items_here(const Any& a);
+const ListObject<Any>* items_in(const Any& a);
+// The least (or the greatest) of a set, a list or a tuple of small ints alone; false: it has another value, or none
+bool least_int(const Any& of, bool least, Any& out)
+{
+    bool any = false, ints = true;
+    std::int64_t best = 0;
+    const auto take = [&](const Any& v) {
+        if (!is_index(v))
+            return ints = false;
+        const std::int64_t i = v.int_value().value();
+        if (!any || (least ? i < best : i > best))
+            best = i;
+        return any = true;
+    };
+    if (is_set(of)) {
+        set_each(set_read(of), [&](const Any& k, std::int64_t) { return take(k); });
+    } else if (items_here(of)) {
+        for (const Any& v : items_in(of)->items)
+            if (!take(v))
+                break;
+    } else {
+        return false;
+    }
+    if (!any || !ints)
+        return false;
+    out = Any::of_int(Int(best));
+    return true;
+}
+
 Any builtin(const Spec& s, const Any* x, std::size_t n)
 {
     const LargeFrame frame(2);
@@ -6376,7 +6519,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return attribute_error(x[0], attr), Any();
         }
         const bool type_object = x[0].kind() == Kind::Type;   // object_getattr knows a class's attributes
-        if (attr.starts_with("__") && !has_table(x[0]) && !lacks_attribute(x[0], attr) && !type_object && !known(x[0]) && !is_seq(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !is_range(x[0]))
+        if (attr.starts_with("__") && !has_table(x[0]) && !lacks_attribute(x[0], attr) && !listed_whole(x[0], attr) && !type_object && !known(x[0]) && !is_seq(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !is_range(x[0]))
             return not_yet(std::string(name) + "() of a '" + type_name(x[0]) + "'"), Any();
         note_absent(x[0], attr);
         if (is("hasattr"))
@@ -6676,10 +6819,12 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         list<Any> given;
         for (std::size_t i = 0; npos > 1 && i < npos; i++)
             given.append(x[i]);
+        const Any key = kw("key", Any());
+        if (Any r; npos == 1 && key.is_none() && least_int(x[0], is("min"), r))
+            return r;
         const Any it = npos == 1 ? make_iter(x[0]) : new_iter(given);
         if (raised())
             return Any();
-        const Any key = kw("key", Any());
         Any best, best_key;
         bool any = false;
         const bool polls = std::exchange(above_rooted, false) && npos == 1;   // (of several arguments `it` is new, and in no root)
@@ -8036,6 +8181,98 @@ Iterator<Any>* iterate(const Any& it)
     return dyn_iter(it);
 }
 
+list<Int> range_list(Int from, Int to, std::int64_t step)
+{
+    if (!from.is_small() || !to.is_small() || range_count(from.value(), to.value(), step) > 0x200000000000000) [[unlikely]] {   // (2 ** 60 bytes, 8 an item)
+        Int count;
+        if (!floordiv(to - from + (step > 0 ? Int(step) - Int(1) : Int(step) + Int(1)), Int(step), count))
+            return list<Int>();
+        if (count > Int(INT64_MAX))
+            return raise_text<OverflowError>("Python int too large to convert to C ssize_t", 44), list<Int>();
+        if (count > Int(0x200000000000000))
+            return snakehead::raise(exception_with<MemoryError>()), list<Int>();
+    }
+    return snakehead::range_list(from, to, step);
+}
+
+Loop loop(Any v)
+{
+    Loop l;
+    if ((v.type() == list_desc() && !is_lent(v.object_unchecked())) || is_plain_tuple(v)) {
+        l.of_ = Loop::Of::sequence;
+    } else if (SetObj* const s = is_set(v) ? set_write(v) : nullptr; s != nullptr && set_len(s) != 0) {
+        // (one of dynamic code's own; an empty one's size is asked at each step, as typed code may take it: TableIter)
+        l.of_ = Loop::Of::set;
+        l.size_ = set_len(s);
+    } else if (is_range(v) && range_len(range_obj(v)) <= INT64_MAX) {
+        l.of_ = Loop::Of::range;
+        l.size_ = static_cast<std::int64_t>(range_len(range_obj(v)));
+    } else {
+        v = run(Op::Iter, "", {v});
+        if (raised())
+            return l;
+        l.of_ = Loop::Of::iterator;
+    }
+    l.over_ = v;
+    return l;
+}
+bool Loop::step(Any& out)
+{
+    if (of_ == Of::iterator)
+        return dyn_iter(over_)->next(out);
+    if (of_ == Of::range) {
+        if (at_ < size_) [[likely]] {
+            const RangeObj* const r = range_obj(over_);
+            // (in uint64_t: at_ * step may be past the 63 bits that the value fits)
+            out = Any::of_int(static_cast<std::int64_t>(static_cast<std::uint64_t>(r->start) + static_cast<std::uint64_t>(at_) * static_cast<std::uint64_t>(r->step)));
+            at_++;
+            return true;
+        }
+    } else if (of_ == Of::sequence) {   // (SeqIter::next)
+        if (const std::optional<Any> v = list<Any>::of_object(static_cast<ListObject<Any>*>(over_.object())).at_now(at_)) {
+            out = *v;
+            at_++;
+            return true;
+        }
+        if (over_.type() == list_desc() && is_lent(over_.object()))
+            check_kept(over_.object());
+    } else if (of_ == Of::set) {
+        SetObj* const s = set_write(over_);
+        if (s == nullptr) {   // (typed code took it since: walked on from the same slot, as typed_iter_next does)
+            const TypedTable* const t = typed_of(over_);
+            const TableKind& kind = *t->kind;
+            {
+                const LockedRead hold(over_.object());
+                if (size_ != kind.size(t->of)) {
+                    size_ = -1;
+                } else {
+                    const std::int64_t n = kind.places(t->of);
+                    Any key;
+                    while (at_ < n && !kind.entry(t->of, at_, &key, nullptr))
+                        at_++;
+                    if (at_++ < n)
+                        return out = key, true;
+                }
+            }
+            if (size_ == -1)
+                return size_changed(true), false;
+            of_ = Of::nothing;
+            return false;
+        }
+        TableStep found = TableStep::ended;
+        {
+            const LockedRead hold(s);
+            found = set_step(s, size_, at_, out);
+        }
+        if (found == TableStep::found)
+            return true;
+        if (found == TableStep::size_changed)
+            return size_changed(true), false;
+    }
+    of_ = Of::nothing;   // (ended: a list appended to stays ended)
+    return false;
+}
+
 void not_supported(const char* what) { return not_yet(what); }
 
 bool repr_dynamic(std::string& out, const Any& a)
@@ -8708,6 +8945,11 @@ bool compares_rest(Op op, Any a, Any b)
 {
     if ((op == Op::Eq || op == Op::Ne) && a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor)
         return (a.object_unchecked() == b.object_unchecked() || str_of(a).view() == str_of(b).view()) == (op == Op::Eq);
+    if ((op == Op::Lt || op == Op::Le || op == Op::Gt || op == Op::Ge) && a.object() != nullptr && b.object() != nullptr && is_set(a) && is_set(b)) {
+        const bool r = order_sets(op, a, b);
+        settle();
+        return r;
+    }
     const Any r = eval(op, "", {a, b});
     settle();
     return r.bool_value();
@@ -8970,7 +9212,11 @@ Any getitem_other(Any a, Any key)
 {
     if (two_small(key, key)) [[likely]] {
         const std::int64_t i = key.int_value().value();
-        if (a.type() == &BytesObject::descriptor) {
+        if (a.type() == &tuple_type) {
+            const auto& items = static_cast<ListObject<Any>*>(a.object_unchecked())->items;
+            if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]
+                return items[static_cast<std::size_t>(i)];
+        } else if (a.type() == &BytesObject::descriptor) {
             const auto* const b = static_cast<const BytesObject*>(a.object_unchecked());
             if (b != nullptr && static_cast<std::uint64_t>(i) < b->size) [[likely]]   // (null: an empty one)
                 return Any::of_int(Int(static_cast<std::int64_t>(b->data()[i])));
@@ -8981,6 +9227,9 @@ Any getitem_other(Any a, Any key)
     }
     return getitem_rest(a, key);
 }
+Any empty_set() { return settled(set_any(new_set())); }
+void include(const Any& set, const Any& element) { set_add(static_cast<SetObj*>(set.object_unchecked()), element); }
+
 Any getitem_rest(Any a, Any key)
 {
     if (a.type() == &StrObject::descriptor && two_small(key, key)) {
@@ -9435,8 +9684,8 @@ bool set_given(const Any& a, bool frozen, list<Any>& out, std::vector<SlotGiven>
     SetObj* const s = set_read(a);
     const LockedRead hold(s);
     for (const SetSlot& e : s->table) {
-        slots.push_back({e.hash, e.state});
-        if (e.state == 1)
+        slots.push_back({e.hash, e.live() ? 1 : e.empty() ? 0 : 2});
+        if (e.live())
             out.append(e.key);
     }
     return true;
@@ -9455,7 +9704,7 @@ bool become(const Any& a, const Any& typed, const list<Any>& was, bool same)
                                     const LockedWrite hold(s);
                                     std::int64_t i = 0;
                                     for (const SetSlot& e : s->table)
-                                        if (e.state == 1 && !kept(i++, e.key))
+                                        if (e.live() && !kept(i++, e.key))
                                             return false;
                                     if (i != was.size().value() || s->now != nullptr)
                                         return false;

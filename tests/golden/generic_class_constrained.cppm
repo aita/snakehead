@@ -45,13 +45,13 @@ struct Box : Object {
     str show();
 
     // L23: def label(self) -> str:
-    str label();
+    SNK_SMALL str label();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L23: def label(self) -> str:
-template <class T> str Box<T>::label()
+template <class T> SNK_SMALL str Box<T>::label()
 {
     return "box";
 }
@@ -75,10 +75,10 @@ struct Acc : Object {
     list<T> items{};
 
     // L28: def __init__(self, first: T) -> None:
-    void init_(T first);
+    SNK_SMALL void init_(T first);
 
     // L31: def add(self, x: T) -> None:
-    void add(T x);
+    SNK_SMALL void add(T x);
 
     T sum2();
 
@@ -86,7 +86,7 @@ struct Acc : Object {
 };
 
 // L28: def __init__(self, first: T) -> None:
-template <class T> void Acc<T>::init_(T first)
+template <class T> SNK_SMALL void Acc<T>::init_(T first)
 {
     SNK_DEF("__init__", 28, void);
 
@@ -94,7 +94,7 @@ template <class T> void Acc<T>::init_(T first)
 }
 
 // L31: def add(self, x: T) -> None:
-template <class T> void Acc<T>::add(T x)
+template <class T> SNK_SMALL void Acc<T>::add(T x)
 {
     this->items.append(x);
 }
@@ -150,13 +150,13 @@ struct Show : Object {
     T doubled();
 
     // L58: def show(self) -> None:
-    void show();
+    SNK_SMALL void show();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L58: def show(self) -> None:
-template <class T> void Show<T>::show()
+template <class T> SNK_SMALL void Show<T>::show()
 {
     SNK_DEF("show", 58, void);  SNK_ROOTS(this);
 
@@ -194,7 +194,7 @@ struct Pair : Object {
     str str_();
 
     // L67: def total(self) -> T:
-    T total();
+    SNK_SMALL T total();
 
     T twice();
 
@@ -228,7 +228,7 @@ template <class T> str Pair<T>::str_()
 }
 
 // L67: def total(self) -> T:
-template <class T> T Pair<T>::total()
+template <class T> SNK_SMALL T Pair<T>::total()
 {
     SNK_DEF("total", 67, T);
 

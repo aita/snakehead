@@ -1,0 +1,104 @@
+snakehead-sourcemap 1
+file dynamic_loops_within_bounds.cppm dynamic_loops_within_bounds.py
+file dynamic_loops_within_bounds.impl.cpp dynamic_loops_within_bounds.py
+30 10 def through(xs, n):
+36 11 i = 0
+37 12 last = -1
+38 13 t = 0
+39 14 try:
+40 15 while i < n:
+42 16 last = xs[i] * 3 + 1
+45 17 t += last * i - (last & 7)
+47 18 i += 1
+l 40 49
+50 20 return i, last
+l 50 52
+53 14 try:
+55 21 return t, last
+f 31 56 10 through
+59 24 def after(n, k):
+63 25 i = 0
+64 26 y = 0
+65 27 t = k
+66 28 while i < n:
+67 29 y = i * k + 1
+68 30 t += y * 5 - (y >> 2) + i * i
+69 31 i += 1
+71 32 return y, t, i
+f 60 72 24 after
+75 35 def steps(n, k):
+79 36 i = n
+80 37 acc = 1
+81 38 while i > 0:
+83 39 acc = acc * k + i * 7 - (acc >> 3)
+84 40 if acc > 2**200:
+89 41 break
+92 42 i -= 1
+94 38 while i > 0:
+95 44 acc = -acc
+97 45 return acc
+f 76 98 35 steps
+101 48 def glob(n, k):
+105 50 i = 0
+106 51 while i < n:
+107 52 total += i * k + (k >> 1) * 3
+111 53 i += 1
+f 102 113 48 glob
+116 56 def ranged(n, k):
+120 57 t = 0
+121 58 y = 0
+127 59 for i in range(n):
+138 60 y = i * k + 3
+139 61 t += y * 2 - (y & 31) + k * 5
+143 62 if t > 2**70:
+148 63 break
+154 60 y = i * k + 3
+155 61 t += y * 2 - (y & 31) + k * 5
+159 62 if t > 2**70:
+164 63 break
+168 64 return t + y
+f 117 169 56 ranged
+173 67 def drain(xs, k):
+177 69 t = 1
+178 70 y = 0
+183 71 while xs.pop() > 0:
+187 72 y = t * k + 7
+188 73 t += y * 3 - (y >> 2) + k * 5
+189 74 t -= (y & 63) * 9
+191 75 return t, len(xs)
+f 174 192 67 drain
+197 78 def made(n, d):
+201 80 i = 0
+202 81 t = 0
+203 82 a = -1
+204 83 while i < n:
+206 84 a = int(i * d)
+209 85 t += a * 3 - (a & 7) + i * a
+211 86 i += 1
+213 87 return t, a
+f 198 214 78 made
+217 90 def pixels(buf, tex, y, end, v, dv, w, x, sh):
+221 91 while y < end:
+222 92 if y >= 0:
+224 93 buf[(y * w + x) % len(buf)] = ((tex[(v >> 16) & 63] * sh) >> 8) & 255
+234 94 v += dv
+235 95 y += 1
+237 96 return v
+f 218 238 90 pixels
+241 7 total = 0
+257 99 print(made(5, 1.5), made(5, 2.0**60), made(4, 1e300), made(0, 2.0))
+268 100 screen = bytearray(64)
+272 101 print(pixels(screen, bytes(range(64)), -2, 8, 3 << 16, 70000, 8, 1, 300), screen.hex())
+284 103 pixels(screen, bytes(range(64)), -2, 8, 2**62 - 9, 2**59, 8, 1, 2**61), screen.hex()
+293 102 print(
+294 103 pixels(screen, bytes(range(64)), -2, 8, 2**62 - 9, 2**59, 8, 1, 2**61), screen.hex()
+295 105 for a in (0, 1, 5, 40):
+300 106 for b in (0, 3, -9, 2**24, 2**24 + 1, 2**31, -(2**47) - 1, 2**61 + 5, 2**80):
+312 107 print(a, b, after(a, b), steps(a, b), ranged(a, b))
+329 108 glob(a, b)
+332 109 print(total)
+338 110 print(through([1, 2, 3], 3), through([1, 2, 2**65], 5), through([], 1))
+350 111 for k in (3, 2**31, 2**45, 2**61):
+357 112 print(drain([0, 0, 0, 0] + [5, 4, 3, 2, 1] * 3, k))
+f 242 364 1 <module>
+368 7 total = 0

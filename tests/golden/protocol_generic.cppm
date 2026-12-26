@@ -352,31 +352,31 @@ struct Box : Object {
     T v{};
 
     // L59: def __init__(self, v: T) -> None:
-    void init_(T v);
+    SNK_SMALL void init_(T v);
 
     // L62: def get(self) -> T:
-    T get();
+    SNK_SMALL T get();
 
     // L65: def put(self, x: T, times: int = 1) -> int:
-    Int put(T x, Int times = 1);
+    SNK_SMALL Int put(T x, Int times = 1);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L59: def __init__(self, v: T) -> None:
-template <class T> void Box<T>::init_(T v)
+template <class T> SNK_SMALL void Box<T>::init_(T v)
 {
     this->v = py::stored<T>(this, v);
 }
 
 // L62: def get(self) -> T:
-template <class T> T Box<T>::get()
+template <class T> SNK_SMALL T Box<T>::get()
 {
     return this->v;
 }
 
 // L65: def put(self, x: T, times: int = 1) -> int:
-template <class T> Int Box<T>::put(T x, Int times)
+template <class T> SNK_SMALL Int Box<T>::put(T x, Int times)
 {
     this->v = py::stored<T>(this, x);
     return times;
@@ -394,7 +394,7 @@ template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<
         py::object_offset_of<Box<T>>};
 
 // L70: def total(s: Source[int], n: int) -> int:
-template <Source_int_Zuprotocol Source_s> Int total(Source_s s, Int n)
+template <Source_int_Zuprotocol Source_s> SNK_SMALL Int total(Source_s s, Int n)
 {
     SNK_DEF("total", 70, Int);  SNK_ROOTS(s, (Int) get_1);
 
@@ -406,7 +406,7 @@ template <Source_int_Zuprotocol Source_s> Int total(Source_s s, Int n)
 }
 
 // L75: def dog(s: Source[Dog]) -> str:
-template <Source_Dog_Zuprotocol Source_s2> str dog(Source_s2 s)
+template <Source_Dog_Zuprotocol Source_s2> SNK_SMALL str dog(Source_s2 s)
 {
     SNK_DEF("dog", 75, str);
 
@@ -416,7 +416,7 @@ template <Source_Dog_Zuprotocol Source_s2> str dog(Source_s2 s)
 }
 
 // L79: def named(x: Named[str, list[float]]) -> str:
-template <Named_str_list_float_Zuprotocol Named_x> str named(Named_x x)
+template <Named_str_list_float_Zuprotocol Named_x> SNK_SMALL str named(Named_x x)
 {
     SNK_DEF("named", 79, str);
 

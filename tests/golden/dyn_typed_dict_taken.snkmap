@@ -112,13 +112,11 @@ g 496
 539 125 out.append((k, given_back(h)[k]))
 544 124 for k in h:
 546 126 print(out, [k for k in reversed(h)])
-l 550 554
-l 555 556
-559 127 u = {1, 2, 3}
-561 128 v = {"n": 1}
-564 129 n = Names(v, u)
-579 130 n.add("m", 40)
-581 131 print(u, v, n.names is v, n.tags is u, n.total())
-585 132 walk = iter(u)
-587 133 print(next(walk) in n.tags, sorted(walk)[-1])
-f 303 602 85 main
+555 127 u = {1, 2, 3}
+557 128 v = {"n": 1}
+560 129 n = Names(v, u)
+575 130 n.add("m", 40)
+577 131 print(u, v, n.names is v, n.tags is u, n.total())
+581 132 walk = iter(u)
+583 133 print(next(walk) in n.tags, sorted(walk)[-1])
+f 303 598 85 main

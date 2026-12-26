@@ -900,7 +900,7 @@ template <class T> const py::Descriptor _combinations<T>::descriptor{"_combinati
         py::object_offset_of<_combinations<T>>};
 
 // L42: def _as_tuple[T](*items: T) -> tuple[T, ...]:
-template <class T> tuple_of<T> _as_tuple(tuple_of<T> items)
+template <class T> SNK_SMALL tuple_of<T> _as_tuple(tuple_of<T> items)
 {
     return items;
 }

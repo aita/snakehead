@@ -268,14 +268,10 @@ void t0()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<Int, bytes, Int, Int, Int>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(50);
-                py::print(x);  SNK_CHECK(51);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(50);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(50);
+            py::print(x);  SNK_CHECK(51);
+        }
+                SNK_KEEP(x); SNK_CHECK(50);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L53: print(e)
         str tmp_28 = py::exception_str(e);  SNK_KEEP(tmp_28); SNK_CHECK_GC(53);
@@ -459,14 +455,10 @@ void t1()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::pair<bytes, double>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(75);
-                py::print(x);  SNK_CHECK(76);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(75);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(75);
+            py::print(x);  SNK_CHECK(76);
+        }
+                SNK_KEEP(x); SNK_CHECK(75);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L78: print(e)
         str tmp_12 = py::exception_str(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(78);
@@ -651,14 +643,10 @@ void t2()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::pair<Int, bytes>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(100);
-                py::print(x);  SNK_CHECK(101);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(100);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(100);
+            py::print(x);  SNK_CHECK(101);
+        }
+                SNK_KEEP(x); SNK_CHECK(100);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L103: print(e)
         str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(103);
@@ -893,14 +881,10 @@ void t3()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<Int, Int, bytes, Int>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(125);
-                py::print(x);  SNK_CHECK(126);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(125);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(125);
+            py::print(x);  SNK_CHECK(126);
+        }
+                SNK_KEEP(x); SNK_CHECK(125);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L128: print(e)
         str tmp_23 = py::exception_str(e);  SNK_KEEP(tmp_23); SNK_CHECK_GC(128);
@@ -1142,14 +1126,10 @@ void t4()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<double, Int, Int, Int, double, double>>* generator_1 =
                 part_struct_struct_5;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(150);
-                py::print(x);  SNK_CHECK(151);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(150);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(150);
+            py::print(x);  SNK_CHECK(151);
+        }
+                SNK_KEEP(x); SNK_CHECK(150);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L153: print(e)
         str tmp_33 = py::exception_str(e);  SNK_KEEP(tmp_33); SNK_CHECK_GC(153);
@@ -1309,14 +1289,10 @@ void t5()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<Int>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(175);
-                py::print(x);  SNK_CHECK(176);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(175);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(175);
+            py::print(x);  SNK_CHECK(176);
+        }
+                SNK_KEEP(x); SNK_CHECK(175);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L178: print(e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(178);
@@ -1541,14 +1517,10 @@ void t6()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<double, double, Int, Int, double>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(200);
-                py::print(x);  SNK_CHECK(201);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(200);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(200);
+            py::print(x);  SNK_CHECK(201);
+        }
+                SNK_KEEP(x); SNK_CHECK(200);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L203: print(e)
         str tmp_28 = py::exception_str(e);  SNK_KEEP(tmp_28); SNK_CHECK_GC(203);
@@ -1733,14 +1705,10 @@ void t7()
                 SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::pair<Int, Int>>* generator_1 = part_struct_struct_6;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(225);
-                py::print(x);  SNK_CHECK(226);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(225);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(225);
+            py::print(x);  SNK_CHECK(226);
+        }
+                SNK_KEEP(x); SNK_CHECK(225);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L228: print(e)
         str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(228);
@@ -1947,14 +1915,10 @@ void t8()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<Int, double, double, double>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(250);
-                py::print(x);  SNK_CHECK(251);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(250);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(250);
+            py::print(x);  SNK_CHECK(251);
+        }
+                SNK_KEEP(x); SNK_CHECK(250);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L253: print(e)
         str tmp_23 = py::exception_str(e);  SNK_KEEP(tmp_23); SNK_CHECK_GC(253);
@@ -2240,14 +2204,10 @@ void t9()
                 SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<bool, Int, Int, Int, Int, Int, Int>>* generator_1 =
                 part_struct_struct_6;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(275);
-                py::print(x);  SNK_CHECK(276);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(275);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(275);
+            py::print(x);  SNK_CHECK(276);
+        }
+                SNK_KEEP(x); SNK_CHECK(275);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L278: print(e)
         str tmp_38 = py::exception_str(e);  SNK_KEEP(tmp_38); SNK_CHECK_GC(278);
@@ -2435,14 +2395,10 @@ void t10()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::pair<double, Int>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(300);
-                py::print(x);  SNK_CHECK(301);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(300);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(300);
+            py::print(x);  SNK_CHECK(301);
+        }
+                SNK_KEEP(x); SNK_CHECK(300);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L303: print(e)
         str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(303);
@@ -2612,14 +2568,10 @@ void t11()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<bytes>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(325);
-                py::print(x);  SNK_CHECK(326);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(325);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(325);
+            py::print(x);  SNK_CHECK(326);
+        }
+                SNK_KEEP(x); SNK_CHECK(325);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L328: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(328);
@@ -2795,14 +2747,10 @@ void t12()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::pair<double, double>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(350);
-                py::print(x);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(350);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(350);
+            py::print(x);
+        }
+                SNK_KEEP(x); SNK_CHECK(350);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L353: print(e)
         str tmp_12 = py::exception_str(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(353);
@@ -3064,14 +3012,10 @@ void t13()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<Int, Int, Int, bytes, double, bytes>>* generator_1 =
                 part_struct_struct_5;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(375);
-                py::print(x);  SNK_CHECK(376);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(375);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(375);
+            py::print(x);  SNK_CHECK(376);
+        }
+                SNK_KEEP(x); SNK_CHECK(375);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L378: print(e)
         str tmp_33 = py::exception_str(e);  SNK_KEEP(tmp_33); SNK_CHECK_GC(378);
@@ -3238,14 +3182,10 @@ void t14()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<double>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(400);
-                py::print(x);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(400);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(400);
+            py::print(x);
+        }
+                SNK_KEEP(x); SNK_CHECK(400);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L403: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(403);
@@ -3480,14 +3420,10 @@ void t15()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<Int, Int, Int, Int, double, double>>* generator_1 =
                 part_struct_struct_5;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(425);
-                py::print(x);  SNK_CHECK(426);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(425);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(425);
+            py::print(x);  SNK_CHECK(426);
+        }
+                SNK_KEEP(x); SNK_CHECK(425);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L428: print(e)
         str tmp_33 = py::exception_str(e);  SNK_KEEP(tmp_33); SNK_CHECK_GC(428);
@@ -3666,14 +3602,10 @@ void t16()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::pair<double, Int>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(450);
-                py::print(x);  SNK_CHECK(451);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(450);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(450);
+            py::print(x);  SNK_CHECK(451);
+        }
+                SNK_KEEP(x); SNK_CHECK(450);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L453: print(e)
         str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(453);
@@ -3929,14 +3861,10 @@ void t17()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<Int, double, bytes, Int, Int, Int>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(475);
-                py::print(x);  SNK_CHECK(476);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(475);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(475);
+            py::print(x);  SNK_CHECK(476);
+        }
+                SNK_KEEP(x); SNK_CHECK(475);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L478: print(e)
         str tmp_33 = py::exception_str(e);  SNK_KEEP(tmp_33); SNK_CHECK_GC(478);
@@ -4163,14 +4091,10 @@ void t18()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<double, bytes, double, double, double>>* generator_1 =
                 part_struct_struct_5;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(500);
-                py::print(x);  SNK_CHECK(501);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(500);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(500);
+            py::print(x);  SNK_CHECK(501);
+        }
+                SNK_KEEP(x); SNK_CHECK(500);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L503: print(e)
         str tmp_27 = py::exception_str(e);  SNK_KEEP(tmp_27); SNK_CHECK_GC(503);
@@ -4467,14 +4391,10 @@ void t19()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>>* generator_1 =
                 part_struct_struct_5;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(525);
-                py::print(x);  SNK_CHECK(526);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(525);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(525);
+            py::print(x);  SNK_CHECK(526);
+        }
+                SNK_KEEP(x); SNK_CHECK(525);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L528: print(e)
         str tmp_38 = py::exception_str(e);  SNK_KEEP(tmp_38); SNK_CHECK_GC(528);
@@ -4741,14 +4661,10 @@ void t20()
                 SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<bool, bool, bool, Int, Int, Int, Int>>* generator_1 =
                 part_struct_struct_6;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(550);
-                py::print(x);  SNK_CHECK(551);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(550);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(550);
+            py::print(x);  SNK_CHECK(551);
+        }
+                SNK_KEEP(x); SNK_CHECK(550);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L553: print(e)
         str tmp_38 = py::exception_str(e);  SNK_KEEP(tmp_38); SNK_CHECK_GC(553);
@@ -4979,14 +4895,10 @@ void t21()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<bytes, Int, Int, Int, Int>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(575);
-                py::print(x);  SNK_CHECK(576);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(575);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(575);
+            py::print(x);  SNK_CHECK(576);
+        }
+                SNK_KEEP(x); SNK_CHECK(575);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L578: print(e)
         str tmp_28 = py::exception_str(e);  SNK_KEEP(tmp_28); SNK_CHECK_GC(578);
@@ -5149,14 +5061,10 @@ void t22()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<bytes>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(600);
-                py::print(x);  SNK_CHECK(601);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(600);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(600);
+            py::print(x);  SNK_CHECK(601);
+        }
+                SNK_KEEP(x); SNK_CHECK(600);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L603: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(603);
@@ -5348,14 +5256,10 @@ void t23()
                 SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<Int, Int, Int>>* generator_1 = part_struct_struct_5;
                 SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(625);
-                py::print(x);  SNK_CHECK(626);
-            }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(625);
+        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(625);
+            py::print(x);  SNK_CHECK(626);
+        }
+                SNK_KEEP(x); SNK_CHECK(625);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L628: print(e)
         str tmp_18 = py::exception_str(e);  SNK_KEEP(tmp_18); SNK_CHECK_GC(628);

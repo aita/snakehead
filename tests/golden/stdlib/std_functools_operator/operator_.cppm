@@ -40,49 +40,49 @@ export namespace snk::operator_ {
 
 // L26: def lt[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a < b.
-template <class T> bool lt(T a, T b)
+template <class T> SNK_SMALL bool lt(T a, T b)
 {
     return py::py_lt<T>(a, b);
 }
 
 // L31: def le[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a <= b.
-template <class T> bool le(T a, T b)
+template <class T> SNK_SMALL bool le(T a, T b)
 {
     return py::py_le<T>(a, b);
 }
 
 // L36: def eq[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a == b.
-template <class T> bool eq(T a, T b)
+template <class T> SNK_SMALL bool eq(T a, T b)
 {
     return py::py_eq<T>(a, b);
 }
 
 // L41: def ne[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a != b.
-template <class T> bool ne(T a, T b)
+template <class T> SNK_SMALL bool ne(T a, T b)
 {
     return !py::py_eq<T>(a, b);
 }
 
 // L46: def ge[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a >= b.
-template <class T> bool ge(T a, T b)
+template <class T> SNK_SMALL bool ge(T a, T b)
 {
     return py::py_ge<T>(a, b);
 }
 
 // L51: def gt[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a > b.
-template <class T> bool gt(T a, T b)
+template <class T> SNK_SMALL bool gt(T a, T b)
 {
     return py::py_gt<T>(a, b);
 }
 
 // L56: def add[T: (int, float, str)](a: T, b: T, /) -> T:
 // Same as a + b.
-template <class T> T add(T a, T b)
+template <class T> SNK_SMALL T add(T a, T b)
 {
     SNK_ROOTS_IN(py::ctx(), a, b);
 
@@ -91,21 +91,21 @@ template <class T> T add(T a, T b)
 
 // L61: def sub[T: (int, float)](a: T, b: T, /) -> T:
 // Same as a - b.
-template <class T> T sub(T a, T b)
+template <class T> SNK_SMALL T sub(T a, T b)
 {
     return a - b;
 }
 
 // L66: def mul[T: (int, float)](a: T, b: T, /) -> T:
 // Same as a * b.
-template <class T> T mul(T a, T b)
+template <class T> SNK_SMALL T mul(T a, T b)
 {
     return a * b;
 }
 
 // L71: def truediv[T: (int, float)](a: T, b: T, /) -> float:
 // Same as a / b.
-template <class T> double truediv(T a, T b)
+template <class T> SNK_SMALL double truediv(T a, T b)
 {
     SNK_LIB_FRAME(double);
 
@@ -117,7 +117,7 @@ template <class T> double truediv(T a, T b)
 
 // L76: def floordiv[T: (int, float)](a: T, b: T, /) -> T:
 // Same as a // b.
-template <class T> T floordiv(T a, T b)
+template <class T> SNK_SMALL T floordiv(T a, T b)
 {
     SNK_LIB_FRAME(T);
 
@@ -129,7 +129,7 @@ template <class T> T floordiv(T a, T b)
 
 // L81: def mod[T: (int, float)](a: T, b: T, /) -> T:
 // Same as a % b.
-template <class T> T mod(T a, T b)
+template <class T> SNK_SMALL T mod(T a, T b)
 {
     SNK_LIB_FRAME(T);
 
@@ -141,28 +141,28 @@ template <class T> T mod(T a, T b)
 
 // L86: def neg[T: (int, float)](a: T, /) -> T:
 // Same as -a.
-template <class T> T neg(T a)
+template <class T> SNK_SMALL T neg(T a)
 {
     return -a;
 }
 
 // L91: def and_[T: (bool, int)](a: T, b: T, /) -> T:
 // Same as a & b.
-template <class T> T and_(T a, T b)
+template <class T> SNK_SMALL T and_(T a, T b)
 {
     return a & b;
 }
 
 // L96: def or_[T: (bool, int)](a: T, b: T, /) -> T:
 // Same as a | b.
-template <class T> T or_(T a, T b)
+template <class T> SNK_SMALL T or_(T a, T b)
 {
     return a | b;
 }
 
 // L101: def xor[T: (bool, int)](a: T, b: T, /) -> T:
 // Same as a ^ b.
-template <class T> T xor_(T a, T b)
+template <class T> SNK_SMALL T xor_(T a, T b)
 {
     return a ^ b;
 }
@@ -183,7 +183,7 @@ SNK_SMALL Int rshift(Int a, Int b);
 // Same as a.__index__()
 SNK_SMALL Int index(Int a);
 
-template <class T> T pos(T a);
+template <class T> SNK_SMALL T pos(T a);
 
 template <> inline Int pos<Int>(Int a)
 {
@@ -195,7 +195,7 @@ template <> inline double pos<double>(double a)
     return a;
 }
 
-template <class T> T abs(T a);
+template <class T> SNK_SMALL T abs(T a);
 
 template <> inline Int abs<Int>(Int a)
 {
@@ -209,7 +209,7 @@ template <> inline double abs<double>(double a)
 
 // L138: def contains[T: Ordered](a: list[T], b: T, /) -> bool:
 // Same as b in a (note reversed operands).
-template <class T> bool contains(list<T> a, T b)
+template <class T> SNK_SMALL bool contains(list<T> a, T b)
 {
     return a.contains(b);
 }
@@ -247,7 +247,7 @@ template <class T> Int indexOf(list<T> a, T b)
 
 // L162: def getitem[T](a: list[T], b: int, /) -> T:
 // Same as a[b].
-template <class T> T getitem(list<T> a, Int b)
+template <class T> SNK_SMALL T getitem(list<T> a, Int b)
 {
     SNK_LIB_FRAME(T);
 
@@ -259,7 +259,7 @@ template <class T> T getitem(list<T> a, Int b)
 
 // L167: def setitem[T](a: list[T], b: int, c: T, /) -> None:
 // Same as a[b] = c.
-template <class T> void setitem(list<T> a, Int b, T c)
+template <class T> SNK_SMALL void setitem(list<T> a, Int b, T c)
 {
     SNK_LIB_FRAME(void);
 
@@ -268,7 +268,7 @@ template <class T> void setitem(list<T> a, Int b, T c)
 
 // L172: def delitem[T](a: list[T], b: int, /) -> None:
 // Same as del a[b].
-template <class T> void delitem(list<T> a, Int b)
+template <class T> SNK_SMALL void delitem(list<T> a, Int b)
 {
     SNK_LIB_FRAME(void);
 

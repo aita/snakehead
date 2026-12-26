@@ -294,7 +294,7 @@ struct Box : Object {
     T item{};
 
     // L52: def __init__(self, item: T) -> None:
-    void init_(T item);
+    SNK_SMALL void init_(T item);
 
     // L55: def getter(self) -> Callable[[], T]:
     fn<T()> getter();
@@ -312,7 +312,7 @@ struct Box : Object {
 };
 
 // L52: def __init__(self, item: T) -> None:
-template <class T> void Box<T>::init_(T item)
+template <class T> SNK_SMALL void Box<T>::init_(T item)
 {
     this->item = py::stored<T>(this, item);
 }

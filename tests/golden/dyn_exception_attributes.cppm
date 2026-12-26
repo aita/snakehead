@@ -304,7 +304,7 @@ SNK_SMALL Any mark(Any e, Any name, Any v);
 // L25: def main():
 void main();
 
-template <class T> void show(T e);
+template <class T> SNK_SMALL void show(T e);
 
 template <> inline void show<Below*>(Below* e)
 {

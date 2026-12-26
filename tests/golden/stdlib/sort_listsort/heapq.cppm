@@ -450,7 +450,8 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
 
 // L352: def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse:
 //         bool) -> bool:
-template <class T> bool _merge_before(list<T> values, list<Int> orders, Int a, Int b, bool reverse)
+template <class T> SNK_SMALL bool _merge_before(list<T> values, list<Int> orders, Int a, Int b,
+        bool reverse)
 {
     SNK_LIB_FRAME(bool);
 

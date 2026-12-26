@@ -127,6 +127,8 @@ and map_ty f = function
   | TDict (a, b) -> TDict (f a, f b)
   | TDictView (w, a, b) -> TDictView (w, f a, f b)
   | TTuple ts -> TTuple (List.map f ts)
+  (* (a type parameter's, with a type in its place: one flat union, as an annotation of it is) *)
+  | TUnion [ t; TNone ] as u -> (match f t with t' when t' == t -> u | TAny -> TAny | TMaybe t' | t' -> or_none t')
   | TUnion ts -> TUnion (List.map f ts)
   | TFunc (ps, r) -> TFunc (List.map f ps, f r)
   | t -> t
@@ -2038,7 +2040,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     let p = Option.get (class_of_value e.ty) in
     no_hidden_member loc ts p;
     expect_ty loc ~target (erase p e)
-  | _ when (match e.ty with TVar n -> not (equal_ty target e.ty) && (match bound_of n with Some (TBound _) -> true | _ -> false) | _ -> false) ->
+  | _ when (match e.ty with TVar n -> not (equal_ty target e.ty) && not (equal_ty target (or_none e.ty)) && (match bound_of n with Some (TBound _) -> true | _ -> false) | _ -> false) ->
     expect_ty loc ~target (as_bound e)   (* a bounded type parameter's value where its bound is expected *)
   | (TInt | TStr), _ when (match e.ty with TEnum { ekind = EIntEnum | EStrEnum | EIntFlag; _ } -> true | _ -> false)
                           && equal_ty target (enum_as_value e).ty ->
@@ -2185,6 +2187,7 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
   match (p, t) with
   | TVar n, _ when unknown n -> bind n t
   | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TMaybe p, TMaybe t | TIter p, TIter t | TJob p, TJob t | TType p, TType t) -> unify p t
+  | TIter p, TGen (t, _, _) -> unify p t   (* a generator is an iterator *)
   | TDict (p, q), TDict (t, u) -> unify p t; unify q u
   | TDictView (w, p, q), TDictView (w', t, u) when w = w' -> unify p t; unify q u
   | (TTuple ps, TTuple ts | TUnion ps, TUnion ts) when List.length ps = List.length ts -> List.iter2 unify ps ts

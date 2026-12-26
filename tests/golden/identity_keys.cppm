@@ -94,13 +94,13 @@ struct Box : Object {
     T x{};
 
     // L38: def __init__(self, x: T) -> None:
-    void init_(T x);
+    SNK_SMALL void init_(T x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L38: def __init__(self, x: T) -> None:
-template <class T> void Box<T>::init_(T x)
+template <class T> SNK_SMALL void Box<T>::init_(T x)
 {
     this->x = py::stored<T>(this, x);
 }
