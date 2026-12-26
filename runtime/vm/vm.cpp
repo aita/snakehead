@@ -2161,7 +2161,9 @@ constexpr NativeEntry native_table[] = {
     {"int.bit_length", NV(x) *r = wI(snakehead::int_bit_length(iv(a[0]))); NE},
     {"bit_count", NV(x) *r = wi(__builtin_popcountll(static_cast<std::uint64_t>(iv(a[0]).value()))); NE},
     {"tuple.at", NV(x)   // (t, i, its length): negative from the end
-        std::int64_t i = iv(a[1]).value();
+        std::int64_t i = 0;
+        if (!snakehead::detail::index_fits(iv(a[1]), i))
+            return;   // (past 64 bits: raised)
         const std::int64_t len = iv(a[2]).value();
         if (i < 0)
             i += len;
@@ -6069,6 +6071,9 @@ SNAKEHEAD_COLD void print_before(const Word* regs, std::uint32_t at, const std::
     snakehead::write_text((opC(*ip) & 1) != 0 ? Stream::err : Stream::out, line);
 }
 
+namespace {
+void reflect_vars(Object* o, Word* r);
+}
 #include "dynamic.inc"
 
 // The last value the prompt showed, in the variable the host reads as `_` ("repl.$last")

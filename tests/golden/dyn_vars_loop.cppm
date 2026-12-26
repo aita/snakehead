@@ -5,12 +5,21 @@
 // does not read like the Python.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
 export module dyn_vars_loop;
 
 import snakehead;
+
+namespace snk::dyn_vars_loop {
+
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] = "a\000xs\000late\000shown\000x\000y\000";
+
+}  // namespace snk::dyn_vars_loop
 
 export namespace snk::dyn_vars_loop {
 
@@ -25,6 +34,16 @@ struct N : snakehead::Object {
 
     void trace_fields(snakehead::Tracer& t) const;
 };
+// N's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr snakehead::TypeTable N_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+                                               nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L12: class M:
 struct M : snakehead::Object {
@@ -39,6 +58,22 @@ struct M : snakehead::Object {
 
     void trace_fields(snakehead::Tracer& t) const;
 };
+// M's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr snakehead::FieldType M_types_[] = {{snakehead::Kind::Any, 0, false, 0, nullptr, nullptr},
+                                                    {snakehead::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr snakehead::Member M_members_[] = {{0, snakehead::MemberKind::Field, 1038, &M_types_[0], static_cast<std::uint32_t>(offsetof(M, a) - snakehead::object_offset_of<M>), 0, 0, 0, 0, nullptr},
+                                                   {2, snakehead::MemberKind::Field, 1038, &M_types_[1], static_cast<std::uint32_t>(offsetof(M, xs) - snakehead::object_offset_of<M>), 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t M_by_name_[] = {0, 1};
+inline constexpr snakehead::MemberRef M_vars_[] = {{0, 0}, {0, 1}};
+inline constexpr snakehead::TypeTable M_table_{reflect_pool_, M_members_, M_by_name_, 2, nullptr,
+                                               nullptr, nullptr, 0, M_vars_, 2, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L20: class K(M):
 struct K : M {
@@ -54,6 +89,22 @@ struct K : M {
 
     void trace_fields(snakehead::Tracer& t) const;
 };
+// K's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr snakehead::FieldType K_types_[] = {{snakehead::Kind::Any, 0, false, 0, nullptr,
+                                                     nullptr}};
+inline constexpr snakehead::Member K_members_[] = {{5, snakehead::MemberKind::Field, 1038, &K_types_[0], static_cast<std::uint32_t>(offsetof(K, late) - snakehead::object_offset_of<K>), 0, 0, 0, 0, nullptr},
+                                                   {10, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t K_by_name_[] = {0, 1};
+inline constexpr snakehead::MemberRef K_vars_[] = {{0, 0}, {0, 1}, {1, 0}};
+inline constexpr snakehead::TypeTable K_table_{reflect_pool_, K_members_, K_by_name_, 2, nullptr,
+                                               nullptr, nullptr, 0, K_vars_, 3, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L29: @dataclass
 // L30: class P:
@@ -68,6 +119,23 @@ struct P : snakehead::Object {
 
     void trace_fields(snakehead::Tracer& t) const;
 };
+// P's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr snakehead::FieldType P_types_[] = {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
+                                                    {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr}};
+inline constexpr snakehead::Member P_members_[] = {{16, snakehead::MemberKind::Field, 1039, &P_types_[0], static_cast<std::uint32_t>(offsetof(P, x) - snakehead::object_offset_of<P>), 0, 0, 0, 0, nullptr},
+                                                   {18, snakehead::MemberKind::Field, 1039, &P_types_[1], static_cast<std::uint32_t>(offsetof(P, y) - snakehead::object_offset_of<P>), 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t P_by_name_[] = {0, 1};
+inline constexpr snakehead::MemberRef P_fields_[] = {{0, 0}, {0, 1}};
+inline constexpr snakehead::MemberRef P_vars_[] = {{0, 0}, {0, 1}};
+inline constexpr snakehead::TypeTable P_table_{reflect_pool_, P_members_, P_by_name_, 2, nullptr,
+                                               nullptr, P_fields_, 2, P_vars_, 2, 5};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 inline snakehead::Any snk_u_Zudyncls_MZd_z{};
 inline snakehead::Any n{};

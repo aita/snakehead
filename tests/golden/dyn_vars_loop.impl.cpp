@@ -5,6 +5,8 @@
 // does not read like the Python.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -73,8 +75,9 @@ const snakehead::GcType N::gc_type{sizeof(N), &snakehead::trace_object<N>, nullp
                                    &N::descriptor};
 const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
                                           snakehead::type_id("__main__", "N"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<N>};
+                                          snakehead::Kind::Class,
+                                          snakehead::DescFlags::closed | snakehead::DescFlags::complete,
+                                          snakehead::object_offset_of<N>, 0, nullptr, &N_table_};
 
 // L15: def __init__(self):
 SNK_SMALL void M::init_()
@@ -100,8 +103,9 @@ const snakehead::GcType M::gc_type{sizeof(M), &snakehead::trace_object<M>, nullp
                                    &M::descriptor};
 const snakehead::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
                                           snakehead::type_id("__main__", "M"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<M>};
+                                          snakehead::Kind::Class,
+                                          snakehead::DescFlags::closed | snakehead::DescFlags::complete,
+                                          snakehead::object_offset_of<M>, 0, nullptr, &M_table_};
 
 // L21: def __init__(self):
 SNK_SMALL void K::init_()
@@ -196,8 +200,10 @@ const snakehead::GcType K::gc_type{sizeof(K), &snakehead::trace_object<K>, M::gc
                                    false, 0, &K::descriptor};
 const snakehead::Descriptor K::descriptor{"K", &M::descriptor, &K::gc_type, "__main__",
                                           snakehead::type_id("__main__", "K"),
-                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<K>,
-                                          1, snakehead::ancestors<M>};
+                                          snakehead::Kind::Class,
+                                          snakehead::DescFlags::closed | snakehead::DescFlags::complete,
+                                          snakehead::object_offset_of<K>, 1,
+                                          snakehead::ancestors<M>, &K_table_};
 
 // (the __init__ @dataclass generates)
 void P::init_(snakehead::Int x, snakehead::str y)
@@ -216,8 +222,9 @@ const snakehead::GcType P::gc_type{sizeof(P), &snakehead::trace_object<P>, nullp
                                    &P::descriptor};
 const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::type_id("__main__", "P"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<P>};
+                                          snakehead::Kind::Class,
+                                          snakehead::DescFlags::closed | snakehead::DescFlags::complete,
+                                          snakehead::object_offset_of<P>, 0, nullptr, &P_table_};
 
 // L35: def pairs(o):
 snakehead::Any pairs(snakehead::Any o)

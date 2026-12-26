@@ -369,6 +369,7 @@ let dyn_operation ?(site = fun _ -> None) ~line (spec : string) (xs : C.expr lis
   | "unpack", n, _ when n <> "" && String.for_all (function '0' .. '9' -> true | _ -> false) n -> (f "unpacked" (xs @ [ C.Id n ]), TAny)
   | "builtin", "unbound", [] -> (f "unbound" [], TAny)
   | "builtin", "index_of", [ _ ] -> (f "index_value" xs, TInt)
+  | "builtin", "in_left", [ _ ] -> (f "str_to_find" xs, TStr)
   | "builtin", "min", [ _; _ ] -> (f "lesser" xs, TAny)
   | "builtin", "max", [ _; _ ] -> (f "greater" xs, TAny)
   | _ -> by_eval ()
@@ -896,12 +897,14 @@ let box_value (x : expr) ((c : C.expr), k) =
       | FuncRef f | Closure f -> Some (Semantic.Given.func_lents f)
       | BoundMethod (_, m) -> Some (Semantic.Given.meth_lents m)
       | _ -> None in
+    (* (a decorated function by its own name: Syntax.Decorate) *)
+    let written modname name line shown = Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files modname) name line) ~default:shown in
     let name, params = match x.e with
-      | FuncRef f -> ((if f.fmod = built_ins_module then "<built-in>" else "") ^ Semantic.Names.shown (func_shown f), Some f.fsig.params)
+      | FuncRef f -> (written f.fmod f.name f.floc_.line @@ (if f.fmod = built_ins_module then "<built-in>" else "") ^ Semantic.Names.shown (func_shown f), Some f.fsig.params)
       | Closure f ->
         let own = if f.name = "lambda" then "<lambda>" else f.name in
         ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
-      | BoundMethod (_, m) -> (m.mcls.cname ^ "." ^ m.mname, Some m.msig.params)
+      | BoundMethod (_, m) -> (written m.mcls.cmod m.mname m.mloc.line @@ m.mcls.cname ^ "." ^ m.mname, Some m.msig.params)
       | _ -> ("function", None) in
     let default_of (p : param) = match p.pdefault with
       | None | Some { e = Local { vglobal = None; _ }; _ } -> None

@@ -196,6 +196,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - On the C++ path, a frozen dataclass or NamedTuple of a typed module whose fields are all values (ints, floats, bools)
   is held by value: each time it goes into an `Any` of dynamic code it is an object of its own, so `is` and `id()`
   tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
+- `vars(x)` in dynamic code lists the attributes in the order they were first set, as CPython does. Where the paths
+  of `__init__` set them in different orders (`if k: self.b = 1; self.a = 2`, and the other way round in the `else`),
+  or a class below one that gives only some objects an attribute sets its own after it, it is a `TypeError` that says so.
+- `s |= t`, `s.update(t)` and `d.update(e)` of a set or a dict of dynamic code that threads share add one element at a time,
+  as the elements may be of any type, whose `__eq__` may run: another thread may see a part of them there, where CPython
+  adds numbers and strings all at once. (A list's operations are one step for the others.)
+- An OrderedDict changed while dynamic code iterates over it raises a dict's `RuntimeError` ("dictionary changed size
+  during iteration"), and `move_to_end()` during the iteration raises none.
 - A bool that dynamic code gives to typed code as an `int` (an argument, a field, an item of a `list[int]`) arrives
   as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
 - `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises

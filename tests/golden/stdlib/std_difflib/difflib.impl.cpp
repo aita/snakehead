@@ -13627,7 +13627,7 @@ snakehead::Any _marker_runs(snakehead::Any markers)
         //            while i < len(markers) and markers[i] == mark:
         //                i += 1
         //            runs.append((mark, (begin, i)))
-        snakehead::str tmp_3 = snakehead::dyn::to_str(mark);
+        snakehead::str tmp_3 = snakehead::dyn::str_to_find(mark);
         snakehead::shadow::root<6>(snk_roots_, tmp_3);
         SNK_CHECK(1392);
         if (snakehead::text_has("+-^", tmp_3)) {

@@ -1106,9 +1106,8 @@ bool getitem(const Any& a, const Any& key, Any& out)
 bool contains(const Any& a, const Any& x, bool& out)
 {
     if (a.kind() == Kind::Str) {
-        if (x.kind() != Kind::Str)
-            return type_error(std::string("'in <string>' requires string as left operand, not ") + type_name(x)), true;
-        out = str_of(a).contains(str_of(x));
+        const str part = str_to_find(x);
+        out = !raised() && str_of(a).contains(part);
         return true;
     }
     if (is_bytes_like(a)) {
@@ -1234,6 +1233,32 @@ void attribute_error(const Any& a, std::string_view name)
         return type_error("'" + std::string(name) + "' of a " + quoted(a) + " is not supported in dynamic code yet");
     return raise_built(FaultKind::AttributeError, [&] {
         return quoted(a) + " object has no attribute '" + std::string(name) + "'";
+    });
+}
+
+bool vars_unordered(std::string_view names, std::string_view name, bool gives)
+{
+    if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
+        name = name.substr(dot + 1);
+    for (std::size_t at = 0; at < names.size();) {
+        const std::size_t end = names.find(' ', at);
+        const std::string_view one = names.substr(at, end - at);
+        if (one == name || (gives && one.starts_with('+') && one.substr(1) == name))
+            return true;
+        at = end + 1;
+    }
+    return false;
+}
+
+// v.name = x of a value that takes no new attribute: CPython's text for one of a built-in type
+void attribute_store_error(const Any& a, std::string_view name)
+{
+    const std::string_view type = type_name(a);
+    const bool builtin = a.is_none() || type == "bool" || std::any_of(std::begin(type_names), std::end(type_names), [&](const auto& t) { return type == t.type; });
+    if (!builtin || builtin_attribute(a, name))
+        return attribute_error(a, name);
+    return raise_built(FaultKind::AttributeError, [&] {
+        return quoted(a) + " object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes";
     });
 }
 
@@ -2701,10 +2726,10 @@ list<Any> dict_list(const Any& d, int what)
             out.append(tuple_any(list<Any>{k, v}));
     };
     if (is_adict(d))
-        for (auto [k, v] : adict_of(d).items())
+        for (auto [k, v] : adict_of(d).stable().items())
             add(k.a, v);
     else
-        for (auto [k, v] : sdict_of(d).items())
+        for (auto [k, v] : sdict_of(d).stable().items())
             add(of_str(k), v);
     return out.size() == Int(0) && was_adict && meets_successor(d) ? dict_list(d, what) : out;
 }
@@ -4076,56 +4101,37 @@ Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
     return tuple_any(items);
 }
 
-// a stable merge sort by < (CPython's order), from runs of one up, of l in place
 // key(x) for sorted(), min(), max(), list.sort(): x itself without a key
 Any key_of(const Any& key, const Any& x) { return key.is_none() ? x : call_value(key, "", &x, 1); }
 
+// l sorted in place by <: CPython's sort (listsort.hpp), so its comparisons in its order, and its result where < is no
+// total order (a nan)
 void sort_list(list<Any> l, bool reverse, const Any& key = Any())
 {
-    list<Any> a, b, ka, kb;   // the values and their keys, in step
-    for (const Any& x : l) {
-        a.append(x);
-        b.append(x);
-    }
-    for (const Any& x : b) {   // (a copy: a key function may change the list)
-        const Any k = key_of(key, x);
-        if (raised())
-            return;
-        ka.append(k);
-        kb.append(k);
-    }
-    const std::int64_t m = a.size().value();
-    if (reverse) {   // CPython reverses, sorts stably, and reverses back
-        for (std::int64_t i = 0; i < m / 2; i++) {
-            const Any t = a[Int(i)], kt = ka[Int(i)];
-            a.set(Int(i), a[Int(m - 1 - i)]);
-            a.set(Int(m - 1 - i), t);
-            ka.set(Int(i), ka[Int(m - 1 - i)]);
-            ka.set(Int(m - 1 - i), kt);
+    const list<Any> items = l.copy();   // (a key function may change the list)
+    list<Any> keys = items;
+    if (!key.is_none()) {
+        keys = list<Any>();
+        for (const Any& x : items) {
+            const Any k = key_of(key, x);
+            if (raised())
+                return;
+            keys.append(k);
         }
     }
-    for (std::int64_t width = 1; width < m; width *= 2) {
-        for (std::int64_t lo = 0; lo < m; lo += 2 * width) {
-            const std::int64_t mid = std::min(lo + width, m), hi = std::min(lo + 2 * width, m);
-            std::int64_t i = lo, j = mid, k = lo;
-            while (i < mid || j < hi) {
-                bool take_right = i >= mid;
-                if (i < mid && j < hi)   // right before left only when strictly less
-                    take_right = order(Op::Lt, ka[Int(j)], ka[Int(i)]);
-                if (raised())
-                    return;
-                const std::int64_t from = take_right ? j++ : i++;
-                b.set(Int(k), a[Int(from)]);
-                kb.set(Int(k++), ka[Int(from)]);
-            }
-        }
-        std::swap(a, b);
-        std::swap(ka, kb);
-    }
+    const std::int64_t m = items.size().value();
+    std::vector<std::int64_t> places(static_cast<std::size_t>(m));   // (CPython reverses, sorts, and reverses back)
+    for (std::int64_t i = 0; i < m; i++)
+        places[static_cast<std::size_t>(i)] = reverse ? m - 1 - i : i;
+    detail::listsort(places.data(), static_cast<std::ptrdiff_t>(m), [&](std::int64_t x, std::int64_t y) {
+        return !raised() && order(Op::Lt, keys[Int(x)], keys[Int(y)]);
+    });
+    if (raised())
+        return;
     if (l.size().value() != m)
         return raise_kind(FaultKind::ValueError, "list modified during sort");
     for (std::int64_t i = 0; i < m; i++)
-        l.set(Int(i), reverse ? a[Int(m - 1 - i)] : a[Int(i)]);
+        l.set(Int(i), items[Int(places[static_cast<std::size_t>(reverse ? m - 1 - i : i)])]);
 }
 
 // list.sort, as CPython's: the list is empty while its keys are computed and compared, and gets its
@@ -4133,7 +4139,7 @@ void sort_list(list<Any> l, bool reverse, const Any& key = Any())
 void sort_in_place(const list<Any>& l, bool reverse, const Any& key)
 {
     const list<Any> items = l.set_aside(), sorted_l = items.copy();
-    if (raised())   // (a list that typed code holds a copy of)
+    if (raised() || items.size() == 0)   // (a list that typed code holds a copy of; one empty because another thread sorts it)
         return;
     sort_list(sorted_l, reverse, key);
     const bool done = !raised(), modified = l.put_back(done ? sorted_l : items);
@@ -4492,15 +4498,8 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
             return raise_kind(FaultKind::IndexError, "pop from empty list"), Any();
         if (n == 0)
             return l.pop();
-        const std::int64_t i = need_int(args[0]), size = l.size().value();
-        if (raised())
-            return Any();
-        const std::int64_t at = i < 0 ? i + size : i;
-        if (at < 0 || at >= size)
-            return raise_kind(FaultKind::IndexError, "pop index out of range"), Any();
-        const Any v = l[Int(at)];
-        l.erase(Int(at));
-        return v;
+        const std::int64_t i = need_int(args[0]);
+        return raised() ? Any() : l.pop(Int(i));
     }
     if (name == "insert" && n == 2) {
         const std::int64_t at = need_int(args[0]);
@@ -4515,12 +4514,7 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
     if (name == "copy" && n == 0)
         return list_any(values_of(self));
     if (name == "reverse" && n == 0) {
-        const std::int64_t m = l.size().value();
-        for (std::int64_t i = 0; i < m / 2; i++) {
-            const Any t = l[Int(i)];
-            l.set(Int(i), l[Int(m - 1 - i)]);
-            l.set(Int(m - 1 - i), t);
-        }
+        l.reverse();
         return Any();
     }
     if (name == "sort") {
@@ -4533,25 +4527,32 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
         return index_of_value(self, args, n);
     if (name == "count" || name == "remove") {
         std::int64_t count = 0;
-        for (std::int64_t i = 0; i < l.size().value(); i++)
-            if (const bool found = item_equal(l[Int(i)], args[0]); raised()) {
+        const bool shared = detail::shared_for_read(l.object());   // (all of it at one moment, T7)
+        const list<Any> walked = shared ? l.copy() : l;
+        for (std::int64_t i = 0; i < walked.size().value(); i++) {
+            const Any x = walked[Int(i)];
+            if (const bool found = item_equal(x, args[0]); raised()) {
                 return Any();
             } else if (found) {
-                if (name == "remove") {
-                    if (i < l.size().value())   // (an __eq__ may have shortened it)
-                        l.erase(Int(i));
+                if (name == "remove") {   // (an __eq__ may have shortened it)
+                    if (shared)
+                        (void)l.erase_same(i, x);
+                    else
+                        l.erase_at(i);
                     return Any();
                 }
                 count++;
             }
+        }
         if (name == "count")
             return Any::of_int(count);
         return raise_kind(FaultKind::ValueError, "list.remove(x): x not in list"), Any();
     }
     if (name == "extend" && n == 1) {
         if (is_seq(args[0]) || args[0].kind() == Kind::Str || is_set(args[0]) || is_dict(args[0]) || view_kind(args[0]) >= 0) {
-            for (const Any& x : values_of(args[0]))   // (itself, as it is now)
-                l.append(x);
+            const list<Any> more = values_of(args[0]);   // (itself, as it is now)
+            if (!raised())
+                l.extend(more);
             return Any();
         }
         const Any it = make_iter(args[0]);   // any iterable: each value appended as it comes
@@ -5160,8 +5161,7 @@ Any arithmetic(Op o, const Any& a, const Any& b, bool in)
         list<Any> l = values_of(a);
         if (raised())
             return Any();
-        for (const Any& v : list_of(b))
-            l.append(v);
+        l.extend(list_of(b));
         return la ? list_any(l) : tuple_any(l);
     }
     if (o == Op::Add && (la || ta))
@@ -5211,12 +5211,10 @@ Any inplace(Op o, const Any& a, const Any& b)
     if (raised() || bytes_inplace(o, a, with))
         return a;
     if (is_list(a) && o == Op::Mul && (is_intlike(b) || has_method(b, "__index__"))) {
-        list<Any> l = list_of(a);
-        const Any times = arithmetic(o, a, b, true);
-        if (raised())
-            return Any();
-        const list<Any> r = list_of(times);
-        l.set_slice(nullptr, nullptr, Int(1), r);
+        const Any k = indexed(b);
+        const std::int64_t times = raised() ? 0 : index_sized(k, false);
+        if (!raised())
+            list_of(a) *= Int(times);
         return a;
     }
     if (is_set(a) && !is_frozenset(a) && is_set(b) && (o == Op::Or || o == Op::And || o == Op::Sub || o == Op::Xor)) {
@@ -5378,7 +5376,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         if (!has_table(x[0]))
             return not_yet(std::string("setattr() of a '") + type_name(x[0]) + "'"), Any();
-        return attribute_error(x[0], str_of(x[1]).view()), Any();
+        return attribute_store_error(x[0], str_of(x[1]).view()), Any();
     }
     if (is("callable"))
         return Any::of_bool(callable(x[0]));
@@ -5493,6 +5491,21 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (!has_table(x[0]) || x[0].type() == &PlainObject::descriptor)
             return type_error("vars() argument must have __dict__ attribute"), Any();
         const Any out = box_adict(ADict());
+        // (npos 2: the classes whose attributes' order is not known (Dynamic.unordered), each " " after it)
+        const Any* const extra = extras_of(x[0]);
+        const bool more = extra != nullptr && !extra->is_none();
+        const std::string_view names = npos == 2 ? str_of(x[1]).view() : std::string_view();
+        bool known = !more || (x[0].type()->flags & DescFlags::complete) != 0;   // (else one set while __init__ ran, before others)
+        for (const Descriptor* d = x[0].type(); d != nullptr; d = d->base)
+            if (vars_unordered(names, d->name, more && d != x[0].type()))
+                known = false;
+        if (!known)
+            return type_error(std::string("vars() of a '") + type_name(x[0]) + "', whose attributes are not all set in one order, is not supported in dynamic code yet"), Any();
+        if (dict<str, Any> in_order; reflect::vars_status(x[0].object(), &in_order) == reflect::Status::ok) {
+            for (auto [k, v] : in_order.items())
+                dict_set(out, of_str(k), v);
+            return out;
+        }
         std::vector<const ClassTable*> chain;
         for (const Descriptor* d = x[0].type(); d != nullptr; d = d->base)
             if (const ClassTable* t = table_of(d))
@@ -5568,7 +5581,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         FloatSum floats;   // while acc is a float: its value
         if (acc.kind() == Kind::Float)
             floats.high = acc.float_value();
-        const Any it = make_iter(x[0]);
+        // (a list that another thread may change, as it is at one moment: T7)
+        const Any it = is_list(x[0]) && !is_field_list(x[0]) ? make_iter(list_any(list_of(x[0]).stable())) : make_iter(x[0]);
         if (raised())
             return Any();
         for (Any v; !raised() && next_of(it, v);) {
@@ -7012,7 +7026,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         if (object_setattr(x[0], name, x[1]))
             return Any();
         if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_func(x[0]))
-            return attribute_error(x[0], name), Any();
+            return attribute_store_error(x[0], name), Any();
         return not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'"), Any();
     case Op::Call: {
         if (!spreads(name))
@@ -7292,6 +7306,13 @@ void unbound_error(const char* name, bool free)
         return free_var_unbound(name, false);
     const std::string message = "cannot access local variable '" + std::string(name) + "' where it is not associated with a value";
     raise_text<UnboundLocalError>(message.data(), message.size());
+}
+
+str str_to_find(const Any& a)
+{
+    if (a.kind() != Kind::Str && !is_str(a)) [[unlikely]]
+        return type_error(std::string("'in <string>' requires string as left operand, not ") + type_name(a)), str();
+    return to_str(a);
 }
 
 Int index_value(Any a)

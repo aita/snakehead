@@ -1,0 +1,31 @@
+snakehead-sourcemap 1
+file dynamic_text_in_order.cppm dynamic_text_in_order.py
+file dynamic_text_in_order.impl.cpp dynamic_text_in_order.py
+20 6 def boom(): raise KeyError('boom')
+f 21 28 6 boom
+31 7 def g(m):
+40 8 for k in range(4):
+46 9 try:
+49 10 if k == 0: print(f'{m} {boom()}')
+71 11 elif k == 1: print(f'{m!r}{m!s}{boom()}')
+99 12 elif k == 2: print(f'{[m]} {boom()}')
+124 13 else: print(str(m) + str(boom()))
+l 47 143
+146 15 print(k, type(e).__name__)
+l 144 148
+149 9 try:
+f 32 152 7 g
+155 19 def f(x, s="a red ball"):
+164 20 print(x in "a red ball", x not in s, x in str(s))
+f 156 182 19 f
+185 5 n = 10 ** 5000
+195 16 g(n); g(1.5)
+201 21 f("red")
+204 22 f("")
+207 23 try: f(3)
+l 208 213
+217 24 except TypeError as e: print(e)
+l 214 226
+227 23 try: f(3)
+f 186 228 1 <module>
+231 5 n = 10 ** 5000

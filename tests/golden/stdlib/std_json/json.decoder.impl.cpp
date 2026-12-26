@@ -1701,7 +1701,7 @@ snakehead::Any _number(snakehead::Any s, snakehead::Any idx)
         snakehead::Any tmp_25 = snakehead::dyn::getitem(s, pos);
         snakehead::shadow::root<19>(snk_roots_, tmp_25);
         SNK_CHECK(235);
-        snakehead::str tmp_26 = snakehead::dyn::to_str(tmp_25);
+        snakehead::str tmp_26 = snakehead::dyn::str_to_find(tmp_25);
         snakehead::shadow::root<20>(snk_roots_, tmp_26);
         SNK_CHECK(235);
         if (snakehead::text_has("eE", tmp_26)) {
@@ -1715,7 +1715,7 @@ snakehead::Any _number(snakehead::Any s, snakehead::Any idx)
             if (tmp_27) {
                 snakehead::Any tmp_28 = snakehead::dyn::getitem(s, at);
                 SNK_CHECK(237);
-                snakehead::str tmp_29 = snakehead::dyn::to_str(tmp_28);
+                snakehead::str tmp_29 = snakehead::dyn::str_to_find(tmp_28);
                 snakehead::shadow::root<21>(snk_roots_, tmp_29);
                 SNK_CHECK(237);
                 if (snakehead::text_has("+-", tmp_29)) {

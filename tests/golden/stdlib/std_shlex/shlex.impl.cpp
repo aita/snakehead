@@ -914,7 +914,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                     //               break   # emit current token
                     //           else:
                     //               continue
-                    snakehead::str tmp_9 = snakehead::dyn::to_str(nextchar);
+                    snakehead::str tmp_9 = snakehead::dyn::str_to_find(nextchar);
                     snakehead::shadow::root<5>(snk_roots_, tmp_9);
                     SNK_CHECK(196);
                     if (whitespace.contains(tmp_9)) {
@@ -972,7 +972,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                         //               break   # emit current token
                         //           else:
                         //               continue
-                        snakehead::str tmp_13 = snakehead::dyn::to_str(nextchar);
+                        snakehead::str tmp_13 = snakehead::dyn::str_to_find(nextchar);
                         snakehead::shadow::root<6>(snk_roots_, tmp_13);
                         SNK_CHECK(203);
                         if (commenters.contains(tmp_13)) {
@@ -1008,7 +1008,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                             SNK_CHECK(206);
                             bool and_3 = tmp_14;
                             if (and_3) {
-                                snakehead::str tmp_15 = snakehead::dyn::to_str(nextchar);
+                                snakehead::str tmp_15 = snakehead::dyn::str_to_find(nextchar);
                                 SNK_CHECK(206);
                                 and_3 = escape.contains(tmp_15);
                             }
@@ -1036,7 +1036,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                 //               break   # emit current token
                                 //           else:
                                 //               continue
-                                snakehead::str tmp_16 = snakehead::dyn::to_str(nextchar);
+                                snakehead::str tmp_16 = snakehead::dyn::str_to_find(nextchar);
                                 snakehead::shadow::root<7>(snk_roots_, tmp_16);
                                 SNK_CHECK(209);
                                 if (wordchars.contains(tmp_16)) {
@@ -1084,7 +1084,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                         //               break   # emit current token
                                         //           else:
                                         //               continue
-                                        snakehead::str tmp_18 = snakehead::dyn::to_str(nextchar);
+                                        snakehead::str tmp_18 = snakehead::dyn::str_to_find(nextchar);
                                         snakehead::shadow::root<8>(snk_roots_, tmp_18);
                                         SNK_CHECK(215);
                                         if (quotes.contains(tmp_18)) {
@@ -1228,7 +1228,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                 //                   break   # emit current token
                 //               else:
                 //                   continue
-                snakehead::str tmp_23 = snakehead::dyn::to_str(state_);
+                snakehead::str tmp_23 = snakehead::dyn::str_to_find(state_);
                 snakehead::shadow::root<9>(snk_roots_, tmp_23);
                 SNK_CHECK(228);
                 if (quotes.contains(tmp_23)) {
@@ -1299,12 +1299,12 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                         SNK_CHECK(242);
                         bool and_5 = tmp_27;
                         if (and_5) {
-                            snakehead::str tmp_28 = snakehead::dyn::to_str(nextchar);
+                            snakehead::str tmp_28 = snakehead::dyn::str_to_find(nextchar);
                             SNK_CHECK(242);
                             and_5 = escape.contains(tmp_28);
                         }
                         if (and_5) {
-                            snakehead::str tmp_29 = snakehead::dyn::to_str(state_);
+                            snakehead::str tmp_29 = snakehead::dyn::str_to_find(state_);
                             SNK_CHECK(242);
                             and_5 =
                                     escapedquotes.contains(tmp_29);
@@ -1387,7 +1387,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                     //                   break   # emit current token
                     //               else:
                     //                   continue
-                    snakehead::str tmp_30 = snakehead::dyn::to_str(state_);
+                    snakehead::str tmp_30 = snakehead::dyn::str_to_find(state_);
                     snakehead::shadow::root<12>(snk_roots_, tmp_30);
                     SNK_CHECK(248);
                     if (escape.contains(tmp_30)) {
@@ -1410,7 +1410,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                         // L256: if (escapedstate in self.quotes and
                         //               nextchar != self.state and nextchar != escapedstate):
                         //           self.token += self.state
-                        snakehead::str tmp_32 = snakehead::dyn::to_str(escapedstate);
+                        snakehead::str tmp_32 = snakehead::dyn::str_to_find(escapedstate);
                         snakehead::shadow::root<13>(snk_roots_, tmp_32);
                         SNK_CHECK(256);
                         if (quotes.contains(tmp_32)) {
@@ -1608,7 +1608,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                 //               break   # emit current token
                                 //           else:
                                 //               continue
-                                snakehead::str tmp_38 = snakehead::dyn::to_str(nextchar);
+                                snakehead::str tmp_38 = snakehead::dyn::str_to_find(nextchar);
                                 snakehead::shadow::root<16>(snk_roots_, tmp_38);
                                 SNK_CHECK(265);
                                 if (whitespace.contains(tmp_38)) {
@@ -1681,7 +1681,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                     //               break   # emit current token
                                     //           else:
                                     //               continue
-                                    snakehead::str tmp_42 = snakehead::dyn::to_str(nextchar);
+                                    snakehead::str tmp_42 = snakehead::dyn::str_to_find(nextchar);
                                     snakehead::shadow::root<17>(snk_roots_, tmp_42);
                                     SNK_CHECK(273);
                                     if (commenters.contains(tmp_42)) {
@@ -1783,7 +1783,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                             } else {
                                                 // L286: if nextchar not in self.whitespace:
                                                 //           self._pushback_chars.append(nextchar)
-                                                snakehead::str tmp_49 = snakehead::dyn::to_str(nextchar);
+                                                snakehead::str tmp_49 = snakehead::dyn::str_to_find(nextchar);
                                                 snakehead::shadow::root<19>(snk_roots_, tmp_49);
                                                 SNK_CHECK(286);
                                                 if (!whitespace.contains(tmp_49)) {
@@ -1829,7 +1829,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                             SNK_CHECK(290);
                                             bool and_8 = tmp_51;
                                             if (and_8) {
-                                                snakehead::str tmp_52 = snakehead::dyn::to_str(nextchar);
+                                                snakehead::str tmp_52 = snakehead::dyn::str_to_find(nextchar);
                                                 SNK_CHECK(290);
                                                 and_8 = quotes.contains(tmp_52);
                                             }
@@ -1860,7 +1860,7 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                                 SNK_CHECK(292);
                                                 bool and_9 = tmp_53;
                                                 if (and_9) {
-                                                    snakehead::str tmp_54 = snakehead::dyn::to_str(nextchar);
+                                                    snakehead::str tmp_54 = snakehead::dyn::str_to_find(nextchar);
                                                     SNK_CHECK(292);
                                                     and_9 = escape.contains(tmp_54);
                                                 }
@@ -1886,13 +1886,13 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
                                                     //               break   # emit current token
                                                     //           else:
                                                     //               continue
-                                                    snakehead::str tmp_55 = snakehead::dyn::to_str(nextchar);
+                                                    snakehead::str tmp_55 = snakehead::dyn::str_to_find(nextchar);
                                                     snakehead::shadow::root<20>(snk_roots_, tmp_55);
                                                     SNK_CHECK(295);
                                                     bool or_6 = wordchars.contains(tmp_55);
                                                     snakehead::shadow::root<20>(snk_roots_, tmp_55);
                                                     if (!or_6) {
-                                                        snakehead::str tmp_56 = snakehead::dyn::to_str(nextchar);
+                                                        snakehead::str tmp_56 = snakehead::dyn::str_to_find(nextchar);
                                                         SNK_CHECK(295);
                                                         or_6 = quotes.contains(tmp_56);
                                                     }

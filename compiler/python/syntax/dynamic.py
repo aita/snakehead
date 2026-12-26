@@ -343,6 +343,66 @@ def assigned_fields(surely: bool, ss: list[Stmt]) -> list[str]:
     return out
 
 
+def after(orders: list[list[str]], more: list[list[str]]) -> list[list[str]]:
+    """Each of `orders` with each of `more` after it, a name where it first comes."""
+    out: list[list[str]] = []
+    for a in orders:
+        for b in more:
+            order = list(a)
+            for x in b:
+                if x not in order:
+                    order.append(x)
+            if order not in out:
+                out.append(order)
+    return out
+
+
+def field_orders(ss: list[Stmt]) -> list[list[str]]:
+    """The orders in which the paths through a block may first assign the fields of self."""
+    no_field: list[str] = []
+    out = [no_field]
+    for s in ss:
+        if len(out) > 16:
+            break
+        here = [no_field]
+        match s.s:
+            case Assign(ts, _):
+                here = [[x for t in ts for x in self_targets(t)]]
+            case If(_, a, b):
+                here = field_orders(a) + field_orders(b)
+            case With(items, a):
+                held = [x for i in items if i.target is not None for x in self_targets(i.target)]
+                here = after([held], field_orders(a))
+            case For(t, _, a, b):
+                here = after([no_field] + after([self_targets(t)], field_orders(a)), field_orders(b))
+            case While(_, a, b):
+                here = after([no_field] + field_orders(a), field_orders(b))
+            case Try(a, hs, b, c):
+                body = field_orders(a)
+                here = after(body, field_orders(b)) + [no_field]
+                for h in hs:  # (a handler runs after any part of the body)
+                    handler = field_orders(h.body)
+                    here = here + handler + after(body, handler)
+                here = after(here, field_orders(c))
+            case Match(_, cases):
+                for k in cases:
+                    here = here + field_orders(k.body)
+            case _:
+                pass
+        out = after(out, here)
+    return out
+
+
+def in_order(s: Stmt, sure: list[str]) -> list[str]:
+    """`sure`, which every path through s assigns, in the order they all do; as it is where they differ."""
+    found: list[list[str]] = []
+    for order in field_orders([s]):
+        mine = [x for x in order if x in sure]
+        if len(mine) == len(sure) and mine not in found:
+            found.append(mine)
+    return found[0] if len(found) == 1 else sure
+
+
 class Lacked:
     """`self.x = v` as `setattr(self, "x", v)`, for the fields an object may not have."""
 
@@ -387,7 +447,7 @@ def fields(may_lack: bool, annotated: list[str], ss: list[Stmt]) -> list[Stmt]:
         if len(some) > 0 and may_lack:
             later = assigned_fields(True, ss[i + 1 :])
         lacked = [x for x in some if may_lack and x not in later]
-        for x in sure + [y for y in some if y not in lacked]:
+        for x in in_order(s, sure) + [y for y in some if y not in lacked]:
             seen[x] = True
             field = Expr(Attribute(name_expr("self", s.loc), x), s.loc)
             out.append(Stmt(AnnAssign(field, any_type(s.loc), none(s.loc), False), s.loc))

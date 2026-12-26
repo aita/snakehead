@@ -1,0 +1,75 @@
+snakehead-sourcemap 1
+file dynamic_vars_order.cppm dynamic_vars_order.py
+29 3 class Base:
+60 7 class D(Base):
+95 11 class Root:
+126 13 class Mid(Root):
+155 18 class Lazy:
+186 26 class N:
+222 39 class D2(N):
+251 45 class E(Exception):
+g 313
+314 45 class E(Exception):
+g 325
+326 45 class E(Exception):
+g 336
+337 45 class E(Exception):
+g 347
+348 45 class E(Exception):
+g 358
+359 45 class E(Exception):
+g 376
+377 45 class E(Exception):
+g 389
+390 45 class E(Exception):
+file dynamic_vars_order.impl.cpp dynamic_vars_order.py
+22 4 def __init__(self, k):
+27 5 self.a = 1
+31 6 if k: self.b = 2
+f 23 37 4 __init__
+55 8 def __init__(self, k):
+63 9 super().__init__(k)
+70 10 self.c = 3
+f 56 71 8 __init__
+88 12 def __init__(self): self.tag = 'r'
+109 14 def __init__(self):
+114 15 self.mid = 1
+115 16 super().__init__()
+116 17 self.z = 3
+f 110 117 14 __init__
+136 20 def __init__(self, k):
+141 21 self.q = 1
+145 22 if k: self.x = 7
+f 137 151 20 __init__
+169 27 def __init__(self, k):
+174 28 self.z = 0
+175 29 if k > 1:
+178 30 self.y = 1
+179 31 self.b = 2
+180 32 elif k:
+181 33 self.y = 5
+182 34 self.b = 3
+184 36 self.y = self.b = None
+187 37 self.a = 4
+f 170 188 27 __init__
+208 40 def __init__(self, k):
+213 41 self.first = 1
+214 42 super().__init__(k)
+216 43 self.last = 2
+f 209 217 40 __init__
+236 46 def __init__(self, code):
+244 47 super().__init__(code)
+247 48 self.code = code
+248 49 self.extra = 1
+f 237 249 46 __init__
+267 23 def show(o):
+274 24 print([k for k, v in vars(o).items()])
+f 268 324 23 show
+327 0 
+338 19 x = 5
+341 25 for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)
+397 38 for k in range(3): show(N(k))
+417 44 d = D2(1); d.more = 5; show(d)
+430 50 show(E(1))
+f 328 441 1 <module>
+444 0 

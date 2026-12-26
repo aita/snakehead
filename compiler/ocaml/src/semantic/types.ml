@@ -1232,7 +1232,13 @@ let rec hinted_number (e : expr) = hinted_value e || match e.e with
   | Neg x -> hinted_number x
   | Arith (_, a, b) -> hinted_number a && hinted_number b
   | _ -> false
+(* `a = b = (1, x)`: the held tuple, the Any that every target of an Any takes (CPython has one
+   tuple there: `a is b`), and how many took it *)
+let one_box : (var * var * int ref) option ref = ref None
 let to_any loc (e : expr) =
+  match (e.e, !one_box) with
+  | Local v, Some (held, box, taken) when v == held -> incr taken; { e with e = Local box; ty = TAny }
+  | _ ->
   if mixed_now () then begin
     if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
     match (e.e, e.ty) with

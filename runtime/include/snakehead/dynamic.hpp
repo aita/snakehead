@@ -1412,6 +1412,7 @@ SNAKEHEAD_INLINE Any free(Any a, const char* name)
 
 // a bound of range(), a start of enumerate(): the int a is, or its __index__'s
 Int index_value(Any a);
+str str_to_find(const Any& a);   // x of `x in s`, s a str
 
 // a name of the program's, its hash with it (made when the program is compiled)
 constexpr std::uint32_t name_hash(std::string_view s)
@@ -1629,6 +1630,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void binary_error(Op op, const Any& a, const Any
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void compare_error(Op op, const Any& a, const Any& b);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void unary_error(Op op, const Any& a);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void attribute_error(const Any& a, std::string_view name);
+// Whether Dynamic.unordered's names have the class `name` ("C "), or with `gives` "+C "
+bool vars_unordered(std::string_view names, std::string_view name, bool gives);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void attribute_store_error(const Any& a, std::string_view name);
 // CPython's AttributeError for setting a read-only property: "property 'n' of 'C' object has no setter"
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_setter(const Any& a, std::string_view name);
 // A class table's set for a property (listed with the class attributes): it is never called; a

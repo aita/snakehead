@@ -1,0 +1,82 @@
+snakehead-sourcemap 1
+file dynamic_decorated_names.cppm dynamic_decorated_names.py
+21 37 class C:
+37 6 def inner(*args):
+59 15 @told
+83 26 def inner(*args):
+105 33 @names
+115 41 def b(): return 1
+g 143
+144 41 def b(): return 1
+file dynamic_decorated_names.impl.cpp dynamic_decorated_names.py
+21 39 def s(): return 1
+f 22 27 39 s
+41 6 def inner(*args):
+55 7 print("call", fn.__name__)
+63 8 return fn(*args)
+f 42 81 6 inner
+89 5 def told(fn):
+94 6 def inner(*args):
+100 9 return inner
+g 102
+103 9 return inner
+f 90 109 5 told
+116 10 @told
+123 12 return w * h
+f 117 128 10 area
+134 15 @told
+136 16 def nested(x): return x
+142 14 def outer():
+148 15 @told
+g 156
+157 15 @told
+161 17 return nested(3), nested.__name__
+f 143 170 14 outer
+173 19 def plain(fn): return fn
+183 20 @plain
+185 21 def same(x): return x
+192 26 def inner(*args):
+207 27 return fn.__qualname__, fn.__name__, repr(fn).split(" at ")[0]
+f 193 227 26 inner
+235 25 def names(fn):
+240 26 def inner(*args):
+246 28 return inner
+g 248
+249 28 return inner
+f 236 255 25 names
+262 29 @names
+269 30 def size(w, h): return w * h
+f 263 274 29 size
+280 33 @names
+282 34 def nested(x): return x
+288 32 def around():
+293 33 @names
+g 301
+302 33 @names
+306 35 return nested(3)
+f 289 312 32 around
+314 41 def b(): return 1
+f 315 320 41 b
+325 40 def a():
+330 41 def b(): return 1
+334 42 return b
+g 336
+337 42 return b
+f 326 342 40 a
+345 10 @told
+g 361
+362 10 @told
+371 13 print(area(2, 3), area.__name__)
+386 18 print(outer())
+393 20 @plain
+g 394
+395 20 @plain
+397 22 print(same.__name__, same(1), [f.__name__ for f in [area, same]])
+430 29 @names
+g 431
+432 29 @names
+449 31 print(size(2, 3))
+460 36 print(around())
+466 43 print(a().__qualname__, a().__name__, names(a())())
+f 346 489 1 <module>
+492 10 @told
