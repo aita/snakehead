@@ -58,6 +58,17 @@ let program_name n =
   else if Str.string_match (Str.regexp "^.\\(v_\\)?\\(.*\\)_[0-9]+_[0-9]+$") n 0 then Str.matched_group 2 n
   else String.sub n 1 (String.length n - 1)
 
+(* A new name of the function's: [kind], what the program calls [v], and a place. Two temporaries of one place, or one and a
+   parameter, may have the same program's name (part_operand): the second gets a number. [taken]: the names of the body at
+   hand, reset by [body] *)
+let taken : (string, unit) Hashtbl.t = Hashtbl.create 64
+let own_name kind (v : var) (p : A.loc) =
+  let rec go k =
+    let base = program_name v.vname ^ (if k = 1 then "" else "_" ^ string_of_int k) in
+    let n = Semantic.Names.hidden (Printf.sprintf "%s_%s_%d_%d" kind base p.line p.col) in
+    if Hashtbl.mem taken n then go (k + 1) else (Hashtbl.replace taken n (); n) in
+  go 1
+
 let assign v x at = stmt_at at (Assign (v, x))
 
 (* -2**k <= v <= 2**k *)
@@ -275,7 +286,7 @@ let bounded ~again ~(known : R.result) ~outside ~may_stop ~(rest : var) (loop : 
   (* (named after their place, which C++ does not show: Cpp.Spelling.plain_name) *)
   let rename (v : var) =
     let p = place at in
-    Hashtbl.replace own v.vid (Semantic.Context.new_var (Semantic.Names.hidden (Printf.sprintf "v_%s_%d_%d" (program_name v.vname) p.line p.col)) v.vty) in
+    Hashtbl.replace own v.vid (Semantic.Context.new_var (own_name "v" v p) v.vty) in
   List.iter rename coming;
   if again then List.iter (fun (v : var) -> if not (Hashtbl.mem own v.vid) then rename v) assigned;
   if again then
@@ -300,7 +311,7 @@ let bounded ~again ~(known : R.result) ~outside ~may_stop ~(rest : var) (loop : 
       List.map (fun (s : stmt) -> match s.s with
           | Assign (v, _) ->
             let p = place s.sloc in
-            (s, Semantic.Context.new_var (Semantic.Names.hidden (Printf.sprintf "new_%s_%d_%d" (program_name v.vname) p.line p.col)) TInt)
+            (s, Semantic.Context.new_var (own_name "new" v p) TInt)
           | _ -> assert false) (points live loop) in
   if asked = [] && news = [] then refuse "its ints have ranges, or none comes into it";
   if List.length news > most_points then refuse "it makes more than %d ints of its own" most_points;
@@ -405,6 +416,10 @@ let body cx (whole : stmt list) : stmt list =
     (* (an exception caught there would show the names as they were before the copy) *)
     | Try _ | With _ -> [ s ]
     | _ -> [ map_stmt Fun.id block s ] in
-  if !Syntax.Int_mode.bigint && not !Fuse.for_vm then block whole else whole
+  if !Syntax.Int_mode.bigint && not !Fuse.for_vm then begin
+    Hashtbl.reset taken;
+    List.iter (Hashtbl.iter (fun _ (v : var) -> Hashtbl.replace taken v.vname ())) [ read_in whole; written_in whole ];
+    block whole
+  end else whole
 
 let rewrite : Rewrite.t = { name = "bounds"; body }

@@ -6052,6 +6052,7 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
             }
         }
         i = py::box(i_2);  SNK_KEEP(i); SNK_GC();
+        n = py::box(n_2);  SNK_KEEP(n); SNK_GC();
     } else {
         // L1843: while n < max and i < size:
         //            if text[i] == '\0':
