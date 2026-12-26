@@ -74,7 +74,7 @@ struct P : Object {
 struct Q : P {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int z{};
+    std::int64_t z{};
     str snk_u_ZuQ_Zusecret{};
 
     // L20: def __init__(self) -> None:

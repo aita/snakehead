@@ -52,7 +52,7 @@ list<Int> g(Int n)
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()), n + 8, floordiv_1),
-            11);  SNK_ROOTS(n, floordiv_1);
+            11);
     return list<Int>{
             py::own::neg(
             (
@@ -62,7 +62,7 @@ list<Int> g(Int n)
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 12u}}; return py::bigint::constant_int(k); }())),
-            py::own::neg((-std::int64_t{9223372036854775807} - 1) - n),
+            py::own::neg(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>() - n),
             py::own::neg(Int::from_u64(n.low_bits())), py::own::neg(floordiv_1),
             py::own::neg(
             py::own::neg(

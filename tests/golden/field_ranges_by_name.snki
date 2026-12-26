@@ -1,0 +1,16 @@
+snakehead-interface 1
+module field_ranges_by_name (field_ranges_by_name.py)
+imports copy
+class Box: heap
+  field plain: int
+  field named: int
+  field given: int
+  def __init__() -> None: noalloc
+  def turn() -> Any: may raise RecursionError; may allocate
+class Other: heap
+  field given: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+def give(o: Any, v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes o, v
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface 4ab77d49550a8bcbea34e8e242b45e00

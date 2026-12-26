@@ -10,6 +10,7 @@
 // the program: loops over ranges and lists, len(), str(), f-strings, print() of basic values.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -31,7 +32,7 @@ struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Int hits{};
+    std::int64_t hits{};
     str name{};
     list<Int> xs{};
 

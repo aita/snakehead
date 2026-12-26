@@ -9,6 +9,7 @@
 //         its result comes back.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -31,7 +32,7 @@ export namespace snk::dynamic_yield_from {
 struct It : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     Any dyn_attrs_{};
 
     // L43: def __init__(self):
@@ -374,9 +375,7 @@ void snk_h_start();
 
 // the names of class It for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_It_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<It*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<It*>(o)->n = py::stored<Int>(o, x); }, true},
+    {"n", [](Object* o) -> Any { return py::box(Int(static_cast<It*>(o)->n)); }, nullptr, true},
 };
 inline const py::dyn::Method snk_dyn_It_methods_[] = {
     {"__init__", nullptr, 0,

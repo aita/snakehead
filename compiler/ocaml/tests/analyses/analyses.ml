@@ -82,6 +82,11 @@ let places out ~generator params (body : stmt list) =
 let cpp out (p : program) =
   let line fmt = Printf.bprintf out fmt in
   let named (f : func) = Printf.sprintf "%s:%d" f.name f.floc_.line in
+  Semantic.Field_ranges.program ~unseen:false p;
+  let bounds (r : Semantic.Ranges.range) = Printf.sprintf "[%s, %s]" (Semantic.Ranges.show_bound r.lo) (Semantic.Ranges.show_bound r.hi) in
+  Semantic.Field_ranges.Keys.iter (fun (m, c, f) (k : Semantic.Field_ranges.place) -> line "field %s.%s.%s: %s; %s\n" m c f (bounds k.settled) (bounds k.held))
+    !Semantic.Field_ranges.proven;
+  Semantic.Field_ranges.Keys.iter (fun (m, c, f) r -> line "counter %s.%s.%s: %s\n" m c f (bounds r)) !Semantic.Field_ranges.counters;
   Semantic.Settled.during @@ fun () ->
   List.iter (fun (f : func) ->
       line "body of %s: suspends %s closes %s\n" (func_key f) (flag (C.has_yield f.body)) (flag (C.gen_closes f));
@@ -261,6 +266,38 @@ let names (ns : string list) =
   go ns;
   Buffer.contents out
 
+(* The table of the ranges of fields as a checker reads it (Field_ranges.evidence, left_out): whether what each field holds first
+   and each store into it is inside its range, which is one step of an induction; why the other int fields have none; and
+   the two controls, a range narrower by one and a store that the walk did not see, one for each field: how many are found *)
+let field_table (p : program) =
+  let module F = Semantic.Field_ranges in
+  let out = Buffer.create 4096 in
+  let line fmt = Printf.bprintf out fmt in
+  let name (m, c, f) = m ^ "." ^ c ^ "." ^ f in
+  let run () = F.program ~unseen:false p; F.evidence p in
+  let outside (first, stores) =
+    List.length (List.filter (fun (k, r) -> not (F.inside r (F.Keys.find k !F.proven).held)) first)
+    + List.length (List.filter (fun (s : F.store) -> not (F.inside s.what (F.Keys.find s.into !F.proven).held)) stores) in
+  let first, stores = run () in
+  let table = !F.proven in
+  line "table: %d fields, %d stores, %d outside\n" (F.Keys.cardinal table) (List.length stores) (outside (first, stores));
+  List.iter (fun (k, why) -> line "no range %s: %s\n" (name k) why) (F.left_out ~unseen:false p);
+  let narrowed = List.length (List.filter (fun (k, _) ->
+      F.narrowed := Some k;
+      let n = outside (run ()) in
+      F.narrowed := None;
+      n > 0) (F.Keys.bindings table)) in
+  let one_of k = List.find_opt (fun (s : F.store) -> s.into = k) stores in
+  let missed = List.length (List.filter (fun (k, _) -> match one_of k with
+      | None -> true
+      | Some s ->
+        F.overlooked := Some s.at.id;
+        let _, seen = run () in
+        F.overlooked := None;
+        not (List.exists (fun (t : F.store) -> t.at == s.at) seen)) (F.Keys.bindings table)) in
+  line "controls: %d narrower found, %d overlooked found\n" narrowed missed;
+  Buffer.contents out
+
 let () =
   Semantic.Relations.off := true;   (* the ports have no prover *)
   let each f list = List.iter (fun job -> match String.split_on_char ' ' job with
@@ -268,6 +305,7 @@ let () =
       | _ -> failwith job) (lines (read list)) in
   match List.tl (Array.to_list Sys.argv) with
   | [ "--instances"; list ] -> each instances list
+  | [ "--fields"; list ] -> each (fun p -> Hashtbl.reset Semantic.Defassign.maybe_unbound; Hirjson.Read.analyse p; field_table p) list
   | [ "--claims"; list ] -> each (fun p -> try claims p with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d %s\n" l.line l.col m) list
   | [ "--restrictions"; list ] ->
     (* (an analysis before them may reject the program) *)
@@ -284,4 +322,4 @@ let () =
       Hashtbl.reset Semantic.Defassign.maybe_unbound;   (* (the last program's: the compiler has one) *)
       Hirjson.Read.analyse p;
       analyses p) list
-  | _ -> prerr_endline "usage: analyses [--instances | --rejected | --restrictions | --claims | --names] LIST"; exit 2
+  | _ -> prerr_endline "usage: analyses [--instances | --rejected | --restrictions | --claims | --names | --fields] LIST"; exit 2

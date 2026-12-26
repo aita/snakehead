@@ -165,6 +165,8 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
     | None -> Exports.load ~project file in
   check_cycle_reads ();
   ignore (Opt.run p);
+  Syntax.Timing.phase "field ranges" (fun () ->
+      Semantic.Field_ranges.program ~unseen:(Semantic.Project.has_host project || project.register <> Reg_none) p);
   if not modules then check_no_module_hosts project p else if not header_hosts || project.runner <> None || project.main <> None then check_header_hosts_in_modules p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
   if not modules && List.mem (p.name ^ "_main") names then

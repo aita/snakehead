@@ -44,7 +44,7 @@ SNK_SMALL Scope* Scope::enter_()
     SNK_DEF("__enter__", 21, Scope*);
 
     py::print("enter", this->name);  SNK_CHECK(22);
-    this->depth += 1;
+    this->depth = py::counted(this->depth, 1, "Scope.depth");
     return this;
 }
 
@@ -179,7 +179,7 @@ Int first_big(list<Int> xs, Int bound)
                     SNK_KEEP(sc);
             for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(60);
                 if (x > bound) {
-                    result = x * sc->depth;  SNK_KEEP(result); SNK_GC_BIG(result);
+                    result = x * py::small(sc->depth);  SNK_KEEP(result); SNK_GC_BIG(result);
                     returning = true;
                     return;
                 }

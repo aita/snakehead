@@ -9,6 +9,7 @@
 // before it is assigned.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module assignment_expr_effects;
@@ -28,7 +29,7 @@ export namespace snk::assignment_expr_effects {
 struct Later : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L21: def __init__(self) -> None:
     SNK_SMALL void init_();

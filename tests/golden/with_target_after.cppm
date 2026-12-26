@@ -10,6 +10,7 @@
 // assigned on every path out of the statement).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module with_target_after;
@@ -29,7 +30,7 @@ export namespace snk::with_target_after {
 struct Res : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L10: def __init__(self) -> None:
     SNK_SMALL void init_();

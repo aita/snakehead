@@ -176,27 +176,27 @@ l 567 568
 624 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
 633 185 _made: Final[list[_BuiltIn]] = []
 file log_dynamic_stored.cppm log_dynamic_stored.py
-30 7 class P:
+31 7 class P:
 g 74
 75 7 class P:
 g 78
 79 7 class P:
 file log_dynamic_stored.impl.cpp log_dynamic_stored.py
-29 8 def __init__(self, x):
-31 9 self.x = x
-32 10 self.warning = 1
-36 12 def __repr__(self):
-42 13 return f"P({self.x})"
-f 37 44 12 __repr__
-47 16 def keep(r: log.Record) -> None:
-51 17 print(r.level, r.msg, sorted(r.values), r.values)
-f 48 53 16 keep
-56 20 def main():
-64 21 log.configure(sink=keep, values={"v": P(9)})
-70 22 x: log.Logger = log.bind(who=P(1))
-75 23 x.warning("bound", more={"a": [P(2)]})
-f 57 90 20 main
-93 4 from snakehead import log
-99 26 main()
-f 94 100 1 <module>
-104 4 from snakehead import log
+30 8 def __init__(self, x):
+32 9 self.x = x
+33 10 self.warning = 1
+37 12 def __repr__(self):
+43 13 return f"P({self.x})"
+f 38 45 12 __repr__
+48 16 def keep(r: log.Record) -> None:
+52 17 print(r.level, r.msg, sorted(r.values), r.values)
+f 49 54 16 keep
+57 20 def main():
+65 21 log.configure(sink=keep, values={"v": P(9)})
+71 22 x: log.Logger = log.bind(who=P(1))
+76 23 x.warning("bound", more={"a": [P(2)]})
+f 58 91 20 main
+94 4 from snakehead import log
+100 26 main()
+f 95 101 1 <module>
+105 4 from snakehead import log
