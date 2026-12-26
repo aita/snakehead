@@ -1,0 +1,13 @@
+snakehead-interface 1
+module log_dynamic_stored (log_dynamic_stored.py)
+imports _snakehead_log
+class P: heap
+  field x: int
+  field warning: int
+  def __init__(x: int) -> None: noalloc; escapes x
+  def __repr__() -> str: may raise ValueError, RecursionError; may allocate
+def keep(r: Record) -> None: may raise ValueError, RecursionError; may allocate
+def main() -> None: may raise ValueError, RuntimeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $init() -> None: may raise ValueError, RuntimeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $start() -> None: may raise ValueError, RuntimeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface 0871fab458cbe965c1aa21239d2e95a7

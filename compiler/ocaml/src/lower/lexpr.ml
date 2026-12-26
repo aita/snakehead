@@ -1177,6 +1177,8 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
         | _ -> box_value x ck) args kargs in
     let call, given = match (op, args, operands) with
       | "reflist", _, [ c ] | "boxlist", [ { ty = TList _; _ } ], [ c ] -> (c, TAny)
+      | _, [ _; { e = Str name; _ } ], [ o; _ ] when spec = "builtin:method_held" && site name <> None ->
+        (Known_classes.read o name (C.Call (C.Id "snakehead::dyn::method_held", [ C.Id (Option.get (site name)); o ])), TAny)
       | _ -> dyn_operation ~site ~line:e.loc.line spec operands in
     let call = if e.ty = given || given = TNone || given = TAny then call else C.Call (C.Id "snakehead::box", [ call ]) in
     (match e.ty with

@@ -912,18 +912,46 @@ let is_stored n = !any_stored || !late_names || Hashtbl.mem stored n
 let class_stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let is_class_stored n = !late_names || Hashtbl.mem class_stored n
 
+(* The names that a class of dynamic code gives its objects itself, in its body or as a field (self.m = v), and the classes it derives
+   from, by their names as the modules write them (more than one class may have a name): asked while a module is checked, before
+   the classes of those that import it are declared. *)
+let own_values : (string, string) Hashtbl.t = Hashtbl.create 64   (* the attribute, each class of dynamic code that gives it *)
+let bases : (string, string) Hashtbl.t = Hashtbl.create 64        (* a class, each of its bases; an imported name, what it was *)
+let note_bases (body : A.stmt list) =
+  let rec stmt (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      let rec base (b : A.expr) = match b.desc with
+        | A.Name n | A.Attribute (_, n) -> Hashtbl.add bases (Syntax.Nested.own_name c.cname) (Syntax.Nested.own_name n)
+        | A.Subscript (b, _) -> base b
+        | _ -> () in
+      List.iter base c.bases;
+      List.iter stmt c.cbody
+    | A.ImportFrom (_, names, _) ->
+      List.iter (fun (a : A.alias) -> Option.iter (fun n -> if n <> a.aname then Hashtbl.add bases n a.aname) a.asname) names
+    | _ -> List.iter (List.iter stmt) (Ast_walk.blocks s) in
+  List.iter stmt body
+
+(* Whether a class of dynamic code below the class [cname] gives the attribute [n] itself *)
+let given_below cname n =
+  let cname = Syntax.Nested.own_name cname in
+  let seen = Hashtbl.create 8 in
+  let rec under c = List.exists (fun b -> b = cname || (not (Hashtbl.mem seen b) && (Hashtbl.replace seen b (); under b))) (Hashtbl.find_all bases c) in
+  List.exists (fun d -> Hashtbl.reset seen; under d) (List.sort_uniq compare (Hashtbl.find_all own_values n))
+
 (* argparse sets its results by computed names, on the object the caller gives it if one is given *)
 let own_namespace = ref false
 let computed_std = ref false
-let forget_stored () = Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; own_namespace := false; computed_std := false
+let forget_stored () = Hashtbl.reset bases; Hashtbl.reset own_values; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; own_namespace := false; computed_std := false
 
 let note_stores ~std (body : A.stmt list) =
   let store n = Hashtbl.replace stored n () in
   let computed () =
     if std then computed_std := true else any_stored := true;
     if !computed_std && !own_namespace then any_stored := true in
+  let own = ref None in   (* the class whose body or method is read *)
+  let give n = Option.iter (fun c -> Hashtbl.add own_values n c) !own in
   let rec target (t : A.expr) = match t.desc with
-    | A.Attribute (_, n) -> store n
+    | A.Attribute (o, n) -> store n; if o.desc = A.Name "self" then give n
     | A.Tuple ts | A.List ts -> List.iter target ts
     | A.Starred t -> target t
     | _ -> () in
@@ -943,13 +971,20 @@ let note_stores ~std (body : A.stmt list) =
       List.iter expr (Ast_walk.children e)
     | _ -> List.iter expr (Ast_walk.children e) in
   let rec stmt ~in_class (s : A.stmt) =
-    let bind (t : A.expr) = target t; if in_class then List.iter (fun n -> store n; Hashtbl.replace class_stored n ()) (Ast_walk.target_names t) in
+    let in_body n = store n; give n; Hashtbl.replace class_stored n () in
+    let bind (t : A.expr) = target t; if in_class then List.iter in_body (Ast_walk.target_names t) in
     (match s.s with
      | A.Assign (ts, _) -> List.iter bind ts
-     | A.AugAssign (t, _, _) | A.AnnAssign (t, _, Some _, _) | A.For (t, _, _, _) -> bind t
+     | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> bind t
+     | A.AnnAssign (t, _, _, _) -> bind t   (* (without a value too: a dataclass's field) *)
      | A.With (items, _) -> List.iter (fun (i : A.withitem) -> Option.iter bind i.optional_vars) items
      | A.Delete ts -> List.iter bind ts
-     | A.ClassDef c -> List.iter (stmt ~in_class:true) c.cbody
+     | A.ClassDef c ->
+       if in_class || Syntax.Nested.outer c.cname <> None then in_body (Syntax.Nested.own_name c.cname);   (* (class B: class run: ...) *)
+       let outer = !own in
+       own := Some (Syntax.Nested.own_name c.cname);
+       List.iter (stmt ~in_class:true) c.cbody;
+       own := outer
      | _ -> ());
     List.iter expr (Ast_walk.own_exprs s);
     match s.s with

@@ -541,7 +541,6 @@ void main()
     static constinit const py::dyn::Site site_alone_2{"alone"};
     static constinit const py::dyn::Site site_swap_2{"swap"};
     static constinit const py::dyn::Site site_fire_1{"fire"};
-    static constinit const py::dyn::Site site_f_1{"f"};
     static constinit const py::dyn::Site site_drop_1{"drop"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_name_2{"name"};
@@ -863,8 +862,8 @@ void main()
                     SNK_KEEP(tmp_52); SNK_CHECK(150);
             h = dynamic_callee_keeps::armed(py::box("self" + tmp_52));  SNK_KEEP(h); SNK_CHECK(150);
             // L151: print(h.f(h, Node("y")))
-            Any attribute_of_3 = py::dyn::is_exactly<Holder>(h) ? py::dyn::as_a<Holder>(h)->f
-                    : py::dyn::getattr(site_f_1, h);  SNK_KEEP(attribute_of_3); SNK_CHECK(151);
+            Any attribute_of_3 = py::dyn::run(py::dyn::Op(49), "method_held",
+                    {h, py::box(str("f"))});  SNK_KEEP(attribute_of_3); SNK_CHECK(151);
             Node* node_32 = py::init_rooted(py::make<Node>(), py::box(str("y")));
                     SNK_KEEP(node_32); SNK_CHECK(151);
             Any attribute_value_3 = py::dyn::call(attribute_of_3, {h, py::box(node_32)});

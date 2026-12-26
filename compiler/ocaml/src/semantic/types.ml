@@ -887,6 +887,20 @@ let member_of_union ~target (t : ty) =
    alone (structural subtyping); each check that passes makes c's methods implementations of
    p's, which a call through p may run (the effects and escape analyses read them as
    overrides). *)
+(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
+   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
+   each use a dynamic operation (Dyn) that only the register VM runs. *)
+let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
+(* Whether an object of [c] may have a value of its own, or of a class below, where [c] has the method [name]: dynamic code stores that
+   name, and [c] or a class above it is dynamic code's, or one below gives it (an object whose first class is typed code's takes no
+   new attribute) *)
+let own_value_over (c : cls) name =
+  let dynamic (c : cls) = Hashtbl.mem dynamic_mods c.cmod in
+  let rec above (c : cls) = dynamic c || (match c.base with Some b -> above b | None -> false) in
+  Hashtbl.length dynamic_mods > 0 && Dynamic.is_stored name
+  && (above c || Dynamic.given_below c.cname name)
+
 let rec conform_error (c : cls) (p : cls) : string option =
   if c == p then None
   else if c.value then Some (c.cname ^ " is a value struct (a frozen dataclass or NamedTuple of values), which cannot be used as a Protocol yet")
@@ -905,6 +919,8 @@ let rec conform_error (c : cls) (p : cls) : string option =
     let meth_err (pm : meth) =
       match find_method c pm.mname with
       | None -> Some (Printf.sprintf "it has no method %s" pm.mname)
+      | Some _ when own_value_over c pm.mname ->
+        Some (Printf.sprintf "an object may have another value for its method %s, which dynamic code of the program stores: a call through a Protocol does not look it up yet" pm.mname)
       | Some cm ->
         let cps = List.map (fun q -> member_ty c q.pty) cm.msig.params and cr = member_ty c cm.msig.ret in
         let pps = List.map (fun q -> q.pty) pm.msig.params in
@@ -1031,11 +1047,6 @@ let rec mentions_any = function
   | TFunc (ps, r) -> List.exists mentions_any (r :: ps)
   | TClass c -> List.exists mentions_any c.targs
   | _ -> false
-
-(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
-   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
-   each use a dynamic operation (Dyn) that only the register VM runs. *)
-let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 (* What a box holds: None, a bool, an int, a float, a str, a list[Any], a dict[str, Any], or an
    object of a (non-generic, script) class, which keeps its own type (its descriptor). (In the
@@ -1321,7 +1332,7 @@ let note_reach op (args : expr list) =
     | _, _, Some n -> note (Called n)
     | _ -> (
       match (op, args) with
-      | "builtin:getattr", _ :: { e = Str n; _ } :: _ -> note (Read n)
+      | ("builtin:getattr" | "builtin:method_held"), _ :: { e = Str n; _ } :: _ -> note (Read n)
       | "builtin:setattr", _ :: { e = Str n; _ } :: _ -> note (Set n)
       | ("getattr" | "setattr" | "builtin:getattr" | "builtin:setattr"), _ -> note Everything
       | _ -> ())

@@ -1572,6 +1572,15 @@ SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return getattr_of(s, o);
 }
+// o.m of a call o.m(...), before its arguments run: any other value than a class's has its method looked up at the call
+Any method_held_of(const Site& s, Any o);
+SNAKEHEAD_INLINE Any method_held(const Site& s, Any o)
+{
+    const Answer* const a = s.last.load(std::memory_order_acquire);
+    if (o.type() == a->reads) [[likely]]
+        return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
+    return method_held_of(s, o);
+}
 void setattr_of(const Site& s, Any o, Any v);
 SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
 {
