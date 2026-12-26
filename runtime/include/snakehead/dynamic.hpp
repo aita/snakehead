@@ -1780,6 +1780,10 @@ const Descriptor* type_of_value(const Any& a);
 // of them is no type (None is one beside a type). type_subscript: a[args] of a built-in container's type, null for another.
 const Descriptor* type_union(const Any& a, const Any& b);
 const Descriptor* type_subscript(const Any& a, const std::vector<Any>& args);
+// The text and the __qualname__ of a built-in type's method `name`: [].append, whose value `self` is, and list.append, whose
+// is the type
+std::string native_method_text(const Any& self, std::string_view name);
+std::string native_method_qualname(const Any& self, std::string_view name);
 // What == and hash() of a type object go by: one for the unions of the same types, whatever their order
 const Descriptor* type_identity(const Descriptor* t);
 // NotImplemented: a type object of its own, which the operators' dispatch looks for in what a

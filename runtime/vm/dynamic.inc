@@ -3640,13 +3640,23 @@ bool type_getattr(Word v, std::string_view name, Word* out)
     return false;
 }
 
+bool native_bound_text(Word w, std::string* out)
+{
+    if (!is_native_bound(w))
+        return false;
+    const Word* const bound = fields_of(static_cast<const DynIter*>(w.p)->src.p);
+    *out = snakehead::dyn::native_method_text(to_any(bound[0]), as_str(bound[1]).view());
+    return true;
+}
+
 // a function value's __name__ and __qualname__
 bool function_attr(Word v, std::string_view name, Word* out)
 {
     if (name != "__name__" && name != "__qualname__")
         return false;
     if (is_native_bound(v)) {
-        *out = fields_of(static_cast<DynIter*>(v.p)->src.p)[1];
+        const Word* const bound = fields_of(static_cast<DynIter*>(v.p)->src.p);
+        *out = name == "__name__" ? bound[1] : of_str(str(snakehead::dyn::native_method_qualname(to_any(bound[0]), as_str(bound[1]).view())));
         return true;
     }
     if (any_kind(v) != A_OBJ || v.p->type != &fn_class_gctype())

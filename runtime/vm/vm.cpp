@@ -4832,6 +4832,7 @@ bool own_object_text(std::string& out, const snakehead::Any& a)
     return true;
 }
 
+bool native_bound_text(Word w, std::string* out);   // the repr of a built-in type's method
 // (as text_of: "" with an exception pending)
 std::string any_text(Word w, bool as_str_)
 {
@@ -4892,6 +4893,8 @@ std::string any_text(Word w, bool as_str_)
         });
         return s + "]";
     }
+    if (std::string text; native_bound_text(w, &text))
+        return text;
     if (is_set_object(o))
         return set_text(o);
     if (dview_kind(o) >= 0)

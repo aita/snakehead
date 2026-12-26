@@ -2585,8 +2585,9 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = of_str(str(n.substr(n.rfind('.') + 1)));   // (npos + 1: all of it)
         return true;
     }
-    if (is_native_bound(v) && name == "__name__") {
-        out = native_bound(v)->name;
+    if (is_native_bound(v) && (name == "__name__" || name == "__qualname__")) {
+        const NativeBound* const b = native_bound(v);
+        out = name == "__name__" ? b->name : of_str(str(native_method_qualname(b->self, str_of(b->name).view())));
         return true;
     }
     const bool exception = v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor);
@@ -4343,9 +4344,7 @@ void repr_into(std::string& out, const Any& a)
         out += address;
         out += '>';
     } else if (is_native_bound(a)) {
-        const std::string address = detail::address_text(native_bound(a)->self.object());
-        out += "<built-in method " + std::string(str_of(native_bound(a)->name).view()) + " of " + type_name(native_bound(a)->self)
-            + " object at " + address + ">";
+        out += native_method_text(native_bound(a)->self, str_of(native_bound(a)->name).view());
     } else if (is_bound(a)) {
         const BoundObj* b = bound_obj(a);
         out += "<bound method ";
@@ -7073,6 +7072,25 @@ std::string type_argument_text(const Descriptor* d)
 }
 
 }  // namespace
+
+std::string native_method_qualname(const Any& self, std::string_view name)
+{
+    return std::string(self.kind() == Kind::Type ? type_short_name(self.type_value()) : type_name(self)) + "." + std::string(name);
+}
+
+std::string native_method_text(const Any& self, std::string_view name)
+{
+    static constexpr std::string_view of_class[] = {"from_bytes", "from_number", "fromhex", "fromkeys", "maketrans"};
+    const std::string shown(name);
+    const bool special = is_special(shown.c_str());
+    if (self.kind() == Kind::Type) {
+        const std::string of = type_short_name(self.type_value());
+        if (std::find(std::begin(of_class), std::end(of_class), name) != std::end(of_class))
+            return "<built-in method " + shown + (name == "maketrans" ? ">" : " of type object at " + detail::address_text(self.type_value()) + ">");
+        return (special ? "<slot wrapper '" : "<method '") + shown + "' of '" + of + "' objects>";
+    }
+    return (special ? "<method-wrapper '" + shown + "'" : "<built-in method " + shown) + " of " + type_name(self) + " object at " + detail::address_text(self.object()) + ">";
+}
 
 const Descriptor* type_identity(const Descriptor* t)
 {
