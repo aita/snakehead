@@ -11550,7 +11550,6 @@ and narrowed_container fs (target : A.expr) =
       | _ -> false)
 
 and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
-  no_private_clash fs target;
   let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
   match enum_member_set fs loc target (inplace_call loc op target value) with
@@ -14152,22 +14151,9 @@ and a_runs_nothing (v : A.expr) =
   | A.UnaryOp (_, x) -> a_runs_nothing x
   | _ -> false
 
-(* A store in an object of a standard module's class, or of one below it, by the name of a private member of ours
-   (Decl.private_clash; a class's own methods: Decl.private_clashes) *)
-and no_private_clash fs (target : A.expr) =
-  match target.desc with
-  | A.Attribute (b, f) when W.is_private f && not (Stdmods.in_std_module ()) -> (
-    match (check_expr_ fs b).ty with
-    | TClass c | TOptional (TClass c) -> Decl.private_clash target.loc `Field c f
-    (* (an object of dynamic code: of any class of the program below a standard module's) *)
-    | TAny -> List.iter (fun (c : cls) -> if not (Stdmods.is_std_module c.cmod) then Decl.private_clash target.loc `Field c f) !all_classes
-    | _ -> ())
-  | _ -> ()
-
 (* obj.f = v of a field declared already *)
 and assign_field fs loc (target : A.expr) f (value : A.expr) =
   no_const_target fs loc target;
-  no_private_clash fs target;
   match target.desc with
   | A.Attribute (b, "default_factory") when not (Stdmods.in_std_module ()) && Dunders.as_dict (check_expr fs b).ty <> None ->
     (* a defaultdict's factory: what its repr shows of it changes with it (Dunders.shown_param) *)
