@@ -1,0 +1,22 @@
+[../../stdlib/_dyn_contextlib.py]
+GeneratorContextManager.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 runs a dynamic operation, which may do anything
+GeneratorContextManager.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 22 makes a function value, which allocates
+GeneratorContextManager.__enter__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 30 runs a dynamic operation, which may do anything
+GeneratorContextManager.__exit__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration, BaseException; may allocate: line 37 runs a dynamic operation, which may do anything
+contextmanager: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 77 makes a function value, which allocates
+helper (line 77): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 78 allocates a GeneratorContextManager object (it escapes: returned at line 78)
+inner (line 22): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 23 calls GeneratorContextManager.__init__, which runs a dynamic operation, which may do anything (line 16)
+[../../stdlib/contextlib.py]
+suppress.__init__: noraise; noalloc
+suppress.__enter__: noraise; noalloc
+suppress.__exit__: noraise; noalloc
+[../../stdlib/time.py]
+[dynamic_contextmanager.py]
+_decorated_cd: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 is a generator, whose call allocates its frame
+R.__init__: noraise; noalloc
+R._contextmanager_hold: noraise; may allocate: line 18 creates a generator, which allocates its frame
+R.hold: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 runs a dynamic operation, which may do anything
+_decorated_sup: noraise; may allocate: line 23 is a generator, whose call allocates its frame
+R__contextmanager_hold: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 18 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 4 makes a function value, which allocates
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 2 calls $init, which makes a function value, which allocates (line 4)

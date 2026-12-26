@@ -2141,3 +2141,20 @@ class Q(P):
         return 6
 
 Q().show()
+=== standard modules at the prompt: their generic methods, class attributes and generators
+import random, csv, io, difflib, argparse
+random.seed(1)
+random.randint(1, 5), random.choice([1, 2, 3])
+r = random.Random(3)
+r.sample(range(10), 3), r.choice((1, 2))
+list(csv.reader(io.StringIO("a,b\n1,2\n")))
+csv.excel.delimiter, csv.unix_dialect().lineterminator
+list(difflib.ndiff(["a", "b"], ["a", "c"]))
+p = argparse.ArgumentParser(prog="x")
+p.add_argument("-n", type=int, default=2).dest
+p.parse_args(["-n", "5"]).n
+class D2(difflib.Differ):
+    def compare(self, a, b):
+        return iter(["mine"])
+
+list(D2().compare(["a"], ["b"])), list(difflib.Differ().compare(["a"], ["b"]))

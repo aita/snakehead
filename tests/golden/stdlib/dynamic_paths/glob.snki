@@ -1,0 +1,5 @@
+snakehead-interface 1
+module glob (../../stdlib/glob.py)
+imports os snakehead_files snakehead_pattern os.path
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface 14e8ea629969518cb140661b11b5a924

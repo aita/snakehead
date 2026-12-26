@@ -65,7 +65,7 @@ from snakehead.types import i64, u32, u64
 __all__ = ["Random", "betavariate", "binomialvariate", "choice", "choices", "expovariate", "gammavariate", "gauss",
            "getrandbits", "lognormvariate", "normalvariate", "paretovariate", "randbytes",
            "randint", "random", "randrange", "sample", "seed", "shuffle", "triangular",
-           "uniform", "vonmisesvariate", "weibullvariate"]
+           "uniform", "vonmisesvariate", "weibullvariate", "_snk_choice_of_range", "_snk_choices_of_range"]
 
 _BPF: Final = 53  # Number of bits in a float
 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
@@ -91,6 +91,13 @@ def _word() -> int: ...
 def _entropy() -> int:
     """a seed for seed() without one: no two calls give the same"""
     ...
+
+
+def _range_length(start: int, stop: int, step: int) -> int:
+    if step == 0:
+        raise ValueError("range() arg 3 must not be zero")
+    n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+    return n if n > 0 else 0
 
 
 class Random:
@@ -377,6 +384,16 @@ class Random:
         c = None if cum_weights is None else list(cum_weights)
         return [population[j] for j in self._weighted(len(population), w, c, k)]
 
+    # (choice() and choices() of a range(...), whose items no list holds)
+    def _choice_of_range(self, start: int, stop: int, step: int) -> int:
+        return start + step * self._index_below(_range_length(start, stop, step))
+
+    def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
+                          cum_weights: Iterable[float] | None = None, k: int = 1) -> list[int]:
+        w = None if weights is None else list(weights)
+        c = None if cum_weights is None else list(cum_weights)
+        return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
+
     # -------------------- real-valued distributions  -------------------
 
     def uniform(self, a: float, b: float) -> float:
@@ -630,6 +647,16 @@ def randrange(start: int, stop: int | None = None, step: int = 1) -> int:
 def randint(a: int, b: int) -> int:
     """Return random integer in range [a, b], including both end points."""
     return _inst.randint(a, b)
+
+
+# choice(range(...)) and choices(range(...)) of typed code
+def _snk_choice_of_range(start: int, stop: int, step: int) -> int:
+    return _inst._choice_of_range(start, stop, step)
+
+
+def _snk_choices_of_range(start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
+                          cum_weights: Iterable[float] | None = None, k: int = 1) -> list[int]:
+    return _inst._choices_of_range(start, stop, step, weights, cum_weights=cum_weights, k=k)
 
 
 def choice[T](seq: list[T]) -> T:

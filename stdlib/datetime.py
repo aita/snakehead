@@ -12,13 +12,7 @@ What differs from CPython:
   overrides, and datetime's replace(), +, fromordinal() and others do): a datetime is not passed
   where a date is expected, and isinstance(d, date) is False of one. Combine them through date()
   and combine().
-- The module has no overloaded methods and no reflected operators yet: d1 - d2 takes two
-  dates (or two datetimes) and gives a timedelta, so write d - delta as d + -delta; write
-  delta + d as d + delta and 2 * delta as delta * 2; of timedeltas, // takes an int (and gives a
-  timedelta) and / takes a timedelta (and gives a float).
-- Dates, datetimes and timedeltas have no order for sorted(), list.sort(), min() and max() yet:
-  pass a key (key=date.toordinal is not a value here: key=lambda d: d.toordinal()).
-- abs() of a timedelta is not supported yet.
+- sorted() does not take tuples with a date, a datetime or a timedelta in them yet.
 - strftime() is the module's own, with the C locale's names (the directives of C99 and glibc's
   %C %e %g %G %h %k %l %P %s %u %V, and the flags -, _, 0, ^ and a width).
 - now(), today(), fromtimestamp(), timestamp() and astimezone() read the C library's local time.
@@ -30,7 +24,7 @@ This is CPython 3.14's Lib/_pydatetime.py, with the errors and messages of CPyth
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 Changes: typed, without __new__, pickling and __slots__; datetime is not derived from date;
-the operators take one type each; strftime() is written here instead of the C library's;
+strftime() is written here instead of the C library's;
 local time comes from two functions of the runtime.
 """
 
@@ -39,7 +33,7 @@ from __future__ import annotations
 import math as _math
 import sys as _sys
 import time as _clock
-from typing import ClassVar, Final, NamedTuple
+from typing import ClassVar, Final, NamedTuple, overload
 
 from snakehead.pragma import cpp
 from snakehead.types import u64
@@ -229,6 +223,29 @@ def _check_span(us: float) -> None:
     """An int of 64 bits holds a timedelta's microseconds up to 2**63: an error past that, not what wraps."""
     if not -9.2e18 < us < 9.2e18:
         raise OverflowError("a timedelta of more than 2**63 microseconds does not fit (an int has 64 bits)")
+
+
+def _divided(n: int, x: float) -> int:
+    """n / x rounded to the nearest int, a half to even"""
+    a, b = _ratio(x)
+    if not _FIXED or a == 0:
+        return _divide_and_round(b * n, a)
+    # an int of 64 bits: a long division, bit by bit
+    _check_span(float(n) / x)
+    m, e = _math.frexp(_math.fabs(x))
+    if e > 62:
+        return 0
+    d, bits = int(m * 9007199254740992.0), 53 - e
+    if bits < 0:
+        d, bits = d << -bits, 0
+    q, r = divmod(abs(n), d)
+    for _ in range(bits):
+        q, r = q * 2, r * 2
+        if r >= d:
+            q, r = q + 1, r - d
+    if r > d - r or (r == d - r and q % 2 == 1):
+        q += 1
+    return -q if (n < 0) != (x < 0.0) else q
 
 
 def _scaled(n: int, x: float) -> int:
@@ -827,9 +844,6 @@ class timedelta:
         """Number of microseconds (>= 0 and less than 1 second)."""
         return self._microseconds
 
-    # Narrowed (written before reflected operators and overloaded methods were there): CPython's
-    # __radd__, __rsub__ and __rmul__ are missing, __floordiv__ and __truediv__ also take the
-    # other's type, __truediv__ a float too, and there is __divmod__.
     def __add__(self, other: timedelta) -> timedelta:
         return timedelta(self._days + other._days, self._seconds + other._seconds,
                          self._microseconds + other._microseconds)
@@ -857,17 +871,54 @@ class timedelta:
             _check_span(float(self._to_microseconds()) * other)
         return timedelta(self._days * other, self._seconds * other, self._microseconds * other)
 
+    def __rmul__(self, other: int | float) -> timedelta:
+        return self * other
+
     def _to_microseconds(self) -> int:
         return (self._days * _DAY_SECONDS + self._seconds) * _US + self._microseconds
 
-    def __floordiv__(self, other: int) -> timedelta:
+    @overload
+    def __floordiv__(self, other: timedelta) -> int: ...
+    @overload
+    def __floordiv__(self, other: int) -> timedelta: ...
+    def __floordiv__(self, other: timedelta | int) -> timedelta | int:
+        if isinstance(other, timedelta):
+            return self._floordiv_by_timedelta(other)
+        return self._floordiv_by_int(other)
+
+    # (of an operand whose type is known, the compiler calls these)
+    def _floordiv_by_timedelta(self, other: timedelta) -> int:
+        return self._to_microseconds() // other._to_microseconds()
+
+    def _floordiv_by_int(self, other: int) -> timedelta:
         return timedelta(0, 0, self._to_microseconds() // other)
 
-    def __truediv__(self, other: timedelta) -> float:
+    @overload
+    def __truediv__(self, other: timedelta) -> float: ...
+    @overload
+    def __truediv__(self, other: int | float) -> timedelta: ...
+    def __truediv__(self, other: timedelta | int | float) -> timedelta | float:
+        if isinstance(other, timedelta):
+            return self._truediv_by_timedelta(other)
+        if isinstance(other, float):
+            return self._truediv_by_float(other)
+        return self._truediv_by_int(other)
+
+    def _truediv_by_timedelta(self, other: timedelta) -> float:
         return self._to_microseconds() / other._to_microseconds()
+
+    def _truediv_by_float(self, other: float) -> timedelta:
+        return timedelta(0, 0, _divided(self._to_microseconds(), other))
+
+    def _truediv_by_int(self, other: int) -> timedelta:
+        return timedelta(0, 0, _divide_and_round(self._to_microseconds(), other))
 
     def __mod__(self, other: timedelta) -> timedelta:
         return timedelta(0, 0, self._to_microseconds() % other._to_microseconds())
+
+    def __divmod__(self, other: timedelta) -> tuple[int, timedelta]:
+        q, r = divmod(self._to_microseconds(), other._to_microseconds())
+        return q, timedelta(0, 0, r)
 
     # Comparisons of timedelta objects with other.
 
@@ -1083,11 +1134,24 @@ class date:
             return date.fromordinal(o)
         raise OverflowError("date value out of range")
 
-    # Narrowed (written before methods could be overloaded): CPython also takes a timedelta (d - delta,
-    # which gives a date), and has __radd__.
-    def __sub__(self, other: date) -> timedelta:
-        """Subtract two dates (d - delta is written d + -delta)."""
+    def __radd__(self, other: timedelta) -> date:
+        return self + other
+
+    @overload
+    def __sub__(self, other: date) -> timedelta: ...
+    @overload
+    def __sub__(self, other: timedelta) -> date: ...
+    def __sub__(self, other: date | timedelta) -> date | timedelta:
+        """Subtract two dates, or a date and a timedelta."""
+        if isinstance(other, timedelta):
+            return self._sub_by_timedelta(other)
+        return self._sub_by_date(other)
+
+    def _sub_by_date(self, other: date) -> timedelta:
         return timedelta(self.toordinal() - other.toordinal())
+
+    def _sub_by_timedelta(self, other: timedelta) -> date:
+        return self + timedelta(-other.days)
 
 
 def _floor_seconds(timestamp: int | float) -> int:
@@ -1884,10 +1948,23 @@ class datetime:
             return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
         raise OverflowError("date value out of range")
 
-    # Narrowed (written before methods could be overloaded): CPython also takes a timedelta (d - delta,
-    # which gives a datetime), and has __radd__.
-    def __sub__(self, other: datetime) -> timedelta:
-        """Subtract two datetimes (d - delta is written d + -delta)."""
+    def __radd__(self, other: timedelta) -> datetime:
+        return self + other
+
+    @overload
+    def __sub__(self, other: datetime) -> timedelta: ...
+    @overload
+    def __sub__(self, other: timedelta) -> datetime: ...
+    def __sub__(self, other: datetime | timedelta) -> datetime | timedelta:
+        """Subtract two datetimes, or a datetime and a timedelta."""
+        if isinstance(other, timedelta):
+            return self._sub_by_timedelta(other)
+        return self._sub_by_datetime(other)
+
+    def _sub_by_timedelta(self, other: timedelta) -> datetime:
+        return self + -other
+
+    def _sub_by_datetime(self, other: datetime) -> timedelta:
         base = (self._naive_seconds() - other._naive_seconds()) * _US + (
             self._microsecond - other._microsecond)
         if self._tzinfo is other._tzinfo:

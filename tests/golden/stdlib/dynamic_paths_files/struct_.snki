@@ -1,0 +1,5 @@
+snakehead-interface 1
+module struct_ (../../stdlib/struct.py)
+imports 
+def $init() -> None: noalloc
+cpp-interface d784e607501b83f4b7952159ad021a6e

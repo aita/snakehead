@@ -9,8 +9,13 @@ bytes_words: ints past 64 bits
 dict_pop_none: ints past 64 bits
 display_tables: ints past 64 bits
 dynamic_bytes_errors: indexes past 64 bits
+dynamic_class_names: decimal needs ints of any size
 dynamic_hash_of_large: hash() of an int past 64 bits
 dynamic_int_or_float: ints past 64 bits
+dynamic_issubclass: decimal needs ints of any size
+dynamic_statistics: decimal needs ints of any size
+dynamic_statistics_ints: it imports statistics, which needs ints of any size
+dynamic_std_operators: decimal needs ints of any size
 enumerate_big_start: ints past 64 bits
 field_count_test: ints past 64 bits
 fixed_abs_int: ints past 64 bits
@@ -19,6 +24,7 @@ fixed_of_big: ints past 64 bits
 fixed_of_float: a fixed width of a float past 64 bits goes through an int, whose conversion fails
 fixed_u64_past_int64: ints past 64 bits
 format_spec_runtime: ints past 64 bits
+fstring_counter_and_call: ints past 64 bits
 hash_of_large: hash() of an int past 64 bits
 hashes: hash() of an int past 64 bits
 int_big: a literal past 64 bits
@@ -27,8 +33,6 @@ int_big_conversions: ints past 64 bits
 int_bits: ints past 64 bits
 int_constants: a literal past 64 bits
 int_divide_big: ints past 64 bits
-released_int_shapes: ints past 64 bits
-released_int_slots: ints past 64 bits
 int_eager: ints past 64 bits
 int_eager_jobs: ints past 64 bits
 int_float_overflow: ints past 64 bits
@@ -75,6 +79,8 @@ range_computed_step: ints past 64 bits
 range_counter_division: ints past 64 bits
 range_nested_big: ints past 64 bits
 range_reversed_big: the bounds of its ranges wrap, and a list of 2**64 ints is made
+released_int_shapes: ints past 64 bits
+released_int_slots: ints past 64 bits
 set_constants_shared: ints past 64 bits
 set_text: ints past 64 bits
 shadow_math: it imports statistics, which needs ints of any size
@@ -120,4 +126,3 @@ vm_dynamic_numbers: a float's ratio past 64 bits
 vm_dynamic_range_ends: ints past 64 bits
 vm_dynamic_typed_loops: ints past 64 bits
 wrap_i64_big: ints past 64 bits
-fstring_counter_and_call: ints past 64 bits
