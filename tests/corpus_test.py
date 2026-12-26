@@ -126,6 +126,7 @@ PROGRAMS = [
     ("paths", "tests/corpus/paths.py", "tests/corpus/paths.py", []),
     # (not in tests/cases: its golden C++ would be that of the fifteen modules it asks)
     ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
+    ("private_names_of_std", "tests/corpus/private_names_of_std.py", "tests/corpus/private_names_of_std.py", []),
     # (not in tests/cases: its golden C++ would be long lines of nothing else)
     ("large_frames", "tests/corpus/large_frames.py", "tests/corpus/large_frames.py", []),
     ("dunder_raises", "tests/corpus/dunder_raises.py", "tests/corpus/dunder_raises.py", []),
@@ -391,6 +392,10 @@ PROGRAMS += [
     ("dynprop", "tests/modules/dynprop/dynprop.py", "tests/modules/dynprop/dynprop.py", []),
     # methods without hints that override a typed module's
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
+    ("dynstored", "tests/modules/dynstored/dynstored.py", "tests/modules/dynstored/dynstored.py", []),
+    ("dynown", "tests/modules/dynown/dynown.py", "tests/modules/dynown/dynown.py", []),
+    ("dynownattrs", "tests/modules/dynownattrs/dynownattrs.py", "tests/modules/dynownattrs/dynownattrs.py", []),
+    ("dynowncalls", "tests/modules/dynowncalls/dynowncalls.py", "tests/modules/dynowncalls/dynowncalls.py", []),
     # methods that give None alone, overridden with a value in another module, and in the same one
     ("dynnone", "tests/modules/dynnone/dynnone.py", "tests/modules/dynnone/dynnone.py", []),
     ("dynnone_one", "tests/modules/dynnone/dynnone_one.py", "tests/modules/dynnone/dynnone_one.py", []),
@@ -914,6 +919,7 @@ MINI_ARENA = 256 << 10
 STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
     "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
+    "released_int_slots": "tens of thousands of objects made between collections of its own: more than ten minutes",
     "suspended_at_end": "a hundred thousand objects live at every collection: more than ten minutes",
 }
 
@@ -944,6 +950,7 @@ ALL_THREADS_NOT_RUN = {
 DEBUG_CHECK_PROGRAMS = {"poison"}
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
+    "released_int_slots": "it holds more objects than the arena",
     # reads an object through a raw pointer with no root: the mini collector's scan finds the
     # pointer on the stack and keeps the object
     "poison": "reads a freed object through a pointer with no root",

@@ -349,7 +349,7 @@ Shape* Shape::snk_h_new_0_Shape_0()
 // L84: def kind(cls) -> str:
 SNK_SMALL str Square::kind()
 {
-    SNK_DEF("kind", 84, str);
+    SNK_DEF("kind", 84, str);  SNK_ROOTS(this);
 
     return py::format("square<", Shape::kind(), ">");
 }
@@ -409,8 +409,6 @@ SNK_SMALL Point* Point::on_axis(Int x)
 // L109: def dist(a: "Point", b: "Point") -> int:
 SNK_SMALL Int Point::dist(Point* a, Point* b)
 {
-    SNK_DEF("dist", 109, Int);
-
     return py::abs_int(a->x - b->x) + py::abs_int(a->y - b->y);
 }
 
@@ -761,16 +759,15 @@ void main()
             (Unit*) unit_1, (Shape*) build_1, (Shape*) build_2, (list<Shape*>) shapes, (Shape*) s,
             (str) about_1, (Shape*) build_3, (str) describe_1, (str) describe_2, (str) describe_3,
             (Point*) print_arg0, (Point*) print_arg1, (Point*) print_arg2, (Point*) print_arg3,
-            (Point*) on_axis_1, (Int) snk_u_1, (Point*) on_axis_2, (Int) snk_u_2, (Int) dist_1,
-            (Vec) snk_u_3, (Counter*) counter_1, (Int) snk_u_4, (Counter*) counter_2, (Int) snk_u_5,
-            (Sub*) sub_1, (Int) snk_u_6, (Sub*) sub_2, (list<Int>) comp_3, (Int) v,
+            (Point*) on_axis_1, (Int) snk_u_1, (Point*) on_axis_2, (Int) snk_u_2, (Vec) snk_u_3,
+            (Counter*) counter_1, (Int) snk_u_4, (Counter*) counter_2, (Int) snk_u_5, (Sub*) sub_1,
+            (Int) snk_u_6, (Sub*) sub_2, (list<Int>) comp_3, (Int) v,
             (class_level_methods::Counter_upto*) Counter_upto_1, (list<Int>) comp_4, (Int) v_2,
             (Sub*) sub_3, (Iterator<Int>*) generator_1, (list<str>) comp_5, (str) v_3,
-            (class_level_methods::Counter_named*) Counter_named_1),
-            ((list<str>) comp_6, (str) v_4, (class_level_methods::Counter_named*) Counter_named_2,
-            (Int) apply_1, (Counter*) counter_3, (Int) apply_2, (fn<Shape*()>) maker,
-            (Shape*) result_1, (ParseError*) at_1, (str) print_arg0_2, (Int) print_arg2_2,
-            (Int) print_arg3_2));
+            (class_level_methods::Counter_named*) Counter_named_1, (list<str>) comp_6),
+            ((str) v_4, (class_level_methods::Counter_named*) Counter_named_2, (Int) apply_1,
+            (Counter*) counter_3, (Int) apply_2, (fn<Shape*()>) maker, (Shape*) result_1,
+            (ParseError*) at_1, (str) print_arg0_2, (Int) print_arg2_2, (Int) print_arg3_2));
 
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
     py::stack<Point> point_obj_1;  SNK_KEEP(point_obj_1);
@@ -887,10 +884,8 @@ void main()
     Point* on_axis_2 = py::class_object<Point>()->on_axis(1);
             SNK_KEEP(on_axis_2); SNK_CHECK_GC(208);
     Int snk_u_2 = py::len(on_axis_2->tags);  SNK_KEEP(snk_u_2); SNK_DROP(on_axis_2);
-    Int dist_1 = Point::dist(py::init_rooted(point_obj.make(), 1, 7, list<str>()),
-            py::init_rooted(point_obj_1.make(), 2, 3, list<str>()));
-            SNK_KEEP(dist_1); SNK_CHECK_GC(208);
-    py::print(snk_u_1, snk_u_2, dist_1);  SNK_CHECK_GC(208);
+    py::print(snk_u_1, snk_u_2, Point::dist(py::init_rooted(point_obj.make(), 1, 7, list<str>()),
+            py::init_rooted(point_obj_1.make(), 2, 3, list<str>())));  SNK_CHECK_GC(208);
     // L209: print(Vec.unit(), Vec.unit().norm2(), Vec.dot(Vec(1.0, 2.0), Vec(3.0, 4.0)))
     Vec snk_u_3 = Vec{}.unit();  SNK_KEEP(snk_u_3);
     double norm2_1 = Vec{}.unit().norm2();  SNK_CHECK(209);

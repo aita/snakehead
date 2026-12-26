@@ -148,10 +148,18 @@ OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], Lite
 RESULT_INSIDE_EXPRESSION = "a recursive function whose own result is read inside its body (sum() of it, a local it is assigned to): without the hint the type is not known there, and the check says so in its own words"
 CALLED_IN_CONDITIONAL = "a recursive function whose one return is a conditional expression with the recursive call: no return settles the result"
 FIELD_OF_OWN_CLASS = "a field of the class's own type (a linked list): the calls give None and the class, and without the hint the field's type is unknown"
+REPLACE_OF_ANY = "in a dynamic module a parameter without its hint is an Any, and replace() takes no Any: the hint says it is the dataclass"
 
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/raise_from_order.py::f": "the callers give a KeyError or None: a narrower type than the one written",
+    "tests/cases/raise_from_order.py::k": "the callers give a KeyError or None: a narrower type than the one written",
+    "tests/cases/dynamic_override_defaults.py::of_a": "every caller gives a B, a narrower class than the one written",
+    "tests/cases/log_dynamic_stored.py::keep": DYNAMIC_MODULE,
+    "tests/cases/released_int_shapes.py::anyf": NARROWED_UNIONS,
+    "tests/cases/released_int_shapes.py::gen": "without its hint a generator is an Iterator, whose yield has no value",
+    "tests/cases/dynamic_dataclass_attributes.py::generated": REPLACE_OF_ANY,
     "tests/cases/gc_freeze.py::names": NARROWED_UNIONS,
     "tests/cases/gc_freeze_protocol.py::Bag.size": PROTOCOL_CONFORMANCE,
     "tests/cases/gc_freeze_protocol.py::Rope.size": PROTOCOL_CONFORMANCE,
@@ -187,6 +195,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/abstract_class_methods.py::A.make": BY_DESIGN_ABSTRACT,
     "tests/cases/abstract_class_methods.py::A.p": BY_DESIGN_ABSTRACT,
     "tests/cases/abstract_class_methods.py::A.s": BY_DESIGN_ABSTRACT,
+    "tests/cases/dynamic_declined_by_name.py::T.__eq__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dynamic_declined_by_name.py::T.__lt__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dynamic_declined_by_name.py::M.__le__": BY_DESIGN_DYNAMIC,
     "tests/cases/dyn_eq_object.py::Named.__eq__": BY_DESIGN_DYNAMIC,
     "tests/cases/dyn_eq_object.py::Named.__hash__": BY_DESIGN_DYNAMIC,
     "tests/cases/dyn_eq_object.py::Louder.__eq__": BY_DESIGN_DYNAMIC,

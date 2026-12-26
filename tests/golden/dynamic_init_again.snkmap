@@ -14,14 +14,14 @@ file dynamic_init_again.impl.cpp dynamic_init_again.py
 69 17 o.z = 5
 70 18 o.__init__(7, y=8)
 73 19 print(o.x, o.y, o.z)
-78 20 f = o.__init__
-79 21 f(3)
-81 22 print(o.x, o.y)
-84 23 try:
-85 24 o.__init__()
-l 85 86
-88 26 print(e)
-l 87 90
-f 32 93 14 main
-96 29 main()
-f 97 101 1 <module>
+80 20 f = o.__init__
+81 21 f(3)
+83 22 print(o.x, o.y)
+88 23 try:
+89 24 o.__init__()
+l 89 90
+92 26 print(e)
+l 91 94
+f 32 97 14 main
+100 29 main()
+f 101 105 1 <module>

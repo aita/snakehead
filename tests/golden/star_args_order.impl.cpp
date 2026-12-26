@@ -50,7 +50,7 @@ SNK_SMALL str Row::with_(tuple_of<str> more)
 // L45: def __init__(self, names: list[str]) -> None:
 SNK_SMALL void Wide::init_(list<str> names)
 {
-    SNK_DEF("__init__", 45, void);  SNK_ROOTS(names, (str) grow_1);
+    SNK_DEF("__init__", 45, void);  SNK_ROOTS(this, names, (str) grow_1);
 
     // L46: super().__init__(*names, last=grow(names, "s"))
     str grow_1 = star_args_order::grow(names, "s");  SNK_KEEP(grow_1); SNK_GC();

@@ -9,7 +9,8 @@ def _write_pascal(out: bytearray, at: int, n: int, value: bytes) -> None: noallo
 def _native_long() -> int: may allocate
 def _native_pointer() -> int: may allocate
 def _number(value: Any, kind: int) -> Any: may raise Exception; may allocate; escapes value
-def _int(value: int, code: str, size: int, signed: bool) -> int: may raise ValueError, struct.error; may allocate; escapes value
+def _int(value: int, code: str, size: int, signed: bool) -> int: may raise ValueError, struct.error, IndexError; may allocate; escapes value
+def _limits(size: int, signed: bool) -> str: may raise IndexError; may allocate
 def _char(value: bytes) -> bytes: may raise struct.error; noalloc; escapes value
 def _count(function: str, expected: int, got: int) -> None: may raise ValueError, struct.error; noalloc
 def _name(value: Any) -> str: may raise Exception, TypeError, AttributeError; may allocate; escapes value
@@ -28,4 +29,4 @@ def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> N
 def _expected(format: str) -> int: may raise TypeError, struct.error, ZeroDivisionError; may allocate
 def pack_into(format: bytes | str, buffer: bytearray, offset: Any, values: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, IndexError, BufferError, ValueError; may allocate; escapes format, offset
 def $init() -> None: noalloc
-cpp-interface ca5d36346185ee85b05b1cfbe3c1b651
+cpp-interface eace8b01ff6bf1ddf93d7e43b31aa9a9

@@ -122,17 +122,26 @@ _TYPE_NAME = 3  # the name of any value's type
 
 def _int(value: int, code: str, size: int, signed: bool) -> int:
     """value, if it fits the format's size bytes"""
+    # (by what the bits above say: the limits of 8 bytes are no ints where an int has 64 bits)
     bits = 8 * size
-    low = -(1 << (bits - 1)) if signed else 0
-    high = (1 << (bits - 1)) - 1 if signed else (1 << bits) - 1
+    above = value >> (bits - 1)
     if code == "P":
         # (a pointer takes a signed or an unsigned value)
-        if not -(1 << (bits - 1)) <= value < 1 << bits:
+        if above < -1 or value >> bits > 0:
             raise error("int too large to convert")
         return value if value >= 0 else value + (1 << bits)
-    if not low <= value <= high:
-        raise error(f"'{code}' format requires {low} <= number <= {high}")
+    if not -1 <= above <= 0 if signed else above < 0 or value >> bits != 0:
+        raise error(f"'{code}' format requires {_limits(size, signed)}")
     return value
+
+
+def _limits(size: int, signed: bool) -> str:
+    k = 0 if size == 1 else 1 if size == 2 else 2 if size == 4 else 3
+    if signed:
+        half = ("128", "32768", "2147483648", "9223372036854775808")[k]
+        most = ("127", "32767", "2147483647", "9223372036854775807")[k]
+        return f"-{half} <= number <= {most}"
+    return f"0 <= number <= {('255', '65535', '4294967295', '18446744073709551615')[k]}"
 
 
 def _char(value: bytes) -> bytes:

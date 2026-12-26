@@ -223,7 +223,7 @@ SNK_SMALL void FromOrder::init_(list<Int> xs)
 
     // L134: super().__init__(xs[0] + grow_list(xs))
     Int item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 134);  SNK_ROOTS(item_1, (Int) grow_list_1);
+    SNK_REQUIRE(xs.item(0, item_1), 134);  SNK_ROOTS(this, item_1, (Int) grow_list_1);
     Int grow_list_1 = init_dispatch::grow_list(xs);  SNK_KEEP(grow_list_1); SNK_GC();
     Counted::init_(item_1 + grow_list_1);  SNK_GC();
 }

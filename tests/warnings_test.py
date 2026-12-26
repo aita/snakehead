@@ -62,7 +62,7 @@ def main() -> int:
         (diff, ["--no-cpython-may-diff-warnings"], 0, lambda err: "[cpython-diff]" in err),
         (diff, ["--cpython-diff-warnings=error"], 1,
          lambda err: ": warning:" not in err and "error: differs from CPython: an int where a float" in err),
-        (diff, ["--cpython-diff-warnings=maybe"], 2, lambda err: "expected error, warn or off" in err),
+        (diff, ["--cpython-diff-warnings=maybe"], 2, lambda err: "takes error, warn or off, not " in err),
         (may, ["--no-cpython-may-diff-warnings"], 0, lambda err: ": warning:" not in err),
         (may, ["--no-cpython-diff-warnings"], 0, lambda err: "[cpython-may-diff]" in err),
         (may, ["--cpython-may-diff-warnings=error"], 1,

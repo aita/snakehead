@@ -180,7 +180,11 @@ void snk_h_top()
     py::dyn::run(py::dyn::Op(49), "setattr",
             {dyn_vars_loop::m, py::box(str("r")), py::box(list<Any>{py::box(Int(3))})});
             SNK_CHECK_GC(47);
-    py::dyn::setattr(site_a_1, dyn_vars_loop::m, py::box(str("changed")));  SNK_CHECK_GC(48);
+    static_cast<void>(py::dyn::is_a<M>(dyn_vars_loop::m)
+            ? static_cast<void>(py::dyn::as_a<M>(dyn_vars_loop::m)->a =
+            py::stored<Any>(py::dyn::as_a<M>(dyn_vars_loop::m), py::box(str("changed"))))
+            : py::dyn::setattr(site_a_1, dyn_vars_loop::m, py::box(str("changed"))));
+            SNK_CHECK_GC(48);
     // L49: print(pairs(m), pairs(M()))
     Any held49 = dyn_vars_loop::pairs(dyn_vars_loop::m);  SNK_KEEP(held49); SNK_CHECK(49);
     M* m_2 = py::init_rooted(py::make<M>());  SNK_KEEP(m_2); SNK_CHECK_GC(49);
@@ -192,7 +196,9 @@ void snk_h_top()
     py::dyn::setattr(site_extra_1, dyn_vars_loop::k,
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(51);
     // L52: print(k.shown(), pairs(P(1)))
-    Any held52 = py::dyn::callmethod(site_shown_1, dyn_vars_loop::k, {});
+    Any held52 = py::dyn::is_exactly_plainly<K>(dyn_vars_loop::k)
+            ? py::dyn::as_a<K>(dyn_vars_loop::k)->shown()
+            : py::dyn::callmethod(site_shown_1, dyn_vars_loop::k, {});
             SNK_KEEP(held52); SNK_CHECK(52);
     Any held52_2 = dyn_vars_loop::pairs(py::box(py::init_rooted(py::make<P>(), 1, "y")));
             SNK_KEEP(held52_2); SNK_CHECK_GC(52);

@@ -862,7 +862,9 @@ let rec narrowings_of fs (c : expr) =
   (* isinstance(x, T) of an Any: a T where it holds; nothing where it does not (still an Any) *)
   (* (dynamic code's dict has keys of any type: it stays an Any, which takes them) *)
   | Call (Builtin { bk = AnyIs (TDict _); _ }, _, _) when Types.dynamic_now () -> ([], [])
-  | Call (Builtin { bk = AnyIs t; _ }, [ x ], _) when narrow_key x <> None -> ([ (Option.get (narrow_key x), t) ], [])
+  | Call (Builtin { bk = AnyIs t; _ }, [ x ], _) when narrow_key x <> None ->
+    let t = match t with TLiteral (t, []) -> t | t -> t in
+    ([ (Option.get (narrow_key x), t) ], [])
   | InstanceOf (({ ty = TClass c; _ } as x), d) when d.tparams <> [] && base_key x <> None && all_of c d ->
     ([], [ nothing_left (Option.get (base_key x)) ])
   | InstanceOf (({ ty = TOptional (TClass c); _ } as x), d) when narrow_key x <> None && all_of c d ->
