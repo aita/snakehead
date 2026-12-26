@@ -2051,6 +2051,24 @@ let overrides classes =
         List.iter (fun n -> match find_method b n with
             | Some m -> error s.sloc "%s.%s, a constant of the class, overrides the method %s.%s: not supported" cls.cname n m.mcls.cname n
             | None -> ()) (List.map (fun (k : const) -> k.kname) cls.classvars @ List.map fst cls.moved)) classes;
+  (* a class of the body over a base's method, or the reverse (dynamic code looks such a name up as it runs) *)
+  let inner (c : cls) n = List.exists (fun (k : cls) -> k.cmod = c.cmod && k.cname = c.cname ^ "." ^ n) (List.map (fun (k, _, _) -> k) classes @ !all_classes) in
+  let rec above (c : cls) = match c.base with Some b -> b :: above b | None -> [] in
+  List.iter (fun ((cls : cls), _, (s : A.stmt)) ->
+      if not (Hashtbl.mem dynamic_mods cls.cmod) then begin
+        List.iter (fun (m : meth) ->
+            Option.iter (fun (o : cls) -> error m.mloc "%s overrides %s.%s, a class defined inside the class, with a method: not supported" m.mname o.cname m.mname)
+              (List.find_opt (fun b -> inner b m.mname) (above cls))) cls.methods;
+        match Syntax.Nested.outer cls.cname with
+        | None -> ()
+        | Some o ->
+          let n = Syntax.Nested.own_name cls.cname in
+          List.iter (fun ((c : cls), _, _) ->
+              if c.cname = o then
+                match Option.bind c.base (fun b -> find_method b n) with
+                | Some m -> error s.sloc "%s, a class defined inside the class, overrides the method %s.%s: not supported" cls.cname m.mcls.cname n
+                | None -> ()) classes
+      end) classes;
   (* typing's @final and @override, with mypy's messages: no class derives from a final class,
      no method overrides a final method, and an @override method overrides one (object's
      methods count) *)

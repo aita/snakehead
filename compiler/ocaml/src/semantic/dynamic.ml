@@ -928,34 +928,55 @@ let derives d c =
 
 (* Whether an object of the class [cname] may have a value of its own for [n], or one of a class below, over a method of the class. [first]: the
    class or one above it is dynamic code's, so that each of its objects takes attributes; else those of a class of dynamic code below
-   it do. [named]: only where the program writes the name, not where one made as the program runs may be it. *)
-let given ~first ~named cname n =
+   it do. [known]: only what the program stores, not what a line of the prompt may store later. *)
+let given ~first ~known cname n =
   let cname = Syntax.Nested.own_name cname in
   let of_class d = if first then d = cname || derives d cname || derives cname d else derives d cname in
-  (!late_names && not named)
+  (!late_names && not known)
   || (Hashtbl.mem stored n && List.exists of_class (List.sort_uniq compare (Hashtbl.find_all own_values n)))
-  || ((Hashtbl.mem loose n || (!any_stored && not named)) && (first || Hashtbl.fold (fun d () found -> found || derives d cname) dynamic_classes false))
-  || (not named && Hashtbl.fold (fun d () found -> found || of_class d) any_own false)
+  || ((Hashtbl.mem loose n || !any_stored) && (first || Hashtbl.fold (fun d () found -> found || derives d cname) dynamic_classes false))
+  || (Hashtbl.fold (fun d () found -> found || of_class d) any_own false)
 
 (* argparse sets its results by computed names, on the object the caller gives it if one is given *)
 let own_namespace = ref false
 let computed_std = ref false
 let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes ]; Hashtbl.reset bases; Hashtbl.reset own_values; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; own_namespace := false; computed_std := false
 
+(* Whether `self` is an object of the class in all of the method [f]: its first parameter, not of a static or class method (or one
+   under a decorator that may give it another object), which nothing in it, an inner function, lambda or comprehension, binds again *)
+let own_self (f : A.funcdef) =
+  let plain (d : A.expr) = match d.desc with
+    | A.Name n | A.Attribute (_, n) -> List.mem n [ "property"; "cached_property"; "setter"; "getter"; "deleter"; "override"; "final"; "abstractmethod" ]
+    | _ -> false in
+  let named (a : A.arg) = a.name = "self" in
+  let takes (a : A.arguments) = List.exists named (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg) in
+  let binds (e : A.expr) = match e.desc with
+    | A.Lambda (a, _) -> takes a
+    | A.ListComp (_, cs) | A.SetComp (_, cs) | A.GeneratorExp (_, cs) | A.DictComp (_, _, cs) ->
+      List.exists (fun (c : A.comprehension) -> List.mem "self" (Ast_walk.target_names c.target)) cs
+    | A.NamedExpr (t, _) -> t.desc = A.Name "self"
+    | _ -> false in
+  let rec rebinds (body : A.stmt list) =
+    Hashtbl.mem (Ast_walk.assigned_names body) "self" || Hashtbl.mem (Ast_walk.handler_names body) "self" || List.exists inner body
+  and inner (s : A.stmt) =
+    List.exists (Ast_walk.exists_expr binds) (Ast_walk.own_exprs s)
+    || (match s.s with
+        | A.FunctionDef { fargs; body; _ } -> takes fargs || rebinds body
+        | A.ClassDef c -> rebinds c.cbody
+        | A.Delete ts -> List.exists (fun (t : A.expr) -> t.desc = A.Name "self") ts
+        | _ -> List.exists (List.exists inner) (Ast_walk.blocks s)) in
+  List.for_all plain f.decorators
+  && (match f.fargs.posonlyargs @ f.fargs.args with a :: _ -> named a | [] -> false)
+  && not (rebinds f.body)
+
 let note_stores ~std (body : A.stmt list) =
   let store n = Hashtbl.replace stored n () in
   let computed () =
     if std then computed_std := true else any_stored := true;
     if !computed_std && !own_namespace then any_stored := true in
-  let own = ref None in   (* the class whose body or method is read *)
-  (* (the class of `self`, unless a function of its own has the name, or the module binds it) *)
-  let rec rebinds (body : A.stmt list) =
-    let rec inner (s : A.stmt) = match s.s with
-      | A.FunctionDef { body; _ } | A.ClassDef { cbody = body; _ } -> rebinds body
-      | _ -> List.exists (List.exists inner) (Ast_walk.blocks s) in
-    Hashtbl.mem (Ast_walk.assigned_names body) "self" || List.exists inner body in
-  let rebinds = rebinds body in
-  let of_self (o : A.expr) = if o.desc = A.Name "self" && not rebinds then !own else None in
+  let own = ref None in      (* the class whose body or method is read *)
+  let itself = ref false in  (* whether `self` is an object of it there *)
+  let of_self (o : A.expr) = if o.desc = A.Name "self" && !itself then !own else None in
   let give c n = match c with Some c -> Hashtbl.add own_values n c | None -> Hashtbl.replace loose n () in
   let rec target (t : A.expr) = match t.desc with
     | A.Attribute (o, n) -> store n; give (of_self o) n
@@ -994,19 +1015,21 @@ let note_stores ~std (body : A.stmt list) =
        (match Syntax.Nested.outer c.cname with
         | Some o -> in_body ~of_:(Some (Syntax.Nested.own_name o)) (Syntax.Nested.own_name c.cname)
         | None -> if in_class then in_body c.cname);
-       let outer = !own in
+       let outer = (!own, !itself) in
        own := Some (Syntax.Nested.own_name c.cname);
+       itself := false;
        List.iter (stmt ~in_class:true) c.cbody;
-       own := outer
+       own := fst outer;
+       itself := snd outer
      | _ -> ());
     List.iter expr (Ast_walk.own_exprs s);
     match s.s with
     | A.ClassDef _ -> ()
     | A.FunctionDef f ->
-      let outer = !own in
-      if not in_class && List.exists (fun (a : A.arg) -> a.name = "self") (f.fargs.posonlyargs @ f.fargs.args) then own := None;
+      let outer = !itself in
+      if in_class then itself := own_self f;
       List.iter (stmt ~in_class:false) f.body;
-      own := outer
+      itself := outer
     | _ -> List.iter (List.iter (stmt ~in_class)) (Ast_walk.blocks s) in
   List.iter (stmt ~in_class:false) body
 

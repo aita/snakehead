@@ -2053,6 +2053,11 @@ and check_name fs loc n =
     else if class_name fs n then type_of_object loc (class_receiver fs loc)
     else if n = Hidden.class_object && fctx.binding = Class None then class_receiver fs loc
     else if n = "self" && fs.self_cls <> None && fctx.binding = Instance then begin
+      (* (what an inner function reads is the variable, which the method may bind again before the call) *)
+      (match fctx.meth with
+       | Some m when fs.outer <> None && Hashtbl.mem (Syntax.Ast_walk.assigned_names m.mast.body) "self" ->
+         error loc "self read in a function inside a method that assigns self is not supported yet: give the variable another name"
+       | _ -> ());
       (* in a closure: captured, by it and by the closures it is in *)
       let rec mark s = match s.outer with Some o -> s.uses_self <- true; mark o | None -> () in
       mark fs;
@@ -2605,7 +2610,7 @@ and field_access fs loc (b : expr) attr =
       let narrower = find_method c ("_snk_narrow_" ^ attr) in
       match (match narrower with Some _ -> narrower | None -> find_method c attr) with
       | Some _ when stored_over fs b c attr -> dyn ("getattr:" ^ attr) TAny loc [ b ]
-      | Some m when not (dynamic_now ()) && own_value_over ~named:true c attr && not (is_class_object fs b) && not (is_class_level m)
+      | Some m when not (dynamic_now ()) && own_value_over ~known:true c attr && not (is_class_object fs b) && not (is_class_level m)
                     && (not (is_property m) || Dynamic.is_class_stored attr) ->
         error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be read from typed code yet: call it" c.cname attr
       | Some m when is_property m && implicit_meth m ->
@@ -7846,7 +7851,7 @@ and typed_stored_call fs loc f (b : expr) (c : cls) attr args kws =
     for_dynamic (fun () ->
         let x = dyn ("callmethod:" ^ attr ^ names) TAny loc (to_any loc o :: List.map (fun (x : expr) -> to_any x.loc x) given) in
         if own.ty = TNone || own.ty = TAny then x else dyn_to loc ~target:own.ty x)
-  | Call (Method _, _, _) when own_value_over ~named:true c attr && not !Dynamic.late_names ->
+  | Call (Method _, _, _) when own_value_over ~known:true c attr && not !Dynamic.late_names ->
     error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be called with such arguments, or for such a result, from typed code yet" c.cname attr
   | _ -> own
 

@@ -395,6 +395,7 @@ PROGRAMS += [
     ("dynown", "tests/modules/dynown/dynown.py", "tests/modules/dynown/dynown.py", []),
     ("dynownattrs", "tests/modules/dynownattrs/dynownattrs.py", "tests/modules/dynownattrs/dynownattrs.py", []),
     ("dynowncalls", "tests/modules/dynowncalls/dynowncalls.py", "tests/modules/dynowncalls/dynowncalls.py", []),
+    ("dyncomputed", "tests/modules/dyncomputed/dyncomputed.py", "tests/modules/dyncomputed/dyncomputed.py", []),
     # methods that give None alone, overridden with a value in another module, and in the same one
     ("dynnone", "tests/modules/dynnone/dynnone.py", "tests/modules/dynnone/dynnone.py", []),
     ("dynnone_one", "tests/modules/dynnone/dynnone_one.py", "tests/modules/dynnone/dynnone_one.py", []),

@@ -30,10 +30,6 @@ class Odd(Counter):
         return n * by
 
 
-def put(o, n):
-    setattr(o, n, 1)
-
-
 class Up:
     def twice(self, n: int = 1, *, by: int = 2) -> int:
         return n * by
