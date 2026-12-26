@@ -149,6 +149,8 @@ OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], Lite
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/released_int_shapes.py::anyf": NARROWED_UNIONS,
+    "tests/cases/released_int_shapes.py::gen": "without its hint a generator is an Iterator, whose yield has no value",
     "tests/cases/isinstance_generic_below.py::Base.__init__": GENERIC_CLASSES,
     "tests/cases/isinstance_generic_below.py::Sub.__init__": GENERIC_CLASSES,
     "tests/cases/isinstance_generic_below.py::Fixed.__init__": GENERIC_CLASSES,
