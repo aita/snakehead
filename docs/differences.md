@@ -397,9 +397,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - **A method by the name of a private method, or a field by the name of a private field, that only Snakehead's own standard library
   has** (`_index_below` or `self._index` in a class deriving from `random.Random`): it would replace that one, where CPython has
   nothing to replace. It is an error that says so; give yours another name. A property is taken as both. One that CPython's class has
-  too (`_randbelow`) is overridden as in CPython. In dynamic code a store in an object whose class is not known (`x._index = 3`) is an
-  error too where a class of the program, defined before it, derives from such a class, whatever `x` is; `setattr()` of such an
-  object is not seen.
+  too (`_randbelow`) is overridden as in CPython. In dynamic code a store in an object whose class is not known (`x._index = 3`) is not
+  seen, nor a `setattr()` of such an object: there it does replace ours.
 
 - An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
   members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in
