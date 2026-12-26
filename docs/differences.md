@@ -252,6 +252,10 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   And two equal ones written in different orders print each in its own order, where CPython shows
   both in the first's, if an element of one is written as `//`, `%`, `/`, `>>`, `&`, `|` or `^` of an
   int past 64 bits, a true division of ints past 2**53, or an operation on complex numbers.
+- A set display of three constants or more with a str that CPython holds already as it compiles the display may iterate and print in another order than CPython's, under
+  the same seed too. CPython interns the strs of such a constant, and where one is there before, it builds the set anew from the first one's order.
+  Which strs those are depends on the interpreter and on what it has imported: `"date"` is one from the start, so `{"apple", "banana", "cherry", "date"}`
+  differs, and with `"datum"` it does not. Sets of ints are not concerned.
 - A nan is found by its bits, as in PyPy, where CPython asks for the same float object: as a key of a dict, in a set, and in a list,
   a tuple or a deque (`in`, `index()`, `count()`, `remove()`, `==` and the order of two containers), and `hash()` of one is made of its bits. One nan gives
   CPython's results (`x in [x]`, `{x: 1}[x]`). Two nans made apart with the same bits count as one: `float("nan") in [float("nan")]` and
