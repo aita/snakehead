@@ -2029,6 +2029,8 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
             List.iter (fun n -> add n s.sloc.line) (List.concat_map W.walrus_in (W.own_exprs s));
             match s.s with
             | A.Assign (ts, _) -> List.iter (fun n -> add n s.sloc.line) (List.concat_map W.target_names ts)
+            (* (the line of ours that says that a variable of dynamic code is unbound binds nothing) *)
+            | A.AnnAssign (_, _, Some { desc = A.Name v; _ }, _) when v = Dynamic.unbound_name -> ()
             | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) -> add n s.sloc.line
             | _ -> ()) u.parsed.body;
         Hashtbl.replace assigned_at u.cname t;
