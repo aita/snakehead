@@ -27,6 +27,6 @@ $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stor
 run (line 658): may raise RuntimeError; may allocate: line 659 calls a function value, which may do anything
 [field_ranges_threads.py]
 Shared.__init__: noraise; may allocate: line 8 allocates a Lock object (it escapes: stored in a field at line 8)
-Shared.run: may raise RuntimeError; may allocate: line 16 makes an int that has no range (`self.clamped` is a field of plain int), which may be a big int, which allocates
+Shared.run: may raise RuntimeError; may allocate: line 17 makes an int that has no range (`self.turns` is a field of plain int), which may be a big int, which allocates
 $init: may raise NameError, RuntimeError, ValueError, OverflowError; may allocate: line 3 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 $start: may raise NameError, RuntimeError, ValueError, OverflowError; may allocate: line 3 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

@@ -532,8 +532,7 @@ struct Row_ZuZuiter_Zu final : Generator<Any, py::NoneType, py::NoneType> {
     Row* self = nullptr;
     Any value;
     Any _dyn_value_480_8;
-    Any tmp_1;
-    Iterator<Any>* tmp_2 = nullptr;
+    Iterator<Any>* tmp_1 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

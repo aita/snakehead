@@ -139,7 +139,7 @@ JOBS = [
     Job("front-end", PUSH, FORMAL, [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
-            "field_ranges_cost_test", "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
+            "field_ranges_cost_test", "port_compiles_test", "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         # every check relations removed and every range they cut has its certificate, checked outside the compiler
         py("tests/certificates.py", "--programs"),
@@ -219,6 +219,8 @@ JOBS = [
         py("tests/loading_test.py", "--gc", "checked", "--fuzz", "300", "--corpus", "12"),
         py("tests/loading_test.py", "--compiled", "--release", "--fuzz", "300", "--corpus", "12"),
         py("tests/loading_test.py", "--compiled", "--stress", "--fuzz", "0", "--corpus", "40"),
+        # the program's tests on the VM, and against its compiled C++
+        py("tests/test_command_test.py"),
     ]),
     Job("ffi-linux", PUSH, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),
@@ -261,6 +263,8 @@ JOBS = [
     # (the boards' collector, whole: `snakehead vm` has the incremental one by itself)
     Job("vm-corpus-mini", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
     Job("vm-corpus-no-opt", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
+    # the tests' programs without their hints: every one on the VM, and some compiled, others in each run
+    Job("hints-out", TURN[1], LLVM, [py("tests/hints_out_test.py", "--native", "60")]),
     Job("vm-asan", NIGHT, LLVM, [py("tests/vm_test.py", "--sanitize", "address", "--gc", "mini")]),
     corpus("clang-stress", TURN[0], LLVM, "--cc", "clang", "--stress", machines=4),
     # every program as one that imports threading: a store into a shared object that does not publish is fatal

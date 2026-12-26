@@ -38,8 +38,8 @@ declares the field, whichever class below makes it. A field that something else 
 | Writer | What has no range |
 |---|---|
 | the `__init__` that a dataclass or a NamedTuple generates, and so `replace()` | their fields |
-| `o.f = v` with `o` an `Any`, `setattr(o, "f", v)` | every field named `f` |
-| a `setattr` of a computed name, `vars()`, reflection, `exec` | every field of the program |
+| `o.f = v` with `o` an `Any` | every field named `f` |
+| `setattr()` in dynamic code, of a name written out too; `vars()`, reflection, `exec` | every field of the program |
 | code that is not there yet: `importlib.import_module`, the REPL; a host, `register=` | every field of the program |
 | a Protocol with the attribute, through which another class's field may be meant | every field of that name |
 | a generic class, a class held by value, one below a host's or a built-in one, one of `stdlib/` | their fields |
@@ -52,16 +52,24 @@ holding a wrong value. A value that reaches a member from an int of any size is 
 each: after 24 rounds what still grows is out, with all that is stored beside a read of it. What is used has been checked against every store once more, so neither the widening
 nor the order is trusted. `tests/field_ranges_cost_test.py` has the programs that need the most rounds.
 
+**Counters.** `self.n += 1` has no bound, and a proof would need one of the steps a program takes. So a field that has no range is held as a machine integer all the
+same where every store into it is a constant below 2**48, or `+=` or `-=` of a constant of at most 256: each step is `snakehead::counted(n, 1, "C.n")`, one comparison
+with the end of the small ints, and past it the program stops with a fatal error ([differences.md](../differences.md)). The limit is that of the other fields, 62 bits and not the
+64 of an overflow test: so a read is that of any proven small int, with no case of a big one that it would have to make. It is an error that no
+`try` catches rather than an exception, because an exception would give each method that counts something to raise, and its callers a test. A counter is no
+proof, so nothing is proven by it: the ranges above are found first, and a field that takes a counter's value has none. A field that steps one way alone keeps its other bound: from 0 up it is never negative.
+
 **Threads.** Such a field is loaded and stored as an `int`'s word is, which has 64 bits on every target too: no value is torn. Another thread sees each value, and two sums can both run before a clamp: in a program that starts threads each store settles at
 once. A field that is masked in one store has its range there too, one that a clamp brings back has none.
 
 **Who reads it**: the lowering alone. `@noalloc`, `@noraise`, `--effects` and `--ranges` are as they were, and so is the VM. With an int of a fixed size nothing changes.
 
 **For a checker.** `Field_ranges.proven` is one table, final from the end of `Field_ranges.program` (after the rewrites, before the lowering), by the class that declares the
-field; an int field that is not in it may hold any int. The lowering asks it for nothing but *held*, and that holds of every object at every moment. `evidence` gives what
+field; an int field that is neither in it nor a counter (`Field_ranges.counters`, small ints by the test at each step) may hold any int. The lowering asks it for nothing but *held*, and that holds of every object at every moment. `evidence` gives what
 each field of the table holds before the first store and every store of the program into one, with the range of the value stored: each is inside the field's range, given the table for what the program reads, so the table is one step of an
 induction over the program's stores. The range of a stored value may be smaller than that of its expression alone: it may use what the same body stored or tested before (`if self.x > 500: self.x = 500`), which
 is what *settled* is for. A checker without that second fact accepts the fields whose every store is inside by its expression alone (a mask, a remainder, constants). `left_out` says of each other int field why it has no range.
+`snakehead-formal fields` checks the table, *settled* too, by rules proven for locals ([formal/README.md](../../formal/README.md)), at each run of `tests/formal_test.py --corpus`.
 Two controls, `narrowed` and `overlooked`, give a table that is wrong by one at one end, and one whose walk missed a store; `tests/field_ranges_random_test.py --stores` asks both.
 
 **Measured** (are-we-fast-yet, no hints, clang 18, `--release`; instructions of an iteration, and milliseconds, the fastest of 30):
@@ -70,16 +78,18 @@ Two controls, `narrowed` and `overlooked`, give a table that is wrong by one at 
 |---|---|---|---|
 | Bounce | the ball's four, the generator's seed: all it counts with | 48.5M (100 inner), 99.0 ms | 26.4M (-46%), 60.4 ms (-39%) |
 | Storage | the seed | 53.68M (10 inner) | 53.71M |
-| Permute, Queens | none: a counter; the checksum is an `Any` | 36.87M (10), 45.37M (20) | the same |
+| Permute, Queens, Towers | the counter alone; the checksum is an `Any` | 36.87M (10), 45.37M (20), 26.08M (5) | 36.74M, 45.33M, 25.97M (-0.1% to -0.4%) |
+| Richards, List | counters | 125.6M (1), 880,180 (1) | 125.2M (-0.3%), 872,451 (-0.9%) |
+| a loop that calls a method with two `+= 1` and `-= 2` | three counters | 23.9 a turn, 40 ms | 13.1 a turn (-45%), 26 ms |
 
-What is left as an int in the suite: counters, sums (`_total`, `_leaf_sum`), and what a parameter gives (`size`, `_val`, `priority`, `_num_iterations`). Of the 1533 programs
+What is left as an int in the suite: sums (`_total`, `_leaf_sum`), and what a parameter gives (`size`, `_val`, `priority`, `_num_iterations`). Of the 1533 programs
 of the tests 60 get other C++. The analysis takes no time that shows in `compiler/python/print_cpp.py` (2.5 s of the front end before and after).
 
 **Tests**: `tests/cases/field_ranges*.py`; `tests/field_ranges_random_test.py`, random classes against CPython, built with `--assert-ranges`
 (each store tested) and without, and, unbuilt, thousands more whose every store under CPython must be inside the ranges found.
 
 **Not built, in the order they would pay**: a parameter's range (`self.size = size`: the disks of Towers, the elements of List); a field kept in a local over a
-body, one load and one store for many. A counter (`self.n += 1`) has no bound and stays an `int` of any size: 2**63 steps take centuries, but that is not a proof.
+body, one load and one store for many.
 
 ## What it could gain, simulated
 

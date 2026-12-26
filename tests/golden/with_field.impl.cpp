@@ -7,6 +7,7 @@
 // A `with` on a field: its object is entered and left, also when the body stores another there.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module with_field;
@@ -29,7 +30,7 @@ SNK_SMALL void Gate::init_()
 // L9: def __enter__(self) -> bool:
 SNK_SMALL bool Gate::enter_()
 {
-    this->n += 1;
+    this->n = py::counted(this->n, 1, "Gate.n");
     return true;
 }
 
@@ -37,7 +38,7 @@ SNK_SMALL bool Gate::enter_()
 //         | None) -> None:
 SNK_SMALL bool Gate::exit_(BaseException*)
 {
-    this->n -= 1;
+    this->n = py::counted(this->n, -1, "Gate.n");
     return false;
 }
 
@@ -52,18 +53,18 @@ Int Holder::use()
 {
     SNK_DEF("use", 21, Int);
 
-    Int first;  SNK_ROOTS(this, first, (Gate*) old, (py::shadow::ErasedWide) held);
+    std::int64_t first;  SNK_ROOTS(this, (Gate*) old, (py::shadow::ErasedWide) held);
     Gate* old;
     {
         auto&& held = this->g;  SNK_KEEP(held);
         py::with_(held, [&](bool) {
-            first = this->g->n;  SNK_KEEP(first);
+            first = this->g->n;
             old = this->g;  SNK_KEEP(old);
             this->g = py::init(py::make<Gate>());
         });
     }
             py::expect_none_left(); SNK_GC();
-    return py::own::add<1>(py::own::add<1>(first * 10, old->n), this->g->n);
+    return Int(py::Wide(first) * 10 + old->n + this->g->n);
 }
 
 // L29: def main() -> None:

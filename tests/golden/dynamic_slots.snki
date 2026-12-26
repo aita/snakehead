@@ -24,7 +24,7 @@ class D: heap
 class W: heap
   field a: Any
   def __init__(a: Any) -> None: noalloc; escapes a
-def h(o: Any, x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes o, x
+def h[T](o: W, x: T) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes o, x
 def $init() -> None: may raise RecursionError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, AttributeError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, AttributeError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface e7b53b169eaf337d2d24d3dfe323c119
+cpp-interface 14e3c5571d60784145fc49c0147daf74

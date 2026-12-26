@@ -247,15 +247,15 @@ l 803 804
 965 185 _made: Final[list[_BuiltIn]] = []
 file log_sinks.cppm log_sinks.py
 0 137 main()
-30 9 class Out:
-45 18 class Counter:
-63 35 sinks: list[log.Sink] = [kept.append, lambda r: print("lambda", r.msg), c.count, shown, log.Text(Out("text"), time=False)]
-89 49 log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR, kept.append),
-108 71 log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR, kept.append)))
-133 105 def bad(r: log.Record) -> None:
-140 108 def logs(r: log.Record) -> None:
-147 116 log.configure(sink=log.tee((0, bad), (0, lambda r: print("after it", r.msg))))
-160 133 later(lambda: log.info("in a lambda"))
+31 9 class Out:
+46 18 class Counter:
+64 35 sinks: list[log.Sink] = [kept.append, lambda r: print("lambda", r.msg), c.count, shown, log.Text(Out("text"), time=False)]
+90 49 log.configure(sink=log.tee((log.INFO, log.Text(Out("info"), time=False)), (log.ERROR, kept.append),
+109 71 log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR, kept.append)))
+134 105 def bad(r: log.Record) -> None:
+141 108 def logs(r: log.Record) -> None:
+148 116 log.configure(sink=log.tee((0, bad), (0, lambda r: print("after it", r.msg))))
+161 133 later(lambda: log.info("in a lambda"))
 file log_sinks.impl.cpp log_sinks.py
 0 137 main()
 31 10 def __init__(self, name: str) -> None:

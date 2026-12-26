@@ -49,6 +49,7 @@ from syntax.pyast import (
 )
 
 MARK = "$own\ue000"
+MARK_BYTES = MARK.encode("utf-8")
 BY_TEXT = ["getattr", "setattr", "hasattr", "delattr"]
 
 
@@ -56,9 +57,27 @@ def is_own(name: str) -> bool:
     return name.endswith(MARK)
 
 
-def written(s: str, stands: str = "") -> str:
-    """The text with each such name in it as the program writes it; stands: what stands for the mark."""
-    return s.replace(MARK, stands)
+def shown(message: str) -> str:
+    """An error's message with each such name in it as the program writes it."""
+    return message.replace(MARK, "")
+
+
+# The names that the program being compiled has with the mark, each with it
+MET: dict[bytes, bytes] = {}
+
+
+def meet(name: str) -> None:
+    if is_own(name):
+        s = name.encode("utf-8")
+        MET[s] = s[: len(s) - len(MARK_BYTES)]
+
+
+def written(s: bytes) -> bytes:
+    """The text with each name met in it as the program writes it. The mark after anything else is the program's own text."""
+    if len(MET) > 0 and MARK_BYTES in s:
+        for marked, name in MET.items():
+            s = s.replace(marked, name)
+    return s
 
 
 class Own:
@@ -145,8 +164,7 @@ class Body:
         self.bound: list[str] = []
         self.texts = Mapper(own.text)
 
-    def reads(self) -> Mapper:
-        """(not a field: __init__ has given the object to nothing before all its fields are set)"""
+    def reads(self) -> Scoped:
         return Scoped(self.name)
 
     def name(self, x: Expr) -> Expr:

@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file callable_module_function.cppm callable_module_function.py
-31 19 class Cell:
-47 28 class Opts:
-60 33 class Counter:
-89 15 def ident[T](x: T) -> T:
-91 16 return x
+32 19 class Cell:
+48 28 class Opts:
+61 33 class Counter:
+90 15 def ident[T](x: T) -> T:
+92 16 return x
 file callable_module_function.impl.cpp callable_module_function.py
 28 20 def __init__(self) -> None:
 32 21 self.f: Callable[[], bool] = no

@@ -39,7 +39,7 @@ struct Repo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    Int loads{};
+    std::int64_t loads{};
 
     // L8: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(str name);

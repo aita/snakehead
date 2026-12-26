@@ -1,0 +1,7 @@
+S.__init__: noraise; noalloc
+S.name: noraise; noalloc
+T.__init__: noraise; noalloc
+T.name: noraise; may allocate: line 17 calls T.name, which allocates a str (line 17)
+U.name: noraise; may allocate: line 22 calls T.name, which allocates a str (line 17)
+$init: noraise; may allocate: line 25 calls U.name, which calls T.name, which allocates a str (line 17)
+$start: noraise; may allocate: line 25 calls $init, which calls U.name, which calls T.name, which allocates a str (line 17)

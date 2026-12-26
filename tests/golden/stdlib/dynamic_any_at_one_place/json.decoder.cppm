@@ -120,6 +120,7 @@ inline Any NegInf{};
 inline Any CONSTANTS_{};
 inline Any WHITESPACE_STR{};
 inline Any scanstring{};
+inline bool snk_h_set_ZuCONSTANTS{};
 
 }  // namespace snk::json::decoder
 

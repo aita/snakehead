@@ -35,10 +35,8 @@ void f()
     SNK_DEF("f", 2, void);
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-    // L3: s = 5
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(3);
-    s->value = py::stored<Any>(s, tmp_1);  SNK_CHECK(3);
-            SNK_ROOTS(s, (fn<Any()>) rd, (Any) result_1, (Any) result_2, (str) tmp_3);
+    s->value = py::stored<Any>(s, py::dyn::unbound());
+            SNK_ROOTS(s, (fn<Any()>) rd, (Any) result_1, (Any) result_2, (str) tmp_1);
     s->value = py::stored<Any>(s, py::box(Int(5)));  SNK_GC();
 
     fn<Any()> rd = rd_closure_0{s};  SNK_KEEP(rd);
@@ -55,10 +53,7 @@ void f()
             py::print_in_turn(py::text_of_exception(s_2), result_1);
                     SNK_DROP(result_1); SNK_CHECK_GC(11);
         } SNK_FINALLY {
-            // L10: except ValueError as s:
-            //          print(s, rd())
-            Any tmp_2 = py::dyn::unbound();  SNK_CHECK(10);
-            s->value = py::stored<Any>(s, tmp_2);  SNK_CHECK(10);
+            s->value = py::stored<Any>(s, py::dyn::unbound());
         } SNK_END_TRY
     } SNK_END_GUARD  SNK_DROP(s); SNK_PASS();
     SNK_TRY {
@@ -67,8 +62,8 @@ void f()
         py::print(result_2);  SNK_DROP(result_2); SNK_CHECK_GC(13);
     } SNK_EXCEPT(NameError, e) {
         // L15: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(15);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(15);
     } SNK_END_TRY
 }
 
@@ -85,10 +80,7 @@ void k()
     SNK_DEF("k", 18, void);
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-    // L19: s = 1
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(19);
-    s->value = py::stored<Any>(s, tmp_1);  SNK_CHECK(19);
-            SNK_ROOTS(s, (fn<void()>) up, (str) tmp_4);
+    s->value = py::stored<Any>(s, py::dyn::unbound());  SNK_ROOTS(s, (fn<void()>) up, (str) tmp_2);
     s->value = py::stored<Any>(s, py::box(Int(1)));  SNK_GC();
 
     fn<void()> up = up_closure_1{s};  SNK_KEEP(up);
@@ -102,21 +94,17 @@ void k()
             up();  SNK_CHECK_GC(28);
             py::print(s->value);  SNK_CHECK_GC(29);
         } SNK_FINALLY {
-            // L27: except ValueError as s:
-            //          up()
-            //          print(s)
-            Any tmp_2 = py::dyn::unbound();  SNK_CHECK(27);
-            s->value = py::stored<Any>(s, tmp_2);  SNK_CHECK(27);
+            s->value = py::stored<Any>(s, py::dyn::unbound());
         } SNK_END_TRY
     } SNK_END_GUARD  SNK_DROP(up); SNK_PASS();
     SNK_TRY {
         // L31: print(s)
-        Any tmp_3 = py::dyn::bound(s->value, "s");  SNK_CHECK(31);
-        py::print(tmp_3);  SNK_CHECK_GC(31);
+        Any tmp_1 = py::dyn::bound(s->value, "s");  SNK_CHECK(31);
+        py::print(tmp_1);  SNK_CHECK_GC(31);
     } SNK_EXCEPT(NameError, x) {
         // L33: print(x)
-        str tmp_4 = py::exception_str(x);  SNK_KEEP(tmp_4); SNK_CHECK_GC(33);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(33);
+        str tmp_2 = py::exception_str(x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(33);
     } SNK_END_TRY
 }
 
@@ -137,9 +125,7 @@ void m()
     SNK_DEF("m", 40, void);
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-    // L41: s = 0
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(41);
-    s->value = py::stored<Any>(s, tmp_1);  SNK_CHECK(41);  SNK_ROOTS(s, (fn<str()>) rd);
+    s->value = py::stored<Any>(s, py::dyn::unbound());  SNK_ROOTS(s, (fn<str()>) rd);
     s->value = py::stored<Any>(s, py::box(Int(0)));  SNK_GC();
 
     fn<str()> rd = rd_closure_2{s};  SNK_KEEP(rd);
@@ -162,10 +148,7 @@ void m()
                     str result_2 = rd();  SNK_CHECK(52);
                     py::print(result_2);  SNK_CHECK(52);
                 } SNK_FINALLY {
-                    // L51: except ValueError as s:
-                    //          print(rd())
-                    Any tmp_2 = py::dyn::unbound();  SNK_CHECK(51);
-                    s->value = py::stored<Any>(s, tmp_2);  SNK_CHECK(51);
+                    s->value = py::stored<Any>(s, py::dyn::unbound());
                 } SNK_END_TRY
             } SNK_END_TRY
         }

@@ -4,7 +4,7 @@ each giving a key the next index the first time, whose entries are written as th
 
 from __future__ import annotations
 
-from syntax.own_member import MARK
+from syntax.own_member import written
 
 IMAGE_MAGIC = 0x43424853
 IMAGE_VERSION = 33
@@ -59,12 +59,8 @@ def float_bits(n: int) -> int:
     return sign | (e - 1 << 52) + m
 
 
-MARK_BYTES = MARK.encode("utf-8")
-
-
 def text(b: bytearray, s: bytes) -> None:
-    if s.endswith(MARK_BYTES):  # (what is shown or found by its text is the name as the program writes it)
-        s = s[: len(s) - len(MARK_BYTES)]
+    s = written(s)  # (what is shown or found by its text is the name as the program writes it)
     u32(b, len(s))
     b.extend(s)
 
@@ -144,6 +140,7 @@ class Image:
         return self.next_const()
 
     def str_const(self, s: bytes) -> int:
+        s = written(s)  # (before it is looked up: the two names are one text)
         i = self.strs.get(s)
         if i is not None:
             return i

@@ -4053,48 +4053,48 @@ l 1999 2003
 file dynamic_path_open.cppm dynamic_path_open.py
 file dynamic_path_open.impl.cpp dynamic_path_open.py
 29 7 def go(p):
-63 8 with p.open("w") as f:
-72 9 f.write("ab\nc")
-l 71 73
-74 8 with p.open("w") as f:
-l 74 86
-l 70 87
-l 88 92
-93 10 with p.open() as f:
-102 11 print([line for line in f])
-l 100 112
-113 10 with p.open() as f:
-l 113 125
-l 99 126
-l 127 131
-135 12 for line in p.open(encoding="utf-8"):
-142 13 print(repr(line))
-146 14 with p.open("ab") as f:
-154 15 f.write(b"zz")
-l 153 156
-157 14 with p.open("ab") as f:
-l 157 169
-l 152 170
-l 171 175
-176 16 for mode in ("r", "rb"):
-179 17 with p.open(mode) as f:
-188 18 print(f.read())
-l 186 190
-191 17 with p.open(mode) as f:
-l 191 203
-l 185 204
-l 205 209
-212 19 p.unlink()
-213 20 try:
-214 21 p.open()
-l 214 215
-217 23 print(e.errno, e.strerror)
-l 216 222
-f 30 223 7 go
-226 3 import pathlib
-236 4 import tempfile
-240 26 with tempfile.TemporaryDirectory() as d:
-251 27 go(pathlib.Path(d) / "x.txt")
-l 246 261
-f 227 262 1 <module>
-266 3 import pathlib
+68 8 with p.open("w") as f:
+77 9 f.write("ab\nc")
+l 76 78
+79 8 with p.open("w") as f:
+l 79 93
+l 75 94
+l 95 99
+100 10 with p.open() as f:
+109 11 print([line for line in f])
+l 107 119
+120 10 with p.open() as f:
+l 120 134
+l 106 135
+l 136 140
+144 12 for line in p.open(encoding="utf-8"):
+151 13 print(repr(line))
+155 14 with p.open("ab") as f:
+163 15 f.write(b"zz")
+l 162 165
+166 14 with p.open("ab") as f:
+l 166 180
+l 161 181
+l 182 186
+187 16 for mode in ("r", "rb"):
+190 17 with p.open(mode) as f:
+199 18 print(f.read())
+l 197 201
+202 17 with p.open(mode) as f:
+l 202 216
+l 196 217
+l 218 222
+225 19 p.unlink()
+226 20 try:
+227 21 p.open()
+l 227 228
+230 23 print(e.errno, e.strerror)
+l 229 235
+f 30 236 7 go
+239 3 import pathlib
+249 4 import tempfile
+253 26 with tempfile.TemporaryDirectory() as d:
+264 27 go(pathlib.Path(d) / "x.txt")
+l 259 274
+f 240 275 1 <module>
+279 3 import pathlib

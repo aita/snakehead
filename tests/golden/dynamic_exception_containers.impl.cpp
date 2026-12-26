@@ -26,7 +26,7 @@ void f(Any v)
 {
     SNK_DEF("f", 6, void);
 
-    Any e = py::dyn::unbound();  SNK_CHECK(7);
+    Any e = py::dyn::unbound();
             SNK_ROOTS(v, e, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5,
                     (str) tmp_6);
     e = py::box(py::exception_with<ValueError>(py::box(py::exception_with<KeyError>(v))));

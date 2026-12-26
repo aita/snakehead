@@ -9,71 +9,71 @@ l 34 36
 37 10 except ValueError as e:
 39 11 print("caught", e)
 l 38 40
-43 10 except ValueError as e:
-l 41 45
-l 37 46
-47 12 try:
-49 13 print(e)
-l 48 51
-52 15 print("unbound:", x)
-l 52 53
-f 28 54 6 after_clause
-57 18 def in_loop():
-61 19 e = 1
-64 20 for i in range(3):
-68 21 try:
-70 22 print(i, e)
-l 69 72
-73 24 print("unbound:", x)
-l 73 74
-75 25 try:
-78 26 if i == 1:
-80 27 continue
-84 28 raise ValueError(str(i))
-l 76 87
-89 29 except ValueError as e:
-93 30 if i == 2:
-95 31 break
-l 90 98
-102 29 except ValueError as e:
-l 99 104
-l 88 107
-108 25 try:
-114 32 return i
-f 58 116 18 in_loop
-119 35 def left_by_raise():
-123 36 e = 1
-125 37 try:
-126 38 try:
-128 39 raise ValueError("b")
-l 127 129
-130 40 except ValueError as e:
-133 41 raise KeyError("k")
-l 131 134
-137 40 except ValueError as e:
-l 135 139
-l 130 140
-l 126 141
-142 43 try:
-144 44 print(e)
-l 143 146
-147 46 print("unbound:", x)
-l 147 148
-l 142 149
-f 120 150 35 left_by_raise
-153 49 def not_run():
-157 50 e = 1
-159 51 try:
-l 160 160
-161 53 except ValueError as e:
-l 162 163
-l 164 168
-l 161 169
-171 55 return e
-f 154 173 49 not_run
-176 58 after_clause()
-182 59 print(in_loop())
-184 60 left_by_raise()
-186 61 print(not_run())
-f 177 188 1 <module>
-192 58 after_clause()
+41 10 except ValueError as e:
+l 41 42
+l 37 43
+44 12 try:
+46 13 print(e)
+l 45 48
+49 15 print("unbound:", x)
+l 49 50
+f 28 51 6 after_clause
+54 18 def in_loop():
+58 19 e = 1
+61 20 for i in range(3):
+65 21 try:
+67 22 print(i, e)
+l 66 69
+70 24 print("unbound:", x)
+l 70 71
+72 25 try:
+75 26 if i == 1:
+77 27 continue
+81 28 raise ValueError(str(i))
+l 73 84
+86 29 except ValueError as e:
+90 30 if i == 2:
+92 31 break
+l 87 95
+96 29 except ValueError as e:
+l 96 97
+l 85 100
+101 25 try:
+107 32 return i
+f 55 109 18 in_loop
+112 35 def left_by_raise():
+116 36 e = 1
+118 37 try:
+119 38 try:
+121 39 raise ValueError("b")
+l 120 122
+123 40 except ValueError as e:
+126 41 raise KeyError("k")
+l 124 127
+128 40 except ValueError as e:
+l 128 129
+l 123 130
+l 119 131
+132 43 try:
+134 44 print(e)
+l 133 136
+137 46 print("unbound:", x)
+l 137 138
+l 132 139
+f 113 140 35 left_by_raise
+143 49 def not_run():
+147 50 e = 1
+149 51 try:
+l 150 150
+151 53 except ValueError as e:
+l 152 153
+l 154 155
+l 151 156
+158 55 return e
+f 144 160 49 not_run
+163 58 after_clause()
+169 59 print(in_loop())
+171 60 left_by_raise()
+173 61 print(not_run())
+f 164 175 1 <module>
+179 58 after_clause()

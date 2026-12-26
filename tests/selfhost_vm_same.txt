@@ -26,6 +26,7 @@ assignment_expr_suspend
 assignment_expr_top
 assignment_expr_uses
 attr_narrowing
+aug_mult_wide
 aug_narrowed_container
 aug_reflected
 aug_stores_back
@@ -297,6 +298,7 @@ dynamic_generic_lists
 dynamic_genexp_reads
 dynamic_genexp_stop
 dynamic_hash_of_large
+dynamic_hash_secret
 dynamic_import_dataclasses
 dynamic_init_again
 dynamic_inplace
@@ -497,6 +499,9 @@ features_structural
 features_text_bytes
 field_aug_stores
 field_count_test
+field_ranges
+field_ranges_by_name
+field_ranges_computed_name
 filter_none_generator
 finally_bare_raise
 finally_inner_loop
@@ -627,6 +632,7 @@ global_set_by_call
 globals
 hasattr_module_branches
 hash_of_large
+hash_secret
 hashable_bound
 hashable_listed
 hashes
@@ -683,6 +689,7 @@ int_big_conversions
 int_bit_count
 int_bits
 int_comparisons
+int_constant_computed
 int_constants
 int_constants_long
 int_divide_big
@@ -923,7 +930,12 @@ overloads
 override_default_dropped
 override_defaults
 override_wider
+own_mark_text
+own_private_names_dynamic
+own_private_places
+own_private_places_dynamic
 ownlists
+ownnames
 parsing
 paths
 percent_order
@@ -1178,6 +1190,8 @@ stdliblists
 step_without_alloc
 stop_iteration_value
 storage_given_back
+std_names_by_text
+stored_names_std
 str_find_periodic
 str_grow
 str_hash_kept
@@ -1243,12 +1257,15 @@ type_aliases
 type_as_function
 type_checking_annotations
 type_checking_reads
+type_is
+type_is_dynamic
 type_name_union
 type_statement
 type_statement_dynamic
 type_values
 typechecking
 typed_dicts
+typeis
 types_closable
 types_closable_files
 typesonly
@@ -1378,6 +1395,7 @@ vm_dynamic_kept_objects
 vm_dynamic_keyerror
 vm_dynamic_known_classes
 vm_dynamic_library
+vm_dynamic_list_method_values
 vm_dynamic_live
 vm_dynamic_long_displays
 vm_dynamic_loop_instructions

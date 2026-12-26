@@ -258,9 +258,9 @@ l 769 773
 803 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_asked.cppm threads_asked.py
 0 297 main()
-38 10 class Cell:
-50 15 class Box:
-102 155 def drain() -> None:
+39 10 class Cell:
+51 15 class Box:
+103 155 def drain() -> None:
 file threads_asked.impl.cpp threads_asked.py
 0 297 main()
 35 11 def __init__(self, v: int) -> None:

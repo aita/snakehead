@@ -20,7 +20,7 @@ import _dyn_collections;
 namespace snk::dynamic_re_any_patterns {
 
 namespace py = snakehead;
-using py::Any, py::list;
+using py::Any, py::list, py::str;
 
 }  // namespace snk::dynamic_re_any_patterns
 
@@ -37,7 +37,7 @@ inline list<Any> fs = list<Any>::of_object(nullptr);
 SNK_SMALL Any rx(Any p);
 
 // L8: def f(p, s):
-Any f(Any p, Any s);
+Any f(str p, str s);
 
 // L13: lambda m:
 struct lambda_closure_0 {
