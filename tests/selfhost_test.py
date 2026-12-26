@@ -7,7 +7,7 @@ value are in them as `build` compiles them), the port prints the trees, and each
 file, the source map included, must be byte for byte the same; so must the function digests. The
 interface summaries (.snki) are not the printer's.
 
-Each module's tree is printed by itself too (print_cpp.py --trees), in both forms, with and without
+Each module's tree is printed by itself too (print_cpp.py --trees), with and without
 splitting the member functions from their classes (a release build without link-time optimisation
 does not), and compared with compiler/ocaml/tests/cpp_tree/replay.ml, which does the same with the OCaml
 printer.
@@ -38,6 +38,7 @@ mypy is installed.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -73,13 +74,14 @@ def run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
 
 def in_parts(cmd: list[str], listed: Path) -> list[subprocess.CompletedProcess[str]]:
     """[cmd] on the lines of [listed], a list of files to work through: as many processes at once as there are processors, each with
-    a part of the lines. The port takes minutes for all of them, and one line's work needs no other's."""
+    some of the lines. The port takes minutes for all of them, and one line's work needs no other's."""
     lines = listed.read_text(encoding="utf-8").splitlines(keepends=True)
-    n = min(os.cpu_count() or 1, len(lines)) or 1
+    at_once = os.cpu_count() or 1
+    n = min(4 * at_once, len(lines)) or 1   # (more parts than processors: some programs take a hundred times as long as others)
     parts = [listed.with_name(f"{listed.name}.{k}") for k in range(n)]
     for k, part in enumerate(parts):
         part.write_text("".join(lines[k::n]), encoding="utf-8")
-    with ThreadPoolExecutor(n) as pool:
+    with ThreadPoolExecutor(at_once) as pool:
         return list(pool.map(lambda part: run([*cmd, str(part)], cwd=ROOT), parts))
 
 
@@ -123,6 +125,21 @@ def differences(want: Path, got: Path) -> list[str]:
             k = next((i for i, (x, y) in enumerate(zip(la, lb)) if x != y), min(len(la), len(lb)))
             out.append(f"{name}:{k + 1}:\n  want {b''.join(la[k:k + 1])!r}\n  got  {b''.join(lb[k:k + 1])!r}")
     return out
+
+
+def distinct(out: Path, jobs: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Those of [jobs] whose modules' trees no other before them has byte for byte: a program's are nearly always the same in the two forms,
+    and what --trees makes of them (each split in every way, and the digests) depends on nothing else in the document."""
+    seen: set[bytes] = set()
+    first = []
+    for form, name in jobs:
+        text = (out / f"{form}.{name}.json").read_bytes()
+        at = text.find(b'"mods":')
+        trees = hashlib.sha256(text[max(at, 0):]).digest()
+        if trees not in seen:
+            seen.add(trees)
+            first.append((form, name))
+    return first
 
 
 def compare(what: str, port: list[str], out: Path, jobs: list[tuple[str, str]], kind: str, options: list[str]) -> bool:
@@ -455,15 +472,17 @@ def main() -> int:
                     print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
                     return 1
                 built["compiled"] = [r.stdout.splitlines()[-1]]
-        for form, name in jobs:
+        alone = distinct(out, jobs)
+        for form, name in alone:
             (out / "trees" / form / name).mkdir(parents=True)
         listed = out / "replay.list"
-        listed.write_text("".join(f"{out / f'{f}.{n}.json'} {out / 'trees' / f / n}\n" for f, n in jobs), encoding="utf-8")
+        listed.write_text("".join(f"{out / f'{f}.{n}.json'} {out / 'trees' / f / n}\n" for f, n in alone), encoding="utf-8")
         for r in in_parts([str(args.replay)], listed):
             ok &= r.returncode == 0
             print(f"ocaml replay: {r.stdout.strip()}{r.stderr.strip()}")
-        ok &= all([compare(what, port, out, jobs, kind, options)
-                   for what, port in ports.items() for kind, options in (("want", []), ("trees", ["--trees"]))])
+        # (the digests are of the trees: compared once, with those of --trees)
+        ok &= all([compare(what, port, out, of, kind, options)
+                   for what, port in ports.items() for kind, of, options in (("want", jobs, ["--no-digests"]), ("trees", alone, ["--trees"]))])
         ok &= no_order(args.snakehead.resolve(), ports, out)
         ok &= effects(args.snakehead.resolve(), effects_ports, out, corpus)
         ok &= images(args.snakehead.resolve(), vmgen_ports, out, args.update_same)
