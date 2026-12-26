@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_top_lambdas {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_top_lambdas
 
@@ -46,7 +46,7 @@ struct D : Object {
     SNK_SMALL Any ho(Any n);
 
     // L16: def last(self, n):
-    SNK_SMALL Any last(Any n);
+    SNK_SMALL Any last(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -111,8 +111,9 @@ inline const py::dyn::Method snk_dyn_D_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<D*>(o)->ho(a[0]);
         }},
     {"last", snk_dyn_D_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<D*>(o)->last(a[0]);
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return static_cast<D*>(o)->last(a0_); }},
 };
 inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, snk_dyn_D_methods_, 2,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; }, nullptr, 0,

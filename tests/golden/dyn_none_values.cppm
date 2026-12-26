@@ -72,7 +72,7 @@ struct U : T {
     static const py::Descriptor descriptor;
 
     // L42: def many(self, k):
-    Any many(Any k);
+    Any many(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -147,8 +147,9 @@ inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 inline const py::dyn::Param snk_dyn_U_params0_[] = {{"k", 0, false}};
 inline const py::dyn::Method snk_dyn_U_methods_[] = {
     {"many", snk_dyn_U_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<U*>(o)->many(a[0]);
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return static_cast<U*>(o)->many(a0_); }},
 };
 inline const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, nullptr, 0, snk_dyn_U_methods_, 1,
         nullptr, 0, nullptr, nullptr, 0,

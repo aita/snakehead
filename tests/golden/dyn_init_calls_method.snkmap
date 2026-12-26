@@ -1,54 +1,54 @@
 snakehead-sourcemap 1
 file dyn_init_calls_method.cppm dyn_init_calls_method.py
-29 6 class Store:
-51 21 class Sheets:
-73 58 class Reg:
-91 77 class Sub(Reg):
-113 102 self.cb = lambda: self.v + k
-121 100 class Num:
-139 116 class C:
-156 134 class A:
-174 144 class B:
-g 240
-241 144 class B:
-g 244
-245 144 class B:
-g 248
-249 144 class B:
-g 284
-285 144 class B:
-g 290
-291 144 class B:
-g 293
-294 144 class B:
-g 327
-328 144 class B:
-g 330
-331 144 class B:
-g 334
-335 144 class B:
-g 370
-371 144 class B:
-g 374
-375 144 class B:
-g 377
-378 144 class B:
-g 406
-407 144 class B:
-g 409
-410 144 class B:
-g 433
-434 144 class B:
-g 437
-438 144 class B:
-g 466
-467 144 class B:
-g 470
-471 144 class B:
-g 493
-494 144 class B:
-g 496
-497 144 class B:
+30 6 class Store:
+52 21 class Sheets:
+74 58 class Reg:
+92 77 class Sub(Reg):
+114 102 self.cb = lambda: self.v + k
+122 100 class Num:
+140 116 class C:
+157 134 class A:
+175 144 class B:
+g 241
+242 144 class B:
+g 245
+246 144 class B:
+g 249
+250 144 class B:
+g 285
+286 144 class B:
+g 291
+292 144 class B:
+g 294
+295 144 class B:
+g 329
+330 144 class B:
+g 332
+333 144 class B:
+g 336
+337 144 class B:
+g 372
+373 144 class B:
+g 376
+377 144 class B:
+g 379
+380 144 class B:
+g 408
+409 144 class B:
+g 412
+413 144 class B:
+g 438
+439 144 class B:
+g 442
+443 144 class B:
+g 471
+472 144 class B:
+g 475
+476 144 class B:
+g 498
+499 144 class B:
+g 501
+502 144 class B:
 file dyn_init_calls_method.impl.cpp dyn_init_calls_method.py
 25 7 def __init__(self, name):
 29 8 self.root = self._place(name)
@@ -76,115 +76,115 @@ f 73 95 22 __init__
 111 33 self.width = len(data)
 f 99 114 31 _read
 117 35 def get(self, k):
-124 36 if k not in self.cache:
-132 37 self.cache[k] = self.store.parts[k]
-142 38 return self.cache[k]
-f 118 147 35 get
-150 78 def __init__(self, n):
-154 79 super().__init__(n)
-156 80 self.extra = self.total()
-158 81 self.more = 5
-f 151 159 78 __init__
-162 83 def reset(self):
-167 84 super().reset()
-168 85 self.count = 7
-f 163 169 83 reset
-172 87 def total(self):
-178 88 try:
-180 89 return self.more
-l 179 184
-187 91 return repr(e)
-l 185 190
-191 88 try:
-f 173 194 87 total
-197 101 def __init__(self, k):
-201 102 self.cb = lambda: self.v + k
-203 103 self.setup(k)
-204 104 self.v = k
-f 198 205 101 __init__
-208 106 def setup(self, k):
-212 107 try:
-214 108 print(self.cb())
-l 213 218
-220 110 print(e)
-l 219 222
-f 209 223 106 setup
-226 117 def __init__(self, f):
-230 118 self.start(f)
-231 119 if f:
-232 120 self.late = 1
-235 121 self.end = 2
-f 227 236 117 __init__
-239 123 def start(self, f):
-244 124 self.x = f
-f 240 245 123 start
-248 135 def __init__(self, n):
-252 136 self.n = n
-253 137 self.setup()
-254 138 self.done = True
-f 249 255 135 __init__
-258 140 def setup(self):
-264 141 self.x = self.n + 1
-f 259 267 140 setup
-270 145 def __init__(self):
-274 146 self.look()
-275 147 self.y = 1
-f 271 276 145 __init__
-279 149 def look(self):
-284 150 print(self.y)
-f 280 286 149 look
-289 61 def show(self):
-294 62 return hasattr(self, "last"), getattr(self, "last", "none")
-f 290 300 61 show
-303 64 def __init__(self, n):
-308 65 self.n = n
-310 66 Reg.all.append(self)
-313 67 print(peek(self), self.show())
-316 68 self.reset()
-317 69 self.last = n * 2
-320 70 print(peek(self), self.show())
-f 304 323 64 __init__
-326 72 def reset(self):
-333 73 self.items = [self.n]
-337 74 self.count = 0
-f 327 338 72 reset
-341 102 self.cb = lambda: self.v + k
-f 342 350 102 <lambda>
-353 51 def peek(o):
-360 52 try:
-362 53 return o.last
-l 361 365
-368 55 return str(e)
-l 366 371
-372 52 try:
-f 354 375 51 peek
-378 0 
-398 41 w = Store("main")
-402 42 t = Sheets(w)
-406 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
-423 44 try:
-424 45 Sheets(w, True)
-l 424 425
-427 47 print(e)
-l 426 429
-431 48 print(hasattr(t, "cache"), hasattr(t, "other"))
-440 59 all = []
-444 94 s = Sub(3)
-447 95 print(s.extra, s.count, s.items)
-456 96 Reg(1)
-458 97 print(len(Reg.all), Reg.all[0] is s)
-466 113 print(Num(4).cb())
-474 127 print(C(True).late, C(False).end)
-483 128 try:
-485 129 print(C(False).late)
-l 484 489
-491 131 print(e)
-l 490 493
-496 153 print(A(1).x, A(2).done)
-505 154 try:
-506 155 B()
-l 506 507
-509 157 print(e)
-l 508 511
-f 379 512 1 <module>
-516 0 
+125 36 if k not in self.cache:
+133 37 self.cache[k] = self.store.parts[k]
+144 38 return self.cache[k]
+f 118 149 35 get
+152 78 def __init__(self, n):
+156 79 super().__init__(n)
+158 80 self.extra = self.total()
+160 81 self.more = 5
+f 153 161 78 __init__
+164 83 def reset(self):
+169 84 super().reset()
+170 85 self.count = 7
+f 165 171 83 reset
+174 87 def total(self):
+180 88 try:
+182 89 return self.more
+l 181 186
+189 91 return repr(e)
+l 187 192
+193 88 try:
+f 175 196 87 total
+199 101 def __init__(self, k):
+203 102 self.cb = lambda: self.v + k
+205 103 self.setup(k)
+206 104 self.v = k
+f 200 208 101 __init__
+211 106 def setup(self, k):
+215 107 try:
+217 108 print(self.cb())
+l 216 221
+223 110 print(e)
+l 222 225
+f 212 226 106 setup
+229 117 def __init__(self, f):
+233 118 self.start(f)
+234 119 if f:
+235 120 self.late = 1
+238 121 self.end = 2
+f 230 239 117 __init__
+242 123 def start(self, f):
+247 124 self.x = f
+f 243 248 123 start
+251 135 def __init__(self, n):
+255 136 self.n = n
+256 137 self.setup()
+257 138 self.done = True
+f 252 258 135 __init__
+261 140 def setup(self):
+267 141 self.x = self.n + 1
+f 262 270 140 setup
+273 145 def __init__(self):
+277 146 self.look()
+278 147 self.y = 1
+f 274 279 145 __init__
+282 149 def look(self):
+287 150 print(self.y)
+f 283 289 149 look
+292 61 def show(self):
+297 62 return hasattr(self, "last"), getattr(self, "last", "none")
+f 293 303 61 show
+306 64 def __init__(self, n):
+311 65 self.n = n
+313 66 Reg.all.append(self)
+316 67 print(peek(self), self.show())
+319 68 self.reset()
+320 69 self.last = n * 2
+323 70 print(peek(self), self.show())
+f 307 326 64 __init__
+329 72 def reset(self):
+336 73 self.items = [self.n]
+340 74 self.count = 0
+f 330 341 72 reset
+344 102 self.cb = lambda: self.v + k
+f 345 354 102 <lambda>
+357 51 def peek(o):
+363 52 try:
+365 53 return o.last
+l 364 369
+372 55 return str(e)
+l 370 375
+376 52 try:
+f 358 379 51 peek
+382 0 
+402 41 w = Store("main")
+406 42 t = Sheets(w)
+410 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
+426 44 try:
+427 45 Sheets(w, True)
+l 427 428
+430 47 print(e)
+l 429 432
+434 48 print(hasattr(t, "cache"), hasattr(t, "other"))
+443 59 all = []
+447 94 s = Sub(3)
+450 95 print(s.extra, s.count, s.items)
+459 96 Reg(1)
+461 97 print(len(Reg.all), Reg.all[0] is s)
+469 113 print(Num(4).cb())
+476 127 print(C(True).late, C(False).end)
+485 128 try:
+487 129 print(C(False).late)
+l 486 491
+493 131 print(e)
+l 492 495
+498 153 print(A(1).x, A(2).done)
+507 154 try:
+508 155 B()
+l 508 509
+511 157 print(e)
+l 510 513
+f 383 514 1 <module>
+518 0 

@@ -20,7 +20,7 @@ import threading;
 namespace snk::threads_untyped {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::threads_untyped
 
@@ -65,7 +65,7 @@ inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
 
 // L25: def pick(table, key, other=None):
-SNK_SMALL Any pick(Any table, Any key, Any other = Any());
+SNK_SMALL Any pick(Any table, str key, Optional<Int> other = Optional<Int>{py::nothing});
 
 // L38: def work(n):
 Any work(Any n);

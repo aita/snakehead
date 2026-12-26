@@ -1,0 +1,76 @@
+snakehead-sourcemap 1
+file flow_function_fields.cppm flow_function_fields.py
+32 7 class Record:
+45 12 class Task:
+66 26 def add(record, step):
+73 30 def double(record, step):
+84 39 def each(xs, f):
+88 40 out = []
+89 41 for x in xs:
+91 42 out.append(f(x))
+94 43 return out
+f 85 95 39 each
+97 39 def each(xs, f):
+101 40 out = []
+102 41 for x in xs:
+104 42 out.append(f(x))
+107 43 return out
+f 98 108 39 each
+111 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+g 143
+144 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+g 168
+169 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+g 173
+174 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+g 176
+177 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+file flow_function_fields.impl.cpp flow_function_fields.py
+27 8 def __init__(self):
+31 9 self.count = 0
+f 28 32 8 __init__
+35 13 def __init__(self, link, record, fn):
+39 14 self.link = link
+40 15 self.record = record
+41 16 self.fn = fn
+f 36 42 13 __init__
+45 18 def run(self, step):
+50 19 return self.fn(self.record, step)
+f 46 53 18 run
+56 21 def fn_of(self):
+58 22 return self.fn
+61 26 def add(record, step):
+70 27 record.count = record.count + step
+78 28 return record.count
+f 62 81 26 add
+83 30 def double(record, step):
+92 31 record.count = record.count * 2 + step
+102 32 return record.count
+f 84 105 30 double
+108 25 def chain():
+112 26 def add(record, step):
+114 30 def double(record, step):
+117 34 t = Task(None, Record(), add)
+g 124
+125 34 t = Task(None, Record(), add)
+128 35 t = Task(t, Record(), double)
+g 134
+135 35 t = Task(t, Record(), double)
+138 36 return t
+f 109 139 25 chain
+141 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+f 142 148 55 <lambda>
+f 151 157 55 <lambda>
+160 46 def main():
+170 47 t = chain()
+177 48 total = 0
+178 49 while t is not None:
+179 50 for i in range(3):
+181 51 total += t.run(i + 1)
+187 52 print(t.record.count, t.fn_of() is t.fn)
+199 53 t = t.link
+203 54 print(total)
+205 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+f 161 214 46 main
+217 58 main()
+f 218 222 1 <module>

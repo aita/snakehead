@@ -67,13 +67,14 @@ Any total(Any row)
 }
 
 // L27: def scaled(x, by=RATE, times=COUNT):
-SNK_SMALL Any scaled(Any x, Any by, Any times)
+SNK_SMALL Any scaled(Any x, Any by, Int times)
 {
-    SNK_DEF("scaled", 27, Any);  SNK_ROOTS(times, (Any) tmp_1);
+    SNK_DEF("scaled", 27, Any);  SNK_ROOTS(times, (Any) tmp_1, (Any) tmp_2);
 
     // L28: return x * by * times
     Any tmp_1 = py::dyn::mul(x, by);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    Any tmp_2 = py::dyn::mul(tmp_1, times);  SNK_CHECK(28);
+    Any tmp_2 = py::dyn::mul(tmp_1, py::box(times));
+            SNK_KEEP(tmp_2); SNK_DROP(times, tmp_1); SNK_CHECK_GC(28);
     return tmp_2;
 }
 
@@ -158,7 +159,7 @@ void snk_h_top()
             py::stored_global<Any>(py::box(dynamic_types_kept::RATE));  SNK_GC();
 
     dynamic_types_kept::snk_h_default_scaledZd_times =
-            py::stored_global<Any>(py::box(dynamic_types_kept::COUNT));  SNK_GC();
+            py::stored_global<Int>(dynamic_types_kept::COUNT);
 
     dynamic_types_kept::snk_h_default_sameZd_t = py::stored_global<Any>(dynamic_types_kept::PAIR);
 
@@ -535,10 +536,10 @@ void snk_h_top()
             SNK_KEEP(held97_2); SNK_CHECK_GC(97);
 
     Any held97_3 = dynamic_types_kept::scaled(py::box(Int(2)),
-            dynamic_types_kept::snk_h_default_scaledZd_by, py::box(Int(1)));
+            dynamic_types_kept::snk_h_default_scaledZd_by, 1);
             SNK_KEEP(held97_3); SNK_CHECK_GC(97);
 
-    Any held97_4 = dynamic_types_kept::scaled(py::box(1.0), py::box(Int(1)), py::box(Int(1)));
+    Any held97_4 = dynamic_types_kept::scaled(py::box(1.0), py::box(Int(1)), 1);
             SNK_KEEP(held97_4); SNK_CHECK_GC(97);
 
     py::print_in_turn(held97, held97_2, held97_3, held97_4);  SNK_CHECK_GC(97);

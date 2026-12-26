@@ -104,19 +104,20 @@ SNK_SMALL str Named::repr_()
 }
 
 // L25: def pick(table, key, other=None):
-SNK_SMALL Any pick(Any table, Any key, Any other)
+SNK_SMALL Any pick(Any table, str key, Optional<Int> other)
 {
-    SNK_DEF("pick", 25, Any);  SNK_ROOTS(table, key, other, (Any) value_1);
+    SNK_DEF("pick", 25, Any);  SNK_ROOTS(table, key, other, (Any) value_1, (Any) tmp_2);
 
     // L26: return table[key] if key in table else other
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key, table}));
+    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(key), table}));
             SNK_CHECK_GC(26);
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_1) {
-        Any tmp_2 = py::dyn::getitem(table, key);  SNK_CHECK(26);
+        Any tmp_2 = py::dyn::getitem(table, py::box(key));  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = std::visit([](const auto& v) { return py::box(v); }, other);
+                SNK_KEEP(value_1); SNK_GC();
     }
     return value_1;
 }
@@ -169,13 +170,13 @@ Any work(Any n)
                         SNK_CHECK(43);
                 // L44: if pick(table, "a") != 1 or pick(table, "none", i) != i:
                 //          seen = seen - 100
-                Any pick_1 = threads_untyped::pick(py::load_global(threads_untyped::table),
-                        py::box(str("a")), Any());  SNK_KEEP(pick_1); SNK_CHECK(44);
+                Any pick_1 = threads_untyped::pick(py::load_global(threads_untyped::table), "a",
+                        Optional<Int>{py::nothing});  SNK_KEEP(pick_1); SNK_CHECK(44);
                 bool tmp_3 = py::dyn::ne(pick_1, py::box(Int(1)));  SNK_CHECK(44);
                 bool or_1 = tmp_3;
                 if (!or_1) {
                     Any pick_2 = threads_untyped::pick(py::load_global(threads_untyped::table),
-                            py::box(str("none")), py::box(i_2));  SNK_KEEP(pick_2); SNK_CHECK(44);
+                            "none", Optional<Int>{py::some, i_2});  SNK_KEEP(pick_2); SNK_CHECK(44);
                     bool tmp_4 = py::dyn::ne(pick_2, py::box(i_2));
                             SNK_DROP(pick_2); SNK_CHECK(44);
                     or_1 = tmp_4;
@@ -272,14 +273,13 @@ Any work(Any n)
                         py::box(Int(py::mod64(i, 5))), py::box(list<Any>{n}));  SNK_CHECK(43);
                 // L44: if pick(table, "a") != 1 or pick(table, "none", i) != i:
                 //          seen = seen - 100
-                Any pick_3 = threads_untyped::pick(py::load_global(threads_untyped::table),
-                        py::box(str("a")), Any());  SNK_KEEP(pick_3); SNK_CHECK(44);
+                Any pick_3 = threads_untyped::pick(py::load_global(threads_untyped::table), "a",
+                        Optional<Int>{py::nothing});  SNK_KEEP(pick_3); SNK_CHECK(44);
                 bool tmp_28 = py::dyn::ne(pick_3, py::box(Int(1)));  SNK_CHECK(44);
                 bool or_2 = tmp_28;
                 if (!or_2) {
                     Any pick_4 = threads_untyped::pick(py::load_global(threads_untyped::table),
-                            py::box(str("none")), py::box(Int(i)));
-                            SNK_KEEP(pick_4); SNK_CHECK(44);
+                            "none", Optional<Int>{py::some, i});  SNK_KEEP(pick_4); SNK_CHECK(44);
                     bool tmp_29 = py::dyn::ne(pick_4, py::box(Int(i)));
                             SNK_DROP(pick_4); SNK_CHECK(44);
                     or_2 = tmp_29;

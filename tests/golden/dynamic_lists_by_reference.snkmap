@@ -164,19 +164,19 @@ f 188 194 103 clear
 f 198 276 50 main
 279 115 def pairs(xs):
 283 116 return [(i, x) for i, x in enumerate(xs)]
-f 280 300 115 pairs
-303 119 def ints(n):
-307 120 return [i for i in range(n)]
-f 304 338 119 ints
-341 0 
-352 111 main()
-355 131 p = pairs("ab")
-359 132 p.append(3)
-362 133 n = ints(3)
-366 134 n.append("x")
-369 135 q = Q(1)
-371 136 q.add(7)
-372 137 q.items[0] = None
-375 138 print(p, n, q.items)
-f 342 380 1 <module>
-384 0 
+f 280 297 115 pairs
+300 119 def ints(n):
+304 120 return [i for i in range(n)]
+f 301 329 119 ints
+332 0 
+342 111 main()
+345 131 p = pairs("ab")
+347 132 p.append(3)
+350 133 n = ints(3)
+352 134 n.append("x")
+355 135 q = Q(1)
+357 136 q.add(7)
+358 137 q.items[0] = None
+361 138 print(p, n, q.items)
+f 333 366 1 <module>
+370 0 

@@ -3,18 +3,18 @@ file dyn_eq_object.cppm dyn_eq_object.py
 26 5 class Named:
 49 20 class Louder(Named):
 65 29 class Declines:
-g 113
-114 29 class Declines:
 g 117
 118 29 class Declines:
-g 120
-121 29 class Declines:
-g 137
-138 29 class Declines:
-g 140
-141 29 class Declines:
-g 156
-157 29 class Declines:
+g 121
+122 29 class Declines:
+g 124
+125 29 class Declines:
+g 141
+142 29 class Declines:
+g 144
+145 29 class Declines:
+g 160
+161 29 class Declines:
 file dyn_eq_object.impl.cpp dyn_eq_object.py
 24 6 def __init__(self, name):
 26 7 self.name = name
@@ -43,15 +43,14 @@ f 103 117 30 __eq__
 120 36 def ask(x, values):
 125 37 print([x == v for v in values], [v == x for v in values], [x != v for v in values])
 f 121 148 36 ask
-151 0 
-165 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-177 41 x = Named("one")
-179 42 ask(x, values)
-181 43 print(x == "one", "one" == x, x != "one", x == 3, x == Named("two"))
-190 44 print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in {"one"}, [None, "one"].index(x), ["one", x].count("one"))
-218 45 ask(Louder("one"), ["one", 3, None])
-222 46 print(Louder("two") in ["one", "two"])
-230 47 d = Declines()
-232 48 ask(d, ["yes", "no", 1, None, d])
-f 152 239 1 <module>
-243 0 
+151 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+178 41 x = Named("one")
+180 42 ask(x, values)
+183 43 print(x == "one", "one" == x, x != "one", x == 3, x == Named("two"))
+197 44 print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in {"one"}, [None, "one"].index(x), ["one", x].count("one"))
+234 45 ask(Louder("one"), ["one", 3, None])
+238 46 print(Louder("two") in ["one", "two"])
+248 47 d = Declines()
+250 48 ask(d, ["yes", "no", 1, None, d])
+f 152 257 1 <module>
+261 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]

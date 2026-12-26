@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_set_small_table {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 
 }  // namespace snk::dynamic_set_small_table
 
@@ -27,7 +27,7 @@ export namespace snk::dynamic_set_small_table {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
+    Int x{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int x);
@@ -43,11 +43,11 @@ struct K : Object {
 inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
-inline Any ACT{};
 inline Any LOG{};
+inline list<fn<void()>> ACT = list<fn<void()>>::of_object(nullptr);
 
 // L25: def show(a, b=""):
-void show(Any a, Any b = py::box(str("")));
+SNK_SMALL void show(Any a, Any b = py::box(str("")));
 
 // L34: def cut():
 struct cut_closure_0 {
@@ -64,8 +64,8 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, ACT);
     py::trace(tracer, LOG);
+    py::trace(tracer, ACT);
 }
 
 // dynamic_set_small_table.py's top, which the initialisation runs.
@@ -80,7 +80,9 @@ void snk_h_start();
 
 // the names of class K for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_K_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<K*>(o)->x; }),
+    {"x", [](Object* o) -> Any { return py::box(static_cast<K*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<K*>(o)->x = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_K_params0_[] = {{"x", 0, false}};
 inline const py::dyn::Param snk_dyn_K_params3_[] = {{"other", 0, false}};

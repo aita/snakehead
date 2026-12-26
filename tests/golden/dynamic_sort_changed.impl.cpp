@@ -99,12 +99,10 @@ void main()
 {
     SNK_DEF("main", 24, void);
 
-    Any make = py::dyn::unbound();  SNK_CHECK(25);
     Any xs = py::dyn::unbound();  SNK_CHECK(25);
-            SNK_ROOTS(make, xs, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_make_25_4, (Any) tmp_3, (Any) tmp_5, (str) tmp_6, (Any) held38,
-                    (Any) held38_2, (Any) tmp_7, (Any) held38_3, (Any) snk_u, (Any) tmp_8,
-                    (Any) held38_4);
+            SNK_ROOTS(xs, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (Any) make,
+                    (Any) tmp_3, (Any) tmp_5, (str) tmp_6, (Any) held38, (Any) held38_2,
+                    (Any) tmp_7, (Any) held38_3, (Any) snk_u, (Any) tmp_8, (Any) held38_4);
     // L25: for make in [grow, clear]:
     //          xs = [3, 1, 2]
     //          try:
@@ -130,8 +128,7 @@ void main()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
     {
         auto&& held = list<Any>{tmp_1, tmp_2};  SNK_KEEP(held);
-        for (Any _dyn_make_25_4 : held) {  SNK_KEEP(_dyn_make_25_4); SNK_GC_POLL(25);
-            make = _dyn_make_25_4;  SNK_KEEP(make);
+        for (Any make : held) {  SNK_KEEP(make); SNK_GC_POLL(25);
             xs = py::box(list<Any>{py::box(Int(3)), py::box(Int(1)), py::box(Int(2))});
                     SNK_KEEP(xs);
             SNK_TRY {
@@ -186,7 +183,7 @@ void main()
             SNK_KEEP(tmp_8); SNK_CHECK_GC(38);
     Any held38_4 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse",
             {snk_u, tmp_8, py::box(true)});
-            SNK_KEEP(held38_4); SNK_DROP(make, snk_u, tmp_7, tmp_8, xs); SNK_CHECK_GC(38);
+            SNK_KEEP(held38_4); SNK_DROP(snk_u, tmp_7, tmp_8, xs); SNK_CHECK_GC(38);
     py::print_in_turn(held38, held38_2, held38_3, held38_4);
             SNK_DROP(held38, held38_2, held38_3, held38_4); SNK_CHECK_GC(38);
 }

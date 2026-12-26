@@ -176,12 +176,12 @@ SNK_SMALL str Money::str_()
 }
 
 // L44: def scaled(self, k, *, rounding="down"):
-Money* Money::scaled(Any k, Any rounding)
+Money* Money::scaled(Any k, str rounding)
 {
     SNK_DEF("scaled", 44, Money*);
 
     static constinit const py::dyn::Site site_rate_1{"rate"};
-            SNK_ROOTS(this, rounding, (Any) tmp_1, (Any) tmp_2, (Any) v, (Int) value_1, (Any) tmp_6,
+            SNK_ROOTS(this, rounding, (Any) tmp_1, (Any) tmp_2, (Any) v, (Int) value_1, (Any) tmp_5,
                     (Any) cents_1);
     // L45: v = self.cents * k * self.rate
     Any tmp_1 = py::dyn::mul(this->cents, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
@@ -189,17 +189,16 @@ Money* Money::scaled(Any k, Any rounding)
     Any tmp_3 = py::dyn::getattr(site_rate_1, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(45);
     Any v = py::dyn::mul(tmp_1, tmp_3);  SNK_KEEP(v); SNK_DROP(tmp_1); SNK_CHECK(45);
     // L46: return Money(int(v) if rounding == "down" else int(v + 0.5), self.cur)
-    bool tmp_4 = py::dyn::eq(rounding, py::box(str("down")));  SNK_DROP(rounding); SNK_CHECK_GC(46);
     Int value_1;  SNK_KEEP(value_1);
-    if (tmp_4) {
-        Int tmp_5 = py::dyn::whole_of(v);  SNK_CHECK(46);
-        value_1 = tmp_5;  SNK_KEEP(value_1);
+    if (rounding == "down") {
+        Int tmp_4 = py::dyn::whole_of(v);  SNK_CHECK(46);
+        value_1 = tmp_4;  SNK_KEEP(value_1);
     } else {
-        Any tmp_6 = py::dyn::add(v, py::box(0.5));  SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
-        Int tmp_7 = py::dyn::whole_of(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(46);
-        value_1 = tmp_7;  SNK_KEEP(value_1);
+        Any tmp_5 = py::dyn::add(v, py::box(0.5));  SNK_KEEP(tmp_5); SNK_CHECK_GC(46);
+        Int tmp_6 = py::dyn::whole_of(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(46);
+        value_1 = tmp_6;  SNK_KEEP(value_1);
     }
-            SNK_DROP(v);
+            SNK_DROP(rounding, v);
     Any cents_1 = py::box(value_1);  SNK_KEEP(cents_1); SNK_GC();
     return py::init(py::make<Money>(), cents_1, this->cur);
 }

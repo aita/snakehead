@@ -76,7 +76,7 @@ struct Q : Object {
     void init_(Int a);
 
     // L127: def add(self, x):
-    SNK_SMALL void add(Any x);
+    SNK_SMALL void add(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -240,10 +240,10 @@ struct clear_closure_4 {
 void main();
 
 // L115: def pairs(xs):
-Any pairs(Any xs);
+Any pairs(str xs);
 
 // L119: def ints(n):
-Any ints(Any n);
+Any ints(Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -368,8 +368,9 @@ inline const py::dyn::Method snk_dyn_Q_methods_[] = {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
         static_cast<Q*>(o)->init_(a0_); return Any(); }},
     {"add", snk_dyn_Q_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Q*>(o)->add(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Q*>(o)->add(a0_); return Any(); }},
 };
 inline const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_list_of_tuples {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_list_of_tuples
 
@@ -34,7 +34,7 @@ struct Q : Object {
     void init_(Int a);
 
     // L63: def add(self, x):
-    SNK_SMALL void add(Any x);
+    SNK_SMALL void add(str x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -48,34 +48,34 @@ inline Any x{};
 inline bool snk_h_set_x{};
 
 // L5: def f(px, py):
-Any f(Any px, Any py);
+Any f(Int px, Int py);
 
 // L10: def pairs(xs):
-Any pairs(Any xs);
+Any pairs(str xs);
 
 // L14: def lit(a):
-Any lit(Any a);
+Any lit(Int a);
 
 // L20: def nested(a):
-Any nested(Any a);
+Any nested(double a);
 
 // L24: def lists(a):
-Any lists(Any a);
+Any lists(Int a);
 
 // L28: def lol(a):
-Any lol(Any a);
+Any lol(str a);
 
 // L32: def tup(a):
-SNK_SMALL Any tup(Any a);
+SNK_SMALL Any tup(Int a);
 
 // L36: def keyed(a):
-Any keyed(Any a);
+Any keyed(Int a);
 
 // L40: def dl(a):
-Any dl(Any a);
+Any dl(Int a);
 
 // L44: def sets(a):
-Any sets(Any a);
+Any sets(Int a);
 
 // L48: def default():
 Any default_();
@@ -118,8 +118,9 @@ inline const py::dyn::Method snk_dyn_Q_methods_[] = {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
         static_cast<Q*>(o)->init_(a0_); return Any(); }},
     {"add", snk_dyn_Q_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Q*>(o)->add(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Q*>(o)->add(a0_); return Any(); }},
 };
 inline const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,

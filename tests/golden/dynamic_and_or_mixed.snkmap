@@ -7,26 +7,26 @@ file dynamic_and_or_mixed.impl.cpp dynamic_and_or_mixed.py
 f 26 31 6 told
 34 11 def both(a, b, c):
 39 12 return told("a", a) and told("b", b) or told("c", c)
-f 35 52 11 both
-55 15 def either(a, b, c):
-60 16 return (told("a", a) or told("b", b)) and told("c", c)
-f 56 73 15 either
-76 19 def nested(a, b, c, d):
-81 20 x = a and b or c and d
-102 21 y = (a or b) and (c or d) or not a
-125 22 z = [a and b or c, (a and b or c) and d or a][1]
-161 23 return x, y, z
-f 77 162 19 nested
-165 26 def kind(o):
-170 27 return callable(o) and not isinstance(o, int) or isinstance(o, str)
-f 166 182 26 kind
-185 0 
-198 30 for a in [0, "x"]:
-210 31 for b in [None, 2.5]:
-223 32 for c in ["", [1]]:
-234 33 print(both(a, b, c), either(a, b, c), nested(a, b, c, 7))
+f 35 54 11 both
+57 15 def either(a, b, c):
+62 16 return (told("a", a) or told("b", b)) and told("c", c)
+f 58 77 15 either
+80 19 def nested(a, b, c, d):
+85 20 x = a and b or c and d
+107 21 y = (a or b) and (c or d) or not a
+131 22 z = [a and b or c, (a and b or c) and d or a][1]
+169 23 return x, y, z
+f 81 170 19 nested
+173 26 def kind(o):
+178 27 return callable(o) and not isinstance(o, int) or isinstance(o, str)
+f 174 190 26 kind
+193 0 
+204 30 for a in [0, "x"]:
+216 31 for b in [None, 2.5]:
+222 32 for c in ["", [1]]:
+233 33 print(both(a, b, c), either(a, b, c), nested(a, b, c, 7))
 253 34 print(kind("a"), kind(1), kind(kind))
 g 262
 263 34 print(kind("a"), kind(1), kind(kind))
-f 186 268 1 <module>
+f 194 268 1 <module>
 272 0 

@@ -1,0 +1,63 @@
+snakehead-sourcemap 1
+file flow_kept_dynamic.cppm flow_kept_dynamic.py
+30 7 class Sheets:
+49 23 def key(x):
+60 32 def key(x):
+g 106
+107 32 def key(x):
+file flow_kept_dynamic.impl.cpp flow_kept_dynamic.py
+28 8 def __init__(self, parts, early=False):
+32 9 self.parts = parts
+34 10 self.names = []
+36 11 if early:
+37 12 self.get("A")
+40 13 self.cache = {}
+44 14 self.get("B")
+f 29 45 8 __init__
+48 16 def get(self, k):
+54 17 if k not in self.cache:
+62 18 self.cache[k] = self.parts[k]
+72 19 return self.cache[k]
+f 49 77 16 get
+79 23 def key(x):
+86 24 if len(xs) < 6:
+88 25 xs.append(100)
+91 26 return -x
+f 80 93 23 key
+96 22 def grow(xs):
+100 23 def key(x):
+103 28 return key
+g 107
+108 28 return key
+f 97 110 22 grow
+112 32 def key(x):
+114 33 return x
+118 31 def plain(xs):
+122 32 def key(x):
+125 35 return key
+g 129
+130 35 return key
+f 119 132 31 plain
+135 38 def main():
+143 39 t = Sheets({"A": "a", "B": "b"})
+147 40 print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
+156 41 try:
+157 42 Sheets({"A": "a", "B": "b"}, True)
+l 157 159
+161 44 print(e)
+l 160 163
+171 45 for make in [grow, plain]:
+g 177
+178 45 for make in [grow, plain]:
+g 185
+186 45 for make in [grow, plain]:
+190 46 xs = [3, 1, 2]
+192 47 try:
+194 48 xs.sort(key=make(xs))
+197 49 print("sorted", xs)
+l 193 198
+200 51 print(e, xs)
+l 199 202
+f 136 205 38 main
+208 54 main()
+f 209 213 1 <module>

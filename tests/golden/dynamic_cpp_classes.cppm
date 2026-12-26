@@ -62,7 +62,7 @@ struct Money : Object {
     SNK_SMALL str str_();
 
     // L44: def scaled(self, k, *, rounding="down"):
-    Money* scaled(Any k, Any rounding = py::box(str("down")));
+    Money* scaled(Any k, str rounding = "down");
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -232,9 +232,9 @@ inline const py::dyn::Method snk_dyn_Money_methods_[] = {
          return py::box(static_cast<Money*>(o)->str_()); }},
     {"scaled", snk_dyn_Money_params10_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str("down"))) : a[1]);
-        if (py::raised()) return Any(); return py::box(static_cast<Money*>(o)->scaled(a[0], a1_));
-        }},
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("down")
+        : py::dyn::to_str(a[1])); if (py::raised()) return Any();
+        return py::box(static_cast<Money*>(o)->scaled(a[0], a1_)); }},
 };
 inline const py::dyn::Field snk_dyn_Money_attrs_[] = {
     {"rate", [](Object* ) -> Any { return dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate; },

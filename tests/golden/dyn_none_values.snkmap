@@ -91,16 +91,16 @@ f 113 194 27 go
 201 43 a = super().bench()
 213 44 b = super().bench()
 218 45 if k and not super().verify(super().bench()):
-226 46 a = [super().verify(i) for i in range(k)]
-262 47 while k and super().verify(show(show(k))) is None:
-276 48 k -= 1
-280 49 return a, b, super().bench() or show(show(1)) or self.verify(super().bench())
-f 198 300 42 many
-303 37 def show(x):
-307 38 print("s", x)
-f 304 308 37 show
-311 0 
-323 34 print(S().loop(2), T().go([1]))
-332 52 print(U().many(2), U().many(0))
-f 312 337 1 <module>
-341 0 
+225 46 a = [super().verify(i) for i in range(k)]
+259 47 while k and super().verify(show(show(k))) is None:
+272 48 k -= 1
+276 49 return a, b, super().bench() or show(show(1)) or self.verify(super().bench())
+f 198 296 42 many
+299 37 def show(x):
+303 38 print("s", x)
+f 300 304 37 show
+307 0 
+319 34 print(S().loop(2), T().go([1]))
+328 52 print(U().many(2), U().many(0))
+f 308 333 1 <module>
+337 0 

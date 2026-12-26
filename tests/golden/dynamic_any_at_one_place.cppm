@@ -64,10 +64,10 @@ struct Buf : Object {
     SNK_SMALL Any item(Any i);
 
     // L36: def ch(self, i):
-    SNK_SMALL Any ch(Any i);
+    SNK_SMALL str ch(Any i);
 
     // L39: def by(self, i):
-    SNK_SMALL Any by(Any i);
+    SNK_SMALL Int by(Any i);
 
     // L42: def put(self, i, v):
     SNK_SMALL Any put(Any i, Any v);
@@ -82,7 +82,7 @@ struct Buf : Object {
     Any cut3(Any lo, Any hi, Any st);
 
     // L56: def fill(self, lo, hi, v):
-    SNK_SMALL bytearray fill(Any lo, Any hi, Any v);
+    SNK_SMALL bytearray fill(Int lo, Int hi, Any v);
 
     // L60: def add(self, i, v):
     bytearray add(Any i, Any v);
@@ -97,8 +97,8 @@ struct Buf : Object {
 };
 
 inline Any d{};
-inline Any c{};
 inline Any k{};
+inline Buf* c{};
 inline str _dyn_k_76_0{};
 inline bool snk_h_set_Zudyn_k_76_0{};
 
@@ -270,8 +270,8 @@ struct lambda_closure_22 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, d);
-    py::trace(tracer, c);
     py::trace(tracer, k);
+    py::trace(tracer, c);
     py::trace(tracer, _dyn_k_76_0);
 }
 
@@ -351,11 +351,11 @@ inline const py::dyn::Method snk_dyn_Buf_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Buf*>(o)->item(a[0]); }},
     {"ch", snk_dyn_Buf_params3_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Buf*>(o)->ch(a[0]);
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Buf*>(o)->ch(a[0])); }},
     {"by", snk_dyn_Buf_params4_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Buf*>(o)->by(a[0]);
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Buf*>(o)->by(a[0])); }},
     {"put", snk_dyn_Buf_params5_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Buf*>(o)->put(a[0], a[1]); }},
@@ -370,7 +370,9 @@ inline const py::dyn::Method snk_dyn_Buf_methods_[] = {
          return static_cast<Buf*>(o)->cut3(a[0], a[1], a[2]); }},
     {"fill", snk_dyn_Buf_params9_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Buf*>(o)->fill(a[0], a[1], a[2])); }},
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); return py::box(static_cast<Buf*>(o)->fill(a0_, a1_, a[2]));
+        }},
     {"add", snk_dyn_Buf_params10_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Buf*>(o)->add(a[0], a[1])); }},
