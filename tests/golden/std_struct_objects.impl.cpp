@@ -171,26 +171,22 @@ void main()
     SNK_DEF("main", 46, void);
 
     static constinit const py::dyn::Site site_unpack_from_1{"unpack_from"};
-    Any b = py::dyn::unbound();
-    Any off = py::dyn::unbound();
     // L47: b = bytes(range(16))
     list<Int> comp;
-            SNK_ROOTS(b, off, comp, (bytes) tmp_1, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_off_48_4, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (bytearray) tmp_5,
-                    (::snk::struct_::Struct*) struct_1, (str) c, (Any) v,
-                    (py::shadow::ErasedWide) held_2, (str) c_item_1,
-                    (py::shadow::ErasedWide) held_3, (Any) v_item_1, (Any) tmp_7, (Any) tmp_8,
-                    (Any) tmp_9, (py::shadow::ErasedWide) held_4, (str) c_item_2,
-                    (py::shadow::ErasedWide) held_5, (Any) v_item_2, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
-                    (py::shadow::ErasedWide) held_6, (Any) v_item_3, (Any) tmp_16,
-                    (py::shadow::ErasedWide) held_7, (Any) v_item_4, (Any) tmp_17, (Any) tmp_18,
-                    (Any) tmp_19);
+            SNK_ROOTS(comp, (bytes) b, (py::shadow::ErasedWide) held, (Any) off, (Any) tmp_1,
+                    (Any) tmp_2, (Any) tmp_3, (bytearray) tmp_4, (::snk::struct_::Struct*) struct_1,
+                    (Any) tmp_5, (str) c, (Any) v, (py::shadow::ErasedWide) held_2, (str) c_item_1,
+                    (py::shadow::ErasedWide) held_3, (Any) v_item_1, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (py::shadow::ErasedWide) held_4, (str) c_item_2,
+                    (py::shadow::ErasedWide) held_5, (Any) v_item_2, (Any) tmp_9, (Any) tmp_10,
+                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
+                    (py::shadow::ErasedWide) held_6, (Any) v_item_3, (Any) tmp_15,
+                    (py::shadow::ErasedWide) held_7, (Any) v_item_4, (Any) tmp_16, (Any) tmp_17,
+                    (Any) tmp_18);
     for (std::int64_t elt = 0; elt < 16; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
-    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
-    b = py::box(tmp_1);  SNK_KEEP(b); SNK_GC();
+    bytes b = bytes::of_ints(comp);  SNK_KEEP(b); SNK_CHECK_GC(47);
     {
         auto&& held =
                 list<Any>{
@@ -219,10 +215,9 @@ void main()
                 return py::bigint::constant_int(k); }())))), py::box(true), py::box(1.0),
                 py::box(str("1")), Any(), py::box(Int(16)), py::box(Int(-16)), py::box(Int(-17)),
                 py::box(Int(13))};  SNK_KEEP(held); SNK_GC();
-        for (Any _dyn_off_48_4 : held) {  SNK_KEEP(_dyn_off_48_4); SNK_GC_POLL(48);
-            off = _dyn_off_48_4;  SNK_KEEP(off);
+        for (Any off : held) {  SNK_KEEP(off); SNK_GC_POLL(48);
             // L49: t(struct.unpack_from, "<i", b, off)
-            Any tmp_2 =
+            Any tmp_1 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::unpack_from>,
                     fn<tuple_of<Any>(std::variant<bytes, str>, std::variant<bytearray, bytes>,
                     Any)>>(::snk::struct_::unpack_from,
@@ -239,11 +234,11 @@ void main()
                     py::dyn::to_union<std::variant<bytearray, bytes>>(a[1], "bytearray | bytes");
                     const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(Int(0)))
                     : a[2]); if (py::raised()) return Any(); return py::box(f(a0_, a1_, a2_)); });
-                    SNK_KEEP(tmp_2); SNK_CHECK(49);
-            std_struct_objects::t(tmp_2, tuple_of<Any>{py::box(str("<i")), b, off},
+                    SNK_KEEP(tmp_1); SNK_CHECK(49);
+            std_struct_objects::t(tmp_1, tuple_of<Any>{py::box(str("<i")), py::box(b), off},
                     dict<str, Any>());  SNK_CHECK(49);
             // L50: t(struct.pack_into, "<i", bytearray(16), off, 7)
-            Any tmp_3 =
+            Any tmp_2 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack_into>,
                     fn<void(std::variant<bytes, str>, bytearray, Any, tuple_of<Any>)>>(
                     ::snk::struct_::pack_into,
@@ -258,19 +253,20 @@ void main()
                      const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
                     "bytes | str"); const auto a1_ = py::dyn::to_bytearray(a[1]);
                     const auto a3_ = py::dyn::to_tuple(a[3]); if (py::raised()) return Any();
-                    f(a0_, a1_, a[2], a3_); return Any(); });  SNK_KEEP(tmp_3); SNK_CHECK(50);
-            Any tmp_4 = py::box(str("<i"));  SNK_KEEP(tmp_4);
-            bytearray tmp_5 = bytearray::of_count(16);  SNK_KEEP(tmp_5); SNK_CHECK(50);
-            std_struct_objects::t(tmp_3, tuple_of<Any>{tmp_4, py::box(tmp_5), off, py::box(Int(7))},
+                    f(a0_, a1_, a[2], a3_); return Any(); });  SNK_KEEP(tmp_2); SNK_CHECK(50);
+            Any tmp_3 = py::box(str("<i"));  SNK_KEEP(tmp_3);
+            bytearray tmp_4 = bytearray::of_count(16);  SNK_KEEP(tmp_4); SNK_CHECK(50);
+            std_struct_objects::t(tmp_2, tuple_of<Any>{tmp_3, py::box(tmp_4), off, py::box(Int(7))},
                     dict<str, Any>());  SNK_CHECK(50);
             // L51: t(struct.Struct("<i").unpack_from, b, offset=off)
             ::snk::struct_::Struct* struct_1 =
                     py::init_rooted(py::make<::snk::struct_::Struct>(),
                     std::variant<bytes, str>{std::in_place_index<1>, "<i"});
                     SNK_KEEP(struct_1); SNK_CHECK(51);
-            Any tmp_6 = py::dyn::getattr(site_unpack_from_1, py::box(struct_1));  SNK_CHECK(51);
-            std_struct_objects::t(tmp_6, tuple_of<Any>{b}, dict<str, Any>{{"offset", off}});
-                    SNK_CHECK(51);
+            Any tmp_5 = py::dyn::getattr(site_unpack_from_1, py::box(struct_1));
+                    SNK_KEEP(tmp_5); SNK_CHECK(51);
+            std_struct_objects::t(tmp_5, tuple_of<Any>{py::box(b)},
+                    dict<str, Any>{{"offset", off}});  SNK_CHECK(51);
         }
     }
     str c;  SNK_KEEP(c);
@@ -295,7 +291,7 @@ void main()
                     v = v_item_1;  SNK_KEEP(v); SNK_POLL(53);
                     if (py::text_has("lLnN", c)) {
                         // L55: t(native, c, v)
-                        Any tmp_7 =
+                        Any tmp_6 =
                                 py::dyn::module_function<py::dyn::FunctionTag<&std_struct_objects::native>,
                                 fn<Any(Any, Any)>>(std_struct_objects::native,
                                 []() -> const py::dyn::FuncInfo* {
@@ -305,11 +301,32 @@ void main()
                                 return &info; }(),
                                 [](
                                 const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                                 return f(a[0], a[1]); });  SNK_KEEP(tmp_7); SNK_CHECK(55);
-                        std_struct_objects::t(tmp_7, tuple_of<Any>{py::box(c), v},
+                                 return f(a[0], a[1]); });  SNK_KEEP(tmp_6); SNK_CHECK(55);
+                        std_struct_objects::t(tmp_6, tuple_of<Any>{py::box(c), v},
                                 dict<str, Any>());  SNK_CHECK(55);
                     } else {
                         // L57: t(struct.pack, c, v)
+                        Any tmp_7 =
+                                py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
+                                fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(
+                                ::snk::struct_::pack,
+                                []() -> const py::dyn::FuncInfo* {
+                                 static constexpr py::dyn::Param ps[] =
+                                {{"format", 1, false}, {"values", 3, false}};
+                                static constexpr py::dyn::FuncInfo info{"pack", ps, 2};
+                                return &info; }(),
+                                [](
+                                const fn<bytes(std::variant<bytes, str>,
+                                tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                                 const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
+                                "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
+                                if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+                                SNK_KEEP(tmp_7); SNK_CHECK(57);
+                        std_struct_objects::t(tmp_7, tuple_of<Any>{py::box(c), v},
+                                dict<str, Any>());  SNK_CHECK(57);
+                    }
+                    if (!py::text_has("nN", c)) {
+                        // L59: t(struct.pack, ">" + c, v)
                         Any tmp_8 =
                                 py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
                                 fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(
@@ -325,29 +342,8 @@ void main()
                                  const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
                                 "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
                                 if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-                                SNK_KEEP(tmp_8); SNK_CHECK(57);
-                        std_struct_objects::t(tmp_8, tuple_of<Any>{py::box(c), v},
-                                dict<str, Any>());  SNK_CHECK(57);
-                    }
-                    if (!py::text_has("nN", c)) {
-                        // L59: t(struct.pack, ">" + c, v)
-                        Any tmp_9 =
-                                py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
-                                fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(
-                                ::snk::struct_::pack,
-                                []() -> const py::dyn::FuncInfo* {
-                                 static constexpr py::dyn::Param ps[] =
-                                {{"format", 1, false}, {"values", 3, false}};
-                                static constexpr py::dyn::FuncInfo info{"pack", ps, 2};
-                                return &info; }(),
-                                [](
-                                const fn<bytes(std::variant<bytes, str>,
-                                tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
-                                 const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
-                                "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
-                                if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-                                SNK_KEEP(tmp_9); SNK_CHECK(59);
-                        std_struct_objects::t(tmp_9, tuple_of<Any>{py::box(">" + c), v},
+                                SNK_KEEP(tmp_8); SNK_CHECK(59);
+                        std_struct_objects::t(tmp_8, tuple_of<Any>{py::box(">" + c), v},
                                 dict<str, Any>());  SNK_CHECK(59);
                     }
                 }
@@ -386,7 +382,7 @@ void main()
                 for (Any v_item_2 : held_5) {  SNK_KEEP(v_item_2); SNK_GC();
                     v = v_item_2;  SNK_KEEP(v); SNK_POLL(61);
                     // L62: t(struct.pack, "<" + c, v)
-                    Any tmp_10 =
+                    Any tmp_9 =
                             py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
                             fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(
                             ::snk::struct_::pack,
@@ -401,8 +397,8 @@ void main()
                              const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
                             "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
                             if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-                            SNK_KEEP(tmp_10); SNK_CHECK(62);
-                    std_struct_objects::t(tmp_10, tuple_of<Any>{py::box("<" + c), v},
+                            SNK_KEEP(tmp_9); SNK_CHECK(62);
+                    std_struct_objects::t(tmp_9, tuple_of<Any>{py::box("<" + c), v},
                             dict<str, Any>());  SNK_CHECK(62);
                 }
             }
@@ -410,18 +406,44 @@ void main()
     }
     // L63: for v in (I(0), B(), F(), [], [0], "", "x", None, 0.0, Raises()):
     //          t(struct.pack, "?", v)
-    Any tmp_11 = py::box(py::init(py::make<I>(), py::box(Int(0))));  SNK_KEEP(tmp_11); SNK_GC();
-    Any tmp_12 = py::box(py::make<B>());  SNK_KEEP(tmp_12); SNK_GC();
-    Any tmp_13 = py::box(py::make<F>());  SNK_KEEP(tmp_13); SNK_GC();
-    Any tmp_14 = py::box(list<Any>());  SNK_KEEP(tmp_14); SNK_GC();
-    Any tmp_15 = py::dyn::box_copy(list<Int>{0});  SNK_KEEP(tmp_15); SNK_CHECK_GC(63);
+    Any tmp_10 = py::box(py::init(py::make<I>(), py::box(Int(0))));  SNK_KEEP(tmp_10); SNK_GC();
+    Any tmp_11 = py::box(py::make<B>());  SNK_KEEP(tmp_11); SNK_GC();
+    Any tmp_12 = py::box(py::make<F>());  SNK_KEEP(tmp_12); SNK_GC();
+    Any tmp_13 = py::box(list<Any>());  SNK_KEEP(tmp_13); SNK_GC();
+    Any tmp_14 = py::dyn::box_copy(list<Int>{0});  SNK_KEEP(tmp_14); SNK_CHECK_GC(63);
     {
-        auto&& held_6 = list<Any>{tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, py::box(str("")),
+        auto&& held_6 = list<Any>{tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, py::box(str("")),
                 py::box(str("x")), Any(), py::box(0.0), py::box(py::make<Raises>())};
                 SNK_KEEP(held_6); SNK_GC();
         for (Any v_item_3 : held_6) {  SNK_KEEP(v_item_3); SNK_GC();
             v = v_item_3;  SNK_KEEP(v); SNK_POLL(63);
             // L64: t(struct.pack, "?", v)
+            Any tmp_15 =
+                    py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
+                    fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(::snk::struct_::pack,
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] =
+                    {{"format", 1, false}, {"values", 3, false}};
+                    static constexpr py::dyn::FuncInfo info{"pack", ps, 2}; return &info; }(),
+                    [](
+                    const fn<bytes(std::variant<bytes, str>,
+                    tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
+                    "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
+                    if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+                    SNK_KEEP(tmp_15); SNK_CHECK(64);
+            std_struct_objects::t(tmp_15, tuple_of<Any>{py::box(str("?")), v}, dict<str, Any>());
+                    SNK_CHECK(64);
+        }
+    }
+    {
+        auto&& held_7 = list<Any>{py::box(py::init(py::make<I>(), py::box(Int(65)))),
+                py::box(Int(65)), py::box(str("a")), py::box(py::bytes_literal<"ab">()),
+                py::box(py::bytes_literal<"a">()),
+                py::box(bytearray::of_view(py::bytes_literal<"a">()))};  SNK_KEEP(held_7); SNK_GC();
+        for (Any v_item_4 : held_7) {  SNK_KEEP(v_item_4); SNK_GC();
+            v = v_item_4;  SNK_KEEP(v); SNK_POLL(65);
+            // L66: t(struct.pack, "c", v)
             Any tmp_16 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
                     fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(::snk::struct_::pack,
@@ -435,19 +457,10 @@ void main()
                      const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
                     "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
                     if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-                    SNK_KEEP(tmp_16); SNK_CHECK(64);
-            std_struct_objects::t(tmp_16, tuple_of<Any>{py::box(str("?")), v}, dict<str, Any>());
-                    SNK_CHECK(64);
-        }
-    }
-    {
-        auto&& held_7 = list<Any>{py::box(py::init(py::make<I>(), py::box(Int(65)))),
-                py::box(Int(65)), py::box(str("a")), py::box(py::bytes_literal<"ab">()),
-                py::box(py::bytes_literal<"a">()),
-                py::box(bytearray::of_view(py::bytes_literal<"a">()))};  SNK_KEEP(held_7); SNK_GC();
-        for (Any v_item_4 : held_7) {  SNK_KEEP(v_item_4); SNK_GC();
-            v = v_item_4;  SNK_KEEP(v); SNK_POLL(65);
-            // L66: t(struct.pack, "c", v)
+                    SNK_KEEP(tmp_16); SNK_CHECK(66);
+            std_struct_objects::t(tmp_16, tuple_of<Any>{py::box(str("c")), v}, dict<str, Any>());
+                    SNK_CHECK(66);
+            // L67: t(struct.pack, "3s", v)
             Any tmp_17 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
                     fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(::snk::struct_::pack,
@@ -461,10 +474,10 @@ void main()
                      const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
                     "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
                     if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-                    SNK_KEEP(tmp_17); SNK_CHECK(66);
-            std_struct_objects::t(tmp_17, tuple_of<Any>{py::box(str("c")), v}, dict<str, Any>());
-                    SNK_CHECK(66);
-            // L67: t(struct.pack, "3s", v)
+                    SNK_KEEP(tmp_17); SNK_CHECK(67);
+            std_struct_objects::t(tmp_17, tuple_of<Any>{py::box(str("3s")), v}, dict<str, Any>());
+                    SNK_CHECK(67);
+            // L68: t(struct.pack, "3p", v)
             Any tmp_18 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
                     fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(::snk::struct_::pack,
@@ -478,25 +491,8 @@ void main()
                      const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
                     "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
                     if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-                    SNK_KEEP(tmp_18); SNK_CHECK(67);
-            std_struct_objects::t(tmp_18, tuple_of<Any>{py::box(str("3s")), v}, dict<str, Any>());
-                    SNK_CHECK(67);
-            // L68: t(struct.pack, "3p", v)
-            Any tmp_19 =
-                    py::dyn::module_function<py::dyn::FunctionTag<&::snk::struct_::pack>,
-                    fn<bytes(std::variant<bytes, str>, tuple_of<Any>)>>(::snk::struct_::pack,
-                    []() -> const py::dyn::FuncInfo* {
-                     static constexpr py::dyn::Param ps[] =
-                    {{"format", 1, false}, {"values", 3, false}};
-                    static constexpr py::dyn::FuncInfo info{"pack", ps, 2}; return &info; }(),
-                    [](
-                    const fn<bytes(std::variant<bytes, str>,
-                    tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
-                    "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
-                    if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-                    SNK_KEEP(tmp_19); SNK_CHECK(68);
-            std_struct_objects::t(tmp_19, tuple_of<Any>{py::box(str("3p")), v}, dict<str, Any>());
+                    SNK_KEEP(tmp_18); SNK_CHECK(68);
+            std_struct_objects::t(tmp_18, tuple_of<Any>{py::box(str("3p")), v}, dict<str, Any>());
                     SNK_CHECK(68);
         }
     }

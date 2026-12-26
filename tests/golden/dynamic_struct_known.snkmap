@@ -394,99 +394,99 @@ f 94 120 78 go
 f 124 145 82 go2
 148 85 def next(self, d):
 153 86 x = self.s.unpack_from(d, self.at)
-174 87 self.at += self.s.size
-175 88 return x[2]
-f 149 176 85 next
-179 119 def f2(self, d):
-184 120 return super().h(d, "<hhI"), super().f(d), super().named("FMT")
-f 180 190 119 f2
-193 103 def f(self, d):
-201 104 return struct.unpack(self.FMT, d)
-f 194 218 103 f
-221 107 def g(cls, d):
-228 108 return struct.unpack(H.FMT, d)
-f 222 245 107 g
-248 111 def h(d, fmt="<hhi"):
-255 112 return struct.unpack(fmt, d)
-f 249 271 111 h
-274 111 def h(d, fmt="<hhi"):
-281 112 return struct.unpack(fmt, d)
-f 275 298 111 h
-301 111 def h(d, fmt="<hhi"):
-308 112 return struct.unpack(fmt, d)
-f 302 325 111 h
-328 111 def h(d, fmt="<hhi"):
-335 112 return struct.unpack(fmt, d)
-f 329 350 111 h
-353 111 def h(d, fmt="<hhi"):
-360 112 return struct.unpack(fmt, d)
-f 354 374 111 h
-377 114 def named(self, name):
-382 115 return getattr(self, name)
-f 378 385 114 named
-388 114 def named(self, name):
-394 115 return getattr(self, name)
-f 389 396 114 named
-399 11 def local(d):
-403 12 fmt = "<hhi"
-407 13 a, b, c = struct.unpack(fmt, d)
-423 14 return a + b + c
-f 400 424 11 local
-427 17 def choice(d, big):
-433 18 fmt = "<hhi" if big else "<hhI"
-435 19 x = struct.unpack(fmt, d)
-450 20 return x[0], x[2]
-f 428 451 17 choice
-454 23 def mixed(d, big):
-460 24 return struct.unpack("<if" if big else "<hhI", d)
-f 455 471 23 mixed
-474 27 def named(d):
-484 28 return struct.unpack(f"{E1}hhi", d)[1] + struct.unpack("%shhi" % E1, d)[0]
-f 475 529 27 named
-532 31 def counts(d, n):
-543 32 fmt = f"{E1}{n}H"
-550 34 sum(struct.unpack(fmt, d[: 2 * n])),
-568 33 return (
-569 35 struct.unpack("%s%dH" % (E1, n), d[: 2 * n]),
-599 33 return (
-f 533 600 31 counts
-603 39 def again(d, k):
-607 40 fmt = "<hhi"
-608 41 if k:
-609 42 fmt = "<ii"
-613 43 return struct.unpack(fmt, d)
-f 604 624 39 again
-627 5 import struct
-650 0 
-659 7 E1 = "<"
-660 8 SIZE = 3
-661 47 F = "<hhi"
-665 53 d = bytes(range(8))
-686 55 local(d),
-688 56 choice(d, True),
-690 57 choice(d, False),
-692 58 mixed(d, True),
-694 59 mixed(d, False),
-696 60 named(d),
-698 61 counts(d, 3),
-700 62 again(d, 0),
-702 63 again(d, 1),
-704 64 R().go(d),
-705 54 print(
-710 69 HEAD = struct.Struct("<hh")
-718 91 long = bytes(range(16))
-729 92 r = Reader(False)
-734 93 print(r.go(d), r.go2(d), Reader(True).go2(d), r.next(long), r.next(long))
-748 94 try:
-749 95 r.next(long)
-l 749 751
-753 97 print(e)
-l 752 755
-756 101 FMT = "<hhi"
-760 123 print(H().f(d), H.g(d), H.h(d), H.h(d, "<ii"), H().h(d, fmt="<q"))
-777 124 print(K().f2(d), K().named("FMT"))
-782 125 m = H().named
-786 126 n = H.h
-791 127 print(m("FMT"), n(d, "<bbhi"))
-f 628 797 1 <module>
-801 5 import struct
+173 87 self.at += self.s.size
+174 88 return x[2]
+f 149 175 85 next
+178 119 def f2(self, d):
+183 120 return super().h(d, "<hhI"), super().f(d), super().named("FMT")
+f 179 189 119 f2
+192 103 def f(self, d):
+200 104 return struct.unpack(self.FMT, d)
+f 193 217 103 f
+220 107 def g(cls, d):
+227 108 return struct.unpack(H.FMT, d)
+f 221 244 107 g
+247 111 def h(d, fmt="<hhi"):
+254 112 return struct.unpack(fmt, d)
+f 248 270 111 h
+273 111 def h(d, fmt="<hhi"):
+280 112 return struct.unpack(fmt, d)
+f 274 297 111 h
+300 111 def h(d, fmt="<hhi"):
+307 112 return struct.unpack(fmt, d)
+f 301 324 111 h
+327 111 def h(d, fmt="<hhi"):
+334 112 return struct.unpack(fmt, d)
+f 328 349 111 h
+352 111 def h(d, fmt="<hhi"):
+359 112 return struct.unpack(fmt, d)
+f 353 373 111 h
+376 114 def named(self, name):
+381 115 return getattr(self, name)
+f 377 384 114 named
+387 114 def named(self, name):
+393 115 return getattr(self, name)
+f 388 395 114 named
+398 11 def local(d):
+402 12 fmt = "<hhi"
+406 13 a, b, c = struct.unpack(fmt, d)
+422 14 return a + b + c
+f 399 423 11 local
+426 17 def choice(d, big):
+432 18 fmt = "<hhi" if big else "<hhI"
+434 19 x = struct.unpack(fmt, d)
+449 20 return x[0], x[2]
+f 427 450 17 choice
+453 23 def mixed(d, big):
+459 24 return struct.unpack("<if" if big else "<hhI", d)
+f 454 470 23 mixed
+473 27 def named(d):
+483 28 return struct.unpack(f"{E1}hhi", d)[1] + struct.unpack("%shhi" % E1, d)[0]
+f 474 528 27 named
+531 31 def counts(d, n):
+542 32 fmt = f"{E1}{n}H"
+549 34 sum(struct.unpack(fmt, d[: 2 * n])),
+567 33 return (
+568 35 struct.unpack("%s%dH" % (E1, n), d[: 2 * n]),
+598 33 return (
+f 532 599 31 counts
+602 39 def again(d, k):
+606 40 fmt = "<hhi"
+607 41 if k:
+608 42 fmt = "<ii"
+612 43 return struct.unpack(fmt, d)
+f 603 623 39 again
+626 5 import struct
+649 0 
+658 7 E1 = "<"
+659 8 SIZE = 3
+660 47 F = "<hhi"
+664 53 d = bytes(range(8))
+685 55 local(d),
+687 56 choice(d, True),
+689 57 choice(d, False),
+691 58 mixed(d, True),
+693 59 mixed(d, False),
+695 60 named(d),
+697 61 counts(d, 3),
+699 62 again(d, 0),
+701 63 again(d, 1),
+703 64 R().go(d),
+704 54 print(
+709 69 HEAD = struct.Struct("<hh")
+717 91 long = bytes(range(16))
+728 92 r = Reader(False)
+733 93 print(r.go(d), r.go2(d), Reader(True).go2(d), r.next(long), r.next(long))
+747 94 try:
+748 95 r.next(long)
+l 748 750
+752 97 print(e)
+l 751 754
+755 101 FMT = "<hhi"
+759 123 print(H().f(d), H.g(d), H.h(d), H.h(d, "<ii"), H().h(d, fmt="<q"))
+776 124 print(K().f2(d), K().named("FMT"))
+781 125 m = H().named
+785 126 n = H.h
+790 127 print(m("FMT"), n(d, "<bbhi"))
+f 627 796 1 <module>
+800 5 import struct

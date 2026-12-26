@@ -355,23 +355,17 @@ Any peek(Any o)
     SNK_DEF("peek", 51, Any);
 
     static constinit const py::dyn::Site site_last_1{"last"};
-    Any result = {};
-    bool returning = false;  SNK_ROOTS(o, result, (Any) tmp_1, (str) tmp_2);
+    Any result = {};  SNK_ROOTS(o, result, (Any) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L53: return o.last
         Any tmp_1 = py::dyn::getattr(site_last_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
-        returning = true;
+        result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(AttributeError, e) {
-        returning = false;
         // L55: return str(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(55);
         result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(o); SNK_PASS();
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+    } SNK_END_TRY
+    return result;
 }
 
 // dyn_init_calls_method.py's top, which the initialisation runs.

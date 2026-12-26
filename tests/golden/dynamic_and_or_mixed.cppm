@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_and_or_mixed {
 
 namespace py = snakehead;
-using py::Any, py::Optional, py::str;
+using py::Any, py::Int, py::Optional, py::str;
 
 }  // namespace snk::dynamic_and_or_mixed
 
@@ -46,7 +46,7 @@ Any both(Any a, Any b, Any c);
 Any either(Any a, Any b, Any c);
 
 // L19: def nested(a, b, c, d):
-Any nested(Any a, Any b, Any c, Any d);
+Any nested(Any a, Any b, Any c, Int d);
 
 // L26: def kind(o):
 Any kind(Any o);

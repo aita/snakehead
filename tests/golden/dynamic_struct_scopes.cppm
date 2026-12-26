@@ -38,7 +38,7 @@ struct C : Object {
 
     SNK_SMALL void exit_(tuple_of<Any> _dyn_a);
 
-    Any r(Any F);
+    Any r(str F);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -61,7 +61,7 @@ struct R : Object {
 struct Q : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any q{};
+    py::member<::snk::struct_::Struct> q{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_();
@@ -101,7 +101,7 @@ Any g(Any F);
 Any h();
 
 // L14: def i():
-Any i();
+list<Any> i();
 
 // L18: lambda F:
 struct lambda_closure_0 {
@@ -115,14 +115,14 @@ Any j();
 
 // L20: def inner():
 struct inner_closure_1 {
-    Any F;
+    str F;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L19: def k(F):
-Any k(Any F);
+Any k(str F);
 
 // L23: def inner(F="<b"):
 struct inner_closure_2 {
@@ -178,8 +178,9 @@ inline const py::dyn::Method snk_dyn_C_methods_[] = {
          const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
         static_cast<C*>(o)->exit_(a0_); return Any(); }},
     {"r", snk_dyn_C_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<C*>(o)->r(a[0]);
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return static_cast<C*>(o)->r(a0_); }},
 };
 inline const py::dyn::Field snk_dyn_C_attrs_[] = {
     {"F", [](Object* ) -> Any { return dynamic_struct_scopes::snk_u_Zudyncls_CZd_F; },
@@ -229,7 +230,12 @@ inline const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Q_fields_[] = {
-    py::dyn::any_field("q", [](Object* o) -> Any* { return &static_cast<Q*>(o)->q; }),
+    {"q",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::struct_::Struct*>(static_cast<Q*>(o)->q)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::struct_::Struct>(v, false); if (py::raised()) return;
+        static_cast<Q*>(o)->q = x; }},
 };
 inline const py::dyn::Method snk_dyn_Q_methods_[] = {
     {"__init__", nullptr, 0,

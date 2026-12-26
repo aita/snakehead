@@ -109,7 +109,7 @@ Any f(Any d, Any fmt, Any n = py::box(Int(-1)), Any t = Any::of_type(&py::dyn::o
         Any z = Any());
 
 // L50: def f(d, fmt, n=-1, t=(1, 2), z=None):
-Any snk_h_ov200_f(Any d, Any fmt, Any n = py::box(Int(-1)), Any t = Any::of_type(&py::dyn::omitted),
+Any snk_h_ov200_f(Any d, str fmt, Int n = -1, Any t = Any::of_type(&py::dyn::omitted),
         Any z = Any());
 
 // L50: def f(d, fmt, n=-1, t=(1, 2), z=None):

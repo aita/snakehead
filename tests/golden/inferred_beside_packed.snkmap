@@ -1,0 +1,11 @@
+snakehead-sourcemap 1
+file inferred_beside_packed.cppm inferred_beside_packed.py
+file inferred_beside_packed.impl.cpp inferred_beside_packed.py
+25 3 def f(n, *xs: int) -> int:
+29 4 return n + sum(xs)
+f 26 30 3 f
+33 5 def main() -> None:
+38 6 print(f(1, 2, 3))
+f 34 40 5 main
+43 7 main()
+f 44 48 1 <module>

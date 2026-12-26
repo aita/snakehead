@@ -50,18 +50,18 @@ file dynamic_evaluation_order.cppm dynamic_evaluation_order.py
 108 65 def gen(n):
 136 72 def __iter__(self):
 174 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 215
-216 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 218
-219 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 237
-238 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 257
-258 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 277
-278 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 291
-292 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 217
+218 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 221
+222 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 241
+242 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 262
+263 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 282
+283 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 296
+297 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
 file dynamic_evaluation_order.impl.cpp dynamic_evaluation_order.py
 30 6 def __init__(self, n):
 32 7 self.n = n
@@ -93,50 +93,50 @@ f 269 273 72 __iter__
 f 277 289 18 show
 292 27 def grow(xs, x):
 297 28 xs.append(x)
-299 29 return "g" + x
-f 293 301 27 grow
-304 32 def only(*a, start="", end=""):
-313 33 return start + ",".join(a) + end
-f 305 319 32 only
-322 36 def ended(first, *a, end=""):
-331 37 return first + ",".join(a) + end
-f 323 337 36 ended
-340 60 def tr(n, x):
-344 61 print("tr", n, end="; ")
-345 62 return x
-f 341 346 60 tr
-348 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-f 349 355 83 <lambda>
-f 358 364 83 <lambda>
-367 0 
-398 22 for s in [Square(1), Tile(2)]:
-408 23 show(s)
-411 24 print(s.label())
-418 40 names = ["a", "b"]
-424 41 print(only(*names, end=grow(names, "p")), names)
-g 436
-437 41 print(only(*names, end=grow(names, "p")), names)
-451 42 print(ended("x", *names, end=grow(names, "q")), names)
-g 458
-459 42 print(ended("x", *names, end=grow(names, "q")), names)
-478 43 print(only(*names, grow(names, "r")), names)
-g 485
-486 43 print(only(*names, grow(names, "r")), names)
-505 56 names = ["a"]
-510 57 print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
-529 77 b = Bag()
-533 78 print(max(gen(2), default=tr(1, 9)))
-554 79 print(max(b, default=tr(2, 9)))
-562 80 print(sum(b, tr(3, 1)), sum(gen(2), start=tr(4, 1)))
-581 81 print(sum((x * y for x in b for y in b), tr(5, 1)))
-l 585 605
-l 606 612
-618 82 print(max((x for x in b), default=tr(6, 1)))
-l 623 633
-l 634 640
-647 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 659
-660 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-667 84 print(list(enumerate(b, tr(9, 1))))
-f 368 686 1 <module>
-690 0 
+298 29 return "g" + x
+f 293 299 27 grow
+302 32 def only(*a, start="", end=""):
+311 33 return start + ",".join(a) + end
+f 303 317 32 only
+320 36 def ended(first, *a, end=""):
+329 37 return first + ",".join(a) + end
+f 321 335 36 ended
+338 60 def tr(n, x):
+342 61 print("tr", n, end="; ")
+343 62 return x
+f 339 344 60 tr
+346 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+f 347 353 83 <lambda>
+f 356 362 83 <lambda>
+365 0 
+396 22 for s in [Square(1), Tile(2)]:
+406 23 show(s)
+409 24 print(s.label())
+416 40 names = ["a", "b"]
+422 41 print(only(*names, end=grow(names, "p")), names)
+g 434
+435 41 print(only(*names, end=grow(names, "p")), names)
+449 42 print(ended("x", *names, end=grow(names, "q")), names)
+g 456
+457 42 print(ended("x", *names, end=grow(names, "q")), names)
+475 43 print(only(*names, grow(names, "r")), names)
+g 482
+483 43 print(only(*names, grow(names, "r")), names)
+501 56 names = ["a"]
+506 57 print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
+525 77 b = Bag()
+529 78 print(max(gen(2), default=tr(1, 9)))
+550 79 print(max(b, default=tr(2, 9)))
+558 80 print(sum(b, tr(3, 1)), sum(gen(2), start=tr(4, 1)))
+577 81 print(sum((x * y for x in b for y in b), tr(5, 1)))
+l 581 601
+l 602 608
+614 82 print(max((x for x in b), default=tr(6, 1)))
+l 619 629
+l 630 636
+643 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 655
+656 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+663 84 print(list(enumerate(b, tr(9, 1))))
+f 366 682 1 <module>
+686 0 

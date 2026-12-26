@@ -18,51 +18,36 @@ import snakehead;
 namespace snk::dynamic_protocol_classes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::list, py::str;
+using py::Any, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_protocol_classes.py";
 
 // L11: def __init__(self, n):
-SNK_SMALL void Square::init_(Any n)
+SNK_SMALL void Square::init_(Int n)
 {
-    this->n = py::stored<Any>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
 
 // L14: def area(self):
-SNK_SMALL Any Square::area()
+SNK_SMALL Int Square::area()
 {
-    SNK_DEF("area", 14, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
-    // L15: return self.n * self.n
-    Any tmp_1 = py::dyn::mul(this->n, this->n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    return tmp_1;
+    return this->n * this->n;
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
 Movie::Movie(py::KeyOrder<2> keys, str title, Int year) : title(title), year(year), keys_(keys) {}
 
 // L23: def total(shapes):
-Any total(Any shapes)
+Any total(list<Square*> shapes)
 {
     SNK_DEF("total", 23, Any);
 
-    static constinit const py::dyn::Site site_area_1{"area"};
     // L24: return sum([s.area() for s in shapes])
-    list<Any> comp;
-    Any s;
-            SNK_ROOTS(shapes, comp, s, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1,
-                    (Any) tmp_3);
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {shapes}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(s)) {  SNK_KEEP(s); SNK_GC_POLL(24);
-        Any tmp_2 = py::dyn::callmethod(site_area_1, s, {});  SNK_CHECK(24);
-        comp.append(tmp_2);  SNK_CHECK(24);
+    Int sum_of_comp = 0;
+    for (Square* s : shapes) {  SNK_GC_WITH(shapes, sum_of_comp, s); SNK_POLL(24);
+        sum_of_comp += s->area();
     }
-            SNK_KEEP(s); SNK_CHECK(24);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp)});
-            SNK_KEEP(tmp_3); SNK_DROP(generator_1, shapes, comp, s, tmp_1); SNK_CHECK_GC(24);
-    return tmp_3;
+    return py::box(sum_of_comp);
 }
 
 // L27: def either(x):
@@ -82,8 +67,7 @@ void snk_h_top()
     // L31: print(total([Square(2), Square(3)]), either(1), either("a"), either(None))
 
     Any total_1 = dynamic_protocol_classes::total(
-            py::box(list<Any>{py::box(py::init(py::make<Square>(), py::box(Int(2)))),
-            py::box(py::init(py::make<Square>(), py::box(Int(3))))}));
+            list<Square*>{py::init(py::make<Square>(), 2), py::init(py::make<Square>(), 3)});
             SNK_KEEP(total_1); SNK_CHECK_GC(31);
     Any either_1 = dynamic_protocol_classes::either(py::box(Int(1)));
             SNK_KEEP(either_1); SNK_CHECK_GC(31);

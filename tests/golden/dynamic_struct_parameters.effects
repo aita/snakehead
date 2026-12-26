@@ -37,6 +37,6 @@ g (line 24): may raise UnboundLocalError; may allocate: line 25 allocates a list
 w (line 27): noraise; noalloc
 nn (line 29): noraise; noalloc
 fmt (line 33): noraise; noalloc
-dd (line 32): may raise UnboundLocalError; may allocate: line 33 makes a function value, which allocates
+dd (line 32): noraise; may allocate: line 33 makes a function value, which allocates
 ii (line 35): may raise ValueError; noalloc
 lambda (line 39): noraise; noalloc

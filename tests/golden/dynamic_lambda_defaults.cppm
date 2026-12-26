@@ -121,7 +121,7 @@ struct lambda_closure_5 {
 };
 
 // L6: def loop(n):
-Any loop(Any n);
+Any loop(Int n);
 
 // L19: =v
 struct lambda_closure_6 {

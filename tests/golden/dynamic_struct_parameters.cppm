@@ -52,7 +52,7 @@ struct g_closure_0 {
 };
 
 // L8: def f(d, fmt):
-Any f(Any d, Any fmt);
+Any f(Any d, str fmt);
 
 // L18: def g():
 struct g_closure_1 {
@@ -62,7 +62,7 @@ struct g_closure_1 {
 };
 
 // L17: def e(d, fmt):
-Any e(Any d, Any fmt);
+Any e(Any d, str fmt);
 
 // L24: def g():
 struct g_closure_2 {
@@ -88,14 +88,14 @@ struct nn_closure_4 {
 
 // L33: def fmt():
 struct fmt_closure_5 {
-    Any operator()();
+    str operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L32: def dd():
 struct dd_closure_6 {
-    Any operator()();
+    str operator()();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -124,7 +124,7 @@ Any acc(Any d, Any fmt, Any got = Any::of_type(&py::dyn::omitted));
 SNK_SMALL Int t();
 
 // L51: def kk(d, fmt, k=t()):
-Any kk(Any d, Any fmt, Any k = Any::of_type(&py::dyn::omitted));
+Any kk(Any d, str fmt, Any k = Any::of_type(&py::dyn::omitted));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

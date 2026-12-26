@@ -10790,16 +10790,32 @@ and parse_ty ~at menv text =
 (* The argument types of a call of an implicit template: a written parameter's type (the
    argument checked against it), the argument's own type, or a default's where it is left out. *)
 and implicit_args ?(fkey = "") ?(body = []) fs loc name (params : param list) (args : A.expr list) (kws : A.keyword list) : ty list =
-  let n = List.length params in
-  if List.length args > n then error loc "%s takes %d argument(s), not %d" name n (List.length args);
+  (* *args and **kwargs: a tuple and a dict of the type a hint gives their items, which are checked here *)
+  let is k p = p.pkind = k in
+  List.iter (fun p ->
+      if (is VarArgs p || is KwArgs p) && Implicit.is_placeholder (match p.pty with TTupleOf t | TDict (_, t) -> t | t -> t) then begin
+        into ?who:(param p.pvar) false suspect;
+        error loc "the types of the arguments in %s of %s are not inferred: add a hint to it" p.pname name
+      end) params;
+  let positional = List.filter (fun p -> not (is VarArgs p || is KwArgs p || is KwOnly p)) params in
+  let n = List.length positional in
+  let vararg = List.find_opt (is VarArgs) params and kwarg = List.find_opt (is KwArgs) params in
+  let item p (a : A.expr) = match p.pty with
+    | TTupleOf t | TDict (_, t) -> ignore (expect_ty a.loc ~target:t (check_expr fs ~expected:t a))
+    | _ -> () in
+  (match vararg with
+   | Some p -> List.iteri (fun i (a : A.expr) -> if i >= n then match a.desc with A.Starred _ -> () | _ -> item p a) args
+   | None -> if List.length args > n then error loc "%s takes %d argument(s), not %d" name n (List.length args));
   List.iter (fun (a : A.expr) -> match a.desc with
       | A.Starred _ -> error a.loc "a * argument in a call of %s, whose types are inferred, is not supported: add hints to %s" name name
       | _ -> ()) args;
   List.iter (fun (k : A.keyword) -> match k.arg with
-      | Some kn when not (List.exists (fun p -> p.pname = kn) params) -> error k.kloc "unexpected keyword argument %s" kn
+      | Some kn when not (List.exists (fun p -> p.pname = kn && not (is VarArgs p || is KwArgs p)) params) ->
+        (match kwarg with Some p -> item p k.value | None -> error k.kloc "unexpected keyword argument %s" kn)
       | _ -> ()) kws;
   List.mapi (fun i p ->
-      let given = match List.nth_opt args i with
+      if is VarArgs p || is KwArgs p then p.pty else
+      let given = match if i < n then List.nth_opt args i else None with
         | Some a -> Some a
         | None -> Option.map (fun (k : A.keyword) -> k.value) (List.find_opt (fun (k : A.keyword) -> k.arg = Some p.pname) kws) in
       match given with

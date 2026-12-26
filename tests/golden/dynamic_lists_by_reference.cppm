@@ -241,10 +241,10 @@ struct clear_closure_4 {
 void main();
 
 // L115: def pairs(xs):
-Any pairs(Any xs);
+Any pairs(str xs);
 
 // L119: def ints(n):
-Any ints(Any n);
+Any ints(Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

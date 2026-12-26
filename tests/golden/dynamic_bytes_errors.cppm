@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_bytes_errors {
 
 namespace py = snakehead;
-using py::Any, py::bytearray;
+using py::Any, py::Int, py::bytearray, py::fn;
 
 }  // namespace snk::dynamic_bytes_errors
 
@@ -36,7 +36,7 @@ inline bool snk_h_set_I{};
 SNK_SMALL Any v(Any x);
 
 // L13: def show(what, f):
-void show(Any what, Any f);
+void show(Int what, fn<Any()> f);
 
 // L20: lambda:
 struct lambda_closure_0 {

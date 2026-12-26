@@ -70,13 +70,13 @@ struct cleanup final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
-    Any name;
+    str name;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* held_1 = nullptr;
     BaseException* fprev_1 = nullptr;
 
-    explicit cleanup(Any name);
+    explicit cleanup(str name);
 
     // L17: try (finally): the body, to its next yield (false when it ends)
     bool body_1(Any& out);
@@ -173,8 +173,8 @@ struct catches final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     Any x;
-    Any got;
     ValueError* e = nullptr;
+    Any got;
     str tmp_1;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

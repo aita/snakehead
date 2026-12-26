@@ -53,10 +53,10 @@ struct Q : P {
 };
 
 inline Any snk_u_Zudyncls_PZd_kind{};
-inline Any p{};
+inline P* p{};
 
 // L16: def show(o, names):
-void show(Any o, list<str> names);
+void show(P* o, list<str> names);
 
 // L19: def call(o, n, *a):
 SNK_SMALL Any call(Any o, Any n, tuple_of<Any> _dyn_a);

@@ -1,0 +1,32 @@
+snakehead-interface 1
+module dynamic_bare_hints (dynamic_bare_hints.py)
+imports collections _dyn_collections
+class Bag: heap
+  field items: list[Any]
+  field seen: Any
+  field names: Any
+  field one: tuple[Any, ...]
+  def __init__(items: list[Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes items
+class Row: heap dataclass
+  field cells: list[Any]
+  field by_name: Any
+  field where: tuple[Any, ...]
+  dataclass eq repr; init(cells: list[Any], by_name: Any, where: tuple[Any, ...] = factory Name(id="_dyndef_Row$_where"))
+class Point: heap dataclass frozen
+  field at: tuple[Any, ...]
+  field tags: list[Any]
+  dataclass eq repr; init(at: tuple[Any, ...], tags: list[Any])
+  def _make(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class Shape: heap
+def collect(args: tuple[int, ...]) -> tuple[Any, ...]: may raise TypeError, RecursionError; noalloc
+def total(xs: list[Any]) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def pick(d: Any, k: str, q: deque[Any], f: Any, t: tuple[Any, ...] | None) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes d, k, f, t
+def either(flag: bool) -> list[Any]: may raise RecursionError; may allocate
+def pairs(xs: list[tuple[Any, ...]], more: dict[str, list[Any]]) -> tuple[Any, ...]: may raise IndexError, KeyError, RecursionError; may allocate
+def numbered(s: Any, t: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes s, t
+def never_called(xs: list[Any], d: Any) -> list[Any]: noalloc; escapes xs
+def shown(x: Any, y: list[Any] | str) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, y
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface bf7dbd96cd5b1a4e955e79ff32276969

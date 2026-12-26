@@ -265,11 +265,11 @@ Any f(Any d, Any fmt, Any n, Any t, Any z)
 }
 
 // L50: def f(d, fmt, n=-1, t=(1, 2), z=None):
-Any snk_h_ov200_f(Any d, Any fmt, Any n, Any t, Any z)
+Any snk_h_ov200_f(Any d, str fmt, Int n, Any t, Any z)
 {
     SNK_DEF("f", 50, Any);
     SNK_ROOTS(d, fmt, n, t, z, (Any) tmp_1, (Any) tmp_3, (std::variant<bytearray, bytes>) tmp_4,
-            (tuple_of<Any>) unpack_from_1, (std::tuple<Int>) tmp_5);
+            (tuple_of<Any>) unpack_from_1, (std::tuple<Int>) tmp_5, (Any) tmp_6);
 
     // L50: (1, 2)
 
@@ -297,7 +297,8 @@ Any snk_h_ov200_f(Any d, Any fmt, Any n, Any t, Any z)
              return [](const Any& t) { return std::tuple<Int>{py::dyn::to_int(py::dyn::item(t, 0))};
             }(py::dyn::tuple_sized(v, 1, "tuple[int]")); }(py::box(unpack_from_1));
             SNK_KEEP(tmp_5); SNK_DROP(d, fmt, tmp_1, tmp_3, tmp_4, unpack_from_1); SNK_CHECK_GC(50);
-    return py::box(std::tuple<Any, Any, Any, Any>{py::box(tmp_5), n, t, z});
+    Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_6, py::box(n), t, z});
 }
 
 // L50: def f(d, fmt, n=-1, t=(1, 2), z=None):
@@ -601,10 +602,10 @@ void snk_h_top()
     SNK_ROOTS((py::stack<U>) u_obj, (py::stack<U>) u_obj_1, (str) tmp_1, (Any) use_2, (Any) go_1,
             (str) tmp_2, (Any) go_2, (Any) tr_1, (Any) tr_2, (Any) g1_1, (Any) g1_2, (Any) t_1,
             (Any) tmp_3, (Any) tmp_4, (Any) t_2, (Any) t_3, (Any) tmp_5, (Any) g_1, (Any) g_2,
-            (py::shadow::ErasedWide) held, (str) G_item_1, (Int) tmp_6, (Any) g3_1, (Any) fmt,
-            (Any) n, (Any) tmp_7, (Any) held51, (Any) fmt_1, (Any) n_1, (Any) tmp_8, (Any) held51_2,
-            (Any) fmt_2, (Any) z, (Any) n_2, (Any) tmp_9, (Any) held51_3,
-            (std::tuple<Int>) ov200_h_1, (std::tuple<Int>) ov250_h_1);
+            (py::shadow::ErasedWide) held, (str) G_item_1, (Int) tmp_6, (Any) g3_1, (Any) tmp_7,
+            (Any) held51, (Any) fmt, (Any) n, (Any) tmp_8, (Any) held51_2, (Any) fmt_1, (Any) z,
+            (Any) n_1, (Any) tmp_9, (Any) held51_3, (std::tuple<Int>) ov200_h_1,
+            (std::tuple<Int>) ov250_h_1);
 
     py::stack<U> u_obj;  SNK_KEEP(u_obj);
     py::stack<U> u_obj_1;  SNK_KEEP(u_obj_1);
@@ -750,25 +751,23 @@ void snk_h_top()
 
     dynamic_struct_unset::snk_h_set_Zudyndef_Zdov300_fZd_t = true;
     // L51: print(f(D, "<h"), f(D, "<b", 5), f(D, fmt="<i", z=3))
-    Any fmt = py::box(str("<h"));  SNK_KEEP(fmt); SNK_GC();
-    Any n = py::box(Int(-1));  SNK_KEEP(n); SNK_GC();
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(51);
-    Any held51 = dynamic_struct_unset::snk_h_ov200_f(dynamic_struct_unset::D, fmt, n, tmp_7, Any());
-            SNK_KEEP(held51); SNK_CHECK_GC(51);
-    Any fmt_1 = py::box(str("<b"));  SNK_KEEP(fmt_1); SNK_GC();
-    Any n_1 = py::box(Int(5));  SNK_KEEP(n_1); SNK_GC();
+    Any held51 = dynamic_struct_unset::snk_h_ov200_f(dynamic_struct_unset::D, "<h", -1, tmp_7,
+            Any());  SNK_KEEP(held51); SNK_CHECK_GC(51);
+    Any fmt = py::box(str("<b"));  SNK_KEEP(fmt); SNK_GC();
+    Any n = py::box(Int(5));  SNK_KEEP(n); SNK_GC();
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_8); SNK_CHECK_GC(51);
-    Any held51_2 = dynamic_struct_unset::snk_h_ov250_f(dynamic_struct_unset::D, fmt_1, n_1, tmp_8,
+    Any held51_2 = dynamic_struct_unset::snk_h_ov250_f(dynamic_struct_unset::D, fmt, n, tmp_8,
             Any());  SNK_KEEP(held51_2); SNK_CHECK_GC(51);
-    Any fmt_2 = py::box(str("<i"));  SNK_KEEP(fmt_2); SNK_GC();
+    Any fmt_1 = py::box(str("<i"));  SNK_KEEP(fmt_1); SNK_GC();
     Any z = py::box(Int(3));  SNK_KEEP(z); SNK_GC();
-    Any n_2 = py::box(Int(-1));  SNK_KEEP(n_2); SNK_GC();
+    Any n_1 = py::box(Int(-1));  SNK_KEEP(n_1); SNK_GC();
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "omitted", {});
-            SNK_KEEP(tmp_9); SNK_DROP(fmt, fmt_1, g1_1, g1_2, g3_1, g_1, g_2, go_2);
-            SNK_DROP(n, n_1, t_1, t_2, t_3, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_7, tmp_8, tr_1, tr_2, use_2); SNK_CHECK_GC(51);
-    Any held51_3 = dynamic_struct_unset::snk_h_ov300_f(dynamic_struct_unset::D, fmt_2, n_2, tmp_9,
-            z);  SNK_KEEP(held51_3); SNK_DROP(fmt_2, n_2, tmp_9, z); SNK_CHECK(51);
+            SNK_KEEP(tmp_9); SNK_DROP(fmt, g1_1, g1_2, g3_1, g_1, g_2, go_2, n);
+            SNK_DROP(t_1, t_2, t_3, tmp_3, tmp_4, tmp_5, tmp_7, tmp_8); SNK_DROP(tr_1, tr_2, use_2);
+            SNK_CHECK_GC(51);
+    Any held51_3 = dynamic_struct_unset::snk_h_ov300_f(dynamic_struct_unset::D, fmt_1, n_1, tmp_9,
+            z);  SNK_KEEP(held51_3); SNK_DROP(fmt_1, n_1, tmp_9, z); SNK_CHECK(51);
     py::print_in_turn(held51, held51_2, held51_3);
             SNK_DROP(held51_2, held51_3, held51); SNK_CHECK_GC(51);
     // L53: print(h(D), h(D, "<b"), h(D, fmt="<i"))

@@ -1,7 +1,7 @@
 HasArea.area: noraise; noalloc
 Square.__init__: noraise; noalloc
-Square.area: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
-total: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 allocates a list
+Square.area: noraise; may allocate: line 15 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+total: noraise; may allocate: line 24 allocates a list
 either: noraise; may allocate: line 28 makes an object of what it stores as Any, which allocates
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 allocates a Square object (it escapes: stored in a literal at line 31)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 calls $init, which allocates a Square object (it escapes: stored in a literal at line 31) (line 31)
+$init: noraise; may allocate: line 31 allocates a Square object (it escapes: stored in a literal at line 31)
+$start: noraise; may allocate: line 31 calls $init, which allocates a Square object (it escapes: stored in a literal at line 31) (line 31)

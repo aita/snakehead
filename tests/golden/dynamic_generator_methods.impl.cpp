@@ -127,7 +127,7 @@ void loop::snk_h_release()
     hprev_1 = nullptr;
 }
 
-cleanup::cleanup(Any name) : name(name) {}
+cleanup::cleanup(str name) : name(name) {}
 
 // L17: try (finally): the body, to its next yield (false when it ends)
 bool cleanup::body_1(Any& out)
@@ -233,7 +233,7 @@ bool outer::body_1(Any& out)
     switch (tstate_1) {
     case 0:
         // L25: yield from cleanup("inner")
-        inner_1 = py::make<dynamic_generator_methods::cleanup>(py::box(str("inner")));
+        inner_1 = py::make<dynamic_generator_methods::cleanup>("inner");
     case 1:;
         inner_1->sent = sent;
         sent = py::none_value<decltype(sent)>();
@@ -449,7 +449,6 @@ bool catches::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         x = py::dyn::unbound();
-        got = py::dyn::unbound();
         // L38: try:
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -832,16 +831,15 @@ void main()
                 SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(60);
         py::print(print_text1, print_arg2);  SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(60);
     } SNK_END_TRY
-    c =
-            py::dyn::from_generator(py::make<dynamic_generator_methods::cleanup>(
-            py::box(str("closed"))));  SNK_KEEP(c); SNK_GC();
+    c = py::dyn::from_generator(py::make<dynamic_generator_methods::cleanup>("closed"));
+            SNK_KEEP(c); SNK_GC();
     py::dyn::run(py::dyn::Op(42), "", {c});  SNK_CHECK_GC(62);
     py::dyn::callmethod(site_close_1, c, {});  SNK_CHECK(63);
     py::dyn::callmethod(site_close_2, c, {});  SNK_CHECK(64);
     // L65: print(list(c))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {c});  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
     py::print(tmp_1);  SNK_CHECK_GC(65);
-    py::close_by_hand(py::make<dynamic_generator_methods::cleanup>(py::box(str("not started"))));
+    py::close_by_hand(py::make<dynamic_generator_methods::cleanup>("not started"));
             SNK_CHECK_GC(66);
     o = py::dyn::from_generator(py::make<dynamic_generator_methods::outer>());
             SNK_KEEP(o); SNK_GC();
@@ -1014,8 +1012,8 @@ void catches::trace_fields(py::Tracer& t) const
 {
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->x);
-    py::trace(t, this->got);
     py::trace(t, this->e);
+    py::trace(t, this->got);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

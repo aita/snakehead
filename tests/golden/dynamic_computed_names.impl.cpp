@@ -53,13 +53,13 @@ SNK_SMALL Any Q::twice(Any n)
 }
 
 // L16: def show(o, names):
-void show(Any o, list<str> names)
+void show(P* o, list<str> names)
 {
     SNK_DEF("show", 16, void);  SNK_ROOTS(o, names, (str) n, (Any) held18);
 
     for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(17);
         // L18: print(n, getattr(o, n, None))
-        Any held18 = py::dyn::run(py::dyn::Op(49), "getattr", {o, py::box(n), Any()});
+        Any held18 = py::dyn::run(py::dyn::Op(49), "getattr", {py::box(o), py::box(n), Any()});
                 SNK_KEEP(held18); SNK_CHECK(18);
         py::print_in_turn(n, held18);  SNK_DROP(held18); SNK_CHECK(18);
     }
@@ -135,27 +135,25 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_items_1{"items"};
     dynamic_computed_names::snk_u_Zudyncls_PZd_kind = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_computed_names::p = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((P*) p_1, (Any) held25, (Any) held25_2, (Any) held25_3, (Q*) q_1,
-                    (Any) held25_4, (Any) tmp_1, (Any) tmp_2);
+                    (Any) held25_4, (Any) tmp_1, (Any) snk_u);
     dynamic_computed_names::snk_u_Zudyncls_PZd_kind = py::stored_global<Any>(py::box(str("p")));
             SNK_GC();
     // L23: p = P(3)
     P* p_1 = py::init_rooted(py::make<P>(), py::box(Int(3)));  SNK_KEEP(p_1); SNK_CHECK_GC(23);
-    dynamic_computed_names::p = py::stored_global<Any>(py::box(p_1));  SNK_GC();
+    dynamic_computed_names::p = py::stored_global<P*>(p_1);  SNK_CHECK(23);
     dynamic_computed_names::show(dynamic_computed_names::p,
             list<str>{"x", "items", "kind", "none"});  SNK_CHECK(24);
     // L25: print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1),
     //         "twice", None))
-    Any held25 = dynamic_computed_names::snk_h_ov200_call(dynamic_computed_names::p,
+    Any held25 = dynamic_computed_names::snk_h_ov200_call(py::box(dynamic_computed_names::p),
             py::box(str("twice")), tuple_of<Any>{py::box(Int(2))});
             SNK_KEEP(held25); SNK_CHECK_GC(25);
-    Any held25_2 = dynamic_computed_names::snk_h_ov200_call(dynamic_computed_names::p,
+    Any held25_2 = dynamic_computed_names::snk_h_ov200_call(py::box(dynamic_computed_names::p),
             py::box(str("twice")), tuple_of<Any>{py::box(str("ab"))});
             SNK_KEEP(held25_2); SNK_CHECK_GC(25);
-    Any held25_3 = dynamic_computed_names::snk_h_ov250_call(dynamic_computed_names::p,
+    Any held25_3 = dynamic_computed_names::snk_h_ov250_call(py::box(dynamic_computed_names::p),
             py::box(str("wide")), tuple_of<Any>{py::box(Int(1))});
             SNK_KEEP(held25_3); SNK_CHECK_GC(25);
     Q* q_1 = py::init_rooted(py::make<Q>(), py::box(Int(1)));  SNK_KEEP(q_1); SNK_CHECK_GC(25);
@@ -164,16 +162,15 @@ void snk_h_top()
     py::print_in_turn(held25, held25_2, held25_3, held25_4);  SNK_CHECK_GC(25);
     // L26: getattr(p, "ite" + "ms").append("s")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {dynamic_computed_names::p, py::box(str("ite") + str("ms"))});
+            {py::box(dynamic_computed_names::p), py::box(str("ite") + str("ms"))});
             SNK_KEEP(tmp_1); SNK_DROP(p_1, q_1, held25_2, held25_3, held25, held25_4);
             SNK_CHECK_GC(26);
     py::dyn::callmethod(site_append_1, tmp_1, {py::box(str("s"))});
             SNK_DROP(tmp_1); SNK_CHECK_GC(26);
     // L27: print(p.items, fib(10))
-    Any tmp_2 = py::dyn::getattr(site_items_1, dynamic_computed_names::p);
-            SNK_KEEP(tmp_2); SNK_CHECK(27);
+    Any snk_u = dynamic_computed_names::p->items;  SNK_KEEP(snk_u);
     Int fib_1 = dynamic_computed_names::fib(10);  SNK_CHECK(27);
-    py::print(tmp_2, fib_1);  SNK_DROP(tmp_2); SNK_CHECK_GC(27);
+    py::print(snk_u, fib_1);  SNK_DROP(snk_u); SNK_CHECK_GC(27);
 }
 
 // The module's initialisation (dynamic_computed_names.py's top): it runs once, at the first import

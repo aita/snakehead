@@ -58,13 +58,9 @@ SNK_SMALL Int A::snk_u_ZuZulen_Zu()
 }
 
 // L22: def s(x):
-SNK_SMALL Any A::s(Any x)
+SNK_SMALL Int A::s(Int x)
 {
-    SNK_DEF("s", 22, Any);  SNK_ROOTS(x, (Any) tmp_1);
-
-    // L23: return x * 2
-    Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(23);
-    return tmp_1;
+    return x * 2;
 }
 
 // L26: def p(self):
@@ -206,7 +202,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_add_2{"add"};
             SNK_ROOTS((py::stack<B>) b_obj, (Any) tmp_1, (Any) tmp_2, (Any) held47, (Any) snk_u,
                     (Any) tmp_3, (Any) held47_2, (Any) snk_u_1, (Any) tmp_4, (Any) held47_3,
-                    (Any) held47_4, (Any) held47_5, (Any) snk_u_2, (Any) tmp_5, (Any) held48,
+                    (Any) held47_4, (Int) held47_5, (Any) snk_u_2, (Any) tmp_5, (Any) held48,
                     (Any) held48_2, (Any) tmp_6, (Any) held48_3, (py::shadow::ErasedWide) held,
                     (Any) item69_4, (Any) tmp_7, (Any) tmp_8, (list<Any>) comp,
                     (py::shadow::ErasedWide) held_2, (Any) f_2);
@@ -247,7 +243,7 @@ void snk_h_top()
             SNK_KEEP(held47_3); SNK_CHECK_GC(47);
     Any held47_4 = py::init(b_obj.make(), py::box(Int(7)))->m();
             SNK_KEEP(held47_4); SNK_CHECK_GC(47);
-    Any held47_5 = A::s(py::box(Int(4)));  SNK_KEEP(held47_5); SNK_CHECK_GC(47);
+    Int held47_5 = A::s(4);  SNK_KEEP(held47_5);
     py::print_in_turn(held47, held47_2, held47_3, held47_4, held47_5);  SNK_CHECK_GC(47);
     // L48: print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
     Any snk_u_2 =
@@ -314,9 +310,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_8);
-            SNK_DROP(held47_2, held47_3, held47_4, held47_5, held47, held48_2, held48_3, held48);
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_DROP(tmp_6);
-            SNK_CHECK_GC(71);
+            SNK_DROP(held47_2, held47_3, held47_4, held47, held48_2, held48_3, held48, snk_u);
+            SNK_DROP(snk_u_1, snk_u_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(71);
     dynamic_class_functions::table =
             py::stored_global<dict<str, Any>>(dict<str, Any>{{"m", tmp_7}, {"v", tmp_8}});
             SNK_DROP(tmp_7, tmp_8);

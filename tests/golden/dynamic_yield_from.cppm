@@ -65,13 +65,11 @@ struct It2 : It {
 
 inline Any f{};
 inline Any g{};
-inline Any c{};
 inline Any _dyn_f_67_0{};
 inline bool snk_h_set_Zudyn_f_67_0{};
 inline bool snk_h_set_f{};
 inline bool snk_h_set_g{};
-inline const py::Descriptor* _dyn_c_79_0{};
-inline bool snk_h_set_Zudyn_c_79_0{};
+inline const py::Descriptor* c{};
 inline bool snk_h_set_c{};
 
 // L6: def gen():
@@ -132,12 +130,12 @@ struct outer final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     static inline constinit const py::dyn::Site site_send_1{"send"};
     Any g;
+    Any r;
     Any _dyn_from_result_20_8;
     Any _dyn_from_it_20_8;
     Int _dyn_from_kind_20_8;
     Any _dyn_from_value_20_8;
     Any _dyn_from_sent_20_8;
-    Any r;
     Any tmp_1;
     Any tmp_2;
     Int tmp_3;
@@ -262,8 +260,8 @@ struct two final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     static inline constinit const py::dyn::Site site_send_1{"send"};
     Any x;
-    Any a;
     Any b;
+    Any a;
     Any _dyn_from_result_97_8;
     Any _dyn_from_it_97_8;
     Int _dyn_from_kind_97_8;
@@ -413,7 +411,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, f);
     py::trace(tracer, g);
-    py::trace(tracer, c);
     py::trace(tracer, _dyn_f_67_0);
 }
 

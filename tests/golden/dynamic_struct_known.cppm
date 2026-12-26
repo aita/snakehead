@@ -54,13 +54,13 @@ struct Reader : Object {
     SNK_SMALL void init_(Any big);
 
     // L78: def go(self, d):
-    Any go(Any d);
+    Int go(Any d);
 
     // L82: def go2(self, d):
     Any go2(Any d);
 
     // L85: def next(self, d):
-    Any next(Any d);
+    Int next(Any d);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -207,13 +207,13 @@ inline const py::dyn::Method snk_dyn_Reader_methods_[] = {
         return Any(); }},
     {"go", snk_dyn_Reader_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Reader*>(o)->go(a[0]); }},
+         return py::box(static_cast<Reader*>(o)->go(a[0])); }},
     {"go2", snk_dyn_Reader_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader*>(o)->go2(a[0]); }},
     {"next", snk_dyn_Reader_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Reader*>(o)->next(a[0]); }},
+         return py::box(static_cast<Reader*>(o)->next(a[0])); }},
 };
 inline const py::dyn::Field snk_dyn_Reader_attrs_[] = {
     {"HEAD", [](Object* ) -> Any { return dynamic_struct_known::snk_u_Zudyncls_ReaderZd_HEAD; },

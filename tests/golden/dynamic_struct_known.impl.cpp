@@ -90,9 +90,9 @@ SNK_SMALL void Reader::init_(Any big)
 }
 
 // L78: def go(self, d):
-Any Reader::go(Any d)
+Int Reader::go(Any d)
 {
-    SNK_DEF("go", 78, Any);
+    SNK_DEF("go", 78, Int);
 
     // L79: a, b, c = self.s.unpack(d)
     ::snk::struct_::Struct* part_layout = this->s;
@@ -114,9 +114,9 @@ Any Reader::go(Any d)
             }(py::dyn::tuple_sized(v, 3, "tuple[int, int, int]")); }(py::box(unpack_1));
             SNK_KEEP(part_layout_result); SNK_DROP(d, part_layout, tmp_1, tmp_2, unpack_1);
             SNK_CHECK_GC(79);
-    auto held = part_layout_result;  SNK_KEEP(held); SNK_DROP(part_layout_result);
+    auto held = part_layout_result;  SNK_KEEP(held);
     auto& [a, b, c] = held;
-    return py::box(py::own::add<1>(a + b, c));
+    return py::own::add<1>(a + b, c);
 }
 
 // L82: def go2(self, d):
@@ -145,15 +145,14 @@ Any Reader::go2(Any d)
 }
 
 // L85: def next(self, d):
-Any Reader::next(Any d)
+Int Reader::next(Any d)
 {
-    SNK_DEF("next", 85, Any);
+    SNK_DEF("next", 85, Int);
 
     // L86: x = self.s.unpack_from(d, self.at)
     ::snk::struct_::Struct* part_layout = this->s;
             SNK_ROOTS(this, d, part_layout, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
-                    (tuple_of<Any>) unpack_from_1, (std::tuple<Int, Int, Int>) part_layout_result,
-                    (std::tuple<Int, Int, Int>) x);
+                    (tuple_of<Any>) unpack_from_1, (std::tuple<Int, Int, Int>) part_layout_result);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
             py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
@@ -170,9 +169,9 @@ Any Reader::next(Any d)
             }(py::dyn::tuple_sized(v, 3, "tuple[int, int, int]")); }(py::box(unpack_from_1));
             SNK_KEEP(part_layout_result); SNK_DROP(d, part_layout, tmp_1, tmp_2, unpack_from_1);
             SNK_CHECK_GC(86);
-    std::tuple<Int, Int, Int> x = part_layout_result;  SNK_KEEP(x); SNK_DROP(part_layout_result);
+    std::tuple<Int, Int, Int> x = part_layout_result;  SNK_DROP(part_layout_result);
     this->at += this->s->size;
-    return py::box(std::get<2>(x));
+    return std::get<2>(x);
 }
 
 // L119: def f2(self, d):

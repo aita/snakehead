@@ -254,24 +254,23 @@ void generated(G* o)
 }
 
 // L74: def swap(o):
-SNK_SMALL Any swap(Any o)
+Any swap(A* o)
 {
     SNK_DEF("swap", 74, Any);
 
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_other_1{"other"};
     static constinit const py::dyn::Site site_other_2{"other"};
-    static constinit const py::dyn::Site site_get_1{"get"};
-            SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) get_1);
     // L75: o.other = o.b
-    Any tmp_1 = py::dyn::getattr(site_b_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-    py::dyn::setattr(site_other_1, o, tmp_1);  SNK_CHECK(75);
+    Any tmp_1 = py::dyn::getattr(site_b_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+    py::dyn::setattr(site_other_1, py::box(o), tmp_1);  SNK_CHECK_GC(75);
     // L76: return o.other, hasattr(o, "b"), o.get(), o
-    Any tmp_2 = py::dyn::getattr(site_other_2, o);  SNK_KEEP(tmp_2); SNK_CHECK(76);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {o, py::box(str("b"))});
+    Any tmp_2 = py::dyn::getattr(site_other_2, py::box(o));  SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("b"))});
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(76);
-    Any tmp_4 = py::dyn::callmethod(site_get_1, o, {});  SNK_KEEP(tmp_4); SNK_CHECK(76);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, tmp_4, o});
+    Any get_1 = o->get();  SNK_KEEP(get_1); SNK_CHECK(76);
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, get_1, py::box(o)});
 }
 
 // L88: def refused(o):
@@ -311,7 +310,7 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held, (Any) _dyn_c_35_0_item_1, (Any) _dyn_c_35_0_1,
                     (Any) c_1, (Any) tmp_1, (Any) held36, (Any) c_2, (Any) held36_2, (Any) c_3,
                     (Any) tmp_2, (Any) held36_3, (Any) c_4, (Any) tmp_3, (Any) held36_4,
-                    (M*) print_arg0, (A*) a_1, (Any) swap_1);
+                    (M*) print_arg0, (A*) a_1);
     py::stack<M> m_obj;  SNK_KEEP(m_obj);
     py::stack<M> m_obj_1;  SNK_KEEP(m_obj_1);
     py::stack<M> m_obj_2;  SNK_KEEP(m_obj_2);
@@ -394,9 +393,8 @@ void snk_h_top()
 
     // L79: print(swap(A(3)))
     A* a_1 = py::init_rooted(py::make<A>(), 3);  SNK_KEEP(a_1); SNK_CHECK_GC(79);
-    Any swap_1 = dynamic_dataclass_attributes::swap(py::box(a_1));
-            SNK_KEEP(swap_1); SNK_DROP(a_1); SNK_CHECK_GC(79);
-    py::print(swap_1);  SNK_DROP(swap_1); SNK_CHECK_GC(79);
+    Any swap_1 = dynamic_dataclass_attributes::swap(a_1);  SNK_DROP(a_1); SNK_CHECK(79);
+    py::print(swap_1);  SNK_CHECK_GC(79);
     dynamic_dataclass_attributes::snk_u_Zudyncls_FZd_k = py::stored_global<Any>(py::box(Int(2)));
             SNK_GC();
 

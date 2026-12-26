@@ -23,7 +23,7 @@ using py::Any, py::Int, py::Iterator, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_star_of_failed.py";
 
 // L6: def parts(s):
-Any parts(Any s)
+Any parts(str s)
 {
     SNK_DEF("parts", 6, Any);
 
@@ -44,7 +44,8 @@ Any parts(Any s)
     //          out.append([word, rest])
     //          if len(out) == 2:
     //              break
-    Any tmp_1 = py::dyn::callmethod(site_split_1, s, {n});  SNK_KEEP(tmp_1); SNK_CHECK(10);
+    Any tmp_1 = py::dyn::callmethod(site_split_1, py::box(s), {n});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(list<Any>{n}));  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
     Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
@@ -80,7 +81,7 @@ void snk_h_top()
 
     // L18: print(parts("{a b c}|{d}|"))
 
-    Any parts_1 = dynamic_star_of_failed::parts(py::box(str("{a b c}|{d}|")));
+    Any parts_1 = dynamic_star_of_failed::parts("{a b c}|{d}|");
             SNK_KEEP(parts_1); SNK_CHECK_GC(18);
     py::print(parts_1);  SNK_DROP(parts_1); SNK_CHECK_GC(18);
 }

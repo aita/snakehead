@@ -263,7 +263,7 @@ Any sets(Any o);
 void generated(G* o);
 
 // L74: def swap(o):
-SNK_SMALL Any swap(Any o);
+Any swap(A* o);
 
 // L88: def refused(o):
 void refused(F* o);

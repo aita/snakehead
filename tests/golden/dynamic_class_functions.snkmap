@@ -15,12 +15,12 @@ g 168
 169 71 table = {"m": B.m, "v": lambda o: o.v}
 g 171
 172 71 table = {"m": B.m, "v": lambda o: o.v}
-g 190
-191 71 table = {"m": B.m, "v": lambda o: o.v}
-g 218
-219 71 table = {"m": B.m, "v": lambda o: o.v}
-g 221
-222 71 table = {"m": B.m, "v": lambda o: o.v}
+g 191
+192 71 table = {"m": B.m, "v": lambda o: o.v}
+g 219
+220 71 table = {"m": B.m, "v": lambda o: o.v}
+g 222
+223 71 table = {"m": B.m, "v": lambda o: o.v}
 file dynamic_class_functions.impl.cpp dynamic_class_functions.py
 29 9 def __init__(self, v):
 31 10 self.v = v
@@ -33,52 +33,51 @@ f 42 48 15 add
 56 19 return self.v
 f 52 58 18 __len__
 61 22 def s(x):
-66 23 return x * 2
-f 62 68 22 s
-71 26 def p(self):
-73 27 return 1
-77 31 def m(self):
-82 32 return "b", A.m(self), A.add(self, k=5)
-f 78 86 31 m
-95 42 def twice(self):
-97 43 return self.a * 2
-101 39 class I(NamedTuple):
-f 102 116 39 _make
-119 51 def reads(c, o):
-129 52 g = c.m
-130 53 out = [hasattr(c, n) for n in ("m", "__len__", "s", "zz", "v")]
-140 54 try:
-141 55 g()
-l 141 142
-144 57 out.append(str(e))
-l 143 146
-156 59 g(o),
-157 60 c.m(o),
-158 61 list(map(c.m, [o, o])),
-162 62 getattr(c, "__len__")(o),
-165 63 callable(g),
-167 64 getattr(c, "zz", None),
-169 58 return (
-170 59 g(o),
-171 60 c.m(o),
-172 61 list(map(c.m, [o, o])),
-173 62 getattr(c, "__len__")(o),
-174 63 callable(g),
-175 64 getattr(c, "zz", None),
-f 120 176 51 reads
-178 71 table = {"m": B.m, "v": lambda o: o.v}
-f 179 186 71 <lambda>
-f 189 196 71 <lambda>
-199 0 
-225 39 class I(NamedTuple):
-228 46 xs = [A(3), A(1), B(2)]
-233 47 print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
-253 48 print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
-267 69 for c, o in ((A, A(1)), (A, B(2)), (B, B(3)), (C, C(4))):
-302 70 print(reads(c, o))
-309 71 table = {"m": B.m, "v": lambda o: o.v}
-g 315
-316 71 table = {"m": B.m, "v": lambda o: o.v}
-324 72 print([f(C(7)) for f in table.values()])
-f 200 335 1 <module>
-339 0 
+63 23 return x * 2
+67 26 def p(self):
+69 27 return 1
+73 31 def m(self):
+78 32 return "b", A.m(self), A.add(self, k=5)
+f 74 82 31 m
+91 42 def twice(self):
+93 43 return self.a * 2
+97 39 class I(NamedTuple):
+f 98 112 39 _make
+115 51 def reads(c, o):
+125 52 g = c.m
+126 53 out = [hasattr(c, n) for n in ("m", "__len__", "s", "zz", "v")]
+136 54 try:
+137 55 g()
+l 137 138
+140 57 out.append(str(e))
+l 139 142
+152 59 g(o),
+153 60 c.m(o),
+154 61 list(map(c.m, [o, o])),
+158 62 getattr(c, "__len__")(o),
+161 63 callable(g),
+163 64 getattr(c, "zz", None),
+165 58 return (
+166 59 g(o),
+167 60 c.m(o),
+168 61 list(map(c.m, [o, o])),
+169 62 getattr(c, "__len__")(o),
+170 63 callable(g),
+171 64 getattr(c, "zz", None),
+f 116 172 51 reads
+174 71 table = {"m": B.m, "v": lambda o: o.v}
+f 175 182 71 <lambda>
+f 185 192 71 <lambda>
+195 0 
+221 39 class I(NamedTuple):
+224 46 xs = [A(3), A(1), B(2)]
+229 47 print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
+249 48 print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
+263 69 for c, o in ((A, A(1)), (A, B(2)), (B, B(3)), (C, C(4))):
+298 70 print(reads(c, o))
+305 71 table = {"m": B.m, "v": lambda o: o.v}
+g 311
+312 71 table = {"m": B.m, "v": lambda o: o.v}
+319 72 print([f(C(7)) for f in table.values()])
+f 196 330 1 <module>
+334 0 
