@@ -279,7 +279,7 @@ snakehead::Any parse_basic_str(snakehead::Any src, snakehead::Any pos, snakehead
 snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::Any parse_float);
 
 // L707: def is_unicode_scalar_value(codepoint):
-SNK_SMALL snakehead::Any is_unicode_scalar_value(snakehead::Any codepoint);
+snakehead::Any is_unicode_scalar_value(snakehead::Any codepoint);
 
 // L723: def safe_parse_float(float_str):
 struct safe_parse_float_closure_2 {

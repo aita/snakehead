@@ -168,29 +168,27 @@ bool _safe_key::snk_u_ZuZult_Zu(snakehead::Any other)
             snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {obj});
             snakehead::shadow::root<6>(snk_roots_, tmp_6);
             SNK_CHECK(122);
-            snakehead::Any tmp_7 = snakehead::box(std::pair<snakehead::Any,
-                                                  snakehead::Any>{tmp_5, tmp_6});
-            snakehead::shadow::root<7>(snk_roots_, tmp_7);
-            bool chain_1 = false;
-            snakehead::Any tmp_8 = snakehead::dyn::getattr(site_obj_2, other);
-            snakehead::shadow::root<8>(snk_roots_, tmp_8);
+            snakehead::Any snk_u_1 = snakehead::box(std::pair<snakehead::Any,
+                                                    snakehead::Any>{tmp_5, tmp_6});
+            snakehead::shadow::root<7>(snk_roots_, snk_u_1);
+            snakehead::Any tmp_7 = snakehead::dyn::getattr(site_obj_2, other);
+            snakehead::shadow::root<8>(snk_roots_, tmp_7);
             SNK_CHECK(123);
-            snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {tmp_8});
-            snakehead::shadow::root<9>(snk_roots_, tmp_9);
+            snakehead::Any tmp_8 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {tmp_7});
+            snakehead::shadow::root<9>(snk_roots_, tmp_8);
             SNK_CHECK(123);
-            snakehead::str tmp_10 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
-                                                                               "", {tmp_9}));
-            snakehead::shadow::root<10>(snk_roots_, tmp_10);
+            snakehead::str tmp_9 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
+                                                                              "", {tmp_8}));
+            snakehead::shadow::root<10>(snk_roots_, tmp_9);
             SNK_CHECK(123);
-            snakehead::Any tmp_11 = snakehead::box(
-                    snakehead::line_arg(tmp_10));
-            snakehead::shadow::root<11>(snk_roots_, tmp_11);
-            snakehead::Any tmp_12 = snakehead::dyn::getattr(site_obj_3, other);
-            snakehead::shadow::root<12>(snk_roots_, tmp_12);
+            snakehead::Any tmp_10 = snakehead::box(
+                    snakehead::line_arg(tmp_9));
+            snakehead::shadow::root<11>(snk_roots_, tmp_10);
+            snakehead::Any tmp_11 = snakehead::dyn::getattr(site_obj_3, other);
+            snakehead::shadow::root<12>(snk_roots_, tmp_11);
             SNK_CHECK(123);
-            snakehead::Any tmp_13 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {tmp_12});
-            snakehead::shadow::root<13>(snk_roots_, tmp_13);
-            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::Any tmp_12 = snakehead::dyn::run(snakehead::dyn::Op(49), "id", {tmp_11});
+            snakehead::shadow::root<13>(snk_roots_, tmp_12);
             snakehead::shadow::unroot<12>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
@@ -198,10 +196,15 @@ bool _safe_key::snk_u_ZuZult_Zu(snakehead::Any other)
             snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::unroot<8>(snk_roots_);
             snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
             SNK_CHECK(123);
-            chain_1 = snakehead::dyn::lt(tmp_7,
-                                         snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_11, tmp_13}));
-            result = chain_1;
+            snakehead::Any snk_u_2 = snakehead::box(std::pair<snakehead::Any,
+                                                    snakehead::Any>{tmp_10, tmp_12});
+            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::unroot<13>(snk_roots_);
+            bool tmp_13 = snakehead::dyn::lt(snk_u_1, snk_u_2);
+            SNK_CHECK(123);
+            result = tmp_13;
         }));
     SNK_PASS
     return result;
