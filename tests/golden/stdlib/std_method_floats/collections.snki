@@ -33,10 +33,10 @@ class Counter: heap
   def __and__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError; may allocate
   def __pos__() -> Counter[K]: may raise RuntimeError, ValueError; may allocate
   def __neg__() -> Counter[K]: may raise RuntimeError, ValueError; may allocate
-  def _keep_positive() -> Counter[K]: may raise ValueError, IndexError, KeyError; may allocate; escapes self
+  def _keep_positive() -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
   def __iadd__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
   def __isub__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
   def __ior__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
   def __iand__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
 def Counter_elements[K](self: Counter[K]) -> Iterator[K]: generator; may raise RuntimeError; noalloc; escapes self
-cpp-interface a9c0e1a17030481bad33ab2be41f4c7d
+cpp-interface a42637ea69d0c5f1741ca62b5041aee1

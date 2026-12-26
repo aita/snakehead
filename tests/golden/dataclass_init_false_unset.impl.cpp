@@ -213,6 +213,7 @@ void main()
             keys.append(k);
         }
     }
+    SNK_CHECK(35);
     snakehead::print(keys);
     snakehead::shadow::root<9>(snk_roots_, keys);
     snakehead::shadow::unroot<9>(snk_roots_);
@@ -246,6 +247,7 @@ void main()
     }
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(40);
     snakehead::print(keys2);
     snakehead::shadow::root<15>(snk_roots_, keys2);
     snakehead::shadow::unroot<15>(snk_roots_);

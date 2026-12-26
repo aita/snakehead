@@ -85,6 +85,7 @@ snakehead::Int f(snakehead::dict<K1*, snakehead::Int> m)
             snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<3>(t, k->n + v));
         }
     }
+    SNK_CHECK(19);
     for (K1* k_item_1 : m) {
         snakehead::shadow::root<5>(snk_roots_, k_item_1);
         snakehead::shadow::safe_point();

@@ -115,6 +115,7 @@ void main()
             SNK_CHECK(22);
         }
     }
+    SNK_CHECK(21);
 }
 
 // reflect_later_class.py's top, which the initialisation runs.

@@ -133,7 +133,7 @@ Counter.__or__: may raise RuntimeError, IndexError, ValueError, KeyError; may al
 Counter.__and__: may raise RuntimeError, IndexError, ValueError, KeyError; may allocate: line 934 allocates a Counter object (it escapes: returned at line 939)
 Counter.__pos__: may raise RuntimeError, IndexError, ValueError, KeyError; may allocate: line 943 allocates a Counter object (it escapes: returned at line 947)
 Counter.__neg__: may raise RuntimeError, IndexError, ValueError, KeyError; may allocate: line 953 allocates a Counter object (it escapes: returned at line 957)
-Counter._keep_positive: may raise ValueError, IndexError, KeyError; may allocate: line 961 allocates a list
+Counter._keep_positive: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 961 allocates a list
 Counter.__iadd__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 968 calls Counter.__getitem__, which calls deque.__eq__, which calls deque._items, which allocates a list (line 146)
 Counter.__isub__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 974 calls Counter.__getitem__, which calls deque.__eq__, which calls deque._items, which allocates a list (line 146)
 Counter.__ior__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 980 calls Counter.__getitem__, which calls deque.__eq__, which calls deque._items, which allocates a list (line 146)

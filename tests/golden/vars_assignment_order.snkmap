@@ -27,73 +27,77 @@ f 63 76 22 __init__
 86 29 names: list[str] = []
 92 30 for k, v in vars(self).items():
 105 31 names.append(k)
-108 32 print("in hook", names)
-f 80 113 27 hook
-131 36 def __init__(self, x: int) -> None:
-133 37 self.x = x
-135 38 self.label = "p"
-137 39 self.y = 0
-157 43 def __init__(self, ready: bool) -> None:
-162 44 self.ready = ready
-163 45 if ready:
-164 46 super().__init__(1)
-f 158 166 43 __init__
-183 50 def __init__(self, k: int) -> None:
-188 51 self.k = k
-190 52 if k == 0:
-191 53 self.y = 0
-192 54 super().__init__(5)
-194 56 super().__init__(6)
-195 57 self.y = 1
-f 184 197 50 __init__
-214 61 def __init__(self) -> None:
-219 62 self.y = 9
-220 63 self.mine = True
-221 64 super().__init__(2)
-f 215 222 61 __init__
-240 68 def __init__(self) -> None:
-242 69 self.r = 0
-260 73 def __init__(self) -> None:
-265 74 self.m = 1
-266 75 super().__init__()
-f 261 267 73 __init__
-285 79 def __init__(self, go: bool) -> None:
-290 80 if go:
-291 81 super().__init__()
-294 82 self.leaf = 2
-f 286 295 79 __init__
-312 85 def names(o: Base | Point | Root) -> list[str]:
-317 86 out: list[str] = []
-331 87 if isinstance(o, Base):
-334 88 for k, v in vars(o).items():
-351 89 out.append(k)
-354 90 elif isinstance(o, Point):
-357 91 for k, v in vars(o).items():
-374 92 out.append(k)
-380 94 for k, v in vars(o).items():
-397 95 out.append(k)
-401 96 return out
-f 313 402 85 names
-405 99 def show(name: str, o: Base | Point | Root) -> None:
-413 100 print(name, names(o))
-f 406 424 99 show
-427 103 def main() -> None:
-434 104 show("Child", Child())
-443 105 show("Lazy", Lazy(True))
-450 106 b = Lazy(False)
-453 107 show("Lazy", b)
-456 108 setattr(b, "y", 7)
-457 109 b.label = "late"
-459 110 show("Lazy", b)
-462 111 setattr(b, ["x"][0], 3)
-467 112 show("Lazy", b)
-470 113 b.y = 8
-471 114 show("Lazy", b)
-476 115 show("Twice", Twice(0))
-484 116 show("Twice", Twice(1))
-492 117 show("Early", Early())
-499 118 show("Point", Point(4))
-503 119 show("Leaf", Leaf(True))
-511 120 show("Leaf", Leaf(False))
-519 121 show("Mid", Mid())
-f 428 525 103 main
+108 30 for k, v in vars(self).items():
+109 32 print("in hook", names)
+f 80 114 27 hook
+132 36 def __init__(self, x: int) -> None:
+134 37 self.x = x
+136 38 self.label = "p"
+138 39 self.y = 0
+158 43 def __init__(self, ready: bool) -> None:
+163 44 self.ready = ready
+164 45 if ready:
+165 46 super().__init__(1)
+f 159 167 43 __init__
+184 50 def __init__(self, k: int) -> None:
+189 51 self.k = k
+191 52 if k == 0:
+192 53 self.y = 0
+193 54 super().__init__(5)
+195 56 super().__init__(6)
+196 57 self.y = 1
+f 185 198 50 __init__
+215 61 def __init__(self) -> None:
+220 62 self.y = 9
+221 63 self.mine = True
+222 64 super().__init__(2)
+f 216 223 61 __init__
+241 68 def __init__(self) -> None:
+243 69 self.r = 0
+261 73 def __init__(self) -> None:
+266 74 self.m = 1
+267 75 super().__init__()
+f 262 268 73 __init__
+286 79 def __init__(self, go: bool) -> None:
+291 80 if go:
+292 81 super().__init__()
+295 82 self.leaf = 2
+f 287 296 79 __init__
+313 85 def names(o: Base | Point | Root) -> list[str]:
+318 86 out: list[str] = []
+332 87 if isinstance(o, Base):
+335 88 for k, v in vars(o).items():
+352 89 out.append(k)
+355 88 for k, v in vars(o).items():
+356 90 elif isinstance(o, Point):
+359 91 for k, v in vars(o).items():
+376 92 out.append(k)
+379 91 for k, v in vars(o).items():
+383 94 for k, v in vars(o).items():
+400 95 out.append(k)
+403 94 for k, v in vars(o).items():
+405 96 return out
+f 314 406 85 names
+409 99 def show(name: str, o: Base | Point | Root) -> None:
+417 100 print(name, names(o))
+f 410 428 99 show
+431 103 def main() -> None:
+438 104 show("Child", Child())
+447 105 show("Lazy", Lazy(True))
+454 106 b = Lazy(False)
+457 107 show("Lazy", b)
+460 108 setattr(b, "y", 7)
+461 109 b.label = "late"
+463 110 show("Lazy", b)
+466 111 setattr(b, ["x"][0], 3)
+471 112 show("Lazy", b)
+474 113 b.y = 8
+475 114 show("Lazy", b)
+480 115 show("Twice", Twice(0))
+488 116 show("Twice", Twice(1))
+496 117 show("Early", Early())
+503 118 show("Point", Point(4))
+507 119 show("Leaf", Leaf(True))
+515 120 show("Leaf", Leaf(False))
+523 121 show("Mid", Mid())
+f 432 529 103 main

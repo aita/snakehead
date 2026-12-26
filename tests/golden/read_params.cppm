@@ -658,6 +658,7 @@ template <class K, class V> snakehead::list<std::pair<V, K>> swapped(snakehead::
             snk_h_comp_51_11.append(std::pair<V, K>{snk_h_v_v_51_11, snk_h_v_k_51_11});
         }
     }
+    SNK_CHECK(51);
     return snk_h_comp_51_11;
 }
 

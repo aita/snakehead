@@ -1034,6 +1034,7 @@ template <class K> Counter<K>* Counter<K>::_keep_positive()
             }
         }
     }
+    SNK_CHECK(961);
     for (K elem : snk_h_comp_961_20) {
         snakehead::shadow::root<4>(snk_roots_, elem);
         _d.erase(elem);

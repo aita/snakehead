@@ -1879,74 +1879,76 @@ l 702 706
 1702 350 child = _loggers[other]
 1709 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
 1735 352 child.parent = logger
-1747 353 return logger
-1755 356 def disable(level: int = CRITICAL) -> None:
-1760 358 _disable[0] = level
-1767 361 def basicConfig(**kwargs: Any) -> None:
-1777 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
-1798 364 if "force" in kwargs and kwargs["force"]:
-1805 365 root.handlers.clear()
-1811 366 for key in kwargs:
-1817 367 if key in ("filename", "filemode", "encoding", "errors"):
-1837 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
-1849 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
-1875 370 raise ValueError("Unrecognised argument(s): " + key)
-1890 371 if root.handlers:
-1896 372 return
-1898 373 if "handlers" in kwargs and "stream" in kwargs:
-1900 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
-1904 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
-1932 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
-1966 377 for h in handlers:
-1987 378 if h.formatter is None:
-1991 379 h.setFormatter(fmt)
-1995 380 root.addHandler(h)
-2003 377 for h in handlers:
-2004 381 if "level" in kwargs:
-2006 382 root.setLevel(kwargs["level"])
-2018 385 def _ready() -> Any:
-2024 387 if not root.handlers:
-2029 388 basicConfig()
-2032 389 return root
-2040 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
-2050 393 _ready().debug(msg, *args, **kwargs)
-2068 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
-2078 397 _ready().info(msg, *args, **kwargs)
-2096 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
-2106 401 _ready().warning(msg, *args, **kwargs)
-2124 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
-2134 405 _ready().warning(msg, *args, **kwargs)
-2152 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
-2162 409 _ready().error(msg, *args, **kwargs)
-2180 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
-2190 413 _ready().exception(msg, *args, **kwargs)
-2208 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
-2218 417 _ready().critical(msg, *args, **kwargs)
-2236 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-2247 421 _ready().log(level, msg, *args, **kwargs)
-2266 19 import datetime
-2272 21 import traceback
-2273 0 
-2281 29 CRITICAL: int = 50
-2282 30 FATAL: int = 50
-2283 31 ERROR: int = 40
-2284 32 WARNING: int = 30
-2285 33 WARN: int = 30
-2286 34 INFO: int = 20
-2287 35 DEBUG: int = 10
-2288 36 NOTSET: int = 0
-2289 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
-2292 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
-2300 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
-2306 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
-2312 139 _defaultFormatter = Formatter()
-2322 145 def __init__(self, level: Any = NOTSET) -> None:
-2323 200 _disable = [0]
-2324 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-2326 327 root = Logger("root", WARNING)
-2333 328 _loggers: dict[str, Any] = {}
-2335 356 def disable(level: int = CRITICAL) -> None:
-2339 19 import datetime
+1746 349 for other in _loggers:
+1748 353 return logger
+1756 356 def disable(level: int = CRITICAL) -> None:
+1761 358 _disable[0] = level
+1768 361 def basicConfig(**kwargs: Any) -> None:
+1778 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
+1799 364 if "force" in kwargs and kwargs["force"]:
+1806 365 root.handlers.clear()
+1812 366 for key in kwargs:
+1818 367 if key in ("filename", "filemode", "encoding", "errors"):
+1838 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
+1850 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
+1876 370 raise ValueError("Unrecognised argument(s): " + key)
+1889 366 for key in kwargs:
+1892 371 if root.handlers:
+1898 372 return
+1900 373 if "handlers" in kwargs and "stream" in kwargs:
+1902 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
+1906 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
+1934 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
+1968 377 for h in handlers:
+1989 378 if h.formatter is None:
+1993 379 h.setFormatter(fmt)
+1997 380 root.addHandler(h)
+2005 377 for h in handlers:
+2006 381 if "level" in kwargs:
+2008 382 root.setLevel(kwargs["level"])
+2020 385 def _ready() -> Any:
+2026 387 if not root.handlers:
+2031 388 basicConfig()
+2034 389 return root
+2042 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
+2052 393 _ready().debug(msg, *args, **kwargs)
+2070 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
+2080 397 _ready().info(msg, *args, **kwargs)
+2098 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
+2108 401 _ready().warning(msg, *args, **kwargs)
+2126 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
+2136 405 _ready().warning(msg, *args, **kwargs)
+2154 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
+2164 409 _ready().error(msg, *args, **kwargs)
+2182 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
+2192 413 _ready().exception(msg, *args, **kwargs)
+2210 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
+2220 417 _ready().critical(msg, *args, **kwargs)
+2238 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+2249 421 _ready().log(level, msg, *args, **kwargs)
+2268 19 import datetime
+2274 21 import traceback
+2275 0 
+2283 29 CRITICAL: int = 50
+2284 30 FATAL: int = 50
+2285 31 ERROR: int = 40
+2286 32 WARNING: int = 30
+2287 33 WARN: int = 30
+2288 34 INFO: int = 20
+2289 35 DEBUG: int = 10
+2290 36 NOTSET: int = 0
+2291 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
+2294 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
+2302 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
+2308 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
+2314 139 _defaultFormatter = Formatter()
+2324 145 def __init__(self, level: Any = NOTSET) -> None:
+2325 200 _disable = [0]
+2326 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+2328 327 root = Logger("root", WARNING)
+2335 328 _loggers: dict[str, Any] = {}
+2337 356 def disable(level: int = CRITICAL) -> None:
+2341 19 import datetime
 file std_logging.cppm std_logging.py
 19 5 class Out:
 33 14 class Point:
