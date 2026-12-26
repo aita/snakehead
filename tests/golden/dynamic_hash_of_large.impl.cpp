@@ -88,17 +88,14 @@ void main()
             (Int) h, (Any) held26, (Any) held26_2);
 
     // L24: print(hash(U(1, 2)), hash((U(1, 2), 3)))
-    // L24: print(hash(U(1, 2)), hash((U(1, 2), 3)))
     Any tmp_1 = py::box(py::init(py::make<U>(), 1, 2));  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
     Any held24 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_1});
             SNK_KEEP(held24); SNK_CHECK_GC(24);
-    // L24: print(hash(U(1, 2)), hash((U(1, 2), 3)))
     Any tmp_2 = py::box(py::init(py::make<U>(), 1, 2));  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
     Any held24_2 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{tmp_2, py::box(Int(3))})});
             SNK_KEEP(held24_2); SNK_CHECK_GC(24);
-    py::print_with(" ", " ", held24);  SNK_CHECK_GC(24);
-    py::print_with(" ", "\n", held24_2);  SNK_CHECK_GC(24);
+    py::print_in_turn(held24, held24_2);  SNK_CHECK_GC(24);
     {
         auto&& held = list<Int>{std::int64_t{2305843009213693952},
                 std::int64_t{2305843009213693951}, std::int64_t{9223372036854775807},
@@ -123,8 +120,7 @@ void main()
                     {
                     py::box(std::pair<Any, Any>{py::box(py::init(py::make<W>(), h)),
                     py::box(Int(1))})});  SNK_KEEP(held26_2); SNK_CHECK(26);
-            py::print_with(" ", " ", held26);  SNK_CHECK(26);
-            py::print_with(" ", "\n", held26_2);  SNK_CHECK(26);
+            py::print_in_turn(held26, held26_2);  SNK_CHECK(26);
         }
     }
 }

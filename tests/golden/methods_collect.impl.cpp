@@ -1385,9 +1385,9 @@ void main()
             (Num*) num_12, (str) held509_2, (Num*) num_13, (Num*) num_14, (list<Num*>) held509_3,
             (list<Num*>) comp, (list<Num*>) xs, (list<Num*>) print_arg0_3, (Num*) print_arg1_3,
             (Num*) print_arg2_3, (Num*) print_arg3_3, (Num*) num_16, (Int) print_arg4_2,
-            (Num*) num_17, (Num*) num_18, (Int) print_arg6_2, (str) value_1, (Num*) num_19,
-            (Num*) num_20, (Num*) num_21, (Num*) num_22, (dict<Num*, Num*>) tmp_2, (Num*) num_23,
-            (Num*) num_24, (Num*) num_25, (Int) tmp_4, (Num*) num_26, (Num*) num_27,
+            (Num*) num_17, (Num*) num_18, (Int) print_arg6_2, (str) value_1, (str) print_text0,
+            (Num*) num_19, (Num*) num_20, (Num*) num_21, (Num*) num_22, (dict<Num*, Num*>) tmp_2,
+            (Num*) num_23, (Num*) num_24, (Num*) num_25, (Int) tmp_4, (Num*) num_26, (Num*) num_27,
             (list<Num*>) tmp_5, (Num*) num_28, (Num*) num_29, (Num*) num_30,
             (std::pair<Num*, Int>) tmp_6, (Num*) num_31, (Num*) num_32, (Num*) num_33,
             (std::pair<Num*, Num*>) tmp_7, (Num*) num_34, (Num*) num_35, (Num*) num_36,
@@ -1395,10 +1395,10 @@ void main()
             (Num*) num_39, (list<Int>) comp_2, (Num*) x, (Iterator<Num*>*) generator_1,
             (list<Int>) print_arg3_4, (Int) tmp_8, (Num*) num_40, (py::shadow::ErasedWide) held_2,
             (Box*) inner, (Num*) print_arg0_5, (Int) sum_of_comp, (Num*) x_2,
-            (Iterator<Num*>*) generator_2, (Int) print_arg1_5),
-            ((Row*) print_arg0_6, (Num*) num_41, (Num*) num_42, (Row*) print_arg1_6, (Num*) num_43,
-            (Wide*) print_arg2_5, (Num*) num_44, (Num*) num_45, (Wide*) print_arg3_5,
-            (str) print_text2_4, (Num*) num_46, (Num*) num_47, (Num*) num_48, (Num*) num_49,
+            (Iterator<Num*>*) generator_2),
+            ((Int) print_arg1_5, (Row*) print_arg0_6, (Num*) num_41, (Num*) num_42,
+            (Row*) print_arg1_6, (Num*) num_43, (Wide*) print_arg2_5, (Num*) num_44, (Num*) num_45,
+            (Wide*) print_arg3_5, (Num*) num_46, (Num*) num_47, (Num*) num_48, (Num*) num_49,
             (Num*) num_50, (Num*) num_51, (Num*) num_52, (Num*) num_53, (Num*) num_54,
             (Num*) num_55, (Num*) num_56, (Num*) num_57, (Num*) num_58, (Num*) num_59,
             (Num*) num_60, (Num*) num_61, (Num*) num_62, (Num*) num_63, (Num*) num_64,
@@ -1475,18 +1475,11 @@ void main()
     Num* _add_1 = self_1->operator+(_mul_1);  SNK_KEEP(_add_1); SNK_DROP(self_1); SNK_CHECK(506);
     str print_arg7 = str(repr_text(_add_1));
             SNK_KEEP(print_arg7); SNK_DROP(_add_1); SNK_CHECK_GC(506);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(506);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(506);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(506);
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(506);
-    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(506);
-    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(506);
-    str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(506);
-    py::print_with(" ", " ", print_text3);  SNK_CHECK_GC(506);
-    str print_text4 = print_arg4->str_();  SNK_DROP(print_arg4); SNK_CHECK(506);
-    py::print_with(" ", " ", print_text4);  SNK_CHECK_GC(506);
-    str print_text5 = print_arg5->str_();  SNK_DROP(print_arg5); SNK_CHECK(506);
-    py::print(print_text5, print_arg6, print_arg7);  SNK_DROP(print_arg7); SNK_CHECK_GC(506);
+    py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2),
+            py::text_of(print_arg3), py::text_of(print_arg4), py::text_of(print_arg5), print_arg6,
+            print_arg7);
+            SNK_DROP(print_arg0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5);
+            SNK_DROP(print_arg7); SNK_CHECK_GC(506);
     // L507: a += Num(1)
     Num* num_6 = py::init_rooted(num_obj_3.make(), 1);  SNK_KEEP(num_6); SNK_CHECK_GC(507);
     a = a->snk_u_ZuZuiadd_Zu(num_6);  SNK_KEEP(held); SNK_DROP(num_6); SNK_CHECK(507);
@@ -1504,11 +1497,8 @@ void main()
     // L508: print("yes" if a else "no", not Num(0), a and b, bool(Num(2)))
     Num* num_8 = py::init_rooted(num_obj_5.make(), 2);  SNK_KEEP(num_8); SNK_CHECK_GC(508);
     bool print_arg3_2 = num_8->snk_u_ZuZubool_Zu();  SNK_DROP(num_8); SNK_CHECK(508);
-    py::print_with(" ", " ", print_arg0_2, print_arg1_2);
-            SNK_DROP(print_arg0_2); SNK_CHECK_GC(508);
-    str print_text2_2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(508);
-    py::print(print_text2_2, print_arg3_2);  SNK_CHECK_GC(508);
-    // L509: print(f"{Num(5)} {Num(6):x} {Num(7)!r}", str(Num(9)), [Num(1), Num(2)])
+    py::print(print_arg0_2, print_arg1_2, py::text_of(print_arg2_2), print_arg3_2);
+            SNK_DROP(print_arg0_2, print_arg2_2); SNK_CHECK_GC(508);
     // L509: print(f"{Num(5)} {Num(6):x} {Num(7)!r}", str(Num(9)), [Num(1), Num(2)])
     Num* num_9 = py::init_rooted(num_obj_6.make(), 5);  SNK_KEEP(num_9); SNK_CHECK_GC(509);
     str _format_1 = num_9->format_("");  SNK_KEEP(_format_1); SNK_DROP(num_9); SNK_CHECK(509);
@@ -1518,15 +1508,13 @@ void main()
     str tmp_1 = str(repr_text(num_11));  SNK_KEEP(tmp_1); SNK_DROP(num_11); SNK_CHECK_GC(509);
     str held509 = py::format(_format_1, " ", _format_2, " ", tmp_1);
             SNK_KEEP(held509); SNK_DROP(_format_1, _format_2, tmp_1); SNK_GC();
-    // L509: print(f"{Num(5)} {Num(6):x} {Num(7)!r}", str(Num(9)), [Num(1), Num(2)])
     Num* num_12 = py::init_rooted(num_obj_9.make(), 9);  SNK_KEEP(num_12); SNK_CHECK_GC(509);
     str held509_2 = num_12->str_();  SNK_KEEP(held509_2); SNK_DROP(num_12); SNK_CHECK(509);
-    // L509: print(f"{Num(5)} {Num(6):x} {Num(7)!r}", str(Num(9)), [Num(1), Num(2)])
     Num* num_13 = py::init_rooted(py::make<Num>(), 1);  SNK_KEEP(num_13); SNK_CHECK_GC(509);
     Num* num_14 = py::init_rooted(py::make<Num>(), 2);  SNK_KEEP(num_14); SNK_CHECK_GC(509);
     list<Num*> held509_3{num_13, num_14};  SNK_KEEP(held509_3); SNK_DROP(num_13, num_14);
-    py::print_with(" ", " ", held509, held509_2);  SNK_DROP(held509, held509_2); SNK_CHECK_GC(509);
-    py::print_with(" ", "\n", held509_3);  SNK_DROP(held509_3); SNK_CHECK_GC(509);
+    py::print_in_turn(held509, held509_2, held509_3);
+            SNK_DROP(held509, held509_2, held509_3); SNK_CHECK_GC(509);
     list<Num*> comp;  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 8; ) {  SNK_GC_POLL(510);
         const std::int64_t k_end_1 = py::range_block_end(k, 8, 1);
@@ -1565,14 +1553,10 @@ void main()
     //         xs.count(Num(1)))
     str value_1 = py::format(print_arg0_3);
             SNK_KEEP(value_1); SNK_DROP(print_arg0_3); SNK_CHECK_GC(511);
-    str print_text0_2 = value_1;  SNK_DROP(value_1);
-    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(511);
-    str print_text1_2 = print_arg1_3->str_();  SNK_DROP(print_arg1_3); SNK_CHECK(511);
-    py::print_with(" ", " ", print_text1_2);  SNK_CHECK_GC(511);
-    str print_text2_3 = print_arg2_3->str_();  SNK_DROP(print_arg2_3); SNK_CHECK(511);
-    py::print_with(" ", " ", print_text2_3);  SNK_CHECK_GC(511);
-    str print_text3_2 = print_arg3_3->str_();  SNK_DROP(print_arg3_3); SNK_CHECK(511);
-    py::print(print_text3_2, print_arg4_2, print_arg5_2, print_arg6_2);  SNK_CHECK_GC(511);
+    str print_text0 = value_1;  SNK_KEEP(print_text0); SNK_DROP(value_1);
+    py::print(print_text0, py::text_of(print_arg1_3), py::text_of(print_arg2_3),
+            py::text_of(print_arg3_3), print_arg4_2, print_arg5_2, print_arg6_2);
+            SNK_DROP(print_arg1_3, print_arg2_3, print_arg3_3, print_text0); SNK_CHECK_GC(511);
     // L512: print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)]
     //         == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
     //             (Num(2), Num(1)) != (Num(2), Num(1)))
@@ -1644,10 +1628,8 @@ void main()
     Int _len_2 = box->snk_u_ZuZulen_Zu();  SNK_CHECK(516);
     Int tmp_8 = py::len_result(_len_2);  SNK_KEEP(tmp_8); SNK_CHECK_GC(516);
     bool print_arg4_3 = tmp_8 != 0;
-    py::print_with(" ", " ", print_arg0_4);  SNK_CHECK_GC(516);
-    str print_text1_3 = print_arg1_4->str_();  SNK_DROP(print_arg1_4); SNK_CHECK(516);
-    py::print(print_text1_3, print_arg2_4, print_arg3_4, print_arg4_3);
-            SNK_DROP(print_arg3_4); SNK_CHECK_GC(516);
+    py::print(print_arg0_4, py::text_of(print_arg1_4), print_arg2_4, print_arg3_4, print_arg4_3);
+            SNK_DROP(print_arg1_4, print_arg3_4); SNK_CHECK_GC(516);
     // L517: with Box([Num(1)]) as inner:
     //           print(inner[0], sum(x.n for x in inner))
     Num* num_40 = py::init_rooted(py::make<Num>(), 1);  SNK_KEEP(num_40); SNK_CHECK_GC(517);
@@ -1672,8 +1654,8 @@ void main()
                 py::close_generator(generator_2);  SNK_GC();
             } SNK_END_GUARD  SNK_DROP(generator_2, x_2); SNK_CHECK(518);
             Int print_arg1_5 = sum_of_comp;  SNK_KEEP(print_arg1_5);
-            str print_text0_3 = print_arg0_5->str_();  SNK_DROP(print_arg0_5); SNK_CHECK(518);
-            py::print(print_text0_3, print_arg1_5);  SNK_CHECK_GC(518);
+            py::print(py::text_of(print_arg0_5), print_arg1_5);
+                    SNK_DROP(print_arg0_5); SNK_CHECK_GC(518);
         } SNK_END_WITH
     }
             SNK_PASS();
@@ -1693,14 +1675,9 @@ void main()
     Num* num_45 = py::init_rooted(py::make<Num>(), 9);  SNK_KEEP(num_45); SNK_CHECK_GC(519);
     Wide* print_arg3_5 = py::init_rooted(wide_obj_1.make(), num_44, list<Num*>{num_45}, "d");
             SNK_KEEP(print_arg3_5); SNK_DROP(num_44, num_45); SNK_CHECK_GC(519);
-    str print_text0_4 = print_arg0_6->str_();  SNK_DROP(print_arg0_6); SNK_CHECK(519);
-    py::print_with(" ", " ", print_text0_4);  SNK_CHECK_GC(519);
-    str print_text1_4 = print_arg1_6->str_();  SNK_DROP(print_arg1_6); SNK_CHECK(519);
-    py::print_with(" ", " ", print_text1_4);  SNK_CHECK_GC(519);
-    str print_text2_4 = print_arg2_5->str_();
-            SNK_KEEP(print_text2_4); SNK_DROP(print_arg2_5); SNK_CHECK(519);
-    py::print(print_text2_4, py::text_of(print_arg3_5));
-            SNK_DROP(print_arg3_5, print_text2_4); SNK_CHECK_GC(519);
+    py::print(py::text_of(print_arg0_6), py::text_of(print_arg1_6), py::text_of(print_arg2_5),
+            py::text_of(print_arg3_5));
+            SNK_DROP(print_arg0_6, print_arg1_6, print_arg2_5, print_arg3_5); SNK_CHECK_GC(519);
     // L520: print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)),
     //         upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
     //             lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)),
@@ -1856,10 +1833,9 @@ void main()
     Num* num_77 = py::init_rooted(num_obj_33.make(), 6);  SNK_KEEP(num_77); SNK_CHECK_GC(522);
     Int print_arg8_2 = methods_collect::called(num_77);
             SNK_KEEP(print_arg8_2); SNK_DROP(num_77); SNK_CHECK(522);
-    py::print_with(" ", " ", print_arg0_8, print_arg1_8);  SNK_CHECK_GC(522);
-    str print_text2_5 = print_arg2_7->str_();  SNK_DROP(print_arg2_7);
-    py::print(print_text2_5, print_arg3_7, print_arg4_5, print_arg5_4, print_arg6_4, print_arg7_3,
-            print_arg8_2);  SNK_DROP(print_arg7_3); SNK_CHECK_GC(522);
+    py::print(print_arg0_8, print_arg1_8, py::text_of(print_arg2_7), print_arg3_7, print_arg4_5,
+            print_arg5_4, print_arg6_4, print_arg7_3, print_arg8_2);
+            SNK_DROP(print_arg2_7, print_arg7_3); SNK_CHECK_GC(522);
     // L523: print(chosen(Num(3), Num(2)), chosen(3, 4), Row(Num(1)) == Row(Num(1)))
     // L523: print(chosen(Num(3), Num(2)), chosen(3, 4), Row(Num(1)) == Row(Num(1)))
     Num* num_78 = py::init_rooted(py::make<Num>(), 3);  SNK_KEEP(num_78); SNK_CHECK_GC(523);
@@ -1876,8 +1852,8 @@ void main()
             SNK_KEEP(row_2); SNK_DROP(num_81); SNK_CHECK_GC(523);
     bool eq_1 = row_1->eq_(row_2);  SNK_DROP(row_1, row_2); SNK_CHECK(523);
     bool print_arg2_8 = eq_1;
-    str print_text0_5 = print_arg0_9->str_();  SNK_DROP(print_arg0_9); SNK_CHECK(523);
-    py::print(print_text0_5, print_arg1_9, print_arg2_8);  SNK_CHECK_GC(523);
+    py::print(py::text_of(print_arg0_9), print_arg1_9, print_arg2_8);
+            SNK_DROP(print_arg0_9); SNK_CHECK_GC(523);
 
     methods_collect::loud();  SNK_CHECK(525);
 }

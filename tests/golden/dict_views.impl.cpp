@@ -58,8 +58,7 @@ void main()
                     (std::pair<str, Int>) counted40_35, (list<str>) comp_8, (str) elt_5,
                     (fn<bool(str)>) snk_u_20, (Iterator<str>*) generator_5),
                     ((str) k_item_2, (std::pair<str, Int>) item47_12,
-                    (Iterator<std::pair<str, Int>>*) generator_6, (str) print_text1,
-                    (Iterator<str>*) generator_7, (str) print_text1_2));
+                    (Iterator<std::pair<str, Int>>*) generator_6, (Iterator<str>*) generator_7));
     py::dict_keys<str, Int> ks = d.keys_view();  SNK_KEEP(ks); SNK_GC();
     py::dict_values<str, Int> vs = d.values_view();  SNK_KEEP(vs); SNK_GC();
     py::dict_items<str, Int> its = d.items_view();  SNK_KEEP(its); SNK_GC();
@@ -296,9 +295,7 @@ void main()
     } SNK_EXCEPT(RuntimeError, err) {
         // L50: print("RuntimeError:", err, len(d))
         std::int64_t print_arg2 = py::len(d).value();
-        py::print_with(" ", " ", "RuntimeError:");  SNK_GC();
-        str print_text1 = py::exception_str(err);  SNK_KEEP(print_text1); SNK_CHECK_GC(50);
-        py::print(print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(50);
+        py::print("RuntimeError:", py::text_of_exception(err), print_arg2);  SNK_CHECK_GC(50);
     } SNK_END_GUARD  SNK_DROP(ks, vs); SNK_PASS();
     SNK_TRY {
         // L52: for k in reversed(d.keys()):
@@ -316,9 +313,7 @@ void main()
     } SNK_EXCEPT(RuntimeError, err) {
         // L55: print("RuntimeError:", err, len(d))
         std::int64_t print_arg2_2 = py::len(d).value();
-        py::print_with(" ", " ", "RuntimeError:");  SNK_GC();
-        str print_text1_2 = py::exception_str(err);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(55);
-        py::print(print_text1_2, print_arg2_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(55);
+        py::print("RuntimeError:", py::text_of_exception(err), print_arg2_2);  SNK_CHECK_GC(55);
     } SNK_END_TRY
 }
 

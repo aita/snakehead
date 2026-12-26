@@ -1676,8 +1676,7 @@ Int returns()
 // L161: def show(e: BaseException) -> None:
 void show(BaseException* e)
 {
-    SNK_DEF("show", 161, void);
-    SNK_ROOTS(e, (str) print_arg0, (str) print_arg2, (str) print_arg3, (str) print_text1);
+    SNK_DEF("show", 161, void);  SNK_ROOTS(e, (str) print_arg0, (str) print_arg2, (str) print_arg3);
 
     // L162: print(type(e).__name__, e, repr(e.__context__), repr(e.__cause__))
     str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -1685,10 +1684,8 @@ void show(BaseException* e)
             SNK_KEEP(print_arg2); SNK_CHECK_GC(162);
     str print_arg3 = py::exception_repr_or_none(py::exception_cause(e));
             SNK_KEEP(print_arg3); SNK_CHECK_GC(162);
-    py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(162);
-    str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_DROP(e); SNK_CHECK_GC(162);
-    py::print(print_text1, print_arg2, print_arg3);
-            SNK_DROP(print_arg2, print_arg3, print_text1); SNK_CHECK_GC(162);
+    py::print(print_arg0, py::text_of_exception(e), print_arg2, print_arg3);
+            SNK_DROP(e, print_arg0, print_arg2, print_arg3); SNK_CHECK_GC(162);
 }
 
 // L165: def main() -> None:

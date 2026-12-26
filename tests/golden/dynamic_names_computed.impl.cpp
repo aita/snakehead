@@ -93,11 +93,7 @@ void snk_h_top()
             SNK_KEEP(held26_4); SNK_CHECK(26);
     Any held26_5 = dynamic_names_computed::run(dynamic_names_computed::b, py::box(str("move")),
             py::box(Int(1)));  SNK_KEEP(held26_5); SNK_CHECK_GC(26);
-    py::print_with(" ", " ", held26);  SNK_CHECK_GC(26);
-    py::print_with(" ", " ", held26_2);  SNK_CHECK_GC(26);
-    py::print_with(" ", " ", held26_3);  SNK_CHECK_GC(26);
-    py::print_with(" ", " ", held26_4);  SNK_CHECK_GC(26);
-    py::print_with(" ", "\n", held26_5);  SNK_CHECK_GC(26);
+    py::print_in_turn(held26, held26_2, held26_3, held26_4, held26_5);  SNK_CHECK_GC(26);
     py::dyn::run(py::dyn::Op(49), "setattr",
             {dynamic_names_computed::b, py::box(str("na") + str("me")), Any()});
             SNK_DROP(board_1, held26_2, held26_3, held26_4, held26_5, held26); SNK_CHECK_GC(27);

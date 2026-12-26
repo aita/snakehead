@@ -71,9 +71,8 @@ void keep(::snk::_snakehead_log::Record* r)
     Any held23_4 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(r->values)});
             SNK_KEEP(held23_4); SNK_CHECK_GC(23);
     Int held23_5 = r->line;  SNK_KEEP(held23_5); SNK_DROP(r);
-    py::print_with(" ", " ", held23, held23_2, held23_3);
-            SNK_DROP(held23_2, held23_3); SNK_CHECK_GC(23);
-    py::print_with(" ", "\n", held23_4, held23_5);  SNK_DROP(held23_4); SNK_CHECK_GC(23);
+    py::print_in_turn(held23, held23_2, held23_3, held23_4, held23_5);
+            SNK_DROP(held23_2, held23_3, held23_4); SNK_CHECK_GC(23);
 }
 
 // L26: def work(a, b):

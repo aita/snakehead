@@ -51,8 +51,8 @@ void snk_h_top()
         // L7: print(d, d.weekday(), end="; ")
         ::snk::datetime::snk_h_type_date* d_2 = std_calendar_dates::d;
         Int print_arg1 = d_2->weekday();  SNK_KEEP(print_arg1); SNK_CHECK(7);
-        str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(7);
-        py::print_with(" ", "; ", print_text0, print_arg1);  SNK_CHECK(7);
+        py::print_with(" ", "; ", py::text_of(print_arg0), print_arg1);
+                SNK_DROP(print_arg0); SNK_CHECK(7);
     }
             SNK_DROP(Calendar_itermonthdates_1); SNK_CHECK(6);
     py::print();  SNK_GC();

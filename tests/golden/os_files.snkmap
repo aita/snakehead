@@ -2642,112 +2642,112 @@ l 329 333
 338 83 with os.scandir(ROOT) as entries:
 346 84 for entry in sorted(entries, key=lambda e: e.name):
 359 85 print(entry, name_of(entry), entry.is_dir(), entry.is_file(), entry.is_symlink(), entry.stat().st_size > 0, os.path.basename(entry.path))
-l 341 374
-f 186 375 44 directories
-377 98 for place in os.walk(os.path.join(ROOT, "none"), onerror=lambda e: fails("walk", e)):
-f 378 382 98 <lambda>
-385 88 def walking() -> None:
-399 89 for top_down in (True, False):
-404 90 for here, dirs, files in os.walk(ROOT, topdown=top_down):
-413 91 dirs.sort()
-416 92 print(top_down, os.path.relpath(here, ROOT).replace(os.sep, "/"), dirs, sorted(files))
-432 93 for here, dirs, _ in os.walk(ROOT):
-442 94 print(os.path.basename(here), len(dirs))
-446 95 dirs.clear()
-450 96 print(list(os.walk(os.path.join(ROOT, "none"))))
-467 97 os.walk(ROOT)
-473 98 for place in os.walk(os.path.join(ROOT, "none"), onerror=lambda e: fails("walk", e)):
-485 99 print("not here", place)
-f 386 488 88 walking
-491 102 def files() -> None:
-504 103 p = put("size.txt", "12345")
-505 104 st = os.stat(p)
-511 105 print(st.st_size, stat.S_ISREG(st.st_mode), stat.S_ISDIR(os.stat(ROOT).st_mode), stat.filemode(st.st_mode)[:4], st.st_nlink)
-524 106 print(st.st_mtime == st.st_mtime_ns // 10**9 + 1e-9 * (st.st_mtime_ns % 10**9), os.path.getsize(p), os.path.getmtime(p) == st.st_mtime)
-537 107 os.utime(p, (1000000000.0, 1234567890.5))
-542 108 print(os.stat(p).st_mtime, os.path.getmtime(p), os.stat(p).st_atime)
-556 109 os.utime(p, ns=(5 * 10**17, 1234567890123000000))
-562 110 print(os.stat(p).st_mtime_ns, os.stat(p).st_mtime)
-575 111 print(os.stat(p) == os.lstat(p), os.stat(p) == os.stat(ROOT), len({os.stat(p), os.lstat(p)}))
-604 112 os.rename(p, Named("moved.txt"))
-610 113 print(os.path.exists(p), os.path.isfile(Named("moved.txt")), os.access(Named("moved.txt"), os.R_OK), os.access(p, os.F_OK))
-625 114 os.replace(Named("moved.txt"), Named("one.txt"))
-633 115 with open(Named("one.txt")) as f:
-647 116 print(f.read(), f.fileno() == os.fstat(f.fileno()).st_size)
-l 644 654
-655 117 os.link(Named("one.txt"), Named("hard.txt"))
-663 118 print(os.path.samefile(Named("one.txt"), Named("hard.txt")), os.stat(Named("hard.txt")).st_nlink)
-676 119 try:
-677 120 os.link(Named("none"), Named("x"))
-l 677 683
-684 122 fails("link", e)
-l 684 685
-686 123 os.chmod(Named("hard.txt"), stat.S_IREAD)
-690 124 print(stat.S_IMODE(os.stat(Named("hard.txt")).st_mode) & 0o222)
-698 125 os.chmod(Named("hard.txt"), 0o644)
-701 126 os.unlink(Named("hard.txt"))
-f 492 704 102 files
-707 129 def descriptors() -> None:
-716 130 r, w = os.pipe()
-719 131 print(os.write(w, b"through"), os.read(r, 4), os.read(r, 100), os.isatty(r))
-725 132 os.close(w)
-727 133 print(os.read(r, 10))
-729 134 os.close(r)
-730 135 try:
-731 136 os.close(r)
-l 731 732
-735 138 print(e.errno == errno.EBADF, e)
-l 733 738
-747 139 with open(Named("fd.bin"), "wb") as f:
-760 140 fd = f.fileno()
-761 141 os.write(fd, b"0123456789")
-763 142 print(os.lseek(fd, 0, os.SEEK_CUR), os.lseek(fd, 2, os.SEEK_SET))
-767 143 os.ftruncate(fd, 5)
-768 144 os.fsync(fd)
-771 145 with open(os.dup(fd), "wb") as g:
-785 146 print(g.fileno() != fd, g.write(b"AB"))
-l 782 790
-l 758 791
-794 147 with open(Named("fd.bin"), "rb") as h:
-808 148 print(h.read())
-l 805 810
-f 708 811 129 descriptors
-814 151 def environment() -> None:
-822 152 os.environ["SNAKEHEAD_TEST"] = "valué"
-826 153 print(os.environ["SNAKEHEAD_TEST"], os.getenv("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ, os.environ.get("SNAKEHEAD_NONE"))
-835 154 print(os.getenv("SNAKEHEAD_NONE", "default"), os.path.expandvars("$SNAKEHEAD_TEST/${SNAKEHEAD_TEST}x/$SNAKEHEAD_NONE/$"))
-845 155 print(os.environ.pop("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ, os.environ.setdefault("SNAKEHEAD_TWO", "2"))
-852 156 del os.environ["SNAKEHEAD_TWO"]
-853 157 try:
-855 158 print(os.environ["SNAKEHEAD_TWO"])
-l 854 858
-859 160 print("KeyError", e)
-l 859 860
-863 161 print(len(os.environ) > 0, all(isinstance(k, str) for k in os.environ), os.getpid() > 0, os.getppid() > 0)
-f 815 875 151 environment
-878 164 def name_of(entry: os.DirEntry[str]) -> str:
-880 165 return entry.name
-884 168 def main() -> None:
-890 169 os.makedirs("build", exist_ok=True)
-892 170 clear(ROOT)
-893 171 directories()
-894 172 walking()
-895 173 files()
-896 174 descriptors()
-897 175 environment()
-898 176 here = os.getcwd()
-899 177 os.chdir(ROOT)
-902 178 print(os.path.basename(os.getcwd()), os.path.exists("one.txt"))
-910 179 os.chdir(here)
-914 180 print(len(os.urandom(300)), os.strerror(errno.ENOENT), os.cpu_count() is not None, os.name in ("posix", "nt"), len(os.linesep))
-924 181 print(repr(os.fspath(Named("x")).replace(os.sep, "/")), os.curdir, os.pardir, os.extsep)
-931 182 clear(ROOT)
-933 183 print(os.path.exists(ROOT))
-f 885 937 168 main
-940 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
-946 3 import errno
-947 4 import os
-949 7 ROOT = "build/os_files.tmp"
-951 186 main()
-f 941 952 1 <module>
-956 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
+l 341 373
+f 186 374 44 directories
+376 98 for place in os.walk(os.path.join(ROOT, "none"), onerror=lambda e: fails("walk", e)):
+f 377 381 98 <lambda>
+384 88 def walking() -> None:
+398 89 for top_down in (True, False):
+403 90 for here, dirs, files in os.walk(ROOT, topdown=top_down):
+412 91 dirs.sort()
+415 92 print(top_down, os.path.relpath(here, ROOT).replace(os.sep, "/"), dirs, sorted(files))
+431 93 for here, dirs, _ in os.walk(ROOT):
+441 94 print(os.path.basename(here), len(dirs))
+445 95 dirs.clear()
+449 96 print(list(os.walk(os.path.join(ROOT, "none"))))
+466 97 os.walk(ROOT)
+472 98 for place in os.walk(os.path.join(ROOT, "none"), onerror=lambda e: fails("walk", e)):
+484 99 print("not here", place)
+f 385 487 88 walking
+490 102 def files() -> None:
+503 103 p = put("size.txt", "12345")
+504 104 st = os.stat(p)
+510 105 print(st.st_size, stat.S_ISREG(st.st_mode), stat.S_ISDIR(os.stat(ROOT).st_mode), stat.filemode(st.st_mode)[:4], st.st_nlink)
+523 106 print(st.st_mtime == st.st_mtime_ns // 10**9 + 1e-9 * (st.st_mtime_ns % 10**9), os.path.getsize(p), os.path.getmtime(p) == st.st_mtime)
+536 107 os.utime(p, (1000000000.0, 1234567890.5))
+541 108 print(os.stat(p).st_mtime, os.path.getmtime(p), os.stat(p).st_atime)
+555 109 os.utime(p, ns=(5 * 10**17, 1234567890123000000))
+561 110 print(os.stat(p).st_mtime_ns, os.stat(p).st_mtime)
+574 111 print(os.stat(p) == os.lstat(p), os.stat(p) == os.stat(ROOT), len({os.stat(p), os.lstat(p)}))
+603 112 os.rename(p, Named("moved.txt"))
+609 113 print(os.path.exists(p), os.path.isfile(Named("moved.txt")), os.access(Named("moved.txt"), os.R_OK), os.access(p, os.F_OK))
+624 114 os.replace(Named("moved.txt"), Named("one.txt"))
+632 115 with open(Named("one.txt")) as f:
+646 116 print(f.read(), f.fileno() == os.fstat(f.fileno()).st_size)
+l 643 653
+654 117 os.link(Named("one.txt"), Named("hard.txt"))
+662 118 print(os.path.samefile(Named("one.txt"), Named("hard.txt")), os.stat(Named("hard.txt")).st_nlink)
+675 119 try:
+676 120 os.link(Named("none"), Named("x"))
+l 676 682
+683 122 fails("link", e)
+l 683 684
+685 123 os.chmod(Named("hard.txt"), stat.S_IREAD)
+689 124 print(stat.S_IMODE(os.stat(Named("hard.txt")).st_mode) & 0o222)
+697 125 os.chmod(Named("hard.txt"), 0o644)
+700 126 os.unlink(Named("hard.txt"))
+f 491 703 102 files
+706 129 def descriptors() -> None:
+715 130 r, w = os.pipe()
+718 131 print(os.write(w, b"through"), os.read(r, 4), os.read(r, 100), os.isatty(r))
+724 132 os.close(w)
+726 133 print(os.read(r, 10))
+728 134 os.close(r)
+729 135 try:
+730 136 os.close(r)
+l 730 731
+734 138 print(e.errno == errno.EBADF, e)
+l 732 737
+746 139 with open(Named("fd.bin"), "wb") as f:
+759 140 fd = f.fileno()
+760 141 os.write(fd, b"0123456789")
+762 142 print(os.lseek(fd, 0, os.SEEK_CUR), os.lseek(fd, 2, os.SEEK_SET))
+766 143 os.ftruncate(fd, 5)
+767 144 os.fsync(fd)
+770 145 with open(os.dup(fd), "wb") as g:
+784 146 print(g.fileno() != fd, g.write(b"AB"))
+l 781 789
+l 757 790
+793 147 with open(Named("fd.bin"), "rb") as h:
+807 148 print(h.read())
+l 804 809
+f 707 810 129 descriptors
+813 151 def environment() -> None:
+821 152 os.environ["SNAKEHEAD_TEST"] = "valué"
+825 153 print(os.environ["SNAKEHEAD_TEST"], os.getenv("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ, os.environ.get("SNAKEHEAD_NONE"))
+834 154 print(os.getenv("SNAKEHEAD_NONE", "default"), os.path.expandvars("$SNAKEHEAD_TEST/${SNAKEHEAD_TEST}x/$SNAKEHEAD_NONE/$"))
+844 155 print(os.environ.pop("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ, os.environ.setdefault("SNAKEHEAD_TWO", "2"))
+851 156 del os.environ["SNAKEHEAD_TWO"]
+852 157 try:
+854 158 print(os.environ["SNAKEHEAD_TWO"])
+l 853 857
+858 160 print("KeyError", e)
+l 858 859
+862 161 print(len(os.environ) > 0, all(isinstance(k, str) for k in os.environ), os.getpid() > 0, os.getppid() > 0)
+f 814 874 151 environment
+877 164 def name_of(entry: os.DirEntry[str]) -> str:
+879 165 return entry.name
+883 168 def main() -> None:
+889 169 os.makedirs("build", exist_ok=True)
+891 170 clear(ROOT)
+892 171 directories()
+893 172 walking()
+894 173 files()
+895 174 descriptors()
+896 175 environment()
+897 176 here = os.getcwd()
+898 177 os.chdir(ROOT)
+901 178 print(os.path.basename(os.getcwd()), os.path.exists("one.txt"))
+909 179 os.chdir(here)
+913 180 print(len(os.urandom(300)), os.strerror(errno.ENOENT), os.cpu_count() is not None, os.name in ("posix", "nt"), len(os.linesep))
+923 181 print(repr(os.fspath(Named("x")).replace(os.sep, "/")), os.curdir, os.pardir, os.extsep)
+930 182 clear(ROOT)
+932 183 print(os.path.exists(ROOT))
+f 884 936 168 main
+939 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""
+945 3 import errno
+946 4 import os
+948 7 ROOT = "build/os_files.tmp"
+950 186 main()
+f 940 951 1 <module>
+955 1 """os: directories, files by path and by descriptor, stat, links, walk, the environment."""

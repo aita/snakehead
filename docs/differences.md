@@ -242,8 +242,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - `g.throw(cls)` in dynamic code where `cls` is a variable that holds a class, and `e.__notes__.append(...)` in dynamic code on the register VM, are a
   `TypeError` that says so: write `g.throw(ValueError)` or `g.throw(cls())`, and `e.add_note(...)`.
-- `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` (`send() to this
-  generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).
+- In dynamic code a method read from its class (`C.m`) is another object each time: `C.m is C.m` is False (`==` and a dict's
+  key are as in CPython). It takes an object of `C` or of a class below; another object, and a static or class method of a
+  class that is a value (`c = C; c.make()` where only the run knows `c`), is a `TypeError` that says so.
+- In dynamic code `yield from x` in a generator whose hint is `Iterator[...]` or a `Generator` of no `Any` walks `x`: what is
+  sent or thrown there does not reach `x`. Without the hint, or with `Generator[Any, Any, Any]`, it does, as in CPython.
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`

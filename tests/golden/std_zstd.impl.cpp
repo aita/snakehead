@@ -85,9 +85,8 @@ void options(dict<Int, Int> given)
         //         len(packed))
         Int get_frame_size_1 = ::snk::_zstd::get_frame_size(packed);  SNK_CHECK(22);
         bool print_arg3 = get_frame_size_1 == py::len(packed);  SNK_DROP(packed);
-        py::print_with(" ", " ", numbers, print_arg1);  SNK_CHECK_GC(22);
-        str print_text2 = info->str_();  SNK_DROP(info); SNK_CHECK(22);
-        py::print(print_text2, print_arg3);  SNK_CHECK_GC(22);
+        py::print(numbers, print_arg1, py::text_of(info), print_arg3);
+                SNK_DROP(info); SNK_CHECK_GC(22);
     } SNK_EXCEPT_OF(Exception, (::snk::_zstd::ZstdError, ValueError, OverflowError), e) {
         // L24: print(numbers, type(e).__name__, e)
         str print_arg1_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1_2); SNK_GC();
@@ -377,10 +376,8 @@ void main()
                     //         len(packed))
                     Int get_frame_size_1 = ::snk::_zstd::get_frame_size(packed);  SNK_CHECK(83);
                     bool print_arg5 = get_frame_size_1 == py::len(packed);
-                    py::print_with(" ", " ", print_arg0, level, print_arg2, print_arg3);
-                            SNK_DROP(print_arg2); SNK_CHECK(83);
-                    str print_text4 = print_arg4->str_();  SNK_DROP(print_arg4); SNK_CHECK(83);
-                    py::print(print_text4, print_arg5);  SNK_CHECK(83);
+                    py::print(print_arg0, level, print_arg2, print_arg3, py::text_of(print_arg4),
+                            print_arg5);  SNK_DROP(print_arg2, print_arg4); SNK_CHECK(83);
                 }
             }
             c = py::init_rooted(zstdcompressor_obj.make(), Optional<Int>{py::nothing},
@@ -621,8 +618,8 @@ void main()
                         // L145: print(e, d.needs_input, d.eof)
                         bool print_arg1_2 = d->needs_input;
                         bool print_arg2_3 = d->eof;
-                        str print_text0 = py::exception_str(e);  SNK_CHECK(145);
-                        py::print(print_text0, print_arg1_2, print_arg2_3);  SNK_CHECK(145);
+                        py::print(py::text_of_exception(e), print_arg1_2, print_arg2_3);
+                                SNK_CHECK(145);
                     } SNK_END_TRY
                     // L146: print(d.decompress(packed) == text)
                     bytes decompress_9 = d->decompress(packed, -1);

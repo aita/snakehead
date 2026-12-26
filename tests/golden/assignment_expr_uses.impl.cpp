@@ -269,9 +269,9 @@ void main()
 {
     SNK_DEF("main", 117, void);
     SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Sub>) sub_obj, (Box<Int>*) b, (Int) swap_1,
-            (Int) total_1, (list<Int>) ident_1, (Mode) m, (V) v, (V) held123_2, (V) held123_3,
-            (Base*) o, (Base*) h, (Sub*) walrus129_11, (Any) z, (list<Int>) comp, (Int) elt,
-            (assignment_expr_uses::chunks*) chunks_1, (str) matcher_1, (str) matcher_2,
+            (Int) total_1, (list<Int>) ident_1, (Mode) m, (V) v, (Int) held123, (V) held123_2,
+            (V) held123_3, (Base*) o, (Base*) h, (Sub*) walrus129_11, (Any) z, (list<Int>) comp,
+            (Int) elt, (assignment_expr_uses::chunks*) chunks_1, (str) matcher_1, (str) matcher_2,
             (Int) early_1, (str) loop_else_1, (str) t, (std::variant<Int, str>) u,
             (std::pair<Int, Int>) tup, (std::pair<Int, str>) pair, (py::shadow::ErasedWide) held,
             (fn<Int(Int)>) f, (Int) result_1, (bytes) by, (bytes) held_read152_10, (set<Int>) st,
@@ -303,19 +303,15 @@ void main()
     a = 1;
     V v{a, py::small(a + 1)};  SNK_KEEP(v);
     // L123: print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
-    // L123: print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
     V walrus123_11{v.y, v.x};
     v = walrus123_11;  SNK_KEEP(v);
-    Int held123 = walrus123_11.x;
-    // L123: print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
+    Int held123 = walrus123_11.x;  SNK_KEEP(held123);
     V held_read123_32 = v;
     V held123_2 = held_read123_32;  SNK_KEEP(held123_2);
-    // L123: print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
     v = {9, 9};  SNK_KEEP(v);
     V held123_3{5, v.x};  SNK_KEEP(held123_3);
-    py::print_with(" ", " ", held123);  SNK_CHECK_GC(123);
-    py::print_with(" ", " ", held123_2);  SNK_DROP(held123_2); SNK_CHECK_GC(123);
-    py::print_with(" ", "\n", held123_3, v);  SNK_DROP(held123_3, v); SNK_CHECK_GC(123);
+    py::print_in_turn(held123, held123_2, held123_3, v);
+            SNK_DROP(held123_2, held123_3, v); SNK_CHECK_GC(123);
     Base* o;
     // L124: if isinstance((o := make(1)), Sub):
     //           print(o.only())

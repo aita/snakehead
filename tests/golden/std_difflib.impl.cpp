@@ -31,9 +31,9 @@ void main()
     SNK_ROOTS((::snk::difflib::SequenceMatcher*) s,
             (list<std::tuple<str, Int, Int, Int, Int>>) get_opcodes_1,
             (py::shadow::ErasedWide) held, (list<::snk::difflib::Match*>) get_matching_blocks_1,
-            (::snk::difflib::Match*) block, (::snk::difflib::Match*) longest, (Int) print_arg0,
-            (list<str>) get_close_matches_1, (list<str>) a, (list<str>) b, (list<str>) comp,
-            (str) elt, (Any) tmp_2, (Any) tmp_3, (Iterator<str>*) ndiff_1,
+            (::snk::difflib::Match*) block, (Int) print_arg1, (::snk::difflib::Match*) longest,
+            (Int) print_arg0, (list<str>) get_close_matches_1, (list<str>) a, (list<str>) b,
+            (list<str>) comp, (str) elt, (Any) tmp_2, (Any) tmp_3, (Iterator<str>*) ndiff_1,
             (Iterator<str>*) generator_1, (list<str>) delta, (list<str>) comp_2, (str) elt_2,
             (Any) tmp_4, (::snk::difflib::restore*) restore_1, (str) line, (Any) tmp_5, (Any) tmp_6,
             (::snk::difflib::unified_diff*) unified_diff_1, (list<str>) comp_3, (str) elt_3,
@@ -68,9 +68,8 @@ void main()
             SNK_KEEP(get_matching_blocks_1); SNK_CHECK(12);
     for (::snk::difflib::Match* block : get_matching_blocks_1) {  SNK_KEEP(block); SNK_GC_POLL(12);
         // L13: print(block, block.a + block.size)
-        Int print_arg1 = block->a + block->size;
-        str print_text0 = block->str_();  SNK_CHECK(13);
-        py::print(print_text0, print_arg1);  SNK_CHECK(13);
+        Int print_arg1 = block->a + block->size;  SNK_KEEP(print_arg1);
+        py::print(py::text_of(block), print_arg1);  SNK_CHECK(13);
     }
     ::snk::difflib::Match* longest =
             s->find_longest_match(0, Optional<Int>{py::some, 5}, 0, Optional<Int>{py::nothing});

@@ -324,11 +324,11 @@ f 136 144 57 shadow
 176 89 e: deque[int] = d
 177 90 p = P([1, 2])
 179 91 print(d, e, p, dc.replace(p, xs=[5]), Color.RED, Color.BLUE.value)
-192 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
-201 93 k = Clock(4)
-202 94 print(k.t, Noted().note, Named.enum, Named.double)
-204 95 with C() as c:
-208 96 print(c.run())
-l 206 209
-211 95 with C() as c:
-f 158 212 87 main
+187 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
+196 93 k = Clock(4)
+197 94 print(k.t, Noted().note, Named.enum, Named.double)
+199 95 with C() as c:
+203 96 print(c.run())
+l 201 204
+206 95 with C() as c:
+f 158 207 87 main

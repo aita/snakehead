@@ -761,16 +761,16 @@ void main()
             (Unit*) unit_1, (Shape*) build_1, (Shape*) build_2, (list<Shape*>) shapes, (Shape*) s,
             (str) about_1, (Shape*) build_3, (str) describe_1, (str) describe_2, (str) describe_3,
             (Point*) print_arg0, (Point*) print_arg1, (Point*) print_arg2, (Point*) print_arg3,
-            (str) print_text2, (Point*) on_axis_1, (Int) snk_u_1, (Point*) on_axis_2, (Int) snk_u_2,
-            (Int) dist_1, (Vec) snk_u_3, (Counter*) counter_1, (Int) snk_u_4, (Counter*) counter_2,
-            (Int) snk_u_5, (Sub*) sub_1, (Int) snk_u_6, (Sub*) sub_2, (list<Int>) comp_3, (Int) v,
+            (Point*) on_axis_1, (Int) snk_u_1, (Point*) on_axis_2, (Int) snk_u_2, (Int) dist_1,
+            (Vec) snk_u_3, (Counter*) counter_1, (Int) snk_u_4, (Counter*) counter_2, (Int) snk_u_5,
+            (Sub*) sub_1, (Int) snk_u_6, (Sub*) sub_2, (list<Int>) comp_3, (Int) v,
             (class_level_methods::Counter_upto*) Counter_upto_1, (list<Int>) comp_4, (Int) v_2,
-            (Sub*) sub_3, (Iterator<Int>*) generator_1, (list<str>) comp_5, (str) v_3),
-            ((class_level_methods::Counter_named*) Counter_named_1, (list<str>) comp_6, (str) v_4,
-            (class_level_methods::Counter_named*) Counter_named_2, (Int) apply_1,
-            (Counter*) counter_3, (Int) apply_2, (fn<Shape*()>) maker, (Shape*) result_1,
-            (ParseError*) at_1, (str) print_arg0_2, (Int) print_arg2_2, (Int) print_arg3_2,
-            (str) print_text1_2));
+            (Sub*) sub_3, (Iterator<Int>*) generator_1, (list<str>) comp_5, (str) v_3,
+            (class_level_methods::Counter_named*) Counter_named_1),
+            ((list<str>) comp_6, (str) v_4, (class_level_methods::Counter_named*) Counter_named_2,
+            (Int) apply_1, (Counter*) counter_3, (Int) apply_2, (fn<Shape*()>) maker,
+            (Shape*) result_1, (ParseError*) at_1, (str) print_arg0_2, (Int) print_arg2_2,
+            (Int) print_arg3_2));
 
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
     py::stack<Point> point_obj_1;  SNK_KEEP(point_obj_1);
@@ -875,19 +875,9 @@ void main()
     Point* print_arg3 = py::class_object<Point3>()->on_axis(5);
             SNK_KEEP(print_arg3); SNK_CHECK_GC(207);
 
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(207);
-
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(207);
-
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(207);
-
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(207);
-
-    str print_text2 = print_arg2->str_();
-            SNK_KEEP(print_text2); SNK_DROP(print_arg2); SNK_CHECK(207);
-
-    py::print(print_text2, py::text_of(print_arg3));
-            SNK_DROP(print_arg3, print_text2); SNK_CHECK_GC(207);
+    py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2),
+            py::text_of(print_arg3));
+            SNK_DROP(print_arg0, print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(207);
 
     // L208: print(len(Point.on_axis(1).tags), len(Point.on_axis(1).tags), Point.dist(Point(1),
     //         Point(2, 3)))
@@ -987,10 +977,8 @@ void main()
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
         Int print_arg2_2 = e->code();  SNK_KEEP(print_arg2_2);
         Int print_arg3_2 = ParseError::code();  SNK_KEEP(print_arg3_2);
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(221);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(221);
-        py::print(print_text1_2, print_arg2_2, print_arg3_2);
-                SNK_DROP(print_text1_2); SNK_CHECK_GC(221);
+        py::print(print_arg0_2, py::text_of_exception(e), print_arg2_2, print_arg3_2);
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(221);
     } SNK_END_TRY
 }
 

@@ -299,9 +299,8 @@ void snk_h_top()
                 Int i_12 = keyerror_enum_key::i;
                 Int print_arg0 = i_12;  SNK_KEEP(print_arg0);
                 str print_arg2 = py::exception_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK(50);
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(50);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(50);
-                py::print(print_text1, print_arg2);  SNK_DROP(print_arg2); SNK_CHECK(50);
+                py::print(print_arg0, py::text_of_exception(e), print_arg2);
+                        SNK_DROP(print_arg2); SNK_CHECK(50);
             } SNK_END_TRY
         }
     }

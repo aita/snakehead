@@ -297,7 +297,7 @@ void main()
 {
     SNK_DEF("main", 113, void);
     SNK_ROOTS((py::stack<Board>) board_obj, (Board*) b, (Int) print_arg1, (Int) print_arg2,
-            (Int) print_arg3, (list<Int>) squares_2, (list<Int>) squares_3,
+            (Int) print_arg3, (Int) print_arg4, (list<Int>) squares_2, (list<Int>) squares_3,
             (list<std::uint8_t>) counts, (Drone*) d);
 
     py::stack<Board> board_obj;  SNK_KEEP(board_obj);
@@ -326,9 +326,9 @@ void main()
     list<Int> squares_1 = fixed_wrap::squares(RANK_8);  SNK_CHECK(120);
     Int item_1{};
     SNK_REQUIRE(squares_1.item(-1, item_1), 120);
-    Int print_arg4 = item_1;
-    str print_text0 = b->str_();  SNK_DROP(b);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);  SNK_CHECK_GC(120);
+    Int print_arg4 = item_1;  SNK_KEEP(print_arg4);
+    py::print(py::text_of(b), print_arg1, print_arg2, print_arg3, print_arg4);
+            SNK_DROP(b); SNK_CHECK_GC(120);
     // L121: print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
     std::uint64_t king_moves_1 = fixed_wrap::king_moves(0);  SNK_CHECK(121);
     list<Int> squares_2 = fixed_wrap::squares(king_moves_1);  SNK_KEEP(squares_2); SNK_CHECK(121);
@@ -401,9 +401,7 @@ void main()
     py::reflect::set(d, "armour", py::box(Int(std::int64_t{1099511627783})));  SNK_CHECK_GC(139);
     // L140: print(d.armour, d)
     std::int64_t print_arg0 = static_cast<std::int64_t>(d->armour);
-    py::print_with(" ", " ", print_arg0);  SNK_GC();
-    str print_text1 = d->str_();  SNK_DROP(d);
-    py::print(print_text1);  SNK_CHECK_GC(140);
+    py::print(print_arg0, py::text_of(d));  SNK_DROP(d); SNK_CHECK_GC(140);
     fixed_wrap::kept();  SNK_CHECK(141);
 }
 

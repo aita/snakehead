@@ -214,7 +214,7 @@ let values_first (x : expr) =
           (* (a local of dynamic code may not be there yet: its error comes before anything is written) *)
           if not (fixed y) || (match y.e with Local _ -> y.ty = TAny | _ -> false) then begin
             let t = fresh "held" y.ty y.loc in
-            does (Assign (t, y));
+            before := mk_stmt (Assign (t, y)) y.loc :: !before;   (* (at its own line, a traceback's) *)
             last := Some t;
             arr.(i) <- mk (Local t) y.ty y.loc
           end) order;

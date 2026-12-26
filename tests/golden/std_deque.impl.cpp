@@ -68,10 +68,8 @@ void show(str what, ::snk::collections::deque<Int>* d)
     SNK_DEF("show", 25, void);
 
     // L26: print(what, d, len(d))
-    Int print_arg2 = d->snk_u_ZuZulen_Zu();  SNK_CHECK(26);  SNK_ROOTS(d, print_arg2);
-    py::print_with(" ", " ", what);  SNK_CHECK_GC(26);
-    str print_text1 = d->str_();  SNK_DROP(d); SNK_CHECK(26);
-    py::print(print_text1, print_arg2);  SNK_CHECK_GC(26);
+    Int print_arg2 = d->snk_u_ZuZulen_Zu();  SNK_CHECK(26);  SNK_ROOTS(what, d, print_arg2);
+    py::print(what, py::text_of(d), print_arg2);  SNK_DROP(d, what); SNK_CHECK_GC(26);
 }
 
 // L29: def mutate(how: int) -> None:
@@ -297,19 +295,20 @@ void main()
             (::snk::collections::deque<Int>*) m, (::snk::collections::deque<Int>*) print_arg0,
             (::snk::collections::deque<Int>*) deque_1, (::snk::collections::deque<Int>*) print_arg1,
             (::snk::collections::deque<Int>*) print_arg2,
-            (::snk::collections::deque<Int>*) print_arg3, (str) print_text2,
-            (::snk::collections::deque<Int>*) z, (::snk::collections::deque<P*>*) ps,
-            (Int) print_arg2_2, (Int) print_arg3_2, (::snk::collections::deque<P*>*) deque_2,
-            (::snk::collections::deque<Int>*) deque_3, (::snk::collections::deque<Int>*) deque_4,
+            (::snk::collections::deque<Int>*) print_arg3, (::snk::collections::deque<Int>*) z,
+            (::snk::collections::deque<P*>*) ps, (Int) print_arg2_2, (Int) print_arg3_2,
+            (::snk::collections::deque<P*>*) deque_2, (::snk::collections::deque<Int>*) deque_3,
+            (::snk::collections::deque<Int>*) deque_4,
             (Iterator<::snk::collections::deque<Int>*>*) tmp_2,
             (::snk::collections::deque<::snk::collections::deque<Int>*>*) n,
             (::snk::collections::deque<Int>*) deque_5, (::snk::collections::deque<double>*) fs,
             (Iterator<double>*) generator_1, (Iterator<double>*) generator_2, (list<double>) comp_2,
             (Iterator<double>*) generator_3, (list<double>) print_arg3_3, (list<str>) comp_3,
             (str) elt_5, (fn<str(double)>) snk_u, (Iterator<str>*) tmp_3,
-            (Iterator<str>*) generator_4, (Int) count180_16, (str) counted180_16,
-            (::snk::collections::deque<str>*) deque_6, (Iterator<str>*) generator_5,
-            (Iterator<Int>*) it, (Int) tmp_4, (Int) tmp_5, (str) tmp_6);
+            (Iterator<str>*) generator_4, (list<str>) print_arg4, (Int) count180_16,
+            (str) counted180_16, (::snk::collections::deque<str>*) deque_6,
+            (Iterator<str>*) generator_5, (Iterator<Int>*) it, (Int) tmp_4, (Int) tmp_5,
+            (str) tmp_6);
 
     py::stack<::snk::collections::deque<Int>> deque_obj;  SNK_KEEP(deque_obj);
     py::stack<::snk::collections::deque<Int>> deque_obj_1;  SNK_KEEP(deque_obj_1);
@@ -422,14 +421,9 @@ void main()
             SNK_KEEP(print_arg2); SNK_CHECK(165);
     ::snk::collections::deque<Int>* print_arg3 = m->operator*(0);
             SNK_KEEP(print_arg3); SNK_CHECK(165);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(165);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(165);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(165);
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(165);
-    str print_text2 = print_arg2->str_();
-            SNK_KEEP(print_text2); SNK_DROP(print_arg2); SNK_CHECK(165);
-    py::print(print_text2, py::text_of(print_arg3));
-            SNK_DROP(print_arg3, print_text2); SNK_CHECK_GC(165);
+    py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2),
+            py::text_of(print_arg3));
+            SNK_DROP(print_arg0, print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(165);
     m = m->snk_u_ZuZuimul_Zu(2);  SNK_KEEP(m); SNK_CHECK(166);
     std_deque::show("imul", m);  SNK_DROP(m); SNK_CHECK(167);
     ::snk::collections::deque<Int>* z =
@@ -450,8 +444,7 @@ void main()
             Optional<Int>{py::nothing});  SNK_KEEP(print_arg2_2); SNK_CHECK_GC(173);
     Int print_arg3_2 = ps->count(py::init_rooted(py::make<P>(), 3, "c"));
             SNK_KEEP(print_arg3_2); SNK_DROP(c); SNK_CHECK_GC(173);
-    str print_text0_2 = ps->str_();  SNK_CHECK(173);
-    py::print(print_text0_2, print_arg1_2, print_arg2_2, print_arg3_2);  SNK_CHECK_GC(173);
+    py::print(py::text_of(ps), print_arg1_2, print_arg2_2, print_arg3_2);  SNK_CHECK_GC(173);
     ps->remove(py::init_rooted(py::make<P>(), 1, "a"));  SNK_CHECK_GC(174);
     // L175: print(ps, ps == deque([P(2, "b")]))
     // L175: print(ps, ps == deque([P(2, "b")]))
@@ -461,8 +454,7 @@ void main()
             Optional<Int>{py::nothing});  SNK_KEEP(deque_2); SNK_CHECK_GC(175);
     bool eq_3 = ps->eq_(deque_2);  SNK_DROP(deque_2); SNK_CHECK(175);
     bool print_arg1_3 = eq_3;
-    str print_text0_3 = ps->str_();  SNK_DROP(ps); SNK_CHECK(175);
-    py::print(print_text0_3, print_arg1_3);  SNK_CHECK_GC(175);
+    py::print(py::text_of(ps), print_arg1_3);  SNK_DROP(ps); SNK_CHECK_GC(175);
     // L176: n: deque[deque[int]] = deque([deque([1]), deque([2])])
     ::snk::collections::deque<Int>* deque_3 =
             py::init_rooted(py::make<::snk::collections::deque<Int>>(), py::iter_list(list<Int>{1}),
@@ -482,8 +474,7 @@ void main()
             py::init_rooted(py::make<::snk::collections::deque<Int>>(), py::iter_list(list<Int>{2}),
             Optional<Int>{py::nothing});  SNK_KEEP(deque_5); SNK_CHECK_GC(177);
     bool print_arg1_4 = n->snk_u_ZuZucontains_Zu(deque_5);  SNK_DROP(deque_5); SNK_CHECK(177);
-    str print_text0_4 = n->str_();  SNK_DROP(n); SNK_CHECK(177);
-    py::print(print_text0_4, print_arg1_4);  SNK_CHECK_GC(177);
+    py::print(py::text_of(n), print_arg1_4);  SNK_DROP(n); SNK_CHECK_GC(177);
     ::snk::collections::deque<double>* fs =
             py::init_rooted(py::make<::snk::collections::deque<double>>(),
             py::iter_list(list<double>{1.5, 2.5}), Optional<Int>{py::nothing});
@@ -564,10 +555,9 @@ void main()
     } SNK_FINALLY {
         py::close_generator(generator_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_4, elt_5); SNK_CHECK(179);
-    list<str> print_arg4 = comp_3;  SNK_DROP(comp_3);
-    str print_text0_5 = fs->str_();  SNK_DROP(fs); SNK_CHECK(179);
-    py::print(print_text0_5, print_arg1_5, print_arg2_3, print_arg3_3, print_arg4);
-            SNK_DROP(print_arg3_3); SNK_CHECK_GC(179);
+    list<str> print_arg4 = comp_3;  SNK_KEEP(print_arg4); SNK_DROP(comp_3);
+    py::print(py::text_of(fs), print_arg1_5, print_arg2_3, print_arg3_3, print_arg4);
+            SNK_DROP(fs, print_arg3_3, print_arg4); SNK_CHECK_GC(179);
     Int count180_16 = 0;  SNK_KEEP(count180_16);
     str counted180_16;  SNK_KEEP(counted180_16);
     // L180: for i, x in enumerate(deque("ab")):

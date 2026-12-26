@@ -35,7 +35,7 @@ struct loop final : Generator<Int, py::NoneType, py::NoneType> {
     static inline constinit const py::dyn::Site site_args_1{"args"};
     ValueError* e = nullptr;
     Exception* e_1 = nullptr;
-    Any snk_h_held10_24_7;
+    Any snk_h_held10_24_1;
     Any tmp_1;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -64,7 +64,7 @@ struct loop final : Generator<Int, py::NoneType, py::NoneType> {
 
 // L16: def cleanup(name):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct cleanup final : Generator<Any, py::NoneType, py::NoneType> {
+struct cleanup final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -99,7 +99,7 @@ struct cleanup final : Generator<Any, py::NoneType, py::NoneType> {
 
 // L23: def outer():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct outer final : Generator<Any, py::NoneType, py::NoneType> {
+struct outer final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;

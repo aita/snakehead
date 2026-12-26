@@ -32,7 +32,7 @@ void snk_h_top()
     SNK_ROOTS((py::shadow::ErasedWide) held, (str) _str_1,
             (::snk::subprocess::TimeoutExpired*) print_arg0,
             (::snk::subprocess::TimeoutExpired*) print_arg1,
-            (::snk::subprocess::TimeoutExpired*) print_arg2, (str) print_text1);
+            (::snk::subprocess::TimeoutExpired*) print_arg2);
 
     ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(1);
 
@@ -135,12 +135,8 @@ void snk_h_top()
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(print_arg2); SNK_CHECK_GC(14);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(14);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(14);
-    str print_text1 = print_arg1->str_();
-            SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK(14);
-    py::print(print_text1, py::text_of(print_arg2));
-            SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(14);
+    py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2));
+            SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK_GC(14);
 }
 
 // The module's initialisation (std_subprocess_timeout.py's top): it runs once, at the first import

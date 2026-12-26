@@ -86,8 +86,8 @@ void main()
 {
     SNK_DEF("main", 29, void);
     SNK_ROOTS((NamedError*) namederror_1, (py::shadow::ErasedWide) held, (Int) code,
-            (Optional<Int>) tmp_1, (str) print_text1, (str) snk_u, (str) name_1,
-            (NamedError*) namederror_2, (Optional<Int>) number, (Optional<str>) tmp_2);
+            (Optional<Int>) tmp_1, (str) snk_u, (str) name_1, (NamedError*) namederror_2,
+            (Optional<Int>) number, (Optional<str>) tmp_2);
 
     os_errors::show(py::exception_with<OSError>());  SNK_CHECK_GC(30);
     os_errors::show(py::exception_with<OSError>(py::box(str("only a text"))));  SNK_CHECK_GC(31);
@@ -153,9 +153,7 @@ void main()
         // L52: print("caught", e, e.errno == 2)
         Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
         bool print_arg2 = tmp_1 == Optional<Int>{py::some, 2};  SNK_DROP(tmp_1);
-        py::print_with(" ", " ", "caught");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(52);
-        py::print(print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(52);
+        py::print("caught", py::text_of_exception(e), print_arg2);  SNK_CHECK_GC(52);
     } SNK_END_TRY
     SNK_TRY {
         // L54: raise OSError(17, "File exists")

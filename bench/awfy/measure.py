@@ -201,6 +201,8 @@ def main() -> int:
                 failed[c] = problem
                 best.pop(c, None)
 
+    memory = {n: {e: fetch.peak_memory([*commands[n, e], "5", str(PROGRAMS[n])], e) for e in engines if (n, e) in best} for n in a.only}
+
     for e in ("Snakehead", "before"):
         if e in trees:
             print(f"{e}: {fetch.version(trees[e])}. ", end="")
@@ -217,6 +219,9 @@ def main() -> int:
         logs = [math.log(best[n, x] / best[n, y]) for n in a.only if (n, x) in best and (n, y) in best]
         if logs:
             print(f"\n{x} / {y}, geometric mean of {len(logs)} programs: {math.exp(sum(logs) / len(logs)):.2f}")
+    print("\nThe most memory of a process of five iterations, MB:\n\n| program | " + " | ".join(engines) + " |\n|---" + "|---:" * len(engines) + "|")
+    for n in a.only:
+        print(f"| {n} | " + " | ".join(f"{m:.1f}" if (m := memory[n].get(e)) is not None else "" for e in engines) + " |")
     for (n, e), f in failed.items():
         if f.word:
             print(f"\n{n}, {e}: {f.word}: {f.why}")
@@ -224,7 +229,8 @@ def main() -> int:
         a.json.write_text(json.dumps({
             "machine": fetch.machine(), "versions": {e: fetch.version(t) for e, t in trees.items()}, "commit": COMMIT,
             "ms": {n: {e: best[n, e] for e in engines if (n, e) in best} for n in a.only},
-            "failed": {n: {e: failed[n, e].why for e in engines if (n, e) in failed} for n in a.only},
+            "memory": memory,
+        "failed": {n: {e: failed[n, e].why for e in engines if (n, e) in failed} for n in a.only},
         }, indent=1) + "\n")
     return 0
 

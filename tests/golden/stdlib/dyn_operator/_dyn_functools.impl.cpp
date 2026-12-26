@@ -50,7 +50,7 @@ Any reduce(Any function, Any iterable, Any initial)
     }
     SNK_TRY {
         // L19: it = iter(iterable)
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "iter", {iterable});  SNK_CHECK(19);
+        Any tmp_3 = py::dyn::iterator_of(iterable);  SNK_CHECK(19);
         it = tmp_3;  SNK_KEEP(it);
     } SNK_EXCEPT(TypeError) {
         // L21: raise TypeError("reduce() arg 2 must support iteration") from None
