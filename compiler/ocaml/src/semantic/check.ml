@@ -452,7 +452,7 @@ and checked fs ?expected (e : A.expr) : expr =
 and none_of_call ?expected (x : expr) =
   match x.e with
   | (Call _ | CallValue _) when x.ty = TNone && expected <> Some TNone && dynamic_now () ->
-    let res = new_var Hidden.genexpr TAny in
+    let res = new_var (Hidden.none_result x.loc) TAny in
     mk (Comp ([ mk_stmt (ExprStmt x) x.loc; mk_stmt (Assign (res, to_any x.loc (mk None_ TNone x.loc))) x.loc ], res)) TAny x.loc
   | _ -> twinned ?expected x
 
@@ -7754,7 +7754,7 @@ and super_call ?(read = false) fs loc attr args kws =
   | Some m when dynamic_now () && spreads_args args kws ->
     let pre, args, kws = bound_super fs loc (m.mcls.cname ^ "." ^ attr) (Some m) args kws in
     let call = as_bound (base_method_call fs loc b m attr args kws) in
-    let res = new_var Hidden.genexpr TAny in
+    let res = new_var (Hidden.none_result loc) TAny in
     mk (Comp (pre @ (if call.ty = TNone then [ mk_stmt (ExprStmt call) loc; mk_stmt (Assign (res, to_any loc (mk None_ TNone loc))) loc ]
                      else [ mk_stmt (Assign (res, to_any loc call)) loc ]), res)) TAny loc
   | Some m -> base_method_call fs loc b m attr args kws
@@ -11047,7 +11047,7 @@ and comp_statement fs (st : A.stmt) =
       (* (this statement may be the one that declares it) *)
       | exception (Syntax.Diag.Error _ | Implicit.Unfilled _) -> None in
     comp_value v declared (fun v -> A.Assign ([ t ], v))
-  | A.Assign ([ t ], v) -> comp_value v (if mixed_now () && takes_any fs t then Some TAny else None) (fun v -> A.Assign ([ t ], v))
+  | A.Assign ([ t ], v) -> comp_value v (if mixed_now () && comp_form v <> None && takes_any fs t then Some TAny else None) (fun v -> A.Assign ([ t ], v))
   | A.AnnAssign (t, ann, Some v, simple) -> comp_value v (Some (ann_ty fs.menv ann)) (fun v -> A.AnnAssign (t, ann, Some v, simple))
   | A.Return (Some v) -> comp_value v (Some fs.ret) (fun v -> A.Return (Some v))
   | _ -> None
@@ -11055,7 +11055,7 @@ and comp_statement fs (st : A.stmt) =
 (* Whether an assignment's target is an Any already *)
 and takes_any fs (t : A.expr) = match t.desc with
   | A.Name n -> (match lookup_local fs n with Some v -> v.vty = TAny | None -> false)
-  | A.Attribute (b, x) -> (
+  | A.Attribute (b, x) -> Anys.unreached (fun () ->
     try match (check_expr_ fs b).ty with
       (* (a field that this statement declares: nothing reads it yet) *)
       | TClass c when find_field c x = None && find_method c x = None -> false

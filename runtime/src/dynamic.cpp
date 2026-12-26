@@ -2074,6 +2074,7 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
     const std::string_view name(s.name, s.size);
     Answer* a = new Answer{type, &missing_desc, &missing_desc, &missing_desc, s.hash, Answer::Nothing, false, false, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, s.name, nullptr};
     a->generated = is_generated(type, name);
+    a->of_tuple = namedtuple_of(type) != nullptr;
     const auto offset_of = [&](const Any* at) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(at) - reinterpret_cast<const char*>(o)); };
     for (const Descriptor* d = type; d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && t->extras != nullptr) {
@@ -2506,6 +2507,19 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
     return true;
 }
 
+// Whether a is an object of a class of the program, no NamedTuple, without a __hash__ and an __eq__, written or generated:
+// it hashes by its identity, and is equal to itself alone. (A class's methods stay as they are, so its answers do.)
+inline bool by_identity(const Any& a)
+{
+    if (a.kind() != Kind::Class)
+        return false;
+    const auto none = [&](const Site& s) {
+        const Answer* const m = answer_of(s, a);
+        return m->type == a.type() && m->what == Answer::Nothing && !m->generated && !m->of_tuple && !m->asks;
+    };
+    return none("__hash__"_site) && none("__eq__"_site);
+}
+
 // hash(a): false, and *bad the type's name, for an unhashable one
 
 bool hash_of(const Any& a, std::int64_t* out, const char** bad)
@@ -2518,6 +2532,10 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     case Kind::Str: *out = detail::hash_seen_word(detail::hash_text(str_of(a))); return true;
     case Kind::Type: *out = seen(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
     default: break;
+    }
+    if (by_identity(a)) {
+        *out = seen(snakehead::identity_hash(a.object()));
+        return true;
     }
     if (is_bytes(a)) {
         *out = hash_bytes(bytes::of_object(static_cast<BytesObject*>(a.object()))).value();
@@ -2777,6 +2795,15 @@ SNK_AT_ONCE Place place_of(const AnyTable& t, const Any& key)
                 return held.a.type() == &StrObject::descriptor ? 0 : -1;
             }), h};
         }
+    }
+    if (by_identity(key)) {
+        const Object* const k = key.object_unchecked();
+        const std::int64_t h = seen(snakehead::identity_hash(k));
+        return {t.find_at_once(h, [&](const AnyKey& held) {
+            if (held.a.type() == key.type()) [[likely]]
+                return held.a.object_unchecked() == k ? 1 : 0;
+            return held.a.type() == &StrObject::descriptor || held.a.type() == &int_type ? 0 : -1;
+        }), h};
     }
     return {AnyTable::ask, 0};
 }

@@ -1401,7 +1401,7 @@ struct Settings {
     std::uint32_t slice_objects = 256;   /* objects traced in a slice (at least 1) */
     std::uint32_t slice_marks = 1024;    /* references marked in a slice (at least 1) */
     std::uint32_t slice_pages = 4;       /* pages swept in a slice (at least 1; a page holds up to 4092 cells) */
-    double heap_limit = 3.0;             /* over the limit past this times what is live (at least 1) */
+    double heap_limit = 4.0;             /* over the limit past this times what is live (at least 1) */
     std::int64_t overrun_margin_ns = 100'000; /* a box that ran longer than this past its end is an overrun (at least 0) */
     std::uint32_t slice_larges = 32;     /* large objects swept (kept or freed into the spares) in a slice (at least 1) */
     std::uint32_t slice_frees = 2;       /* freed large objects given back to the system in a slice (at least 1) */
@@ -1459,8 +1459,8 @@ struct BoxReport {
 
 /* Whether the heap is over the limit: what is live after the last collection
  * plus what was allocated since plus the spares (Stats::spare_bytes), over
- * heap_limit times what is live (at least 1 MiB, the size at which a mark
- * starts). */
+ * heap_limit times what is live (at least 1 MiB). A mark starts at three times
+ * what is live, unless SNAKEHEAD_GC_PACE says otherwise. */
 bool over_heap_limit() noexcept;
 
 /* The same measure as a ratio: what the heap holds over heap_limit times what is
