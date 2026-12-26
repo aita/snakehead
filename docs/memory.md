@@ -133,7 +133,7 @@ every heap class
 - Pages of one cell size, aligned to their size, start with bitmaps: allocated cells, cells the
   mark reached, and cells whose object keeps its `Object` part after a vtable pointer
   (`make<T>` notes it). The sweep frees unreached cells into their class's free list, which
-  the inline allocation takes first. Large objects (over 256 bytes) come from pages of a
+  the inline allocation takes first. Large objects (over 1024 bytes) come from pages of a
   medium size class, or from runs of pages of their own.
 - An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed,
   `make<T>` writes the type (`&T::gc_type`) into the cell and records the
@@ -644,6 +644,9 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   shaded as it goes in, and every element as it goes back into the list, since the mark under way may have traced
   either already (`tests/runtime/key_steps.cpp`). A million elements sort in the time they did. A host's
   C++ lambda with captures, which nothing can trace, still counts as an unrooted frame.
+- **A built-in that uses a generator up in dynamic code** (`list`, `tuple`, `set`, `sorted`, `sum`, `min`, `max`, `in`, `list.extend`, `set.update`;
+  `walked()` and `drained()` in `dynamic.cpp`) takes a safe point after each value, as what the runtime holds there is in roots. Before, nothing that the
+  generator dropped was freed until the call ended: 227 MB for the 80,000 permutations of a queens program that needs 19 MB, and half its time.
 - **The runtime's calls into script code** (`snakehead::Unrooted`, `errors.hpp`): a frame that
   runs script code while it holds references in no root counts as an unrooted frame while it
   lives, so the safe points under it do nothing; a fatal error past it puts the count back, as for a

@@ -36,6 +36,12 @@ let tests = Hir.[ (is_int, TInt); (is_float, TFloat); (is_bool, TBool); (is_byte
 let least_operations = match Sys.getenv_opt "SNAKEHEAD_TYPED_LOOPS" with Some "all" -> 1 | _ -> 6
 let most_nodes = 600
 
+(* What the copies of a module may still have, in nodes, of [whole]: a sixth of the module, or a few loops of a small one, so that the
+   compiler's time stays under one and a half times what it is without them. A third is kept for loops that are in another *)
+let whole = ref 0 and room = ref 0
+let start_module nodes = whole := max 1200 (nodes / 6); room := !whole
+let fits ~nested size = !room - size >= if nested then 0 else !whole / 3
+
 (* (off for what tells of the program and not of its C++: check and annotate) *)
 let enabled = ref (Sys.getenv_opt "SNAKEHEAD_TYPED_LOOPS" <> Some "0")
 
@@ -53,6 +59,15 @@ let refuse (l : A.loc) =
     List.iter (fun k -> Hashtbl.replace refused k ()) fresh;
     fresh <> []
   end
+
+(* A copy that the checker found an error in: the loop itself is checked in its place, and the program loaded again without the copy
+   once all of it was looked at *)
+let dropped = ref false
+let is_refused (loop : A.stmt) = Hashtbl.fold (fun (_, a, b) () any -> any || (a = loop.sloc.line && b = loop.sloc.end_line)) refused false
+(* the statement that chooses between a copy and its loop *)
+let choice (s : A.stmt) = match s.s with
+  | A.If (_, _, [ loop ]) when A.in_loop_copy s.sloc && not (A.in_loop_copy loop.sloc) -> Some loop
+  | _ -> None
 
 exception Not_here
 
@@ -93,6 +108,21 @@ let rec kind_of ~plain env (e : A.expr) : kind option =
   | A.Subscript ({ desc = A.Name g; _ }, i) -> if (env g = Some Bytes || env g = Some Buffer) && k i = Some Int then Some Int else None
   | _ -> None
 
+(* The names that a statement binds, at any depth *)
+let rec bound_names t (s : A.stmt) =
+  let add n = Hashtbl.replace t n () in
+  let arguments (a : A.arguments) =
+    List.iter (fun (x : A.arg) -> add x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+  List.iter add (W.import_names s);
+  Hashtbl.iter (fun n () -> add n) (W.assigned_names [ s ]);
+  (match s.s with
+   | A.FunctionDef f -> add f.fname; arguments f.fargs; List.iter (bound_names t) f.body
+   | A.ClassDef c -> add c.cname; List.iter (bound_names t) c.cbody
+   | A.Try (_, hs, _, _) -> List.iter (fun (h : A.handler) -> Option.iter add h.hname) hs
+   | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> List.iter add (W.pattern_names c.pattern)) cases
+   | _ -> ());
+  match s.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter (List.iter (bound_names t)) (W.blocks s)
+
 let literal (e : A.expr) = match e.desc with
   | A.Constant (A.Int _) | A.UnaryOp (_, { desc = A.Constant (A.Int _); _ }) -> true
   | _ -> false
@@ -122,6 +152,30 @@ let names_of es =
   let t = Hashtbl.create 16 in
   List.iter (fun (e : A.expr) -> match e.desc with A.Name n -> Hashtbl.replace t n () | _ -> ()) (List.concat_map all_exprs es);
   t
+
+(* Every name that a statement speaks of, at any depth: in what it deletes, in the functions and classes defined in it *)
+let rec all_names t (s : A.stmt) =
+  let add n = Hashtbl.replace t n () in
+  let e (x : A.expr) = List.iter (fun (y : A.expr) -> match y.desc with
+      | A.Name n -> add n
+      | A.Lambda (a, _) -> arguments t a
+      | _ -> ()) (all_exprs x) in
+  List.iter e (W.own_exprs s);
+  (match s.s with
+   | A.Delete ts -> List.iter e ts
+   | A.Global ns | A.Nonlocal ns -> List.iter add ns
+   | A.Import _ | A.ImportFrom _ -> List.iter add (W.import_names s)
+   | A.FunctionDef f -> add f.fname; arguments t f.fargs; List.iter e f.decorators; List.iter (all_names t) f.body
+   | A.ClassDef c ->
+     add c.cname; List.iter e (c.bases @ c.cdecorators); List.iter (all_names t) c.cbody
+   | A.Try (_, hs, _, _) -> List.iter (fun (h : A.handler) -> Option.iter add h.hname; Option.iter e h.htype) hs
+   | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> List.iter add (W.pattern_names c.pattern)) cases
+   | _ -> ());
+  match s.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter (List.iter (all_names t)) (W.blocks s)
+and arguments t (a : A.arguments) =
+  List.iter (fun (x : A.arg) -> Hashtbl.replace t x.name ())
+    (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg);
+  List.iter (fun x -> Hashtbl.iter (fun n () -> Hashtbl.replace t n ()) (names_of [ x ])) (a.defaults @ List.filter_map Fun.id a.kw_defaults)
 
 let rec targets (e : A.expr) = match e.desc with
   | A.Name n -> [ n ]
@@ -172,7 +226,8 @@ let copy fn ~sure ~nested (loop : A.stmt) : A.stmt option =
     | _ -> raise Not_here in
   Option.iter check_expr target; check_expr iter; List.iter check_stmt body; List.iter check_stmt orelse;
   let exprs = List.concat_map all_exprs (Option.to_list target @ [ iter ] @ List.concat_map stmt_exprs (body @ orelse)) in
-  if List.length exprs > most_nodes then raise Not_here;
+  let size = List.length exprs in
+  if size > most_nodes || not (fits ~nested size) then raise Not_here;
   let bound_by_for = match target with Some t -> targets t | None -> [] in
   let live = live_in ~target:bound_by_for (if target = None then Some iter else None) body orelse in
   (match target with Some _ -> Hashtbl.iter (fun n () -> Hashtbl.replace live n ()) (names_of [ iter ]) | None -> ());
@@ -391,6 +446,7 @@ let copy fn ~sure ~nested (loop : A.stmt) : A.stmt option =
     | t :: rest ->
       let test = if rest = [] then t else A.mk (A.BoolOp (A.And, tests)) (at loop.sloc) in
       Hashtbl.replace made (fn.path, loop.sloc.line, loop.sloc.end_line) ();
+      room := !room - size;
       Some { A.s = A.If (test, starts @ [ again ] @ ends, [ loop ]); sloc = at loop.sloc }
   end
 
@@ -418,8 +474,7 @@ let body ~path ~any ~module_binds ~bytes ~params (stmts : A.stmt list) : A.stmt 
     let bind n = Hashtbl.replace locals n () in
     let rec scan (s : A.stmt) =
       (match s.s with
-       | A.FunctionDef f -> share f.fname; share_all (List.concat_map stmt_exprs f.body @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults); List.iter scan_names f.body
-       | A.ClassDef c -> share c.cname; share_all (List.concat_map stmt_exprs c.cbody)
+       | A.FunctionDef _ | A.ClassDef _ -> all_names shared s   (* (a closure at any depth; more than those is harmless) *)
        | A.Global ns | A.Nonlocal ns -> List.iter share ns
        | A.Delete ts -> List.iter (fun t -> List.iter share (targets t)) ts
        | A.Import _ | A.ImportFrom _ -> List.iter share (W.import_names s)
@@ -436,16 +491,19 @@ let body ~path ~any ~module_binds ~bytes ~params (stmts : A.stmt list) : A.stmt 
        | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> List.iter share (W.pattern_names c.pattern)) cases
        | _ -> ());
       List.iter (fun e -> List.iter expr (all_exprs e)) (W.own_exprs s);
-      (match s.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter (List.iter scan) (W.blocks s))
-    and scan_names (s : A.stmt) =
-      (match s.s with A.Global ns | A.Nonlocal ns -> List.iter share ns | _ -> ());
-      List.iter (List.iter scan_names) (W.blocks s) in
+      (match s.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter (List.iter scan) (W.blocks s)) in
     List.iter scan stmts;
-    (* whether a name is read outside [loop]: not in the body of another loop that gives it its value first *)
+    (* whether a name is read outside [loop]: a loop that is not around this one and gives the name its value in each round does
+       not read it *)
     let outside (loop : A.stmt) n =
+      let rec around (s : A.stmt) = s == loop || List.exists (List.exists around) (W.blocks s) in
       let rec reads (s : A.stmt) =
         s != loop && (match s.s with
-            | A.For (t, it, b, o) -> mentions it || (not (List.mem n (targets t)) && List.exists reads b) || List.exists reads o || (targets t = [] && mentions t)
+            | A.For (t, it, b, o) ->
+              mentions it || List.exists reads o || (targets t = [] && mentions t)
+              || ((not (List.mem n (targets t)) || List.exists around b) && List.exists reads b)
+            | A.Delete ts -> List.exists mentions ts
+            | A.FunctionDef _ | A.ClassDef _ -> let t = Hashtbl.create 16 in all_names t s; Hashtbl.mem t n
             | A.Assign (ts, v) -> mentions v || List.exists (fun (t : A.expr) -> t.desc <> A.Name n && mentions t) ts
             | A.Global ns | A.Nonlocal ns -> List.mem n ns
             | _ -> List.exists mentions (W.own_exprs s) || List.exists (List.exists reads) (W.blocks s))
@@ -469,14 +527,16 @@ let body ~path ~any ~module_binds ~bytes ~params (stmts : A.stmt list) : A.stmt 
         | A.If (c, a, b) ->
           let sa, a' = block ~nested sure a and sb, b' = block ~nested sure b in
           ((if leaves a then sb else if leaves b then sa else List.filter (fun n -> List.mem n sb) sa), { s with s = A.If (c, a', b') })
-        | A.With (items, b) -> let _, b = block ~nested sure b in (sure, { s with s = A.With (items, b) })
         | A.For (t, it, b, o) when has_loop b || has_loop o ->
           let _, b = block ~nested:true (targets t @ sure) b in
           (sure, { s with s = A.For (t, it, b, snd (block ~nested sure o)) })
         | A.While (c, b, o) when has_loop b || has_loop o ->
           let _, b = block ~nested:true sure b in
           (sure, { s with s = A.While (c, b, snd (block ~nested sure o)) })
-        | A.For _ | A.While _ when not (Hashtbl.mem refused (path, s.sloc.line, s.sloc.end_line)) ->
+        | A.For _ | A.While _ when Hashtbl.mem refused (path, s.sloc.line, s.sloc.end_line) ->
+          room := !room - List.length (List.concat_map all_exprs (stmt_exprs s));   (* (or the next round copies as many others) *)
+          (sure, s)
+        | A.For _ | A.While _ ->
           (sure, match copy fn ~sure ~nested s with Some x -> x | None -> s | exception Not_here -> s)
         | _ -> (sure, s) in
       snd (block ~nested:false params stmts)

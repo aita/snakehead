@@ -1190,7 +1190,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   (* (a tuple's order is C++'s: nothing would ask the method) *)
   if is_namedtuple cls && List.mem f.fname Types.order_methods then
     error s.sloc "a NamedTuple's own %s is not supported yet: it is ordered as the tuple it is" f.fname;
-  if is_namedtuple cls && (List.mem f.fname [ "__len__"; "__iter__"; "__bool__" ] || (List.mem f.fname [ "__getitem__"; "__contains__" ] && not (dynamic_now ()))) then
+  if is_namedtuple cls && List.mem f.fname [ "__len__"; "__iter__"; "__bool__"; "__getitem__"; "__contains__" ] then
     error s.sloc "a NamedTuple's own %s is not supported yet: its length, items and truth are the tuple's it is" f.fname;
   if cls.ckind = CKProtocol then begin
     (* a Protocol's method: a signature, its body `...` (or a docstring) *)

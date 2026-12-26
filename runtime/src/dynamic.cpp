@@ -20,6 +20,7 @@
 #include <cstring>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "snakehead/builtins.hpp"
@@ -2982,6 +2983,11 @@ void set_seek(SetObj* s, const Any& key, std::int64_t h, bool adding, F&& f)
                     return;
                 }
                 if (e.state == 1 && e.hash == h) {
+                    if (two_small(e.key, key) ? e.key.int_value().value() == key.int_value().value()
+                                              : key.type() == &StrObject::descriptor && e.key.type() == key.type() && e.key.object_unchecked() == key.object_unchecked()) {
+                        f(true, j, std::int64_t{-1});   // (the same small int, the same str: no code of the program's to ask)
+                        return;
+                    }
                     asked = e;
                     break;
                 }
@@ -3072,6 +3078,10 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
 
 void set_add(SetObj* s, const Any& key)
 {
+    if (two_small(key, key)) {
+        set_add_h(s, key, hash_int(key.int_value()).value());
+        return;
+    }
     const std::int64_t h = py_hash(key, "set element");
     if (raised())
         return;
@@ -3186,6 +3196,10 @@ SetObj* set_copy(SetObj* s)
 
 list<Any> values_of(const Any& v);
 Any make_iter(const Any& v, bool stepped);
+
+// Set by walked() alone, for sum(), min(), max() and `in` over an iterator: every reference above that loop is in a root, so that the
+// loop may take safe points with what it holds itself. The loop takes it back before it runs any code of the program's.
+constinit thread_local bool above_rooted = false;
 
 // fn(x) of each value of an iterable until it gives false or an exception is pending. An iterator's come one at a time, so that
 // what it does and what fn does alternate as in CPython, with no list between
@@ -4134,14 +4148,16 @@ bool contains_any(const Any& c, const Any& x)
     bool in = false;
     if (Any members, m; enum_members(c, members))
         return enum_find(members, x, m);
-    Any item = is_bytes_like(c) ? indexed(x) : x;
+    Any item = x;
+    if (is_bytes_like(c)) {   // (an error names what was given)
+        if (const Any at = indexed(x); raised() || is_intlike(at))
+            item = at;
+    }
     if (c.kind() == Kind::Str && x.kind() != Kind::Str)
         (void)enum_prim(x, true, item);   // (a StrEnum's member is a str)
     if (raised() || contains(c, item, in))
         return in && !raised();
     if (is_seq(c)) {
-        if (Any r; namedtuple_table(c) != nullptr && dunder(c, "__contains__"_site, &x, 1, r))
-            return !raised() && truth_value(r);
         for (const Any& v : list_of(c).stable())
             if (item_equal(v, x) || raised())
                 return !raised();
@@ -4171,9 +4187,13 @@ bool contains_any(const Any& c, const Any& x)
         return v && item_equal(*v, list_of(x)[Int(1)]);
     }
     if (is_iter(c)) {   // consumed up to the value
-        for (Any v; next_of(c, v);)
+        const bool polls = std::exchange(above_rooted, false);
+        for (Any v; next_of(c, v);) {
             if (item_equal(v, x) || raised())
                 return !raised();
+            if (polls)
+                shadow::safe_point();
+        }
         return false;
     }
     if (Any r; dunder(c, "__contains__"_site, &x, 1, r))
@@ -4983,6 +5003,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
 
 Any builtin(const Spec& s, const Any* x, std::size_t n);
 
+
 // -- dict views as sets (Objects/dictobject.c), and what changes in place --
 
 SetObj* view_set(const Any& v) { return is_set(v) ? set_copy(set_obj(v)) : set_of(v); }
@@ -5360,11 +5381,7 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
     }
     const bool la = is_list(a), lb = is_list(b), ta = is_tuple(a), tb = is_tuple(b);
     if (o == Op::Add && ((la && lb) || (ta && tb))) {
-        list<Any> l = values_of(a);
-        if (raised())
-            return Any();
-        for (const Any& v : list_of(b))
-            l.append(v);
+        const list<Any> l = list_of(a).joined(list_of(b));
         return la ? list_any(l) : tuple_any(l);
     }
     if (o == Op::Add && (la || ta))
@@ -5782,10 +5799,13 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         FloatSum floats;   // while acc is a float: its value
         if (acc.kind() == Kind::Float)
             floats.high = acc.float_value();
+        const bool polls = std::exchange(above_rooted, false);
         const Any it = make_iter(x[0]);
         if (raised())
             return Any();
         for (Any v; !raised() && next_of(it, v);) {
+            if (polls)
+                shadow::safe_point_with(acc, v);
             if (acc.kind() == Kind::Float) {
                 if (v.kind() == Kind::Float || is_intlike(v)) {
                     floats.add(float_of(v));   // (of an int no float holds: OverflowError)
@@ -5821,7 +5841,10 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         const Any key = kw("key", Any());
         Any best, best_key;
         bool any = false;
+        const bool polls = std::exchange(above_rooted, false);
         for (Any v; !raised() && next_of(it, v);) {   // (a step at a time: key may change what is walked)
+            if (polls)
+                shadow::safe_point_with(best, best_key, v);
             const Any k = key_of(key, v);
             if (!raised() && (!any || order(is("min") ? Op::Lt : Op::Gt, k, best_key)) && !raised()) {
                 best = v;
@@ -7037,8 +7060,6 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return r;
         }
         if (is_seq(x[0])) {
-            if (namedtuple_table(x[0]) != nullptr && dunder(x[0], "__getitem__"_site, x + 1, 1, r))   // its class's own
-                return r;
             if (is_field_list(x[0])) {
                 const FieldList* const f = field_list(x[0]);
                 const std::int64_t at = index_in(x[1], seq_size(x[0]), "list");
@@ -7421,6 +7442,10 @@ Any arith_rest(Op op, Any a, Any b)
 {
     if ((op == Op::Add || op == Op::IAdd) && a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor)
         return settled(of_str(str_of(a) + str_of(b)));
+    if (op == Op::Add && a.type() == b.type() && (a.type() == list_desc() || a.type() == &tuple_type)) {
+        const list<Any> l = list_of(a).joined(list_of(b));
+        return settled(a.type() == &tuple_type ? tuple_any(l) : list_any(l));
+    }
     const bool in = op >= Op::IAdd;
     if (is_num(a) && is_num(b)) [[unlikely]] {
         Any r;
@@ -7585,6 +7610,22 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
             dyn_dict_hook = str_dict;
             set_add(set_obj(o), *args.begin());
             settle();
+            return Any();
+        }
+        const std::string_view name(s.name, s.size);
+        if (const Any& it = *args.begin(); is_iter(it) && ((o.type() == list_desc() && name == "extend") || (o.type() == &SetObj::descriptor && name == "update"))) {
+            // (each value as it comes, and a safe point after it: what is held is here)
+            set_dynamic_repr(repr_dynamic);
+            dyn_dict_hook = str_dict;
+            for (Any v; next_of(it, v);) {
+                if (o.type() == list_desc())
+                    list_of(o).append(v);
+                else
+                    set_add(set_obj(o), v);
+                if (raised())
+                    break;
+                shadow::safe_point_with(o, it);
+            }
             return Any();
         }
     }
@@ -7765,7 +7806,83 @@ Any greater(Any a, Any b)
     return run(Op::Builtin, "max", {a, b});
 }
 
-Any run(Op op, std::string_view name, std::initializer_list<Any> args) { return settled(eval(op, name, args)); }
+// x[from:to] of a list or a tuple by plain bounds; false: any other slice
+bool plain_slice(const Any* x, Any& out)
+{
+    const bool of_list = x[0].type() == list_desc();
+    if (!x[3].is_none() || !(of_list || x[0].type() == &tuple_type))
+        return false;
+    Bound at[2] = {nullptr, nullptr};
+    for (int i = 0; i < 2; i++)
+        if (two_small(x[1 + i], x[1 + i]))
+            at[i] = Bound(x[1 + i].int_value());
+        else if (!x[1 + i].is_none())
+            return false;
+    const list<Any> l = list_of(x[0]).slice(at[0], at[1], Int(1));
+    out = of_list ? list_any(l) : tuple_any(l);
+    return true;
+}
+
+// list(it), tuple(it), sorted(it) and set(it) of an iterator, with a safe point after each value: all that is held is in roots here,
+// as the arguments alone are above it, so that what a long generator drops is collected while it runs. false: another call
+bool drained(std::string_view name, const Any& it, Any& out)
+{
+    const bool set = name == "set";
+    if (!set && name != "list" && name != "tuple" && name != "sorted")
+        return false;
+    set_dynamic_repr(repr_dynamic);
+    dyn_dict_hook = str_dict;
+    Context& c = ctx();
+    shadow::Roots<Any, Any> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<0>(roots, it);
+    out = set ? set_any(new_set()) : list_any(list<Any>());
+    shadow::root<1>(roots, out);
+    for (Any x; next_of(it, x);) {
+        if (set)
+            set_add(set_obj(out), x);
+        else
+            list_of(out).append(x);
+        if (raised())
+            break;
+        shadow::safe_point();
+    }
+    if (raised())
+        out = Any();
+    else if (name == "tuple")
+        out = tuple_any(list_of(out));
+    else if (name == "sorted")
+        out = eval(Op::Builtin, name, {out});
+    return true;
+}
+
+// a built-in function, or `in`, over an iterator
+Any walked(Op op, std::string_view name, std::initializer_list<Any> args)
+{
+    if (Any r; op == Op::Builtin && args.size() == 1 && drained(name, *args.begin(), r))
+        return settled(r);
+    const std::string_view of = name.substr(0, name.find('/'));
+    if (op == Op::Builtin && of != "sum" && of != "min" && of != "max")
+        return settled(eval(op, name, args));
+    Context& c = ctx();
+    shadow::Roots<Any> roots{c};
+    const shadow::Unlink unlink{c, roots.prev};
+    shadow::root<0>(roots, list_any(list<Any>(args)));
+    above_rooted = true;
+    const Any r = eval(op, name, args);
+    above_rooted = false;
+    return settled(r);
+}
+
+Any run(Op op, std::string_view name, std::initializer_list<Any> args)
+{
+    if ((op == Op::Builtin && args.size() != 0 && is_iter(*args.begin()))
+        || ((op == Op::Contains || op == Op::NotContains) && is_iter(args.begin()[1])))
+        return walked(op, name, args);
+    if (Any r; op == Op::GetSlice && plain_slice(args.begin(), r))
+        return settled(r);
+    return settled(eval(op, name, args));
+}
 
 bool as_bool(const Any& a) { return a.kind() == Kind::Bool ? a.bool_value() : truth_value(a); }
 Int as_int(const Any& a) { return int_val(a); }
