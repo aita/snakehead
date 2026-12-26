@@ -18,18 +18,16 @@ import snakehead;
 namespace snk::dynamic_heapq_no_list {
 
 namespace py = snakehead;
-using py::Any, py::tuple_of;
+using py::Any, py::list, py::tuple_of;
 
 }  // namespace snk::dynamic_heapq_no_list
 
 export namespace snk::dynamic_heapq_no_list {
 
 inline Any bad{};
-inline Any h{};
-inline Any xs{};
-inline Any _dyn_bad_13_0{};
-inline bool snk_h_set_Zudyn_bad_13_0{};
 inline bool snk_h_set_bad{};
+inline list<Any> h = list<Any>::of_object(nullptr);
+inline list<Any> xs = list<Any>::of_object(nullptr);
 
 // L6: def attempt(f, *args):
 Any attempt(Any f, tuple_of<Any> _dyn_args);
@@ -40,7 +38,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, bad);
     py::trace(tracer, h);
     py::trace(tracer, xs);
-    py::trace(tracer, _dyn_bad_13_0);
 }
 
 // dynamic_heapq_no_list.py's top, which the initialisation runs.

@@ -75,8 +75,8 @@ struct Declines : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any x{};
 inline list<Any> values = list<Any>::of_object(nullptr);
+inline Named* x{};
 inline Declines* d{};
 
 // L36: def ask(x, values):
@@ -85,8 +85,8 @@ void ask(Any x, list<Any> values);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, x);
     py::trace(tracer, values);
+    py::trace(tracer, x);
     py::trace(tracer, d);
 }
 
@@ -97,7 +97,11 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L0: class Named:
+// L40: values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")] x = Named("one") ask(x,
+//         values) print(x == "one", "one" == x, x != "one", x == 3, x == Named("two")) print(x in
+//         ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in {"one"}, [None,
+//         "one"].index(x), ["one", x].count("one")) ask(Louder("one"), ["one", 3, None])
+//         print(Louder("two") in ["one", "two"]) d = Declines() ask(d, ["yes", "no", 1, None, d])
 void snk_h_start();
 
 // the names of class Named for dynamic code (snakehead::dyn::ClassTable)

@@ -937,8 +937,8 @@ void Shout::trace_fields(py::Tracer& t) const
 const py::GcType Shout::gc_type{sizeof(Shout), &py::trace_object<Shout>, nullptr, false, 0,
         &Shout::descriptor};
 const py::Descriptor Shout::descriptor{"Shout", &Exception::descriptor, &Shout::gc_type, "__main__",
-        py::type_id("__main__", "Shout"), py::Kind::Class, 0, py::object_offset_of<Shout>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Shout"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shout>, 2, py::ancestors<BaseException, Exception>};
 
 void Manager::trace_fields(py::Tracer& t) const
 {

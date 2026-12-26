@@ -572,8 +572,8 @@ void Sub::trace_fields(py::Tracer& t) const
 const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Acc::gc_type.finalize, false, 0,
         &Sub::descriptor};
 const py::Descriptor Sub::descriptor{"Sub", &Acc::descriptor, &Sub::gc_type, "__main__",
-        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
-        py::ancestors<Acc>};
+        py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sub>, 1, py::ancestors<Acc>};
 
 void V::trace_fields(py::Tracer& t) const
 {
@@ -590,13 +590,17 @@ void Pair::trace_fields(py::Tracer& t) const
     py::trace(t, this->k);
 }
 
-SNK_CLASS_TABLES(Pair, "Pair", "__main__");
+const py::GcType Pair::gc_type{sizeof(Pair), &py::trace_object<Pair>, nullptr, false, 0,
+        &Pair::descriptor};
+const py::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "__main__",
+        py::type_id("__main__", "Pair"), py::Kind::Class, 0, py::object_offset_of<Pair>};
 
 void Guard::trace_fields(py::Tracer&) const {}
 
 const py::GcType Guard::gc_type{sizeof(Guard), nullptr, nullptr, false, 0, &Guard::descriptor};
 const py::Descriptor Guard::descriptor{"Guard", nullptr, &Guard::gc_type, "__main__",
-        py::type_id("__main__", "Guard"), py::Kind::Class, 0, py::object_offset_of<Guard>};
+        py::type_id("__main__", "Guard"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Guard>};
 
 void gen::trace_fields(py::Tracer& t) const
 {

@@ -287,7 +287,7 @@ template <class T> void Some<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Some<T>::gc_type{sizeof(Some<T>), &py::trace_object<Some<T>>,
         nullptr, false, 0, &Some<T>::descriptor};
 template <class T> const py::Descriptor Some<T>::descriptor{"Some", nullptr, &Some<T>::gc_type,
-        "__main__", py::type_id("__main__", "Some"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Some"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Some<T>>};
 
 // L80: class Words(Source[str]):

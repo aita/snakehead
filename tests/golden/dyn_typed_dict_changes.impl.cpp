@@ -184,7 +184,7 @@ SNK_SMALL Any twice(Any d)
 }
 
 // L75: def both(name, get, plain, ops):
-void both(Any name, Any get, Any plain, Any ops)
+void both(str name, Any get, Any plain, Any ops)
 {
     SNK_DEF("both", 75, void);
 
@@ -193,8 +193,8 @@ void both(Any name, Any get, Any plain, Any ops)
                     (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held_2, (Shop*) shop_1,
                     (Any) tmp_2, (py::shadow::ErasedWide) held_3, (Any) held, (Any) result_2,
                     (Any) tmp_3, (str) tmp_4, (Any) one, (Any) result_3, (Any) tmp_5, (str) tmp_6,
-                    (Any) two, (Any) held81, (Any) held81_2, (Any) value_1, (Any) tmp_8,
-                    (Any) held81_3, (Any) tmp_11, (str) tmp_12, (str) seen_1, (Any) tmp_13);
+                    (Any) two, (Any) held81, (Any) value_1, (Any) tmp_8, (Any) held81_2,
+                    (Any) tmp_11, (str) tmp_12, (str) seen_1);
     // L76: for op, f in ops:
     //          shop, own = Shop(), plain()
     //          held = get(shop)
@@ -230,8 +230,7 @@ void both(Any name, Any get, Any plain, Any ops)
         Any two = py::dyn::add(tmp_5, py::box(tmp_6));  SNK_KEEP(two); SNK_CHECK(80);
         // L81: print(name, op, one if one == two else "differs: " + one + " and " + two,
         //         repr(get(shop)) in shop.seen(), get(shop) is held)
-        Any held81 = name;  SNK_KEEP(held81);
-        Any held81_2 = op;  SNK_KEEP(held81_2);
+        Any held81 = op;  SNK_KEEP(held81);
         bool tmp_7 = py::dyn::eq(one, two);  SNK_CHECK(81);
         Any value_1;  SNK_KEEP(value_1);
         if (tmp_7) {
@@ -243,18 +242,18 @@ void both(Any name, Any get, Any plain, Any ops)
             Any tmp_10 = py::dyn::add(tmp_9, two);  SNK_CHECK(81);
             value_1 = tmp_10;  SNK_KEEP(value_1);
         }
-        Any held81_3 = value_1;  SNK_KEEP(held81_3);
+        Any held81_2 = value_1;  SNK_KEEP(held81_2);
         Any tmp_11 = py::dyn::call(get, {py::box(shop)});  SNK_KEEP(tmp_11); SNK_CHECK(81);
         str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_11}));
-                SNK_KEEP(tmp_12); SNK_CHECK(81);
+                SNK_KEEP(tmp_12);
+                SNK_DROP(one, result_2, result_3, shop_1, tmp_11, tmp_2, tmp_3, tmp_4);
+                SNK_DROP(tmp_5, tmp_6, two, value_1); SNK_CHECK(81);
         str seen_1 = shop->seen();  SNK_KEEP(seen_1); SNK_CHECK(81);
-        bool held81_4 = seen_1.contains(tmp_12);
-        Any tmp_13 = py::dyn::call(get, {py::box(shop)});  SNK_KEEP(tmp_13); SNK_CHECK(81);
-        bool held81_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_13, held}));
-                SNK_DROP(held, one, result_2, result_3, seen_1, shop_1, tmp_11, tmp_12);
-                SNK_DROP(tmp_13, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, two, value_1); SNK_CHECK(81);
-        py::print_in_turn(held81, held81_2, held81_3, held81_4, held81_5);
-                SNK_DROP(held81, held81_2, held81_3); SNK_CHECK(81);
+        bool held81_3 = seen_1.contains(tmp_12);  SNK_DROP(seen_1, tmp_12);
+        Any tmp_13 = py::dyn::call(get, {py::box(shop)});  SNK_CHECK(81);
+        bool held81_4 = py::dyn::is_same(tmp_13, held);  SNK_DROP(held); SNK_CHECK(81);
+        py::print_in_turn(name, held81, held81_2, held81_3, held81_4);
+                SNK_DROP(held81, held81_2); SNK_CHECK(81);
     }
             SNK_KEEP(item76_8); SNK_CHECK(76);
 }
@@ -307,15 +306,14 @@ Any lambda_closure_33::operator()()
 void main()
 {
     SNK_DEF("main", 84, void);
-    SNK_ROOTS((py::stack<Shop>) shop_obj, (Any) name, (Any) tmp_1, (Any) tmp_2, (Any) name_1,
-            (Any) tmp_3, (Any) tmp_4, (Shop*) shop, (list<Int>) own90, (dict<str, double>) snk_u,
-            (str) seen_1, (list<str>) snk_u_1, (Item*) item_4, (dict<str, Int>) given,
-            (dict<str, Int>) item_6, (dict<str, Int>) item_7, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (str) seen_2);
+    SNK_ROOTS((py::stack<Shop>) shop_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+            (Shop*) shop, (list<Int>) own90, (dict<str, double>) snk_u, (str) seen_1,
+            (list<str>) snk_u_1, (Item*) item_4, (dict<str, Int>) given, (dict<str, Int>) item_6,
+            (dict<str, Int>) item_7, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (str) seen_2);
 
     py::stack<Shop> shop_obj;  SNK_KEEP(shop_obj);
     // L85: both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
-    Any name = py::box(str("words"));  SNK_KEEP(name); SNK_GC();
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_30{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"s", 0, false}};
@@ -328,9 +326,9 @@ void main()
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
-    dyn_typed_dict_changes::both(name, tmp_1, tmp_2, dyn_typed_dict_changes::WORDS);  SNK_CHECK(85);
+    dyn_typed_dict_changes::both("words", tmp_1, tmp_2, dyn_typed_dict_changes::WORDS);
+            SNK_CHECK(85);
     // L86: both("names", lambda s: s.names, lambda: {3: "x", 1: "y", -1: "z"}, NAMES)
-    Any name_1 = py::box(str("names"));  SNK_KEEP(name_1); SNK_GC();
     Any tmp_3 = py::dyn::function(fn<Any(Any)>(lambda_closure_32{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"s", 0, false}};
@@ -342,9 +340,9 @@ void main()
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_4); SNK_DROP(name, tmp_1, tmp_2); SNK_CHECK_GC(86);
-    dyn_typed_dict_changes::both(name_1, tmp_3, tmp_4, dyn_typed_dict_changes::NAMES);
-            SNK_DROP(name_1, tmp_3, tmp_4); SNK_CHECK(86);
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(86);
+    dyn_typed_dict_changes::both("names", tmp_3, tmp_4, dyn_typed_dict_changes::NAMES);
+            SNK_DROP(tmp_3, tmp_4); SNK_CHECK(86);
     Shop* shop = py::init_rooted(shop_obj.make());  SNK_KEEP(shop); SNK_CHECK_GC(87);
     shop->costs.set("c", 3.5);
     shop->lists.set("c", list<Int>{4});

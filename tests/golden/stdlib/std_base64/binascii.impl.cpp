@@ -36,7 +36,7 @@ using py::BaseException, py::Exception, py::Int, py::ValueError, py::bytearray, 
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet)
 {
-    list<Int> table = list<Int>{64} * 256;
+    list<Int> table = list<Int>::filled(256, 64);
     // L37: for i in range(len(alphabet)):
     //          table[alphabet[i]] = i
     Int i_from_1 = Int(0);
@@ -551,7 +551,7 @@ void Error::trace_fields(py::Tracer&) const {}
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
         &Error::descriptor};
 const py::Descriptor Error::descriptor{"binascii.Error", &ValueError::descriptor, &Error::gc_type,
-        "binascii", py::type_id("binascii", "Error"), py::Kind::Class, 0,
+        "binascii", py::type_id("binascii", "Error"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Error>, 3, py::ancestors<BaseException, Exception, ValueError>};
 
 }  // namespace snk::binascii

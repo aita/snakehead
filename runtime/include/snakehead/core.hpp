@@ -181,6 +181,9 @@ struct DescFlags {
     // a type form that is no class (list[int], int | None, typing.ClassVar[int]): typing's
     // get_type_hints gives it; its name is its repr as CPython prints it
     static constexpr std::uint16_t type_form = 1 << 5;
+    // == of its objects is `is`: neither the class nor one above it has an __eq__ or an __ne__, written,
+    // generated or stored by the program
+    static constexpr std::uint16_t identity_eq = 1 << 6;
 };
 
 // Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in

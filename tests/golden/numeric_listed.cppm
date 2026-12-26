@@ -45,7 +45,7 @@ template <class T> void Vec<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Vec<T>::gc_type{sizeof(Vec<T>), &py::trace_object<Vec<T>>,
         nullptr, false, 0, &Vec<T>::descriptor};
 template <class T> const py::Descriptor Vec<T>::descriptor{"Vec", nullptr, &Vec<T>::gc_type,
-        "__main__", py::type_id("__main__", "Vec"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Vec"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Vec<T>>};
 // L11: def __init__(self, x: T) -> None:
 template <> void Vec<Int>::init_(Int x);

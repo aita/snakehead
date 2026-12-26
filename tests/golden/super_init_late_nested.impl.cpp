@@ -217,8 +217,8 @@ void Under::trace_fields(py::Tracer& t) const
 const py::GcType Under::gc_type{sizeof(Under), &py::trace_object<Under>, Base::gc_type.finalize,
         false, 0, &Under::descriptor};
 const py::Descriptor Under::descriptor{"Under", &Base::descriptor, &Under::gc_type, "__main__",
-        py::type_id("__main__", "Under"), py::Kind::Class, 0, py::object_offset_of<Under>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Under"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Under>, 1, py::ancestors<Base>};
 
 void Tried::trace_fields(py::Tracer& t) const
 {
@@ -229,15 +229,18 @@ void Tried::trace_fields(py::Tracer& t) const
 const py::GcType Tried::gc_type{sizeof(Tried), &py::trace_object<Tried>, Base::gc_type.finalize,
         false, 0, &Tried::descriptor};
 const py::Descriptor Tried::descriptor{"Tried", &Base::descriptor, &Tried::gc_type, "__main__",
-        py::type_id("__main__", "Tried"), py::Kind::Class, 0, py::object_offset_of<Tried>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Tried"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tried>, 1, py::ancestors<Base>};
 
 void Point::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
 void Named::trace_fields(py::Tracer& t) const
 {

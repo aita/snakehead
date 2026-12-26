@@ -45,7 +45,7 @@ inline Log* log{};
 SNK_SMALL Any tries(Any f, tuple_of<Any> _dyn_a);
 
 // L10: def named(first, *rest, sep=", ", **more):
-Any named(Any first, tuple_of<Any> _dyn_rest, Any sep, dict<str, Any> _dyn_more);
+str named(Any first, tuple_of<Any> _dyn_rest, str sep, dict<str, Any> _dyn_more);
 
 // L14: def total(n, *xs: int) -> int:
 SNK_SMALL Int total(Int n, tuple_of<Int> xs);

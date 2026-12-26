@@ -724,6 +724,7 @@ void Other::trace_fields(py::Tracer&) const {}
 
 const py::GcType Other::gc_type{sizeof(Other), nullptr, nullptr, false, 0, &Other::descriptor};
 const py::Descriptor Other::descriptor{"Other", nullptr, &Other::gc_type, "__main__",
-        py::type_id("__main__", "Other"), py::Kind::Class, 0, py::object_offset_of<Other>};
+        py::type_id("__main__", "Other"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Other>};
 
 }  // namespace snk::match_object_sequences

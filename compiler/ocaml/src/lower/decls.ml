@@ -171,6 +171,9 @@ let rec default_cpp (d : expr) =
   match d.e with
   | Call (Builtin { bk = AnyBox; _ }, [ ({ ty = TAny; _ } as x) ], _) -> default_cpp x
   | Call (Builtin { bk = Dyn "builtin:omitted"; _ }, [], _) -> "snakehead::Any::of_type(&snakehead::dyn::omitted)"
+  (* the variable of a default that its def computed, set before anything had the function: no test that it is, whose
+     temporary would have no place here *)
+  | Local ({ vglobal = Some _; _ } as v) -> Cppgen.Emit.expr (loaded_var v (C.Id (var_id v)))
   | _ -> let _, e = lexpr (const_fctx ()) top_sx d in Cppgen.Emit.expr e
 
 (* a function value's defaults, boxed into dynamic code (Lexpr.box_value) *)
@@ -1575,8 +1578,18 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
          (* its kind and flags, and where its Object part sits: `host` when it derives
             from a host class; `closed` and `complete` are not computed yet (unset: reflection
             fails rather than answer wrongly) *)
+         (* `identity_eq`: == of two of its objects is `is`, as neither the class nor one above it has an __eq__ or an
+            __ne__: none written (one given in the class by assignment is a method too), none that @dataclass
+            generates. None comes later: a store into a class does not run in the compiled program (dyn::setattr of
+            a type says so), and one into an object changes nothing of ==. Read from the classes alone, so that the
+            program read back from its HIR gets the same *)
+         let identity_eq =
+           List.for_all (fun (k : cls) ->
+               (match k.ckind with CKPlain -> true | _ -> false) && k.chost = None && not k.dataclass && not k.value
+               && not (List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__ne__") k.methods)) (c :: strict_ancestors c) in
          let flags =
            match (if List.exists (fun (a : cls) -> a.chost <> None) (strict_ancestors c) then [ "snakehead::DescFlags::host" ] else [])
+                 @ (if identity_eq then [ "snakehead::DescFlags::identity_eq" ] else [])
                  @ Reflect_tables.desc_flags c with
            | [] -> "0"
            | fs -> String.concat " | " fs in

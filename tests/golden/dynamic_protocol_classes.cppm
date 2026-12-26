@@ -70,10 +70,10 @@ struct Movie : Object {
 inline Movie* m{};
 
 // L23: def total(shapes):
-Any total(list<Square*> shapes);
+Int total(list<Square*> shapes);
 
 // L27: def either(x):
-SNK_SMALL Any either(Any x);
+SNK_SMALL std::pair<bool, bool> either(Any x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

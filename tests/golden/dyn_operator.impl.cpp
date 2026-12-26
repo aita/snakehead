@@ -692,9 +692,8 @@ void snk_h_top()
             ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[2]);
             if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
             SNK_KEEP(tmp_35); SNK_CHECK_GC(68);
-    bool held68_4 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(21), "",
-            {list<Any>{tmp_35, dyn_operator::r}.unchecked(0), dyn_operator::r}));  SNK_CHECK_GC(68);
+    bool held68_4 = py::dyn::is_same(list<Any>{tmp_35, dyn_operator::r}.unchecked(0),
+            dyn_operator::r);  SNK_CHECK_GC(68);
     py::print_in_turn(held68, held68_2, held68_3, held68_4);  SNK_CHECK_GC(68);
     // L69: for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
     //          try:

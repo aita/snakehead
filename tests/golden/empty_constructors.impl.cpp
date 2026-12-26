@@ -196,7 +196,10 @@ void Totals::trace_fields(py::Tracer& t) const
     py::trace(t, this->count);
 }
 
-SNK_CLASS_TABLES(Totals, "Totals", "__main__");
+const py::GcType Totals::gc_type{sizeof(Totals), &py::trace_object<Totals>, nullptr, false, 0,
+        &Totals::descriptor};
+const py::Descriptor Totals::descriptor{"Totals", nullptr, &Totals::gc_type, "__main__",
+        py::type_id("__main__", "Totals"), py::Kind::Class, 0, py::object_offset_of<Totals>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

@@ -75,7 +75,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L52: class IntBox(Box[int]):
@@ -180,8 +180,8 @@ template <class T> void Stack<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Stack<T>::gc_type{sizeof(Stack<T>), &py::trace_object<Stack<T>>,
         Box<T>::gc_type.finalize, false, 0, &Stack<T>::descriptor};
 template <class T> const py::Descriptor Stack<T>::descriptor{"Stack", &Box<T>::descriptor,
-        &Stack<T>::gc_type, "__main__", py::type_id("__main__", "Stack"), py::Kind::Class, 0,
-        py::object_offset_of<Stack<T>>, 1, py::ancestors<Box<T>>};
+        &Stack<T>::gc_type, "__main__", py::type_id("__main__", "Stack"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Stack<T>>, 1, py::ancestors<Box<T>>};
 
 // L100: class Pairs[K, V](Box[tuple[K, V]]):
 template <class K, class V>
@@ -226,8 +226,8 @@ template <class K, class V> const py::GcType Pairs<K, V>::gc_type{sizeof(Pairs<K
         &Pairs<K, V>::descriptor};
 template <class K, class V> const py::Descriptor Pairs<K, V>::descriptor{"Pairs",
         &Box<std::pair<K, V>>::descriptor, &Pairs<K, V>::gc_type, "__main__",
-        py::type_id("__main__", "Pairs"), py::Kind::Class, 0, py::object_offset_of<Pairs<K, V>>, 1,
-        py::ancestors<Box<std::pair<K, V>>>};
+        py::type_id("__main__", "Pairs"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Pairs<K, V>>, 1, py::ancestors<Box<std::pair<K, V>>>};
 
 // L108: class Lists[U](Stack[list[U]]):
 template <class U>
@@ -260,8 +260,9 @@ template <class U> void Lists<U>::trace_fields(py::Tracer& t) const
 template <class U> const py::GcType Lists<U>::gc_type{sizeof(Lists<U>), &py::trace_object<Lists<U>>,
         Stack<list<U>>::gc_type.finalize, false, 0, &Lists<U>::descriptor};
 template <class U> const py::Descriptor Lists<U>::descriptor{"Lists", &Stack<list<U>>::descriptor,
-        &Lists<U>::gc_type, "__main__", py::type_id("__main__", "Lists"), py::Kind::Class, 0,
-        py::object_offset_of<Lists<U>>, 2, py::ancestors<Box<list<U>>, Stack<list<U>>>};
+        &Lists<U>::gc_type, "__main__", py::type_id("__main__", "Lists"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Lists<U>>, 2,
+        py::ancestors<Box<list<U>>, Stack<list<U>>>};
 
 // L113: class Words(Lists[str]):
 struct Words : Lists<str> {
@@ -327,8 +328,9 @@ template <class T> void Fault<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Fault<T>::gc_type{sizeof(Fault<T>), &py::trace_object<Fault<T>>,
         nullptr, false, 0, &Fault<T>::descriptor};
 template <class T> const py::Descriptor Fault<T>::descriptor{"Fault", &Exception::descriptor,
-        &Fault<T>::gc_type, "__main__", py::type_id("__main__", "Fault"), py::Kind::Class, 0,
-        py::object_offset_of<Fault<T>>, 2, py::ancestors<BaseException, Exception>};
+        &Fault<T>::gc_type, "__main__", py::type_id("__main__", "Fault"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Fault<T>>, 2,
+        py::ancestors<BaseException, Exception>};
 
 // L134: class IntFault(Fault[int]):
 struct IntFault : Fault<Int> {

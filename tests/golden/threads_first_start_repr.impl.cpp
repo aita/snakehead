@@ -143,7 +143,7 @@ void snk_h_top()
     ::snk::threading::snk_h_init();  SNK_GC();
 
     py::store_global(threads_first_start_repr::TABLE,
-            py::stored_global<list<Int>>(list<Int>{0} * 8));  SNK_GC();
+            py::stored_global<list<Int>>(list<Int>::filled(8, 0)));  SNK_GC();
     py::store_global(threads_first_start_repr::STOP,
             py::stored_global<list<bool>>(list<bool>{false}));
     py::store_global(threads_first_start_repr::STARTED,

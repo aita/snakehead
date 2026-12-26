@@ -2250,6 +2250,30 @@ SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return getattr_of(s, o);
 }
+// o.m where the program gives the name one type alone: the value checked to be of it
+template <class T>
+SNAKEHEAD_INLINE T attr_as(const Site& s, Any o)
+{
+    const Any v = getattr(s, o);
+    if (raised()) [[unlikely]]
+        return unfilled<T>();
+    if constexpr (std::is_same_v<T, Int>)
+        return to_int(v);
+    else if constexpr (std::is_same_v<T, double>)
+        return to_float(v);
+    else if constexpr (std::is_same_v<T, bool>)
+        return to_bool(v);
+    else if constexpr (std::is_same_v<T, bytes>)
+        return to_bytes(v);
+    else
+        return to_str(v);
+}
+template <class C>
+SNAKEHEAD_INLINE C* object_attr(const Site& s, Any o, bool optional)
+{
+    const Any v = getattr(s, o);
+    return raised() ? nullptr : to_object<C>(v, optional);
+}
 // o.m of a call o.m(...), before its arguments run: any other value than a class's has its method looked up at the call
 Any method_held_of(const Site& s, Any o);
 SNAKEHEAD_INLINE Any method_held(const Site& s, Any o)
@@ -2344,6 +2368,18 @@ inline Any getitem(Any a, Any key)
         return *p;
     return getitem_other(a, key);
 }
+// a is b. An object of a class is itself alone, so two of them are compared by their addresses here. A function, a
+// list read from a typed field, a dict of strs, a number and the empty tuple are the same as another by more than
+// that (is_same_other, which eval(Op::Is) asks too).
+bool is_same_other(const Any& a, const Any& b);
+inline bool is_same(const Any& a, const Any& b)
+{
+    const auto of_a_class = [](const Any& v) { return v.kind() == Kind::Class && (v.type()->flags & DescFlags::dyn_function) == 0; };
+    if (of_a_class(a) || of_a_class(b)) [[likely]]
+        return a.type() == b.type() && a.object() == b.object();
+    return is_same_other(a, b);
+}
+inline bool is_not_same(const Any& a, const Any& b) { return !is_same(a, b); }
 void setitem_other(Any a, Any key, Any v);
 inline void setitem(Any a, Any key, Any v)
 {
@@ -2353,9 +2389,23 @@ inline void setitem(Any a, Any key, Any v)
             return;
         }
     }
+    // any other value into a list of Anys that typed code has not lent, by an int: the list's own store of an element,
+    // which tells the collector and takes the lock of a list that another thread reaches (list.hpp, store_element)
+    else if (a.type() == &ListObject<Any>::descriptor && two_small(key, key)
+             && a.object_unchecked()->type == &ListObject<Any>::gc_type) [[likely]] {
+        if (list<Any>::of_object(static_cast<ListObject<Any>*>(a.object_unchecked())).store_element(key.int_value().value(), v)) [[likely]]
+            return;
+    }
     setitem_other(a, key, v);
 }
-Int len(Any a);
+// len(a): of a list of Anys or a tuple that no other thread reaches, its size at the place
+Int len_other(Any a);
+inline Int len(Any a)
+{
+    if ((a.type() == &ListObject<Any>::descriptor && !snakehead::detail::shared_now(a.object_unchecked())) || a.type() == &tuple_type) [[likely]]
+        return Int::of_size(static_cast<const ListObject<Any>*>(a.object_unchecked())->items.size());
+    return len_other(a);
+}
 // a, b = v: the n values of v, in a tuple or the list they are in (as_pair and item read them at once)
 Any unpacked(Any v, std::int64_t n);
 // min(a, b) and max(a, b)
@@ -2381,6 +2431,9 @@ extern const Descriptor not_implemented;
 // What stands in a function's defaults for one its def computed (Semantic.Dynamic.defaults): the function
 // reads the variable that holds it. No program can name it.
 extern const Descriptor omitted;
+// The mark of an argument left out, which a parameter with a default is asked for by `is`: at the place, not by
+// its name through eval()
+SNAKEHEAD_INLINE Any left_out() { return Any::of_type(&omitted); }
 inline Any omitted_value() { return Any::of_type(&omitted); }
 inline bool is_omitted(const Any& a) { return a.type() == &type_type && a.type_value() == &omitted; }
 // Setting an attribute of a named tuple: its field, a method of its class, or a new one

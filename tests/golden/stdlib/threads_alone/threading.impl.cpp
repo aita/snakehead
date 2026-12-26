@@ -677,7 +677,8 @@ void Lock::trace_fields(py::Tracer& t) const
 const py::GcType Lock::gc_type{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0,
         &Lock::descriptor};
 const py::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::gc_type, "threading",
-        py::type_id("threading", "Lock"), py::Kind::Class, 0, py::object_offset_of<Lock>};
+        py::type_id("threading", "Lock"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Lock>};
 
 void RLock::trace_fields(py::Tracer& t) const
 {
@@ -689,7 +690,8 @@ void RLock::trace_fields(py::Tracer& t) const
 const py::GcType RLock::gc_type{sizeof(RLock), &py::trace_object<RLock>, nullptr, false, 0,
         &RLock::descriptor};
 const py::Descriptor RLock::descriptor{"threading.RLock", nullptr, &RLock::gc_type, "threading",
-        py::type_id("threading", "RLock"), py::Kind::Class, 0, py::object_offset_of<RLock>};
+        py::type_id("threading", "RLock"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<RLock>};
 
 void Condition::trace_fields(py::Tracer& t) const
 {
@@ -701,8 +703,8 @@ void Condition::trace_fields(py::Tracer& t) const
 const py::GcType Condition::gc_type{sizeof(Condition), &py::trace_object<Condition>, nullptr, false,
         0, &Condition::descriptor};
 const py::Descriptor Condition::descriptor{"threading.Condition", nullptr, &Condition::gc_type,
-        "threading", py::type_id("threading", "Condition"), py::Kind::Class, 0,
-        py::object_offset_of<Condition>};
+        "threading", py::type_id("threading", "Condition"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Condition>};
 
 void Event::trace_fields(py::Tracer& t) const
 {
@@ -713,6 +715,7 @@ void Event::trace_fields(py::Tracer& t) const
 const py::GcType Event::gc_type{sizeof(Event), &py::trace_object<Event>, nullptr, false, 0,
         &Event::descriptor};
 const py::Descriptor Event::descriptor{"threading.Event", nullptr, &Event::gc_type, "threading",
-        py::type_id("threading", "Event"), py::Kind::Class, 0, py::object_offset_of<Event>};
+        py::type_id("threading", "Event"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Event>};
 
 }  // namespace snk::threading

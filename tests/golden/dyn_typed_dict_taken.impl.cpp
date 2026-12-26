@@ -308,20 +308,8 @@ void main()
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_keys_1{"keys"};
     static constinit const py::dyn::Site site_get_1{"get"};
-    static constinit const py::dyn::Site site_add_2{"add"};
-    static constinit const py::dyn::Site site_names_1{"names"};
-    static constinit const py::dyn::Site site_tags_1{"tags"};
-    static constinit const py::dyn::Site site_total_1{"total"};
-    static constinit const py::dyn::Site site_tags_2{"tags"};
-    Any s = py::dyn::unbound();
-    Any e = py::dyn::unbound();
-    Any same = py::dyn::unbound();
-    Any u = py::dyn::unbound();
-    Any v = py::dyn::unbound();
-    Any n = py::dyn::unbound();
-    Any walk = py::dyn::unbound();
-    dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 2}};
-            SNK_ROOTS_GROUPS((s, e, same, u, v, n, walk, d, (Int) total_1, (Int) total_2,
+            SNK_ROOTS_GROUPS(((py::stack<Names>) names_obj, (Any) s, (Any) e, (Any) same, (Any) u,
+                    (Any) v, (Any) walk, (dict<str, Int>) d, (Int) total_1, (Int) total_2,
                     (Int) total_3, (Any) tmp_1, (dict<str, Int>) tmp_2, (Int) total_4,
                     (Int) longest_1, (str) corner_1, (Int) depth_1, (Int) snk_u, (Int) snk_u_1,
                     (Any) tmp_3, (Any) tmp_4, (frozenset<Int>) tmp_5, (Int) snk_u_2, (Int) total_5,
@@ -338,8 +326,16 @@ void main()
                     (py::shadow::ErasedWide) held, (str) k, (list<Any>) comp, (str) k_2,
                     (Iterator<str>*) generator_1, (Any) held126, (Any) from129, (Any) from129_2,
                     (dict<str, Int>) list129, (set<Int>) list129_2, (Names*) gives129,
-                    (Names*) gave129, (Any) held131, (Any) held131_2, (Any) tmp_26, (Any) tmp_27,
-                    (Any) held131_5, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) held133_2));
+                    (Names*) gave129, (Names*) n, (Int) total_6, (Any) tmp_28, (Any) tmp_29,
+                    (Any) held133_2));
+    py::stack<Names> names_obj;  SNK_KEEP(names_obj);
+    Any s = py::dyn::unbound();  SNK_KEEP(s);
+    Any e = py::dyn::unbound();  SNK_KEEP(e);
+    Any same = py::dyn::unbound();  SNK_KEEP(same);
+    Any u = py::dyn::unbound();  SNK_KEEP(u);
+    Any v = py::dyn::unbound();  SNK_KEEP(v);
+    Any walk = py::dyn::unbound();  SNK_KEEP(walk);
+    dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 2}};  SNK_KEEP(d);
     // L87: print(total(d), d, total({"x": 5}), total({}), total(dict(q=3)))
     Int total_1 = dyn_typed_dict_taken::total(d);  SNK_KEEP(total_1); SNK_CHECK_GC(87);
     Int total_2 = dyn_typed_dict_taken::total(dict<str, Int>{{"x", 5}});
@@ -464,8 +460,7 @@ void main()
     dyn_typed_dict_taken::fill(tmp_16, 2);  SNK_CHECK(107);
     // L108: print(e, same is e, same, list(keys), len(e), "k1" in e, e["k0"], first)
     Any held108 = e;  SNK_KEEP(held108);
-    bool held108_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {same, e}));
-            SNK_CHECK_GC(108);
+    bool held108_2 = py::dyn::is_same(same, e);  SNK_CHECK_GC(108);
     Any held108_3 = same;  SNK_KEEP(held108_3);
     Any held108_4 = py::dyn::run(py::dyn::Op(49), "list", {keys});
             SNK_KEEP(held108_4); SNK_CHECK_GC(108);
@@ -577,45 +572,32 @@ void main()
              return py::dyn::to_set_by<set<Int>, Int>(v, "set[int]", py::dyn::Given::Keep,
             [](const Any& x) -> Int { return py::dyn::to_int(x); }); }(from129_2);
             SNK_KEEP(list129_2); SNK_CHECK_GC(129);
-    Names* gives129 = py::init_rooted(py::make<Names>(), list129, list129_2);
+    Names* gives129 = py::init_rooted(names_obj.make(), list129, list129_2);
             SNK_KEEP(gives129); SNK_CHECK_GC(129);
     Names* gave129 = gives129;  SNK_KEEP(gave129);
-    n = py::box(gave129);  SNK_KEEP(n); SNK_GC();
-    py::dyn::callmethod(site_add_2, n, {py::box(str("m")), py::box(Int(40))});  SNK_CHECK_GC(130);
+    Names* n = gave129;  SNK_KEEP(n);
+    n->add("m", 40);  SNK_CHECK(130);
     // L131: print(u, v, n.names is v, n.tags is u, n.total())
-    Any held131 = u;  SNK_KEEP(held131);
-    Any held131_2 = v;  SNK_KEEP(held131_2);
-    Any tmp_26 = py::dyn::is_exactly<Names>(n) ? py::dyn::as_a<Names>(n)->names
-            : py::dyn::getattr(site_names_1, n);  SNK_KEEP(tmp_26); SNK_CHECK(131);
-    bool held131_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_26, v}));
-            SNK_CHECK_GC(131);
-    Any tmp_27 = py::dyn::is_exactly<Names>(n) ? py::dyn::as_a<Names>(n)->tags
-            : py::dyn::getattr(site_tags_1, n);  SNK_KEEP(tmp_27); SNK_CHECK(131);
-    bool held131_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_27, u}));
-            SNK_CHECK_GC(131);
-    Any held131_5 = py::dyn::is_exactly_plainly<Names>(n)
-            ? py::box(py::dyn::as_a<Names>(n)->total()) : py::dyn::callmethod(site_total_1, n, {});
-            SNK_KEEP(held131_5); SNK_CHECK_GC(131);
-    py::print_in_turn(held131, held131_2, held131_3, held131_4, held131_5);  SNK_CHECK_GC(131);
+    bool tmp_26 = py::dyn::is_same(n->names, v);  SNK_CHECK_GC(131);
+    bool tmp_27 = py::dyn::is_same(n->tags, u);  SNK_CHECK_GC(131);
+    Int total_6 = n->total();  SNK_KEEP(total_6); SNK_CHECK(131);
+    py::print(u, v, tmp_26, tmp_27, total_6);  SNK_CHECK_GC(131);
     walk = py::dyn::iterator_of(u);  SNK_KEEP(walk); SNK_CHECK_GC(132);
     // L133: print(next(walk) in n.tags, sorted(walk)[-1])
     Any tmp_28 = py::dyn::run(py::dyn::Op(42), "", {walk});  SNK_KEEP(tmp_28); SNK_CHECK_GC(133);
-    Any tmp_29 = py::dyn::is_exactly<Names>(n) ? py::dyn::as_a<Names>(n)->tags
-            : py::dyn::getattr(site_tags_2, n);  SNK_KEEP(tmp_29); SNK_CHECK(133);
-    bool held133 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_28, tmp_29}));
+    bool held133 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_28, n->tags}));
             SNK_CHECK_GC(133);
-    Any tmp_30 = py::dyn::run(py::dyn::Op(49), "sorted", {walk});
-            SNK_KEEP(tmp_30); SNK_DROP(corner_1, d, e, first, g, generator_1, keys, n);
+    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "sorted", {walk});
+            SNK_KEEP(tmp_29); SNK_DROP(corner_1, d, e, first, g, generator_1, keys, n);
             SNK_DROP(order_1, order_2, order_strs_1, out_, s, same, comp, from129);
             SNK_DROP(from129_2, gave129, gives129, held108, held108_3, held108_4, held108_7);
-            SNK_DROP(held114, held114_2, held114_3, held126, held131, held131_2, held131_5, held93);
-            SNK_DROP(held93_2, held97, held97_2, held97_4, list129, list129_2, k_2, steps);
-            SNK_DROP(t, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
-            SNK_DROP(tmp_16, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23);
-            SNK_DROP(tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9, u, v, walk); SNK_CHECK_GC(133);
-    Any held133_2 = py::dyn::getitem(tmp_30, py::box(Int(-1)));
-            SNK_KEEP(held133_2); SNK_DROP(tmp_30); SNK_CHECK_GC(133);
+            SNK_DROP(held114, held114_2, held114_3, held126, held93, held93_2, held97, held97_2);
+            SNK_DROP(held97_4, list129, list129_2, k_2, steps, t, tmp_1, tmp_10);
+            SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_18, tmp_19);
+            SNK_DROP(tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_28, tmp_3, tmp_4);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, u, v, walk); SNK_CHECK_GC(133);
+    Any held133_2 = py::dyn::getitem(tmp_29, py::box(Int(-1)));
+            SNK_KEEP(held133_2); SNK_DROP(tmp_29); SNK_CHECK_GC(133);
     py::print_in_turn(held133, held133_2);  SNK_DROP(held133_2); SNK_CHECK_GC(133);
 }
 

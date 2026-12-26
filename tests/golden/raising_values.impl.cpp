@@ -222,16 +222,16 @@ void Stop::trace_fields(py::Tracer& t) const
 const py::GcType Stop::gc_type{sizeof(Stop), &py::trace_object<Stop>, nullptr, false, 0,
         &Stop::descriptor};
 const py::Descriptor Stop::descriptor{"Stop", &Exception::descriptor, &Stop::gc_type, "__main__",
-        py::type_id("__main__", "Stop"), py::Kind::Class, 0, py::object_offset_of<Stop>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Stop"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Stop>, 2, py::ancestors<BaseException, Exception>};
 
 void Retry::trace_fields(py::Tracer&) const {}
 
 const py::GcType Retry::gc_type{sizeof(Retry), &py::trace_object<Retry>, nullptr, false, 0,
         &Retry::descriptor};
 const py::Descriptor Retry::descriptor{"Retry", &Exception::descriptor, &Retry::gc_type, "__main__",
-        py::type_id("__main__", "Retry"), py::Kind::Class, 0, py::object_offset_of<Retry>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Retry"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Retry>, 2, py::ancestors<BaseException, Exception>};
 
 void Gate::trace_fields(py::Tracer& t) const
 {

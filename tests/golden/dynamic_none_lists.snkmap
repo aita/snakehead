@@ -75,27 +75,27 @@ l 334 337
 340 50 print(xs[0] + 1, xs)
 f 317 344 45 early
 347 51 def leaf(n): return [None] * n
-f 348 354 51 leaf
-357 62 def build(depth):
-362 63 if depth == 1:
-363 64 return [None] * 3
-365 65 arr = [None] * 4
-366 66 for i in range(4):
-370 67 arr[i] = build(depth - 1)
-375 68 return arr
-f 358 376 62 build
-379 24 print(Piles().go())
-392 31 print(Late().go())
-395 52 c = Cells(4)
-398 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
-408 54 g = Cells(2)
-410 55 print(g.cells, g.rows)
-412 56 try: g.rows["x"]
-l 413 418
-420 57 except TypeError as e: print(e)
-l 419 422
-423 58 early(2)
-426 71 tree = build(3)
-429 72 print(tree, len(tree[0]), tree[1][2] is None)
-f 380 439 1 <module>
-443 24 print(Piles().go())
+f 348 355 51 leaf
+358 62 def build(depth):
+363 63 if depth == 1:
+364 64 return [None] * 3
+366 65 arr = [None] * 4
+367 66 for i in range(4):
+371 67 arr[i] = build(depth - 1)
+376 68 return arr
+f 359 377 62 build
+380 24 print(Piles().go())
+393 31 print(Late().go())
+396 52 c = Cells(4)
+399 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
+409 54 g = Cells(2)
+411 55 print(g.cells, g.rows)
+413 56 try: g.rows["x"]
+l 414 419
+421 57 except TypeError as e: print(e)
+l 420 423
+424 58 early(2)
+427 71 tree = build(3)
+430 72 print(tree, len(tree[0]), tree[1][2] is None)
+f 381 440 1 <module>
+444 24 print(Piles().go())

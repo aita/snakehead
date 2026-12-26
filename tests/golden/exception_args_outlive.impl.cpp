@@ -228,24 +228,24 @@ void Own::trace_fields(py::Tracer& t) const
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, nullptr, false, 0,
         &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &Exception::descriptor, &Own::gc_type, "__main__",
-        py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 2, py::ancestors<BaseException, Exception>};
 
 void Sup::trace_fields(py::Tracer&) const {}
 
 const py::GcType Sup::gc_type{sizeof(Sup), &py::trace_object<Sup>, nullptr, false, 0,
         &Sup::descriptor};
 const py::Descriptor Sup::descriptor{"Sup", &Exception::descriptor, &Sup::gc_type, "__main__",
-        py::type_id("__main__", "Sup"), py::Kind::Class, 0, py::object_offset_of<Sup>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Sup"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sup>, 2, py::ancestors<BaseException, Exception>};
 
 void Bare::trace_fields(py::Tracer&) const {}
 
 const py::GcType Bare::gc_type{sizeof(Bare), &py::trace_object<Bare>, nullptr, false, 0,
         &Bare::descriptor};
 const py::Descriptor Bare::descriptor{"Bare", &Exception::descriptor, &Bare::gc_type, "__main__",
-        py::type_id("__main__", "Bare"), py::Kind::Class, 0, py::object_offset_of<Bare>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Bare"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bare>, 2, py::ancestors<BaseException, Exception>};
 
 void Sub::trace_fields(py::Tracer& t) const
 {
@@ -255,7 +255,7 @@ void Sub::trace_fields(py::Tracer& t) const
 const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Own::gc_type.finalize, false, 0,
         &Sub::descriptor};
 const py::Descriptor Sub::descriptor{"Sub", &Own::descriptor, &Sub::gc_type, "__main__",
-        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 3,
-        py::ancestors<BaseException, Exception, Own>};
+        py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sub>, 3, py::ancestors<BaseException, Exception, Own>};
 
 }  // namespace snk::exception_args_outlive

@@ -381,9 +381,11 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - In dynamic code `d == vars(x)` of a dict `d` asks the values' `__eq__` in the order of `x`'s attributes, CPython in `d`'s. Where the order in which `x` got its
   attributes is not known when compiling, `vars(x)` and `x.__dict__` raise a TypeError wherever that order could show, also as the right operand of an `==`
   that another class answers.
-- `setattr(o, name, f)` in dynamic code, with a name made as the program runs, may put a value over a method. Typed code calls that value, but
-  where it reads the method without calling it, takes the object as a Protocol, or calls it with arguments or for a result that it cannot pass
-  through the look-up, it has the class's own method. With a name that the program writes these are compile-time errors.
+- Dynamic code may put a value over a method (`o.run = f`, `setattr(o, name, f)`). Typed code calls that value; where it reads the method
+  without calling it, takes the object as a Protocol, or calls it with arguments or for a result that it cannot pass through the look-up,
+  a compile-time error says so.
+- An object of a dynamic class below a typed exception class, or of a dynamic `@dataclass(slots=True)` below a typed dataclass, takes no attribute
+  that its classes do not set: `o.run = f` raises AttributeError. One of a dynamic class below a typed class has no `__dict__` either.
 - `is` of two ints, two floats or two complex numbers of dynamic code compares their values, as PyPy's does: `x + 1 is y + 1` is True
   where the sums are equal, and CPython's answer depends on what it keeps (small ints, a constant used twice).
 - **A `sqlite3` cursor dropped in the middle of its rows** (`con.execute("select v from t").fetchone()`) holds its

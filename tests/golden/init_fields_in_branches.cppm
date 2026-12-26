@@ -410,8 +410,8 @@ template <class T> void Either<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Either<T>::gc_type{sizeof(Either<T>),
         &py::trace_object<Either<T>>, nullptr, false, 0, &Either<T>::descriptor};
 template <class T> const py::Descriptor Either<T>::descriptor{"Either", nullptr,
-        &Either<T>::gc_type, "__main__", py::type_id("__main__", "Either"), py::Kind::Class, 0,
-        py::object_offset_of<Either<T>>};
+        &Either<T>::gc_type, "__main__", py::type_id("__main__", "Either"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Either<T>>};
 
 // L132: class Pair:
 struct Pair : Object {

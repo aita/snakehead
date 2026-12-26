@@ -315,7 +315,10 @@ void Animal::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Animal, "Animal", "__main__");
+const py::GcType Animal::gc_type{sizeof(Animal), &py::trace_object<Animal>, nullptr, false, 0,
+        &Animal::descriptor};
+const py::Descriptor Animal::descriptor{"Animal", nullptr, &Animal::gc_type, "__main__",
+        py::type_id("__main__", "Animal"), py::Kind::Class, 0, py::object_offset_of<Animal>};
 
 void Dog::trace_fields(py::Tracer& t) const
 {
@@ -345,14 +348,20 @@ void Draft::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Draft, "Draft", "__main__");
+const py::GcType Draft::gc_type{sizeof(Draft), &py::trace_object<Draft>, nullptr, false, 0,
+        &Draft::descriptor};
+const py::Descriptor Draft::descriptor{"Draft", nullptr, &Draft::gc_type, "__main__",
+        py::type_id("__main__", "Draft"), py::Kind::Class, 0, py::object_offset_of<Draft>};
 
 void Odd::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Odd, "Odd", "__main__");
+const py::GcType Odd::gc_type{sizeof(Odd), &py::trace_object<Odd>, nullptr, false, 0,
+        &Odd::descriptor};
+const py::Descriptor Odd::descriptor{"Odd", nullptr, &Odd::gc_type, "__main__",
+        py::type_id("__main__", "Odd"), py::Kind::Class, 0, py::object_offset_of<Odd>};
 
 void Pen::trace_fields(py::Tracer& t) const
 {
@@ -360,7 +369,10 @@ void Pen::trace_fields(py::Tracer& t) const
     py::trace(t, this->number);
 }
 
-SNK_CLASS_TABLES(Pen, "Pen", "__main__");
+const py::GcType Pen::gc_type{sizeof(Pen), &py::trace_object<Pen>, nullptr, false, 0,
+        &Pen::descriptor};
+const py::Descriptor Pen::descriptor{"Pen", nullptr, &Pen::gc_type, "__main__",
+        py::type_id("__main__", "Pen"), py::Kind::Class, 0, py::object_offset_of<Pen>};
 
 void Kennel::trace_fields(py::Tracer& t) const
 {

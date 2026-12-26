@@ -33,10 +33,12 @@ SNK_SMALL void K::init_(Any x)
 {
     SNK_DEF("__init__", 32, void);
 
-    static constinit const py::dyn::Site site_m_1{"m"};  SNK_ROOTS(this, x);
+    static constinit const py::dyn::Site site_m_1{"m"};  SNK_ROOTS(this, x, (Any) tmp_1);
     if (!x.is_none()) {
-        static_cast<void>(py::dyn::is_exactly_plainly<N>(x) ? py::box(py::dyn::as_a<N>(x)->m())
-                : py::dyn::callmethod(site_m_1, x, {}));  SNK_CHECK_GC(34);
+        // L34: x.m()
+        Any tmp_1 = py::dyn::is_exactly_plainly<N>(x) ? py::box(py::dyn::as_a<N>(x)->m())
+                : py::dyn::callmethod(site_m_1, x, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
+        py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(34);
     }
             SNK_GC();
     this->x = py::stored<Any>(this, x);
@@ -258,13 +260,8 @@ void N::init_(Any n)
 // L22: def m(self):
 Int N::m()
 {
-    SNK_DEF("m", 22, Int);
-    SNK_ROOTS(this, (py::stack<K>) k_obj, (py::stack<K>) k_obj_1, (Any) tmp_2, (N*) x,
-            (K*) tcall_value, (const py::Descriptor*) tcall_type, (N*) tcall_arg0,
-            (K*) tcall_value_2, (const py::Descriptor*) tcall_type_2, (N*) tcall_arg0_2);
+    SNK_DEF("m", 22, Int);  SNK_ROOTS(this, (Any) tmp_2, (N*) x, (Any) tmp_3, (Any) tmp_4);
 
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
-    py::stack<K> k_obj_1;  SNK_KEEP(k_obj_1);
     // L23: if self.n == 0:
     //          return 1
     bool tmp_1 = py::dyn::eq(this->n, py::box(Int(0)));  SNK_CHECK_GC(23);
@@ -274,41 +271,18 @@ Int N::m()
     // L25: x = [N(self.n - 1)][0]
     Any tmp_2 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
     N* x = list<N*>{py::init(py::make<N>(), tmp_2)}.unchecked(0);  SNK_KEEP(x);
-    K* tcall_value;
     // L26: type(K0)(x)
     SNK_REQUIRE(py::var_is_set(dynamic_class_called::snk_h_set_K0, py::FaultKind::NameError,
             "name 'K0' is not defined"), 26);  SNK_GC();
-    const py::Descriptor* tcall_type = py::type_of(dynamic_class_called::K0);  SNK_KEEP(tcall_type);
-    N* tcall_arg0 = x;  SNK_KEEP(tcall_arg0);
-    if (tcall_type == &K::descriptor) {
-        tcall_value = py::init_rooted(k_obj.make(), py::box(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_CHECK_GC(26);
-    } else {
-        // L26: type(K0)(x)
-        SNK_RAISE(py::exception_with<TypeError>(
-                py::box(
-                str(
-                "a class derived from K that this call does not know (calling a type[K] makes the program's classes known where it is checked)"))),
-                26);
-    }
-    K* tcall_value_2;
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_class_called::K0});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
+    py::dyn::call(tmp_3, {py::box(x)});  SNK_CHECK_GC(26);
     // L27: type(K0)(x)
     SNK_REQUIRE(py::var_is_set(dynamic_class_called::snk_h_set_K0, py::FaultKind::NameError,
             "name 'K0' is not defined"), 27);  SNK_GC();
-    const py::Descriptor* tcall_type_2 = py::type_of(dynamic_class_called::K0);
-            SNK_KEEP(tcall_type_2);
-    N* tcall_arg0_2 = x;  SNK_KEEP(tcall_arg0_2);
-    if (tcall_type_2 == &K::descriptor) {
-        tcall_value_2 = py::init_rooted(k_obj_1.make(), py::box(tcall_arg0_2));
-                SNK_KEEP(tcall_value_2); SNK_CHECK_GC(27);
-    } else {
-        // L27: type(K0)(x)
-        SNK_RAISE(py::exception_with<TypeError>(
-                py::box(
-                str(
-                "a class derived from K that this call does not know (calling a type[K] makes the program's classes known where it is checked)"))),
-                27);
-    }
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_class_called::K0});
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(27);
+    py::dyn::call(tmp_4, {py::box(x)});  SNK_DROP(tmp_4, x); SNK_CHECK_GC(27);
     return 1;
 }
 
@@ -363,55 +337,47 @@ Int churn(Any n)
 void main()
 {
     SNK_DEF("main", 109, void);
-    SNK_ROOTS((py::stack<K>) k_obj, (py::stack<Bare>) bare_obj, (py::stack<Pair>) pair_obj,
-            (py::stack<Pair>) pair_obj_1, (Any) late, (K*) tcall_value,
-            (const py::Descriptor*) tcall_type, (N*) tcall_arg0, (Any) tmp_1,
-            (py::shadow::ErasedWide) held, (Any) make, (Any) made, (str) held114, (Any) held114_2,
-            (Any) tmp_2, (Failed*) tcall_value_2, (const py::Descriptor*) tcall_type_2,
-            (str) tcall_arg0_2, (Failed*) failed, (Any) print_arg1, (Any) print_arg2,
-            (Bare*) tcall_value_3, (const py::Descriptor*) tcall_type_3, (Bare*) bare,
-            (list<str>) comp, (list<str>) other, (Quiet*) tcall_value_4,
-            (const py::Descriptor*) tcall_type_4, (str) tcall_arg0_4, (Quiet*) quiet,
-            (Any) print_arg1_2, (Stored*) s, (Any) copy_1, (Any) held126, (Any) deepcopy_1,
-            (Any) held126_2, (Stored*) tcall_value_5, (const py::Descriptor*) tcall_type_5,
-            (Any) copy_2, (Any) held126_3, (Pair*) tcall_value_6,
-            (const py::Descriptor*) tcall_type_6, (list<Any>) tcall_arg0_6, (str) tcall_arg1,
-            (Pair*) pair, (Pair*) held129, (Copied*) copied_1, (Any) x, (Any) deepcopy_2);
 
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
-    static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_x_1{"x"};
+    static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_x_2{"x"};
+    static constinit const py::dyn::Site site_x_3{"x"};
     static constinit const py::dyn::Site site_args_1{"args"};
+            SNK_ROOTS((py::stack<Bare>) bare_obj, (py::stack<Pair>) pair_obj,
+                    (py::stack<Pair>) pair_obj_1, (Any) late, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (py::shadow::ErasedWide) held, (Any) make, (Any) made,
+                    (str) held114, (Any) held114_2, (Any) tmp_5, (Failed*) tcall_value,
+                    (const py::Descriptor*) tcall_type, (str) tcall_arg0, (Failed*) failed,
+                    (Any) print_arg1, (Any) print_arg2, (Bare*) tcall_value_2,
+                    (const py::Descriptor*) tcall_type_2, (Bare*) bare, (list<str>) comp,
+                    (list<str>) other, (Quiet*) tcall_value_3, (const py::Descriptor*) tcall_type_3,
+                    (str) tcall_arg0_3, (Quiet*) quiet, (Any) print_arg1_2, (Stored*) s,
+                    (Any) copy_1, (Any) held126, (Any) deepcopy_1, (Any) held126_2,
+                    (Stored*) tcall_value_4, (const py::Descriptor*) tcall_type_4, (Any) copy_2,
+                    (Any) held126_3, (Pair*) tcall_value_5, (const py::Descriptor*) tcall_type_5,
+                    (list<Any>) tcall_arg0_5, (str) tcall_arg1, (Pair*) pair, (Pair*) held129,
+                    (Copied*) copied_1, (Any) x, (Any) deepcopy_2);
     py::stack<Bare> bare_obj;  SNK_KEEP(bare_obj);
     static constinit const py::dyn::Site site_args_2{"args"};
-    static constinit const py::dyn::Site site_x_3{"x"};
     static constinit const py::dyn::Site site_x_4{"x"};
     static constinit const py::dyn::Site site_x_5{"x"};
+    static constinit const py::dyn::Site site_x_6{"x"};
     py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
     py::stack<Pair> pair_obj_1;  SNK_KEEP(pair_obj_1);
-    static constinit const py::dyn::Site site_x_6{"x"};
+    static constinit const py::dyn::Site site_x_7{"x"};
     Any late = py::dyn::unbound();  SNK_KEEP(late);
-    K* tcall_value;
     // L110: print(type(K0)([N(9)][0]).x.n)
     SNK_REQUIRE(py::var_is_set(dynamic_class_called::snk_h_set_K0, py::FaultKind::NameError,
             "name 'K0' is not defined"), 110);  SNK_GC();
-    const py::Descriptor* tcall_type = py::type_of(dynamic_class_called::K0);  SNK_KEEP(tcall_type);
-    N* tcall_arg0 = list<N*>{py::init(py::make<N>(), py::box(Int(9)))}.unchecked(0);
-            SNK_KEEP(tcall_arg0); SNK_GC();
-    if (tcall_type == &K::descriptor) {
-        tcall_value = py::init_rooted(k_obj.make(), py::box(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_CHECK_GC(110);
-    } else {
-        SNK_RAISE(py::exception_with<TypeError>(
-                py::box(
-                str(
-                "a class derived from K that this call does not know (calling a type[K] makes the program's classes known where it is checked)"))),
-                110);
-    }
-    Any tmp_1 = py::dyn::is_exactly<N>(tcall_value->x) ? py::dyn::as_a<N>(tcall_value->x)->n
-            : py::dyn::getattr(site_n_1, tcall_value->x);  SNK_KEEP(tmp_1); SNK_CHECK(110);
-    py::print(tmp_1);  SNK_CHECK_GC(110);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_class_called::K0});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(110);
+    Any tmp_2 = py::dyn::call(tmp_1,
+            {py::box(list<N*>{py::init(py::make<N>(), py::box(Int(9)))}.unchecked(0))});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(110);
+    Any tmp_3 = py::dyn::getattr(site_x_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(110);
+    Any tmp_4 = py::dyn::is_exactly<N>(tmp_3) ? py::dyn::as_a<N>(tmp_3)->n
+            : py::dyn::getattr(site_n_1, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(110);
+    py::print(tmp_4);  SNK_CHECK_GC(110);
     {
         auto&& held = list<Any>{py::box(&Late::descriptor), py::box(&Below::descriptor),
                 py::box(&Copied::descriptor), py::box(&First::descriptor),
@@ -422,7 +388,7 @@ void main()
             // L114: print(type(made).__name__, made.x)
             str held114 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {made}));
                     SNK_KEEP(held114); SNK_CHECK(114);
-            Any held114_2 = py::dyn::getattr(site_x_1, made);
+            Any held114_2 = py::dyn::getattr(site_x_2, made);
                     SNK_KEEP(held114_2); SNK_DROP(made); SNK_CHECK(114);
             py::print_in_turn(held114, held114_2);  SNK_DROP(held114, held114_2); SNK_CHECK(114);
         }
@@ -432,16 +398,16 @@ void main()
             py::box(Int(3)), py::box(list<Any>{py::box(Int(4))})});
             SNK_KEEP(late); SNK_CHECK_GC(115);
     // L116: print(late.x)
-    Any tmp_2 = py::dyn::getattr(site_x_2, late);  SNK_KEEP(tmp_2); SNK_CHECK(116);
-    py::print(tmp_2);  SNK_CHECK_GC(116);
-    Failed* tcall_value_2;
+    Any tmp_5 = py::dyn::getattr(site_x_3, late);  SNK_KEEP(tmp_5); SNK_CHECK(116);
+    py::print(tmp_5);  SNK_CHECK_GC(116);
+    Failed* tcall_value;
     // L117: failed = [Failed][0]("no")
-    const py::Descriptor* tcall_type_2 =
-            list<const py::Descriptor*>{&Failed::descriptor}.unchecked(0);  SNK_KEEP(tcall_type_2);
-    str tcall_arg0_2 = "no";  SNK_KEEP(tcall_arg0_2);
-    if (tcall_type_2 == &Failed::descriptor) {
-        tcall_value_2 = py::init_rooted(py::make<Failed>(), py::box(tcall_arg0_2));
-                SNK_KEEP(tcall_value_2); SNK_CHECK_GC(117);
+    const py::Descriptor* tcall_type =
+            list<const py::Descriptor*>{&Failed::descriptor}.unchecked(0);  SNK_KEEP(tcall_type);
+    str tcall_arg0 = "no";  SNK_KEEP(tcall_arg0);
+    if (tcall_type == &Failed::descriptor) {
+        tcall_value = py::init_rooted(py::make<Failed>(), py::box(tcall_arg0));
+                SNK_KEEP(tcall_value); SNK_CHECK_GC(117);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -449,21 +415,21 @@ void main()
                 "a class derived from Failed that this call does not know (calling a type[Failed] makes the program's classes known where it is checked)"))),
                 117);
     }
-    Failed* failed = tcall_value_2;  SNK_KEEP(failed);
+    Failed* failed = tcall_value;  SNK_KEEP(failed);
     // L118: print(failed, failed.what, failed.args)
     Any print_arg1 = failed->what;  SNK_KEEP(print_arg1);
     Any print_arg2 = py::dyn::getattr(site_args_1, py::box(failed));
             SNK_KEEP(print_arg2); SNK_CHECK_GC(118);
     py::print_in_turn(py::own_text_of_exception(failed), print_arg1, print_arg2);
             SNK_CHECK_GC(118);
-    Bare* tcall_value_3;
+    Bare* tcall_value_2;
     // L119: bare = [Bare][0](30)
-    const py::Descriptor* tcall_type_3 =
-            list<const py::Descriptor*>{&Bare::descriptor}.unchecked(0);  SNK_KEEP(tcall_type_3);
-    std::int64_t tcall_arg0_3 = 30;
-    if (tcall_type_3 == &Bare::descriptor) {
-        tcall_value_3 = py::init_rooted(bare_obj.make(), py::box(Int(tcall_arg0_3)));
-                SNK_KEEP(tcall_value_3); SNK_CHECK_GC(119);
+    const py::Descriptor* tcall_type_2 =
+            list<const py::Descriptor*>{&Bare::descriptor}.unchecked(0);  SNK_KEEP(tcall_type_2);
+    std::int64_t tcall_arg0_2 = 30;
+    if (tcall_type_2 == &Bare::descriptor) {
+        tcall_value_2 = py::init_rooted(bare_obj.make(), py::box(Int(tcall_arg0_2)));
+                SNK_KEEP(tcall_value_2); SNK_CHECK_GC(119);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -471,21 +437,21 @@ void main()
                 "a class derived from Bare that this call does not know (calling a type[Bare] makes the program's classes known where it is checked)"))),
                 119);
     }
-    Bare* bare = tcall_value_3;  SNK_KEEP(bare);
+    Bare* bare = tcall_value_2;  SNK_KEEP(bare);
     list<str> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 200; i++) {  SNK_GC();
         comp.append(py::to_str(Int(i)));
     }
     list<str> other = comp;  SNK_KEEP(other);
     py::print(py::type_attr_name(py::type_of(bare)), py::len(other), true);  SNK_CHECK_GC(121);
-    Quiet* tcall_value_4;
+    Quiet* tcall_value_3;
     // L122: quiet = [Quiet][0]("no")
-    const py::Descriptor* tcall_type_4 =
-            list<const py::Descriptor*>{&Quiet::descriptor}.unchecked(0);  SNK_KEEP(tcall_type_4);
-    str tcall_arg0_4 = "no";  SNK_KEEP(tcall_arg0_4);
-    if (tcall_type_4 == &Quiet::descriptor) {
-        tcall_value_4 = py::init_rooted(py::make<Quiet>(), py::box(tcall_arg0_4));
-                SNK_KEEP(tcall_value_4); SNK_CHECK_GC(122);
+    const py::Descriptor* tcall_type_3 =
+            list<const py::Descriptor*>{&Quiet::descriptor}.unchecked(0);  SNK_KEEP(tcall_type_3);
+    str tcall_arg0_3 = "no";  SNK_KEEP(tcall_arg0_3);
+    if (tcall_type_3 == &Quiet::descriptor) {
+        tcall_value_3 = py::init_rooted(py::make<Quiet>(), py::box(tcall_arg0_3));
+                SNK_KEEP(tcall_value_3); SNK_CHECK_GC(122);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -493,7 +459,7 @@ void main()
                 "a class derived from Quiet that this call does not know (calling a type[Quiet] makes the program's classes known where it is checked)"))),
                 122);
     }
-    Quiet* quiet = tcall_value_4;  SNK_KEEP(quiet);
+    Quiet* quiet = tcall_value_3;  SNK_KEEP(quiet);
     dynamic_class_called::churn(py::box(Int(20)));  SNK_CHECK_GC(123);
     // L124: print(quiet, quiet.args)
     Any print_arg1_2 = py::dyn::getattr(site_args_2, py::box(quiet));
@@ -503,17 +469,17 @@ void main()
             SNK_KEEP(s); SNK_CHECK_GC(125);
     // L126: print(copy.copy(s).x, copy.deepcopy(s).x, copy.copy([Stored][0](1)).x)
     Any copy_1 = ::snk::copy::copy(py::box(s));  SNK_KEEP(copy_1); SNK_CHECK_GC(126);
-    Any held126 = py::dyn::getattr(site_x_3, copy_1);  SNK_KEEP(held126); SNK_CHECK(126);
+    Any held126 = py::dyn::getattr(site_x_4, copy_1);  SNK_KEEP(held126); SNK_CHECK(126);
     Any deepcopy_1 = ::snk::copy::deepcopy(py::box(s), Any());
             SNK_KEEP(deepcopy_1); SNK_CHECK_GC(126);
-    Any held126_2 = py::dyn::getattr(site_x_4, deepcopy_1);  SNK_KEEP(held126_2); SNK_CHECK(126);
-    Stored* tcall_value_5;
-    const py::Descriptor* tcall_type_5 =
-            list<const py::Descriptor*>{&Stored::descriptor}.unchecked(0);  SNK_KEEP(tcall_type_5);
-    std::int64_t tcall_arg0_5 = 1;
-    if (tcall_type_5 == &Stored::descriptor) {
-        tcall_value_5 = py::init_rooted(py::make<Stored>(), py::box(Int(tcall_arg0_5)));
-                SNK_KEEP(tcall_value_5); SNK_CHECK_GC(126);
+    Any held126_2 = py::dyn::getattr(site_x_5, deepcopy_1);  SNK_KEEP(held126_2); SNK_CHECK(126);
+    Stored* tcall_value_4;
+    const py::Descriptor* tcall_type_4 =
+            list<const py::Descriptor*>{&Stored::descriptor}.unchecked(0);  SNK_KEEP(tcall_type_4);
+    std::int64_t tcall_arg0_4 = 1;
+    if (tcall_type_4 == &Stored::descriptor) {
+        tcall_value_4 = py::init_rooted(py::make<Stored>(), py::box(Int(tcall_arg0_4)));
+                SNK_KEEP(tcall_value_4); SNK_CHECK_GC(126);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -521,18 +487,18 @@ void main()
                 "a class derived from Stored that this call does not know (calling a type[Stored] makes the program's classes known where it is checked)"))),
                 126);
     }
-    Any copy_2 = ::snk::copy::copy(py::box(tcall_value_5));  SNK_KEEP(copy_2); SNK_CHECK_GC(126);
-    Any held126_3 = py::dyn::getattr(site_x_5, copy_2);  SNK_KEEP(held126_3); SNK_CHECK(126);
+    Any copy_2 = ::snk::copy::copy(py::box(tcall_value_4));  SNK_KEEP(copy_2); SNK_CHECK_GC(126);
+    Any held126_3 = py::dyn::getattr(site_x_6, copy_2);  SNK_KEEP(held126_3); SNK_CHECK(126);
     py::print_in_turn(held126, held126_2, held126_3);  SNK_CHECK_GC(126);
-    Pair* tcall_value_6;
+    Pair* tcall_value_5;
     // L127: pair = [Pair][0]([1], str(2))
-    const py::Descriptor* tcall_type_6 =
-            list<const py::Descriptor*>{&Pair::descriptor}.unchecked(0);  SNK_KEEP(tcall_type_6);
-    list<Any> tcall_arg0_6{py::box(Int(1))};  SNK_KEEP(tcall_arg0_6); SNK_GC();
+    const py::Descriptor* tcall_type_5 =
+            list<const py::Descriptor*>{&Pair::descriptor}.unchecked(0);  SNK_KEEP(tcall_type_5);
+    list<Any> tcall_arg0_5{py::box(Int(1))};  SNK_KEEP(tcall_arg0_5); SNK_GC();
     str tcall_arg1 = py::to_str(Int(2));  SNK_KEEP(tcall_arg1); SNK_GC();
-    if (tcall_type_6 == &Pair::descriptor) {
-        tcall_value_6 = py::init_rooted(pair_obj.make(), py::box(tcall_arg0_6),
-                py::box(tcall_arg1));  SNK_KEEP(tcall_value_6); SNK_GC();
+    if (tcall_type_5 == &Pair::descriptor) {
+        tcall_value_5 = py::init_rooted(pair_obj.make(), py::box(tcall_arg0_5),
+                py::box(tcall_arg1));  SNK_KEEP(tcall_value_5); SNK_GC();
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -542,11 +508,10 @@ void main()
     }
             SNK_DROP(bare, copy_1, copy_2, deepcopy_1, failed, late, other, quiet);
             SNK_DROP(s, comp, held126, held126_2, held126_3, print_arg1, print_arg1_2, print_arg2);
-            SNK_DROP(tcall_arg0, tcall_arg0_2, tcall_arg0_4, tcall_arg0_6, tcall_arg1, tcall_type);
-            SNK_DROP(tcall_type_2, tcall_type_3, tcall_type_4, tcall_type_5, tcall_type_6);
-            SNK_DROP(tcall_value, tcall_value_2, tcall_value_3, tcall_value_4, tcall_value_5);
-            SNK_DROP(tmp_1, tmp_2);
-    Pair* pair = tcall_value_6;  SNK_KEEP(pair); SNK_DROP(tcall_value_6);
+            SNK_DROP(tcall_arg0, tcall_arg0_3, tcall_arg0_5, tcall_arg1, tcall_type, tcall_type_2);
+            SNK_DROP(tcall_type_3, tcall_type_4, tcall_type_5, tcall_value, tcall_value_2);
+            SNK_DROP(tcall_value_3, tcall_value_4, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+    Pair* pair = tcall_value_5;  SNK_KEEP(pair); SNK_DROP(tcall_value_5);
     dynamic_class_called::churn(py::box(Int(20)));  SNK_CHECK_GC(128);
     // L129: print(pair, pair._replace(b=[3]))
     Pair* held129 = py::init_rooted(pair_obj_1.make(), pair->a,
@@ -558,8 +523,8 @@ void main()
     Any x = py::box(copied_1);  SNK_KEEP(x); SNK_DROP(copied_1); SNK_GC();
     Any deepcopy_2 = ::snk::copy::deepcopy(x, Any());
             SNK_KEEP(deepcopy_2); SNK_DROP(x); SNK_CHECK_GC(130);
-    Any tmp_3 = py::dyn::getattr(site_x_6, deepcopy_2);  SNK_DROP(deepcopy_2); SNK_CHECK(130);
-    py::print(tmp_3);  SNK_CHECK_GC(130);
+    Any tmp_6 = py::dyn::getattr(site_x_7, deepcopy_2);  SNK_DROP(deepcopy_2); SNK_CHECK(130);
+    py::print(tmp_6);  SNK_CHECK_GC(130);
 }
 
 // dynamic_class_called.py's top, which the initialisation runs.
@@ -570,6 +535,7 @@ void snk_h_top()
     ::snk::copy::snk_h_init();  SNK_GC();
     dynamic_class_called::snk_u_Zudyncls_PairZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_called::K0 = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_class_called::snk_u_Zudyncls_PairZd_Zufields =
             py::stored_global<Any>(py::box(
@@ -577,7 +543,7 @@ void snk_h_top()
 
     // L106: K0 = K(None)
     K* k_1 = py::init_rooted(py::make<K>(), Any());  SNK_KEEP(k_1); SNK_CHECK_GC(106);
-    dynamic_class_called::K0 = py::stored_global<K*>(k_1);  SNK_DROP(k_1); SNK_CHECK(106);
+    dynamic_class_called::K0 = py::stored_global<Any>(py::box(k_1));  SNK_DROP(k_1); SNK_GC();
 
     dynamic_class_called::snk_h_set_K0 = true;
 
@@ -647,8 +613,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Late::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Late::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<Late>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<Late>};
 
 void Failed::trace_fields(py::Tracer& t) const
 {
@@ -659,7 +625,7 @@ void Failed::trace_fields(py::Tracer& t) const
 const py::GcType Failed::gc_type{sizeof(Failed), &py::trace_object<Failed>, nullptr, false, 0,
         &Failed::descriptor};
 const py::Descriptor Failed::descriptor{"Failed", &Exception::descriptor, &Failed::gc_type,
-        "__main__", py::type_id("__main__", "Failed"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Failed"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Failed>, 2, py::ancestors<BaseException, Exception>};
 
 void Pair::trace_fields(py::Tracer& t) const
@@ -708,8 +674,8 @@ void Quiet::trace_fields(py::Tracer& t) const
 const py::GcType Quiet::gc_type{sizeof(Quiet), &py::trace_object<Quiet>, nullptr, false, 0,
         &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", &Exception::descriptor, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>, 2, py::ancestors<BaseException, Exception>};
 
 void Stored::trace_fields(py::Tracer& t) const
 {

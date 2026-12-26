@@ -115,7 +115,9 @@ Else the first of these that adds any (`Anys.widen`):
 1. the names the statement gives a value; before them, where the error is deeper in the statement, what the expression at its place reads;
 2. what the statement reads;
 3. the results of the functions it names; then the displays in it, each made as dynamic code's object (a tuple whose
-   identity shows is one object from the display on); then the parameters of those functions;
+   identity shows is one object from the display on); then those inside others and the calls of `set()`, `dict()` and
+   `frozenset()`, for an error about an expression with no name in it (`{"a": 1}[s]`, `set() == set()`); then the
+   parameters of those functions;
 4. every name without a hint in the function;
 5. in the functions around it: those it names, that name it or are of its class, then those around them;
 6. in the program.
@@ -125,7 +127,7 @@ tell. A program that asks neither (`Types.note_identity`) lets a tuple of plain 
 such question is met after that, the program is loaded again with every tuple held as one object.
 
 The last step is the old mode, so whatever compiled still does, and the runs end: each adds at least one of
-finitely many names. Of 428 programs of the tests that compile with their hints taken out, it is reached by 4. A name that only a
+finitely many names. Of 444 programs of the tests without hints, it is reached by 14 (`tests/types_lost.py`). A name that only a
 def, a class or an import binds, a comprehension's variable and an attribute that no code assigns are never added.
 
 A function that is called with several types has its hints in several forms (`Infer.forms_of`: a type parameter, then one with
@@ -208,6 +210,40 @@ becomes a new object each time (`is` tells), so a name that would is an `Any` to
 parameters where an operator may call it (`__add__` with anything). A name an except clause unbinds, or a closure may read
 before it is assigned, is an `Any` from the start: only an `Any` can be held unbound.
 
+### Functions kept in one place
+
+`self.fn = f`, a parameter or a list that is given several functions without hints: they are a group (`Implicit.grouped`), of one type.
+
+- A call of the value may be of any of them, so each function of the group gets the types of the arguments, as if it were called
+  by its name, and the call gives the join of their results.
+- The groups are found in the inference runs and kept from one to the next. A function that comes to its group after a call of it is
+  checked with that call's types once every module has been.
+- Functions that have no one type (another number of parameters, results that do not join) end as before: the checker finds the
+  error, and its names are Anys.
+
+### An attribute that one class has
+
+`o.pending` of an Any `o` gives an Any, which spreads to all that it is stored in. Where the whole program shows what the name can be, it has a type:
+
+- **Whose name it is** (`Whose`, `Check.whose`): every class that defines it, in its body or by `self.pending = v`, has one type for it, one that an Any
+  holds as it is (a number, a str, an object, or None beside one). Not a name that an object of a built-in type answers to (`Whose.built_in`), nor
+  any name of a program that has `setattr` with a computed name, `vars()` or `__dict__`, or that is typed at the prompt.
+- **Of an object of a class that lacks it** (`d.count` of a `d` that is any of four data classes below `Record`): so too, asked of the classes below that
+  one alone. A built-in type's names count for nothing there.
+- **A read** is the same look-up as it runs, so an object without the name says AttributeError. Its value is checked to be of the type. The C++
+  asks for the few classes first (`Known_classes.read_as`), reads the field itself, and else goes by `attr_as` or `object_attr`.
+- **What a read proves** (`Check.prove`): once `d.control` has been read of a local `d` of a class above, `d` is an object of the class that defines
+  the name, for the rest of the function or until it is bound again, as after `isinstance`. Only where no store of the program may give the
+  name to an object of another class (`Whose.given`, asked when the whole program has been checked: a proof that is none is taken back and the program
+  loaded again), and only of a read that is done whatever the values are.
+- **A store** (`o.pending = v`) settles the field's type as one to an object of the class does. An object of another class may be given
+  the name too: `v` is of the type, or the fields of the name are Anys (`Anys.Set`), and then the reads are.
+- **A call** (`o.step(p)`) where one method, with those that override it, has the name: its parameters take what the call gives, and
+  the call gives its result.
+
+`tests/whose_random_test.py` compares random classes, holders and functions with CPython, and `tests/class_proof_random_test.py` programs that
+give a name to an object of another class wherever a proof may be thought of it.
+
 ## 4. Containers
 
 A `list[int]` and a `list[Any]` have different layouts, on both back ends, and one becomes the other
@@ -268,7 +304,7 @@ Any n = py::dyn::is_a<Task>(t) ? py::dyn::as_a<Task>(t)->link : py::dyn::getattr
   (section 3) holds its class in memory, which hides both.
 - **A family, not a class**: `is_a` is asked of a class with others below it, which share the field, or whose methods are one virtual function. A class
   below that has the name for another thing (a class attribute, a property, a field) takes the family out.
-- **What the runtime would find** (`make_answer`), and nothing else: a method without decorators whose parameters are all `Any`s, called with as many arguments by position; no
+- **What the runtime would find** (`make_answer`), and nothing else: a method without decorators (or with `@abstractmethod` alone, which changes nothing of the call: a class below has the one that runs; DeltaBlue 1,103M instructions a round to 1,020M) whose parameters are all `Any`s, called with as many arguments by position; no
   special name; `plainly`: the object has no attribute of its own set later, which would hide the method. A field is there from the start (not
   one that may be unset) and of any type; a store is into one that is an `Any`, of a class that is not frozen.
 - **Not** in a program with threads, whose reads of fields are atomic, nor of a class that the module does not import. The VM has no such test.
@@ -437,7 +473,24 @@ them"), its operands and result in registers:
 - a method or a function value called by position with every argument given gets them as they are, with nothing bound or copied;
 - a collection may run below a call made by compiled code. It could not before, so a program whose main loop ran in a method called on an `Any` freed nothing;
 - the safe point is inside these functions, not after each call of them;
-- a `range()` loop with a body that is not small is written once.
+- a `range()` loop with a body that is not small is written once;
+- `a is b` and `a is not b` are `dyn::is_same(a, b)` and `dyn::is_not_same(a, b)`: an object of a class is itself alone, so two of
+  them are compared by their addresses at the place; a function, a list read from a typed field, a dict of strs, a number and the empty
+  tuple go one call deep (`is_same_other`). It was the general operation by its number, with a boxed bool for its result: a fifth of
+  DeltaBlue's instructions, whose containers ask `it is obj` of each item (one iteration 1,423M to 1,079M; Havlak 6,729M to 6,436M;
+  Storage, which has none, 3,445M to 3,432M);
+- an item of a list of `Any`s is given any value at the place, by the list's own store of an element (`list<Any>::store_element`), which
+  tells the collector and takes the lock of a list that another thread reaches. Only an int or a float was stored at the place before, and an
+  object went three calls deep: Storage, which builds a tree of lists, 3,432M to 3,047M a round, Havlak 6,436M to 6,085M with the next
+  point; DeltaBlue the same to 2% either way, by the build. Not a list that typed code has lent, nor an index outside the list, which go
+  the way they went;
+- `len()` of a list of `Any`s or of a tuple is read at the place;
+- `a == b` and `a != b` of two objects whose classes have no `__eq__` are `is`, with no look for the method. The class's descriptor says so
+  (`DescFlags::identity_eq`): neither the class nor one above it has an `__eq__` or an `__ne__`, written or made by `@dataclass`. None
+  comes later: a store into a class (`C.__eq__ = f`, a `setattr` of a class) does not run in the compiled program, and the day it does it
+  must take the mark off the class and those below it. The mark is read from the classes alone, so the HIR read back gives the same. Both operands must have
+  the mark: an object of a class with an `__eq__` is asked, from either side. Havlak 6,036M instructions a round to 5,633M. In the C++ the
+  usual class's `SNK_CLASS_TABLES` has the mark, a class below another shows it in its descriptor, and one with an `__eq__` is written out.
 
 The size of the objects had another cause than the code: a shadow frame kept its slots in a `std::tuple`, each of whose
 bases names the rest of the list, and debug information spells those names out (for a program of 3,400 lines, 120 MB of

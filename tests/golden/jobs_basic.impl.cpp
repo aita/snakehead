@@ -326,7 +326,10 @@ void Tally::trace_fields(py::Tracer& t) const
     py::trace(t, this->parts);
 }
 
-SNK_CLASS_TABLES(Tally, "Tally", "__main__");
+const py::GcType Tally::gc_type{sizeof(Tally), &py::trace_object<Tally>, nullptr, false, 0,
+        &Tally::descriptor};
+const py::Descriptor Tally::descriptor{"Tally", nullptr, &Tally::gc_type, "__main__",
+        py::type_id("__main__", "Tally"), py::Kind::Class, 0, py::object_offset_of<Tally>};
 
 void Overflow::trace_fields(py::Tracer& t) const
 {
@@ -336,7 +339,8 @@ void Overflow::trace_fields(py::Tracer& t) const
 const py::GcType Overflow::gc_type{sizeof(Overflow), &py::trace_object<Overflow>, nullptr, false, 0,
         &Overflow::descriptor};
 const py::Descriptor Overflow::descriptor{"Overflow", &Exception::descriptor, &Overflow::gc_type,
-        "__main__", py::type_id("__main__", "Overflow"), py::Kind::Class, 0,
-        py::object_offset_of<Overflow>, 2, py::ancestors<BaseException, Exception>};
+        "__main__", py::type_id("__main__", "Overflow"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Overflow>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::jobs_basic

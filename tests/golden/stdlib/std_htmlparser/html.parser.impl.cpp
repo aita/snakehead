@@ -1067,7 +1067,7 @@ void HTMLParser::trace_fields(py::Tracer& t) const
 const py::GcType HTMLParser::gc_type{sizeof(HTMLParser), &py::trace_object<HTMLParser>, nullptr,
         false, 0, &HTMLParser::descriptor};
 const py::Descriptor HTMLParser::descriptor{"html.parser.HTMLParser", nullptr, &HTMLParser::gc_type,
-        "html.parser", py::type_id("html.parser", "HTMLParser"), py::Kind::Class, 0,
-        py::object_offset_of<HTMLParser>};
+        "html.parser", py::type_id("html.parser", "HTMLParser"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<HTMLParser>};
 
 }  // namespace snk::html::parser

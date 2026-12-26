@@ -807,7 +807,8 @@ Any lambda_closure_23::operator()(Any z)
     static constinit const py::dyn::Site site_o_3{"o"};
     static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) shorter_value, (Any) put_1, (Any) tmp_2,
-                    (Any) snk_u, (Any) tmp_3, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
+                    (str) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9);
     // L129: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k"))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
@@ -818,19 +819,21 @@ Any lambda_closure_23::operator()(Any z)
     Any put_1 = dyn_typed_none::put(tmp_1, k, shorter_value);  SNK_KEEP(put_1); SNK_CHECK(129);
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
             : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(129);
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(129);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
     Any snk_u = py::box(str("k"));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_3 = py::dyn::is_exactly<Zoo>(z)
+    Any tmp_5 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_3); SNK_CHECK_GC(129);
-    bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_3}));
-            SNK_DROP(shorter_value, snk_u, tmp_1, tmp_3); SNK_CHECK_GC(129);
-    Any tmp_5 = py::box(tmp_4);  SNK_KEEP(tmp_5); SNK_GC();
-    Any tmp_6 = py::dyn::is_exactly<Zoo>(z)
+            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_5); SNK_CHECK_GC(129);
+    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_5}));
+            SNK_DROP(shorter_value, snk_u, tmp_1, tmp_2, tmp_3, tmp_5); SNK_CHECK_GC(129);
+    Any tmp_7 = py::box(tmp_6);  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_3, z);  SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(129);
-    Any tmp_7 = py::dyn::callmethod(site_get_1, tmp_6, {py::box(str("k"))});
-            SNK_KEEP(tmp_7); SNK_DROP(k, tmp_6); SNK_CHECK_GC(129);
-    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_2, tmp_5, tmp_7});
+            : py::dyn::getattr(site_o_3, z);  SNK_KEEP(tmp_8); SNK_DROP(z); SNK_CHECK_GC(129);
+    Any tmp_9 = py::dyn::callmethod(site_get_1, tmp_8, {py::box(str("k"))});
+            SNK_KEEP(tmp_9); SNK_DROP(k, tmp_8); SNK_CHECK_GC(129);
+    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_4, tmp_7, tmp_9});
 }
 
 Any lambda_closure_24::operator()(Any z)
@@ -844,8 +847,8 @@ Any lambda_closure_24::operator()(Any z)
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_o_3{"o"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Int) tmp_8);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11, (Any) tmp_13);
     // L130: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
@@ -853,24 +856,27 @@ Any lambda_closure_24::operator()(Any z)
     Any put_1 = dyn_typed_none::put(tmp_1, py::box(str("k")),
             py::box(py::init(py::make<Animal>(), "x")));
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(130);
-    Any tmp_2 = py::dyn::is_exactly<Animal>(put_1) ? py::box(py::dyn::as_a<Animal>(put_1)->n)
-            : py::dyn::getattr(site_n_1, put_1);
-            SNK_KEEP(tmp_2); SNK_DROP(put_1); SNK_CHECK_GC(130);
-    Any tmp_3 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
-            : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(130);
-    Any tmp_4 = py::dyn::is_exactly<Zoo>(z)
-            ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_4); SNK_CHECK_GC(130);
-    Any tmp_5 = py::dyn::callmethod(site_pop_1, tmp_4, {py::box(str("k"))});
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(130);
-    Any tmp_6 = py::dyn::is_exactly<Animal>(tmp_5) ? py::box(py::dyn::as_a<Animal>(tmp_5)->n)
-            : py::dyn::getattr(site_n_2, tmp_5);
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(130);
+    str tmp_2 = py::dyn::is_exactly<Animal>(put_1) ? py::dyn::as_a<Animal>(put_1)->n
+            : py::dyn::attr_as<str>(site_n_1, put_1);  SNK_DROP(put_1); SNK_CHECK(130);
+    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
+            : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(130);
+    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(130);
+    Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
     Any tmp_7 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_3, z);  SNK_KEEP(tmp_7); SNK_DROP(z); SNK_CHECK_GC(130);
-    Int tmp_8 = py::dyn::len(tmp_7);  SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(130);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, tmp_6, py::box(tmp_8)});
+            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_7); SNK_CHECK_GC(130);
+    Any tmp_8 = py::dyn::callmethod(site_pop_1, tmp_7, {py::box(str("k"))});
+            SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(130);
+    str tmp_9 = py::dyn::is_exactly<Animal>(tmp_8) ? py::dyn::as_a<Animal>(tmp_8)->n
+            : py::dyn::attr_as<str>(site_n_2, tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(130);
+    Any tmp_10 = py::box(tmp_9);  SNK_KEEP(tmp_10); SNK_GC();
+    Any tmp_11 = py::dyn::is_exactly<Zoo>(z)
+            ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
+            : py::dyn::getattr(site_o_3, z);  SNK_KEEP(tmp_11); SNK_DROP(z); SNK_CHECK_GC(130);
+    Int tmp_12 = py::dyn::len(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(130);
+    Any tmp_13 = py::box(tmp_12);  SNK_KEEP(tmp_13); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_3, tmp_6, tmp_10, tmp_13});
 }
 
 Any lambda_closure_25::operator()(Any z)
@@ -897,7 +903,7 @@ Any lambda_closure_26::operator()(Any z)
     static constinit const py::dyn::Site site_ro_1{"ro"};
     static constinit const py::dyn::Site site_o_2{"o"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7);
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9);
     // L132: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
@@ -910,12 +916,14 @@ Any lambda_closure_26::operator()(Any z)
             SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(132);
     Any tmp_5 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
             : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(132);
-    Any tmp_6 = py::dyn::is_exactly<Zoo>(z)
+    str tmp_6 = py::dyn::to_str(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(132);
+    Any tmp_7 = py::box(tmp_6);  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(132);
-    Any tmp_7 = py::dyn::getitem(tmp_6, py::box(str("n")));
-            SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(132);
-    return py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_5, tmp_7});
+            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_8); SNK_DROP(z); SNK_CHECK_GC(132);
+    Any tmp_9 = py::dyn::getitem(tmp_8, py::box(str("n")));
+            SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(132);
+    return py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_7, tmp_9});
 }
 
 Any lambda_closure_27::operator()(Any z)
@@ -954,7 +962,8 @@ Any lambda_closure_28::operator()(Any z)
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_rt_1{"rt"};
     static constinit const py::dyn::Site site_t_2{"t"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6);
     // L134: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, std::pair<py::dyn::Maybe<Animal*>, Int>>>(
@@ -965,13 +974,15 @@ Any lambda_closure_28::operator()(Any z)
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(134);
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rt())
             : py::dyn::callmethod(site_rt_1, z, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(134);
-    Any tmp_3 = py::dyn::is_exactly<Zoo>(z)
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(134);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, std::pair<py::dyn::Maybe<Animal*>, Int>>>(
             py::dyn::as_a<Zoo>(z)->t) : py::dyn::getattr(site_t_2, z);
-            SNK_KEEP(tmp_3); SNK_DROP(z); SNK_CHECK_GC(134);
-    Any tmp_4 = py::dyn::getitem(tmp_3, py::box(str("k")));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(134);
-    return py::box(std::tuple<Any, Any, Any>{put_1, tmp_2, tmp_4});
+            SNK_KEEP(tmp_5); SNK_DROP(z); SNK_CHECK_GC(134);
+    Any tmp_6 = py::dyn::getitem(tmp_5, py::box(str("k")));
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(134);
+    return py::box(std::tuple<Any, Any, Any>{put_1, tmp_4, tmp_6});
 }
 
 Any lambda_closure_29::operator()(Any z)
@@ -980,7 +991,7 @@ Any lambda_closure_29::operator()(Any z)
 
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_rt_1{"rt"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (str) tmp_4);
     // L135: (put(z.t, "k", (Animal("t"), 2))[1], z.rt())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, std::pair<py::dyn::Maybe<Animal*>, Int>>>(
@@ -994,7 +1005,8 @@ Any lambda_closure_29::operator()(Any z)
     Any tmp_3 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rt())
             : py::dyn::callmethod(site_rt_1, z, {});
             SNK_KEEP(tmp_3); SNK_DROP(z); SNK_CHECK_GC(135);
-    return py::box(std::pair<Any, Any>{tmp_2, tmp_3});
+    str tmp_4 = py::dyn::to_str(tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(135);
+    return py::box(std::pair<Any, Any>{tmp_2, py::box(tmp_4)});
 }
 
 Any lambda_closure_30::operator()(Any z)
@@ -1006,8 +1018,9 @@ Any lambda_closure_30::operator()(Any z)
     static constinit const py::dyn::Site site_roo_1{"roo"};
     static constinit const py::dyn::Site site_oo_2{"oo"};
     static constinit const py::dyn::Site site_roo_2{"roo"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) put_1, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) k, (Any) tmp_6, (Any) put_2, (Any) tmp_7);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) put_1, (str) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) k, (Any) tmp_9,
+                    (Any) put_2, (Any) tmp_10, (Any) tmp_12);
     // L136: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, dict<str, py::dyn::Maybe<Animal*>>>>(
@@ -1016,23 +1029,28 @@ Any lambda_closure_30::operator()(Any z)
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("k")));  SNK_KEEP(tmp_2); SNK_CHECK_GC(136);
     Any put_1 = dyn_typed_none::put(tmp_2, py::box(str("k")),
             py::box(py::init(py::make<Animal>(), "oo")));  SNK_KEEP(put_1); SNK_CHECK_GC(136);
-    Any tmp_3 = py::dyn::is_exactly<Animal>(put_1) ? py::box(py::dyn::as_a<Animal>(put_1)->n)
-            : py::dyn::getattr(site_n_1, put_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(136);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->roo())
-            : py::dyn::callmethod(site_roo_1, z, {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(136);
-    Any tmp_5 = py::dyn::is_exactly<Zoo>(z)
+    str tmp_3 = py::dyn::is_exactly<Animal>(put_1) ? py::dyn::as_a<Animal>(put_1)->n
+            : py::dyn::attr_as<str>(site_n_1, put_1);  SNK_KEEP(tmp_3); SNK_CHECK(136);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->roo())
+            : py::dyn::callmethod(site_roo_1, z, {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(136);
+    str tmp_6 = py::dyn::to_str(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(136);
+    Any tmp_7 = py::box(tmp_6);  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, dict<str, py::dyn::Maybe<Animal*>>>>(
             py::dyn::as_a<Zoo>(z)->oo) : py::dyn::getattr(site_oo_2, z);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(136);
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(136);
     Any k = py::box(str("k"));  SNK_KEEP(k); SNK_GC();
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), Any()});
-            SNK_KEEP(tmp_6); SNK_DROP(put_1, tmp_1, tmp_2); SNK_CHECK_GC(136);
-    Any put_2 = dyn_typed_none::put(tmp_5, k, tmp_6);
-            SNK_KEEP(put_2); SNK_DROP(k, tmp_5, tmp_6); SNK_CHECK(136);
-    Any tmp_7 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->roo())
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), Any()});
+            SNK_KEEP(tmp_9); SNK_DROP(put_1, tmp_1, tmp_2, tmp_3, tmp_5, tmp_6); SNK_CHECK_GC(136);
+    Any put_2 = dyn_typed_none::put(tmp_8, k, tmp_9);
+            SNK_KEEP(put_2); SNK_DROP(k, tmp_8, tmp_9); SNK_CHECK(136);
+    Any tmp_10 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->roo())
             : py::dyn::callmethod(site_roo_2, z, {});
-            SNK_KEEP(tmp_7); SNK_DROP(z); SNK_CHECK_GC(136);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_3, tmp_4, put_2, tmp_7});
+            SNK_KEEP(tmp_10); SNK_DROP(z); SNK_CHECK_GC(136);
+    str tmp_11 = py::dyn::to_str(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK(136);
+    Any tmp_12 = py::box(tmp_11);  SNK_KEEP(tmp_12); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_4, tmp_7, put_2, tmp_12});
 }
 
 Any lambda_closure_31::operator()(Any z)
@@ -1061,8 +1079,8 @@ Any lambda_closure_32::operator()(Any z)
     static constinit const py::dyn::Site site_ri_1{"ri"};
     static constinit const py::dyn::Site site_i_2{"i"};
     static constinit const py::dyn::Site site_ri_2{"ri"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (Any) put_2,
-                    (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5,
+                    (Any) put_2, (Any) tmp_6, (Any) tmp_8);
     // L138: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
             : py::dyn::getattr(site_i_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(138);
@@ -1070,14 +1088,18 @@ Any lambda_closure_32::operator()(Any z)
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(138);
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ri())
             : py::dyn::callmethod(site_ri_1, z, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(138);
-    Any tmp_3 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
-            : py::dyn::getattr(site_i_2, z);  SNK_KEEP(tmp_3); SNK_CHECK_GC(138);
-    Any put_2 = dyn_typed_none::put(tmp_3, py::box(str("k")), Any());
-            SNK_KEEP(put_2); SNK_DROP(tmp_3); SNK_CHECK_GC(138);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ri())
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(138);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
+            : py::dyn::getattr(site_i_2, z);  SNK_KEEP(tmp_5); SNK_CHECK_GC(138);
+    Any put_2 = dyn_typed_none::put(tmp_5, py::box(str("k")), Any());
+            SNK_KEEP(put_2); SNK_DROP(tmp_5); SNK_CHECK_GC(138);
+    Any tmp_6 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ri())
             : py::dyn::callmethod(site_ri_2, z, {});
-            SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(138);
-    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_2, put_2, tmp_4});
+            SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(138);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(138);
+    Any tmp_8 = py::box(tmp_7);  SNK_KEEP(tmp_8); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_4, put_2, tmp_8});
 }
 
 Any lambda_closure_33::operator()(Any z)
@@ -1086,7 +1108,7 @@ Any lambda_closure_33::operator()(Any z)
 
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_ri_1{"ri"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6);
     // L139: (put(z.i, "k", True) == 1, z.ri())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
             : py::dyn::getattr(site_i_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(139);
@@ -1097,7 +1119,9 @@ Any lambda_closure_33::operator()(Any z)
     Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ri())
             : py::dyn::callmethod(site_ri_1, z, {});
             SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(139);
-    return py::box(std::pair<Any, Any>{tmp_3, tmp_4});
+    Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(139);
+    Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
+    return py::box(std::pair<Any, Any>{tmp_3, tmp_6});
 }
 
 Any lambda_closure_34::operator()(Any z)
@@ -1198,8 +1222,8 @@ Any lambda_closure_40::operator()(Any z)
     static constinit const py::dyn::Site site_rs_1{"rs"};
     static constinit const py::dyn::Site site_s_2{"s"};
     static constinit const py::dyn::Site site_rs_2{"rs"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (Any) put_2,
-                    (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5,
+                    (Any) put_2, (Any) tmp_6, (Any) tmp_8);
     // L146: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->s)
             : py::dyn::getattr(site_s_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(146);
@@ -1207,14 +1231,18 @@ Any lambda_closure_40::operator()(Any z)
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(146);
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rs())
             : py::dyn::callmethod(site_rs_1, z, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(146);
-    Any tmp_3 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->s)
-            : py::dyn::getattr(site_s_2, z);  SNK_KEEP(tmp_3); SNK_CHECK_GC(146);
-    Any put_2 = dyn_typed_none::put(tmp_3, py::box(str("k")), Any());
-            SNK_KEEP(put_2); SNK_DROP(tmp_3); SNK_CHECK_GC(146);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rs())
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(146);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->s)
+            : py::dyn::getattr(site_s_2, z);  SNK_KEEP(tmp_5); SNK_CHECK_GC(146);
+    Any put_2 = dyn_typed_none::put(tmp_5, py::box(str("k")), Any());
+            SNK_KEEP(put_2); SNK_DROP(tmp_5); SNK_CHECK_GC(146);
+    Any tmp_6 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rs())
             : py::dyn::callmethod(site_rs_2, z, {});
-            SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(146);
-    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_2, put_2, tmp_4});
+            SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(146);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(146);
+    Any tmp_8 = py::box(tmp_7);  SNK_KEEP(tmp_8); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_4, put_2, tmp_8});
 }
 
 Any lambda_closure_41::operator()(Any z)
@@ -1288,7 +1316,7 @@ Any lambda_closure_46::operator()(Any z)
 
     static constinit const py::dyn::Site site_di_1{"di"};
     static constinit const py::dyn::Site site_rdi_1{"rdi"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) tmp_2, (Any) put_1, (Any) tmp_3);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) tmp_2, (Any) put_1, (Any) tmp_3, (Int) tmp_4);
     // L152: (put(z.di, "k", {"k": 6}), z.rdi())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
             : py::dyn::getattr(site_di_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(152);
@@ -1300,7 +1328,8 @@ Any lambda_closure_46::operator()(Any z)
     Any tmp_3 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rdi())
             : py::dyn::callmethod(site_rdi_1, z, {});
             SNK_KEEP(tmp_3); SNK_DROP(z); SNK_CHECK_GC(152);
-    return py::box(std::pair<Any, Any>{put_1, tmp_3});
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(152);
+    return py::box(std::pair<Any, Any>{put_1, py::box(tmp_4)});
 }
 
 Any lambda_closure_47::operator()(Any z)
@@ -1463,7 +1492,7 @@ Any lambda_closure_54::operator()(Any z)
     SNK_DEF("<lambda>", 160, Any);
 
     static constinit const py::dyn::Site site_ro_1{"ro"};
-            SNK_ROOTS(z, (Zoo*) tmp_1, (Any) shorter_value, (Any) tmp_2);
+            SNK_ROOTS(z, (Zoo*) tmp_1, (Any) shorter_value, (Any) tmp_2, (str) tmp_3);
     // L160: (keep_o(z, {"k": Animal("p")}), z.ro())
     Zoo* tmp_1 = py::dyn::to_object<Zoo>(z, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(160);
     dyn_typed_none::keep_o(tmp_1, dict<str, Animal*>{{"k", py::init(py::make<Animal>(), "p")}});
@@ -1472,7 +1501,8 @@ Any lambda_closure_54::operator()(Any z)
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
             : py::dyn::callmethod(site_ro_1, z, {});
             SNK_KEEP(tmp_2); SNK_DROP(z); SNK_CHECK_GC(160);
-    return py::box(std::pair<Any, Any>{shorter_value, tmp_2});
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(160);
+    return py::box(std::pair<Any, Any>{shorter_value, py::box(tmp_3)});
 }
 
 Any lambda_closure_55::operator()(Any z)
@@ -1482,7 +1512,7 @@ Any lambda_closure_55::operator()(Any z)
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1, (dict<str, Animal*>) tmp_3,
-                    (Any) shorter_value, (Any) tmp_4);
+                    (Any) shorter_value, (Any) tmp_4, (str) tmp_5);
     // L161: (keep_o(z, anys(z.o)), z.ro())
     Zoo* tmp_1 = py::dyn::to_object<Zoo>(z, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(161);
     Any tmp_2 = py::dyn::is_exactly<Zoo>(z)
@@ -1500,7 +1530,8 @@ Any lambda_closure_55::operator()(Any z)
     Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
             : py::dyn::callmethod(site_ro_1, z, {});
             SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(161);
-    return py::box(std::pair<Any, Any>{shorter_value, tmp_4});
+    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(161);
+    return py::box(std::pair<Any, Any>{shorter_value, py::box(tmp_5)});
 }
 
 Any lambda_closure_56::operator()(Any z)
@@ -2015,7 +2046,8 @@ Any lambda_closure_79::operator()(Any z)
     static constinit const py::dyn::Site site_o_3{"o"};
     static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) shorter_value, (Any) put_1, (Any) tmp_2,
-                    (Any) snk_u, (Any) tmp_3, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
+                    (str) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9);
     // L129: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k"))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
@@ -2026,19 +2058,21 @@ Any lambda_closure_79::operator()(Any z)
     Any put_1 = dyn_typed_none::put(tmp_1, k, shorter_value);  SNK_KEEP(put_1); SNK_CHECK(129);
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
             : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(129);
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(129);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
     Any snk_u = py::box(str("k"));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_3 = py::dyn::is_exactly<Zoo>(z)
+    Any tmp_5 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_3); SNK_CHECK_GC(129);
-    bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_3}));
-            SNK_DROP(shorter_value, snk_u, tmp_1, tmp_3); SNK_CHECK_GC(129);
-    Any tmp_5 = py::box(tmp_4);  SNK_KEEP(tmp_5); SNK_GC();
-    Any tmp_6 = py::dyn::is_exactly<Zoo>(z)
+            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_5); SNK_CHECK_GC(129);
+    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_5}));
+            SNK_DROP(shorter_value, snk_u, tmp_1, tmp_2, tmp_3, tmp_5); SNK_CHECK_GC(129);
+    Any tmp_7 = py::box(tmp_6);  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_3, z);  SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(129);
-    Any tmp_7 = py::dyn::callmethod(site_get_1, tmp_6, {py::box(str("k"))});
-            SNK_KEEP(tmp_7); SNK_DROP(k, tmp_6); SNK_CHECK_GC(129);
-    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_2, tmp_5, tmp_7});
+            : py::dyn::getattr(site_o_3, z);  SNK_KEEP(tmp_8); SNK_DROP(z); SNK_CHECK_GC(129);
+    Any tmp_9 = py::dyn::callmethod(site_get_1, tmp_8, {py::box(str("k"))});
+            SNK_KEEP(tmp_9); SNK_DROP(k, tmp_8); SNK_CHECK_GC(129);
+    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_4, tmp_7, tmp_9});
 }
 
 Any lambda_closure_80::operator()(Any z)
@@ -2052,8 +2086,8 @@ Any lambda_closure_80::operator()(Any z)
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_o_3{"o"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Int) tmp_8);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11, (Any) tmp_13);
     // L130: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
@@ -2061,24 +2095,27 @@ Any lambda_closure_80::operator()(Any z)
     Any put_1 = dyn_typed_none::put(tmp_1, py::box(str("k")),
             py::box(py::init(py::make<Animal>(), "x")));
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(130);
-    Any tmp_2 = py::dyn::is_exactly<Animal>(put_1) ? py::box(py::dyn::as_a<Animal>(put_1)->n)
-            : py::dyn::getattr(site_n_1, put_1);
-            SNK_KEEP(tmp_2); SNK_DROP(put_1); SNK_CHECK_GC(130);
-    Any tmp_3 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
-            : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(130);
-    Any tmp_4 = py::dyn::is_exactly<Zoo>(z)
-            ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_4); SNK_CHECK_GC(130);
-    Any tmp_5 = py::dyn::callmethod(site_pop_1, tmp_4, {py::box(str("k"))});
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(130);
-    Any tmp_6 = py::dyn::is_exactly<Animal>(tmp_5) ? py::box(py::dyn::as_a<Animal>(tmp_5)->n)
-            : py::dyn::getattr(site_n_2, tmp_5);
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(130);
+    str tmp_2 = py::dyn::is_exactly<Animal>(put_1) ? py::dyn::as_a<Animal>(put_1)->n
+            : py::dyn::attr_as<str>(site_n_1, put_1);  SNK_DROP(put_1); SNK_CHECK(130);
+    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
+            : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(130);
+    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(130);
+    Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
     Any tmp_7 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_3, z);  SNK_KEEP(tmp_7); SNK_DROP(z); SNK_CHECK_GC(130);
-    Int tmp_8 = py::dyn::len(tmp_7);  SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(130);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, tmp_6, py::box(tmp_8)});
+            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_7); SNK_CHECK_GC(130);
+    Any tmp_8 = py::dyn::callmethod(site_pop_1, tmp_7, {py::box(str("k"))});
+            SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(130);
+    str tmp_9 = py::dyn::is_exactly<Animal>(tmp_8) ? py::dyn::as_a<Animal>(tmp_8)->n
+            : py::dyn::attr_as<str>(site_n_2, tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(130);
+    Any tmp_10 = py::box(tmp_9);  SNK_KEEP(tmp_10); SNK_GC();
+    Any tmp_11 = py::dyn::is_exactly<Zoo>(z)
+            ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
+            : py::dyn::getattr(site_o_3, z);  SNK_KEEP(tmp_11); SNK_DROP(z); SNK_CHECK_GC(130);
+    Int tmp_12 = py::dyn::len(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(130);
+    Any tmp_13 = py::box(tmp_12);  SNK_KEEP(tmp_13); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_3, tmp_6, tmp_10, tmp_13});
 }
 
 Any lambda_closure_81::operator()(Any z)
@@ -2105,7 +2142,7 @@ Any lambda_closure_82::operator()(Any z)
     static constinit const py::dyn::Site site_ro_1{"ro"};
     static constinit const py::dyn::Site site_o_2{"o"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7);
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9);
     // L132: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
@@ -2118,12 +2155,14 @@ Any lambda_closure_82::operator()(Any z)
             SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(132);
     Any tmp_5 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
             : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(132);
-    Any tmp_6 = py::dyn::is_exactly<Zoo>(z)
+    str tmp_6 = py::dyn::to_str(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(132);
+    Any tmp_7 = py::box(tmp_6);  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(132);
-    Any tmp_7 = py::dyn::getitem(tmp_6, py::box(str("n")));
-            SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(132);
-    return py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_5, tmp_7});
+            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_8); SNK_DROP(z); SNK_CHECK_GC(132);
+    Any tmp_9 = py::dyn::getitem(tmp_8, py::box(str("n")));
+            SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(132);
+    return py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_7, tmp_9});
 }
 
 Any lambda_closure_83::operator()(Any z)
@@ -2162,7 +2201,8 @@ Any lambda_closure_84::operator()(Any z)
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_rt_1{"rt"};
     static constinit const py::dyn::Site site_t_2{"t"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6);
     // L134: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, std::pair<py::dyn::Maybe<Animal*>, Int>>>(
@@ -2173,13 +2213,15 @@ Any lambda_closure_84::operator()(Any z)
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(134);
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rt())
             : py::dyn::callmethod(site_rt_1, z, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(134);
-    Any tmp_3 = py::dyn::is_exactly<Zoo>(z)
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(134);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, std::pair<py::dyn::Maybe<Animal*>, Int>>>(
             py::dyn::as_a<Zoo>(z)->t) : py::dyn::getattr(site_t_2, z);
-            SNK_KEEP(tmp_3); SNK_DROP(z); SNK_CHECK_GC(134);
-    Any tmp_4 = py::dyn::getitem(tmp_3, py::box(str("k")));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(134);
-    return py::box(std::tuple<Any, Any, Any>{put_1, tmp_2, tmp_4});
+            SNK_KEEP(tmp_5); SNK_DROP(z); SNK_CHECK_GC(134);
+    Any tmp_6 = py::dyn::getitem(tmp_5, py::box(str("k")));
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(134);
+    return py::box(std::tuple<Any, Any, Any>{put_1, tmp_4, tmp_6});
 }
 
 Any lambda_closure_85::operator()(Any z)
@@ -2188,7 +2230,7 @@ Any lambda_closure_85::operator()(Any z)
 
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_rt_1{"rt"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (str) tmp_4);
     // L135: (put(z.t, "k", (Animal("t"), 2))[1], z.rt())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, std::pair<py::dyn::Maybe<Animal*>, Int>>>(
@@ -2202,7 +2244,8 @@ Any lambda_closure_85::operator()(Any z)
     Any tmp_3 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rt())
             : py::dyn::callmethod(site_rt_1, z, {});
             SNK_KEEP(tmp_3); SNK_DROP(z); SNK_CHECK_GC(135);
-    return py::box(std::pair<Any, Any>{tmp_2, tmp_3});
+    str tmp_4 = py::dyn::to_str(tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(135);
+    return py::box(std::pair<Any, Any>{tmp_2, py::box(tmp_4)});
 }
 
 Any lambda_closure_86::operator()(Any z)
@@ -2214,8 +2257,9 @@ Any lambda_closure_86::operator()(Any z)
     static constinit const py::dyn::Site site_roo_1{"roo"};
     static constinit const py::dyn::Site site_oo_2{"oo"};
     static constinit const py::dyn::Site site_roo_2{"roo"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) put_1, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) k, (Any) tmp_6, (Any) put_2, (Any) tmp_7);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) put_1, (str) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) k, (Any) tmp_9,
+                    (Any) put_2, (Any) tmp_10, (Any) tmp_12);
     // L136: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, dict<str, py::dyn::Maybe<Animal*>>>>(
@@ -2224,23 +2268,28 @@ Any lambda_closure_86::operator()(Any z)
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("k")));  SNK_KEEP(tmp_2); SNK_CHECK_GC(136);
     Any put_1 = dyn_typed_none::put(tmp_2, py::box(str("k")),
             py::box(py::init(py::make<Animal>(), "oo")));  SNK_KEEP(put_1); SNK_CHECK_GC(136);
-    Any tmp_3 = py::dyn::is_exactly<Animal>(put_1) ? py::box(py::dyn::as_a<Animal>(put_1)->n)
-            : py::dyn::getattr(site_n_1, put_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(136);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->roo())
-            : py::dyn::callmethod(site_roo_1, z, {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(136);
-    Any tmp_5 = py::dyn::is_exactly<Zoo>(z)
+    str tmp_3 = py::dyn::is_exactly<Animal>(put_1) ? py::dyn::as_a<Animal>(put_1)->n
+            : py::dyn::attr_as<str>(site_n_1, put_1);  SNK_KEEP(tmp_3); SNK_CHECK(136);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->roo())
+            : py::dyn::callmethod(site_roo_1, z, {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(136);
+    str tmp_6 = py::dyn::to_str(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(136);
+    Any tmp_7 = py::box(tmp_6);  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, dict<str, py::dyn::Maybe<Animal*>>>>(
             py::dyn::as_a<Zoo>(z)->oo) : py::dyn::getattr(site_oo_2, z);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(136);
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(136);
     Any k = py::box(str("k"));  SNK_KEEP(k); SNK_GC();
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), Any()});
-            SNK_KEEP(tmp_6); SNK_DROP(put_1, tmp_1, tmp_2); SNK_CHECK_GC(136);
-    Any put_2 = dyn_typed_none::put(tmp_5, k, tmp_6);
-            SNK_KEEP(put_2); SNK_DROP(k, tmp_5, tmp_6); SNK_CHECK(136);
-    Any tmp_7 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->roo())
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), Any()});
+            SNK_KEEP(tmp_9); SNK_DROP(put_1, tmp_1, tmp_2, tmp_3, tmp_5, tmp_6); SNK_CHECK_GC(136);
+    Any put_2 = dyn_typed_none::put(tmp_8, k, tmp_9);
+            SNK_KEEP(put_2); SNK_DROP(k, tmp_8, tmp_9); SNK_CHECK(136);
+    Any tmp_10 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->roo())
             : py::dyn::callmethod(site_roo_2, z, {});
-            SNK_KEEP(tmp_7); SNK_DROP(z); SNK_CHECK_GC(136);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_3, tmp_4, put_2, tmp_7});
+            SNK_KEEP(tmp_10); SNK_DROP(z); SNK_CHECK_GC(136);
+    str tmp_11 = py::dyn::to_str(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK(136);
+    Any tmp_12 = py::box(tmp_11);  SNK_KEEP(tmp_12); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_4, tmp_7, put_2, tmp_12});
 }
 
 Any lambda_closure_87::operator()(Any z)
@@ -2269,8 +2318,8 @@ Any lambda_closure_88::operator()(Any z)
     static constinit const py::dyn::Site site_ri_1{"ri"};
     static constinit const py::dyn::Site site_i_2{"i"};
     static constinit const py::dyn::Site site_ri_2{"ri"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (Any) put_2,
-                    (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5,
+                    (Any) put_2, (Any) tmp_6, (Any) tmp_8);
     // L138: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
             : py::dyn::getattr(site_i_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(138);
@@ -2278,14 +2327,18 @@ Any lambda_closure_88::operator()(Any z)
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(138);
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ri())
             : py::dyn::callmethod(site_ri_1, z, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(138);
-    Any tmp_3 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
-            : py::dyn::getattr(site_i_2, z);  SNK_KEEP(tmp_3); SNK_CHECK_GC(138);
-    Any put_2 = dyn_typed_none::put(tmp_3, py::box(str("k")), Any());
-            SNK_KEEP(put_2); SNK_DROP(tmp_3); SNK_CHECK_GC(138);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ri())
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(138);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
+            : py::dyn::getattr(site_i_2, z);  SNK_KEEP(tmp_5); SNK_CHECK_GC(138);
+    Any put_2 = dyn_typed_none::put(tmp_5, py::box(str("k")), Any());
+            SNK_KEEP(put_2); SNK_DROP(tmp_5); SNK_CHECK_GC(138);
+    Any tmp_6 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ri())
             : py::dyn::callmethod(site_ri_2, z, {});
-            SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(138);
-    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_2, put_2, tmp_4});
+            SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(138);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(138);
+    Any tmp_8 = py::box(tmp_7);  SNK_KEEP(tmp_8); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_4, put_2, tmp_8});
 }
 
 Any lambda_closure_89::operator()(Any z)
@@ -2294,7 +2347,7 @@ Any lambda_closure_89::operator()(Any z)
 
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_ri_1{"ri"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6);
     // L139: (put(z.i, "k", True) == 1, z.ri())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
             : py::dyn::getattr(site_i_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(139);
@@ -2305,7 +2358,9 @@ Any lambda_closure_89::operator()(Any z)
     Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ri())
             : py::dyn::callmethod(site_ri_1, z, {});
             SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(139);
-    return py::box(std::pair<Any, Any>{tmp_3, tmp_4});
+    Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(139);
+    Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
+    return py::box(std::pair<Any, Any>{tmp_3, tmp_6});
 }
 
 Any lambda_closure_90::operator()(Any z)
@@ -2406,8 +2461,8 @@ Any lambda_closure_96::operator()(Any z)
     static constinit const py::dyn::Site site_rs_1{"rs"};
     static constinit const py::dyn::Site site_s_2{"s"};
     static constinit const py::dyn::Site site_rs_2{"rs"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (Any) put_2,
-                    (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5,
+                    (Any) put_2, (Any) tmp_6, (Any) tmp_8);
     // L146: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->s)
             : py::dyn::getattr(site_s_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(146);
@@ -2415,14 +2470,18 @@ Any lambda_closure_96::operator()(Any z)
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(146);
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rs())
             : py::dyn::callmethod(site_rs_1, z, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(146);
-    Any tmp_3 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->s)
-            : py::dyn::getattr(site_s_2, z);  SNK_KEEP(tmp_3); SNK_CHECK_GC(146);
-    Any put_2 = dyn_typed_none::put(tmp_3, py::box(str("k")), Any());
-            SNK_KEEP(put_2); SNK_DROP(tmp_3); SNK_CHECK_GC(146);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rs())
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(146);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->s)
+            : py::dyn::getattr(site_s_2, z);  SNK_KEEP(tmp_5); SNK_CHECK_GC(146);
+    Any put_2 = dyn_typed_none::put(tmp_5, py::box(str("k")), Any());
+            SNK_KEEP(put_2); SNK_DROP(tmp_5); SNK_CHECK_GC(146);
+    Any tmp_6 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rs())
             : py::dyn::callmethod(site_rs_2, z, {});
-            SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(146);
-    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_2, put_2, tmp_4});
+            SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(146);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(146);
+    Any tmp_8 = py::box(tmp_7);  SNK_KEEP(tmp_8); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_4, put_2, tmp_8});
 }
 
 Any lambda_closure_97::operator()(Any z)
@@ -2496,7 +2555,7 @@ Any lambda_closure_102::operator()(Any z)
 
     static constinit const py::dyn::Site site_di_1{"di"};
     static constinit const py::dyn::Site site_rdi_1{"rdi"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) tmp_2, (Any) put_1, (Any) tmp_3);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) tmp_2, (Any) put_1, (Any) tmp_3, (Int) tmp_4);
     // L152: (put(z.di, "k", {"k": 6}), z.rdi())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
             : py::dyn::getattr(site_di_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(152);
@@ -2508,7 +2567,8 @@ Any lambda_closure_102::operator()(Any z)
     Any tmp_3 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rdi())
             : py::dyn::callmethod(site_rdi_1, z, {});
             SNK_KEEP(tmp_3); SNK_DROP(z); SNK_CHECK_GC(152);
-    return py::box(std::pair<Any, Any>{put_1, tmp_3});
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(152);
+    return py::box(std::pair<Any, Any>{put_1, py::box(tmp_4)});
 }
 
 Any lambda_closure_103::operator()(Any z)
@@ -2671,7 +2731,7 @@ Any lambda_closure_110::operator()(Any z)
     SNK_DEF("<lambda>", 160, Any);
 
     static constinit const py::dyn::Site site_ro_1{"ro"};
-            SNK_ROOTS(z, (Zoo*) tmp_1, (Any) shorter_value, (Any) tmp_2);
+            SNK_ROOTS(z, (Zoo*) tmp_1, (Any) shorter_value, (Any) tmp_2, (str) tmp_3);
     // L160: (keep_o(z, {"k": Animal("p")}), z.ro())
     Zoo* tmp_1 = py::dyn::to_object<Zoo>(z, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(160);
     dyn_typed_none::keep_o(tmp_1, dict<str, Animal*>{{"k", py::init(py::make<Animal>(), "p")}});
@@ -2680,7 +2740,8 @@ Any lambda_closure_110::operator()(Any z)
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
             : py::dyn::callmethod(site_ro_1, z, {});
             SNK_KEEP(tmp_2); SNK_DROP(z); SNK_CHECK_GC(160);
-    return py::box(std::pair<Any, Any>{shorter_value, tmp_2});
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(160);
+    return py::box(std::pair<Any, Any>{shorter_value, py::box(tmp_3)});
 }
 
 Any lambda_closure_111::operator()(Any z)
@@ -2690,7 +2751,7 @@ Any lambda_closure_111::operator()(Any z)
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1, (dict<str, Animal*>) tmp_3,
-                    (Any) shorter_value, (Any) tmp_4);
+                    (Any) shorter_value, (Any) tmp_4, (str) tmp_5);
     // L161: (keep_o(z, anys(z.o)), z.ro())
     Zoo* tmp_1 = py::dyn::to_object<Zoo>(z, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(161);
     Any tmp_2 = py::dyn::is_exactly<Zoo>(z)
@@ -2708,7 +2769,8 @@ Any lambda_closure_111::operator()(Any z)
     Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
             : py::dyn::callmethod(site_ro_1, z, {});
             SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(161);
-    return py::box(std::pair<Any, Any>{shorter_value, tmp_4});
+    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(161);
+    return py::box(std::pair<Any, Any>{shorter_value, py::box(tmp_5)});
 }
 
 Any lambda_closure_112::operator()(Any z)
@@ -3244,7 +3306,8 @@ Any lambda_closure_136::operator()(Any z)
     static constinit const py::dyn::Site site_o_3{"o"};
     static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) shorter_value, (Any) put_1, (Any) tmp_2,
-                    (Any) snk_u, (Any) tmp_3, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
+                    (str) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9);
     // L129: (put(z.o, "k", nothing()), z.ro(), "k" in z.o, z.o.get("k"))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
@@ -3255,19 +3318,21 @@ Any lambda_closure_136::operator()(Any z)
     Any put_1 = dyn_typed_none::put(tmp_1, k, shorter_value);  SNK_KEEP(put_1); SNK_CHECK(129);
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
             : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(129);
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(129);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
     Any snk_u = py::box(str("k"));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_3 = py::dyn::is_exactly<Zoo>(z)
+    Any tmp_5 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_3); SNK_CHECK_GC(129);
-    bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_3}));
-            SNK_DROP(shorter_value, snk_u, tmp_1, tmp_3); SNK_CHECK_GC(129);
-    Any tmp_5 = py::box(tmp_4);  SNK_KEEP(tmp_5); SNK_GC();
-    Any tmp_6 = py::dyn::is_exactly<Zoo>(z)
+            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_5); SNK_CHECK_GC(129);
+    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_5}));
+            SNK_DROP(shorter_value, snk_u, tmp_1, tmp_2, tmp_3, tmp_5); SNK_CHECK_GC(129);
+    Any tmp_7 = py::box(tmp_6);  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_3, z);  SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(129);
-    Any tmp_7 = py::dyn::callmethod(site_get_1, tmp_6, {py::box(str("k"))});
-            SNK_KEEP(tmp_7); SNK_DROP(k, tmp_6); SNK_CHECK_GC(129);
-    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_2, tmp_5, tmp_7});
+            : py::dyn::getattr(site_o_3, z);  SNK_KEEP(tmp_8); SNK_DROP(z); SNK_CHECK_GC(129);
+    Any tmp_9 = py::dyn::callmethod(site_get_1, tmp_8, {py::box(str("k"))});
+            SNK_KEEP(tmp_9); SNK_DROP(k, tmp_8); SNK_CHECK_GC(129);
+    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_4, tmp_7, tmp_9});
 }
 
 Any lambda_closure_137::operator()(Any z)
@@ -3281,8 +3346,8 @@ Any lambda_closure_137::operator()(Any z)
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_o_3{"o"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Int) tmp_8);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11, (Any) tmp_13);
     // L130: (put(z.o, "k", Animal("x")).n, z.ro(), z.o.pop("k").n, len(z.o))
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
@@ -3290,24 +3355,27 @@ Any lambda_closure_137::operator()(Any z)
     Any put_1 = dyn_typed_none::put(tmp_1, py::box(str("k")),
             py::box(py::init(py::make<Animal>(), "x")));
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(130);
-    Any tmp_2 = py::dyn::is_exactly<Animal>(put_1) ? py::box(py::dyn::as_a<Animal>(put_1)->n)
-            : py::dyn::getattr(site_n_1, put_1);
-            SNK_KEEP(tmp_2); SNK_DROP(put_1); SNK_CHECK_GC(130);
-    Any tmp_3 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
-            : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(130);
-    Any tmp_4 = py::dyn::is_exactly<Zoo>(z)
-            ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_4); SNK_CHECK_GC(130);
-    Any tmp_5 = py::dyn::callmethod(site_pop_1, tmp_4, {py::box(str("k"))});
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(130);
-    Any tmp_6 = py::dyn::is_exactly<Animal>(tmp_5) ? py::box(py::dyn::as_a<Animal>(tmp_5)->n)
-            : py::dyn::getattr(site_n_2, tmp_5);
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(130);
+    str tmp_2 = py::dyn::is_exactly<Animal>(put_1) ? py::dyn::as_a<Animal>(put_1)->n
+            : py::dyn::attr_as<str>(site_n_1, put_1);  SNK_DROP(put_1); SNK_CHECK(130);
+    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
+            : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(130);
+    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(130);
+    Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
     Any tmp_7 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_3, z);  SNK_KEEP(tmp_7); SNK_DROP(z); SNK_CHECK_GC(130);
-    Int tmp_8 = py::dyn::len(tmp_7);  SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(130);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, tmp_6, py::box(tmp_8)});
+            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_7); SNK_CHECK_GC(130);
+    Any tmp_8 = py::dyn::callmethod(site_pop_1, tmp_7, {py::box(str("k"))});
+            SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(130);
+    str tmp_9 = py::dyn::is_exactly<Animal>(tmp_8) ? py::dyn::as_a<Animal>(tmp_8)->n
+            : py::dyn::attr_as<str>(site_n_2, tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(130);
+    Any tmp_10 = py::box(tmp_9);  SNK_KEEP(tmp_10); SNK_GC();
+    Any tmp_11 = py::dyn::is_exactly<Zoo>(z)
+            ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
+            : py::dyn::getattr(site_o_3, z);  SNK_KEEP(tmp_11); SNK_DROP(z); SNK_CHECK_GC(130);
+    Int tmp_12 = py::dyn::len(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(130);
+    Any tmp_13 = py::box(tmp_12);  SNK_KEEP(tmp_13); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_3, tmp_6, tmp_10, tmp_13});
 }
 
 Any lambda_closure_138::operator()(Any z)
@@ -3334,7 +3402,7 @@ Any lambda_closure_139::operator()(Any z)
     static constinit const py::dyn::Site site_ro_1{"ro"};
     static constinit const py::dyn::Site site_o_2{"o"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7);
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9);
     // L132: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
@@ -3347,12 +3415,14 @@ Any lambda_closure_139::operator()(Any z)
             SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(132);
     Any tmp_5 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
             : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(132);
-    Any tmp_6 = py::dyn::is_exactly<Zoo>(z)
+    str tmp_6 = py::dyn::to_str(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(132);
+    Any tmp_7 = py::box(tmp_6);  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(132);
-    Any tmp_7 = py::dyn::getitem(tmp_6, py::box(str("n")));
-            SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(132);
-    return py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_5, tmp_7});
+            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_8); SNK_DROP(z); SNK_CHECK_GC(132);
+    Any tmp_9 = py::dyn::getitem(tmp_8, py::box(str("n")));
+            SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(132);
+    return py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_7, tmp_9});
 }
 
 Any lambda_closure_140::operator()(Any z)
@@ -3391,7 +3461,8 @@ Any lambda_closure_141::operator()(Any z)
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_rt_1{"rt"};
     static constinit const py::dyn::Site site_t_2{"t"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6);
     // L134: (put(z.t, "k", (None, 2)), z.rt(), z.t["k"])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, std::pair<py::dyn::Maybe<Animal*>, Int>>>(
@@ -3402,13 +3473,15 @@ Any lambda_closure_141::operator()(Any z)
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(134);
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rt())
             : py::dyn::callmethod(site_rt_1, z, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(134);
-    Any tmp_3 = py::dyn::is_exactly<Zoo>(z)
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(134);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, std::pair<py::dyn::Maybe<Animal*>, Int>>>(
             py::dyn::as_a<Zoo>(z)->t) : py::dyn::getattr(site_t_2, z);
-            SNK_KEEP(tmp_3); SNK_DROP(z); SNK_CHECK_GC(134);
-    Any tmp_4 = py::dyn::getitem(tmp_3, py::box(str("k")));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(134);
-    return py::box(std::tuple<Any, Any, Any>{put_1, tmp_2, tmp_4});
+            SNK_KEEP(tmp_5); SNK_DROP(z); SNK_CHECK_GC(134);
+    Any tmp_6 = py::dyn::getitem(tmp_5, py::box(str("k")));
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(134);
+    return py::box(std::tuple<Any, Any, Any>{put_1, tmp_4, tmp_6});
 }
 
 Any lambda_closure_142::operator()(Any z)
@@ -3417,7 +3490,7 @@ Any lambda_closure_142::operator()(Any z)
 
     static constinit const py::dyn::Site site_t_1{"t"};
     static constinit const py::dyn::Site site_rt_1{"rt"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (str) tmp_4);
     // L135: (put(z.t, "k", (Animal("t"), 2))[1], z.rt())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, std::pair<py::dyn::Maybe<Animal*>, Int>>>(
@@ -3431,7 +3504,8 @@ Any lambda_closure_142::operator()(Any z)
     Any tmp_3 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rt())
             : py::dyn::callmethod(site_rt_1, z, {});
             SNK_KEEP(tmp_3); SNK_DROP(z); SNK_CHECK_GC(135);
-    return py::box(std::pair<Any, Any>{tmp_2, tmp_3});
+    str tmp_4 = py::dyn::to_str(tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(135);
+    return py::box(std::pair<Any, Any>{tmp_2, py::box(tmp_4)});
 }
 
 Any lambda_closure_143::operator()(Any z)
@@ -3443,8 +3517,9 @@ Any lambda_closure_143::operator()(Any z)
     static constinit const py::dyn::Site site_roo_1{"roo"};
     static constinit const py::dyn::Site site_oo_2{"oo"};
     static constinit const py::dyn::Site site_roo_2{"roo"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) put_1, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) k, (Any) tmp_6, (Any) put_2, (Any) tmp_7);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) put_1, (str) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) k, (Any) tmp_9,
+                    (Any) put_2, (Any) tmp_10, (Any) tmp_12);
     // L136: (put(z.oo["k"], "k", Animal("oo")).n, z.roo(), put(z.oo, "k", {"k": None}), z.roo())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, dict<str, py::dyn::Maybe<Animal*>>>>(
@@ -3453,23 +3528,28 @@ Any lambda_closure_143::operator()(Any z)
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("k")));  SNK_KEEP(tmp_2); SNK_CHECK_GC(136);
     Any put_1 = dyn_typed_none::put(tmp_2, py::box(str("k")),
             py::box(py::init(py::make<Animal>(), "oo")));  SNK_KEEP(put_1); SNK_CHECK_GC(136);
-    Any tmp_3 = py::dyn::is_exactly<Animal>(put_1) ? py::box(py::dyn::as_a<Animal>(put_1)->n)
-            : py::dyn::getattr(site_n_1, put_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(136);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->roo())
-            : py::dyn::callmethod(site_roo_1, z, {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(136);
-    Any tmp_5 = py::dyn::is_exactly<Zoo>(z)
+    str tmp_3 = py::dyn::is_exactly<Animal>(put_1) ? py::dyn::as_a<Animal>(put_1)->n
+            : py::dyn::attr_as<str>(site_n_1, put_1);  SNK_KEEP(tmp_3); SNK_CHECK(136);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->roo())
+            : py::dyn::callmethod(site_roo_1, z, {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(136);
+    str tmp_6 = py::dyn::to_str(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(136);
+    Any tmp_7 = py::box(tmp_6);  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_8 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, dict<str, py::dyn::Maybe<Animal*>>>>(
             py::dyn::as_a<Zoo>(z)->oo) : py::dyn::getattr(site_oo_2, z);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(136);
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(136);
     Any k = py::box(str("k"));  SNK_KEEP(k); SNK_GC();
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), Any()});
-            SNK_KEEP(tmp_6); SNK_DROP(put_1, tmp_1, tmp_2); SNK_CHECK_GC(136);
-    Any put_2 = dyn_typed_none::put(tmp_5, k, tmp_6);
-            SNK_KEEP(put_2); SNK_DROP(k, tmp_5, tmp_6); SNK_CHECK(136);
-    Any tmp_7 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->roo())
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), Any()});
+            SNK_KEEP(tmp_9); SNK_DROP(put_1, tmp_1, tmp_2, tmp_3, tmp_5, tmp_6); SNK_CHECK_GC(136);
+    Any put_2 = dyn_typed_none::put(tmp_8, k, tmp_9);
+            SNK_KEEP(put_2); SNK_DROP(k, tmp_8, tmp_9); SNK_CHECK(136);
+    Any tmp_10 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->roo())
             : py::dyn::callmethod(site_roo_2, z, {});
-            SNK_KEEP(tmp_7); SNK_DROP(z); SNK_CHECK_GC(136);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_3, tmp_4, put_2, tmp_7});
+            SNK_KEEP(tmp_10); SNK_DROP(z); SNK_CHECK_GC(136);
+    str tmp_11 = py::dyn::to_str(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK(136);
+    Any tmp_12 = py::box(tmp_11);  SNK_KEEP(tmp_12); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_4, tmp_7, put_2, tmp_12});
 }
 
 Any lambda_closure_144::operator()(Any z)
@@ -3498,8 +3578,8 @@ Any lambda_closure_145::operator()(Any z)
     static constinit const py::dyn::Site site_ri_1{"ri"};
     static constinit const py::dyn::Site site_i_2{"i"};
     static constinit const py::dyn::Site site_ri_2{"ri"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (Any) put_2,
-                    (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5,
+                    (Any) put_2, (Any) tmp_6, (Any) tmp_8);
     // L138: (put(z.i, "k", 3), z.ri(), put(z.i, "k", None), z.ri())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
             : py::dyn::getattr(site_i_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(138);
@@ -3507,14 +3587,18 @@ Any lambda_closure_145::operator()(Any z)
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(138);
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ri())
             : py::dyn::callmethod(site_ri_1, z, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(138);
-    Any tmp_3 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
-            : py::dyn::getattr(site_i_2, z);  SNK_KEEP(tmp_3); SNK_CHECK_GC(138);
-    Any put_2 = dyn_typed_none::put(tmp_3, py::box(str("k")), Any());
-            SNK_KEEP(put_2); SNK_DROP(tmp_3); SNK_CHECK_GC(138);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ri())
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(138);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
+            : py::dyn::getattr(site_i_2, z);  SNK_KEEP(tmp_5); SNK_CHECK_GC(138);
+    Any put_2 = dyn_typed_none::put(tmp_5, py::box(str("k")), Any());
+            SNK_KEEP(put_2); SNK_DROP(tmp_5); SNK_CHECK_GC(138);
+    Any tmp_6 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ri())
             : py::dyn::callmethod(site_ri_2, z, {});
-            SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(138);
-    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_2, put_2, tmp_4});
+            SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(138);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(138);
+    Any tmp_8 = py::box(tmp_7);  SNK_KEEP(tmp_8); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_4, put_2, tmp_8});
 }
 
 Any lambda_closure_146::operator()(Any z)
@@ -3523,7 +3607,7 @@ Any lambda_closure_146::operator()(Any z)
 
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_ri_1{"ri"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6);
     // L139: (put(z.i, "k", True) == 1, z.ri())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
             : py::dyn::getattr(site_i_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(139);
@@ -3534,7 +3618,9 @@ Any lambda_closure_146::operator()(Any z)
     Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ri())
             : py::dyn::callmethod(site_ri_1, z, {});
             SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(139);
-    return py::box(std::pair<Any, Any>{tmp_3, tmp_4});
+    Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(139);
+    Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
+    return py::box(std::pair<Any, Any>{tmp_3, tmp_6});
 }
 
 Any lambda_closure_147::operator()(Any z)
@@ -3635,8 +3721,8 @@ Any lambda_closure_153::operator()(Any z)
     static constinit const py::dyn::Site site_rs_1{"rs"};
     static constinit const py::dyn::Site site_s_2{"s"};
     static constinit const py::dyn::Site site_rs_2{"rs"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_3, (Any) put_2,
-                    (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5,
+                    (Any) put_2, (Any) tmp_6, (Any) tmp_8);
     // L146: (put(z.s, "k", "abc"), z.rs(), put(z.s, "k", None), z.rs())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->s)
             : py::dyn::getattr(site_s_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(146);
@@ -3644,14 +3730,18 @@ Any lambda_closure_153::operator()(Any z)
             SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(146);
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rs())
             : py::dyn::callmethod(site_rs_1, z, {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(146);
-    Any tmp_3 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->s)
-            : py::dyn::getattr(site_s_2, z);  SNK_KEEP(tmp_3); SNK_CHECK_GC(146);
-    Any put_2 = dyn_typed_none::put(tmp_3, py::box(str("k")), Any());
-            SNK_KEEP(put_2); SNK_DROP(tmp_3); SNK_CHECK_GC(146);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rs())
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(146);
+    Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->s)
+            : py::dyn::getattr(site_s_2, z);  SNK_KEEP(tmp_5); SNK_CHECK_GC(146);
+    Any put_2 = dyn_typed_none::put(tmp_5, py::box(str("k")), Any());
+            SNK_KEEP(put_2); SNK_DROP(tmp_5); SNK_CHECK_GC(146);
+    Any tmp_6 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rs())
             : py::dyn::callmethod(site_rs_2, z, {});
-            SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(146);
-    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_2, put_2, tmp_4});
+            SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(146);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(146);
+    Any tmp_8 = py::box(tmp_7);  SNK_KEEP(tmp_8); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any, Any>{put_1, tmp_4, put_2, tmp_8});
 }
 
 Any lambda_closure_154::operator()(Any z)
@@ -3725,7 +3815,7 @@ Any lambda_closure_159::operator()(Any z)
 
     static constinit const py::dyn::Site site_di_1{"di"};
     static constinit const py::dyn::Site site_rdi_1{"rdi"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) tmp_2, (Any) put_1, (Any) tmp_3);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) k, (Any) tmp_2, (Any) put_1, (Any) tmp_3, (Int) tmp_4);
     // L152: (put(z.di, "k", {"k": 6}), z.rdi())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->di)
             : py::dyn::getattr(site_di_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(152);
@@ -3737,7 +3827,8 @@ Any lambda_closure_159::operator()(Any z)
     Any tmp_3 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->rdi())
             : py::dyn::callmethod(site_rdi_1, z, {});
             SNK_KEEP(tmp_3); SNK_DROP(z); SNK_CHECK_GC(152);
-    return py::box(std::pair<Any, Any>{put_1, tmp_3});
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(152);
+    return py::box(std::pair<Any, Any>{put_1, py::box(tmp_4)});
 }
 
 Any lambda_closure_160::operator()(Any z)
@@ -3900,7 +3991,7 @@ Any lambda_closure_167::operator()(Any z)
     SNK_DEF("<lambda>", 160, Any);
 
     static constinit const py::dyn::Site site_ro_1{"ro"};
-            SNK_ROOTS(z, (Zoo*) tmp_1, (Any) shorter_value, (Any) tmp_2);
+            SNK_ROOTS(z, (Zoo*) tmp_1, (Any) shorter_value, (Any) tmp_2, (str) tmp_3);
     // L160: (keep_o(z, {"k": Animal("p")}), z.ro())
     Zoo* tmp_1 = py::dyn::to_object<Zoo>(z, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(160);
     dyn_typed_none::keep_o(tmp_1, dict<str, Animal*>{{"k", py::init(py::make<Animal>(), "p")}});
@@ -3909,7 +4000,8 @@ Any lambda_closure_167::operator()(Any z)
     Any tmp_2 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
             : py::dyn::callmethod(site_ro_1, z, {});
             SNK_KEEP(tmp_2); SNK_DROP(z); SNK_CHECK_GC(160);
-    return py::box(std::pair<Any, Any>{shorter_value, tmp_2});
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(160);
+    return py::box(std::pair<Any, Any>{shorter_value, py::box(tmp_3)});
 }
 
 Any lambda_closure_168::operator()(Any z)
@@ -3919,7 +4011,7 @@ Any lambda_closure_168::operator()(Any z)
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
             SNK_ROOTS(z, (Zoo*) tmp_1, (Any) tmp_2, (Any) anys_1, (dict<str, Animal*>) tmp_3,
-                    (Any) shorter_value, (Any) tmp_4);
+                    (Any) shorter_value, (Any) tmp_4, (str) tmp_5);
     // L161: (keep_o(z, anys(z.o)), z.ro())
     Zoo* tmp_1 = py::dyn::to_object<Zoo>(z, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(161);
     Any tmp_2 = py::dyn::is_exactly<Zoo>(z)
@@ -3937,7 +4029,8 @@ Any lambda_closure_168::operator()(Any z)
     Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
             : py::dyn::callmethod(site_ro_1, z, {});
             SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(161);
-    return py::box(std::pair<Any, Any>{shorter_value, tmp_4});
+    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(161);
+    return py::box(std::pair<Any, Any>{shorter_value, py::box(tmp_5)});
 }
 
 Any lambda_closure_169::operator()(Any z)

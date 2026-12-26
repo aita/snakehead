@@ -133,7 +133,7 @@ void Deep::trace_fields(py::Tracer& t) const
 const py::GcType Deep::gc_type{sizeof(Deep), &py::trace_object<Deep>, Level::gc_type.finalize,
         false, 0, &Deep::descriptor};
 const py::Descriptor Deep::descriptor{"Deep", &Level::descriptor, &Deep::gc_type, "__main__",
-        py::type_id("__main__", "Deep"), py::Kind::Class, 0, py::object_offset_of<Deep>, 1,
-        py::ancestors<Level>};
+        py::type_id("__main__", "Deep"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Deep>, 1, py::ancestors<Level>};
 
 }  // namespace snk::fault_class_method

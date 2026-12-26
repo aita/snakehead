@@ -66,8 +66,8 @@ template <class T> void Holder<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Holder<T>::gc_type{sizeof(Holder<T>),
         &py::trace_object<Holder<T>>, nullptr, false, 0, &Holder<T>::descriptor};
 template <class T> const py::Descriptor Holder<T>::descriptor{"Holder", nullptr,
-        &Holder<T>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class, 0,
-        py::object_offset_of<Holder<T>>};
+        &Holder<T>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Holder<T>>};
 
 // L16: def gather[T](fs: list[F[T]]) -> list[T]:
 template <class T> list<T> gather(list<py::Future<T>*> fs)

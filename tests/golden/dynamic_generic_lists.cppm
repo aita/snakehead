@@ -15,6 +15,7 @@ module;
 export module dynamic_generic_lists;
 
 import snakehead;
+import random;
 
 namespace snk::dynamic_generic_lists {
 
@@ -30,7 +31,7 @@ struct D : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any xs{};
-    Any r{};
+    py::member<::snk::random::Random> r{};
     Any dyn_attrs_{};
 
     // L5: def __init__(self, xs):
@@ -68,7 +69,12 @@ void snk_h_start();
 // the names of class D for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_D_fields_[] = {
     py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<D*>(o)->xs; }),
-    py::dyn::any_field("r", [](Object* o) -> Any* { return &static_cast<D*>(o)->r; }),
+    {"r",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::random::Random*>(static_cast<D*>(o)->r)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::random::Random>(v, false); if (py::raised()) return;
+        static_cast<D*>(o)->r = x; }},
 };
 inline const py::dyn::Param snk_dyn_D_params0_[] = {{"xs", 0, false}};
 inline const py::dyn::Method snk_dyn_D_methods_[] = {

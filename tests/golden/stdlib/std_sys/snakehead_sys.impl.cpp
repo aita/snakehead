@@ -158,6 +158,6 @@ const py::GcType float_info::gc_type{sizeof(float_info), &py::trace_object<float
         false, 0, &float_info::descriptor};
 const py::Descriptor float_info::descriptor{"snakehead_sys.float_info", nullptr,
         &float_info::gc_type, "snakehead_sys", py::type_id("snakehead_sys", "float_info"),
-        py::Kind::Class, 0, py::object_offset_of<float_info>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<float_info>};
 
 }  // namespace snk::snakehead_sys

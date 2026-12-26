@@ -20,7 +20,8 @@ import snakehead;
 namespace snk::dyn_typed_sets {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::frozenset, py::set, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::frozenset, py::list, py::set, py::str,
+        py::tuple_of;
 
 }  // namespace snk::dyn_typed_sets
 
@@ -51,13 +52,13 @@ struct Shop : Object {
 };
 
 inline Any SET{};
-inline Any NUMS{};
+inline list<std::pair<Any, Any>> NUMS = list<std::pair<Any, Any>>::of_object(nullptr);
 
 // L27: def result(f, *args):
-Any result(Any f, tuple_of<Any> _dyn_args);
+str result(Any f, tuple_of<Any> _dyn_args);
 
 // L35: def both(name, typed, plain, ops):
-void both(Any name, Any typed, Any plain, Any ops);
+void both(str name, Any typed, Any plain, Any ops);
 
 // L42: def loop(d):
 Any loop(Any d);
@@ -78,14 +79,35 @@ void grow(set<Int> s, Int n);
 SNK_SMALL str corner(dict<std::pair<Int, Int>, str> d);
 
 // L100: lambda s:
-struct lambda_closure_77 {
+struct lambda_closure_78 {
     Any operator()(Any s);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L100: lambda s:
-struct lambda_closure_78 {
+struct lambda_closure_79 {
+    Any operator()(Any s);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L100: lambda s:
+struct lambda_closure_80 {
+    Any operator()(Any s);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L100: lambda s:
+struct lambda_closure_81 {
+    Any operator()(Any s);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L100: lambda s:
+struct lambda_closure_82 {
     Any operator()(Any s);
 
     void trace_fields(py::Tracer&) const;
@@ -535,7 +557,7 @@ struct lambda_closure_62 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L87: lambda s:
+// L86: lambda s:
 struct lambda_closure_63 {
     Any operator()(Any s);
 
@@ -570,7 +592,7 @@ struct lambda_closure_67 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L88: lambda s:
+// L87: lambda s:
 struct lambda_closure_68 {
     Any operator()(Any s);
 
@@ -605,7 +627,7 @@ struct lambda_closure_72 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L89: lambda s:
+// L88: lambda s:
 struct lambda_closure_73 {
     Any operator()(Any s);
 
@@ -626,8 +648,15 @@ struct lambda_closure_75 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L90: lambda s:
+// L89: lambda s:
 struct lambda_closure_76 {
+    Any operator()(Any s);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L90: lambda s:
+struct lambda_closure_77 {
     Any operator()(Any s);
 
     void trace_fields(py::Tracer&) const;

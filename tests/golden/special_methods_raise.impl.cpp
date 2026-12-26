@@ -1946,14 +1946,20 @@ void Plain::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(Plain, "Plain", "__main__");
+const py::GcType Plain::gc_type{sizeof(Plain), &py::trace_object<Plain>, nullptr, false, 0,
+        &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>};
 
 void Frozen::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(Frozen, "Frozen", "__main__");
+const py::GcType Frozen::gc_type{sizeof(Frozen), &py::trace_object<Frozen>, nullptr, false, 0,
+        &Frozen::descriptor};
+const py::Descriptor Frozen::descriptor{"Frozen", nullptr, &Frozen::gc_type, "__main__",
+        py::type_id("__main__", "Frozen"), py::Kind::Class, 0, py::object_offset_of<Frozen>};
 
 void Named::trace_fields(py::Tracer& t) const
 {
@@ -1972,7 +1978,10 @@ void Holder::trace_fields(py::Tracer& t) const
     py::trace(t, this->c);
 }
 
-SNK_CLASS_TABLES(Holder, "Holder", "__main__");
+const py::GcType Holder::gc_type{sizeof(Holder), &py::trace_object<Holder>, nullptr, false, 0,
+        &Holder::descriptor};
+const py::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
+        py::type_id("__main__", "Holder"), py::Kind::Class, 0, py::object_offset_of<Holder>};
 
 void Below::trace_fields(py::Tracer& t) const
 {
@@ -1990,7 +1999,10 @@ void Differs::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(Differs, "Differs", "__main__");
+const py::GcType Differs::gc_type{sizeof(Differs), &py::trace_object<Differs>, nullptr, false, 0,
+        &Differs::descriptor};
+const py::Descriptor Differs::descriptor{"Differs", nullptr, &Differs::gc_type, "__main__",
+        py::type_id("__main__", "Differs"), py::Kind::Class, 0, py::object_offset_of<Differs>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

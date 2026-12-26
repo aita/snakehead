@@ -1881,253 +1881,253 @@ file logging.impl.cpp ../../stdlib/logging/__init__.py
 179 116 def formatTime(self, record: Any, datefmt: str | None = None) -> str:
 190 117 if datefmt is not None and datefmt:
 192 118 return record.created.strftime(datefmt)
-202 119 return "%s,%03d" % (record.created.strftime("%Y-%m-%d %H:%M:%S"), record.msecs)
-217 121 def usesTime(self) -> bool:
-222 122 return "%(asctime)" in self._fmt
-229 124 def format(self, record: Any) -> str:
-241 125 """Format the specified record as text."""
-247 126 record.message = record.getMessage()
-257 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
-270 128 "message": record.message}
-272 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
-274 128 "message": record.message}
-277 129 if self.usesTime():
-280 130 values["asctime"] = self.formatTime(record, self.datefmt)
-291 131 s = self._fmt % values
-296 132 if record.exc_text:
-302 133 if s[-1:] != "\n":
-306 134 s = s + "\n"
-309 135 s = s + record.exc_text
-315 136 return s
-320 145 def __init__(self, level: Any = NOTSET) -> None:
-325 146 self.level = _checkLevel(level)
-327 147 self.formatter: Any = None
-331 149 def setLevel(self, level: Any) -> None:
-336 150 self.level = _checkLevel(level)
-341 152 def setFormatter(self, fmt: Any) -> None:
-343 153 self.formatter = fmt
-347 155 def format(self, record: Any) -> str:
-352 156 fmt = self.formatter if self.formatter is not None else _defaultFormatter
-355 157 return fmt.format(record)
-365 159 def emit(self, record: Any) -> None:
-370 160 raise NotImplementedError("emit must be implemented by Handler subclasses")
-375 162 def handle(self, record: Any) -> None:
-379 163 self.emit(record)
-383 165 def handleError(self, record: Any, error: Exception) -> None:
-391 167 print("--- Logging error ---", file=sys.stderr)
-393 168 print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
-397 169 print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
-409 175 def __init__(self, stream: Any = None) -> None:
-413 176 super().__init__()
-414 177 self.stream = stream
-418 179 def emit(self, record: Any) -> None:
-424 180 try:
-427 181 msg = self.format(record)
-429 182 if self.stream is None:
-430 183 print(msg, file=sys.stderr)
-433 185 self.stream.write(msg + "\n")
-l 426 438
-439 187 self.handleError(record, e)
-l 439 440
-444 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-448 207 self.name = name
-450 208 self.level = _checkLevel(level)
-453 209 self.parent: Any = None
-454 210 self.propagate = True
-455 211 self.handlers: list[Any] = []
-456 212 self.disabled = False
-460 214 def setLevel(self, level: Any) -> None:
-465 215 self.level = _checkLevel(level)
-470 217 def getEffectiveLevel(self) -> int:
-478 218 logger: Any = self
-479 219 while logger is not None:
-482 220 if logger.level:
-488 221 return logger.level
-494 222 logger = logger.parent
-497 223 return NOTSET
-501 225 def isEnabledFor(self, level: int) -> bool:
-507 226 if self.disabled or _disable[0] >= level:
-516 227 return False
-519 228 return level >= self.getEffectiveLevel()
-524 230 def addHandler(self, hdlr: Any) -> None:
-530 231 if hdlr not in self.handlers:
-534 232 self.handlers.append(hdlr)
-539 234 def removeHandler(self, hdlr: Any) -> None:
-547 235 if hdlr in self.handlers:
-551 236 self.handlers.remove(hdlr)
-556 238 def hasHandlers(self) -> bool:
-563 239 c: Any = self
-564 240 while c is not None:
-567 241 if c.handlers:
-571 242 return True
-575 243 if not c.propagate:
-579 244 break
-581 245 c = c.parent
-584 246 return False
-588 248 def getChild(self, suffix: str) -> Any:
-594 249 if self is not root:
-599 250 suffix = self.name + "." + suffix
-605 251 return getLogger(suffix)
-611 253 def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
-615 254 exc_text = ""
-634 255 for key in kwargs:
-649 256 if key == "exc_info":
-655 257 if kwargs[key]:
-659 258 exc_text = traceback.format_exc().rstrip("\n")
-665 259 if exc_text == "NoneType: None":
-667 260 exc_text = ""
-676 261 elif key in ("extra", "stack_info", "stacklevel"):
-688 262 raise NotImplementedError("logging: " + key + "= is not supported")
-696 264 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
-708 265 record = LogRecord(self.name, level, msg, args, exc_text)
-713 266 self.handle(record)
-717 268 def handle(self, record: Any) -> None:
-731 269 if self.disabled:
-741 270 return
-743 271 c: Any = self
-744 272 found = 0
-745 273 while c is not None:
-751 274 for hdlr in c.handlers:
-758 275 found += 1
-761 276 if record.levelno >= hdlr.level:
-769 277 hdlr.handle(record)
-780 278 c = c.parent if c.propagate else None
-797 280 if found == 0 and record.levelno >= WARNING:
-807 281 print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
-834 283 def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-840 285 if self.isEnabledFor(DEBUG):
-842 286 self._log(DEBUG, msg, args, kwargs)
-848 288 def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-854 290 if self.isEnabledFor(INFO):
-856 291 self._log(INFO, msg, args, kwargs)
-862 293 def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-868 295 if self.isEnabledFor(WARNING):
-870 296 self._log(WARNING, msg, args, kwargs)
-875 298 def warn(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-882 299 self.warning(msg, *args, **kwargs)
-893 301 def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-899 303 if self.isEnabledFor(ERROR):
-901 304 self._log(ERROR, msg, args, kwargs)
-907 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-913 308 if "exc_info" not in kwargs:
-914 309 kwargs["exc_info"] = True
-917 310 self.error(msg, *args, **kwargs)
-928 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-934 314 if self.isEnabledFor(CRITICAL):
-936 315 self._log(CRITICAL, msg, args, kwargs)
-941 317 def fatal(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-948 318 self.critical(msg, *args, **kwargs)
-958 320 def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-962 321 if not isinstance(level, int):
-964 322 raise TypeError("level must be an integer")
-968 323 if self.isEnabledFor(level):
-970 324 self._log(level, msg, args, kwargs)
-976 46 def getLevelName(level: Any) -> Any:
-982 48 if level in _names:
-986 49 return _names[level]
-991 50 if level in _levels:
-995 51 return _levels[level]
-999 52 return "Level %s" % level
-1005 55 def addLevelName(level: int, levelName: str) -> None:
-1009 57 _names[level] = levelName
-1010 58 _levels[levelName] = level
-1018 61 def _checkLevel(level: Any) -> int:
-1022 62 if isinstance(level, int):
-1024 63 return level
-1027 64 if isinstance(level, str):
-1030 65 if level not in _levels:
-1034 66 raise ValueError("Unknown level: %r" % level)
-1038 67 return _levels[level]
-1043 68 raise TypeError("Level not an integer or a valid string: %r" % (level,))
-1054 331 def getLogger(name: str | None = None) -> Logger:
-1069 332 """Return a logger with the specified name (the root logger without one)."""
-1077 333 if name is None or name == "" or name == root.name:
-1101 334 return root
-1108 335 if name in _loggers:
-1112 336 return _loggers[name]
-1121 337 logger = Logger(name)
-1126 338 _loggers[name] = logger
-1130 340 logger.parent = root
-1136 341 i = name.rfind(".")
-1143 342 while i > 0:
-1148 343 above = name[:i]
-1165 344 if above in _loggers:
-1170 345 logger.parent = _loggers[above]
-1180 346 break
-1183 347 i = name.rfind(".", 0, i)
-1187 348 prefix = name + "."
-1193 349 for other in _loggers:
-1200 350 child = _loggers[other]
-1209 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
-1240 352 child.parent = logger
-1251 353 return logger
-1257 356 def disable(level: int = CRITICAL) -> None:
-1261 358 _disable[0] = level
-1265 361 def basicConfig(**kwargs: Any) -> None:
-1277 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
-1289 364 if "force" in kwargs and kwargs["force"]:
-1295 365 root.handlers.clear()
-1303 366 for key in kwargs:
-1308 367 if key in ("filename", "filemode", "encoding", "errors"):
-1325 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
-1334 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
-1350 370 raise ValueError("Unrecognised argument(s): " + key)
-1362 366 for key in kwargs:
-1365 371 if root.handlers:
-1372 372 return
-1374 373 if "handlers" in kwargs and "stream" in kwargs:
-1377 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
-1384 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
-1406 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
-1428 377 for h in handlers:
-1435 378 if h.formatter is None:
-1438 379 h.setFormatter(fmt)
-1444 380 root.addHandler(h)
-1452 381 if "level" in kwargs:
-1454 382 root.setLevel(kwargs["level"])
-1474 385 def _ready() -> Any:
-1481 387 if not root.handlers:
-1488 388 basicConfig()
-1491 389 return root
-1501 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
-1509 393 _ready().debug(msg, *args, **kwargs)
-1519 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
-1527 397 _ready().info(msg, *args, **kwargs)
-1537 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
-1545 401 _ready().warning(msg, *args, **kwargs)
-1555 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
-1563 405 _ready().warning(msg, *args, **kwargs)
-1573 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
-1581 409 _ready().error(msg, *args, **kwargs)
-1591 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
-1599 413 _ready().exception(msg, *args, **kwargs)
-1609 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
-1617 417 _ready().critical(msg, *args, **kwargs)
-1627 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-1635 421 _ready().log(level, msg, *args, **kwargs)
-1645 19 import datetime
-1651 21 import traceback
-1652 0 
-1661 29 CRITICAL: int = 50
-1662 30 FATAL: int = 50
-1663 31 ERROR: int = 40
-1664 32 WARNING: int = 30
-1665 33 WARN: int = 30
-1666 34 INFO: int = 20
-1667 35 DEBUG: int = 10
-1668 36 NOTSET: int = 0
-1670 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
-1676 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
-1686 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
-1694 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
-1700 139 _defaultFormatter = Formatter()
-1705 145 def __init__(self, level: Any = NOTSET) -> None:
-1708 200 _disable = [0]
-1710 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-1714 327 root = Logger("root", WARNING)
-1719 328 _loggers: dict[str, Any] = {}
-1722 356 def disable(level: int = CRITICAL) -> None:
-1729 19 import datetime
+208 119 return "%s,%03d" % (record.created.strftime("%Y-%m-%d %H:%M:%S"), record.msecs)
+231 121 def usesTime(self) -> bool:
+236 122 return "%(asctime)" in self._fmt
+243 124 def format(self, record: Any) -> str:
+255 125 """Format the specified record as text."""
+261 126 record.message = record.getMessage()
+271 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
+284 128 "message": record.message}
+286 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
+288 128 "message": record.message}
+291 129 if self.usesTime():
+294 130 values["asctime"] = self.formatTime(record, self.datefmt)
+305 131 s = self._fmt % values
+310 132 if record.exc_text:
+316 133 if s[-1:] != "\n":
+320 134 s = s + "\n"
+323 135 s = s + record.exc_text
+329 136 return s
+334 145 def __init__(self, level: Any = NOTSET) -> None:
+339 146 self.level = _checkLevel(level)
+341 147 self.formatter: Any = None
+345 149 def setLevel(self, level: Any) -> None:
+350 150 self.level = _checkLevel(level)
+355 152 def setFormatter(self, fmt: Any) -> None:
+357 153 self.formatter = fmt
+361 155 def format(self, record: Any) -> str:
+366 156 fmt = self.formatter if self.formatter is not None else _defaultFormatter
+369 157 return fmt.format(record)
+379 159 def emit(self, record: Any) -> None:
+384 160 raise NotImplementedError("emit must be implemented by Handler subclasses")
+389 162 def handle(self, record: Any) -> None:
+393 163 self.emit(record)
+397 165 def handleError(self, record: Any, error: Exception) -> None:
+405 167 print("--- Logging error ---", file=sys.stderr)
+407 168 print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
+411 169 print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
+423 175 def __init__(self, stream: Any = None) -> None:
+427 176 super().__init__()
+428 177 self.stream = stream
+432 179 def emit(self, record: Any) -> None:
+438 180 try:
+441 181 msg = self.format(record)
+443 182 if self.stream is None:
+444 183 print(msg, file=sys.stderr)
+447 185 self.stream.write(msg + "\n")
+l 440 452
+453 187 self.handleError(record, e)
+l 453 454
+458 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+462 207 self.name = name
+464 208 self.level = _checkLevel(level)
+467 209 self.parent: Any = None
+468 210 self.propagate = True
+469 211 self.handlers: list[Any] = []
+470 212 self.disabled = False
+474 214 def setLevel(self, level: Any) -> None:
+479 215 self.level = _checkLevel(level)
+484 217 def getEffectiveLevel(self) -> int:
+492 218 logger: Any = self
+493 219 while logger is not None:
+496 220 if logger.level:
+502 221 return logger.level
+505 222 logger = logger.parent
+508 223 return NOTSET
+512 225 def isEnabledFor(self, level: int) -> bool:
+518 226 if self.disabled or _disable[0] >= level:
+527 227 return False
+530 228 return level >= self.getEffectiveLevel()
+535 230 def addHandler(self, hdlr: Any) -> None:
+541 231 if hdlr not in self.handlers:
+545 232 self.handlers.append(hdlr)
+550 234 def removeHandler(self, hdlr: Any) -> None:
+558 235 if hdlr in self.handlers:
+562 236 self.handlers.remove(hdlr)
+567 238 def hasHandlers(self) -> bool:
+574 239 c: Any = self
+575 240 while c is not None:
+578 241 if c.handlers:
+582 242 return True
+586 243 if not c.propagate:
+590 244 break
+592 245 c = c.parent
+595 246 return False
+599 248 def getChild(self, suffix: str) -> Any:
+605 249 if self is not root:
+610 250 suffix = self.name + "." + suffix
+616 251 return getLogger(suffix)
+622 253 def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
+626 254 exc_text = ""
+645 255 for key in kwargs:
+660 256 if key == "exc_info":
+666 257 if kwargs[key]:
+670 258 exc_text = traceback.format_exc().rstrip("\n")
+676 259 if exc_text == "NoneType: None":
+678 260 exc_text = ""
+687 261 elif key in ("extra", "stack_info", "stacklevel"):
+699 262 raise NotImplementedError("logging: " + key + "= is not supported")
+707 264 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
+719 265 record = LogRecord(self.name, level, msg, args, exc_text)
+724 266 self.handle(record)
+728 268 def handle(self, record: Any) -> None:
+742 269 if self.disabled:
+752 270 return
+754 271 c: Any = self
+755 272 found = 0
+756 273 while c is not None:
+762 274 for hdlr in c.handlers:
+769 275 found += 1
+772 276 if record.levelno >= hdlr.level:
+780 277 hdlr.handle(record)
+791 278 c = c.parent if c.propagate else None
+808 280 if found == 0 and record.levelno >= WARNING:
+818 281 print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
+845 283 def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+851 285 if self.isEnabledFor(DEBUG):
+853 286 self._log(DEBUG, msg, args, kwargs)
+859 288 def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+865 290 if self.isEnabledFor(INFO):
+867 291 self._log(INFO, msg, args, kwargs)
+873 293 def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+879 295 if self.isEnabledFor(WARNING):
+881 296 self._log(WARNING, msg, args, kwargs)
+886 298 def warn(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+893 299 self.warning(msg, *args, **kwargs)
+904 301 def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+910 303 if self.isEnabledFor(ERROR):
+912 304 self._log(ERROR, msg, args, kwargs)
+918 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+924 308 if "exc_info" not in kwargs:
+925 309 kwargs["exc_info"] = True
+928 310 self.error(msg, *args, **kwargs)
+939 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+945 314 if self.isEnabledFor(CRITICAL):
+947 315 self._log(CRITICAL, msg, args, kwargs)
+952 317 def fatal(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+959 318 self.critical(msg, *args, **kwargs)
+969 320 def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+973 321 if not isinstance(level, int):
+975 322 raise TypeError("level must be an integer")
+979 323 if self.isEnabledFor(level):
+981 324 self._log(level, msg, args, kwargs)
+987 46 def getLevelName(level: Any) -> Any:
+993 48 if level in _names:
+997 49 return _names[level]
+1002 50 if level in _levels:
+1006 51 return _levels[level]
+1010 52 return "Level %s" % level
+1016 55 def addLevelName(level: int, levelName: str) -> None:
+1020 57 _names[level] = levelName
+1021 58 _levels[levelName] = level
+1029 61 def _checkLevel(level: Any) -> int:
+1033 62 if isinstance(level, int):
+1035 63 return level
+1038 64 if isinstance(level, str):
+1041 65 if level not in _levels:
+1045 66 raise ValueError("Unknown level: %r" % level)
+1049 67 return _levels[level]
+1054 68 raise TypeError("Level not an integer or a valid string: %r" % (level,))
+1065 331 def getLogger(name: str | None = None) -> Logger:
+1080 332 """Return a logger with the specified name (the root logger without one)."""
+1088 333 if name is None or name == "" or name == root.name:
+1112 334 return root
+1119 335 if name in _loggers:
+1123 336 return _loggers[name]
+1132 337 logger = Logger(name)
+1137 338 _loggers[name] = logger
+1141 340 logger.parent = root
+1147 341 i = name.rfind(".")
+1154 342 while i > 0:
+1159 343 above = name[:i]
+1176 344 if above in _loggers:
+1181 345 logger.parent = _loggers[above]
+1191 346 break
+1194 347 i = name.rfind(".", 0, i)
+1198 348 prefix = name + "."
+1204 349 for other in _loggers:
+1211 350 child = _loggers[other]
+1220 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
+1251 352 child.parent = logger
+1262 353 return logger
+1268 356 def disable(level: int = CRITICAL) -> None:
+1272 358 _disable[0] = level
+1276 361 def basicConfig(**kwargs: Any) -> None:
+1288 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
+1300 364 if "force" in kwargs and kwargs["force"]:
+1306 365 root.handlers.clear()
+1314 366 for key in kwargs:
+1319 367 if key in ("filename", "filemode", "encoding", "errors"):
+1336 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
+1345 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
+1361 370 raise ValueError("Unrecognised argument(s): " + key)
+1373 366 for key in kwargs:
+1376 371 if root.handlers:
+1383 372 return
+1385 373 if "handlers" in kwargs and "stream" in kwargs:
+1388 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
+1395 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
+1417 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
+1439 377 for h in handlers:
+1446 378 if h.formatter is None:
+1449 379 h.setFormatter(fmt)
+1455 380 root.addHandler(h)
+1463 381 if "level" in kwargs:
+1465 382 root.setLevel(kwargs["level"])
+1485 385 def _ready() -> Any:
+1492 387 if not root.handlers:
+1499 388 basicConfig()
+1502 389 return root
+1512 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
+1520 393 _ready().debug(msg, *args, **kwargs)
+1530 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
+1538 397 _ready().info(msg, *args, **kwargs)
+1548 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
+1556 401 _ready().warning(msg, *args, **kwargs)
+1566 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
+1574 405 _ready().warning(msg, *args, **kwargs)
+1584 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
+1592 409 _ready().error(msg, *args, **kwargs)
+1602 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
+1610 413 _ready().exception(msg, *args, **kwargs)
+1620 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
+1628 417 _ready().critical(msg, *args, **kwargs)
+1638 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+1646 421 _ready().log(level, msg, *args, **kwargs)
+1656 19 import datetime
+1662 21 import traceback
+1663 0 
+1672 29 CRITICAL: int = 50
+1673 30 FATAL: int = 50
+1674 31 ERROR: int = 40
+1675 32 WARNING: int = 30
+1676 33 WARN: int = 30
+1677 34 INFO: int = 20
+1678 35 DEBUG: int = 10
+1679 36 NOTSET: int = 0
+1681 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
+1687 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
+1697 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
+1705 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
+1711 139 _defaultFormatter = Formatter()
+1716 145 def __init__(self, level: Any = NOTSET) -> None:
+1719 200 _disable = [0]
+1721 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+1725 327 root = Logger("root", WARNING)
+1730 328 _loggers: dict[str, Any] = {}
+1733 356 def disable(level: int = CRITICAL) -> None:
+1740 19 import datetime
 file std_logging.cppm std_logging.py
 26 5 class Out:
 40 14 class Point:

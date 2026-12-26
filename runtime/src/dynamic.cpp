@@ -1313,8 +1313,12 @@ void attribute_store_error(const Any& a, std::string_view name)
 {
     const std::string_view type = type_name(a);
     for (const std::string_view plain : {"NoneType", "int", "float", "bool", "str", "bytes", "bytearray", "list", "tuple", "dict", "set", "frozenset", "range"})
-        if (type == plain)
+        if (type == plain) {
+            const bool data = a.kind() == Kind::Int || a.kind() == Kind::Bool || a.kind() == Kind::Float || type == "range";   // (n.real and the like: other words)
+            if (!data && has_builtin_method(type, name))
+                return raise_built(FaultKind::AttributeError, [&] { return quoted(a) + " object attribute '" + std::string(name) + "' is read-only"; });
             return missing_attribute(a, name, " and no __dict__ for setting new attributes");
+        }
     missing_attribute(a, name, "");
 }
 
@@ -8089,6 +8093,31 @@ static char pairs_of(const Any& a, DynPair pair, void* data)
     return 'd';
 }
 
+// a is b (dynamic.hpp's is_same, for what is no object of a class)
+bool is_same_other(const Any& a, const Any& b)
+{
+    // (numbers by their value, as in PyPy: a float by its bits, and there is one nan, as there is one empty tuple)
+    const auto same_value = [&] {
+        if (a.kind() != Kind::Float)
+            return a.kind() == Kind::None || equal(a, b);
+        const double x = a.float_value(), y = b.float_value();
+        return std::bit_cast<std::uint64_t>(x) == std::bit_cast<std::uint64_t>(y) || (std::isnan(x) && std::isnan(y));
+    };
+    const auto empty = [](const Any& v) { return is_plain_tuple(v) && list<Any>::of_object(static_cast<ListObject<Any>*>(v.object())).size() == 0; };
+    const Kind kind = a.kind();   // (a dict's and a set's descriptor is that of the form it had)
+    const bool same = ((kind == Kind::Dict || kind == Kind::Set) && b.kind() == kind ? identity(a) == identity(b)
+                       : a.type() == b.type() && (a.object() != nullptr || b.object() != nullptr ? identity(a) == identity(b) : same_value()))
+                      || (empty(a) && empty(b));
+    if (!same && watching_lists) [[unlikely]] {
+        if (is_list(a) && is_list(b))
+            return identity(a) == identity(b);
+        check_same_value(a, b);
+    }
+    if (!same && is_list(a) && is_list(b) && is_field_list(a) != is_field_list(b)) [[unlikely]]
+        is_field_list(a) ? check_same_list(b.object(), field_list(a)->of) : check_same_list(a.object(), field_list(b)->of);
+    return same;
+}
+
 Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
 {
     const Any* x = args.begin();
@@ -8106,28 +8135,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::IAdd: case Op::ISub: case Op::IMul: case Op::IMatMul: case Op::ITrueDiv: case Op::IFloorDiv:
     case Op::IMod: case Op::IPow: case Op::ILShift: case Op::IRShift: case Op::IAnd: case Op::IOr: case Op::IXor:
         return inplace(static_cast<Op>(static_cast<int>(op) - static_cast<int>(Op::IAdd)), x[0], x[1]);
-    case Op::Is: case Op::IsNot: {
-        // (numbers by their value, as in PyPy: a float by its bits, and there is one nan, as there is one empty tuple)
-        const auto same_value = [&] {
-            if (x[0].kind() != Kind::Float)
-                return x[0].kind() == Kind::None || equal(x[0], x[1]);
-            const double a = x[0].float_value(), b = x[1].float_value();
-            return std::bit_cast<std::uint64_t>(a) == std::bit_cast<std::uint64_t>(b) || (std::isnan(a) && std::isnan(b));
-        };
-        const auto empty = [](const Any& a) { return is_plain_tuple(a) && list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())).size() == 0; };
-        const Kind kind = x[0].kind();   // (a dict's and a set's descriptor is that of the form it had)
-        const bool same = ((kind == Kind::Dict || kind == Kind::Set) && x[1].kind() == kind ? identity(x[0]) == identity(x[1])
-                           : x[0].type() == x[1].type() && (x[0].object() != nullptr || x[1].object() != nullptr ? identity(x[0]) == identity(x[1]) : same_value()))
-                          || (empty(x[0]) && empty(x[1]));
-        if (!same && watching_lists) [[unlikely]] {
-            if (is_list(x[0]) && is_list(x[1]))
-                return Any::of_bool((identity(x[0]) == identity(x[1])) == (op == Op::Is));
-            check_same_value(x[0], x[1]);
-        }
-        if (!same && is_list(x[0]) && is_list(x[1]) && is_field_list(x[0]) != is_field_list(x[1])) [[unlikely]]
-            is_field_list(x[0]) ? check_same_list(x[1].object(), field_list(x[0])->of) : check_same_list(x[0].object(), field_list(x[1])->of);
-        return Any::of_bool(same == (op == Op::Is));
-    }
+    case Op::Is: case Op::IsNot:
+        return Any::of_bool(is_same_other(x[0], x[1]) == (op == Op::Is));
     case Op::Eq: case Op::Ne: {
         bool same = false;
         if (is_set(x[0]) && is_set(x[1]) && x[0].object() == x[1].object())   // s == s looks its elements up, as set_richcompare
@@ -8677,6 +8686,10 @@ Any lshift(Any a, Any b)
 [[gnu::noinline]] bool compares_rest(Op op, Any a, Any b);
 bool compares(Op op, Any a, Any b)
 {
+    // two objects of classes that have no __eq__: the same object or not, with no look for the method
+    if ((op == Op::Eq || op == Op::Ne) && a.kind() == Kind::Class && b.kind() == Kind::Class
+        && (a.type()->flags & b.type()->flags & DescFlags::identity_eq) != 0)
+        return (a.object_unchecked() == b.object_unchecked()) == (op == Op::Eq);
     // an int that a double holds exactly, and a float: the comparison of the two doubles
     if (double x, y; (a.type() == &float_type || b.type() == &float_type) && exact_double(a, x) && exact_double(b, y)) {
         switch (op) {
@@ -9054,7 +9067,7 @@ void setitem_rest(Any a, Any key, Any v)
     (void)run(Op::SetItem, "", {a, key, v});
 }
 
-Int len(Any a)
+Int len_other(Any a)
 {
     if (items_here(a))
         return Int::of_size(items_in(a)->items.size());

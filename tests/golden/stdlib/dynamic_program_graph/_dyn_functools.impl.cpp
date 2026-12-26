@@ -198,17 +198,13 @@ Any reduce(Any function, Any iterable, Any initial)
     //              raise TypeError("reduce() of empty iterable with no initial value")
     //      else:
     //          value = initial
-    bool tmp_3 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {initial, _dyn_functools::_missing}));  SNK_CHECK(22);
+    bool tmp_3 = py::dyn::is_same(initial, _dyn_functools::_missing);  SNK_CHECK(22);
     if (tmp_3) {
         value = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_functools::_missing});
                 SNK_KEEP(value); SNK_CHECK(23);
         // L24: if value is _missing:
         //          raise TypeError("reduce() of empty iterable with no initial value")
-        bool tmp_4 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                {value, _dyn_functools::_missing}));  SNK_CHECK(24);
+        bool tmp_4 = py::dyn::is_same(value, _dyn_functools::_missing);  SNK_CHECK(24);
         if (tmp_4) {
             // L25: raise TypeError("reduce() of empty iterable with no initial value")
             SNK_RAISE(py::exception_with<TypeError>(
@@ -287,8 +283,8 @@ void partial::trace_fields(py::Tracer& t) const
 const py::GcType partial::gc_type{sizeof(partial), &py::trace_object<partial>, nullptr, false, 0,
         &partial::descriptor};
 const py::Descriptor partial::descriptor{"functools.partial", nullptr, &partial::gc_type,
-        "functools", py::type_id("functools", "partial"), py::Kind::Class, 0,
-        py::object_offset_of<partial>};
+        "functools", py::type_id("functools", "partial"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<partial>};
 static const bool partial_repr_registered_ =
         py::register_object_repr(&partial::descriptor,
         [](Object* o) -> str { return static_cast<partial*>(o)->repr_(); });

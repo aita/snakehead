@@ -22,18 +22,18 @@ using py::Any, py::Generator, py::Int, py::Iterator, py::NameError, py::fn, py::
 constexpr const char* snk_file_ = "dynamic_early_calls.py";
 
 // L12: def go(self):
-SNK_SMALL Any Base::go()
+SNK_SMALL Int Base::go()
 {
-    SNK_DEF("go", 12, Any);
+    SNK_DEF("go", 12, Int);
 
-    static constinit const py::dyn::Site site_step_1{"step"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_step_1{"step"};  SNK_ROOTS(this, (Any) tmp_1);
     // L13: return self.step() + 1
-    Any tmp_1 = py::dyn::callmethod(site_step_1, py::box(this), {});
+    Any tmp_1 = py::dyn::is_exactly_plainly<Deep>(py::box(this))
+            ? py::box(py::dyn::as_a<Deep>(py::box(this))->step())
+            : py::dyn::callmethod(site_step_1, py::box(this), {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(1)));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(13);
-    return tmp_2;
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(13);
+    return tmp_2 + 1;
 }
 
 // L17: def step(self):
@@ -232,14 +232,14 @@ Int Prop::p()
 }
 
 // L52: def zz(self):
-Int Prop::zz()
+Any Prop::zz()
 {
-    SNK_DEF_LEAF("zz", 52, Int);
+    SNK_DEF("zz", 52, Any);
 
     // L53: return V4
     SNK_REQUIRE(py::var_is_set(dynamic_early_calls::snk_h_set_V4, py::FaultKind::NameError,
             "name 'V4' is not defined"), 53);
-    return dynamic_early_calls::V4;
+    return py::box(dynamic_early_calls::V4);
 }
 
 // L55: def __eq__(self, o):
@@ -309,10 +309,11 @@ SNK_SMALL Any through(Any o)
 
     static constinit const py::dyn::Site site_go_1{"go"};  SNK_ROOTS(o, (Any) tmp_1);
     // L26: return o.go()
-    Any tmp_1 = py::dyn::is_a_plainly<Base>(o) ? py::dyn::as_a<Base>(o)->go()
+    Any tmp_1 = py::dyn::is_a_plainly<Base>(o) ? py::box(py::dyn::as_a<Base>(o)->go())
             : py::dyn::callmethod(site_go_1, o, {});
             SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(26);
-    return tmp_1;
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(26);
+    return py::box(tmp_2);
 }
 
 // L32: def register(f):
@@ -362,7 +363,7 @@ Any lambda_closure_0::operator()(Any o)
 
     static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o, (Any) tmp_1);
     // L69: o.zz()
-    Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::box(py::dyn::as_a<Prop>(o)->zz())
+    Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::dyn::as_a<Prop>(o)->zz()
             : py::dyn::callmethod(site_zz_1, o, {});
             SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(69);
     return tmp_1;
@@ -410,7 +411,7 @@ Any lambda_closure_5::operator()(Any o)
 
     static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o, (Any) tmp_1);
     // L89: o.zz()
-    Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::box(py::dyn::as_a<Prop>(o)->zz())
+    Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::dyn::as_a<Prop>(o)->zz()
             : py::dyn::callmethod(site_zz_1, o, {});
             SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(89);
     return tmp_1;
@@ -656,15 +657,18 @@ void Deep::trace_fields(py::Tracer& t) const
 const py::GcType Deep::gc_type{sizeof(Deep), &py::trace_object<Deep>, Base::gc_type.finalize, false,
         0, &Deep::descriptor};
 const py::Descriptor Deep::descriptor{"Deep", &Base::descriptor, &Deep::gc_type, "__main__",
-        py::type_id("__main__", "Deep"), py::Kind::Class, 0, py::object_offset_of<Deep>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Deep"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Deep>, 1, py::ancestors<Base>};
 
 void Prop::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Prop, "Prop", "__main__");
+const py::GcType Prop::gc_type{sizeof(Prop), &py::trace_object<Prop>, nullptr, false, 0,
+        &Prop::descriptor};
+const py::Descriptor Prop::descriptor{"Prop", nullptr, &Prop::gc_type, "__main__",
+        py::type_id("__main__", "Prop"), py::Kind::Class, 0, py::object_offset_of<Prop>};
 
 void Prop_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
 {

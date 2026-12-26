@@ -117,7 +117,7 @@ template <class S> void Text<S>::trace_fields(py::Tracer& t) const
 template <class S> const py::GcType Text<S>::gc_type{sizeof(Text<S>), &py::trace_object<Text<S>>,
         nullptr, false, 0, &Text<S>::descriptor};
 template <class S> const py::Descriptor Text<S>::descriptor{"Text", nullptr, &Text<S>::gc_type,
-        "__main__", py::type_id("__main__", "Text"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Text"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Text<S>>};
 // L79: def cut(self, a: int, b: int) -> S:
 template <> str Text<str>::cut(Int a, Int b);

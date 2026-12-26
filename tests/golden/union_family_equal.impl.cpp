@@ -429,7 +429,10 @@ void Address::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Address, "Address", "__main__");
+const py::GcType Address::gc_type{sizeof(Address), &py::trace_object<Address>, nullptr, false, 0,
+        &Address::descriptor};
+const py::Descriptor Address::descriptor{"Address", nullptr, &Address::gc_type, "__main__",
+        py::type_id("__main__", "Address"), py::Kind::Class, 0, py::object_offset_of<Address>};
 
 void V4::trace_fields(py::Tracer& t) const
 {

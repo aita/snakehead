@@ -109,7 +109,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L31: class Stack[T]:
@@ -172,7 +172,7 @@ template <class T> void Stack<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Stack<T>::gc_type{sizeof(Stack<T>), &py::trace_object<Stack<T>>,
         nullptr, false, 0, &Stack<T>::descriptor};
 template <class T> const py::Descriptor Stack<T>::descriptor{"Stack", nullptr, &Stack<T>::gc_type,
-        "__main__", py::type_id("__main__", "Stack"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Stack"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Stack<T>>};
 
 // L45: @dataclass
@@ -278,8 +278,8 @@ template <class T> void Tagged<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Tagged<T>::gc_type{sizeof(Tagged<T>),
         &py::trace_object<Tagged<T>>, nullptr, false, 0, &Tagged<T>::descriptor};
 template <class T> const py::Descriptor Tagged<T>::descriptor{"Tagged", nullptr,
-        &Tagged<T>::gc_type, "__main__", py::type_id("__main__", "Tagged"), py::Kind::Class, 0,
-        py::object_offset_of<Tagged<T>>};
+        &Tagged<T>::gc_type, "__main__", py::type_id("__main__", "Tagged"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Tagged<T>>};
 
 // L105: class Tag:
 struct Tag : Object {

@@ -843,8 +843,8 @@ const py::GcType W64::gc_type{sizeof(W64), &py::trace_object<W64>, nullptr, fals
         &W64::descriptor};
 const py::Descriptor W64::descriptor{"W64", nullptr, &W64::gc_type, "__main__",
         py::type_id("__main__", "W64"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<W64>, 0, nullptr,
-        &W64_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<W64>, 0, nullptr, &W64_table_};
 
 void LazyW64::trace_fields(py::Tracer& t) const
 {
@@ -855,8 +855,9 @@ void LazyW64::trace_fields(py::Tracer& t) const
 const py::GcType LazyW64::gc_type{sizeof(LazyW64), &py::trace_object<LazyW64>,
         W64::gc_type.finalize, false, 0, &LazyW64::descriptor};
 const py::Descriptor LazyW64::descriptor{"LazyW64", &W64::descriptor, &LazyW64::gc_type, "__main__",
-        py::type_id("__main__", "LazyW64"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<LazyW64>, 1, py::ancestors<W64>, &LazyW64_table_};
+        py::type_id("__main__", "LazyW64"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<LazyW64>, 1,
+        py::ancestors<W64>, &LazyW64_table_};
 
 void W65::trace_fields(py::Tracer& t) const
 {
@@ -931,8 +932,8 @@ const py::GcType W65::gc_type{sizeof(W65), &py::trace_object<W65>, nullptr, fals
         &W65::descriptor};
 const py::Descriptor W65::descriptor{"W65", nullptr, &W65::gc_type, "__main__",
         py::type_id("__main__", "W65"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<W65>, 0, nullptr,
-        &W65_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<W65>, 0, nullptr, &W65_table_};
 
 void LazyW65::trace_fields(py::Tracer& t) const
 {
@@ -943,8 +944,9 @@ void LazyW65::trace_fields(py::Tracer& t) const
 const py::GcType LazyW65::gc_type{sizeof(LazyW65), &py::trace_object<LazyW65>,
         W65::gc_type.finalize, false, 0, &LazyW65::descriptor};
 const py::Descriptor LazyW65::descriptor{"LazyW65", &W65::descriptor, &LazyW65::gc_type, "__main__",
-        py::type_id("__main__", "LazyW65"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<LazyW65>, 1, py::ancestors<W65>, &LazyW65_table_};
+        py::type_id("__main__", "LazyW65"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<LazyW65>, 1,
+        py::ancestors<W65>, &LazyW65_table_};
 
 void W128::trace_fields(py::Tracer& t) const
 {
@@ -1082,8 +1084,8 @@ const py::GcType W128::gc_type{sizeof(W128), &py::trace_object<W128>, nullptr, f
         &W128::descriptor};
 const py::Descriptor W128::descriptor{"W128", nullptr, &W128::gc_type, "__main__",
         py::type_id("__main__", "W128"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<W128>, 0, nullptr,
-        &W128_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<W128>, 0, nullptr, &W128_table_};
 
 void LazyW128::trace_fields(py::Tracer& t) const
 {
@@ -1094,8 +1096,9 @@ void LazyW128::trace_fields(py::Tracer& t) const
 const py::GcType LazyW128::gc_type{sizeof(LazyW128), &py::trace_object<LazyW128>,
         W128::gc_type.finalize, false, 0, &LazyW128::descriptor};
 const py::Descriptor LazyW128::descriptor{"LazyW128", &W128::descriptor, &LazyW128::gc_type,
-        "__main__", py::type_id("__main__", "LazyW128"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<LazyW128>, 1, py::ancestors<W128>, &LazyW128_table_};
+        "__main__", py::type_id("__main__", "LazyW128"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<LazyW128>, 1,
+        py::ancestors<W128>, &LazyW128_table_};
 
 void W129::trace_fields(py::Tracer& t) const
 {
@@ -1234,8 +1237,8 @@ const py::GcType W129::gc_type{sizeof(W129), &py::trace_object<W129>, nullptr, f
         &W129::descriptor};
 const py::Descriptor W129::descriptor{"W129", nullptr, &W129::gc_type, "__main__",
         py::type_id("__main__", "W129"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<W129>, 0, nullptr,
-        &W129_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<W129>, 0, nullptr, &W129_table_};
 
 void LazyW129::trace_fields(py::Tracer& t) const
 {
@@ -1246,8 +1249,9 @@ void LazyW129::trace_fields(py::Tracer& t) const
 const py::GcType LazyW129::gc_type{sizeof(LazyW129), &py::trace_object<LazyW129>,
         W129::gc_type.finalize, false, 0, &LazyW129::descriptor};
 const py::Descriptor LazyW129::descriptor{"LazyW129", &W129::descriptor, &LazyW129::gc_type,
-        "__main__", py::type_id("__main__", "LazyW129"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<LazyW129>, 1, py::ancestors<W129>, &LazyW129_table_};
+        "__main__", py::type_id("__main__", "LazyW129"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<LazyW129>, 1,
+        py::ancestors<W129>, &LazyW129_table_};
 
 void Base::trace_fields(py::Tracer& t) const
 {
@@ -1257,8 +1261,8 @@ void Base::trace_fields(py::Tracer& t) const
 const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
         py::type_id("__main__", "Base"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Base>, 0, nullptr,
-        &Base_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Base>, 0, nullptr, &Base_table_};
 
 void Late65::trace_fields(py::Tracer& t) const
 {
@@ -1333,7 +1337,8 @@ void Late65::trace_fields(py::Tracer& t) const
 const py::GcType Late65::gc_type{sizeof(Late65), &py::trace_object<Late65>, Base::gc_type.finalize,
         false, 0, &Late65::descriptor};
 const py::Descriptor Late65::descriptor{"Late65", &Base::descriptor, &Late65::gc_type, "__main__",
-        py::type_id("__main__", "Late65"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Late65>, 1, py::ancestors<Base>, &Late65_table_};
+        py::type_id("__main__", "Late65"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Late65>, 1,
+        py::ancestors<Base>, &Late65_table_};
 
 }  // namespace snk::super_init_skipped_word_edges

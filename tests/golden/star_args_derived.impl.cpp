@@ -189,8 +189,8 @@ void Cat::trace_fields(py::Tracer& t) const
 const py::GcType Cat::gc_type{sizeof(Cat), &py::trace_object<Cat>, Animal::gc_type.finalize, false,
         0, &Cat::descriptor};
 const py::Descriptor Cat::descriptor{"Cat", &Animal::descriptor, &Cat::gc_type, "__main__",
-        py::type_id("__main__", "Cat"), py::Kind::Class, 0, py::object_offset_of<Cat>, 1,
-        py::ancestors<Animal>};
+        py::type_id("__main__", "Cat"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Cat>, 1, py::ancestors<Animal>};
 
 void Kitten::trace_fields(py::Tracer& t) const
 {
@@ -200,8 +200,8 @@ void Kitten::trace_fields(py::Tracer& t) const
 const py::GcType Kitten::gc_type{sizeof(Kitten), &py::trace_object<Kitten>, Cat::gc_type.finalize,
         false, 0, &Kitten::descriptor};
 const py::Descriptor Kitten::descriptor{"Kitten", &Cat::descriptor, &Kitten::gc_type, "__main__",
-        py::type_id("__main__", "Kitten"), py::Kind::Class, 0, py::object_offset_of<Kitten>, 2,
-        py::ancestors<Animal, Cat>};
+        py::type_id("__main__", "Kitten"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Kitten>, 2, py::ancestors<Animal, Cat>};
 
 void Zoo::trace_fields(py::Tracer& t) const
 {

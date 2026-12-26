@@ -186,7 +186,7 @@ struct Stored : Object {
 };
 
 inline Any snk_u_Zudyncls_PairZd_Zufields{};
-inline K* K0{};
+inline Any K0{};
 inline bool snk_h_set_K0{};
 
 // L10: def churn(n):

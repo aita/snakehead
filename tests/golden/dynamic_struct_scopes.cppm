@@ -84,10 +84,10 @@ struct W : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any F{};
 inline Any snk_u_Zudyncls_CZd_F{};
 inline Any snk_u_Zudyncls_CZd_x{};
 inline bytes D{};
+inline str F{};
 inline bool snk_h_set_Zudyncls_CZd_F{};
 inline str F2{};
 inline bool snk_h_set_F2{};
@@ -150,10 +150,10 @@ Any p();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, F);
     py::trace(tracer, snk_u_Zudyncls_CZd_F);
     py::trace(tracer, snk_u_Zudyncls_CZd_x);
     py::trace(tracer, D);
+    py::trace(tracer, F);
     py::trace(tracer, F2);
 }
 

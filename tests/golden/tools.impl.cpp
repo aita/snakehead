@@ -83,6 +83,7 @@ void Counter::trace_fields(py::Tracer& t) const
 const py::GcType Counter::gc_type{sizeof(Counter), &py::trace_object<Counter>, nullptr, false, 0,
         &Counter::descriptor};
 const py::Descriptor Counter::descriptor{"tools.Counter", nullptr, &Counter::gc_type, "tools",
-        py::type_id("tools", "Counter"), py::Kind::Class, 0, py::object_offset_of<Counter>};
+        py::type_id("tools", "Counter"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Counter>};
 
 }  // namespace snk::tools

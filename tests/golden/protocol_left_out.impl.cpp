@@ -257,7 +257,8 @@ void Half::trace_fields(py::Tracer&) const {}
 
 const py::GcType Half::gc_type{sizeof(Half), nullptr, nullptr, false, 0, &Half::descriptor};
 const py::Descriptor Half::descriptor{"Half", nullptr, &Half::gc_type, "__main__",
-        py::type_id("__main__", "Half"), py::Kind::Class, 0, py::object_offset_of<Half>};
+        py::type_id("__main__", "Half"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Half>};
 
 void Square::trace_fields(py::Tracer& t) const
 {
@@ -269,8 +270,8 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Half::gc_type.finalize,
         false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Half::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
-        py::ancestors<Half>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>, 1, py::ancestors<Half>};
 
 void Loud::trace_fields(py::Tracer& t) const
 {
@@ -280,8 +281,8 @@ void Loud::trace_fields(py::Tracer& t) const
 const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, Square::gc_type.finalize,
         false, 0, &Loud::descriptor};
 const py::Descriptor Loud::descriptor{"Loud", &Square::descriptor, &Loud::gc_type, "__main__",
-        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>, 2,
-        py::ancestors<Half, Square>};
+        py::type_id("__main__", "Loud"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Loud>, 2, py::ancestors<Half, Square>};
 
 void Direct::trace_fields(py::Tracer& t) const
 {
@@ -294,7 +295,8 @@ void Words::trace_fields(py::Tracer&) const {}
 
 const py::GcType Words::gc_type{sizeof(Words), nullptr, nullptr, false, 0, &Words::descriptor};
 const py::Descriptor Words::descriptor{"Words", nullptr, &Words::gc_type, "__main__",
-        py::type_id("__main__", "Words"), py::Kind::Class, 0, py::object_offset_of<Words>};
+        py::type_id("__main__", "Words"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Words>};
 
 void Fixed::trace_fields(py::Tracer& t) const
 {
@@ -304,7 +306,7 @@ void Fixed::trace_fields(py::Tracer& t) const
 const py::GcType Fixed::gc_type{sizeof(Fixed), nullptr, Words::gc_type.finalize, false, 0,
         &Fixed::descriptor};
 const py::Descriptor Fixed::descriptor{"Fixed", &Words::descriptor, &Fixed::gc_type, "__main__",
-        py::type_id("__main__", "Fixed"), py::Kind::Class, 0, py::object_offset_of<Fixed>, 1,
-        py::ancestors<Words>};
+        py::type_id("__main__", "Fixed"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Fixed>, 1, py::ancestors<Words>};
 
 }  // namespace snk::protocol_left_out

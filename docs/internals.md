@@ -45,7 +45,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/log_calls.ml` | snakehead.log's calls with `**values`: which they are, the keys and values they refuse, a call's place (its logger's name, file, line and function); `Check.log_call` writes them out (stdlib.md, "The log library") |
 | `compiler/ocaml/src/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
 | `compiler/ocaml/src/semantic/infer.ml`, `implicit.ml` | type inference (types.md, "Inference") |
-| `compiler/ocaml/src/semantic/dynamic.ml`, `anys.ml`, `anys_report.ml`, `unreached.ml`, `early_reads.ml`, `const_params.ml`, `given.ml`, `enum_twins.ml`, `typed_loops.ml` | dynamic code: the rewrite of its modules, inner loops written twice, which names are `Any`s and how many, the functions that nothing can call, the variables read while a module's top runs, what typed code does with a list it is given, a typed module's Enums there |
+| `compiler/ocaml/src/semantic/flow.ml` | the flow of types over the whole program ([design/flow-types.md](design/flow-types.md)): the set of what each parameter, local, result, field and module variable can hold, found before the checker runs and without regard to the order of the definitions; the objects of a class used as a container kept apart by the place that makes them, in a second solving; what the object of an attribute or a call can be (`Flow.receiver`); the types it gives the names that the inference leaves `Any`, tried in loads of their own (`Front.load_program`) |
+| `compiler/ocaml/src/semantic/dynamic.ml`, `anys.ml`, `anys_report.ml`, `whose.ml`, `unreached.ml`, `early_reads.ml`, `const_params.ml`, `given.ml`, `enum_twins.ml`, `typed_loops.ml` | dynamic code: the rewrite of its modules, inner loops written twice, which names are `Any`s and how many, the functions that nothing can call, the variables read while a module's top runs, what typed code does with a list it is given, a typed module's Enums there |
 | `compiler/ocaml/src/semantic/callgraph.ml`, `runtime_calls.ml`, `settled.ml`, `facts.ml` | the call graph with its components and worklist; which methods the runtime calls on a value; answers about an expression remembered while the lowering runs; the facts a lowering reads ([build.md](build.md), "Timings") |
 | `compiler/ocaml/src/semantic/jobs_check.ml`, `pools.ml`, `thread_types.ml`, `thread_vars.ml` | what a job may reach; which kind of executor a program has; the classes and the module variables that no other thread reaches |
 | `compiler/ocaml/src/semantic/value_classes.ml` | which ordinary classes `build` holds by value, as the frozen dataclasses they could have been written as (docs/design/value-classes.md) |
@@ -188,6 +189,7 @@ compiles one program, or `snakehead build` one program per run):
 
 ```
 dune test                                           # compiler/ocaml/tests; hir: Hir.children reaches every HIR constructor;
+                                                    # type_equality: no = or List.mem of the compiler on HIR types (the .cmt files);
                                                     # wasm: a wasm fault report rewritten with the source map;
                                                     # cdef: snakehead.ffi's cdef grammar and build files;
                                                     # bigint: Syntax.Bigint against CPython's results
@@ -278,11 +280,16 @@ python tests/opts_test.py [--update]                # tests/opts: each rewrite o
                                                     # --no-opt and its other forms; no verdict depends on them
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
 python tests/marker_test.py [NAME ...]              # `# snakehead: dynamic` changes nothing in a program that compiles without it
+python tests/flow_test.py [--awfy] [NAME ...]       # the flow of types: no type that a name holds under CPython is outside the solver's set for it;
+                                                    # the definitions shuffled give the same sets; the sets a program of tests/flow says it has
+                                                    # (design/flow-types.md)
 python tests/hints_out_test.py [--native N --seed S] [NAME ...]  # the tests' programs with their hints taken out, as dynamic code against
                                                     # CPython: on the VM, and N of them compiled; what differs or is refused is listed, and the lists only shrink
 python tests/dynamic_random_test.py [--seeds A:B] [--cpp]  # random programs without hints that mix types, against CPython
 python tests/typed_loops_random_test.py [--seeds A:B] [--cpp]  # random loops that the compiler writes twice, against CPython
 python tests/stored_methods_random_test.py [--seeds A:B] [--cpp]  # random classes whose methods the program stores over, against CPython
+python tests/whose_random_test.py [--seeds A:B] [--cpp]  # random classes whose attributes are used through values of no known class, against CPython
+python tests/class_proof_random_test.py [--seeds A:B] [--cpp]  # random programs that try to make a proof of an object's class wrong, against CPython
 python tests/relations_test.py [--update] [--fuzz N] [--seed S]  # tests/relations: the proofs about indexes (--checks, --relations); then
                                                     # every answer (indexes, divisors, counts, pop(), ranges) tested as CPython
                                                     # runs random programs with it, half as many with 64-bit ints that wrap

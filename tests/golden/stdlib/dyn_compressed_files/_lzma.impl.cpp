@@ -806,9 +806,7 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
                     str("Compressed data ended before the end-of-stream marker was reached"))),
                     401);
         }
-        // L402: data = decomp.unused_data
-        Any tmp_5 = py::dyn::getattr(site_unused_data_1, decomp);  SNK_CHECK(402);
-        data = py::dyn::to_bytes(tmp_5);  SNK_KEEP(data); SNK_CHECK(402);
+        data = py::dyn::attr_as<bytes>(site_unused_data_1, decomp);  SNK_KEEP(data); SNK_CHECK(402);
         if (py::len(data) == 0) {
             break;
         }
@@ -889,8 +887,9 @@ void LZMAError::trace_fields(py::Tracer& t) const
 const py::GcType LZMAError::gc_type{sizeof(LZMAError), &py::trace_object<LZMAError>, nullptr, false,
         0, &LZMAError::descriptor};
 const py::Descriptor LZMAError::descriptor{"_lzma.LZMAError", &Exception::descriptor,
-        &LZMAError::gc_type, "_lzma", py::type_id("_lzma", "LZMAError"), py::Kind::Class, 0,
-        py::object_offset_of<LZMAError>, 2, py::ancestors<BaseException, Exception>};
+        &LZMAError::gc_type, "_lzma", py::type_id("_lzma", "LZMAError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<LZMAError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void LZMACompressor::trace_fields(py::Tracer& t) const
 {
@@ -902,7 +901,7 @@ const py::GcType LZMACompressor::gc_type{sizeof(LZMACompressor), &py::trace_obje
         nullptr, false, 0, &LZMACompressor::descriptor};
 const py::Descriptor LZMACompressor::descriptor{"_lzma.LZMACompressor", nullptr,
         &LZMACompressor::gc_type, "_lzma", py::type_id("_lzma", "LZMACompressor"), py::Kind::Class,
-        0, py::object_offset_of<LZMACompressor>};
+        py::DescFlags::identity_eq, py::object_offset_of<LZMACompressor>};
 
 void LZMADecompressor::trace_fields(py::Tracer& t) const
 {
@@ -919,6 +918,6 @@ const py::GcType LZMADecompressor::gc_type{sizeof(LZMADecompressor),
         &py::trace_object<LZMADecompressor>, nullptr, false, 0, &LZMADecompressor::descriptor};
 const py::Descriptor LZMADecompressor::descriptor{"_lzma.LZMADecompressor", nullptr,
         &LZMADecompressor::gc_type, "_lzma", py::type_id("_lzma", "LZMADecompressor"),
-        py::Kind::Class, 0, py::object_offset_of<LZMADecompressor>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<LZMADecompressor>};
 
 }  // namespace snk::_lzma

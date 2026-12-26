@@ -254,7 +254,8 @@ void Quiet::trace_fields(py::Tracer&) const {}
 
 const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>};
 
 void Base::trace_fields(py::Tracer& t) const
 {
@@ -271,7 +272,7 @@ void Derived::trace_fields(py::Tracer& t) const
 const py::GcType Derived::gc_type{sizeof(Derived), &py::trace_object<Derived>,
         Base::gc_type.finalize, false, 0, &Derived::descriptor};
 const py::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &Derived::gc_type,
-        "__main__", py::type_id("__main__", "Derived"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Derived"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Derived>, 1, py::ancestors<Base>};
 
 void Between::trace_fields(py::Tracer& t) const
@@ -282,7 +283,7 @@ void Between::trace_fields(py::Tracer& t) const
 const py::GcType Between::gc_type{sizeof(Between), &py::trace_object<Between>,
         Base::gc_type.finalize, false, 0, &Between::descriptor};
 const py::Descriptor Between::descriptor{"Between", &Base::descriptor, &Between::gc_type,
-        "__main__", py::type_id("__main__", "Between"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Between"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Between>, 1, py::ancestors<Base>};
 
 void Below::trace_fields(py::Tracer& t) const
@@ -294,8 +295,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Between::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Between::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 2,
-        py::ancestors<Base, Between>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 2, py::ancestors<Base, Between>};
 
 void Point::trace_fields(py::Tracer& t) const
 {
@@ -303,7 +304,10 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->y);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
 void Named::trace_fields(py::Tracer& t) const
 {
@@ -344,7 +348,7 @@ void Strict::trace_fields(py::Tracer& t) const
 const py::GcType Strict::gc_type{sizeof(Strict), &py::trace_object<Strict>,
         Checked::gc_type.finalize, false, 0, &Strict::descriptor};
 const py::Descriptor Strict::descriptor{"Strict", &Checked::descriptor, &Strict::gc_type,
-        "__main__", py::type_id("__main__", "Strict"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Strict"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Strict>, 1, py::ancestors<Checked>};
 
 }  // namespace snk::shadow_super_init

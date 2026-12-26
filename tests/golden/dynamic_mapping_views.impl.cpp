@@ -465,9 +465,7 @@ void snk_h_top()
             ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(dynamic_mapping_views::c)->copy()
             : py::dyn::callmethod(site_copy_1, dynamic_mapping_views::c, {});
             SNK_KEEP(tmp_20); SNK_CHECK(10);
-    bool tmp_21 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_20, dynamic_mapping_views::c}));
-            SNK_CHECK_GC(10);
+    bool tmp_21 = py::dyn::is_same(tmp_20, dynamic_mapping_views::c);  SNK_CHECK_GC(10);
     py::print(or_2, tmp_15, tmp_17, tmp_19, tmp_21);  SNK_CHECK_GC(10);
     // L11: print({'z': 1} | c, c | {'z': 1})
     Any tmp_22 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("z")), py::box(Int(1))});

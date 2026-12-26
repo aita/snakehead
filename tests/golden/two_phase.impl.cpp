@@ -45,7 +45,7 @@ void Grid::init_(Int w, Int h)
     this->w = py::stored<Int>(this, w);
     this->h = py::stored<Int>(this, h);
     // L20: self.cells = [0] * (w * h)
-    list<Int> value_1 = list<Int>{0} * (w * h);  SNK_CHECK(20); SNK_GC_WITH(this, value_1);
+    list<Int> value_1 = list<Int>::filled(w * h, 0);  SNK_CHECK(20); SNK_GC_WITH(this, value_1);
     this->cells = py::stored<list<Int>>(this, value_1);
 }
 
@@ -209,7 +209,7 @@ void BadSize::trace_fields(py::Tracer& t) const
 const py::GcType BadSize::gc_type{sizeof(BadSize), &py::trace_object<BadSize>, nullptr, false, 0,
         &BadSize::descriptor};
 const py::Descriptor BadSize::descriptor{"BadSize", &Exception::descriptor, &BadSize::gc_type,
-        "__main__", py::type_id("__main__", "BadSize"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "BadSize"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<BadSize>, 2, py::ancestors<BaseException, Exception>};
 
 void Grid::trace_fields(py::Tracer& t) const
@@ -232,7 +232,8 @@ const py::GcType LabelledGrid::gc_type{sizeof(LabelledGrid), &py::trace_object<L
         Grid::gc_type.finalize, false, 0, &LabelledGrid::descriptor};
 const py::Descriptor LabelledGrid::descriptor{"LabelledGrid", &Grid::descriptor,
         &LabelledGrid::gc_type, "__main__", py::type_id("__main__", "LabelledGrid"),
-        py::Kind::Class, 0, py::object_offset_of<LabelledGrid>, 1, py::ancestors<Grid>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<LabelledGrid>, 1,
+        py::ancestors<Grid>};
 
 void Shape::trace_fields(py::Tracer& t) const
 {
@@ -251,8 +252,8 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shape::gc_type.finalize,
         false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>, 1, py::ancestors<Shape>};
 
 void Polygon::trace_fields(py::Tracer& t) const
 {
@@ -263,7 +264,7 @@ void Polygon::trace_fields(py::Tracer& t) const
 const py::GcType Polygon::gc_type{sizeof(Polygon), &py::trace_object<Polygon>,
         Shape::gc_type.finalize, false, 0, &Polygon::descriptor};
 const py::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &Polygon::gc_type,
-        "__main__", py::type_id("__main__", "Polygon"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Polygon"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Polygon>, 1, py::ancestors<Shape>};
 
 void Range::trace_fields(py::Tracer& t) const
@@ -272,6 +273,9 @@ void Range::trace_fields(py::Tracer& t) const
     py::trace(t, this->hi);
 }
 
-SNK_CLASS_TABLES(Range, "Range", "__main__");
+const py::GcType Range::gc_type{sizeof(Range), &py::trace_object<Range>, nullptr, false, 0,
+        &Range::descriptor};
+const py::Descriptor Range::descriptor{"Range", nullptr, &Range::gc_type, "__main__",
+        py::type_id("__main__", "Range"), py::Kind::Class, 0, py::object_offset_of<Range>};
 
 }  // namespace snk::two_phase

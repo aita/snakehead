@@ -333,9 +333,9 @@ f 174 267 60 names
 287 25 for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)
 306 38 for k in range(3): show(N(k))
 318 44 d = D2(1); d.more = 5; show(d)
-328 50 show(E(1))
-332 58 m = More(1)
-336 59 m.late = 3
-340 62 print(names(m), names(More(0)))
-f 271 346 1 <module>
-350 0 
+327 50 show(E(1))
+331 58 m = More(1)
+335 59 m.late = 3
+338 62 print(names(m), names(More(0)))
+f 271 344 1 <module>
+348 0 

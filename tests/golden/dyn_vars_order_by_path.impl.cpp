@@ -129,8 +129,9 @@ void Either::trace_fields(py::Tracer& t) const
 const py::GcType Either::gc_type{sizeof(Either), &py::trace_object<Either>, nullptr, false, 0,
         &Either::descriptor};
 const py::Descriptor Either::descriptor{"Either", nullptr, &Either::gc_type, "__main__",
-        py::type_id("__main__", "Either"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Either>, 0, nullptr, &Either_table_};
+        py::type_id("__main__", "Either"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Either>, 0,
+        nullptr, &Either_table_};
 
 void Tried::trace_fields(py::Tracer& t) const
 {
@@ -141,8 +142,9 @@ void Tried::trace_fields(py::Tracer& t) const
 const py::GcType Tried::gc_type{sizeof(Tried), &py::trace_object<Tried>, nullptr, false, 0,
         &Tried::descriptor};
 const py::Descriptor Tried::descriptor{"Tried", nullptr, &Tried::gc_type, "__main__",
-        py::type_id("__main__", "Tried"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Tried>, 0, nullptr, &Tried_table_};
+        py::type_id("__main__", "Tried"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Tried>, 0, nullptr,
+        &Tried_table_};
 
 void Below::trace_fields(py::Tracer& t) const
 {
@@ -153,7 +155,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Either::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Either::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<Below>, 1, py::ancestors<Either>, &Below_table_};
+        py::type_id("__main__", "Below"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<Below>, 1,
+        py::ancestors<Either>, &Below_table_};
 
 }  // namespace snk::dyn_vars_order_by_path

@@ -426,8 +426,8 @@ void C::trace_fields(py::Tracer& t) const
 const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, nullptr, false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
         py::type_id("__main__", "C"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<C>, 0, nullptr,
-        &C_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<C>, 0, nullptr, &C_table_};
 
 void Bag::trace_fields(py::Tracer& t) const
 {

@@ -211,8 +211,9 @@ void BadValue::trace_fields(py::Tracer& t) const
 const py::GcType BadValue::gc_type{sizeof(BadValue), &py::trace_object<BadValue>, nullptr, false, 0,
         &BadValue::descriptor};
 const py::Descriptor BadValue::descriptor{"BadValue", &Exception::descriptor, &BadValue::gc_type,
-        "__main__", py::type_id("__main__", "BadValue"), py::Kind::Class, 0,
-        py::object_offset_of<BadValue>, 2, py::ancestors<BaseException, Exception>};
+        "__main__", py::type_id("__main__", "BadValue"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BadValue>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void Meter::trace_fields(py::Tracer& t) const
 {
@@ -221,7 +222,10 @@ void Meter::trace_fields(py::Tracer& t) const
     py::trace(t, this->history);
 }
 
-SNK_CLASS_TABLES(Meter, "Meter", "__main__");
+const py::GcType Meter::gc_type{sizeof(Meter), &py::trace_object<Meter>, nullptr, false, 0,
+        &Meter::descriptor};
+const py::Descriptor Meter::descriptor{"Meter", nullptr, &Meter::gc_type, "__main__",
+        py::type_id("__main__", "Meter"), py::Kind::Class, 0, py::object_offset_of<Meter>};
 
 void Gauge::trace_fields(py::Tracer& t) const
 {

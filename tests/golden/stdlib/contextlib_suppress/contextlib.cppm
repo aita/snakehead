@@ -167,7 +167,7 @@ template <class T> const py::GcType closing<T>::gc_type{sizeof(closing<T>),
         &py::trace_object<closing<T>>, nullptr, false, 0, &closing<T>::descriptor};
 template <class T> const py::Descriptor closing<T>::descriptor{"contextlib.closing", nullptr,
         &closing<T>::gc_type, "contextlib", py::type_id("contextlib", "closing"), py::Kind::Class,
-        0, py::object_offset_of<closing<T>>};
+        py::DescFlags::identity_eq, py::object_offset_of<closing<T>>};
 
 // L241: class nullcontext[T]:
 // Context manager that does no additional processing.
@@ -225,7 +225,7 @@ template <class T> const py::GcType nullcontext<T>::gc_type{sizeof(nullcontext<T
         &py::trace_object<nullcontext<T>>, nullptr, false, 0, &nullcontext<T>::descriptor};
 template <class T> const py::Descriptor nullcontext<T>::descriptor{"contextlib.nullcontext",
         nullptr, &nullcontext<T>::gc_type, "contextlib", py::type_id("contextlib", "nullcontext"),
-        py::Kind::Class, 0, py::object_offset_of<nullcontext<T>>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<nullcontext<T>>};
 
 // L265: class _NullContext:
 // nullcontext() with no argument (Syntax.Ctxmgr): its __enter__ gives None.

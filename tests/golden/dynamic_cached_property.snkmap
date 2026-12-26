@@ -265,6 +265,6 @@ f 83 119 3 g
 122 0 
 130 9 n = 0
 132 14 a = A("q"); print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
-148 15 a.v = 5; print(a.v, a.__dict__["v"])
-f 123 156 1 <module>
-160 0 
+147 15 a.v = 5; print(a.v, a.__dict__["v"])
+f 123 155 1 <module>
+159 0 

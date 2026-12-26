@@ -50,7 +50,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L10: class Node[T]:
@@ -100,7 +100,7 @@ template <class T> void Node<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Node<T>::gc_type{sizeof(Node<T>), &py::trace_object<Node<T>>,
         nullptr, false, 0, &Node<T>::descriptor};
 template <class T> const py::Descriptor Node<T>::descriptor{"Node", nullptr, &Node<T>::gc_type,
-        "__main__", py::type_id("__main__", "Node"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Node"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Node<T>>};
 
 // L24: class Holder[T]:
@@ -130,8 +130,8 @@ template <class T> void Holder<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Holder<T>::gc_type{sizeof(Holder<T>),
         &py::trace_object<Holder<T>>, nullptr, false, 0, &Holder<T>::descriptor};
 template <class T> const py::Descriptor Holder<T>::descriptor{"Holder", nullptr,
-        &Holder<T>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class, 0,
-        py::object_offset_of<Holder<T>>};
+        &Holder<T>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Holder<T>>};
 
 // L29: def get[T](b: Box[T] | None, d: T) -> T:
 template <class T> T get(Box<T>* b, T d)

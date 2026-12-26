@@ -259,8 +259,8 @@ template <class K, class V> void Memo<K, V>::trace_fields(py::Tracer& t) const
 template <class K, class V> const py::GcType Memo<K, V>::gc_type{sizeof(Memo<K, V>),
         &py::trace_object<Memo<K, V>>, nullptr, false, 0, &Memo<K, V>::descriptor};
 template <class K, class V> const py::Descriptor Memo<K, V>::descriptor{"Memo", nullptr,
-        &Memo<K, V>::gc_type, "__main__", py::type_id("__main__", "Memo"), py::Kind::Class, 0,
-        py::object_offset_of<Memo<K, V>>};
+        &Memo<K, V>::gc_type, "__main__", py::type_id("__main__", "Memo"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Memo<K, V>>};
 
 inline Memo<std::pair<Int, str>, Int>* m{};
 
@@ -359,7 +359,7 @@ template <class T> list<Int> buckets(list<T> xs, Int n)
     SNK_ROOTS(xs, n, (list<Int>) value_1, (list<Int>) out_, (T) x);
 
     // L77: out = [0] * n
-    list<Int> value_1 = list<Int>{0} * n;  SNK_KEEP(value_1); SNK_CHECK_GC(77);
+    list<Int> value_1 = list<Int>::filled(n, 0);  SNK_KEEP(value_1); SNK_CHECK_GC(77);
     list<Int> out_ = value_1;  SNK_KEEP(out_); SNK_DROP(value_1);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(78);
         // L79: out[hash(x) % n] += 1

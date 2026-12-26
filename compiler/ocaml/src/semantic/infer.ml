@@ -575,7 +575,8 @@ and hint_spelled (u : unit_in) (t : ty) : string =
 
 (* A function value's type: its one signature over its instances. *)
 and function_type key : ty =
-  let insts = List.filter (fun (i : Implicit.inst) -> i.fkey = key && i.done_) !Implicit.order in
+  let key = Implicit.group key in
+  let insts = List.filter (fun (i : Implicit.inst) -> Implicit.group i.fkey = key && i.done_) !Implicit.order in
   let sigs = List.sort_uniq compare (List.map (fun (i : Implicit.inst) ->
       ty_name (TFunc (List.map snd i.args, Option.value i.ret ~default:TNone))) insts) in
   match (insts, sigs) with
@@ -1013,7 +1014,8 @@ let dynamic_notes : (string * A.loc * string) list ref = ref []
 
 (* Runs inference over [units] with [check] (the checker over the given trees, its state
    reset). The record [record] gives the hints inferred again. *)
-let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module_ list -> unit) (units : unit_in list) : result * unit_in list =
+let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : unit_in list) -> ([], [])) ~(check : A.module_ list -> unit)
+    (units : unit_in list) : result * unit_in list =
   let units = Record.strip record units in
   if not (has_gaps units) then (empty units, units)
   else begin
@@ -1042,8 +1044,26 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
           | Some (_, c) -> Option.map (fun fm -> (fi, fm)) (forced_hints units fi.iu c fi.idef)
           | None -> None)
         | None -> None) fns in
-    let pre = empty units in
-    pre.fns <- List.map (fun (fi, fm) -> { fkey = fi.ikey; fu = fi.iu; fstmt = fi.istmt; fdef = fi.idef; qual = fi.iqual; forms = [ fm ] }) forced;
+    (* ... and the hints that the flow of types gives (Flow; docs/design/flow-types.md): written before the runs as
+       these are, where the slot has none of them *)
+    let flow_fns, flow_vars = flow units in
+    let qual_at (u : unit_in) (l : A.loc) =
+      match List.filter (fun fi -> fi.iu.cname = u.cname && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line) fns with
+      | [] -> ""
+      | cands -> (List.fold_left (fun a b -> if b.istmt.sloc.line > a.istmt.sloc.line then b else a) (List.hd cands) cands).iqual in
+    let pre = { (empty units) with vars = List.filter_map (fun (m, (l : A.loc), target, hint) ->
+        Option.map (fun (u : unit_in) -> { vu = u; vloc = l; vtarget = target; vhint = hint; vqual = qual_at u l }) (List.find_opt (fun (u : unit_in) -> u.cname = m) units)) flow_vars } in
+    let forced_of fi = List.find_map (fun (fj, fm) -> if fj == fi then Some fm else None) forced in
+    pre.fns <- List.filter_map (fun fi ->
+        let given = List.find_map (fun (m, (l : A.loc), params, ret) -> if m = fi.iu.cname && l = fi.istmt.sloc then Some (params, ret) else None) flow_fns in
+        let fm = match forced_of fi, given with
+          | None, None -> None
+          | Some fm, None -> Some fm
+          | fm, Some (params, ret) ->
+            let fm = Option.value fm ~default:{ params = []; ret = None; locals = []; tparams = []; label = "flow" } in
+            Some { fm with params = fm.params @ List.filter (fun (l, _) -> not (List.mem_assoc l fm.params)) params;
+                           ret = (match fm.ret with Some r -> Some r | None -> ret) } in
+        Option.map (fun fm -> { fkey = fi.ikey; fu = fi.iu; fstmt = fi.istmt; fdef = fi.idef; qual = fi.iqual; forms = [ fm ] }) fm) fns;
     let units = List.map (fun u -> { u with ast = apply pre u }) units in
     let fns = functions units in
     (* the runs *)
@@ -1089,6 +1109,16 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
     if Sys.getenv_opt "SNAKEHEAD_INFER_STATS" <> None then
       prerr_endline (Printf.sprintf "inference: %d runs, %d instances, %d reused, %.3f s of CPU" !runs (List.length !Implicit.order)
                        !Implicit.reused_total (Sys.time () -. t0));
+    (* the functions of a group give the join of their results *)
+    if Hashtbl.length Implicit.grouped_with > 0 then begin
+      let of_group = List.filter (fun (i : Implicit.inst) -> i.done_ && (Hashtbl.mem Implicit.grouped_with i.fkey || Implicit.group i.fkey <> i.fkey
+                                                                         || Hashtbl.fold (fun _ g any -> any || g = i.fkey) Implicit.grouped_with false)) !Implicit.order in
+      List.iter (fun (i : Implicit.inst) ->
+          let family = List.filter (fun (j : Implicit.inst) -> Implicit.group j.fkey = Implicit.group i.fkey) of_group in
+          match join_all (List.map (fun (j : Implicit.inst) -> Option.value j.ret ~default:TNone) family) with
+          | Some t -> List.iter (fun (j : Implicit.inst) -> j.ret <- Some t) family
+          | None -> ()) of_group
+    end;
     (* the unannotated functions never called (D7): a warning, and not compiled *)
     let unannotated fi = List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method:fi.imethod fi.idef) in
     (* every one in the program's modules; a nested one only where the function it is in ran *)
@@ -1230,7 +1260,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
             error u l "cannot infer one type for field %s: it gets %s (generic classes are not inferred yet); add a hint" t seen
           else error u l "cannot infer one type for %s: %s; add a hint" t seen) grouped in
     Anys.finish_run ();
-    ({ fns = fills; vars; units; dropped = List.map (fun fi -> fi.istmt.sloc) uncalled }, units)
+    ({ fns = fills; vars = vars @ pre.vars; units; dropped = List.map (fun fi -> fi.istmt.sloc) uncalled }, units)
   end
 
 (* After the checker rejected [r]'s current form of a function at [loc] inside it: the next

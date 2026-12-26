@@ -650,9 +650,9 @@ void Plain::trace_fields(py::Tracer& t) const
 const py::GcType Plain::gc_type{sizeof(Plain), &py::trace_object<Plain>, nullptr, false, 0,
         &Plain::descriptor};
 const py::Descriptor Plain::descriptor{"Plain", &OSError::descriptor, &Plain::gc_type, "__main__",
-        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<Plain>, 3, py::ancestors<BaseException, Exception, OSError>,
-        &Plain_table_};
+        py::type_id("__main__", "Plain"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Plain>, 3,
+        py::ancestors<BaseException, Exception, OSError>, &Plain_table_};
 
 void WithInit::trace_fields(py::Tracer& t) const
 {
@@ -663,9 +663,9 @@ void WithInit::trace_fields(py::Tracer& t) const
 const py::GcType WithInit::gc_type{sizeof(WithInit), &py::trace_object<WithInit>, nullptr, false, 0,
         &WithInit::descriptor};
 const py::Descriptor WithInit::descriptor{"WithInit", &ValueError::descriptor, &WithInit::gc_type,
-        "__main__", py::type_id("__main__", "WithInit"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<WithInit>, 3, py::ancestors<BaseException, Exception, ValueError>,
-        &WithInit_table_};
+        "__main__", py::type_id("__main__", "WithInit"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<WithInit>, 3,
+        py::ancestors<BaseException, Exception, ValueError>, &WithInit_table_};
 
 void Below::trace_fields(py::Tracer& t) const
 {
@@ -675,8 +675,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, WithInit::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &WithInit::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<Below>, 4,
+        py::type_id("__main__", "Below"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Below>, 4,
         py::ancestors<BaseException, Exception, ValueError, WithInit>, &Below_table_};
 
 void Ended::trace_fields(py::Tracer& t) const
@@ -687,9 +687,9 @@ void Ended::trace_fields(py::Tracer& t) const
 const py::GcType Ended::gc_type{sizeof(Ended), &py::trace_object<Ended>, nullptr, false, 0,
         &Ended::descriptor};
 const py::Descriptor Ended::descriptor{"Ended", &StopIteration::descriptor, &Ended::gc_type,
-        "__main__", py::type_id("__main__", "Ended"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<Ended>, 3, py::ancestors<BaseException, Exception, StopIteration>,
-        &Ended_table_};
+        "__main__", py::type_id("__main__", "Ended"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Ended>, 3,
+        py::ancestors<BaseException, Exception, StopIteration>, &Ended_table_};
 
 void Exit::trace_fields(py::Tracer& t) const
 {
@@ -699,8 +699,9 @@ void Exit::trace_fields(py::Tracer& t) const
 const py::GcType Exit::gc_type{sizeof(Exit), &py::trace_object<Exit>, nullptr, false, 0,
         &Exit::descriptor};
 const py::Descriptor Exit::descriptor{"Exit", &SystemExit::descriptor, &Exit::gc_type, "__main__",
-        py::type_id("__main__", "Exit"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<Exit>, 2, py::ancestors<BaseException, SystemExit>, &Exit_table_};
+        py::type_id("__main__", "Exit"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Exit>, 2,
+        py::ancestors<BaseException, SystemExit>, &Exit_table_};
 
 void Coded::trace_fields(py::Tracer& t) const
 {
@@ -710,8 +711,9 @@ void Coded::trace_fields(py::Tracer& t) const
 const py::GcType Coded::gc_type{sizeof(Coded), &py::trace_object<Coded>, nullptr, false, 0,
         &Coded::descriptor};
 const py::Descriptor Coded::descriptor{"Coded", &SystemExit::descriptor, &Coded::gc_type,
-        "__main__", py::type_id("__main__", "Coded"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<Coded>, 2, py::ancestors<BaseException, SystemExit>, &Coded_table_};
+        "__main__", py::type_id("__main__", "Coded"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Coded>, 2,
+        py::ancestors<BaseException, SystemExit>, &Coded_table_};
 
 void Read::trace_fields(py::Tracer& t) const
 {
@@ -721,9 +723,9 @@ void Read::trace_fields(py::Tracer& t) const
 const py::GcType Read::gc_type{sizeof(Read), &py::trace_object<Read>, nullptr, false, 0,
         &Read::descriptor};
 const py::Descriptor Read::descriptor{"Read", &StopIteration::descriptor, &Read::gc_type,
-        "__main__", py::type_id("__main__", "Read"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<Read>, 3, py::ancestors<BaseException, Exception, StopIteration>,
-        &Read_table_};
+        "__main__", py::type_id("__main__", "Read"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Read>, 3,
+        py::ancestors<BaseException, Exception, StopIteration>, &Read_table_};
 
 void Named::trace_fields(py::Tracer& t) const
 {
@@ -733,9 +735,9 @@ void Named::trace_fields(py::Tracer& t) const
 const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, nullptr, false, 0,
         &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", &ValueError::descriptor, &Named::gc_type,
-        "__main__", py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<Named>, 3, py::ancestors<BaseException, Exception, ValueError>,
-        &Named_table_};
+        "__main__", py::type_id("__main__", "Named"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Named>, 3,
+        py::ancestors<BaseException, Exception, ValueError>, &Named_table_};
 
 void Held::trace_fields(py::Tracer& t) const
 {
@@ -745,9 +747,9 @@ void Held::trace_fields(py::Tracer& t) const
 const py::GcType Held::gc_type{sizeof(Held), &py::trace_object<Held>, nullptr, false, 0,
         &Held::descriptor};
 const py::Descriptor Held::descriptor{"Held", &ValueError::descriptor, &Held::gc_type, "__main__",
-        py::type_id("__main__", "Held"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<Held>, 3, py::ancestors<BaseException, Exception, ValueError>,
-        &Held_table_};
+        py::type_id("__main__", "Held"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Held>, 3,
+        py::ancestors<BaseException, Exception, ValueError>, &Held_table_};
 
 void Partly::trace_fields(py::Tracer& t) const
 {
@@ -757,9 +759,9 @@ void Partly::trace_fields(py::Tracer& t) const
 const py::GcType Partly::gc_type{sizeof(Partly), &py::trace_object<Partly>, nullptr, false, 0,
         &Partly::descriptor};
 const py::Descriptor Partly::descriptor{"Partly", &OSError::descriptor, &Partly::gc_type,
-        "__main__", py::type_id("__main__", "Partly"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<Partly>, 3, py::ancestors<BaseException, Exception, OSError>,
-        &Partly_table_};
+        "__main__", py::type_id("__main__", "Partly"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Partly>, 3,
+        py::ancestors<BaseException, Exception, OSError>, &Partly_table_};
 
 void Ended2::trace_fields(py::Tracer& t) const
 {
@@ -770,9 +772,9 @@ void Ended2::trace_fields(py::Tracer& t) const
 const py::GcType Ended2::gc_type{sizeof(Ended2), &py::trace_object<Ended2>, nullptr, false, 0,
         &Ended2::descriptor};
 const py::Descriptor Ended2::descriptor{"Ended2", &StopIteration::descriptor, &Ended2::gc_type,
-        "__main__", py::type_id("__main__", "Ended2"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<Ended2>, 3, py::ancestors<BaseException, Exception, StopIteration>,
-        &Ended2_table_};
+        "__main__", py::type_id("__main__", "Ended2"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Ended2>, 3,
+        py::ancestors<BaseException, Exception, StopIteration>, &Ended2_table_};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

@@ -195,7 +195,7 @@ void Loud::trace_fields(py::Tracer& t) const
 const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, Text::gc_type.finalize, false,
         0, &Loud::descriptor};
 const py::Descriptor Loud::descriptor{"Loud", &Text::descriptor, &Loud::gc_type, "__main__",
-        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>, 1,
-        py::ancestors<Text>};
+        py::type_id("__main__", "Loud"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Loud>, 1, py::ancestors<Text>};
 
 }  // namespace snk::protocol_bases

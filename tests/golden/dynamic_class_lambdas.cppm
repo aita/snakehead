@@ -202,7 +202,6 @@ inline Any snk_u_Zudyncls_LZd_ZuZuiter_Zu{};
 inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZuiter_Zu{};
 inline Any snk_u_Zudyncls_LZd_ZuZuhash_Zu{};
 inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu{};
-inline Any o{};
 inline Any snk_u_Zudyncls_QZd_ZuZuradd_Zu{};
 inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZuradd_Zu{};
 inline Any snk_u_Zudyncls_QZd_ZuZurepr_Zu{};
@@ -233,8 +232,7 @@ inline Any snk_u_Zudyncls_SZd_x{};
 inline Any snk_u_Zudyncls_TZd_x{};
 inline Any snk_u_Zudyncls_TZd_y{};
 inline Any snk_u_Zudyncls_VZd_x{};
-inline L* _dyn_o_37_0{};
-inline bool snk_h_set_Zudyn_o_37_0{};
+inline L* o{};
 inline bool snk_h_set_o{};
 inline Q* q{};
 inline bool snk_h_set_q{};
@@ -246,7 +244,7 @@ inline P* s{};
 inline bool snk_h_set_s{};
 
 // L20: def f(o):
-Any f(Any o);
+Any f(L* o);
 
 // L65: def g(q):
 list<Any> g(Any q);
@@ -464,7 +462,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZuiter_Zu);
     py::trace(tracer, snk_u_Zudyncls_LZd_ZuZuhash_Zu);
     py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu);
-    py::trace(tracer, o);
     py::trace(tracer, snk_u_Zudyncls_QZd_ZuZuradd_Zu);
     py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZuradd_Zu);
     py::trace(tracer, snk_u_Zudyncls_QZd_ZuZurepr_Zu);
@@ -495,7 +492,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_TZd_x);
     py::trace(tracer, snk_u_Zudyncls_TZd_y);
     py::trace(tracer, snk_u_Zudyncls_VZd_x);
-    py::trace(tracer, _dyn_o_37_0);
+    py::trace(tracer, o);
     py::trace(tracer, q);
     py::trace(tracer, s);
 }

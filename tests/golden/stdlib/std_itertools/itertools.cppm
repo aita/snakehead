@@ -101,7 +101,7 @@ template <class T> const py::GcType GroupBy_<T>::gc_type{sizeof(GroupBy_<T>),
         &py::trace_object<GroupBy_<T>>, nullptr, false, 0, &GroupBy_<T>::descriptor};
 template <class T> const py::Descriptor GroupBy_<T>::descriptor{"itertools._GroupBy", nullptr,
         &GroupBy_<T>::gc_type, "itertools", py::type_id("itertools", "_GroupBy"), py::Kind::Class,
-        0, py::object_offset_of<GroupBy_<T>>};
+        py::DescFlags::identity_eq, py::object_offset_of<GroupBy_<T>>};
 
 // L430: class _TeeData[T]:
 // The elements tee()'s iterators have read, each kept until every iterator has it (here:
@@ -136,7 +136,7 @@ template <class T> const py::GcType TeeData_<T>::gc_type{sizeof(TeeData_<T>),
         &py::trace_object<TeeData_<T>>, nullptr, false, 0, &TeeData_<T>::descriptor};
 template <class T> const py::Descriptor TeeData_<T>::descriptor{"itertools._TeeData", nullptr,
         &TeeData_<T>::gc_type, "itertools", py::type_id("itertools", "_TeeData"), py::Kind::Class,
-        0, py::object_offset_of<TeeData_<T>>};
+        py::DescFlags::identity_eq, py::object_offset_of<TeeData_<T>>};
 
 }  // namespace snk::itertools
 

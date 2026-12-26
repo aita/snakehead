@@ -141,8 +141,8 @@ template <class T> const py::GcType Waiter_<T>::gc_type{sizeof(Waiter_<T>),
         &py::trace_object<Waiter_<T>>, nullptr, false, 0, &Waiter_<T>::descriptor};
 template <class T> const py::Descriptor Waiter_<T>::descriptor{"concurrent.futures._base._Waiter",
         nullptr, &Waiter_<T>::gc_type, "concurrent.futures._base",
-        py::type_id("concurrent.futures._base", "_Waiter"), py::Kind::Class, 0,
-        py::object_offset_of<Waiter_<T>>};
+        py::type_id("concurrent.futures._base", "_Waiter"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Waiter_<T>>};
 
 }  // namespace snk::concurrent::futures::_base
 
@@ -211,8 +211,8 @@ template <class T> const py::GcType Future<T>::gc_type{sizeof(Future<T>),
         &py::trace_object<Future<T>>, nullptr, false, 0, &Future<T>::descriptor};
 template <class T> const py::Descriptor Future<T>::descriptor{"concurrent.futures._base.Future",
         nullptr, &Future<T>::gc_type, "concurrent.futures._base",
-        py::type_id("concurrent.futures._base", "Future"), py::Kind::Class, 0,
-        py::object_offset_of<Future<T>>};
+        py::type_id("concurrent.futures._base", "Future"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Future<T>>};
 template <class T> inline std::uint64_t hash_key(Future<T>* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 template <class T> inline bool key_equal(Future<T>* a, Future<T>* b) { return a == b; }
@@ -254,8 +254,8 @@ template <class T> const py::GcType DoneAndNotDoneFutures<T>::gc_type{
 template <class T> const py::Descriptor DoneAndNotDoneFutures<T>::descriptor{
         "concurrent.futures._base.DoneAndNotDoneFutures", nullptr,
         &DoneAndNotDoneFutures<T>::gc_type, "concurrent.futures._base",
-        py::type_id("concurrent.futures._base", "DoneAndNotDoneFutures"), py::Kind::Class, 0,
-        py::object_offset_of<DoneAndNotDoneFutures<T>>};
+        py::type_id("concurrent.futures._base", "DoneAndNotDoneFutures"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<DoneAndNotDoneFutures<T>>};
 
 inline std::tuple<str, str, str, str, str> NAMES_{};
 inline std::tuple<str, str, str, str, str> SHOWN_{};

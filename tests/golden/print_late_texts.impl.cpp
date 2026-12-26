@@ -253,8 +253,8 @@ void Own::trace_fields(py::Tracer&) const {}
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, nullptr, false, 0,
         &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &ValueError::descriptor, &Own::gc_type, "__main__",
-        py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>, 3,
-        py::ancestors<BaseException, Exception, ValueError>};
+        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 3, py::ancestors<BaseException, Exception, ValueError>};
 static const bool Own_str_registered_ =
         py::register_exception_str(&Own::descriptor,
         [](BaseException* e) -> str { return static_cast<Own*>(e)->str_(); });

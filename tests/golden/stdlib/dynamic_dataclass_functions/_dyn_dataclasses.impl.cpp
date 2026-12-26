@@ -235,8 +235,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
         //          return {name: _asdict_inner(getattr(obj, name), dict) for name in names}
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(58);
-        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {dict_factory, tmp_2}));
-                SNK_CHECK_GC(58);
+        bool tmp_3 = py::dyn::is_same(dict_factory, tmp_2);  SNK_CHECK_GC(58);
         if (tmp_3) {
             // L59: return {name: _asdict_inner(getattr(obj, name), dict) for name in names}
             Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(59);
@@ -978,7 +977,8 @@ void Field::trace_fields(py::Tracer& t) const
 const py::GcType Field::gc_type{sizeof(Field), &py::trace_object<Field>, nullptr, false, 0,
         &Field::descriptor};
 const py::Descriptor Field::descriptor{"dataclasses.Field", nullptr, &Field::gc_type, "dataclasses",
-        py::type_id("dataclasses", "Field"), py::Kind::Class, 0, py::object_offset_of<Field>};
+        py::type_id("dataclasses", "Field"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Field>};
 static const bool Field_repr_registered_ =
         py::register_object_repr(&Field::descriptor,
         [](Object* o) -> str { return static_cast<Field*>(o)->repr_(); });

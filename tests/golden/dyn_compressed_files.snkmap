@@ -3657,22 +3657,22 @@ l 784 790
 794 399 results.append(res)
 799 400 if not decomp.eof:
 804 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
-810 402 data = decomp.unused_data
-812 403 if not data:
-813 404 break
-817 405 return b"".join(results)
-824 408 def is_check_supported(check_id: int, /) -> bool:
-829 413 return _is_check_supported(_c_int(check_id))
-834 0 
-842 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
-847 165 _DELTA_OPTIONS = ("dist",)
-848 166 _BCJ_OPTIONS = ("start_offset",)
-850 167 _WRONG = 1 << 9
-852 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-854 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
-857 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-859 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-864 0 
+809 402 data = decomp.unused_data
+810 403 if not data:
+811 404 break
+815 405 return b"".join(results)
+822 408 def is_check_supported(check_id: int, /) -> bool:
+827 413 return _is_check_supported(_c_int(check_id))
+832 0 
+840 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
+845 165 _DELTA_OPTIONS = ("dist",)
+846 166 _BCJ_OPTIONS = ("start_offset",)
+848 167 _WRONG = 1 << 9
+850 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+852 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
+855 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+857 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+862 0 
 file lzma.cppm ../../stdlib/lzma.py
 46 45 class _LzmaDecoder(Decoder):
 90 73 class LZMAFile(CompressedFile):
@@ -4141,71 +4141,71 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 758 293 if not chunks:
 761 294 raise ValueError(empty)
 764 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
-791 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
-795 299 """Return a ZstdDict representing a trained Zstandard dictionary.
-802 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
-811 307 if _c_size(dict_size) <= 0:
-814 308 raise ValueError("dict_size argument should be positive number.")
-818 309 reply = _train(chunks, sizes, dict_size)
-821 310 _raise(reply)
-823 311 return ZstdDict(_data(reply))
-830 314 def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: int, level: int) -> ZstdDict:
-834 315 """Return a ZstdDict representing a finalized Zstandard dictionary.
-842 333 chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
-852 334 if _c_size(dict_size) <= 0:
-855 335 raise ValueError("dict_size argument should be positive number.")
-859 336 reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
-865 337 _raise(reply)
-867 338 return ZstdDict(_data(reply))
-877 407 def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
-881 408 lowest = _bound(parameter, compressing, False)
-883 409 _raise(lowest)
-885 410 return _left(lowest), _left(_bound(parameter, compressing, True))
-891 413 def _c_size(value: int) -> int:
-895 414 if value > 9223372036854775807 or value < -9223372036854775808:
-898 415 raise OverflowError("Python int too large to convert to C ssize_t")
-901 416 return value
-905 419 def _c_int(value: int) -> int:
-909 420 if not -2147483648 <= value <= 2147483647:
-911 421 raise OverflowError("Python int too large to convert to C int")
-914 422 return value
-918 425 def _set_options(stream: Any, options: dict[int, int]) -> None:
-922 426 for key, value in options.items():
-934 427 _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
-942 426 for key, value in options.items():
-946 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
-950 431 given = zstd_dict
-957 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
-971 433 given = zstd_dict[0]
-974 434 how = zstd_dict[1]
-979 435 if not isinstance(given, ZstdDict):
-981 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
-985 437 _raise(_load_dict(stream, given._snk_dict, how))
-997 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
-1002 607 """Return Zstandard compressed *data* as bytes.
-1006 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
-1011 619 return comp.compress(data, mode=2)
-1020 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
-1027 623 """Decompress one or more frames of Zstandard compressed *data*.
-1028 632 results: list[bytes] = []
-1029 633 while True:
-1031 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
-1035 635 results.append(decomp.decompress(data))
-1042 636 if not decomp.eof:
-1047 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1053 638 data = decomp.unused_data
-1055 639 if not data:
-1056 640 break
-1060 641 return b"".join(results)
-1067 367 def bounds(self) -> tuple[int, int]:
-1072 372 return _bounds(self.value, True)
-1080 380 def bounds(self) -> tuple[int, int]:
-1085 385 return _bounds(self.value, False)
-1090 0 
-1095 150 zstd_version: str = _version()
-1099 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1106 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1111 0 
+790 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
+794 299 """Return a ZstdDict representing a trained Zstandard dictionary.
+801 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
+810 307 if _c_size(dict_size) <= 0:
+813 308 raise ValueError("dict_size argument should be positive number.")
+817 309 reply = _train(chunks, sizes, dict_size)
+820 310 _raise(reply)
+822 311 return ZstdDict(_data(reply))
+829 314 def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: int, level: int) -> ZstdDict:
+833 315 """Return a ZstdDict representing a finalized Zstandard dictionary.
+841 333 chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
+851 334 if _c_size(dict_size) <= 0:
+854 335 raise ValueError("dict_size argument should be positive number.")
+858 336 reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
+864 337 _raise(reply)
+866 338 return ZstdDict(_data(reply))
+876 407 def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
+880 408 lowest = _bound(parameter, compressing, False)
+882 409 _raise(lowest)
+884 410 return _left(lowest), _left(_bound(parameter, compressing, True))
+890 413 def _c_size(value: int) -> int:
+894 414 if value > 9223372036854775807 or value < -9223372036854775808:
+897 415 raise OverflowError("Python int too large to convert to C ssize_t")
+900 416 return value
+904 419 def _c_int(value: int) -> int:
+908 420 if not -2147483648 <= value <= 2147483647:
+910 421 raise OverflowError("Python int too large to convert to C int")
+913 422 return value
+917 425 def _set_options(stream: Any, options: dict[int, int]) -> None:
+921 426 for key, value in options.items():
+933 427 _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
+941 426 for key, value in options.items():
+945 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
+949 431 given = zstd_dict
+956 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
+970 433 given = zstd_dict[0]
+973 434 how = zstd_dict[1]
+978 435 if not isinstance(given, ZstdDict):
+980 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
+984 437 _raise(_load_dict(stream, given._snk_dict, how))
+996 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
+1001 607 """Return Zstandard compressed *data* as bytes.
+1005 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
+1010 619 return comp.compress(data, mode=2)
+1019 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
+1026 623 """Decompress one or more frames of Zstandard compressed *data*.
+1027 632 results: list[bytes] = []
+1028 633 while True:
+1030 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
+1034 635 results.append(decomp.decompress(data))
+1041 636 if not decomp.eof:
+1046 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1051 638 data = decomp.unused_data
+1052 639 if not data:
+1053 640 break
+1057 641 return b"".join(results)
+1064 367 def bounds(self) -> tuple[int, int]:
+1069 372 return _bounds(self.value, True)
+1077 380 def bounds(self) -> tuple[int, int]:
+1082 385 return _bounds(self.value, False)
+1087 0 
+1092 150 zstd_version: str = _version()
+1096 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1103 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1108 0 
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
 81 56 class ZstdFile(CompressedFile):
@@ -4348,54 +4348,54 @@ g 371
 372 33 for open_ in (gzip.open, bz2.open, lzma.open):
 401 34 with open_(path, "wt", encoding="latin-1") as f:   # (compresslevel is left out: encoding still counts)
 410 35 f.write("\xe9\n")
-l 409 412
-413 34 with open_(path, "wt", encoding="latin-1") as f:   # (compresslevel is left out: encoding still counts)
-l 413 430
-l 408 431
-l 432 436
-437 36 with open_(path) as f:
-446 37 print(f.read())
-l 444 448
-449 36 with open_(path) as f:
-l 449 464
-l 443 465
-l 466 470
-471 38 with open_(path, "rt", encoding="latin-1") as f:
-481 39 print(f.read() == "\xe9\n")
-l 479 486
-487 38 with open_(path, "rt", encoding="latin-1") as f:
-l 487 502
-l 478 503
-l 504 508
-509 40 attempt("encoding", lambda: open_(path, "rb", encoding="utf-8"))
-511 41 attempt("newline", lambda: open_(path, "rb", newline=""))
-513 42 attempt("mode", lambda: open_(path, "wbt"))
-518 44 for mode in ("wt", "at", "rt"):   # (zstd.open() by its name: its options are no value of dynamic code)
-529 45 with zstd.open(path, mode, encoding="latin-1") as f:
-559 46 if mode == "rt":
-561 47 print(f.read() == "\xe9\n" * 2)
-567 49 f.write("\xe9\n")
-l 558 570
-571 45 with zstd.open(path, mode, encoding="latin-1") as f:
-l 571 592
-l 557 593
-l 594 598
-601 50 attempt("encoding", lambda: zstd.open(path, "rb", encoding="utf-8"))
-603 52 for name in (path, None):
-610 53 with gzip.GzipFile(name, "wb", fileobj=files[1]) as f:
-632 54 f.write(b"z" * 100)
-l 628 637
-642 55 print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
-l 284 649
-f 121 650 20 main
-657 33 for open_ in (gzip.open, bz2.open, lzma.open):
-833 4 import bz2
-838 5 import gzip
-839 6 import io
-840 7 import lzma
-841 8 import os
-842 9 import tempfile
-843 10 from compression import zstd
-845 58 main()
-f 834 846 1 <module>
-850 4 import bz2
+l 409 414
+415 34 with open_(path, "wt", encoding="latin-1") as f:   # (compresslevel is left out: encoding still counts)
+l 415 432
+l 408 433
+l 434 438
+439 36 with open_(path) as f:
+448 37 print(f.read())
+l 446 450
+451 36 with open_(path) as f:
+l 451 466
+l 445 467
+l 468 472
+473 38 with open_(path, "rt", encoding="latin-1") as f:
+483 39 print(f.read() == "\xe9\n")
+l 481 488
+489 38 with open_(path, "rt", encoding="latin-1") as f:
+l 489 504
+l 480 505
+l 506 510
+511 40 attempt("encoding", lambda: open_(path, "rb", encoding="utf-8"))
+513 41 attempt("newline", lambda: open_(path, "rb", newline=""))
+515 42 attempt("mode", lambda: open_(path, "wbt"))
+520 44 for mode in ("wt", "at", "rt"):   # (zstd.open() by its name: its options are no value of dynamic code)
+531 45 with zstd.open(path, mode, encoding="latin-1") as f:
+561 46 if mode == "rt":
+563 47 print(f.read() == "\xe9\n" * 2)
+569 49 f.write("\xe9\n")
+l 560 574
+575 45 with zstd.open(path, mode, encoding="latin-1") as f:
+l 575 596
+l 559 597
+l 598 602
+605 50 attempt("encoding", lambda: zstd.open(path, "rb", encoding="utf-8"))
+607 52 for name in (path, None):
+614 53 with gzip.GzipFile(name, "wb", fileobj=files[1]) as f:
+636 54 f.write(b"z" * 100)
+l 632 641
+646 55 print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
+l 284 653
+f 121 654 20 main
+661 33 for open_ in (gzip.open, bz2.open, lzma.open):
+837 4 import bz2
+842 5 import gzip
+843 6 import io
+844 7 import lzma
+845 8 import os
+846 9 import tempfile
+847 10 from compression import zstd
+849 58 main()
+f 838 850 1 <module>
+854 4 import bz2

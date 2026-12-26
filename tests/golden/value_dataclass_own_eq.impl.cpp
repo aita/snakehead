@@ -381,7 +381,10 @@ void Never::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(Never, "Never", "__main__");
+const py::GcType Never::gc_type{sizeof(Never), &py::trace_object<Never>, nullptr, false, 0,
+        &Never::descriptor};
+const py::Descriptor Never::descriptor{"Never", nullptr, &Never::gc_type, "__main__",
+        py::type_id("__main__", "Never"), py::Kind::Class, 0, py::object_offset_of<Never>};
 
 void Close::trace_fields(py::Tracer& t) const
 {
@@ -398,7 +401,10 @@ void Signed::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Signed, "Signed", "__main__");
+const py::GcType Signed::gc_type{sizeof(Signed), &py::trace_object<Signed>, nullptr, false, 0,
+        &Signed::descriptor};
+const py::Descriptor Signed::descriptor{"Signed", nullptr, &Signed::gc_type, "__main__",
+        py::type_id("__main__", "Signed"), py::Kind::Class, 0, py::object_offset_of<Signed>};
 
 void Plain::trace_fields(py::Tracer& t) const
 {
@@ -416,7 +422,10 @@ void Two::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(Two, "Two", "__main__");
+const py::GcType Two::gc_type{sizeof(Two), &py::trace_object<Two>, nullptr, false, 0,
+        &Two::descriptor};
+const py::Descriptor Two::descriptor{"Two", nullptr, &Two::gc_type, "__main__",
+        py::type_id("__main__", "Two"), py::Kind::Class, 0, py::object_offset_of<Two>};
 
 void Point::trace_fields(py::Tracer& t) const
 {

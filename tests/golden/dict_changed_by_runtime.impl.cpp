@@ -712,7 +712,10 @@ void Writer::trace_fields(py::Tracer& t) const
     py::trace(t, this->d);
 }
 
-SNK_CLASS_TABLES(Writer, "Writer", "__main__");
+const py::GcType Writer::gc_type{sizeof(Writer), &py::trace_object<Writer>, nullptr, false, 0,
+        &Writer::descriptor};
+const py::Descriptor Writer::descriptor{"Writer", nullptr, &Writer::gc_type, "__main__",
+        py::type_id("__main__", "Writer"), py::Kind::Class, 0, py::object_offset_of<Writer>};
 
 void grower::trace_fields(py::Tracer& t) const
 {

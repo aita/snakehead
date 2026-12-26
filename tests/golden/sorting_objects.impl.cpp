@@ -767,7 +767,10 @@ void Card::trace_fields(py::Tracer& t) const
     py::trace(t, this->suit);
 }
 
-SNK_CLASS_TABLES(Card, "Card", "__main__");
+const py::GcType Card::gc_type{sizeof(Card), &py::trace_object<Card>, nullptr, false, 0,
+        &Card::descriptor};
+const py::Descriptor Card::descriptor{"Card", nullptr, &Card::gc_type, "__main__",
+        py::type_id("__main__", "Card"), py::Kind::Class, 0, py::object_offset_of<Card>};
 
 void Point::trace_fields(py::Tracer& t) const
 {

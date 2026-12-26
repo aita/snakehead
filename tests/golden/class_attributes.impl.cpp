@@ -285,8 +285,8 @@ void Sub::trace_fields(py::Tracer& t) const
 const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Counter::gc_type.finalize, false,
         0, &Sub::descriptor};
 const py::Descriptor Sub::descriptor{"Sub", &Counter::descriptor, &Sub::gc_type, "__main__",
-        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
-        py::ancestors<Counter>};
+        py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sub>, 1, py::ancestors<Counter>};
 
 void Own::trace_fields(py::Tracer& t) const
 {
@@ -296,8 +296,8 @@ void Own::trace_fields(py::Tracer& t) const
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, Counter::gc_type.finalize, false,
         0, &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &Counter::descriptor, &Own::gc_type, "__main__",
-        py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>, 1,
-        py::ancestors<Counter>};
+        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 1, py::ancestors<Counter>};
 
 void Low::trace_fields(py::Tracer& t) const
 {
@@ -307,7 +307,7 @@ void Low::trace_fields(py::Tracer& t) const
 const py::GcType Low::gc_type{sizeof(Low), &py::trace_object<Low>, Counter::gc_type.finalize, false,
         0, &Low::descriptor};
 const py::Descriptor Low::descriptor{"Low", &Counter::descriptor, &Low::gc_type, "__main__",
-        py::type_id("__main__", "Low"), py::Kind::Class, 0, py::object_offset_of<Low>, 1,
-        py::ancestors<Counter>};
+        py::type_id("__main__", "Low"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Low>, 1, py::ancestors<Counter>};
 
 }  // namespace snk::class_attributes

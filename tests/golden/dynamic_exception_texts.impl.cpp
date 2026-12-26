@@ -250,8 +250,8 @@ void Mine::trace_fields(py::Tracer& t) const
 const py::GcType Mine::gc_type{sizeof(Mine), &py::trace_object<Mine>, nullptr, false, 0,
         &Mine::descriptor};
 const py::Descriptor Mine::descriptor{"Mine", &Exception::descriptor, &Mine::gc_type, "__main__",
-        py::type_id("__main__", "Mine"), py::Kind::Class, 0, py::object_offset_of<Mine>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Mine"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Mine>, 2, py::ancestors<BaseException, Exception>};
 static const bool Mine_str_registered_ =
         py::register_exception_str(&Mine::descriptor,
         [](BaseException* e) -> str { return static_cast<Mine*>(e)->str_(); });
@@ -265,8 +265,8 @@ void Two::trace_fields(py::Tracer& t) const
 const py::GcType Two::gc_type{sizeof(Two), &py::trace_object<Two>, nullptr, false, 0,
         &Two::descriptor};
 const py::Descriptor Two::descriptor{"Two", &ValueError::descriptor, &Two::gc_type, "__main__",
-        py::type_id("__main__", "Two"), py::Kind::Class, 0, py::object_offset_of<Two>, 3,
-        py::ancestors<BaseException, Exception, ValueError>};
+        py::type_id("__main__", "Two"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Two>, 3, py::ancestors<BaseException, Exception, ValueError>};
 
 void R::trace_fields(py::Tracer& t) const
 {
@@ -275,8 +275,8 @@ void R::trace_fields(py::Tracer& t) const
 
 const py::GcType R::gc_type{sizeof(R), &py::trace_object<R>, nullptr, false, 0, &R::descriptor};
 const py::Descriptor R::descriptor{"R", &Exception::descriptor, &R::gc_type, "__main__",
-        py::type_id("__main__", "R"), py::Kind::Class, 0, py::object_offset_of<R>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "R"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<R>, 2, py::ancestors<BaseException, Exception>};
 static const bool R_repr_registered_ =
         py::register_exception_repr(&R::descriptor,
         [](BaseException* e) -> str { return static_cast<R*>(e)->repr_(); });
@@ -299,8 +299,8 @@ void MyOs::trace_fields(py::Tracer& t) const
 const py::GcType MyOs::gc_type{sizeof(MyOs), &py::trace_object<MyOs>, nullptr, false, 0,
         &MyOs::descriptor};
 const py::Descriptor MyOs::descriptor{"MyOs", &OSError::descriptor, &MyOs::gc_type, "__main__",
-        py::type_id("__main__", "MyOs"), py::Kind::Class, 0, py::object_offset_of<MyOs>, 3,
-        py::ancestors<BaseException, Exception, OSError>};
+        py::type_id("__main__", "MyOs"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<MyOs>, 3, py::ancestors<BaseException, Exception, OSError>};
 
 void MyOs2::trace_fields(py::Tracer& t) const
 {
@@ -310,8 +310,8 @@ void MyOs2::trace_fields(py::Tracer& t) const
 const py::GcType MyOs2::gc_type{sizeof(MyOs2), &py::trace_object<MyOs2>, nullptr, false, 0,
         &MyOs2::descriptor};
 const py::Descriptor MyOs2::descriptor{"MyOs2", &OSError::descriptor, &MyOs2::gc_type, "__main__",
-        py::type_id("__main__", "MyOs2"), py::Kind::Class, 0, py::object_offset_of<MyOs2>, 3,
-        py::ancestors<BaseException, Exception, OSError>};
+        py::type_id("__main__", "MyOs2"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<MyOs2>, 3, py::ancestors<BaseException, Exception, OSError>};
 static const bool MyOs2_str_registered_ =
         py::register_exception_str(&MyOs2::descriptor,
         [](BaseException* e) -> str { return static_cast<MyOs2*>(e)->str_(); });
@@ -323,7 +323,8 @@ void K2::trace_fields(py::Tracer& t) const
 
 const py::GcType K2::gc_type{sizeof(K2), &py::trace_object<K2>, nullptr, false, 0, &K2::descriptor};
 const py::Descriptor K2::descriptor{"K2", &KeyError::descriptor, &K2::gc_type, "__main__",
-        py::type_id("__main__", "K2"), py::Kind::Class, 0, py::object_offset_of<K2>, 4,
+        py::type_id("__main__", "K2"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<K2>, 4,
         py::ancestors<BaseException, Exception, LookupError, KeyError>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}

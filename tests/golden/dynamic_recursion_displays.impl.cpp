@@ -142,23 +142,19 @@ list<Any> mixed(Int n, list<Any> out_)
 }
 
 // L33: def pairs(n, d):
-Any pairs(Any n, Any d)
+Any pairs(Int n, Any d)
 {
     SNK_DEF_RECURSIVE("pairs", 33, Any);
-    SNK_ROOTS(n, d, (Any) value_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
     // L34: return d if n == 0 else pairs(n - 1, d | {n: n * n})
-    bool tmp_1 = py::dyn::eq(n, py::box(Int(0)));  SNK_CHECK_GC(34);
-    Any value_1;  SNK_KEEP(value_1);
-    if (tmp_1) {
+    Any value_1;  SNK_ROOTS(n, d, value_1, (Any) tmp_1);
+    if (n == 0) {
         value_1 = d;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
-        Any tmp_3 = py::dyn::mul(n, n);  SNK_KEEP(tmp_3); SNK_CHECK(34);
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {n, tmp_3});
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(34);
-        Any tmp_5 = py::dyn::bit_or(d, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(34);
-        Any pairs_1 = dynamic_recursion_displays::pairs(tmp_2, tmp_5);  SNK_CHECK(34);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(n), py::box(n * n)});
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
+        Any tmp_2 = py::dyn::bit_or(d, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(34);
+        Any pairs_1 = dynamic_recursion_displays::pairs(n - 1, tmp_2);  SNK_CHECK(34);
         value_1 = pairs_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -169,8 +165,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Int) queens_1, (Int) walk_1, (dict<Int, str>) fill_1, (Optional<Int>) last_1,
-            (list<Any>) mixed_1, (Any) held32, (list<Any>) mixed_2, (Any) held32_2, (Any) n,
-            (Any) tmp_1, (Any) held35, (Any) n_1, (Any) tmp_2, (Any) held35_2);
+            (list<Any>) mixed_1, (Any) held32, (list<Any>) mixed_2, (Any) held32_2, (Any) tmp_1,
+            (Any) held35, (Any) tmp_2, (Any) held35_2);
 
     // L12: print(queens(6, 0, []))
     Int queens_1 = dynamic_recursion_displays::queens(6, 0, list<Int>());
@@ -193,15 +189,13 @@ void snk_h_top()
     Any held32_2 = py::box(mixed_2);  SNK_KEEP(held32_2); SNK_GC();
     py::print_in_turn(held32, held32_2);  SNK_CHECK_GC(32);
     // L35: print(pairs(3, {}), pairs(1, {5: 5}))
-    Any n = py::box(Int(3));  SNK_KEEP(n); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-    Any held35 = dynamic_recursion_displays::pairs(n, tmp_1);  SNK_KEEP(held35); SNK_CHECK(35);
-    Any n_1 = py::box(Int(1));  SNK_KEEP(n_1); SNK_GC();
+    Any held35 = dynamic_recursion_displays::pairs(3, tmp_1);  SNK_KEEP(held35); SNK_CHECK(35);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(5)), py::box(Int(5))});
-            SNK_KEEP(tmp_2); SNK_DROP(fill_1, last_1, mixed_1, mixed_2, n, held32_2, held32, tmp_1);
+            SNK_KEEP(tmp_2); SNK_DROP(fill_1, last_1, mixed_1, mixed_2, held32_2, held32, tmp_1);
             SNK_CHECK_GC(35);
-    Any held35_2 = dynamic_recursion_displays::pairs(n_1, tmp_2);
-            SNK_KEEP(held35_2); SNK_DROP(n_1, tmp_2); SNK_CHECK(35);
+    Any held35_2 = dynamic_recursion_displays::pairs(1, tmp_2);
+            SNK_KEEP(held35_2); SNK_DROP(tmp_2); SNK_CHECK(35);
     py::print_in_turn(held35, held35_2);  SNK_DROP(held35_2, held35); SNK_CHECK_GC(35);
 }
 

@@ -64,7 +64,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L27: class Acc[T: (int, float)]:
@@ -107,7 +107,7 @@ template <class T> void Acc<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Acc<T>::gc_type{sizeof(Acc<T>), &py::trace_object<Acc<T>>,
         nullptr, false, 0, &Acc<T>::descriptor};
 template <class T> const py::Descriptor Acc<T>::descriptor{"Acc", nullptr, &Acc<T>::gc_type,
-        "__main__", py::type_id("__main__", "Acc"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Acc"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Acc<T>>};
 
 // L41: class Grid[T: (int, float), U: (int, float)]:
@@ -134,8 +134,8 @@ template <class T, class U> void Grid<T, U>::trace_fields(py::Tracer& t) const
 template <class T, class U> const py::GcType Grid<T, U>::gc_type{sizeof(Grid<T, U>),
         &py::trace_object<Grid<T, U>>, nullptr, false, 0, &Grid<T, U>::descriptor};
 template <class T, class U> const py::Descriptor Grid<T, U>::descriptor{"Grid", nullptr,
-        &Grid<T, U>::gc_type, "__main__", py::type_id("__main__", "Grid"), py::Kind::Class, 0,
-        py::object_offset_of<Grid<T, U>>};
+        &Grid<T, U>::gc_type, "__main__", py::type_id("__main__", "Grid"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Grid<T, U>>};
 
 // L50: class Show[T: (int, float)]:
 template <class T>
@@ -172,7 +172,7 @@ template <class T> void Show<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Show<T>::gc_type{sizeof(Show<T>), &py::trace_object<Show<T>>,
         nullptr, false, 0, &Show<T>::descriptor};
 template <class T> const py::Descriptor Show<T>::descriptor{"Show", nullptr, &Show<T>::gc_type,
-        "__main__", py::type_id("__main__", "Show"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Show"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Show<T>>};
 
 // L62: @dataclass

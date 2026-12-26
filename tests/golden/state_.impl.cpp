@@ -55,7 +55,7 @@ void Flaky::trace_fields(py::Tracer&) const {}
 const py::GcType Flaky::gc_type{sizeof(Flaky), &py::trace_object<Flaky>, nullptr, false, 0,
         &Flaky::descriptor};
 const py::Descriptor Flaky::descriptor{"state.Flaky", &Exception::descriptor, &Flaky::gc_type,
-        "state", py::type_id("state", "Flaky"), py::Kind::Class, 0, py::object_offset_of<Flaky>, 2,
-        py::ancestors<BaseException, Exception>};
+        "state", py::type_id("state", "Flaky"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Flaky>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::state_

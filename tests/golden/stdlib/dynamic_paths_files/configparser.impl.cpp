@@ -2122,8 +2122,9 @@ void Error::trace_fields(py::Tracer& t) const
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
         &Error::descriptor};
 const py::Descriptor Error::descriptor{"configparser.Error", &Exception::descriptor,
-        &Error::gc_type, "configparser", py::type_id("configparser", "Error"), py::Kind::Class, 0,
-        py::object_offset_of<Error>, 2, py::ancestors<BaseException, Exception>};
+        &Error::gc_type, "configparser", py::type_id("configparser", "Error"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Error>, 2,
+        py::ancestors<BaseException, Exception>};
 static const bool Error_str_registered_ =
         py::register_exception_str(&Error::descriptor,
         [](BaseException* e) -> str { return static_cast<Error*>(e)->str_(); });
@@ -2141,7 +2142,7 @@ const py::GcType NoSectionError::gc_type{sizeof(NoSectionError), &py::trace_obje
         Error::gc_type.finalize, false, 0, &NoSectionError::descriptor};
 const py::Descriptor NoSectionError::descriptor{"configparser.NoSectionError", &Error::descriptor,
         &NoSectionError::gc_type, "configparser", py::type_id("configparser", "NoSectionError"),
-        py::Kind::Class, 0, py::object_offset_of<NoSectionError>, 3,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<NoSectionError>, 3,
         py::ancestors<BaseException, Exception, Error>};
 
 void DuplicateSectionError::trace_fields(py::Tracer& t) const
@@ -2157,8 +2158,8 @@ const py::GcType DuplicateSectionError::gc_type{sizeof(DuplicateSectionError),
         &DuplicateSectionError::descriptor};
 const py::Descriptor DuplicateSectionError::descriptor{"configparser.DuplicateSectionError",
         &Error::descriptor, &DuplicateSectionError::gc_type, "configparser",
-        py::type_id("configparser", "DuplicateSectionError"), py::Kind::Class, 0,
-        py::object_offset_of<DuplicateSectionError>, 3,
+        py::type_id("configparser", "DuplicateSectionError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<DuplicateSectionError>, 3,
         py::ancestors<BaseException, Exception, Error>};
 
 void DuplicateOptionError::trace_fields(py::Tracer& t) const
@@ -2175,8 +2176,8 @@ const py::GcType DuplicateOptionError::gc_type{sizeof(DuplicateOptionError),
         &DuplicateOptionError::descriptor};
 const py::Descriptor DuplicateOptionError::descriptor{"configparser.DuplicateOptionError",
         &Error::descriptor, &DuplicateOptionError::gc_type, "configparser",
-        py::type_id("configparser", "DuplicateOptionError"), py::Kind::Class, 0,
-        py::object_offset_of<DuplicateOptionError>, 3,
+        py::type_id("configparser", "DuplicateOptionError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<DuplicateOptionError>, 3,
         py::ancestors<BaseException, Exception, Error>};
 
 void NoOptionError::trace_fields(py::Tracer& t) const
@@ -2190,7 +2191,7 @@ const py::GcType NoOptionError::gc_type{sizeof(NoOptionError), &py::trace_object
         Error::gc_type.finalize, false, 0, &NoOptionError::descriptor};
 const py::Descriptor NoOptionError::descriptor{"configparser.NoOptionError", &Error::descriptor,
         &NoOptionError::gc_type, "configparser", py::type_id("configparser", "NoOptionError"),
-        py::Kind::Class, 0, py::object_offset_of<NoOptionError>, 3,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<NoOptionError>, 3,
         py::ancestors<BaseException, Exception, Error>};
 
 void ParsingError::trace_fields(py::Tracer& t) const
@@ -2204,7 +2205,7 @@ const py::GcType ParsingError::gc_type{sizeof(ParsingError), &py::trace_object<P
         Error::gc_type.finalize, false, 0, &ParsingError::descriptor};
 const py::Descriptor ParsingError::descriptor{"configparser.ParsingError", &Error::descriptor,
         &ParsingError::gc_type, "configparser", py::type_id("configparser", "ParsingError"),
-        py::Kind::Class, 0, py::object_offset_of<ParsingError>, 3,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<ParsingError>, 3,
         py::ancestors<BaseException, Exception, Error>};
 
 void MissingSectionHeaderError::trace_fields(py::Tracer& t) const
@@ -2219,8 +2220,8 @@ const py::GcType MissingSectionHeaderError::gc_type{sizeof(MissingSectionHeaderE
         &MissingSectionHeaderError::descriptor};
 const py::Descriptor MissingSectionHeaderError::descriptor{"configparser.MissingSectionHeaderError",
         &ParsingError::descriptor, &MissingSectionHeaderError::gc_type, "configparser",
-        py::type_id("configparser", "MissingSectionHeaderError"), py::Kind::Class, 0,
-        py::object_offset_of<MissingSectionHeaderError>, 4,
+        py::type_id("configparser", "MissingSectionHeaderError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<MissingSectionHeaderError>, 4,
         py::ancestors<BaseException, Exception, Error, ParsingError>};
 
 void MultilineContinuationError::trace_fields(py::Tracer& t) const
@@ -2236,8 +2237,8 @@ const py::GcType MultilineContinuationError::gc_type{sizeof(MultilineContinuatio
 const py::Descriptor MultilineContinuationError::descriptor{
         "configparser.MultilineContinuationError", &ParsingError::descriptor,
         &MultilineContinuationError::gc_type, "configparser",
-        py::type_id("configparser", "MultilineContinuationError"), py::Kind::Class, 0,
-        py::object_offset_of<MultilineContinuationError>, 4,
+        py::type_id("configparser", "MultilineContinuationError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<MultilineContinuationError>, 4,
         py::ancestors<BaseException, Exception, Error, ParsingError>};
 
 void InvalidWriteError::trace_fields(py::Tracer& t) const
@@ -2250,8 +2251,9 @@ const py::GcType InvalidWriteError::gc_type{sizeof(InvalidWriteError),
         &InvalidWriteError::descriptor};
 const py::Descriptor InvalidWriteError::descriptor{"configparser.InvalidWriteError",
         &Error::descriptor, &InvalidWriteError::gc_type, "configparser",
-        py::type_id("configparser", "InvalidWriteError"), py::Kind::Class, 0,
-        py::object_offset_of<InvalidWriteError>, 3, py::ancestors<BaseException, Exception, Error>};
+        py::type_id("configparser", "InvalidWriteError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<InvalidWriteError>, 3,
+        py::ancestors<BaseException, Exception, Error>};
 
 void Interpolation::trace_fields(py::Tracer&) const {}
 
@@ -2259,7 +2261,7 @@ const py::GcType Interpolation::gc_type{sizeof(Interpolation), nullptr, nullptr,
         &Interpolation::descriptor};
 const py::Descriptor Interpolation::descriptor{"configparser.Interpolation", nullptr,
         &Interpolation::gc_type, "configparser", py::type_id("configparser", "Interpolation"),
-        py::Kind::Class, 0, py::object_offset_of<Interpolation>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<Interpolation>};
 
 void Unset_::trace_fields(py::Tracer& t) const
 {
@@ -2269,8 +2271,8 @@ void Unset_::trace_fields(py::Tracer& t) const
 const py::GcType Unset_::gc_type{sizeof(Unset_), nullptr, Interpolation::gc_type.finalize, false, 0,
         &Unset_::descriptor};
 const py::Descriptor Unset_::descriptor{"configparser._Unset", &Interpolation::descriptor,
-        &Unset_::gc_type, "configparser", py::type_id("configparser", "_Unset"), py::Kind::Class, 0,
-        py::object_offset_of<Unset_>, 1, py::ancestors<Interpolation>};
+        &Unset_::gc_type, "configparser", py::type_id("configparser", "_Unset"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Unset_>, 1, py::ancestors<Interpolation>};
 
 void SectionProxy::trace_fields(py::Tracer& t) const
 {
@@ -2282,7 +2284,7 @@ const py::GcType SectionProxy::gc_type{sizeof(SectionProxy), &py::trace_object<S
         nullptr, false, 0, &SectionProxy::descriptor};
 const py::Descriptor SectionProxy::descriptor{"configparser.SectionProxy", nullptr,
         &SectionProxy::gc_type, "configparser", py::type_id("configparser", "SectionProxy"),
-        py::Kind::Class, 0, py::object_offset_of<SectionProxy>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<SectionProxy>};
 static const bool SectionProxy_repr_registered_ =
         py::register_object_repr(&SectionProxy::descriptor,
         [](Object* o) -> str { return static_cast<SectionProxy*>(o)->repr_(); });
@@ -2308,7 +2310,7 @@ const py::GcType RawConfigParser::gc_type{sizeof(RawConfigParser),
         &py::trace_object<RawConfigParser>, nullptr, false, 0, &RawConfigParser::descriptor};
 const py::Descriptor RawConfigParser::descriptor{"configparser.RawConfigParser", nullptr,
         &RawConfigParser::gc_type, "configparser", py::type_id("configparser", "RawConfigParser"),
-        py::Kind::Class, 0, py::object_offset_of<RawConfigParser>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<RawConfigParser>};
 
 void SectionProxy_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
 {

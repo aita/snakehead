@@ -252,7 +252,8 @@ void Base::trace_fields(py::Tracer&) const {}
 
 const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void A::trace_fields(py::Tracer& t) const
 {
@@ -261,8 +262,8 @@ void A::trace_fields(py::Tracer& t) const
 
 const py::GcType A::gc_type{sizeof(A), nullptr, Base::gc_type.finalize, false, 0, &A::descriptor};
 const py::Descriptor A::descriptor{"A", &Base::descriptor, &A::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>, 1, py::ancestors<Base>};
 
 void B::trace_fields(py::Tracer& t) const
 {
@@ -271,8 +272,8 @@ void B::trace_fields(py::Tracer& t) const
 
 const py::GcType B::gc_type{sizeof(B), nullptr, Base::gc_type.finalize, false, 0, &B::descriptor};
 const py::Descriptor B::descriptor{"B", &Base::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<Base>};
 
 void C::trace_fields(py::Tracer& t) const
 {
@@ -281,7 +282,7 @@ void C::trace_fields(py::Tracer& t) const
 
 const py::GcType C::gc_type{sizeof(C), nullptr, A::gc_type.finalize, false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", &A::descriptor, &C::gc_type, "__main__",
-        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 2,
-        py::ancestors<Base, A>};
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>, 2, py::ancestors<Base, A>};
 
 }  // namespace snk::narrow_unions

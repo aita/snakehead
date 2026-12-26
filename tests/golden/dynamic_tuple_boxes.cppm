@@ -65,10 +65,10 @@ struct Place : Object {
 
 inline Any p{};
 inline Any xs{};
-inline Any nan{};
 inline Any ys{};
 inline Place* b{};
 inline Place* c{};
+inline std::pair<double, Int> nan{};
 
 // L9: def pick(k, a, b):
 SNK_SMALL Any pick(Int k, Any a, str b);
@@ -84,10 +84,10 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, p);
     py::trace(tracer, xs);
-    py::trace(tracer, nan);
     py::trace(tracer, ys);
     py::trace(tracer, b);
     py::trace(tracer, c);
+    py::trace(tracer, nan);
 }
 
 // dynamic_tuple_boxes.py's top, which the initialisation runs.

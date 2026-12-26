@@ -100,7 +100,7 @@ void Leaf::trace_fields(py::Tracer& t) const
 const py::GcType Leaf::gc_type{sizeof(Leaf), &py::trace_object<Leaf>, Node::gc_type.finalize, false,
         0, &Leaf::descriptor};
 const py::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::gc_type, "__main__",
-        py::type_id("__main__", "Leaf"), py::Kind::Class, 0, py::object_offset_of<Leaf>, 1,
-        py::ancestors<Node>};
+        py::type_id("__main__", "Leaf"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Leaf>, 1, py::ancestors<Node>};
 
 }  // namespace snk::isinstance_evaluated

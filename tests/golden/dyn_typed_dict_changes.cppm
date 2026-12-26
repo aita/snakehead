@@ -90,7 +90,7 @@ void while_walked(Any d, Any k, Any v);
 SNK_SMALL Any twice(Any d);
 
 // L75: def both(name, get, plain, ops):
-void both(Any name, Any get, Any plain, Any ops);
+void both(str name, Any get, Any plain, Any ops);
 
 // L85: lambda s:
 struct lambda_closure_30 {

@@ -133,6 +133,7 @@ REFUSED: dict[str, str] = {
     "cases/std_traceback": "a raise of an Any",
     "cases/typing_self_more": "add_note() of an Any",
     "cases/union_operations": "an augmented assignment to a narrowed field",
+    "cases/nan_containers": "`in` of a deque of Anys: its body compares them (Any_args)",
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}

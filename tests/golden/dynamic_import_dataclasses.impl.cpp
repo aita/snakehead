@@ -160,7 +160,9 @@ void J::trace_fields(py::Tracer& t) const
     py::trace(t, this->t);
 }
 
-SNK_CLASS_TABLES(J, "J", "__main__");
+const py::GcType J::gc_type{sizeof(J), &py::trace_object<J>, nullptr, false, 0, &J::descriptor};
+const py::Descriptor J::descriptor{"J", nullptr, &J::gc_type, "__main__",
+        py::type_id("__main__", "J"), py::Kind::Class, 0, py::object_offset_of<J>};
 
 void E::trace_fields(py::Tracer& t) const
 {
@@ -170,8 +172,8 @@ void E::trace_fields(py::Tracer& t) const
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, ::snk::_enum::Enum::gc_type.finalize,
         false, 0, &E::descriptor};
 const py::Descriptor E::descriptor{"E", &::snk::_enum::Enum::descriptor, &E::gc_type, "__main__",
-        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 1,
-        py::ancestors<::snk::_enum::Enum>};
+        py::type_id("__main__", "E"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<E>, 1, py::ancestors<::snk::_enum::Enum>};
 
 void I::trace_fields(py::Tracer& t) const
 {
@@ -193,8 +195,8 @@ void S::trace_fields(py::Tracer& t) const
 const py::GcType S::gc_type{sizeof(S), &py::trace_object<S>, ::snk::abc::ABC::gc_type.finalize,
         false, 0, &S::descriptor};
 const py::Descriptor S::descriptor{"S", &::snk::abc::ABC::descriptor, &S::gc_type, "__main__",
-        py::type_id("__main__", "S"), py::Kind::Class, 0, py::object_offset_of<S>, 1,
-        py::ancestors<::snk::abc::ABC>};
+        py::type_id("__main__", "S"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<S>, 1, py::ancestors<::snk::abc::ABC>};
 
 void T::trace_fields(py::Tracer& t) const
 {
@@ -204,7 +206,7 @@ void T::trace_fields(py::Tracer& t) const
 const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, S::gc_type.finalize, false, 0,
         &T::descriptor};
 const py::Descriptor T::descriptor{"T", &S::descriptor, &T::gc_type, "__main__",
-        py::type_id("__main__", "T"), py::Kind::Class, 0, py::object_offset_of<T>, 2,
-        py::ancestors<::snk::abc::ABC, S>};
+        py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<T>, 2, py::ancestors<::snk::abc::ABC, S>};
 
 }  // namespace snk::dynamic_import_dataclasses

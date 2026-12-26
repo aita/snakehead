@@ -167,7 +167,8 @@ void Before::trace_fields(py::Tracer&) const {}
 
 const py::GcType Before::gc_type{sizeof(Before), nullptr, nullptr, false, 0, &Before::descriptor};
 const py::Descriptor Before::descriptor{"Before", nullptr, &Before::gc_type, "__main__",
-        py::type_id("__main__", "Before"), py::Kind::Class, 0, py::object_offset_of<Before>};
+        py::type_id("__main__", "Before"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Before>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -175,6 +176,7 @@ void After::trace_fields(py::Tracer&) const {}
 
 const py::GcType After::gc_type{sizeof(After), nullptr, nullptr, false, 0, &After::descriptor};
 const py::Descriptor After::descriptor{"After", nullptr, &After::gc_type, "__main__",
-        py::type_id("__main__", "After"), py::Kind::Class, 0, py::object_offset_of<After>};
+        py::type_id("__main__", "After"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<After>};
 
 }  // namespace snk::protocol_called_early

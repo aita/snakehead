@@ -1000,13 +1000,13 @@ let member_of_union ~target (t : ty) =
    p's, which a call through p may run (the effects and escape analyses read them as
    overrides). *)
 (* Whether an object of [c] may have a value of its own, or of a class below, where [c] has the method [name] (Dynamic.given) *)
-let own_value_over ?(named = false) (c : cls) name =
+let own_value_over ?(known = false) (c : cls) name =
   let dynamic (c : cls) = Hashtbl.mem dynamic_mods c.cmod in
   let rec above (c : cls) = dynamic c || (match c.base with Some b -> above b | None -> false) in
   Hashtbl.length dynamic_mods > 0 && Dynamic.is_stored name
   (* (a private one of a standard module's that CPython's class has not: what a program stores by that name is a member of its own) *)
   && not (has_ours c name)
-  && Dynamic.given ~first:(above c) ~named c.cname name
+  && Dynamic.given ~first:(above c) ~known c.cname name
 
 let rec conform_error (c : cls) (p : cls) : string option =
   if c == p then None
@@ -1045,7 +1045,7 @@ let rec conform_error (c : cls) (p : cls) : string option =
            Some (Printf.sprintf "its %s is a value of the class, which is not supported as a Protocol's property yet" pm.mname)
          | None, None -> Some (Printf.sprintf "it has no attribute %s" pm.mname))
       | None -> Some (Printf.sprintf "it has no method %s" pm.mname)
-      | Some _ when own_value_over ~named:true c pm.mname ->
+      | Some _ when own_value_over ~known:true c pm.mname ->
         Some (Printf.sprintf "an object may have another value for its method %s, which dynamic code of the program stores: a call through a Protocol does not look it up yet" pm.mname)
       | Some cm ->
         let cps = List.map (fun q -> member_ty c q.pty) cm.msig.params and cr = member_ty c cm.msig.ret in
@@ -1459,10 +1459,13 @@ let to_any loc (e : expr) =
     (* (its identity: `is`, and a repr that leads back to it, see a new one each time) *)
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) && plain_tuple e.ty && not !identity_asked -> tuples_made := true
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) -> error loc "a %s made into an Any would be another object" (ty_name e.ty)
+    (* (what a hint gives is copied, as docs/differences.md says) *)
+    | FuncRef f, TFunc _ when not (Hashtbl.mem mixed_mods f.fmod) -> ()
+    | BoundMethod (_, m), TFunc _ when not (Hashtbl.mem mixed_mods m.mcls.cmod) -> ()
     | _, TFunc (_, r) when copied r -> error loc "a function of %s made into an Any" (ty_name e.ty)
-    | FuncRef f, _ -> Hashtbl.replace Anys.reached (Value f.name) ()
-    | BoundMethod (_, m), _ -> Hashtbl.replace Anys.reached (Called m.mname) ()
-    | TypeRef (TClass c), _ -> Hashtbl.replace Anys.reached (Value c.cname) ()
+    | FuncRef f, _ -> Anys.reach (Value f.name)
+    | BoundMethod (_, m), _ -> Anys.reach (Called m.mname)
+    | TypeRef (TClass c), _ -> Anys.reach (Value c.cname)
     (* (its parameters' names and defaults are known where it is made) *)
     | (Local _ | Field _ | Index _ | Call _ | CallValue _ | IfExp _ | Or _ | And _ | NotNone _ | UnionGet _), TFunc _ when not (hinted_value e) ->
       error loc "a %s made into an Any" (ty_name e.ty)
@@ -1519,12 +1522,15 @@ let boxed_in_dynamic (t : ty) =
 
 (* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
 let note_reach op (args : expr list) =
+  (match String.index_opt op ':' with
+   | Some i when String.starts_with ~prefix:"setattr:" op -> Hashtbl.replace Whose.given (String.sub op (i + 1) (String.length op - i - 1)) ()
+   | _ -> (match op, args with "builtin:setattr", _ :: { e = Str n; _ } :: _ -> Hashtbl.replace Whose.given n () | _ -> ()));
   if Hashtbl.length mixed_mods > 0 then begin
     let after p = if String.starts_with ~prefix:p op then
         let n = String.sub op (String.length p) (String.length op - String.length p) in
         Some (List.hd (String.split_on_char '/' n))
       else None in
-    let note r = Hashtbl.replace Anys.reached r () in
+    let note r = Anys.reach r in
     match (after "getattr:", after "setattr:", after "callmethod:") with
     | Some n, _, _ -> note (Read n)
     | _, Some n, _ -> note (Set n)
@@ -1710,7 +1716,7 @@ let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
     | Implicit.PRet i -> bind ("the result of " ^ Implicit.short i.fkey) i.binding (fun t -> i.binding <- Some t)
     | Implicit.PYield i -> bind ("what " ^ Implicit.short i.fkey ^ " yields") i.yields (fun t -> i.yields <- Some t)
     | Implicit.PPartial _ -> settle loc target e.ty; e
-    | Implicit.PFunc _ -> e)
+    | Implicit.PFunc _ -> (match e.ty with TVar m when m <> n -> ignore (Implicit.grouped n m) | _ -> ()); e)
   | TFunc (ps, r) when Implicit.is_placeholder e.ty -> (
     match e.ty with
     | TVar n -> (
@@ -2115,7 +2121,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | TInt when e.ty = TFloat && !Implicit.active ->
         error loc "a float where an int is expected: int and float do not join; if it holds both, write its first value as a float (0.0) or float(x)"
       | TFloat when e.ty = TInt -> ()
-      | TFixed k when e.ty = widened k ->
+      | TFixed k when equal_ty e.ty (widened k) ->
         error loc "a plain %s where %s is expected: write %s(x), which keeps x modulo the width" (ty_name e.ty) (fixed_name k)
           (fixed_name k)
       | _ when mentions_any target && not (mentions_any e.ty) ->
@@ -2404,4 +2410,5 @@ let masked_shift (e : expr) (a : expr) (b : expr) =
 
 let () =
   Implicit.equal_hook := equal_ty;
+  Implicit.joins_functions := mixed_now;
   Implicit.union_hook := (fun ts -> union_ty A.no_loc (List.map (fun t -> (A.no_loc, t)) ts))

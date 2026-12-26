@@ -204,8 +204,8 @@ void File::trace_fields(py::Tracer& t) const
 const py::GcType File::gc_type{sizeof(File), &py::trace_object<File>, Base::gc_type.finalize, false,
         0, &File::descriptor};
 const py::Descriptor File::descriptor{"File", &Base::descriptor, &File::gc_type, "__main__",
-        py::type_id("__main__", "File"), py::Kind::Class, 0, py::object_offset_of<File>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "File"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<File>, 1, py::ancestors<Base>};
 
 void Only::trace_fields(py::Tracer& t) const
 {
@@ -222,20 +222,24 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Only::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Only::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<Only>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<Only>};
 
 void Data::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Data, "Data", "__main__");
+const py::GcType Data::gc_type{sizeof(Data), &py::trace_object<Data>, nullptr, false, 0,
+        &Data::descriptor};
+const py::Descriptor Data::descriptor{"Data", nullptr, &Data::gc_type, "__main__",
+        py::type_id("__main__", "Data"), py::Kind::Class, 0, py::object_offset_of<Data>};
 
 void Late::trace_fields(py::Tracer&) const {}
 
 const py::GcType Late::gc_type{sizeof(Late), nullptr, nullptr, false, 0, &Late::descriptor};
 const py::Descriptor Late::descriptor{"Late", nullptr, &Late::gc_type, "__main__",
-        py::type_id("__main__", "Late"), py::Kind::Class, 0, py::object_offset_of<Late>};
+        py::type_id("__main__", "Late"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Late>};
 
 }  // namespace snk::protocol_among_bases

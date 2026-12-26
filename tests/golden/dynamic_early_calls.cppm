@@ -32,7 +32,7 @@ struct Base : Object {
     Any dyn_attrs_{};
 
     // L12: def go(self):
-    SNK_SMALL Any go();
+    SNK_SMALL Int go();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -56,7 +56,7 @@ struct Prop : Object {
 
     SNK_SMALL Int p();
 
-    SNK_SMALL Int zz();
+    SNK_SMALL Any zz();
 
     SNK_SMALL bool eq_(Any o);
 
@@ -271,8 +271,8 @@ void snk_h_start();
 // the names of class Base for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Method snk_dyn_Base_methods_[] = {
     {"go", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Base*>(o)->go();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Base*>(o)->go()); }},
 };
 inline const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,
         1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },
@@ -300,8 +300,8 @@ inline const py::dyn::Param snk_dyn_Prop_params1_[] = {{"o", 0, false}};
 inline const py::dyn::Param snk_dyn_Prop_params3_[] = {{"x", 0, true}};
 inline const py::dyn::Method snk_dyn_Prop_methods_[] = {
     {"zz", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Prop*>(o)->zz()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Prop*>(o)->zz();
+        }},
     {"__eq__", snk_dyn_Prop_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Prop*>(o)->eq_(a[0])); }},

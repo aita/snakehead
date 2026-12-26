@@ -341,8 +341,8 @@ const py::GcType Shape::gc_type{sizeof(Shape), &py::trace_object<Shape>, nullptr
         &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
         py::type_id("__main__", "Shape"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Shape>, 0, nullptr,
-        &Shape_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Shape>, 0, nullptr, &Shape_table_};
 
 void Square::trace_fields(py::Tracer& t) const
 {
@@ -353,7 +353,7 @@ const py::GcType Square::gc_type{sizeof(Square), &py::trace_object<Square>, Shap
         false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
         py::type_id("__main__", "Square"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Square>, 1,
-        py::ancestors<Shape>, &Square_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Square>, 1, py::ancestors<Shape>, &Square_table_};
 
 }  // namespace snk::object_part_after_vtable

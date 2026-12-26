@@ -2157,7 +2157,7 @@ let widens ?(dynamic = false) (b : signature) (m : signature) =
   && List.for_all (fun (p : param) -> p.pdefault <> None && p.pkind <> VarArgs) (List.filteri (fun i _ -> i >= n) m.params)
   && (if dynamic && b.ret = TAny && (match m.ret with TGen _ | TIter _ -> true | _ -> false) then true   (* (boxed as it is) *)
       else if dynamic && (b.ret = TNone || (m.ret = TNone && dyn_reads_as b.ret)) then true
-      else if b.ret = TNone || m.ret = TNone then b.ret = m.ret || (b.ret <> TNone && fits ~target:b.ret m.ret) else fits ~target:b.ret m.ret)
+      else if b.ret = TNone || m.ret = TNone then equal_ty b.ret m.ret || (b.ret <> TNone && fits ~target:b.ret m.ret) else fits ~target:b.ret m.ret)
 
 (* The default of [p], a parameter of dynamic code, as one of type [ty], where it is one *)
 let default_as ty (p : param) =
@@ -2255,6 +2255,24 @@ let overrides classes =
         List.iter (fun n -> match find_method b n with
             | Some m -> error s.sloc "%s.%s, a constant of the class, overrides the method %s.%s: not supported" cls.cname n m.mcls.cname n
             | None -> ()) (List.map (fun (k : const) -> k.kname) cls.classvars @ List.map fst cls.moved)) classes;
+  (* a class of the body over a base's method, or the reverse (dynamic code looks such a name up as it runs) *)
+  let inner (c : cls) n = List.exists (fun (k : cls) -> k.cmod = c.cmod && k.cname = c.cname ^ "." ^ n) (List.map (fun (k, _, _) -> k) classes @ !all_classes) in
+  let rec above (c : cls) = match c.base with Some b -> b :: above b | None -> [] in
+  List.iter (fun ((cls : cls), _, (s : A.stmt)) ->
+      if not (Hashtbl.mem dynamic_mods cls.cmod) then begin
+        List.iter (fun (m : meth) ->
+            Option.iter (fun (o : cls) -> error m.mloc "%s overrides %s.%s, a class defined inside the class, with a method: not supported" m.mname o.cname m.mname)
+              (List.find_opt (fun b -> inner b m.mname) (above cls))) cls.methods;
+        match Syntax.Nested.outer cls.cname with
+        | None -> ()
+        | Some o ->
+          let n = Syntax.Nested.own_name cls.cname in
+          List.iter (fun ((c : cls), _, _) ->
+              if c.cname = o then
+                match Option.bind c.base (fun b -> find_method b n) with
+                | Some m -> error s.sloc "%s, a class defined inside the class, overrides the method %s.%s: not supported" cls.cname m.mcls.cname n
+                | None -> ()) classes
+      end) classes;
   (* typing's @final and @override, with mypy's messages: no class derives from a final class,
      no method overrides a final method, and an @override method overrides one (object's
      methods count) *)
@@ -2377,8 +2395,8 @@ let dynamic_instances classes =
               let kind (p : param) = match any p.pty with
                 | TList TAny when Dynamic.chooses cls.cmod m.mname -> Some (TAny, `Sequence)
                 | TIter TAny when cls.cmod = "random" && m.mname = "sample" -> Some (TAny, `Sequence)
-                | TIter t when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items t)
-                | TOptional (TIter t) when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items_or_none t)
+                | TIter t when Dynamic.items_name t <> None -> Some (TAny, `Items (Option.get (Dynamic.items_name t)))
+                | TOptional (TIter t) when Dynamic.items_name t <> None -> Some (TAny, `Items_or_none (Option.get (Dynamic.items_name t)))
                 | t when dyn_reads_as t -> Some (t, `Same)
                 | _ -> None in
               let kinds = List.map kind m.msig.params in
@@ -2395,9 +2413,9 @@ let dynamic_instances classes =
                   match how with
                   | `Same -> x
                   | `Sequence -> Dynamic.of_sequence x
-                  | `Items t -> call (List.assoc t Dynamic.items_names)
-                  | `Items_or_none t ->
-                    let items = e (A.Call (e (A.Name (Hidden.builtin "iter")), [ call (List.assoc t Dynamic.items_names) ], [])) in
+                  | `Items name -> call name
+                  | `Items_or_none name ->
+                    let items = e (A.Call (e (A.Name (Hidden.builtin "iter")), [ call name ], [])) in
                     e (A.IfExp (e (A.Compare (x, [ A.Is ], [ e (A.Constant A.None_) ])), e (A.Constant A.None_), items)) in
                 let by_name, positional = List.partition (fun ((p : param), _) -> p.pkind = KwOnly) params in
                 let call = e (A.Call (e (A.Attribute (e (A.Name "self"), m.mname)), List.map given positional,
@@ -2409,9 +2427,9 @@ let dynamic_instances classes =
                     let special n args = e (A.Call (e (A.Name n), args, [])) in
                     let own n args = e (A.Call (e (A.Attribute (e (A.Name "self"), n)), special "<len>" [ xs ] :: args, [])) in
                     let floats ((p : param), (_, how)) = match how with
-                      | `Items_or_none t ->
+                      | `Items_or_none name ->
                         let x = e (A.Name p.pname) in
-                        e (A.IfExp (e (A.Compare (x, [ A.Is ], [ e (A.Constant A.None_) ])), e (A.Constant A.None_), special (List.assoc t Dynamic.items_names) [ x ]))
+                        e (A.IfExp (e (A.Compare (x, [ A.Is ], [ e (A.Constant A.None_) ])), e (A.Constant A.None_), special name [ x ]))
                       | _ -> e (A.Name p.pname) in
                     if m.mname = "choice" then special "<at>" [ xs; own "_index_below" [] ]
                     else
@@ -2771,7 +2789,7 @@ let add_makers menv classes =
               let wrong (m : ty) = match m with
                 | TAny ->
                   List.map (fun m -> stmt (A.If (is_a m, [ stmt (raises (must ^ ty_name m)) ], [])))
-                    (List.filter (fun m -> not (List.mem m (members_of p.pty))) [ TNone; TBool; TInt; TFloat; TStr ])
+                    (List.filter (fun m -> not (List.exists (equal_ty m) (members_of p.pty))) [ TNone; TBool; TInt; TFloat; TStr ])
                   @ [ stmt (raises (must ^ "a value of another type")) ]
                 | TClass _ ->
                   let name = e (A.Attribute (e (A.Call (e (A.Name "type"), [ arg i ], [])), "__name__")) in

@@ -456,22 +456,22 @@ f 202 235 98 shown
 329 81 b.seen[2] = "two"
 335 82 print(b.items, sorted(b.names, key=str), b.one, b.seen)
 356 83 b.items = ["other"]
-359 84 b.items.append(4)
-368 85 print(b.items, total([1, 2, 3]))
-377 86 print(pick({"a": 1}, "a", deque([1, 2]), frozenset([1])))
-389 87 print(pick({"a": 1}, "a", collections.deque([1, 2]), frozenset({1}), (1, 2, 3)))
-404 88 xs: list = []
-407 89 xs.append(1)
-410 90 xs.append("two")
-413 91 print(xs, isinstance(xs, list), either(True), either(False))
-423 92 r = Row([1, "b"], {1: "one", "k": 2})
-431 93 r.cells.append(None)
-439 94 print(r, Point((1, "p"), ["t", 5]))
-445 95 print(pairs([(1, 2), ("a", None)], {"a": [1, "z"]}), numbered({3, 1, 2}, (1,)))
-459 104 print(shown({"a": 1}, [1, "b"]), shown(3), shown(None, "s"), shown({}, []))
-475 105 Shape.known["k"] = 1
-478 106 Shape().order.append(None)
-484 107 print(Shape.known, Shape.weights, Shape().order, collect(1, 2))
-494 108 print(r == Row([1, "b", None], {1: "one", "k": 2}), r != Row([1.0, "b", None], {True: "one", "k": 2}), r in [Row([], {}), r])
-f 239 528 1 <module>
-532 5 import collections
+363 84 b.items.append(4)
+372 85 print(b.items, total([1, 2, 3]))
+381 86 print(pick({"a": 1}, "a", deque([1, 2]), frozenset([1])))
+393 87 print(pick({"a": 1}, "a", collections.deque([1, 2]), frozenset({1}), (1, 2, 3)))
+408 88 xs: list = []
+411 89 xs.append(1)
+414 90 xs.append("two")
+417 91 print(xs, isinstance(xs, list), either(True), either(False))
+427 92 r = Row([1, "b"], {1: "one", "k": 2})
+435 93 r.cells.append(None)
+443 94 print(r, Point((1, "p"), ["t", 5]))
+449 95 print(pairs([(1, 2), ("a", None)], {"a": [1, "z"]}), numbered({3, 1, 2}, (1,)))
+463 104 print(shown({"a": 1}, [1, "b"]), shown(3), shown(None, "s"), shown({}, []))
+479 105 Shape.known["k"] = 1
+482 106 Shape().order.append(None)
+488 107 print(Shape.known, Shape.weights, Shape().order, collect(1, 2))
+498 108 print(r == Row([1, "b", None], {1: "one", "k": 2}), r != Row([1.0, "b", None], {True: "one", "k": 2}), r in [Row([], {}), r])
+f 239 532 1 <module>
+536 5 import collections

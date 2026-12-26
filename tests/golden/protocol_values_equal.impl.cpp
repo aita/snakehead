@@ -293,14 +293,17 @@ void K::trace_fields(py::Tracer&) const {}
 
 const py::GcType K::gc_type{sizeof(K), nullptr, nullptr, false, 0, &K::descriptor};
 const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
-        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
+        py::type_id("__main__", "K"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<K>};
 
 void V::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(V, "V", "__main__");
+const py::GcType V::gc_type{sizeof(V), &py::trace_object<V>, nullptr, false, 0, &V::descriptor};
+const py::Descriptor V::descriptor{"V", nullptr, &V::gc_type, "__main__",
+        py::type_id("__main__", "V"), py::Kind::Class, 0, py::object_offset_of<V>};
 
 void Low::trace_fields(py::Tracer& t) const
 {
@@ -340,6 +343,9 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
+        &Box::descriptor};
+const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
+        py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
 
 }  // namespace snk::protocol_values_equal

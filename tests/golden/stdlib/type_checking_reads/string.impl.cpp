@@ -269,6 +269,7 @@ void Template::trace_fields(py::Tracer& t) const
 const py::GcType Template::gc_type{sizeof(Template), &py::trace_object<Template>, nullptr, false, 0,
         &Template::descriptor};
 const py::Descriptor Template::descriptor{"string.Template", nullptr, &Template::gc_type, "string",
-        py::type_id("string", "Template"), py::Kind::Class, 0, py::object_offset_of<Template>};
+        py::type_id("string", "Template"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Template>};
 
 }  // namespace snk::string

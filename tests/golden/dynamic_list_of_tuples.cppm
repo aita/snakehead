@@ -55,7 +55,7 @@ Any f(Int px, Int py);
 Any pairs(str xs);
 
 // L14: def lit(a):
-Any lit(Any a);
+Any lit(Int a);
 
 // L20: def nested(a):
 Any nested(Any a);

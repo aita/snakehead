@@ -542,8 +542,8 @@ template <class K> void Link_<K>::trace_fields(py::Tracer& t) const
 template <class K> const py::GcType Link_<K>::gc_type{sizeof(Link_<K>), &py::trace_object<Link_<K>>,
         nullptr, false, 0, &Link_<K>::descriptor};
 template <class K> const py::Descriptor Link_<K>::descriptor{"collections._Link", nullptr,
-        &Link_<K>::gc_type, "collections", py::type_id("collections", "_Link"), py::Kind::Class, 0,
-        py::object_offset_of<Link_<K>>};
+        &Link_<K>::gc_type, "collections", py::type_id("collections", "_Link"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Link_<K>>};
 
 }  // namespace snk::collections
 
@@ -582,7 +582,7 @@ template <class K, class V> const py::GcType odict_keys<K, V>::gc_type{sizeof(od
 template <class K,
         class V> const py::Descriptor odict_keys<K, V>::descriptor{"collections.odict_keys",
         nullptr, &odict_keys<K, V>::gc_type, "collections",
-        py::type_id("collections", "odict_keys"), py::Kind::Class, 0,
+        py::type_id("collections", "odict_keys"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<odict_keys<K, V>>};
 
 // L529: class odict_values[K, V]:
@@ -618,7 +618,7 @@ template <class K, class V> const py::GcType odict_values<K, V>::gc_type{sizeof(
 template <class K,
         class V> const py::Descriptor odict_values<K, V>::descriptor{"collections.odict_values",
         nullptr, &odict_values<K, V>::gc_type, "collections",
-        py::type_id("collections", "odict_values"), py::Kind::Class, 0,
+        py::type_id("collections", "odict_values"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<odict_values<K, V>>};
 
 // L551: class odict_items[K, V]:
@@ -652,7 +652,7 @@ template <class K, class V> const py::GcType odict_items<K, V>::gc_type{sizeof(o
 template <class K,
         class V> const py::Descriptor odict_items<K, V>::descriptor{"collections.odict_items",
         nullptr, &odict_items<K, V>::gc_type, "collections",
-        py::type_id("collections", "odict_items"), py::Kind::Class, 0,
+        py::type_id("collections", "odict_items"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<odict_items<K, V>>};
 
 // L570: class OrderedDict[K, V]:

@@ -1761,38 +1761,38 @@ file _lzma.impl.cpp ../../stdlib/_lzma.py
 742 370 """Compress a block of data.
 745 377 comp = LZMACompressor(format, check, preset, filters)
 750 378 return comp.compress(data) + comp.flush()
-762 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-769 383 """Decompress a block of data.
-771 390 results: list[bytes] = []
-773 391 while True:
-776 392 decomp = LZMADecompressor(format, memlimit, filters)
-780 393 try:
-782 394 res = decomp.decompress(data)
-l 781 785
-786 396 if results:
-787 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
-791 398 raise  # Error on the first iteration; bail out.
-l 786 792
-793 393 try:
-796 399 results.append(res)
-801 400 if not decomp.eof:
-808 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
-814 402 data = decomp.unused_data
-818 403 if not data:
-819 404 break
-823 405 return b"".join(results)
-830 408 def is_check_supported(check_id: int, /) -> bool:
-835 413 return _is_check_supported(_c_int(check_id))
-840 0 
-848 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
-853 165 _DELTA_OPTIONS = ("dist",)
-854 166 _BCJ_OPTIONS = ("start_offset",)
-856 167 _WRONG = 1 << 9
-858 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-860 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
-863 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-865 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-870 0 
+764 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+771 383 """Decompress a block of data.
+773 390 results: list[bytes] = []
+775 391 while True:
+778 392 decomp = LZMADecompressor(format, memlimit, filters)
+782 393 try:
+784 394 res = decomp.decompress(data)
+l 783 787
+788 396 if results:
+789 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
+793 398 raise  # Error on the first iteration; bail out.
+l 788 794
+795 393 try:
+798 399 results.append(res)
+803 400 if not decomp.eof:
+810 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
+815 402 data = decomp.unused_data
+819 403 if not data:
+820 404 break
+824 405 return b"".join(results)
+831 408 def is_check_supported(check_id: int, /) -> bool:
+836 413 return _is_check_supported(_c_int(check_id))
+841 0 
+849 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
+854 165 _DELTA_OPTIONS = ("dist",)
+855 166 _BCJ_OPTIONS = ("start_offset",)
+857 167 _WRONG = 1 << 9
+859 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+861 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
+864 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+866 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+871 0 
 file compression.cppm ../../stdlib/compression/__init__.py
 file compression.impl.cpp ../../stdlib/compression/__init__.py
 file compression._streams.cppm ../../stdlib/compression/_streams.py
@@ -2293,40 +2293,40 @@ file random.cppm ../../stdlib/random.py
 282 382 w = None if weights is None else list(weights)
 302 383 c = None if cum_weights is None else list(cum_weights)
 316 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 410
-411 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 416
-417 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 422
-423 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 425
-426 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 429
-430 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 433
-434 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 437
-438 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 441
-442 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 409
+410 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 415
+416 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 421
+422 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 424
+425 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 428
+429 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 432
+433 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 436
+437 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 445
+446 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 450
 451 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 455
-456 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 458
-459 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 462
-463 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 466
-467 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 453
+454 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 457
+458 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 461
+462 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 469
+470 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 474
 475 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 479
-480 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 489
-490 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 496
-497 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 484
+485 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 491
+492 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 498
+499 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 503
 504 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 508
@@ -2337,16 +2337,14 @@ g 518
 519 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 523
 524 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 528
-529 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 527
+528 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 532
 533 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 537
-538 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 558
-559 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 564
-565 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 553
+554 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 559
+560 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:

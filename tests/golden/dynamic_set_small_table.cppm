@@ -27,7 +27,7 @@ export namespace snk::dynamic_set_small_table {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
+    Int x{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int x);
@@ -47,7 +47,7 @@ inline Any LOG{};
 inline list<fn<void()>> ACT = list<fn<void()>>::of_object(nullptr);
 
 // L25: def show(a, b=""):
-void show(Any a, Any b = py::box(str("")));
+SNK_SMALL void show(Any a, Any b = py::box(str("")));
 
 // L34: def cut():
 struct cut_closure_0 {
@@ -80,7 +80,9 @@ void snk_h_start();
 
 // the names of class K for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_K_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<K*>(o)->x; }),
+    {"x", [](Object* o) -> Any { return py::box(static_cast<K*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<K*>(o)->x = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_K_params0_[] = {{"x", 0, false}};
 inline const py::dyn::Param snk_dyn_K_params3_[] = {{"other", 0, false}};

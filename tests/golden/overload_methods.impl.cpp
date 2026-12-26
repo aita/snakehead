@@ -392,8 +392,8 @@ void Stamp::trace_fields(py::Tracer& t) const
 const py::GcType Stamp::gc_type{sizeof(Stamp), &py::trace_object<Stamp>, Date::gc_type.finalize,
         false, 0, &Stamp::descriptor};
 const py::Descriptor Stamp::descriptor{"Stamp", &Date::descriptor, &Stamp::gc_type, "__main__",
-        py::type_id("__main__", "Stamp"), py::Kind::Class, 0, py::object_offset_of<Stamp>, 1,
-        py::ancestors<Date>};
+        py::type_id("__main__", "Stamp"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Stamp>, 1, py::ancestors<Date>};
 
 void Vec::trace_fields(py::Tracer& t) const
 {

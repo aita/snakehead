@@ -3921,23 +3921,23 @@ file _lzma.impl.cpp ../../stdlib/_lzma.py
 742 370 """Compress a block of data.
 745 377 comp = LZMACompressor(format, check, preset, filters)
 750 378 return comp.compress(data) + comp.flush()
-760 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-767 383 """Decompress a block of data.
-769 390 results: list[bytes] = []
-771 391 while True:
-774 392 decomp = LZMADecompressor(format, memlimit, filters)
-778 393 try:
-780 394 res = decomp.decompress(data)
-l 779 783
-784 396 if results:
-785 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
-789 398 raise  # Error on the first iteration; bail out.
-l 784 790
-791 393 try:
-794 399 results.append(res)
-799 400 if not decomp.eof:
-804 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
-810 402 data = decomp.unused_data
+762 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+769 383 """Decompress a block of data.
+771 390 results: list[bytes] = []
+773 391 while True:
+776 392 decomp = LZMADecompressor(format, memlimit, filters)
+780 393 try:
+782 394 res = decomp.decompress(data)
+l 781 785
+786 396 if results:
+787 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
+791 398 raise  # Error on the first iteration; bail out.
+l 786 792
+793 393 try:
+796 399 results.append(res)
+801 400 if not decomp.eof:
+806 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
+811 402 data = decomp.unused_data
 812 403 if not data:
 813 404 break
 817 405 return b"".join(results)

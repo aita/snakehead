@@ -236,7 +236,9 @@ bytes ZstdFile::_snk_rest()
     if (or_1) {
         value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1);
     } else {
-        Any tmp_3 = py::dyn::callmethod(site_flush_1, c, {py::box(Int(2))});  SNK_CHECK(119);
+        Any tmp_3 = py::dyn::is_exactly_plainly<::snk::_zstd::ZstdCompressor>(c)
+                ? py::box(py::dyn::as_a<::snk::_zstd::ZstdCompressor>(c)->flush(Int(2)))
+                : py::dyn::callmethod(site_flush_1, c, {py::box(Int(2))});  SNK_CHECK(119);
         value_1 = tmp_3;  SNK_KEEP(value_1);
     }
     bytes tmp_4 = py::dyn::to_bytes(value_1);  SNK_CHECK(119);
@@ -314,7 +316,9 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(Int mode)
     }
     // L147: self._fp.write(c.flush(mode))
     ::snk::io::BinaryBase_* self_1 = this->_fp;  SNK_KEEP(self_1);
-    Any tmp_3 = py::dyn::callmethod(site_flush_1, c, {py::box(mode)});
+    Any tmp_3 = py::dyn::is_exactly_plainly<::snk::_zstd::ZstdCompressor>(c)
+            ? py::box(py::dyn::as_a<::snk::_zstd::ZstdCompressor>(c)->flush(mode))
+            : py::dyn::callmethod(site_flush_1, c, {py::box(mode)});
             SNK_KEEP(tmp_3); SNK_DROP(mode); SNK_CHECK_GC(147);
     bytes tmp_4 = py::dyn::to_bytes(tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(147);
     self_1->write(tmp_4);  SNK_DROP(self_1, tmp_4); SNK_CHECK(147);
@@ -428,8 +432,8 @@ const py::GcType ZstdDecoder_::gc_type{sizeof(ZstdDecoder_), &py::trace_object<Z
         &ZstdDecoder_::descriptor};
 const py::Descriptor ZstdDecoder_::descriptor{"compression.zstd._ZstdDecoder",
         &::snk::compression::_streams::Decoder::descriptor, &ZstdDecoder_::gc_type,
-        "compression.zstd", py::type_id("compression.zstd", "_ZstdDecoder"), py::Kind::Class, 0,
-        py::object_offset_of<ZstdDecoder_>, 1,
+        "compression.zstd", py::type_id("compression.zstd", "_ZstdDecoder"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<ZstdDecoder_>, 1,
         py::ancestors<::snk::compression::_streams::Decoder>};
 
 void ZstdFile::trace_fields(py::Tracer& t) const
@@ -444,8 +448,8 @@ const py::GcType ZstdFile::gc_type{sizeof(ZstdFile), &py::trace_object<ZstdFile>
         &ZstdFile::descriptor};
 const py::Descriptor ZstdFile::descriptor{"compression.zstd.ZstdFile",
         &::snk::compression::_streams::CompressedFile::descriptor, &ZstdFile::gc_type,
-        "compression.zstd", py::type_id("compression.zstd", "ZstdFile"), py::Kind::Class, 0,
-        py::object_offset_of<ZstdFile>, 4,
+        "compression.zstd", py::type_id("compression.zstd", "ZstdFile"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<ZstdFile>, 4,
         py::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase,
         ::snk::compression::_streams::CompressedFile>};
 

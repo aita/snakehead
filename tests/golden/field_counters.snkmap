@@ -63,42 +63,42 @@ f 98 103 61 show
 156 71 d = {t.up: "up", t.high: "high"}
 158 72 d[t.up] += "!"
 162 73 print(d, [t.up, t.high], (t.low, t.up), "abc"[t.up % 3], [0] * (t.up % 5), "ab" * (t.up % 3))
-170 74 n = t.high
-171 75 n *= 2**30
-172 76 print(n, n - t.high, isinstance(t.up, int))
-f 108 173 65 uses
-176 79 def give(t: Tally, n: int) -> None:
-178 80 t.given = n
-182 91 def visit(n: Node | None) -> int:
-186 92 seen = 0
-187 93 while n is not None:
-188 94 n.visits += 1
-189 95 seen += n.visits
-190 96 n = n.left
-192 97 return seen
-f 183 193 91 visit
-195 115 count: Callable[[], int] = lambda: t.up + t.down
-201 100 def main() -> None:
-209 101 t = Tally()
-210 102 m = More()
-211 103 for _ in range(100):
-214 104 t.step()
-215 105 m.step()
-218 106 show(t)
-219 107 show(m)
-220 108 print(m.own)
-221 109 uses(t)
-222 110 uses(m)
-223 111 give(t, 2**80)
-227 112 t.step()
-228 113 t.reset()
-229 114 show(t)
-230 115 count: Callable[[], int] = lambda: t.up + t.down
-231 116 t.up += 1
-232 117 print(count())
-233 118 tail = Node(None)
-234 119 top = Node(Node(tail))
-237 120 print(visit(top), visit(top), visit(tail), top.visits, tail.visits)
-f 202 242 100 main
-245 123 main()
-f 246 250 1 <module>
+171 74 n = t.high
+172 75 n *= 2**30
+173 76 print(n, n - t.high, isinstance(t.up, int))
+f 108 174 65 uses
+177 79 def give(t: Tally, n: int) -> None:
+179 80 t.given = n
+183 91 def visit(n: Node | None) -> int:
+187 92 seen = 0
+188 93 while n is not None:
+189 94 n.visits += 1
+190 95 seen += n.visits
+191 96 n = n.left
+193 97 return seen
+f 184 194 91 visit
+196 115 count: Callable[[], int] = lambda: t.up + t.down
+202 100 def main() -> None:
+210 101 t = Tally()
+211 102 m = More()
+212 103 for _ in range(100):
+215 104 t.step()
+216 105 m.step()
+219 106 show(t)
+220 107 show(m)
+221 108 print(m.own)
+222 109 uses(t)
+223 110 uses(m)
+224 111 give(t, 2**80)
+228 112 t.step()
+229 113 t.reset()
+230 114 show(t)
+231 115 count: Callable[[], int] = lambda: t.up + t.down
+232 116 t.up += 1
+233 117 print(count())
+234 118 tail = Node(None)
+235 119 top = Node(Node(tail))
+238 120 print(visit(top), visit(top), visit(tail), top.visits, tail.visits)
+f 203 243 100 main
+246 123 main()
+f 247 251 1 <module>

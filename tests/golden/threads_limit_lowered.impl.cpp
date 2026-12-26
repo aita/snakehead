@@ -139,6 +139,7 @@ void Flag::trace_fields(py::Tracer& t) const
 
 const py::GcType Flag::gc_type{sizeof(Flag), nullptr, nullptr, false, 0, &Flag::descriptor};
 const py::Descriptor Flag::descriptor{"Flag", nullptr, &Flag::gc_type, "__main__",
-        py::type_id("__main__", "Flag"), py::Kind::Class, 0, py::object_offset_of<Flag>};
+        py::type_id("__main__", "Flag"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Flag>};
 
 }  // namespace snk::threads_limit_lowered

@@ -376,6 +376,7 @@ void Strict::trace_fields(py::Tracer&) const {}
 
 const py::GcType Strict::gc_type{sizeof(Strict), nullptr, nullptr, false, 0, &Strict::descriptor};
 const py::Descriptor Strict::descriptor{"Strict", nullptr, &Strict::gc_type, "__main__",
-        py::type_id("__main__", "Strict"), py::Kind::Class, 0, py::object_offset_of<Strict>};
+        py::type_id("__main__", "Strict"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Strict>};
 
 }  // namespace snk::sum_objects

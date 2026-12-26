@@ -939,7 +939,10 @@ void Num::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Num, "Num", "__main__");
+const py::GcType Num::gc_type{sizeof(Num), &py::trace_object<Num>, nullptr, false, 0,
+        &Num::descriptor};
+const py::Descriptor Num::descriptor{"Num", nullptr, &Num::gc_type, "__main__",
+        py::type_id("__main__", "Num"), py::Kind::Class, 0, py::object_offset_of<Num>};
 
 void Sub::trace_fields(py::Tracer& t) const
 {
@@ -968,7 +971,10 @@ void Text::trace_fields(py::Tracer& t) const
     py::trace(t, this->s);
 }
 
-SNK_CLASS_TABLES(Text, "Text", "__main__");
+const py::GcType Text::gc_type{sizeof(Text), &py::trace_object<Text>, nullptr, false, 0,
+        &Text::descriptor};
+const py::Descriptor Text::descriptor{"Text", nullptr, &Text::gc_type, "__main__",
+        py::type_id("__main__", "Text"), py::Kind::Class, 0, py::object_offset_of<Text>};
 
 void Never::trace_fields(py::Tracer&) const {}
 
@@ -987,13 +993,17 @@ void Counts::trace_fields(py::Tracer& t) const
     py::trace(t, this->asked);
 }
 
-SNK_CLASS_TABLES(Counts, "Counts", "__main__");
+const py::GcType Counts::gc_type{sizeof(Counts), &py::trace_object<Counts>, nullptr, false, 0,
+        &Counts::descriptor};
+const py::Descriptor Counts::descriptor{"Counts", nullptr, &Counts::gc_type, "__main__",
+        py::type_id("__main__", "Counts"), py::Kind::Class, 0, py::object_offset_of<Counts>};
 
 void Plain::trace_fields(py::Tracer&) const {}
 
 const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
 const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>};
+        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plain>};
 
 void Always::trace_fields(py::Tracer&) const {}
 

@@ -133,185 +133,185 @@ file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 504 132 sentinel = object()
 505 133 result = min(it, default=sentinel, key=key)
 508 134 return [] if result is sentinel else [result]
-513 137 try:
-515 138 size = len(iterable)
-l 514 517
-l 518 518
-521 142 if n >= size:
-524 143 return sorted(iterable, key=key)[:n]
-l 519 531
-532 137 try:
-535 146 if key is None:
-536 147 it = iter(iterable)
-537 150 result = [(elem, i) for i, elem in zip(range(n), it)]
-555 151 if not result:
-557 152 return result
-559 153 heapify_max(result)
-561 154 top = result[0][0]
-563 155 order = n
-564 156 _heapreplace = heapreplace_max
-g 571
-572 156 _heapreplace = heapreplace_max
-579 157 for elem in it:
-588 158 if elem < top:
-590 159 _heapreplace(result, (elem, order))
-593 160 top, _order = result[0]
-599 161 order += 1
-603 162 result.sort()
-604 163 return [elem for (elem, order) in result]
-620 166 it = iter(iterable)
-621 167 result = [(key(elem), i, elem) for i, elem in zip(range(n), it)]
-642 168 if not result:
-644 169 return result
-646 170 heapify_max(result)
-648 171 top = result[0][0]
-650 172 order = n
-651 173 _heapreplace = heapreplace_max
-g 657
-658 173 _heapreplace = heapreplace_max
-666 174 for elem in it:
-671 175 k = key(elem)
-676 176 if k < top:
-678 177 _heapreplace(result, (k, order, elem))
-681 178 top, _order, _elem = result[0]
-690 179 order += 1
-694 180 result.sort()
-695 181 return [elem for (k, order, elem) in result]
-717 184 def nlargest(n, iterable, key=None):
-723 185 """Find the n largest elements in a dataset.
-755 191 if n == 1:
-757 192 it = iter(iterable)
-758 193 sentinel = object()
-759 194 result = max(it, default=sentinel, key=key)
-762 195 return [] if result is sentinel else [result]
-767 198 try:
-769 199 size = len(iterable)
-l 768 771
-l 772 772
-775 203 if n >= size:
-778 204 return sorted(iterable, key=key, reverse=True)[:n]
-l 773 785
-786 198 try:
-789 207 if key is None:
-790 208 it = iter(iterable)
-791 209 result = [(elem, i) for i, elem in zip(range(0, -n, -1), it)]
-812 210 if not result:
-814 211 return result
-816 212 heapify(result)
-818 213 top = result[0][0]
-820 214 order = -n
-821 215 _heapreplace = heapreplace
-g 827
-828 215 _heapreplace = heapreplace
-835 216 for elem in it:
-844 217 if top < elem:
-846 218 _heapreplace(result, (elem, order))
-849 219 top, _order = result[0]
-855 220 order -= 1
-859 221 result.sort(reverse=True)
-860 222 return [elem for (elem, order) in result]
-876 225 it = iter(iterable)
-877 226 result = [(key(elem), i, elem) for i, elem in zip(range(0, -n, -1), it)]
-901 227 if not result:
-903 228 return result
-905 229 heapify(result)
-907 230 top = result[0][0]
-909 231 order = -n
-910 232 _heapreplace = heapreplace
-g 916
-917 232 _heapreplace = heapreplace
-925 233 for elem in it:
-930 234 k = key(elem)
-935 235 if top < k:
-937 236 _heapreplace(result, (k, order, elem))
-940 237 top, _order, _elem = result[0]
-949 238 order -= 1
-953 239 result.sort(reverse=True)
-954 240 return [elem for (k, order, elem) in result]
-976 242 def heappop_max(heap, /):
-980 243 """Maxheap version of a heappop."""
-984 244 if not isinstance(heap, list):
-986 245 raise _no_list("heappop_max() argument", heap)
-995 246 if not heap:
-998 247 raise IndexError("index out of range")
-1002 248 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
-1009 249 if heap:
-1012 250 returnitem = heap[0]
-1017 251 heap[0] = lastelt
-1019 252 _siftup_max(heap, 0)
-1020 253 return returnitem
-1022 254 return lastelt
-1026 257 def heapreplace_max(heap, item, /):
-1030 258 """Maxheap version of a heappop followed by a heappush."""
-1032 259 if not isinstance(heap, list):
-1034 260 raise _no_list("heapreplace_max() argument 1", heap)
-1043 261 if not heap:
-1046 262 raise IndexError("index out of range")
-1050 263 returnitem = heap[0]    # raises appropriate IndexError if heap is empty
-1055 264 heap[0] = item
-1057 265 _siftup_max(heap, 0)
-1058 266 return returnitem
-1063 269 def heappush_max(heap, item, /):
-1068 271 if not isinstance(heap, list):
-1070 272 raise _no_list("heappush_max() argument 1", heap)
-1078 273 heap.append(item)
-1081 274 _siftdown_max(heap, 0, len(heap)-1)
-1089 277 def heappushpop_max(heap, item, /):
-1095 279 if not isinstance(heap, list):
-1097 280 raise _no_list("heappushpop_max() argument 1", heap)
-1109 281 if heap and item < heap[0]:
-1118 282 if not heap:
-1121 283 raise IndexError("index out of range")  # (emptied by the comparison)
-1125 284 item, heap[0] = heap[0], item
-1134 285 _siftup_max(heap, 0)
-1137 286 return item
-1141 289 def heapify_max(x, /):
-1145 290 """Transform list into a maxheap, in-place, in O(len(x)) time."""
-1149 291 if not isinstance(x, list):
-1151 292 raise _no_list("heapify_max() argument", x)
-1159 293 n = len(x)
-1161 294 for i in range(n // 2 - 1, -1, -1):
-1177 295 _siftup_max(x, i)
-1187 298 def _siftdown_max(heap, startpos, pos):
-1191 299 size = len(heap)
-1201 300 if pos >= size:
-1204 301 raise IndexError("index out of range")
-1215 302 while pos > startpos:
-1220 303 parentpos = (pos - 1) >> 1
-1224 304 before = heap[parentpos] < heap[pos]
-1230 305 if len(heap) != size:
-1234 306 raise RuntimeError("list changed size during iteration")
-1239 307 if not before:
-1241 308 break
-1244 309 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-1250 310 pos = parentpos
-1255 313 def _siftup_max(heap, pos):
-1259 314 endpos = len(heap)
-1269 315 startpos = pos
-1272 316 if pos >= endpos:
-1275 317 raise IndexError("index out of range")
-1277 318 while pos < endpos >> 1:
-1282 320 childpos = 2 * pos + 1
-1283 321 if childpos + 1 < endpos:
-1286 322 if not heap[childpos + 1] < heap[childpos]:
-1291 323 childpos += 1
-1295 324 if len(heap) != endpos:
-1298 325 raise RuntimeError("list changed size during iteration")
-1303 326 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-1309 327 pos = childpos
-1311 318 while pos < endpos >> 1:
-1329 320 childpos = 2 * pos + 1
-1337 321 if childpos + 1 < endpos:
-1342 322 if not heap[childpos + 1] < heap[childpos]:
-1347 323 childpos += 1
-1352 324 if len(heap) != endpos:
-1356 325 raise RuntimeError("list changed size during iteration")
-1361 326 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-1367 327 pos = childpos
-1371 328 _siftdown_max(heap, startpos, pos)
-1379 0 
-1386 331 _done = object()
-1392 0 
+512 137 try:
+514 138 size = len(iterable)
+l 513 516
+l 517 517
+520 142 if n >= size:
+523 143 return sorted(iterable, key=key)[:n]
+l 518 530
+531 137 try:
+534 146 if key is None:
+535 147 it = iter(iterable)
+536 150 result = [(elem, i) for i, elem in zip(range(n), it)]
+554 151 if not result:
+556 152 return result
+558 153 heapify_max(result)
+560 154 top = result[0][0]
+562 155 order = n
+563 156 _heapreplace = heapreplace_max
+g 570
+571 156 _heapreplace = heapreplace_max
+578 157 for elem in it:
+587 158 if elem < top:
+589 159 _heapreplace(result, (elem, order))
+592 160 top, _order = result[0]
+598 161 order += 1
+602 162 result.sort()
+603 163 return [elem for (elem, order) in result]
+619 166 it = iter(iterable)
+620 167 result = [(key(elem), i, elem) for i, elem in zip(range(n), it)]
+641 168 if not result:
+643 169 return result
+645 170 heapify_max(result)
+647 171 top = result[0][0]
+649 172 order = n
+650 173 _heapreplace = heapreplace_max
+g 656
+657 173 _heapreplace = heapreplace_max
+665 174 for elem in it:
+670 175 k = key(elem)
+675 176 if k < top:
+677 177 _heapreplace(result, (k, order, elem))
+680 178 top, _order, _elem = result[0]
+689 179 order += 1
+693 180 result.sort()
+694 181 return [elem for (k, order, elem) in result]
+716 184 def nlargest(n, iterable, key=None):
+722 185 """Find the n largest elements in a dataset.
+754 191 if n == 1:
+756 192 it = iter(iterable)
+757 193 sentinel = object()
+758 194 result = max(it, default=sentinel, key=key)
+761 195 return [] if result is sentinel else [result]
+765 198 try:
+767 199 size = len(iterable)
+l 766 769
+l 770 770
+773 203 if n >= size:
+776 204 return sorted(iterable, key=key, reverse=True)[:n]
+l 771 783
+784 198 try:
+787 207 if key is None:
+788 208 it = iter(iterable)
+789 209 result = [(elem, i) for i, elem in zip(range(0, -n, -1), it)]
+810 210 if not result:
+812 211 return result
+814 212 heapify(result)
+816 213 top = result[0][0]
+818 214 order = -n
+819 215 _heapreplace = heapreplace
+g 825
+826 215 _heapreplace = heapreplace
+833 216 for elem in it:
+842 217 if top < elem:
+844 218 _heapreplace(result, (elem, order))
+847 219 top, _order = result[0]
+853 220 order -= 1
+857 221 result.sort(reverse=True)
+858 222 return [elem for (elem, order) in result]
+874 225 it = iter(iterable)
+875 226 result = [(key(elem), i, elem) for i, elem in zip(range(0, -n, -1), it)]
+899 227 if not result:
+901 228 return result
+903 229 heapify(result)
+905 230 top = result[0][0]
+907 231 order = -n
+908 232 _heapreplace = heapreplace
+g 914
+915 232 _heapreplace = heapreplace
+923 233 for elem in it:
+928 234 k = key(elem)
+933 235 if top < k:
+935 236 _heapreplace(result, (k, order, elem))
+938 237 top, _order, _elem = result[0]
+947 238 order -= 1
+951 239 result.sort(reverse=True)
+952 240 return [elem for (k, order, elem) in result]
+974 242 def heappop_max(heap, /):
+978 243 """Maxheap version of a heappop."""
+982 244 if not isinstance(heap, list):
+984 245 raise _no_list("heappop_max() argument", heap)
+993 246 if not heap:
+996 247 raise IndexError("index out of range")
+1000 248 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
+1007 249 if heap:
+1010 250 returnitem = heap[0]
+1015 251 heap[0] = lastelt
+1017 252 _siftup_max(heap, 0)
+1018 253 return returnitem
+1020 254 return lastelt
+1024 257 def heapreplace_max(heap, item, /):
+1028 258 """Maxheap version of a heappop followed by a heappush."""
+1030 259 if not isinstance(heap, list):
+1032 260 raise _no_list("heapreplace_max() argument 1", heap)
+1041 261 if not heap:
+1044 262 raise IndexError("index out of range")
+1048 263 returnitem = heap[0]    # raises appropriate IndexError if heap is empty
+1053 264 heap[0] = item
+1055 265 _siftup_max(heap, 0)
+1056 266 return returnitem
+1061 269 def heappush_max(heap, item, /):
+1066 271 if not isinstance(heap, list):
+1068 272 raise _no_list("heappush_max() argument 1", heap)
+1076 273 heap.append(item)
+1079 274 _siftdown_max(heap, 0, len(heap)-1)
+1087 277 def heappushpop_max(heap, item, /):
+1093 279 if not isinstance(heap, list):
+1095 280 raise _no_list("heappushpop_max() argument 1", heap)
+1107 281 if heap and item < heap[0]:
+1116 282 if not heap:
+1119 283 raise IndexError("index out of range")  # (emptied by the comparison)
+1123 284 item, heap[0] = heap[0], item
+1132 285 _siftup_max(heap, 0)
+1135 286 return item
+1139 289 def heapify_max(x, /):
+1143 290 """Transform list into a maxheap, in-place, in O(len(x)) time."""
+1147 291 if not isinstance(x, list):
+1149 292 raise _no_list("heapify_max() argument", x)
+1157 293 n = len(x)
+1159 294 for i in range(n // 2 - 1, -1, -1):
+1175 295 _siftup_max(x, i)
+1185 298 def _siftdown_max(heap, startpos, pos):
+1189 299 size = len(heap)
+1199 300 if pos >= size:
+1202 301 raise IndexError("index out of range")
+1213 302 while pos > startpos:
+1218 303 parentpos = (pos - 1) >> 1
+1222 304 before = heap[parentpos] < heap[pos]
+1228 305 if len(heap) != size:
+1232 306 raise RuntimeError("list changed size during iteration")
+1237 307 if not before:
+1239 308 break
+1242 309 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+1248 310 pos = parentpos
+1253 313 def _siftup_max(heap, pos):
+1257 314 endpos = len(heap)
+1267 315 startpos = pos
+1270 316 if pos >= endpos:
+1273 317 raise IndexError("index out of range")
+1275 318 while pos < endpos >> 1:
+1280 320 childpos = 2 * pos + 1
+1281 321 if childpos + 1 < endpos:
+1284 322 if not heap[childpos + 1] < heap[childpos]:
+1289 323 childpos += 1
+1293 324 if len(heap) != endpos:
+1296 325 raise RuntimeError("list changed size during iteration")
+1301 326 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+1307 327 pos = childpos
+1309 318 while pos < endpos >> 1:
+1327 320 childpos = 2 * pos + 1
+1335 321 if childpos + 1 < endpos:
+1340 322 if not heap[childpos + 1] < heap[childpos]:
+1345 323 childpos += 1
+1350 324 if len(heap) != endpos:
+1354 325 raise RuntimeError("list changed size during iteration")
+1359 326 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+1365 327 pos = childpos
+1369 328 _siftdown_max(heap, startpos, pos)
+1377 0 
+1384 331 _done = object()
+1390 0 
 file dynamic_sort_calls.cppm dynamic_sort_calls.py
 32 8 class Rng:
 51 22 class Version:

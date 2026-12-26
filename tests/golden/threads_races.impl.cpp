@@ -696,7 +696,10 @@ void Key::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Key, "Key", "__main__");
+const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
+        &Key::descriptor};
+const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
+        py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 
 void Cell::trace_fields(py::Tracer& t) const
 {
@@ -706,7 +709,10 @@ void Cell::trace_fields(py::Tracer& t) const
     py::trace(t, this->link);
 }
 
-SNK_CLASS_TABLES(Cell, "Cell", "__main__");
+const py::GcType Cell::gc_type{sizeof(Cell), &py::trace_object<Cell>, nullptr, false, 0,
+        &Cell::descriptor};
+const py::Descriptor Cell::descriptor{"Cell", nullptr, &Cell::gc_type, "__main__",
+        py::type_id("__main__", "Cell"), py::Kind::Class, 0, py::object_offset_of<Cell>};
 
 void add_closure_0::trace_fields(py::Tracer& t) const
 {

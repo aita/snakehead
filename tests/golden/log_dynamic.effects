@@ -58,9 +58,9 @@ logger: noraise; may allocate: line 553 allocates a dict
 $init: may raise IndexError, KeyError; may allocate: line 185 allocates a list
 [log_dynamic.py]
 P.__init__: noraise; noalloc
-P.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 runs a dynamic operation, which may do anything
+P.__repr__: noraise; may allocate: line 13 allocates a str
 Out.write: may raise ValueError; may allocate: line 18 allocates a str
-keep: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 runs a dynamic operation, which may do anything
+keep: noraise; may allocate: line 23 allocates a list
 work: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 runs a dynamic operation, which may do anything
 main: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 35 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 35)
 $init: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 5 calls $init, which allocates a list (line 185)

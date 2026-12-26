@@ -181,42 +181,41 @@ l 48 55
 56 7 try:
 f 29 59 6 attempt
 62 3 import heapq
-77 0 
-88 13 for bad in (None, 5, (3, 1), "ba", {1: 2}):
+84 13 for bad in (None, 5, (3, 1), "ba", {1: 2}):
+101 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
+g 109
 110 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
-g 118
-119 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
-g 128
-129 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
-g 138
-139 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
-151 15 print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
-g 158
-159 15 print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
-g 166
-167 15 print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
-180 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
-g 189
-190 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
-g 199
-200 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
-g 209
-210 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
+g 119
+120 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
+g 129
+130 14 print([attempt(f, bad, 1) for f in (heapq.heappush, heapq.heapreplace, heapq.heappushpop)])
+142 15 print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
+g 149
+150 15 print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
+g 157
+158 15 print([attempt(f, bad) for f in (heapq.heappop, heapq.heapify)])
+171 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
+g 180
+181 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
+g 190
+191 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
+g 200
+201 16 print([attempt(f, bad, 1) for f in (heapq.heappush_max, heapq.heapreplace_max, heapq.heappushpop_max)])
+213 17 print([attempt(f, bad) for f in (heapq.heappop_max, heapq.heapify_max)])
+g 221
 222 17 print([attempt(f, bad) for f in (heapq.heappop_max, heapq.heapify_max)])
-g 230
-231 17 print([attempt(f, bad) for f in (heapq.heappop_max, heapq.heapify_max)])
-g 238
-239 17 print([attempt(f, bad) for f in (heapq.heappop_max, heapq.heapify_max)])
-254 18 h = []
-257 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
-g 263
-264 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
-g 274
-275 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
-g 284
-285 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
-289 20 xs = [3, 1.5, 2]
-291 21 heapq.heapify(xs)
-293 22 print(heapq.heappop(xs), heapq.heappushpop(xs, 0), heapq.heapreplace(xs, 9), sorted(xs))
-f 63 305 1 <module>
-309 3 import heapq
+g 229
+230 17 print([attempt(f, bad) for f in (heapq.heappop_max, heapq.heapify_max)])
+244 18 h = []
+247 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
+g 253
+254 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
+g 265
+266 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
+g 276
+277 19 print(attempt(heapq.heappush, h, None), h, attempt(heapq.heappush, h, None), attempt(heapq.heappop, []))
+281 20 xs = [3, 1.5, 2]
+283 21 heapq.heapify(xs)
+285 22 print(heapq.heappop(xs), heapq.heappushpop(xs, 0), heapq.heapreplace(xs, 9), sorted(xs))
+f 63 297 1 <module>
+301 3 import heapq

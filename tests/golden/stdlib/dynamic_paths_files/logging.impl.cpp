@@ -192,7 +192,13 @@ str Formatter::formatTime(Any record, Optional<str> datefmt)
         Any tmp_1 = py::dyn::is_exactly<LogRecord>(record)
                 ? py::dyn::as_a<LogRecord>(record)->created
                 : py::dyn::getattr(site_created_1, record);  SNK_KEEP(tmp_1); SNK_CHECK(118);
-        Any tmp_2 = py::dyn::callmethod(site_strftime_1, tmp_1, {py::box(*datefmt)});
+        Any tmp_2 = py::dyn::is_exactly_plainly<::snk::datetime::snk_h_type_date>(tmp_1)
+                ? py::box(py::dyn::as_a<::snk::datetime::snk_h_type_date>(tmp_1)->strftime(
+                *datefmt)) : py::dyn::is_exactly_plainly<::snk::datetime::snk_h_type_time>(tmp_1)
+                ? py::box(py::dyn::as_a<::snk::datetime::snk_h_type_time>(tmp_1)->strftime(
+                *datefmt)) : py::dyn::is_exactly_plainly<::snk::datetime::datetime>(tmp_1)
+                ? py::box(py::dyn::as_a<::snk::datetime::datetime>(tmp_1)->strftime(*datefmt))
+                : py::dyn::callmethod(site_strftime_1, tmp_1, {py::box(*datefmt)});
                 SNK_DROP(tmp_1); SNK_CHECK(118);
         str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(118);
         return tmp_3;
@@ -202,8 +208,16 @@ str Formatter::formatTime(Any record, Optional<str> datefmt)
     Any snk_u = py::box(str("%s,%03d"));  SNK_KEEP(snk_u);
     Any tmp_4 = py::dyn::is_exactly<LogRecord>(record) ? py::dyn::as_a<LogRecord>(record)->created
             : py::dyn::getattr(site_created_2, record);  SNK_KEEP(tmp_4); SNK_CHECK(119);
-    Any tmp_5 = py::dyn::callmethod(site_strftime_2, tmp_4, {py::box(str("%Y-%m-%d %H:%M:%S"))});
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(119);
+    Any tmp_5 = py::dyn::is_exactly_plainly<::snk::datetime::snk_h_type_date>(tmp_4)
+            ? py::box(py::dyn::as_a<::snk::datetime::snk_h_type_date>(tmp_4)->strftime(
+            str("%Y-%m-%d %H:%M:%S")))
+            : py::dyn::is_exactly_plainly<::snk::datetime::snk_h_type_time>(tmp_4)
+            ? py::box(py::dyn::as_a<::snk::datetime::snk_h_type_time>(tmp_4)->strftime(
+            str("%Y-%m-%d %H:%M:%S")))
+            : py::dyn::is_exactly_plainly<::snk::datetime::datetime>(tmp_4)
+            ? py::box(py::dyn::as_a<::snk::datetime::datetime>(tmp_4)->strftime(
+            str("%Y-%m-%d %H:%M:%S"))) : py::dyn::callmethod(site_strftime_2, tmp_4,
+            {py::box(str("%Y-%m-%d %H:%M:%S"))});  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(119);
     Any tmp_6 = py::dyn::is_exactly<LogRecord>(record) ? py::dyn::as_a<LogRecord>(record)->msecs
             : py::dyn::getattr(site_msecs_1, record);  SNK_KEEP(tmp_6); SNK_CHECK(119);
     Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_5, tmp_6});  SNK_DROP(tmp_5, tmp_6);
@@ -486,11 +500,8 @@ Int Logger::getEffectiveLevel()
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(220);
         if (tmp_2) {
             // L221: return logger.level
-            Any tmp_3 = py::dyn::is_exactly<Logger>(logger) ? py::dyn::as_a<Logger>(logger)->level
-                    : py::dyn::is_a<Handler>(logger) ? py::dyn::as_a<Handler>(logger)->level
-                    : py::dyn::getattr(site_level_2, logger);  SNK_CHECK(221);
-            Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(221);
-            return tmp_4;
+            Int tmp_3 = py::dyn::attr_as<Int>(site_level_2, logger);  SNK_CHECK(221);
+            return tmp_3;
         }
         logger = py::dyn::is_exactly<Logger>(logger) ? py::dyn::as_a<Logger>(logger)->parent
                 : py::dyn::getattr(site_parent_1, logger);  SNK_KEEP(logger); SNK_CHECK(222);
@@ -1745,7 +1756,7 @@ void LogRecord::trace_fields(py::Tracer& t) const
 const py::GcType LogRecord::gc_type{sizeof(LogRecord), &py::trace_object<LogRecord>, nullptr, false,
         0, &LogRecord::descriptor};
 const py::Descriptor LogRecord::descriptor{"logging.LogRecord", nullptr, &LogRecord::gc_type,
-        "logging", py::type_id("logging", "LogRecord"), py::Kind::Class, 0,
+        "logging", py::type_id("logging", "LogRecord"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<LogRecord>};
 
 void Formatter::trace_fields(py::Tracer& t) const
@@ -1758,7 +1769,7 @@ void Formatter::trace_fields(py::Tracer& t) const
 const py::GcType Formatter::gc_type{sizeof(Formatter), &py::trace_object<Formatter>, nullptr, false,
         0, &Formatter::descriptor};
 const py::Descriptor Formatter::descriptor{"logging.Formatter", nullptr, &Formatter::gc_type,
-        "logging", py::type_id("logging", "Formatter"), py::Kind::Class, 0,
+        "logging", py::type_id("logging", "Formatter"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Formatter>};
 
 void Handler::trace_fields(py::Tracer& t) const
@@ -1771,7 +1782,8 @@ void Handler::trace_fields(py::Tracer& t) const
 const py::GcType Handler::gc_type{sizeof(Handler), &py::trace_object<Handler>, nullptr, false, 0,
         &Handler::descriptor};
 const py::Descriptor Handler::descriptor{"logging.Handler", nullptr, &Handler::gc_type, "logging",
-        py::type_id("logging", "Handler"), py::Kind::Class, 0, py::object_offset_of<Handler>};
+        py::type_id("logging", "Handler"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Handler>};
 
 void StreamHandler::trace_fields(py::Tracer& t) const
 {
@@ -1783,7 +1795,8 @@ const py::GcType StreamHandler::gc_type{sizeof(StreamHandler), &py::trace_object
         Handler::gc_type.finalize, false, 0, &StreamHandler::descriptor};
 const py::Descriptor StreamHandler::descriptor{"logging.StreamHandler", &Handler::descriptor,
         &StreamHandler::gc_type, "logging", py::type_id("logging", "StreamHandler"),
-        py::Kind::Class, 0, py::object_offset_of<StreamHandler>, 1, py::ancestors<Handler>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<StreamHandler>, 1,
+        py::ancestors<Handler>};
 
 void NullHandler::trace_fields(py::Tracer& t) const
 {
@@ -1793,8 +1806,8 @@ void NullHandler::trace_fields(py::Tracer& t) const
 const py::GcType NullHandler::gc_type{sizeof(NullHandler), &py::trace_object<NullHandler>,
         Handler::gc_type.finalize, false, 0, &NullHandler::descriptor};
 const py::Descriptor NullHandler::descriptor{"logging.NullHandler", &Handler::descriptor,
-        &NullHandler::gc_type, "logging", py::type_id("logging", "NullHandler"), py::Kind::Class, 0,
-        py::object_offset_of<NullHandler>, 1, py::ancestors<Handler>};
+        &NullHandler::gc_type, "logging", py::type_id("logging", "NullHandler"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<NullHandler>, 1, py::ancestors<Handler>};
 
 void Logger::trace_fields(py::Tracer& t) const
 {
@@ -1810,6 +1823,7 @@ void Logger::trace_fields(py::Tracer& t) const
 const py::GcType Logger::gc_type{sizeof(Logger), &py::trace_object<Logger>, nullptr, false, 0,
         &Logger::descriptor};
 const py::Descriptor Logger::descriptor{"logging.Logger", nullptr, &Logger::gc_type, "logging",
-        py::type_id("logging", "Logger"), py::Kind::Class, 0, py::object_offset_of<Logger>};
+        py::type_id("logging", "Logger"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Logger>};
 
 }  // namespace snk::logging

@@ -1494,9 +1494,7 @@ Any OrderedDict::copy()
     Any new_ = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, new_);
     new_ = _dyn_collections::_new(py::box(py::type_of(this)), tuple_of<Any>());
             SNK_KEEP(new_); SNK_CHECK(360);
-    // L361: new.update(self)
-    Any tmp_1 = py::box(this);  SNK_CHECK(361);
-    py::dyn::callmethod(site_update_1, new_, {tmp_1});  SNK_CHECK(361);
+    py::dyn::callmethod(site_update_1, new_, {py::box(this)});  SNK_CHECK(361);
     return new_;
 }
 
@@ -1561,9 +1559,7 @@ Any OrderedDict::snk_u_ZuZuror_Zu(Any other)
     new_ = _dyn_collections::_new(py::box(py::type_of(this)), tuple_of<Any>());
             SNK_KEEP(new_); SNK_CHECK(377);
     py::dyn::callmethod(site_update_1, new_, {other});  SNK_DROP(other); SNK_CHECK(378);
-    // L379: new.update(self)
-    Any tmp_3 = py::box(this);  SNK_CHECK(379);
-    py::dyn::callmethod(site_update_2, new_, {tmp_3});  SNK_CHECK(379);
+    py::dyn::callmethod(site_update_2, new_, {py::box(this)});  SNK_CHECK(379);
     return new_;
 }
 
@@ -1730,7 +1726,8 @@ void View_::trace_fields(py::Tracer& t) const
 const py::GcType View_::gc_type{sizeof(View_), &py::trace_object<View_>, nullptr, false, 0,
         &View_::descriptor};
 const py::Descriptor View_::descriptor{"collections._View", nullptr, &View_::gc_type, "collections",
-        py::type_id("collections", "_View"), py::Kind::Class, 0, py::object_offset_of<View_>};
+        py::type_id("collections", "_View"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<View_>};
 static const bool View_Zu_repr_registered_ =
         py::register_object_repr(&View_::descriptor,
         [](Object* o) -> str { return static_cast<View_*>(o)->repr_(); });
@@ -1781,7 +1778,8 @@ const py::GcType odict_values::gc_type{sizeof(odict_values), &py::trace_object<o
         View_::gc_type.finalize, false, 0, &odict_values::descriptor};
 const py::Descriptor odict_values::descriptor{"collections.odict_values", &View_::descriptor,
         &odict_values::gc_type, "collections", py::type_id("collections", "odict_values"),
-        py::Kind::Class, 0, py::object_offset_of<odict_values>, 1, py::ancestors<View_>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<odict_values>, 1,
+        py::ancestors<View_>};
 static const bool odict_values_repr_registered_ =
         py::register_object_repr(&odict_values::descriptor,
         [](Object* o) -> str { return static_cast<odict_values*>(o)->repr_(); });

@@ -112,7 +112,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L57: class Table[K, V]:
@@ -201,8 +201,8 @@ template <class K, class V> void Table<K, V>::trace_fields(py::Tracer& t) const
 template <class K, class V> const py::GcType Table<K, V>::gc_type{sizeof(Table<K, V>),
         &py::trace_object<Table<K, V>>, nullptr, false, 0, &Table<K, V>::descriptor};
 template <class K, class V> const py::Descriptor Table<K, V>::descriptor{"Table", nullptr,
-        &Table<K, V>::gc_type, "__main__", py::type_id("__main__", "Table"), py::Kind::Class, 0,
-        py::object_offset_of<Table<K, V>>};
+        &Table<K, V>::gc_type, "__main__", py::type_id("__main__", "Table"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Table<K, V>>};
 
 // L40: def __iter__(self) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

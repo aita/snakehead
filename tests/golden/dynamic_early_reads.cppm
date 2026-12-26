@@ -37,7 +37,6 @@ struct K : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any GIVEN{};
 inline K* k{};
 inline Any fs{};
 inline Int LATER{};
@@ -46,6 +45,7 @@ inline Int ADDED{};
 inline bool snk_h_set_ADDED{};
 inline Int SHOWN{};
 inline bool snk_h_set_SHOWN{};
+inline Int GIVEN{};
 inline bool snk_h_set_GIVEN{};
 
 // L6: def apply(f, *a):
@@ -81,12 +81,12 @@ struct lambda_closure_2 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, GIVEN);
     py::trace(tracer, k);
     py::trace(tracer, fs);
     py::trace(tracer, LATER);
     py::trace(tracer, ADDED);
     py::trace(tracer, SHOWN);
+    py::trace(tracer, GIVEN);
 }
 
 // dynamic_early_reads.py's top, which the initialisation runs.
