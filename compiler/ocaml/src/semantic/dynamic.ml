@@ -1190,10 +1190,10 @@ let iterator_name = "<delegated>"
 let delegates_name = "<delegates>"
 let as_generator_name = "<as_generator>"
 
-let built_in_values ~known (body : A.stmt list) =
+(* The names a module binds anywhere, a parameter's among them: how many times each *)
+let bound_names (body : A.stmt list) =
   let bound = Hashtbl.create 16 in
-  let bind n = Hashtbl.replace bound n () in
-  List.iter bind known;
+  let bind n = Hashtbl.replace bound n (1 + Option.value (Hashtbl.find_opt bound n) ~default:0) in
   let args (a : A.arguments) =
     List.iter (fun (x : A.arg) -> bind x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
   let rec expr (e : A.expr) =
@@ -1218,6 +1218,65 @@ let built_in_values ~known (body : A.stmt list) =
      | _ -> ());
     List.iter (List.iter stmt) (Ast_walk.blocks s) in
   List.iter stmt body;
+  bound
+
+(* A module's `T = int | str` (or Union[int, str], Optional[A]), bound once, is the alias it is meant as: isinstance(x, T) asks
+   for its members, and where no other expression reads T the assignment is `T: TypeAlias = int | str`, a hint's too.
+   (Dynamic code has no value of a union: read elsewhere, it is a TypeError as it runs.) *)
+let union_aliases (body : A.stmt list) =
+  let bound = lazy (bound_names body) in
+  let once n = Hashtbl.find_opt (Lazy.force bound) n = Some 1 in
+  let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c when once c.cname -> Some c.cname | _ -> None) body in
+  let aliases = Hashtbl.create 4 in
+  let typing (e : A.expr) n = match e.desc with A.Name m | A.Attribute ({ desc = A.Name "typing"; _ }, m) -> m = n | _ -> false in
+  (* the union [e] is, its typing forms and aliases written out; None where a member may be no type *)
+  let rec union (e : A.expr) = match e.desc with
+    | A.BinOp (a, A.BitOr, b) -> (
+      match member a, member b with
+      | Some a, Some b -> Some { e with desc = A.BinOp (a, A.BitOr, b) }
+      | _ -> None)
+    | A.Subscript (u, { desc = A.Tuple (x :: xs); _ }) when typing u "Union" ->
+      List.fold_left (fun acc x -> match acc, member x with
+          | Some a, Some b -> Some { e with A.desc = A.BinOp (a, A.BitOr, b) }
+          | _ -> None) (member x) xs
+    | A.Subscript (o, x) when typing o "Optional" ->
+      Option.map (fun a -> { e with A.desc = A.BinOp (a, A.BitOr, { x with desc = A.Constant A.None_ }) }) (member x)
+    | _ -> None
+  and member (e : A.expr) = match e.desc with
+    | A.Constant A.None_ -> Some e
+    | A.Name n when Hashtbl.mem aliases n -> Hashtbl.find_opt aliases n
+    | A.Name n when List.mem n classes || (List.mem n [ "int"; "str"; "float"; "bool"; "bytes"; "bytearray"; "list"; "dict"; "tuple"; "set"; "frozenset"; "range" ]
+                                           && not (Hashtbl.mem (Lazy.force bound) n)) -> Some e
+    | _ -> union e in
+  List.iter (fun (s : A.stmt) -> match s.s with
+      | A.Assign ([ { desc = A.Name n; _ } ], ({ desc = A.BinOp (_, A.BitOr, _) | A.Subscript _; _ } as v)) ->
+        Option.iter (fun u -> if once n then Hashtbl.replace aliases n u) (union v)
+      | _ -> ()) body;
+  if Hashtbl.length aliases = 0 then body
+  else begin
+    let rec types (t : A.expr) = match t.desc with
+      | A.Name n when Hashtbl.mem aliases n -> { (Hashtbl.find aliases n) with loc = t.loc }
+      | A.Tuple xs -> { t with desc = A.Tuple (List.map types xs) }
+      | A.BinOp (a, A.BitOr, b) -> { t with desc = A.BinOp (types a, A.BitOr, types b) }
+      | _ -> t in
+    let one (e : A.expr) = match e.desc with
+      | A.Call (({ desc = A.Name ("isinstance" | "issubclass"); _ } as f), [ x; t ], []) -> { e with desc = A.Call (f, [ x; types t ], []) }
+      | _ -> e in
+    let body = List.map (Ctxmgr.map_stmt one) body in
+    (* (the expressions, not the hints: map_stmt leaves those) *)
+    let read = Hashtbl.create 4 in
+    let is_alias (s : A.stmt) = match s.s with A.Assign ([ { desc = A.Name n; _ } ], _) -> Hashtbl.mem aliases n | _ -> false in
+    let see (e : A.expr) = (match e.desc with A.Name n when Hashtbl.mem aliases n -> Hashtbl.replace read n () | _ -> ()); e in
+    List.iter (fun s -> if not (is_alias s) then ignore (Ctxmgr.map_stmt see s)) body;
+    List.map (fun (s : A.stmt) -> match s.s with
+        | A.Assign ([ ({ desc = A.Name n; _ } as t) ], _) when is_alias s && not (Hashtbl.mem read n) ->
+          { s with s = A.AnnAssign (t, A.mk (A.Name "TypeAlias") A.no_loc, Some (Hashtbl.find aliases n), true) }
+        | _ -> s) body
+  end
+
+let built_in_values ~known (body : A.stmt list) =
+  let bound = bound_names body in
+  List.iter (fun n -> Hashtbl.replace bound n 1) known;
   let used = ref 0 and binds = ref false and delegates = ref false in
   let one (e : A.expr) = match e.desc with
     | A.Name n when List.mem n built_ins && not (Hashtbl.mem bound n) -> { e with desc = A.Attribute (A.mk (A.Name built_ins_module) e.loc, n ^ "_") } |> fun e -> incr used; e
@@ -1249,7 +1308,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   path := p;
   note_stores ~std:(Stdmods.in_dir p) m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~known (base_inits (enums (own_built_ins body))) in
+  let body, built_in = built_in_values ~known (base_inits (enums (own_built_ins (union_aliases body)))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;
