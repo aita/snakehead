@@ -478,7 +478,13 @@ them"), its operands and result in registers:
   them are compared by their addresses at the place; a function, a list read from a typed field, a dict of strs, a number and the empty
   tuple go one call deep (`is_same_other`). It was the general operation by its number, with a boxed bool for its result: a fifth of
   DeltaBlue's instructions, whose containers ask `it is obj` of each item (one iteration 1,423M to 1,079M; Havlak 6,729M to 6,436M;
-  Storage, which has none, 3,445M to 3,432M).
+  Storage, which has none, 3,445M to 3,432M);
+- an item of a list of `Any`s is given any value at the place, by the list's own store of an element (`list<Any>::store_element`), which
+  tells the collector and takes the lock of a list that another thread reaches. Only an int or a float was stored at the place before, and an
+  object went three calls deep: Storage, which builds a tree of lists, 3,432M to 3,047M a round, Havlak 6,436M to 6,085M with the next
+  point; DeltaBlue the same to 2% either way, by the build. Not a list that typed code has lent, nor an index outside the list, which go
+  the way they went;
+- `len()` of a list of `Any`s or of a tuple is read at the place.
 
 The size of the objects had another cause than the code: a shadow frame kept its slots in a `std::tuple`, each of whose
 bases names the rest of the list, and debug information spells those names out (for a program of 3,400 lines, 120 MB of

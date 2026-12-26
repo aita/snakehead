@@ -8106,7 +8106,7 @@ void setitem_rest(Any a, Any key, Any v)
     (void)run(Op::SetItem, "", {a, key, v});
 }
 
-Int len(Any a)
+Int len_other(Any a)
 {
     if (items_here(a))
         return Int::of_size(items_in(a)->items.size());

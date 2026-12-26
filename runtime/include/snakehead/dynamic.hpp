@@ -1764,9 +1764,23 @@ inline void setitem(Any a, Any key, Any v)
             return;
         }
     }
+    // any other value into a list of Anys that typed code has not lent, by an int: the list's own store of an element,
+    // which tells the collector and takes the lock of a list that another thread reaches (list.hpp, store_element)
+    else if (a.type() == &ListObject<Any>::descriptor && two_small(key, key)
+             && a.object_unchecked()->type == &ListObject<Any>::gc_type) [[likely]] {
+        if (list<Any>::of_object(static_cast<ListObject<Any>*>(a.object_unchecked())).store_element(key.int_value().value(), v)) [[likely]]
+            return;
+    }
     setitem_other(a, key, v);
 }
-Int len(Any a);
+// len(a): of a list of Anys or a tuple that no other thread reaches, its size at the place
+Int len_other(Any a);
+inline Int len(Any a)
+{
+    if ((a.type() == &ListObject<Any>::descriptor && !snakehead::detail::shared_now(a.object_unchecked())) || a.type() == &tuple_type) [[likely]]
+        return Int::of_size(static_cast<const ListObject<Any>*>(a.object_unchecked())->items.size());
+    return len_other(a);
+}
 // a, b = v: the n values of v, in a tuple or the list they are in (as_pair and item read them at once)
 Any unpacked(Any v, std::int64_t n);
 // min(a, b) and max(a, b)
