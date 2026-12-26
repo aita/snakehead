@@ -8,10 +8,11 @@ Bad.__le__: may raise ValueError; noalloc
 Bad.__gt__: may raise ValueError; noalloc
 Bad.__ge__: may raise ValueError; noalloc
 less: may raise ValueError; noalloc
-order: may raise ValueError; may allocate: line 45 makes a function value, which allocates
-least: may raise ValueError; may allocate: line 49 makes a function value, which allocates
-main: may raise ValueError; may allocate: line 53 makes a function value, which allocates
-$init: may raise ValueError; may allocate: line 67 calls main, which makes a function value, which allocates (line 53)
-$start: may raise ValueError; may allocate: line 67 calls $init, which calls main, which makes a function value, which allocates (line 53)
-lambda (line 45): may raise ValueError; noalloc
-lambda (line 49): may raise ValueError; noalloc
+order: may raise ValueError; may allocate: line 51 makes a function value, which allocates
+least: may raise ValueError; may allocate: line 55 makes a function value, which allocates
+holds: noraise; noalloc
+main: may raise ValueError; may allocate: line 63 makes a function value, which allocates
+$init: may raise ValueError; may allocate: line 79 calls main, which makes a function value, which allocates (line 63)
+$start: may raise ValueError; may allocate: line 79 calls $init, which calls main, which makes a function value, which allocates (line 63)
+lambda (line 51): may raise ValueError; noalloc
+lambda (line 55): may raise ValueError; noalloc
