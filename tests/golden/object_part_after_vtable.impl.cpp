@@ -153,6 +153,7 @@ list<str> names(Point* p)
             out_.append(k);
         }
     }
+    SNK_CHECK(53);
     return out_;
 }
 

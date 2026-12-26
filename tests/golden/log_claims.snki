@@ -9,7 +9,7 @@ class Node: heap
 def quiet(n: int) -> None: may raise RecursionError, KeyboardInterrupt, TypeError; may allocate; escapes n
 def job(n: int) -> int: may raise RecursionError, KeyboardInterrupt, TypeError; may allocate; escapes n
 def walk() -> Iterator[int]: generator; may raise RecursionError, KeyboardInterrupt; may allocate
-def main() -> None: may raise IndexError, KeyError, ValueError, TypeError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
-def $init() -> None: may raise IndexError, KeyError, RecursionError; may allocate
-def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, TypeError, KeyboardInterrupt, RuntimeError; may allocate
-cpp-interface 1d6fb382bed8c5502786c47b8acfddeb
+def main() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, TypeError, KeyboardInterrupt, RecursionError; may allocate
+def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
+def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, RuntimeError, TypeError, KeyboardInterrupt; may allocate
+cpp-interface 569ebff75f09cbafdc7ed1240e44db5d

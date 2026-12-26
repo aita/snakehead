@@ -611,6 +611,7 @@ std::tuple<Int, str, str> count(std::variant<Base*, W128*, W129*, W64*, W65*> o)
                 names.append(k);
             }
         }
+        SNK_CHECK(523);
     } else if (o.index() == 4) {
         // L526: for k, v in vars(o).items():
         //           names.append(k)
@@ -626,6 +627,7 @@ std::tuple<Int, str, str> count(std::variant<Base*, W128*, W129*, W64*, W65*> o)
                 names.append(k);
             }
         }
+        SNK_CHECK(526);
     } else if (o.index() == 1) {
         // L529: for k, v in vars(o).items():
         //           names.append(k)
@@ -641,6 +643,7 @@ std::tuple<Int, str, str> count(std::variant<Base*, W128*, W129*, W64*, W65*> o)
                 names.append(k);
             }
         }
+        SNK_CHECK(529);
     } else if (o.index() == 2) {
         // L532: for k, v in vars(o).items():
         //           names.append(k)
@@ -656,6 +659,7 @@ std::tuple<Int, str, str> count(std::variant<Base*, W128*, W129*, W64*, W65*> o)
                 names.append(k);
             }
         }
+        SNK_CHECK(532);
     } else {
         // L535: for k, v in vars(o).items():
         //           names.append(k)
@@ -671,6 +675,7 @@ std::tuple<Int, str, str> count(std::variant<Base*, W128*, W129*, W64*, W65*> o)
                 names.append(k);
             }
         }
+        SNK_CHECK(535);
     }
     // L537: return (len(names), names[0], names[-1])
     Int tmp_6 = py::len(names);

@@ -408,31 +408,31 @@ l 2182 2185
 2944 957 return result
 2949 959 def _keep_positive(self) -> "Counter[K]":
 2954 961 for elem in [elem for elem, count in self._d.items() if not count > 0]:
-2972 962 del self._d[elem]
-2976 963 return self
-2981 965 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
-2988 967 for elem, count in other._d.items():
-2994 968 self[elem] += count
-3001 967 for elem, count in other._d.items():
-3003 969 return self._keep_positive()
-3010 971 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
-3017 973 for elem, count in other._d.items():
-3023 974 self[elem] -= count
-3030 973 for elem, count in other._d.items():
-3032 975 return self._keep_positive()
-3039 977 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
-3046 979 for elem, other_count in other._d.items():
-3054 980 if other_count > self[elem]:
-3058 981 self[elem] = other_count
-3063 979 for elem, other_count in other._d.items():
-3065 982 return self._keep_positive()
-3072 984 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
-3079 986 for elem, count in self._d.items():
-3087 987 if other[elem] < count:
-3092 988 self[elem] = other[elem]
-3100 986 for elem, count in self._d.items():
-3102 989 return self._keep_positive()
-3107 809 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+2973 962 del self._d[elem]
+2977 963 return self
+2982 965 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
+2989 967 for elem, count in other._d.items():
+2995 968 self[elem] += count
+3002 967 for elem, count in other._d.items():
+3004 969 return self._keep_positive()
+3011 971 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
+3018 973 for elem, count in other._d.items():
+3024 974 self[elem] -= count
+3031 973 for elem, count in other._d.items():
+3033 975 return self._keep_positive()
+3040 977 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
+3047 979 for elem, other_count in other._d.items():
+3055 980 if other_count > self[elem]:
+3059 981 self[elem] = other_count
+3064 979 for elem, other_count in other._d.items():
+3066 982 return self._keep_positive()
+3073 984 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
+3080 986 for elem, count in self._d.items():
+3088 987 if other[elem] < count:
+3093 988 self[elem] = other[elem]
+3101 986 for elem, count in self._d.items():
+3103 989 return self._keep_positive()
+3108 809 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
 file collections.impl.cpp ../../stdlib/collections.py
 file dict_pop_none.cppm dict_pop_none.py
 116 12 class Box:
