@@ -96,16 +96,24 @@ def copy(x: Any) -> Any:
     return _reconstruct(x, None, *rv)
 
 
+def _defined(x, name):
+    """x's method of that name, None where it is but the one that every object has"""
+    try:
+        return getattr(x, name, None)
+    except TypeError:   # (dynamic code does not give that one as a value)
+        return None
+
+
 def _reduced(x, how):
     """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
-    reductor = getattr(x, "__reduce_ex__", None)
+    reductor = _defined(x, "__reduce_ex__")
     if reductor is not None:
         return reductor(4)
-    reductor = getattr(x, "__reduce__", None)
+    reductor = _defined(x, "__reduce__")
     if reductor is not None:
         return reductor()
     for name in ("__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"):
-        if hasattr(x, name):
+        if _defined(x, name) is not None:
             raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
     return None
 

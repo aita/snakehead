@@ -1841,12 +1841,28 @@ let built_in_values ~std ~known (body : A.stmt list) =
    @ (if !delegates then [ import (A.ImportFrom (Some built_ins_module, [ alias "delegate_" (Some delegate_name) ], 0)) ] else []))
 
 (* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)
+(* getattr(x, "__dict__") and getattr(x, "__class__"): the attribute, which the compiler gives; with a value for where there is
+   none, object_dict_or of stdlib/_dyn_vars.py *)
+let special_getattrs (body : A.stmt list) =
+  if List.exists (fun s -> Ast_walk.def_name s = Some "getattr") body || Hashtbl.mem (Ast_walk.assigned_names body) "getattr" then body
+  else begin
+    let used = ref false and dict_or = "_snk_object_dict_or" in
+    let body = List.map (Ctxmgr.map_stmt (fun (e : A.expr) -> match e.desc with
+        | A.Call ({ desc = A.Name "getattr"; _ }, [ x; { desc = A.Constant (A.Str ("__dict__" | "__class__" as n)); _ } ], []) -> { e with desc = A.Attribute (x, n) }
+        | A.Call ({ desc = A.Name "getattr"; _ }, [ x; { desc = A.Constant (A.Str "__class__"); _ }; { desc = A.Constant _; _ } ], []) -> { e with desc = A.Attribute (x, "__class__") }
+        | A.Call (({ desc = A.Name "getattr"; _ } as f), [ x; { desc = A.Constant (A.Str "__dict__"); _ }; d ], []) ->
+          used := true;
+          { e with desc = A.Call ({ f with desc = A.Name dict_or }, [ x; d ], []) }
+        | _ -> e)) body in
+    if !used then Syntax.Implicit_import.add ~m:"_dyn_vars" ~as_:dict_or "object_dict_or" body else body
+  end
+
 let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =
   path := p;
   note_stores ~std:(Stdmods.in_dir p) m.body;
   if not (Stdmods.in_dir p) then note_given m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else starred_lambdas (named_factories (builtin_bases (except_names body))))))))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else starred_lambdas (named_factories (builtin_bases (except_names (if Stdmods.in_dir p then body else special_getattrs body)))))))))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;

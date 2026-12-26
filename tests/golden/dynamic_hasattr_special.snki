@@ -1,0 +1,21 @@
+snakehead-interface 1
+module dynamic_hasattr_special (dynamic_hasattr_special.py)
+imports _dyn_vars
+class U: heap
+  field n: Any
+  def __init__(n: Any) -> None: noalloc; escapes n
+class S: heap
+  field a: Any
+class I(U): heap
+  def __iter__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def __len__() -> int: noalloc
+def f() -> None: noalloc
+def g() -> Generator[Any, Any, Any]: generator; may raise RecursionError; noalloc
+class V: heap
+  field n: Any
+  def __init__(n: Any) -> None: noalloc; escapes n
+def got(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+def h(o: Any) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, TypeError; may allocate; escapes o
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 29bed5625c5eac7a828a7158ef1e4134

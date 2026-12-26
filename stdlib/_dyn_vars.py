@@ -114,3 +114,8 @@ def object_dict(of):
     if hasattr(type(of), "__slots__"):
         raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
     return ObjectDict(of)
+
+
+def object_dict_or(of, default, /):
+    """getattr(of, "__dict__", default)"""
+    return object_dict(of) if hasattr(of, "__dict__") else default
