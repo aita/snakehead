@@ -937,6 +937,9 @@ MINI_NOT_RUN = {
     "poison": "reads a freed object through a pointer with no root",
     # counts the collections of collect_step(), paced by the precise collector
     "reflect_gc": "counts the precise collector's collections",
+    # dropped(): a leftover word of the stack keeps a dropped cursor, and its lock, past the collection that the
+    # blocked call makes (docs/differences.md, the sqlite3 cursor dropped in the middle of its rows)
+    "std_sqlite3": "a dropped cursor may hold its lock longer than CPython's (docs/differences.md)",
 }
 # Under --gc-mini: the programs whose live data does not fit the default arena, with the arena
 # they need ("gc-mini: N bytes asked for" on stderr is then a known end, and any other program's
