@@ -265,6 +265,7 @@ python tests/escapes_test.py [--update]             # tests/escapes: where each 
 python tests/escape_forms_test.py [--update] [--build] [--programs]  # an object handed on in every way there is: what is said to live in a frame
                                                     # is held by nothing after its function, as CPython says (tests/escape_oracle.py)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
+python tests/types_lost.py [--suites]                # the programs without hints that lose every type for one error, and the error; checks_test holds the list
 python tests/opts_test.py [--update]                # tests/opts: each rewrite of the HIR, and each candidate left and why (--opts);
                                                     # --no-opt and its other forms; no verdict depends on them
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)

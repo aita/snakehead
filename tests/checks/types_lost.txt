@@ -1,0 +1,81 @@
+80 programs lose every type
+dyn_compressed_files: an Any value where only T was seen
+dyn_operator: getattr() or setattr() of a name computed
+dyn_vars_loop: getattr() or setattr() of a name computed
+dynamic_bytes: getattr() or setattr() of a name computed
+dynamic_cached_property: getattr() or setattr() of a name computed
+dynamic_call_errors: iterating a tuple whose items have no one type
+dynamic_class_call_errors: iterating a tuple whose items have no one type
+dynamic_class_lambdas: a T made into an Any would be another object
+dynamic_class_names: getattr() or setattr() of a name computed
+dynamic_copy_frozen: getattr() or setattr() of a name computed
+dynamic_cpp: an empty set or dict needs a type: annotate the variable (s: set[int] = set())
+dynamic_cpp_containers: an empty set or dict needs a type: annotate the variable (s: set[int] = set())
+dynamic_dataclass_attributes: getattr() or setattr() of a name computed
+dynamic_dataclass_functions: getattr() or setattr() of a name computed
+dynamic_decorated_names: write Callable[[A, B], R] (from collections.abc)
+dynamic_deque_values: getattr() or setattr() of a name computed
+dynamic_except_as_nested: e is unbound here: an except clause's `as` name is deleted at the end of the clause (CPython raises NameError); assign it to another variable inside the clause
+dynamic_generator_kwargs: an Any value where only T was seen
+dynamic_genexp_stop: set elements must be int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object by its __hash__ or its identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses, or of classes that share a base's __eq__ yet
+dynamic_named_only: getattr() or setattr() of a name computed
+dynamic_names_computed: getattr() or setattr() of a name computed
+dynamic_object_dict: getattr() or setattr() of a name computed
+dynamic_object_dict_kinds: getattr() or setattr() of a name computed
+dynamic_operator_order: an Any value where only T was seen
+dynamic_paths_files: an Any value where only T was seen
+dynamic_program_graph: a T made into an Any would be copied
+dynamic_random_choice: iterating a tuple whose items have no one type
+dynamic_slots: getattr() or setattr() of a name computed
+dynamic_slots_family: getattr() or setattr() of a name computed
+dynamic_spread_order: iterating a tuple whose items have no one type
+dynamic_std_functions: iterating a tuple whose items have no one type
+dynamic_union_alias: isinstance() with a type that is not a member of B | D | int
+dynfrozen: getattr() or setattr() of a name computed
+dynlists: a T made into an Any
+dynoverride: an Any value where only T was seen
+dynown: getattr() or setattr() of a name computed
+dynshared: unknown function f
+dynsigs: a T made into an Any
+dyntuple: an Any value where only T was seen
+dynunset: getattr() or setattr() of a name computed
+dynvalueclasses: getattr() or setattr() of a name computed
+enum_dynamic: an Any value where only T was seen
+io_dynamic_stored: getattr() or setattr() of a name computed
+lentlists: a T made into an Any
+lentlists_refusals: a T made into an Any
+log_dynamic: iterating a tuple whose items have no one type
+ownlists: getattr() or setattr() of a name computed
+std_argparse: getattr() or setattr() of a name computed
+std_struct_dynamic: a T made into an Any would be another object
+stdliblists: an Any value where only T was seen
+threads_dynamic_shared: getattr() or setattr() of a name computed
+threads_setattr_names: getattr() or setattr() of a name computed
+typesonly: unknown function f
+vm_dynamic_collections_hints: an Any value where only T was seen
+vm_dynamic_compat_limits: a T made into an Any would be copied
+vm_dynamic_dataclass_hash: Key is a dict key or set element, hashed by its fields, but its field x is a Any: not supported yet (int, float, str, bool, Enum and hashable objects are)
+vm_dynamic_exception_attributes: getattr() or setattr() of a name computed
+vm_dynamic_factories: getattr() or setattr() of a name computed
+vm_dynamic_frozen: getattr() or setattr() of a name computed
+vm_dynamic_hidden_methods: getattr() or setattr() of a name computed
+vm_dynamic_int_enum: an Any value where only T was seen
+vm_dynamic_known_classes: getattr() or setattr() of a name computed
+vm_dynamic_library: printing a T is not supported yet
+vm_dynamic_list_method_values: iterating a tuple whose items have no one type
+vm_dynamic_live: iterating a tuple whose items have no one type
+vm_dynamic_loop_instructions: getattr() or setattr() of a name computed
+vm_dynamic_methods: getattr() or setattr() of a name computed
+vm_dynamic_methods_stored_computed: getattr() or setattr() of a name computed
+vm_dynamic_named_tuples: a T made into an Any would be copied
+vm_dynamic_place_caches: getattr() or setattr() of a name computed
+vm_dynamic_sets: an empty set or dict needs a type: annotate the variable (s: set[int] = set())
+vm_dynamic_special_attrs: a T made into an Any would be another object
+vm_dynamic_special_attrs_more: a T made into an Any would be another object
+vm_dynamic_star_objects: iterating a tuple whose items have no one type
+vm_dynamic_std_iterables: iterating a tuple whose items have no one type
+vm_dynamic_stored_computed_std: getattr() or setattr() of a name computed
+vm_dynamic_str_enum: an Any value where only T was seen
+vm_dynamic_union_lists: getattr() or setattr() of a name computed
+vm_dynamic_values_in_step: set elements must be int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object by its __hash__ or its identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses, or of classes that share a base's __eq__ yet
+vm_generator_kwargs_dynamic: an Any value where only T was seen
