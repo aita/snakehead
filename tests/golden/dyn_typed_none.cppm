@@ -18,27 +18,28 @@ module;
 export module dyn_typed_none;
 
 import snakehead;
+import _enum;
 
 namespace snk::dyn_typed_none {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dyn_typed_none
 
 export namespace snk::dyn_typed_none {
 
-// L8: class Animal:
+// L10: class Animal:
 struct Animal : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str n{};
     Any dyn_attrs_{};
 
-    // L9: def __init__(self, n: str) -> None:
+    // L11: def __init__(self, n: str) -> None:
     SNK_SMALL void init_(str n);
 
-    // L12: def speak(self) -> str:
+    // L14: def speak(self) -> str:
     SNK_SMALL str speak();
 
     void trace_fields(py::Tracer& t) const;
@@ -48,7 +49,15 @@ inline std::uint64_t hash_key(Animal* o) {
 inline bool key_equal(Animal* a, Animal* b) { return a == b; }
 inline void hashes_by_identity(Animal*) {}
 
-// L16: class Zoo:
+// L18: class Level(IntEnum):
+struct Level : ::snk::_enum::IntEnum {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L22: class Zoo:
 struct Zoo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -66,1256 +75,1409 @@ struct Zoo : Object {
     dict<str, dict<str, Animal*>> dd{};
     py::member<Animal> a{};
     std::pair<Animal*, Int> tu{};
+    dict<str, tuple_of<Int>> many{};
+    list<tuple_of<Int>> manys{};
+    dict<str, Int> ints{};
+    list<Int> li{};
     dict<str, dict<str, Int>> di{};
     Any dyn_attrs_{};
 
-    // L17: def __init__(self) -> None:
+    // L23: def __init__(self) -> None:
     void init_();
 
-    // L34: def ro(self) -> str:
+    // L44: def ro(self) -> str:
     SNK_SMALL str ro();
 
-    // L38: def rt(self) -> str:
+    // L48: def rt(self) -> str:
     SNK_SMALL str rt();
 
-    // L42: def roo(self) -> str:
+    // L52: def roo(self) -> str:
     SNK_SMALL str roo();
 
-    // L46: def ri(self) -> int:
+    // L56: def ri(self) -> int:
     SNK_SMALL Int ri();
 
-    // L50: def rs(self) -> int:
+    // L60: def rs(self) -> int:
     SNK_SMALL Int rs();
 
-    // L54: def read(self) -> str:
+    // L64: def read(self) -> str:
     str read();
 
-    // L57: def rdi(self) -> int:
+    // L67: def rdi(self) -> int:
     SNK_SMALL Int rdi();
 
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any snk_u_Zudyncls_LevelZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_LevelZd_HIGH{};
 inline Any CASES{};
 
-// L61: def take(d: dict[str, Animal]) -> str:
+// L71: def take(d: dict[str, Animal]) -> str:
 SNK_SMALL str take(dict<str, Animal*> d);
 
-// L65: def keep(z: Zoo, d: dict[str, Animal]) -> str:
+// L75: def keep(z: Zoo, d: dict[str, Animal]) -> str:
 SNK_SMALL str keep(Zoo* z, dict<str, Animal*> d);
 
-// L70: def take_o(d: dict[str, Animal | None]) -> int:
+// L80: def take_o(d: dict[str, Animal | None]) -> int:
 SNK_SMALL Int take_o(dict<str, Animal*> d);
 
-// L74: def keep_o(z: Zoo, d: dict[str, Animal | None]) -> None:
+// L84: def keep_o(z: Zoo, d: dict[str, Animal | None]) -> None:
 SNK_SMALL void keep_o(Zoo* z, dict<str, Animal*> d);
 
-// L79: def take_l(d: list[Animal]) -> str:
+// L89: def take_l(d: list[Animal]) -> str:
 SNK_SMALL str take_l(list<Animal*> d);
 
-// L83: def keep_l(z: Zoo, d: list[Animal]) -> str:
+// L93: def keep_l(z: Zoo, d: list[Animal]) -> str:
 SNK_SMALL str keep_l(Zoo* z, list<Animal*> d);
 
-// L88: def put(d, k, v):
+// L98: def put(d, k, v):
 SNK_SMALL Any put(Any d, Any k, Any v);
 
-// L93: def nothing():
+// L103: def nothing():
 SNK_SMALL void nothing();
 
-// L97: def anys(x):
+// L107: def anys(x):
 SNK_SMALL Any anys(Any x);
 
-// L101: def ior(d, x):
+// L111: def ior(d, x):
 SNK_SMALL void ior(Any d, Any x);
 
-// L166: def main() -> None:
+// L183: def main() -> None:
 void main();
 
-// L106: lambda z:
+// L116: lambda z:
 struct lambda_closure_0 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L107: lambda z:
+// L117: lambda z:
 struct lambda_closure_1 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L108: lambda z:
+// L118: lambda z:
 struct lambda_closure_2 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L109: lambda z:
+// L119: lambda z:
 struct lambda_closure_3 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L110: lambda z:
+// L120: lambda z:
 struct lambda_closure_4 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L111: lambda z:
+// L121: lambda z:
 struct lambda_closure_5 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L112: lambda z:
+// L122: lambda z:
 struct lambda_closure_6 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L113: lambda z:
+// L123: lambda z:
 struct lambda_closure_7 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L114: lambda z:
+// L124: lambda z:
 struct lambda_closure_8 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L115: lambda z:
+// L125: lambda z:
 struct lambda_closure_9 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L116: lambda z:
+// L126: lambda z:
 struct lambda_closure_10 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L117: lambda z:
+// L127: lambda z:
 struct lambda_closure_11 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L118: lambda z:
+// L128: lambda z:
 struct lambda_closure_12 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L119: lambda z:
+// L129: lambda z:
 struct lambda_closure_13 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L120: lambda z:
+// L130: lambda z:
 struct lambda_closure_14 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L121: lambda z:
+// L131: lambda z:
 struct lambda_closure_15 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L122: lambda z:
+// L132: lambda z:
 struct lambda_closure_16 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L123: lambda z:
+// L133: lambda z:
 struct lambda_closure_17 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L124: lambda z:
+// L134: lambda z:
 struct lambda_closure_18 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L125: lambda z:
+// L135: lambda z:
 struct lambda_closure_19 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L126: lambda z:
+// L136: lambda z:
 struct lambda_closure_20 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L127: lambda z:
+// L137: lambda z:
 struct lambda_closure_21 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L128: lambda z:
+// L138: lambda z:
 struct lambda_closure_22 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L129: lambda z:
+// L139: lambda z:
 struct lambda_closure_23 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L130: lambda z:
+// L140: lambda z:
 struct lambda_closure_24 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L131: lambda z:
+// L141: lambda z:
 struct lambda_closure_25 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L132: lambda z:
+// L142: lambda z:
 struct lambda_closure_26 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L133: lambda z:
+// L143: lambda z:
 struct lambda_closure_27 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L134: lambda z:
+// L144: lambda z:
 struct lambda_closure_28 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L135: lambda z:
+// L145: lambda z:
 struct lambda_closure_29 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L136: lambda z:
+// L146: lambda z:
 struct lambda_closure_30 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L137: lambda z:
+// L147: lambda z:
 struct lambda_closure_31 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L138: lambda z:
+// L148: lambda z:
 struct lambda_closure_32 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L139: lambda z:
+// L149: lambda z:
 struct lambda_closure_33 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L140: lambda z:
+// L150: lambda z:
 struct lambda_closure_34 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L141: lambda z:
+// L151: lambda z:
 struct lambda_closure_35 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L142: lambda z:
+// L152: lambda z:
 struct lambda_closure_36 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L143: lambda z:
+// L153: lambda z:
 struct lambda_closure_37 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L144: lambda z:
+// L154: lambda z:
 struct lambda_closure_38 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L145: lambda z:
+// L155: lambda z:
 struct lambda_closure_39 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L146: lambda z:
+// L156: lambda z:
 struct lambda_closure_40 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L147: lambda z:
+// L157: lambda z:
 struct lambda_closure_41 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L148: lambda z:
+// L158: lambda z:
 struct lambda_closure_42 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L149: lambda z:
+// L159: lambda z:
 struct lambda_closure_43 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L150: lambda z:
+// L160: lambda z:
 struct lambda_closure_44 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L151: lambda z:
+// L161: lambda z:
 struct lambda_closure_45 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L152: lambda z:
+// L162: lambda z:
 struct lambda_closure_46 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L153: lambda z:
+// L163: lambda z:
 struct lambda_closure_47 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L154: lambda z:
+// L164: lambda z:
 struct lambda_closure_48 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L155: lambda z:
+// L165: lambda z:
 struct lambda_closure_49 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L156: lambda z:
+// L166: lambda z:
 struct lambda_closure_50 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L157: lambda z:
+// L167: lambda z:
 struct lambda_closure_51 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L158: lambda z:
+// L168: lambda z:
 struct lambda_closure_52 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L159: lambda z:
+// L169: lambda z:
 struct lambda_closure_53 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L160: lambda z:
+// L170: lambda z:
 struct lambda_closure_54 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L161: lambda z:
+// L171: lambda z:
 struct lambda_closure_55 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L162: lambda z:
+// L172: lambda z:
 struct lambda_closure_56 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L107: lambda z:
+// L173: lambda z:
 struct lambda_closure_57 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L108: lambda z:
+// L174: lambda z:
 struct lambda_closure_58 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L109: lambda z:
+// L175: lambda z:
 struct lambda_closure_59 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L110: lambda z:
+// L176: lambda z:
 struct lambda_closure_60 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L111: lambda z:
+// L177: lambda z:
 struct lambda_closure_61 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L112: lambda z:
+// L178: lambda z:
 struct lambda_closure_62 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L113: lambda z:
+// L179: lambda z:
 struct lambda_closure_63 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L114: lambda z:
+// L117: lambda z:
 struct lambda_closure_64 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L115: lambda z:
+// L118: lambda z:
 struct lambda_closure_65 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L116: lambda z:
+// L119: lambda z:
 struct lambda_closure_66 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L117: lambda z:
+// L120: lambda z:
 struct lambda_closure_67 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L118: lambda z:
+// L121: lambda z:
 struct lambda_closure_68 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L119: lambda z:
+// L122: lambda z:
 struct lambda_closure_69 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L120: lambda z:
+// L123: lambda z:
 struct lambda_closure_70 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L121: lambda z:
+// L124: lambda z:
 struct lambda_closure_71 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L122: lambda z:
+// L125: lambda z:
 struct lambda_closure_72 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L123: lambda z:
+// L126: lambda z:
 struct lambda_closure_73 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L124: lambda z:
+// L127: lambda z:
 struct lambda_closure_74 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L125: lambda z:
+// L128: lambda z:
 struct lambda_closure_75 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L126: lambda z:
+// L129: lambda z:
 struct lambda_closure_76 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L127: lambda z:
+// L130: lambda z:
 struct lambda_closure_77 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L128: lambda z:
+// L131: lambda z:
 struct lambda_closure_78 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L129: lambda z:
+// L132: lambda z:
 struct lambda_closure_79 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L130: lambda z:
+// L133: lambda z:
 struct lambda_closure_80 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L131: lambda z:
+// L134: lambda z:
 struct lambda_closure_81 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L132: lambda z:
+// L135: lambda z:
 struct lambda_closure_82 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L133: lambda z:
+// L136: lambda z:
 struct lambda_closure_83 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L134: lambda z:
+// L137: lambda z:
 struct lambda_closure_84 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L135: lambda z:
+// L138: lambda z:
 struct lambda_closure_85 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L136: lambda z:
+// L139: lambda z:
 struct lambda_closure_86 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L137: lambda z:
+// L140: lambda z:
 struct lambda_closure_87 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L138: lambda z:
+// L141: lambda z:
 struct lambda_closure_88 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L139: lambda z:
+// L142: lambda z:
 struct lambda_closure_89 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L140: lambda z:
+// L143: lambda z:
 struct lambda_closure_90 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L141: lambda z:
+// L144: lambda z:
 struct lambda_closure_91 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L142: lambda z:
+// L145: lambda z:
 struct lambda_closure_92 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L143: lambda z:
+// L146: lambda z:
 struct lambda_closure_93 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L144: lambda z:
+// L147: lambda z:
 struct lambda_closure_94 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L145: lambda z:
+// L148: lambda z:
 struct lambda_closure_95 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L146: lambda z:
+// L149: lambda z:
 struct lambda_closure_96 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L147: lambda z:
+// L150: lambda z:
 struct lambda_closure_97 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L148: lambda z:
+// L151: lambda z:
 struct lambda_closure_98 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L149: lambda z:
+// L152: lambda z:
 struct lambda_closure_99 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L150: lambda z:
+// L153: lambda z:
 struct lambda_closure_100 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L151: lambda z:
+// L154: lambda z:
 struct lambda_closure_101 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L152: lambda z:
+// L155: lambda z:
 struct lambda_closure_102 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L153: lambda z:
+// L156: lambda z:
 struct lambda_closure_103 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L154: lambda z:
+// L157: lambda z:
 struct lambda_closure_104 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L155: lambda z:
+// L158: lambda z:
 struct lambda_closure_105 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L156: lambda z:
+// L159: lambda z:
 struct lambda_closure_106 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L157: lambda z:
+// L160: lambda z:
 struct lambda_closure_107 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L158: lambda z:
+// L161: lambda z:
 struct lambda_closure_108 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L159: lambda z:
+// L162: lambda z:
 struct lambda_closure_109 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L160: lambda z:
+// L163: lambda z:
 struct lambda_closure_110 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L161: lambda z:
+// L164: lambda z:
 struct lambda_closure_111 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L162: lambda z:
+// L165: lambda z:
 struct lambda_closure_112 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L106: lambda z:
+// L166: lambda z:
 struct lambda_closure_113 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L107: lambda z:
+// L167: lambda z:
 struct lambda_closure_114 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L108: lambda z:
+// L168: lambda z:
 struct lambda_closure_115 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L109: lambda z:
+// L169: lambda z:
 struct lambda_closure_116 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L110: lambda z:
+// L170: lambda z:
 struct lambda_closure_117 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L111: lambda z:
+// L171: lambda z:
 struct lambda_closure_118 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L112: lambda z:
+// L172: lambda z:
 struct lambda_closure_119 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L113: lambda z:
+// L173: lambda z:
 struct lambda_closure_120 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L114: lambda z:
+// L174: lambda z:
 struct lambda_closure_121 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L115: lambda z:
+// L175: lambda z:
 struct lambda_closure_122 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L116: lambda z:
+// L176: lambda z:
 struct lambda_closure_123 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L117: lambda z:
+// L177: lambda z:
 struct lambda_closure_124 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L118: lambda z:
+// L178: lambda z:
 struct lambda_closure_125 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L119: lambda z:
+// L179: lambda z:
 struct lambda_closure_126 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L120: lambda z:
+// L116: lambda z:
 struct lambda_closure_127 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L121: lambda z:
+// L117: lambda z:
 struct lambda_closure_128 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L122: lambda z:
+// L118: lambda z:
 struct lambda_closure_129 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L123: lambda z:
+// L119: lambda z:
 struct lambda_closure_130 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L124: lambda z:
+// L120: lambda z:
 struct lambda_closure_131 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L125: lambda z:
+// L121: lambda z:
 struct lambda_closure_132 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L126: lambda z:
+// L122: lambda z:
 struct lambda_closure_133 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L127: lambda z:
+// L123: lambda z:
 struct lambda_closure_134 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L128: lambda z:
+// L124: lambda z:
 struct lambda_closure_135 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L129: lambda z:
+// L125: lambda z:
 struct lambda_closure_136 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L130: lambda z:
+// L126: lambda z:
 struct lambda_closure_137 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L131: lambda z:
+// L127: lambda z:
 struct lambda_closure_138 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L132: lambda z:
+// L128: lambda z:
 struct lambda_closure_139 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L133: lambda z:
+// L129: lambda z:
 struct lambda_closure_140 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L134: lambda z:
+// L130: lambda z:
 struct lambda_closure_141 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L135: lambda z:
+// L131: lambda z:
 struct lambda_closure_142 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L136: lambda z:
+// L132: lambda z:
 struct lambda_closure_143 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L137: lambda z:
+// L133: lambda z:
 struct lambda_closure_144 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L138: lambda z:
+// L134: lambda z:
 struct lambda_closure_145 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L139: lambda z:
+// L135: lambda z:
 struct lambda_closure_146 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L140: lambda z:
+// L136: lambda z:
 struct lambda_closure_147 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L141: lambda z:
+// L137: lambda z:
 struct lambda_closure_148 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L142: lambda z:
+// L138: lambda z:
 struct lambda_closure_149 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L143: lambda z:
+// L139: lambda z:
 struct lambda_closure_150 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L144: lambda z:
+// L140: lambda z:
 struct lambda_closure_151 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L145: lambda z:
+// L141: lambda z:
 struct lambda_closure_152 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L146: lambda z:
+// L142: lambda z:
 struct lambda_closure_153 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L147: lambda z:
+// L143: lambda z:
 struct lambda_closure_154 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L148: lambda z:
+// L144: lambda z:
 struct lambda_closure_155 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L149: lambda z:
+// L145: lambda z:
 struct lambda_closure_156 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L150: lambda z:
+// L146: lambda z:
 struct lambda_closure_157 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L151: lambda z:
+// L147: lambda z:
 struct lambda_closure_158 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L152: lambda z:
+// L148: lambda z:
 struct lambda_closure_159 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L153: lambda z:
+// L149: lambda z:
 struct lambda_closure_160 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L154: lambda z:
+// L150: lambda z:
 struct lambda_closure_161 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L155: lambda z:
+// L151: lambda z:
 struct lambda_closure_162 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L156: lambda z:
+// L152: lambda z:
 struct lambda_closure_163 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L157: lambda z:
+// L153: lambda z:
 struct lambda_closure_164 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L158: lambda z:
+// L154: lambda z:
 struct lambda_closure_165 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L159: lambda z:
+// L155: lambda z:
 struct lambda_closure_166 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L160: lambda z:
+// L156: lambda z:
 struct lambda_closure_167 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L161: lambda z:
+// L157: lambda z:
 struct lambda_closure_168 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L162: lambda z:
+// L158: lambda z:
 struct lambda_closure_169 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L159: lambda z:
+struct lambda_closure_170 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L160: lambda z:
+struct lambda_closure_171 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L161: lambda z:
+struct lambda_closure_172 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L162: lambda z:
+struct lambda_closure_173 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L163: lambda z:
+struct lambda_closure_174 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L164: lambda z:
+struct lambda_closure_175 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L165: lambda z:
+struct lambda_closure_176 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L166: lambda z:
+struct lambda_closure_177 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L167: lambda z:
+struct lambda_closure_178 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L168: lambda z:
+struct lambda_closure_179 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L169: lambda z:
+struct lambda_closure_180 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L170: lambda z:
+struct lambda_closure_181 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L171: lambda z:
+struct lambda_closure_182 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L172: lambda z:
+struct lambda_closure_183 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L173: lambda z:
+struct lambda_closure_184 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L174: lambda z:
+struct lambda_closure_185 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L175: lambda z:
+struct lambda_closure_186 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L176: lambda z:
+struct lambda_closure_187 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L177: lambda z:
+struct lambda_closure_188 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L178: lambda z:
+struct lambda_closure_189 {
+    Any operator()(Any z);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L179: lambda z:
+struct lambda_closure_190 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;
@@ -1324,6 +1486,8 @@ struct lambda_closure_169 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, snk_u_Zudyncls_LevelZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_LevelZd_HIGH);
     py::trace(tracer, CASES);
 }
 
@@ -1334,7 +1498,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L166: def main() -> None:
+// L183: def main() -> None:
 void snk_h_start();
 
 // the names of class Animal for dynamic code (snakehead::dyn::ClassTable)
@@ -1363,6 +1527,27 @@ inline const py::dyn::ClassTable snk_dyn_Animal_{&Animal::descriptor, snk_dyn_An
         return py::box(static_cast<const Object*>(py::init(py::make<Animal>(), a0_))); },
         "Animal.__init__", 0, nullptr, 0, &py::dyn::clone_object<Animal>};
 inline const bool snk_dyn_Animal_registered_ = py::dyn::register_class(&snk_dyn_Animal_);
+
+// the names of class Level for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_Level_attrs_[] = {
+    {"__members__",
+        [](Object* ) -> Any { return dyn_typed_none::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu; },
+        [](Object* , const Any& v) { dyn_typed_none::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dyn_typed_none::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu},
+    {"HIGH", [](Object* ) -> Any { return dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH; },
+        [](Object* , const Any& v) { dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH},
+};
+inline const py::dyn::Param snk_dyn_Level_init_[] =
+        {{"member_name_", 0, false}, {"member_value_", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Level_{&Level::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Level_attrs_, 2, nullptr, snk_dyn_Level_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Level>(), a[0], a[1]))); },
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Level>};
+inline const bool snk_dyn_Level_registered_ = py::dyn::register_class(&snk_dyn_Level_);
 
 // the names of class Zoo for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Zoo_fields_[] = {
@@ -1494,6 +1679,40 @@ inline const py::dyn::Field snk_dyn_Zoo_fields_[] = {
         py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(v, 2, "tuple[Animal, int]"));
         if (py::raised()) return; static_cast<Zoo*>(o)->tu =
         py::stored<std::pair<Animal*, Int>>(o, x); }},
+    {"many", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Zoo*>(o)->many); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, tuple_of<Int>>(v, "dict[str, tuple[int, ...]]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> tuple_of<Int> {
+         return py::dyn::to_tuple_by<Int>(x, "tuple[int, ...]",
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); }); if (py::raised()) return;
+        static_cast<Zoo*>(o)->many = py::stored<dict<str, tuple_of<Int>>>(o, x); }},
+    {"manys",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Zoo*>(o)->manys,
+        "list[tuple[int, ...]]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<tuple_of<Int>> {
+         return py::dyn::to_list_by<tuple_of<Int>>(v, "list[tuple[int, ...]]",
+        [](const Any& x) -> tuple_of<Int> {
+         return py::dyn::to_tuple_by<Int>(x, "tuple[int, ...]",
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); }); }); if (py::raised()) return;
+        static_cast<Zoo*>(o)->manys = py::stored<list<tuple_of<Int>>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<Zoo*>(o)->manys, set, fill); }},
+    {"ints", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Zoo*>(o)->ints); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, Int>(v, "dict[str, int]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Zoo*>(o)->ints = py::stored<dict<str, Int>>(o, x); }},
+    {"li", [](Object* o) -> Any { return py::dyn::box_list(static_cast<Zoo*>(o)->li, "list[int]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Zoo*>(o)->li = py::stored<list<Int>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<Zoo*>(o)->li, set, fill); }},
     {"di", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Zoo*>(o)->di); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_dict_by<str, dict<str, Int>>(v, "dict[str, dict[str, int]]",
@@ -1530,7 +1749,7 @@ inline const py::dyn::Method snk_dyn_Zoo_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Zoo*>(o)->rdi()); }},
 };
-inline const py::dyn::ClassTable snk_dyn_Zoo_{&Zoo::descriptor, snk_dyn_Zoo_fields_, 15,
+inline const py::dyn::ClassTable snk_dyn_Zoo_{&Zoo::descriptor, snk_dyn_Zoo_fields_, 19,
         snk_dyn_Zoo_methods_, 8, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Zoo*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {

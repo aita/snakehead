@@ -587,6 +587,8 @@ Any boxed_as(const Stored<H>& x)
 }
 // A list where a list[T] is an item: the same one where it is such a list held by an Any, else a new one
 template <class T>
+bool item_from(const Any& x, tuple_of<T>& out);
+template <class T>
 bool item_from(const Any& x, list<T>& out);
 template <bool OrNone, class T>
 bool item_as(const Any& x, T& out)
@@ -1079,6 +1081,29 @@ Object* typed_list_as(const Any& a)
     else
         return of;
 }
+// (a tuple[T, ...] is a list in C++: not one of these here)
+template <class T>
+bool item_from(const Any& x, tuple_of<T>& out)
+{
+    if (!is_any_tuple(x))
+        return false;
+    if constexpr (std::is_same_v<T, Any>) {
+        out = to_tuple(x);
+        return true;
+    } else if constexpr (ItemOfAny<T>) {
+        tuple_of<T> made;
+        for (const Any& v : items_given(x)) {
+            T item{};
+            if (!item_as<false>(v, item))
+                return false;
+            made.append(item);
+        }
+        out = made;
+        return true;
+    } else {
+        return false;
+    }
+}
 template <class T>
 bool item_from(const Any& x, list<T>& out)
 {
@@ -1184,12 +1209,14 @@ void lend_all(const Any& a, const T& typed, Given how)
 }
 list<Any> items_given(const Any& a);   // (a list's or a tuple's)
 template <class T>
-bool same_item(const Any& a, const T&)
+bool same_item(const Any& a, [[maybe_unused]] const T& typed)
 {
     if constexpr (std::is_same_v<T, double>)
         return a.type() == &float_type;
     else if constexpr (std::is_same_v<T, Int>)
         return a.type() == &int_type;
+    else if constexpr (requires(const T& v) { v.index(); std::variant_size<T>::value; })
+        return std::visit([&](const auto& x) { return same_item(a, x); }, typed);
     else
         return true;
 }
