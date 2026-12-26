@@ -161,6 +161,7 @@ INTERP_GAPS = {
     "tests/cases/int_text_limit.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/int_text_order.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/map_stop_iteration.py": "a StopIteration of map()'s function does not end the loop",
+    "tests/cases/protocol_values_equal.py": "a value of a Protocol in a container is compared as a value of its own, not as the object it was made from",
     "tests/cases/int_big_conversions.py": "the text of the error of an index past 64 bits, and a round() to such a number of places",
 }
 
@@ -205,6 +206,8 @@ UNTYPED = {
     ("tests/cases/log_values.py", "objects"): "locals of the compiler's own for the parts of a call with more names than parameters",
     ("tests/cases/std_configparser.py", "RawConfigParser.add_section"): "no local: an empty dict, by the field it goes to",
     ("tests/cases/std_configparser.py", "RawConfigParser._read_inner"): "no local: an empty dict, by the field it goes to",
+    ("tests/cases/dynamic_sort_calls.py", "Rng.choice"): "xs, a list of floats and of ints",
+    ("tests/cases/generic_none_is_none.py", "in_closure[C | None]"): "x, a T | None where T may be None itself",
 }
 
 
@@ -222,7 +225,11 @@ DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_genexp_reads.py", "lambda (val
             ("dynamic_bytes_errors.py", "lambda (value)"), ("star_args_derived.py", "main"),
             ("dynamic_equal_raises.py", "lambda (value)"), ("dynamic_genexp_stop.py", "lambda (value)"),
             ("dynamic_bytes_objects.py", "lambda (value)"), ("dynamic_math_log.py", "main"), ("dynamic_namedtuple.py", "lambda (value)"),
-            ("dynamic_namedtuple_values.py", "lambda (value)"), ("dynamic_object_index.py", "lambda (value)"), ("dynamic_special_results.py", "lambda (value)")}
+            ("dynamic_namedtuple_values.py", "lambda (value)"), ("dynamic_object_index.py", "lambda (value)"), ("dynamic_special_results.py", "lambda (value)"),
+            ("dynamic_replaced_methods.py", "lambda (value)"), ("setattr_hides_method.py", "lambda (value)"),
+            ("dynamic_itertools_given.py", "raising"),   # (what a function of the library takes as Any)
+            # (a T | None where T is C | None: the compiler has it as an optional of an optional)
+            ("generic_none_is_none.py", "by_next[C | None]"), ("generic_none_is_none.py", "tested[C | None]")}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
@@ -770,7 +777,9 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__"),
             ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__"),
             # a field given itself `or` a list later, whose first operand the verified inference takes for one that may be None
-            ("or_and_values.py", "C.__init__")}
+            ("or_and_values.py", "C.__init__"),
+            # (as in DISPLAYS)
+            ("generic_none_is_none.py", "through_local[C | None]"), ("generic_none_is_none.py", "Lazy[C].__init__")}
 
 
 def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:
