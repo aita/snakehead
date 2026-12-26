@@ -3,6 +3,7 @@
 
     python tests/typing_suite.py [-j N] [--only NAME[,NAME]] [--shard K/N] [--update]
                                  [--json FILE] [--markdown]
+                                 [--skip-unfetched]      (a failed fetch passes, and says so)
     python tests/typing_suite.py --show NAME     (what each line of one file gives, and why)
 
 The files are conformance/tests of github.com/python/typing at the commit COMMIT names, fetched once
@@ -72,7 +73,7 @@ def fetch() -> Path:
     """conformance/tests of the pinned commit."""
     repo = WORK / COMMIT[:12]
     tests = repo / "conformance" / "tests"
-    if not tests.is_dir():
+    if not (repo / "done").exists():
         repo.mkdir(parents=True, exist_ok=True)
 
         def git(*args: str) -> None:
@@ -80,6 +81,7 @@ def fetch() -> Path:
         git("init", "-q")
         git("fetch", "-q", "--depth", "1", REPO, COMMIT)
         git("checkout", "-q", "FETCH_HEAD")
+        (repo / "done").write_text("")
     return tests
 
 
@@ -410,10 +412,17 @@ def main() -> int:
     ap.add_argument("--json", type=Path)
     ap.add_argument("--markdown", action="store_true")
     ap.add_argument("--show")
+    ap.add_argument("--skip-unfetched", action="store_true")
     shard.add_option(ap)
     args = ap.parse_args()
     require_oracle("tests/typing_suite.py")
-    tests = fetch()
+    try:
+        tests = fetch()
+    except subprocess.CalledProcessError as e:
+        if not args.skip_unfetched:
+            raise
+        print(f"tests/typing_suite.py: SKIPPED, the fetch failed: {e}", file=sys.stderr)
+        return 0
     files = sorted(p for p in tests.glob("*.py") if not p.name.startswith("_"))
     if args.show:
         r = run_file(tests / f"{args.show}.py")
