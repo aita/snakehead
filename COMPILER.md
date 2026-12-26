@@ -104,6 +104,7 @@ experiment (made to measure, not a part of a release); dropped.
 | A baseline JIT for the register VM (on by default on x86-64 Linux) | built | [docs/design/jit.md](docs/design/jit.md) |
 | The REPL on a desktop: sessions, editing, completion, files, speed | built in part | [docs/design/repl.md](docs/design/repl.md) |
 | Faster than PyPy and Node, without hints: what it takes | proposed | [docs/design/faster-than-node.md](docs/design/faster-than-node.md) |
+| Short-lived objects: what would make them cheaper | proposed | [docs/design/young-objects.md](docs/design/young-objects.md) |
 | Dynamic code: types where the program gives them | built in part | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |
 | The runtime's core in mini-C++: its first parts, conventions and measurements | built | [docs/design/c-core.md](docs/design/c-core.md) |
 | The extent of mini-C++: program and system profiles | built in part | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
