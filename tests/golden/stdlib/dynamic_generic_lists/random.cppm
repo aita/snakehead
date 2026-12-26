@@ -124,7 +124,7 @@ struct Random : Object {
 
     template <class T> T choice(list<T> seq);
 
-    SNK_SMALL Any snk_h_own_6_choice_Random(list<Any> seq);
+    SNK_SMALL Any snk_h_own_6_choice_Random(Any seq);
 
     template <class T> void shuffle(list<T> x);
 
@@ -137,7 +137,7 @@ struct Random : Object {
     template <class T> list<T> choices(list<T> population, Iterator<double>* weights = nullptr,
             Iterator<double>* cum_weights = nullptr, Int k = 1);
 
-    list<Any> snk_h_own_7_choices_Random(list<Any> population, Any weights = Any(),
+    list<Any> snk_h_own_7_choices_Random(Any population, Any weights = Any(),
             Any cum_weights = Any(), Int k = 1);
 
     SNK_SMALL double uniform(double a, double b);
@@ -507,8 +507,7 @@ inline const py::dyn::Method snk_dyn_Random_methods_[] = {
         "list[int]"); }},
     {"choice", snk_dyn_Random_params16_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_list(a[0]); if (py::raised()) return Any();
-        return static_cast<Random*>(o)->snk_h_own_6_choice_Random(a0_); }},
+         return static_cast<Random*>(o)->snk_h_own_6_choice_Random(a[0]); }},
     {"shuffle", snk_dyn_Random_params17_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_list(a[0]); if (py::raised()) return Any();
@@ -519,12 +518,12 @@ inline const py::dyn::Method snk_dyn_Random_methods_[] = {
         return py::box(static_cast<Random*>(o)->snk_h_own_6_sample_Random(a[0], a1_)); }},
     {"choices", snk_dyn_Random_params19_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_list(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
         const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(1) : py::dyn::to_int(a[3]));
         if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->snk_h_own_7_choices_Random(a0_, a1_, a2_, a3_)); }},
+        return py::box(static_cast<Random*>(o)->snk_h_own_7_choices_Random(a[0], a1_, a2_, a3_));
+        }},
     {"uniform", snk_dyn_Random_params20_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_float(a[1]);

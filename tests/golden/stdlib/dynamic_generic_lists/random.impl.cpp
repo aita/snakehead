@@ -971,14 +971,18 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
 }
 
 // L357: def choice[T](self, seq: list[T]) -> T:
-Any Random::snk_h_own_6_choice_Random(list<Any> seq)
+Any Random::snk_h_own_6_choice_Random(Any seq)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, seq);
 
     // L357: def choice[T](self, seq: list[T]) -> T:
     //           """Choose a random element from a non-empty sequence."""
     //           return seq[self._index_below(len(seq))]
-    Any choice_1 = choice<Any>(seq);  SNK_CHECK(357);
+
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sequence_list", {seq});
+            SNK_DROP(seq); SNK_CHECK(357);
+    list<Any> tmp_2 = py::dyn::to_list(tmp_1);  SNK_CHECK(357);
+    Any choice_1 = choice<Any>(tmp_2);  SNK_CHECK(357);
     return choice_1;
 }
 
@@ -1009,12 +1013,11 @@ list<Any> Random::snk_h_own_6_sample_Random(Any population, Int k)
 
 // L373: def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
 //         cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
-list<Any> Random::snk_h_own_7_choices_Random(list<Any> population, Any weights, Any cum_weights,
-        Int k)
+list<Any> Random::snk_h_own_7_choices_Random(Any population, Any weights, Any cum_weights, Int k)
 {
     SNK_LIB_FRAME(list<Any>);
-    SNK_ROOTS_IN(py::ctx(), this, population, weights, cum_weights, k, (Iterator<double>*) value_1,
-            (Iterator<double>*) value_2);
+    SNK_ROOTS_IN(py::ctx(), this, population, weights, cum_weights, k, (Any) tmp_1,
+            (list<Any>) tmp_2, (Iterator<double>*) value_1, (Iterator<double>*) value_2);
 
     // L373: def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
     //                      cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
@@ -1023,24 +1026,27 @@ list<Any> Random::snk_h_own_7_choices_Random(list<Any> population, Any weights, 
     //           c = None if cum_weights is None else list(cum_weights)
     //           return [population[j] for j in self._weighted(len(population), w, c, k)]
 
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sequence_list", {population});
+            SNK_KEEP(tmp_1); SNK_CHECK(373);
+    list<Any> tmp_2 = py::dyn::to_list(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(373);
     Iterator<double>* value_1;
     if (weights.is_none()) {
         value_1 = nullptr;  SNK_KEEP(value_1);
     } else {
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {weights});  SNK_CHECK(373);
-        list<double> tmp_2 = py::dyn::to_list_float(tmp_1);  SNK_CHECK(373);
-        value_1 = py::iter_list(tmp_2);  SNK_KEEP(value_1);
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*1", {weights});  SNK_CHECK(373);
+        list<double> tmp_4 = py::dyn::to_list_float(tmp_3);  SNK_CHECK(373);
+        value_1 = py::iter_list(tmp_4);  SNK_KEEP(value_1);
     }
     Iterator<double>* value_2;
     if (cum_weights.is_none()) {
         value_2 = nullptr;  SNK_KEEP(value_2);
     } else {
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*1", {cum_weights});  SNK_CHECK(373);
-        list<double> tmp_4 = py::dyn::to_list_float(tmp_3);  SNK_CHECK(373);
-        value_2 = py::iter_list(tmp_4);  SNK_KEEP(value_2);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*1", {cum_weights});  SNK_CHECK(373);
+        list<double> tmp_6 = py::dyn::to_list_float(tmp_5);  SNK_CHECK(373);
+        value_2 = py::iter_list(tmp_6);  SNK_KEEP(value_2);
     }
-            SNK_DROP(cum_weights, weights);
-    list<Any> choices_1 = choices<Any>(population, value_1, value_2, k);  SNK_CHECK(373);
+            SNK_DROP(cum_weights, population, tmp_1, weights);
+    list<Any> choices_1 = choices<Any>(tmp_2, value_1, value_2, k);  SNK_CHECK(373);
     return choices_1;
 }
 

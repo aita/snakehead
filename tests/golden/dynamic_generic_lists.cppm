@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_generic_lists {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_generic_lists
 
@@ -37,7 +37,7 @@ struct D : Object {
     SNK_SMALL void init_(Any xs);
 
     // L6: def pick(self):
-    Any pick();
+    std::tuple<bool, bool, Int> pick();
 
     // L7: def mix(self):
     SNK_SMALL Any mix();
@@ -45,8 +45,8 @@ struct D : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any d{};
-inline Any k{};
+inline D* d{};
+inline D* k{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -76,7 +76,8 @@ inline const py::dyn::Method snk_dyn_D_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<D*>(o)->init_(a[0]);
         return Any(); }},
     {"pick", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<D*>(o)->pick(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<D*>(o)->pick()); }},
     {"mix", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<D*>(o)->mix(); }},
 };

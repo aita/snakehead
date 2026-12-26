@@ -8043,6 +8043,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
       (match Hashtbl.find_opt g ("_snk_method_" ^ attr) with Some (GFunc fn) -> Some fn | _ -> None)
     | _ -> Option.bind k.base overloaded in
   match find_method c attr with
+  | Some m when attr = "open" && overloaded c <> None && Stdmods.is_std_module m.mcls.cmod -> overload_call ~self:b ~name:attr fs loc (Option.get (overloaded c)) args kws
   | Some _ when attr = "add_done_callback" && is_pool_future c && !cur_mod <> c.cmod && not (Stdmods.in_std_module ()) ->
     (* (_done1: a callback may return anything, which is dropped) *)
     let home = Hashtbl.fold (fun m py found -> if py = pool_module then m else found) mod_pynames "" in
