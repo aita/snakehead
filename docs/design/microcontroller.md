@@ -1151,8 +1151,8 @@ a typed module instead). Other modules keep today's checks.
   one with a hint the image names the variable (`Def_defaults`, kind 9). Where there is no such variable (a
   `def` in a loop, a lambda), a call of a function value that leaves the parameter out is a `TypeError`.
   (This is image version 27.)
-- A set of strs iterates in the order CPython gives it under `PYTHONHASHSEED=0` (its str hashes
-  are random per run otherwise, so its order is not fixed either). Sets of None, bools, ints,
+- A set of strs iterates in the order CPython gives it under the same seed (`SNAKEHEAD_HASH_SEED`, `PYTHONHASHSEED`; a board's is 0): its str hashes
+  are random per run otherwise, as CPython's. Sets of None, bools, ints,
   floats and tuples iterate, print and `pop()` in CPython's order: the VM keeps CPython's table (`Objects/setobject.c`'s probing,
   resizing and merging, and CPython's hashes; a display of three or more constants merged as
   CPython's frozenset constant is).
@@ -1602,7 +1602,7 @@ required read and write, and which its repr and == follow, as a dict's.
 
 A frozenset is a set of dynamic code of another class: the same table, its operations' results
 a frozenset where the left operand is one, and hashable (CPython's frozenset_hash over its
-entries). A str hashes as CPython's with PYTHONHASHSEED=0 (the C++ path's hash_str), so a set
+entries). A str hashes as CPython's (the C++ path's hash_str), so under one seed a set
 of strs walks in CPython's order. `d |= e` of a dict updates it in place, and `x.f op= v` of a
 set, a list or a dict stores the object it read back, as CPython does even where v rebinds
 the field.

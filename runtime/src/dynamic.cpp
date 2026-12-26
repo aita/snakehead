@@ -1295,7 +1295,7 @@ std::int64_t seen(std::int64_t h) { return detail::hash_seen_word(snk_hash_fix(h
 
 // A set of dynamic code: CPython's open-addressed table (Objects/setobject.c), so that it
 // iterates and prints in CPython's order (a str hashes as
-// under PYTHONHASHSEED=0: hash_str).
+// under CPython with the same seed: hash_str).
 struct SetSlot {
     Any key;
     std::int64_t hash;

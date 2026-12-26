@@ -221,6 +221,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises
   TypeError; here it is done, and the test goes on with the resized bytearray. (`b.find()`, `b.insert()`, `b[x]` and
   the others are CPython's.)
+- The random secret of a str's and a bytes' hash is fixed by `SNAKEHEAD_HASH_SEED`, not by CPython's `PYTHONHASHSEED`, whose values it takes and
+  gives the same hashes for. It is read at the first hash of a str or a bytes: a bad value does not stop a program that makes none. A build for a microcontroller or
+  WebAssembly has the seed 0 and reads no variable ([usage.md](usage.md)).
 - CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
   object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
 - On the VM, an iterator built-in that takes from another (`map(f, map(g, xs))`) is over where the inner one's function

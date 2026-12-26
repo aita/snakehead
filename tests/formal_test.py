@@ -282,14 +282,14 @@ def interp(exe: Path, f: Path, *options: str) -> subprocess.CompletedProcess:
     `snakehead-formal build`, writes what crosses the host boundary, and the interpreter takes the host's
     part from it (its run then carries the compiled program's output and exit status)."""
     r = subprocess.run([str(exe), "interp", str(f), *options], capture_output=True, text=True, timeout=120,
-                       env={**os.environ, **program_env(f)}, encoding="utf-8", errors="replace")
+                       env={**os.environ, "SNAKEHEAD_HASH_SEED": "0", **program_env(f)}, encoding="utf-8", errors="replace")
     if r.returncode == 2 and not options and any(f.parent.glob("*.snkstub")):
         return replayed(exe, f) or r
     return r
 
 
 def replayed(exe: Path, f: Path) -> subprocess.CompletedProcess | None:
-    env = {**os.environ, **program_env(f)}
+    env = {**os.environ, "SNAKEHEAD_HASH_SEED": "0", **program_env(f)}
     with tempfile.TemporaryDirectory() as out:
         b = subprocess.run([str(exe), "build", str(f), "--modules", "-o", out],
                            capture_output=True, text=True, timeout=600, cwd=f.parent)
@@ -331,7 +331,7 @@ def stops_as_expected(r: subprocess.CompletedProcess, f: Path, snakehead: Path) 
             return False
         exe = b.stdout.strip().splitlines()[-1]
         c = subprocess.run([exe], capture_output=True, text=True, timeout=120, cwd=f.parent,
-                           env={**os.environ, **program_env(f)}, encoding="utf-8", errors="replace")
+                           env={**os.environ, "SNAKEHEAD_HASH_SEED": "0", **program_env(f)}, encoding="utf-8", errors="replace")
     return (c.stdout.replace("\r\n", "\n"), c.returncode) == (r.stdout, r.returncode)
 
 

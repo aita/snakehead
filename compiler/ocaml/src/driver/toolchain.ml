@@ -410,6 +410,10 @@ let two_phase t ~interface ~modules = interface && modules && (match t.kind with
    interface unit, whose BMI goes to [bmi]. [modules]: false in the header form (snakehead build
    --no-modules), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
    can include the generated headers instead of importing the modules. *)
+(* --hash-seed, build(hash_seed=N): the seed of the hashes of strs and bytes, which a program else draws or reads from the
+   environment (docs/design/core-tables.md) *)
+let hash_seed : int option ref = ref None
+
 (* --int (Syntax.Int_mode): every unit, the runtime's included, with SNAKEHEAD_INT_BITS *)
 let int_mode_defines d =
   (if !Syntax.Int_mode.bigint then [] else [ d ^ "SNAKEHEAD_INT_BITS=" ^ string_of_int !Syntax.Int_mode.bits ])
@@ -418,6 +422,7 @@ let int_mode_defines d =
   @ (if !Syntax.Threads.on && Syntax.Threads.unlocked () then [ d ^ "SNAKEHEAD_THREADS_RACY" ] else [])
   @ (if !Syntax.Threads.on && !Syntax.Threads.alone then [ d ^ "SNAKEHEAD_THREADS_ALONE" ] else [])
   @ (if !Syntax.Threads.on && !Syntax.Threads.host_keeps then [ d ^ "SNAKEHEAD_HOST_KEEPS" ] else [])
+  @ (match !hash_seed with Some n -> [ Printf.sprintf "%sSNAKEHEAD_HASH_SEED=%du" d n ] | None -> [])
 
 let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?bmi_dirs ?(interface = false) ?(modules = true)
     ?(generated = false) ?(engine = false) ?(cflags = []) ?pch src obj =
@@ -536,6 +541,7 @@ let c_program_step ?(trace = false) t ~cflags ~libs ~deps src exe =
 let flags_key t =
   let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
   String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "checks=" ^ string_of_bool t.checks; "int=" ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
+                       "hash_seed=" ^ (match !hash_seed with Some n -> string_of_int n | None -> "none");
                        "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.alone then "alone" else if !Syntax.Threads.racy then "racy" else "atomic") ^ (if !Syntax.Threads.on && !Syntax.Threads.host_keeps then ",host_keeps" else ""); profile_name t.profile;
                        "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ extra_clang_flags ())
 
@@ -738,9 +744,9 @@ let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefine
     let trim =
       if t.debug || t.profile <> Release || not (Lazy.force elf) then []
       else (if t.lld <> None && wants_lld t then [ "-Wl,--gc-sections"; "-Wl,-z,nostart-stop-gc" ] else []) @ [ "-Wl,-s" ] in
-    (* the fault report's DbgHelp calls on Windows: MSVC's headers carry
-       #pragma comment(lib, "dbghelp.lib"), which MinGW's GCC does not read *)
-    let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp" ] | _ -> [] in
+    (* the fault report's DbgHelp calls and the hashes' random secret on Windows: the runtime's sources carry
+       #pragma comment(lib, "dbghelp.lib") and bcrypt's, which MinGW's GCC does not read *)
+    let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp"; "-lbcrypt" ] | _ -> [] in
     (c, None, true, extra_clang_flags () @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ trim @ pulls @ extra_link_flags () @ objs @ libraries @ shared @ platform_libs @ [ "-o"; exe ])
   | Emscripten e ->
     (* release: from -O2 emcc's link optimises the WebAssembly too (Binaryen's wasm-opt), and

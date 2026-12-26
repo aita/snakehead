@@ -388,16 +388,16 @@ let cpython_diffs (p : program) =
     | _ -> false in
   let set_text (x : expr) (shown : expr list) =
     if List.exists (fun (y : expr) -> str_set y.ty) shown then
-      may ~once:"str-set-order" x.loc ~hint:"print sorted(s); CPython's order of a set of strs changes from run to run too (PYTHONHASHSEED)"
-        "a set of strs prints in the order CPython gives it under PYTHONHASHSEED=0" in
+      may ~once:"str-set-order" x.loc ~hint:"print sorted(s); one order needs a seed: PYTHONHASHSEED=0 for CPython and SNAKEHEAD_HASH_SEED=0 for the program"
+        "a set of strs prints in an order that changes from run to run, as CPython's does" in
   let exprs (x : expr) =
     match x.e with
     | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, args, _) -> set_text x args
     | Format ps -> set_text x (List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps)
     | Call (Builtin { bk = Hash t; _ }, _, _) when has_str t ->
       (* 8.1 item 11: once per build *)
-      may ~once:"str-hash" x.loc ~hint:"do not keep or print the hash of a str; CPython's changes from run to run too (PYTHONHASHSEED)"
-        "hash() of a str is not CPython's value"
+      may ~once:"str-hash" x.loc ~hint:"do not keep or print the hash of a str; one value needs a seed: PYTHONHASHSEED=0 for CPython and SNAKEHEAD_HASH_SEED=0 for the program"
+        "hash() of a str changes from run to run, as CPython's does"
     | Call (Builtin { bk = Hash TFloat; _ }, [ a ], _) when Builtins.const_float a = None ->
       may x.loc ~hint:"test math.isnan(x) first" "hash() of a nan is made of its bits, where CPython hashes the object (SPEC.md 4.3 row 7)"
     | Call (Builtin { bk = Runtime; info = { bcall = CFunc ("snakehead::math::sin" | "snakehead::math::cos"); _ } }, _, _) ->

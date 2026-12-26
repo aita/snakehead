@@ -26,6 +26,7 @@
 #include "snakehead/re.hpp"
 #include "snakehead/core/message.hpp"
 #include "snakehead/core/bytes.hpp"
+#include "snakehead/core/hash.hpp"
 #include "snakehead/core/number.hpp"
 #include "snakehead/core/text.hpp"
 #include "snakehead/core/unicode.hpp"
@@ -806,12 +807,8 @@ str chr_unchecked(std::int64_t code)
 
 std::uint64_t hash_key(const str& s)
 {
-    std::uint64_t h = 0xcbf29ce484222325ULL;   // FNV-1a
-    for (const char b : s.view()) {
-        h ^= static_cast<unsigned char>(b);
-        h *= 0x100000001b3ULL;
-    }
-    return detail::key_mix(detail::key_bits(static_cast<std::int64_t>(h)));
+    const std::string_view t = s.view();
+    return snk_hash_key_bytes(t.data(), t.size());
 }
 
 // -- ASCII helpers, padding, rfind, chars ---------------------------------------------------

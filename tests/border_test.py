@@ -30,7 +30,7 @@ WALKED = ("walked False False", "walked a list cannot go from a loaded module to
 
 
 def run(cmd: list[str], **env: str) -> str:
-    r = subprocess.run(cmd, cwd=HERE, env={**os.environ, **env}, capture_output=True, text=True, encoding="utf-8", timeout=600)
+    r = subprocess.run(cmd, cwd=HERE, env={**os.environ, "SNAKEHEAD_HASH_SEED": "0", **env}, capture_output=True, text=True, encoding="utf-8", timeout=600)
     if r.returncode != 0:
         sys.exit(f"FAIL {' '.join(cmd)}: exit status {r.returncode}\n{r.stdout[-3000:]}{r.stderr[-3000:]}")
     return r.stdout

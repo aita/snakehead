@@ -24,6 +24,13 @@ type t = {
 let flag ?(cpp = false) ?key scope name = { name; values = Flag; scope; cpp; key }
 let valued ?(cpp = false) ?key scope name values = { name; values; scope; cpp; key }
 
+(* What --hash-seed takes: a seed as the runtime's SNAKEHEAD_HASH_SEED, in digits alone *)
+let hash_seed_of_text s =
+  if s <> "" && String.length s <= 10 && String.for_all (fun c -> c >= '0' && c <= '9') s then
+    let n = int_of_string ("0u" ^ s) in
+    if n <= 0xFFFF_FFFF then Some n else None
+  else None
+
 let table =
   [ valued Of_module "dynamic" (Flag_or "the names of modules") ~key:"dynamic=True"; flag Of_module "pedantic" ~key:"pedantic=True"; flag Of_module "no-pedantic" ]
   @ List.concat_map (fun (k : Diag.kind) ->
@@ -40,6 +47,7 @@ let table =
     flag Build "no-modules" ~cpp:true;
     flag Build "no-eager-free" ~cpp:true;
     flag Build "assert-ranges" ~cpp:true;
+    valued Build "hash-seed" (Text "a number, 0 to 4294967295") ~cpp:true ~key:"hash_seed=...";
     flag Build "host-threads" ~key:"host_threads=True";
     flag Build "host-shares" ~key:"host_shares=True";
     flag Profile "release" ~cpp:true ~key:"release=True";
@@ -171,7 +179,9 @@ let of_words (words : (Ast.loc * string) list) : word list =
         (match o.values, value with
          | _, Some v when String.contains v '#' -> error loc "a note cannot follow the options on their line: write it in a comment of its own"
          | (Flag | Flag_or _), Some _ -> error loc "%s takes no value here" name
-         | (One _ | Several _ | Text _), None -> error loc "%s takes a value: %s" name (either (List.map (fun v -> name ^ "=" ^ v) known))
+         | Text what, None -> error loc "%s takes a value: %s=N, %s" name name what
+         | (One _ | Several _), None -> error loc "%s takes a value: %s" name (either (List.map (fun v -> name ^ "=" ^ v) known))
+         | Text what, Some v when name = "hash-seed" && hash_seed_of_text v = None -> error loc "%s takes %s, not %s" name what v
          | (One _ | Several _), Some v ->
            List.iter (fun v -> if not (List.mem v known) then error loc "%s takes %s, not %s" name (either known) v) (String.split_on_char ',' v)
          | _ -> ());

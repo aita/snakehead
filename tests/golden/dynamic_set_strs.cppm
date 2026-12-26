@@ -5,7 +5,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A set of strs in dynamic code: their hashes are those of PYTHONHASHSEED=0.
+// A set of strs in dynamic code: their hashes are CPython's under the same seed, which the tests
+//         set.
 module;
 
 #include <utility>

@@ -232,6 +232,7 @@ python tests/corpus_test.py --assert-ranges         # the same with every range 
                                                     # (snakehead build --assert-ranges): the range rules' soundness test; --assert-wrapping:
                                                     # so with ints that wrap (--no-bigint), and no output is compared
 python tests/corpus_test.py --no-opt                # the same without the rewrites of the HIR (docs/design/hir-opt.md)
+python tests/corpus_test.py --hash-seed N           # both sides with another seed of the hashes of strs than 0
 python tests/corpus_test.py --shard K/N             # one of N parts of the list, for several machines or several processes at once
                                                     # (expect_test and infer_roundtrip_test take it too: tests/shard.py)
 python tests/corpus_test.py --poison-freed          # the same with every freed cell filled with a pattern (eager
@@ -297,6 +298,7 @@ python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("sn
 python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
 python tests/build_kinds_test.py [--kind bundle] [--kind wasm] [--vm-cases] [--pack]  # snakehead build --kind: the same programs in each form against CPython; what a form refuses; then some of the VM's cases, pack_test
 python tests/pack_test.py                           # snakehead build --pack: an .AppImage of each kind, moved and run; what is in it; an .app's files (no Mac runs it); the errors
+python tests/hash_seed_test.py [--cc gcc] [--no-vm]  # the secret of the hashes: SNAKEHEAD_HASH_SEED against PYTHONHASHSEED, a bad value, children, threads, --hash-seed
 python tests/log_env_test.py [--cc gcc] [--no-vm]    # snakehead.log under SNAKEHEAD_LOG, NO_COLOR and a terminal: a built program and the VM against CPython
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/native_test.py [--fetch]                # the C libraries of zlib and sqlite3: each --libs mode, none there, a wrong archive, the notices, the VM

@@ -117,6 +117,9 @@ options:
                      Python imports them). Also build(dynamic=True) or build(dynamic=["NAME", ...])
   --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
                      machine integer when the program runs (a fault where one does not hold)
+  --hash-seed N      build, run: the seed of the hashes of strs and bytes (0 to 4294967295) is a constant of
+                     the program, whose sets then keep one order; without it each run draws its own, or
+                     takes SNAKEHEAD_HASH_SEED from the environment. Also build(hash_seed=N) in snakehead.build
   --no-eager-free    cpp, build, run: leave every big integer to the collector, none given back
                      at once (docs/design/integers.md section 7)
   --modules          cpp, build, run: each module as a C++20 module (m.cppm, m.impl.cpp) instead
@@ -305,6 +308,10 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "dynamic" -> o.dynamic <- dynamic_option ("--" ^ Syntax.Options.shown option.name value)
   | "threads" -> if text = "always" then Syntax.Threads.always := true else Syntax.Threads.racy := text = "racy"   (* (always: a test's) *)
   | "assert-ranges" -> Syntax.Int_mode.assert_ranges := true
+  | "hash-seed" ->
+    (match Syntax.Options.hash_seed_of_text text with
+     | Some _ as n -> Driver.Toolchain.hash_seed := n
+     | None -> prerr_endline ("--hash-seed takes a number, 0 to 4294967295, not " ^ text); exit 2)
   | "no-eager-free" -> Syntax.Int_mode.eager_free := false
   | "libs" -> o.libs <- value
   | "release" -> o.release <- Some true
@@ -666,6 +673,7 @@ let () =
     Syntax.Diag.project.modes <- project.warnings;
     if program = None then begin
       if project.host_threads then Semantic.Relations.host_threads := true;
+      if !Driver.Toolchain.hash_seed = None then Driver.Toolchain.hash_seed := project.hash_seed;
       match o.int_size, project.int_size with
       | Some s, _ | None, Some s -> Syntax.Int_mode.set s
       | None, None -> Syntax.Int_mode.set Syntax.Int_mode.Big

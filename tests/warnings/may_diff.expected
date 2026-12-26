@@ -6,8 +6,8 @@ tests/warnings/may_diff.py:15:1: warning: may differ from CPython: pong is on a 
   hint: keep the depth well below CPython's limit (1000), or make it a loop
 tests/warnings/may_diff.py:19:1: warning: may differ from CPython: generator guarded yields inside try/finally or with: dropped unfinished, it is closed later than CPython closes it (when the collector reclaims it, or at the program's end) [cpython-may-diff]
   hint: close it (g.close()) or run it to its end where it is dropped; a for loop left early closes it
-tests/warnings/may_diff.py:36:11: warning: may differ from CPython: hash() of a str is not CPython's value (and 3 more sites) [cpython-may-diff]
-  hint: do not keep or print the hash of a str; CPython's changes from run to run too (PYTHONHASHSEED)
+tests/warnings/may_diff.py:36:11: warning: may differ from CPython: hash() of a str changes from run to run, as CPython's does (and 3 more sites) [cpython-may-diff]
+  hint: do not keep or print the hash of a str; one value needs a seed: PYTHONHASHSEED=0 for CPython and SNAKEHEAD_HASH_SEED=0 for the program
 tests/warnings/may_diff.py:39:11: warning: may differ from CPython: math.sin and math.cos come from the platform's libm, which can be an ulp off CPython's results (and 2 more sites) [cpython-may-diff]
   hint: compare the results with math.isclose(), not ==
 tests/warnings/may_diff.py:40:43: warning: may differ from CPython: a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5) [cpython-may-diff]

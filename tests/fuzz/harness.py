@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 SNAKEHEAD = Path(os.environ.get("SNAKEHEAD_FUZZ_ROOT", ROOT)) / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 MEMORY = 3 << 30
 OUTPUT = 4 << 20
-ENV = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0", PYTHONDONTWRITEBYTECODE="1", PYTHONWARNINGS="ignore")
+ENV = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0", SNAKEHEAD_HASH_SEED="0", PYTHONDONTWRITEBYTECODE="1", PYTHONWARNINGS="ignore")
 # what CPython itself ran out of, or what SPEC.md 8.1 lets differ
 UNFAIR = re.compile(r"MemoryError|RecursionError|not iterable: coroutine")
 # what the runtime refuses by decision, or what is being fixed elsewhere

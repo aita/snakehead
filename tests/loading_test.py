@@ -240,7 +240,7 @@ class Suite:
     def __init__(self, snakehead: Path, shvm: Path, out: Path) -> None:
         self.snakehead, self.shvm, self.out = snakehead, shvm, out
         # (AddressSanitizer's own limit on the memory a process holds: an address space's would not leave it room)
-        self.env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "ASAN_OPTIONS": "hard_rss_limit_mb=1500"}
+        self.env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "SNAKEHEAD_HASH_SEED": "0", "ASAN_OPTIONS": "hard_rss_limit_mb=1500"}
         self.failures = 0
         self.compiled: list[str] | None = None   # (the options of `snakehead build`, where the programs are compiled to C++)
         self.stress = False

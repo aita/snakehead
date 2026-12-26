@@ -1,2 +1,2 @@
-tests/warnings/str_set.py:6:5: warning: may differ from CPython: a set of strs prints in the order CPython gives it under PYTHONHASHSEED=0 (and 1 more site) [cpython-may-diff]
-  hint: print sorted(s); CPython's order of a set of strs changes from run to run too (PYTHONHASHSEED)
+tests/warnings/str_set.py:6:5: warning: may differ from CPython: a set of strs prints in an order that changes from run to run, as CPython's does (and 1 more site) [cpython-may-diff]
+  hint: print sorted(s); one order needs a seed: PYTHONHASHSEED=0 for CPython and SNAKEHEAD_HASH_SEED=0 for the program

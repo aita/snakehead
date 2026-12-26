@@ -39,7 +39,7 @@ be compiled.
 |---|---|---|
 | **Of a module** | `dynamic`, `pedantic`, each tag's `...-warnings=` | in any module, for that module |
 | **Of the program, changing what it does** | `no-bigint`, `int=`, `threads=racy` | in the main file; in an imported module a **demand**: an error where the program is compiled otherwise |
-| **Of the program, changing only how it is built** | `gc=`, `kind=`, `libs=`, `static-cxx`, `modules`, `no-eager-free`, `assert-ranges`, `host-threads`, `host-shares` | in the main file; passed over in an imported module, which may be a program itself when it is run alone |
+| **Of the program, changing only how it is built** | `gc=`, `kind=`, `libs=`, `static-cxx`, `modules`, `no-eager-free`, `assert-ranges`, `hash-seed=`, `host-threads`, `host-shares` | in the main file; passed over in an imported module, which may be a program itself when it is run alone |
 | **Never: the profile** | `release`, `dev`, `size=`, `debug-checks`, `no-debug` | an error that says to give it on the command line or in the project file |
 | **Never: the machine** | paths and tools (`cc`, `runtime`, `project`, `shvm`, `-o`, `cpu`), what a command prints (`effects`, `ranges`, `show-inferred`) | an error that says to give it on the command line or in the project file |
 

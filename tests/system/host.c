@@ -37,7 +37,12 @@ size_t snk_float_repr(char* out, double v);
 size_t snk_float_text(char* out, double v, form f);
 parsed snk_text_parse_float(const char* t, size_t n);
 double snk_float_round(double v, int64_t places);
+typedef struct {
+    uint64_t dict[4], sip[2];
+} secret;
+secret snk_hash_secret_of_seed(uint32_t seed);
 int64_t snk_hash_text(const char* t, size_t n);
+uint64_t snk_hash_key_bytes(const char* s, size_t n);
 int64_t snk_int_pow(int64_t a, int64_t n);
 int64_t snk_int_mul(int64_t a, int64_t b);
 result snk_int_floordiv(int64_t a, int64_t b);
@@ -58,6 +63,22 @@ big* snk_rt_big_new(size_t digits)
 }
 void snk_rt_big_release(big* b) { free(b); }
 bool snk_rt_big_owned(const big* b) { return b != NULL; }
+
+// The secret of the hashes, asked for once: the seed 0's. (WebAssembly's core has that one by itself.)
+static int secrets;
+#ifdef __wasm__
+static const int secrets_wanted = 0;
+#else
+static const int secrets_wanted = 1;
+bool snk_hash_has_secret(void);
+void snk_hash_set_secret(secret s);
+void snk_rt_hash_secret(void)
+{
+    if (!snk_hash_has_secret())
+        snk_hash_set_secret(snk_hash_secret_of_seed(0));
+    ++secrets;
+}
+#endif
 
 // The outputs' system: what was written, and an answer to each call: how many bytes it takes (less than 0: all)
 // before the error, and whether the rest is kept.
@@ -200,7 +221,8 @@ int main(void)
     const size_t nr = snk_float_repr(floats[0], -0.1), nf = snk_float_text(floats[1], 0.1, fixed);
     if (nr != 4 || memcmp(floats[0], "-0.1", nr) != 0 || nf != 32 || memcmp(floats[1], "0.100000000000000005551115123126", nf) != 0
         || snk_text_parse_float("9007199254740993.00000000000000000001", 37).value != 9007199254740994.0
-        || snk_float_round(2.675, 2) != 2.67 || snk_hash_text("abc", 3) != -4594863902769663758)
+        || snk_float_round(2.675, 2) != 2.67 || snk_hash_text("abc", 3) != -4594863902769663758
+        || snk_hash_key_bytes("abc", 3) == snk_hash_key_bytes("abd", 3) || secrets != secrets_wanted)
         return 1;
     char upper[32];
     const piece p = snk_text_map_case(upper, sizeof upper, "stra\xC3\x9F" "e", 7, 0, 0, false);

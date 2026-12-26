@@ -116,8 +116,8 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
     above): each must give CPython's stdout and exit status on the VM,
     as it does on the C++ path (a construct the VM does not have must be refused when compiling,
     not run wrong)."""
-    # (PYTHONHASHSEED=0: CPython's str hash with the key the VM's hash() uses, as corpus_test's)
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0")
+    # (one seed of the hashes of strs on both sides, as corpus_test's)
+    env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0", SNAKEHEAD_HASH_SEED="0")
     compiled = same = total = 0
     failures = 0
     for name, py_file, build, args in PROGRAMS:

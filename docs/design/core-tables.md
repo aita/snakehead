@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (checked 2026-12-25). Nothing of it is built; the division is reviewed and worth building. The random
-secret of a str's and a bytes' hash is decided, for 0.4; what else is settled is under "Decided".
+**Status: the hashes and their secret are built** (2026-12-26, for 0.4: steps 1 and 2 of "Order of the work"). The tables themselves are
+proposed: nothing of them is built; the division is reviewed and worth building. What else is settled is under "Decided".
 
 How the tables under
 `dict`, `set` and `frozenset` move into the runtime's core ([c-core.md](c-core.md)), and what stays above it.
@@ -197,26 +197,29 @@ T7 of SPEC.md 5.3 is the rule.
 
 ## The hashes, and their secret
 
-**Decided, for 0.4:** the hash of a str and of a bytes takes a random secret, drawn once for a process. 0.3 has the fixed seed (SPEC.md 8.1, item 11). Without it, whoever sends a program its keys can choose thousands with one hash and make each lookup as slow as a
+**Decided and built, for 0.4:** the hash of a str and of a bytes takes a random secret, drawn once for a process. 0.3 has the fixed seed (SPEC.md 8.1, item 11). Without it, whoever sends a program its keys can choose thousands with one hash and make each lookup as slow as a
 list's. `hash(s)` as a program sees it is seeded too, as CPython's is.
 
 **Two hashes, two parts of the secret:**
 
 | | Function | Secret | Who sees it |
 |---|---|---|---|
-| `hash()`, sets, dynamic code's dicts, keys that run code | SipHash-1-3 of the code points, as today | 16 bytes, in place of zeros | the program: values, and the order a set prints in |
+| `hash()`, sets, dynamic code's dicts, keys that run code | SipHash-1-3 of the code points | 16 bytes, in place of zeros | the program: values, and the order a set prints in |
 | a plain dict's str and bytes keys | a folded multiplication (below) in place of FNV-1a | 32 bytes of their own | nobody |
 
 - **The hash that a str keeps** changes with it. On a 64-bit target an all-ASCII str keeps its `hash()` in the word of its length (`StrObject::word_`, `str.hpp`)
   once something asked for it. A kept hash is of one secret, so none may be kept before the secret is drawn, and none may outlive it.
 - The parts are independent, so a `hash(s)` that a program prints says nothing about its dicts.
+- **A `dict[bytes, V]` is a plain dict** since then: it had CPython's table for keys that run code, though a bytes runs none.
+- A set of NamedTuples or StrEnum members takes the dicts' hash (`element_hash`, `builtins.hpp`), so with strs in them its order changes from run to run
+  too, as CPython's does. It is not CPython's order under any seed, as before, and such a set cannot be printed.
 - A tuple, a frozenset, a union, a dataclass or an Enum's member that holds a str is seeded through it. `hash("")` and `hash(b"")` stay 0, as in CPython.
 - **Not covered: ints and floats**, as in CPython. Their mixing is public, so ints that collide can still be chosen.
 
 **The folded multiplication**: two words of the key, each xor'ed with a word of the secret, are multiplied to 128 bits, and the two halves xor'ed. A key of up to 16 bytes takes one such step, a longer one another for every 16 bytes,
 whose second word carries the result so far; a last step takes in the length. Every multiplication takes a part of the secret, so nobody who cannot read the process can prepare keys by working the hash out beforehand.
 
-- **It has no proof behind it**, unlike SipHash, which was made for this purpose. In a trial it spread nine families of regular keys (counters, few bits changed, halves exchanged, short keys) like random ones: 103 to 158 equal
+- **It has no proof behind it**, unlike SipHash, which was made for this purpose. As built, nine such families gave 101 to 152 equal tags under 8 secrets. In the first trial it spread nine families of regular keys (counters, few bits changed, halves exchanged, short keys) like random ones: 103 to 158 equal
   tags among 2**20 keys under 20 secrets, where 128 are expected. That shows a good spread, not that it withstands an attack.
 - **The known weakness of its family: a zero product.** Where a word of the key equals its word of the secret, one factor is 0, and so is the product, whatever the other word is: all keys with that word then have one hash, and in a long key
   all that came before is forgotten. Two measures deal with it. *Both factors are xor'ed into the result*, so the other word, or the result so far, still tells keys apart. *And each word of the secret has its top bit set*: a key under
@@ -225,7 +228,7 @@ whose second word carries the result so far; a last step takes in the length. Ev
 - **To change it later** is to change one function of the core, `snk_hash_key_bytes`: bytes and the secret in, 64 bits out. No order, no printed value, no image and no generated C++ depends on it, and the secret's 32 bytes
   are enough for SipHash too. The loss would be the one below.
 
-**Why not SipHash for the dicts too**: short keys. Instructions for one operation, gcc / clang, a dict of 100 str keys of the length given; "today" is today's table and hash, the others are the short index:
+**Why not SipHash for the dicts too**: short keys. Instructions for one operation, gcc / clang, a dict of 100 str keys of the length given; "today" is 0.3's table and hash, the others are the short index, which is not built (the built hash is measured with today's table above):
 
 | | today | SipHash-1-3 | folded multiplication |
 |---|---|---|---|
@@ -240,22 +243,40 @@ whose second word carries the result so far; a last step takes in the length. Ev
 So SipHash takes up to 47% more than today for the shortest keys, and the folded multiplication less than today at every length tried (3 to 64 bytes). In time, today and folded, gcc / clang: a find of 3 bytes 11.5 / 13.3 and
 10.8 / 11.4 ns, of 8 bytes 15.2 / 15.1 and 10.5 / 10.6; not there, 3 bytes 6.5 / 6.8 and 6.5 / 5.8, 8 bytes 9.0 / 9.2 and 6.4 / 6.5. SipHash, timed apart, took 17 to 20 ns for a find of these lengths.
 
-**`hash()` and sets** pay for reading the secret: 3 to 8 instructions a hash with gcc, 3 to 4 with clang. That is a small part of a set's lookup; step 2 below measures the whole.
+**`hash()` and sets** pay for reading the secret. Two things keep that small: the first hash of a process asks for the secret in a function of its own, called last, and so does a text that is not
+ASCII, so that no other hash saves registers for a call. Instructions of `hash()` of a str that has none kept, 0.3's and then (`-O3`):
+
+| | 3 bytes | 8 | 12 | 30 |
+|---|---|---|---|---|
+| gcc 13 | 123 → 131 | 137 → 139 | 163 → 165 | 215 → 217 |
+| clang 18 | 145 → 144 | 136 → 134 | 161 → 158 | 224 → 222 |
+
+**Whole programs**, `--release`, a random secret against the fixed seed before it, in instructions and, for the best of 30 runs, milliseconds:
+
+(The figures follow with the last measurement.)
 
 **Drawing it.** At the first hash of a str or a bytes in the process, not at the start: a program that hashes none pays nothing, and a host that fills a dict before `main` is served too. The core tests whether its first word is there (it is never zero when it is) and
-asks the C++ layer for it if not (an upcall); that test is in the figures above. The layer draws 48 bytes under a lock, stores the first word last, with release, and every reader loads it with acquire. The secret belongs to the runtime, so every module of a program and its host share it, reloaded ones too. The
-source is the system's (`getrandom` without waiting, `getentropy`, `BCryptGenRandom`): 1.1 to 1.7 microseconds here, once. If it has nothing yet, as early in a system's boot, the clock and the addresses of the process give a weaker secret, and the program goes on.
+asks the C++ layer for it if not (an upcall); that test is in the figures above. The layer (`snk_rt_hash_secret`, `builtins.cpp`) draws 48 bytes under a lock, stores the first word last, with release, and every reader loads it with acquire. The secret belongs to the runtime, so every module of a program and its host share it, reloaded ones too. The
+source is the system's (`getrandom` without waiting, `getentropy`, `BCryptGenRandom`): 1.1 to 1.7 microseconds here, once. If it has nothing yet, as early in a system's boot, the clock and the addresses of the process give a weaker secret, and the program goes on. A forked child has its parent's secret, as CPython's has; a child that runs a program of its own draws one, or reads the variable it was given.
 
 **The switch:**
 
 | | |
 |---|---|
-| `SNAKEHEAD_HASH_SEED=random`, or not set | a secret drawn |
-| `SNAKEHEAD_HASH_SEED=N`, 0 to 4294967295 | the secret CPython makes of `PYTHONHASHSEED=N` (its generator's first 16 bytes; the dicts take the next 32; for 0 CPython's are zeros, and the dicts' are constants), so `hash(s)` and the order of sets are CPython's with that seed. A trial gave CPython's values for the seeds 0, 1, 42 and 4294967295, in ASCII, Latin-1 and wider text. Another value stops the program at the first hash with a message |
-| the build option of the same name | the seed is a constant of the program and the variable is not read: for a build whose runs must be the same (a replay, a lockstep simulation) |
-| microcontrollers, WebAssembly | built with the seed 0. A dict keeps today's hash there, which needs no wide multiplication, so nothing changes in speed |
+| `SNAKEHEAD_HASH_SEED=random`, empty, or not set | a secret drawn |
+| `SNAKEHEAD_HASH_SEED=N`, 0 to 4294967295 | the secret CPython makes of `PYTHONHASHSEED=N` (its generator's first 16 bytes; the dicts take the next 32; for 0 CPython's are zeros, and the dicts' are constants), so `hash(s)` and the order of sets are CPython's with that seed. A trial gave CPython's values for the seeds 0, 1, 42 and 4294967295, in ASCII, Latin-1 and wider text. Another value stops the program at the first hash with a message (below) |
+| `--hash-seed N`, `build(hash_seed=N)` in the project file, `# snakehead: hash-seed=N` at the main file's top | the macro of the same name, `SNAKEHEAD_HASH_SEED=N`: the seed is a constant of the program and the variable is not read, for a build whose runs must be the same (a replay, a lockstep simulation). Of a program compiled to C++: the register VM reads the variable |
+| microcontrollers, WebAssembly | built with the seed 0, or the option's. A dict keeps 0.3's hash of a str there (FNV-1a), which needs no wide multiplication, and has it for a bytes too, so nothing gets slower |
 
-**Hashes known before the program runs.** There are none today: neither the compiler nor the VM's image holds the hash of a str, and a literal used as a key of a plain dict is hashed at each use, like any str (what a str keeps once it is asked for is its `hash()`, above). It stays so, and costs nothing at start-up. If one is wanted later (a table laid out
+What the building settled (2026-12-26):
+
+- **The number is read as CPython reads it**, by `strtoul`: `" 7"` and `"+5"` are seeds, `"1 "`, `"-1"` and `"4294967296"` are not. The message is CPython's with this variable's name, `Fatal error: SNAKEHEAD_HASH_SEED must be "random" or an
+  integer in range [0; 4294967295]`, and the process ends with status 1 as CPython's does, under a host too: no later hash could go on. CPython reads its variable as it starts, so there a program that hashes no str is
+  stopped as well.
+- **`PYTHONHASHSEED` is not read**: it is CPython's, and a program that starts a Python may have it for that one.
+- **Under a host the variable is read** too, unlike `SNAKEHEAD_LOG`: the first hash may come before the runtime knows whether it has one. A host that wants a seed whatever the environment says builds with the option.
+
+**Hashes known before the program runs.** There are none today: neither the compiler nor the VM's image holds the hash of a str, and a literal used as a key of a plain dict is hashed at each use, like any str (what a str keeps once it is asked for is its `hash()`, above, and no image and no frozen block of another process holds that). It stays so, and costs nothing at start-up. If one is wanted later (a table laid out
 by the compiler, a kept hash):
 
 - only a build with a fixed seed may compute it at compile time;
@@ -267,9 +288,9 @@ Keeping a literal's hash beside its object was tried. A find of 8 bytes then tak
 `set_constants_shared` and `dynamic_set_strs`. The compiler's own warnings, over the 1,045 programs under `tests`, name the same ones (but the last, which is dynamic code) and two tests of these warnings, which print nothing at run time. Generated C++ holds no hash, so no golden changes.
 
 - The suites set `SNAKEHEAD_HASH_SEED=0` where they set `PYTHONHASHSEED=0`, and so do the stress runs.
-- One existing job of the corpus, `corpus-gcc`, gives both sides another seed, which shows that nothing else depends on it. No job is added.
-- A small test: two processes without the variable print different hashes, two with the same seed the same ones, and threads that hash first at the same moment agree.
-- The texts that name `PYTHONHASHSEED=0` change: two warnings of the compiler with their expected files, SPEC.md 8.1 item 11, builtins.md.
+- One existing job of the corpus, `corpus-gcc`, gives both sides another seed (`--hash-seed`), which shows that nothing else depends on it. No job is added.
+- `tests/hash_seed_test.py`: two processes without the variable print different hashes, a seed gives CPython's, a bad value its message; children, the option, and threads that hash first at the same moment.
+  `tests/cases/hash_secret.py` and `dynamic_hash_secret.py` have what no seed may change.
 
 ## Measured
 
@@ -312,10 +333,9 @@ key in turn, the strs are hashed by today's FNV-1a in both columns, `make and em
 
 ## Order of the work
 
-Each step is a commit with figures in instructions, and leaves everything working. None is begun; the tables' other changes, which it
-waited for, are in.
+Each step is a commit with figures in instructions, and leaves everything working. Steps 1 and 2 are built, in one commit.
 
-1. The key's hash into the core, values unchanged.
+1. The key's hash into the core.
 2. The secret: its drawing, the switch, `hash()` and sets seeded, the dicts' new hash; the tests set the seed.
 3. The short index under plain dicts. Judges: random operations against CPython, the collector's stress modes, the threads' tests.
 4. CPython's dict index under the dicts whose keys run code: the calls counted and logged against CPython's, with `__eq__` and `__hash__` that raise and that
@@ -330,6 +350,6 @@ waited for, are in.
 - The limit of 2.86 billion entries in a dict of plain keys, with the fatal error of exhausted memory past it.
 - Dropped slots of a plain dict are not taken again before a refill. (CPython's tables do take them.)
 - A str's and a bytes' hash is seeded for each process from 0.4 on (0.3 has the fixed seed), the hash that a str keeps with it, with a switch for a fixed seed, and fixed on microcontrollers and WebAssembly (above). `hash()` and sets take SipHash-1-3, a plain dict's own
-  hash is the folded multiplication, the secret is drawn at the first hash, and ints and floats stay as they are.
+  hash is the folded multiplication, the secret is drawn at the first hash, and ints and floats stay as they are. Built.
 - The entries stay typed, in the C++ layer. Whether they follow into the core, moved by their size and traced by a function of their type, is decided when the containers written in
   Python are designed.

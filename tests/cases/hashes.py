@@ -1,5 +1,5 @@
 # hash() of numbers, texts, bytes, tuples and frozensets: CPython's values (a str's and a bytes' under
-# PYTHONHASHSEED=0, which the tests set).
+# the same seed, which the tests set).
 
 
 def numbers() -> None:
