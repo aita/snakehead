@@ -1,0 +1,40 @@
+snakehead-interface 1
+module dynamic_coroutines_driven (dynamic_coroutines_driven.py)
+imports _dyn_coroutines _dyn_builtins
+class Wait: heap
+  field what: Any
+  def __init__(what: Any) -> None: noalloc; escapes what
+  def __await__() -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self
+def _dyn_co_fibonacci(n: int) -> Generator[Any, Any, Any]: generator; may raise RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes n
+def fibonacci(n: int) -> Any: may raise RecursionError, KeyboardInterrupt; may allocate; escapes n
+def _dyn_co_ask(name: Any, more: Any, times: Any, kept: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes name, more, times, kept
+def ask(name: Any, _dyn_more: tuple[Any, ...], times: Any, _dyn_kept: dict[str, Any]) -> Any: may raise RecursionError; may allocate; escapes name, _dyn_more, times, _dyn_kept
+class Service: heap
+  field base: Any
+  def __init__(base: Any) -> None: noalloc; escapes base
+  def _dyn_co_Service_price(item: Any) -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self, item
+  def price(item: Any) -> Any: virtual; may raise RecursionError; may allocate; escapes self, item; overridden in dynamic_coroutines_driven.Dearer
+  def _dyn_co_Service_none() -> Generator[Any, Any, Any]: may raise RecursionError; may allocate
+  def none() -> Any: may raise RecursionError; may allocate
+  def _dyn_co_Service_named() -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self
+  def named() -> Any: may raise RecursionError; may allocate; escapes self
+class Dearer(Service): heap
+  def _dyn_co_Dearer_price(item: Any) -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self, item
+  def price(item: Any) -> Any: may raise RecursionError; may allocate; escapes self, item
+def drive(coro: Any, answers: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, StopIteration, KeyboardInterrupt; may allocate; escapes coro, answers
+def _dyn_co_careful() -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, ValueError; may allocate
+def careful() -> Any: may raise RecursionError; may allocate
+def _dyn_co_twice() -> Generator[Any, Any, Any]: generator; may raise RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
+def twice() -> Any: may raise RecursionError; may allocate
+def _dyn_co_no_awaitable() -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate
+def no_awaitable() -> Any: may raise RecursionError; may allocate
+def outer(n: Any) -> Any: may raise RecursionError; may allocate; escapes n
+def Wait___await__(self: Wait) -> Generator[Any, Any, Any]: generator; may raise RecursionError; noalloc; escapes self
+def Service__dyn_co_Service_price(self: Service, item: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes self, item
+def Service__dyn_co_Service_none() -> Generator[Any, Any, Any]: generator; may raise RecursionError; noalloc
+def Service__dyn_co_Service_named($class_object: Service) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes $class_object
+def Dearer__dyn_co_Dearer_price(self: Dearer, item: Any) -> Generator[Any, Any, Any]: generator; may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes self, item
+def _dyn_co_inner_gen(n: Any, k: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes n, k
+def $init() -> None: may raise UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate
+def $start() -> None: may raise UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate
+cpp-interface 381fa932e5df5f3636fdc3380aea8235

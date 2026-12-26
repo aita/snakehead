@@ -44,7 +44,7 @@ let python_name m =
   if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m
 
 (* The other form of module [m] and the names that one has *)
-let of_std m = Option.map (fun ns -> (prefix ^ m, ns)) (List.assoc_opt m names)
+let of_std m = Option.map (fun ns -> (prefix ^ m, List.map Module_stores.setter (Module_stores.of_module m) @ ns)) (List.assoc_opt m names)
 
 (* whether its classes are generic in typed code *)
 let generic m = m = "collections" || m = "re"

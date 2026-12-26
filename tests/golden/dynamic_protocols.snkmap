@@ -7,22 +7,22 @@ file dynamic_protocols.cppm dynamic_protocols.py
 78 38 class Ex(Named):
 96 49 class Lazy(HasArea):
 104 53 class Bag(Sized):
-g 148
-149 53 class Bag(Sized):
-g 163
-164 53 class Bag(Sized):
-g 196
-197 53 class Bag(Sized):
-g 200
-201 53 class Bag(Sized):
-g 226
-227 53 class Bag(Sized):
-g 229
-230 53 class Bag(Sized):
-g 232
-233 53 class Bag(Sized):
-g 253
-254 53 class Bag(Sized):
+g 150
+151 53 class Bag(Sized):
+g 165
+166 53 class Bag(Sized):
+g 198
+199 53 class Bag(Sized):
+g 202
+203 53 class Bag(Sized):
+g 228
+229 53 class Bag(Sized):
+g 231
+232 53 class Bag(Sized):
+g 234
+235 53 class Bag(Sized):
+g 255
+256 53 class Bag(Sized):
 file dynamic_protocols.impl.cpp dynamic_protocols.py
 24 11 def area(self): ...
 f 25 29 11 area
@@ -50,11 +50,14 @@ f 84 107 60 f
 117 65 return x.size + len(x)
 f 111 123 64 g
 126 0 
-139 29 sides = 4
-141 54 size = 7
-144 60 def f(x: HasArea, ys: list[HasArea] = []):
-146 68 for x in (Sq(2), Ex(), 3, None, "a", Lazy()):
-157 69 print(isinstance(x, HasArea), isinstance(x, Named), isinstance(x, (int, Sq)))
-213 70 print(f(Sq(3), [Ex()]), Lazy().area(), HasArea.__name__, g(Bag()), typing.cast(HasArea, Sq(1)).area())
-f 127 222 1 <module>
-226 0 
+140 11 def area(self): ...
+144 18 def name(self, n: int = ...) -> str: ...
+148 25 def __len__(self) -> int: ...
+151 29 sides = 4
+154 54 size = 7
+158 60 def f(x: HasArea, ys: list[HasArea] = []):
+160 68 for x in (Sq(2), Ex(), 3, None, "a", Lazy()):
+171 69 print(isinstance(x, HasArea), isinstance(x, Named), isinstance(x, (int, Sq)))
+233 70 print(f(Sq(3), [Ex()]), Lazy().area(), HasArea.__name__, g(Bag()), typing.cast(HasArea, Sq(1)).area())
+f 127 242 1 <module>
+246 0 

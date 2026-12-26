@@ -623,7 +623,7 @@ let set_unchecked_at (l : expr) (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
 let callee_name = function
   | Func f | Generic (f, _) -> f.name
   | Method m | GenericMethod (m, _) | Super m -> m.mname
-  | Ctor (c, _) -> String.lowercase_ascii c.cname
+  | Ctor (c, _) -> String.lowercase_ascii (Syntax.Nested.in_function c.cname)
   | Builtin _ -> "tmp"
 
 (* A method's C++ name: the dunder methods the runtime calls by fixed names, operators (a C++ operator takes one
@@ -855,7 +855,7 @@ let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
     let store = match Hashtbl.find_opt fx.frames k with
       | Some s -> s
       | None ->
-        let s = fresh_plain fx (String.lowercase_ascii c.cname ^ "_obj") in
+        let s = fresh_plain fx (String.lowercase_ascii (Syntax.Nested.in_function c.cname) ^ "_obj") in
         Hashtbl.replace fx.frames k s;
         fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.Decl ("snakehead::stack<" ^ n ^ ">", s, C.NoInit)) ];
         s in
@@ -1234,6 +1234,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     let f = match t with
       | TDict (TStr, TAny) when l = LRead -> "to_dict_read"
       | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str" | TBytes -> "to_bytes" | TByteArray -> "to_bytearray"
+      | TArray t -> Printf.sprintf "to_array<%s>" (cty t)
       | TGen (TAny, TAny, TAny) -> "to_generator"
       | TList TAny -> "to_list"
       | TTupleOf TAny -> "to_tuple"

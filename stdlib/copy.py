@@ -81,8 +81,11 @@ def copy(x: Any) -> Any:
         return x.copy()
     if isinstance(x, BaseException):
         raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-    if cls.__module__ == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
+    module = cls.__module__
+    if module == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
         return __clone__(x)
+    if module == "_dyn_vars":   # y.__dict__: a dict of its own, no longer y's attributes
+        return x.copy()
 
     copier = getattr(x, "__copy__", None)
     if copier is not None:
@@ -129,6 +132,7 @@ def _deepcopy(x, memo):
         return memo[d]
     if isinstance(x, BaseException):
         raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+    module = cls.__module__
 
     if cls is list:
         y = _deepcopy_list(x, memo)
@@ -140,8 +144,10 @@ def _deepcopy(x, memo):
         y = set([_deepcopy(a, memo) for a in x])
     elif cls is frozenset:
         y = frozenset([_deepcopy(a, memo) for a in x])
-    elif cls.__module__ == "builtins":   # a range, a function ...: itself
+    elif module == "builtins":   # a range, a function ...: itself
         y = __clone__(x)
+    elif module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
+        y = _deepcopy_dict(x, memo)
     else:
         copier = getattr(x, "__deepcopy__", None)
         if copier is not None:

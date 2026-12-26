@@ -1,0 +1,7 @@
+total.<locals>.Sum.add: noraise; may allocate: line 12 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+total: noraise; may allocate: line 16 calls total.<locals>.Sum.add, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 12)
+Shelf.sizes.<locals>.Book.__init__: noraise; noalloc
+Shelf.sizes.<locals>.Book.__repr__: noraise; may allocate: line 27 allocates a str
+Shelf.sizes: may raise IndexError; may allocate: line 29 allocates a list
+$init: may raise IndexError; may allocate: line 33 allocates a list
+$start: may raise IndexError; may allocate: line 33 calls $init, which allocates a list (line 33)

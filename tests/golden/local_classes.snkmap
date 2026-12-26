@@ -1,0 +1,27 @@
+snakehead-sourcemap 1
+file local_classes.cppm local_classes.py
+27 8 class Sum:
+42 22 class Book:
+57 20 class Shelf:
+file local_classes.impl.cpp local_classes.py
+30 11 def add(self, other: "Sum") -> "Sum":
+35 12 return Sum(self.n + other.n)
+39 23 def __init__(self, name: str) -> None:
+41 24 self.name = name
+45 26 def __repr__(self) -> str:
+50 27 return f"<{self.name}>"
+f 46 51 26 __repr__
+54 21 def sizes(self, names: list[str]) -> list[str]:
+58 29 books: list[Book] = [Book(n) for n in names]
+72 30 return [repr(b) for b in books] + [type(books[0]).__name__]
+f 55 80 21 sizes
+83 6 def total(xs: list[int]) -> int:
+93 14 out: Sum = Sum()
+95 15 for x in xs:
+96 16 out = out.add(Sum(x))
+98 17 return out.n
+f 84 99 6 total
+102 33 print(total([1, 2, 3]))
+113 34 print(Shelf().sizes(["a", "bc"]))
+f 103 116 1 <module>
+120 33 print(total([1, 2, 3]))

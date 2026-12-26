@@ -8,6 +8,7 @@
 #include "snakehead/core.hpp"
 #include "snakehead/bigint.hpp"
 #include "snakehead/any.hpp"
+#include "snakehead/array.hpp"
 #include "snakehead/list.hpp"
 #include "snakehead/modules.hpp"
 #include "snakehead/str.hpp"
@@ -623,6 +624,8 @@ bool any_repr_into(std::string& out, const Any& a)
         out += repr(unbox_str(a)).view();
     } else if (a.type() == &BytesObject::descriptor) {
         out += to_text(bytes::of_object(static_cast<BytesObject*>(a.object())));
+    } else if (a.type() == &ArrayObject::descriptor) {
+        out += detail::array_text(static_cast<const ArrayObject*>(a.object()));
     } else if (a.type() == &ByteArrayObject::descriptor) {
         out += to_text(bytearray::of_object(static_cast<ByteArrayObject*>(a.object())));
     } else if (a.type() == &ListObject<Any>::descriptor || a.type() == &FieldList::descriptor) {   // (the VM's own: the hook's)

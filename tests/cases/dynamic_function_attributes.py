@@ -1,30 +1,67 @@
-# SPDX-License-Identifier: MIT
 # snakehead: dynamic
-# A def of the module that is a class's attribute is a method of it; a field and a method of one name
-def other(self):
-    return "other"
+"""Attributes of a module's functions."""
 
 
-class A:
-    def run(self):
-        return "A.run"
+def bench(n):
+    if bench.data is None:
+        bench.data = list(range(n))
+    bench.runs += 1
+    return sum(bench.data), bench.runs
 
 
-class B(A):
-    run = other
+bench.data = None
+bench.runs = 0
+print(bench(3), bench(9))
 
 
-class Fast:
-    def __init__(self, fast):
-        if fast:
-            self.run = self.quick
-        self.fast = fast
-
-    def run(self):
-        return "slow"
-
-    def quick(self):
-        return "quick"
+def fib(n):
+    """With its results kept."""
+    if n in fib.cache:
+        return fib.cache[n]
+    fib.cache[n] = r = n if n < 2 else fib(n - 1) + fib(n - 2)
+    return r
 
 
-print(A().run(), B().run(), Fast(True).run(), Fast(False).run())
+print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
+try:
+    fib(3)
+except AttributeError as e:
+    print(e)
+fib.cache = {}
+print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
+
+
+def count():
+    count.n += 1
+    return count.n
+
+
+try:
+    count()
+except AttributeError as e:
+    print(e)
+
+
+def outer():
+    def start(at):
+        count.n, count.of = at, "outer"
+
+    start(4)
+    return count()
+
+
+count.of = None
+print(outer(), count(), count.of, count.n)
+
+
+def shadowed(count):
+    return count.n
+
+
+class Has:
+    n = "its own"
+
+
+print(shadowed(Has()), [count() for _ in range(3)])
+for count.n in (10, 20):
+    print(count())

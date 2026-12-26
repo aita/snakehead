@@ -34,7 +34,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TAny -> Some c
   (* a Protocol's value is a wrapper of the object here (Protocol_cpp), which dynamic code does not know *)
   | TClass k | TOptional (TClass k) when is_protocol k || is_typeddict k -> None
-  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList TAny | TDict (TStr, TAny) | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TList TAny | TDict (TStr, TAny) | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
   | TTuple ts when List.for_all (fun t -> match t with TList TAny -> true | TList _ -> false | t -> box_text t "" <> None) ts ->
     Some ("snakehead::box(" ^ c ^ ")")
   (* ... with a typed list in it: that one by reference *)
@@ -92,6 +92,7 @@ let rec to_text (t : ty) (v : string) =
   | TStr -> f "to_str"
   | TBytes -> f "to_bytes"
   | TByteArray -> f "to_bytearray"
+  | TArray t -> f (Printf.sprintf "to_array<%s>" (cty t))
   | TList TAny -> f "to_list"
   | TTupleOf TAny -> f "to_tuple"
   | TList TInt -> f "to_list_int"

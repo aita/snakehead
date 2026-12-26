@@ -8,13 +8,17 @@
            name: str                        -->       def go(self, n):
            def go(self, n: int) -> str: ...               pass
 
-   isinstance(x, P) of a @runtime_checkable P asks for a class derived from P, or hasattr() of each of its members. A Protocol that the module uses as a value in
-   another way (P(), which is CPython's TypeError, a list of classes) stays what it is in typed code. *)
+   isinstance(x, P) of a @runtime_checkable P asks for a class derived from P, or hasattr() of each of its members. Where P is a value (for p in [P, Q]:
+   isinstance(x, p)) the runtime does, from what the statement after the class notes there ([noted]). A Protocol that the module uses in
+   another way (P(), which is CPython's TypeError, issubclass(C, P), case P():) stays what it is in typed code. *)
 
 module A = Ast
 
 (* The classes taken so, by their module and name. Lifetime: a load of the module. *)
 let names : (string * string, unit) Hashtbl.t = Hashtbl.create 4
+
+(* The names that the statement after the class calls, and an isinstance() that the runtime answers (Semantic.Names) *)
+let noted = "protocol of dynamic code" and instance = "isinstance of a protocol"
 
 let forget md = List.iter (fun (m, n) -> if m = md then Hashtbl.remove names (m, n)) (List.of_seq (Hashtbl.to_seq_keys names))
 
@@ -55,6 +59,29 @@ let module_ ~md (m : A.module_) : A.module_ =
     let checkable (c : A.classdef) = List.exists (is "runtime_checkable") c.cdecorators in
     let rec plain (e : A.expr) = match e.desc with A.Name _ -> true | A.Attribute (a, _) -> plain a | _ -> false in
     let bad = Hashtbl.create 4 in
+    (* the places where the name is a value like any other, and those inside an isinstance() that asks for it by name *)
+    let value = Hashtbl.create 8 and asked = Hashtbl.create 4 in
+    let is_value (e : A.expr) = if own e <> None then Hashtbl.replace value e.loc () in
+    let values (e : A.expr) =
+      (match e.desc with
+       | A.List xs | A.Tuple xs | A.Set xs -> List.iter is_value xs
+       | A.Dict (ks, vs) -> List.iter is_value (List.filter_map Fun.id ks @ vs)
+       | A.IfExp (_, a, b) -> is_value a; is_value b
+       | A.Call ({ desc = A.Name "isinstance"; _ }, [ _; { desc = A.Name _; _ } as p ], []) -> is_value p
+       | A.Call ({ desc = A.Name "issubclass"; _ }, args, _) ->
+         ignore (List.exists (Ast_walk.exists_expr (fun x -> if own x <> None then Hashtbl.replace asked x.A.loc (); false)) args)
+       | A.Call (f, _, _) when own f <> None -> Diag.error e.loc "%s is a Protocol: it cannot be made" (match f.desc with A.Name n -> n | _ -> "")
+       | A.Call (f, args, kws) when not (is "cast" f) -> List.iter is_value args; List.iter (fun (k : A.keyword) -> is_value k.value) kws
+       | _ -> ());
+      e in
+    let rec value_stmts (s : A.stmt) =
+      (match s.s with
+       | A.Assign (_, v) | A.Return (Some v) -> is_value v
+       | A.FunctionDef f -> List.iter value_stmts f.body
+       | A.ClassDef c -> List.iter value_stmts c.cbody
+       | _ -> ());
+      List.iter (List.iter value_stmts) (Ast_walk.blocks s) in
+    List.iter (fun s -> value_stmts s; ignore (Ctxmgr.map_stmt values s)) m.body;
     let nominal = "<protocol>" in
     let expr (e : A.expr) =
       let mk desc = { e with A.desc } in
@@ -71,6 +98,9 @@ let module_ ~md (m : A.module_) : A.module_ =
           | [] -> mk (A.Constant (A.Bool true))
           | [ n ] -> mk (A.BoolOp (A.Or, [ derived; has n ]))
           | ns -> mk (A.BoolOp (A.Or, [ derived; A.mk (A.BoolOp (A.And, List.map has ns)) { e.loc with col = e.loc.col + 1 } ])))
+      | A.Call ({ desc = A.Name "isinstance"; _ } as f, ([ _; p ] as args), [])
+        when own p <> None || (match p.desc with A.Tuple ps -> List.exists (fun p -> own p <> None) ps | _ -> false) ->
+        mk (A.Call ({ f with desc = A.Name instance }, args, []))
       | A.Attribute (p, "__name__") -> (match own p with Some c -> mk (A.Constant (A.Str c.cname)) | None -> e)
       | A.Call (f, [ t; x ], []) when is "cast" f && Ast_walk.exists_expr (fun e -> own e <> None) t -> x
       | _ -> e in
@@ -81,7 +111,9 @@ let module_ ~md (m : A.module_) : A.module_ =
           | A.ClassDef c -> { s with s = A.ClassDef { c with bases = [] } }
           | _ -> s in
         let s = Ctxmgr.map_stmt expr bare in
-        ignore (Ctxmgr.map_stmt (fun e -> (match own e with Some c -> Hashtbl.replace bad c.cname () | None -> ()); e) s);
+        ignore (Ctxmgr.map_stmt (fun e -> (match own e with
+            | Some c when Hashtbl.mem asked e.loc || not (Hashtbl.mem value e.loc) -> Hashtbl.replace bad c.cname ()
+            | _ -> ()); e) s);
         match s.s, bases with
         | A.ClassDef c, Some (bases, _) -> { s with s = A.ClassDef { c with bases } }
         | _ -> s) m.body in
@@ -117,6 +149,21 @@ let module_ ~md (m : A.module_) : A.module_ =
       let expr (e : A.expr) = match e.desc with
         | A.Name n when String.starts_with ~prefix:nominal n -> { e with desc = A.Name (String.sub n k (String.length n - k)) }
         | _ -> e in
-      { A.body = List.map (fun s -> Ctxmgr.map_stmt expr (protocol s)) body }
+      (* what isinstance() looks for, by the class itself: its own methods and other members, and whether it is @runtime_checkable *)
+      let note (s : A.stmt) (c : A.classdef) =
+        let loc = { s.sloc with line = s.sloc.end_line; col = 100_000 } in   (* (after the class: its name is bound) *)
+        let at desc = A.mk desc loc in
+        let methods, others = List.fold_left (fun (ms, os) (st : A.stmt) -> match st.s with
+            | A.FunctionDef f when f.decorators = [] -> (f.fname :: ms, os)
+            | A.FunctionDef f -> (ms, f.fname :: os)
+            | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) | A.Assign ([ { desc = A.Name n; _ } ], _) -> (ms, n :: os)
+            | _ -> (ms, os)) ([], []) c.cbody in
+        let text ns = at (A.Constant (A.Str (String.concat " " (List.sort_uniq compare ns)))) in
+        { A.sloc = loc; s = A.Expr (at (A.Call (at (A.Name noted), [ at (A.Name c.cname); text methods; text others; at (A.Constant (A.Bool (checkable c))) ], []))) } in
+      { A.body = List.concat_map (fun (s : A.stmt) ->
+            let s' = Ctxmgr.map_stmt expr (protocol s) in
+            match s.s with
+            | A.ClassDef c when Hashtbl.mem protocols c.cname -> [ s'; note s (Hashtbl.find protocols c.cname) ]
+            | _ -> [ s' ]) body }
     end
   end

@@ -356,15 +356,33 @@ let rec scope_names (body : A.stmt list) : string list * string list =
       (fst own @ List.concat_map fst inner, snd own @ List.concat_map snd inner)) body in
   (List.concat_map fst both, List.concat_map snd both)
 
-(* An import inside a compound statement of a function (if, for, while, try, with): rejected,
-   since whether it ran would decide whether its names are bound. *)
-let rec nested_imports (body : A.stmt list) =
-  List.iter (fun (s : A.stmt) ->
-      List.iter (List.iter (fun (st : A.stmt) ->
-          match st.s with
-          | A.Import _ | A.ImportFrom _ ->
-            error st.sloc "an import inside a function must be a statement of the function's body itself (not inside if, for, while, try or with): whether it ran would decide what its names are"
-          | _ -> nested_imports [ st ])) (W.blocks s)) body
+(* The imports inside the compound statements of a function (if, for, while, try, with), where each stands. Whether one ran decides
+   whether its names are bound: they may be read after it in its own block alone, where it ran. *)
+let inside_blocks : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 4   (* (by their module's name) *)
+let nested_imports (body : A.stmt list) : A.stmt list =
+  let places n b =
+    let found = ref [] in
+    List.iter (fun s -> ignore (Syntax.Ctxmgr.map_stmt (fun (e : A.expr) -> if e.desc = A.Name n then found := e.loc :: !found; e) s)) b;
+    List.length !found in
+  let imports = ref [] in
+  let rec block ~top (b : A.stmt list) = match b with
+    | [] -> ()
+    | s :: rest ->
+      (match s.s with
+       | A.Import _ | A.ImportFrom _ -> if not top then imports := (s, rest) :: !imports
+       | _ -> List.iter (block ~top:false) (W.blocks s));
+      block ~top rest in
+  block ~top:true body;
+  if !imports <> [] then begin
+    let rec bound (s : A.stmt) = W.import_names s @ List.concat_map (List.concat_map bound) (W.blocks s) in
+    let all = List.concat_map bound body and assigned, globals = scope_names body in
+    List.iter (fun ((s : A.stmt), rest) ->
+        List.iter (fun n ->
+            if List.length (List.filter (( = ) n) all) > 1 || List.mem n assigned || List.mem n globals || places n body <> places n rest then
+              error s.sloc "an import inside an if, a for, a while, a try or a with of a function binds %s, which may be read only after it in the same block: whether it ran would decide what the name is" n)
+          (W.import_names s)) !imports
+  end;
+  List.rev_map fst !imports
 
 (* The module's `from __future__ import ...` statements (specification 3.2), as CPython 3.14
    takes them: only as the module's first statements after its docstring, and only the
@@ -927,11 +945,13 @@ and load_unit ?(again = false) st (u : unit_) =
             Syntax.Loaded.module_ ~own:own_of_loaded ~standard:Stdmods.has ~absolute:(from_module u) parsed else parsed in
         let parsed = decided_imports st u parsed in
         if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
+        let parsed = if not (Stdmods.in_dir u.path) && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path)
+          then Syntax.Coroutines.module_ parsed else parsed in
         let ast = Syntax.Suspend.module_ parsed in
         let ast = { A.body = strip_future ast.body } in
         let ast = { A.body = heap_imports ast.body } in
-        (* the classes defined inside classes (Syntax.Nested) *)
-        let ast = Syntax.Nested.module_ ast in
+        (* the classes defined inside functions (Syntax.Local_classes), and inside classes (Syntax.Nested) *)
+        let ast = Syntax.Nested.module_ (Syntax.Local_classes.module_ ast) in
         if not (Stdmods.in_dir u.path) && not (Pools.own_package (fun m -> find_file st m)) then begin
           (try Pools.check ~dynamic:true ast.body with Syntax.Diag.Error (l, why) -> Hashtbl.replace pool_errors u.path (l, why));
           Pools.check ~dynamic:false ast.body
@@ -952,6 +972,10 @@ and load_unit ?(again = false) st (u : unit_) =
          far, another thing at each chunk) *)
       if forced || (marked && (Stdmods.in_dir u.path || Enum_twins.is_twin u.pyname || !Dynamic.late_names
                                 || Hashtbl.mem Syntax.Ctxmgr.unannotated !Syntax.Diag.file)) then Anys.everything u.path;
+      (* (names of a standard module that the program gives other values are dynamic code's: Syntax.Module_stores) *)
+      if not (Stdmods.in_dir u.path) && (Syntax.Module_stores.takes_patched ast || Syntax.Module_stores.of_module u.pyname <> []) then
+        if marked then Hashtbl.replace Anys.some u.path ()
+        else error A.no_loc "this module uses a module whose names another one gives other values: mark it as dynamic code (# snakehead: dynamic)";
       let whole = Hashtbl.mem Anys.whole u.path and some = Hashtbl.mem Anys.some u.path in
       let dynamic = whole || some in
       Class_consts.one_meaning ~dynamic:(dynamic || marked) ast;
@@ -962,6 +986,14 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.Module_forms.module_ ~dynamic ast in
       Syntax.Dyn_protocols.forget u.cname;
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
+      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Globals_read.module_ (Syntax.Function_attrs.module_ ast) else ast in
+      let ast = if not dynamic then ast
+        else if Stdmods.in_dir u.path then (if u.pyname = "_dyn_re" then Syntax.Module_stores.settable ~md:"re" ~apart:true ast else ast)
+        else
+          Syntax.Module_stores.with_flags @@ Syntax.Module_stores.calls
+            ~own:(fun m -> find_file st m <> None && not (Stdmods.is_std_module m) && not (Hashtbl.mem st.units m))
+            ~std:(fun m n -> m = "re" && not (Hashtbl.mem st.units "_dyn_re") && List.mem n [ "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ])
+            (Syntax.Module_stores.settable ~md:u.pyname ~apart:false ast) in
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       let ast = if marked then Anys.with_type_imports u.path (if dynamic then Dropped_hints.without u.path ast else ast) else ast in
@@ -1824,6 +1856,7 @@ and no_module_store st u (env : env) ?(form = fun n -> n ^ " = ...") (t : A.expr
 and rewrite_stmts st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt list =
   let ordinary () = [ rewrite_stmt st u env ~fn_env s ] in
   match s.s with
+  | A.Import _ | A.ImportFrom _ when Hashtbl.mem inside_blocks (u.pyname, s.sloc) -> import_markers st u s
   | A.If (t, x, y) when W.main_block s = None -> (
     match module_test st u env t with
     | None -> ordinary ()
@@ -1838,6 +1871,16 @@ and rewrite_stmts st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt list =
         | live -> live)
   | _ -> ordinary ()
 
+(* An import inside a function: where the modules' initialisation runs, and the names that it copies *)
+and import_markers st u (st' : A.stmt) : A.stmt list =
+  let copies = List.map (fun (local, key) ->
+      { st' with A.s = A.Assign ([ A.mk (A.Name local) st'.sloc ], A.mk (A.Name key) st'.sloc) })
+      (Option.value ~default:[] (Hashtbl.find_opt fn_copies (u.pyname, st'.sloc))) in
+  match function_markers st st' ~need:(fun p -> ignore (require st u p st'.sloc))
+          (fun modname level -> from_module u st' modname level) with
+  | [] when copies = [] -> [ { st' with s = A.Pass } ]
+  | ms -> ms @ copies
+
 and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
   let r = rewrite_expr st u env and b = List.concat_map (rewrite_stmts st u env ~fn_env) in
   (match s.s with
@@ -1851,10 +1894,11 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
    | _ -> ());
   let d = match s.s with
     | A.FunctionDef f ->
-      nested_imports f.body;
+      let nested = nested_imports f.body in
+      List.iter (fun (s : A.stmt) -> Hashtbl.replace inside_blocks (u.pyname, s.sloc) ()) nested;
       let assigned, globals = scope_names f.body in
       let locals = List.filter (fun n -> not (List.mem n globals)) (arg_names f.fargs @ assigned) in
-      let imported = List.concat_map (fun (st' : A.stmt) -> function_import st u f.fname st') f.body in
+      let imported = List.concat_map (fun (st' : A.stmt) -> function_import st u f.fname st') (f.body @ nested) in
       List.iter (fun (n, e) ->
           if List.mem n locals then
             error (Option.value e.since ~default:s.sloc) "%s is both imported and assigned in %s: not supported (rename one)" n f.fname)
@@ -1864,14 +1908,7 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
       method_def := false;
       let body = with_receiver kept (fun () -> in_scope s.sloc (fun () -> List.concat_map (fun (st' : A.stmt) ->
           match st'.s with
-          | A.Import _ | A.ImportFrom _ -> (
-            let copies = List.map (fun (local, key) ->
-                { st' with A.s = A.Assign ([ A.mk (A.Name local) st'.sloc ], A.mk (A.Name key) st'.sloc) })
-                (Option.value ~default:[] (Hashtbl.find_opt fn_copies (u.pyname, st'.sloc))) in
-            match function_markers st st' ~need:(fun p -> ignore (require st u p st'.sloc))
-                    (fun modname level -> from_module u st' modname level) with
-            | [] when copies = [] -> [ { st' with s = A.Pass } ]
-            | ms -> ms @ copies)
+          | A.Import _ | A.ImportFrom _ -> import_markers st u st'
           | _ -> rewrite_stmts st u inner ~fn_env:inner st') f.body)) in
       A.FunctionDef { f with fargs = rewrite_args st u env f.fargs; body; decorators = List.map r f.decorators;
                              returns = Option.map (fun a -> in_annotation (fun () -> r a)) f.returns }
@@ -3171,7 +3208,7 @@ let judged_ignores (p : program) =
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
-  Anys.reset (); Dropped_hints.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Check.same_name := None;
+  Anys.reset (); Dropped_hints.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Check.same_name := None;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
   Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false; Const_params.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in

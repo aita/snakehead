@@ -67,11 +67,14 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) total_1, (Any) either_1, (Any) either_2, (Any) either_3);
 
-    // L31: print(total([Square(2), Square(3)]), either(1), either("a"), either(None))
+    py::dyn::run(py::dyn::Op(49), "protocol",
+            {py::box(&HasArea::descriptor), py::box(str("area")), py::box(str("")),
+            py::box(false)});  SNK_CHECK_GC(7);
 
+    // L31: print(total([Square(2), Square(3)]), either(1), either("a"), either(None))
     Any total_1 = dynamic_protocol_classes::total(
             list<Square*>{py::init(py::make<Square>(), 2), py::init(py::make<Square>(), 3)});
-            SNK_KEEP(total_1); SNK_CHECK_GC(31);
+            SNK_KEEP(total_1); SNK_CHECK(31);
     Any either_1 = dynamic_protocol_classes::either(py::box(Int(1)));
             SNK_KEEP(either_1); SNK_CHECK_GC(31);
     Any either_2 = dynamic_protocol_classes::either(py::box(str("a")));
@@ -105,13 +108,12 @@ void snk_h_init()
     }
 }
 
-// L31: print(total([Square(2), Square(3)]), either(1), either("a"), either(None)) m =
-//         Movie(title="Alien", year=1979) print(m["year"], m["title"])
+// L7: def area(self):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_protocol_classes::snk_h_init();  SNK_CHECK(31);
+    dynamic_protocol_classes::snk_h_init();  SNK_CHECK(7);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

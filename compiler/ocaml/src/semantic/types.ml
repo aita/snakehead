@@ -1121,6 +1121,7 @@ let rec unboxable (t : ty) =
     else None in
   match t with
   | TNone | TBool | TInt | TFloat | TStr | TBytes | TByteArray | TAny -> None
+  | TArray _ when Hashtbl.length dynamic_mods > 0 -> None
   | TLiteral (b, _) -> unboxable b
   | TMaybe t -> unboxable t
   | TVar n when Hashtbl.mem protocol_tvars n -> class_problem (Hashtbl.find protocol_tvars n)   (* a Protocol parameter *)
@@ -1494,7 +1495,7 @@ let twin_enum (t : ty) : enum_ option =
 (* An Any of dynamic code where a [target] is expected: read as one, checked when it runs. *)
 let rec dyn_reads_as (t : ty) =
   match t with
-  | TAny | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
+  | TAny | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
   | TOptional t -> dyn_reads_as t
   | TMaybe t -> dyn_reads_as (or_none t)
   | TList e -> dyn_reads_as e && (match held e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
@@ -1527,7 +1528,7 @@ let rec deep_copied (t : ty) =
   has_type_var t   (* not inferred yet *)
   || immutable t
   || match t with
-     | TAny | TByteArray | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
+     | TAny | TByteArray | TArray _ | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
      | TClass _ | TOptional (TClass _) -> unboxable t = None
      | TMaybe t -> deep_copied (or_none t)
      | TList e -> (match held e with TList _ | TDict _ | TOptional _ | TUnion _ -> false | _ -> dyn_reads_as e && deep_copied e)

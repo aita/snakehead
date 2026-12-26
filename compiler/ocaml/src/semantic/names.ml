@@ -56,6 +56,9 @@ let reserved name =
    snk_fn_ and snk_named_ of snakehead/check.hpp's macros, none beginning with these two). *)
 (* What a read of a name that a module does not have calls, in dynamic code (Semantic.Front.absent) *)
 let module_attribute = "module attribute"
+(* ... and to note what isinstance() looks for in a Protocol of dynamic code (Syntax.Dyn_protocols.noted) *)
+let protocol = "protocol of dynamic code"
+let protocol_instance = "isinstance of a protocol"
 
 let hidden_prefix = "snk_h_"
 let escape_prefix = "snk_u_"
@@ -63,7 +66,8 @@ let escape_prefix = "snk_u_"
 (* A spelling of [s] without "__" and without a leading underscore, one to one: an underscore that
    follows a letter or digit stays, any other (a leading one, the second and later of a run) is
    "Zu", a '$' (in the name of a variable the compiler makes beside a function: Dynamic.default_var) is
-   "Zd", a '.' (of a class defined inside another, `A.B`: Syntax.Nested) is "Zp" and a 'Z' is "ZZ" (`__init__` -> `ZuZuinit_Zu`, `x__y` -> `x_Zuy`). Decoding reads "ZZ" as
+   "Zd", a '.' (of a class defined inside another, `A.B`: Syntax.Nested) is "Zp", the "<" and ">" of one
+   defined inside a function (`f.<locals>.C`: Syntax.Local_classes) are "Zl" and "Zg", and a 'Z' is "ZZ" (`__init__` -> `ZuZuinit_Zu`, `x__y` -> `x_Zuy`). Decoding reads "ZZ" as
    Z, "Zu" as an underscore, "Zd" as a '$' and anything else as itself. *)
 let spell s =
   let b = Buffer.create (String.length s + 4) in
@@ -74,6 +78,8 @@ let spell s =
       | '_' -> Buffer.add_string b "Zu"
       | '$' -> Buffer.add_string b "Zd"
       | '.' -> Buffer.add_string b "Zp"
+      | '<' -> Buffer.add_string b "Zl"
+      | '>' -> Buffer.add_string b "Zg"
       | c -> Buffer.add_char b c) s;
   Buffer.contents b
 
