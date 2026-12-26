@@ -2228,59 +2228,53 @@ f 276 288 85 <lambda>
 397 52 print(nothing.done(), nothing.exception(), table)
 412 53 print(ex.submit(six, 1, "b", 2.5, True, (3, 4), None).result(), ex.submit(lambda: len(table)).result())
 445 54 print(list(ex.map(nap, [3, 1, 2])), list(ex.map(lambda a, b: a * b, [2, 3], [4, 5])), deep(ex, 5))
-l 466 475
-l 476 480
-l 509 518
-l 519 523
-539 55 for _ in ex.map(note, ["x", "y"], range(5, 9)):
-l 577 585
-l 586 590
-593 57 print(sorted(table.items()))
-598 58 results = ex.map(item, [0, 1, 2, 0])
-613 59 try:
-620 60 for x in results:
-626 61 print(x)
-632 60 for x in results:
-l 614 633
-637 63 print("IndexError:", e)
-l 634 646
-647 59 try:
-648 64 by = {ex.submit(nap, n): n for n in range(4)}
-672 65 print(sum(f.result() * by[f] for f in cf.as_completed(by)))
-l 685 705
-l 706 710
-l 676 714
-l 715 726
-732 66 pending = set(by)
-736 67 seen: list[int] = []
-738 68 while pending:
-742 69 done, pending = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
-751 70 for f in done:
-759 71 seen.append(f.result())
-766 72 both = cf.wait(by)
-774 73 print(sorted(seen), len(both.done), len(both.not_done), len(both[0]))
-796 74 try:
-800 75 ex.submit(nap, 20).result(timeout=0.001)
-l 797 810
-813 77 print(type(e).__name__)
-l 811 816
-817 74 try:
-l 376 818
-819 49 with ThreadPoolExecutor(max_workers=8) as ex:
-820 78 try:
-824 79 ex.submit(nap, 1)
-l 821 829
-833 81 print(e)
-l 830 842
-843 78 try:
-845 82 print(Pooled(2).run())
-855 83 left = ThreadPoolExecutor(1)
-862 84 for i in range(3):
-870 85 left.submit(note, "left", i).add_done_callback(lambda f: print("left", f.done()))
-f 294 894 48 main
-897 6 import concurrent.futures as cf
-904 10 table: dict[int, str] = {}
-f 898 908 1 <module>
-911 6 import concurrent.futures as cf
-927 48 def main() -> None:
-932 89 main()
+521 55 for _ in ex.map(note, ["x", "y"], range(5, 9)):
+566 57 print(sorted(table.items()))
+571 58 results = ex.map(item, [0, 1, 2, 0])
+586 59 try:
+593 60 for x in results:
+599 61 print(x)
+605 60 for x in results:
+l 587 606
+610 63 print("IndexError:", e)
+l 607 619
+620 59 try:
+621 64 by = {ex.submit(nap, n): n for n in range(4)}
+645 65 print(sum(f.result() * by[f] for f in cf.as_completed(by)))
+l 658 678
+l 679 683
+l 649 687
+l 688 699
+705 66 pending = set(by)
+709 67 seen: list[int] = []
+711 68 while pending:
+715 69 done, pending = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
+724 70 for f in done:
+732 71 seen.append(f.result())
+739 72 both = cf.wait(by)
+747 73 print(sorted(seen), len(both.done), len(both.not_done), len(both[0]))
+769 74 try:
+773 75 ex.submit(nap, 20).result(timeout=0.001)
+l 770 783
+786 77 print(type(e).__name__)
+l 784 789
+790 74 try:
+l 376 791
+792 49 with ThreadPoolExecutor(max_workers=8) as ex:
+793 78 try:
+797 79 ex.submit(nap, 1)
+l 794 802
+806 81 print(e)
+l 803 815
+816 78 try:
+818 82 print(Pooled(2).run())
+828 83 left = ThreadPoolExecutor(1)
+835 84 for i in range(3):
+843 85 left.submit(note, "left", i).add_done_callback(lambda f: print("left", f.done()))
+f 294 867 48 main
+870 6 import concurrent.futures as cf
+877 10 table: dict[int, str] = {}
+f 871 881 1 <module>
+884 6 import concurrent.futures as cf
+900 48 def main() -> None:
+905 89 main()

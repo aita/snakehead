@@ -1,0 +1,105 @@
+snakehead-sourcemap 1
+file generator_made_for_loop.cppm generator_made_for_loop.py
+19 28 class A:
+29 33 class B(A):
+48 6 def gen(n: int) -> Iterator[int]:
+90 59 def local() -> Iterator[int]:
+132 25 return map(lambda x: x + 1, gen(n))
+145 59 def local() -> Iterator[int]:
+file generator_made_for_loop.impl.cpp generator_made_for_loop.py
+26 34 def items(self) -> Iterator[int]:
+33 35 return plain(4)
+f 27 38 34 items
+61 8 for i in range(n):
+70 9 yield i
+c 56 83 6 gen
+101 7 try:
+111 11 print("closed", n)
+119 7 try:
+c 87 129 6 gen
+199 61 yield 1
+209 62 yield 2
+c 193 221 59 local_gen
+239 60 try:
+249 64 print("local closed")
+251 60 try:
+c 225 261 59 local_gen
+317 29 def items(self) -> Iterator[int]:
+322 30 return gen(3)
+f 318 323 29 items
+326 14 def plain(n: int) -> Iterator[int]:
+331 15 return gen(n)
+f 327 332 14 plain
+335 18 def primed(n: int) -> Iterator[int]:
+340 19 g = gen(n)
+343 20 next(g)
+347 21 return g
+f 336 348 18 primed
+350 25 return map(lambda x: x + 1, gen(n))
+358 24 def mapped(n: int) -> Iterator[int]:
+364 25 return map(lambda x: x + 1, gen(n))
+f 359 367 24 mapped
+370 38 def first(xs: Iterator[int]) -> int:
+378 39 for x in xs:
+386 40 return x
+390 39 for x in xs:
+392 41 return -1
+f 371 393 38 first
+395 59 def local() -> Iterator[int]:
+f 396 401 59 local
+406 44 def leave(which: int) -> None:
+424 45 if which == 0:
+427 46 for x in plain(5):
+441 47 break
+l 435 444
+l 445 449
+451 46 for x in plain(5):
+452 48 elif which == 1:
+455 49 for x in primed(5):
+469 50 break
+l 463 472
+l 473 477
+479 49 for x in primed(5):
+480 51 elif which == 2:
+483 52 for x in mapped(5):
+497 53 break
+l 491 500
+l 501 505
+507 52 for x in mapped(5):
+508 54 elif which == 3:
+509 55 a: A = B()
+514 56 for x in a.items():
+526 57 break
+l 520 529
+l 530 534
+536 56 for x in a.items():
+537 58 elif which == 4:
+538 59 def local() -> Iterator[int]:
+542 65 for x in local():
+557 66 break
+l 551 560
+l 561 565
+567 65 for x in local():
+568 67 elif which == 5:
+571 68 for x in (gen(2) if which == 5 else gen(3)):
+580 69 break
+l 574 584
+l 585 589
+591 68 for x in (gen(2) if which == 5 else gen(3)):
+593 70 print("left", which)
+f 407 598 44 leave
+601 3 from functools import cache
+610 73 for i in range(6):
+619 74 leave(i)
+625 76 held = [gen(6), gen(7)]
+631 77 for x in held[0]:
+637 78 break
+640 77 for x in held[0]:
+643 79 print(list(held[0]))
+666 80 d = {"a": gen(8)}
+670 81 for x in d["a"]:
+678 82 break
+681 81 for x in d["a"]:
+683 83 print(list(d["a"]))
+f 602 706 1 <module>
+709 3 from functools import cache

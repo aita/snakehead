@@ -358,41 +358,37 @@ f 24 58 12 anys
 268 31 struct.pack_into("<h", buf, 0, -2)
 294 32 print(buf, struct.unpack_from("<h", buf))
 322 33 for a, b in struct.iter_unpack(FMT, bytes([1, 0, 2, 3, 0, 4])):
-422 34 print(a + b)
-l 413 426
-l 427 431
-434 33 for a, b in struct.iter_unpack(FMT, bytes([1, 0, 2, 3, 0, 4])):
-437 35 print(unpack_from(">Hf", pack(">Hf", 7, 1.5)))
-481 36 (x,) = struct.unpack("?", b"\x02")
-501 37 print(x, struct.unpack("<d", struct.pack("<d", 3))[0] + 1)
-536 38 try:
-540 39 struct.unpack("<I", b"abc")
-l 537 555
-559 41 print("error", e)
-l 556 568
-569 38 try:
-570 42 try:
-574 43 pack("<B", 256)
-l 571 588
-592 45 print("error", e)
-l 589 601
-602 42 try:
-604 46 print(Struct("<q").pack(2**62), anys(b"ab"), anys(bytearray(3)), anys(1))
-f 62 649 20 main
-652 52 def at_top() -> None:
-661 53 print(HEADER.unpack(b"WAD!12345678"), struct.unpack(FMT, b"abc"))
-f 653 718 52 at_top
-721 4 import struct
-736 8 HEADER = struct.Struct("<4sii")
-745 9 FMT = "<" + "HB"
-747 49 main()
-749 57 at_top()
-752 58 PAIR = Struct(FMT)
-762 59 print(PAIR.pack(1, 2), HEADER.unpack(b"WAD!12345678"))
-821 60 for h, b in PAIR.iter_unpack(b"abcdef"):
-919 61 print(h, b)
-l 906 925
-l 926 930
-931 60 for h, b in PAIR.iter_unpack(b"abcdef"):
-f 722 932 1 <module>
-935 4 import struct
+419 34 print(a + b)
+425 33 for a, b in struct.iter_unpack(FMT, bytes([1, 0, 2, 3, 0, 4])):
+428 35 print(unpack_from(">Hf", pack(">Hf", 7, 1.5)))
+472 36 (x,) = struct.unpack("?", b"\x02")
+492 37 print(x, struct.unpack("<d", struct.pack("<d", 3))[0] + 1)
+527 38 try:
+531 39 struct.unpack("<I", b"abc")
+l 528 546
+550 41 print("error", e)
+l 547 559
+560 38 try:
+561 42 try:
+565 43 pack("<B", 256)
+l 562 579
+583 45 print("error", e)
+l 580 592
+593 42 try:
+595 46 print(Struct("<q").pack(2**62), anys(b"ab"), anys(bytearray(3)), anys(1))
+f 62 640 20 main
+643 52 def at_top() -> None:
+652 53 print(HEADER.unpack(b"WAD!12345678"), struct.unpack(FMT, b"abc"))
+f 644 709 52 at_top
+712 4 import struct
+727 8 HEADER = struct.Struct("<4sii")
+736 9 FMT = "<" + "HB"
+738 49 main()
+740 57 at_top()
+743 58 PAIR = Struct(FMT)
+753 59 print(PAIR.pack(1, 2), HEADER.unpack(b"WAD!12345678"))
+812 60 for h, b in PAIR.iter_unpack(b"abcdef"):
+907 61 print(h, b)
+913 60 for h, b in PAIR.iter_unpack(b"abcdef"):
+f 713 914 1 <module>
+917 4 import struct

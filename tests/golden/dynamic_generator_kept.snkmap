@@ -1,0 +1,52 @@
+snakehead-sourcemap 1
+file dynamic_generator_kept.cppm dynamic_generator_kept.py
+20 2 class K:
+53 6 def walk(self):
+g 107
+g 108
+g 109
+110 6 def walk(self):
+file dynamic_generator_kept.impl.cpp dynamic_generator_kept.py
+46 7 for x in [7, 8, 9, 10]:
+58 8 yield x
+c 34 72 6 K_walk
+114 3 def __init__(self):
+119 4 self.kept = None
+f 115 120 3 __init__
+123 6 def walk(self):
+f 124 129 6 walk
+132 10 def keeper(self):
+139 11 g = self.walk()
+143 12 self.kept = g
+146 13 return g
+f 133 147 10 keeper
+150 16 def ident(x):
+152 17 return x
+156 0 
+174 20 k = ident(K())
+193 21 for x in k.keeper():
+215 22 if x == 8:
+221 23 break
+224 21 for x in k.keeper():
+226 24 print(list(k.kept))
+238 25 k = ident(K())
+244 26 print(any(x == 8 for x in k.keeper()), list(k.kept))
+l 247 283
+l 284 295
+309 27 k = ident(K())
+317 28 for x in map(str, k.keeper()):
+348 29 if x == "8":
+354 30 break
+357 28 for x in map(str, k.keeper()):
+359 31 print(list(k.kept))
+371 32 k = ident(K())
+376 33 for i, x in enumerate(k.keeper()):
+413 34 if i == 1:
+415 35 break
+419 33 for i, x in enumerate(k.keeper()):
+421 36 print(list(k.kept))
+433 37 k = ident(K())
+442 38 for x, y in zip(k.keeper(), [1, 2]):
+479 40 print(list(k.kept))
+f 157 522 1 <module>
+525 0 

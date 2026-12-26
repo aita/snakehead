@@ -300,7 +300,6 @@ template <class T> bool merge<T>::snk_h_step(T& out)
                 state = 3;
                 return true;
             }
-            snakehead::close_generator(generator_1);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);

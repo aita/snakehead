@@ -845,24 +845,15 @@ void main()
     snakehead::Iterator<snakehead::Int>* generator_1 = result_1;
     snakehead::shadow::root<4>(snk_roots_, generator_1);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (generator_1->next(v)) {
-                snakehead::shadow::root<2>(snk_roots_, v);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(79);
-                snakehead::print("count", v);
-                snakehead::shadow::root<2>(snk_roots_, v);
-                SNK_CHECK(80);
-            }
-            snakehead::shadow::root<2>(snk_roots_, v);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(generator_1);
-            snakehead::shadow::root<4>(snk_roots_, generator_1);
-            snakehead::shadow::safe_point();
-        }));
+    while (generator_1->next(v)) {
+        snakehead::shadow::root<2>(snk_roots_, v);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(79);
+        snakehead::print("count", v);
+        snakehead::shadow::root<2>(snk_roots_, v);
+        SNK_CHECK(80);
+    }
+    snakehead::shadow::root<2>(snk_roots_, v);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(79);
     ::snk::generator_nested::outer(snakehead::list<snakehead::str>{"x", "y"});

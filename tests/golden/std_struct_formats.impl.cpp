@@ -409,26 +409,17 @@ void main()
     snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* generator_1 = snk_h_part_struct_struct_33_16;
     snakehead::shadow::root<38>(snk_roots_, generator_1);
     snakehead::shadow::unroot<37>(snk_roots_);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (generator_1->next(snk_h_item33_8)) {
-                snakehead::shadow::root<28>(snk_roots_, snk_h_item33_8);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(33);
-                auto snk_held_9 = snk_h_item33_8;
-                snakehead::shadow::root<39>(snk_roots_, snk_held_9);
-                auto& [a, b] = snk_held_9;
-                snakehead::print(a + b);
-                SNK_CHECK(34);
-            }
-            snakehead::shadow::root<28>(snk_roots_, snk_h_item33_8);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(generator_1);
-            snakehead::shadow::root<38>(snk_roots_, generator_1);
-            snakehead::shadow::safe_point();
-        }));
+    while (generator_1->next(snk_h_item33_8)) {
+        snakehead::shadow::root<28>(snk_roots_, snk_h_item33_8);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(33);
+        auto snk_held_9 = snk_h_item33_8;
+        snakehead::shadow::root<39>(snk_roots_, snk_held_9);
+        auto& [a, b] = snk_held_9;
+        snakehead::print(a + b);
+        SNK_CHECK(34);
+    }
+    snakehead::shadow::root<28>(snk_roots_, snk_h_item33_8);
     snakehead::shadow::unroot<38>(snk_roots_);
     snakehead::shadow::unroot<28>(snk_roots_);
     SNK_CHECK(33);
@@ -902,32 +893,23 @@ void snk_h_top()
     snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* generator_1 = snk_h_part_struct_struct_60_12;
     snakehead::shadow::root<19>(snk_roots_, generator_1);
     snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (generator_1->next(snk_h_item60_4)) {
-                snakehead::shadow::root<9>(snk_roots_, snk_h_item60_4);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(60);
-                // L60: for h, b in PAIR.iter_unpack(b"abcdef"):
-                std::pair<snakehead::Int, snakehead::Int> values_1 = snk_h_item60_4;
-                ::snk::std_struct_formats::h = snakehead::stored_global<snakehead::Int>(values_1.first);
-                ::snk::std_struct_formats::b = snakehead::stored_global<snakehead::Int>(values_1.second);
-                ::snk::std_struct_formats::snk_h_set_h = true;
-                ::snk::std_struct_formats::snk_h_set_b = true;
-                // L61: print(h, b)
-                snakehead::Int h_1 = ::snk::std_struct_formats::h;
-                snakehead::Int b_1 = ::snk::std_struct_formats::b;
-                snakehead::print(h_1, b_1);
-                SNK_CHECK(61);
-            }
-            snakehead::shadow::root<9>(snk_roots_, snk_h_item60_4);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(generator_1);
-            snakehead::shadow::root<19>(snk_roots_, generator_1);
-            snakehead::shadow::safe_point();
-        }));
+    while (generator_1->next(snk_h_item60_4)) {
+        snakehead::shadow::root<9>(snk_roots_, snk_h_item60_4);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(60);
+        // L60: for h, b in PAIR.iter_unpack(b"abcdef"):
+        std::pair<snakehead::Int, snakehead::Int> values_1 = snk_h_item60_4;
+        ::snk::std_struct_formats::h = snakehead::stored_global<snakehead::Int>(values_1.first);
+        ::snk::std_struct_formats::b = snakehead::stored_global<snakehead::Int>(values_1.second);
+        ::snk::std_struct_formats::snk_h_set_h = true;
+        ::snk::std_struct_formats::snk_h_set_b = true;
+        // L61: print(h, b)
+        snakehead::Int h_1 = ::snk::std_struct_formats::h;
+        snakehead::Int b_1 = ::snk::std_struct_formats::b;
+        snakehead::print(h_1, b_1);
+        SNK_CHECK(61);
+    }
+    snakehead::shadow::root<9>(snk_roots_, snk_h_item60_4);
     SNK_CHECK(60);
 }
 

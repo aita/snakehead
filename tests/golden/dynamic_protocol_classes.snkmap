@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dynamic_protocol_classes.cppm dynamic_protocol_classes.py
-71 10 class Square:
-87 18 class Movie(TypedDict):
-g 129
-g 130
-131 18 class Movie(TypedDict):
+75 10 class Square:
+91 18 class Movie(TypedDict):
+g 133
+g 134
+135 18 class Movie(TypedDict):
 file dynamic_protocol_classes.impl.cpp dynamic_protocol_classes.py
 20 11 def __init__(self, n):
 22 12 self.n = n

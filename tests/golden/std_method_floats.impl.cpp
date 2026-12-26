@@ -169,22 +169,13 @@ void snk_h_top()
     snakehead::Iterator<snakehead::str>* generator_1 = counter_1->snk_u_ZuZuiter_Zu();
     snakehead::shadow::root<11>(snk_roots_, generator_1);
     snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (generator_1->next(snk_h_elt_21_64)) {
-                snakehead::shadow::root<9>(snk_roots_, snk_h_elt_21_64);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(21);
-                snk_h_comp_21_64.append(snk_h_elt_21_64);
-            }
-            snakehead::shadow::root<9>(snk_roots_, snk_h_elt_21_64);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(generator_1);
-            snakehead::shadow::root<11>(snk_roots_, generator_1);
-            snakehead::shadow::safe_point();
-        }));
+    while (generator_1->next(snk_h_elt_21_64)) {
+        snakehead::shadow::root<9>(snk_roots_, snk_h_elt_21_64);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(21);
+        snk_h_comp_21_64.append(snk_h_elt_21_64);
+    }
+    snakehead::shadow::root<9>(snk_roots_, snk_h_elt_21_64);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(21);

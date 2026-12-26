@@ -462,22 +462,13 @@ void main()
         snakehead::Iterator<snakehead::Int>* generator_1 = snk_h_part_pool5_result_54_19;
         snakehead::shadow::root<13>(snk_roots_, generator_1);
         snakehead::shadow::unroot<12>(snk_roots_);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                while (generator_1->next(snk_h_elt_54_19)) {
-                    snakehead::shadow::root<10>(snk_roots_, snk_h_elt_54_19);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(54);
-                    snk_h_comp_54_19.append(snk_h_elt_54_19);
-                }
-                snakehead::shadow::root<10>(snk_roots_, snk_h_elt_54_19);
-            },
-            snakehead::finally([&] {
-                snakehead::close_generator(generator_1);
-                snakehead::shadow::root<13>(snk_roots_, generator_1);
-                snakehead::shadow::safe_point();
-            }));
+        while (generator_1->next(snk_h_elt_54_19)) {
+            snakehead::shadow::root<10>(snk_roots_, snk_h_elt_54_19);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(54);
+            snk_h_comp_54_19.append(snk_h_elt_54_19);
+        }
+        snakehead::shadow::root<10>(snk_roots_, snk_h_elt_54_19);
         snakehead::shadow::unroot<13>(snk_roots_);
         SNK_CHECK(54);
         snakehead::list<snakehead::Int> snk_h_comp_54_49;
@@ -505,22 +496,13 @@ void main()
         snakehead::Iterator<snakehead::Int>* generator_2 = snk_h_part_pool5_result_54_49;
         snakehead::shadow::root<19>(snk_roots_, generator_2);
         snakehead::shadow::unroot<18>(snk_roots_);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                while (generator_2->next(snk_h_elt_54_49)) {
-                    snakehead::shadow::root<15>(snk_roots_, snk_h_elt_54_49);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(54);
-                    snk_h_comp_54_49.append(snk_h_elt_54_49);
-                }
-                snakehead::shadow::root<15>(snk_roots_, snk_h_elt_54_49);
-            },
-            snakehead::finally([&] {
-                snakehead::close_generator(generator_2);
-                snakehead::shadow::root<19>(snk_roots_, generator_2);
-                snakehead::shadow::safe_point();
-            }));
+        while (generator_2->next(snk_h_elt_54_49)) {
+            snakehead::shadow::root<15>(snk_roots_, snk_h_elt_54_49);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(54);
+            snk_h_comp_54_49.append(snk_h_elt_54_49);
+        }
+        snakehead::shadow::root<15>(snk_roots_, snk_h_elt_54_49);
         snakehead::shadow::unroot<19>(snk_roots_);
         SNK_CHECK(54);
         snakehead::Int deep_1 = ::snk::thread_pool_calls::deep(ex, 5);
@@ -573,21 +555,12 @@ void main()
         SNK_CHECK(55);
         snakehead::Iterator<snakehead::Any>* generator_3 = snk_h_part_pool2_result_55_17;
         snakehead::shadow::root<26>(snk_roots_, generator_3);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                while (generator_3->next(_)) {
-                    snakehead::shadow::root<20>(snk_roots_, _);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(55);
-                }
-                snakehead::shadow::root<20>(snk_roots_, _);
-            },
-            snakehead::finally([&] {
-                snakehead::close_generator(generator_3);
-                snakehead::shadow::root<26>(snk_roots_, generator_3);
-                snakehead::shadow::safe_point();
-            }));
+        while (generator_3->next(_)) {
+            snakehead::shadow::root<20>(snk_roots_, _);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(55);
+        }
+        snakehead::shadow::root<20>(snk_roots_, _);
         snakehead::shadow::unroot<26>(snk_roots_);
         SNK_CHECK(55);
         snakehead::print(snakehead::sorted(snakehead::load_global(::snk::thread_pool_calls::table).items_view().list(),

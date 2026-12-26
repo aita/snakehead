@@ -546,24 +546,15 @@ void t0()
             snakehead::Iterator<std::tuple<snakehead::Int, snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::Int>>* generator_1 = snk_h_part_struct_struct_50_17;
             snakehead::shadow::root<56>(snk_roots_, generator_1);
             snakehead::shadow::unroot<55>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<39>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(50);
-                        snakehead::print(x);
-                        snakehead::shadow::root<39>(snk_roots_, x);
-                        SNK_CHECK(51);
-                    }
-                    snakehead::shadow::root<39>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<56>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<39>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(50);
+                snakehead::print(x);
+                snakehead::shadow::root<39>(snk_roots_, x);
+                SNK_CHECK(51);
+            }
+            snakehead::shadow::root<39>(snk_roots_, x);
             SNK_CHECK(50);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -930,24 +921,15 @@ void t1()
             snakehead::Iterator<std::pair<snakehead::bytes, double>>* generator_1 = snk_h_part_struct_struct_75_17;
             snakehead::shadow::root<35>(snk_roots_, generator_1);
             snakehead::shadow::unroot<34>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<24>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(75);
-                        snakehead::print(x);
-                        snakehead::shadow::root<24>(snk_roots_, x);
-                        SNK_CHECK(76);
-                    }
-                    snakehead::shadow::root<24>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<35>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<24>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(75);
+                snakehead::print(x);
+                snakehead::shadow::root<24>(snk_roots_, x);
+                SNK_CHECK(76);
+            }
+            snakehead::shadow::root<24>(snk_roots_, x);
             SNK_CHECK(75);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -1332,24 +1314,15 @@ void t2()
             snakehead::Iterator<std::pair<snakehead::Int, snakehead::bytes>>* generator_1 = snk_h_part_struct_struct_100_17;
             snakehead::shadow::root<39>(snk_roots_, generator_1);
             snakehead::shadow::unroot<38>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<28>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(100);
-                        snakehead::print(x);
-                        snakehead::shadow::root<28>(snk_roots_, x);
-                        SNK_CHECK(101);
-                    }
-                    snakehead::shadow::root<28>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<39>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<28>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(100);
+                snakehead::print(x);
+                snakehead::shadow::root<28>(snk_roots_, x);
+                SNK_CHECK(101);
+            }
+            snakehead::shadow::root<28>(snk_roots_, x);
             SNK_CHECK(100);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -1833,24 +1806,15 @@ void t3()
             snakehead::Iterator<std::tuple<snakehead::Int, snakehead::Int, snakehead::bytes, snakehead::Int>>* generator_1 = snk_h_part_struct_struct_125_17;
             snakehead::shadow::root<49>(snk_roots_, generator_1);
             snakehead::shadow::unroot<48>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<34>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(125);
-                        snakehead::print(x);
-                        snakehead::shadow::root<34>(snk_roots_, x);
-                        SNK_CHECK(126);
-                    }
-                    snakehead::shadow::root<34>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<49>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<34>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(125);
+                snakehead::print(x);
+                snakehead::shadow::root<34>(snk_roots_, x);
+                SNK_CHECK(126);
+            }
+            snakehead::shadow::root<34>(snk_roots_, x);
             SNK_CHECK(125);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -2397,24 +2361,15 @@ void t4()
             snakehead::Iterator<std::tuple<double, snakehead::Int, snakehead::Int, snakehead::Int, double, double>>* generator_1 = snk_h_part_struct_struct_150_17;
             snakehead::shadow::root<46>(snk_roots_, generator_1);
             snakehead::shadow::unroot<45>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<31>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(150);
-                        snakehead::print(x);
-                        snakehead::shadow::root<31>(snk_roots_, x);
-                        SNK_CHECK(151);
-                    }
-                    snakehead::shadow::root<31>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<46>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<31>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(150);
+                snakehead::print(x);
+                snakehead::shadow::root<31>(snk_roots_, x);
+                SNK_CHECK(151);
+            }
+            snakehead::shadow::root<31>(snk_roots_, x);
             SNK_CHECK(150);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -2746,24 +2701,15 @@ void t5()
             snakehead::Iterator<std::tuple<snakehead::Int>>* generator_1 = snk_h_part_struct_struct_175_17;
             snakehead::shadow::root<32>(snk_roots_, generator_1);
             snakehead::shadow::unroot<31>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<23>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(175);
-                        snakehead::print(x);
-                        snakehead::shadow::root<23>(snk_roots_, x);
-                        SNK_CHECK(176);
-                    }
-                    snakehead::shadow::root<23>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<32>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<23>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(175);
+                snakehead::print(x);
+                snakehead::shadow::root<23>(snk_roots_, x);
+                SNK_CHECK(176);
+            }
+            snakehead::shadow::root<23>(snk_roots_, x);
             SNK_CHECK(175);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -3262,24 +3208,15 @@ void t6()
             snakehead::Iterator<std::tuple<double, double, snakehead::Int, snakehead::Int, double>>* generator_1 = snk_h_part_struct_struct_200_17;
             snakehead::shadow::root<41>(snk_roots_, generator_1);
             snakehead::shadow::unroot<40>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<28>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(200);
-                        snakehead::print(x);
-                        snakehead::shadow::root<28>(snk_roots_, x);
-                        SNK_CHECK(201);
-                    }
-                    snakehead::shadow::root<28>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<41>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<28>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(200);
+                snakehead::print(x);
+                snakehead::shadow::root<28>(snk_roots_, x);
+                SNK_CHECK(201);
+            }
+            snakehead::shadow::root<28>(snk_roots_, x);
             SNK_CHECK(200);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -3664,24 +3601,15 @@ void t7()
             snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* generator_1 = snk_h_part_struct_struct_225_17;
             snakehead::shadow::root<39>(snk_roots_, generator_1);
             snakehead::shadow::unroot<38>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<28>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(225);
-                        snakehead::print(x);
-                        snakehead::shadow::root<28>(snk_roots_, x);
-                        SNK_CHECK(226);
-                    }
-                    snakehead::shadow::root<28>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<39>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<28>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(225);
+                snakehead::print(x);
+                snakehead::shadow::root<28>(snk_roots_, x);
+                SNK_CHECK(226);
+            }
+            snakehead::shadow::root<28>(snk_roots_, x);
             SNK_CHECK(225);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -4132,24 +4060,15 @@ void t8()
             snakehead::Iterator<std::tuple<snakehead::Int, double, double, double>>* generator_1 = snk_h_part_struct_struct_250_17;
             snakehead::shadow::root<36>(snk_roots_, generator_1);
             snakehead::shadow::unroot<35>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<25>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(250);
-                        snakehead::print(x);
-                        snakehead::shadow::root<25>(snk_roots_, x);
-                        SNK_CHECK(251);
-                    }
-                    snakehead::shadow::root<25>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<36>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<25>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(250);
+                snakehead::print(x);
+                snakehead::shadow::root<25>(snk_roots_, x);
+                SNK_CHECK(251);
+            }
+            snakehead::shadow::root<25>(snk_roots_, x);
             SNK_CHECK(250);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -4765,24 +4684,15 @@ void t9()
             snakehead::Iterator<std::tuple<bool, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>>* generator_1 = snk_h_part_struct_struct_275_17;
             snakehead::shadow::root<61>(snk_roots_, generator_1);
             snakehead::shadow::unroot<60>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<42>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(275);
-                        snakehead::print(x);
-                        snakehead::shadow::root<42>(snk_roots_, x);
-                        SNK_CHECK(276);
-                    }
-                    snakehead::shadow::root<42>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<61>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<42>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(275);
+                snakehead::print(x);
+                snakehead::shadow::root<42>(snk_roots_, x);
+                SNK_CHECK(276);
+            }
+            snakehead::shadow::root<42>(snk_roots_, x);
             SNK_CHECK(275);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -5165,24 +5075,15 @@ void t10()
             snakehead::Iterator<std::pair<double, snakehead::Int>>* generator_1 = snk_h_part_struct_struct_300_17;
             snakehead::shadow::root<36>(snk_roots_, generator_1);
             snakehead::shadow::unroot<35>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<27>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(300);
-                        snakehead::print(x);
-                        snakehead::shadow::root<27>(snk_roots_, x);
-                        SNK_CHECK(301);
-                    }
-                    snakehead::shadow::root<27>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<36>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<27>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(300);
+                snakehead::print(x);
+                snakehead::shadow::root<27>(snk_roots_, x);
+                SNK_CHECK(301);
+            }
+            snakehead::shadow::root<27>(snk_roots_, x);
             SNK_CHECK(300);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -5512,24 +5413,15 @@ void t11()
             snakehead::Iterator<std::tuple<snakehead::bytes>>* generator_1 = snk_h_part_struct_struct_325_17;
             snakehead::shadow::root<33>(snk_roots_, generator_1);
             snakehead::shadow::unroot<32>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<24>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(325);
-                        snakehead::print(x);
-                        snakehead::shadow::root<24>(snk_roots_, x);
-                        SNK_CHECK(326);
-                    }
-                    snakehead::shadow::root<24>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<33>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<24>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(325);
+                snakehead::print(x);
+                snakehead::shadow::root<24>(snk_roots_, x);
+                SNK_CHECK(326);
+            }
+            snakehead::shadow::root<24>(snk_roots_, x);
             SNK_CHECK(325);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -5885,23 +5777,14 @@ void t12()
             snakehead::Iterator<std::pair<double, double>>* generator_1 = snk_h_part_struct_struct_350_17;
             snakehead::shadow::root<30>(snk_roots_, generator_1);
             snakehead::shadow::unroot<29>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<21>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(350);
-                        snakehead::print(x);
-                        snakehead::shadow::root<21>(snk_roots_, x);
-                    }
-                    snakehead::shadow::root<21>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<30>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<21>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(350);
+                snakehead::print(x);
+                snakehead::shadow::root<21>(snk_roots_, x);
+            }
+            snakehead::shadow::root<21>(snk_roots_, x);
             SNK_CHECK(350);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -6465,24 +6348,15 @@ void t13()
             snakehead::Iterator<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::bytes, double, snakehead::bytes>>* generator_1 = snk_h_part_struct_struct_375_17;
             snakehead::shadow::root<54>(snk_roots_, generator_1);
             snakehead::shadow::unroot<53>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<37>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(375);
-                        snakehead::print(x);
-                        snakehead::shadow::root<37>(snk_roots_, x);
-                        SNK_CHECK(376);
-                    }
-                    snakehead::shadow::root<37>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<54>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<37>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(375);
+                snakehead::print(x);
+                snakehead::shadow::root<37>(snk_roots_, x);
+                SNK_CHECK(376);
+            }
+            snakehead::shadow::root<37>(snk_roots_, x);
             SNK_CHECK(375);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -6806,23 +6680,14 @@ void t14()
             snakehead::Iterator<std::tuple<double>>* generator_1 = snk_h_part_struct_struct_400_17;
             snakehead::shadow::root<31>(snk_roots_, generator_1);
             snakehead::shadow::unroot<30>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<22>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(400);
-                        snakehead::print(x);
-                        snakehead::shadow::root<22>(snk_roots_, x);
-                    }
-                    snakehead::shadow::root<22>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<31>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<22>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(400);
+                snakehead::print(x);
+                snakehead::shadow::root<22>(snk_roots_, x);
+            }
+            snakehead::shadow::root<22>(snk_roots_, x);
             SNK_CHECK(400);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -7375,24 +7240,15 @@ void t15()
             snakehead::Iterator<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, double, double>>* generator_1 = snk_h_part_struct_struct_425_17;
             snakehead::shadow::root<51>(snk_roots_, generator_1);
             snakehead::shadow::unroot<50>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<34>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(425);
-                        snakehead::print(x);
-                        snakehead::shadow::root<34>(snk_roots_, x);
-                        SNK_CHECK(426);
-                    }
-                    snakehead::shadow::root<34>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<51>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<34>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(425);
+                snakehead::print(x);
+                snakehead::shadow::root<34>(snk_roots_, x);
+                SNK_CHECK(426);
+            }
+            snakehead::shadow::root<34>(snk_roots_, x);
             SNK_CHECK(425);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -7763,24 +7619,15 @@ void t16()
             snakehead::Iterator<std::pair<double, snakehead::Int>>* generator_1 = snk_h_part_struct_struct_450_17;
             snakehead::shadow::root<34>(snk_roots_, generator_1);
             snakehead::shadow::unroot<33>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<25>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(450);
-                        snakehead::print(x);
-                        snakehead::shadow::root<25>(snk_roots_, x);
-                        SNK_CHECK(451);
-                    }
-                    snakehead::shadow::root<25>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<34>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<25>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(450);
+                snakehead::print(x);
+                snakehead::shadow::root<25>(snk_roots_, x);
+                SNK_CHECK(451);
+            }
+            snakehead::shadow::root<25>(snk_roots_, x);
             SNK_CHECK(450);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -8348,24 +8195,15 @@ void t17()
             snakehead::Iterator<std::tuple<snakehead::Int, double, snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::Int>>* generator_1 = snk_h_part_struct_struct_475_17;
             snakehead::shadow::root<54>(snk_roots_, generator_1);
             snakehead::shadow::unroot<53>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<37>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(475);
-                        snakehead::print(x);
-                        snakehead::shadow::root<37>(snk_roots_, x);
-                        SNK_CHECK(476);
-                    }
-                    snakehead::shadow::root<37>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<54>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<37>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(475);
+                snakehead::print(x);
+                snakehead::shadow::root<37>(snk_roots_, x);
+                SNK_CHECK(476);
+            }
+            snakehead::shadow::root<37>(snk_roots_, x);
             SNK_CHECK(475);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -8844,24 +8682,15 @@ void t18()
             snakehead::Iterator<std::tuple<double, snakehead::bytes, double, double, double>>* generator_1 = snk_h_part_struct_struct_500_17;
             snakehead::shadow::root<35>(snk_roots_, generator_1);
             snakehead::shadow::unroot<34>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<24>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(500);
-                        snakehead::print(x);
-                        snakehead::shadow::root<24>(snk_roots_, x);
-                        SNK_CHECK(501);
-                    }
-                    snakehead::shadow::root<24>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<35>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<24>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(500);
+                snakehead::print(x);
+                snakehead::shadow::root<24>(snk_roots_, x);
+                SNK_CHECK(501);
+            }
+            snakehead::shadow::root<24>(snk_roots_, x);
             SNK_CHECK(500);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -9496,24 +9325,15 @@ void t19()
             snakehead::Iterator<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, bool, snakehead::bytes, snakehead::bytes>>* generator_1 = snk_h_part_struct_struct_525_17;
             snakehead::shadow::root<63>(snk_roots_, generator_1);
             snakehead::shadow::unroot<62>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<44>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(525);
-                        snakehead::print(x);
-                        snakehead::shadow::root<44>(snk_roots_, x);
-                        SNK_CHECK(526);
-                    }
-                    snakehead::shadow::root<44>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<63>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<44>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(525);
+                snakehead::print(x);
+                snakehead::shadow::root<44>(snk_roots_, x);
+                SNK_CHECK(526);
+            }
+            snakehead::shadow::root<44>(snk_roots_, x);
             SNK_CHECK(525);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -10085,24 +9905,15 @@ void t20()
             snakehead::Iterator<std::tuple<bool, bool, bool, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>>* generator_1 = snk_h_part_struct_struct_550_17;
             snakehead::shadow::root<49>(snk_roots_, generator_1);
             snakehead::shadow::unroot<48>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<34>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(550);
-                        snakehead::print(x);
-                        snakehead::shadow::root<34>(snk_roots_, x);
-                        SNK_CHECK(551);
-                    }
-                    snakehead::shadow::root<34>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<49>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<34>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(550);
+                snakehead::print(x);
+                snakehead::shadow::root<34>(snk_roots_, x);
+                SNK_CHECK(551);
+            }
+            snakehead::shadow::root<34>(snk_roots_, x);
             SNK_CHECK(550);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -10632,24 +10443,15 @@ void t21()
             snakehead::Iterator<std::tuple<snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>>* generator_1 = snk_h_part_struct_struct_575_17;
             snakehead::shadow::root<54>(snk_roots_, generator_1);
             snakehead::shadow::unroot<53>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<37>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(575);
-                        snakehead::print(x);
-                        snakehead::shadow::root<37>(snk_roots_, x);
-                        SNK_CHECK(576);
-                    }
-                    snakehead::shadow::root<37>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<54>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<37>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(575);
+                snakehead::print(x);
+                snakehead::shadow::root<37>(snk_roots_, x);
+                SNK_CHECK(576);
+            }
+            snakehead::shadow::root<37>(snk_roots_, x);
             SNK_CHECK(575);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -10967,24 +10769,15 @@ void t22()
             snakehead::Iterator<std::tuple<snakehead::bytes>>* generator_1 = snk_h_part_struct_struct_600_17;
             snakehead::shadow::root<31>(snk_roots_, generator_1);
             snakehead::shadow::unroot<30>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<22>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(600);
-                        snakehead::print(x);
-                        snakehead::shadow::root<22>(snk_roots_, x);
-                        SNK_CHECK(601);
-                    }
-                    snakehead::shadow::root<22>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<31>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<22>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(600);
+                snakehead::print(x);
+                snakehead::shadow::root<22>(snk_roots_, x);
+                SNK_CHECK(601);
+            }
+            snakehead::shadow::root<22>(snk_roots_, x);
             SNK_CHECK(600);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {
@@ -11413,24 +11206,15 @@ void t23()
             snakehead::Iterator<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>* generator_1 = snk_h_part_struct_struct_625_17;
             snakehead::shadow::root<44>(snk_roots_, generator_1);
             snakehead::shadow::unroot<43>(snk_roots_);
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    while (generator_1->next(x)) {
-                        snakehead::shadow::root<31>(snk_roots_, x);
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(625);
-                        snakehead::print(x);
-                        snakehead::shadow::root<31>(snk_roots_, x);
-                        SNK_CHECK(626);
-                    }
-                    snakehead::shadow::root<31>(snk_roots_, x);
-                },
-                snakehead::finally([&] {
-                    snakehead::close_generator(generator_1);
-                    snakehead::shadow::root<44>(snk_roots_, generator_1);
-                    snakehead::shadow::safe_point();
-                }));
+            while (generator_1->next(x)) {
+                snakehead::shadow::root<31>(snk_roots_, x);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(625);
+                snakehead::print(x);
+                snakehead::shadow::root<31>(snk_roots_, x);
+                SNK_CHECK(626);
+            }
+            snakehead::shadow::root<31>(snk_roots_, x);
             SNK_CHECK(625);
         },
         snakehead::except<::snk::struct_::error>([&](::snk::struct_::error* e) {

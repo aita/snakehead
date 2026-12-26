@@ -43,46 +43,28 @@ f 212 218 33 add
 f 232 241 38 adder
 244 43 def main() -> None:
 250 44 print(list(map(adder(2), It(1), f(2))))
-l 343 352
-l 353 357
-366 45 print(list(zip(It(1), zip(It(2), f(5)), f(6))))
-l 428 437
-l 438 442
-452 46 print(sum(a * b for a, b in zip(It(2), f(3))))
-l 484 497
-l 498 502
-516 47 for a, b in zip(It(2), f(3)):
-553 48 print(a, b)
-l 543 558
-l 559 563
-566 47 for a, b in zip(It(2), f(3)):
-568 49 print(list(zip(It(2), f(3), It(1))))
-l 616 625
-l 626 630
-640 50 print([a + b for a, b in zip(It(1), It(2))])
-l 675 687
-l 688 692
-705 51 for i, a in enumerate(It(2), len(f(1))):
-738 52 print(i, a)
-l 728 743
-l 744 748
-751 51 for i, a in enumerate(It(2), len(f(1))):
-753 53 print(list(map(add, It(1), f(2))))
-l 792 801
-l 802 806
-815 54 print(sum(It(1), len(f(2))))
-847 55 print(max(It(2), default=len(f(2))))
-889 56 print(sorted(It(2), reverse=len(f(2)) > 1))
-924 57 print(list(filter(odd, It(2))))
-l 949 958
-l 959 963
-972 58 d = dict(zip(It(1), f(3)))
-l 1004 1016
-l 1017 1021
-1027 59 print(d)
-1030 60 xs = [1]
-1033 61 xs[0:len(f(1))] = list(It(1))
-1064 62 print(next(iter(It(1)), len(f(4))))
-f 245 1087 43 main
-1090 65 main()
-f 1091 1098 1 <module>
+357 45 print(list(zip(It(1), zip(It(2), f(5)), f(6))))
+434 46 print(sum(a * b for a, b in zip(It(2), f(3))))
+489 47 for a, b in zip(It(2), f(3)):
+523 48 print(a, b)
+530 47 for a, b in zip(It(2), f(3)):
+532 49 print(list(zip(It(2), f(3), It(1))))
+595 50 print([a + b for a, b in zip(It(1), It(2))])
+651 51 for i, a in enumerate(It(2), len(f(1))):
+681 52 print(i, a)
+688 51 for i, a in enumerate(It(2), len(f(1))):
+690 53 print(list(map(add, It(1), f(2))))
+743 54 print(sum(It(1), len(f(2))))
+775 55 print(max(It(2), default=len(f(2))))
+817 56 print(sorted(It(2), reverse=len(f(2)) > 1))
+852 57 print(list(filter(odd, It(2))))
+l 877 886
+l 887 891
+900 58 d = dict(zip(It(1), f(3)))
+946 59 print(d)
+949 60 xs = [1]
+952 61 xs[0:len(f(1))] = list(It(1))
+983 62 print(next(iter(It(1)), len(f(4))))
+f 245 1006 43 main
+1009 65 main()
+f 1010 1017 1 <module>

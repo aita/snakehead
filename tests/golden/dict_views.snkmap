@@ -36,49 +36,37 @@ file dict_views.impl.cpp dict_views.py
 392 32 for i, k in enumerate(ks):
 403 33 print(i, k)
 411 34 for k, v in zip(ks, vs):
-428 35 print(k, v)
-l 418 434
-l 435 439
-442 34 for k, v in zip(ks, vs):
-444 36 print(list(reversed(ks)), list(map(len, ks)))
-l 454 463
-l 464 468
-l 487 496
-l 497 501
-511 37 nums: dict[int, float] = {1: 0.5, 2: 1.5}
-514 38 print(nums.keys(), nums.values(), nums.items(), 1 in nums.keys())
-519 39 it = iter(vs)
-524 40 print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
-l 574 583
-l 584 588
-602 41 try:
-605 42 for k in ks:
-610 43 d["new" + k] = 0
-612 42 for k in ks:
-l 603 613
-617 45 print("RuntimeError:", err)
-l 614 626
-627 41 try:
-628 46 try:
-635 47 for k, v in zip(ks, vs):
-652 48 del d[k]
-l 642 657
-l 658 662
-665 47 for k, v in zip(ks, vs):
-l 629 666
-670 50 print("RuntimeError:", err, len(d))
-l 667 680
-683 46 try:
-684 51 try:
-689 52 for k in reversed(d.keys()):
-699 53 d.pop(k)
-l 693 704
-l 705 709
-710 52 for k in reversed(d.keys()):
-l 685 711
-715 55 print("RuntimeError:", err, len(d))
-l 712 725
-726 51 try:
-f 34 727 4 main
-730 58 main()
-f 731 738 1 <module>
+425 35 print(k, v)
+433 34 for k, v in zip(ks, vs):
+435 36 print(list(reversed(ks)), list(map(len, ks)))
+484 37 nums: dict[int, float] = {1: 0.5, 2: 1.5}
+487 38 print(nums.keys(), nums.values(), nums.items(), 1 in nums.keys())
+492 39 it = iter(vs)
+497 40 print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
+566 41 try:
+569 42 for k in ks:
+574 43 d["new" + k] = 0
+576 42 for k in ks:
+l 567 577
+581 45 print("RuntimeError:", err)
+l 578 590
+591 41 try:
+592 46 try:
+599 47 for k, v in zip(ks, vs):
+613 48 del d[k]
+620 47 for k, v in zip(ks, vs):
+l 593 621
+625 50 print("RuntimeError:", err, len(d))
+l 622 635
+638 46 try:
+639 51 try:
+644 52 for k in reversed(d.keys()):
+651 53 d.pop(k)
+656 52 for k in reversed(d.keys()):
+l 640 657
+661 55 print("RuntimeError:", err, len(d))
+l 658 671
+672 51 try:
+f 34 673 4 main
+676 58 main()
+f 677 684 1 <module>
