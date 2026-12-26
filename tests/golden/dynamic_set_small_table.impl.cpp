@@ -123,13 +123,15 @@ bool K::eq_(snakehead::Any other)
 }
 
 // L25: def show(a, b=""):
-SNK_SMALL void show(snakehead::Any a, snakehead::Any b)
+void show(snakehead::Any a, snakehead::Any b)
 {
     static constexpr snakehead::Function fn_{"show", "dynamic_set_small_table.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_clear_1{"clear"};
-    snakehead::print(a, b, ::snk::dynamic_set_small_table::LOG);
+    // L26: print(a, b, LOG)
+    snakehead::Any snk_h_held26_16_3 = ::snk::dynamic_set_small_table::LOG;
+    snakehead::print(a, b, snk_h_held26_16_3);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     snakehead::dyn::callmethod(site_clear_1, ::snk::dynamic_set_small_table::LOG, {});

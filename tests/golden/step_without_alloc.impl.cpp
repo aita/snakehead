@@ -243,9 +243,10 @@ SNK_SMALL snakehead::Int SubOp::go()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L71: return super().go()
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int go_1 = Op::go();
-    snakehead::shadow::root<0>(snk_roots_, go_1);
+    snakehead::shadow::root<1>(snk_roots_, go_1);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
     return go_1;
@@ -442,8 +443,6 @@ SNK_SMALL void Derived::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 126};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     Base::init_(k);
     SNK_CHECK(127);
     snakehead::shadow::safe_point();
@@ -517,8 +516,6 @@ SNK_SMALL void PostBelow::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 143};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     Post::init_(k);
     snakehead::shadow::safe_point();
 }

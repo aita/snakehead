@@ -439,7 +439,7 @@ def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0)
     text = _text(format)
     size = _groups(text)[1]
     at = _index(offset)
-    if not -(1 << 63) <= at < 1 << 63:
+    if not -sys.maxsize - 1 <= at <= sys.maxsize:
         raise OverflowError("Python int too large to convert to C ssize_t")
     b = _held(buffer)
     return tuple(_items(text, b, _start(len(b), at, size)))
@@ -473,7 +473,7 @@ def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: A
     size = _groups(text)[1]
     _count("pack_into", _expected(text), len(values))
     index = _index(offset)
-    if not -(1 << 63) <= index < 1 << 63:
+    if not -sys.maxsize - 1 <= index <= sys.maxsize:
         raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
     at = _into_start(len(buffer), index, size)
     _write_bytes(buffer, at, size, b"")

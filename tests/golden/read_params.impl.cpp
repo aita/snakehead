@@ -154,8 +154,9 @@ SNK_SMALL Bag* Loud::add_all(snakehead::list<snakehead::Int> xs)
     static constexpr snakehead::Function fn_{"add_all", "read_params.py", 88};
     SNK_FRAME(Bag*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs));
-    snakehead::shadow::root<0>(snk_roots_, xs);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(xs));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::print("adding");
     snakehead::shadow::safe_point();
     // L90: return super().add_all(xs)
@@ -170,8 +171,9 @@ SNK_SMALL Bag* Loud::snk_h_ov1_add_all(snakehead::tuple_of<snakehead::Int> xs)
     static constexpr snakehead::Function fn_{"add_all", "read_params.py", 88};
     SNK_FRAME(Bag*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs));
-    snakehead::shadow::root<0>(snk_roots_, xs);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(xs));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::print("adding");
     snakehead::shadow::safe_point();
     // L90: return super().add_all(xs)
@@ -186,8 +188,9 @@ SNK_SMALL Bag* Loud::snk_h_ov2_add_all(snakehead::Iterator<snakehead::Int>* xs)
     static constexpr snakehead::Function fn_{"add_all", "read_params.py", 88};
     SNK_FRAME(Bag*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs));
-    snakehead::shadow::root<0>(snk_roots_, xs);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(xs));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::print("adding");
     snakehead::shadow::safe_point();
     // L90: return super().add_all(xs)

@@ -4003,38 +4003,43 @@ snakehead::Any _ordinal(snakehead::Any year, snakehead::Any month, snakehead::An
     snakehead::shadow::root<3>(snk_roots_, y);
     snakehead::shadow::root<4>(snk_roots_, days);
     snakehead::shadow::root<5>(snk_roots_, m);
-    snakehead::Any tmp_1 = snakehead::box(snakehead::Int(1));
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
-    bool chain_1 = false;
-    chain_1 = snakehead::dyn::le(tmp_1, day);
-    if (chain_1) {
+    snakehead::Any snk_h_part_chained_0_152_11 = snakehead::box(snakehead::Int(1));
+    snakehead::shadow::root<6>(snk_roots_, snk_h_part_chained_0_152_11);
+    // L152: 1 <= day <= _monthlen(year, month):
+    bool tmp_1 = snakehead::dyn::le(snk_h_part_chained_0_152_11, day);
+    SNK_CHECK(152);
+    bool and_1 = tmp_1;
+    if (and_1) {
         snakehead::Any _monthlen_1 = ::snk::calendar::_monthlen(year, month);
         SNK_CHECK(152);
-        chain_1 = snakehead::dyn::le(day, _monthlen_1);
+        bool tmp_2 = snakehead::dyn::le(day, _monthlen_1);
+        SNK_CHECK(152);
+        and_1 = tmp_2;
     }
-    if (!chain_1) {
+    bool snk_h_part_chained_0_result_152_11 = and_1;
+    if (!snk_h_part_chained_0_result_152_11) {
         // L153: raise ValueError(f"day {day} must be in range 1..{_monthlen(year, month)} for month {month} in year {year}")
-        snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33),
+        snakehead::str tmp_3 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33),
                                                                           "", {day}));
-        snakehead::shadow::root<7>(snk_roots_, tmp_2);
+        snakehead::shadow::root<7>(snk_roots_, tmp_3);
         SNK_CHECK(153);
         snakehead::Any _monthlen_2 = ::snk::calendar::_monthlen(year, month);
         snakehead::shadow::root<8>(snk_roots_, _monthlen_2);
         SNK_CHECK(153);
-        snakehead::str tmp_3 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33),
-                                                                          "", {_monthlen_2}));
-        snakehead::shadow::root<9>(snk_roots_, tmp_3);
-        SNK_CHECK(153);
         snakehead::str tmp_4 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33),
-                                                                          "", {month}));
-        snakehead::shadow::root<10>(snk_roots_, tmp_4);
+                                                                          "", {_monthlen_2}));
+        snakehead::shadow::root<9>(snk_roots_, tmp_4);
         SNK_CHECK(153);
         snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33),
+                                                                          "", {month}));
+        snakehead::shadow::root<10>(snk_roots_, tmp_5);
+        SNK_CHECK(153);
+        snakehead::str tmp_6 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33),
                                                                           "", {year}));
-        snakehead::shadow::root<11>(snk_roots_, tmp_5);
+        snakehead::shadow::root<11>(snk_roots_, tmp_6);
         snakehead::shadow::unroot<8>(snk_roots_);
         SNK_CHECK(153);
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("day ", tmp_2, " must be in range 1..", tmp_3, " for month ", tmp_4, " in year ", tmp_5))),
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("day ", tmp_3, " must be in range 1..", tmp_4, " for month ", tmp_5, " in year ", tmp_6))),
                   153);
     }
     snakehead::shadow::unroot<6>(snk_roots_);
@@ -4042,40 +4047,40 @@ snakehead::Any _ordinal(snakehead::Any year, snakehead::Any month, snakehead::An
                                y = snakehead::dyn::sub(year, snakehead::box(snakehead::Int(1))));
     SNK_CHECK(154);
     // L155: days = y*365 + y//4 - y//100 + y//400 + day
-    snakehead::Any tmp_6 = snakehead::dyn::mul(y, snakehead::box(snakehead::Int(365)));
-    snakehead::shadow::root<12>(snk_roots_, tmp_6);
+    snakehead::Any tmp_7 = snakehead::dyn::mul(y, snakehead::box(snakehead::Int(365)));
+    snakehead::shadow::root<12>(snk_roots_, tmp_7);
     SNK_CHECK(155);
-    snakehead::Any tmp_7 = snakehead::dyn::floordiv(y, snakehead::box(snakehead::Int(4)));
+    snakehead::Any tmp_8 = snakehead::dyn::floordiv(y, snakehead::box(snakehead::Int(4)));
     SNK_CHECK(155);
-    snakehead::Any tmp_8 = snakehead::dyn::add(tmp_6, tmp_7);
-    snakehead::shadow::root<13>(snk_roots_, tmp_8);
+    snakehead::Any tmp_9 = snakehead::dyn::add(tmp_7, tmp_8);
+    snakehead::shadow::root<13>(snk_roots_, tmp_9);
     snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(155);
-    snakehead::Any tmp_9 = snakehead::dyn::floordiv(y, snakehead::box(snakehead::Int(100)));
+    snakehead::Any tmp_10 = snakehead::dyn::floordiv(y, snakehead::box(snakehead::Int(100)));
     SNK_CHECK(155);
-    snakehead::Any tmp_10 = snakehead::dyn::sub(tmp_8, tmp_9);
-    snakehead::shadow::root<14>(snk_roots_, tmp_10);
+    snakehead::Any tmp_11 = snakehead::dyn::sub(tmp_9, tmp_10);
+    snakehead::shadow::root<14>(snk_roots_, tmp_11);
     snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(155);
-    snakehead::Any tmp_11 = snakehead::dyn::floordiv(y, snakehead::box(snakehead::Int(400)));
+    snakehead::Any tmp_12 = snakehead::dyn::floordiv(y, snakehead::box(snakehead::Int(400)));
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(155);
-    snakehead::Any tmp_12 = snakehead::dyn::add(tmp_10, tmp_11);
+    snakehead::Any tmp_13 = snakehead::dyn::add(tmp_11, tmp_12);
     snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(155);
-    snakehead::shadow::root<4>(snk_roots_, days = snakehead::dyn::add(tmp_12, day));
+    snakehead::shadow::root<4>(snk_roots_, days = snakehead::dyn::add(tmp_13, day));
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(155);
     // L156: for m in range(1, month):
     //           days += _monthlen(year, m)
     snakehead::Int _dyn_m_156_4_from_1 = snakehead::Int(1);
     snakehead::shadow::root<15>(snk_roots_, _dyn_m_156_4_from_1);
-    snakehead::Any tmp_13 = snakehead::box(snakehead::dyn::index_value(month));
+    snakehead::Any tmp_14 = snakehead::box(snakehead::dyn::index_value(month));
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(156);
-    snakehead::Int tmp_14 = snakehead::dyn::to_int(tmp_13);
+    snakehead::Int tmp_15 = snakehead::dyn::to_int(tmp_14);
     SNK_CHECK(156);
-    snakehead::Int _dyn_m_156_4_to_1 = tmp_14;
+    snakehead::Int _dyn_m_156_4_to_1 = tmp_15;
     snakehead::shadow::root<16>(snk_roots_, _dyn_m_156_4_to_1);
     std::int64_t _dyn_m_156_4_a_1 = 0;
     std::int64_t _dyn_m_156_4_b_1 = 0;
@@ -4175,15 +4180,24 @@ namespace snk::calendar {
 void _validate_month(snakehead::Any month)
 {
     SNK_LIB_FRAME(void);
+    // L171: if not 1 <= month <= 12:
+    //           raise IllegalMonthError(month)
     SNK_ROOTS(snakehead::ctx(), decltype(month), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, month);
-    if (!(snakehead::dyn::le(snakehead::box(snakehead::Int(1)),
-                             month) && snakehead::dyn::le(month, snakehead::box(snakehead::Int(12))))) {
+    bool tmp_1 = snakehead::dyn::le(snakehead::box(snakehead::Int(1)), month);
+    SNK_CHECK(171);
+    bool and_1 = tmp_1;
+    if (and_1) {
+        bool tmp_2 = snakehead::dyn::le(month, snakehead::box(snakehead::Int(12)));
+        SNK_CHECK(171);
+        and_1 = tmp_2;
+    }
+    if (!and_1) {
         // L172: raise IllegalMonthError(month)
-        snakehead::Int tmp_1 = snakehead::dyn::to_int(month);
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::Int tmp_3 = snakehead::dyn::to_int(month);
+        snakehead::shadow::root<1>(snk_roots_, tmp_3);
         SNK_CHECK(172);
-        SNK_RAISE(snakehead::init_rooted(snakehead::make<IllegalMonthError>(), tmp_1), 172);
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<IllegalMonthError>(), tmp_3), 172);
     }
 }
 

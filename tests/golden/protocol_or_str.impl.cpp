@@ -46,6 +46,8 @@ SNK_SMALL snakehead::str There::snk_u_ZuZufspath_Zu()
     static constexpr snakehead::Function fn_{"__fspath__", "protocol_or_str.py", 19};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return Here::snk_u_ZuZufspath_Zu() + "/there";
 }
 

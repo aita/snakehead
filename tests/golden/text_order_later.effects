@@ -1,0 +1,6 @@
+Box.__init__: noraise; noalloc
+Box.__str__: noraise; may allocate: line 8 allocates a str
+Pop.__str__: may raise IndexError, ValueError; may allocate: line 26 appends to a list, which can allocate
+grow: noraise; may allocate: line 53 appends to a list, which can allocate
+$init: may raise IndexError, ValueError, OverflowError; may allocate: line 11 allocates a list
+$start: may raise IndexError, ValueError, OverflowError; may allocate: line 11 calls $init, which allocates a list (line 11)

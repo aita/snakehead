@@ -446,10 +446,11 @@ SNK_SMALL void FromOrder::init_(snakehead::list<snakehead::Int> xs)
     // L134: super().__init__(xs[0] + grow_list(xs))
     snakehead::Int item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 134);
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, item_1);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, item_1);
     snakehead::Int grow_list_1 = ::snk::init_dispatch::grow_list(xs);
-    snakehead::shadow::root<1>(snk_roots_, grow_list_1);
+    snakehead::shadow::root<2>(snk_roots_, grow_list_1);
     snakehead::shadow::safe_point();
     Counted::init_(item_1 + grow_list_1);
     snakehead::shadow::safe_point();

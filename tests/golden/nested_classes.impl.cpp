@@ -337,6 +337,8 @@ SNK_SMALL void Circle::init_()
     static constexpr snakehead::Function fn_{"__init__", "nested_classes.py", 111};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     Shape::init_(snk_u_ShapeZpKind::ROUND,
                  snakehead::init_rooted(snakehead::make<snk_u_CircleZpCenter>(), 9));
     SNK_CHECK(112);

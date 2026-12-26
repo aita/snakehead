@@ -240,6 +240,7 @@ PROGRAMS += [
     ("typesonly", "tests/modules/typesonly/typesonly.py", "tests/modules/typesonly/typesonly.py", []),
     # a typed module's Enums in dynamic code (Semantic.Enum_twins)
     ("enum_dynamic", "tests/modules/enum_dynamic/enum_dynamic.py", "tests/modules/enum_dynamic/enum_dynamic.py", []),
+    ("marked_enum", "tests/modules/marked_enum/marked_enum.py", "tests/modules/marked_enum/marked_enum.py", []),
     ("enum_crossing", "tests/modules/enum_crossing/enum_crossing.py", "tests/modules/enum_crossing/enum_crossing.py", []),
     # and a dynamic module's IntEnum and StrEnum in typed code
     ("enum_kinds", "tests/modules/enum_kinds/enum_kinds.py", "tests/modules/enum_kinds/enum_kinds.py", []),
@@ -382,6 +383,10 @@ PROGRAMS += [
     ("dynprop", "tests/modules/dynprop/dynprop.py", "tests/modules/dynprop/dynprop.py", []),
     # methods without hints that override a typed module's
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
+    # methods that give None alone, overridden with a value in another module, and in the same one
+    ("dynnone", "tests/modules/dynnone/dynnone.py", "tests/modules/dynnone/dynnone.py", []),
+    ("dynnone_one", "tests/modules/dynnone/dynnone_one.py", "tests/modules/dynnone/dynnone_one.py", []),
+    ("dynnone_typed", "tests/modules/dynnone/dynnone_typed.py", "tests/modules/dynnone/dynnone_typed.py", []),
     ("dynbaseinit", "tests/modules/dynbaseinit/dynbaseinit.py", "tests/modules/dynbaseinit/dynbaseinit.py", []),
     ("dynnesteddict", "tests/modules/dynnesteddict/dynnesteddict.py", "tests/modules/dynnesteddict/dynnesteddict.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
@@ -925,7 +930,7 @@ WINDOWS_NOT_RUN = {
 
 # Programs that start child processes, which Snakehead does not on Windows and WebAssembly yet (some_systems.py
 # runs there)
-CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "threads_children"}
+CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "threads_children", "os_putenv"}
 
 # Programs that --all-threads does not run, and why
 ALL_THREADS_NOT_RUN = {

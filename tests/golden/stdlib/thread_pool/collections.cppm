@@ -826,7 +826,7 @@ template <class T> snakehead::str deque<T>::repr_()
     }
     snakehead::store(_in_repr, true);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str, snakehead::list<T>,
-              snakehead::list<T>);
+              snakehead::list<T>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -848,11 +848,15 @@ template <class T> snakehead::str deque<T>::repr_()
             snakehead::list<T> _items_2 = _items();
             snakehead::shadow::root<3>(snk_roots_, _items_2);
             SNK_CHECK(216);
-            snakehead::str value_2 = snakehead::format("deque(", _items_2, ", maxlen=",
-                                                       snakehead::load(_limit), ")");
+            snakehead::str value_2 = snakehead::format(_items_2);
+            snakehead::shadow::root<4>(snk_roots_, value_2);
             snakehead::shadow::root<3>(snk_roots_, _items_2);
             SNK_CHECK(216);
-            snakehead::shadow::root<1>(snk_roots_, result = value_2);
+            snakehead::str value_3 = snakehead::format("deque(", value_2, ", maxlen=",
+                                                       snakehead::load(_limit), ")");
+            snakehead::shadow::root<4>(snk_roots_, value_2);
+            SNK_CHECK(216);
+            snakehead::shadow::root<1>(snk_roots_, result = value_3);
         },
         snakehead::finally([&] {
             snakehead::store(_in_repr, false);

@@ -2063,10 +2063,6 @@ snakehead::str readlink(std::variant<::snk::snakehead_files::PathLike*, snakehea
     return decode_name_1;
 }
 
-}  // namespace snk::snakehead_osbase
-
-namespace snk::snakehead_osbase {
-
 // L222: def put(name: str, value: str) -> None:
 void put(snakehead::str name, snakehead::str value)
 {
@@ -2141,10 +2137,6 @@ void remove(snakehead::str name)
         SNK_RAISE(os_error_1, 234);
     }
 }
-
-}  // namespace snk::snakehead_osbase
-
-namespace snk::snakehead_osbase {
 
 // ../../stdlib/snakehead_osbase.py's top, which the initialisation runs.
 void snk_h_top()

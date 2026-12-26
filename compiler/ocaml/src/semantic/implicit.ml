@@ -275,8 +275,10 @@ let rec run_unseen () =
     | _, [] -> ()
     | _, (_, f) :: rest -> unseen := List.rev rest; root f; run_unseen ()
 
+let partial_vars : (string, ty) Hashtbl.t = Hashtbl.create 8   (* (partial_var's) *)
+
 let reset_run () =
-  unseen := [];
+  unseen := []; Hashtbl.reset partial_vars;
   Hashtbl.reset wanted;
   Hashtbl.reset instances; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues;
   Hashtbl.reset called; postponed := []; unresolved := 0; swallowed := None; hints := []
@@ -303,6 +305,13 @@ let fresh_var kind p =
   let n = Printf.sprintf "?%s%d" kind !next in
   Hashtbl.replace placeholders n p;
   TVar n
+
+(* The placeholder of a partial type that is a parameter's (its record's key [k]): one a run, so that a function that
+   passes the parameter on to itself is the same instance, not one of a new type at every call *)
+let partial_var k kind =
+  match Hashtbl.find_opt partial_vars k with
+  | Some v -> v
+  | None -> let v = fresh_var "p" (PPartial (k, kind)) in Hashtbl.replace partial_vars k v; v
 
 let is_placeholder = function TVar n -> String.length n > 0 && n.[0] = '?' | _ -> false
 

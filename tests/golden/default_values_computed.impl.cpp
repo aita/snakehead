@@ -153,14 +153,16 @@ snakehead::list<snakehead::str> D::m(snakehead::Int x, snakehead::list<snakehead
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     // L63: return super().m(x, names) + super().m()
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::list<snakehead::str>);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::list<snakehead::str> m_1 = C::m(x, names);
-    snakehead::shadow::root<0>(snk_roots_, m_1);
+    snakehead::shadow::root<1>(snk_roots_, m_1);
     SNK_CHECK(63);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> m_2 = C::m(::snk::default_values_computed::snk_h_default_CZd_mZd_x,
                                                ::snk::default_values_computed::snk_h_default_CZd_mZd_names);
-    snakehead::shadow::root<1>(snk_roots_, m_2);
+    snakehead::shadow::root<2>(snk_roots_, m_2);
     SNK_CHECK(63);
     return m_1 + m_2;
 }

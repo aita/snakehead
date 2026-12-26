@@ -98,9 +98,10 @@ SNK_SMALL snakehead::str Circle::describe()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L36: return "C:" + super().describe()
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str describe_1 = Shape::describe();
-    snakehead::shadow::root<0>(snk_roots_, describe_1);
+    snakehead::shadow::root<1>(snk_roots_, describe_1);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     return "C:" + describe_1;

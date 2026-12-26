@@ -325,7 +325,7 @@ inline const snakehead::dyn::Method snk_dyn_DeflateDecoder_p_methods_[] = {
     {"unused_data", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<DeflateDecoder_*>(o)->unused_data()); }},
     {"another", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<DeflateDecoder_*>(o)->another()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_DeflateDecoder_p_{&DeflateDecoder_::descriptor, snk_dyn_DeflateDecoder_p_fields_, 1, snk_dyn_DeflateDecoder_p_methods_, 6, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<DeflateDecoder_>()))); }, "_DeflateDecoder.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<DeflateDecoder_>};
+inline const snakehead::dyn::ClassTable snk_dyn_DeflateDecoder_p_{&DeflateDecoder_::descriptor, snk_dyn_DeflateDecoder_p_fields_, 1, snk_dyn_DeflateDecoder_p_methods_, 6, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<DeflateDecoder_>()))); }, "_DeflateDecoder.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<DeflateDecoder_>};
 inline const bool snk_dyn_DeflateDecoder_p_registered_ = snakehead::dyn::register_class(&snk_dyn_DeflateDecoder_p_);
 
 // the names of class _GzipReader for dynamic code (snakehead::dyn::ClassTable)
@@ -352,7 +352,7 @@ inline const snakehead::dyn::Method snk_dyn_GzipReader_p_methods_[] = {
     {"rewind", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<GzipReader_*>(o)->rewind(); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_GzipReader_p_init_[] = {{"fp", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_GzipReader_p_{&GzipReader_::descriptor, snk_dyn_GzipReader_p_fields_, 6, snk_dyn_GzipReader_p_methods_, 8, nullptr, 0, nullptr, snk_dyn_GzipReader_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<::snk::io::BinaryBase_>(a[0], false); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<GzipReader_>(), a0_))); }, "_GzipReader.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<GzipReader_>};
+inline const snakehead::dyn::ClassTable snk_dyn_GzipReader_p_{&GzipReader_::descriptor, snk_dyn_GzipReader_p_fields_, 6, snk_dyn_GzipReader_p_methods_, 8, nullptr, 0, nullptr, snk_dyn_GzipReader_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<::snk::io::BinaryBase_>(a[0], false); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<GzipReader_>(), a0_))); }, "_GzipReader.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<GzipReader_>};
 inline const bool snk_dyn_GzipReader_p_registered_ = snakehead::dyn::register_class(&snk_dyn_GzipReader_p_);
 
 // the names of class GzipFile for dynamic code (snakehead::dyn::ClassTable)

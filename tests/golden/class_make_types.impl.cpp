@@ -203,12 +203,11 @@ SNK_SMALL void Text::init_(snakehead::str value, Animal* animal, snakehead::Int 
     static constexpr snakehead::Function fn_{"__init__", "class_make_types.py", 40};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(value));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, value);
+    SNK_ROOTS(depth_.context(), decltype(value));
+    snakehead::shadow::root<0>(snk_roots_, value);
     Tag::init_(std::variant<snakehead::Int, snakehead::str,
                std::monostate>{std::in_place_index<1>, value + "!"}, animal, scale);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

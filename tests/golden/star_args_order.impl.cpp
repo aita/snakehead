@@ -75,16 +75,17 @@ SNK_SMALL void Wide::init_(snakehead::list<snakehead::str> names)
     SNK_FRAME(void);
     SNK_ENTER();
     // L46: super().__init__(*names, last=grow(names, "s"))
-    SNK_ROOTS(depth_.context(), decltype(names), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, names);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(names), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, names);
     snakehead::str grow_1 = ::snk::star_args_order::grow(names, "s");
-    snakehead::shadow::root<1>(snk_roots_, grow_1);
+    snakehead::shadow::root<2>(snk_roots_, grow_1);
     snakehead::shadow::safe_point();
     Row::init_(snakehead::tuple_of<snakehead::str>::of(snakehead::spread(names)), grow_1);
-    snakehead::shadow::root<1>(snk_roots_, grow_1);
-    snakehead::shadow::root<0>(snk_roots_, names);
+    snakehead::shadow::root<2>(snk_roots_, grow_1);
+    snakehead::shadow::root<1>(snk_roots_, names);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }

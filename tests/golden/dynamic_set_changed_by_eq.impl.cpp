@@ -849,7 +849,9 @@ void main()
                 snakehead::shadow::unroot<27>(snk_roots_);
                 snakehead::shadow::unroot<28>(snk_roots_);
                 SNK_CHECK(66);
-                snakehead::print(op, act, s->value, t, r);
+                // L67: print(op, act, s, t, r)
+                snakehead::Any snk_h_held67_27_1 = s->value;
+                snakehead::print(op, act, snk_h_held67_27_1, t, r);
                 snakehead::shadow::root<5>(snk_roots_, act);
                 snakehead::shadow::root<4>(snk_roots_, op);
                 snakehead::shadow::root<10>(snk_roots_, r);

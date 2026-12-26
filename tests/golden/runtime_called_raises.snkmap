@@ -167,22 +167,22 @@ l 726 733
 l 734 750
 751 143 try:
 752 147 try:
-755 148 print(V(1.0) + V(-1.0))
-l 753 758
-762 150 print("add", e)
-l 759 771
-772 147 try:
-773 151 for i in range(3):
-780 152 try:
-783 153 d[K(i, i == 1)] = i
-l 781 785
-789 155 print(i, e)
-793 156 continue
-l 786 794
-795 152 try:
-800 157 print(d)
-806 158 print(ks[0], end="; ")
-814 159 print([b])
-f 299 818 74 main
-821 162 main()
-f 822 829 1 <module>
+756 148 print(V(1.0) + V(-1.0))
+l 753 765
+769 150 print("add", e)
+l 766 778
+779 147 try:
+780 151 for i in range(3):
+787 152 try:
+790 153 d[K(i, i == 1)] = i
+l 788 792
+796 155 print(i, e)
+800 156 continue
+l 793 801
+802 152 try:
+807 157 print(d)
+813 158 print(ks[0], end="; ")
+821 159 print([b])
+f 299 825 74 main
+828 162 main()
+f 829 836 1 <module>

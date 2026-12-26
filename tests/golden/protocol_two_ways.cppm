@@ -139,7 +139,7 @@ template <Sized2_protocol Sized2_extra> snakehead::str units(snakehead::list<Siz
         snakehead::shadow::root<2>(snk_roots_, x);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(36);
-        x->unit = snakehead::stored<snakehead::str>(x, x->unit + "s");
+        x->unit = snakehead::stored<snakehead::str>(&x->unit, x->unit + "s");
     }
     // L38: return " ".join([x.unit for x in xs] + [extra.unit])
     snakehead::list<snakehead::str> snk_h_comp_38_20;

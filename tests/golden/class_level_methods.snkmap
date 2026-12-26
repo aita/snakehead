@@ -82,109 +82,109 @@ f 469 476 75 build
 f 480 497 78 about
 500 75 def build(cls) -> "Shape":
 515 84 def kind(cls) -> str:
-520 85 return "square<" + super().kind() + ">"
-f 516 521 84 kind
-524 82 class Square(Shape):
-543 88 class Unit(Square):
-g 570
-g 577
-583 99 def origin(cls) -> "Point":
-591 100 return cls(0, 0)
-f 584 596 99 origin
-599 103 def on_axis(cls, x: int) -> "Point":
-606 104 p = cls(x=x)
-610 105 p.tags.append("axis")
-611 106 return p
-f 600 612 103 on_axis
-615 109 def dist(a: "Point", b: "Point") -> int:
-620 110 return abs(a.x - b.x) + abs(a.y - b.y)
-f 616 621 109 dist
-624 99 def origin(cls) -> "Point":
-636 103 def on_axis(cls, x: int) -> "Point":
-g 673
-679 114 class Point3(Point):
-g 719
-725 124 def unit(cls) -> "Vec":
-727 125 return cls(1.0, 0.0)
-731 128 def dot(a: "Vec", b: "Vec") -> float:
-733 129 return a.x * b.x + a.y * b.y
-737 131 def norm2(self) -> float:
-742 132 return self.dot(self, self)
-f 738 743 131 norm2
-768 160 class Sub(Counter):
-798 166 def at(cls, line: int) -> "ParseError":
-806 167 return cls(f"line {line}")
-f 799 811 166 at
-814 170 def code() -> int:
-816 171 return 65
-820 166 def at(cls, line: int) -> "ParseError":
-839 174 class EmptyInput(ParseError):
-877 150 for i in range(n):
-888 151 yield i * i
-c 865 902 149 Counter_upto
-966 155 for i in range(n):
-977 156 yield f"{cls.__name__}{i}"
-994 157 yield str(cls(i).start)
-c 954 1020 154 Counter_named
-1069 136 def __init__(self, start: int) -> None:
-1074 137 self.start = self.clamp(start)
-1078 138 self.step = self.default_step()
-f 1070 1083 136 __init__
-1086 141 def clamp(n: int) -> int:
-1088 142 return n if n > 0 else 0
-1092 145 def default_step(cls) -> int:
-1099 146 return len(cls.__name__)
-f 1093 1100 145 default_step
-1103 149 def upto(n: int) -> Iterator[int]:
-f 1104 1109 149 upto
-1112 154 def named(cls, n: int) -> Iterator[str]:
-f 1113 1118 154 named
-1140 178 def apply(f: Callable[[int], int], n: int) -> int:
-1147 179 return f(n)
-f 1141 1148 178 apply
-1151 182 def attempt(make: Callable[[], Temperature]) -> None:
-1158 183 try:
-1162 184 print(make().show())
-l 1159 1172
-1176 186 print("TypeError:", e)
-l 1173 1185
-1186 183 try:
-f 1152 1187 182 attempt
-1189 197 attempt(lambda: Strict.from_fahrenheit(1.0))
-f 1190 1201 197 <lambda>
-1205 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
-f 1206 1217 198 <lambda>
-1222 189 def main() -> None:
-1261 190 print(Temperature.to_celsius(212.0), Temperature.names(3), Temperature.names(2, sep="-"))
-1277 191 t = Temperature.from_fahrenheit(50.0)
-1282 192 print(t.show(), t.to_celsius(32.0))
-1293 193 for x in [Temperature.zero(), Reading.zero(), Reading.from_fahrenheit(50.0)]:
-1313 194 print(x.show(), x.zero().show(), type(x).__name__)
-1332 195 print([m.label for m in Temperature.many(3)], [m.show() for m in Reading.many(2)])
-1370 196 attempt(Strict.zero)
-1374 197 attempt(lambda: Strict.from_fahrenheit(1.0))
-1376 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
-1378 199 attempt(NoKeyword.zero)
-1382 200 attempt(Reading.zero)
-1387 202 shapes: list[Shape] = [Shape(), Square(), Unit(), Unit.build(), Shape.build()]
-1408 203 for s in shapes:
-1413 204 print(s.about(), type(s).build().kind())
-1429 205 print(Shape.describe("x "), Square.describe("x "), Unit.describe("x "))
-1451 207 print(Point.origin(), Point.on_axis(4), Point3.origin(), Point3.on_axis(5))
-1484 208 print(len(Point.on_axis(1).tags), len(Point.on_axis(1).tags), Point.dist(Point(1), Point(2, 3)))
-1510 209 print(Vec.unit(), Vec.unit().norm2(), Vec.dot(Vec(1.0, 2.0), Vec(3.0, 4.0)))
-1520 211 print(Counter(-3).start, Counter(3).step, Sub(5).start, Sub(5).step)
-1553 212 print([v for v in Counter.upto(5)], [v for v in Sub(1).upto(3)])
-l 1583 1592
-l 1593 1597
-1608 213 print([v for v in Counter.named(2)], [v for v in Sub.named(2)])
-1652 215 print(apply(Counter.clamp, -4), apply(Counter(1).clamp, 4))
-1673 216 maker = Shape.build
-1678 217 print(maker().about())
-1689 218 try:
-1693 219 raise EmptyInput.at(12)
-l 1690 1698
-1702 221 print(type(e).__name__, e, e.code(), ParseError.code())
-l 1699 1723
-1724 218 try:
-f 1223 1725 189 main
+522 85 return "square<" + super().kind() + ">"
+f 516 523 84 kind
+526 82 class Square(Shape):
+545 88 class Unit(Square):
+g 572
+g 579
+585 99 def origin(cls) -> "Point":
+593 100 return cls(0, 0)
+f 586 598 99 origin
+601 103 def on_axis(cls, x: int) -> "Point":
+608 104 p = cls(x=x)
+612 105 p.tags.append("axis")
+613 106 return p
+f 602 614 103 on_axis
+617 109 def dist(a: "Point", b: "Point") -> int:
+622 110 return abs(a.x - b.x) + abs(a.y - b.y)
+f 618 623 109 dist
+626 99 def origin(cls) -> "Point":
+638 103 def on_axis(cls, x: int) -> "Point":
+g 675
+681 114 class Point3(Point):
+g 721
+727 124 def unit(cls) -> "Vec":
+729 125 return cls(1.0, 0.0)
+733 128 def dot(a: "Vec", b: "Vec") -> float:
+735 129 return a.x * b.x + a.y * b.y
+739 131 def norm2(self) -> float:
+744 132 return self.dot(self, self)
+f 740 745 131 norm2
+770 160 class Sub(Counter):
+800 166 def at(cls, line: int) -> "ParseError":
+808 167 return cls(f"line {line}")
+f 801 813 166 at
+816 170 def code() -> int:
+818 171 return 65
+822 166 def at(cls, line: int) -> "ParseError":
+841 174 class EmptyInput(ParseError):
+879 150 for i in range(n):
+890 151 yield i * i
+c 867 904 149 Counter_upto
+968 155 for i in range(n):
+979 156 yield f"{cls.__name__}{i}"
+996 157 yield str(cls(i).start)
+c 956 1022 154 Counter_named
+1071 136 def __init__(self, start: int) -> None:
+1076 137 self.start = self.clamp(start)
+1080 138 self.step = self.default_step()
+f 1072 1085 136 __init__
+1088 141 def clamp(n: int) -> int:
+1090 142 return n if n > 0 else 0
+1094 145 def default_step(cls) -> int:
+1101 146 return len(cls.__name__)
+f 1095 1102 145 default_step
+1105 149 def upto(n: int) -> Iterator[int]:
+f 1106 1111 149 upto
+1114 154 def named(cls, n: int) -> Iterator[str]:
+f 1115 1120 154 named
+1142 178 def apply(f: Callable[[int], int], n: int) -> int:
+1149 179 return f(n)
+f 1143 1150 178 apply
+1153 182 def attempt(make: Callable[[], Temperature]) -> None:
+1160 183 try:
+1164 184 print(make().show())
+l 1161 1174
+1178 186 print("TypeError:", e)
+l 1175 1187
+1188 183 try:
+f 1154 1189 182 attempt
+1191 197 attempt(lambda: Strict.from_fahrenheit(1.0))
+f 1192 1203 197 <lambda>
+1207 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
+f 1208 1219 198 <lambda>
+1224 189 def main() -> None:
+1263 190 print(Temperature.to_celsius(212.0), Temperature.names(3), Temperature.names(2, sep="-"))
+1279 191 t = Temperature.from_fahrenheit(50.0)
+1284 192 print(t.show(), t.to_celsius(32.0))
+1295 193 for x in [Temperature.zero(), Reading.zero(), Reading.from_fahrenheit(50.0)]:
+1315 194 print(x.show(), x.zero().show(), type(x).__name__)
+1334 195 print([m.label for m in Temperature.many(3)], [m.show() for m in Reading.many(2)])
+1372 196 attempt(Strict.zero)
+1376 197 attempt(lambda: Strict.from_fahrenheit(1.0))
+1378 198 attempt(lambda: NoKeyword.from_fahrenheit(1.0))
+1380 199 attempt(NoKeyword.zero)
+1384 200 attempt(Reading.zero)
+1389 202 shapes: list[Shape] = [Shape(), Square(), Unit(), Unit.build(), Shape.build()]
+1410 203 for s in shapes:
+1415 204 print(s.about(), type(s).build().kind())
+1431 205 print(Shape.describe("x "), Square.describe("x "), Unit.describe("x "))
+1453 207 print(Point.origin(), Point.on_axis(4), Point3.origin(), Point3.on_axis(5))
+1486 208 print(len(Point.on_axis(1).tags), len(Point.on_axis(1).tags), Point.dist(Point(1), Point(2, 3)))
+1512 209 print(Vec.unit(), Vec.unit().norm2(), Vec.dot(Vec(1.0, 2.0), Vec(3.0, 4.0)))
+1522 211 print(Counter(-3).start, Counter(3).step, Sub(5).start, Sub(5).step)
+1555 212 print([v for v in Counter.upto(5)], [v for v in Sub(1).upto(3)])
+l 1585 1594
+l 1595 1599
+1610 213 print([v for v in Counter.named(2)], [v for v in Sub.named(2)])
+1654 215 print(apply(Counter.clamp, -4), apply(Counter(1).clamp, 4))
+1675 216 maker = Shape.build
+1680 217 print(maker().about())
+1691 218 try:
+1695 219 raise EmptyInput.at(12)
+l 1692 1700
+1704 221 print(type(e).__name__, e, e.code(), ParseError.code())
+l 1701 1725
+1726 218 try:
+f 1225 1727 189 main

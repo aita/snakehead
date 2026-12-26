@@ -585,7 +585,7 @@ inline const snakehead::dyn::Method snk_dyn_Doomed_p_methods_[] = {
     {"spare", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Doomed_*>(o)->spare(); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Doomed_p_init_[] = {{"path", 0, false}, {"kind", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Doomed_p_{&Doomed_::descriptor, snk_dyn_Doomed_p_fields_, 1, snk_dyn_Doomed_p_methods_, 2, nullptr, 0, nullptr, snk_dyn_Doomed_p_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Doomed_>(), a0_, a1_))); }, "_Doomed.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Doomed_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Doomed_p_{&Doomed_::descriptor, snk_dyn_Doomed_p_fields_, 1, snk_dyn_Doomed_p_methods_, 2, nullptr, 0, nullptr, snk_dyn_Doomed_p_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Doomed_>(), a0_, a1_))); }, "_Doomed.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Doomed_>};
 inline const bool snk_dyn_Doomed_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Doomed_p_);
 
 // the names of class TemporaryDirectory for dynamic code (snakehead::dyn::ClassTable)

@@ -111,6 +111,8 @@ SNK_SMALL bool F::exit_(const snakehead::Descriptor* a, snakehead::BaseException
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     C::exit_(nullptr, nullptr, nullptr);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
@@ -145,36 +147,37 @@ bool D::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_
     snakehead::Any a = snakehead::box(a_given);
     snakehead::Any b = snakehead::box(static_cast<const snakehead::Object*>(b_given));
     snakehead::Any c = snakehead::box(static_cast<const snakehead::Object*>(c_given));
-    SNK_ROOTS(depth_.context(), decltype(b), snakehead::stack<A>, snakehead::ValueError*,
-              snakehead::str, snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, b);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(b), snakehead::stack<A>,
+              snakehead::ValueError*, snakehead::str, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::stack<A> a_obj;
-    snakehead::shadow::root<1>(snk_roots_, a_obj);
+    snakehead::shadow::root<2>(snk_roots_, a_obj);
     if (snakehead::any_is_object<snakehead::ValueError>(b)) {
-        snakehead::shadow::root<0>(snk_roots_, b);
+        snakehead::shadow::root<1>(snk_roots_, b);
         // L51: print("D", b)
         snakehead::ValueError* tmp_1 = snakehead::unbox_object<snakehead::ValueError>(b, nullptr);
-        snakehead::shadow::root<2>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, b);
+        snakehead::shadow::root<3>(snk_roots_, tmp_1);
+        snakehead::shadow::root<1>(snk_roots_, b);
         SNK_CHECK(51);
         snakehead::shadow::safe_point();
         snakehead::str tmp_2 = snakehead::exception_str(tmp_1);
-        snakehead::shadow::root<3>(snk_roots_, tmp_2);
-        snakehead::shadow::root<2>(snk_roots_, tmp_1);
-        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::root<4>(snk_roots_, tmp_2);
+        snakehead::shadow::root<3>(snk_roots_, tmp_1);
+        snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(51);
         snakehead::shadow::safe_point();
         snakehead::print("D", tmp_2);
-        snakehead::shadow::root<3>(snk_roots_, tmp_2);
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::root<4>(snk_roots_, tmp_2);
+        snakehead::shadow::unroot<4>(snk_roots_);
         SNK_CHECK(51);
         snakehead::shadow::safe_point();
         A::exit_(a_given, b_given, c_given);
         SNK_CHECK(52);
     } else {
-        snakehead::shadow::root<0>(snk_roots_, b);
+        snakehead::shadow::root<1>(snk_roots_, b);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     bool r = A::exit_(a_given,
                       snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::Int(1))),
@@ -183,7 +186,7 @@ bool D::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = a_obj.make();
-        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<5>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         snakehead::with_(snk_fn_, 54, snk_held_1, [&](void) {
             SNK_FRAME(void);
@@ -271,18 +274,19 @@ void Closing::close()
     static constexpr snakehead::Function fn_{"close", "exit_super.py", 86};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::ValueError*);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::ValueError*);
+    snakehead::shadow::root<0>(snk_roots_, this);
     Typed::exit_(nullptr);
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
     // L88: super().__exit__(ValueError, ValueError(5), made("tb"))
     snakehead::ValueError* b = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::Int(5)));
-    snakehead::shadow::root<0>(snk_roots_, b);
+    snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::safe_point();
     snakehead::Traceback* made_1 = ::snk::exit_super::made("tb");
     SNK_CHECK(88);
     Typed::exit_((static_cast<void>(made_1) , b));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(88);
     snakehead::shadow::safe_point();
 }
@@ -307,6 +311,8 @@ bool ClosingObjects::close()
     static constexpr snakehead::Function fn_{"close", "exit_super.py", 92};
     SNK_FRAME(bool);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     A::exit_(nullptr, nullptr, nullptr);
     SNK_CHECK(93);
     snakehead::shadow::safe_point();

@@ -88,9 +88,10 @@ SNK_SMALL snakehead::str S::repr_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L17: return "S" + super().__repr__()
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str _repr_1 = R::repr_();
-    snakehead::shadow::root<0>(snk_roots_, _repr_1);
+    snakehead::shadow::root<1>(snk_roots_, _repr_1);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     return "S" + _repr_1;

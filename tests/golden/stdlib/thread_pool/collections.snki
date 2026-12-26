@@ -29,7 +29,7 @@ class deque: heap
   def __setitem__(i: int, x: T) -> None: may raise IndexError; may allocate; escapes x
   def __delitem__(i: int) -> None: may raise IndexError, KeyError, ValueError; may allocate
   def __contains__(x: T) -> bool: may raise IndexError, RuntimeError; may allocate; escapes x
-  def __repr__() -> str: may raise ValueError; may allocate
+  def __repr__() -> str: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, TypeError; may allocate
   def clear() -> None: may allocate
   def copy() -> deque[T]: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, TimeoutError, KeyError, AssertionError; may allocate
   def __copy__() -> deque[T]: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, TimeoutError, KeyError, AssertionError; may allocate
@@ -44,4 +44,4 @@ class deque: heap
   def __mul__(value: int) -> deque[T]: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, TimeoutError, KeyError, AssertionError; may allocate
   def __imul__(value: int) -> deque[T]: may raise ValueError, IndexError, KeyError; may allocate; escapes self
   def __eq__(other: deque[T]) -> bool: may raise ValueError; may allocate
-cpp-interface 8461da1f706f155759e644314abfa526
+cpp-interface 19c77481fc009aa8e4b65324aad1c7f7

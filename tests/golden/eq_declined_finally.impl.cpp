@@ -326,8 +326,9 @@ SNK_SMALL bool Branch::eq_(K* other)
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     if (snakehead::is<Branch>(other) && static_cast<Branch*>(other)->n == std::variant<snakehead::Int,
         std::monostate>{std::in_place_index<0>, 7}) {
         // L78: super().__eq__(other)

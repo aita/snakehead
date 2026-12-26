@@ -262,8 +262,9 @@ SNK_SMALL snakehead::bytes BZ2File::_rest()
 snakehead::bytes BZ2File::readline(std::variant<snakehead::Int, std::monostate> size)
 {
     SNK_LIB_FRAME(snakehead::bytes);
-    SNK_ROOTS(snakehead::ctx(), decltype(size));
-    snakehead::shadow::root<0>(snk_roots_, size);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(size));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, size);
     if (size.index() == 1) {
         // L112: raise TypeError("Integer argument expected")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("Integer argument expected"))),
@@ -285,8 +286,9 @@ snakehead::list<snakehead::bytes> BZ2File::readlines(std::variant<snakehead::Int
                                                      std::monostate> size)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::bytes>);
-    SNK_ROOTS(snakehead::ctx(), decltype(size));
-    snakehead::shadow::root<0>(snk_roots_, size);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(size));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, size);
     if (size.index() == 1) {
         // L123: raise TypeError("Integer argument expected")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("Integer argument expected"))),

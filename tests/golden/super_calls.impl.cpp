@@ -74,9 +74,10 @@ SNK_SMALL snakehead::str Player::describe()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L57: return "player, " + super().describe()
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str describe_1 = Entity::describe();
-    snakehead::shadow::root<0>(snk_roots_, describe_1);
+    snakehead::shadow::root<1>(snk_roots_, describe_1);
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
     return "player, " + describe_1;
@@ -89,11 +90,12 @@ snakehead::list<snakehead::str> Player::lines()
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::list<snakehead::str> snk_h_comp_62_12;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str,
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::str>, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
               snakehead::Iterator<snakehead::str>*, snakehead::Iterator<snakehead::str>*,
               snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_62_12);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_62_12);
     for (std::int64_t snk_h_v_i_62_12 = 0; snk_h_v_i_62_12 < 2; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(62);
@@ -103,53 +105,53 @@ snakehead::list<snakehead::str> Player::lines()
             snakehead::shadow::safe_point();
             // L62: [super().describe() + str(i) for i in range(2)]
             snakehead::str describe_1 = Entity::describe();
-            snakehead::shadow::root<1>(snk_roots_, describe_1);
+            snakehead::shadow::root<2>(snk_roots_, describe_1);
             SNK_CHECK(62);
             snk_h_comp_62_12.append(snakehead::format(describe_1, snk_h_v_i_62_12));
-            snakehead::shadow::root<1>(snk_roots_, describe_1);
-            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::root<2>(snk_roots_, describe_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
         }
     }
     snakehead::list<snakehead::str> a = snk_h_comp_62_12;
-    snakehead::shadow::root<2>(snk_roots_, a);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, a);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L63: b = sorted(p for p in super().parts())
     snakehead::list<snakehead::str> snk_h_comp_63_18;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_63_18);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_63_18);
     snakehead::str snk_h_v_p_63_18;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_v_p_63_18);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_v_p_63_18);
     // L63: (p for p in super().parts())
     snakehead::Iterator<snakehead::str>* parts_1 = Mover::parts();
-    snakehead::shadow::root<5>(snk_roots_, parts_1);
+    snakehead::shadow::root<6>(snk_roots_, parts_1);
     SNK_CHECK(63);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::str>* generator_1 = parts_1;
-    snakehead::shadow::root<6>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::root<7>(snk_roots_, generator_1);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             while (generator_1->next(snk_h_v_p_63_18)) {
-                snakehead::shadow::root<4>(snk_roots_, snk_h_v_p_63_18);
+                snakehead::shadow::root<5>(snk_roots_, snk_h_v_p_63_18);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(63);
                 snk_h_comp_63_18.append(snk_h_v_p_63_18);
             }
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_p_63_18);
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_p_63_18);
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
-            snakehead::shadow::root<6>(snk_roots_, generator_1);
+            snakehead::shadow::root<7>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(63);
     snk_h_comp_63_18.sort(false);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> b = snk_h_comp_63_18;
-    snakehead::shadow::root<7>(snk_roots_, b);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<8>(snk_roots_, b);
+    snakehead::shadow::unroot<4>(snk_roots_);
     return a + b;
 }
 
@@ -433,9 +435,10 @@ snakehead::str Mover::str_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L42: return "mover " + super().__str__()
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::str _str_1 = Entity::str_();
-    snakehead::shadow::root<0>(snk_roots_, _str_1);
+    snakehead::shadow::root<1>(snk_roots_, _str_1);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     return "mover " + _str_1;

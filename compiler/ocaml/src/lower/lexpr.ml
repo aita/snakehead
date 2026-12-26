@@ -546,10 +546,11 @@ let stored_field_ty (objh : expr) (f : field) =
   match objh.ty with TClass c -> Semantic.Types.member_ty c f.fty | _ -> f.fty
 
 (* The holder of a field store: the object (co) of a heap class, else the field's own address
-   (a value class's field is inside whatever holds the value) *)
+   (a value class's field is inside whatever holds the value; a Protocol's is the field of the object
+   that it stands for, not of the wrapper that the program has in hand) *)
 let field_holder (objh : expr) (co : C.expr) (target : C.expr) =
   match objh.ty with
-  | TClass c when not c.value -> co
+  | TClass c when not c.value && not (is_protocol c) -> co
   | _ -> C.Un ("&", target)
 
 let set_at (cl : C.expr) (ci : C.expr) (cv : C.expr) = C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; cv ]))
@@ -2434,7 +2435,11 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
            | Self -> self_member fx name
            | _ -> (match r.ty with TClass c when c.value -> C.Dot (cr, name) | _ -> C.Arrow (cr, name))
          in
-         C.Call (mark target, List.tl cargs))
+         (* v + w of a class held by value reads as the Python does *)
+         (match (target, List.tl cargs) with
+          | C.Dot (a, ("operator+" | "operator-" | "operator*" | "operator/" as op)), [ b ] ->
+            C.Bin (String.sub op 8 1, bulk_operand a, b)
+          | _, rest -> C.Call (mark target, rest)))
     | Super ({ mhost = Some x; _ } as m) ->
       let r, cr = Option.get recv in
       host_method_call ~super:true m x (match r.e with Self -> self_expr fx | _ -> cr) (List.tl args) (List.tl kargs)

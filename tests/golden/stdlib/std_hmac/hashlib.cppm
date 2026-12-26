@@ -283,7 +283,7 @@ inline const snakehead::dyn::Method snk_dyn_Hash_p_methods_[] = {
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Hash_*>(o)->repr_()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Hash_p_init_[] = {{"algorithm", 0, false}, {"state", 0, false}, {"digest_size", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Hash_p_{&Hash_::descriptor, snk_dyn_Hash_p_fields_, 5, snk_dyn_Hash_p_methods_, 6, nullptr, 0, nullptr, snk_dyn_Hash_p_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a2_ = snakehead::dyn::to_int(a[2]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Hash_>(), a0_, a[1], a2_))); }, "_Hash.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Hash_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Hash_p_{&Hash_::descriptor, snk_dyn_Hash_p_fields_, 5, snk_dyn_Hash_p_methods_, 6, nullptr, 0, nullptr, snk_dyn_Hash_p_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a2_ = snakehead::dyn::to_int(a[2]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Hash_>(), a0_, a[1], a2_))); }, "_Hash.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Hash_>};
 inline const bool snk_dyn_Hash_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Hash_p_);
 
 }  // namespace snk::hashlib

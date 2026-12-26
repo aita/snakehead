@@ -63,6 +63,8 @@ SNK_SMALL snakehead::str Named::get()
     static constexpr snakehead::Function fn_{"get", "generic_base.py", 74};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("<", Box<snakehead::str>::get(), ">");
 }
 

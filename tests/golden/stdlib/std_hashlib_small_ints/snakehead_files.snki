@@ -1,0 +1,14 @@
+snakehead-interface 1
+module snakehead_files (../../stdlib/snakehead_files.py)
+imports 
+const EINTR: int = -4
+class PathLike: heap
+  def __fspath__() -> str: noalloc
+def fspath(path: PathLike | str) -> str: noalloc; escapes path
+def check_signals() -> None: may raise Exception; may allocate
+def taken(n: int) -> bytes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError; may allocate; escapes n
+def _text(code: int) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate; escapes code
+def os_error(code: int) -> OSError: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate; escapes code
+def path_error(code: int, path: str) -> OSError: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate; escapes code, path
+def encode_path(path: str) -> bytes: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate; escapes path
+cpp-interface 338071f7d988c6b1ebb2b3dc7e2af26e

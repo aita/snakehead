@@ -186,10 +186,14 @@ void f(snakehead::Any a, snakehead::Any b)
     SNK_CHECK(37);
     snakehead::print_with(" ", " | ", tmp_4);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::dyn::eq(snakehead::box(snakehead::list<snakehead::Any>{a}),
-                                        snakehead::box(snakehead::list<snakehead::Any>{b})));
+    // L38: print([a] == [b])
+    bool tmp_5 = snakehead::dyn::eq(snakehead::box(snakehead::list<snakehead::Any>{a}),
+                                    snakehead::box(snakehead::list<snakehead::Any>{b}));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(38);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_5);
     snakehead::shadow::safe_point();
 }
 

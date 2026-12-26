@@ -298,7 +298,8 @@ void main()
     Named* b = named_of_obj_2.make(lazy_4);
     snakehead::shadow::root<18>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    snakehead::proto_set(Named_name_(b)) = snakehead::stored<snakehead::str>(b, "via the protocol");
+    snakehead::proto_set(Named_name_(b)) = snakehead::stored<snakehead::str>(&snakehead::proto_set(Named_name_(b)),
+                                                                             "via the protocol");
     snakehead::shadow::root<18>(snk_roots_, b);
     snakehead::shadow::safe_point();
     // L87: print(b.name, hasattr(late, "size"))

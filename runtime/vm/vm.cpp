@@ -3067,6 +3067,7 @@ Word call_function(const Func* f, Word* args, std::uint32_t n);
 Word call_function(const Func* f, Word* args, std::uint32_t n);
 std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
+bool any_eq(Word a, Word b);     // a == b, by dyn_compare
 int value_equal(Word a, Word b);   // dynamic.inc
 #ifndef SNAKEHEAD_VM_C_STACK_MARGIN   // (c_stack_low)
 #define SNAKEHEAD_VM_C_STACK_MARGIN 3072
@@ -3635,7 +3636,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
                     return false;
             return true;
         }
-        return any_equal(a, b);
+        return direct ? any_eq(a, b) : any_equal(a, b);   // (an object that is both is asked all the same)
     default: return a.p == b.p;
     }
 }
@@ -4539,6 +4540,11 @@ slog::Value log_any(slog::Convert& c, Word w)
         });
     if (is_set_object(o))
         return snakehead::raise_kind(FaultKind::TypeError, "log: a set has no order; pass sorted(s)"), slog::Value();
+    // an Enum's member of dynamic code (stdlib/_enum.py): Color.RED, whatever its __str__ and __repr__
+    if (const VClass* k = script_class(w); k != nullptr && std::ranges::find(k->fields, "_sort_order_") != k->fields.end())
+        if (const auto at = std::ranges::find(k->fields, "_name_"); at != k->fields.end())
+            if (const Word name = fields_of(o)[at - k->fields.begin()]; any_kind(name) == A_OBJ && name.p->type == &StrObject::gc_type)
+                return c.text(std::string(any_type_name(w)) + "." + std::string(as_str(name).view()));
     return log_object(c, {w, nullptr, 0});
 }
 

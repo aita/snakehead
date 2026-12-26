@@ -63,6 +63,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     other faults keep the general rule (an operand that can fault is ordered against operands
     with effects, not against other faults), so of two other faults in one expression either
     may be the one reported.
+  - A frozen dataclass or a NamedTuple of values with an `__eq__` of its own is a value struct only where that `__eq__` is sure of an
+    object and itself: `isinstance()` of the class and `==` of fields that are no floats (`compiler/ocaml/src/semantic/own_eq.ml`). With
+    another it is an object of the heap, as CPython's containers take one object for the same without asking `==`
+    (`tests/cases/value_dataclass_own_eq.py`).
   - Value structs (frozen dataclasses of value fields, value NamedTuples; a dynamic module's
     are heap objects; a typed module's goes into an `Any` of a program with dynamic code in an object of its
     own, `snakehead::ValueBox`, and is copied out of it) are aggregates built
@@ -92,6 +96,15 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   overrides a typed one the same way: the bridge boxes the arguments and reads the result as the
   typed method's (a value of another type is a TypeError there); dynamic code's own calls, found by
   name, reach the method behind it (`tests/modules/dynoverride`).
+  A method of dynamic code that gives None alone is a C++ `void` function, unless a class of the program,
+  in whatever module, overrides it with one that gives a value: what calls it may then get the other's, so
+  the result of each method of the family is an Any (`Decl.gives_more`; the program is loaded once more
+  with it). So it is in one module for methods whose results differ otherwise and whose parameters do
+  not; where the parameters differ too, a call, typed code's as well, finds the method by name and none of them is
+  virtual.
+  A typed module's `-> None` stays as its hint says, and dynamic code looks a call of such a method up by
+  name. At the REPL's prompt, where a later chunk may override any, the properties, static and class methods
+  that give None alone give an Any. Tests: `tests/modules/dynnone`.
 - `super().m(args)` in a method (a generator method too) calls the method `m` the base classes
   give (the nearest above the class), on `self`, as itself: the C++ call names the class that
   defines it (`Entity::update(dt)`, the callee `Hir.Super`), so no override is called, as
@@ -425,6 +438,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     value; of another, read it into a local.
   - Dynamic code reads them by the same hidden methods, which every class has in a program with a
     dynamic module (in the VM; in C++ such a read stops as not run yet).
+  - `cls.x = v` in a class method assigns the class's own constant where no class of the program derives from it
+    (`Check.only_class`; `tests/cases/class_method_attributes.py`); of a class with one below it, and `D.x = v` of a constant that a base of `D` binds, an
+    error: CPython would give the class an attribute of its own.
+  - A descriptor (a class with `__get__`, `__set__`, `__delete__` or `__set_name__`) is an error, as `__getattr__` is: nothing would call it.
   - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
     the `TypeError` of row 18 for another value.
 - **`__slots__`** in a class body (`tests/cases/class_slots.py`): a tuple or a list of names written out, or one

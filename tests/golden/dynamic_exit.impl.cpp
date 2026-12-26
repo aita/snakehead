@@ -105,10 +105,11 @@ SNK_SMALL snakehead::Any V::exit_(snakehead::Any t, snakehead::Any v, snakehead:
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(t), decltype(v), decltype(tb));
-    snakehead::shadow::root<0>(snk_roots_, t);
-    snakehead::shadow::root<1>(snk_roots_, v);
-    snakehead::shadow::root<2>(snk_roots_, tb);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(t), decltype(v), decltype(tb));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, t);
+    snakehead::shadow::root<2>(snk_roots_, v);
+    snakehead::shadow::root<3>(snk_roots_, tb);
     snakehead::print("V");
     snakehead::shadow::safe_point();
     // L25: return super().__exit__(t, v, tb)

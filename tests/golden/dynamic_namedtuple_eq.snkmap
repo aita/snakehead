@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file dynamic_namedtuple_eq.cppm dynamic_namedtuple_eq.py
 20 7 class R(NamedTuple):
-51 21 class U(NamedTuple):
-79 43 show(lambda: r[2])
-87 44 show(lambda: mk())
+48 21 class U(NamedTuple):
+76 43 show(lambda: r[2])
+84 44 show(lambda: mk())
+g 119
+g 120
+g 121
 g 122
-g 123
-g 124
-g 125
-126 44 show(lambda: mk())
-g 145
-g 146
-147 44 show(lambda: mk())
+123 44 show(lambda: mk())
+g 142
+g 143
+144 44 show(lambda: mk())
 file dynamic_namedtuple_eq.impl.cpp dynamic_namedtuple_eq.py
 27 11 def __eq__(self, o):
 37 12 return isinstance(o, tuple) and self[0] == o[0]

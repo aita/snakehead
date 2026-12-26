@@ -2146,157 +2146,157 @@ g 50
 393 509 raise ValueError("mode argument wrong value, it should be ZstdCompressor.FLUSH_FRAME or "
 397 511 return self._run(b"", mode)
 416 513 def set_pledged_input_size(self, size: int | None, /) -> None:
-422 528 if size is not None and (size < 0 or size >= 18446744073709551614):
-428 529 raise ValueError("size argument should be a positive int less than 18446744073709551614")
-433 530 if self.last_mode != 2:
-435 531 raise ValueError("set_pledged_input_size() method must be called when last_mode == FLUSH_FRAME")
-439 532 _raise(_pledge(self._stream, -1 if size is None else size))
-449 440 class ZstdCompressor:
-483 547 def __init__(self, zstd_dict: Any = None, options: dict[int, int] | None = None) -> None:
-487 548 reply = _open(False)
-496 549 _raise(reply)
-499 550 self._stream: Any = _made(reply)
-503 551 self._input: bytes = b""
-504 552 self.eof: bool = False
-505 553 self.needs_input: bool = True
-506 554 self.unused_data: bytes = b""
-507 555 if zstd_dict is not None:
-508 556 _set_dict(self._stream, zstd_dict, 0)
-511 557 if options is not None:
-512 558 _set_options(self._stream, options)
-519 560 def decompress(self, data: bytes, max_length: int = -1) -> bytes:
-522 561 """Decompress *data*, returning uncompressed bytes if possible, or b'' otherwise.
-535 584 limit = _c_size(max_length)
-553 585 if self.eof:
-555 586 raise EOFError("Already at the end of a Zstandard frame.")
-558 587 given = self._input + data if self._input else data
-560 588 self._input = b""
-561 589 self.needs_input = True
-563 590 reply = _decompress(self._stream, given, limit)
-578 591 _raise(reply)
-581 592 out = _data(reply)
-588 593 left = _left(reply)
-595 594 rest = given[len(given) - left:] if left else b""
-630 595 if _ended(reply):
-634 596 self.eof = True
-635 597 self.needs_input = False
-637 598 self.unused_data = rest
-643 600 self._input = rest
-648 602 self.needs_input = not rest and len(out) != max_length
-660 603 return out
-690 56 def _failure(reply: Any) -> int: ...
-700 60 def _message(reply: Any) -> str: ...
-710 64 def _data(reply: Any) -> bytes: ...
-720 68 def _ended(reply: Any) -> bool: ...
-730 72 def _left(reply: Any) -> int: ...
-740 76 def _made(reply: Any) -> Any: ...
-750 80 def _version() -> str: ...
-756 84 def _version_number() -> int: ...
-762 88 def _default_level() -> int: ...
-768 92 def _bound(key: int, compressing: bool, highest: bool) -> Any: ...
-774 96 def _open_dict(content: bytes) -> Any: ...
-780 100 def _open(compressing: bool) -> Any: ...
-786 104 def _set_parameter(stream: Any, key: int, value: int) -> Any: ...
-800 108 def _load_dict(stream: Any, dictionary: Any, how: int) -> Any: ...
-816 112 def _pledge(stream: Any, size: int) -> Any: ...
-829 116 def _compress(stream: Any, data: bytes, mode: int) -> Any: ...
-843 120 def _decompress(stream: Any, data: bytes, max_length: int) -> Any: ...
-857 124 def _train(samples: bytes, sizes: bytes, dict_size: int) -> Any: ...
-864 128 def _finalize(content: bytes, samples: bytes, sizes: bytes, dict_size: int, level: int) -> Any: ...
-872 132 def _frame_size(frame: bytes) -> Any: ...
-878 136 def _frame_info(frame: bytes) -> Any: ...
-884 139 def _raise(reply: Any) -> None:
-887 140 """raises what a call's reply says went wrong"""
-893 141 failure = _failure(reply)
-899 142 if failure == 1:
-903 143 raise ZstdError(_message(reply))
-911 144 if failure == 2:
-915 145 raise ValueError(_message(reply))
-923 146 if failure == 3:
-927 147 raise MemoryError()
-936 179 def get_frame_info(frame_buffer: bytes) -> FrameInfo:
-939 180 """Get Zstandard frame information from a frame header.
-947 194 reply = _frame_info(frame_buffer)
-948 195 _raise(reply)
-951 196 size = _message(reply)
-956 197 return FrameInfo(int(size) if size else None, _left(reply))
-976 200 def get_frame_size(frame_buffer: bytes) -> int:
-979 201 """Get the size of a Zstandard frame, including the header and optional checksum.
-983 207 reply = _frame_size(frame_buffer)
-984 208 _raise(reply)
-987 209 return _left(reply)
-998 289 def _samples(samples: Iterable[bytes], empty: str) -> tuple[bytes, bytes]:
-1005 290 """all the samples, and the size of each, as the runtime takes them"""
-1009 291 each = [sample for sample in samples]
-1035 292 chunks = b"".join(each)
-1040 293 if not chunks:
-1044 294 raise ValueError(empty)
-1047 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
-1102 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
-1105 299 """Return a ZstdDict representing a trained Zstandard dictionary.
-1120 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
-1133 307 if _c_size(dict_size) <= 0:
-1138 308 raise ValueError("dict_size argument should be positive number.")
-1142 309 reply = _train(chunks, sizes, dict_size)
-1154 310 _raise(reply)
-1157 311 return ZstdDict(_data(reply))
-1167 314 def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: int, level: int) -> ZstdDict:
-1171 315 """Return a ZstdDict representing a finalized Zstandard dictionary.
-1189 333 chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
-1202 334 if _c_size(dict_size) <= 0:
-1207 335 raise ValueError("dict_size argument should be positive number.")
-1211 336 reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
-1231 337 _raise(reply)
-1234 338 return ZstdDict(_data(reply))
-1248 407 def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
-1252 408 lowest = _bound(parameter, compressing, False)
-1260 409 _raise(lowest)
-1263 410 return _left(lowest), _left(_bound(parameter, compressing, True))
-1275 413 def _c_size(value: int) -> int:
-1278 414 if value > 9223372036854775807 or value < -9223372036854775808:
-1280 415 raise OverflowError("Python int too large to convert to C ssize_t")
-1283 416 return value
-1287 419 def _c_int(value: int) -> int:
-1290 420 if not -2147483648 <= value <= 2147483647:
-1292 421 raise OverflowError("Python int too large to convert to C int")
-1295 422 return value
-1299 425 def _set_options(stream: Any, options: dict[int, int]) -> None:
-1302 426 for key, value in options.items():
-1321 427 _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
-1336 426 for key, value in options.items():
-1340 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
-1343 431 given = zstd_dict
-1355 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
-1373 433 given = zstd_dict[0]
-1377 434 how = zstd_dict[1]
-1385 435 if not isinstance(given, ZstdDict):
-1388 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
-1394 437 _raise(_load_dict(stream, given._dict, how))
-1413 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
-1419 607 """Return Zstandard compressed *data* as bytes.
-1429 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
-1436 619 return comp.compress(data, mode=2)
-1450 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
-1458 623 """Decompress one or more frames of Zstandard compressed *data*.
-1460 632 results: list[bytes] = []
-1468 633 while True:
-1470 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
-1475 635 results.append(decomp.decompress(data))
-1484 636 if not decomp.eof:
-1490 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1494 638 data = decomp.unused_data
-1498 639 if not data:
-1499 640 break
-1504 641 return b"".join(results)
-1511 367 def bounds(self) -> tuple[int, int]:
-1515 372 return _bounds(self.value, True)
-1525 380 def bounds(self) -> tuple[int, int]:
-1529 385 return _bounds(self.value, False)
-1536 0 
-1540 150 zstd_version: str = _version()
-1542 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1552 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1556 0 
+422 528 if size is not None and (size < 0 or ((size >> 1) + 1) >> 63 > 0):   # (>= 2**64 - 2)
+426 529 raise ValueError("size argument should be a positive int less than 18446744073709551614")
+431 530 if self.last_mode != 2:
+433 531 raise ValueError("set_pledged_input_size() method must be called when last_mode == FLUSH_FRAME")
+437 532 _raise(_pledge(self._stream, -1 if size is None else size))
+447 440 class ZstdCompressor:
+481 547 def __init__(self, zstd_dict: Any = None, options: dict[int, int] | None = None) -> None:
+485 548 reply = _open(False)
+494 549 _raise(reply)
+497 550 self._stream: Any = _made(reply)
+501 551 self._input: bytes = b""
+502 552 self.eof: bool = False
+503 553 self.needs_input: bool = True
+504 554 self.unused_data: bytes = b""
+505 555 if zstd_dict is not None:
+506 556 _set_dict(self._stream, zstd_dict, 0)
+509 557 if options is not None:
+510 558 _set_options(self._stream, options)
+517 560 def decompress(self, data: bytes, max_length: int = -1) -> bytes:
+520 561 """Decompress *data*, returning uncompressed bytes if possible, or b'' otherwise.
+533 584 limit = _c_size(max_length)
+551 585 if self.eof:
+553 586 raise EOFError("Already at the end of a Zstandard frame.")
+556 587 given = self._input + data if self._input else data
+558 588 self._input = b""
+559 589 self.needs_input = True
+561 590 reply = _decompress(self._stream, given, limit)
+576 591 _raise(reply)
+579 592 out = _data(reply)
+586 593 left = _left(reply)
+593 594 rest = given[len(given) - left:] if left else b""
+628 595 if _ended(reply):
+632 596 self.eof = True
+633 597 self.needs_input = False
+635 598 self.unused_data = rest
+641 600 self._input = rest
+646 602 self.needs_input = not rest and len(out) != max_length
+658 603 return out
+688 56 def _failure(reply: Any) -> int: ...
+698 60 def _message(reply: Any) -> str: ...
+708 64 def _data(reply: Any) -> bytes: ...
+718 68 def _ended(reply: Any) -> bool: ...
+728 72 def _left(reply: Any) -> int: ...
+738 76 def _made(reply: Any) -> Any: ...
+748 80 def _version() -> str: ...
+754 84 def _version_number() -> int: ...
+760 88 def _default_level() -> int: ...
+766 92 def _bound(key: int, compressing: bool, highest: bool) -> Any: ...
+772 96 def _open_dict(content: bytes) -> Any: ...
+778 100 def _open(compressing: bool) -> Any: ...
+784 104 def _set_parameter(stream: Any, key: int, value: int) -> Any: ...
+798 108 def _load_dict(stream: Any, dictionary: Any, how: int) -> Any: ...
+814 112 def _pledge(stream: Any, size: int) -> Any: ...
+827 116 def _compress(stream: Any, data: bytes, mode: int) -> Any: ...
+841 120 def _decompress(stream: Any, data: bytes, max_length: int) -> Any: ...
+855 124 def _train(samples: bytes, sizes: bytes, dict_size: int) -> Any: ...
+862 128 def _finalize(content: bytes, samples: bytes, sizes: bytes, dict_size: int, level: int) -> Any: ...
+870 132 def _frame_size(frame: bytes) -> Any: ...
+876 136 def _frame_info(frame: bytes) -> Any: ...
+882 139 def _raise(reply: Any) -> None:
+885 140 """raises what a call's reply says went wrong"""
+891 141 failure = _failure(reply)
+897 142 if failure == 1:
+901 143 raise ZstdError(_message(reply))
+909 144 if failure == 2:
+913 145 raise ValueError(_message(reply))
+921 146 if failure == 3:
+925 147 raise MemoryError()
+934 179 def get_frame_info(frame_buffer: bytes) -> FrameInfo:
+937 180 """Get Zstandard frame information from a frame header.
+945 194 reply = _frame_info(frame_buffer)
+946 195 _raise(reply)
+949 196 size = _message(reply)
+954 197 return FrameInfo(int(size) if size else None, _left(reply))
+974 200 def get_frame_size(frame_buffer: bytes) -> int:
+977 201 """Get the size of a Zstandard frame, including the header and optional checksum.
+981 207 reply = _frame_size(frame_buffer)
+982 208 _raise(reply)
+985 209 return _left(reply)
+996 289 def _samples(samples: Iterable[bytes], empty: str) -> tuple[bytes, bytes]:
+1003 290 """all the samples, and the size of each, as the runtime takes them"""
+1007 291 each = [sample for sample in samples]
+1033 292 chunks = b"".join(each)
+1038 293 if not chunks:
+1042 294 raise ValueError(empty)
+1045 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
+1100 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
+1103 299 """Return a ZstdDict representing a trained Zstandard dictionary.
+1118 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
+1131 307 if _c_size(dict_size) <= 0:
+1136 308 raise ValueError("dict_size argument should be positive number.")
+1140 309 reply = _train(chunks, sizes, dict_size)
+1152 310 _raise(reply)
+1155 311 return ZstdDict(_data(reply))
+1165 314 def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: int, level: int) -> ZstdDict:
+1169 315 """Return a ZstdDict representing a finalized Zstandard dictionary.
+1187 333 chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
+1200 334 if _c_size(dict_size) <= 0:
+1205 335 raise ValueError("dict_size argument should be positive number.")
+1209 336 reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
+1229 337 _raise(reply)
+1232 338 return ZstdDict(_data(reply))
+1246 407 def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
+1250 408 lowest = _bound(parameter, compressing, False)
+1258 409 _raise(lowest)
+1261 410 return _left(lowest), _left(_bound(parameter, compressing, True))
+1273 413 def _c_size(value: int) -> int:
+1276 414 if value > 9223372036854775807 or value < -9223372036854775808:
+1278 415 raise OverflowError("Python int too large to convert to C ssize_t")
+1281 416 return value
+1285 419 def _c_int(value: int) -> int:
+1288 420 if not -2147483648 <= value <= 2147483647:
+1290 421 raise OverflowError("Python int too large to convert to C int")
+1293 422 return value
+1297 425 def _set_options(stream: Any, options: dict[int, int]) -> None:
+1300 426 for key, value in options.items():
+1319 427 _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
+1334 426 for key, value in options.items():
+1338 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
+1341 431 given = zstd_dict
+1353 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
+1371 433 given = zstd_dict[0]
+1375 434 how = zstd_dict[1]
+1383 435 if not isinstance(given, ZstdDict):
+1386 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
+1392 437 _raise(_load_dict(stream, given._dict, how))
+1411 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
+1417 607 """Return Zstandard compressed *data* as bytes.
+1427 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
+1434 619 return comp.compress(data, mode=2)
+1448 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
+1456 623 """Decompress one or more frames of Zstandard compressed *data*.
+1458 632 results: list[bytes] = []
+1466 633 while True:
+1468 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
+1473 635 results.append(decomp.decompress(data))
+1482 636 if not decomp.eof:
+1488 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1492 638 data = decomp.unused_data
+1496 639 if not data:
+1497 640 break
+1502 641 return b"".join(results)
+1509 367 def bounds(self) -> tuple[int, int]:
+1513 372 return _bounds(self.value, True)
+1523 380 def bounds(self) -> tuple[int, int]:
+1527 385 return _bounds(self.value, False)
+1534 0 
+1538 150 zstd_version: str = _version()
+1540 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1550 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1554 0 
 file compression._streams.cppm ../../stdlib/compression/_streams.py
 34 55 class Decoder:
 64 79 class DecompressReader:

@@ -377,11 +377,6 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const 
 export namespace snk::snakehead_osbase {
 
 struct Environ;
-
-}  // namespace snk::snakehead_osbase
-
-namespace snk::snakehead_osbase {
-
 void put(snakehead::str name, snakehead::str value);
 void remove(snakehead::str name);
 
@@ -481,19 +476,11 @@ struct Environ_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snakehea
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace snk::snakehead_osbase
-
-namespace snk::snakehead_osbase {
-
 // L222: def put(name: str, value: str) -> None:
 void put(snakehead::str name, snakehead::str value);
 
 // L230: def remove(name: str) -> None:
 void remove(snakehead::str name);
-
-}  // namespace snk::snakehead_osbase
-
-export namespace snk::snakehead_osbase {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

@@ -109,6 +109,8 @@ SNK_SMALL void Above::wait()
     static constexpr snakehead::Function fn_{"wait", "threads_roots.py", 84};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     Waits::wait();
     SNK_CHECK(85);
     snakehead::shadow::safe_point();

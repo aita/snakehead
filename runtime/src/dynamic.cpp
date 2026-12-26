@@ -2000,6 +2000,26 @@ const ClassTable* namedtuple_table(const Any& a)
         return nullptr;
     return namedtuple_of(a.type());
 }
+
+// Whether a class has no __hash__ though one above it has: the nearest class that has either
+// writes (or generates) an __eq__ alone, which sets its __hash__ to None in CPython
+bool hash_is_none(const Descriptor* type)
+{
+    for (const Descriptor* d = type; d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d)) {
+            bool eq = (t->generated & data_eq) != 0;
+            for (std::uint16_t i = 0; i < t->nmethods; i++) {
+                if (std::string_view("__hash__") == t->methods[i].name)
+                    return false;
+                eq = eq || std::string_view("__eq__") == t->methods[i].name;
+            }
+            if ((t->generated & data_hash) != 0)
+                return false;
+            if (eq)
+                return true;
+        }
+    return false;
+}
 Any namedtuple_fields(const ClassTable* t)
 {
     list<Any> names;
@@ -2059,6 +2079,18 @@ bool generated_dunder(const Any& v, std::string_view name, const Any* rest, Any&
         return false;
     if (eq && rest->object() == v.object()) {
         out = Any::of_bool(true);
+        return true;
+    }
+    if (eq && (t->generated & data_tuple_bit) == 0) {   // field by field (self.x == other.x and ...): one object in both is asked all the same
+        bool same = true;
+        for (std::uint16_t i = 0; same && i < t->ndata; i++)
+            if ((t->data[i].in & data_eq) != 0) {
+                const Field* f = find_field(v, t->data[i].name);
+                const Any x = field_get(f, v.object());
+                const Any y = raised() ? Any() : field_get(f, rest->object());
+                same = !raised() && equal(x, y) && !raised();
+            }
+        out = Any::of_bool(same);
         return true;
     }
     const Any a = data_tuple(v, t, data_eq), b = data_tuple(*rest, t, data_eq);
@@ -2381,7 +2413,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     }
     if (has_table(a)) {   // __hash__; a class with __eq__ and no __hash__ is unhashable
         Any h;
-        if (dunder(a, "__hash__", nullptr, 0, h)) {
+        if (!hash_is_none(a.type()) && dunder(a, "__hash__", nullptr, 0, h)) {
             *out = raised() ? 0 : snakehead::detail::hash_word(int_val(h));   // (a generated one's too: its value is a hash already)
             return true;
         }
@@ -4889,7 +4921,10 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
             return type_error(std::string(shown) + "() takes no arguments"), Any();
         Any bound[max_params];
         bind_args(shown, t->init_params, t->ninit, 1, args, s.npos, s.kw.data(), s.nkw, bound);
-        return raised() ? Any() : t->make(bound);
+        if (raised())
+            return Any();
+        const Unrooted unrooted(held);
+        return t->make(bound);
     }
     if (is_func(f))
         return call_function(func_obj(f), args, s.npos, s.kw.data(), s.nkw, held);
@@ -6657,6 +6692,13 @@ static char pairs_of(const Any& a, DynPair pair, void* data)
 {
     if (is_set(a))
         return 's';
+    for (const Descriptor* d = a.object() == nullptr || known(a) ? nullptr : a.type(); d != nullptr; d = d->base)
+        if (d->module != nullptr && std::strcmp(d->module, "_enum") == 0) {   // (stdlib/_enum.py)
+            if (pair != nullptr)
+                if (Any name; object_getattr(a, "_name_", name) && !raised())
+                    pair(data, of_str(str(std::string(type_name(a)))), name);
+            return 'e';
+        }
     if (successor_of(a) != nullptr) {
         if (pair != nullptr)
             for (auto [k, v] : sdict_of(a).stable().items())

@@ -1,0 +1,54 @@
+snakehead-sourcemap 1
+file gc.cppm ../../stdlib/gc.py
+file gc.impl.cpp ../../stdlib/gc.py
+25 19 def _collect() -> None: ...
+38 45 def collect(generation: int = 2) -> None:
+43 47 if generation < 0 or generation > 2:
+45 48 raise ValueError("invalid generation")
+49 49 _collect()
+file jobs_result_kept.cppm jobs_result_kept.py
+0 52 main()
+19 7 class Tally:
+file jobs_result_kept.impl.cpp jobs_result_kept.py
+0 52 main()
+21 8 def __init__(self, name: str, parts: list[int]) -> None:
+23 9 self.name = name
+24 10 self.parts = parts
+41 13 def tally(name: str, n: int) -> Tally:
+47 14 return Tally(name + " done", [i * i for i in range(n)])
+f 42 83 13 tally
+86 17 def label(name: str, n: int) -> str:
+93 18 return f"{name}:{n}"
+f 87 98 17 label
+101 21 def broken(name: str) -> int:
+107 22 raise ValueError("no " + name)
+f 102 108 21 broken
+111 25 def churn(n: int) -> int:
+116 26 total = 0
+121 27 for turn in range(3):
+127 28 rows = [[str(i), str(i * turn)] for i in range(n)]
+183 29 gc.collect()
+185 30 total += len(rows)
+189 31 return total
+f 112 190 25 churn
+193 34 def main() -> None:
+205 35 with InterpreterPoolExecutor(max_workers=1) as ex:
+214 36 tallies: list[Future[Tally]] = [ex.submit(tally, f"job {i}", 5 + i) for i in range(20)]
+229 37 labels = [ex.submit(label, f"text {i}", i) for i in range(20)]
+244 38 bad = ex.submit(broken, "luck")
+255 39 print(churn(500))
+260 40 for t in tallies:
+264 41 got = t.result()
+267 42 print(got.name, sum(got.parts), end="; ")
+272 43 print()
+275 44 print([x.result() for x in labels])
+292 45 try:
+295 46 bad.result()
+l 293 297
+301 48 print("ValueError:", e)
+l 298 310
+311 45 try:
+l 210 312
+314 35 with InterpreterPoolExecutor(max_workers=1) as ex:
+l 313 315
+f 194 317 34 main

@@ -385,6 +385,11 @@ struct Environ;
 namespace snk::snakehead_osbase {
 
 double _seconds(snakehead::Int ns);
+
+}  // namespace snk::snakehead_osbase
+
+export namespace snk::snakehead_osbase {
+
 void put(snakehead::str name, snakehead::str value);
 void remove(snakehead::str name);
 
@@ -568,19 +573,11 @@ SNK_SMALL stat_result* lstat(std::variant<::snk::snakehead_files::PathLike*, sna
 // Return a string representing the path to which the symbolic link points.
 snakehead::str readlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-}  // namespace snk::snakehead_osbase
-
-namespace snk::snakehead_osbase {
-
 // L222: def put(name: str, value: str) -> None:
 void put(snakehead::str name, snakehead::str value);
 
 // L230: def remove(name: str) -> None:
 void remove(snakehead::str name);
-
-}  // namespace snk::snakehead_osbase
-
-export namespace snk::snakehead_osbase {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

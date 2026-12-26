@@ -85,11 +85,11 @@ l 502 830
 l 831 838
 839 37 try:
 840 66 ACT[:] = []
-852 67 print(op, act, s, t, r)
-862 29 for op in ops:
-f 238 863 23 main
-866 0 
-873 20 ACT = []
-875 70 main()
-f 867 877 1 <module>
-880 0 
+853 67 print(op, act, s, t, r)
+864 29 for op in ops:
+f 238 865 23 main
+868 0 
+875 20 ACT = []
+877 70 main()
+f 869 879 1 <module>
+882 0 

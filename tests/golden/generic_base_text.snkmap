@@ -1,0 +1,49 @@
+snakehead-sourcemap 1
+file generic_base_text.cppm generic_base_text.py
+18 8 class Rank:
+34 13 class Low:
+50 18 class Top:
+68 22 class Plain:
+85 27 class Bag[T](Plain):
+101 28 def __init__(self, xs: list[T]) -> None:
+103 29 self.xs = xs
+107 31 def __repr__(self) -> str:
+116 32 return f"Bag({self.xs!r})"
+f 108 121 31 __repr__
+141 35 class Ranks(Bag[Rank]):
+149 39 class More(Ranks):
+157 43 class Quiet(Bag[Low]):
+168 48 class Box[T](Top):
+g 187
+193 49 def __init__(self, x: T) -> None:
+198 50 super().__init__(1)
+199 51 self.x = x
+f 194 200 49 __init__
+203 53 def __repr__(self) -> str:
+212 54 return f"Box({[self.x]!r})"
+f 204 217 53 __repr__
+237 57 class LowBox(Box[Low]):
+file generic_base_text.impl.cpp generic_base_text.py
+g 23
+g 47
+g 71
+g 77
+g 95
+g 101
+107 23 def __repr__(self) -> str:
+109 24 return "Plain"
+148 44 def __repr__(self) -> str:
+150 45 return "Quiet"
+180 61 def show(p: Plain) -> None:
+186 62 print(p, str(p), f"{p}")
+f 181 207 61 show
+210 65 def main() -> None:
+227 66 print(Ranks([Rank(1)]), [Ranks([Rank(2)])])
+243 67 show(More([Rank(3)]))
+247 68 show(Quiet([Low(4)]))
+251 69 show(Plain())
+255 70 ts: list[Top] = [LowBox(Low(5)), Top(6)]
+265 71 print(ts, ts[0])
+f 211 282 65 main
+285 74 main()
+f 286 293 1 <module>

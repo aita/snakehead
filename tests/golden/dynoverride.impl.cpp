@@ -289,15 +289,16 @@ SNK_SMALL snakehead::Any B::snk_h_own_5_count_A(snakehead::Any n, snakehead::Any
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L33: return super().count(n, step, more) + 100
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any, snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any snk_h_own_5_count_A_1 = A::snk_h_own_5_count_A(n, step, more);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_own_5_count_A_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_own_5_count_A_1);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::add(snk_h_own_5_count_A_1,
                                                snakehead::box(snakehead::Int(100)));
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     return tmp_1;

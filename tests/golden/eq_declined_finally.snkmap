@@ -73,42 +73,42 @@ l 291 303
 305 72 return True
 f 272 306 67 __eq__
 323 76 def __eq__(self, other: object) -> bool:
-331 77 if isinstance(other, Branch) and other.n == 7:
-334 78 super().__eq__(other)
-340 79 return isinstance(other, Branch) or super().__eq__(other)
-f 324 348 76 __eq__
-364 83 def __eq__(self, other: object) -> bool:
-374 84 try:
-376 85 return NotImplemented
-l 375 377
-380 84 try:
-382 87 super().__eq__(other)
-386 88 self.checked()
-388 84 try:
-l 378 389
-f 365 392 83 __eq__
-395 90 def checked(self) -> None:
-403 91 super().__eq__(self)
-407 92 try:
-411 93 print(Raising(1) == Raising(1))
-l 408 433
-437 95 print("caught", e)
-l 434 446
-447 92 try:
-f 396 448 90 checked
-464 98 def main() -> None:
-474 99 a: list[K] = [L(None), L(None)]
-487 100 print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
-501 101 t: list[K] = [Tried(None), Tried(None), Tried(1)]
-519 102 print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
-538 103 u: list[K] = [Told(None), Told(None)]
-551 104 print(u[0] == u[0], u[0] == u[1], u[0] in u)
-578 105 c: list[K] = [Caught(1), Caught(2)]
-593 106 print(c[0] == c[1], c[0] != c[1])
-604 107 f: list[K] = [Late(None), Late(1)]
-617 108 print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
-652 109 b: list[K] = [Branch(None), Branch(7), K(None)]
-672 110 print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
-f 465 717 98 main
-720 113 main()
-f 721 728 1 <module>
+332 77 if isinstance(other, Branch) and other.n == 7:
+335 78 super().__eq__(other)
+341 79 return isinstance(other, Branch) or super().__eq__(other)
+f 324 349 76 __eq__
+365 83 def __eq__(self, other: object) -> bool:
+375 84 try:
+377 85 return NotImplemented
+l 376 378
+381 84 try:
+383 87 super().__eq__(other)
+387 88 self.checked()
+389 84 try:
+l 379 390
+f 366 393 83 __eq__
+396 90 def checked(self) -> None:
+404 91 super().__eq__(self)
+408 92 try:
+412 93 print(Raising(1) == Raising(1))
+l 409 434
+438 95 print("caught", e)
+l 435 447
+448 92 try:
+f 397 449 90 checked
+465 98 def main() -> None:
+475 99 a: list[K] = [L(None), L(None)]
+488 100 print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
+502 101 t: list[K] = [Tried(None), Tried(None), Tried(1)]
+520 102 print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
+539 103 u: list[K] = [Told(None), Told(None)]
+552 104 print(u[0] == u[0], u[0] == u[1], u[0] in u)
+579 105 c: list[K] = [Caught(1), Caught(2)]
+594 106 print(c[0] == c[1], c[0] != c[1])
+605 107 f: list[K] = [Late(None), Late(1)]
+618 108 print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
+653 109 b: list[K] = [Branch(None), Branch(7), K(None)]
+673 110 print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
+f 466 718 98 main
+721 113 main()
+f 722 729 1 <module>

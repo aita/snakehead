@@ -3053,7 +3053,8 @@ snakehead::Any parse_hex_char(snakehead::Any src, snakehead::Any pos, snakehead:
     // L555: hex_str = src[pos : pos + hex_len]
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), decltype(hex_len), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Int, snakehead::str, snakehead::Int,
-              snakehead::str, snakehead::Int, snakehead::str, snakehead::Int, snakehead::Any);
+              snakehead::str, snakehead::Int, snakehead::Any, snakehead::str, snakehead::Int,
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, src);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, hex_len);
@@ -3115,30 +3116,34 @@ snakehead::Any parse_hex_char(snakehead::Any src, snakehead::Any pos, snakehead:
     //           raise TOMLDecodeError(
     //               "Escaped character is not a Unicode scalar value", src, pos
     //           )
-    bool tmp_10 = snakehead::dyn::truth(::snk::tomllib::_parser::is_unicode_scalar_value(hex_int));
+    snakehead::Any is_unicode_scalar_value_1 = ::snk::tomllib::_parser::is_unicode_scalar_value(hex_int);
+    snakehead::shadow::root<11>(snk_roots_, is_unicode_scalar_value_1);
+    SNK_CHECK(560);
+    bool tmp_10 = snakehead::dyn::truth(is_unicode_scalar_value_1);
     SNK_CHECK(560);
     if (!tmp_10) {
         // L561: raise TOMLDecodeError(
         //           "Escaped character is not a Unicode scalar value", src, pos
         //       )
         snakehead::str tmp_11 = snakehead::dyn::to_str(src);
-        snakehead::shadow::root<11>(snk_roots_, tmp_11);
+        snakehead::shadow::root<12>(snk_roots_, tmp_11);
         SNK_CHECK(562);
         snakehead::Int tmp_12 = snakehead::dyn::to_int(pos);
-        snakehead::shadow::root<12>(snk_roots_, tmp_12);
+        snakehead::shadow::root<13>(snk_roots_, tmp_12);
         SNK_CHECK(562);
         TOMLDecodeError* tomldecodeerror_2 = snakehead::init_rooted(snakehead::make<TOMLDecodeError>(), "Escaped character is not a Unicode scalar value",
                 snakehead::line_arg(tmp_11), tmp_12);
-        snakehead::shadow::unroot<11>(snk_roots_);
+        snakehead::shadow::unroot<12>(snk_roots_);
         SNK_CHECK(562);
         SNK_RAISE(tomldecodeerror_2, 561);
     }
     // L564: return pos, chr(hex_int)
     snakehead::Any tmp_13 = snakehead::dyn::run(snakehead::dyn::Op(49), "chr", {hex_int});
-    snakehead::shadow::root<13>(snk_roots_, tmp_13);
+    snakehead::shadow::root<14>(snk_roots_, tmp_13);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
@@ -3893,10 +3898,34 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
 }
 
 // L707: def is_unicode_scalar_value(codepoint):
-SNK_SMALL snakehead::Any is_unicode_scalar_value(snakehead::Any codepoint)
+snakehead::Any is_unicode_scalar_value(snakehead::Any codepoint)
 {
-    return snakehead::box(snakehead::dyn::le(snakehead::box(snakehead::Int(0)),
-                                             codepoint) && snakehead::dyn::le(codepoint, snakehead::box(snakehead::Int(55295))) || snakehead::dyn::le(snakehead::box(snakehead::Int(57344)), codepoint) && snakehead::dyn::le(codepoint, snakehead::box(snakehead::Int(1114111))));
+    SNK_LIB_FRAME(snakehead::Any);
+    // L708: return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
+    SNK_ROOTS(snakehead::ctx(), decltype(codepoint));
+    snakehead::shadow::root<0>(snk_roots_, codepoint);
+    bool tmp_1 = snakehead::dyn::le(snakehead::box(snakehead::Int(0)), codepoint);
+    SNK_CHECK(708);
+    bool and_1 = tmp_1;
+    if (and_1) {
+        bool tmp_2 = snakehead::dyn::le(codepoint, snakehead::box(snakehead::Int(55295)));
+        SNK_CHECK(708);
+        and_1 = tmp_2;
+    }
+    bool or_1 = and_1;
+    if (!or_1) {
+        bool tmp_3 = snakehead::dyn::le(snakehead::box(snakehead::Int(57344)), codepoint);
+        SNK_CHECK(708);
+        bool and_2 = tmp_3;
+        if (and_2) {
+            bool tmp_4 = snakehead::dyn::le(codepoint, snakehead::box(snakehead::Int(1114111)));
+            SNK_CHECK(708);
+            and_2 = tmp_4;
+        }
+        or_1 = and_2;
+    }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    return snakehead::box(or_1);
 }
 
 snakehead::Any safe_parse_float_closure_2::operator()(snakehead::Any float_str)

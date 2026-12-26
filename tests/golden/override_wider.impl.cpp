@@ -144,10 +144,11 @@ snakehead::str Square::snk_h_own_5_label_Square(snakehead::str sep, snakehead::s
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L44: return super().label(sep) + end
-    SNK_ROOTS(depth_.context(), decltype(end), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, end);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(end), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, end);
     snakehead::str label_1 = Shape::label(sep);
-    snakehead::shadow::root<1>(snk_roots_, label_1);
+    snakehead::shadow::root<2>(snk_roots_, label_1);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     return label_1 + end;
@@ -278,8 +279,9 @@ Square* Tile::snk_h_own_5_grown_Square(snakehead::Int k, bool twice)
     static constexpr snakehead::Function fn_{"grown", "override_wider.py", 57};
     SNK_FRAME(Square*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(k));
-    snakehead::shadow::root<0>(snk_roots_, k);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(k));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::print("tile");
     snakehead::shadow::safe_point();
     // L59: return super().grown(k + 1, twice)

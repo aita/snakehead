@@ -184,44 +184,45 @@ bool Below::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException
     snakehead::Any c = snakehead::box(static_cast<const snakehead::Object*>(c_given));
     snakehead::Cell<snakehead::Any>* b = snakehead::make<snakehead::Cell<snakehead::Any>>();
     b->value = snakehead::shaded(b_arg);
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(c), snakehead::Cell<snakehead::Any>*,
-              snakehead::fn<snakehead::Any()>, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, c);
-    snakehead::shadow::root<2>(snk_roots_, b);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(a), decltype(c),
+              snakehead::Cell<snakehead::Any>*, snakehead::fn<snakehead::Any()>,
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, a);
+    snakehead::shadow::root<2>(snk_roots_, c);
+    snakehead::shadow::root<3>(snk_roots_, b);
     ::snk::exit_object_parameters::show(a);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Any()> f = lambda_closure_0{b};
-    snakehead::shadow::root<3>(snk_roots_, f);
+    snakehead::shadow::root<4>(snk_roots_, f);
     ::snk::exit_object_parameters::show(f());
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<0>(snk_roots_, a = snakehead::box(snakehead::str("changed")));
+    snakehead::shadow::root<1>(snk_roots_, a = snakehead::box(snakehead::str("changed")));
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
                                                  snakehead::box(snakehead::format("b", snakehead::len(::snk::exit_object_parameters::kept))));
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_comp_38_15;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_38_15);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_38_15);
     for (std::int64_t snk_h_v_i_38_15 = 0; snk_h_v_i_38_15 < 3000; snk_h_v_i_38_15++) {
         snakehead::shadow::safe_point();
         snk_h_comp_38_15.append(snakehead::to_str(snakehead::Int(snk_h_v_i_38_15)));
     }
     snakehead::list<snakehead::str> junk = snk_h_comp_38_15;
-    snakehead::shadow::root<5>(snk_roots_, junk);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, junk);
+    snakehead::shadow::unroot<5>(snk_roots_);
     ::snk::exit_object_parameters::show(a);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(39);
     snakehead::print(snakehead::len(junk), snakehead::any_is_str(b->value),
                      snakehead::any_is_str(c));
-    snakehead::shadow::root<1>(snk_roots_, c);
+    snakehead::shadow::root<2>(snk_roots_, c);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     // L41: print(super().__exit__(None, None, c))
     bool _exit_1 = Base::exit_(nullptr, nullptr, c_given);

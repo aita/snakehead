@@ -1580,10 +1580,7 @@ snakehead::tuple_of<snakehead::Any> unpack_from(std::variant<snakehead::bytes,
     snakehead::Int at = ::snk::struct_::_index(offset);
     snakehead::shadow::root<6>(snk_roots_, at);
     SNK_CHECK(441);
-    if (!((-std::int64_t{9223372036854775807} - 1) <= at && at < ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                                    3,
-                                                                                                                                    3,
-                                                                                                                                    {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()))) {
+    if (!((-std::int64_t{9223372036854775807} - 1) <= at && at <= std::int64_t{9223372036854775807})) {
         // L443: raise OverflowError("Python int too large to convert to C ssize_t")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("Python int too large to convert to C ssize_t"))),
                   443);
@@ -1694,10 +1691,7 @@ void pack_into(std::variant<snakehead::bytes, snakehead::str> format, snakehead:
     snakehead::Int index = ::snk::struct_::_index(offset);
     snakehead::shadow::root<8>(snk_roots_, index);
     SNK_CHECK(475);
-    if (!((-std::int64_t{9223372036854775807} - 1) <= index && index < ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                                          3,
-                                                                                                                                          3,
-                                                                                                                                          {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()))) {
+    if (!((-std::int64_t{9223372036854775807} - 1) <= index && index <= std::int64_t{9223372036854775807})) {
         // L477: raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
         snakehead::str _name_1 = ::snk::struct_::_name(offset);
         snakehead::shadow::root<9>(snk_roots_, _name_1);

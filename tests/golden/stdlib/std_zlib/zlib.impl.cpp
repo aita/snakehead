@@ -122,8 +122,6 @@ SNK_SMALL snakehead::bytes Compress_::flush(snakehead::Int mode)
 SNK_SMALL Compress_* Compress_::copy()
 {
     SNK_LIB_FRAME(Compress_*);
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Any reply = snakehead::zlib::copy(_stream);
     SNK_CHECK(204);
     ::snk::zlib::_check(reply);

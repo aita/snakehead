@@ -101,10 +101,11 @@ SNK_SMALL snakehead::str Loud::read(snakehead::Int n)
     static constexpr snakehead::Function fn_{"read", "protocol_bases.py", 61};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::print("read", n);
-    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
     // L63: return super().read(n)
@@ -196,7 +197,7 @@ void snk_h_top()
         }
     }
     ::snk::protocol_bases::kept = snakehead::stored_global<ReadSeeker*>(snakehead::make<ReadSeeker_of<File*>>(::snk::protocol_bases::files.unchecked(1)));
-    ::snk::protocol_bases::kept->name = snakehead::stored<snakehead::str>(::snk::protocol_bases::kept,
+    ::snk::protocol_bases::kept->name = snakehead::stored<snakehead::str>(&::snk::protocol_bases::kept->name,
                                                                           "kept");
     ::snk::protocol_bases::kept->seek(0);
     SNK_CHECK(100);

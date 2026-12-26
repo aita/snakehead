@@ -23,47 +23,47 @@ f 80 99 19 __hash__
 129 25 return self.x == other.x
 f 103 137 23 __eq__
 140 31 def show(what, value):
-146 32 print(what, value, LOG)
-149 33 LOG.clear()
-f 141 151 31 show
-154 36 def main():
-165 37 a = {1: 2, "x": 3}
-197 38 b = {3: 4, 1: 5}
-202 39 print(a | b, b | a, a, b, a | a)
-219 40 try:
-223 41 print(a | 3)
-l 220 232
-236 43 print(err)
-l 233 245
-246 40 try:
-248 44 d = {K(1): 1, K(5): 5, K(2): 2}
-283 45 e = {K(5): 6, K(7): 7}
-306 46 show("made", d)
-309 47 show("|", d | e)
-315 48 show("pop", d.pop(K(5)))
-329 49 show("pop default", d.pop(K(9), None))
-344 50 show("setdefault", d.setdefault(K(6), 0))
-360 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
-400 52 d.update(e)
-402 53 show("update", d)
-405 54 del d[K(7)]
-416 55 show("del", d)
-419 56 show("popitem", d.popitem())
-424 57 try:
-428 58 del {}[K(3)]
-l 425 446
-450 60 show("del of an empty dict", repr(err))
-l 447 459
-460 57 try:
-462 61 s = {K(1), K(5), K(9)}
-491 62 t = {K(9), K(2), K(1)}
-520 63 show("isdisjoint", s.isdisjoint(t))
-526 64 show("s == s", s == s)
-532 65 show("s != s", s != s)
-538 66 print({P(i, i) for i in range(9)})
-f 155 622 36 main
-625 0 
-632 28 LOG = []
-634 69 main()
-f 626 636 1 <module>
-639 0 
+147 32 print(what, value, LOG)
+151 33 LOG.clear()
+f 141 153 31 show
+156 36 def main():
+167 37 a = {1: 2, "x": 3}
+199 38 b = {3: 4, 1: 5}
+204 39 print(a | b, b | a, a, b, a | a)
+221 40 try:
+225 41 print(a | 3)
+l 222 234
+238 43 print(err)
+l 235 247
+248 40 try:
+250 44 d = {K(1): 1, K(5): 5, K(2): 2}
+285 45 e = {K(5): 6, K(7): 7}
+308 46 show("made", d)
+311 47 show("|", d | e)
+317 48 show("pop", d.pop(K(5)))
+331 49 show("pop default", d.pop(K(9), None))
+346 50 show("setdefault", d.setdefault(K(6), 0))
+362 51 show("==", d == {K(1): 1, K(2): 2, K(6): 0})
+402 52 d.update(e)
+404 53 show("update", d)
+407 54 del d[K(7)]
+418 55 show("del", d)
+421 56 show("popitem", d.popitem())
+426 57 try:
+430 58 del {}[K(3)]
+l 427 448
+452 60 show("del of an empty dict", repr(err))
+l 449 461
+462 57 try:
+464 61 s = {K(1), K(5), K(9)}
+493 62 t = {K(9), K(2), K(1)}
+522 63 show("isdisjoint", s.isdisjoint(t))
+528 64 show("s == s", s == s)
+534 65 show("s != s", s != s)
+540 66 print({P(i, i) for i in range(9)})
+f 157 624 36 main
+627 0 
+634 28 LOG = []
+636 69 main()
+f 628 638 1 <module>
+641 0 

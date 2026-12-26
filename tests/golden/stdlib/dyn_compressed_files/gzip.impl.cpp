@@ -873,9 +873,10 @@ snakehead::bytes GzipFile::read(std::variant<snakehead::Int, std::monostate> siz
     _check_read("read");
     SNK_CHECK(330);
     // L331: return super().read(size)
-    SNK_ROOTS(depth_.context(), snakehead::bytes);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes read_1 = ::snk::compression::_streams::CompressedFile::read(size);
-    snakehead::shadow::root<0>(snk_roots_, read_1);
+    snakehead::shadow::root<1>(snk_roots_, read_1);
     SNK_CHECK(331);
     snakehead::shadow::safe_point();
     return read_1;
@@ -891,6 +892,8 @@ SNK_SMALL snakehead::bytes GzipFile::read1(std::variant<snakehead::Int, std::mon
     _check_read("read1");
     SNK_CHECK(337);
     // L338: return super().read1(size)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes read1_1 = ::snk::compression::_streams::CompressedFile::read1(size);
     SNK_CHECK(338);
     return read1_1;
@@ -903,6 +906,8 @@ SNK_SMALL snakehead::bytes GzipFile::peek(snakehead::Int n)
     _check_read("peek");
     SNK_CHECK(341);
     // L342: return super().peek(n)
+    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::bytes peek_1 = ::snk::compression::_streams::CompressedFile::peek(n);
     SNK_CHECK(342);
     return peek_1;

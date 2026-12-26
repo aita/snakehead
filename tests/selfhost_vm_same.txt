@@ -8,6 +8,7 @@ any_structural
 any_values
 aobench
 arcade
+assert_empty_text
 assert_narrowing
 assert_nul_message
 assign_reads_first
@@ -72,6 +73,7 @@ class_features
 class_level_final
 class_level_methods
 class_make_types
+class_method_attributes
 class_slots
 classattrs
 classconsts
@@ -203,25 +205,32 @@ dict_views_key_errors
 display_tables
 driven
 dunder_raises
+dyn_any_text_order
+dyn_bisect_hi
 dyn_compressed_files
 dyn_dict_items
 dyn_eq_object
 dyn_int_of_bool
 dyn_operator
+dyn_percent_order
 dyn_slice_texts
 dyn_vars_loop
+dynamic_and_or_mixed
 dynamic_bytes
 dynamic_bytes_basics
 dynamic_bytes_errors
 dynamic_bytes_objects
 dynamic_call_errors
 dynamic_callee_keeps
+dynamic_chain_raises
+dynamic_class_as_function
 dynamic_class_call_errors
 dynamic_copy_frozen
 dynamic_cpp
 dynamic_cpp_classes
 dynamic_cpp_containers
 dynamic_cpp_functions
+dynamic_dataclass_eq
 dynamic_dict_changed_in_loop
 dynamic_dict_or
 dynamic_dict_probes
@@ -249,6 +258,7 @@ dynamic_int_or_float
 dynamic_item_equality
 dynamic_list_of_tuples
 dynamic_lists_by_reference
+dynamic_log_enums
 dynamic_map_function_stops
 dynamic_math_floor
 dynamic_math_log
@@ -260,9 +270,11 @@ dynamic_namedtuple_values
 dynamic_nested_class_names
 dynamic_object_identity
 dynamic_object_index
+dynamic_operator_defaults
 dynamic_operator_order
 dynamic_properties
 dynamic_property_called
+dynamic_raising_operations
 dynamic_repr_cycles
 dynamic_set_changed_by_eq
 dynamic_set_small_table
@@ -271,12 +283,14 @@ dynamic_slices_raise
 dynamic_sort_changed
 dynamic_special_results
 dynamic_std_functions
+dynamic_top_lambdas
 dynamic_type_values
 dynamic_typed_list_changes
 dynamic_typed_list_places
 dynamic_typed_list_raises
 dynamic_typed_list_reads
 dynamic_typed_place_keeps
+dynamic_unhashable_below
 dynamic_when_run
 dynamic_when_run_mixed
 dynbaseinit
@@ -291,6 +305,9 @@ dynkept
 dynlists
 dynlists_tuples
 dynnesteddict
+dynnone
+dynnone_one
+dynnone_typed
 dynoverride
 dynprop
 dynshared
@@ -308,6 +325,7 @@ enum_as_iterable
 enum_crossing
 enum_dynamic
 enum_features
+enum_flag_order
 enum_imports
 enum_kinds
 enum_many_members
@@ -412,6 +430,7 @@ frame_reuse_shapes
 frames
 from_iterables
 frozenset_keys
+fstring_counter_and_call
 function_values_in_comprehension
 functools_cache
 functools_cache_calls
@@ -460,6 +479,7 @@ generic_base
 generic_base_match
 generic_base_members
 generic_base_operators
+generic_base_text
 generic_class_bounds
 generic_class_constrained
 generic_class_more
@@ -482,6 +502,7 @@ generic_param_unions
 generic_partial_constrained
 generic_protocol_bound
 generic_union_none_param
+generic_value_order
 genericbase
 genericoverloads
 generics
@@ -598,9 +619,11 @@ iterator_classes
 iterators_after_arguments
 job_errors_caught
 jobs_basic
+jobs_collect
 jobs_generic
 jobs_many
 jobs_ordered
+jobs_result_kept
 jobs_snakehead_futures
 journal
 json_scanstring
@@ -659,6 +682,7 @@ mandel_jobs
 map_function_stops
 map_goes_on
 map_stop_iteration
+marked_enum
 masked_shift
 match_args_fields
 match_classes
@@ -718,6 +742,7 @@ nofiles
 nofiles_compressed
 none_again_attribute
 none_in_displays
+none_values_in_line
 none_yielded
 nonlocal_narrowed
 nonlocal_narrowed_lazily
@@ -766,6 +791,7 @@ os_errors
 os_files
 os_path
 os_pread
+os_putenv
 os_realpath
 overload_keyword_only
 overload_methods
@@ -777,6 +803,7 @@ override_wider
 ownlists
 parsing
 paths
+percent_order
 pixels
 places_in_lists
 poison
@@ -814,6 +841,7 @@ read_params
 readmain
 recursion
 recursion_caught
+recursion_defaults
 recursion_leaf
 recursion_limit
 recursion_limit_deep
@@ -829,6 +857,8 @@ reflect_methods
 reflected_operators
 regions
 regressions
+released_int_shapes
+released_int_slots
 rep_close_at_exit
 rep_contextmanager
 rep_deep_leg
@@ -840,6 +870,7 @@ rep_tb_shared
 rep_traceback_module
 rep_user_str
 rep_user_str_fails
+repeat_order
 replace_of_expression
 replace_rebinding
 repos
@@ -939,6 +970,7 @@ std_glob
 std_graphlib
 std_gzip
 std_hashlib
+std_hashlib_small_ints
 std_heapq
 std_heapq_max
 std_heapq_objects
@@ -1034,6 +1066,7 @@ super_init_skipped_vars
 super_init_skipped_wide
 super_init_skipped_word_edges
 super_view_methods
+suspended_at_end
 system_exit
 system_exit_alias
 system_exit_message
@@ -1044,6 +1077,9 @@ taken_source_first
 text
 text_changes_container
 text_dunders_raise_caught
+text_order
+text_order_later
+text_order_print
 timeclash
 toplevel
 total_ordering
@@ -1111,10 +1147,13 @@ unpacked_in_loops
 unpacked_loop_roots
 unset_field_of_field
 value_aug_operator
+value_dataclass_own_eq
+value_dataclass_own_eq_keys
 value_operator_keeps
 value_operators
 value_optional_alias
 value_optional_fields
+valueplaces
 values_not_read
 varargs
 varargs_builtins
@@ -1165,11 +1204,13 @@ vm_dynamic_format_numbers
 vm_dynamic_formats_sums
 vm_dynamic_fractions
 vm_dynamic_frozen
+vm_dynamic_frozen_store
 vm_dynamic_frozenset
 vm_dynamic_function_identity
 vm_dynamic_generators
 vm_dynamic_generic_methods
 vm_dynamic_hash_first
+vm_dynamic_hidden_methods
 vm_dynamic_huge_ints
 vm_dynamic_index_loops
 vm_dynamic_inplace
@@ -1192,6 +1233,7 @@ vm_dynamic_objects
 vm_dynamic_one_tuple
 vm_dynamic_order
 vm_dynamic_oserror
+vm_dynamic_place_caches
 vm_dynamic_range_ends
 vm_dynamic_reflected_concat
 vm_dynamic_same_list

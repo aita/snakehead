@@ -36,8 +36,9 @@ SNK_SMALL snakehead::Int W::write(snakehead::str s)
     static constexpr snakehead::Function fn_{"write", "print_file_order.py", 10};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(s));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, s);
     ::snk::os::write(1, snakehead::bytes_literal<"">());
     SNK_CHECK(11);
     snakehead::shadow::safe_point();

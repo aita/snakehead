@@ -80,9 +80,28 @@ let note_assignments (m : A.module_) =
      | A.ImportFrom (_, names, _) ->
        List.iter (fun (a : A.alias) -> Option.iter (fun n -> Hashtbl.add aliases n a.aname) a.asname) names
      | A.FunctionDef f -> List.iter stmt f.body
-     | A.ClassDef c -> List.iter stmt c.cbody
+     | A.ClassDef c -> List.iter stmt c.cbody; List.iter (class_method c) c.cbody
      | _ -> ());
-    List.iter (List.iter stmt) (W.blocks s) in
+    List.iter (List.iter stmt) (W.blocks s)
+  (* cls.x = v in a class method: the class's (Check.class_attr_target) *)
+  and class_method (c : A.classdef) (s : A.stmt) =
+    match s.s with
+    | A.FunctionDef { decorators; fargs = { posonlyargs = []; args = first :: _; _ }; body; _ }
+      when List.exists (fun (d : A.expr) -> d.desc = A.Name "classmethod") decorators ->
+      let rec own (t : A.expr) = match t.desc with
+        | A.Attribute ({ desc = A.Name n; _ }, x) when n = first.name -> Hashtbl.replace targets (c.cname, x) ()
+        | A.Tuple xs | A.List xs -> List.iter own xs
+        | A.Starred x -> own x
+        | _ -> () in
+      let rec inside (s : A.stmt) =
+        (match s.s with
+         | A.Assign (ts, _) -> List.iter own ts
+         | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> own t
+         | A.With (items, _) -> List.iter (fun (it : A.withitem) -> Option.iter own it.optional_vars) items
+         | _ -> ());
+        List.iter (List.iter inside) (W.blocks s) in
+      List.iter inside body
+    | _ -> () in
   List.iter stmt m.body
 
 (* Whether an assignment was found of an attribute not held as a variable yet *)

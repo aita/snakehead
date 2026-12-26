@@ -160,7 +160,7 @@ void snk_h_top();
 // The module's initialisation (text_order.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L49: shown = Shown(1) count = 0 print(f"{shown} {shown}") print(f"{shown} {count} {count + 1} {count!r}") print(f"{shown!s} {shown!r} {str(shown):>5} {shown}") print("%s %s %d" % (shown, shown, count)) print("{} {} {}".format(shown, shown, count)) print([shown, shown], shown, shown) h = Holder() w = Swap(h) print(f"{w} {h.s} {h.n} {h.n + 1} {h.o} {h.u}") print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}") h = Holder() w = Swap(h) print(f"{h.o} {h.u} {w} {h.o} {h.u}") print(f"{[shown]} {(shown, 1)} {shown} {({1: shown})} {count}") print(f"{Pair(shown, count)} {count} {Pair(shown, count)}") print(shown.text()) print(f"{shown}" + f"{shown} {count}") xs = [1, 2] class Pop:
+// L49: shown = Shown(1) count = 0 print(f"{shown} {shown}") print(f"{shown} {count} {count + 1} {count!r}") print(f"{shown!s} {shown!r} {str(shown):>5} {shown}") print("%s %s %d" % (shown, shown, count)) print("{} {} {}".format(shown, shown, count)) print([shown, shown], shown, shown) h = Holder() w = Swap(h) print(f"{w} {h.s} {h.n} {h.n + 1} {h.o} {h.u}") print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}") h = Holder() w = Swap(h) print(f"{h.o} {h.u} {w} {h.o} {h.u}") print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}") print(f"{Pair(shown, count)} {count} {Pair(shown, count)}") print(shown.text()) print(f"{shown}" + f"{shown} {count}") xs = [1, 2] class Pop:
 void snk_h_start();
 
 }  // namespace snk::text_order

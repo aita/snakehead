@@ -517,6 +517,8 @@ SNK_SMALL snakehead::str Square::kind()
     static constexpr snakehead::Function fn_{"kind", "class_level_methods.py", 84};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
     return snakehead::format("square<", Shape::kind(), ">");
 }
 

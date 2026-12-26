@@ -326,9 +326,14 @@ let mentions x s =
   m > 0 && at 0
 
 (* The members of the class of the method being lowered (frame): the C++ writes one of the object's own as its
-   name alone (`left`, `step()`), which is a use of `this` *)
+   name alone (`left`, `step()`), or a base's by the class (`A::step()`, super().step()), which is a use of `this` *)
 let members : (string, unit) Hashtbl.t = Hashtbl.create 16
-let of_this s = Hashtbl.length members > 0 && Hashtbl.mem members s
+let of_this s =
+  Hashtbl.length members > 0
+  && (Hashtbl.mem members s
+      || (match String.rindex_opt s ':' with
+          | Some i when i > 1 && s.[i - 1] = ':' -> Hashtbl.mem members (String.sub s (i + 1) (String.length s - i - 1))
+          | _ -> false))
 
 let rec uses x (e : C.expr) =
   match e with

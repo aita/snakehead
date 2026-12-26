@@ -56,8 +56,6 @@ SNK_SMALL void Derived::init_(snakehead::Int k)
     static constexpr snakehead::Function fn_{"__init__", "shadow_super_init.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     Base::init_(k);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
@@ -170,8 +168,6 @@ SNK_SMALL void Placed::init_(snakehead::Int x)
     static constexpr snakehead::Function fn_{"__init__", "shadow_super_init.py", 60};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     Point::init_(x, x + 1);
     snakehead::shadow::safe_point();
 }
@@ -228,8 +224,6 @@ SNK_SMALL void Strict::init_(snakehead::Int k)
     SNK_FRAME(void);
     SNK_ENTER();
     tag = snakehead::stored<snakehead::Int>(this, k * 3);
-    SNK_ROOTS(depth_.context(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     Checked::init_(k);
     SNK_CHECK(78);
     snakehead::shadow::safe_point();

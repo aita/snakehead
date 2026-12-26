@@ -109,14 +109,14 @@ inline const snakehead::dyn::Field snk_dyn_Box_attrs_[] = {
     {"level", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Box*>(o)->level()); }, &snakehead::dyn::property_set, false, nullptr, nullptr, [](snakehead::Object* o, const snakehead::Any& v) { const auto x_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v, "str | None"); if (!snakehead::raised()) static_cast<Box*>(o)->snk_h_set_level(x_); }},
     {"fixed", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Box*>(o)->fixed()); }, &snakehead::dyn::property_set},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 3, snk_dyn_Box_methods_, 1, snk_dyn_Box_attrs_, 2, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Box>()))); }, "Box.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Box>};
+inline const snakehead::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 3, snk_dyn_Box_methods_, 1, snk_dyn_Box_attrs_, 2, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Box>()))); }, "Box.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = snakehead::dyn::register_class(&snk_dyn_Box_);
 
 // the names of class Loud for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Loud_attrs_[] = {
     {"level", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Loud*>(o)->level()); }, &snakehead::dyn::property_set, false, nullptr, nullptr, [](snakehead::Object* o, const snakehead::Any& v) { const auto x_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v, "str | None"); if (!snakehead::raised()) static_cast<Loud*>(o)->snk_h_set_level(x_); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Loud_attrs_, 1, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Loud>()))); }, "Box.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Loud>};
+inline const snakehead::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Loud_attrs_, 1, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Loud>()))); }, "Box.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Loud>};
 inline const bool snk_dyn_Loud_registered_ = snakehead::dyn::register_class(&snk_dyn_Loud_);
 
 }  // namespace snk::box

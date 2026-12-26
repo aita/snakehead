@@ -189,7 +189,7 @@ inline const snakehead::dyn::Method snk_dyn_Bz2Decoder_p_methods_[] = {
     {"another", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Bz2Decoder_*>(o)->another()); }},
     {"follows", snk_dyn_Bz2Decoder_p_params6_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_bytes(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::dyn::boxed(static_cast<Bz2Decoder_*>(o)->follows(a0_, a1_)); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Bz2Decoder_p_{&Bz2Decoder_::descriptor, snk_dyn_Bz2Decoder_p_fields_, 1, snk_dyn_Bz2Decoder_p_methods_, 7, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Bz2Decoder_>()))); }, "_Bz2Decoder.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Bz2Decoder_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Bz2Decoder_p_{&Bz2Decoder_::descriptor, snk_dyn_Bz2Decoder_p_fields_, 1, snk_dyn_Bz2Decoder_p_methods_, 7, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Bz2Decoder_>()))); }, "_Bz2Decoder.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Bz2Decoder_>};
 inline const bool snk_dyn_Bz2Decoder_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Bz2Decoder_p_);
 
 // the names of class BZ2File for dynamic code (snakehead::dyn::ClassTable)

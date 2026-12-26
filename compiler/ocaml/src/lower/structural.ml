@@ -44,7 +44,8 @@ let nt_decls (c : cls) : C.decl list =
   let p = nt_param c in
   let fields = String.concat ", " (List.map (fun f -> nt_read c "o" (fname f)) c.fields) in
   [ C.DText (Printf.sprintf "inline %s as_tuple_(%s o) { return {%s}; }" tuple p fields) ]
-  @ (if Semantic.Types.hashable (TClass c) then begin
+  (* (with a __hash__ of its own: Decls writes them) *)
+  @ (if Semantic.Types.hashable (TClass c) && find_method c "__hash__" = None then begin
       need "cstdint";
       [ C.DText (Printf.sprintf "inline std::uint64_t hash_key(%s o) { return snakehead::hash_key(as_tuple_(o)); }" p);
         C.DText (Printf.sprintf "inline bool key_equal(%s a, %s b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }" p p) ]

@@ -64,9 +64,10 @@ snakehead::Int D::fact(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     // L94: return super().fact(n) + 1
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int fact_1 = C::fact(n);
-    snakehead::shadow::root<0>(snk_roots_, fact_1);
+    snakehead::shadow::root<1>(snk_roots_, fact_1);
     SNK_CHECK(94);
     snakehead::shadow::safe_point();
     return fact_1 + 1;

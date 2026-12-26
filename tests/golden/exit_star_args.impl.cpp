@@ -68,21 +68,22 @@ SNK_SMALL bool Told::exit_(const snakehead::Descriptor* snk_h_exc_type,
     snakehead::str exc_type_ = "a local";
     snakehead::str exc_value_ = "a local";
     // L22: print("told", exc_type_, exc_value_, exc[0] is None, repr(exc[1]), exc[2] is None)
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, exc_type_);
-    snakehead::shadow::root<1>(snk_roots_, exc_value_);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, exc_type_);
+    snakehead::shadow::root<2>(snk_roots_, exc_value_);
     snakehead::str tmp_1 = snakehead::exception_repr_or_none(snk_h_exc_value);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::print("told", exc_type_, exc_value_, snk_h_exc_type == nullptr, tmp_1,
                      snk_h_exc_tb == nullptr);
-    snakehead::shadow::root<0>(snk_roots_, exc_type_);
-    snakehead::shadow::root<1>(snk_roots_, exc_value_);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, exc_type_);
+    snakehead::shadow::root<2>(snk_roots_, exc_value_);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     Quiet::exit_(snk_h_exc_type, snk_h_exc_value, snk_h_exc_tb);

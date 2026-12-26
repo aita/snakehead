@@ -1061,6 +1061,9 @@ let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   (* compiled code reads and sets a field where it lies: these would never be called *)
   if List.mem f.fname [ "__getattr__"; "__getattribute__"; "__setattr__"; "__delattr__" ] then
     error s.sloc "%s is not supported: attributes are read and set directly, without calling it" f.fname;
+  (* (a descriptor in a class body: what reads or sets the attribute would get or replace the object itself) *)
+  if List.mem f.fname [ "__get__"; "__set__"; "__delete__"; "__set_name__" ] then
+    error s.sloc "%s is not supported: an object in a class body is an attribute like others, and reading or setting it does not call it (a property does)" f.fname;
   (* CPython calls __del__ when the last reference goes; compiled objects are freed by
      the collector, which runs no user code (specification 5) *)
   if f.fname = "__del__" then
@@ -1238,7 +1241,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
       let name (a : A.arg) = A.mk (A.Name (if a.name = "cls" then Hidden.class_object else a.name)) s.sloc in
       let names = List.map name (f.fargs.posonlyargs @ f.fargs.args)
                   @ List.map (fun a -> A.mk (A.Starred (name a)) s.sloc) (Option.to_list f.fargs.vararg) in
-      let kws = List.map (fun (a : A.arg) -> { A.arg = Some a.name; value = name a; kloc = s.sloc }) f.fargs.kwonlyargs in
+      let kws = List.map (fun (a : A.arg) -> { A.arg = Some a.name; value = name a; kloc = s.sloc }) f.fargs.kwonlyargs
+                @ List.map (fun (a : A.arg) -> { A.arg = None; value = name a; kloc = s.sloc }) (Option.to_list f.fargs.kwarg) in
       let call = A.mk (A.Call (A.mk (A.Name gname) s.sloc, names, kws)) s.sloc in
       ((if f.is_async then { msig with ret = TCoro msig.ret } else msig),
        { f with body = [ { A.s = A.Return (Some call); sloc = s.sloc } ]; is_async = false })
@@ -1554,6 +1558,64 @@ let text_defaults (cls : cls) =
       cls.dfmt <- Some (made "__format__" [ { pname = "spec"; pty = TStr; pdefault = None; pvar = new_var "spec" TStr; pkind = Positional } ])
   | _ -> ()
 
+(* What [x], a method, a field or an attribute of the class [cls] in a program, would replace: a private method or field that a
+   standard module's class has here and CPython's has not (Private_names). CPython's class has no such name, so there both work;
+   here ours would run or read the program's. A field and a method of one name are two members, and both work; not a property. *)
+let private_clash loc (what : [ `Field | `Method | `Property ]) (cls : cls) x =
+  let std (c : cls) = Stdmods.is_std_module (generic_of c).cmod in
+  if W.is_private x && not (Stdmods.in_std_module ()) then
+    match List.find_opt std (cls :: strict_ancestors cls) with
+    (* (a file of stdlib/ may be the program itself, by a path from the current directory) *)
+    | Some first when not (Stdmods.in_dir (Filename.concat (Sys.getcwd ()) !Syntax.Diag.file)) ->
+      let g = generic_of first in
+      let has names = List.mem x (String.split_on_char ' ' names) in
+      Option.iter (fun (methods, fields) ->
+          let kind = if what <> `Field && has methods then Some "method" else if what <> `Method && has fields then Some "field" else None in
+          Option.iter (fun kind ->
+              error loc "%s%s of %s has the name of a private %s of Snakehead's own %s.%s, which it would replace: not supported yet, give it another name"
+                (if what = `Field then "the field " else "") x cls.cname kind (Syntax.Twins.python_name g.cmod)
+                (match given_name g with Some (n, _) -> n | None -> g.cname)) kind)
+        (List.assoc_opt (g.cmod, g.cname) Private_names.names)
+    | _ -> ()
+
+(* The same for what the class statement [c] of [cls] gives it: its methods, its body's names, and what its methods store in their
+   own object *)
+let private_clashes (cls : cls) (c : A.classdef) =
+  if cls.base <> None then begin
+    let rec store self (t : A.expr) = match t.desc with
+      | A.Attribute ({ desc = A.Name n; _ }, x) when Some n = self -> private_clash t.loc `Field cls x
+      | A.Tuple ts | A.List ts -> List.iter (store self) ts
+      | A.Starred t -> store self t
+      | _ -> () in
+    let rec inside self (s : A.stmt) =
+      (match s.s with
+       | A.Assign (ts, _) -> List.iter (store self) ts
+       | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) | A.For (t, _, _, _) -> store self t
+       | A.With (items, _) -> List.iter (fun (it : A.withitem) -> Option.iter (store self) it.optional_vars) items
+       | A.FunctionDef f when not (List.exists (fun (a : A.arg) -> Some a.name = self) (f.fargs.posonlyargs @ f.fargs.args @ f.fargs.kwonlyargs)) ->
+         List.iter (inside self) f.body
+       | _ -> ());
+      List.iter (List.iter (inside self)) (W.blocks s) in
+    let rec bound (t : A.expr) = match t.desc with
+      | A.Name x -> private_clash t.loc `Field cls x
+      | A.Tuple ts | A.List ts -> List.iter bound ts
+      | _ -> () in
+    List.iter (fun (s : A.stmt) ->
+        match s.s with
+        | A.FunctionDef f ->
+          if Syntax.Ctxmgr.source_name f.fname s.sloc.line = None then begin
+            let property = List.exists (fun (d : A.expr) -> d.desc = A.Name "property") f.decorators in
+            private_clash s.sloc (if property then `Property else `Method) cls f.fname
+          end;
+          (match f.fargs.posonlyargs @ f.fargs.args with
+           | first :: _ -> List.iter (inside (Some first.name)) f.body
+           | [] -> ())
+        | A.Assign (ts, _) -> List.iter bound ts
+        | A.AnnAssign (t, _, _, _) -> bound t
+        | _ -> ()) c.cbody;
+    Hashtbl.iter (fun (file, k, x) loc -> if file = !Syntax.Diag.file && k = cls.cname then private_clash loc `Field cls x) Dynamic.attr_places
+  end
+
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
    methods (their signatures), with its generic type parameters in scope; then what a
    dataclass and a subclass's __init__ need. Gives the generator methods (declare_method). *)
@@ -1563,6 +1625,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   fctx.type_bounds <- type_param_bounds menv cls.tparams;
   Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []; fctx.cls <- None) @@ fun () ->
   if cls.ckind = CKProtocol && cls.tparams <> [] then error cls.cloc "a generic Protocol is not supported yet";
+  private_clashes cls c;
   let own = ref [] and kw_marker = ref false in
   let class_kw = List.memq cls !dc_kw_only in
   let gens = List.concat (List.mapi (fun i (s : A.stmt) ->
@@ -1790,6 +1853,36 @@ let rec note_loose (bm : meth) =
   loose_methods := bm :: !loose_methods;
   match Option.bind bm.mcls.base (fun b -> find_method b bm.mname) with Some up -> note_loose up | None -> ()
 
+(* Whether [m], a method of dynamic code, overrides [bm] ([seen]: its signature) with one whose only difference
+   is the result, or gives a value where [bm] gives None alone: what calls [bm] would take the None. The result
+   of [bm], and of each it overrides itself, is an Any in the next load of the program (Dynamic.gives_more), and
+   [m]'s is where it gives None alone. True where that is new. *)
+let gives_more (seen : signature) (bm : meth) (m : meth) =
+  let dynamic (x : meth) = Hashtbl.mem Types.dynamic_mods x.mcls.cmod in
+  let note (x : meth) = match Hashtbl.find_opt Log_calls.places x.mcls.cmod with
+    | Some (_, _, path) when dynamic x -> Dynamic.may_give_more path x.mloc
+    | _ -> false in
+  let only_result = overrides_signature { seen with ret = m.msig.ret } m.msig in
+  if equal_ty seen.ret m.msig.ret || not (dynamic bm)
+     || not ((seen.ret = TNone && dynamic m) || (only_result && (loosely bm m || (is_class_level m && is_class_level bm)))) then false
+  else begin
+    let rec up (x : meth) =
+      let above = Option.bind x.mcls.base (fun b -> find_method b x.mname) in
+      let here = x.msig.ret <> TAny && note x in
+      let above = match above with Some y -> up y | None -> false in
+      here || above in
+    let base = up bm in
+    let own = (m.msig.ret = TNone || is_class_level m) && note m in
+    base || own
+  end
+
+(* The methods of no dynamic module that give None by their hint, and that one of dynamic code overrides which
+   gives a value: dynamic code looks a call of one up by its name, for the value *)
+let valued : meth list ref = ref []
+let rec note_valued (bm : meth) =
+  if not (List.memq bm !valued) then valued := bm :: !valued;
+  match Option.bind bm.mcls.base (fun b -> find_method b bm.mname) with Some up -> note_valued up | None -> ()
+
 (* The default value of each parameter of [f] (a method's, without self) as written, in the
    signature's order (by position, *args, keyword-only). *)
 let default_exprs (f : A.funcdef) =
@@ -1822,7 +1915,8 @@ let widens ?(dynamic = false) (b : signature) (m : signature) =
       plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && fits ~target:y.pty x.pty)
     b.params (List.filteri (fun i _ -> i < n) m.params)
   && List.for_all (fun (p : param) -> p.pdefault <> None && p.pkind <> VarArgs) (List.filteri (fun i _ -> i >= n) m.params)
-  && (if dynamic && (b.ret = TNone || (m.ret = TNone && dyn_reads_as b.ret)) then true
+  && (if dynamic && b.ret = TAny && (match m.ret with TGen _ | TIter _ -> true | _ -> false) then true   (* (boxed as it is) *)
+      else if dynamic && (b.ret = TNone || (m.ret = TNone && dyn_reads_as b.ret)) then true
       else if b.ret = TNone || m.ret = TNone then b.ret = m.ret || (b.ret <> TNone && fits ~target:b.ret m.ret) else fits ~target:b.ret m.ret)
 
 (* The default of [p], a parameter of dynamic code, as one of type [ty], where it is one *)
@@ -1972,8 +2066,13 @@ let overrides classes =
                   if bm.mname = m.mname then m
                   else behind_bridges cls b bm m in
                 let fits = overrides_signature seen m.msig || implicit bm.msig || implicit m.msig in
-                if not fits && bm.mname = m.mname && loosely bm m then note_loose bm
+                let more = not fits && gives_more seen bm m in
+                (* (one that gives an Any, as dynamic code's do once gives_more found them, is overridden through a bridge) *)
+                let bridged = seen.ret = TAny && overrides_signature { seen with ret = m.msig.ret } m.msig in
+                if not fits && bm.mname = m.mname && loosely bm m && not bridged then note_loose bm
+                else if more then ()   (* (the program is loaded again) *)
                 else begin
+                if seen.ret = TNone && m.msig.ret <> TNone && not fits then note_valued bm;
                 let m =
                   if fits then m
                   else if (not (is_class_level m)) && m.mast.type_params = [] && not (signature_names_self bm.msig || signature_names_self m.msig)
@@ -2005,7 +2104,15 @@ let overrides classes =
                 | Some d when not (List.memq m d.moverrides) -> d.mvirtual <- true; d.moverrides <- d.moverrides @ [ m ]
                 | _ -> ())
               | _ -> ()) cls.methods
-      | _ -> ()) classes
+      | _ -> ()) classes;
+  (* (what is called by name is no virtual function: C++ would ask one result of all) *)
+  List.iter (fun (m : meth) -> m.mvirtual <- false; m.moverrides <- []) !loose_methods;
+  if !Dynamic.found_more then raise Class_consts.Load_again
+
+let overrides classes =
+  Dynamic.found_more := false;
+  (* (another method's error may be one the next load has not) *)
+  try overrides classes with Syntax.Diag.Error _ when !Dynamic.found_more -> raise Class_consts.Load_again
 
 (* The generic methods of a standard module's classes for dynamic code, which looks a method up by name
    when it runs (r.sample(xs, 2)): each with Any for its type parameters, under the hidden name whose
@@ -2459,7 +2566,8 @@ let add_makers menv classes =
       end) classes
 
 (* A frozen dataclass whose objects may be held by value. Not a class of a dynamic module, whose
-   names are Anys: they keep one object. (A typed module's goes into an Any in a box: snakehead::ValueBox) *)
+   names are Anys: they keep one object. (A typed module's goes into an Any in a box: snakehead::ValueBox)
+   Nor one whose own __eq__ may answer False of an object and itself (Own_eq). *)
 let may_be_value (c : cls) = c.frozen && c.base = None && not (Hashtbl.mem dynamic_mods c.cmod)
 
 (* Value structs, decided first from the field annotations alone, before class_members types
@@ -2477,25 +2585,25 @@ let early_value_structs menv classes =
         Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []) @@ fun () ->
         (cls, List.filter_map (fun (s : A.stmt) ->
              match s.s with
-             | A.AnnAssign ({ desc = A.Name _; _ }, ann, _, _)
+             | A.AnnAssign ({ desc = A.Name n; _ }, ann, _, _)
                when wrapped_ann menv "ClassVar" ann = None && wrapped_ann menv "InitVar" ann = None
                     && (match ann.desc with A.Name "KW_ONLY" -> false | _ -> true) ->
-               Some (try ann_ty menv ann with Syntax.Diag.Error _ -> TAny)   (* class_members reports it *)
+               Some (n, (try ann_ty menv ann with Syntax.Diag.Error _ -> TAny))   (* class_members reports it *)
              | _ -> None) c.cbody)
       end) classes in
-  List.iter (fun (cls, _) -> cls.value <- may_be_value cls) fields;
+  List.iter2 (fun (cls, tys) (_, c, _) -> cls.value <- may_be_value cls && Own_eq.sure_of_itself c tys) fields classes;
   let changed = ref true in
   while !changed do
     changed := false;
     List.iter (fun (cls, tys) ->
-        if cls.value && not (List.for_all is_value_ty tys) then (cls.value <- false; changed := true)) fields
+        if cls.value && not (List.for_all (fun (_, t) -> is_value_ty t) tys) then (cls.value <- false; changed := true)) fields
   done
 
 (* Value structs: frozen dataclasses of value fields (a fixed point: a field of another such
    class is a value only while that class stays one). *)
 let value_structs classes =
   let changed = ref true in
-  List.iter (fun (cls, _, _) -> cls.value <- may_be_value cls) classes;
+  List.iter (fun (cls, c, _) -> cls.value <- may_be_value cls && Own_eq.sure_of_itself c (List.map (fun (f : field) -> (f.fname, f.fty)) cls.fields)) classes;
   while !changed do
     changed := false;
     List.iter (fun (cls, _, _) ->

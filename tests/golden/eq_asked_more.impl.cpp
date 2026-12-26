@@ -96,8 +96,9 @@ bool Sub::eq_(Num* other)
     SNK_FRAME(bool);
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print_with(" ", " ", "Sub.eq");
     snakehead::shadow::safe_point();
     // L25: return super().__eq__(other)
@@ -112,21 +113,22 @@ SNK_SMALL std::variant<bool, std::monostate> Sub::snk_h_eq_object(snakehead::Any
     static constexpr snakehead::Function fn_{"__eq__", "eq_asked_more.py", 21};
     SNK_FRAME(std::variant<bool, std::monostate>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(other), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, other);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
     snakehead::print_with(" ", " ", "Sub.eq");
     snakehead::shadow::safe_point();
     if (snakehead::any_is_str(other)) {
-        snakehead::shadow::root<0>(snk_roots_, other);
+        snakehead::shadow::root<1>(snk_roots_, other);
         // L24: return other == "sub"
         snakehead::str tmp_1 = snakehead::unbox_str(other, nullptr);
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        snakehead::shadow::root<0>(snk_roots_, other);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
+        snakehead::shadow::root<1>(snk_roots_, other);
         SNK_CHECK(24);
         snakehead::shadow::safe_point();
         return std::variant<bool, std::monostate>{std::in_place_index<0>, tmp_1 == "sub"};
     } else {
-        snakehead::shadow::root<0>(snk_roots_, other);
+        snakehead::shadow::root<1>(snk_roots_, other);
     }
     snakehead::shadow::safe_point();
     // L25: return super().__eq__(other)
