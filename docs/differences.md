@@ -283,6 +283,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   it is given.
 - `xs.sort()` whose elements' `__lt__` raises leaves the list as it was; CPython leaves it partly sorted.
 - `set(d)` of a dict calls each key's `__hash__` again; CPython takes the hashes that the dict keeps.
+- A loop over a dict that the loop's body changes: where CPython rebuilds or sizes the dict's table otherwise, it may
+  end or raise `RuntimeError` ("dictionary keys changed during iteration") where Snakehead does the other. A dict of
+  str keys that is given a key of another type in the loop is rebuilt in CPython and the loop ends; here it raises. A
+  display with many repeated keys has a larger table in CPython than in compiled C++, which ends a loop where CPython
+  raises (the register VM raises).
+- In dynamic code the `keys()`, `values()` and `items()` of an `OrderedDict` are a dict's views: they print as
+  `dict_keys(...)`, where CPython's print as `odict_keys(...)`.
 - `a, b, *c = it` of an object whose `__next__` is its own calls its `__iter__` once; CPython calls it again for the rest.
 - `__radd__ = __add__` in a class body: a traceback names the method `__radd__` where CPython's says
   `__add__`, the function's own name.
@@ -454,6 +461,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `Ex(code=1)`. One with a `__repr__` of its own is shown by it.
 - An exception class's own `__format__`, and a generic exception class's own `__str__` or
   `__repr__`, are refused.
+- `pow` as a value outside dynamic code (`f = pow`, `map(pow, a, b)`) is an error, "unknown name pow": write a lambda.
 - Standard modules beyond the supported part, each with what it waits on: the table of
   [stdlib.md](stdlib.md#what-names-and-where-it-stands). Beside what it lists, in typed
   code: `accumulate()` with a function of two types. A traceback through an order that `total_ordering` makes has the
