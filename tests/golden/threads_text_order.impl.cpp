@@ -523,7 +523,7 @@ void snk_h_top()
     snakehead::shadow::unroot<32>(snk_roots_);
     SNK_CHECK(63);
     snakehead::shadow::safe_point();
-    // L64: print(f"{[shown]} {(shown, 1)} {shown} {({1: shown})} {count}")
+    // L64: print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
     snakehead::str value_10 = snakehead::format(snakehead::list<Shown*>{snakehead::load_global(::snk::threads_text_order::shown)});
     snakehead::shadow::root<33>(snk_roots_, value_10);
     SNK_CHECK(64);
@@ -536,8 +536,8 @@ void snk_h_top()
     snakehead::str _format_13 = snakehead::load_global(::snk::threads_text_order::shown)->format_("");
     snakehead::shadow::root<35>(snk_roots_, _format_13);
     SNK_CHECK(64);
-    snakehead::str value_11 = snakehead::format(snakehead::dict<snakehead::Int,
-                                                Shown*>{{1, snakehead::load_global(::snk::threads_text_order::shown)}});
+    snakehead::str value_11 = snakehead::format(snakehead::list<snakehead::dict<snakehead::Int,
+                                                Shown*>>{snakehead::dict<snakehead::Int, Shown*>{{1, snakehead::load_global(::snk::threads_text_order::shown)}}});
     snakehead::shadow::root<36>(snk_roots_, value_11);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();

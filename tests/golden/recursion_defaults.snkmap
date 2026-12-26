@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file recursion_defaults.cppm recursion_defaults.py
 0 31 main()
-29 21 class Walk:
-g 74
-75 21 class Walk:
+20 21 class Walk:
+g 65
+66 21 class Walk:
 file recursion_defaults.impl.cpp recursion_defaults.py
 0 31 main()
-27 22 def go(self, n, seen=None):
-32 23 return seen if n == 0 else self.go(n - 1, seen)
-f 28 42 22 go
-45 5 def through(x, acc=None):
-49 6 if not x:
-50 7 return acc
-54 8 return through(x - 1, acc)
-f 46 57 5 through
-60 11 def grown(xs, acc=()):
-75 12 return acc if not xs else grown(xs[1:], acc + (xs[0] * 2,))
-f 61 91 11 grown
-94 15 def swapped(x, a=None, b=None):
-100 16 if not x:
-103 17 return a is b
-107 18 return swapped(x - 1, b, a)
-f 95 110 15 swapped
-113 26 def main():
-123 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
-f 114 144 26 main
-147 0 
-153 11 def grown(xs, acc=()):
-f 148 155 1 <module>
-159 0 
-178 26 def main():
-183 31 main()
+20 22 def go(self, n, seen=None):
+31 23 return seen if n == 0 else self.go(n - 1, seen)
+f 21 48 22 go
+63 5 def through(x, acc=None):
+68 6 if not x:
+69 7 return acc
+74 8 return through(x - 1, acc)
+f 64 80 5 through
+83 11 def grown(xs, acc=()):
+106 12 return acc if not xs else grown(xs[1:], acc + (xs[0] * 2,))
+f 84 138 11 grown
+141 15 def swapped(x, a=None, b=None):
+152 16 if not x:
+157 17 return a is b
+164 18 return swapped(x - 1, b, a)
+f 142 172 15 swapped
+175 26 def main():
+187 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
+f 176 262 26 main
+265 0 
+272 11 def grown(xs, acc=()):
+f 266 274 1 <module>
+277 0 
+296 26 def main():
+301 31 main()

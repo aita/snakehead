@@ -419,10 +419,8 @@ void ZstdCompressor::set_pledged_input_size(std::variant<snakehead::Int, std::mo
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(size));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, size);
-    if (size.index() != 1 && (*std::get_if<0>(&size) < 0 || *std::get_if<0>(&size) >= ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                                                         3,
-                                                                                                                                                         3,
-                                                                                                                                                         {1073741822u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }()))) {
+    if (size.index() != 1 && (*std::get_if<0>(&size) < 0 || snakehead::rshift(snakehead::own::add<1>(snakehead::rshift(*std::get_if<0>(&size), snakehead::Int(1)), snakehead::Int(1)),
+                                                                              snakehead::Int(63)) > 0)) {
         snakehead::shadow::root<1>(snk_roots_, size);
         // L529: raise ValueError("size argument should be a positive int less than 18446744073709551614")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("size argument should be a positive int less than 18446744073709551614"))),

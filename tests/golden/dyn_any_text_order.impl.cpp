@@ -67,7 +67,7 @@ void show(snakehead::Any x, A* y)
     // L19: print(x, g, y)
     A* snk_h_held19_13_7 = ::snk::dyn_any_text_order::g;
     SNK_ROOTS(depth_.context(), decltype(x), decltype(y), A*, snakehead::Any, A*, snakehead::str,
-              snakehead::str, snakehead::Any, A*, snakehead::str, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::Any, A*, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::shadow::root<2>(snk_roots_, snk_h_held19_13_7);
@@ -94,46 +94,52 @@ void show(snakehead::Any x, A* y)
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    snakehead::str value_1 = snakehead::format(tmp_1, " ", ::snk::dyn_any_text_order::g, " ", y);
+    snakehead::str value_1 = snakehead::format(::snk::dyn_any_text_order::g);
     snakehead::shadow::root<6>(snk_roots_, value_1);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
+    snakehead::str value_2 = snakehead::format(tmp_1, " ", value_1, " ", y);
+    snakehead::shadow::root<7>(snk_roots_, value_2);
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
+    snakehead::shadow::root<6>(snk_roots_, value_1);
     snakehead::shadow::root<1>(snk_roots_, y);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::dyn::mod(snakehead::box(snakehead::str("%s %d %s")),
                                                snakehead::box(std::tuple<snakehead::Any, snakehead::Int, A*>{x, 1, ::snk::dyn_any_text_order::g}));
-    snakehead::shadow::root<7>(snk_roots_, tmp_2);
+    snakehead::shadow::root<8>(snk_roots_, tmp_2);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     A* snk_h_arg1_21_50 = ::snk::dyn_any_text_order::g;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_arg1_21_50);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_arg1_21_50);
     // L21: "{} {}".format(x, g))
     snakehead::str tmp_3 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
                                                                       {x}));
-    snakehead::shadow::root<9>(snk_roots_, tmp_3);
+    snakehead::shadow::root<10>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    snakehead::str value_2 = snakehead::format(tmp_3, " ", snk_h_arg1_21_50);
-    snakehead::shadow::root<10>(snk_roots_, value_2);
-    snakehead::shadow::root<9>(snk_roots_, tmp_3);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_arg1_21_50);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::str value_3 = snakehead::format(tmp_3, " ", snk_h_arg1_21_50);
+    snakehead::shadow::root<11>(snk_roots_, value_3);
+    snakehead::shadow::root<10>(snk_roots_, tmp_3);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_arg1_21_50);
     snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    snakehead::str snk_h_formatted_21_50 = value_2;
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::print(value_1, tmp_2, snk_h_formatted_21_50);
-    snakehead::shadow::root<7>(snk_roots_, tmp_2);
-    snakehead::shadow::root<6>(snk_roots_, value_1);
+    snakehead::str snk_h_formatted_21_50 = value_3;
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::print(value_2, tmp_2, snk_h_formatted_21_50);
+    snakehead::shadow::root<8>(snk_roots_, tmp_2);
+    snakehead::shadow::root<7>(snk_roots_, value_2);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
 }

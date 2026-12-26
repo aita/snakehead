@@ -4,4 +4,4 @@ imports hashlib compression compression.zstd
 def main() -> None: may raise UnicodeEncodeError, Exception, IndexError, ValueError, OverflowError, KeyboardInterrupt, TypeError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, MemoryError; may allocate
 def $init() -> None: may raise Exception, UnicodeEncodeError, IndexError, ValueError, OverflowError, KeyboardInterrupt, TypeError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, MemoryError; may allocate
 def $start() -> None: may raise Exception, UnicodeEncodeError, IndexError, ValueError, OverflowError, KeyboardInterrupt, TypeError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, MemoryError; may allocate
-cpp-interface 0cabf4cbfc22e69d01c92d37617cbc03
+cpp-interface 14a021d1de0253698efa0f3082d86d7f

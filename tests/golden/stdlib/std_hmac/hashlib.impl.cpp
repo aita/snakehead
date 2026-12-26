@@ -476,10 +476,8 @@ Hash_* _blake2(snakehead::Int algorithm, snakehead::bytes data, snakehead::Int d
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("leaf_size is too large"))),
                   219);
     }
-    if (node_offset > (big ? ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                3,
-                                                                                                3,
-                                                                                                {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }()) : snakehead::Int(std::int64_t{281474976710655}))) {
+    if (snakehead::rshift(snakehead::rshift(node_offset, big ? snakehead::Int(32) : snakehead::Int(16)),
+                          snakehead::Int(32)) > 0) {
         // L221: raise OverflowError("node_offset is too large")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("node_offset is too large"))),
                   221);

@@ -1,0 +1,41 @@
+snakehead-interface 1
+module hashlib (../../stdlib/hashlib.py)
+imports 
+def _open(algorithm: int) -> Any: may raise Exception; may allocate
+def _open_blake2(big: bool, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int, node_offset_high: int, node_offset_low: int, node_depth: int, inner_size: int, last_node: bool) -> Any: may raise Exception; may allocate
+def _update(state: Any, data: bytes) -> None: may raise Exception; noalloc
+def _digest(state: Any, length: int) -> bytes: may raise Exception; may allocate
+def _copy(state: Any) -> Any: may raise Exception; may allocate; escapes state
+const _SHAKE_128: int = 10
+const _SHAKE_256: int = 11
+const _BLAKE2B: int = 12
+class _Hash: heap
+  field _algorithm: int
+  field _state: Any
+  field name: str
+  field digest_size: int
+  field block_size: int
+  def __init__(algorithm: int, state: Any, digest_size: int) -> None: may raise IndexError; noalloc; escapes algorithm, state, digest_size
+  def update(data: bytes) -> None: may raise Exception; noalloc
+  def digest(length: int | None) -> bytes: may raise TypeError, ValueError, OverflowError, Exception; may allocate
+  def hexdigest(length: int | None) -> str: may raise TypeError, ValueError, OverflowError, Exception; may allocate
+  def copy() -> _Hash: may raise Exception, IndexError; may allocate
+  def __repr__() -> str: may allocate
+def _made(algorithm: int, data: bytes) -> _Hash: may raise Exception, IndexError; may allocate; escapes algorithm
+def md5(data: bytes, usedforsecurity: bool) -> _Hash: may raise Exception, IndexError; may allocate
+def sha1(data: bytes, usedforsecurity: bool) -> _Hash: may raise Exception, IndexError; may allocate
+def sha224(data: bytes, usedforsecurity: bool) -> _Hash: may raise Exception, IndexError; may allocate
+def sha256(data: bytes, usedforsecurity: bool) -> _Hash: may raise Exception, IndexError; may allocate
+def sha384(data: bytes, usedforsecurity: bool) -> _Hash: may raise Exception, IndexError; may allocate
+def sha512(data: bytes, usedforsecurity: bool) -> _Hash: may raise Exception, IndexError; may allocate
+def sha3_224(data: bytes, usedforsecurity: bool) -> _Hash: may raise Exception, IndexError; may allocate
+def sha3_256(data: bytes, usedforsecurity: bool) -> _Hash: may raise Exception, IndexError; may allocate
+def sha3_384(data: bytes, usedforsecurity: bool) -> _Hash: may raise Exception, IndexError; may allocate
+def sha3_512(data: bytes, usedforsecurity: bool) -> _Hash: may raise Exception, IndexError; may allocate
+def shake_128(data: bytes, usedforsecurity: bool) -> _Hash: may raise Exception, IndexError; may allocate
+def shake_256(data: bytes, usedforsecurity: bool) -> _Hash: may raise Exception, IndexError; may allocate
+def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int, node_offset: int, node_depth: int, inner_size: int, last_node: bool) -> _Hash: may raise ValueError, OverflowError, Exception, IndexError; may allocate; escapes algorithm, digest_size
+def blake2b(data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int, node_offset: int, node_depth: int, inner_size: int, last_node: bool, usedforsecurity: bool) -> _Hash: may raise ValueError, OverflowError, Exception, IndexError; may allocate; escapes digest_size
+def blake2s(data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int, leaf_size: int, node_offset: int, node_depth: int, inner_size: int, last_node: bool, usedforsecurity: bool) -> _Hash: may raise ValueError, OverflowError, Exception, IndexError; may allocate; escapes digest_size
+def $init() -> None: may raise Exception; may allocate
+cpp-interface d3718ec0054bc7226a0e5f19f6f65ba1
