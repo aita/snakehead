@@ -1840,6 +1840,12 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
                       && List.exists (function TClass c -> c.cname = "PathLike" && Stdmods.is_std_module c.cmod | _ -> false) ts ->
     let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
     expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) (dyn "builtin:fspath" TAny loc [ e ]))
+  (* a union with a Protocol among its members (Fraction(x)): one of the others, else a TypeError as it runs *)
+  | TUnion ts, _ when e.ty = TAny && dynamic_now () && not (dyn_reads_as target)
+                      && (let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
+                          List.length tested < List.length ts && tested <> [] && List.for_all dyn_union_member tested) ->
+    let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
+    expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) e)
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   (* an IntEnum's or a StrEnum's member of a dynamic module where an int or a str is expected *)
   | (TInt | TFloat | TStr), _ when (match e.ty with TClass c -> Hashtbl.mem dynamic_mods c.cmod && Dynamic.is_value_enum c | _ -> false) ->

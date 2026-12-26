@@ -332,6 +332,7 @@ PROGRAMS += [
      "tests/modules/std_argparse/std_argparse.py", []),
     ("std_decimal_ops", "tests/modules/std_decimal_ops/std_decimal_ops.py",
      "tests/modules/std_decimal_ops/std_decimal_ops.py", []),
+    ("dynamic_fraction_args", "tests/modules/dynamic_fraction_args/dynamic_fraction_args.py", "tests/modules/dynamic_fraction_args/dynamic_fraction_args.py", []),
     ("std_decimal_large", "tests/modules/std_decimal_large/std_decimal_large.py",
      "tests/modules/std_decimal_large/std_decimal_large.py", []),
     ("std_decimal_threads", "tests/modules/std_decimal_threads/std_decimal_threads.py",
