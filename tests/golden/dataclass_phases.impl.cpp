@@ -185,6 +185,7 @@ SNK_SMALL void Panel::init_(snakehead::str name, double value)
     Gauge::init_(name, value, "A");
     snakehead::shadow::root<1>(snk_roots_, name);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
 }
 

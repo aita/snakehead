@@ -169,6 +169,7 @@ SNK_SMALL void Placed::init_(snakehead::Int x)
     SNK_FRAME(void);
     SNK_ENTER();
     Point::init_(x, x + 1);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
 }
 
