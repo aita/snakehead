@@ -231,7 +231,8 @@ def carries_attrs(g: Gen, c: Cls) -> bool:
     one more field: an Any, a dict of them once one is set."""
     k: Cls | None = c
     while k is not None and not k.builtin:
-        if g.dynamic_modules.get(k.module, False) and not generic_of(k).dataclass and is_plain(k):
+        o = generic_of(k)
+        if g.dynamic_modules.get(k.module, False) and not (o.dataclass and (o.frozen or o.dslots)) and is_plain(k):
             return True
         k = k.base
     return False
@@ -336,7 +337,7 @@ def nearest_named_tuple(c: Cls) -> Cls | None:
 @dataclass
 class Member:
     name: str
-    kind: int  # 1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property
+    kind: int  # 1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property, 6 a static or class method
     value: tuple[int, Ty] | None
 
 
@@ -348,7 +349,7 @@ def members_of(g: Gen, c: Cls) -> list[Member]:
         own: list[tuple[str, int, Expr | None]] = []
         for m in k.methods:
             if not m.name.startswith("__") and not m.name.startswith("$"):
-                own.append((m.name, 5 if m.user_property else 1, None))
+                own.append((m.name, 5 if m.user_property else 6 if m.class_level else 1, None))
         for f in k.dfields:
             if f.init_var:
                 own.append((f.name, 4 if f.default is None else 3, f.default))

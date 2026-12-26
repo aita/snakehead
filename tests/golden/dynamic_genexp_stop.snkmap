@@ -13,75 +13,100 @@ file dynamic_genexp_stop.cppm dynamic_genexp_stop.py
 105 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
 file dynamic_genexp_stop.impl.cpp dynamic_genexp_stop.py
 26 5 def stop(x):
-30 6 if x == 7:
-31 7 return x
-34 8 raise StopIteration
-f 27 35 5 stop
-38 11 def tried(f):
-43 12 try:
-45 13 return f()
-l 44 47
-48 15 return type(e).__name__
-l 48 49
-50 12 try:
-f 39 51 11 tried
-53 20 tried(lambda: sum(stop(x) for x in xs)),
-l 60 67
-l 68 72
-f 54 74 20 <lambda>
-76 21 tried(lambda: list(stop(x) for x in xs)),
-l 83 91
-l 92 96
-f 77 99 21 <lambda>
-101 22 tried(lambda: set(stop(x) for x in xs)),
-l 109 117
-l 118 122
-f 102 126 22 <lambda>
-128 23 tried(lambda: tuple(stop(x) for x in xs)),
-l 136 144
-l 145 149
-f 129 153 23 <lambda>
-155 26 tried(lambda: sorted(stop(x) for x in xs)),
-l 163 171
-l 172 176
-f 156 180 26 <lambda>
-182 27 tried(lambda: min(stop(x) for x in xs)),
-l 190 202
-l 203 207
-f 183 212 27 <lambda>
-214 28 tried(lambda: any(stop(x) for x in xs)),
-l 221 232
-l 233 237
-f 215 239 28 <lambda>
-241 29 tried(lambda: all(stop(x) for x in xs)),
-l 248 259
-l 260 264
-f 242 266 29 <lambda>
-268 32 tried(lambda: max(stop(x) for x in xs)),
-l 276 288
-l 289 293
-f 269 298 32 <lambda>
-300 33 tried(lambda: [stop(x) for x in xs]),
-f 301 315 33 <lambda>
-317 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
-l 324 332
-l 333 336
-f 318 338 34 <lambda>
-341 18 xs = [1, 2]
-355 20 tried(lambda: sum(stop(x) for x in xs)),
-357 21 tried(lambda: list(stop(x) for x in xs)),
-358 22 tried(lambda: set(stop(x) for x in xs)),
-359 23 tried(lambda: tuple(stop(x) for x in xs)),
-360 19 print(
-368 26 tried(lambda: sorted(stop(x) for x in xs)),
-369 27 tried(lambda: min(stop(x) for x in xs)),
-370 28 tried(lambda: any(stop(x) for x in xs)),
-371 29 tried(lambda: all(stop(x) for x in xs)),
-372 25 print(
-380 32 tried(lambda: max(stop(x) for x in xs)),
-381 33 tried(lambda: [stop(x) for x in xs]),
-382 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
-383 35 sum(x for x in xs),
-388 31 print(
-f 342 390 1 <module>
-394 18 xs = [1, 2]
+32 6 if x == 7:
+34 7 return x
+38 8 raise StopIteration
+f 27 39 5 stop
+42 11 def tried(f):
+48 12 try:
+50 13 return f()
+l 49 53
+55 15 return type(e).__name__
+l 54 57
+58 12 try:
+f 43 61 11 tried
+63 20 tried(lambda: sum(stop(x) for x in xs)),
+l 73 86
+l 87 95
+f 64 99 20 <lambda>
+101 21 tried(lambda: list(stop(x) for x in xs)),
+l 111 124
+l 125 133
+f 102 137 21 <lambda>
+139 22 tried(lambda: set(stop(x) for x in xs)),
+l 149 163
+l 164 172
+f 140 174 22 <lambda>
+176 23 tried(lambda: tuple(stop(x) for x in xs)),
+l 186 199
+l 200 208
+f 177 212 23 <lambda>
+214 26 tried(lambda: sorted(stop(x) for x in xs)),
+l 224 237
+l 238 246
+f 215 250 26 <lambda>
+252 27 tried(lambda: min(stop(x) for x in xs)),
+l 262 275
+l 276 284
+f 253 288 27 <lambda>
+290 28 tried(lambda: any(stop(x) for x in xs)),
+l 299 316
+l 317 325
+f 291 327 28 <lambda>
+329 29 tried(lambda: all(stop(x) for x in xs)),
+l 338 355
+l 356 364
+f 330 366 29 <lambda>
+368 32 tried(lambda: max(stop(x) for x in xs)),
+l 378 391
+l 392 400
+f 369 404 32 <lambda>
+406 33 tried(lambda: [stop(x) for x in xs]),
+f 407 425 33 <lambda>
+427 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
+l 437 450
+l 451 457
+f 428 459 34 <lambda>
+462 0 
+473 18 xs = [1, 2]
+481 20 tried(lambda: sum(stop(x) for x in xs)),
+g 484
+485 20 tried(lambda: sum(stop(x) for x in xs)),
+487 21 tried(lambda: list(stop(x) for x in xs)),
+g 490
+491 21 tried(lambda: list(stop(x) for x in xs)),
+493 22 tried(lambda: set(stop(x) for x in xs)),
+g 496
+497 22 tried(lambda: set(stop(x) for x in xs)),
+499 23 tried(lambda: tuple(stop(x) for x in xs)),
+g 502
+503 23 tried(lambda: tuple(stop(x) for x in xs)),
+505 19 print(
+512 26 tried(lambda: sorted(stop(x) for x in xs)),
+g 515
+516 26 tried(lambda: sorted(stop(x) for x in xs)),
+518 27 tried(lambda: min(stop(x) for x in xs)),
+g 521
+522 27 tried(lambda: min(stop(x) for x in xs)),
+524 28 tried(lambda: any(stop(x) for x in xs)),
+g 527
+528 28 tried(lambda: any(stop(x) for x in xs)),
+530 29 tried(lambda: all(stop(x) for x in xs)),
+g 533
+534 29 tried(lambda: all(stop(x) for x in xs)),
+536 25 print(
+543 32 tried(lambda: max(stop(x) for x in xs)),
+g 546
+547 32 tried(lambda: max(stop(x) for x in xs)),
+549 33 tried(lambda: [stop(x) for x in xs]),
+g 552
+553 33 tried(lambda: [stop(x) for x in xs]),
+555 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
+g 558
+559 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
+561 35 sum(x for x in xs),
+l 564 574
+l 575 581
+587 31 print(
+f 463 589 1 <module>
+593 0 

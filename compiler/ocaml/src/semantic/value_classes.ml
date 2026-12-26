@@ -18,6 +18,9 @@ let enabled = ref false
 (* SNAKEHEAD_VALUE_CLASSES: off, or check (the tests'): a second check that fails is the compiler's fault *)
 let setting () = Sys.getenv_opt "SNAKEHEAD_VALUE_CLASSES"
 
+(* A control (snakehead-formal --hold): classes of the right shape held by value whatever the walk says of them *)
+let forced : string list ref = ref []
+
 (* A module's tree, and its names *)
 type unit_ = { cname : string; ast : A.module_ }
 
@@ -166,6 +169,12 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
   let classes = program_classes p in
   let say k loc v = report := (k, loc, v) :: !report in
   let mine (u : unit_) = not (Stdmods.is_std_module u.cname) in
+  (* as a frozen dataclass it would be held by reference (Decl.may_be_value) *)
+  let unsure (k : cls) =
+    let own (u : unit_) = u.cname = k.cmod && List.exists (fun (s : A.stmt) -> match s.s with
+        | A.ClassDef c -> c.cname = k.cname && not (Own_eq.sure_of_itself c (List.map (fun (f : field) -> (f.fname, f.fty)) k.fields))
+        | _ -> false) u.ast.body in
+    List.exists own units in
   List.iter (fun (u : unit_) ->
       if mine u then
         List.iter (fun (s : A.stmt) ->
@@ -182,7 +191,7 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
   let frozen = ref [] in
   if Hashtbl.length live > 0 then begin
     List.iter (fun (c : cls) ->
-        if c.frozen && (not c.value) && c.base = None && c.tparams = [] && c.origin = None && c.chost = None && not c.cbuiltin && not (Stdmods.is_std_module c.cmod) then
+        if c.frozen && (not c.value) && c.base = None && c.tparams = [] && c.origin = None && c.chost = None && not c.cbuiltin && not (Stdmods.is_std_module c.cmod) && not (unsure c) then
           frozen := c :: !frozen) classes;
     let rec settle () =
       let is_one (k : cls) = Hashtbl.mem live (key k) || List.memq k !frozen in
@@ -335,6 +344,10 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
         List.iter (fun (f, _) -> func f) m.closures;
         List.iter (fun (f, _) -> func f) m.method_closures) p.modules;
 
+    List.iter (fun (c, _) -> if unsure c then
+                  drop (Option.map (fun (m : meth) -> (c.cmod, m.mloc)) (find_method c "__eq__")) "its __eq__ may say that an object is not equal to itself" c)
+      (List.of_seq (Hashtbl.to_seq_values live));
+
     (* the fields: values all, those of each other's types too *)
     let rec value_field = function
       | TClass c when is_live c -> true
@@ -373,7 +386,15 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
     settle ();
     Hashtbl.iter (fun k (c, loc) -> say k loc (Value (fst (layout c)))) live
   end;
-  Hashtbl.fold (fun k ((c : cls), _) acc -> if List.memq c !frozen then acc else k :: acc) live [] |> List.sort compare
+  let held = Hashtbl.fold (fun k ((c : cls), _) acc -> if List.memq c !frozen then acc else k :: acc) live [] in
+  let against = List.concat_map (fun (u : unit_) ->
+      List.filter_map (fun (s : A.stmt) -> match s.s with
+          | A.ClassDef c when mine u && List.mem c.cname !forced && Result.is_ok (shape c) -> Some (u.cname, c.cname)
+          | _ -> None) u.ast.body) units in
+  List.sort_uniq compare (against @ held)
+
+(* How many classes, frozen dataclasses among them, are values by this *)
+let count () = List.length (List.filter (function _, _, Value _ -> true | _ -> false) !report)
 
 (* Why no class is looked at, where that is so: for the report *)
 let off = ref None

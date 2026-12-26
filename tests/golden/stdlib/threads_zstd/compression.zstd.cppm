@@ -43,6 +43,7 @@ struct ZstdDecoder_ : ::snk::compression::_streams::Decoder {
     Any _snk_zstd_dict{};
     Optional<dict<Int, Int>> _snk_options{};
     py::member<::snk::_zstd::ZstdDecompressor> _snk_stream{};
+    Any dyn_attrs_{};
 
     // L35: def __init__(self, zstd_dict: Any, options: dict[int, int] | None) -> None:
     SNK_SMALL void init_(Any zstd_dict, Optional<dict<Int, Int>> options);
@@ -83,6 +84,7 @@ struct ZstdFile : ::snk::compression::_streams::CompressedFile {
     static constexpr std::int64_t FLUSH_BLOCK = 1;
     static constexpr std::int64_t FLUSH_FRAME = 2;
     py::member<::snk::_zstd::ZstdCompressor> _compressor{};
+    Any dyn_attrs_{};
 
     // L69: def __init__(self, file: str | PathLike | _BinaryBase, /, mode: str = "r", *, level: int
     //         | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> None:
@@ -190,7 +192,8 @@ inline const py::dyn::Method snk_dyn_ZstdDecoder_p_methods_[] = {
 inline const py::dyn::Param snk_dyn_ZstdDecoder_p_init_[] =
         {{"zstd_dict", 0, false}, {"options", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_ZstdDecoder_p_{&ZstdDecoder_::descriptor,
-        snk_dyn_ZstdDecoder_p_fields_, 3, snk_dyn_ZstdDecoder_p_methods_, 6, nullptr, 0, nullptr,
+        snk_dyn_ZstdDecoder_p_fields_, 3, snk_dyn_ZstdDecoder_p_methods_, 6, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<ZstdDecoder_*>(o)->dyn_attrs_; },
         snk_dyn_ZstdDecoder_p_init_, 2, nullptr, "_ZstdDecoder.__init__", 0, nullptr, 0,
         &py::dyn::clone_object<ZstdDecoder_>};
 inline const bool snk_dyn_ZstdDecoder_p_registered_ =
@@ -247,7 +250,8 @@ inline const py::dyn::Param snk_dyn_ZstdFile_init_[] =
         {{"file", 1, false}, {"mode", 0, true}, {"level", 2, true}, {"options", 2, true},
         {"zstd_dict", 2, true}};
 inline const py::dyn::ClassTable snk_dyn_ZstdFile_{&ZstdFile::descriptor, snk_dyn_ZstdFile_fields_,
-        1, snk_dyn_ZstdFile_methods_, 6, snk_dyn_ZstdFile_attrs_, 3, nullptr,
+        1, snk_dyn_ZstdFile_methods_, 6, snk_dyn_ZstdFile_attrs_, 3,
+        [](Object* o) -> Any* { return &static_cast<ZstdFile*>(o)->dyn_attrs_; },
         snk_dyn_ZstdFile_init_, 5, nullptr, "ZstdFile.__init__", 0, nullptr, 0,
         &py::dyn::clone_object<ZstdFile>};
 inline const bool snk_dyn_ZstdFile_registered_ = py::dyn::register_class(&snk_dyn_ZstdFile_);

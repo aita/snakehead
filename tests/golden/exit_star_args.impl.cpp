@@ -53,7 +53,7 @@ SNK_SMALL bool Told::exit_(const py::Descriptor* exc_type, BaseException* exc_va
 
     py::Unrooted unrooted_;
     str exc_type_ = "a local";
-    str exc_value_ = "a local";  SNK_ROOTS(exc_type_, exc_value_, (str) tmp_1);
+    str exc_value_ = "a local";  SNK_ROOTS(this, exc_type_, exc_value_, (str) tmp_1);
     // L22: print("told", exc_type_, exc_value_, exc[0] is None, repr(exc[1]), exc[2] is None)
     str tmp_1 = py::exception_repr_or_none(exc_value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     py::print("told", exc_type_, exc_value_, exc_type == none, tmp_1, exc_tb == none);

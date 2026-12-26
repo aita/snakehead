@@ -118,7 +118,7 @@ SNK_SMALL bytes LZMACompressor::compress(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(261);  SNK_ROOTS_IN(py::ctx(), this, data, reply);
+    Any reply = py::dyn::unbound();  SNK_CHECK(261);  SNK_ROOTS_IN(py::ctx(), data, reply);
     reply = py::lzma::compress(this->_snk_stream, data, false);  SNK_KEEP(reply); SNK_CHECK(268);
     _lzma::snk_u_Zuraise(reply);  SNK_CHECK(269);
     // L270: return _data(reply)
@@ -215,8 +215,7 @@ bytes LZMADecompressor::decompress(bytes data, Int max_length)
     Any left = py::dyn::unbound();  SNK_CHECK(329);
     Any rest = py::dyn::unbound();  SNK_CHECK(329);
             SNK_ROOTS_IN(py::ctx(), this, data, max_length, given, reply, out_, left, rest,
-                    (Any) snk_u, (bytes) tmp_1, (Int) tmp_2, (bytes) tmp_3, (Int) tmp_4,
-                    (Any) value_1, (Int) tmp_6, (Any) tmp_7);
+                    (Any) snk_u, (Any) value_1, (Int) tmp_6, (Any) tmp_7);
     if (max_length > std::int64_t{9223372036854775807} ||
             max_length < (-std::int64_t{9223372036854775807} - 1)) {
         // L346: raise OverflowError("Python int too large to convert to C ssize_t")
@@ -232,17 +231,18 @@ bytes LZMADecompressor::decompress(bytes data, Int max_length)
     this->_snk_input = py::stored<bytes>(this, py::bytes_literal<"">());
     // L351: reply = _decompress(self._snk_stream, given, max_length)
     Any snk_u = this->_snk_stream;  SNK_KEEP(snk_u);
-    bytes tmp_1 = py::dyn::to_bytes(given);  SNK_KEEP(tmp_1); SNK_CHECK(351);
-    reply = py::lzma::decompress(snk_u, tmp_1, max_length);  SNK_KEEP(reply); SNK_CHECK(351);
+    bytes tmp_1 = py::dyn::to_bytes(given);  SNK_CHECK(351);
+    reply = py::lzma::decompress(snk_u, tmp_1, max_length);
+            SNK_KEEP(reply); SNK_DROP(snk_u); SNK_CHECK(351);
     // L352: self.check = _check_of(self._snk_stream)
-    Int tmp_2 = py::lzma::check(this->_snk_stream);  SNK_KEEP(tmp_2); SNK_CHECK(352);
+    Int tmp_2 = py::lzma::check(this->_snk_stream);  SNK_CHECK(352);
     this->check = py::stored<Int>(this, tmp_2);
     _lzma::snk_u_Zuraise(reply);  SNK_CHECK(353);
     // L354: out = _data(reply)
-    bytes tmp_3 = py::lzma::data(reply);  SNK_KEEP(tmp_3); SNK_CHECK(354);
+    bytes tmp_3 = py::lzma::data(reply);  SNK_DROP(data); SNK_CHECK(354);
     out_ = py::box(tmp_3);  SNK_KEEP(out_);
     // L355: left = _left(reply)
-    Int tmp_4 = py::lzma::left(reply);  SNK_KEEP(tmp_4); SNK_CHECK(355);
+    Int tmp_4 = py::lzma::left(reply);  SNK_CHECK(355);
     left = py::box(tmp_4);  SNK_KEEP(left);
     // L356: rest = given[len(given) - left:] if left else b""
     bool tmp_5 = py::dyn::truth(left);  SNK_CHECK(356);
@@ -250,13 +250,11 @@ bytes LZMADecompressor::decompress(bytes data, Int max_length)
     if (tmp_5) {
         Int tmp_6 = py::dyn::len(given);  SNK_KEEP(tmp_6); SNK_CHECK(356);
         Any tmp_7 = py::dyn::sub(py::box(tmp_6), left);  SNK_KEEP(tmp_7); SNK_CHECK(356);
-        Any tmp_8 = py::dyn::run(py::dyn::Op(44), "", {given, tmp_7, Any(), Any()});
-                SNK_DROP(tmp_7); SNK_CHECK(356);
+        Any tmp_8 = py::dyn::getslice(given, tmp_7, Any(), Any());  SNK_DROP(tmp_7); SNK_CHECK(356);
         value_1 = tmp_8;  SNK_KEEP(value_1);
     } else {
         value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1);
     }
-            SNK_DROP(data, snk_u, tmp_1, tmp_3);
     rest = value_1;  SNK_KEEP(rest); SNK_DROP(value_1);
     // L357: if _ended(reply):
     //           self.eof = True
@@ -749,7 +747,9 @@ bytes compress(bytes data, Int format, Int check, Optional<Int> preset, Optional
     // L378: return comp.compress(data) + comp.flush()
     Any tmp_1 = py::dyn::callmethod(site_compress_1, comp, {py::box(data)});
             SNK_KEEP(tmp_1); SNK_DROP(data); SNK_CHECK(378);
-    Any tmp_2 = py::dyn::callmethod(site_flush_1, comp, {});  SNK_CHECK(378);
+    Any tmp_2 = py::dyn::is_exactly_plainly<LZMACompressor>(comp)
+            ? py::box(py::dyn::as_a<LZMACompressor>(comp)->flush())
+            : py::dyn::callmethod(site_flush_1, comp, {});  SNK_CHECK(378);
     Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(378);
     bytes tmp_4 = py::dyn::to_bytes(tmp_3);  SNK_CHECK(378);
     return tmp_4;
@@ -796,7 +796,9 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
         // L400: if not decomp.eof:
         //           raise LZMAError("Compressed data ended before the end-of-stream marker was
         //         reached")
-        Any tmp_3 = py::dyn::getattr(site_eof_1, decomp);  SNK_CHECK(400);
+        Any tmp_3 = py::dyn::is_exactly<LZMADecompressor>(decomp)
+                ? py::box(py::dyn::as_a<LZMADecompressor>(decomp)->eof)
+                : py::dyn::getattr(site_eof_1, decomp);  SNK_CHECK(400);
         bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(400);
         if (!tmp_4) {
             // L401: raise LZMAError("Compressed data ended before the end-of-stream marker was
@@ -807,7 +809,9 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
                     401);
         }
         // L402: data = decomp.unused_data
-        Any tmp_5 = py::dyn::getattr(site_unused_data_1, decomp);  SNK_CHECK(402);
+        Any tmp_5 = py::dyn::is_exactly<LZMADecompressor>(decomp)
+                ? py::box(py::dyn::as_a<LZMADecompressor>(decomp)->unused_data)
+                : py::dyn::getattr(site_unused_data_1, decomp);  SNK_CHECK(402);
         data = py::dyn::to_bytes(tmp_5);  SNK_KEEP(data); SNK_CHECK(402);
         if (py::len(data) == 0) {
             break;

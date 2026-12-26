@@ -27,6 +27,8 @@ int_big_conversions: ints past 64 bits
 int_bits: ints past 64 bits
 int_constants: a literal past 64 bits
 int_divide_big: ints past 64 bits
+released_int_shapes: ints past 64 bits
+released_int_slots: ints past 64 bits
 int_eager: ints past 64 bits
 int_eager_jobs: ints past 64 bits
 int_float_overflow: ints past 64 bits
@@ -116,5 +118,6 @@ vm_dynamic_compat_sequences: ints past 64 bits
 vm_dynamic_huge_ints: ints past 64 bits
 vm_dynamic_numbers: a float's ratio past 64 bits
 vm_dynamic_range_ends: ints past 64 bits
+vm_dynamic_typed_loops: ints past 64 bits
 wrap_i64_big: ints past 64 bits
 fstring_counter_and_call: ints past 64 bits

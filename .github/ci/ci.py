@@ -124,6 +124,8 @@ JOBS = [
         py("tests/hir_json_test.py"),
         py("tests/marker_test.py"),
         py("tests/dynamic_random_test.py", "--seeds", "0:300"),
+        py("tests/typed_loops_random_test.py", "--seeds", "0:60"),
+        py("tests/stored_methods_random_test.py", "--seeds", "0:100"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs"),
         py("tests/cpython_lib_test.py"),

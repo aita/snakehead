@@ -677,7 +677,7 @@ bytes GzipFile::read(Optional<Int> size)
 {
     SNK_LIB_DEF_RECURSIVE(bytes);
 
-    _check_read("read");  SNK_CHECK(331);  SNK_ROOTS((bytes) read_1);
+    _check_read("read");  SNK_CHECK(331);  SNK_ROOTS(this, (bytes) read_1);
     // L332: return super().read(size)
     bytes read_1 = ::snk::compression::_streams::CompressedFile::read(size);
             SNK_KEEP(read_1); SNK_CHECK_GC(332);
@@ -692,7 +692,7 @@ SNK_SMALL bytes GzipFile::read1(Optional<Int> size)
 {
     SNK_LIB_FRAME(bytes);
 
-    _check_read("read1");  SNK_CHECK(338);
+    _check_read("read1");  SNK_CHECK(338);  SNK_ROOTS_IN(py::ctx(), this);
     // L339: return super().read1(size)
     bytes read1_1 = ::snk::compression::_streams::CompressedFile::read1(size);  SNK_CHECK(339);
     return read1_1;
@@ -703,7 +703,7 @@ SNK_SMALL bytes GzipFile::peek(Int n)
 {
     SNK_LIB_FRAME(bytes);
 
-    _check_read("peek");  SNK_CHECK(342);
+    _check_read("peek");  SNK_CHECK(342);  SNK_ROOTS_IN(py::ctx(), this);
     // L343: return super().peek(n)
     bytes peek_1 = ::snk::compression::_streams::CompressedFile::peek(n);  SNK_CHECK(343);
     return peek_1;

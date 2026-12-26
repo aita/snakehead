@@ -167,7 +167,7 @@ void reads(Any o)
     Int held25_2 = py::dyn::len(xs);  SNK_KEEP(held25_2); SNK_CHECK(25);
     Any held25_3 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(held25_3); SNK_CHECK_GC(25);
     Any held25_4 = py::dyn::getitem(xs, py::box(Int(-1)));  SNK_KEEP(held25_4); SNK_CHECK_GC(25);
-    Any held25_5 = py::dyn::run(py::dyn::Op(44), "", {xs, py::box(Int(1)), Any(), Any()});
+    Any held25_5 = py::dyn::getslice(xs, py::box(Int(1)), Any(), Any());
             SNK_KEEP(held25_5); SNK_CHECK_GC(25);
     Any held25_6 = py::dyn::add(xs, py::box(list<Any>{py::box(Int(9))}));
             SNK_KEEP(held25_6); SNK_CHECK_GC(25);

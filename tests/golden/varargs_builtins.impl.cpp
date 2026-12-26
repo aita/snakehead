@@ -24,8 +24,6 @@ constexpr const char* snk_file_ = "varargs_builtins.py";
 
 Int lambda_closure_0::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 9, Int);
-
     return py::abs_int(key);
 }
 
@@ -43,7 +41,7 @@ void describe(tuple_of<Int> xs)
     Int snk_u = py::len(xs);
             SNK_ROOTS(xs, snk_u, (list<Int>) snk_u_1, (list<Int>) comp, (Int) elt,
                     (Iterator<Int>*) generator_1, (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2,
-                    (Int) sum_of_comp, (Int) elt_2, (fn<Int(Int)>) snk_u_2, (Iterator<Int>*) tmp_3,
+                    (Int) sum_of_comp, (Int) elt_2, (fn<Int(Int)>) snk_u_2,
                     (Iterator<Int>*) generator_2, (list<Int>) comp_2, (Int) elt_3,
                     (fn<bool(Int)>) snk_u_3, (Iterator<Int>*) generator_3);
     list<Int> snk_u_1 = py::sorted(xs, false);  SNK_KEEP(snk_u_1); SNK_GC();
@@ -64,9 +62,8 @@ void describe(tuple_of<Int> xs)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt_2;  SNK_KEEP(elt_2);
     fn<Int(Int)> snk_u_2 = lambda_closure_0{};  SNK_KEEP(snk_u_2);
-    Iterator<Int>* tmp_3 = py::map_iter(snk_u_2, py::iter_list(xs));
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u_2); SNK_CHECK_GC(9);
-    Iterator<Int>* generator_2 = tmp_3;  SNK_KEEP(generator_2); SNK_DROP(tmp_3);
+    Iterator<Int>* generator_2 = py::map_iter(snk_u_2, py::iter_list(xs));
+            SNK_KEEP(generator_2); SNK_DROP(snk_u_2); SNK_GC();
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(9);
         sum_of_comp += elt_2;  SNK_KEEP(sum_of_comp);
     }

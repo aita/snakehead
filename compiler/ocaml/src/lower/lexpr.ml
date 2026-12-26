@@ -405,14 +405,20 @@ let dyn_operation ?(site = fun _ -> None) ~line (spec : string) (xs : C.expr lis
   | "float", "", [ _ ] -> (f "number_of" xs, TFloat)
   | "getitem", _, _ -> (f "getitem" xs, TAny)
   | "setitem", _, _ -> (f "setitem" xs, TNone)
+  | "getslice", _, [ _; _; _; _ ] -> (f "getslice" xs, TAny)
+  | "setslice", _, [ _; _; _; _; _ ] -> (f "setslice" xs, TNone)
+  | "getattr", _, [ o ] -> let c, t = at_site "getattr" xs in (Known_classes.read o rest c, t)
   | "getattr", _, _ -> at_site "getattr" xs
+  | "setattr", _, [ o; v ] -> let c, _ = at_site "setattr" xs in (Known_classes.store o rest v c, TNone)
   | "setattr", _, _ -> let c, _ = at_site "setattr" xs in (c, TNone)
-  | "callmethod", _, o :: args when not (String.contains rest '/') -> at_site "callmethod" [ o; C.Braced (None, args) ]
+  | "callmethod", _, o :: args when not (String.contains rest '/') -> 
+    let c, t = at_site "callmethod" [ o; C.Braced (None, args) ] in
+    (Known_classes.call o rest args c, t)
   | "call", "", g :: args -> (f "call" [ g; C.Braced (None, args) ], TAny)
   | "unpack", n, _ when n <> "" && String.for_all (function '0' .. '9' -> true | _ -> false) n -> (f "unpacked" (xs @ [ C.Id n ]), TAny)
   | "builtin", "unbound", [] -> (f "unbound" [], TAny)
   | "builtin", "index_of", [ _ ] -> (f "index_value" xs, TInt)
-  | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TInt)
+  | "builtin", "delegates", [ _ ] -> (f "delegates" xs, TBool)
   | "builtin", "iter", [ _ ] -> (f "iterator_of" xs, TAny)
   | "builtin", "min", [ _; _ ] -> (f "lesser" xs, TAny)
   | "builtin", "max", [ _; _ ] -> (f "greater" xs, TAny)
@@ -1104,6 +1110,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
   | CForm, (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> assert false   (* lowered by lexpr_k *)
   (* Any (snakehead::Any, runtime/include/snakehead/any.hpp): a value boxed, tested and read back *)
   | CForm, AnyBox -> box_value (List.hd args) (List.hd kargs)
+  | CForm, AnyIs (TLiteral (TInt, [])) -> C.Call (C.Id "snakehead::dyn::is_just_int", cargs)
   (* (in a program with Enums of dynamic code: an IntEnum's member is an int, a StrEnum's a str) *)
   | CForm, AnyIs ((TInt | TStr) as t) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
     C.Call (C.Id (if t = TInt then "snakehead::dyn::is_int" else "snakehead::dyn::is_str"), cargs)
@@ -1176,6 +1183,8 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
         | _ -> box_value x ck) args kargs in
     let call, given = match (op, args, operands) with
       | "reflist", _, [ c ] | "boxlist", [ { ty = TList _; _ } ], [ c ] -> (c, TAny)
+      | _, [ _; { e = Str name; _ } ], [ o; _ ] when spec = "builtin:method_held" && site name <> None ->
+        (Known_classes.read o name (C.Call (C.Id "snakehead::dyn::method_held", [ C.Id (Option.get (site name)); o ])), TAny)
       | _ -> dyn_operation ~site ~line:e.loc.line spec operands in
     let call = if e.ty = given || given = TNone || given = TAny then call else C.Call (C.Id "snakehead::box", [ call ]) in
     (match e.ty with
@@ -1195,7 +1204,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
        let items = List.mapi (fun i _ -> Printf.sprintf "snakehead::dyn::item(t, %d)" i) ts in
        C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& t) { return %s{%s}; }" (cty e.ty) (String.concat ", " items)), [ call ])
      | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line op (ty_name t)))
-  | CForm, DynTo (TInt, _) when (match args with [ { e = Call (Builtin { bk = Dyn ("builtin:index_of" | "builtin:delegates"); _ }, _, _); _ } ] -> true | _ -> false) ->
+  | CForm, DynTo (TInt, _) when (match args with [ { e = Call (Builtin { bk = Dyn "builtin:index_of"; _ }, _, _); _ } ] -> true | _ -> false) ->
     (match cargs with [ C.Call (C.Id "snakehead::box", [ c ]) ] -> c | _ -> C.Call (C.Id "snakehead::dyn::to_int", cargs))
   | CForm, DynTo (t, l) when l <> LRead && Dyn_conv.has_typed_list t && Dyn_conv.to_text t "" <> None ->
     (* (its argument a tree, as below) *)

@@ -651,6 +651,10 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   shaded as it goes in, and every element as it goes back into the list, since the mark under way may have traced
   either already (`tests/runtime/key_steps.cpp`). A million elements sort in the time they did. A host's
   C++ lambda with captures, which nothing can trace, still counts as an unrooted frame.
+- **A built-in that uses a generator up in dynamic code** (`list`, `tuple`, `set`, `sorted`, `sum`, `min`, `max`, `in`, `list.extend`, `set.update`;
+  `walked()` and `drained()` in `dynamic.cpp`) takes a safe point after each value, as what the runtime holds there is in roots. Before, nothing that the
+  generator dropped was freed until the call ended: 227 MB for the 80,000 permutations of a queens program that needs 19 MB, and half its time.
+  Not of these: a built-in that is called as a value (`f = list; f(gen)`), `xs += gen`, `dict(gen)` and `frozenset(gen)`, which free nothing until they end.
 - **The runtime's calls into script code** (`snakehead::Unrooted`, `errors.hpp`): a frame that
   runs script code while it holds references in no root counts as an unrooted frame while it
   lives, so the safe points under it do nothing; a fatal error past it puts the count back, as for a

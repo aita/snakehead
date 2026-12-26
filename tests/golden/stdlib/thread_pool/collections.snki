@@ -31,7 +31,7 @@ class deque: heap
   def __setitem__(i: int, x: T) -> None: may raise IndexError; may allocate; escapes x
   def __delitem__(i: int) -> None: may raise IndexError, KeyError; may allocate
   def __contains__(x: T) -> bool: may raise IndexError, RuntimeError; may allocate; escapes x
-  def __repr__() -> str: may raise ValueError; may allocate
+  def __repr__() -> str: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, TypeError; may allocate
   def clear() -> None: may allocate
   def copy() -> deque[T]: may raise ValueError, OverflowError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, TimeoutError, KeyError, AssertionError; may allocate
   def __copy__() -> deque[T]: may raise ValueError, OverflowError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, TimeoutError, KeyError, AssertionError; may allocate

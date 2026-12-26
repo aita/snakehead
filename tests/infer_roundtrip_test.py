@@ -148,10 +148,18 @@ OLD_NAMES = "by design: a hint in typing's older or wider names (List[int], Lite
 RESULT_INSIDE_EXPRESSION = "a recursive function whose own result is read inside its body (sum() of it, a local it is assigned to): without the hint the type is not known there, and the check says so in its own words"
 CALLED_IN_CONDITIONAL = "a recursive function whose one return is a conditional expression with the recursive call: no return settles the result"
 FIELD_OF_OWN_CLASS = "a field of the class's own type (a linked list): the calls give None and the class, and without the hint the field's type is unknown"
+REPLACE_OF_ANY = "in a dynamic module a parameter without its hint is an Any, and replace() takes no Any: the hint says it is the dataclass"
 
 # key (see the docstring) -> why inference cannot recover it yet
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/raise_from_order.py::f": "the callers give a KeyError or None: a narrower type than the one written",
+    "tests/cases/raise_from_order.py::k": "the callers give a KeyError or None: a narrower type than the one written",
+    "tests/cases/dynamic_override_defaults.py::of_a": "every caller gives a B, a narrower class than the one written",
+    "tests/cases/log_dynamic_stored.py::keep": DYNAMIC_MODULE,
+    "tests/cases/released_int_shapes.py::anyf": NARROWED_UNIONS,
+    "tests/cases/released_int_shapes.py::gen": "without its hint a generator is an Iterator, whose yield has no value",
+    "tests/cases/dynamic_dataclass_attributes.py::generated": REPLACE_OF_ANY,
     "tests/cases/gc_freeze.py::names": NARROWED_UNIONS,
     "tests/cases/gc_freeze_protocol.py::Bag.size": PROTOCOL_CONFORMANCE,
     "tests/cases/gc_freeze_protocol.py::Rope.size": PROTOCOL_CONFORMANCE,
@@ -187,6 +195,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/abstract_class_methods.py::A.make": BY_DESIGN_ABSTRACT,
     "tests/cases/abstract_class_methods.py::A.p": BY_DESIGN_ABSTRACT,
     "tests/cases/abstract_class_methods.py::A.s": BY_DESIGN_ABSTRACT,
+    "tests/cases/dynamic_declined_by_name.py::T.__eq__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dynamic_declined_by_name.py::T.__lt__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dynamic_declined_by_name.py::M.__le__": BY_DESIGN_DYNAMIC,
     "tests/cases/dyn_eq_object.py::Named.__eq__": BY_DESIGN_DYNAMIC,
     "tests/cases/dyn_eq_object.py::Named.__hash__": BY_DESIGN_DYNAMIC,
     "tests/cases/dyn_eq_object.py::Louder.__eq__": BY_DESIGN_DYNAMIC,
@@ -1839,6 +1850,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/eq_asked_more.py::convert": NARROWED_UNIONS,
     "tests/cases/eq_asked_more.py::maybe": NARROWED_UNIONS,
     "tests/cases/eq_asked_more.py::same": NARROWED_UNIONS,
+    "tests/cases/generic_base_text.py::Bag.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_base_text.py::Box.__init__": GENERIC_CLASSES,
     "tests/cases/generic_value_order.py::V.__lt__": ORDER_UNHINTED,
     "tests/cases/generic_value_order.py::V.__le__": ORDER_UNHINTED,
     "tests/cases/generic_value_order.py::V.__gt__": ORDER_UNHINTED,
@@ -2013,6 +2026,21 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/corpus/large_frames.py::Walker.walk": RECURSION,
     "tests/corpus/large_frames.py::Walker.deep": RECURSION,
     "tests/corpus/large_frames.py::attempt": THREAD_TARGETS,
+    "tests/corpus/own_private_names.py::Random._next": SUPER_UNHINTED,
+    "tests/corpus/own_private_names.py::shape": NARROWED_UNIONS,
+    "tests/corpus/own_private_names_threads.py::Numbers._put": "a method that only the library calls (queue.Queue.put) is not inferred",
+    "tests/corpus/own_private_names_dynamic.py::Random.__init__": DYNAMIC_MODULE,
+    "tests/corpus/own_private_names_dynamic.py::Random._next": DYNAMIC_MODULE,
+    "tests/corpus/own_private_names_dynamic.py::Random._state": DYNAMIC_MODULE,
+    "tests/corpus/own_private_names_dynamic.py::Random._start": DYNAMIC_MODULE,
+    "tests/corpus/own_private_names_dynamic.py::Below._next": DYNAMIC_MODULE,
+    "tests/corpus/own_private_names_dynamic.py::Annotated.__init__": DYNAMIC_MODULE,
+    "tests/corpus/own_private_names_dynamic.py::Node._start": DYNAMIC_MODULE,
+    "tests/corpus/own_private_names_dynamic.py::Slots.__init__": DYNAMIC_MODULE,
+    "tests/corpus/own_private_names_dynamic.py::File._rest": DYNAMIC_MODULE,
+    "tests/corpus/own_private_names_dynamic.py::File._packed": DYNAMIC_MODULE,
+    "tests/corpus/own_private_names_dynamic.py::shape": DYNAMIC_MODULE,
+    "tests/corpus/own_private_names_dynamic.py::main": DYNAMIC_MODULE,
     'tests/cases/class_declared_fields.py::Box.__init__': GENERIC_CLASSES,
     'tests/cases/module_forms.py::C.__enter__': 'a method called through a Protocol or by a with statement alone needs its result',
     'tests/cases/module_forms.py::C.__exit__': 'a method that only a with statement calls is not inferred',

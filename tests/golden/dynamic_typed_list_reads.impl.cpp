@@ -67,9 +67,8 @@ void use(Any l, Int n)
                     (Iterator<Any>*) generator_1, (Int) held29, (Any) tmp_8, (Any) tmp_9,
                     (Any) held30, (Any) tmp_10, (Any) held31, (Any) held35, (Any) tmp_11,
                     (Any) held38, (Any) tmp_12, (Any) held39, (Any) tmp_13, (Any) tmp_14,
-                    (Any) held42, (list<Any>) comp, (Any) x_2, (Iterator<Any>*) tmp_15,
-                    (Iterator<Any>*) generator_2, (str) tmp_16, (Any) held43, (Int) tmp_17,
-                    (Int) tmp_19);
+                    (Any) held42, (Any) comp, (Any) x_2, (Iterator<Any>*) tmp_15,
+                    (Iterator<Any>*) generator_2, (str) tmp_16, (Int) tmp_17, (Int) tmp_19);
     // L23: a, b = l
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(l, 2));
             SNK_KEEP(values_1); SNK_CHECK_GC(23);
@@ -83,14 +82,13 @@ void use(Any l, Int n)
         // L26: print("some", l[n], l[-1], l[0:1], l[::-1], l[n:], l[:n])
         Any held26 = py::dyn::getitem(l, py::box(n));  SNK_KEEP(held26); SNK_CHECK_GC(26);
         Any held26_2 = py::dyn::getitem(l, py::box(Int(-1)));  SNK_KEEP(held26_2); SNK_CHECK_GC(26);
-        Any held26_3 = py::dyn::run(py::dyn::Op(44), "",
-                {l, py::box(Int(0)), py::box(Int(1)), Any()});
+        Any held26_3 = py::dyn::getslice(l, py::box(Int(0)), py::box(Int(1)), Any());
                 SNK_KEEP(held26_3); SNK_CHECK_GC(26);
-        Any held26_4 = py::dyn::run(py::dyn::Op(44), "", {l, Any(), Any(), py::box(Int(-1))});
+        Any held26_4 = py::dyn::getslice(l, Any(), Any(), py::box(Int(-1)));
                 SNK_KEEP(held26_4); SNK_CHECK_GC(26);
-        Any held26_5 = py::dyn::run(py::dyn::Op(44), "", {l, py::box(n), Any(), Any()});
+        Any held26_5 = py::dyn::getslice(l, py::box(n), Any(), Any());
                 SNK_KEEP(held26_5); SNK_CHECK_GC(26);
-        Any held26_6 = py::dyn::run(py::dyn::Op(44), "", {l, Any(), py::box(n), Any()});
+        Any held26_6 = py::dyn::getslice(l, Any(), py::box(n), Any());
                 SNK_KEEP(held26_6); SNK_CHECK_GC(26);
         py::print_in_turn("some", held26, held26_2, held26_3, held26_4, held26_5, held26_6);
                 SNK_DROP(held26, held26_2, held26_3, held26_4, held26_5, held26_6);
@@ -163,7 +161,7 @@ void use(Any l, Int n)
     Any tmp_14 = py::dyn::run(py::dyn::Op(49), "all", {l});  SNK_KEEP(tmp_14); SNK_CHECK_GC(41);
     bool held41 = py::dyn::to_bool(tmp_14);  SNK_CHECK(41);
     Any held42 = py::dyn::run(py::dyn::Op(49), "tuple", {l});  SNK_KEEP(held42); SNK_CHECK_GC(42);
-    list<Any> comp;  SNK_KEEP(comp);
+    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(43);
     Any x_2;  SNK_KEEP(x_2);
     Iterator<Any>* tmp_15 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {l}));
             SNK_KEEP(tmp_15); SNK_CHECK_GC(43);
@@ -171,13 +169,10 @@ void use(Any l, Int n)
     while (generator_2->next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(43);
         str tmp_16 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x_2}));
                 SNK_KEEP(tmp_16); SNK_CHECK(43);
-        comp.append(py::box(std::pair<Any, Any>{py::box(tmp_16), x_2}));
-                SNK_DROP(tmp_16); SNK_CHECK(43);
+        py::dyn::setitem(comp, py::box(tmp_16), x_2);  SNK_DROP(tmp_16); SNK_CHECK(43);
     }
             SNK_KEEP(x_2); SNK_CHECK(43);
-    Any held43 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp)});
-            SNK_KEEP(held43); SNK_CHECK_GC(43);
-    py::print_in_turn(held38, held39, held40, held41, held42, held43);  SNK_CHECK_GC(37);
+    py::print_in_turn(held38, held39, held40, held41, held42, comp);  SNK_CHECK_GC(37);
     py::dyn::run(py::dyn::Op(46), "", {l, py::box(Int(0))});  SNK_CHECK_GC(45);
     // L46: print(l, len(l), bool(l))
     Int tmp_17 = py::dyn::len(l);  SNK_KEEP(tmp_17); SNK_CHECK(46);
@@ -185,9 +180,9 @@ void use(Any l, Int n)
     py::print(l, tmp_17, tmp_18);  SNK_CHECK_GC(46);
     py::dyn::run(py::dyn::Op(47), "", {l, py::box(Int(0)), Any(), Any()});
             SNK_DROP(a, b, generator_1, generator_2, n, comp, held30, held31);
-            SNK_DROP(held35, held38, held39, held42, held43, x, x_2, snk_u);
-            SNK_DROP(snk_u_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_8, tmp_9, values_1); SNK_CHECK_GC(47);
+            SNK_DROP(held35, held38, held39, held42, x, x_2, snk_u, snk_u_1);
+            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_2, tmp_3);
+            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_8, tmp_9, values_1); SNK_CHECK_GC(47);
     // L48: print(l, len(l), bool(l), not l)
     Int tmp_19 = py::dyn::len(l);  SNK_KEEP(tmp_19); SNK_CHECK(48);
     bool tmp_20 = py::dyn::truth(l);  SNK_CHECK(48);
@@ -226,16 +221,15 @@ void nums(Any l)
     Any rest = std::get<1>(items53_4);  SNK_KEEP(rest); SNK_GC();
     py::print(x, rest);  SNK_CHECK_GC(54);
     ys = py::dyn::box_copy(list<Int>{0} * 5);  SNK_KEEP(ys); SNK_CHECK_GC(55);
-    py::dyn::run(py::dyn::Op(45), "", {ys, py::box(Int(1)), py::box(Int(3)), Any(), l});
-            SNK_CHECK_GC(56);
+    py::dyn::setslice(ys, py::box(Int(1)), py::box(Int(3)), Any(), l);  SNK_CHECK_GC(56);
     // L57: print(ys, isinstance(l, list), type(l).__name__)
     bool snk_u = py::any_is_list(l);  SNK_GC();
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {l}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
-    py::print(ys, snk_u, tmp_1);  SNK_CHECK_GC(57);
-    py::dyn::run(py::dyn::Op(45), "", {l, py::box(Int(1)), py::box(Int(2)), Any(), l});
+            SNK_KEEP(tmp_1);
             SNK_DROP(rest, held52, held52_2, held52_3, held52_4, held52_5, held52_6, held52_8);
-            SNK_DROP(held52_9, items53_4, unpacked53_4, tmp_1, x, ys); SNK_CHECK_GC(58);
+            SNK_DROP(held52_9, items53_4, unpacked53_4, x); SNK_CHECK_GC(57);
+    py::print(ys, snk_u, tmp_1);  SNK_DROP(tmp_1, ys); SNK_CHECK_GC(57);
+    py::dyn::setslice(l, py::box(Int(1)), py::box(Int(2)), Any(), l);  SNK_CHECK_GC(58);
     py::print(l);  SNK_DROP(l); SNK_CHECK_GC(59);
 }
 

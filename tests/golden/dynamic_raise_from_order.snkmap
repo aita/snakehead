@@ -1,0 +1,49 @@
+snakehead-sourcemap 1
+file dynamic_raise_from_order.cppm dynamic_raise_from_order.py
+27 6 class E(Exception):
+file dynamic_raise_from_order.impl.cpp dynamic_raise_from_order.py
+25 7 def __init__(self, a="d"):
+29 8 print("made", a)
+30 9 super().__init__(a)
+f 26 31 7 __init__
+34 12 def f(x):
+38 13 print("f", x)
+39 14 return x
+f 35 40 12 f
+43 17 def g(x, y):
+50 18 try:
+52 19 raise f(x) from f(y)
+l 51 66
+68 21 print(type(e).__name__, e, repr(e.__cause__))
+l 67 73
+f 44 74 17 g
+77 29 def h(y):
+83 30 try:
+85 31 raise E("s") from f(y)
+l 84 92
+94 33 print(type(e).__name__, e, repr(e.__cause__))
+l 93 99
+f 78 100 29 h
+103 36 def k(y):
+109 37 try:
+111 38 raise E from f(y)
+l 110 120
+122 40 print(type(e).__name__, e, repr(e.__cause__))
+l 121 127
+f 104 128 36 k
+131 43 def m(x):
+137 44 try:
+139 45 raise f(x) from E
+l 138 148
+150 47 print(type(e).__name__, e, repr(e.__cause__))
+l 149 155
+f 132 156 43 m
+159 24 for x in (1, E("a"), None, KeyError("k")):
+187 25 for y in (2, None, E("b"), "s"):
+198 26 g(x, y)
+210 50 for y in (2, None, KeyError(1)):
+223 51 h(y)
+226 52 k(y)
+229 53 m(y)
+f 160 233 1 <module>
+237 24 for x in (1, E("a"), None, KeyError("k")):

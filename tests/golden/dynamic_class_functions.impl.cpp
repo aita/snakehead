@@ -76,7 +76,7 @@ SNK_SMALL Int A::p()
 // L31: def m(self):
 SNK_SMALL Any B::m()
 {
-    SNK_DEF("m", 31, Any);  SNK_ROOTS((Any) tmp_1, (Any) m_1, (Any) add_1);
+    SNK_DEF("m", 31, Any);  SNK_ROOTS(this, (Any) tmp_1, (Any) m_1, (Any) add_1);
 
     // L32: return "b", A.m(self), A.add(self, k=5)
     Any tmp_1 = py::box(str("b"));  SNK_KEEP(tmp_1); SNK_GC();
@@ -179,9 +179,10 @@ Any lambda_closure_0::operator()(Any o)
 {
     SNK_DEF("<lambda>", 71, Any);
 
-    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(o, (Any) tmp_1);
     // L71: o.v
-    Any tmp_1 = py::dyn::getattr(site_v_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
+    Any tmp_1 = py::dyn::is_a<A>(o) ? py::dyn::as_a<A>(o)->v : py::dyn::getattr(site_v_1, o);
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(71);
     return tmp_1;
 }
 
@@ -189,9 +190,10 @@ Any lambda_closure_1::operator()(Any o)
 {
     SNK_DEF("<lambda>", 71, Any);
 
-    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(o, (Any) tmp_1);
     // L71: o.v
-    Any tmp_1 = py::dyn::getattr(site_v_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
+    Any tmp_1 = py::dyn::is_a<A>(o) ? py::dyn::as_a<A>(o)->v : py::dyn::getattr(site_v_1, o);
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(71);
     return tmp_1;
 }
 
@@ -233,12 +235,14 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "min/key", {dynamic_class_functions::xs, tmp_1});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(47);
-    Any held47 = py::dyn::getattr(site_v_1, tmp_2);  SNK_KEEP(held47); SNK_CHECK(47);
+    Any held47 = py::dyn::is_a<A>(tmp_2) ? py::dyn::as_a<A>(tmp_2)->v
+            : py::dyn::getattr(site_v_1, tmp_2);  SNK_KEEP(held47); SNK_CHECK(47);
     Any snk_u = py::box(&A::descriptor);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_3 = py::dyn::getitem(dynamic_class_functions::xs, py::box(Int(0)));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(47);
-    Any held47_2 = py::dyn::callmethod(site_add_1, snk_u, {tmp_3});
-            SNK_KEEP(held47_2); SNK_CHECK(47);
+    Any held47_2 = py::dyn::is_a_plainly<A>(snk_u) ? py::dyn::as_a<A>(snk_u)->add(tmp_3)
+            : py::dyn::callmethod(site_add_1, snk_u, {tmp_3});
+            SNK_KEEP(held47_2, tmp_3); SNK_CHECK(47);
     Any snk_u_1 = py::box(&A::descriptor);  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_4 = py::dyn::getitem(dynamic_class_functions::xs, py::box(Int(2)));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(47);

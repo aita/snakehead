@@ -90,8 +90,6 @@ bool Point::ge_(const Point& other) const
 // L14: def norm1(self) -> int:
 SNK_SMALL Int Point::norm1() const
 {
-    SNK_DEF("norm1", 14, Int);
-
     return py::abs_int(this->x) + py::abs_int(this->y);
 }
 
@@ -243,9 +241,7 @@ void main()
     py::stack<Person> person_obj_2;  SNK_KEEP(person_obj_2);
     Point p{3, -4};  SNK_KEEP(p);
     Point q{1, 0};  SNK_KEEP(q);
-    // L42: print(p, q, p.norm1(), q.y)
-    Int norm1_1 = p.norm1();  SNK_CHECK(42);
-    py::print(p, q, norm1_1, q.y);  SNK_CHECK_GC(42);
+    py::print(p, q, p.norm1(), q.y);  SNK_CHECK_GC(42);
     py::print(p.x, p.y, p.y, 2);  SNK_CHECK_GC(43);
     auto held = as_tuple_(p);  SNK_KEEP(held); SNK_GC();
     auto& [x, y] = held;

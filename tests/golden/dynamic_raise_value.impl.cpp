@@ -46,8 +46,8 @@ void P::go(Int x)
 {
     SNK_DEF("go", 13, void);
     SNK_ROOTS(this, x, (E*) error_1, (Any) pick_1, (Any) tmp_1, (BaseException*) tmp_2,
-            (Any) pick_2, (Any) tmp_3, (BaseException*) tmp_4, (Any) pick_3, (Any) tmp_5,
-            (BaseException*) tmp_6);
+            (Any) part_raised, (Any) part_cause, (Any) tmp_3, (BaseException*) tmp_4, (Any) tmp_5,
+            (BaseException*) tmp_6, (BaseException*) part_cause_result);
 
     if (x == 0) {
         // L15: raise self.error("zero")
@@ -64,17 +64,20 @@ void P::go(Int x)
         SNK_RAISE(tmp_2, 17);
     }
     // L18: raise pick(x) from pick(0)
-    Any pick_2 = dynamic_raise_value::pick(x);  SNK_KEEP(pick_2); SNK_CHECK_GC(18);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "to_raise", {pick_2});
+    Any part_raised = dynamic_raise_value::pick(x);  SNK_KEEP(part_raised); SNK_CHECK_GC(18);
+    Any part_cause = dynamic_raise_value::pick(0);  SNK_KEEP(part_cause); SNK_CHECK(18);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "to_raise", {part_raised});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
     BaseException* tmp_4 = py::dyn::to_object<BaseException>(tmp_3, false);
             SNK_KEEP(tmp_4); SNK_CHECK_GC(18);
-    Any pick_3 = dynamic_raise_value::pick(0);  SNK_KEEP(pick_3); SNK_CHECK(18);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "to_cause", {pick_3});
-            SNK_KEEP(tmp_5); SNK_DROP(pick_2, pick_3, tmp_3, x); SNK_CHECK_GC(18);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "to_cause", {part_cause});
+            SNK_KEEP(tmp_5); SNK_DROP(part_cause, part_raised, tmp_3, x); SNK_CHECK_GC(18);
     BaseException* tmp_6 = py::dyn::to_object<BaseException>(tmp_5, true);
             SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(18);
-    SNK_RAISE(py::with_cause(tmp_4, tmp_6), 18);
+    BaseException* part_cause_result = py::with_cause(tmp_4, tmp_6);
+            SNK_KEEP(part_cause_result); SNK_DROP(tmp_4, tmp_6); SNK_GC();
+    BaseException* part_raised_result = part_cause_result;
+    SNK_RAISE(part_raised_result, 18);
 }
 
 // L21: def pick(x):

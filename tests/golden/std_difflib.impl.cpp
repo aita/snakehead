@@ -20,7 +20,7 @@ import difflib;
 namespace snk::std_difflib {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::Optional, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_difflib.py";
 
@@ -33,9 +33,9 @@ void main()
             (py::shadow::ErasedWide) held, (list<::snk::difflib::Match*>) get_matching_blocks_1,
             (::snk::difflib::Match*) block, (Int) print_arg1, (::snk::difflib::Match*) longest,
             (Int) print_arg0, (list<str>) get_close_matches_1, (list<str>) a, (list<str>) b,
-            (list<str>) comp, (str) elt, (Any) tmp_2, (Any) tmp_3, (Iterator<str>*) ndiff_1,
-            (Iterator<str>*) generator_1, (list<str>) delta, (list<str>) comp_2, (str) elt_2,
-            (Any) tmp_4, (::snk::difflib::restore*) restore_1, (str) line, (Any) tmp_5, (Any) tmp_6,
+            (list<str>) comp, (str) elt, (Any) tmp_2, (Any) tmp_3, (::snk::difflib::ndiff*) ndiff_1,
+            (list<str>) delta, (list<str>) comp_2, (str) elt_2, (Any) tmp_4,
+            (::snk::difflib::restore*) restore_1, (str) line, (Any) tmp_5, (Any) tmp_6,
             (::snk::difflib::unified_diff*) unified_diff_1, (list<str>) comp_3, (str) elt_3,
             (Any) tmp_7, (Any) tmp_8, (::snk::difflib::context_diff*) context_diff_1,
             (::snk::difflib::HtmlDiff*) self_1, (Any) tmp_9, (Any) tmp_10, (str) make_file_1);
@@ -89,17 +89,17 @@ void main()
     str elt;  SNK_KEEP(elt);
     Any tmp_2 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
     Any tmp_3 = py::dyn::box_list(b, "list[str]");  SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
-    Iterator<str>* ndiff_1 = ::snk::difflib::ndiff(tmp_2, tmp_3, Any(),
+    ::snk::difflib::ndiff* ndiff_1 =
+            py::make<::snk::difflib::ndiff>(tmp_2, tmp_3, Any(),
             ::snk::difflib::snk_h_default_ndiffZd_charjunk);  SNK_KEEP(ndiff_1); SNK_GC();
-    Iterator<str>* generator_1 = ndiff_1;  SNK_KEEP(generator_1);
     SNK_TRY {
-        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(19);
+        while (ndiff_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(19);
             comp.append(elt);
         }
-                SNK_KEEP(elt);
+                SNK_KEEP(elt); SNK_CHECK(19);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_CHECK(19);
+        py::close_generator(ndiff_1);  SNK_GC();
+    } SNK_END_TRY
     list<str> delta = comp;  SNK_KEEP(delta);
     py::print_with(" ", "", str("").join(delta));  SNK_CHECK_GC(20);
     // L21: print("".join(difflib.restore(delta, 1)), end="")
@@ -158,10 +158,10 @@ void main()
     Any tmp_9 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_9); SNK_CHECK_GC(25);
     Any tmp_10 = py::dyn::box_list(b, "list[str]");
             SNK_KEEP(tmp_10);
-            SNK_DROP(a, b, context_diff_1, delta, generator_1, get_close_matches_1);
-            SNK_DROP(get_matching_blocks_1, get_opcodes_1, line, longest, ndiff_1, restore_1, s);
-            SNK_DROP(comp, comp_2, comp_3, elt, elt_2, elt_3, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, unified_diff_1); SNK_CHECK_GC(25);
+            SNK_DROP(a, b, context_diff_1, delta, get_close_matches_1, get_matching_blocks_1);
+            SNK_DROP(get_opcodes_1, line, longest, ndiff_1, restore_1, s, comp, comp_2);
+            SNK_DROP(comp_3, elt, elt_2, elt_3, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, unified_diff_1); SNK_CHECK_GC(25);
     str make_table_1 = self_1->make_table(tmp_9, tmp_10, "x", "y", true, 1);
             SNK_DROP(self_1, tmp_10, tmp_9); SNK_CHECK(25);
     py::print(make_table_1);  SNK_CHECK_GC(25);

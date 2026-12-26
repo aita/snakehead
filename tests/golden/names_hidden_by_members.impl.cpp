@@ -133,8 +133,6 @@ list<Int> A::lam()
 // L51: lambda n:
 Int lambda_closure_0::operator()(Int n)
 {
-    SNK_DEF("<lambda>", 51, Int);
-
     return py::abs_int(n - names_hidden_by_members::LIMIT);
 }
 

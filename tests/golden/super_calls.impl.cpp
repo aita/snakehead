@@ -43,7 +43,7 @@ SNK_SMALL double Player::update(double dt)
 // L55: def describe(self) -> str:
 SNK_SMALL str Player::describe()
 {
-    SNK_DEF("describe", 55, str);  SNK_ROOTS((str) describe_1);
+    SNK_DEF("describe", 55, str);  SNK_ROOTS(this, (str) describe_1);
 
     // L57: return "player, " + super().describe()
     str describe_1 = Entity::describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(57);
@@ -56,7 +56,7 @@ list<str> Player::lines()
     SNK_DEF("lines", 59, list<str>);
 
     list<str> comp;
-            SNK_ROOTS(comp, (str) describe_1, (list<str>) a, (list<str>) comp_2, (str) p,
+            SNK_ROOTS(this, comp, (str) describe_1, (list<str>) a, (list<str>) comp_2, (str) p,
                     (Iterator<str>*) parts_1, (Iterator<str>*) generator_1, (list<str>) b);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(62);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
@@ -277,7 +277,7 @@ str Mover::str_()
 {
     SNK_DEF("__str__", 41, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) _str_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) _str_1);
     // L42: return "mover " + super().__str__()
     str _str_1 = Entity::str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(42);
     return "mover " + _str_1;

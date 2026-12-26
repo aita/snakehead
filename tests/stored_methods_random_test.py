@@ -1,0 +1,220 @@
+# SPDX-License-Identifier: MIT
+"""Random classes of dynamic code whose methods are stored over, against CPython.
+
+    python tests/stored_methods_random_test.py [--seeds A:B] [--cpp] [--keep DIR]
+
+Three names, each a def, a function, a lambda, a number, a property or nothing in each class of a small tree, a field that an __init__
+sets, or an attribute that an object is given; called and read by self, by a variable whose class is known and by one of any class, with
+arguments that store another value under the name (semantic/dynamic.ml, note_stores). The register VM runs each; with --cpp the C++
+path too.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import random
+import re
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SNAKEHEAD = (
+    ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
+)
+
+HEAD = """# snakehead: dynamic
+def function(self, x=1):
+    return "function", type(self).__name__, x
+
+
+def many(*a, **k):
+    return "many", len(a), sorted(k)
+
+
+def one(x=1):
+    return "one", x if isinstance(x, int) else type(x).__name__
+
+
+def tries(what):
+    try:
+        return what()
+    except (TypeError, AttributeError) as e:
+        return type(e).__name__, str(e)
+
+
+"""
+
+NAMES = ["m", "n", "p"]
+
+
+def a_class(r: random.Random, name: str, base: str | None) -> list[str]:
+    out = [f"class {name}({base}):" if base else f"class {name}:"]
+    for n in NAMES:
+        # (p alone may be a property: one cannot override a method, which is an error)
+        kinds = ["function", "many", "lambda", "number", "none", "none"]
+        match r.choice([*kinds, *["property" if n == "p" else "def"] * 2]):
+            case "def":
+                out += [
+                    f"    def {n}(self, x=1):",
+                    f'        return "{name}.{n}", x',
+                    "",
+                ]
+            case "property":
+                out += [
+                    "    @property",
+                    f"    def {n}(self):",
+                    f'        return "{name}.{n}"',
+                    "",
+                ]
+            case "lambda":
+                out += [
+                    f'    {n} = lambda self: ("{name}.lambda", type(self).__name__)',
+                    "",
+                ]
+            case "number":
+                out += [f"    {n} = {r.randint(1, 9)}", ""]
+            case "none":
+                pass
+            case kind:
+                out += [f"    {n} = {kind}", ""]
+    if r.random() < 0.5:
+        out += ["    def __init__(self, k=0):"]
+        out += ["        super().__init__()"] if base else []
+        out += ["        self.k = k"]
+        if r.random() < 0.6:
+            test = "if k: " if r.random() < 0.5 else ""
+            # (never p: a property without a setter takes none)
+            out += [
+                f"        {test}self.{r.choice(NAMES[:2])} = {r.choice(['one', 'many', '3'])}"
+            ]
+        out.append("")
+    for n in NAMES:
+        if r.random() < 0.5:
+            given = r.choice(["", "a", "a + 1", "x=a", "touch(self)"])
+            out += [
+                f"    def call_{n}(self, a):",
+                f'        return self.{n}({given}) if hasattr(self, "{n}") else None',
+                "",
+            ]
+        if r.random() < 0.4:
+            out += [
+                f"    def read_{n}(self):",
+                f"        v = self.{n}",
+                "        return v() if callable(v) else v",
+                "",
+            ]
+    return [*out, "    def last(self):", "        return 0", "", ""]
+
+
+def program(seed: int) -> str:
+    r = random.Random(seed)
+    out: list[str] = []
+    classes: list[str] = []
+    for name in "ABCD"[: r.randint(2, 4)]:
+        base = r.choice(classes) if classes and r.random() < 0.85 else None
+        out += a_class(r, name, base)
+        classes.append(name)
+    out += [
+        "def touch(o):",
+        f"    o.{r.choice(NAMES[:2])} = one",
+        "    return 7",
+        "",
+        "",
+    ]
+    out += ["def of_any(o):"]
+    for n in NAMES:
+        calls = [f"o.{n}()", f"o.{n}(5)", f"o.call_{n}(2)", f"o.read_{n}()"]
+        out += [
+            f'    print("{n}", hasattr(o, "{n}"), {", ".join(f"tries(lambda: {c})" for c in calls)})'
+        ]
+    if r.random() < 0.5:
+        # (of a name that the object lacks, the AttributeError comes after the arguments here)
+        n = r.choice(NAMES)
+        out += [
+            f'    print(tries(lambda: o.{n}(touch(o))) if hasattr(o, "{n}") else None)'
+        ]
+    out += ["", ""]
+    for c in classes:
+        out += [f"def known_{c}():", f"    o = {c}()"]
+        call = [
+            "    try:",
+            "        print(o.{}(4))",
+            "    except (TypeError, AttributeError) as e:",
+            "        print(e)",
+        ]
+        for n in NAMES[:2]:
+            out += [line.format(n) for line in call]
+        out += [
+            "    of_any(o)",
+            f"    o.{r.choice(NAMES[:2])} = {r.choice(['one', 'many', '1'])}",
+            "    of_any(o)",
+        ]
+        out += [line.format(r.choice(NAMES[:2])) for line in call]
+        out += ["", "", f"known_{c}()", "", ""]
+    return HEAD + "\n".join(out)
+
+
+def check(seed: int, where: Path, cpp: bool) -> tuple[str, str]:
+    """(same, skipped or FAIL, why)"""
+    source = where / f"methods{seed}.py"
+    source.write_text(program(seed), encoding="utf-8")
+    want = subprocess.run(
+        [sys.executable, str(source)], check=False, capture_output=True, text=True
+    )
+    if want.returncode != 0:
+        return "skipped", want.stderr[-300:]
+    commands = [["vm", "--run", str(source), "-o", str(source.with_suffix(".shbc"))]]
+    if cpp:
+        commands.append(["run", str(source), "-o", str(where / f"out{seed}")])
+    for command in commands:
+        got = subprocess.run(
+            [str(SNAKEHEAD), *command],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=600,
+        )
+        refused = re.search(r"\d: error: (.*)", got.stderr)
+        if refused and not got.stdout:
+            return "skipped", refused[1]
+        if got.stdout != want.stdout:
+            pairs = zip(want.stdout.splitlines(), got.stdout.splitlines(), strict=False)
+            first = next(
+                (f"want {a}\n  got  {b}" for a, b in pairs if a != b), got.stderr[-600:]
+            )
+            return "FAIL", f"{command[0]}: {first}"
+    return "same", ""
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--seeds", default="0:40")
+    parser.add_argument("--cpp", action="store_true")
+    parser.add_argument("--keep", type=Path)
+    args = parser.parse_args()
+    first, last = (int(x) for x in args.seeds.split(":"))
+    counts = {"same": 0, "skipped": 0, "FAIL": 0}
+    with tempfile.TemporaryDirectory() as tmp:
+        where = args.keep or Path(tmp)
+        where.mkdir(parents=True, exist_ok=True)
+        with ThreadPoolExecutor(os.cpu_count()) as pool:
+            for seed, (result, why) in zip(
+                range(first, last),
+                pool.map(lambda s: check(s, where, args.cpp), range(first, last)),
+                strict=True,
+            ):
+                counts[result] += 1
+                if result != "same":
+                    print(f"{result} seed {seed}: {why}")
+    print(", ".join(f"{n} {what}" for what, n in counts.items()))
+    return 1 if counts["FAIL"] or not counts["same"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

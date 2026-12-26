@@ -44,10 +44,9 @@ void pairs()
     Any v = py::dyn::unbound();  SNK_CHECK(8);
     Any w = py::dyn::unbound();  SNK_CHECK(8);
             SNK_ROOTS(t, a, b, c, x, y, q, r, first, second, u, v, w,
-                    (std::tuple<Any, Any, Any>) values_1, (Any) held10, (Any) held10_2,
-                    (Any) held10_3, (Any) held10_4, (Int) held10_5, (Any) held10_6, (Any) held10_7,
-                    (Any) held10_8, (Any) held10_9, (Any) held10_10, (Any) held10_11,
-                    (std::tuple<>) held10_12, (Any) held11_2, (Any) held11_3,
+                    (std::tuple<Any, Any, Any>) values_1, (Any) held10, (Int) held10_2,
+                    (Any) held10_3, (Any) held10_4, (Any) held10_5, (Any) held10_6, (Any) held10_7,
+                    (Any) held10_8, (std::tuple<>) held10_9, (Any) held11_2, (Any) held11_3,
                     (std::pair<Any, Any>) chained12_4, (std::pair<Any, Any>) values_2,
                     (std::pair<Any, Any>) values_3, (Any) held13, (Any) held13_2, (Any) held13_3,
                     (Any) held13_4, (Any) held13_5, (Any) tmp_1, (std::pair<Any, Any>) values_4,
@@ -66,21 +65,18 @@ void pairs()
     c = std::get<2>(values_1);  SNK_KEEP(c); SNK_GC();
     // L10: print(t, a, b, c, len(t), t[1], t[-1], t[0:2], t + (None,), t * 2, (7,), ())
     Any held10 = t;  SNK_KEEP(held10);
-    Any held10_2 = a;  SNK_KEEP(held10_2);
-    Any held10_3 = b;  SNK_KEEP(held10_3);
-    Any held10_4 = c;  SNK_KEEP(held10_4);
-    Int held10_5 = py::dyn::len(t);  SNK_KEEP(held10_5); SNK_CHECK(10);
-    Any held10_6 = py::dyn::getitem(t, py::box(Int(1)));  SNK_KEEP(held10_6); SNK_CHECK_GC(10);
-    Any held10_7 = py::dyn::getitem(t, py::box(Int(-1)));  SNK_KEEP(held10_7); SNK_CHECK_GC(10);
-    Any held10_8 = py::dyn::run(py::dyn::Op(44), "", {t, py::box(Int(0)), py::box(Int(2)), Any()});
-            SNK_KEEP(held10_8); SNK_CHECK_GC(10);
-    Any held10_9 = py::dyn::add(t, py::box(std::tuple<Any>{Any()}));
-            SNK_KEEP(held10_9); SNK_CHECK_GC(10);
-    Any held10_10 = py::dyn::mul(t, py::box(Int(2)));  SNK_KEEP(held10_10); SNK_CHECK_GC(10);
-    Any held10_11 = py::box(std::tuple<Any>{py::box(Int(7))});  SNK_KEEP(held10_11); SNK_GC();
-    std::tuple<> held10_12 = std::tuple<>{};  SNK_KEEP(held10_12);
-    py::print_in_turn(held10, held10_2, held10_3, held10_4, held10_5, held10_6, held10_7, held10_8,
-            held10_9, held10_10, held10_11, held10_12);  SNK_CHECK_GC(10);
+    Int held10_2 = py::dyn::len(t);  SNK_KEEP(held10_2); SNK_CHECK(10);
+    Any held10_3 = py::dyn::getitem(t, py::box(Int(1)));  SNK_KEEP(held10_3); SNK_CHECK_GC(10);
+    Any held10_4 = py::dyn::getitem(t, py::box(Int(-1)));  SNK_KEEP(held10_4); SNK_CHECK_GC(10);
+    Any held10_5 = py::dyn::getslice(t, py::box(Int(0)), py::box(Int(2)), Any());
+            SNK_KEEP(held10_5); SNK_CHECK_GC(10);
+    Any held10_6 = py::dyn::add(t, py::box(std::tuple<Any>{Any()}));
+            SNK_KEEP(held10_6); SNK_CHECK_GC(10);
+    Any held10_7 = py::dyn::mul(t, py::box(Int(2)));  SNK_KEEP(held10_7); SNK_CHECK_GC(10);
+    Any held10_8 = py::box(std::tuple<Any>{py::box(Int(7))});  SNK_KEEP(held10_8); SNK_GC();
+    std::tuple<> held10_9 = std::tuple<>{};  SNK_KEEP(held10_9);
+    py::print_in_turn(held10, a, b, c, held10_2, held10_3, held10_4, held10_5, held10_6, held10_7,
+            held10_8, held10_9);  SNK_CHECK_GC(10);
     // L11: print("b" in t, t.count(1), t.index(2.5), t == (1, "a", 2.5), (1, 2) < (1, 3), (2,) >
     //         (1, 9))
     bool held11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("b")), t}));
@@ -199,10 +195,9 @@ void tables()
                     (Any) tmp_2, (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1,
                     (py::shadow::ErasedWide) held, (Any) held38, (Int) held38_2, (Any) held38_4,
                     (Any) held38_5, (py::shadow::ErasedWide) held_2, (str) _dyn_w_40_4, (Any) tmp_4,
-                    (Any) held42, (list<Any>) comp, (Any) item42_28, (Any) tmp_6,
-                    (Iterator<Any>*) tmp_7, (Iterator<Any>*) generator_2,
-                    (py::shadow::ErasedWide) held_3, (Any) held42_2, (Any) tmp_9, (Any) held42_3,
-                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12);
+                    (Any) held42, (Any) comp, (Any) item42_28, (Any) tmp_6, (Iterator<Any>*) tmp_7,
+                    (Iterator<Any>*) generator_2, (py::shadow::ErasedWide) held_3, (Any) held42_2,
+                    (Any) tmp_9, (Any) held42_3, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12);
     d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(str("a")),
             py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))}), py::box(str("b")),
@@ -283,7 +278,7 @@ void tables()
     // L42: print(counts, {w: n for w, n in counts.items() if n > 1}, dict(zip("xy", [1, 2])),
     //         counts == {"a": 3, "b": 2, "c": 1})
     Any held42 = counts;  SNK_KEEP(held42);
-    list<Any> comp;  SNK_KEEP(comp);
+    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(42);
     Any item42_28;  SNK_KEEP(item42_28);
     Any tmp_6 = py::dyn::callmethod(site_items_3, counts, {});  SNK_KEEP(tmp_6); SNK_CHECK(42);
     Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_6}));
@@ -294,12 +289,11 @@ void tables()
         auto& [w_2, n] = held_3;  SNK_CHECK(42);
         bool tmp_8 = py::dyn::gt(n, py::box(Int(1)));  SNK_CHECK(42);
         if (tmp_8) {
-            comp.append(py::box(std::pair<Any, Any>{w_2, n}));  SNK_CHECK(42);
+            py::dyn::setitem(comp, w_2, n);  SNK_CHECK(42);
         }
     }
             SNK_KEEP(item42_28); SNK_CHECK(42);
-    Any held42_2 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp)});
-            SNK_KEEP(held42_2); SNK_CHECK_GC(42);
+    Any held42_2 = comp;  SNK_KEEP(held42_2);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "zip",
             {py::box(str("xy")), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
@@ -341,6 +335,7 @@ void groups()
 
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_discard_1{"discard"};
+    static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_union_1{"union"};
     static constinit const py::dyn::Site site_intersection_1{"intersection"};
     static constinit const py::dyn::Site site_difference_update_1{"difference_update"};
@@ -351,11 +346,11 @@ void groups()
     Any b = py::dyn::unbound();  SNK_CHECK(54);
     Any c = py::dyn::unbound();  SNK_CHECK(54);
             SNK_ROOTS(s, a, b, c, (Any) held57, (Int) held57_2, (Any) held57_5, (Any) held57_6,
-                    (Any) held57_7, (list<Any>) comp, (Any) held57_8, (Any) held60, (Any) held60_2,
-                    (Any) held60_3, (Any) held60_4, (Any) tmp_1, (Any) held60_7, (Any) tmp_2,
-                    (Any) held60_8, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) held64,
-                    (Any) held64_2, (Any) held64_3, (Any) tmp_6, (Any) held64_4, (Any) tmp_7,
-                    (Any) tmp_8, (Any) held64_6, (Any) tmp_9);
+                    (Any) held57_7, (Any) comp, (Any) held60, (Any) held60_2, (Any) held60_3,
+                    (Any) held60_4, (Any) tmp_1, (Any) held60_7, (Any) tmp_2, (Any) held60_8,
+                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) held64, (Any) held64_2,
+                    (Any) held64_3, (Any) tmp_6, (Any) held64_4, (Any) tmp_7, (Any) tmp_8,
+                    (Any) held64_6, (Any) tmp_9);
     s = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(Int(5)), py::box(Int(1)), py::box(Int(9)), py::box(Int(33)), py::box(Int(17)),
             py::box(Int(1))});  SNK_KEEP(s); SNK_CHECK_GC(54);
@@ -374,13 +369,11 @@ void groups()
     Any held57_6 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(held57_6); SNK_CHECK_GC(57);
     Any held57_7 = py::dyn::run(py::dyn::Op(49), "set", {py::box(str("aa"))});
             SNK_KEEP(held57_7); SNK_CHECK_GC(57);
-    list<Any> comp;  SNK_KEEP(comp);
+    Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK_GC(57);
     for (std::int64_t x = 0; x < 10; x++) {  SNK_GC();
-        comp.append(py::box(Int(py::mod64(x, 3))));  SNK_CHECK(57);
+        py::dyn::callmethod(site_add_2, comp, {py::box(Int(py::mod64(x, 3)))});  SNK_CHECK(57);
     }
-    Any held57_8 = py::dyn::run(py::dyn::Op(49), "set", {py::box(comp)});
-            SNK_KEEP(held57_8); SNK_CHECK_GC(57);
-    py::print_in_turn(held57, held57_2, held57_3, held57_4, held57_5, held57_6, held57_7, held57_8);
+    py::print_in_turn(held57, held57_2, held57_3, held57_4, held57_5, held57_6, held57_7, comp);
             SNK_CHECK_GC(57);
     a = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});

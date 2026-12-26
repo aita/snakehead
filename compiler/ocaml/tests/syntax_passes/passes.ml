@@ -27,7 +27,7 @@ let passes = [
   ("own_member", (fun m ->
       List.iter (fun n -> Hashtbl.replace Own_member.names n ()) [ "_index"; "_next"; "_state"; "x"; "name"; "n"; "items" ];
       Fun.protect ~finally:(fun () -> Hashtbl.reset Own_member.names) (fun () -> Own_member.module_ m)), true);
-  ("dynamic", (fun m -> Semantic.Anys.everything ""; Semantic.Dynamic.module_ ~path:"" m), true) ]   (* (of every program, as if it said it is dynamic code) *)
+  ("dynamic", (fun m -> Semantic.Anys.everything ""; Semantic.Typed_loops.enabled := false; Semantic.Dynamic.module_ ~path:"" m), true) ]   (* (of every program, as if it said it is dynamic code; the loops written twice are a pass of their own, which the port has not) *)
 
 (* what Ctxmgr and Decorate keep of a module for later passes *)
 let facts () =
