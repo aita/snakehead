@@ -36,7 +36,7 @@ using py::BaseException, py::Exception, py::Int, py::ValueError, py::bytearray, 
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet)
 {
-    list<Int> table = list<Int>{64} * 256;
+    list<Int> table = list<Int>::filled(256, 64);
     // L37: for i in range(len(alphabet)):
     //          table[alphabet[i]] = i
     Int i_from_1 = Int(0);

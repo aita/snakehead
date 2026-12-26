@@ -171,7 +171,7 @@ void main()
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(26);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(27);
     }
-    list<Int> out_ = list<Int>{0} * 4;  SNK_KEEP(out_); SNK_GC();
+    list<Int> out_ = list<Int>::filled(4, 0);  SNK_KEEP(out_); SNK_GC();
     list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
     for (std::int64_t k_3 = 0; k_3 < 4; ) {  SNK_GC_POLL(29);
         const std::int64_t k_end_1_3 = py::range_block_end(k_3, 4, 1);

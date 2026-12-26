@@ -290,7 +290,7 @@ void main()
     }
             SNK_DROP(values);
     // L91: print(triangle([1.0] * 40))
-    double triangle_1 = int_wide::triangle(list<double>{1.0} * 40);  SNK_CHECK_GC(91);
+    double triangle_1 = int_wide::triangle(list<double>::filled(40, 1.0));  SNK_CHECK_GC(91);
     py::print(triangle_1);  SNK_GC();
 }
 

@@ -167,8 +167,8 @@ void snk_h_top()
     }
 
     py::store_global(threads_zstd::DATA, py::stored_global<list<bytes>>(comp));  SNK_DROP(comp);
-    py::store_global(threads_zstd::found, py::stored_global<list<bool>>(list<bool>{false} * 4));
-            SNK_GC();
+    py::store_global(threads_zstd::found,
+            py::stored_global<list<bool>>(list<bool>::filled(4, false)));  SNK_GC();
     py::store_global(threads_zstd::lock,
             py::stored_global<::snk::threading::Lock*>(
             py::init(py::make<::snk::threading::Lock>())));

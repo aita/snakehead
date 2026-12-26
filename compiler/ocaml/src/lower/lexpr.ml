@@ -30,6 +30,12 @@ let rec fits_int (x : expr) =
   | Arith (_, a, b), Some v -> small v && fits_int a && fits_int b
   | _ -> false
 
+(* An item of a display that is a constant and no object of its own *)
+let rec constant_item (x : expr) = match x.e with
+  | None_ | Int _ | Float _ | Bool _ -> true
+  | Widen y | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> constant_item y
+  | _ -> false
+
 let binop_text = function
   | Syntax.Ast.Add -> "+" | Sub -> "-" | Mult -> "*" | Div -> "/" | Mod -> "%" | BitOr -> "|" | BitAnd -> "&" | BitXor -> "^"
   | _ -> "?"
@@ -1611,6 +1617,11 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let (cx, kx), (cn, kn) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let as_int c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
     (pre, C.Call (C.Id "snakehead::lshift_masked", [ as_int cx kx; as_int cn kn; C.Id (int_literal mask) ]), KInt)
+  (* [None] * n: one list, not one of an item and then another *)
+  | Arith (Syntax.Ast.Mult, { e = ListLit [ x ]; _ }, n) when constant_item x && n.ty = TInt ->
+    let pre, xs = seq fx sx [ (x, "", false); (n, "", false) ] in
+    let x, n = match xs with [ x; n ] -> (x, n) | _ -> assert false in
+    (pre, C.Call (C.Id (cty e.ty ^ Shadow.filled), [ n; copied_operand x ]), KNone)
   | Arith (op, a, b) -> (
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in

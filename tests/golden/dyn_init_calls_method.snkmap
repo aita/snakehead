@@ -151,40 +151,40 @@ f 326 337 72 reset
 340 102 self.cb = lambda: self.v + k
 f 341 349 102 <lambda>
 352 51 def peek(o):
-359 52 try:
-361 53 return o.last
-l 360 364
-367 55 return str(e)
-l 365 370
-371 52 try:
-f 353 374 51 peek
-377 0 
-397 41 w = Store("main")
-401 42 t = Sheets(w)
-405 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
-422 44 try:
-423 45 Sheets(w, True)
-l 423 424
-426 47 print(e)
-l 425 428
-430 48 print(hasattr(t, "cache"), hasattr(t, "other"))
-439 59 all = []
-443 94 s = Sub(3)
-446 95 print(s.extra, s.count, s.items)
-455 96 Reg(1)
-457 97 print(len(Reg.all), Reg.all[0] is s)
-465 113 print(Num(4).cb())
-473 127 print(C(True).late, C(False).end)
-482 128 try:
-484 129 print(C(False).late)
-l 483 488
-490 131 print(e)
-l 489 492
-495 153 print(A(1).x, A(2).done)
-504 154 try:
-505 155 B()
-l 505 506
-508 157 print(e)
-l 507 510
-f 378 511 1 <module>
-515 0 
+358 52 try:
+360 53 return o.last
+l 359 362
+364 55 return str(e)
+l 363 366
+367 52 try:
+f 353 368 51 peek
+371 0 
+391 41 w = Store("main")
+395 42 t = Sheets(w)
+399 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
+416 44 try:
+417 45 Sheets(w, True)
+l 417 418
+420 47 print(e)
+l 419 422
+424 48 print(hasattr(t, "cache"), hasattr(t, "other"))
+433 59 all = []
+437 94 s = Sub(3)
+440 95 print(s.extra, s.count, s.items)
+449 96 Reg(1)
+451 97 print(len(Reg.all), Reg.all[0] is s)
+459 113 print(Num(4).cb())
+467 127 print(C(True).late, C(False).end)
+476 128 try:
+478 129 print(C(False).late)
+l 477 482
+484 131 print(e)
+l 483 486
+489 153 print(A(1).x, A(2).done)
+498 154 try:
+499 155 B()
+l 499 500
+502 157 print(e)
+l 501 504
+f 372 505 1 <module>
+509 0 

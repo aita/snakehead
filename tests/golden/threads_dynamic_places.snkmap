@@ -179,16 +179,16 @@ f 175 191 63 work
 194 70 def main():
 200 71 makers = [A, B, C, A, B, C]
 215 72 out = [0] * len(makers)
-219 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
-244 74 for t in threads:
-248 75 t.start()
-253 76 for t in threads:
-259 77 t.join()
-262 78 print(out)
-f 195 263 70 main
-266 5 import threading
-271 0 
-273 40 k = 7
-276 81 main()
-f 267 277 1 <module>
-281 5 import threading
+218 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
+243 74 for t in threads:
+247 75 t.start()
+252 76 for t in threads:
+258 77 t.join()
+261 78 print(out)
+f 195 262 70 main
+265 5 import threading
+270 0 
+272 40 k = 7
+275 81 main()
+f 266 276 1 <module>
+280 5 import threading

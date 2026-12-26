@@ -45,7 +45,7 @@ void Grid::init_(Int w, Int h)
     this->w = py::stored<Int>(this, w);
     this->h = py::stored<Int>(this, h);
     // L20: self.cells = [0] * (w * h)
-    list<Int> value_1 = list<Int>{0} * (w * h);  SNK_CHECK(20); SNK_GC_WITH(this, value_1);
+    list<Int> value_1 = list<Int>::filled(w * h, 0);  SNK_CHECK(20); SNK_GC_WITH(this, value_1);
     this->cells = py::stored<list<Int>>(this, value_1);
 }
 
