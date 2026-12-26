@@ -1130,6 +1130,8 @@ struct ClassTable {
     bool asks = false;
     // the object its static and class methods run on (snakehead::class_object); null: it has none
     Object* (*stands)() = nullptr;
+    // the fields' names, a blank after each, in the order its constructor sets them; empty: a base's before its own
+    std::string_view order = {};
 };
 template <class T>
 Object* class_stands() { return class_object<T>(); }

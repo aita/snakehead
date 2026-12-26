@@ -278,7 +278,8 @@ let fields ~may_lack ~methods annotated (body : A.stmt list) =
     | A.Try (a, hs, b, c) -> { s with s = A.Try (block a, List.map (fun (h : A.handler) -> { h with hbody = block h.hbody }) hs, block b, block c) }
     | A.Match (e, cases) -> { s with s = A.Match (e, List.map (fun (c : A.match_case) -> { c with mbody = block c.mbody }) cases) }
     | _ -> s in
-  let unseen xs = List.sort_uniq compare (List.filter (fun x -> not (List.mem x !seen)) xs) in
+  (* (in the order they are set: __dict__'s) *)
+  let unseen xs = List.rev (List.fold_left (fun acc x -> if List.mem x !seen || List.mem x acc then acc else x :: acc) [] xs) in
   let rec go = function
     | [] -> []
     | ({ A.s = A.Assign ([ ({ desc = A.Attribute ({ desc = A.Name "self"; _ }, x); _ } as t) ], v); _ } as s) :: rest when not (List.mem x !seen) ->

@@ -301,7 +301,13 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras
             (if cparams = [] then "nullptr" else init_name) (List.length cparams) make (c_string (Semantic.Decl.ctor_shown c)) generated data_ref (List.length data) clone
             (let rec any (k : cls) = List.exists Hir.is_class_level (generic_of k).methods || (match k.base with Some b -> any b | None -> false) in
-             if any c && not c.value && not (Hir.subclass c Semantic.Exceptions.base_exc) then Printf.sprintf ", false, &snakehead::dyn::class_stands<%s>" cn else "");
+             let stands = any c && not c.value && not (Hir.subclass c Semantic.Exceptions.base_exc) in
+             (* __dict__'s order, where a constructor sets a field of its class before its base's *)
+             let rec all (k : cls) = (match k.base with Some b when not b.cbuiltin -> all b | _ -> []) @ List.map (fun (f : field) -> f.fname) (generic_of k).fields in
+             let order = Semantic.Unset.vars_order c and plain = all c in
+             let own = purpose = Dynamic_code && order <> plain && List.sort compare order = List.sort compare plain in
+             (if stands then Printf.sprintf ", false, &snakehead::dyn::class_stands<%s>" cn else if own then ", false, nullptr" else "")
+             ^ (if own then Printf.sprintf ", %s" (c_string (String.concat "" (List.map (fun n -> n ^ " ") order))) else ""));
         ] in
     let refusals =
       { methods = List.map (fun (me : meth) ->

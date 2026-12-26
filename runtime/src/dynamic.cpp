@@ -6111,6 +6111,14 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             if (const ClassTable* t = table_of(d))
                 chain.push_back(t);
         Object* const o = x[0].object();
+        for (std::string_view order = chain.empty() ? std::string_view() : chain.front()->order; !order.empty();) {
+            const std::size_t end = order.find(' ');
+            for (const ClassTable* t : chain)
+                for (std::uint16_t i = 0; i < t->nfields; i++)
+                    if (const Field& f = t->fields[i]; order.substr(0, end) == f.name && (f.has == nullptr || f.has(o)))
+                        dict_set(out, of_str(str(f.name)), field_get(&f, o));
+            order.remove_prefix(end + 1);
+        }
         for (auto t = chain.rbegin(); t != chain.rend(); ++t)
             for (std::uint16_t i = 0; i < (*t)->nfields; i++)
                 if (const Field& f = (*t)->fields[i]; f.has == nullptr || f.has(o))
