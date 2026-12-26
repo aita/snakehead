@@ -913,6 +913,11 @@ public:
         const LockedRead hold(o_);
         const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
         out.o_->items.reserve(static_cast<std::size_t>(r.count));
+        if (r.step == 1) {
+            const auto* const from = o_->items.begin() + r.start;
+            out.o_->items.insert(out.o_->items.end(), from, from + r.count);
+            return out;
+        }
         for (std::int64_t k = 0; k < r.count; ++k)
             out.o_->items.push_back(o_->items[static_cast<std::size_t>(r.start + k * r.step)]);
         return out;
@@ -926,6 +931,39 @@ public:
         std::int64_t given = 0, wanted = 0;
         if (step_ok(step) && !replace_slice(start, stop, step, values, &given, &wanted)) [[unlikely]]
             raise_slice_size(given, wanted);
+    }
+    // xs[start:stop] = from[a:b:step], without the list between where the part keeps its length and is short
+    SNAKEHEAD_INLINE void set_part(Bound start, Bound stop, const list& from, Bound a, Bound b, Int step) const
+    {
+        if (step_ok(step) && !replace_part(start, stop, from, a, b, step))
+            replace_slice(start, stop, 1, from.slice_stepped(a, b, step));
+    }
+    bool replace_part(Bound start, Bound stop, const list& from, Bound a, Bound b, Int step) const
+    {
+        using Item = typename Slot::type;
+        if constexpr (std::is_trivially_copyable_v<Item> && std::is_default_constructible_v<Item>) {
+            constexpr std::int64_t most = 32;
+            if (!changing()) [[unlikely]]
+                return true;
+            const LockedPair hold(o_, from.o_);
+            const SliceRange to = slice_range(start, stop, 1, static_cast<std::int64_t>(o_->items.size()));
+            if (to.count > most)
+                return false;
+            const SliceRange of = slice_range(a, b, step, static_cast<std::int64_t>(from.o_->items.size()));
+            if (of.count != to.count)
+                return false;
+            Item part[most];
+            const Item* at = from.o_->items.begin() + of.start;
+            for (std::int64_t k = 0; k < of.count; ++k, at += of.step) {
+                part[k] = *at;
+                (void)stored(o_, Slot::get(part[k]));
+            }
+            dropping_all(static_cast<std::size_t>(to.start), static_cast<std::size_t>(to.count));
+            o_->items.overwrite(static_cast<std::size_t>(to.start), part, static_cast<std::size_t>(to.count));
+            return true;
+        } else {
+            return false;
+        }
     }
     // false, with nothing changed: a step other than 1, and not as many values as positions
     bool replace_slice(Bound start, Bound stop, Int step, const list& values, std::int64_t* given = nullptr,

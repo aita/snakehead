@@ -16,13 +16,11 @@ class Pair: heap dataclass frozen
   field a: Any
   field b: Any
   dataclass eq repr; init(a: Any, b: Any)
-  def _make(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class Loose: heap dataclass frozen
   field a: Any
   field b: Any
   dataclass eq repr; init(a: Any, b: Any)
-  def _make(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class Frozen: heap dataclass frozen
   field a: Any
@@ -35,4 +33,8 @@ def use(xs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexE
 def churn() -> Any: may raise TypeError, KeyboardInterrupt, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+<<<<<<< HEAD
 cpp-interface a1b10e47992d355ccbebca85f5e459ef
+=======
+cpp-interface 13a37f3a97a09e0fd863556d131aeb05
+>>>>>>> a879d0893

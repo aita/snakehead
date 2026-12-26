@@ -1,5 +1,5 @@
 [../../stdlib/_dyn_builtins.py]
-delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 124 is a generator, whose call allocates its frame
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnboundLocalError; may allocate: line 124 is a generator, whose call allocates its frame
 [../../stdlib/difflib.py]
 Match.__init__: noraise; noalloc
 Match.__iter__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 60 makes an object of what it stores as Any, which allocates
@@ -40,9 +40,15 @@ _format_range_context: may raise TypeError, AttributeError, ValueError, IndexErr
 context_diff: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnboundLocalError; may allocate: line 1222 is a generator, whose call allocates its frame
 _check_types: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnboundLocalError; may allocate: line 1305 runs a dynamic operation, which may do anything
 diff_bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnboundLocalError; may allocate: line 1321 is a generator, whose call allocates its frame
+<<<<<<< HEAD
 ndiff: noraise; may allocate: line 1382 allocates a Differ object (it escapes: passed to Differ.compare, which keeps it at line 1382)
 _marker_runs: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 1386 allocates a list
 _make_line: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnboundLocalError; may allocate: line 1415 runs a dynamic operation, which may do anything
+=======
+ndiff: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnboundLocalError; may allocate: line 1347 is a generator, whose call allocates its frame
+_marker_runs: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 1385 runs a dynamic operation, which may do anything
+_make_line: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnboundLocalError; may allocate: line 1400 runs a dynamic operation, which may do anything
+>>>>>>> a879d0893
 _line_iterator: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnboundLocalError; may allocate: line 1445 is a generator, whose call allocates its frame
 _line_pair_iterator: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 1531 is a generator, whose call allocates its frame
 _mdiff: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnboundLocalError; may allocate: line 1558 is a generator, whose call allocates its frame

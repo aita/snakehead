@@ -54,13 +54,13 @@ named: noraise; noalloc
 through: noraise; noalloc
 neverin: noraise; may allocate: line 252 allocates a NeverIn object (it escapes: passed to a built-in at line 253)
 neverindex: may raise ValueError; may allocate: line 257 allocates a NeverIndex object (it escapes: stored in a literal at line 258)
-nevercount: noraise; may allocate: line 263 allocates a NeverCount object (it escapes: passed to a built-in at line 264)
-neverremoved: may raise ValueError; may allocate: line 268 allocates a NeverRemoved object (it escapes: stored in a literal at line 269)
-neverkey: may raise KeyError; may allocate: line 275 allocates a NeverKey object (it escapes: passed to a built-in at line 276)
-nevermember: noraise; may allocate: line 281 allocates a NeverMember object (it escapes: passed to a built-in at line 282)
-neverlist: noraise; may allocate: line 288 allocates a NeverList object (it escapes: stored in a literal at line 289)
-nevertuple: noraise; may allocate: line 293 allocates a NeverTuple object (it escapes: stored in a literal at line 294)
-main: may raise ValueError, KeyError, AttributeError; may allocate: line 303 creates a generator, which allocates its frame
-$init: may raise ValueError, KeyError, AttributeError; may allocate: line 382 calls main, which creates a generator, which allocates its frame (line 303)
-$start: may raise ValueError, KeyError, AttributeError; may allocate: line 382 calls $init, which calls main, which creates a generator, which allocates its frame (line 303)
-lambda (line 361): noraise; may allocate: line 361 allocates a Made object (it escapes: returned at line 361)
+nevercount: noraise; may allocate: line 267 allocates a NeverCount object (it escapes: passed to a built-in at line 268)
+neverremoved: may raise ValueError; may allocate: line 272 allocates a NeverRemoved object (it escapes: stored in a literal at line 273)
+neverkey: may raise KeyError; may allocate: line 283 allocates a NeverKey object (it escapes: passed to a built-in at line 284)
+nevermember: noraise; may allocate: line 289 allocates a NeverMember object (it escapes: passed to a built-in at line 290)
+neverlist: noraise; may allocate: line 296 allocates a NeverList object (it escapes: stored in a literal at line 297)
+nevertuple: noraise; may allocate: line 301 allocates a NeverTuple object (it escapes: stored in a literal at line 302)
+main: may raise ValueError, KeyError, AttributeError; may allocate: line 311 creates a generator, which allocates its frame
+$init: may raise ValueError, KeyError, AttributeError; may allocate: line 390 calls main, which creates a generator, which allocates its frame (line 311)
+$start: may raise ValueError, KeyError, AttributeError; may allocate: line 390 calls $init, which calls main, which creates a generator, which allocates its frame (line 311)
+lambda (line 369): noraise; may allocate: line 369 allocates a Made object (it escapes: returned at line 369)

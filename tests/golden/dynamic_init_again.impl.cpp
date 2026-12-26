@@ -70,16 +70,20 @@ void main()
             py::dyn::run(py::dyn::Op(36), "__init__/y", {o, py::box(Int(7)), py::box(Int(8))});
                     SNK_DROP(tcall_type, tcall_value); SNK_CHECK(18);
             // L19: print(o.x, o.y, o.z)
-            Any held19 = py::dyn::getattr(site_x_1, o);  SNK_KEEP(held19); SNK_CHECK(19);
-            Any held19_2 = py::dyn::getattr(site_y_1, o);  SNK_KEEP(held19_2); SNK_CHECK(19);
+            Any held19 = py::dyn::is_a<A>(o) ? py::dyn::as_a<A>(o)->x
+                    : py::dyn::getattr(site_x_1, o);  SNK_KEEP(held19); SNK_CHECK(19);
+            Any held19_2 = py::dyn::is_a<A>(o) ? py::dyn::as_a<A>(o)->y
+                    : py::dyn::getattr(site_y_1, o);  SNK_KEEP(held19_2); SNK_CHECK(19);
             Any held19_3 = py::dyn::getattr(site_z_2, o);  SNK_KEEP(held19_3); SNK_CHECK(19);
             py::print_in_turn(held19, held19_2, held19_3);
                     SNK_DROP(held19, held19_2, held19_3); SNK_CHECK(19);
             Any f = py::dyn::getattr(site_init_1, o);  SNK_KEEP(f); SNK_CHECK(20);
             py::dyn::call(f, {py::box(Int(3))});  SNK_DROP(f); SNK_CHECK(21);
             // L22: print(o.x, o.y)
-            Any held22 = py::dyn::getattr(site_x_2, o);  SNK_KEEP(held22); SNK_CHECK(22);
-            Any held22_2 = py::dyn::getattr(site_y_2, o);  SNK_KEEP(held22_2); SNK_CHECK(22);
+            Any held22 = py::dyn::is_a<A>(o) ? py::dyn::as_a<A>(o)->x
+                    : py::dyn::getattr(site_x_2, o);  SNK_KEEP(held22); SNK_CHECK(22);
+            Any held22_2 = py::dyn::is_a<A>(o) ? py::dyn::as_a<A>(o)->y
+                    : py::dyn::getattr(site_y_2, o);  SNK_KEEP(held22_2); SNK_CHECK(22);
             py::print_in_turn(held22, held22_2);  SNK_DROP(held22, held22_2); SNK_CHECK(22);
             SNK_TRY {
                 py::dyn::callmethod(site_init_2, o, {});  SNK_CHECK(24);

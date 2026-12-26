@@ -4,6 +4,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 ## Classes
 
+- A name that is both a method (a property) and a value or a field of one class (`x = 1` or `self.x = 1` beside `def x`), or a method
+  by the name of a base class's field, is not supported yet: a compile error with both lines (`Class_consts.one_meaning`, `Check.one_name`): CPython keeps
+  the later one, and an object's field hides a method.
 - A method defined twice in one class body (two `def m` with no `@overload`) is a compile
   error at the second, which names the first's line (`Decl`, as the class is declared): CPython
   keeps the later def, mypy --strict rejects it (`no-redef`), and C++ cannot declare the member
@@ -63,6 +66,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     other faults keep the general rule (an operand that can fault is ordered against operands
     with effects, not against other faults), so of two other faults in one expression either
     may be the one reported.
+  - A frozen dataclass or a NamedTuple of values with an `__eq__` of its own is a value struct only where that `__eq__` is sure of an
+    object and itself: `isinstance()` of the class and `==` of fields that are no floats (`compiler/ocaml/src/semantic/own_eq.ml`). With
+    another it is an object of the heap, as CPython's containers take one object for the same without asking `==`
+    (`tests/cases/value_dataclass_own_eq.py`).
   - Value structs (frozen dataclasses of value fields, value NamedTuples; a dynamic module's
     are heap objects; a typed module's goes into an `Any` of a program with dynamic code in an object of its
     own, `snakehead::ValueBox`, and is copied out of it) are aggregates built

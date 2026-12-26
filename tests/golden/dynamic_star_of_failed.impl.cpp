@@ -52,8 +52,8 @@ Any parts(str s)
     Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
     while (generator_1->next(piece)) {  SNK_KEEP(piece); SNK_GC_POLL(10);
         // L11: word, *rest = piece[1:-1].split()
-        Any tmp_4 = py::dyn::run(py::dyn::Op(44), "",
-                {piece, py::box(Int(1)), py::box(Int(-1)), Any()});  SNK_KEEP(tmp_4); SNK_CHECK(11);
+        Any tmp_4 = py::dyn::getslice(piece, py::box(Int(1)), py::box(Int(-1)), Any());
+                SNK_KEEP(tmp_4); SNK_CHECK(11);
         Any unpacked11_8 = py::dyn::callmethod(site_split_2, tmp_4, {});
                 SNK_KEEP(unpacked11_8); SNK_CHECK(11);
         std::pair<Any, Any> items11_8 =

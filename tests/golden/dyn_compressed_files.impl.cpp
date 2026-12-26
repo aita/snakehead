@@ -610,11 +610,26 @@ void main()
         }
                 SNK_DROP(folder);
         // L55: print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
+<<<<<<< HEAD
         ::snk::io::BytesIO* item_2 = nullptr;
         SNK_REQUIRE(files.item(1, item_2), 55);  SNK_KEEP(item_2);
         bytes getvalue_1 = item_2->getvalue();  SNK_DROP(item_2); SNK_CHECK(55);
         bytes decompress_1 = ::snk::_gzip::decompress(getvalue_1);
                 SNK_KEEP(decompress_1); SNK_CHECK(55);
+=======
+        Any tmp_51 = py::dyn::getitem(files, py::box(Int(1)));  SNK_KEEP(tmp_51); SNK_CHECK_GC(55);
+        Any tmp_52 = py::dyn::is_exactly_plainly<::snk::io::BytesIO>(tmp_51)
+                ? py::box(py::dyn::as_a<::snk::io::BytesIO>(tmp_51)->getvalue())
+                : py::dyn::callmethod(site_getvalue_1, tmp_51, {});
+                SNK_KEEP(tmp_52); SNK_CHECK_GC(55);
+        Any tmp_53 = py::dyn::run(py::dyn::Op(49), "bytes_like", {tmp_52});
+                SNK_KEEP(tmp_53); SNK_DROP(tmp_22, tmp_46, tmp_51, tmp_52, what_3);
+                SNK_CHECK_GC(55);
+        bytes tmp_54 = py::dyn::to_bytes(tmp_53);
+                SNK_KEEP(tmp_54); SNK_DROP(tmp_53); SNK_CHECK_GC(55);
+        bytes decompress_1 = ::snk::_gzip::decompress(tmp_54);
+                SNK_KEEP(decompress_1); SNK_DROP(tmp_54); SNK_CHECK(55);
+>>>>>>> a879d0893
         py::print(decompress_1 == py::bytes_literal<"z">() * 200);
                 SNK_DROP(decompress_1); SNK_GC();
     } SNK_END_WITH  SNK_PASS();

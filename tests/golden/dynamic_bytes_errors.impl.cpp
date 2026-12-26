@@ -1822,8 +1822,8 @@ Any lambda_closure_152::operator()()
     SNK_DEF("<lambda>", 172, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L172: A[v(("a")):]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(44), "",
-            {dynamic_bytes_errors::A, dynamic_bytes_errors::v(py::box(str("a"))), Any(), Any()});
+    Any tmp_1 = py::dyn::getslice(dynamic_bytes_errors::A,
+            dynamic_bytes_errors::v(py::box(str("a"))), Any(), Any());
             SNK_KEEP(tmp_1); SNK_CHECK_GC(172);
     return tmp_1;
 }

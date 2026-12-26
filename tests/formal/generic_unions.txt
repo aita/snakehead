@@ -1,3 +1,4 @@
+type parameters: 9 instances of generic code, 0 operations on their values
 int ranges: 6 functions verified (0 locals with a range, 24 expressions)
 same[int | str]: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
 same[P]: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified

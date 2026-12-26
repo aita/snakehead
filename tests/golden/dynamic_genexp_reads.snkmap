@@ -82,6 +82,7 @@ c 111 195 146 generator
 c 233 274 6 _genexpr_6_6_gen
 c 278 309 6 _genexpr_6_6_gen
 357 112 g = (x + self.n + k for x in [1, 2])
+<<<<<<< HEAD
 c 351 404 112 _genexpr_112_12_gen
 c 408 439 112 _genexpr_112_12_gen
 486 14 g = (x + n for x in xs)
@@ -334,3 +335,257 @@ f 3871 3875 6 <lambda>
 3931 169 handler()
 f 3879 3932 1 <module>
 3936 5 n = 1
+=======
+c 351 405 112 _genexpr_112_12_gen
+c 409 440 112 _genexpr_112_12_gen
+487 14 g = (x + n for x in xs)
+c 481 522 14 _genexpr_14_8_gen
+c 526 557 14 _genexpr_14_8_gen
+604 22 g = (x * n for x in range(5))
+c 598 639 22 _genexpr_22_8_gen
+c 643 674 22 _genexpr_22_8_gen
+722 31 g = (x + a + b for x in [1, 2])
+c 716 763 31 _genexpr_31_8_gen
+c 767 798 31 _genexpr_31_8_gen
+845 44 g = (x + n for x in [10, 20, 30])
+c 839 881 44 _genexpr_44_8_gen
+c 885 917 44 _genexpr_44_8_gen
+965 46 h = (n * 100 + bump() + n for _ in range(3))
+c 959 1024 46 _genexpr_46_8_gen
+c 1028 1059 46 _genexpr_46_8_gen
+1107 54 gs.append((x + i + k for x in [1, 2]))
+c 1101 1154 54 _genexpr_54_18_gen
+c 1158 1189 54 _genexpr_54_18_gen
+1237 61 g = ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
+c 1231 1318 61 _genexpr_61_8_gen
+c 1322 1353 61 _genexpr_61_8_gen
+1400 69 g = (
+1408 70 [x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)]
+1450 69 g = (
+c 1394 1481 69 _genexpr_69_8_gen
+c 1485 1516 69 _genexpr_69_8_gen
+1563 73 h = (sum(x * n for x in range(k)) for k in [3, 4])
+l 1571 1607
+l 1608 1616
+c 1557 1645 73 _genexpr_73_8_gen
+c 1649 1680 73 _genexpr_73_8_gen
+1727 74 p = (dict(n=n, m=k) for k in [1])
+c 1721 1762 74 _genexpr_74_8_gen
+c 1766 1797 74 _genexpr_74_8_gen
+1844 81 g = (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
+l 1851 1882
+l 1883 1887
+c 1838 1916 81 _genexpr_81_8_gen
+c 1920 1951 81 _genexpr_81_8_gen
+1998 87 g = (x + late for x in [1])
+c 1992 2033 87 _genexpr_87_8_gen
+c 2037 2068 87 _genexpr_87_8_gen
+2116 94 g = (x + a * b for x in [0])
+c 2110 2163 94 _genexpr_94_8_gen
+c 2167 2198 94 _genexpr_94_8_gen
+2241 104 print([y for i in range(2) for y in (x + i for x in [1, 2])])
+c 2235 2270 104 _genexpr_104_40_gen
+c 2274 2305 104 _genexpr_104_40_gen
+2352 120 g = (x + n for x in [1])
+c 2346 2387 120 _genexpr_120_8_gen
+c 2391 2422 120 _genexpr_120_8_gen
+2465 127 return (x + n for x in [1, 2])
+c 2459 2494 127 _genexpr_127_11_gen
+c 2498 2529 127 _genexpr_127_11_gen
+2576 148 g = (x + n for x in [1, 2])
+c 2570 2611 148 _genexpr_148_8_gen
+c 2615 2646 148 _genexpr_148_8_gen
+2694 151 h = (x + n + k for x in [1, 2])
+c 2688 2735 151 _genexpr_151_8_gen
+c 2739 2770 151 _genexpr_151_8_gen
+2813 160 g = (str(e) + x for x in "bc")
+c 2807 2848 160 _genexpr_160_12_gen
+c 2852 2883 160 _genexpr_160_12_gen
+2930 163 for q in (n + x for x in [1, 2]):
+c 2924 2965 163 _genexpr_163_13_gen
+c 2969 3000 163 _genexpr_163_13_gen
+3037 14 g = (x + n for x in xs)
+f 3038 3042 14 _genexpr_14_8
+f 3045 3049 14 <lambda>
+3052 11 def after():
+3057 12 n = 1
+3061 13 xs = [1, 2]
+3063 14 g = (x + n for x in xs)
+3070 15 n = 100
+3071 16 xs = [5, 6, 7]
+3074 17 print(list(g))
+f 3053 3078 11 after
+3080 22 g = (x * n for x in range(5))
+f 3081 3085 22 _genexpr_22_8
+f 3088 3092 22 <lambda>
+3095 20 def step():
+3100 21 n = 1
+3102 22 g = (x * n for x in range(5))
+3113 23 out = []
+3118 24 for v in g:
+3123 25 out.append(v)
+3124 26 n += 1
+3127 27 print(out, n)
+f 3096 3128 20 step
+3130 31 g = (x + a + b for x in [1, 2])
+f 3131 3135 31 _genexpr_31_8
+f 3138 3142 31 <lambda>
+3145 30 def parameter(a, b):
+3152 31 g = (x + a + b for x in [1, 2])
+3162 32 a = 10
+3164 33 print(list(g))
+f 3146 3168 30 parameter
+3170 39 def bump():
+3172 41 n += 1
+3173 42 return n
+3176 44 g = (x + n for x in [10, 20, 30])
+f 3177 3181 44 _genexpr_44_8
+f 3184 3188 44 <lambda>
+3190 46 h = (n * 100 + bump() + n for _ in range(3))
+f 3191 3195 46 _genexpr_46_8
+f 3198 3202 46 <lambda>
+3205 36 def by_nonlocal():
+3210 37 n = 1
+3212 39 def bump():
+3215 44 g = (x + n for x in [10, 20, 30])
+3232 45 print(next(g), bump(), next(g), bump(), next(g))
+3239 46 h = (n * 100 + bump() + n for _ in range(3))
+g 3248
+3249 46 h = (n * 100 + bump() + n for _ in range(3))
+3256 47 print(list(h), n)
+f 3206 3263 36 by_nonlocal
+3265 54 gs.append((x + i + k for x in [1, 2]))
+f 3267 3271 54 _genexpr_54_18
+f 3274 3278 54 <lambda>
+f 3281 3285 54 <lambda>
+3288 50 def loop():
+3294 51 gs = []
+3297 52 for i in range(3):
+3301 53 k = i * 10
+3303 54 gs.append((x + i + k for x in [1, 2]))
+3316 55 print([list(g) for g in gs])
+f 3289 3323 50 loop
+3325 61 g = ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
+f 3327 3331 61 _genexpr_61_8
+f 3334 3338 61 <lambda>
+f 3341 3345 61 <lambda>
+3348 58 def clauses():
+3354 59 lo = 0
+3355 60 m = 2
+3357 61 g = ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
+3370 62 lo = 3
+3371 63 m = 4
+3373 64 print(list(g))
+f 3349 3378 58 clauses
+3380 70 [x + n for x in range(k)] + [(lambda n: n)(5), (lambda y: y + n)(k)]
+f 3386 3393 70 <lambda>
+3395 69 g = (
+f 3396 3400 69 _genexpr_69_8
+f 3403 3407 69 <lambda>
+3409 73 h = (sum(x * n for x in range(k)) for k in [3, 4])
+f 3410 3414 73 _genexpr_73_8
+f 3417 3421 73 <lambda>
+3423 74 p = (dict(n=n, m=k) for k in [1])
+f 3424 3428 74 _genexpr_74_8
+f 3431 3435 74 <lambda>
+3438 67 def inside():
+3443 68 n = 1
+3448 69 g = (
+3462 73 h = (sum(x * n for x in range(k)) for k in [3, 4])
+3471 74 p = (dict(n=n, m=k) for k in [1])
+3479 75 n = 7
+3481 76 print(list(g), list(h), list(p))
+f 3439 3491 67 inside
+3493 81 g = (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
+f 3494 3498 81 _genexpr_81_8
+f 3501 3505 81 <lambda>
+3508 79 def nested():
+3513 80 n = 1
+3515 81 g = (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
+3524 82 n = 3
+3526 83 print(list(g))
+f 3509 3530 79 nested
+3532 87 g = (x + late for x in [1])
+f 3533 3537 87 _genexpr_87_8
+f 3540 3546 87 <lambda>
+3549 86 def later():
+3554 87 g = (x + late for x in [1])
+3568 88 late = 5
+3570 89 print(list(g))
+f 3550 3574 86 later
+3576 94 g = (x + a * b for x in [0])
+f 3578 3582 94 _genexpr_94_8
+f 3585 3589 94 <lambda>
+f 3592 3596 94 <lambda>
+3599 92 def unpacked():
+3605 93 a, b = 1, 2
+3610 94 g = (x + a * b for x in [0])
+3625 95 a, b = 3, 4
+3631 96 print(list(g))
+f 3600 3635 92 unpacked
+3637 104 print([y for i in range(2) for y in (x + i for x in [1, 2])])
+f 3638 3642 104 _genexpr_104_40
+3645 99 def used_at_once():
+3653 101 [tuple(x + i for x in [1, 2]) for i in range(3)],
+3675 102 {i: sum(x * i for x in [1, 2]) for i in range(3)},
+3691 100 print(
+3693 104 print([y for i in range(2) for y in (x + i for x in [1, 2])])
+f 3646 3717 99 used_at_once
+3719 120 g = (x + n for x in [1])
+f 3720 3724 120 _genexpr_120_8
+f 3727 3731 120 <lambda>
+3734 118 def exhausted():
+3739 119 n = 1
+3741 120 g = (x + n for x in [1])
+3751 121 print(next(g), next(g, "end"))
+3755 122 n = 2
+3757 123 print(next(g, "end"))
+f 3735 3762 118 exhausted
+3764 127 return (x + n for x in [1, 2])
+f 3765 3769 127 _genexpr_127_11
+3772 126 def made(n):
+3777 127 return (x + n for x in [1, 2])
+f 3773 3787 126 made
+3789 160 g = (str(e) + x for x in "bc")
+f 3790 3794 160 _genexpr_160_12
+3796 163 for q in (n + x for x in [1, 2]):
+f 3797 3801 163 _genexpr_163_13
+f 3804 3808 163 <lambda>
+3811 156 def handler():
+3821 157 try:
+3823 158 raise ValueError("a")
+l 3822 3824
+3826 160 g = (str(e) + x for x in "bc")
+3834 161 print(list(g))
+l 3825 3838
+3839 162 n = 3
+3844 163 for q in (n + x for x in [1, 2]):
+3856 164 n = 9
+3857 165 print(q)
+f 3812 3860 156 handler
+3862 6 top = (x + n for x in [1, 2])
+f 3863 3867 6 _genexpr_6_6
+f 3870 3874 6 <lambda>
+3877 5 n = 1
+3883 6 top = (x + n for x in [1, 2])
+3893 7 n = 100
+3895 8 print(list(top))
+3899 130 after()
+3900 131 step()
+3901 132 parameter(1, 2)
+3902 133 by_nonlocal()
+3903 134 loop()
+3904 135 clauses()
+3905 136 inside()
+3906 137 nested()
+3907 138 later()
+3908 139 unpacked()
+3909 140 used_at_once()
+3911 141 print(C(1).go(2))
+3913 142 exhausted()
+3915 143 print(list(made(1)), list(made(2)))
+3924 168 print(list(generator(1)))
+3930 169 handler()
+f 3878 3931 1 <module>
+3935 5 n = 1
+>>>>>>> a879d0893

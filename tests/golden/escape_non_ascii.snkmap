@@ -1,0 +1,10 @@
+snakehead-sourcemap 1
+file escape_non_ascii.cppm escape_non_ascii.py
+0 12 main()
+file escape_non_ascii.impl.cpp escape_non_ascii.py
+0 12 main()
+23 5 def main() -> None:
+27 6 name = "é"
+28 7 print("\é", len("\é"), "\é" == "\\é")
+29 8 print(f"\é{name}\語", """\😀""")
+f 24 30 5 main

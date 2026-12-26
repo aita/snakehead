@@ -234,15 +234,22 @@ str dumps(Any obj, bool skipkeys, bool ensure_ascii, bool check_circular, bool a
     static constinit const py::dyn::Site site_encode_1{"encode"};
     static constinit const py::dyn::Site site_encode_2{"encode"};
             SNK_ROOTS_IN(py::ctx(), obj, cls, indent, separators, default_, kw, (Any) tmp_3,
-                    (Any) tmp_4);
+                    (Any) tmp_4, (Any) tmp_5);
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() &&
             indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys &&
             py::len(kw) == 0) {
         // L242: return _default_encoder.encode(obj)
+<<<<<<< HEAD
         SNK_REQUIRE(py::var_is_set(json::snk_h_set_Zudefault_encoder, py::FaultKind::NameError,
                 "name '_default_encoder' is not defined"), 242);
         Any tmp_1 = py::dyn::callmethod(site_encode_1, json::_default_encoder, {obj});
                 SNK_CHECK(242);
+=======
+        Any tmp_1 = py::dyn::is_exactly_plainly<json::encoder::JSONEncoder>(json::_default_encoder)
+                ? py::box(py::dyn::as_a<json::encoder::JSONEncoder>(json::_default_encoder)->encode(
+                obj)) : py::dyn::callmethod(site_encode_1, json::_default_encoder, {obj});
+                SNK_KEEP(obj); SNK_CHECK(242);
+>>>>>>> a879d0893
         str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(242);
         return tmp_2;
     }
@@ -263,8 +270,10 @@ str dumps(Any obj, bool skipkeys, bool ensure_ascii, bool check_circular, bool a
             py::box(str("sort_keys")), py::box(sort_keys), py::box(kw)});
             SNK_KEEP(tmp_4); SNK_CHECK(245);
     Any tmp_5 = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_3, tmp_4});
-            SNK_DROP(tmp_3, tmp_4); SNK_CHECK(245);
-    Any tmp_6 = py::dyn::callmethod(site_encode_2, tmp_5, {obj});  SNK_CHECK(245);
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_3, tmp_4); SNK_CHECK(245);
+    Any tmp_6 = py::dyn::is_exactly_plainly<json::encoder::JSONEncoder>(tmp_5)
+            ? py::box(py::dyn::as_a<json::encoder::JSONEncoder>(tmp_5)->encode(obj))
+            : py::dyn::callmethod(site_encode_2, tmp_5, {obj});  SNK_KEEP(obj); SNK_CHECK(245);
     str text = py::dyn::to_str(tmp_6);  SNK_CHECK(245);
     return text;
 }

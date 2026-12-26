@@ -31,7 +31,7 @@ struct Q : Object {
     Any dyn_attrs_{};
 
     // L60: def __init__(self, a):
-    void init_(Any a);
+    void init_(Int a);
 
     // L63: def add(self, x):
     SNK_SMALL void add(Any x);
@@ -40,14 +40,17 @@ struct Q : Object {
 };
 
 inline Any r{};
-inline Any q{};
 inline Any s{};
-inline Any x{};
 inline Any _dyn_r_67_0{};
 inline bool snk_h_set_Zudyn_r_67_0{};
+<<<<<<< HEAD
 inline bool snk_h_set_r{};
 inline Any _dyn_x_75_0{};
 inline bool snk_h_set_Zudyn_x_75_0{};
+=======
+inline Q* q{};
+inline Any x{};
+>>>>>>> a879d0893
 inline bool snk_h_set_x{};
 
 // L5: def f(px, py):
@@ -93,11 +96,10 @@ Any annotated(Int n);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, r);
-    py::trace(tracer, q);
     py::trace(tracer, s);
-    py::trace(tracer, x);
     py::trace(tracer, _dyn_r_67_0);
-    py::trace(tracer, _dyn_x_75_0);
+    py::trace(tracer, q);
+    py::trace(tracer, x);
 }
 
 // dynamic_list_of_tuples.py's top, which the initialisation runs.
@@ -118,8 +120,9 @@ inline const py::dyn::Param snk_dyn_Q_params0_[] = {{"a", 0, false}};
 inline const py::dyn::Param snk_dyn_Q_params1_[] = {{"x", 0, false}};
 inline const py::dyn::Method snk_dyn_Q_methods_[] = {
     {"__init__", snk_dyn_Q_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Q*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Q*>(o)->init_(a0_); return Any(); }},
     {"add", snk_dyn_Q_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Q*>(o)->add(a[0]);
         return Any(); }},
@@ -128,8 +131,9 @@ inline const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,
         snk_dyn_Q_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a[0]))); }, "Q.__init__",
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a0_))); }, "Q.__init__",
         0, nullptr, 0, &py::dyn::clone_object<Q>};
 inline const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 

@@ -1526,6 +1526,8 @@ and into fc (x : expr) d =
      word fc (native "type.generic");
      if base <> d then abc fc "MOV" d base 0
    | InstanceOf (a, c) -> let r = expr fc a in abc fc "ISINST" d r 0; word fc (classref c)
+   (* (a print() or a log call with statements before it: its local, of any type, is no value of it) *)
+   | Comp (ss, v) when x.ty = TNone && v.vty <> TNone -> stmts fc ss; abc fc "LOADNIL" d 0 0
    | Comp (ss, v) -> stmts fc ss; let r = reg_of loc fc v in if r <> d then abc fc "MOV" d r 0
    | Call (callee, args, order) ->
      (* a call on a later line of its statement (a continuation line): on its own line while it
@@ -2531,6 +2533,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | _ -> into fc x d)
+  (* type(x) is int, as [isinstance] and no bool where the program has no Enum whose members are ints *)
+  | AnyIs (TLiteral (TInt, [])) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
+    dyn "builtin:typeis" TBool [ arg 0; mk (Str "int") TStr loc ]
+  | AnyIs (TLiteral (TInt, [])) ->
+    let is t = Semantic.Builtin_facts.call (AnyIs t) TBool loc [ arg 0 ] in
+    into fc (mk (And [ is TInt; mk (Not (is TBool)) TBool loc ]) TBool loc) d
   | AnyIs t ->
     let c, w = any_what t in
     let r = expr fc (arg 0) in

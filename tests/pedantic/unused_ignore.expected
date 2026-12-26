@@ -1,0 +1,62 @@
+$ (no option)
+tests/pedantic/unused_ignore.py:14:16: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 2.0 (a float literal)
+tests/pedantic/unused_ignore.py:29:1: warning: never called: nothing in the program calls uncalled, so its types are not inferred and it is not compiled [never-called]
+  hint: add hints to its parameters, or call it
+exit 0
+
+$ --pedantic
+tests/pedantic/unused_ignore.py:14:16: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 2.0 (a float literal)
+tests/pedantic/unused_ignore.py:29:1: warning: never called: nothing in the program calls uncalled, so its types are not inferred and it is not compiled [never-called]
+  hint: add hints to its parameters, or call it
+tests/pedantic/unused_ignore.py:11:41: error: unused ignore: no cpython-diff warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:12:53: error: unused ignore: no always-raises warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:15:46: error: unused ignore: no cpython-may-diff warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:17:32: error: unused ignore: no unused-ignore warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:23:35: error: unused ignore: no cpython-diff warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:26:53: error: unused ignore: no cpython-diff warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+exit 1
+
+$ --pedantic --unused-ignore-warnings=warn
+tests/pedantic/unused_ignore.py:11:41: warning: unused ignore: no cpython-diff warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:12:53: warning: unused ignore: no always-raises warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:14:16: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 2.0 (a float literal)
+tests/pedantic/unused_ignore.py:15:46: warning: unused ignore: no cpython-may-diff warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:17:32: warning: unused ignore: no unused-ignore warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:23:35: warning: unused ignore: no cpython-diff warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:26:53: warning: unused ignore: no cpython-diff warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:29:1: warning: never called: nothing in the program calls uncalled, so its types are not inferred and it is not compiled [never-called]
+  hint: add hints to its parameters, or call it
+exit 0
+
+$ --pedantic --cpython-diff-warnings=off
+tests/pedantic/unused_ignore.py:29:1: warning: never called: nothing in the program calls uncalled, so its types are not inferred and it is not compiled [never-called]
+  hint: add hints to its parameters, or call it
+tests/pedantic/unused_ignore.py:12:53: error: unused ignore: no always-raises warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:15:46: error: unused ignore: no cpython-may-diff warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+tests/pedantic/unused_ignore.py:17:32: error: unused ignore: no unused-ignore warning is given on this line [unused-ignore]
+  hint: take the tag out of the comment, or put the comment on the line that the warning names
+exit 1
+
+$ --pedantic --unused-ignore-warnings=off
+tests/pedantic/unused_ignore.py:14:16: warning: differs from CPython: an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2) [cpython-diff]
+  hint: write 2.0 (a float literal)
+tests/pedantic/unused_ignore.py:29:1: warning: never called: nothing in the program calls uncalled, so its types are not inferred and it is not compiled [never-called]
+  hint: add hints to its parameters, or call it
+exit 0

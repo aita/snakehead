@@ -275,7 +275,7 @@ Int B::total()
     SNK_DEF("total", 23, Int);
 
     Int t = 0;
-    Int x;  SNK_ROOTS(t, x, (Iterator<Int>*) items_1, (Iterator<Int>*) generator_1);
+    Int x;  SNK_ROOTS(this, t, x, (Iterator<Int>*) items_1, (Iterator<Int>*) generator_1);
     // L25: for x in super().items():
     //          t += x
     Iterator<Int>* items_1 = A::items();  SNK_KEEP(items_1); SNK_CHECK_GC(25);
@@ -298,7 +298,7 @@ str B::names()
 
     std::uint64_t out_room = 0;
     out_room = 0;
-    str out_ = "";  SNK_ROOTS(out_, (list<str>) keys_1, (str) k);
+    str out_ = "";  SNK_ROOTS(this, out_, (list<str>) keys_1, (str) k);
     // L31: for k in super().keys():
     //          out += k
     list<str> keys_1 = A::keys();  SNK_KEEP(keys_1); SNK_CHECK_GC(31);
@@ -314,7 +314,7 @@ list<double> B::halves()
     SNK_DEF("halves", 35, list<double>);
 
     list<double> comp;
-    double v;  SNK_ROOTS(comp, (Iterator<double>*) values_1, (Iterator<double>*) generator_1);
+    double v;  SNK_ROOTS(this, comp, (Iterator<double>*) values_1, (Iterator<double>*) generator_1);
     // L36: [v for v in super().values()]
     Iterator<double>* values_1 = A::values();  SNK_KEEP(values_1); SNK_CHECK_GC(36);
     Iterator<double>* generator_1 = values_1;  SNK_KEEP(generator_1); SNK_DROP(values_1);

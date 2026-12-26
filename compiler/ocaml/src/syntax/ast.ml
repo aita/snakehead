@@ -16,10 +16,14 @@ let type_statement = { no_loc with line = -1 }
    place in the file, for a message or the text there. *)
 let copy_columns = 100_000
 let copied k l = if l = no_loc then l else { l with col = l.col + (k * copy_columns); end_col = l.end_col + (k * copy_columns) }
+(* (the copies of a loop that is written twice, Typed_loops: above any other's number. What is told of the program,
+   a warning, is told of the loop itself) *)
+let loop_copies = 9000
+let in_loop_copy l = l.col >= loop_copies * copy_columns
 (* The numbers of a function's copies for the constants its calls pass (Semantic.Const_params): apart, for copies inside
-   one add theirs. Which of them [l] is in, 0 for none *)
+   one add theirs. Which of them [l] is in, 0 for none; a loop's copy in one is in it too *)
 let first_constant_copy = 200 and constant_copies_apart = 50
-let constant_copy l = let k = l.col / copy_columns in if k < first_constant_copy then 0 else 1 + ((k - first_constant_copy) / constant_copies_apart)
+let constant_copy l = let k = (l.col / copy_columns) mod loop_copies in if k < first_constant_copy then 0 else 1 + ((k - first_constant_copy) / constant_copies_apart)
 let written l = { l with col = l.col mod copy_columns; end_col = l.end_col mod copy_columns }
 (* ... in the copy for a constant that it is in *)
 let written_there l =

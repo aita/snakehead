@@ -1071,15 +1071,14 @@ void Cursor::_bind_all(Statement_* statement, Any parameters)
                 // L578: if name[1:] not in parameters:
                 //           raise ProgrammingError(f"You did not supply a value for binding
                 //         parameter :{name[1:]}.")
-                Any tmp_4 = py::dyn::run(py::dyn::Op(44), "",
-                        {name, py::box(Int(1)), Any(), Any()});  SNK_KEEP(tmp_4); SNK_CHECK(578);
+                Any tmp_4 = py::dyn::getslice(name, py::box(Int(1)), Any(), Any());
+                        SNK_KEEP(tmp_4); SNK_CHECK(578);
                 bool tmp_5 = py::dyn::as_bool(
                         py::dyn::run(py::dyn::Op(20), "", {tmp_4, parameters}));  SNK_CHECK(578);
                 if (tmp_5) {
                     // L579: raise ProgrammingError(f"You did not supply a value for binding
                     //         parameter :{name[1:]}.")
-                    Any tmp_6 = py::dyn::run(py::dyn::Op(44), "",
-                            {name, py::box(Int(1)), Any(), Any()});
+                    Any tmp_6 = py::dyn::getslice(name, py::box(Int(1)), Any(), Any());
                             SNK_KEEP(tmp_6); SNK_CHECK(579);
                     str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_6}));
                             SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(579);
@@ -1087,10 +1086,10 @@ void Cursor::_bind_all(Statement_* statement, Any parameters)
                             py::format("You did not supply a value for binding parameter :", tmp_7,
                             ".")), 579);
                 }
+                        SNK_DROP(tmp_4);
                 // L580: self._bind_one(statement, i, parameters[name[1:]])
                 Int tmp_8 = py::dyn::to_int(i);  SNK_KEEP(tmp_8); SNK_CHECK(580);
-                Any tmp_9 = py::dyn::run(py::dyn::Op(44), "",
-                        {name, py::box(Int(1)), Any(), Any()});  SNK_DROP(tmp_4); SNK_CHECK(580);
+                Any tmp_9 = py::dyn::getslice(name, py::box(Int(1)), Any(), Any());  SNK_CHECK(580);
                 Any tmp_10 = py::dyn::getitem(parameters, tmp_9);  SNK_CHECK(580);
                 _bind_one(statement, tmp_8, tmp_10);  SNK_CHECK(580);
             }

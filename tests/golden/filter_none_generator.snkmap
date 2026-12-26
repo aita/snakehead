@@ -12,20 +12,19 @@ c 30 53 4 gen
 97 10 yield "" if i == 1 else str(i)
 c 83 112 8 sgen
 138 15 print(list(map(abs, gen(3))))
-f 139 143 15 <lambda>
-145 16 print(list(filter(lambda v: v > 0, gen(3))))
-151 12 print(list(filter(None, [0, 1, 2])))
-175 13 print(list(filter(None, gen(3))))
-l 180 184
-l 185 186
-189 14 print(list(filter(None, sgen(3))))
-l 194 198
-l 199 200
-203 15 print(list(map(abs, gen(3))))
-l 210 214
-l 215 216
-219 16 print(list(filter(lambda v: v > 0, gen(3))))
-l 226 230
-l 231 232
-f 152 234 1 <module>
-238 12 print(list(filter(None, [0, 1, 2])))
+143 16 print(list(filter(lambda v: v > 0, gen(3))))
+149 12 print(list(filter(None, [0, 1, 2])))
+173 13 print(list(filter(None, gen(3))))
+l 178 182
+l 183 184
+187 14 print(list(filter(None, sgen(3))))
+l 192 196
+l 197 198
+201 15 print(list(map(abs, gen(3))))
+l 207 211
+l 212 213
+216 16 print(list(filter(lambda v: v > 0, gen(3))))
+l 223 227
+l 228 229
+f 150 231 1 <module>
+235 12 print(list(filter(None, [0, 1, 2])))

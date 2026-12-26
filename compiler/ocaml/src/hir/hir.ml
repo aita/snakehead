@@ -497,7 +497,7 @@ and bkind =
           got U"); a float takes an int, an Optional None. A list becomes a new one: what happens to
           the list it was made of is [lent]'s *)
   | AnyBox  (** a value stored as Any (a snakehead::Any): the box is a value; what it makes: Effects.boxed_anew *)
-  | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class) *)
+  | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class); a Literal of int with no value: type(x) is int (Typed_loops) *)
   | AnyGet of ty
       (** an Any narrowed to T, read as a T: checked again (a TypeError where it holds
           another type: a bool narrowed to int, a field changed since the test) *)
@@ -1544,8 +1544,15 @@ let closure_qualnames (m : module_) : (func * string) list =
               match List.find_opt (fun (body, _) -> holds body c) outers with
               | Some (_, name) -> Some (name ())
               | None -> Option.map (fun (o : func) -> written o.name o.floc_) (List.assq_opt c m.closures)) in
-        (* (one made at the module's top, in no function: by its name alone) *)
-        let q = match parent with Some p when p <> "$init" -> p ^ ".<locals>." ^ own c | _ -> own c in
+        (* (one made at the module's top, in no function: by its name alone, or a class attribute's of dynamic code by its class) *)
+        let of_class () =
+          let rec attr_of (s : stmt) = match s.s with
+            | Assign (v, _) when holds [ s ] c -> (match Syntax.Made.parts v.vname with Some (k, [ cls; _ ]) when k = Syntax.Made.class_attr -> Some cls | _ -> None)
+            | _ -> List.find_map (List.find_map attr_of) (sub_blocks s) in
+          List.find_map (function IFunc { name = "$init"; body; _ } -> List.find_map attr_of body | _ -> None) m.items in
+        let q = match parent with
+          | Some p when p <> "$init" -> p ^ ".<locals>." ^ own c
+          | _ -> (match of_class () with Some k -> k ^ "." ^ own c | None -> own c) in
         memo := (c, q) :: !memo;
         q in
   List.map (fun c -> (c, qual c)) inner

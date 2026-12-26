@@ -154,7 +154,7 @@ void main()
     Int held38_3 = py::dyn::len(r);  SNK_KEEP(held38_3); SNK_CHECK(38);
     Any held38_4 = py::dyn::getitem(r, py::box(Int(1)));  SNK_KEEP(held38_4); SNK_CHECK_GC(38);
     Any held38_5 = py::dyn::getitem(r, py::box(Int(-2)));  SNK_KEEP(held38_5); SNK_CHECK_GC(38);
-    Any held38_6 = py::dyn::run(py::dyn::Op(44), "", {r, Any(), Any(), py::box(Int(-1))});
+    Any held38_6 = py::dyn::getslice(r, Any(), Any(), py::box(Int(-1)));
             SNK_KEEP(held38_6); SNK_CHECK_GC(38);
     Any held38_7 = py::dyn::run(py::dyn::Op(49), "list", {r});
             SNK_KEEP(held38_7); SNK_CHECK_GC(38);

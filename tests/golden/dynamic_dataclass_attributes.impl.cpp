@@ -269,8 +269,14 @@ Any swap(A* o)
     Any tmp_2 = py::dyn::getattr(site_other_2, py::box(o));  SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("b"))});
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(76);
+<<<<<<< HEAD
     Any get_1 = o->get();  SNK_KEEP(get_1); SNK_CHECK(76);
     return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, get_1, py::box(o)});
+=======
+    Any tmp_4 = py::dyn::is_exactly_plainly<A>(o) ? py::dyn::as_a<A>(o)->get()
+            : py::dyn::callmethod(site_get_1, o, {});  SNK_KEEP(tmp_4); SNK_CHECK(76);
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, tmp_4, o});
+>>>>>>> a879d0893
 }
 
 // L88: def refused(o):

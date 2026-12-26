@@ -236,7 +236,7 @@ def uncalled_test(snakehead: str) -> int:
         t = Path(tmp)
         (t / "uncalled.py").write_text(UNCALLED, encoding="utf-8")
         r = run([snakehead, "check", "--no-ast-compare", "uncalled.py"], cwd=t)
-        if r.returncode != 0 or "warning: unused is never called" not in r.stderr:
+        if r.returncode != 0 or "warning: never called: nothing in the program calls unused" not in r.stderr:
             print(f"FAIL uncalled: expected a warning\n{r.stderr}")
             return 1
         # in both forms: a header and a source (the default), or an interface and an implementation unit

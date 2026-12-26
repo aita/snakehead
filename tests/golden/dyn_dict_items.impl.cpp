@@ -179,12 +179,12 @@ void numbers()
     py::print_in_turn(held49, held49_2, held49_3, held49_4, held49_5, held49_6, held49_7, held49_8,
             held49_9, held49_10);  SNK_CHECK_GC(49);
     // L50: print(list(d)[:5])
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {d});  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(44), "", {tmp_2, Any(), py::box(Int(5)), Any()});
-            SNK_KEEP(tmp_3);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {d});
+            SNK_KEEP(tmp_2);
             SNK_DROP(d, ints, comp, held44_2, held49_10, held49_2, held49_3, held49_4);
-            SNK_DROP(held49_5, held49_6, held49_7, held49_8, held49_9, snk_u, tmp_2);
-            SNK_CHECK_GC(50);
+            SNK_DROP(held49_5, held49_6, held49_7, held49_8, held49_9, snk_u); SNK_CHECK_GC(50);
+    Any tmp_3 = py::dyn::getslice(tmp_2, Any(), py::box(Int(5)), Any());
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(50);
     py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(50);
 }
 
@@ -416,7 +416,7 @@ void mixed(Int n)
     Any tmp_16 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_16); SNK_CHECK(92);
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list", {tmp_16});
             SNK_KEEP(tmp_17); SNK_CHECK_GC(92);
-    Any held92_4 = py::dyn::run(py::dyn::Op(44), "", {tmp_17, Any(), py::box(Int(6)), Any()});
+    Any held92_4 = py::dyn::getslice(tmp_17, Any(), py::box(Int(6)), Any());
             SNK_KEEP(held92_4); SNK_CHECK_GC(92);
     py::print_in_turn(held92, held92_2, held92_3, held92_4);  SNK_CHECK_GC(92);
     list<Any> out_;  SNK_KEEP(out_);

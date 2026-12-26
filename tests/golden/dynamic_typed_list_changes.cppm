@@ -193,32 +193,29 @@ template <> inline void change<Int>(Any l, Int n)
                     (fn<Iterator<Any>*(Any)>) _genexpr_47_12, (Any) tmp_7,
                     (Iterator<Any>*) result_1, (Any) genexpr_47_12, (Any) tmp_8, (Any) tmp_9,
                     (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
-    py::dyn::run(py::dyn::Op(45), "",
-            {l, py::box(Int(1)), py::box(Int(3)), Any(), py::box(list<Any>{py::box(n)})});
+    py::dyn::setslice(l, py::box(Int(1)), py::box(Int(3)), Any(), py::box(list<Any>{py::box(n)}));
             SNK_CHECK_GC(26);
     py::print(l);  SNK_CHECK_GC(27);
     // L28: l[::2] = [n] * len(l[::2])
     list<Int> tmp_1 = list<Int>{n};  SNK_KEEP(tmp_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(44), "", {l, Any(), Any(), py::box(Int(2))});
+    Any tmp_2 = py::dyn::getslice(l, Any(), Any(), py::box(Int(2)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
     Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(28);
     list<Int> value_1 = tmp_1 * tmp_3;  SNK_KEEP(value_1); SNK_CHECK_GC(28);
     Any tmp_4 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
-    py::dyn::run(py::dyn::Op(45), "", {l, Any(), Any(), py::box(Int(2)), tmp_4});  SNK_CHECK_GC(28);
+    py::dyn::setslice(l, Any(), Any(), py::box(Int(2)), tmp_4);  SNK_CHECK_GC(28);
     py::print(l);  SNK_CHECK_GC(29);
     // L30: l[len(l) :] = l
     Int tmp_5 = py::dyn::len(l);  SNK_KEEP(tmp_5); SNK_CHECK(30);
     Any snk_u = py::box(tmp_5);  SNK_KEEP(snk_u); SNK_GC();
-    py::dyn::run(py::dyn::Op(45), "", {l, snk_u, Any(), Any(), l});  SNK_CHECK_GC(30);
+    py::dyn::setslice(l, snk_u, Any(), Any(), l);  SNK_CHECK_GC(30);
     py::print(l);  SNK_CHECK_GC(31);
-    py::dyn::run(py::dyn::Op(45), "",
-            {l, py::box(Int(0)), py::box(Int(0)), Any(),
-            py::box(std::pair<Any, Any>{py::box(n), py::box(n)})});  SNK_CHECK_GC(32);
+    py::dyn::setslice(l, py::box(Int(0)), py::box(Int(0)), Any(),
+            py::box(std::pair<Any, Any>{py::box(n), py::box(n)}));  SNK_CHECK_GC(32);
     // L33: l[-1:] = iter([n, n + 1])
     Any tmp_6 = py::dyn::iterator_of(py::box(list<Any>{py::box(n), py::box(n + 1)}));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
-    py::dyn::run(py::dyn::Op(45), "", {l, py::box(Int(-1)), Any(), Any(), tmp_6});
-            SNK_CHECK_GC(33);
+    py::dyn::setslice(l, py::box(Int(-1)), Any(), Any(), tmp_6);  SNK_CHECK_GC(33);
     py::print(l);  SNK_CHECK_GC(34);
     py::dyn::run(py::dyn::Op(47), "", {l, Any(), Any(), py::box(Int(2))});  SNK_CHECK_GC(35);
     py::print(l);  SNK_CHECK_GC(36);
@@ -311,32 +308,29 @@ template <> inline void change<double>(Any l, double n)
                     (fn<Iterator<Any>*(Any)>) _genexpr_47_12, (Any) tmp_7,
                     (Iterator<Any>*) result_1, (Any) genexpr_47_12, (Any) tmp_8, (Any) tmp_9,
                     (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
-    py::dyn::run(py::dyn::Op(45), "",
-            {l, py::box(Int(1)), py::box(Int(3)), Any(), py::box(list<Any>{py::box(n)})});
+    py::dyn::setslice(l, py::box(Int(1)), py::box(Int(3)), Any(), py::box(list<Any>{py::box(n)}));
             SNK_CHECK_GC(26);
     py::print(l);  SNK_CHECK_GC(27);
     // L28: l[::2] = [n] * len(l[::2])
     list<double> tmp_1 = list<double>{n};  SNK_KEEP(tmp_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(44), "", {l, Any(), Any(), py::box(Int(2))});
+    Any tmp_2 = py::dyn::getslice(l, Any(), Any(), py::box(Int(2)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
     Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(28);
     list<double> value_1 = tmp_1 * tmp_3;  SNK_KEEP(value_1); SNK_CHECK_GC(28);
     Any tmp_4 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
-    py::dyn::run(py::dyn::Op(45), "", {l, Any(), Any(), py::box(Int(2)), tmp_4});  SNK_CHECK_GC(28);
+    py::dyn::setslice(l, Any(), Any(), py::box(Int(2)), tmp_4);  SNK_CHECK_GC(28);
     py::print(l);  SNK_CHECK_GC(29);
     // L30: l[len(l) :] = l
     Int tmp_5 = py::dyn::len(l);  SNK_KEEP(tmp_5); SNK_CHECK(30);
     Any snk_u = py::box(tmp_5);  SNK_KEEP(snk_u); SNK_GC();
-    py::dyn::run(py::dyn::Op(45), "", {l, snk_u, Any(), Any(), l});  SNK_CHECK_GC(30);
+    py::dyn::setslice(l, snk_u, Any(), Any(), l);  SNK_CHECK_GC(30);
     py::print(l);  SNK_CHECK_GC(31);
-    py::dyn::run(py::dyn::Op(45), "",
-            {l, py::box(Int(0)), py::box(Int(0)), Any(),
-            py::box(std::pair<Any, Any>{py::box(n), py::box(n)})});  SNK_CHECK_GC(32);
+    py::dyn::setslice(l, py::box(Int(0)), py::box(Int(0)), Any(),
+            py::box(std::pair<Any, Any>{py::box(n), py::box(n)}));  SNK_CHECK_GC(32);
     // L33: l[-1:] = iter([n, n + 1])
     Any tmp_6 = py::dyn::iterator_of(py::box(list<Any>{py::box(n), py::box(n + 1.0)}));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
-    py::dyn::run(py::dyn::Op(45), "", {l, py::box(Int(-1)), Any(), Any(), tmp_6});
-            SNK_CHECK_GC(33);
+    py::dyn::setslice(l, py::box(Int(-1)), Any(), Any(), tmp_6);  SNK_CHECK_GC(33);
     py::print(l);  SNK_CHECK_GC(34);
     py::dyn::run(py::dyn::Op(47), "", {l, Any(), Any(), py::box(Int(2))});  SNK_CHECK_GC(35);
     py::print(l);  SNK_CHECK_GC(36);

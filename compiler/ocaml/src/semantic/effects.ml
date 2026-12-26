@@ -121,6 +121,7 @@ let begins_nothing (b : stmt list) =
     | Call (Builtin { bk = Len; _ }, [ a ], _) -> sized a.ty && e a
     | Call (Builtin { bk = Abs; _ }, [ a ], _) -> plain a.ty && e a
     | Call (Builtin { bk = Append; _ }, xs, _) -> all e xs
+    | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::abs_int"; _ } }, [ a ], _) -> e a   (* (abs() of an int) *)
     | _ -> false in
   let list_place (a : expr) i = (match a.ty with TList _ -> true | _ -> false) && e a && e i in
   let rec st (s : stmt) = match s.s with

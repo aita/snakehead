@@ -32,6 +32,7 @@ export namespace snk::dynoverride {
 struct A : ::snk::bases::Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L10: def ident(self, x):
     SNK_SMALL ::snk::bases::Item* ident(::snk::bases::Item* x) override;
@@ -94,6 +95,7 @@ struct B : A {
 struct C : ::snk::bases::Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L40: def ident(self, x):
     SNK_SMALL ::snk::bases::Item* ident(::snk::bases::Item* x) override;
@@ -115,6 +117,7 @@ struct V : ::snk::bases::U {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any n{};
+    Any dyn_attrs_{};
 
     // L71: def __init__(self, n):
     SNK_SMALL void init_(Any n);
@@ -158,6 +161,7 @@ inline bool key_equal(V* a, V* b) { return py::py_eq(a, b); }
 struct X : ::snk::bases::T {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L96: def pair(self, n):
     SNK_SMALL std::pair<Int, str> pair(Int n) override;
@@ -247,7 +251,8 @@ inline const py::dyn::Field snk_dyn_A_attrs_[] = {
         &py::dyn::property_set},
 };
 inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 5,
-        snk_dyn_A_attrs_, 2, nullptr, nullptr, 0,
+        snk_dyn_A_attrs_, 2, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; },
+        nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
         &py::dyn::clone_object<A>};
@@ -287,7 +292,7 @@ inline const py::dyn::Method snk_dyn_C_methods_[] = {
          return static_cast<C*>(o)->snk_h_own_4_name_C(a[0]); }},
 };
 inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 2,
-        nullptr, 0, nullptr, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
         &py::dyn::clone_object<C>};
@@ -329,7 +334,8 @@ inline const py::dyn::Method snk_dyn_V_methods_[] = {
 };
 inline const py::dyn::Param snk_dyn_V_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
-        snk_dyn_V_methods_, 7, nullptr, 0, nullptr, snk_dyn_V_init_, 1,
+        snk_dyn_V_methods_, 7, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<V>(), a[0]))); }, "V.__init__",
         0, nullptr, 0, &py::dyn::clone_object<V>};
@@ -349,7 +355,7 @@ inline const py::dyn::Method snk_dyn_X_methods_[] = {
          return static_cast<X*>(o)->snk_h_own_3_off_X(); }},
 };
 inline const py::dyn::ClassTable snk_dyn_X_{&X::descriptor, nullptr, 0, snk_dyn_X_methods_, 3,
-        nullptr, 0, nullptr, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<X*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<X>())); }, "X", 0, nullptr, 0,
         &py::dyn::clone_object<X>};

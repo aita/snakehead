@@ -1,0 +1,25 @@
+snakehead-interface 1
+module released_int_shapes (released_int_shapes.py)
+imports gc
+def f(a: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def boom(a: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; noalloc; escapes a
+def fs(a: str) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def anyf(a: int) -> int | str | None: may raise ValueError, KeyboardInterrupt, RecursionError; noalloc; escapes a
+def gen(a: int) -> Generator[int, int, None]: generator; may raise TypeError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes a
+def cmp(a: int) -> bool: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def excl(a: int, n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def handler(a: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def mixed(a: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def low(a: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def fl(a: int) -> float: may raise OverflowError, ZeroDivisionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def loop(a: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def grow(n: int) -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def pairs(a: int) -> list[int]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def lam(a: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes a
+def par(n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def pair(n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def alone(n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def halves(n: int) -> int: may raise ZeroDivisionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def raised(n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise StopIteration, ValueError, TypeError, KeyboardInterrupt, RecursionError, OverflowError, ZeroDivisionError; may allocate
+cpp-interface 33a4f7d7360e36cd47e079e591540424

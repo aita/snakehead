@@ -55,11 +55,11 @@ Any Text_::read(Any size)
     // L35: chars = self.text[self.pos:self.pos + size]
     Any snk_u = this->text;
     Any snk_u_1 = this->pos;
-            SNK_ROOTS_IN(py::ctx(), this, size, chars, snk_u, snk_u_1, (Any) tmp_1,
-                    (Any) aug_item36_8, (Int) tmp_2);
+            SNK_ROOTS_IN(py::ctx(), this, chars, snk_u, snk_u_1, (Any) tmp_1, (Any) aug_item36_8,
+                    (Int) tmp_2);
     Any tmp_1 = py::dyn::add(this->pos, size);  SNK_KEEP(tmp_1); SNK_CHECK(35);
-    chars = py::dyn::run(py::dyn::Op(44), "", {snk_u, snk_u_1, tmp_1, Any()});
-            SNK_KEEP(chars); SNK_DROP(size, snk_u, snk_u_1, tmp_1); SNK_CHECK(35);
+    chars = py::dyn::getslice(snk_u, snk_u_1, tmp_1, Any());
+            SNK_KEEP(chars); SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK(35);
     Any aug_item36_8 = this->pos;  SNK_KEEP(aug_item36_8);
     // L36: self.pos += len(chars)
     Int tmp_2 = py::dyn::len(chars);  SNK_KEEP(tmp_2); SNK_CHECK(36);
@@ -89,9 +89,8 @@ Any Text_::readline()
         Any tmp_3 = py::dyn::add(end, py::box(Int(1)));  SNK_CHECK(41);
         value_1 = tmp_3;  SNK_KEEP(value_1);
     }
-    end = value_1;  SNK_KEEP(end);
-    line = py::dyn::run(py::dyn::Op(44), "", {this->text, this->pos, end, Any()});
-            SNK_KEEP(line); SNK_CHECK(42);
+    end = value_1;  SNK_KEEP(end); SNK_DROP(value_1);
+    line = py::dyn::getslice(this->text, this->pos, end, Any());  SNK_KEEP(line); SNK_CHECK(42);
     this->pos = py::stored<Any>(this, end);
     return line;
 }
@@ -289,7 +288,11 @@ void shlex::pop_source()
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
             SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1, (std::tuple<Any, Any, Any>) held);
-    py::dyn::callmethod(site_close_1, this->instream, {});  SNK_CHECK(137);
+    static_cast<void>(py::dyn::is_exactly_plainly<Text_>(this->instream)
+            ? (py::dyn::as_a<Text_>(this->instream)->close() , Any())
+            : py::dyn::is_exactly_plainly<NoInput_>(this->instream)
+            ? (py::dyn::as_a<NoInput_>(this->instream)->close() , Any())
+            : py::dyn::callmethod(site_close_1, this->instream, {}));  SNK_CHECK(137);
     // L138: (self.infile, self.instream, self.lineno) = self.filestack.pop(0)
     Any tmp_1 = py::dyn::callmethod(site_pop_1, this->filestack, {py::box(Int(0))});
             SNK_KEEP(tmp_1); SNK_CHECK(138);
@@ -501,7 +504,11 @@ Optional<str> shlex::read_token()
             nextchar = py::dyn::callmethod(site_pop_1, tmp_4, {});
                     SNK_KEEP(nextchar); SNK_CHECK(181);
         } else {
-            nextchar = py::dyn::callmethod(site_read_1, this->instream, {py::box(Int(1))});
+            nextchar = py::dyn::is_exactly_plainly<Text_>(this->instream)
+                    ? py::dyn::as_a<Text_>(this->instream)->read(py::box(Int(1)))
+                    : py::dyn::is_exactly_plainly<NoInput_>(this->instream)
+                    ? (py::dyn::as_a<NoInput_>(this->instream)->read(py::box(Int(1))) , Any())
+                    : py::dyn::callmethod(site_read_1, this->instream, {py::box(Int(1))});
                     SNK_KEEP(nextchar); SNK_CHECK(183);
         }
         // L184: if nextchar == '\n':
@@ -771,7 +778,11 @@ Optional<str> shlex::read_token()
                         str tmp_14 = py::dyn::str_to_find(nextchar);
                                 SNK_KEEP(tmp_14); SNK_CHECK(203);
                         if (this->commenters.contains(tmp_14)) {
-                            py::dyn::callmethod(site_readline_1, this->instream, {});
+                            static_cast<void>(py::dyn::is_exactly_plainly<Text_>(this->instream)
+                                    ? py::dyn::as_a<Text_>(this->instream)->readline()
+                                    : py::dyn::is_exactly_plainly<NoInput_>(this->instream)
+                                    ? (py::dyn::as_a<NoInput_>(this->instream)->readline() , Any())
+                                    : py::dyn::callmethod(site_readline_1, this->instream, {}));
                                     SNK_CHECK(204);
                             this->lineno += 1;
                         } else {
@@ -1417,8 +1428,15 @@ Optional<str> shlex::read_token()
                                     str tmp_43 = py::dyn::str_to_find(nextchar);
                                             SNK_KEEP(tmp_43); SNK_CHECK(273);
                                     if (this->commenters.contains(tmp_43)) {
-                                        py::dyn::callmethod(site_readline_2, this->instream, {});
-                                                SNK_CHECK(274);
+                                        static_cast<void>(py::dyn::is_exactly_plainly<Text_>(
+                                                this->instream)
+                                                ? py::dyn::as_a<Text_>(this->instream)->readline()
+                                                : py::dyn::is_exactly_plainly<NoInput_>(
+                                                this->instream)
+                                                ? (py::dyn::as_a<NoInput_>(
+                                                this->instream)->readline() , Any())
+                                                : py::dyn::callmethod(site_readline_2,
+                                                this->instream, {}));  SNK_CHECK(274);
                                         this->lineno += 1;
                                         // L276: if self.posix:
                                         //           self.state = ' '
