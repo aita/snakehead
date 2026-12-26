@@ -423,7 +423,7 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   the runtime's tests, the corpus and the expected stops with clang in the header form, the VM, the build cache and
   `snakehead.ffi`; and in the jobs `sample-*`, for MSVC, WebAssembly, GCC, the module form and the debug checks, the programs whose own files
   changed since the last green push, with a seventh of all, another one each push. `night-1`, `night-2`, `night-3`, by turns each night on which the branch moved: what often fails or takes little, and a third
-  of the long jobs (`TURN`). `release`, for a commit to be tagged: the push set, and when that is green all the others. `full`: every job
+  of the long jobs (`TURN`). Three variants of the corpus (`WEEK`) are in the full set alone. `release`, for a commit to be tagged: the push set, and when that is green all the others. `full`: every job
   at once. A push to another branch runs nothing unless its last commit asks.
 - **The night** is started by `.github/workflows/night.yml` on `main` (GitHub schedules only the default branch's workflows), which has `.github/ci/night.sh`
   start `ci.yml` on the newest branch `0.N`: the turn after the last night's, and on Sundays `full`. By hand:
@@ -433,15 +433,15 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   fails if one run fails, and its summary says how many did.
 - **The results.** `CI result` is the run's: its summary lists each thing that failed once, with the jobs it failed in. `Release result` is there
   only in a run that has every job, and is what `tag.sh` asks for. `tests/ci_test.py` tests these rules.
-- **Results that carry over** (ci.py, "results that carry over"). On a push and for a release a job's part does not run where one with the same key passed
+- **Results that carry over** (ci.py, "results that carry over"). On a push, at night and for a release a job's part does not run where one with the same key passed
   in the last 14 days. The key is a digest of the commit's files but those that `UNSEEN` says the job cannot see (a new file is in every key), its commands and
   the runner's image. In the corpus jobs that do run, a program is left out whose own key has passed: its files, the C++ this compiler generates for it
   (`corpus_test.py --record`, `--passed`), and all that `UNSEEN_BY_PROGRAMS` does not name. A key that has failed too is carried only after a run of
-  the job with `x20` that passed. The nights and `full` carry nothing, and name what failed though its key had passed: either it is flaky, or the key misses an
+  the job with `x20` that passed. `full`, on Sundays, carries nothing, and names what failed though its key had passed: either it is flaky, or the key misses an
   input. `python .github/ci/ci.py verify "ubuntu24 VERSION" "win22 VERSION"` says for the commit at hand where each job has passed.
 - **The forms to distribute.** `ship-linux`, of the night's set, runs `build_kinds_test` and `pack_test` with one
   shvm. On Windows `build_kinds_test` runs `bytecode` and `bundle` with some of the VM's cases (`--vm-cases`), and of `vm_test` the REPL alone (`--repl`).
-- **Outside suites.** `typing_suite` runs on each push (in `programs-clang`), and with `pypy_apptests` in the night's `suites`. Their
+- **Outside suites.** `typing_suite` runs on each push (in `programs-clang`), and with `pypy_apptests` in the night's `suites`; `pypy_apptests --engine cpp` in every third (`suites-cpp`). Their
   files are fetched at a commit the tools name and kept in the CI's cache. Where that fetch fails a push skips the suite, with a warning
   on the run (`--skip-unfetched`); the night's job, which a release has too, fails.
 - **By hand only.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none

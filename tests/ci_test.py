@@ -49,6 +49,9 @@ def first(outputs: dict[str, str]) -> set[str]:
 
 
 def sets(tmp: Path) -> None:
+    sys.path.insert(0, str(CI))
+    import ci
+
     push, full = plan(tmp, "0.4", "x"), plan(tmp, "work", "x\n\nCI-Jobs: full")
     every = first(full)
     part = {n for n in first(push) if n.startswith("sample-")}   # (their programs are in the other jobs, with all others)
@@ -60,7 +63,10 @@ def sets(tmp: Path) -> None:
     expect(first(plan(tmp, "0.4", "x\n\nCI-Jobs: corpus-gcc")) == first(push), "on a release branch no push has less than the push set")
     expect(first(plan(tmp, "work", "x\n\nCI-Jobs: corpus-gcc")) == {"corpus-gcc"}, "on another branch a job by name")
     nights = [first(plan(tmp, "0.4", "", f"night-{k}")) for k in (1, 2, 3)]
-    expect(first(push) - part | nights[0] | nights[1] | nights[2] == every, "the pushes and three nights have every job")
+    week = {j.name for j in ci.JOBS if j.set == ci.WEEK}
+    expect(first(push) - part | nights[0] | nights[1] | nights[2] == every - week and week <= every, "the pushes and three nights have every job but the week's, and the full set those too")
+    expect(week == {"corpus-clang-assert-wrapping", "corpus-clang-no-opt", "corpus-clang-one-thread"}, "what waits for the week is known: a new one needs its reason in docs/design/ci.md")
+    expect(plan(tmp, "0.4", "", "night-1")["carry"] == push["carry"] == "true" and full["carry"] == "false", "nights and pushes carry results, the full set does not")
     every_but_one = plan(tmp, "0.4", "", " ".join(sorted(every - {"docs"})))
     expect(every_but_one["whole"] == "false", "a run without one job may not be tagged")
     expect(plan(tmp, "work", "x\n\nCI-Jobs: no-such-job") == {}, "a job that is not there is an error")
