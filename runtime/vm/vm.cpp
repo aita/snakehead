@@ -1597,8 +1597,12 @@ std::uint64_t live_bytes()
     return snakehead::gc::stats().live_bytes;
 #endif
 }
+// What stands for a default that its def computed (snakehead::dyn::omitted) as an Any: one object, made where it is first asked for
+Word omitted_box;
 void trace_register_file(Tracer& t, void*) noexcept
 {
+    if (omitted_box.p != nullptr)
+        t.edge(omitted_box.p);
     const auto used = static_cast<std::uint32_t>(regs_used - regs);
     for (std::uint32_t i = 0; i < (used + 63) / 64; i++)
         typed_regs[i] = 0;
@@ -4385,6 +4389,9 @@ Word box_type(const Descriptor* d)
 {
     if (d == nullptr)
         return wp(nullptr);
+    const bool marker = d == &snakehead::dyn::omitted;
+    if (marker && omitted_box.p != nullptr)
+        return omitted_box;
     init_typebox_class();
     void* p = snakehead::allocate(typebox_class.field_offset + sizeof(Word));
     const snakehead::gc::Type* t = &typebox_class.gctype;
@@ -4392,6 +4399,8 @@ Word box_type(const Descriptor* d)
     adopt_new(p);
     static_cast<VObj*>(p)->nfields = 1;
     shade_word(fields_of(static_cast<Object*>(p))[0] = wp(const_cast<Descriptor*>(d)));
+    if (marker)
+        omitted_box = wp(static_cast<Object*>(p));
     return wp(static_cast<Object*>(p));
 }
 inline Word box_int(std::int64_t v) { return box_int(Int(v)); }
