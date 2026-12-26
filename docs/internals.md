@@ -24,6 +24,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/field_ranges.ml` | the int fields whose every value is a small int (62 bits), over the whole program (`docs/design/program-ranges.md`) |
 | `compiler/ocaml/src/semantic/small.ml` | which functions are small enough that the C++ compiler is told to inline them (`SNK_SMALL`) |
 | `compiler/ocaml/src/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
+| `compiler/ocaml/src/semantic/let_go.ml` | which iterables of a `for` make a generator that nothing else holds, which the loop closes as it is left; read by the C++ lowering and the VM |
+| `compiler/ocaml/src/semantic/proven_reads.ml` | the narrowed reads of a field that nothing can have stored to since its None test, inside one function: the C++ tests them no second time |
 | `compiler/ocaml/src/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
 | `compiler/ocaml/src/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
 | `compiler/ocaml/src/semantic/struct_expand.ml` | `struct` calls with a constant format, written out as typed reads and writes |
@@ -177,6 +179,8 @@ compiles one program, or `snakehead build` one program per run):
 | `Facts.carried` | the facts a rewrite read, by the body it decided on | one program: `Opt.run` resets it |
 | `Effects.recursive`, `any_generator_raises`, `fn_raises` | the recursive functions, what generators and function values raise | one program: set by `Effects.raises_and_fails` |
 | `Escape.summaries`, `frame_sites`, `heap_reasons`, `reports` | parameter summaries, where each allocation site's object lives | one program: set by `Escape.run` |
+| `Let_go.defs` | the variables given one local def and nothing else, and that def | one program: set by `Let_go.program` (from `Passes.analyse`) |
+| `Proven_reads.met` | the narrowed reads of fields, and whether each needs no test | one program: set by `Proven_reads.program` (from `Passes.analyse`) |
 | `Touches.table` | what each function and method may change: lengths, elements, fields by name, rebound module variables | one program: set by `Touches.compute` (from `Relations.program`) |
 | `Relations.indexes`, `nonzeros`, `counts`, `filled`, `expr_bounds`, `aug_bounds` | what relations prove of each index, divisor, shift count, `pop()` and int operation, by the expression (the node) or the statement's id | one program: set by `Relations.program`, before the raise sets |
 | `Levels.func_levels` | side-effect levels of functions and methods | one program: set by `Levels.compute` |
