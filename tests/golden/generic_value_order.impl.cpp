@@ -17,76 +17,88 @@ namespace snk::generic_value_order {
 namespace py = snakehead;
 using py::Int, py::ValueError, py::fn, py::list, py::str;
 
-// L10: def __init__(self, n: int) -> None:
+// L11: def __init__(self, n: int) -> None:
 SNK_SMALL void V::init_(Int n)
 {
     this->n = py::stored<Int>(this, n);
 }
 
-// L13: def __lt__(self, o: "V") -> bool:
+// L14: def __lt__(self, o: "V") -> bool:
 SNK_SMALL bool V::snk_u_ZuZult_Zu(V* o)
 {
     return this->n < o->n;
 }
 
-// L16: def __le__(self, o: "V") -> bool:
+// L17: def __le__(self, o: "V") -> bool:
 SNK_SMALL bool V::snk_u_ZuZule_Zu(V* o)
 {
     return this->n <= o->n;
 }
 
-// L19: def __gt__(self, o: "V") -> bool:
+// L20: def __gt__(self, o: "V") -> bool:
 SNK_SMALL bool V::snk_u_ZuZugt_Zu(V* o)
 {
     return this->n > o->n;
 }
 
-// L22: def __ge__(self, o: "V") -> bool:
+// L23: def __ge__(self, o: "V") -> bool:
 SNK_SMALL bool V::snk_u_ZuZuge_Zu(V* o)
 {
     return this->n >= o->n;
 }
 
-// L27: def __lt__(self, o: "Bad") -> bool:
+// L28: def __lt__(self, o: "Bad") -> bool:
 bool Bad::snk_u_ZuZult_Zu(Bad* o)
 {
-    SNK_DEF("__lt__", 27, bool);
+    SNK_DEF("__lt__", 28, bool);
 
-    // L28: raise ValueError("no lt")
-    SNK_RAISE(py::exception_with<ValueError>(py::box(str("no lt"))), 28);
+    // L29: raise ValueError("no lt")
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str("no lt"))), 29);
 }
 
-// L30: def __le__(self, o: "Bad") -> bool:
+// L31: def __le__(self, o: "Bad") -> bool:
 bool Bad::snk_u_ZuZule_Zu(Bad* o)
 {
-    SNK_DEF("__le__", 30, bool);
+    SNK_DEF("__le__", 31, bool);
 
-    // L31: raise ValueError("no le")
-    SNK_RAISE(py::exception_with<ValueError>(py::box(str("no le"))), 31);
+    // L32: raise ValueError("no le")
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str("no le"))), 32);
 }
 
-// L33: def __gt__(self, o: "Bad") -> bool:
+// L34: def __gt__(self, o: "Bad") -> bool:
 bool Bad::snk_u_ZuZugt_Zu(Bad* o)
 {
-    SNK_DEF("__gt__", 33, bool);
+    SNK_DEF("__gt__", 34, bool);
 
-    // L34: raise ValueError("no gt")
-    SNK_RAISE(py::exception_with<ValueError>(py::box(str("no gt"))), 34);
+    // L35: raise ValueError("no gt")
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str("no gt"))), 35);
 }
 
-// L36: def __ge__(self, o: "Bad") -> bool:
+// L37: def __ge__(self, o: "Bad") -> bool:
 bool Bad::snk_u_ZuZuge_Zu(Bad* o)
 {
-    SNK_DEF("__ge__", 36, bool);
+    SNK_DEF("__ge__", 37, bool);
 
-    // L37: raise ValueError("no ge")
-    SNK_RAISE(py::exception_with<ValueError>(py::box(str("no ge"))), 37);
+    // L38: raise ValueError("no ge")
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str("no ge"))), 38);
 }
 
-// L52: def main() -> None:
+// (the __init__ @dataclass generates)
+void P::init_(Int n)
+{
+    this->n = py::stored<Int>(this, n);
+}
+
+// (the __eq__ @dataclass generates)
+bool P::eq_(const P* other) const
+{
+    return this == other || n == other->n;
+}
+
+// L62: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 52, void);
+    SNK_DEF("main", 62, void);
 
     fn<bool(V*, V*)> a = generic_value_order::less<V*>;
     fn<list<V*>(list<V*>)> b = generic_value_order::order<V*>;
@@ -94,36 +106,43 @@ void main()
     V* p = py::init(py::make<V>(), 2);
     V* q = py::init(py::make<V>(), 1);
             SNK_ROOTS(a, b, c, p, q, (list<Int>) comp, (list<V*>) result_4, (V*) v, (V*) result_5,
-                    (fn<bool(Bad*, Bad*)>) d, (str) print_text1);
-    // L58: print(a(p, q), a(q, p), a(p, p))
-    bool result_1 = a(p, q);  SNK_CHECK_GC(58);
-    bool result_2 = a(q, p);  SNK_DROP(q); SNK_CHECK_GC(58);
-    bool result_3 = a(p, p);  SNK_DROP(a, p); SNK_CHECK_GC(58);
+                    (fn<bool(Bad*, Bad*)>) d, (str) print_text1, (fn<bool(list<P*>, P*)>) h);
+    // L68: print(a(p, q), a(q, p), a(p, p))
+    bool result_1 = a(p, q);  SNK_CHECK_GC(68);
+    bool result_2 = a(q, p);  SNK_DROP(q); SNK_CHECK_GC(68);
+    bool result_3 = a(p, p);  SNK_DROP(a, p); SNK_CHECK_GC(68);
     py::print(result_1, result_2, result_3);  SNK_GC();
-    // L59: print([v.n for v in b([V(3), V(1), V(2)])], c([V(3), V(1), V(2)]).n)
+    // L69: print([v.n for v in b([V(3), V(1), V(2)])], c([V(3), V(1), V(2)]).n)
     list<Int> comp;  SNK_KEEP(comp);
     list<V*> result_4 =
             b(list<V*>{py::init(py::make<V>(), 3), py::init(py::make<V>(), 1),
-            py::init(py::make<V>(), 2)});  SNK_KEEP(result_4); SNK_DROP(b); SNK_CHECK_GC(59);
-    for (V* v : result_4) {  SNK_KEEP(v); SNK_GC_POLL(59);
+            py::init(py::make<V>(), 2)});  SNK_KEEP(result_4); SNK_DROP(b); SNK_CHECK_GC(69);
+    for (V* v : result_4) {  SNK_KEEP(v); SNK_GC_POLL(69);
         comp.append(v->n);
     }
             SNK_DROP(result_4);
     V* result_5 =
             c(list<V*>{py::init(py::make<V>(), 3), py::init(py::make<V>(), 1),
-            py::init(py::make<V>(), 2)});  SNK_KEEP(result_5); SNK_DROP(c); SNK_CHECK_GC(59);
-    py::print(comp, result_5->n);  SNK_DROP(result_5, comp); SNK_CHECK_GC(59);
+            py::init(py::make<V>(), 2)});  SNK_KEEP(result_5); SNK_DROP(c); SNK_CHECK_GC(69);
+    py::print(comp, result_5->n);  SNK_DROP(result_5, comp); SNK_CHECK_GC(69);
     fn<bool(Bad*, Bad*)> d = generic_value_order::less<Bad*>;  SNK_KEEP(d);
     SNK_TRY {
-        // L62: print(d(Bad(), Bad()))
-        bool result_6 = d(py::make<Bad>(), py::make<Bad>());  SNK_CHECK_GC(62);
+        // L72: print(d(Bad(), Bad()))
+        bool result_6 = d(py::make<Bad>(), py::make<Bad>());  SNK_CHECK_GC(72);
         py::print(result_6);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
-        // L64: print("caught", e)
+        // L74: print("caught", e)
         py::print_with(" ", " ", "caught");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(64);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(64);
-    } SNK_END_TRY
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(74);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(74);
+    } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
+    fn<bool(list<P*>, P*)> h = generic_value_order::holds<P*>;  SNK_KEEP(h);
+    // L76: print(h([P(1)], P(1)), h([P(1)], P(2)))
+    bool result_7 = h(list<P*>{py::init_rooted(py::make<P>(), 1)},
+            py::init_rooted(py::make<P>(), 1));  SNK_CHECK_GC(76);
+    bool result_8 = h(list<P*>{py::init_rooted(py::make<P>(), 1)},
+            py::init_rooted(py::make<P>(), 2));  SNK_DROP(h); SNK_CHECK_GC(76);
+    py::print(result_7, result_8);  SNK_GC();
 }
 
 // generic_value_order.py's top, which the initialisation runs.
@@ -131,7 +150,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generic_value_order::main();  SNK_CHECK_GC(67);
+    generic_value_order::main();  SNK_CHECK_GC(79);
 }
 
 // The module's initialisation (generic_value_order.py's top): it runs once, at the first import of
@@ -149,12 +168,12 @@ void snk_h_init()
     }
 }
 
-// L67: main()
+// L79: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    generic_value_order::snk_h_init();  SNK_CHECK(67);
+    generic_value_order::snk_h_init();  SNK_CHECK(79);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -171,5 +190,12 @@ void Bad::trace_fields(py::Tracer&) const {}
 const py::GcType Bad::gc_type{sizeof(Bad), nullptr, nullptr, false, 0, &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"Bad", nullptr, &Bad::gc_type, "__main__",
         py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>};
+
+void P::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+SNK_CLASS_TABLES(P, "P", "__main__");
 
 }  // namespace snk::generic_value_order
