@@ -557,7 +557,7 @@ class Writer:
 
 
 class FieldRanges:
-    """The fields proven to fit a word, with their ranges."""
+    """The fields proven to hold small ints alone, with their ranges."""
 
     def __init__(self, effects: Effects) -> None:
         self.p: Program = effects.program
@@ -696,7 +696,7 @@ class FieldRanges:
         self.candidates(bodies)
         if len(self.first) == 0:
             return
-        ints = {1 << k: True for k in (8, 16, 31, 32, 48, 62, 63)}
+        ints = {1 << k: True for k in (8, 16, 31, 32, 48, 62)}
         for b in bodies:
             stores: list[Key] = []
             reads: list[Key] = []
@@ -715,8 +715,8 @@ class FieldRanges:
             for k, p in known.items():
                 settled = self.grown(turn, p.settled, found[k].settled)
                 held = q.hull(settled, self.grown(turn, p.held, found[k].held))
-                # (one past a word is an int as any other, and what is read of it has no range)
-                if held.within(q.word_lo, q.word_hi):
+                # (one past the small ints is an int as any other, and what is read of it has no range)
+                if q.small(held):
                     next[k] = Kept(settled, held)
             if next == known:
                 break

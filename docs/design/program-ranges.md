@@ -14,8 +14,8 @@ point ends, and what the ports, the formal gate, the VM and dynamic code see of 
 
 ## Fields, as built
 
-A field of plain `int` whose every value is proven to fit 64 bits is a `std::int64_t` member of the C++ class, read and stored as a
-machine integer: a program without hints that only counts within bounds computes as one with fixed widths, and prints the same.
+A field of plain `int` whose every value is proven to be a small int (-2**62 to 2**62 - 1) is a `std::int64_t` member of the C++ class, read and stored as a
+machine integer (a value past 62 bits would be made a big int at each read that wants an `int`, where the field as it was is read without an allocation): a program without hints that only counts within bounds computes as one with fixed widths, and prints the same.
 `compiler/ocaml/src/semantic/field_ranges.ml`; the port is `compiler/python/semantic/field_ranges.py`.
 
 ```python
@@ -48,7 +48,7 @@ The class's table for dynamic code reads such a field and has no way to store in
 holding a wrong value. A value that reaches a member from an int of any size is converted with a test as well (`Int::value`).
 
 **The end.** Each round takes every body's stores with the ranges of the round before. From the third on a bound that grows goes to the next of the constants of those
-bodies, each less and plus 1, and 2**8 ... 2**63, and their negatives; a field past 64 bits is out, and what is read of it has no range. Then one round down.
+bodies, each less and plus 1, and 2**8 ... 2**62, and their negatives; a field past the small ints is out, and what is read of it has no range. Then one round down.
 What is used has been checked against every store once more, so neither the widening nor the order is trusted.
 
 **Threads.** Another thread sees each value, and two sums can both run before a clamp: in a program that starts threads each store settles at

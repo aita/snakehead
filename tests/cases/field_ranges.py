@@ -1,23 +1,27 @@
-# int fields whose every value the compiler proves to fit 64 bits are machine integers (Semantic.Field_ranges); any other
-# is an int of any size. Each class here has a value at the edge, or a way past it that the proof must see.
+# int fields whose every value the compiler proves to be a small int, of 62 bits, are machine integers (Semantic.Field_ranges);
+# any other is an int of any size. Each class here has a value at an edge, or a way past it that the proof must see.
 import copy
 from collections.abc import Callable, Iterator
 
 
 class Edges:
-    """The largest and the smallest 64-bit ints fit; one more does not."""
+    """The largest and the smallest small ints fit; one more does not, and is read without a new int."""
 
     def __init__(self) -> None:
-        self.top = 2**63 - 1
+        self.top = 9223372036854775807
         self.low = -(2**63)
-        self.past = 2**63 - 1
+        self.past = 9223372036854775807
         self.below = -(2**63)
         self.small = 2**62 - 1
+        self.least = -(2**62)
+        self.next = 2**62 - 1
+        self.last = -(2**62)
 
     def step(self) -> None:
         self.past = 2**63
         self.below = -(2**63) - 1
-        self.small = 2**62
+        self.next += 1
+        self.last -= 1
 
     def flip(self) -> int:
         return -self.low + self.top
@@ -58,7 +62,7 @@ class Counter:
     """A counter has no bound, wherever it starts."""
 
     def __init__(self) -> None:
-        self.n = 2**63 - 3
+        self.n = 9223372036854775805
 
     def count(self) -> int:
         self.n += 1
@@ -282,7 +286,8 @@ def main() -> None:
     e = Edges()
     print(e.top, e.low, e.past, e.below, e.small, e.flip(), e.top + 1, e.low - 1, -e.low, abs(e.low), e.top * e.top)
     e.step()
-    print(e.past, e.below, e.small, e.past - 1 == e.top, e.top // -1, e.low // -1, e.low % -1, ~e.top, e.top.bit_length())
+    print(e.small, e.least, e.next, e.last, e.small + 1 == e.next, e.least - 1 == e.last, -e.least, e.small * e.least, abs(e.least))
+    print(e.past, e.below, e.past - 1 == e.top, e.top // -1, e.low // -1, e.low % -1, ~e.top, e.top.bit_length())
     swapped(e)
     print(e.top, e.low, [e.top, e.low], {e.top: e.low}, f"{e.top:,} {e.low:x}", str(e.top), hash(e.low), e.low == 2**63 - 1, float(e.top))
     t = Turned()

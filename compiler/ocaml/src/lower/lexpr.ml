@@ -196,7 +196,7 @@ type ik =
 
 let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> KNone
 
-(* ... of a field read: a std::int64_t where every value stored in it is proven to fit (Semantic.Field_ranges) *)
+(* ... of a field read: a std::int64_t where every value stored in it is proven to be a small int (Semantic.Field_ranges) *)
 let field_k (e : expr) (c : cls) (f : field) = if Semantic.Field_ranges.is_machine c f then KRaw else int_k e
 
 (* An int as a std::int64_t: a snakehead::Int's value (which must fit: proven by I2's ranges) *)

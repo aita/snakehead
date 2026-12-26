@@ -7,8 +7,11 @@ class Edges: heap
   field past: int
   field below: int
   field small: int
+  field least: int
+  field next: int
+  field last: int
   def __init__() -> None: noalloc
-  def step() -> None: noalloc
+  def step() -> None: may allocate
   def flip() -> int: may allocate
 class Turned: heap
   field v: int
@@ -77,4 +80,4 @@ def local(balls: list[Ball]) -> int: may raise KeyboardInterrupt, RecursionError
 def main() -> None: may raise RecursionError, OverflowError, KeyboardInterrupt, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Stopped; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, OverflowError, KeyboardInterrupt, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Stopped; may allocate
-cpp-interface 40417962c9748dcd841e3f2f6163f776
+cpp-interface c94ccfadc377fdfb71da00ec7f3981b1

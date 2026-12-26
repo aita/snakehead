@@ -13,43 +13,43 @@ replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, 
 $init: noraise; noalloc
 [field_ranges.py]
 Edges.__init__: noraise; noalloc
-Edges.step: noraise; noalloc
-Edges.flip: noraise; may allocate: line 23 makes an int that has no range (`self.low` is a field of plain int), which may be a big int, which allocates
+Edges.step: noraise; may allocate: line 23 makes an int that has no range (`self.next` is a field of plain int), which may be a big int, which allocates
+Edges.flip: noraise; may allocate: line 27 makes an int that has no range (`self.low` is a field of plain int), which may be a big int, which allocates
 Turned.__init__: noraise; noalloc
-Turned.turn: noraise; may allocate: line 34 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
+Turned.turn: noraise; may allocate: line 38 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
 Ball.__init__: noraise; noalloc
-Ball.move: noraise; may allocate: line 45 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Ball.move: noraise; may allocate: line 49 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 Counter.__init__: noraise; noalloc
-Counter.count: noraise; may allocate: line 64 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
-Halfway.__init__: noraise; may allocate: line 81 allocates a list
-Halfway.raises: may raise Stopped; may allocate: line 84 makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates
-Halfway.divides: may raise ZeroDivisionError; may allocate: line 90 makes an int that has no range (`self.b` is a field of plain int), which may be a big int, which allocates
-Halfway.returns: noraise; may allocate: line 96 makes an int that has no range (`self.c` is a field of plain int), which may be a big int, which allocates
-Halfway.look: noraise; may allocate: line 103 appends to a list, which can allocate
-Halfway.shows: noraise; may allocate: line 108 makes an int that has no range (`self.d` is a field of plain int), which may be a big int, which allocates
-Halfway.loops: noraise; may allocate: line 114 makes an int that has no range (`self.e` is a field of plain int), which may be a big int, which allocates
+Counter.count: noraise; may allocate: line 68 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Halfway.__init__: noraise; may allocate: line 85 allocates a list
+Halfway.raises: may raise Stopped; may allocate: line 88 makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates
+Halfway.divides: may raise ZeroDivisionError; may allocate: line 94 makes an int that has no range (`self.b` is a field of plain int), which may be a big int, which allocates
+Halfway.returns: noraise; may allocate: line 100 makes an int that has no range (`self.c` is a field of plain int), which may be a big int, which allocates
+Halfway.look: noraise; may allocate: line 107 appends to a list, which can allocate
+Halfway.shows: noraise; may allocate: line 112 makes an int that has no range (`self.d` is a field of plain int), which may be a big int, which allocates
+Halfway.loops: noraise; may allocate: line 118 makes an int that has no range (`self.e` is a field of plain int), which may be a big int, which allocates
 Pair.__init__: noraise; noalloc
-Pair.both: noraise; may allocate: line 127 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
-Pair.twice: noraise; may allocate: line 135 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Pair.both: noraise; may allocate: line 131 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Pair.twice: noraise; may allocate: line 139 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 Base.__init__: noraise; noalloc
-Base.change: noraise; may allocate: line 148 makes an int that has no range (`self.kept` is a field of plain int), which may be a big int, which allocates
-Base.around: noraise; may allocate: line 151 makes an int that has no range (`self.own` is a field of plain int), which may be a big int, which allocates
-Below.change: noraise; may allocate: line 162 makes an int that has no range (`self.own` is a field of plain int), which may be a big int, which allocates
+Base.change: noraise; may allocate: line 152 makes an int that has no range (`self.kept` is a field of plain int), which may be a big int, which allocates
+Base.around: noraise; may allocate: line 155 makes an int that has no range (`self.own` is a field of plain int), which may be a big int, which allocates
+Below.change: noraise; may allocate: line 166 makes an int that has no range (`self.own` is a field of plain int), which may be a big int, which allocates
 Operations.__init__: noraise; noalloc
-Operations.run: may raise ZeroDivisionError; may allocate: line 173 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
-Operations.shift: may raise ValueError; may allocate: line 183 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
-Operations.big: may raise ZeroDivisionError; may allocate: line 187 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Operations.run: may raise ZeroDivisionError; may allocate: line 177 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
+Operations.shift: may raise ValueError; may allocate: line 187 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
+Operations.big: may raise ZeroDivisionError; may allocate: line 191 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
 Constant.__init__: noraise; noalloc
-Constant.run: noraise; may allocate: line 200 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
-Constant.half: noraise; may allocate: line 216 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
+Constant.run: noraise; may allocate: line 204 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
+Constant.half: noraise; may allocate: line 220 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
 Late.__init__: noraise; noalloc
-Late.bump: may raise AttributeError; may allocate: line 230 makes an int that has no range (`self.late` is a field of plain int), which may be a big int, which allocates
-steps: noraise; may allocate: line 235 is a generator, whose call allocates its frame
-adder: noraise; may allocate: line 242 makes a function value, which allocates
-attempt: noraise; may allocate: line 252 calls Halfway.raises, which makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates (line 84)
+Late.bump: may raise AttributeError; may allocate: line 234 makes an int that has no range (`self.late` is a field of plain int), which may be a big int, which allocates
+steps: noraise; may allocate: line 239 is a generator, whose call allocates its frame
+adder: noraise; may allocate: line 246 makes a function value, which allocates
+attempt: noraise; may allocate: line 256 calls Halfway.raises, which makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates (line 88)
 swapped: noraise; noalloc
-local: noraise; may allocate: line 269 makes an int that has no range (`ball.x` is a field of plain int), which may be a big int, which allocates
-main: may raise OverflowError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 283 calls Edges.flip, which makes an int that has no range (`self.low` is a field of plain int), which may be a big int, which allocates (line 23)
+local: noraise; may allocate: line 273 makes an int that has no range (`ball.x` is a field of plain int), which may be a big int, which allocates
+main: may raise OverflowError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 287 calls Edges.flip, which makes an int that has no range (`self.low` is a field of plain int), which may be a big int, which allocates (line 27)
 $init: noraise; noalloc
-$start: may raise OverflowError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 341 calls main, which makes an int that has no range (`e.top` is a field of plain int), which may be a big int, which allocates (line 283)
-add (line 242): noraise; may allocate: line 243 makes an int that has no range (`b.n` is a field of plain int), which may be a big int, which allocates
+$start: may raise OverflowError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 346 calls main, which makes an int that has no range (`e.top` is a field of plain int), which may be a big int, which allocates (line 287)
+add (line 246): noraise; may allocate: line 247 makes an int that has no range (`b.n` is a field of plain int), which may be a big int, which allocates

@@ -86,7 +86,7 @@ file field_ranges_threads.impl.cpp field_ranges_threads.py
 30 8 self.lock = Lock()
 31 9 self.clamped = 0
 32 10 self.masked = 1
-33 11 self.fixed = 2**63 - 1
+33 11 self.fixed = 2**62 - 1
 f 27 34 7 __init__
 37 13 def run(self, n: int) -> None:
 47 14 for _ in range(n):
@@ -112,5 +112,5 @@ f 38 94 13 run
 142 26 for t in ts:
 151 27 t.join()
 157 28 print(s.clamped, s.masked, s.fixed, s.fixed + 1)
-f 98 162 1 <module>
-166 3 from threading import Lock, Thread
+f 98 161 1 <module>
+165 3 from threading import Lock, Thread

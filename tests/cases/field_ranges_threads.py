@@ -8,7 +8,7 @@ class Shared:
         self.lock = Lock()
         self.clamped = 0
         self.masked = 1
-        self.fixed = 2**63 - 1
+        self.fixed = 2**62 - 1
 
     def run(self, n: int) -> None:
         for _ in range(n):

@@ -30,7 +30,7 @@ SNK_SMALL void Shared::init_()
     py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));
     py::store(this, this->clamped, 0);
     py::store(this->masked, 1);
-    py::store(this->fixed, std::int64_t{9223372036854775807});
+    py::store(this->fixed, std::int64_t{4611686018427387903});
 }
 
 // L13: def run(self, n: int) -> None:
@@ -157,8 +157,7 @@ void snk_h_top()
     py::print(py::load(py::load_global(field_ranges_threads::s)->clamped),
             py::load(py::load_global(field_ranges_threads::s)->masked),
             py::load(py::load_global(field_ranges_threads::s)->fixed),
-            py::add64(py::load(py::load_global(field_ranges_threads::s)->fixed), 1));
-            SNK_CHECK_GC(28);
+            py::load(py::load_global(field_ranges_threads::s)->fixed) + 1);  SNK_CHECK_GC(28);
 }
 
 // The module's initialisation (field_ranges_threads.py's top): it runs once, at the first import of

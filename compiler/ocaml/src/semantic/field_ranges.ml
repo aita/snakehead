@@ -1,6 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
 (* The ranges of the int fields of classes, over the whole program (docs/design/program-ranges.md): a field whose
-   every value is proven to fit 64 bits is a std::int64_t in the C++. Read by the lowering alone.
+   every value is proven to be a small int (62 bits) is a std::int64_t in the C++. Not one that needs all 64: read as an
+   int it would be a big one, made anew at each read, where the field as it was is read without an allocation. Read by the
+   lowering alone.
 
    A field has two ranges. [held]: every value that is ever stored in it. [settled]: what it has wherever other code
    can look. In `self.x += self.v; if self.x > 500: self.x = 500` the first is past 500 for a moment and the second is
@@ -288,11 +290,11 @@ let written ~follow (known : place Keys.t) ((params : param list), (body : stmt 
 
 (* Whether every value of [a] is one of [b] *)
 let inside (a : R.range) (b : R.range) = R.bcmp b.lo a.lo <= 0 && R.bcmp a.hi b.hi <= 0
-let fits (r : R.range) = R.within R.i64_lo R.i64_hi r
+let fits = R.in_small
 
 (* A bound that has grown twice goes to the next of these: the constants of the bodies, each less and plus 1, and powers of 2 *)
 let steps bodies =
-  let found = ref (List.map B.pow2 [ 8; 16; 31; 32; 48; 62; 63 ]) in
+  let found = ref (List.map B.pow2 [ 8; 16; 31; 32; 48; 62 ]) in
   let expr (x : expr) = match x.e with Int n -> found := B.of_int64 n :: !found | _ -> () in
   List.iter (fun (_, b) -> List.iter (iter_stmt (fun s -> List.iter (iter_expr expr) (stmt_exprs s))) b) bodies;
   List.sort_uniq B.compare (List.concat_map (fun n -> let m = B.neg n in [ n; B.pred n; B.succ n; m; B.pred m; B.succ m ]) !found)
@@ -335,7 +337,7 @@ let solve ~follow (first : place Keys.t) all : place Keys.t =
         let one a b = if inside b a then a else if turn < 2 then R.hull a b else widen (Lazy.force steps) a b in
         let settled = one p.settled q.settled in
         { settled; held = R.hull settled (one p.held q.held) }) known in
-    (* (one past 64 bits is an int as any other, and what is read of it has no range) *)
+    (* (one past the small ints is an int as any other, and what is read of it has no range) *)
     let next = Keys.filter (fun _ p -> fits p.held) next in
     if Keys.equal ( = ) next known then known else grow (turn + 1) next in
   let known = grow 0 first in
