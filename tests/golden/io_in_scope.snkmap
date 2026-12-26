@@ -2653,10 +2653,10 @@ l 2441 2449
 file io_in_scope.cppm io_in_scope.py
 25 25 class Holder:
 38 31 class Outer:
-101 93 class Job:
-114 101 class Steps:
-131 83 def workdir() -> Iterator[str]:
-177 108 return lambda: d.name
+105 93 class Job:
+118 101 class Steps:
+135 83 def workdir() -> Iterator[str]:
+181 108 return lambda: d.name
 file io_in_scope.impl.cpp io_in_scope.py
 31 26 def __init__(self, path: str) -> None:
 43 27 self.file = open(path, "w")

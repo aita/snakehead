@@ -3098,9 +3098,51 @@ bool key_equal(T* a, T* b)
     return py_eq(a, b);
 }
 
+// The values of a Protocol are compared as the objects they were made from: two values of one object are not one
+// (each store as a Protocol makes a wrapper).
+namespace detail {
+template <class T>
+concept protocol_value = requires(const T* p, Object* o) { p->snk_equal_(o, false); };
+template <class T>
+concept object_has_eq = requires(T* x) { x->eq_(x); } || requires(T* x) { x->eq_(box(x)); } || host_has_eq<T>;
+}  // namespace detail
+// What the __eq__ of obj's class says of obj and the object y, 1 or 0 (obj the right operand where `right`); -1 where
+// it has none, or one that does not take y.
+template <class T>
+int object_equal(T* obj, Object* y, bool right)
+{
+    if constexpr (detail::protocol_value<T>) {
+        return obj->snk_equal_(y, right);
+    } else if constexpr (detail::object_has_eq<T>) {
+        if (y == nullptr || is<T>(y)) {
+            T* const other = static_cast<T*>(y);
+            return right ? py_eq(other, obj) : py_eq(obj, other);
+        }
+        if constexpr (!requires { obj->eq_(obj); } && requires { obj->eq_(box(obj)); }) {   // (it takes any object)
+            Asking asking;
+            const bool same = obj->eq_(box_object(descriptor_of(y), static_cast<std::conditional_t<true, Object, T>*>(y)));
+            return asking.no() ? -1 : same;
+        }
+    }
+    return -1;
+}
+template <class T>
+bool protocol_values_eq(T* a, T* b)
+{
+    Object *const x = proto_object(a), *const y = proto_object(b);
+    if (x == y)
+        return true;
+    if (x != nullptr)
+        if (const int said = a->snk_equal_(y, false); said >= 0)
+            return said != 0;
+    return y != nullptr && b->snk_equal_(x, true) > 0;
+}
+
 template <class T>
 bool py_eq(T* a, T* b)
 {
+    if constexpr (detail::protocol_value<T>)
+        return protocol_values_eq(a, b);
     if (a == b)
         return true;
     if (a == nullptr || b == nullptr) {

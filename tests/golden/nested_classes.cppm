@@ -364,6 +364,8 @@ struct snk_u_ShapeZpNamed : snakehead::Object {
     virtual snakehead::str label() = 0;
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Shape.Named, stored as a Shape.Named (type erasure): its functions call the object's
@@ -378,6 +380,8 @@ struct snk_u_ShapeZpNamed_of final : snk_u_ShapeZpNamed {
     snakehead::str label() override;
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -7,19 +7,19 @@ file nested_classes.cppm nested_classes.py
 316 11 class Tree:
 334 71 class Unit:
 345 70 class Point:
-414 84 class Row(TypedDict):
-430 87 class Box[T]:
-443 88 def __init__(self, item: T) -> None:
-445 89 self.item = item
-466 54 class Shape:
-486 107 class Center(Shape.Point):
-497 106 class Circle(Shape):
-509 118 class Db:
-535 116 class Conf:
-559 43 def values(self) -> Iterator[int]:
-582 127 def label(x: Shape.Named) -> str:
-590 128 return x.label()
-f 583 596 127 label
+418 84 class Row(TypedDict):
+434 87 class Box[T]:
+447 88 def __init__(self, item: T) -> None:
+449 89 self.item = item
+470 54 class Shape:
+490 107 class Center(Shape.Point):
+501 106 class Circle(Shape):
+513 118 class Db:
+539 116 class Conf:
+563 43 def values(self) -> Iterator[int]:
+586 127 def label(x: Shape.Named) -> str:
+594 128 return x.label()
+f 587 600 127 label
 file nested_classes.impl.cpp nested_classes.py
 0 169 main()
 g 31

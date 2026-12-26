@@ -20,6 +20,8 @@ struct Closable : snakehead::Object {
     virtual void close() = 0;
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Closable, stored as a Closable (type erasure): its functions call the object's
@@ -34,6 +36,8 @@ struct Closable_of final : Closable {
     void close() override;
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -77,6 +81,8 @@ struct Reader : snakehead::Object {
     virtual snakehead::str read(snakehead::Int n) = 0;
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Reader, stored as a Reader (type erasure): its functions call the object's
@@ -91,6 +97,8 @@ struct Reader_of final : Reader {
     snakehead::str read(snakehead::Int n) override;
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -131,6 +139,8 @@ struct Seekable : snakehead::Object {
     virtual snakehead::Int tell() = 0;
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Seekable, stored as a Seekable (type erasure): its functions call the object's
@@ -147,6 +157,8 @@ struct Seekable_of final : Seekable {
     snakehead::Int tell() override;
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -199,6 +211,8 @@ struct ReadSeeker : snakehead::Object {
     virtual snakehead::Int tell() = 0;
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to ReadSeeker, stored as a ReadSeeker (type erasure): its functions call the object's
@@ -217,6 +231,8 @@ struct ReadSeeker_of final : ReadSeeker {
     snakehead::Int tell() override;
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -282,6 +298,8 @@ struct File : snakehead::Object {
     virtual void flush() = 0;
 
     virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(snakehead::Object* other,
+                           bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to File, stored as a File (type erasure): its functions call the object's
@@ -304,6 +322,8 @@ struct File_of final : File {
     void flush() override;
 
     snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
+    int snk_equal_(snakehead::Object* other,
+                   bool right) const override { return snakehead::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

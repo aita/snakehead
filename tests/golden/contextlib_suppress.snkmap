@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file contextlib.cppm ../../stdlib/contextlib.py
-113 207 class closing[T: _SupportsClose]:
-132 230 def __init__(self, thing: T) -> None:
-134 231 self.thing = thing
-138 233 def __enter__(self) -> T:
-140 234 return self.thing
-144 236 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-147 238 self.thing.close()
-177 241 class nullcontext[T]:
-196 254 def __init__(self, enter_result: T) -> None:
-198 255 self.enter_result = enter_result
-202 257 def __enter__(self) -> T:
-204 258 return self.enter_result
-208 260 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-232 265 class _NullContext:
-254 276 class suppress:
+117 207 class closing[T: _SupportsClose]:
+136 230 def __init__(self, thing: T) -> None:
+138 231 self.thing = thing
+142 233 def __enter__(self) -> T:
+144 234 return self.thing
+148 236 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+151 238 self.thing.close()
+181 241 class nullcontext[T]:
+200 254 def __init__(self, enter_result: T) -> None:
+202 255 self.enter_result = enter_result
+206 257 def __enter__(self) -> T:
+208 258 return self.enter_result
+212 260 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+236 265 class _NullContext:
+258 276 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
 45 268 def __enter__(self) -> None:
 48 271 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,

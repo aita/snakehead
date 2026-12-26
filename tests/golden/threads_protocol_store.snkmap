@@ -88,8 +88,8 @@ file gc.impl.cpp ../../stdlib/gc.py
 49 49 _collect()
 file threads_protocol_store.cppm threads_protocol_store.py
 0 52 main()
-67 13 class Bag:
-80 19 class Rope:
+71 13 class Bag:
+84 19 class Rope:
 file threads_protocol_store.impl.cpp threads_protocol_store.py
 0 52 main()
 31 14 def __init__(self, n: int) -> None:
