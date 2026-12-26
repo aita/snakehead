@@ -485,7 +485,7 @@ SNK_SMALL Int snk_u_Zutolower(Int mode, Int c)
     if (mode == UNICODE_CASE) {
         return py::re::lower(c);
     }
-    return 65 <= c && c <= 90 ? Int(c.value() + 32) : c;
+    return 65 <= c && c <= 90 ? py::small(c.value() + 32) : c;
 }
 
 // L47: def _iscased(mode: int, c: int) -> bool:

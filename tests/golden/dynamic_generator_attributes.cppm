@@ -9,6 +9,7 @@
 //         read.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -47,7 +48,7 @@ struct plain final : Generator<Any, Any, Any> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Int n;
+    std::int64_t n = 0;
 
     plain();
 

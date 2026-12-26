@@ -417,6 +417,9 @@ it is the same code either way.
 machine code, 0.9% more of the VM's image, 6% more time of the compiler before C++. Of the 326 dynamic programs of the tests two change.
 `tests/typed_loops_random_test.py` compares random loops with CPython.
 
+**For ints within a bound**: the copy's ints are machine integers where the range pass can prove them, by a second test at its head
+([hir-opt.md](hir-opt.md), "bounds").
+
 **What it does not reach**: a loop whose values come out of lists, attributes or calls (`fannkuch`, `nbody`, `chaos` of pyperformance): nothing that comes
 in at the head says what those are, so they stay `Any`s. That needs a test where the value is read.
 
@@ -598,7 +601,9 @@ The tests' programs with every hint taken out (428 compile in dynamic mode): of 
 and 2,614 were before a name's blame stopped at its operation (0.4). A canvas that draws columns, boxes and blends into a
 bytearray (`tests/cases/dynamic_canvas.py`): 1 of 55, and 42 of 60 before.
 
-Checking the engine takes 3.1 s (open: at most three times a check with every name an `Any`, which took 0.4 s).
+Checking the engine takes 3.1 s (open: at most three times a check with every name an `Any`, which took 0.4 s). Most of it is loading the
+program again: each round of the search for its `Any`s (section 2) checks every module from its tree, 22 times for a 10,000-line game,
+at 0.45 s each. A round that checks only the functions that a new `Any` can reach is left to do.
 
 ## 10. What the classes' tables hold in the program (open)
 

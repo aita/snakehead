@@ -267,7 +267,16 @@ let past_small (e : expr) =
     | Some v when Int64.compare v 0x3FFFFFFFFFFFFFFFL > 0 || Int64.compare v (-0x4000000000000000L) < 0 -> Some v
     | _ -> None
 
-let to64 c k = match unconst (c, k) with c, KInt -> C.Call (C.Dot (c, "value"), []) | c, _ -> c
+(* k where n is 2**k *)
+let bits_of n = List.find_opt (fun k -> Int64.shift_left 1L k = n) (List.init 62 Fun.id)
+
+let rec to64 c k = match unconst (c, k) with
+  | C.Call (C.Id "snakehead::small", [ c ]), KInt -> c
+  (* (one of two, of which one is a machine integer: each by itself) *)
+  | C.Cond (t, (C.Call (C.Id "snakehead::small", _) as a), b), KInt | C.Cond (t, a, (C.Call (C.Id "snakehead::small", _) as b)), KInt ->
+    C.Cond (t, to64 a KInt, to64 b KInt)
+  | c, KInt -> C.Call (C.Dot (c, "value"), [])
+  | c, _ -> c
 
 (* The int expression [x], lowered to [c] of kind [k], where a snakehead::Int is wanted: a machine
    integer proven to be in the small range is made one without the test for it (snakehead::small);
@@ -439,7 +448,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
 
 (* An int compared with a float: as a snakehead::Int, which the runtime compares with a
    double exactly (C++ would convert a std::int64_t to double, inexactly past 2^53);
-   a small literal converts exactly and stays as it is. *)
+   a small literal converts exactly and stays as it is, and so does an int proven to be within 2**53. *)
 (* a < b in a chain: of two Anys (dynamic code), their dynamic comparison, as the VM's *)
 let chain_cmp op (a : expr) (b : expr) ca cb =
   if a.ty = TAny && b.ty = TAny then
@@ -447,9 +456,11 @@ let chain_cmp op (a : expr) (b : expr) ca cb =
     if given = TBool then c else C.Call (C.Id "snakehead::dyn::as_bool", [ c ])
   else C.Bin (cmp_text op, ca, cb)
 
-let exact_cmp (x : expr) k (other : expr) (c : C.expr) =
+let exact_cmp (place : Analysis.placement) (x : expr) k (other : expr) (c : C.expr) =
   let c, k = unconst (c, k) in
-  if x.ty = TInt && other.ty = TFloat && k <> KInt then
+  if x.ty = TInt && other.ty = TFloat && Semantic.Types.const_value x = None && Semantic.Ranges.in_double (Semantic.Ranges.of_expr (Lazy.force place.ranges) x)
+  then C.Call (C.Id "static_cast<double>", [ to64 c k ])
+  else if x.ty = TInt && other.ty = TFloat && k <> KInt then
     match x.e with
     | Int n when Int64.abs n <= 9007199254740992L -> c
     | _ -> C.Call (C.Id "snakehead::Int", [ c ])
@@ -1893,7 +1904,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
       | Some (c, u), _ -> (c, u)
       | _, Some (c, u) -> (u, c)
       | _ -> (ca, cb) in
-    (pre, C.Bin (cmp_text op, exact_cmp a ka b ca, exact_cmp b kb a cb), KNone)
+    (pre, C.Bin (cmp_text op, exact_cmp fx.place a ka b ca, exact_cmp fx.place b kb a cb), KNone)
   | Chain (xs, ops)
     when List.exists Semantic.Cpp_shape.needs_pre (List.tl xs)
          || (match List.tl xs with
@@ -1922,11 +1933,16 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
             (C.Id t, pre @ [ C.s (C.Decl (temp_ty x kx, t, C.Eq cx)) ])
           end else (cx, pre) in
         let prev_c' = match (prev_h.e, x.e) with Str _, Str _ -> as_str_object prev_h prev_c | _ -> prev_c in
-        let cmp = chain_cmp op prev_h x (exact_cmp prev_h prev_k x prev_c') (exact_cmp x kx prev_h cx) in
+        let cmp = chain_cmp op prev_h x (exact_cmp fx.place prev_h prev_k x prev_c') (exact_cmp fx.place x kx prev_h cx) in
         let tail = steps x kx cx rest' ops' in
         pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id r, cmp))) ] @ (if tail = [] then [] else [ C.s (C.If (C.Id r, tail, [])) ])
     in
     (h_pre @ [ C.s (C.Decl ("bool", r, C.Eq (C.Id "false"))) ] @ steps h hk hc (List.tl xs) ops, C.Id r, KNone)
+  | Chain ([ { e = Int lo; _ }; ({ e = Local _; _ } as x); { e = Int hi; _ } ], [ LtE; LtE ])
+    when Syntax.Ast.in_loop_copy e.loc && lo = Int64.neg hi && bits_of hi <> None ->
+    (* the tests of a loop's copy for ints within a bound (Opt.Bounds) *)
+    let pre, c, _ = lexpr_k fx sx x in
+    (pre, C.Call (C.Id (Printf.sprintf "snakehead::within<%d>" (Option.get (bits_of hi))), [ c ]), KNone)
   | Chain (xs, ops) ->
     (* a < b < c: b is evaluated once, c only if a < b *)
     let h = List.hd xs in
@@ -1955,7 +1971,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
         (* two str literals would be compared as pointers: one as a snakehead::str, as in Compare *)
         let prev_c' = match (prev_h.e, x.e) with Str _, Str _ -> as_str_object prev_h prev_c | _ -> prev_c in
         go x kx cx rest' ops' (acc_pre @ pre)
-          (chain_cmp op prev_h x (exact_cmp prev_h prev_k x prev_c') (exact_cmp x kx prev_h cx) :: conds)
+          (chain_cmp op prev_h x (exact_cmp fx.place prev_h prev_k x prev_c') (exact_cmp fx.place x kx prev_h cx) :: conds)
     in
     let pre, conds = go h first_k first (List.tl xs) ops first_pre [] in
     (pre, List.fold_left (fun acc c -> C.Bin ("&&", acc, c)) (List.hd conds) (List.tl conds), KNone)
@@ -1993,8 +2009,8 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let pc, cc = lexpr fx sx c in
     let pa, ca, ka = lexpr_k fx sx ~text a and pb, cb, kb = lexpr_k fx sx ~text b in
     (* an int conditional is a snakehead::Int: literal or std::int64_t branches are converted *)
-    let as_int k c = if e.ty = TInt && k <> KInt then C.Call (C.Id "snakehead::Int", [ c ]) else c in
-    let ca = as_int ka ca and cb = as_int kb cb in
+    let as_int (x : expr) k c = if e.ty = TInt then let c, k = int_value fx.place x (c, k) in as_int_k c k else c in
+    let ca = as_int a ka ca and cb = as_int b kb cb in
     (* a str conditional of two literals would be a const char*: compared by address, no methods *)
     let ca, cb = match (a.e, b.e) with
       | Str _, Str _ when e.ty = TStr && not text -> (as_str_object a ca, as_str_object b cb)

@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -261,27 +262,25 @@ void run(Any b)
                     (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (bytes) tmp_31, (Any) tmp_32,
                     (bytearray) tmp_33, (Rec*) r, (Any) tmp_34, (Optional<bytes>) tmp_35,
                     (bytes) print_arg1, (bytearray) print_arg2, (Optional<bytes>) print_arg3,
-                    (str) print_text0, (Int) item_1, (Int) print_arg0, (bytes) tmp_36,
-                    (bytes) join_typed_1, (Any) tmp_37, (Optional<bytes>) tmp_38, (str) opt_1,
-                    (str) opt_2, (Any) tmp_39, (std::variant<bytes, Int, str>) tmp_40,
-                    (str) either_1, (str) either_2, (str) either_3, (bytes) tmp_41, (str) pair_1,
-                    (bytes) tmp_42, (Int) rest_1, (bytes) make_1, (list<bytes>) parts_1,
-                    (bytes) make_2), ((Free*) f, (Any) snk_u, (Any) item_2, (Any) c, (Any) d,
-                    (Any) snk_u_1, (Any) tmp_43, (Any) tmp_44, (Any) held135, (Any) held135_2,
-                    (Any) tmp_45, (Any) chained136_4, (Any) y, (Any) z, (Any) unpacked143_4,
-                    (std::tuple<Any, Any, Any>) items143_4, (Any) p, (Any) q, (Any) s,
-                    (bytearray) ba, (py::shadow::ErasedWide) held_2, (Int) v, (Any) it,
-                    (Any) held152, (Any) held152_2, (str) tmp_47, (str) tmp_48, (str) tmp_49,
-                    (str) held153, (Any) held153_2, (str) tmp_50, (str) held153_3, (str) held153_4,
-                    (Any) snk_u_2, (Any) tmp_51, (Any) tmp_52, (Any) held154, (Any) held154_2,
-                    (Any) snk_u_3, (Any) tmp_53, (Any) tmp_54, (list<Any>) comp, (Any) i,
-                    (Iterator<Any>*) tmp_55, (Iterator<Any>*) generator_1, (Any) held155,
+                    (str) print_text0, (Int) item_1, (bytes) tmp_36, (bytes) join_typed_1,
+                    (Any) tmp_37, (Optional<bytes>) tmp_38, (str) opt_1, (str) opt_2, (Any) tmp_39,
+                    (std::variant<bytes, Int, str>) tmp_40, (str) either_1, (str) either_2,
+                    (str) either_3, (bytes) tmp_41, (str) pair_1, (bytes) tmp_42, (Int) rest_1,
+                    (bytes) make_1, (list<bytes>) parts_1, (bytes) make_2, (Free*) f),
+                    ((Any) snk_u, (Any) item_2, (Any) c, (Any) d, (Any) snk_u_1, (Any) tmp_43,
+                    (Any) tmp_44, (Any) held135, (Any) held135_2, (Any) tmp_45, (Any) chained136_4,
+                    (Any) y, (Any) z, (Any) unpacked143_4, (std::tuple<Any, Any, Any>) items143_4,
+                    (Any) p, (Any) q, (Any) s, (bytearray) ba, (py::shadow::ErasedWide) held_2,
+                    (Int) v, (Any) it, (Any) held152, (Any) held152_2, (str) tmp_47, (str) tmp_48,
+                    (str) tmp_49, (str) held153, (Any) held153_2, (str) tmp_50, (str) held153_3,
+                    (str) held153_4, (Any) snk_u_2, (Any) tmp_51, (Any) tmp_52, (Any) held154,
+                    (Any) held154_2, (Any) snk_u_3, (Any) tmp_53, (Any) tmp_54, (list<Any>) comp,
+                    (Any) i, (Iterator<Any>*) tmp_55, (Iterator<Any>*) generator_1, (Any) held155,
                     (Any) tmp_57, (Any) held155_2, (Any) tmp_58, (Any) held155_3, (Any) held155_4,
                     (Any) boolop, (Any) tmp_61, (Any) held156, (Any) held156_2, (Any) held156_3,
                     (list<Any>) comp_2, (Any) tmp_62, (Any) tmp_63, (Any) tmp_64, (Any) tmp_65,
-                    (py::shadow::ErasedWide) held_3, (Any) m, (Any) held156_4),
-                    ((Any) held157_3, (Any) tmp_68, (Any) held158_4, (Any) held158_5,
-                    (Any) held158_6));
+                    (py::shadow::ErasedWide) held_3, (Any) m, (Any) held156_4, (Any) held157_3),
+                    ((Any) tmp_68, (Any) held158_4, (Any) held158_5, (Any) held158_6));
     // L102: tr(seti, bytearray(b), 0, 65)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_bytes::seti>,
@@ -533,7 +532,7 @@ void run(Any b)
     // L125: print(r.tag[0], r)
     Int item_1{};
     SNK_REQUIRE(r->tag.item(0, item_1), 125);  SNK_KEEP(item_1);
-    Int print_arg0 = item_1;  SNK_KEEP(print_arg0);
+    std::int64_t print_arg0 = item_1.value();
     py::print(print_arg0, py::text_of(r));  SNK_CHECK_GC(125);
 
     // L127: print(join_typed([b, b"x"]), opt(b), opt(None), either(b), either("abc"), either(4),

@@ -378,7 +378,7 @@ let copy fn ~sure ~nested (loop : A.stmt) : A.stmt option =
   if operations < least_operations || not (List.exists fn.any typed) then None
   else begin
     let at (l : A.loc) = A.copied A.loop_copies l in
-    let own n = Names.hidden (Printf.sprintf "%s_%d_%d" n loop.sloc.line loop.sloc.col) in
+    let own n = Names.hidden (Printf.sprintf "v_%s_%d_%d" n loop.sloc.line loop.sloc.col) in
     (* bytes that are only read keep their name *)
     let renamed n = match env n with Some Bytes | None -> false | Some _ -> true in
     let rec ex (e : A.expr) : A.expr =

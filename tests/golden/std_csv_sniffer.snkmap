@@ -5503,109 +5503,109 @@ l 1132 1133
 1421 563 most = v
 1428 565 return (delim, lines[0].count(delim) == lines[0].count(delim + " "))
 1434 567 def has_header(self, sample: str) -> bool:
-1447 577 rdr = reader(StringIO(sample), self.sniff(sample))
-1461 579 header = next(rdr)  # assume first row is header
-1463 581 columns = len(header)
-1464 582 kinds: dict[int, int | None] = {}  # -1 a number, else the length
-1465 583 for i in range(columns):
-1466 584 kinds[i] = None
-1469 586 checked = 0
-1472 587 for row in rdr:
-1476 589 if checked > 20:
-1477 590 break
-1479 591 checked += 1
-1481 593 if len(row) != columns:
-1482 594 continue  # skip rows that have irregular number of columns
-1485 596 for col in list(kinds.keys()):
-1491 597 kind = -1 if _is_number(row[col]) else len(row[col])
-1496 598 before = kinds[col]
-1499 599 if before is None:  # add new column type
-1500 600 kinds[col] = kind
-1501 601 elif before != kind:
-1502 604 del kinds[col]
-1510 608 votes = 0
-1511 609 for col, column in kinds.items():
-1518 610 if column is None:
-1519 611 votes += 1
-1520 612 elif column >= 0:  # it's a length
-1522 613 votes += 1 if len(header[col]) != column else -1
-1527 615 votes += -1 if _is_number(header[col]) else 1
-1535 609 for col, column in kinds.items():
-1537 617 return votes > 0
-1547 161 def _whole_line(line: str, d: Dialect) -> list[str] | None:
-1551 164 n = len(line)
-1552 165 if n > 0 and line[n - 1] == "\n":
-1553 166 n -= 1
-1554 167 if n > 0 and line[n - 1] == "\r":
-1555 168 n -= 1
-1557 169 elif n > 0 and line[n - 1] == "\r":
-1558 170 n -= 1
-1564 171 body = line[:n]
-1568 172 if not body or d.skipinitialspace or "\n" in body or "\r" in body or n > field_size_limit():
-1593 173 return None
-1596 174 escape = d.escapechar
-1606 175 if escape is not None and escape in body:
-1607 176 return None
-1611 177 quote = d.quotechar
-1621 178 delimiter = d.delimiter
-1632 179 if quote is None or d.quoting == QUOTE_NONE or quote not in body:
-1649 180 return body.split(delimiter)
-1652 181 fields: list[str] = []
-1653 182 at = 0
-1654 183 pair = quote + quote
-1656 184 double = d.doublequote
-1666 185 while True:
-1668 186 if at < n and body[at] == quote:
-1669 188 start = at + 1
-1670 189 end = body.find(quote, start)
-1671 190 doubled = False
-1672 191 while double and 0 <= end < n - 1 and body[end + 1] == quote:
-1674 192 doubled = True
-1675 193 end = body.find(quote, end + 2)
-1677 194 if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
-1678 195 return None
-1680 196 text = body[start:end]
-1681 197 fields.append(text.replace(pair, quote) if doubled else text)
-1682 198 at = end + 1
-1684 200 end = body.find(delimiter, at)
-1685 201 if end < 0:
-1686 202 end = n
-1688 203 fields.append(body[at:end])
-1689 204 at = end
-1691 205 if at >= n:
-1692 206 return fields
-1694 207 at += 1  # the delimiter
-1709 249 def reader(csvfile: Iterable[str], dialect: "str | Dialect" = "excel", *, delimiter: str | None = None,
-1718 254 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
-1722 256 how = made.quoting
-1732 257 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
-1736 259 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
-1742 260 return Reader(csvfile, made)
-1750 315 def _is_str(value: object) -> bool:
-1752 316 return isinstance(value, str)
-1756 620 def _is_number(text: str) -> bool:
-1760 622 try:
-1762 623 float(text)
-l 1761 1763
-1764 625 return False
-l 1764 1766
-1767 622 try:
-1769 626 return True
-1774 629 def _most(counts: dict[str, int]) -> str:
-1776 631 found = ""
-1777 632 largest = 0
-1779 633 for key, n in counts.items():
-1780 634 if n > largest:
-1782 635 found, largest = key, n
-1787 636 return found
-1795 20 import re
-1801 22 from io import StringIO
-1803 25 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
-1804 28 from ._writer import Writer, writer
-1807 40 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
-1815 41 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
-1821 42 _AFTER_ESCAPED_CRNL = 8
-1826 20 import re
+1446 577 rdr = reader(StringIO(sample), self.sniff(sample))
+1460 579 header = next(rdr)  # assume first row is header
+1462 581 columns = len(header)
+1463 582 kinds: dict[int, int | None] = {}  # -1 a number, else the length
+1464 583 for i in range(columns):
+1465 584 kinds[i] = None
+1468 586 checked = 0
+1471 587 for row in rdr:
+1475 589 if checked > 20:
+1476 590 break
+1478 591 checked += 1
+1480 593 if len(row) != columns:
+1481 594 continue  # skip rows that have irregular number of columns
+1484 596 for col in list(kinds.keys()):
+1490 597 kind = -1 if _is_number(row[col]) else len(row[col])
+1495 598 before = kinds[col]
+1498 599 if before is None:  # add new column type
+1499 600 kinds[col] = kind
+1500 601 elif before != kind:
+1501 604 del kinds[col]
+1509 608 votes = 0
+1510 609 for col, column in kinds.items():
+1517 610 if column is None:
+1518 611 votes += 1
+1519 612 elif column >= 0:  # it's a length
+1521 613 votes += 1 if len(header[col]) != column else -1
+1526 615 votes += -1 if _is_number(header[col]) else 1
+1534 609 for col, column in kinds.items():
+1536 617 return votes > 0
+1546 161 def _whole_line(line: str, d: Dialect) -> list[str] | None:
+1550 164 n = len(line)
+1551 165 if n > 0 and line[n - 1] == "\n":
+1552 166 n -= 1
+1553 167 if n > 0 and line[n - 1] == "\r":
+1554 168 n -= 1
+1556 169 elif n > 0 and line[n - 1] == "\r":
+1557 170 n -= 1
+1563 171 body = line[:n]
+1567 172 if not body or d.skipinitialspace or "\n" in body or "\r" in body or n > field_size_limit():
+1592 173 return None
+1595 174 escape = d.escapechar
+1605 175 if escape is not None and escape in body:
+1606 176 return None
+1610 177 quote = d.quotechar
+1620 178 delimiter = d.delimiter
+1631 179 if quote is None or d.quoting == QUOTE_NONE or quote not in body:
+1648 180 return body.split(delimiter)
+1651 181 fields: list[str] = []
+1652 182 at = 0
+1653 183 pair = quote + quote
+1655 184 double = d.doublequote
+1665 185 while True:
+1667 186 if at < n and body[at] == quote:
+1668 188 start = at + 1
+1669 189 end = body.find(quote, start)
+1670 190 doubled = False
+1671 191 while double and 0 <= end < n - 1 and body[end + 1] == quote:
+1673 192 doubled = True
+1674 193 end = body.find(quote, end + 2)
+1676 194 if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
+1677 195 return None
+1679 196 text = body[start:end]
+1680 197 fields.append(text.replace(pair, quote) if doubled else text)
+1681 198 at = end + 1
+1683 200 end = body.find(delimiter, at)
+1684 201 if end < 0:
+1685 202 end = n
+1687 203 fields.append(body[at:end])
+1688 204 at = end
+1690 205 if at >= n:
+1691 206 return fields
+1693 207 at += 1  # the delimiter
+1708 249 def reader(csvfile: Iterable[str], dialect: "str | Dialect" = "excel", *, delimiter: str | None = None,
+1717 254 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
+1721 256 how = made.quoting
+1731 257 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
+1735 259 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
+1741 260 return Reader(csvfile, made)
+1749 315 def _is_str(value: object) -> bool:
+1751 316 return isinstance(value, str)
+1755 620 def _is_number(text: str) -> bool:
+1759 622 try:
+1761 623 float(text)
+l 1760 1762
+1763 625 return False
+l 1763 1765
+1766 622 try:
+1768 626 return True
+1773 629 def _most(counts: dict[str, int]) -> str:
+1775 631 found = ""
+1776 632 largest = 0
+1778 633 for key, n in counts.items():
+1779 634 if n > largest:
+1781 635 found, largest = key, n
+1786 636 return found
+1794 20 import re
+1800 22 from io import StringIO
+1802 25 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
+1803 28 from ._writer import Writer, writer
+1806 40 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
+1814 41 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
+1820 42 _AFTER_ESCAPED_CRNL = 8
+1825 20 import re
 file std_csv_sniffer.cppm std_csv_sniffer.py
 55 6 class Pipes(csv.Dialect):
 76 14 class Semi(csv.excel):

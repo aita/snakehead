@@ -1436,11 +1436,10 @@ bool Sniffer::has_header(str sample)
     SNK_LIB_FRAME(bool);
     SNK_ROOTS_IN(py::ctx(), this, sample, (::snk::io::StringIO*) stringio_1,
             (Iterator<str>*) _iter_1, (csv::_core::Dialect*) sniff_1, (Reader*) rdr,
-            (list<str>) header, (dict<Int, Optional<Int>>) kinds, (Int) checked, (list<str>) row,
-            (Int) col, (csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1,
-            (py::shadow::ErasedWide) held, (Int) col_item_1, (Optional<Int>) before,
-            (py::shadow::ErasedWide) held_2, (std::pair<Int, Optional<Int>>) item609_12,
-            (Optional<Int>) column, (str) item_3);
+            (list<str>) header, (dict<Int, Optional<Int>>) kinds, (list<str>) row, (Int) col,
+            (csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1, (py::shadow::ErasedWide) held,
+            (Int) col_item_1, (Optional<Int>) before, (py::shadow::ErasedWide) held_2,
+            (std::pair<Int, Optional<Int>>) item609_12, (Optional<Int>) column, (str) item_3);
 
     // L577: rdr = reader(StringIO(sample), self.sniff(sample))
 
@@ -1466,7 +1465,7 @@ bool Sniffer::has_header(str sample)
         kinds.set(i, Optional<Int>{py::nothing});
     }
 
-    Int checked = 0;  SNK_KEEP(checked);
+    std::int64_t checked = 0;
     list<str> row = py::unset<list<str>>();  SNK_KEEP(row);
     Int col;  SNK_KEEP(col);
     csv::Reader_Zusnk_iterate* Reader_snk_iterate_1 =
@@ -1476,7 +1475,7 @@ bool Sniffer::has_header(str sample)
         if (checked > 20) {
             break;
         }
-        checked = py::own::add<1>(checked, Int(1));  SNK_KEEP(checked);
+        checked += 1;
 
         if (py::len(row) != py::small(columns)) {
             continue;

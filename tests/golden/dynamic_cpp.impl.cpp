@@ -125,19 +125,19 @@ void main()
                     (Int) held43_2, (Any) held43_3, (Any) held43_4, (Any) held43_5, (str) tmp_1,
                     (str) tmp_2, (str) tmp_3, (str) held43_6, (Any) held44, (str) tmp_4,
                     (str) held44_2, (Any) held44_3, (Any) held44_4, (list<str>) held44_5,
-                    (Any) held45, (Any) tmp_5, (Any) held45_2, (Any) held45_3, (Int) n, (str) tmp_9,
+                    (Any) held45, (Any) tmp_5, (Any) held45_2, (Any) held45_3, (str) tmp_9,
                     (Int) tmp_10, (Int) tmp_12, (Any) v, (Any) held51_6, (Any) held51_7,
                     (Any) held51_8, (list<Int>) xs, (Int) snk_u, (Int) snk_u_1, (Int) total_1,
                     (Int) tmp_14, (Int) snk_u_2, (Int) snk_u_3, (list<Int>) held58,
                     (list<Int>) held58_2, (list<Int>) held58_3, (Any) held58_4, (Any) held58_5,
                     (Any) held58_6, (Any) tmp_15, (py::shadow::ErasedWide) held, (str) ch,
-                    (Any) held74, (Int) held74_2, (Any) held74_3, (Any) held74_5),
-                    ((Any) held74_6, (Any) k, (Iterator<Any>*) tmp_19, (Iterator<Any>*) generator_1,
-                    (Any) tmp_20, (Any) held77, (Any) held77_2, (Any) held80, (Any) tmp_22,
-                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) held80_5, (Any) held80_6,
-                    (list<Int>) vals, (list<Int>) held82, (Any) held82_2, (Any) held82_3,
-                    (Int) held82_4, (Any) held82_5, (Int) held82_6, (Int) held82_7, (Any) held82_8,
-                    (Any) held83, (py::shadow::ErasedWide) held_2, (Any) elt, (list<str>) held83_5,
+                    (Any) held74, (Int) held74_2, (Any) held74_3, (Any) held74_5, (Any) held74_6),
+                    ((Any) k, (Iterator<Any>*) tmp_19, (Iterator<Any>*) generator_1, (Any) tmp_20,
+                    (Any) held77, (Any) held77_2, (Any) held80, (Any) tmp_22, (Any) tmp_23,
+                    (Any) tmp_24, (Any) tmp_25, (Any) held80_5, (Any) held80_6, (list<Int>) vals,
+                    (list<Int>) held82, (Any) held82_2, (Any) held82_3, (Int) held82_4,
+                    (Any) held82_5, (Int) held82_6, (Int) held82_7, (Any) held82_8, (Any) held83,
+                    (py::shadow::ErasedWide) held_2, (Any) elt, (list<str>) held83_5,
                     (Any) held83_6, (Any) tmp_27, (Any) tmp_28, (str) held84, (Int) tmp_29,
                     (Any) held84_2, (Any) tmp_30, (Any) held84_3, (Any) held84_4, (Any) tmp_31,
                     (Any) held84_5, (Any) tmp_33, (Any) tmp_35, (Any) tmp_37, (Any) tmp_38,
@@ -206,9 +206,9 @@ void main()
     Any held45_3 = py::dyn::callmethod(site_zfill_1, s, {py::box(Int(5))});
             SNK_KEEP(held45_3); SNK_CHECK_GC(45);
     py::print_in_turn(held45, held45_2, held45_3);  SNK_CHECK_GC(45);
-    Int n = 0;  SNK_KEEP(n);
+    std::int64_t n = 0;
     while (n < 3) {  SNK_POLL(47);
-        n += 1;  SNK_KEEP(n); SNK_GC_BIG(n);
+        n += 1;
     }
     // L49: print(n, x > y, x == 7.0, not s, str(x) + "!", int("12") + 1, float(x), int(3.9),
     //         round(2.5) if False else 0)

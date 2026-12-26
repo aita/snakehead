@@ -212,6 +212,13 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
     if Semantic.Effects.changed_raises s <> [] || Semantic.Effects.stores_key s then r @ [ check_stmt fx sx ] else r
   | exception ex -> restore (); raise ex
 
+(* The test at the head of a loop's copy for ints within a bound (Opt.Bounds) *)
+and bounds_test (c : expr) =
+  match c.e with
+  | And xs -> List.for_all bounds_test xs
+  | Chain ([ { e = Int lo; _ }; { e = Local _; _ }; { e = Int hi; _ } ], [ LtE; LtE ]) -> Syntax.Ast.in_loop_copy c.loc && lo = Int64.neg hi
+  | _ -> false
+
 and lstmt_ fx sx (s : stmt) : C.stmt list =
   let src = Some s.id in
   let mark = with_src s.id in
@@ -239,6 +246,11 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     | _ -> [] in
   decls_before
   @ mark asks
+  @ (match s.s with
+     (* (Opt.Bounds: a loop written twice) *)
+     | If (c, _, other) when bounds_test c ->
+       [ C.s (C.Comment [ "ints within these bounds: the loop in 64 bits; " ^ (if other = [] then "what it leaves, or all, is the loop below" else "any other: the loop as written") ]) ]
+     | _ -> [])
   @
   match s.s with
   | BaseInit (bm, xs, order) ->

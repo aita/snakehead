@@ -1,0 +1,133 @@
+snakehead-sourcemap 1
+file loops_within_bounds.cppm loops_within_bounds.py
+file loops_within_bounds.impl.cpp loops_within_bounds.py
+30 9 def through(xs: list[int], n: int) -> tuple[int, int]:
+36 10 i = 0
+37 11 last = -1
+38 12 t = 0
+39 13 try:
+40 14 while i < n:
+42 15 last = xs[i] * 3 + 1
+45 16 t += last * i - (last & 7)
+47 17 i += 1
+l 40 49
+50 19 return i, last
+l 50 52
+53 13 try:
+55 20 return t, last
+f 31 56 9 through
+59 23 def after(n: int, k: int) -> tuple[int, int, int]:
+63 24 i = 0
+64 25 y = 0
+65 26 t = k
+66 27 while i < n:
+79 28 y = i * k + 1
+85 27 while i < n:
+86 29 t += y * 5 - (y >> 2) + i * i
+87 30 i += 1
+89 27 while i < n:
+94 28 y = i * k + 1
+95 29 t += y * 5 - (y >> 2) + i * i
+96 30 i += 1
+99 31 return y, t, i
+f 60 100 23 after
+103 34 def steps(n: int, k: int) -> int:
+107 35 i = n
+108 36 acc = 1
+109 37 while i > 0:
+122 38 acc = acc * k + i * 7 - (acc >> 3)
+123 39 if acc > 2**200:
+128 40 break
+131 41 i -= 1
+133 37 while i > 0:
+138 38 acc = acc * k + i * 7 - (acc >> 3)
+139 39 if acc > 2**200:
+144 40 break
+147 41 i -= 1
+150 37 while i > 0:
+151 43 acc = -acc
+153 44 return acc
+f 104 154 34 steps
+157 47 def glob(n: int, k: int) -> None:
+161 49 i = 0
+163 50 while i < n:
+168 51 total += i * k + (k >> 1) * 3
+171 52 i += 1
+173 50 while i < n:
+176 51 total += i * k + (k >> 1) * 3
+179 52 i += 1
+f 158 182 47 glob
+185 55 def ranged(n: int, k: int) -> int:
+189 56 t = 0
+190 57 y = 0
+192 58 for i in range(n):
+197 59 y = i * k + 3
+198 58 for i in range(n):
+199 60 t += y * 2 - (y & 31) + k * 5
+200 61 if t > 2**70:
+205 62 break
+208 58 for i in range(n):
+227 59 y = i * k + 3
+228 60 t += y * 2 - (y & 31) + k * 5
+230 61 if t > 2**70:
+235 62 break
+241 59 y = i * k + 3
+242 60 t += y * 2 - (y & 31) + k * 5
+244 61 if t > 2**70:
+249 62 break
+254 63 return t + y
+f 186 255 55 ranged
+259 66 def drain(xs: list[int], k: int) -> tuple[int, int]:
+263 68 t = 1
+264 69 y = 0
+269 70 while xs.pop() > 0:
+273 71 y = t * k + 7
+274 72 t += y * 3 - (y >> 2) + k * 5
+275 73 t -= (y & 63) * 9
+277 74 return t, len(xs)
+f 260 278 66 drain
+283 77 def made(n: int, d: float) -> tuple[int, int]:
+287 79 i = 0
+288 80 t = 0
+289 81 a = -1
+290 82 while i < n:
+302 83 a = int(i * d)
+308 82 while i < n:
+309 84 t += a * 3 - (a & 7) + i * a
+310 85 i += 1
+312 82 while i < n:
+318 83 a = int(i * d)
+321 84 t += a * 3 - (a & 7) + i * a
+323 85 i += 1
+326 86 return t, a
+f 284 327 77 made
+331 89 def pixels(
+335 100 while y < end:
+352 101 if y >= 0:
+354 102 buf[(y * w + x) % len(buf)] = ((tex[(v >> 16) & 63] * sh) >> 8) & 255
+361 103 v += dv
+362 104 y += 1
+364 100 while y < end:
+369 101 if y >= 0:
+371 102 buf[(y * w + x) % len(buf)] = ((tex[(v >> 16) & 63] * sh) >> 8) & 255
+381 103 v += dv
+382 104 y += 1
+385 105 return v
+f 332 386 89 pixels
+389 6 total = 0
+405 108 print(made(5, 1.5), made(5, 2.0**60), made(4, 1e300), made(0, 2.0))
+416 109 screen = bytearray(64)
+420 110 print(pixels(screen, bytes(range(64)), -2, 8, 3 << 16, 70000, 8, 1, 300), screen.hex())
+432 112 pixels(screen, bytes(range(64)), -2, 8, 2**62 - 9, 2**59, 8, 1, 2**61), screen.hex()
+441 111 print(
+442 112 pixels(screen, bytes(range(64)), -2, 8, 2**62 - 9, 2**59, 8, 1, 2**61), screen.hex()
+443 114 for a in (0, 1, 5, 40):
+448 115 for b in (0, 3, -9, 2**24, 2**24 + 1, 2**31, -(2**47) - 1, 2**61 + 5, 2**80):
+460 116 print(a, b, after(a, b), steps(a, b), ranged(a, b))
+476 117 glob(a, b)
+479 118 print(total)
+485 119 print(through([1, 2, 3], 3), through([1, 2, 2**65], 5), through([], 1))
+497 120 for k in (3, 2**31, 2**45, 2**61):
+504 121 print(drain([0, 0, 0, 0] + [5, 4, 3, 2, 1] * 3, k))
+f 390 510 1 <module>
+514 6 total = 0

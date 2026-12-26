@@ -342,7 +342,7 @@ Any Scanner::number(Int start, str missing)
     // L152: pos = pos + 1 if data[pos] == 48 else self.digits(pos)
     Int value_1;  SNK_KEEP(value_1);
     if (data[pos] == 48) {
-        value_1 = Int(pos.value() + 1);  SNK_KEEP(value_1);
+        value_1 = py::small(pos.value() + 1);  SNK_KEEP(value_1);
     } else {
         Int digits_1 = digits(pos);  SNK_CHECK(152);
         value_1 = digits_1;  SNK_KEEP(value_1);

@@ -6,7 +6,7 @@
 Each program has functions of one loop over names of several types, called with ints, floats, bools, None, large ints, bytes,
 bytearrays and lists. The loops store into what they read, call what makes a bytearray shorter, leave by each way out, share names with
 closures, stand in a `with` that swallows exceptions or in a loop with the same target, and what follows them reads or deletes by their names.
-SNAKEHEAD_TYPED_LOOPS=all has every loop written twice that can be. The register VM runs each; with --cpp the C++ path too.
+SNAKEHEAD_TYPED_LOOPS=all has every loop written twice that can be, and its copy for ints within a bound (opt/bounds.ml). The register VM runs each; with --cpp the C++ path too.
 """
 
 from __future__ import annotations
@@ -69,6 +69,10 @@ VALUES = [
     "300",
     "2**40",
     "2**63 - 1",
+    "2**24 + 1",
+    "2**30",
+    "-(2**47) - 1",
+    "2**58",
     "2.5",
     "0.0",
     "True",
@@ -248,7 +252,9 @@ class Function:
             ind += "    "
         by_while = r.random() < 0.5
         if by_while:
-            self.lines += [f"{ind}i = 0", f"{ind}while i < n:"]
+            # (a condition that changes what it reads is asked once a round, whichever copy asks it)
+            more = " and len(buf) > 2 and buf.pop() >= 0" if r.random() < 0.2 else ""
+            self.lines += [f"{ind}i = 0", f"{ind}while i < n{more}:"]
         else:
             add(
                 f"{ind}for i in range({r.choice(['n', '1, n', 'n - 1', 'n, 0, -1', '0, n, 2'])}):"

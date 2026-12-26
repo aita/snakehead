@@ -3056,7 +3056,7 @@ bytes BytesIO::read(Optional<Int> size)
 
     _check();  SNK_CHECK(1539);
     std::int64_t n = py::len(this->_bytes).value();  SNK_ROOTS_IN(py::ctx(), this, size, (Int) end);
-    Int end = size == none || *size < 0 ? Int(n) : py::min_of<Int>(n, this->_pos + *size);
+    Int end = size == none || *size < 0 ? py::small(n) : py::min_of<Int>(n, this->_pos + *size);
             SNK_KEEP(end); SNK_DROP(size);
     if (this->_pos >= end) {
         return py::bytes_literal<"">();
@@ -4615,7 +4615,7 @@ bytes BufferedReader::_long_line(Int limit)
     Int left = limit;  SNK_ROOTS_IN(py::ctx(), this, limit, parts, left, (Int) stop, (bytes) part);
     while (true) {
         std::int64_t end = this->_data.find(py::bytes_literal<"\012">(), this->_pos).value() + 1;
-        Int stop = end > 0 ? Int(end) : py::len(this->_data);  SNK_KEEP(stop);
+        Int stop = end > 0 ? py::small(end) : py::len(this->_data);  SNK_KEEP(stop);
         if (limit >= 0) {
             stop = py::min_of<Int>(stop, this->_pos + left);  SNK_KEEP(stop);
         }
@@ -5439,10 +5439,10 @@ Int TextIOWrapper::_line_end(Int start)
         if (cr == 0 || 0 < end && end < cr) {
             return py::small(end);
         }
-        return end == cr + 1 ? Int(cr + 1) : Int(cr);
+        return end == cr + 1 ? py::small(cr + 1) : py::small(cr);
     }
     Int i = this->_text.find(this->_end, start);
-    return i < 0 ? Int(0) : Int(i.value() + py::len(this->_end).value());
+    return i < 0 ? Int(0) : py::small(i.value() + py::len(this->_end).value());
 }
 
 // L2093: def readline(self, size: int = -1, /) -> str:
