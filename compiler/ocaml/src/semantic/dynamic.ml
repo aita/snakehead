@@ -1142,6 +1142,59 @@ let note_given (body : A.stmt list) =
     | _ -> stmt None None None s in
   List.iter (stmt None None None) body
 
+(* The body of a clause whose exception is [own]: [n] is given it first, and unbound as the clause ends *)
+let clause_name ~top n own at (body : A.stmt list) =
+  let set v = { A.sloc = at; s = A.Assign ([ A.mk (A.Name n) at ], A.mk (A.Name v) at) } in
+  set own :: (if top && !late_names then body else [ { A.sloc = at; s = A.Try (body, [], [], [ set unbound_name ]) } ])
+
+(* except E as e, where E is a value that only the run knows (a parameter, a variable, self.errors): such a clause and those after it
+   in one that tests the exception:
+
+       except KeyError: a        -->   except KeyError: a
+       except errors as e: b           except BaseException as x:
+       except OSError: c                   if isinstance(x, errors): e = x; b
+                                           elif isinstance(x, OSError): c
+                                           else: raise                                   *)
+let computed_handlers (body : A.stmt list) =
+  let rec scope ~top vars (body : A.stmt list) =
+    let vars = Hashtbl.fold (fun n () acc -> n :: acc) (Ast_walk.assigned_names body) vars in
+    let rec computed (e : A.expr) = match e.desc with
+      | A.Name n -> List.mem n vars
+      | A.Attribute (b, _) -> computed b
+      | A.Tuple xs -> List.exists computed xs
+      | A.Starred _ | A.Call _ | A.Subscript _ | A.BinOp _ -> true
+      | _ -> false in
+    let rec stmt (s : A.stmt) = match s.s with
+      | A.FunctionDef f ->
+        let a = f.fargs in
+        let params = List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+        { s with s = A.FunctionDef { f with body = scope ~top:false (params @ vars) f.body } }
+      | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map stmt c.cbody } }
+      | A.Try (b, hs, o, f) ->
+        let rec split before = function
+          | ({ A.htype = Some t; _ } as h) :: rest when computed t -> (List.rev before, h :: rest)
+          | h :: rest -> split (h :: before) rest
+          | [] -> (List.rev before, []) in
+        let known, asked = split [] (List.map (fun (h : A.handler) -> { h with hbody = List.map stmt h.hbody }) hs) in
+        let hs = match asked with
+          | [] -> known
+          | first :: _ ->
+            let own = Printf.sprintf "_snk_caught_%d_%d" first.hloc.line first.hloc.col in
+            let test = List.fold_right (fun (h : A.handler) (orelse : A.stmt list) ->
+                let at = match h.hbody with s :: _ -> { s.sloc with A.end_line = s.sloc.line; end_col = s.sloc.col } | [] -> h.hloc in
+                let body = match h.hname with Some n -> clause_name ~top n own at h.hbody | None -> h.hbody in
+                match h.htype with
+                | None -> body
+                | Some t ->
+                  let e desc = A.mk desc t.loc in
+                  [ { A.sloc = h.hloc; s = A.If (e (A.Call (e (A.Name "isinstance"), [ e (A.Name own); t ], [])), body, orelse) } ])
+                asked [ { A.sloc = first.hloc; s = A.Raise (None, None) } ] in
+            known @ [ { first with htype = Some (A.mk (A.Name "BaseException") first.hloc); hname = Some own; hbody = test } ] in
+        { s with s = A.Try (List.map stmt b, hs, List.map stmt o, List.map stmt f) }
+      | _ -> Ast_walk.map_blocks (List.map stmt) s in
+    List.map stmt body in
+  scope ~top:true [] body
+
 (* except X as e, where the function (or the module's top) binds e elsewhere too: the clause has a name of its own, which e is
    given first and which unbinds e as it ends:
 
@@ -1174,9 +1227,7 @@ let except_names (body : A.stmt list) =
           | Some n when Hashtbl.mem bound n && (top || Hashtbl.find bound n > h.hloc.line || Hashtbl.mem (Ast_walk.assigned_names h.hbody) n) ->
             let own = Printf.sprintf "_snk_except_%d_%d" h.hloc.line h.hloc.col in
             let at = match h.hbody with s :: _ -> { s.sloc with A.end_line = s.sloc.line; end_col = s.sloc.col } | [] -> h.hloc in
-            { h with hname = Some own; hbody = { A.sloc = at; s = A.Assign ([ A.mk (A.Name n) at ], A.mk (A.Name own) at) }
-                                                :: (if top && !late_names then blocks h.hbody
-                                                    else [ { A.sloc = at; s = A.Try (blocks h.hbody, [], [], [ { A.sloc = at; s = A.Assign ([ A.mk (A.Name n) at ], A.mk (A.Name unbound_name) at) } ]) } ]) }
+            { h with hname = Some own; hbody = clause_name ~top n own at (blocks h.hbody) }
           | _ -> { h with hbody = blocks h.hbody } in
         { s with s = A.Try (blocks b, List.map handler hs, blocks o, blocks f) }
       | _ -> Ast_walk.map_blocks (List.map stmt) s in
@@ -1863,7 +1914,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   note_stores ~std:(Stdmods.in_dir p) m.body;
   if not (Stdmods.in_dir p) then note_given m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else starred_lambdas (named_factories (builtin_bases (except_names (if Stdmods.in_dir p then body else special_getattrs body)))))))))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else starred_lambdas (named_factories (builtin_bases (except_names (if Stdmods.in_dir p then body else computed_handlers (special_getattrs body))))))))))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;
