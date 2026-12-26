@@ -444,22 +444,10 @@ void narrowed_in_values()
     Link* lst = py::init_rooted(py::make<Link>(), 1,
             py::init_rooted(py::make<Link>(), 2, py::init_rooted(py::make<Link>(), 3, nullptr)));
             SNK_KEEP(lst); SNK_GC();
-    // L132: a = lst.nxt is not None and lst.nxt.v == 2
-    bool and_1 = lst->nxt != none;
-    if (and_1) {
-        SNK_REQUIRE(py::not_none_attr_ok(lst->nxt, "v"), 132);
-        and_1 = py::not_none(lst->nxt)->v == 2;
-    }
-    bool a = and_1;
+    bool a = lst->nxt != none && py::not_none(lst->nxt)->v == 2;
     std::variant<Int, str> m = std::variant<Int, str>{std::in_place_index<1>, "x"};  SNK_KEEP(m);
     bool b = m.index() == 1 && (*std::get_if<1>(&m)).upper() == "X";  SNK_GC();
-    // L135: c = lst.nxt is None or lst.nxt.v > 5
-    bool or_1 = lst->nxt == none;
-    if (!or_1) {
-        SNK_REQUIRE(py::not_none_attr_ok(lst->nxt, "v"), 135);
-        or_1 = py::not_none(lst->nxt)->v > 5;
-    }
-    bool c = or_1;
+    bool c = lst->nxt == none || py::not_none(lst->nxt)->v > 5;
     list<Link*> ns{lst, lst->nxt, nullptr};  SNK_KEEP(ns); SNK_DROP(lst);
     // L137: print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) ==
     //         1)
@@ -561,15 +549,9 @@ void empty_into_unions()
     Optional<list<Int>> xs = Optional<list<Int>>{py::some, list<Int>()};  SNK_KEEP(xs); SNK_GC();
     std::variant<Int, list<str>> ys =
             std::variant<Int, list<str>>{std::in_place_index<1>, list<str>{"q"}};  SNK_KEEP(ys);
-    // L205: print(t.kids is not None and len(t.kids) == 0, t.tags, xs, ys)
-    bool and_1 = t->kids != none;
-    if (and_1) {
-        SNK_REQUIRE(py::holds_member<0>(t->kids, "field 'kids' of 'Tree'", "list", "list|NoneType"),
-                205);
-        and_1 = py::len(*t->kids) == 0;  SNK_GC();
-    }
-    py::print(and_1, hunted::union_text_(t->tags), hunted::union_text_(xs),
-            hunted::union_text_(ys));  SNK_DROP(t, xs, ys); SNK_CHECK_GC(205);
+    py::print(t->kids != none && py::len(*t->kids) == 0, hunted::union_text_(t->tags),
+            hunted::union_text_(xs), hunted::union_text_(ys));
+            SNK_DROP(t, xs, ys); SNK_CHECK_GC(205);
 }
 
 // L208: def unicode_decimals() -> None:

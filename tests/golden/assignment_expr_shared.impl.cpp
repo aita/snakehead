@@ -243,8 +243,6 @@ Int deep(Node* n)
 
     Int total = 0;
     if (n != none && n->next != none) {
-        // L65: total += n.next.v
-        SNK_REQUIRE(py::not_none_attr_ok(n->next, "v"), 65);
         total = py::own::add<1>(total, py::not_none(n->next)->v);
         // L66: while (n := n.next) is not None:
         //          total += n.v

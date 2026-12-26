@@ -362,45 +362,45 @@ file std_struct_dynamic_formats.cppm std_struct_dynamic_formats.py
 51 16 lambda f: list(struct.iter_unpack(f, b"12345678")), into, lambda f: struct.Struct(f).unpack(b"abcd")):
 file std_struct_dynamic_formats.impl.cpp std_struct_dynamic_formats.py
 27 7 def into(f):
-32 8 b = bytearray(9)
-34 9 struct.pack_into(f, b, 1, 7)
-42 10 return b
-f 28 43 7 into
-45 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
-f 46 61 15 <lambda>
-f 64 78 15 <lambda>
-f 81 97 15 <lambda>
-99 16 lambda f: list(struct.iter_unpack(f, b"12345678")), into, lambda f: struct.Struct(f).unpack(b"abcd")):
-l 123 127
-l 128 129
-f 100 132 16 <lambda>
-f 135 155 16 <lambda>
-158 13 def main():
-162 14 for f in (b"<i", "<i\0", "\0", "é", b"\xff", b"i\0", "=i2H", "y\0", b"", 3):
-186 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
-g 194
-195 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
-g 204
-205 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
-g 211
-212 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
-g 218
-219 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
-g 225
-226 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
-g 233
-234 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
-g 240
-241 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
-247 17 try:
-249 18 print(repr(f), repr(g(f)))
-l 248 255
-257 20 print(repr(f), type(e).__name__, e)
-l 256 262
-264 22 print(repr(f), "TypeError")
-l 263 267
-f 159 272 13 main
-275 4 import struct
-281 25 main()
-f 276 282 1 <module>
-286 4 import struct
+31 8 b = bytearray(9)
+33 9 struct.pack_into(f, b, 1, 7)
+37 10 return b
+f 28 38 7 into
+40 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
+f 41 52 15 <lambda>
+f 55 64 15 <lambda>
+f 67 79 15 <lambda>
+81 16 lambda f: list(struct.iter_unpack(f, b"12345678")), into, lambda f: struct.Struct(f).unpack(b"abcd")):
+l 101 105
+l 106 107
+f 82 110 16 <lambda>
+f 113 128 16 <lambda>
+131 13 def main():
+135 14 for f in (b"<i", "<i\0", "\0", "é", b"\xff", b"i\0", "=i2H", "y\0", b"", 3):
+159 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
+g 167
+168 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
+g 177
+178 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
+g 184
+185 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
+g 191
+192 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
+g 198
+199 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
+g 206
+207 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
+g 213
+214 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
+220 17 try:
+222 18 print(repr(f), repr(g(f)))
+l 221 228
+230 20 print(repr(f), type(e).__name__, e)
+l 229 235
+237 22 print(repr(f), "TypeError")
+l 236 240
+f 132 245 13 main
+248 4 import struct
+254 25 main()
+f 249 255 1 <module>
+259 4 import struct

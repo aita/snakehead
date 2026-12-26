@@ -2866,24 +2866,24 @@ l 709 719
 938 149 if not isinstance(option, str):
 939 150 return None
 946 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-955 152 self.item_separator, self.key_separator).encode(o)
-956 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-959 152 self.item_separator, self.key_separator).encode(o)
-960 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-964 154 def encode(self, o: Any) -> str:
-969 155 """Return a JSON string representation of a Python data structure.
-971 162 text = self._snk_plain(o)
-972 163 if text is None:
-974 164 text = ''.join(self._snk_chunks(o))
-981 165 return text
-986 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-992 181 def _snk_chunks(self, o):
-998 182 writer = _Writer(self)
-1004 183 writer.value(o, 0)
-1009 184 return writer.out
-1015 19 from json._encode import PlainEncoder, float_text
-1018 0 
-1023 19 from json._encode import PlainEncoder, float_text
+952 152 self.item_separator, self.key_separator).encode(o)
+953 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+956 152 self.item_separator, self.key_separator).encode(o)
+957 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+961 154 def encode(self, o: Any) -> str:
+966 155 """Return a JSON string representation of a Python data structure.
+968 162 text = self._snk_plain(o)
+969 163 if text is None:
+971 164 text = ''.join(self._snk_chunks(o))
+978 165 return text
+983 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+989 181 def _snk_chunks(self, o):
+995 182 writer = _Writer(self)
+1001 183 writer.value(o, 0)
+1006 184 return writer.out
+1012 19 from json._encode import PlainEncoder, float_text
+1015 0 
+1020 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,

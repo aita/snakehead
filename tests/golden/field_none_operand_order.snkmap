@@ -1,0 +1,90 @@
+snakehead-sourcemap 1
+file field_none_operand_order.cppm field_none_operand_order.py
+29 2 class Box:
+67 77 class Box2(Box):
+file field_none_operand_order.impl.cpp field_none_operand_order.py
+26 3 def __init__(self) -> None:
+30 4 self.items: list[int] | None = [1, 2, 3]
+32 5 self.name: str | None = "ab"
+33 6 self.next: Box | None = None
+34 7 self.n = 1
+f 27 35 3 __init__
+38 9 def swap(self) -> int:
+42 10 self.items = [10, 20, 30]
+44 11 self.name = "xyz"
+47 12 self.next = Box2()
+49 13 return 1
+f 39 50 9 swap
+53 15 def appended(self) -> str:
+57 16 if self.items is None:
+58 17 return "-"
+61 18 old = self.items
+63 19 self.items.append(self.swap())
+67 20 return f"{old} {self.items}"
+f 54 73 15 appended
+76 22 def read(self) -> int:
+80 23 if self.items is None:
+81 24 return -1
+85 25 return self.items[self.swap()]
+f 77 90 22 read
+93 27 def stored(self) -> str:
+97 28 if self.items is None:
+98 29 return "-"
+101 30 old = self.items
+103 31 self.items[self.swap()] = 5
+107 32 return f"{old} {self.items}"
+f 94 113 27 stored
+116 34 def added(self) -> int:
+120 35 if self.items is None:
+121 36 return -1
+126 37 return len(self.items) + self.items[0] * self.swap() + len([0] * self.swap())
+f 117 136 34 added
+139 39 def text(self) -> str:
+143 40 if self.name is None:
+144 41 return "-"
+148 42 return self.name + "!" * self.swap()
+f 140 152 39 text
+155 44 def compared(self) -> bool:
+160 45 return self.name is not None and self.name == "ab" * self.swap()
+f 156 168 44 compared
+171 47 def tuple_(self) -> tuple[str, int, str]:
+175 48 if self.name is None:
+176 49 return ("", 0, "")
+180 50 return (self.name, self.swap(), "z")
+f 172 183 47 tuple_
+186 52 def of_next(self) -> int:
+190 53 if self.next is None:
+191 54 return -1
+194 55 return self.next.n + self.swap()
+f 187 197 52 of_next
+200 57 def set_next(self) -> int:
+204 58 if self.next is None:
+205 59 return -1
+207 60 old = self.next
+209 61 self.next.n = self.swap() + 6
+212 62 return old.n
+f 201 213 57 set_next
+216 64 def given(self) -> str:
+220 65 if self.items is None or self.name is None:
+221 66 return "-"
+225 67 return both(self.items, self.name, self.swap())
+f 217 230 64 given
+233 69 def aug(self) -> str:
+237 70 if self.items is None:
+238 71 return "-"
+242 72 old = self.items
+244 73 self.items[0] += self.swap()
+250 74 return f"{old} {self.items}"
+f 234 256 69 aug
+259 81 def both(xs: list[int], name: str, n: int) -> str:
+264 82 return f"{xs} {name} {n}"
+f 260 266 81 both
+269 85 def box() -> Box:
+273 86 b = Box()
+275 87 b.next = Box()
+277 88 return b
+f 270 278 85 box
+281 91 print(box().appended(), box().read(), box().stored(), box().added(), box().text(), box().compared(), box().tuple_())
+309 92 print(box().of_next(), box().set_next(), box().given(), box().aug())
+f 282 318 1 <module>
+322 91 print(box().appended(), box().read(), box().stored(), box().added(), box().text(), box().compared(), box().tuple_())

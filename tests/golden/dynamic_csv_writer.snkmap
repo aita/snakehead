@@ -1480,25 +1480,25 @@ file re._engine.impl.cpp ../../stdlib/re/_engine.py
 2750 1659 return True
 2752 1660 st.reset()
 2753 1661 if program.run is not None:
-2755 1662 ptr = _after_run(st, program.run, ptr)
-2759 1663 continue
-2762 1664 ptr = _after(text, ptr) if program.istext else ptr + 1
-2767 1667 st.ptr = ptr
-2770 1668 if _match(st, node, True):
-2772 1669 return True
-2774 1670 st.must_advance = False
-2775 1671 if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
-2777 1672 st.start = end
-2778 1673 st.ptr = end
-2779 1674 return False
-2781 1675 while ptr < end:
-2782 1676 ptr = _after(text, ptr) if program.istext else ptr + 1
-2784 1677 st.reset()
-2785 1678 st.start = ptr
-2786 1679 st.ptr = ptr
-2789 1680 if _match(st, node, False):
-2791 1681 return True
-2794 1682 return False
+2754 1662 ptr = _after_run(st, program.run, ptr)
+2756 1663 continue
+2759 1664 ptr = _after(text, ptr) if program.istext else ptr + 1
+2764 1667 st.ptr = ptr
+2767 1668 if _match(st, node, True):
+2769 1669 return True
+2771 1670 st.must_advance = False
+2772 1671 if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
+2774 1672 st.start = end
+2775 1673 st.ptr = end
+2776 1674 return False
+2778 1675 while ptr < end:
+2779 1676 ptr = _after(text, ptr) if program.istext else ptr + 1
+2781 1677 st.reset()
+2782 1678 st.start = ptr
+2783 1679 st.ptr = ptr
+2786 1680 if _match(st, node, False):
+2788 1681 return True
+2791 1682 return False
 file re.cppm ../../stdlib/re/__init__.py
 192 204 class _Template[AnyStr: (str, bytes)]:
 206 207 def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:

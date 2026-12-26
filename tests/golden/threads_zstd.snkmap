@@ -2370,12 +2370,12 @@ l 175 178
 355 195 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
 360 196 if text:
 363 197 return as_text(binary, encoding, errors, newline)
-373 198 return binary
-384 14 import io
-388 18 from _zstd import (
-389 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-390 0 
-395 14 import io
+374 198 return binary
+381 14 import io
+385 18 from _zstd import (
+386 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+387 0 
+392 14 import io
 file threads_zstd.cppm threads_zstd.py
 file threads_zstd.impl.cpp threads_zstd.py
 30 12 def work(i: int, dictionary: zstd.ZstdDict, shared: zstd.ZstdCompressor, frames: list[bytes]) -> None:

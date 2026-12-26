@@ -305,8 +305,6 @@ list<Int> f2(Int k)
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(59);
             Node* cur = py::init_rooted(py::make<Node>(), i_big_1, prev);  SNK_CHECK(60);
             if (cur->next != none) {
-                // L62: out.append(cur.next.n)
-                SNK_REQUIRE(py::not_none_attr_ok(cur->next, "n"), 62);
                 out_.append(py::not_none(cur->next)->n);
             }
             prev = cur;  SNK_KEEP(prev);
@@ -318,8 +316,6 @@ list<Int> f2(Int k)
             for (; i < i_end_1; i++) {  SNK_GC();
                 Node* cur = py::init_rooted(py::make<Node>(), i, prev);  SNK_CHECK(60);
                 if (cur->next != none) {
-                    // L62: out.append(cur.next.n)
-                    SNK_REQUIRE(py::not_none_attr_ok(cur->next, "n"), 62);
                     out_.append(py::not_none(cur->next)->n);
                 }
                 prev = cur;  SNK_KEEP(prev);
@@ -647,8 +643,6 @@ Int f7(Int k)
             Int keep_1 = kp->keep(n);
             t = py::own::add<1>(t, keep_1);  SNK_KEEP(t);
             if (kp->last != none) {
-                // L130: t += kp.last.n
-                SNK_REQUIRE(py::not_none_attr_ok(kp->last, "n"), 130);
                 t = py::own::add<1>(t, py::not_none(kp->last)->n);  SNK_KEEP(t);
             }
         }
@@ -662,8 +656,6 @@ Int f7(Int k)
                 Int keep_2 = kp->keep(n);
                 t = py::own::add<1>(t, keep_2);  SNK_KEEP(t);
                 if (kp->last != none) {
-                    // L130: t += kp.last.n
-                    SNK_REQUIRE(py::not_none_attr_ok(kp->last, "n"), 130);
                     t = py::own::add<1>(t, py::not_none(kp->last)->n);  SNK_KEEP(t);
                 }
             }
@@ -921,13 +913,7 @@ Int f13(Int k)
             SNK_KEEP(node_2); SNK_DROP(node_1); SNK_CHECK_GC(216);
     Node* e = py::init_rooted(node_obj_1.make(), 1, node_2);
             SNK_KEEP(e); SNK_DROP(node_2); SNK_CHECK_GC(216);
-    // L217: assert e.next is not None and e.next.next is not None
-    bool and_1 = e->next != none;
-    if (and_1) {
-        SNK_REQUIRE(py::not_none_attr_ok(e->next, "next"), 217);
-        and_1 = py::not_none(e->next)->next != none;
-    }
-    if (!and_1) {
+    if (!(e->next != none && py::not_none(e->next)->next != none)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(217);
     }
     // L218: return c.n * 100 + e.next.next.n

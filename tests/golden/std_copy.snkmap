@@ -204,30 +204,30 @@ g 86
 97 48 b = Node("b", ["y"])
 98 49 a.next = b
 99 50 b.next = a
-108 51 s = copy.copy(a)
-110 52 s.tags.append("shared")
-111 53 s.name = "s"
-114 54 print(a.name, a.tags, s.name, s.tags, s.next.name if s.next is not None else None, s.color, s.at)
-128 55 d = copy.deepcopy(a)
-131 56 d.tags.append("own")
-132 57 if d.next is not None:
-134 58 d.next.name = "b2"
-138 59 if d.next.next is not None:
-141 60 d.next.next.name = "the copy itself"
-148 61 print(a.tags, d.tags, b.name, d.name, d.color, d.at)
-150 62 leaf = copy.deepcopy(Leaf("leaf"))
-154 63 print(leaf.name, leaf.weight, leaf.tags, type(leaf).__name__)
-157 64 print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
-167 65 f = Frozen(1, ["x"])
-169 66 g = copy.deepcopy(f)
-172 67 g.names.append("y")
-174 68 print(f, g, f == copy.copy(f))
-177 69 numbers = [3, 1, 2]
-179 70 more = copy.copy(numbers)
-187 71 more.sort()
-189 72 print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
-f 93 196 46 main
-199 4 import copy
-f 200 204 1 <module>
-222 46 def main() -> None:
-227 76 main()
+107 51 s = copy.copy(a)
+109 52 s.tags.append("shared")
+110 53 s.name = "s"
+111 54 print(a.name, a.tags, s.name, s.tags, s.next.name if s.next is not None else None, s.color, s.at)
+116 55 d = copy.deepcopy(a)
+119 56 d.tags.append("own")
+120 57 if d.next is not None:
+121 58 d.next.name = "b2"
+122 59 if d.next.next is not None:
+124 60 d.next.next.name = "the copy itself"
+130 61 print(a.tags, d.tags, b.name, d.name, d.color, d.at)
+132 62 leaf = copy.deepcopy(Leaf("leaf"))
+136 63 print(leaf.name, leaf.weight, leaf.tags, type(leaf).__name__)
+139 64 print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
+149 65 f = Frozen(1, ["x"])
+151 66 g = copy.deepcopy(f)
+154 67 g.names.append("y")
+156 68 print(f, g, f == copy.copy(f))
+159 69 numbers = [3, 1, 2]
+161 70 more = copy.copy(numbers)
+168 71 more.sort()
+170 72 print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
+f 93 177 46 main
+180 4 import copy
+f 181 185 1 <module>
+203 46 def main() -> None:
+208 76 main()

@@ -124,41 +124,34 @@ Any native(Any c, Any v)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(c, v, result, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (bytes) pack_1,
-                    (Int) tmp_3, (Any) tmp_4, (std::variant<bytes, str>) tmp_5, (str) tmp_6,
-                    (std::tuple<str, str, str>) tmp_7);
+            SNK_ROOTS(c, v, result, (std::variant<bytes, str>) tmp_1, (Int) tmp_2,
+                    (std::variant<bytes, str>) tmp_3, (str) tmp_4,
+                    (std::tuple<str, str, str>) tmp_5);
     SNK_TRY {
         // L41: return len(struct.pack(c, v)) // struct.calcsize(c)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-                {c, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-                py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-        std::variant<bytes, str> tmp_2 =
-                py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
-        bytes pack_1 = ::snk::struct_::pack(tmp_2, tuple_of<Any>{v});
-                SNK_KEEP(pack_1); SNK_CHECK(41);
-        Int tmp_3 = py::len(pack_1);  SNK_KEEP(tmp_3);
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
-                {c, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-                py::box(&py::StrObject::descriptor)});
-                SNK_KEEP(tmp_4); SNK_DROP(pack_1, tmp_1, tmp_2); SNK_CHECK_GC(41);
-        std::variant<bytes, str> tmp_5 =
-                py::dyn::to_union<std::variant<bytes, str>>(tmp_4, "bytes | str");
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(41);
-        Int calcsize_1 = ::snk::struct_::calcsize(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(41);
+        std::variant<bytes, str> tmp_1 =
+                py::dyn::to_union<std::variant<bytes, str>>(c, "bytes | str");
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+        bytes pack_1 = ::snk::struct_::pack(tmp_1, tuple_of<Any>{v});
+                SNK_DROP(tmp_1); SNK_CHECK(41);
+        Int tmp_2 = py::len(pack_1);  SNK_KEEP(tmp_2);
+        std::variant<bytes, str> tmp_3 =
+                py::dyn::to_union<std::variant<bytes, str>>(c, "bytes | str");
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
+        Int calcsize_1 = ::snk::struct_::calcsize(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(41);
         Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(tmp_3, calcsize_1, floordiv_1), 41);
+        SNK_REQUIRE(py::floordiv(tmp_2, calcsize_1, floordiv_1), 41);
         result = py::box(floordiv_1);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_EXCEPT(::snk::struct_::error, e) {
         returning = false;
         // L43: raise struct.error(str(e).partition(" requires ")[0]) from None
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(43);
-        std::tuple<str, str, str> tmp_7 = tmp_6.partition(" requires ");
-                SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(43);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(43);
+        std::tuple<str, str, str> tmp_5 = tmp_4.partition(" requires ");
+                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(43);
         SNK_RAISE(
                 py::with_cause(py::exception_with<::snk::struct_::error>(
-                py::box(std::get<0>(tmp_7))), nullptr), 43);
+                py::box(std::get<0>(tmp_5))), nullptr), 43);
     } SNK_END_GUARD  SNK_DROP(c, v); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);

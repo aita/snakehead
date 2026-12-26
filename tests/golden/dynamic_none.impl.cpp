@@ -457,12 +457,8 @@ SNK_SMALL void Box::e20()
             130);
     double truediv_1{};
     SNK_REQUIRE(py::truediv(py::not_none(this->n), 2, truediv_1), 130);
-    SNK_REQUIRE(py::not_none_or(this->n,
-            "unsupported operand type(s) for //: 'NoneType' and 'int'"), 130);
-    Int snk_u = py::floordiv(py::not_none(this->n), Int(2));
-    SNK_REQUIRE(py::not_none_or(this->n, "unsupported operand type(s) for %: 'NoneType' and 'int'"),
-            130);
-    py::print(truediv_1, snk_u, py::not_none(this->n) % 3);  SNK_CHECK(130);
+    py::print(truediv_1, py::floordiv(py::not_none(this->n), Int(2)), py::not_none(this->n) % 3);
+            SNK_CHECK(130);
 }
 
 // L132: def e21(self):
@@ -550,9 +546,7 @@ SNK_SMALL void Box::e26()
     // L148: print(self.s * 2, 2 * self.s)
     SNK_REQUIRE(py::not_none_or(this->s, "unsupported operand type(s) for *: 'NoneType' and 'int'"),
             148);  SNK_GC();
-    str value_1 = py::not_none(this->s) * 2;  SNK_KEEP(value_1); SNK_CHECK(148);
-    SNK_REQUIRE(py::not_none_or(this->s, "unsupported operand type(s) for *: 'int' and 'NoneType'"),
-            148);  SNK_GC(); SNK_GC();
+    str value_1 = py::not_none(this->s) * 2;  SNK_KEEP(value_1); SNK_CHECK_GC(148);
     str value_2 = 2 * py::not_none(this->s);  SNK_KEEP(value_2); SNK_CHECK_GC(148);
     py::print(value_1, value_2);  SNK_DROP(value_1, value_2); SNK_CHECK_GC(148);
 }
@@ -880,12 +874,8 @@ SNK_SMALL void Box::e48()
 
     // L214: print(sum(self.xs), max(self.xs), sorted(self.xs))
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object is not iterable"), 214);  SNK_GC();
-    Int snk_u = py::list_sum(py::not_none(this->xs));  SNK_KEEP(snk_u);
-    SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object is not iterable"), 214);
-            SNK_GC(); SNK_GC();
-    Int tmp_1 = py::list_max(py::not_none(this->xs));  SNK_KEEP(tmp_1); SNK_CHECK(214);
-    SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object is not iterable"), 214);
-            SNK_GC(); SNK_GC();
+    Int snk_u = py::list_sum(py::not_none(this->xs));  SNK_KEEP(snk_u); SNK_GC();
+    Int tmp_1 = py::list_max(py::not_none(this->xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(214);
     py::print(snk_u, tmp_1, py::sorted(py::not_none(this->xs), false));  SNK_CHECK_GC(214);
 }
 
@@ -897,12 +887,7 @@ SNK_SMALL void Box::e49()
     // L217: print(abs(self.n), int(self.n), float(self.n))
     SNK_REQUIRE(py::not_none_or(this->n, "bad operand type for abs(): 'NoneType'"), 217);
     Int snk_u = py::abs_int(py::not_none(this->n));
-    SNK_REQUIRE(py::not_none_or(this->n,
-            "int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"),
-            217);
     Int snk_u_1 = py::not_none(this->n);
-    SNK_REQUIRE(py::not_none_or(this->n,
-            "float() argument must be a string or a real number, not 'NoneType'"), 217);
     double value_1{};
     SNK_REQUIRE(py::to_float(py::not_none(this->n), value_1), 217);
     py::print(snk_u, snk_u_1, value_1);  SNK_CHECK(217);
@@ -1037,25 +1022,7 @@ SNK_SMALL void Box::e58()
 {
     SNK_DEF("e58", 243, void);
 
-    // L244: print(self.n if self.n and self.n > 3 else 0)
-    bool and_1 = this->n != none;
-    if (and_1) {
-        SNK_REQUIRE(py::holds_member<0>(this->n, "field 'n' of 'Box'", "int", "int|NoneType"), 244);
-        and_1 = *this->n != 0;
-    }
-    bool and_2 = and_1;
-    if (and_2) {
-        SNK_REQUIRE(py::holds_member<0>(this->n, "field 'n' of 'Box'", "int", "int|NoneType"), 244);
-        and_2 = *this->n > 3;
-    }
-    Int value_1;
-    if (and_2) {
-        SNK_REQUIRE(py::holds_member<0>(this->n, "field 'n' of 'Box'", "int", "int|NoneType"), 244);
-        value_1 = *this->n;
-    } else {
-        value_1 = Int(0);
-    }
-    py::print(value_1);  SNK_CHECK(244);
+    py::print(py::truthy(this->n) && *this->n > 3 ? *this->n : Int(0));  SNK_CHECK(244);
 }
 
 // L246: def e59(self):

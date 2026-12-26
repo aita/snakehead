@@ -104,17 +104,13 @@ SNK_SMALL std::variant<double, Int> back(std::variant<double, Int> x)
 // L35: def result(x) -> int | float:
 SNK_SMALL std::variant<double, Int> result(Any x)
 {
-    SNK_DEF("result", 35, std::variant<double, Int>);
-    SNK_ROOTS(x, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
+    SNK_DEF("result", 35, std::variant<double, Int>);  SNK_ROOTS((std::variant<double, Int>) tmp_1);
 
     // L36: return x
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {x, py::box(str("float | int")), py::box(&py::float_type), py::box(&py::int_type)});
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(36);
-    std::variant<double, Int> tmp_2 =
-            py::dyn::to_union<std::variant<double, Int>>(tmp_1, "float | int");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
-    return tmp_2;
+    std::variant<double, Int> tmp_1 =
+            py::dyn::to_union<std::variant<double, Int>>(x, "float | int");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    return tmp_1;
 }
 
 // L39: def pair(x: tuple[int | float, str]) -> str:

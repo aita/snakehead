@@ -207,8 +207,8 @@ Any cached_tz(Any hour_str, Any minute_str, Any sign_str)
 
     Any sign = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), hour_str, minute_str, sign_str, sign, (str) tmp_2, (Int) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (std::variant<double, Int>) tmp_6, (str) tmp_7,
-                    (Int) tmp_8, (Any) tmp_9, (std::variant<double, Int>) tmp_11);
+                    (Any) tmp_4, (std::variant<double, Int>) tmp_5, (Int) tmp_7,
+                    (std::variant<double, Int>) tmp_9);
     // L93: sign = 1 if sign_str == "+" else -1
     bool tmp_1 = py::dyn::eq(sign_str, py::box(str("+")));  SNK_CHECK(93);
     sign = py::box(tmp_1 ? Int(1) : Int(-1));  SNK_KEEP(sign);
@@ -222,32 +222,25 @@ Any cached_tz(Any hour_str, Any minute_str, Any sign_str)
             SNK_KEEP(tmp_2); SNK_CHECK(96);
     Int tmp_3 = py::parse_int(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(96);
     Any tmp_4 = py::dyn::mul(sign, py::box(tmp_3));  SNK_KEEP(tmp_4); SNK_CHECK(96);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_4, py::box(str("float | int")), py::box(&py::float_type), py::box(&py::int_type)});
+    std::variant<double, Int> tmp_5 =
+            py::dyn::to_union<std::variant<double, Int>>(tmp_4, "float | int");
             SNK_KEEP(tmp_5); SNK_CHECK(96);
-    std::variant<double, Int> tmp_6 =
-            py::dyn::to_union<std::variant<double, Int>>(tmp_5, "float | int");
-            SNK_KEEP(tmp_6); SNK_CHECK(96);
-    str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {minute_str}));
-            SNK_KEEP(tmp_7); SNK_CHECK(97);
-    Int tmp_8 = py::parse_int(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(97);
-    Any tmp_9 = py::dyn::mul(sign, py::box(tmp_8));  SNK_KEEP(tmp_9); SNK_CHECK(97);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_9, py::box(str("float | int")), py::box(&py::float_type), py::box(&py::int_type)});
-            SNK_DROP(hour_str, minute_str, sign, sign_str, tmp_2, tmp_4, tmp_5, tmp_7);
-            SNK_DROP(tmp_9); SNK_CHECK(97);
-    std::variant<double, Int> tmp_11 =
-            py::dyn::to_union<std::variant<double, Int>>(tmp_10, "float | int");
-            SNK_KEEP(tmp_11); SNK_CHECK(97);
+    str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {minute_str}));
+            SNK_DROP(hour_str, minute_str, sign_str, tmp_2, tmp_4); SNK_CHECK(97);
+    Int tmp_7 = py::parse_int(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(97);
+    Any tmp_8 = py::dyn::mul(sign, py::box(tmp_7));  SNK_DROP(sign); SNK_CHECK(97);
+    std::variant<double, Int> tmp_9 =
+            py::dyn::to_union<std::variant<double, Int>>(tmp_8, "float | int");
+            SNK_KEEP(tmp_9); SNK_CHECK(97);
     ::snk::datetime::timedelta* timedelta_1 =
             py::init_rooted(py::make<::snk::datetime::timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            py::line_arg(tmp_11),
-            py::line_arg(tmp_6), std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_DROP(tmp_11, tmp_6); SNK_CHECK(97);
+            py::line_arg(tmp_9),
+            py::line_arg(tmp_5), std::variant<double, Int>{std::in_place_index<1>, 0});
+            SNK_DROP(tmp_5, tmp_9); SNK_CHECK(97);
     ::snk::datetime::timezone* timezone_1 = py::init(py::make<::snk::datetime::timezone>(),
             py::line_arg(timedelta_1), Optional<str>{py::nothing});  SNK_CHECK(97);
     return py::box(timezone_1);

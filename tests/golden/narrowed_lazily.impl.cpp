@@ -47,8 +47,6 @@ SNK_SMALL Int H::f()
     if (this->c == none) {
         this->c = py::init(py::make<M>(), 3);
     }
-    // L59: return self.c.k
-    SNK_REQUIRE(py::not_none_attr_ok(this->c, "k"), 59);
     return py::not_none(this->c)->k;
 }
 

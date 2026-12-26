@@ -122,41 +122,28 @@ void field(H* h)
             (bytearray) held_object55_8);
 
     if (h->b != none) {
-        // L48: h.b += b"f"
-        SNK_REQUIRE(py::holds_member<0>(h->b, "field 'b' of 'H'", "bytearray",
-                "bytearray|NoneType"), 48);
         bytearray held_object48_8 = *h->b;  SNK_KEEP(held_object48_8); SNK_GC();
         held_object48_8 += py::bytes_literal<"f">();  SNK_KEEP(held_object48_8); SNK_GC();
         h->b = py::stored<Optional<bytearray>>(h, Optional<bytearray>{py::some, held_object48_8});
                 SNK_DROP(held_object48_8);
-        // L49: h.b *= 2
-        SNK_REQUIRE(py::holds_member<0>(h->b, "field 'b' of 'H'", "bytearray",
-                "bytearray|NoneType"), 49);
         bytearray held_object49_8 = *h->b;  SNK_KEEP(held_object49_8); SNK_GC();
         held_object49_8 *= 2;  SNK_KEEP(held_object49_8); SNK_CHECK_GC(49);
         h->b = py::stored<Optional<bytearray>>(h, Optional<bytearray>{py::some, held_object49_8});
                 SNK_DROP(held_object49_8);
     }
     if (h->s != none) {
-        // L51: h.s |= {7}
-        SNK_REQUIRE(py::holds_member<0>(h->s, "field 's' of 'H'", "set", "set|NoneType"), 51);
         set<Int> held_object51_8 = *h->s;  SNK_KEEP(held_object51_8); SNK_GC();
         held_object51_8 |= set<Int>{7};  SNK_KEEP(held_object51_8); SNK_GC();
         h->s = py::stored<Optional<set<Int>>>(h, Optional<set<Int>>{py::some, held_object51_8});
                 SNK_DROP(held_object51_8);
     }
     if (h->d != none) {
-        // L53: h.d |= {"q": 1}
-        SNK_REQUIRE(py::holds_member<0>(h->d, "field 'd' of 'H'", "dict", "dict|NoneType"), 53);
         dict<str, Int> held_object53_8 = *h->d;  SNK_KEEP(held_object53_8); SNK_GC();
         held_object53_8 |= dict<str, Int>{{"q", 1}};  SNK_KEEP(held_object53_8); SNK_GC();
         h->d = py::stored<Optional<dict<str, Int>>>(h,
                 Optional<dict<str, Int>>{py::some, held_object53_8});  SNK_DROP(held_object53_8);
     }
     if (h->u.index() == 0) {
-        // L55: h.u += b"u"
-        SNK_REQUIRE(py::holds_member<0>(h->u, "field 'u' of 'H'", "bytearray", "bytearray|int"),
-                55);
         bytearray held_object55_8 = *std::get_if<0>(&h->u);  SNK_KEEP(held_object55_8); SNK_GC();
         held_object55_8 += py::bytes_literal<"u">();  SNK_KEEP(held_object55_8); SNK_GC();
         h->u = py::stored<std::variant<bytearray, Int>>(h,

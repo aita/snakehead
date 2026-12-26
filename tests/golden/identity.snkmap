@@ -14,25 +14,25 @@ file identity.impl.cpp identity.py
 f 34 39 11 __eq__
 42 20 def root_of(n: Node) -> Node:
 46 21 while n.parent is not None:
-48 22 n = n.parent
-51 23 return n
-f 43 52 20 root_of
-55 26 def main() -> None:
-64 27 a = Node("a")
-65 28 b = Node("a")
-66 29 leaf = Leaf("x")
-67 30 leaf.parent = a
-69 31 print(a is b, a is not b, a == b)
-75 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
-81 33 base: Node = leaf
-83 34 print(base is leaf, leaf is base, leaf is not a)
-88 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
-93 36 seen: list[Node] = [a, b]
-95 37 print([n.name for n in seen if n is b])
-104 38 same = seen[0] is a
-105 39 print(same)
-106 41 p = Node("p")
-107 42 q = p
-108 43 r = Leaf("r")
-110 44 print(p is q, p is r, r is not q)
-f 56 114 26 main
+47 22 n = n.parent
+49 23 return n
+f 43 50 20 root_of
+53 26 def main() -> None:
+62 27 a = Node("a")
+63 28 b = Node("a")
+64 29 leaf = Leaf("x")
+65 30 leaf.parent = a
+67 31 print(a is b, a is not b, a == b)
+73 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
+79 33 base: Node = leaf
+81 34 print(base is leaf, leaf is base, leaf is not a)
+86 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
+91 36 seen: list[Node] = [a, b]
+93 37 print([n.name for n in seen if n is b])
+102 38 same = seen[0] is a
+103 39 print(same)
+104 41 p = Node("p")
+105 42 q = p
+106 43 r = Leaf("r")
+108 44 print(p is q, p is r, r is not q)
+f 54 112 26 main

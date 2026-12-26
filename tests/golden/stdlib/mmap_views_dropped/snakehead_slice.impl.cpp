@@ -89,16 +89,7 @@ std::tuple<Int, Int, Int> slice::indices(Int length)
 {
     SNK_LIB_FRAME(std::tuple<Int, Int, Int>);
 
-    // L42: step = 1 if self._step is None else self._step
-    Int value_1;
-    if (this->_step == none) {
-        value_1 = Int(1);
-    } else {
-        SNK_REQUIRE(py::holds_member<0>(this->_step, "field '_step' of 'slice'", "int",
-                "int|NoneType"), 42);
-        value_1 = *this->_step;
-    }
-    Int step = value_1;
+    Int step = this->_step == none ? Int(1) : *this->_step;
     if (length < 0) {
         // L44: raise ValueError("length should not be negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("length should not be negative"))),

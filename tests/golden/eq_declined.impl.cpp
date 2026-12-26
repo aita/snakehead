@@ -90,8 +90,6 @@ SNK_SMALL bool Draft::eq_(Draft* other)
     if (this->n == py::none) {
         return py::decline();
     }
-    // L46: return self.n == other.n
-    SNK_REQUIRE(py::holds_member<0>(this->n, "field 'n' of 'Draft'", "int", "int|NoneType"), 46);
     return Optional<Int>{py::some, *this->n} == other->n;
 }
 

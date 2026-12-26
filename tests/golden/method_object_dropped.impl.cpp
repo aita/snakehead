@@ -97,7 +97,6 @@ void main()
     Node* node_1 = py::init_rooted(py::make<Node>(), h, "a");  SNK_KEEP(node_1); SNK_CHECK_GC(33);
     h->node = node_1;  SNK_DROP(node_1);
     // L34: print(h.node.leave())
-    SNK_REQUIRE(py::not_none_attr_ok(h->node, "leave"), 34);
     str leave_1 = py::not_none(h->node)->leave();  SNK_CHECK(34);
     py::print(leave_1);  SNK_CHECK_GC(34);
     // L35: print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())

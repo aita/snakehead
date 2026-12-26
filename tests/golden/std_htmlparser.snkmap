@@ -918,75 +918,75 @@ l 2327 2334
 2697 1042 p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE != 0, 0)
 2701 1043 state.flags = fix_flags(istext, state.flags)
 2705 1045 if source.next is not None:
-2707 1046 assert source.next == ")"
-2713 1047 raise source.error("unbalanced parenthesis")
-2718 1049 for g in state.grouprefpos:
-2722 1050 if g >= state.groups():
-2724 1051 pattern: str | bytes = string if istext else string.encode("latin-1")
-2736 1052 raise PatternError(f"invalid group reference {g}", pattern, state.grouprefpos[g])
-2753 1054 if flags & SRE_FLAG_DEBUG != 0:
-2754 1055 p.dump()
-2757 1057 return p
-2765 1060 def parse_template(source: str, istext: bool, groups: int,
-2774 1066 s = Tokenizer(source, istext)
-2776 1067 literals: list[str] = []
-2777 1068 indices: list[int] = []
-2778 1069 literal: list[str] = []
-2779 1070 while True:
-2780 1071 this = s.get()
-2781 1072 if this is None:
-2782 1073 break   # end of replacement string
-2787 1074 if this[0] != "\\":
-2790 1075 literal.append(this)
-2791 1076 continue
-2795 1077 c = this[1]
-2798 1078 index = -1
-2799 1079 pos = 0
-2800 1080 if c == "g":
-2803 1081 if not s.match("<"):
-2806 1082 raise s.error("missing <")
-2810 1083 name = s.getuntil(">", "group name")
-2811 1084 pos = len(name) + 1
-2812 1085 if not (name.isdecimal() and name.isascii()):
-2813 1086 s.checkgroupname(name, 1)
-2814 1087 index = groupindex.get(name, -1)
-2815 1088 if index < 0:
-2817 1089 raise IndexError(f"unknown group name {name!r}")
-2821 1091 index = _group_number(s, name)
-2824 1092 elif c == "0":
-2825 1093 if s.next_in(OCTDIGITS):
-2827 1094 this += s.take()
-2830 1095 if s.next_in(OCTDIGITS):
-2832 1096 this += s.take()
-2838 1097 literal.append(chr(int(this[1:], 8) & 0xff))
-2844 1098 elif c in DIGITS:
-2845 1099 isoctal = False
-2846 1100 if s.next_in(DIGITS):
-2848 1101 this += s.take()
-2858 1102 if c in OCTDIGITS and this[2] in OCTDIGITS and s.next_in(OCTDIGITS):
-2863 1103 this += s.take()
-2866 1104 isoctal = True
-2867 1105 value = int(this[1:], 8)
-2871 1106 if value > 0o377:
-2873 1107 raise _octal_error(s, this)
-2878 1108 literal.append(chr(value))
-2884 1109 if not isoctal:
-2885 1110 index = int(this[1:])
-2889 1111 pos = len(this) - 1
-2892 1113 char = _escape_char(c)
-2893 1114 if char >= 0:
-2895 1115 this = chr(char)
-2897 1116 elif c in ASCIILETTERS:
-2899 1117 raise s.error("bad escape " + this, len(this))
-2903 1118 literal.append(this)
-2906 1119 if index >= 0:
-2907 1120 if index > groups:
-2909 1121 raise s.error(f"invalid group reference {index}", pos)
-2915 1122 literals.append("".join(literal))
-2916 1123 literal.clear()
-2917 1124 indices.append(index)
-2921 1125 literals.append("".join(literal))
-2922 1126 return literals, indices
+2706 1046 assert source.next == ")"
+2710 1047 raise source.error("unbalanced parenthesis")
+2715 1049 for g in state.grouprefpos:
+2719 1050 if g >= state.groups():
+2721 1051 pattern: str | bytes = string if istext else string.encode("latin-1")
+2733 1052 raise PatternError(f"invalid group reference {g}", pattern, state.grouprefpos[g])
+2750 1054 if flags & SRE_FLAG_DEBUG != 0:
+2751 1055 p.dump()
+2754 1057 return p
+2762 1060 def parse_template(source: str, istext: bool, groups: int,
+2771 1066 s = Tokenizer(source, istext)
+2773 1067 literals: list[str] = []
+2774 1068 indices: list[int] = []
+2775 1069 literal: list[str] = []
+2776 1070 while True:
+2777 1071 this = s.get()
+2778 1072 if this is None:
+2779 1073 break   # end of replacement string
+2784 1074 if this[0] != "\\":
+2787 1075 literal.append(this)
+2788 1076 continue
+2792 1077 c = this[1]
+2795 1078 index = -1
+2796 1079 pos = 0
+2797 1080 if c == "g":
+2800 1081 if not s.match("<"):
+2803 1082 raise s.error("missing <")
+2807 1083 name = s.getuntil(">", "group name")
+2808 1084 pos = len(name) + 1
+2809 1085 if not (name.isdecimal() and name.isascii()):
+2810 1086 s.checkgroupname(name, 1)
+2811 1087 index = groupindex.get(name, -1)
+2812 1088 if index < 0:
+2814 1089 raise IndexError(f"unknown group name {name!r}")
+2818 1091 index = _group_number(s, name)
+2821 1092 elif c == "0":
+2822 1093 if s.next_in(OCTDIGITS):
+2824 1094 this += s.take()
+2827 1095 if s.next_in(OCTDIGITS):
+2829 1096 this += s.take()
+2835 1097 literal.append(chr(int(this[1:], 8) & 0xff))
+2841 1098 elif c in DIGITS:
+2842 1099 isoctal = False
+2843 1100 if s.next_in(DIGITS):
+2845 1101 this += s.take()
+2855 1102 if c in OCTDIGITS and this[2] in OCTDIGITS and s.next_in(OCTDIGITS):
+2860 1103 this += s.take()
+2863 1104 isoctal = True
+2864 1105 value = int(this[1:], 8)
+2868 1106 if value > 0o377:
+2870 1107 raise _octal_error(s, this)
+2875 1108 literal.append(chr(value))
+2881 1109 if not isoctal:
+2882 1110 index = int(this[1:])
+2886 1111 pos = len(this) - 1
+2889 1113 char = _escape_char(c)
+2890 1114 if char >= 0:
+2892 1115 this = chr(char)
+2894 1116 elif c in ASCIILETTERS:
+2896 1117 raise s.error("bad escape " + this, len(this))
+2900 1118 literal.append(this)
+2903 1119 if index >= 0:
+2904 1120 if index > groups:
+2906 1121 raise s.error(f"invalid group reference {index}", pos)
+2912 1122 literals.append("".join(literal))
+2913 1123 literal.clear()
+2914 1124 indices.append(index)
+2918 1125 literals.append("".join(literal))
+2919 1126 return literals, indices
 file re._compiler.cppm ../../stdlib/re/_compiler.py
 63 517 class _Prefix:
 78 680 class _Dis:
@@ -2856,25 +2856,25 @@ file re._engine.impl.cpp ../../stdlib/re/_engine.py
 2746 1659 return True
 2748 1660 st.reset()
 2749 1661 if program.run is not None:
-2751 1662 ptr = _after_run(st, program.run, ptr)
-2755 1663 continue
-2758 1664 ptr = _after(text, ptr) if program.istext else ptr + 1
-2763 1667 st.ptr = ptr
-2766 1668 if _match(st, node, True):
-2768 1669 return True
-2770 1670 st.must_advance = False
-2771 1671 if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
-2773 1672 st.start = end
-2774 1673 st.ptr = end
-2775 1674 return False
-2777 1675 while ptr < end:
-2778 1676 ptr = _after(text, ptr) if program.istext else ptr + 1
-2780 1677 st.reset()
-2781 1678 st.start = ptr
-2782 1679 st.ptr = ptr
-2785 1680 if _match(st, node, False):
-2787 1681 return True
-2790 1682 return False
+2750 1662 ptr = _after_run(st, program.run, ptr)
+2752 1663 continue
+2755 1664 ptr = _after(text, ptr) if program.istext else ptr + 1
+2760 1667 st.ptr = ptr
+2763 1668 if _match(st, node, True):
+2765 1669 return True
+2767 1670 st.must_advance = False
+2768 1671 if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
+2770 1672 st.start = end
+2771 1673 st.ptr = end
+2772 1674 return False
+2774 1675 while ptr < end:
+2775 1676 ptr = _after(text, ptr) if program.istext else ptr + 1
+2777 1677 st.reset()
+2778 1678 st.start = ptr
+2779 1679 st.ptr = ptr
+2782 1680 if _match(st, node, False):
+2784 1681 return True
+2787 1682 return False
 file re.cppm ../../stdlib/re/__init__.py
 355 204 class _Template[AnyStr: (str, bytes)]:
 369 207 def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:
@@ -3403,278 +3403,278 @@ file html.parser.impl.cpp ../../stdlib/html/parser.py
 194 255 i = 0
 195 256 n = len(rawdata)
 201 257 while i < n:
-226 258 if self.convert_charrefs and not self.cdata_elem:
-237 259 j = rawdata.find('<', i)
-238 260 if j < 0:
-239 267 amppos = rawdata.rfind('&', max(i, n-34))
-243 268 if (amppos >= 0 and
-244 269 not re.compile(r'[\t\n\r\f ;]').search(rawdata, amppos)):
-253 270 break  # wait till we get all the text
-256 271 j = n
-259 273 match = self.interesting.search(rawdata, i)  # < or &
-261 274 if match:
-262 275 j = match.start()
-267 277 if self.cdata_elem:
-271 278 break
-274 279 j = n
-277 280 if i < j:
-278 281 if self.convert_charrefs and self._escapable:
-280 282 self.handle_data(unescape(rawdata[i:j]))
-283 284 self.handle_data(rawdata[i:j])
-286 285 i = self.updatepos(i, j)
-287 286 if i == n: break
-291 287 if rawdata.startswith('<', i):
-292 288 k = -1
-308 289 if starttagopen.match(rawdata, i): # < + letter
-312 290 k = self.parse_starttag(i)
-313 291 elif rawdata.startswith("</", i):
-314 292 k = self.parse_endtag(i)
-315 293 elif rawdata.startswith("<!--", i):
-316 294 k = self.parse_comment(i)
-317 295 elif rawdata.startswith("<?", i):
-318 296 k = self.parse_pi(i)
-319 297 elif rawdata.startswith("<!", i):
-320 298 k = self.parse_html_declaration(i)
-321 299 elif (i + 1) < n or end:
-322 300 self.handle_data("<")
-323 301 k = i + 1
-325 303 break
-328 304 if k < 0:
-329 305 if not end:
-330 306 break
-360 307 if starttagopen.match(rawdata, i):  # < + letter
-364 309 elif rawdata.startswith("</", i):
-365 310 if i + 2 == n:
-366 311 self.handle_data("</")
-373 312 elif endtagopen.match(rawdata, i):  # </ + letter
-379 316 self.handle_comment(rawdata[i+2:])
-383 317 elif rawdata.startswith("<!--", i):
-384 318 j = n
-385 319 for suffix in ("--!", "--", "-"):
-388 320 if rawdata.endswith(suffix, i+4):
-389 321 j -= len(suffix)
-390 322 break
-394 323 self.handle_comment(rawdata[i+4:j])
-395 324 elif rawdata.startswith("<![CDATA[", i) and self._support_cdata:
-396 325 self.unknown_decl(rawdata[i+3:])
-397 326 elif rawdata[i:i+9].lower() == '<!doctype':
-398 327 self.handle_decl(rawdata[i+2:])
-399 328 elif rawdata.startswith("<!", i):
-400 330 self.handle_comment(rawdata[i+2:])
-401 331 elif rawdata.startswith("<?", i):
-402 332 self.handle_pi(rawdata[i+2:])
-405 334 raise AssertionError("we should not get here!")
-409 335 k = n
-411 336 i = self.updatepos(i, k)
-414 337 elif rawdata.startswith("&#", i):
-415 338 match = charref.match(rawdata, i)
-417 339 if match:
-418 340 name = match.group()[2:-1]
-419 341 self.handle_charref(name)
-420 342 k = match.end()
-422 343 if not rawdata.startswith(';', k-1):
-423 344 k = k - 1
-425 345 i = self.updatepos(i, k)
-426 346 continue
-428 347 match = incomplete_charref.match(rawdata, i)
-430 348 if match:
-431 349 if end:
-432 350 self.handle_charref(rawdata[i+2:])
-433 351 i = self.updatepos(i, n)
-434 352 break
-436 354 break
-437 355 elif i + 3 < n:  # larger than "&#x"
-438 358 self.handle_data("&#")
-439 359 i = self.updatepos(i, i + 2)
-441 361 break
-443 362 elif rawdata.startswith('&', i):
-444 363 match = entityref.match(rawdata, i)
-446 364 if match:
-448 365 name = match.group(1)
-453 366 self.handle_entityref(name)
-454 367 k = match.end()
-456 368 if not rawdata.startswith(';', k-1):
-457 369 k = k - 1
-459 370 i = self.updatepos(i, k)
-460 371 continue
-462 372 match = incomplete.match(rawdata, i)
-464 373 if match:
-465 374 if end:
-466 375 self.handle_entityref(rawdata[i+1:])
-467 376 i = self.updatepos(i, n)
-468 377 break
-470 379 break
-471 380 elif i + 1 < n:
-472 383 self.handle_data("&")
-473 384 i = self.updatepos(i, i + 1)
-475 386 break
-477 388 assert 0, "interesting.search() lied"
-484 390 if end and i < n:
-485 391 if self.convert_charrefs and self._escapable:
-487 392 self.handle_data(unescape(rawdata[i:n]))
-490 394 self.handle_data(rawdata[i:n])
-492 395 i = self.updatepos(i, n)
-494 396 self.rawdata = rawdata[i:]
-498 401 def parse_html_declaration(self, i: int) -> int:
-502 402 rawdata = self.rawdata
-503 403 assert rawdata[i:i+2] == '<!', ('unexpected call to '
-506 405 if rawdata[i:i+4] == '<!--':
-508 407 return self.parse_comment(i)
-510 408 elif rawdata[i:i+9] == '<![CDATA[' and self._support_cdata:
-511 409 j = rawdata.find(']]>', i+9)
-512 410 if j < 0:
-513 411 return -1
-515 412 self.unknown_decl(rawdata[i+3: j])
-516 413 return j + 3
-517 414 elif rawdata[i:i+9].lower() == '<!doctype':
-518 416 gtpos = rawdata.find('>', i+9)
-519 417 if gtpos == -1:
-520 418 return -1
-522 419 self.handle_decl(rawdata[i+2:gtpos])
-523 420 return gtpos+1
-526 422 return self.parse_bogus_comment(i)
-532 426 def parse_comment(self, i: int, report: bool = True) -> int:
-536 427 rawdata = self.rawdata
-538 428 assert rawdata.startswith('<!--', i), 'unexpected call to parse_comment()'
-541 429 match = commentclose.search(rawdata, i+4)
-543 430 if not match:
-544 431 match = commentabruptclose.match(rawdata, i+4)
-546 432 if not match:
-547 433 return -1
-550 434 if report:
-551 435 j = match.start()
-553 436 self.handle_comment(rawdata[i+4: j])
-556 437 return match.end()
-561 441 def parse_bogus_comment(self, i: int, report: bool = True) -> int:
-565 442 rawdata = self.rawdata
-566 443 assert rawdata[i:i+2] == '<!' or rawdata[i:i+2] == '</', ('unexpected call to '
-569 445 pos = rawdata.find('>', i+2)
-570 446 if pos == -1:
-571 447 return -1
-573 448 if report:
-574 449 self.handle_comment(rawdata[i+2:pos])
-576 450 return pos + 1
-580 453 def parse_pi(self, i: int) -> int:
-584 454 rawdata = self.rawdata
-586 455 assert rawdata[i:i+2] == '<?', 'unexpected call to parse_pi()'
-589 456 match = piclose.search(rawdata, i+2) # >
-591 457 if not match:
-592 458 return -1
-594 459 j = match.start()
-596 460 self.handle_pi(rawdata[i+2: j])
-597 461 j = match.end()
-598 462 return j
-602 465 def parse_starttag(self, i: int) -> int:
-606 468 self._starttag_text = None
-612 469 endpos = self.check_for_whole_start_tag(i)
-613 470 if endpos < 0:
-614 471 return endpos
-616 472 rawdata = self.rawdata
-617 473 self._starttag_text = rawdata[i:endpos]
-620 476 attrs: list[tuple[str, str | None]] = []
-621 477 match = tagfind_tolerant.match(rawdata, i+1)
-623 478 assert match, 'unexpected call to parse_starttag()'
-626 479 k = match.end()
-629 480 self.lasttag = tag = match.group(1).lower()
-635 481 while k < endpos:
-636 482 m = attrfind_tolerant.match(rawdata, k)
-638 483 if not m:
-639 484 break
-642 485 attrname, rest = m.group(1), m.group(2)
-650 486 attrvalue: str | None = m.group(3)
-653 487 if not rest:
-654 488 attrvalue = None
-655 489 elif attrvalue is not None and (attrvalue[:1] == '\'' == attrvalue[-1:] or
-662 491 attrvalue = attrvalue[1:-1]
-664 492 if attrvalue:
-666 493 attrvalue = _unescape_attrvalue(attrvalue)
-670 494 attrs.append((attrname.lower(), attrvalue))
-673 495 k = m.end()
-677 497 end = rawdata[k:endpos].strip()
-678 498 if end != ">" and end != "/>":
-679 499 self.handle_data(rawdata[i:endpos])
-680 500 return endpos
-683 501 if end.endswith('/>'):
-684 503 self.handle_startendtag(tag, attrs)
-686 505 self.handle_starttag(tag, attrs)
-687 506 if (tag in self.CDATA_CONTENT_ELEMENTS or
-688 507 (self.scripting and tag == "noscript") or
-689 509 self.set_cdata_mode(tag, escapable=False)
-690 510 elif tag in self.RCDATA_CONTENT_ELEMENTS:
-691 511 self.set_cdata_mode(tag, escapable=True)
-694 512 return endpos
-698 516 def check_for_whole_start_tag(self, i: int) -> int:
-702 517 rawdata = self.rawdata
-704 518 match = locatetagend.match(rawdata, i+1)
-706 519 assert match
-709 520 j = match.end()
-712 521 if rawdata[j-1] != ">":
-715 522 return -1
-717 523 return j
-721 526 def parse_endtag(self, i: int) -> int:
-725 529 rawdata = self.rawdata
-728 530 assert rawdata[i:i+2] == "</", "unexpected call to parse_endtag"
-731 531 if rawdata.find('>', i+2) < 0:  # fast check
-732 532 return -1
-740 533 if not endtagopen.match(rawdata, i):  # </ + letter
-744 534 if rawdata[i+2:i+3] == '>':  # </> is ignored
-745 536 return i+3
-748 538 return self.parse_bogus_comment(i)
-754 540 match = locatetagend.match(rawdata, i+2)
-756 541 assert match
-759 542 j = match.end()
-763 543 if rawdata[j-1] != ">":
-766 544 return -1
-769 548 match = tagfind_tolerant.match(rawdata, i+2)
-771 549 assert match
-775 550 tag = match.group(1).lower()
-779 551 self.handle_endtag(tag)
-780 552 self.clear_cdata_mode()
-781 553 return j
-785 556 def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-789 557 self.handle_starttag(tag, attrs)
-790 558 self.handle_endtag(tag)
-794 561 def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-797 565 def handle_endtag(self, tag: str) -> None:
-800 569 def handle_charref(self, name: str) -> None:
-803 573 def handle_entityref(self, name: str) -> None:
-806 577 def handle_data(self, data: str) -> None:
-809 581 def handle_comment(self, data: str) -> None:
-812 585 def handle_decl(self, decl: str) -> None:
-815 589 def handle_pi(self, data: str) -> None:
-818 592 def unknown_decl(self, data: str) -> None:
-825 103 def _replace_attr_charref(match: re.Match[str]) -> str:
-829 104 ref = match.group(0)
-830 106 if ref.startswith('&#'):
-832 107 return unescape(ref)
-835 110 if not ref.endswith('=') and ref[1:] in html5_entities:
-837 111 return unescape(ref)
-840 113 return ref
-844 115 def _unescape_attrvalue(s: str) -> str:
-849 116 return attr_charref.sub(_replace_attr_charref, s)
-860 22 import re
-875 24 from html import unescape
-876 25 from html.entities import html5 as html5_entities
-879 32 interesting_normal: re.Pattern[str] = re.compile('[&<]')
-885 33 incomplete: re.Pattern[str] = re.compile('&[a-zA-Z#]')
-891 35 entityref: re.Pattern[str] = re.compile('&([a-zA-Z][-.a-zA-Z0-9]*)[^a-zA-Z0-9]')
-897 36 charref: re.Pattern[str] = re.compile('&#(?:[0-9]+|[xX][0-9a-fA-F]+)[^0-9a-fA-F]')
-903 37 incomplete_charref: re.Pattern[str] = re.compile('&#(?:[0-9]|[xX][0-9a-fA-F])')
-911 38 attr_charref: re.Pattern[str] = re.compile(r'&(#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*)[;=]?')
-918 40 starttagopen: re.Pattern[str] = re.compile('<[a-zA-Z]')
-923 41 endtagopen: re.Pattern[str] = re.compile('</[a-zA-Z]')
-928 42 piclose: re.Pattern[str] = re.compile('>')
-933 43 commentclose: re.Pattern[str] = re.compile(r'--!?>')
-938 44 commentabruptclose: re.Pattern[str] = re.compile(r'-?>')
-945 54 tagfind_tolerant: re.Pattern[str] = re.compile(r'([a-zA-Z][^\t\n\r\f />]*)(?:[\t\n\r\f ]|/(?!>))*')
-963 55 attrfind_tolerant: re.Pattern[str] = re.compile(r"""
-984 67 locatetagend: re.Pattern[str] = re.compile(r"""
-1005 83 locatestarttagend_tolerant: re.Pattern[str] = re.compile(r"""
-1013 98 endendtag: re.Pattern[str] = re.compile('>')
-1018 99 endtagfind: re.Pattern[str] = re.compile(r'</\s*([a-zA-Z][-.a-zA-Z0-9:_]*)\s*>')
-1023 144 CDATA_CONTENT_ELEMENTS: tuple[str, ...] = ("script", "style", "xmp", "iframe", "noembed", "noframes")
-1026 145 RCDATA_CONTENT_ELEMENTS: tuple[str, ...] = ("textarea", "title")
-1032 22 import re
+204 258 if self.convert_charrefs and not self.cdata_elem:
+205 259 j = rawdata.find('<', i)
+206 260 if j < 0:
+207 267 amppos = rawdata.rfind('&', max(i, n-34))
+211 268 if (amppos >= 0 and
+212 269 not re.compile(r'[\t\n\r\f ;]').search(rawdata, amppos)):
+221 270 break  # wait till we get all the text
+224 271 j = n
+227 273 match = self.interesting.search(rawdata, i)  # < or &
+229 274 if match:
+230 275 j = match.start()
+233 277 if self.cdata_elem:
+234 278 break
+236 279 j = n
+239 280 if i < j:
+240 281 if self.convert_charrefs and self._escapable:
+242 282 self.handle_data(unescape(rawdata[i:j]))
+245 284 self.handle_data(rawdata[i:j])
+248 285 i = self.updatepos(i, j)
+249 286 if i == n: break
+253 287 if rawdata.startswith('<', i):
+254 288 k = -1
+270 289 if starttagopen.match(rawdata, i): # < + letter
+274 290 k = self.parse_starttag(i)
+275 291 elif rawdata.startswith("</", i):
+276 292 k = self.parse_endtag(i)
+277 293 elif rawdata.startswith("<!--", i):
+278 294 k = self.parse_comment(i)
+279 295 elif rawdata.startswith("<?", i):
+280 296 k = self.parse_pi(i)
+281 297 elif rawdata.startswith("<!", i):
+282 298 k = self.parse_html_declaration(i)
+283 299 elif (i + 1) < n or end:
+284 300 self.handle_data("<")
+285 301 k = i + 1
+287 303 break
+290 304 if k < 0:
+291 305 if not end:
+292 306 break
+322 307 if starttagopen.match(rawdata, i):  # < + letter
+326 309 elif rawdata.startswith("</", i):
+327 310 if i + 2 == n:
+328 311 self.handle_data("</")
+335 312 elif endtagopen.match(rawdata, i):  # </ + letter
+341 316 self.handle_comment(rawdata[i+2:])
+345 317 elif rawdata.startswith("<!--", i):
+346 318 j = n
+347 319 for suffix in ("--!", "--", "-"):
+350 320 if rawdata.endswith(suffix, i+4):
+351 321 j -= len(suffix)
+352 322 break
+356 323 self.handle_comment(rawdata[i+4:j])
+357 324 elif rawdata.startswith("<![CDATA[", i) and self._support_cdata:
+358 325 self.unknown_decl(rawdata[i+3:])
+359 326 elif rawdata[i:i+9].lower() == '<!doctype':
+360 327 self.handle_decl(rawdata[i+2:])
+361 328 elif rawdata.startswith("<!", i):
+362 330 self.handle_comment(rawdata[i+2:])
+363 331 elif rawdata.startswith("<?", i):
+364 332 self.handle_pi(rawdata[i+2:])
+367 334 raise AssertionError("we should not get here!")
+371 335 k = n
+373 336 i = self.updatepos(i, k)
+376 337 elif rawdata.startswith("&#", i):
+377 338 match = charref.match(rawdata, i)
+379 339 if match:
+380 340 name = match.group()[2:-1]
+381 341 self.handle_charref(name)
+382 342 k = match.end()
+384 343 if not rawdata.startswith(';', k-1):
+385 344 k = k - 1
+387 345 i = self.updatepos(i, k)
+388 346 continue
+390 347 match = incomplete_charref.match(rawdata, i)
+392 348 if match:
+393 349 if end:
+394 350 self.handle_charref(rawdata[i+2:])
+395 351 i = self.updatepos(i, n)
+396 352 break
+398 354 break
+399 355 elif i + 3 < n:  # larger than "&#x"
+400 358 self.handle_data("&#")
+401 359 i = self.updatepos(i, i + 2)
+403 361 break
+405 362 elif rawdata.startswith('&', i):
+406 363 match = entityref.match(rawdata, i)
+408 364 if match:
+410 365 name = match.group(1)
+415 366 self.handle_entityref(name)
+416 367 k = match.end()
+418 368 if not rawdata.startswith(';', k-1):
+419 369 k = k - 1
+421 370 i = self.updatepos(i, k)
+422 371 continue
+424 372 match = incomplete.match(rawdata, i)
+426 373 if match:
+427 374 if end:
+428 375 self.handle_entityref(rawdata[i+1:])
+429 376 i = self.updatepos(i, n)
+430 377 break
+432 379 break
+433 380 elif i + 1 < n:
+434 383 self.handle_data("&")
+435 384 i = self.updatepos(i, i + 1)
+437 386 break
+439 388 assert 0, "interesting.search() lied"
+446 390 if end and i < n:
+447 391 if self.convert_charrefs and self._escapable:
+449 392 self.handle_data(unescape(rawdata[i:n]))
+452 394 self.handle_data(rawdata[i:n])
+454 395 i = self.updatepos(i, n)
+456 396 self.rawdata = rawdata[i:]
+460 401 def parse_html_declaration(self, i: int) -> int:
+464 402 rawdata = self.rawdata
+465 403 assert rawdata[i:i+2] == '<!', ('unexpected call to '
+468 405 if rawdata[i:i+4] == '<!--':
+470 407 return self.parse_comment(i)
+472 408 elif rawdata[i:i+9] == '<![CDATA[' and self._support_cdata:
+473 409 j = rawdata.find(']]>', i+9)
+474 410 if j < 0:
+475 411 return -1
+477 412 self.unknown_decl(rawdata[i+3: j])
+478 413 return j + 3
+479 414 elif rawdata[i:i+9].lower() == '<!doctype':
+480 416 gtpos = rawdata.find('>', i+9)
+481 417 if gtpos == -1:
+482 418 return -1
+484 419 self.handle_decl(rawdata[i+2:gtpos])
+485 420 return gtpos+1
+488 422 return self.parse_bogus_comment(i)
+494 426 def parse_comment(self, i: int, report: bool = True) -> int:
+498 427 rawdata = self.rawdata
+500 428 assert rawdata.startswith('<!--', i), 'unexpected call to parse_comment()'
+503 429 match = commentclose.search(rawdata, i+4)
+505 430 if not match:
+506 431 match = commentabruptclose.match(rawdata, i+4)
+508 432 if not match:
+509 433 return -1
+512 434 if report:
+513 435 j = match.start()
+515 436 self.handle_comment(rawdata[i+4: j])
+518 437 return match.end()
+523 441 def parse_bogus_comment(self, i: int, report: bool = True) -> int:
+527 442 rawdata = self.rawdata
+528 443 assert rawdata[i:i+2] == '<!' or rawdata[i:i+2] == '</', ('unexpected call to '
+531 445 pos = rawdata.find('>', i+2)
+532 446 if pos == -1:
+533 447 return -1
+535 448 if report:
+536 449 self.handle_comment(rawdata[i+2:pos])
+538 450 return pos + 1
+542 453 def parse_pi(self, i: int) -> int:
+546 454 rawdata = self.rawdata
+548 455 assert rawdata[i:i+2] == '<?', 'unexpected call to parse_pi()'
+551 456 match = piclose.search(rawdata, i+2) # >
+553 457 if not match:
+554 458 return -1
+556 459 j = match.start()
+558 460 self.handle_pi(rawdata[i+2: j])
+559 461 j = match.end()
+560 462 return j
+564 465 def parse_starttag(self, i: int) -> int:
+568 468 self._starttag_text = None
+574 469 endpos = self.check_for_whole_start_tag(i)
+575 470 if endpos < 0:
+576 471 return endpos
+578 472 rawdata = self.rawdata
+579 473 self._starttag_text = rawdata[i:endpos]
+582 476 attrs: list[tuple[str, str | None]] = []
+583 477 match = tagfind_tolerant.match(rawdata, i+1)
+585 478 assert match, 'unexpected call to parse_starttag()'
+588 479 k = match.end()
+591 480 self.lasttag = tag = match.group(1).lower()
+597 481 while k < endpos:
+598 482 m = attrfind_tolerant.match(rawdata, k)
+600 483 if not m:
+601 484 break
+604 485 attrname, rest = m.group(1), m.group(2)
+612 486 attrvalue: str | None = m.group(3)
+615 487 if not rest:
+616 488 attrvalue = None
+617 489 elif attrvalue is not None and (attrvalue[:1] == '\'' == attrvalue[-1:] or
+624 491 attrvalue = attrvalue[1:-1]
+626 492 if attrvalue:
+628 493 attrvalue = _unescape_attrvalue(attrvalue)
+632 494 attrs.append((attrname.lower(), attrvalue))
+635 495 k = m.end()
+639 497 end = rawdata[k:endpos].strip()
+640 498 if end != ">" and end != "/>":
+641 499 self.handle_data(rawdata[i:endpos])
+642 500 return endpos
+645 501 if end.endswith('/>'):
+646 503 self.handle_startendtag(tag, attrs)
+648 505 self.handle_starttag(tag, attrs)
+649 506 if (tag in self.CDATA_CONTENT_ELEMENTS or
+650 507 (self.scripting and tag == "noscript") or
+651 509 self.set_cdata_mode(tag, escapable=False)
+652 510 elif tag in self.RCDATA_CONTENT_ELEMENTS:
+653 511 self.set_cdata_mode(tag, escapable=True)
+656 512 return endpos
+660 516 def check_for_whole_start_tag(self, i: int) -> int:
+664 517 rawdata = self.rawdata
+666 518 match = locatetagend.match(rawdata, i+1)
+668 519 assert match
+671 520 j = match.end()
+674 521 if rawdata[j-1] != ">":
+677 522 return -1
+679 523 return j
+683 526 def parse_endtag(self, i: int) -> int:
+687 529 rawdata = self.rawdata
+690 530 assert rawdata[i:i+2] == "</", "unexpected call to parse_endtag"
+693 531 if rawdata.find('>', i+2) < 0:  # fast check
+694 532 return -1
+702 533 if not endtagopen.match(rawdata, i):  # </ + letter
+706 534 if rawdata[i+2:i+3] == '>':  # </> is ignored
+707 536 return i+3
+710 538 return self.parse_bogus_comment(i)
+716 540 match = locatetagend.match(rawdata, i+2)
+718 541 assert match
+721 542 j = match.end()
+725 543 if rawdata[j-1] != ">":
+728 544 return -1
+731 548 match = tagfind_tolerant.match(rawdata, i+2)
+733 549 assert match
+737 550 tag = match.group(1).lower()
+741 551 self.handle_endtag(tag)
+742 552 self.clear_cdata_mode()
+743 553 return j
+747 556 def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+751 557 self.handle_starttag(tag, attrs)
+752 558 self.handle_endtag(tag)
+756 561 def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+759 565 def handle_endtag(self, tag: str) -> None:
+762 569 def handle_charref(self, name: str) -> None:
+765 573 def handle_entityref(self, name: str) -> None:
+768 577 def handle_data(self, data: str) -> None:
+771 581 def handle_comment(self, data: str) -> None:
+774 585 def handle_decl(self, decl: str) -> None:
+777 589 def handle_pi(self, data: str) -> None:
+780 592 def unknown_decl(self, data: str) -> None:
+787 103 def _replace_attr_charref(match: re.Match[str]) -> str:
+791 104 ref = match.group(0)
+792 106 if ref.startswith('&#'):
+794 107 return unescape(ref)
+797 110 if not ref.endswith('=') and ref[1:] in html5_entities:
+799 111 return unescape(ref)
+802 113 return ref
+806 115 def _unescape_attrvalue(s: str) -> str:
+811 116 return attr_charref.sub(_replace_attr_charref, s)
+822 22 import re
+837 24 from html import unescape
+838 25 from html.entities import html5 as html5_entities
+841 32 interesting_normal: re.Pattern[str] = re.compile('[&<]')
+847 33 incomplete: re.Pattern[str] = re.compile('&[a-zA-Z#]')
+853 35 entityref: re.Pattern[str] = re.compile('&([a-zA-Z][-.a-zA-Z0-9]*)[^a-zA-Z0-9]')
+859 36 charref: re.Pattern[str] = re.compile('&#(?:[0-9]+|[xX][0-9a-fA-F]+)[^0-9a-fA-F]')
+865 37 incomplete_charref: re.Pattern[str] = re.compile('&#(?:[0-9]|[xX][0-9a-fA-F])')
+873 38 attr_charref: re.Pattern[str] = re.compile(r'&(#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*)[;=]?')
+880 40 starttagopen: re.Pattern[str] = re.compile('<[a-zA-Z]')
+885 41 endtagopen: re.Pattern[str] = re.compile('</[a-zA-Z]')
+890 42 piclose: re.Pattern[str] = re.compile('>')
+895 43 commentclose: re.Pattern[str] = re.compile(r'--!?>')
+900 44 commentabruptclose: re.Pattern[str] = re.compile(r'-?>')
+907 54 tagfind_tolerant: re.Pattern[str] = re.compile(r'([a-zA-Z][^\t\n\r\f />]*)(?:[\t\n\r\f ]|/(?!>))*')
+925 55 attrfind_tolerant: re.Pattern[str] = re.compile(r"""
+946 67 locatetagend: re.Pattern[str] = re.compile(r"""
+967 83 locatestarttagend_tolerant: re.Pattern[str] = re.compile(r"""
+975 98 endendtag: re.Pattern[str] = re.compile('>')
+980 99 endtagfind: re.Pattern[str] = re.compile(r'</\s*([a-zA-Z][-.a-zA-Z0-9:_]*)\s*>')
+985 144 CDATA_CONTENT_ELEMENTS: tuple[str, ...] = ("script", "style", "xmp", "iframe", "noembed", "noframes")
+988 145 RCDATA_CONTENT_ELEMENTS: tuple[str, ...] = ("textarea", "title")
+994 22 import re
 file std_htmlparser.cppm std_htmlparser.py
 56 6 class P(HTMLParser):
 91 35 class Q(HTMLParser):

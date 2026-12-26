@@ -241,7 +241,7 @@ str Formatter::format(Any record)
     Any s = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, record, values, s, (Any) tmp_1, (Any) snk_u, (Any) tmp_2,
                     (Any) snk_u_1, (Any) tmp_3, (Any) snk_u_2, (Any) tmp_4, (Any) snk_u_3,
-                    (Any) tmp_5, (Any) snk_u_4, (Any) tmp_10);
+                    (Any) tmp_5, (Any) snk_u_4, (Any) tmp_9);
     // L126: record.message = record.getMessage()
     Any tmp_1 = py::dyn::is_exactly_plainly<LogRecord>(record)
             ? py::box(py::dyn::as_a<LogRecord>(record)->getMessage())
@@ -266,49 +266,48 @@ str Formatter::format(Any record)
             : py::dyn::getattr(site_message_2, record);  SNK_KEEP(tmp_5); SNK_CHECK(128);
     values = py::dyn::run(py::dyn::Op(49), "dict_of",
             {snk_u, tmp_2, snk_u_1, tmp_3, snk_u_2, tmp_4, snk_u_3,
-            tmp_5});  SNK_KEEP(values); SNK_CHECK(128);
+            tmp_5});
+            SNK_KEEP(values);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_5);
+            SNK_CHECK(128);
     // L129: if self.usesTime():
     //           values["asctime"] = self.formatTime(record, self.datefmt)
     bool usesTime_1 = usesTime();  SNK_CHECK(129);
     if (usesTime_1) {
         // L130: values["asctime"] = self.formatTime(record, self.datefmt)
-        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "union",
-                {this->datefmt, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-                py::box(&py::none_type)});  SNK_CHECK(130);
-        Optional<str> tmp_7 = py::dyn::to_union<Optional<str>>(tmp_6, "str | None");
+        Optional<str> tmp_6 = py::dyn::to_union<Optional<str>>(this->datefmt, "str | None");
                 SNK_CHECK(130);
-        str formatTime_1 = formatTime(record, tmp_7);  SNK_CHECK(130);
+        str formatTime_1 = formatTime(record, tmp_6);  SNK_CHECK(130);
         Any snk_u_4 = py::box(formatTime_1);  SNK_KEEP(snk_u_4);
         py::dyn::setitem(values, py::box(str("asctime")), snk_u_4);
                 SNK_DROP(snk_u_4); SNK_CHECK(130);
     }
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_5);
     s = py::dyn::mod(this->_fmt, values);  SNK_KEEP(s); SNK_CHECK(131);
     // L132: if record.exc_text:
     //           if s[-1:] != "\n":
     //               s = s + "\n"
     //           s = s + record.exc_text
-    Any tmp_8 = py::dyn::is_exactly<LogRecord>(record) ? py::dyn::as_a<LogRecord>(record)->exc_text
+    Any tmp_7 = py::dyn::is_exactly<LogRecord>(record) ? py::dyn::as_a<LogRecord>(record)->exc_text
             : py::dyn::getattr(site_exc_text_1, record);  SNK_CHECK(132);
-    bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(132);
-    if (tmp_9) {
+    bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(132);
+    if (tmp_8) {
         // L133: if s[-1:] != "\n":
         //           s = s + "\n"
-        Any tmp_10 = py::dyn::getslice(s, py::box(Int(-1)), Any(), Any());
-                SNK_KEEP(tmp_10); SNK_CHECK(133);
-        bool tmp_11 = py::dyn::ne(tmp_10, py::box(str("\n")));  SNK_DROP(tmp_10); SNK_CHECK(133);
-        if (tmp_11) {
+        Any tmp_9 = py::dyn::getslice(s, py::box(Int(-1)), Any(), Any());
+                SNK_KEEP(tmp_9); SNK_CHECK(133);
+        bool tmp_10 = py::dyn::ne(tmp_9, py::box(str("\n")));  SNK_DROP(tmp_9); SNK_CHECK(133);
+        if (tmp_10) {
             s = py::dyn::add(s, py::box(str("\n")));  SNK_KEEP(s); SNK_CHECK(134);
         }
         // L135: s = s + record.exc_text
-        Any tmp_12 = py::dyn::is_exactly<LogRecord>(record)
+        Any tmp_11 = py::dyn::is_exactly<LogRecord>(record)
                 ? py::dyn::as_a<LogRecord>(record)->exc_text
                 : py::dyn::getattr(site_exc_text_2, record);  SNK_CHECK(135);
-        s = py::dyn::add(s, tmp_12);  SNK_KEEP(s); SNK_CHECK(135);
+        s = py::dyn::add(s, tmp_11);  SNK_KEEP(s); SNK_CHECK(135);
     }
     // L136: return s
-    str tmp_13 = py::dyn::to_str(s);  SNK_CHECK(136);
-    return tmp_13;
+    str tmp_12 = py::dyn::to_str(s);  SNK_CHECK(136);
+    return tmp_12;
 }
 
 // L145: def __init__(self, level: Any = NOTSET) -> None:
@@ -1262,10 +1261,10 @@ void basicConfig(dict<str, Any> kwargs)
     Any h = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), kwargs, key, handlers, fmt, h, (str) _dyn_key_366_4,
                     (Any) tmp_7, (Any) tmp_17, (Any) value_1, (Any) value_2,
-                    (StreamHandler*) streamhandler_1, (Any) tmp_19, (Optional<str>) tmp_20,
-                    (Any) tmp_21, (Optional<str>) tmp_22, (str) tmp_23, (Formatter*) formatter_1,
-                    (Any) _dyn_h_377_4, (Iterator<Any>*) tmp_24, (Iterator<Any>*) generator_1,
-                    (Any) tmp_25, (Any) tmp_26, (Any) item_4);
+                    (StreamHandler*) streamhandler_1, (Optional<str>) tmp_19,
+                    (Optional<str>) tmp_20, (str) tmp_21, (Formatter*) formatter_1,
+                    (Any) _dyn_h_377_4, (Iterator<Any>*) tmp_22, (Iterator<Any>*) generator_1,
+                    (Any) tmp_23, (Any) tmp_24, (Any) item_4);
     // L364: if "force" in kwargs and kwargs["force"]:
     //           root.handlers.clear()
     if (kwargs.contains("force")) {
@@ -1384,21 +1383,14 @@ void basicConfig(dict<str, Any> kwargs)
     handlers = value_1;  SNK_KEEP(handlers);
     // L376: fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None),
     //         kwargs.get("style", "%"))
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "union",
-            {kwargs.get("format", logging::BASIC_FORMAT), py::box(str("str | None")),
-            py::box(&py::StrObject::descriptor), py::box(&py::none_type)});
+    Optional<str> tmp_19 = py::dyn::to_union<Optional<str>>(
+            kwargs.get("format", logging::BASIC_FORMAT), "str | None");
             SNK_KEEP(tmp_19); SNK_CHECK(376);
-    Optional<str> tmp_20 = py::dyn::to_union<Optional<str>>(tmp_19, "str | None");
-            SNK_KEEP(tmp_20); SNK_CHECK(376);
-    Any tmp_21 = py::dyn::run(py::dyn::Op(49), "union",
-            {kwargs.get("datefmt", Any()), py::box(str("str | None")),
-            py::box(&py::StrObject::descriptor), py::box(&py::none_type)});
+    Optional<str> tmp_20 = py::dyn::to_union<Optional<str>>(kwargs.get("datefmt", Any()),
+            "str | None");  SNK_KEEP(tmp_20); SNK_CHECK(376);
+    str tmp_21 = py::dyn::to_str(kwargs.get("style", py::box(str("%"))));
             SNK_KEEP(tmp_21); SNK_CHECK(376);
-    Optional<str> tmp_22 = py::dyn::to_union<Optional<str>>(tmp_21, "str | None");
-            SNK_KEEP(tmp_22); SNK_CHECK(376);
-    str tmp_23 = py::dyn::to_str(kwargs.get("style", py::box(str("%"))));
-            SNK_KEEP(tmp_23); SNK_CHECK(376);
-    Formatter* formatter_1 = py::init_rooted(py::make<Formatter>(), tmp_20, tmp_22, tmp_23);
+    Formatter* formatter_1 = py::init_rooted(py::make<Formatter>(), tmp_19, tmp_20, tmp_21);
             SNK_KEEP(formatter_1); SNK_CHECK(376);
     fmt = py::box(formatter_1);  SNK_KEEP(fmt);
     Any _dyn_h_377_4;  SNK_KEEP(_dyn_h_377_4);
@@ -1406,16 +1398,16 @@ void basicConfig(dict<str, Any> kwargs)
     //           if h.formatter is None:
     //               h.setFormatter(fmt)
     //           root.addHandler(h)
-    Iterator<Any>* tmp_24 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {handlers}));
-            SNK_KEEP(tmp_24); SNK_CHECK(377);
-    Iterator<Any>* generator_1 = tmp_24;  SNK_KEEP(generator_1);
+    Iterator<Any>* tmp_22 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {handlers}));
+            SNK_KEEP(tmp_22); SNK_CHECK(377);
+    Iterator<Any>* generator_1 = tmp_22;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_h_377_4)) {  SNK_KEEP(_dyn_h_377_4);
         h = _dyn_h_377_4;  SNK_KEEP(h);
         // L378: if h.formatter is None:
         //           h.setFormatter(fmt)
-        Any tmp_25 = py::dyn::is_a<Handler>(h) ? py::dyn::as_a<Handler>(h)->formatter
-                : py::dyn::getattr(site_formatter_1, h);  SNK_KEEP(tmp_25); SNK_CHECK(378);
-        if (tmp_25.is_none()) {
+        Any tmp_23 = py::dyn::is_a<Handler>(h) ? py::dyn::as_a<Handler>(h)->formatter
+                : py::dyn::getattr(site_formatter_1, h);  SNK_KEEP(tmp_23); SNK_CHECK(378);
+        if (tmp_23.is_none()) {
             static_cast<void>(py::dyn::is_a_plainly<Handler>(h)
                     ? (py::dyn::as_a<Handler>(h)->setFormatter(fmt) , Any())
                     : py::dyn::callmethod(site_setFormatter_1, h, {fmt}));
@@ -1427,22 +1419,22 @@ void basicConfig(dict<str, Any> kwargs)
         static_cast<void>(py::dyn::is_exactly_plainly<Logger>(logging::root)
                 ? (py::dyn::as_a<Logger>(logging::root)->addHandler(h) , Any())
                 : py::dyn::callmethod(site_addHandler_1, logging::root, {h}));
-                SNK_KEEP(h); SNK_DROP(tmp_25); SNK_CHECK(380);
+                SNK_KEEP(h); SNK_DROP(tmp_23); SNK_CHECK(380);
     }
             SNK_KEEP(_dyn_h_377_4); SNK_CHECK(377);
     if (kwargs.contains("level")) {
         // L382: root.setLevel(kwargs["level"])
         SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,
                 "name 'root' is not defined"), 382);
-        Any tmp_26 = py::dyn::method_there(site_setLevel_1, logging::root);
-                SNK_KEEP(tmp_26); SNK_CHECK(382);
+        Any tmp_24 = py::dyn::method_there(site_setLevel_1, logging::root);
+                SNK_KEEP(tmp_24); SNK_CHECK(382);
         Any item_4{};
         SNK_REQUIRE(kwargs.item("level", item_4), 382);  SNK_KEEP(item_4);
-        static_cast<void>(py::dyn::is_exactly_plainly<Logger>(tmp_26)
-                ? (py::dyn::as_a<Logger>(tmp_26)->setLevel(item_4) , Any())
-                : py::dyn::is_a_plainly<Handler>(tmp_26)
-                ? (py::dyn::as_a<Handler>(tmp_26)->setLevel(item_4) , Any())
-                : py::dyn::callmethod(site_setLevel_2, tmp_26, {item_4}));
+        static_cast<void>(py::dyn::is_exactly_plainly<Logger>(tmp_24)
+                ? (py::dyn::as_a<Logger>(tmp_24)->setLevel(item_4) , Any())
+                : py::dyn::is_a_plainly<Handler>(tmp_24)
+                ? (py::dyn::as_a<Handler>(tmp_24)->setLevel(item_4) , Any())
+                : py::dyn::callmethod(site_setLevel_2, tmp_24, {item_4}));
                 SNK_KEEP(item_4); SNK_CHECK(382);
     }
 }

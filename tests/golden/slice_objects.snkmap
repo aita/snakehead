@@ -20,29 +20,29 @@ g 32
 87 35 def __eq__(self, other: object) -> bool:
 89 38 return self._start == other._start and self._stop == other._stop and self._step == other._step
 94 40 def indices(self, length: int, /) -> tuple[int, int, int]:
-99 42 step = 1 if self._step is None else self._step
-108 43 if length < 0:
-110 44 raise ValueError("length should not be negative")
-113 45 if step == 0:
-115 46 raise ValueError("slice step cannot be zero")
-117 47 lower = -1 if step < 0 else 0
-118 48 upper = length - 1 if step < 0 else length
-119 49 start = self._start
-121 50 if start is None:
-122 51 first = upper if step < 0 else lower
-123 52 elif start < 0:
-124 53 first = max(start + length, lower)
-126 55 first = min(start, upper)
-128 56 stop = self._stop
-130 57 if stop is None:
-131 58 last = lower if step < 0 else upper
-132 59 elif stop < 0:
-133 60 last = max(stop + length, lower)
-135 62 last = min(stop, upper)
-137 63 return first, last, step
-142 65 def _snk_bounds(self, length: int) -> tuple[int, int, int]:
-146 67 first, last, step = self.indices(length)
-147 68 return first if first >= 0 else -length - 1, last if last >= 0 else -length - 1, step
+98 42 step = 1 if self._step is None else self._step
+99 43 if length < 0:
+101 44 raise ValueError("length should not be negative")
+104 45 if step == 0:
+106 46 raise ValueError("slice step cannot be zero")
+108 47 lower = -1 if step < 0 else 0
+109 48 upper = length - 1 if step < 0 else length
+110 49 start = self._start
+112 50 if start is None:
+113 51 first = upper if step < 0 else lower
+114 52 elif start < 0:
+115 53 first = max(start + length, lower)
+117 55 first = min(start, upper)
+119 56 stop = self._stop
+121 57 if stop is None:
+122 58 last = lower if step < 0 else upper
+123 59 elif stop < 0:
+124 60 last = max(stop + length, lower)
+126 62 last = min(stop, upper)
+128 63 return first, last, step
+133 65 def _snk_bounds(self, length: int) -> tuple[int, int, int]:
+137 67 first, last, step = self.indices(length)
+138 68 return first if first >= 0 else -length - 1, last if last >= 0 else -length - 1, step
 file slice_objects.cppm slice_objects.py
 57 5 class Row:
 79 26 class Text:

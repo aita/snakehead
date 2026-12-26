@@ -140,18 +140,15 @@ str Holder::change()
     py::set_field(this->a, &Late::d, &Late::fields_set_, 0) = py::stored<Int>(this->a, tmp_1);
     // L42: self.a.y = self.a.y + "u"
     SNK_REQUIRE(py::field_set_ok(this->a, &Late::fields_set_, 2, "y"), 42);
-            SNK_ROOTS(this, attribute_value_0, (Int) attribute_value_2, (Int) tmp_2,
-                    (Int) attribute_value_4, (str) value_2);
+            SNK_ROOTS(this, attribute_value_0, (Int) attribute_value_2, (Int) attribute_value_4,
+                    (str) value_2);
     py::set_field(this->a, &Late::y, &Late::fields_set_, 2) =
             py::stored<str>(this->a, py::get_field(this->a, &Late::y, &Late::fields_set_, 2, "y") +
             "u");  SNK_GC();
     if (this->b != none) {
-        // L44: self.b.y = "t"
-        SNK_REQUIRE(py::not_none_store_ok(this->b, "y"), 44);  SNK_GC();
         py::set_field(py::not_none(this->b), &Late::y, &Late::fields_set_, 2) =
                 py::stored<str>(py::not_none(this->b), "t");
         // L45: self.b.d = self.b.d + 1
-        SNK_REQUIRE(py::not_none_attr_ok(this->b, "d"), 45);
         Late* attribute_of_2 = py::not_none(this->b);
         Int attribute_value_2;  SNK_KEEP(attribute_value_2);
         if (py::field_is_set(attribute_of_2, &Late::fields_set_, 0)) {
@@ -162,18 +159,15 @@ str Holder::change()
             attribute_value_2 = unset_field_of_field::snk_h_class_LateZd_d;
                     SNK_KEEP(attribute_value_2);
         }
-        Int tmp_2 = attribute_value_2 + 1;  SNK_KEEP(tmp_2);
-        SNK_REQUIRE(py::not_none_ok(this->b, "field 'b' of 'Holder'", "Late"), 45);  SNK_GC();
+        Int tmp_2 = attribute_value_2 + 1;
         Late* tmp_3 = py::not_none(this->b);
         py::set_field(tmp_3, &Late::d, &Late::fields_set_, 0) = py::stored<Int>(tmp_3, tmp_2);
         // L46: return self.a.y + self.b.y + str(self.b.d)
         SNK_REQUIRE(py::field_set_ok(this->a, &Late::fields_set_, 2, "y"), 46);
         str tmp_4 = py::get_field(this->a, &Late::y, &Late::fields_set_, 2, "y");
-        SNK_REQUIRE(py::not_none_attr_ok(this->b, "y"), 46);
         Late* value_1 = py::not_none(this->b);
         SNK_REQUIRE(py::field_set_ok(value_1, &Late::fields_set_, 2, "y"), 46);
         str tmp_5 = py::get_field(value_1, &Late::y, &Late::fields_set_, 2, "y");
-        SNK_REQUIRE(py::not_none_attr_ok(this->b, "d"), 46);
         Late* attribute_of_4 = py::not_none(this->b);
         Int attribute_value_4;  SNK_KEEP(attribute_value_4);
         if (py::field_is_set(attribute_of_4, &Late::fields_set_, 0)) {

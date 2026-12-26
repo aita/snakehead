@@ -2703,9 +2703,6 @@ SubPattern* parse(str string, bool istext, Int flags)
     state_->flags = py::stored<Int>(state_, fix_flags_1);
 
     if (source->next != none) {
-        // L1046: assert source.next == ")"
-        SNK_REQUIRE(py::holds_member<0>(source->next, "field 'next' of 'Tokenizer'", "str",
-                "str|NoneType"), 1046);
         if (!(*source->next == ")")) {
             py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(1046);
         }

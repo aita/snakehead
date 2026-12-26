@@ -71,8 +71,8 @@ template <class T> Int Node<T>::count()
     if (this->next == none) {
         return 1;
     }
+            SNK_ROOTS(this, (Int) count_1);
     // L66: return 1 + self.next.count()
-    SNK_REQUIRE(py::not_none_attr_ok(this->next, "count"), 66);  SNK_ROOTS(this, (Int) count_1);
     Int count_1 = py::not_none(this->next)->count();  SNK_KEEP(count_1); SNK_CHECK_GC(66);
     return 1 + count_1;
 }

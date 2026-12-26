@@ -60,9 +60,6 @@ Int Box::fill(Int n)
         this->kids = py::stored<Optional<list<Int>>>(this,
                 Optional<list<Int>>{py::some, list<Int>()});  SNK_GC();
     } else {
-        // L35: self.kids.append(-1)
-        SNK_REQUIRE(py::holds_member<0>(this->kids, "field 'kids' of 'Box'", "list",
-                "list|NoneType"), 35);
         (*this->kids).append(-1);  SNK_GC();
     }
     // L36: for i in range(n):
@@ -80,9 +77,6 @@ Int Box::fill(Int n)
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(36);
-            // L37: self.kids.append(i)
-            SNK_REQUIRE(py::holds_member<0>(this->kids, "field 'kids' of 'Box'", "list",
-                    "list|NoneType"), 37);
             (*this->kids).append(i_big_1);
         }
                 SNK_GC();
@@ -90,16 +84,10 @@ Int Box::fill(Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(36);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                // L37: self.kids.append(i)
-                SNK_REQUIRE(py::holds_member<0>(this->kids, "field 'kids' of 'Box'", "list",
-                        "list|NoneType"), 37);
                 (*this->kids).append(i);
             }
         }
     }
-    // L38: return len(self.kids)
-    SNK_REQUIRE(py::holds_member<0>(this->kids, "field 'kids' of 'Box'", "list", "list|NoneType"),
-            38);
     return py::len(*this->kids);
 }
 
@@ -111,16 +99,11 @@ SNK_SMALL str Box::pick(bool s)
     if (s) {
         this->val = py::stored<std::variant<Int, str, std::monostate>>(this,
                 std::variant<Int, str, std::monostate>{std::in_place_index<1>, "s"});
-        // L44: return self.val + "!"
-        SNK_REQUIRE(py::holds_member<1>(this->val, "field 'val' of 'Box'", "str",
-                "int|str|NoneType"), 44);
         return *std::get_if<1>(&this->val) + "!";
     }
     this->val = py::stored<std::variant<Int, str, std::monostate>>(this,
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 3});
     // L46: return str(self.val + 1)
-    SNK_REQUIRE(py::holds_member<0>(this->val, "field 'val' of 'Box'", "int", "int|str|NoneType"),
-            46);
     str tmp_1 = py::to_str(*std::get_if<0>(&this->val) + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
     return tmp_1;
 }
@@ -146,7 +129,6 @@ Int Box::guarded(bool fail)
     SNK_TRY {
         this->leaf = py::init_rooted(py::make<Leaf>(), 4);  SNK_GC();
         // L57: n = self.leaf.v + step(fail)
-        SNK_REQUIRE(py::not_none_attr_ok(this->leaf, "v"), 57);
         Int tmp_1 = py::not_none(this->leaf)->v;
         Int step_1 = decided::step(fail);  SNK_CHECK(57);
         py::replace(n, tmp_1 + step_1);  SNK_KEEP(n);
@@ -275,15 +257,11 @@ Int step(bool fail)
 // L63: def link(a: Box, b: Box) -> int:
 SNK_SMALL Int link(Box* a, Box* b)
 {
-    SNK_DEF_LEAF("link", 63, Int);  SNK_ROOTS_IN(py::ctx(), a, b, (Int) x);
+    SNK_ROOTS_IN(py::ctx(), a, b, (Int) x);
 
     a->leaf = py::init_rooted(py::make<Leaf>(), 1);
-    // L66: x = a.leaf.v
-    SNK_REQUIRE(py::not_none_attr_ok(a->leaf, "v"), 66);
     Int x = py::not_none(a->leaf)->v;  SNK_KEEP(x); SNK_DROP(a);
     b->leaf = py::init_rooted(py::make<Leaf>(), 2);
-    // L68: return x * 10 + b.leaf.v
-    SNK_REQUIRE(py::not_none_attr_ok(b->leaf, "v"), 68);
     return py::own::add<1>(x * 10, py::not_none(b->leaf)->v);
 }
 

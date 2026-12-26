@@ -579,7 +579,7 @@ void main()
     Same* x = py::init(same_obj.make(), 1);  SNK_KEEP(x); SNK_GC();
     Same* y = py::init(same_obj_1.make(), 1);  SNK_KEEP(y); SNK_GC();
     py::print(py::same_object(x, x), py::same_object(x, y), !py::same_object(x, y));
-            SNK_DROP(y); SNK_GC();
+            SNK_DROP(x, y); SNK_GC();
 
     InList* i = py::init(py::make<InList>(), 1);  SNK_KEEP(i);
     // L337: print(i in [i], InList(1) in [i], [i].index(i), [i, i].count(i), [i] == [i], [i] ==
@@ -661,14 +661,10 @@ void main()
     Next* chain = py::init(next_obj.make(), 1, py::init(py::make<Next>(), 2, nullptr));
             SNK_KEEP(chain); SNK_DROP(make); SNK_GC();
     if (chain->after != none) {
-        // L385: chain.after.x = 5
-        SNK_REQUIRE(py::not_none_store_ok(chain->after, "x"), 385);  SNK_GC();
         py::not_none(chain->after)->x = 5;
-        // L386: print(chain.after.x)
-        SNK_REQUIRE(py::not_none_attr_ok(chain->after, "x"), 386);
         py::print(py::not_none(chain->after)->x);  SNK_CHECK_GC(386);
     }
-            SNK_DROP(chain, x);
+            SNK_DROP(chain);
     py::print(py::init(text_obj.make(), "a")->x);  SNK_DROP(a); SNK_CHECK_GC(387);
 }
 

@@ -190,13 +190,11 @@ Int Tree::total()
     Int n = this->value;  SNK_ROOTS(this, n, (Int) total_1, (Int) total_2);
     if (this->left != none) {
         // L129: n += self.left.total()
-        SNK_REQUIRE(py::not_none_attr_ok(this->left, "total"), 129);
         Int total_1 = py::not_none(this->left)->total();  SNK_KEEP(total_1); SNK_CHECK_GC(129);
         n += total_1;  SNK_KEEP(n);
     }
     if (this->right != none) {
         // L131: n += self.right.total()
-        SNK_REQUIRE(py::not_none_attr_ok(this->right, "total"), 131);
         Int total_2 = py::not_none(this->right)->total();  SNK_KEEP(total_2); SNK_CHECK_GC(131);
         n += total_2;  SNK_KEEP(n);
     }

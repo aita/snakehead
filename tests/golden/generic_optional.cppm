@@ -416,11 +416,7 @@ template <class T> SNK_SMALL void Node<T>::init_(T value, Optional<T> other, Nod
 // L86: def either(self) -> T:
 template <class T> SNK_SMALL T Node<T>::either()
 {
-    SNK_DEF_LEAF("either", 86, T);
-
     if (this->other != none) {
-        // L89: return self.other
-        SNK_REQUIRE(py::holds_value<T>(this->other, "field 'other' of 'Node'", "T"), 89);
         return py::value_of<T>(this->other);
     }
     return this->value;

@@ -44,8 +44,6 @@ Node* root_of(Node* n)
     SNK_DEF("root_of", 20, Node*);
 
     while (n->parent != none) {  SNK_POLL(21);
-        // L22: n = n.parent
-        SNK_REQUIRE(py::not_none_ok(n->parent, "field 'parent' of 'Node'", "Node"), 22);
         n = py::not_none(n->parent);
     }
     return n;

@@ -2009,8 +2009,6 @@ std::pair<bytes, bytes> _snk_class_Popen_bytes::communicate(Optional<bytes> inpu
         if (this->stdin_ != none) {
             if (input != none && py::len(*input) > 0) {
                 SNK_TRY {
-                    // L800: self.stdin.write(input)
-                    SNK_REQUIRE(py::not_none_attr_ok(this->stdin_, "write"), 800);
                     py::not_none(this->stdin_)->write(*input);  SNK_CHECK(800);
                 } SNK_EXCEPT(BrokenPipeError) {
                 } SNK_END_TRY
@@ -2019,7 +2017,6 @@ std::pair<bytes, bytes> _snk_class_Popen_bytes::communicate(Optional<bytes> inpu
         }
         if (this->stdout_ != none) {
             // L805: out = self.stdout.read()
-            SNK_REQUIRE(py::not_none_attr_ok(this->stdout_, "read"), 805);
             bytes read_1 = py::not_none(this->stdout_)->read(Optional<Int>{py::some, -1});
                     SNK_CHECK(805);
             out_ = Optional<bytes>{py::some, read_1};  SNK_KEEP(out_);
@@ -2029,7 +2026,6 @@ std::pair<bytes, bytes> _snk_class_Popen_bytes::communicate(Optional<bytes> inpu
         }
         if (this->stderr_ != none) {
             // L808: err = self.stderr.read()
-            SNK_REQUIRE(py::not_none_attr_ok(this->stderr_, "read"), 808);
             bytes read_2 = py::not_none(this->stderr_)->read(Optional<Int>{py::some, -1});
                     SNK_CHECK(808);
             err = Optional<bytes>{py::some, read_2};  SNK_KEEP(err);
@@ -2253,8 +2249,6 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
         if (this->stdin_ != none) {
             if (input != none && py::len(*input) > 0) {
                 SNK_TRY {
-                    // L899: self.stdin.write(input)
-                    SNK_REQUIRE(py::not_none_attr_ok(this->stdin_, "write"), 899);
                     py::not_none(this->stdin_)->write(*input);  SNK_CHECK(899);
                 } SNK_EXCEPT(BrokenPipeError) {
                 } SNK_END_TRY
@@ -2263,7 +2257,6 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
         }
         if (this->stdout_ != none) {
             // L904: out = self.stdout.read()
-            SNK_REQUIRE(py::not_none_attr_ok(this->stdout_, "read"), 904);
             str read_1 = py::not_none(this->stdout_)->read(Optional<Int>{py::some, -1});
                     SNK_CHECK(904);
             out_ = Optional<str>{py::some, read_1};  SNK_KEEP(out_);
@@ -2273,7 +2266,6 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
         }
         if (this->stderr_ != none) {
             // L907: err = self.stderr.read()
-            SNK_REQUIRE(py::not_none_attr_ok(this->stderr_, "read"), 907);
             str read_2 = py::not_none(this->stderr_)->read(Optional<Int>{py::some, -1});
                     SNK_CHECK(907);
             err = Optional<str>{py::some, read_2};  SNK_KEEP(err);

@@ -141,17 +141,7 @@ template <class T> SNK_SMALL Optional<T> Cell<T>::swap(T x)
 // L49: def get_or(self, d: T) -> T:
 template <class T> SNK_SMALL T Cell<T>::get_or(T d)
 {
-    SNK_DEF_LEAF("get_or", 49, T);
-
-    // L50: return self.v if self.v is not None else d
-    T value_1 = py::unset<T>();
-    if (this->v != none) {
-        SNK_REQUIRE(py::holds_value<T>(this->v, "field 'v' of 'Cell'", "T"), 50);
-        value_1 = py::value_of<T>(this->v);
-    } else {
-        value_1 = d;
-    }
-    return value_1;
+    return this->v != none ? py::value_of<T>(this->v) : d;
 }
 
 // L52: def walrus(self) -> int:
@@ -209,11 +199,7 @@ template <class T> SNK_SMALL void Lazy<T>::init_(T v)
 // L87: def get(self) -> T:
 template <class T> SNK_SMALL T Lazy<T>::get()
 {
-    SNK_DEF_LEAF("get", 87, T);
-
     this->got = py::stored<Optional<T>>(this, py::some_of<T>(this->v));
-    // L89: return self.got
-    SNK_REQUIRE(py::holds_value<T>(this->got, "field 'got' of 'Lazy'", "T"), 89);
     return py::value_of<T>(this->got);
 }
 

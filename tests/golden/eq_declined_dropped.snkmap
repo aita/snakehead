@@ -11,36 +11,36 @@ file eq_declined_dropped.impl.cpp eq_declined_dropped.py
 31 10 def __eq__(self, other: object) -> bool:
 35 11 if not isinstance(other, Draft) or self.n is None:
 36 12 return NotImplemented
-39 13 return self.n == other.n
-f 32 41 10 __eq__
-44 17 def __eq__(self, other: object) -> bool:
-49 18 super().__eq__(other)
-51 19 return False
-f 45 52 17 __eq__
-55 23 def __eq__(self, other: object) -> bool:
-60 24 self.ask(other)
-63 25 return self is not other
-f 56 65 23 __eq__
-68 27 def ask(self, other: object) -> None:
-72 28 if isinstance(other, Draft):
-74 29 super().__eq__(other)
-f 69 78 27 ask
-81 33 def __eq__(self, other: object) -> bool:
-86 34 return super().__eq__(other) if isinstance(other, Chosen) else False
-f 82 94 33 __eq__
-97 38 def __eq__(self, other: object) -> bool:
-102 39 return isinstance(other, Last) and super().__eq__(other)
-f 98 108 38 __eq__
-111 42 def main() -> None:
-115 43 d = Dropped(None)
-118 44 print(d == d, d != d, d == Dropped(1), Dropped(1) == Dropped(1))
-125 45 a = Asking(None)
-127 46 print(a == a, a != a, a == Asking(None))
-131 47 c = Chosen(None)
-134 48 print(c == c, c != c, c == Chosen(None), c == Chosen(1), Chosen(1) == c, Chosen(1) == Chosen(1))
-148 49 e = Last(None)
-150 50 print(e == e, e != e, e == Last(None), e == Last(1), Last(1) == e, Last(1) == Last(1))
-166 51 print([d].count(d), a in [Draft(2), a], [Draft(1), c].index(c))
-f 112 174 42 main
-177 54 main()
-f 178 182 1 <module>
+38 13 return self.n == other.n
+f 32 39 10 __eq__
+42 17 def __eq__(self, other: object) -> bool:
+47 18 super().__eq__(other)
+49 19 return False
+f 43 50 17 __eq__
+53 23 def __eq__(self, other: object) -> bool:
+58 24 self.ask(other)
+61 25 return self is not other
+f 54 63 23 __eq__
+66 27 def ask(self, other: object) -> None:
+70 28 if isinstance(other, Draft):
+72 29 super().__eq__(other)
+f 67 76 27 ask
+79 33 def __eq__(self, other: object) -> bool:
+84 34 return super().__eq__(other) if isinstance(other, Chosen) else False
+f 80 92 33 __eq__
+95 38 def __eq__(self, other: object) -> bool:
+100 39 return isinstance(other, Last) and super().__eq__(other)
+f 96 106 38 __eq__
+109 42 def main() -> None:
+113 43 d = Dropped(None)
+116 44 print(d == d, d != d, d == Dropped(1), Dropped(1) == Dropped(1))
+123 45 a = Asking(None)
+125 46 print(a == a, a != a, a == Asking(None))
+129 47 c = Chosen(None)
+132 48 print(c == c, c != c, c == Chosen(None), c == Chosen(1), Chosen(1) == c, Chosen(1) == Chosen(1))
+146 49 e = Last(None)
+148 50 print(e == e, e != e, e == Last(None), e == Last(1), Last(1) == e, Last(1) == Last(1))
+164 51 print([d].count(d), a in [Draft(2), a], [Draft(1), c].index(c))
+f 110 172 42 main
+175 54 main()
+f 176 180 1 <module>

@@ -20,41 +20,41 @@ f 37 42 11 give
 f 46 55 16 names
 58 24 def second(n: Node | None) -> str:
 64 25 if n and n.next and n.next.name:
-68 26 return n.next.name
-72 27 return "none"
-f 59 73 24 second
-76 30 def text(s: str | None) -> str:
-80 31 assert s
-84 32 return s.upper()
-f 77 85 30 text
-88 35 def size(s: str | None) -> int:
-90 36 return len(s) if s else -1
-94 39 def early(s: str | None, k: int | None) -> int:
-96 40 if not s or not k:
-97 41 return 0
-99 42 return len(s) * k
-103 45 def picked(xs: list[str | None]) -> list[str]:
-107 46 return [x.upper() for x in xs if x]
-f 104 114 45 picked
-117 49 def main() -> None:
-126 50 n = Node("a", Node("b", None))
-129 51 print(names(n), names(None), second(n), second(n.next), second(None))
-137 52 print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3), early("ab", None))
-146 53 try:
-147 54 text("")
+67 26 return n.next.name
+70 27 return "none"
+f 59 71 24 second
+74 30 def text(s: str | None) -> str:
+78 31 assert s
+82 32 return s.upper()
+f 75 83 30 text
+86 35 def size(s: str | None) -> int:
+88 36 return len(s) if s else -1
+92 39 def early(s: str | None, k: int | None) -> int:
+94 40 if not s or not k:
+95 41 return 0
+97 42 return len(s) * k
+101 45 def picked(xs: list[str | None]) -> list[str]:
+105 46 return [x.upper() for x in xs if x]
+f 102 112 45 picked
+115 49 def main() -> None:
+124 50 n = Node("a", Node("b", None))
+127 51 print(names(n), names(None), second(n), second(n.next), second(None))
+135 52 print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3), early("ab", None))
+144 53 try:
+145 54 text("")
+l 145 146
+147 56 print("assert")
 l 147 148
-149 56 print("assert")
-l 149 150
-152 57 print(picked(["a", None, "", "b"]))
-156 58 r = "old"
-158 59 r = give(None) or r
-164 60 r = give("new") or r
-169 61 print(r)
-170 62 k = 3
-171 63 k = k and k - 1
-172 64 k = 0 or k
-173 65 print(k)
-174 66 last: str | None = "z"
-176 67 last = last and give(last + "!")
-186 68 print(last)
-f 118 187 49 main
+150 57 print(picked(["a", None, "", "b"]))
+154 58 r = "old"
+156 59 r = give(None) or r
+162 60 r = give("new") or r
+167 61 print(r)
+168 62 k = 3
+169 63 k = k and k - 1
+170 64 k = 0 or k
+171 65 print(k)
+172 66 last: str | None = "z"
+174 67 last = last and give(last + "!")
+184 68 print(last)
+f 116 185 49 main

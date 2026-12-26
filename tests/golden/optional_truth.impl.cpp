@@ -64,8 +64,6 @@ SNK_SMALL str second(Node* n)
     if (n != none && n->next != none) {
         SNK_REQUIRE(py::not_none_attr_ok(n->next, "name"), 25);
         if (py::len(py::not_none(n->next)->name) != 0) {
-            // L26: return n.next.name
-            SNK_REQUIRE(py::not_none_attr_ok(n->next, "name"), 26);
             return py::not_none(n->next)->name;
         }
     }

@@ -560,19 +560,8 @@ str IPv6Address::repr_()
 // L443: def __hash__(self) -> int:
 Int IPv6Address::hash_()
 {
-    SNK_LIB_FRAME(Int);
-
-    // L444: return hash((self._ip, "" if self.scope_id is None else self.scope_id))
-    Int tmp_1 = this->_ip;
-    str value_1;
-    if (this->scope_id == none) {
-        value_1 = "";
-    } else {
-        SNK_REQUIRE(py::holds_member<0>(this->scope_id, "field 'scope_id' of 'IPv6Address'", "str",
-                "str|NoneType"), 444);
-        value_1 = *this->scope_id;
-    }
-    return py::hash_tuple(std::pair<Int, str>{tmp_1, value_1});
+    return py::hash_tuple(std::pair<Int, str>{this->_ip,
+            this->scope_id == none ? "" : *this->scope_id});
 }
 
 // L446: def _full(self) -> str:

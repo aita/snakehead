@@ -2211,20 +2211,20 @@ l 220 223
 246 153 return self
 250 155 def _snk_packed(self, data: bytes) -> bytes:
 255 156 return b"" if self._compressor is None else self._compressor.compress(data)
-267 158 def _snk_rest(self) -> bytes:
-272 159 return b"" if self._compressor is None else self._compressor.flush()
-287 174 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None = None, check: int = -1,
-295 177 """Open an LZMA-compressed file in binary or text mode.
-298 199 text = check_text(mode, encoding, errors, newline, "'")
-305 200 file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
-310 201 if text:
-313 202 return as_text(file, encoding, errors, newline)
-323 203 return file
-335 21 import io
-339 25 from _lzma import (
-340 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-341 0 
-346 21 import io
+266 158 def _snk_rest(self) -> bytes:
+271 159 return b"" if self._compressor is None else self._compressor.flush()
+285 174 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: int | None = None, check: int = -1,
+293 177 """Open an LZMA-compressed file in binary or text mode.
+296 199 text = check_text(mode, encoding, errors, newline, "'")
+303 200 file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
+308 201 if text:
+311 202 return as_text(file, encoding, errors, newline)
+322 203 return file
+329 21 import io
+333 25 from _lzma import (
+334 32 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+335 0 
+340 21 import io
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 51 54 def sqrt(x: float, /) -> float:

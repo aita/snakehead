@@ -191,9 +191,7 @@ void Slot::read(Int how)
     SNK_TRY {
         if (this->at != none && this->tag != none) {
             // L119: print(self.at.x, self.at.unit(), self.tag.n)
-            SNK_REQUIRE(py::not_none_attr_ok(this->at, "x"), 119);
             double snk_u = py::not_none(this->at).x;
-            SNK_REQUIRE(py::not_none_attr_ok(this->at, "unit"), 119);
             Vec unit_1 = py::not_none(this->at).unit();  SNK_KEEP(unit_1); SNK_CHECK(119);
             SNK_REQUIRE(py::not_none_attr_ok(this->tag, "n"), 119);
             py::print(snk_u, unit_1, py::not_none(this->tag).n);
@@ -602,7 +600,6 @@ void main()
             SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(246);
     if (body->last != none) {
         // L248: print(body.last.unit(), -body.last)
-        SNK_REQUIRE(py::not_none_attr_ok(body->last, "unit"), 248);
         Vec unit_1 = py::not_none(body->last).unit();  SNK_KEEP(unit_1); SNK_CHECK(248);
         SNK_REQUIRE(py::holds_member<0>(body->last, "field 'last' of 'Body'", "Vec",
                 "Vec|NoneType"), 248);

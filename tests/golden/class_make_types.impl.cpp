@@ -90,20 +90,13 @@ SNK_SMALL str Tag::show()
 {
     SNK_DEF("show", 34, str);
 
-    // L35: legs = self.animal.legs if self.animal is not None else 0
-    Int value_1;
-    if (this->animal != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(this->animal, "legs"), 35);
-        value_1 = Int(py::not_none(this->animal)->legs);
-    } else {
-        value_1 = Int(0);
-    }
-    std::int64_t legs = value_1.value();  SNK_ROOTS(this, value_1, (str) value_2);
+    std::int64_t legs = (this->animal != none ? Int(py::not_none(this->animal)->legs)
+            : Int(0)).value();  SNK_ROOTS(this, (str) value_1);
     // L36: return f"{type(self).__name__} {self.value} {legs} {self.scale}"
-    str value_2 = py::format(py::type_attr_name(py::type_of(this)), " ",
+    str value_1 = py::format(py::type_attr_name(py::type_of(this)), " ",
             class_make_types::union_text_(this->value), " ", legs, " ", this->scale);
-            SNK_KEEP(value_2); SNK_CHECK_GC(36);
-    return value_2;
+            SNK_KEEP(value_1); SNK_CHECK_GC(36);
+    return value_1;
 }
 
 // L23: def of(cls, value: int | str | None) -> "Tag":

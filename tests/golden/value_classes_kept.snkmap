@@ -262,9 +262,9 @@ f 493 501 300 nevertuple
 659 381 print(al2.x)
 661 383 chain = Next(1, Next(2, None))
 663 384 if chain.after is not None:
-665 385 chain.after.x = 5
-668 386 print(chain.after.x)
-672 387 print(Text("a").x)
-f 510 673 305 main
-676 390 main()
-f 677 681 1 <module>
+664 385 chain.after.x = 5
+665 386 print(chain.after.x)
+668 387 print(Text("a").x)
+f 510 669 305 main
+672 390 main()
+f 673 677 1 <module>

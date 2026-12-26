@@ -844,75 +844,75 @@ l 2327 2334
 2697 1042 p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE != 0, 0)
 2701 1043 state.flags = fix_flags(istext, state.flags)
 2705 1045 if source.next is not None:
-2707 1046 assert source.next == ")"
-2713 1047 raise source.error("unbalanced parenthesis")
-2718 1049 for g in state.grouprefpos:
-2722 1050 if g >= state.groups():
-2724 1051 pattern: str | bytes = string if istext else string.encode("latin-1")
-2736 1052 raise PatternError(f"invalid group reference {g}", pattern, state.grouprefpos[g])
-2753 1054 if flags & SRE_FLAG_DEBUG != 0:
-2754 1055 p.dump()
-2757 1057 return p
-2765 1060 def parse_template(source: str, istext: bool, groups: int,
-2774 1066 s = Tokenizer(source, istext)
-2776 1067 literals: list[str] = []
-2777 1068 indices: list[int] = []
-2778 1069 literal: list[str] = []
-2779 1070 while True:
-2780 1071 this = s.get()
-2781 1072 if this is None:
-2782 1073 break   # end of replacement string
-2787 1074 if this[0] != "\\":
-2790 1075 literal.append(this)
-2791 1076 continue
-2795 1077 c = this[1]
-2798 1078 index = -1
-2799 1079 pos = 0
-2800 1080 if c == "g":
-2803 1081 if not s.match("<"):
-2806 1082 raise s.error("missing <")
-2810 1083 name = s.getuntil(">", "group name")
-2811 1084 pos = len(name) + 1
-2812 1085 if not (name.isdecimal() and name.isascii()):
-2813 1086 s.checkgroupname(name, 1)
-2814 1087 index = groupindex.get(name, -1)
-2815 1088 if index < 0:
-2817 1089 raise IndexError(f"unknown group name {name!r}")
-2821 1091 index = _group_number(s, name)
-2824 1092 elif c == "0":
-2825 1093 if s.next_in(OCTDIGITS):
-2827 1094 this += s.take()
-2830 1095 if s.next_in(OCTDIGITS):
-2832 1096 this += s.take()
-2838 1097 literal.append(chr(int(this[1:], 8) & 0xff))
-2844 1098 elif c in DIGITS:
-2845 1099 isoctal = False
-2846 1100 if s.next_in(DIGITS):
-2848 1101 this += s.take()
-2858 1102 if c in OCTDIGITS and this[2] in OCTDIGITS and s.next_in(OCTDIGITS):
-2863 1103 this += s.take()
-2866 1104 isoctal = True
-2867 1105 value = int(this[1:], 8)
-2871 1106 if value > 0o377:
-2873 1107 raise _octal_error(s, this)
-2878 1108 literal.append(chr(value))
-2884 1109 if not isoctal:
-2885 1110 index = int(this[1:])
-2889 1111 pos = len(this) - 1
-2892 1113 char = _escape_char(c)
-2893 1114 if char >= 0:
-2895 1115 this = chr(char)
-2897 1116 elif c in ASCIILETTERS:
-2899 1117 raise s.error("bad escape " + this, len(this))
-2903 1118 literal.append(this)
-2906 1119 if index >= 0:
-2907 1120 if index > groups:
-2909 1121 raise s.error(f"invalid group reference {index}", pos)
-2915 1122 literals.append("".join(literal))
-2916 1123 literal.clear()
-2917 1124 indices.append(index)
-2921 1125 literals.append("".join(literal))
-2922 1126 return literals, indices
+2706 1046 assert source.next == ")"
+2710 1047 raise source.error("unbalanced parenthesis")
+2715 1049 for g in state.grouprefpos:
+2719 1050 if g >= state.groups():
+2721 1051 pattern: str | bytes = string if istext else string.encode("latin-1")
+2733 1052 raise PatternError(f"invalid group reference {g}", pattern, state.grouprefpos[g])
+2750 1054 if flags & SRE_FLAG_DEBUG != 0:
+2751 1055 p.dump()
+2754 1057 return p
+2762 1060 def parse_template(source: str, istext: bool, groups: int,
+2771 1066 s = Tokenizer(source, istext)
+2773 1067 literals: list[str] = []
+2774 1068 indices: list[int] = []
+2775 1069 literal: list[str] = []
+2776 1070 while True:
+2777 1071 this = s.get()
+2778 1072 if this is None:
+2779 1073 break   # end of replacement string
+2784 1074 if this[0] != "\\":
+2787 1075 literal.append(this)
+2788 1076 continue
+2792 1077 c = this[1]
+2795 1078 index = -1
+2796 1079 pos = 0
+2797 1080 if c == "g":
+2800 1081 if not s.match("<"):
+2803 1082 raise s.error("missing <")
+2807 1083 name = s.getuntil(">", "group name")
+2808 1084 pos = len(name) + 1
+2809 1085 if not (name.isdecimal() and name.isascii()):
+2810 1086 s.checkgroupname(name, 1)
+2811 1087 index = groupindex.get(name, -1)
+2812 1088 if index < 0:
+2814 1089 raise IndexError(f"unknown group name {name!r}")
+2818 1091 index = _group_number(s, name)
+2821 1092 elif c == "0":
+2822 1093 if s.next_in(OCTDIGITS):
+2824 1094 this += s.take()
+2827 1095 if s.next_in(OCTDIGITS):
+2829 1096 this += s.take()
+2835 1097 literal.append(chr(int(this[1:], 8) & 0xff))
+2841 1098 elif c in DIGITS:
+2842 1099 isoctal = False
+2843 1100 if s.next_in(DIGITS):
+2845 1101 this += s.take()
+2855 1102 if c in OCTDIGITS and this[2] in OCTDIGITS and s.next_in(OCTDIGITS):
+2860 1103 this += s.take()
+2863 1104 isoctal = True
+2864 1105 value = int(this[1:], 8)
+2868 1106 if value > 0o377:
+2870 1107 raise _octal_error(s, this)
+2875 1108 literal.append(chr(value))
+2881 1109 if not isoctal:
+2882 1110 index = int(this[1:])
+2886 1111 pos = len(this) - 1
+2889 1113 char = _escape_char(c)
+2890 1114 if char >= 0:
+2892 1115 this = chr(char)
+2894 1116 elif c in ASCIILETTERS:
+2896 1117 raise s.error("bad escape " + this, len(this))
+2900 1118 literal.append(this)
+2903 1119 if index >= 0:
+2904 1120 if index > groups:
+2906 1121 raise s.error(f"invalid group reference {index}", pos)
+2912 1122 literals.append("".join(literal))
+2913 1123 literal.clear()
+2914 1124 indices.append(index)
+2918 1125 literals.append("".join(literal))
+2919 1126 return literals, indices
 file re._compiler.cppm ../../stdlib/re/_compiler.py
 63 517 class _Prefix:
 78 680 class _Dis:
@@ -2782,25 +2782,25 @@ file re._engine.impl.cpp ../../stdlib/re/_engine.py
 2746 1659 return True
 2748 1660 st.reset()
 2749 1661 if program.run is not None:
-2751 1662 ptr = _after_run(st, program.run, ptr)
-2755 1663 continue
-2758 1664 ptr = _after(text, ptr) if program.istext else ptr + 1
-2763 1667 st.ptr = ptr
-2766 1668 if _match(st, node, True):
-2768 1669 return True
-2770 1670 st.must_advance = False
-2771 1671 if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
-2773 1672 st.start = end
-2774 1673 st.ptr = end
-2775 1674 return False
-2777 1675 while ptr < end:
-2778 1676 ptr = _after(text, ptr) if program.istext else ptr + 1
-2780 1677 st.reset()
-2781 1678 st.start = ptr
-2782 1679 st.ptr = ptr
-2785 1680 if _match(st, node, False):
-2787 1681 return True
-2790 1682 return False
+2750 1662 ptr = _after_run(st, program.run, ptr)
+2752 1663 continue
+2755 1664 ptr = _after(text, ptr) if program.istext else ptr + 1
+2760 1667 st.ptr = ptr
+2763 1668 if _match(st, node, True):
+2765 1669 return True
+2767 1670 st.must_advance = False
+2768 1671 if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
+2770 1672 st.start = end
+2771 1673 st.ptr = end
+2772 1674 return False
+2774 1675 while ptr < end:
+2775 1676 ptr = _after(text, ptr) if program.istext else ptr + 1
+2777 1677 st.reset()
+2778 1678 st.start = ptr
+2779 1679 st.ptr = ptr
+2782 1680 if _match(st, node, False):
+2784 1681 return True
+2787 1682 return False
 file re.cppm ../../stdlib/re/__init__.py
 210 204 class _Template[AnyStr: (str, bytes)]:
 224 207 def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:

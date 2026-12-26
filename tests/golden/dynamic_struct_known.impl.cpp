@@ -34,25 +34,18 @@ Any R::go(Any d)
     SNK_DEF("go", 49, Any);
 
     static constinit const py::dyn::Site site_F_1{"F"};
-            SNK_ROOTS(this, d, (Any) tmp_1, (Any) tmp_2, (std::variant<bytes, str>) tmp_3,
-                    (Any) tmp_4, (std::variant<bytearray, bytes>) tmp_5);
+            SNK_ROOTS(this, d, (Any) tmp_1, (std::variant<bytes, str>) tmp_2,
+                    (std::variant<bytearray, bytes>) tmp_3);
     // L50: return struct.unpack(self.F, d)
     Any tmp_1 = py::dyn::getattr(site_F_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_1, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
-    std::variant<bytes, str> tmp_3 =
-            py::dyn::to_union<std::variant<bytes, str>>(tmp_2, "bytes | str");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(50);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});
-            SNK_KEEP(tmp_4); SNK_DROP(d, tmp_1, tmp_2); SNK_CHECK_GC(50);
-    std::variant<bytearray, bytes> tmp_5 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_4, "bytearray | bytes");
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(50);
-    tuple_of<Any> unpack_1 = ::snk::struct_::unpack(tmp_3, tmp_5);
-            SNK_DROP(tmp_3, tmp_5); SNK_CHECK(50);
+    std::variant<bytes, str> tmp_2 =
+            py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(50);
+    std::variant<bytearray, bytes> tmp_3 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_3); SNK_DROP(d); SNK_CHECK_GC(50);
+    tuple_of<Any> unpack_1 = ::snk::struct_::unpack(tmp_2, tmp_3);
+            SNK_DROP(tmp_2, tmp_3); SNK_CHECK(50);
     return py::box(unpack_1);
 }
 
@@ -96,23 +89,20 @@ Int Reader::go(Any d)
 
     // L79: a, b, c = self.s.unpack(d)
     ::snk::struct_::Struct* part_layout = this->s;
-            SNK_ROOTS(this, d, part_layout, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
+            SNK_ROOTS(this, d, part_layout, (std::variant<bytearray, bytes>) tmp_1,
                     (tuple_of<Any>) unpack_1, (std::tuple<Int, Int, Int>) part_layout_result,
                     (py::shadow::ErasedWide) held);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
-    std::variant<bytearray, bytes> tmp_2 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(79);
-    tuple_of<Any> unpack_1 = part_layout->unpack(tmp_2);  SNK_KEEP(unpack_1); SNK_CHECK(79);
+    std::variant<bytearray, bytes> tmp_1 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
+    tuple_of<Any> unpack_1 = part_layout->unpack(tmp_1);  SNK_KEEP(unpack_1); SNK_CHECK(79);
     std::tuple<Int, Int, Int> part_layout_result =
             [](const Any& v) -> std::tuple<Int, Int, Int> {
              return [](const Any& t) { return std::tuple<Int, Int, Int>{
             py::dyn::to_int(py::dyn::item(t, 0)), py::dyn::to_int(py::dyn::item(t, 1)),
             py::dyn::to_int(py::dyn::item(t, 2))};
             }(py::dyn::tuple_sized(v, 3, "tuple[int, int, int]")); }(py::box(unpack_1));
-            SNK_KEEP(part_layout_result); SNK_DROP(d, part_layout, tmp_1, tmp_2, unpack_1);
+            SNK_KEEP(part_layout_result); SNK_DROP(d, part_layout, tmp_1, unpack_1);
             SNK_CHECK_GC(79);
     auto held = part_layout_result;  SNK_KEEP(held);
     auto& [a, b, c] = held;
@@ -128,20 +118,17 @@ Any Reader::go2(Any d)
     static constinit const py::dyn::Site site_unpack_from_1{"unpack_from"};
     // L83: return self.two.unpack(d), self.HEAD.unpack_from(d)
     ::snk::struct_::Struct* self_1 = this->two;
-            SNK_ROOTS(this, d, self_1, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
-    std::variant<bytearray, bytes> tmp_2 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(83);
-    tuple_of<Any> unpack_1 = self_1->unpack(tmp_2);  SNK_DROP(self_1, tmp_2); SNK_CHECK(83);
-    Any tmp_3 = py::box(unpack_1);  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::dyn::getattr(site_HEAD_1, py::box(this));  SNK_KEEP(tmp_4); SNK_CHECK_GC(83);
-    Any tmp_5 = py::dyn::callmethod(site_unpack_from_1, tmp_4, {d});
-            SNK_KEEP(tmp_5); SNK_DROP(d, tmp_4); SNK_CHECK(83);
-    return py::box(std::pair<Any, Any>{tmp_3, tmp_5});
+            SNK_ROOTS(this, d, self_1, (std::variant<bytearray, bytes>) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3, (Any) tmp_4);
+    std::variant<bytearray, bytes> tmp_1 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+    tuple_of<Any> unpack_1 = self_1->unpack(tmp_1);  SNK_DROP(self_1, tmp_1); SNK_CHECK(83);
+    Any tmp_2 = py::box(unpack_1);  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_3 = py::dyn::getattr(site_HEAD_1, py::box(this));  SNK_KEEP(tmp_3); SNK_CHECK_GC(83);
+    Any tmp_4 = py::dyn::callmethod(site_unpack_from_1, tmp_3, {d});
+            SNK_KEEP(tmp_4); SNK_DROP(d, tmp_3); SNK_CHECK(83);
+    return py::box(std::pair<Any, Any>{tmp_2, tmp_4});
 }
 
 // L85: def next(self, d):
@@ -151,15 +138,12 @@ Int Reader::next(Any d)
 
     // L86: x = self.s.unpack_from(d, self.at)
     ::snk::struct_::Struct* part_layout = this->s;
-            SNK_ROOTS(this, d, part_layout, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
+            SNK_ROOTS(this, d, part_layout, (std::variant<bytearray, bytes>) tmp_1,
                     (tuple_of<Any>) unpack_from_1, (std::tuple<Int, Int, Int>) part_layout_result);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
-    std::variant<bytearray, bytes> tmp_2 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
-    tuple_of<Any> unpack_from_1 = part_layout->unpack_from(tmp_2, py::box(this->at));
+    std::variant<bytearray, bytes> tmp_1 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
+    tuple_of<Any> unpack_from_1 = part_layout->unpack_from(tmp_1, py::box(this->at));
             SNK_KEEP(unpack_from_1); SNK_CHECK_GC(86);
     std::tuple<Int, Int, Int> part_layout_result =
             [](const Any& v) -> std::tuple<Int, Int, Int> {
@@ -167,7 +151,7 @@ Int Reader::next(Any d)
             py::dyn::to_int(py::dyn::item(t, 0)), py::dyn::to_int(py::dyn::item(t, 1)),
             py::dyn::to_int(py::dyn::item(t, 2))};
             }(py::dyn::tuple_sized(v, 3, "tuple[int, int, int]")); }(py::box(unpack_from_1));
-            SNK_KEEP(part_layout_result); SNK_DROP(d, part_layout, tmp_1, tmp_2, unpack_from_1);
+            SNK_KEEP(part_layout_result); SNK_DROP(d, part_layout, tmp_1, unpack_from_1);
             SNK_CHECK_GC(86);
     std::tuple<Int, Int, Int> x = part_layout_result;  SNK_DROP(part_layout_result);
     this->at += this->s->size;
@@ -194,25 +178,18 @@ Any H::f(Any d)
     SNK_DEF("f", 103, Any);
 
     static constinit const py::dyn::Site site_FMT_1{"FMT"};
-            SNK_ROOTS(this, d, (Any) tmp_1, (Any) tmp_2, (std::variant<bytes, str>) tmp_3,
-                    (Any) tmp_4, (std::variant<bytearray, bytes>) tmp_5);
+            SNK_ROOTS(this, d, (Any) tmp_1, (std::variant<bytes, str>) tmp_2,
+                    (std::variant<bytearray, bytes>) tmp_3);
     // L104: return struct.unpack(self.FMT, d)
     Any tmp_1 = py::dyn::getattr(site_FMT_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(104);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_1, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(104);
-    std::variant<bytes, str> tmp_3 =
-            py::dyn::to_union<std::variant<bytes, str>>(tmp_2, "bytes | str");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(104);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});
-            SNK_KEEP(tmp_4); SNK_DROP(d, tmp_1, tmp_2); SNK_CHECK_GC(104);
-    std::variant<bytearray, bytes> tmp_5 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_4, "bytearray | bytes");
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(104);
-    tuple_of<Any> unpack_1 = ::snk::struct_::unpack(tmp_3, tmp_5);
-            SNK_DROP(tmp_3, tmp_5); SNK_CHECK(104);
+    std::variant<bytes, str> tmp_2 =
+            py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(104);
+    std::variant<bytearray, bytes> tmp_3 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_3); SNK_DROP(d); SNK_CHECK_GC(104);
+    tuple_of<Any> unpack_1 = ::snk::struct_::unpack(tmp_2, tmp_3);
+            SNK_DROP(tmp_2, tmp_3); SNK_CHECK(104);
     return py::box(unpack_1);
 }
 
@@ -220,28 +197,20 @@ Any H::f(Any d)
 Any H::g(Any d)
 {
     SNK_DEF("g", 107, Any);
-    SNK_ROOTS(this, d, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (Any) tmp_3,
-            (std::variant<bytearray, bytes>) tmp_4);
+    SNK_ROOTS(d, (std::variant<bytes, str>) tmp_1, (std::variant<bytearray, bytes>) tmp_2);
 
     // L108: return struct.unpack(H.FMT, d)
     SNK_REQUIRE(py::var_is_set(dynamic_struct_known::snk_h_set_Zudyncls_HZd_FMT,
             py::FaultKind::NameError, "name '_dyncls_H$_FMT' is not defined"), 108);  SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {dynamic_struct_known::snk_u_Zudyncls_HZd_FMT, py::box(str("bytes | str")),
-            py::box(&py::BytesObject::descriptor), py::box(&py::StrObject::descriptor)});
+    std::variant<bytes, str> tmp_1 =
+            py::dyn::to_union<std::variant<bytes, str>>(
+            dynamic_struct_known::snk_u_Zudyncls_HZd_FMT, "bytes | str");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(108);
-    std::variant<bytes, str> tmp_2 =
-            py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(108);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});
-            SNK_KEEP(tmp_3); SNK_DROP(d, tmp_1); SNK_CHECK_GC(108);
-    std::variant<bytearray, bytes> tmp_4 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_3, "bytearray | bytes");
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(108);
-    tuple_of<Any> unpack_1 = ::snk::struct_::unpack(tmp_2, tmp_4);
-            SNK_DROP(tmp_2, tmp_4); SNK_CHECK(108);
+    std::variant<bytearray, bytes> tmp_2 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_2); SNK_DROP(d); SNK_CHECK_GC(108);
+    tuple_of<Any> unpack_1 = ::snk::struct_::unpack(tmp_1, tmp_2);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(108);
     return py::box(unpack_1);
 }
 
@@ -249,25 +218,17 @@ Any H::g(Any d)
 Any H::h(Any d, Any fmt)
 {
     SNK_DEF("h", 111, Any);
-    SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (Any) tmp_3,
-            (std::variant<bytearray, bytes>) tmp_4);
+    SNK_ROOTS(d, (std::variant<bytes, str>) tmp_1, (std::variant<bytearray, bytes>) tmp_2);
 
     // L112: return struct.unpack(fmt, d)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {fmt, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
-    std::variant<bytes, str> tmp_2 =
-            py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(112);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});
-            SNK_KEEP(tmp_3); SNK_DROP(d, fmt, tmp_1); SNK_CHECK_GC(112);
-    std::variant<bytearray, bytes> tmp_4 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_3, "bytearray | bytes");
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(112);
-    tuple_of<Any> unpack_1 = ::snk::struct_::unpack(tmp_2, tmp_4);
-            SNK_DROP(tmp_2, tmp_4); SNK_CHECK(112);
+    std::variant<bytes, str> tmp_1 =
+            py::dyn::to_union<std::variant<bytes, str>>(fmt, "bytes | str");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
+    std::variant<bytearray, bytes> tmp_2 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_2); SNK_DROP(d); SNK_CHECK_GC(112);
+    tuple_of<Any> unpack_1 = ::snk::struct_::unpack(tmp_1, tmp_2);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(112);
     return py::box(unpack_1);
 }
 
@@ -275,103 +236,91 @@ Any H::h(Any d, Any fmt)
 Any H::snk_h_ov200_h(Any d, Any fmt)
 {
     SNK_DEF("h", 111, Any);
-    SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-            (std::tuple<Int, Int, Int>) tmp_3);
+    SNK_ROOTS(d, fmt, (std::variant<bytearray, bytes>) tmp_1, (tuple_of<Any>) unpack_1,
+            (std::tuple<Int, Int, Int>) tmp_2);
 
     // L112: return struct.unpack(fmt, d)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
-    std::variant<bytearray, bytes> tmp_2 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(112);
+    std::variant<bytearray, bytes> tmp_1 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
     tuple_of<Any> unpack_1 = ::snk::struct_::unpack(
-            std::variant<bytes, str>{std::in_place_index<1>, "<hhI"}, tmp_2);
+            std::variant<bytes, str>{std::in_place_index<1>, "<hhI"}, tmp_1);
             SNK_KEEP(unpack_1); SNK_CHECK(112);
-    std::tuple<Int, Int, Int> tmp_3 =
+    std::tuple<Int, Int, Int> tmp_2 =
             [](const Any& v) -> std::tuple<Int, Int, Int> {
              return [](const Any& t) { return std::tuple<Int, Int, Int>{
             py::dyn::to_int(py::dyn::item(t, 0)), py::dyn::to_int(py::dyn::item(t, 1)),
             py::dyn::to_int(py::dyn::item(t, 2))};
             }(py::dyn::tuple_sized(v, 3, "tuple[int, int, int]")); }(py::box(unpack_1));
-            SNK_KEEP(tmp_3); SNK_DROP(d, fmt, tmp_1, tmp_2, unpack_1); SNK_CHECK_GC(112);
-    return py::box(tmp_3);
+            SNK_KEEP(tmp_2); SNK_DROP(d, fmt, tmp_1, unpack_1); SNK_CHECK_GC(112);
+    return py::box(tmp_2);
 }
 
 // L111: def h(d, fmt="<hhi"):
 Any H::snk_h_ov250_h(Any d, Any fmt)
 {
     SNK_DEF("h", 111, Any);
-    SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-            (std::tuple<Int, Int, Int>) tmp_3);
+    SNK_ROOTS(d, fmt, (std::variant<bytearray, bytes>) tmp_1, (tuple_of<Any>) unpack_1,
+            (std::tuple<Int, Int, Int>) tmp_2);
 
     // L112: return struct.unpack(fmt, d)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
-    std::variant<bytearray, bytes> tmp_2 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(112);
+    std::variant<bytearray, bytes> tmp_1 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
     tuple_of<Any> unpack_1 = ::snk::struct_::unpack(
-            std::variant<bytes, str>{std::in_place_index<1>, "<hhi"}, tmp_2);
+            std::variant<bytes, str>{std::in_place_index<1>, "<hhi"}, tmp_1);
             SNK_KEEP(unpack_1); SNK_CHECK(112);
-    std::tuple<Int, Int, Int> tmp_3 =
+    std::tuple<Int, Int, Int> tmp_2 =
             [](const Any& v) -> std::tuple<Int, Int, Int> {
              return [](const Any& t) { return std::tuple<Int, Int, Int>{
             py::dyn::to_int(py::dyn::item(t, 0)), py::dyn::to_int(py::dyn::item(t, 1)),
             py::dyn::to_int(py::dyn::item(t, 2))};
             }(py::dyn::tuple_sized(v, 3, "tuple[int, int, int]")); }(py::box(unpack_1));
-            SNK_KEEP(tmp_3); SNK_DROP(d, fmt, tmp_1, tmp_2, unpack_1); SNK_CHECK_GC(112);
-    return py::box(tmp_3);
+            SNK_KEEP(tmp_2); SNK_DROP(d, fmt, tmp_1, unpack_1); SNK_CHECK_GC(112);
+    return py::box(tmp_2);
 }
 
 // L111: def h(d, fmt="<hhi"):
 Any H::snk_h_ov300_h(Any d, Any fmt)
 {
     SNK_DEF("h", 111, Any);
-    SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-            (std::pair<Int, Int>) tmp_3);
+    SNK_ROOTS(d, fmt, (std::variant<bytearray, bytes>) tmp_1, (tuple_of<Any>) unpack_1,
+            (std::pair<Int, Int>) tmp_2);
 
     // L112: return struct.unpack(fmt, d)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
-    std::variant<bytearray, bytes> tmp_2 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(112);
+    std::variant<bytearray, bytes> tmp_1 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
     tuple_of<Any> unpack_1 = ::snk::struct_::unpack(
-            std::variant<bytes, str>{std::in_place_index<1>, "<ii"}, tmp_2);
+            std::variant<bytes, str>{std::in_place_index<1>, "<ii"}, tmp_1);
             SNK_KEEP(unpack_1); SNK_CHECK(112);
-    std::pair<Int, Int> tmp_3 = [](const Any& v) -> std::pair<Int, Int> {
+    std::pair<Int, Int> tmp_2 = [](const Any& v) -> std::pair<Int, Int> {
              return [](const Any& t) { return std::pair<Int, Int>{
             py::dyn::to_int(py::dyn::item(t, 0)), py::dyn::to_int(py::dyn::item(t, 1))};
             }(py::dyn::tuple_sized(v, 2, "tuple[int, int]")); }(py::box(unpack_1));
-            SNK_KEEP(tmp_3); SNK_DROP(d, fmt, tmp_1, tmp_2, unpack_1); SNK_CHECK_GC(112);
-    return py::box(tmp_3);
+            SNK_KEEP(tmp_2); SNK_DROP(d, fmt, tmp_1, unpack_1); SNK_CHECK_GC(112);
+    return py::box(tmp_2);
 }
 
 // L111: def h(d, fmt="<hhi"):
 Any H::snk_h_ov350_h(Any d, Any fmt)
 {
     SNK_DEF("h", 111, Any);
-    SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-            (std::tuple<Int>) tmp_3);
+    SNK_ROOTS(d, fmt, (std::variant<bytearray, bytes>) tmp_1, (tuple_of<Any>) unpack_1,
+            (std::tuple<Int>) tmp_2);
 
     // L112: return struct.unpack(fmt, d)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
-    std::variant<bytearray, bytes> tmp_2 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(112);
+    std::variant<bytearray, bytes> tmp_1 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
     tuple_of<Any> unpack_1 = ::snk::struct_::unpack(
-            std::variant<bytes, str>{std::in_place_index<1>, "<q"}, tmp_2);
+            std::variant<bytes, str>{std::in_place_index<1>, "<q"}, tmp_1);
             SNK_KEEP(unpack_1); SNK_CHECK(112);
-    std::tuple<Int> tmp_3 = [](const Any& v) -> std::tuple<Int> {
+    std::tuple<Int> tmp_2 = [](const Any& v) -> std::tuple<Int> {
              return [](const Any& t) { return std::tuple<Int>{py::dyn::to_int(py::dyn::item(t, 0))};
             }(py::dyn::tuple_sized(v, 1, "tuple[int]")); }(py::box(unpack_1));
-            SNK_KEEP(tmp_3); SNK_DROP(d, fmt, tmp_1, tmp_2, unpack_1); SNK_CHECK_GC(112);
-    return py::box(tmp_3);
+            SNK_KEEP(tmp_2); SNK_DROP(d, fmt, tmp_1, unpack_1); SNK_CHECK_GC(112);
+    return py::box(tmp_2);
 }
 
 // L114: def named(self, name):
@@ -402,24 +351,21 @@ Int local(Any d)
     SNK_DEF("local", 11, Int);
 
     str fmt = "<hhi";
-            SNK_ROOTS(d, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
-                    (tuple_of<Any>) unpack_1, (py::shadow::ErasedWide) held);
+            SNK_ROOTS(d, fmt, (std::variant<bytearray, bytes>) tmp_1, (tuple_of<Any>) unpack_1,
+                    (py::shadow::ErasedWide) held);
     // L13: a, b, c = struct.unpack(fmt, d)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    std::variant<bytearray, bytes> tmp_2 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
+    std::variant<bytearray, bytes> tmp_1 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
     tuple_of<Any> unpack_1 = ::snk::struct_::unpack(
-            std::variant<bytes, str>{std::in_place_index<1>, fmt}, tmp_2);
+            std::variant<bytes, str>{std::in_place_index<1>, fmt}, tmp_1);
             SNK_KEEP(unpack_1); SNK_CHECK(13);
     auto held = [](const Any& v) -> std::tuple<Int, Int, Int> {
              return [](const Any& t) { return std::tuple<Int, Int, Int>{
             py::dyn::to_int(py::dyn::item(t, 0)), py::dyn::to_int(py::dyn::item(t, 1)),
             py::dyn::to_int(py::dyn::item(t, 2))};
             }(py::dyn::tuple_sized(v, 3, "tuple[int, int, int]")); }(py::box(unpack_1));
-            SNK_KEEP(held); SNK_DROP(d, fmt, tmp_1, tmp_2, unpack_1); SNK_GC();
+            SNK_KEEP(held); SNK_DROP(d, fmt, tmp_1, unpack_1); SNK_GC();
     auto& [a, b, c] = held;  SNK_CHECK(13);
     return py::own::add<1>(a + b, c);
 }
@@ -428,26 +374,23 @@ Int local(Any d)
 std::pair<Int, Int> choice(Any d, bool big)
 {
     SNK_DEF("choice", 17, std::pair<Int, Int>);
-    SNK_ROOTS(d, (str) fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
-            (tuple_of<Any>) unpack_1, (std::tuple<Int, Int, Int>) x);
+    SNK_ROOTS(d, (str) fmt, (std::variant<bytearray, bytes>) tmp_1, (tuple_of<Any>) unpack_1,
+            (std::tuple<Int, Int, Int>) x);
 
     str fmt = big ? str("<hhi") : str("<hhI");  SNK_KEEP(fmt); SNK_GC();
     // L19: x = struct.unpack(fmt, d)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    std::variant<bytearray, bytes> tmp_2 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
+    std::variant<bytearray, bytes> tmp_1 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     tuple_of<Any> unpack_1 = ::snk::struct_::unpack(
-            std::variant<bytes, str>{std::in_place_index<1>, fmt}, tmp_2);
+            std::variant<bytes, str>{std::in_place_index<1>, fmt}, tmp_1);
             SNK_KEEP(unpack_1); SNK_CHECK(19);
     std::tuple<Int, Int, Int> x = [](const Any& v) -> std::tuple<Int, Int, Int> {
              return [](const Any& t) { return std::tuple<Int, Int, Int>{
             py::dyn::to_int(py::dyn::item(t, 0)), py::dyn::to_int(py::dyn::item(t, 1)),
             py::dyn::to_int(py::dyn::item(t, 2))};
             }(py::dyn::tuple_sized(v, 3, "tuple[int, int, int]")); }(py::box(unpack_1));
-            SNK_KEEP(x); SNK_DROP(d, fmt, tmp_1, tmp_2, unpack_1); SNK_CHECK_GC(19);
+            SNK_KEEP(x); SNK_DROP(d, fmt, tmp_1, unpack_1); SNK_CHECK_GC(19);
     return {std::get<0>(x), std::get<2>(x)};
 }
 
@@ -455,19 +398,15 @@ std::pair<Int, Int> choice(Any d, bool big)
 SNK_SMALL Any mixed(Any d, bool big)
 {
     SNK_DEF("mixed", 23, Any);
-    SNK_ROOTS(d, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1);
+    SNK_ROOTS((std::variant<bytearray, bytes>) tmp_1, (tuple_of<Any>) unpack_1);
 
     // L24: return struct.unpack("<if" if big else "<hhI", d)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});
-            SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(24);
-    std::variant<bytearray, bytes> tmp_2 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+    std::variant<bytearray, bytes> tmp_1 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
     tuple_of<Any> unpack_1 = ::snk::struct_::unpack(
             std::variant<bytes, str>{std::in_place_index<1>, big ? str("<if") : str("<hhI")},
-            tmp_2);  SNK_KEEP(unpack_1); SNK_DROP(tmp_2); SNK_CHECK_GC(24);
+            tmp_1);  SNK_KEEP(unpack_1); SNK_DROP(tmp_1); SNK_CHECK_GC(24);
     return py::box(unpack_1);
 }
 
@@ -475,129 +414,109 @@ SNK_SMALL Any mixed(Any d, bool big)
 Int named(Any d)
 {
     SNK_DEF("named", 27, Int);
-    SNK_ROOTS(d, (std::variant<bytes, str>) format, (Any) tmp_1,
-            (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-            (std::tuple<Int, Int, Int>) tmp_3, (Int) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (std::variant<bytes, str>) tmp_7, (Any) tmp_8, (std::variant<bytearray, bytes>) tmp_9,
-            (tuple_of<Any>) unpack_2, (std::tuple<Int, Int, Int>) tmp_10, (Int) tmp_11);
+    SNK_ROOTS(d, (std::variant<bytes, str>) format, (std::variant<bytearray, bytes>) tmp_1,
+            (tuple_of<Any>) unpack_1, (std::tuple<Int, Int, Int>) tmp_2, (Int) tmp_3, (Any) tmp_4,
+            (std::variant<bytes, str>) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+            (tuple_of<Any>) unpack_2, (std::tuple<Int, Int, Int>) tmp_7, (Int) tmp_8);
 
     // L28: return struct.unpack(f"{E1}hhi", d)[1] + struct.unpack("%shhi" % E1, d)[0]
     std::variant<bytes, str> format =
             std::variant<bytes, str>{std::in_place_index<1>,
             py::format(dynamic_struct_known::E1, "hhi")};  SNK_KEEP(format); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    std::variant<bytearray, bytes> tmp_2 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-    tuple_of<Any> unpack_1 = ::snk::struct_::unpack(format, tmp_2);
+    std::variant<bytearray, bytes> tmp_1 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    tuple_of<Any> unpack_1 = ::snk::struct_::unpack(format, tmp_1);
             SNK_KEEP(unpack_1); SNK_CHECK(28);
-    std::tuple<Int, Int, Int> tmp_3 =
+    std::tuple<Int, Int, Int> tmp_2 =
             [](const Any& v) -> std::tuple<Int, Int, Int> {
              return [](const Any& t) { return std::tuple<Int, Int, Int>{
             py::dyn::to_int(py::dyn::item(t, 0)), py::dyn::to_int(py::dyn::item(t, 1)),
             py::dyn::to_int(py::dyn::item(t, 2))};
             }(py::dyn::tuple_sized(v, 3, "tuple[int, int, int]")); }(py::box(unpack_1));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
-    Int tmp_4 = std::get<1>(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 = py::dyn::mod(py::box(str("%shhi")), py::box(dynamic_struct_known::E1));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
+    Int tmp_3 = std::get<1>(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::dyn::mod(py::box(str("%shhi")), py::box(dynamic_struct_known::E1));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
+    std::variant<bytes, str> tmp_5 =
+            py::dyn::to_union<std::variant<bytes, str>>(tmp_4, "bytes | str");
             SNK_KEEP(tmp_5); SNK_CHECK_GC(28);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_5, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_6); SNK_CHECK_GC(28);
-    std::variant<bytes, str> tmp_7 =
-            py::dyn::to_union<std::variant<bytes, str>>(tmp_6, "bytes | str");
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(28);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_8); SNK_CHECK_GC(28);
-    std::variant<bytearray, bytes> tmp_9 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_8, "bytearray | bytes");
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(28);
-    tuple_of<Any> unpack_2 = ::snk::struct_::unpack(tmp_7, tmp_9);
+    std::variant<bytearray, bytes> tmp_6 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(28);
+    tuple_of<Any> unpack_2 = ::snk::struct_::unpack(tmp_5, tmp_6);
             SNK_KEEP(unpack_2); SNK_CHECK(28);
-    std::tuple<Int, Int, Int> tmp_10 =
+    std::tuple<Int, Int, Int> tmp_7 =
             [](const Any& v) -> std::tuple<Int, Int, Int> {
              return [](const Any& t) { return std::tuple<Int, Int, Int>{
             py::dyn::to_int(py::dyn::item(t, 0)), py::dyn::to_int(py::dyn::item(t, 1)),
             py::dyn::to_int(py::dyn::item(t, 2))};
             }(py::dyn::tuple_sized(v, 3, "tuple[int, int, int]")); }(py::box(unpack_2));
-            SNK_KEEP(tmp_10); SNK_DROP(d, format, tmp_1, tmp_2, tmp_3, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tmp_9, unpack_1, unpack_2); SNK_CHECK_GC(28);
-    Int tmp_11 = std::get<0>(tmp_10);  SNK_KEEP(tmp_11); SNK_DROP(tmp_10); SNK_GC();
-    return tmp_4 + tmp_11;
+            SNK_KEEP(tmp_7); SNK_DROP(d, format, tmp_1, tmp_2, tmp_4, tmp_5, tmp_6, unpack_1);
+            SNK_DROP(unpack_2); SNK_CHECK_GC(28);
+    Int tmp_8 = std::get<0>(tmp_7);  SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_GC();
+    return tmp_3 + tmp_8;
 }
 
 // L31: def counts(d, n):
 std::pair<Int, tuple_of<Int>> counts(Any d, Int n)
 {
     SNK_DEF("counts", 31, std::pair<Int, tuple_of<Int>>);
-    SNK_ROOTS(d, n, (str) value_1, (str) fmt, (Any) tmp_1, (Any) tmp_2,
-            (std::variant<bytearray, bytes>) tmp_3, (tuple_of<Any>) part_settled3, (list<Int>) comp,
-            (Any) elt, (tuple_of<Int>) part_settled3_result, (Int) tmp_5, (Any) tmp_6, (Any) tmp_7,
-            (std::variant<bytes, str>) tmp_8, (Any) tmp_9, (Any) tmp_10,
-            (std::variant<bytearray, bytes>) tmp_11, (tuple_of<Any>) part_settled,
-            (list<Int>) comp_2, (Any) elt_2, (tuple_of<Int>) part_settled_result);
+    SNK_ROOTS(d, n, (str) value_1, (str) fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2,
+            (tuple_of<Any>) part_settled3, (list<Int>) comp, (Any) elt,
+            (tuple_of<Int>) part_settled3_result, (Int) tmp_4, (Any) tmp_5,
+            (std::variant<bytes, str>) tmp_6, (Any) tmp_7, (std::variant<bytearray, bytes>) tmp_8,
+            (tuple_of<Any>) part_settled, (list<Int>) comp_2, (Any) elt_2,
+            (tuple_of<Int>) part_settled_result);
 
     // L32: fmt = f"{E1}{n}H"
     str value_1 = py::format(dynamic_struct_known::E1, n, "H");
             SNK_KEEP(value_1); SNK_CHECK_GC(32);
-    str fmt = value_1;  SNK_KEEP(fmt);
+    str fmt = value_1;  SNK_KEEP(fmt); SNK_DROP(value_1);
     // L33: return (
     //          sum(struct.unpack(fmt, d[: 2 * n])),
     //          struct.unpack("%s%dH" % (E1, n), d[: 2 * n]),
     //      )
     Any tmp_1 = py::dyn::getslice(d, Any(), py::box(2 * n), Any());
             SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_1, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
-    std::variant<bytearray, bytes> tmp_3 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_2, "bytearray | bytes");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
+    std::variant<bytearray, bytes> tmp_2 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(34);
     tuple_of<Any> part_settled3 = ::snk::struct_::unpack(
-            std::variant<bytes, str>{std::in_place_index<1>, fmt}, tmp_3);
-            SNK_KEEP(part_settled3); SNK_CHECK(34);
+            std::variant<bytes, str>{std::in_place_index<1>, fmt}, tmp_2);
+            SNK_KEEP(part_settled3); SNK_DROP(fmt, tmp_2); SNK_CHECK(34);
     list<Int> comp;  SNK_KEEP(comp);
     for (Any elt : part_settled3) {  SNK_KEEP(elt); SNK_GC_POLL(34);
-        Int tmp_4 = py::dyn::to_int(elt);  SNK_CHECK(34);
-        comp.append(tmp_4);
+        Int tmp_3 = py::dyn::to_int(elt);  SNK_CHECK(34);
+        comp.append(tmp_3);
     }
+            SNK_DROP(part_settled3);
     tuple_of<Int> part_settled3_result = py::to_tuple(comp);
-            SNK_KEEP(part_settled3_result); SNK_GC();
-    Int tmp_5 = py::list_sum(part_settled3_result);  SNK_KEEP(tmp_5); SNK_GC();
-    Any tmp_6 = py::dyn::mod(py::box(str("%s%dH")),
+            SNK_KEEP(part_settled3_result); SNK_DROP(comp); SNK_GC();
+    Int tmp_4 = py::list_sum(part_settled3_result);
+            SNK_KEEP(tmp_4); SNK_DROP(part_settled3_result); SNK_GC();
+    Any tmp_5 = py::dyn::mod(py::box(str("%s%dH")),
             py::box(std::pair<str, Int>{dynamic_struct_known::E1, n}));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_6, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(35);
-    std::variant<bytes, str> tmp_8 =
-            py::dyn::to_union<std::variant<bytes, str>>(tmp_7, "bytes | str");
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(35);
-    Any tmp_9 = py::dyn::getslice(d, Any(), py::box(2 * n), Any());
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(35);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "union",
-            {tmp_9, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});
-            SNK_KEEP(tmp_10);
-            SNK_DROP(d, fmt, n, comp, part_settled3, part_settled3_result, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, tmp_6, tmp_7, tmp_9, value_1); SNK_CHECK_GC(35);
-    std::variant<bytearray, bytes> tmp_11 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_10, "bytearray | bytes");
-            SNK_KEEP(tmp_11); SNK_DROP(tmp_10); SNK_CHECK_GC(35);
-    tuple_of<Any> part_settled = ::snk::struct_::unpack(tmp_8, tmp_11);
-            SNK_KEEP(part_settled); SNK_DROP(tmp_11, tmp_8); SNK_CHECK(35);
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(35);
+    std::variant<bytes, str> tmp_6 =
+            py::dyn::to_union<std::variant<bytes, str>>(tmp_5, "bytes | str");
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(35);
+    Any tmp_7 = py::dyn::getslice(d, Any(), py::box(2 * n), Any());
+            SNK_KEEP(tmp_7); SNK_DROP(d, n); SNK_CHECK_GC(35);
+    std::variant<bytearray, bytes> tmp_8 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
+            SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(35);
+    tuple_of<Any> part_settled = ::snk::struct_::unpack(tmp_6, tmp_8);
+            SNK_KEEP(part_settled); SNK_DROP(tmp_6, tmp_8); SNK_CHECK(35);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (Any elt_2 : part_settled) {  SNK_KEEP(elt_2); SNK_GC_POLL(35);
-        Int tmp_12 = py::dyn::to_int(elt_2);  SNK_CHECK(35);
-        comp_2.append(tmp_12);
+        Int tmp_9 = py::dyn::to_int(elt_2);  SNK_CHECK(35);
+        comp_2.append(tmp_9);
     }
             SNK_DROP(part_settled);
     tuple_of<Int> part_settled_result = py::to_tuple(comp_2);
             SNK_KEEP(part_settled_result); SNK_DROP(comp_2); SNK_GC();
-    return {tmp_5, part_settled_result};
+    return {tmp_4, part_settled_result};
 }
 
 // L39: def again(d, k):
@@ -609,18 +528,14 @@ Any again(Any d, Int k)
     if (k != 0) {
         fmt = "<ii";
     }
-            SNK_ROOTS(d, k, fmt, (Any) tmp_1, (std::variant<bytearray, bytes>) tmp_2);
+            SNK_ROOTS(fmt, (std::variant<bytearray, bytes>) tmp_1);
     // L43: return struct.unpack(fmt, d)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {d, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-            py::box(&py::BytesObject::descriptor)});
-            SNK_KEEP(tmp_1); SNK_DROP(d, k); SNK_CHECK_GC(43);
-    std::variant<bytearray, bytes> tmp_2 =
-            py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_1, "bytearray | bytes");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(43);
+    std::variant<bytearray, bytes> tmp_1 =
+            py::dyn::to_union<std::variant<bytearray, bytes>>(d, "bytearray | bytes");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
     tuple_of<Any> unpack_1 = ::snk::struct_::unpack(
-            std::variant<bytes, str>{std::in_place_index<1>, fmt}, tmp_2);
-            SNK_DROP(fmt, tmp_2); SNK_CHECK(43);
+            std::variant<bytes, str>{std::in_place_index<1>, fmt}, tmp_1);
+            SNK_DROP(fmt, tmp_1); SNK_CHECK(43);
     return py::box(unpack_1);
 }
 

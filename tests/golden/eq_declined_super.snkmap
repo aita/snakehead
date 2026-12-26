@@ -8,14 +8,14 @@ file eq_declined_super.impl.cpp eq_declined_super.py
 32 7 def __eq__(self, other: object) -> bool:
 36 8 if not isinstance(other, Draft) or self.n is None:
 37 9 return NotImplemented
-40 10 return self.n == other.n
-f 33 42 7 __eq__
-45 14 def __eq__(self, other: object) -> bool:
-50 15 return super().__eq__(other)
-f 46 52 14 __eq__
-55 18 def main() -> None:
-59 19 a, b = Named(None), Named(1)
-63 20 print(a == a, a != a, a == b, b == a, a in [a], [a].index(a))
-f 56 74 18 main
-77 23 main()
-f 78 82 1 <module>
+39 10 return self.n == other.n
+f 33 40 7 __eq__
+43 14 def __eq__(self, other: object) -> bool:
+48 15 return super().__eq__(other)
+f 44 50 14 __eq__
+53 18 def main() -> None:
+57 19 a, b = Named(None), Named(1)
+61 20 print(a == a, a != a, a == b, b == a, a in [a], [a].index(a))
+f 54 72 18 main
+75 23 main()
+f 76 80 1 <module>

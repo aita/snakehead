@@ -89,16 +89,11 @@ bool n7::snk_h_step(Int& out)
     case 0:
         while (a->v != none) {  SNK_GC(); SNK_LEAVE_POLL();
             // L109: yield a.v
-            SNK_LEAVE_REQUIRE(py::holds_member<0>(a->v, "field 'v' of 'A'", "int", "int|NoneType"),
-                    109);
             out = *a->v;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(109);
             if (a->v != none) {
-                // L111: a.v += 1
-                SNK_LEAVE_REQUIRE(py::holds_member<0>(a->v, "field 'v' of 'A'", "int",
-                        "int|NoneType"), 111);
                 a->v = py::stored<Optional<Int>>(a, Optional<Int>{py::some, *a->v + 1});
             }
         }
@@ -150,8 +145,6 @@ SNK_SMALL str n1(A* a, fn<Int()> f)
     SNK_ROOTS(a, f, (Int) x, (Int) result_1, (Int) y, (Optional<Int>) z, (str) value_1);
 
     if (a->v != none) {
-        // L45: x = a.v + 1
-        SNK_REQUIRE(py::holds_member<0>(a->v, "field 'v' of 'A'", "int", "int|NoneType"), 45);
         Int x = *a->v + 1;  SNK_KEEP(x); SNK_GC();
         // L46: y = f()
         Int result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(46);
@@ -171,8 +164,6 @@ SNK_SMALL str n2(A* a)
     SNK_DEF("n2", 52, str);  SNK_ROOTS(a, (Int) x, (Int) tmp_1, (str) value_1);
 
     if (a->u.index() == 0) {
-        // L54: x = a.u * 2
-        SNK_REQUIRE(py::holds_member<0>(a->u, "field 'u' of 'A'", "int", "int|str"), 54);
         Int x = *std::get_if<0>(&a->u) * 2;  SNK_KEEP(x); SNK_GC();
         a->clear();
         // L56: return f"{x} {uni(a)}"

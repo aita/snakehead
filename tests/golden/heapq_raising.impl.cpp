@@ -39,11 +39,7 @@ bool Job::snk_u_ZuZult_Zu(Job* other)
         // L14: raise ValueError("no priority")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("no priority"))), 14);
     }
-    // L15: return self.pri < other.pri
-    SNK_REQUIRE(py::holds_member<0>(this->pri, "field 'pri' of 'Job'", "int", "int|NoneType"), 15);
-    Int tmp_1 = *this->pri;
-    SNK_REQUIRE(py::holds_member<0>(other->pri, "field 'pri' of 'Job'", "int", "int|NoneType"), 15);
-    return tmp_1 < *other->pri;
+    return *this->pri < *other->pri;
 }
 
 // L22: def __init__(self, n: int, how: str = "") -> None:

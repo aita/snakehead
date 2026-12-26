@@ -69,9 +69,6 @@ SNK_SMALL void Counter::bump()
     SNK_REQUIRE(py::holds_member<0>(this->count, "field 'count' of 'Counter'", "int",
             "int|NoneType"), 34);
     this->count = py::stored<Optional<Int>>(this, Optional<Int>{py::some, *this->count + 1});
-    // L35: self.count *= 2
-    SNK_REQUIRE(py::holds_member<0>(this->count, "field 'count' of 'Counter'", "int",
-            "int|NoneType"), 35);
     this->count = py::stored<Optional<Int>>(this, Optional<Int>{py::some, *this->count * 2});
 }
 
@@ -81,9 +78,6 @@ SNK_SMALL void Counter::relabel()
     SNK_DEF_LEAF("relabel", 37, void);
 
     if (this->label.index() == 1) {
-        // L39: self.label += "!"
-        SNK_REQUIRE(py::holds_member<1>(this->label, "field 'label' of 'Counter'", "str",
-                "int|str"), 39);
         this->label = py::stored<std::variant<Int, str>>(this,
                 std::variant<Int, str>{std::in_place_index<1>,
                 *std::get_if<1>(&this->label) + "!"});
@@ -99,14 +93,8 @@ SNK_SMALL void Counter::relabel()
 // L43: def drop_first(self) -> str:
 SNK_SMALL str Counter::drop_first()
 {
-    SNK_DEF_LEAF("drop_first", 43, str);
-
     if (this->head != none) {
-        // L45: name = self.head.name
-        SNK_REQUIRE(py::not_none_attr_ok(this->head, "name"), 45);
         str name = py::not_none(this->head)->name;
-        // L46: self.head = self.head.next
-        SNK_REQUIRE(py::not_none_attr_ok(this->head, "next"), 46);
         this->head = py::not_none(this->head)->next;
         return name;
     }

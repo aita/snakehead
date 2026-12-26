@@ -135,9 +135,9 @@ Int total(Node* node)
         return node->tag;
     }
     // L54: return node.tag + total(node.next)
-    Int tmp_1 = node->tag;  SNK_ROOTS(node, tmp_1);
-    SNK_REQUIRE(py::not_none_ok(node->next, "field 'next' of 'Node'", "Node"), 54);  SNK_GC();
-    Int total_1 = shadow_quiet::total(py::not_none(node->next));  SNK_CHECK(54);
+    Int tmp_1 = node->tag;  SNK_ROOTS(node, tmp_1, (Int) total_1);
+    Int total_1 = shadow_quiet::total(py::not_none(node->next));
+            SNK_KEEP(total_1); SNK_DROP(node); SNK_CHECK_GC(54);
     return tmp_1 + total_1;
 }
 
@@ -146,12 +146,10 @@ Int length(Node* head)
 {
     SNK_DEF("length", 57, Int);
 
-    Int n = 1;  SNK_ROOTS(head, n);
-    while (head->next != none) {  SNK_GC_POLL(59);
-        // L60: head = head.next
-        SNK_REQUIRE(py::not_none_ok(head->next, "field 'next' of 'Node'", "Node"), 60);
-        head = py::not_none(head->next);  SNK_KEEP(head);
-        n = py::own::add<1>(n, head->tag);  SNK_KEEP(n);
+    Int n = 1;
+    while (head->next != none) {  SNK_GC_WITH(head, n); SNK_POLL(59);
+        head = py::not_none(head->next);
+        n = py::own::add<1>(n, head->tag);
     }
     return n;
 }

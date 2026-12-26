@@ -916,8 +916,8 @@ Any JSONEncoder::_snk_plain(Any o)
     Any option = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, o, option, (py::shadow::ErasedWide) held,
                     (Any) _dyn_option_145_8, (py::shadow::ErasedWide) held_2,
-                    (Any) _dyn_option_148_8, (Any) _snk_indent_text_1, (Any) tmp_6,
-                    (Optional<str>) tmp_7, (str) tmp_8, (str) tmp_9, (Optional<str>) encode_1);
+                    (Any) _dyn_option_148_8, (Any) _snk_indent_text_1, (Optional<str>) tmp_6,
+                    (str) tmp_7, (str) tmp_8, (Optional<str>) encode_1);
     {
         auto&& held = list<Any>{this->ensure_ascii, this->allow_nan, this->sort_keys};
                 SNK_KEEP(held);
@@ -953,16 +953,13 @@ Any JSONEncoder::_snk_plain(Any o)
     bool tmp_4 = py::dyn::to_bool(this->allow_nan);  SNK_CHECK(151);
     bool tmp_5 = py::dyn::to_bool(this->sort_keys);  SNK_CHECK(151);
     Any _snk_indent_text_1 = _snk_indent_text();  SNK_KEEP(_snk_indent_text_1); SNK_CHECK(151);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "union",
-            {_snk_indent_text_1, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});  SNK_KEEP(tmp_6); SNK_CHECK(151);
-    Optional<str> tmp_7 = py::dyn::to_union<Optional<str>>(tmp_6, "str | None");
-            SNK_KEEP(tmp_7); SNK_CHECK(151);
-    str tmp_8 = py::dyn::to_str(this->item_separator);  SNK_KEEP(tmp_8); SNK_CHECK(152);
-    str tmp_9 = py::dyn::to_str(this->key_separator);  SNK_KEEP(tmp_9); SNK_CHECK(152);
+    Optional<str> tmp_6 = py::dyn::to_union<Optional<str>>(_snk_indent_text_1, "str | None");
+            SNK_KEEP(tmp_6); SNK_CHECK(151);
+    str tmp_7 = py::dyn::to_str(this->item_separator);  SNK_KEEP(tmp_7); SNK_CHECK(152);
+    str tmp_8 = py::dyn::to_str(this->key_separator);  SNK_KEEP(tmp_8); SNK_CHECK(152);
     Optional<str> encode_1 = py::init_rooted(py::make<::snk::json::_encode::PlainEncoder>(), tmp_3,
-            tmp_4, tmp_5, tmp_7,
-            py::line_arg(tmp_8), tmp_9)->encode(o);  SNK_KEEP(encode_1); SNK_CHECK(152);
+            tmp_4, tmp_5, tmp_6,
+            py::line_arg(tmp_7), tmp_8)->encode(o);  SNK_KEEP(encode_1); SNK_CHECK(152);
     return std::visit([](const auto& v) { return py::box(v); }, encode_1);
 }
 

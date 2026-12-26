@@ -87,11 +87,7 @@ void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int
     P* item_5 = nullptr;
     SNK_REQUIRE(py::item_part<1>(ys, 0, item_5), 42);  SNK_DROP(ys);
     if (p->o != none) {
-        // L44: p.o.v
-        SNK_REQUIRE(py::not_none_attr_ok(p->o, "v"), 44);
         static_cast<void>(py::not_none(p->o)->v);
-        // L45: p.o
-        SNK_REQUIRE(py::not_none_ok(p->o, "field 'o' of 'P'", "P"), 45);  SNK_GC();
         py::not_none(p->o);
     }
             SNK_DROP(p);

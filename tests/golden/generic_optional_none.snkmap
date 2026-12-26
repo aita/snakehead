@@ -16,52 +16,50 @@ f 118 127 41 get
 138 47 return old
 f 131 139 45 swap
 142 49 def get_or(self, d: T) -> T:
-147 50 return self.v if self.v is not None else d
-f 143 155 49 get_or
-158 52 def walrus(self) -> int:
-166 53 if (y := self.v) is not None:
-168 54 z: T = y
-169 55 return 1
-171 56 return 0
-f 159 172 52 walrus
-186 82 class Lazy[T]:
-203 83 def __init__(self, v: T) -> None:
-205 84 self.v = v
-206 85 self.got: T | None = None
-210 87 def get(self) -> T:
-214 88 self.got = self.v
-216 89 return self.got
-f 211 218 87 get
-234 70 def inner[T](y: T) -> Iterator[T]:
-274 71 yield y
-c 264 286 70 inner
-325 74 def outer[T](y: T) -> Iterator[T | None]:
-366 75 yield from inner(y)
-c 356 381 74 outer
-420 11 def f[T](x: T) -> bool:
-422 12 o: T | None = x
-423 13 return o is None
-427 16 def g[T](x: T) -> bool:
-429 17 o: T | None = None
-430 18 o = x
-431 19 if o is None:
-432 20 return True
-434 21 return False
-438 24 def h[T](xs: list[T]) -> int:
-442 25 n = 0
-443 26 for x in xs:
-444 27 o: T | None = x
-445 28 if o is not None:
-446 29 n += 1
-449 30 return n
-f 439 450 24 h
-456 63 def through_local[T](y: T) -> T:
-458 65 x: T | None = None
-459 66 x = y
-460 67 return x
-464 78 def handed_on[T](y: T) -> str:
-469 79 return str([a is None for a in outer(y)])
-f 465 478 78 handed_on
+144 50 return self.v if self.v is not None else d
+148 52 def walrus(self) -> int:
+156 53 if (y := self.v) is not None:
+158 54 z: T = y
+159 55 return 1
+161 56 return 0
+f 149 162 52 walrus
+176 82 class Lazy[T]:
+193 83 def __init__(self, v: T) -> None:
+195 84 self.v = v
+196 85 self.got: T | None = None
+200 87 def get(self) -> T:
+202 88 self.got = self.v
+203 89 return self.got
+220 70 def inner[T](y: T) -> Iterator[T]:
+260 71 yield y
+c 250 272 70 inner
+311 74 def outer[T](y: T) -> Iterator[T | None]:
+352 75 yield from inner(y)
+c 342 367 74 outer
+406 11 def f[T](x: T) -> bool:
+408 12 o: T | None = x
+409 13 return o is None
+413 16 def g[T](x: T) -> bool:
+415 17 o: T | None = None
+416 18 o = x
+417 19 if o is None:
+418 20 return True
+420 21 return False
+424 24 def h[T](xs: list[T]) -> int:
+428 25 n = 0
+429 26 for x in xs:
+430 27 o: T | None = x
+431 28 if o is not None:
+432 29 n += 1
+435 30 return n
+f 425 436 24 h
+442 63 def through_local[T](y: T) -> T:
+444 65 x: T | None = None
+445 66 x = y
+446 67 return x
+450 78 def handed_on[T](y: T) -> str:
+455 79 return str([a is None for a in outer(y)])
+f 451 464 78 handed_on
 file generic_optional_none.impl.cpp generic_optional_none.py
 27 7 def __init__(self, n: int) -> None:
 29 8 self.n = n

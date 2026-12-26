@@ -10,7 +10,7 @@ f 50 54 71 of
 67 63 def count(self) -> int:
 71 64 if self.next is None:
 72 65 return 1
-75 66 return 1 + self.next.count()
+76 66 return 1 + self.next.count()
 f 68 78 63 count
 81 68 def wrap(self) -> "Node[list[T]]":
 85 69 return Node([self.x], None)

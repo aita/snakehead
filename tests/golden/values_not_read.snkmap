@@ -33,62 +33,62 @@ file values_not_read.impl.cpp values_not_read.py
 83 41 ys[0][0]
 87 42 ys[0][1].v
 89 43 if p.o is not None:
-91 44 p.o.v
-94 45 p.o
-98 46 if isinstance(q, int):
-99 47 q
-100 48 q + 1
-103 49 a in xs
-105 51 int("3")
-107 52 float(a)
-109 53 str(a)
-110 54 len(xs)
-111 55 abs(a)
-112 56 max(a, b)
-114 57 a**b
-117 58 a << b
-120 59 "x" * a
-121 60 "a" + "b"
-123 61 "abc"[a]
-126 62 "abc"[a] == "b"
-129 63 bool(a)
-130 64 round(fl)
-131 65 xs == [1]
-f 43 132 13 f
-136 69 def failing(k: int, z: int, s: str, xs: list[int], d: dict[str, int], ys: list[tuple[int, str]]) -> None:
-140 70 if k == 0:
-142 71 d["b"]
-144 72 elif k == 1:
-146 73 xs[7]
-148 74 elif k == 2:
-150 75 s[9]
-152 76 elif k == 3:
-154 77 1 // z
-156 78 elif k == 4:
-158 79 ys[4][1]
-161 80 elif k == 5:
-163 81 s[9] == "b"
-168 83 ys[0][0] % z
-f 137 173 69 failing
-176 86 def main() -> None:
-182 87 for k in range(7):
-185 88 try:
-186 89 failing(k, 0, "abc", [1, 2], {"a": 1}, [(1, "a"), (2, "b")])
-l 186 190
-192 91 print(k, type(e).__name__, e)
-l 191 195
-199 92 for v, w in [(300, 0), (300, 9), (3, 9), (300, -3), (65, -1)]:
-205 93 b = bytearray(b"ab")
-206 94 try:
-207 95 b[w] = v   # (the byte before the index)
-208 96 print(b)
-l 207 209
-211 98 print(type(e).__name__, e)
-l 210 214
-217 99 p = P(3)
-218 100 p.o = p
-219 101 f(1, 2, (1, "a"), p, [1, 2], 3, 2.5, {"a": p}, [(1, p)])
-222 102 print("done")
-f 177 223 86 main
-226 105 main()
-f 227 231 1 <module>
+90 44 p.o.v
+91 45 p.o
+94 46 if isinstance(q, int):
+95 47 q
+96 48 q + 1
+99 49 a in xs
+101 51 int("3")
+103 52 float(a)
+105 53 str(a)
+106 54 len(xs)
+107 55 abs(a)
+108 56 max(a, b)
+110 57 a**b
+113 58 a << b
+116 59 "x" * a
+117 60 "a" + "b"
+119 61 "abc"[a]
+122 62 "abc"[a] == "b"
+125 63 bool(a)
+126 64 round(fl)
+127 65 xs == [1]
+f 43 128 13 f
+132 69 def failing(k: int, z: int, s: str, xs: list[int], d: dict[str, int], ys: list[tuple[int, str]]) -> None:
+136 70 if k == 0:
+138 71 d["b"]
+140 72 elif k == 1:
+142 73 xs[7]
+144 74 elif k == 2:
+146 75 s[9]
+148 76 elif k == 3:
+150 77 1 // z
+152 78 elif k == 4:
+154 79 ys[4][1]
+157 80 elif k == 5:
+159 81 s[9] == "b"
+164 83 ys[0][0] % z
+f 133 169 69 failing
+172 86 def main() -> None:
+178 87 for k in range(7):
+181 88 try:
+182 89 failing(k, 0, "abc", [1, 2], {"a": 1}, [(1, "a"), (2, "b")])
+l 182 186
+188 91 print(k, type(e).__name__, e)
+l 187 191
+195 92 for v, w in [(300, 0), (300, 9), (3, 9), (300, -3), (65, -1)]:
+201 93 b = bytearray(b"ab")
+202 94 try:
+203 95 b[w] = v   # (the byte before the index)
+204 96 print(b)
+l 203 205
+207 98 print(type(e).__name__, e)
+l 206 210
+213 99 p = P(3)
+214 100 p.o = p
+215 101 f(1, 2, (1, "a"), p, [1, 2], 3, 2.5, {"a": p}, [(1, p)])
+218 102 print("done")
+f 173 219 86 main
+222 105 main()
+f 223 227 1 <module>

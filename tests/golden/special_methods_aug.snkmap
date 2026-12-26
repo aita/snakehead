@@ -566,13 +566,13 @@ f 294 394 123 plain
 479 158 n += 1
 481 159 print(n)
 482 160 if h.maybe is not None:
-484 161 h.maybe += [5]
-490 162 print(len(h.maybe))
-f 398 495 145 main
-498 5 from collections import Counter, deque
-502 66 i = 0
-503 67 g: Bag | None = Bag([1])
-506 68 q: deque[int] | None = deque([1])
-512 165 main()
-f 499 513 1 <module>
-517 5 from collections import Counter, deque
+483 161 h.maybe += [5]
+488 162 print(len(h.maybe))
+f 398 492 145 main
+495 5 from collections import Counter, deque
+499 66 i = 0
+500 67 g: Bag | None = Bag([1])
+503 68 q: deque[int] | None = deque([1])
+509 165 main()
+f 496 510 1 <module>
+514 5 from collections import Counter, deque

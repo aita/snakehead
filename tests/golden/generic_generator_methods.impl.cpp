@@ -133,7 +133,7 @@ void main()
             (generic_generator_methods::Box_repeat<Int>*) Box_repeat_1, (Box<Item*>*) objs, (Int) t,
             (Item*) o, (generic_generator_methods::Box_every<Item*>*) Box_every_1,
             (list<Base<Int>*>) bases, (Base<Int>*) h, (Int) v, (Iterator<Int>*) generator_1,
-            (Largest<Item*>*) big, (Item*) offer_1, (Int) snk_u, (Int) value_1);
+            (Largest<Item*>*) big, (Item*) offer_1, (Item*) old);
 
     py::stack<Largest<Item*>> largest_obj;  SNK_KEEP(largest_obj);
     Box<Int>* b = py::init_rooted(py::make<Box<Int>>());  SNK_KEEP(b); SNK_CHECK_GC(110);
@@ -248,18 +248,10 @@ void main()
     // L143: print(big.offer(Item(3)) is None)
     Item* offer_1 = big->offer(py::init(py::make<Item>(), 3));  SNK_KEEP(offer_1); SNK_CHECK(143);
     py::print(offer_1 == none);  SNK_DROP(offer_1); SNK_GC();
-    Item* old = big->offer(py::init(py::make<Item>(), 5));  SNK_CHECK(144);
-    // L145: print(old.n if old is not None else 0, big.best.n if big.best is not None else 0,
-    //         len(big.seen))
-    Int snk_u = old != none ? old->n : Int(0);  SNK_KEEP(snk_u);
-    Int value_1;  SNK_KEEP(value_1);
-    if (big->best != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(big->best, "n"), 145);
-        value_1 = py::not_none(big->best)->n;  SNK_KEEP(value_1);
-    } else {
-        value_1 = Int(0);  SNK_KEEP(value_1);
-    }
-    py::print(snk_u, value_1, py::len(big->seen));  SNK_DROP(big); SNK_CHECK_GC(145);
+    Item* old = big->offer(py::init(py::make<Item>(), 5));  SNK_KEEP(old); SNK_CHECK(144);
+    py::print(old != none ? old->n : Int(0),
+            big->best != none ? py::not_none(big->best)->n : Int(0), py::len(big->seen));
+            SNK_DROP(big, old); SNK_CHECK_GC(145);
 }
 
 // generic_generator_methods.py's top, which the initialisation runs.
