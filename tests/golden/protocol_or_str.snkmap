@@ -8,23 +8,23 @@ file protocol_or_str.impl.cpp protocol_or_str.py
 26 14 def __fspath__(self) -> str:
 28 15 return "/" + self.name
 44 19 def __fspath__(self) -> str:
-49 20 return super().__fspath__() + "/there"
-f 45 50 19 __fspath__
-66 23 def path_of(p: str | PathLike) -> str:
-73 24 if isinstance(p, str):
-74 25 return p
-77 26 return p.__fspath__()
-f 67 84 23 path_of
-87 29 def second(a: str, p: str | PathLike | None = None) -> str:
-94 30 return a if p is None else a + path_of(p)
-f 89 113 29 second
-116 33 def main() -> None:
-121 34 kept: list[str | PathLike] = ["s", Here("in"), There("list")]
-132 35 print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
-165 36 for p in kept:
-170 37 print(path_of(p))
-176 38 like: PathLike = Here("direct")
-180 39 print(like.__fspath__(), path_of(like))
-f 117 192 33 main
-195 42 main()
-f 196 203 1 <module>
+51 20 return super().__fspath__() + "/there"
+f 45 52 19 __fspath__
+68 23 def path_of(p: str | PathLike) -> str:
+75 24 if isinstance(p, str):
+76 25 return p
+79 26 return p.__fspath__()
+f 69 86 23 path_of
+89 29 def second(a: str, p: str | PathLike | None = None) -> str:
+96 30 return a if p is None else a + path_of(p)
+f 91 115 29 second
+118 33 def main() -> None:
+123 34 kept: list[str | PathLike] = ["s", Here("in"), There("list")]
+134 35 print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
+167 36 for p in kept:
+172 37 print(path_of(p))
+178 38 like: PathLike = Here("direct")
+182 39 print(like.__fspath__(), path_of(like))
+f 119 194 33 main
+197 42 main()
+f 198 205 1 <module>

@@ -13,10 +13,10 @@ file none_values_in_line.impl.cpp none_values_in_line.py
 24 7 print("base")
 f 20 25 6 note
 40 11 def note(self):
-47 12 print([super().note(), super().note()])
-f 41 63 11 note
-79 15 def main():
-91 16 ys = [3, 1, 2]
-94 17 print(ys.insert(-1, 8), ys, ys.reverse(), ys, ys.sort())
-121 18 print([Sub().note(), Sub().note()])
-f 80 139 15 main
+48 12 print([super().note(), super().note()])
+f 41 64 11 note
+80 15 def main():
+92 16 ys = [3, 1, 2]
+95 17 print(ys.insert(-1, 8), ys, ys.reverse(), ys, ys.sort())
+122 18 print([Sub().note(), Sub().note()])
+f 81 140 15 main

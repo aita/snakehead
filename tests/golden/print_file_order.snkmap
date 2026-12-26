@@ -2060,24 +2060,24 @@ file print_file_order.impl.cpp print_file_order.py
 29 8 print("make", name)
 f 25 31 7 __init__
 34 10 def write(self, s: str) -> int:
-41 11 os.write(1, b"")
-44 12 return len(s)
-f 35 45 10 write
-56 15 def v(s: str) -> str:
-61 16 print("value", s)
-63 17 return s
-f 57 64 15 v
-67 1 """print(..., file=EXPR): the values before the file, whose making may empty what they read."""
-78 3 import os
-81 20 os.makedirs("build", exist_ok=True)
-84 21 p = "build/cfg"
-87 22 with open(p, "w") as f:
-109 23 f.write("a1b1")
-l 105 111
-112 22 with open(p, "w") as f:
-114 24 print(open(p).read().replace("1", "3"), end="", file=open(p, "w"))
-164 25 print(open(p).read())
-190 26 print(v("a"), v("b"), sep="-", file=W("w"))
-205 27 os.remove(p)
-f 68 208 1 <module>
-211 1 """print(..., file=EXPR): the values before the file, whose making may empty what they read."""
+42 11 os.write(1, b"")
+45 12 return len(s)
+f 35 46 10 write
+57 15 def v(s: str) -> str:
+62 16 print("value", s)
+64 17 return s
+f 58 65 15 v
+68 1 """print(..., file=EXPR): the values before the file, whose making may empty what they read."""
+79 3 import os
+82 20 os.makedirs("build", exist_ok=True)
+85 21 p = "build/cfg"
+88 22 with open(p, "w") as f:
+110 23 f.write("a1b1")
+l 106 112
+113 22 with open(p, "w") as f:
+115 24 print(open(p).read().replace("1", "3"), end="", file=open(p, "w"))
+165 25 print(open(p).read())
+191 26 print(v("a"), v("b"), sep="-", file=W("w"))
+206 27 os.remove(p)
+f 69 209 1 <module>
+212 1 """print(..., file=EXPR): the values before the file, whose making may empty what they read."""
