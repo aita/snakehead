@@ -1,7 +1,0 @@
-snakehead-interface 1
-module os.path (../../stdlib/os/path.py)
-imports snakehead_sys ntpath posixpath snakehead_files snakehead_osbase
-def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate; escapes a
-def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
-def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 3fdf57b109f6539f86d4dab955f900ea

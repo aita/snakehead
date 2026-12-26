@@ -12,134 +12,123 @@ export module map_goes_on;
 
 import snakehead;
 
-namespace snk::map_goes_on {
-
-namespace py = snakehead;
-using py::BaseException, py::Generator, py::Int, py::Iterator, py::list;
-
-}  // namespace snk::map_goes_on
-
 export namespace snk::map_goes_on {
 
-inline Int x{};
+inline snakehead::Int x{};
 inline bool snk_h_set_x{};
-inline Iterator<Int>* it{};
-inline Iterator<Int>* m{};
+inline snakehead::Iterator<snakehead::Int>* it{};
+inline snakehead::Iterator<snakehead::Int>* m{};
 inline double y{};
 inline bool snk_h_set_y{};
-inline Int i{};
+inline snakehead::Int i{};
 inline bool snk_h_set_i{};
-inline Iterator<double>* n{};
+inline snakehead::Iterator<double>* n{};
 
 // L43: def g() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct g final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct g final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
+    void close_dropped() override { snakehead::close_generator(this); }
     int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-    BaseException* held_1 = nullptr;
-    BaseException* fprev_1 = nullptr;
+    snakehead::BaseException* hexc_1 = nullptr;
+    snakehead::BaseException* held_1 = nullptr;
+    snakehead::BaseException* fprev_1 = nullptr;
 
     g();
 
     // L44: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(Int& out);
+    bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L60: def held() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct held final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct held final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
+    void close_dropped() override { snakehead::close_generator(this); }
     int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-    BaseException* held_1 = nullptr;
-    BaseException* fprev_1 = nullptr;
+    snakehead::BaseException* hexc_1 = nullptr;
+    snakehead::BaseException* held_1 = nullptr;
+    snakehead::BaseException* fprev_1 = nullptr;
 
     held();
 
     // L61: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(Int& out);
+    bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L6: def f(x: int) -> int:
-Int f(Int x);
+snakehead::Int f(snakehead::Int x);
 
 // L14: def big(x: int) -> bool:
-bool big(Int x);
+bool big(snakehead::Int x);
 
 // L20: def drain(it: Iterator[int]) -> list[int]:
-list<Int> drain(Iterator<Int>* it);
+snakehead::list<snakehead::Int> drain(snakehead::Iterator<snakehead::Int>* it);
 
 // L69: def inv(x: int) -> float:
-SNK_SMALL double inv(Int x);
+SNK_SMALL double inv(snakehead::Int x);
 
 // L100: def run() -> None:
 void run();
 
 // L83: int
 struct lambda_closure_0 {
-    Int operator()(Int snk_h_key);
+    snakehead::Int operator()(snakehead::Int snk_h_key);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, x);
-    py::trace(tracer, it);
-    py::trace(tracer, m);
-    py::trace(tracer, i);
-    py::trace(tracer, n);
+    snakehead::trace(snk_h_tracer, x);
+    snakehead::trace(snk_h_tracer, it);
+    snakehead::trace(snk_h_tracer, m);
+    snakehead::trace(snk_h_tracer, i);
+    snakehead::trace(snk_h_tracer, n);
 }
 
 // map_goes_on.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (map_goes_on.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (map_goes_on.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L32: print(drain(map(f, [1, 2, 3, 4, 5]))) print(drain(filter(big, [1, 2, 3, 4, 5]))) for x in
-//         map(f, [1, 2, 3]):
+// L32: print(drain(map(f, [1, 2, 3, 4, 5]))) print(drain(filter(big, [1, 2, 3, 4, 5]))) for x in map(f, [1, 2, 3]):
 void snk_h_start();
 
 }  // namespace snk::map_goes_on

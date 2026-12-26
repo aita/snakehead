@@ -257,7 +257,6 @@ class GzipFile(CompressedFile):
             except (ValueError, OSError, struct.error):
                 self._abandon()
                 raise
-            self._finish_when_dropped()
 
     def __enter__(self) -> "GzipFile":
         self._check_closed()

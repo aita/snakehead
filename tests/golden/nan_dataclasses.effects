@@ -1,4 +1,0 @@
-frozen: may raise ValueError, KeyError; may allocate: line 43 allocates a list
-others: may raise KeyError; may allocate: line 56 allocates a Ref object (it escapes: passed to a built-in at line 57)
-$init: may raise ValueError, KeyError; may allocate: line 72 calls frozen, which allocates a list (line 43)
-$start: may raise ValueError, KeyError; may allocate: line 71 calls $init, which calls frozen, which allocates a list (line 43)

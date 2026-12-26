@@ -1,136 +1,137 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-56 92 class Lock:
-96 577 class Thread:
-197 658 def run() -> None:
-210 659 function(a)
-220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-222 658 def run() -> None:
-223 660 return run
+47 92 class Lock:
+86 577 class Thread:
+188 658 def run() -> None:
+200 659 function(a)
+211 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+213 658 def run() -> None:
+214 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
-48 97 def __init__(self) -> None:
-50 98 self._state: int = 0
-57 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-61 105 _check_timeout(blocking, timeout)
-63 106 return _lock_acquire(self, blocking, timeout)
-71 108 def release(self) -> None:
-75 113 _lock_release(self)
-80 115 def locked(self) -> bool:
-82 117 return _lock_locked(self)
-86 119 def __enter__(self) -> bool:
-91 120 return _lock_acquire(self, True, -1.0)
-97 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-101 123 _lock_release(self)
+37 97 def __init__(self) -> None:
+39 98 self._state: int = 0
+46 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+49 105 _check_timeout(blocking, timeout)
+52 106 return _lock_acquire(self, blocking, timeout)
+61 108 def release(self) -> None:
+64 113 _lock_release(self)
+70 115 def locked(self) -> bool:
+72 117 return _lock_locked(self)
+76 119 def __enter__(self) -> bool:
+80 120 return _lock_acquire(self, True, -1.0)
+86 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+89 123 _lock_release(self)
 112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
 116 593 self._target = target
 118 595 self.name = _newname(_target_name) if name is None or name == "" else name
-126 596 self._ident: int = 0  # set before the thread runs
-127 597 self._started: int = 0
-128 598 self._done: int = 0
-136 600 def start(self) -> None:
-140 606 _thread_start(self, self.name, self.run)
-150 608 def run(self) -> None:
-154 615 target = self._target
-155 616 if target is not None:
-156 617 target()
-166 619 def join(self, timeout: float | None = None) -> None:
-170 626 if self._started == 0:
-172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+136 596 self._ident: int = 0  # set before the thread runs
+137 597 self._started: int = 0
+138 598 self._done: int = 0
+146 600 def start(self) -> None:
+151 606 _thread_start(self, self.name, self.run)
+162 608 def run(self) -> None:
+166 615 target = self._target
+169 616 if target is not None:
+170 617 target()
+182 619 def join(self, timeout: float | None = None) -> None:
+187 626 if self._started == 0:
+189 627 raise RuntimeError("cannot join thread before it is started")
+192 628 if self._ident == get_ident():
+194 629 raise RuntimeError("cannot join current thread")
+197 630 if timeout is None:
+198 631 _thread_join(self, -1.0)
+201 633 _check_range(timeout)
+203 634 _thread_join(self, max(timeout, 0.0))
+211 637 def ident(self) -> int | None:
+213 639 ident = self._ident
+214 640 return ident if ident != 0 else None
+220 642 def is_alive(self) -> bool:
+222 644 return self._started != 0 and not _thread_done(self)
+245 34 def get_ident() -> int:
+255 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+265 49 def _lock_release(lock: Lock) -> None: ...
+273 53 def _lock_locked(lock: Lock) -> bool: ...
+279 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+287 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+297 70 def _thread_done(thread: Thread) -> bool: ...
+303 74 def _isnan(x: float) -> bool: ...
+309 77 def _check_range(timeout: float) -> None:
+312 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+314 79 raise ValueError("Invalid value NaN (not a number)")
+317 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+319 81 raise OverflowError("timestamp out of range for platform time_t")
+325 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+328 85 _check_range(timeout)
+330 86 if not blocking and timeout != -1.0:
+332 87 raise ValueError("can't specify a timeout for a non-blocking call")
+335 88 if timeout < 0 and timeout != -1.0:
+337 89 raise ValueError("timeout value must be a non-negative number")
+343 567 def _newname(target: str) -> str:
+350 569 with _counter_lock:
+354 570 _counter += 1
+356 571 n = _counter
+l 353 358
+360 569 with _counter_lock:
+361 572 if target != "":
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
+382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_sorting_objects.cppm threads_sorting_objects.py
-29 7 class V:
-53 21 ys = sorted(shared)
-60 22 out[k] = ys[0].n + max(shared).n + min(shared).n
-78 40 changing.sort(reverse=k == 1)
-89 30 shared.sort()
-96 50 changing.sort()
+21 7 class V:
+44 21 ys = sorted(shared)
+51 22 out[k] = ys[0].n + max(shared).n + min(shared).n
+68 40 changing.sort(reverse=k == 1)
+78 30 shared.sort()
+85 50 changing.sort()
 file threads_sorting_objects.impl.cpp threads_sorting_objects.py
-28 8 def __init__(self, n: int) -> None:
-30 9 self.n = n
-34 11 def __lt__(self, o: "V") -> bool:
-36 12 return self.n < o.n
-39 21 ys = sorted(shared)
-f 40 44 21 <lambda>
-46 22 out[k] = ys[0].n + max(shared).n + min(shared).n
-f 47 51 22 <lambda>
-f 54 58 22 <lambda>
-61 19 def work(k: int) -> None:
-65 20 for _ in range(20):
-66 21 ys = sorted(shared)
-69 22 out[k] = ys[0].n + max(shared).n + min(shared).n
-f 62 80 19 work
-82 40 changing.sort(reverse=k == 1)
-f 83 87 40 <lambda>
-90 36 def sorts(k: int) -> None:
-94 38 for _ in range(50):
-95 39 try:
-96 40 changing.sort(reverse=k == 1)
-l 96 98
-l 99 99
-f 91 101 36 sorts
-103 30 shared.sort()
-f 104 108 30 <lambda>
-110 50 changing.sort()
-f 111 115 50 <lambda>
-118 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""
-134 15 shared = [V((i * 7919) % 101) for i in range(200)]
-147 16 out: list[int] = [0, 0, 0, 0]
-150 25 ts = [threading.Thread(target=work, args=(i,)) for i in range(4)]
-170 26 for t in ts:
-178 27 t.start()
-183 28 for t in ts:
-192 29 t.join()
-197 30 shared.sort()
-200 31 print(out, shared[0].n, shared[-1].n)
-209 33 changing = [V(i % 7) for i in range(50)]
-223 45 ps = [threading.Thread(target=sorts, args=(k,)) for k in range(2)]
-242 46 for t in ps:
-251 47 t.start()
-256 48 for t in ps:
-265 49 t.join()
-271 50 changing.sort()
-274 51 print(len(changing), changing[0].n, changing[-1].n)
-f 119 282 1 <module>
-286 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""
+22 8 def __init__(self, n: int) -> None:
+24 9 self.n = n
+28 11 def __lt__(self, o: "V") -> bool:
+30 12 return self.n < o.n
+45 21 ys = sorted(shared)
+f 46 51 21 <lambda>
+55 22 out[k] = ys[0].n + max(shared).n + min(shared).n
+f 56 61 22 <lambda>
+f 66 71 22 <lambda>
+76 19 def work(k: int) -> None:
+83 20 for _ in range(20):
+85 21 ys = sorted(shared)
+89 22 out[k] = ys[0].n + max(shared).n + min(shared).n
+f 77 104 19 work
+106 40 changing.sort(reverse=k == 1)
+f 107 112 40 <lambda>
+117 36 def sorts(k: int) -> None:
+124 38 for _ in range(50):
+126 39 try:
+129 40 changing.sort(reverse=k == 1)
+l 127 132
+l 133 134
+135 39 try:
+f 118 137 36 sorts
+139 30 shared.sort()
+f 140 145 30 <lambda>
+149 50 changing.sort()
+f 150 155 50 <lambda>
+160 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""
+175 15 shared = [V((i * 7919) % 101) for i in range(200)]
+191 16 out: list[int] = [0, 0, 0, 0]
+193 25 ts = [threading.Thread(target=work, args=(i,)) for i in range(4)]
+219 26 for t in ts:
+231 27 t.start()
+238 28 for t in ts:
+250 29 t.join()
+257 30 shared.sort()
+262 31 print(out, shared[0].n, shared[-1].n)
+274 33 changing = [V(i % 7) for i in range(50)]
+290 45 ps = [threading.Thread(target=sorts, args=(k,)) for k in range(2)]
+315 46 for t in ps:
+327 47 t.start()
+334 48 for t in ps:
+346 49 t.join()
+354 50 changing.sort()
+359 51 print(len(changing), changing[0].n, changing[-1].n)
+f 161 372 1 <module>
+375 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""

@@ -1,71 +1,72 @@
 snakehead-sourcemap 1
 file text_dunders_raise_caught.cppm text_dunders_raise_caught.py
-31 7 class Bad:
-48 12 class Odd:
-69 28 class Box:
+22 7 class Bad:
+39 12 class Odd:
+60 28 class Box:
 file text_dunders_raise_caught.impl.cpp text_dunders_raise_caught.py
-g 30
-g 36
-42 8 def __repr__(self) -> str:
-47 9 raise ValueError("no repr")
-f 43 48 8 __repr__
-51 13 def __init__(self, n: int) -> None:
-53 14 self.n = n
-57 16 def __eq__(self, o: object) -> bool:
-61 17 if self.n == 3:
-63 18 raise RuntimeError("no eq")
-65 19 return isinstance(o, Odd) and o.n == self.n
-f 58 66 16 __eq__
-69 21 def __hash__(self) -> int:
-73 22 if self.n == 4:
-75 23 raise KeyError("no hash")
-77 24 return 1
-f 70 78 21 __hash__
-g 88
-g 97
-103 33 def show(k: int) -> None:
-113 35 case 0:
-115 36 print("x", [Bad()], 2)
-118 37 case 1:
-120 38 print("x", {1: Bad()})
-123 39 case 2:
-125 40 print(str((1, Bad())))
-128 41 case 3:
-130 42 print(f"a{Bad()}b{k}")
-134 43 case 4:
-136 44 print(Box(Bad(), 1))
-139 45 case 5:
-141 46 print([Odd(3)] == [Odd(3)])
-144 47 case 6:
-146 48 print(Odd(1) in [Odd(3)])
-149 49 case 7:
-151 50 print({Odd(3): 1}[Odd(1)])
-157 51 case 8:
-159 52 print(len({Odd(4): 1}))
-162 53 case 9:
-164 54 print([Odd(3)].index(Odd(2)))
-167 55 case 10:
-168 56 [Odd(3)].remove(Odd(2))
-170 57 case 11:
-172 58 print([Odd(2), Odd(3)].count(Odd(1)))
-176 59 case 12:
-177 60 print("a\ud800", "b")
-178 61 case 13:
-180 62 print("b", chr(0xD801))
-182 63 case 14:
-184 64 print(len({Odd(1), Odd(4)}))
-188 65 case 15:
-190 66 print(repr([[Bad()]]), "after")
-194 68 print("end")
-f 104 196 33 show
-199 71 def main() -> None:
-203 72 for k in range(19):
-206 73 try:
-207 74 show(k)
-l 207 208
-209 76 print()
-211 77 print(k, type(e).__name__, e)
-l 209 214
-f 200 217 71 main
-220 80 main()
-f 221 225 1 <module>
+g 22
+g 28
+34 8 def __repr__(self) -> str:
+40 9 raise ValueError("no repr")
+f 35 42 8 __repr__
+53 13 def __init__(self, n: int) -> None:
+55 14 self.n = n
+59 16 def __eq__(self, o: object) -> bool:
+64 17 if self.n == 3:
+66 18 raise RuntimeError("no eq")
+69 19 return isinstance(o, Odd) and o.n == self.n
+f 60 70 16 __eq__
+73 21 def __hash__(self) -> int:
+78 22 if self.n == 4:
+80 23 raise KeyError("no hash")
+83 24 return 1
+f 74 84 21 __hash__
+g 106
+g 115
+134 33 def show(k: int) -> None:
+148 35 case 0:
+149 36 print("x", [Bad()], 2)
+152 37 case 1:
+153 38 print("x", {1: Bad()})
+156 39 case 2:
+158 40 print(str((1, Bad())))
+168 41 case 3:
+170 42 print(f"a{Bad()}b{k}")
+186 43 case 4:
+188 44 print(Box(Bad(), 1))
+198 45 case 5:
+200 46 print([Odd(3)] == [Odd(3)])
+206 47 case 6:
+208 48 print(Odd(1) in [Odd(3)])
+214 49 case 7:
+216 50 print({Odd(3): 1}[Odd(1)])
+229 51 case 8:
+231 52 print(len({Odd(4): 1}))
+238 53 case 9:
+240 54 print([Odd(3)].index(Odd(2)))
+249 55 case 10:
+250 56 [Odd(3)].remove(Odd(2))
+254 57 case 11:
+256 58 print([Odd(2), Odd(3)].count(Odd(1)))
+265 59 case 12:
+266 60 print("a\ud800", "b")
+269 61 case 13:
+271 62 print("b", chr(0xD801))
+280 63 case 14:
+282 64 print(len({Odd(1), Odd(4)}))
+289 65 case 15:
+291 66 print(repr([[Bad()]]), "after")
+301 68 print("end")
+f 135 304 33 show
+307 71 def main() -> None:
+313 72 for k in range(19):
+319 73 try:
+322 74 show(k)
+l 320 324
+327 76 print()
+329 77 print(k, type(e).__name__, e)
+l 325 337
+338 73 try:
+f 308 341 71 main
+344 80 main()
+f 345 352 1 <module>

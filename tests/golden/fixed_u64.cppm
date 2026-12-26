@@ -16,20 +16,13 @@ export module fixed_u64;
 
 import snakehead;
 
-namespace snk::fixed_u64 {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::str;
-
-}  // namespace snk::fixed_u64
-
 export namespace snk::fixed_u64 {
 
 // L9: @dataclass
 // L10: class Counter:
-struct Counter : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Counter : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     std::uint64_t hits{};
     std::uint64_t misses{};
 
@@ -37,19 +30,19 @@ struct Counter : Object {
     void init_(std::uint64_t hits, std::uint64_t misses = static_cast<std::uint64_t>(0));
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L15: def total(c: Counter) -> int:
-SNK_SMALL Int total(Counter* c);
+SNK_SMALL snakehead::Int total(Counter* c);
 
 // L19: def bump(c: Counter, n: int) -> None:
-SNK_SMALL void bump(Counter* c, Int n);
+SNK_SMALL void bump(Counter* c, snakehead::Int n);
 
 // L23: def main() -> None:
 void main();

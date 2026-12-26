@@ -39,7 +39,6 @@ module;
 #include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
-#include <utility>
 #include <variant>
 #include <vector>
 // int.hpp's macros of the int's size, which the sources below test and which the module does not
@@ -68,7 +67,6 @@ module;
 #include <unistd.h>
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>   // place.cpp
-#include <TargetConditionals.h>   // ffi.cpp
 #endif
 #endif
 #endif

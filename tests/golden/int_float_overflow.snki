@@ -10,7 +10,7 @@ class C: heap
 def fin(n: int, k: int) -> float: may raise OverflowError, ValueError, RecursionError; noalloc
 def withs(c: C, n: int) -> None: may raise OverflowError, RecursionError; may allocate; escapes c
 def gen(n: int) -> Iterator[float]: generator; may raise OverflowError, RecursionError; noalloc; escapes n
-def gen2(n: int) -> Iterator[float]: generator; may raise ValueError, RecursionError, UnicodeEncodeError; may allocate; escapes n
+def gen2(n: int) -> Iterator[float]: generator; may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes n
 def zero(n: int, d: int) -> str: may raise OverflowError, RecursionError; may allocate
 def outer(n: int, d: int) -> str: may raise OverflowError, RecursionError; may allocate
 def main() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, OverflowError; may allocate
@@ -18,7 +18,7 @@ def f(n: int) -> float: may raise OverflowError, RecursionError; noalloc
 def g(n: int) -> float: may raise OverflowError, RecursionError; noalloc
 def h(n: int, ys: list[float]) -> float: may raise OverflowError; may allocate
 def k(n: int) -> None: may raise RecursionError; noalloc
-def more() -> None: may raise RecursionError, ValueError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def more() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, OverflowError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, OverflowError; may allocate
-cpp-interface 69318c800c9848b1b443a3751a8d57fe
+cpp-interface 1721f2aad3168900982fb3e2bcd453cf

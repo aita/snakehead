@@ -20,234 +20,387 @@ import snakehead;
 
 namespace snk::range_limits {
 
-namespace py = snakehead;
-using py::Int, py::list;
-
-constexpr const char* snk_file_ = "range_limits.py";
-
 // L13: def forward(start: int, stop: int, step: int) -> list[int]:
-list<Int> forward(Int start, Int stop, Int step)
+snakehead::list<snakehead::Int> forward(snakehead::Int start, snakehead::Int stop,
+                                        snakehead::Int step)
 {
-    SNK_DEF("forward", 13, list<Int>);
-
-    list<Int> out_;
-    Int i;
-            SNK_ROOTS(start, stop, step, out_, i, (py::RangeLoop<true>) i_range_1,
-                    (py::RangeLoop<false>) i_range_2, (py::RangeLoop<true>) i_range_3,
-                    (Int) i_from_4, (Int) i_to_4, (py::RangeLoop<false>) i_range_4);
+    static constexpr snakehead::Function fn_{"forward", "range_limits.py", 13};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
+    snakehead::list<snakehead::Int> out_;
+    snakehead::Int i;
+    SNK_ROOTS(depth_.context(), decltype(start), decltype(stop), decltype(step),
+              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::RangeLoop<true>,
+              snakehead::RangeLoop<false>, snakehead::RangeLoop<true>, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<false>);
+    snakehead::shadow::root<0>(snk_roots_, start);
+    snakehead::shadow::root<1>(snk_roots_, stop);
+    snakehead::shadow::root<2>(snk_roots_, step);
+    snakehead::shadow::root<3>(snk_roots_, out_);
+    snakehead::shadow::root<4>(snk_roots_, i);
     if (step == 3) {
-        Int i_from_1 = start;
-        Int i_to_1 = stop;
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 3);
-                SNK_KEEP(i_range_1); SNK_GC();
-        for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(16);
+        snakehead::Int i_from_1 = start;
+        snakehead::Int i_to_1 = stop;
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 3);
+        snakehead::shadow::root<5>(snk_roots_, i_range_1);
+        snakehead::shadow::safe_point();
+        for (; i_range_1.next(i); ) {
+            snakehead::shadow::root<4>(snk_roots_, i);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(16);
             out_.append(i);
         }
-                SNK_GC();
+        snakehead::shadow::safe_point();
     } else if (step == -3) {
-        Int i_from_2 = start;
-        Int i_to_2 = stop;
-        py::RangeLoop<false> i_range_2 = py::RangeLoop<false>(i_from_2, i_to_2, -3);
-                SNK_KEEP(i_range_2); SNK_GC();
-        for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_2); SNK_GC_POLL(19);
+        snakehead::Int i_from_2 = start;
+        snakehead::Int i_to_2 = stop;
+        snakehead::RangeLoop<false> i_range_2 = snakehead::RangeLoop<false>(i_from_2, i_to_2, -3);
+        snakehead::shadow::root<6>(snk_roots_, i_range_2);
+        snakehead::shadow::safe_point();
+        for (; i_range_2.next(i); ) {
+            snakehead::shadow::root<4>(snk_roots_, i);
+            snakehead::shadow::root_moved<6>(snk_roots_, i_range_2);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(19);
             out_.append(i);
         }
-                SNK_GC();
+        snakehead::shadow::safe_point();
     } else if (step > 0) {
-        Int i_from_3 = start;
-        Int i_to_3 = stop;
-        py::RangeLoop<true> i_range_3 =
-                py::RangeLoop<true>(i_from_3, i_to_3, std::int64_t{9223372036854775807});
-                SNK_KEEP(i_range_3); SNK_GC();
-        for (; i_range_3.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_3); SNK_GC_POLL(22);
+        snakehead::Int i_from_3 = start;
+        snakehead::Int i_to_3 = stop;
+        snakehead::RangeLoop<true> i_range_3 = snakehead::RangeLoop<true>(i_from_3, i_to_3,
+                                                                          std::int64_t{9223372036854775807});
+        snakehead::shadow::root<7>(snk_roots_, i_range_3);
+        snakehead::shadow::safe_point();
+        for (; i_range_3.next(i); ) {
+            snakehead::shadow::root<4>(snk_roots_, i);
+            snakehead::shadow::root_moved<7>(snk_roots_, i_range_3);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(22);
             out_.append(i);
         }
-                SNK_GC();
+        snakehead::shadow::safe_point();
     } else {
-        Int i_from_4 = start;  SNK_KEEP(i_from_4);
-        Int i_to_4 = stop;  SNK_KEEP(i_to_4);
-        py::RangeLoop<false> i_range_4 =
-                py::RangeLoop<false>(i_from_4, i_to_4, (-std::int64_t{9223372036854775807} - 1));
-                SNK_KEEP(i_range_4); SNK_GC();
-        for (; i_range_4.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_4); SNK_GC_POLL(25);
+        snakehead::Int i_from_4 = start;
+        snakehead::shadow::root<8>(snk_roots_, i_from_4);
+        snakehead::Int i_to_4 = stop;
+        snakehead::shadow::root<9>(snk_roots_, i_to_4);
+        snakehead::RangeLoop<false> i_range_4 = snakehead::RangeLoop<false>(i_from_4, i_to_4,
+                                                                            (-std::int64_t{9223372036854775807} - 1));
+        snakehead::shadow::root<10>(snk_roots_, i_range_4);
+        snakehead::shadow::root<8>(snk_roots_, i_from_4);
+        snakehead::shadow::root<9>(snk_roots_, i_to_4);
+        snakehead::shadow::safe_point();
+        for (; i_range_4.next(i); ) {
+            snakehead::shadow::root<4>(snk_roots_, i);
+            snakehead::shadow::root_moved<10>(snk_roots_, i_range_4);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(25);
             out_.append(i);
         }
-                SNK_GC();
+        snakehead::shadow::safe_point();
     }
     return out_;
 }
 
 // L30: def backward(start: int, stop: int) -> list[int]:
-list<Int> backward(Int start, Int stop)
+snakehead::list<snakehead::Int> backward(snakehead::Int start, snakehead::Int stop)
 {
-    SNK_DEF("backward", 30, list<Int>);
-
-    list<Int> comp;
+    static constexpr snakehead::Function fn_{"backward", "range_limits.py", 30};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
+    snakehead::list<snakehead::Int> snk_h_comp_31_11;
     // L31: [i for i in reversed(range(start, stop))]
-    Int i_from_1 = start;
-    Int i_to_1 = stop;
-    Int i_by_1 = Int(1);
-            SNK_ROOTS(comp, i_from_1, i_to_1, i_by_1, (py::RangeLoop<false>) i_range_1,
-                    (Int) i_big_1);
-    const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);  SNK_GC();
-    if (i_past_1) {
-        py::RangeLoop<false> i_range_1 =
-                py::RangeLoop<false>(py::range_last(i_from_1, i_to_1, i_by_1), i_from_1 - i_by_1,
-                -1);  SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(31);
-            comp.append(i_big_1);
+    snakehead::Int snk_h_v_i_31_11_from_1 = start;
+    snakehead::Int snk_h_v_i_31_11_to_1 = stop;
+    snakehead::Int snk_h_v_i_31_11_by_1 = snakehead::Int(1);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_31_11);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_31_11_from_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_31_11_to_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_31_11_by_1);
+    const bool snk_h_v_i_31_11_past_1 = snakehead::range_past(snk_h_v_i_31_11_from_1,
+                                                              snk_h_v_i_31_11_to_1,
+                                                              snk_h_v_i_31_11_by_1);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_31_11_from_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_31_11_to_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_31_11_by_1);
+    snakehead::shadow::safe_point();
+    if (snk_h_v_i_31_11_past_1) {
+        snakehead::RangeLoop<false> snk_h_v_i_31_11_range_1 = snakehead::RangeLoop<false>(snakehead::range_last(snk_h_v_i_31_11_from_1, snk_h_v_i_31_11_to_1, snk_h_v_i_31_11_by_1),
+                                                                                          snk_h_v_i_31_11_from_1 - snk_h_v_i_31_11_by_1,
+                                                                                          -1);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_31_11_range_1);
+        snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_31_11_from_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_31_11_to_1);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_31_11_by_1);
+        snakehead::shadow::safe_point();
+        snakehead::Int snk_h_v_i_31_11_big_1;
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_31_11_big_1);
+        for (; snk_h_v_i_31_11_range_1.next(snk_h_v_i_31_11_big_1); ) {
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_31_11_big_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_i_31_11_range_1);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(31);
+            snk_h_comp_31_11.append(snk_h_v_i_31_11_big_1);
         }
-                SNK_GC();
+        snakehead::shadow::safe_point();
     } else {
-        std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);  SNK_GC();
-        for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0; ) {
-                    SNK_GC_POLL(31);
-            std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
-            i_left_1 -= i_block_1;
-            for (; i_block_1-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
-                comp.append(i);
+        std::uint64_t snk_h_v_i_31_11_left_1 = snakehead::range_count(snk_h_v_i_31_11_from_1,
+                                                                      snk_h_v_i_31_11_to_1,
+                                                                      snk_h_v_i_31_11_by_1);
+        snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_31_11_from_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_31_11_to_1);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_31_11_by_1);
+        snakehead::shadow::safe_point();
+        for (std::int64_t snk_h_v_i_31_11 = snakehead::range_last(snk_h_v_i_31_11_from_1,
+                                                                  snk_h_v_i_31_11_to_1,
+                                                                  snk_h_v_i_31_11_by_1).value(); snk_h_v_i_31_11_left_1 != 0; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(31);
+            std::uint64_t snk_h_v_i_31_11_block_1 = snakehead::range_block_steps(snk_h_v_i_31_11_left_1);
+            snk_h_v_i_31_11_left_1 -= snk_h_v_i_31_11_block_1;
+            for (; snk_h_v_i_31_11_block_1-- != 0; snk_h_v_i_31_11 = snakehead::range_next(snk_h_v_i_31_11,
+                                                                                           -1)) {
+                snakehead::shadow::safe_point();
+                snk_h_comp_31_11.append(snk_h_v_i_31_11);
             }
         }
-                SNK_GC();
+        snakehead::shadow::safe_point();
     }
-    return comp;
+    return snk_h_comp_31_11;
 }
 
 // L34: def backward_by(start: int, stop: int, step: int) -> list[int]:
-list<Int> backward_by(Int start, Int stop, Int step)
+snakehead::list<snakehead::Int> backward_by(snakehead::Int start, snakehead::Int stop,
+                                            snakehead::Int step)
 {
-    SNK_DEF("backward_by", 34, list<Int>);
-
-    list<Int> out_;
+    static constexpr snakehead::Function fn_{"backward_by", "range_limits.py", 34};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
+    snakehead::list<snakehead::Int> out_;
     std::int64_t i;
-            SNK_ROOTS(start, stop, step, out_, (Int) i_from_1, (Int) i_to_1, (Int) i_by_1,
-                    (py::RangeLoop<false>) i_range_1, (Int) i_big_1, (Int) i_from_2, (Int) i_to_2,
-                    (Int) i_by_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (Int) i_from_3,
-                    (Int) i_to_3, (Int) i_by_3, (py::RangeLoop<false>) i_range_3, (Int) i_big_3,
-                    (Int) i_from_4, (Int) i_to_4, (Int) i_by_4, (py::RangeLoop<false>) i_range_4,
-                    (Int) i_big_4);
+    SNK_ROOTS(depth_.context(), decltype(start), decltype(stop), decltype(step),
+              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<false>, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<false>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, start);
+    snakehead::shadow::root<1>(snk_roots_, stop);
+    snakehead::shadow::root<2>(snk_roots_, step);
+    snakehead::shadow::root<3>(snk_roots_, out_);
     if (step == 2) {
         // L37: for i in reversed(range(start, stop, 2)):
         //          out.append(i)
-        Int i_from_1 = start;  SNK_KEEP(i_from_1);
-        Int i_to_1 = stop;  SNK_KEEP(i_to_1);
-        Int i_by_1 = Int(2);  SNK_KEEP(i_by_1);
-        const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);  SNK_GC();
+        snakehead::Int i_from_1 = start;
+        snakehead::shadow::root<4>(snk_roots_, i_from_1);
+        snakehead::Int i_to_1 = stop;
+        snakehead::shadow::root<5>(snk_roots_, i_to_1);
+        snakehead::Int i_by_1 = snakehead::Int(2);
+        snakehead::shadow::root<6>(snk_roots_, i_by_1);
+        const bool i_past_1 = snakehead::range_past(i_from_1, i_to_1, i_by_1);
+        snakehead::shadow::root<4>(snk_roots_, i_from_1);
+        snakehead::shadow::root<5>(snk_roots_, i_to_1);
+        snakehead::shadow::root<6>(snk_roots_, i_by_1);
+        snakehead::shadow::safe_point();
         if (i_past_1) {
-            py::RangeLoop<false> i_range_1 =
-                    py::RangeLoop<false>(py::range_last(i_from_1, i_to_1, i_by_1),
-                    i_from_1 - i_by_1, -2);  SNK_KEEP(i_range_1); SNK_GC();
-            Int i_big_1;  SNK_KEEP(i_big_1);
+            snakehead::RangeLoop<false> i_range_1 = snakehead::RangeLoop<false>(snakehead::range_last(i_from_1, i_to_1, i_by_1),
+                                                                                i_from_1 - i_by_1,
+                                                                                -2);
+            snakehead::shadow::root<7>(snk_roots_, i_range_1);
+            snakehead::shadow::root<4>(snk_roots_, i_from_1);
+            snakehead::shadow::root<5>(snk_roots_, i_to_1);
+            snakehead::shadow::root<6>(snk_roots_, i_by_1);
+            snakehead::shadow::safe_point();
+            snakehead::Int i_big_1;
+            snakehead::shadow::root<8>(snk_roots_, i_big_1);
             for (; i_range_1.next(i_big_1); ) {
-                        SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(37);
+                snakehead::shadow::root<8>(snk_roots_, i_big_1);
+                snakehead::shadow::root_moved<7>(snk_roots_, i_range_1);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(37);
                 out_.append(i_big_1);
             }
-                    SNK_GC();
+            snakehead::shadow::safe_point();
         } else {
-            std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);  SNK_GC();
-            for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0;
-                    ) {  SNK_GC_POLL(37);
-                std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
+            std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+            snakehead::shadow::root<4>(snk_roots_, i_from_1);
+            snakehead::shadow::root<5>(snk_roots_, i_to_1);
+            snakehead::shadow::root<6>(snk_roots_, i_by_1);
+            snakehead::shadow::safe_point();
+            for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
+                                                        i_by_1).value(); i_left_1 != 0; ) {
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(37);
+                std::uint64_t i_block_1 = snakehead::range_block_steps(i_left_1);
                 i_left_1 -= i_block_1;
-                for (; i_block_1-- != 0; i = py::range_next(i, -2)) {  SNK_GC();
+                for (; i_block_1-- != 0; i = snakehead::range_next(i, -2)) {
+                    snakehead::shadow::safe_point();
                     out_.append(i);
                 }
             }
-                    SNK_GC();
+            snakehead::shadow::safe_point();
         }
     } else if (step == -1) {
         // L40: for i in reversed(range(start, stop, -1)):
         //          out.append(i)
-        Int i_from_2 = start;  SNK_KEEP(i_from_2);
-        Int i_to_2 = stop;  SNK_KEEP(i_to_2);
-        Int i_by_2 = Int(-1);  SNK_KEEP(i_by_2);
-        const bool i_past_2 = py::range_past(i_from_2, i_to_2, i_by_2);  SNK_GC();
+        snakehead::Int i_from_2 = start;
+        snakehead::shadow::root<9>(snk_roots_, i_from_2);
+        snakehead::Int i_to_2 = stop;
+        snakehead::shadow::root<10>(snk_roots_, i_to_2);
+        snakehead::Int i_by_2 = snakehead::Int(-1);
+        snakehead::shadow::root<11>(snk_roots_, i_by_2);
+        const bool i_past_2 = snakehead::range_past(i_from_2, i_to_2, i_by_2);
+        snakehead::shadow::root<9>(snk_roots_, i_from_2);
+        snakehead::shadow::root<10>(snk_roots_, i_to_2);
+        snakehead::shadow::root<11>(snk_roots_, i_by_2);
+        snakehead::shadow::safe_point();
         if (i_past_2) {
-            py::RangeLoop<true> i_range_2 =
-                    py::RangeLoop<true>(py::range_last(i_from_2, i_to_2, i_by_2), i_from_2 - i_by_2,
-                    1);  SNK_KEEP(i_range_2); SNK_GC();
-            Int i_big_2;  SNK_KEEP(i_big_2);
+            snakehead::RangeLoop<true> i_range_2 = snakehead::RangeLoop<true>(snakehead::range_last(i_from_2, i_to_2, i_by_2),
+                                                                              i_from_2 - i_by_2, 1);
+            snakehead::shadow::root<12>(snk_roots_, i_range_2);
+            snakehead::shadow::root<9>(snk_roots_, i_from_2);
+            snakehead::shadow::root<10>(snk_roots_, i_to_2);
+            snakehead::shadow::root<11>(snk_roots_, i_by_2);
+            snakehead::shadow::safe_point();
+            snakehead::Int i_big_2;
+            snakehead::shadow::root<13>(snk_roots_, i_big_2);
             for (; i_range_2.next(i_big_2); ) {
-                        SNK_KEEP(i_big_2); SNK_KEEP_MOVED(i_range_2); SNK_GC_POLL(40);
+                snakehead::shadow::root<13>(snk_roots_, i_big_2);
+                snakehead::shadow::root_moved<12>(snk_roots_, i_range_2);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(40);
                 out_.append(i_big_2);
             }
-                    SNK_GC();
+            snakehead::shadow::safe_point();
         } else {
-            std::uint64_t i_left_2 = py::range_count(i_from_2, i_to_2, i_by_2);  SNK_GC();
-            for (std::int64_t i = py::range_last(i_from_2, i_to_2, i_by_2).value(); i_left_2 != 0;
-                    ) {  SNK_GC_POLL(40);
-                std::uint64_t i_block_2 = py::range_block_steps(i_left_2);
+            std::uint64_t i_left_2 = snakehead::range_count(i_from_2, i_to_2, i_by_2);
+            snakehead::shadow::root<9>(snk_roots_, i_from_2);
+            snakehead::shadow::root<10>(snk_roots_, i_to_2);
+            snakehead::shadow::root<11>(snk_roots_, i_by_2);
+            snakehead::shadow::safe_point();
+            for (std::int64_t i = snakehead::range_last(i_from_2, i_to_2,
+                                                        i_by_2).value(); i_left_2 != 0; ) {
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(40);
+                std::uint64_t i_block_2 = snakehead::range_block_steps(i_left_2);
                 i_left_2 -= i_block_2;
-                for (; i_block_2-- != 0; i = py::range_next(i, 1)) {  SNK_GC();
+                for (; i_block_2-- != 0; i = snakehead::range_next(i, 1)) {
+                    snakehead::shadow::safe_point();
                     out_.append(i);
                 }
             }
-                    SNK_GC();
+            snakehead::shadow::safe_point();
         }
     } else if (step > 0) {
         // L43: for i in reversed(range(start, stop, HI)):
         //          out.append(i)
-        Int i_from_3 = start;  SNK_KEEP(i_from_3);
-        Int i_to_3 = stop;  SNK_KEEP(i_to_3);
-        Int i_by_3 = py::int_constant<std::int64_t{9223372036854775807}>();  SNK_KEEP(i_by_3);
-        const bool i_past_3 = py::range_past(i_from_3, i_to_3, i_by_3);  SNK_GC();
+        snakehead::Int i_from_3 = start;
+        snakehead::shadow::root<14>(snk_roots_, i_from_3);
+        snakehead::Int i_to_3 = stop;
+        snakehead::shadow::root<15>(snk_roots_, i_to_3);
+        snakehead::Int i_by_3 = snakehead::int_constant<std::int64_t{9223372036854775807}>();
+        snakehead::shadow::root<16>(snk_roots_, i_by_3);
+        const bool i_past_3 = snakehead::range_past(i_from_3, i_to_3, i_by_3);
+        snakehead::shadow::root<14>(snk_roots_, i_from_3);
+        snakehead::shadow::root<15>(snk_roots_, i_to_3);
+        snakehead::shadow::root<16>(snk_roots_, i_by_3);
+        snakehead::shadow::safe_point();
         if (i_past_3) {
-            py::RangeLoop<false> i_range_3 =
-                    py::RangeLoop<false>(py::range_last(i_from_3, i_to_3, i_by_3),
-                    i_from_3 - i_by_3, std::int64_t{-9223372036854775807});
-                    SNK_KEEP(i_range_3); SNK_GC();
-            Int i_big_3;  SNK_KEEP(i_big_3);
+            snakehead::RangeLoop<false> i_range_3 = snakehead::RangeLoop<false>(snakehead::range_last(i_from_3, i_to_3, i_by_3),
+                                                                                i_from_3 - i_by_3,
+                                                                                std::int64_t{-9223372036854775807});
+            snakehead::shadow::root<17>(snk_roots_, i_range_3);
+            snakehead::shadow::root<14>(snk_roots_, i_from_3);
+            snakehead::shadow::root<15>(snk_roots_, i_to_3);
+            snakehead::shadow::root<16>(snk_roots_, i_by_3);
+            snakehead::shadow::safe_point();
+            snakehead::Int i_big_3;
+            snakehead::shadow::root<18>(snk_roots_, i_big_3);
             for (; i_range_3.next(i_big_3); ) {
-                        SNK_KEEP(i_big_3); SNK_KEEP_MOVED(i_range_3); SNK_GC_POLL(43);
+                snakehead::shadow::root<18>(snk_roots_, i_big_3);
+                snakehead::shadow::root_moved<17>(snk_roots_, i_range_3);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(43);
                 out_.append(i_big_3);
             }
-                    SNK_GC();
+            snakehead::shadow::safe_point();
         } else {
-            std::uint64_t i_left_3 = py::range_count(i_from_3, i_to_3, i_by_3);  SNK_GC();
-            for (std::int64_t i = py::range_last(i_from_3, i_to_3, i_by_3).value(); i_left_3 != 0;
-                    ) {  SNK_GC_POLL(43);
-                std::uint64_t i_block_3 = py::range_block_steps(i_left_3);
+            std::uint64_t i_left_3 = snakehead::range_count(i_from_3, i_to_3, i_by_3);
+            snakehead::shadow::root<14>(snk_roots_, i_from_3);
+            snakehead::shadow::root<15>(snk_roots_, i_to_3);
+            snakehead::shadow::root<16>(snk_roots_, i_by_3);
+            snakehead::shadow::safe_point();
+            for (std::int64_t i = snakehead::range_last(i_from_3, i_to_3,
+                                                        i_by_3).value(); i_left_3 != 0; ) {
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(43);
+                std::uint64_t i_block_3 = snakehead::range_block_steps(i_left_3);
                 i_left_3 -= i_block_3;
-                for (; i_block_3-- != 0; i =
-                        py::range_next(i, std::int64_t{-9223372036854775807})) {  SNK_GC();
+                for (; i_block_3-- != 0; i = snakehead::range_next(i,
+                                                                   std::int64_t{-9223372036854775807})) {
+                    snakehead::shadow::safe_point();
                     out_.append(i);
                 }
             }
-                    SNK_GC();
+            snakehead::shadow::safe_point();
         }
     } else {
         // L46: for i in reversed(range(start, stop, LO)):
         //          out.append(i)
-        Int i_from_4 = start;  SNK_KEEP(i_from_4);
-        Int i_to_4 = stop;  SNK_KEEP(i_to_4);
-        Int i_by_4 = py::int_constant<(-std::int64_t{9223372036854775807} - 1)>();
-                SNK_KEEP(i_by_4);
-        const bool i_past_4 = py::range_past(i_from_4, i_to_4, i_by_4);  SNK_GC();
+        snakehead::Int i_from_4 = start;
+        snakehead::shadow::root<19>(snk_roots_, i_from_4);
+        snakehead::Int i_to_4 = stop;
+        snakehead::shadow::root<20>(snk_roots_, i_to_4);
+        snakehead::Int i_by_4 = snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>();
+        snakehead::shadow::root<21>(snk_roots_, i_by_4);
+        const bool i_past_4 = snakehead::range_past(i_from_4, i_to_4, i_by_4);
+        snakehead::shadow::root<19>(snk_roots_, i_from_4);
+        snakehead::shadow::root<20>(snk_roots_, i_to_4);
+        snakehead::shadow::root<21>(snk_roots_, i_by_4);
+        snakehead::shadow::safe_point();
         if (i_past_4) {
-            py::RangeLoop<false> i_range_4 =
-                    py::RangeLoop<false>(py::range_last(i_from_4, i_to_4, i_by_4),
-                    i_from_4 - i_by_4, (-std::int64_t{9223372036854775807} - 1));
-                    SNK_KEEP(i_range_4); SNK_GC();
-            Int i_big_4;  SNK_KEEP(i_big_4);
+            snakehead::RangeLoop<false> i_range_4 = snakehead::RangeLoop<false>(snakehead::range_last(i_from_4, i_to_4, i_by_4),
+                                                                                i_from_4 - i_by_4,
+                                                                                (-std::int64_t{9223372036854775807} - 1));
+            snakehead::shadow::root<22>(snk_roots_, i_range_4);
+            snakehead::shadow::root<19>(snk_roots_, i_from_4);
+            snakehead::shadow::root<20>(snk_roots_, i_to_4);
+            snakehead::shadow::root<21>(snk_roots_, i_by_4);
+            snakehead::shadow::safe_point();
+            snakehead::Int i_big_4;
+            snakehead::shadow::root<23>(snk_roots_, i_big_4);
             for (; i_range_4.next(i_big_4); ) {
-                        SNK_KEEP(i_big_4); SNK_KEEP_MOVED(i_range_4); SNK_GC_POLL(46);
+                snakehead::shadow::root<23>(snk_roots_, i_big_4);
+                snakehead::shadow::root_moved<22>(snk_roots_, i_range_4);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(46);
                 out_.append(i_big_4);
             }
-                    SNK_GC();
+            snakehead::shadow::safe_point();
         } else {
-            std::uint64_t i_left_4 = py::range_count(i_from_4, i_to_4, i_by_4);  SNK_GC();
-            for (std::int64_t i = py::range_last(i_from_4, i_to_4, i_by_4).value(); i_left_4 != 0;
-                    ) {  SNK_GC_POLL(46);
-                std::uint64_t i_block_4 = py::range_block_steps(i_left_4);
+            std::uint64_t i_left_4 = snakehead::range_count(i_from_4, i_to_4, i_by_4);
+            snakehead::shadow::root<19>(snk_roots_, i_from_4);
+            snakehead::shadow::root<20>(snk_roots_, i_to_4);
+            snakehead::shadow::root<21>(snk_roots_, i_by_4);
+            snakehead::shadow::safe_point();
+            for (std::int64_t i = snakehead::range_last(i_from_4, i_to_4,
+                                                        i_by_4).value(); i_left_4 != 0; ) {
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(46);
+                std::uint64_t i_block_4 = snakehead::range_block_steps(i_left_4);
                 i_left_4 -= i_block_4;
-                for (; i_block_4-- != 0; i =
-                        py::range_next(i, (-std::int64_t{9223372036854775807} - 1))) {  SNK_GC();
+                for (; i_block_4-- != 0; i = snakehead::range_next(i,
+                                                                   (-std::int64_t{9223372036854775807} - 1))) {
+                    snakehead::shadow::safe_point();
                     out_.append(i);
                 }
             }
-                    SNK_GC();
+            snakehead::shadow::safe_point();
         }
     }
     return out_;
@@ -256,152 +409,278 @@ list<Int> backward_by(Int start, Int stop, Int step)
 // L51: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 51, void);
-    SNK_ROOTS((list<Int>) value_1, (list<Int>) xs, (list<Int>) big, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Int>) forward_1,
-            (list<Int>) forward_3, (list<Int>) forward_4, (list<Int>) forward_5,
-            (list<Int>) backward_1, (list<Int>) backward_2, (list<Int>) backward_3,
-            (list<Int>) backward_by_1, (list<Int>) backward_by_3, (list<Int>) backward_by_5,
-            (list<Int>) backward_by_6, (list<Int>) backward_5, (list<Int>) backward_by_8,
-            (Int) total, (Int) i_from_2, (Int) i_to_2, (Int) i_by_1, (Int) i_from_3, (Int) i_to_3,
-            (Int) i_by_2);
-
+    static constexpr snakehead::Function fn_{"main", "range_limits.py", 51};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L52: xs = [0] * (2 + len(sys.argv))
-    list<Int> value_1 = list<Int>{0} * (2 + py::len(py::sys::argv).value());
-            SNK_KEEP(value_1); SNK_CHECK_GC(52);
-    list<Int> xs = value_1;  SNK_KEEP(xs); SNK_DROP(value_1);
-    list<Int> big;  SNK_KEEP(big);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int);
+    snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{0} *
+                                              (2 + snakehead::len(snakehead::sys::argv).value());
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(52);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Int> xs = value_1;
+    snakehead::shadow::root<1>(snk_roots_, xs);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::list<snakehead::Int> big;
+    snakehead::shadow::root<2>(snk_roots_, big);
     std::int64_t i;
     // L55: for i in range(1, len(xs), HI):
     //          big.append(i)
-    Int i_from_1 = Int(1);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(xs);  SNK_KEEP(i_to_1);
+    snakehead::Int i_from_1 = snakehead::Int(1);
+    snakehead::shadow::root<3>(snk_roots_, i_from_1);
+    snakehead::Int i_to_1 = snakehead::len(xs);
+    snakehead::shadow::root<4>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, std::int64_t{9223372036854775807}, i_a_1, i_b_1, nullptr,
-            &i_cut_1);  SNK_KEEP(i_from_1, i_to_1);
+    snakehead::range_bounds(i_from_1, i_to_1, std::int64_t{9223372036854775807}, i_a_1, i_b_1,
+                            nullptr, &i_cut_1);
+    snakehead::shadow::root<3>(snk_roots_, i_from_1);
+    snakehead::shadow::root<4>(snk_roots_, i_to_1);
     if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 =
-                py::RangeLoop<true>(i_from_1, i_to_1, std::int64_t{9223372036854775807});
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1,
+                                                                          std::int64_t{9223372036854775807});
+        snakehead::shadow::root<5>(snk_roots_, i_range_1);
+        snakehead::shadow::root<3>(snk_roots_, i_from_1);
+        snakehead::shadow::root<4>(snk_roots_, i_to_1);
+        snakehead::shadow::safe_point();
+        snakehead::Int i_big_1;
+        snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(55);
+            snakehead::shadow::root<6>(snk_roots_, i_big_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(55);
             big.append(i_big_1);
         }
-                SNK_GC();
+        snakehead::shadow::safe_point();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(55);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1,
-                    std::int64_t{9223372036854775807});
-            for (; i < i_end_1; i = py::range_step(i, std::int64_t{9223372036854775807}, i_end_1)) {
-                        SNK_GC();
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(55);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1,
+                                                                    std::int64_t{9223372036854775807});
+            for (; i < i_end_1; i = snakehead::range_step(i, std::int64_t{9223372036854775807},
+                                                          i_end_1)) {
+                snakehead::shadow::safe_point();
                 big.append(i);
             }
         }
     }
-    py::print(big);  SNK_DROP(big); SNK_CHECK_GC(57);
+    snakehead::print(big);
+    snakehead::shadow::root<2>(snk_roots_, big);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(57);
+    snakehead::shadow::safe_point();
     // L58: print(forward(HI - 7, HI, 3), forward(LO + 7, LO, -3))
-    list<Int> forward_1 = range_limits::forward(
-            py::int_constant<std::int64_t{9223372036854775800}>(), py::int_constant<HI>(), 3);
-            SNK_KEEP(forward_1); SNK_CHECK(58);
-    list<Int> forward_2 = range_limits::forward(
-            py::int_constant<std::int64_t{-9223372036854775801}>(), py::int_constant<LO>(), -3);
-            SNK_CHECK(58);
-    py::print(forward_1, forward_2);  SNK_DROP(forward_1); SNK_CHECK_GC(58);
+    snakehead::list<snakehead::Int> forward_1 = ::snk::range_limits::forward(snakehead::int_constant<std::int64_t{9223372036854775800}>(),
+                                                                             snakehead::int_constant<HI>(),
+                                                                             3);
+    snakehead::shadow::root<7>(snk_roots_, forward_1);
+    SNK_CHECK(58);
+    snakehead::list<snakehead::Int> forward_2 = ::snk::range_limits::forward(snakehead::int_constant<std::int64_t{-9223372036854775801}>(),
+                                                                             snakehead::int_constant<LO>(),
+                                                                             -3);
+    SNK_CHECK(58);
+    snakehead::print(forward_1, forward_2);
+    snakehead::shadow::root<7>(snk_roots_, forward_1);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(58);
+    snakehead::shadow::safe_point();
     // L59: print(forward(0, HI, 1), forward(-5, HI, 1), forward(5, LO, -1), forward(0, LO, -1))
-    list<Int> forward_3 = range_limits::forward(0, py::int_constant<HI>(), 1);
-            SNK_KEEP(forward_3); SNK_CHECK(59);
-    list<Int> forward_4 = range_limits::forward(-5, py::int_constant<HI>(), 1);
-            SNK_KEEP(forward_4); SNK_CHECK(59);
-    list<Int> forward_5 = range_limits::forward(5, py::int_constant<LO>(), -1);
-            SNK_KEEP(forward_5); SNK_CHECK(59);
-    list<Int> forward_6 = range_limits::forward(0, py::int_constant<LO>(), -1);  SNK_CHECK(59);
-    py::print(forward_3, forward_4, forward_5, forward_6);
-            SNK_DROP(forward_3, forward_4, forward_5); SNK_CHECK_GC(59);
-    // L60: print(backward(LO, LO + 5), backward(HI - 5, HI), backward(LO, LO + 1), backward(HI - 1,
-    //         HI))
-    list<Int> backward_1 = range_limits::backward(py::int_constant<LO>(),
-            py::int_constant<std::int64_t{-9223372036854775803}>());
-            SNK_KEEP(backward_1); SNK_CHECK(60);
-    list<Int> backward_2 = range_limits::backward(
-            py::int_constant<std::int64_t{9223372036854775802}>(), py::int_constant<HI>());
-            SNK_KEEP(backward_2); SNK_CHECK(60);
-    list<Int> backward_3 = range_limits::backward(py::int_constant<LO>(),
-            py::int_constant<std::int64_t{-9223372036854775807}>());
-            SNK_KEEP(backward_3); SNK_CHECK(60);
-    list<Int> backward_4 = range_limits::backward(
-            py::int_constant<std::int64_t{9223372036854775806}>(), py::int_constant<HI>());
-            SNK_CHECK(60);
-    py::print(backward_1, backward_2, backward_3, backward_4);
-            SNK_DROP(backward_1, backward_2, backward_3); SNK_CHECK_GC(60);
+    snakehead::list<snakehead::Int> forward_3 = ::snk::range_limits::forward(0,
+                                                                             snakehead::int_constant<HI>(),
+                                                                             1);
+    snakehead::shadow::root<8>(snk_roots_, forward_3);
+    SNK_CHECK(59);
+    snakehead::list<snakehead::Int> forward_4 = ::snk::range_limits::forward(-5,
+                                                                             snakehead::int_constant<HI>(),
+                                                                             1);
+    snakehead::shadow::root<9>(snk_roots_, forward_4);
+    SNK_CHECK(59);
+    snakehead::list<snakehead::Int> forward_5 = ::snk::range_limits::forward(5,
+                                                                             snakehead::int_constant<LO>(),
+                                                                             -1);
+    snakehead::shadow::root<10>(snk_roots_, forward_5);
+    SNK_CHECK(59);
+    snakehead::list<snakehead::Int> forward_6 = ::snk::range_limits::forward(0,
+                                                                             snakehead::int_constant<LO>(),
+                                                                             -1);
+    SNK_CHECK(59);
+    snakehead::print(forward_3, forward_4, forward_5, forward_6);
+    snakehead::shadow::root<8>(snk_roots_, forward_3);
+    snakehead::shadow::root<9>(snk_roots_, forward_4);
+    snakehead::shadow::root<10>(snk_roots_, forward_5);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(59);
+    snakehead::shadow::safe_point();
+    // L60: print(backward(LO, LO + 5), backward(HI - 5, HI), backward(LO, LO + 1), backward(HI - 1, HI))
+    snakehead::list<snakehead::Int> backward_1 = ::snk::range_limits::backward(snakehead::int_constant<LO>(),
+                                                                               snakehead::int_constant<std::int64_t{-9223372036854775803}>());
+    snakehead::shadow::root<11>(snk_roots_, backward_1);
+    SNK_CHECK(60);
+    snakehead::list<snakehead::Int> backward_2 = ::snk::range_limits::backward(snakehead::int_constant<std::int64_t{9223372036854775802}>(),
+                                                                               snakehead::int_constant<HI>());
+    snakehead::shadow::root<12>(snk_roots_, backward_2);
+    SNK_CHECK(60);
+    snakehead::list<snakehead::Int> backward_3 = ::snk::range_limits::backward(snakehead::int_constant<LO>(),
+                                                                               snakehead::int_constant<std::int64_t{-9223372036854775807}>());
+    snakehead::shadow::root<13>(snk_roots_, backward_3);
+    SNK_CHECK(60);
+    snakehead::list<snakehead::Int> backward_4 = ::snk::range_limits::backward(snakehead::int_constant<std::int64_t{9223372036854775806}>(),
+                                                                               snakehead::int_constant<HI>());
+    SNK_CHECK(60);
+    snakehead::print(backward_1, backward_2, backward_3, backward_4);
+    snakehead::shadow::root<11>(snk_roots_, backward_1);
+    snakehead::shadow::root<12>(snk_roots_, backward_2);
+    snakehead::shadow::root<13>(snk_roots_, backward_3);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(60);
+    snakehead::shadow::safe_point();
     // L61: print(backward_by(HI, HI - 10, -1), backward_by(LO + 10, LO, -1))
-    list<Int> backward_by_1 = range_limits::backward_by(py::int_constant<HI>(),
-            py::int_constant<std::int64_t{9223372036854775797}>(), -1);
-            SNK_KEEP(backward_by_1); SNK_CHECK(61);
-    list<Int> backward_by_2 = range_limits::backward_by(
-            py::int_constant<std::int64_t{-9223372036854775798}>(), py::int_constant<LO>(), -1);
-            SNK_CHECK(61);
-    py::print(backward_by_1, backward_by_2);  SNK_DROP(backward_by_1); SNK_CHECK_GC(61);
+    snakehead::list<snakehead::Int> backward_by_1 = ::snk::range_limits::backward_by(snakehead::int_constant<HI>(),
+                                                                                     snakehead::int_constant<std::int64_t{9223372036854775797}>(),
+                                                                                     -1);
+    snakehead::shadow::root<14>(snk_roots_, backward_by_1);
+    SNK_CHECK(61);
+    snakehead::list<snakehead::Int> backward_by_2 = ::snk::range_limits::backward_by(snakehead::int_constant<std::int64_t{-9223372036854775798}>(),
+                                                                                     snakehead::int_constant<LO>(),
+                                                                                     -1);
+    SNK_CHECK(61);
+    snakehead::print(backward_by_1, backward_by_2);
+    snakehead::shadow::root<14>(snk_roots_, backward_by_1);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(61);
+    snakehead::shadow::safe_point();
     // L62: print(backward_by(LO, LO + 9, 2), backward_by(HI - 9, HI, 2))
-    list<Int> backward_by_3 = range_limits::backward_by(py::int_constant<LO>(),
-            py::int_constant<std::int64_t{-9223372036854775799}>(), 2);
-            SNK_KEEP(backward_by_3); SNK_CHECK(62);
-    list<Int> backward_by_4 = range_limits::backward_by(
-            py::int_constant<std::int64_t{9223372036854775798}>(), py::int_constant<HI>(), 2);
-            SNK_CHECK(62);
-    py::print(backward_by_3, backward_by_4);  SNK_DROP(backward_by_3); SNK_CHECK_GC(62);
+    snakehead::list<snakehead::Int> backward_by_3 = ::snk::range_limits::backward_by(snakehead::int_constant<LO>(),
+                                                                                     snakehead::int_constant<std::int64_t{-9223372036854775799}>(),
+                                                                                     2);
+    snakehead::shadow::root<15>(snk_roots_, backward_by_3);
+    SNK_CHECK(62);
+    snakehead::list<snakehead::Int> backward_by_4 = ::snk::range_limits::backward_by(snakehead::int_constant<std::int64_t{9223372036854775798}>(),
+                                                                                     snakehead::int_constant<HI>(),
+                                                                                     2);
+    SNK_CHECK(62);
+    snakehead::print(backward_by_3, backward_by_4);
+    snakehead::shadow::root<15>(snk_roots_, backward_by_3);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(62);
+    snakehead::shadow::safe_point();
     // L63: print(backward_by(LO + 5, HI, 9), backward_by(HI, LO, -9), backward_by(LO, HI, 9))
-    list<Int> backward_by_5 = range_limits::backward_by(
-            py::int_constant<std::int64_t{-9223372036854775803}>(), py::int_constant<HI>(), 9);
-            SNK_KEEP(backward_by_5); SNK_CHECK(63);
-    list<Int> backward_by_6 = range_limits::backward_by(py::int_constant<HI>(),
-            py::int_constant<LO>(), -9);  SNK_KEEP(backward_by_6); SNK_CHECK(63);
-    list<Int> backward_by_7 = range_limits::backward_by(py::int_constant<LO>(),
-            py::int_constant<HI>(), 9);  SNK_CHECK(63);
-    py::print(backward_by_5, backward_by_6, backward_by_7);
-            SNK_DROP(backward_by_5, backward_by_6); SNK_CHECK_GC(63);
+    snakehead::list<snakehead::Int> backward_by_5 = ::snk::range_limits::backward_by(snakehead::int_constant<std::int64_t{-9223372036854775803}>(),
+                                                                                     snakehead::int_constant<HI>(),
+                                                                                     9);
+    snakehead::shadow::root<16>(snk_roots_, backward_by_5);
+    SNK_CHECK(63);
+    snakehead::list<snakehead::Int> backward_by_6 = ::snk::range_limits::backward_by(snakehead::int_constant<HI>(),
+                                                                                     snakehead::int_constant<LO>(),
+                                                                                     -9);
+    snakehead::shadow::root<17>(snk_roots_, backward_by_6);
+    SNK_CHECK(63);
+    snakehead::list<snakehead::Int> backward_by_7 = ::snk::range_limits::backward_by(snakehead::int_constant<LO>(),
+                                                                                     snakehead::int_constant<HI>(),
+                                                                                     9);
+    SNK_CHECK(63);
+    snakehead::print(backward_by_5, backward_by_6, backward_by_7);
+    snakehead::shadow::root<16>(snk_roots_, backward_by_5);
+    snakehead::shadow::root<17>(snk_roots_, backward_by_6);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(63);
+    snakehead::shadow::safe_point();
     // L64: print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
-    list<Int> backward_5 = range_limits::backward(3, 3);  SNK_KEEP(backward_5); SNK_CHECK(64);
-    list<Int> backward_by_8 = range_limits::backward_by(py::int_constant<LO>(),
-            py::int_constant<LO>(), 2);  SNK_KEEP(backward_by_8); SNK_CHECK(64);
-    list<Int> backward_by_9 = range_limits::backward_by(py::int_constant<HI>(),
-            py::int_constant<HI>(), -1);  SNK_CHECK(64);
-    py::print(backward_5, backward_by_8, backward_by_9);
-            SNK_DROP(backward_5, backward_by_8); SNK_CHECK_GC(64);
-    Int total = 0;  SNK_KEEP(total);
+    snakehead::list<snakehead::Int> backward_5 = ::snk::range_limits::backward(3, 3);
+    snakehead::shadow::root<18>(snk_roots_, backward_5);
+    SNK_CHECK(64);
+    snakehead::list<snakehead::Int> backward_by_8 = ::snk::range_limits::backward_by(snakehead::int_constant<LO>(),
+                                                                                     snakehead::int_constant<LO>(),
+                                                                                     2);
+    snakehead::shadow::root<19>(snk_roots_, backward_by_8);
+    SNK_CHECK(64);
+    snakehead::list<snakehead::Int> backward_by_9 = ::snk::range_limits::backward_by(snakehead::int_constant<HI>(),
+                                                                                     snakehead::int_constant<HI>(),
+                                                                                     -1);
+    SNK_CHECK(64);
+    snakehead::print(backward_5, backward_by_8, backward_by_9);
+    snakehead::shadow::root<18>(snk_roots_, backward_5);
+    snakehead::shadow::root<19>(snk_roots_, backward_by_8);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(64);
+    snakehead::shadow::safe_point();
+    snakehead::Int total = 0;
+    snakehead::shadow::root<20>(snk_roots_, total);
     // L66: for i in reversed(range(LO, LO + 5)):
     //          total += 1
-    Int i_from_2 = py::int_constant<LO>();  SNK_KEEP(i_from_2);
-    Int i_to_2 = py::int_constant<std::int64_t{-9223372036854775803}>();  SNK_KEEP(i_to_2);
-    Int i_by_1 = Int(1);  SNK_KEEP(i_by_1);
-    std::uint64_t i_left_1 = py::range_count(i_from_2, i_to_2, i_by_1);  SNK_GC();
-    for (std::int64_t i = py::range_last(i_from_2, i_to_2, i_by_1).value(); i_left_1 != 0; ) {
-                SNK_GC_POLL(66);
-        std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
+    snakehead::Int i_from_2 = snakehead::int_constant<LO>();
+    snakehead::shadow::root<21>(snk_roots_, i_from_2);
+    snakehead::Int i_to_2 = snakehead::int_constant<std::int64_t{-9223372036854775803}>();
+    snakehead::shadow::root<22>(snk_roots_, i_to_2);
+    snakehead::Int i_by_1 = snakehead::Int(1);
+    snakehead::shadow::root<23>(snk_roots_, i_by_1);
+    std::uint64_t i_left_1 = snakehead::range_count(i_from_2, i_to_2, i_by_1);
+    snakehead::shadow::root<21>(snk_roots_, i_from_2);
+    snakehead::shadow::root<22>(snk_roots_, i_to_2);
+    snakehead::shadow::root<23>(snk_roots_, i_by_1);
+    snakehead::shadow::safe_point();
+    for (std::int64_t i = snakehead::range_last(i_from_2, i_to_2,
+                                                i_by_1).value(); i_left_1 != 0; ) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(66);
+        std::uint64_t i_block_1 = snakehead::range_block_steps(i_left_1);
         i_left_1 -= i_block_1;
-        for (; i_block_1-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
-            total += 1;  SNK_KEEP(total);
+        for (; i_block_1-- != 0; i = snakehead::range_next(i, -1)) {
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<20>(snk_roots_, total += 1);
         }
     }
-            SNK_GC();
+    snakehead::shadow::safe_point();
     // L68: for i in reversed(range(len(xs))):
     //          total += i
-    Int i_from_3 = Int(0);  SNK_KEEP(i_from_3);
-    Int i_to_3 = py::len(xs);  SNK_KEEP(i_to_3); SNK_DROP(xs);
-    Int i_by_2 = Int(1);  SNK_KEEP(i_by_2);
-    std::uint64_t i_left_2 = py::range_count(i_from_3, i_to_3, i_by_2);  SNK_GC();
-    for (std::int64_t i = py::range_last(i_from_3, i_to_3, i_by_2).value(); i_left_2 != 0; ) {
-                SNK_GC_POLL(68);
-        std::uint64_t i_block_2 = py::range_block_steps(i_left_2);
+    snakehead::Int i_from_3 = snakehead::Int(0);
+    snakehead::shadow::root<24>(snk_roots_, i_from_3);
+    snakehead::Int i_to_3 = snakehead::len(xs);
+    snakehead::shadow::root<25>(snk_roots_, i_to_3);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::Int i_by_2 = snakehead::Int(1);
+    snakehead::shadow::root<26>(snk_roots_, i_by_2);
+    std::uint64_t i_left_2 = snakehead::range_count(i_from_3, i_to_3, i_by_2);
+    snakehead::shadow::root<24>(snk_roots_, i_from_3);
+    snakehead::shadow::root<25>(snk_roots_, i_to_3);
+    snakehead::shadow::root<26>(snk_roots_, i_by_2);
+    snakehead::shadow::safe_point();
+    for (std::int64_t i = snakehead::range_last(i_from_3, i_to_3,
+                                                i_by_2).value(); i_left_2 != 0; ) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(68);
+        std::uint64_t i_block_2 = snakehead::range_block_steps(i_left_2);
         i_left_2 -= i_block_2;
-        for (; i_block_2-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
-            total += i;  SNK_KEEP(total);
+        for (; i_block_2-- != 0; i = snakehead::range_next(i, -1)) {
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<20>(snk_roots_, total += i);
         }
     }
-            SNK_GC();
-    py::print(total);  SNK_CHECK_GC(70);
+    snakehead::shadow::safe_point();
+    snakehead::print(total);
+    snakehead::shadow::root<20>(snk_roots_, total);
+    SNK_CHECK(70);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::range_limits

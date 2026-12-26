@@ -154,9 +154,6 @@ class Props:
 
 
 class Typed:
-    x: int
-    y: str
-
     def __init__(self, x: int) -> None:
         self.x = x
         self.y = "typed"

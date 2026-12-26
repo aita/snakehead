@@ -1,132 +1,123 @@
 snakehead-sourcemap 1
 file special_methods.cppm special_methods.py
-30 7 class Bag:
-63 49 class Flag:
-78 57 class Holder:
-90 62 class Neg:
-102 28 def __iter__(self) -> Iterator[int]:
-140 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
+23 7 class Bag:
+56 49 class Flag:
+71 57 class Holder:
+83 62 class Neg:
+95 28 def __iter__(self) -> Iterator[int]:
+132 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
 file special_methods.impl.cpp special_methods.py
-26 50 def __init__(self, on: bool) -> None:
-28 51 self.on = on
-32 53 def __bool__(self) -> bool:
-34 54 return self.on
-38 58 def __init__(self) -> None:
-42 59 self.bag = Bag([1])
-f 39 43 58 __init__
-46 63 def __len__(self) -> int:
-48 64 return -1
-64 29 for x in self.xs:
-70 30 yield x
-c 55 79 28 Bag___iter__
-106 8 def __init__(self, xs: list[int]) -> None:
-108 9 self.xs = xs
-112 11 def __len__(self) -> int:
-114 12 return len(self.xs)
-118 14 def __getitem__(self, i: int) -> int:
-122 15 print("get", i)
-124 16 return self.xs[i]
-f 119 127 14 __getitem__
-130 18 def __setitem__(self, i: int, v: int) -> None:
-134 19 print("set", i, v)
-135 20 self.xs[i] = v
-f 131 136 18 __setitem__
-139 22 def __delitem__(self, i: int) -> None:
-143 23 del self.xs[i]
-f 140 144 22 __delitem__
-147 25 def __contains__(self, x: int) -> bool:
-151 26 return x in self.xs
-f 148 152 25 __contains__
-155 28 def __iter__(self) -> Iterator[int]:
-f 156 160 28 __iter__
-163 32 def __reversed__(self) -> Iterator[int]:
-167 33 return reversed(self.xs)
-f 164 168 32 __reversed__
-171 35 def __add__(self, other: "Bag") -> "Bag":
-176 36 return Bag(self.xs + other.xs)
-f 172 177 35 __add__
-180 38 def __and__(self, other: "Bag") -> "Bag":
-185 39 return Bag([x for x in self.xs if x in other])
-f 181 193 38 __and__
-196 41 def __iadd__(self, other: "Bag") -> "Bag":
-200 42 self.xs += other.xs
-201 43 return self
-f 197 202 41 __iadd__
-205 45 def __lt__(self, other: "Bag") -> bool:
-209 46 return self.xs < other.xs
-f 206 210 45 __lt__
-213 67 def key(i: int) -> int:
-217 68 print("key", i)
-218 69 return i
-f 214 219 67 key
-222 72 def val(i: int) -> int:
-226 73 print("val", i)
-227 74 return i
-f 223 228 72 val
-231 77 def bag(b: Bag) -> Bag:
-235 78 print("bag")
-236 79 return b
-f 232 237 77 bag
-240 82 def maybe(b: Bag | None) -> str:
-246 83 if b:
-250 84 return f"some {len(b)}"
-257 85 if not b:
-263 86 return "none or empty"
-265 87 return "?"
-f 241 266 82 maybe
-268 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
-f 269 275 101 <lambda>
-278 90 def main() -> None:
-317 91 b = Bag([3, 1, 2])
-319 92 print(len(b), b[0], b[-1], 1 in b, 7 in b, 7 not in b)
-327 93 b[1] = 10
-329 94 bag(b)[key(2)] = val(5)
-333 95 b[0] += 4
-336 96 bag(b)[key(0)] *= val(3)
-343 97 del b[1]
-345 98 for x in b:
-348 99 print(x)
-352 100 print(list(b), sorted(b), sum(b), list(reversed(b)), [x * 2 for x in b])
-l 360 364
-l 365 366
-l 376 380
-l 381 382
-l 397 401
-l 402 403
-415 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
-l 423 427
-l 428 429
-l 437 441
-l 442 443
-473 102 for i, x in enumerate(b):
-483 103 print(i, x)
-486 104 c = b + Bag([1])
-487 105 d = c
-488 106 c += Bag([9])
-491 107 print(list(c), list(d), c is d, list(c & Bag([9, 1])), b < c, c < b)
-l 500 504
-l 505 506
-l 516 520
-l 521 522
-l 534 538
-l 539 540
-545 108 h = Holder()
-546 109 h.bag += Bag([4])
-551 110 print(list(h.bag))
-l 560 564
-l 565 566
-569 111 print(maybe(None), maybe(Bag([])), maybe(b))
-575 112 print(bool(Bag([])), bool(b), not b, bool(Flag(True)), "x" if Flag(False) else "y")
-585 113 while c:
-589 114 del c[0]
-592 115 print(len(c))
-595 116 e = iter(b)
-597 117 print(next(e))
-599 118 try:
-601 119 print(len(Neg()))
-l 600 604
-605 121 print("ValueError", err)
-l 605 606
-f 279 607 90 main
-610 124 main()
-f 611 615 1 <module>
+33 50 def __init__(self, on: bool) -> None:
+35 51 self.on = on
+39 53 def __bool__(self) -> bool:
+41 54 return self.on
+56 58 def __init__(self) -> None:
+61 59 self.bag = Bag([1])
+f 57 62 58 __init__
+77 63 def __len__(self) -> int:
+79 64 return -1
+106 29 for x in self.xs:
+118 30 yield x
+c 94 132 28 Bag___iter__
+176 8 def __init__(self, xs: list[int]) -> None:
+178 9 self.xs = xs
+182 11 def __len__(self) -> int:
+184 12 return len(self.xs)
+188 14 def __getitem__(self, i: int) -> int:
+193 15 print("get", i)
+196 16 return self.xs[i]
+f 189 199 14 __getitem__
+202 18 def __setitem__(self, i: int, v: int) -> None:
+207 19 print("set", i, v)
+209 20 self.xs[i] = v
+f 203 210 18 __setitem__
+213 22 def __delitem__(self, i: int) -> None:
+218 23 del self.xs[i]
+f 214 220 22 __delitem__
+223 25 def __contains__(self, x: int) -> bool:
+228 26 return x in self.xs
+f 224 229 25 __contains__
+232 28 def __iter__(self) -> Iterator[int]:
+f 233 238 28 __iter__
+241 32 def __reversed__(self) -> Iterator[int]:
+248 33 return reversed(self.xs)
+f 242 249 32 __reversed__
+252 35 def __add__(self, other: "Bag") -> "Bag":
+258 36 return Bag(self.xs + other.xs)
+f 253 259 35 __add__
+262 38 def __and__(self, other: "Bag") -> "Bag":
+268 39 return Bag([x for x in self.xs if x in other])
+f 263 280 38 __and__
+283 41 def __iadd__(self, other: "Bag") -> "Bag":
+291 42 self.xs += other.xs
+294 43 return self
+f 284 295 41 __iadd__
+298 45 def __lt__(self, other: "Bag") -> bool:
+303 46 return self.xs < other.xs
+f 299 304 45 __lt__
+307 67 def key(i: int) -> int:
+312 68 print("key", i)
+314 69 return i
+f 308 315 67 key
+318 72 def val(i: int) -> int:
+323 73 print("val", i)
+325 74 return i
+f 319 326 72 val
+329 77 def bag(b: Bag) -> Bag:
+334 78 print("bag")
+335 79 return b
+f 330 336 77 bag
+339 82 def maybe(b: Bag | None) -> str:
+349 83 if b:
+356 84 return f"some {len(b)}"
+370 85 if not b:
+379 86 return "none or empty"
+381 87 return "?"
+f 340 382 82 maybe
+384 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
+f 385 396 101 <lambda>
+401 90 def main() -> None:
+454 91 b = Bag([3, 1, 2])
+457 92 print(len(b), b[0], b[-1], 1 in b, 7 in b, 7 not in b)
+475 93 b[1] = 10
+478 94 bag(b)[key(2)] = val(5)
+486 95 b[0] += 4
+491 96 bag(b)[key(0)] *= val(3)
+503 97 del b[1]
+507 98 for x in b:
+513 99 print(x)
+519 98 for x in b:
+521 100 print(list(b), sorted(b), sum(b), list(reversed(b)), [x * 2 for x in b])
+l 578 587
+l 588 592
+624 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
+l 643 652
+l 653 657
+l 678 687
+l 688 692
+749 102 for i, x in enumerate(b):
+765 103 print(i, x)
+771 102 for i, x in enumerate(b):
+772 104 c = b + Bag([1])
+776 105 d = c
+778 106 c += Bag([9])
+783 107 print(list(c), list(d), c is d, list(c & Bag([9, 1])), b < c, c < b)
+851 108 h = Holder()
+855 109 h.bag += Bag([4])
+864 110 print(list(h.bag))
+886 111 print(maybe(None), maybe(Bag([])), maybe(b))
+904 112 print(bool(Bag([])), bool(b), not b, bool(Flag(True)), "x" if Flag(False) else "y")
+924 113 while c:
+931 114 del c[0]
+935 115 print(len(c))
+944 116 e = iter(b)
+948 117 print(next(e))
+956 118 try:
+960 119 print(len(Neg()))
+l 957 968
+972 121 print("ValueError", err)
+l 969 981
+982 118 try:
+f 402 983 90 main
+986 124 main()
+f 987 994 1 <module>

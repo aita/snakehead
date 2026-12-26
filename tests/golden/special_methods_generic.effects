@@ -11,8 +11,8 @@ Box.index: may raise ValueError; noalloc
 Box.count: noraise; noalloc
 Box.same: noraise; noalloc
 Table.__init__: noraise; may allocate: line 60 allocates a dict
-Table.__getitem__: may raise KeyError; may allocate: line 64 calls a function value, which may do anything
-Table.__setitem__: noraise; may allocate: line 68 stores into a dict, which can allocate
+Table.__getitem__: may raise ValueError, KeyError; may allocate: line 64 calls a function value, which may do anything
+Table.__setitem__: may raise ValueError; may allocate: line 68 stores into a dict, which can allocate
 Table.__repr__: noraise; may allocate: line 71 allocates a str
 first: may raise ValueError; may allocate: line 75 calls Box.__iter__, which creates a generator, which allocates its frame (line 40)
 main: may raise ValueError, IndexError, KeyError; may allocate: line 81 allocates a P object (it escapes: stored in a literal at line 81)

@@ -1,6 +1,0 @@
-E.__init__: noraise; may allocate: line 8 allocates the exception's args
-f: noraise; noalloc
-k: noraise; may allocate: line 20 allocates a str
-m: noraise; may allocate: line 27 allocates a str
-$init: noraise; may allocate: line 38 calls k, which allocates a str (line 20)
-$start: noraise; may allocate: line 38 calls $init, which calls k, which allocates a str (line 20)

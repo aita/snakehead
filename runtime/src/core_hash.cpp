@@ -140,7 +140,7 @@ int64_t snk_hash_double(double v)
     const int exponent = static_cast<int>((bits >> 52) & 0x7FF);
     const bool negative = bits >> 63 != 0;
     if (exponent == 0x7FF)
-        return fraction != 0 ? snk_hash_i64(static_cast<int64_t>(bits)) : negative ? -314159 : 314159;   // (a nan by its bits)
+        return fraction != 0 ? 0 : negative ? -314159 : 314159;
     // m * 2**(e - 1075): a power of two modulo 2**61 - 1 turns m's 61 bits round, 2**61 being 1
     const uint64_t m = exponent == 0 ? fraction : fraction | static_cast<uint64_t>(1) << 52;
     const int turn = ((exponent == 0 ? 1 : exponent) + 61 * 18 - 1075) % 61;

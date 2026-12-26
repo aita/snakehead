@@ -19,6 +19,8 @@ let cpp_keywords =
     "snakehead"; "std"; "state"; "out"; "descriptor"; "type";
     (* functions it calls unqualified (argument-dependent lookup), which a member would hide *)
     "repr_text"; "to_text";
+    (* the test macros (snakehead/check.hpp) *)
+    "SNK_FRAME"; "SNK_LIB_FRAME"; "SNK_ENTER"; "SNK_ENTER_POLL"; "SNK_LARGE_FRAME"; "SNK_LARGE_FRAME_END"; "SNK_SAFEPOINT"; "SNK_POLL"; "SNK_CHECK"; "SNK_REQUIRE"; "SNK_PASS"; "SNK_RAISE";
     (* members every class struct has *)
     "gc_type"; "trace_fields";
     (* a function of the C library the macros below do not cover *)
@@ -39,7 +41,6 @@ let macros : (string, unit) Hashtbl.t =
   List.iter (fun n -> Hashtbl.replace t n ()) C_macros.names;
   t
 
-(* (SNK_...: the macros of generated code, snakehead/check.hpp) *)
 let is_cpp_keyword name = List.mem name cpp_keywords || Hashtbl.mem macros name || String.starts_with ~prefix:"SNK_" name
 
 (* C++ reserves ([lex.name]) every identifier holding "__" anywhere and every one beginning
@@ -54,9 +55,6 @@ let reserved name =
 (* The prefixes of the names the compiler makes (hidden_prefix) and of the escaped Python names
    (escape_prefix), the only C++ names that begin with "snk_" but the runtime's own (snk_ret_,
    snk_fn_ and snk_named_ of snakehead/check.hpp's macros, none beginning with these two). *)
-(* What a read of a name that a module does not have calls, in dynamic code (Semantic.Front.absent) *)
-let module_attribute = "module attribute"
-
 let hidden_prefix = "snk_h_"
 let escape_prefix = "snk_u_"
 

@@ -1,14 +1,10 @@
 # SPDX-License-Identifier: MIT
 """The range proofs: tests/checks/*.py against their *.txt, the
-expected `snakehead check --checks` output (each list index that keeps its bounds check, and why); and
-the ordinary classes held by value (`snakehead check --values`) of the programs of tests/cases that
-tests/checks/values has a *.txt for; and the types found for names without hints, with how many are Anys
-(`snakehead check --show-inferred`), of those that tests/checks/inferred has one for.
+expected `snakehead check --checks` output (each list index that keeps its bounds check, and why).
 
     python tests/checks_test.py [--update] [--snakehead PATH]
 """
 import argparse
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -22,14 +18,11 @@ def main() -> int:
     ap.add_argument("--update", action="store_true")
     args = ap.parse_args()
     failed = 0
-    checks = ROOT / "tests" / "checks"
-    files = [(f, "--checks", f.with_suffix(".txt")) for f in sorted(checks.glob("*.py"))]
-    files += [(ROOT / "tests" / "cases" / f"{t.stem}.py", "--values", t) for t in sorted((checks / "values").glob("*.txt"))]
-    files += [(ROOT / "tests" / "cases" / f"{t.stem}.py", "--show-inferred", t) for t in sorted((checks / "inferred").glob("*.txt"))]
-    for f, report, expected in files:
-        r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", report, f.name], capture_output=True, text=True, cwd=f.parent,
-                           env={**os.environ, "SNAKEHEAD_VALUE_CLASSES": "check"})
+    files = sorted((ROOT / "tests" / "checks").glob("*.py"))
+    for f in files:
+        r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--checks", str(f)], capture_output=True, text=True)
         got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))
+        expected = f.with_suffix(".txt")
         if args.update:
             expected.write_text(got, encoding="utf-8", newline="\n")
         elif r.returncode != 0 or got != expected.read_text(encoding="utf-8"):

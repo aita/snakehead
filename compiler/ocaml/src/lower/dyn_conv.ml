@@ -22,11 +22,6 @@ let rec has_typed_list (t : ty) =
   | TTupleOf t | TOptional t -> has_typed_list t
   | _ -> false
 
-(* Whether dynamic code may hold objects of [c] and reach them by name: a class of any module of a
-   program that has dynamic code *)
-let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.cbuiltin && c.chost = None && (not c.value || value_boxes c) && c.tparams = []
-                        && c.origin = None && (c.ckind = CKPlain || c.ckind = CKNamedTuple)
-
 (* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
    yet. [field]: a field, where an object is a snakehead::member. *)
 let rec box_text ?(field = false) (t : ty) (c : string) =
@@ -75,10 +70,6 @@ and boxed c = Some ("snakehead::dyn::boxed(" ^ c ^ ")")
 (* Whether each of these is boxed as a part of another value *)
 and parts ts = List.for_all (function TIter _ | TGen _ | TNone -> false | t -> box_text t "" <> None) ts
 
-(* Whether an Any may become a Callable: in a program that loads modules, whose functions its typed code takes
-   (snakehead::dyn::to_callable). Set by Driver.Exports. *)
-let callables = ref false
-
 (* An Any [v] as a [t], or None *)
 let rec to_text (t : ty) (v : string) =
   let f n = Some (Printf.sprintf "snakehead::dyn::%s(%s)" n v) in
@@ -102,9 +93,6 @@ let rec to_text (t : ty) (v : string) =
     Some (Printf.sprintf "snakehead::dyn::to_union<%s>(%s, %s)" (cty t) v (c_string (ty_name t)))
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && not (is_protocol k) ->
     Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, %b)" (cls_cpp k) v (match t with TOptional _ -> true | _ -> false))
-  (* raise x of an Any *)
-  | (TClass k | TOptional (TClass k)) when k.cbuiltin && k.cname = "BaseException" ->
-    Some (Printf.sprintf "snakehead::dyn::to_object<snakehead::BaseException>(%s, %b)" v (match t with TOptional _ -> true | _ -> false))
   | TClass k when value_boxes k -> Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, false)" (cls_cpp k) v)
   (* a list or a tuple of typed items: a copy, each item converted *)
   | TList e when to_text e "x" <> None ->
@@ -114,19 +102,6 @@ let rec to_text (t : ty) (v : string) =
     Option.map (Printf.sprintf "snakehead::dyn::to_tuple_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
                   (c_string (ty_name t)) (cty e)) (to_text e "x")
   | TLiteral (b, _) -> to_text b v   (* (CPython does not look at the value either) *)
-  | TFunc (ps, r) when !callables ->
-    let args = List.mapi (fun i p -> box_text p (Printf.sprintf "a%d" i)) ps in
-    if List.mem None args || not (r = TNone || to_text r "r" <> None) then None
-    else
-      let call = Printf.sprintf "snakehead::dyn::call(f, {%s})" (String.concat ", " (List.filter_map Fun.id args)) in
-      let body = if r = TNone then Printf.sprintf "static_cast<void>(%s);" call
-        else Printf.sprintf "const snakehead::Any r = %s; if (snakehead::raised()) return snakehead::unfilled<%s>(); return %s;" call (cty r) (Option.get (to_text r "r")) in
-      let params = String.concat "" (List.mapi (fun i p -> Printf.sprintf ", %s a%d" (cty p) i) ps) in
-      let ret = if r = TNone then "void" else cty r in
-      Some (Printf.sprintf "snakehead::dyn::to_callable<%s>(%s, %s, [](const snakehead::Any& f%s) -> %s { %s })"
-              (String.concat ", " (ret :: List.map cty ps)) v (c_string (ty_name t)) params ret body)
-  | TOptional (TFunc _ as e) when !callables ->
-    Option.map (fun x -> Printf.sprintf "[](const snakehead::Any& o) -> %s { return o.is_none() ? %s(nullptr) : %s; }(%s)" (cty t) (cty t) x v) (to_text e "o")
   | TOptional ((TList _ | TTupleOf _ | TDict _) as e) ->
     Option.map (fun x -> Printf.sprintf "[](const snakehead::Any& o) -> %s { return o.is_none() ? %s::of_object(nullptr) : %s; }(%s)" (cty t) (cty e) x v)
       (to_text e "o")
@@ -162,18 +137,9 @@ let thunk_end = ", [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
 
 (* The lines of a generated file that hold a function value's thunk, from 1 *)
 let thunk_lines (text : string) =
-  (* (however its types are spelled: Cppgen.Spelling) *)
   let holds line =
-    let len = String.length line in
-    let is_at i s = i + String.length s <= len && String.sub line i (String.length s) = s in
-    let rec qualifier i = if i < len && (line.[i] = ':' || (line.[i] >= 'a' && line.[i] <= 'z')) then qualifier (i + 1) else i in
-    let start = ", [[maybe_unused]] const " and middle = "Any* a) -> " in
-    let rec at i =
-      i < len
-      && ((is_at i start
-           && (let m = qualifier (i + String.length start) in
-               is_at m middle && is_at (qualifier (m + String.length middle)) "Any {"))
-          || at (i + 1)) in
+    let n = String.length thunk_end and len = String.length line in
+    let rec at i = i + n <= len && (String.sub line i n = thunk_end || at (i + 1)) in
     at 0 in
   List.filter_map Fun.id (List.mapi (fun i line -> if holds line then Some (i + 1) else None) (String.split_on_char '\n' text))
 

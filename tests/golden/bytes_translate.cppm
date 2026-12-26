@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// bytes.translate, bytearray.translate and maketrans: a table, bytes to delete, None, and the
-//         ValueErrors.
+// bytes.translate, bytearray.translate and maketrans: a table, bytes to delete, None, and the ValueErrors.
 module;
 
 #include <string_view>
@@ -15,20 +14,13 @@ export module bytes_translate;
 
 import snakehead;
 
-namespace snk::bytes_translate {
-
-namespace py = snakehead;
-using py::bytearray, py::bytes;
-
-}  // namespace snk::bytes_translate
-
 export namespace snk::bytes_translate {
 
 // L2: def attempt(table: bytes, data: bytes) -> None:
-void attempt(bytes table, bytes data);
+void attempt(snakehead::bytes table, snakehead::bytes data);
 
 // L7: def pair(a: bytes, b: bytearray) -> None:
-void pair(bytes a, bytearray b);
+void pair(snakehead::bytes a, snakehead::bytearray b);
 
 // L12: def main() -> None:
 void main();
@@ -36,8 +28,7 @@ void main();
 // bytes_translate.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (bytes_translate.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (bytes_translate.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L23: main()

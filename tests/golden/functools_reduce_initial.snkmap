@@ -1,46 +1,50 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
-53 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
-59 47 if len(args) > 1:
-61 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
-65 49 it = iter(iterable)
-67 50 if len(args) == 1:
-68 51 value = args[0]
-70 53 first = _take(it)
-71 54 if len(first) == 0:
-73 55 raise TypeError("reduce() of empty iterable with no initial value")
-76 56 value = first[0]
-82 57 for element in it:
-84 58 value = function(value, element)
-87 59 return value
-95 62 def _take[T](it: Iterable[T]) -> list[T]:
-102 63 for x in it:
-104 64 return [x]
-107 65 return []
+48 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+57 47 if len(args) > 1:
+59 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+62 49 it = iter(iterable)
+66 50 if len(args) == 1:
+67 51 value = args[0]
+69 53 first = _take(it)
+72 54 if len(first) == 0:
+74 55 raise TypeError("reduce() of empty iterable with no initial value")
+77 56 value = first[0]
+86 57 for element in it:
+91 58 value = function(value, element)
+96 57 for element in it:
+97 59 return value
+105 62 def _take[T](it: Iterable[T]) -> list[T]:
+111 63 for x in it:
+117 64 return [x]
+122 63 for x in it:
+123 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file functools_reduce_initial.cppm functools_reduce_initial.py
 0 34 main()
 file functools_reduce_initial.impl.cpp functools_reduce_initial.py
 0 34 main()
-30 10 def add(a: int, b: int) -> int:
-32 11 return a + b
-36 14 def main() -> None:
-40 15 xs: list[int] = [1, 2]
-41 16 ys: list[int] = []
-45 17 print(reduce(add, xs))
-49 18 print(reduce(add, xs, 0))
-53 19 print(reduce(add, ys, 0))
-57 20 print(reduce(add, xs, initial=10))
-61 21 print(reduce(add, ys, initial=0))
-64 22 try:
-66 23 print(reduce(add, ys))
-l 65 69
-70 25 print("TypeError", e)
-l 70 71
-72 26 try:
-73 27 extra: list[int] = [0, 5]
-75 28 print(reduce(add, xs, *extra))
-l 73 79
-80 30 print("TypeError", e)
-l 80 81
-f 37 82 14 main
+24 10 def add(a: int, b: int) -> int:
+26 11 return a + b
+30 14 def main() -> None:
+35 15 xs: list[int] = [1, 2]
+36 16 ys: list[int] = []
+44 17 print(reduce(add, xs))
+56 18 print(reduce(add, xs, 0))
+68 19 print(reduce(add, ys, 0))
+80 20 print(reduce(add, xs, initial=10))
+92 21 print(reduce(add, ys, initial=0))
+103 22 try:
+107 23 print(reduce(add, ys))
+l 104 118
+122 25 print("TypeError", e)
+l 119 131
+133 22 try:
+134 26 try:
+137 27 extra: list[int] = [0, 5]
+140 28 print(reduce(add, xs, *extra))
+l 135 153
+157 30 print("TypeError", e)
+l 154 166
+167 26 try:
+f 31 168 14 main

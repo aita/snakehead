@@ -5,8 +5,7 @@
 // does not read like the Python.
 //
 // What the shadow stack's pass passes over (docs/memory.md, "The shadow stack"): functions in which
-// no collection can run, which have no frame and no safe point, called while their callers hold
-//         objects
+// no collection can run, which have no frame and no safe point, called while their callers hold objects
 // nothing else does; loops whose safe point stands at a block of steps, or in the branch that
 // allocates; and what must not be passed over: an override, an argument of `raise`, an
 // __init__ that allocates. tests/corpus_test.py --stress collects at every safe point.
@@ -19,117 +18,110 @@ export module shadow_quiet;
 
 import snakehead;
 
-namespace snk::shadow_quiet {
-
-namespace py = snakehead;
-using py::Exception, py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::shadow_quiet
-
 export namespace snk::shadow_quiet {
 
 // L9: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int tag{};
-    py::member<Node> next{};
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int tag{};
+    snakehead::member<Node> next{};
 
     // L10: def __init__(self, tag: int, next_: Node | None) -> None:
-    SNK_SMALL void init_(Int tag, Node* next_);
+    SNK_SMALL void init_(snakehead::Int tag, Node* next_);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L15: class Bag:
 // An __init__ in which a collection may run.
-struct Bag : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<Node*> items{};
-    str label{};
+struct Bag : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<Node*> items{};
+    snakehead::str label{};
 
     // L18: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L23: class Counter:
-struct Counter : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Counter : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L24: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L27: def bump(self, by: int) -> int:
-    virtual Int bump(Int by);
+    virtual snakehead::Int bump(snakehead::Int by);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L32: class Loud(Counter):
 // The override allocates, so a call through the base may collect.
 struct Loud : Counter {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L35: def bump(self, by: int) -> int:
-    Int bump(Int by) override;
+    snakehead::Int bump(snakehead::Int by) override;
 
     // L39: def name(self, by: int) -> str:
-    SNK_SMALL str name(Int by);
+    SNK_SMALL snakehead::str name(snakehead::Int by);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L43: class TooMany(Exception):
-struct TooMany : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Node> node{};
+struct TooMany : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Node> node{};
 
     // L44: def __init__(self, text: str, node: Node) -> None:
-    SNK_SMALL void init_(str text, Node* node);
+    SNK_SMALL void init_(snakehead::str text, Node* node);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L49: def total(node: Node | None) -> int:
-Int total(Node* node);
+snakehead::Int total(Node* node);
 
 // L57: def length(head: Node) -> int:
-Int length(Node* head);
+snakehead::Int length(Node* head);
 
 // L65: def describe(node: Node) -> str:
-SNK_SMALL str describe(Node* node);
+SNK_SMALL snakehead::str describe(Node* node);
 
 // L69: def check(node: Node, limit: int) -> int:
 // Allocates nothing but where it raises.
-Int check(Node* node, Int limit);
+snakehead::Int check(Node* node, snakehead::Int limit);
 
 // L76: def through_base(c: Counter, k: int) -> int:
-SNK_SMALL Int through_base(Counter* c, Int k);
+SNK_SMALL snakehead::Int through_base(Counter* c, snakehead::Int k);
 
 // L82: def chain(n: int) -> Node:
 // One object a step, held by the local alone, over several blocks of steps.
-Node* chain(Int n);
+Node* chain(snakehead::Int n);
 
 // L90: def in_a_branch(nodes: list[Node]) -> list[Node]:
-list<Node*> in_a_branch(list<Node*> nodes);
+snakehead::list<Node*> in_a_branch(snakehead::list<Node*> nodes);
 
 // L103: def grids(w: int, h: int) -> int:
-Int grids(Int w, Int h);
+snakehead::Int grids(snakehead::Int w, snakehead::Int h);
 
 // L114: def big_locals(c: Counter, n: int) -> int:
 // Ints past 64 bits, which are objects, held across calls that may collect.
-Int big_locals(Counter* c, Int n);
+snakehead::Int big_locals(Counter* c, snakehead::Int n);
 
 // L123: def replaced(c: Counter, n: int) -> int:
 // A local assigned a new big int again and again, each held across a call that may collect.
-Int replaced(Counter* c, Int n);
+snakehead::Int replaced(Counter* c, snakehead::Int n);
 
 // L137: def main() -> None:
 void main();

@@ -1,38 +1,38 @@
 snakehead-sourcemap 1
 file abc.cppm ../../stdlib/abc.py
-43 22 class ABC:
-68 30 def abstractmethod[F](funcobj: F, /) -> F:
-70 49 return funcobj
+35 22 class ABC:
+60 30 def abstractmethod[F](funcobj: F, /) -> F:
+62 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file abstract_class_methods.cppm abstract_class_methods.py
-28 6 class A(ABC):
-45 20 class B(A):
+20 6 class A(ABC):
+37 20 class B(A):
 file abstract_class_methods.impl.cpp abstract_class_methods.py
-26 9 def make(cls) -> "A": ...
-f 27 32 9 make
-35 13 def p(self) -> int: ...
-f 36 41 13 p
-44 17 def s(x: int) -> int: ...
-f 45 50 17 s
-53 21 def __init__(self) -> None:
-55 22 self.v = 1
-59 25 def make(cls) -> "A":
-64 26 return cls()
-f 60 66 25 make
-69 29 def p(self) -> int:
-71 30 return self.v
-75 33 def s(x: int) -> int:
-77 34 return x + 1
-81 25 def make(cls) -> "A":
-89 37 def use(a: A) -> None:
-94 38 print(a.p, a.s(3))
-f 90 97 37 use
-100 41 def main() -> None:
-108 42 use(B.make())
-110 43 use(B())
-112 44 print(B().make().p, B.s(5))
-f 101 115 41 main
-118 3 from abc import ABC, abstractmethod
-122 47 main()
-f 119 123 1 <module>
-127 3 from abc import ABC, abstractmethod
+20 9 def make(cls) -> "A": ...
+f 21 27 9 make
+30 13 def p(self) -> int: ...
+f 31 37 13 p
+40 17 def s(x: int) -> int: ...
+f 41 47 17 s
+62 21 def __init__(self) -> None:
+64 22 self.v = 1
+68 25 def make(cls) -> "A":
+76 26 return cls()
+f 69 81 25 make
+84 29 def p(self) -> int:
+86 30 return self.v
+90 33 def s(x: int) -> int:
+92 34 return x + 1
+96 25 def make(cls) -> "A":
+117 37 def use(a: A) -> None:
+123 38 print(a.p, a.s(3))
+f 118 129 37 use
+132 41 def main() -> None:
+143 42 use(B.make())
+150 43 use(B())
+154 44 print(B().make().p, B.s(5))
+f 133 166 41 main
+169 3 from abc import ABC, abstractmethod
+174 47 main()
+f 170 177 1 <module>
+180 3 from abc import ABC, abstractmethod

@@ -14,34 +14,26 @@ export module str_literal_nul;
 
 import snakehead;
 
-namespace snk::str_literal_nul {
-
-namespace py = snakehead;
-using py::Int, py::dict, py::str;
-
-}  // namespace snk::str_literal_nul
-
 export namespace snk::str_literal_nul {
 
-inline dict<str, Int> d = dict<str, Int>::of_object(nullptr);
+inline snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
 
 // L4: def f(s: str) -> None:
-void f(str s);
+void f(snakehead::str s);
 
 // L19: def g(s: str) -> str:
-str g(str s);
+snakehead::str g(snakehead::str s);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, d);
+    snakehead::trace(snk_h_tracer, d);
 }
 
 // str_literal_nul.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (str_literal_nul.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (str_literal_nul.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L16: f("x") def g(s: str) -> str:

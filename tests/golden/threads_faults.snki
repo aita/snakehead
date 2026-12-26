@@ -6,4 +6,4 @@ def work(out: list[str]) -> None: may raise KeyError, RecursionError, ValueError
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, KeyError, ValueError, OverflowError, UnicodeEncodeError, IndexError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, OverflowError, UnicodeEncodeError, IndexError; may allocate
-cpp-interface 5c357489915e7e91a2276dbeddb0d978
+cpp-interface 391ff391a71a28889af66d1e006c00fe

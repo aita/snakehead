@@ -2265,8 +2265,7 @@ let walk ~name ~text ~(params : var list) (body : stmt list) =
 
 (* Whether a body has something to ask: an index, a pop(), a divisor or a count that is no
    constant; or, for the range of an operation, an int compared with a value that is no constant
-   or a loop over a length, without which the rules of Ranges know as much. Not one in a loop that dynamic code
-   has twice (Typed_loops): a proof there saves a test of an instruction or two, and costs more than the rest of the compiler. *)
+   or a loop over a length, without which the rules of Ranges know as much. *)
 let has_questions (body : stmt list) =
   let open_ (x : expr) = Types.const_value x = None in
   let divides (op : A.binop) (b : expr) = match op with
@@ -2280,13 +2279,12 @@ let has_questions (body : stmt list) =
     | Call (Builtin { info = { bcall = CMethod "pop"; _ }; _ }, _, _) -> true
     | _ -> false in
   List.exists (exists_stmt (fun (s : stmt) ->
-      not (Syntax.Ast.in_loop_copy s.sloc) &&
-      ((match s.s with
+      (match s.s with
        | SetIndex (l, _, _) | AugIndex (l, _, _, _) -> indexable l.ty
        | AugLocal (_, op, x) | AugField (_, _, _, op, x) -> divides op x
        | ForRange (_, a, b, _, _) -> open_ a || open_ b
        | _ -> false)
-      || List.exists (exists_expr wanted) (stmt_exprs s)))) body
+      || List.exists (exists_expr wanted) (stmt_exprs s))) body
 
 (* The whole program: what each function may change, then each function on its own. A function
    checked once per combination of its constrained types is its instances. *)

@@ -1,3 +1,0 @@
-listed: noraise; may allocate: line 5 allocates a str
-joined: noraise; may allocate: line 9 allocates a str
-main: noraise; may allocate: line 13 allocates the tuple of *args

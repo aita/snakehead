@@ -13,7 +13,7 @@ evaluated only sometimes is rejected, as is one in an assignment target or a for
 from __future__ import annotations
 
 from syntax.ast_walk import blocks, children, own_exprs, present, walrus_in
-from syntax.parse import parse_expr
+from syntax.lexer import LexError, tokenize_expr
 from syntax.pyast import (
     AnnAssign,
     Assert,
@@ -523,13 +523,18 @@ class Names:
             self.exprs(g.ifs)
 
     def string(self, text: bytes) -> None:
-        """A string may be an annotation, whose names are used: only one that looks like a temporary matters."""
+        """A string may be an annotation, whose names are used. The OCaml parses it; until there is a parser here, its
+        names are those among its tokens: only one that looks like a temporary matters."""
         if not any(t in text for t in TEMPORARIES):
             return
         try:
-            self.expr(parse_expr(text, 0, len(text), 1, 0))
-        except SourceError:
-            pass  # (no annotation: it names nothing)
+            after_dot = False
+            for t in tokenize_expr(text, 0, len(text), 1, 0):
+                if t.kind == "NAME" and not after_dot:
+                    self.used[t.text.decode("ascii")] = True
+                after_dot = t.kind == "DOT"
+        except LexError:
+            pass
 
     def bounds(self, ps: list[TypeParam]) -> None:
         for p in ps:

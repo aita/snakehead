@@ -1308,7 +1308,7 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
             elif name.startswith("snakehead::os_error_"):
                 known_native(g, code, line, "ose." + name[20:], args, order, d)
             elif name.startswith("snakehead::ffi::Destructor{&ffi_fn_snakehead_system_"):
-                known_native(g, code, line, "sys:$gc_" + name[len("snakehead::ffi::Destructor{&ffi_fn_snakehead_system_"):name.index("}") - 1], args, order, d)
+                known_native(g, code, line, "sys:$gc_file", args, order, d)
             elif name.startswith("snakehead::bytes::") or name.startswith("snakehead::bytearray::"):
                 known_native(g, code, line, name[11:].replace("::", "."), args, order, d)
             elif name.startswith("snakehead::") and name.endswith("_u64") and name[11:-4] in U64_METHODS:

@@ -28,9 +28,6 @@
 
 #include <sqlite3.h>
 
-#if defined(SNAKEHEAD_GC_CONSERVATIVE)
-#include "snakehead/gc/conservative.hpp"
-#endif
 #include "snakehead/os.hpp"
 #include "snakehead/snakehead.hpp"
 #endif
@@ -670,14 +667,9 @@ bool tidy()
 #if defined(SNAKEHEAD_GC_MINI)
     (void)snakehead::gc::collect();   // (it scans the stack too)
 #else
-#if defined(SNAKEHEAD_GC_CONSERVATIVE)
-    const bool done = snakehead::gc::conservative::collect_beneath != nullptr && snakehead::gc::conservative::collect_beneath();
-#else
-    constexpr bool done = false;
-#endif
     // (as collect_for: every caller's references are rooted, or it does nothing)
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
-    if (!done && (depth == 0 || depth == ctx().rooted_depth)) {
+    if (depth == 0 || depth == ctx().rooted_depth) {
         snakehead::gc::set_unrooted_frames(0);
         (void)snakehead::collect();
         snakehead::gc::set_unrooted_frames(depth);

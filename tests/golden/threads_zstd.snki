@@ -5,4 +5,4 @@ def work(i: int, dictionary: ZstdDict, shared: ZstdCompressor, frames: list[byte
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise MemoryError, OverflowError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, KeyboardInterrupt; may allocate
 def $start() -> None: may raise MemoryError, OverflowError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _zstd.ZstdError, Exception, KeyboardInterrupt; may allocate
-cpp-interface 434304df20b166ad805a4f700979fd6d
+cpp-interface f683aef299555a68de3dc0a13b456367

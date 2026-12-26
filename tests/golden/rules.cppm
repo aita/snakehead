@@ -13,33 +13,25 @@ export module rules;
 
 import snakehead;
 
-namespace snk::rules {
-
-namespace py = snakehead;
-using py::Int, py::dict, py::str;
-
-}  // namespace snk::rules
-
 export namespace snk::rules {
 
-inline dict<str, Int> RULES = dict<str, Int>::of_object(nullptr);
-inline Int DONE{};
+inline snakehead::dict<snakehead::str, snakehead::Int> RULES = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
+inline snakehead::Int DONE{};
 
 // L8: def rule_count() -> int:
-SNK_SMALL Int rule_count();
+SNK_SMALL snakehead::Int rule_count();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, RULES);
-    py::trace(tracer, DONE);
+    snakehead::trace(snk_h_tracer, RULES);
+    snakehead::trace(snk_h_tracer, DONE);
 }
 
 // rules.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (rules.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (rules.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::rules

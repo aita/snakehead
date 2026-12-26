@@ -19,68 +19,128 @@ import pprint;
 
 namespace snk::std_pprint {
 
-namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::dict, py::list, py::str;
-
-constexpr const char* snk_file_ = "std_pprint.py";
-
 // L8: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 8, void);
-
-    list<Any> comp;
-            SNK_ROOTS(comp, (list<Any>) numbers, (dict<str, Any>) data, (str) pformat_1,
-                    (str) pformat_2, (::snk::pprint::PrettyPrinter*) printer, (str) pformat_3,
-                    (str) pformat_4, (py::shadow::ErasedWide) held, (str) word);
-    for (std::int64_t x = 0; x < 20; x++) {  SNK_GC();
-        comp.append(py::box(Int(x * 1111)));  SNK_CHECK(9);
+    static constexpr snakehead::Function fn_{"main", "std_pprint.py", 8};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::list<snakehead::Any> snk_h_comp_9_25;
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Any>, snakehead::list<snakehead::Any>,
+              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::str, snakehead::str,
+              ::snk::pprint::PrettyPrinter*, snakehead::str, snakehead::str,
+              snakehead::shadow::ErasedWide, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_9_25);
+    for (std::int64_t snk_h_v_x_9_25 = 0; snk_h_v_x_9_25 < 20; snk_h_v_x_9_25++) {
+        snakehead::shadow::safe_point();
+        snk_h_comp_9_25.append(snakehead::box(snakehead::Int(snk_h_v_x_9_25 * 1111)));
+        SNK_CHECK(9);
     }
-    list<Any> numbers = comp;  SNK_KEEP(numbers); SNK_DROP(comp);
-    dict<str, Any> data = dict<str, Any>{{"numbers", py::box(numbers)},
-            {"text", py::box(str("the quick brown fox jumped over the lazy dog ") * 4)},
-            {"a",
-            py::box(
-            dict<str, Any>{
-            {"nested", py::box(list<Any>{py::box(Int(1)), py::box(2.5), Any(), py::box(true)})},
-            {"empty", py::box(list<Any>())}, {"long", py::box(str("x") * 90)}})}};
-            SNK_KEEP(data); SNK_GC();
-    ::snk::pprint::pprint(py::box(data), Any(), 1, 80, Optional<Int>{py::nothing}, false, true,
-            false);  SNK_CHECK_GC(15);
-    ::snk::pprint::pp(py::box(data), Any(), 1, 40, Optional<Int>{py::nothing}, true, false, false);
-            SNK_CHECK_GC(16);
-    ::snk::pprint::pprint(py::box(data), Any(), 4, 30, Optional<Int>{py::some, 1}, false, true,
-            false);  SNK_DROP(data); SNK_CHECK_GC(17);
-    // L18: print(pformat([1, "a", None]), pformat(1234567, underscore_numbers=True),
-    //         isreadable(numbers))
-    str pformat_1 = ::snk::pprint::pformat(
-            py::box(list<Any>{py::box(Int(1)), py::box(str("a")), Any()}), 1, 80,
-            Optional<Int>{py::nothing}, false, true, false);  SNK_KEEP(pformat_1); SNK_CHECK_GC(18);
-    str pformat_2 = ::snk::pprint::pformat(py::box(Int(1234567)), 1, 80, Optional<Int>{py::nothing},
-            false, true, true);  SNK_KEEP(pformat_2); SNK_CHECK_GC(18);
-    bool isreadable_1 = ::snk::pprint::isreadable(py::box(numbers));  SNK_CHECK_GC(18);
-    py::print(pformat_1, pformat_2, isreadable_1);
-            SNK_DROP(pformat_1, pformat_2); SNK_CHECK_GC(18);
-    ::snk::pprint::PrettyPrinter* printer =
-            py::init_rooted(py::make<::snk::pprint::PrettyPrinter>(), py::box(Int(1)),
-            py::box(Int(20)), Optional<Int>{py::nothing}, Any(), false, true, false);
-            SNK_KEEP(printer); SNK_CHECK_GC(19);
-    printer->pprint(
-            py::box(list<Any>{py::box(str("one")), py::box(str("two")), py::box(str("three")),
-            py::box(str("four"))}));  SNK_CHECK_GC(20);
+    snakehead::list<snakehead::Any> numbers = snk_h_comp_9_25;
+    snakehead::shadow::root<1>(snk_roots_, numbers);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::dict<snakehead::str, snakehead::Any> data = snakehead::dict<snakehead::str, snakehead::Any>{{"numbers", snakehead::box(numbers)},
+                                                                                                           {"text", snakehead::box(snakehead::str("the quick brown fox jumped over the lazy dog ") * 4)},
+                                                                                                           {"a", snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{{"nested", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(2.5), snakehead::Any(), snakehead::box(true)})}, {"empty", snakehead::box(snakehead::list<snakehead::Any>())}, {"long", snakehead::box(snakehead::str("x") * 90)}})}};
+    snakehead::shadow::root<2>(snk_roots_, data);
+    snakehead::shadow::root<1>(snk_roots_, numbers);
+    snakehead::shadow::safe_point();
+    ::snk::pprint::pprint(snakehead::box(data), snakehead::Any(), 1, 80,
+                          std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+                          false, true, false);
+    snakehead::shadow::root<2>(snk_roots_, data);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    ::snk::pprint::pp(snakehead::box(data), snakehead::Any(), 1, 40, std::variant<snakehead::Int,
+                      std::monostate>{std::in_place_index<1>}, true, false, false);
+    snakehead::shadow::root<2>(snk_roots_, data);
+    SNK_CHECK(16);
+    snakehead::shadow::safe_point();
+    ::snk::pprint::pprint(snakehead::box(data), snakehead::Any(), 4, 30,
+                          std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
+                          false, true, false);
+    snakehead::shadow::root<2>(snk_roots_, data);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(17);
+    snakehead::shadow::safe_point();
+    // L18: print(pformat([1, "a", None]), pformat(1234567, underscore_numbers=True), isreadable(numbers))
+    snakehead::str pformat_1 = ::snk::pprint::pformat(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("a")), snakehead::Any()}),
+                                                      1, 80, std::variant<snakehead::Int,
+                                                      std::monostate>{std::in_place_index<1>},
+                                                      false, true, false);
+    snakehead::shadow::root<3>(snk_roots_, pformat_1);
+    SNK_CHECK(18);
+    snakehead::shadow::safe_point();
+    snakehead::str pformat_2 = ::snk::pprint::pformat(snakehead::box(snakehead::Int(1234567)), 1,
+                                                      80, std::variant<snakehead::Int,
+                                                      std::monostate>{std::in_place_index<1>},
+                                                      false, true, true);
+    snakehead::shadow::root<4>(snk_roots_, pformat_2);
+    SNK_CHECK(18);
+    snakehead::shadow::safe_point();
+    bool isreadable_1 = ::snk::pprint::isreadable(snakehead::box(numbers));
+    snakehead::shadow::root<1>(snk_roots_, numbers);
+    SNK_CHECK(18);
+    snakehead::shadow::safe_point();
+    snakehead::print(pformat_1, pformat_2, isreadable_1);
+    snakehead::shadow::root<3>(snk_roots_, pformat_1);
+    snakehead::shadow::root<4>(snk_roots_, pformat_2);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(18);
+    snakehead::shadow::safe_point();
+    ::snk::pprint::PrettyPrinter* printer = snakehead::init_rooted(snakehead::make<::snk::pprint::PrettyPrinter>(),
+                                                                   snakehead::box(snakehead::Int(1)),
+                                                                   snakehead::box(snakehead::Int(20)),
+                                                                   std::variant<snakehead::Int,
+                                                                   std::monostate>{std::in_place_index<1>},
+                                                                   snakehead::Any(), false, true,
+                                                                   false);
+    snakehead::shadow::root<5>(snk_roots_, printer);
+    SNK_CHECK(19);
+    snakehead::shadow::safe_point();
+    printer->pprint(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("one")),
+                                                                   snakehead::box(snakehead::str("two")),
+                                                                   snakehead::box(snakehead::str("three")),
+                                                                   snakehead::box(snakehead::str("four"))}));
+    SNK_CHECK(20);
+    snakehead::shadow::safe_point();
     // L21: print(printer.pformat(numbers) == pformat(numbers, width=20))
-    str pformat_3 = printer->pformat(py::box(numbers));
-            SNK_KEEP(pformat_3); SNK_DROP(printer); SNK_CHECK_GC(21);
-    str pformat_4 = ::snk::pprint::pformat(py::box(numbers), 1, 20, Optional<Int>{py::nothing},
-            false, true, false);  SNK_KEEP(pformat_4); SNK_DROP(numbers); SNK_CHECK_GC(21);
-    py::print(pformat_3 == pformat_4);  SNK_DROP(pformat_3, pformat_4); SNK_GC();
+    snakehead::str pformat_3 = printer->pformat(snakehead::box(numbers));
+    snakehead::shadow::root<6>(snk_roots_, pformat_3);
+    snakehead::shadow::root<1>(snk_roots_, numbers);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
+    snakehead::str pformat_4 = ::snk::pprint::pformat(snakehead::box(numbers), 1, 20,
+                                                      std::variant<snakehead::Int,
+                                                      std::monostate>{std::in_place_index<1>},
+                                                      false, true, false);
+    snakehead::shadow::root<7>(snk_roots_, pformat_4);
+    snakehead::shadow::root<1>(snk_roots_, numbers);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
+    snakehead::print(pformat_3 == pformat_4);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::safe_point();
     {
-        auto&& held = list<str>{"", "short", "two\nlines\nhere"};  SNK_KEEP(held);
-        for (str word : held) {  SNK_KEEP(word); SNK_GC_POLL(22);
+        auto&& snk_held_7 = snakehead::list<snakehead::str>{"", "short", "two\nlines\nhere"};
+        snakehead::shadow::root<8>(snk_roots_, snk_held_7);
+        for (snakehead::str word : snk_held_7) {
+            snakehead::shadow::root<9>(snk_roots_, word);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(22);
             // L23: print(pformat(word, width=10))
-            str pformat_5 = ::snk::pprint::pformat(py::box(word), 1, 10, Optional<Int>{py::nothing},
-                    false, true, false);  SNK_CHECK(23);
-            py::print(pformat_5);  SNK_CHECK(23);
+            snakehead::str pformat_5 = ::snk::pprint::pformat(snakehead::box(word), 1, 10,
+                                                              std::variant<snakehead::Int,
+                                                              std::monostate>{std::in_place_index<1>},
+                                                              false, true, false);
+            snakehead::shadow::root<9>(snk_roots_, word);
+            SNK_CHECK(23);
+            snakehead::print(pformat_5);
+            SNK_CHECK(23);
         }
     }
 }
@@ -88,23 +148,23 @@ void main()
 // std_pprint.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
+    static constexpr snakehead::Function fn_{"<module>", "std_pprint.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::snk::pprint::snk_h_init();
 }
 
-// The module's initialisation (std_pprint.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_pprint.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -112,9 +172,10 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    std_pprint::snk_h_init();  SNK_CHECK(8);
-    std_pprint::main();  SNK_CHECK(27);
+    ::snk::std_pprint::snk_h_init();
+    SNK_CHECK(8);
+    ::snk::std_pprint::main();
+    SNK_CHECK(27);
 }
 
 }  // namespace snk::std_pprint

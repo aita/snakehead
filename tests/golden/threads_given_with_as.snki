@@ -11,4 +11,4 @@ class Gives: heap
 def enters(g: Gives) -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface 0b0634b8580329f5427955d6ca4b8d38
+cpp-interface e329d5f46257c5cc92fba7194e29659a

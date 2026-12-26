@@ -1,16 +1,14 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
-"""collections for dynamic code: deque, defaultdict, Counter, OrderedDict and ChainMap, whose items, keys and
-values may be anything (compiler/ocaml/src/syntax/twins.ml). Each but deque is a class that holds a dict; isinstance(x,
+"""collections for dynamic code: defaultdict, Counter, OrderedDict and ChainMap, whose keys and
+values may be anything (compiler/ocaml/src/syntax/twins.ml). Each is a class that holds a dict; isinstance(x,
 dict) is True of one as in CPython, which the runtime knows by the base class DictBase.
 
 The methods of Counter, OrderedDict and ChainMap are adapted from CPython 3.14's
 Lib/collections/__init__.py, which says:
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
-Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). deque is stdlib/collections.py's.
+Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 """
-
-import sys
 
 
 class DictBase:
@@ -18,9 +16,6 @@ class DictBase:
 
     def __init__(self):
         self._d = {}
-
-    def _held(self):
-        return self._d
 
     def __len__(self):
         return len(self._d)
@@ -48,7 +43,7 @@ class DictBase:
 
     def __eq__(self, other):
         if isinstance(other, DictBase):
-            return self._d == other._held()
+            return self._d == other._d
         if isinstance(other, dict):
             return self._d == other
         return NotImplemented
@@ -89,7 +84,7 @@ class DictBase:
 def _fill(d, other):
     """dict.update()'s part for its positional argument: a mapping, or (key, value) pairs"""
     if isinstance(other, DictBase):
-        d.update(other._held())
+        d.update(other._d)
     else:
         d.update(other)
 
@@ -194,9 +189,9 @@ class OrderedDict(DictBase):
 
     def __eq__(self, other):
         if isinstance(other, OrderedDict):
-            return self._d == other._held() and list(self._d) == list(other._held())
+            return self._d == other._d and list(self._d) == list(other._d)
         if isinstance(other, DictBase):
-            return self._d == other._held()
+            return self._d == other._d
         if isinstance(other, dict):
             return self._d == other
         return NotImplemented
@@ -403,7 +398,7 @@ class Counter(DictBase):
             newcount = count + other[elem]
             if newcount > 0:
                 result[elem] = newcount
-        for elem, count in other._held().items():
+        for elem, count in other._d.items():
             if elem not in self._d and count > 0:
                 result[elem] = count
         return result
@@ -417,7 +412,7 @@ class Counter(DictBase):
             newcount = count - other[elem]
             if newcount > 0:
                 result[elem] = newcount
-        for elem, count in other._held().items():
+        for elem, count in other._d.items():
             if elem not in self._d and count < 0:
                 result[elem] = 0 - count
         return result
@@ -432,7 +427,7 @@ class Counter(DictBase):
             newcount = other_count if count < other_count else count
             if newcount > 0:
                 result[elem] = newcount
-        for elem, count in other._held().items():
+        for elem, count in other._d.items():
             if elem not in self._d and count > 0:
                 result[elem] = count
         return result
@@ -594,362 +589,3 @@ class ChainMap:
         if args:
             return args[0]
         raise KeyError(f"Key not found in the first mapping: {key!r}")
-
-
-def _size(n):
-    """n, which a C integer holds (a Py_ssize_t)"""
-    if not -sys.maxsize - 1 <= n <= sys.maxsize:
-        raise OverflowError("Python int too large to convert to C ssize_t")
-    return n
-
-
-def _place(i):
-    """i, an index of a deque"""
-    if not isinstance(i, int):
-        raise TypeError(f"sequence index must be integer, not '{type(i).__name__}'")
-    return i
-
-
-def _bad_index(i):
-    fits = -sys.maxsize - 1 <= i <= sys.maxsize
-    return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
-
-
-def _deque_items(d, state):
-    i = 0
-    while True:
-        if d._state != state:
-            raise RuntimeError("deque mutated during iteration")
-        if i >= len(d):
-            return
-        yield d[i]
-        i += 1
-
-
-def _deque_items_reversed(d, state):
-    i = len(d)
-    while True:
-        if d._state != state:
-            raise RuntimeError("deque mutated during iteration")
-        if i == 0:
-            return
-        i -= 1
-        yield d[i]
-
-
-def _move(a, b, n):
-    """Pop n items of a, one after another, onto b."""
-    for _ in range(n):
-        b.append(a.pop())
-
-
-class deque:
-    """A list-like sequence optimized for data accesses near its endpoints."""
-
-    # The items are _left's, last first, and then _right's in order: an end is the end of a list.
-    # An end whose list is empty takes half of the other's (_fill_left, _fill_right), so that a
-    # push and a pop at either end cost O(1) amortised, and neither list ever holds an item the
-    # deque does not. _state counts the changes, as CPython's does: an iterator raises when it
-    # is not the one it began with.
-
-    def __init__(self, iterable=None, maxlen=None):
-        if maxlen is not None:
-            if not isinstance(maxlen, int):
-                raise TypeError("an integer is required")
-            if _size(maxlen) < 0:
-                raise ValueError("maxlen must be non-negative")
-        self._left = []
-        self._right = []
-        self._limit: int = -1 if maxlen is None else maxlen
-        self._state: int = 0
-        self._in_repr = False
-        if iterable is not None:
-            self.extend(iterable)
-
-    @property
-    def maxlen(self):
-        """maximum size of a deque or None if unbounded"""
-        return None if self._limit < 0 else self._limit
-
-    def _fill_left(self):
-        """Move the first half of _right (one item at least) to _left, which is empty."""
-        n = (len(self._right) + 1) // 2
-        for i in range(n - 1, -1, -1):
-            self._left.append(self._right[i])
-        del self._right[:n]
-
-    def _fill_right(self):
-        """Move the last half of _left (one item at least) to _right, which is empty."""
-        n = (len(self._left) + 1) // 2
-        for i in range(n - 1, -1, -1):
-            self._right.append(self._left[i])
-        del self._left[:n]
-
-    def append(self, x, /):
-        """Add an element to the right side of the deque."""
-        self._right.append(x)
-        self._state += 1
-        if self._limit >= 0 and len(self) > self._limit:
-            self.popleft()
-
-    def appendleft(self, x, /):
-        """Add an element to the left side of the deque."""
-        self._left.append(x)
-        self._state += 1
-        if self._limit >= 0 and len(self) > self._limit:
-            self.pop()
-
-    def pop(self):
-        """Remove and return the rightmost element."""
-        if not self._right:
-            if not self._left:
-                raise IndexError("pop from an empty deque")
-            self._fill_right()
-        self._state += 1
-        return self._right.pop()
-
-    def popleft(self):
-        """Remove and return the leftmost element."""
-        if not self._left:
-            if not self._right:
-                raise IndexError("pop from an empty deque")
-            self._fill_left()
-        self._state += 1
-        return self._left.pop()
-
-    def extend(self, iterable, /):
-        """Extend the right side of the deque with elements from the iterable."""
-        for x in self._items() if iterable is self else iterable:
-            self.append(x)
-
-    def extendleft(self, iterable, /):
-        """Extend the left side of the deque with elements from the iterable."""
-        for x in self._items() if iterable is self else iterable:
-            self.appendleft(x)
-
-    def _items(self):
-        items = self._left[::-1]
-        items.extend(self._right)
-        return items
-
-    def __len__(self):
-        return len(self._left) + len(self._right)
-
-    def __iter__(self):
-        return _deque_items(self, self._state)
-
-    def __reversed__(self):
-        """Return a reverse iterator over the deque."""
-        return _deque_items_reversed(self, self._state)
-
-    def __getitem__(self, i, /):
-        n = len(self._left)
-        i = _place(i)
-        if i < 0:
-            i += n + len(self._right)
-        if i < 0 or i >= n + len(self._right):
-            raise _bad_index(i)
-        if i < n:
-            return self._left[n - 1 - i]
-        return self._right[i - n]
-
-    def __setitem__(self, i, x, /):
-        n = len(self._left)
-        i = _place(i)
-        if i < 0:
-            i += n + len(self._right)
-        if i < 0 or i >= n + len(self._right):
-            raise _bad_index(i)
-        if i < n:
-            self._left[n - 1 - i] = x
-        else:
-            self._right[i - n] = x
-
-    def __delitem__(self, i, /):
-        n = len(self._left)
-        i = _place(i)
-        if i < 0:
-            i += n + len(self._right)
-        if i < 0 or i >= n + len(self._right):
-            raise _bad_index(i)
-        if i < n:
-            del self._left[n - 1 - i]
-        else:
-            del self._right[i - n]
-        self._state += 1
-
-    def __contains__(self, x, /):
-        state = self._state
-        for i in range(len(self)):
-            item = (self[i],)
-            found = x in item
-            if self._state != state:
-                raise RuntimeError("deque mutated during iteration")
-            if found:
-                return True
-        return False
-
-    def __repr__(self):
-        if self._in_repr:   # it holds itself, as an item whose repr shows it
-            return "[...]"
-        self._in_repr = True
-        try:
-            if self._limit < 0:
-                return f"{type(self).__name__}({self._items()!r})"
-            return f"{type(self).__name__}({self._items()!r}, maxlen={self._limit})"
-        finally:
-            self._in_repr = False
-
-    def clear(self):
-        """Remove all elements from the deque."""
-        if len(self) == 0:
-            return
-        self._left.clear()
-        self._right.clear()
-        self._state += 1
-
-    def copy(self):
-        """Return a shallow copy of a deque."""
-        return _new(type(self), self._items(), self.maxlen)
-
-    def __copy__(self):
-        """Return a shallow copy of a deque."""
-        return self.copy()
-
-    def reverse(self):
-        """Reverse *IN PLACE*."""
-        self._left, self._right = self._right, self._left
-
-    def rotate(self, n=1, /):
-        """Rotate the deque n steps to the right.  If n is negative, rotates left."""
-        size = len(self)
-        _size(n)
-        if size <= 1:
-            return
-        n %= size
-        right = n <= size // 2
-        if not right:
-            n = size - n
-        while n > 0:   # as many items at a time as one end's list has
-            if right:
-                if not self._right:
-                    self._fill_right()
-                k = min(n, len(self._right))
-                _move(self._right, self._left, k)
-            else:
-                if not self._left:
-                    self._fill_left()
-                k = min(n, len(self._left))
-                _move(self._left, self._right, k)
-            n -= k
-        self._state += 1
-
-    def insert(self, i, x, /):
-        """Insert value before index."""
-        _size(i)
-        n = len(self._left)
-        size = n + len(self._right)
-        if size == self._limit:
-            raise IndexError("deque already at its maximum size")
-        if i < 0:
-            i = max(i + size, 0)
-        elif i > size:
-            i = size
-        if i <= n:
-            self._left.insert(n - i, x)
-        else:
-            self._right.insert(i - n, x)
-        self._state += 1
-
-    def count(self, x, /):
-        """Return number of occurrences of value."""
-        state = self._state
-        n = 0
-        for i in range(len(self)):
-            item = (self[i],)
-            if x in item:
-                n += 1
-            if self._state != state:
-                raise RuntimeError("deque mutated during iteration")
-        return n
-
-    def index(self, x, start=0, stop=None, /):
-        """Return first index of value.
-
-        Raises ValueError if the value is not present.
-        """
-        size = len(self)
-        if start < 0:
-            start = max(start + size, 0)
-        end = size if stop is None else stop
-        if end < 0:
-            end += size
-        state = self._state
-        for i in range(start, min(end, size)):
-            item = (self[i],)
-            found = x in item
-            if self._state != state:
-                raise RuntimeError("deque mutated during iteration")
-            if found:
-                return i
-        raise ValueError("deque.index(x): x not in deque")
-
-    def remove(self, value, /):
-        """Remove first occurrence of value."""
-        state = self._state
-        for i in range(len(self)):
-            item = (self[i],)
-            found = value in item
-            if self._state != state:
-                raise IndexError("deque mutated during iteration")
-            if found:
-                del self[i]
-                return
-        raise ValueError("deque.remove(x): x not in deque")
-
-    def __iadd__(self, value, /):
-        self.extend(value)
-        return self
-
-    def __add__(self, value, /):
-        if not isinstance(value, deque):
-            raise TypeError(f'can only concatenate deque (not "{type(value).__name__}") to deque')
-        d = self.copy()
-        for x in value._items():
-            d.append(x)
-        return d
-
-    def __mul__(self, value, /):
-        d = self.copy()
-        d *= value
-        return d
-
-    def __rmul__(self, value, /):
-        return self * value
-
-    def __imul__(self, value, /):
-        if value <= 0:
-            self.clear()
-            return self
-        items = self._items()
-        for _ in range(value - 1):
-            for x in items:
-                self.append(x)
-        return self
-
-    def __eq__(self, other):
-        if not isinstance(other, deque):
-            return NotImplemented
-        return self._items() == other._items()
-
-    def __lt__(self, other):
-        return self._items() < other._items() if isinstance(other, deque) else NotImplemented
-
-    def __le__(self, other):
-        return self._items() <= other._items() if isinstance(other, deque) else NotImplemented
-
-    def __gt__(self, other):
-        return self._items() > other._items() if isinstance(other, deque) else NotImplemented
-
-    def __ge__(self, other):
-        return self._items() >= other._items() if isinstance(other, deque) else NotImplemented

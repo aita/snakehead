@@ -14,80 +14,72 @@ export module exit_arguments;
 
 import snakehead;
 
-namespace snk::exit_arguments {
-
-namespace py = snakehead;
-using py::BaseException, py::Generator, py::Int, py::Object, py::str;
-
-}  // namespace snk::exit_arguments
-
 export namespace snk::exit_arguments {
 
 // L7: class Manager:
-struct Manager : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Manager : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
 
     // L8: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L11: def __enter__(self) -> "Manager":
     SNK_SMALL Manager* enter_();
 
-    // L14: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
-    //         TracebackType | None) -> bool:
-    bool exit_(const py::Descriptor* exc_type, BaseException* exc, py::Traceback* tb);
+    // L14: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
+    bool exit_(const snakehead::Descriptor* exc_type, snakehead::BaseException* exc,
+               snakehead::Traceback* tb);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L25: class Quiet:
-struct Quiet : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Quiet : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L26: def __enter__(self) -> "Quiet":
     SNK_SMALL Quiet* enter_();
 
-    // L29: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
-    //         TracebackType | None) -> None:
-    SNK_SMALL bool exit_(const py::Descriptor*, BaseException*, py::Traceback* tb);
+    // L29: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                         snakehead::Traceback* tb);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L35: def numbers() -> Generator[int, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct numbers final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
+    void close_dropped() override { snakehead::close_generator(this); }
     Manager* with_1 = nullptr;
     int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
+    snakehead::BaseException* hexc_1 = nullptr;
 
     numbers();
 
     // L36: with: the body, to its next yield (false when it ends)
-    bool body_1(Int& out);
+    bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L41: def main() -> None:
@@ -96,8 +88,7 @@ void main();
 // exit_arguments.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (exit_arguments.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (exit_arguments.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L60: main()

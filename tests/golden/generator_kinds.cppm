@@ -21,14 +21,11 @@ import snakehead;
 
 namespace snk::generator_kinds {
 
-namespace py = snakehead;
-using py::BaseException, py::Generator, py::Int, py::Object, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -40,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -53,87 +50,85 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::generator_kinds {
 
 // L17: class Animal:
-struct Animal : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Animal : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
 
     // L18: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L21: def sound(self) -> str:
-    virtual str sound();
+    virtual snakehead::str sound();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L25: class Dog(Animal):
 struct Dog : Animal {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L26: def sound(self) -> str:
-    SNK_SMALL str sound() override;
+    SNK_SMALL snakehead::str sound() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L8: def count(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct count final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Int n;
-    Int i;
-    Int i_from_1;
-    Int i_to_1;
-    py::RangeLoop<true> i_range_1;
+    snakehead::Int n;
+    snakehead::Int i;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::RangeLoop<true> i_range_1;
 
-    explicit count(Int n);
+    explicit count(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L13: def words() -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct words final : Generator<str, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct words final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
 
     words();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(str& out);
+    bool snk_h_step(snakehead::str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(str& out) override;
+    bool next(snakehead::str& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L30: def dogs() -> Generator[Dog, None, int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct dogs final : Generator<Dog*, py::NoneType, Int> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct dogs final : snakehead::Generator<Dog*, snakehead::NoneType, snakehead::Int> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
 
@@ -142,102 +137,99 @@ struct dogs final : Generator<Dog*, py::NoneType, Int> {
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Dog*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
     SNK_ALWAYS_INLINE bool snk_h_next(Dog*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Dog*& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L36: def animals() -> Iterator[Animal]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct animals final : Generator<Animal*, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct animals final : snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Int n;
-    generator_kinds::dogs* inner_1 = nullptr;
+    snakehead::Int n;
+    ::snk::generator_kinds::dogs* inner_1 = nullptr;
 
     animals();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Animal*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
     SNK_ALWAYS_INLINE bool snk_h_next(Animal*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Animal*& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L42: def mixed() -> Iterator[int | str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct mixed final : Generator<std::variant<Int, str>, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct mixed final : snakehead::Generator<std::variant<snakehead::Int, snakehead::str>, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    generator_kinds::count* inner_1 = nullptr;
-    generator_kinds::words* inner_2 = nullptr;
+    ::snk::generator_kinds::count* inner_1 = nullptr;
+    ::snk::generator_kinds::words* inner_2 = nullptr;
 
     mixed();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(std::variant<Int, str>& out);
+    bool snk_h_step(std::variant<snakehead::Int, snakehead::str>& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::variant<Int, str>& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(std::variant<snakehead::Int, snakehead::str>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(std::variant<Int, str>& out) override;
+    bool next(std::variant<snakehead::Int, snakehead::str>& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L48: def maybe() -> Iterator[int | str | None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct maybe final : Generator<std::variant<Int, str, std::monostate>, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct maybe final : snakehead::Generator<std::variant<snakehead::Int, snakehead::str, std::monostate>, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    generator_kinds::mixed* inner_1 = nullptr;
+    ::snk::generator_kinds::mixed* inner_1 = nullptr;
 
     maybe();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(std::variant<Int, str, std::monostate>& out);
+    bool snk_h_step(std::variant<snakehead::Int, snakehead::str, std::monostate>& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::variant<Int, str, std::monostate>& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(std::variant<snakehead::Int, snakehead::str,
+                                      std::monostate>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(std::variant<Int, str, std::monostate>& out) override;
+    bool next(std::variant<snakehead::Int, snakehead::str, std::monostate>& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L53: def stubborn() -> Iterator[Dog]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct stubborn final : Generator<Dog*, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct stubborn final : snakehead::Generator<Dog*, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
+    void close_dropped() override { snakehead::close_generator(this); }
     int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-    BaseException* held_1 = nullptr;
-    BaseException* fprev_1 = nullptr;
+    snakehead::BaseException* hexc_1 = nullptr;
+    snakehead::BaseException* held_1 = nullptr;
+    snakehead::BaseException* fprev_1 = nullptr;
 
     stubborn();
 
@@ -247,8 +239,7 @@ struct stubborn final : Generator<Dog*, py::NoneType, py::NoneType> {
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Dog*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
     SNK_ALWAYS_INLINE bool snk_h_next(Dog*& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -257,82 +248,79 @@ struct stubborn final : Generator<Dog*, py::NoneType, py::NoneType> {
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L61: def wrapper() -> Generator[Animal, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct wrapper final : Generator<Animal*, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct wrapper final : snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    void close_dropped() override { py::close_generator(this); }
-    generator_kinds::stubborn* inner_1 = nullptr;
+    void close_dropped() override { snakehead::close_generator(this); }
+    ::snk::generator_kinds::stubborn* inner_1 = nullptr;
 
     wrapper();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Animal*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
     SNK_ALWAYS_INLINE bool snk_h_next(Animal*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Animal*& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L65: def greeter() -> Generator[str, Animal, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct greeter final : Generator<str, Animal*, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct greeter final : snakehead::Generator<snakehead::str, Animal*, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Animal* a = nullptr;
-    str tmp_1;
-    str sound_1;
+    snakehead::str tmp_1;
+    snakehead::str sound_1;
 
     greeter();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(str& out);
+    bool snk_h_step(snakehead::str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(str& out) override;
+    bool next(snakehead::str& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L71: def dog_greeter() -> Generator[str, Dog, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct dog_greeter final : Generator<str, Dog*, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct dog_greeter final : snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    generator_kinds::greeter* inner_1 = nullptr;
+    ::snk::generator_kinds::greeter* inner_1 = nullptr;
 
     dog_greeter();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(str& out);
+    bool snk_h_step(snakehead::str& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(str& out) override;
+    bool next(snakehead::str& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L76: def main() -> None:

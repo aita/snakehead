@@ -224,7 +224,6 @@ type t = {
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
   static_cxx : bool;  (** the C++ standard library linked into the program: build(static_cxx=True) *)
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
-  cpu : string option;  (** the processor a release build is for: build(cpu="x86-64-v3") (--cpu overrides it) *)
   small : bool;  (** a release build for size before speed: build(size="small") (--size overrides it) *)
   int_size : Syntax.Int_mode.size option;
       (** build(int="big" | "native" | 64 | 32); build(bigint=False) is "native", True "big" *)
@@ -263,7 +262,7 @@ type t = {
 }
 
 let empty = { pfile = None; pack = []; application = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; cpu = None; int_size = None; host_threads = false; host_shares = false; register = Reg_none; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; int_size = None; host_threads = false; host_shares = false; register = Reg_none; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -345,7 +344,6 @@ let read path : t =
                   | "small" -> true
                   | "normal" -> false
                   | s -> error loc "size= takes \"small\" or \"normal\", not %S" s) }
-            | "cpu" -> p := { !p with cpu = Some (str loc "cpu" v) }
             | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
             | "libs" ->
               let m = str loc "libs" v in
@@ -375,13 +373,13 @@ let read path : t =
             | "vm_options" ->
               let os = strs loc "vm_options" v in
               let known = [ ("image", [ "ram"; "flash" ]); ("quicken", [ "on"; "off" ]); ("caches", [ "on"; "off" ]);
-                            ("hot_sram", [ "on"; "off" ]); ("dispatch", [ "goto"; "switch" ]); ("gc", [ "default"; "mini"; "incremental" ]) ] in
+                            ("hot_sram", [ "on"; "off" ]); ("dispatch", [ "goto"; "switch" ]) ] in
               List.iter (fun o ->
                   match String.index_opt o '=' with
                   | Some k when (match List.assoc_opt (String.sub o 0 k) known with
                       | Some vs -> List.mem (String.sub o (k + 1) (String.length o - k - 1)) vs
                       | None -> false) -> ()
-                  | _ -> error loc "vm_options= takes NAME=VALUE: image=ram|flash, quicken=on|off, caches=on|off, hot_sram=on|off, dispatch=goto|switch, gc=mini|incremental; not %S" o) os;
+                  | _ -> error loc "vm_options= takes NAME=VALUE: image=ram|flash, quicken=on|off, caches=on|off, hot_sram=on|off, dispatch=goto|switch; not %S" o) os;
               p := { !p with vm_options = os }
             | "include_dirs" -> p := { !p with include_dirs = List.map (resolve dir) (strs loc "include_dirs" v) }
             | "defines" ->

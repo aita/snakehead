@@ -497,7 +497,7 @@ and bkind =
           got U"); a float takes an int, an Optional None. A list becomes a new one: what happens to
           the list it was made of is [lent]'s *)
   | AnyBox  (** a value stored as Any (a snakehead::Any): the box is a value; what it makes: Effects.boxed_anew *)
-  | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class); a Literal of int with no value: type(x) is int (Typed_loops) *)
+  | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class) *)
   | AnyGet of ty
       (** an Any narrowed to T, read as a T: checked again (a TypeError where it holds
           another type: a bool narrowed to int, a field changed since the test) *)
@@ -1126,7 +1126,8 @@ let td_required c name = match (generic_of c).ckind with CKTypedDict nr -> not (
 let nt_order_used : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
 
 (* A NamedTuple whose fields order it as a tuple does (<, <=, >, >=): ints, floats, strs and
-   bools, or Literals of them. A nan is the same as one of its bits (SPEC.md 4.3 row 8). *)
+   bools, or Literals of them. A float compares by value (SPEC.md 4.3 row 8: a nan equals
+   nothing, where CPython takes the same nan object as equal to itself). *)
 let nt_ordered c =
   is_namedtuple c && List.for_all (fun f -> match f.fty with TInt | TFloat | TStr | TBool | TLiteral ((TInt | TStr | TBool), _) -> true | _ -> false) c.fields
 
@@ -1509,9 +1510,6 @@ let rec own_exprs (b : stmt list) =
   List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map own_exprs (stmt_blocks s)) b
 let rec iter_own_stmt f (s : stmt) = f s; List.iter (List.iter (iter_own_stmt f)) (stmt_blocks s)
 
-(* The parameters of the lambda that Check.check_lambda puts around one with defaults that are no constants *)
-let lambda_default = "_dyn_default_"
-
 (* The names CPython gives a module's closures as values (their __qualname__): the function, the
    method (Class.m) or the closure whose body holds each, then ".<locals>." and its own name
    (<lambda> for a lambda). *)
@@ -1528,29 +1526,18 @@ let closure_qualnames (m : module_) : (func * string) list =
         | _ -> []) m.items in
   let memo = ref [] in
   let rec qual (c : func) =
-    let around = lazy (List.find_opt (fun (g : func) -> g != c && holds g.body c) inner) in
     match List.assq_opt c !memo with
     | Some q -> q
-    (* (a lambda inside the one that holds its defaults: that one's name) *)
-    | None when (match Lazy.force around with Some { fsig = { params = p :: _; _ }; _ } -> String.starts_with ~prefix:lambda_default p.pname | _ -> false) ->
-        qual (Option.get (Lazy.force around))
     | None ->
         let parent =
-          match Lazy.force around with
+          match List.find_opt (fun (g : func) -> g != c && holds g.body c) inner with
           | Some g -> Some (qual g)
           | None -> (
               match List.find_opt (fun (body, _) -> holds body c) outers with
               | Some (_, name) -> Some (name ())
               | None -> Option.map (fun (o : func) -> o.name) (List.assq_opt c m.closures)) in
-        (* (one made at the module's top, in no function: by its name alone, or a class attribute's of dynamic code by its class) *)
-        let of_class () =
-          let rec attr_of (s : stmt) = match s.s with
-            | Assign (v, _) when holds [ s ] c -> (match Syntax.Made.parts v.vname with Some (k, [ cls; _ ]) when k = Syntax.Made.class_attr -> Some cls | _ -> None)
-            | _ -> List.find_map (List.find_map attr_of) (sub_blocks s) in
-          List.find_map (function IFunc { name = "$init"; body; _ } -> List.find_map attr_of body | _ -> None) m.items in
-        let q = match parent with
-          | Some p when p <> "$init" -> p ^ ".<locals>." ^ own c
-          | _ -> (match of_class () with Some k -> k ^ "." ^ own c | None -> own c) in
+        (* (one made at the module's top, in no function: by its name alone) *)
+        let q = match parent with Some p when p <> "$init" -> p ^ ".<locals>." ^ own c | _ -> own c in
         memo := (c, q) :: !memo;
         q in
   List.map (fun c -> (c, qual c)) inner

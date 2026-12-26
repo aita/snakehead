@@ -14,86 +14,78 @@ export module narrowed_lazily;
 
 import snakehead;
 
-namespace snk::narrowed_lazily {
-
-namespace py = snakehead;
-using py::Int, py::Object;
-
-}  // namespace snk::narrowed_lazily
-
 export namespace snk::narrowed_lazily {
 
 // L5: class N:
-struct N : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int k{};
+struct N : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int k{};
 
     // L6: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L10: class C:
-struct C : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct C : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L41: class M:
-struct M : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int k{};
+struct M : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int k{};
 
     // L42: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(snakehead::Int k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L52: class H:
-struct H : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<M> c{};
+struct H : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<M> c{};
 
     // L53: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L56: def f(self) -> int:
-    SNK_SMALL Int f();
+    SNK_SMALL snakehead::Int f();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline N* snk_h_class_CZd_cur{};
 inline N* g{};
 
 // L17: def lazy() -> int:
-SNK_SMALL Int lazy();
+SNK_SMALL snakehead::Int lazy();
 
 // L23: def lazy_g() -> int:
-SNK_SMALL Int lazy_g();
+SNK_SMALL snakehead::Int lazy_g();
 
 // L46: def loc(x: M | None) -> int:
-SNK_SMALL Int loc(M* x);
+SNK_SMALL snakehead::Int loc(M* x);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, snk_h_class_CZd_cur);
-    py::trace(tracer, g);
+    snakehead::trace(snk_h_tracer, snk_h_class_CZd_cur);
+    snakehead::trace(snk_h_tracer, g);
 }
 
 // narrowed_lazily.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (narrowed_lazily.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (narrowed_lazily.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L11: cur:

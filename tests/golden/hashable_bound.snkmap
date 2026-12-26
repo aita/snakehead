@@ -1,113 +1,118 @@
 snakehead-sourcemap 1
 file hashable_bound.cppm hashable_bound.py
-141 23 class V:
-174 47 class Strict:
-188 53 class P:
-213 92 class Memo[K: Hashable, V]:
-229 93 def __init__(self) -> None:
-233 94 self.known: dict[K, V] = {}
-f 230 234 93 __init__
-237 96 def put(self, k: K, v: V) -> V:
-241 97 self.known[k] = v
-242 98 return v
-f 238 243 96 put
-259 58 def unique[T: Hashable](xs: list[T]) -> list[T]:
-263 59 seen: set[T] = set()
-264 60 out: list[T] = []
-265 61 for x in xs:
-269 62 if x not in seen:
-271 63 seen.add(x)
-272 64 out.append(x)
-275 65 return out
-f 260 276 58 unique
-279 69 return {x: i for i, x in enumerate(sorted(xs))}
-f 287 291 69 <lambda>
-296 68 def ranks[T: Key](xs: list[T]) -> dict[T, int]:
-300 69 return {x: i for i, x in enumerate(sorted(xs))}
-f 297 313 68 ranks
-316 73 return max(ranks(xs))
-f 324 328 73 <lambda>
-333 72 def top[T: Ranked](xs: list[T]) -> T:
-338 73 return max(ranks(xs))
-f 334 344 72 top
-347 76 def buckets[T: Hashable](xs: list[T], n: int) -> list[int]:
-353 77 out = [0] * n
-355 78 for x in xs:
-357 79 out[hash(x) % n] += 1
-365 80 return out
-f 348 366 76 buckets
-369 83 def same_hash[T](x: T, y: T) -> bool:
-374 84 return hash(x) == hash(y)
-f 370 377 83 same_hash
-380 87 def names[T: Named](xs: list[T]) -> list[str]:
-384 88 known = {x: x.name for x in xs}
-391 89 return list(known.values())
-f 381 394 87 names
+146 23 class V:
+179 47 class Strict:
+193 53 class P:
+218 92 class Memo[K: Hashable, V]:
+234 93 def __init__(self) -> None:
+241 94 self.known: dict[K, V] = {}
+f 235 243 93 __init__
+246 96 def put(self, k: K, v: V) -> V:
+251 97 self.known[k] = v
+253 98 return v
+f 247 254 96 put
+277 58 def unique[T: Hashable](xs: list[T]) -> list[T]:
+282 59 seen: set[T] = set()
+283 60 out: list[T] = []
+288 61 for x in xs:
+295 62 if x not in seen:
+299 63 seen.add(x)
+302 64 out.append(x)
+306 65 return out
+f 278 307 58 unique
+310 69 return {x: i for i, x in enumerate(sorted(xs))}
+f 318 323 69 <lambda>
+328 68 def ranks[T: Key](xs: list[T]) -> dict[T, int]:
+333 69 return {x: i for i, x in enumerate(sorted(xs))}
+f 329 356 68 ranks
+359 73 return max(ranks(xs))
+f 367 372 73 <lambda>
+377 72 def top[T: Ranked](xs: list[T]) -> T:
+384 73 return max(ranks(xs))
+f 378 400 72 top
+403 76 def buckets[T: Hashable](xs: list[T], n: int) -> list[int]:
+413 77 out = [0] * n
+420 78 for x in xs:
+425 79 out[hash(x) % n] += 1
+435 80 return out
+f 404 436 76 buckets
+439 83 def same_hash[T](x: T, y: T) -> bool:
+445 84 return hash(x) == hash(y)
+f 440 450 83 same_hash
+453 87 def names[T: Named](xs: list[T]) -> list[str]:
+458 88 known = {x: x.name for x in xs}
+475 89 return list(known.values())
+f 454 481 87 names
 file hashable_bound.impl.cpp hashable_bound.py
-26 24 def __init__(self, n: int) -> None:
-30 25 self.n = n
+23 24 def __init__(self, n: int) -> None:
+28 25 self.n = n
 32 26 self.name = f"v{n}"
-f 27 34 24 __init__
-37 28 def __eq__(self, other: object) -> bool:
-39 29 return isinstance(other, V) and self.n == other.n
-43 31 def __hash__(self) -> int:
-45 32 return self.n - 1
-49 34 def __lt__(self, other: "V") -> bool:
-51 35 return self.n < other.n
-55 37 def __le__(self, other: "V") -> bool:
-57 38 return self.n <= other.n
-61 40 def __gt__(self, other: "V") -> bool:
-63 41 return self.n > other.n
-67 43 def __ge__(self, other: "V") -> bool:
-69 44 return self.n >= other.n
-73 48 def __hash__(self) -> int:
-78 49 raise ValueError("no hash")
-f 74 79 48 __hash__
-g 89
-g 95
-101 101 print(
-123 102 unique([1, 2, 1]),
-125 103 unique(["a", "b", "a"]),
-127 104 [v.n for v in unique([V(1), V(2), V(1)])],
-141 105 unique([(1, "a"), (1, "a")]),
-146 101 print(
-147 102 unique([1, 2, 1]),
-148 103 unique(["a", "b", "a"]),
-149 105 unique([(1, "a"), (1, "a")]),
-156 108 unique([P(1, "p"), P(1, "p"), P(2, "q")]),
-159 109 ranks(["b", "a"]),
-161 110 {v.n: r for v, r in ranks([V(5), V(3)]).items()},
-177 107 print(
-178 108 unique([P(1, "p"), P(1, "p"), P(2, "q")]),
-179 109 ranks(["b", "a"]),
-181 112 print(top([3, 1, 2]), top([V(1), V(9)]).n)
-195 114 buckets([1, 2, 3, 8], 4),
-197 115 buckets([V(0), V(1), V(6)], 3),
-206 116 buckets([True, False], 2),
-208 117 buckets([1.5, 2.0], 5),
-210 113 print(
-211 114 buckets([1, 2, 3, 8], 4),
-212 115 buckets([V(0), V(1), V(6)], 3),
-213 116 buckets([True, False], 2),
-214 117 buckets([1.5, 2.0], 5),
-223 120 same_hash(1, 1),
-224 121 same_hash("ab", "ab"),
-225 122 same_hash((1, 2.5), (1, 2.5)),
-227 123 same_hash(V(0), V(0)),
-233 124 hash(V(0)),
-234 119 print(
-235 120 same_hash(1, 1),
-236 121 same_hash("ab", "ab"),
-237 122 same_hash((1, 2.5), (1, 2.5)),
-238 123 same_hash(V(0), V(0)),
-239 124 hash(V(0)),
-241 126 print(names([V(2), V(1), V(2)]))
-251 127 m = Memo[tuple[int, str], int]()
-257 128 print(m.put((1, "a"), 5), m.known)
-259 129 try:
-261 130 print(same_hash(Strict(), Strict()))
-l 260 264
-266 132 print(e)
-l 265 268
-f 102 269 1 <module>
-273 101 print(
+f 24 37 24 __init__
+40 28 def __eq__(self, other: object) -> bool:
+42 29 return isinstance(other, V) and self.n == other.n
+46 31 def __hash__(self) -> int:
+48 32 return self.n - 1
+52 34 def __lt__(self, other: "V") -> bool:
+54 35 return self.n < other.n
+58 37 def __le__(self, other: "V") -> bool:
+60 38 return self.n <= other.n
+64 40 def __gt__(self, other: "V") -> bool:
+66 41 return self.n > other.n
+70 43 def __ge__(self, other: "V") -> bool:
+72 44 return self.n >= other.n
+91 48 def __hash__(self) -> int:
+97 49 raise ValueError("no hash")
+f 92 99 48 __hash__
+g 118
+g 124
+143 101 print(
+169 102 unique([1, 2, 1]),
+175 103 unique(["a", "b", "a"]),
+180 104 [v.n for v in unique([V(1), V(2), V(1)])],
+210 105 unique([(1, "a"), (1, "a")]),
+214 101 print(
+215 102 unique([1, 2, 1]),
+216 103 unique(["a", "b", "a"]),
+217 105 unique([(1, "a"), (1, "a")]),
+223 101 print(
+230 108 unique([P(1, "p"), P(1, "p"), P(2, "q")]),
+236 109 ranks(["b", "a"]),
+240 110 {v.n: r for v, r in ranks([V(5), V(3)]).items()},
+270 107 print(
+271 108 unique([P(1, "p"), P(1, "p"), P(2, "q")]),
+272 109 ranks(["b", "a"]),
+277 107 print(
+280 112 print(top([3, 1, 2]), top([V(1), V(9)]).n)
+310 114 buckets([1, 2, 3, 8], 4),
+314 115 buckets([V(0), V(1), V(6)], 3),
+333 116 buckets([True, False], 2),
+337 117 buckets([1.5, 2.0], 5),
+341 113 print(
+342 114 buckets([1, 2, 3, 8], 4),
+343 115 buckets([V(0), V(1), V(6)], 3),
+344 116 buckets([True, False], 2),
+345 117 buckets([1.5, 2.0], 5),
+350 113 print(
+359 120 same_hash(1, 1),
+361 121 same_hash("ab", "ab"),
+363 122 same_hash((1, 2.5), (1, 2.5)),
+368 123 same_hash(V(0), V(0)),
+380 124 hash(V(0)),
+384 119 print(
+385 120 same_hash(1, 1),
+386 121 same_hash("ab", "ab"),
+387 122 same_hash((1, 2.5), (1, 2.5)),
+388 123 same_hash(V(0), V(0)),
+389 124 hash(V(0)),
+391 119 print(
+394 126 print(names([V(2), V(1), V(2)]))
+417 127 m = Memo[tuple[int, str], int]()
+427 128 print(m.put((1, "a"), 5), m.known)
+433 129 try:
+437 130 print(same_hash(Strict(), Strict()))
+l 434 442
+446 132 print(e)
+l 443 455
+456 129 try:
+f 144 457 1 <module>
+460 101 print(

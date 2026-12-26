@@ -4,10 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// What a thread waits on lives as long as it waits, also when the waiter had it as a temporary
-//         alone: a module
-// variable's lock, thread, event, condition or future, which main replaces during the wait and
-//         nobody else
+// What a thread waits on lives as long as it waits, also when the waiter had it as a temporary alone: a module
+// variable's lock, thread, event, condition or future, which main replaces during the wait and nobody else
 // holds.
 module;
 
@@ -20,26 +18,19 @@ export module threads_waits;
 import snakehead;
 import threading;
 
-namespace snk::threads_waits {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::fn, py::list, py::str;
-
-}  // namespace snk::threads_waits
-
 export namespace snk::threads_waits {
 
 // L11: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    std::pair<Int, list<Int>> pair{};
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    std::pair<snakehead::Int, snakehead::list<snakehead::Int>> pair{};
 
     // L12: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline ::snk::threading::Lock* LOCK{};
@@ -47,20 +38,20 @@ inline ::snk::threading::RLock* RLOCK{};
 inline ::snk::threading::Condition* CONDITION{};
 inline ::snk::threading::Event* EVENT{};
 inline ::snk::threading::Thread* THREAD{};
-inline py::Executor* POOL{};
-inline py::Future<Int>* FUTURE{};
-inline list<str> OUT_ = list<str>::of_object(nullptr);
+inline snakehead::Executor* POOL{};
+inline snakehead::Future<snakehead::Int>* FUTURE{};
+inline snakehead::list<snakehead::str> OUT_ = snakehead::list<snakehead::str>::of_object(nullptr);
 inline ::snk::threading::Event* STARTED{};
 
 // L17: def slow(n: int) -> int:
-SNK_SMALL Int slow(Int n);
+SNK_SMALL snakehead::Int slow(snakehead::Int n);
 
 // L22: def nap() -> None:
 SNK_SMALL void nap();
 
 // L37: def garbage() -> int:
 // Objects of the sizes that were freed, so that a freed one's place is taken again.
-Int garbage();
+snakehead::Int garbage();
 
 // L49: def on_lock() -> None:
 SNK_SMALL void on_lock();
@@ -84,10 +75,10 @@ SNK_SMALL void on_join();
 SNK_SMALL void on_result();
 
 // L82: def begin(wait: Callable[[], None]) -> None:
-void begin(fn<void()> wait);
+void begin(snakehead::fn<void()> wait);
 
 // L87: def during(wait: Callable[[], None], replace: Callable[[], None]) -> None:
-void during(fn<void()> wait, fn<void()> replace);
+void during(snakehead::fn<void()> wait, snakehead::fn<void()> replace);
 
 // L99: def new_lock() -> None:
 SNK_SMALL void new_lock();
@@ -114,24 +105,23 @@ SNK_SMALL void new_future();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, LOCK);
-    py::trace(tracer, RLOCK);
-    py::trace(tracer, CONDITION);
-    py::trace(tracer, EVENT);
-    py::trace(tracer, THREAD);
-    py::trace(tracer, POOL);
-    py::trace(tracer, FUTURE);
-    py::trace(tracer, OUT_);
-    py::trace(tracer, STARTED);
+    snakehead::trace(snk_h_tracer, LOCK);
+    snakehead::trace(snk_h_tracer, RLOCK);
+    snakehead::trace(snk_h_tracer, CONDITION);
+    snakehead::trace(snk_h_tracer, EVENT);
+    snakehead::trace(snk_h_tracer, THREAD);
+    snakehead::trace(snk_h_tracer, POOL);
+    snakehead::trace(snk_h_tracer, FUTURE);
+    snakehead::trace(snk_h_tracer, OUT_);
+    snakehead::trace(snk_h_tracer, STARTED);
 }
 
 // threads_waits.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_waits.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_waits.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L136: def main() -> None:

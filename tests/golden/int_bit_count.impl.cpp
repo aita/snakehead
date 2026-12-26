@@ -16,67 +16,57 @@ import snakehead;
 
 namespace snk::int_bit_count {
 
-namespace py = snakehead;
-using py::Int;
-
-constexpr const char* snk_file_ = "int_bit_count.py";
-
 // L2: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 2, void);
-
+    static constexpr snakehead::Function fn_{"main", "int_bit_count.py", 2};
+    SNK_FRAME(void);
+    SNK_ENTER();
     std::int64_t n = -255;
-    py::print(py::int_bit_count(n), py::int_bit_count(0), py::int_bit_count(Int(true)),
-            py::int_bit_count(
-            (
-            []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
-            4, {1073741823u, 1073741823u, 1073741823u, 1023u}}; return py::bigint::constant_int(k);
-            }())),
-            py::int_bit_count(
-            (
-            []() noexcept { static constexpr py::bigint::Constant<7> k{&py::bigint::Big::gc_type, 7,
-            -7, {5u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }())));
-            SNK_CHECK_GC(4);
-    py::print(py::int_bit_count((-std::int64_t{9223372036854775807} - 1)),
-            py::int_bit_count(
-            (
-            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())),
-            py::int_bit_count(std::int64_t{9223372036854775807}),
-            py::int_bit_count(py::int_constant<std::int64_t{4611686018427387904}>()));
-            SNK_CHECK_GC(5);
-    for (std::int64_t i = -3; i < 4; i++) {  SNK_GC();
-        py::print_with(" ", " ",
-                py::int_bit_count(py::small(i) *
-                (
-                []() noexcept { static constexpr py::bigint::Constant<3> k{
-                &py::bigint::Big::gc_type, 3, 3, {826426571u, 182008281u, 10708u}};
-                return py::bigint::constant_int(k); }())));  SNK_CHECK(7);
+    snakehead::print(snakehead::int_bit_count(n), snakehead::int_bit_count(0),
+                     snakehead::int_bit_count(snakehead::Int(true)),
+                     snakehead::int_bit_count(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {1073741823u, 1073741823u, 1073741823u, 1023u}}; return snakehead::bigint::constant_int(k); }())),
+                     snakehead::int_bit_count(([]() noexcept { static constexpr snakehead::bigint::Constant<7> k{&snakehead::bigint::Big::gc_type, 7, -7, {5u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())));
+    SNK_CHECK(4);
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::int_bit_count((-std::int64_t{9223372036854775807} - 1)),
+                     snakehead::int_bit_count(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }())),
+                     snakehead::int_bit_count(std::int64_t{9223372036854775807}),
+                     snakehead::int_bit_count(snakehead::int_constant<std::int64_t{4611686018427387904}>()));
+    SNK_CHECK(5);
+    snakehead::shadow::safe_point();
+    for (std::int64_t i = -3; i < 4; i++) {
+        snakehead::shadow::safe_point();
+        snakehead::print_with(" ", " ",
+                              snakehead::int_bit_count(snakehead::small(i) * ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {826426571u, 182008281u, 10708u}}; return snakehead::bigint::constant_int(k); }())));
+        SNK_CHECK(7);
     }
-    py::print();  SNK_GC();
+    snakehead::print();
+    snakehead::shadow::safe_point();
 }
 
 // int_bit_count.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    int_bit_count::main();  SNK_CHECK_GC(9);
+    static constexpr snakehead::Function fn_{"<module>", "int_bit_count.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::int_bit_count::main();
+    SNK_CHECK(9);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (int_bit_count.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (int_bit_count.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -84,8 +74,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    int_bit_count::snk_h_init();  SNK_CHECK(9);
+    ::snk::int_bit_count::snk_h_init();
+    SNK_CHECK(9);
 }
 
 }  // namespace snk::int_bit_count

@@ -17,72 +17,93 @@ import snakehead;
 
 namespace snk::match_closures {
 
-namespace py = snakehead;
-using py::Int, py::fn, py::list, py::str;
-
-constexpr const char* snk_file_ = "match_closures.py";
-
-str lambda_closure_0::operator()()
+snakehead::str lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 11, str);  SNK_ROOTS((str) value_1);
-
-    // L11: f"int {n}"
-    str value_1 = py::format("int ", n->value);  SNK_KEEP(value_1); SNK_CHECK_GC(11);
+    static constexpr snakehead::Function fn_{"<lambda>", "match_closures.py", 11};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    // L11: f"int {n}")
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("int ", n->value);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(11);
+    snakehead::shadow::safe_point();
     return value_1;
 }
 
-str lambda_closure_1::operator()()
+void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+}
+
+snakehead::str lambda_closure_1::operator()()
 {
     return "str " + s->value;
 }
 
-// L6: def describe_all(xs: list[int | str]) -> None:
-void describe_all(list<std::variant<Int, str>> xs)
+void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF("describe_all", 6, void);
+    snakehead::trace(t, this->s);
+}
 
-    py::Cell<Int>* n = py::make<py::Cell<Int>>();
-    py::Cell<str>* s = py::make<py::Cell<str>>();
-    list<fn<str()>> fs;  SNK_ROOTS(xs, n, s, fs, (std::variant<Int, str>) x, (fn<str()>) g);
-    for (std::variant<Int, str> x : xs) {  SNK_KEEP(x); SNK_POLL(8);
-        if (x.index() == 0) {  SNK_GC();
-            n->value = py::stored<Int>(n, *std::get_if<0>(&x));
-            fs.append(lambda_closure_0{n});  SNK_CHECK(11);
-        } else {  SNK_GC();
-            s->value = py::stored<str>(s, *std::get_if<1>(&x));
-            fs.append(lambda_closure_1{s});  SNK_CHECK(13);
+// L6: def describe_all(xs: list[int | str]) -> None:
+void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs)
+{
+    static constexpr snakehead::Function fn_{"describe_all", "match_closures.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
+    snakehead::Cell<snakehead::str>* s = snakehead::make<snakehead::Cell<snakehead::str>>();
+    snakehead::list<snakehead::fn<snakehead::str()>> fs;
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Cell<snakehead::Int>*,
+              snakehead::Cell<snakehead::str>*, snakehead::list<snakehead::fn<snakehead::str()>>,
+              std::variant<snakehead::Int, snakehead::str>, snakehead::fn<snakehead::str()>);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, n);
+    snakehead::shadow::root<2>(snk_roots_, s);
+    snakehead::shadow::root<3>(snk_roots_, fs);
+    for (std::variant<snakehead::Int, snakehead::str> x : xs) {
+        snakehead::shadow::root<4>(snk_roots_, x);
+        SNK_SAFEPOINT(8);
+        if (x.index() == 0) {
+            snakehead::shadow::safe_point();
+            n->value = snakehead::stored<snakehead::Int>(n, *std::get_if<0>(&x));
+            snakehead::shadow::root<4>(snk_roots_, x);
+            fs.append(lambda_closure_0{n});
+            SNK_CHECK(11);
+        } else {
+            snakehead::shadow::safe_point();
+            s->value = snakehead::stored<snakehead::str>(s, *std::get_if<1>(&x));
+            snakehead::shadow::root<4>(snk_roots_, x);
+            fs.append(lambda_closure_1{s});
+            SNK_CHECK(13);
         }
     }
-            SNK_DROP(n, s, xs);
-    for (fn<str()> g : fs) {  SNK_KEEP(g); SNK_GC_POLL(14);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    for (snakehead::fn<snakehead::str()> g : fs) {
+        snakehead::shadow::root<5>(snk_roots_, g);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(14);
         // L15: print(g())
-        str result_1 = g();  SNK_CHECK(15);
-        py::print(result_1);  SNK_CHECK(15);
+        snakehead::str result_1 = g();
+        SNK_CHECK(15);
+        snakehead::print(result_1);
+        SNK_CHECK(15);
     }
 }
 
 // L18: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 18, void);
-
-    match_closures::describe_all(list<std::variant<Int, str>>{
-            std::variant<Int, str>{std::in_place_index<0>, 1},
-            std::variant<Int, str>{std::in_place_index<1>, "a"},
-            std::variant<Int, str>{std::in_place_index<0>, 2},
-            std::variant<Int, str>{std::in_place_index<1>, "b"}});  SNK_CHECK_GC(19);
-}
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void lambda_closure_0::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->n);
-}
-
-void lambda_closure_1::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->s);
+    static constexpr snakehead::Function fn_{"main", "match_closures.py", 18};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::match_closures::describe_all(snakehead::list<std::variant<snakehead::Int,
+                                        snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "b"}});
+    SNK_CHECK(19);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::match_closures

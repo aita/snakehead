@@ -1,0 +1,201 @@
+snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+46 54 def sqrt(x: float, /) -> float:
+62 380 def _floor(x: float, /) -> int: ...
+79 399 def floor(x: int | float, /) -> int:
+82 404 if isinstance(x, int):
+83 405 return x
+86 406 return _floor(x)
+93 438 def fabs(x: float, /) -> float:
+102 483 def ldexp(x: float, i: int, /) -> float:
+121 492 def _frexp_mantissa(x: float, /) -> float: ...
+127 496 def _frexp_exponent(x: float, /) -> int: ...
+141 499 def frexp(x: float, /) -> tuple[float, int]:
+143 505 return (_frexp_mantissa(x), _frexp_exponent(x))
+148 552 def isnan(x: float, /) -> bool:
+155 558 def isinf(x: float, /) -> bool:
+162 564 def isfinite(x: float, /) -> bool:
+171 598 def fsum(seq: Iterable[float], /) -> float:
+174 603 partials: list[float] = []
+175 604 special_sum = 0.0
+176 605 inf_sum = 0.0
+216 606 for item in seq:
+224 607 x = item
+225 608 xsave = x
+226 609 i = 0
+238 610 for j in range(len(partials)):
+258 611 y = partials[j]
+259 612 if fabs(x) < fabs(y):
+261 613 x, y = y, x
+265 614 hi = x + y
+266 615 yr = hi - x
+267 616 lo = y - yr
+268 617 if lo != 0.0:
+269 618 partials[i] = lo
+270 619 i += 1
+272 620 x = hi
+276 611 y = partials[j]
+277 612 if fabs(x) < fabs(y):
+279 613 x, y = y, x
+283 614 hi = x + y
+284 615 yr = hi - x
+285 616 lo = y - yr
+286 617 if lo != 0.0:
+287 618 partials[i] = lo
+288 619 i += 1
+290 620 x = hi
+293 621 n = i
+294 622 if x != 0.0:
+295 623 if not isfinite(x):
+296 625 if isfinite(xsave):
+298 626 raise OverflowError("intermediate overflow in fsum")
+301 627 if isinf(xsave):
+302 628 inf_sum += xsave
+304 629 special_sum += xsave
+305 630 n = 0
+307 632 if n < len(partials):
+308 633 partials[n] = x
+310 635 partials.append(x)
+312 636 n += 1
+315 637 del partials[n:]
+320 606 for item in seq:
+321 638 if special_sum != 0.0:
+322 639 if isnan(inf_sum):
+324 640 raise ValueError("-inf + inf in fsum")
+327 641 return special_sum
+329 642 n = len(partials)
+330 643 hi = 0.0
+331 644 if n > 0:
+332 645 n -= 1
+333 646 hi = partials[n]
+334 647 lo = 0.0
+335 649 while n > 0:
+336 650 x = hi
+337 651 n -= 1
+338 652 y = partials[n]
+339 653 hi = x + y
+340 654 yr = hi - x
+341 655 lo = y - yr
+342 656 if lo != 0.0:
+343 657 break
+346 659 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+347 660 y = lo * 2.0
+348 661 x = hi + y
+349 662 yr = x - hi
+350 663 if y == yr:
+351 664 hi = x
+355 665 return hi
+363 682 def _gcd2(a: int, b: int, /) -> int: ...
+374 685 def gcd(*integers: int) -> int:
+376 688 g = 0
+380 689 for a in integers:
+382 690 g = _gcd2(g, a)
+386 691 return g
+390 46 inf: Final = float("inf")
+399 47 nan: Final = float("nan")
+406 46 inf: Final = float("inf")
+file statistics.cppm ../../stdlib/statistics.py
+44 30 class StatisticsError(ValueError):
+58 181 class _Sum:
+file statistics.impl.cpp ../../stdlib/statistics.py
+57 185 def __init__(self) -> None:
+59 186 self.total = 0
+60 187 self.exponent = 0
+61 188 self.special = 0.0
+62 189 self.nonfinite = False
+66 191 def add(self, x: float) -> None:
+69 192 if not math.isfinite(x):
+70 193 self.special += x
+71 194 self.nonfinite = True
+72 195 return
+74 196 mantissa, exponent = math.frexp(x)
+76 197 self.add_scaled(int(math.ldexp(mantissa, 53)), exponent - 53)
+85 199 def add_product(self, x: float, y: float) -> None:
+88 200 if not math.isfinite(x) or not math.isfinite(y):
+89 201 self.special += x * y
+90 202 self.nonfinite = True
+91 203 return
+93 204 a, i = math.frexp(x)
+94 205 b, j = math.frexp(y)
+96 206 self.add_scaled(int(math.ldexp(a, 53)) * int(math.ldexp(b, 53)), i + j - 106)
+109 208 def add_scaled(self, value: int, exponent: int) -> None:
+112 209 if not value:
+113 210 return
+115 211 if not self.total:
+116 212 self.total = value
+117 213 self.exponent = exponent
+118 214 elif exponent >= self.exponent:
+120 215 self.total += value << (exponent - self.exponent)
+125 217 self.total = (self.total << (self.exponent - exponent)) + value
+128 218 self.exponent = exponent
+134 220 def over(self, count: int) -> float:
+137 222 if self.nonfinite:
+139 223 return self.special / count
+144 224 return _ratio(self.total, self.exponent, count)
+176 149 def fmean(data: Iterable[float], weights: list[float] | None = None) -> float:
+184 158 values = _floats(data)
+187 159 n = len(values)
+188 160 if weights is None:
+189 161 if n == 0:
+191 162 raise StatisticsError("fmean requires at least one data point")
+195 163 return math.fsum(values) / n
+202 164 ws = weights
+205 165 if len(ws) != n:
+207 166 raise StatisticsError("data and weights must be the same length")
+211 167 num = _dot(values, ws)
+214 168 den = math.fsum(ws)
+218 169 if not den:
+220 170 raise StatisticsError("sum of weights must be non-zero")
+224 171 return num / den
+234 174 def _floats(data: Iterable[float]) -> list[float]:
+237 175 values: list[float] = []
+241 176 for x in data:
+246 177 values.append(x)
+248 176 for x in data:
+249 178 return values
+254 227 def _ratio(numerator: int, exponent: int, denominator: int) -> float:
+258 229 if exponent >= 0:
+260 230 return (numerator << exponent) / denominator
+267 231 return numerator / (denominator << -exponent)
+276 234 def _dot(x: list[float], y: list[float]) -> float:
+285 236 total = _Sum()
+289 237 for i in range(len(x)):
+309 238 total.add_product(x[i], y[i])
+319 239 return total.over(1)
+329 19 import math
+file dynamic_std_functions.cppm dynamic_std_functions.py
+23 22 apply(fs[0], (x for x in [1, 2]))
+file dynamic_std_functions.impl.cpp dynamic_std_functions.py
+30 22 apply(fs[0], (x for x in [1, 2]))
+c 24 53 22 _genexpr_22_17_gen
+c 57 95 22 _genexpr_22_17_gen
+155 10 def apply(f, *a, **k):
+175 11 try:
+179 12 print(f(*a, **k))
+l 176 198
+202 14 print(type(e).__name__, "real" in str(e) or e)
+l 199 223
+224 11 try:
+f 157 225 10 apply
+227 22 apply(fs[0], (x for x in [1, 2]))
+f 228 233 22 _genexpr_22_17
+238 17 def main():
+255 18 fs = [math.fsum, fmean, math.floor, math.gcd, math.sqrt]
+295 19 for a in ([1.0, 2.0], [3, 1], (1, 2.5), {1: 2}, {4}, range(4), [True], 3, None):
+336 20 apply(fs[0], a)
+344 21 apply(fs[1], a)
+356 22 apply(fs[0], (x for x in [1, 2]))
+385 23 apply(fs[1], iter([2.5]))
+402 24 apply(fs[1], data=[4])
+413 25 apply(fs[1])
+423 26 apply(fs[2], 2.5)
+434 27 print(fs[3](4, 6), fs[4](4), fs[0] is math.fsum, fs[0] == math.fsum, {statistics.fmean: 1}[fs[1]])
+497 28 print(list(map(math.floor, [1.5, 2.5])), list(map(math.fsum, [[1], [2, 3]])), fs[1].__name__)
+f 239 576 17 main
+583 18 fs = [math.fsum, fmean, math.floor, math.gcd, math.sqrt]
+619 5 import math
+626 6 import statistics
+628 31 main()
+f 620 631 1 <module>
+634 5 import math

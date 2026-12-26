@@ -5,4 +5,4 @@ def shut(xs: list[Closable]) -> None: may raise RecursionError, KeyboardInterrup
 def size[Seekable_f](f: Seekable) -> int: may raise ValueError, RuntimeError, Exception, io.UnsupportedOperation, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface 72c39a309b7c1592ee893d36f558f15c
+cpp-interface dff64f04d5a7f1aed7aea953499d0ede

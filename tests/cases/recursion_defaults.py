@@ -29,16 +29,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-class Steps:
-    """A method that calls itself by keyword and leaves a default out."""
-
-    def by_name(self, k, o=None):
-        return (k, o) if k > 5 else self.by_name(k=k + 1)
-
-    def by_place(self, k, o=None):
-        return (k, o) if k > 5 else self.by_place(k + 1)
-
-
-print(Steps().by_name(1), Steps().by_place(1))

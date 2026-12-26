@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The elements of the containers, read, stored and stored back, where there is none: each error
-//         with its text.
+// The elements of the containers, read, stored and stored back, where there is none: each error with its text.
 module;
 
 #include <cstdint>
@@ -19,194 +18,287 @@ import snakehead;
 
 namespace snk::element_errors {
 
-namespace py = snakehead;
-using py::Exception, py::Int, py::bytearray, py::bytes, py::dict, py::list, py::str, py::tuple_of;
-
-constexpr const char* snk_file_ = "element_errors.py";
-
 // L5: def get(xs: list[int], i: int) -> int:
-SNK_SMALL Int get(list<Int> xs, Int i)
+SNK_SMALL snakehead::Int get(snakehead::list<snakehead::Int> xs, snakehead::Int i)
 {
-    SNK_DEF_LEAF("get", 5, Int);
-
+    static constexpr snakehead::Function fn_{"get", "element_errors.py", 5};
+    SNK_FRAME(snakehead::Int);
     // L6: return xs[i]
-    Int item_1{};
+    snakehead::Int item_1{};
     SNK_REQUIRE(xs.item(i, item_1), 6);
     return item_1;
 }
 
 // L9: def put(xs: list[int], i: int, v: int) -> None:
-SNK_SMALL void put(list<Int> xs, Int i, Int v)
+SNK_SMALL void put(snakehead::list<snakehead::Int> xs, snakehead::Int i, snakehead::Int v)
 {
-    SNK_DEF_LEAF("put", 9, void);
-
+    static constexpr snakehead::Function fn_{"put", "element_errors.py", 9};
+    SNK_FRAME(void);
     SNK_REQUIRE(xs.put(i, v), 10);
 }
 
 // L13: def aug(xs: list[int], i: int, v: int) -> None:
-SNK_SMALL void aug(list<Int> xs, Int i, Int v)
+SNK_SMALL void aug(snakehead::list<snakehead::Int> xs, snakehead::Int i, snakehead::Int v)
 {
-    SNK_DEF_LEAF("aug", 13, void);
-
+    static constexpr snakehead::Function fn_{"aug", "element_errors.py", 13};
+    SNK_FRAME(void);
     // L14: xs[i] += v
-    Int item_1{};
+    snakehead::Int item_1{};
     SNK_REQUIRE(xs.item(i, item_1), 14);
     SNK_REQUIRE(xs.put(i, item_1 + v), 14);
 }
 
 // L17: def daug(d: dict[str, int], k: str) -> None:
-SNK_SMALL void daug(dict<str, Int> d, str k)
+SNK_SMALL void daug(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::str k)
 {
-    SNK_DEF("daug", 17, void);
-
-    SNK_REQUIRE(d.update(k, py::aug_add{}, 1), 18);
+    static constexpr snakehead::Function fn_{"daug", "element_errors.py", 17};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_REQUIRE(d.update(k, snakehead::aug_add{}, 1), 18);
 }
 
 // L21: def daug2(d: dict[str, list[int]], k: str) -> None:
-SNK_SMALL void daug2(dict<str, list<Int>> d, str k)
+SNK_SMALL void daug2(snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> d,
+                     snakehead::str k)
 {
-    SNK_DEF("daug2", 21, void);
-
+    static constexpr snakehead::Function fn_{"daug2", "element_errors.py", 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L22: d[k] += [1]
-    list<Int> item_1 = py::unfilled<list<Int>>();
+    snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
     SNK_REQUIRE(d.item(k, item_1), 22);
-    list<Int> old_1 = item_1;  SNK_ROOTS(d, k, old_1);
-    old_1 += list<Int>{1};  SNK_KEEP(old_1); SNK_GC();
+    snakehead::list<snakehead::Int> old_1 = item_1;
+    SNK_ROOTS(depth_.context(), decltype(d), decltype(k), snakehead::list<snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, d);
+    snakehead::shadow::root<1>(snk_roots_, k);
+    snakehead::shadow::root<2>(snk_roots_, old_1);
+    snakehead::shadow::root<2>(snk_roots_, old_1 += snakehead::list<snakehead::Int>{1});
+    snakehead::shadow::safe_point();
     d.set(k, old_1);
 }
 
 // L25: def text(s: str, i: int) -> bool:
-SNK_SMALL bool text(str s, Int i)
+SNK_SMALL bool text(snakehead::str s, snakehead::Int i)
 {
-    SNK_DEF("text", 25, bool);
-
+    static constexpr snakehead::Function fn_{"text", "element_errors.py", 25};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     // L26: return s[i] == "(" or s[i] in "ab" or s[i] == s[0]
     char32_t code_1{};
-    SNK_REQUIRE(s.code(i, code_1), 26);  SNK_ROOTS(s, i, code_1);
-    return code_1 == U'(' || py::text_has("ab", s.code_at(i)) || s[i] == s.unchecked(0);
+    SNK_REQUIRE(s.code(i, code_1), 26);
+    SNK_ROOTS(depth_.context(), decltype(s), decltype(i), char32_t);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::root<1>(snk_roots_, i);
+    snakehead::shadow::root<2>(snk_roots_, code_1);
+    return code_1 == U'(' || snakehead::text_has("ab", s.code_at(i)) || s[i] == s.unchecked(0);
 }
 
 // L29: def key(d: dict[tuple[int, float], str], k: int, f: float) -> str:
-SNK_SMALL str key(dict<std::pair<Int, double>, str> d, Int k, double f)
+SNK_SMALL snakehead::str key(snakehead::dict<std::pair<snakehead::Int, double>, snakehead::str> d,
+                             snakehead::Int k, double f)
 {
-    SNK_DEF("key", 29, str);
-
+    static constexpr snakehead::Function fn_{"key", "element_errors.py", 29};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L30: return d[k, f]
-    str item_1{};
-    SNK_REQUIRE(d.item(std::pair<Int, double>{k, f}, item_1), 30);
+    snakehead::str item_1{};
+    SNK_REQUIRE(d.item(std::pair<snakehead::Int, double>{k, f}, item_1), 30);
     return item_1;
 }
 
 // L33: def tup(t: tuple[int, ...], i: int) -> int:
-SNK_SMALL Int tup(tuple_of<Int> t, Int i)
+SNK_SMALL snakehead::Int tup(snakehead::tuple_of<snakehead::Int> t, snakehead::Int i)
 {
-    SNK_DEF_LEAF("tup", 33, Int);
-
+    static constexpr snakehead::Function fn_{"tup", "element_errors.py", 33};
+    SNK_FRAME(snakehead::Int);
     // L34: return t[i]
-    Int item_1{};
+    snakehead::Int item_1{};
     SNK_REQUIRE(t.item(i, item_1), 34);
     return item_1;
 }
 
 // L37: def by(b: bytearray, i: int, v: int) -> int:
-SNK_SMALL Int by(bytearray b, Int i, Int v)
+SNK_SMALL snakehead::Int by(snakehead::bytearray b, snakehead::Int i, snakehead::Int v)
 {
-    SNK_DEF("by", 37, Int);
-
+    static constexpr snakehead::Function fn_{"by", "element_errors.py", 37};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     SNK_REQUIRE(b.put(i, v), 38);
     SNK_REQUIRE(b.put(i, b[i] + 1), 39);
     return b[i];
 }
 
-// L43: def one(n: int, xs: list[int], big: int, d: dict[str, int], e: dict[str, list[int]], b:
-//         bytearray,) -> None:
-void one(Int n, list<Int> xs, Int big, dict<str, Int> d, dict<str, list<Int>> e, bytearray b)
+// L43: def one(n: int, xs: list[int], big: int, d: dict[str, int], e: dict[str, list[int]], b: bytearray,) -> None:
+void one(snakehead::Int n, snakehead::list<snakehead::Int> xs, snakehead::Int big,
+         snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::dict<snakehead::str,
+         snakehead::list<snakehead::Int>> e, snakehead::bytearray b)
 {
-    SNK_DEF("one", 43, void);
-
-    dict<std::pair<Int, double>, str> none;  SNK_ROOTS(n, xs, big, d, e, b, none, (bytes) tmp_2);
+    static constexpr snakehead::Function fn_{"one", "element_errors.py", 43};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::dict<std::pair<snakehead::Int, double>, snakehead::str> none;
+    SNK_ROOTS(depth_.context(), decltype(n), decltype(xs), decltype(big), decltype(d), decltype(e),
+              decltype(b), snakehead::dict<std::pair<snakehead::Int, double>, snakehead::str>,
+              snakehead::bytes);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, xs);
+    snakehead::shadow::root<2>(snk_roots_, big);
+    snakehead::shadow::root<3>(snk_roots_, d);
+    snakehead::shadow::root<4>(snk_roots_, e);
+    snakehead::shadow::root<5>(snk_roots_, b);
+    snakehead::shadow::root<6>(snk_roots_, none);
     if (n == 1) {
-        element_errors::get(xs, 5);  SNK_CHECK(54);
+        ::snk::element_errors::get(xs, 5);
+        SNK_CHECK(54);
     } else if (n == 2) {
-        element_errors::get(xs, big);  SNK_CHECK(56);
+        ::snk::element_errors::get(xs, big);
+        SNK_CHECK(56);
     } else if (n == 3) {
-        element_errors::put(xs, -9, 1);  SNK_CHECK(58);
+        ::snk::element_errors::put(xs, -9, 1);
+        SNK_CHECK(58);
     } else if (n == 4) {
-        element_errors::aug(xs, 3, 1);  SNK_CHECK(60);
+        ::snk::element_errors::aug(xs, 3, 1);
+        SNK_CHECK(60);
     } else if (n == 5) {
-        element_errors::daug(d, "z");  SNK_CHECK(62);
+        ::snk::element_errors::daug(d, "z");
+        SNK_CHECK(62);
     } else if (n == 6) {
-        element_errors::daug2(e, "y");  SNK_CHECK_GC(64);
+        ::snk::element_errors::daug2(e, "y");
+        SNK_CHECK(64);
+        snakehead::shadow::safe_point();
     } else if (n == 7) {
-        element_errors::text("a", 4);  SNK_CHECK_GC(66);
+        ::snk::element_errors::text("a", 4);
+        SNK_CHECK(66);
+        snakehead::shadow::safe_point();
     } else if (n == 8) {
-        element_errors::key(none, 1, 2.0);  SNK_CHECK(68);
+        ::snk::element_errors::key(none, 1, 2.0);
+        SNK_CHECK(68);
     } else if (n == 9) {
         // L70: key(none, 1, float("inf"))
-        double tmp_1 = py::parse_float("inf");  SNK_CHECK_GC(70);
-        element_errors::key(none, 1, tmp_1);  SNK_CHECK(70);
+        double tmp_1 = snakehead::parse_float("inf");
+        SNK_CHECK(70);
+        snakehead::shadow::safe_point();
+        ::snk::element_errors::key(none, 1, tmp_1);
+        SNK_CHECK(70);
     } else if (n == 10) {
-        element_errors::tup(tuple_of<Int>{1, 2}, 2);  SNK_CHECK(72);
+        ::snk::element_errors::tup(snakehead::tuple_of<snakehead::Int>{1, 2}, 2);
+        SNK_CHECK(72);
     } else if (n == 11) {
-        element_errors::by(b, 0, 256);  SNK_CHECK(74);
+        ::snk::element_errors::by(b, 0, 256);
+        SNK_CHECK(74);
     } else if (n == 12) {
-        element_errors::by(b, 3, 2);  SNK_CHECK(76);
+        ::snk::element_errors::by(b, 3, 2);
+        SNK_CHECK(76);
     } else if (n == 13) {
-        element_errors::by(b, 0, 255);  SNK_CHECK(78);
+        ::snk::element_errors::by(b, 0, 255);
+        SNK_CHECK(78);
     } else {
         // L80: print(b"a"[xs[1]])
-        bytes tmp_2 = py::bytes_literal<"a">();  SNK_KEEP(tmp_2); SNK_GC();
-        Int item_1{};
+        snakehead::bytes tmp_2 = snakehead::bytes_literal<"a">();
+        snakehead::shadow::root<7>(snk_roots_, tmp_2);
+        snakehead::shadow::safe_point();
+        snakehead::Int item_1{};
         SNK_REQUIRE(xs.item(1, item_1), 80);
-        Int item_2{};
-        SNK_REQUIRE(tmp_2.item(item_1, item_2), 80);  SNK_DROP(tmp_2);
-        py::print(item_2);  SNK_CHECK_GC(80);
+        snakehead::Int item_2{};
+        SNK_REQUIRE(tmp_2.item(item_1, item_2), 80);
+        snakehead::shadow::unroot<7>(snk_roots_);
+        snakehead::print(item_2);
+        SNK_CHECK(80);
+        snakehead::shadow::safe_point();
     }
 }
 
 // L83: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 83, void);
-
-    list<Int> xs{1, 2, 3};
-    Int big =
-            (
-            []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
-            4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }());
+    static constexpr snakehead::Function fn_{"main", "element_errors.py", 83};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::list<snakehead::Int> xs{1, 2, 3};
+    snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
+                                                                                            4, 4,
+                                                                                            {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }());
     // L86: print(get(xs, -1))
-    Int get_1 = element_errors::get(xs, -1);  SNK_CHECK(86);
-            SNK_ROOTS(xs, big, (dict<str, Int>) d, (dict<str, list<Int>>) e, (bytearray) b,
-                    (str) print_arg1, (str) print_arg3);
-    py::print(get_1);  SNK_CHECK_GC(86);
-    element_errors::aug(xs, 1, 5);  SNK_CHECK(87);
-    element_errors::put(xs, 0, 9);  SNK_CHECK(88);
-    py::print(xs);  SNK_CHECK_GC(89);
-    dict<str, Int> d = dict<str, Int>{{"a", 1}};  SNK_KEEP(d);
-    element_errors::daug(d, "a");  SNK_CHECK(91);
+    snakehead::Int get_1 = ::snk::element_errors::get(xs, -1);
+    SNK_CHECK(86);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::dict<snakehead::str, snakehead::Int>, snakehead::dict<snakehead::str,
+              snakehead::list<snakehead::Int>>, snakehead::bytearray, snakehead::str,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, big);
+    snakehead::print(get_1);
+    SNK_CHECK(86);
+    snakehead::shadow::safe_point();
+    ::snk::element_errors::aug(xs, 1, 5);
+    SNK_CHECK(87);
+    ::snk::element_errors::put(xs, 0, 9);
+    SNK_CHECK(88);
+    snakehead::print(xs);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    SNK_CHECK(89);
+    snakehead::shadow::safe_point();
+    snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"a",
+                                                                                                         1}};
+    snakehead::shadow::root<2>(snk_roots_, d);
+    ::snk::element_errors::daug(d, "a");
+    SNK_CHECK(91);
     // L92: print(d, text("xa", 1))
-    bool text_1 = element_errors::text("xa", 1);  SNK_CHECK(92);
-    py::print(d, text_1);  SNK_CHECK_GC(92);
-    dict<str, list<Int>> e = dict<str, list<Int>>{{"k", list<Int>{0}}};  SNK_KEEP(e);
-    element_errors::daug2(e, "k");  SNK_CHECK(94);
-    py::print(e);  SNK_CHECK_GC(95);
-    bytearray b = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(b); SNK_GC();
+    bool text_1 = ::snk::element_errors::text("xa", 1);
+    SNK_CHECK(92);
+    snakehead::print(d, text_1);
+    snakehead::shadow::root<2>(snk_roots_, d);
+    SNK_CHECK(92);
+    snakehead::shadow::safe_point();
+    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> e = snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{{"k",
+                                                                                                                                           snakehead::list<snakehead::Int>{0}}};
+    snakehead::shadow::root<3>(snk_roots_, e);
+    ::snk::element_errors::daug2(e, "k");
+    SNK_CHECK(94);
+    snakehead::print(e);
+    snakehead::shadow::root<3>(snk_roots_, e);
+    SNK_CHECK(95);
+    snakehead::shadow::safe_point();
+    snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">());
+    snakehead::shadow::root<4>(snk_roots_, b);
+    snakehead::shadow::safe_point();
     // L97: print(by(b, 0, 7))
-    Int by_1 = element_errors::by(b, 0, 7);  SNK_CHECK(97);
-    py::print(by_1);  SNK_CHECK_GC(97);
-    for (std::int64_t n = 1; n < 15; ) {  SNK_GC_POLL(98);
-        const std::int64_t n_end_1 = py::range_block_end(n, 15, 1);
-        for (; n < n_end_1; n++) {  SNK_GC();
-            SNK_TRY {
-                element_errors::one(py::small(n), xs, big, d, e, b);  SNK_CHECK(100);
-            } SNK_EXCEPT(Exception, x) {
-                // L102: print(n, type(x).__name__, x, repr(x))
-                str print_arg1 = py::type_attr_name(py::type_of(x));  SNK_KEEP(print_arg1);
-                str print_arg3 = py::exception_repr(x);  SNK_KEEP(print_arg3); SNK_CHECK(102);
-                py::print_with(" ", " ", n, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK(102);
-                str print_text2 = py::exception_str(x);  SNK_CHECK(102);
-                py::print(print_text2, print_arg3);  SNK_DROP(print_arg3); SNK_CHECK(102);
-            } SNK_END_TRY
+    snakehead::Int by_1 = ::snk::element_errors::by(b, 0, 7);
+    SNK_CHECK(97);
+    snakehead::print(by_1);
+    SNK_CHECK(97);
+    snakehead::shadow::safe_point();
+    for (std::int64_t n = 1; n < 15; ) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(98);
+        const std::int64_t n_end_1 = snakehead::range_block_end(n, 15, 1);
+        for (; n < n_end_1; n++) {
+            snakehead::shadow::safe_point();
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    ::snk::element_errors::one(snakehead::small(n), xs, big, d, e, b);
+                    SNK_CHECK(100);
+                },
+                snakehead::except<snakehead::Exception>([&](snakehead::Exception* x) {
+                    SNK_FRAME(void);
+                    // L102: print(n, type(x).__name__, x, repr(x))
+                    snakehead::str snk_h_print_arg1_102_12 = snakehead::type_attr_name(snakehead::type_of(x));
+                    snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg1_102_12);
+                    snakehead::str snk_h_print_arg3_102_12 = snakehead::exception_repr(x);
+                    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg3_102_12);
+                    SNK_CHECK(102);
+                    snakehead::str snk_h_print_text2_102_12 = snakehead::exception_str(x);
+                    SNK_CHECK(102);
+                    snakehead::print(n, snk_h_print_arg1_102_12, snk_h_print_text2_102_12,
+                                     snk_h_print_arg3_102_12);
+                    snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg1_102_12);
+                    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg3_102_12);
+                    snakehead::shadow::unroot<5>(snk_roots_);
+                    snakehead::shadow::unroot<6>(snk_roots_);
+                    SNK_CHECK(102);
+                }));
+            SNK_PASS
         }
     }
 }
@@ -214,23 +306,25 @@ void main()
 // element_errors.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    element_errors::main();  SNK_CHECK_GC(105);
+    static constexpr snakehead::Function fn_{"<module>", "element_errors.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::element_errors::main();
+    SNK_CHECK(105);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (element_errors.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (element_errors.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -238,8 +332,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    element_errors::snk_h_init();  SNK_CHECK(105);
+    ::snk::element_errors::snk_h_init();
+    SNK_CHECK(105);
 }
 
 }  // namespace snk::element_errors

@@ -7,4 +7,4 @@ def last(lines: list[str]) -> list[str]: may raise ValueError, KeyboardInterrupt
 def main() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, Exception, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, KeyError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, Exception, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate
-cpp-interface fb3f39a8533e47f54c8372098f3ebe4f
+cpp-interface 5589f291ac2ff9cc290db0fb2c4ea8c8

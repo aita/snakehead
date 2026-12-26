@@ -16,26 +16,17 @@ export module generic_base;
 
 import snakehead;
 
-namespace snk::generic_base {
-
-namespace py = snakehead;
-using py::BaseException, py::Exception, py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::generic_base
-
 export namespace snk::generic_base {
-
-inline constexpr const char* snk_file_ = "generic_base.py";
 
 constexpr std::int64_t snk_h_class_BoxZd_cap = 4;
 
 // L6: class Box[T]:
 template <class T>
-struct Box : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     T item{};
-    list<T> log{};
+    snakehead::list<T> log{};
 
     void init_(T item);
 
@@ -47,147 +38,166 @@ struct Box : Object {
 
     Box<T>* with_item(T item);
 
-    Int size();
+    snakehead::Int size();
 
-    virtual str kind();
+    virtual snakehead::str kind();
 
-    str show();
+    snakehead::str show();
 
-    str info();
+    snakehead::str info();
 
     bool is_int();
 
     Box<T>* same();
 
-    virtual Int snk_h_get0_cap();
+    virtual snakehead::Int snk_h_get0_cap();
 
-    virtual list<str> snk_h_get0_tags();
+    virtual snakehead::list<snakehead::str> snk_h_get0_tags();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> void Box<T>::trace_fields(py::Tracer& t) const
+template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->item);
-    py::trace(t, this->log);
+    snakehead::trace(t, this->item);
+    snakehead::trace(t, this->log);
 }
 
-template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
-        nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
-        py::object_offset_of<Box<T>>};
+template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
+                                                           &snakehead::trace_object<Box<T>>,
+                                                           nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+                                                                  "__main__",
+                                                                  snakehead::type_id("__main__", "Box"),
+                                                                  snakehead::Kind::Class, 0,
+                                                                  snakehead::object_offset_of<Box<T>>};
 
 // L52: class IntBox(Box[int]):
-struct IntBox : Box<Int> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct IntBox : Box<snakehead::Int> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t cap = 5;
 
-    SNK_SMALL Int double_();
+    SNK_SMALL snakehead::Int double_();
 
-    SNK_SMALL void put(Int item) override;
+    SNK_SMALL void put(snakehead::Int item) override;
 
-    SNK_SMALL str kind() override;
+    SNK_SMALL snakehead::str kind() override;
 
-    SNK_SMALL Int snk_h_get0_cap() override;
+    SNK_SMALL snakehead::Int snk_h_get0_cap() override;
 
-    SNK_SMALL list<str> snk_h_get0_tags() override;
+    SNK_SMALL snakehead::list<snakehead::str> snk_h_get0_tags() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L69: class Named(Box[str]):
-struct Named : Box<str> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Named : Box<snakehead::str> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L70: def __init__(self, name: str, n: int) -> None:
-    SNK_SMALL void init_(str name, Int n);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int n);
 
     // L74: def get(self) -> str:
-    SNK_SMALL str get() override;
+    SNK_SMALL snakehead::str get() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L78: class Deep(IntBox):
 struct Deep : IntBox {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L79: def get(self) -> int:
-    SNK_SMALL Int get() override;
+    SNK_SMALL snakehead::Int get() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L83: class Stack[T](Box[T]):
 // a generic class below a generic one
 template <class T>
 struct Stack : Box<T> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int limit{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int limit{};
 
     // L86: def __init__(self, item: T, limit: int = 3) -> None:
-    void init_(T item, Int limit = 3);
+    void init_(T item, snakehead::Int limit = 3);
 
     // L90: def push(self, item: T) -> bool:
     bool push(T item);
 
     // L96: def all(self) -> list[T]:
-    list<T> all();
+    snakehead::list<T> all();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L86: def __init__(self, item: T, limit: int = 3) -> None:
-template <class T> void Stack<T>::init_(T item, Int limit)
+template <class T> void Stack<T>::init_(T item, snakehead::Int limit)
 {
-    SNK_DEF("__init__", 86, void);  SNK_ROOTS(this, limit);
-
-    Box<T>::init_(item);  SNK_CHECK_GC(87);
-    this->limit = py::stored<Int>(this, limit);
+    static constexpr snakehead::Function fn_{"__init__", "generic_base.py", 86};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(limit));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, limit);
+    Box<T>::init_(item);
+    SNK_CHECK(87);
+    snakehead::shadow::safe_point();
+    this->limit = snakehead::stored<snakehead::Int>(this, limit);
 }
 
 // L90: def push(self, item: T) -> bool:
 template <class T> bool Stack<T>::push(T item)
 {
-    SNK_DEF("push", 90, bool);
-
+    static constexpr snakehead::Function fn_{"push", "generic_base.py", 90};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     if (this->size() >= this->limit) {
         return false;
     }
-            SNK_ROOTS(this);
-    this->put(item);  SNK_CHECK_GC(93);
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    this->put(item);
+    SNK_CHECK(93);
+    snakehead::shadow::safe_point();
     return true;
 }
 
 // L96: def all(self) -> list[T]:
-template <class T> list<T> Stack<T>::all()
+template <class T> snakehead::list<T> Stack<T>::all()
 {
     return this->log;
 }
 
-template <class T> void Stack<T>::trace_fields(py::Tracer& t) const
+template <class T> void Stack<T>::trace_fields(snakehead::Tracer& t) const
 {
     Box<T>::trace_fields(t);
-    py::trace(t, this->limit);
+    snakehead::trace(t, this->limit);
 }
 
-template <class T> const py::GcType Stack<T>::gc_type{sizeof(Stack<T>), &py::trace_object<Stack<T>>,
-        Box<T>::gc_type.finalize, false, 0, &Stack<T>::descriptor};
-template <class T> const py::Descriptor Stack<T>::descriptor{"Stack", &Box<T>::descriptor,
-        &Stack<T>::gc_type, "__main__", py::type_id("__main__", "Stack"), py::Kind::Class, 0,
-        py::object_offset_of<Stack<T>>, 1, py::ancestors<Box<T>>};
+template <class T> const snakehead::GcType Stack<T>::gc_type{sizeof(Stack<T>),
+                                                             &snakehead::trace_object<Stack<T>>,
+                                                             Box<T>::gc_type.finalize, false, 0,
+                                                             &Stack<T>::descriptor};
+template <class T> const snakehead::Descriptor Stack<T>::descriptor{"Stack", &Box<T>::descriptor,
+                                                                    &Stack<T>::gc_type, "__main__",
+                                                                    snakehead::type_id("__main__", "Stack"),
+                                                                    snakehead::Kind::Class, 0,
+                                                                    snakehead::object_offset_of<Stack<T>>,
+                                                                    1,
+                                                                    snakehead::ancestors<Box<T>>};
 
 // L100: class Pairs[K, V](Box[tuple[K, V]]):
 template <class K, class V>
 struct Pairs : Box<std::pair<K, V>> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L101: def key(self) -> K:
     K key();
@@ -195,244 +205,331 @@ struct Pairs : Box<std::pair<K, V>> {
     // L104: def value(self) -> V:
     V value();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L101: def key(self) -> K:
 template <class K, class V> K Pairs<K, V>::key()
 {
-    SNK_DEF("key", 101, K);
-
+    static constexpr snakehead::Function fn_{"key", "generic_base.py", 101};
+    SNK_FRAME(K);
+    SNK_ENTER();
     return std::get<0>(this->item);
 }
 
 // L104: def value(self) -> V:
 template <class K, class V> V Pairs<K, V>::value()
 {
-    SNK_DEF("value", 104, V);  SNK_ROOTS(this, (std::pair<K, V>) get_1);
-
+    static constexpr snakehead::Function fn_{"value", "generic_base.py", 104};
+    SNK_FRAME(V);
+    SNK_ENTER();
     // L105: return self.get()[1]
-    std::pair<K, V> get_1 = this->get();  SNK_KEEP(get_1); SNK_CHECK_GC(105);
+    SNK_ROOTS(depth_.context(), decltype(this), std::pair<K, V>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    std::pair<K, V> get_1 = this->get();
+    snakehead::shadow::root<1>(snk_roots_, get_1);
+    SNK_CHECK(105);
+    snakehead::shadow::safe_point();
     return std::get<1>(get_1);
 }
 
-template <class K, class V> void Pairs<K, V>::trace_fields(py::Tracer& t) const
+template <class K, class V> void Pairs<K, V>::trace_fields(snakehead::Tracer& t) const
 {
     Box<std::pair<K, V>>::trace_fields(t);
 }
 
-template <class K, class V> const py::GcType Pairs<K, V>::gc_type{sizeof(Pairs<K, V>),
-        &py::trace_object<Pairs<K, V>>, Box<std::pair<K, V>>::gc_type.finalize, false, 0,
-        &Pairs<K, V>::descriptor};
-template <class K, class V> const py::Descriptor Pairs<K, V>::descriptor{"Pairs",
-        &Box<std::pair<K, V>>::descriptor, &Pairs<K, V>::gc_type, "__main__",
-        py::type_id("__main__", "Pairs"), py::Kind::Class, 0, py::object_offset_of<Pairs<K, V>>, 1,
-        py::ancestors<Box<std::pair<K, V>>>};
+template <class K, class V> const snakehead::GcType Pairs<K, V>::gc_type{sizeof(Pairs<K, V>),
+                                                                         &snakehead::trace_object<Pairs<K,
+                                                                         V>>, Box<std::pair<K,
+                                                                         V>>::gc_type.finalize,
+                                                                         false, 0, &Pairs<K,
+                                                                         V>::descriptor};
+template <class K, class V> const snakehead::Descriptor Pairs<K, V>::descriptor{"Pairs",
+                                                                                &Box<std::pair<K,
+                                                                                V>>::descriptor,
+                                                                                &Pairs<K,
+                                                                                V>::gc_type,
+                                                                                "__main__",
+                                                                                snakehead::type_id("__main__", "Pairs"),
+                                                                                snakehead::Kind::Class,
+                                                                                0,
+                                                                                snakehead::object_offset_of<Pairs<K,
+                                                                                V>>, 1,
+                                                                                snakehead::ancestors<Box<std::pair<K,
+                                                                                V>>>};
 
 // L108: class Lists[U](Stack[list[U]]):
 template <class U>
-struct Lists : Stack<list<U>> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Lists : Stack<snakehead::list<U>> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L109: def first(self) -> U:
     U first();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L109: def first(self) -> U:
 template <class U> U Lists<U>::first()
 {
-    SNK_DEF_LEAF("first", 109, U);
-
+    static constexpr snakehead::Function fn_{"first", "generic_base.py", 109};
+    SNK_FRAME(U);
     // L110: return self.item[0]
-    U item_1 = py::unfilled<U>();
+    U item_1 = snakehead::unfilled<U>();
     SNK_REQUIRE(this->item.item(0, item_1), 110);
     return item_1;
 }
 
-template <class U> void Lists<U>::trace_fields(py::Tracer& t) const
+template <class U> void Lists<U>::trace_fields(snakehead::Tracer& t) const
 {
-    Stack<list<U>>::trace_fields(t);
+    Stack<snakehead::list<U>>::trace_fields(t);
 }
 
-template <class U> const py::GcType Lists<U>::gc_type{sizeof(Lists<U>), &py::trace_object<Lists<U>>,
-        Stack<list<U>>::gc_type.finalize, false, 0, &Lists<U>::descriptor};
-template <class U> const py::Descriptor Lists<U>::descriptor{"Lists", &Stack<list<U>>::descriptor,
-        &Lists<U>::gc_type, "__main__", py::type_id("__main__", "Lists"), py::Kind::Class, 0,
-        py::object_offset_of<Lists<U>>, 2, py::ancestors<Box<list<U>>, Stack<list<U>>>};
+template <class U> const snakehead::GcType Lists<U>::gc_type{sizeof(Lists<U>),
+                                                             &snakehead::trace_object<Lists<U>>,
+                                                             Stack<snakehead::list<U>>::gc_type.finalize,
+                                                             false, 0, &Lists<U>::descriptor};
+template <class U> const snakehead::Descriptor Lists<U>::descriptor{"Lists",
+                                                                    &Stack<snakehead::list<U>>::descriptor,
+                                                                    &Lists<U>::gc_type, "__main__",
+                                                                    snakehead::type_id("__main__", "Lists"),
+                                                                    snakehead::Kind::Class, 0,
+                                                                    snakehead::object_offset_of<Lists<U>>,
+                                                                    2,
+                                                                    snakehead::ancestors<Box<snakehead::list<U>>,
+                                                                    Stack<snakehead::list<U>>>};
 
 // L113: class Words(Lists[str]):
-struct Words : Lists<str> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Words : Lists<snakehead::str> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L114: def join(self) -> str:
-    SNK_SMALL str join();
+    SNK_SMALL snakehead::str join();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L118: class Item:
-struct Item : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int w{};
+struct Item : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int w{};
 
     // L119: def __init__(self, w: int) -> None:
-    SNK_SMALL void init_(Int w);
+    SNK_SMALL void init_(snakehead::Int w);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L123: class ItemBox(Box[Item]):
 struct ItemBox : Box<Item*> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L124: def weight(self) -> int:
-    Int weight();
+    snakehead::Int weight();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L128: class Fault[T](Exception):
 template <class T>
-struct Fault : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Fault : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     T value{};
 
     // L129: def __init__(self, value: T) -> None:
     void init_(T value);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L129: def __init__(self, value: T) -> None:
 template <class T> void Fault<T>::init_(T value)
 {
-    SNK_DEF("__init__", 129, void);  SNK_ROOTS(this, value);
-
-    py::set_exception_args(this, py::box(str("fault")));  SNK_GC();
-    this->value = py::stored<T>(this, value);
+    static constexpr snakehead::Function fn_{"__init__", "generic_base.py", 129};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(value));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, value);
+    snakehead::set_exception_args(this, snakehead::box(snakehead::str("fault")));
+    snakehead::shadow::safe_point();
+    this->value = snakehead::stored<T>(this, value);
 }
 
-template <class T> void Fault<T>::trace_fields(py::Tracer& t) const
+template <class T> void Fault<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->value);
+    snakehead::trace(t, this->value);
 }
 
-template <class T> const py::GcType Fault<T>::gc_type{sizeof(Fault<T>), &py::trace_object<Fault<T>>,
-        nullptr, false, 0, &Fault<T>::descriptor};
-template <class T> const py::Descriptor Fault<T>::descriptor{"Fault", &Exception::descriptor,
-        &Fault<T>::gc_type, "__main__", py::type_id("__main__", "Fault"), py::Kind::Class, 0,
-        py::object_offset_of<Fault<T>>, 2, py::ancestors<BaseException, Exception>};
+template <class T> const snakehead::GcType Fault<T>::gc_type{sizeof(Fault<T>),
+                                                             &snakehead::trace_object<Fault<T>>,
+                                                             nullptr, false, 0,
+                                                             &Fault<T>::descriptor};
+template <class T> const snakehead::Descriptor Fault<T>::descriptor{"Fault",
+                                                                    &snakehead::Exception::descriptor,
+                                                                    &Fault<T>::gc_type, "__main__",
+                                                                    snakehead::type_id("__main__", "Fault"),
+                                                                    snakehead::Kind::Class, 0,
+                                                                    snakehead::object_offset_of<Fault<T>>,
+                                                                    2,
+                                                                    snakehead::ancestors<snakehead::BaseException,
+                                                                    snakehead::Exception>};
 
 // L134: class IntFault(Fault[int]):
-struct IntFault : Fault<Int> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct IntFault : Fault<snakehead::Int> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline list<str> snk_h_class_BoxZd_tags = list<str>::of_object(nullptr);
-inline list<str> snk_h_class_IntBoxZd_tags = list<str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_BoxZd_tags = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_IntBoxZd_tags = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L10: def __init__(self, item: T) -> None:
 template <class T> void Box<T>::init_(T item)
 {
-    SNK_DEF("__init__", 10, void);
-
-    this->item = py::stored<T>(this, item);
-    this->log = py::stored<list<T>>(this, list<T>{item});
+    static constexpr snakehead::Function fn_{"__init__", "generic_base.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    this->item = snakehead::stored<T>(this, item);
+    log = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
 }
 
 // L14: def get(self) -> T:
 template <class T> T Box<T>::get()
 {
-    return this->item;
+    return item;
 }
 
 // L17: def put(self, item: T) -> None:
 template <class T> void Box<T>::put(T item)
 {
-    this->item = py::stored<T>(this, item);
-    this->log.append(item);
+    this->item = snakehead::stored<T>(this, item);
+    log.append(item);
 }
 
 // L21: def swap(self, other: "Box[T]") -> None:
 template <class T> void Box<T>::swap(Box<T>* other)
 {
-    SNK_DEF("swap", 21, void);
-
-    T mine = this->item;  SNK_ROOTS(this, other, mine, (T) get_1);
+    static constexpr snakehead::Function fn_{"swap", "generic_base.py", 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    T mine = item;
     // L23: self.put(other.get())
-    T get_1 = other->get();  SNK_KEEP(get_1); SNK_CHECK_GC(23);
-    put(get_1);  SNK_DROP(get_1); SNK_CHECK(23);
-    other->put(mine);  SNK_CHECK(24);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), T, T);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, other);
+    snakehead::shadow::root<2>(snk_roots_, mine);
+    T get_1 = other->get();
+    snakehead::shadow::root<3>(snk_roots_, get_1);
+    SNK_CHECK(23);
+    snakehead::shadow::safe_point();
+    put(get_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(23);
+    other->put(mine);
+    SNK_CHECK(24);
 }
 
 // L26: def with_item(self, item: T) -> Self:
 template <class T> Box<T>* Box<T>::with_item(T item)
 {
-    SNK_DEF("with_item", 26, Box<T>*);  SNK_ROOTS(this);
-
-    put(item);  SNK_CHECK_GC(27);
+    static constexpr snakehead::Function fn_{"with_item", "generic_base.py", 26};
+    SNK_FRAME(Box<T>*);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    put(item);
+    SNK_CHECK(27);
+    snakehead::shadow::safe_point();
     return this;
 }
 
 // L31: def size(self) -> int:
-template <class T> Int Box<T>::size()
+template <class T> snakehead::Int Box<T>::size()
 {
-    return py::len(this->log);
+    return snakehead::len(log);
 }
 
 // L35: def kind() -> str:
-template <class T> str Box<T>::kind()
+template <class T> snakehead::str Box<T>::kind()
 {
     return "box";
 }
 
 // L38: def show(self) -> str:
-template <class T> str Box<T>::show()
+template <class T> snakehead::str Box<T>::show()
 {
-    SNK_DEF("show", 38, str);  SNK_ROOTS(this, (str) tmp_1, (str) kind_1, (str) value_1);
-
+    static constexpr snakehead::Function fn_{"show", "generic_base.py", 38};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L39: return f"{type(self).__name__}:{self.kind()}:{self.size}"
-    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    str kind_1 = kind();  SNK_KEEP(kind_1);
-    str value_1 = py::format(tmp_1, ":", kind_1, ":", size());
-            SNK_KEEP(value_1); SNK_DROP(kind_1, tmp_1); SNK_CHECK_GC(39);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
+    snakehead::str kind_1 = kind();
+    snakehead::shadow::root<2>(snk_roots_, kind_1);
+    snakehead::str value_1 = snakehead::format(tmp_1, ":", kind_1, ":", size());
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, kind_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(39);
+    snakehead::shadow::safe_point();
     return value_1;
 }
 
 // L42: def info(cls) -> str:
-template <class T> str Box<T>::info()
+template <class T> snakehead::str Box<T>::info()
 {
-    SNK_DEF("info", 42, str);
-    SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) value_1);
-
+    static constexpr snakehead::Function fn_{"info", "generic_base.py", 42};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L43: return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
-    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    Int get0_cap_1 = snk_h_get0_cap();
-    Int tmp_2 = py::int_text(get0_cap_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
-    list<str> get0_tags_1 = snk_h_get0_tags();
-    str tmp_3 = py::format(get0_tags_1);  SNK_KEEP(tmp_3); SNK_GC();
-    str kind_1 = kind();
-    str value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", kind_1);
-            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(43);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int, snakehead::str,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(this));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_h_get0_cap_1 = snk_h_get0_cap();
+    snakehead::Int tmp_2 = snakehead::int_text(snk_h_get0_cap_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    SNK_CHECK(43);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::str> snk_h_get0_tags_1 = snk_h_get0_tags();
+    snakehead::str tmp_3 = snakehead::format(snk_h_get0_tags_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_3);
+    snakehead::shadow::safe_point();
+    snakehead::str kind_1 = kind();
+    snakehead::str value_1 = snakehead::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", kind_1);
+    snakehead::shadow::root<4>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(43);
+    snakehead::shadow::safe_point();
     return value_1;
 }
 
 // L45: def is_int(self) -> bool:
 template <class T> bool Box<T>::is_int()
 {
-    SNK_DEF("is_int", 45, bool);
-
-    return py::type_of(this) == &IntBox::descriptor;
+    static constexpr snakehead::Function fn_{"is_int", "generic_base.py", 45};
+    SNK_FRAME(bool);
+    SNK_ENTER();
+    return snakehead::type_of(this) == &IntBox::descriptor;
 }
 
 // L48: def same(self) -> "Box[T]":
@@ -442,27 +539,34 @@ template <class T> Box<T>* Box<T>::same()
 }
 
 // L6: class Box[T]:
-template <class T> Int Box<T>::snk_h_get0_cap()
+template <class T> snakehead::Int Box<T>::snk_h_get0_cap()
 {
     return snk_h_class_BoxZd_cap;
 }
 
 // L6: class Box[T]:
-template <class T> list<str> Box<T>::snk_h_get0_tags()
+template <class T> snakehead::list<snakehead::str> Box<T>::snk_h_get0_tags()
 {
-    return generic_base::snk_h_class_BoxZd_tags;
+    return ::snk::generic_base::snk_h_class_BoxZd_tags;
 }
 
 // L138: def total(boxes: list[Box[int]]) -> int:
-Int total(list<Box<Int>*> boxes);
+snakehead::Int total(snakehead::list<Box<snakehead::Int>*> boxes);
 
 // L145: def first[T](b: Box[T]) -> T:
 template <class T> T first(Box<T>* b)
 {
-    SNK_DEF("first", 145, T);  SNK_ROOTS(b, (T) get_1);
-
+    static constexpr snakehead::Function fn_{"first", "generic_base.py", 145};
+    SNK_FRAME(T);
+    SNK_ENTER();
     // L146: return b.get()
-    T get_1 = b->get();  SNK_KEEP(get_1); SNK_DROP(b); SNK_CHECK_GC(146);
+    SNK_ROOTS(depth_.context(), decltype(b), T);
+    snakehead::shadow::root<0>(snk_roots_, b);
+    T get_1 = b->get();
+    snakehead::shadow::root<1>(snk_roots_, get_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(146);
+    snakehead::shadow::safe_point();
     return get_1;
 }
 
@@ -470,17 +574,16 @@ template <class T> T first(Box<T>* b)
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, snk_h_class_BoxZd_tags);
-    py::trace(tracer, snk_h_class_IntBoxZd_tags);
+    snakehead::trace(snk_h_tracer, snk_h_class_BoxZd_tags);
+    snakehead::trace(snk_h_tracer, snk_h_class_IntBoxZd_tags);
 }
 
 // generic_base.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (generic_base.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (generic_base.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L149: def main() -> None:

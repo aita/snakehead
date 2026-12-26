@@ -23,4 +23,4 @@ def shown(vs: list[Version]) -> str: may raise ValueError, KeyboardInterrupt, Re
 def main() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
-cpp-interface 1e497e8495af3c8eae2417299670b601
+cpp-interface 39afa990f50181de1a23f06908a62902

@@ -248,33 +248,13 @@ let rec assigned_fields ~surely (body : A.stmt list) =
    its own statements is `self.x: Any = v`; one that a statement's every path sets (an if's two
    branches), or that is set again later, is declared None before it; one set on some paths only is
    an attribute the object may not have, as in CPython (setattr(self, "x", v)), but an exception's
-   ([may_lack] false), which is None there. One with the name of a method of the class ([methods]) is such an attribute too: a
-   class has no field and method of one name. *)
-let fields ~may_lack ~methods annotated (body : A.stmt list) =
-  let seen = ref (methods @ annotated) in
+   ([may_lack] false), which is None there. *)
+let fields ~may_lack annotated (body : A.stmt list) =
+  let seen = ref annotated in
   let self_attr loc x = A.mk (A.Attribute (A.mk (A.Name "self") loc, x)) loc in
   let declare loc x = seen := x :: !seen; { A.s = A.AnnAssign (self_attr loc x, any_ann loc, Some (none loc), false); sloc = loc } in
   let rec set_attrs lacked (s : A.stmt) =
-    let block = List.concat_map (set_attrs lacked) in
-    let lacks (t : A.expr) = match t.desc with A.Attribute ({ desc = A.Name "self"; _ }, x) -> List.mem x lacked | _ -> false in
-    let one (s : A.stmt) = [ s ] in
-    match s.s with
-    (* self.x, y = v: a name for the value of self.x, which is set after it *)
-    | A.Assign (ts, v) when (match ts with [ t ] -> not (lacks t) | _ -> true) && List.exists (fun x -> List.mem x lacked) (List.concat_map self_targets ts) ->
-      let held = ref [] in
-      let rec target (t : A.expr) = match t.desc with
-        | _ when lacks t ->
-          let n = Names.hidden (Printf.sprintf "attribute%d" (List.length !held)) in
-          held := (t, n) :: !held;
-          { t with desc = A.Name n }
-        | A.Tuple xs -> { t with desc = A.Tuple (List.map target xs) }
-        | A.List xs -> { t with desc = A.List (List.map target xs) }
-        | A.Starred x -> { t with desc = A.Starred (target x) }
-        | _ -> t in
-      let ts = List.map target ts in
-      { s with s = A.Assign (ts, v) }
-      :: List.concat_map (fun ((t : A.expr), n) -> set_attrs lacked { s with s = A.Assign ([ t ], A.mk (A.Name n) t.loc) }) (List.rev !held)
-    | _ -> one @@
+    let block = List.map (set_attrs lacked) in
     match s.s with
     | A.Assign ([ { desc = A.Attribute ({ desc = A.Name "self"; _ } as o, x); loc } ], v) when List.mem x lacked ->
       { s with s = A.Expr (A.mk (A.Call (A.mk (A.Name "setattr") loc, [ o; A.mk (A.Constant (A.Str x)) loc; v ], [])) loc) }
@@ -298,13 +278,9 @@ let fields ~may_lack ~methods annotated (body : A.stmt list) =
       let some = List.filter (fun x -> not (List.mem x sure)) (unseen (assigned_fields ~surely:false [ s ])) in
       let again, lacked = List.partition (fun x -> not may_lack || List.mem x later) some in
       let decls = List.map (declare s.sloc) (sure @ again) in
-      let s = if lacked = [] then [ s ] else set_attrs lacked s in
-      decls @ s @ go rest in
-  (if not may_lack then
-     match List.find_opt (fun x -> List.mem x methods) (assigned_fields ~surely:false body) with
-     | Some x -> Syntax.Diag.error (List.hd body).A.sloc "self.%s of an exception whose class has a method %s is not supported yet" x x
-     | None -> ());
-  go (if methods = [] then body else List.concat_map (set_attrs methods) body)
+      let s = if lacked = [] then s else set_attrs lacked s in
+      decls @ s :: go rest in
+  go body
 
 (* Whether a body returns a value or yields (not looking into nested functions and classes);
    with [~only_yield], whether it yields *)
@@ -336,6 +312,20 @@ and stmt_returns ~only_yield (s : A.stmt) =
   | A.Match (_, cases) -> List.exists (fun (c : A.match_case) -> returns_value c.mbody) cases
   | _ -> false
 
+(* Whether a generator's body has a `return x`, or reads what is sent to it *)
+let rec gives_value (body : A.stmt list) =
+  let rec yields (e : A.expr) = match e.desc with
+    | A.Yield _ | A.YieldFrom _ -> true
+    | A.Lambda _ -> false
+    | _ -> List.exists yields (Ast_walk.children e) in
+  List.exists (fun (s : A.stmt) -> match s.s with
+      | A.Return (Some { desc = A.Constant A.None_; _ }) -> false
+      | A.Return (Some _) -> true
+      | A.Expr { desc = A.Yield _ | A.YieldFrom _; _ } -> false
+      | A.FunctionDef _ | A.ClassDef _ -> false
+      | _ when List.exists yields (Ast_walk.own_exprs s) -> true
+      | _ -> List.exists gives_value (Ast_walk.blocks s)) body
+
 (* The methods that give None alone and that another class's overrides with one that gives a value (Decl.overrides
    finds them): by the module's path and the def's place. Their result is an Any, for what calls one may get the
    other's. [found]: whether this load found more, for which the program is loaded again. Lifetime: one program
@@ -349,23 +339,7 @@ let may_give_more path (at : A.loc) =
 (* The hidden parameter of a `*args` or `**kwargs` *)
 let packed_name n = "_dyn_" ^ n
 
-(* What the module binds at any depth, an enclosing function's names too, and whether it speaks of bytes at all (Typed_loops) *)
-let module_binds : (string, unit) Hashtbl.t Lazy.t ref = ref (lazy (Hashtbl.create 1))
-let speaks_of_bytes = ref false
-let note_module (m : A.module_) =
-  module_binds := lazy (
-    let t = Hashtbl.create 64 in
-    List.iter (Typed_loops.bound_names t) m.body;
-    t);
-  let found = ref false and nodes = ref 0 in
-  let look (e : A.expr) = incr nodes; (match e.desc with
-      | A.Name ("bytes" | "bytearray") | A.Constant (A.Bytes _) -> found := true
-      | _ -> ()); e in
-  if !Typed_loops.enabled then List.iter (fun s -> ignore (Ctxmgr.map_stmt look s)) m.body;
-  Typed_loops.start_module !nodes;
-  speaks_of_bytes := !found
-
-let rec func ~at ~is_method ?(looked_up = true) ?(may_lack = true) ?(methods = []) ~class_fields (f : A.funcdef) : A.funcdef =
+let rec func ~at ~is_method ?(looked_up = true) ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
   let any n = local at n || (is_method && is_dunder f.fname) in
   let ann (x : A.arg) = match x.annotation with
     | Some _ -> x
@@ -398,7 +372,7 @@ let rec func ~at ~is_method ?(looked_up = true) ?(may_lack = true) ?(methods = [
       let loc = { A.no_loc with line = 0 } in
       let t = match (if is_method then dunder_ret f.fname else None) with
         | Some t -> t
-        | None -> if more then "Any" else if returns_value ~only_yield:true f.body then "Generator" (* (any may be sent to, and delegated to) *) else if returns_value f.body then "Any" else "None" in
+        | None -> if more then "Any" else if returns_value ~only_yield:true f.body then (if gives_value f.body then "Generator" else "Iterator") else if returns_value f.body then "Any" else "None" in
       (* a path past the end of a function that returns values elsewhere returns None *)
       (match List.rev f.body with
        | [] | { A.s = A.Return _ | A.Raise _; _ } :: _ -> ()
@@ -411,10 +385,9 @@ let rec func ~at ~is_method ?(looked_up = true) ?(may_lack = true) ?(methods = [
   let params = List.map (fun (x : A.arg) -> x.name) (fargs.posonlyargs @ fargs.args @ fargs.kwonlyargs)
                @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
   let params = List.map (fun (x : A.arg) -> x.name) packed @ params in
-  let f = { f with body = Typed_loops.body ~path:!path ~any:(local at) ~module_binds:!module_binds ~bytes:!speaks_of_bytes ~params f.body } in
   let declared = List.filter (local at) (to_declare ~params f.body) in
   let body = loops (List.map (fun (x : A.arg) -> x.name) packed @ declared) (nested f.body) in
-  let body = if is_method && f.fname = "__init__" then fields ~may_lack ~methods (class_fields @ typed_fields body) body else body in
+  let body = if is_method && f.fname = "__init__" then fields ~may_lack (class_fields @ typed_fields body) body else body in
   let decls = List.map (fun n ->
       let loc = match f.body with s :: _ -> s.sloc | [] -> A.no_loc in
       local_declaration loc n) declared in
@@ -451,18 +424,13 @@ and cls (c : A.classdef) : A.classdef =
       | A.Name n | A.Attribute (_, n) ->
         List.exists (fun suffix -> String.ends_with ~suffix n) [ "Error"; "Exception"; "Warning"; "Exit"; "Interrupt"; "Iteration" ]
       | _ -> false) c.bases) in
-  let methods = List.filter_map (fun (s : A.stmt) -> match s.s with
-      | A.FunctionDef { fname; decorators; _ }
-        when not (List.exists (fun (d : A.expr) -> match d.desc with A.Name ("property" | "cached_property") | A.Attribute _ -> true | _ -> false) decorators) ->
-        Some fname
-      | _ -> None) c.cbody in
   let cbody = List.map (fun (s : A.stmt) ->
       match s.s with
       | A.FunctionDef f ->
         let static = List.exists (fun (d : A.expr) -> match d.desc with A.Name "staticmethod" -> true | _ -> false) f.decorators in
         let looked_up = is_dunder f.fname || not (List.exists (fun (d : A.expr) -> match d.desc with
             | A.Name ("property" | "staticmethod" | "classmethod") -> true | _ -> false) f.decorators) in
-        { s with s = A.FunctionDef (func ~at:s.sloc ~methods ~is_method:(not static) ~looked_up ~may_lack ~class_fields:annotated f) }
+        { s with s = A.FunctionDef (func ~at:s.sloc ~is_method:(not static) ~looked_up ~may_lack ~class_fields:annotated f) }
       | A.ClassDef k -> { s with s = A.ClassDef (cls k) }
       | _ -> s) c.cbody in
   { c with cbody }
@@ -783,79 +751,6 @@ let enums (body : A.stmt list) =
         | _ -> [ s ]) body
   end
 
-(* `max = max` at a module's top, where nothing else binds the name: the built-in, as without the statement *)
-let own_built_ins (body : A.stmt list) =
-  let named = [ "abs"; "all"; "any"; "ascii"; "bin"; "bool"; "bytearray"; "bytes"; "callable"; "chr"; "dict"; "dir"; "divmod"; "enumerate"; "filter";
-                "float"; "format"; "frozenset"; "getattr"; "hasattr"; "hash"; "hex"; "id"; "input"; "int"; "isinstance"; "issubclass"; "iter"; "len";
-                "list"; "map"; "max"; "min"; "next"; "object"; "oct"; "open"; "ord"; "pow"; "print"; "range"; "repr"; "reversed"; "round"; "set";
-                "setattr"; "slice"; "sorted"; "str"; "sum"; "tuple"; "type"; "vars"; "zip" ] in
-  let own (s : A.stmt) = match s.s with
-    | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Name m; _ }) when n = m && List.mem n named -> Some n
-    | _ -> None in
-  if List.for_all (fun s -> own s = None) body then body
-  else
-    let assigned = Ast_walk.assigned_names (List.filter (fun s -> own s = None) body) in
-    let bound n = Hashtbl.mem assigned n || List.exists (fun s -> own s = None && Ast_walk.def_name s = Some n) body in
-    List.map (fun s -> match own s with Some n when not (bound n) -> { s with A.s = A.Pass } | _ -> s) body
-
-(* A special method given as a class attribute (__eq__ = same, __len__ = lambda self: self.n): the value is held under a second
-   name, and the method is a def that calls it as the object's own (so that a function gets the object, and a built-in does not):
-
-       __eq__ = same    -->    _snk_special___eq__ = same
-                               def __eq__(self, a): return self._snk_special___eq__(a)
-
-   [None]: a name that is no special method, a plain attribute. *)
-let special_attr n = "_snk_special_" ^ n
-let special_def loc n =
-  if n = "__init__" then Syntax.Diag.error loc "%s given as a class attribute is not supported yet: write a def" n;
-  let binary = [ "add"; "sub"; "mul"; "matmul"; "truediv"; "floordiv"; "mod"; "pow"; "lshift"; "rshift"; "and"; "or"; "xor" ] in
-  let given = match if is_dunder n then String.sub n 2 (String.length n - 4) else "" with
-    | "str" | "repr" | "len" | "hash" | "bool" | "iter" | "next" | "enter" | "neg" | "pos" | "invert" | "abs" | "int" | "float" | "index" | "reversed"
-    | "trunc" | "floor" | "ceil" | "bytes" | "fspath" -> Some 0
-    | "eq" | "ne" | "lt" | "le" | "gt" | "ge" | "contains" | "getitem" | "delitem" | "format" | "divmod" | "rdivmod" -> Some 1
-    | "setitem" -> Some 2
-    | "exit" -> Some 3
-    | "call" -> Some (-1)
-    | "new" | "post_init" | "getattr" | "getattribute" | "setattr" | "delattr" | "del" | "init_subclass" | "set_name" | "class_getitem" | "get"
-    | "set" | "delete" | "round" | "missing" | "copy" | "deepcopy" ->
-      Syntax.Diag.error loc "%s given as a class attribute is not supported yet: write a def" n
-    | "" -> None
-    | m ->
-      let after p = String.starts_with ~prefix:p m && List.mem (String.sub m 1 (String.length m - 1)) binary in
-      if List.mem m binary || after "r" || after "i" then Some 1 else None in
-  Option.map (fun k ->
-      let mk d = A.mk d loc in
-      let arg name = { A.name; annotation = None; aloc = loc } in
-      let names = List.init (max k 0) (Printf.sprintf "a%d") in
-      let any = k < 0 in
-      let fargs = { A.posonlyargs = []; args = List.map arg ("self" :: names); vararg = (if any then Some (arg "a") else None); kwonlyargs = [];
-                    kw_defaults = []; kwarg = (if any then Some (arg "k") else None); defaults = [] } in
-      let value = mk (A.Attribute (mk (A.Name "self"), special_attr n)) in
-      let call = if any then A.Call (value, [ mk (A.Starred (mk (A.Name "a"))) ], [ { A.arg = None; value = mk (A.Name "k"); kloc = loc } ])
-        else A.Call (value, List.map (fun x -> mk (A.Name x)) names, []) in
-      { A.s = A.FunctionDef { A.fname = n; fargs; body = [ { A.s = (if n = "__setitem__" || n = "__delitem__" then A.Expr (mk call) else A.Return (Some (mk call))); sloc = loc } ]; decorators = []; returns = None;
-                              type_params = []; is_async = false }; sloc = loc }) given
-
-(* A class's __slots__, which is an attribute, as a statement of its own too (Decl.declare_slots): without the names that
-   say nothing of a store, and none at all where one is a __dict__. A slot that no method of the class sets is a field that is
-   not set yet. *)
-let slots_of (c : A.classdef) =
-  let any loc = A.mk (A.Name "Any") loc in
-  let set = List.concat_map (fun (b : A.stmt) -> match b.s with A.FunctionDef f -> assigned_fields ~surely:false f.body | _ -> []) c.cbody in
-  List.concat_map (fun (b : A.stmt) -> match b.s with
-      | A.Assign ([ ({ desc = A.Name "__slots__"; _ } as t) ], v) | A.AnnAssign (({ desc = A.Name "__slots__"; _ } as t), _, Some v, _) ->
-        let names = match v.desc with A.Tuple xs | A.List xs | A.Set xs -> xs | _ -> [ v ] in
-        let is n (x : A.expr) = x.desc = A.Constant (A.Str n) in
-        if List.exists (is "__dict__") names then []
-        else
-          let names = List.filter (fun x -> not (is "__weakref__" x)) names in
-          { b with s = A.Assign ([ t ], A.mk (A.Tuple names) v.loc) }
-          :: List.filter_map (fun (x : A.expr) -> match x.desc with
-              | A.Constant (A.Str n) when not (List.mem n set) && not (String.starts_with ~prefix:"__" n) ->
-                Some { b with s = A.AnnAssign (A.mk (A.Name n) x.loc, any x.loc, None, true) }
-              | _ -> None) names
-      | _ -> []) c.cbody
-
 let class_attrs (body : A.stmt list) =
   let bound_before n (s : A.stmt) =
     let rec to_s = function x :: rest when x != s -> x :: to_s rest | _ -> [] in
@@ -886,16 +781,8 @@ let class_attrs (body : A.stmt list) =
               Syntax.Diag.error b.sloc "%s = None in a class (the operation taken away) is not supported yet" n
             | A.Assign ([ { desc = A.Name n; _ } ], v) -> Left (n, v, b.sloc)
             | _ -> Right b) c.cbody in
-        let rest = slots_of c @ rest in
-        List.iter (fun (n, _, (at : A.loc)) ->
-            List.iter (fun (b : A.stmt) -> match b.s with
-                | A.FunctionDef f when f.fname = n && compare (b.sloc.line, b.sloc.col) (at.line, at.col) < 0 ->
-                  Syntax.Diag.error at "%s, a method of the class, given another value in its body is not supported yet" n
-                | _ -> ()) rest) attrs;
         if attrs = [] then [ s ]
         else
-          let made = List.filter_map (fun (n, _, loc) -> special_def loc n) attrs in
-          let rest = rest @ made in
           let cbody = if rest = [] then [ { A.s = A.Pass; sloc = s.sloc } ] else rest in
           (* a value may read the attributes before it (b = a) *)
           let seen = ref [] in
@@ -912,69 +799,9 @@ let class_attrs (body : A.stmt list) =
                   | _ -> e) v in
               seen := n :: !seen;
               (n, v, sloc)) attrs in
-          let set n v sloc = { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname n)) sloc ], v); sloc } in
           { s with s = A.ClassDef { c with cbody } }
-          :: List.concat_map (fun (n, v, sloc) ->
-              set n v sloc
-              :: (if special_def sloc n = None then [] else [ set (special_attr n) (A.mk (A.Name (class_attr_global c.cname n)) sloc) sloc ])) attrs
+          :: List.map (fun (n, v, sloc) -> { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname n)) sloc ], v); sloc }) attrs
       | _ -> [ s ]) body
-
-(* The names of attributes that dynamic code of the program stores: o.m = v of any o, m = v in a class, setattr(o, "m", v). A
-   method of such a name is not known by its object's class alone: a call or a read of it goes by CPython's whole look-up
-   (Check.stored_over), and one of any other name goes to the method itself. [any_stored]: a name made as the program runs is
-   stored, which may be any. Lifetime: a build. *)
-let stored : (string, unit) Hashtbl.t = Hashtbl.create 64
-let any_stored = ref false
-let is_stored n = !any_stored || !late_names || Hashtbl.mem stored n
-(* ... in a class body: what may hide a property, which goes before an object's own attribute *)
-let class_stored : (string, unit) Hashtbl.t = Hashtbl.create 64
-let is_class_stored n = !late_names || Hashtbl.mem class_stored n
-
-(* argparse sets its results by computed names, on the object the caller gives it if one is given *)
-let own_namespace = ref false
-let computed_std = ref false
-let forget_stored () = Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; own_namespace := false; computed_std := false
-
-let note_stores ~std (body : A.stmt list) =
-  let store n = Hashtbl.replace stored n () in
-  let computed () =
-    if std then computed_std := true else any_stored := true;
-    if !computed_std && !own_namespace then any_stored := true in
-  let rec target (t : A.expr) = match t.desc with
-    | A.Attribute (_, n) -> store n
-    | A.Tuple ts | A.List ts -> List.iter target ts
-    | A.Starred t -> target t
-    | _ -> () in
-  let rec expr (e : A.expr) = match e.desc with
-    | A.Call ({ desc = A.Name "setattr"; _ }, _ :: name :: rest, kws) | A.Call ({ desc = A.Attribute (_, "__setattr__"); _ }, ([ _; name; _ ] as rest), kws)
-    | A.Call ({ desc = A.Attribute (_, "__setattr__"); _ }, name :: ([ _ ] as rest), kws) ->
-      (match name.desc with A.Constant (A.Str n) -> store n | _ -> computed ());
-      List.iter expr (name :: rest); List.iter (fun (k : A.keyword) -> expr k.value) kws
-    | A.Name "setattr" | A.Attribute (_, "__setattr__") -> computed ()   (* (a value, called elsewhere) *)
-    | A.Call ({ desc = A.Attribute (_, ("parse_args" | "parse_known_args" | "parse_intermixed_args" | "parse_known_intermixed_args")); _ }, args, kws)
-      when not std && List.length args + List.length kws > 1 ->
-      own_namespace := true;
-      if !computed_std then any_stored := true;
-      List.iter expr (Ast_walk.children e)
-    | A.ListComp (_, cs) | A.SetComp (_, cs) | A.GeneratorExp (_, cs) | A.DictComp (_, _, cs) ->
-      List.iter (fun (c : A.comprehension) -> target c.target) cs;
-      List.iter expr (Ast_walk.children e)
-    | _ -> List.iter expr (Ast_walk.children e) in
-  let rec stmt ~in_class (s : A.stmt) =
-    let bind (t : A.expr) = target t; if in_class then List.iter (fun n -> store n; Hashtbl.replace class_stored n ()) (Ast_walk.target_names t) in
-    (match s.s with
-     | A.Assign (ts, _) -> List.iter bind ts
-     | A.AugAssign (t, _, _) | A.AnnAssign (t, _, Some _, _) | A.For (t, _, _, _) -> bind t
-     | A.With (items, _) -> List.iter (fun (i : A.withitem) -> Option.iter bind i.optional_vars) items
-     | A.Delete ts -> List.iter bind ts
-     | A.ClassDef c -> List.iter (stmt ~in_class:true) c.cbody
-     | _ -> ());
-    List.iter expr (Ast_walk.own_exprs s);
-    match s.s with
-    | A.ClassDef _ -> ()
-    | A.FunctionDef f -> List.iter (stmt ~in_class:false) f.body
-    | _ -> List.iter (List.iter (stmt ~in_class)) (Ast_walk.blocks s) in
-  List.iter (stmt ~in_class:false) body
 
 (* A parameter's default that is no constant (def f(x=[]), def f(x=n * 2)) is one value, made when the
    def runs, which every call without that argument gets:
@@ -991,7 +818,7 @@ let default_var path f x = Syntax.Made.name Syntax.Made.dyn_default (List.rev_ap
    is the argument *)
 let omitted = Names.hidden "omitted"
 
-let constant_default (d : A.expr) = Def_defaults.literal d || (match d.desc with A.Name n -> n = omitted || Def_defaults.is_hidden n | _ -> false)
+let constant_default = Def_defaults.literal
 
 (* Whether [defaults] has written a dataclasses.field(), which the module may not import *)
 let needs_field = ref false
@@ -1205,17 +1032,11 @@ let built_ins_module = Hir.built_ins_module
 
 let bind_name = "_dyn_bind"   (* its bind_, as a module that uses it imports it *)
 let bind_keyword = "<bind>"
-let delegate_name = "_dyn_delegate"   (* its delegate_, for a `yield from` (Check.delegate_any) *)
-let vars_name = "_dyn_vars_of"   (* vars(x) and x.__dict__: stdlib/_dyn_vars.py's object_dict *)
-let from_name = "<yield from>"
-let iterator_name = "<delegated>"
-let delegates_name = "<delegates>"
-let as_generator_name = "<as_generator>"
 
-(* The names a module binds anywhere, a parameter's among them: how many times each *)
-let bound_names (body : A.stmt list) =
+let built_in_values ~known (body : A.stmt list) =
   let bound = Hashtbl.create 16 in
-  let bind n = Hashtbl.replace bound n (1 + Option.value (Hashtbl.find_opt bound n) ~default:0) in
+  let bind n = Hashtbl.replace bound n () in
+  List.iter bind known;
   let args (a : A.arguments) =
     List.iter (fun (x : A.arg) -> bind x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
   let rec expr (e : A.expr) =
@@ -1240,66 +1061,7 @@ let bound_names (body : A.stmt list) =
      | _ -> ());
     List.iter (List.iter stmt) (Ast_walk.blocks s) in
   List.iter stmt body;
-  bound
-
-(* A module's `T = int | str` (or Union[int, str], Optional[A]), bound once, is the alias it is meant as: isinstance(x, T) asks
-   for its members, and where no other expression reads T the assignment is `T: TypeAlias = int | str`, a hint's too.
-   (Dynamic code has no value of a union: read elsewhere, it is a TypeError as it runs.) *)
-let union_aliases (body : A.stmt list) =
-  let bound = lazy (bound_names body) in
-  let once n = Hashtbl.find_opt (Lazy.force bound) n = Some 1 in
-  let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c when once c.cname -> Some c.cname | _ -> None) body in
-  let aliases = Hashtbl.create 4 in
-  let typing (e : A.expr) n = match e.desc with A.Name m | A.Attribute ({ desc = A.Name "typing"; _ }, m) -> m = n | _ -> false in
-  (* the union [e] is, its typing forms and aliases written out; None where a member may be no type *)
-  let rec union (e : A.expr) = match e.desc with
-    | A.BinOp (a, A.BitOr, b) -> (
-      match member a, member b with
-      | Some a, Some b -> Some { e with desc = A.BinOp (a, A.BitOr, b) }
-      | _ -> None)
-    | A.Subscript (u, { desc = A.Tuple (x :: xs); _ }) when typing u "Union" ->
-      List.fold_left (fun acc x -> match acc, member x with
-          | Some a, Some b -> Some { e with A.desc = A.BinOp (a, A.BitOr, b) }
-          | _ -> None) (member x) xs
-    | A.Subscript (o, x) when typing o "Optional" ->
-      Option.map (fun a -> { e with A.desc = A.BinOp (a, A.BitOr, { x with desc = A.Constant A.None_ }) }) (member x)
-    | _ -> None
-  and member (e : A.expr) = match e.desc with
-    | A.Constant A.None_ -> Some e
-    | A.Name n when Hashtbl.mem aliases n -> Hashtbl.find_opt aliases n
-    | A.Name n when List.mem n classes || (List.mem n [ "int"; "str"; "float"; "bool"; "bytes"; "bytearray"; "list"; "dict"; "tuple"; "set"; "frozenset"; "range" ]
-                                           && not (Hashtbl.mem (Lazy.force bound) n)) -> Some e
-    | _ -> union e in
-  List.iter (fun (s : A.stmt) -> match s.s with
-      | A.Assign ([ { desc = A.Name n; _ } ], ({ desc = A.BinOp (_, A.BitOr, _) | A.Subscript _; _ } as v)) ->
-        Option.iter (fun u -> if once n then Hashtbl.replace aliases n u) (union v)
-      | _ -> ()) body;
-  if Hashtbl.length aliases = 0 then body
-  else begin
-    let rec types (t : A.expr) = match t.desc with
-      | A.Name n when Hashtbl.mem aliases n -> { (Hashtbl.find aliases n) with loc = t.loc }
-      | A.Tuple xs -> { t with desc = A.Tuple (List.map types xs) }
-      | A.BinOp (a, A.BitOr, b) -> { t with desc = A.BinOp (types a, A.BitOr, types b) }
-      | _ -> t in
-    let one (e : A.expr) = match e.desc with
-      | A.Call (({ desc = A.Name ("isinstance" | "issubclass"); _ } as f), [ x; t ], []) -> { e with desc = A.Call (f, [ x; types t ], []) }
-      | _ -> e in
-    let body = List.map (Ctxmgr.map_stmt one) body in
-    (* (the expressions, not the hints: map_stmt leaves those) *)
-    let read = Hashtbl.create 4 in
-    let is_alias (s : A.stmt) = match s.s with A.Assign ([ { desc = A.Name n; _ } ], _) -> Hashtbl.mem aliases n | _ -> false in
-    let see (e : A.expr) = (match e.desc with A.Name n when Hashtbl.mem aliases n -> Hashtbl.replace read n () | _ -> ()); e in
-    List.iter (fun s -> if not (is_alias s) then ignore (Ctxmgr.map_stmt see s)) body;
-    List.map (fun (s : A.stmt) -> match s.s with
-        | A.Assign ([ ({ desc = A.Name n; _ } as t) ], _) when is_alias s && not (Hashtbl.mem read n) ->
-          { s with s = A.AnnAssign (t, A.mk (A.Name "TypeAlias") A.no_loc, Some (Hashtbl.find aliases n), true) }
-        | _ -> s) body
-  end
-
-let built_in_values ~std ~known (body : A.stmt list) =
-  let bound = bound_names body in
-  List.iter (fun n -> Hashtbl.replace bound n 1) known;
-  let used = ref 0 and binds = ref false and delegates = ref false and vars = ref false in
+  let used = ref 0 and binds = ref false in
   let one (e : A.expr) = match e.desc with
     | A.Name n when List.mem n built_ins && not (Hashtbl.mem bound n) -> { e with desc = A.Attribute (A.mk (A.Name built_ins_module) e.loc, n ^ "_") } |> fun e -> incr used; e
     (* (an expression's parts come first: a callee goes back to what it was) *)
@@ -1312,36 +1074,22 @@ let built_in_values ~std ~known (body : A.stmt list) =
       when List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) a || List.exists (fun (k : A.keyword) -> k.arg = None) k ->
       binds := true;
       { e with desc = A.Call (f, a, k @ [ { A.arg = Some bind_keyword; value = A.mk (A.Name bind_name) e.loc; kloc = e.loc } ]) }
-    | A.Attribute (x, "__dict__") when not std ->
-      vars := true;
-      { e with desc = A.Call (A.mk (A.Name vars_name) e.loc, [ x ], []) }
-    | A.Call (({ desc = A.Name "vars"; _ } as f), [ ({ desc; _ } as x) ], []) when not std && not (Hashtbl.mem bound "vars") && (match desc with A.Starred _ -> false | _ -> true) ->
-      vars := true;
-      { e with desc = A.Call ({ f with desc = A.Name vars_name }, [ x ], []) }
-    (* `yield from g`: with the module's delegate_ beside g, a name the loader reads as any other *)
-    | A.YieldFrom g ->
-      delegates := true;
-      { e with desc = A.YieldFrom (A.mk (A.Call (A.mk (A.Name from_name) g.loc, [ g; A.mk (A.Name delegate_name) g.loc ], [])) g.loc) }
     | _ -> e in
   let body = List.map (Ctxmgr.map_stmt one) body in
   let import d = { A.s = d; sloc = { A.no_loc with line = 0 } } in
   let alias aname asname = { A.aname; asname; alias_loc = A.no_loc } in
   (body,
    (if !used > 0 then [ import (A.Import [ alias built_ins_module None ]) ] else [])
-   @ (if !binds then [ import (A.ImportFrom (Some built_ins_module, [ alias "bind_" (Some bind_name) ], 0)) ] else [])
-   @ (if !vars then [ import (A.ImportFrom (Some "_dyn_vars", [ alias "object_dict" (Some vars_name) ], 0)) ] else [])
-   @ (if !delegates then [ import (A.ImportFrom (Some built_ins_module, [ alias "delegate_" (Some delegate_name) ], 0)) ] else []))
+   @ (if !binds then [ import (A.ImportFrom (Some built_ins_module, [ alias "bind_" (Some bind_name) ], 0)) ] else []))
 
 (* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)
 let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =
   path := p;
-  note_stores ~std:(Stdmods.in_dir p) m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases body)))) in
+  let body, built_in = built_in_values ~known (base_inits (enums body)) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;
-  note_module m;
   let m = { A.body = class_attrs m.body } in
   let declared = List.filter global (to_declare ~params:[] m.body) in
   let declared = known @ List.filter (fun n -> not (List.mem n known)) declared in

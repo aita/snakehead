@@ -13,58 +13,93 @@
 
 namespace snk::mixed {
 
-using py::Optional, py::none;
-
-constexpr const char* snk_file_ = "mixed.py";
-
 // (the __init__ @dataclass generates)
-void Item::init_(Int name_len, double weight, Int tag)
+void Item::init_(snakehead::Int name_len, double weight, snakehead::Int tag)
 {
-    this->name_len = py::stored<Int>(this, name_len);
+    this->name_len = snakehead::stored<snakehead::Int>(this, name_len);
     this->weight = weight;
-    this->tag = py::stored<Int>(this, tag);
+    this->tag = snakehead::stored<snakehead::Int>(this, tag);
 }
 
 // (the __repr__ @dataclass generates)
-str Item::repr_() const
+snakehead::str Item::repr_() const
 {
-    return py::format("Item(name_len=", name_len, ", weight=", weight, ", tag=", tag, ")");
+    return snakehead::format("Item(name_len=", name_len, ", weight=", weight, ", tag=", tag, ")");
 }
 
 // (object.__str__: its __repr__)
-str Item::str_()
+snakehead::str Item::str_()
 {
     return repr_();
 }
 
-// L21: def __init__(self, value: int) -> None:
-SNK_SMALL void Node::init_(Int value)
+void Item::trace_fields(snakehead::Tracer& t) const
 {
-    this->value = py::stored<Int>(this, value);
-    this->next = nullptr;
+    snakehead::trace(t, this->name_len);
+    snakehead::trace(t, this->weight);
+    snakehead::trace(t, this->tag);
 }
 
-evens::evens(Int n) : n(n) {}
+const snakehead::GcType Item::gc_type{sizeof(Item), &snakehead::trace_object<Item>, nullptr, false,
+                                      0, &Item::descriptor};
+const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Item"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Item>};
+
+// L21: def __init__(self, value: int) -> None:
+SNK_SMALL void Node::init_(snakehead::Int value)
+{
+    this->value = snakehead::stored<snakehead::Int>(this, value);
+    next = nullptr;
+}
+
+void Node::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->value);
+    snakehead::trace(t, this->next);
+}
+
+const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false,
+                                      0, &Node::descriptor};
+const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Node"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Node>};
+
+evens::evens(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool evens::snk_h_step(Int& out)
+bool evens::snk_h_step(snakehead::Int& out)
 {
-    SNK_PART_OF("evens", 64);
-
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"evens", "mixed.py", 64};
+    const int snk_h_resume = state;
+    state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
+    switch (snk_h_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         k = 0;
-        while (k < n) {  SNK_GC(); SNK_LEAVE_POLL();
+        while (k < n) {
+            snakehead::shadow::safe_point();
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             if (static_cast<std::int64_t>(k.low_bits() & 1ULL) == 0) {
                 // L68: yield k * 10
-                out = k * 10;  SNK_KEEP(out);
+                snakehead::shadow::root<1>(snk_roots_, out = k * 10);
                 state = 1;
                 return true;
-            case 1:;  SNK_LEAVE_CHECK(68);
+            case 1:;
+                if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 68);
+                    state = -1;
+                    return snakehead::raised_out(this);
+                }
             }
             k += 1;
         }
@@ -74,79 +109,101 @@ bool evens::snk_h_step(Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool evens::snk_h_next(Int& out)
+SNK_ALWAYS_INLINE bool evens::snk_h_next(snakehead::Int& out)
 {
-    if (!py::resume()) {
-        if (state != py::running_state)
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
             state = -1;
         return false;
     }
-    py::activation depth_;
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool evens::next(Int& out)
+bool evens::next(snakehead::Int& out)
 {
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
+    snakehead::Unrooted unrooted_;
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
+    snakehead::unlink_running(running_);
     return yielded_;
 }
 
-// L26: def tick(label: str, n: int) -> int:
-SNK_SMALL Int tick(str label, Int n)
+void evens::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF("tick", 26, Int);
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->n);
+    snakehead::trace(t, this->k);
+}
 
-    py::print("tick", label);  SNK_CHECK(27);
+const snakehead::GcType evens::gc_type{sizeof(evens), &snakehead::trace_object<evens>, nullptr,
+                                       true, 0, &evens::descriptor};
+const snakehead::Descriptor evens::descriptor{"evens", nullptr, &evens::gc_type, nullptr, 0,
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<evens>};
+
+// L26: def tick(label: str, n: int) -> int:
+SNK_SMALL snakehead::Int tick(snakehead::str label, snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"tick", "mixed.py", 26};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::print("tick", label);
+    SNK_CHECK(27);
     return n;
 }
 
 // L31: def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
-SNK_SMALL Item* make(Int n, double weight, Int tag)
+SNK_SMALL Item* make(snakehead::Int n, double weight, snakehead::Int tag)
 {
-    SNK_ROOTS_IN(py::ctx(), n, tag);
-
-    return py::init_rooted(py::make<Item>(), n, weight, tag);
+    SNK_ROOTS(snakehead::ctx(), decltype(n), decltype(tag));
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, tag);
+    return snakehead::init_rooted(snakehead::make<Item>(), n, weight, tag);
 }
 
 // L35: def chain(n: int) -> Node:
-Node* chain(Int n)
+Node* chain(snakehead::Int n)
 {
-    SNK_DEF("chain", 35, Node*);
-
-    Node* head = py::init(py::make<Node>(), 0);
+    static constexpr snakehead::Function fn_{"chain", "mixed.py", 35};
+    SNK_FRAME(Node*);
+    SNK_ENTER();
+    Node* head = snakehead::init(snakehead::make<Node>(), 0);
     Node* cur = head;
     // L38: for i in range(1, n):
     //          nxt = Node(i * i)
     //          cur.next = nxt
     //          cur = nxt
-    Int i_from_1 = Int(1);
-    Int i_to_1 = n;
+    snakehead::Int i_from_1 = snakehead::Int(1);
+    snakehead::Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(head, cur, i_range_1);
-        Int i_big_1;
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::safe_point_with(head, cur, i_range_1);
+        snakehead::Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(head, cur, i_range_1, i_big_1); SNK_POLL(38);
-            Node* nxt = py::init(py::make<Node>(), i_big_1 * i_big_1);
+            snakehead::shadow::safe_point_with(head, cur, i_range_1, i_big_1);
+            SNK_SAFEPOINT(38);
+            Node* nxt = snakehead::init(snakehead::make<Node>(), i_big_1 * i_big_1);
             cur->next = nxt;
             cur = nxt;
         }
-                SNK_GC_WITH(head);
+        snakehead::shadow::safe_point_with(head);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(head, cur); SNK_POLL(38);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(head, cur);
-                Node* nxt = py::init(py::make<Node>(), Int(i) * Int(i));
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+            snakehead::shadow::safe_point_with(head, cur);
+            SNK_SAFEPOINT(38);
+            const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                snakehead::shadow::safe_point_with(head, cur);
+                Node* nxt = snakehead::init(snakehead::make<Node>(),
+                                            snakehead::Int(i) * snakehead::Int(i));
                 cur->next = nxt;
                 cur = nxt;
             }
@@ -156,29 +213,34 @@ Node* chain(Int n)
 }
 
 // L45: def length(node: Node | None) -> int:
-Int length(Node* node)
+snakehead::Int length(Node* node)
 {
-    SNK_DEF("length", 45, Int);
-
-    Int k = 0;
-    while (node != none) {  SNK_GC_WITH(node, k); SNK_POLL(47);
-        k = py::own::add<1>(k, Int(1));
+    static constexpr snakehead::Function fn_{"length", "mixed.py", 45};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int k = 0;
+    while (node != nullptr) {
+        snakehead::shadow::safe_point_with(node, k);
+        SNK_SAFEPOINT(47);
+        k = snakehead::own::add<1>(k, snakehead::Int(1));
         node = node->next;
     }
     return k;
 }
 
 // L53: def minmax(xs: list[int]) -> tuple[int, int]:
-std::pair<Int, Int> minmax(list<Int> xs)
+std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int> xs)
 {
-    SNK_DEF("minmax", 53, std::pair<Int, Int>);
-
+    static constexpr snakehead::Function fn_{"minmax", "mixed.py", 53};
+    SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
+    SNK_ENTER();
     // L54: lo = xs[0]
-    Int item_1{};
+    snakehead::Int item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 54);
-    Int lo = item_1;
-    Int hi = xs.unchecked(0);
-    for (Int x : xs) {  SNK_POLL(56);
+    snakehead::Int lo = item_1;
+    snakehead::Int hi = xs.unchecked(0);
+    for (snakehead::Int x : xs) {
+        SNK_SAFEPOINT(56);
         if (x < lo) {
             lo = x;
         }
@@ -192,100 +254,156 @@ std::pair<Int, Int> minmax(list<Int> xs)
 // L72: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 72, void);
-    SNK_ROOTS((Item*) a, (Item*) b, (Item*) c, (str) print_text1, (Int) tick_1, (Int) tick_2,
-            (Int) tick_3, (Int) length_1, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (Int) x, (Int) v, (mixed::evens*) evens_1,
-            (list<Item*>) items, (Item*) print_arg3);
-
-    Item* a = mixed::make(3, 2.5, 7);  SNK_KEEP(a); SNK_GC();
-    Item* b = mixed::make(4, 2.5, 9);  SNK_KEEP(b);
-    Item* c = mixed::make(5, 0.25, 7);  SNK_KEEP(c);
+    static constexpr snakehead::Function fn_{"main", "mixed.py", 72};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), Item*, Item*, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
+              snakehead::Int, snakehead::Int, ::snk::mixed::evens*, snakehead::list<Item*>);
+    Item* a = ::snk::mixed::make(3, 2.5, 7);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::safe_point();
+    Item* b = ::snk::mixed::make(4, 2.5, 9);
+    snakehead::shadow::root<1>(snk_roots_, b);
+    Item* c = ::snk::mixed::make(5, 0.25, 7);
     // L76: print(a, b, c)
-    str print_text0 = a->str_();  SNK_DROP(a); SNK_CHECK(76);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(76);
-    str print_text1 = b->str_();  SNK_KEEP(print_text1); SNK_DROP(b); SNK_CHECK(76);
-    py::print(print_text1, py::text_of(c));  SNK_DROP(c, print_text1); SNK_CHECK_GC(76);
+    snakehead::str snk_h_print_text0_76_4 = a->str_();
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(76);
+    snakehead::str snk_h_print_text1_76_4 = b->str_();
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(76);
+    snakehead::str snk_h_print_text2_76_4 = c->str_();
+    SNK_CHECK(76);
+    snakehead::print(snk_h_print_text0_76_4, snk_h_print_text1_76_4, snk_h_print_text2_76_4);
+    SNK_CHECK(76);
+    snakehead::shadow::safe_point();
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-    Int tick_1 = mixed::tick("ab", 2);  SNK_KEEP(tick_1); SNK_CHECK(77);
-    Int tick_2 = mixed::tick("cde", 3);  SNK_KEEP(tick_2); SNK_CHECK(77);
-    Int tick_3 = mixed::tick("f", 1);  SNK_KEEP(tick_3); SNK_CHECK(77);
-    py::print(py::own::add<2>(tick_1, tick_2 * tick_3));  SNK_CHECK_GC(77);
+    snakehead::Int tick_1 = ::snk::mixed::tick("ab", 2);
+    snakehead::shadow::root<2>(snk_roots_, tick_1);
+    SNK_CHECK(77);
+    snakehead::Int tick_2 = ::snk::mixed::tick("cde", 3);
+    snakehead::shadow::root<3>(snk_roots_, tick_2);
+    SNK_CHECK(77);
+    snakehead::Int tick_3 = ::snk::mixed::tick("f", 1);
+    snakehead::shadow::root<4>(snk_roots_, tick_3);
+    SNK_CHECK(77);
+    snakehead::print(snakehead::own::add<2>(tick_1, tick_2 * tick_3));
+    SNK_CHECK(77);
+    snakehead::shadow::safe_point();
     // L78: print(length(chain(5)), length(None))
-    Node* chain_1 = mixed::chain(5);  SNK_CHECK(78);
-    Int length_1 = mixed::length(chain_1);  SNK_KEEP(length_1); SNK_CHECK(78);
-    Int length_2 = mixed::length(nullptr);  SNK_CHECK(78);
-    py::print(length_1, length_2);  SNK_CHECK_GC(78);
-    auto held = mixed::minmax(list<Int>{5, -3, 9, 0, 9, -7});  SNK_KEEP(held);
-    auto& [lo, hi] = held;  SNK_CHECK(79);
-    py::print("minmax", lo, hi);  SNK_CHECK_GC(80);
+    Node* chain_1 = ::snk::mixed::chain(5);
+    SNK_CHECK(78);
+    snakehead::Int length_1 = ::snk::mixed::length(chain_1);
+    snakehead::shadow::root<5>(snk_roots_, length_1);
+    SNK_CHECK(78);
+    snakehead::Int length_2 = ::snk::mixed::length(nullptr);
+    SNK_CHECK(78);
+    snakehead::print(length_1, length_2);
+    snakehead::shadow::root<5>(snk_roots_, length_1);
+    SNK_CHECK(78);
+    snakehead::shadow::safe_point();
+    auto snk_held_5 = ::snk::mixed::minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
+    snakehead::shadow::root<6>(snk_roots_, snk_held_5);
+    auto& [lo, hi] = snk_held_5;
+    SNK_CHECK(79);
+    snakehead::print("minmax", lo, hi);
+    SNK_CHECK(80);
+    snakehead::shadow::safe_point();
     {
-        auto&& held_2 = list<Int>{-7, -1, 0, 1, 7};  SNK_KEEP(held_2);
-        for (Int x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(81);
-            py::print(py::floordiv(x, Int(2)), x % 3, py::own::floordiv<1>(-x, Int(3)), x % -4);
-                    SNK_CHECK(82);
+        auto&& snk_held_6 = snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7};
+        snakehead::shadow::root<7>(snk_roots_, snk_held_6);
+        for (snakehead::Int x : snk_held_6) {
+            snakehead::shadow::root<8>(snk_roots_, x);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(81);
+            snakehead::print(snakehead::floordiv(x, snakehead::Int(2)), x % 3,
+                             snakehead::own::floordiv<1>(-x, snakehead::Int(3)), x % -4);
+            SNK_CHECK(82);
         }
     }
-    Int v;  SNK_KEEP(v);
-    mixed::evens* evens_1 = py::make<mixed::evens>(7);  SNK_KEEP(evens_1);
-    while (evens_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(83);
-        py::print("even", v);  SNK_CHECK(84);
+    snakehead::Int v;
+    snakehead::shadow::root<9>(snk_roots_, v);
+    ::snk::mixed::evens* evens_1 = snakehead::make<::snk::mixed::evens>(7);
+    snakehead::shadow::root<10>(snk_roots_, evens_1);
+    while (evens_1->snk_h_next(v)) {
+        snakehead::shadow::root<9>(snk_roots_, v);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(83);
+        snakehead::print("even", v);
+        snakehead::shadow::root<9>(snk_roots_, v);
+        SNK_CHECK(84);
     }
-            SNK_KEEP(v); SNK_DROP(evens_1); SNK_CHECK(83);
+    snakehead::shadow::root<9>(snk_roots_, v);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(83);
     double y = 2.0;
-    py::print(1 < y && y < 3, 0 < y && y < 1, py::format(py::fixed(y * SCALE, 2)), LIMIT);
-            SNK_GC();
-    ::snk::random::seed(Optional<Int>{py::some, 7});
-    double first = py::random::random();  SNK_GC();
-    double second = py::random::random();  SNK_GC();
-    py::print(first < 1.0, second < 1.0, first != second);  SNK_GC();
-    list<Item*> items;  SNK_KEEP(items);
-    for (std::int64_t i = 0; i < LIMIT; i++) {  SNK_GC_POLL(92);
-        if (py::mod64(i, 4) == 1) {
+    snakehead::print(1 < y && y < 3, 0 < y && y < 1,
+                     snakehead::format(snakehead::fixed(y * SCALE, 2)), LIMIT);
+    snakehead::shadow::safe_point();
+    ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 7});
+    double first = snakehead::random::random();
+    snakehead::shadow::safe_point();
+    double second = snakehead::random::random();
+    snakehead::shadow::safe_point();
+    snakehead::print(first < 1.0, second < 1.0, first != second);
+    snakehead::shadow::safe_point();
+    snakehead::list<Item*> items;
+    snakehead::shadow::root<11>(snk_roots_, items);
+    for (std::int64_t i = 0; i < LIMIT; i++) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(92);
+        if (snakehead::mod64(i, 4) == 1) {
             continue;
         }
-        items.append(py::init_rooted(py::make<Item>(), py::small(i), static_cast<double>(i) * SCALE,
-                -1));
-        if (py::len(items) > 6) {
+        items.append(snakehead::init_rooted(snakehead::make<Item>(), snakehead::small(i),
+                                            static_cast<double>(i) * SCALE, -1));
+        if (snakehead::len(items) > 6) {
             break;
         }
     }
     double s = 0.0;
-    for (Item* it : items) {  SNK_POLL(99);
+    for (Item* it : items) {
+        SNK_SAFEPOINT(99);
         s += it->weight;
     }
     // L101: print("items", len(items), s, items[-1])
-    std::int64_t print_arg1 = py::len(items).value();
-    // L101: print("items", len(items), s, items[-1])
+    snakehead::Int snk_u = snakehead::len(items);
     Item* item_1 = nullptr;
     SNK_REQUIRE(items.item(-1, item_1), 101);
-    Item* print_arg3 = item_1;  SNK_KEEP(print_arg3);
-    py::print("items", print_arg1, s, py::text_of(print_arg3));
-            SNK_DROP(print_arg3); SNK_CHECK_GC(101);
-    bool flag = py::len(items) > 3 && s > 1.0 || py::len(items) == 0;  SNK_DROP(items);
-    py::print("flag", flag, !flag);  SNK_GC();
+    snakehead::str _str_1 = item_1->str_();
+    SNK_CHECK(101);
+    snakehead::print("items", snk_u, s, _str_1);
+    SNK_CHECK(101);
+    snakehead::shadow::safe_point();
+    bool flag = snakehead::len(items) > 3 && s > 1.0 || snakehead::len(items) == 0;
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::print("flag", flag, !flag);
+    snakehead::shadow::safe_point();
 }
 
 // mixed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    ::snk::random::snk_h_init();  SNK_CHECK_GC(4);
+    static constexpr snakehead::Function fn_{"<module>", "mixed.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::random::snk_h_init();
+    SNK_CHECK(4);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (mixed.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (mixed.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -293,37 +411,10 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    mixed::snk_h_init();  SNK_CHECK(72);
-    mixed::main();  SNK_CHECK(107);
+    ::snk::mixed::snk_h_init();
+    SNK_CHECK(72);
+    ::snk::mixed::main();
+    SNK_CHECK(107);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Item::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->name_len);
-    py::trace(t, this->weight);
-    py::trace(t, this->tag);
-}
-
-SNK_CLASS_TABLES(Item, "Item", "__main__");
-
-void Node::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->value);
-    py::trace(t, this->next);
-}
-
-SNK_CLASS_TABLES(Node, "Node", "__main__");
-
-void evens::trace_fields(py::Tracer& t) const
-{
-    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
-    py::trace(t, this->n);
-    py::trace(t, this->k);
-}
-
-SNK_GENERATOR_TABLES(evens, "evens");
 
 }  // namespace snk::mixed

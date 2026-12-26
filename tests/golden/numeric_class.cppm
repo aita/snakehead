@@ -13,27 +13,18 @@ export module numeric_class;
 
 import snakehead;
 
-namespace snk::numeric_class {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::numeric_class
-
 export namespace snk::numeric_class {
-
-inline constexpr const char* snk_file_ = "numeric_class.py";
 
 // L8: class Vec[T: Numeric]:
 template <class T>
-struct Vec : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Vec : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     T x{};
     T y{};
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     void init_(T x, T y);
 
@@ -55,53 +46,56 @@ struct Vec : Object {
 
     bool eq_(Vec<T>* other);
 
-    str repr_();
+    snakehead::str repr_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // (object.__str__: its __repr__)
-template <class T> str Vec<T>::str_()
+template <class T> snakehead::str Vec<T>::str_()
 {
     return repr_();
 }
 
-template <class T> void Vec<T>::trace_fields(py::Tracer& t) const
+template <class T> void Vec<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->x);
-    py::trace(t, this->y);
+    snakehead::trace(t, this->x);
+    snakehead::trace(t, this->y);
 }
 
-template <class T> const py::GcType Vec<T>::gc_type{sizeof(Vec<T>), &py::trace_object<Vec<T>>,
-        nullptr, false, 0, &Vec<T>::descriptor};
-template <class T> const py::Descriptor Vec<T>::descriptor{"Vec", nullptr, &Vec<T>::gc_type,
-        "__main__", py::type_id("__main__", "Vec"), py::Kind::Class, 0,
-        py::object_offset_of<Vec<T>>};
+template <class T> const snakehead::GcType Vec<T>::gc_type{sizeof(Vec<T>),
+                                                           &snakehead::trace_object<Vec<T>>,
+                                                           nullptr, false, 0, &Vec<T>::descriptor};
+template <class T> const snakehead::Descriptor Vec<T>::descriptor{"Vec", nullptr, &Vec<T>::gc_type,
+                                                                  "__main__",
+                                                                  snakehead::type_id("__main__", "Vec"),
+                                                                  snakehead::Kind::Class, 0,
+                                                                  snakehead::object_offset_of<Vec<T>>};
 
 // L45: @dataclass
 // L46: class Body[T: Numeric]:
 template <class T>
-struct Body : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Vec<T>> at{};
-    py::member<Vec<T>> speed{};
+struct Body : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Vec<T>> at{};
+    snakehead::member<Vec<T>> speed{};
     T mass{};
 
     // (the __init__ @dataclass generates)
     void init_(Vec<T>* at, Vec<T>* speed, T mass);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     void step();
 
     Vec<T>* push();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // (the __init__ @dataclass generates)
@@ -109,63 +103,68 @@ template <class T> void Body<T>::init_(Vec<T>* at, Vec<T>* speed, T mass)
 {
     this->at = at;
     this->speed = speed;
-    this->mass = py::stored<T>(this, mass);
+    this->mass = snakehead::stored<T>(this, mass);
 }
 
 // (the __repr__ @dataclass generates)
-template <class T> str Body<T>::repr_() const
+template <class T> snakehead::str Body<T>::repr_() const
 {
-    using py::repr_text;
-    const auto text_at = at->repr_();
-    if (py::raised())
-        return str();
-    const auto text_speed = speed->repr_();
-    if (py::raised())
-        return str();
-    const auto text_mass = repr_text(mass);
-    if (py::raised())
-        return str();
-    return py::format("Body(at=", text_at, ", speed=", text_speed, ", mass=", text_mass, ")");
+    using snakehead::repr_text;
+    const auto snk_h_text_at = at->repr_();
+    if (snakehead::raised())
+        return snakehead::str();
+    const auto snk_h_text_speed = speed->repr_();
+    if (snakehead::raised())
+        return snakehead::str();
+    const auto snk_h_text_mass = repr_text(mass);
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Body(at=", snk_h_text_at, ", speed=", snk_h_text_speed, ", mass=",
+                             snk_h_text_mass, ")");
 }
 
 // (object.__str__: its __repr__)
-template <class T> str Body<T>::str_()
+template <class T> snakehead::str Body<T>::str_()
 {
     return repr_();
 }
 
-template <class T> void Body<T>::trace_fields(py::Tracer& t) const
+template <class T> void Body<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->at);
-    py::trace(t, this->speed);
-    py::trace(t, this->mass);
+    snakehead::trace(t, this->at);
+    snakehead::trace(t, this->speed);
+    snakehead::trace(t, this->mass);
 }
 
-template <class T> const py::GcType Body<T>::gc_type{sizeof(Body<T>), &py::trace_object<Body<T>>,
-        nullptr, false, 0, &Body<T>::descriptor};
-template <class T> const py::Descriptor Body<T>::descriptor{"Body", nullptr, &Body<T>::gc_type,
-        "__main__", py::type_id("__main__", "Body"), py::Kind::Class, 0,
-        py::object_offset_of<Body<T>>};
+template <class T> const snakehead::GcType Body<T>::gc_type{sizeof(Body<T>),
+                                                            &snakehead::trace_object<Body<T>>,
+                                                            nullptr, false, 0,
+                                                            &Body<T>::descriptor};
+template <class T> const snakehead::Descriptor Body<T>::descriptor{"Body", nullptr,
+                                                                   &Body<T>::gc_type, "__main__",
+                                                                   snakehead::type_id("__main__", "Body"),
+                                                                   snakehead::Kind::Class, 0,
+                                                                   snakehead::object_offset_of<Body<T>>};
 
 // L58: class Grid:
-struct Grid : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<Vec<std::uint8_t>*> cells{};
+struct Grid : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<Vec<std::uint8_t>*> cells{};
 
     // L59: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline Vec<Int>* a{};
+inline Vec<snakehead::Int>* a{};
 inline Vec<double>* b{};
 inline Vec<std::int8_t>* c{};
 inline Body<double>* p{};
 inline Body<std::int32_t>* q{};
 // L9: def __init__(self, x: T, y: T) -> None:
-template <> void Vec<Int>::init_(Int x, Int y);
+template <> void Vec<snakehead::Int>::init_(snakehead::Int x, snakehead::Int y);
 // L9: def __init__(self, x: T, y: T) -> None:
 template <> void Vec<double>::init_(double x, double y);
 // L9: def __init__(self, x: T, y: T) -> None:
@@ -175,7 +174,7 @@ template <> void Vec<std::int32_t>::init_(std::int32_t x, std::int32_t y);
 // L9: def __init__(self, x: T, y: T) -> None:
 template <> void Vec<std::uint8_t>::init_(std::uint8_t x, std::uint8_t y);
 // L13: def __add__(self, other: "Vec[T]") -> "Vec[T]":
-template <> Vec<Int>* Vec<Int>::operator+(Vec<Int>* other);
+template <> Vec<snakehead::Int>* Vec<snakehead::Int>::operator+(Vec<snakehead::Int>* other);
 // L13: def __add__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<double>* Vec<double>::operator+(Vec<double>* other);
 // L13: def __add__(self, other: "Vec[T]") -> "Vec[T]":
@@ -185,7 +184,7 @@ template <> Vec<std::int32_t>* Vec<std::int32_t>::operator+(Vec<std::int32_t>* o
 // L13: def __add__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<std::uint8_t>* Vec<std::uint8_t>::operator+(Vec<std::uint8_t>* other);
 // L16: def __sub__(self, other: "Vec[T]") -> "Vec[T]":
-template <> Vec<Int>* Vec<Int>::operator-(Vec<Int>* other);
+template <> Vec<snakehead::Int>* Vec<snakehead::Int>::operator-(Vec<snakehead::Int>* other);
 // L16: def __sub__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<double>* Vec<double>::operator-(Vec<double>* other);
 // L16: def __sub__(self, other: "Vec[T]") -> "Vec[T]":
@@ -195,7 +194,7 @@ template <> Vec<std::int32_t>* Vec<std::int32_t>::operator-(Vec<std::int32_t>* o
 // L16: def __sub__(self, other: "Vec[T]") -> "Vec[T]":
 template <> Vec<std::uint8_t>* Vec<std::uint8_t>::operator-(Vec<std::uint8_t>* other);
 // L19: def __neg__(self) -> "Vec[T]":
-template <> Vec<Int>* Vec<Int>::snk_u_ZuZuneg_Zu();
+template <> Vec<snakehead::Int>* Vec<snakehead::Int>::snk_u_ZuZuneg_Zu();
 // L19: def __neg__(self) -> "Vec[T]":
 template <> Vec<double>* Vec<double>::snk_u_ZuZuneg_Zu();
 // L19: def __neg__(self) -> "Vec[T]":
@@ -205,7 +204,7 @@ template <> Vec<std::int32_t>* Vec<std::int32_t>::snk_u_ZuZuneg_Zu();
 // L19: def __neg__(self) -> "Vec[T]":
 template <> Vec<std::uint8_t>* Vec<std::uint8_t>::snk_u_ZuZuneg_Zu();
 // L22: def scale(self, k: T) -> "Vec[T]":
-template <> Vec<Int>* Vec<Int>::scale(Int k);
+template <> Vec<snakehead::Int>* Vec<snakehead::Int>::scale(snakehead::Int k);
 // L22: def scale(self, k: T) -> "Vec[T]":
 template <> Vec<double>* Vec<double>::scale(double k);
 // L22: def scale(self, k: T) -> "Vec[T]":
@@ -215,7 +214,7 @@ template <> Vec<std::int32_t>* Vec<std::int32_t>::scale(std::int32_t k);
 // L22: def scale(self, k: T) -> "Vec[T]":
 template <> Vec<std::uint8_t>* Vec<std::uint8_t>::scale(std::uint8_t k);
 // L25: def dot(self, other: "Vec[T]") -> T:
-template <> Int Vec<Int>::dot(Vec<Int>* other);
+template <> snakehead::Int Vec<snakehead::Int>::dot(Vec<snakehead::Int>* other);
 // L25: def dot(self, other: "Vec[T]") -> T:
 template <> double Vec<double>::dot(Vec<double>* other);
 // L25: def dot(self, other: "Vec[T]") -> T:
@@ -225,7 +224,7 @@ template <> std::int32_t Vec<std::int32_t>::dot(Vec<std::int32_t>* other);
 // L25: def dot(self, other: "Vec[T]") -> T:
 template <> std::uint8_t Vec<std::uint8_t>::dot(Vec<std::uint8_t>* other);
 // L28: def twice(self) -> "Vec[T]":
-template <> Vec<Int>* Vec<Int>::twice();
+template <> Vec<snakehead::Int>* Vec<snakehead::Int>::twice();
 // L28: def twice(self) -> "Vec[T]":
 template <> Vec<double>* Vec<double>::twice();
 // L28: def twice(self) -> "Vec[T]":
@@ -235,7 +234,7 @@ template <> Vec<std::int32_t>* Vec<std::int32_t>::twice();
 // L28: def twice(self) -> "Vec[T]":
 template <> Vec<std::uint8_t>* Vec<std::uint8_t>::twice();
 // L31: def move(self, by: "Vec[T]") -> None:
-template <> void Vec<Int>::move(Vec<Int>* by);
+template <> void Vec<snakehead::Int>::move(Vec<snakehead::Int>* by);
 // L31: def move(self, by: "Vec[T]") -> None:
 template <> void Vec<double>::move(Vec<double>* by);
 // L31: def move(self, by: "Vec[T]") -> None:
@@ -245,7 +244,7 @@ template <> void Vec<std::int32_t>::move(Vec<std::int32_t>* by);
 // L31: def move(self, by: "Vec[T]") -> None:
 template <> void Vec<std::uint8_t>::move(Vec<std::uint8_t>* by);
 // L35: def longer(self, other: "Vec[T]") -> bool:
-template <> bool Vec<Int>::longer(Vec<Int>* other);
+template <> bool Vec<snakehead::Int>::longer(Vec<snakehead::Int>* other);
 // L35: def longer(self, other: "Vec[T]") -> bool:
 template <> bool Vec<double>::longer(Vec<double>* other);
 // L35: def longer(self, other: "Vec[T]") -> bool:
@@ -255,7 +254,7 @@ template <> bool Vec<std::int32_t>::longer(Vec<std::int32_t>* other);
 // L35: def longer(self, other: "Vec[T]") -> bool:
 template <> bool Vec<std::uint8_t>::longer(Vec<std::uint8_t>* other);
 // L38: def __eq__(self, other: object) -> bool:
-template <> bool Vec<Int>::eq_(Vec<Int>* other);
+template <> bool Vec<snakehead::Int>::eq_(Vec<snakehead::Int>* other);
 // L38: def __eq__(self, other: object) -> bool:
 template <> bool Vec<double>::eq_(Vec<double>* other);
 // L38: def __eq__(self, other: object) -> bool:
@@ -265,15 +264,15 @@ template <> bool Vec<std::int32_t>::eq_(Vec<std::int32_t>* other);
 // L38: def __eq__(self, other: object) -> bool:
 template <> bool Vec<std::uint8_t>::eq_(Vec<std::uint8_t>* other);
 // L41: def __repr__(self) -> str:
-template <> str Vec<Int>::repr_();
+template <> snakehead::str Vec<snakehead::Int>::repr_();
 // L41: def __repr__(self) -> str:
-template <> str Vec<double>::repr_();
+template <> snakehead::str Vec<double>::repr_();
 // L41: def __repr__(self) -> str:
-template <> str Vec<std::int8_t>::repr_();
+template <> snakehead::str Vec<std::int8_t>::repr_();
 // L41: def __repr__(self) -> str:
-template <> str Vec<std::int32_t>::repr_();
+template <> snakehead::str Vec<std::int32_t>::repr_();
 // L41: def __repr__(self) -> str:
-template <> str Vec<std::uint8_t>::repr_();
+template <> snakehead::str Vec<std::uint8_t>::repr_();
 // L51: def step(self) -> None:
 template <> void Body<double>::step();
 // L51: def step(self) -> None:
@@ -283,45 +282,61 @@ template <> Vec<double>* Body<double>::push();
 // L54: def push(self) -> Vec[T]:
 template <> Vec<std::int32_t>* Body<std::int32_t>::push();
 
-template <class T> Vec<T>* total(list<Vec<T>*> vs, Vec<T>* zero);
+template <class T> Vec<T>* total(snakehead::list<Vec<T>*> vs, Vec<T>* zero);
 
-template <> inline Vec<Int>* total<Int>(list<Vec<Int>*> vs, Vec<Int>* zero)
+template <> inline Vec<snakehead::Int>* total<snakehead::Int>(snakehead::list<Vec<snakehead::Int>*> vs,
+                                                              Vec<snakehead::Int>* zero)
 {
-    SNK_DEF("total", 63, Vec<Int>*);
-
-    Vec<Int>* out_ = zero;  SNK_ROOTS(vs, out_, (Vec<Int>*) v);
-    for (Vec<Int>* v : vs) {  SNK_KEEP(v); SNK_GC_POLL(65);
-        out_ = out_->operator+(v);  SNK_KEEP(out_); SNK_CHECK(66);
+    static constexpr snakehead::Function fn_{"total", "numeric_class.py", 63};
+    SNK_FRAME(Vec<snakehead::Int>*);
+    SNK_ENTER();
+    Vec<snakehead::Int>* out_ = zero;
+    SNK_ROOTS(depth_.context(), decltype(vs), Vec<snakehead::Int>*, Vec<snakehead::Int>*);
+    snakehead::shadow::root<0>(snk_roots_, vs);
+    snakehead::shadow::root<1>(snk_roots_, out_);
+    for (Vec<snakehead::Int>* v : vs) {
+        snakehead::shadow::root<2>(snk_roots_, v);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(65);
+        snakehead::shadow::root<1>(snk_roots_, out_ = out_->operator+(v));
+        SNK_CHECK(66);
     }
     return out_;
 }
 
-template <> inline Vec<double>* total<double>(list<Vec<double>*> vs, Vec<double>* zero)
+template <> inline Vec<double>* total<double>(snakehead::list<Vec<double>*> vs, Vec<double>* zero)
 {
-    SNK_DEF("total", 63, Vec<double>*);
-
-    Vec<double>* out_ = zero;  SNK_ROOTS(vs, out_, (Vec<double>*) v);
-    for (Vec<double>* v : vs) {  SNK_KEEP(v); SNK_GC_POLL(65);
-        out_ = out_->operator+(v);  SNK_KEEP(out_); SNK_CHECK(66);
+    static constexpr snakehead::Function fn_{"total", "numeric_class.py", 63};
+    SNK_FRAME(Vec<double>*);
+    SNK_ENTER();
+    Vec<double>* out_ = zero;
+    SNK_ROOTS(depth_.context(), decltype(vs), Vec<double>*, Vec<double>*);
+    snakehead::shadow::root<0>(snk_roots_, vs);
+    snakehead::shadow::root<1>(snk_roots_, out_);
+    for (Vec<double>* v : vs) {
+        snakehead::shadow::root<2>(snk_roots_, v);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(65);
+        snakehead::shadow::root<1>(snk_roots_, out_ = out_->operator+(v));
+        SNK_CHECK(66);
     }
     return out_;
 }
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, a);
-    py::trace(tracer, b);
-    py::trace(tracer, c);
-    py::trace(tracer, p);
-    py::trace(tracer, q);
+    snakehead::trace(snk_h_tracer, a);
+    snakehead::trace(snk_h_tracer, b);
+    snakehead::trace(snk_h_tracer, c);
+    snakehead::trace(snk_h_tracer, p);
+    snakehead::trace(snk_h_tracer, q);
 }
 
 // numeric_class.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (numeric_class.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (numeric_class.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L70: a

@@ -13,73 +13,67 @@ export module aug_stores_back;
 
 import snakehead;
 
-namespace snk::aug_stores_back {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::bytearray, py::bytes, py::dict, py::list, py::str;
-
-}  // namespace snk::aug_stores_back
-
 export namespace snk::aug_stores_back {
 
 // L13: class C:
-struct C : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<Int> v{};
+struct C : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> v{};
 
     // L14: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L77: class Key:
-struct Key : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int x{};
+struct Key : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int x{};
 
     // L78: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(snakehead::Int x);
 
     // L81: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Key* other);
 
     // L84: def __hash__(self) -> int:
-    SNK_SMALL Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
-inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
+inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
 
 // L117: class D:
-struct D : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    bytearray b{};
-    dict<str, Int> d{};
+struct D : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::bytearray b{};
+    snakehead::dict<snakehead::str, snakehead::Int> d{};
 
     // L118: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline bytearray G = bytearray::of_object(nullptr);
+inline snakehead::bytearray G = snakehead::bytearray::of_object(nullptr);
 
 // L3: def show(xs: list[list[int]]) -> list[int]:
-SNK_SMALL list<Int> show(list<list<Int>> xs);
+SNK_SMALL snakehead::list<snakehead::Int> show(snakehead::list<snakehead::list<snakehead::Int>> xs);
 
 // L8: def shift(xs: list[list[int]]) -> list[int]:
-SNK_SMALL list<Int> shift(list<list<Int>> xs);
+SNK_SMALL snakehead::list<snakehead::Int> shift(snakehead::list<snakehead::list<snakehead::Int>> xs);
 
 // L18: def swap(c: C) -> list[int]:
-SNK_SMALL list<Int> swap(C* c);
+SNK_SMALL snakehead::list<snakehead::Int> swap(C* c);
 
 // L23: def drop(d: dict[str, list[int]]) -> list[int]:
-SNK_SMALL list<Int> drop(dict<str, list<Int>> d);
+SNK_SMALL snakehead::list<snakehead::Int> drop(snakehead::dict<snakehead::str,
+                                               snakehead::list<snakehead::Int>> d);
 
 // L28: def main() -> None:
 void main();
@@ -89,26 +83,25 @@ void aliases();
 
 // L152: def f() -> bytes:
 struct f_closure_0 {
-    py::Cell<bytearray>* w;
-    bytes operator()();
+    snakehead::Cell<snakehead::bytearray>* w;
+    snakehead::bytes operator()();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L126: def places() -> None:
 void places();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, G);
+    snakehead::trace(snk_h_tracer, G);
 }
 
 // aug_stores_back.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (aug_stores_back.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (aug_stores_back.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L74: main() class Key:

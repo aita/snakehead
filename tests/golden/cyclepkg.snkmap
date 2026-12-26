@@ -2,46 +2,46 @@ snakehead-sourcemap 1
 file cyclepkg.cppm cyclepkg/__init__.py
 file cyclepkg.impl.cpp cyclepkg/__init__.py
 file cyclepkg.units.impl.cpp cyclepkg/units.py
-26 7 def __init__(self, name: str) -> None:
-28 8 self.name = name
-32 10 def place(self, w: world.World) -> None:
-36 11 w.add(self)
-f 33 37 10 place
-40 3 from . import world
-f 41 45 1 <module>
+21 7 def __init__(self, name: str) -> None:
+23 8 self.name = name
+27 10 def place(self, w: world.World) -> None:
+34 11 w.add(self)
+f 28 37 10 place
+53 3 from . import world
+f 54 60 1 <module>
 file cyclepkg.world.impl.cpp cyclepkg/world.py
-25 7 def __init__(self) -> None:
-29 8 self.units: list[Unit] = []
-f 26 31 7 __init__
-34 10 def add(self, u: Unit) -> None:
-36 11 self.units.append(u)
-40 13 def spawn(self, name: str) -> Unit:
+20 7 def __init__(self) -> None:
+27 8 self.units: list[Unit] = []
+f 21 30 7 __init__
+33 10 def add(self, u: Unit) -> None:
+35 11 self.units.append(u)
+39 13 def spawn(self, name: str) -> Unit:
 44 14 u = units.Unit(name)
-46 15 u.place(self)
-47 16 return u
-f 41 48 13 spawn
-51 18 def names(self) -> str:
-56 19 return ", ".join(u.name for u in self.units)
-f 52 61 18 names
-64 2 from . import units
-f 65 69 1 <module>
+48 15 u.place(self)
+51 16 return u
+f 40 52 13 spawn
+55 18 def names(self) -> str:
+61 19 return ", ".join(u.name for u in self.units)
+f 56 73 18 names
+89 2 from . import units
+f 90 96 1 <module>
 file cyclepkg.snk_u_main.cppm cyclepkg/__main__.py
 0 13 main()
 file cyclepkg.snk_u_main.impl.cpp cyclepkg/__main__.py
 0 13 main()
-27 5 def main() -> None:
-34 6 w = World()
-36 7 w.spawn("ant")
-37 8 w.spawn("bee")
+21 5 def main() -> None:
+30 6 w = World()
+34 7 w.spawn("ant")
+36 8 w.spawn("bee")
 39 9 print(w.names())
-f 28 41 5 main
-44 1 """Makes a world of units: world imports units, which imports world back."""
-48 2 from cyclepkg.world import World
-f 45 49 1 <module>
-53 1 """Makes a world of units: world imports units, which imports world back."""
-67 5 def main() -> None:
-72 13 main()
+f 22 45 5 main
+48 1 """Makes a world of units: world imports units, which imports world back."""
+53 2 from cyclepkg.world import World
+f 49 55 1 <module>
+58 1 """Makes a world of units: world imports units, which imports world back."""
+72 5 def main() -> None:
+77 13 main()
 file cyclepkg.units.cycle_.cppm cyclepkg/units.py
-39 6 class Unit:
+30 6 class Unit:
 file cyclepkg.units.cycle_.cppm cyclepkg/world.py
-72 6 class World:
+55 6 class World:

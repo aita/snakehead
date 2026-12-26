@@ -20,14 +20,11 @@ import snakehead;
 
 namespace snk::match_or_nested {
 
-namespace py = snakehead;
-using py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -39,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -54,149 +51,156 @@ export namespace snk::match_or_nested {
 struct TPair;
 struct TFun;
 
+}  // namespace snk::match_or_nested
+
+export namespace snk::match_or_nested {
+
 // L7: @dataclass(frozen=True)
 // L8: class TInt:
 struct TInt {
-    static const py::Descriptor descriptor;
+    static const snakehead::Descriptor descriptor;
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const TInt& snk_h_other) const;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L12: @dataclass(frozen=True)
 // L13: class TStr:
 struct TStr {
-    static const py::Descriptor descriptor;
+    static const snakehead::Descriptor descriptor;
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const TStr& snk_h_other) const;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L17: @dataclass(frozen=True)
 // L18: class TList:
-struct TList : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct TList : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     std::variant<TFun*, TInt, TList*, TPair*, TStr> item{};
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<TFun*, TInt, TList*, TPair*, TStr> item);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const TList* snk_h_other) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L22: @dataclass(frozen=True)
 // L23: class TFun:
-struct TFun : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> params{};
+struct TFun : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> params{};
     std::variant<TFun*, TInt, TList*, TPair*, TStr> ret{};
 
     // (the __init__ @dataclass generates)
-    void init_(tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> params,
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> ret);
+    void init_(snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> params,
+               std::variant<TFun*, TInt, TList*, TPair*, TStr> ret);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const TFun* snk_h_other) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L28: @dataclass(frozen=True)
 // L29: class TPair:
-struct TPair : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct TPair : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     std::variant<TFun*, TInt, TList*, TPair*, TStr> a{};
     std::variant<TFun*, TInt, TList*, TPair*, TStr> b{};
-    Int n{};
+    snakehead::Int n{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> b, Int n);
+    void init_(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::variant<TFun*, TInt, TList*,
+               TPair*, TStr> b, snakehead::Int n);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const TPair* snk_h_other) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L96: class Shape:
-struct Shape : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str tag{};
-    std::pair<Int, Int> at{};
-    list<Int> xs{};
+struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str tag{};
+    std::pair<snakehead::Int, snakehead::Int> at{};
+    snakehead::list<snakehead::Int> xs{};
 
     // L97: def __init__(self, tag: str, at: tuple[int, int], xs: list[int]) -> None:
-    SNK_SMALL void init_(str tag, std::pair<Int, Int> at, list<Int> xs);
+    SNK_SMALL void init_(snakehead::str tag, std::pair<snakehead::Int, snakehead::Int> at,
+                         snakehead::list<snakehead::Int> xs);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L103: class Dot(Shape):
 struct Dot : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L38: def ints(t: Ty) -> bool:
 SNK_SMALL bool ints(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
 
 // L46: def inner(t: Ty) -> str:
-str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
+snakehead::str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
 
 // L66: def two(a: Ty, b: Ty) -> int:
-Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> b);
+snakehead::Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::variant<TFun*, TInt,
+                   TList*, TPair*, TStr> b);
 
 // L76: def both(a: Ty, b: Ty) -> str:
-str both(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> b);
+snakehead::str both(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::variant<TFun*, TInt,
+                    TList*, TPair*, TStr> b);
 
 // L84: def captured_last(t: Ty) -> int:
-Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
+snakehead::Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
 
 // L107: def shapes(s: Shape | None) -> str:
-str shapes(Shape* s);
+snakehead::str shapes(Shape* s);
 
 // L120: def table(d: dict[str, list[int]]) -> list[int]:
-list<Int> table(dict<str, list<Int>> d);
+snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
+                                      snakehead::list<snakehead::Int>> d);
 
 // L132: def loop(ts: list[Ty]) -> list[str]:
-list<str> loop(list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts);
+snakehead::list<snakehead::str> loop(snakehead::list<std::variant<TFun*, TInt, TList*, TPair*,
+                                     TStr>> ts);
 
 // L145: def params(t: Ty) -> str:
-str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
+snakehead::str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
 
 // L155: def ends(ts: tuple[Ty, ...]) -> str:
-str ends(tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts);
+snakehead::str ends(snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts);
 
 // L165: def main() -> None:
 void main();

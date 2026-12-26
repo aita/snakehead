@@ -1,6 +1,0 @@
-f: noraise; may allocate: line 5 makes an object of what it stores as Any, which allocates
-h: noraise; noalloc
-g: noraise; noalloc
-k: noraise; may allocate: line 20 makes an object of what it stores as Any, which allocates
-$init: may raise NameError; may allocate: line 6 allocates a list
-$start: may raise NameError; may allocate: line 0 calls $init, which allocates a list (line 6)

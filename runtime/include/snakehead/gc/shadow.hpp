@@ -3,7 +3,7 @@
 // hold across a call in frames of typed slots, linked from the thread's runtime context
 // (Context::shadow_frames), so that the collector can trace them as roots while compiled code
 // runs. Generated code declares a frame where the function first needs one (SNK_ROOTS) and
-// writes a local into its slot where the local is declared or assigned (SNK_KEEP: root<k>). Objects do
+// writes a local into its slot where the local is declared or assigned (root<k>). Objects do
 // not move, so a slot is only written, never read back by the program.
 //
 // Built by the compiler by default (compiler/ocaml/src/lower/shadow.ml; SNAKEHEAD_SHADOW_STACK=off in
@@ -196,16 +196,15 @@ struct Unlink {
     SNAKEHEAD_INLINE ~Unlink() { c.shadow_frames = prev; }
 };
 
-// The frame's type as SNK_ROOTS spells it (roots.hpp), whose list has a comma before each type.
-template <class, class... Ts>
-using RootsAfter = Roots<Ts...>;
-
-// SNK_ROOT_SLOTS(context, T0, T1, ...): the frame of a function of the runtime, its slots of types T0, T1, ...,
-// written by their numbers. (Generated code names them: SNK_ROOTS, roots.hpp.)
-#define SNK_ROOT_SLOTS(C, ...)                                                                     \
+// SNK_ROOTS(context, T0, T1, ...): the frame of a function, its slots of types T0, T1, ...; the
+// context is the function's activation's (depth_.context()) where it counts its depth. Also in
+// check.hpp, the macros of generated code, as a macro does not cross a module boundary.
+#ifndef SNK_ROOTS
+#define SNK_ROOTS(C, ...)                                                                          \
     snakehead::Context& snk_roots_ctx_ = (C);                                                      \
     snakehead::shadow::Roots<__VA_ARGS__> snk_roots_{snk_roots_ctx_};                              \
     snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.prev}
+#endif
 
 // A value the runtime holds while it runs user code (a copy of a container another thread may
 // change, an element out of one), kept in a frame of its own. A fatal error past it drops the frame, as
@@ -524,7 +523,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 template <class T, class... A>
 SNAKEHEAD_INLINE T* init_rooted(unbuilt<T> u, A&&... args)
 {
-    SNK_ROOT_SLOTS(snakehead::ctx(), T*);
+    SNK_ROOTS(snakehead::ctx(), T*);
     snakehead::shadow::root<0>(snk_roots_, u.object);
     u.object->init_(std::forward<A>(args)...);
     return u.object;

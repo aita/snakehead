@@ -14,7 +14,7 @@ def $value_pick(c: Color, xs: tuple[int, str], flag: bool) -> list[int]: may rai
 def pick(c: Color, xs: tuple[int, str], flag: bool) -> list[int]: may raise KeyError, ValueError, RecursionError; may allocate; escapes c, xs, flag
 def $info_pick() -> CacheInfo: may allocate
 def $clear_pick() -> None: noalloc
-def _decorated_again(n: int) -> int: may raise ValueError, IndexError, KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes n
+def _decorated_again(n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes n
 def $cached_again($how: int, n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes $how, n
 def $value_again(n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes n
 def again(n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes n
@@ -33,13 +33,13 @@ def now() -> int: may raise KeyError, RecursionError; may allocate
 def $info_now() -> CacheInfo: may allocate
 def $clear_now() -> None: noalloc
 def apply(f: Callable[[int], int], n: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes n
-def main() -> None: may raise ValueError, KeyError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError; may allocate
+def main() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError, UnicodeEncodeError; may allocate
 def _decorated_fail(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate
 def $cached_fail($how: int, n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes $how, n
 def $value_fail(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes n
 def fail(n: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes n
 def $info_fail() -> CacheInfo: may allocate
 def $clear_fail() -> None: noalloc
-def $init() -> None: may raise ValueError, KeyError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError; may allocate
-def $start() -> None: may raise ValueError, KeyError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError; may allocate
-cpp-interface 74adfddbede0c37ea311493072fad38b
+def $init() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError, UnicodeEncodeError; may allocate
+cpp-interface 1d28c6b4c3277779679b2b2f6e64eeed

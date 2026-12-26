@@ -12,67 +12,59 @@ export module init_self_link;
 
 import snakehead;
 
-namespace snk::init_self_link {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::init_self_link
-
 export namespace snk::init_self_link {
 
 // L5: class Link:
-struct Link : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Link> next{};
-    py::member<Link> prev{};
-    Int value{};
+struct Link : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Link> next{};
+    snakehead::member<Link> prev{};
+    snakehead::Int value{};
 
     // L6: def __init__(self, value: int) -> None:
-    SNK_SMALL void init_(Int value);
+    SNK_SMALL void init_(snakehead::Int value);
 
     // L11: def add(self, value: int) -> "Link":
-    SNK_SMALL Link* add(Int value);
+    SNK_SMALL Link* add(snakehead::Int value);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L20: class Named(Link):
 struct Named : Link {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Link> owner{};
-    str name{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Link> owner{};
+    snakehead::str name{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L21: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline Link* ring{};
-inline Int i{};
+inline snakehead::Int i{};
 inline bool snk_h_set_i{};
 inline Named* named{};
 
 // L27: def values(ring: Link) -> list[int]:
-list<Int> values(Link* ring);
+snakehead::list<snakehead::Int> values(Link* ring);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, ring);
-    py::trace(tracer, i);
-    py::trace(tracer, named);
+    snakehead::trace(snk_h_tracer, ring);
+    snakehead::trace(snk_h_tracer, i);
+    snakehead::trace(snk_h_tracer, named);
 }
 
 // init_self_link.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (init_self_link.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (init_self_link.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L36: ring = Link(0) print(values(ring), ring.next is ring) for i in range(5):

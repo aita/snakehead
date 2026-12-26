@@ -2,4 +2,4 @@ snakehead-interface 1
 module gzip (../../stdlib/gzip.py)
 imports io os struct_ time zlib errno_ _gzip compression compression._streams snakehead_files os.path
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface ce9132e5c9934331d3c205230bfff7d7
+cpp-interface e43e8114ae1bb33540f1d300658ed741

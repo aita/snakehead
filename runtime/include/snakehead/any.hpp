@@ -727,13 +727,6 @@ inline bool exception_suppress_context(const BaseException* e) { return e->suppr
 // address (a generic class's, a dataclass's whose fields have no text or lead back to it).
 str exception_str(const BaseException* e);
 str exception_repr(const BaseException* e);
-// The same as an argument of print()'s (str.hpp, StrOf): by its args, or by its class's own __str__
-struct ExceptionText {
-    using LateText = void;
-    const BaseException* of;
-    str text() const { return exception_str(of); }
-};
-inline ExceptionText text_of_exception(const BaseException* e) { return {e}; }
 // traceback.format_exception(e) joined: the report CPython writes for e uncaught (SPEC.md 4.8; report.cpp)
 str format_exception(const BaseException* e);
 // A class's own __str__, for the runtime (report.cpp, E3): the compiler registers, for
@@ -756,12 +749,6 @@ bool register_object_repr(const Descriptor* cls, ObjectTextFn call);
 // static class has none, a class below it, maybe in a module that imports the use's, having one.
 SNAKEHEAD_RAISES str exception_own_str(BaseException* e);
 SNAKEHEAD_RAISES str exception_own_repr(BaseException* e);
-struct ExceptionOwnText {
-    using LateText = void;
-    BaseException* of;
-    str text() const { return exception_own_str(of); }
-};
-inline ExceptionOwnText own_text_of_exception(BaseException* e) { return {e}; }
 SNAKEHEAD_RAISES inline str exception_own_str_or_none(BaseException* e) { return e != nullptr ? exception_own_str(e) : str("None"); }
 SNAKEHEAD_RAISES inline str exception_own_repr_or_none(BaseException* e) { return e != nullptr ? exception_own_repr(e) : str("None"); }
 // str(e) as the report of an uncaught exception and the traceback module write it: the class's

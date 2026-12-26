@@ -9,8 +9,7 @@
 //
 // The driver (tree_run.cpp; run.py under CPython) holds only the root, in a Handle. Every other
 // Item, with its name, tags and payload, is reachable only through the host's TreeNode links,
-// whose trace function snakehead stubgen generated. Each step re-links nodes, drops subtrees and
-//         makes
+// whose trace function snakehead stubgen generated. Each step re-links nodes, drops subtrees and makes
 // garbage while the collector marks in its test mode (one object per step, each mark checked
 // against a stop-the-world one), so a store through the host's links that missed the write barrier
 // would stop the program. A link handler, a closure the host keeps in a Handle, counts the links
@@ -25,39 +24,32 @@ export module forest;
 import snakehead;
 import tree;
 
-namespace snk::forest {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::forest
-
 export namespace snk::forest {
 
 // L17: class Payload:
-struct Payload : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<Int> values{};
-    str label{};
+struct Payload : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> values{};
+    snakehead::str label{};
 
     // L18: def __init__(self, seed: int) -> None:
-    void init_(Int seed);
+    void init_(snakehead::Int seed);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L23: class Item(TreeNode):
 struct Item : tree::TreeNode {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
-    list<str> tags{};
-    py::member<Payload> payload{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+    snakehead::list<snakehead::str> tags{};
+    snakehead::member<Payload> payload{};
     using snk_host_ = tree::TreeNode;
 
     // L24: def __init__(self, name: str, seed: int) -> None:
-    SNK_SMALL void init_(str name, Int seed);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int seed);
 
     // L30: def weight(self) -> float:
     SNK_SMALL double weight() override;
@@ -65,14 +57,14 @@ struct Item : tree::TreeNode {
     // L33: def show(self) -> None:
     SNK_SMALL void show() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L37: class Marker(TreeNode):
 // A node of another script class, told apart from the Items by its descriptor.
 struct Marker : tree::TreeNode {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     using snk_host_ = tree::TreeNode;
 
     // L40: def __init__(self) -> None:
@@ -84,20 +76,20 @@ struct Marker : tree::TreeNode {
     // L46: def show(self) -> None:
     SNK_SMALL void show() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L50: class Log:
-struct Log : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int count{};
+struct Log : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int count{};
     double weight{};
 
     // L51: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L56: def check_link(p: TreeNode, c: TreeNode) -> None:
@@ -108,7 +100,7 @@ struct on_linked_closure_0 {
     Log* log;
     void operator()(tree::TreeNode* p, tree::TreeNode* c);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L61: def install() -> None:
@@ -118,18 +110,18 @@ void install();
 
 // L78: def nodes(root: TreeNode) -> list[TreeNode]:
 // Every node under root, depth first, through the host's links.
-list<tree::TreeNode*> nodes(tree::TreeNode* root);
+snakehead::list<tree::TreeNode*> nodes(tree::TreeNode* root);
 
 // L91: def build(count: int) -> TreeNode:
-tree::TreeNode* build(Int count);
+tree::TreeNode* build(snakehead::Int count);
 
 // L101: def pick(root: TreeNode, seed: int) -> TreeNode:
 // A node found by walking down from root through the host's links: the script holds it
 // only in locals, which the collector never scans (it runs between script calls).
-tree::TreeNode* pick(tree::TreeNode* root, Int seed);
+tree::TreeNode* pick(tree::TreeNode* root, snakehead::Int seed);
 
 // L112: def step(root: TreeNode, i: int) -> None:
-void step(tree::TreeNode* root, Int i);
+void step(tree::TreeNode* root, snakehead::Int i);
 
 // L138: def report(root: TreeNode) -> None:
 void report(tree::TreeNode* root);
@@ -146,6 +138,6 @@ void boundary();
 // L194: def shrinking() -> int:
 // The host shortens the list inside a loop over range(len(xs)): the index past the new
 // end faults (SPEC.md 5.2 B9: a container may change in a host call).
-Int shrinking();
+snakehead::Int shrinking();
 
 }  // namespace snk::forest

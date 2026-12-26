@@ -11,16 +11,9 @@ export module default_;
 
 import snakehead;
 
-namespace snk::default_ {
-
-namespace py = snakehead;
-using py::str;
-
-}  // namespace snk::default_
-
 export namespace snk::default_ {
 
 // L1: def pick() -> str:
-SNK_SMALL str pick();
+SNK_SMALL snakehead::str pick();
 
 }  // namespace snk::default_

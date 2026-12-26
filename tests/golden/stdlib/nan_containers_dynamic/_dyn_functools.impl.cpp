@@ -74,9 +74,7 @@ void _lru_cache_wrapper::init_(Any function, Any maxsize, Any typed)
     this->snk_u_ZuZuwrapped_Zu = py::stored<Any>(this, function);
             SNK_ROOTS_IN(py::ctx(), this, function, maxsize, typed, (Any) tmp_1);
     // L50: self.__name__ = function.__name__
-    Any tmp_1 = py::dyn::is_exactly<_lru_cache_wrapper>(function)
-            ? py::dyn::as_a<_lru_cache_wrapper>(function)->snk_u_ZuZuname_Zu
-            : py::dyn::getattr(site_name_1, function);  SNK_KEEP(tmp_1); SNK_CHECK(50);
+    Any tmp_1 = py::dyn::getattr(site_name_1, function);  SNK_KEEP(tmp_1); SNK_CHECK(50);
     this->snk_u_ZuZuname_Zu = py::stored<Any>(this, tmp_1);
     this->_maxsize = py::stored<Any>(this, maxsize);
     this->_typed = py::stored<Any>(this, typed);

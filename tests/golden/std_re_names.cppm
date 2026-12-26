@@ -18,14 +18,11 @@ import re;
 
 namespace snk::std_re_names {
 
-namespace py = snakehead;
-using py::Any, py::list, py::str, py::tuple_of;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -37,7 +34,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -49,65 +46,64 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::std_re_names {
 
-inline str Q{};
-inline ::snk::re::Pattern<str>* p{};
-inline ::snk::re::Match<str>* m{};
-inline ::snk::re::Pattern<str>* q{};
+inline snakehead::str Q{};
+inline ::snk::re::Pattern<snakehead::str>* p{};
+inline ::snk::re::Match<snakehead::str>* m{};
+inline ::snk::re::Pattern<snakehead::str>* q{};
 
 // L8: def shown(xs: list[Any]) -> str:
-str shown(list<Any> xs);
+snakehead::str shown(snakehead::list<snakehead::Any> xs);
 
 // L16: def param(s: str, P: str) -> None:
-SNK_SMALL void param(str s, str P);
+SNK_SMALL void param(snakehead::str s, snakehead::str P);
 
 // L22: def default(s: str, P: str = "") -> None:
-SNK_SMALL void default_(str s, str P = "");
+SNK_SMALL void default_(snakehead::str s, snakehead::str P = "");
 
 // L28: def pattern(s: str, p: re.Pattern[str], again: bool) -> None:
-SNK_SMALL void pattern(str s, ::snk::re::Pattern<str>* p, bool again);
+SNK_SMALL void pattern(snakehead::str s, ::snk::re::Pattern<snakehead::str>* p, bool again);
 
 // L34: def comp(s: str) -> None:
-void comp(str s);
+void comp(snakehead::str s);
 
 // L45: def f(P: str) -> None:
 struct f_closure_0 {
-    str s;
-    void operator()(str P);
+    snakehead::str s;
+    void operator()(snakehead::str P);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L48: def g(Q: str) -> None:
 struct g_closure_1 {
-    str s;
-    void operator()(str Q);
+    snakehead::str s;
+    void operator()(snakehead::str Q);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L42: def inner(s: str) -> None:
-void inner(str s);
+void inner(snakehead::str s);
 
 // L56: def loop(s: str) -> None:
-void loop(str s);
+void loop(snakehead::str s);
 
 // L61: def star(s: str, *P: str) -> None:
-void star(str s, tuple_of<str> P);
+void star(snakehead::str s, snakehead::tuple_of<snakehead::str> P);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, Q);
-    py::trace(tracer, p);
-    py::trace(tracer, m);
-    py::trace(tracer, q);
+    snakehead::trace(snk_h_tracer, Q);
+    snakehead::trace(snk_h_tracer, p);
+    snakehead::trace(snk_h_tracer, m);
+    snakehead::trace(snk_h_tracer, q);
 }
 
 // std_re_names.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_re_names.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_re_names.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L4: import re from typing import Any def shown(xs: list[Any]) -> str:

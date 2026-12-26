@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file neg_of_big_part.cppm neg_of_big_part.py
 file neg_of_big_part.impl.cpp neg_of_big_part.py
-23 2 def two(n: int) -> int:
-25 3 return n
-29 6 def main() -> None:
-33 7 n = two(2)
-34 8 print(-(10**19 - n), -(10**19 - two(2)), -(n + 2**63), -(2**64 * n - 1), -(-(2**63) - n))
-54 9 print(-(n - 10**19) // 3, -(10**19) + n, -(2**63 - 1 + n), [-(10**19 - two(3)), n])
-f 30 69 6 main
-72 12 main()
-f 73 77 1 <module>
+18 2 def two(n: int) -> int:
+20 3 return n
+24 6 def main() -> None:
+29 7 n = two(2)
+32 8 print(-(10**19 - n), -(10**19 - two(2)), -(n + 2**63), -(2**64 * n - 1), -(-(2**63) - n))
+39 9 print(-(n - 10**19) // 3, -(10**19) + n, -(2**63 - 1 + n), [-(10**19 - two(3)), n])
+f 25 45 6 main
+48 12 main()
+f 49 56 1 <module>

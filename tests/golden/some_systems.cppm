@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// An import of a module that some systems do not have yet (subprocess, on Windows and WebAssembly)
-//         raises
+// An import of a module that some systems do not have yet (subprocess, on Windows and WebAssembly) raises
 // ImportError there when it runs, and the program does without: the same lines on every system.
 module;
 
@@ -16,58 +15,48 @@ export module some_systems;
 
 import snakehead;
 
-namespace snk::some_systems {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::some_systems
-
 export namespace snk::some_systems {
 
 // L31: class Runner:
-struct Runner : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Runner : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L32: def start(self) -> int:
-    SNK_SMALL Int start();
+    SNK_SMALL snakehead::Int start();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
-inline str missing{};
-inline list<str> KNOWN = list<str>::of_object(nullptr);
+inline snakehead::str missing{};
+inline snakehead::list<snakehead::str> KNOWN = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L16: def caught() -> str:
-str caught();
+snakehead::str caught();
 
 // L25: def lazy() -> int:
-Int lazy();
+snakehead::Int lazy();
 
 // L38: def told() -> str:
-str told();
+snakehead::str told();
 
 // L45: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, missing);
-    py::trace(tracer, KNOWN);
+    snakehead::trace(snk_h_tracer, missing);
+    snakehead::trace(snk_h_tracer, KNOWN);
 }
 
 // some_systems.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (some_systems.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (some_systems.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """An import of a module that some systems do not have yet (subprocess, on Windows and
-//         WebAssembly) raises ImportError there when it runs, and the program does without: the
-//         same lines on every system.""" try:
+// L1: """An import of a module that some systems do not have yet (subprocess, on Windows and WebAssembly) raises ImportError there when it runs, and the program does without: the same lines on every system.""" try:
 void snk_h_start();
 
 }  // namespace snk::some_systems

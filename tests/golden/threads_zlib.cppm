@@ -15,58 +15,49 @@ import snakehead;
 import threading;
 import zlib;
 
-namespace snk::threads_zlib {
-
-namespace py = snakehead;
-using py::Int, py::bytes, py::list, py::str;
-
-}  // namespace snk::threads_zlib
-
 export namespace snk::threads_zlib {
 
-inline list<bytes> results = list<bytes>::of_object(nullptr);
-inline list<list<str>> kept = list<list<str>>::of_object(nullptr);
+inline snakehead::list<snakehead::bytes> results = snakehead::list<snakehead::bytes>::of_object(nullptr);
+inline snakehead::list<snakehead::list<snakehead::str>> kept = snakehead::list<snakehead::list<snakehead::str>>::of_object(nullptr);
 inline ::snk::threading::Lock* lock{};
 inline ::snk::zlib::Compress_* shared{};
-inline list<bytes> pieces = list<bytes>::of_object(nullptr);
-inline list<::snk::threading::Thread*> threads =
-        list<::snk::threading::Thread*>::of_object(nullptr);
+inline snakehead::list<snakehead::bytes> pieces = snakehead::list<snakehead::bytes>::of_object(nullptr);
+inline snakehead::list<::snk::threading::Thread*> threads = snakehead::list<::snk::threading::Thread*>::of_object(nullptr);
 inline ::snk::threading::Thread* t{};
 inline bool snk_h_set_t{};
-inline bytes last{};
+inline snakehead::bytes last{};
 
 // L11: def pack(seed: int) -> None:
-void pack(Int seed);
+void pack(snakehead::Int seed);
 
 // L23: def churn(rounds: int) -> None:
-void churn(Int rounds);
+void churn(snakehead::Int rounds);
 
 // L34: def feed(n: int) -> None:
-void feed(Int n);
+void feed(snakehead::Int n);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, results);
-    py::trace(tracer, kept);
-    py::trace(tracer, lock);
-    py::trace(tracer, shared);
-    py::trace(tracer, pieces);
+    snakehead::trace(snk_h_tracer, results);
+    snakehead::trace(snk_h_tracer, kept);
+    snakehead::trace(snk_h_tracer, lock);
+    snakehead::trace(snk_h_tracer, shared);
+    snakehead::trace(snk_h_tracer, pieces);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, threads);
-    py::trace(tracer, t);
-    py::trace(tracer, last);
+    snakehead::trace(snk_h_tracer, threads);
+    snakehead::trace(snk_h_tracer, t);
+    snakehead::trace(snk_h_tracer, last);
 }
 
 // threads_zlib.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_zlib.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_zlib.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L3: import threading import zlib results:

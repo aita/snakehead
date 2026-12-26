@@ -10,51 +10,73 @@
 
 namespace snk::shapes_a {
 
-constexpr const char* snk_file_ = "shapes_a.py";
-
 // L7: def area(self) -> int:
-Int Shape::area()
+snakehead::Int Shape::area()
 {
     return 0;
 }
 
-// L17: def make_square(n: int) -> shapes_b.Square:
-SNK_SMALL ::snk::shapes_b::Square* make_square(Int n)
-{
-    SNK_DEF("make_square", 17, ::snk::shapes_b::Square*);
+void Shape::trace_fields(snakehead::Tracer&) const {}
 
-    shapes_a::count += 1;
-    shapes_a::count = py::stored_global<Int>(shapes_a::count);
-    ::snk::shapes_b::Square* s = py::init(py::make<::snk::shapes_b::Square>(), n);
-    shapes_a::registry.append(s);
+const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
+                                       &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"shapes_a.Shape", nullptr, &Shape::gc_type,
+                                              "shapes_a", snakehead::type_id("shapes_a", "Shape"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Shape>};
+
+// L17: def make_square(n: int) -> shapes_b.Square:
+SNK_SMALL ::snk::shapes_b::Square* make_square(snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"make_square", "shapes_a.py", 17};
+    SNK_FRAME(::snk::shapes_b::Square*);
+    SNK_ENTER();
+    ::snk::shapes_a::count += 1;
+    ::snk::shapes_a::count = snakehead::stored_global<snakehead::Int>(::snk::shapes_a::count);
+    ::snk::shapes_b::Square* s = snakehead::init(snakehead::make<::snk::shapes_b::Square>(), n);
+    ::snk::shapes_a::registry.append(s);
     return s;
 }
 
 // L25: def describe(s: Shape) -> str:
-SNK_SMALL str describe(Shape* s)
+SNK_SMALL snakehead::str describe(Shape* s)
 {
-    SNK_DEF("describe", 25, str);  SNK_ROOTS(s, (str) label_1, (str) value_1);
-
+    static constexpr snakehead::Function fn_{"describe", "shapes_a.py", 25};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L26: return shapes_b.label(s) + " of area " + str(s.area())
-    str label_1 = ::snk::shapes_b::label(s);  SNK_KEEP(label_1); SNK_CHECK_GC(26);
-    Int area_1 = s->area();  SNK_DROP(s);
-    str value_1 = py::format(label_1, " of area ", area_1);
-            SNK_KEEP(value_1); SNK_DROP(label_1); SNK_CHECK_GC(26);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::str label_1 = ::snk::shapes_b::label(s);
+    snakehead::shadow::root<1>(snk_roots_, label_1);
+    SNK_CHECK(26);
+    snakehead::shadow::safe_point();
+    snakehead::Int area_1 = s->area();
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::str value_1 = snakehead::format(label_1, " of area ", area_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, label_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(26);
+    snakehead::shadow::safe_point();
     return value_1;
 }
 
 // L29: def total_area() -> int:
-Int total_area()
+snakehead::Int total_area()
 {
-    SNK_DEF("total_area", 29, Int);
-
-    Int total = 0;
+    static constexpr snakehead::Function fn_{"total_area", "shapes_a.py", 29};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int total = 0;
     {
-        auto held = shapes_a::registry;
-        for (Shape* s : held) {  SNK_GC_WITH(total, held, s); SNK_POLL(31);
+        auto snk_held_1 = ::snk::shapes_a::registry;
+        for (Shape* s : snk_held_1) {
+            snakehead::shadow::safe_point_with(total, snk_held_1, s);
+            SNK_SAFEPOINT(31);
             // L32: total += s.area()
-            Int area_1 = s->area();
-            total = py::own::add<1>(total, area_1);
+            snakehead::Int area_1 = s->area();
+            total = snakehead::own::add<1>(total, area_1);
         }
     }
     return total;
@@ -63,44 +85,37 @@ Int total_area()
 // shapes_a.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    py::print("shapes_a: start");  SNK_GC();
-
-    ::snk::shapes_b::snk_h_init();  SNK_CHECK(11);
-
-    shapes_a::registry = py::stored_global<list<Shape*>>(list<Shape*>());  SNK_GC();
-    shapes_a::count = 0;
-
-    py::print("shapes_a: end");  SNK_GC();
+    static constexpr snakehead::Function fn_{"<module>", "shapes_a.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::print("shapes_a: start");
+    snakehead::shadow::safe_point();
+    ::snk::shapes_b::snk_h_init();
+    SNK_CHECK(11);
+    ::snk::shapes_a::registry = snakehead::stored_global<snakehead::list<Shape*>>(snakehead::list<Shape*>());
+    snakehead::shadow::safe_point();
+    ::snk::shapes_a::count = 0;
+    snakehead::print("shapes_a: end");
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (shapes_a.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (shapes_a.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Shape::trace_fields(py::Tracer&) const {}
-
-const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
-const py::Descriptor Shape::descriptor{"shapes_a.Shape", nullptr, &Shape::gc_type, "shapes_a",
-        py::type_id("shapes_a", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
 
 }  // namespace snk::shapes_a

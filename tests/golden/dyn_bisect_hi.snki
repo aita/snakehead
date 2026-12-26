@@ -4,4 +4,4 @@ imports bisect
 def main() -> None: may raise ValueError, IndexError, OverflowError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, IndexError, OverflowError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, IndexError, OverflowError, RecursionError; may allocate
-cpp-interface e4a76abf56418d30243a47f454bb979c
+cpp-interface c2572b066c2947c862104e6af6b43d75

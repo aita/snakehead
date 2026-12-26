@@ -1,53 +1,53 @@
 snakehead-sourcemap 1
 file c_macro_names.cppm c_macro_names.py
 0 70 main()
-28 21 class CLOCK_REALTIME:
-44 30 class PATH_MAX_:
-56 35 class INTPTR_MAX(CLOCK_REALTIME):
-68 45 class _Based:
+21 21 class CLOCK_REALTIME:
+37 30 class PATH_MAX_:
+49 35 class INTPTR_MAX(CLOCK_REALTIME):
+61 45 class _Based:
 file c_macro_names.impl.cpp c_macro_names.py
 0 70 main()
-27 22 def __init__(self, EPERM: int) -> None:
-29 23 self.EACCES = EPERM + 1
-30 24 self.M_E = 2.71
-34 26 def stdout(self, R_OK: int) -> int:
-36 27 return self.EACCES + R_OK
-40 31 def __init__(self) -> None:
-42 32 self.LC_ALL = 3
-50 46 def __init__(self, _super: int) -> None:
-54 47 self._asm = _super
-55 48 self._except = [_super]
-f 51 56 46 __init__
-59 50 def _raise(self, _inline: int) -> int:
-64 51 return self._asm + _inline + self._except[0]
-f 60 68 50 _raise
-75 12 def FLT_MAX(EOF: int, NULL: int = 7) -> int:
-77 13 ULONG_MAX = EOF + NULL
-78 14 return ULONG_MAX
-82 17 def errno(stdin: int) -> int:
-84 18 return stdin * 2
-92 40 def _leave(_try: int, _finally: int = 2) -> int:
-94 41 _int64 = _try + _finally
-95 42 return _int64
-103 54 def main() -> None:
-116 55 print(_leave(1), _leave(1, _finally=5), _Based(3)._raise(4))
-121 56 print(M_PI, DBL_MAX, EINVAL, SEEK_SET, PATH_MAX)
-123 57 print(FLT_MAX(1), FLT_MAX(1, NULL=2), errno(21))
-125 58 c = CLOCK_REALTIME(5)
-126 59 print(c.EACCES, c.M_E, c.stdout(10))
-127 60 d = INTPTR_MAX(1)
-128 61 print(d.EACCES, PATH_MAX_().LC_ALL)
-129 62 _environ = 1
-130 63 _doserrno = _environ + 1
-131 64 print(_environ, _doserrno)
-132 65 STDIN_FILENO = [EINVAL, SEEK_SET]
-135 66 print(STDIN_FILENO, [M_PI for M_PI in range(3)])
-f 104 140 54 main
-143 5 M_PI: float = 3.14159
-146 6 DBL_MAX: float = 1.5
-147 7 EINVAL: int = 22
-148 8 SEEK_SET: int = 0
-149 9 PATH_MAX: int = 4096
-154 5 M_PI: float = 3.14159
-173 54 def main() -> None:
-178 70 main()
+22 22 def __init__(self, EPERM: int) -> None:
+24 23 self.EACCES = EPERM + 1
+25 24 self.M_E = 2.71
+29 26 def stdout(self, R_OK: int) -> int:
+31 27 return self.EACCES + R_OK
+50 31 def __init__(self) -> None:
+52 32 self.LC_ALL = 3
+90 46 def __init__(self, _super: int) -> None:
+95 47 self._asm = _super
+96 48 self._except = [_super]
+f 91 98 46 __init__
+101 50 def _raise(self, _inline: int) -> int:
+106 51 return self._asm + _inline + self._except[0]
+f 102 110 50 _raise
+130 12 def FLT_MAX(EOF: int, NULL: int = 7) -> int:
+132 13 ULONG_MAX = EOF + NULL
+133 14 return ULONG_MAX
+137 17 def errno(stdin: int) -> int:
+139 18 return stdin * 2
+147 40 def _leave(_try: int, _finally: int = 2) -> int:
+149 41 _int64 = _try + _finally
+150 42 return _int64
+158 54 def main() -> None:
+176 55 print(_leave(1), _leave(1, _finally=5), _Based(3)._raise(4))
+192 56 print(M_PI, DBL_MAX, EINVAL, SEEK_SET, PATH_MAX)
+197 57 print(FLT_MAX(1), FLT_MAX(1, NULL=2), errno(21))
+201 58 c = CLOCK_REALTIME(5)
+204 59 print(c.EACCES, c.M_E, c.stdout(10))
+208 60 d = INTPTR_MAX(1)
+211 61 print(d.EACCES, PATH_MAX_().LC_ALL)
+215 62 _environ = 1
+216 63 _doserrno = _environ + 1
+217 64 print(_environ, _doserrno)
+219 65 STDIN_FILENO = [EINVAL, SEEK_SET]
+223 66 print(STDIN_FILENO, [M_PI for M_PI in range(3)])
+f 159 236 54 main
+239 5 M_PI: float = 3.14159
+242 6 DBL_MAX: float = 1.5
+243 7 EINVAL: int = 22
+244 8 SEEK_SET: int = 0
+245 9 PATH_MAX: int = 4096
+249 5 M_PI: float = 3.14159
+268 54 def main() -> None:
+272 70 main()

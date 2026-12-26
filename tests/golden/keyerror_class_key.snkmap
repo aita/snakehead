@@ -1,42 +1,44 @@
 snakehead-sourcemap 1
 file keyerror_class_key.cppm keyerror_class_key.py
 0 53 main()
-32 10 class A:
-51 15 class B:
+24 10 class A:
+43 15 class B:
 file keyerror_class_key.impl.cpp keyerror_class_key.py
 0 53 main()
+g 23
 g 29
-g 35
-g 47
-g 53
-59 19 def classes() -> None:
-63 20 u: dict[A | B, int] = {}
-64 21 d: dict[A, int] = {}
-65 22 t: dict[tuple[A, int], int] = {}
-66 23 s: set[A] = set()
-67 24 for i in range(5):
-70 25 try:
-71 26 if i == 0:
-73 27 print(u[A(9)])
-77 28 elif i == 1:
-79 29 print(u.pop(B("q")))
-83 30 elif i == 2:
-85 31 print(d[A(3)])
-88 32 elif i == 3:
-90 33 print(t[(A(3), 1)])
-94 35 s.remove(A(5))
-l 71 96
-98 37 print(e, repr(e), len(e.args))
-l 97 103
-f 60 106 19 classes
-109 40 def fixed(m: u64, k: dict[int, int]) -> None:
-113 41 try:
-115 42 print(k[m])
-l 114 118
-120 44 print(e, repr(e), len(e.args))
-l 119 125
-f 110 126 40 fixed
-129 47 def main() -> None:
-133 48 classes()
-134 49 fixed(u64(12), {})
-f 130 135 47 main
+g 49
+g 55
+73 19 def classes() -> None:
+78 20 u: dict[A | B, int] = {}
+79 21 d: dict[A, int] = {}
+80 22 t: dict[tuple[A, int], int] = {}
+81 23 s: set[A] = set()
+90 24 for i in range(5):
+96 25 try:
+99 26 if i == 0:
+101 27 print(u[A(9)])
+108 28 elif i == 1:
+110 29 print(u.pop(B("q")))
+115 30 elif i == 2:
+117 31 print(d[A(3)])
+123 32 elif i == 3:
+125 33 print(t[(A(3), 1)])
+132 35 s.remove(A(5))
+l 97 135
+139 37 print(e, repr(e), len(e.args))
+l 136 150
+151 25 try:
+f 74 154 19 classes
+157 40 def fixed(m: u64, k: dict[int, int]) -> None:
+164 41 try:
+168 42 print(k[m])
+l 165 173
+177 44 print(e, repr(e), len(e.args))
+l 174 194
+195 41 try:
+f 158 196 40 fixed
+199 47 def main() -> None:
+204 48 classes()
+207 49 fixed(u64(12), {})
+f 200 211 47 main

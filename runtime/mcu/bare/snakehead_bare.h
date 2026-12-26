@@ -20,7 +20,7 @@ void snakehead_bare_main(void *stack_floor);
 /* For bare/syscalls.c: the C heap's bounds, from the board's linker script. */
 extern uint8_t __heap_start[], __heap_end[];
 /* The C heap's end as far as it is used, and the most it was (bare/syscalls.c). */
-extern uint8_t *snakehead_heap_top, *snakehead_heap_end;
+extern uint8_t *snakehead_heap_top;
 
 #ifdef __cplusplus
 }

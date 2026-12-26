@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.log with threads: whole lines, one sink for the process, a stack of its own for each
-//         thread.
+// snakehead.log with threads: whole lines, one sink for the process, a stack of its own for each thread.
 module;
 
 #include <utility>
@@ -18,53 +17,45 @@ import snakehead;
 import _snakehead_log;
 import threading;
 
-namespace snk::threads_log {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::fn, py::list, py::str;
-
-}  // namespace snk::threads_log
-
 export namespace snk::threads_log {
 
 // L8: class Lines:
-struct Lines : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<str> lines{};
+struct Lines : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::str> lines{};
 
     // L9: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L12: def write(self, s: str, /) -> int:
-    SNK_SMALL Int write(str s);
+    SNK_SMALL snakehead::Int write(snakehead::str s);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: def work(k: int, n: int) -> None:
-void work(Int k, Int n);
+void work(snakehead::Int k, snakehead::Int n);
 
 // L23: def apart(k: int, out: list[int]) -> None:
-void apart(Int k, list<Int> out_);
+void apart(snakehead::Int k, snakehead::list<snakehead::Int> out_);
 
 // L32: def changes(done: threading.Event) -> None:
 void changes(::snk::threading::Event* done);
 
 // L42: ept.append
 struct lambda_closure_0 {
-    list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
+    snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self;
     void operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnakehead_a0);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L42: kept.append
 struct lambda_closure_1 {
-    fn<void(::snk::_snakehead_log::Record*)> operator()(
-            list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> operator()(snakehead::list<::snk::_snakehead_log::Record*> snk_u_ZuZusnakehead_self);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L39: def main() -> None:
@@ -73,8 +64,7 @@ void main();
 // threads_log.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_log.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_log.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L39: def main() -> None:

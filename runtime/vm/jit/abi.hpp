@@ -37,20 +37,13 @@ struct L {
     std::size_t capacity;
 };
 
-// A method a call of dynamic code goes to, for objects of one class. Never changed once made but for `cls` (hides), and one for
-// a class and a function (jit.inc: target_of): a cell takes another in one store.
-struct Target {
-    const void* cls;       // the objects' type
-    const void* callee;    // the function
-    std::uint32_t end, args;   // its registers and its parameters, in bytes
-};
 // An instruction's inline cache (dynamic code): what it learnt of the class it met last. Data, not
-// code: the VM fills it while the code stays read-only. One word each, so that a thread that reads it
-// finds a class and what belongs to it, never halves of two.
+// code: the VM fills it while the code stays read-only.
 struct Cell {
-    std::uint64_t place;     // an attribute's: the class's type (its low 48 bits) and the field's place in the
-                             // object, in words (the high 16); 0: none
-    const Target* target;    // a method's, never null (a target of no class at first)
+    const void* cls;       // the objects' type, or null
+    std::uint64_t ofs;     // an attribute's place from the object, in bytes
+    const void* callee;    // a method's function
+    std::uint32_t end, args;   // its registers and its parameters, in bytes
 };
 
 // What compiled code answers when it leaves (in rax): the pc to go on from by the interpreter, or

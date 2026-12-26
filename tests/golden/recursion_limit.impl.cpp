@@ -17,85 +17,151 @@ import snakehead;
 
 namespace snk::recursion_limit {
 
-namespace py = snakehead;
-using py::Exception, py::Int, py::OverflowError, py::RecursionError, py::ValueError, py::list,
-        py::str;
-
-constexpr const char* snk_file_ = "recursion_limit.py";
-
 // L7: def down(n: int) -> int:
-Int down(Int n)
+snakehead::Int down(snakehead::Int n)
 {
-    SNK_DEF_RECURSIVE("down", 7, Int);
-
+    static constexpr snakehead::Function fn_{"down", "recursion_limit.py", 7};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER_POLL();
     // L8: return 0 if n == 0 else 1 + down(n - 1)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) down_1);
+    snakehead::Int value_1;
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     if (n == 0) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::Int(0));
     } else {
-        Int down_1 = recursion_limit::down(n - 1);  SNK_KEEP(down_1); SNK_CHECK_GC(8);
-        value_1 = 1 + down_1;  SNK_KEEP(value_1);
+        snakehead::Int down_1 = ::snk::recursion_limit::down(n - 1);
+        snakehead::shadow::root<2>(snk_roots_, down_1);
+        SNK_CHECK(8);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, value_1 = 1 + down_1);
     }
     return value_1;
 }
 
 // L11: def lowered(n: int) -> None:
-void lowered(Int n)
+void lowered(snakehead::Int n)
 {
-    SNK_DEF_RECURSIVE("lowered", 11, void);  SNK_ROOTS(n);
-
+    static constexpr snakehead::Function fn_{"lowered", "recursion_limit.py", 11};
+    SNK_FRAME(void);
+    SNK_ENTER_POLL();
+    SNK_ROOTS(depth_.context(), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, n);
     if (n > 0) {
-        recursion_limit::lowered(n - 1);  SNK_CHECK_GC(13);
+        ::snk::recursion_limit::lowered(n - 1);
+        SNK_CHECK(13);
+        snakehead::shadow::safe_point();
         return;
     }
-            SNK_DROP(n);
-    SNK_TRY {
-        py::sys::setrecursionlimit(20);  SNK_CHECK_GC(16);
-    } SNK_EXCEPT(RecursionError) {
-        py::print("20 is below the depth in use");  SNK_GC();
-    } SNK_END_TRY
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            snakehead::sys::setrecursionlimit(20);
+            SNK_CHECK(16);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+            snakehead::print("20 is below the depth in use");
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
 }
 
 // L21: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 21, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) bad, (str) print_arg0, (Int) snk_u,
-            (Int) snk_u_1);
-
-    py::print(py::sys::getrecursionlimit());  SNK_CHECK_GC(22);
+    static constexpr snakehead::Function fn_{"main", "recursion_limit.py", 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str,
+              snakehead::Int, snakehead::str, snakehead::Int);
+    snakehead::print(snakehead::sys::getrecursionlimit());
+    SNK_CHECK(22);
+    snakehead::shadow::safe_point();
     {
-        auto&& held = list<Int>{0, -5, std::int64_t{2147483648}, -std::int64_t{1099511627776}};
-                SNK_KEEP(held);
-        for (Int bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(23);
-            SNK_TRY {
-                py::sys::setrecursionlimit(bad);  SNK_CHECK(25);
-            } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
-                // L27: print(type(e).__name__, e)
-                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
-                py::print(print_arg0, py::text_of_exception(e));
-                        SNK_DROP(print_arg0); SNK_CHECK(27);
-            } SNK_END_TRY
+        auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, -5, std::int64_t{2147483648},
+                                                            -std::int64_t{1099511627776}};
+        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
+        for (snakehead::Int bad : snk_held_1) {
+            snakehead::shadow::root<1>(snk_roots_, bad);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(23);
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    snakehead::sys::setrecursionlimit(bad);
+                    snakehead::shadow::root<1>(snk_roots_, bad);
+                    SNK_CHECK(25);
+                },
+                snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
+                    SNK_FRAME(void);
+                    // L27: print(type(e).__name__, e)
+                    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<2>(snk_roots_, snk_u);
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(27);
+                    snakehead::print(snk_u, tmp_1);
+                    snakehead::shadow::root<2>(snk_roots_, snk_u);
+                    snakehead::shadow::unroot<2>(snk_roots_);
+                    SNK_CHECK(27);
+                }));
+            SNK_PASS
         }
     }
-    recursion_limit::lowered(50);  SNK_CHECK(28);
-    py::sys::setrecursionlimit(100);  SNK_CHECK_GC(29);
+    ::snk::recursion_limit::lowered(50);
+    SNK_CHECK(28);
+    snakehead::sys::setrecursionlimit(100);
+    SNK_CHECK(29);
+    snakehead::shadow::safe_point();
     // L30: print(sys.getrecursionlimit(), down(90))
-    Int snk_u = py::sys::getrecursionlimit();  SNK_KEEP(snk_u); SNK_GC();
-    Int down_1 = recursion_limit::down(90);  SNK_CHECK(30);
-    py::print(snk_u, down_1);  SNK_CHECK_GC(30);
-    SNK_TRY {
-        // L32: print(down(110))
-        Int down_2 = recursion_limit::down(110);  SNK_CHECK(32);
-        py::print(down_2);  SNK_CHECK_GC(32);
-    } SNK_EXCEPT(RecursionError, e) {
-        py::print("RecursionError", py::text_of_exception(e));  SNK_CHECK_GC(34);
-    } SNK_END_TRY
-    py::sys::setrecursionlimit(5000);  SNK_CHECK_GC(35);
+    snakehead::Int snk_u_1 = snakehead::sys::getrecursionlimit();
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
+    snakehead::Int down_1 = ::snk::recursion_limit::down(90);
+    SNK_CHECK(30);
+    snakehead::print(snk_u_1, down_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    SNK_CHECK(30);
+    snakehead::shadow::safe_point();
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L32: print(down(110))
+            snakehead::Int down_2 = ::snk::recursion_limit::down(110);
+            SNK_CHECK(32);
+            snakehead::print(down_2);
+            SNK_CHECK(32);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
+            SNK_FRAME(void);
+            // L34: print("RecursionError", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            SNK_CHECK(34);
+            snakehead::shadow::safe_point();
+            snakehead::print("RecursionError", tmp_2);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(34);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
+    snakehead::sys::setrecursionlimit(5000);
+    SNK_CHECK(35);
+    snakehead::shadow::safe_point();
     // L36: print(sys.getrecursionlimit(), down(150))
-    Int snk_u_1 = py::sys::getrecursionlimit();  SNK_KEEP(snk_u_1); SNK_GC();
-    Int down_3 = recursion_limit::down(150);  SNK_CHECK(36);
-    py::print(snk_u_1, down_3);  SNK_CHECK_GC(36);
+    snakehead::Int snk_u_2 = snakehead::sys::getrecursionlimit();
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
+    snakehead::Int down_3 = ::snk::recursion_limit::down(150);
+    SNK_CHECK(36);
+    snakehead::print(snk_u_2, down_3);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
+    SNK_CHECK(36);
+    snakehead::shadow::safe_point();
 }
 
 }  // namespace snk::recursion_limit

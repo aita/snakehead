@@ -244,16 +244,10 @@ struct Arena {
     std::uint32_t ngran = 0, words = 0;
     std::uint32_t *start = nullptr, *alloc = nullptr, *mark = nullptr, *shifted = nullptr;
     FreeBlock *small_free[17] = {};
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-    std::uint32_t small_sizes = 0;   /* a bit for each of small_free's that may have a block */
-#endif
     FreeBlock *large_free = nullptr;
     Object **stack = nullptr;
     std::uint32_t stack_n = 0;
     bool overflow = false;
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    std::uint32_t redo = UINT32_MAX;   /* the lowest marked block that found no room on the stack (none: past them all) */
-#endif
     std::size_t free_bytes = 0;
     /* a compaction's: whether blocks move, and the forwarding table (in the mark stack) */
     bool moving = false;
@@ -311,10 +305,6 @@ Stats last_stats;
 std::uint64_t since_mark = 0;
 bool test_mode = false;   /* set_test_mode() */
 HiddenTable finalizable, rescans, kept;
-#if defined(SNAKEHEAD_GC_FREEZE)
-HiddenTable remembered;            /* the frozen objects that were changed (freeze()) */
-std::uint64_t freeze_test = 0;     /* SNAKEHEAD_GC_MINI_FREEZE_TEST */
-#endif
 IdTable ids;
 Root *roots = nullptr;
 RootTracerEntry *tracers = nullptr;
@@ -435,10 +425,6 @@ void free_push(std::uint32_t g, std::uint32_t n) noexcept
     FreeBlock **list = n <= 16 ? &A->small_free[n] : &A->large_free;
     b->next = *list;
     *list = b;
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-    if (n <= 16)
-        A->small_sizes |= 1u << n;
-#endif
     SNAKEHEAD_MINI_POISON(b, std::size_t{n} * gran);
 }
 
@@ -465,9 +451,6 @@ void init_arena(void *mem, std::size_t bytes) noexcept
     A->lo = p;
     A->ngran = n;
     A->hi = p + std::size_t{n} * gran;
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-    if (mem != default_arena)   /* (static, so zero already: a large one's bitmaps, unwritten, take no pages and no time at the start) */
-#endif
     std::memset(A->start, 0, std::size_t{A->words} * 16);
     bset(A->start, 0);
     free_push(0, n);
@@ -544,16 +527,6 @@ void ensure_arena() noexcept
         stress_every = std::strtoull(n, nullptr, 10);
     if (const char *m = std::getenv("SNAKEHEAD_GC_MINI_MOVE"); m != nullptr && *m != '\0' && *m != '0')
         move_stress = true;
-#if defined(SNAKEHEAD_GC_FREEZE)
-    /* SNAKEHEAD_GC_MINI_FREEZE_TEST=N (tests): a collection at every Nth safe point (ever fewer), checked by a whole one, and what it leaves frozen */
-    if (const char *n = std::getenv("SNAKEHEAD_GC_MINI_FREEZE_TEST"); n != nullptr)
-        freeze_test = std::strtoull(n, nullptr, 10);
-#endif
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    /* SNAKEHEAD_GC_MINI_STEPS_TEST=1 (tests): the test mode from the start: a step at every safe point, each mark checked */
-    if (std::getenv("SNAKEHEAD_GC_MINI_STEPS_TEST") != nullptr)
-        test_mode = true;
-#endif
 #endif
 }
 
@@ -591,20 +564,11 @@ std::uint8_t *take(std::uint32_t n) noexcept
             A->small_free[n] = b->next;
             return reinterpret_cast<std::uint8_t *>(b);
         }
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-        /* (the sizes that have none are passed over at once) */
-        while (const std::uint32_t sizes = A->small_sizes >> (n + min_gran)) {
-            const std::uint32_t m = n + min_gran + static_cast<std::uint32_t>(__builtin_ctz(sizes));
-#else
         for (std::uint32_t m = n + min_gran; m <= 16; m++) {
-#endif
             if (FreeBlock *b = A->small_free[m]) {
                 A->small_free[m] = b->next;
                 return carve(b, m, n);
             }
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-            A->small_sizes &= ~(1u << m);
-#endif
         }
     }
     for (FreeBlock **pp = &A->large_free; *pp != nullptr; pp = &(*pp)->next) {
@@ -636,13 +600,6 @@ std::uint8_t *take(std::uint32_t n) noexcept
    one), then from the others; A is left on the arena they come from */
 std::uint8_t *take_any(std::uint32_t n, bool large) noexcept
 {
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-    if (!large) {   /* (the first arena, where a small block nearly always is) */
-        A = &arenas[0];
-        if (std::uint8_t *p = take(n))
-            return p;
-    }
-#endif
     for (int pass = 0; pass < 2; pass++) {
         for (std::uint32_t i = 0; i < narenas; i++) {
             if (arenas[i].large != (pass == 0 ? large : !large))
@@ -736,13 +693,6 @@ bool crowded() noexcept
         }
     return free < all / 8;
 }
-#elif defined(SNAKEHEAD_MCU)
-/* On a board whose port has more memory: whether the last collection left less than a quarter free. With more the next one is
-   further off, and an allocation is less likely to need a compaction. */
-bool crowded() noexcept
-{
-    return port.more != nullptr && narenas != max_arenas && fig.arena_bytes - fig.live_bytes < fig.arena_bytes / 4;
-}
 #endif
 
 /* -- marking ----------------------------------------------------------------- */
@@ -787,15 +737,6 @@ std::uint32_t pin_slot[(SNAKEHEAD_GC_MINI_ARENA / gran + 31) / 32];
 std::uint32_t pin_value[(SNAKEHEAD_GC_MINI_ARENA / gran + 31) / 32];
 #endif
 
-inline void overflowed(Arena &a, [[maybe_unused]] std::uint32_t s) noexcept
-{
-    a.overflow = true;
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    if (s < a.redo)
-        a.redo = s;
-#endif
-}
-
 void mark_word(std::uintptr_t p) noexcept
 {
     Arena *const a = arena_of(p);
@@ -817,16 +758,16 @@ void mark_word(std::uintptr_t p) noexcept
     if (A->stack_n < mark_stack_cap)
         A->stack[A->stack_n++] = reinterpret_cast<Object *>(gptr(s));
     else
-        overflowed(*A, s);
+        A->overflow = true;
 }
 
-/* mark_word() of a field that refers to an object, where it is quick to say: in the first arena,
+/* mark_word() of a field that refers to an object, where it is quick to say: in the only arena,
  * in the granule its block starts at (a header after a vtable is in the same one). It pins
  * nothing. False: mark_word() is to say. */
 SNAKEHEAD_GC_INLINE bool mark_reference(std::uintptr_t p) noexcept
 {
     Arena &a = arenas[0];
-    if (p < reinterpret_cast<std::uintptr_t>(a.lo) || p >= reinterpret_cast<std::uintptr_t>(a.hi))
+    if (narenas != 1 || p < arenas_lo || p >= arenas_hi)
         return false;
     const std::uint32_t g = static_cast<std::uint32_t>((p - reinterpret_cast<std::uintptr_t>(a.lo)) / gran);
     const std::uint32_t w = g >> 5, bit = 1u << (g & 31);
@@ -840,7 +781,7 @@ SNAKEHEAD_GC_INLINE bool mark_reference(std::uintptr_t p) noexcept
     if (a.stack_n < mark_stack_cap)
         a.stack[a.stack_n++] = reinterpret_cast<Object *>(a.lo + std::size_t{g} * gran);
     else
-        overflowed(a, g);
+        a.overflow = true;
     return true;
 }
 
@@ -864,84 +805,29 @@ SNAKEHEAD_GC_INLINE void trace_object(Object *o, Tracer &t) noexcept
     }
 }
 
-/* The current arena's mark stack emptied (a trace may push onto any arena's). A long list goes on in pieces, with what each
-   holds traced before the next: whole, one of more elements than the stack has room for overflowed it, after which every
-   marked block is traced again. So do lists within lists, to a depth. */
+/* the current arena's mark stack emptied (a trace may push onto any arena's) */
 void pop_all(Tracer &t) noexcept
 {
-    constexpr std::uint32_t depth = 6;
-    struct Partway {
-        Object *o;
-        std::size_t next;      /* the element it goes on from */
-        std::uint32_t before;  /* the stack's height below what it holds */
-    } part[depth];
-    std::uint32_t parts = 0, below = 0;
-    for (;;) {
-        Object *o = nullptr;
-        std::size_t from = 0;
-        while (A->stack_n > below) {
-            o = header_of(gidx(A->stack[--A->stack_n]));
-            if (o->type != nullptr && o->type->trace_range != nullptr && parts < depth)
-                break;
-            trace_object(o, t);
-            o = nullptr;
-        }
-        if (o == nullptr) {
-            if (parts == 0)
-                return;
-            o = part[--parts].o;
-            from = part[parts].next;
-            below = part[parts].before;
-        }
-        /* (half of the room: what a list in it holds has room as well) */
-        const std::uint32_t before = A->stack_n;
-        const std::size_t next = o->type->trace_range(o, t, from, (mark_stack_cap - before) / 2 + 1);
-        if (next != trace_done) {
-            part[parts++] = Partway{o, next, below};
-            below = before;
-        }
+    while (A->stack_n > 0) {
+        Object *cell = A->stack[--A->stack_n];
+        trace_object(header_of(gidx(cell)), t);
     }
 }
-
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-std::size_t partial_next = 0;   /* the element to go on from in the object partway traced (State::partial) */
-std::uint32_t restarts = 0;     /* ... how often it was begun anew in this mark */
-
-/* A part of the object partway traced: `most` references of it */
-void trace_partial(Tracer &t, std::uint64_t most) noexcept
-{
-    detail::State &s = detail::current->state;
-    auto *const o = const_cast<Object *>(s.partial);
-    partial_next = o->type->trace_range(o, t, partial_next, most);
-    if (partial_next == trace_done)
-        s.partial = nullptr;
-}
-#endif
 
 void drain(Tracer &t) noexcept
 {
     for (bool more = true; more;) {
         more = false;
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-        if (detail::current->state.partial != nullptr)
-            trace_partial(t, ~std::uint64_t{0});
-#endif
         for (std::uint32_t i = 0; i < narenas; i++) {
             InArena in(&arenas[i]);
             pop_all(t);
             if (!A->overflow)
                 continue;
-            /* the mark stack overflowed: trace every marked block again (by steps: from the first that had no room) */
+            /* the mark stack overflowed: trace every marked block again */
             A->overflow = false;
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-            const std::uint32_t from = A->redo;
-            A->redo = UINT32_MAX;
-#else
-            constexpr std::uint32_t from = 0;
-#endif
-            for (std::uint32_t g = from; g < A->ngran; g = next_start(g + 1)) {
+            for (std::uint32_t g = 0; g < A->ngran; g = next_start(g + 1)) {
                 if (btest(A->alloc, g) && btest(A->mark, g)) {
-                    A->stack[A->stack_n++] = reinterpret_cast<Object *>(gptr(g));   /* (it is empty) */
+                    trace_object(header_of(g), t);
                     pop_all(t);
                 }
             }
@@ -1132,9 +1018,6 @@ void sweep_arena(std::size_t &live, std::size_t &free_all, std::size_t &largest)
     for (auto &l : A->small_free)
         l = nullptr;
     A->large_free = nullptr;
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-    A->small_sizes = 0;
-#endif
     std::size_t free_b = 0;
     for (std::uint32_t g = 0;;) {
         const std::uint32_t first = next_dead(g);
@@ -1485,179 +1368,14 @@ bool in_block(std::uintptr_t p) noexcept
     return find_block(p) != A->ngran;
 }
 
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-std::uint64_t work_done = 0, work_last = 0;   /* of this mark so far, and of the last whole one */
-void begin_sweep() noexcept;
-/* A step's part of the work: the references traced and the objects popped, and the free runs made. Together with
-   the arenas' size it decides how long a step is. */
-#ifndef SNAKEHEAD_GC_MINI_STEP_WORK
-#define SNAKEHEAD_GC_MINI_STEP_WORK 48
-#endif
-#ifndef SNAKEHEAD_GC_MINI_STEP_RUNS
-#define SNAKEHEAD_GC_MINI_STEP_RUNS 12
-#endif
-#endif
-
-#if defined(SNAKEHEAD_GC_MINI_STEPS) || defined(SNAKEHEAD_GC_FREEZE)
-void verify_mark(Tracer &t, const void *sp) noexcept;
-#endif
-
-#if defined(SNAKEHEAD_GC_FREEZE)
-/* -- frozen blocks (docs/design/freeze.md) ------------------------------------------------------------------
-
-   A block's second granule has its bit of `shifted` to spare: set, the block is frozen and refers to frozen ones alone. One that a
-   store changed (gc::changed) is in `remembered` instead, and traced. Both are marked as a mark begins, and pinned. */
-
-inline bool frozen_whole(std::uint32_t s) noexcept { return btest(A->shifted, s + 1); }
-
-/* The allocated block of the current arena that p is in: mostly p is its start, or not far from it (a list in its object) */
-inline std::uint32_t block_near(std::uintptr_t p) noexcept
-{
-    std::uint32_t g = static_cast<std::uint32_t>((p - reinterpret_cast<std::uintptr_t>(A->lo)) / gran);
-    for (std::uint32_t k = 0; k < 4; k++, g--) {
-        if (btest(A->start, g))
-            return btest(A->alloc, g) ? g : A->ngran;
-        if (g == 0)
-            break;
-    }
-    return find_block(p);
-}
-
-/* p's block is marked; whether it is not frozen, or changed since */
-bool reach(std::uintptr_t p) noexcept
-{
-    Arena &first = arenas[0];
-    if (p >= reinterpret_cast<std::uintptr_t>(first.lo) && p < reinterpret_cast<std::uintptr_t>(first.hi)) {
-        const std::uint32_t g = static_cast<std::uint32_t>((p - reinterpret_cast<std::uintptr_t>(first.lo)) / gran);
-        if (btest(first.start, g)) {
-            if (btest(first.shifted, g + 1))
-                return false;
-            if (btest(first.mark, g) && btest(first.mark, g + 1))
-                return true;
-        }
-    }
-    Arena *const a = arena_of(p);
-    if (a == nullptr)
-        return false;
-    InArena in(a);
-    const std::uint32_t s = block_near(p);
-    if (s == A->ngran || frozen_whole(s))
-        return false;
-    bset(A->mark, s + 1);   /* (pinned: whether p is a field, which a move could rewrite, is not known here) */
-    if (!btest(A->mark, s)) {
-        bset(A->mark, s);
-        live_objects += 1;
-        if (A->stack_n < mark_stack_cap)
-            A->stack[A->stack_n++] = reinterpret_cast<Object *>(gptr(s));
-        else
-            overflowed(*A, s);
-    }
-    return true;
-}
-
-/* The frozen blocks marked, and what the changed ones hold; one that no longer refers to a block that is not frozen is as the others */
-void mark_frozen(Tracer &t) noexcept
-{
-    if (!detail::any_frozen)
-        return;
-    for (std::uint32_t i = 0; i < narenas; i++) {
-        InArena in(&arenas[i]);
-        for (std::uint32_t w = 0; w < A->words; w++) {
-            const std::uint32_t second = A->shifted[w] & ~A->start[w];
-            if (second == 0)
-                continue;
-            A->mark[w] |= second | second >> 1;
-            if ((second & 1) != 0)
-                A->mark[w - 1] |= 1u << 31;
-            live_objects += static_cast<std::uint32_t>(__builtin_popcount(second));
-        }
-    }
-    const auto block_of = [](Object *o) {
-        A = arena_of(reinterpret_cast<std::uintptr_t>(o));
-        return block_near(reinterpret_cast<std::uintptr_t>(o));
-    };
-    const InArena in(A);
-    for (std::size_t i = 0; i < remembered.n; i++) {
-        const std::uint32_t s = block_of(remembered.at(i));
-        bset(A->mark, s);
-        bset(A->mark, s + 1);
-        live_objects += 1;
-    }
-    std::size_t left = 0;
-    for (std::size_t i = 0; i < remembered.n; i++) {
-        Object *const o = remembered.at(i);
-        bool young = false;
-        Tracer v(+[](const Object *x, void *seen) noexcept {
-            if (reach(reinterpret_cast<std::uintptr_t>(x)))
-                *static_cast<bool *>(seen) = true;
-        }, &young);
-        if (o->type != nullptr && o->type->trace_range != nullptr) {
-            for (std::size_t from = 0; from != trace_done;) {
-                from = o->type->trace_range(o, v, from, mark_stack_cap / 2);
-                for (std::uint32_t k = 0; k < narenas; k++) {
-                    InArena each(&arenas[k]);
-                    pop_all(t);
-                }
-            }
-        } else {
-            trace_object(o, v);
-        }
-        for (std::uint32_t k = 0; k < narenas; k++)   /* (else what they hold overflows the stack) */
-            if (arenas[k].stack_n > mark_stack_cap / 2) {
-                InArena each(&arenas[k]);
-                pop_all(t);
-            }
-        if (young) {
-            remembered.v[left++] = remembered.v[i];
-        } else {
-            const std::uint32_t s = block_of(o);
-            bset(A->shifted, s + 1);
-        }
-    }
-    remembered.n = left;
-    /* what changes without the barrier: a generator's frame */
-    for (std::size_t i = 0; i < rescans.n; i++)
-        if (Object *const o = rescans.at(i); marked(reinterpret_cast<std::uintptr_t>(o)))
-            trace_object(o, t);
-}
-
-void thaw() noexcept
-{
-    for (std::uint32_t i = 0; i < narenas; i++)
-        for (std::uint32_t w = 0; w < arenas[i].words; w++)
-            arenas[i].shifted[w] &= arenas[i].start[w];
-    remembered.n = 0;
-    detail::any_frozen = false;
-}
-#endif
-
-/* [by_steps] the mark was made by steps: what is left of it is its end, and the sweep is by steps too */
-void mark_and_sweep(const void *sp, bool compacting, [[maybe_unused]] bool by_steps = false) noexcept
+void mark_and_sweep(const void *sp, bool compacting) noexcept
 {
     Tracer t(*detail::current, Tracer::Mode::mark, nullptr);
     for (std::uint32_t i = 0; i < narenas; i++)   /* (a compaction moves blocks into free ones; the sweep makes the free list again) */
         SNAKEHEAD_MINI_UNPOISON(arenas[i].region_lo, static_cast<std::size_t>(arenas[i].region_hi - arenas[i].region_lo));
     scanned = 0;
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    /* a mark under way is ended here: the blocks that it marked stay so, and those whose references change without the
-       barrier (a generator's frame) are traced again */
-    const bool fresh = !detail::current->state.marking;
-    if (fresh)
-        live_objects = 0;
-    else
-        for (std::size_t i = 0; i < rescans.n; i++)
-            if (Object *const o = rescans.at(i); marked(reinterpret_cast<std::uintptr_t>(o)))
-                trace_object(o, t);
-#else
     live_objects = 0;
-#endif
     walks_kept = true;
-#if defined(SNAKEHEAD_GC_FREEZE)
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    if (fresh)
-#endif
-        mark_frozen(t);
-#endif
     /* roots: objects handed over and not taken yet, Roots, root tracers, then RAM */
     for (std::size_t i = 0; i < kept.n; i++) {
         SNAKEHEAD_MINI_SOURCE(precise);   /* the collector's own table */
@@ -1677,17 +1395,6 @@ void mark_and_sweep(const void *sp, bool compacting, [[maybe_unused]] bool by_st
     }
     walks_kept = false;
     walked = Walked{};
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    detail::current->state.marking = false;
-    if (fresh)
-        work_last = t.marks() + live_objects;   /* (what the next one by steps has to expect) */
-    else if (test_mode)
-        verify_mark(t, sp);
-#endif
-#if defined(SNAKEHEAD_GC_FREEZE)
-    if (freeze_test != 0)
-        verify_mark(t, sp);
-#endif
     /* objects whose type keeps them, unreached: handed over (Type::keep) */
     for (std::size_t i = 0; i < rescans.n; i++) {
         Object *o = rescans.at(i);
@@ -1732,11 +1439,6 @@ void mark_and_sweep(const void *sp, bool compacting, [[maybe_unused]] bool by_st
 #endif
     if (compacting || move_stress)
         compact();
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    if (by_steps)
-        begin_sweep();
-    else
-#endif
     sweep();
     fig.scanned_bytes = scanned;
 #if defined(SNAKEHEAD_GC_MINI_MEASURE)
@@ -1747,7 +1449,7 @@ void mark_and_sweep(const void *sp, bool compacting, [[maybe_unused]] bool by_st
 
 /* Registers spilled into this frame, which stays under way while the stack is
  * scanned from below it. */
-__attribute__((noinline)) void collect_spilled(bool compacting, bool by_steps = false) noexcept
+__attribute__((noinline)) void collect_spilled(bool compacting) noexcept
 {
     std::jmp_buf regs;
 #if defined(__GNUC__)
@@ -1755,7 +1457,7 @@ __attribute__((noinline)) void collect_spilled(bool compacting, bool by_steps = 
 #endif
     setjmp(regs);
     volatile std::uintptr_t keep = reinterpret_cast<std::uintptr_t>(&regs);
-    mark_and_sweep(const_cast<std::uintptr_t *>(&keep), compacting, by_steps);
+    mark_and_sweep(const_cast<std::uintptr_t *>(&keep), compacting);
 }
 
 /* What has to be allocated since the last collection before a step collects: a quarter of the
@@ -1763,244 +1465,8 @@ __attribute__((noinline)) void collect_spilled(bool compacting, bool by_steps = 
 std::uint64_t step_at() noexcept
 {
     const std::uint64_t quarter = fig.arena_bytes / 4;
-    const std::uint64_t at = fig.live_bytes > quarter ? fig.live_bytes : quarter;
-    return at;
+    return fig.live_bytes > quarter ? fig.live_bytes : quarter;
 }
-
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-/* -- by steps (docs/design/mini-steps.md) ------------------------------------------------------------------ */
-
-std::uint64_t step_bytes = 256;               /* what is allocated between two steps (pace) */
-std::uint64_t next_step_at = 0;               /* since_mark's value at which the next step is due */
-std::uint32_t runs_done = 0, runs_last = 256;     /* the free runs that this sweep has made, and the last whole one */
-std::uint32_t sweep_arena_at = 0, sweep_at = 0;   /* the arena and the granule the sweep has come to */
-
-/* `most` units of the mark's work; true: nothing is left to trace */
-bool mark_some(Tracer &t, std::uint64_t most) noexcept
-{
-    detail::State &s = detail::current->state;
-    const std::uint64_t before = t.marks();
-    std::uint64_t objects = 0;
-    const auto used = [&] { return objects + (t.marks() - before); };
-    bool done = false;
-    while (used() < most) {
-        Arena *with = nullptr, *again = nullptr;
-        for (std::uint32_t i = 0; i < narenas; i++) {
-            if (arenas[i].stack_n > 0)
-                with = &arenas[i];
-            else if (arenas[i].overflow)
-                again = &arenas[i];
-        }
-        objects += 1;
-        if (with != nullptr) {
-            InArena in(with);
-            Object *const cell = A->stack[--A->stack_n], *const o = header_of(gidx(cell));
-            /* (a long list goes on in pieces, with what it holds traced in between: the stack stays short) */
-            if (s.partial == nullptr && o->type != nullptr && o->type->trace_range != nullptr) {
-                s.partial = o;
-                partial_next = 0;
-            } else if (o->type != nullptr && o->type->trace_range != nullptr && o->type->trace_range(o, t, 0, 32) != trace_done) {
-                /* (a second long one: after the first, whose elements it lies below) */
-                if (A->stack_n < mark_stack_cap)
-                    A->stack[A->stack_n++] = cell;
-                else
-                    overflowed(*A, gidx(cell));
-                trace_partial(t, 16);
-            } else if (o->type == nullptr || o->type->trace_range == nullptr) {
-                trace_object(o, t);
-            }
-        } else if (s.partial != nullptr) {
-            trace_partial(t, 16);
-        } else if (again != nullptr) {
-            InArena in(again);
-            const std::uint32_t g = next_live(A->redo);
-            A->redo = UINT32_MAX;
-            A->overflow = false;
-            if (g == A->ngran)
-                continue;
-            trace_object(header_of(g), t);
-            if (const std::uint32_t next = next_start(g + 1); next < A->ngran)
-                overflowed(*A, next);
-        } else {
-            done = true;
-            break;
-        }
-    }
-    work_done += used();
-    return done;
-}
-
-#endif
-#if defined(SNAKEHEAD_GC_MINI_STEPS) || defined(SNAKEHEAD_GC_FREEZE)
-/* In test mode a mark made by steps, or one beside frozen objects, is checked by a whole one: a block that this one marks and
-   that one did not is an object the barrier missed. */
-void verify_mark([[maybe_unused]] Tracer &t, [[maybe_unused]] const void *sp) noexcept
-{
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-    std::uint32_t *was[max_arenas];
-    for (std::uint32_t i = 0; i < narenas; i++) {
-        const std::size_t bytes = std::size_t{arenas[i].words} * sizeof(std::uint32_t);
-        was[i] = static_cast<std::uint32_t *>(std::malloc(bytes));
-        if (was[i] == nullptr)
-            std::abort();
-        std::memcpy(was[i], arenas[i].mark, bytes);
-        std::memset(arenas[i].mark, 0, bytes);
-    }
-    const std::uint32_t objects = live_objects;
-    for (std::size_t i = 0; i < kept.n; i++)
-        mark_word(reinterpret_cast<std::uintptr_t>(kept.at(i)));
-    for (Root *r = roots; r != nullptr; r = r->next)
-        if (r->trace_root != nullptr)
-            r->trace_root(r, t);
-    for (std::size_t i = 0; i < ntracers; i++)
-        tracers[i].fn(t, tracers[i].data);
-    drain(t);
-    if (!roots_known) {
-        scan_host_ranges(sp);
-        drain(t);
-    }
-    for (std::uint32_t i = 0; i < narenas; i++) {
-        InArena in(&arenas[i]);
-        for (std::uint32_t g = next_live(0); g < A->ngran; g = next_live(g + 1))
-            if (!btest(was[i], g)) {
-                std::fprintf(stderr, "gc-mini: the mark missed the object at granule %lu\n", static_cast<unsigned long>(g));
-                std::abort();
-            }
-        for (std::uint32_t w = 0; w < A->words; w++)
-            A->mark[w] |= was[i][w];
-        std::free(was[i]);
-    }
-    live_objects = objects;
-#endif
-}
-
-#endif
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-void begin_sweep() noexcept
-{
-    detail::current->state.sweeping = true;
-    sweep_arena_at = sweep_at = 0;
-    runs_done = 0;
-    for (std::uint32_t i = 0; i < narenas; i++) {
-        Arena &a = arenas[i];
-        for (auto &l : a.small_free)
-            l = nullptr;
-        a.large_free = nullptr;
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-        a.small_sizes = 0;
-#endif
-        a.free_bytes = 0;
-    }
-}
-
-/* `most` free runs made: what the program takes meanwhile comes from those that are */
-void sweep_some(std::uint32_t most) noexcept
-{
-    while (detail::current->state.sweeping && most-- > 0) {
-        InArena in(&arenas[sweep_arena_at]);
-        const std::uint32_t first = next_dead(sweep_at);
-        if (first != A->ngran) {
-            const std::uint32_t end = next_live(first);
-            set_range(A->start, first + 1, end, false);
-            set_range(A->alloc, first, end, false);
-            set_range(A->shifted, first, end, false);
-            SNAKEHEAD_MINI_UNPOISON(gptr(first), std::size_t{end - first} * gran);
-#if defined(SNAKEHEAD_GC_POISON) || defined(SNAKEHEAD_GC_DEBUG) || defined(SNAKEHEAD_DEBUG)
-            std::memset(gptr(first), 0xdb, std::size_t{end - first} * gran);
-#endif
-            free_push(first, end - first);
-            runs_done += 1;
-            A->free_bytes += std::size_t{end - first} * gran;
-            sweep_at = end;
-            if (end != A->ngran)
-                continue;
-        }
-        std::memset(A->mark, 0, std::size_t{A->words} * sizeof(std::uint32_t));
-        sweep_at = 0;
-        if (++sweep_arena_at < narenas)
-            continue;
-        detail::current->state.sweeping = false;
-        runs_last = runs_done;
-        std::size_t live = 0, free_b = 0;
-        for (std::uint32_t i = 0; i < narenas; i++) {
-            free_b += arenas[i].free_bytes;
-            live += std::size_t{arenas[i].ngran} * gran - arenas[i].free_bytes;
-        }
-        fig.live_bytes = live;
-        fig.free_bytes = free_b;
-        last_stats.live_bytes = live;
-    }
-}
-
-/* The mark under way given up, for a whole one: that one frees what died since this one began, too */
-void drop_mark() noexcept
-{
-    detail::State &s = detail::current->state;
-    if (!s.marking)
-        return;
-    s.marking = false;
-    s.partial = nullptr;
-    for (std::uint32_t i = 0; i < narenas; i++) {
-        arenas[i].stack_n = 0;
-        arenas[i].overflow = false;
-        arenas[i].redo = UINT32_MAX;
-        std::memset(arenas[i].mark, 0, std::size_t{arenas[i].words} * sizeof(std::uint32_t));
-    }
-}
-
-/* How many steps' parts this one is: more than one where more was allocated since the last than a step is for, up to four */
-std::uint32_t steps_due() noexcept
-{
-    const std::uint64_t behind = since_mark > next_step_at ? (since_mark - next_step_at) / step_bytes : 0;
-    return behind < 3 ? static_cast<std::uint32_t>(behind) + 1 : 4;
-}
-
-/* The units of work that a mark has before it, if it began now or is under way: the last one's, and what may be live of all that
-   was allocated since */
-std::uint64_t work_ahead() noexcept
-{
-    const std::uint64_t all = work_last == 0 ? (fig.arena_bytes - total_free()) / 10 : work_last + work_last / 8 + since_mark / 16;
-    const std::uint64_t done = detail::current->state.marking ? work_done : 0;
-    return all > done + all / 8 ? all - done : all / 8 + 1;
-}
-
-/* The free bytes that the program may take before the mark has to be done: not the last of them, which lie in pieces too small for
-   most of what is asked for */
-std::uint64_t usable_room() noexcept
-{
-    const std::uint64_t room = total_free(), kept_back = fig.arena_bytes / 24;
-    return room > kept_back ? (room - kept_back) / 8 * 7 : 0;
-}
-
-/* since_mark's value at which a mark is to begin: the usual one (step_at), or before that, while twice the room is left that the
-   program takes beside the mark at an easy pace */
-#ifndef SNAKEHEAD_GC_MINI_STEP_BYTES
-#define SNAKEHEAD_GC_MINI_STEP_BYTES 64
-#endif
-std::uint64_t begin_at() noexcept
-{
-    const std::uint64_t room = usable_room(), wanted = 2 * SNAKEHEAD_GC_MINI_STEP_BYTES * (work_ahead() / SNAKEHEAD_GC_MINI_STEP_WORK + 1);
-    const std::uint64_t early = since_mark + (room > wanted ? room - wanted : 0), usual = step_at();
-    return early < usual ? early : usual;
-}
-
-/* How much may be allocated before the next step: so much that the mark ends before the room does */
-void pace() noexcept
-{
-    step_bytes = 256;
-    if (detail::current->state.sweeping) {
-        /* (no mark can begin before the sweep ends: it takes a sixteenth of what the last one left free) */
-        const std::uint64_t each = (fig.arena_bytes - fig.live_bytes) / 16 * SNAKEHEAD_GC_MINI_STEP_RUNS / (runs_last + 1);
-        step_bytes = each < 16 ? 16 : each > 256 ? 256 : each;
-    } else if (detail::current->state.marking) {
-        /* (what is allocated beside the mark is marked too, a unit for every 12 bytes or so: at 576 bytes a step the mark
-           would never end, and it is the shorter the smaller they are) */
-        const std::uint64_t room = usable_room(), each = room * SNAKEHEAD_GC_MINI_STEP_WORK / (work_ahead() + room / 12);
-        step_bytes = each < 16 ? 16 : each > 256 ? 256 : each;
-    }
-    next_step_at = since_mark + step_bytes;
-}
-#endif
 
 /* On a microcontroller, how far the current heap is from its next step (State::to_step, negative
  * until then; count_allocated() advances it), so that a safe point (step_due()) is a test of its
@@ -2010,11 +1476,7 @@ void plan_step() noexcept
 {
 #if defined(SNAKEHEAD_MCU)
     detail::State &s = detail::current->state;
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    s.due_at = s.marking || s.sweeping ? next_step_at : begin_at();
-#else
     s.due_at = step_at();
-#endif
     s.to_step = test_mode ? 0 : static_cast<std::int64_t>(since_mark - s.due_at);
 #endif
 }
@@ -2026,12 +1488,6 @@ void collect_locked(bool compacting = false) noexcept
     ensure_arena();
     collecting = true;
     const std::uint64_t t0 = micros();
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    while (detail::current->state.sweeping)
-        sweep_some(UINT32_MAX);
-    if (compacting)   /* (its pins are of a while ago) */
-        drop_mark();
-#endif
     const std::uint64_t compactions_before = compactions;
     if (port.stop_world)
         port.stop_world();
@@ -2144,49 +1600,6 @@ namespace detail {
 /* (a block's granules are counted in 32 bits) */
 constexpr std::size_t max_block = std::size_t{1} << (UINTPTR_MAX > 0xffffffffu ? 35 : 31);
 
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-/* A block's n granules (min_gran or more) zeroed: up to 16 by stores of a fixed size, its two halves
-   overlapping, as a call of memset costs more than they do */
-inline void clear_block(std::uint8_t *p, std::uint32_t n) noexcept
-{
-    const std::size_t bytes = std::size_t{n} * gran;
-    if (n <= 4) {
-        std::memset(p, 0, 16);
-        std::memset(p + bytes - 16, 0, 16);
-    } else if (n <= 8) {
-        std::memset(p, 0, 32);
-        std::memset(p + bytes - 32, 0, 32);
-    } else if (n <= 16) {
-        std::memset(p, 0, 64);
-        std::memset(p + bytes - 64, 0, 64);
-    } else {
-        std::memset(p, 0, bytes);
-    }
-}
-
-/* n granules, 16 at most, from the first arena where take() would find them at once: a free block of just
-   that size, or the first large one's start while no smaller block is free. Null: take() looks. */
-inline std::uint8_t *take_at_once(Arena &a, std::uint32_t n) noexcept
-{
-    FreeBlock *const b = a.small_free[n];
-    if (b != nullptr) [[likely]] {
-        a.small_free[n] = b->next;
-        return reinterpret_cast<std::uint8_t *>(b);
-    }
-    FreeBlock *const l = a.large_free;
-    if (a.small_sizes >> (n + min_gran) != 0 || l == nullptr || l->n <= n + 16)
-        return nullptr;
-    auto *const p = reinterpret_cast<std::uint8_t *>(l);
-    const FreeBlock was = *l;
-    auto *const rest = reinterpret_cast<FreeBlock *>(p + std::size_t{n} * gran);
-    rest->next = was.next;
-    rest->n = was.n - n;
-    a.large_free = rest;
-    bset(a.start, static_cast<std::uint32_t>((p - a.lo) / gran) + n);
-    return p;
-}
-#endif
-
 Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
 {
     if (h.state.in_finalizer) [[unlikely]]
@@ -2196,24 +1609,6 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
     std::uint32_t n = static_cast<std::uint32_t>((bytes + gran - 1) / gran);
     if (n < min_gran)
         n = min_gran;
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-    if (n <= 16 && narenas != 0 && port.lock == nullptr && stress_every == 0) [[likely]] {
-        Arena &a = arenas[0];
-        if (std::uint8_t *const p = take_at_once(a, n)) [[likely]] {
-            const std::uint32_t g = static_cast<std::uint32_t>((p - a.lo) / gran);
-            if (g + n > a.dirty_end)
-                a.dirty_end = g + n;
-            bset(a.alloc, g);
-            SNAKEHEAD_MINI_UNPOISON(p, std::size_t{n} * gran);
-            clear_block(p, n);
-            a.free_bytes -= std::size_t{n} * gran;
-            detail::count_allocated(h, std::size_t{n} * gran);
-            since_mark += std::size_t{n} * gran;
-            *out = p;
-            return Status::ok;
-        }
-    }
-#endif
     const bool large = bytes >= SNAKEHEAD_GC_MINI_LARGE;
     lock();
     ensure_arena();
@@ -2224,24 +1619,11 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
     std::uint8_t *p = take_any(n, large);
     /* (collections held off: more memory first; one that is all taken is collected all the same, rather
      * than have the program end for what it let go of) */
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    while (p == nullptr && detail::current->state.sweeping && !collecting) {   /* (what is not swept yet) */
-        sweep_some(16);
-        p = take_any(n, large);
-    }
-#endif
     if (p == nullptr && detail::grow_first && grow(n, large))
         p = take_any(n, large);
     if (p == nullptr) {
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-        if (detail::current->state.marking) {   /* (the mark under way ended now: it keeps what died since it began) */
-            collect_locked();
-            p = take_any(n, large);
-        }
-        if (p == nullptr)
-#endif
         collect_locked();
-#if defined(SNAKEHEAD_GC_MINI_HOST_GROW) || defined(SNAKEHEAD_MCU)
+#if defined(SNAKEHEAD_GC_MINI_HOST_GROW)
         if (!large && crowded())
             grow(n, large);
 #endif
@@ -2273,23 +1655,14 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
     }
     /* (take_any left A on the arena it took p from) */
     const std::uint32_t g = gidx(p);
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-    /* (a granule more where the block had one to spare) */
-    const std::uint32_t size = g + n == A->ngran || btest(A->start, g + n) ? n : next_start(g + 1) - g;
-#else
     const std::uint32_t size = next_start(g + 1) - g;
-#endif
 #if defined(SNAKEHEAD_GC_MINI_HOST)
     if (g + size > A->dirty_end)
         A->dirty_end = g + size;
 #endif
     bset(A->alloc, g);
     SNAKEHEAD_MINI_UNPOISON(p, std::size_t{size} * gran);
-#if defined(SNAKEHEAD_GC_MINI_HOST)
-    clear_block(p, size);
-#else
     std::memset(p, 0, std::size_t{size} * gran);
-#endif
     A->free_bytes -= std::size_t{size} * gran;
     detail::count_allocated(h, std::size_t{size} * gran);
     since_mark += std::size_t{size} * gran;
@@ -2329,68 +1702,11 @@ Status note_finalizable(Heap &, Object *o) noexcept
     return ok ? Status::ok : Status::out_of_memory;
 }
 
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-void finish_partial(Heap &h) noexcept
-{
-    Tracer t(h, Tracer::Mode::mark, nullptr);
-    if (h.state.partial != nullptr)
-        trace_partial(t, ~std::uint64_t{0});
-}
-std::size_t partial_from(Heap &) noexcept { return partial_next; }
-void restart_partial(Heap &h) noexcept
-{
-    if (++restarts > 4)
-        finish_partial(h);
-    else
-        partial_next = 0;
-}
-#else
 void finish_partial(Heap &) noexcept {}
 std::size_t partial_from(Heap &) noexcept { return trace_done; }
 void restart_partial(Heap &) noexcept {}
-#endif
 void settle(const Object *) noexcept {}
-#if defined(SNAKEHEAD_GC_FREEZE)
-void changed_slow(const void *holder) noexcept
-{
-    const auto p = reinterpret_cast<std::uintptr_t>(holder);
-    if (p < arenas_lo || p >= arenas_hi)
-        return;
-    /* (mostly an object that is not frozen, by its start) */
-    if (const Arena &first = arenas[0]; p >= reinterpret_cast<std::uintptr_t>(first.lo) && p < reinterpret_cast<std::uintptr_t>(first.hi)) {
-        const std::uint32_t g = static_cast<std::uint32_t>((p - reinterpret_cast<std::uintptr_t>(first.lo)) / gran);
-        const std::uint32_t starts = first.start[g >> 5] >> (g & 31), frozen = first.shifted[g >> 5] >> (g & 31);
-        if ((starts & 1) != 0 && (g & 31) != 31 && (frozen & 2) == 0)
-            return;
-    }
-    Arena *const a = arena_of(p);
-    if (a == nullptr)
-        return;
-    lock();
-    {
-        InArena in(a);
-        const std::uint32_t s = block_near(p);
-        if (s != A->ngran && frozen_whole(s)) {
-            bclr(A->shifted, s + 1);
-            if (!remembered.push(header_of(s)))   /* (no room to remember it: nothing stays frozen) */
-                thaw();
-        }
-    }
-    unlock();
-}
-#endif
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-/* (no log: a store that the mark has to hear of marks its object at once) */
-void log_slow(Heap &, const Object *o) noexcept
-{
-    if (o == nullptr)
-        return;
-    SNAKEHEAD_MINI_SOURCE(value);
-    mark_word(reinterpret_cast<std::uintptr_t>(o));
-}
-#else
 void log_slow(Heap &, const Object *) noexcept {}
-#endif
 void fail_chunks(std::uint32_t) noexcept {}
 
 }  // namespace detail
@@ -2402,12 +1718,6 @@ void Tracer::mark(const Object *o) noexcept
     marks_ += 1;
     if (o == nullptr)
         return;
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    if (mode_ == Mode::barrier) {   /* (a store of a value with references in it, a tuple's) */
-        shade(o);
-        return;
-    }
-#endif
     if (mode_ == Mode::mark) {
         SNAKEHEAD_MINI_SOURCE(value);
         mark_word(reinterpret_cast<std::uintptr_t>(o));
@@ -2421,12 +1731,6 @@ void Tracer::edge_at(void *field, const Object *o) noexcept
     marks_ += 1;
     if (o == nullptr)
         return;
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    if (mode_ == Mode::barrier) {   /* (a store of a value with references in it, a tuple's) */
-        shade(o);
-        return;
-    }
-#endif
     if (mode_ == Mode::mark) {
         if (mark_reference(reinterpret_cast<std::uintptr_t>(o)))
             return;
@@ -2452,12 +1756,6 @@ void Tracer::tagged_edge_at(std::uint64_t &field, std::uint64_t tag) noexcept
 {
     marks_ += 1;
     const auto from = static_cast<std::uintptr_t>(field - tag);
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    if (mode_ == Mode::barrier) {   /* (a store of a value with references in it, a tuple's) */
-        shade(reinterpret_cast<const Object *>(from));
-        return;
-    }
-#endif
     if (mode_ == Mode::mark) {
         SNAKEHEAD_MINI_SOURCE(precise);   /* a field: a move would update it */
         mark_word(from);
@@ -2478,39 +1776,6 @@ void Tracer::other(const Object *) noexcept {}
 namespace mini {
 
 void set_roots_known(bool known) noexcept { roots_known = known; }
-
-#if defined(SNAKEHEAD_GC_FREEZE)
-std::uint64_t freeze() noexcept
-{
-    lock();
-    ensure_arena();
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    drop_mark();
-    while (detail::current->state.sweeping)
-        sweep_some(UINT32_MAX);
-#endif
-    std::uint64_t n = 0;
-    for (std::uint32_t i = 0; i < narenas; i++) {
-        InArena in(&arenas[i]);
-        for (std::uint32_t g = 0; g < A->ngran; g = next_start(g + 1))
-            if (btest(A->alloc, g)) {
-                bset(A->shifted, g + 1);
-                n += 1;
-            }
-    }
-    remembered.n = 0;
-    detail::any_frozen = n != 0;
-    unlock();
-    return n;
-}
-
-void unfreeze() noexcept
-{
-    lock();
-    thaw();
-    unlock();
-}
-#endif
 
 void exclude_range(const void *lo, const void *hi) noexcept
 {
@@ -2622,10 +1887,6 @@ void remove_root_tracer(RootTracerFn fn, void *data) noexcept
 Status collect() noexcept
 {
     lock();
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    if (!collecting && !detail::current->state.in_finalizer)
-        drop_mark();
-#endif
     collect_locked();
     unlock();
     return Status::ok;
@@ -2637,120 +1898,12 @@ Status collect() noexcept
 static std::uint64_t test_steps = 0;
 constexpr std::uint64_t test_period = 64;
 
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-static bool due_now = false;   /* (a step whose time the host gives: not put off until more is allocated) */
-/* The mark or the sweep under way, or one that is due, for `ns` of the clock: a step more while time is left */
-Status collect_within(std::int64_t ns) noexcept
-{
-    const std::int64_t until = now_ns() + ns;
-    const detail::State &s = detail::current->state;
-    due_now = s.marking || s.sweeping;
-    Status st = collect_step();
-    while (st == Status::ok && (s.marking || s.sweeping) && now_ns() < until) {
-        due_now = true;
-        st = collect_step();
-    }
-    due_now = false;
-    return st;
-}
-#else
 Status collect_within(std::int64_t) noexcept { return collect_step(); }
-#endif
 Status collect_paced(std::int64_t) noexcept { return collect_step(); }
 
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
 Status collect_step() noexcept
 {
     ensure_arena();
-#if defined(SNAKEHEAD_GC_FREEZE)
-    if (static std::uint64_t points = 0, times = 0; freeze_test != 0 && ++points >= freeze_test) {
-        points = 0;
-        (void)collect();
-        if (++times % 64 == 0)   /* (a long loop's points: ever fewer of them) */
-            freeze_test *= 2;
-        if (times % 8 == 0)
-            mini::unfreeze();
-        else
-            (void)mini::freeze();
-        return Status::ok;
-    }
-#endif
-    detail::State &s = detail::current->state;
-    if (collecting || s.in_finalizer)
-        return Status::ok;
-    if (!test_mode && !due_now && (s.marking || detail::current->state.sweeping ? since_mark < next_step_at : since_mark < begin_at() && !s.mark_asked)) {
-        plan_step();
-        return Status::ok;
-    }
-    lock();
-    collecting = true;
-    const std::uint64_t t0 = micros();
-    if (port.stop_world)
-        port.stop_world();
-    if (detail::current->state.sweeping) {
-        sweep_some(test_mode ? 1 : SNAKEHEAD_GC_MINI_STEP_RUNS * steps_due());
-    } else if (!s.marking) {
-#if defined(SNAKEHEAD_MCU)
-        if (crowded())
-            grow(min_gran, false);
-#endif
-        /* the mark begins: from the roots, which its end reads again */
-        live_objects = 0;
-        work_done = 0;
-        restarts = 0;
-        s.marking = true;
-        Tracer t(*detail::current, Tracer::Mode::mark, nullptr);
-#if defined(SNAKEHEAD_GC_FREEZE)
-        mark_frozen(t);
-#endif
-        for (std::size_t i = 0; i < kept.n; i++)
-            mark_word(reinterpret_cast<std::uintptr_t>(kept.at(i)));
-        for (Root *r = roots; r != nullptr; r = r->next)
-            if (r->trace_root != nullptr)
-                r->trace_root(r, t);
-        for (std::size_t i = 0; i < ntracers; i++)
-            tracers[i].fn(t, tracers[i].data);
-    } else {
-        Tracer t(*detail::current, Tracer::Mode::mark, nullptr);
-        if (mark_some(t, test_mode ? 1 : SNAKEHEAD_GC_MINI_STEP_WORK * steps_due())) {
-            collect_spilled(false, true);
-            work_last = work_done;
-            fig.collections += 1;
-            last_stats.collections = fig.collections;
-            last_stats.live_objects = live_objects;
-            since_mark = 0;
-            s.mark_asked = false;
-        }
-    }
-    if (port.start_world)
-        port.start_world();
-    const std::uint64_t us = micros() - t0;
-    fig.last_pause_us = us;
-    if (us > fig.longest_pause_us)
-        fig.longest_pause_us = us;
-    pace();
-    plan_step();
-    collecting = false;
-    unlock();
-    return Status::ok;
-}
-#else
-Status collect_step() noexcept
-{
-    ensure_arena();
-#if defined(SNAKEHEAD_GC_FREEZE)
-    if (static std::uint64_t points = 0, times = 0; freeze_test != 0 && ++points >= freeze_test) {
-        points = 0;
-        (void)collect();
-        if (++times % 64 == 0)   /* (a long loop's points: ever fewer of them) */
-            freeze_test *= 2;
-        if (times % 8 == 0)
-            mini::unfreeze();
-        else
-            (void)mini::freeze();
-        return Status::ok;
-    }
-#endif
     if (test_mode && ++test_steps % test_period == 0)
         return collect();
     /* (request_mark(): memory outside the heap waits for the finalizers of what owns it) */
@@ -2759,23 +1912,18 @@ Status collect_step() noexcept
     plan_step();
     return Status::ok;
 }
-#endif
 
 Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
 {
     const std::int64_t t0 = now_ns();
     const std::uint64_t before = fig.collections;
-#if defined(SNAKEHEAD_GC_MINI_STEPS)
-    const Status st = collect_within(deadline_ns - t0);
-#else
     const Status st = collect_step();
-#endif
     if (report != nullptr) {
         *report = BoxReport{};
         report->box_ns = deadline_ns - t0;
         report->used_ns = now_ns() - t0;
         report->started_mark = report->finished_mark = fig.collections != before;
-        report->idle = !detail::current->state.marking && !detail::current->state.sweeping;
+        report->idle = true;
         report->overrun = report->used_ns > report->box_ns + the_settings.overrun_margin_ns;
     }
     return st;

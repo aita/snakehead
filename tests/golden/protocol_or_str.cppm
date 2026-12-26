@@ -14,95 +14,92 @@ export module protocol_or_str;
 
 import snakehead;
 
-namespace snk::protocol_or_str {
-
-namespace py = snakehead;
-using py::Object, py::str;
-
-}  // namespace snk::protocol_or_str
-
 export namespace snk::protocol_or_str {
 
 // L6: class PathLike(Protocol):
-struct PathLike : Object {
+struct PathLike : snakehead::Object {
 
     // L7: def __fspath__(self) -> str:
-    virtual str snk_u_ZuZufspath_Zu() = 0;
+    virtual snakehead::str snk_u_ZuZufspath_Zu() = 0;
 
-    virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
-// a T that conforms to PathLike, stored as a PathLike (type erasure): its functions call the
-//         object's
+// a T that conforms to PathLike, stored as a PathLike (type erasure): its functions call the object's
 template <class T>
 struct PathLike_of final : PathLike {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     T obj;
 
     explicit PathLike_of(T obj);
 
-    str snk_u_ZuZufspath_Zu() override;
+    snakehead::str snk_u_ZuZufspath_Zu() override;
 
-    Object* snk_object_() const override { return py::proto_object(obj); }
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 template <class T> PathLike_of<T>::PathLike_of(T obj) : obj(obj) {}
 
-template <class T> str PathLike_of<T>::snk_u_ZuZufspath_Zu()
+template <class T> snakehead::str PathLike_of<T>::snk_u_ZuZufspath_Zu()
 {
     return obj->snk_u_ZuZufspath_Zu();
 }
 
-template <class T> void PathLike_of<T>::trace_fields(py::Tracer& t) const
+template <class T> void PathLike_of<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->obj);
+    snakehead::trace(t, this->obj);
 }
 
-template <class T> const py::GcType PathLike_of<T>::gc_type{sizeof(PathLike_of<T>),
-        &py::trace_object<PathLike_of<T>>, nullptr, false, 0, &PathLike_of<T>::descriptor};
-template <class T> const py::Descriptor PathLike_of<T>::descriptor{"PathLike", nullptr,
-        &PathLike_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0,
-        py::object_offset_of<PathLike_of<T>>};
+template <class T> const snakehead::GcType PathLike_of<T>::gc_type{sizeof(PathLike_of<T>),
+                                                                   &snakehead::trace_object<PathLike_of<T>>,
+                                                                   nullptr, false, 0,
+                                                                   &PathLike_of<T>::descriptor};
+template <class T> const snakehead::Descriptor PathLike_of<T>::descriptor{"PathLike", nullptr,
+                                                                          &PathLike_of<T>::gc_type,
+                                                                          nullptr, 0,
+                                                                          snakehead::Kind::Class, 0,
+                                                                          snakehead::object_offset_of<PathLike_of<T>>};
 
 // what PathLike asks of a class (the checker has checked the types)
 template <class T>
 concept PathLike_protocol = requires(T x) { x->snk_u_ZuZufspath_Zu(); };
 
 // L10: class Here:
-struct Here : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Here : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
 
     // L11: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L14: def __fspath__(self) -> str:
-    virtual str snk_u_ZuZufspath_Zu();
+    virtual snakehead::str snk_u_ZuZufspath_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L18: class There(Here):
 struct There : Here {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L19: def __fspath__(self) -> str:
-    SNK_SMALL str snk_u_ZuZufspath_Zu() override;
+    SNK_SMALL snakehead::str snk_u_ZuZufspath_Zu() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L23: def path_of(p: str | PathLike) -> str:
-SNK_SMALL str path_of(std::variant<PathLike*, str> p);
+SNK_SMALL snakehead::str path_of(std::variant<PathLike*, snakehead::str> p);
 
 // L29: def second(a: str, p: str | PathLike | None = None) -> str:
-SNK_SMALL str second(str a, std::variant<PathLike*, str, std::monostate> p =
-        std::variant<PathLike*, str, std::monostate>{std::in_place_index<2>});
+SNK_SMALL snakehead::str second(snakehead::str a, std::variant<PathLike*, snakehead::str,
+                                std::monostate> p = std::variant<PathLike*, snakehead::str,
+                                std::monostate>{std::in_place_index<2>});
 
 // L33: def main() -> None:
 void main();
@@ -110,8 +107,7 @@ void main();
 // protocol_or_str.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (protocol_or_str.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (protocol_or_str.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L42: main()

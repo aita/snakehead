@@ -1,47 +1,51 @@
 snakehead-sourcemap 1
 file recursion_limit_deep.cppm recursion_limit_deep.py
 0 62 main()
-58 11 class Leaf:
-77 16 class Sum:
-105 36 def count(n: int) -> Iterator[int]:
+54 11 class Leaf:
+73 16 class Sum:
+99 36 def count(n: int) -> Iterator[int]:
 file recursion_limit_deep.impl.cpp recursion_limit_deep.py
 0 62 main()
+g 25
 g 31
-g 37
-g 50
-g 69
-90 37 if n > 0:
-92 38 yield n
-102 39 yield from count(n - 1)
-c 81 118 36 count
-145 21 def total(e: Leaf | Sum) -> int:
-150 23 case Leaf(value=v):
-152 24 return v
-154 25 case Sum(left=a, right=b):
-157 26 return total(a) + total(b)
-f 146 163 21 total
-166 29 def nested(n: int) -> Leaf | Sum:
-170 30 e: Leaf | Sum = Leaf(0)
-173 31 for i in range(n):
-186 32 e = Sum(e, Leaf(i))
-199 33 return e
-f 167 200 29 nested
-203 42 def deep() -> None:
-210 43 e = nested(1050)
-212 44 print(total(e), e == nested(1050), e == nested(1049), {e: 1}[nested(1050)])
-224 45 print(len(repr(e)))
-228 46 print(sum(count(1050)))
-f 204 237 42 deep
-240 49 def main() -> None:
-244 50 try:
-246 51 print(total(nested(1050)))
-l 245 250
-251 53 print("past the default")
-l 251 252
-253 54 sys.setrecursionlimit(10000)
-254 55 try:
-255 56 deep()
-l 255 256
-257 58 print("past what this target holds")
-l 257 258
-f 241 259 49 main
+g 52
+g 71
+109 37 if n > 0:
+111 38 yield n
+122 39 yield from count(n - 1)
+c 97 142 36 count
+182 21 def total(e: Leaf | Sum) -> int:
+190 23 case Leaf(value=v):
+195 24 return v
+197 25 case Sum(left=a, right=b):
+206 26 return total(a) + total(b)
+f 183 215 21 total
+218 29 def nested(n: int) -> Leaf | Sum:
+223 30 e: Leaf | Sum = Leaf(0)
+226 31 for i in range(n):
+250 32 e = Sum(e, Leaf(i))
+257 31 for i in range(n):
+261 32 e = Sum(e, Leaf(i))
+266 33 return e
+f 219 267 29 nested
+270 42 def deep() -> None:
+278 43 e = nested(1050)
+283 44 print(total(e), e == nested(1050), e == nested(1049), {e: 1}[nested(1050)])
+315 45 print(len(repr(e)))
+324 46 print(sum(count(1050)))
+f 271 343 42 deep
+346 49 def main() -> None:
+352 50 try:
+356 51 print(total(nested(1050)))
+l 353 366
+368 53 print("past the default")
+l 367 370
+371 50 try:
+372 54 sys.setrecursionlimit(10000)
+375 55 try:
+378 56 deep()
+l 376 380
+382 58 print("past what this target holds")
+l 381 384
+385 55 try:
+f 347 386 49 main

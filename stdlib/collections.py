@@ -25,25 +25,12 @@ while iterating; most_common(n) by a sort, without heapq; Counter's __eq__ and o
 deque is written here: two lists, not CPython's blocks.
 """
 
-import sys
 from collections.abc import Callable, Iterable, Iterator
 
 # (the odict_ views are not in CPython's __all__: a program that calls keys(), values() or items()
 # names them, which only names in __all__ allow)
 __all__ = ["ChainMap", "Counter", "OrderedDict", "chainmap_items", "chainmap_keys", "chainmap_values", "defaultdict", "deque",
            "odict_items", "odict_keys", "odict_values"]
-
-
-def _size(n: int) -> int:
-    """n, which a C integer holds (a Py_ssize_t)"""
-    if not -sys.maxsize - 1 <= n <= sys.maxsize:
-        raise OverflowError("Python int too large to convert to C ssize_t")
-    return n
-
-
-def _bad_index(i: int) -> IndexError:
-    fits = -sys.maxsize - 1 <= i <= sys.maxsize
-    return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
 
 
 def _deque_items[T](d: "deque[T]", state: int) -> Iterator[T]:
@@ -84,7 +71,7 @@ class deque[T]:
     # is not the one it began with.
 
     def __init__(self, iterable: Iterable[T] | None = None, maxlen: int | None = None) -> None:
-        if maxlen is not None and _size(maxlen) < 0:
+        if maxlen is not None and maxlen < 0:
             raise ValueError("maxlen must be non-negative")
         self._left: list[T] = []
         self._right: list[T] = []
@@ -180,7 +167,7 @@ class deque[T]:
         if i < 0:
             i += n + len(self._right)
         if i < 0 or i >= n + len(self._right):
-            raise _bad_index(i)
+            raise IndexError("deque index out of range")
         if i < n:
             return self._left[n - 1 - i]
         return self._right[i - n]
@@ -190,7 +177,7 @@ class deque[T]:
         if i < 0:
             i += n + len(self._right)
         if i < 0 or i >= n + len(self._right):
-            raise _bad_index(i)
+            raise IndexError("deque index out of range")
         if i < n:
             self._left[n - 1 - i] = x
         else:
@@ -201,7 +188,7 @@ class deque[T]:
         if i < 0:
             i += n + len(self._right)
         if i < 0 or i >= n + len(self._right):
-            raise _bad_index(i)
+            raise IndexError("deque index out of range")
         if i < n:
             del self._left[n - 1 - i]
         else:
@@ -253,7 +240,6 @@ class deque[T]:
     def rotate(self, n: int = 1, /) -> None:
         """Rotate the deque n steps to the right.  If n is negative, rotates left."""
         size = len(self)
-        _size(n)
         if size <= 1:
             return
         n %= size
@@ -276,7 +262,6 @@ class deque[T]:
 
     def insert(self, i: int, x: T, /) -> None:
         """Insert value before index."""
-        _size(i)
         n = len(self._left)
         size = n + len(self._right)
         if size == self._limit:

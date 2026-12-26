@@ -20,14 +20,11 @@ import shlex;
 
 namespace snk::std_shlex {
 
-namespace py = snakehead;
-using py::list, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -39,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,7 +49,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::std_shlex {
 
 // L7: def tokens(lexer: shlex.shlex) -> list[str]:
-list<str> tokens(::snk::shlex::shlex* lexer);
+snakehead::list<snakehead::str> tokens(::snk::shlex::shlex* lexer);
 
 // L16: def main() -> None:
 void main();
@@ -60,8 +57,7 @@ void main();
 // std_shlex.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_shlex.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (std_shlex.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L16: def main() -> None:

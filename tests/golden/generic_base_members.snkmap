@@ -1,89 +1,91 @@
 snakehead-sourcemap 1
 file generic_base_members.cppm generic_base_members.py
-32 8 class Box[T]:
-62 9 def __init__(self, item: T) -> None:
-66 10 self.item = item
-67 11 self.items: list[T] = [item]
-f 63 68 9 __init__
-71 13 def size(self) -> int:
-73 14 return len(self.items)
-77 16 def me(self) -> Self:
-79 17 return self
-83 19 def when(self, k: bool) -> Self | None:
-85 20 return self if k else None
-89 22 def __enter__(self) -> Self:
-91 23 return self
-96 25 def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
-100 26 self.items.clear()
-f 97 102 25 __exit__
-117 29 class IntBox(Box[int]):
-131 41 class Late(Box[int]):
-144 48 class Below[U](Box[U]):
-162 49 def get(self) -> U:
-167 50 return self.me().item
-f 163 169 49 get
-172 52 def again(self) -> Self:
-177 53 return self.me()
-f 173 179 52 again
-182 55 def set(self, item: U) -> None:
-184 56 self.item = item
-199 59 class Text(Below[str]):
-207 63 class Pair[A, B](Box[B]):
-220 64 def __init__(self, a: A, b: B) -> None:
-224 65 super().__init__(b)
-225 66 self.a = a
-f 221 226 64 __init__
-249 69 def swap_in[T](c: Box[T], x: T) -> T:
-251 70 old = c.item
-252 71 c.item = x
-253 72 return old
-257 75 def first[T](cs: list[Box[T]]) -> T:
-262 76 return cs[0].item
-f 258 265 75 first
-268 79 def value_or[T](c: Box[T] | None, d: T) -> T:
-270 80 return c.item if c is not None else d
+21 8 class Box[T]:
+50 9 def __init__(self, item: T) -> None:
+55 10 self.item = item
+56 11 self.items: list[T] = [item]
+f 51 57 9 __init__
+60 13 def size(self) -> int:
+62 14 return len(self.items)
+66 16 def me(self) -> Self:
+68 17 return self
+72 19 def when(self, k: bool) -> Self | None:
+74 20 return self if k else None
+78 22 def __enter__(self) -> Self:
+80 23 return self
+84 25 def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+89 26 self.items.clear()
+f 85 91 25 __exit__
+109 29 class IntBox(Box[int]):
+123 41 class Late(Box[int]):
+136 48 class Below[U](Box[U]):
+154 49 def get(self) -> U:
+160 50 return self.me().item
+f 155 163 49 get
+166 52 def again(self) -> Self:
+172 53 return self.me()
+f 167 175 52 again
+178 55 def set(self, item: U) -> None:
+180 56 self.item = item
+201 59 class Text(Below[str]):
+209 63 class Pair[A, B](Box[B]):
+222 64 def __init__(self, a: A, b: B) -> None:
+230 65 super().__init__(b)
+233 66 self.a = a
+f 223 234 64 __init__
+268 69 def swap_in[T](c: Box[T], x: T) -> T:
+270 70 old = c.item
+271 71 c.item = x
+272 72 return old
+276 75 def first[T](cs: list[Box[T]]) -> T:
+281 76 return cs[0].item
+f 277 284 75 first
+287 79 def value_or[T](c: Box[T] | None, d: T) -> T:
+289 80 return c.item if c is not None else d
 file generic_base_members.impl.cpp generic_base_members.py
-26 30 def set(self, item: int) -> int:
-30 31 self.item = item
-31 32 size = self.size()
-32 33 return size
-f 27 33 30 set
-36 35 def add(self, x: int) -> int:
-38 36 items = self.items
-39 37 items.append(x)
-40 38 return len(items)
-44 42 def __init__(self) -> None:
-48 43 super().__init__(1)
-49 44 self.next = self.item + 1
-50 45 self.after = self.next + len(self.items)
-f 45 51 42 __init__
-54 102 def held() -> int:
-61 103 with IntBox(8) as ib:
-68 104 return ib.set(9) + ib.item
-l 63 70
-71 103 with IntBox(8) as ib:
-f 55 72 102 held
-75 83 b = IntBox(1)
-99 84 print(b.set(5), b.item, b.add(3), b.items)
-104 85 late = Late()
-106 86 print(late.next, late.after)
-110 88 print(Below(1).me().item, Below("a").me().get(), Text("z").me().again().me().item)
-129 89 t = Text("q")
-131 90 t.set("r")
-133 91 print(t.get())
-136 92 maybe = Below(2).when(True)
-149 93 if maybe is not None:
-151 94 print(maybe.get(), Below(2).when(False) is None)
-167 95 with Below(5) as w:
-176 96 print(w.get(), w.items)
-l 169 178
-179 97 print(w.items)
-182 98 with Text("in") as tw:
-189 99 print(tw.again().get())
-l 183 194
-197 107 print(held())
-201 109 print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
-213 110 boxes: list[Box[int]] = [IntBox(7)]
-218 111 print(first(boxes))
-f 76 220 1 <module>
-224 83 b = IntBox(1)
+21 30 def set(self, item: int) -> int:
+26 31 self.item = item
+27 32 size = self.size()
+28 33 return size
+f 22 29 30 set
+32 35 def add(self, x: int) -> int:
+34 36 items = self.items
+35 37 items.append(x)
+36 38 return len(items)
+55 42 def __init__(self) -> None:
+62 43 super().__init__(1)
+65 44 self.next = self.item + 1
+66 45 self.after = self.next + len(self.items)
+f 56 67 42 __init__
+103 102 def held() -> int:
+113 103 with IntBox(8) as ib:
+125 104 return ib.set(9) + ib.item
+l 117 128
+129 103 with IntBox(8) as ib:
+f 104 131 102 held
+134 83 b = IntBox(1)
+163 84 print(b.set(5), b.item, b.add(3), b.items)
+175 85 late = Late()
+182 86 print(late.next, late.after)
+187 88 print(Below(1).me().item, Below("a").me().get(), Text("z").me().again().me().item)
+243 89 t = Text("q")
+250 90 t.set("r")
+252 91 print(t.get())
+259 92 maybe = Below(2).when(True)
+281 93 if maybe is not None:
+283 94 print(maybe.get(), Below(2).when(False) is None)
+315 95 with Below(5) as w:
+332 96 print(w.get(), w.items)
+l 320 337
+338 95 with Below(5) as w:
+339 97 print(w.items)
+344 98 with Text("in") as tw:
+360 99 print(tw.again().get())
+l 348 372
+373 98 with Text("in") as tw:
+375 107 print(held())
+381 109 print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
+405 110 boxes: list[Box[int]] = [IntBox(7)]
+412 111 print(first(boxes))
+f 135 417 1 <module>
+420 83 b = IntBox(1)

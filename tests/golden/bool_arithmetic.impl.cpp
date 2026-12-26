@@ -17,80 +17,102 @@ import snakehead;
 
 namespace snk::bool_arithmetic {
 
-namespace py = snakehead;
-using py::Int, py::list;
-
-constexpr const char* snk_file_ = "bool_arithmetic.py";
-
 // L5: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 5, void);
-
+    static constexpr snakehead::Function fn_{"main", "bool_arithmetic.py", 5};
+    SNK_FRAME(void);
+    SNK_ENTER();
     std::int64_t three = 3;
-    std::int64_t one = 1;  SNK_ROOTS((list<bool>) flags, (list<Int>) comp);
-    py::print(Int(true).value() + Int(true).value(), -Int(true).value(), Int(true), Int(true),
-            5 > three && three == Int(true), 5 > one && one == Int(true));  SNK_GC();
+    std::int64_t one = 1;
+    SNK_ROOTS(depth_.context(), snakehead::list<bool>, snakehead::list<snakehead::Int>);
+    snakehead::print(snakehead::Int(true).value() + snakehead::Int(true).value(),
+                     -snakehead::Int(true).value(), snakehead::Int(true), snakehead::Int(true),
+                     5 > three && three == snakehead::Int(true),
+                     5 > one && one == snakehead::Int(true));
+    snakehead::shadow::safe_point();
     bool t = true;
     bool f = false;
-    py::print(Int(t).value() + 1, py::to_float(Int(t)) * 2.5, Int(t).value() - Int(f).value(),
-            py::truediv(Int(t), 2), py::floordiv64(Int(t).value(), 1), py::mod64(Int(t).value(), 2),
-            py::pow64(Int(t).value(), 3), py::lshift64(Int(t).value(), 3), Int(t).value() & 3,
-            bool(t | f), bool(t ^ t), 7 - Int(t).value());  SNK_CHECK_GC(11);
-    // L12: print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t
-    //         <= 2)
-    double snk_u = py::to_float(Int(t));
-    Int snk_u_1 = Int(f);
-    Int snk_u_2 = Int(f);
-    std::int64_t snk_u_3 = -Int(f).value();
-    Int snk_u_4 = Int(t);
-    bool snk_u_5 = Int(t) < 2;
-    bool snk_u_6 = Int(f) < Int(t);
-    bool snk_u_7 = Int(t) == 1;
-    bool snk_u_8 = 1 == Int(t);
-    bool snk_u_9 = Int(t) >= Int(f);
-    std::int64_t tmp_1 = Int(t).value() + Int(t).value();
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8,
-            snk_u_9, 1 < tmp_1 && tmp_1 <= 2);  SNK_GC();
+    snakehead::print(snakehead::Int(t).value() + 1, snakehead::to_float(snakehead::Int(t)) * 2.5,
+                     snakehead::Int(t).value() - snakehead::Int(f).value(),
+                     snakehead::truediv(snakehead::Int(t), 2),
+                     snakehead::floordiv64(snakehead::Int(t).value(), 1),
+                     snakehead::mod64(snakehead::Int(t).value(), 2),
+                     snakehead::pow64(snakehead::Int(t).value(), 3),
+                     snakehead::lshift64(snakehead::Int(t).value(), 3),
+                     snakehead::Int(t).value() & 3, bool(t | f), bool(t ^ t),
+                     7 - snakehead::Int(t).value());
+    SNK_CHECK(11);
+    snakehead::shadow::safe_point();
+    // L12: print(float(t), int(f), abs(f), -f, +t, t < 2, f < t, t == 1, 1 == t, t >= f, 1 < t + t <= 2)
+    double snk_u = snakehead::to_float(snakehead::Int(t));
+    snakehead::Int snk_u_1 = snakehead::Int(f);
+    snakehead::Int snk_u_2 = snakehead::Int(f);
+    std::int64_t snk_u_3 = -snakehead::Int(f).value();
+    snakehead::Int snk_u_4 = snakehead::Int(t);
+    bool snk_u_5 = snakehead::Int(t) < 2;
+    bool snk_u_6 = snakehead::Int(f) < snakehead::Int(t);
+    bool snk_u_7 = snakehead::Int(t) == 1;
+    bool snk_u_8 = 1 == snakehead::Int(t);
+    bool snk_u_9 = snakehead::Int(t) >= snakehead::Int(f);
+    std::int64_t tmp_1 = snakehead::Int(t).value() + snakehead::Int(t).value();
+    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8,
+                     snk_u_9, 1 < tmp_1 && tmp_1 <= 2);
+    snakehead::shadow::safe_point();
     std::int64_t n = 3;
-    n += Int(t).value();
-    n -= Int(f).value();
-    py::print(n, py::list_sum(list<Int>{Int(t), Int(f), Int(t)}),
-            2.0 == Int(Int(t).value() + Int(t).value()));  SNK_CHECK_GC(16);
-    list<bool> flags{true, false, true};  SNK_KEEP(flags);
+    n += snakehead::Int(t).value();
+    n -= snakehead::Int(f).value();
+    snakehead::print(n,
+                     snakehead::list_sum(snakehead::list<snakehead::Int>{snakehead::Int(t), snakehead::Int(f), snakehead::Int(t)}),
+                     2.0 == snakehead::Int(snakehead::Int(t).value() + snakehead::Int(t).value()));
+    SNK_CHECK(16);
+    snakehead::shadow::safe_point();
+    snakehead::list<bool> flags{true, false, true};
+    snakehead::shadow::root<0>(snk_roots_, flags);
     // L18: print(sum(int(x) for x in flags), [x * 10 for x in flags])
-    std::int64_t sum_of_comp = 0;
-    for (bool x : flags) {  SNK_GC_POLL(18);
-        sum_of_comp += Int(x).value();
+    std::int64_t snk_h_sum_of_comp_18_13 = 0;
+    for (bool snk_h_v_x_18_13 : flags) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(18);
+        snk_h_sum_of_comp_18_13 += snakehead::Int(snk_h_v_x_18_13).value();
     }
-    list<Int> comp;  SNK_KEEP(comp);
-    for (bool x_2 : flags) {  SNK_GC_POLL(18);
-        comp.append(py::small(Int(x_2).value() * 10));
+    snakehead::list<snakehead::Int> snk_h_comp_18_38;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_38);
+    for (bool snk_h_v_x_18_38 : flags) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(18);
+        snk_h_comp_18_38.append(snakehead::small(snakehead::Int(snk_h_v_x_18_38).value() * 10));
     }
-            SNK_DROP(flags);
-    py::print(sum_of_comp, comp);  SNK_DROP(comp); SNK_CHECK_GC(18);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::print(snk_h_sum_of_comp_18_13, snk_h_comp_18_38);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_38);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(18);
+    snakehead::shadow::safe_point();
 }
 
 // bool_arithmetic.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    bool_arithmetic::main();  SNK_CHECK_GC(21);
+    static constexpr snakehead::Function fn_{"<module>", "bool_arithmetic.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::bool_arithmetic::main();
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (bool_arithmetic.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (bool_arithmetic.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -98,8 +120,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    bool_arithmetic::snk_h_init();  SNK_CHECK(21);
+    ::snk::bool_arithmetic::snk_h_init();
+    SNK_CHECK(21);
 }
 
 }  // namespace snk::bool_arithmetic

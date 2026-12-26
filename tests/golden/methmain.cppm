@@ -14,38 +14,29 @@ export module methmain;
 import snakehead;
 import methlib;
 
-namespace snk::methmain {
-
-namespace py = snakehead;
-using py::Int;
-
-}  // namespace snk::methmain
-
 export namespace snk::methmain {
 
 // L15: class C(methlib.C):
 struct C : ::snk::methlib::C {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L16: @mine def m(self, x: int) -> int:
-    SNK_SMALL Int _decorated_methmain_1_C_m(Int x);
+    SNK_SMALL snakehead::Int _decorated_methmain_1_C_m(snakehead::Int x);
 
     // L16: mine def m(self, x: int) -> int:
-    SNK_SMALL Int m(Int x) override;
+    SNK_SMALL snakehead::Int m(snakehead::Int x) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // methmain.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (methmain.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (methmain.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import methlib from collections.abc import Callable def mine[**P, R](f: Callable[P, R]) ->
-//         Callable[P, R]:
+// L3: import methlib from collections.abc import Callable def mine[**P, R](f: Callable[P, R]) -> Callable[P, R]:
 void snk_h_start();
 
 }  // namespace snk::methmain

@@ -14,81 +14,73 @@ export module print_top_order;
 
 import snakehead;
 
-namespace snk::print_top_order {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::str;
-
-}  // namespace snk::print_top_order
-
 export namespace snk::print_top_order {
 
 // L7: class P:
-struct P : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct P : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    SNK_SMALL str str_();
+    SNK_SMALL snakehead::str str_();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L12: @dataclass
 // L13: class D:
-struct D : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int a{};
-    Int b{};
+struct D : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int a{};
+    snakehead::Int b{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int a, Int b);
+    void init_(snakehead::Int a, snakehead::Int b);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L22: class Q:
-struct Q : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Q : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    SNK_SMALL Int v();
+    SNK_SMALL snakehead::Int v();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
-inline Int n{};
+inline snakehead::Int n{};
 inline D* d{};
 inline Q* q{};
-inline Int m{};
+inline snakehead::Int m{};
 inline bool snk_h_set_m{};
-inline Int i{};
+inline snakehead::Int i{};
 inline bool snk_h_set_i{};
 
 // L30: def side() -> str:
-SNK_SMALL str side();
+SNK_SMALL snakehead::str side();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, n);
-    py::trace(tracer, d);
-    py::trace(tracer, q);
-    py::trace(tracer, m);
-    py::trace(tracer, i);
+    snakehead::trace(snk_h_tracer, n);
+    snakehead::trace(snk_h_tracer, d);
+    snakehead::trace(snk_h_tracer, q);
+    snakehead::trace(snk_h_tracer, m);
+    snakehead::trace(snk_h_tracer, i);
 }
 
 // print_top_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (print_top_order.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (print_top_order.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L18: n = 0 d = D(1, 2) class Q:

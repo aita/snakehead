@@ -1,58 +1,58 @@
 snakehead-sourcemap 1
 file dynamic_object_index.cppm dynamic_object_index.py
-26 5 class At:
-48 33 attempt(lambda: xs[At(7)])
-56 34 attempt(lambda: xs[pick("a")])
-64 35 attempt(lambda: "abc"[pick(1.5)])
-71 36 attempt(lambda: [1, 2][pick(None)])
-g 99
-100 36 attempt(lambda: [1, 2][pick(None)])
-g 103
-104 36 attempt(lambda: [1, 2][pick(None)])
+18 5 class At:
+40 33 attempt(lambda: xs[At(7)])
+48 34 attempt(lambda: xs[pick("a")])
+56 35 attempt(lambda: "abc"[pick(1.5)])
+63 36 attempt(lambda: [1, 2][pick(None)])
+g 87
+g 88
+89 36 attempt(lambda: [1, 2][pick(None)])
 file dynamic_object_index.impl.cpp dynamic_object_index.py
-24 6 def __init__(self, n):
-26 7 self.n = n
-30 9 def __index__(self):
-34 10 print("at", self.n, end=" ")
-35 11 return self.n
-f 31 36 9 __index__
-39 14 def attempt(f):
-43 15 try:
-45 16 print(f())
-l 44 47
-49 18 print(type(e).__name__, e)
-l 48 51
-f 40 52 14 attempt
-55 21 def pick(x):
-57 22 return x
-60 33 attempt(lambda: xs[At(7)])
-f 61 68 33 <lambda>
-70 34 attempt(lambda: xs[pick("a")])
-f 71 78 34 <lambda>
-80 35 attempt(lambda: "abc"[pick(1.5)])
-f 81 102 35 <lambda>
-104 36 attempt(lambda: [1, 2][pick(None)])
-f 105 127 36 <lambda>
-130 25 def main() -> None:
-135 26 a = At(1)
-146 27 xs = [1, 2, 3]
-150 28 print([1, 2, 3][a])
-166 29 print(xs[a], "abc"[a], (4, 5)[a], xs[a:])
-189 30 xs[a] = 9
-190 31 xs[At(0)] += 5
-197 32 print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
-223 33 attempt(lambda: xs[At(7)])
-g 227
-228 33 attempt(lambda: xs[At(7)])
-231 34 attempt(lambda: xs[pick("a")])
-g 235
-236 34 attempt(lambda: xs[pick("a")])
-239 35 attempt(lambda: "abc"[pick(1.5)])
-g 243
-244 35 attempt(lambda: "abc"[pick(1.5)])
-247 36 attempt(lambda: [1, 2][pick(None)])
-g 251
-252 36 attempt(lambda: [1, 2][pick(None)])
-f 131 257 25 main
-260 39 main()
-f 261 265 1 <module>
+18 6 def __init__(self, n):
+20 7 self.n = n
+24 9 def __index__(self):
+29 10 print("at", self.n, end=" ")
+31 11 return self.n
+f 25 32 9 __index__
+48 14 def attempt(f):
+55 15 try:
+59 16 print(f())
+l 56 68
+72 18 print(type(e).__name__, e)
+l 69 86
+87 15 try:
+f 49 88 14 attempt
+91 21 def pick(x):
+93 22 return x
+96 33 attempt(lambda: xs[At(7)])
+f 97 109 33 <lambda>
+116 34 attempt(lambda: xs[pick("a")])
+f 117 129 34 <lambda>
+136 35 attempt(lambda: "abc"[pick(1.5)])
+f 137 176 35 <lambda>
+180 36 attempt(lambda: [1, 2][pick(None)])
+f 181 220 36 <lambda>
+225 25 def main() -> None:
+231 26 a = At(1)
+251 27 xs = [1, 2, 3]
+255 28 print([1, 2, 3][a])
+285 29 print(xs[a], "abc"[a], (4, 5)[a], xs[a:])
+332 30 xs[a] = 9
+335 31 xs[At(0)] += 5
+352 32 print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
+406 33 attempt(lambda: xs[At(7)])
+g 408
+409 33 attempt(lambda: xs[At(7)])
+415 34 attempt(lambda: xs[pick("a")])
+g 417
+418 34 attempt(lambda: xs[pick("a")])
+424 35 attempt(lambda: "abc"[pick(1.5)])
+g 426
+427 35 attempt(lambda: "abc"[pick(1.5)])
+433 36 attempt(lambda: [1, 2][pick(None)])
+g 435
+436 36 attempt(lambda: [1, 2][pick(None)])
+f 226 461 25 main
+464 39 main()
+f 465 472 1 <module>

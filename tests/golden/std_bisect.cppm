@@ -15,17 +15,10 @@ export module std_bisect;
 
 import snakehead;
 
-namespace snk::std_bisect {
-
-namespace py = snakehead;
-using py::Int, py::str;
-
-}  // namespace snk::std_bisect
-
 export namespace snk::std_bisect {
 
 // L7: def grade(score: int) -> str:
-SNK_SMALL str grade(Int score);
+SNK_SMALL snakehead::str grade(snakehead::Int score);
 
 // L13: def main() -> None:
 void main();

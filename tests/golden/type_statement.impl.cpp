@@ -17,11 +17,6 @@ import snakehead;
 
 namespace snk::type_statement {
 
-namespace py = snakehead;
-using py::Int, py::dict, py::fn, py::list, py::none, py::str;
-
-constexpr const char* snk_file_ = "type_statement.py";
-
 // (the __init__ @dataclass generates)
 void Circle::init_(double r)
 {
@@ -29,10 +24,22 @@ void Circle::init_(double r)
 }
 
 // (the __repr__ @dataclass generates)
-str Circle::repr_() const
+snakehead::str Circle::repr_() const
 {
-    return py::format("Circle(r=", r, ")");
+    return snakehead::format("Circle(r=", r, ")");
 }
+
+void Circle::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->r);
+}
+
+const snakehead::GcType Circle::gc_type{sizeof(Circle), nullptr, nullptr, false, 0,
+                                        &Circle::descriptor};
+const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
+                                               snakehead::type_id("__main__", "Circle"),
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<Circle>};
 
 // (the __init__ @dataclass generates)
 void Rect::init_(double w, double h)
@@ -42,28 +49,60 @@ void Rect::init_(double w, double h)
 }
 
 // (the __repr__ @dataclass generates)
-str Rect::repr_() const
+snakehead::str Rect::repr_() const
 {
-    return py::format("Rect(w=", w, ", h=", h, ")");
+    return snakehead::format("Rect(w=", w, ", h=", h, ")");
 }
 
-// L55: def __init__(self, t: Table) -> None:
-SNK_SMALL void Held::init_(dict<str, std::pair<Int, str>> t)
+void Rect::trace_fields(snakehead::Tracer& t) const
 {
-    this->t = py::stored<dict<str, std::pair<Int, str>>>(this, t);
-    this->last = py::stored<std::variant<Circle*, Rect*, std::monostate>>(this,
-            std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<2>});
+    snakehead::trace(t, this->w);
+    snakehead::trace(t, this->h);
+}
+
+const snakehead::GcType Rect::gc_type{sizeof(Rect), nullptr, nullptr, false, 0, &Rect::descriptor};
+const snakehead::Descriptor Rect::descriptor{"Rect", nullptr, &Rect::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Rect"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Rect>};
+
+// L55: def __init__(self, t: Table) -> None:
+SNK_SMALL void Held::init_(snakehead::dict<snakehead::str, std::pair<snakehead::Int,
+                           snakehead::str>> t)
+{
+    this->t = snakehead::stored<snakehead::dict<snakehead::str, std::pair<snakehead::Int, snakehead::str>>>(this,
+                                                                                                            t);
+    last = snakehead::stored<std::variant<Circle*, Rect*, std::monostate>>(this,
+                                                                           std::variant<Circle*,
+                                                                           Rect*,
+                                                                           std::monostate>{std::in_place_index<2>});
 }
 
 // L59: def put(self, k: str, v: Pair) -> Shapes:
-SNK_SMALL list<std::variant<Circle*, Rect*>> Held::put(str k, std::pair<Int, str> v)
+SNK_SMALL snakehead::list<std::variant<Circle*, Rect*>> Held::put(snakehead::str k,
+                                                                  std::pair<snakehead::Int,
+                                                                  snakehead::str> v)
 {
-    SNK_DEF("put", 59, list<std::variant<Circle*, Rect*>>);
-
-    this->t.set(k, v);
-    list<std::variant<Circle*, Rect*>> out_;
+    static constexpr snakehead::Function fn_{"put", "type_statement.py", 59};
+    SNK_FRAME(snakehead::list<std::variant<Circle*, Rect*>>);
+    SNK_ENTER();
+    t.set(k, v);
+    snakehead::list<std::variant<Circle*, Rect*>> out_;
     return out_;
 }
+
+void Held::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->t);
+    snakehead::trace(t, this->last);
+}
+
+const snakehead::GcType Held::gc_type{sizeof(Held), &snakehead::trace_object<Held>, nullptr, false,
+                                      0, &Held::descriptor};
+const snakehead::Descriptor Held::descriptor{"Held", nullptr, &Held::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Held"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Held>};
 
 // L28: def area(s: Shape) -> float:
 SNK_SMALL double area(std::variant<Circle*, Rect*> s)
@@ -79,120 +118,152 @@ SNK_SMALL double area(std::variant<Circle*, Rect*> s)
 }
 
 // L38: def total(xs: Shapes) -> float:
-double total(list<std::variant<Circle*, Rect*>> xs)
+double total(snakehead::list<std::variant<Circle*, Rect*>> xs)
 {
-    SNK_DEF("total", 38, double);
-
+    static constexpr snakehead::Function fn_{"total", "type_statement.py", 38};
+    SNK_FRAME(double);
+    SNK_ENTER();
     // L39: return sum([area(x) for x in xs], 0.0)
-    double sum_of_comp = 0.0;
-    double low_of_comp = 0.0;
-    for (std::variant<Circle*, Rect*> x : xs) {  SNK_GC_WITH(xs, x); SNK_POLL(39);
-        double item_of_comp = type_statement::area(x);
-        double next_of_comp = sum_of_comp + item_of_comp;
-        if (py::abs(sum_of_comp) >= py::abs(item_of_comp)) {
-            low_of_comp += sum_of_comp - next_of_comp + item_of_comp;
+    double snk_h_sum_of_comp_39_15 = 0.0;
+    double snk_h_low_of_comp_39_15 = 0.0;
+    for (std::variant<Circle*, Rect*> snk_h_v_x_39_15 : xs) {
+        snakehead::shadow::safe_point_with(xs, snk_h_v_x_39_15);
+        SNK_SAFEPOINT(39);
+        double snk_h_item_of_comp_39_15 = ::snk::type_statement::area(snk_h_v_x_39_15);
+        double snk_h_next_of_comp_39_15 = snk_h_sum_of_comp_39_15 + snk_h_item_of_comp_39_15;
+        if (snakehead::abs(snk_h_sum_of_comp_39_15) >= snakehead::abs(snk_h_item_of_comp_39_15)) {
+            snk_h_low_of_comp_39_15 += snk_h_sum_of_comp_39_15 - snk_h_next_of_comp_39_15 +
+            snk_h_item_of_comp_39_15;
         } else {
-            low_of_comp += item_of_comp - next_of_comp + sum_of_comp;
+            snk_h_low_of_comp_39_15 += snk_h_item_of_comp_39_15 - snk_h_next_of_comp_39_15 +
+            snk_h_sum_of_comp_39_15;
         }
-        sum_of_comp = next_of_comp;
+        snk_h_sum_of_comp_39_15 = snk_h_next_of_comp_39_15;
     }
-    if (low_of_comp != 0.0 && low_of_comp - low_of_comp == 0.0) {
-        sum_of_comp += low_of_comp;
+    if (snk_h_low_of_comp_39_15 != 0.0 && snk_h_low_of_comp_39_15 - snk_h_low_of_comp_39_15 == 0.0) {
+        snk_h_sum_of_comp_39_15 += snk_h_low_of_comp_39_15;
     }
-    return sum_of_comp;
+    return snk_h_sum_of_comp_39_15;
 }
 
 // L42: def speed(m: Mode) -> int:
-SNK_SMALL Int speed(str m)
+SNK_SMALL snakehead::Int speed(snakehead::str m)
 {
-    return m == "fast" ? Int(2) : Int(1);
+    return m == "fast" ? snakehead::Int(2) : snakehead::Int(1);
 }
 
 // L46: def twice(f: Step, x: int) -> int:
-SNK_SMALL Int twice(fn<Int(Int)> f, Int x)
+SNK_SMALL snakehead::Int twice(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
 {
-    SNK_DEF("twice", 46, Int);  SNK_ROOTS(f, x);
-
+    static constexpr snakehead::Function fn_{"twice", "type_statement.py", 46};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(f), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, f);
+    snakehead::shadow::root<1>(snk_roots_, x);
     return f(f(x));
 }
 
 // L50: def first(m: Maybe = None) -> str:
-SNK_SMALL str first(std::variant<Circle*, Rect*, std::monostate> m)
+SNK_SMALL snakehead::str first(std::variant<Circle*, Rect*, std::monostate> m)
 {
-    SNK_DEF("first", 50, str);  SNK_ROOTS(m);
-
-    return m == none ? "none"
-            : py::format(type_statement::area(py::union_cast<std::variant<Circle*, Rect*>>(m)));
+    static constexpr snakehead::Function fn_{"first", "type_statement.py", 50};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(m));
+    snakehead::shadow::root<0>(snk_roots_, m);
+    return m.index() == 2 ? "none" : snakehead::format(::snk::type_statement::area(snakehead::union_cast<std::variant<Circle*,
+                                                                                   Rect*>>(m)));
 }
 
 // L65: def size(n: Number) -> str:
-SNK_SMALL str size(std::variant<double, Int> n)
+SNK_SMALL snakehead::str size(std::variant<double, snakehead::Int> n)
 {
-    return n.index() == 1 ? str("int") : str("float");
+    return n.index() == 1 ? snakehead::str("int") : snakehead::str("float");
 }
 
-Int lambda_closure_0::operator()(Int x)
+snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     return x * 3;
 }
 
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
+
 // type_statement.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    type_statement::type_ = 3;
-    type_statement::type_ += 1;
-    type_statement::type_ = py::stored_global<Int>(type_statement::type_);
-            SNK_ROOTS((Int) snk_u, (Int) twice_1, (str) first_1);
-    py::print(type_statement::type_);  SNK_CHECK_GC(71);
-    type_statement::c = py::stored_global<Circle*>(py::init_rooted(py::make<Circle>(), 1.0));
-            SNK_GC();
-    // L73: print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(),
-    //         first(c))
-    double total_1 = type_statement::total(
-            list<std::variant<Circle*, Rect*>>{
-            std::variant<Circle*, Rect*>{std::in_place_index<0>, type_statement::c},
-            std::variant<Circle*, Rect*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Rect>(), 2.0, 3.0)}});  SNK_CHECK_GC(73);
-    Int snk_u = type_statement::speed("fast");  SNK_KEEP(snk_u);
-    Int twice_1 = type_statement::twice(lambda_closure_0{}, 2);  SNK_KEEP(twice_1); SNK_CHECK(73);
-    str first_1 = type_statement::first(
-            std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(first_1); SNK_CHECK(73);
-    str first_2 = type_statement::first(
-            std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<0>,
-            type_statement::c});  SNK_CHECK(73);
-    py::print(total_1, snk_u, twice_1, first_1, first_2);  SNK_DROP(first_1); SNK_CHECK_GC(73);
-    type_statement::h = py::stored_global<Held*>(
-            py::init(py::make<Held>(),
-            dict<str, std::pair<Int, str>>{{"a", std::pair<Int, str>{1, "x"}}}));
+    static constexpr snakehead::Function fn_{"<module>", "type_statement.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::type_statement::type_ = 3;
+    ::snk::type_statement::type_ += 1;
+    ::snk::type_statement::type_ = snakehead::stored_global<snakehead::Int>(::snk::type_statement::type_);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::str);
+    snakehead::print(::snk::type_statement::type_);
+    SNK_CHECK(71);
+    snakehead::shadow::safe_point();
+    ::snk::type_statement::c = snakehead::stored_global<Circle*>(snakehead::init_rooted(snakehead::make<Circle>(),
+                                                                                        1.0));
+    snakehead::shadow::safe_point();
+    // L73: print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
+    double total_1 = ::snk::type_statement::total(snakehead::list<std::variant<Circle*,
+                                                  Rect*>>{std::variant<Circle*, Rect*>{std::in_place_index<0>, ::snk::type_statement::c}, std::variant<Circle*, Rect*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<Rect>(), 2.0, 3.0)}});
+    SNK_CHECK(73);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u = ::snk::type_statement::speed("fast");
+    snakehead::shadow::root<0>(snk_roots_, snk_u);
+    snakehead::Int twice_1 = ::snk::type_statement::twice(lambda_closure_0{}, 2);
+    snakehead::shadow::root<1>(snk_roots_, twice_1);
+    SNK_CHECK(73);
+    snakehead::str first_1 = ::snk::type_statement::first(std::variant<Circle*, Rect*,
+                                                          std::monostate>{std::in_place_index<2>});
+    snakehead::shadow::root<2>(snk_roots_, first_1);
+    SNK_CHECK(73);
+    snakehead::str first_2 = ::snk::type_statement::first(std::variant<Circle*, Rect*,
+                                                          std::monostate>{std::in_place_index<0>, ::snk::type_statement::c});
+    SNK_CHECK(73);
+    snakehead::print(total_1, snk_u, twice_1, first_1, first_2);
+    snakehead::shadow::root<2>(snk_roots_, first_1);
+    snakehead::shadow::root<0>(snk_roots_, snk_u);
+    snakehead::shadow::root<1>(snk_roots_, twice_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(73);
+    snakehead::shadow::safe_point();
+    ::snk::type_statement::h = snakehead::stored_global<Held*>(snakehead::init(snakehead::make<Held>(),
+                                                                               snakehead::dict<snakehead::str,
+                                                                               std::pair<snakehead::Int,
+                                                                               snakehead::str>>{{"a", std::pair<snakehead::Int, snakehead::str>{1, "x"}}}));
     // L75: print(h.put("b", (2, "y")), h.t, size(1), size(1.5))
-    list<std::variant<Circle*, Rect*>> held75 =
-            type_statement::h->put("b", std::pair<Int, str>{2, "y"});  SNK_CHECK(75);
-    dict<str, std::pair<Int, str>> held75_2 = type_statement::h->t;
-    str held75_3 = type_statement::size(std::variant<double, Int>{std::in_place_index<1>, 1});
-    str held75_4 = type_statement::size(std::variant<double, Int>{std::in_place_index<0>, 1.5});
-    py::print(held75, held75_2, held75_3, held75_4);  SNK_CHECK_GC(75);
+    snakehead::list<std::variant<Circle*, Rect*>> snk_h_held75_6_1 = ::snk::type_statement::h->put("b",
+                                                                                                   std::pair<snakehead::Int,
+                                                                                                   snakehead::str>{2, "y"});
+    SNK_CHECK(75);
+    snakehead::dict<snakehead::str, std::pair<snakehead::Int, snakehead::str>> snk_h_held75_28_2 = ::snk::type_statement::h->t;
+    snakehead::str snk_h_held75_33_3 = ::snk::type_statement::size(std::variant<double,
+                                                                   snakehead::Int>{std::in_place_index<1>, 1});
+    snakehead::str snk_h_held75_42_4 = ::snk::type_statement::size(std::variant<double,
+                                                                   snakehead::Int>{std::in_place_index<0>, 1.5});
+    snakehead::print(snk_h_held75_6_1, snk_h_held75_28_2, snk_h_held75_33_3, snk_h_held75_42_4);
+    SNK_CHECK(75);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (type_statement.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (type_statement.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -200,39 +271,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    type_statement::snk_h_init();  SNK_CHECK(69);
+    ::snk::type_statement::snk_h_init();
+    SNK_CHECK(69);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Circle::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->r);
-}
-
-const py::GcType Circle::gc_type{sizeof(Circle), nullptr, nullptr, false, 0, &Circle::descriptor};
-const py::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
-        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>};
-
-void Rect::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->w);
-    py::trace(t, this->h);
-}
-
-const py::GcType Rect::gc_type{sizeof(Rect), nullptr, nullptr, false, 0, &Rect::descriptor};
-const py::Descriptor Rect::descriptor{"Rect", nullptr, &Rect::gc_type, "__main__",
-        py::type_id("__main__", "Rect"), py::Kind::Class, 0, py::object_offset_of<Rect>};
-
-void Held::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->t);
-    py::trace(t, this->last);
-}
-
-SNK_CLASS_TABLES(Held, "Held", "__main__");
-
-void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::type_statement

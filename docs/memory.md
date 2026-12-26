@@ -14,30 +14,7 @@ A second implementation of the same API, the mini collector, is selected with
 `-DSNAKEHEAD_GC_MINI` (`snakehead run --gc mini`). It is for microcontrollers. At a safe point of compiled
 code it scans no memory for roots, unless it compacts or the port has other tasks (FreeRTOS); elsewhere (inside
 an allocation, in a host's entry) it scans the stacks, static data and the C heap. It is described in [design/microcontroller.md](design/microcontroller.md) section 2;
-the rest of this section, but for the comparison that follows, describes the default collector, a compiled program's.
-
-### The two collectors
-
-A program compiled to C++ has the default one, `incremental`, unless `--gc mini` is given; so has the register VM on this machine (`snakehead vm --run`,
-`repl`, a bundle) ([usage.md](usage.md), "The register VM and the REPL"). A board's VM has `mini`. The answers of a program are the same with both.
-
-`gc.disable()` holds the automatic collections off with both. The mini collector's memory has an end: an allocation that finds no room takes more where there is some, and where there
-is none it collects all the same, as the program would end for want of memory otherwise.
-
-A tree program on the VM, with its JIT, on x86-64 Linux (2026-12-25): it drops 200 trees of 8,191 objects beside a live set; the range of three runs.
-The pause is what `heap_info().longest_pause_us` says, the memory the process's peak:
-
-| live objects | longest pause: mini | incremental | memory: mini | incremental | ns an object: mini | incremental |
-|---|---|---|---|---|---|---|
-| none | 1.3 to 1.6 ms | 0.1 ms | 59 MB | 13 MB | 28 to 39 | 19 to 31 |
-| 262,000 | 8 to 9 ms | 0.2 to 0.3 ms | 67 MB | 27 MB | 39 to 42 | 45 to 60 |
-| 1 million | 29 to 34 ms | 0.1 to 0.2 ms | 70 MB | 67 to 72 MB | 39 to 44 | 42 to 58 |
-| 2 million | 66 to 83 ms | 0.1 to 1.1 ms | 124 MB | 120 MB | 38 to 51 | 49 to 66 |
-
-So `incremental` is for a program that must not stop: a game's frame, a prompt. `mini` takes less time for a large live set, and its shvm has 164 KB less code. Over
-the seven programs of the VM's benchmarks `incremental` is 1.1 times as fast (0.97 to 1.56 times, by program: [design/vm-in-programs.md](design/vm-in-programs.md), section 4).
-
-### The default collector
+the rest of this section describes the default collector.
 
 The collector is Snakehead's `snakehead::gc`, in the runtime's tree:
 `runtime/include/snakehead/gc/gc.hpp`, `ref.hpp` and `shared.hpp`,
@@ -81,15 +58,12 @@ every heap class
   gives its address: even, where a number is odd. The mini collector's table is an array, with a
   hash index from 17 entries on: on a small target, an object used as a dict key or in a set by its
   identity costs 24 to 48 bytes there (`id()` of a few objects, no index).
-  A dict's table alone places an object by its address, mixed (`detail::place_hash`): its order is that of its insertions,
-  so no program sees it, and a lookup asks no table of numbers. A set's order comes of the hash, and `hash()` prints it:
-  they keep the number, which is the same in each run. The mini collector moves objects, and has the number in dicts too.
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
   count them, and a fatal error puts the count back.
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`
   (the dev profile, and `--release --debug-checks`).
 
-- A mark starts once twice as much was allocated as is live, and at least 2 MiB ("When a mark starts", below), and advances a part
+- A mark starts once as much was allocated as is live (at least 1 MiB) and advances a part
   per step, paced by what was allocated since the last one. Meanwhile the script runs between
   steps: a reference stored into the heap is shaded (Dijkstra's insertion barrier: generated
   stores write `snakehead::shaded(x)`, `member<T>` fields and the containers' own stores shade
@@ -139,8 +113,7 @@ every heap class
 - Pages of one cell size, aligned to their size, start with bitmaps: allocated cells, cells the
   mark reached, and cells whose object keeps its `Object` part after a vtable pointer
   (`make<T>` notes it). The sweep frees unreached cells into their class's free list, which
-  the inline allocation takes first. A page that a sweep finds with nothing left in it waits, laid out for any size, for
-  the next class that needs one; past what is live (at least 1 MiB) such pages go back, 16 MiB of them a sweep. Large objects (over 1024 bytes) come from pages of a
+  the inline allocation takes first. Large objects (over 256 bytes) come from pages of a
   medium size class, or from runs of pages of their own.
 - An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed,
   `make<T>` writes the type (`&T::gc_type`) into the cell and records the
@@ -176,8 +149,7 @@ every heap class
   object, its UTF-8 bytes and a NUL after the header, then, where it was grown in place, room to
   spare, and in a long str that is not all ASCII the offsets of every 64th character, filled when
   first needed. Its text never changes while two places hold it. The empty str, those of one ASCII
-  character and a program's literals are made once and lie outside the heap (with the mini collector a literal is
-  made in the heap each time), as an int constant past the small ints does. The collector counts it
+  character and a program's literals are made once and lie outside the heap, as an int constant past the small ints does. The collector counts it
   all for pacing, and none of them needs a finalizer: only host classes may have one.
 - Finalizers (host classes only: their `gc_type`'s `finalize`). An object whose type has one
   is recorded when made; after a mark, at depth 0 and before the sweep, the unreached ones are
@@ -496,17 +468,15 @@ above. Built (the four steps of its order), and on by default: the compiler buil
 `ctx` names too) unless its environment sets `SNAKEHEAD_SHADOW_STACK` to another mode (`off`:
 none, Snakehead 0.1's code; `alloc`, `all`: measured above):
 
-- **Typed slots** (`runtime/include/snakehead/gc/shadow.hpp`; the words, `roots.hpp`). `SNK_ROOTS(this, p, (T) x)`
-  declares a frame with a slot for each local, by its name: `p`, a parameter or a local declared above, is stored at once,
-  and x, of the type T, is declared later. A slot holds its local's bytes: a reference is one
+- **Typed slots** (`runtime/include/snakehead/gc/shadow.hpp`). `SNK_ROOTS(context, T0, T1, ...)`
+  declares a frame whose slot k holds a local of C++ type Tk, as its bytes: a reference is one
   word, a tuple, a union, an `Any` or a value class's value is copied whole, and nothing is
   constructed (a `list` made by its default constructor would allocate). The compiler spells
   each slot's type from the local's declaration, `decltype(p)` for a parameter and
   `decltype(this)`; a local declared `auto`, or a name declared with two types, has an `Erased`
   slot (up to 24 bytes and the function that traces them; 64 for a value the pass bound itself,
-  below). `SNK_KEEP(x)` stores x and `SNK_DROP(x)` empties its slot (`root<k>` and `unroot<k>`, k the slot's number). The words
-  are macros of `check.hpp`, which a module of the module form then includes, as a macro does not cross a module boundary.
-  The passes write calls of `root<k>`; the printer writes the words and the names ([readable-cpp.md](design/readable-cpp.md)).
+  below). `root<k>(frame, x)` stores x. The macro is also in `check.hpp`, which a module of the
+  module form then includes, as a macro does not cross a module boundary.
 - **Objects in their function's frame** (`snakehead::stack<T>`, 5.1): the storage is a slot from
   its declaration, whatever the liveness of the pointers to it, and the declaration clears its
   type, so a collection before `make()` traces nothing there; then the object's fields are
@@ -515,7 +485,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   of the collecting thread's list. A job's heap traces only the frames above the job's start
   (`JobState::shadow_base`): below it, on the caller's thread, they are the caller's heap's.
 - **Safe points** (`compiler/ocaml/src/lower/shadow.ml`, `with_safe_points`), in a function that may
-  allocate and counts its depth (below): `snakehead::shadow::safe_point()`, written `SNK_GC()`, at the head of each
+  allocate and counts its depth (below): `snakehead::shadow::safe_point()` at the head of each
   loop's body that calls anything, before its statements (step 4), and outside loops after the
   first statement on each path that makes a call which may come back to the function (a call of
   the program's code), which covers a recursion with no loop. A later one follows only a statement
@@ -652,10 +622,6 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   shaded as it goes in, and every element as it goes back into the list, since the mark under way may have traced
   either already (`tests/runtime/key_steps.cpp`). A million elements sort in the time they did. A host's
   C++ lambda with captures, which nothing can trace, still counts as an unrooted frame.
-- **A built-in that uses a generator up in dynamic code** (`list`, `tuple`, `set`, `sorted`, `sum`, `min`, `max`, `in`, `list.extend`, `set.update`;
-  `walked()` and `drained()` in `dynamic.cpp`) takes a safe point after each value, as what the runtime holds there is in roots. Before, nothing that the
-  generator dropped was freed until the call ended: 227 MB for the 80,000 permutations of a queens program that needs 19 MB, and half its time.
-  Not of these: a built-in that is called as a value (`f = list; f(gen)`), `xs += gen`, `dict(gen)` and `frozenset(gen)`, which free nothing until they end.
 - **The runtime's calls into script code** (`snakehead::Unrooted`, `errors.hpp`): a frame that
   runs script code while it holds references in no root counts as an unrooted frame while it
   lives, so the safe points under it do nothing; a fatal error past it puts the count back, as for a
@@ -681,9 +647,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   a fatal error that names the function. So each collection of the stress mode tests what `Effects.func_steps`
   and the list of quiet runtime functions claim. Its programs are compiled with
   `-ftrivial-auto-var-init=pattern`, and a slot refuses a local that holds that pattern, naming the
-  C++ function and line (`shadow::refuse_unset`): a declaration that left a pointer unset. A local that a call of the runtime's is given is
-  stored again after it only where the call writes it (`Shadow.written` lists those): in this mode the others are given as `std::as_const(x)`,
-  so that the C++ compiler refuses a call that would write one. A new
+  C++ function and line (`shadow::refuse_unset`): a declaration that left a pointer unset. A new
   object's storage is filled with it too, and its fields are looked at once its constructor has run. What it
   found, in this order, and what fixed each: the locals above (a default `list`, a generator's
   `out`, `+=`), a range-for over a list display, a structured binding's tuple (`auto [a, b] =
@@ -850,29 +814,6 @@ The price in time (`bench/bench.py`, large sizes, two passes of three runs befor
 depth 18 takes about 5% longer (1.90 and 1.94 s, then 1.99 and 2.03 s); aobench, nbody and bintrees under a
 host that calls `collect_step()` are the same within the noise.
 
-**When a mark starts.** The incremental collector starts one once twice as much was allocated as was live after the last: the
-heap grows to three times what lives, and a program that keeps much has fewer marks of it. A small heap waits for 2 MiB; a
-thread's or a job's own for 1 MiB, as there may be many. (The threads' shared heap has a pace of its own, design/threads-gc.md.)
-`SNAKEHEAD_GC_PACE=1`, an environment variable the program reads when it starts, gives the pace of 0.3 back: a mark after as
-much as is live, at least 1 MiB. It takes any number from 0.25 to 16, the times what is live and the MiB of a small heap; less
-is less memory and more marks. The mini collector has another way (a full arena) and does not read it.
-
-| release, clang, x86-64; time and peak memory | `SNAKEHEAD_GC_PACE=1` | 2, the default |
-|---|---|---|
-| a graph's loops found, much of it kept | 2.91 s, 58 MB | 2.34 s, 90 MB |
-| the same without hints | 137 ms, 34 MB | 128 ms, 48 MB |
-| `bintrees.py` 16; 18 | 345 ms, 25 MB; 1.71 s, 88 MB | 298 ms, 36 MB; 1.54 s, 123 MB |
-| frames that replace 40,000 objects each | 122 ms, 21 MB | 108 ms, 29 MB |
-| frames that replace 2,000 | 75 ms, 14 MB | 71 ms, 14 MB |
-| strings and a small dict | 28 ms, 14 MB | 28 ms, 14 MB |
-| nothing but short-lived objects | 28 ms, 14 MB | 31 ms, 14 MB |
-| 32 threads; 400 jobs, each with garbage of its own | 36 ms; 63 ms, 14 MB | 37 ms; 62 ms, 14 MB |
-| the register VM: the graph; `bintrees.py` 14 | 5.65 s, 58 MB; 143 ms | 5.24 s, 87 MB; 117 ms |
-
-The pauses stay what they were: at a safe point of `bench/threads/pauses.py` 0.11 ms in the middle and 0.16 to 0.18 at the 99th
-percentile with both, and 2.07 ms at the longest of `collect_within(2 ms)`. A floor alone was worse: with 16 MiB and once what is live, the small
-programs no longer fit the processor's cache and took up to a quarter longer.
-
 A host that has a part of a frame to give calls `snakehead::collect_within(ns)` between frames: the same
 slices, and never longer than its time but by a slice, whatever was allocated. So it has no bound on
 the heap: a host that gives less than its scripts need sees the heap grow, and calls
@@ -962,12 +903,12 @@ instructions are callgrind's at depth 14, which repeat from run to run.
   of pi's digits: -9.6% instructions, but 0.549 s to 0.556 s; 12,000 strs of up to 96 KB, -1 to
   -3%, within the noise; short strs, +1% instructions. The zeroing is of memory the program writes
   next, which it brings into the cache.
-- **A later mark** (not taken in 0.2, taken in 0.4: "When a mark starts", above). What is left
-  is mostly the marks of what lives. Starting one at 1.5
+- **Not taken: a later mark.** What is left is mostly the marks of what lives. Starting one at 1.5
   times what is live instead of once gave 1.902 s against 1.985 s in one series (1.4% over 0.1;
   2.4% under it in another) with a peak of 102 MB instead of 80; at 2 times, 1.805 s (3.7% under 0.1) and
   121 MB, still less than the 157 MB of before. It is a trade of every program's and every host's
-  memory for time (`Settings::heap_limit`'s default is 4 times what is live since, as at 2 times a mark begins at 3).
+  memory for time (at 2 times the heap reaches `Settings::heap_limit`'s default of 3 times before
+  a mark has begun), so the pacing stays as it was.
 - **0.1's time has a cost of its own**: it never frees, and 0.8 to 0.9 s of its 1.95 s is the system
   giving it 2.1 GB of new pages (0.04 s now). In its own code it is still well ahead: 1.1 s
   against 1.9 s.

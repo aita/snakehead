@@ -26,11 +26,6 @@ import snakehead;
 
 namespace snk::fixed_wrap {
 
-namespace py = snakehead;
-using py::Int, py::dict, py::list, py::set, py::str;
-
-constexpr const char* snk_file_ = "fixed_wrap.py";
-
 // (the __init__ @dataclass generates)
 void Board::init_(std::uint64_t white, std::uint64_t black)
 {
@@ -39,13 +34,13 @@ void Board::init_(std::uint64_t white, std::uint64_t black)
 }
 
 // (the __repr__ @dataclass generates)
-str Board::repr_() const
+snakehead::str Board::repr_() const
 {
-    return py::format("Board(white=", white, ", black=", black, ")");
+    return snakehead::format("Board(white=", white, ", black=", black, ")");
 }
 
 // (object.__str__: its __repr__)
-str Board::str_()
+snakehead::str Board::str_()
 {
     return repr_();
 }
@@ -53,8 +48,23 @@ str Board::str_()
 // L26: def occupied(self) -> u64:
 SNK_SMALL std::uint64_t Board::occupied()
 {
-    return py::fixed_or<std::uint64_t>(this->white, this->black);
+    return snakehead::fixed_or<std::uint64_t>(white, black);
 }
+
+void Board::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->white);
+    snakehead::trace(t, this->black);
+}
+
+const snakehead::GcType Board::gc_type{sizeof(Board), nullptr, nullptr, false, 0,
+                                       &Board::descriptor};
+const snakehead::Descriptor Board::descriptor{"Board", nullptr, &Board::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Board"),
+                                              snakehead::Kind::Class,
+                                              snakehead::DescFlags::closed | snakehead::DescFlags::complete,
+                                              snakehead::object_offset_of<Board>, 0, nullptr,
+                                              &Board_table_};
 
 // (the __init__ @dataclass generates)
 void Drone::init_(std::int32_t armour)
@@ -63,373 +73,509 @@ void Drone::init_(std::int32_t armour)
 }
 
 // (the __repr__ @dataclass generates)
-str Drone::repr_() const
+snakehead::str Drone::repr_() const
 {
-    return py::format("Drone(armour=", armour, ")");
+    return snakehead::format("Drone(armour=", armour, ")");
 }
 
 // (object.__str__: its __repr__)
-str Drone::str_()
+snakehead::str Drone::str_()
 {
     return repr_();
 }
 
+void Drone::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->armour);
+}
+
+const snakehead::GcType Drone::gc_type{sizeof(Drone), nullptr, nullptr, false, 0,
+                                       &Drone::descriptor};
+const snakehead::Descriptor Drone::descriptor{"Drone", nullptr, &Drone::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Drone"),
+                                              snakehead::Kind::Class,
+                                              snakehead::DescFlags::closed | snakehead::DescFlags::complete,
+                                              snakehead::object_offset_of<Drone>, 0, nullptr,
+                                              &Drone_table_};
+
 // L35: def north(bb: u64) -> u64:
 SNK_SMALL std::uint64_t north(std::uint64_t bb)
 {
-    return py::fixed_lshift<std::uint64_t>(bb, 8);
+    return snakehead::fixed_lshift<std::uint64_t>(bb, 8);
 }
 
 // L39: def east(bb: u64) -> u64:
 SNK_SMALL std::uint64_t east(std::uint64_t bb)
 {
-    SNK_DEF("east", 39, std::uint64_t);
-
-    return py::fixed_and<std::uint64_t>(py::fixed_lshift<std::uint64_t>(bb, 1),
-            py::fixed_xor<std::uint64_t>(FILE_A,
-            static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
+    static constexpr snakehead::Function fn_{"east", "fixed_wrap.py", 39};
+    SNK_FRAME(std::uint64_t);
+    SNK_ENTER();
+    return snakehead::fixed_and<std::uint64_t>(snakehead::fixed_lshift<std::uint64_t>(bb, 1),
+                                               snakehead::fixed_xor<std::uint64_t>(FILE_A, static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
 }
 
 // L43: def west(bb: u64) -> u64:
 SNK_SMALL std::uint64_t west(std::uint64_t bb)
 {
-    SNK_DEF("west", 43, std::uint64_t);
-
-    return py::fixed_and<std::uint64_t>(py::fixed_rshift<std::uint64_t>(bb, 1),
-            py::fixed_xor<std::uint64_t>(FILE_H,
-            static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
+    static constexpr snakehead::Function fn_{"west", "fixed_wrap.py", 43};
+    SNK_FRAME(std::uint64_t);
+    SNK_ENTER();
+    return snakehead::fixed_and<std::uint64_t>(snakehead::fixed_rshift<std::uint64_t>(bb, 1),
+                                               snakehead::fixed_xor<std::uint64_t>(FILE_H, static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
 }
 
 // L47: def popcount(bb: u64) -> int:
-Int popcount(std::uint64_t bb)
+snakehead::Int popcount(std::uint64_t bb)
 {
-    SNK_DEF("popcount", 47, Int);
-
-    Int n = 0;  SNK_ROOTS(n);
-    while (py::cmp_ne(bb, 0)) {  SNK_GC_POLL(49);
-        bb = py::fixed_and<std::uint64_t>(bb,
-                py::fixed_sub<std::uint64_t>(bb, static_cast<std::uint64_t>(1)));
-        n = py::own::add<1>(n, Int(1));  SNK_KEEP(n);
+    static constexpr snakehead::Function fn_{"popcount", "fixed_wrap.py", 47};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int n = 0;
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    while (snakehead::cmp_ne(bb, 0)) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(49);
+        bb = snakehead::fixed_and<std::uint64_t>(bb,
+                                                 snakehead::fixed_sub<std::uint64_t>(bb, static_cast<std::uint64_t>(1)));
+        snakehead::shadow::root<0>(snk_roots_, n = snakehead::own::add<1>(n, snakehead::Int(1)));
     }
-            SNK_GC();
+    snakehead::shadow::safe_point();
     return n;
 }
 
 // L55: def lsb(bb: u64) -> int:
 // The index of the lowest set bit: bb & -bb isolates it.
-Int lsb(std::uint64_t bb)
+snakehead::Int lsb(std::uint64_t bb)
 {
-    SNK_DEF("lsb", 55, Int);
-
-    std::uint64_t low = py::fixed_and<std::uint64_t>(bb, py::fixed_neg<std::uint64_t>(bb));
-    Int i = 0;  SNK_ROOTS(i);
-    while (py::cmp_gt(low, 1)) {  SNK_GC_POLL(59);
-        low = py::fixed_rshift<std::uint64_t>(low, Int(1).value());
-        i = py::own::add<1>(i, Int(1));  SNK_KEEP(i);
+    static constexpr snakehead::Function fn_{"lsb", "fixed_wrap.py", 55};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    std::uint64_t low = snakehead::fixed_and<std::uint64_t>(bb,
+                                                            snakehead::fixed_neg<std::uint64_t>(bb));
+    snakehead::Int i = 0;
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, i);
+    while (snakehead::cmp_gt(low, 1)) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(59);
+        low = snakehead::fixed_rshift<std::uint64_t>(low, snakehead::Int(1).value());
+        snakehead::shadow::root<0>(snk_roots_, i = snakehead::own::add<1>(i, snakehead::Int(1)));
     }
-            SNK_GC();
+    snakehead::shadow::safe_point();
     return i;
 }
 
 // L65: def squares(bb: u64) -> list[int]:
-list<Int> squares(std::uint64_t bb)
+snakehead::list<snakehead::Int> squares(std::uint64_t bb)
 {
-    SNK_DEF("squares", 65, list<Int>);
-
-    list<Int> out_;  SNK_ROOTS(out_);
-    while (py::cmp_ne(bb, 0)) {  SNK_GC_POLL(67);
+    static constexpr snakehead::Function fn_{"squares", "fixed_wrap.py", 65};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
+    snakehead::list<snakehead::Int> out_;
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, out_);
+    while (snakehead::cmp_ne(bb, 0)) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(67);
         // L68: out.append(lsb(bb))
-        Int lsb_1 = fixed_wrap::lsb(bb);  SNK_CHECK(68);
+        snakehead::Int lsb_1 = ::snk::fixed_wrap::lsb(bb);
+        SNK_CHECK(68);
         out_.append(lsb_1);
-        bb = py::fixed_and<std::uint64_t>(bb,
-                py::fixed_sub<std::uint64_t>(bb, static_cast<std::uint64_t>(1)));
+        bb = snakehead::fixed_and<std::uint64_t>(bb,
+                                                 snakehead::fixed_sub<std::uint64_t>(bb, static_cast<std::uint64_t>(1)));
     }
-            SNK_GC();
+    snakehead::shadow::safe_point();
     return out_;
 }
 
 // L73: def king_moves(sq: int) -> u64:
-std::uint64_t king_moves(Int sq)
+std::uint64_t king_moves(snakehead::Int sq)
 {
-    SNK_DEF("king_moves", 73, std::uint64_t);
-
+    static constexpr snakehead::Function fn_{"king_moves", "fixed_wrap.py", 73};
+    SNK_FRAME(std::uint64_t);
+    SNK_ENTER();
     // L74: k = u64(1) << sq
     std::uint64_t fixed_lshift_1{};
-    SNK_REQUIRE(py::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1), sq.clamped(),
-            fixed_lshift_1), 74);
+    SNK_REQUIRE(snakehead::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1), sq.clamped(), fixed_lshift_1),
+                74);
     std::uint64_t k = fixed_lshift_1;
     // L75: ring = east(k) | west(k)
-    std::uint64_t east_1 = fixed_wrap::east(k);  SNK_CHECK(75);
-    std::uint64_t west_1 = fixed_wrap::west(k);  SNK_CHECK(75);
-    std::uint64_t ring = py::fixed_or<std::uint64_t>(east_1, west_1);
-    std::uint64_t row = py::fixed_or<std::uint64_t>(k, ring);
-    return py::fixed_or<std::uint64_t>(py::fixed_or<std::uint64_t>(ring, fixed_wrap::north(row)),
-            py::fixed_rshift<std::uint64_t>(row, 8));
+    std::uint64_t east_1 = ::snk::fixed_wrap::east(k);
+    SNK_CHECK(75);
+    std::uint64_t west_1 = ::snk::fixed_wrap::west(k);
+    SNK_CHECK(75);
+    std::uint64_t ring = snakehead::fixed_or<std::uint64_t>(east_1, west_1);
+    std::uint64_t row = snakehead::fixed_or<std::uint64_t>(k, ring);
+    return snakehead::fixed_or<std::uint64_t>(snakehead::fixed_or<std::uint64_t>(ring, ::snk::fixed_wrap::north(row)),
+                                              snakehead::fixed_rshift<std::uint64_t>(row, 8));
 }
 
 // L80: def pick(c: bool) -> u8:
 SNK_SMALL std::uint8_t pick(bool c)
 {
-    SNK_DEF("pick", 80, std::uint8_t);
-
+    static constexpr snakehead::Function fn_{"pick", "fixed_wrap.py", 80};
+    SNK_FRAME(std::uint8_t);
+    SNK_ENTER();
     return c ? static_cast<std::uint8_t>(250) : static_cast<std::uint8_t>(1);
 }
 
 // L84: def kept() -> None:
 void kept()
 {
-    SNK_DEF("kept", 84, void);
-
-    std::pair<std::uint8_t, std::uint8_t> t =
-            std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
-            static_cast<std::uint8_t>(1)};
-    auto held = std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
-            static_cast<std::uint8_t>(1)};
-    auto& [p, q] = held;
-    auto held_2 = t;
-    auto& [a, b] = held_2;
-            SNK_ROOTS(t, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (list<Int>) xs, (dict<Int, Int>) d, (Int) tmp_7, (Int) tmp_8, (Int) snk_u_2,
-                    (Int) snk_u_3, (Int) item_1, (set<Int>) s, (Int) snk_u_7, (Int) snk_u_8,
-                    (dict<Int, Int>) dd, (Int) item_2, (Int) item_3, (str) snk_u_9, (str) tmp_9,
-                    (str) formatted);
-            SNK_KEEP(held, held_2);
-    py::print(static_cast<std::int64_t>(
-            py::fixed_add<std::uint8_t>(std::get<0>(t), static_cast<std::uint8_t>(1))), t,
-            static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(p, static_cast<std::uint8_t>(1))),
-            static_cast<std::int64_t>(q),
-            static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(a, static_cast<std::uint8_t>(1))),
-            static_cast<std::int64_t>(b));  SNK_DROP(t); SNK_GC();
+    static constexpr snakehead::Function fn_{"kept", "fixed_wrap.py", 84};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    std::pair<std::uint8_t, std::uint8_t> t = std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
+                                                                                    static_cast<std::uint8_t>(1)};
+    auto snk_held_1 = std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
+                                                            static_cast<std::uint8_t>(1)};
+    auto& [p, q] = snk_held_1;
+    auto snk_held_2 = t;
+    auto& [a, b] = snk_held_2;
+    SNK_ROOTS(depth_.context(), std::pair<std::uint8_t, std::uint8_t>,
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
+              snakehead::list<snakehead::Int>, snakehead::dict<snakehead::Int, snakehead::Int>,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::set<snakehead::Int>, snakehead::Int, snakehead::Int,
+              snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::Int, snakehead::Int,
+              snakehead::str, snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, t);
+    snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+    snakehead::print(static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(std::get<0>(t), static_cast<std::uint8_t>(1))),
+                     t,
+                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p, static_cast<std::uint8_t>(1))),
+                     static_cast<std::int64_t>(q),
+                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(a, static_cast<std::uint8_t>(1))),
+                     static_cast<std::int64_t>(b));
+    snakehead::shadow::root<0>(snk_roots_, t);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
     bool c = static_cast<std::int64_t>(q) == 1;
-    // L90: print((u8(250) if c else u8(1)) + 10, pick(c) + 10, max(u8(200), u8(100)) + 100,
-    //         min(u8(3), u8(9), u8(1)) - 2)
-    std::int64_t snk_u = static_cast<std::int64_t>(
-            py::fixed_add<std::uint8_t>(c ? static_cast<std::uint8_t>(250)
-            : static_cast<std::uint8_t>(1), static_cast<std::uint8_t>(10)));
-    std::uint8_t pick_1 = fixed_wrap::pick(c);  SNK_CHECK(90);
-    py::print(snk_u,
-            static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(pick_1,
-            static_cast<std::uint8_t>(10))),
-            static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(
-            py::max_of(static_cast<std::uint8_t>(200), static_cast<std::uint8_t>(100)),
-            static_cast<std::uint8_t>(100))),
-            static_cast<std::int64_t>(py::fixed_sub<std::uint8_t>(
-            py::min_of(py::min_of(static_cast<std::uint8_t>(3), static_cast<std::uint8_t>(9)),
-            static_cast<std::uint8_t>(1)), static_cast<std::uint8_t>(2))));  SNK_GC();
-    std::uint64_t m = py::fixed_xor<std::uint64_t>(static_cast<std::uint64_t>(0),
-            static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL}));
+    // L90: print((u8(250) if c else u8(1)) + 10, pick(c) + 10, max(u8(200), u8(100)) + 100, min(u8(3), u8(9), u8(1)) - 2)
+    std::int64_t snk_u = static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(c ? static_cast<std::uint8_t>(250) : static_cast<std::uint8_t>(1),
+                                                                                      static_cast<std::uint8_t>(10)));
+    std::uint8_t pick_1 = ::snk::fixed_wrap::pick(c);
+    SNK_CHECK(90);
+    snakehead::print(snk_u,
+                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(pick_1, static_cast<std::uint8_t>(10))),
+                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(snakehead::max_of(static_cast<std::uint8_t>(200), static_cast<std::uint8_t>(100)), static_cast<std::uint8_t>(100))),
+                     static_cast<std::int64_t>(snakehead::fixed_sub<std::uint8_t>(snakehead::min_of(snakehead::min_of(static_cast<std::uint8_t>(3), static_cast<std::uint8_t>(9)), static_cast<std::uint8_t>(1)), static_cast<std::uint8_t>(2))));
+    snakehead::shadow::safe_point();
+    std::uint64_t m = snakehead::fixed_xor<std::uint64_t>(static_cast<std::uint64_t>(0),
+                                                          static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL}));
     std::uint64_t k = std::uint64_t{18446744073709551607ULL};
-    // L93: print(m / 3, k / 7, k / m, 7 / m, -7 / k, m / -3, float(m), m * 1.5, hash(m), hash(k),
-    //         max(m, k), min(k, u64(0)))
-    double tmp_1 = py::truediv_u64_int(m, 3);  SNK_CHECK_GC(93);
-    double tmp_2 = py::truediv_u64_int(k, 7);  SNK_CHECK_GC(93);
-    double tmp_3 = py::truediv_u64(k, m);  SNK_CHECK_GC(93);
-    double tmp_4 = py::truediv_int_u64(7, m);  SNK_CHECK_GC(93);
-    double tmp_5 = py::truediv_int_u64(-7, k);  SNK_CHECK_GC(93);
-    double tmp_6 = py::truediv_u64_int(m, -3);  SNK_CHECK_GC(93);
-    py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, static_cast<double>(m),
-            static_cast<double>(m) * 1.5, py::hash_u64(m), py::hash_u64(k), py::max_of(m, k),
-            py::min_of(k, static_cast<std::uint64_t>(0)));  SNK_CHECK_GC(93);
-    list<Int> xs{1, 2, 3};  SNK_KEEP(xs);
-    dict<Int, Int> d = dict<Int, Int>{{1, 2}};  SNK_KEEP(d);
+    // L93: print(m / 3, k / 7, k / m, 7 / m, -7 / k, m / -3, float(m), m * 1.5, hash(m), hash(k), max(m, k), min(k, u64(0)))
+    double tmp_1 = snakehead::truediv_u64_int(m, 3);
+    SNK_CHECK(93);
+    snakehead::shadow::safe_point();
+    double tmp_2 = snakehead::truediv_u64_int(k, 7);
+    SNK_CHECK(93);
+    snakehead::shadow::safe_point();
+    double tmp_3 = snakehead::truediv_u64(k, m);
+    SNK_CHECK(93);
+    snakehead::shadow::safe_point();
+    double tmp_4 = snakehead::truediv_int_u64(7, m);
+    SNK_CHECK(93);
+    snakehead::shadow::safe_point();
+    double tmp_5 = snakehead::truediv_int_u64(-7, k);
+    SNK_CHECK(93);
+    snakehead::shadow::safe_point();
+    double tmp_6 = snakehead::truediv_u64_int(m, -3);
+    SNK_CHECK(93);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, static_cast<double>(m),
+                     static_cast<double>(m) * 1.5, snakehead::hash_u64(m), snakehead::hash_u64(k),
+                     snakehead::max_of(m, k), snakehead::min_of(k, static_cast<std::uint64_t>(0)));
+    SNK_CHECK(93);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Int> xs{1, 2, 3};
+    snakehead::shadow::root<3>(snk_roots_, xs);
+    snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{1,
+                                                                                                         2}};
+    snakehead::shadow::root<4>(snk_roots_, d);
     std::uint8_t n = static_cast<std::uint8_t>(1);
-    xs.insert(static_cast<std::int64_t>(n), 9);  SNK_GC();
-    // L98: print(xs.pop(n), n in xs, xs.index(n), xs.count(n), d.get(n, 0), d[n], n in d,
-    //         "ab".zfill(n + 2))
-    Int tmp_7 = xs.pop(static_cast<std::int64_t>(n));  SNK_KEEP(tmp_7); SNK_CHECK_GC(98);
-    bool snk_u_1 = xs.contains(static_cast<std::int64_t>(n));  SNK_GC();
-    Int tmp_8 = xs.index(static_cast<std::int64_t>(n));  SNK_KEEP(tmp_8); SNK_CHECK_GC(98);
-    Int snk_u_2 = xs.count(static_cast<std::int64_t>(n));  SNK_KEEP(snk_u_2); SNK_GC();
-    Int snk_u_3 = d.get(static_cast<std::int64_t>(n), 0);  SNK_KEEP(snk_u_3); SNK_GC();
-    Int item_1{};
-    SNK_REQUIRE(d.item(static_cast<std::int64_t>(n), item_1), 98);  SNK_KEEP(item_1);
-    py::print(tmp_7, snk_u_1, tmp_8, snk_u_2, snk_u_3, item_1,
-            d.contains(static_cast<std::int64_t>(n)),
-            str("ab").zfill(static_cast<std::int64_t>(
-            py::fixed_add<std::uint8_t>(n, static_cast<std::uint8_t>(2)))));  SNK_CHECK_GC(98);
-    set<Int> s = set<Int>{1, 5};  SNK_KEEP(s);
-    py::discard_u64(s, m);  SNK_GC();
-    // L101: print(m in xs, m not in d, m in s, d.get(m, -1), d.pop(m, -2), xs.count(m), len(s),
-    //         bool(m), bool(u64(0)))
-    bool snk_u_4 = py::contains_u64(xs, m);  SNK_GC();
-    bool snk_u_5 = !py::contains_u64(d, m);  SNK_GC();
-    bool snk_u_6 = py::contains_u64(s, m);  SNK_GC();
-    Int snk_u_7 = py::get_u64(d, m, -1);  SNK_KEEP(snk_u_7); SNK_GC();
-    Int snk_u_8 = py::pop_u64(d, m, -2);  SNK_KEEP(snk_u_8); SNK_GC();
-    py::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, py::count_u64(xs, m), py::len(s),
-            py::cmp_ne(m, 0), py::cmp_ne(static_cast<std::uint64_t>(0), 0));
-            SNK_DROP(s, xs); SNK_CHECK_GC(101);
-    dict<Int, Int> dd = dict<Int, Int>{{1, 2}, {3, 4}};  SNK_KEEP(dd);
+    xs.insert(static_cast<std::int64_t>(n), 9);
+    snakehead::shadow::safe_point();
+    // L98: print(xs.pop(n), n in xs, xs.index(n), xs.count(n), d.get(n, 0), d[n], n in d, "ab".zfill(n + 2))
+    snakehead::Int tmp_7 = xs.pop(static_cast<std::int64_t>(n));
+    snakehead::shadow::root<5>(snk_roots_, tmp_7);
+    SNK_CHECK(98);
+    snakehead::shadow::safe_point();
+    bool snk_u_1 = xs.contains(static_cast<std::int64_t>(n));
+    snakehead::shadow::safe_point();
+    snakehead::Int tmp_8 = xs.index(static_cast<std::int64_t>(n));
+    snakehead::shadow::root<6>(snk_roots_, tmp_8);
+    SNK_CHECK(98);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u_2 = xs.count(static_cast<std::int64_t>(n));
+    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u_3 = d.get(static_cast<std::int64_t>(n), 0);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_3);
+    snakehead::shadow::safe_point();
+    snakehead::Int item_1{};
+    SNK_REQUIRE(d.item(static_cast<std::int64_t>(n), item_1), 98);
+    snakehead::shadow::root<9>(snk_roots_, item_1);
+    snakehead::print(tmp_7, snk_u_1, tmp_8, snk_u_2, snk_u_3, item_1,
+                     d.contains(static_cast<std::int64_t>(n)),
+                     snakehead::str("ab").zfill(static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(n, static_cast<std::uint8_t>(2)))));
+    snakehead::shadow::root<9>(snk_roots_, item_1);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<5>(snk_roots_, tmp_7);
+    snakehead::shadow::root<6>(snk_roots_, tmp_8);
+    SNK_CHECK(98);
+    snakehead::shadow::safe_point();
+    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{1, 5};
+    snakehead::shadow::root<10>(snk_roots_, s);
+    snakehead::discard_u64(s, m);
+    snakehead::shadow::root<10>(snk_roots_, s);
+    snakehead::shadow::safe_point();
+    // L101: print(m in xs, m not in d, m in s, d.get(m, -1), d.pop(m, -2), xs.count(m), len(s), bool(m), bool(u64(0)))
+    bool snk_u_4 = snakehead::contains_u64(xs, m);
+    snakehead::shadow::root<3>(snk_roots_, xs);
+    snakehead::shadow::safe_point();
+    bool snk_u_5 = !snakehead::contains_u64(d, m);
+    snakehead::shadow::root<4>(snk_roots_, d);
+    snakehead::shadow::safe_point();
+    bool snk_u_6 = snakehead::contains_u64(s, m);
+    snakehead::shadow::root<10>(snk_roots_, s);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u_7 = snakehead::get_u64(d, m, -1);
+    snakehead::shadow::root<11>(snk_roots_, snk_u_7);
+    snakehead::shadow::root<4>(snk_roots_, d);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_u_8 = snakehead::pop_u64(d, m, -2);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_8);
+    snakehead::shadow::root<4>(snk_roots_, d);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snakehead::count_u64(xs, m),
+                     snakehead::len(s), snakehead::cmp_ne(m, 0),
+                     snakehead::cmp_ne(static_cast<std::uint64_t>(0), 0));
+    snakehead::shadow::root<11>(snk_roots_, snk_u_7);
+    snakehead::shadow::root<12>(snk_roots_, snk_u_8);
+    snakehead::shadow::root<3>(snk_roots_, xs);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(101);
+    snakehead::shadow::safe_point();
+    snakehead::dict<snakehead::Int, snakehead::Int> dd = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 2},
+                                                                                                         {3, 4}};
+    snakehead::shadow::root<13>(snk_roots_, dd);
     std::uint64_t k3 = static_cast<std::uint64_t>(3);
     // L104: dd[k3] += 1
-    Int item_2{};
-    SNK_REQUIRE(py::item_u64(dd, k3, item_2), 104);  SNK_KEEP(item_2);
-    py::setitem_u64(dd, k3, item_2 + 1);  SNK_GC();
+    snakehead::Int item_2{};
+    SNK_REQUIRE(snakehead::item_u64(dd, k3, item_2), 104);
+    snakehead::shadow::root<14>(snk_roots_, item_2);
+    snakehead::setitem_u64(dd, k3, item_2 + 1);
+    snakehead::shadow::root<13>(snk_roots_, dd);
+    snakehead::shadow::safe_point();
     // L105: dd[k3] *= 2
-    Int item_3{};
-    SNK_REQUIRE(py::item_u64(dd, k3, item_3), 105);  SNK_KEEP(item_3);
-    py::setitem_u64(dd, k3, item_3 * 2);  SNK_GC();
+    snakehead::Int item_3{};
+    SNK_REQUIRE(snakehead::item_u64(dd, k3, item_3), 105);
+    snakehead::shadow::root<15>(snk_roots_, item_3);
+    snakehead::setitem_u64(dd, k3, item_3 * 2);
+    snakehead::shadow::root<13>(snk_roots_, dd);
+    snakehead::shadow::safe_point();
     // L106: print(dd, dd[k3])
-    Int item_4{};
-    SNK_REQUIRE(py::item_u64(dd, k3, item_4), 106);
-    py::print(dd, item_4);  SNK_CHECK_GC(106);
-    py::delitem_u64(dd, k3);  SNK_CHECK_GC(107);
-    py::print(dd);  SNK_DROP(dd); SNK_CHECK_GC(108);
+    snakehead::Int item_4{};
+    SNK_REQUIRE(snakehead::item_u64(dd, k3, item_4), 106);
+    snakehead::print(dd, item_4);
+    snakehead::shadow::root<13>(snk_roots_, dd);
+    SNK_CHECK(106);
+    snakehead::shadow::safe_point();
+    snakehead::delitem_u64(dd, k3);
+    snakehead::shadow::root<13>(snk_roots_, dd);
+    SNK_CHECK(107);
+    snakehead::shadow::safe_point();
+    snakehead::print(dd);
+    snakehead::shadow::root<13>(snk_roots_, dd);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(108);
+    snakehead::shadow::safe_point();
     std::int64_t r = static_cast<std::int64_t>(static_cast<std::uint8_t>(250));
-    // L110: print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" %
-    //         (u8(4), u8(7)))
-    str snk_u_9 =
-            py::format(py::format_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(250)),
-            "d"), " ", py::format_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(3)), "x"),
-            " ", py::format_int(static_cast<std::int64_t>(-5), "d"));  SNK_KEEP(snk_u_9); SNK_GC();
-    std::uint8_t arg1 = static_cast<std::uint8_t>(4);
-    std::uint8_t arg2 = static_cast<std::uint8_t>(7);
-    str tmp_9 = py::format_int(static_cast<std::int64_t>(arg2),
-            py::format(py::percent_spec("", "d", "d", static_cast<std::int64_t>(arg1), false, 0)));
-            SNK_KEEP(tmp_9); SNK_DROP(d); SNK_CHECK_GC(110);
-    str formatted = py::format(tmp_9, "|");  SNK_KEEP(formatted); SNK_DROP(tmp_9); SNK_GC();
-    py::print(r + 10, Int::from_u64(py::fixed_rshift<std::uint64_t>(m, 2)) + 1, snk_u_9, formatted);
-            SNK_DROP(formatted, snk_u_9); SNK_CHECK_GC(110);
+    // L110: print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" % (u8(4), u8(7)))
+    snakehead::str snk_u_9 = snakehead::format(snakehead::format_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(250)), "d"),
+                                               " ",
+                                               snakehead::format_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(3)), "x"),
+                                               " ",
+                                               snakehead::format_int(static_cast<std::int64_t>(-5), "d"));
+    snakehead::shadow::root<16>(snk_roots_, snk_u_9);
+    snakehead::shadow::safe_point();
+    std::uint8_t snk_h_arg1_110_77 = static_cast<std::uint8_t>(4);
+    std::uint8_t snk_h_arg2_110_77 = static_cast<std::uint8_t>(7);
+    // L110: "%*d|" % (u8(4), u8(7)))
+    snakehead::str tmp_9 = snakehead::format_int(static_cast<std::int64_t>(snk_h_arg2_110_77),
+                                                 snakehead::format(snakehead::percent_spec("", "d", "d", static_cast<std::int64_t>(snk_h_arg1_110_77), false, 0)));
+    snakehead::shadow::root<17>(snk_roots_, tmp_9);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(110);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_formatted_110_77 = snakehead::format(tmp_9, "|");
+    snakehead::shadow::root<18>(snk_roots_, snk_h_formatted_110_77);
+    snakehead::shadow::root<17>(snk_roots_, tmp_9);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::print(r + 10,
+                     snakehead::Int::from_u64(snakehead::fixed_rshift<std::uint64_t>(m, 2)) + 1,
+                     snk_u_9, snk_h_formatted_110_77);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_formatted_110_77);
+    snakehead::shadow::root<16>(snk_roots_, snk_u_9);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(110);
+    snakehead::shadow::safe_point();
 }
 
 // L113: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 113, void);
-    SNK_ROOTS((py::stack<Board>) board_obj, (Board*) b, (Int) print_arg1, (Int) print_arg2,
-            (Int) print_arg3, (list<Int>) squares_2, (list<Int>) squares_3,
-            (list<std::uint8_t>) counts, (Drone*) d);
-
-    py::stack<Board> board_obj;  SNK_KEEP(board_obj);
-    py::print(FILE_A, FILE_H, RANK_8, ALL);  SNK_GC();
-    py::print(py::cmp_eq(ALL, std::uint64_t{18446744073709551615ULL}), py::cmp_gt(ALL, 0),
-            py::cmp_gt(RANK_8, FILE_A), py::cmp_eq(ALL,
-            static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));  SNK_GC();
-    std::uint64_t h8 = py::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1), 63);
+    static constexpr snakehead::Function fn_{"main", "fixed_wrap.py", 113};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Board>, Board*, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<std::uint8_t>, Drone*);
+    snakehead::stack<Board> board_obj;
+    snakehead::shadow::root<0>(snk_roots_, board_obj);
+    snakehead::print(FILE_A, FILE_H, RANK_8, ALL);
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::cmp_eq(ALL, std::uint64_t{18446744073709551615ULL}),
+                     snakehead::cmp_gt(ALL, 0), snakehead::cmp_gt(RANK_8, FILE_A),
+                     snakehead::cmp_eq(ALL, static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
+    snakehead::shadow::safe_point();
+    std::uint64_t h8 = snakehead::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1), 63);
     // L117: print(h8, h8 << 1, north(RANK_8), west(h8), east(h8))
-    std::uint64_t snk_u = fixed_wrap::north(RANK_8);
-    std::uint64_t west_1 = fixed_wrap::west(h8);  SNK_CHECK(117);
-    std::uint64_t east_1 = fixed_wrap::east(h8);  SNK_CHECK(117);
-    py::print(h8, py::fixed_lshift<std::uint64_t>(h8, 1), snk_u, west_1, east_1);  SNK_GC();
-    Board* b = py::init_rooted(board_obj.make(), static_cast<std::uint64_t>(65535),
-            py::fixed_or<std::uint64_t>(RANK_8, static_cast<std::uint64_t>(71776119061217280)));
-            SNK_KEEP(b); SNK_GC();
+    std::uint64_t snk_u = ::snk::fixed_wrap::north(RANK_8);
+    std::uint64_t west_1 = ::snk::fixed_wrap::west(h8);
+    SNK_CHECK(117);
+    std::uint64_t east_1 = ::snk::fixed_wrap::east(h8);
+    SNK_CHECK(117);
+    snakehead::print(h8, snakehead::fixed_lshift<std::uint64_t>(h8, 1), snk_u, west_1, east_1);
+    snakehead::shadow::safe_point();
+    Board* b = snakehead::init_rooted(board_obj.make(), static_cast<std::uint64_t>(65535),
+                                      snakehead::fixed_or<std::uint64_t>(RANK_8, static_cast<std::uint64_t>(71776119061217280)));
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::safe_point();
     std::uint64_t occ = b->occupied();
     // L120: print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
-    Int print_arg1 = fixed_wrap::popcount(occ);  SNK_KEEP(print_arg1); SNK_CHECK(120);
-    Int print_arg2 = fixed_wrap::popcount(
-            py::fixed_xor<std::uint64_t>(occ,
-            static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
-            SNK_KEEP(print_arg2); SNK_CHECK(120);
-    Int print_arg3 = fixed_wrap::lsb(b->black);  SNK_KEEP(print_arg3); SNK_CHECK(120);
+    snakehead::Int snk_h_print_arg1_120_4 = ::snk::fixed_wrap::popcount(occ);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_120_4);
+    SNK_CHECK(120);
+    snakehead::Int snk_h_print_arg2_120_4 = ::snk::fixed_wrap::popcount(snakehead::fixed_xor<std::uint64_t>(occ,
+                                                                                                            static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
+    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_120_4);
+    SNK_CHECK(120);
+    snakehead::Int snk_h_print_arg3_120_4 = ::snk::fixed_wrap::lsb(b->black);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_120_4);
+    SNK_CHECK(120);
     // L120: print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
-    list<Int> squares_1 = fixed_wrap::squares(RANK_8);  SNK_CHECK(120);
-    Int item_1{};
+    snakehead::list<snakehead::Int> squares_1 = ::snk::fixed_wrap::squares(RANK_8);
+    SNK_CHECK(120);
+    snakehead::Int item_1{};
     SNK_REQUIRE(squares_1.item(-1, item_1), 120);
-    Int print_arg4 = item_1;
-    str print_text0 = b->str_();  SNK_DROP(b);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);  SNK_CHECK_GC(120);
+    snakehead::Int snk_h_print_arg4_120_4 = item_1;
+    snakehead::str snk_h_print_text0_120_4 = b->str_();
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::print(snk_h_print_text0_120_4, snk_h_print_arg1_120_4, snk_h_print_arg2_120_4,
+                     snk_h_print_arg3_120_4, snk_h_print_arg4_120_4);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_120_4);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_120_4);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_120_4);
+    SNK_CHECK(120);
+    snakehead::shadow::safe_point();
     // L121: print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
-    std::uint64_t king_moves_1 = fixed_wrap::king_moves(0);  SNK_CHECK(121);
-    list<Int> squares_2 = fixed_wrap::squares(king_moves_1);  SNK_KEEP(squares_2); SNK_CHECK(121);
-    std::uint64_t king_moves_2 = fixed_wrap::king_moves(63);  SNK_CHECK(121);
-    list<Int> squares_3 = fixed_wrap::squares(king_moves_2);  SNK_KEEP(squares_3); SNK_CHECK(121);
-    std::uint64_t king_moves_3 = fixed_wrap::king_moves(27);  SNK_CHECK(121);
-    Int popcount_1 = fixed_wrap::popcount(king_moves_3);  SNK_CHECK(121);
-    py::print(squares_2, squares_3, popcount_1);  SNK_DROP(squares_2, squares_3); SNK_CHECK_GC(121);
+    std::uint64_t king_moves_1 = ::snk::fixed_wrap::king_moves(0);
+    SNK_CHECK(121);
+    snakehead::list<snakehead::Int> squares_2 = ::snk::fixed_wrap::squares(king_moves_1);
+    snakehead::shadow::root<5>(snk_roots_, squares_2);
+    SNK_CHECK(121);
+    std::uint64_t king_moves_2 = ::snk::fixed_wrap::king_moves(63);
+    SNK_CHECK(121);
+    snakehead::list<snakehead::Int> squares_3 = ::snk::fixed_wrap::squares(king_moves_2);
+    snakehead::shadow::root<6>(snk_roots_, squares_3);
+    SNK_CHECK(121);
+    std::uint64_t king_moves_3 = ::snk::fixed_wrap::king_moves(27);
+    SNK_CHECK(121);
+    snakehead::Int popcount_1 = ::snk::fixed_wrap::popcount(king_moves_3);
+    SNK_CHECK(121);
+    snakehead::print(squares_2, squares_3, popcount_1);
+    snakehead::shadow::root<5>(snk_roots_, squares_2);
+    snakehead::shadow::root<6>(snk_roots_, squares_3);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(121);
+    snakehead::shadow::safe_point();
     std::uint64_t x = static_cast<std::uint64_t>(5);
-    x = py::fixed_sub<std::uint64_t>(x, static_cast<std::uint64_t>(7));
-    x = py::fixed_mul<std::uint64_t>(x, static_cast<std::uint64_t>(3));
-    py::print(x, py::fixed_floordiv<std::uint64_t>(x, static_cast<std::uint64_t>(2)),
-            py::fixed_mod<std::uint64_t>(x, static_cast<std::uint64_t>(1000)),
-            py::fixed_xor<std::uint64_t>(x, ALL), py::fixed_neg<std::uint64_t>(x), x);  SNK_GC();
+    x = snakehead::fixed_sub<std::uint64_t>(x, static_cast<std::uint64_t>(7));
+    x = snakehead::fixed_mul<std::uint64_t>(x, static_cast<std::uint64_t>(3));
+    snakehead::print(x, snakehead::fixed_floordiv<std::uint64_t>(x, static_cast<std::uint64_t>(2)),
+                     snakehead::fixed_mod<std::uint64_t>(x, static_cast<std::uint64_t>(1000)),
+                     snakehead::fixed_xor<std::uint64_t>(x, ALL),
+                     snakehead::fixed_neg<std::uint64_t>(x), x);
+    snakehead::shadow::safe_point();
     std::uint8_t y = static_cast<std::uint8_t>(250);
-    y = py::fixed_add<std::uint8_t>(y, static_cast<std::uint8_t>(10));
-    py::print(static_cast<std::int64_t>(y),
-            static_cast<std::int64_t>(py::fixed_mul<std::uint8_t>(static_cast<std::uint8_t>(200),
-            static_cast<std::uint8_t>(2))),
-            static_cast<std::int64_t>(py::fixed_sub<std::uint8_t>(static_cast<std::uint8_t>(3),
-            static_cast<std::uint8_t>(5))),
-            static_cast<std::int64_t>(py::fixed_xor<std::uint8_t>(static_cast<std::uint8_t>(0),
-            static_cast<std::uint8_t>(255))),
-            static_cast<std::int64_t>(py::fixed_lshift<std::uint8_t>(static_cast<std::uint8_t>(255),
-            4)),
-            static_cast<std::int64_t>(py::fixed_rshift<std::uint8_t>(static_cast<std::uint8_t>(255),
-            4)));  SNK_GC();
+    y = snakehead::fixed_add<std::uint8_t>(y, static_cast<std::uint8_t>(10));
+    snakehead::print(static_cast<std::int64_t>(y),
+                     static_cast<std::int64_t>(snakehead::fixed_mul<std::uint8_t>(static_cast<std::uint8_t>(200), static_cast<std::uint8_t>(2))),
+                     static_cast<std::int64_t>(snakehead::fixed_sub<std::uint8_t>(static_cast<std::uint8_t>(3), static_cast<std::uint8_t>(5))),
+                     static_cast<std::int64_t>(snakehead::fixed_xor<std::uint8_t>(static_cast<std::uint8_t>(0), static_cast<std::uint8_t>(255))),
+                     static_cast<std::int64_t>(snakehead::fixed_lshift<std::uint8_t>(static_cast<std::uint8_t>(255), 4)),
+                     static_cast<std::int64_t>(snakehead::fixed_rshift<std::uint8_t>(static_cast<std::uint8_t>(255), 4)));
+    snakehead::shadow::safe_point();
     std::int8_t z = static_cast<std::int8_t>(127);
-    z = py::fixed_add<std::int8_t>(z, static_cast<std::int8_t>(1));
-    py::print(static_cast<std::int64_t>(z),
-            static_cast<std::int64_t>(py::fixed_neg<std::int8_t>(static_cast<std::int8_t>(-128))),
-            static_cast<std::int64_t>(py::fixed_floordiv<std::int8_t>(static_cast<std::int8_t>(-7),
-            static_cast<std::int8_t>(2))),
-            static_cast<std::int64_t>(py::fixed_mod<std::int8_t>(static_cast<std::int8_t>(-7),
-            static_cast<std::int8_t>(2))),
-            static_cast<std::int64_t>(py::fixed_floordiv<std::int8_t>(
-            static_cast<std::int8_t>(-128), static_cast<std::int8_t>(-1))),
-            static_cast<std::int64_t>(py::fixed_rshift<std::int8_t>(static_cast<std::int8_t>(-1),
-            10)));  SNK_GC();
-    py::print(static_cast<std::int64_t>(
-            py::fixed_add<std::int32_t>(static_cast<std::int32_t>(2147483647),
-            static_cast<std::int32_t>(1))),
-            py::fixed_sub<std::int64_t>(static_cast<std::int64_t>(-9223372036854775807),
-            static_cast<std::int64_t>(2)),
-            static_cast<std::int64_t>(py::fixed_sub<std::uint32_t>(static_cast<std::uint32_t>(0),
-            static_cast<std::uint32_t>(1))),
-            static_cast<std::int64_t>(py::fixed_add<std::uint16_t>(
-            static_cast<std::uint16_t>(65535), static_cast<std::uint16_t>(1))));  SNK_GC();
-    py::print(static_cast<std::int64_t>(
-            py::fixed_add<std::uint8_t>(static_cast<std::uint8_t>(1),
-            static_cast<std::uint8_t>(255))),
-            static_cast<std::int64_t>(py::fixed_sub<std::uint16_t>(static_cast<std::uint16_t>(3),
-            static_cast<std::uint16_t>(5))),
-            py::lshift(Int(1), py::small(static_cast<std::int64_t>(static_cast<std::uint8_t>(10)))),
-            py::truediv(static_cast<std::int64_t>(static_cast<std::uint32_t>(7)), 2),
-            py::pow64(static_cast<std::int64_t>(static_cast<std::uint8_t>(3)), 2));
-            SNK_CHECK_GC(133);
-    py::print(Int::from_u64(py::fixed_rshift<std::uint64_t>(h8, 1)) + 1,
-            static_cast<std::int64_t>(static_cast<std::uint8_t>(255)) * 2,
-            py::format(py::format_u64(h8, "x"), " ", ALL), py::to_str(RANK_8),
-            py::to_str(static_cast<std::uint64_t>(9)));  SNK_CHECK_GC(134);
-    list<std::uint8_t> counts{static_cast<std::uint8_t>(254), static_cast<std::uint8_t>(1)};
-            SNK_KEEP(counts);
-    counts.set_unchecked(0, py::fixed_add<std::uint8_t>(counts.unchecked(0),
-            static_cast<std::uint8_t>(3)));
-    py::print(counts, py::sorted(list<std::uint64_t>{h8, static_cast<std::uint64_t>(1), ALL},
-            false));  SNK_DROP(counts); SNK_GC();
-    Drone* d = py::init_rooted(py::make<Drone>(), static_cast<std::int32_t>(5));
-            SNK_KEEP(d); SNK_GC();
-    py::reflect::set(d, "armour", py::box(Int(std::int64_t{1099511627783})));  SNK_CHECK_GC(139);
-    // L140: print(d.armour, d)
-    std::int64_t print_arg0 = static_cast<std::int64_t>(d->armour);
-    py::print_with(" ", " ", print_arg0);  SNK_GC();
-    str print_text1 = d->str_();  SNK_DROP(d);
-    py::print(print_text1);  SNK_CHECK_GC(140);
-    fixed_wrap::kept();  SNK_CHECK(141);
+    z = snakehead::fixed_add<std::int8_t>(z, static_cast<std::int8_t>(1));
+    snakehead::print(static_cast<std::int64_t>(z),
+                     static_cast<std::int64_t>(snakehead::fixed_neg<std::int8_t>(static_cast<std::int8_t>(-128))),
+                     static_cast<std::int64_t>(snakehead::fixed_floordiv<std::int8_t>(static_cast<std::int8_t>(-7), static_cast<std::int8_t>(2))),
+                     static_cast<std::int64_t>(snakehead::fixed_mod<std::int8_t>(static_cast<std::int8_t>(-7), static_cast<std::int8_t>(2))),
+                     static_cast<std::int64_t>(snakehead::fixed_floordiv<std::int8_t>(static_cast<std::int8_t>(-128), static_cast<std::int8_t>(-1))),
+                     static_cast<std::int64_t>(snakehead::fixed_rshift<std::int8_t>(static_cast<std::int8_t>(-1), 10)));
+    snakehead::shadow::safe_point();
+    snakehead::print(static_cast<std::int64_t>(snakehead::fixed_add<std::int32_t>(static_cast<std::int32_t>(2147483647), static_cast<std::int32_t>(1))),
+                     snakehead::fixed_sub<std::int64_t>(static_cast<std::int64_t>(-9223372036854775807), static_cast<std::int64_t>(2)),
+                     static_cast<std::int64_t>(snakehead::fixed_sub<std::uint32_t>(static_cast<std::uint32_t>(0), static_cast<std::uint32_t>(1))),
+                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint16_t>(static_cast<std::uint16_t>(65535), static_cast<std::uint16_t>(1))));
+    snakehead::shadow::safe_point();
+    snakehead::print(static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(static_cast<std::uint8_t>(1), static_cast<std::uint8_t>(255))),
+                     static_cast<std::int64_t>(snakehead::fixed_sub<std::uint16_t>(static_cast<std::uint16_t>(3), static_cast<std::uint16_t>(5))),
+                     snakehead::lshift(snakehead::Int(1), snakehead::small(static_cast<std::int64_t>(static_cast<std::uint8_t>(10)))),
+                     snakehead::truediv(static_cast<std::int64_t>(static_cast<std::uint32_t>(7)), 2),
+                     snakehead::pow64(static_cast<std::int64_t>(static_cast<std::uint8_t>(3)), 2));
+    SNK_CHECK(133);
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::Int::from_u64(snakehead::fixed_rshift<std::uint64_t>(h8, 1)) + 1,
+                     static_cast<std::int64_t>(static_cast<std::uint8_t>(255)) * 2,
+                     snakehead::format(snakehead::format_u64(h8, "x"), " ", ALL),
+                     snakehead::to_str(RANK_8), snakehead::to_str(static_cast<std::uint64_t>(9)));
+    SNK_CHECK(134);
+    snakehead::shadow::safe_point();
+    snakehead::list<std::uint8_t> counts{static_cast<std::uint8_t>(254),
+                                         static_cast<std::uint8_t>(1)};
+    snakehead::shadow::root<7>(snk_roots_, counts);
+    counts.set_unchecked(0,
+                         snakehead::fixed_add<std::uint8_t>(counts.unchecked(0), static_cast<std::uint8_t>(3)));
+    snakehead::print(counts,
+                     snakehead::sorted(snakehead::list<std::uint64_t>{h8, static_cast<std::uint64_t>(1), ALL}, false));
+    snakehead::shadow::root<7>(snk_roots_, counts);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::safe_point();
+    Drone* d = snakehead::init_rooted(snakehead::make<Drone>(), static_cast<std::int32_t>(5));
+    snakehead::shadow::root<8>(snk_roots_, d);
+    snakehead::shadow::safe_point();
+    snakehead::reflect::set(d, "armour",
+                            snakehead::box(snakehead::Int(std::int64_t{1099511627783})));
+    snakehead::shadow::root<8>(snk_roots_, d);
+    SNK_CHECK(139);
+    snakehead::shadow::safe_point();
+    snakehead::print(static_cast<std::int64_t>(d->armour), d->str_());
+    snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(140);
+    snakehead::shadow::safe_point();
+    ::snk::fixed_wrap::kept();
+    SNK_CHECK(141);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Board::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->white);
-    py::trace(t, this->black);
-}
-
-const py::GcType Board::gc_type{sizeof(Board), nullptr, nullptr, false, 0, &Board::descriptor};
-const py::Descriptor Board::descriptor{"Board", nullptr, &Board::gc_type, "__main__",
-        py::type_id("__main__", "Board"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Board>, 0, nullptr,
-        &Board_table_};
-
-void Drone::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->armour);
-}
-
-const py::GcType Drone::gc_type{sizeof(Drone), nullptr, nullptr, false, 0, &Drone::descriptor};
-const py::Descriptor Drone::descriptor{"Drone", nullptr, &Drone::gc_type, "__main__",
-        py::type_id("__main__", "Drone"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Drone>, 0, nullptr,
-        &Drone_table_};
 
 }  // namespace snk::fixed_wrap

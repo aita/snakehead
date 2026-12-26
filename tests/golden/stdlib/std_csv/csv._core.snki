@@ -50,10 +50,10 @@ def _one_char(name: str, c: str, nullable: str) -> str: may raise TypeError; noa
 def make_dialect(dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Dialect: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
 def _check_char(name: str, c: str, terminator: str, allow_space: bool) -> None: may raise ValueError; noalloc
 def register_dialect(name: str, dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> None: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes name, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
-def unregister_dialect(name: str) -> None: may raise csv._core.Error, IndexError, KeyError; noalloc; escapes name
+def unregister_dialect(name: str) -> None: may raise csv._core.Error, IndexError, KeyError, ValueError; noalloc; escapes name
 def list_dialects() -> list[str]: may allocate
 def field_size_limit(new_limit: int | None) -> int: may raise IndexError; noalloc; escapes new_limit
 def join_strs(row: list[str], d: Dialect) -> str: may raise AttributeError, MemoryError, IndexError, csv._core.Error; may allocate
 def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str: may raise AttributeError, IndexError, csv._core.Error; may allocate
 def $init() -> None: may allocate
-cpp-interface f58350c12ea3844fdc89a9c3580dbac4
+cpp-interface bb7d7abf01b36b784a1029a664653341

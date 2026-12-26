@@ -222,8 +222,6 @@ let init_shape (c : cls) (body : A.stmt list) =
     | A.Attribute ({ desc = A.Name "self"; _ }, f)
       when (match find_method c f with Some m -> is_class_level m | None -> false)
         || const_owner c f <> None -> ()   (* (the class's, where the object has none) *)
-    | A.Name "self" | A.Attribute ({ desc = A.Name "self"; _ }, _) when Hashtbl.mem Types.dynamic_mods c.cmod && c.ckind = CKPlain && not c.dataclass ->
-      (generic_of c).init_skipped <- true
     | A.Name "self" | A.Attribute ({ desc = A.Name "self"; _ }, _) ->
       error e.loc "self is used before every field is assigned: assign the fields first in __init__"
     | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, m); _ }, _, _) when m <> "__init__" ->
@@ -330,18 +328,11 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
         match d.desc with
         | A.Name n when Def_defaults.is_hidden n ->
           (* computed where the def runs: the module's variable that holds it *)
-          let held () =
-            let v = new_var n ty in
-            v.vglobal <- Some !cur_mod; v in
-          (match ty with
-           | TVar _ when not (Implicit.is_placeholder ty) ->
-             error d.loc "a default value computed where the def runs, for parameter %s of %s, whose type is a type parameter, is not supported yet" x.name f.fname
-           | _ -> ());
-          (* (while types are looked for, the variable's is the default's: Check.implicit_args) *)
-          let v = if Implicit.is_placeholder ty then held () else match Hashtbl.find_opt menv.globals n with
+          let v = match Hashtbl.find_opt menv.globals n with
             | Some (GVar v) -> v
             | _ ->
-              let v = held () in
+              let v = new_var n ty in
+              v.vglobal <- Some !cur_mod;
               Hashtbl.replace menv.globals n (GVar v);
               v in
           mk (Local v) v.vty d.loc
@@ -800,13 +791,10 @@ let rec has_dict (c : cls) =
   || (declared_slots g = None && not g.dslots && not bare)
   || (match g.base with Some b -> has_dict b | None -> false)
 
-(* Whether an object of [c], or of a class below it, has a __dict__ *)
-let rec family_has_dict (c : cls) = has_dict c || List.exists family_has_dict (generic_of c).subclasses
-
 let declare_slots (cls : cls) (c : A.classdef) =
   let key = (cls.cmod, cls.cname) in
   Hashtbl.remove slots key;
-  (* (dynamic code's is a class attribute as well: Dynamic.class_attrs) *)
+  if not (dynamic_now ()) then   (* (dynamic code's is a class attribute: Class_consts) *)
   match List.filter_map (fun s -> Option.map (fun v -> (s, v)) (slots_value s)) c.cbody with
   | [] -> ()
   | _ :: ((s : A.stmt), _) :: _ -> error s.sloc "__slots__ is given twice in class %s" cls.cname
@@ -1203,8 +1191,6 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   (* (a tuple's order is C++'s: nothing would ask the method) *)
   if is_namedtuple cls && List.mem f.fname Types.order_methods then
     error s.sloc "a NamedTuple's own %s is not supported yet: it is ordered as the tuple it is" f.fname;
-  if is_namedtuple cls && List.mem f.fname [ "__len__"; "__iter__"; "__bool__"; "__getitem__"; "__contains__" ] then
-    error s.sloc "a NamedTuple's own %s is not supported yet: its length, items and truth are the tuple's it is" f.fname;
   if cls.ckind = CKProtocol then begin
     (* a Protocol's method: a signature, its body `...` (or a docstring) *)
     if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" && f.fname <> "__fspath__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
@@ -1464,16 +1450,6 @@ let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty 
     fopts = { finit = !init; frepr = !repr; fcompare = !compare; fhash = !hash; fkw_only = !kw; ffactory = !factory;
               ffactory_x = None; finitvar = initvar; ftags_src = tags; ftags = []; fmeta_src = !meta; fmeta = [] } }
 
-(* Whether a class above [cls] has [f] as a field already, which it declares (`f: T` in its body): the one
-   member serves both *)
-let declared_above (cls : cls) (f : field) =
-  match Option.bind cls.base (fun b -> find_field b f.fname) with
-  | None -> false
-  | Some g ->
-    if not (equal_ty f.fty g.fty) then
-      error f.floc "field %s redefines a base class's field of type %s with type %s: not supported" f.fname (ty_name g.fty) (ty_name f.fty);
-    true
-
 (* A dataclass's fields as CPython collects them ([own]: those its body declares): the nearest
    dataclass above it first (a field redefined keeps its place), then the new ones; its C++
    members are only the new ones (a redefined field stays the base's member). *)
@@ -1511,7 +1487,7 @@ let dc_fields_of (cls : cls) (own : field list) =
         | None -> g) inherited
     @ List.filter (fun f -> not (redefined f)) own in
   cls.dfields <- dfields;
-  cls.fields <- List.filter (fun (f : field) -> not f.fopts.finitvar && not (redefined f) && not (declared_above cls f)) own;
+  cls.fields <- List.filter (fun (f : field) -> not f.fopts.finitvar && not (redefined f)) own;
   List.iter (fun (k : const) ->
       if List.exists (fun (f : field) -> f.fname = k.kname) dfields then error k.kvalue.loc "%s is both a ClassVar and a field" k.kname) cls.classvars;
   List.iter (fun (f : field) ->
@@ -1581,65 +1557,6 @@ let text_defaults (cls : cls) =
       cls.dfmt <- Some (made "__format__" [ { pname = "spec"; pty = TStr; pdefault = None; pvar = new_var "spec" TStr; pkind = Positional } ])
   | _ -> ()
 
-(* A field that an ordinary class declares, `x: T`, has no value until an object is given one: a read of it does not
-   find what a class of the chain has under that name, as CPython's does. So a name is not both, in one class or in
-   one and another above it. *)
-let no_declared_twice (cls : cls) =
-  let is_declared f = List.memq f !Class_consts.declared in
-  let above = Option.map generic_of cls.base in
-  let meth (k : cls) n = Option.map (fun (m : meth) -> ((if is_property m then "a property" else "a method"), m.mcls)) (find_method k n) in
-  let const (k : cls) n = Option.map (fun o -> ("a constant", o)) (const_owner k n) in
-  let first fs = List.find_map (fun f -> f ()) fs in
-  let of_exception n =
-    let one c = subclass cls (Exceptions.find c) in
-    match n with
-    | "args" -> subclass cls Exceptions.base_exc
-    | "code" -> one "SystemExit"
-    | "value" -> one "StopIteration"
-    | "errno" | "strerror" | "filename" | "filename2" | "winerror" -> one "OSError"
-    | "encoding" | "object" | "start" | "end" | "reason" -> one "UnicodeDecodeError" || one "UnicodeEncodeError"
-    | _ -> false in
-  List.iter (fun (f : field) ->
-      if is_declared f then
-        match first [ (fun () -> const cls f.fname); (fun () -> meth cls f.fname) ] with
-        | Some (what, (o : cls)) ->
-          error f.floc "%s declares the field %s, which is %s of the class %s: not supported yet (leave the declaration out, or rename one)" cls.cname f.fname what o.cname
-        | None ->
-          if of_exception f.fname then
-            error f.floc "%s declares the field %s, which the exception has already: not supported yet (leave the declaration out, or rename it)" cls.cname f.fname) cls.fields;
-  let bound = List.map (fun (k : const) -> (k.kname, "a constant", k.kvalue.loc)) cls.classvars
-              @ List.map (fun (n, _) -> (n, "a constant", cls.cloc)) cls.moved
-              @ List.map (fun (m : meth) -> (m.mname, (if is_property m then "a property" else "a method"), m.mloc)) cls.methods in
-  Option.iter (fun b ->
-      List.iter (fun (n, what, loc) ->
-          match find_field b n with
-          | Some f when is_declared f ->
-            error loc "%s is %s of the class %s, and %s declares it as a field, which has no value of a class yet: not supported (give it a value there, or leave the declaration out)"
-              n what cls.cname (match field_owner b n with Some o -> o.cname | None -> b.cname)
-          | _ -> ()) bound) above
-
-(* A class that writes an __eq__ and no __hash__ has none, though a class above it has one (CPython sets its
-   __hash__ to None): it gets one that says so. *)
-let with_no_hash (cls : cls) (c : A.classdef) =
-  let defines n = List.find_opt (fun (s : A.stmt) -> match s.s with
-      | A.FunctionDef f -> f.fname = n
-      | A.Assign (ts, _) -> List.exists (fun (t : A.expr) -> t.desc = A.Name n) ts
-      | _ -> false) c.cbody in
-  let above = match Option.bind cls.base (fun b -> find_method b "__hash__") with
-    | Some m -> m.mcls.chost = None && not m.mcls.cbuiltin
-    | None -> false in
-  match defines "__eq__", defines "__hash__" with
-  | Some { s = A.FunctionDef eq; sloc }, None when above && cls.ckind = CKPlain && not cls.dhash && not (dynamic_now ()) -> (
-    match eq.fargs.posonlyargs @ eq.fargs.args with
-    | self :: _ :: _ ->
-      let e d = A.mk d sloc and st d = { A.s = d; sloc } in
-      let raised = e (A.Call (e (A.Name (Hidden.builtin "TypeError")), [ e (A.Constant (A.Str (Printf.sprintf "unhashable type: '%s'" c.cname))) ], [])) in
-      let fargs = { eq.fargs with posonlyargs = []; args = [ { self with annotation = None } ] } in
-      let hash = st (A.FunctionDef { eq with fname = "__hash__"; fargs; returns = Some (e (A.Name "int")); body = [ st (A.Raise (Some raised, None)) ]; decorators = [] }) in
-      { c with cbody = c.cbody @ [ hash ] }
-    | _ -> c)
-  | _ -> c
-
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
    methods (their signatures), with its generic type parameters in scope; then what a
    dataclass and a subclass's __init__ need. Gives the generator methods (declare_method). *)
@@ -1649,14 +1566,13 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   fctx.type_bounds <- type_param_bounds menv cls.tparams;
   Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []; fctx.cls <- None) @@ fun () ->
   if cls.ckind = CKProtocol && cls.tparams <> [] then error cls.cloc "a generic Protocol is not supported yet";
-  let c = with_no_hash cls c in
   let own = ref [] and kw_marker = ref false in
   let class_kw = List.memq cls !dc_kw_only in
   let gens = List.concat (List.mapi (fun i (s : A.stmt) ->
       match s.s with
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> []
       | A.Pass -> []
-      | _ when slots_value s <> None -> []
+      | _ when slots_value s <> None && not (dynamic_now ()) -> []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when cls.ckind <> CKPlain && cls.ckind <> CKNamedTuple ->
         (* a TypedDict's key, maybe Required[T] or NotRequired[T]; a Protocol's attribute *)
         let td = cls.ckind <> CKProtocol in
@@ -1734,21 +1650,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         kw_marker := true;
         []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) ->
-        if not cls.dataclass then begin
-          (* `x: T` alone: a field that __init__, a subclass or some other code gives its value; until
-             then a read of it is CPython's AttributeError (Unset.late_fields) *)
-          if d <> None || cls.ckind <> CKPlain then error s.sloc "a class-level field with a value is not supported here";
-          let fld = { fname = f; fty = ann_ty menv ann; fdefault = None; floc = loc; fopts = plain_fopts () } in
-          if List.exists (fun (g : field) -> g.fname = f) cls.fields then error loc "field %s is defined twice" f;
-          if String.starts_with ~prefix:"__" f && String.ends_with ~suffix:"__" f then
-            error loc "declaring %s in the body of a class is not supported" f;
-          if not (declared_above cls fld) then begin
-            note_field cls.cmod fld;
-            Class_consts.declared := fld :: !Class_consts.declared;
-            cls.fields <- cls.fields @ [ fld ]
-          end;
-          []
-        end else
+        if not cls.dataclass then error s.sloc "class-level fields are supported only in dataclasses yet";
         let initvar, ann = match wrapped_ann menv "InitVar" ann with Some t -> (true, t) | None -> (false, ann) in
         (* Annotated[T, extras...]: the field is a T; its extras are its tags (R1, N5) *)
         let tags = match annotated_parts menv ann with Some (_, xs) -> xs | None -> [] in
@@ -1812,7 +1714,6 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       error cls.cloc "%s inherits an __eq__ written in a base class, which the __eq__ @dataclass generates would replace: not supported yet (write eq=False, or an __eq__ here)" cls.cname;
     if not cls.dnoinit then cls.dinit <- Some (dc_init_meth cls)
   end;
-  no_declared_twice cls;
   base_init_shape cls;
   text_defaults cls;
   gens
@@ -2352,8 +2253,6 @@ let add_default_trampolines classes =
                  calls were checked without a trampoline *)
               let rec root (x : meth) = match script_base x with Some y -> root y | None -> x in
               let r = root m in
-              (* (a family that is called by name has no trampolines: nor are the calls through [bm] for its default) *)
-              if by_name r && not (same_defaults bm m) && loosely bm m then note_loose bm;
               if r.mcls.cmod <> cls.cmod && not (same_defaults bm m) then
                 error m.mloc "%s overrides %s.%s with different default argument values, %s being defined in another module: not supported by Snakehead yet (CPython uses the override's default; define the override in %s's module, or give it the same defaults)"
                   (shown_own m.mname) bm.mcls.cname (shown_own m.mname) r.mcls.cname r.mcls.cname

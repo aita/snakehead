@@ -16,7 +16,7 @@ let prefix = "_dyn_"
 
 (* What each has (tests/vm_test.py compares this with the files) *)
 let names = [
-  ("collections", [ "deque"; "defaultdict"; "Counter"; "OrderedDict"; "ChainMap" ]);
+  ("collections", [ "defaultdict"; "Counter"; "OrderedDict"; "ChainMap" ]);
   ("heapq", [ "heappush"; "heappop"; "heapify"; "heapreplace"; "heappushpop"; "nsmallest"; "nlargest"; "merge";
              "heappush_max"; "heappop_max"; "heapify_max"; "heapreplace_max"; "heappushpop_max" ]);
   ("bisect", [ "bisect"; "bisect_left"; "bisect_right"; "insort"; "insort_left"; "insort_right" ]);
@@ -25,7 +25,6 @@ let names = [
                  "invert"; "lshift"; "rshift"; "not_"; "truth"; "is_"; "is_not"; "concat"; "contains"; "countOf"; "indexOf"; "getitem"; "setitem";
                  "delitem"; "pow"; "inv"; "index"; "is_none"; "is_not_none"; "iadd"; "isub"; "imul"; "itruediv"; "ifloordiv"; "imod"; "ipow";
                  "ilshift"; "irshift"; "iand"; "ior"; "ixor"; "iconcat"; "itemgetter"; "attrgetter"; "methodcaller" ]);
-  ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ]);
   ("typing", [ "TypeVar" ]);
   ("itertools", [ "accumulate"; "chain"; "groupby"; "starmap"; "zip_longest" ]);
 ]
@@ -38,9 +37,6 @@ let python_name m =
 (* The other form of module [m] and the names that one has *)
 let of_std m = Option.map (fun ns -> (prefix ^ m, ns)) (List.assoc_opt m names)
 
-(* whether its classes are generic in typed code *)
-let generic m = m = "collections" || m = "re"
-
 let rec dotted (e : A.expr) = match e.desc with
   | A.Name n -> Some n
   | A.Attribute (b, n) -> Option.map (fun b -> b ^ "." ^ n) (dotted b)
@@ -52,7 +48,7 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
   (* the modules, by what the program's names for them are: `import m [as x]` and `from p import m`, in
      any block; not those the program binds again itself *)
   let bound = Hashtbl.create 4 in
-  (* the names of the classes of collections and re, which take no type arguments here: in `c: Counter[str]` they say nothing *)
+  (* the names of collections' classes, which take no type arguments here: in `c: Counter[str]` they say nothing *)
   let classes = Hashtbl.create 4 in
   let rec stmt (s : A.stmt) : A.stmt list =
     match s.s with
@@ -60,7 +56,7 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
       let from = Option.get (absolute ~level src) in
       let to_, ns = Option.value (twin from) ~default:("", []) in
       let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname ns) aliases in
-      if generic from then List.iter (fun (a : A.alias) -> Hashtbl.replace classes (Option.value a.asname ~default:a.aname) ()) ours;
+      if from = "collections" then List.iter (fun (a : A.alias) -> Hashtbl.replace classes (Option.value a.asname ~default:a.aname) ()) ours;
       let modules = List.filter_map (fun (a : A.alias) ->
           let sub = from ^ "." ^ a.aname in
           Option.map (fun (t, _) ->
@@ -97,7 +93,7 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
           { e with desc = A.Attribute (chain, n) }
         | _ -> e)
       | A.Subscript ({ desc = A.Name n; _ } as b, _) when Hashtbl.mem classes n -> b
-      | A.Subscript ({ desc = A.Attribute ({ desc = A.Name m; _ }, n); _ } as b, _) when String.starts_with ~prefix m && generic (python_name m) && List.mem n (List.assoc (python_name m) names) -> b
+      | A.Subscript ({ desc = A.Attribute ({ desc = A.Name m; _ }, n); _ } as b, _) when m = prefix ^ "collections" && List.mem n (List.assoc "collections" names) -> b
       | _ -> e in
     (* (map_stmt leaves the hints) *)
     let hint = Option.map (Ctxmgr.map_expr expr) in

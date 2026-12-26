@@ -17,145 +17,221 @@ import snakehead;
 
 namespace snk::exit_literal {
 
-namespace py = snakehead;
-using py::BaseException, py::Int, py::Optional, py::ValueError, py::none, py::str;
-using py::operator*;
-
-constexpr const char* snk_file_ = "exit_literal.py";
-
 // L7: def __enter__(self) -> None:
 SNK_SMALL void Quiet::enter_() {}
 
 // L10: def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
-SNK_SMALL bool Quiet::exit_(BaseException*)
+SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
     return true;
 }
+
+void Quiet::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
+                                       &Quiet::descriptor};
+const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Quiet"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Quiet>};
 
 // L15: def __enter__(self) -> None:
 SNK_SMALL void Loud::enter_() {}
 
 // L18: def __exit__(self, a: object, b: object, c: object) -> Literal[False]:
-SNK_SMALL bool Loud::exit_(BaseException*)
+SNK_SMALL bool Loud::exit_(snakehead::BaseException*)
 {
-    SNK_DEF("__exit__", 18, bool);
-
-    py::print("out");
+    static constexpr snakehead::Function fn_{"__exit__", "exit_literal.py", 18};
+    SNK_FRAME(bool);
+    SNK_ENTER();
+    snakehead::print("out");
     return false;
 }
 
-// L23: def after() -> int:
-Int after()
-{
-    SNK_DEF("after", 23, Int);
-    SNK_ROOTS((py::stack<Quiet>) quiet_obj, (Int) result, (Int) y, (py::shadow::ErasedWide) held,
-            (Int) tmp_1);
+void Loud::trace_fields(snakehead::Tracer&) const {}
 
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    Int result = 0;  SNK_KEEP(result);
+const snakehead::GcType Loud::gc_type{sizeof(Loud), nullptr, nullptr, false, 0, &Loud::descriptor};
+const snakehead::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Loud"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Loud>};
+
+// L23: def after() -> int:
+snakehead::Int after()
+{
+    static constexpr snakehead::Function fn_{"after", "exit_literal.py", 23};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Quiet>, snakehead::Int, snakehead::Int,
+              snakehead::shadow::ErasedWide, snakehead::Int);
+    snakehead::stack<Quiet> quiet_obj;
+    snakehead::shadow::root<0>(snk_roots_, quiet_obj);
+    snakehead::Int result = 0;
+    snakehead::shadow::root<1>(snk_roots_, result);
     bool returning = false;
-    Int y = 1;  SNK_KEEP(y);
+    snakehead::Int y = 1;
+    snakehead::shadow::root<2>(snk_roots_, y);
     {
-        auto&& held = quiet_obj.make();  SNK_KEEP(held); SNK_GC();
-        SNK_WITH_ASKED(held, 25, void) {
+        auto&& snk_held_1 = quiet_obj.make();
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        if (snakehead::with_(snk_fn_, 25, snk_held_1, [&](void) {
+            SNK_FRAME(void);
             // L26: y = int("a")
-            Int tmp_1 = py::parse_int("a");  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-            y = tmp_1;  SNK_KEEP(y);
-            result = 5;  SNK_KEEP(result);
+            snakehead::Int tmp_1 = snakehead::parse_int("a");
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(26);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, y = tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, result = 5);
             returning = true;
-        } SNK_SUPPRESSED {
+        })) {
             returning = false;
         }
     }
-            SNK_PASS();
+    SNK_PASS
     if (returning)
         return result;
     return y + 1;
 }
 
 // L31: def narrowed() -> str:
-str narrowed()
+snakehead::str narrowed()
 {
-    SNK_DEF("narrowed", 31, str);
-    SNK_ROOTS((py::stack<Quiet>) quiet_obj, (Optional<Int>) x, (py::shadow::ErasedWide) held,
-            (Int) tmp_1, (str) value_1, (str) tmp_2);
-
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    Optional<Int> x = Optional<Int>{py::nothing};  SNK_KEEP(x);
+    static constexpr snakehead::Function fn_{"narrowed", "exit_literal.py", 31};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Quiet>, std::variant<snakehead::Int,
+              std::monostate>, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str,
+              snakehead::str);
+    snakehead::stack<Quiet> quiet_obj;
+    snakehead::shadow::root<0>(snk_roots_, quiet_obj);
+    std::variant<snakehead::Int, std::monostate> x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    snakehead::shadow::root<1>(snk_roots_, x);
     {
-        auto&& held = quiet_obj.make();  SNK_KEEP(held); SNK_GC();
-        SNK_WITH(held, 33, void) {
+        auto&& snk_held_2 = quiet_obj.make();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        snakehead::shadow::safe_point();
+        snakehead::with_(snk_fn_, 33, snk_held_2, [&](void) {
+            SNK_FRAME(void);
             // L34: print(int("b"))
-            Int tmp_1 = py::parse_int("b");  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-            py::print(tmp_1);  SNK_CHECK_GC(34);
-            x = Optional<Int>{py::some, 1};  SNK_KEEP(x);
-        } SNK_END_WITH
+            snakehead::Int tmp_1 = snakehead::parse_int("b");
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            SNK_CHECK(34);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            SNK_CHECK(34);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, x = std::variant<snakehead::Int,
+                                       std::monostate>{std::in_place_index<0>, 1});
+        });
     }
-            SNK_PASS();
+    SNK_PASS
     // L36: return "none" if x is None else str(x + 1)
-    str value_1;  SNK_KEEP(value_1);
-    if (x == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+    snakehead::str value_1;
+    snakehead::shadow::root<4>(snk_roots_, value_1);
+    if (x.index() == 1) {
+        snakehead::shadow::root<4>(snk_roots_, value_1 = "none");
     } else {
-        str tmp_2 = py::to_str(*x + 1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        snakehead::str tmp_2 = snakehead::to_str(*std::get_if<0>(&x) + 1);
+        snakehead::shadow::root<5>(snk_roots_, tmp_2);
+        snakehead::shadow::root<1>(snk_roots_, x);
+        SNK_CHECK(36);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<4>(snk_roots_, value_1 = tmp_2);
     }
     return value_1;
 }
 
 // L39: def loud(text: str) -> int:
-Int loud(str text)
+snakehead::Int loud(snakehead::str text)
 {
-    SNK_DEF("loud", 39, Int);
-    SNK_ROOTS(text, (py::stack<Loud>) loud_obj, (Int) result, (py::shadow::ErasedWide) held,
-            (Int) tmp_1);
-
-    py::stack<Loud> loud_obj;  SNK_KEEP(loud_obj);
-    Int result = 0;  SNK_KEEP(result);
+    static constexpr snakehead::Function fn_{"loud", "exit_literal.py", 39};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(text), snakehead::stack<Loud>, snakehead::Int,
+              snakehead::shadow::ErasedWide, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, text);
+    snakehead::stack<Loud> loud_obj;
+    snakehead::shadow::root<1>(snk_roots_, loud_obj);
+    snakehead::Int result = 0;
+    snakehead::shadow::root<2>(snk_roots_, result);
     {
-        auto&& held = loud_obj.make();  SNK_KEEP(held); SNK_GC();
-        SNK_WITH(held, 40, void) {
+        auto&& snk_held_3 = loud_obj.make();
+        snakehead::shadow::root<3>(snk_roots_, snk_held_3);
+        snakehead::shadow::safe_point();
+        snakehead::with_(snk_fn_, 40, snk_held_3, [&](void) {
+            SNK_FRAME(void);
             // L41: return int(text)
-            Int tmp_1 = py::parse_int(text);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-            result = tmp_1;  SNK_KEEP(result);
-        } SNK_END_WITH
+            snakehead::Int tmp_1 = snakehead::parse_int(text);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, text);
+            SNK_CHECK(41);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, result = tmp_1);
+        });
     }
-            SNK_PASS();
+    SNK_PASS
     return result;
 }
 
 // exit_literal.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) after_1, (str) narrowed_1, (str) tmp_1);
-
+    static constexpr snakehead::Function fn_{"<module>", "exit_literal.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L44: print(after(), narrowed(), loud("3"))
-
-    Int after_1 = exit_literal::after();  SNK_KEEP(after_1); SNK_CHECK_GC(44);
-    str narrowed_1 = exit_literal::narrowed();  SNK_KEEP(narrowed_1); SNK_CHECK(44);
-    Int loud_1 = exit_literal::loud("3");  SNK_CHECK(44);
-    py::print(after_1, narrowed_1, loud_1);  SNK_DROP(narrowed_1); SNK_CHECK_GC(44);
-    SNK_TRY {
-        exit_literal::loud("c");  SNK_CHECK(46);
-    } SNK_EXCEPT(ValueError, e) {
-        // L48: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(48);
-    } SNK_END_TRY
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str, snakehead::str);
+    snakehead::Int after_1 = ::snk::exit_literal::after();
+    snakehead::shadow::root<0>(snk_roots_, after_1);
+    SNK_CHECK(44);
+    snakehead::shadow::safe_point();
+    snakehead::str narrowed_1 = ::snk::exit_literal::narrowed();
+    snakehead::shadow::root<1>(snk_roots_, narrowed_1);
+    SNK_CHECK(44);
+    snakehead::Int loud_1 = ::snk::exit_literal::loud("3");
+    SNK_CHECK(44);
+    snakehead::print(after_1, narrowed_1, loud_1);
+    snakehead::shadow::root<0>(snk_roots_, after_1);
+    snakehead::shadow::root<1>(snk_roots_, narrowed_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(44);
+    snakehead::shadow::safe_point();
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            ::snk::exit_literal::loud("c");
+            SNK_CHECK(46);
+        },
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
+            // L48: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            SNK_CHECK(48);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(48);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
 }
 
-// The module's initialisation (exit_literal.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (exit_literal.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -163,22 +239,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    exit_literal::snk_h_init();  SNK_CHECK(44);
+    ::snk::exit_literal::snk_h_init();
+    SNK_CHECK(44);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Quiet::trace_fields(py::Tracer&) const {}
-
-const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
-const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
-
-void Loud::trace_fields(py::Tracer&) const {}
-
-const py::GcType Loud::gc_type{sizeof(Loud), nullptr, nullptr, false, 0, &Loud::descriptor};
-const py::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
-        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>};
 
 }  // namespace snk::exit_literal

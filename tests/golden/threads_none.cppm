@@ -15,53 +15,45 @@ export module threads_none;
 
 import snakehead;
 
-namespace snk::threads_none {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::set, py::str;
-
-}  // namespace snk::threads_none
-
 export namespace snk::threads_none {
 
 // L6: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L10: def twice(self) -> int:
-    SNK_SMALL Int twice();
+    SNK_SMALL snakehead::Int twice();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline Node* cur{};
 inline bool stop{};
 
 // L18: def flips(rounds: int) -> None:
-void flips(Int rounds);
+void flips(snakehead::Int rounds);
 
 // L25: def reads(kinds: set[str], wrong: list[int]) -> None:
-void reads(set<str> kinds, list<Int> wrong);
+void reads(snakehead::set<snakehead::str> kinds, snakehead::list<snakehead::Int> wrong);
 
 // L43: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, cur);
+    snakehead::trace(snk_h_tracer, cur);
 }
 
 // threads_none.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_none.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_none.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L43: def main() -> None:

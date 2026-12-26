@@ -16,10 +16,6 @@ let type_statement = { no_loc with line = -1 }
    place in the file, for a message or the text there. *)
 let copy_columns = 100_000
 let copied k l = if l = no_loc then l else { l with col = l.col + (k * copy_columns); end_col = l.end_col + (k * copy_columns) }
-(* (the copies of a loop that is written twice, Typed_loops: above any other's number. What is told of the program,
-   a warning, is told of the loop itself) *)
-let loop_copies = 9000
-let in_loop_copy l = l.col >= loop_copies * copy_columns
 let written l = { l with col = l.col mod copy_columns; end_col = l.end_col mod copy_columns }
 
 let span a b = { line = a.line; col = a.col; end_line = b.end_line; end_col = b.end_col }

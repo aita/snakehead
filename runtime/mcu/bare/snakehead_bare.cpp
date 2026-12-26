@@ -22,26 +22,6 @@ char *stack_floor = nullptr;
 
 std::uint64_t micros() noexcept { return snakehead_board_micros(); }
 
-#if !defined(SNAKEHEAD_BARE_KEEP_HEAP)
-// What the C heap has not taken becomes an arena of the collector's, once, when it asks for one: but for some room that the C
-// heap may still grow by. (build.py --arena: the arena is as large as it says.)
-#ifndef SNAKEHEAD_BARE_HEAP_ROOM
-#define SNAKEHEAD_BARE_HEAP_ROOM (12u << 10)
-#endif
-void *more_arena(std::size_t at_least, bool, std::size_t *got) noexcept
-{
-    static bool given = false;
-    const auto at = (reinterpret_cast<std::uintptr_t>(snakehead_heap_top) + SNAKEHEAD_BARE_HEAP_ROOM + 15) & ~std::uintptr_t{15};
-    const auto end = reinterpret_cast<std::uintptr_t>(__heap_end);
-    if (given || at >= end || end - at < at_least)
-        return nullptr;
-    given = true;
-    snakehead_heap_end = reinterpret_cast<std::uint8_t *>(at);
-    *got = end - at;
-    return snakehead_heap_end;
-}
-#endif
-
 #if defined(SNAKEHEAD_BARE_STATS)
 // (build.py --stats) What the program took, on the output's device when it has ended: the stack's
 // high water, found from the pattern it is filled with before the program, the C heap, and the
@@ -67,7 +47,7 @@ void report(char *floor, char *top, std::uint64_t us)
         "stats: %lu us; stack %lu of %lu B; C heap %lu of %lu B; arena %lu B, live %lu, free %lu\n"
         "stats: %lu collections, longest %lu us, last %lu us; %lu compacting, longest %lu us\n",
         static_cast<unsigned long>(us), static_cast<unsigned long>(top - p), static_cast<unsigned long>(top - floor),
-        static_cast<unsigned long>(snakehead_heap_top - __heap_start), static_cast<unsigned long>(snakehead_heap_end - __heap_start),
+        static_cast<unsigned long>(snakehead_heap_top - __heap_start), static_cast<unsigned long>(__heap_end - __heap_start),
         static_cast<unsigned long>(f.arena_bytes), static_cast<unsigned long>(f.live_bytes), static_cast<unsigned long>(f.free_bytes),
         static_cast<unsigned long>(f.collections), static_cast<unsigned long>(f.longest_pause_us),
         static_cast<unsigned long>(f.last_pause_us), static_cast<unsigned long>(f.compactions),
@@ -102,9 +82,6 @@ void snakehead_bare_main(void *floor)
     snakehead::gc::mini::Port port;
     port.add_ranges = [](void (*add)(const void *, const void *)) noexcept { snakehead_board_ranges(add); };
     port.micros = micros;
-#if !defined(SNAKEHEAD_BARE_KEEP_HEAP)
-    port.more = more_arena;
-#endif
     snakehead::gc::mini::set_port(port);
     // (the recursion guard tests this stack: a RecursionError before its last quarter is used)
     char here;

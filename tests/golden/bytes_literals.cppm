@@ -14,66 +14,59 @@ export module bytes_literals;
 
 import snakehead;
 
-namespace snk::bytes_literals {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::bytes, py::dict, py::str;
-
-}  // namespace snk::bytes_literals
-
 export namespace snk::bytes_literals {
 
 // L10: @dataclass
 // L11: class Packet:
-struct Packet : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    bytes head{};
-    bytes body{};
+struct Packet : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::bytes head{};
+    snakehead::bytes body{};
 
     // (the __init__ @dataclass generates)
-    void init_(bytes head, bytes body = py::bytes_literal<"\377\000\"\?\\">());
+    void init_(snakehead::bytes head,
+               snakehead::bytes body = snakehead::bytes_literal<"\377\000\"\?\\">());
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Packet* snk_h_other) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline bytes MAGIC{};
-inline dict<bytes, Int> TABLE = dict<bytes, Int>::of_object(nullptr);
+inline snakehead::bytes MAGIC{};
+inline snakehead::dict<snakehead::bytes, snakehead::Int> TABLE = snakehead::dict<snakehead::bytes, snakehead::Int>::of_object(nullptr);
 
 // L16: def pick(k: int) -> bytes:
-SNK_SMALL bytes pick(Int k);
+SNK_SMALL snakehead::bytes pick(snakehead::Int k);
 
 // L22: def joined(rounds: int) -> bytes:
-bytes joined(Int rounds);
+snakehead::bytes joined(snakehead::Int rounds);
 
 // L32: def in_a_job(rounds: int) -> str:
 // The same literals, read by another heap's code.
-SNK_SMALL str in_a_job(Int rounds);
+SNK_SMALL snakehead::str in_a_job(snakehead::Int rounds);
 
 // L37: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, MAGIC);
-    py::trace(tracer, TABLE);
+    snakehead::trace(snk_h_tracer, MAGIC);
+    snakehead::trace(snk_h_tracer, TABLE);
 }
 
 // bytes_literals.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (bytes_literals.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (bytes_literals.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L37: def main() -> None:

@@ -1,7 +1,0 @@
-A.__add__: noraise; noalloc
-H.__hash__: noraise; noalloc
-E.__eq__: noraise; noalloc
-E.__hash__: may raise TypeError; noalloc
-G.__hash__: noraise; noalloc
-$init: may raise NameError; may allocate: line 19 allocates a E object (it escapes: passed to a built-in at line 19)
-$start: may raise NameError; may allocate: line 18 calls $init, which allocates a E object (it escapes: passed to a built-in at line 19) (line 19)

@@ -3,8 +3,8 @@ file std_sys_maxsize.cppm std_sys_maxsize.py
 0 14 main()
 file std_sys_maxsize.impl.cpp std_sys_maxsize.py
 0 14 main()
-25 7 def main() -> None:
-29 8 print(sys.maxsize)
-30 9 print(sys.maxsize == 2**63 - 1, sys.maxsize > 0, type(sys.maxsize).__name__)
+21 7 def main() -> None:
+26 8 print(sys.maxsize)
+28 9 print(sys.maxsize == 2**63 - 1, sys.maxsize > 0, type(sys.maxsize).__name__)
 33 10 print(sys.maxsize // 2, sys.maxsize - 1, sys.maxsize % 10)
-f 26 35 7 main
+f 22 36 7 main

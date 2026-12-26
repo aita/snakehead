@@ -17,76 +17,103 @@ import snakehead;
 
 namespace snk::private_names {
 
-namespace py = snakehead;
-using py::Int, py::str;
-
-constexpr const char* snk_file_ = "private_names.py";
-
 // L10: def __init__(self) -> None:
 SNK_SMALL void P::init_()
 {
-    this->snk_u_ZuP_Zupriv = 3;
+    snk_u_ZuP_Zupriv = 3;
 }
 
 // L14: def get(self) -> int:
-SNK_SMALL Int P::get()
+SNK_SMALL snakehead::Int P::get()
 {
-    SNK_DEF("get", 14, Int);
-
-    return this->snk_u_ZuP_Zupriv + snk_u_ZuP_Zuhelper();
+    static constexpr snakehead::Function fn_{"get", "private_names.py", 14};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    return snk_u_ZuP_Zupriv + snk_u_ZuP_Zuhelper();
 }
 
 // L17: def __helper(self) -> int:
-SNK_SMALL Int P::snk_u_ZuP_Zuhelper()
+SNK_SMALL snakehead::Int P::snk_u_ZuP_Zuhelper()
 {
     return 100;
 }
 
 // L20: def __repr__(self) -> str:
-SNK_SMALL str P::repr_()
+SNK_SMALL snakehead::str P::repr_()
 {
-    SNK_DEF("__repr__", 20, str);
-
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    static constexpr snakehead::Function fn_{"__repr__", "private_names.py", 20};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    snakehead::Unrooted unrooted_;
     // L21: return f"P({self.__priv})"
-    str value_1 = py::format("P(", this->snk_u_ZuP_Zupriv, ")");
-            SNK_KEEP(value_1); SNK_CHECK_GC(21);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::str value_1 = snakehead::format("P(", snk_u_ZuP_Zupriv, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
     return value_1;
 }
 
 // L23: def count(self) -> int:
-SNK_SMALL Int P::count()
+SNK_SMALL snakehead::Int P::count()
 {
     return P::snk_u_ZuP_Zucount;
 }
 
+void P::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->snk_u_ZuP_Zupriv);
+}
+
+const snakehead::GcType P::gc_type{sizeof(P), &snakehead::trace_object<P>, nullptr, false, 0,
+                                   &P::descriptor};
+const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+                                          snakehead::type_id("__main__", "P"),
+                                          snakehead::Kind::Class, 0,
+                                          snakehead::object_offset_of<P>};
+
 // L28: def __init__(self) -> None:
 SNK_SMALL void Q::init_()
 {
-    SNK_DEF("__init__", 28, void);
-
+    static constexpr snakehead::Function fn_{"__init__", "private_names.py", 28};
+    SNK_FRAME(void);
+    SNK_ENTER();
     P::init_();
-    this->snk_u_ZuQ_Zupriv = 4;
+    snk_u_ZuQ_Zupriv = 4;
 }
 
 // L32: def get2(self) -> int:
-SNK_SMALL Int Q::get2()
+SNK_SMALL snakehead::Int Q::get2()
 {
-    return this->snk_u_ZuQ_Zupriv;
+    return snk_u_ZuQ_Zupriv;
 }
 
 // L35: def __helper(self) -> int:
-SNK_SMALL Int Q::snk_u_ZuQ_Zuhelper()
+SNK_SMALL snakehead::Int Q::snk_u_ZuQ_Zuhelper()
 {
     return 200;
 }
 
 // L38: def peek(self, other: "Q") -> int:
-SNK_SMALL Int Q::peek(Q* other)
+SNK_SMALL snakehead::Int Q::peek(Q* other)
 {
-    Int base = other->snk_u_ZuP_Zupriv;
+    snakehead::Int base = other->snk_u_ZuP_Zupriv;
     return other->snk_u_ZuQ_Zupriv + base;
 }
+
+void Q::trace_fields(snakehead::Tracer& t) const
+{
+    P::trace_fields(t);
+    snakehead::trace(t, this->snk_u_ZuQ_Zupriv);
+}
+
+const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>, P::gc_type.finalize,
+                                   false, 0, &Q::descriptor};
+const snakehead::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
+                                          snakehead::type_id("__main__", "Q"),
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<Q>,
+                                          1, snakehead::ancestors<P>};
 
 }  // namespace snk::private_names
 
@@ -95,98 +122,168 @@ namespace snk::private_names {
 // L44: def __init__(self) -> None:
 SNK_SMALL void Under_::init_()
 {
-    this->snk_u_ZuUnder_Zux = 7;
+    snk_u_ZuUnder_Zux = 7;
 }
 
 // L47: def x(self) -> int:
-SNK_SMALL Int Under_::x()
+SNK_SMALL snakehead::Int Under_::x()
 {
-    return this->snk_u_ZuUnder_Zux;
+    return snk_u_ZuUnder_Zux;
 }
+
+void Under_::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->snk_u_ZuUnder_Zux);
+}
+
+const snakehead::GcType Under_::gc_type{sizeof(Under_), &snakehead::trace_object<Under_>, nullptr,
+                                        false, 0, &Under_::descriptor};
+const snakehead::Descriptor Under_::descriptor{"_Under", nullptr, &Under_::gc_type, "__main__",
+                                               snakehead::type_id("__main__", "_Under"),
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<Under_>};
 
 }  // namespace snk::private_names
 
 namespace snk::private_names {
 
 // (the __init__ @dataclass generates)
-void D::init_(Int snk_u_ZuD_Zua, Int b)
+void D::init_(snakehead::Int snk_u_ZuD_Zua, snakehead::Int b)
 {
-    this->snk_u_ZuD_Zua = py::stored<Int>(this, snk_u_ZuD_Zua);
-    this->b = py::stored<Int>(this, b);
+    this->snk_u_ZuD_Zua = snakehead::stored<snakehead::Int>(this, snk_u_ZuD_Zua);
+    this->b = snakehead::stored<snakehead::Int>(this, b);
 }
 
 // (the __repr__ @dataclass generates)
-str D::repr_() const
+snakehead::str D::repr_() const
 {
-    return py::format("D(_D__a=", snk_u_ZuD_Zua, ", b=", b, ")");
+    return snakehead::format("D(_D__a=", snk_u_ZuD_Zua, ", b=", b, ")");
 }
 
 // (object.__str__: its __repr__)
-str D::str_()
+snakehead::str D::str_()
 {
     return repr_();
 }
 
 // L56: def total(self) -> int:
-SNK_SMALL Int D::total()
+SNK_SMALL snakehead::Int D::total()
 {
-    return this->snk_u_ZuD_Zua + this->b;
+    return snk_u_ZuD_Zua + b;
 }
+
+void D::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->snk_u_ZuD_Zua);
+    snakehead::trace(t, this->b);
+}
+
+const snakehead::GcType D::gc_type{sizeof(D), &snakehead::trace_object<D>, nullptr, false, 0,
+                                   &D::descriptor};
+const snakehead::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+                                          snakehead::type_id("__main__", "D"),
+                                          snakehead::Kind::Class, 0,
+                                          snakehead::object_offset_of<D>};
 
 // L60: def run() -> None:
 void run()
 {
-    SNK_DEF("run", 60, void);
-    SNK_ROOTS((py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1, (py::stack<Under_>) _under_obj,
-            (py::stack<Under_>) _under_obj_1, (py::stack<D>) d_obj, (Q*) q, (Int) get_1,
-            (Int) snk_u, (Q*) q_1, (Int) snk_u_1, (Int) snk_u_2, (str) tmp_1, (D*) d,
-            (Int) print_arg0);
-
-    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    py::stack<Q> q_obj_1;  SNK_KEEP(q_obj_1);
-    py::stack<Under_> _under_obj;  SNK_KEEP(_under_obj);
-    py::stack<Under_> _under_obj_1;  SNK_KEEP(_under_obj_1);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    Q* q = py::init(q_obj.make());  SNK_KEEP(q); SNK_CHECK_GC(61);
+    static constexpr snakehead::Function fn_{"run", "private_names.py", 60};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Q>, snakehead::stack<Q>, snakehead::stack<Under_>,
+              snakehead::stack<Under_>, snakehead::stack<D>, Q*, snakehead::Int, snakehead::Int, Q*,
+              snakehead::Int, snakehead::Int, snakehead::str, D*);
+    snakehead::stack<Q> q_obj;
+    snakehead::shadow::root<0>(snk_roots_, q_obj);
+    snakehead::stack<Q> q_obj_1;
+    snakehead::shadow::root<1>(snk_roots_, q_obj_1);
+    snakehead::stack<Under_> _under_obj;
+    snakehead::shadow::root<2>(snk_roots_, _under_obj);
+    snakehead::stack<Under_> _under_obj_1;
+    snakehead::shadow::root<3>(snk_roots_, _under_obj_1);
+    snakehead::stack<D> d_obj;
+    snakehead::shadow::root<4>(snk_roots_, d_obj);
+    Q* q = snakehead::init(q_obj.make());
+    snakehead::shadow::root<5>(snk_roots_, q);
+    SNK_CHECK(61);
+    snakehead::shadow::safe_point();
     // L62: print(q.get(), q.get2(), q.peek(Q()), q.count())
-    Int get_1 = q->get();  SNK_KEEP(get_1); SNK_CHECK(62);
-    Int snk_u = q->get2();  SNK_KEEP(snk_u);
-    Q* q_1 = py::init(q_obj_1.make());  SNK_KEEP(q_1); SNK_CHECK_GC(62);
-    py::print(get_1, snk_u, q->peek(q_1), q->count());  SNK_DROP(q_1); SNK_CHECK_GC(62);
+    snakehead::Int get_1 = q->get();
+    snakehead::shadow::root<6>(snk_roots_, get_1);
+    SNK_CHECK(62);
+    snakehead::Int snk_u = q->get2();
+    snakehead::shadow::root<7>(snk_roots_, snk_u);
+    Q* q_1 = snakehead::init(q_obj_1.make());
+    snakehead::shadow::root<8>(snk_roots_, q_1);
+    SNK_CHECK(62);
+    snakehead::shadow::safe_point();
+    snakehead::print(get_1, snk_u, q->peek(q_1), q->count());
+    snakehead::shadow::root<6>(snk_roots_, get_1);
+    snakehead::shadow::root<7>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(62);
+    snakehead::shadow::safe_point();
     // L63: print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
-    Int snk_u_1 = q->snk_u_ZuP_Zupriv;  SNK_KEEP(snk_u_1);
-    Int snk_u_2 = q->snk_u_ZuQ_Zupriv;  SNK_KEEP(snk_u_2);
-    str tmp_1 = str(repr_text(q));  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
-    py::print(snk_u_1, snk_u_2, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(63);
-    py::print(py::init(_under_obj.make())->x(), py::init(_under_obj_1.make())->snk_u_ZuUnder_Zux);
-            SNK_CHECK_GC(64);
-    D* d = py::init_rooted(d_obj.make(), 5, 2);  SNK_KEEP(d); SNK_GC();
+    snakehead::Int snk_u_1 = q->snk_u_ZuP_Zupriv;
+    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+    snakehead::Int snk_u_2 = q->snk_u_ZuQ_Zupriv;
+    snakehead::shadow::root<10>(snk_roots_, snk_u_2);
+    snakehead::str tmp_1 = snakehead::str(repr_text(q));
+    snakehead::shadow::root<11>(snk_roots_, tmp_1);
+    snakehead::shadow::root<5>(snk_roots_, q);
+    SNK_CHECK(63);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u_1, snk_u_2, tmp_1);
+    snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<10>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<11>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(63);
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::init(_under_obj.make())->x(),
+                     snakehead::init(_under_obj_1.make())->snk_u_ZuUnder_Zux);
+    SNK_CHECK(64);
+    snakehead::shadow::safe_point();
+    D* d = snakehead::init_rooted(d_obj.make(), 5, 2);
+    snakehead::shadow::root<12>(snk_roots_, d);
+    snakehead::shadow::safe_point();
     // L66: print(d.total(), d)
-    Int print_arg0 = d->total();  SNK_KEEP(print_arg0);
-    py::print(print_arg0, py::text_of(d));  SNK_DROP(d); SNK_CHECK_GC(66);
-    py::print(q->snk_u_ZuQ_Zupriv, true);  SNK_DROP(q); SNK_CHECK_GC(67);
+    snakehead::Int snk_u_3 = d->total();
+    snakehead::str _str_1 = d->str_();
+    snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(66);
+    snakehead::print(snk_u_3, _str_1);
+    SNK_CHECK(66);
+    snakehead::shadow::safe_point();
+    snakehead::print(q->snk_u_ZuQ_Zupriv, true);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(67);
+    snakehead::shadow::safe_point();
 }
 
 // private_names.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    private_names::run();  SNK_CHECK_GC(70);
+    static constexpr snakehead::Function fn_{"<module>", "private_names.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::private_names::run();
+    SNK_CHECK(70);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (private_names.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (private_names.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -194,44 +291,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    private_names::snk_h_init();  SNK_CHECK(70);
+    ::snk::private_names::snk_h_init();
+    SNK_CHECK(70);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void P::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->snk_u_ZuP_Zupriv);
-}
-
-SNK_CLASS_TABLES(P, "P", "__main__");
-
-void Q::trace_fields(py::Tracer& t) const
-{
-    P::trace_fields(t);
-    py::trace(t, this->snk_u_ZuQ_Zupriv);
-}
-
-const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, P::gc_type.finalize, false, 0,
-        &Q::descriptor};
-const py::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
-        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 1,
-        py::ancestors<P>};
-
-void Under_::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->snk_u_ZuUnder_Zux);
-}
-
-SNK_CLASS_TABLES(Under_, "_Under", "__main__");
-
-void D::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->snk_u_ZuD_Zua);
-    py::trace(t, this->b);
-}
-
-SNK_CLASS_TABLES(D, "D", "__main__");
 
 }  // namespace snk::private_names

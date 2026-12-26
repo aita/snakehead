@@ -20,21 +20,13 @@ export module class_constants;
 
 import snakehead;
 
-namespace snk::class_constants {
-
-namespace py = snakehead;
-using py::Exception, py::Int, py::Object, py::Optional, py::dict, py::list, py::str, py::tuple_of;
-
-}  // namespace snk::class_constants
-
 export namespace snk::class_constants {
-
-inline constexpr const char* snk_file_ = "class_constants.py";
 
 // L10: class Color(Enum):
 enum class Color { RED, BLUE };
-inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "Color"), py::Kind::Enum};
+inline constexpr snakehead::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
+                                                   snakehead::type_id("__main__", "Color"),
+                                                   snakehead::Kind::Enum};
 
 inline constexpr std::array<Color, 2> enum_members_(Color)
 {
@@ -47,14 +39,14 @@ inline const char* enum_name_(Color c)
     return names[static_cast<int>(c)];
 }
 
-inline Int enum_value_(Color c)
+inline snakehead::Int enum_value_(Color c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Color(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Color, Int value)
+inline int enum_index_(Color, snakehead::Int value)
 {
     for (Color c : enum_members_(Color{}))
         if (enum_value_(c) == value)
@@ -64,15 +56,15 @@ inline int enum_index_(Color, Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Color, Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
 {
     static std::string message;
-    message = py::to_text(value) + " is not a valid Color";
+    message = snakehead::to_text(value) + " is not a valid Color";
     return message.c_str();
 }
 
 // Color[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Color, const str& name)
+inline int enum_name_index_(Color, const snakehead::str& name)
 {
     for (Color c : enum_members_(Color{}))
         if (name == enum_name_(c))
@@ -84,10 +76,10 @@ inline std::string to_text(Color c) { return std::string("Color.") + enum_name_(
 
 inline std::string repr_text(Color c)
 {
-    return std::string("<Color.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
+    return std::string("<Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
 }  // namespace snk::class_constants
@@ -98,7 +90,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -110,7 +102,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -128,113 +120,113 @@ constexpr Color snk_h_class_TriangleZd_default_color = Color::BLUE;
 constexpr std::int64_t snk_h_class_StackZd_LIMIT = 3;
 
 // L23: class Shape:
-struct Shape : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t sides = 0;
     static constexpr double SCALE = 1.5;
     static constexpr std::int64_t MASK = 16 - 1;
     static constexpr std::int64_t big = LIMIT * 2;
     static constexpr std::int64_t double_sides = 0 + 2;
-    Int count{};
-    Int seen{};
+    snakehead::Int count{};
+    snakehead::Int seen{};
 
     SNK_SMALL void init_();
 
-    SNK_SMALL str describe();
+    SNK_SMALL snakehead::str describe();
 
-    SNK_SMALL str info();
+    SNK_SMALL snakehead::str info();
 
-    SNK_SMALL static Int static_();
+    SNK_SMALL static snakehead::Int static_();
 
     SNK_SMALL double snk_h_get0_SCALE();
 
-    virtual str snk_h_get0_area_unit();
+    virtual snakehead::str snk_h_get0_area_unit();
 
     virtual Color snk_h_get0_default_color();
 
-    virtual list<str> snk_h_get0_names();
+    virtual snakehead::list<snakehead::str> snk_h_get0_names();
 
-    virtual Optional<str> snk_h_get0_note();
+    virtual std::variant<snakehead::str, std::monostate> snk_h_get0_note();
 
-    virtual Int snk_h_get0_sides();
+    virtual snakehead::Int snk_h_get0_sides();
 
-    SNK_SMALL dict<str, double> snk_h_get0_weights();
+    SNK_SMALL snakehead::dict<snakehead::str, double> snk_h_get0_weights();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L59: class Triangle(Shape):
 struct Triangle : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t sides = 3;
 
     SNK_SMALL Color snk_h_get0_default_color() override;
 
-    list<str> snk_h_get0_names() override;
+    snakehead::list<snakehead::str> snk_h_get0_names() override;
 
-    SNK_SMALL Optional<str> snk_h_get0_note() override;
+    SNK_SMALL std::variant<snakehead::str, std::monostate> snk_h_get0_note() override;
 
-    SNK_SMALL Int snk_h_get0_sides() override;
+    SNK_SMALL snakehead::Int snk_h_get0_sides() override;
 
-    SNK_SMALL str snk_h_get1_note();
+    SNK_SMALL snakehead::str snk_h_get1_note();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L66: class Right(Triangle):
 struct Right : Triangle {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    SNK_SMALL str snk_h_get0_area_unit() override;
+    SNK_SMALL snakehead::str snk_h_get0_area_unit() override;
 
-    SNK_SMALL list<str> snk_h_get0_names() override;
+    SNK_SMALL snakehead::list<snakehead::str> snk_h_get0_names() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L71: class Plain(Shape):
 struct Plain : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L75: @dataclass
 // L76: class Item:
-struct Item : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Item : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t TOP = 9;
     static constexpr double rate = 2.5;
-    str kind{};
-    Int n{};
+    snakehead::str kind{};
+    snakehead::Int n{};
 
     // (the __init__ @dataclass generates)
-    void init_(str kind, Int n = 1);
+    void init_(snakehead::str kind, snakehead::Int n = 1);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     SNK_SMALL bool ok();
 
-    SNK_SMALL list<str> snk_h_get0_names();
+    SNK_SMALL snakehead::list<snakehead::str> snk_h_get0_names();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L88: class Stack[T]:
 template <class T>
-struct Stack : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<T> items{};
+struct Stack : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<T> items{};
 
     // L92: def __init__(self) -> None:
     void init_();
@@ -242,110 +234,117 @@ struct Stack : Object {
     // L95: def push(self, x: T) -> bool:
     bool push(T x);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L92: def __init__(self) -> None:
 template <class T> void Stack<T>::init_()
 {
-    SNK_DEF("__init__", 92, void);  SNK_ROOTS(this);
-
-    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC();
+    static constexpr snakehead::Function fn_{"__init__", "class_constants.py", 92};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
+    snakehead::shadow::safe_point();
 }
 
 // L95: def push(self, x: T) -> bool:
 template <class T> bool Stack<T>::push(T x)
 {
-    if (py::len(this->items) >= snk_h_class_StackZd_LIMIT) {
+    if (snakehead::len(items) >= snk_h_class_StackZd_LIMIT) {
         return false;
     }
-    this->items.append(x);
+    items.append(x);
     return true;
 }
 
-template <class T> void Stack<T>::trace_fields(py::Tracer& t) const
+template <class T> void Stack<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->items);
+    snakehead::trace(t, this->items);
 }
 
-template <class T> const py::GcType Stack<T>::gc_type{sizeof(Stack<T>), &py::trace_object<Stack<T>>,
-        nullptr, false, 0, &Stack<T>::descriptor};
-template <class T> const py::Descriptor Stack<T>::descriptor{"Stack", nullptr, &Stack<T>::gc_type,
-        "__main__", py::type_id("__main__", "Stack"), py::Kind::Class, 0,
-        py::object_offset_of<Stack<T>>};
+template <class T> const snakehead::GcType Stack<T>::gc_type{sizeof(Stack<T>),
+                                                             &snakehead::trace_object<Stack<T>>,
+                                                             nullptr, false, 0,
+                                                             &Stack<T>::descriptor};
+template <class T> const snakehead::Descriptor Stack<T>::descriptor{"Stack", nullptr,
+                                                                    &Stack<T>::gc_type, "__main__",
+                                                                    snakehead::type_id("__main__", "Stack"),
+                                                                    snakehead::Kind::Class, 0,
+                                                                    snakehead::object_offset_of<Stack<T>>};
 
 // L102: class AppError(Exception):
-struct AppError : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct AppError : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t code = 1;
 
     // L102: class AppError(Exception):
-    virtual Int snk_h_get2_code();
+    virtual snakehead::Int snk_h_get2_code();
 
     // L102: class AppError(Exception):
-    virtual str snk_h_get2_text();
+    virtual snakehead::str snk_h_get2_text();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L107: class NotFound(AppError):
 struct NotFound : AppError {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t code = 404;
 
     // L107: class NotFound(AppError):
-    SNK_SMALL Int snk_h_get2_code() override;
+    SNK_SMALL snakehead::Int snk_h_get2_code() override;
 
     // L107: class NotFound(AppError):
-    SNK_SMALL str snk_h_get2_text() override;
+    SNK_SMALL snakehead::str snk_h_get2_text() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline list<str> snk_h_class_ShapeZd_names = list<str>::of_object(nullptr);
-inline list<Int> snk_h_class_ShapeZd_made = list<Int>::of_object(nullptr);
-inline dict<str, double> snk_h_class_ShapeZd_weights = dict<str, double>::of_object(nullptr);
-inline Optional<str> snk_h_class_ShapeZd_note = Optional<str>{std::monostate{}};
-inline std::pair<Int, str> snk_h_class_ShapeZd_pair{};
-inline list<str> snk_h_class_ShapeZd_all_names = list<str>::of_object(nullptr);
-inline list<Int> snk_h_class_ShapeZd_squares = list<Int>::of_object(nullptr);
-inline list<str> snk_h_class_TriangleZd_names = list<str>::of_object(nullptr);
-inline list<str> snk_h_class_RightZd_names = list<str>::of_object(nullptr);
-inline tuple_of<str> snk_h_class_ItemZd_KINDS = tuple_of<str>(list<str>::of_object(nullptr));
-inline list<str> snk_h_class_ItemZd_names = list<str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_ShapeZd_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> snk_h_class_ShapeZd_made = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<snakehead::str, double> snk_h_class_ShapeZd_weights = snakehead::dict<snakehead::str, double>::of_object(nullptr);
+inline std::variant<snakehead::str, std::monostate> snk_h_class_ShapeZd_note = std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline std::pair<snakehead::Int, snakehead::str> snk_h_class_ShapeZd_pair{};
+inline snakehead::list<snakehead::str> snk_h_class_ShapeZd_all_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> snk_h_class_ShapeZd_squares = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_TriangleZd_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> snk_h_class_RightZd_names = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::tuple_of<snakehead::str> snk_h_class_ItemZd_KINDS = snakehead::tuple_of<snakehead::str>(snakehead::list<snakehead::str>::of_object(nullptr));
+inline snakehead::list<snakehead::str> snk_h_class_ItemZd_names = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L15: def noisy(what: str) -> list[int]:
-SNK_SMALL list<Int> noisy(str what);
+SNK_SMALL snakehead::list<snakehead::Int> noisy(snakehead::str what);
 
 // L112: def make(n: int) -> Shape:
-SNK_SMALL Shape* make(Int n);
+SNK_SMALL Shape* make(snakehead::Int n);
 
 // L117: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, snk_h_class_ShapeZd_names);
-    py::trace(tracer, snk_h_class_ShapeZd_made);
-    py::trace(tracer, snk_h_class_ShapeZd_weights);
-    py::trace(tracer, snk_h_class_ShapeZd_note);
-    py::trace(tracer, snk_h_class_ShapeZd_pair);
-    py::trace(tracer, snk_h_class_ShapeZd_all_names);
-    py::trace(tracer, snk_h_class_ShapeZd_squares);
-    py::trace(tracer, snk_h_class_TriangleZd_names);
-    py::trace(tracer, snk_h_class_RightZd_names);
-    py::trace(tracer, snk_h_class_ItemZd_KINDS);
-    py::trace(tracer, snk_h_class_ItemZd_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_made);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_weights);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_note);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_pair);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_all_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_ShapeZd_squares);
+    snakehead::trace(snk_h_tracer, snk_h_class_TriangleZd_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_RightZd_names);
+    snakehead::trace(snk_h_tracer, snk_h_class_ItemZd_KINDS);
+    snakehead::trace(snk_h_tracer, snk_h_class_ItemZd_names);
 }
 
 // class_constants.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (class_constants.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (class_constants.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L20: print("before") class Shape:

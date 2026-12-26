@@ -12,12 +12,6 @@ export module dyn_bisect_hi;
 
 import snakehead;
 
-namespace snk::dyn_bisect_hi {
-
-namespace py = snakehead;
-
-}  // namespace snk::dyn_bisect_hi
-
 export namespace snk::dyn_bisect_hi {
 
 // L7: def main():
@@ -26,8 +20,7 @@ void main();
 // dyn_bisect_hi.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (dyn_bisect_hi.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (dyn_bisect_hi.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L4: import bisect def main():

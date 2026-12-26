@@ -1,34 +1,36 @@
 snakehead-sourcemap 1
 file narrowed_none_attribute.cppm narrowed_none_attribute.py
 0 42 main()
-29 6 class Shape:
-37 10 class Circle(Shape):
-49 15 class Holder:
+21 6 class Shape:
+29 10 class Circle(Shape):
+41 15 class Holder:
 file narrowed_none_attribute.impl.cpp narrowed_none_attribute.py
 0 42 main()
-27 11 def __init__(self, r: float) -> None:
-29 12 self.r = r
-33 16 def __init__(self) -> None:
-37 17 self.item: Shape | None = Circle(2.0)
-f 34 38 16 __init__
-41 19 def clear(self) -> None:
-43 20 self.item = None
-47 23 def main() -> None:
-52 24 h = Holder()
-53 25 if isinstance(h.item, Circle):
-55 26 print(h.item.r)
-59 27 h.clear()
-60 28 try:
-62 29 print(h.item.r)
-l 61 66
-67 31 print("AttributeError:", e)
-l 67 68
-70 32 h.item = Circle(3.0)
-77 33 if isinstance(h.item, Circle):
-79 34 h.clear()
-80 35 try:
-82 36 h.item.r = 1.0
-l 81 86
-87 38 print("AttributeError:", e)
-l 87 88
-f 48 90 23 main
+30 11 def __init__(self, r: float) -> None:
+32 12 self.r = r
+50 16 def __init__(self) -> None:
+55 17 self.item: Shape | None = Circle(2.0)
+f 51 56 16 __init__
+59 19 def clear(self) -> None:
+61 20 self.item = None
+77 23 def main() -> None:
+85 24 h = Holder()
+89 25 if isinstance(h.item, Circle):
+91 26 print(h.item.r)
+95 27 h.clear()
+96 28 try:
+100 29 print(h.item.r)
+l 97 104
+108 31 print("AttributeError:", e)
+l 105 117
+118 28 try:
+120 32 h.item = Circle(3.0)
+127 33 if isinstance(h.item, Circle):
+130 34 h.clear()
+131 35 try:
+135 36 h.item.r = 1.0
+l 132 138
+142 38 print("AttributeError:", e)
+l 139 151
+152 35 try:
+f 78 154 23 main

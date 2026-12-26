@@ -1,58 +1,53 @@
 snakehead-sourcemap 1
 file dynamic_operator_defaults.cppm dynamic_operator_defaults.py
-26 7 class Money:
-57 24 class Coin(Money):
+18 7 class Money:
+54 24 class Coin(Money):
 78 33 class Point:
+g 115
+g 116
+g 117
+g 118
 g 119
 120 33 class Point:
-g 123
-124 33 class Point:
-g 128
-129 33 class Point:
-g 133
-134 33 class Point:
-g 137
-138 33 class Point:
-g 157
-158 33 class Point:
-g 162
-163 33 class Point:
-g 184
-185 33 class Point:
+g 129
+g 130
+131 33 class Point:
+g 142
+143 33 class Point:
 file dynamic_operator_defaults.impl.cpp dynamic_operator_defaults.py
-25 8 def __init__(self, n):
-27 9 self.n = n
-31 11 def __add__(self, o, more=7):
-36 12 return ("add", self.n, o, more)
-f 32 37 11 __add__
-40 14 def __sub__(self, o=1):
-45 15 return ("sub", self.n, o)
-f 41 46 14 __sub__
-49 17 def __mul__(self, *o):
-56 18 return ("mul", self.n, o)
-f 50 57 17 __mul__
+19 8 def __init__(self, n):
+21 9 self.n = n
+25 11 def __add__(self, o, more=7):
+31 12 return ("add", self.n, o, more)
+f 26 33 11 __add__
+36 14 def __sub__(self, o=1):
+42 15 return ("sub", self.n, o)
+f 37 44 14 __sub__
+47 17 def __mul__(self, *o):
+55 18 return ("mul", self.n, o)
+f 48 57 17 __mul__
 60 20 def __truediv__(self, o, *rest, **named):
-72 21 return ("div", self.n, o, rest, sorted(named))
-f 61 77 20 __truediv__
-80 11 def __add__(self, o, more=7):
-103 14 def __sub__(self, o=1):
-119 25 def __add__(self, o, more=8):
-124 26 return ("coin", self.n, o, more)
-f 120 125 25 __add__
-128 28 def __sub__(self, o=2):
-133 29 return ("coin sub", self.n, o)
-f 129 134 28 __sub__
-137 25 def __add__(self, o, more=8):
-158 28 def __sub__(self, o=2):
-180 36 def __add__(self, o, more=9):
-185 37 return (self.x, o, more)
-f 181 186 36 __add__
-189 40 def main():
-196 41 for o in [Money(1), Coin(2)]:
-207 42 print(o + 3, o - 3, o * 3, o / 3)
-217 43 print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(), o.__truediv__(1, 2, k=3))
-237 44 for p in [Point(1), Money(3)]:
-242 45 print(p + 2)
-f 190 246 40 main
-249 48 main()
-f 250 254 1 <module>
+85 21 return ("div", self.n, o, rest, sorted(named))
+f 64 100 20 __truediv__
+103 11 def __add__(self, o, more=7):
+137 14 def __sub__(self, o=1):
+174 25 def __add__(self, o, more=8):
+180 26 return ("coin", self.n, o, more)
+f 175 182 25 __add__
+185 28 def __sub__(self, o=2):
+191 29 return ("coin sub", self.n, o)
+f 186 193 28 __sub__
+196 25 def __add__(self, o, more=8):
+230 28 def __sub__(self, o=2):
+273 36 def __add__(self, o, more=9):
+279 37 return (self.x, o, more)
+f 274 281 36 __add__
+296 40 def main():
+304 41 for o in [Money(1), Coin(2)]:
+322 42 print(o + 3, o - 3, o * 3, o / 3)
+341 43 print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(), o.__truediv__(1, 2, k=3))
+376 44 for p in [Point(1), Money(3)]:
+386 45 print(p + 2)
+f 297 392 40 main
+395 48 main()
+f 396 403 1 <module>

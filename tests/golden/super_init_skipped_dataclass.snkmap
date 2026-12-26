@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file super_init_skipped_dataclass.cppm super_init_skipped_dataclass.py
 0 51 main()
-41 14 class Pair:
-92 19 class Maybe(Pair):
+37 14 class Pair:
+80 19 class Maybe(Pair):
 file super_init_skipped_dataclass.impl.cpp super_init_skipped_dataclass.py
 0 51 main()
-g 43
-g 53
-g 59
-69 20 def __init__(self, ready: bool) -> None:
-73 21 self.ready = ready
-74 22 if ready:
-75 23 super().__init__(1, "a")
-f 70 77 20 __init__
-80 26 def names(p: Pair) -> list[str]:
-84 27 out: list[str] = []
-89 28 for k, v in vars(p).items():
-94 29 out.append(k)
-97 30 return out
-f 81 98 26 names
-101 33 def main() -> None:
-109 34 p = Pair(3, "c")
-112 35 print(p, p == Pair(3, "c"), names(p))
-117 36 a: Pair = Maybe(True)
-118 37 b: Pair = Maybe(True)
-121 38 print(a, a == b, names(a))
-126 39 c: Pair = Maybe(False)
-128 40 print(hasattr(c, "x"), hasattr(c, "y"), names(c))
-132 41 c.y = "b"
-134 42 c.x = 1
-137 43 print(c, c == a, names(c))
-142 44 d: Pair = Maybe(False)
-143 45 d.y = "z"
-146 46 print(names(d))
-149 47 print(repr(d))
-f 102 151 33 main
+g 39
+g 50
+g 56
+80 20 def __init__(self, ready: bool) -> None:
+85 21 self.ready = ready
+86 22 if ready:
+87 23 super().__init__(1, "a")
+f 81 89 20 __init__
+106 26 def names(p: Pair) -> list[str]:
+111 27 out: list[str] = []
+117 28 for k, v in vars(p).items():
+130 29 out.append(k)
+133 30 return out
+f 107 134 26 names
+137 33 def main() -> None:
+148 34 p = Pair(3, "c")
+153 35 print(p, p == Pair(3, "c"), names(p))
+165 36 a: Pair = Maybe(True)
+168 37 b: Pair = Maybe(True)
+174 38 print(a, a == b, names(a))
+185 39 c: Pair = Maybe(False)
+189 40 print(hasattr(c, "x"), hasattr(c, "y"), names(c))
+196 41 c.y = "b"
+199 42 c.x = 1
+202 43 print(c, c == a, names(c))
+215 44 d: Pair = Maybe(False)
+218 45 d.y = "z"
+221 46 print(names(d))
+227 47 print(repr(d))
+f 138 238 33 main

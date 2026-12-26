@@ -81,54 +81,6 @@
 #include "snakehead/int.hpp"
 #include "snakehead/lock.hpp"
 
-// None and Optional[T] as generated code writes them (docs/design/readable-cpp.md).
-SNAKEHEAD_EXPORT namespace snakehead {
-// T | None where None is no null pointer.
-template <class T>
-using Optional = std::variant<T, std::monostate>;
-// Optional<T>{some, x} holds x, made in place; Optional<T>{nothing} is None.
-inline constexpr std::in_place_index_t<0> some{};
-inline constexpr std::in_place_index_t<1> nothing{};
-
-// None: compared with a pointer, a field that holds one and a union, and given where a pointer is expected.
-struct none_t {
-    template <class T>
-    SNAKEHEAD_INLINE constexpr operator T*() const noexcept
-    {
-        return nullptr;
-    }
-};
-inline constexpr none_t none{};
-SNAKEHEAD_INLINE constexpr bool operator==(std::nullptr_t, none_t) noexcept { return true; }
-template <class T>
-SNAKEHEAD_INLINE constexpr bool operator==(T* p, none_t) noexcept
-{
-    return p == nullptr;
-}
-template <class T>
-SNAKEHEAD_INLINE bool operator==(const snakehead::gc::Ref<T>& p, none_t) noexcept
-{
-    return p == nullptr;
-}
-template <class... Ts>
-SNAKEHEAD_INLINE constexpr bool operator==(const std::variant<Ts...>& v, none_t) noexcept
-{
-    return std::holds_alternative<std::monostate>(v);
-}
-
-// *x: the value of an Optional that holds one (a test before it says so).
-template <class T>
-SNAKEHEAD_INLINE constexpr T& operator*(std::variant<T, std::monostate>& v) noexcept
-{
-    return *std::get_if<0>(&v);
-}
-template <class T>
-SNAKEHEAD_INLINE constexpr const T& operator*(const std::variant<T, std::monostate>& v) noexcept
-{
-    return *std::get_if<0>(&v);
-}
-}  // namespace snakehead
-
 SNAKEHEAD_EXPORT namespace snakehead {
 
 // An argument of a call on a continuation line of its statement (a Lined operand, docs/build.md
@@ -261,8 +213,6 @@ namespace detail {
 inline constexpr std::uint64_t lent_type = 0x6c656e74;
 // ... and of the type that copy has, whose changes dynamic code asks about first (dynamic.hpp, own_list)
 inline constexpr std::uint64_t copy_type = 0x636f7079;
-// ... and of the VM's own types of a list or a dict that another function traces (runtime/vm/vm.cpp)
-inline constexpr std::uint64_t variant_type = 0x76617269;
 }  // namespace detail
 
 // The descriptor of an object: behind its type's extension pointer. Every RTTI read of an
@@ -273,10 +223,6 @@ SNAKEHEAD_INLINE const Descriptor* descriptor_of(const Object* o)
     const snakehead::gc::Type* t = o->type;
     const auto* d = static_cast<const Descriptor*>(t->extension);
 #if defined(SNAKEHEAD_DEBUG)
-#if defined(SNAKEHEAD_VM_BORDER)
-    if (t->id == detail::variant_type)
-        return d;
-#endif
     if (d == nullptr || (d->type != t && t->id != detail::lent_type && t->id != detail::copy_type)) [[unlikely]]
         detail::unseen_type(t);
 #endif
@@ -1143,16 +1089,8 @@ SNAKEHEAD_INLINE const T& stored_own_global(const T& v)
 #endif
 #else
 template <class T, class H>
-SNAKEHEAD_INLINE const T& stored([[maybe_unused]] const H* holder, const T& v)
+SNAKEHEAD_INLINE const T& stored(const H*, const T& v)
 {
-#if defined(SNAKEHEAD_GC_FREEZE)
-#if SNAKEHEAD_BIGINT
-    if constexpr (std::is_same_v<T, Int>)
-        if (v.is_small()) [[likely]]
-            return v;
-#endif
-    snakehead::gc::changed(holder);
-#endif
     return detail::only_shaded(v);
 }
 template <class T>
@@ -1181,7 +1119,6 @@ SNAKEHEAD_INLINE const T& stored_new([[maybe_unused]] const H* holder, const T& 
     if (detail::holder_shared(holder)) [[unlikely]]
         detail::new_holder_shared();
 #endif
-    snakehead::gc::changed(holder);
     return detail::only_shaded(v);
 }
 
@@ -2048,14 +1985,12 @@ private:
                 for (It x = first; x != last; ++x)
                     detail::publish(*x);
 #endif
-        snakehead::gc::changed(this);
     }
     void publish_block([[maybe_unused]] Object* block)
     {
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
         snakehead::gc::publish_at(this, block);
 #endif
-        snakehead::gc::changed(this);
     }
     void publish_all()
     {
@@ -2204,12 +2139,6 @@ bool held() noexcept;
 // A whole collection. Where a reference may be in no root (as collect_for()) it is made at the next safe
 // point where none may.
 SNAKEHEAD_RAISES void collect();
-// gc.freeze(), after a whole collection, and what it kept given back (docs/design/freeze.md). With the incremental collector, whose
-// steps are short whatever is alive, and in a build without SNAKEHEAD_GC_FREEZE they do no more than count.
-SNAKEHEAD_RAISES void freeze();
-void unfreeze() noexcept;
-Int frozen() noexcept;
-void keep_frozen() noexcept;   // (freeze() without its collection, which the VM makes itself)
 }  // namespace heap
 namespace detail {
 // While one lives, the thread runs a job: held() is false there.
@@ -2593,7 +2522,6 @@ public:
     fn(std::nullptr_t) {}
     friend bool operator==(const fn& f, std::nullptr_t) { return f.o_ == nullptr; }
     friend bool operator!=(const fn& f, std::nullptr_t) { return f.o_ != nullptr; }
-    friend bool operator==(const fn& f, none_t) { return f.o_ == nullptr; }
     // from a closure's struct or a function: a new heap object holding it
     template <class F, class = std::enable_if_t<!std::is_same_v<std::decay_t<F>, fn> &&
                                                 std::is_invocable_r_v<R, std::decay_t<F>&, A...>>>
@@ -2666,21 +2594,10 @@ bool asked(const A& a, const B& b, F op)
     return (static_cast<const Object*>(x) == static_cast<const Object*>(y)) != Ne;
 }
 
-// (of a number, a str or a tuple: list.hpp and dict.hpp)
-template <class T>
-SNAKEHEAD_INLINE bool py_lt(const T& a, const T& b);
-template <class T>
-SNAKEHEAD_INLINE bool py_le(const T& a, const T& b);
-template <class T>
-SNAKEHEAD_INLINE bool py_gt(const T& a, const T& b);
-template <class T>
-SNAKEHEAD_INLINE bool py_ge(const T& a, const T& b);
-template <class T>
-bool param_same(const T& a, const T& b);
 // a < b and the others of two values of a type parameter T, which a class of the program may stand for
 // (snakehead.types.Ordered): an object's by its class's method, the right one's mirrored first where its class
 // derives from the left's, as CPython asks them; any other type's as C++ compares it.
-#define SNK_PARAM_ORDER(NAME, PLAIN, OWN, USER, MIRRORED_USER)                       \
+#define SNK_PARAM_ORDER(NAME, OP, OWN, USER, MIRRORED_USER)                       \
     template <class T>                                                                      \
     bool NAME(const T& a, const T& b)                                                       \
     {                                                                                       \
@@ -2694,12 +2611,12 @@ bool param_same(const T& a, const T& b);
         else if constexpr (requires { a.OWN(b); })                                          \
             return a.OWN(b);                                                                \
         else                                                                                \
-            return PLAIN(a, b);                                                                  \
+            return a OP b;                                                                  \
     }
-SNK_PARAM_ORDER(param_lt, py_lt, lt_, snk_u_ZuZult_Zu, snk_u_ZuZugt_Zu)
-SNK_PARAM_ORDER(param_gt, py_gt, gt_, snk_u_ZuZugt_Zu, snk_u_ZuZult_Zu)
-SNK_PARAM_ORDER(param_le, py_le, le_, snk_u_ZuZule_Zu, snk_u_ZuZuge_Zu)
-SNK_PARAM_ORDER(param_ge, py_ge, ge_, snk_u_ZuZuge_Zu, snk_u_ZuZule_Zu)
+SNK_PARAM_ORDER(param_lt, <, lt_, snk_u_ZuZult_Zu, snk_u_ZuZugt_Zu)
+SNK_PARAM_ORDER(param_gt, >, gt_, snk_u_ZuZugt_Zu, snk_u_ZuZult_Zu)
+SNK_PARAM_ORDER(param_le, <=, le_, snk_u_ZuZule_Zu, snk_u_ZuZuge_Zu)
+SNK_PARAM_ORDER(param_ge, >=, ge_, snk_u_ZuZuge_Zu, snk_u_ZuZule_Zu)
 #undef SNK_PARAM_ORDER
 // == and != of them: by __eq__ (and __ne__, where the class has one), which one object beside itself is asked too
 template <class T>
@@ -2725,7 +2642,7 @@ bool param_eq(const T& a, const T& b)
     } else if constexpr (requires { a.eq_(b); })
         return a.eq_(b);
     else
-        return param_same(a, b);
+        return a == b;
 }
 template <class T>
 bool param_ne(const T& a, const T& b)
@@ -2740,7 +2657,7 @@ bool param_ne(const T& a, const T& b)
     } else if constexpr (requires { a.eq_(b); })
         return !a.eq_(b);
     else
-        return !param_same(a, b);
+        return a != b;
 }
 
 // -- runtime type information for host code (COMPILER.md, "Runtime type information") ---

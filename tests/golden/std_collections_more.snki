@@ -9,7 +9,7 @@ class M: heap
   field d: defaultdict[str, M]
   field o: OrderedDict[str, M]
   field which: int
-  def __init__() -> None: may raise OverflowError, ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate
+  def __init__() -> None: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate
   def __repr__() -> str: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, KeyError; may allocate
 class Tree: heap
   field v: T
@@ -17,7 +17,7 @@ class Tree: heap
   def __init__(v: T, kids: list[Tree[T]]) -> None: noalloc; escapes v, kids
   def __repr__() -> str: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, KeyError; may allocate
 def one() -> int: noalloc
-def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError, OverflowError; may allocate
-def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError, OverflowError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError, OverflowError; may allocate
-cpp-interface ae87aaec5723b19097348e7d0eba2792
+def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError, UnicodeEncodeError, IndexError; may allocate
+cpp-interface f620c7226f7b0c01e351405943f53134

@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file parts.cppm parts.py
-28 5 class Part:
+21 5 class Part:
 file parts.impl.cpp parts.py
-26 6 def __init__(self, n: int) -> None:
-30 7 self.n = n
-31 8 self.label = ""
-34 9 self.label = self.describe()
-f 27 36 6 __init__
-39 11 def describe(self) -> str:
-44 12 return "part " + str(self.n)
-f 40 49 11 describe
-52 15 def show(p: Part) -> str:
-57 16 return p.label + " / " + str(p.n)
-f 53 64 15 show
+21 6 def __init__(self, n: int) -> None:
+26 7 self.n = n
+28 8 self.label = ""
+33 9 self.label = self.describe()
+f 22 39 6 __init__
+42 11 def describe(self) -> str:
+48 12 return "part " + str(self.n)
+f 43 57 11 describe
+73 15 def show(p: Part) -> str:
+79 16 return p.label + " / " + str(p.n)
+f 74 94 15 show
 file skipped.cppm skipped.py
 0 37 main()
-31 9 class Maybe(Part):
-46 19 class Own(Part):
+24 9 class Maybe(Part):
+39 19 class Own(Part):
 file skipped.impl.cpp skipped.py
 0 37 main()
-29 10 def __init__(self, n: int, ready: bool) -> None:
-33 11 self.ready = ready
-34 12 if ready:
-35 13 super().__init__(n)
-f 30 37 10 __init__
-40 15 def describe(self) -> str:
-45 16 return "maybe " + str(self.n)
-f 41 51 15 describe
-54 20 def __init__(self) -> None:
-56 21 self.n = 3
-60 24 def main() -> None:
-72 25 print(show(Maybe(2, True)), show(Part(1)))
-79 26 m = Maybe(5, False)
-80 27 print(m.ready)
-81 28 m.label = "set later"
-83 29 m.n = 6
-85 30 print(show(m))
-87 31 o = Own()
-89 32 print(o.n)
-93 33 print(show(o))
-f 61 95 24 main
+24 10 def __init__(self, n: int, ready: bool) -> None:
+29 11 self.ready = ready
+33 12 if ready:
+34 13 super().__init__(n)
+f 25 38 10 __init__
+41 15 def describe(self) -> str:
+47 16 return "maybe " + str(self.n)
+f 42 56 15 describe
+75 20 def __init__(self) -> None:
+77 21 self.n = 3
+95 24 def main() -> None:
+112 25 print(show(Maybe(2, True)), show(Part(1)))
+132 26 m = Maybe(5, False)
+136 27 print(m.ready)
+138 28 m.label = "set later"
+140 29 m.n = 6
+142 30 print(show(m))
+148 31 o = Own()
+152 32 print(o.n)
+158 33 print(show(o))
+f 96 164 24 main

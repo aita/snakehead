@@ -14,31 +14,24 @@ export module decorated_main;
 
 import snakehead;
 
-namespace snk::decorated_main {
-
-namespace py = snakehead;
-using py::fn;
-
-}  // namespace snk::decorated_main
-
 export namespace snk::decorated_main {
 
-inline fn<void()> main{};
-inline fn<void()> other{};
+inline snakehead::fn<void()> main{};
+inline snakehead::fn<void()> other{};
 
 // L8: def wrapper() -> None:
 struct wrapper_closure_0 {
-    fn<void()> f;
+    snakehead::fn<void()> f;
     void operator()();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L7: def show(f: Callable[[], None]) -> Callable[[], None]:
-fn<void()> show(fn<void()> f);
+snakehead::fn<void()> show(snakehead::fn<void()> f);
 
 // L16: def first(f: Callable[[], None]) -> Callable[[], None]:
-SNK_SMALL fn<void()> first(fn<void()> f);
+SNK_SMALL snakehead::fn<void()> first(snakehead::fn<void()> f);
 
 }  // namespace snk::decorated_main
 
@@ -55,17 +48,16 @@ SNK_SMALL void _decorated_other();
 export namespace snk::decorated_main {
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, main);
-    py::trace(tracer, other);
+    snakehead::trace(snk_h_tracer, main);
+    snakehead::trace(snk_h_tracer, other);
 }
 
 // decorated_main.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (decorated_main.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (decorated_main.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L21: first def main() -> None:

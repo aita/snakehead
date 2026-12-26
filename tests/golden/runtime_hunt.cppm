@@ -20,71 +20,65 @@ export module runtime_hunt;
 
 import snakehead;
 
-namespace snk::runtime_hunt {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::runtime_hunt
-
 export namespace snk::runtime_hunt {
 
 // L102: class Boom:
-struct Boom : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int i{};
+struct Boom : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int i{};
 
     // L103: def __init__(self, i: int) -> None:
-    SNK_SMALL void init_(Int i);
+    SNK_SMALL void init_(snakehead::Int i);
 
     // L106: def __repr__(self) -> str:
-    SNK_SMALL str repr_();
+    SNK_SMALL snakehead::str repr_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L110: @dataclass
 // L111: class N:
-struct N : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int v{};
-    py::member<N> nxt{};
-    list<N*> kids{};
-    py::member<Boom> boom{};
+struct N : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int v{};
+    snakehead::member<N> nxt{};
+    snakehead::list<N*> kids{};
+    snakehead::member<Boom> boom{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int v, N* nxt, list<N*> kids, Boom* boom = nullptr);
+    void init_(snakehead::Int v, N* nxt, snakehead::list<N*> kids, Boom* boom = nullptr);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L118: @dataclass
 // L119: class Spelled:
-struct Spelled : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int snk_u_repr_running_{};
-    Int snk_u_recursion_depth_{};
-    py::member<Spelled> other{};
+struct Spelled : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int snk_u_repr_running_{};
+    snakehead::Int snk_u_recursion_depth_{};
+    snakehead::member<Spelled> other{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int snk_u_repr_running_, Int snk_u_recursion_depth_, Spelled* other = nullptr);
+    void init_(snakehead::Int snk_u_repr_running_, snakehead::Int snk_u_recursion_depth_,
+               Spelled* other = nullptr);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L11: def float_pow() -> None:
@@ -108,8 +102,7 @@ void surrogates();
 // runtime_hunt.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (runtime_hunt.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (runtime_hunt.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L174: float_pow() dict_iteration() bytearray_slices() dataclass_repr() percent_c() surrogates()

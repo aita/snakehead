@@ -283,9 +283,6 @@ module Hidden = struct
      what it is *)
   let part what (loc : A.loc) = h (Printf.sprintf "part_%s_%d_%d" what loc.line loc.col)
 
-  (* what a call that gives nothing gives as a value of dynamic code, where it is: a statement may hold several *)
-  let none_result loc = part "none" loc
-
   (* the StopIteration that leaves a generator expression run as a comprehension (Check.genexp_body) *)
   let genexp_stop loc = part "stop" loc
   let is_genexp_stop name = String.starts_with ~prefix:(h "part_stop_") name
@@ -328,7 +325,6 @@ type comp_state = {
   cs_elts : A.expr list;  (** the element; a dict's key and value *)
   cs_append : A.stmt;
   cs_done : A.stmt;
-  cs_any : bool;  (** a set or a dict of dynamic code: an Any *)
   cs_running : var option ref option;
       (** of a generator expression: whether its own code runs, not its consumer's (a set's hash of
           an element, the truth any() tests), once something needs to know (Check.genexp_body) *)

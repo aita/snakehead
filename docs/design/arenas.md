@@ -2,12 +2,11 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (checked 2026-12-25). Nothing on this page is built, and the decisions of section 9 are open. `gc.freeze()` ([freeze.md](freeze.md), a trial) takes a scene out of
-the collections with nothing new to learn, which was this page's case.
+**Status: proposed** (checked 2026-12-25). Nothing on this page is built, and the decisions of section 9 are open.
 
 This note is about memory that a
 program gives back as a whole (a level of a game, a menu, a request), beside the collector. The numbers are the
-Game Boy Advance's under an emulator (`runtime/mcu`, the mini collector); a pause of the incremental collector is
+Game Boy Advance's under an emulator (`runtime/mcu`, the mini collector); a pause of the desktop's collector is
 bounded already ([memory.md](../memory.md)).
 
 ## 1. What was measured first

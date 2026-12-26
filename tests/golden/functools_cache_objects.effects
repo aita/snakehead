@@ -3,7 +3,7 @@
 Q.__init__: noraise; noalloc
 Q.__hash__: noraise; noalloc
 Q.__eq__: noraise; noalloc
-Q.twice: may raise IndexError, KeyError; may allocate: line 24 calls $cached_double, which makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates (line 33)
+Q.twice: may raise IndexError, KeyError, ValueError; may allocate: line 24 calls $cached_double, which makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates (line 33)
 _decorated_show: may raise MemoryError, OverflowError; may allocate: line 29 makes the text it prints, which allocates
 $cached_show: may raise KeyError, MemoryError, OverflowError; may allocate: line 27 makes an int that has no range (`$hits_show` is a module variable), which may be a big int, which allocates
 $value_show: may raise KeyError, MemoryError, OverflowError; may allocate: line 27 calls $cached_show, which makes an int that has no range (`$hits_show` is a module variable), which may be a big int, which allocates (line 27)
@@ -11,9 +11,9 @@ show: may raise KeyError, MemoryError, OverflowError; may allocate: line 27 call
 $info_show: noraise; may allocate: line 27 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_show: noraise; noalloc
 _decorated_double: noraise; may allocate: line 36 makes an int that has no range (`q.k` is a field of plain int), which may be a big int, which allocates
-$cached_double: may raise IndexError, KeyError; may allocate: line 33 makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates
-$value_double: may raise IndexError, KeyError; may allocate: line 33 calls $cached_double, which makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates (line 33)
-double: may raise IndexError, KeyError; may allocate: line 33 calls $cached_double, which makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates (line 33)
+$cached_double: may raise IndexError, KeyError, ValueError; may allocate: line 33 makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates
+$value_double: may raise IndexError, KeyError, ValueError; may allocate: line 33 calls $cached_double, which makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates (line 33)
+double: may raise IndexError, KeyError, ValueError; may allocate: line 33 calls $cached_double, which makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates (line 33)
 $info_double: noraise; may allocate: line 33 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_double: noraise; noalloc
 _decorated_edges: noraise; may allocate: line 41 allocates a list
@@ -28,5 +28,5 @@ $value_words: may raise KeyError; may allocate: line 44 calls $cached_words, whi
 words: may raise KeyError; may allocate: line 44 calls $cached_words, which makes an int that has no range (`$hits_words` is a module variable), which may be a big int, which allocates (line 44)
 $info_words: noraise; may allocate: line 44 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_words: noraise; noalloc
-$init: may raise KeyError, MemoryError, OverflowError, IndexError; may allocate: line 27 allocates a dict
-$start: may raise KeyError, MemoryError, OverflowError, IndexError; may allocate: line 1 calls $init, which allocates a dict (line 27)
+$init: may raise KeyError, MemoryError, OverflowError, IndexError, ValueError; may allocate: line 27 allocates a dict
+$start: may raise KeyError, MemoryError, OverflowError, IndexError, ValueError; may allocate: line 1 calls $init, which allocates a dict (line 27)

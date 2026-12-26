@@ -1,3 +1,0 @@
-go: may raise KeyError, ValueError; may allocate: line 7 allocates a list
-$init: may raise KeyError, ValueError; may allocate: line 98 calls go, which allocates a list (line 7)
-$start: may raise KeyError, ValueError; may allocate: line 98 calls $init, which calls go, which allocates a list (line 7)

@@ -1,6 +1,0 @@
-C.__init__: noraise; noalloc
-C.__len__: may raise TypeError; noalloc
-C.__index__: noraise; noalloc
-f: noraise; may allocate: line 19 allocates a C object (it escapes: passed to a built-in at line 19)
-$init: may raise NameError; may allocate: line 24 allocates a list
-$start: may raise NameError; may allocate: line 24 calls $init, which allocates a list (line 24)

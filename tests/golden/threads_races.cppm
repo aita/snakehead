@@ -19,88 +19,83 @@ export module threads_races;
 import snakehead;
 import threading;
 
-namespace snk::threads_races {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::dict, py::fn, py::list, py::str;
-
-}  // namespace snk::threads_races
-
 export namespace snk::threads_races {
 
 // L10: class Key:
 // A user's __eq__ and __hash__, which the shared dict calls with no lock held.
-struct Key : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Key : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L13: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L16: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Key* other);
 
     // L19: def __hash__(self) -> int:
-    SNK_SMALL Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
-inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
+inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
 
 // L23: @dataclass
 // L24: class Cell:
-struct Cell : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    std::variant<Int, str, std::monostate> value{};
-    std::pair<str, Int> pair{};
-    str text{};
-    py::member<Cell> link{};
+struct Cell : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    std::variant<snakehead::Int, snakehead::str, std::monostate> value{};
+    std::pair<snakehead::str, snakehead::Int> pair{};
+    snakehead::str text{};
+    snakehead::member<Cell> link{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<Int, str, std::monostate> value, std::pair<str, Int> pair, str text,
-            Cell* link = nullptr);
+    void init_(std::variant<snakehead::Int, snakehead::str, std::monostate> value,
+               std::pair<snakehead::str, snakehead::Int> pair, snakehead::str text,
+               Cell* link = nullptr);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline Int ROUNDS{};
+inline snakehead::Int ROUNDS{};
 
-// L31: def push(xs: list[int], table: dict[Key, int], names: dict[str, list[int]], who: int) ->
-//         None:
-void push(list<Int> xs, dict<Key*, Int> table, dict<str, list<Int>> names, Int who);
+// L31: def push(xs: list[int], table: dict[Key, int], names: dict[str, list[int]], who: int) -> None:
+void push(snakehead::list<snakehead::Int> xs, snakehead::dict<Key*, snakehead::Int> table,
+          snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> names,
+          snakehead::Int who);
 
 // L38: def take(xs: list[int], got: list[int]) -> None:
-void take(list<Int> xs, list<Int> got);
+void take(snakehead::list<snakehead::Int> xs, snakehead::list<snakehead::Int> got);
 
 // L48: def write(c: Cell, who: int, stop: Event) -> None:
-void write(Cell* c, Int who, ::snk::threading::Event* stop);
+void write(Cell* c, snakehead::Int who, ::snk::threading::Event* stop);
 
 // L58: def read(c: Cell, bad: list[str]) -> None:
-void read(Cell* c, list<str> bad);
+void read(Cell* c, snakehead::list<snakehead::str> bad);
 
 // L78: def spin(flag: list[bool], out: list[int]) -> None:
-void spin(list<bool> flag, list<Int> out_);
+void spin(snakehead::list<bool> flag, snakehead::list<snakehead::Int> out_);
 
 // L85: def churn(n: int) -> int:
-Int churn(Int n);
+snakehead::Int churn(snakehead::Int n);
 
 // L97: def add(k: int) -> None:
 struct add_closure_0 {
-    py::Cell<Int>* total;
-    void operator()(Int k);
+    snakehead::Cell<snakehead::Int>* total;
+    void operator()(snakehead::Int k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L106: lambda:
 struct lambda_closure_1 {
-    fn<void(Int)> add;
+    snakehead::fn<void(snakehead::Int)> add;
     void operator()();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L94: def counted() -> None:
@@ -110,16 +105,15 @@ void counted();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, ROUNDS);
+    snakehead::trace(snk_h_tracer, ROUNDS);
 }
 
 // threads_races.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_races.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_races.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L112: def main() -> None:

@@ -1,171 +1,188 @@
 snakehead-sourcemap 1
 file runtime_called_raises.cppm runtime_called_raises.py
-31 8 class Bad(Exception):
-39 12 class K:
-70 41 class V:
-85 51 class D:
-116 136 ks.sort()
-123 140 print(min(ks))
+22 8 class Bad(Exception):
+30 12 class K:
+61 41 class V:
+76 51 class D:
+107 136 ks.sort()
+114 140 print(min(ks))
 file runtime_called_raises.impl.cpp runtime_called_raises.py
-g 29
-35 13 def __init__(self, n: int, bad: bool = False) -> None:
-37 14 self.n = n
-38 15 self.bad = bad
-42 17 def __eq__(self, o: object) -> bool:
-46 19 if self.bad or o.bad:
-48 20 raise Bad(f"eq {self.n} {o.n}")
-51 21 return self.n == o.n
-f 43 52 17 __eq__
-55 24 def __hash__(self) -> int:
-59 25 if self.n < 0:
-61 26 raise Bad(f"hash {self.n}")
-64 27 return 1
-f 56 65 24 __hash__
-68 29 def __repr__(self) -> str:
-73 30 if self.bad:
-75 31 raise Bad(f"repr {self.n}")
-79 32 return f"K({self.n})"
-f 69 81 29 __repr__
-84 34 def __lt__(self, o: "K") -> bool:
-88 35 if self.bad or o.bad:
-90 36 raise Bad(f"lt {self.n}")
-93 37 return self.n < o.n
-f 85 94 34 __lt__
-g 97
-103 44 def __add__(self, o: "V") -> "V":
-108 45 if o.x < 0:
-110 46 raise Bad(f"add {o.x}")
-112 47 return V(self.x + o.x)
-f 104 113 44 __add__
-g 123
-g 132
-g 138
-144 56 def index(ks: list[K], k: K) -> int:
-149 57 try:
-151 58 return ks.index(k)
-l 150 153
-154 60 print("index", e)
-155 61 return -1
-l 154 156
-157 63 print("finally")
-l 157 158
-159 57 try:
-f 145 160 56 index
-163 66 def has(ks: list[K], k: K) -> bool:
-168 67 return k in ks
-f 164 170 66 has
-173 70 def text(ks: list[K]) -> str:
-178 71 return f"<{ks}>"
-f 174 180 70 text
-182 136 ks.sort()
-f 183 189 136 <lambda>
-191 140 print(min(ks))
-f 192 198 140 <lambda>
-201 74 def main() -> None:
-212 75 a = K(1)
-213 76 b = K(2, True)
-214 77 c = K(-3)
-215 78 try:
-217 79 print(a == b)
-l 216 219
-220 81 print("eq", e)
-l 220 221
-223 82 print(index([a], b), index([a], a))
-227 83 try:
-229 84 print(has([a, K(5)], b))
-l 228 232
-233 86 print("in", e)
-l 233 234
-235 87 d: dict[K, int] = {a: 1}
-236 88 try:
-237 89 d[b] = 2
-l 237 238
-241 91 print("set", e, len(d), d)
-l 239 247
-248 92 try:
-249 93 d[c] = 2
-l 249 250
-253 95 print("hash", e, len(d))
-l 251 258
-259 96 try:
-261 97 print(d.get(b, 0))
-l 260 263
-264 99 print("get", e)
-l 264 265
-266 100 try:
-267 101 del d[b]
-l 267 268
-270 103 print("del", e, d)
-l 269 274
-275 104 s = {a}
-276 105 try:
-277 106 s.add(b)
-l 277 278
-281 108 print("sadd", e, len(s))
-l 279 286
-287 109 try:
-288 110 t = {b, a}
-290 111 print(len(t))
-l 288 292
-293 113 print("setdisplay", e)
-l 293 294
-295 114 try:
-296 115 print([a, b])
-l 296 297
-298 117 print("repr", e)
-l 298 299
-300 118 try:
-302 119 print(text([a, b]))
-l 301 304
-305 121 print("fstr", e)
-l 305 306
-307 122 try:
-309 123 print(D(b, 1))
-l 308 312
-313 125 print("dc", e)
-l 313 314
-315 126 try:
-317 127 print([a] == [b], (a, 1) == (b, 1))
-l 316 321
-322 129 print("leq", e)
-l 322 323
-324 130 try:
-326 131 print(D(a, 1) == D(b, 1))
-l 325 329
-330 133 print("deq", e)
-l 330 331
-332 134 ks = [K(3), b, a]
-333 135 try:
-334 136 ks.sort()
-l 334 335
-338 138 print("sort", e, len(ks))
-l 336 343
-344 139 try:
-346 140 print(min(ks))
-l 345 349
-350 142 print("min", e)
-l 350 351
-352 143 try:
-353 144 ks.remove(b)
-l 353 354
-357 146 print("remove", e, len(ks))
-l 355 362
-363 147 try:
-364 148 print(V(1.0) + V(-1.0))
-l 364 365
-366 150 print("add", e)
-l 366 367
-368 151 for i in range(3):
-372 152 try:
-373 153 d[K(i, i == 1)] = i
-l 373 374
-375 155 print(i, e)
-376 156 continue
-l 375 377
-378 152 try:
-382 157 print(d)
-384 158 print(ks[0], end="; ")
-388 159 print([b])
-f 202 389 74 main
-392 162 main()
-f 393 397 1 <module>
+g 33
+39 13 def __init__(self, n: int, bad: bool = False) -> None:
+41 14 self.n = n
+42 15 self.bad = bad
+46 17 def __eq__(self, o: object) -> bool:
+51 19 if self.bad or o.bad:
+53 20 raise Bad(f"eq {self.n} {o.n}")
+57 21 return self.n == o.n
+f 47 58 17 __eq__
+61 24 def __hash__(self) -> int:
+66 25 if self.n < 0:
+68 26 raise Bad(f"hash {self.n}")
+72 27 return 1
+f 62 73 24 __hash__
+76 29 def __repr__(self) -> str:
+84 30 if self.bad:
+86 31 raise Bad(f"repr {self.n}")
+93 32 return f"K({self.n})"
+f 77 98 29 __repr__
+101 34 def __lt__(self, o: "K") -> bool:
+106 35 if self.bad or o.bad:
+108 36 raise Bad(f"lt {self.n}")
+112 37 return self.n < o.n
+f 102 113 34 __lt__
+g 129
+135 44 def __add__(self, o: "V") -> "V":
+141 45 if o.x < 0:
+143 46 raise Bad(f"add {o.x}")
+146 47 return V(self.x + o.x)
+f 136 147 44 __add__
+g 165
+g 174
+g 180
+199 56 def index(ks: list[K], k: K) -> int:
+210 57 try:
+214 58 return ks.index(k)
+l 211 221
+225 60 print("index", e)
+234 61 return -1
+l 222 235
+237 63 print("finally")
+l 236 239
+240 57 try:
+f 200 242 56 index
+245 66 def has(ks: list[K], k: K) -> bool:
+251 67 return k in ks
+f 246 254 66 has
+257 70 def text(ks: list[K]) -> str:
+264 71 return f"<{ks}>"
+f 258 269 70 text
+271 136 ks.sort()
+f 272 280 136 <lambda>
+284 140 print(min(ks))
+f 285 293 140 <lambda>
+298 74 def main() -> None:
+316 75 a = K(1)
+318 76 b = K(2, True)
+320 77 c = K(-3)
+322 78 try:
+326 79 print(a == b)
+l 323 332
+336 81 print("eq", e)
+l 333 345
+346 78 try:
+348 82 print(index([a], b), index([a], a))
+358 83 try:
+362 84 print(has([a, K(5)], b))
+l 359 367
+371 86 print("in", e)
+l 368 380
+381 83 try:
+382 87 d: dict[K, int] = {a: 1}
+385 88 try:
+388 89 d[b] = 2
+l 386 390
+395 91 print("set", e, len(d), d)
+l 391 408
+409 88 try:
+410 92 try:
+413 93 d[c] = 2
+l 411 415
+420 95 print("hash", e, len(d))
+l 416 432
+434 92 try:
+435 96 try:
+439 97 print(d.get(b, 0))
+l 436 448
+452 99 print("get", e)
+l 449 461
+462 96 try:
+463 100 try:
+466 101 del d[b]
+l 464 470
+474 103 print("del", e, d)
+l 471 484
+485 100 try:
+486 104 s = {a}
+489 105 try:
+492 106 s.add(b)
+l 490 496
+501 108 print("sadd", e, len(s))
+l 497 513
+515 105 try:
+516 109 try:
+519 110 t = {b, a}
+522 111 print(len(t))
+l 517 526
+530 113 print("setdisplay", e)
+l 527 539
+540 109 try:
+541 114 try:
+544 115 print([a, b])
+l 542 547
+551 117 print("repr", e)
+l 548 560
+561 114 try:
+562 118 try:
+566 119 print(text([a, b]))
+l 563 571
+575 121 print("fstr", e)
+l 572 584
+585 118 try:
+586 122 try:
+590 123 print(D(b, 1))
+l 587 599
+603 125 print("dc", e)
+l 600 612
+613 122 try:
+614 126 try:
+618 127 print([a] == [b], (a, 1) == (b, 1))
+l 615 627
+631 129 print("leq", e)
+l 628 640
+641 126 try:
+642 130 try:
+646 131 print(D(a, 1) == D(b, 1))
+l 643 652
+656 133 print("deq", e)
+l 653 665
+666 130 try:
+667 134 ks = [K(3), b, a]
+670 135 try:
+673 136 ks.sort()
+l 671 676
+681 138 print("sort", e, len(ks))
+l 677 693
+694 135 try:
+695 139 try:
+699 140 print(min(ks))
+l 696 710
+714 142 print("min", e)
+l 711 723
+724 139 try:
+725 143 try:
+728 144 ks.remove(b)
+l 726 733
+738 146 print("remove", e, len(ks))
+l 734 750
+751 143 try:
+752 147 try:
+755 148 print(V(1.0) + V(-1.0))
+l 753 758
+762 150 print("add", e)
+l 759 771
+772 147 try:
+773 151 for i in range(3):
+780 152 try:
+783 153 d[K(i, i == 1)] = i
+l 781 785
+789 155 print(i, e)
+793 156 continue
+l 786 794
+795 152 try:
+800 157 print(d)
+806 158 print(ks[0], end="; ")
+814 159 print([b])
+f 299 818 74 main
+821 162 main()
+f 822 829 1 <module>

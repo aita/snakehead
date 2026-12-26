@@ -16,12 +16,6 @@ export module dict_unpack;
 
 import snakehead;
 
-namespace snk::dict_unpack {
-
-namespace py = snakehead;
-
-}  // namespace snk::dict_unpack
-
 export namespace snk::dict_unpack {
 
 // L7: def main() -> None:

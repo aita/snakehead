@@ -3,7 +3,7 @@ get_ident: noraise; may allocate: line 34 makes an int that has no range (`def g
 _lock_acquire: noraise; noalloc
 _lock_release: may raise RuntimeError; noalloc
 _lock_locked: noraise; noalloc
-_thread_start: may raise error, ValueError, IndexError, RuntimeError; may allocate: line 62 allocates a thread
+_thread_start: may raise error, ValueError, RuntimeError; may allocate: line 62 allocates a thread
 _thread_join: noraise; noalloc
 _thread_done: noraise; noalloc
 _isnan: noraise; noalloc
@@ -17,14 +17,14 @@ Lock.__enter__: noraise; noalloc
 Lock.__exit__: may raise RuntimeError; noalloc
 _newname: may raise RuntimeError; may allocate: line 570 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
 Thread.__init__: may raise RuntimeError; may allocate: line 595 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 570)
-Thread.start: may raise error, ValueError, IndexError, RuntimeError; may allocate: line 606 makes a function value, which allocates
-Thread.run: may raise error, ValueError, IndexError; may allocate: line 617 calls a function value, which may do anything
+Thread.start: may raise error, ValueError, RuntimeError; may allocate: line 606 makes a function value, which allocates
+Thread.run: may raise error, ValueError; may allocate: line 617 calls a function value, which may do anything
 Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 628 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Thread.ident: noraise; noalloc
 Thread.is_alive: noraise; noalloc
 _call1: noraise; may allocate: line 658 makes a function value, which allocates
 $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
-run (line 658): may raise error, ValueError, IndexError; may allocate: line 659 calls a function value, which may do anything
+run (line 658): may raise error, ValueError; may allocate: line 659 calls a function value, which may do anything
 [../../stdlib/struct.py]
 _snapshot: noraise; may allocate: line 59 allocates a bytearray
 _read_uint: noraise; may allocate: line 63 makes an int that has no range (`def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
@@ -40,31 +40,30 @@ _write_pascal: noraise; noalloc
 _native_long: noraise; may allocate: line 103 makes an int that has no range (`def _native_long() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _native_pointer: noraise; may allocate: line 107 makes an int that has no range (`def _native_pointer() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _number: may raise Exception; may allocate: line 111 runs an object's __index__, __float__ or __bool__
-_int: may raise ValueError, error, IndexError; may allocate: line 126 makes an int that has no range (`size` is a parameter of plain int), which may be a big int, which allocates
-_limits: may raise IndexError; may allocate: line 143 allocates a str
+_int: may raise ValueError, error; may allocate: line 125 makes an int that has no range (`size` is a parameter of plain int), which may be a big int, which allocates
 _char: may raise error; noalloc
 _count: may raise error; noalloc
-_name: may raise Exception, TypeError, AttributeError; may allocate: line 166 runs an object's __index__, __float__ or __bool__
-_index: may raise Exception, TypeError, AttributeError; may allocate: line 171 runs an object's __index__, __float__ or __bool__
-_start: may raise error; may allocate: line 182 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
-_into_start: may raise error; may allocate: line 196 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
-_item_size: noraise; may allocate: line 232 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_groups: may raise TypeError, error, ZeroDivisionError; may allocate: line 240 allocates a list
-_text: may raise UnicodeEncodeError, error; may allocate: line 281 allocates a str
-_items: may raise TypeError, error, ZeroDivisionError; may allocate: line 300 allocates a list
-_as_int: may raise TypeError, AttributeError, Exception, error; may allocate: line 327 runs an object's __index__, __float__ or __bool__
-_as_float: may raise TypeError, AttributeError, error; may allocate: line 340 runs an object's __index__, __float__ or __bool__
-_as_bytes: may raise TypeError, AttributeError, error; may allocate: line 354 allocates a bytes
-_truth: may raise TypeError, AttributeError, Exception, error; may allocate: line 379 runs an object's __index__, __float__ or __bool__
+_name: may raise Exception, TypeError, AttributeError; may allocate: line 157 runs an object's __index__, __float__ or __bool__
+_index: may raise Exception, TypeError, AttributeError; may allocate: line 162 runs an object's __index__, __float__ or __bool__
+_start: may raise error; may allocate: line 173 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
+_into_start: may raise error; may allocate: line 187 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
+_item_size: noraise; may allocate: line 223 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_groups: may raise TypeError, error, ZeroDivisionError; may allocate: line 231 allocates a list
+_text: may raise UnicodeEncodeError, error; may allocate: line 272 allocates a str
+_items: may raise TypeError, error, ZeroDivisionError; may allocate: line 291 allocates a list
+_as_int: may raise TypeError, AttributeError, Exception, error; may allocate: line 318 runs an object's __index__, __float__ or __bool__
+_as_float: may raise TypeError, AttributeError, error; may allocate: line 331 runs an object's __index__, __float__ or __bool__
+_as_bytes: may raise TypeError, AttributeError, error; may allocate: line 345 allocates a bytes
+_truth: may raise TypeError, AttributeError, Exception, error; may allocate: line 370 runs an object's __index__, __float__ or __bool__
 _unchanged: may raise BufferError; noalloc
-_fill: may raise TypeError, error, ZeroDivisionError, IndexError, AttributeError, Exception, BufferError, ValueError; may allocate: line 395 calls _groups, which allocates a list (line 240)
-_expected: may raise TypeError, error, ZeroDivisionError; may allocate: line 426 calls _groups, which allocates a list (line 240)
-_held: noraise; may allocate: line 435 allocates a bytearray
-unpack_from: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 448 calls _text, which allocates a str (line 281)
-pack_into: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, IndexError, BufferError, ValueError; may allocate: line 481 calls _text, which allocates a str (line 281)
+_fill: may raise TypeError, error, ZeroDivisionError, IndexError, AttributeError, Exception, BufferError, ValueError; may allocate: line 386 calls _groups, which allocates a list (line 231)
+_expected: may raise TypeError, error, ZeroDivisionError; may allocate: line 417 calls _groups, which allocates a list (line 231)
+_held: noraise; may allocate: line 426 allocates a bytearray
+unpack_from: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 439 calls _text, which allocates a str (line 272)
+pack_into: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, IndexError, BufferError, ValueError; may allocate: line 472 calls _text, which allocates a str (line 272)
 $init: noraise; noalloc
 [threads_struct_array.py]
-work: may raise error, ValueError, IndexError; may allocate: line 12 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
-main: may raise RuntimeError, error, ValueError, IndexError, OverflowError; may allocate: line 23 allocates a list
+work: may raise error, ValueError; may allocate: line 12 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+main: may raise RuntimeError, error, ValueError, OverflowError; may allocate: line 23 allocates a list
 $init: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, RuntimeError, error; may allocate: line 3 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 $start: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, RuntimeError, error; may allocate: line 3 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

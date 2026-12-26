@@ -1,36 +1,37 @@
 snakehead-sourcemap 1
 file dynamic_top_lambdas.cppm dynamic_top_lambdas.py
-28 7 class C:
-40 12 class D:
-62 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 96
-97 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 111
-112 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 114
-115 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+20 7 class C:
+32 12 class D:
+54 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 100
+101 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 109
+g 110
+111 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
 file dynamic_top_lambdas.impl.cpp dynamic_top_lambdas.py
-24 8 def go(self, n: Any) -> Any:
-28 9 return ("C", n)
-f 25 29 8 go
-32 13 def ho(self, n):
-37 14 return call(self, n)
-f 33 40 13 ho
-43 16 def last(self, n):
-47 17 return ("D", n)
-f 44 48 16 last
-51 20 def call(o, n):
-57 21 return o.last(n + 1)
-f 52 61 20 call
-63 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-f 64 72 24 <lambda>
-f 75 82 24 <lambda>
-85 0 
-94 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 97
-98 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-g 102
-103 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
-116 25 print(t())
-f 86 120 1 <module>
-124 0 
+18 8 def go(self, n: Any) -> Any:
+23 9 return ("C", n)
+f 19 25 8 go
+40 13 def ho(self, n):
+49 14 return call(self, n)
+f 41 55 13 ho
+58 16 def last(self, n):
+63 17 return ("D", n)
+f 59 65 16 last
+80 20 def call(o, n):
+90 21 return o.last(n + 1)
+f 81 98 20 call
+100 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+f 101 114 24 <lambda>
+f 119 130 24 <lambda>
+f 135 148 24 <lambda>
+f 153 164 24 <lambda>
+169 0 
+180 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 182
+183 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+g 188
+189 24 for t in [lambda: C().go(0), lambda: D().ho(0)]:
+205 25 print(t())
+f 170 211 1 <module>
+214 0 
