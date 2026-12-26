@@ -412,6 +412,7 @@ struct Records {
     std::uint32_t root_passes = 0;  /* of the mark under way, that left some of what they reached to the steps */
     bool cross_heap = false;  /* test mode: the mark under way reached another heap's object */
     std::uint64_t allocated_at_cycle = 0;  /* allocated_bytes when the last mark ended */
+    std::uint64_t rounding = 0;  /* what of the small cells taken since then their objects did not ask for (take_cells()) */
     std::uint64_t allocated_at_step = 0;
     /* The steps the mark under way has taken (collect_step()): its budget doubles every 16 of
      * them, so that a mark ends while the program allocates faster than a step traces. */
@@ -1121,10 +1122,13 @@ std::int64_t release_vacant(Records &r, std::int64_t budget) noexcept
     return n;
 }
 
-/* The next free cells for the class k: taken and counted. False: no memory. */
-bool take_cells(Heap &h, Records &r, std::size_t k) noexcept
+/* The next free cells for the class of objects of `bytes` bytes: taken and counted. False: no memory.
+ * The count is of whole cells, as what is live is counted; but a mark is due by what the program asked for, so
+ * that a type's size does not set how often there is one: what the cells are larger by (taken to be as
+ * much for each as for the object that asks) puts it off. */
+bool take_cells(Heap &h, Records &r, std::size_t bytes) noexcept
 {
-    const std::size_t cell = (k + 1) * alignment;
+    const std::size_t k = (bytes - 1) / alignment, cell = (k + 1) * alignment;
     std::size_t part = part_of(cell);
     if (h.state.to_step > -static_cast<std::int64_t>(part * cell) || r.test_mode) [[unlikely]]
         part = least_part;
@@ -1155,7 +1159,13 @@ bool take_cells(Heap &h, Records &r, std::size_t k) noexcept
                     unpoison(base + static_cast<std::size_t>(std::countr_zero(m)) * cell, cell);
 #endif
                 h.state.classes[k] = {base, free};
-                detail::count_allocated(h, static_cast<std::size_t>(std::popcount(free)) * cell);
+                const std::size_t taken = static_cast<std::size_t>(std::popcount(free)), more = taken * (cell - bytes);
+                r.rounding += more;
+                if (!h.state.marking && !h.state.sweeping) {
+                    h.state.due_at += more;
+                    h.state.to_step -= static_cast<std::int64_t>(more);
+                }
+                detail::count_allocated(h, taken * cell);
                 return true;
             }
             pg->listed = in_none;
@@ -1225,7 +1235,7 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
         return Status::ok;
     }
     /* The class has handed out its cells: others, and the first of them. */
-    if (!take_cells(h, r, (bytes - 1) / alignment))
+    if (!take_cells(h, r, bytes))
         return Status::out_of_memory;
     return allocate(h, bytes, out);
 }
@@ -1293,14 +1303,8 @@ void Tracer::mark(const Object *o) noexcept
     const std::uint64_t bit = std::uint64_t{1} << (i & 63);
     if (i >= pg->cells || (pg->alloc[i >> 6] & bit) == 0 || (pg->mark[i >> 6] & bit) != 0)
         return;
-    /* A cell its class has not handed out is no object, though the bitmap has it as taken: a root may still name one that
-     * release() gave back (the caller's promise is that nobody reads it). in_class(), by the address. */
-    if (pg->kind == detail::PageKind::small) [[likely]] {
-        const detail::SizeClass &c = h.state.classes[pg->cell / alignment - 1];
-        /* (of this page: 64 cells from the last word's first on go past its end, into the page behind) */
-        if ((c.cells & bit) != 0 && detail::page_of(c.base) == pg && a - reinterpret_cast<std::uintptr_t>(c.base) < std::size_t{pg->cell} * 64) [[unlikely]]
-            return;
-    }
+    /* (Not asked here: whether its class has handed the cell out. Only a place that still names what release() took back
+     * may name one that is not, and release() leaves no type in it: forget_no_object(), where it would be traced.) */
     pg->mark[i >> 6] |= bit;
     /* one push for both small and large (with two, clang 21 inlined one and
      * called the other out of line: about 20 ns more a store in the barrier's
@@ -1331,8 +1335,6 @@ void Tracer::mark_as(const Object *o, const Type *t) noexcept
         /* (another heap's bits are for its own thread to read) */
         if (id == heap_->state.id) {
             if ((c.page->alloc[c.word()] & c.bit()) == 0)
-                return;
-            if (c.page->kind == detail::PageKind::small && in_class(heap_->state, c))  /* (not handed out) */
                 return;
         }
         if (o->type != t)
@@ -1512,6 +1514,7 @@ void release(const void *p) noexcept
     pg->shifted[c.word()] &= ~c.bit();
     r.sealed = false;
     fill_freed(cell, size);
+    std::memset(cell, 0, 2 * sizeof(void *));  /* (no type, with a vtable before it or not: forget_no_object()) */
     detail::SizeClass &k = s.classes[size / alignment - 1];
     if (detail::page_of(k.base) == pg && word_at(pg, k.base) == c.word()) {
         /* among the cells its class has now: handed out again at once */
@@ -1876,6 +1879,15 @@ void trace_whole(Object *o, Tracer &t) noexcept
             next = type->trace_range(o, t, next, ~std::uint64_t{0});
 }
 
+/* o, grey, has no type: a cell that release() took back, which its class has again and has not handed out, and which a
+ * root still names. Its mark goes, so that the object made in it next is white as any new one is. */
+void forget_no_object(Heap &h, const Object *o) noexcept
+{
+    const Cell c = cell_of(o);
+    if (c.page->kind == detail::PageKind::small && in_class(h.state, c))
+        c.page->mark[c.word()] &= ~c.bit();
+}
+
 /* Trace grey objects and mark the barrier's log: at most `budget` objects and
  * entries together (-1: all), the object partway traced first, then the log,
  * then the stack. While both the log and the stack wait, the log has half of
@@ -1906,8 +1918,12 @@ std::uint64_t drain(Heap &h, Records &r, Tracer &t, std::int64_t budget) noexcep
         budget -= static_cast<std::int64_t>(logged);
     while (!r.grey.empty() && budget != 0) {
         Object *o = r.grey.pop();
-        if (!left_to_shared(r, o))
-            trace_whole(o, t);
+        if (!left_to_shared(r, o)) {
+            if (o->type == nullptr) [[unlikely]]
+                forget_no_object(h, o);
+            else
+                trace_whole(o, t);
+        }
         if (budget > 0)
             budget -= 1;
         n += 1;
@@ -1933,14 +1949,14 @@ bool is_marked(Records &, const Object *o) noexcept
     return bits != nullptr && test_bit(bits->shared, c);
 }
 
-/* How much is allocated before a mark: pace() times what is live, and at least 4 MiB in the program's own heap (as many MiB
+/* How much is allocated before a mark, but for the cells' rounding: pace() times what is live, and at least 4 MiB in the program's own heap (as many MiB
  * as SNAKEHEAD_GC_PACE says, where it does).
  * A thread's or a job's waits for no more than 1 MiB of a small one: there may be many of them. */
 std::uint64_t mark_after(const Heap &h, const Records &r) noexcept
 {
     const double times = pace();
     const double least = &h == &detail::the_default_heap.heap || times < 1.0 ? times : 1.0;
-    return static_cast<std::uint64_t>(std::max(times * static_cast<double>(r.totals.live_bytes), least * static_cast<double>(floor_of(h))));
+    return static_cast<std::uint64_t>(std::max(times * static_cast<double>(r.totals.live_bytes), least * static_cast<double>(floor_of(h)))) + r.rounding;
 }
 
 void start_mark(Heap &h, Records &r) noexcept
@@ -2186,6 +2202,7 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
     r.totals.collections += 1;
     r.cycle_allocated = detail::allocated(s) - r.allocated_at_cycle;
     r.allocated_at_cycle = detail::allocated(s);
+    r.rounding = 0;
     /* a mark begun after the shared cycle's start has shaded every shared
      * object this heap reaches: the cycle no longer waits for this heap */
     if (r.mark_cycle != 0 && h.state.id != 0)
@@ -2209,7 +2226,7 @@ Status finish_mark(Heap &h, Records &r, KeepBudget &b) noexcept
  * allocated, no longer as a spare). */
 double own_pressure(const Heap &h, const Records &r) noexcept
 {
-    const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
+    const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle - r.rounding) +
                                             r.reusable_bytes + r.stale_bytes + r.vacant.size() * page_size);
     return heap / (r.settings.heap_limit * static_cast<double>(live_floor(h, r)));
 }
@@ -2262,7 +2279,10 @@ void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std:
         } else {
             break;
         }
-        const Type *type = left_to_shared(r, o) ? nullptr : o->type;
+        const bool shared = left_to_shared(r, o);
+        const Type *type = shared ? nullptr : o->type;
+        if (type == nullptr && !shared) [[unlikely]]
+            forget_no_object(h, o);
         if (type != nullptr && type->trace_range != nullptr) {
             const std::size_t next = type->trace_range(o, t, from, max_marks - used);
             if (next != trace_done) {

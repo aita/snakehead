@@ -1336,6 +1336,54 @@ TEST(gc_a_released_cell_that_a_root_names)
     }
 }
 
+/* The same cell, marked through that root and then handed out while the mark is still under way: the object made in it is
+ * white as any new one, so that what its constructor stored, which no barrier saw, is traced. */
+TEST(gc_a_released_cell_marked_and_handed_out_again)
+{
+    snakehead::gc::Heap heap;
+    snakehead::gc::Heap::Scope here(heap);
+    LinkHolder stale, keep, found;  /* (the last linked is asked first: the stale one is on top of the grey objects) */
+    for (int i = 0; i < 100000; ++i) {
+        Link *n = make<Link>();
+        n->left = keep.node;
+        keep.node = n;
+    }
+    int again = 0;
+    for (int round = 0; round < 8; ++round) {
+        full_collection();
+        Link *const child = make<Link>();  /* (in no root: a local that is put into the new object) */
+        stale.node = make<Link>();
+        void *const cell = stale.node;
+        snakehead::gc::release(stale.node);
+        snakehead::gc::request_mark();
+        (void)snakehead::gc::collect_until(0);  /* (the next step's budget is its least) */
+        CHECK(snakehead::gc::collect_step() == Status::ok);
+        CHECK(snakehead::gc::marking());  /* (the long list is still to trace) */
+        found.node = nullptr;
+        for (int i = 0; i < 64 && found.node == nullptr; ++i) {
+            void *p = nullptr;
+            CHECK(snakehead::gc::allocate(sizeof(Link), &p) == Status::ok);
+            Link *const n = new (p) Link;
+            n->type = &Link::info;
+            n->left = child;
+            CHECK(snakehead::gc::adopt(p, n) == Status::ok);
+            if (p == cell) {
+                found.node = n;
+                again += 1;
+            }
+        }
+        stale.node = nullptr;
+        for (int i = 0; i < 1000 && snakehead::gc::marking(); ++i)
+            CHECK(snakehead::gc::collect_step() == Status::ok);
+        if (found.node != nullptr) {
+            finish_cycle();
+            for (int i = 0; i < 300; ++i)
+                CHECK(static_cast<void *>(make<Link>()) != static_cast<void *>(child));
+        }
+    }
+    CHECK(again > 0);
+}
+
 /* Runs of pages of many lengths go back to the range and are taken again: each object's memory is
  * zero when it is made and is no other live object's. */
 TEST(gc_runs_taken_again_are_zero_and_apart)

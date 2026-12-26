@@ -882,7 +882,8 @@ host that calls `collect_step()` are the same within the noise.
 
 **When a mark starts.** The incremental collector starts one once twice as much was allocated as was live after the last: the
 heap grows to three times what lives, and a program that keeps much has fewer marks of it. A small heap waits for 4 MiB; a
-thread's or a job's own for 1 MiB, as there may be many. (The threads' shared heap has a pace of its own, design/threads-gc.md.)
+thread's or a job's own for 1 MiB, as there may be many. What counts is what the objects asked for, not what their cells are larger by: a node of 24
+bytes in a cell of 32 would else have a third more marks than one that fills its cell. (The threads' shared heap has a pace of its own, design/threads-gc.md.)
 `SNAKEHEAD_GC_PACE=1`, an environment variable the program reads when it starts, gives the pace of 0.3 back: a mark after as
 much as is live, at least 1 MiB. It takes any number from 0.25 to 16, the times what is live and the MiB of a small heap; less
 is less memory and more marks (2 is then a mark after 2 MiB). The mini collector has another way (a full arena) and does not read it.
