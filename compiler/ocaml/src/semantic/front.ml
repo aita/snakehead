@@ -923,7 +923,8 @@ and load_unit ?(again = false) st (u : unit_) =
       let twin m = match Syntax.Twins.of_std m with Some _ when m = "dataclasses" && forced -> None | Some t -> Some t | None -> enum_twin st m in
       let absolute ~level m = if level = 0 then m else
           (match u.package with Some _ -> Some (from_module u { A.s = A.Pass; sloc = A.no_loc } m level) | None -> None) in
-      let ast = if dynamic && not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname) then Syntax.Twins.module_ ~twin ~absolute ast else ast in
+      let ast = if dynamic && not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname)
+        then Syntax.Twins.module_ ~twin ~absolute { A.body = Dynamic.library_names ast.body } else ast in
       let ast = if dynamic then ast else Total_ordering.take ~md:u.cname ast in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* the classes with a __next__ (Syntax.Iterclass); dynamic code walks its objects itself *)
