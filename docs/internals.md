@@ -275,6 +275,7 @@ python tests/dynamic_random_test.py [--seeds A:B] [--cpp]  # random programs wit
 python tests/typed_loops_random_test.py [--seeds A:B] [--cpp]  # random loops that the compiler writes twice, against CPython
 python tests/stored_methods_random_test.py [--seeds A:B] [--cpp]  # random classes whose methods the program stores over, against CPython
 python tests/whose_random_test.py [--seeds A:B] [--cpp]  # random classes whose attributes are used through values of no known class, against CPython
+python tests/class_proof_random_test.py [--seeds A:B] [--cpp]  # random programs that try to make a proof of an object's class wrong, against CPython
 python tests/relations_test.py [--update] [--fuzz N] [--seed S]  # tests/relations: the proofs about indexes (--checks, --relations); then
                                                     # every answer (indexes, divisors, counts, pop(), ranges) tested as CPython
                                                     # runs random programs with it, half as many with 64-bit ints that wrap

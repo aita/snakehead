@@ -127,6 +127,7 @@ JOBS = [
         py("tests/typed_loops_random_test.py", "--seeds", "0:60"),
         py("tests/stored_methods_random_test.py", "--seeds", "0:100"),
         py("tests/whose_random_test.py", "--seeds", "0:100"),
+        py("tests/class_proof_random_test.py", "--seeds", "0:200"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs"),
         py("tests/cpython_lib_test.py"),

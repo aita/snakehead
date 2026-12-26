@@ -239,7 +239,8 @@ before it is assigned, is an `Any` from the start: only an `Any` can be held unb
 - **A call** (`o.step(p)`) where one method, with those that override it, has the name: its parameters take what the call gives, and
   the call gives its result.
 
-`tests/whose_random_test.py` compares random classes, holders and functions with CPython.
+`tests/whose_random_test.py` compares random classes, holders and functions with CPython, and `tests/class_proof_random_test.py` programs that
+give a name to an object of another class wherever a proof may be thought of it.
 
 ## 4. Containers
 

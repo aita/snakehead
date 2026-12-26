@@ -51,6 +51,9 @@ def tries(what):
 
 NAMES = ["m", "n", "p"]
 
+# A seed's program: its text, or that of each of its modules by the file's name
+Program = Callable[[int], "str | dict[str, str]"]
+
 # Stores through a `self` that is no object of the class Other: the lines of its method `put`, which stores v under the name N
 STORES = [
     ["@staticmethod", "def put(self, v):", "    self.N = v"],
@@ -187,11 +190,18 @@ def program(seed: int) -> str:
 
 
 def check(
-    seed: int, where: Path, cpp: bool, program: Callable[[int], str]
+    seed: int, where: Path, cpp: bool, program: Program
 ) -> tuple[str, str]:
     """(same, skipped or FAIL, why)"""
+    text = program(seed)
     source = where / f"random{seed}.py"
-    source.write_text(program(seed), encoding="utf-8")
+    if isinstance(text, dict):  # (several modules: main.py is the program)
+        source = where / f"random{seed}" / "main.py"
+        source.parent.mkdir(exist_ok=True)
+        for name, module in text.items():
+            (source.parent / name).write_text(module, encoding="utf-8")
+    else:
+        source.write_text(text, encoding="utf-8")
     want = subprocess.run(
         [sys.executable, str(source)], check=False, capture_output=True, text=True
     )
@@ -220,7 +230,7 @@ def check(
     return "same", ""
 
 
-def main(program: Callable[[int], str], doc: str | None) -> int:
+def main(program: Program, doc: str | None) -> int:
     parser = argparse.ArgumentParser(
         description=doc, formatter_class=argparse.RawDescriptionHelpFormatter
     )
