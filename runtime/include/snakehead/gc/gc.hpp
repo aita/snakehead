@@ -1156,8 +1156,8 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
 /* -- the collector ----------------------------------------------------------- */
 
 /* A step of the collector's work, at an idle point (not_idle, and nothing
- * done, otherwise). It starts a mark once as much was allocated as is live (at
- * least 1 MiB), marks a part paced by what was allocated since the last step,
+ * done, otherwise). It starts a mark once twice as much was allocated as is live (at
+ * least 2 MiB) or the heap is over its limit, marks a part paced by what was allocated since the last step,
  * and when the mark is done (the roots and the rescanned objects traced again,
  * the finalizers of the unreached run) sweeps a few large objects or pages per
  * step until the heap is swept. Called between frames. */

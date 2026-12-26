@@ -970,6 +970,8 @@ namespace {
 Records &make_records(Heap &h) noexcept
 {
     h.records = new Records;
+    /* (above what is there when a mark starts, at any pace) */
+    h.records->settings.heap_limit = std::max(h.records->settings.heap_limit, pace() + 2.0);
     h.state.id = take_id();
     open_owner(h);
     return *h.records;
@@ -1377,6 +1379,12 @@ void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
     pg->swept = r.sweep_number;
 }
 
+/* What is live, as the limit takes it. */
+std::uint64_t live_floor(const Records &r) noexcept
+{
+    return r.totals.live_bytes > mark_floor ? r.totals.live_bytes : mark_floor;
+}
+
 /* What the room of a mark and of a sweep is a half of: what was live, less what was allocated during
  * the last mark and its sweep, which they could not free and counted as live. With it, each
  * cycle that ran late would give the next one more room than it had. */
@@ -1511,9 +1519,11 @@ void end_sweep(Heap &h, Records &r) noexcept
         r.made_during = detail::allocated(h.state) - r.mark_began;
         r.totals.pages = r.pages.size();
         /* After a mass death (a level unloaded) the spares are trimmed to what is
-         * live now (at least 1 MiB): the rest goes back to the system, a few per
-         * slice, the sweep going on until it has. */
-        const std::uint64_t cap = r.sweep_bytes > spare_floor ? r.sweep_bytes : spare_floor;
+         * live now (at least 1 MiB), and to what the limit leaves beside it: the rest goes back to the
+         * system, a few per slice, the sweep going on until it has. */
+        const std::uint64_t floor = r.sweep_bytes > spare_floor ? r.sweep_bytes : spare_floor;
+        const double left = r.settings.heap_limit * static_cast<double>(live_floor(r)) - static_cast<double>(r.sweep_bytes);
+        const std::uint64_t cap = left < static_cast<double>(floor) ? static_cast<std::uint64_t>(std::max(left, 0.0)) : floor;
         for (auto it = r.spares.end(); r.reusable_bytes > cap && it != r.spares.begin();) {
             --it;
             auto &[size, blocks] = *it;
@@ -1949,17 +1959,22 @@ Status finish_mark(Heap &h, Records &r, KeepBudget &b) noexcept
     return st;
 }
 
-/* What is live, as the limit takes it. */
-
-std::uint64_t live_floor(const Records &r) noexcept
+/* What this heap holds over its limit: above 1, over it. The spares too: memory the heap holds (a spare taken counts as
+ * allocated, no longer as a spare). */
+double own_pressure(const Heap &h, const Records &r) noexcept
 {
-    return r.totals.live_bytes > mark_floor ? r.totals.live_bytes : mark_floor;
+    const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
+                                            r.reusable_bytes + r.stale_bytes);
+    return heap / (r.settings.heap_limit * static_cast<double>(live_floor(r)));
 }
 
 /* A mark is due once mark_after() was allocated, or
- * while the shared cycle under way waits for one of this heap. */
+ * while the shared cycle under way waits for one of this heap, or where the heap is over its limit and has something
+ * new: a host may take steps until it is not (over_heap_limit()). */
 bool mark_due(const Heap &h, const Records &r) noexcept
 {
+    if (detail::allocated(h.state) != r.allocated_at_cycle && own_pressure(h, r) > 1.0)
+        return true;
     return r.test_mode || h.state.mark_asked || detail::allocated(h.state) - r.allocated_at_cycle >= mark_after(h, r) || owes_mark(h);
 }
 
@@ -2888,11 +2903,7 @@ bool over_heap_limit() noexcept
 {
     const Heap &h = *detail::current;
     const Records &r = records(*detail::current);
-    const double live = static_cast<double>(live_floor(r));
-    /* the spares too: memory the heap holds (a spare taken counts as allocated, no longer as a spare) */
-    const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
-                                            r.reusable_bytes + r.stale_bytes);
-    if (heap > r.settings.heap_limit * live)
+    if (own_pressure(h, r) > 1.0)
         return true;
     /* the shared heap over its limit L_s, while its cycle waits for this heap's mark (N5) */
     return owes_mark(h) && pressure_of_shared() > 1.0;
@@ -2902,10 +2913,7 @@ double heap_pressure() noexcept
 {
     const Heap &h = *detail::current;
     const Records &r = records(*detail::current);
-    const double live = static_cast<double>(live_floor(r));
-    const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
-                                            r.reusable_bytes + r.stale_bytes);
-    const double own = heap / (r.settings.heap_limit * live);
+    const double own = own_pressure(h, r);
     if (owes_mark(h)) {
         const double of_shared = pressure_of_shared();
         return own > of_shared ? own : of_shared;
