@@ -3158,6 +3158,7 @@ let judged_ignores (p : program) =
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
+  Hashtbl.reset Whose.no_proof;
   Anys.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
   Check.same_name := None;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
@@ -3178,6 +3179,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
       else if !Anys.trial then (Anys.trial := false; go false)
       else if !Anys.imports_asked then go false   (* (the program asks for an identity: Types.note_identity) *)
+      else if Whose.disproved () then go false
       else p
     | exception Class_consts.Load_again ->
       (* (with fewer copies other functions are called: what was reached is asked again) *)

@@ -8347,7 +8347,9 @@ and read_by_name fs loc (b : expr) attr =
   | None -> dyn name TAny loc [ b ]
   | Some (t, _) ->
     let x = Anys.unreached (fun () -> dyn name TAny loc [ b ]) in
-    if !Implicit.active then { x with ty = t } else dyn_to loc ~target:t x
+    if !Implicit.active then { x with ty = t } else checked_by_name loc ~target:t x
+
+and checked_by_name loc ~target x = Hashtbl.replace Whose.checked (!Syntax.Diag.file, loc) (); dyn_to loc ~target x
 
 (* [x] stored under such a name, by an Any: whether it is of the fields' type, which it settles where an inference run looks for it *)
 and store_by_name fs loc (b : expr) attr (value : A.expr) : expr option =
@@ -8390,7 +8392,7 @@ and method_of_name fs loc (f : A.expr) (b : expr) attr args kws =
            | Some r when (r.ty = TNone || kept_in_any r.ty)
                       && (!Implicit.active || List.for_all (fun (p : param) -> p.pty = TAny || kept_in_any p.pty) m.msig.params) ->
              let x = method_by_name ~noted:false fs loc b attr args kws in
-             if r.ty = TNone || r.ty = TAny then Some x else if !Implicit.active then Some { x with ty = r.ty } else Some (dyn_to loc ~target:r.ty x)
+             if r.ty = TNone || r.ty = TAny then Some x else if !Implicit.active then Some { x with ty = r.ty } else Some (checked_by_name loc ~target:r.ty x)
            | _ -> None)
        | _ -> None)
 
@@ -11565,7 +11567,71 @@ and check_stmt fs (st : A.stmt) : stmt list =
        check_stmt fs loop)
   | None -> Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
 
+(* The attributes of locals that evaluating [e] reads whatever its values are: (d, n) of d.n *)
+and surely_read (e : A.expr) : (string * string) list =
+  let all = List.concat_map surely_read in
+  match e.desc with
+  | A.Attribute ({ desc = A.Name d; _ }, n) -> [ (d, n) ]
+  | A.BoolOp (_, x :: _) | A.IfExp (x, _, _) -> surely_read x
+  | A.Compare (a, _, b :: _) -> all [ a; b ]
+  | A.BinOp (a, _, b) | A.Subscript (a, b) -> all [ a; b ]
+  | A.Attribute (a, _) | A.UnaryOp (_, a) -> surely_read a
+  | A.Call (f, args, kws) -> all ((f :: args) @ List.map (fun (k : A.keyword) -> k.value) kws)
+  | A.Tuple xs | A.List xs -> all xs
+  | _ -> []
+
+(* The class that an object has whose attribute [n] was read: the one that defines it, and those below it; where the program
+   gives the name to no object of another class (Whose.given). Of an object of a class above: an Any would be converted at each use *)
+and proof_of (b : expr) n : cls option =
+  if not (mixed_now ()) || Hashtbl.mem Whose.no_proof n || Dynamic.is_class_stored n then None
+  else
+    let cs = whose b n in
+    match List.find_opt (fun c -> List.for_all (fun d -> derives d c) cs) cs with
+    | Some c when kept_in_any (TClass c) && (find_method c n = None || not (Dynamic.is_stored n))
+                  && (match b.ty with TClass k -> k != c && derives c (generic_of k) | _ -> false) -> Some c
+    | _ -> None
+
+(* The locals that hold objects of a known class from here on, as [reads] were done (not in [e], where they may be read before) *)
+and prove fs reads (e : A.expr) =
+  if reads <> [] && mixed_now () && W.walrus_in e = [] then
+    List.iter (fun (d, n) -> match lookup_local fs d with
+        | Some v when not (v.boxed || is_rebound v || !top_rebound v) && v.vglobal = None -> (
+          let ty = Option.value (List.assoc_opt v.vid fs.narrowed) ~default:v.vty in
+          match proof_of (mk (Local v) ty e.loc) n with
+          | Some c ->
+            if not !Implicit.active then Hashtbl.replace Whose.proofs n ();
+            fs.narrowed <- (v.vid, TClass c) :: List.remove_assoc v.vid fs.narrowed
+          | None -> ())
+        | _ -> ()) reads
+
+(* A statement, with what its reads prove: of what comes after it, and of the attribute that it stores itself, whose
+   value is held first *)
 and check_unit fs (st : A.stmt) : stmt list =
+  let known fs d n = match lookup_local fs d with
+    | Some v -> proof_of (mk (Local v) (Option.value (List.assoc_opt v.vid fs.narrowed) ~default:v.vty) st.sloc) n <> None
+    | None -> false in
+  match st.s with
+  | _ when not (mixed_now ()) || fs.comp_state <> None -> check_unit_ fs st
+  | A.Assign ([ ({ desc = A.Attribute ({ desc = A.Name d; _ }, _); _ } as target) ], ({ desc = A.BinOp _ | A.UnaryOp _ | A.IfExp _ | A.Compare _ | A.Subscript _ | A.Attribute _ | A.Call _; _ } as value))
+    when List.exists (fun (d', n) -> d' = d && known fs d n) (surely_read value) && W.walrus_in value = [] ->
+    let held = Hidden.prop_value value.loc in
+    let first = check_unit fs { st with s = A.Assign ([ a_name held value.loc ], value) } in
+    first @ check_unit_ fs { st with s = A.Assign ([ target ], a_name held value.loc) }
+  | A.AugAssign (({ desc = A.Attribute ({ desc = A.Name d; _ }, n); _ } as target), _, value) when known fs d n && W.walrus_in value = [] ->
+    let first = check_unit_ fs { st with s = A.Expr target } in
+    prove fs [ (d, n) ] target;
+    first @ check_unit_ fs st
+  | _ ->
+    let ss = check_unit_ fs st in
+    (match st.s with
+     | A.Expr e -> prove fs (surely_read e) e
+     | A.Assign (ts, e) when not (List.exists (fun t -> W.walrus_in t <> []) ts) ->
+       let bound = List.concat_map W.target_names ts in
+       prove fs (List.filter (fun (d, _) -> not (List.mem d bound)) (surely_read e)) e
+     | _ -> ());
+    ss
+
+and check_unit_ fs (st : A.stmt) : stmt list =
   (* a unit for Literal fields' narrowings (Narrow.code_ran): a simple statement, or a compound
      one's head (its blocks are units of their own, counted as they are checked) *)
   let head = match st.s with
@@ -12663,6 +12729,7 @@ and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) 
   | None ->
   let one s = [ mk_stmt s loc ] in
   let c = check_cond fs test in
+  prove fs (surely_read test) test;
   let then_n, else_n = narrowings fs c in
   let then_n = match List.find_opt (fun (e, _) -> e == test) !match_narrowing with Some (_, n) -> with_subjects fs n @ then_n | None -> then_n in
   let saved = fs.narrowed in

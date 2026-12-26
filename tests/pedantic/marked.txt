@@ -167,11 +167,11 @@ def f(s: str) -> None:
 f("1")
 === callback
 class Btn:
-    def __init__(self, cb) -> None:  #! untyped
+    def __init__(self, cb) -> None:
         self.cb = cb
     def click(self) -> None:
         self.cb(1)
-def on(n):  #! untyped does not see what calls on
+def on(n):
     return n
 Btn(on).click()
 === getattr

@@ -473,7 +473,7 @@ let add_warnings ~reported (p : program) =
                | _ -> ())
            | Call (Builtin { bk = DynTo (t, _); _ }, [ y ], _) -> (
              match y.e with
-             | Call (Builtin { bk = Dyn op; _ }, _, _) when known_result op -> ()
+             | Call (Builtin { bk = Dyn op; _ }, _, _) when known_result op || Hashtbl.mem Whose.checked (!Syntax.Diag.file, x.loc) -> ()
              (* (its result is its argument's type) *)
              | Call (Func { name = "copy" | "deepcopy"; fmod = "copy"; _ }, _, _) -> ()
              | _ ->

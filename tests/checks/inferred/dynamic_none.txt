@@ -1,6 +1,6 @@
 dynamic_none.py:6: def noisy(v: int) -> int
 dynamic_none.py:11: def said(text: str) -> str
-dynamic_none.py:17: def Vec.__init__(self, x: Any) -> None
+dynamic_none.py:17: def Vec.__init__(self, x: int) -> None
 dynamic_none.py:20: def Vec.__add__(self, other: Any) -> Vec
 dynamic_none.py:23: def Vec.__radd__(self, other: Any) -> Vec
 dynamic_none.py:34: def Item.__init__(self, w: int) -> None
@@ -107,4 +107,4 @@ dynamic_none.py:348: def Box.loop(self) -> None
 dynamic_none.py:354: def Box.show(self) -> None
 dynamic_none.py:368: def tried(name: str, f: Callable[[], Any]) -> None
 dynamic_none.py:376: def run(box: Box) -> None
-dynamic_none.py: 213 names without hints: 94 are Any (parameters 6 of 13, results 87 of 182, locals 0 of 3, fields 1 of 14, module variables 0 of 1), 2 hold Any items
+dynamic_none.py: 213 names without hints: 92 are Any (parameters 5 of 13, results 87 of 182, locals 0 of 3, fields 0 of 14, module variables 0 of 1), 2 hold Any items

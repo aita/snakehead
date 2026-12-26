@@ -2472,7 +2472,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     let inner, o, order, name = Option.get (attribute_read t args) in
     let pre, _, kargs = lcall_args fx sx inner [ o ] order in
     let c, k = List.hd kargs in
-    let known = o in
+    let known = match o.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> y | _ -> o in
     let o = if o.ty = TAny then c else box_value o (c, k) in
     let general = match dyn_site fx name, t with
       | Some at, TClass k -> C.Call (C.Id (Printf.sprintf "snakehead::dyn::object_attr<%s>" (cls_cpp k)), [ C.Id at; o; C.Id "false" ])
