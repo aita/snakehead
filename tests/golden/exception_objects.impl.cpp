@@ -164,8 +164,7 @@ void main()
     SNK_ROOTS((Two*) two_1, (Wide*) wide_1, (Any) snk_u, (ValueError*) e, (Any) item_1, (Any) first,
             (Int) tmp_1, (py::shadow::ErasedWide) held, (Any) a, (Two*) two_2, (str) print_arg0,
             (str) value_1, (str) tmp_3, (str) print_arg2, (str) value_2, (str) tmp_4,
-            (str) print_arg1, (str) print_text0, (str) print_arg1_2, (str) print_text0_2,
-            (str) print_arg1_3, (str) print_text0_3);
+            (str) print_arg1, (str) print_arg1_2, (str) print_arg1_3);
 
     exception_objects::show(py::exception_with<ValueError>(py::box(str("bad")), py::box(Int(3))));
             SNK_CHECK_GC(55);
@@ -274,9 +273,8 @@ void main()
         // L93: print(k, repr(k), len(k.args))
         str print_arg1 = py::exception_own_repr(k);  SNK_KEEP(print_arg1); SNK_CHECK_GC(93);
         std::int64_t print_arg2_2 = py::len(py::exception_args(k)).value();  SNK_GC();
-        str print_text0 = py::exception_own_str(k);  SNK_KEEP(print_text0); SNK_CHECK_GC(93);
-        py::print(print_text0, print_arg1, print_arg2_2);
-                SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(93);
+        py::print(py::own_text_of_exception(k), print_arg1, print_arg2_2);
+                SNK_DROP(print_arg1); SNK_CHECK_GC(93);
     } SNK_END_TRY
     SNK_TRY {
         // L95: [1][5]
@@ -285,9 +283,8 @@ void main()
     } SNK_EXCEPT(IndexError, i) {
         // L97: print(i, repr(i))
         str print_arg1_2 = py::exception_own_repr(i);  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(97);
-        str print_text0_2 = py::exception_own_str(i);  SNK_KEEP(print_text0_2); SNK_CHECK_GC(97);
-        py::print(print_text0_2, print_arg1_2);
-                SNK_DROP(print_arg1_2, print_text0_2); SNK_CHECK_GC(97);
+        py::print(py::own_text_of_exception(i), print_arg1_2);
+                SNK_DROP(print_arg1_2); SNK_CHECK_GC(97);
     } SNK_END_TRY
     std::int64_t zero = py::len(py::exception_args(e)).value() - 2;  SNK_GC();
     SNK_TRY {
@@ -298,9 +295,8 @@ void main()
     } SNK_EXCEPT(ZeroDivisionError, z) {
         // L102: print(z, repr(z))
         str print_arg1_3 = py::exception_own_repr(z);  SNK_KEEP(print_arg1_3); SNK_CHECK_GC(102);
-        str print_text0_3 = py::exception_own_str(z);  SNK_KEEP(print_text0_3); SNK_CHECK_GC(102);
-        py::print(print_text0_3, print_arg1_3);
-                SNK_DROP(print_arg1_3, print_text0_3); SNK_CHECK_GC(102);
+        py::print(py::own_text_of_exception(z), print_arg1_3);
+                SNK_DROP(print_arg1_3); SNK_CHECK_GC(102);
     } SNK_END_TRY
 }
 

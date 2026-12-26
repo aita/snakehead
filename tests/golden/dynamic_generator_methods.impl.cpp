@@ -71,11 +71,9 @@ bool loop::snk_h_step(Int& out)
                 e = py::take_raised<ValueError>();
                 py::generator_handle(this, e, hprev_1);
                 // L10: print("in", e.args)
-                // L10: print("in", e.args)
                 tmp_1 = py::dyn::getattr(site_args_1, py::box(e));  SNK_LEAVE_CHECK(10);
                 snk_h_held10_24_7 = tmp_1;
-                py::print_with(" ", " ", "in");
-                py::print_with(" ", "\n", snk_h_held10_24_7);  SNK_LEAVE_CHECK(10);
+                py::print_in_turn("in", snk_h_held10_24_7);  SNK_LEAVE_CHECK(10);
                 // L11: yield 2
                 out = 2;  SNK_KEEP(out);
                 state = 2;
@@ -804,41 +802,32 @@ void main()
                     (Any) snk_u_5, (Any) held56_5, (Any) snk_u_6, (Any) snk_u_7, (str) print_arg0,
                     (BaseException*) print_arg1, (list<Int>) comp, (Int) elt,
                     (Iterator<Int>*) generator_1, (list<Int>) print_arg2, (str) print_text1,
-                    (Any) tmp_1, (BaseException*) print_arg1_2, (str) print_text0,
-                    (str) print_text1_2, (Iterator<Int>*) a, (str) tmp_2, (Any) tmp_3,
-                    (Any) print_arg1_3, (str) print_text0_2, (Iterator<Int>*) h, (Any) snk_u_8,
-                    (Any) snk_u_9, (str) tmp_4, (str) tmp_5, (py::shadow::ErasedWide) held,
-                    (Any) bad, (Iterator<Int>*) l, (fn<Iterator<Any>*(Any)>) _genexpr_106_11,
-                    (Any) tmp_7, (Iterator<Any>*) result_1, (Any) genexpr_106_11, (Any) expr,
-                    (Any) tmp_8, (Any) tmp_9);
+                    (Any) tmp_1, (BaseException*) print_arg1_2, (str) print_text1_2,
+                    (Iterator<Int>*) a, (str) tmp_2, (Any) tmp_3, (Any) print_arg1_3,
+                    (Iterator<Int>*) h, (Any) snk_u_8, (Any) snk_u_9, (str) tmp_4, (str) tmp_5,
+                    (py::shadow::ErasedWide) held, (Any) bad, (Iterator<Int>*) l,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_106_11, (Any) tmp_7,
+                    (Iterator<Any>*) result_1, (Any) genexpr_106_11, (Any) expr, (Any) tmp_8,
+                    (Any) tmp_9);
     // L56: print(next(g), g.throw(ValueError("a", 1)), next(g), g.throw(KeyError("k")),
     //         g.throw(TypeError))
     Int held56 = py::next_or_stop(g);  SNK_KEEP(held56); SNK_CHECK_GC(56);
-    // L56: print(next(g), g.throw(ValueError("a", 1)), next(g), g.throw(KeyError("k")),
-    //         g.throw(TypeError))
     Any snk_u = py::dyn::from_iterator(g);  SNK_KEEP(snk_u); SNK_GC();
     Any snk_u_1 = py::box(py::exception_with<ValueError>(py::box(str("a")), py::box(Int(1))));
             SNK_KEEP(snk_u_1); SNK_GC();
     Any held56_2 = py::dyn::callmethod(site_throw_1, snk_u, {snk_u_1});
             SNK_KEEP(held56_2); SNK_CHECK(56);
     Int held56_3 = py::next_or_stop(g);  SNK_KEEP(held56_3); SNK_CHECK_GC(56);
-    // L56: print(next(g), g.throw(ValueError("a", 1)), next(g), g.throw(KeyError("k")),
-    //         g.throw(TypeError))
     Any snk_u_2 = py::dyn::from_iterator(g);  SNK_KEEP(snk_u_2); SNK_GC();
     Any snk_u_3 = py::box(py::exception_with<KeyError>(py::box(str("k"))));
             SNK_KEEP(snk_u_3); SNK_GC();
     Any held56_4 = py::dyn::callmethod(site_throw_2, snk_u_2, {snk_u_3});
             SNK_KEEP(held56_4); SNK_CHECK(56);
-    // L56: print(next(g), g.throw(ValueError("a", 1)), next(g), g.throw(KeyError("k")),
-    //         g.throw(TypeError))
     Any snk_u_4 = py::dyn::from_iterator(g);  SNK_KEEP(snk_u_4); SNK_GC();
     Any snk_u_5 = py::box(py::exception_with<TypeError>());  SNK_KEEP(snk_u_5); SNK_GC();
     Any held56_5 = py::dyn::callmethod(site_throw_3, snk_u_4, {snk_u_5});
             SNK_KEEP(held56_5); SNK_CHECK(56);
-    py::print_with(" ", " ", held56);  SNK_CHECK_GC(56);
-    py::print_with(" ", " ", held56_2, held56_3);  SNK_CHECK_GC(56);
-    py::print_with(" ", " ", held56_4);  SNK_CHECK_GC(56);
-    py::print_with(" ", "\n", held56_5);  SNK_CHECK_GC(56);
+    py::print_in_turn(held56, held56_2, held56_3, held56_4, held56_5);  SNK_CHECK_GC(56);
     SNK_TRY {
         // L58: g.throw(OSError("x"))
         Any snk_u_6 = py::dyn::from_iterator(g);  SNK_KEEP(snk_u_6); SNK_GC();
@@ -889,8 +878,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L75: print(e, e.__context__)
         BaseException* print_arg1_2 = py::exception_context(e);  SNK_KEEP(print_arg1_2); SNK_GC();
-        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(75);
-        py::print_with(" ", " ", print_text0);  SNK_DROP(print_text0); SNK_CHECK_GC(75);
+        py::print_with(" ", " ", py::text_of_exception(e));  SNK_CHECK_GC(75);
         str print_text1_2 = py::exception_str_or_none(print_arg1_2);
                 SNK_KEEP(print_text1_2); SNK_DROP(print_arg1_2); SNK_CHECK_GC(75);
         py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(75);
@@ -927,9 +915,8 @@ void main()
         // L93: print(e, list(n))
         Any print_arg1_3 = py::dyn::run(py::dyn::Op(49), "list", {n});
                 SNK_KEEP(print_arg1_3); SNK_CHECK_GC(93);
-        str print_text0_2 = py::exception_str(e);  SNK_KEEP(print_text0_2); SNK_CHECK_GC(93);
-        py::print_with(" ", " ", print_text0_2);  SNK_DROP(print_text0_2); SNK_CHECK_GC(93);
-        py::print(print_arg1_3);  SNK_DROP(print_arg1_3); SNK_CHECK_GC(93);
+        py::print_in_turn(py::text_of_exception(e), print_arg1_3);
+                SNK_DROP(print_arg1_3); SNK_CHECK_GC(93);
     } SNK_END_TRY
     Iterator<Int>* h = py::make<dynamic_generator_methods::chained>();  SNK_KEEP(h);
     py::next_or_stop(h);  SNK_CHECK_GC(95);

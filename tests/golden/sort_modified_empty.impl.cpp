@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::sort_modified_empty {
 
 namespace py = snakehead;
-using py::Int, py::ValueError, py::fn, py::list, py::str;
+using py::Int, py::ValueError, py::fn, py::list;
 
 constexpr const char* snk_file_ = "sort_modified_empty.py";
 
@@ -96,10 +96,8 @@ void main()
                 sort_modified_empty::xs.sort_by(key, false);  SNK_CHECK(46);
                 py::print("sorted", sort_modified_empty::xs);  SNK_CHECK(47);
             } SNK_EXCEPT(ValueError, e) {
-                // L49: print("ValueError:", e, xs)
-                py::print_with(" ", " ", "ValueError:");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(49);
-                py::print(print_text1, sort_modified_empty::xs);  SNK_CHECK(49);
+                py::print("ValueError:", py::text_of_exception(e), sort_modified_empty::xs);
+                        SNK_CHECK(49);
             } SNK_END_TRY
         }
     }

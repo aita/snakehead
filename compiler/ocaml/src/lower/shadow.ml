@@ -394,6 +394,8 @@ let passed_only v (x : C.stmt) =
   sub_stmts x = []
   && (let rec ncalls (e : C.expr) = match e with
       | C.Call (C.Id f, xs) when is_root_fn f || is_access f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
+      (* (print() that makes its arguments' texts one after the other keeps none of them itself: str.hpp) *)
+      | C.Call (C.Id ("snakehead::print_in_turn" | "snakehead::print_in_turn_with" | "snakehead::print_stderr_in_turn_with"), _) -> 2
       | C.Call (g, xs) -> 1 + ncalls g + List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Id s -> if opaque s then 2 else 0
       | C.Line _ | C.Rows _ -> 0

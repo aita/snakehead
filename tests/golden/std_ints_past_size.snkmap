@@ -3756,18 +3756,18 @@ l 230 231
 254 45 print([1][b])
 257 46 elif k == 17:
 259 47 print(p.findall("aa", b), p.fullmatch("a", b))
-268 49 print(list(p.finditer("aa", b)))
-l 274 278
-l 279 280
-l 71 283
-285 51 print(type(e).__name__, e)
-l 284 287
-f 31 288 8 t
-291 3 import itertools
-295 4 import re
-297 54 for i in range(19):
-307 55 if i != 15:
-310 56 print(i, end=" ")
-313 57 t(i)
-f 292 318 1 <module>
-322 3 import itertools
+267 49 print(list(p.finditer("aa", b)))
+l 273 277
+l 278 279
+l 71 282
+284 51 print(type(e).__name__, e)
+l 283 286
+f 31 287 8 t
+290 3 import itertools
+294 4 import re
+296 54 for i in range(19):
+306 55 if i != 15:
+309 56 print(i, end=" ")
+312 57 t(i)
+f 291 317 1 <module>
+321 3 import itertools

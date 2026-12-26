@@ -2462,5 +2462,5 @@ l 87 110
 112 13 print(e)
 l 111 114
 117 14 print(subprocess.TimeoutExpired("a", 2.0), subprocess.TimeoutExpired("a", 2), subprocess.TimeoutExpired("a", 2.5))
-f 30 144 1 <module>
-148 1 """TimeoutExpired shows the seconds as they were given."""
+f 30 140 1 <module>
+144 1 """TimeoutExpired shows the seconds as they were given."""

@@ -35,7 +35,7 @@ void show(::snk::collections::Counter<str>* c)
     // L8: print(c, len(c), c.total(), list(c))
     Int print_arg1 = c->snk_u_ZuZulen_Zu();
             SNK_ROOTS(c, print_arg1, (Int) print_arg2, (list<str>) comp, (str) elt,
-                    (Iterator<str>*) generator_1);
+                    (Iterator<str>*) generator_1, (list<str>) print_arg3);
     Int print_arg2 = c->total();  SNK_KEEP(print_arg2); SNK_GC();
     // L8: print(c, len(c), c.total(), list(c))
     list<str> comp;  SNK_KEEP(comp);
@@ -49,9 +49,9 @@ void show(::snk::collections::Counter<str>* c)
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(8);
-    list<str> print_arg3 = comp;  SNK_DROP(comp);
-    str print_text0 = c->str_();  SNK_DROP(c); SNK_CHECK(8);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3);  SNK_CHECK_GC(8);
+    list<str> print_arg3 = comp;  SNK_KEEP(print_arg3); SNK_DROP(comp);
+    py::print(py::text_of(c), print_arg1, print_arg2, print_arg3);
+            SNK_DROP(c, print_arg3); SNK_CHECK_GC(8);
 }
 
 // L11: def main() -> None:
@@ -84,25 +84,23 @@ void main()
             (::snk::collections::Counter<str>*) print_arg1,
             (::snk::collections::Counter<str>*) print_arg2,
             (::snk::collections::Counter<str>*) print_arg3,
-            (::snk::collections::Counter<str>*) print_arg4, (str) print_text3,
+            (::snk::collections::Counter<str>*) print_arg4,
             (::snk::collections::Counter<str>*) part_ordered,
             (::snk::collections::Counter<str>*) part_ordered_2,
             (::snk::collections::Counter<str>*) counter_6,
             (::snk::collections::Counter<str>*) counter_7, (::snk::collections::Counter<str>*) z,
-            (str) print_text1_2, (dict<str, Int>) snk_u_8, (list<std::pair<str, Int>>) snk_u_9,
-            (list<str>) comp_3, (str) elt_3, (Iterator<str>*) generator_3, (Int) tmp_2, (str) k,
-            (Int) n, (py::shadow::ErasedWide) held, (std::pair<str, Int>) item45_8,
+            (dict<str, Int>) snk_u_8, (list<std::pair<str, Int>>) snk_u_9, (list<str>) comp_3,
+            (str) elt_3, (Iterator<str>*) generator_3, (Int) tmp_2, (str) k, (Int) n,
+            (py::shadow::ErasedWide) held, (std::pair<str, Int>) item45_8,
             (::snk::collections::Counter<str>*) counter_8,
             (list<std::pair<str, Int>>) most_common_5, (std::pair<str, Int>) item47_8,
             (::snk::collections::Counter<Int>*) ints, (Int) print_arg1_2, (Int) print_arg2_2,
-            (Int) print_arg3_2, (list<Int>) comp_4),
-            ((Int) elt_4, (Iterator<Int>*) generator_4,
-            (::snk::collections::Counter<std::pair<Int, str>>*) pairs,
+            (Int) print_arg3_2, (list<Int>) comp_4, (Int) elt_4, (Iterator<Int>*) generator_4),
+            ((list<Int>) print_arg4_2, (::snk::collections::Counter<std::pair<Int, str>>*) pairs,
             (::snk::collections::Counter<Int>*) e, (Int) aug_item55_8, (list<Int>) comp_5,
             (::snk::collections::Counter<Int>*) print_arg1_3, (list<Int>) comp_6,
-            (::snk::collections::Counter<Int>*) print_arg2_3, (str) print_text1_3,
-            (Int) print_arg1_4, (str) print_text0_5, (Int) k2, (Iterator<Int>*) generator_5,
-            (str) tmp_3));
+            (::snk::collections::Counter<Int>*) print_arg2_3, (Int) print_arg1_4, (Int) k2,
+            (Iterator<Int>*) generator_5, (str) tmp_3));
 
     py::stack<::snk::collections::Counter<str>> counter_obj;  SNK_KEEP(counter_obj);
     py::stack<::snk::collections::Counter<str>> counter_obj_1;  SNK_KEEP(counter_obj_1);
@@ -237,16 +235,9 @@ void main()
             SNK_KEEP(print_arg3); SNK_CHECK(33);
     ::snk::collections::Counter<str>* print_arg4 = y->operator-(x);
             SNK_KEEP(print_arg4); SNK_CHECK(33);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(33);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(33);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(33);
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(33);
-    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(33);
-    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(33);
-    str print_text3 = print_arg3->str_();
-            SNK_KEEP(print_text3); SNK_DROP(print_arg3); SNK_CHECK(33);
-    py::print(print_text3, py::text_of(print_arg4));
-            SNK_DROP(print_arg4, print_text3); SNK_CHECK_GC(33);
+    py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2),
+            py::text_of(print_arg3), py::text_of(print_arg4));
+            SNK_DROP(print_arg0, print_arg1, print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(33);
     // L34: print(x == y, x != y, x <= y, x >= y, x < x + y, x > x - y, Counter(a=1) == Counter(a=1,
     //         b=0))
     bool eq_1 = x->eq_(y);  SNK_KEEP(y); SNK_CHECK(34);
@@ -285,11 +276,7 @@ void main()
     str _str_3 = z->str_();  SNK_CHECK(41);
     py::print(_str_3);  SNK_CHECK_GC(41);
     z = z->snk_u_ZuZuiand_Zu(y);  SNK_KEEP(z); SNK_CHECK(42);
-    // L43: print(z, x, y)
-    str print_text0_2 = z->str_();  SNK_DROP(z); SNK_CHECK(43);
-    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(43);
-    str print_text1_2 = x->str_();  SNK_KEEP(print_text1_2); SNK_CHECK(43);
-    py::print(print_text1_2, py::text_of(y));  SNK_DROP(print_text1_2, y); SNK_CHECK_GC(43);
+    py::print(py::text_of(z), py::text_of(x), py::text_of(y));  SNK_DROP(y, z); SNK_CHECK_GC(43);
     // L44: print(x == {"a": 3, "b": 1}, {"a": 3} == x, dict(x), sorted(x.items()), sorted(x),
     //         max(x.values()))
     bool snk_u_6 = py::py_eq(x->_as_dict(), dict<str, Int>{{"a", 3}, {"b", 1}});  SNK_GC();
@@ -360,10 +347,9 @@ void main()
     } SNK_FINALLY {
         py::close_generator(generator_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_4); SNK_CHECK(50);
-    list<Int> print_arg4_2 = comp_4;  SNK_DROP(comp_4);
-    str print_text0_3 = ints->str_();  SNK_DROP(ints); SNK_CHECK(50);
-    py::print(print_text0_3, print_arg1_2, print_arg2_2, print_arg3_2, print_arg4_2);
-            SNK_CHECK_GC(50);
+    list<Int> print_arg4_2 = comp_4;  SNK_KEEP(print_arg4_2); SNK_DROP(comp_4);
+    py::print(py::text_of(ints), print_arg1_2, print_arg2_2, print_arg3_2, print_arg4_2);
+            SNK_DROP(ints, print_arg4_2); SNK_CHECK_GC(50);
     ::snk::collections::Counter<std::pair<Int, str>>* pairs =
             py::init_rooted(counter_obj_10.make(),
             py::iter_list(list<std::pair<Int, str>>{std::pair<Int, str>{1, "a"},
@@ -405,18 +391,12 @@ void main()
             py::init_rooted(counter_obj_13.make(), py::iter_list(comp_6),
             Optional<dict<Int, Int>>{py::nothing});
             SNK_KEEP(print_arg2_3); SNK_DROP(comp_6); SNK_CHECK_GC(56);
-    str print_text0_4 = e->str_();  SNK_CHECK(56);
-    py::print_with(" ", " ", print_text0_4);  SNK_CHECK_GC(56);
-    str print_text1_3 = print_arg1_3->str_();
-            SNK_KEEP(print_text1_3); SNK_DROP(print_arg1_3); SNK_CHECK(56);
-    py::print(print_text1_3, py::text_of(print_arg2_3));
-            SNK_DROP(print_arg2_3, print_text1_3); SNK_CHECK_GC(56);
+    py::print(py::text_of(e), py::text_of(print_arg1_3), py::text_of(print_arg2_3));
+            SNK_DROP(print_arg1_3, print_arg2_3); SNK_CHECK_GC(56);
     e->_dict().clear();  SNK_GC();
     // L58: print(e, e.setdefault(5, 6), e)
     Int print_arg1_4 = e->_dict().setdefault(5, 6);  SNK_KEEP(print_arg1_4); SNK_GC();
-    str print_text0_5 = e->str_();  SNK_KEEP(print_text0_5); SNK_CHECK(58);
-    py::print(print_text0_5, print_arg1_4, py::text_of(e));
-            SNK_DROP(print_text0_5); SNK_CHECK_GC(58);
+    py::print(py::text_of(e), print_arg1_4, py::text_of(e));  SNK_CHECK_GC(58);
     SNK_TRY {
         e->_dict().pop(1234);  SNK_CHECK_GC(60);
     } SNK_EXCEPT(KeyError, err) {

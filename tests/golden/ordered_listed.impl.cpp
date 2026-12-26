@@ -162,11 +162,8 @@ void snk_h_top()
     Int print_arg2 =
             of_list_1->n;  SNK_KEEP(print_arg2);
 
-    py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(47);
-
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(47);
-
-    py::print(print_text1, print_arg2);  SNK_CHECK_GC(47);
+    py::print(print_arg0, py::text_of(print_arg1), print_arg2);
+            SNK_DROP(print_arg1); SNK_CHECK_GC(47);
     // L52: print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
     W* of_bound_1 = ordered_listed::of_bound<W*>(
             list<W*>{py::init(py::make<W>(), 5), py::init(py::make<W>(), 1),

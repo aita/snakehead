@@ -144,7 +144,7 @@ void main()
             (str) first_2, (str) join_1, (ItemBox*) itembox_1, (str) info_1, (IntBox*) intbox_1,
             (str) info_2, (Box<str>*) box_2, (str) info_3, (Deep*) deep_2, (Int) snk_u_7,
             (Named*) named_1, (list<bool>) comp, (Box<Int>*) x_2, (IntBox*) intbox_2, (Int) get_6,
-            (Deep*) deep_3, (IntFault*) intfault_1, (Int) print_arg1, (str) print_text0);
+            (Deep*) deep_3, (IntFault*) intfault_1, (Int) print_arg1);
 
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
     py::stack<Stack<str>> stack_obj;  SNK_KEEP(stack_obj);
@@ -276,8 +276,7 @@ void main()
     } SNK_EXCEPT(IntFault, e) {
         // L178: print(e, e.value + 1)
         Int print_arg1 = e->value + 1;  SNK_KEEP(print_arg1);
-        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(178);
-        py::print(print_text0, print_arg1);  SNK_DROP(print_text0); SNK_CHECK_GC(178);
+        py::print(py::text_of_exception(e), print_arg1);  SNK_CHECK_GC(178);
     } SNK_END_TRY
 }
 

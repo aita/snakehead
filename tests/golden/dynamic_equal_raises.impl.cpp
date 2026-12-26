@@ -357,40 +357,34 @@ void main()
     //          tried(lambda: idx((E(1), 2), e)),
     //      )
     Any held46 = dynamic_equal_raises::tried(lambda_closure_0{a, e});
-            SNK_KEEP(held46); SNK_CHECK(45);
+            SNK_KEEP(held46); SNK_CHECK(46);
     Any held47 = dynamic_equal_raises::tried(lambda_closure_1{a, e});
-            SNK_KEEP(held47); SNK_CHECK(45);
+            SNK_KEEP(held47); SNK_CHECK(47);
     Any held48 = dynamic_equal_raises::tried(lambda_closure_2{a, e});
-            SNK_KEEP(held48); SNK_CHECK(45);
+            SNK_KEEP(held48); SNK_CHECK(48);
     Any held49 = dynamic_equal_raises::tried(lambda_closure_3{e, a});
-            SNK_KEEP(held49); SNK_CHECK(45);
-    Any held50 = dynamic_equal_raises::tried(lambda_closure_4{e});  SNK_KEEP(held50); SNK_CHECK(45);
-    py::print_with(" ", " ", held46);  SNK_DROP(held46); SNK_CHECK_GC(45);
-    py::print_with(" ", " ", held47);  SNK_DROP(held47); SNK_CHECK_GC(45);
-    py::print_with(" ", " ", held48);  SNK_DROP(held48); SNK_CHECK_GC(45);
-    py::print_with(" ", " ", held49);  SNK_DROP(held49); SNK_CHECK_GC(45);
-    py::print_with(" ", "\n", held50);  SNK_DROP(held50); SNK_CHECK_GC(45);
+            SNK_KEEP(held49); SNK_CHECK(49);
+    Any held50 = dynamic_equal_raises::tried(lambda_closure_4{e});  SNK_KEEP(held50); SNK_CHECK(50);
+    py::print_in_turn(held46, held47, held48, held49, held50);
+            SNK_DROP(held46, held47, held48, held49, held50); SNK_CHECK_GC(45);
     // L52: print(
     //          tried(lambda: [E(1)] < [e]),
     //          tried(lambda: {E(1), e}),
     //          tried(lambda: iter(a) and e in iter(a)),
     //          tried(lambda: {E(1): 1}[e]),
     //      )
-    Any held53 = dynamic_equal_raises::tried(lambda_closure_5{e});  SNK_KEEP(held53); SNK_CHECK(52);
-    Any held54 = dynamic_equal_raises::tried(lambda_closure_6{e});  SNK_KEEP(held54); SNK_CHECK(52);
+    Any held53 = dynamic_equal_raises::tried(lambda_closure_5{e});  SNK_KEEP(held53); SNK_CHECK(53);
+    Any held54 = dynamic_equal_raises::tried(lambda_closure_6{e});  SNK_KEEP(held54); SNK_CHECK(54);
     Any held55 = dynamic_equal_raises::tried(lambda_closure_7{a, e});
-            SNK_KEEP(held55); SNK_CHECK(52);
-    Any held56 = dynamic_equal_raises::tried(lambda_closure_8{e});  SNK_KEEP(held56); SNK_CHECK(52);
-    py::print_with(" ", " ", held53);  SNK_DROP(held53); SNK_CHECK_GC(52);
-    py::print_with(" ", " ", held54);  SNK_DROP(held54); SNK_CHECK_GC(52);
-    py::print_with(" ", " ", held55);  SNK_DROP(held55); SNK_CHECK_GC(52);
-    py::print_with(" ", "\n", held56);  SNK_DROP(held56); SNK_CHECK_GC(52);
+            SNK_KEEP(held55); SNK_CHECK(55);
+    Any held56 = dynamic_equal_raises::tried(lambda_closure_8{e});  SNK_KEEP(held56); SNK_CHECK(56);
+    py::print_in_turn(held53, held54, held55, held56);
+            SNK_DROP(held53, held54, held55, held56); SNK_CHECK_GC(52);
     // L58: print(len(a), tried(lambda: [E(1)] == [e]))
     std::int64_t held58 = py::len(a).value();  SNK_DROP(a);
     Any held58_2 = dynamic_equal_raises::tried(lambda_closure_9{e});
             SNK_KEEP(held58_2); SNK_DROP(e); SNK_CHECK(58);
-    py::print_with(" ", " ", held58);  SNK_GC();
-    py::print_with(" ", "\n", held58_2);  SNK_DROP(held58_2); SNK_CHECK_GC(58);
+    py::print_in_turn(held58, held58_2);  SNK_DROP(held58_2); SNK_CHECK_GC(58);
     // L59: print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
     Any tried_1 = dynamic_equal_raises::tried(lambda_closure_12{});  SNK_CHECK(59);
     py::print(tried_1);  SNK_CHECK_GC(59);

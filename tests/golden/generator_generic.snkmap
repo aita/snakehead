@@ -59,23 +59,23 @@ c 55 97 54 again
 147 64 print(s)
 151 65 for p in each([Point(1), Point(2)]):
 157 66 print(p, p.x)
-163 67 for v in again([4, 5]):
-166 68 print("again", v)
-170 69 for t in tagged([7, 8, 9]):
-174 70 print(t)
-175 71 if t == 8:
-176 72 break
-l 173 180
-l 181 182
-184 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
-190 74 print(k, v2)
-196 75 for w in Bag(["p", "q"]).twice(2):
-201 76 print("bag", w)
-l 200 204
-l 205 206
-207 77 bag = Bag([1, 2])
-208 78 it = bag.each()
-210 79 print("bag next", next(it), next(it), next(it, 0))
-214 80 g = each([10, 20])
-216 81 print(next(g), next(g), next(g, -1))
-f 125 220 60 main
+162 67 for v in again([4, 5]):
+165 68 print("again", v)
+169 69 for t in tagged([7, 8, 9]):
+173 70 print(t)
+174 71 if t == 8:
+175 72 break
+l 172 179
+l 180 181
+183 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
+189 74 print(k, v2)
+195 75 for w in Bag(["p", "q"]).twice(2):
+200 76 print("bag", w)
+l 199 203
+l 204 205
+206 77 bag = Bag([1, 2])
+207 78 it = bag.each()
+209 79 print("bag next", next(it), next(it), next(it, 0))
+213 80 g = each([10, 20])
+215 81 print(next(g), next(g), next(g, -1))
+f 125 219 60 main

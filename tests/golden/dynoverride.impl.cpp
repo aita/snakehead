@@ -117,12 +117,9 @@ SNK_SMALL void A::note(str text)
 // L19: def note(self, text):
 Any A::snk_h_own_4_note_A(Any text)
 {
-    SNK_DEF("note", 19, Any);
+    SNK_DEF("note", 19, Any);  SNK_ROOTS(text);
 
-    // L20: print("A", text)
-    Any held20 = text;  SNK_ROOTS(text, held20);
-    py::print_with(" ", " ", "A");  SNK_GC();
-    py::print_with(" ", "\n", held20);  SNK_DROP(held20); SNK_CHECK_GC(20);
+    py::print_in_turn("A", text);  SNK_CHECK_GC(20);
     return text;
 }
 
@@ -533,31 +530,25 @@ void snk_h_top()
     //          a.size,
     //      )
     Any held50 = py::dyn::callmethod(site_count_1, dynoverride::a, {py::box(Int(2))});
-            SNK_KEEP(held50); SNK_CHECK_GC(49);
+            SNK_KEEP(held50); SNK_CHECK_GC(50);
     Any held51 = py::dyn::callmethod(site_count_2, dynoverride::a,
             {py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
-            SNK_KEEP(held51); SNK_CHECK_GC(49);
+            SNK_KEEP(held51); SNK_CHECK_GC(51);
     Any held52 = py::dyn::run(py::dyn::Op(36), "count/more",
             {dynoverride::a, py::box(Int(2)), py::box(Int(9))});
-            SNK_KEEP(held52); SNK_CHECK_GC(49);
+            SNK_KEEP(held52); SNK_CHECK_GC(52);
     Any held53 = py::dyn::callmethod(site_ident_1, dynoverride::a,
             {py::box(py::init(py::make<::snk::bases::Item>(), 3))});
-            SNK_KEEP(held53); SNK_CHECK_GC(49);
+            SNK_KEEP(held53); SNK_CHECK_GC(53);
     Any held54 = py::dyn::callmethod(site_name_1, dynoverride::a, {py::box(Int(1))});
-            SNK_KEEP(held54); SNK_CHECK_GC(49);
+            SNK_KEEP(held54); SNK_CHECK_GC(54);
     Any held55 = py::dyn::callmethod(site_note_1, dynoverride::a, {py::box(str("x"))});
-            SNK_KEEP(held55); SNK_CHECK_GC(49);
+            SNK_KEEP(held55); SNK_CHECK_GC(55);
     Any held56 = py::dyn::callmethod(site_maybe_1, dynoverride::a, {py::box(0.5)});
-            SNK_KEEP(held56); SNK_CHECK_GC(49);
-    Any held57 = py::dyn::getattr(site_size_1, dynoverride::a);  SNK_KEEP(held57); SNK_CHECK(49);
-    py::print_with(" ", " ", held50);  SNK_CHECK_GC(49);
-    py::print_with(" ", " ", held51);  SNK_CHECK_GC(49);
-    py::print_with(" ", " ", held52);  SNK_CHECK_GC(49);
-    py::print_with(" ", " ", held53);  SNK_CHECK_GC(49);
-    py::print_with(" ", " ", held54);  SNK_CHECK_GC(49);
-    py::print_with(" ", " ", held55);  SNK_CHECK_GC(49);
-    py::print_with(" ", " ", held56);  SNK_CHECK_GC(49);
-    py::print_with(" ", "\n", held57);  SNK_CHECK_GC(49);
+            SNK_KEEP(held56); SNK_CHECK_GC(56);
+    Any held57 = py::dyn::getattr(site_size_1, dynoverride::a);  SNK_KEEP(held57); SNK_CHECK(57);
+    py::print_in_turn(held50, held51, held52, held53, held54, held55, held56, held57);
+            SNK_CHECK_GC(49);
     dynoverride::b = py::stored_global<Any>(py::box(py::make<B>()));  SNK_GC();
     // L60: print(b.count(1), b.count(1, 1, more=1), bases.named(b), bases.named(a))
     Any held60 = py::dyn::callmethod(site_count_3, dynoverride::b, {py::box(Int(1))});
@@ -565,16 +556,13 @@ void snk_h_top()
     Any held60_2 = py::dyn::run(py::dyn::Op(36), "count/more",
             {dynoverride::b, py::box(Int(1)), py::box(Int(1)), py::box(Int(1))});
             SNK_KEEP(held60_2); SNK_CHECK_GC(60);
-    // L60: print(b.count(1), b.count(1, 1, more=1), bases.named(b), bases.named(a))
     ::snk::bases::Base* tmp_1 = py::dyn::to_object<::snk::bases::Base>(dynoverride::b, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     str held60_3 = ::snk::bases::named(tmp_1);  SNK_KEEP(held60_3); SNK_CHECK(60);
-    // L60: print(b.count(1), b.count(1, 1, more=1), bases.named(b), bases.named(a))
     ::snk::bases::Base* tmp_2 = py::dyn::to_object<::snk::bases::Base>(dynoverride::a, false);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
     str held60_4 = ::snk::bases::named(tmp_2);  SNK_KEEP(held60_4); SNK_CHECK(60);
-    py::print_with(" ", " ", held60);  SNK_CHECK_GC(60);
-    py::print_with(" ", "\n", held60_2, held60_3, held60_4);  SNK_CHECK_GC(60);
+    py::print_in_turn(held60, held60_2, held60_3, held60_4);  SNK_CHECK_GC(60);
     {
         auto&& held = list<Any>{dynoverride::a, dynoverride::b};  SNK_KEEP(held);
         for (Any _dyn_o_61_0_item_1 : held) {  SNK_KEEP(_dyn_o_61_0_item_1); SNK_GC();
@@ -589,11 +577,9 @@ void snk_h_top()
             Any held62_2 = py::dyn::run(py::dyn::Op(36), "count/more",
                     {dynoverride::o, py::box(Int(3)), py::box(Int(1))});
                     SNK_KEEP(held62_2); SNK_DROP(_dyn_o_61_0_1); SNK_CHECK(62);
-            py::print_with(" ", " ", held62);  SNK_DROP(held62); SNK_CHECK(62);
-            py::print_with(" ", "\n", held62_2);  SNK_DROP(held62_2); SNK_CHECK(62);
+            py::print_in_turn(held62, held62_2);  SNK_DROP(held62, held62_2); SNK_CHECK(62);
         }
     }
-    // L63: print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
     // L63: print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr", {dynoverride::a, py::box(str("count"))});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(63);
@@ -601,8 +587,7 @@ void snk_h_top()
             SNK_KEEP(held63); SNK_CHECK_GC(63);
     Any held63_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
             {dynoverride::a, py::box(str("count"))});  SNK_KEEP(held63_2); SNK_CHECK_GC(63);
-    py::print_with(" ", " ", held63);  SNK_CHECK_GC(63);
-    py::print_with(" ", "\n", held63_2);  SNK_CHECK_GC(63);
+    py::print_in_turn(held63, held63_2);  SNK_CHECK_GC(63);
     // L64: f = b.count
     Any tmp_4 = py::dyn::getattr(site_count_5, dynoverride::b);  SNK_KEEP(tmp_4); SNK_CHECK(64);
     dynoverride::f = py::stored_global<Any>(tmp_4);  SNK_CHECK(64);
@@ -614,14 +599,12 @@ void snk_h_top()
     Int count_1 = base_obj.make()->count(2, 1);  SNK_KEEP(count_1); SNK_CHECK_GC(66);
     py::print(count_1);  SNK_CHECK_GC(66);
     // L67: print(C().ident(bases.Item(1)) is None, C().name(3))
-    // L67: print(C().ident(bases.Item(1)) is None, C().name(3))
     Any own_5_ident_C_1 = py::make<C>()->snk_h_own_5_ident_C(py::box(py::init(item_obj.make(), 1)));
             SNK_KEEP(own_5_ident_C_1); SNK_CHECK_GC(67);
     bool held67 = own_5_ident_C_1.is_none();  SNK_GC();
     Any held67_2 = c_obj.make()->snk_h_own_4_name_C(py::box(Int(3)));
             SNK_KEEP(held67_2); SNK_CHECK_GC(67);
-    py::print_with(" ", " ", held67);  SNK_GC();
-    py::print_with(" ", "\n", held67_2);  SNK_CHECK_GC(67);
+    py::print_in_turn(held67, held67_2);  SNK_CHECK_GC(67);
 
     // L106: u = bases.U()
     Any tmp_6 = py::box(py::make<::snk::bases::U>());  SNK_KEEP(tmp_6); SNK_CHECK_GC(106);
@@ -636,9 +619,8 @@ void snk_h_top()
             SNK_DROP(held50, held51, held52, held53, held54, held55, held56, held57);
             SNK_DROP(held60_2, held60_3, held60_4, held60, held63_2, held63, held67_2);
             SNK_DROP(own_5_ident_C_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(107);
-    py::print_with(" ", " ", held107);  SNK_DROP(held107); SNK_CHECK_GC(107);
-    py::print_with(" ", " ", held107_2);  SNK_DROP(held107_2); SNK_CHECK_GC(107);
-    py::print_with(" ", "\n", held107_3);  SNK_DROP(held107_3); SNK_CHECK_GC(107);
+    py::print_in_turn(held107, held107_2, held107_3);
+            SNK_DROP(held107_2, held107_3, held107); SNK_CHECK_GC(107);
     // L108: bases.show(u)
     ::snk::bases::T* tmp_7 = py::dyn::to_object<::snk::bases::T>(dynoverride::u, false);
             SNK_KEEP(tmp_7); SNK_CHECK_GC(108);
@@ -654,13 +636,9 @@ void snk_h_top()
     ::snk::bases::same(tmp_8, py::make<::snk::bases::U>());  SNK_DROP(tmp_8); SNK_CHECK(112);
     // L113: print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) <
     //         V(2))
-    // L113: print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) <
-    //         V(2))
     bool eq_1 = py::init(py::make<V>(),
             py::box(Int(1)))->eq_(py::init(py::make<V>(), py::box(Int(1))));  SNK_CHECK_GC(113);
     bool held113 = eq_1;
-    // L113: print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) <
-    //         V(2))
     Any tmp_9 = py::box(py::init(py::make<V>(), py::box(Int(1))));
             SNK_KEEP(tmp_9); SNK_CHECK_GC(113);
     bool held113_2 = py::dyn::eq(tmp_9, py::box(Int(3)));  SNK_DROP(tmp_9); SNK_CHECK_GC(113);
@@ -668,23 +646,17 @@ void snk_h_top()
             py::box(Int(2)));  SNK_KEEP(held113_3); SNK_GC();
     Any held113_4 = py::init(v_obj_2.make(), py::box(Int(5)))->snk_h_own_3_off_V(py::box(Int(3)),
             py::box(Int(1)));  SNK_KEEP(held113_4); SNK_GC();
-    // L113: print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) <
-    //         V(2))
     Any tmp_10 = py::box(py::init(py::make<V>(), py::box(Int(1))));
             SNK_KEEP(tmp_10); SNK_CHECK_GC(113);
     Any held113_5 = py::dyn::add(tmp_10, py::box(Int(5)));
             SNK_KEEP(held113_5); SNK_DROP(tmp_10); SNK_CHECK_GC(113);
-    // L113: print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) <
-    //         V(2))
     V* self_1 = py::init(v_obj_3.make(), py::box(Int(1)));  SNK_KEEP(self_1); SNK_GC();
     Any tmp_11 = py::box(py::init(py::make<V>(), py::box(Int(2))));
             SNK_KEEP(tmp_11); SNK_CHECK_GC(113);
     bool held113_6 = self_1->snk_h_own_6_ZuZult_ZuZuV(tmp_11);
             SNK_DROP(self_1, tmp_11); SNK_CHECK(113);
-    py::print_with(" ", " ", held113, held113_2);  SNK_GC();
-    py::print_with(" ", " ", held113_3);  SNK_DROP(held113_3); SNK_CHECK_GC(113);
-    py::print_with(" ", " ", held113_4);  SNK_DROP(held113_4); SNK_CHECK_GC(113);
-    py::print_with(" ", "\n", held113_5, held113_6);  SNK_DROP(held113_5); SNK_CHECK_GC(113);
+    py::print_in_turn(held113, held113_2, held113_3, held113_4, held113_5, held113_6);
+            SNK_DROP(held113_3, held113_4, held113_5); SNK_CHECK_GC(113);
     SNK_TRY {
         py::dyn::callmethod(site_off_3, list<Any>{dynoverride::u}.unchecked(0),
                 {py::box(Int(1)), py::box(Int(2))});  SNK_CHECK_GC(115);
@@ -713,9 +685,8 @@ void snk_h_top()
             SNK_KEEP(held123_2); SNK_CHECK(123);
     Any held123_3 = py::dyn::callmethod(site_off_5, dynoverride::x, {});
             SNK_KEEP(held123_3); SNK_CHECK(123);
-    py::print_with(" ", " ", held123);  SNK_DROP(held123); SNK_CHECK_GC(123);
-    py::print_with(" ", " ", held123_2);  SNK_DROP(held123_2); SNK_CHECK_GC(123);
-    py::print_with(" ", "\n", held123_3);  SNK_DROP(held123_3); SNK_CHECK_GC(123);
+    py::print_in_turn(held123, held123_2, held123_3);
+            SNK_DROP(held123_2, held123_3, held123); SNK_CHECK_GC(123);
     // L124: bases.show(x)
     ::snk::bases::T* tmp_15 = py::dyn::to_object<::snk::bases::T>(dynoverride::x, false);
             SNK_KEEP(tmp_15); SNK_CHECK_GC(124);

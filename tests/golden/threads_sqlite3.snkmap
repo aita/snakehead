@@ -996,13 +996,13 @@ f 295 307 82 stop
 470 95 print("it ended")
 l 466 471
 473 97 print(e, e.sqlite_errorname)
-l 472 476
-477 98 stopped.set()
-478 99 for t in threads:
-487 100 t.join()
-491 101 print(sorted(sums), said)
-498 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
-514 103 if isinstance(row, tuple):
-517 104 print([v for v in row if isinstance(v, int)])
-f 311 532 1 <module>
-536 4 import sqlite3
+l 472 475
+476 98 stopped.set()
+477 99 for t in threads:
+486 100 t.join()
+490 101 print(sorted(sums), said)
+497 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
+513 103 if isinstance(row, tuple):
+516 104 print([v for v in row if isinstance(v, int)])
+f 311 531 1 <module>
+535 4 import sqlite3

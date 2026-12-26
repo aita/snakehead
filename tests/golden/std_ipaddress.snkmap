@@ -381,36 +381,36 @@ f 30 88 11 flags
 193 15 for text in FOURS:
 202 16 four = IPv4Address(text)
 214 17 print(four, repr(four), four.version, four.max_prefixlen, four.packed, four.reverse_pointer, four.ipv6_mapped)
-251 18 flags(four)
-257 19 print(four == IPv4Address(four.packed), four < IPv4Address("128.0.0.0"), four >= IPv4Address("8.8.8.8"))
-285 20 for text in SIXES:
-291 21 six = IPv6Address(text)
-301 22 print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
-328 23 flags(six)
-334 24 print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
-364 25 if six.scope_id is None:
-367 26 print(six.exploded, six.reverse_pointer)
-379 27 print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1, IPv6Address(2**127), IPv6Address("::") + 5)
-425 28 seen = {IPv4Address("1.2.3.4"), IPv4Address("1.2.3.4"), IPv4Address("4.3.2.1")}
-444 29 print(len(seen), IPv4Address("1.2.3.4") in seen, {IPv6Address("::1"): "a"}[IPv6Address("::1")])
-466 30 bad: list[str] = ["", "1.2.3", "1.2.3.256", "01.2.3.4", "a.b.c.d", "1.2.3.4/8", ":::", "1::2::3", "12345::", "1:2", "g::",
-484 32 for text in bad:
-489 33 for which in [4, 6]:
-494 34 try:
-497 35 print(str(IPv4Address(text)) if which == 4 else str(IPv6Address(text)))
-l 495 519
-521 37 print(e)
-l 520 523
-526 38 try:
-528 39 print(ip_address(text))
-l 527 536
-538 41 print(e)
-l 537 540
-543 42 for n in [-1, 2**32, 2**128]:
-552 43 try:
-554 44 print(IPv4Address(n))
-l 553 561
-563 46 print(e)
-l 562 565
-f 92 568 1 <module>
-572 2 import ipaddress
+249 18 flags(four)
+255 19 print(four == IPv4Address(four.packed), four < IPv4Address("128.0.0.0"), four >= IPv4Address("8.8.8.8"))
+283 20 for text in SIXES:
+289 21 six = IPv6Address(text)
+299 22 print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
+326 23 flags(six)
+332 24 print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
+362 25 if six.scope_id is None:
+365 26 print(six.exploded, six.reverse_pointer)
+377 27 print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1, IPv6Address(2**127), IPv6Address("::") + 5)
+417 28 seen = {IPv4Address("1.2.3.4"), IPv4Address("1.2.3.4"), IPv4Address("4.3.2.1")}
+436 29 print(len(seen), IPv4Address("1.2.3.4") in seen, {IPv6Address("::1"): "a"}[IPv6Address("::1")])
+458 30 bad: list[str] = ["", "1.2.3", "1.2.3.256", "01.2.3.4", "a.b.c.d", "1.2.3.4/8", ":::", "1::2::3", "12345::", "1:2", "g::",
+476 32 for text in bad:
+481 33 for which in [4, 6]:
+486 34 try:
+489 35 print(str(IPv4Address(text)) if which == 4 else str(IPv6Address(text)))
+l 487 511
+513 37 print(e)
+l 512 515
+518 38 try:
+520 39 print(ip_address(text))
+l 519 528
+530 41 print(e)
+l 529 532
+535 42 for n in [-1, 2**32, 2**128]:
+544 43 try:
+546 44 print(IPv4Address(n))
+l 545 553
+555 46 print(e)
+l 554 557
+f 92 560 1 <module>
+564 2 import ipaddress

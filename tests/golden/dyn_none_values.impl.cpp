@@ -325,18 +325,15 @@ void snk_h_top()
     Any held34_2 = t_obj.make()->go(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(held34_2); SNK_CHECK_GC(34);
 
-    py::print_with(" ", " ", held34);  SNK_GC();
+    py::print_in_turn(held34, held34_2);  SNK_DROP(held34_2); SNK_CHECK_GC(34);
 
-    py::print_with(" ", "\n", held34_2);  SNK_DROP(held34_2); SNK_CHECK_GC(34);
 
     // L52: print(U().many(2), U().many(0))
     Any held52 = u_obj.make()->many(py::box(Int(2)));  SNK_KEEP(held52); SNK_CHECK_GC(52);
 
     Any held52_2 = u_obj_1.make()->many(py::box(Int(0)));  SNK_KEEP(held52_2); SNK_CHECK_GC(52);
 
-    py::print_with(" ", " ", held52);  SNK_DROP(held52); SNK_CHECK_GC(52);
-
-    py::print_with(" ", "\n", held52_2);  SNK_DROP(held52_2); SNK_CHECK_GC(52);
+    py::print_in_turn(held52, held52_2);  SNK_DROP(held52_2, held52); SNK_CHECK_GC(52);
 }
 
 // The module's initialisation (dyn_none_values.py's top): it runs once, at the first import of the

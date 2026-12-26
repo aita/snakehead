@@ -785,9 +785,8 @@ void main()
             } SNK_EXCEPT(IndexError, e) {
                 // L225: print(k, e, xs)
                 list<Int> print_arg2 = xs->value;  SNK_KEEP(print_arg2);
-                py::print_with(" ", " ", k);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(225);
-                py::print(print_text1, print_arg2);  SNK_DROP(print_arg2); SNK_CHECK(225);
+                py::print(k, py::text_of_exception(e), print_arg2);
+                        SNK_DROP(print_arg2); SNK_CHECK(225);
             } SNK_END_GUARD  SNK_DROP(cut, p); SNK_PASS();
         }
     }

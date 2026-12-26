@@ -1178,7 +1178,7 @@ void memory()
             (Iterator<str>*) generator_1, (str) snk_u_6, (py::shadow::ErasedWide) held,
             (Optional<str>) newline, (::snk::io::StringIO*) u, (str) snk_u_7, (str) snk_u_8,
             (list<str>) readlines_2, (Int) write_4, (::snk::io::BytesIO*) b,
-            (::snk::io::TextIOWrapper*) w, (Int) print_arg1);
+            (::snk::io::TextIOWrapper*) w, (Int) print_arg1, (bytes) print_arg2);
 
     py::stack<::snk::io::StringIO> stringio_obj;  SNK_KEEP(stringio_obj);
     py::stack<::snk::io::TextIOWrapper> textiowrapper_obj;  SNK_KEEP(textiowrapper_obj);
@@ -1298,10 +1298,10 @@ void memory()
             Optional<str>{py::some, "\r\n"}, false, true);  SNK_KEEP(w); SNK_CHECK_GC(232);
     // L233: print(w, w.write("né\n"), b.getvalue(), w.line_buffering)
     Int print_arg1 = w->write("né\n");  SNK_KEEP(print_arg1); SNK_CHECK(233);
-    bytes print_arg2 = b->getvalue();  SNK_DROP(b); SNK_CHECK(233);
+    bytes print_arg2 = b->getvalue();  SNK_KEEP(print_arg2); SNK_DROP(b); SNK_CHECK(233);
     bool print_arg3 = w->line_buffering;
-    str print_text0 = w->str_();  SNK_CHECK(233);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3);  SNK_CHECK_GC(233);
+    py::print(py::text_of(w), print_arg1, print_arg2, print_arg3);
+            SNK_DROP(print_arg2); SNK_CHECK_GC(233);
 }
 
 // L236: def count(f: TextIO) -> int:

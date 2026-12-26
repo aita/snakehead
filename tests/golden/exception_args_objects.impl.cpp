@@ -209,8 +209,8 @@ void main()
             (K*) arg_1, (Own*) own_1, (SK*) arg_2, (Own*) own_2, (MyErr*) myerr_4,
             (Exception*) maybe_1, (list<BaseException*>) es, (BaseException*) e, (str) tmp_10,
             (str) tmp_11, (str) tmp_12, (str) tmp_13, (list<MyErr*>) held_1, (MyErr*) h,
-            (str) print_arg1, (dict<K*, Int>) d, (Int) item_1, (str) print_arg1_2,
-            (str) print_text0_2, (list<Int>) comp, (py::shadow::ErasedWide) held, (Bad*) b);
+            (str) print_arg1, (dict<K*, Int>) d, (Int) item_1, (str) print_arg1_2, (list<Int>) comp,
+            (py::shadow::ErasedWide) held, (Bad*) b);
 
     // L94: es: list[BaseException] = [KeyError(K(1)), ValueError(K(2)), ValueError(K(3), 4),
     //         MyErr(SK(5)), MyErr(P(6, K(7)), "z"),
@@ -280,8 +280,7 @@ void main()
     for (MyErr* h : held_1) {  SNK_KEEP(h); SNK_GC_POLL(99);
         // L100: print(h, repr(h))
         str print_arg1 = py::exception_own_repr(h);  SNK_KEEP(print_arg1); SNK_CHECK(100);
-        str print_text0 = py::exception_own_str(h);  SNK_CHECK(100);
-        py::print(print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK(100);
+        py::print(py::own_text_of_exception(h), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK(100);
     }
             SNK_DROP(held_1);
     SNK_TRY {
@@ -294,9 +293,8 @@ void main()
     } SNK_EXCEPT(KeyError, e2) {
         // L105: print(e2, repr(e2))
         str print_arg1_2 = py::exception_own_repr(e2);  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(105);
-        str print_text0_2 = py::exception_own_str(e2);  SNK_KEEP(print_text0_2); SNK_CHECK_GC(105);
-        py::print(print_text0_2, print_arg1_2);
-                SNK_DROP(print_arg1_2, print_text0_2); SNK_CHECK_GC(105);
+        py::print(py::own_text_of_exception(e2), print_arg1_2);
+                SNK_DROP(print_arg1_2); SNK_CHECK_GC(105);
     } SNK_END_TRY
     for (std::int64_t n = 1; n < 3; ) {  SNK_GC_POLL(106);
         const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);

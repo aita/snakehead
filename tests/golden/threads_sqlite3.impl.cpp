@@ -320,7 +320,7 @@ void snk_h_top()
             (fn<void()>) _call1_4, (fn<void()>) _call0_2, (::snk::threading::Thread*) thread_6,
             (::snk::threading::Thread*) t_value, (py::shadow::ErasedWide) held_2,
             (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
-            (str) print_arg1, (str) print_text0, (py::shadow::ErasedWide) held_3,
+            (str) print_arg1, (py::shadow::ErasedWide) held_3,
             (::snk::threading::Thread*) t_value_item_2, (::snk::threading::Thread*) t_2,
             (Any) row_value, (::snk::sqlite3::Cursor*) execute_1,
             (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (Any) row_1, (list<Int>) comp_4,
@@ -471,8 +471,7 @@ void snk_h_top()
     } SNK_EXCEPT(::snk::sqlite3::OperationalError, e) {
         // L97: print(e, e.sqlite_errorname)
         str print_arg1 = py::load(e->sqlite_errorname);  SNK_KEEP(print_arg1);
-        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(97);
-        py::print(print_text0, print_arg1);  SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(97);
+        py::print(py::text_of_exception(e), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(97);
     } SNK_END_TRY
     py::load_global(threads_sqlite3::stopped)->set();  SNK_CHECK(98);
     {

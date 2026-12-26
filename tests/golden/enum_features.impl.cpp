@@ -65,7 +65,7 @@ void main()
                     (list<Color>) comp_3, (py::shadow::ErasedWide) held_3, (Color) c,
                     (list<Color>) colors, (Color) crimson, (str) snk_u_11, (Color) Color_parse_1,
                     (Color) Color_first_1, (str) Color_mix_1, (Suit) print_arg0, (str) print_arg1,
-                    (list<Suit>) print_arg2, (str) print_arg3, (str) print_arg4);
+                    (list<Suit>) print_arg2, (str) print_arg3, (str) print_arg4, (str) print_text0);
     py::print(rw, str(repr_text(rw)), enum_features::union_text_(enum_name_or_none_(rw)),
             enum_value_(rw), rw == Perm::RW);  SNK_CHECK_GC(72);
     Perm rx = Perm::X | Perm::R;  SNK_KEEP(rx);
@@ -187,10 +187,10 @@ void main()
     str Suit_str_1 = enum_features::Suit_str_(Suit::SPADES);  SNK_CHECK(93);
     str print_arg3 = py::format(Suit_str_1);  SNK_KEEP(print_arg3); SNK_GC();
     str print_arg4 = enum_features::Suit_str_(Suit::HEARTS);  SNK_KEEP(print_arg4); SNK_CHECK(93);
-    str print_text0 = enum_features::Suit_str_(print_arg0);  SNK_DROP(print_arg0); SNK_CHECK(93);
-    py::print_with(" ", " ", print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(93);
-    py::print(print_arg2, print_arg3, print_arg4);
-            SNK_DROP(print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(93);
+    str print_text0 = enum_features::Suit_str_(print_arg0);
+            SNK_KEEP(print_text0); SNK_DROP(print_arg0); SNK_CHECK(93);
+    py::print_in_turn(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);
+            SNK_DROP(print_arg1, print_arg2, print_arg3, print_arg4, print_text0); SNK_CHECK_GC(93);
     // L94: print(Perm(8))
     std::int64_t member_6 = enum_index_(Perm{}, 8);  SNK_GC();
     if (member_6 < 0) {

@@ -64,11 +64,9 @@ void snk_h_top()
     K* print_arg12 = py::init_rooted(k_obj.make(), Y, py::truediv(1, 8));
             SNK_KEEP(print_arg12); SNK_GC();
 
-    py::print_with(" ", " ", print_arg0, Y, Z_, W, A, B, C, D, F, G, print_arg10, I);  SNK_GC();
+    py::print(print_arg0, Y, Z_, W, A, B, C, D, F, G, print_arg10, I, py::text_of(print_arg12));
+            SNK_DROP(print_arg12); SNK_CHECK_GC(29);
 
-    str print_text12 = print_arg12->str_();  SNK_DROP(print_arg12);
-
-    py::print(print_text12);  SNK_CHECK_GC(29);
 }
 
 // The module's initialisation (constant_divisions.py's top): it runs once, at the first import of

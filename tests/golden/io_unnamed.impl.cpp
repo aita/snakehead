@@ -109,8 +109,7 @@ void loops(str path)
             (::snk::io::TextIOBase_Zusnk_then_close_iterate*) TextIOBase_snk_then_close_iterate_2,
             (Int) i, (Int) free_3, (str) first_1, (Int) free_4, (::snk::io::TextIOWrapper*) tmp_3,
             (::snk::io::TextIOBase_Zusnk_then_close_iterate*) TextIOBase_snk_then_close_iterate_3,
-            (Int) print_arg2, (str) print_text1, (list<str>) comp, (str) line_2,
-            (::snk::io::TextIOWrapper*) tmp_4,
+            (Int) print_arg2, (list<str>) comp, (str) line_2, (::snk::io::TextIOWrapper*) tmp_4,
             (::snk::io::TextIOBase_Zusnk_then_close_iterate*) TextIOBase_snk_then_close_iterate_4,
             (Int) free_6, (list<str>) comp_2, (str) elt, (::snk::io::TextIOWrapper*) tmp_5,
             (::snk::io::TextIOBase_Zusnk_then_close_iterate*) TextIOBase_snk_then_close_iterate_5,
@@ -239,9 +238,7 @@ void loops(str path)
         // L43: print("raised", e, free() - before)
         Int free_5 = io_unnamed::free();  SNK_CHECK(43);
         Int print_arg2 = free_5 - before;  SNK_KEEP(print_arg2);
-        py::print_with(" ", " ", "raised");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(43);
-        py::print(print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(43);
+        py::print("raised", py::text_of_exception(e), print_arg2);  SNK_CHECK_GC(43);
     } SNK_END_TRY
     // L44: print([line.strip() for line in open(path)], free() - before)
     list<str> comp;  SNK_KEEP(comp);
@@ -526,9 +523,9 @@ void statements(str path)
             (Int) free_2, (::snk::io::TextIOWrapper*) tmp_6, (::snk::io::TextIOWrapper*) tmp_7,
             (Int) snk_u, (::snk::io::BufferedReader*) tmp_8, (bytes) _snk_then_close_read_4,
             (bytes) snk_u_1, (::snk::io::TextIOWrapper*) tmp_9, (::snk::io::TextIOWrapper*) file,
-            (Int) print_arg2, (str) print_text1, (::snk::io::TextIOWrapper*) tmp_10,
-            (Int) print_arg2_2, (str) print_text1_2, (::snk::io::TextIOWrapper*) tmp_11,
-            (::snk::io::TextIOWrapper*) tmp_12, (str) _snk_then_close_read_5, (list<str>) snk_u_3,
+            (Int) print_arg2, (::snk::io::TextIOWrapper*) tmp_10, (Int) print_arg2_2,
+            (::snk::io::TextIOWrapper*) tmp_11, (::snk::io::TextIOWrapper*) tmp_12,
+            (str) _snk_then_close_read_5, (list<str>) snk_u_3,
             (
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
             ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_13,
@@ -676,9 +673,7 @@ void statements(str path)
         // L68: print("argument", e, free() - before)
         Int free_4 = io_unnamed::free();  SNK_CHECK(68);
         Int print_arg2 = free_4 - before;  SNK_KEEP(print_arg2);
-        py::print_with(" ", " ", "argument");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(68);
-        py::print(print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(68);
+        py::print("argument", py::text_of_exception(e), print_arg2);  SNK_CHECK_GC(68);
     } SNK_END_TRY
     SNK_TRY {
         // L70: open(path).write("x")
@@ -698,9 +693,7 @@ void statements(str path)
         // L72: print("method", e, free() - before)
         Int free_5 = io_unnamed::free();  SNK_CHECK(72);
         Int print_arg2_2 = free_5 - before;  SNK_KEEP(print_arg2_2);
-        py::print_with(" ", " ", "method");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(72);
-        py::print(print_text1_2, print_arg2_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(72);
+        py::print("method", py::text_of_exception(e), print_arg2_2);  SNK_CHECK_GC(72);
     } SNK_END_TRY
     // L73: print("six", file=open(path, "a"))
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,

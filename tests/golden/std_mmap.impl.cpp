@@ -751,7 +751,7 @@ void views(Int fd, ::snk::mmap::mmap* m)
             (::snk::snakehead_slice::slice*) slice_3, (bytes) tmp_5, (list<Int>) tolist_1,
             (::snk::snakehead_slice::slice*) slice_4, (bytes) tmp_6,
             (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_2,
-            (std::pair<Int, Int>) part_struct_struct_2, (Int) _item_3,
+            (std::pair<Int, Int>) part_struct_struct, (Int) _item_3,
             (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) _item_4,
             (::snk::snakehead_memoryview::memoryview*) part, (list<Int>) tolist_2);
 
@@ -838,7 +838,6 @@ void views(Int fd, ::snk::mmap::mmap* m)
         part_struct_buffer->_packed(py::small(part_struct_offset), part_struct_data);
                 SNK_CHECK(109);
     } SNK_END_GUARD  SNK_DROP(part_struct_buffer); SNK_PASS();
-    bool part_struct_struct = true;
     // L110: print(m[:], w == m[:], w.tolist() == list(m[:]), struct.unpack_from("<IB", w, 7),
     //         parts.cast("b")[2], parts[:4].cast("I")[0], w.index(97))
     ::snk::snakehead_slice::slice* slice_2 =
@@ -894,8 +893,8 @@ void views(Int fd, ::snk::mmap::mmap* m)
             SNK_DROP(part_struct_buffer_2);
     Int tmp_7 = py::structs::read_uint(part_struct_window, part_struct_from_2, 4, true);
     Int tmp_8 = py::structs::read_uint(part_struct_window, part_struct_from_2 + 4, 1, true);
-    std::pair<Int, Int> part_struct_struct_2 = std::pair<Int, Int>{tmp_7, tmp_8};
-            SNK_KEEP(part_struct_struct_2);
+    std::pair<Int, Int> part_struct_struct = std::pair<Int, Int>{tmp_7, tmp_8};
+            SNK_KEEP(part_struct_struct);
     ::snk::snakehead_memoryview::memoryview* cast_2 = parts->cast("b");  SNK_CHECK(110);
     Int _item_3 = cast_2->_item(2);  SNK_KEEP(_item_3); SNK_CHECK(110);
     ::snk::snakehead_memoryview::memoryview* _part_2 =
@@ -905,8 +904,8 @@ void views(Int fd, ::snk::mmap::mmap* m)
             SNK_DROP(_part_2); SNK_CHECK(110);
     Int _item_4 = cast_3->_item(0);  SNK_KEEP(_item_4); SNK_CHECK(110);
     Int index_1 = w->index(97, 0, Optional<Int>{py::nothing});  SNK_CHECK(110);
-    py::print(tmp_4, _same_bytes_1, snk_u, part_struct_struct_2, _item_3, _item_4, index_1);
-            SNK_DROP(part_struct_struct_2, tmp_4); SNK_CHECK_GC(110);
+    py::print(tmp_4, _same_bytes_1, snk_u, part_struct_struct, _item_3, _item_4, index_1);
+            SNK_DROP(part_struct_struct, tmp_4); SNK_CHECK_GC(110);
     std_mmap::error("close", lambda_closure_22{m});  SNK_CHECK(111);
     // L112: print(m.closed)
     bool closed_1 = m->closed();  SNK_CHECK(112);

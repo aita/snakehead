@@ -89,7 +89,8 @@ str caught(Int n)
 // L33: def counted(k: i64) -> int:
 Int counted(std::int64_t k)
 {
-    SNK_DEF("counted", 33, Int);  SNK_ROOTS((py::stack<D>) d_obj, (D*) print_arg0);
+    SNK_DEF("counted", 33, Int);
+    SNK_ROOTS((py::stack<D>) d_obj, (D*) print_arg0, (list<std::int64_t>) print_arg1);
 
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
     std::int64_t t = 0;
@@ -99,9 +100,9 @@ Int counted(std::int64_t k)
     }
     // L38: print(D(k, "a"), [k])
     D* print_arg0 = py::init_rooted(d_obj.make(), k, "a");  SNK_KEEP(print_arg0); SNK_GC();
-    list<std::int64_t> print_arg1{k};
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0);
-    py::print(print_text0, print_arg1);  SNK_CHECK_GC(38);
+    list<std::int64_t> print_arg1{k};  SNK_KEEP(print_arg1);
+    py::print(py::text_of(print_arg0), print_arg1);
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(38);
     return py::small(t);
 }
 

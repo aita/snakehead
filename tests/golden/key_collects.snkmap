@@ -104,14 +104,14 @@ f 376 389 98 <lambda>
 488 89 ys.sort(key=raising)
 l 488 489
 491 91 print(e, names(ys))
-l 490 494
-495 92 try:
-497 93 print(min(ys, key=raising).name)
-l 496 500
-501 95 print("min:", e)
-l 501 502
-504 96 print(adding(fresh(8)))
-509 98 nested = sorted([[3, 1, 2], [9, 8], [0]], key=lambda v: "".join([str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))]))
-513 99 print(nested)
-515 100 print(rounds(60))
-f 393 517 73 main
+l 490 493
+494 92 try:
+496 93 print(min(ys, key=raising).name)
+l 495 499
+500 95 print("min:", e)
+l 500 501
+503 96 print(adding(fresh(8)))
+508 98 nested = sorted([[3, 1, 2], [9, 8], [0]], key=lambda v: "".join([str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))]))
+512 99 print(nested)
+514 100 print(rounds(60))
+f 393 516 73 main

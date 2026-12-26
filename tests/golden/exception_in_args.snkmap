@@ -13,5 +13,5 @@ file exception_in_args.impl.cpp exception_in_args.py
 52 16 c = B(e, 1)
 55 17 print(str(c), repr(c))
 59 18 print(repr(B([e])), KeyError(e), repr(B(KeyError(e))))
-f 36 72 1 <module>
-76 13 e = A("x")
+f 36 70 1 <module>
+74 13 e = A("x")

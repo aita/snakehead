@@ -253,9 +253,8 @@ void classes()
             SNK_KEEP(k); SNK_DROP(Shape_corners_1); SNK_CHECK(102);
     list<Int> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
     str print_arg3 = py::type_attr_name(py::type_of(s));  SNK_KEEP(print_arg3); SNK_GC();
-    str print_text0 = s->str_();  SNK_DROP(s); SNK_CHECK(102);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3);
-            SNK_DROP(print_arg2, print_arg3); SNK_CHECK_GC(102);
+    py::print(py::text_of(s), print_arg1, print_arg2, print_arg3);
+            SNK_DROP(s, print_arg2, print_arg3); SNK_CHECK_GC(102);
     // L103: print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
     Color_ snk_u = Color_::GREEN;  SNK_KEEP(snk_u);
     int member_1 = enum_index_(Color_{}, 1);  SNK_GC();

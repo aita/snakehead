@@ -88,10 +88,10 @@ void main()
                     (list<bool>) comp, (py::shadow::ErasedWide) held_6, (std::pair<Int, str>) k_2,
                     (py::shadow::ErasedWide) held_7, (std::pair<Int, str>) k_item_3,
                     (py::shadow::ErasedWide) held_8, (std::pair<Int, str>) k_item_4,
-                    (py::shadow::ErasedWide) held_9, (Int) v_item_2,
-                    (dict<std::pair<Int, str>, Int>) print_arg4, (dict<K*, Int>) o, (K*) q,
-                    (str) tmp_1, (dict<double, Int>) f, (py::shadow::ErasedWide) held_10,
-                    (str) tmp_2);
+                    (py::shadow::ErasedWide) held_9, (Int) v_item_2, (Int) print_arg0,
+                    (Int) print_arg2, (dict<std::pair<Int, str>, Int>) print_arg4,
+                    (dict<K*, Int>) o, (K*) q, (str) tmp_1, (dict<double, Int>) f,
+                    (py::shadow::ErasedWide) held_10, (str) tmp_2);
     for (std::int64_t act_value = 0; act_value < 4; ) {  SNK_GC_POLL(18);
         const std::int64_t act_value_end_1 = py::range_block_end(act_value, 4, 1);
         for (; act_value < act_value_end_1; act_value++) {  SNK_GC();
@@ -221,12 +221,11 @@ void main()
                         py::print(act->value, how, seen->value, d->value);  SNK_CHECK(67);
                     } SNK_EXCEPT(RuntimeError, e) {
                         // L69: print(act, how, seen, e, d)
-                        Int print_arg0 = act->value;
-                        Int print_arg2 = seen->value;
+                        Int print_arg0 = act->value;  SNK_KEEP(print_arg0);
+                        Int print_arg2 = seen->value;  SNK_KEEP(print_arg2);
                         dict<std::pair<Int, str>, Int> print_arg4 = d->value;  SNK_KEEP(print_arg4);
-                        py::print_with(" ", " ", print_arg0, how, print_arg2);  SNK_CHECK(69);
-                        str print_text3 = py::exception_str(e);  SNK_CHECK(69);
-                        py::print(print_text3, print_arg4);  SNK_DROP(print_arg4); SNK_CHECK(69);
+                        py::print(print_arg0, how, print_arg2, py::text_of_exception(e),
+                                print_arg4);  SNK_DROP(print_arg4); SNK_CHECK(69);
                     } SNK_END_GUARD  SNK_DROP(change); SNK_PASS();
                 }
             }

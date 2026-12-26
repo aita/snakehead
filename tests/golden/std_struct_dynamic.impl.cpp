@@ -74,8 +74,8 @@ void t0()
         Int held15_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "b"});
                 SNK_KEEP(held15_3); SNK_CHECK(15);
-        py::print_with(" ", " ", held15);  SNK_DROP(held15); SNK_CHECK_GC(15);
-        py::print_with(" ", "\n", held15_2, held15_3);  SNK_DROP(held15_2); SNK_CHECK_GC(15);
+        py::print_in_turn(held15, held15_2, held15_3);
+                SNK_DROP(held15, held15_2); SNK_CHECK_GC(15);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L17: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -205,8 +205,8 @@ void t1()
         Int held41_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<l3s 1cs"});
                 SNK_KEEP(held41_3); SNK_CHECK(41);
-        py::print_with(" ", " ", held41);  SNK_DROP(held41); SNK_CHECK_GC(41);
-        py::print_with(" ", "\n", held41_2, held41_3);  SNK_DROP(held41_2); SNK_CHECK_GC(41);
+        py::print_in_turn(held41, held41_2, held41_3);
+                SNK_DROP(held41, held41_2); SNK_CHECK_GC(41);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L43: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -338,8 +338,8 @@ void t2()
         Int held67_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<1lqs0Q"});
                 SNK_KEEP(held67_3); SNK_CHECK(67);
-        py::print_with(" ", " ", held67);  SNK_DROP(held67); SNK_CHECK_GC(67);
-        py::print_with(" ", "\n", held67_2, held67_3);  SNK_DROP(held67_2); SNK_CHECK_GC(67);
+        py::print_in_turn(held67, held67_2, held67_3);
+                SNK_DROP(held67, held67_2); SNK_CHECK_GC(67);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L69: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -470,8 +470,8 @@ void t3()
         Int held93_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<0q1b 1xBc"});
                 SNK_KEEP(held93_3); SNK_CHECK(93);
-        py::print_with(" ", " ", held93);  SNK_DROP(held93); SNK_CHECK_GC(93);
-        py::print_with(" ", "\n", held93_2, held93_3);  SNK_DROP(held93_2); SNK_CHECK_GC(93);
+        py::print_in_turn(held93, held93_2, held93_3);
+                SNK_DROP(held93, held93_2); SNK_CHECK_GC(93);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L95: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -601,8 +601,8 @@ void t4()
         Int held119_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "= 0e B"});
                 SNK_KEEP(held119_3); SNK_CHECK(119);
-        py::print_with(" ", " ", held119);  SNK_DROP(held119); SNK_CHECK_GC(119);
-        py::print_with(" ", "\n", held119_2, held119_3);  SNK_DROP(held119_2); SNK_CHECK_GC(119);
+        py::print_in_turn(held119, held119_2, held119_3);
+                SNK_DROP(held119, held119_2); SNK_CHECK_GC(119);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L121: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -737,8 +737,8 @@ void t5()
         Int held145_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "> 3Q"});
                 SNK_KEEP(held145_3); SNK_CHECK(145);
-        py::print_with(" ", " ", held145);  SNK_DROP(held145); SNK_CHECK_GC(145);
-        py::print_with(" ", "\n", held145_2, held145_3);  SNK_DROP(held145_2); SNK_CHECK_GC(145);
+        py::print_in_turn(held145, held145_2, held145_3);
+                SNK_DROP(held145, held145_2); SNK_CHECK_GC(145);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L147: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -873,8 +873,8 @@ void t6()
         Int held171_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "@ 1f"});
                 SNK_KEEP(held171_3); SNK_CHECK(171);
-        py::print_with(" ", " ", held171);  SNK_DROP(held171); SNK_CHECK_GC(171);
-        py::print_with(" ", "\n", held171_2, held171_3);  SNK_DROP(held171_2); SNK_CHECK_GC(171);
+        py::print_in_turn(held171, held171_2, held171_3);
+                SNK_DROP(held171, held171_2); SNK_CHECK_GC(171);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L173: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -1005,8 +1005,8 @@ void t7()
         Int held197_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, ">1?i 0d"});
                 SNK_KEEP(held197_3); SNK_CHECK(197);
-        py::print_with(" ", " ", held197);  SNK_DROP(held197); SNK_CHECK_GC(197);
-        py::print_with(" ", "\n", held197_2, held197_3);  SNK_DROP(held197_2); SNK_CHECK_GC(197);
+        py::print_in_turn(held197, held197_2, held197_3);
+                SNK_DROP(held197, held197_2); SNK_CHECK_GC(197);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L199: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -1136,8 +1136,8 @@ void t8()
         Int held223_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<0le"});
                 SNK_KEEP(held223_3); SNK_CHECK(223);
-        py::print_with(" ", " ", held223);  SNK_DROP(held223); SNK_CHECK_GC(223);
-        py::print_with(" ", "\n", held223_2, held223_3);  SNK_DROP(held223_2); SNK_CHECK_GC(223);
+        py::print_in_turn(held223, held223_2, held223_3);
+                SNK_DROP(held223, held223_2); SNK_CHECK_GC(223);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L225: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -1273,8 +1273,8 @@ void t9()
         Int held249_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "=3i?h b"});
                 SNK_KEEP(held249_3); SNK_CHECK(249);
-        py::print_with(" ", " ", held249);  SNK_DROP(held249); SNK_CHECK_GC(249);
-        py::print_with(" ", "\n", held249_2, held249_3);  SNK_DROP(held249_2); SNK_CHECK_GC(249);
+        py::print_in_turn(held249, held249_2, held249_3);
+                SNK_DROP(held249, held249_2); SNK_CHECK_GC(249);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L251: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -1414,8 +1414,8 @@ void t10()
         Int held275_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"});
                 SNK_KEEP(held275_3); SNK_CHECK(275);
-        py::print_with(" ", " ", held275);  SNK_DROP(held275); SNK_CHECK_GC(275);
-        py::print_with(" ", "\n", held275_2, held275_3);  SNK_DROP(held275_2); SNK_CHECK_GC(275);
+        py::print_in_turn(held275, held275_2, held275_3);
+                SNK_DROP(held275, held275_2); SNK_CHECK_GC(275);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L277: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -1548,8 +1548,8 @@ void t11()
         Int held301_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "!3xB"});
                 SNK_KEEP(held301_3); SNK_CHECK(301);
-        py::print_with(" ", " ", held301);  SNK_DROP(held301); SNK_CHECK_GC(301);
-        py::print_with(" ", "\n", held301_2, held301_3);  SNK_DROP(held301_2); SNK_CHECK_GC(301);
+        py::print_in_turn(held301, held301_2, held301_3);
+                SNK_DROP(held301, held301_2); SNK_CHECK_GC(301);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L303: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -1681,8 +1681,8 @@ void t12()
         Int held327_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "=1l2d2I3p"});
                 SNK_KEEP(held327_3); SNK_CHECK(327);
-        py::print_with(" ", " ", held327);  SNK_DROP(held327); SNK_CHECK_GC(327);
-        py::print_with(" ", "\n", held327_2, held327_3);  SNK_DROP(held327_2); SNK_CHECK_GC(327);
+        py::print_in_turn(held327, held327_2, held327_3);
+                SNK_DROP(held327, held327_2); SNK_CHECK_GC(327);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L329: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -1815,8 +1815,8 @@ void t13()
         Int held353_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, ">B l2h2e"});
                 SNK_KEEP(held353_3); SNK_CHECK(353);
-        py::print_with(" ", " ", held353);  SNK_DROP(held353); SNK_CHECK_GC(353);
-        py::print_with(" ", "\n", held353_2, held353_3);  SNK_DROP(held353_2); SNK_CHECK_GC(353);
+        py::print_in_turn(held353, held353_2, held353_3);
+                SNK_DROP(held353, held353_2); SNK_CHECK_GC(353);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L355: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -1952,8 +1952,8 @@ void t14()
         Int held379_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "=0f1b3e1Qx"});
                 SNK_KEEP(held379_3); SNK_CHECK(379);
-        py::print_with(" ", " ", held379);  SNK_DROP(held379); SNK_CHECK_GC(379);
-        py::print_with(" ", "\n", held379_2, held379_3);  SNK_DROP(held379_2); SNK_CHECK_GC(379);
+        py::print_in_turn(held379, held379_2, held379_3);
+                SNK_DROP(held379, held379_2); SNK_CHECK_GC(379);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L381: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -2093,8 +2093,8 @@ void t15()
         Int held405_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<?2d2h b3p"});
                 SNK_KEEP(held405_3); SNK_CHECK(405);
-        py::print_with(" ", " ", held405);  SNK_DROP(held405); SNK_CHECK_GC(405);
-        py::print_with(" ", "\n", held405_2, held405_3);  SNK_DROP(held405_2); SNK_CHECK_GC(405);
+        py::print_in_turn(held405, held405_2, held405_3);
+                SNK_DROP(held405, held405_2); SNK_CHECK_GC(405);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L407: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -2238,8 +2238,8 @@ void t16()
         Int held431_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "< I2Lq3Q"});
                 SNK_KEEP(held431_3); SNK_CHECK(431);
-        py::print_with(" ", " ", held431);  SNK_DROP(held431); SNK_CHECK_GC(431);
-        py::print_with(" ", "\n", held431_2, held431_3);  SNK_DROP(held431_2); SNK_CHECK_GC(431);
+        py::print_in_turn(held431, held431_2, held431_3);
+                SNK_DROP(held431, held431_2); SNK_CHECK_GC(431);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L433: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -2379,8 +2379,8 @@ void t17()
         Int held457_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<2I0s i 2e"});
                 SNK_KEEP(held457_3); SNK_CHECK(457);
-        py::print_with(" ", " ", held457);  SNK_DROP(held457); SNK_CHECK_GC(457);
-        py::print_with(" ", "\n", held457_2, held457_3);  SNK_DROP(held457_2); SNK_CHECK_GC(457);
+        py::print_in_turn(held457, held457_2, held457_3);
+                SNK_DROP(held457, held457_2); SNK_CHECK_GC(457);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L459: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -2514,8 +2514,8 @@ void t18()
         Int held483_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "=p2qh ?"});
                 SNK_KEEP(held483_3); SNK_CHECK(483);
-        py::print_with(" ", " ", held483);  SNK_DROP(held483); SNK_CHECK_GC(483);
-        py::print_with(" ", "\n", held483_2, held483_3);  SNK_DROP(held483_2); SNK_CHECK_GC(483);
+        py::print_in_turn(held483, held483_2, held483_3);
+                SNK_DROP(held483, held483_2); SNK_CHECK_GC(483);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L485: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -2647,8 +2647,8 @@ void t19()
         Int held509_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "@0ef"});
                 SNK_KEEP(held509_3); SNK_CHECK(509);
-        py::print_with(" ", " ", held509);  SNK_DROP(held509); SNK_CHECK_GC(509);
-        py::print_with(" ", "\n", held509_2, held509_3);  SNK_DROP(held509_2); SNK_CHECK_GC(509);
+        py::print_in_turn(held509, held509_2, held509_3);
+                SNK_DROP(held509, held509_2); SNK_CHECK_GC(509);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L511: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -2780,8 +2780,8 @@ void t20()
         Int held535_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<?BQ"});
                 SNK_KEEP(held535_3); SNK_CHECK(535);
-        py::print_with(" ", " ", held535);  SNK_DROP(held535); SNK_CHECK_GC(535);
-        py::print_with(" ", "\n", held535_2, held535_3);  SNK_DROP(held535_2); SNK_CHECK_GC(535);
+        py::print_in_turn(held535, held535_2, held535_3);
+                SNK_DROP(held535, held535_2); SNK_CHECK_GC(535);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L537: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -2914,8 +2914,8 @@ void t21()
         Int held561_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "?h1si"});
                 SNK_KEEP(held561_3); SNK_CHECK(561);
-        py::print_with(" ", " ", held561);  SNK_DROP(held561); SNK_CHECK_GC(561);
-        py::print_with(" ", "\n", held561_2, held561_3);  SNK_DROP(held561_2); SNK_CHECK_GC(561);
+        py::print_in_turn(held561, held561_2, held561_3);
+                SNK_DROP(held561, held561_2); SNK_CHECK_GC(561);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L563: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -3046,8 +3046,8 @@ void t22()
         Int held587_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "@1x0fexe"});
                 SNK_KEEP(held587_3); SNK_CHECK(587);
-        py::print_with(" ", " ", held587);  SNK_DROP(held587); SNK_CHECK_GC(587);
-        py::print_with(" ", "\n", held587_2, held587_3);  SNK_DROP(held587_2); SNK_CHECK_GC(587);
+        py::print_in_turn(held587, held587_2, held587_3);
+                SNK_DROP(held587, held587_2); SNK_CHECK_GC(587);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L589: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -3182,8 +3182,8 @@ void t23()
         Int held613_3 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, ">0?B"});
                 SNK_KEEP(held613_3); SNK_CHECK(613);
-        py::print_with(" ", " ", held613);  SNK_DROP(held613); SNK_CHECK_GC(613);
-        py::print_with(" ", "\n", held613_2, held613_3);  SNK_DROP(held613_2); SNK_CHECK_GC(613);
+        py::print_in_turn(held613, held613_2, held613_3);
+                SNK_DROP(held613, held613_2); SNK_CHECK_GC(613);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L615: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
