@@ -8987,6 +8987,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
         | TFunc (ps, _) when i = 0 && home = Some "threading" && String.starts_with ~prefix:"_call" name -> { x with ty = TFunc (ps, TNone) }
         (* a thread pool's, whose Future is then a Future[Any] that gives None (None is no type argument yet) *)
         | TFunc (ps, TNone) when i = 1 && !cur_mod <> Option.value home ~default:!cur_mod && Option.bind home (Hashtbl.find_opt mod_pynames) = Some pool_module ->
+          Type_args.note ps;   (* as a call of the program's does *)
           let given = mk (Call ((match pool_function a.loc (Option.get home) "_none" (List.length ps) with
               | { fast = { type_params = []; _ }; _ } as f -> Func f | f -> Generic (f, ps)), [ x ], [ 0 ])) (TFunc (ps, TAny)) a.loc in
           given
