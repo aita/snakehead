@@ -732,6 +732,12 @@ SNAKEHEAD_INLINE void expect_tested(const char* function, int line)
     if (raised()) [[unlikely]]
         detail::untested(function, line);
 }
+SNAKEHEAD_COLD void expect_tested_but_exit_(const char* function, int line);
+SNAKEHEAD_INLINE void expect_tested_but_exit(const char* function, int line)
+{
+    if (raised()) [[unlikely]]
+        expect_tested_but_exit_(function, line);
+}
 // The same in a generator's body, where a GeneratorExit that close() delivered at a yield is
 // pending by design (Effects does not count it): that one stays pending, for close().
 SNAKEHEAD_COLD void expect_only_exit_left_();
