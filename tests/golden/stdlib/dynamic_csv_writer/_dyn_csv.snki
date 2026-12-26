@@ -2,7 +2,7 @@ snakehead-interface 1
 module _dyn_csv (../../stdlib/_dyn_csv.py)
 imports csv
 class _writer: heap
-  field _made: Any
+  field _snk_made: Any
   def __init__(made: Any) -> None: noalloc; escapes made
   def writerow(row: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, KeyboardInterrupt; may allocate; escapes row
   def writerows(rows: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, MemoryError, Exception, KeyboardInterrupt, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate; escapes rows
@@ -29,4 +29,4 @@ class DictWriter: heap
   def writerow(rowdict: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, MemoryError, Exception, KeyboardInterrupt, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate; escapes rowdict
   def writerows(rowdicts: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, MemoryError, Exception, KeyboardInterrupt, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate; escapes rowdicts
 def $init() -> None: may allocate
-cpp-interface 177956cc1035d5211d13c1f13c9c61c6
+cpp-interface 7bd4c6097ccfc4e28245be0a5d695de9

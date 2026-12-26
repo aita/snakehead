@@ -784,6 +784,50 @@ def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
     return failures
 
 
+# As deep as sys.setrecursionlimit() lets it: a function with many locals, whose registers may not run out before the frames do
+DEEP = '''# snakehead: dynamic
+import sys
+
+
+def many(n):
+    LOCALS
+    if n == 0:
+        return 0
+    return SUM + many(n - 1) - SUM + 1
+
+
+sys.setrecursionlimit(50000)
+for _ in range(2):
+    print(many(45000))
+try:
+    print(many(10**6))
+except RecursionError:
+    print("RecursionError", many(100))
+'''.replace("LOCALS", "\n    ".join(f"v{i} = n + {i}" for i in range(24))).replace("SUM", " + ".join(f"v{i}" for i in range(24)))
+# What a program holds that does next to nothing
+IDLE = '''# snakehead: dynamic
+with open("/proc/self/status") as f:
+    for line in f:
+        if line.startswith("RssAnon"):
+            print(line.split()[1])
+'''
+IDLE_KB = 2500   # (0.9 MB measured; 5.6 where the room for 50,000 frames was filled in at the start)
+
+
+def memory(snakehead: Path, shvm: Path, out: Path) -> int:
+    """The room for deep recursions takes no memory from a program that has none."""
+    if not sys.platform.startswith("linux") or b"__asan_init" in shvm.read_bytes():
+        print("skip memory (Linux's /proc, and no sanitizer)")
+        return 0
+    src, image = out / "idle.py", out / "idle.shbc"
+    src.write_text(IDLE, encoding="utf-8")
+    subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, check=True)
+    vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True)
+    held = int(vm.stdout.strip() or 10**9)
+    print(f"{'ok  ' if held <= IDLE_KB else 'FAIL'} memory of a program that does nothing: {held} KB, at most {IDLE_KB}")
+    return int(held > IDLE_KB)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
@@ -800,7 +844,7 @@ def main() -> int:
     out = ROOT / "build" / "vm_jit_tests"
     out.mkdir(parents=True, exist_ok=True)
     failures = 0
-    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL),
+    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP),
                        # (close() of a generator is not in dynamic code yet)
                        ("dynamic_control", "# snakehead: dynamic\n" + CONTROL.replace("        c.close()\n", ""))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
@@ -844,6 +888,7 @@ def main() -> int:
         print("ok   refused (no executable memory: interpreted)")
     failures += redefined(a.snakehead, a.shvm)
     failures += leaves(a.snakehead, a.shvm, out)
+    failures += memory(a.snakehead, a.shvm, out)
     failures += below_and_above(a.snakehead, a.shvm, out, a.seeds)
     print("ALL OK" if failures == 0 else f"{failures} FAILED")
     return 0 if failures == 0 else 1

@@ -258,4 +258,4 @@ class datetime: heap
 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime: may raise ZeroDivisionError, ValueError, IndexError; may allocate; escapes t, us, tz, fold
 def _mktime(t: int, fold: int) -> int: may raise Exception; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError; may allocate
-cpp-interface 847b818c40941f2d5043e7607cacb06b
+cpp-interface 2466ac8577725c7008a33a7074c35c0e

@@ -77,7 +77,7 @@ struct Output_ : Object {
 struct Text_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _parts{};
+    Any _snk_parts{};
     Any dyn_attrs_{};
 
     // L55: def __init__(self):
@@ -300,7 +300,8 @@ inline const bool snk_dyn_Output_p_registered_ = py::dyn::register_class(&snk_dy
 
 // the names of class _Text for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Text_p_fields_[] = {
-    py::dyn::any_field("_parts", [](Object* o) -> Any* { return &static_cast<Text_*>(o)->_parts; }),
+    py::dyn::any_field("_snk_parts",
+        [](Object* o) -> Any* { return &static_cast<Text_*>(o)->_snk_parts; }),
 };
 inline const py::dyn::Param snk_dyn_Text_p_params1_[] = {{"text", 0, false}};
 inline const py::dyn::Method snk_dyn_Text_p_methods_[] = {

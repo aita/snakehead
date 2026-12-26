@@ -42,16 +42,16 @@ SNK_SMALL void Match::init_(Any of, Any string, ::snk::re::Match<str>* s,
 {
     this->re = py::stored<Any>(this, of);
     this->string = py::stored<Any>(this, string);
-    this->_s = s;
-    this->_b = b;
+    this->_snk_s = s;
+    this->_snk_b = b;
 }
 
-// L58: def _of_b(self) -> re.Match[bytes]:
-::snk::re::Match<bytes>* Match::_of_b()
+// L58: def _snk_of_b(self) -> re.Match[bytes]:
+::snk::re::Match<bytes>* Match::_snk_of_b()
 {
     SNK_LIB_FRAME(::snk::re::Match<bytes>*);
 
-    ::snk::re::Match<bytes>* b = this->_b;
+    ::snk::re::Match<bytes>* b = this->_snk_b;
     if (b == none) {
         // L61: raise RuntimeError("a match of neither a str nor a bytes")
         SNK_RAISE(py::exception_with<RuntimeError>(
@@ -60,19 +60,21 @@ SNK_SMALL void Match::init_(Any of, Any string, ::snk::re::Match<str>* s,
     return b;
 }
 
-// L64: def _one(self, group):
-Any Match::_one(Any group)
+// L64: def _snk_one(self, group):
+Any Match::_snk_one(Any group)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
     SNK_ROOTS(this, group, (::snk::re::Match<str>*) self_1, (Any) _group_1, (Any) tmp_1,
             (std::variant<Int, str>) tmp_2, (Optional<str>) _getitem_1,
-            (::snk::re::Match<bytes>*) _of_b_1, (::snk::re::Match<bytes>*) self_2, (Any) _group_2,
-            (Any) tmp_3, (std::variant<Int, str>) tmp_4, (Optional<bytes>) _getitem_2);
+            (::snk::re::Match<bytes>*) _snk_of_b_1, (::snk::re::Match<bytes>*) self_2,
+            (Any) _group_2, (Any) tmp_3, (std::variant<Int, str>) tmp_4,
+            (Optional<bytes>) _getitem_2);
 
-    if (this->_s != none) {
-        // L66: return self._s[_group(group)]
-        SNK_REQUIRE(py::not_none_ok(this->_s, "field '_s' of 'Match'", "Match"), 66);  SNK_GC();
-        ::snk::re::Match<str>* self_1 = py::not_none(this->_s);  SNK_KEEP(self_1);
+    if (this->_snk_s != none) {
+        // L66: return self._snk_s[_group(group)]
+        SNK_REQUIRE(py::not_none_ok(this->_snk_s, "field '_snk_s' of 'Match'", "Match"), 66);
+                SNK_GC();
+        ::snk::re::Match<str>* self_1 = py::not_none(this->_snk_s);  SNK_KEEP(self_1);
         Any _group_1 = _dyn_re::_group(group);  SNK_KEEP(_group_1); SNK_CHECK(66);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
                 {_group_1, py::box(str("int | str")), py::box(&py::int_type),
@@ -83,9 +85,9 @@ Any Match::_one(Any group)
                 SNK_KEEP(_getitem_1); SNK_CHECK(66);
         return std::visit([](const auto& v) { return py::box(v); }, _getitem_1);
     }
-    // L67: return self._of_b()[_group(group)]
-    ::snk::re::Match<bytes>* _of_b_1 = _of_b();  SNK_KEEP(_of_b_1); SNK_CHECK(67);
-    ::snk::re::Match<bytes>* self_2 = _of_b_1;  SNK_KEEP(self_2);
+    // L67: return self._snk_of_b()[_group(group)]
+    ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_KEEP(_snk_of_b_1); SNK_CHECK(67);
+    ::snk::re::Match<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
     Any _group_2 = _dyn_re::_group(group);  SNK_KEEP(_group_2); SNK_CHECK(67);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
             {_group_2, py::box(str("int | str")), py::box(&py::int_type),
@@ -102,43 +104,44 @@ Any Match::group(tuple_of<Any> _dyn_groups)
 {
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), this, _dyn_groups, (Any) groups, (Any) value_1,
-            (::snk::re::Match<bytes>*) _of_b_1, (Int) tmp_2, (list<Any>) comp, (Any) g,
+            (::snk::re::Match<bytes>*) _snk_of_b_1, (Int) tmp_2, (list<Any>) comp, (Any) g,
             (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1);
 
     Any groups = py::box(_dyn_groups);  SNK_KEEP(groups);
     // L73: if not groups:
-    //          return self._s.group() if self._s is not None else self._of_b().group()
+    //          return self._snk_s.group() if self._snk_s is not None else self._snk_of_b().group()
     bool tmp_1 = py::dyn::truth(groups);  SNK_CHECK(73);
     if (!tmp_1) {
-        // L74: return self._s.group() if self._s is not None else self._of_b().group()
+        // L74: return self._snk_s.group() if self._snk_s is not None else self._snk_of_b().group()
         Any value_1;  SNK_KEEP(value_1);
-        if (this->_s != none) {
-            SNK_REQUIRE(py::not_none_attr_ok(this->_s, "group"), 74);
-            value_1 = py::box(py::not_none(this->_s)->_whole());  SNK_KEEP(value_1);
+        if (this->_snk_s != none) {
+            SNK_REQUIRE(py::not_none_attr_ok(this->_snk_s, "group"), 74);
+            value_1 = py::box(py::not_none(this->_snk_s)->_whole());  SNK_KEEP(value_1);
         } else {
-            ::snk::re::Match<bytes>* _of_b_1 = _of_b();  SNK_KEEP(_of_b_1); SNK_CHECK(74);
-            value_1 = py::box(_of_b_1->_whole());  SNK_KEEP(value_1); SNK_DROP(_of_b_1);
+            ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();
+                    SNK_KEEP(_snk_of_b_1); SNK_CHECK(74);
+            value_1 = py::box(_snk_of_b_1->_whole());  SNK_KEEP(value_1); SNK_DROP(_snk_of_b_1);
         }
         return value_1;
     }
     // L75: if len(groups) == 1:
-    //          return self._one(groups[0])
+    //          return self._snk_one(groups[0])
     Int tmp_2 = py::dyn::len(groups);  SNK_KEEP(tmp_2); SNK_CHECK(75);
     if (tmp_2 == 1) {
-        // L76: return self._one(groups[0])
+        // L76: return self._snk_one(groups[0])
         Any tmp_3 = py::dyn::getitem(groups, py::box(Int(0)));  SNK_CHECK(76);
-        Any _one_1 = _one(tmp_3);  SNK_CHECK(76);
-        return _one_1;
+        Any _snk_one_1 = _snk_one(tmp_3);  SNK_CHECK(76);
+        return _snk_one_1;
     }
-    // L77: return tuple([self._one(g) for g in groups])
+    // L77: return tuple([self._snk_one(g) for g in groups])
     list<Any> comp;  SNK_KEEP(comp);
     Any g;  SNK_KEEP(g);
     Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {groups}));
             SNK_KEEP(tmp_4); SNK_CHECK(77);
     Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
     while (generator_1->next(g)) {  SNK_KEEP(g);
-        Any _one_2 = _one(g);  SNK_CHECK(77);
-        comp.append(_one_2);  SNK_CHECK(77);
+        Any _snk_one_2 = _snk_one(g);  SNK_CHECK(77);
+        comp.append(_snk_one_2);  SNK_CHECK(77);
     }
             SNK_KEEP(g); SNK_CHECK(77);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});  SNK_CHECK(77);
@@ -149,11 +152,11 @@ Any Match::group(tuple_of<Any> _dyn_groups)
 // Return self[key].
 Any Match::snk_u_ZuZugetitem_Zu(Any group)
 {
-    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) _one_1);
+    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) _snk_one_1);
 
-    // L81: return self._one(group)
-    Any _one_1 = _one(group);  SNK_KEEP(_one_1); SNK_CHECK_GC(81);
-    return _one_1;
+    // L81: return self._snk_one(group)
+    Any _snk_one_1 = _snk_one(group);  SNK_KEEP(_snk_one_1); SNK_CHECK_GC(81);
+    return _snk_one_1;
 }
 
 // L83: def groups(self, default=None):
@@ -173,7 +176,7 @@ Any Match::groups(Any default_)
                     (Any) tmp_5);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     // L89: for i in range(1, self.re.groups + 1):
-    //          part = self._one(i)
+    //          part = self._snk_one(i)
     //          out.append(default if part is None else part)
     Int _dyn_i_89_8_from_1 = Int(1);  SNK_KEEP(_dyn_i_89_8_from_1);
     Any tmp_1 = py::dyn::getattr(site_groups_1, this->re);  SNK_KEEP(tmp_1); SNK_CHECK(89);
@@ -195,7 +198,7 @@ Any Match::groups(Any default_)
                     SNK_KEEP(_dyn_i_89_8_big_1); SNK_KEEP_MOVED(_dyn_i_89_8_range_1);
                     SNK_GC_POLL(89);
             i = py::box(_dyn_i_89_8_big_1);  SNK_KEEP(i);
-            part = _one(i);  SNK_KEEP(part); SNK_CHECK(90);
+            part = _snk_one(i);  SNK_KEEP(part); SNK_CHECK(90);
             py::dyn::callmethod(site_append_2, out_, {part.is_none() ? default_ : part});
                     SNK_CHECK(91);
         }
@@ -207,7 +210,7 @@ Any Match::groups(Any default_)
                     py::range_block_end(_dyn_i_89_8, _dyn_i_89_8_b_1, 1);
             for (; _dyn_i_89_8 < _dyn_i_89_8_end_1; _dyn_i_89_8++) {  SNK_GC();
                 i = py::box(Int(_dyn_i_89_8));  SNK_KEEP(i);
-                part = _one(i);  SNK_KEEP(part); SNK_CHECK(90);
+                part = _snk_one(i);  SNK_KEEP(part); SNK_CHECK(90);
                 py::dyn::callmethod(site_append_1, out_, {part.is_none() ? default_ : part});
                         SNK_CHECK(91);
             }
@@ -234,7 +237,7 @@ Any Match::groupdict(Any default_)
     out_ = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(out_); SNK_CHECK(99);
     Any _dyn_name_100_8;  SNK_KEEP(_dyn_name_100_8);
     // L100: for name in self.re.groupindex:
-    //           part = self._one(name)
+    //           part = self._snk_one(name)
     //           out[name] = default if part is None else part
     Any tmp_1 = py::dyn::getattr(site_groupindex_1, this->re);  SNK_KEEP(tmp_1); SNK_CHECK(100);
     Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
@@ -242,7 +245,7 @@ Any Match::groupdict(Any default_)
     Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_name_100_8)) {  SNK_KEEP(_dyn_name_100_8);
         name = _dyn_name_100_8;  SNK_KEEP(name);
-        part = _one(name);  SNK_KEEP(part); SNK_CHECK(101);
+        part = _snk_one(name);  SNK_KEEP(part); SNK_CHECK(101);
         py::dyn::setitem(out_, name, part.is_none() ? default_ : part);  SNK_CHECK(102);
     }
             SNK_KEEP(_dyn_name_100_8); SNK_CHECK(100);
@@ -255,16 +258,16 @@ Any Match::start(Any group)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
-    // L107: return self._s.start(_group(group)) if self._s is not None else
-    //         self._of_b().start(_group(group))
+    // L107: return self._snk_s.start(_group(group)) if self._snk_s is not None else
+    //         self._snk_of_b().start(_group(group))
     Int value_1;
             SNK_ROOTS(this, group, value_1, (::snk::re::Match<str>*) self_1, (Any) _group_1,
-                    (Any) tmp_1, (std::variant<Int, str>) tmp_2, (::snk::re::Match<bytes>*) _of_b_1,
-                    (::snk::re::Match<bytes>*) self_2, (Any) _group_2, (Any) tmp_3,
-                    (std::variant<Int, str>) tmp_4);
-    if (this->_s != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_s, "start"), 107);
-        ::snk::re::Match<str>* self_1 = py::not_none(this->_s);  SNK_KEEP(self_1);
+                    (Any) tmp_1, (std::variant<Int, str>) tmp_2,
+                    (::snk::re::Match<bytes>*) _snk_of_b_1, (::snk::re::Match<bytes>*) self_2,
+                    (Any) _group_2, (Any) tmp_3, (std::variant<Int, str>) tmp_4);
+    if (this->_snk_s != none) {
+        SNK_REQUIRE(py::not_none_attr_ok(this->_snk_s, "start"), 107);
+        ::snk::re::Match<str>* self_1 = py::not_none(this->_snk_s);  SNK_KEEP(self_1);
         Any _group_1 = _dyn_re::_group(group);  SNK_KEEP(_group_1); SNK_CHECK(107);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
                 {_group_1, py::box(str("int | str")), py::box(&py::int_type),
@@ -275,13 +278,13 @@ Any Match::start(Any group)
         Int start_1 = self_1->start(tmp_2);  SNK_DROP(self_1, tmp_2); SNK_CHECK(107);
         value_1 = start_1;  SNK_KEEP(value_1);
     } else {
-        ::snk::re::Match<bytes>* _of_b_1 = _of_b();  SNK_KEEP(_of_b_1); SNK_CHECK(107);
-        ::snk::re::Match<bytes>* self_2 = _of_b_1;  SNK_KEEP(self_2);
+        ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_KEEP(_snk_of_b_1); SNK_CHECK(107);
+        ::snk::re::Match<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
         Any _group_2 = _dyn_re::_group(group);  SNK_KEEP(_group_2); SNK_CHECK(107);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
                 {_group_2, py::box(str("int | str")), py::box(&py::int_type),
                 py::box(&py::StrObject::descriptor)});
-                SNK_KEEP(tmp_3); SNK_DROP(_group_2, _of_b_1); SNK_CHECK_GC(107);
+                SNK_KEEP(tmp_3); SNK_DROP(_group_2, _snk_of_b_1); SNK_CHECK_GC(107);
         std::variant<Int, str> tmp_4 = py::dyn::to_union<std::variant<Int, str>>(tmp_3,
                 "int | str");  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(107);
         Int start_2 = self_2->start(tmp_4);  SNK_DROP(self_2, tmp_4); SNK_CHECK(107);
@@ -297,16 +300,16 @@ Any Match::end(Any group)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
-    // L111: return self._s.end(_group(group)) if self._s is not None else
-    //         self._of_b().end(_group(group))
+    // L111: return self._snk_s.end(_group(group)) if self._snk_s is not None else
+    //         self._snk_of_b().end(_group(group))
     Int value_1;
             SNK_ROOTS(this, group, value_1, (::snk::re::Match<str>*) self_1, (Any) _group_1,
-                    (Any) tmp_1, (std::variant<Int, str>) tmp_2, (::snk::re::Match<bytes>*) _of_b_1,
-                    (::snk::re::Match<bytes>*) self_2, (Any) _group_2, (Any) tmp_3,
-                    (std::variant<Int, str>) tmp_4);
-    if (this->_s != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_s, "end"), 111);
-        ::snk::re::Match<str>* self_1 = py::not_none(this->_s);  SNK_KEEP(self_1);
+                    (Any) tmp_1, (std::variant<Int, str>) tmp_2,
+                    (::snk::re::Match<bytes>*) _snk_of_b_1, (::snk::re::Match<bytes>*) self_2,
+                    (Any) _group_2, (Any) tmp_3, (std::variant<Int, str>) tmp_4);
+    if (this->_snk_s != none) {
+        SNK_REQUIRE(py::not_none_attr_ok(this->_snk_s, "end"), 111);
+        ::snk::re::Match<str>* self_1 = py::not_none(this->_snk_s);  SNK_KEEP(self_1);
         Any _group_1 = _dyn_re::_group(group);  SNK_KEEP(_group_1); SNK_CHECK(111);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
                 {_group_1, py::box(str("int | str")), py::box(&py::int_type),
@@ -317,13 +320,13 @@ Any Match::end(Any group)
         Int end_1 = self_1->end(tmp_2);  SNK_DROP(self_1, tmp_2); SNK_CHECK(111);
         value_1 = end_1;  SNK_KEEP(value_1);
     } else {
-        ::snk::re::Match<bytes>* _of_b_1 = _of_b();  SNK_KEEP(_of_b_1); SNK_CHECK(111);
-        ::snk::re::Match<bytes>* self_2 = _of_b_1;  SNK_KEEP(self_2);
+        ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_KEEP(_snk_of_b_1); SNK_CHECK(111);
+        ::snk::re::Match<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
         Any _group_2 = _dyn_re::_group(group);  SNK_KEEP(_group_2); SNK_CHECK(111);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
                 {_group_2, py::box(str("int | str")), py::box(&py::int_type),
                 py::box(&py::StrObject::descriptor)});
-                SNK_KEEP(tmp_3); SNK_DROP(_group_2, _of_b_1); SNK_CHECK_GC(111);
+                SNK_KEEP(tmp_3); SNK_DROP(_group_2, _snk_of_b_1); SNK_CHECK_GC(111);
         std::variant<Int, str> tmp_4 = py::dyn::to_union<std::variant<Int, str>>(tmp_3,
                 "int | str");  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(111);
         Int end_2 = self_2->end(tmp_4);  SNK_DROP(self_2, tmp_4); SNK_CHECK(111);
@@ -354,17 +357,17 @@ SNK_SMALL Any Match::expand(Any template_)
     SNK_ROOTS_IN(py::ctx(), this, template_, (::snk::re::Match<str>*) self_1,
             (::snk::re::Match<bytes>*) self_2);
 
-    if (this->_s != none) {
-        // L120: return self._s.expand(_str(template))
-        SNK_REQUIRE(py::not_none_attr_ok(this->_s, "expand"), 120);
-        ::snk::re::Match<str>* self_1 = py::not_none(this->_s);  SNK_KEEP(self_1);
+    if (this->_snk_s != none) {
+        // L120: return self._snk_s.expand(_str(template))
+        SNK_REQUIRE(py::not_none_attr_ok(this->_snk_s, "expand"), 120);
+        ::snk::re::Match<str>* self_1 = py::not_none(this->_snk_s);  SNK_KEEP(self_1);
         str _str_1 = _dyn_re::_str(template_);  SNK_CHECK(120);
         str expand_1 = self_1->expand(_str_1);  SNK_DROP(self_1); SNK_CHECK(120);
         return py::box(expand_1);
     }
-    // L121: return self._of_b().expand(_bytes(template))
-    ::snk::re::Match<bytes>* _of_b_1 = _of_b();  SNK_CHECK(121);
-    ::snk::re::Match<bytes>* self_2 = _of_b_1;  SNK_KEEP(self_2);
+    // L121: return self._snk_of_b().expand(_bytes(template))
+    ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(121);
+    ::snk::re::Match<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
     bytes _bytes_1 = _dyn_re::_bytes(template_);  SNK_DROP(template_); SNK_CHECK(121);
     bytes expand_2 = self_2->expand(_bytes_1);  SNK_DROP(self_2); SNK_CHECK(121);
     return py::box(expand_2);
@@ -376,14 +379,14 @@ SNK_SMALL Any Match::pos()
 {
     SNK_LIB_FRAME(Any);
 
-    // L126: return self._s.pos if self._s is not None else self._of_b().pos
+    // L126: return self._snk_s.pos if self._snk_s is not None else self._snk_of_b().pos
     Int value_1;
-    if (this->_s != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_s, "pos"), 126);
-        value_1 = py::not_none(this->_s)->pos;
+    if (this->_snk_s != none) {
+        SNK_REQUIRE(py::not_none_attr_ok(this->_snk_s, "pos"), 126);
+        value_1 = py::not_none(this->_snk_s)->pos;
     } else {
-        ::snk::re::Match<bytes>* _of_b_1 = _of_b();  SNK_CHECK(126);
-        value_1 = _of_b_1->pos;
+        ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(126);
+        value_1 = _snk_of_b_1->pos;
     }
     return py::box(value_1);
 }
@@ -394,14 +397,14 @@ SNK_SMALL Any Match::endpos()
 {
     SNK_LIB_FRAME(Any);
 
-    // L131: return self._s.endpos if self._s is not None else self._of_b().endpos
+    // L131: return self._snk_s.endpos if self._snk_s is not None else self._snk_of_b().endpos
     Int value_1;
-    if (this->_s != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_s, "endpos"), 131);
-        value_1 = py::not_none(this->_s)->endpos;
+    if (this->_snk_s != none) {
+        SNK_REQUIRE(py::not_none_attr_ok(this->_snk_s, "endpos"), 131);
+        value_1 = py::not_none(this->_snk_s)->endpos;
     } else {
-        ::snk::re::Match<bytes>* _of_b_1 = _of_b();  SNK_CHECK(131);
-        value_1 = _of_b_1->endpos;
+        ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(131);
+        value_1 = _snk_of_b_1->endpos;
     }
     return py::box(value_1);
 }
@@ -412,14 +415,14 @@ SNK_SMALL Any Match::lastindex()
 {
     SNK_LIB_FRAME(Any);
 
-    // L136: return self._s.lastindex if self._s is not None else self._of_b().lastindex
+    // L136: return self._snk_s.lastindex if self._snk_s is not None else self._snk_of_b().lastindex
     Optional<Int> value_1;
-    if (this->_s != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_s, "lastindex"), 136);
-        value_1 = py::not_none(this->_s)->lastindex;
+    if (this->_snk_s != none) {
+        SNK_REQUIRE(py::not_none_attr_ok(this->_snk_s, "lastindex"), 136);
+        value_1 = py::not_none(this->_snk_s)->lastindex;
     } else {
-        ::snk::re::Match<bytes>* _of_b_1 = _of_b();  SNK_CHECK(136);
-        value_1 = _of_b_1->lastindex;
+        ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(136);
+        value_1 = _snk_of_b_1->lastindex;
     }
     return std::visit([](const auto& v) { return py::box(v); }, value_1);
 }
@@ -430,14 +433,14 @@ SNK_SMALL Any Match::lastgroup()
 {
     SNK_LIB_FRAME(Any);
 
-    // L141: return self._s.lastgroup if self._s is not None else self._of_b().lastgroup
+    // L141: return self._snk_s.lastgroup if self._snk_s is not None else self._snk_of_b().lastgroup
     Optional<str> value_1;
-    if (this->_s != none) {
-        SNK_REQUIRE(py::not_none_attr_ok(this->_s, "lastgroup"), 141);
-        value_1 = py::not_none(this->_s)->lastgroup();
+    if (this->_snk_s != none) {
+        SNK_REQUIRE(py::not_none_attr_ok(this->_snk_s, "lastgroup"), 141);
+        value_1 = py::not_none(this->_snk_s)->lastgroup();
     } else {
-        ::snk::re::Match<bytes>* _of_b_1 = _of_b();  SNK_CHECK(141);
-        value_1 = _of_b_1->lastgroup();
+        ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(141);
+        value_1 = _snk_of_b_1->lastgroup();
     }
     return std::visit([](const auto& v) { return py::box(v); }, value_1);
 }
@@ -493,15 +496,15 @@ SNK_SMALL str Match::repr_()
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;
-    // L148: return repr(self._s) if self._s is not None else repr(self._of_b())
-    str value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1, (::snk::re::Match<bytes>*) _of_b_1);
-    if (this->_s != none) {
-        SNK_REQUIRE(py::not_none_ok(this->_s, "field '_s' of 'Match'", "Match"), 148);
-        str tmp_1 = str(repr_text(py::not_none(this->_s)));  SNK_CHECK(148);
+    // L148: return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
+    str value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1, (::snk::re::Match<bytes>*) _snk_of_b_1);
+    if (this->_snk_s != none) {
+        SNK_REQUIRE(py::not_none_ok(this->_snk_s, "field '_snk_s' of 'Match'", "Match"), 148);
+        str tmp_1 = str(repr_text(py::not_none(this->_snk_s)));  SNK_CHECK(148);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        ::snk::re::Match<bytes>* _of_b_1 = _of_b();  SNK_KEEP(_of_b_1); SNK_CHECK(148);
-        str tmp_2 = str(repr_text(_of_b_1));  SNK_CHECK(148);
+        ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_KEEP(_snk_of_b_1); SNK_CHECK(148);
+        str tmp_2 = str(repr_text(_snk_of_b_1));  SNK_CHECK(148);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -644,36 +647,37 @@ void Pattern::init_(::snk::re::Pattern<str>* s, ::snk::re::Pattern<bytes>* b)
 {
     SNK_LIB_FRAME(void);
 
-    py::set_field(this, &Pattern::_s, &Pattern::fields_set_, 0) = s;
-    py::set_field(this, &Pattern::_b, &Pattern::fields_set_, 1) = b;
-    // L173: self.groups: int = self._s.groups if self._s is not None else self._of_b().groups   #
-    //         The number of capturing groups in the pattern.
-    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 173);
+    py::set_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0) = s;
+    py::set_field(this, &Pattern::_snk_b, &Pattern::fields_set_, 1) = b;
+    // L173: self.groups: int = self._snk_s.groups if self._snk_s is not None else
+    //         self._snk_of_b().groups   # The number of capturing groups in the pattern.
+    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 173);
     Int value_1;
-    if (py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s") != none) {
-        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 173);
+    if (py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s") != none) {
+        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 173);
         SNK_REQUIRE(py::not_none_attr_ok(
-                py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"), "groups"), 173);
+                py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s"),
+                "groups"), 173);
         value_1 =
-                py::not_none(py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0,
-                "_s"))->groups;
+                py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
+                "_snk_s"))->groups;
     } else {
-        ::snk::re::Pattern<bytes>* _of_b_1 = _of_b();  SNK_CHECK(173);
-        value_1 = _of_b_1->groups;
+        ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(173);
+        value_1 = _snk_of_b_1->groups;
     }
     py::set_field(this, &Pattern::groups, &Pattern::fields_set_, 2) =
             py::stored<Int>(this, value_1);
 }
 
-// L175: def _of_b(self) -> re.Pattern[bytes]:
-::snk::re::Pattern<bytes>* Pattern::_of_b()
+// L175: def _snk_of_b(self) -> re.Pattern[bytes]:
+::snk::re::Pattern<bytes>* Pattern::_snk_of_b()
 {
     SNK_LIB_FRAME(::snk::re::Pattern<bytes>*);
 
-    // L176: b: re.Pattern[bytes] | None = self._b
-    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 1, "_b"), 176);
-    ::snk::re::Pattern<bytes>* b = py::get_field(this, &Pattern::_b, &Pattern::fields_set_, 1,
-            "_b");
+    // L176: b: re.Pattern[bytes] | None = self._snk_b
+    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 1, "_snk_b"), 176);
+    ::snk::re::Pattern<bytes>* b = py::get_field(this, &Pattern::_snk_b, &Pattern::fields_set_, 1,
+            "_snk_b");
     if (b == none) {
         // L178: raise RuntimeError("a pattern of neither a str nor a bytes")
         SNK_RAISE(py::exception_with<RuntimeError>(
@@ -688,20 +692,21 @@ Any Pattern::pattern()
 {
     SNK_LIB_FRAME(Any);
 
-    // L184: return self._s.pattern if self._s is not None else self._of_b().pattern
-    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 184);
+    // L184: return self._snk_s.pattern if self._snk_s is not None else self._snk_of_b().pattern
+    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 184);
     Any value_1;
-    if (py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s") != none) {
-        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 184);
+    if (py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s") != none) {
+        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 184);
         SNK_REQUIRE(py::not_none_attr_ok(
-                py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"), "pattern"), 184);
+                py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s"),
+                "pattern"), 184);
         value_1 =
                 py::box(
-                py::not_none(py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0,
-                "_s"))->pattern);
+                py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
+                "_snk_s"))->pattern);
     } else {
-        ::snk::re::Pattern<bytes>* _of_b_1 = _of_b();  SNK_CHECK(184);
-        value_1 = py::box(_of_b_1->pattern);
+        ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(184);
+        value_1 = py::box(_snk_of_b_1->pattern);
     }
     return value_1;
 }
@@ -712,19 +717,20 @@ Any Pattern::flags()
 {
     SNK_LIB_FRAME(Any);
 
-    // L189: return self._s.flags if self._s is not None else self._of_b().flags
-    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 189);
+    // L189: return self._snk_s.flags if self._snk_s is not None else self._snk_of_b().flags
+    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 189);
     Int value_1;
-    if (py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s") != none) {
-        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 189);
+    if (py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s") != none) {
+        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 189);
         SNK_REQUIRE(py::not_none_attr_ok(
-                py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"), "flags"), 189);
+                py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s"), "flags"),
+                189);
         value_1 =
-                py::not_none(py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0,
-                "_s"))->flags;
+                py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
+                "_snk_s"))->flags;
     } else {
-        ::snk::re::Pattern<bytes>* _of_b_1 = _of_b();  SNK_CHECK(189);
-        value_1 = _of_b_1->flags;
+        ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(189);
+        value_1 = _snk_of_b_1->flags;
     }
     return py::box(value_1);
 }
@@ -735,23 +741,24 @@ Any Pattern::groupindex()
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
-    // L194: names: dict[str, int] = self._s.groupindex if self._s is not None else
-    //         self._of_b().groupindex
-    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 194);
+    // L194: names: dict[str, int] = self._snk_s.groupindex if self._snk_s is not None else
+    //         self._snk_of_b().groupindex
+    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 194);
     dict<str, Int> value_1 = py::unset<dict<str, Int>>();
-            SNK_ROOTS(this, value_1, (::snk::re::Pattern<bytes>*) _of_b_1, (dict<str, Int>) names,
-                    (Any) comp, (str) name, (Any) snk_u, (Int) item_1);
-    if (py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s") != none) {
-        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 194);
+            SNK_ROOTS(this, value_1, (::snk::re::Pattern<bytes>*) _snk_of_b_1,
+                    (dict<str, Int>) names, (Any) comp, (str) name, (Any) snk_u, (Int) item_1);
+    if (py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s") != none) {
+        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 194);
         SNK_REQUIRE(py::not_none_attr_ok(
-                py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"), "groupindex"),
-                194);
+                py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s"),
+                "groupindex"), 194);
         value_1 =
-                py::not_none(py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0,
-                "_s"))->groupindex();  SNK_KEEP(value_1); SNK_GC();
+                py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
+                "_snk_s"))->groupindex();  SNK_KEEP(value_1); SNK_GC();
     } else {
-        ::snk::re::Pattern<bytes>* _of_b_1 = _of_b();  SNK_KEEP(_of_b_1); SNK_CHECK(194);
-        value_1 = _of_b_1->groupindex();  SNK_KEEP(value_1); SNK_DROP(_of_b_1); SNK_GC();
+        ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();
+                SNK_KEEP(_snk_of_b_1); SNK_CHECK(194);
+        value_1 = _snk_of_b_1->groupindex();  SNK_KEEP(value_1); SNK_DROP(_snk_of_b_1); SNK_GC();
     }
     dict<str, Int> names = value_1;  SNK_KEEP(names);
     // L195: return {name: names[name] for name in names}
@@ -766,8 +773,8 @@ Any Pattern::groupindex()
     return comp;
 }
 
-// L197: def _of_str(self, string, m: re.Match[str] | None):
-Any Pattern::_of_str(Any string, ::snk::re::Match<str>* m)
+// L197: def _snk_of_str(self, string, m: re.Match[str] | None):
+Any Pattern::_snk_of_str(Any string, ::snk::re::Match<str>* m)
 {
     SNK_LIB_FRAME(Any);
 
@@ -783,8 +790,8 @@ Any Pattern::_of_str(Any string, ::snk::re::Match<str>* m)
     return value_1;
 }
 
-// L200: def _of_bytes(self, string, m: re.Match[bytes] | None):
-Any Pattern::_of_bytes(Any string, ::snk::re::Match<bytes>* m)
+// L200: def _snk_of_bytes(self, string, m: re.Match[bytes] | None):
+Any Pattern::_snk_of_bytes(Any string, ::snk::re::Match<bytes>* m)
 {
     SNK_LIB_FRAME(Any);
 
@@ -816,35 +823,36 @@ Any Pattern::match(Any string, Any pos, Any endpos)
     if (tmp_2) {
         endpos = _dyn_re::snk_u_Zudyndef_PatternZd_matchZd_endpos;  SNK_KEEP(endpos);
     }
-    // L205: if self._s is not None:
-    //           return self._of_str(string, self._s.match(_str(string), pos, endpos))
-    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 205);
-    if (py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s") != none) {
-        // L206: return self._of_str(string, self._s.match(_str(string), pos, endpos))
-        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 206);
+    // L205: if self._snk_s is not None:
+    //           return self._snk_of_str(string, self._snk_s.match(_str(string), pos, endpos))
+    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 205);
+    if (py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s") != none) {
+        // L206: return self._snk_of_str(string, self._snk_s.match(_str(string), pos, endpos))
+        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 206);
         SNK_REQUIRE(py::not_none_attr_ok(
-                py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"), "match"), 206);
+                py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s"), "match"),
+                206);
         ::snk::re::Pattern<str>* self_1 =
-                py::not_none(py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"));
-                SNK_KEEP(self_1);
+                py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
+                "_snk_s"));  SNK_KEEP(self_1);
         str _str_1 = _dyn_re::_str(string);  SNK_CHECK(206);
         Int tmp_3 = py::dyn::to_int(pos);  SNK_CHECK(206);
         Int tmp_4 = py::dyn::to_int(endpos);  SNK_CHECK(206);
         ::snk::re::Match<str>* match_1 = self_1->match(_str_1, tmp_3, tmp_4);
                 SNK_DROP(self_1); SNK_CHECK(206);
-        Any _of_str_1 = _of_str(string, match_1);  SNK_CHECK(206);
-        return _of_str_1;
+        Any _snk_of_str_1 = _snk_of_str(string, match_1);  SNK_CHECK(206);
+        return _snk_of_str_1;
     }
-    // L207: return self._of_bytes(string, self._of_b().match(_bytes(string), pos, endpos))
-    ::snk::re::Pattern<bytes>* _of_b_1 = _of_b();  SNK_CHECK(207);
-    ::snk::re::Pattern<bytes>* self_2 = _of_b_1;  SNK_KEEP(self_2);
+    // L207: return self._snk_of_bytes(string, self._snk_of_b().match(_bytes(string), pos, endpos))
+    ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(207);
+    ::snk::re::Pattern<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
     bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_CHECK(207);
     Int tmp_5 = py::dyn::to_int(pos);  SNK_DROP(pos); SNK_CHECK(207);
     Int tmp_6 = py::dyn::to_int(endpos);  SNK_DROP(endpos); SNK_CHECK(207);
     ::snk::re::Match<bytes>* match_2 = self_2->match(_bytes_1, tmp_5, tmp_6);
             SNK_DROP(self_2); SNK_CHECK(207);
-    Any _of_bytes_1 = _of_bytes(string, match_2);  SNK_CHECK(207);
-    return _of_bytes_1;
+    Any _snk_of_bytes_1 = _snk_of_bytes(string, match_2);  SNK_CHECK(207);
+    return _snk_of_bytes_1;
 }
 
 // L209: def fullmatch(self, string, pos=0, endpos=_END):
@@ -863,36 +871,37 @@ Any Pattern::fullmatch(Any string, Any pos, Any endpos)
     if (tmp_2) {
         endpos = _dyn_re::snk_u_Zudyndef_PatternZd_fullmatchZd_endpos;  SNK_KEEP(endpos);
     }
-    // L211: if self._s is not None:
-    //           return self._of_str(string, self._s.fullmatch(_str(string), pos, endpos))
-    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 211);
-    if (py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s") != none) {
-        // L212: return self._of_str(string, self._s.fullmatch(_str(string), pos, endpos))
-        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 212);
+    // L211: if self._snk_s is not None:
+    //           return self._snk_of_str(string, self._snk_s.fullmatch(_str(string), pos, endpos))
+    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 211);
+    if (py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s") != none) {
+        // L212: return self._snk_of_str(string, self._snk_s.fullmatch(_str(string), pos, endpos))
+        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 212);
         SNK_REQUIRE(py::not_none_attr_ok(
-                py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"), "fullmatch"),
-                212);
+                py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s"),
+                "fullmatch"), 212);
         ::snk::re::Pattern<str>* self_1 =
-                py::not_none(py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"));
-                SNK_KEEP(self_1);
+                py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
+                "_snk_s"));  SNK_KEEP(self_1);
         str _str_1 = _dyn_re::_str(string);  SNK_CHECK(212);
         Int tmp_3 = py::dyn::to_int(pos);  SNK_CHECK(212);
         Int tmp_4 = py::dyn::to_int(endpos);  SNK_CHECK(212);
         ::snk::re::Match<str>* fullmatch_1 = self_1->fullmatch(_str_1, tmp_3, tmp_4);
                 SNK_DROP(self_1); SNK_CHECK(212);
-        Any _of_str_1 = _of_str(string, fullmatch_1);  SNK_CHECK(212);
-        return _of_str_1;
+        Any _snk_of_str_1 = _snk_of_str(string, fullmatch_1);  SNK_CHECK(212);
+        return _snk_of_str_1;
     }
-    // L213: return self._of_bytes(string, self._of_b().fullmatch(_bytes(string), pos, endpos))
-    ::snk::re::Pattern<bytes>* _of_b_1 = _of_b();  SNK_CHECK(213);
-    ::snk::re::Pattern<bytes>* self_2 = _of_b_1;  SNK_KEEP(self_2);
+    // L213: return self._snk_of_bytes(string, self._snk_of_b().fullmatch(_bytes(string), pos,
+    //         endpos))
+    ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(213);
+    ::snk::re::Pattern<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
     bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_CHECK(213);
     Int tmp_5 = py::dyn::to_int(pos);  SNK_DROP(pos); SNK_CHECK(213);
     Int tmp_6 = py::dyn::to_int(endpos);  SNK_DROP(endpos); SNK_CHECK(213);
     ::snk::re::Match<bytes>* fullmatch_2 = self_2->fullmatch(_bytes_1, tmp_5, tmp_6);
             SNK_DROP(self_2); SNK_CHECK(213);
-    Any _of_bytes_1 = _of_bytes(string, fullmatch_2);  SNK_CHECK(213);
-    return _of_bytes_1;
+    Any _snk_of_bytes_1 = _snk_of_bytes(string, fullmatch_2);  SNK_CHECK(213);
+    return _snk_of_bytes_1;
 }
 
 // L215: def search(self, string, pos=0, endpos=_END):
@@ -913,35 +922,36 @@ Any Pattern::search(Any string, Any pos, Any endpos)
     if (tmp_2) {
         endpos = _dyn_re::snk_u_Zudyndef_PatternZd_searchZd_endpos;  SNK_KEEP(endpos);
     }
-    // L219: if self._s is not None:
-    //           return self._of_str(string, self._s.search(_str(string), pos, endpos))
-    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 219);
-    if (py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s") != none) {
-        // L220: return self._of_str(string, self._s.search(_str(string), pos, endpos))
-        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 220);
+    // L219: if self._snk_s is not None:
+    //           return self._snk_of_str(string, self._snk_s.search(_str(string), pos, endpos))
+    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 219);
+    if (py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s") != none) {
+        // L220: return self._snk_of_str(string, self._snk_s.search(_str(string), pos, endpos))
+        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 220);
         SNK_REQUIRE(py::not_none_attr_ok(
-                py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"), "search"), 220);
+                py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s"),
+                "search"), 220);
         ::snk::re::Pattern<str>* self_1 =
-                py::not_none(py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"));
-                SNK_KEEP(self_1);
+                py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
+                "_snk_s"));  SNK_KEEP(self_1);
         str _str_1 = _dyn_re::_str(string);  SNK_CHECK(220);
         Int tmp_3 = py::dyn::to_int(pos);  SNK_CHECK(220);
         Int tmp_4 = py::dyn::to_int(endpos);  SNK_CHECK(220);
         ::snk::re::Match<str>* search_1 = self_1->search(_str_1, tmp_3, tmp_4);
                 SNK_DROP(self_1); SNK_CHECK(220);
-        Any _of_str_1 = _of_str(string, search_1);  SNK_CHECK(220);
-        return _of_str_1;
+        Any _snk_of_str_1 = _snk_of_str(string, search_1);  SNK_CHECK(220);
+        return _snk_of_str_1;
     }
-    // L221: return self._of_bytes(string, self._of_b().search(_bytes(string), pos, endpos))
-    ::snk::re::Pattern<bytes>* _of_b_1 = _of_b();  SNK_CHECK(221);
-    ::snk::re::Pattern<bytes>* self_2 = _of_b_1;  SNK_KEEP(self_2);
+    // L221: return self._snk_of_bytes(string, self._snk_of_b().search(_bytes(string), pos, endpos))
+    ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(221);
+    ::snk::re::Pattern<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
     bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_CHECK(221);
     Int tmp_5 = py::dyn::to_int(pos);  SNK_DROP(pos); SNK_CHECK(221);
     Int tmp_6 = py::dyn::to_int(endpos);  SNK_DROP(endpos); SNK_CHECK(221);
     ::snk::re::Match<bytes>* search_2 = self_2->search(_bytes_1, tmp_5, tmp_6);
             SNK_DROP(self_2); SNK_CHECK(221);
-    Any _of_bytes_1 = _of_bytes(string, search_2);  SNK_CHECK(221);
-    return _of_bytes_1;
+    Any _snk_of_bytes_1 = _snk_of_bytes(string, search_2);  SNK_CHECK(221);
+    return _snk_of_bytes_1;
 }
 
 // L223: def finditer(self, string, pos=0, endpos=_END):
@@ -964,19 +974,19 @@ Any Pattern::finditer(Any string, Any pos, Any endpos)
     if (tmp_2) {
         endpos = _dyn_re::snk_u_Zudyndef_PatternZd_finditerZd_endpos;  SNK_KEEP(endpos);
     }
-    // L227: if self._s is not None:
-    //           return _each_str(self, string, self._s.finditer(_str(string), pos, endpos))
-    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 227);
-    if (py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s") != none) {
-        // L228: return _each_str(self, string, self._s.finditer(_str(string), pos, endpos))
+    // L227: if self._snk_s is not None:
+    //           return _each_str(self, string, self._snk_s.finditer(_str(string), pos, endpos))
+    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 227);
+    if (py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s") != none) {
+        // L228: return _each_str(self, string, self._snk_s.finditer(_str(string), pos, endpos))
         Any tmp_3 = py::box(this);  SNK_KEEP(tmp_3); SNK_CHECK(228);
-        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 228);
+        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 228);
         SNK_REQUIRE(py::not_none_attr_ok(
-                py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"), "finditer"),
-                228);
+                py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s"),
+                "finditer"), 228);
         ::snk::re::Pattern<str>* self_1 =
-                py::not_none(py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"));
-                SNK_KEEP(self_1);
+                py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
+                "_snk_s"));  SNK_KEEP(self_1);
         str _str_1 = _dyn_re::_str(string);  SNK_CHECK(228);
         Int tmp_4 = py::dyn::to_int(pos);  SNK_CHECK(228);
         Int tmp_5 = py::dyn::to_int(endpos);  SNK_CHECK(228);
@@ -984,10 +994,11 @@ Any Pattern::finditer(Any string, Any pos, Any endpos)
                 SNK_KEEP(finditer_1); SNK_DROP(self_1);
         return py::dyn::from_generator(py::make<_dyn_re::_each_str>(tmp_3, string, finditer_1));
     }
-    // L229: return _each_bytes(self, string, self._of_b().finditer(_bytes(string), pos, endpos))
+    // L229: return _each_bytes(self, string, self._snk_of_b().finditer(_bytes(string), pos,
+    //         endpos))
     Any tmp_6 = py::box(this);  SNK_KEEP(tmp_6); SNK_CHECK(229);
-    ::snk::re::Pattern<bytes>* _of_b_1 = _of_b();  SNK_CHECK(229);
-    ::snk::re::Pattern<bytes>* self_2 = _of_b_1;  SNK_KEEP(self_2);
+    ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(229);
+    ::snk::re::Pattern<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
     bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_CHECK(229);
     Int tmp_7 = py::dyn::to_int(pos);  SNK_DROP(pos); SNK_CHECK(229);
     Int tmp_8 = py::dyn::to_int(endpos);  SNK_DROP(endpos); SNK_CHECK(229);
@@ -1083,26 +1094,27 @@ Any Pattern::split(Any string, Any maxsplit)
             SNK_ROOTS_IN(py::ctx(), this, string, maxsplit, out_, s, b,
                     (::snk::re::Pattern<str>*) self_1, (str) _str_1, (Int) tmp_1,
                     (list<Optional<str>>) split_1, (Optional<str>) _dyn_s_245_12,
-                    (::snk::re::Pattern<bytes>*) _of_b_1, (::snk::re::Pattern<bytes>*) self_2,
+                    (::snk::re::Pattern<bytes>*) _snk_of_b_1, (::snk::re::Pattern<bytes>*) self_2,
                     (bytes) _bytes_1, (Int) tmp_2, (list<Optional<bytes>>) split_2,
                     (Optional<bytes>) _dyn_b_248_12);
     out_ = py::box(list<Any>());  SNK_KEEP(out_);
-    // L244: if self._s is not None:
-    //           for s in self._s.split(_str(string), maxsplit):
+    // L244: if self._snk_s is not None:
+    //           for s in self._snk_s.split(_str(string), maxsplit):
     //               out.append(s)
     //       else:
-    //           for b in self._of_b().split(_bytes(string), maxsplit):
+    //           for b in self._snk_of_b().split(_bytes(string), maxsplit):
     //               out.append(b)
-    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 244);
-    if (py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s") != none) {
-        // L245: for s in self._s.split(_str(string), maxsplit):
+    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 244);
+    if (py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s") != none) {
+        // L245: for s in self._snk_s.split(_str(string), maxsplit):
         //           out.append(s)
-        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 245);
+        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 245);
         SNK_REQUIRE(py::not_none_attr_ok(
-                py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"), "split"), 245);
+                py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s"), "split"),
+                245);
         ::snk::re::Pattern<str>* self_1 =
-                py::not_none(py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"));
-                SNK_KEEP(self_1);
+                py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
+                "_snk_s"));  SNK_KEEP(self_1);
         str _str_1 = _dyn_re::_str(string);  SNK_KEEP(_str_1); SNK_CHECK(245);
         Int tmp_1 = py::dyn::to_int(maxsplit);  SNK_KEEP(tmp_1); SNK_CHECK(245);
         list<Optional<str>> split_1 = self_1->split(_str_1, tmp_1);
@@ -1112,10 +1124,11 @@ Any Pattern::split(Any string, Any maxsplit)
             py::dyn::callmethod(site_append_1, out_, {s});  SNK_CHECK(246);
         }
     } else {
-        // L248: for b in self._of_b().split(_bytes(string), maxsplit):
+        // L248: for b in self._snk_of_b().split(_bytes(string), maxsplit):
         //           out.append(b)
-        ::snk::re::Pattern<bytes>* _of_b_1 = _of_b();  SNK_KEEP(_of_b_1); SNK_CHECK(248);
-        ::snk::re::Pattern<bytes>* self_2 = _of_b_1;  SNK_KEEP(self_2);
+        ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();
+                SNK_KEEP(_snk_of_b_1); SNK_CHECK(248);
+        ::snk::re::Pattern<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
         bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_KEEP(_bytes_1); SNK_CHECK(248);
         Int tmp_2 = py::dyn::to_int(maxsplit);  SNK_KEEP(tmp_2); SNK_CHECK(248);
         list<Optional<bytes>> split_2 = self_2->split(_bytes_1, tmp_2);
@@ -1166,24 +1179,24 @@ Any Pattern::subn(Any repl, Any string, Any count)
                     (Any) _dyn_m_264_8, (Any) pos, (Any) tmp_5, (Any) finditer_1,
                     (Iterator<Any>*) generator_1, (Any) tmp_11, (Int) tmp_13, (Any) tmp_17);
     // L258: if not callable(repl):
-    //           if self._s is not None:
-    //               return self._s.subn(_str(repl), _str(string), count)
-    //           return self._of_b().subn(_bytes(repl), _bytes(string), count)
+    //           if self._snk_s is not None:
+    //               return self._snk_s.subn(_str(repl), _str(string), count)
+    //           return self._snk_of_b().subn(_bytes(repl), _bytes(string), count)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "callable", {repl});  SNK_KEEP(tmp_1); SNK_CHECK(258);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(258);
     if (!tmp_2) {
-        // L259: if self._s is not None:
-        //           return self._s.subn(_str(repl), _str(string), count)
-        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 259);
-        if (py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s") != none) {
-            // L260: return self._s.subn(_str(repl), _str(string), count)
-            SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 260);
+        // L259: if self._snk_s is not None:
+        //           return self._snk_s.subn(_str(repl), _str(string), count)
+        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 259);
+        if (py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s") != none) {
+            // L260: return self._snk_s.subn(_str(repl), _str(string), count)
+            SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 260);
             SNK_REQUIRE(py::not_none_attr_ok(
-                    py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"), "subn"),
-                    260);
+                    py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s"),
+                    "subn"), 260);
             ::snk::re::Pattern<str>* self_1 =
-                    py::not_none(py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"));
-                    SNK_KEEP(self_1);
+                    py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
+                    "_snk_s"));  SNK_KEEP(self_1);
             str _str_1 = _dyn_re::_str(repl);  SNK_CHECK(260);
             std::variant<fn<str(::snk::re::Match<str>*)>, str> repl_1 =
                     std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>,
@@ -1194,9 +1207,9 @@ Any Pattern::subn(Any repl, Any string, Any count)
                     SNK_DROP(repl_1, self_1); SNK_CHECK(260);
             return py::box(subn_1);
         }
-        // L261: return self._of_b().subn(_bytes(repl), _bytes(string), count)
-        ::snk::re::Pattern<bytes>* _of_b_1 = _of_b();  SNK_CHECK(261);
-        ::snk::re::Pattern<bytes>* self_2 = _of_b_1;  SNK_KEEP(self_2);
+        // L261: return self._snk_of_b().subn(_bytes(repl), _bytes(string), count)
+        ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(261);
+        ::snk::re::Pattern<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
         bytes _bytes_1 = _dyn_re::_bytes(repl);  SNK_CHECK(261);
         std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes> repl_2 =
                 std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<1>,
@@ -1353,23 +1366,24 @@ str Pattern::repr_()
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;
-    // L289: return repr(self._s) if self._s is not None else repr(self._of_b())
-    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 289);
-    str value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1, (::snk::re::Pattern<bytes>*) _of_b_1);
-    if (py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s") != none) {
-        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_s"), 289);
+    // L289: return repr(self._snk_s) if self._snk_s is not None else repr(self._snk_of_b())
+    SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 289);
+    str value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1, (::snk::re::Pattern<bytes>*) _snk_of_b_1);
+    if (py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0, "_snk_s") != none) {
+        SNK_REQUIRE(py::field_set_ok(this, &Pattern::fields_set_, 0, "_snk_s"), 289);
         SNK_REQUIRE(
-                py::not_none_ok(py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"),
-                "field '_s' of 'Pattern'", "Pattern"), 289);
+                py::not_none_ok(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
+                "_snk_s"), "field '_snk_s' of 'Pattern'", "Pattern"), 289);
         str tmp_1 =
                 str(
                 repr_text(
-                py::not_none(py::get_field(this, &Pattern::_s, &Pattern::fields_set_, 0, "_s"))));
-                SNK_CHECK(289);
+                py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
+                "_snk_s"))));  SNK_CHECK(289);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        ::snk::re::Pattern<bytes>* _of_b_1 = _of_b();  SNK_KEEP(_of_b_1); SNK_CHECK(289);
-        str tmp_2 = str(repr_text(_of_b_1));  SNK_CHECK(289);
+        ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();
+                SNK_KEEP(_snk_of_b_1); SNK_CHECK(289);
+        str tmp_2 = str(repr_text(_snk_of_b_1));  SNK_CHECK(289);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -1641,8 +1655,8 @@ void Match::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->re);
     py::trace(t, this->string);
-    py::trace(t, this->_s);
-    py::trace(t, this->_b);
+    py::trace(t, this->_snk_s);
+    py::trace(t, this->_snk_b);
     py::trace(t, this->dyn_attrs_);
 }
 
@@ -1653,8 +1667,8 @@ const py::Descriptor Match::descriptor{"re.Match", nullptr, &Match::gc_type, "re
 
 void Pattern::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_s);
-    py::trace(t, this->_b);
+    py::trace(t, this->_snk_s);
+    py::trace(t, this->_snk_b);
     py::trace(t, this->groups);
     py::trace(t, this->dyn_attrs_);
 }

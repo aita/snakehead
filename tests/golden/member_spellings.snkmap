@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file member_spellings.cppm member_spellings.py
 0 64 run()
-30 10 class W:
-59 34 def f() -> int:
-67 27 class K:
-82 39 class NoInit:
-94 45 class P:
+31 10 class W:
+60 34 def f() -> int:
+68 27 class K:
+83 39 class NoInit:
+95 45 class P:
 file member_spellings.impl.cpp member_spellings.py
 0 64 run()
 g 29

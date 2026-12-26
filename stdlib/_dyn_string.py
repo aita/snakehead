@@ -28,7 +28,7 @@ class Template:
             raise TypeError("a class derived from string.Template is not supported by Snakehead yet")
         self.template = template
 
-    def _pieces(self):
+    def _snk_pieces(self):
         """The template's parts in turn: (what stands there, its identifier or None, whether it is valid)"""
         t = self.template
         n = len(t)
@@ -74,7 +74,7 @@ class Template:
 
     def substitute(self, mapping=_nothing, /, **kws):
         out = []
-        for text, name, valid in self._pieces():
+        for text, name, valid in self._snk_pieces():
             if not valid:
                 self._invalid(text)
             if name is None:
@@ -87,7 +87,7 @@ class Template:
 
     def safe_substitute(self, mapping=_nothing, /, **kws):
         out = []
-        for text, name, valid in self._pieces():
+        for text, name, valid in self._snk_pieces():
             if not valid:
                 out.append("$")
             elif name is None:
@@ -102,14 +102,14 @@ class Template:
         return "".join(out)
 
     def is_valid(self):
-        for _, _, valid in self._pieces():
+        for _, _, valid in self._snk_pieces():
             if not valid:
                 return False
         return True
 
     def get_identifiers(self):
         ids = []
-        for _, name, _ in self._pieces():
+        for _, name, _ in self._snk_pieces():
             if name is not None and name not in ids:
                 ids.append(name)
         return ids

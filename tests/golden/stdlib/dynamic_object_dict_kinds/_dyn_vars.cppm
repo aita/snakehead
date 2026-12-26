@@ -31,13 +31,13 @@ export namespace snk::_dyn_vars {
 struct ObjectDict : ::snk::_dyn_collections::DictBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _of{};
+    Any _snk_of{};
 
     // L11: def __init__(self, of):
     void init_(Any of);
 
-    // L15: def _held(self):
-    Any _held() override;
+    // L15: def _snk_held(self):
+    Any _snk_held() override;
 
     // L19: def __len__(self):
     Int snk_u_ZuZulen_Zu() override;
@@ -113,7 +113,8 @@ Any object_dict(Any of);
 
 // the names of class ObjectDict for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_ObjectDict_fields_[] = {
-    py::dyn::any_field("_of", [](Object* o) -> Any* { return &static_cast<ObjectDict*>(o)->_of; }),
+    py::dyn::any_field("_snk_of",
+        [](Object* o) -> Any* { return &static_cast<ObjectDict*>(o)->_snk_of; }),
 };
 inline const py::dyn::Param snk_dyn_ObjectDict_params0_[] = {{"of", 0, false}};
 inline const py::dyn::Param snk_dyn_ObjectDict_params5_[] = {{"key", 0, false}};
@@ -137,9 +138,9 @@ inline const py::dyn::Method snk_dyn_ObjectDict_methods_[] = {
     {"__init__", snk_dyn_ObjectDict_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<ObjectDict*>(o)->init_(a[0]); return Any(); }},
-    {"_held", nullptr, 0,
+    {"_snk_held", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<ObjectDict*>(o)->_held(); }},
+         return static_cast<ObjectDict*>(o)->_snk_held(); }},
     {"__len__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<ObjectDict*>(o)->snk_u_ZuZulen_Zu()); }},

@@ -81,9 +81,8 @@ SNK_SMALL void Counter::init_()
 // L27: def bump(self, by: int) -> int:
 Int Counter::bump(Int by)
 {
-    this->n =
-            py::stored<Int>(this, py::own::mod<1>(py::own::add<1>(this->n * 31, by), Int(1000003)));
-    return this->n;
+    this->n = py::own::mod<1>(py::small(this->n * 31) + by, Int(1000003)).value();
+    return py::small(this->n);
 }
 
 // L35: def bump(self, by: int) -> int:

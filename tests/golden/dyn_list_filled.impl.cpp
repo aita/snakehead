@@ -50,7 +50,7 @@ list<Any> table(Int n)
             (list<Any>) value_3);
 
     // L14: rows = [None] * n
-    list<Any> value_1 = list<Any>::filled(Any(), n);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    list<Any> value_1 = list<Any>::filled(n, Any());  SNK_KEEP(value_1); SNK_CHECK_GC(14);
     list<Any> rows = value_1;  SNK_KEEP(rows); SNK_DROP(value_1);
     // L15: for i in range(n):
     //          rows[i] = [None] * (i + 1)
@@ -69,7 +69,7 @@ list<Any> table(Int n)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
             // L16: rows[i] = [None] * (i + 1)
-            list<Any> value_2 = list<Any>::filled(Any(), i_big_1.value() + 1);
+            list<Any> value_2 = list<Any>::filled(i_big_1.value() + 1, Any());
                     SNK_KEEP(value_2); SNK_CHECK(16);
             rows.set_unchecked(i_big_1.value(), py::box(value_2));
                     SNK_DROP(value_2); SNK_CHECK(15);
@@ -82,7 +82,7 @@ list<Any> table(Int n)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L16: rows[i] = [None] * (i + 1)
-                list<Any> value_3 = list<Any>::filled(Any(), i + 1);
+                list<Any> value_3 = list<Any>::filled(i + 1, Any());
                         SNK_KEEP(value_3); SNK_CHECK(16);
                 rows.set_unchecked(i, py::box(value_3));  SNK_DROP(value_3); SNK_CHECK(15);
                 py::dyn::setitem(rows.unchecked(i), py::box(Int(0)), py::box(Int(i)));
@@ -148,9 +148,9 @@ void snk_h_top()
             : py::dyn::callmethod(site_next_2, dyn_list_filled::c, {});
             SNK_KEEP(tmp_3); SNK_CHECK(29);
     Any held29_3 = py::dyn::mul(snk_u_1, tmp_3);  SNK_KEEP(held29_3); SNK_CHECK(29);
-    Any held29_4 = py::box(list<Any>::filled(dyn_list_filled::c, 0));  SNK_KEEP(held29_4); SNK_GC();
+    Any held29_4 = py::box(list<Any>::filled(0, dyn_list_filled::c));  SNK_KEEP(held29_4); SNK_GC();
     py::print_in_turn(held29, held29_2, held29_3, held29_4);  SNK_CHECK_GC(29);
-    dyn_list_filled::xs = py::stored_global<list<Any>>(list<Any>::filled(dyn_list_filled::c, 3));
+    dyn_list_filled::xs = py::stored_global<list<Any>>(list<Any>::filled(3, dyn_list_filled::c));
             SNK_GC();
     py::dyn::setattr(site_n_2, dyn_list_filled::xs.unchecked(1), py::box(Int(9)));
             SNK_CHECK_GC(31);
@@ -190,7 +190,7 @@ void snk_h_top()
             dyn_list_filled::tries(n_1);  SNK_CHECK(34);
         }
     }
-    py::print(list<str>::filled("ab", 2), list<double>::filled(1.5, 2),
+    py::print(list<str>::filled(2, "ab"), list<double>::filled(2, 1.5),
             list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}} * 2,
             py::box(2 * list<Any>{Any()}));  SNK_CHECK_GC(35);
 }

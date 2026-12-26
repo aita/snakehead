@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_protocols;
@@ -77,7 +78,7 @@ struct Sq : Object {
 struct Ex : Named {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int sides{};
+    std::int64_t sides{};
 
     // L39: def __init__(self):
     SNK_SMALL void init_();
@@ -217,9 +218,8 @@ inline const bool snk_dyn_Sq_registered_ = py::dyn::register_class(&snk_dyn_Sq_)
 
 // the names of class Ex for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Ex_fields_[] = {
-    {"sides", [](Object* o) -> Any { return py::box(static_cast<Ex*>(o)->sides); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Ex*>(o)->sides = py::stored<Int>(o, x); }, true},
+    {"sides", [](Object* o) -> Any { return py::box(Int(static_cast<Ex*>(o)->sides)); }, nullptr,
+        true},
 };
 inline const py::dyn::Method snk_dyn_Ex_methods_[] = {
     {"__init__", nullptr, 0,

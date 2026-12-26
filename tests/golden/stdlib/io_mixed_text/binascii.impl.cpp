@@ -38,7 +38,7 @@ list<Int> _values(bytes alphabet)
     SNK_ROOTS_IN(py::ctx(), alphabet, (list<Int>) table, (Int) i_from_1, (Int) i_to_1,
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    list<Int> table = list<Int>::filled(64, 256);  SNK_KEEP(table);
+    list<Int> table = list<Int>::filled(256, 64);  SNK_KEEP(table);
     // L37: for i in range(len(alphabet)):
     //          table[alphabet[i]] = i
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);

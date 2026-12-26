@@ -47,7 +47,7 @@ namespace snk::_dyn_csv {
 struct _writer : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _made{};
+    Any _snk_made{};
     Any dyn_attrs_{};
 
     // L16: def __init__(self, made):
@@ -178,7 +178,8 @@ void snk_h_init();
 
 // the names of class _writer for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dynp_writer_fields_[] = {
-    py::dyn::any_field("_made", [](Object* o) -> Any* { return &static_cast<_writer*>(o)->_made; }),
+    py::dyn::any_field("_snk_made",
+        [](Object* o) -> Any* { return &static_cast<_writer*>(o)->_snk_made; }),
 };
 inline const py::dyn::Param snk_dynp_writer_params0_[] = {{"made", 0, false}};
 inline const py::dyn::Param snk_dynp_writer_params1_[] = {{"row", 1, false}};

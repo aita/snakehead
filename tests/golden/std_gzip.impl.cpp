@@ -85,20 +85,21 @@ bytes member(bytes data, Int flag, bytes extra)
 void main()
 {
     SNK_DEF("main", 27, void);
-    SNK_ROOTS((::snk::random::Random*) rng, (bytes) packed, (py::shadow::ErasedWide) held,
-            (Int) size, (list<Int>) comp, (Int) ZuZu30_21_from_1, (Int) ZuZu30_21_to_1,
-            (py::RangeLoop<true>) ZuZu30_21_range_1, (Int) ZuZu30_21_big_1, (bytes) data,
-            (py::shadow::ErasedWide) held_2, (Int) level, (bytes) snk_u, (bytes) text,
-            (bytes) snk_u_3, (bytes) decompress_3, (bytes) value_1, (bytes) decompress_4,
-            (bytes) value_2, (bytes) decompress_5, (str) tried_1, (str) tried_2, (str) tried_3,
-            (str) tried_4, (dict<Int, bytes>) fields, (bytes) snk_u_5, (list<bytes>) comp_2,
-            (py::shadow::ErasedWide) held_3, (Int) bit, (bytes) extra, (bytes) whole, (str) tried_5,
-            (str) tried_6, (py::shadow::ErasedWide) held_4, (Int) cut, (str) value_3,
-            (py::shadow::ErasedWide) held_5, (Int) at, (str) value_4, (bytes) tmp_3, (Int) item_2,
-            (bytes) tmp_4, (py::shadow::ErasedWide) held_6, (Int) bad, (str) tmp_6);
+    SNK_ROOTS((py::stack<::snk::random::Random>) random_obj, (::snk::random::Random*) rng,
+            (bytes) packed, (py::shadow::ErasedWide) held, (Int) size, (list<Int>) comp,
+            (Int) ZuZu30_21_from_1, (Int) ZuZu30_21_to_1, (py::RangeLoop<true>) ZuZu30_21_range_1,
+            (Int) ZuZu30_21_big_1, (bytes) data, (py::shadow::ErasedWide) held_2, (Int) level,
+            (bytes) snk_u, (bytes) text, (bytes) snk_u_3, (bytes) decompress_3, (bytes) value_1,
+            (bytes) decompress_4, (bytes) value_2, (bytes) decompress_5, (str) tried_1,
+            (str) tried_2, (str) tried_3, (str) tried_4, (dict<Int, bytes>) fields, (bytes) snk_u_5,
+            (list<bytes>) comp_2, (py::shadow::ErasedWide) held_3, (Int) bit, (bytes) extra,
+            (bytes) whole, (str) tried_5, (str) tried_6, (py::shadow::ErasedWide) held_4, (Int) cut,
+            (str) value_3, (py::shadow::ErasedWide) held_5, (Int) at, (str) value_4, (bytes) tmp_3,
+            (Int) item_2, (bytes) tmp_4, (py::shadow::ErasedWide) held_6, (Int) bad, (str) tmp_6);
 
-    ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
-            Optional<Int>{py::some, 5});  SNK_KEEP(rng); SNK_CHECK_GC(28);
+    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
+    ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 5});
+            SNK_KEEP(rng); SNK_CHECK_GC(28);
     bytes packed;  SNK_KEEP(packed);
     {
         auto&& held = list<Int>{0, 1, 100, 5000, 70000};  SNK_KEEP(held);
@@ -157,7 +158,6 @@ void main()
                     SNK_DROP(data);
         }
     }
-            SNK_DROP(rng);
     bytes text = py::bytes_literal<"some text, some more text\012">() * 40;
             SNK_KEEP(text); SNK_GC();
     packed = ::snk::_gzip::compress(text, 9, Optional<double>{py::some, 0.0});

@@ -270,11 +270,11 @@ void main()
             py::int_constant<std::int64_t{4611686018427387904}>(),
             py::int_constant<std::int64_t{4611686018427387905}>(),
             py::int_constant<std::int64_t{9223372036854775806}>(), py::int_constant<M63>(), -1, -2,
-            -std::int64_t{4611686018427387904}, (-std::int64_t{9223372036854775807} - 1),
+            -std::int64_t{4611686018427387904},
+            py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())};
-            SNK_KEEP(values); SNK_GC();
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())};  SNK_KEEP(values);
     for (Int x : values) {  SNK_KEEP(x); SNK_GC_POLL(82);
         for (Int y : values) {  SNK_KEEP(y); SNK_GC_POLL(83);
             int_wide::one(x, y);  SNK_CHECK(84);
@@ -290,7 +290,7 @@ void main()
     }
             SNK_DROP(values);
     // L91: print(triangle([1.0] * 40))
-    double triangle_1 = int_wide::triangle(list<double>::filled(1.0, 40));  SNK_CHECK_GC(91);
+    double triangle_1 = int_wide::triangle(list<double>::filled(40, 1.0));  SNK_CHECK_GC(91);
     py::print(triangle_1);  SNK_GC();
 }
 

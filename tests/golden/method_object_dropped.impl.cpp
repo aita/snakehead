@@ -77,7 +77,7 @@ SNK_SMALL Int Node::grown(Int k)
 {
     SNK_DEF("grown", 26, Int);  SNK_ROOTS(this, k);
 
-    this->items = py::stored<list<Int>>(this, this->items + list<Int>::filled(k, 3));
+    this->items = py::stored<list<Int>>(this, this->items + list<Int>::filled(3, k));
             SNK_DROP(k); SNK_GC();
     return py::len(this->items);
 }

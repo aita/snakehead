@@ -33,7 +33,7 @@ SNK_SMALL void Ring::init_(Int size)
     SNK_DEF("__init__", 77, void);  SNK_ROOTS(this, (list<Int>) value_1);
 
     // L78: self.items = [0] * size
-    list<Int> value_1 = list<Int>::filled(0, size);  SNK_KEEP(value_1); SNK_CHECK_GC(78);
+    list<Int> value_1 = list<Int>::filled(size, 0);  SNK_KEEP(value_1); SNK_CHECK_GC(78);
     this->items = py::stored<list<Int>>(this, value_1);
     this->at = 0;
 }
@@ -45,10 +45,10 @@ SNK_SMALL void Ring::push(Int x)
     // L83: if 0 <= self.at < len(self.items):
     //          self.items[self.at] = x
     //          self.at = (self.at + 1) % len(self.items)
-    Int tmp_1 = this->at;
+    std::int64_t tmp_1 = this->at;
     if (0 <= tmp_1 && tmp_1 < py::len(this->items)) {
-        this->items.set_unchecked(this->at.value(), x);
-        this->at = py::small(py::mod64(this->at.value() + 1, py::len(this->items).value()));
+        this->items.set_unchecked(this->at, x);
+        this->at = py::mod64(this->at + 1, py::len(this->items).value());
     }
 }
 

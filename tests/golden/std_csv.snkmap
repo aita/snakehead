@@ -23,30 +23,28 @@ file re._constants.impl.cpp ../../stdlib/re/_constants.py
 72 54 super().__init__(msg)
 file re._parser.cppm ../../stdlib/re/_parser.py
 46 363 class Tokenizer:
-g 154
-155 363 class Tokenizer:
-g 159
-160 363 class Tokenizer:
+g 153
+154 363 class Tokenizer:
+g 158
+159 363 class Tokenizer:
 g 162
 163 363 class Tokenizer:
 g 166
 167 363 class Tokenizer:
-g 170
-171 363 class Tokenizer:
-g 173
-174 363 class Tokenizer:
-g 176
-177 363 class Tokenizer:
-g 181
-182 363 class Tokenizer:
-g 186
-187 363 class Tokenizer:
+g 169
+170 363 class Tokenizer:
+g 172
+173 363 class Tokenizer:
+g 177
+178 363 class Tokenizer:
+g 182
+183 363 class Tokenizer:
+g 185
+186 363 class Tokenizer:
 g 189
 190 363 class Tokenizer:
-g 193
-194 363 class Tokenizer:
-g 199
-200 363 class Tokenizer:
+g 195
+196 363 class Tokenizer:
 file re._parser.impl.cpp ../../stdlib/re/_parser.py
 41 366 def __init__(self, string: str, istext: bool) -> None:
 45 367 self.istext = istext
@@ -1968,6 +1966,14 @@ file io.cppm ../../stdlib/io.py
 1381 1725 def __next__(self) -> str:
 1407 2144 def __iter__(self) -> Iterator[str]:
 1435 2164 def __next__(self) -> str:
+g 1560
+1561 2164 def __next__(self) -> str:
+g 1563
+1564 2164 def __next__(self) -> str:
+g 1566
+1567 2164 def __next__(self) -> str:
+g 1569
+1570 2164 def __next__(self) -> str:
 g 1572
 1573 2164 def __next__(self) -> str:
 g 1575
@@ -1978,252 +1984,182 @@ g 1581
 1582 2164 def __next__(self) -> str:
 g 1584
 1585 2164 def __next__(self) -> str:
-g 1587
-1588 2164 def __next__(self) -> str:
 g 1590
 1591 2164 def __next__(self) -> str:
 g 1593
 1594 2164 def __next__(self) -> str:
-g 1596
-1597 2164 def __next__(self) -> str:
 g 1599
 1600 2164 def __next__(self) -> str:
-g 1602
-1603 2164 def __next__(self) -> str:
-g 1605
-1606 2164 def __next__(self) -> str:
-g 1611
-1612 2164 def __next__(self) -> str:
-g 1614
-1615 2164 def __next__(self) -> str:
-g 1620
-1621 2164 def __next__(self) -> str:
-g 1648
-1649 2164 def __next__(self) -> str:
-g 1654
-1655 2164 def __next__(self) -> str:
-g 1658
-1659 2164 def __next__(self) -> str:
-g 1664
-1665 2164 def __next__(self) -> str:
+g 1627
+1628 2164 def __next__(self) -> str:
+g 1633
+1634 2164 def __next__(self) -> str:
+g 1637
+1638 2164 def __next__(self) -> str:
+g 1643
+1644 2164 def __next__(self) -> str:
+g 1650
+1651 2164 def __next__(self) -> str:
+g 1653
+1654 2164 def __next__(self) -> str:
+g 1656
+1657 2164 def __next__(self) -> str:
+g 1659
+1660 2164 def __next__(self) -> str:
+g 1662
+1663 2164 def __next__(self) -> str:
+g 1665
+1666 2164 def __next__(self) -> str:
 g 1671
 1672 2164 def __next__(self) -> str:
-g 1674
-1675 2164 def __next__(self) -> str:
 g 1677
 1678 2164 def __next__(self) -> str:
-g 1680
-1681 2164 def __next__(self) -> str:
-g 1683
-1684 2164 def __next__(self) -> str:
-g 1686
-1687 2164 def __next__(self) -> str:
-g 1692
-1693 2164 def __next__(self) -> str:
-g 1698
-1699 2164 def __next__(self) -> str:
-g 1705
-1706 2164 def __next__(self) -> str:
-g 1710
-1711 2164 def __next__(self) -> str:
-g 1724
-1725 2164 def __next__(self) -> str:
-g 1741
-1742 2164 def __next__(self) -> str:
-g 1747
-1748 2164 def __next__(self) -> str:
-g 1751
-1752 2164 def __next__(self) -> str:
-g 1755
-1756 2164 def __next__(self) -> str:
-g 1809
-1810 2164 def __next__(self) -> str:
-g 1818
-1819 2164 def __next__(self) -> str:
-g 1821
-1822 2164 def __next__(self) -> str:
+g 1684
+1685 2164 def __next__(self) -> str:
+g 1689
+1690 2164 def __next__(self) -> str:
+g 1703
+1704 2164 def __next__(self) -> str:
+g 1719
+1720 2164 def __next__(self) -> str:
+g 1725
+1726 2164 def __next__(self) -> str:
+g 1729
+1730 2164 def __next__(self) -> str:
+g 1757
+1758 2164 def __next__(self) -> str:
+g 1766
+1767 2164 def __next__(self) -> str:
+g 1769
+1770 2164 def __next__(self) -> str:
+g 1772
+1773 2164 def __next__(self) -> str:
+g 1775
+1776 2164 def __next__(self) -> str:
+g 1778
+1779 2164 def __next__(self) -> str:
+g 1781
+1782 2164 def __next__(self) -> str:
+g 1784
+1785 2164 def __next__(self) -> str:
+g 1787
+1788 2164 def __next__(self) -> str:
+g 1790
+1791 2164 def __next__(self) -> str:
+g 1793
+1794 2164 def __next__(self) -> str:
+g 1798
+1799 2164 def __next__(self) -> str:
+g 1801
+1802 2164 def __next__(self) -> str:
+g 1807
+1808 2164 def __next__(self) -> str:
+g 1813
+1814 2164 def __next__(self) -> str:
+g 1816
+1817 2164 def __next__(self) -> str:
+g 1820
+1821 2164 def __next__(self) -> str:
 g 1824
 1825 2164 def __next__(self) -> str:
-g 1827
-1828 2164 def __next__(self) -> str:
-g 1830
-1831 2164 def __next__(self) -> str:
-g 1833
-1834 2164 def __next__(self) -> str:
-g 1836
-1837 2164 def __next__(self) -> str:
-g 1839
-1840 2164 def __next__(self) -> str:
-g 1842
-1843 2164 def __next__(self) -> str:
-g 1845
-1846 2164 def __next__(self) -> str:
-g 1848
-1849 2164 def __next__(self) -> str:
-g 1853
-1854 2164 def __next__(self) -> str:
-g 1856
-1857 2164 def __next__(self) -> str:
 g 1862
 1863 2164 def __next__(self) -> str:
-g 1866
-1867 2164 def __next__(self) -> str:
+g 1867
+1868 2164 def __next__(self) -> str:
 g 1870
 1871 2164 def __next__(self) -> str:
-g 1874
-1875 2164 def __next__(self) -> str:
-g 1878
-1879 2164 def __next__(self) -> str:
-g 1884
-1885 2164 def __next__(self) -> str:
-g 1887
-1888 2164 def __next__(self) -> str:
-g 1890
-1891 2164 def __next__(self) -> str:
-g 1894
-1895 2164 def __next__(self) -> str:
-g 1898
-1899 2164 def __next__(self) -> str:
-g 1901
-1902 2164 def __next__(self) -> str:
-g 1905
-1906 2164 def __next__(self) -> str:
-g 1909
-1910 2164 def __next__(self) -> str:
-g 1912
-1913 2164 def __next__(self) -> str:
-g 1916
-1917 2164 def __next__(self) -> str:
-g 1969
-1970 2164 def __next__(self) -> str:
-g 1974
-1975 2164 def __next__(self) -> str:
-g 1978
-1979 2164 def __next__(self) -> str:
-g 1981
-1982 2164 def __next__(self) -> str:
-g 1984
-1985 2164 def __next__(self) -> str:
-g 1987
-1988 2164 def __next__(self) -> str:
-g 1990
-1991 2164 def __next__(self) -> str:
-g 1993
-1994 2164 def __next__(self) -> str:
-g 1996
-1997 2164 def __next__(self) -> str:
-g 1999
-2000 2164 def __next__(self) -> str:
-g 2002
-2003 2164 def __next__(self) -> str:
-g 2006
-2007 2164 def __next__(self) -> str:
-g 2009
-2010 2164 def __next__(self) -> str:
-g 2013
-2014 2164 def __next__(self) -> str:
-g 2052
-2053 2164 def __next__(self) -> str:
-g 2058
-2059 2164 def __next__(self) -> str:
-g 2062
-2063 2164 def __next__(self) -> str:
-g 2067
-2068 2164 def __next__(self) -> str:
+g 1873
+1874 2164 def __next__(self) -> str:
+g 1876
+1877 2164 def __next__(self) -> str:
+g 1879
+1880 2164 def __next__(self) -> str:
+g 1882
+1883 2164 def __next__(self) -> str:
+g 1885
+1886 2164 def __next__(self) -> str:
+g 1888
+1889 2164 def __next__(self) -> str:
+g 1927
+1928 2164 def __next__(self) -> str:
+g 1933
+1934 2164 def __next__(self) -> str:
+g 1937
+1938 2164 def __next__(self) -> str:
+g 1942
+1943 2164 def __next__(self) -> str:
+g 1949
+1950 2164 def __next__(self) -> str:
+g 1953
+1954 2164 def __next__(self) -> str:
+g 1956
+1957 2164 def __next__(self) -> str:
+g 1959
+1960 2164 def __next__(self) -> str:
+g 1962
+1963 2164 def __next__(self) -> str:
+g 1965
+1966 2164 def __next__(self) -> str:
+g 1971
+1972 2164 def __next__(self) -> str:
+g 1976
+1977 2164 def __next__(self) -> str:
+g 1983
+1984 2164 def __next__(self) -> str:
+g 1988
+1989 2164 def __next__(self) -> str:
+g 2036
+2037 2164 def __next__(self) -> str:
+g 2053
+2054 2164 def __next__(self) -> str:
+g 2056
+2057 2164 def __next__(self) -> str:
+g 2059
+2060 2164 def __next__(self) -> str:
+g 2068
+2069 2164 def __next__(self) -> str:
+g 2071
+2072 2164 def __next__(self) -> str:
 g 2074
 2075 2164 def __next__(self) -> str:
-g 2078
-2079 2164 def __next__(self) -> str:
-g 2081
-2082 2164 def __next__(self) -> str:
-g 2084
-2085 2164 def __next__(self) -> str:
-g 2087
-2088 2164 def __next__(self) -> str:
-g 2090
-2091 2164 def __next__(self) -> str:
-g 2096
-2097 2164 def __next__(self) -> str:
-g 2101
-2102 2164 def __next__(self) -> str:
-g 2108
-2109 2164 def __next__(self) -> str:
+g 2077
+2078 2164 def __next__(self) -> str:
+g 2080
+2081 2164 def __next__(self) -> str:
+g 2083
+2084 2164 def __next__(self) -> str:
+g 2086
+2087 2164 def __next__(self) -> str:
+g 2089
+2090 2164 def __next__(self) -> str:
+g 2095
+2096 2164 def __next__(self) -> str:
+g 2100
+2101 2164 def __next__(self) -> str:
+g 2103
+2104 2164 def __next__(self) -> str:
+g 2106
+2107 2164 def __next__(self) -> str:
+g 2110
+2111 2164 def __next__(self) -> str:
 g 2113
 2114 2164 def __next__(self) -> str:
-g 2224
-2225 2164 def __next__(self) -> str:
-g 2241
-2242 2164 def __next__(self) -> str:
-g 2244
-2245 2164 def __next__(self) -> str:
-g 2247
-2248 2164 def __next__(self) -> str:
-g 2250
-2251 2164 def __next__(self) -> str:
-g 2259
-2260 2164 def __next__(self) -> str:
-g 2262
-2263 2164 def __next__(self) -> str:
-g 2265
-2266 2164 def __next__(self) -> str:
-g 2268
-2269 2164 def __next__(self) -> str:
-g 2271
-2272 2164 def __next__(self) -> str:
-g 2274
-2275 2164 def __next__(self) -> str:
-g 2277
-2278 2164 def __next__(self) -> str:
-g 2280
-2281 2164 def __next__(self) -> str:
-g 2285
-2286 2164 def __next__(self) -> str:
-g 2288
-2289 2164 def __next__(self) -> str:
-g 2291
-2292 2164 def __next__(self) -> str:
-g 2297
-2298 2164 def __next__(self) -> str:
-g 2302
-2303 2164 def __next__(self) -> str:
-g 2306
-2307 2164 def __next__(self) -> str:
-g 2311
-2312 2164 def __next__(self) -> str:
-g 2315
-2316 2164 def __next__(self) -> str:
-g 2318
-2319 2164 def __next__(self) -> str:
-g 2321
-2322 2164 def __next__(self) -> str:
-g 2324
-2325 2164 def __next__(self) -> str:
-g 2328
-2329 2164 def __next__(self) -> str:
-g 2331
-2332 2164 def __next__(self) -> str:
-g 2335
-2336 2164 def __next__(self) -> str:
-g 2338
-2339 2164 def __next__(self) -> str:
-g 2344
-2345 2164 def __next__(self) -> str:
-g 2349
-2350 2164 def __next__(self) -> str:
-g 2355
-2356 2164 def __next__(self) -> str:
-g 2409
-2410 2164 def __next__(self) -> str:
-g 2413
-2414 2164 def __next__(self) -> str:
-g 2416
-2417 2164 def __next__(self) -> str:
-g 2419
-2420 2164 def __next__(self) -> str:
-g 2422
-2423 2164 def __next__(self) -> str:
-g 2426
-2427 2164 def __next__(self) -> str:
+g 2119
+2120 2164 def __next__(self) -> str:
+g 2125
+2126 2164 def __next__(self) -> str:
+g 2174
+2175 2164 def __next__(self) -> str:
+g 2178
+2179 2164 def __next__(self) -> str:
+g 2181
+2182 2164 def __next__(self) -> str:
+g 2184
+2185 2164 def __next__(self) -> str:
+g 2187
+2188 2164 def __next__(self) -> str:
+g 2191
+2192 2164 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1600 101 def __init__(self) -> None:
 1602 102 self._closed = False
@@ -3491,24 +3427,24 @@ file csv._core.impl.cpp ../../stdlib/csv/_core.py
 1242 32 delimiter: str = ""
 file csv._writer.cppm ../../stdlib/csv/_writer.py
 34 17 class Writer:
-g 95
-96 17 class Writer:
-g 99
-100 17 class Writer:
-g 102
-103 17 class Writer:
+g 96
+97 17 class Writer:
+g 100
+101 17 class Writer:
+g 103
+104 17 class Writer:
 file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 29 20 def __init__(self, f: Any, dialect: Dialect) -> None:
-31 21 self._file = f
-32 22 self._dialect = dialect
+31 21 self._snk_file = f
+32 22 self._snk_dialect = dialect
 36 24 def writerow(self, row: Any) -> Any:
 43 25 """Construct and write a CSV record from an iterable of fields."""
-54 26 how = self._dialect.quoting
+54 26 how = self._snk_dialect.quoting
 55 27 fields: list[str] = []
 62 28 if how == 0 or how == 1 or how == 3:
 77 30 for value in row:
 84 31 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
-103 32 return self._file.write(join_strs(fields, self._dialect))
+103 32 return self._snk_file.write(join_strs(fields, self._snk_dialect))
 114 33 quoted: list[bool] = []
 115 34 nulls: list[bool] = []
 131 35 for value in row:
@@ -3524,11 +3460,11 @@ file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 185 46 fields.append(text)
 188 47 quoted.append(wrap)
 191 48 nulls.append(null)
-196 49 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+196 49 return self._snk_file.write(join_row(fields, quoted, nulls, self._snk_dialect))
 208 51 def writerows(self, rows: list[list[str]]) -> None:
 213 52 """Write a list of rows of strs (a row of other values: writerow())."""
-218 53 write = self._file.write
-219 54 dialect = self._dialect
+218 53 write = self._snk_file.write
+219 54 dialect = self._snk_dialect
 220 55 for row in rows:
 223 56 write(join_strs(row, dialect))
 239 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
@@ -3646,26 +3582,24 @@ file csv.cppm ../../stdlib/csv/__init__.py
 614 366 quoted.append(wrap)
 615 367 nulls.append(False)
 619 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 715
+716 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 719
+720 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 722
+723 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
 g 725
 726 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 729
-730 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 732
-733 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 736
-737 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 739
-740 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 778
-779 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 781
-782 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 784
-785 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 828
-829 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 887
-888 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 756
+757 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 759
+760 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 762
+763 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 806
+807 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 856
+857 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
 file csv.impl.cpp ../../stdlib/csv/__init__.py
 53 322 def __init__(self, f: SupportsWrite, fieldnames: list[str], restval: str = "", extrasaction: str = "raise",
 63 327 self.fieldnames = list(fieldnames)

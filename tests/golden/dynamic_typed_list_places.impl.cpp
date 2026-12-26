@@ -32,7 +32,7 @@ SNK_SMALL void Canvas::init_(Int w, Int h)
     this->w = py::stored<Int>(this, w);
     this->h = py::stored<Int>(this, h);  SNK_ROOTS(this, w, h, (list<Int>) value_1);
     // L10: self.buf: list[int] = [0] * (w * h * 3)
-    list<Int> value_1 = list<Int>::filled(0, py::own::mul<1>(w * h, Int(3)));
+    list<Int> value_1 = list<Int>::filled(py::own::mul<1>(w * h, Int(3)), 0);
             SNK_KEEP(value_1); SNK_DROP(h, w); SNK_CHECK_GC(10);
     this->buf = py::stored<list<Int>>(this, value_1);
 }
@@ -103,7 +103,7 @@ SNK_SMALL void B::init_()
 {
     SNK_DEF("__init__", 31, void);  SNK_ROOTS(this);
 
-    this->buf = py::stored<list<Int>>(this, list<Int>::filled(0, 6));  SNK_GC();
+    this->buf = py::stored<list<Int>>(this, list<Int>::filled(6, 0));  SNK_GC();
     this->fs = py::stored<list<double>>(this, list<double>{0.5, 1.5, 2.5});
 }
 

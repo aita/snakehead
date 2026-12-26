@@ -34,7 +34,7 @@ void Counter::init_()
     py::store(this, this->seen, py::stored<dict<str, Int>>(this, dict<str, Int>()));  SNK_GC();
     py::store(this, this->weights, py::stored<dict<std::pair<Int, str>, double>>(this,
             dict<std::pair<Int, str>, double>()));  SNK_GC();
-    py::store(this, this->step, 1);
+    py::store(this->step, 1);
     py::store(this, this->name, py::stored<str>(this, "counter"));
 }
 
@@ -49,7 +49,8 @@ void Counter::count(list<str> words)
             auto held = py::load(this->lock);  SNK_KEEP(held);
             SNK_WITH(held, 22, bool) {
                 py::load(this->seen).add_or(w, 0, 1);
-                py::load(this->seen).set(w, py::load(this->seen).get(w, 0) + py::load(this->step));
+                py::load(this->seen).set(w, py::load(this->seen).get(w, 0) +
+                        py::small(py::load(this->step)));
                 py::load(this->seen).add_or(w, 0, 2);
             } SNK_END_WITH
         }
@@ -266,7 +267,7 @@ void main()
             (Int) snk_u_3, (Int) snk_u_4);
 
     Counter* c = py::init_rooted(py::make<Counter>());  SNK_KEEP(c); SNK_CHECK_GC(58);
-    list<Int> out_ = list<Int>::filled(0, 4);  SNK_KEEP(out_); SNK_GC();
+    list<Int> out_ = list<Int>::filled(4, 0);  SNK_KEEP(out_); SNK_GC();
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu60_14 = 0; ZuZu60_14 < 4; ) {  SNK_GC_POLL(60);
         const std::int64_t ZuZu60_14_end_1 = py::range_block_end(ZuZu60_14, 4, 1);

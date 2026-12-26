@@ -100,8 +100,9 @@ void main()
     py::print_in_turn(held24, held24_2);  SNK_CHECK_GC(24);
     {
         auto&& held = list<Int>{std::int64_t{2305843009213693952},
-                std::int64_t{2305843009213693951}, std::int64_t{9223372036854775807},
-                (-std::int64_t{9223372036854775807} - 1),
+                std::int64_t{2305843009213693951},
+                py::int_constant<std::int64_t{9223372036854775807}>(),
+                py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
@@ -113,7 +114,7 @@ void main()
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}};
-                return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held); SNK_GC();
+                return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held);
         for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(25);
             // L26: print(hash(W(h)), hash((W(h), 1)))
             Any held26 = py::dyn::run(py::dyn::Op(49), "hash",
@@ -122,7 +123,7 @@ void main()
                     {
                     py::box(std::pair<Any, Any>{py::box(py::init(py::make<W>(), h)),
                     py::box(Int(1))})});  SNK_KEEP(held26_2); SNK_CHECK(26);
-            py::print_in_turn(held26, held26_2);  SNK_CHECK(26);
+            py::print_in_turn(held26, held26_2);  SNK_DROP(held26, held26_2); SNK_CHECK(26);
         }
     }
 }

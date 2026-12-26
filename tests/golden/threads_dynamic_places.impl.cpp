@@ -107,9 +107,9 @@ SNK_SMALL Int snk_h_type_B::snk_u_ZuZulen_Zu()
 // L42: def __init__(self, n):
 SNK_SMALL void snk_h_type_C::init_(Any n)
 {
-    py::store(this, this->one, 1);
-    py::store(this, this->two, 2);
-    py::store(this, this->three, 3);
+    py::store(this->one, 1);
+    py::store(this->two, 2);
+    py::store(this->three, 3);
     py::store(this, this->n, py::stored<Any>(this, n));
 }
 
@@ -213,7 +213,7 @@ void main()
             py::box(&snk_h_type_C::descriptor)});  SNK_KEEP(makers); SNK_GC();
     // L72: out = [0] * len(makers)
     Int tmp_1 = py::dyn::len(makers);  SNK_KEEP(tmp_1); SNK_CHECK(72);
-    list<Int> value_1 = list<Int>::filled(0, tmp_1);  SNK_KEEP(value_1); SNK_CHECK_GC(72);
+    list<Int> value_1 = list<Int>::filled(tmp_1, 0);  SNK_KEEP(value_1); SNK_CHECK_GC(72);
     out_ = py::dyn::box_copy(value_1);  SNK_KEEP(out_); SNK_CHECK_GC(72);
     list<Any> comp;  SNK_KEEP(comp);
     Int count73_75 = 0;  SNK_KEEP(count73_75);

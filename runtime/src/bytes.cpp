@@ -913,7 +913,11 @@ std::int64_t detail::hash_binary(const bytes& b)
 
 Int hash_bytes(const bytes& b) { return detail::hash_seen(detail::hash_binary(b)); }
 
-std::uint64_t hash_key(const bytes& b) { return static_cast<std::uint64_t>(detail::hash_binary(b)); }
+std::uint64_t hash_key(const bytes& b)
+{
+    const std::string_view v = b.view();
+    return snk_hash_key_bytes(v.data(), v.size());
+}
 
 bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
 {

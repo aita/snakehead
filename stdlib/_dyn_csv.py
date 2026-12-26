@@ -14,16 +14,16 @@ import csv
 
 class _writer:
     def __init__(self, made):
-        self._made = made
+        self._snk_made = made
 
     def writerow(self, row, /):
         """Construct and write a CSV record from an iterable of fields."""
-        return self._made.writerow(row)
+        return self._snk_made.writerow(row)
 
     def writerows(self, rows, /):
         """Construct and write a series of iterables to a csv file."""
         for row in rows:
-            self._made.writerow(row)
+            self._snk_made.writerow(row)
 
 
 def writer(f, /, dialect: "str | csv.Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",

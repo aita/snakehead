@@ -43,11 +43,11 @@ SNK_SMALL list<Int> rows(Counter* c, Int k)
     // L14: out = [x] * c.next()
     Int next_1 = c->next();
             SNK_ROOTS(k, (list<Int>) value_1, (list<Int>) out_, (list<Int>) value_2);
-    list<Int> value_1 = list<Int>::filled(x, next_1);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    list<Int> value_1 = list<Int>::filled(next_1, x);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
     list<Int> out_ = value_1;  SNK_KEEP(out_); SNK_DROP(value_1);
     x = 7;
     // L16: out += [x] * k
-    list<Int> value_2 = list<Int>::filled(x, k);  SNK_KEEP(value_2); SNK_DROP(k); SNK_CHECK_GC(16);
+    list<Int> value_2 = list<Int>::filled(k, x);  SNK_KEEP(value_2); SNK_DROP(k); SNK_CHECK_GC(16);
     out_ += value_2;  SNK_KEEP(out_); SNK_DROP(value_2); SNK_GC();
     return out_;
 }
@@ -59,7 +59,7 @@ void shared(Counter* c)
     SNK_ROOTS(c, (list<Counter*>) xs, (list<Int>) comp, (Counter*) y, (list<str>) value_1,
             (list<str>) names);
 
-    list<Counter*> xs = list<Counter*>::filled(c, 3);  SNK_KEEP(xs); SNK_GC();
+    list<Counter*> xs = list<Counter*>::filled(3, c);  SNK_KEEP(xs); SNK_GC();
     xs.unchecked(0)->n += 10;
     // L23: print([y.n for y in xs], xs[0] is xs[2])
     list<Int> comp;  SNK_KEEP(comp);
@@ -70,7 +70,7 @@ void shared(Counter* c)
             SNK_DROP(comp, xs); SNK_CHECK_GC(23);
     // L24: names = ["a"] * c.next()
     Int next_1 = c->next();  SNK_DROP(c);
-    list<str> value_1 = list<str>::filled("a", next_1);  SNK_KEEP(value_1); SNK_CHECK_GC(24);
+    list<str> value_1 = list<str>::filled(next_1, "a");  SNK_KEEP(value_1); SNK_CHECK_GC(24);
     list<str> names = value_1;  SNK_KEEP(names); SNK_DROP(value_1);
     // L25: print(len(names), names[0], names[-1])
     Int snk_u = py::len(names);
@@ -134,7 +134,7 @@ void large(Int n)
 
     SNK_TRY {
         // L50: print(len([0] * n))
-        list<Int> value_1 = list<Int>::filled(0, n);  SNK_KEEP(value_1); SNK_CHECK_GC(50);
+        list<Int> value_1 = list<Int>::filled(n, 0);  SNK_KEEP(value_1); SNK_CHECK_GC(50);
         py::print(py::len(value_1));  SNK_DROP(value_1); SNK_GC();
     } SNK_EXCEPT_OF(Exception, (MemoryError, OverflowError), e) {
         // L52: print(type(e).__name__, e)
@@ -159,24 +159,24 @@ void main()
     py::print(rows_1, rows_2, rows_3);  SNK_DROP(rows_1, rows_2); SNK_CHECK_GC(57);
     list_filled::shared(c);  SNK_CHECK(58);
     list_filled::moved(c);  SNK_CHECK(59);
-    list<bool> flags = list<bool>::filled(true, 4);  SNK_KEEP(flags); SNK_GC();
-    list<double> halves = list<double>::filled(0.5, 3);  SNK_KEEP(halves); SNK_GC();
+    list<bool> flags = list<bool>::filled(4, true);  SNK_KEEP(flags); SNK_GC();
+    list<double> halves = list<double>::filled(3, 0.5);  SNK_KEEP(halves); SNK_GC();
     Optional<Int> none = Optional<Int>{py::nothing};
-    list<Optional<Int>> empty = list<Optional<Int>>::filled(none, 3);  SNK_KEEP(empty); SNK_GC();
+    list<Optional<Int>> empty = list<Optional<Int>>::filled(3, none);  SNK_KEEP(empty); SNK_GC();
     empty.set_unchecked(1, Optional<Int>{py::some, 4});
-    py::print(flags, halves, empty, list<double>::filled(1.0, 1));
+    py::print(flags, halves, empty, list<double>::filled(1, 1.0));
             SNK_DROP(empty, flags, halves); SNK_CHECK_GC(65);
     list<list<Int>> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu66_11 = 0; ZuZu66_11 < 2; ZuZu66_11++) {  SNK_GC();
-        comp.append(list<Int>::filled(0, 3));
+        comp.append(list<Int>::filled(3, 0));
     }
     list<list<Int>> grid = comp;  SNK_DROP(comp);
     SNK_REQUIRE(grid.unchecked(1).put(2, 8), 67);
     py::print(grid);  SNK_CHECK_GC(68);
-    list<Int> big = list<Int>::filled(
+    list<Int> big = list<Int>::filled(2,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), 2);
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
             SNK_KEEP(big); SNK_GC();
     py::print(big);  SNK_DROP(big); SNK_CHECK_GC(70);
     // L71: for n in (0, -1, 2**61, 2**63 + c.next()):

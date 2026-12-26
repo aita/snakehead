@@ -229,6 +229,8 @@ type t = {
   small : bool;  (** a release build for size before speed: build(size="small") (--size overrides it) *)
   int_size : Syntax.Int_mode.size option;
       (** build(int="big" | "native" | 64 | 32); build(bigint=False) is "native", True "big" *)
+  hash_seed : int option;
+      (** build(hash_seed=N): the seed of the hashes of strs and bytes, a constant of a program compiled to C++ (--hash-seed) *)
   host_threads : bool;
       (** build(host_threads=True) (--host-threads): threads of the host's run the program's code,
           so what is proven of an object holds only of one no other thread can reach (Relations) *)
@@ -267,7 +269,7 @@ type t = {
 }
 
 let empty = { pfile = None; given = []; pack = []; application = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; cpu = None; int_size = None; host_threads = false; host_shares = false; register = Reg_none; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; register = Reg_none; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -322,7 +324,7 @@ let option_of k v =
   | "bigint", VBool false -> of_ "no-bigint" None
   | "opt", VBool false -> of_ "no-opt" None
   | ("opt" | "bigint" | "main" | "paths"), _ -> []
-  | "int", VInt n -> of_ k (Some (string_of_int n))
+  | ("int" | "hash_seed"), VInt n -> of_ k (Some (string_of_int n))
   | _, VBool true -> of_ k None
   | _, VStr s -> of_ k (Some s)
   | _, VList vs -> of_ k (Some (String.concat "," (List.filter_map (function VStr s -> Some s | _ -> None) vs)))
@@ -382,6 +384,10 @@ let read path : t =
                | _ -> p := { !p with int_size = Some size })
             | "size" ->
               p := { !p with small = choice loc "size" v = "small" }
+            | "hash_seed" ->
+              p := { !p with hash_seed = (match v with
+                  | VInt n when n >= 0 && n <= 0xFFFF_FFFF -> Some n
+                  | _ -> error loc "hash_seed= takes a number, 0 to 4294967295") }
             | "cpu" -> p := { !p with cpu = Some (str loc "cpu" v) }
             | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
             | "libs" ->

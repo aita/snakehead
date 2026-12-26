@@ -199,7 +199,7 @@ template <> inline void change<Int>(Any l, Int n)
     Any tmp_1 = py::dyn::getslice(l, Any(), Any(), py::box(Int(2)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(28);
-    list<Int> value_1 = list<Int>::filled(n, tmp_2);  SNK_KEEP(value_1); SNK_CHECK_GC(28);
+    list<Int> value_1 = list<Int>::filled(tmp_2, n);  SNK_KEEP(value_1); SNK_CHECK_GC(28);
     Any tmp_3 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
     py::dyn::setslice(l, Any(), Any(), py::box(Int(2)), tmp_3);  SNK_CHECK_GC(28);
     py::print(l);  SNK_CHECK_GC(29);
@@ -312,7 +312,7 @@ template <> inline void change<double>(Any l, double n)
     Any tmp_1 = py::dyn::getslice(l, Any(), Any(), py::box(Int(2)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(28);
-    list<double> value_1 = list<double>::filled(n, tmp_2);  SNK_KEEP(value_1); SNK_CHECK_GC(28);
+    list<double> value_1 = list<double>::filled(tmp_2, n);  SNK_KEEP(value_1); SNK_CHECK_GC(28);
     Any tmp_3 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
     py::dyn::setslice(l, Any(), Any(), py::box(Int(2)), tmp_3);  SNK_CHECK_GC(28);
     py::print(l);  SNK_CHECK_GC(29);

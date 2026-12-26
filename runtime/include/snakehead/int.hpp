@@ -384,9 +384,10 @@ public:
         return of_word(bigint::mul(a.w_, b.w_));
     }
     // n * 0: the literal 0 is also a null pointer constant, which converts to a str (s * n) or a
-    // list handle (xs * n) as well as to an Int; an exact match for an int ends the ambiguity.
-    friend SNAKEHEAD_INLINE Int operator*(Int a, int b) { return a * Int(b); }
-    friend SNAKEHEAD_INLINE Int operator*(int a, Int b) { return Int(a) * b; }
+    // list handle (xs * n) as well as to an Int; an exact match for an int ends the ambiguity. For an
+    // int alone: C++ would narrow a std::int64_t to the parameter (xs[0] *= 2**40).
+    friend SNAKEHEAD_INLINE Int operator*(Int a, std::same_as<int> auto b) { return a * Int(b); }
+    friend SNAKEHEAD_INLINE Int operator*(std::same_as<int> auto a, Int b) { return Int(a) * b; }
     friend SNAKEHEAD_INLINE Int operator-(Int a)
     {
         if (a.is_small() && a.w_ != bigint::from_small(bigint::small_min)) [[likely]]
@@ -786,6 +787,7 @@ SNAKEHEAD_INLINE constexpr std::int64_t mod64(std::int64_t a, std::int64_t b)
     const std::int64_t r = a % b;
     return (r != 0 && ((r < 0) != (b < 0))) ? r + b : r;
 }
+SNAKEHEAD_INLINE constexpr std::int64_t abs64(std::int64_t a) { return a < 0 ? -a : a; }
 SNAKEHEAD_INLINE constexpr std::int64_t lshift64(std::int64_t a, std::int64_t n)
 {
     return n >= 64 ? 0 : static_cast<std::int64_t>(static_cast<std::uint64_t>(a) << n);
@@ -1061,9 +1063,10 @@ public:
     friend SNAKEHEAD_INLINE constexpr Int operator-(Int a, Int b) { return wrap(bits(a.v_) - bits(b.v_)); }
     friend SNAKEHEAD_INLINE constexpr Int operator*(Int a, Int b) { return wrap(bits(a.v_) * bits(b.v_)); }
     // n * 0: the literal 0 is also a null pointer constant, which converts to a str (s * n) or a
-    // list handle (xs * n) as well as to an Int; an exact match for an int ends the ambiguity.
-    friend SNAKEHEAD_INLINE Int operator*(Int a, int b) { return a * Int(b); }
-    friend SNAKEHEAD_INLINE Int operator*(int a, Int b) { return Int(a) * b; }
+    // list handle (xs * n) as well as to an Int; an exact match for an int ends the ambiguity. For an
+    // int alone: C++ would narrow a std::int64_t to the parameter (xs[0] *= 2**40).
+    friend SNAKEHEAD_INLINE Int operator*(Int a, std::same_as<int> auto b) { return a * Int(b); }
+    friend SNAKEHEAD_INLINE Int operator*(std::same_as<int> auto a, Int b) { return Int(a) * b; }
     friend SNAKEHEAD_INLINE constexpr Int operator-(Int a) { return Int(0) - a; }
     // Python's %: the sign of the divisor. The compiler writes the operator for a constant
     // divisor other than zero; a zero one leaves ZeroDivisionError pending and gives 0 (the

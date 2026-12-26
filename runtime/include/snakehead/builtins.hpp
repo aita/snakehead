@@ -190,8 +190,8 @@ Int id_of(const set<T>& s)
 // Mersenne prime 2 ** 61 - 1 (with its sign); of a float, the same of its exact value (so
 // hash(2.0) == hash(2)), infinities +-314159, and a nan's its bits' (CPython hashes the
 // float object's identity, which PyPy makes of the bits); of a str, SipHash-1-3 of its code points as CPython stores them
-// with the key CPython uses under PYTHONHASHSEED=0 (CPython's default key is random per
-// process); of a tuple, CPython's xxHash-based combination; of a frozenset, CPython's
+// with the process's secret, random as CPython's (or CPython's of the same seed: SNAKEHEAD_HASH_SEED);
+// of a tuple, CPython's xxHash-based combination; of a frozenset, CPython's
 // shuffled exclusive or. -1 is never a hash: CPython gives -2 instead.
 namespace detail {
 // A whole number's hash() with an int of 32 bits: CPython's on a 32-bit machine, modulo 2**31 - 1

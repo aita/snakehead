@@ -88,7 +88,7 @@ void snk_h_top()
             ::snk::random::_snk_choices_of_range(0, std::int64_t{1000000000000}, 1, nullptr,
             nullptr, 2);  SNK_KEEP(_snk_choices_of_range_1); SNK_CHECK(15);
     list<Int> _choices_of_range_2 = random_choice_sequences::r->_choices_of_range(0, 50, 5,
-            py::iter_list(py::list_as_floats(list<Int>::filled(1, 10))), nullptr, 3);
+            py::iter_list(py::list_as_floats(list<Int>::filled(10, 1))), nullptr, 3);
             SNK_KEEP(_choices_of_range_2); SNK_CHECK_GC(15);
     py::print(_snk_choice_of_range_2, _snk_choice_of_range_3, _snk_choices_of_range_1,
             _choices_of_range_2);

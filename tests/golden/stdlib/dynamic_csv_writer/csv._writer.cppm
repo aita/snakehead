@@ -34,8 +34,8 @@ export namespace snk::csv::_writer {
 struct Writer : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _file{};
-    Any _dialect{};
+    Any _snk_file{};
+    Any _snk_dialect{};
     Any dyn_attrs_{};
 
     // L20: def __init__(self, f: Any, dialect: Dialect) -> None:
@@ -83,9 +83,10 @@ void snk_h_init();
 
 // the names of class Writer for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Writer_fields_[] = {
-    py::dyn::any_field("_file", [](Object* o) -> Any* { return &static_cast<Writer*>(o)->_file; }),
-    py::dyn::any_field("_dialect",
-        [](Object* o) -> Any* { return &static_cast<Writer*>(o)->_dialect; }),
+    py::dyn::any_field("_snk_file",
+        [](Object* o) -> Any* { return &static_cast<Writer*>(o)->_snk_file; }),
+    py::dyn::any_field("_snk_dialect",
+        [](Object* o) -> Any* { return &static_cast<Writer*>(o)->_snk_dialect; }),
 };
 inline const py::dyn::Param snk_dyn_Writer_params0_[] = {{"f", 0, false}, {"dialect", 0, false}};
 inline const py::dyn::Param snk_dyn_Writer_params1_[] = {{"row", 0, false}};

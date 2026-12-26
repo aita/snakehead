@@ -1250,7 +1250,7 @@ list<Int> _generate_overlap_table(list<Int> prefix)
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     // L504: table = [0] * len(prefix)
-    list<Int> value_1 = list<Int>::filled(0, py::len(prefix));  SNK_CHECK(504);
+    list<Int> value_1 = list<Int>::filled(py::len(prefix), 0);  SNK_CHECK(504);
     list<Int> table = value_1;  SNK_KEEP(table);
     // L505: for i in range(1, len(prefix)):
     //           idx = table[i - 1]

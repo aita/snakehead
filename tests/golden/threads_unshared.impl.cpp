@@ -90,7 +90,7 @@ SNK_SMALL void InGlobal::init_(Int n)
 // L54: def __init__(self) -> None:
 SNK_SMALL void Base::init_()
 {
-    py::store(this, this->b, 1);
+    py::store(this->b, 1);
 }
 
 // L67: def __init__(self, n: int) -> None:
@@ -424,7 +424,7 @@ void main()
         }
     }
     comp_4.sort(false);  SNK_GC();
-    py::print(comp_4, py::py_eq(out_, list<Int>::filled(mine + 5, 3)));
+    py::print(comp_4, py::py_eq(out_, list<Int>::filled(3, mine + 5)));
             SNK_DROP(out_, comp_4); SNK_CHECK_GC(207);
 }
 

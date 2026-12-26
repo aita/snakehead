@@ -97,7 +97,7 @@ namespace snk::calendar {
 // L114: def __init__(self, names):
 SNK_SMALL void Names_::init_(Any names)
 {
-    this->_names = py::stored<Any>(this, names);
+    this->_snk_names = py::stored<Any>(this, names);
 }
 
 // L117: def __getitem__(self, i: Any) -> Any:
@@ -105,8 +105,8 @@ Any Names_::snk_u_ZuZugetitem_Zu(Any i)
 {
     SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) tmp_1);
 
-    // L118: return self._names[i]
-    Any tmp_1 = py::dyn::getitem(this->_names, i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(118);
+    // L118: return self._snk_names[i]
+    Any tmp_1 = py::dyn::getitem(this->_snk_names, i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(118);
     return tmp_1;
 }
 
@@ -115,8 +115,8 @@ Int Names_::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_DEF_RECURSIVE(Int);  SNK_ROOTS(this, (Int) tmp_1);
 
-    // L121: return len(self._names)
-    Int tmp_1 = py::dyn::len(this->_names);  SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
+    // L121: return len(self._snk_names)
+    Int tmp_1 = py::dyn::len(this->_snk_names);  SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
     return tmp_1;
 }
 
@@ -125,8 +125,8 @@ Any Names_::snk_u_ZuZuiter_Zu()
 {
     SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(this, (Any) tmp_1);
 
-    // L124: return iter(self._names)
-    Any tmp_1 = py::dyn::iterator_of(this->_names);  SNK_KEEP(tmp_1); SNK_CHECK_GC(124);
+    // L124: return iter(self._snk_names)
+    Any tmp_1 = py::dyn::iterator_of(this->_snk_names);  SNK_KEEP(tmp_1); SNK_CHECK_GC(124);
     return tmp_1;
 }
 
@@ -1049,8 +1049,8 @@ Iterator<::snk::datetime::snk_h_type_date*>* Calendar::itermonthdates(Int year, 
     return py::make<calendar::Calendar_itermonthdates>(this, year, month);
 }
 
-// L233: def _weeks_of_dates(self, year, month):
-Any Calendar::_weeks_of_dates(Any year, Any month)
+// L233: def _snk_weeks_of_dates(self, year, month):
+Any Calendar::_snk_weeks_of_dates(Any year, Any month)
 {
     SNK_LIB_FRAME(Any);
 
@@ -1150,10 +1150,10 @@ list<Any> Calendar::monthdatescalendar(Int year, Int month)
 {
     SNK_LIB_FRAME(list<Any>);  SNK_ROOTS_IN(py::ctx(), this, year, month);
 
-    // L290: return self._weeks_of_dates(year, month)
-    Any _weeks_of_dates_1 = _weeks_of_dates(py::box(year), py::box(month));
+    // L290: return self._snk_weeks_of_dates(year, month)
+    Any _snk_weeks_of_dates_1 = _snk_weeks_of_dates(py::box(year), py::box(month));
             SNK_DROP(month, year); SNK_CHECK(290);
-    list<Any> tmp_1 = py::dyn::to_list(_weeks_of_dates_1);  SNK_CHECK(290);
+    list<Any> tmp_1 = py::dyn::to_list(_snk_weeks_of_dates_1);  SNK_CHECK(290);
     return tmp_1;
 }
 
@@ -1257,9 +1257,10 @@ list<Any> Calendar::yeardatescalendar(Int year, Int width)
                     (Any) snk_u, (Int) tmp_1, (Any) snk_u_1, (Any) tmp_2,
                     (Iterator<Any>*) generator_1, (Any) tmp_4);
     for (std::int64_t m = 1; m < 13; m++) {
-        // L317: [self._weeks_of_dates(year, m) for m in range(1, 13)]
-        Any _weeks_of_dates_1 = _weeks_of_dates(py::box(year), py::box(Int(m)));  SNK_CHECK(317);
-        comp.append(_weeks_of_dates_1);  SNK_CHECK(317);
+        // L317: [self._snk_weeks_of_dates(year, m) for m in range(1, 13)]
+        Any _snk_weeks_of_dates_1 = _snk_weeks_of_dates(py::box(year), py::box(Int(m)));
+                SNK_CHECK(317);
+        comp.append(_snk_weeks_of_dates_1);  SNK_CHECK(317);
     }
     months = py::box(comp);  SNK_KEEP(months);
     list<Any> comp_2;  SNK_KEEP(comp_2);
@@ -2951,7 +2952,7 @@ static const bool IllegalWeekdayError_str_registered_ =
 
 void Names_::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_names);
+    py::trace(t, this->_snk_names);
     py::trace(t, this->dyn_attrs_);
 }
 
