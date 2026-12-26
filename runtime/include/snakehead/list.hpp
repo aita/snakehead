@@ -701,7 +701,7 @@ public:
         const std::int64_t i = find(value);
         if (i < 0) [[unlikely]]
             raise_kind(FaultKind::ValueError, "list.index(x): x not in list");
-        return i;
+        return Int::fit(i);
     }
 
     Int count(const T& value) const
@@ -711,7 +711,7 @@ public:
         for (auto& s : o_->items)
             if (Slot::get(s) == value)
                 ++n;
-        return n;
+        return Int::fit(n);
     }
 
     void clear() const
@@ -1863,7 +1863,7 @@ public:
 
     // args[i]: with CPython's message for a tuple
     // (a tuple never changes: read with no lock)
-    Int size() const { return static_cast<std::int64_t>(this->object()->items.size()); }
+    Int size() const { return Int::of_size(this->object()->items.size()); }
     SNAKEHEAD_INLINE T operator[](Int index) const
     {
         T out = unfilled<T>();
