@@ -6,9 +6,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 compiler of its own, a front end for C that writes MIR, and its scope (section 3). When C1 and C2 are done is decided too (section 4); so is how `goto` is taken (section 3).
 
 ```
-C source → preprocessor → parser and types → MIR → the backends: WebAssembly, native code, C
-Python   → AST → HIR → LIR ──────────────→ MIR
+C source → preprocessor → parser and types ─→ MIR ─→ WebAssembly, C, SPIR-V
+Python   → AST → HIR ───────────────────────→ MIR ─→ LIR → machine code
 ```
+
+**The levels.** HIR is Python with its types, nested. **MIR is the middle level**: values with one definition each (SSA) in
+blocks, types of a machine's sizes, no registers and nothing of Python or of one CPU; about what LLVM's IR is. **LIR is the machine's
+level**: one CPU's instructions, or the abstract CPU's, with registers. (The experiment's report speaks of an earlier draft
+that had a level named LIR above MIR; the order here is SPEC.md's, section 10.)
 
 MIR exists as an experiment ([backend-experiment.md](backend-experiment.md)): its core, a verifier, an interpreter that checks, a WebAssembly
 writer and MIR to C. Every backend that MIR gets serves C as well.
