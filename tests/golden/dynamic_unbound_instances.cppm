@@ -199,6 +199,9 @@ template <> inline Any last<str>(list<str> xs)
     return Any();
 }
 
+// L33: def alone(bind):
+str alone(bool bind);
+
 // dynamic_unbound_instances.py's top, which the initialisation runs.
 void snk_h_top();
 
@@ -206,9 +209,10 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L33: print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True)) print(last([1,
-//         2]), last(["a"]), last([1][:0]), last(["a"][:0])) print(Box().pick(1, False),
-//         Box().pick("a", False), Box().pick(1, True), Box().pick("a", True))
+// L43: print(alone(False), alone(True)) print(maybe(1, False), maybe("a", False), maybe(1, True),
+//         maybe("a", True)) print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
+//         print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a",
+//         True))
 void snk_h_start();
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)

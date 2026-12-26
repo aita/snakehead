@@ -18,56 +18,78 @@ import snakehead;
 namespace snk::dynamic_unbound_instances {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::UnboundLocalError, py::list, py::str;
+
+// L33: def alone(bind):
+str alone(bool bind)
+{
+    SNK_DEF("alone", 33, str);
+
+    str result = {};
+    bool returning = false;
+    Any y = py::dyn::unbound();  SNK_CHECK(34);  SNK_ROOTS(result, y);
+    if (bind) {
+        y = py::box(Int(1));  SNK_KEEP(y); SNK_GC();
+    }
+    SNK_TRY {
+        // L37: y
+        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(37);
+    } SNK_EXCEPT(UnboundLocalError) {
+        result = "a name alone is read";  SNK_KEEP(result);
+        returning = true;
+    } SNK_END_GUARD  SNK_DROP(y); py::expect_none_left();
+    if (returning)
+        return result;  SNK_DROP(result); SNK_GC();
+    return "bound";
+}
 
 // dynamic_unbound_instances.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
-            (py::stack<Box>) box_obj_3, (Any) held33, (Any) held33_2, (Any) held33_3,
-            (Any) held33_4, (Any) held34, (Any) held34_2, (Any) held34_3, (Any) held34_4,
-            (Any) held35, (Any) held35_2, (Any) held35_3, (Any) held35_4);
+            (py::stack<Box>) box_obj_3, (str) alone_1, (Any) held44, (Any) held44_2, (Any) held44_3,
+            (Any) held44_4, (Any) held45, (Any) held45_2, (Any) held45_3, (Any) held45_4,
+            (Any) held46, (Any) held46_2, (Any) held46_3, (Any) held46_4);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
     py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
     py::stack<Box> box_obj_3;  SNK_KEEP(box_obj_3);
 
-    // L33: print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
-    Any held33 = dynamic_unbound_instances::maybe<Int>(1, false);
-            SNK_KEEP(held33); SNK_CHECK_GC(33);
-
-    Any held33_2 = dynamic_unbound_instances::maybe<str>("a", false);
-            SNK_KEEP(held33_2); SNK_CHECK(33);
-
-    Any held33_3 = dynamic_unbound_instances::maybe<Int>(1, true);
-            SNK_KEEP(held33_3); SNK_CHECK(33);
-
-    Any held33_4 = dynamic_unbound_instances::maybe<str>("a", true);
-            SNK_KEEP(held33_4); SNK_CHECK(33);
-
-    py::print_in_turn(held33, held33_2, held33_3, held33_4);
-            SNK_DROP(held33_2, held33_3, held33_4, held33); SNK_CHECK_GC(33);
-    // L34: print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
-    Any held34 = dynamic_unbound_instances::last<Int>(list<Int>{1, 2});
-            SNK_KEEP(held34); SNK_CHECK(34);
-    Any held34_2 = dynamic_unbound_instances::last<str>(list<str>{"a"});
-            SNK_KEEP(held34_2); SNK_CHECK(34);
-    Any held34_3 = dynamic_unbound_instances::last<Int>(list<Int>{1}.slice(0, 0));
-            SNK_KEEP(held34_3); SNK_CHECK_GC(34);
-    Any held34_4 = dynamic_unbound_instances::last<str>(list<str>{"a"}.slice(0, 0));
-            SNK_KEEP(held34_4); SNK_CHECK_GC(34);
-    py::print_in_turn(held34, held34_2, held34_3, held34_4);
-            SNK_DROP(held34_2, held34_3, held34_4, held34); SNK_CHECK_GC(34);
-    // L35: print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a",
+    // L43: print(alone(False), alone(True))
+    str alone_1 = dynamic_unbound_instances::alone(false);  SNK_KEEP(alone_1); SNK_CHECK_GC(43);
+    str alone_2 = dynamic_unbound_instances::alone(true);  SNK_CHECK(43);
+    py::print(alone_1, alone_2);  SNK_DROP(alone_1); SNK_CHECK_GC(43);
+    // L44: print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
+    Any held44 = dynamic_unbound_instances::maybe<Int>(1, false);  SNK_KEEP(held44); SNK_CHECK(44);
+    Any held44_2 = dynamic_unbound_instances::maybe<str>("a", false);
+            SNK_KEEP(held44_2); SNK_CHECK(44);
+    Any held44_3 = dynamic_unbound_instances::maybe<Int>(1, true);
+            SNK_KEEP(held44_3); SNK_CHECK(44);
+    Any held44_4 = dynamic_unbound_instances::maybe<str>("a", true);
+            SNK_KEEP(held44_4); SNK_CHECK(44);
+    py::print_in_turn(held44, held44_2, held44_3, held44_4);
+            SNK_DROP(held44_2, held44_3, held44_4, held44); SNK_CHECK_GC(44);
+    // L45: print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
+    Any held45 = dynamic_unbound_instances::last<Int>(list<Int>{1, 2});
+            SNK_KEEP(held45); SNK_CHECK(45);
+    Any held45_2 = dynamic_unbound_instances::last<str>(list<str>{"a"});
+            SNK_KEEP(held45_2); SNK_CHECK(45);
+    Any held45_3 = dynamic_unbound_instances::last<Int>(list<Int>{1}.slice(0, 0));
+            SNK_KEEP(held45_3); SNK_CHECK_GC(45);
+    Any held45_4 = dynamic_unbound_instances::last<str>(list<str>{"a"}.slice(0, 0));
+            SNK_KEEP(held45_4); SNK_CHECK_GC(45);
+    py::print_in_turn(held45, held45_2, held45_3, held45_4);
+            SNK_DROP(held45_2, held45_3, held45_4, held45); SNK_CHECK_GC(45);
+    // L46: print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a",
     //         True))
-    Any held35 = box_obj.make()->pick<Int>(1, false);  SNK_KEEP(held35); SNK_CHECK_GC(35);
-    Any held35_2 = box_obj_1.make()->pick<str>("a", false);  SNK_KEEP(held35_2); SNK_CHECK_GC(35);
-    Any held35_3 = box_obj_2.make()->pick<Int>(1, true);  SNK_KEEP(held35_3); SNK_CHECK_GC(35);
-    Any held35_4 = box_obj_3.make()->pick<str>("a", true);  SNK_KEEP(held35_4); SNK_CHECK_GC(35);
-    py::print_in_turn(held35, held35_2, held35_3, held35_4);
-            SNK_DROP(held35_2, held35_3, held35, held35_4); SNK_CHECK_GC(35);
+    Any held46 = box_obj.make()->pick<Int>(1, false);  SNK_KEEP(held46); SNK_CHECK_GC(46);
+    Any held46_2 = box_obj_1.make()->pick<str>("a", false);  SNK_KEEP(held46_2); SNK_CHECK_GC(46);
+    Any held46_3 = box_obj_2.make()->pick<Int>(1, true);  SNK_KEEP(held46_3); SNK_CHECK_GC(46);
+    Any held46_4 = box_obj_3.make()->pick<str>("a", true);  SNK_KEEP(held46_4); SNK_CHECK_GC(46);
+    py::print_in_turn(held46, held46_2, held46_3, held46_4);
+            SNK_DROP(held46_2, held46_3, held46, held46_4); SNK_CHECK_GC(46);
 }
 
 // The module's initialisation (dynamic_unbound_instances.py's top): it runs once, at the first
@@ -85,14 +107,15 @@ void snk_h_init()
     }
 }
 
-// L33: print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True)) print(last([1,
-//         2]), last(["a"]), last([1][:0]), last(["a"][:0])) print(Box().pick(1, False),
-//         Box().pick("a", False), Box().pick(1, True), Box().pick("a", True))
+// L43: print(alone(False), alone(True)) print(maybe(1, False), maybe("a", False), maybe(1, True),
+//         maybe("a", True)) print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
+//         print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a",
+//         True))
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_unbound_instances::snk_h_init();  SNK_CHECK(33);
+    dynamic_unbound_instances::snk_h_init();  SNK_CHECK(43);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

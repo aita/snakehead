@@ -30,6 +30,17 @@ class Box:
             return x
 
 
+def alone(bind):
+    if bind:
+        y = 1
+    try:
+        y
+    except UnboundLocalError:
+        return "a name alone is read"
+    return "bound"
+
+
+print(alone(False), alone(True))
 print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
 print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
 print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a", True))
