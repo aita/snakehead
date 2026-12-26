@@ -129,7 +129,8 @@ let rec join a b = match (a, b) with
   | Dict (k, v), Dict (l, w) when k = Unsaid || l = Unsaid -> Dict (join k l, join v w)
   | Nothing, Maybe t | Maybe t, Nothing -> Maybe t
   | Nothing, t | t, Nothing -> Maybe t
-  | Maybe t, u | u, Maybe t when t = u -> Maybe t
+  | Maybe t, u when t = u -> Maybe t
+  | u, Maybe t when t = u -> Maybe t
   | _ -> raise Not_kept
 
 (* Whether a type says enough to be a hint *)
