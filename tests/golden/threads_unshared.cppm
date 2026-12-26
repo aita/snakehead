@@ -11,6 +11,7 @@
 // A class wrongly taken for one of the second kind ends the program when an object of it is shared.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -128,7 +129,7 @@ struct InGlobal : Object {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int b{};
+    std::int64_t b{};
 
     // L54: def __init__(self) -> None:
     SNK_SMALL void init_();

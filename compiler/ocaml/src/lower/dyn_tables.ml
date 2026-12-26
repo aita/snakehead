@@ -38,7 +38,8 @@ let not_yet what =
 
 let immutable = Semantic.Types.immutable
 
-let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) (name : string) (t : ty) (read : string) =
+(* [machine]: a field held as a std::int64_t, which no dynamic code stores into (Semantic.Field_ranges) *)
+let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) ?(machine = false) (name : string) (t : ty) (read : string) =
   if t = TAny && self_of <> "" && has = None && written = None && not boxed then
     Printf.sprintf "    snakehead::dyn::any_field(%s, [](snakehead::Object* %s) -> snakehead::Any* { return &%s; })," (c_string name) self_of read
   else
@@ -47,10 +48,11 @@ let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) (name : s
   let atomic = Syntax.Threads.atomic_fields () && not boxed in
   let global = if self_of = "" then "_global" else "" in
   let loaded = if atomic then Printf.sprintf "snakehead::load%s(%s)" global read else read in
+  let loaded = if machine then "snakehead::Int(" ^ loaded ^ ")" else loaded in
   let get = match box_text ~field:true t loaded with
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
     | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in
-  let set = match lent_text LKeep t "v" with
+  let set = match (if machine then None else lent_text LKeep t "v") with
     | Some given ->
       (* (converted, and tested, before the store: a conversion leaves its TypeError pending) *)
       let x = if t = TAny then given else "x" in
@@ -122,7 +124,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             (Some (Printf.sprintf "snakehead::field_is_set(%s, &%s::fields_set_, %d)" cast cn bit),
              Some (Printf.sprintf "%s, &%s::%s, &%s::fields_set_, %d%s" cast cn n cn bit order))
           | _ -> (None, None) in
-        field_entry ?has ?written ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value f.fname f.fty (cast ^ "->" ^ n)) c.fields in
+        field_entry ?has ?written ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value ~machine:(Semantic.Field_ranges.is_machine c f) f.fname f.fty (cast ^ "->" ^ n)) c.fields in
     let attrs = List.filter_map (fun (v : var) ->
         match Syntax.Made.parts v.vname with
         | Some (kind, [ cls; name ]) when kind = Syntax.Made.class_attr && cls = c.cname ->

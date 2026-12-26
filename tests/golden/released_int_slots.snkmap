@@ -8,14 +8,14 @@ file gc.impl.cpp ../../stdlib/gc.py
 54 61 _collect()
 file released_int_slots.cppm released_int_slots.py
 0 130 main()
-25 6 class A:
-40 14 class B(A):
-56 24 class C(B):
-72 34 class D(C):
-88 44 class Keep:
-106 74 class Five:
-122 83 class One:
-134 88 class Pages:
+26 6 class A:
+41 14 class B(A):
+57 24 class C(B):
+73 34 class D(C):
+89 44 class Keep:
+107 74 class Five:
+123 83 class One:
+135 88 class Pages:
 file released_int_slots.impl.cpp released_int_slots.py
 0 130 main()
 25 7 def __init__(self, v: int) -> None:

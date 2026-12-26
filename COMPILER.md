@@ -86,7 +86,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Integers: where the work stands | built | [docs/design/integers-status.md](docs/design/integers-status.md) |
 | The size of `int` as an option: `--int big`, `native`, `64`, `32` | built | [docs/design/int-size.md](docs/design/int-size.md) |
 | Relations between values: the prover behind index checks, ranges and claims | built | [docs/design/relations.md](docs/design/relations.md) |
-| Ranges of ints over the whole program | proposed | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
+| Ranges of ints over the whole program | built in part | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
 | Build speed | built in part | [docs/design/build-speed.md](docs/design/build-speed.md) |
 | The kinds of build (native, bytecode, bundle, wasm) and their packing (.AppImage, .app) | built | [docs/design/build-kinds.md](docs/design/build-kinds.md) |
 | The performance budget: what each mechanism costs against C++, and what could go | built in part | [docs/design/performance-budget.md](docs/design/performance-budget.md) |

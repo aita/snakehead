@@ -1,0 +1,55 @@
+[../../stdlib/copy.py]
+copy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 74 runs a dynamic operation, which may do anything
+_reduced: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 100 runs a dynamic operation, which may do anything
+deepcopy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 118 runs a dynamic operation, which may do anything
+_deepcopy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 122 runs a dynamic operation, which may do anything
+_deepcopy_list: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 166 runs a dynamic operation, which may do anything
+_deepcopy_tuple: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 175 runs a dynamic operation, which may do anything
+_deepcopy_dict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 187 runs a dynamic operation, which may do anything
+_deepcopy_object: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 195 runs a dynamic operation, which may do anything
+_keep_alive: may raise TypeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped, KeyError; may allocate: line 227 runs a dynamic operation, which may do anything
+_reconstruct: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 235 runs a dynamic operation, which may do anything
+replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 280 runs a dynamic operation, which may do anything
+$init: noraise; noalloc
+[field_ranges.py]
+Edges.__init__: noraise; noalloc
+Edges.step: noraise; noalloc
+Edges.flip: noraise; may allocate: line 25 makes an int that has no range (`self.low` is a field of plain int), which may be a big int, which allocates
+Turned.__init__: noraise; noalloc
+Turned.turn: noraise; may allocate: line 36 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
+Ball.__init__: noraise; noalloc
+Ball.move: noraise; may allocate: line 47 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Counter.__init__: noraise; noalloc
+Counter.count: noraise; may allocate: line 66 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Halfway.__init__: noraise; may allocate: line 83 allocates a list
+Halfway.raises: may raise Stopped; may allocate: line 86 makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates
+Halfway.divides: may raise ZeroDivisionError; may allocate: line 92 makes an int that has no range (`self.b` is a field of plain int), which may be a big int, which allocates
+Halfway.returns: noraise; may allocate: line 98 makes an int that has no range (`self.c` is a field of plain int), which may be a big int, which allocates
+Halfway.look: noraise; may allocate: line 105 appends to a list, which can allocate
+Halfway.shows: noraise; may allocate: line 110 makes an int that has no range (`self.d` is a field of plain int), which may be a big int, which allocates
+Halfway.loops: noraise; may allocate: line 116 makes an int that has no range (`self.e` is a field of plain int), which may be a big int, which allocates
+Pair.__init__: noraise; noalloc
+Pair.both: noraise; may allocate: line 129 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Pair.twice: noraise; may allocate: line 137 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Base.__init__: noraise; noalloc
+Base.change: noraise; may allocate: line 150 makes an int that has no range (`self.kept` is a field of plain int), which may be a big int, which allocates
+Base.around: noraise; may allocate: line 153 makes an int that has no range (`self.own` is a field of plain int), which may be a big int, which allocates
+Below.change: noraise; may allocate: line 164 makes an int that has no range (`self.own` is a field of plain int), which may be a big int, which allocates
+Operations.__init__: noraise; noalloc
+Operations.run: may raise ZeroDivisionError; may allocate: line 175 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
+Operations.shift: may raise ValueError; may allocate: line 185 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
+Operations.big: may raise ZeroDivisionError; may allocate: line 189 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Constant.__init__: noraise; noalloc
+Constant.run: noraise; may allocate: line 202 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
+Constant.half: noraise; may allocate: line 218 makes an int that has no range (`self.v` is a field of plain int), which may be a big int, which allocates
+Late.__init__: noraise; noalloc
+Late.bump: may raise AttributeError; may allocate: line 232 makes an int that has no range (`self.late` is a field of plain int), which may be a big int, which allocates
+steps: noraise; may allocate: line 237 is a generator, whose call allocates its frame
+adder: noraise; may allocate: line 244 makes a function value, which allocates
+attempt: noraise; may allocate: line 254 calls Halfway.raises, which makes an int that has no range (`self.a` is a field of plain int), which may be a big int, which allocates (line 86)
+swapped: noraise; noalloc
+local: noraise; may allocate: line 271 makes an int that has no range (`ball.x` is a field of plain int), which may be a big int, which allocates
+main: may raise OverflowError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 285 calls Edges.flip, which makes an int that has no range (`self.low` is a field of plain int), which may be a big int, which allocates (line 25)
+$init: noraise; noalloc
+$start: may raise OverflowError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Stopped; may allocate: line 343 calls main, which makes an int that has no range (`e.top` is a field of plain int), which may be a big int, which allocates (line 285)
+add (line 244): noraise; may allocate: line 245 makes an int that has no range (`b.n` is a field of plain int), which may be a big int, which allocates

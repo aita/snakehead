@@ -107,9 +107,9 @@ SNK_SMALL Int snk_h_type_B::snk_u_ZuZulen_Zu()
 // L42: def __init__(self, n):
 SNK_SMALL void snk_h_type_C::init_(Any n)
 {
-    py::store(this, this->one, 1);
-    py::store(this, this->two, 2);
-    py::store(this, this->three, 3);
+    py::store(this->one, 1);
+    py::store(this->two, 2);
+    py::store(this->three, 3);
     py::store(this, this->n, py::stored<Any>(this, n));
 }
 

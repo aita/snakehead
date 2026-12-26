@@ -8,6 +8,7 @@
 // `x == None` and `x != None` of a value that may be None, on either side, are `is None` tests.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"

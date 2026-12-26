@@ -55,7 +55,7 @@ void Box::init_()
         }
     }
     py::store(this, this->d, py::stored<dict<Int, Node*>>(this, comp_2));
-    py::store(this, this->made, 0);
+    py::store(this->made, 0);
 }
 
 // L67: def __init__(self) -> None:
@@ -105,7 +105,7 @@ bool of_list::snk_h_step(Node*& out)
         while (n_it_1 != n_seq_1.end()) {  SNK_GC();
             n = *n_it_1;
             ++n_it_1;  SNK_LEAVE_POLL();
-            py::store(b, b->made, py::stored<Int>(b, py::len(list<Int>{py::load(n->v), 1})));
+            py::store(b->made, py::len(list<Int>{py::load(n->v), 1}).value());
             // L30: yield n
             out = n;  SNK_KEEP(out);
             state = 1;
@@ -163,7 +163,7 @@ bool of_values::snk_h_step(Node*& out)
         while (n_it_1 != n_seq_1.end()) {  SNK_GC();
             n = *n_it_1;
             ++n_it_1;  SNK_LEAVE_POLL();
-            py::store(b, b->made, py::stored<Int>(b, py::len(list<Int>{py::load(n->v), 1})));
+            py::store(b->made, py::len(list<Int>{py::load(n->v), 1}).value());
             // L36: yield n
             out = n;  SNK_KEEP(out);
             state = 1;
@@ -230,7 +230,7 @@ bool of_items::snk_h_step(Node*& out)
             values_1 = snk_h_item40_8;
             k = values_1.first;
             n = values_1.second;
-            py::store(b, b->made, py::stored<Int>(b, py::len(list<Int>{k, 1})));
+            py::store(b->made, py::len(list<Int>{k, 1}).value());
             // L42: yield n
             out = n;  SNK_KEEP(out);
             state = 1;

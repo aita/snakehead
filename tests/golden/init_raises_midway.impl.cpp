@@ -82,7 +82,7 @@ Int Strict::check(Int size)
 {
     SNK_DEF("check", 37, Int);
 
-    if (size > this->limit) {
+    if (size > py::small(this->limit)) {
         // L39: raise Refused("too big " + self.name)
         Refused* refused_1 = py::init(py::make<Refused>(), "too big " + this->name);  SNK_CHECK(39);
         SNK_RAISE(refused_1, 39);
@@ -151,7 +151,7 @@ void main()
     // L60: print([s.limit for s in strict])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (Strict* s : strict) {  SNK_KEEP(s); SNK_GC_POLL(60);
-        comp_2.append(s->limit);
+        comp_2.append(py::small(s->limit));
     }
             SNK_DROP(strict);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(60);

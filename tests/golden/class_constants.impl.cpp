@@ -79,7 +79,7 @@ void Shape::init_()
     this->count = py::stored<Int>(this, get0_sides_1 * 2);
     // L42: self.seen = len(self.names)
     list<str> get0_names_1 = snk_h_get0_names();
-    this->seen = py::stored<Int>(this, py::len(get0_names_1));
+    this->seen = py::len(get0_names_1).value();
 }
 
 // L44: def describe(self) -> str:
@@ -261,8 +261,8 @@ void main()
     SNK_ROOTS((py::stack<Triangle>) triangle_obj, (py::stack<Plain>) plain_obj,
             (py::stack<Triangle>) triangle_obj_1, (py::stack<Item>) item_obj,
             (py::stack<Item>) item_obj_1, (py::stack<Stack<Int>>) stack_obj, (list<Shape*>) shapes,
-            (Shape*) s, (str) describe_1, (Int) snk_u, (Int) snk_u_1, (Triangle*) triangle_2,
-            (str) snk_u_2, (Plain*) plain_2, (list<str>) get0_names_2, (Triangle*) triangle_3,
+            (Shape*) s, (str) describe_1, (Int) snk_u, (Triangle*) triangle_2, (str) snk_u_2,
+            (Plain*) plain_2, (list<str>) get0_names_2, (Triangle*) triangle_3,
             (list<str>) get0_names_3, (Int) get0_sides_2, (Shape*) make_3, (Item*) i,
             (list<str>) print_arg4, (tuple_of<str>) print_arg5, (Stack<Int>*) st, (list<bool>) comp,
             (list<AppError*>) errors, (AppError*) e, (str) print_arg0, (Int) print_arg2_2,
@@ -291,7 +291,7 @@ void main()
         // L122: print(s.describe(), s.count, s.seen, s.info(), type(s).names, type(s).sides)
         str describe_1 = s->describe();  SNK_KEEP(describe_1); SNK_CHECK(122);
         Int snk_u = s->count;  SNK_KEEP(snk_u);
-        Int snk_u_1 = s->seen;  SNK_KEEP(snk_u_1);
+        std::int64_t snk_u_1 = s->seen;
         str info_1 = s->info();  SNK_CHECK(122);
         list<str> get0_names_1 = s->snk_h_get0_names();
         Int get0_sides_1 = s->snk_h_get0_sides();

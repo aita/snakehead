@@ -1346,11 +1346,9 @@ the figures now are at the end of the section.
   `snakehead::shadow::update_test` (`compiler/ocaml/src/lower/fuse.ml`), with one slow path, which holds the safe point for a big
   result too (docs/memory.md). As two statements the test asks again whether the value is small, since the paths of the update
   have met before it: 6 instructions of the 15. The update stays a statement at its own line.
-- **Judged and not built: ranges of fields, parameters and results** over the whole program (`self.state` is always 0
-  to 2**31 - 1); a design for 0.4 is in [program-ranges.md](program-ranges.md), whose simulation gives
-  parameters and results ranges too. A field would stay a word, so what a range saves on a read is its tag test: 2 of the 51 instructions of a
-  draw, the slow path being out of line. It would ask that no host stores into a script object's fields, a rule
-  there is none of today.
+- **Ranges of fields over the whole program** (`self.state` is always 0 to 2**31 - 1): judged here and not built, as a field would have stayed a
+  word. Built since for 0.4, with the field a machine integer: [program-ranges.md](program-ranges.md), "Fields, as built". Parameters
+  and results have none yet.
 - **Judged and not built: one test for a whole expression**, its slow path computing it again. Each operation's tag test
   and overflow test are two predicted branches; what cost was the code behind them.
 

@@ -196,6 +196,9 @@ type ik =
 
 let int_k (e : expr) = match e.ty with TInt | TLiteral (TInt, _) -> KInt | _ -> KNone
 
+(* ... of a field read: a std::int64_t where every value stored in it is proven to fit (Semantic.Field_ranges) *)
+let field_k (e : expr) (c : cls) (f : field) = if Semantic.Field_ranges.is_machine c f then KRaw else int_k e
+
 (* An int as a std::int64_t: a snakehead::Int's value (which must fit: proven by I2's ranges) *)
 
 (* C9b (docs/design/integers.md 2.7): whether an int expression is proven to be a 64-bit value
@@ -1441,9 +1444,9 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     lexpr_k fx sx (match k.kint with Some n -> { e with e = Int n } | None -> { k.kvalue with loc = e.loc })
   | Const k -> ([], C.Id (const_cpp k), if e.ty = TInt then KRaw else KNone)   (* constexpr std::int64_t *)
   | Self -> ([], self_expr fx, KNone)
-  | Field (obj, _, f) ->
+  | Field (obj, c, f) ->
     let pre, o = lexpr fx sx obj in
-    (pre, field_read fx o obj f, int_k e)
+    (pre, field_read fx o obj f, field_k e c f)
   | Call (Builtin { bk = (EnumOf en | EnumNamed en) as b; _ }, [ x ], _) ->
     (* Color(value), Color[name]: the error is raised here, so that it is reported at this line *)
     let by_name = (match b with EnumNamed _ -> true | _ -> false) in
@@ -1563,6 +1566,11 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | Call (Builtin { bk = Len; _ }, [ l ], _) when asked fx l <> None ->
     let pre, c = lexpr fx sx l in
     (pre, C.Call (C.Dot (c, "size_asked"), [ C.Id (Option.get (asked fx l)) ]), KInt)
+  | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::abs_int"; _ } }, [ a ], _)
+    when e.ty = TInt && a.ty = TInt && Semantic.Check.const_value e = None && machine64 fx.place e && machine64 fx.place a ->
+    let pre, x, k = lexpr_k fx sx a in
+    (pre, proven ~line:e.loc.line (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e) (C.Call (C.Id "snakehead::abs64", [ to64 x k ]))
+            (C.Call (C.Id "snakehead::abs_int", [ as_int_k x k ])), KRaw)
   | Call (callee, args, order) -> lcall_k fx sx ~top:false e callee args order
   | Arith (op, a, b) when fixed_int_ty e.ty ->
     (* wraps modulo the width (Check.fixed_binop) *)
@@ -2234,10 +2242,10 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
         C.Call (C.Id ("snakehead::narrowed_ok" ^ targs), [ object_; field_where x ] @ none_attr)
       | Some a -> C.Call (C.Id ("snakehead::attr_ok" ^ targs), [ object_; C.Id (c_string a) ]) in
     (test pre ok, C.Call (C.Id ("snakehead::narrowed_cast" ^ targs), [ object_ ]), KNone)
-  | Field (obj, _, f) ->
+  | Field (obj, c, f) ->
     (* a field that may be unset: CPython's AttributeError *)
     let pre, o = operand obj in
-    (test pre (field_test o obj f), field_read fx o obj f, int_k e)
+    (test pre (field_test o obj f), field_read fx o obj f, field_k e c f)
   | Local v ->
     (* a module variable the top may leave unassigned, its flag tested; and one another thread may have made
        None since, held in a temporary *)

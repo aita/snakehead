@@ -47,4 +47,4 @@ class Pages: heap
   def heavy(q: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes q
 def paged(a: int, k: Pages) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise ZeroDivisionError, ValueError, RecursionError, KeyboardInterrupt, IndexError; may allocate
-cpp-interface 4ec24a370e72178dc6b815e895e94ccd
+cpp-interface ef9e3a033dc6690f5f12f8da401062a3

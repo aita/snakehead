@@ -3,7 +3,7 @@
 writes the same with the compiler's, and tests/analyses_test.py compares.
 
     print_analyses.py LIST              lines "DOCUMENT OUTPUT": unset.py, levels.py, small.py, escape.py,
-                                        cpp_shape.py, cpp_place.py
+                                        cpp_shape.py, cpp_place.py, field_ranges.py
     print_analyses.py --instances LIST  only instances.py, and hashed_keys.py on what generic code is given as keys
     print_analyses.py --restrictions LIST  only restrictions.py, the C++ names of a generator's locals, may_differ.py, and
                                            hashed_keys.py on each dataclass
@@ -40,12 +40,13 @@ from semantic.cpp_place import (
 from semantic.cpp_shape import Shape
 from semantic.effects import FOLDING, Effects
 from semantic.escape import Escape
+from semantic.field_ranges import FieldRanges
 from semantic.hashed_keys import HashedClasses, HashedTypes
 from semantic.instances import Instances
 from semantic.levels import Levels
 from semantic.may_differ import MayDiffer
 from semantic.names import cpp, escape, join, reserved, type_cpp
-from semantic.ranges import Ranges
+from semantic.ranges import Range, Ranges, show_bound
 from semantic.restrictions import PrivateNames, Restrictions
 from semantic.small import Small
 from semantic.unset import ProtocolReads, Unset
@@ -60,6 +61,10 @@ def flag(b: bool) -> str:
 
 def number(i: int | None) -> str:
     return "-" if i is None else str(i)
+
+
+def bounds(r: Range) -> str:
+    return f"[{show_bound(r.lo)}, {show_bound(r.hi)}]"
 
 
 def named(c: Cls) -> str:
@@ -80,7 +85,10 @@ class CppPrinter:
         self.p = p
         self.shape = shape
         self.dynamic = {m.name: True for m in p.modules if m.dynamic}
+        self.fields = FieldRanges(shape.effects)
         self.out: list[str] = []
+        for (module, name, f), kept in sorted(self.fields.proven.items()):
+            self.out.append(f"field {module}.{name}.{f}: {bounds(kept.settled)}; {bounds(kept.held)}")
 
     def expr(self, x: Expr, codes: list[str]) -> None:
         """Two hexadecimal digits: a bit for each answer."""
@@ -119,7 +127,7 @@ class CppPrinter:
         self.out.append(f"locals of {key}")
         self.out.append(f"  mentions {ids(every)}")
         self.out.append(f"  given {ids(given)}")
-        place = Place(Ranges(FOLDING.ints), self.p.enums, given, generator, body)
+        place = Place(Ranges(FOLDING.ints), self.p.enums, given, generator, body, self.fields.range)
         place.run()
         for i in sorted(place.decisions):
             kind, at = place.decisions[i]

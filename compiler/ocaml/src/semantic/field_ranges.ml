@@ -1,0 +1,353 @@
+(* SPDX-License-Identifier: MIT *)
+(* The ranges of the int fields of classes, over the whole program (docs/design/program-ranges.md): a field whose
+   every value is proven to fit 64 bits is a std::int64_t in the C++. Read by the lowering alone.
+
+   A field has two ranges. [held]: every value that is ever stored in it. [settled]: what it has wherever other code
+   can look. In `self.x += self.v; if self.x > 500: self.x = 500` the first is past 500 for a moment and the second is
+   not, and what the next call starts from is the second. So a body is walked statement by statement with the values
+   that the fields of `self`, and of an object that a local names, have in it, and what they have is settled before
+   anything that may see them: a call, a loop's turn, what may raise, a return. Another thread sees every value: with
+   threads each store is settled at once.
+
+   Every writer has to be known. [candidates] leaves out the fields that something but an assignment of the program
+   writes, and the walk covers the assignments. *)
+open Hir
+module R = Ranges
+module A = Syntax.Ast
+module B = Syntax.Bigint
+
+(* A field: its class's module, its class, its name *)
+type key = string * string * string
+
+module Keys = Map.Make (struct type t = key let compare = compare end)
+module Vars = Map.Make (Int)
+
+(* A field of an object that a body names: by `self` (-1), or by a local's id. Two names may be of one object *)
+module Mine = Map.Make (struct type t = int * key let compare = compare end)
+
+type place = { settled : R.range; held : R.range }
+
+(* The fields proven, with their ranges. Lifetime: one program *)
+let proven : place Keys.t ref = ref Keys.empty
+
+let key (c : cls) (f : field) : key option =
+  Option.map (fun (g : cls) -> (g.cmod, g.cname, f.fname)) (field_owner c f.fname)
+
+let find (c : cls) (f : field) =
+  if Keys.is_empty !proven || f.fty <> TInt then None else Option.bind (key c f) (fun k -> Keys.find_opt k !proven)
+
+(* The range of every value of the field, where it is held as a machine integer *)
+let range (c : cls) (f : field) : R.range option =
+  let r = Option.map (fun p -> p.held) (find c f) in
+  Facts.note "field-range" (c.cmod ^ "." ^ c.cname ^ "." ^ f.fname) (fun () ->
+      match r with Some r -> R.show_bound r.lo ^ " " ^ R.show_bound r.hi | None -> "");
+  r
+
+let is_machine c f = range c f <> None
+
+(* -- the fields whose every writer is an assignment ------------------------------------ *)
+
+let bodies (p : program) : (param list * stmt list) list =
+  let func (f : func) = (f.fsig.params, f.body) :: List.map (fun (_, (g : func)) -> (g.fsig.params, g.body)) f.mono in
+  let meth (m : meth) = (m.msig.params, m.mbody) :: List.map (fun (_, (g : meth)) -> (g.msig.params, g.mbody)) m.mmono in
+  let all = List.concat_map func (program_funcs p) @ List.concat_map meth (program_meths p)
+            @ List.concat_map (fun (m : module_) -> match m.main with Some f -> func f | None -> []) p.modules in
+  List.rev (List.fold_left (fun acc (ps, b) -> if b = [] || List.exists (fun (_, c) -> c == b) acc then acc else (ps, b) :: acc) [] all)
+
+let mentions text part =
+  let n = String.length part in
+  let rec at i = i + n <= String.length text && (String.sub text i n = part || at (i + 1)) in
+  at 0
+
+exception Any_field
+
+(* The names of the attributes that dynamic code stores; Any_field where the name is known only when it runs *)
+let stored_by_name bodies =
+  let names = Hashtbl.create 16 in
+  let expr (x : expr) = match x.e with
+    | Call (Builtin { bk = Reflect _; _ }, _, _) -> raise Any_field
+    | Call (Builtin { bk = Dyn spec; _ }, _, _) ->
+      if String.starts_with ~prefix:"setattr:" spec then Hashtbl.replace names (String.sub spec 8 (String.length spec - 8)) ()
+      else if List.exists (mentions spec) [ "setattr"; "__dict__"; "vars"; "exec"; "eval" ] then raise Any_field
+    | _ -> () in
+  List.iter (fun (_, b) -> List.iter (iter_stmt (fun s -> List.iter (iter_expr expr) (stmt_exprs s))) b) bodies;
+  names
+
+let rec below (c : cls) = List.concat_map (fun d -> d :: below d) c.subclasses
+
+let candidates (p : program) bodies : place Keys.t =
+  match stored_by_name bodies with
+  | exception Any_field -> Keys.empty
+  | named ->
+    let classes = program_classes p in
+    List.iter (fun (c : cls) -> if is_protocol c then List.iter (fun (f : field) -> Hashtbl.replace named f.fname ()) c.fields) classes;
+    let plain (c : cls) =
+      c.ckind = CKPlain && not (c.dataclass || c.value || c.cbuiltin) && c.chost = None && c.tparams = [] && c.targs = [] && c.origin = None
+      && (not (Stdmods.is_std_module c.cmod))
+      && List.for_all (fun (b : cls) -> b.chost = None && not b.cbuiltin) (strict_ancestors c) in
+    let declares name (c : cls) = List.exists (fun (f : field) -> f.fname = name) (generic_of c).fields
+                                  || List.exists (fun (f : field) -> f.fname = name) (generic_of c).dfields in
+    List.fold_left (fun acc (c : cls) ->
+        if not (plain c) then acc
+        else
+          let kin = strict_ancestors c @ below c in
+          List.fold_left (fun acc (f : field) ->
+              let first = match f.fdefault with
+                | None -> Some (R.point B.zero)
+                | Some d -> Option.map (fun n -> R.hull (R.point B.zero) (R.point n)) (Types.const_big d) in
+              match first with
+              | Some r when f.fty = TInt && not (Hashtbl.mem named f.fname) && not (is_instance_attribute c f.fname)
+                            && not (is_defaultable c f.fname) && not (List.exists (declares f.fname) kin) ->
+                (* (zero: what the member holds before anything is stored) *)
+                Keys.add (c.cmod, c.cname, f.fname) { settled = r; held = r } acc
+              | _ -> acc) acc c.fields) Keys.empty classes
+
+(* -- what runs nothing of the program's and cannot raise --------------------------------- *)
+
+let number = function TInt | TFloat | TBool -> true | _ -> false
+
+let whole_op (op : A.binop) (b : expr) =
+  let count ok = match Types.const_big b with Some n -> ok n | None -> false in
+  match op with
+  | Add | Sub | Mult | BitAnd | BitOr | BitXor -> true
+  | FloorDiv | Mod -> count (fun n -> not (B.is_zero n))
+  | LShift | RShift -> count (fun n -> B.sign n >= 0 && B.bit_length n < 16)
+  | Pow -> count (fun n -> B.sign n >= 0 && B.bit_length n < 7)
+  | Div | MatMult -> false
+
+let rec quiet (x : expr) =
+  match x.e with
+  | _ when x.ty = TInt && Types.int_folded x -> true
+  | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Self | EnumMember _ -> true
+  | Local v -> v.vforward = None && not v.vmaybe
+  | Const k -> k.kty = TInt || k.kty = TFloat || k.kty = TBool
+  | Field (o, c, f) -> quiet_field o c f
+  | Arith (op, a, b) when x.ty = TInt && a.ty = TInt && b.ty = TInt -> whole_op op b && quiet a && quiet b
+  | Arith ((Add | Sub | Mult), a, b) when x.ty = TFloat -> number a.ty && number b.ty && quiet a && quiet b
+  | Neg a -> number a.ty && quiet a
+  | Compare (_, a, b) -> number a.ty && number b.ty && quiet a && quiet b
+  | Chain (xs, _) -> List.for_all (fun (y : expr) -> number y.ty && quiet y) xs
+  | And xs | Or xs -> List.for_all quiet xs
+  | Not y | IsNone (y, _) -> quiet y
+  | Truth y -> number y.ty && quiet y
+  | IfExp (c, a, b) -> quiet c && quiet a && quiet b
+  | Widen y -> (match y.ty with TBool | TFixed (I8 | I16 | I32 | I64 | U8 | U16 | U32) | TLiteral ((TInt | TBool), _) -> quiet y | _ -> false)
+  | Call (Builtin { bk = Runtime; info = { bcall = CFunc ("snakehead::abs_int" | "snakehead::min_of<snakehead::Int>" | "snakehead::max_of<snakehead::Int>" | "snakehead::Int"); _ } }, xs, _) ->
+    List.for_all (fun (y : expr) -> number y.ty && quiet y) xs
+  | _ -> false
+
+and quiet_field o (c : cls) f = (match o.ty with TClass k -> not (is_protocol k) && k.chost = None | _ -> false) && not (is_protocol c) && quiet o && not (Effects.checked o f)
+
+(* -- a body ----------------------------------------------------------------------------- *)
+
+(* What is known at a place of a body: of locals, and of the fields of the objects it names (one that is not here is
+   settled) *)
+type env = { vars : R.range Vars.t; mine : R.range Mine.t }
+
+let named_object (o : expr) = match o.e with
+  | Self -> Some (-1)
+  | Local v when (not v.boxed) && v.vglobal = None -> Some v.vid
+  | _ -> None
+
+(* The values a body gives the fields, each place's hull, when they hold what [known] says before it.
+   [follow]: whether nothing sees a value before the body's own next step *)
+let written ~follow (known : place Keys.t) ((params : param list), (body : stmt list)) : place Keys.t =
+  let found = R.analyse ~params:(List.map (fun (p : param) -> p.pvar) params) body
+      ~fields:(fun c f -> if f.fty <> TInt then None else Option.bind (key c f) (fun k -> Option.map (fun p -> p.held) (Keys.find_opt k known))) in
+  let out = ref Keys.empty in
+  let add k ~settled r =
+    out := Keys.update k (function
+        | None -> Some { settled = (if settled then r else R.point B.zero); held = r }
+        | Some p -> Some { settled = (if settled then R.hull p.settled r else p.settled); held = R.hull p.held r }) !out in
+  let settle env = Mine.iter (fun (_, k) r -> add k ~settled:true r) env.mine; { env with mine = Mine.empty } in
+  (* (the locals [ids] are given other values: what they named is so no more, and its fields are as they are) *)
+  let renamed ids env =
+    let gone, mine = Mine.partition (fun (o, _) _ -> List.mem o ids) env.mine in
+    if Mine.is_empty gone then env else (ignore (settle { env with mine = gone }); { env with mine }) in
+  let place c (f : field) =
+    if f.fty <> TInt then None else Option.bind (key c f) (fun k -> if Keys.mem k known then Some k else None) in
+  (* the field of an object that is not known to be one of those named, which may be any of them *)
+  let of_any env k = Mine.fold (fun (_, k') r acc -> if k' = k then R.hull acc r else acc) env.mine (Keys.find k known).settled in
+  let read env (o : expr) k =
+    match Option.bind (named_object o) (fun n -> Mine.find_opt (n, k) env.mine) with Some r -> r | None -> of_any env k in
+  let store env (o : expr) k r =
+    let named = if follow then named_object o else None in
+    add k ~settled:(named = None) r;
+    let mine = Mine.mapi (fun (_, k') m -> if k' = k then R.hull m r else m) env.mine in   (* (as above) *)
+    { env with mine = (match named with Some n -> Mine.add (n, k) r mine | None -> mine) } in
+  let rec ev env (x : expr) : R.range =
+    let r = R.of_expr found x in
+    if x.ty <> TInt then (match R.type_range x.ty with Some t -> t | None -> r)
+    else
+      let own = match x.e with
+        | Local v when R.factable v -> Vars.find_opt v.vid env.vars
+        | Field (o, c, f) -> Option.map (read env o) (place c f)
+        | Arith (op, a, b) when a.ty = TInt && b.ty = TInt ->
+          Some (R.binop op (ev env a) (ev env b) ~exponent:(if op = A.Pow then R.const_exponent b else None))
+        | Neg a when a.ty = TInt -> Some (R.neg (ev env a))
+        | IfExp (c, a, b) ->
+          let t, f = if quiet x then cuts env c else (env, env) in   (* (a call in a branch may store into what the test read) *)
+          Some (R.hull (ev t a) (ev f b))
+        | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::abs_int"; _ } }, [ a ], _) -> Some (R.abs_ (ev env a))
+        | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::min_of<snakehead::Int>"; _ } }, [ a; b ], _) -> Some (R.min_ (ev env a) (ev env b))
+        | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::max_of<snakehead::Int>"; _ } }, [ a; b ], _) -> Some (R.max_ (ev env a) (ev env b))
+        | _ -> None in
+      match own with Some o -> R.meet o r | None -> r
+  (* what is known where the condition holds, and where it does not *)
+  and cuts env (c : expr) : env * env =
+    let cut env (x : expr) (op : R.op) (other : R.range) =
+      let r = R.cut_by [ { R.fv = 0; fop = op; flo = other.lo; fhi = other.hi; fvars = [] } ] 0 (ev env x) in
+      match x.e with
+      | Local v when R.factable v -> { env with vars = Vars.add v.vid r env.vars }
+      | Field (o, c, f) when follow -> (
+        match (named_object o, place c f) with
+        | Some n, Some k -> { env with mine = Mine.add (n, k) r env.mine }
+        | _ -> env)
+      | _ -> env in
+    let pair env op (a : expr) (b : expr) =
+      if a.ty <> TInt || b.ty <> TInt then env
+      else let ra = ev env a and rb = ev env b in cut (cut env a op rb) b (R.turned op) ra in
+    let rel (op : A.cmpop) = match op with Lt -> Some R.Lt | LtE -> Some R.Le | Gt -> Some R.Gt | GtE -> Some R.Ge | Eq -> Some R.Eq | _ -> None in
+    if not (quiet c) then (env, env)
+    else match c.e with
+      | Compare (NotEq, a, b) -> (env, pair env R.Eq a b)
+      | Compare (op, a, b) -> (
+        match rel op with
+        | Some o -> (pair env o a b, match R.opposite o with Some n -> pair env n a b | None -> env)
+        | None -> (env, env))
+      | Chain (xs, ops) ->
+        let rec go env = function
+          | a :: (b :: _ as rest), op :: ops -> go (match rel op with Some o -> pair env o a b | None -> env) (rest, ops)
+          | _ -> env in
+        (go env (xs, ops), env)
+      | And xs -> (List.fold_left (fun e y -> fst (cuts e y)) env xs, env)
+      | Or xs -> (env, List.fold_left (fun e y -> snd (cuts e y)) env xs)
+      | Not y -> let t, f = cuts env y in (f, t)
+      | _ -> (env, env) in
+  let forget ids env = { env with vars = Vars.filter (fun v _ -> not (List.mem v ids)) env.vars } in
+  let give env (v : var) r = if R.factable v then { env with vars = Vars.add v.vid r env.vars } else env in
+  let join a b = match (a, b) with
+    | None, e | e, None -> e
+    | Some a, Some b ->
+      Some { vars = Vars.merge (fun _ x y -> match (x, y) with Some x, Some y -> Some (R.hull x y) | _ -> None) a.vars b.vars;
+             mine = Mine.merge (fun (_, k) x y -> match (x, y) with
+                 | Some x, Some y -> Some (R.hull x y)
+                 | Some x, None -> Some (R.hull x (of_any b k))
+                 | None, Some y -> Some (R.hull (of_any a k) y)
+                 | None, None -> None) a.mine b.mine } in
+  (* the state after a block; None: its end is not reached *)
+  let rec block env b = List.fold_left (fun env s -> match env with Some e -> stmt e s | None -> (* (code that does not run) *) stmt { vars = Vars.empty; mine = Mine.empty } s |> fun _ -> None) (Some env) b
+  and whole env b = Option.iter (fun e -> ignore (settle e)) (block env b)
+  and stmt env (s : stmt) : env option =
+    let comps = List.concat_map comp_blocks (stmt_exprs s) in
+    let env = if comps = [] then env else forget (List.concat_map R.defined_ids comps) env in
+    List.iter (whole { env with mine = Mine.empty }) comps;
+    let after ok = if ok then env else settle env in
+    match s.s with
+    | Assign (v, x) -> let env = after (quiet x) in Some (renamed [ v.vid ] (give env v (ev env x)))
+    | AugLocal (v, op, x) ->
+      let env = after (v.vty = TInt && x.ty = TInt && whole_op op x && quiet x) in
+      if v.vty <> TInt || x.ty <> TInt then Some (forget [ v.vid ] env)
+      else
+        let old = ev env { e = Local v; ty = TInt; loc = s.sloc } in
+        let old = match R.local found v with Some i when not (Vars.mem v.vid env.vars) -> i.range | _ -> old in
+        Some (give env v (R.binop op old (ev env x) ~exponent:(if op = A.Pow then R.const_exponent x else None)))
+    | Unpack (vs, { e = TupleLit xs; _ }) when List.length vs = List.length xs ->
+      let env = after (List.for_all quiet xs) in
+      let rs = List.map (ev env) xs in
+      Some (renamed (List.map (fun (v : var) -> v.vid) vs) (List.fold_left2 give env vs rs))
+    | Unpack (vs, x) -> let ids = List.map (fun (v : var) -> v.vid) vs in Some (renamed ids (forget ids (after (quiet x))))
+    | SetField (o, c, f, x) -> (
+      let env = after (quiet x && quiet o && (match o.ty with TClass k -> not (is_protocol k) && k.chost = None | _ -> false)) in
+      match place c f with Some k -> Some (store env o k (ev env x)) | None -> Some env)
+    | AugField (o, c, f, op, x) -> (
+      let env = after (f.fty = TInt && x.ty = TInt && whole_op op x && quiet x && quiet_field o c f) in
+      match place c f with
+      | Some k -> Some (store env o k (R.binop op (read env o k) (ev env x) ~exponent:(if op = A.Pow then R.const_exponent x else None)))
+      | None -> Some env)
+    | ExprStmt x -> Some (after (quiet x))
+    | If (c, a, b) ->
+      let env = after (quiet c) in
+      let t, f = cuts env c in
+      join (block t a) (block f b)
+    | Pass | SuperInit -> Some env
+    | Return _ | Raise _ | Break | Continue -> ignore (settle env); None
+    | While (c, b) ->
+      let env = forget (R.defined_ids [ s ]) (settle env) in
+      let t, f = cuts env c in
+      whole t b;
+      Some (if R.has_break b then env else f)
+    | _ ->
+      let env = forget (R.defined_ids [ s ]) (settle env) in
+      List.iter (whole env) (stmt_blocks s);
+      Some env in
+  whole { vars = Vars.empty; mine = Mine.empty } body;
+  !out
+
+(* -- the fixed point ---------------------------------------------------------------------- *)
+
+(* Whether every value of [a] is one of [b] *)
+let inside (a : R.range) (b : R.range) = R.bcmp b.lo a.lo <= 0 && R.bcmp a.hi b.hi <= 0
+let fits (r : R.range) = R.within R.i64_lo R.i64_hi r
+
+(* A bound that has grown twice goes to the next of these: the constants of the bodies, each less and plus 1, and powers of 2 *)
+let steps bodies =
+  let found = ref (List.map B.pow2 [ 8; 16; 31; 32; 48; 62; 63 ]) in
+  let expr (x : expr) = match x.e with Int n -> found := B.of_int64 n :: !found | _ -> () in
+  List.iter (fun (_, b) -> List.iter (iter_stmt (fun s -> List.iter (iter_expr expr) (stmt_exprs s))) b) bodies;
+  List.sort_uniq B.compare (List.concat_map (fun n -> let m = B.neg n in [ n; B.pred n; B.succ n; m; B.pred m; B.succ m ]) !found)
+
+let widen steps (old : R.range) (r : R.range) : R.range =
+  let up b = match List.find_opt (fun n -> R.bcmp (R.Fin n) b >= 0) steps with Some n -> R.Fin n | None -> R.PosInf in
+  let down b = match List.find_opt (fun n -> R.bcmp (R.Fin n) b <= 0) (List.rev steps) with Some n -> R.Fin n | None -> R.NegInf in
+  R.make (if R.bcmp r.lo old.lo < 0 then down r.lo else old.lo) (if R.bcmp r.hi old.hi > 0 then up r.hi else old.hi)
+
+(* What a body stores into and reads *)
+let touched (known : place Keys.t) (b : stmt list) =
+  let stores = ref [] and reads = ref [] in
+  let add l c (f : field) = if f.fty = TInt then match key c f with Some k when Keys.mem k known && not (List.mem k !l) -> l := k :: !l | _ -> () in
+  List.iter (iter_stmt (fun s ->
+      (match s.s with
+       | SetField (_, c, f, _) -> add stores c f
+       | AugField (_, c, f, _, _) -> add stores c f; add reads c f
+       | _ -> ());
+      List.iter (iter_expr (fun (x : expr) -> match x.e with Field (_, c, f) -> add reads c f | _ -> ())) (stmt_exprs s))) b;
+  (!stores, !reads)
+
+let solve ~follow (first : place Keys.t) all : place Keys.t =
+  let writers = List.filter_map (fun ((_, b) as body) -> match touched first b with [], _ -> None | stores, reads -> Some (body, stores @ reads)) all in
+  let steps = lazy (steps (List.map fst writers)) in
+  (* each body's stores, as long as the places that it names say what they did *)
+  let last = List.map (fun (body, names) -> (body, names, ref None)) writers in
+  let collect known =
+    List.fold_left (fun acc (body, names, memo) ->
+        let given = List.map (fun k -> Keys.find_opt k known) names in
+        let out = match !memo with
+          | Some (g, out) when g = given -> out
+          | _ -> let out = written ~follow known body in memo := Some (given, out); out in
+        Keys.union (fun _ a b -> Some { settled = R.hull a.settled b.settled; held = R.hull a.held b.held }) acc out)
+      (Keys.filter (fun k _ -> Keys.mem k known) first) last in
+  let holds known = Keys.for_all (fun k (p : place) -> let q = Keys.find k known in inside p.settled q.settled && inside p.held q.held) (collect known) in
+  let rec grow turn known =
+    let found = collect known in
+    let next = Keys.mapi (fun k (p : place) ->
+        let q = Keys.find k found in
+        let one a b = if inside b a then a else if turn < 2 then R.hull a b else widen (Lazy.force steps) a b in
+        let settled = one p.settled q.settled in
+        { settled; held = R.hull settled (one p.held q.held) }) known in
+    (* (one past 64 bits is an int as any other, and what is read of it has no range) *)
+    let next = Keys.filter (fun _ p -> fits p.held) next in
+    if Keys.equal ( = ) next known then known else grow (turn + 1) next in
+  let known = grow 0 first in
+  (* once down: what the widening gave too much, where the smaller ranges hold too *)
+  let less = Keys.map (fun (p : place) -> { p with held = R.hull p.settled p.held }) (collect known) in
+  if holds less then less else if holds known then known else Keys.empty
+
+let program ~unseen (p : program) =
+  proven := Keys.empty;
+  if !Syntax.Int_mode.bigint && not (unseen || !program_reflects || !Class_consts.open_ended || !Hold.unseen_classes) then begin
+    let all = bodies p in
+    let first = candidates p all in
+    if not (Keys.is_empty first) then
+      proven := solve ~follow:((not !Syntax.Threads.on) || !Syntax.Threads.alone) first all
+  end

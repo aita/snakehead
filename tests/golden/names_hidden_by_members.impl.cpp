@@ -109,13 +109,9 @@ str A::go(Color c, V* v)
 // L46: def total(self) -> int:
 SNK_SMALL Int A::total()
 {
-    return py::own::add<1>(py::own::add<1>(
-            py::own::add<1>(py::own::add<1>(
-            py::own::add<1>(py::own::add<1>(
-            py::own::add<1>(py::own::add<1>(
-            py::own::add<1>(this->repr_text_ + this->to_text_, this->snk_u_enum_name_),
-            this->snk_u_enum_value_), this->str_text), this->free),
-            py::line_arg(this->format)), this->py_eq), this->fmod), this->floor), this->move);
+    return py::small(this->repr_text_ + this->to_text_ + this->snk_u_enum_name_ +
+            this->snk_u_enum_value_ + this->str_text + this->free +
+            this->format + this->py_eq + this->fmod + this->floor + this->move);
 }
 
 // L50: def lam(self) -> list[int]:

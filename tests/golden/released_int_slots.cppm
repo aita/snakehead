@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module released_int_slots;
@@ -91,7 +92,7 @@ struct Keep : Object {
     list<A*> keep{};
     bool many{};
     list<A*> t{};
-    Int n{};
+    std::int64_t n{};
 
     // L45: def __init__(self, many: bool) -> None:
     SNK_SMALL void init_(bool many);

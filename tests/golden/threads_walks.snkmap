@@ -248,13 +248,13 @@ l 769 773
 803 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_walks.cppm threads_walks.py
 0 131 main()
-34 9 class Node:
-47 15 class Box:
-61 66 class Held:
-72 76 class Key:
-94 27 def of_list(b: Box) -> Iterator[Node]:
-121 33 def of_values(b: Box) -> Iterator[Node]:
-148 39 def of_items(b: Box) -> Iterator[Node]:
+35 9 class Node:
+48 15 class Box:
+62 66 class Held:
+73 76 class Key:
+95 27 def of_list(b: Box) -> Iterator[Node]:
+122 33 def of_values(b: Box) -> Iterator[Node]:
+149 39 def of_items(b: Box) -> Iterator[Node]:
 file threads_walks.impl.cpp threads_walks.py
 0 131 main()
 31 10 def __init__(self, v: int) -> None:

@@ -1,0 +1,4 @@
+Box.__init__: noraise; noalloc
+Box.turn: noraise; may allocate: line 11 makes an int that has no range (`self.plain` is a field of plain int), which may be a big int, which allocates
+$init: may raise NameError, AttributeError, TypeError, OverflowError; may allocate: line 15 allocates a Box object (it escapes: stored in a module variable at line 15)
+$start: may raise NameError, AttributeError, TypeError, OverflowError; may allocate: line 15 calls $init, which allocates a Box object (it escapes: stored in a module variable at line 15) (line 15)

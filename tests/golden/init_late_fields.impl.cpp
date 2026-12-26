@@ -131,9 +131,9 @@ void main()
     SNK_DEF("main", 66, void);
 
     list<Base*> seen;
-            SNK_ROOTS(seen, (Child*) c, (Int) snk_u, (Base*) p, (Int) snk_u_1, (Child*) value_1,
-                    (Int) snk_u_2, (Child*) value_3, (Child*) value_4, (Base*) q, (Child*) value_5,
-                    (Shortened*) o, (Shortened*) s, (Grand*) g, (Int) snk_u_3, (Int) snk_u_4);
+            SNK_ROOTS(seen, (Child*) c, (Int) snk_u, (Base*) p, (Child*) value_1, (Int) snk_u_2,
+                    (Child*) value_3, (Child*) value_4, (Base*) q, (Child*) value_5, (Shortened*) o,
+                    (Shortened*) s, (Grand*) g, (Int) snk_u_4);
     Child* c = py::init_rooted(py::make<Child>(), seen, false);  SNK_KEEP(c); SNK_CHECK_GC(68);
     // L69: print(c.late, c.items, c.early)
     SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 0, "late"), 69);
@@ -160,7 +160,7 @@ void main()
     py::print(p->name);  SNK_CHECK_GC(77);
     if (py::is<Child>(p)) {
         // L79: print(p.early, p.late)   # set by describe() before the raise
-        Int snk_u_1 = static_cast<Child*>(p)->early;  SNK_KEEP(snk_u_1);
+        std::int64_t snk_u_1 = static_cast<Child*>(p)->early;
         Child* value_1 = static_cast<Child*>(p);  SNK_KEEP(value_1);
         SNK_REQUIRE(py::field_set_ok(value_1, &Child::fields_set_, 0, "late"), 79);
         py::print(snk_u_1, py::get_field(value_1, &Child::late, &Child::fields_set_, 0, "late"));
@@ -219,7 +219,7 @@ void main()
             SNK_DROP(s); SNK_CHECK_GC(96);
     Grand* g = py::init_rooted(py::make<Grand>(), seen);  SNK_KEEP(g); SNK_CHECK_GC(97);
     // L98: print(g.early, g.late, g.depth, len(seen))
-    Int snk_u_3 = g->early;  SNK_KEEP(snk_u_3);
+    std::int64_t snk_u_3 = g->early;
     SNK_REQUIRE(py::field_set_ok(g, &Child::fields_set_, 0, "late"), 98);
     Int snk_u_4 = py::get_field(g, &Child::late, &Child::fields_set_, 0, "late");
             SNK_KEEP(snk_u_4);

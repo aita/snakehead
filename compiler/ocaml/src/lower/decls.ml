@@ -1333,7 +1333,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
         | Some d when c.value -> C.Eq (snd (lexpr (const_fctx ()) top_sx d))
         | _ when c.value -> C.NoInit
         | _ -> C.Brace [] in
-      C.MField (field_ty f.fty, Semantic.Names.cpp f.fname, init)) c.fields in
+      let ty = if Semantic.Field_ranges.is_machine c f then (need "cstdint"; raw_int ()) else field_ty f.fty in
+      C.MField (ty, Semantic.Names.cpp f.fname, init)) c.fields in
   (* dynamic code's attributes set after __init__ (Dyn_tables), on the root of the chain *)
   let fields = fields @ (if Dyn_tables.carries_extras c then [ C.MField ("snakehead::Any", Dyn_tables.extras_member, C.Brace []) ] else []) in
   (* the fields that may be read before they are set (Semantic.Unset): a bit each, set where the

@@ -130,9 +130,9 @@ Int Keep::f(Int v)
         ::snk::gc::collect(2);  SNK_CHECK_GC(61);
     }
     // L62: self.n = (self.n + 7) % len(self.keep)
-    Int mod_1{};
-    SNK_REQUIRE(py::own::mod<1>(this->n + 7, py::len(this->keep), mod_1), 62);
-    this->n = py::stored<Int>(this, mod_1);
+    std::int64_t mod64_1{};
+    SNK_REQUIRE(py::mod64(this->n + 7, py::len(this->keep).value(), mod64_1), 62);
+    this->n = mod64_1;
     // L63: return v + self.keep[self.n].m() * 0
     A* item_1 = nullptr;
     SNK_REQUIRE(this->keep.item(this->n, item_1), 63);

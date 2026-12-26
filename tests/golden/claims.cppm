@@ -12,6 +12,7 @@
 // @noraise code lets no exception out but RecursionError: what may raise is caught.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module claims;
@@ -49,7 +50,7 @@ struct Body : Object {
     static const py::Descriptor descriptor;
     Vec pos{};
     Vec vel{};
-    Int steps{};
+    std::int64_t steps{};
 
     // L26: def __init__(self, pos: Vec, vel: Vec) -> None:
     SNK_SMALL void init_(const Vec& pos, const Vec& vel);

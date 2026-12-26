@@ -240,7 +240,7 @@ struct Clock : Object {
 struct Noted : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int note{};
+    std::int64_t note{};
 
     // L74: def __init__(self) -> None:
     SNK_SMALL void init_();

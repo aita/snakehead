@@ -90,7 +90,7 @@ struct Bare : Base {
 struct Never : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int extra{};
+    std::int64_t extra{};
 
     // L44: def __init__(self) -> None:
     SNK_SMALL void init_();

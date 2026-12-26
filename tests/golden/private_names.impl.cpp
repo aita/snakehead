@@ -33,7 +33,7 @@ SNK_SMALL Int P::get()
 {
     SNK_DEF("get", 14, Int);
 
-    return this->snk_u_ZuP_Zupriv + snk_u_ZuP_Zuhelper();
+    return py::small(this->snk_u_ZuP_Zupriv) + snk_u_ZuP_Zuhelper();
 }
 
 // L17: def __helper(self) -> int:
@@ -72,7 +72,7 @@ SNK_SMALL void Q::init_()
 // L32: def get2(self) -> int:
 SNK_SMALL Int Q::get2()
 {
-    return this->snk_u_ZuQ_Zupriv;
+    return py::small(this->snk_u_ZuQ_Zupriv);
 }
 
 // L35: def __helper(self) -> int:
@@ -84,8 +84,8 @@ SNK_SMALL Int Q::snk_u_ZuQ_Zuhelper()
 // L38: def peek(self, other: "Q") -> int:
 SNK_SMALL Int Q::peek(Q* other)
 {
-    Int base = other->snk_u_ZuP_Zupriv;
-    return other->snk_u_ZuQ_Zupriv + base;
+    std::int64_t base = other->snk_u_ZuP_Zupriv;
+    return py::small(other->snk_u_ZuQ_Zupriv + base);
 }
 
 }  // namespace snk::private_names
@@ -101,7 +101,7 @@ SNK_SMALL void Under_::init_()
 // L47: def x(self) -> int:
 SNK_SMALL Int Under_::x()
 {
-    return this->snk_u_ZuUnder_Zux;
+    return py::small(this->snk_u_ZuUnder_Zux);
 }
 
 }  // namespace snk::private_names
@@ -139,8 +139,7 @@ void run()
     SNK_DEF("run", 60, void);
     SNK_ROOTS((py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1, (py::stack<Under_>) _under_obj,
             (py::stack<Under_>) _under_obj_1, (py::stack<D>) d_obj, (Q*) q, (Int) get_1,
-            (Int) snk_u, (Q*) q_1, (Int) snk_u_1, (Int) snk_u_2, (str) tmp_1, (D*) d,
-            (Int) print_arg0);
+            (Int) snk_u, (Q*) q_1, (str) tmp_1, (D*) d, (Int) print_arg0);
 
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
     py::stack<Q> q_obj_1;  SNK_KEEP(q_obj_1);
@@ -154,8 +153,8 @@ void run()
     Q* q_1 = py::init(q_obj_1.make());  SNK_KEEP(q_1); SNK_CHECK_GC(62);
     py::print(get_1, snk_u, q->peek(q_1), q->count());  SNK_DROP(q_1); SNK_CHECK_GC(62);
     // L63: print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
-    Int snk_u_1 = q->snk_u_ZuP_Zupriv;  SNK_KEEP(snk_u_1);
-    Int snk_u_2 = q->snk_u_ZuQ_Zupriv;  SNK_KEEP(snk_u_2);
+    std::int64_t snk_u_1 = q->snk_u_ZuP_Zupriv;
+    std::int64_t snk_u_2 = q->snk_u_ZuQ_Zupriv;
     str tmp_1 = str(repr_text(q));  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
     py::print(snk_u_1, snk_u_2, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(63);
     py::print(py::init(_under_obj.make())->x(), py::init(_under_obj_1.make())->snk_u_ZuUnder_Zux);

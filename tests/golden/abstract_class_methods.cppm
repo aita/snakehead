@@ -8,6 +8,7 @@
 // @abstractmethod under @classmethod, @property and @staticmethod.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module abstract_class_methods;
@@ -45,7 +46,7 @@ struct A : ::snk::abc::ABC {
 struct B : A {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L21: def __init__(self) -> None:
     SNK_SMALL void init_();

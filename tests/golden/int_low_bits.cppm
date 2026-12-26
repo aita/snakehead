@@ -33,7 +33,7 @@ export namespace snk::int_low_bits {
 struct Rng : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int state_{};
+    std::int64_t state_{};
 
     // L12: def __init__(self, seed: int) -> None:
     SNK_SMALL void init_(Int seed);

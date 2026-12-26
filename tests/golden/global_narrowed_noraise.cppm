@@ -8,6 +8,7 @@
 // A module variable read right after its test raises nothing: @noraise holds.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module global_narrowed_noraise;
@@ -27,7 +28,7 @@ export namespace snk::global_narrowed_noraise {
 struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();

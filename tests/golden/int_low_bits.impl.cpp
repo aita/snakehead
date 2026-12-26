@@ -30,7 +30,7 @@ constexpr const char* snk_file_ = "int_low_bits.py";
 // L12: def __init__(self, seed: int) -> None:
 SNK_SMALL void Rng::init_(Int seed)
 {
-    this->state_ = py::small(static_cast<std::int64_t>(seed.low_bits() & 2147483647ULL));
+    this->state_ = static_cast<std::int64_t>(seed.low_bits() & 2147483647ULL);
 }
 
 // L15: def below(self, n: int) -> int:
@@ -38,12 +38,10 @@ SNK_SMALL Int Rng::below(Int n)
 {
     SNK_DEF_LEAF("below", 15, Int);
 
-    this->state_ =
-            py::small(static_cast<std::int64_t>(this->state_.low_bits() * 1103515245ULL +
-            12345ULL & 2147483647ULL));
+    this->state_ = this->state_ * 1103515245 + 12345 & 2147483647;
     // L17: return self.state % n
     Int mod_1{};
-    SNK_REQUIRE(py::mod(this->state_, n, mod_1), 17);
+    SNK_REQUIRE(py::mod(py::small(this->state_), n, mod_1), 17);
     return mod_1;
 }
 

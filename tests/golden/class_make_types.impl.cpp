@@ -9,6 +9,7 @@
 // base's: the values they take, and TypeError for the others.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -93,11 +94,11 @@ SNK_SMALL str Tag::show()
     Int value_1;
     if (this->animal != none) {
         SNK_REQUIRE(py::not_none_attr_ok(this->animal, "legs"), 35);
-        value_1 = py::not_none(this->animal)->legs;
+        value_1 = Int(py::not_none(this->animal)->legs);
     } else {
         value_1 = Int(0);
     }
-    Int legs = value_1;  SNK_ROOTS(this, value_1, legs, (str) value_2);
+    std::int64_t legs = value_1.value();  SNK_ROOTS(this, value_1, (str) value_2);
     // L36: return f"{type(self).__name__} {self.value} {legs} {self.scale}"
     str value_2 = py::format(py::type_attr_name(py::type_of(this)), " ",
             class_make_types::union_text_(this->value), " ", legs, " ", this->scale);
@@ -244,10 +245,10 @@ SNK_SMALL void Number::init_(Optional<Int> value, Bird* animal, Int scale)
 {
     SNK_DEF("__init__", 45, void);
 
-    Int wings = animal != none ? animal->wings : Int(0);
+    std::int64_t wings = (animal != none ? Int(animal->wings) : Int(0)).value();
     Tag::init_(value != none ? std::variant<Int, str, std::monostate>{std::in_place_index<0>,
             -*value} : std::variant<Int, str, std::monostate>{std::in_place_index<2>}, animal,
-            scale + wings);
+            scale + py::small(wings));
 }
 
 // L44: class Number(Tag):

@@ -9,6 +9,7 @@
 //         so that they are called as they are.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -31,7 +32,7 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Int warning{};
+    std::int64_t warning{};
     Any dyn_attrs_{};
 
     // L8: def __init__(self, x):
@@ -64,9 +65,8 @@ inline const py::dyn::Field snk_dyn_P_fields_[] = {
     {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
-    {"warning", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->warning); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<P*>(o)->warning = py::stored<Int>(o, x); }, true},
+    {"warning", [](Object* o) -> Any { return py::box(Int(static_cast<P*>(o)->warning)); }, nullptr,
+        true},
 };
 inline const py::dyn::Param snk_dyn_P_params0_[] = {{"x", 0, false}};
 inline const py::dyn::Method snk_dyn_P_methods_[] = {

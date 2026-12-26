@@ -1,0 +1,80 @@
+snakehead-interface 1
+module field_ranges (field_ranges.py)
+imports copy
+class Edges: heap
+  field top: int
+  field low: int
+  field past: int
+  field below: int
+  field small: int
+  def __init__() -> None: noalloc
+  def step() -> None: noalloc
+  def flip() -> int: may allocate
+class Turned: heap
+  field v: int
+  field w: int
+  def __init__() -> None: noalloc
+  def turn() -> None: may allocate
+class Ball: heap
+  field x: int
+  field vx: int
+  def __init__(seed: int) -> None: noalloc
+  def move() -> bool: may allocate
+class Counter: heap
+  field n: int
+  def __init__() -> None: noalloc
+  def count() -> int: may allocate
+class Stopped(Exception): heap
+class Halfway: heap
+  field a: int
+  field b: int
+  field c: int
+  field d: int
+  field e: int
+  field seen: list[int]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def raises(stop: bool) -> None: may raise Stopped, RecursionError; may allocate
+  def divides(by: int) -> int: may raise ZeroDivisionError, RecursionError; may allocate
+  def returns(early: bool) -> int: may raise RecursionError; may allocate
+  def look() -> None: may allocate
+  def shows() -> None: may raise RecursionError; may allocate
+  def loops(n: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+class Pair: heap
+  field n: int
+  def __init__() -> None: noalloc
+  def both(other: Pair) -> None: may raise RecursionError; may allocate
+  def twice(other: Pair) -> int: may allocate
+class Base: heap
+  field kept: int
+  field shared: int
+  field own: int
+  def __init__() -> None: noalloc
+  def change() -> None: virtual; may allocate; overridden in field_ranges.Below
+  def around() -> int: may raise RecursionError; may allocate
+class Below(Base): heap
+  def change() -> None: may allocate
+class Operations: heap
+  field v: int
+  def __init__() -> None: noalloc
+  def run(k: int) -> None: may raise ZeroDivisionError; may allocate; escapes k
+  def shift(k: int) -> None: may raise ValueError; may allocate
+  def big(k: int) -> None: may raise ZeroDivisionError; may allocate
+class Constant: heap
+  field v: int
+  def __init__() -> None: noalloc
+  def run(up: int) -> int: may raise RecursionError; may allocate
+  def half() -> int: may allocate
+class Late: heap
+  field first: int
+  field late: int
+  def __init__(early: bool) -> None: noalloc
+  def bump() -> int: may raise AttributeError; may allocate
+def steps(b: Base) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes b
+def adder(b: Pair) -> Callable[[int], int]: may raise RecursionError; may allocate; escapes b
+def attempt(h: Halfway, what: int) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+def swapped(e: Edges) -> None: may raise RecursionError; noalloc
+def local(balls: list[Ball]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise RecursionError, OverflowError, KeyboardInterrupt, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Stopped; may allocate
+def $init() -> None: may raise RecursionError; noalloc
+def $start() -> None: may raise RecursionError, OverflowError, KeyboardInterrupt, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Stopped; may allocate
+cpp-interface 4629b8e17591972410eb81fcd29b525f

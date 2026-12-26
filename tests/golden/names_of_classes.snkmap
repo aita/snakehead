@@ -66,12 +66,12 @@ f 167 172 73 f
 184 82 return y.v + B
 f 176 185 78 g
 188 62 a = A()
-204 63 print(a.go(), a.make().B, len(a.B_()), a.cb()().v)
-213 64 d = D(3)
-214 65 print(d.A, d.helper)
-215 66 print(Color.Color, Color.RED.value)
-218 85 print(f(1), g())
-222 99 print(Fib(1).Fib(), Fib(2).int())
-226 110 print(S().again())
-f 189 228 1 <module>
-232 62 a = A()
+203 63 print(a.go(), a.make().B, len(a.B_()), a.cb()().v)
+212 64 d = D(3)
+213 65 print(d.A, d.helper)
+214 66 print(Color.Color, Color.RED.value)
+217 85 print(f(1), g())
+221 99 print(Fib(1).Fib(), Fib(2).int())
+225 110 print(S().again())
+f 189 227 1 <module>
+231 62 a = A()

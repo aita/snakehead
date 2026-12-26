@@ -13,6 +13,7 @@
 // of them garbage, a few still held by the list, while the collector runs.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -62,7 +63,7 @@ struct Part : Object {
 struct Strict : Part {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int limit{};
+    std::int64_t limit{};
 
     // L32: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
     SNK_SMALL void init_(str name, Int size, list<Part*> seen);

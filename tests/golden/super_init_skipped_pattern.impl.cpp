@@ -108,8 +108,8 @@ SNK_SMALL void Later::show()
     if (py::field_is_set(subject, &Later::fields_set_, 0)) {
         // L98: v
         SNK_REQUIRE(py::field_set_ok(subject, &Later::fields_set_, 0, "late"), 98);
-        Int v = py::get_field(subject, &Later::late, &Later::fields_set_, 0, "late");
-        py::print("late is", v);  SNK_CHECK(99);
+        std::int64_t v = py::get_field(subject, &Later::late, &Later::fields_set_, 0, "late");
+        py::print("late is", v);
     } else if (subject->ready) {
         py::print("ready, late not set yet");
     } else {

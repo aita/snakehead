@@ -82,6 +82,10 @@ let places out ~generator params (body : stmt list) =
 let cpp out (p : program) =
   let line fmt = Printf.bprintf out fmt in
   let named (f : func) = Printf.sprintf "%s:%d" f.name f.floc_.line in
+  Semantic.Field_ranges.program ~unseen:false p;
+  let bounds (r : Semantic.Ranges.range) = Printf.sprintf "[%s, %s]" (Semantic.Ranges.show_bound r.lo) (Semantic.Ranges.show_bound r.hi) in
+  Semantic.Field_ranges.Keys.iter (fun (m, c, f) (k : Semantic.Field_ranges.place) -> line "field %s.%s.%s: %s; %s\n" m c f (bounds k.settled) (bounds k.held))
+    !Semantic.Field_ranges.proven;
   Semantic.Settled.during @@ fun () ->
   List.iter (fun (f : func) ->
       line "body of %s: suspends %s closes %s\n" (func_key f) (flag (C.has_yield f.body)) (flag (C.gen_closes f));

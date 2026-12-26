@@ -8,6 +8,7 @@
 // overloads, `return NotImplemented` and `__radd__ = __add__`.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -33,7 +34,7 @@ str timedelta::str_()
 SNK_SMALL void timedelta::init_(Int days, Int seconds)
 {
     this->days = py::stored<Int>(this, py::own::add<2>(days, py::floordiv(seconds, Int(86400))));
-    this->seconds = py::stored<Int>(this, seconds % 86400);
+    this->seconds = (seconds % 86400).value();
 }
 
 // L13: def __repr__(self) -> str:
@@ -55,7 +56,7 @@ SNK_SMALL timedelta* timedelta::operator+(timedelta* other)
 
     py::Unrooted unrooted_;
     return py::init(py::make<timedelta>(), this->days + other->days,
-            this->seconds + other->seconds);
+            py::small(this->seconds + other->seconds));
 }
 
 // L21: def __radd__(self, other: "timedelta") -> "timedelta":
@@ -97,7 +98,7 @@ SNK_SMALL timedelta* timedelta::snk_u_ZuZuneg_Zu()
 {
     SNK_DEF("__neg__", 34, timedelta*);
 
-    return py::init(py::make<timedelta>(), -this->days, -this->seconds);
+    return py::init(py::make<timedelta>(), -this->days, py::small(-this->seconds));
 }
 
 // L41: def __floordiv__(self, other: "int | timedelta") -> "int | timedelta":
@@ -122,13 +123,13 @@ std::variant<Int, timedelta*> timedelta::snk_u_ZuZufloordiv_Zu(std::variant<Int,
                 py::box(py::format("unsupported operand type(s) for //: '", part_operand_0,
                 "' and '", part_operand_1, "'"))), 43);
     }
-    Int us = py::own::add<1>(this->days * 86400, this->seconds);  SNK_KEEP(us);
+    Int us = py::own::add<1>(this->days * 86400, py::small(this->seconds));  SNK_KEEP(us);
     if (other.index() == 1) {
         // L46: return us // (other.days * 86400 + other.seconds)
         Int floordiv_1{};
         SNK_REQUIRE(py::own::floordiv<2>(us,
                 py::own::add<1>((*std::get_if<1>(&other))->days * 86400,
-                (*std::get_if<1>(&other))->seconds), floordiv_1), 46);
+                py::small((*std::get_if<1>(&other))->seconds)), floordiv_1), 46);
                 SNK_KEEP(floordiv_1); SNK_GC();
         return std::variant<Int, timedelta*>{std::in_place_index<0>, floordiv_1};
     }
@@ -147,13 +148,14 @@ SNK_SMALL std::variant<double, timedelta*> timedelta::operator/(
     SNK_DEF("__truediv__", 53, std::variant<double, timedelta*>);
 
     py::Unrooted unrooted_;
-    Int us = py::own::add<1>(this->days * 86400, this->seconds);
+    Int us = py::own::add<1>(this->days * 86400, py::small(this->seconds));
     if (other.index() == 1) {
         // L56: return us / (other.days * 86400 + other.seconds)
         double truediv_1{};
         SNK_REQUIRE(
                 py::truediv(us, py::own::add<1>((*std::get_if<1>(&other))->days * 86400,
-                (*std::get_if<1>(&other))->seconds), truediv_1), 56);  SNK_GC_WITH(other, us);
+                py::small((*std::get_if<1>(&other))->seconds)), truediv_1), 56);
+                SNK_GC_WITH(other, us);
         return std::variant<double, timedelta*>{std::in_place_index<0>, truediv_1};
     }
     // L57: return timedelta(0, int(us / other))
@@ -174,11 +176,12 @@ SNK_SMALL timedelta* timedelta::operator*(std::variant<double, Int> other)
     py::Unrooted unrooted_;
     if (other.index() == 1) {
         return py::init(py::make<timedelta>(), this->days * *std::get_if<1>(&other),
-                this->seconds * *std::get_if<1>(&other));
+                py::small(this->seconds) * *std::get_if<1>(&other));
     }
     // L63: return timedelta(0, int((self.days * 86400 + self.seconds) * other))
     double value_1{};
-    SNK_REQUIRE(py::to_float(py::own::add<1>(this->days * 86400, this->seconds), value_1), 63);
+    SNK_REQUIRE(py::to_float(py::own::add<1>(this->days * 86400, py::small(this->seconds)),
+            value_1), 63);
     Int tmp_1 = py::to_int(value_1 * *std::get_if<0>(&other));
             SNK_CHECK(63); SNK_GC_WITH(this, tmp_1);
     return py::init(py::make<timedelta>(), 0, tmp_1);
@@ -191,11 +194,12 @@ SNK_SMALL timedelta* timedelta::snk_u_ZuZurmul_Zu(std::variant<double, Int> othe
 
     if (other.index() == 1) {
         return py::init(py::make<timedelta>(), this->days * *std::get_if<1>(&other),
-                this->seconds * *std::get_if<1>(&other));
+                py::small(this->seconds) * *std::get_if<1>(&other));
     }
     // L63: return timedelta(0, int((self.days * 86400 + self.seconds) * other))
     double value_1{};
-    SNK_REQUIRE(py::to_float(py::own::add<1>(this->days * 86400, this->seconds), value_1), 63);
+    SNK_REQUIRE(py::to_float(py::own::add<1>(this->days * 86400, py::small(this->seconds)),
+            value_1), 63);
     Int tmp_1 = py::to_int(value_1 * *std::get_if<0>(&other));
             SNK_CHECK(63); SNK_GC_WITH(this, tmp_1);
     return py::init(py::make<timedelta>(), 0, tmp_1);

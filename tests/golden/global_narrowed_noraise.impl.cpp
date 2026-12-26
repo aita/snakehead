@@ -8,6 +8,7 @@
 // A module variable read right after its test raises nothing: @noraise holds.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module global_narrowed_noraise;
@@ -40,7 +41,7 @@ SNK_SMALL void set_cur()
 SNK_SMALL Int f()
 {
     if (global_narrowed_noraise::cur != none) {
-        return global_narrowed_noraise::cur->n;
+        return py::small(global_narrowed_noraise::cur->n);
     }
     return 0;
 }

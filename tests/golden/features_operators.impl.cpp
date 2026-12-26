@@ -46,7 +46,7 @@ void arithmetic()
     SNK_REQUIRE(py::truediv(a, b, truediv_1), 15);
     py::print(a.value() + b.value(), a.value() - b.value(), a.value() * b.value(), truediv_1,
             py::floordiv64(a.value(), b.value()), py::mod64(a.value(), b.value()),
-            py::pow64(a.value(), 2), -a.value(), py::abs_int(-a.value()));  SNK_CHECK(15);
+            py::pow64(a.value(), 2), -a.value(), py::abs64(-a.value()));  SNK_CHECK(15);
     // L16: print(7 // -2, 7 % -2, -7 // 2, -7 % 2, 7.5 // 2.0, 7.5 % 2.0, 7.5 % -2.0, 2 ** -2, 2.0
     //         ** 0.5)
     double fpow_1{};

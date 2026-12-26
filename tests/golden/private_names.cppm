@@ -29,7 +29,7 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr std::int64_t snk_u_ZuP_Zucount = 2;
-    Int snk_u_ZuP_Zupriv{};
+    std::int64_t snk_u_ZuP_Zupriv{};
 
     // L10: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -53,7 +53,7 @@ struct P : Object {
 struct Q : P {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int snk_u_ZuQ_Zupriv{};
+    std::int64_t snk_u_ZuQ_Zupriv{};
 
     // L28: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -78,7 +78,7 @@ namespace snk::private_names {
 struct Under_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int snk_u_ZuUnder_Zux{};
+    std::int64_t snk_u_ZuUnder_Zux{};
 
     // L44: def __init__(self) -> None:
     SNK_SMALL void init_();

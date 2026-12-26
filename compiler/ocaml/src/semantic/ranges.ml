@@ -105,6 +105,11 @@ let bfdiv a b =
 
 let hull a b = result [ a; b ] (bmin a.lo b.lo) (bmax a.hi b.hi)
 
+(* What two ranges of one value say together; code that cannot run may leave nothing: the second then *)
+let meet a b =
+  let lo = bmax a.lo b.lo and hi = bmin a.hi b.hi in
+  if bcmp lo hi > 0 then b else { lo; hi; why = (match (lo, hi) with Fin _, Fin _ -> None | _ -> if a.why <> None then a.why else b.why) }
+
 let within lo hi r =
   match (r.lo, r.hi) with Fin l, Fin h -> B.compare l lo >= 0 && B.compare h hi <= 0 | _ -> false
 
@@ -432,12 +437,15 @@ type st = {
   mutable convs : (expr * range) list;
   text : loc -> string;
   mutable unsure : int list;  (** the locals a := in the statement walked binds: no facts about them *)
+  fields : cls -> field -> range option;  (** a field's range over the whole program (Field_ranges), where it is asked for *)
 }
 
-let new_st ?(report = false) ~text () =
+let no_fields (_ : cls) (_ : field) : range option = None
+
+let new_st ?(report = false) ?(fields = no_fields) ~text () =
   { env = Hashtbl.create 16; lheld = Hashtbl.create 16; locals = Hashtbl.create 16; params = Hashtbl.create 8;
     defs = Hashtbl.create 16; frames = []; report; exprs = Hashtbl.create 64; augs = Hashtbl.create 16; reads = [];
-    convs = []; text; unsure = [] }
+    convs = []; text; unsure = []; fields }
 
 let record st (x : expr) i =
   if st.report then
@@ -607,9 +615,9 @@ and ev_ st facts (x : expr) : info =
   | ToFloat y ->
     ignore (ev st facts y);
     by_type ()
-  | Field (o, _, _) ->
+  | Field (o, c, f) ->
     ignore (ev st facts o);
-    by_type ()
+    (match (if x.ty = TInt && f.fty = TInt then st.fields c f else None) with Some r -> fixed r | None -> by_type ())
   | _ ->
     List.iter (fun y -> ignore (ev_conv st facts y)) (children x);
     by_type ()
@@ -889,13 +897,18 @@ and walk_stmt_ st facts (s : stmt) : fact list =
     ignore (ev st facts i);
     ignore (ev_conv st facts e);
     facts
-  | AugField (o, _, f, op, e) ->
+  | AugField (o, c, f, op, e) ->
     ignore (ev st facts o);
     let ie = ev st facts e in
+    let known = if f.fty = TInt then st.fields c f else None in
     if is_int_ty f.fty || type_range f.fty <> None then begin
-      let rf = match type_range f.fty with Some r -> r | None -> none ("`" ^ st.text o.loc ^ "." ^ f.fname ^ "` is a field of plain int") in
+      let rf = match (type_range f.fty, known) with
+        | Some r, _ | None, Some r -> r
+        | None, None -> none ("`" ^ st.text o.loc ^ "." ^ f.fname ^ "` is a field of plain int") in
       if st.report && is_int_ty f.fty then
-        Hashtbl.replace st.augs s.id (s, { range = binop op rf ie.range ~exponent:None; held = Tagged })
+        let r = binop op rf ie.range ~exponent:None in
+        (* (every value stored is inside the field's own range) *)
+        Hashtbl.replace st.augs s.id (s, { range = (match known with Some k -> meet r k | None -> r); held = Tagged })
     end;
     facts
   | AugIndex (l, i, op, e) ->
@@ -1017,8 +1030,8 @@ type result = {
   conversions : (expr * range) list;  (** 2.7's conversions that may allocate *)
 }
 
-let analyse ?(text = fun _ -> "the expression") ~(params : var list) (body : stmt list) : result =
-  let st = new_st ~text () in
+let analyse ?(text = fun _ -> "the expression") ?fields ~(params : var list) (body : stmt list) : result =
+  let st = new_st ?fields ~text () in
   List.iter (fun v -> Hashtbl.replace st.params v.vid ()) params;
   let order = ref [] in
   List.iter (fun v ->

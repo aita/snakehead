@@ -137,7 +137,7 @@ struct Shape : Object {
     static constexpr std::int64_t big = LIMIT * 2;
     static constexpr std::int64_t double_sides = 0 + 2;
     Int count{};
-    Int seen{};
+    std::int64_t seen{};
 
     SNK_SMALL void init_();
 

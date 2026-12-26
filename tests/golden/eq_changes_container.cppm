@@ -31,7 +31,7 @@ struct World : Object {
     static const py::Descriptor descriptor;
     list<Item*> xs{};
     dict<Int, Item*> d{};
-    Int how{};
+    std::int64_t how{};
     Int calls{};
 
     SNK_SMALL void init_();

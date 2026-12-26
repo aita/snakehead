@@ -28,10 +28,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2);
 
-    py::print(py::abs_int(static_cast<std::int64_t>(static_cast<std::int8_t>(-128))),
-            py::abs_int(static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648))),
-            py::abs_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(200))));
-            SNK_CHECK_GC(7);
+    py::print(py::abs64(static_cast<std::int64_t>(static_cast<std::int8_t>(-128))),
+            py::abs64(static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648))),
+            py::abs64(static_cast<std::int64_t>(static_cast<std::uint8_t>(200))));  SNK_CHECK_GC(7);
     py::print(py::abs_int(static_cast<std::int64_t>(INT64_MIN)));  SNK_CHECK_GC(8);
     fixed_abs_int::big = py::fixed_sub<std::uint64_t>(static_cast<std::uint64_t>(0),
             static_cast<std::uint64_t>(1));

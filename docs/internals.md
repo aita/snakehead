@@ -21,6 +21,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): generic functions whose instances have no end (`instances.ml`), definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
 | `compiler/ocaml/src/semantic/untyped.ml` | the warnings of the tag `untyped`: the names of dynamic code that inference leaves open, by their causes (`Anys.causes`), read after the checks and only when asked for |
 | `compiler/ocaml/src/semantic/unchecked.ml`, `tested.ml` | the warnings of the tag `unchecked-any`: the operations on an `Any` in the checked program, and where a tree has tested a name's type |
+| `compiler/ocaml/src/semantic/field_ranges.ml` | the int fields whose every value fits 64 bits, over the whole program (`docs/design/program-ranges.md`) |
 | `compiler/ocaml/src/semantic/small.ml` | which functions are small enough that the C++ compiler is told to inline them (`SNK_SMALL`) |
 | `compiler/ocaml/src/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
 | `compiler/ocaml/src/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
@@ -291,6 +292,7 @@ python tests/model_test.py [NAME ...] [--seed S] [--count N] [--steps K] [--rele
                                                     # tests/model: random operations on strs, ints, floats, bytes, containers and object graphs,
                                                     # by CPython and by a build of the same program; a difference is reduced to the steps it needs
 python tests/ranges_random_test.py [--seed S] [--count N]  # random functions on ints against CPython, with every proven range checked
+python tests/field_ranges_random_test.py [--seed S] [--count N] [--stores N]  # the same of classes with int fields; --stores: programs that are not built, whose stores CPython records
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found; the shapes of operators and spans

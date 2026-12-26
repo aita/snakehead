@@ -8,6 +8,7 @@
 // overloads, `return NotImplemented` and `__radd__ = __add__`.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -30,7 +31,7 @@ struct timedelta : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int days{};
-    Int seconds{};
+    std::int64_t seconds{};
 
     // (object.__str__: its __repr__)
     str str_();

@@ -9,6 +9,7 @@
 // base's: the values they take, and TypeError for the others.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -55,7 +56,7 @@ export namespace snk::class_make_types {
 struct Animal : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int legs{};
+    std::int64_t legs{};
 
     // L6: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -67,7 +68,7 @@ struct Animal : Object {
 struct Bird : Animal {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int wings{};
+    std::int64_t wings{};
 
     // L11: def __init__(self) -> None:
     SNK_SMALL void init_();

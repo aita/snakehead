@@ -32,7 +32,7 @@ SNK_SMALL void A::init_()
 // L15: def get(self) -> int:
 SNK_SMALL Int B::get()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // L27: def get(self) -> int:

@@ -50,13 +50,13 @@ SNK_SMALL void snk_h_type_A::init_()
 Int snk_h_type_A::go()
 {
     SNK_DEF("go", 37, Int);
-    SNK_ROOTS(this, (py::stack<snk_h_type_B>) b_obj, (snk_h_type_B*) b, (Int) snk_u, (Int) snk_u_1,
+    SNK_ROOTS(this, (py::stack<snk_h_type_B>) b_obj, (snk_h_type_B*) b, (Int) snk_u_1,
             (str) value_1, (snk_h_type_B*) c);
 
     py::stack<snk_h_type_B> b_obj;  SNK_KEEP(b_obj);
     snk_h_type_B* b = py::init(b_obj.make());  SNK_KEEP(b); SNK_GC();
     // L39: print(self.print, len("abc"), f"{self.std}")
-    Int snk_u = this->print;  SNK_KEEP(snk_u);
+    std::int64_t snk_u = this->print;
     Int snk_u_1 = py::len("abc");  SNK_KEEP(snk_u_1);
     str value_1 = py::format(this->std_);  SNK_KEEP(value_1); SNK_CHECK_GC(39);
     py::print(snk_u, snk_u_1, value_1);  SNK_DROP(value_1); SNK_CHECK_GC(39);
@@ -67,9 +67,9 @@ Int snk_h_type_A::go()
     if (this->Color == snk_h_type_Color::RED) {
         return py::own::add<1>(py::own::add<1>(
                 py::own::add<1>(py::own::add<1>(
-                py::own::add<1>(py::own::add<1>(b->v + this->B, names_of_classes::helper(1)),
-                this->helper), Int(names_of_classes::LIMIT)), this->LIMIT), this->snakehead_),
-                c->v);
+                py::own::add<1>(py::small(b->v + this->B) + names_of_classes::helper(1),
+                py::small(this->helper)), Int(names_of_classes::LIMIT)), py::small(this->LIMIT)),
+                py::small(this->snakehead_)), py::small(c->v));
     }
     return 0;
 }
@@ -137,7 +137,7 @@ SNK_SMALL Int snk_h_type_S::again()
     SNK_DEF("again", 106, Int);
 
     py::stack<snk_h_type_S> s_obj;
-    return py::init(s_obj.make())->S + this->S;
+    return py::small(py::init(s_obj.make())->S + this->S);
 }
 
 // L53: lambda:
@@ -168,7 +168,7 @@ SNK_SMALL Int f(Int B)
     SNK_DEF("f", 73, Int);  SNK_ROOTS(B, (snk_h_type_B*) x);
 
     snk_h_type_B* x = names_of_classes::make();  SNK_KEEP(x); SNK_CHECK_GC(74);
-    return x->v + B;
+    return py::small(x->v) + B;
 }
 
 // L78: def g() -> int:
@@ -181,7 +181,7 @@ SNK_SMALL Int g()
     snk_h_type_B* make_1 = names_of_classes::make();  SNK_KEEP(make_1); SNK_CHECK_GC(80);
     list<snk_h_type_B*> xs{make_1};
     snk_h_type_B* y = xs.unchecked(0);
-    return y->v + py::small(B);
+    return py::small(y->v + B);
 }
 
 // names_of_classes.py's top, which the initialisation runs.
@@ -189,9 +189,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<snk_h_type_Fib>) fib_obj, (py::stack<snk_h_type_Fib>) fib_obj_1,
-            (py::stack<snk_h_type_S>) s_obj, (snk_h_type_A*) a_1, (Int) go_1, (Int) snk_u,
-            (Int) snk_u_1, (fn<snk_h_type_B*()>) cb_1, (snk_h_type_B*) result_1, (Int) f_1,
-            (Int) again_1);
+            (py::stack<snk_h_type_S>) s_obj, (snk_h_type_A*) a_1, (Int) go_1, (Int) snk_u_1,
+            (fn<snk_h_type_B*()>) cb_1, (snk_h_type_B*) result_1, (Int) f_1, (Int) again_1);
 
     py::stack<snk_h_type_Fib> fib_obj;  SNK_KEEP(fib_obj);
     py::stack<snk_h_type_Fib> fib_obj_1;  SNK_KEEP(fib_obj_1);
@@ -203,12 +202,12 @@ void snk_h_top()
     // L63: print(a.go(), a.make().B, len(a.B_()), a.cb()().v)
     Int go_1 = names_of_classes::a->go();  SNK_KEEP(go_1); SNK_CHECK(63);
     snk_h_type_A* make_1 = names_of_classes::a->make();  SNK_CHECK(63);
-    Int snk_u = make_1->B;  SNK_KEEP(snk_u);
+    std::int64_t snk_u = make_1->B;
     list<snk_h_type_B*> B_1 = names_of_classes::a->snk_u_B_();  SNK_CHECK(63);
     Int snk_u_1 = py::len(B_1);  SNK_KEEP(snk_u_1);
     fn<snk_h_type_B*()> cb_1 = names_of_classes::a->cb();  SNK_KEEP(cb_1); SNK_CHECK(63);
     snk_h_type_B* result_1 = cb_1();  SNK_KEEP(result_1); SNK_DROP(cb_1); SNK_CHECK_GC(63);
-    Int snk_u_2 = result_1->v;  SNK_DROP(result_1);
+    std::int64_t snk_u_2 = result_1->v;  SNK_DROP(result_1);
     py::print(go_1, snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(63);
     names_of_classes::d = py::stored_global<D*>(py::init_rooted(py::make<D>(), 3, "x"));  SNK_GC();
     py::print(names_of_classes::d->A, names_of_classes::d->helper);  SNK_CHECK_GC(65);

@@ -11,6 +11,7 @@
 // holds the captured self in. Each is a program name of its own.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module member_spellings;
@@ -30,10 +31,10 @@ export namespace snk::member_spellings {
 struct W : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int gc_type_{};
-    Int trace_fields_{};
-    Int snk_u_init_{};
-    Int descriptor_{};
+    std::int64_t gc_type_{};
+    std::int64_t trace_fields_{};
+    std::int64_t snk_u_init_{};
+    std::int64_t descriptor_{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -67,7 +68,7 @@ struct f_closure_0 {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L28: def __init__(self) -> None:
     SNK_SMALL void init_();

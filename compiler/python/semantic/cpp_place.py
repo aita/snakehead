@@ -67,7 +67,7 @@ from hir.hir import (
 )
 from hir.type_names import ty_key
 from semantic.names import cpp, escape, join
-from semantic.range_walk import Analysis
+from semantic.range_walk import Analysis, FieldRange
 from semantic.ranges import WORD, Range, Ranges
 from syntax.pyast import Loc
 
@@ -209,8 +209,17 @@ class Place:
     "header" by a loop, "param" as the value parameter of a with; with that statement's id. `run` also marks the
     machine integers (Var.raw) and their loops."""
 
-    def __init__(self, ranges: Ranges, enums: list[Enum], params: list[Var], generator: bool, body: list[Stmt]) -> None:
+    def __init__(
+        self,
+        ranges: Ranges,
+        enums: list[Enum],
+        params: list[Var],
+        generator: bool,
+        body: list[Stmt],
+        fields: FieldRange | None = None,
+    ) -> None:
         self.ranges = ranges
+        self.fields = fields
         self.enums = enums
         self.params = params
         self.generator = generator
@@ -269,7 +278,7 @@ class Place:
 
     def analysis(self) -> Analysis:
         if self.analysed is None:
-            made = Analysis(self.ranges, self.enums, lambda line, col: "", self.params, self.body)
+            made = Analysis(self.ranges, self.enums, lambda line, col: "", self.params, self.body, self.fields)
             self.analysed = made
             return made
         return self.analysed

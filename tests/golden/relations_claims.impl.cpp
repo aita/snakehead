@@ -45,10 +45,10 @@ SNK_SMALL void Ring::push(Int x)
     // L83: if 0 <= self.at < len(self.items):
     //          self.items[self.at] = x
     //          self.at = (self.at + 1) % len(self.items)
-    Int tmp_1 = this->at;
+    std::int64_t tmp_1 = this->at;
     if (0 <= tmp_1 && tmp_1 < py::len(this->items)) {
-        this->items.set_unchecked(this->at.value(), x);
-        this->at = py::small(py::mod64(this->at.value() + 1, py::len(this->items).value()));
+        this->items.set_unchecked(this->at, x);
+        this->at = py::mod64(this->at + 1, py::len(this->items).value());
     }
 }
 

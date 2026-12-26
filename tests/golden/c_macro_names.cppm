@@ -9,6 +9,7 @@
 // build and run as any other name.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module c_macro_names;
@@ -44,7 +45,7 @@ struct CLOCK_REALTIME_ : Object {
 struct snk_u_PATH_MAX_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int LC_ALL_{};
+    std::int64_t LC_ALL_{};
 
     // L31: def __init__(self) -> None:
     SNK_SMALL void init_();

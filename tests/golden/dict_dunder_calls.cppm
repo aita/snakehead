@@ -97,7 +97,7 @@ struct M : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Int act{};
+    std::int64_t act{};
 
     SNK_SMALL void init_(Int x);
 

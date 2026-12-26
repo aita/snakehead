@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module protocol_name_field;
@@ -48,7 +49,7 @@ SNK_SMALL Int Holder::Shape_protocol()
 
     // L28: return self.Shape.area() + self.Shape_of
     Int area_1 = this->Shape->area();  SNK_CHECK(28);
-    return area_1 + this->Shape_of;
+    return area_1 + py::small(this->Shape_of);
 }
 
 // L35: def big(xs: list[Size]) -> int:

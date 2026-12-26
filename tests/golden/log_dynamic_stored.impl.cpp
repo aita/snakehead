@@ -9,6 +9,7 @@
 //         so that they are called as they are.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 

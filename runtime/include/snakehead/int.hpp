@@ -786,6 +786,7 @@ SNAKEHEAD_INLINE constexpr std::int64_t mod64(std::int64_t a, std::int64_t b)
     const std::int64_t r = a % b;
     return (r != 0 && ((r < 0) != (b < 0))) ? r + b : r;
 }
+SNAKEHEAD_INLINE constexpr std::int64_t abs64(std::int64_t a) { return a < 0 ? -a : a; }
 SNAKEHEAD_INLINE constexpr std::int64_t lshift64(std::int64_t a, std::int64_t n)
 {
     return n >= 64 ? 0 : static_cast<std::int64_t>(static_cast<std::uint64_t>(a) << n);

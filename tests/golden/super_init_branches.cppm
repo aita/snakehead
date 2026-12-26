@@ -168,7 +168,7 @@ template <class T> const py::Descriptor Holder<T>::descriptor{"Holder", &Base::d
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    std::int64_t a{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L86: def __init__(self) -> None:
@@ -189,7 +189,7 @@ struct B : A {
 struct C : B {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int c{};
+    std::int64_t c{};
 
     // L95: def __init__(self, go: bool) -> None:
     SNK_SMALL void init_(bool go);
@@ -201,7 +201,7 @@ struct C : B {
 struct D : C {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int d{};
+    std::int64_t d{};
 
     // L104: def __init__(self) -> None:
     SNK_SMALL void init_();

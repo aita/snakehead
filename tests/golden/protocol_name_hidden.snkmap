@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file protocol_name_hidden.cppm protocol_name_hidden.py
-113 12 class Sq:
-129 21 class Other:
-147 34 def name(n: Named) -> str:
-151 35 return n.Named
-f 148 152 34 name
+114 12 class Sq:
+130 21 class Other:
+148 34 def name(n: Named) -> str:
+152 35 return n.Named
+f 149 153 34 name
 file protocol_name_hidden.impl.cpp protocol_name_hidden.py
-24 13 def __init__(self, n: int) -> None:
-26 14 self.n = n
-27 15 self.Named = "sq"
-31 17 def area(self) -> int:
-33 18 return self.n * self.n
-37 22 def __init__(self) -> None:
-39 23 self.Shape = 4
-43 26 def tot(xs: list[Shape]) -> int:
-48 27 return sum(x.area() for x in xs)
-f 44 54 26 tot
-57 30 def loc(Shape: int) -> int:
-62 31 return tot([Sq(Shape)])
-f 58 66 30 loc
-69 38 print(tot([Sq(2), Sq(3)]), Other().Shape, loc(5), name(Sq(1)))
-f 70 88 1 <module>
+25 13 def __init__(self, n: int) -> None:
+27 14 self.n = n
+28 15 self.Named = "sq"
+32 17 def area(self) -> int:
+34 18 return self.n * self.n
+38 22 def __init__(self) -> None:
+40 23 self.Shape = 4
+44 26 def tot(xs: list[Shape]) -> int:
+49 27 return sum(x.area() for x in xs)
+f 45 55 26 tot
+58 30 def loc(Shape: int) -> int:
+63 31 return tot([Sq(Shape)])
+f 59 67 30 loc
+70 38 print(tot([Sq(2), Sq(3)]), Other().Shape, loc(5), name(Sq(1)))
+f 71 89 1 <module>

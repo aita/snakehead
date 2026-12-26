@@ -123,7 +123,8 @@ let member (c : cls) (o : C.expr) (f : field) = C.Arrow (as_class c o, Semantic.
 let read (o : C.expr) name (general : C.expr) =
   choose ~plainly:false o name general (fun c ->
       Option.bind (field_of c name) (fun (f : field) ->
-          boxed ~field:true f.fty (member c o f)))
+          let at = member c o f in
+          boxed ~field:true f.fty (if Semantic.Field_ranges.is_machine c f then C.Call (C.Id "snakehead::Int", [ at ]) else at)))
 
 (* o.name = v, of a field that takes any value *)
 let store (o : C.expr) name (v : C.expr) (general : C.expr) =

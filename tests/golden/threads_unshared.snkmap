@@ -85,29 +85,29 @@ l 313 317
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_unshared.cppm threads_unshared.py
-35 10 class Own:
-51 21 class OwnBelow(Own):
-64 28 class OwnData:
-80 33 class Given:
-92 38 class InField:
-104 43 class Holds:
-116 48 class InGlobal:
-128 53 class Base:
-141 58 class Below(Base):
-152 66 class InBelow:
-164 71 class Captured:
-176 76 class Bound:
-189 85 class InBox:
-201 90 class Box[T]:
-214 91 def __init__(self, item: T) -> None:
-216 92 self.item = item
-232 95 class CapturedLater:
-244 102 class Later:
-257 107 class MadeThere:
-269 114 class RunsArgument:
-281 119 class Runs(Thread):
-305 184 later.then = lambda: held.n
-313 190 def with_captured() -> None:
+36 10 class Own:
+52 21 class OwnBelow(Own):
+65 28 class OwnData:
+81 33 class Given:
+93 38 class InField:
+105 43 class Holds:
+117 48 class InGlobal:
+129 53 class Base:
+142 58 class Below(Base):
+153 66 class InBelow:
+165 71 class Captured:
+177 76 class Bound:
+190 85 class InBox:
+202 90 class Box[T]:
+215 91 def __init__(self, item: T) -> None:
+217 92 self.item = item
+233 95 class CapturedLater:
+245 102 class Later:
+258 107 class MadeThere:
+270 114 class RunsArgument:
+282 119 class Runs(Thread):
+306 184 later.then = lambda: held.n
+314 190 def with_captured() -> None:
 file threads_unshared.impl.cpp threads_unshared.py
 31 13 def __init__(self, x: float, n: int) -> None:
 33 14 self.x = x

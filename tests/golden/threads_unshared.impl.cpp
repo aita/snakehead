@@ -90,7 +90,7 @@ SNK_SMALL void InGlobal::init_(Int n)
 // L54: def __init__(self) -> None:
 SNK_SMALL void Base::init_()
 {
-    py::store(this, this->b, 1);
+    py::store(this->b, 1);
 }
 
 // L67: def __init__(self, n: int) -> None:

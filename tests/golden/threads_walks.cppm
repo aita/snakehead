@@ -10,6 +10,7 @@
 // it walks to another thread.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -49,7 +50,7 @@ struct Box : Object {
     static const py::Descriptor descriptor;
     list<Node*> xs{};
     dict<Int, Node*> d{};
-    Int made{};
+    std::int64_t made{};
 
     // L16: def __init__(self) -> None:
     void init_();

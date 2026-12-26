@@ -150,18 +150,16 @@ bool C_it::snk_h_step(str& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        i_from_1 = Int(0);
-        i_to_1 = self->n;
-        i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);  SNK_GC();
-        for (; i_range_1.next(i); ) {  SNK_GC(); SNK_LEAVE_POLL();
+        // L15: for i in range(self.n):
+        //          yield str(i)
+        i_stop_1 = self->n;
+        for (i = 0; i < i_stop_1; i++) {  SNK_GC(); SNK_LEAVE_POLL();
             // L16: yield str(i)
-            tmp_1 = py::to_str(i);  SNK_LEAVE_CHECK(16);
-            out = tmp_1;  SNK_KEEP(out);
+            out = py::to_str(Int(i));  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(16);
         }
-                SNK_GC();
     }
     state = -1;
     return false;
@@ -355,10 +353,7 @@ void C_it::trace_fields(py::Tracer& t) const
     Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->i);
-    py::trace(t, this->i_from_1);
-    py::trace(t, this->i_to_1);
-    py::trace(t, this->i_range_1);
-    py::trace(t, this->tmp_1);
+    py::trace(t, this->i_stop_1);
 }
 
 SNK_GENERATOR_TABLES(C_it, "C_it");

@@ -166,7 +166,7 @@ SNK_SMALL void D::init_()
     C::init_(false);  SNK_CHECK(105);
     // L106: self.d = self.a + self.c
     SNK_REQUIRE(py::field_set_ok(this, &A::fields_set_, 0, "a"), 106);
-    this->d = py::stored<Int>(this, py::get_field(this, &A::a, &A::fields_set_, 0, "a") + this->c);
+    this->d = py::get_field(this, &A::a, &A::fields_set_, 0, "a") + this->c;
 }
 
 // L110: def __init__(self, n: int) -> None:
@@ -356,8 +356,7 @@ void main()
             (Tried*) tried_1, (str) show_3, (Tried*) tried_2, (Tried*) tried_3, (Int) snk_u_1,
             (Tried*) tried_4, (Within*) within_1, (str) show_4, (Within*) within_2,
             (Holder<str>*) holder_1, (Int) snk_u_3, (Holder<Int>*) holder_2, (Int) snk_u_4,
-            (Holder<Int>*) holder_3, (C*) c_1, (Int) snk_u_6, (C*) c_2, (Int) snk_u_7, (D*) d_1,
-            (Int) snk_u_8, (B*) value_2, (Half*) value_3);
+            (Holder<Int>*) holder_3, (C*) c_1, (C*) c_2, (D*) d_1, (B*) value_2, (Half*) value_3);
 
     py::stack<Half> half_obj;  SNK_KEEP(half_obj);
     py::stack<Half> half_obj_1;  SNK_KEEP(half_obj_1);
@@ -437,14 +436,12 @@ void main()
     // L170: print(C(True).a, C(False).a, D().d, B().a)
     C* c_1 = py::init(c_obj.make(), true);  SNK_KEEP(c_1); SNK_CHECK(170);
     SNK_REQUIRE(py::field_set_ok(c_1, &A::fields_set_, 0, "a"), 170);  SNK_GC();
-    Int snk_u_6 = py::get_field(c_1, &A::a, &A::fields_set_, 0, "a");
-            SNK_KEEP(snk_u_6); SNK_DROP(c_1);
+    std::int64_t snk_u_6 = py::get_field(c_1, &A::a, &A::fields_set_, 0, "a");  SNK_DROP(c_1);
     C* c_2 = py::init(c_obj_1.make(), false);  SNK_KEEP(c_2); SNK_CHECK(170);
     SNK_REQUIRE(py::field_set_ok(c_2, &A::fields_set_, 0, "a"), 170);  SNK_GC();
-    Int snk_u_7 = py::get_field(c_2, &A::a, &A::fields_set_, 0, "a");
-            SNK_KEEP(snk_u_7); SNK_DROP(c_2);
+    std::int64_t snk_u_7 = py::get_field(c_2, &A::a, &A::fields_set_, 0, "a");  SNK_DROP(c_2);
     D* d_1 = py::init(d_obj.make());  SNK_KEEP(d_1); SNK_CHECK_GC(170);
-    Int snk_u_8 = d_1->d;  SNK_KEEP(snk_u_8); SNK_DROP(d_1);
+    std::int64_t snk_u_8 = d_1->d;  SNK_DROP(d_1);
     B* value_2 = py::init(b_obj.make());  SNK_KEEP(value_2);
     SNK_REQUIRE(py::field_set_ok(value_2, &A::fields_set_, 0, "a"), 170);  SNK_GC();
     py::print(snk_u_6, snk_u_7, snk_u_8, py::get_field(value_2, &A::a, &A::fields_set_, 0, "a"));

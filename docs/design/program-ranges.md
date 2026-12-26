@@ -2,7 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (checked 2026-12-25), but for step 1 of "Order of work", which is built. For 0.4; the other points at the end are open.
+**Status: built in part** (checked 2026-12-26): step 1 of "Order of work", and the int fields of classes ("Fields, as built",
+below). Not built: parameters, results, module variables and the elements of lists; the points at the end are open for them. For 0.4.
 
 The range rules ([integers.md](integers.md) section 2)
 stop at a function's border: a parameter, a field, an element and a call's result of plain `int`
@@ -10,6 +11,67 @@ have no range, however few places write them. [performance-budget.md](performanc
 range found from every place that writes one as the largest change left for programs that count.
 This note says what such an analysis may gain, by simulation, what counts as a writer, how the fixed
 point ends, and what the ports, the formal gate, the VM and dynamic code see of it.
+
+## Fields, as built
+
+A field of plain `int` whose every value is proven to fit 64 bits is a `std::int64_t` member of the C++ class, read and stored as a
+machine integer: a program without hints that only counts within bounds computes as one with fixed widths, and prints the same.
+`compiler/ocaml/src/semantic/field_ranges.ml`; the port is `compiler/python/semantic/field_ranges.py`.
+
+```python
+self.x += self.vx          # x is in [-150, 650] here ...
+if self.x > 500:
+    self.x = 500
+if self.x < 0:
+    self.x = 0             # ... and in [0, 500] for whoever calls next
+```
+
+**Two ranges.** The hull of the stores alone has no end here: each sum starts from the last one. So a field has the range it is *held* in,
+of every value ever stored, which the C++ type must fit, and the range it is *settled* in, where other code can look. A body
+is walked statement by statement, with the values that the fields of `self` and of the objects its locals name have at that place (two
+names may be of one object: a store through one joins what is known through the others). They are settled, that is joined to the settled range, before
+anything that may see them: a call, a loop's turn, a `try`, an operation that may raise, a return. After it they are in the settled range again.
+
+**What counts as a store**: an assignment, an augmented one, a class's default; and zero, which the member holds before. It is a store of the class that
+declares the field, whichever class below makes it. A field that something else may write has no range:
+
+| Writer | What has no range |
+|---|---|
+| the `__init__` that a dataclass or a NamedTuple generates, and so `replace()` | their fields |
+| `o.f = v` with `o` an `Any`, `setattr(o, "f", v)` | every field named `f` |
+| a `setattr` of a computed name, `vars()`, reflection, `exec` | every field of the program |
+| code that is not there yet: `importlib.import_module`, the REPL; a host, `register=` | every field of the program |
+| a Protocol with the attribute, through which another class's field may be meant | every field of that name |
+| a generic class, a class held by value, one below a host's or a built-in one, one of `stdlib/` | their fields |
+
+The class's table for dynamic code reads such a field and has no way to store into it: were a writer missed there, the program stops with an error instead of
+holding a wrong value. A value that reaches a member from an int of any size is converted with a test as well (`Int::value`).
+
+**The end.** Each round takes every body's stores with the ranges of the round before. From the third on a bound that grows goes to the next of the constants of those
+bodies, each less and plus 1, and 2**8 ... 2**63, and their negatives; a field past 64 bits is out, and what is read of it has no range. Then one round down.
+What is used has been checked against every store once more, so neither the widening nor the order is trusted.
+
+**Threads.** Another thread sees each value, and two sums can both run before a clamp: in a program that starts threads each store settles at
+once. A field that is masked in one store has its range there too, one that a clamp brings back has none.
+
+**Who reads it**: the lowering alone. `@noalloc`, `@noraise`, `--effects` and `--ranges` are as they were, and so is the VM. With an int of a fixed size nothing changes.
+
+**Measured** (are-we-fast-yet, no hints, clang 18, `--release`; instructions of an iteration, and milliseconds, the fastest of 30):
+
+| | Int fields that are machine integers | Before | After |
+|---|---|---|---|
+| Bounce | the ball's four, the generator's seed: all it counts with | 48.5M (100 inner), 99.0 ms | 26.4M (-46%), 60.4 ms (-39%) |
+| Storage | the seed | 53.68M (10 inner) | 53.71M |
+| Permute, Queens | none: a counter; the checksum is an `Any` | 36.87M (10), 45.37M (20) | the same |
+
+What is left as an int in the suite: counters, sums (`_total`, `_leaf_sum`), and what a parameter gives (`size`, `_val`, `priority`, `_num_iterations`). Of the 1533 programs
+of the tests 60 get other C++. The analysis takes no time that shows in `compiler/python/print_cpp.py` (2.5 s of the front end before and after).
+
+**Tests**: `tests/cases/field_ranges*.py`; `tests/field_ranges_random_test.py`, random classes against CPython, built with `--assert-ranges`
+(each store tested) and without, and, unbuilt, thousands more whose every store under CPython must be inside the ranges found.
+
+**Not built, in the order they would pay**: a parameter's range (`self.size = size`: the disks of Towers, the elements of List); a field kept in a local over a
+body, one load and one store for many. A counter (`self.n += 1`) has no bound and stays an `int` of any size: 2**63 steps take centuries, but that is not a proof.
 
 ## What it could gain, simulated
 
@@ -145,8 +207,8 @@ runs of the corpus and `--assert-ranges`.
 
 1. **Built.** Two machine ints whose product may pass 64 bits: 64 bits with an overflow test (inside a function). What `@noalloc`
    reads, the range, is as it was. The table's rows for 2**32 are from before it.
-2. The writers and the fixed point, with `--assert-ranges` and the port, and no use of a fact.
-3. Parameters, results and fields as assumptions. Kept only if lcg and spectral show what the simulation does.
+2. **Built for fields.** The writers and the fixed point, with `--assert-ranges` and the port. (Fields went first, as machine integers: the second of the two ways above.)
+3. Parameters and results. Kept only if lcg and spectral show what the simulation does.
 4. Lists' elements, on their own, by the same measure (tiles, fannkuch).
 
 ## Points for the owner

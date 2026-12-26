@@ -8,6 +8,7 @@
 // @abstractmethod under @classmethod, @property and @staticmethod.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module abstract_class_methods;
@@ -68,7 +69,7 @@ SNK_SMALL A* B::make()
 // L29: def p(self) -> int:
 SNK_SMALL Int B::p()
 {
-    return this->v;
+    return py::small(this->v);
 }
 
 // L33: def s(x: int) -> int:

@@ -25,6 +25,7 @@ from hir.hir import (
     CallValue,
     CBuiltin,
     Chain,
+    Cls,
     Comp,
     Compare,
     ConstRef,
@@ -32,6 +33,7 @@ from hir.hir import (
     Expr,
     ExprStmt,
     Field,
+    FieldRec,
     ForIter,
     ForList,
     ForRange,
@@ -324,14 +326,16 @@ class Value:
 
 
 Text = Callable[[int, int], str]
+FieldRange = Callable[[Cls, FieldRec], Range | None]  # a field's range over the whole program (field_ranges.py)
 
 
 class Walk:
     """2.2 to 2.4: the ranges of a function's expressions where its locals have those of `env`."""
 
-    def __init__(self, ranges: Ranges, text: Text, enums: list[Enum]) -> None:
+    def __init__(self, ranges: Ranges, text: Text, enums: list[Enum], fields: FieldRange | None = None) -> None:
         self.ranges = ranges
         self.enums = enums
+        self.fields = fields
         self.ints: Ints = ranges.ints
         self.folding = Folding(ranges.ints)
         self.text = text
@@ -388,6 +392,10 @@ class Walk:
                 return None if len(ints) == 0 else self.ranges.of(min(ints), max(ints))
             case _:
                 return None
+
+    def field_range(self, c: Cls, f: FieldRec) -> Range | None:
+        fields = self.fields
+        return None if fields is None or f.ty != TInt() else fields(c, f)
 
     def fixed(self, r: Range) -> Info:
         return Info(r, self.ranges.held(r))
@@ -512,7 +520,11 @@ class Walk:
             case Compare() | Chain() | BoolOp() | Not():
                 self.cond(facts, x)
                 return self.by_type(x)
-            case Index() | ToFloat() | Field():  # (an index is read as one: no conversion)
+            case Field(o, f, c):
+                self.expr(facts, o)
+                known = self.field_range(c, f) if x.ty == TInt() else None
+                return self.by_type(x) if known is None else self.fixed(known)
+            case Index() | ToFloat():  # (an index is read as one: no conversion)
                 self.each(facts, children(x))
                 return self.by_type(x)
             case _:
@@ -792,10 +804,16 @@ class Walk:
                 self.expr(facts, o)
                 self.expr(facts, k)
                 self.plain(facts, x)
-            case AugField(o, f, op, x):
+            case AugField(o, f, op, x, c):
                 self.expr(facts, o)
                 i = self.expr(facts, x)
-                if is_int(f.ty):
+                known = self.field_range(c, f)
+                if known is not None:
+                    # (every value stored is inside the field's own range)
+                    r = self.ranges.meet(self.ranges.binop(op, known, i.range, None), known)
+                    if self.report:
+                        self.augs[s.id] = Value(s.line, s.col, Info(r, TAGGED))
+                elif is_int(f.ty):
                     text = self.text
                     own = self.type_range(f.ty)
                     none = no_range(f"`{text(o.line, o.col)}.{f.name}` is a field of plain int")
@@ -1005,10 +1023,18 @@ class Components:
 class Analysis:
     """The ranges of one function."""
 
-    def __init__(self, ranges: Ranges, enums: list[Enum], text: Text, params: list[Var], body: list[Stmt]) -> None:
+    def __init__(
+        self,
+        ranges: Ranges,
+        enums: list[Enum],
+        text: Text,
+        params: list[Var],
+        body: list[Stmt],
+        fields: FieldRange | None = None,
+    ) -> None:
         self.ranges = ranges
         self.body = body
-        self.walk = Walk(ranges, text, enums)
+        self.walk = Walk(ranges, text, enums, fields)
         self.order: list[int] = []  # the analysed locals, by their first definitions
         self.deps: dict[int, list[int]] = {}
         self.how: dict[int, How] = {}

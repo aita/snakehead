@@ -132,7 +132,9 @@ JOBS = [
     ]),
     # the parts of the compiler written in Python give what the OCaml ones give
     Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
-                                   py("tests/analyses_test.py"), py("tests/checker_replay_test.py")]),
+                                   py("tests/analyses_test.py"), py("tests/checker_replay_test.py"),
+                                   # (with analyses_test's program: what CPython stores in fields is in the ranges found)
+                                   py("tests/field_ranges_random_test.py", "--count", "0", "--stores", "2000")]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
     Job("formal", FULL, FORMAL, [py("tests/formal_test.py", "--corpus", "--hint-free")]),
@@ -255,11 +257,13 @@ JOBS = [
         py("tests/model_test.py", "--seed", "1", "--count", "3", "--steps", "150", "--sanitize", "--stress"),
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
+        py("tests/field_ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/escape_forms_test.py", "--build"),
     ]),
     Job("random-gcc", FULL, GCC, [
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--cc", "gcc", "--release"),
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20", "--cc", "gcc", "--release", "--no-assert"),
+        py("tests/field_ranges_random_test.py", "--seed", "1", "--count", "20", "--cc", "gcc", "--release", "--no-assert"),
     ]),
     # Linux, GCC (the header form)
     Job("runtime-gcc", FULL, GCC, [
