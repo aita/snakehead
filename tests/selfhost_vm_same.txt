@@ -499,6 +499,8 @@ features_structural
 features_text_bytes
 field_aug_stores
 field_count_test
+field_counters
+field_counters_dynamic
 field_ranges
 field_ranges_by_name
 field_ranges_computed_name

@@ -586,6 +586,13 @@ Proof.
   unfold assign_narrow. intros Hn Hv f Hf. apply in_app_or in Hf as [Hf | Hf].
   1: assert (Ht : In f (shown x t)) by (destruct tx; simpl in Hf; try contradiction; exact Hf); clear Hf; rename Ht into Hf.
   - destruct t; simpl in Hf; try contradiction;
+      try (match type of Hf with In _ (if forallb is_class ?l then _ else _) =>
+             destruct (forallb is_class l) eqn:Hc; [| contradiction];
+             inversion Hv; subst;
+             match goal with Hi : In ?t0 l, Ht : has_type _ _ ?t0 |- _ =>
+               pose proof (proj1 (forallb_forall _ _) Hc t0 Hi) as Hk; destruct t0; try discriminate Hk; clear Hv; rename Ht into Hv
+             end
+           end);
       destruct Hf as [<- | []]; simpl; rewrite sget_update, Nat.eqb_refl; inversion Hv; subst;
       eexists; (split; [reflexivity | first [reflexivity | discriminate]]).
   - unfold forget in Hf. apply filter_In in Hf as [Hf Hne]. apply negb_true_iff, Nat.eqb_neq in Hne.
