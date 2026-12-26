@@ -477,7 +477,7 @@ let add_warnings ~reported (p : program) =
                match String.split_on_char '/' op, List.map bare args with
                (* a call with a star, of a function whose parameters are not Anys *)
                | "call:" :: _, { e = FuncRef f; _ } :: { e = Call (Builtin { bk = Dyn list; _ }, xs, _); _ } :: _
-                 when String.starts_with ~prefix:"builtin:list*" list && List.exists (fun (p : param) -> p.pty <> TAny && p.pty <> TTupleOf TAny && p.pty <> TList TAny) f.fsig.params ->
+                 when (String.starts_with ~prefix:"builtin:list*" list || String.starts_with ~prefix:"builtin:args*" list) && List.exists (fun (p : param) -> p.pty <> TAny && p.pty <> TTupleOf TAny && p.pty <> TList TAny) f.fsig.params ->
                  spread f.name xs
                | _ -> ())
            | Call (Builtin { bk = DynTo (t, _); _ }, [ y ], _) -> (

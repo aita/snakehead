@@ -26,6 +26,7 @@ def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fo
 def _divide_and_round(a: int, b: int) -> int: may raise ZeroDivisionError; may allocate; escapes a, b
 def _ratio(x: float) -> tuple[int, int]: may raise OverflowError, ValueError, ZeroDivisionError; may allocate
 def _check_span(us: float) -> None: may raise OverflowError; noalloc
+def _divided(n: int, x: float) -> int: may raise OverflowError, ValueError, ZeroDivisionError; may allocate; escapes n
 def _scaled(n: int, x: float) -> int: may raise OverflowError, ValueError, ZeroDivisionError; may allocate; escapes n
 def _class_name(name: str) -> str: may allocate; escapes name
 def _pad(text: str, width: int, pad: str) -> str: may raise MemoryError, OverflowError; may allocate; escapes text
@@ -61,10 +62,17 @@ class timedelta: heap
   def __pos__() -> timedelta: noalloc; escapes self
   def __abs__() -> timedelta: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes self
   def __mul__(other: float | int) -> timedelta: may raise OverflowError, ValueError, ZeroDivisionError; may allocate
+  def __rmul__(other: float | int) -> timedelta: may raise OverflowError, ValueError, ZeroDivisionError; may allocate
   def _to_microseconds() -> int: may allocate
-  def __floordiv__(other: int) -> timedelta: may raise ZeroDivisionError, ValueError, OverflowError; may allocate
-  def __truediv__(other: timedelta) -> float: may raise OverflowError, ZeroDivisionError; may allocate
+  def __floordiv__(other: int | timedelta) -> int | timedelta: may raise ZeroDivisionError, ValueError, OverflowError; may allocate
+  def _floordiv_by_timedelta(other: timedelta) -> int: may raise ZeroDivisionError; may allocate
+  def _floordiv_by_int(other: int) -> timedelta: may raise ZeroDivisionError, ValueError, OverflowError; may allocate
+  def __truediv__(other: float | int | timedelta) -> float | timedelta: may raise OverflowError, ZeroDivisionError, ValueError; may allocate; escapes other
+  def _truediv_by_timedelta(other: timedelta) -> float: may raise OverflowError, ZeroDivisionError; may allocate
+  def _truediv_by_float(other: float) -> timedelta: may raise OverflowError, ValueError, ZeroDivisionError; may allocate
+  def _truediv_by_int(other: int) -> timedelta: may raise ZeroDivisionError, ValueError, OverflowError; may allocate; escapes other
   def __mod__(other: timedelta) -> timedelta: may raise ZeroDivisionError, ValueError, OverflowError; may allocate
+  def __divmod__(other: timedelta) -> tuple[int, timedelta]: may raise ZeroDivisionError, ValueError, OverflowError; may allocate
   def __eq__(other: timedelta) -> bool: noalloc
   def __lt__(other: timedelta) -> bool: may allocate
   def __le__(other: timedelta) -> bool: may allocate
@@ -113,7 +121,10 @@ class date: heap
   def _cmp(other: date) -> int: noalloc
   def __hash__() -> int: may allocate
   def __add__(other: timedelta) -> date: may raise IndexError, ValueError, ZeroDivisionError, OverflowError; may allocate
-  def __sub__(other: date) -> timedelta: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+  def __radd__(other: timedelta) -> date: may raise IndexError, ValueError, ZeroDivisionError, OverflowError; may allocate
+  def __sub__(other: date | timedelta) -> date | timedelta: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate
+  def _sub_by_date(other: date) -> timedelta: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+  def _sub_by_timedelta(other: timedelta) -> date: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate
   def $get0_max() -> date: noalloc
   def $get0_min() -> date: noalloc
   def $get0_resolution() -> timedelta: noalloc
@@ -236,7 +247,10 @@ class datetime: heap
   def __gt__(other: datetime) -> bool: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
   def _cmp(other: datetime, allow_mixed: bool) -> int: may raise NotImplementedError, ZeroDivisionError, TypeError, ValueError, IndexError; may allocate
   def __add__(other: timedelta) -> datetime: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate
-  def __sub__(other: datetime) -> timedelta: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, NotImplementedError, TypeError; may allocate
+  def __radd__(other: timedelta) -> datetime: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate
+  def __sub__(other: datetime | timedelta) -> datetime | timedelta: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, NotImplementedError, TypeError; may allocate
+  def _sub_by_timedelta(other: timedelta) -> datetime: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate
+  def _sub_by_datetime(other: datetime) -> timedelta: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, NotImplementedError, TypeError; may allocate
   def __hash__() -> int: may raise TypeError, ValueError, IndexError, NotImplementedError, ZeroDivisionError; may allocate
   def $get0_max() -> datetime: noalloc
   def $get0_min() -> datetime: noalloc
@@ -244,4 +258,4 @@ class datetime: heap
 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime: may raise ZeroDivisionError, ValueError, IndexError; may allocate; escapes t, us, tz, fold
 def _mktime(t: int, fold: int) -> int: may raise Exception; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError; may allocate
-cpp-interface 84a68cf2eff22e6db47cc69c749e6243
+cpp-interface c0bc3a8ae440f575903cafb481adf881

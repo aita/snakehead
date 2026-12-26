@@ -1,0 +1,13 @@
+snakehead-interface 1
+module _dyn_functools (../../stdlib/_dyn_functools.py)
+imports 
+def reduce(function: Any, iterable: Any, initial: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes function, iterable, initial
+class partial: heap
+  field func: Any
+  field args: Any
+  field keywords: Any
+  def __init__(func: Any, _dyn_args: tuple[Any, ...], _dyn_keywords: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes func, _dyn_args, _dyn_keywords
+  def __call__(_dyn_args: tuple[Any, ...], _dyn_keywords: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, _dyn_args, _dyn_keywords
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface 0cbe811f7c82c70c21083857bc20c929

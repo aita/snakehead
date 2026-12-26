@@ -40,10 +40,16 @@ NAMES: dict[str, str] = {
     "csv.DictWriter": "_dialect _file",
     "csv.Reader": "_lines _parser",
     "csv._Parser": "_add _chars",
-    "datetime.date": "_cmp _day _month _year",
-    "datetime.datetime": "_cmp _local_timezone _mktime _naive_seconds _day _fold _hour _microsecond _minute _month _second _tzinfo _year",
+    "datetime.date": "_cmp _sub_by_date _sub_by_timedelta _day _month _year",
+    "datetime.datetime": (
+        "_cmp _local_timezone _mktime _naive_seconds _sub_by_datetime _sub_by_timedelta _day _fold _hour _microsecond "
+        "_minute _month _second _tzinfo _year"
+    ),
     "datetime.time": "_cmp _day_microseconds _tzstr _zone _fold _hour _microsecond _minute _second _tzinfo",
-    "datetime.timedelta": "_to_microseconds _days _microseconds _seconds",
+    "datetime.timedelta": (
+        "_floordiv_by_int _floordiv_by_timedelta _to_microseconds _truediv_by_float _truediv_by_int "
+        "_truediv_by_timedelta _days _microseconds _seconds"
+    ),
     "datetime.timezone": "_tzname _name _offset",
     "decimal.Context": "_check _signal _Emax _Emin _capitals _clamp _first _prec _rounding _trapped",
     "decimal.Decimal": (
@@ -125,10 +131,13 @@ NAMES: dict[str, str] = {
         "_pattern_parts _refuse _selected _starts_with _windows"
     ),
     "queue.SimpleQueue": "_queue _ready",
-    "random.Random": "_bytes_of_words _index_below _init_by_array _next _sample_indices _start _step_below _weighted _index _state",
+    "random.Random": (
+        "_bytes_of_words _choice_of_range _choices_of_range _index_below _init_by_array _next _sample_indices _start "
+        "_step_below _weighted _index _state"
+    ),
     "random._Shared": (
-        "_bytes_of_words _index_below _init_by_array _next _randbelow _sample_indices _start _step_below _weighted "
-        "_index _state"
+        "_bytes_of_words _choice_of_range _choices_of_range _index_below _init_by_array _next _randbelow "
+        "_sample_indices _start _step_below _weighted _index _state"
     ),
     "re.Match": (
         "_expand _from _index _mark _part _several _to _whole _begin _count _end _mark0 _mark1 _mark2 _mark3 _marks "

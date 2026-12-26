@@ -1,0 +1,28 @@
+snakehead-interface 1
+module csv (../../stdlib/csv/__init__.py)
+imports re io csv._core csv._writer
+class _Parser: heap
+  field dialect: Dialect
+  field fields: list[str]
+  field _chars: list[str]
+  field size: int
+  field state: int
+  def __init__(dialect: Dialect) -> None: may allocate; escapes dialect
+  def reset() -> None: may allocate
+  def _add(c: str) -> None: may raise IndexError, ValueError, csv._core.Error; may allocate; escapes c
+  def save() -> None: may allocate
+  def process(c: str) -> None: may raise AttributeError, IndexError, ValueError, csv._core.Error; may allocate; escapes c
+def _whole_line(line: str, d: Dialect) -> list[str] | None: may raise AttributeError, IndexError, ValueError; may allocate; escapes line
+class Reader: heap
+  field _lines: Iterator[str]
+  field _parser: _Parser
+  field dialect: Dialect
+  field line_num: int
+  def __init__(lines: Iterator[str], dialect: Dialect) -> None: may allocate; escapes lines, dialect
+  def __iter__() -> Reader: noalloc; escapes self
+  def __next__() -> list[str]: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError, StopIteration; may allocate
+  def _snk_iterate() -> Iterator[list[str]]: may allocate; escapes self
+def reader(csvfile: Iterator[str], dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Reader: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes csvfile, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
+def Reader__snk_iterate(self: Reader) -> Iterator[list[str]]: generator; may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes self
+def $init() -> None: may allocate
+cpp-interface 8a097d182108fb8f20628e11dbe2170b

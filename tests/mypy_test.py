@@ -56,8 +56,9 @@ def system_stub() -> str:
     return "\n".join([*lines, "", "lib: _Lib", "ffi = FFI", ""])
 
 
-# hasattr() of a module, whose branch that never runs uses what is not there; a class without hints in a program that has them
-NOT_MYPYS = {"hasattr_module_branches", "value_classes"}
+# hasattr() of a module, whose branch that never runs uses what is not there; a class without hints in a program that has them; a
+# program without hints and without the marker, on purpose
+NOT_MYPYS = {"hasattr_module_branches", "value_classes", "deepcopy_by_name"}
 
 
 def main() -> int:

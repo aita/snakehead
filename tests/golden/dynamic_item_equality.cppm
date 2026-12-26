@@ -158,14 +158,14 @@ inline const py::dyn::Field snk_dyn_D_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_D_init_[] = {{"a", 0, false}};
 inline const py::dyn::DataField snk_dyn_D_data_[] = {
-    {"a", 7},
+    {"a", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 1, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; },
         snk_dyn_D_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<D>(), a[0]))); }, "D.__init__",
-        3, snk_dyn_D_data_, 1, &py::dyn::clone_object<D>};
+        131, snk_dyn_D_data_, 1, &py::dyn::clone_object<D>};
 inline const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 }  // namespace snk::dynamic_item_equality

@@ -2111,7 +2111,9 @@ and call fc loc ty callee args order d =
     word fc (funcref link);
     if base <> d then abc fc "MOV" d base 0
   | GenericMethod (m, tys) ->
-    if m.mvirtual || !late_bind then unsupported loc "a generic method that a subclass overrides in the VM";
+    (* (a REPL's later class may override one; a standard module calls its own only to make the instance that dynamic code
+       finds by name, Decl.dynamic_instances) *)
+    if m.mvirtual || (!late_bind && not (Semantic.Stdmods.is_std_module m.mcls.cmod)) then unsupported loc "a generic method that a subclass overrides in the VM";
     (* (of a generic class: the method of the receiver's instance, in its arguments too) *)
     let owner = if not (is_generic_cls m.mcls) then None else begin
         let g = generic_of m.mcls in
@@ -4510,7 +4512,8 @@ let compile_dc_init file (c : cls) =
 let rec carries_attrs (c : cls) =
   let rec plain (c : cls) = match c.base with None -> true | Some b -> not b.cbuiltin && plain b in
   (match c.base with Some b when not b.cbuiltin -> carries_attrs b | _ -> false)
-  || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && (let g = generic_of c in not (g.dataclass && (g.frozen || g.dslots))))
+  || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && Semantic.Decl.has_dict c
+      && (let g = generic_of c in not (g.dataclass && (g.frozen || g.dslots))))
 
 (* A tag or a metadata value (N5) in the image: 0, then its constant (1 + its index; 0 for None)
    and its type; or 1, a value struct's classref, its type and its fields' values in order *)
@@ -4632,8 +4635,10 @@ let emit_class (c : cls) =
             let decl = match decl with TList _ | TDict _ -> const_index (KStr (ty_name decl)) | _ -> 0xffffffff in
             (w, gx.dataclass && List.exists (fun (d : field) -> d.fname = f.fname) gx.dfields, kind, opt, decl)) gx.fields) in
   let facts = field_facts c in
-  let facts_needed = !Hir.program_reflects && (List.exists (fun (w, a, _, _, _) -> w <> 255 || a) facts || nearest_dc c <> None) in
-  let rec slots (k : cls) = (generic_of k).dslots || (match k.base with Some b when not b.cbuiltin -> slots b | _ -> false) in
+  (* (an image that a program loads may have none) *)
+  let facts_needed = (nearest_dc c <> None && !Semantic.Front.loaded = None && Hashtbl.mem Semantic.Types.dynamic_mods "_dyn_dataclasses")
+                     || !Hir.program_reflects && (List.exists (fun (w, a, _, _, _) -> w <> 255 || a) facts || nearest_dc c <> None) in
+  let rec slots (k : cls) = (generic_of k).dslots || (Semantic.Decl.declared_slots k <> None && not (Semantic.Decl.has_dict k)) || (match k.base with Some b when not b.cbuiltin -> slots b | _ -> false) in
   let order =
     let names = Semantic.Unset.vars_order g in
     let all = List.filter (fun (n, _) -> n.[0] <> '<') fields in

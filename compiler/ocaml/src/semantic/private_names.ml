@@ -109,16 +109,16 @@ let names = [
    ("_add",
     "_chars"));
   (("datetime", "date"),
-   ("_cmp",
+   ("_cmp _sub_by_date _sub_by_timedelta",
     "_day _month _year"));
   (("datetime", "datetime"),
-   ("_cmp _local_timezone _mktime _naive_seconds",
+   ("_cmp _local_timezone _mktime _naive_seconds _sub_by_datetime _sub_by_timedelta",
     "_day _fold _hour _microsecond _minute _month _second _tzinfo _year"));
   (("datetime", "time"),
    ("_cmp _day_microseconds _tzstr _zone",
     "_fold _hour _microsecond _minute _second _tzinfo"));
   (("datetime", "timedelta"),
-   ("_to_microseconds",
+   ("_floordiv_by_int _floordiv_by_timedelta _to_microseconds _truediv_by_float _truediv_by_int _truediv_by_timedelta",
     "_days _microseconds _seconds"));
   (("datetime", "timezone"),
    ("_tzname",
@@ -250,10 +250,12 @@ let names = [
    ("",
     "_queue _ready"));
   (("random", "Random"),
-   ("_bytes_of_words _index_below _init_by_array _next _sample_indices _start _step_below _weighted",
+   ("_bytes_of_words _choice_of_range _choices_of_range _index_below _init_by_array _next _sample_indices _start _step_below \
+     _weighted",
     "_index _state"));
   (("random", "_Shared"),
-   ("_bytes_of_words _index_below _init_by_array _next _randbelow _sample_indices _start _step_below _weighted",
+   ("_bytes_of_words _choice_of_range _choices_of_range _index_below _init_by_array _next _randbelow _sample_indices _start \
+     _step_below _weighted",
     "_index _state"));
   (("re", "Match"),
    ("_expand _from _index _mark _part _several _to _whole",

@@ -97,4 +97,4 @@ def info(msg: str) -> None: may raise TypeError, SystemExit; may allocate; escap
 def bind() -> Logger: may allocate
 def logger(name: str) -> Logger: may allocate; escapes name
 def $init() -> None: may raise IndexError, KeyError; may allocate
-cpp-interface 2c99307dd702136f7f28bfaa8e97a416
+cpp-interface ae650f956d11157f60232ac2d1b99404

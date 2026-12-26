@@ -112,8 +112,8 @@ bool _safe_key::snk_u_ZuZult_Zu(Any other)
     static constinit const py::dyn::Site site_obj_3{"obj"};
     bool result = false;
             SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u, (Any) tmp_3, (str) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (str) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13);
+                    (Any) tmp_6, (Any) snk_u_1, (Any) tmp_7, (Any) tmp_8, (str) tmp_9, (Any) tmp_10,
+                    (Any) tmp_11, (Any) tmp_12);
     SNK_TRY {
         // L120: return self.obj < other.obj
         Any snk_u = this->obj;  SNK_KEEP(snk_u);
@@ -131,23 +131,23 @@ bool _safe_key::snk_u_ZuZult_Zu(Any other)
         Any tmp_5 = py::box(tmp_4);  SNK_KEEP(tmp_5);
         Any tmp_6 = py::dyn::run(py::dyn::Op(49), "id", {this->obj});
                 SNK_KEEP(tmp_6); SNK_CHECK(122);
-        Any tmp_7 = py::box(std::pair<Any, Any>{tmp_5, tmp_6});  SNK_KEEP(tmp_7);
-        bool chain_1 = false;
-        Any tmp_8 = py::dyn::is_exactly<_safe_key>(other) ? py::dyn::as_a<_safe_key>(other)->obj
-                : py::dyn::getattr(site_obj_2, other);  SNK_KEEP(tmp_8); SNK_CHECK(123);
-        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "type", {tmp_8});
+        Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_5, tmp_6});  SNK_KEEP(snk_u_1);
+        Any tmp_7 = py::dyn::is_exactly<_safe_key>(other) ? py::dyn::as_a<_safe_key>(other)->obj
+                : py::dyn::getattr(site_obj_2, other);  SNK_KEEP(tmp_7); SNK_CHECK(123);
+        Any tmp_8 = py::dyn::run(py::dyn::Op(49), "type", {tmp_7});
+                SNK_KEEP(tmp_8); SNK_CHECK(123);
+        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_8}));
                 SNK_KEEP(tmp_9); SNK_CHECK(123);
-        str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_9}));
-                SNK_KEEP(tmp_10); SNK_CHECK(123);
-        Any tmp_11 = py::box(
-                py::line_arg(tmp_10));  SNK_KEEP(tmp_11);
-        Any tmp_12 = py::dyn::is_exactly<_safe_key>(other) ? py::dyn::as_a<_safe_key>(other)->obj
-                : py::dyn::getattr(site_obj_3, other);  SNK_KEEP(tmp_12); SNK_CHECK(123);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "id", {tmp_12});
-                SNK_KEEP(tmp_13);
-                SNK_DROP(tmp_10, tmp_12, tmp_3, tmp_4, tmp_5, tmp_6, tmp_8, tmp_9); SNK_CHECK(123);
-        chain_1 = py::dyn::lt(tmp_7, py::box(std::pair<Any, Any>{tmp_11, tmp_13}));
-        result = chain_1;
+        Any tmp_10 = py::box(
+                py::line_arg(tmp_9));  SNK_KEEP(tmp_10);
+        Any tmp_11 = py::dyn::is_exactly<_safe_key>(other) ? py::dyn::as_a<_safe_key>(other)->obj
+                : py::dyn::getattr(site_obj_3, other);  SNK_KEEP(tmp_11); SNK_CHECK(123);
+        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "id", {tmp_11});
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9);
+                SNK_CHECK(123);
+        Any snk_u_2 = py::box(std::pair<Any, Any>{tmp_10, tmp_12});  SNK_DROP(tmp_10, tmp_12);
+        bool tmp_13 = py::dyn::lt(snk_u_1, snk_u_2);  SNK_CHECK(123);
+        result = tmp_13;
     } SNK_END_TRY
     return result;
 }

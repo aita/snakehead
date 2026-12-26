@@ -239,6 +239,22 @@ inline int compare_int_float(Int i, double d)
 #endif
 }
 inline Word wf(double v) { Word w; w.f = v; return w; }
+// CMPIF's: an int against a float exactly, as w says (0 ==, 1 !=, 2 <, 3 <=, 4 >, 5 >= as written; bit 3: the float on the left)
+inline bool compare_mixed(Word b, Word c, std::uint32_t w)
+{
+    const bool swapped = (w & 8) != 0;
+    int r = compare_int_float(iv(swapped ? c : b), (swapped ? b : c).f);
+    if (swapped && r != 2)
+        r = -r;
+    switch (w & 7) {
+    case 0: return r == 0;
+    case 1: return r != 0;
+    case 2: return r == -1;
+    case 3: return r == -1 || r == 0;
+    case 4: return r == 1;
+    default: return r == 1 || r == 0;
+    }
+}
 inline Word wp(const void* p) { Word w; w.u = 0; w.p = static_cast<Object*>(const_cast<void*>(p)); return w; }
 
 using VDictI = DictObject<Int, Word>;
@@ -1322,18 +1338,23 @@ Object* new_object(VClass* c)
 
 #if !defined(SNAKEHEAD_VM_REGISTERS)
 #if UINTPTR_MAX > 0xffffffffu
-#define SNAKEHEAD_VM_REGISTERS 65536
+#define SNAKEHEAD_VM_REGISTERS 524288
 // CPython's recursion limit (1000), plus one: a program's start and its module's initialisation
 // are two frames here where CPython has one (<module>)
 #define SNAKEHEAD_VM_FRAMES 1001
+// ... and after a higher sys.setrecursionlimit(): the room is address space until a recursion gets there
+#define SNAKEHEAD_VM_MOST_FRAMES 50001
 // (and as many for the functions that count no depth: Func::uncounted)
-#define SNAKEHEAD_VM_FRAME_ROOM (2 * SNAKEHEAD_VM_FRAMES)
+#define SNAKEHEAD_VM_FRAME_ROOM (2 * SNAKEHEAD_VM_MOST_FRAMES)
 #else
 #define SNAKEHEAD_VM_REGISTERS 512   /* 4 KiB: the RP2040's budget (section 4.3) */
 #define SNAKEHEAD_VM_FRAMES 64
 #endif
 #endif
 
+#if !defined(SNAKEHEAD_VM_MOST_FRAMES)
+#define SNAKEHEAD_VM_MOST_FRAMES SNAKEHEAD_VM_FRAMES
+#endif
 #if !defined(SNAKEHEAD_VM_FRAME_ROOM)
 #define SNAKEHEAD_VM_FRAME_ROOM SNAKEHEAD_VM_FRAMES
 #endif
@@ -1358,7 +1379,7 @@ struct Frame {
 #endif
 };
 Frame frames[SNAKEHEAD_VM_FRAME_ROOM];
-// The frames there may be: all of them, or fewer after sys.setrecursionlimit() (frames of a limit:
+// The frames there may be, more or fewer after sys.setrecursionlimit() (frames of a limit:
 // the program's start is one more, as above); and the last one, which compiled code compares with
 int frame_limit = SNAKEHEAD_VM_FRAMES;
 Frame* frame_last = &frames[SNAKEHEAD_VM_FRAMES - 1];
@@ -3431,7 +3452,7 @@ constexpr NativeEntry native_table[] = {
         snakehead::sys::set_limit_at(iv(a[0]), static_cast<std::uint32_t>(nframes - 1));
         if (!raised()) {
             const std::uint32_t limit = snakehead::depth_limit.load(std::memory_order_relaxed);
-            frame_limit = static_cast<int>((std::min)(limit, std::uint32_t{SNAKEHEAD_VM_FRAMES - 1})) + 1;
+            frame_limit = static_cast<int>((std::min)(limit, std::uint32_t{SNAKEHEAD_VM_MOST_FRAMES - 1})) + 1;
             frame_last = &frames[frame_limit - 1];
         }
 #endif
@@ -3504,6 +3525,7 @@ std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
 bool any_same(Word a, Word b);
 bool same_nan(Word a, Word b);
+bool any_eq(Word a, Word b);     // a == b, by dyn_compare
 int value_equal(Word a, Word b);   // dynamic.inc
 #ifndef SNAKEHEAD_VM_C_STACK_MARGIN   // (c_stack_low)
 #define SNAKEHEAD_VM_C_STACK_MARGIN 3072
@@ -4118,7 +4140,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
                     return false;
             return true;
         }
-        return direct ? any_equal(a, b) : any_same(a, b);
+        return direct ? any_eq(a, b) : any_same(a, b);   // (an object that is both is asked all the same)
     default: return a.p == b.p;
     }
 }
@@ -4640,6 +4662,7 @@ bool same_method(const Object* a, const Object* b);
 bool takes_any_eq(Word w);
 int ranges_or_views_equal(Word a, Word b);
 
+std::string any_tp_name(Word w) { return snakehead::dyn::tp_name(to_any(w)); }
 const char* any_type_name(Word w)
 {
     switch (any_kind(w)) {
@@ -4745,6 +4768,13 @@ Word any_of_element(Object* o, std::int64_t i)
 {
     if (is_typed_ref(o)) [[unlikely]]
         return typed_ref_item(o, i);
+#if !defined(SNAKEHEAD_THREADS)   // (else under its lock)
+    if (o->type == &ListObject<Word>::gc_type) {   // (what a loop walks)
+        const auto& items = static_cast<ListObject<Word>*>(o)->items;
+        if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]
+            return items[static_cast<std::size_t>(i)];
+    }
+#endif
     return visit_list(o, [&](auto l) -> Word {
         using T = std::remove_cvref_t<decltype(l.pop())>;
         const auto x = l[Int(i)];
@@ -7412,6 +7442,122 @@ void reflect_native(int op, Word* a, Word* r)
 }
 bool too_deep(const Func* f) { return nframes >= frame_limit && past_limit(f); }
 
+// The heavier instructions of typed containers, for the loop and for the JIT's helpers (at: the word after the
+// instruction). False: an exception is pending
+// x in a list of a typed element (LIN)
+bool op_lin(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const Image* im)
+{
+    const std::uint32_t t = *at;
+    const Word x = R[opB(ins)];
+    // (an __eq__ it calls may change the list: its length read at each step)
+    bool found = false;
+    for (std::int64_t i = 0; !found && i < own_list_size(R[opC(ins)].p); i++) {
+        found = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
+        if (raised())
+            return false;
+    }
+    R[opA(ins)] = wi(found ? 1 : 0);
+    return true;
+}
+// del d[k] (DDEL)
+bool op_ddel(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const Image* im)
+{
+    Object* d = R[opA(ins)].p;
+    if (has_strs(d))
+        with_strs(d, [&](auto o) { o.erase(as_str(R[opB(ins)])); });
+    else
+        dict<Int, Word>::of_object(static_cast<VDictI*>(d)).erase(iv(R[opB(ins)]));
+    if (raised())
+        return false;
+    return true;
+}
+// a dict's keys, values or items as a list (DKEYS, DVALUES, DITEMS)
+bool op_dlist(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const Image* im)
+{
+    Object* d = R[opB(ins)].p;
+    const Op op = static_cast<Op>(ins & 0xff);
+    const std::uint32_t tref = op == DITEMS ? tref_of(im, *at) : TREF_UNKNOWN;
+    Object* l = new_list(op == DITEMS ? K_R : opC(ins));
+    R[opA(ins)] = wp(l);   // (a root while the elements are made)
+    auto add = [&](Word k, Word v) {
+        if (op == DKEYS)
+            list_append(l, k);
+        else if (op == DVALUES)
+            list_append(l, v);
+        else {
+            Object* t = new_tuple(2, tref);
+            shade_word(fields_of(t)[0] = k);
+            shade_word(fields_of(t)[1] = v);
+            list_append(l, wp(t));
+        }
+    };
+    if (has_strs(d)) {
+        each_strs(d, [&](const str& k, Word v) { add(of_str(k), v); });
+    } else {
+        for (auto [k, v] : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).items())
+            add(wI(k), v);
+    }
+    return true;
+}
+// the order of two values of a type (ORD)
+bool op_ord(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const Image* im)
+{
+    // the word: the type, and in its top 3 bits the comparison (0: -1, 0 or 1; 1 <, 2 <=,
+    // 3 >, 4 >=: a bool, false for items that are unordered, as a NaN is)
+    const std::uint32_t w = *at;
+    const int c = compare3(R[opB(ins)], R[opC(ins)], im, w & 0x1fffffffu);
+    if (raised())
+        return false;
+    switch (w >> 29) {
+    case 1: R[opA(ins)] = wi(c == -1); break;
+    case 2: R[opA(ins)] = wi(c == -1 || c == 0); break;
+    case 3: R[opA(ins)] = wi(c == 1); break;
+    case 4: R[opA(ins)] = wi(c == 1 || c == 0); break;
+    default: R[opA(ins)] = wi(c == 2 ? 0 : c); break;
+    }
+    return true;
+}
+// index(), count() and remove() of a list (LFIND)
+bool op_lfind(Word* R, std::uint32_t ins, [[maybe_unused]] const std::uint32_t* at, [[maybe_unused]] const Image* im)
+{
+    // W type | mode << 30: R[B] looked for in the list R[C] (each element compared by the
+    // type's ==, its own __eq__ an object's): mode 0 its index (ValueError where it is
+    // not there), 1 how many there are, 2 the first removed (ValueError where none is)
+    const std::uint32_t w = *at;
+    const std::uint32_t t = w & 0x3fffffffu, mode = w >> 30;
+    const Word x = R[opB(ins)];
+    std::int64_t found = -1, count = 0;
+    for (std::int64_t i = 0; i < own_list_size(R[opC(ins)].p); i++) {
+        const bool eq = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
+        if (raised())
+            return false;
+        if (eq) {
+            count++;
+            if (found < 0)
+                found = i;
+            if (mode != 1)
+                break;
+        }
+    }
+    if (mode == 1) {
+        R[opA(ins)] = wi(count);
+        return true;
+    }
+    if (found < 0) {
+        raise_kind(FaultKind::ValueError, mode == 0 ? "list.index(x): x not in list" : "list.remove(x): x not in list");
+        return false;
+    }
+    if (mode == 2) {
+        visit_own_list(R[opC(ins)].p, [&](auto l) { (void)l.pop(Int(found)); });
+        if (raised())   // (a list that typed code holds a copy of)
+            return false;
+        R[opA(ins)].u = 0;
+    } else {
+        R[opA(ins)] = wi(found);
+    }
+    return true;
+}
+
 // Pushes a frame for f with its arguments already at base. False (RecursionError pending,
 // as raised) when there is no room.
 SNAKEHEAD_VM_HOT bool push_frame(const Func* f, Word* base, std::uint16_t ret, ResumeMode mode = M_NEXT)
@@ -7611,58 +7757,16 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = wi(r ? 1 : 0);
             break;
         }
-        VM_CASE(LFIND) {
-            // W type | mode << 30: R[B] looked for in the list R[C] (each element compared by the
-            // type's ==, its own __eq__ an object's): mode 0 its index (ValueError where it is
-            // not there), 1 how many there are, 2 the first removed (ValueError where none is)
-            const std::uint32_t w = *ip++;
-            const std::uint32_t t = w & 0x3fffffffu, mode = w >> 30;
-            const Word x = R[opB(ins)];
-            std::int64_t found = -1, count = 0;
-            for (std::int64_t i = 0; i < own_list_size(R[opC(ins)].p); i++) {
-                const bool eq = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
-                if (raised())
-                    return {false, {}};
-                if (eq) {
-                    count++;
-                    if (found < 0)
-                        found = i;
-                    if (mode != 1)
-                        break;
-                }
-            }
-            if (mode == 1) {
-                R[a] = wi(count);
-                break;
-            }
-            if (found < 0) {
-                raise_kind(FaultKind::ValueError, mode == 0 ? "list.index(x): x not in list" : "list.remove(x): x not in list");
+        VM_CASE(LFIND)
+            if (!op_lfind(R, ins, ip, im)) [[unlikely]]
                 return {false, {}};
-            }
-            if (mode == 2) {
-                visit_own_list(R[opC(ins)].p, [&](auto l) { (void)l.pop(Int(found)); });
-                VM_RAISED();   // (a list that typed code holds a copy of)
-                R[a].u = 0;
-            } else {
-                R[a] = wi(found);
-            }
+            ip++;
             break;
-        }
-        VM_CASE(ORD) {
-            // the word: the type, and in its top 3 bits the comparison (0: -1, 0 or 1; 1 <, 2 <=,
-            // 3 >, 4 >=: a bool, false for items that are unordered, as a NaN is)
-            const std::uint32_t w = *ip++;
-            const int c = compare3(R[opB(ins)], R[opC(ins)], im, w & 0x1fffffffu);
-            VM_RAISED();
-            switch (w >> 29) {
-            case 1: R[a] = wi(c == -1); break;
-            case 2: R[a] = wi(c == -1 || c == 0); break;
-            case 3: R[a] = wi(c == 1); break;
-            case 4: R[a] = wi(c == 1 || c == 0); break;
-            default: R[a] = wi(c == 2 ? 0 : c); break;
-            }
+        VM_CASE(ORD)
+            if (!op_ord(R, ins, ip, im)) [[unlikely]]
+                return {false, {}};
+            ip++;
             break;
-        }
         VM_CASE(IS) R[a] = wi(R[opB(ins)].u == R[opC(ins)].u || same_typebox(R[opB(ins)], R[opC(ins)])); VM_NEXT;
         VM_CASE(NOT) R[a] = wi(R[opB(ins)].i == 0); VM_NEXT;
         VM_CASE(JMP) ip += opsBx(ins); VM_NEXT;
@@ -7738,26 +7842,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             VM_JIT_HERE();
             VM_NEXT;
         }
-        VM_CASE(CMPIF) {
-            // an int R[B] against a float R[C], exactly (C swapped: the float first): W is
-            // 0 ==, 1 !=, 2 <, 3 <=, 4 >, 5 >= as written; bit 3: the float is on the left
-            const std::uint32_t w = *ip++;
-            const bool swapped = (w & 8) != 0;
-            int c = compare_int_float(iv(R[swapped ? opC(ins) : opB(ins)]), R[swapped ? opB(ins) : opC(ins)].f);
-            if (swapped && c != 2)
-                c = -c;
-            bool r;
-            switch (w & 7) {
-            case 0: r = c == 0; break;
-            case 1: r = c != 0; break;
-            case 2: r = c == -1; break;
-            case 3: r = c == -1 || c == 0; break;
-            case 4: r = c == 1; break;
-            default: r = c == 1 || c == 0; break;
-            }
-            R[a] = wi(r);
-            break;
-        }
+        VM_CASE(CMPIF) { const std::uint32_t w = *ip++; R[a] = wi(compare_mixed(R[opB(ins)], R[opC(ins)], w) ? 1 : 0); } VM_NEXT;
         VM_CASE(NOTNONE)
             // a field narrowed by `is not None`, None again by now: CPython's error for the use
             if (R[a].p == nullptr) {
@@ -8152,19 +8237,11 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(LSETV) list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); VM_RAISED(); VM_NEXT;
         VM_CASE(LAPPENDV) list_append(R[a].p, R[opB(ins)]); VM_RAISED(); VM_NEXT;
         VM_CASE(LLEN) R[a] = wi(own_list_size(R[opB(ins)].p)); VM_NEXT;
-        VM_CASE(LIN) {
-            const std::uint32_t t = *ip++;
-            const Word x = R[opB(ins)];
-            // (an __eq__ it calls may change the list: its length read at each step)
-            bool found = false;
-            for (std::int64_t i = 0; !found && i < own_list_size(R[opC(ins)].p); i++) {
-                found = equal(own_list_get(R[opC(ins)].p, i), x, im, t);   // (the element's __eq__ first)
-                if (raised())
-                    return {false, {}};
-            }
-            R[a] = wi(found ? 1 : 0);
+        VM_CASE(LIN)
+            if (!op_lin(R, ins, ip, im)) [[unlikely]]
+                return {false, {}};
+            ip++;
             break;
-        }
         VM_CASE(LSLICE)
             R[a] = wp(visit_own_list(R[opB(ins)].p, [&](auto l) -> Object* {
                 return l.slice(iv(R[opC(ins)]), iv(R[opC(ins) + 1])).object();
@@ -8208,41 +8285,16 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                                    : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).size().value());
             break;
         }
-        VM_CASE(DDEL) {
-            Object* d = R[a].p;
-            if (has_strs(d))
-                with_strs(d, [&](auto o) { o.erase(as_str(R[opB(ins)])); });
-            else
-                dict<Int, Word>::of_object(static_cast<VDictI*>(d)).erase(iv(R[opB(ins)]));
-            VM_RAISED();
+        VM_CASE(DDEL)
+            if (!op_ddel(R, ins, ip, im)) [[unlikely]]
+                return {false, {}};
             break;
-        }
-        VM_CASES(DKEYS, DVALUES, DITEMS) {
-            Object* d = R[opB(ins)].p;
-            const Op op = static_cast<Op>(ins & 0xff);
-            const std::uint32_t tref = op == DITEMS ? tref_of(im, *ip++) : TREF_UNKNOWN;
-            Object* l = new_list(op == DITEMS ? K_R : opC(ins));
-            R[a] = wp(l);   // (a root while the elements are made)
-            auto add = [&](Word k, Word v) {
-                if (op == DKEYS)
-                    list_append(l, k);
-                else if (op == DVALUES)
-                    list_append(l, v);
-                else {
-                    Object* t = new_tuple(2, tref);
-                    shade_word(fields_of(t)[0] = k);
-                    shade_word(fields_of(t)[1] = v);
-                    list_append(l, wp(t));
-                }
-            };
-            if (has_strs(d)) {
-                each_strs(d, [&](const str& k, Word v) { add(of_str(k), v); });
-            } else {
-                for (auto [k, v] : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).items())
-                    add(wI(k), v);
-            }
+        VM_CASES(DKEYS, DVALUES, DITEMS)
+            if (!op_dlist(R, ins, ip, im)) [[unlikely]]
+                return {false, {}};
+            if ((ins & 0xff) == DITEMS)
+                ip++;
             break;
-        }
         VM_CASE(NEWTUP) {
             const std::uint32_t b = opB(ins), n = opC(ins);
             Object* t = new_tuple(n, tref_of(im, *ip++));

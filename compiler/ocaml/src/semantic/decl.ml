@@ -849,10 +849,13 @@ let rec has_dict (c : cls) =
   || (declared_slots g = None && not g.dslots && not bare)
   || (match g.base with Some b -> has_dict b | None -> false)
 
+(* Whether an object of [c], or of a class below it, has a __dict__ *)
+let rec family_has_dict (c : cls) = has_dict c || List.exists family_has_dict (generic_of c).subclasses
+
 let declare_slots (cls : cls) (c : A.classdef) =
   let key = (cls.cmod, cls.cname) in
   Hashtbl.remove slots key;
-  if not (dynamic_now ()) then   (* (dynamic code's is a class attribute: Class_consts) *)
+  (* (dynamic code's is a class attribute as well: Dynamic.class_attrs) *)
   match List.filter_map (fun s -> Option.map (fun v -> (s, v)) (slots_value s)) c.cbody with
   | [] -> ()
   | _ :: ((s : A.stmt), _) :: _ -> error s.sloc "__slots__ is given twice in class %s" cls.cname
@@ -1772,7 +1775,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       match s.s with
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> []
       | A.Pass -> []
-      | _ when slots_value s <> None && not (dynamic_now ()) -> []
+      | _ when slots_value s <> None -> []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when cls.ckind <> CKPlain && cls.ckind <> CKNamedTuple ->
         (* a TypedDict's key, maybe Required[T] or NotRequired[T]; a Protocol's attribute *)
         let td = cls.ckind <> CKProtocol in
@@ -2000,7 +2003,9 @@ let named_call (m : meth) =
   Hashtbl.mem Types.dynamic_mods m.mcls.cmod && not (is_class_level m) && not (is_property m) && m.mast.type_params = [] && m.mhost = None
   && (m.mname = "__call__" || not (String.starts_with ~prefix:"__" m.mname)) && not (Names.is_hidden m.mname)
 
-let by_name (m : meth) = named_call m && (!Class_consts.open_ended || List.memq m !loose_methods)
+(* (a standard module's code calls its own methods through their table there too: CALLV) *)
+let by_name (m : meth) =
+  named_call m && ((!Class_consts.open_ended && not (Stdmods.in_std_module () && Stdmods.is_std_module m.mcls.cmod)) || List.memq m !loose_methods)
 
 let loosely (bm : meth) (m : meth) = named_call bm && named_call m && (!Class_consts.open_ended || bm.mcls.cmod = m.mcls.cmod)
 
@@ -2284,6 +2289,8 @@ let dynamic_instances classes =
                 | TVar n when List.exists (fun (p : A.type_param) -> p.tname = n) tparams -> TAny
                 | t -> map_ty any t in
               let kind (p : param) = match any p.pty with
+                | TList TAny when Dynamic.chooses cls.cmod m.mname -> Some (TAny, `Sequence)
+                | TIter TAny when cls.cmod = "random" && m.mname = "sample" -> Some (TAny, `Sequence)
                 | TIter t when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items t)
                 | TOptional (TIter t) when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items_or_none t)
                 | t when dyn_reads_as t -> Some (t, `Same)
@@ -2301,6 +2308,7 @@ let dynamic_instances classes =
                   let call n = e (A.Call (e (A.Name n), [ x ], [])) in
                   match how with
                   | `Same -> x
+                  | `Sequence -> Dynamic.of_sequence x
                   | `Items t -> call (List.assoc t Dynamic.items_names)
                   | `Items_or_none t ->
                     let items = e (A.Call (e (A.Name (Hidden.builtin "iter")), [ call (List.assoc t Dynamic.items_names) ], [])) in
@@ -2308,6 +2316,23 @@ let dynamic_instances classes =
                 let by_name, positional = List.partition (fun ((p : param), _) -> p.pkind = KwOnly) params in
                 let call = e (A.Call (e (A.Attribute (e (A.Name "self"), m.mname)), List.map given positional,
                                       List.map (fun ((p : param), k) -> { A.arg = Some p.pname; value = given (p, k); kloc = loc }) by_name)) in
+                (* random.Random's choice(xs) of dynamic code: xs[self._index_below(len(xs))], as choices() and sample() *)
+                let call = match List.partition (fun (_, (_, k)) -> k = `Sequence) params with
+                  | [ ((p : param), _) ], rest ->
+                    let xs = e (A.Name p.pname) in
+                    let special n args = e (A.Call (e (A.Name n), args, [])) in
+                    let own n args = e (A.Call (e (A.Attribute (e (A.Name "self"), n)), special "<len>" [ xs ] :: args, [])) in
+                    let floats ((p : param), (_, how)) = match how with
+                      | `Items_or_none t ->
+                        let x = e (A.Name p.pname) in
+                        e (A.IfExp (e (A.Compare (x, [ A.Is ], [ e (A.Constant A.None_) ])), e (A.Constant A.None_), special (List.assoc t Dynamic.items_names) [ x ]))
+                      | _ -> e (A.Name p.pname) in
+                    if m.mname = "choice" then special "<at>" [ xs; own "_index_below" [] ]
+                    else
+                      let places = own (if m.mname = "sample" then "_sample_indices" else "_weighted") (List.map floats rest) in
+                      let i = e (A.Name "at") in
+                      e (A.ListComp (special "<at>" [ xs; i ], [ { A.target = i; iter = places; ifs = [] } ]))
+                  | _ -> call in
                 let name = Printf.sprintf "%s%d_%s_%s" own_prefix (String.length m.mname) m.mname cls.cname in
                 Hashtbl.replace Syntax.Diag.shown_names name m.mname;
                 [ m;
@@ -2807,7 +2832,7 @@ let protocol_params menv (f : A.funcdef) =
         match x.annotation with
         | Some ({ desc = A.Name pn; _ } as ann) when i < n - nd && not (List.exists (asks x.name) f.body) -> (
           match Hashtbl.find_opt menv.globals pn with
-          | Some (GClass p) when is_protocol p && Types.traits_of menv.globals ann = Types.no_traits ->
+          | Some (GClass p) when is_protocol p && not (Hashtbl.mem Types.dynamic_mods !cur_mod) && Types.traits_of menv.globals ann = Types.no_traits ->
             let tname = pn ^ "_" ^ x.name in
             Hashtbl.replace protocol_tvars tname p;
             extra := !extra @ [ { A.tname; tbound = Some ann; tloc = x.aloc } ];

@@ -1971,7 +1971,15 @@ inline const py::dyn::Param snk_dyn_FileIO_params13_[] = {{"size", 1, true}};
 inline const py::dyn::Param snk_dyn_FileIO_params15_[] = {{"buffer", 1, false}};
 inline const py::dyn::Param snk_dyn_FileIO_params16_[] = {{"data", 1, false}};
 inline const py::dyn::Method snk_dyn_FileIO_methods_[] = {
-    {"__init__", snk_dyn_FileIO_params0_, 3, nullptr},
+    {"__init__", snk_dyn_FileIO_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ =
+        py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, Int, str>>(
+        py::dyn::fspath(a[0]), "PathLike | int | str");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[2])); if (py::raised()) return Any();
+        static_cast<FileIO*>(o)->init_(a0_, a1_, a2_); return Any(); }},
     {"write_only", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<FileIO*>(o)->write_only();
         return Any(); }},
@@ -2044,7 +2052,15 @@ inline const py::dyn::Param snk_dyn_FileIO_init_[] =
         {{"file", 0, false}, {"mode", 0, true}, {"closefd", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_FileIO_{&FileIO::descriptor, snk_dyn_FileIO_fields_, 1,
         snk_dyn_FileIO_methods_, 18, snk_dyn_FileIO_attrs_, 2, nullptr, snk_dyn_FileIO_init_, 3,
-        nullptr, "FileIO.__init__", 0, nullptr, 0, &py::dyn::clone_object<FileIO>};
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ =
+        py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, Int, str>>(
+        py::dyn::fspath(a[0]), "PathLike | int | str");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[2])); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<FileIO>(), a0_, a1_, a2_))); },
+        "FileIO.__init__", 0, nullptr, 0, &py::dyn::clone_object<FileIO>};
 inline const bool snk_dyn_FileIO_registered_ = py::dyn::register_class(&snk_dyn_FileIO_);
 
 // the names of class BufferedFile for dynamic code (snakehead::dyn::ClassTable)

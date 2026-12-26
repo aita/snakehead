@@ -1,0 +1,343 @@
+[../../stdlib/re/_casefix.py]
+$init: noraise; may allocate: line 16 allocates the tuple of *args
+[../../stdlib/re/_constants.py]
+PatternError.__init__: noraise; may allocate: line 46 allocates a str
+opnames: noraise; may allocate: line 157 allocates a list
+atnames: noraise; may allocate: line 169 allocates a list
+chnames: noraise; may allocate: line 175 allocates a list
+op_ignore: noraise; noalloc
+op_locale_ignore: noraise; noalloc
+op_unicode_ignore: noraise; noalloc
+at_multiline: noraise; noalloc
+at_locale: noraise; noalloc
+at_unicode: noraise; noalloc
+ch_locale: noraise; noalloc
+ch_unicode: noraise; may allocate: line 231 makes an int that has no range (`ch` is a parameter of plain int), which may be a big int, which allocates
+ch_negate: noraise; may allocate: line 236 makes an int that has no range (`ch` is a parameter of plain int), which may be a big int, which allocates
+[../../stdlib/re/_parser.py]
+_is_repeat: noraise; noalloc
+_escape_char: noraise; noalloc
+_category: noraise; may allocate: line 70 allocates a Item object (its field items is a list[Item] | None)
+_flag: noraise; noalloc
+Item.__init__: noraise; noalloc
+Item.same: may raise AssertionError, IndexError; noalloc
+Item.get_items: may raise AssertionError; noalloc
+Item.get_branches: may raise AssertionError; noalloc
+Item.get_sub: may raise AssertionError; noalloc
+Item.get_data: may raise AssertionError; noalloc
+same_items: may raise IndexError, AssertionError; noalloc
+State.__init__: noraise; may allocate: line 196 allocates a dict
+State.groups: noraise; noalloc
+State.opengroup: may raise PatternError; may allocate: line 208 appends to a list, which can allocate
+State.closegroup: may raise AssertionError, ZeroDivisionError, IndexError; may allocate: line 221 calls SubPattern.getwidth, which makes an int that has no range (`lo` has no range), which may be a big int, which allocates (line 309)
+State.checkgroup: may raise IndexError; noalloc
+State.checklookbehindgroup: may raise IndexError, UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError, PatternError; noalloc
+_times: may raise ZeroDivisionError; may allocate: line 241 makes an int that has no range (`width` is a parameter of plain int), which may be a big int, which allocates
+SubPattern.__init__: noraise; noalloc
+SubPattern.dump: may raise MemoryError, OverflowError, IndexError, AssertionError; may allocate: line 254 calls opnames, which allocates a list (line 157)
+SubPattern.getwidth: may raise AssertionError, ZeroDivisionError, IndexError; may allocate: line 306 calls SubPattern.getwidth, which makes an int that has no range (`lo` has no range), which may be a big int, which allocates (line 309)
+_shown: may raise IndexError; may allocate: line 355 allocates a str
+Tokenizer.__init__: may raise IndexError, UnicodeEncodeError, PatternError; may allocate: line 371 calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer._advance: may raise IndexError, UnicodeEncodeError, PatternError; may allocate: line 378 allocates a str
+Tokenizer.match: may raise IndexError, UnicodeEncodeError, PatternError; may allocate: line 390 calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer.next_in: noraise; noalloc
+Tokenizer.get: may raise IndexError, UnicodeEncodeError, PatternError; may allocate: line 401 calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer.take: may raise AssertionError, IndexError, UnicodeEncodeError, PatternError; may allocate: line 408 calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer.getwhile: may raise AssertionError, IndexError, UnicodeEncodeError, PatternError; may allocate: line 416 calls Tokenizer.take, which calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer.getuntil: may raise IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 423 calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer.tell: noraise; may allocate: line 437 makes an int that has no range (`self.index` is a field of plain int), which may be a big int, which allocates
+Tokenizer.seek: may raise IndexError, UnicodeEncodeError, PatternError; may allocate: line 441 calls Tokenizer._advance, which allocates a str (line 378)
+Tokenizer.error: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 445 calls _ascii, which allocates a bytes (line 456)
+Tokenizer.checkgroupname: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError, PatternError; noalloc
+_ascii: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 456 allocates a bytes
+_hex_escape: may raise AssertionError, IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 461 calls Tokenizer.getwhile, which calls Tokenizer.take, which calls Tokenizer._advance, which allocates a str (line 378)
+_octal_error: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 468 allocates a str
+_coded_escape: may raise AssertionError, IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 475 calls _hex_escape, which allocates a str (line 461)
+_class_escape: may raise IndexError, AssertionError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, TypeError; may allocate: line 497 allocates a str
+_escape: may raise IndexError, AssertionError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, TypeError; may allocate: line 521 allocates a str
+_uniq: noraise; may allocate: line 561 allocates a set
+_parse_sub: may raise IndexError, UnicodeEncodeError, PatternError, AssertionError, LookupError, ValueError, UnicodeDecodeError, TypeError, OverflowError, KeyError, ZeroDivisionError; may allocate: line 574 allocates a list
+_common_prefix: may raise IndexError, AssertionError; noalloc
+_parse_set: may raise IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, TypeError; may allocate: line 629 allocates a list
+_parse_repeat: may raise AssertionError, IndexError, UnicodeEncodeError, PatternError, ValueError, OverflowError, LookupError, UnicodeDecodeError; may allocate: line 682 calls Tokenizer.tell, which makes an int that has no range (`self.index` is a field of plain int), which may be a big int, which allocates (line 437)
+_repetition: may raise ValueError, OverflowError; may allocate: line 737 allocates a str
+_parse: may raise IndexError, UnicodeEncodeError, PatternError, AssertionError, LookupError, ValueError, UnicodeDecodeError, TypeError, OverflowError, KeyError, ZeroDivisionError; may allocate: line 746 allocates a list
+_parse_conditional: may raise IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, TypeError, OverflowError, KeyError, ZeroDivisionError; may allocate: line 927 calls Tokenizer.getuntil, which calls Tokenizer._advance, which allocates a str (line 378)
+_group_number: may raise ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, PatternError; may allocate: line 953 allocates a str
+_parse_flags: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError, PatternError, IndexError; may allocate: line 971 makes an int that has no range (`add_flags` has no range), which may be a big int, which allocates
+fix_flags: may raise ValueError; may allocate: line 1023 makes an int that has no range (`flags` is a parameter of plain int), which may be a big int, which allocates
+parse: may raise IndexError, UnicodeEncodeError, PatternError, AssertionError, LookupError, ValueError, UnicodeDecodeError, TypeError, OverflowError, KeyError, ZeroDivisionError, RuntimeError, MemoryError; may allocate: line 1037 allocates a Tokenizer object (its field next is a str | None)
+parse_template: may raise IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError; may allocate: line 1066 allocates a Tokenizer object (its field next is a str | None)
+[../../stdlib/re/_compiler.py]
+unicode_tolower: noraise; may allocate: line 34 makes an int that has no range (`def unicode_tolower(c: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+unicode_iscased: noraise; noalloc
+_tolower: noraise; may allocate: line 43 makes an int that has no range (`unicode_tolower(c)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_iscased: noraise; noalloc
+_case_mode: noraise; noalloc
+_is_charset_all: noraise; noalloc
+_combine_flags: noraise; may allocate: line 66 makes an int that has no range (`flags` is a parameter of plain int), which may be a big int, which allocates
+_compile_literal: may raise KeyError; may allocate: line 72 appends to a list, which can allocate
+_compile_in: may raise ValueError, MemoryError, KeyError, IndexError, OverflowError, TypeError, AssertionError, PatternError; may allocate: line 104 calls _optimize_charset, which allocates a list (line 334)
+_compile: may raise KeyError, AssertionError, ValueError, MemoryError, IndexError, OverflowError, TypeError, PatternError, ZeroDivisionError; may allocate: line 130 calls _compile_literal, which appends to a list, which can allocate (line 72)
+_category_code: noraise; may allocate: line 259 calls ch_unicode, which makes an int that has no range (`ch` is a parameter of plain int), which may be a big int, which allocates (line 231)
+_compile_charset: may raise AssertionError, IndexError, PatternError; may allocate: line 267 appends to a list, which can allocate
+_put: may raise IndexError, ValueError, KeyError; noalloc
+_put_range: may raise IndexError, ValueError, KeyError; may allocate: line 297 makes an int that has no range (`hi` is a parameter of plain int), which may be a big int, which allocates
+_range_iscased: noraise; may allocate: line 314 makes an int that has no range (`hi` is a parameter of plain int), which may be a big int, which allocates
+_in_map: may raise KeyError; noalloc
+_optimize_charset: may raise ValueError, MemoryError, KeyError, IndexError, OverflowError, TypeError; may allocate: line 334 allocates a list
+_mk_bitmap: may raise IndexError; may allocate: line 474 allocates a list
+_simple: may raise AssertionError; noalloc
+_generate_overlap_table: may raise MemoryError, IndexError; may allocate: line 504 allocates a list
+_Prefix.__init__: noraise; may allocate: line 522 allocates a list
+_get_literal_prefix: may raise AssertionError; may allocate: line 529 allocates a _Prefix object (it escapes: returned at line 553)
+_ignore_mode: noraise; noalloc
+_get_charset_prefix: may raise AssertionError; may allocate: line 570 calls _combine_flags, which makes an int that has no range (`flags` is a parameter of plain int), which may be a big int, which allocates (line 66)
+_compile_info: may raise AssertionError, ZeroDivisionError, IndexError, ValueError, MemoryError, KeyError, OverflowError, TypeError, PatternError; may allocate: line 611 calls SubPattern.getwidth, which makes an int that has no range (`lo` has no range), which may be a big int, which allocates (line 309)
+make_code: may raise AssertionError, ZeroDivisionError, IndexError, ValueError, MemoryError, KeyError, OverflowError, TypeError, PatternError; may allocate: line 662 makes an int that has no range (`p.state.flags` is a field of plain int), which may be a big int, which allocates
+_hex_code: noraise; may allocate: line 677 allocates a list
+_Dis.__init__: noraise; may allocate: line 685 allocates a set
+_Dis.line: may raise OverflowError, MemoryError; may allocate: line 691 adds to a set, which can allocate
+_Dis.more: may raise MemoryError, OverflowError; may allocate: line 697 makes an int that has no range (`self.level` is a field of plain int), which may be a big int, which allocates
+_Dis.dis: may raise IndexError, OverflowError, MemoryError, ValueError; may allocate: line 701 calls opnames, which allocates a list (line 157)
+_count: noraise; may allocate: line 820 allocates a str
+dis: may raise IndexError, OverflowError, MemoryError, ValueError; may allocate: line 824 calls _Dis.__init__, which allocates a set (line 685)
+$init: noraise; may allocate: line 23 calls $init, which allocates the tuple of *args (line 16)
+[../../stdlib/re/_engine.py]
+text_of_str: noraise; noalloc
+text_of_bytes: noraise; noalloc
+str_start: noraise; noalloc
+bytes_start: noraise; noalloc
+_load: noraise; noalloc
+_code_at: noraise; noalloc
+_after: noraise; noalloc
+_before: noraise; noalloc
+_flag: noraise; noalloc
+_span: noraise; noalloc
+_skip: noraise; noalloc
+_find_byte: noraise; noalloc
+_rfind_byte: noraise; noalloc
+_has_at: noraise; noalloc
+_find_part: noraise; noalloc
+_same_bytes: noraise; noalloc
+_in_category: noraise; noalloc
+_poll: may raise Exception; noalloc
+offset_of_index: noraise; noalloc
+index_of_offset: noraise; noalloc
+part_of: noraise; may allocate: line 115 allocates a str
+str_size: noraise; noalloc
+_lower_unicode: noraise; noalloc
+_upper_unicode: noraise; noalloc
+_Node.__init__: noraise; may allocate: line 189 allocates a list
+_lower_ascii: noraise; may allocate: line 194 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_upper_ascii: noraise; may allocate: line 200 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_charset: may raise IndexError; may allocate: line 226 makes an int that has no range (`ch` is a parameter of plain int), which may be a big int, which allocates
+_in_set: may raise IndexError; may allocate: line 262 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_high_of: may raise IndexError; may allocate: line 306 makes an int that has no range (`words[i]` is an element of plain int), which may be a big int, which allocates
+_utf8: may raise ValueError; may allocate: line 317 grows a bytearray, which can allocate
+_Linker.__init__: noraise; noalloc
+_Linker.set_node: may raise ValueError, MemoryError, IndexError; may allocate: line 342 allocates a _Node object (its __init__ keeps self)
+_Linker.one: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 369 allocates a list
+_Linker.block: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 413 allocates a bytearray
+_Linker.body: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 554 allocates a _Node object (its __init__ keeps self)
+_after_ends: noraise; may allocate: line 562 allocates a list
+_literal_node: may raise IndexError; may allocate: line 567 allocates a _Node object (its __init__ keeps self)
+_First.__init__: may raise ValueError, MemoryError; may allocate: line 581 allocates a bytearray
+_First.add: may raise IndexError, ValueError; may allocate: line 587 makes an int that has no range (`self.budget` is a field of plain int), which may be a big int, which allocates
+Program.__init__: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 643 allocates a _Node object (its __init__ keeps self)
+_mark_alternatives: may raise ValueError, MemoryError, IndexError; may allocate: line 698 allocates a list
+_follows: noraise; may allocate: line 721 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_back_to: noraise; may allocate: line 730 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_run_of: may raise IndexError; may allocate: line 743 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_after_run: may raise IndexError; may allocate: line 758 calls _count, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 962)
+_mark_alternative: may raise ValueError, MemoryError, IndexError; may allocate: line 772 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_Repeat.__init__: noraise; noalloc
+_Frame.__init__: noraise; noalloc
+State.__init__: may raise MemoryError; may allocate: line 842 allocates a list
+State.again: noraise; noalloc
+State.reset: noraise; noalloc
+State.advance: noraise; may allocate: line 872 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+State.match: may raise Exception, IndexError, RuntimeError, KeyError; may allocate: line 878 calls _match, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1110)
+State.search: may raise Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate: line 881 calls _search, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1616)
+_save_marks: may raise IndexError; may allocate: line 885 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_restore_marks: may raise IndexError; may allocate: line 890 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_drop_marks: may raise IndexError, KeyError; may allocate: line 897 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_is_word: noraise; may allocate: line 903 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_at: noraise; may allocate: line 910 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_one: may raise IndexError; may allocate: line 937 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_is_at: may raise IndexError; may allocate: line 953 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_count: may raise IndexError; may allocate: line 962 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_forward: noraise; may allocate: line 1005 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_backward: noraise; may allocate: line 1016 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_same_group: may raise IndexError; may allocate: line 1030 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_stands: may raise IndexError; may allocate: line 1066 calls _backward, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 1016)
+_wait: noraise; may allocate: line 1077 allocates a _Frame object (its __init__ keeps self)
+_next_alternative: may raise IndexError; may allocate: line 1092 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_match: may raise Exception, IndexError, RuntimeError, KeyError; may allocate: line 1110 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_search: may raise Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate: line 1616 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+[../../stdlib/re/__init__.py]
+_flags_text: noraise; may allocate: line 193 allocates a list
+_Template.__init__: noraise; noalloc
+Match.__init__: may raise IndexError; may allocate: line 222 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Match._index: may raise IndexError; noalloc
+Match._mark: may raise IndexError; may allocate: line 248 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Match._from: may raise IndexError; may allocate: line 256 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Match._to: may raise IndexError; may allocate: line 263 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Match._part: may raise IndexError; may allocate: line 266 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 256)
+Match.group: may raise IndexError; may allocate: line 275 calls Match._part, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 256)
+Match._whole: noraise; may allocate: line 279 calls _cut, which allocates a str (line 624)
+Match._several: may raise IndexError; may allocate: line 283 allocates a list
+Match.__getitem__: may raise IndexError; may allocate: line 290 calls Match._part, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 256)
+Match.groups: may raise IndexError; may allocate: line 297 allocates a list
+Match.groupdict: may raise RuntimeError, IndexError; may allocate: line 308 allocates a dict
+Match.start: may raise IndexError; may allocate: line 316 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 256)
+Match.end: may raise IndexError; may allocate: line 321 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 256)
+Match.span: may raise IndexError; may allocate: line 326 calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 256)
+Match.expand: may raise IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError; may allocate: line 333 calls Pattern._template, which calls _decoded, which allocates a str (line 656)
+Match._expand: may raise IndexError; may allocate: line 336 allocates a list
+Match.regs: may raise IndexError; may allocate: line 346 allocates a list
+Match.lastgroup: noraise; noalloc
+Match.__repr__: may raise IndexError; may allocate: line 359 calls Match.span, which calls Match._from, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 256)
+Pattern.__init__: may raise IndexError, ValueError, MemoryError, RuntimeError; may allocate: line 373 allocates a Program object (it escapes: stored in a field at line 373)
+Pattern.groupindex: noraise; may allocate: line 381 allocates a dict
+Pattern._state: may raise OverflowError, MemoryError; may allocate: line 391 calls _state_of, which allocates a State object (it escapes: returned at line 616) (line 616)
+Pattern._left: noraise; may allocate: line 399 appends to a list, which can allocate
+Pattern._found: may raise IndexError; may allocate: line 403 allocates a Match object (its field lastindex is a int | None)
+Pattern.match: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError; may allocate: line 407 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 616) (line 616)
+Pattern.fullmatch: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError; may allocate: line 414 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 616) (line 616)
+Pattern.search: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate: line 424 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 616) (line 616)
+Pattern.finditer: noraise; may allocate: line 429 creates a generator, which allocates its frame
+Pattern.findall: may raise RuntimeError, OverflowError, MemoryError, Exception, IndexError, KeyError, TypeError; may allocate: line 444 allocates a list
+Pattern._counted: may raise RuntimeError; noalloc
+Pattern._findall_texts: may raise RuntimeError, OverflowError, MemoryError, Exception, IndexError, KeyError, TypeError; may allocate: line 461 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 616) (line 616)
+Pattern._findall_groups: may raise RuntimeError, OverflowError, MemoryError, Exception, IndexError, KeyError, TypeError; may allocate: line 475 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 616) (line 616)
+Pattern.split: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate: line 488 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 616) (line 616)
+Pattern._split_texts: may raise RuntimeError, OverflowError, MemoryError, Exception, IndexError, KeyError, TypeError; may allocate: line 510 calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 616) (line 616)
+Pattern.sub: may raise IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, OverflowError, MemoryError, Exception, RuntimeError, KeyError, TypeError; may allocate: line 525 calls Pattern.subn, which calls Pattern._state, which calls _state_of, which allocates a State object (it escapes: returned at line 616) (line 616)
+Pattern.subn: may raise IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, OverflowError, MemoryError, Exception, RuntimeError, KeyError, TypeError; may allocate: line 531 calls Pattern._template, which calls _decoded, which allocates a str (line 656)
+Pattern._template: may raise IndexError, UnicodeEncodeError, PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError; may allocate: line 563 calls Pattern.__hash__, which makes an int that has no range (`hash(self.pattern)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 579)
+Pattern.__eq__: noraise; noalloc
+Pattern.__hash__: noraise; may allocate: line 579 makes an int that has no range (`hash(self.pattern)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Pattern.__repr__: noraise; may allocate: line 585 makes an int that has no range (`flags` has no range), which may be a big int, which allocates
+_is_text: noraise; noalloc
+_state_of: may raise MemoryError; may allocate: line 616 allocates a State object (it escapes: returned at line 616)
+_cut: noraise; may allocate: line 624 allocates a str
+_marked: may raise IndexError; may allocate: line 631 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+_place: noraise; may allocate: line 638 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+_joined: noraise; may allocate: line 649 allocates a str
+_decoded: noraise; may allocate: line 656 allocates a str
+_encoded: may raise UnicodeEncodeError; may allocate: line 663 allocates a bytes
+compile: may raise ValueError, IndexError, PatternError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 748 calls _compile, which stores into a dict, which can allocate (line 800)
+_oldest: may raise KeyError; noalloc
+_compile: may raise IndexError, PatternError, ValueError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 795 calls _make, which calls parse, which allocates a Tokenizer object (its field next is a str | None) (line 1037)
+_make: may raise IndexError, PatternError, ValueError, TypeError, KeyError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate: line 816 calls parse, which allocates a Tokenizer object (its field next is a str | None) (line 1037)
+Pattern_finditer: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError; may allocate: line 429 is a generator, whose call allocates its frame
+$init: noraise; may allocate: line 128 calls $init, which calls $init, which allocates the tuple of *args (line 16)
+[../../stdlib/collections.py]
+[../../stdlib/itertools.py]
+[../../stdlib/functools.py]
+[../../stdlib/_dyn_re.py]
+_no_text: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 21 allocates a TypeError
+_str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException; noalloc
+_bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException; may allocate: line 34 runs a dynamic operation, which may do anything
+_group: may raise IndexError; noalloc
+Match.__init__: noraise; noalloc
+Match._snk_of_b: may raise RuntimeError; noalloc
+Match._snk_one: may raise TypeError, IndexError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 66 runs a dynamic operation, which may do anything
+Match.group: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, MemoryError, Exception; may allocate: line 73 runs a dynamic operation, which may do anything
+Match.__getitem__: may raise TypeError, IndexError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 81 calls Match._snk_one, which runs a dynamic operation, which may do anything (line 66)
+Match.groups: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 84 runs a dynamic operation, which may do anything
+Match.groupdict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, MemoryError, Exception; may allocate: line 95 runs a dynamic operation, which may do anything
+Match.start: may raise AttributeError, IndexError, TypeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 107 runs a dynamic operation, which may do anything
+Match.end: may raise AttributeError, IndexError, TypeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 111 runs a dynamic operation, which may do anything
+Match.span: may raise AttributeError, IndexError, TypeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 115 calls Match.start, which runs a dynamic operation, which may do anything (line 107)
+Match.expand: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate: line 120 calls Match.expand, which calls Pattern._template, which calls _decoded, which allocates a str (line 656)
+Match.pos: may raise AttributeError, RuntimeError; noalloc
+Match.endpos: may raise AttributeError, RuntimeError; noalloc
+Match.lastindex: may raise AttributeError, RuntimeError; noalloc
+Match.lastgroup: may raise AttributeError, RuntimeError; noalloc
+Match.regs: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 145 allocates a list
+Match.__repr__: may raise IndexError, TypeError, RuntimeError; may allocate: line 148 allocates a str
+_each_str: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, ValueError, AttributeError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 151 is a generator, whose call allocates its frame
+_each_bytes: may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, ValueError, AttributeError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 159 is a generator, whose call allocates its frame
+Pattern.__init__: may raise AttributeError, RuntimeError; noalloc
+Pattern._snk_of_b: may raise AttributeError, RuntimeError; noalloc
+Pattern.pattern: may raise AttributeError, RuntimeError; noalloc
+Pattern.flags: may raise AttributeError, RuntimeError; noalloc
+Pattern.groupindex: may raise AttributeError, RuntimeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 194 calls Pattern.groupindex, which allocates a dict (line 381)
+Pattern._snk_of_str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 198 allocates a Match object (it escapes: returned at line 198)
+Pattern._snk_of_bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 201 allocates a Match object (it escapes: returned at line 201)
+Pattern.match: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException, MemoryError, Exception; may allocate: line 203 runs a dynamic operation, which may do anything
+Pattern.fullmatch: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException, MemoryError, Exception; may allocate: line 209 runs a dynamic operation, which may do anything
+Pattern.search: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException, MemoryError, Exception; may allocate: line 215 runs a dynamic operation, which may do anything
+Pattern.finditer: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException; may allocate: line 223 runs a dynamic operation, which may do anything
+Pattern.findall: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException, MemoryError, Exception; may allocate: line 232 runs a dynamic operation, which may do anything
+Pattern.split: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException, MemoryError, Exception; may allocate: line 242 runs a dynamic operation, which may do anything
+Pattern.sub: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception; may allocate: line 254 calls Pattern.subn, which runs a dynamic operation, which may do anything (line 257)
+Pattern.subn: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception; may allocate: line 257 runs a dynamic operation, which may do anything
+Pattern.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 280 runs a dynamic operation, which may do anything
+Pattern.__hash__: may raise AttributeError, RuntimeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 286 makes an object of what it stores as Any, which allocates
+Pattern.__repr__: may raise AttributeError, TypeError, RuntimeError; may allocate: line 289 allocates a str
+compile: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError; may allocate: line 297 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 12 calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)
+[../../stdlib/_dyn_collections.py]
+_new: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 99 runs a dynamic operation, which may do anything
+_size: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 608 runs a dynamic operation, which may do anything
+_place: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 616 runs a dynamic operation, which may do anything
+_bad_index: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 621 runs a dynamic operation, which may do anything
+_deque_items: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 625 is a generator, whose call allocates its frame
+_deque_items_reversed: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 636 is a generator, whose call allocates its frame
+_move: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 648 runs a dynamic operation, which may do anything
+deque.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, MemoryError, Exception; may allocate: line 666 calls _size, which runs a dynamic operation, which may do anything (line 608)
+deque.maxlen: noraise; noalloc
+deque._snk_fill_left: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 682 runs a dynamic operation, which may do anything
+deque._snk_fill_right: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 689 runs a dynamic operation, which may do anything
+deque.append: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 697 runs a dynamic operation, which may do anything
+deque.appendleft: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 704 runs a dynamic operation, which may do anything
+deque.pop: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 711 runs a dynamic operation, which may do anything
+deque.popleft: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 720 runs a dynamic operation, which may do anything
+deque.extend: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, MemoryError, Exception; may allocate: line 728 runs a dynamic operation, which may do anything
+deque.extendleft: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, MemoryError, Exception; may allocate: line 733 runs a dynamic operation, which may do anything
+deque._snk_items: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 738 runs a dynamic operation, which may do anything
+deque.__len__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 743 runs a dynamic operation, which may do anything
+deque.__iter__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 746 creates a generator, which allocates its frame
+deque.__reversed__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 750 creates a generator, which allocates its frame
+deque.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException; may allocate: line 753 runs a dynamic operation, which may do anything
+deque.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException; may allocate: line 764 runs a dynamic operation, which may do anything
+deque.__delitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException; may allocate: line 776 runs a dynamic operation, which may do anything
+deque.__contains__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException; may allocate: line 789 runs a dynamic operation, which may do anything
+deque.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 800 runs a dynamic operation, which may do anything
+deque.clear: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 812 runs a dynamic operation, which may do anything
+deque.copy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 820 calls deque._snk_items, which runs a dynamic operation, which may do anything (line 738)
+deque.__copy__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 824 calls deque.copy, which calls deque._snk_items, which runs a dynamic operation, which may do anything (line 738)
+deque.reverse: noraise; noalloc
+deque.rotate: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 831 runs a dynamic operation, which may do anything
+deque.insert: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 855 runs a dynamic operation, which may do anything
+deque.count: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException; may allocate: line 872 runs a dynamic operation, which may do anything
+deque.index: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException; may allocate: line 884 runs a dynamic operation, which may do anything
+deque.remove: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException; may allocate: line 905 runs a dynamic operation, which may do anything
+deque.__iadd__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, MemoryError, Exception; may allocate: line 918 calls deque.extend, which runs a dynamic operation, which may do anything (line 728)
+deque.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, MemoryError, Exception; may allocate: line 922 runs a dynamic operation, which may do anything
+deque.__mul__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 930 runs a dynamic operation, which may do anything
+deque.__rmul__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 935 runs a dynamic operation, which may do anything
+deque.__imul__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, MemoryError, Exception; may allocate: line 938 runs a dynamic operation, which may do anything
+deque.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 949 runs a dynamic operation, which may do anything
+deque.__lt__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 953 calls deque._snk_items, which runs a dynamic operation, which may do anything (line 738)
+deque.__le__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 956 calls deque._snk_items, which runs a dynamic operation, which may do anything (line 738)
+deque.__gt__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 959 calls deque._snk_items, which runs a dynamic operation, which may do anything (line 738)
+deque.__ge__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 962 calls deque._snk_items, which runs a dynamic operation, which may do anything (line 738)
+[dynamic_program_parser.py]
+Token.__init__: noraise; noalloc
+Token.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 6 runs a dynamic operation, which may do anything
+Lexer.__init__: noraise; noalloc
+Lexer.__iter__: noraise; may allocate: line 11 creates a generator, which allocates its frame
+Parser.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, MemoryError, Exception; may allocate: line 17 allocates a Lexer object (it escapes: passed to deque(), which keeps it at line 17)
+Parser.peek: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException; may allocate: line 18 calls deque.__len__, which runs a dynamic operation, which may do anything (line 743)
+Parser.expr: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, BaseException; may allocate: line 20 runs a dynamic operation, which may do anything
+Lexer___iter__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, MemoryError, Exception; may allocate: line 11 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, MemoryError, Exception, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate: line 3 calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError, MemoryError, Exception, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate: line 3 calls $init, which calls $init, which calls $init, which calls $init, which allocates the tuple of *args (line 16)
+lambda (line 16): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 16 runs a dynamic operation, which may do anything
+lambda (line 16): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 16 runs a dynamic operation, which may do anything
+lambda (line 16): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 16 runs a dynamic operation, which may do anything
+lambda (line 16): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, PatternError; may allocate: line 16 runs a dynamic operation, which may do anything

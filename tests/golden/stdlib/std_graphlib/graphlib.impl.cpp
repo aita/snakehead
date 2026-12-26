@@ -118,7 +118,7 @@ bool TopologicalSorter_static_order::snk_h_step(Any& out)
                     SNK_LEAVE_PASS();
             // L266: self.done(*node_group)
             snk_u = py::box(self);
-            tmp_3 = py::dyn::run(py::dyn::Op(49), "list*1", {node_group});  SNK_LEAVE_PASS();
+            tmp_3 = py::dyn::run(py::dyn::Op(49), "args*1", {node_group});  SNK_LEAVE_PASS();
             tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_LEAVE_PASS();
             py::dyn::run(py::dyn::Op(36), "done/*", {snk_u, tmp_3, tmp_4});  SNK_LEAVE_PASS();
         }

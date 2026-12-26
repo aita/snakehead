@@ -1,562 +1,573 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-49 54 def sqrt(x: float, /) -> float:
-62 66 def exp(x: float, /) -> float:
-78 87 def _log(x: float, /) -> float: ...
-90 90 def _ln(x: int | float) -> float:
-94 93 if isinstance(x, int):
-96 94 return _log_int(x, 0)
-100 95 return _log(x)
-105 99 def _log2(x: float, /) -> float: ...
-115 103 def _log10(x: float, /) -> float: ...
-126 106 def _log_by(x: float, which: int) -> float:
-131 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-152 111 def _log_int(x: int, which: int) -> float:
-156 114 if x <= 0:
-158 115 raise ValueError("expected a positive input")
-160 116 e = _bit_length(x)
-161 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-163 118 return _log_by(float(x), which)
-168 119 m = x >> (e - 64)
-169 120 if m << (e - 64) != x:
-170 121 m |= 1   # (what is cut off, for the rounding of float(m))
-173 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-195 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-199 144 if base is None:
-201 145 return _ln(x)
-205 146 return _ln(x) / _ln(base)
-214 153 def log2(x: int | float, /) -> float:
-218 155 if isinstance(x, int):
-220 156 return _log_int(x, 1)
-224 157 return _log2(x)
-230 190 def sin(x: float, /) -> float:
-243 196 def cos(x: float, /) -> float:
-258 217 def acos(x: float, /) -> float:
-274 371 def lgamma(x: float, /) -> float:
-290 380 def _floor(x: float, /) -> int: ...
-300 384 def _ceil(x: float, /) -> int: ...
-317 399 def floor(x: int | float, /) -> int:
-321 404 if isinstance(x, int):
-322 405 return x
-325 406 return _floor(x)
-333 413 def ceil(x: int | float, /) -> int:
-337 418 if isinstance(x, int):
-338 419 return x
-341 420 return _ceil(x)
-347 438 def fabs(x: float, /) -> float:
-354 564 def isfinite(x: float, /) -> bool:
-365 712 def _bit_length(n: int) -> int:
-367 714 return n.bit_length()
-375 46 inf: Final = float("inf")
-383 47 nan: Final = float("nan")
-389 46 inf: Final = float("inf")
+51 54 def sqrt(x: float, /) -> float:
+64 66 def exp(x: float, /) -> float:
+80 87 def _log(x: float, /) -> float: ...
+92 90 def _ln(x: int | float) -> float:
+96 93 if isinstance(x, int):
+98 94 return _log_int(x, 0)
+102 95 return _log(x)
+107 99 def _log2(x: float, /) -> float: ...
+117 103 def _log10(x: float, /) -> float: ...
+128 106 def _log_by(x: float, which: int) -> float:
+133 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+154 111 def _log_int(x: int, which: int) -> float:
+158 114 if x <= 0:
+160 115 raise ValueError("expected a positive input")
+162 116 e = _bit_length(x)
+163 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+165 118 return _log_by(float(x), which)
+170 119 m = x >> (e - 64)
+171 120 if m << (e - 64) != x:
+172 121 m |= 1   # (what is cut off, for the rounding of float(m))
+175 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+197 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+201 144 if base is None:
+203 145 return _ln(x)
+207 146 return _ln(x) / _ln(base)
+216 153 def log2(x: int | float, /) -> float:
+220 155 if isinstance(x, int):
+222 156 return _log_int(x, 1)
+226 157 return _log2(x)
+232 190 def sin(x: float, /) -> float:
+245 196 def cos(x: float, /) -> float:
+260 217 def acos(x: float, /) -> float:
+276 371 def lgamma(x: float, /) -> float:
+292 380 def _floor(x: float, /) -> int: ...
+302 384 def _ceil(x: float, /) -> int: ...
+319 399 def floor(x: int | float, /) -> int:
+323 404 if isinstance(x, int):
+324 405 return x
+327 406 return _floor(x)
+335 413 def ceil(x: int | float, /) -> int:
+339 418 if isinstance(x, int):
+340 419 return x
+343 420 return _ceil(x)
+349 438 def fabs(x: float, /) -> float:
+356 564 def isfinite(x: float, /) -> bool:
+367 726 def _bit_length(n: int) -> int:
+369 728 return n.bit_length()
+377 46 inf: Final = float("inf")
+385 47 nan: Final = float("nan")
+391 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
-85 96 class Random:
-177 591 class _Shared(Random):
-206 357 def choice[T](self, seq: list[T]) -> T:
-211 359 return seq[self._index_below(len(seq))]
-219 361 def shuffle[T](self, x: list[T]) -> None:
-223 363 for i in range(len(x) - 1, 0, -1):
-224 365 j = self._randbelow(i + 1)
-226 366 x[i], x[j] = x[j], x[i]
-239 368 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-244 370 pool = list(population)
-254 371 return [pool[j] for j in self._sample_indices(len(pool), k)]
-269 373 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-275 376 w = None if weights is None else list(weights)
-295 377 c = None if cum_weights is None else list(cum_weights)
-309 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 399
-400 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 405
-406 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 411
-412 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 414
-415 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 418
-419 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 422
-423 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 426
-427 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 435
-436 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 440
-441 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 444
-445 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 448
-449 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 452
-453 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 460
-461 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 465
-466 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 475
-476 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 482
-483 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 489
-490 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 494
-495 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 499
-500 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 504
-505 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 509
-510 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 514
-515 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+87 103 class Random:
+184 608 class _Shared(Random):
+213 364 def choice[T](self, seq: list[T]) -> T:
+218 366 return seq[self._index_below(len(seq))]
+226 368 def shuffle[T](self, x: list[T]) -> None:
+230 370 for i in range(len(x) - 1, 0, -1):
+231 372 j = self._randbelow(i + 1)
+233 373 x[i], x[j] = x[j], x[i]
+246 375 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+251 377 pool = list(population)
+261 378 return [pool[j] for j in self._sample_indices(len(pool), k)]
+276 380 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+282 383 w = None if weights is None else list(weights)
+302 384 c = None if cum_weights is None else list(cum_weights)
+316 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 409
+410 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 415
+416 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 421
+422 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 424
+425 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 428
+429 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 432
+433 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 436
+437 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 445
+446 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 450
+451 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 453
+454 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 457
+458 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 461
+462 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 469
+470 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 474
+475 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 484
+485 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 491
+492 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 498
+499 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 503
+504 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 508
+509 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 513
+514 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 518
-519 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+519 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 523
-524 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 544
-545 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 550
-551 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+524 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 527
+528 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 532
+533 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 553
+554 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 559
+560 385 return [population[j] for j in self._weighted(len(population), w, c, k)]
 file random.impl.cpp ../../stdlib/random.py
-81 594 def _start(self, x: int | None) -> None:
-84 597 def seed(self, a: int | None = None) -> None:
-88 598 _seed(_entropy() if a is None else a)
-89 599 self.gauss_next = None
-93 601 def _next(self) -> u32:
-95 602 return u32(_word())
-99 604 def random(self) -> float:
-101 605 return random()
-109 99 def __init__(self, x: int | None = None) -> None:
-113 100 self._state: list[u32] = []
-114 101 self._index = 625
-115 102 self.gauss_next: Any = None  # (a float or None; an Any, which vars() reads)
-116 103 self._start(x)
-120 105 def _start(self, x: int | None) -> None:
-124 106 self.seed(x)
-129 108 def seed(self, a: int | None = None) -> None:
-133 110 n = _entropy() if a is None else abs(a)
-134 111 key: list[u32] = []
-135 112 while True:
-136 113 key.append(u32(n))
-137 114 n >>= 32
-138 115 if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
-139 116 break
-142 117 self._init_by_array(key)
-143 118 self.gauss_next = None
-147 120 def _init_by_array(self, key: list[u32]) -> None:
-151 121 mt = [u32(19650218)]
-154 122 for i in range(1, 624):
-156 123 prev = mt[i - 1]
-157 124 mt.append((prev ^ (prev >> 30)) * 1812433253 + i)
-163 125 i = 1
-164 126 j = 0
-176 127 for k in range(max(624, len(key))):
-186 128 prev = mt[i - 1]
-188 129 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-197 130 i += 1
-198 131 j += 1
-199 132 if i >= 624:
-200 133 mt[0] = mt[623]
-201 134 i = 1
-203 135 if j >= len(key):
-204 136 j = 0
-209 128 prev = mt[i - 1]
-211 129 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-220 130 i += 1
-221 131 j += 1
-222 132 if i >= 624:
-223 133 mt[0] = mt[623]
-224 134 i = 1
-226 135 if j >= len(key):
-227 136 j = 0
-231 137 for k in range(623):
-232 138 prev = mt[i - 1]
-234 139 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
-243 140 i += 1
-244 141 if i >= 624:
-245 142 mt[0] = mt[623]
-246 143 i = 1
-249 144 mt[0] = u32(0x80000000)
-250 145 self._state = mt
-251 146 self._index = 624
-255 148 def _next(self) -> u32:
-259 149 mt = self._state
-260 150 i = self._index  # (read once: another thread may draw from the same generator)
-262 151 if i >= 624:
-263 152 for k in range(624):
-265 153 y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
-274 154 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
-283 155 i = 0
-286 156 y = mt[i]
-289 157 self._index = i + 1
-290 158 y ^= y >> 11
-291 159 y ^= (y << 7) & u32(0x9D2C5680)
-294 160 y ^= (y << 15) & u32(0xEFC60000)
-297 161 y ^= y >> 18
-298 162 return y
-303 164 def random(self) -> float:
-308 166 a = float(self._next() >> 5)
-313 167 b = float(self._next() >> 6)
-317 168 return (a * 67108864.0 + b) * _RECIP_BPF
-322 170 def getrandbits(self, k: int) -> int:
-326 173 if k > _INT_BITS and _FIXED:
-328 174 raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
-332 175 if k < 0:
-334 176 raise ValueError("Cannot convert negative int")
-336 177 if k == 0:
-337 178 return 0
-339 179 if k <= 32:
-341 180 return int(self._next() >> (32 - k))
-345 181 result = 0
-346 182 shift = 0
-347 183 while k > 0:
-348 184 r = self._next()
-349 185 if k < 32:
-350 186 r >>= 32 - k
-352 187 result |= int(r) << shift
-355 188 shift += 32
-356 189 k -= 32
-358 190 return result
-363 192 def randbytes(self, n: int) -> bytes:
-369 194 if n < 0:
-371 195 raise ValueError("negative argument not allowed")
-374 196 if _FIXED:
-376 197 return self._bytes_of_words(n)
-379 198 value = self.getrandbits(n * 8)
-380 199 out: list[int] = []
-384 200 for i in range(n):
-396 201 out.append(value & 255)
-397 202 value >>= 8
-401 201 out.append(value & 255)
-402 202 value >>= 8
-406 203 return bytes(out)
-412 205 def _bytes_of_words(self, n: int) -> bytes:
-416 207 out: list[int] = []
-419 208 while n > 0:
-420 209 r = self._next()
-421 210 if n < 4:
-422 211 r >>= 32 - 8 * n
-427 212 for i in range(min(n, 4)):
-439 213 out.append(int(r & 255))
-442 214 r >>= 8
-446 213 out.append(int(r & 255))
-449 214 r >>= 8
-452 215 n -= 4
-456 216 return bytes(out)
-463 218 def _step_below(self, start: int, last: u64, step: u64) -> int:
-467 221 k = 0
-468 222 n = last + 1
-471 223 if n == 0:
-472 224 k = 65
-474 225 while n != 0:
-475 226 n >>= 1
-476 227 k += 1
-478 228 while True:
-479 229 r = u64(0)
-480 230 fits = True
-489 231 for i in range(0, k, 32):
-502 232 w = u64(self._next())
-504 233 if k - i < 32:
-505 234 w >>= 32 - (k - i)
-508 235 if i < 64:
-509 236 r |= w << i
-511 237 elif w != 0:
-512 238 fits = False
-518 232 w = u64(self._next())
-520 233 if k - i < 32:
-521 234 w >>= 32 - (k - i)
-523 235 if i < 64:
-524 236 r |= w << i
-525 237 elif w != 0:
-526 238 fits = False
-530 239 if fits and r <= last:
-531 240 return int(i64(u64(start) + r * step))
-543 242 def _randbelow(self, n: int) -> int:
-547 244 k = n.bit_length()
-548 245 r = self.getrandbits(k)  # 0 <= r < 2**k
-549 246 while r >= n:
-550 247 r = self.getrandbits(k)
-552 248 return r
-557 252 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
-563 254 if stop is None:
-564 255 if step != 1:
-566 256 raise TypeError("Missing a non-None stop argument")
-569 257 if start > 0:
-571 258 return self._randbelow(start)
-575 259 raise ValueError("empty range for randrange()")
-577 260 width = stop - start
-578 261 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
-581 263 if step > 0 and stop > start:
-584 264 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
-598 265 if step < 0 and stop < start:
-601 266 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
-617 267 if step == 1:
-618 268 if width > 0:
-620 269 return start + self._randbelow(width)
-624 270 raise ValueError(f"empty range in randrange({start}, {stop})")
-630 271 if step > 0:
-631 272 n = (width + step - 1) // step
-632 273 elif step < 0:
-633 274 n = (width + step + 1) // step
-636 276 raise ValueError("zero step for randrange()")
-638 277 if n <= 0:
-640 278 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
-647 279 return start + step * self._randbelow(n)
-653 281 def randint(self, a: int, b: int) -> int:
-657 283 if b < a:
-659 284 raise ValueError(f"empty range in randint({a}, {b})")
-663 285 n = b - a + 1
-664 286 if n <= 0:  # (past an int of a fixed size)
-666 287 return self._step_below(a, u64(b) - u64(a), u64(1))
-675 288 return a + self._randbelow(n)
-680 292 def _index_below(self, n: int) -> int:
-684 293 if not n:
-686 294 raise IndexError("Cannot choose from an empty sequence")
-690 295 return self._randbelow(n)
-695 297 def _sample_indices(self, n: int, k: int) -> list[int]:
-704 298 if not 0 <= k <= n:
-706 299 raise ValueError("Sample larger than population or is negative")
-709 300 result: list[int] = []
-710 301 setsize = 21  # size of a small set minus size of an empty list
-711 302 if k > 5:
-713 303 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
-724 304 if n <= setsize:
-726 305 pool = list(range(n))
-752 306 for i in range(k):
-764 307 j = self._randbelow(n - i)
-767 308 result.append(pool[j])
-770 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-774 307 j = self._randbelow(n - i)
-776 308 result.append(pool[j])
-779 309 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-783 311 selected: set[int] = set()
-790 312 for i in range(k):
-802 313 j = self._randbelow(n)
-803 314 while j in selected:
-804 315 j = self._randbelow(n)
-806 316 selected.add(j)
-807 317 result.append(j)
-811 313 j = self._randbelow(n)
-812 314 while j in selected:
-813 315 j = self._randbelow(n)
-815 316 selected.add(j)
-816 317 result.append(j)
-820 318 return result
-825 320 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
-836 322 if cum_weights is None:
-837 323 if weights is None:
-839 324 fn = float(n)
-842 325 return [_math.floor(self.random() * fn) for i in range(k)]
-876 326 cum: list[float] = []
-877 327 total = 0.0
-878 328 for w in weights:
-881 329 total += w
-882 330 cum.append(total)
-885 331 elif weights is not None:
-887 332 raise TypeError("Cannot specify both weights and cumulative weights")
-890 334 cum = cum_weights
-893 335 if len(cum) != n:
-895 336 raise ValueError("The number of weights does not match the population")
-899 337 total = cum[-1] + 0.0
-902 338 if total <= 0.0:
-904 339 raise ValueError("Total of weights must be greater than zero")
-907 340 if not _math.isfinite(total):
-909 341 raise ValueError("Total of weights must be finite")
-912 342 hi = n - 1
-913 343 out: list[int] = []
-925 344 for i in range(k):
-938 345 x = self.random() * total
-940 346 lo = 0
-941 347 top = hi
-942 348 while lo < top:
-943 349 mid = (lo + top) // 2
-944 350 if x < cum[mid]:
-945 351 top = mid
-947 353 lo = mid + 1
-950 354 out.append(lo)
-955 345 x = self.random() * total
-957 346 lo = 0
-958 347 top = hi
-959 348 while lo < top:
-960 349 mid = (lo + top) // 2
-961 350 if x < cum[mid]:
-962 351 top = mid
-964 353 lo = mid + 1
-967 354 out.append(lo)
-970 355 return out
-974 357 def choice[T](self, seq: list[T]) -> T:
-987 361 def shuffle[T](self, x: list[T]) -> None:
-995 368 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-1012 373 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-1048 382 def uniform(self, a: float, b: float) -> float:
-1053 384 return a + (b - a) * self.random()
-1060 386 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
-1064 388 u = self.random()
-1066 389 if mode is None:
-1067 390 c = 0.5
-1068 391 elif high == low:
-1069 392 return low
-1072 394 c = (mode - low) / (high - low)
-1076 395 if u > c:
-1077 396 u = 1.0 - u
-1078 397 c = 1.0 - c
-1080 398 low, high = high, low
-1085 399 return low + (high - low) * _math.sqrt(u * c)
-1091 401 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1096 403 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
-1102 404 while True:
-1103 405 u1 = self.random()
-1105 406 u2 = 1.0 - self.random()
-1108 407 z = magic * (u1 - 0.5) / u2
-1111 408 zz = z * z / 4.0
-1114 409 if zz <= -_math.log(u2):
-1117 410 break
-1120 411 return mu + z * sigma
-1125 413 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1129 415 held = self.gauss_next
-1130 416 self.gauss_next = None
-1131 417 if held is not None:
-1133 418 return mu + narrow(float, held) * sigma
-1137 419 x2pi = self.random() * (2.0 * _math.pi)
-1140 420 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-1146 421 self.gauss_next = _math.sin(x2pi) * g2rad
-1149 422 return mu + _math.cos(x2pi) * g2rad * sigma
-1155 424 def lognormvariate(self, mu: float, sigma: float) -> float:
-1160 426 return _math.exp(self.normalvariate(mu, sigma))
-1167 428 def expovariate(self, lambd: float = 1.0) -> float:
-1172 430 return -_math.log(1.0 - self.random()) / lambd
-1183 432 def vonmisesvariate(self, mu: float, kappa: float) -> float:
-1187 434 twopi = 2.0 * _math.pi
-1188 435 if kappa <= 1e-6:
-1190 436 return twopi * self.random()
-1194 437 s = 0.5 / kappa
-1198 438 r = s + _math.sqrt(1.0 + s * s)
-1201 439 while True:
-1202 440 u1 = self.random()
-1203 441 z = _math.cos(_math.pi * u1)
-1205 442 d = z / (r + z)
-1208 443 u2 = self.random()
-1211 444 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
-1217 445 break
-1221 446 q = 1.0 / r
-1225 447 f = (q + z) / (1.0 + q * z)
-1228 448 u3 = self.random()
-1230 449 if u3 > 0.5:
-1232 450 theta = (mu + _math.acos(f)) % twopi
-1238 452 theta = (mu - _math.acos(f)) % twopi
-1243 453 return theta
-1248 455 def gammavariate(self, alpha: float, beta: float) -> float:
-1252 457 if alpha <= 0.0 or beta <= 0.0:
-1254 458 raise ValueError("gammavariate: alpha and beta must be > 0.0")
-1259 459 if alpha > 1.0:
-1260 460 ainv = _math.sqrt(2.0 * alpha - 1.0)
-1262 461 bbb = alpha - _math.log(4.0)
-1265 462 ccc = alpha + ainv
-1266 463 while True:
-1267 464 u1 = self.random()
-1268 465 if not 1e-7 < u1 < 0.9999999:
-1269 466 continue
-1272 467 u2 = 1.0 - self.random()
-1275 468 v = _math.log(u1 / (1.0 - u1)) / ainv
-1285 469 x = alpha * _math.exp(v)
-1287 470 z = u1 * u1 * u2
-1288 471 r = bbb + ccc * v - x
-1291 472 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
-1303 473 return x * beta
-1306 474 elif alpha == 1.0:
-1308 475 return -_math.log(1.0 - self.random()) * beta
-1314 477 while True:
-1315 478 u = self.random()
-1316 479 b = (_math.e + alpha) / _math.e
-1317 480 p = b * u
-1318 481 if p <= 1.0:
-1320 482 x = p ** (1.0 / alpha)
-1327 484 x = -_math.log((b - p) / alpha)
-1335 485 u1 = self.random()
-1336 486 if p > 1.0:
-1339 487 if u1 <= x ** (alpha - 1.0):
-1342 488 break
-1347 489 elif u1 <= _math.exp(-x):
-1349 490 break
-1353 491 return x * beta
-1360 493 def betavariate(self, alpha: float, beta: float) -> float:
-1364 495 y = self.gammavariate(alpha, 1.0)
-1365 496 if y:
-1367 497 return y / (y + self.gammavariate(beta, 1.0))
-1372 498 return 0.0
-1377 500 def paretovariate(self, alpha: float) -> float:
-1382 502 u = 1.0 - self.random()
-1385 503 return float(u ** (-1.0 / alpha))
-1394 505 def weibullvariate(self, alpha: float, beta: float) -> float:
-1399 507 u = 1.0 - self.random()
-1402 508 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
-1416 512 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
-1421 519 if n < 0:
-1423 520 raise ValueError("n must be non-negative")
-1425 521 if p <= 0.0 or p >= 1.0:
-1426 522 if p == 0.0:
-1427 523 return 0
-1429 524 if p == 1.0:
-1430 525 return n
-1433 526 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
-1437 529 if n == 1:
-1439 530 return 1 if self.random() < p else 0
-1443 533 if p > 0.5:
-1445 534 return n - self.binomialvariate(n, 1.0 - p)
-1467 536 if n * p < 10.0:
-1470 538 x = 0
-1471 539 y = 0
-1472 540 c = _math.log2(1.0 - p)
-1474 541 if not c:
-1475 542 return x
-1477 543 while True:
-1478 544 u = self.random()
-1479 545 if u == 0.0:
-1480 546 continue  # Reject case where random() returned 0.0
-1483 547 y += _math.floor(_math.log2(u) / c) + 1
-1490 548 if y > n:
-1491 549 return x
-1493 550 x += 1
-1497 553 setup_complete = False
-1499 554 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
-1502 555 b = 1.15 + 2.53 * spq
-1503 556 a = -0.0873 + 0.0248 * b + 0.01 * p
-1505 557 c = n * p + 0.5
-1509 558 vr = 0.92 - 4.2 / b
-1512 559 alpha = 0.0
-1513 560 lpq = 0.0
-1514 561 m = 0
-1515 562 h = 0.0
-1517 564 while True:
-1519 565 u = self.random()
-1520 566 u -= 0.5
-1521 567 us = 0.5 - _math.fabs(u)
-1523 568 k = _math.floor((2.0 * a / us + b) * u + c)
-1528 569 if k < 0 or k > n:
-1529 570 continue
-1531 571 v = self.random()
-1533 575 if us >= 0.07 and v <= vr:
-1534 576 return k
-1537 578 if not setup_complete:
-1539 579 alpha = (2.83 + 5.1 / b) * spq
-1543 580 lpq = _math.log(p / (1.0 - p))
-1549 581 m = _math.floor((n + 1) * p)  # Mode of the distribution
-1554 582 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
-1561 583 setup_complete = True  # Only needs to be done once
-1565 586 v *= alpha / (a / (us * us) + b)
-1573 587 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
-1585 588 return k
-1597 77 def _seed(n: int, /) -> None: ...
-1608 81 def random() -> float:
-1618 87 def _word() -> int: ...
-1625 91 def _entropy() -> int:
-1635 57 import math as _math
-1640 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1644 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1648 607 _inst: _Shared = _Shared()
-1655 57 import math as _math
+81 611 def _start(self, x: int | None) -> None:
+84 614 def seed(self, a: int | None = None) -> None:
+88 615 _seed(_entropy() if a is None else a)
+89 616 self.gauss_next = None
+93 618 def _next(self) -> u32:
+95 619 return u32(_word())
+99 621 def random(self) -> float:
+101 622 return random()
+109 106 def __init__(self, x: int | None = None) -> None:
+113 107 self._state: list[u32] = []
+114 108 self._index = 625
+115 109 self.gauss_next: Any = None  # (a float or None; an Any, which vars() reads)
+116 110 self._start(x)
+120 112 def _start(self, x: int | None) -> None:
+124 113 self.seed(x)
+129 115 def seed(self, a: int | None = None) -> None:
+133 117 n = _entropy() if a is None else abs(a)
+134 118 key: list[u32] = []
+135 119 while True:
+136 120 key.append(u32(n))
+137 121 n >>= 32
+138 122 if n == 0 or n == -1:  # (-1: of the most negative int of a fixed size, whose abs() it is)
+139 123 break
+142 124 self._init_by_array(key)
+143 125 self.gauss_next = None
+147 127 def _init_by_array(self, key: list[u32]) -> None:
+151 128 mt = [u32(19650218)]
+154 129 for i in range(1, 624):
+156 130 prev = mt[i - 1]
+157 131 mt.append((prev ^ (prev >> 30)) * 1812433253 + i)
+163 132 i = 1
+164 133 j = 0
+176 134 for k in range(max(624, len(key))):
+186 135 prev = mt[i - 1]
+188 136 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+197 137 i += 1
+198 138 j += 1
+199 139 if i >= 624:
+200 140 mt[0] = mt[623]
+201 141 i = 1
+203 142 if j >= len(key):
+204 143 j = 0
+209 135 prev = mt[i - 1]
+211 136 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+220 137 i += 1
+221 138 j += 1
+222 139 if i >= 624:
+223 140 mt[0] = mt[623]
+224 141 i = 1
+226 142 if j >= len(key):
+227 143 j = 0
+231 144 for k in range(623):
+232 145 prev = mt[i - 1]
+234 146 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
+243 147 i += 1
+244 148 if i >= 624:
+245 149 mt[0] = mt[623]
+246 150 i = 1
+249 151 mt[0] = u32(0x80000000)
+250 152 self._state = mt
+251 153 self._index = 624
+255 155 def _next(self) -> u32:
+259 156 mt = self._state
+260 157 i = self._index  # (read once: another thread may draw from the same generator)
+262 158 if i >= 624:
+263 159 for k in range(624):
+265 160 y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
+274 161 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
+283 162 i = 0
+286 163 y = mt[i]
+289 164 self._index = i + 1
+290 165 y ^= y >> 11
+291 166 y ^= (y << 7) & u32(0x9D2C5680)
+294 167 y ^= (y << 15) & u32(0xEFC60000)
+297 168 y ^= y >> 18
+298 169 return y
+303 171 def random(self) -> float:
+308 173 a = float(self._next() >> 5)
+313 174 b = float(self._next() >> 6)
+317 175 return (a * 67108864.0 + b) * _RECIP_BPF
+322 177 def getrandbits(self, k: int) -> int:
+326 180 if k > _INT_BITS and _FIXED:
+328 181 raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
+332 182 if k < 0:
+334 183 raise ValueError("Cannot convert negative int")
+336 184 if k == 0:
+337 185 return 0
+339 186 if k <= 32:
+341 187 return int(self._next() >> (32 - k))
+345 188 result = 0
+346 189 shift = 0
+347 190 while k > 0:
+348 191 r = self._next()
+349 192 if k < 32:
+350 193 r >>= 32 - k
+352 194 result |= int(r) << shift
+355 195 shift += 32
+356 196 k -= 32
+358 197 return result
+363 199 def randbytes(self, n: int) -> bytes:
+369 201 if n < 0:
+371 202 raise ValueError("negative argument not allowed")
+374 203 if _FIXED:
+376 204 return self._bytes_of_words(n)
+379 205 value = self.getrandbits(n * 8)
+380 206 out: list[int] = []
+384 207 for i in range(n):
+396 208 out.append(value & 255)
+397 209 value >>= 8
+401 208 out.append(value & 255)
+402 209 value >>= 8
+406 210 return bytes(out)
+412 212 def _bytes_of_words(self, n: int) -> bytes:
+416 214 out: list[int] = []
+419 215 while n > 0:
+420 216 r = self._next()
+421 217 if n < 4:
+422 218 r >>= 32 - 8 * n
+427 219 for i in range(min(n, 4)):
+439 220 out.append(int(r & 255))
+442 221 r >>= 8
+446 220 out.append(int(r & 255))
+449 221 r >>= 8
+452 222 n -= 4
+456 223 return bytes(out)
+463 225 def _step_below(self, start: int, last: u64, step: u64) -> int:
+467 228 k = 0
+468 229 n = last + 1
+471 230 if n == 0:
+472 231 k = 65
+474 232 while n != 0:
+475 233 n >>= 1
+476 234 k += 1
+478 235 while True:
+479 236 r = u64(0)
+480 237 fits = True
+489 238 for i in range(0, k, 32):
+502 239 w = u64(self._next())
+504 240 if k - i < 32:
+505 241 w >>= 32 - (k - i)
+508 242 if i < 64:
+509 243 r |= w << i
+511 244 elif w != 0:
+512 245 fits = False
+518 239 w = u64(self._next())
+520 240 if k - i < 32:
+521 241 w >>= 32 - (k - i)
+523 242 if i < 64:
+524 243 r |= w << i
+525 244 elif w != 0:
+526 245 fits = False
+530 246 if fits and r <= last:
+531 247 return int(i64(u64(start) + r * step))
+543 249 def _randbelow(self, n: int) -> int:
+547 251 k = n.bit_length()
+548 252 r = self.getrandbits(k)  # 0 <= r < 2**k
+549 253 while r >= n:
+550 254 r = self.getrandbits(k)
+552 255 return r
+557 259 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
+563 261 if stop is None:
+564 262 if step != 1:
+566 263 raise TypeError("Missing a non-None stop argument")
+569 264 if start > 0:
+571 265 return self._randbelow(start)
+575 266 raise ValueError("empty range for randrange()")
+577 267 width = stop - start
+578 268 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
+581 270 if step > 0 and stop > start:
+584 271 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
+598 272 if step < 0 and stop < start:
+601 273 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
+617 274 if step == 1:
+618 275 if width > 0:
+620 276 return start + self._randbelow(width)
+624 277 raise ValueError(f"empty range in randrange({start}, {stop})")
+630 278 if step > 0:
+631 279 n = (width + step - 1) // step
+632 280 elif step < 0:
+633 281 n = (width + step + 1) // step
+636 283 raise ValueError("zero step for randrange()")
+638 284 if n <= 0:
+640 285 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
+647 286 return start + step * self._randbelow(n)
+653 288 def randint(self, a: int, b: int) -> int:
+657 290 if b < a:
+659 291 raise ValueError(f"empty range in randint({a}, {b})")
+663 292 n = b - a + 1
+664 293 if n <= 0:  # (past an int of a fixed size)
+666 294 return self._step_below(a, u64(b) - u64(a), u64(1))
+675 295 return a + self._randbelow(n)
+680 299 def _index_below(self, n: int) -> int:
+684 300 if not n:
+686 301 raise IndexError("Cannot choose from an empty sequence")
+690 302 return self._randbelow(n)
+695 304 def _sample_indices(self, n: int, k: int) -> list[int]:
+704 305 if not 0 <= k <= n:
+706 306 raise ValueError("Sample larger than population or is negative")
+709 307 result: list[int] = []
+710 308 setsize = 21  # size of a small set minus size of an empty list
+711 309 if k > 5:
+713 310 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
+724 311 if n <= setsize:
+726 312 pool = list(range(n))
+752 313 for i in range(k):
+764 314 j = self._randbelow(n - i)
+767 315 result.append(pool[j])
+770 316 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+774 314 j = self._randbelow(n - i)
+776 315 result.append(pool[j])
+779 316 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+783 318 selected: set[int] = set()
+790 319 for i in range(k):
+802 320 j = self._randbelow(n)
+803 321 while j in selected:
+804 322 j = self._randbelow(n)
+806 323 selected.add(j)
+807 324 result.append(j)
+811 320 j = self._randbelow(n)
+812 321 while j in selected:
+813 322 j = self._randbelow(n)
+815 323 selected.add(j)
+816 324 result.append(j)
+820 325 return result
+825 327 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
+836 329 if cum_weights is None:
+837 330 if weights is None:
+839 331 fn = float(n)
+842 332 return [_math.floor(self.random() * fn) for i in range(k)]
+876 333 cum: list[float] = []
+877 334 total = 0.0
+878 335 for w in weights:
+881 336 total += w
+882 337 cum.append(total)
+885 338 elif weights is not None:
+887 339 raise TypeError("Cannot specify both weights and cumulative weights")
+890 341 cum = cum_weights
+893 342 if len(cum) != n:
+895 343 raise ValueError("The number of weights does not match the population")
+899 344 total = cum[-1] + 0.0
+902 345 if total <= 0.0:
+904 346 raise ValueError("Total of weights must be greater than zero")
+907 347 if not _math.isfinite(total):
+909 348 raise ValueError("Total of weights must be finite")
+912 349 hi = n - 1
+913 350 out: list[int] = []
+925 351 for i in range(k):
+938 352 x = self.random() * total
+940 353 lo = 0
+941 354 top = hi
+942 355 while lo < top:
+943 356 mid = (lo + top) // 2
+944 357 if x < cum[mid]:
+945 358 top = mid
+947 360 lo = mid + 1
+950 361 out.append(lo)
+955 352 x = self.random() * total
+957 353 lo = 0
+958 354 top = hi
+959 355 while lo < top:
+960 356 mid = (lo + top) // 2
+961 357 if x < cum[mid]:
+962 358 top = mid
+964 360 lo = mid + 1
+967 361 out.append(lo)
+970 362 return out
+974 364 def choice[T](self, seq: list[T]) -> T:
+989 368 def shuffle[T](self, x: list[T]) -> None:
+997 375 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+1027 380 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+1078 388 def _choice_of_range(self, start: int, stop: int, step: int) -> int:
+1083 389 return start + step * self._index_below(_range_length(start, stop, step))
+1091 391 def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
+1097 393 w = None if weights is None else list(weights)
+1116 394 c = None if cum_weights is None else list(cum_weights)
+1130 395 return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
+1142 399 def uniform(self, a: float, b: float) -> float:
+1147 401 return a + (b - a) * self.random()
+1154 403 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
+1158 405 u = self.random()
+1160 406 if mode is None:
+1161 407 c = 0.5
+1162 408 elif high == low:
+1163 409 return low
+1166 411 c = (mode - low) / (high - low)
+1170 412 if u > c:
+1171 413 u = 1.0 - u
+1172 414 c = 1.0 - c
+1174 415 low, high = high, low
+1179 416 return low + (high - low) * _math.sqrt(u * c)
+1185 418 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1190 420 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
+1196 421 while True:
+1197 422 u1 = self.random()
+1199 423 u2 = 1.0 - self.random()
+1202 424 z = magic * (u1 - 0.5) / u2
+1205 425 zz = z * z / 4.0
+1208 426 if zz <= -_math.log(u2):
+1211 427 break
+1214 428 return mu + z * sigma
+1219 430 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1223 432 held = self.gauss_next
+1224 433 self.gauss_next = None
+1225 434 if held is not None:
+1227 435 return mu + narrow(float, held) * sigma
+1231 436 x2pi = self.random() * (2.0 * _math.pi)
+1234 437 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+1240 438 self.gauss_next = _math.sin(x2pi) * g2rad
+1243 439 return mu + _math.cos(x2pi) * g2rad * sigma
+1249 441 def lognormvariate(self, mu: float, sigma: float) -> float:
+1254 443 return _math.exp(self.normalvariate(mu, sigma))
+1261 445 def expovariate(self, lambd: float = 1.0) -> float:
+1266 447 return -_math.log(1.0 - self.random()) / lambd
+1277 449 def vonmisesvariate(self, mu: float, kappa: float) -> float:
+1281 451 twopi = 2.0 * _math.pi
+1282 452 if kappa <= 1e-6:
+1284 453 return twopi * self.random()
+1288 454 s = 0.5 / kappa
+1292 455 r = s + _math.sqrt(1.0 + s * s)
+1295 456 while True:
+1296 457 u1 = self.random()
+1297 458 z = _math.cos(_math.pi * u1)
+1299 459 d = z / (r + z)
+1302 460 u2 = self.random()
+1305 461 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
+1311 462 break
+1315 463 q = 1.0 / r
+1319 464 f = (q + z) / (1.0 + q * z)
+1322 465 u3 = self.random()
+1324 466 if u3 > 0.5:
+1326 467 theta = (mu + _math.acos(f)) % twopi
+1332 469 theta = (mu - _math.acos(f)) % twopi
+1337 470 return theta
+1342 472 def gammavariate(self, alpha: float, beta: float) -> float:
+1346 474 if alpha <= 0.0 or beta <= 0.0:
+1348 475 raise ValueError("gammavariate: alpha and beta must be > 0.0")
+1353 476 if alpha > 1.0:
+1354 477 ainv = _math.sqrt(2.0 * alpha - 1.0)
+1356 478 bbb = alpha - _math.log(4.0)
+1359 479 ccc = alpha + ainv
+1360 480 while True:
+1361 481 u1 = self.random()
+1362 482 if not 1e-7 < u1 < 0.9999999:
+1363 483 continue
+1366 484 u2 = 1.0 - self.random()
+1369 485 v = _math.log(u1 / (1.0 - u1)) / ainv
+1379 486 x = alpha * _math.exp(v)
+1381 487 z = u1 * u1 * u2
+1382 488 r = bbb + ccc * v - x
+1385 489 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
+1397 490 return x * beta
+1400 491 elif alpha == 1.0:
+1402 492 return -_math.log(1.0 - self.random()) * beta
+1408 494 while True:
+1409 495 u = self.random()
+1410 496 b = (_math.e + alpha) / _math.e
+1411 497 p = b * u
+1412 498 if p <= 1.0:
+1414 499 x = p ** (1.0 / alpha)
+1421 501 x = -_math.log((b - p) / alpha)
+1429 502 u1 = self.random()
+1430 503 if p > 1.0:
+1433 504 if u1 <= x ** (alpha - 1.0):
+1436 505 break
+1441 506 elif u1 <= _math.exp(-x):
+1443 507 break
+1447 508 return x * beta
+1454 510 def betavariate(self, alpha: float, beta: float) -> float:
+1458 512 y = self.gammavariate(alpha, 1.0)
+1459 513 if y:
+1461 514 return y / (y + self.gammavariate(beta, 1.0))
+1466 515 return 0.0
+1471 517 def paretovariate(self, alpha: float) -> float:
+1476 519 u = 1.0 - self.random()
+1479 520 return float(u ** (-1.0 / alpha))
+1488 522 def weibullvariate(self, alpha: float, beta: float) -> float:
+1493 524 u = 1.0 - self.random()
+1496 525 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
+1510 529 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+1515 536 if n < 0:
+1517 537 raise ValueError("n must be non-negative")
+1519 538 if p <= 0.0 or p >= 1.0:
+1520 539 if p == 0.0:
+1521 540 return 0
+1523 541 if p == 1.0:
+1524 542 return n
+1527 543 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+1531 546 if n == 1:
+1533 547 return 1 if self.random() < p else 0
+1537 550 if p > 0.5:
+1539 551 return n - self.binomialvariate(n, 1.0 - p)
+1561 553 if n * p < 10.0:
+1564 555 x = 0
+1565 556 y = 0
+1566 557 c = _math.log2(1.0 - p)
+1568 558 if not c:
+1569 559 return x
+1571 560 while True:
+1572 561 u = self.random()
+1573 562 if u == 0.0:
+1574 563 continue  # Reject case where random() returned 0.0
+1577 564 y += _math.floor(_math.log2(u) / c) + 1
+1584 565 if y > n:
+1585 566 return x
+1587 567 x += 1
+1591 570 setup_complete = False
+1593 571 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+1596 572 b = 1.15 + 2.53 * spq
+1597 573 a = -0.0873 + 0.0248 * b + 0.01 * p
+1599 574 c = n * p + 0.5
+1603 575 vr = 0.92 - 4.2 / b
+1606 576 alpha = 0.0
+1607 577 lpq = 0.0
+1608 578 m = 0
+1609 579 h = 0.0
+1611 581 while True:
+1613 582 u = self.random()
+1614 583 u -= 0.5
+1615 584 us = 0.5 - _math.fabs(u)
+1617 585 k = _math.floor((2.0 * a / us + b) * u + c)
+1622 586 if k < 0 or k > n:
+1623 587 continue
+1625 588 v = self.random()
+1627 592 if us >= 0.07 and v <= vr:
+1628 593 return k
+1631 595 if not setup_complete:
+1633 596 alpha = (2.83 + 5.1 / b) * spq
+1637 597 lpq = _math.log(p / (1.0 - p))
+1643 598 m = _math.floor((n + 1) * p)  # Mode of the distribution
+1648 599 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
+1655 600 setup_complete = True  # Only needs to be done once
+1659 603 v *= alpha / (a / (us * us) + b)
+1667 604 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
+1679 605 return k
+1691 77 def _seed(n: int, /) -> None: ...
+1702 81 def random() -> float:
+1712 87 def _word() -> int: ...
+1719 91 def _entropy() -> int:
+1725 96 def _range_length(start: int, stop: int, step: int) -> int:
+1729 97 if step == 0:
+1731 98 raise ValueError("range() arg 3 must not be zero")
+1736 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+1748 100 return n if n > 0 else 0
+1756 57 import math as _math
+1761 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1765 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1769 624 _inst: _Shared = _Shared()
+1776 57 import math as _math
 file compression.cppm ../../stdlib/compression/__init__.py
 file compression.impl.cpp ../../stdlib/compression/__init__.py
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
@@ -668,180 +679,182 @@ g 1849
 1850 2164 def __next__(self) -> str:
 g 1853
 1854 2164 def __next__(self) -> str:
-g 1882
-1883 2164 def __next__(self) -> str:
-g 1885
-1886 2164 def __next__(self) -> str:
-g 1888
-1889 2164 def __next__(self) -> str:
-g 1891
-1892 2164 def __next__(self) -> str:
-g 1894
-1895 2164 def __next__(self) -> str:
-g 1897
-1898 2164 def __next__(self) -> str:
-g 1900
-1901 2164 def __next__(self) -> str:
-g 1903
-1904 2164 def __next__(self) -> str:
-g 1906
-1907 2164 def __next__(self) -> str:
-g 1909
-1910 2164 def __next__(self) -> str:
+g 1881
+1882 2164 def __next__(self) -> str:
+g 1890
+1891 2164 def __next__(self) -> str:
+g 1893
+1894 2164 def __next__(self) -> str:
+g 1896
+1897 2164 def __next__(self) -> str:
+g 1899
+1900 2164 def __next__(self) -> str:
+g 1902
+1903 2164 def __next__(self) -> str:
+g 1905
+1906 2164 def __next__(self) -> str:
+g 1908
+1909 2164 def __next__(self) -> str:
+g 1911
+1912 2164 def __next__(self) -> str:
 g 1914
 1915 2164 def __next__(self) -> str:
 g 1917
 1918 2164 def __next__(self) -> str:
-g 1923
-1924 2164 def __next__(self) -> str:
-g 1929
-1930 2164 def __next__(self) -> str:
-g 1932
-1933 2164 def __next__(self) -> str:
-g 1936
-1937 2164 def __next__(self) -> str:
+g 1922
+1923 2164 def __next__(self) -> str:
+g 1925
+1926 2164 def __next__(self) -> str:
+g 1931
+1932 2164 def __next__(self) -> str:
+g 1937
+1938 2164 def __next__(self) -> str:
 g 1940
 1941 2164 def __next__(self) -> str:
-g 1969
-1970 2164 def __next__(self) -> str:
-g 1974
-1975 2164 def __next__(self) -> str:
-g 1977
-1978 2164 def __next__(self) -> str:
-g 1980
-1981 2164 def __next__(self) -> str:
-g 1983
-1984 2164 def __next__(self) -> str:
-g 1986
-1987 2164 def __next__(self) -> str:
-g 1989
-1990 2164 def __next__(self) -> str:
-g 1992
-1993 2164 def __next__(self) -> str:
-g 1995
-1996 2164 def __next__(self) -> str:
-g 2033
-2034 2164 def __next__(self) -> str:
-g 2039
-2040 2164 def __next__(self) -> str:
-g 2042
-2043 2164 def __next__(self) -> str:
-g 2045
-2046 2164 def __next__(self) -> str:
-g 2048
-2049 2164 def __next__(self) -> str:
-g 2051
-2052 2164 def __next__(self) -> str:
-g 2057
-2058 2164 def __next__(self) -> str:
+g 1944
+1945 2164 def __next__(self) -> str:
+g 1948
+1949 2164 def __next__(self) -> str:
+g 1985
+1986 2164 def __next__(self) -> str:
+g 1990
+1991 2164 def __next__(self) -> str:
+g 1993
+1994 2164 def __next__(self) -> str:
+g 1996
+1997 2164 def __next__(self) -> str:
+g 1999
+2000 2164 def __next__(self) -> str:
+g 2002
+2003 2164 def __next__(self) -> str:
+g 2005
+2006 2164 def __next__(self) -> str:
+g 2008
+2009 2164 def __next__(self) -> str:
+g 2011
+2012 2164 def __next__(self) -> str:
+g 2049
+2050 2164 def __next__(self) -> str:
+g 2055
+2056 2164 def __next__(self) -> str:
+g 2058
+2059 2164 def __next__(self) -> str:
 g 2061
 2062 2164 def __next__(self) -> str:
+g 2064
+2065 2164 def __next__(self) -> str:
 g 2067
 2068 2164 def __next__(self) -> str:
-g 2072
-2073 2164 def __next__(self) -> str:
-g 2078
-2079 2164 def __next__(self) -> str:
-g 2084
-2085 2164 def __next__(self) -> str:
-g 2087
-2088 2164 def __next__(self) -> str:
-g 2115
-2116 2164 def __next__(self) -> str:
-g 2121
-2122 2164 def __next__(self) -> str:
-g 2124
-2125 2164 def __next__(self) -> str:
-g 2127
-2128 2164 def __next__(self) -> str:
-g 2130
-2131 2164 def __next__(self) -> str:
-g 2134
-2135 2164 def __next__(self) -> str:
+g 2073
+2074 2164 def __next__(self) -> str:
+g 2077
+2078 2164 def __next__(self) -> str:
+g 2083
+2084 2164 def __next__(self) -> str:
+g 2088
+2089 2164 def __next__(self) -> str:
+g 2094
+2095 2164 def __next__(self) -> str:
+g 2100
+2101 2164 def __next__(self) -> str:
+g 2103
+2104 2164 def __next__(self) -> str:
+g 2131
+2132 2164 def __next__(self) -> str:
+g 2137
+2138 2164 def __next__(self) -> str:
 g 2140
 2141 2164 def __next__(self) -> str:
 g 2143
 2144 2164 def __next__(self) -> str:
-g 2175
-2176 2164 def __next__(self) -> str:
-g 2181
-2182 2164 def __next__(self) -> str:
-g 2185
-2186 2164 def __next__(self) -> str:
-g 2190
-2191 2164 def __next__(self) -> str:
+g 2146
+2147 2164 def __next__(self) -> str:
+g 2150
+2151 2164 def __next__(self) -> str:
+g 2156
+2157 2164 def __next__(self) -> str:
+g 2159
+2160 2164 def __next__(self) -> str:
+g 2191
+2192 2164 def __next__(self) -> str:
 g 2197
 2198 2164 def __next__(self) -> str:
 g 2201
 2202 2164 def __next__(self) -> str:
-g 2204
-2205 2164 def __next__(self) -> str:
-g 2207
-2208 2164 def __next__(self) -> str:
-g 2210
-2211 2164 def __next__(self) -> str:
+g 2206
+2207 2164 def __next__(self) -> str:
 g 2213
 2214 2164 def __next__(self) -> str:
-g 2219
-2220 2164 def __next__(self) -> str:
-g 2224
-2225 2164 def __next__(self) -> str:
-g 2231
-2232 2164 def __next__(self) -> str:
-g 2236
-2237 2164 def __next__(self) -> str:
-g 2284
-2285 2164 def __next__(self) -> str:
-g 2301
-2302 2164 def __next__(self) -> str:
-g 2304
-2305 2164 def __next__(self) -> str:
-g 2307
-2308 2164 def __next__(self) -> str:
-g 2316
-2317 2164 def __next__(self) -> str:
-g 2319
-2320 2164 def __next__(self) -> str:
-g 2322
-2323 2164 def __next__(self) -> str:
-g 2325
-2326 2164 def __next__(self) -> str:
-g 2328
-2329 2164 def __next__(self) -> str:
-g 2331
-2332 2164 def __next__(self) -> str:
-g 2334
-2335 2164 def __next__(self) -> str:
-g 2337
-2338 2164 def __next__(self) -> str:
-g 2343
-2344 2164 def __next__(self) -> str:
-g 2348
-2349 2164 def __next__(self) -> str:
-g 2351
-2352 2164 def __next__(self) -> str:
-g 2354
-2355 2164 def __next__(self) -> str:
-g 2358
-2359 2164 def __next__(self) -> str:
-g 2361
-2362 2164 def __next__(self) -> str:
+g 2217
+2218 2164 def __next__(self) -> str:
+g 2220
+2221 2164 def __next__(self) -> str:
+g 2223
+2224 2164 def __next__(self) -> str:
+g 2226
+2227 2164 def __next__(self) -> str:
+g 2229
+2230 2164 def __next__(self) -> str:
+g 2235
+2236 2164 def __next__(self) -> str:
+g 2240
+2241 2164 def __next__(self) -> str:
+g 2247
+2248 2164 def __next__(self) -> str:
+g 2252
+2253 2164 def __next__(self) -> str:
+g 2300
+2301 2164 def __next__(self) -> str:
+g 2317
+2318 2164 def __next__(self) -> str:
+g 2320
+2321 2164 def __next__(self) -> str:
+g 2323
+2324 2164 def __next__(self) -> str:
+g 2332
+2333 2164 def __next__(self) -> str:
+g 2335
+2336 2164 def __next__(self) -> str:
+g 2338
+2339 2164 def __next__(self) -> str:
+g 2341
+2342 2164 def __next__(self) -> str:
+g 2344
+2345 2164 def __next__(self) -> str:
+g 2347
+2348 2164 def __next__(self) -> str:
+g 2350
+2351 2164 def __next__(self) -> str:
+g 2353
+2354 2164 def __next__(self) -> str:
+g 2359
+2360 2164 def __next__(self) -> str:
+g 2364
+2365 2164 def __next__(self) -> str:
 g 2367
 2368 2164 def __next__(self) -> str:
-g 2373
-2374 2164 def __next__(self) -> str:
-g 2422
-2423 2164 def __next__(self) -> str:
-g 2426
-2427 2164 def __next__(self) -> str:
-g 2429
-2430 2164 def __next__(self) -> str:
-g 2432
-2433 2164 def __next__(self) -> str:
-g 2435
-2436 2164 def __next__(self) -> str:
-g 2439
-2440 2164 def __next__(self) -> str:
+g 2370
+2371 2164 def __next__(self) -> str:
+g 2374
+2375 2164 def __next__(self) -> str:
+g 2377
+2378 2164 def __next__(self) -> str:
+g 2383
+2384 2164 def __next__(self) -> str:
+g 2389
+2390 2164 def __next__(self) -> str:
+g 2438
+2439 2164 def __next__(self) -> str:
+g 2442
+2443 2164 def __next__(self) -> str:
+g 2445
+2446 2164 def __next__(self) -> str:
+g 2448
+2449 2164 def __next__(self) -> str:
+g 2451
+2452 2164 def __next__(self) -> str:
+g 2455
+2456 2164 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1600 101 def __init__(self) -> None:
 1602 102 self._closed = False

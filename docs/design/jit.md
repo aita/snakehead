@@ -126,7 +126,10 @@ again. So a cell may only be filled with what the interpreter's own cache would 
 | `CALL` | the callee is in the code | the callee has code: none once it is defined anew | the interpreter, by the image's table |
 | `DGETITEM`, `DSETITEM`, `DAPPEND` | nothing | a list of Anys by its type, which a list that typed code has a copy of does not have, or a bytes or bytearray; an int of 48 bits, in range; room | `h_dyn`; `h_fill` for `DAPPEND` |
 | `DEQ`, `DNE` | `equal_fast`: a class without `__eq__` and `__ne__` in it and its bases, no dataclass, named tuple or exception | two numbers; None; two strs; both of the cell's class or None | `h_dyn`, which fills the cell |
-| `LSETW`, `LAPPENDW` | nothing | the same type: the static type of a list says nothing of a copy | the interpreter |
+| `LSETW` | nothing | the same type: the static type of a list says nothing of a copy | the interpreter |
+| `LAPPENDW` | nothing | the same, and room | `h_append` |
+| `UNBOX_TYPE`, `ANYIS_TYPE` | the type of the image's table when the code is made | the object's type is that one | `h_unbox`, `h_more` |
+| `GETFC`, `SETFS` | the object's class, by `h_getfc` and `h_setfs` | the class, and the field's bit | the same helper |
 | `DADD` and its like | nothing | two ints of 48 bits, or two of these and floats (`DAND` to `DSHR`: ints alone); the result fits | `h_dyn` |
 | `DIS`, `DISNOT` | nothing | one side is None, a bool or missing, or both are the same such word | `h_dyn` |
 | `BOUND` | nothing | the local has a value | `h_dyn`, which raises |
@@ -243,15 +246,43 @@ in the cold code of its stencil or by a function of its own, which took duum fro
 
 | operation | its path |
 |---|---|
-| `x[i]`, `x[i] = v` of bytes and bytearrays | `any_byte`, in the cold code of `DGETITEM` and `DSETITEM` (a VM with threads: `h_dyn`, under the lock) |
+| `x[i]` of tuples, bytes and bytearrays, `x[i] = v` of bytearrays | `tuple_item` and `any_byte`, in the cold code of `DGETITEM` and `DSETITEM` (a bytearray in a VM with threads: `h_dyn`, under the lock) |
+| `s.add(x)` of a set | `DSETADD`, which calls `set_add` |
 | `-x`, `int(x)`, `len(x)` | `DNEG` (ints and floats), `DINT` (ints, bools, floats below 2^46), `DLEN` (lists of Anys) |
 | `==`, `!=` | `same_value`, in the cold code of `DEQ` and `DNE`: None, two strs that are one or differ in length, and objects of a class whose `==` is `is`, which the cell remembers |
 | `min`, `max` of two, `range`, `isinstance`, a bound of `range` | a helper of its own (`builtin_helper`), found by the name when the code is made. A module's own `len` or one it assigns later is no `Builtin` operation: the compiler has told them apart |
 | the first value of a local, `unbound` | a constant; it was a builtin found by its name, 31 million times in Richards |
 
-What stays `h_dyn`'s: items of tuples and dicts, strs that are equal in length, `==` of containers and of classes with an `__eq__`, all other
+What stays `h_dyn`'s: items of dicts, strs that are equal in length, `==` of containers and of classes with an `__eq__`, all other
 builtins, whose name is compared with the builtins' names one after the other (up to some 200 instructions), and calls with conversions (`h_fill`, 2% of
 CD's and of duum's instructions).
+
+**Loops with typed locals** (2026-12-26, another machine of the kind, about 1.6 times as slow). The compiler writes an inner loop of
+dynamic code twice, once for the types its values have as a rule. That copy is typed code between tests, and its instructions had no
+stencils: compiled code was left 65 million times in 150 frames of duum, at `UNBOX` (54 million) and `CMPIF` (11 million), and
+each byte read or written was a call of a native.
+
+| | before | now |
+|---|---|---|
+| duum, frames a second | 60 | 155 |
+| pyperformance's nqueens, ms | 150 | 98 |
+| richards | 22.9 | 20.8 |
+| are-we-fast-yet's Mandelbrot | 121 | 100 |
+
+| instruction | its path |
+|---|---|
+| `CMPIF` | an int up to 2^53 as a double (`IEQF` to `IGEF`); past it `h_cmpif`, exactly |
+| `UNBOX`, `ANYIS` | the int of 48 bits, the float, the bool; an object of the very type (`sure_type`: a class of the program, str, a list of Anys, bytes, a bytearray); the rest (a subclass, an enum's member, the error) `h_unbox` and `h_more` |
+| `GETFC`, `SETFS` | the field's bit in the word of the object that says which are set; the cell knows the class and the word's place |
+| `CALLN` of `b.get` and `b.set` | `BGET`, `BSET` (`typed_byte`) |
+| `POWF`, `LAPPENDV`, an append that makes the list grow; `POWI`, `FDIVF`, `MODF`, `PARSEI`, `PARSEF`, `LIN`, `LFIND`, `ORD`, `DDEL`, a dict's keys, values and items as a list | a helper |
+| `NOTNONE`, `CHECK` | one test (`NOTZERO`); the error is the interpreter's |
+
+The branch after a `CMPIF` is `JF`'s own stencil, which reads the answer from `t`. One stencil for both was not tried.
+
+What is left to the interpreter: `RAISE`, `RERAISE`, `NEWEXC`, `EXCSTR`, `PRINT`, `ECHO`, `BIND`, `BINDV` and `HALT`. `tests/vm_jit_test.py` holds
+this list (`NOT_COMPILED`) and runs 16 common loops without hints, compiled after 100 calls or rounds: it fails where one leaves
+compiled code at another instruction than the collector's step in a tenth of its rounds. Against the VM before this it named five loops.
 
 **Nothing slower** (2026-12-25, the machine of "Exceptions"; the fastest of 7 runs and the median,
 milliseconds). "Before" is without the JIT; "off" is a VM with the JIT, switched off. `bench/vm_jit/mixed.py`
@@ -285,7 +316,7 @@ has the programs from `factorials` on: loops whose work is the runtime's.
 
 | | |
 |---|---|
-| stencils | 480, 38.1 KB of machine code, 2,517 holes |
+| stencils | 526, 41.6 KB of machine code, 2,720 holes |
 | shvm's text | 2,401,277 bytes; with the JIT 2,563,564 (+162 KB, of which the dispatch loop's second copy is about 50) |
 | building the stencils | about a second with clang 18 |
 | dynamic calls and operations (section 3) | shvm's text +20 KB, a board's VM -64 bytes; compiled code Richards 47 to 61 KB, CD 124 to 161, duum 661 to 1,052 (its hot part 394 to 427) |

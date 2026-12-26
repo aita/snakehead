@@ -557,9 +557,19 @@ let rec type_is_of menv (r : A.expr) = match r.desc with
   | A.Constant (A.Str s) when String.starts_with ~prefix:"TypeIs" s -> type_is_of menv (W.parse_string_annotation r.loc s)
   | _ -> None
 
+(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
+   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
+   each use a dynamic operation (Dyn) that only the register VM runs. *)
+let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
 let rec ann_ty menv (e : A.expr) : ty =
   let of_typing n = Hashtbl.find_opt menv.globals n = Some (GTyping n) in
+  (* a Protocol says nothing in dynamic code, as in CPython (Syntax.Dyn_protocols) *)
+  let protocol n = match Hashtbl.find_opt menv.globals n with
+    | Some (GClass c) -> Hashtbl.mem Syntax.Dyn_protocols.names (c.cmod, c.cname) || (is_protocol c && not (Stdmods.is_std_module c.cmod))
+    | _ -> false in
   match e.desc with
+  | (A.Name n | A.Subscript ({ desc = A.Name n; _ }, _)) when Hashtbl.mem dynamic_mods !cur_mod && protocol n -> TAny
   | A.Name n when List.mem_assoc n typing_names && of_typing n -> ann_ty menv { e with desc = A.Name (List.assoc n typing_names) }
   | A.Subscript (({ desc = A.Name n; _ } as g), args) when List.mem_assoc n typing_names && of_typing n ->
     ann_ty menv { e with desc = A.Subscript ({ g with desc = A.Name (List.assoc n typing_names) }, args) }
@@ -896,11 +906,6 @@ let member_of_union ~target (t : ty) =
    alone (structural subtyping); each check that passes makes c's methods implementations of
    p's, which a call through p may run (the effects and escape analyses read them as
    overrides). *)
-(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
-   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
-   each use a dynamic operation (Dyn) that only the register VM runs. *)
-let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
-
 (* Whether an object of [c] may have a value of its own, or of a class below, where [c] has the method [name] (Dynamic.given) *)
 let own_value_over ?(named = false) (c : cls) name =
   let dynamic (c : cls) = Hashtbl.mem dynamic_mods c.cmod in
@@ -1753,12 +1758,12 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   | _ when e.ty = TAny && !into_hinted <> Hinted && mixed_now () ->
     suspect ();
     error loc "an Any value where only %s was seen" (ty_name target)
-  (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str, or what else
-     it takes (a file, None), but no object of the Protocol, which could not be tested *)
+  (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str, what else
+     it takes (a file, None), or the str that an object's __fspath__ gives *)
   | TUnion ts, _ when e.ty = TAny && dynamic_now () && List.mem TStr ts
                       && List.exists (function TClass c -> c.cname = "PathLike" && Stdmods.is_std_module c.cmod | _ -> false) ts ->
     let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
-    expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) e)
+    expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) (dyn "builtin:fspath" TAny loc [ e ]))
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   (* an IntEnum's or a StrEnum's member of a dynamic module where an int or a str is expected *)
   | (TInt | TFloat | TStr), _ when (match e.ty with TClass c -> Hashtbl.mem dynamic_mods c.cmod && Dynamic.is_value_enum c | _ -> false) ->

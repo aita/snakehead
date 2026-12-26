@@ -1,0 +1,7 @@
+snakehead-interface 1
+module std_math_prod (std_math_prod.py)
+imports math
+def total(xs: list[int]) -> int: may raise ValueError, RecursionError; may allocate; escapes xs
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+cpp-interface 84328b55a7d4aac1955cc3a2865759a4
