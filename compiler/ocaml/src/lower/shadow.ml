@@ -822,7 +822,7 @@ let tested_checks (body : C.stmt list) : C.stmt list =
       | C.Bin (_, a, b) -> asks a || asks b
       | C.Un (_, a) | C.Lined (_, a) -> asks a
       | _ -> false in
-    let raises (x : C.stmt) = match x.st with C.ExprS (C.Call (C.Id ("snakehead::raise" | "snakehead::tb_here"), _)) -> true | _ -> false in
+    let raises (x : C.stmt) = match x.st with C.ExprS (C.Call (C.Id ("snakehead::raise" | "snakehead::reraise" | "snakehead::tb_here"), _)) -> true | _ -> false in
     let rec tested = function
       | { C.st = C.Test _ | C.Check _; _ } :: _ -> true
       | { C.st = C.If (c, _, _) | C.While (c, _); _ } :: _ when asks c -> true
