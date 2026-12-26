@@ -38,6 +38,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `frames`, what SPEC.md 8.1 item 4 allows. Its keys and values are checked when compiling, where the twin raises ValueError or
   TypeError at the call (stdlib.md, "The log library").
 
+- A `for` loop that is left early closes the generator it walks, as CPython does, where the program shows that the loop's iterable
+  made it (a generator's call, or a function whose every `return` gives one made there). One from an element (`gens[0]`), a call
+  through a function value or a protocol, or a function that also keeps it stays open: something may go on with it. If nothing does,
+  it is a dropped generator, as below.
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython
@@ -196,6 +200,16 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - On the C++ path, a frozen dataclass or NamedTuple of a typed module whose fields are all values (ints, floats, bools)
   is held by value: each time it goes into an `Any` of dynamic code it is an object of its own, so `is` and `id()`
   tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
+- In dynamic code `setattr(o, name, v)` with a `name` computed when the program runs is a `TypeError` where `name` is a method of `o`'s class:
+  write `o.total = v` or `setattr(o, "total", v)`, which the compiler sees (the object's own attribute then hides the method, as in CPython).
+- `vars(x)` in dynamic code lists the attributes in the order they were first set, as CPython does. Where the paths
+  of `__init__` set them in different orders (`if k: self.b = 1; self.a = 2`, and the other way round in the `else`),
+  or a class below one that gives only some objects an attribute sets its own after it, it is a `TypeError` that says so.
+- `s |= t`, `s.update(t)` and `d.update(e)` of a set or a dict of dynamic code that threads share add one element at a time,
+  as the elements may be of any type, whose `__eq__` may run: another thread may see a part of them there, where CPython
+  adds numbers and strings all at once; and `s ^ t` reads one after the other. (A list's operations are one step for the others.)
+- An OrderedDict changed while dynamic code iterates over it raises a dict's `RuntimeError` ("dictionary changed size
+  during iteration"), and `move_to_end()` during the iteration raises none.
 - A bool that dynamic code gives to typed code as an `int` (an argument, a field, an item of a `list[int]`) arrives
   as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
 - `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises
@@ -219,7 +233,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- `x in (o.f,)` with a field in the tuple compares by `==` alone; CPython asks for the same object first. The answer differs only for a nan, and for an
+  object whose own `__eq__` says no to itself. On the register VM this holds for `x in t` of any tuple `t` of such objects.
+- `itertools.groupby()` compares a nan key by value, as `in` and `==` of lists do (SPEC.md 4.3 row 8a): of `[n, n]`, one nan twice,
+  it makes two groups, where CPython, which asks for the same object first, makes one.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
+- In dynamic code the arguments of `x.m(f())` are evaluated before `m` is looked up in `x`. Where `x` has no `m`, `f` has
+  run when the `AttributeError` is raised; CPython raises it first.
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
