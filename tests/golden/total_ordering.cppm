@@ -244,10 +244,10 @@ struct Raises : Object {
     bool snk_u_ZuZult_Zu(Raises* other);
 
     // L107: total_ordering class Raises:
-    SNK_SMALL bool snk_u_ZuZule_Zu(Raises* other);
+    bool snk_u_ZuZule_Zu(Raises* other);
 
     // L107: total_ordering class Raises:
-    SNK_SMALL bool snk_u_ZuZugt_Zu(Raises* other);
+    bool snk_u_ZuZugt_Zu(Raises* other);
 
     // L107: total_ordering class Raises:
     SNK_SMALL bool snk_u_ZuZuge_Zu(Raises* other);

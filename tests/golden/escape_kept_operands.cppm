@@ -36,7 +36,7 @@ struct Base : Object {
 
     Int hash_();
 
-    SNK_SMALL bool snk_u_ZuZult_Zu(Base* o);
+    bool snk_u_ZuZult_Zu(Base* o);
 
     SNK_SMALL str format_(str spec);
 

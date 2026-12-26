@@ -56,7 +56,7 @@ void Grows::init_(Int n, str how)
 // L26: def __lt__(self, other: "Grows") -> bool:
 bool Grows::snk_u_ZuZult_Zu(Grows* other)
 {
-    SNK_DEF("__lt__", 26, bool);
+    SNK_DEF_RECURSIVE("__lt__", 26, bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, other, (py::shadow::ErasedWide) held, (Grows*) x);
     {

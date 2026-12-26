@@ -269,13 +269,16 @@ SNK_SMALL Optional<str> Connection::isolation_level()
 // L845: def isolation_level(self, level: str | None) -> None:
 void Connection::snk_h_set_isolation_level(Optional<str> level)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);
 
     Any new_ = py::dyn::unbound();  SNK_CHECK(846);
-            SNK_ROOTS_IN(py::ctx(), this, level, new_, (Optional<str>) _level_of_1);
+            SNK_ROOTS(this, level, new_, (Optional<str>) _level_of_1, (Any) tmp_1,
+                    (Optional<str>) tmp_2);
     // L846: new = _level_of(level)
-    Optional<str> _level_of_1 = sqlite3::_level_of(level);  SNK_KEEP(_level_of_1); SNK_CHECK(846);
-    new_ = std::visit([](const auto& v) { return py::box(v); }, _level_of_1);  SNK_KEEP(new_);
+    Optional<str> _level_of_1 = sqlite3::_level_of(level);
+            SNK_KEEP(_level_of_1); SNK_CHECK_GC(846);
+    new_ = std::visit([](const auto& v) { return py::box(v); }, _level_of_1);
+            SNK_KEEP(new_); SNK_GC();
     if (new_.is_none()) {
         _check_open();  SNK_CHECK(849);
         // L850: if self.in_transaction:
@@ -285,11 +288,14 @@ void Connection::snk_h_set_isolation_level(Optional<str> level)
             sqlite3::_run_sql(this->_handle, "COMMIT");  SNK_CHECK(851);
         }
     }
+            SNK_GC();
     // L852: self._level = new
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {new_, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});  SNK_DROP(_level_of_1, level, new_); SNK_CHECK(852);
-    Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");  SNK_CHECK(852);
+            py::box(&py::none_type)});
+            SNK_KEEP(tmp_1); SNK_DROP(_level_of_1, level, new_); SNK_CHECK_GC(852);
+    Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(852);
     this->_level = py::stored<Optional<str>>(this, tmp_2);
 }
 
@@ -2330,14 +2336,14 @@ void _run_sql(Any connection, str sql)
 // L774: def _level_of(level: str | None) -> str | None:
 Optional<str> _level_of(Optional<str> level)
 {
-    SNK_LIB_FRAME(Optional<str>);
+    SNK_LIB_DEF_RECURSIVE(Optional<str>);
 
     Any upper = py::dyn::unbound();  SNK_CHECK(775);
     if (level == none) {
         return Optional<str>{py::nothing};
     }
-            SNK_ROOTS_IN(py::ctx(), level, upper);
-    upper = py::box((*level).upper());  SNK_KEEP(upper);
+            SNK_ROOTS(level, upper, (Any) tmp_2, (Optional<str>) tmp_3);
+    upper = py::box((*level).upper());  SNK_KEEP(upper); SNK_GC();
     // L778: if upper not in ["", "DEFERRED", "IMMEDIATE", "EXCLUSIVE"]:
     //           raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or
     //         'EXCLUSIVE'")
@@ -2345,7 +2351,7 @@ Optional<str> _level_of(Optional<str> level)
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "",
             {upper,
             py::box(list<Any>{py::box(str("")), py::box(str("DEFERRED")), py::box(str("IMMEDIATE")),
-            py::box(str("EXCLUSIVE"))})}));  SNK_CHECK(778);
+            py::box(str("EXCLUSIVE"))})}));  SNK_CHECK_GC(778);
     if (tmp_1) {
         // L779: raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or
         //         'EXCLUSIVE'")
@@ -2357,8 +2363,9 @@ Optional<str> _level_of(Optional<str> level)
     // L780: return upper
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
             {upper, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});  SNK_DROP(level, upper); SNK_CHECK(780);
-    Optional<str> tmp_3 = py::dyn::to_union<Optional<str>>(tmp_2, "str | None");  SNK_CHECK(780);
+            py::box(&py::none_type)});  SNK_KEEP(tmp_2); SNK_DROP(level, upper); SNK_CHECK_GC(780);
+    Optional<str> tmp_3 = py::dyn::to_union<Optional<str>>(tmp_2, "str | None");
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(780);
     return tmp_3;
 }
 

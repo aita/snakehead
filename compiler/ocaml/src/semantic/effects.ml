@@ -2089,6 +2089,8 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ?(named = fun _ 
   let runtime names (x : expr) =
     List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_for names x.ty) in
   let text = runtime [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] in
+  (* (sorted(), min(), and < of two lists or tuples of objects) *)
+  let orders = runtime [ "__lt__"; "__le__"; "__gt__"; "__ge__" ] in
   let callbacks = List.iter (fun (x : expr) -> match x.ty with TFunc _ -> add (value x.ty) | _ -> ()) in
   let rec e (x : expr) =
     (match x.e with
@@ -2116,10 +2118,10 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ?(named = fun _ 
       | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter text xs; List.iter (fun m -> add (V m)) (logged_texts b xs)
      | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter (fun m -> add (V m)) (exception_texts x)
      | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, _, _) -> ()   (* the test of a forward reference: calls nothing *)
-     | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
+     | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs; List.iter orders xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> text y | FLit _ -> ()) ps
-     | Compare (op, a, _) -> runtime (compare_dunders op a) a
-     | Chain (xs, ops) -> List.iter (runtime (chain_dunders ops)) xs
+     | Compare (op, a, b) -> runtime (compare_dunders op a) a; (match op with Lt | LtE | Gt | GtE -> orders a; orders b | _ -> ())
+     | Chain (xs, ops) -> List.iter (runtime (chain_dunders ops)) xs; if List.exists (function Syntax.Ast.Lt | LtE | Gt | GtE -> true | _ -> false) ops then List.iter orders xs
      | Index (({ ty = TDict _; _ }), k) -> keys k
      | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> keys a
      | Operator (_, _, m, _, _) -> add (V m)
@@ -2344,7 +2346,7 @@ let raises_and_fails (p : program) =
         let asked = asked @ asked_of_all and attribute = List.exists (fun op -> List.mem op [ "getattr"; "setattr" ]) ops in
         (if List.mem "iter" ops then [ Callgraph.S resumed_by_call ] else [])
         @ List.filter_map (fun (m : meth) ->
-            if List.mem m.mname asked || (attribute && is_property m) then Some (Callgraph.M m) else None) meths
+            if List.mem m.mname asked || (attribute && (is_property m || String.starts_with ~prefix:setter_prefix m.mname)) then Some (Callgraph.M m) else None) meths
         @ List.concat_map (fun c -> List.concat_map (runtime_runs c) (List.filter (fun n -> List.mem n asked) (text_dunders @ key_dunders))) !all_classes
       | S k when k = dynamic_call ->
         let named n = !any_name || Hashtbl.mem read_names n in

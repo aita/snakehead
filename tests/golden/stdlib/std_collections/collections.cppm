@@ -3467,11 +3467,11 @@ template <class K> bool Counter<K>::snk_u_ZuZule_Zu(Counter<K>* other)
 // True if all counts in self are a proper subset of those in other.
 template <class K> bool Counter<K>::snk_u_ZuZult_Zu(Counter<K>* other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_DEF_RECURSIVE(bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     // L901: return self <= other and self != other
-    bool _le_1 = snk_u_ZuZule_Zu(other);  SNK_CHECK(901);
+    bool _le_1 = snk_u_ZuZule_Zu(other);  SNK_CHECK_GC(901);
     bool and_1 = _le_1;
     if (and_1) {
         bool ne_1 = !this->eq_(other);  SNK_KEEP(other); SNK_CHECK(901);
@@ -3484,10 +3484,10 @@ template <class K> bool Counter<K>::snk_u_ZuZult_Zu(Counter<K>* other)
 // True if all counts in self are a superset of those in other.
 template <class K> bool Counter<K>::snk_u_ZuZuge_Zu(Counter<K>* other)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), other);
+    SNK_LIB_DEF_RECURSIVE(bool);  SNK_ROOTS(other);
 
     // L905: return other <= self
-    bool _le_1 = other->snk_u_ZuZule_Zu(this);  SNK_CHECK(905);
+    bool _le_1 = other->snk_u_ZuZule_Zu(this);  SNK_DROP(other); SNK_CHECK_GC(905);
     return _le_1;
 }
 
@@ -3495,10 +3495,10 @@ template <class K> bool Counter<K>::snk_u_ZuZuge_Zu(Counter<K>* other)
 // True if all counts in self are a proper superset of those in other.
 template <class K> bool Counter<K>::snk_u_ZuZugt_Zu(Counter<K>* other)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other);
+    SNK_LIB_DEF_RECURSIVE(bool);  SNK_ROOTS(this, other);
 
     // L909: return self >= other and self != other
-    bool _ge_1 = snk_u_ZuZuge_Zu(other);  SNK_CHECK(909);
+    bool _ge_1 = snk_u_ZuZuge_Zu(other);  SNK_CHECK_GC(909);
     bool and_1 = _ge_1;
     if (and_1) {
         bool ne_1 = !this->eq_(other);  SNK_KEEP(other); SNK_CHECK(909);

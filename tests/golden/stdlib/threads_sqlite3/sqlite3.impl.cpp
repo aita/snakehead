@@ -279,13 +279,16 @@ SNK_SMALL Optional<str> Connection::isolation_level()
 // L845: def isolation_level(self, level: str | None) -> None:
 void Connection::snk_h_set_isolation_level(Optional<str> level)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_DEF_RECURSIVE(void);
 
     Any new_ = py::dyn::unbound();  SNK_CHECK(846);
-            SNK_ROOTS_IN(py::ctx(), this, level, new_, (Optional<str>) _level_of_1);
+            SNK_ROOTS(this, level, new_, (Optional<str>) _level_of_1, (Any) tmp_1,
+                    (Optional<str>) tmp_2);
     // L846: new = _level_of(level)
-    Optional<str> _level_of_1 = sqlite3::_level_of(level);  SNK_KEEP(_level_of_1); SNK_CHECK(846);
-    new_ = std::visit([](const auto& v) { return py::box(v); }, _level_of_1);  SNK_KEEP(new_);
+    Optional<str> _level_of_1 = sqlite3::_level_of(level);
+            SNK_KEEP(_level_of_1); SNK_CHECK_GC(846);
+    new_ = std::visit([](const auto& v) { return py::box(v); }, _level_of_1);
+            SNK_KEEP(new_); SNK_GC();
     if (new_.is_none()) {
         _check_open();  SNK_CHECK(849);
         // L850: if self.in_transaction:
@@ -295,11 +298,14 @@ void Connection::snk_h_set_isolation_level(Optional<str> level)
             sqlite3::_run_sql(py::load(this->_handle), "COMMIT");  SNK_CHECK(851);
         }
     }
+            SNK_GC();
     // L852: self._level = new
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {new_, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
-            py::box(&py::none_type)});  SNK_DROP(_level_of_1, level, new_); SNK_CHECK(852);
-    Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");  SNK_CHECK(852);
+            py::box(&py::none_type)});
+            SNK_KEEP(tmp_1); SNK_DROP(_level_of_1, level, new_); SNK_CHECK_GC(852);
+    Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(852);
     py::store(this, this->_level, py::stored<Optional<str>>(this, tmp_2));
 }
 

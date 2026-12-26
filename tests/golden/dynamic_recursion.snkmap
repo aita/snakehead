@@ -1,130 +1,223 @@
 snakehead-sourcemap 1
 file dynamic_recursion.cppm dynamic_recursion.py
-34 24 class Node:
-62 73 class Made:
-76 60 def walk(n):
-112 57 return sorted(xs, key=lambda x: by_key(xs[:1], n - 1))[0]
-133 96 deep("pick", lambda: pick(fs, 100000))
-141 98 deep("down", lambda: b.down(b))
-149 99 deep("add", lambda: b + 1)
-157 100 deep("depth", lambda: b.depth)
-165 101 deep("lt", lambda: b < b)
-173 102 deep("key", lambda: by_key([3, 1, 2], 100000))
-180 103 deep("make", lambda: make([Made], 100000))
-g 210
-211 103 deep("make", lambda: make([Made], 100000))
-g 213
-214 103 deep("make", lambda: make([Made], 100000))
-g 217
-218 103 deep("make", lambda: make([Made], 100000))
-g 221
-222 103 deep("make", lambda: make([Made], 100000))
-g 224
-225 103 deep("make", lambda: make([Made], 100000))
+35 24 class Node:
+63 73 class Made:
+76 78 class Set:
+108 113 class InList:
+127 127 class InTuple:
+143 138 class Sorted:
+160 60 def walk(n):
+196 57 return sorted(xs, key=lambda x: by_key(xs[:1], n - 1))[0]
+217 166 deep("pick", lambda: pick(fs, 100000))
+225 168 deep("down", lambda: b.down(b))
+233 169 deep("add", lambda: b + 1)
+241 170 deep("depth", lambda: b.depth)
+249 171 deep("lt", lambda: b < b)
+257 172 deep("key", lambda: by_key([3, 1, 2], 100000))
+264 179 deep("setter", lambda: setattr(high, "q", 1))
+272 180 deep("in a list", lambda: InList(100000) < InList(1))
+279 181 deep("in a tuple", lambda: InTuple(100000) < InTuple(1))
+286 182 deep("sorted", lambda: Sorted(100000) < Sorted(1))
+293 183 deep("make", lambda: make([Made], 100000))
+g 323
+324 183 deep("make", lambda: make([Made], 100000))
+g 326
+327 183 deep("make", lambda: make([Made], 100000))
+g 329
+330 183 deep("make", lambda: make([Made], 100000))
+g 332
+333 183 deep("make", lambda: make([Made], 100000))
+g 335
+336 183 deep("make", lambda: make([Made], 100000))
+g 374
+375 183 deep("make", lambda: make([Made], 100000))
+g 406
+407 183 deep("make", lambda: make([Made], 100000))
+g 409
+410 183 deep("make", lambda: make([Made], 100000))
+g 412
+413 183 deep("make", lambda: make([Made], 100000))
+g 433
+434 183 deep("make", lambda: make([Made], 100000))
+g 436
+437 183 deep("make", lambda: make([Made], 100000))
+g 457
+458 183 deep("make", lambda: make([Made], 100000))
+g 460
+461 183 deep("make", lambda: make([Made], 100000))
 file dynamic_recursion.impl.cpp dynamic_recursion.py
-29 25 def __init__(self, n):
-31 26 self.n = n
-35 28 def down(self, to):
-43 29 if self.n == 0:
-45 30 return 0
-48 31 return to.up(Node(self.n - 1)) + 1
-f 36 52 28 down
-55 33 def up(self, to):
-60 34 return to.down(self)
-f 56 62 33 up
-65 36 def __add__(self, other):
-72 37 if self.n == 0:
-74 38 return other
-77 39 return Node(self.n - 1) + (other + 1)
-f 66 84 36 __add__
-87 42 def depth(self):
-93 43 if self.n == 0:
-95 44 return 0
-98 45 below = [Node(self.n - 1)]
-101 46 return below[0].depth + 1
-f 88 103 42 depth
-106 48 def __lt__(self, other):
-119 49 if self.n == 0 or other.n == 0:
-129 50 return self.n < other.n
-136 51 return Node(self.n - 1) < Node(other.n - 1)
-f 107 145 48 __lt__
-148 74 def __init__(self, kinds, n):
-153 75 self.below = make(kinds, n - 1)
-f 149 156 74 __init__
-174 61 if n > 0:
-183 62 for x in walk(n - 1):
-192 63 yield x
-199 62 for x in walk(n - 1):
-206 64 yield n
-c 162 219 60 walk
-246 8 def even(fs, n):
-252 9 if n == 0:
-254 10 return "even"
-257 11 return "" + pick(fs, n - 1)
-f 247 262 8 even
-265 14 def odd(fs, n):
-271 15 if n == 0:
-273 16 return "odd"
-276 17 return "" + pick(fs, n - 1)
-f 266 281 14 odd
-284 20 def pick(fs, n):
-289 21 return fs[n % 2](fs, n)
-f 285 293 20 pick
-295 57 return sorted(xs, key=lambda x: by_key(xs[:1], n - 1))[0]
-f 296 303 57 <lambda>
-306 54 def by_key(xs, n):
-310 55 if n == 0:
-311 56 return 0
-315 57 return sorted(xs, key=lambda x: by_key(xs[:1], n - 1))[0]
-f 307 320 54 by_key
-323 67 def make(kinds, n):
-330 68 if n == 0:
-331 69 return []
-335 70 return [kinds[0](kinds, n)]
-f 324 352 67 make
-355 78 def alone(x):
-360 79 return x.n + 1
-f 356 363 78 alone
-366 82 def deep(name, f):
-370 83 try:
-371 84 f()
-372 85 print(name, "ends")
-l 371 373
-374 87 print(name, "RecursionError", e)
-l 374 375
-f 367 376 82 deep
-378 96 deep("pick", lambda: pick(fs, 100000))
-f 379 386 96 <lambda>
-388 98 deep("down", lambda: b.down(b))
-f 389 395 98 <lambda>
-397 99 deep("add", lambda: b + 1)
-f 398 404 99 <lambda>
-406 100 deep("depth", lambda: b.depth)
-f 407 413 100 <lambda>
-415 101 deep("lt", lambda: b < b)
-f 416 422 101 <lambda>
-424 102 deep("key", lambda: by_key([3, 1, 2], 100000))
-f 425 432 102 <lambda>
-434 103 deep("make", lambda: make([Made], 100000))
-f 435 442 103 <lambda>
-445 90 def main():
-451 91 fs = [even, odd]
-g 463
-464 91 fs = [even, odd]
-g 471
-472 91 fs = [even, odd]
-475 92 print(pick(fs, 10), pick(fs, 101))
-480 93 a = Node(20)
-482 94 print(a.down(a), (a + 1), a.depth, a < Node(21), alone(a))
-490 95 print(by_key([3, 1, 2], 5), list(walk(5)), len(make([Made], 7)))
-500 96 deep("pick", lambda: pick(fs, 100000))
-501 97 b = Node(100000)
-502 98 deep("down", lambda: b.down(b))
-503 99 deep("add", lambda: b + 1)
-504 100 deep("depth", lambda: b.depth)
-505 101 deep("lt", lambda: b < b)
-506 102 deep("key", lambda: by_key([3, 1, 2], 100000))
-507 103 deep("make", lambda: make([Made], 100000))
-f 446 508 90 main
-511 106 main()
-f 512 516 1 <module>
+30 25 def __init__(self, n):
+32 26 self.n = n
+36 28 def down(self, to):
+44 29 if self.n == 0:
+46 30 return 0
+49 31 return to.up(Node(self.n - 1)) + 1
+f 37 57 28 down
+60 33 def up(self, to):
+66 34 return to.down(self)
+f 61 70 33 up
+73 36 def __add__(self, other):
+80 37 if self.n == 0:
+82 38 return other
+85 39 return Node(self.n - 1) + (other + 1)
+f 74 92 36 __add__
+95 42 def depth(self):
+101 43 if self.n == 0:
+103 44 return 0
+106 45 below = [Node(self.n - 1)]
+109 46 return below[0].depth + 1
+f 96 111 42 depth
+114 48 def __lt__(self, other):
+127 49 if self.n == 0 or other.n == 0:
+136 50 return self.n < other.n
+142 51 return Node(self.n - 1) < Node(other.n - 1)
+f 115 150 48 __lt__
+153 74 def __init__(self, kinds, n):
+158 75 self.below = make(kinds, n - 1)
+f 154 161 74 __init__
+164 79 def __init__(self, n):
+168 80 self.n = n
+169 81 self._p = None
+f 165 170 79 __init__
+173 84 def p(self):
+175 85 return self._p
+179 88 def p(self, v):
+184 89 if self.n > 0:
+191 90 y = [Set(self.n - 1)][0]
+195 91 y.p = v
+f 180 197 88 p
+200 94 def q(self):
+204 95 return 1
+f 201 205 94 q
+208 98 def q(self, v):
+214 99 if self.n > 0:
+217 100 setattr([Set(self.n - 1)][0], "q", v)
+f 209 223 98 q
+226 103 def r(self):
+230 104 return 1
+f 227 231 103 r
+234 107 def r(self, v):
+240 108 if self.n > 0:
+248 109 y = [Set(self.n - 1)][0]
+252 110 y.r += 1
+f 235 258 107 r
+261 114 def __init__(self, n):
+263 115 self.n = n
+267 117 def __lt__(self, o):
+276 118 if self.n == 0:
+278 119 return True
+281 120 x, y = InList(self.n - 1), InList(self.n - 1)
+288 121 return [x] < [y]
+f 268 289 117 __lt__
+292 123 def __gt__(self, o):
+294 124 return False
+298 128 def __init__(self, n):
+300 129 self.n = n
+304 131 def __lt__(self, o):
+313 132 if self.n == 0:
+315 133 return True
+318 134 x, y = InTuple(self.n - 1), InTuple(self.n - 1)
+326 135 return (x, 1) < (y, 2)
+f 305 328 131 __lt__
+331 139 def __init__(self, n):
+333 140 self.n = n
+337 142 def __lt__(self, o):
+345 143 if self.n == 0:
+347 144 return True
+350 145 return len(sorted([Sorted(self.n - 1), Sorted(self.n - 1)])) == 2
+f 338 358 142 __lt__
+376 61 if n > 0:
+385 62 for x in walk(n - 1):
+394 63 yield x
+401 62 for x in walk(n - 1):
+408 64 yield n
+c 364 421 60 walk
+448 8 def even(fs, n):
+454 9 if n == 0:
+456 10 return "even"
+459 11 return "" + pick(fs, n - 1)
+f 449 464 8 even
+467 14 def odd(fs, n):
+473 15 if n == 0:
+475 16 return "odd"
+478 17 return "" + pick(fs, n - 1)
+f 468 483 14 odd
+486 20 def pick(fs, n):
+491 21 return fs[n % 2](fs, n)
+f 487 495 20 pick
+497 57 return sorted(xs, key=lambda x: by_key(xs[:1], n - 1))[0]
+f 498 505 57 <lambda>
+508 54 def by_key(xs, n):
+512 55 if n == 0:
+513 56 return 0
+517 57 return sorted(xs, key=lambda x: by_key(xs[:1], n - 1))[0]
+f 509 522 54 by_key
+525 67 def make(kinds, n):
+532 68 if n == 0:
+533 69 return []
+537 70 return [kinds[0](kinds, n)]
+f 526 554 67 make
+557 148 def alone(x):
+563 149 return x.n + 1
+f 558 567 148 alone
+570 152 def deep(name, f):
+574 153 try:
+575 154 f()
+576 155 print(name, "ends")
+l 575 577
+578 157 print(name, "RecursionError", e)
+l 578 579
+f 571 580 152 deep
+582 166 deep("pick", lambda: pick(fs, 100000))
+f 583 590 166 <lambda>
+592 168 deep("down", lambda: b.down(b))
+f 593 603 168 <lambda>
+605 169 deep("add", lambda: b + 1)
+f 606 612 169 <lambda>
+614 170 deep("depth", lambda: b.depth)
+f 615 622 170 <lambda>
+624 171 deep("lt", lambda: b < b)
+f 625 631 171 <lambda>
+633 172 deep("key", lambda: by_key([3, 1, 2], 100000))
+f 634 641 172 <lambda>
+643 179 deep("setter", lambda: setattr(high, "q", 1))
+f 644 651 179 <lambda>
+653 180 deep("in a list", lambda: InList(100000) < InList(1))
+f 654 669 180 <lambda>
+671 181 deep("in a tuple", lambda: InTuple(100000) < InTuple(1))
+f 672 683 181 <lambda>
+685 182 deep("sorted", lambda: Sorted(100000) < Sorted(1))
+f 686 697 182 <lambda>
+699 183 deep("make", lambda: make([Made], 100000))
+f 700 707 183 <lambda>
+710 160 def main():
+736 161 fs = [even, odd]
+g 752
+753 161 fs = [even, odd]
+g 760
+761 161 fs = [even, odd]
+764 162 print(pick(fs, 10), pick(fs, 101))
+769 163 a = Node(20)
+771 164 print(a.down(a), (a + 1), a.depth, a < Node(21), alone(a))
+780 165 print(by_key([3, 1, 2], 5), list(walk(5)), len(make([Made], 7)))
+791 166 deep("pick", lambda: pick(fs, 100000))
+792 167 b = Node(100000)
+794 168 deep("down", lambda: b.down(b))
+795 169 deep("add", lambda: b + 1)
+796 170 deep("depth", lambda: b.depth)
+797 171 deep("lt", lambda: b < b)
+798 172 deep("key", lambda: by_key([3, 1, 2], 100000))
+800 173 a = Set(5)
+802 174 a.p = 1
+803 175 a.q = 1
+804 176 a.r = 1
+806 177 print(InList(4) < InList(5), InTuple(4) < InTuple(5), Sorted(3) < Sorted(3))
+820 178 high = Set(100000)
+823 179 deep("setter", lambda: setattr(high, "q", 1))
+824 180 deep("in a list", lambda: InList(100000) < InList(1))
+825 181 deep("in a tuple", lambda: InTuple(100000) < InTuple(1))
+826 182 deep("sorted", lambda: Sorted(100000) < Sorted(1))
+827 183 deep("make", lambda: make([Made], 100000))
+f 711 828 160 main
+831 186 main()
+f 832 836 1 <module>

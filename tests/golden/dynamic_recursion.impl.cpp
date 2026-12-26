@@ -12,6 +12,7 @@
 // interrupt, and too deep a call is a RecursionError.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 module dynamic_recursion;
@@ -32,33 +33,40 @@ SNK_SMALL void Node::init_(Any n)
 }
 
 // L28: def down(self, to):
-Int Node::down(Node* to)
+Any Node::down(Any to)
 {
-    SNK_DEF_RECURSIVE("down", 28, Int);
-    SNK_ROOTS(this, to, (py::stack<Node>) node_obj, (Any) tmp_2, (Int) up_1);
+    SNK_DEF_RECURSIVE("down", 28, Any);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    static constinit const py::dyn::Site site_up_1{"up"};
+            SNK_ROOTS(this, to, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L29: if self.n == 0:
     //          return 0
     bool tmp_1 = py::dyn::eq(this->n, py::box(Int(0)));  SNK_CHECK_GC(29);
     if (tmp_1) {
-        return 0;
+        return py::box(Int(0));
     }
     // L31: return to.up(Node(self.n - 1)) + 1
     Any tmp_2 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-    Int up_1 = to->up(py::init(node_obj.make(), tmp_2));
-            SNK_KEEP(up_1); SNK_DROP(tmp_2, to); SNK_CHECK_GC(31);
-    return up_1 + 1;
+    Any tmp_3 = py::dyn::is_exactly_plainly<Node>(to)
+            ? py::dyn::as_a<Node>(to)->up(py::box(py::init(py::make<Node>(), tmp_2)))
+            : py::dyn::callmethod(site_up_1, to, {py::box(py::init(py::make<Node>(), tmp_2))});
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2, to); SNK_CHECK_GC(31);
+    Any tmp_4 = py::dyn::add(tmp_3, py::box(Int(1)));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(31);
+    return tmp_4;
 }
 
 // L33: def up(self, to):
-Int Node::up(Node* to)
+Any Node::up(Any to)
 {
-    SNK_DEF_RECURSIVE("up", 33, Int);  SNK_ROOTS(to, (Int) down_1);
+    SNK_DEF_RECURSIVE("up", 33, Any);
 
+    static constinit const py::dyn::Site site_down_1{"down"};  SNK_ROOTS(this, to, (Any) tmp_1);
     // L34: return to.down(self)
-    Int down_1 = to->down(this);  SNK_KEEP(down_1); SNK_DROP(to); SNK_CHECK_GC(34);
-    return down_1;
+    Any tmp_1 = py::dyn::is_exactly_plainly<Node>(to) ? py::dyn::as_a<Node>(to)->down(py::box(this))
+            : py::dyn::callmethod(site_down_1, to, {py::box(this)});
+            SNK_KEEP(tmp_1); SNK_DROP(to); SNK_CHECK_GC(34);
+    return tmp_1;
 }
 
 // L36: def __add__(self, other):
@@ -119,24 +127,21 @@ bool Node::snk_u_ZuZult_Zu(Any other)
     bool tmp_1 = py::dyn::eq(this->n, py::box(Int(0)));  SNK_CHECK_GC(49);
     bool or_1 = tmp_1;
     if (!or_1) {
-        Any tmp_2 = py::dyn::is_exactly<Node>(other) ? py::dyn::as_a<Node>(other)->n
-                : py::dyn::getattr(site_n_1, other);  SNK_KEEP(tmp_2); SNK_CHECK(49);
+        Any tmp_2 = py::dyn::getattr(site_n_1, other);  SNK_KEEP(tmp_2); SNK_CHECK(49);
         bool tmp_3 = py::dyn::eq(tmp_2, py::box(Int(0)));  SNK_DROP(tmp_2); SNK_CHECK_GC(49);
         or_1 = tmp_3;
     }
     if (or_1) {
         // L50: return self.n < other.n
         Any snk_u = this->n;  SNK_KEEP(snk_u);
-        Any tmp_4 = py::dyn::is_exactly<Node>(other) ? py::dyn::as_a<Node>(other)->n
-                : py::dyn::getattr(site_n_2, other);  SNK_CHECK(50);
+        Any tmp_4 = py::dyn::getattr(site_n_2, other);  SNK_CHECK(50);
         bool tmp_5 = py::dyn::lt(snk_u, tmp_4);  SNK_DROP(snk_u); SNK_CHECK(50);
         return tmp_5;
     }
     // L51: return Node(self.n - 1) < Node(other.n - 1)
     Any tmp_6 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_6); SNK_CHECK_GC(51);
     Node* self_1 = py::init(node_obj.make(), tmp_6);  SNK_KEEP(self_1); SNK_DROP(tmp_6); SNK_GC();
-    Any tmp_7 = py::dyn::is_exactly<Node>(other) ? py::dyn::as_a<Node>(other)->n
-            : py::dyn::getattr(site_n_3, other);  SNK_KEEP(tmp_7); SNK_DROP(other); SNK_CHECK(51);
+    Any tmp_7 = py::dyn::getattr(site_n_3, other);  SNK_KEEP(tmp_7); SNK_DROP(other); SNK_CHECK(51);
     Any tmp_8 = py::dyn::sub(tmp_7, py::box(Int(1)));
             SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(51);
     bool _lt_1 = self_1->snk_u_ZuZult_Zu(py::box(py::init(py::make<Node>(), tmp_8)));
@@ -153,6 +158,203 @@ void Made::init_(list<const py::Descriptor*> kinds, Int n)
     Any make_1 = dynamic_recursion::make(kinds, n - 1);
             SNK_KEEP(make_1); SNK_DROP(n); SNK_CHECK_GC(75);
     this->below = py::stored<Any>(this, make_1);
+}
+
+// L79: def __init__(self, n):
+SNK_SMALL void Set::init_(Any n)
+{
+    SNK_DEF("__init__", 79, void);
+
+    this->n = py::stored<Any>(this, n);
+    this->_p = py::stored<Any>(this, Any());
+}
+
+// L84: def p(self):
+SNK_SMALL Any Set::p()
+{
+    return this->_p;
+}
+
+// L88: def p(self, v):
+void Set::snk_h_set_p(Any v)
+{
+    SNK_DEF_RECURSIVE("p", 88, void);
+
+    static constinit const py::dyn::Site site_p_1{"p"};
+    Any y = py::dyn::unbound();  SNK_CHECK(89);  SNK_ROOTS(this, v, y, (Any) tmp_2, (Set*) set_1);
+    // L89: if self.n > 0:
+    //          y = [Set(self.n - 1)][0]
+    //          y.p = v
+    bool tmp_1 = py::dyn::gt(this->n, py::box(Int(0)));  SNK_CHECK_GC(89);
+    if (tmp_1) {
+        // L90: y = [Set(self.n - 1)][0]
+        Any tmp_2 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(90);
+        Set* set_1 = py::init(py::make<Set>(), tmp_2);
+                SNK_KEEP(set_1); SNK_DROP(tmp_2); SNK_CHECK(90);
+        y = py::box(list<Set*>{set_1}.unchecked(0));  SNK_KEEP(y); SNK_DROP(set_1); SNK_GC();
+        py::dyn::setattr(site_p_1, y, v);  SNK_CHECK(91);
+    }
+}
+
+// L94: def q(self):
+SNK_SMALL Any Set::q()
+{
+    SNK_DEF("q", 94, Any);
+
+    return py::box(Int(1));
+}
+
+// L98: def q(self, v):
+void Set::snk_h_set_q(Any v)
+{
+    SNK_DEF_RECURSIVE("q", 98, void);  SNK_ROOTS(this, v, (Any) tmp_2, (Set*) set_1, (Any) snk_u);
+
+    // L99: if self.n > 0:
+    //          setattr([Set(self.n - 1)][0], "q", v)
+    bool tmp_1 = py::dyn::gt(this->n, py::box(Int(0)));  SNK_CHECK_GC(99);
+    if (tmp_1) {
+        // L100: setattr([Set(self.n - 1)][0], "q", v)
+        Any tmp_2 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(100);
+        Set* set_1 = py::init(py::make<Set>(), tmp_2);  SNK_KEEP(set_1); SNK_CHECK(100);
+        Any snk_u = py::box(list<Set*>{set_1}.unchecked(0));  SNK_KEEP(snk_u); SNK_GC();
+        py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, py::box(str("q")), v});
+                SNK_DROP(set_1, snk_u, tmp_2); SNK_CHECK_GC(100);
+    }
+}
+
+// L103: def r(self):
+SNK_SMALL Any Set::r()
+{
+    SNK_DEF("r", 103, Any);
+
+    return py::box(Int(1));
+}
+
+// L107: def r(self, v):
+void Set::snk_h_set_r(Any v)
+{
+    SNK_DEF_RECURSIVE("r", 107, void);
+
+    static constinit const py::dyn::Site site_r_1{"r"};
+    static constinit const py::dyn::Site site_r_2{"r"};
+    Any y = py::dyn::unbound();  SNK_CHECK(108);
+            SNK_ROOTS(this, y, (Any) tmp_2, (Set*) set_1, (Any) aug_item110_12);
+    // L108: if self.n > 0:
+    //           y = [Set(self.n - 1)][0]
+    //           y.r += 1
+    bool tmp_1 = py::dyn::gt(this->n, py::box(Int(0)));  SNK_CHECK_GC(108);
+    if (tmp_1) {
+        // L109: y = [Set(self.n - 1)][0]
+        Any tmp_2 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(109);
+        Set* set_1 = py::init(py::make<Set>(), tmp_2);
+                SNK_KEEP(set_1); SNK_DROP(tmp_2); SNK_CHECK(109);
+        y = py::box(list<Set*>{set_1}.unchecked(0));  SNK_KEEP(y); SNK_DROP(set_1); SNK_GC();
+        Any aug_item110_12 = py::dyn::getattr(site_r_1, y);
+                SNK_KEEP(aug_item110_12); SNK_CHECK(110);
+        aug_item110_12 = py::dyn::iadd(aug_item110_12, py::box(Int(1)));
+                SNK_KEEP(aug_item110_12); SNK_CHECK_GC(110);
+        py::dyn::setattr(site_r_2, y, aug_item110_12);  SNK_CHECK(110);
+    }
+}
+
+// L114: def __init__(self, n):
+SNK_SMALL void InList::init_(Any n)
+{
+    this->n = py::stored<Any>(this, n);
+}
+
+// L117: def __lt__(self, o):
+bool InList::snk_u_ZuZult_Zu(Any o)
+{
+    SNK_DEF_RECURSIVE("__lt__", 117, bool);
+
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, (Any) tmp_2, (InList*) inlist_1, (Any) tmp_3,
+                    (py::shadow::ErasedWide) held);
+    // L118: if self.n == 0:
+    //           return True
+    bool tmp_1 = py::dyn::eq(this->n, py::box(Int(0)));  SNK_CHECK_GC(118);
+    if (tmp_1) {
+        return true;
+    }
+    // L120: x, y = InList(self.n - 1), InList(self.n - 1)
+    Any tmp_2 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(120);
+    InList* inlist_1 = py::init(py::make<InList>(), tmp_2);  SNK_KEEP(inlist_1); SNK_DROP(tmp_2);
+    Any tmp_3 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(120);
+    InList* inlist_2 = py::init(py::make<InList>(), tmp_3);  SNK_DROP(tmp_3);
+    auto held = std::pair<InList*, InList*>{inlist_1, inlist_2};
+            SNK_KEEP(held); SNK_DROP(inlist_1);
+    auto& [x, y] = held;
+    return py::dyn::lt(py::box(list<Any>{py::box(x)}), py::box(list<Any>{py::box(y)}));
+}
+
+// L123: def __gt__(self, o):
+SNK_SMALL bool InList::snk_u_ZuZugt_Zu(Any o)
+{
+    return false;
+}
+
+// L128: def __init__(self, n):
+SNK_SMALL void InTuple::init_(Any n)
+{
+    this->n = py::stored<Any>(this, n);
+}
+
+// L131: def __lt__(self, o):
+bool InTuple::snk_u_ZuZult_Zu(Any o)
+{
+    SNK_DEF_RECURSIVE("__lt__", 131, bool);
+
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, (Any) tmp_2, (InTuple*) intuple_1, (Any) tmp_3,
+                    (py::shadow::ErasedWide) held);
+    // L132: if self.n == 0:
+    //           return True
+    bool tmp_1 = py::dyn::eq(this->n, py::box(Int(0)));  SNK_CHECK_GC(132);
+    if (tmp_1) {
+        return true;
+    }
+    // L134: x, y = InTuple(self.n - 1), InTuple(self.n - 1)
+    Any tmp_2 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(134);
+    InTuple* intuple_1 = py::init(py::make<InTuple>(), tmp_2);
+            SNK_KEEP(intuple_1); SNK_DROP(tmp_2);
+    Any tmp_3 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(134);
+    InTuple* intuple_2 = py::init(py::make<InTuple>(), tmp_3);  SNK_DROP(tmp_3);
+    auto held = std::pair<InTuple*, InTuple*>{intuple_1, intuple_2};
+            SNK_KEEP(held); SNK_DROP(intuple_1);
+    auto& [x, y] = held;
+    return py::dyn::lt(py::box(std::pair<Any, Any>{py::box(x), py::box(Int(1))}),
+            py::box(std::pair<Any, Any>{py::box(y), py::box(Int(2))}));
+}
+
+// L139: def __init__(self, n):
+SNK_SMALL void Sorted::init_(Any n)
+{
+    this->n = py::stored<Any>(this, n);
+}
+
+// L142: def __lt__(self, o):
+bool Sorted::snk_u_ZuZult_Zu(Any o)
+{
+    SNK_DEF_RECURSIVE("__lt__", 142, bool);
+
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, o, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+    // L143: if self.n == 0:
+    //           return True
+    bool tmp_1 = py::dyn::eq(this->n, py::box(Int(0)));  SNK_CHECK_GC(143);
+    if (tmp_1) {
+        return true;
+    }
+    // L145: return len(sorted([Sorted(self.n - 1), Sorted(self.n - 1)])) == 2
+    Any tmp_2 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(145);
+    Any tmp_3 = py::box(py::init(py::make<Sorted>(), tmp_2));  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(145);
+    Any tmp_5 = py::box(py::init(py::make<Sorted>(), tmp_4));  SNK_KEEP(tmp_5); SNK_GC();
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>{tmp_3, tmp_5})});
+            SNK_KEEP(tmp_6); SNK_DROP(o, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(145);
+    Int tmp_7 = py::dyn::len(tmp_6);  SNK_CHECK(145);
+    return tmp_7 == 2;
 }
 
 walk::walk(Any n) : n(n) {}
@@ -351,160 +553,278 @@ Any make(list<const py::Descriptor*> kinds, Int n)
     return py::box(list<Any>{py::box(tcall_value)});
 }
 
-// L78: def alone(x):
-SNK_SMALL Any alone(Node* x)
+// L148: def alone(x):
+SNK_SMALL Any alone(Any x)
 {
-    SNK_DEF("alone", 78, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("alone", 148, Any);
 
-    // L79: return x.n + 1
-    Any tmp_1 = py::dyn::add(x->n, py::box(Int(1)));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(79);
-    return tmp_1;
+    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    // L149: return x.n + 1
+    Any tmp_1 = py::dyn::getattr(site_n_1, x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(149);
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(1)));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(149);
+    return tmp_2;
 }
 
-// L82: def deep(name, f):
+// L152: def deep(name, f):
 void deep(str name, fn<Any()> f)
 {
-    SNK_DEF("deep", 82, void);  SNK_ROOTS(name, f);
+    SNK_DEF("deep", 152, void);  SNK_ROOTS(name, f);
 
     SNK_TRY {
-        f();  SNK_CHECK_GC(84);
-        py::print(name, "ends");  SNK_CHECK_GC(85);
+        f();  SNK_CHECK_GC(154);
+        py::print(name, "ends");  SNK_CHECK_GC(155);
     } SNK_EXCEPT(RecursionError, e) {
-        py::print(name, "RecursionError", py::text_of_exception(e));  SNK_CHECK_GC(87);
+        py::print(name, "RecursionError", py::text_of_exception(e));  SNK_CHECK_GC(157);
     } SNK_END_TRY
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF_RECURSIVE("<lambda>", 96, Any);  SNK_ROOTS((Any) pick_1);
+    SNK_DEF_RECURSIVE("<lambda>", 166, Any);  SNK_ROOTS((Any) pick_1);
 
-    // L96: pick(fs, 100000)
+    // L166: pick(fs, 100000)
     Any pick_1 = dynamic_recursion::pick(fs->value, py::box(Int(100000)));
-            SNK_KEEP(pick_1); SNK_CHECK_GC(96);
+            SNK_KEEP(pick_1); SNK_CHECK_GC(166);
     return pick_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 98, Any);  SNK_ROOTS((Int) down_1);
+    SNK_DEF_RECURSIVE("<lambda>", 168, Any);
 
-    // L98: b.down(b)
-    Int down_1 = b->down(b);  SNK_KEEP(down_1); SNK_CHECK_GC(98);
-    return py::box(down_1);
+    static constinit const py::dyn::Site site_down_1{"down"};  SNK_ROOTS((Any) tmp_1);
+    // L168: b.down(b)
+    Any tmp_1 = py::dyn::is_exactly_plainly<Node>(b->value)
+            ? py::dyn::as_a<Node>(b->value)->down(b->value)
+            : py::dyn::callmethod(site_down_1, b->value, {b->value});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(168);
+    return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 99, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 169, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L99: b + 1
-    Any tmp_1 = py::dyn::add(py::box(b), py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(99);
+    // L169: b + 1
+    Any tmp_1 = py::dyn::add(b->value, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(169);
     return tmp_1;
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 100, Any);  SNK_ROOTS((Int) depth_1);
+    SNK_DEF_RECURSIVE("<lambda>", 170, Any);
 
-    // L100: b.depth
-    Int depth_1 = b->depth();  SNK_KEEP(depth_1); SNK_CHECK_GC(100);
-    return py::box(depth_1);
+    static constinit const py::dyn::Site site_depth_1{"depth"};  SNK_ROOTS((Any) tmp_1);
+    // L170: b.depth
+    Any tmp_1 = py::dyn::getattr(site_depth_1, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(170);
+    return tmp_1;
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 101, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 171, Any);
 
-    // L101: b < b
-    bool _lt_1 = b->snk_u_ZuZult_Zu(py::box(b));  SNK_CHECK_GC(101);
-    return py::box(_lt_1);
+    // L171: b < b
+    bool tmp_1 = py::dyn::lt(b->value, b->value);  SNK_CHECK_GC(171);
+    return py::box(tmp_1);
 }
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 102, Any);  SNK_ROOTS((Int) by_key_1);
+    SNK_DEF("<lambda>", 172, Any);  SNK_ROOTS((Int) by_key_1);
 
-    // L102: by_key([3, 1, 2], 100000)
+    // L172: by_key([3, 1, 2], 100000)
     Int by_key_1 = dynamic_recursion::by_key(list<Int>{3, 1, 2}, 100000);
-            SNK_KEEP(by_key_1); SNK_CHECK_GC(102);
+            SNK_KEEP(by_key_1); SNK_CHECK_GC(172);
     return py::box(by_key_1);
 }
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 103, Any);  SNK_ROOTS((Any) make_1);
+    SNK_DEF_RECURSIVE("<lambda>", 179, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L103: make([Made], 100000)
+    // L179: setattr(high, "q", 1)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr",
+            {high->value, py::box(str("q")), py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(179);
+    return tmp_1;
+}
+
+Any lambda_closure_8::operator()()
+{
+    SNK_DEF("<lambda>", 180, Any);
+    SNK_ROOTS((py::stack<InList>) inlist_obj, (py::stack<InList>) inlist_obj_1,
+            (InList*) part_ordered, (InList*) part_ordered_with);
+
+    py::stack<InList> inlist_obj;  SNK_KEEP(inlist_obj);
+    py::stack<InList> inlist_obj_1;  SNK_KEEP(inlist_obj_1);
+    // L180: InList(100000) < InList(1)
+    InList* part_ordered = py::init(inlist_obj.make(), py::box(Int(100000)));
+            SNK_KEEP(part_ordered); SNK_GC();
+    InList* part_ordered_with = py::init(inlist_obj_1.make(), py::box(Int(1)));
+            SNK_KEEP(part_ordered_with); SNK_GC();
+    bool part_order = part_ordered->snk_u_ZuZult_Zu(py::box(part_ordered_with));
+            SNK_DROP(part_ordered, part_ordered_with); SNK_CHECK_GC(180);
+    return py::box(part_order);
+}
+
+Any lambda_closure_9::operator()()
+{
+    SNK_DEF("<lambda>", 181, Any);
+    SNK_ROOTS((py::stack<InTuple>) intuple_obj, (py::stack<InTuple>) intuple_obj_1);
+
+    py::stack<InTuple> intuple_obj;  SNK_KEEP(intuple_obj);
+    py::stack<InTuple> intuple_obj_1;  SNK_KEEP(intuple_obj_1);
+    // L181: InTuple(100000) < InTuple(1)
+    bool _lt_1 = py::init(intuple_obj_1.make(),
+            py::box(Int(100000)))->snk_u_ZuZult_Zu(
+            py::box(py::init(intuple_obj.make(), py::box(Int(1)))));  SNK_CHECK_GC(181);
+    return py::box(_lt_1);
+}
+
+Any lambda_closure_10::operator()()
+{
+    SNK_DEF_RECURSIVE("<lambda>", 182, Any);
+    SNK_ROOTS((py::stack<Sorted>) sorted_obj, (py::stack<Sorted>) sorted_obj_1);
+
+    py::stack<Sorted> sorted_obj;  SNK_KEEP(sorted_obj);
+    py::stack<Sorted> sorted_obj_1;  SNK_KEEP(sorted_obj_1);
+    // L182: Sorted(100000) < Sorted(1)
+    bool _lt_1 = py::init(sorted_obj_1.make(),
+            py::box(Int(100000)))->snk_u_ZuZult_Zu(
+            py::box(py::init(sorted_obj.make(), py::box(Int(1)))));  SNK_CHECK_GC(182);
+    return py::box(_lt_1);
+}
+
+Any lambda_closure_11::operator()()
+{
+    SNK_DEF("<lambda>", 183, Any);  SNK_ROOTS((Any) make_1);
+
+    // L183: make([Made], 100000)
     Any make_1 = dynamic_recursion::make(list<const py::Descriptor*>{&Made::descriptor}, 100000);
-            SNK_KEEP(make_1); SNK_CHECK_GC(103);
+            SNK_KEEP(make_1); SNK_CHECK_GC(183);
     return make_1;
 }
 
-// L90: def main():
+// L160: def main():
 void main()
 {
-    SNK_DEF("main", 90, void);
+    SNK_DEF("main", 160, void);
 
     py::Cell<Any>* fs = py::make<py::Cell<Any>>();
-    // L91: fs = [even, odd]
-    Any tmp_1 = py::dyn::unbound();  SNK_CHECK(91);
-    fs->value = py::stored<Any>(fs, tmp_1);  SNK_CHECK(91);
-            SNK_ROOTS(fs, tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) held92, (Any) held92_2, (Node*) a,
-                    (Int) held94, (Any) held94_2, (Int) held94_3, (Any) held94_5, (Int) held95,
-                    (Any) held95_2, (Int) held95_3, (Node*) b);
-    // L91: fs = [even, odd]
-    Any tmp_2 =
+    py::Cell<Any>* b = py::make<py::Cell<Any>>();
+    py::Cell<Any>* high = py::make<py::Cell<Any>>();
+    static constinit const py::dyn::Site site_down_1{"down"};
+    static constinit const py::dyn::Site site_depth_1{"depth"};
+    static constinit const py::dyn::Site site_p_1{"p"};
+    static constinit const py::dyn::Site site_q_1{"q"};
+    static constinit const py::dyn::Site site_r_1{"r"};
+            SNK_ROOTS(fs, b, high, (py::stack<InList>) inlist_obj, (py::stack<InList>) inlist_obj_1,
+                    (py::stack<InTuple>) intuple_obj, (py::stack<InTuple>) intuple_obj_1,
+                    (py::stack<Sorted>) sorted_obj, (py::stack<Sorted>) sorted_obj_1, (Any) tmp_1,
+                    (Any) a, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) held162,
+                    (Any) held162_2, (Any) held164, (Any) held164_2, (Any) held164_3,
+                    (Any) held164_5, (Int) held165, (Any) held165_2, (Int) held165_3, (Set*) set_1,
+                    (InList*) part_ordered, (InList*) part_ordered_with, (Set*) set_2);
+    py::stack<InList> inlist_obj;  SNK_KEEP(inlist_obj);
+    py::stack<InList> inlist_obj_1;  SNK_KEEP(inlist_obj_1);
+    py::stack<InTuple> intuple_obj;  SNK_KEEP(intuple_obj);
+    py::stack<InTuple> intuple_obj_1;  SNK_KEEP(intuple_obj_1);
+    py::stack<Sorted> sorted_obj;  SNK_KEEP(sorted_obj);
+    py::stack<Sorted> sorted_obj_1;  SNK_KEEP(sorted_obj_1);
+    // L161: fs = [even, odd]
+    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(161);
+    fs->value = py::stored<Any>(fs, tmp_1);  SNK_CHECK(161);
+    Any a = py::dyn::unbound();  SNK_KEEP(a); SNK_CHECK(161);
+    // L161: fs = [even, odd]
+    Any tmp_2 = py::dyn::unbound();  SNK_KEEP(tmp_2); SNK_CHECK(161);
+    b->value = py::stored<Any>(b, tmp_2);  SNK_CHECK(161);
+    // L161: fs = [even, odd]
+    Any tmp_3 = py::dyn::unbound();  SNK_KEEP(tmp_3); SNK_CHECK(161);
+    high->value = py::stored<Any>(high, tmp_3);  SNK_CHECK(161);
+    // L161: fs = [even, odd]
+    Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_recursion::even>,
             fn<Any(Any, Any)>>(dynamic_recursion::even,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"fs", 0, false}, {"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"even", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(91);
-    Any tmp_3 =
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_4); SNK_CHECK_GC(161);
+    Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_recursion::odd>,
             fn<Any(Any, Any)>>(dynamic_recursion::odd,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"fs", 0, false}, {"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"odd", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(91);
-    fs->value = py::stored<Any>(fs, py::box(list<Any>{tmp_2, tmp_3}));  SNK_GC();
-    // L92: print(pick(fs, 10), pick(fs, 101))
-    Any held92 = dynamic_recursion::pick(fs->value, py::box(Int(10)));
-            SNK_KEEP(held92); SNK_CHECK_GC(92);
-    Any held92_2 = dynamic_recursion::pick(fs->value, py::box(Int(101)));
-            SNK_KEEP(held92_2); SNK_CHECK_GC(92);
-    py::print_in_turn(held92, held92_2);  SNK_CHECK_GC(92);
-    Node* a = py::init(py::make<Node>(), py::box(Int(20)));  SNK_KEEP(a); SNK_GC();
-    // L94: print(a.down(a), (a + 1), a.depth, a < Node(21), alone(a))
-    Int held94 = a->down(a);  SNK_KEEP(held94); SNK_CHECK(94);
-    Any held94_2 = py::dyn::add(py::box(a), py::box(Int(1)));  SNK_KEEP(held94_2); SNK_CHECK_GC(94);
-    Int held94_3 = a->depth();  SNK_KEEP(held94_3); SNK_CHECK(94);
-    bool held94_4 = a->snk_u_ZuZult_Zu(py::box(py::init(py::make<Node>(), py::box(Int(21)))));
-            SNK_CHECK_GC(94);
-    Any held94_5 = dynamic_recursion::alone(a);  SNK_KEEP(held94_5); SNK_CHECK(94);
-    py::print_in_turn(held94, held94_2, held94_3, held94_4, held94_5);  SNK_CHECK_GC(94);
-    // L95: print(by_key([3, 1, 2], 5), list(walk(5)), len(make([Made], 7)))
-    Int held95 = dynamic_recursion::by_key(list<Int>{3, 1, 2}, 5);  SNK_KEEP(held95); SNK_CHECK(95);
-    Any held95_2 = py::dyn::run(py::dyn::Op(49), "list",
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(161);
+    fs->value = py::stored<Any>(fs, py::box(list<Any>{tmp_4, tmp_5}));  SNK_GC();
+    // L162: print(pick(fs, 10), pick(fs, 101))
+    Any held162 = dynamic_recursion::pick(fs->value, py::box(Int(10)));
+            SNK_KEEP(held162); SNK_CHECK_GC(162);
+    Any held162_2 = dynamic_recursion::pick(fs->value, py::box(Int(101)));
+            SNK_KEEP(held162_2); SNK_CHECK_GC(162);
+    py::print_in_turn(held162, held162_2);  SNK_CHECK_GC(162);
+    a = py::box(py::init(py::make<Node>(), py::box(Int(20))));  SNK_KEEP(a); SNK_GC();
+    // L164: print(a.down(a), (a + 1), a.depth, a < Node(21), alone(a))
+    Any held164 = py::dyn::is_exactly_plainly<Node>(a) ? py::dyn::as_a<Node>(a)->down(a)
+            : py::dyn::callmethod(site_down_1, a, {a});  SNK_KEEP(held164, a); SNK_CHECK(164);
+    Any held164_2 = py::dyn::add(a, py::box(Int(1)));  SNK_KEEP(held164_2); SNK_CHECK_GC(164);
+    Any held164_3 = py::dyn::getattr(site_depth_1, a);  SNK_KEEP(held164_3); SNK_CHECK(164);
+    bool held164_4 = py::dyn::lt(a, py::box(py::init(py::make<Node>(), py::box(Int(21)))));
+            SNK_CHECK_GC(164);
+    Any held164_5 = dynamic_recursion::alone(a);  SNK_KEEP(held164_5); SNK_CHECK(164);
+    py::print_in_turn(held164, held164_2, held164_3, held164_4, held164_5);  SNK_CHECK_GC(164);
+    // L165: print(by_key([3, 1, 2], 5), list(walk(5)), len(make([Made], 7)))
+    Int held165 = dynamic_recursion::by_key(list<Int>{3, 1, 2}, 5);
+            SNK_KEEP(held165); SNK_CHECK(165);
+    Any held165_2 = py::dyn::run(py::dyn::Op(49), "list",
             {py::dyn::from_generator(py::make<dynamic_recursion::walk>(py::box(Int(5))))});
-            SNK_KEEP(held95_2);
-            SNK_DROP(a, held92, held92_2, held94_2, held94_5, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(95);
+            SNK_KEEP(held165_2);
+            SNK_DROP(held162, held162_2, held164, held164_2, held164_3, held164_5, tmp_1, tmp_2);
+            SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(165);
     Any make_1 = dynamic_recursion::make(list<const py::Descriptor*>{&Made::descriptor}, 7);
-            SNK_CHECK(95);
-    Int held95_3 = py::dyn::len(make_1);  SNK_KEEP(held95_3); SNK_CHECK(95);
-    py::print_in_turn(held95, held95_2, held95_3);  SNK_DROP(held95_2); SNK_CHECK_GC(95);
-    dynamic_recursion::deep("pick", lambda_closure_1{fs});  SNK_DROP(fs); SNK_CHECK(96);
-    Node* b = py::init(py::make<Node>(), py::box(Int(100000)));  SNK_KEEP(b); SNK_GC();
-    dynamic_recursion::deep("down", lambda_closure_2{b});  SNK_CHECK(98);
-    dynamic_recursion::deep("add", lambda_closure_3{b});  SNK_CHECK(99);
-    dynamic_recursion::deep("depth", lambda_closure_4{b});  SNK_CHECK(100);
-    dynamic_recursion::deep("lt", lambda_closure_5{b});  SNK_DROP(b); SNK_CHECK(101);
-    dynamic_recursion::deep("key", lambda_closure_6{});  SNK_CHECK(102);
-    dynamic_recursion::deep("make", lambda_closure_7{});  SNK_CHECK(103);
+            SNK_CHECK(165);
+    Int held165_3 = py::dyn::len(make_1);  SNK_KEEP(held165_3); SNK_CHECK(165);
+    py::print_in_turn(held165, held165_2, held165_3);  SNK_DROP(held165_2); SNK_CHECK_GC(165);
+    dynamic_recursion::deep("pick", lambda_closure_1{fs});  SNK_DROP(fs); SNK_CHECK(166);
+    b->value = py::stored<Any>(b, py::box(py::init(py::make<Node>(), py::box(Int(100000)))));
+            SNK_GC();
+    dynamic_recursion::deep("down", lambda_closure_2{b});  SNK_CHECK(168);
+    dynamic_recursion::deep("add", lambda_closure_3{b});  SNK_CHECK(169);
+    dynamic_recursion::deep("depth", lambda_closure_4{b});  SNK_CHECK(170);
+    dynamic_recursion::deep("lt", lambda_closure_5{b});  SNK_DROP(b); SNK_CHECK(171);
+    dynamic_recursion::deep("key", lambda_closure_6{});  SNK_CHECK(172);
+    // L173: a = Set(5)
+    Set* set_1 = py::init(py::make<Set>(), py::box(Int(5)));  SNK_KEEP(set_1); SNK_CHECK_GC(173);
+    a = py::box(set_1);  SNK_KEEP(a); SNK_DROP(set_1); SNK_GC();
+    py::dyn::setattr(site_p_1, a, py::box(Int(1)));  SNK_CHECK_GC(174);
+    py::dyn::setattr(site_q_1, a, py::box(Int(1)));  SNK_CHECK_GC(175);
+    py::dyn::setattr(site_r_1, a, py::box(Int(1)));  SNK_CHECK_GC(176);
+    // L177: print(InList(4) < InList(5), InTuple(4) < InTuple(5), Sorted(3) < Sorted(3))
+    InList* part_ordered = py::init(inlist_obj.make(), py::box(Int(4)));
+            SNK_KEEP(part_ordered); SNK_GC();
+    InList* part_ordered_with = py::init(inlist_obj_1.make(), py::box(Int(5)));
+            SNK_KEEP(part_ordered_with); SNK_GC();
+    bool part_order = part_ordered->snk_u_ZuZult_Zu(py::box(part_ordered_with));
+            SNK_DROP(part_ordered, part_ordered_with); SNK_CHECK_GC(177);
+    bool _lt_1 = py::init(intuple_obj_1.make(),
+            py::box(Int(4)))->snk_u_ZuZult_Zu(
+            py::box(py::init(intuple_obj.make(), py::box(Int(5)))));  SNK_CHECK_GC(177);
+    bool _lt_2 = py::init(sorted_obj_1.make(),
+            py::box(Int(3)))->snk_u_ZuZult_Zu(
+            py::box(py::init(sorted_obj.make(), py::box(Int(3)))));  SNK_CHECK_GC(177);
+    py::print(part_order, _lt_1, _lt_2);  SNK_GC();
+    // L178: high = Set(100000)
+    Set* set_2 = py::init(py::make<Set>(), py::box(Int(100000)));
+            SNK_KEEP(set_2); SNK_CHECK_GC(178);
+    high->value = py::stored<Any>(high, py::box(set_2));  SNK_DROP(set_2); SNK_GC();
+    dynamic_recursion::deep("setter", lambda_closure_7{high});  SNK_DROP(high); SNK_CHECK(179);
+    dynamic_recursion::deep("in a list", lambda_closure_8{});  SNK_CHECK(180);
+    dynamic_recursion::deep("in a tuple", lambda_closure_9{});  SNK_DROP(a); SNK_CHECK(181);
+    dynamic_recursion::deep("sorted", lambda_closure_10{});  SNK_CHECK(182);
+    dynamic_recursion::deep("make", lambda_closure_11{});  SNK_CHECK(183);
 }
 
 // dynamic_recursion.py's top, which the initialisation runs.
@@ -512,7 +832,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_recursion::main();  SNK_CHECK_GC(106);
+    dynamic_recursion::main();  SNK_CHECK_GC(186);
 }
 
 // The module's initialisation (dynamic_recursion.py's top): it runs once, at the first import of
@@ -530,12 +850,12 @@ void snk_h_init()
     }
 }
 
-// L106: main()
+// L186: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_recursion::snk_h_init();  SNK_CHECK(106);
+    dynamic_recursion::snk_h_init();  SNK_CHECK(186);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -555,6 +875,39 @@ void Made::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Made, "Made", "__main__");
+
+void Set::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+    py::trace(t, this->_p);
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(Set, "Set", "__main__");
+
+void InList::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(InList, "InList", "__main__");
+
+void InTuple::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(InTuple, "InTuple", "__main__");
+
+void Sorted::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(Sorted, "Sorted", "__main__");
 
 void walk::trace_fields(py::Tracer& t) const
 {
@@ -601,6 +954,17 @@ void lambda_closure_5::trace_fields(py::Tracer& t) const
 
 void lambda_closure_6::trace_fields(py::Tracer&) const {}
 
-void lambda_closure_7::trace_fields(py::Tracer&) const {}
+void lambda_closure_7::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->high);
+}
+
+void lambda_closure_8::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_9::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_10::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_11::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_recursion

@@ -12,6 +12,7 @@
 // interrupt, and too deep a call is a RecursionError.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module dynamic_recursion;
@@ -41,10 +42,10 @@ struct Node : Object {
     SNK_SMALL void init_(Any n);
 
     // L28: def down(self, to):
-    Int down(Node* to);
+    Any down(Any to);
 
     // L33: def up(self, to):
-    Int up(Node* to);
+    Any up(Any to);
 
     // L36: def __add__(self, other):
     Any operator+(Any other);
@@ -67,6 +68,89 @@ struct Made : Object {
 
     // L74: def __init__(self, kinds, n):
     void init_(list<const py::Descriptor*> kinds, Int n);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L78: class Set:
+struct Set : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any n{};
+    Any _p{};
+    Any dyn_attrs_{};
+
+    // L79: def __init__(self, n):
+    SNK_SMALL void init_(Any n);
+
+    // L84: def p(self):
+    SNK_SMALL Any p();
+
+    // L88: def p(self, v):
+    void snk_h_set_p(Any v);
+
+    // L94: def q(self):
+    SNK_SMALL Any q();
+
+    // L98: def q(self, v):
+    void snk_h_set_q(Any v);
+
+    // L103: def r(self):
+    SNK_SMALL Any r();
+
+    // L107: def r(self, v):
+    void snk_h_set_r(Any v);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L113: class InList:
+struct InList : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any n{};
+    Any dyn_attrs_{};
+
+    // L114: def __init__(self, n):
+    SNK_SMALL void init_(Any n);
+
+    // L117: def __lt__(self, o):
+    bool snk_u_ZuZult_Zu(Any o);
+
+    // L123: def __gt__(self, o):
+    SNK_SMALL bool snk_u_ZuZugt_Zu(Any o);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L127: class InTuple:
+struct InTuple : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any n{};
+    Any dyn_attrs_{};
+
+    // L128: def __init__(self, n):
+    SNK_SMALL void init_(Any n);
+
+    // L131: def __lt__(self, o):
+    bool snk_u_ZuZult_Zu(Any o);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L138: class Sorted:
+struct Sorted : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any n{};
+    Any dyn_attrs_{};
+
+    // L139: def __init__(self, n):
+    SNK_SMALL void init_(Any n);
+
+    // L142: def __lt__(self, o):
+    bool snk_u_ZuZult_Zu(Any o);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -123,13 +207,13 @@ Int by_key(list<Int> xs, Int n);
 // L67: def make(kinds, n):
 Any make(list<const py::Descriptor*> kinds, Int n);
 
-// L78: def alone(x):
-SNK_SMALL Any alone(Node* x);
+// L148: def alone(x):
+SNK_SMALL Any alone(Any x);
 
-// L82: def deep(name, f):
+// L152: def deep(name, f):
 void deep(str name, fn<Any()> f);
 
-// L96: lambda:
+// L166: lambda:
 struct lambda_closure_1 {
     py::Cell<Any>* fs;
     Any operator()();
@@ -137,53 +221,82 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L98: lambda:
+// L168: lambda:
 struct lambda_closure_2 {
-    Node* b;
+    py::Cell<Any>* b;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L99: lambda:
+// L169: lambda:
 struct lambda_closure_3 {
-    Node* b;
+    py::Cell<Any>* b;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L100: lambda:
+// L170: lambda:
 struct lambda_closure_4 {
-    Node* b;
+    py::Cell<Any>* b;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L101: lambda:
+// L171: lambda:
 struct lambda_closure_5 {
-    Node* b;
+    py::Cell<Any>* b;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L102: lambda:
+// L172: lambda:
 struct lambda_closure_6 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L103: lambda:
+// L179: lambda:
 struct lambda_closure_7 {
+    py::Cell<Any>* high;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L180: lambda:
+struct lambda_closure_8 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L90: def main():
+// L181: lambda:
+struct lambda_closure_9 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L182: lambda:
+struct lambda_closure_10 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L183: lambda:
+struct lambda_closure_11 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L160: def main():
 void main();
 
 // dynamic_recursion.py's top, which the initialisation runs.
@@ -193,7 +306,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L106: main()
+// L186: main()
 void snk_h_start();
 
 // the names of class Node for dynamic code (snakehead::dyn::ClassTable)
@@ -211,12 +324,10 @@ inline const py::dyn::Method snk_dyn_Node_methods_[] = {
         return Any(); }},
     {"down", snk_dyn_Node_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<Node>(a[0], false); if (py::raised()) return Any();
-        return py::box(static_cast<Node*>(o)->down(a0_)); }},
+         return static_cast<Node*>(o)->down(a[0]); }},
     {"up", snk_dyn_Node_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<Node>(a[0], false); if (py::raised()) return Any();
-        return py::box(static_cast<Node*>(o)->up(a0_)); }},
+         return static_cast<Node*>(o)->up(a[0]); }},
     {"__add__", snk_dyn_Node_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Node*>(o)->operator+(a[0]); }},
@@ -251,5 +362,112 @@ inline const py::dyn::ClassTable snk_dyn_Made_{&Made::descriptor, snk_dyn_Made_f
         [](Object* o) -> Any* { return &static_cast<Made*>(o)->dyn_attrs_; }, snk_dyn_Made_init_, 2,
         nullptr, "Made.__init__", 0, nullptr, 0, &py::dyn::clone_object<Made>};
 inline const bool snk_dyn_Made_registered_ = py::dyn::register_class(&snk_dyn_Made_);
+
+// the names of class Set for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_Set_fields_[] = {
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Set*>(o)->n; }),
+    py::dyn::any_field("_p", [](Object* o) -> Any* { return &static_cast<Set*>(o)->_p; }),
+};
+inline const py::dyn::Param snk_dyn_Set_params0_[] = {{"n", 0, false}};
+inline const py::dyn::Method snk_dyn_Set_methods_[] = {
+    {"__init__", snk_dyn_Set_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Set*>(o)->init_(a[0]);
+        return Any(); }},
+};
+inline const py::dyn::Field snk_dyn_Set_attrs_[] = {
+    {"p", [](Object* o) -> Any { return static_cast<Set*>(o)->p(); }, &py::dyn::property_set, false,
+        nullptr, nullptr, [](Object* o, const Any& v) { const auto x_ = v;
+        if (!py::raised()) static_cast<Set*>(o)->snk_h_set_p(x_); }},
+    {"q", [](Object* o) -> Any { return static_cast<Set*>(o)->q(); }, &py::dyn::property_set, false,
+        nullptr, nullptr, [](Object* o, const Any& v) { const auto x_ = v;
+        if (!py::raised()) static_cast<Set*>(o)->snk_h_set_q(x_); }},
+    {"r", [](Object* o) -> Any { return static_cast<Set*>(o)->r(); }, &py::dyn::property_set, false,
+        nullptr, nullptr, [](Object* o, const Any& v) { const auto x_ = v;
+        if (!py::raised()) static_cast<Set*>(o)->snk_h_set_r(x_); }},
+};
+inline const py::dyn::Param snk_dyn_Set_init_[] = {{"n", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Set_{&Set::descriptor, snk_dyn_Set_fields_, 2,
+        snk_dyn_Set_methods_, 1, snk_dyn_Set_attrs_, 3,
+        [](Object* o) -> Any* { return &static_cast<Set*>(o)->dyn_attrs_; }, snk_dyn_Set_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Set>(), a[0]))); },
+        "Set.__init__", 0, nullptr, 0, &py::dyn::clone_object<Set>};
+inline const bool snk_dyn_Set_registered_ = py::dyn::register_class(&snk_dyn_Set_);
+
+// the names of class InList for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_InList_fields_[] = {
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<InList*>(o)->n; }),
+};
+inline const py::dyn::Param snk_dyn_InList_params0_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_InList_params1_[] = {{"o", 0, false}};
+inline const py::dyn::Param snk_dyn_InList_params2_[] = {{"o", 0, false}};
+inline const py::dyn::Method snk_dyn_InList_methods_[] = {
+    {"__init__", snk_dyn_InList_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<InList*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__lt__", snk_dyn_InList_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<InList*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+    {"__gt__", snk_dyn_InList_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<InList*>(o)->snk_u_ZuZugt_Zu(a[0])); }},
+};
+inline const py::dyn::Param snk_dyn_InList_init_[] = {{"n", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_InList_{&InList::descriptor, snk_dyn_InList_fields_, 1,
+        snk_dyn_InList_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<InList*>(o)->dyn_attrs_; },
+        snk_dyn_InList_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<InList>(), a[0]))); },
+        "InList.__init__", 0, nullptr, 0, &py::dyn::clone_object<InList>};
+inline const bool snk_dyn_InList_registered_ = py::dyn::register_class(&snk_dyn_InList_);
+
+// the names of class InTuple for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_InTuple_fields_[] = {
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<InTuple*>(o)->n; }),
+};
+inline const py::dyn::Param snk_dyn_InTuple_params0_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_InTuple_params1_[] = {{"o", 0, false}};
+inline const py::dyn::Method snk_dyn_InTuple_methods_[] = {
+    {"__init__", snk_dyn_InTuple_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<InTuple*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__lt__", snk_dyn_InTuple_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<InTuple*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+};
+inline const py::dyn::Param snk_dyn_InTuple_init_[] = {{"n", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_InTuple_{&InTuple::descriptor, snk_dyn_InTuple_fields_, 1,
+        snk_dyn_InTuple_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<InTuple*>(o)->dyn_attrs_; },
+        snk_dyn_InTuple_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<InTuple>(), a[0]))); },
+        "InTuple.__init__", 0, nullptr, 0, &py::dyn::clone_object<InTuple>};
+inline const bool snk_dyn_InTuple_registered_ = py::dyn::register_class(&snk_dyn_InTuple_);
+
+// the names of class Sorted for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_Sorted_fields_[] = {
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Sorted*>(o)->n; }),
+};
+inline const py::dyn::Param snk_dyn_Sorted_params0_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_Sorted_params1_[] = {{"o", 0, false}};
+inline const py::dyn::Method snk_dyn_Sorted_methods_[] = {
+    {"__init__", snk_dyn_Sorted_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Sorted*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__lt__", snk_dyn_Sorted_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Sorted*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+};
+inline const py::dyn::Param snk_dyn_Sorted_init_[] = {{"n", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Sorted_{&Sorted::descriptor, snk_dyn_Sorted_fields_, 1,
+        snk_dyn_Sorted_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Sorted*>(o)->dyn_attrs_; },
+        snk_dyn_Sorted_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sorted>(), a[0]))); },
+        "Sorted.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sorted>};
+inline const bool snk_dyn_Sorted_registered_ = py::dyn::register_class(&snk_dyn_Sorted_);
 
 }  // namespace snk::dynamic_recursion

@@ -452,9 +452,9 @@ bool Raises::snk_u_ZuZult_Zu(Raises* other)
 }
 
 // L107: total_ordering class Raises:
-SNK_SMALL bool Raises::snk_u_ZuZule_Zu(Raises* other)
+bool Raises::snk_u_ZuZule_Zu(Raises* other)
 {
-    SNK_DEF("__le__", 107, bool);
+    SNK_DEF_RECURSIVE("__le__", 107, bool);
 
     // L107: total_ordering
     bool _lt_1 = snk_u_ZuZult_Zu(other);  SNK_CHECK(107);
@@ -467,9 +467,9 @@ SNK_SMALL bool Raises::snk_u_ZuZule_Zu(Raises* other)
 }
 
 // L107: total_ordering class Raises:
-SNK_SMALL bool Raises::snk_u_ZuZugt_Zu(Raises* other)
+bool Raises::snk_u_ZuZugt_Zu(Raises* other)
 {
-    SNK_DEF("__gt__", 107, bool);
+    SNK_DEF_RECURSIVE("__gt__", 107, bool);
 
     // L107: total_ordering
     bool _lt_1 = snk_u_ZuZult_Zu(other);  SNK_CHECK(107);

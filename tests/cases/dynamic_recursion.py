@@ -75,6 +75,76 @@ class Made:
         self.below = make(kinds, n - 1)
 
 
+class Set:
+    def __init__(self, n):
+        self.n = n
+        self._p = None
+
+    @property
+    def p(self):
+        return self._p
+
+    @p.setter
+    def p(self, v):
+        if self.n > 0:
+            y = [Set(self.n - 1)][0]
+            y.p = v
+
+    @property
+    def q(self):
+        return 1
+
+    @q.setter
+    def q(self, v):
+        if self.n > 0:
+            setattr([Set(self.n - 1)][0], "q", v)
+
+    @property
+    def r(self):
+        return 1
+
+    @r.setter
+    def r(self, v):
+        if self.n > 0:
+            y = [Set(self.n - 1)][0]
+            y.r += 1
+
+
+class InList:
+    def __init__(self, n):
+        self.n = n
+
+    def __lt__(self, o):
+        if self.n == 0:
+            return True
+        x, y = InList(self.n - 1), InList(self.n - 1)
+        return [x] < [y]
+
+    def __gt__(self, o):
+        return False
+
+
+class InTuple:
+    def __init__(self, n):
+        self.n = n
+
+    def __lt__(self, o):
+        if self.n == 0:
+            return True
+        x, y = InTuple(self.n - 1), InTuple(self.n - 1)
+        return (x, 1) < (y, 2)
+
+
+class Sorted:
+    def __init__(self, n):
+        self.n = n
+
+    def __lt__(self, o):
+        if self.n == 0:
+            return True
+        return len(sorted([Sorted(self.n - 1), Sorted(self.n - 1)])) == 2
+
+
 def alone(x):
     return x.n + 1
 
@@ -100,6 +170,16 @@ def main():
     deep("depth", lambda: b.depth)
     deep("lt", lambda: b < b)
     deep("key", lambda: by_key([3, 1, 2], 100000))
+    a = Set(5)
+    a.p = 1
+    a.q = 1
+    a.r = 1
+    print(InList(4) < InList(5), InTuple(4) < InTuple(5), Sorted(3) < Sorted(3))
+    high = Set(100000)
+    deep("setter", lambda: setattr(high, "q", 1))
+    deep("in a list", lambda: InList(100000) < InList(1))
+    deep("in a tuple", lambda: InTuple(100000) < InTuple(1))
+    deep("sorted", lambda: Sorted(100000) < Sorted(1))
     deep("make", lambda: make([Made], 100000))
 
 
