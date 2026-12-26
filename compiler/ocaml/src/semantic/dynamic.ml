@@ -878,6 +878,48 @@ let cached_properties (body : A.stmt list) =
     | _ -> [ Ast_walk.map_blocks (List.concat_map (stmt ~in_class:false)) s ] in
   if !named = [] && !modules = [] then body else List.concat_map (stmt ~in_class:false) body
 
+(* A method under a decorator of the program's, or of a module: an attribute of the class, the decorator's result, and the method under
+   a name of its own that the function given to the decorator calls:
+
+       @log                              def _snk_function_C_go():
+       def go(self, x): ...    -->           def go(self, *a, **k): return self._snk_plain_C_go( *a, **k)
+                                             return go
+                                         class C:
+                                             def _snk_plain_C_go(self, x): ...
+                                             go = log(_snk_function_C_go())
+
+   Not a property, a class or static method, nor what the compiler knows (Decl.declare_method). *)
+let decorated_methods (body : A.stmt list) =
+  let known (d : A.expr) =
+    let name = match (match d.desc with A.Call (f, _, _) -> f | _ -> d).desc with A.Name n | A.Attribute (_, n) -> n | _ -> "" in
+    List.mem name [ "property"; "staticmethod"; "classmethod"; "abstractmethod"; "abstractproperty"; "setter"; "getter"; "deleter"; "override"; "final"; "overload";
+                    "cache"; "lru_cache"; "cached_property"; "contextmanager"; "asynccontextmanager"; "no_type_check"; "deprecated"; "noraise"; "noalloc"; "tag" ] in
+  let rec stmt (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      let made = ref [] in
+      let cbody = List.concat_map (fun (b : A.stmt) -> match b.s with
+          | A.FunctionDef ({ decorators = _ :: _ as ds; fargs; is_async = false; _ } as f)
+            when not (List.exists known ds) && f.fname <> "__init__" && fargs.posonlyargs @ fargs.args <> [] ->
+            let l = (List.hd ds).loc in
+            let e k desc = A.mk desc { l with col = l.col + k } and st k s = { A.s; sloc = { l with A.col = l.col + k } } in
+            let plain = Printf.sprintf "_snk_plain_%s_%s" c.cname f.fname and make = Printf.sprintf "_snk_function_%s_%s" c.cname f.fname in
+            let arg name = { A.name; annotation = None; aloc = l } in
+            let none = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+            let call = e 1 (A.Call (e 1 (A.Attribute (e 1 (A.Name "self"), plain)), [ e 2 (A.Starred (e 2 (A.Name "a"))) ],
+                                    [ { A.arg = None; value = e 3 (A.Name "k"); kloc = l } ])) in
+            let doc = match f.body with { A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d :: _ -> [ d ] | _ -> [] in
+            let def ?(args = none) fname body = A.FunctionDef { f with fname; fargs = args; body; decorators = []; returns = None; type_params = [] } in
+            made := !made @ [ st 0 (def make [ st 1 (def ~args:{ none with args = [ arg "self" ]; vararg = Some (arg "a"); kwarg = Some (arg "k") } f.fname
+                                                      (doc @ [ st 2 (A.Return (Some call)) ]));
+                                               st 3 (A.Return (Some (e 3 (A.Name f.fname)))) ]) ];
+            let value = List.fold_right (fun (d : A.expr) x -> A.mk (A.Call (d, [ x ], [])) d.loc) ds (e 0 (A.Call (e 0 (A.Name make), [], []))) in
+            [ { b with s = A.FunctionDef { f with fname = plain; decorators = [] } }; st 4 (A.Assign ([ e 4 (A.Name f.fname) ], value)) ]
+          | _ -> [ b ]) c.cbody in
+      !made @ [ { s with s = A.ClassDef { c with cbody } } ]
+    | A.FunctionDef _ -> [ s ]
+    | _ -> [ Ast_walk.map_blocks (List.concat_map stmt) s ] in
+  List.concat_map stmt body
+
 (* A class's __slots__, which is an attribute, as a statement of its own too (Decl.declare_slots): without the names that
    say nothing of a store, and none at all where one is a __dict__. A slot that no method of the class sets is a field that is
    not set yet. *)
@@ -1453,7 +1495,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   path := p;
   note_stores ~std:(Stdmods.in_dir p) m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties body))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods body)))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;

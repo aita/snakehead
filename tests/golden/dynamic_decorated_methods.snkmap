@@ -1,0 +1,173 @@
+snakehead-sourcemap 1
+file functools.cppm ../../stdlib/functools.py
+file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+46 199 return lambda wrapper: update_wrapper(wrapper, wrapped)
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+35 183 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+40 184 """Update a wrapper function to look like the wrapped function
+45 188 if type(wrapper).__name__ == "function":
+49 189 return _function_wraps(wrapper, wrapped)
+52 190 for attr in ("__name__", "__qualname__"):
+58 191 if hasattr(wrapped, attr):
+63 192 setattr(wrapper, attr, getattr(wrapped, attr))
+72 193 wrapper.__wrapped__ = wrapped
+73 194 return wrapper
+76 199 return lambda wrapper: update_wrapper(wrapper, wrapped)
+88 197 def wraps(wrapped, assigned=None, updated=None):
+93 199 return lambda wrapper: update_wrapper(wrapper, wrapped)
+g 97
+98 199 return lambda wrapper: update_wrapper(wrapper, wrapped)
+103 0 
+112 14 _missing = object()
+115 17 def reduce(function, iterable, initial=_missing, /):
+119 34 _kwd_mark = (object(),)
+126 0 
+file dynamic_decorated_methods.cppm dynamic_decorated_methods.py
+29 25 class M:
+56 58 class N(M):
+86 41 def gen(self, n):
+119 7 @functools.wraps(f)
+130 17 def w(*a, **k):
+139 16 def deco(f):
+154 30 @log
+164 35 @times(2)
+174 40 @log
+184 45 @log
+194 59 @log
+g 257
+258 59 @log
+g 262
+263 59 @log
+g 266
+267 59 @log
+g 269
+270 59 @log
+g 272
+273 59 @log
+g 275
+276 59 @log
+g 278
+279 59 @log
+g 282
+283 59 @log
+g 327
+328 59 @log
+g 331
+332 59 @log
+file dynamic_decorated_methods.impl.cpp dynamic_decorated_methods.py
+43 42 for i in range(n):
+69 43 yield i + self.x
+c 32 80 41 M__snk_plain_M_gen
+107 26 def __init__(self, x=0, **kw):
+112 27 self.x = x
+113 28 self.kw = kw
+f 108 114 26 __init__
+118 31 def go(self, x, y=2):
+123 33 return x + y + self.x
+f 119 126 31 _snk_plain_M_go
+129 37 def twice(self, x):
+134 38 return x * 2
+f 130 136 37 _snk_plain_M_twice
+139 41 def gen(self, n):
+f 140 144 41 _snk_plain_M_gen
+147 46 def __add__(self, o):
+152 47 return self.x + o
+f 148 154 46 _snk_plain_M___add__
+157 50 def make(cls, d):
+163 51 return cls(**d)
+f 158 169 50 make
+172 54 def made(cls, *a):
+179 55 return cls(*a, z=1)
+f 173 186 54 made
+189 45 @log
+f 190 201 45 __add__
+204 60 def go(self, x, y=3):
+209 61 return ("N", super().go(x, y))
+f 205 213 60 _snk_plain_N_go
+216 63 def twice(self, x):
+220 64 return "plain"
+f 217 221 63 twice
+223 7 @functools.wraps(f)
+230 8 def w(self, *a, **k):
+233 9 print("call", f.__name__, a, k)
+236 10 return f(self, *a, **k)
+f 224 243 7 w
+246 6 def log(f):
+250 7 @functools.wraps(f)
+g 264
+265 7 @functools.wraps(f)
+270 12 return w
+f 247 271 6 log
+273 17 def w(*a, **k):
+282 18 return [f(*a, **k) for i in range(n)]
+f 274 322 17 w
+324 16 def deco(f):
+328 17 def w(*a, **k):
+331 20 return w
+g 337
+338 20 return w
+f 325 342 16 deco
+345 15 def times(n):
+349 16 def deco(f):
+352 22 return deco
+g 356
+357 22 return deco
+f 346 359 15 times
+365 30 @log
+f 366 379 30 go
+g 397
+398 30 @log
+f 383 402 30 _snk_function_M_go
+404 35 @times(2)
+f 405 418 35 twice
+g 437
+438 35 @times(2)
+f 422 442 35 _snk_function_M_twice
+444 40 @log
+f 445 458 40 gen
+g 476
+477 40 @log
+f 462 481 40 _snk_function_M_gen
+483 45 @log
+f 484 497 45 __add__
+g 516
+517 45 @log
+f 501 521 45 _snk_function_M___add__
+523 59 @log
+f 524 535 59 go
+g 552
+553 59 @log
+f 539 557 59 _snk_function_N_go
+564 67 def f(o):
+574 68 return o.go(1), o.go(1, y=5), o.twice(4), list(o.gen(2)), o + 1
+f 565 586 67 f
+589 83 def swap(s):
+593 84 x, y = s
+600 85 return y, x
+f 590 601 83 swap
+604 3 import functools
+629 0 
+645 30 @log
+653 35 @times(2)
+664 40 @log
+672 45 @log
+682 59 @log
+690 71 m = M(10)
+694 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1, M.go.__name__)
+711 73 print(f(m))
+715 74 print(f(N(1)))
+720 75 g = m.go
+725 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
+751 77 a, *b = "abc"
+764 78 print(a, b)
+765 79 for i, j in ["ab", "cd"]:
+779 80 print(j, i)
+784 88 print(swap("pq"), swap([1, 2]))
+792 89 try:
+794 90 a, b = "abc"
+l 793 798
+800 92 print(e)
+l 799 802
+f 605 803 1 <module>
+807 3 import functools

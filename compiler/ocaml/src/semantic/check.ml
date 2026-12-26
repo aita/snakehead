@@ -2356,7 +2356,13 @@ and cls_call ?recv fs loc args (kws : A.keyword list) =
   let c = match recv.ty with TClass c -> c | _ -> assert false in
   if List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args
   || List.exists (fun (k : A.keyword) -> k.arg = None) kws then
-    error loc "cls(...) with * or ** arguments is not supported yet";
+    if dynamic_now () then
+      let c = to_any loc (type_of_object loc recv) in
+      let p = dyn_items fs (match args with [ { desc = A.Starred _; _ } ] -> "args" | _ -> "list") loc args in
+      dyn "call:/*" TAny loc [ c; p; dyn_dict_items fs "kwargs" loc (List.map (fun (k : A.keyword) ->
+          (Option.map (fun n -> A.mk (A.Constant (A.Str n)) k.kloc) k.arg, k.value)) kws) ]
+    else error loc "cls(...) with * or ** arguments is not supported yet"
+  else
   let as_self (x : expr) = { x with ty = TClass c } in
   if Decl.makes_itself c then as_self (construct fs loc (generic_of c) args kws)
   else
@@ -7978,6 +7984,9 @@ and super_call ?(read = false) fs loc attr args kws =
     | _ -> error loc "%s has no base class with a method %s (CPython raises AttributeError)" c.cname attr in
   Option.iter (fun (k : cls) -> error loc "super().%s of what %s has as a class attribute is not supported yet" attr k.cname) (attr_over_method b attr);
   match find_method b attr with
+  (* (a base's decorated method, or another function that is its attribute: called with the object) *)
+  | None when dynamic_now () && not read && class_attr_owner fs b attr <> None ->
+    check_expr fs (A.mk (A.Call (A.mk (A.Name (Option.get (class_attr_owner fs b attr))) loc, A.mk (A.Name "self") loc :: args, kws)) loc)
   | None -> error loc "the base classes of %s have no method %s (CPython raises AttributeError)" c.cname attr
   | Some m when m.mhost <> None && is_property m -> error loc "super().%s of a host class's property is not supported yet" attr
   | Some m when is_property m && not read -> error loc "%s is a property: read it without calling it" attr
@@ -14779,11 +14788,11 @@ and assign_starred fs loc (names : A.expr list) (value : A.expr) =
           else if k > before then item v (n - (count + 1) + k) t.loc
           else A.mk (A.List (List.init (n - count) (fun j -> item v (before + j) t.loc))) t.loc)
     | TList _ -> of_list v
-    | TStr -> error value.loc "unpacking a str is rejected by mypy --strict (str-unpack): unpack list(s)"
-    | TAny when dynamic_now () ->
+    | TStr when not (dynamic_now ()) -> error value.loc "unpacking a str is rejected by mypy --strict (str-unpack): unpack list(s)"
+    | TAny | TStr when dynamic_now () ->
       (* CPython's errors at run time; a tuple of the items, the starred one's a list *)
       let x = dyn (Printf.sprintf "unpack:%d*%d" before (count - before)) (TTuple (List.map (fun _ -> TAny) names)) loc
-          [ check_expr fs v ] in
+          [ to_any value.loc (check_expr fs v) ] in
       let parts = Hidden.unpacked_parts (List.hd names).loc in
       Hashtbl.replace fs.local_names parts ();
       let var, x = assign_var fs loc parts x in
