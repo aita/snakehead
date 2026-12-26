@@ -278,7 +278,7 @@ Any failed(Any f, tuple_of<Any> _dyn_args)
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
     SNK_TRY {
         // L80: return f(*args)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(80);

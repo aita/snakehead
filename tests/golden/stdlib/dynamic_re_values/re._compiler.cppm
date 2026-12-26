@@ -259,9 +259,11 @@ inline const py::dyn::Field snk_dyn_Dis_p_fields_[] = {
         if (py::raised()) return; static_cast<Dis_*>(o)->code = py::stored<list<Int>>(o, x); },
         false, [](Object* o, Object* set,
         bool fill) { return py::dyn::field_list(o, static_cast<Dis_*>(o)->code, set, fill); }},
-    {"labels",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute 'labels' of a '_Dis'"), Any(); }, nullptr},
+    {"labels", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Dis_*>(o)->labels); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<py::set<Int>, Int>(v, "set[int]", py::dyn::Given::Keep,
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Dis_*>(o)->labels = py::stored<py::set<Int>>(o, x); }},
     {"level", [](Object* o) -> Any { return py::box(static_cast<Dis_*>(o)->level); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<Dis_*>(o)->level = py::stored<Int>(o, x); }, true},

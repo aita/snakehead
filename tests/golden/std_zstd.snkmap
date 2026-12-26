@@ -2865,16 +2865,18 @@ g 199
 200 56 class ZstdFile(CompressedFile):
 g 202
 203 56 class ZstdFile(CompressedFile):
-g 242
-243 56 class ZstdFile(CompressedFile):
-g 245
-246 56 class ZstdFile(CompressedFile):
-g 249
-250 56 class ZstdFile(CompressedFile):
-g 252
-253 56 class ZstdFile(CompressedFile):
-g 258
-259 56 class ZstdFile(CompressedFile):
+g 241
+242 56 class ZstdFile(CompressedFile):
+g 260
+261 56 class ZstdFile(CompressedFile):
+g 263
+264 56 class ZstdFile(CompressedFile):
+g 267
+268 56 class ZstdFile(CompressedFile):
+g 270
+271 56 class ZstdFile(CompressedFile):
+g 276
+277 56 class ZstdFile(CompressedFile):
 file compression.zstd.impl.cpp ../../stdlib/compression/zstd.py
 41 35 def __init__(self, zstd_dict: Any, options: dict[int, int] | None) -> None:
 45 36 self._zstd_dict: Any = zstd_dict

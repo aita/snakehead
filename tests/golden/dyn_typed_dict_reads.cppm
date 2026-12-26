@@ -784,8 +784,8 @@ inline const py::dyn::Field snk_dyn_Item_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Item_init_[] = {{"name", 0, false}, {"n", 0, false}};
 inline const py::dyn::DataField snk_dyn_Item_data_[] = {
-    {"name", 7},
-    {"n", 7},
+    {"name", 15},
+    {"n", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_fields_, 2, nullptr,
         0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Item*>(o)->dyn_attrs_; },
@@ -793,7 +793,7 @@ inline const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_f
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Item>(), a0_, a1_))); },
-        "Item.__init__", 3, snk_dyn_Item_data_, 2, &py::dyn::clone_object<Item>};
+        "Item.__init__", 131, snk_dyn_Item_data_, 2, &py::dyn::clone_object<Item>};
 inline const bool snk_dyn_Item_registered_ = py::dyn::register_class(&snk_dyn_Item_);
 
 // the names of class Shop for dynamic code (snakehead::dyn::ClassTable)

@@ -87,7 +87,7 @@ Any result(Any f, tuple_of<Any> _dyn_args)
     Any x = py::dyn::unbound();  SNK_KEEP(x); SNK_CHECK(28);
     SNK_TRY {
         // L29: x = f(*args)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
@@ -1040,15 +1040,15 @@ Any lambda_closure_41::operator()(Any s)
 
 Any lambda_closure_42::operator()(Any s)
 {
-    SNK_DEF("<lambda>", 80, Any);  SNK_ROOTS(s, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 80, Any);  SNK_ROOTS(s, (Any) snk_u, (Any) tmp_1, (Any) snk_u_1);
 
     // L80: [s] == [set(s)]
-    Any tmp_1 = py::box(list<Any>{s});  SNK_KEEP(tmp_1); SNK_GC();
-    bool chain_1 = false;
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set", {s});
-            SNK_KEEP(tmp_2); SNK_DROP(s); SNK_CHECK_GC(80);
-    chain_1 = py::dyn::eq(tmp_1, py::box(list<Any>{tmp_2}));  SNK_DROP(tmp_1, tmp_2); SNK_GC();
-    return py::box(chain_1);
+    Any snk_u = py::box(list<Any>{s});  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set", {s});
+            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(80);
+    Any snk_u_1 = py::box(list<Any>{tmp_1});  SNK_KEEP(snk_u_1); SNK_DROP(tmp_1); SNK_GC();
+    bool tmp_2 = py::dyn::eq(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(80);
+    return py::box(tmp_2);
 }
 
 Any lambda_closure_43::operator()(Any s)
