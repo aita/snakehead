@@ -87,7 +87,7 @@ SNAKEHEAD_COLD void report_text(void (*make)(const void* from, std::string& out)
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_slice_size(std::int64_t given, std::int64_t positions);
 // The raises int.hpp's operations use (exceptions.hpp declares them with the rest of
 // the family; errors.cpp): ZeroDivisionError("division by zero"), E(text) of a kind, and a float
-// result out of range (OverflowError, CPython's errno form: (34, strerror(ERANGE))).
+// result out of range (OverflowError, CPython's errno form, two args: 34, strerror(ERANGE)).
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_zero_division();
 // The element reads and stores that say whether they failed (item(), put()): a list's index past either
 // end, read and stored.

@@ -1605,9 +1605,13 @@ void raise_float_range()
 #else
     const char* why = std::strerror(ERANGE);
 #endif
-    char text[128];
-    const std::size_t n = detail::message(text, "(", number, ", '", why, "')");
-    raise_kind(FaultKind::OverflowError, text, n);
+    link_argument_texts();
+    OverflowError* const e = make<OverflowError>();
+    tuple_of<Any> args;
+    args.append(box(Int(number)));
+    args.append(box(str(std::string_view(why))));
+    e->args_ = stored(e, static_cast<Object*>(args.object()));
+    raise(e);
 }
 
 // -- the native stack and the recursion limit (SPEC.md 4.3) ----------------------------------
