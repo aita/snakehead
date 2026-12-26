@@ -159,7 +159,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
   `dict.__repr__` goes on over the changed table.
 - `__file__` of a build to be moved (`--release`, `--kind=bytecode`, `--kind=bundle`, `--pack`) is where the source would be beside
-  the files laid with the program, not where it was compiled ([usage.md](usage.md), "Packing a program"). Another
+  the files laid with the program, not where it was compiled ([packaging.md](packaging.md#packing-a-program)). Another
   module's (`m.__file__`) is not supported.
 - On the register VM (`snakehead vm`, `--kind=bytecode`) a program that ends in `if __name__ == "__main__": main()` starts at
   `main`, so an uncaught exception's report has no line of `<module>` above it (`tests/build_kinds_test.py`).

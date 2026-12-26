@@ -52,7 +52,8 @@ Every path needs a `return` or a `raise`, or the result is `int | None`.
 err_never.py:1:1: error: on_click is never called in the program, which a host or another program may call: its callers are not here, so it needs written hints
 ```
 
-Without a call there is nothing to find the types from. Write the hints, or call it.
+Without a call there is nothing to find the types from. Write the hints, or call it. In a program that runs
+`main()` under `if __name__ == "__main__":` this is only a warning, and the function is left out.
 
 ## An empty list or dict
 

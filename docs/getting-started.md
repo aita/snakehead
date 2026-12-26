@@ -9,31 +9,42 @@ This page installs it and runs a first program. The [tutorial](tutorial.md) goes
 ## What you need
 
 - [opam](https://opam.ocaml.org/) with OCaml 5.1 or later.
+- CPython is optional. Where one is on the PATH, `check` also compares its syntax tree with Snakehead's.
 - A C++20 compiler: clang++ (the default), MSVC, or on Linux GCC 13 or later. WebAssembly needs
   Emscripten.
-- Python, for the register VM (`vm`, `repl`): its virtual machine is built by a Python script the first
-  time. Compiled programs do not need Python.
+- For the register VM (`vm`, `repl`): Python and clang++ (or the compiler that `CXX` names). The virtual
+  machine is built with them the first time. Compiled programs do not need Python.
 
-On Windows with MSVC, or with another compiler than clang++, add `--cc msvc` or `--cc gcc` to the
-commands below.
+With another compiler than clang++, add `--cc msvc` or `--cc gcc` to `run` and `build` below. `--cc` does
+not choose the VM's compiler.
 
 ## Installing
 
 Snakehead is built from source:
 
 ```bash
+opam init                    # once, the first time opam is used
+eval $(opam env)             # in PowerShell: (& opam env) | ForEach-Object { Invoke-Expression $_ }
 git clone https://github.com/aita/snakehead
 cd snakehead
-opam install . --deps-only
+opam install ./snakehead.opam --deps-only
 dune build
 ```
 
 The compiler is `_build/default/compiler/ocaml/src/cli/main.exe`. It finds its runtime and its standard
-library from where it is, so keep it in the tree and give it a short name:
+library from where it is, so keep it in the tree and give it a short name, in bash or zsh:
 
 ```bash
 alias snakehead="$PWD/_build/default/compiler/ocaml/src/cli/main.exe"
 ```
+
+or in PowerShell:
+
+```powershell
+Set-Alias snakehead "$PWD\_build\default\compiler\ocaml\src\cli\main.exe"
+```
+
+The name lasts for that shell. Put the line, with the full path, in your shell's profile to keep it.
 
 ## A first program
 

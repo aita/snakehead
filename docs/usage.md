@@ -10,9 +10,12 @@ written in the source or in `snakehead.build`: [Options](options.md).
 | `build FILE` | builds, and prints where the program is |
 | `vm FILE --run [-- ARGS]` | runs on the register VM |
 | `repl [FILE]` | the prompt, after FILE if given |
-| `annotate FILE` | writes the inferred type hints into the source (`--diff`, `--check`) |
+| `annotate FILE` | writes the inferred type hints into the source (`--diff`, `--check`), and records them in [`snakehead.hints`](no-hints.md#when-a-type-is-found) |
 | `fmt FILE` | formats as `ruff format` does (`--diff`, `--check`) |
 | `cpp FILE -o DIR` | writes the C++ to read or to build yourself |
+
+For CI: `fmt` and `annotate` with `--check` or `--diff` change nothing; `fmt` exits with 1 where a file
+would change.
 
 Options you are likely to use with `build` and `run`:
 
@@ -36,99 +39,10 @@ A second `build` compiles only what changed.
 behaves the same in both. Each builds in its own directory, so switching keeps both caches.
 [The build](build.md#build-profiles) has the compiler flags.
 
-## Kinds of build
+## Kinds of build and packing
 
-`snakehead build --kind=KIND` (and `run`), or `build(kind="KIND")` in `snakehead.build`, says what the program is
-built into; the command line replaces the project's. Why, and what is planned, is in
-[design/build-kinds.md](design/build-kinds.md).
-
-| kind | what it is | where |
-|---|---|---|
-| `native` (the default) | an executable compiled from the C++ | `build/<toolchain>-<profile>/` |
-| `bytecode` | an image for the register VM, run by `shvm app.shbc` of the same image version | `build/bytecode/app.shbc` |
-| `bundle` | one executable file: the register VM, `shvm`, with the image attached | `build/bundle-<system>/app` (`.exe` for Windows) |
-| `wasm` | WebAssembly compiled from the C++; the same as `--cc wasm` | `build/wasm-<profile>/` |
-
-`build` takes several at once, and prints a path for each: `--kind=native,bytecode`, or `kind=["native", "bytecode"]`.
-
-- **What the register VM does not have** (`threading`, `snakehead.ffi`, a host, a construct it does not support yet)
-  is an error of the build with `bytecode` or `bundle`, before any kind of the list writes a file:
-  `app.py:1:1: error: import of threading: bytecode runs on the register VM, which has one thread, build it with --kind=native`.
-- **`--cc`** names `native`'s compiler. It is an error where no `native` is built, and so are the options of compiled C++
-  (`--release`, `--gc`, `--threads=racy`...) where no kind compiles any; in the project file they are for the kinds they concern.
-- **A bundle needs no C++ compiler where there is a shvm**, and it is for the system its shvm is for:
-  `snakehead build app.py --kind=bundle --shvm shvm.exe` on Linux makes `build/bundle-windows-x86_64/app.exe`. Without `--shvm`
-  (or `SNAKEHEAD_SHVM`) the build makes one for this system, once, and keeps it in the cache; `python runtime/vm/build.py --ship -o DIR`
-  makes one to give to `--shvm` (for Windows, there and with MSVC's libraries: MinGW is not supported for a program to distribute). It must run the images of this Snakehead (`shvm --version` names their version).
-- **Standard modules over a C library** (`zlib`, `sqlite3`, `hashlib`...): the build makes a shvm that has them, with the library linked in,
-  as in what `--pack` packs (`--libs=` says otherwise), and its licence in the notices. A shvm given with `--shvm` must have them
-  (`runtime/vm/build.py --ship --native zlib`), or the build refuses it. So must the shvm that runs a `.shbc`.
-- A bundle takes every argument as the program's, and checks its image at each start: a file that was cut, stripped (`strip`
-  drops the image) or changed says that it is damaged and ends with status 2.
-- **A bundle for macOS has not been run on a Mac**, nor has shvm been built there. The build signs it ad hoc with `codesign`;
-  made on another system it is not signed, and the build says the command to run on a Mac.
-- Every kind has `THIRD-PARTY-NOTICES.txt` beside it ([stdlib.md](stdlib.md)): keep it with the program.
-
-## Packing a program
-
-`snakehead build --pack=PACK`, or `build(pack="PACK")`, packs the executable of `native` or `bundle`: `file` (the default) is
-the executable as it is, `appimage` an `.AppImage` for Linux, `app` an `.app` for macOS, both in `build/pack/<kind>/`. Several with commas or in a list, as with `--kind`.
-What a program says of itself is in the project file (all of it optional for `appimage`):
-
-```python
-application(name="Star Chart", identifier="org.example.starchart", version="1.2.0",
-            icon="icon.png",       # a PNG of 512 x 512 or 1024 x 1024 pixels
-            terminal=False)        # True: a desktop starts it in a terminal
-```
-
-**`.AppImage`** (Linux, x86-64 and AArch64): one file that runs where it is put, `Star_Chart-1.2.0-x86_64.AppImage`.
-
-- **To make one**: `mksquashfs` (the package `squashfs-tools`), and once the network: the build fetches AppImage's runtime
-  (type2-runtime, release 20251108), checks its SHA-256 and keeps it in the cache. `SNAKEHEAD_APPIMAGE_RUNTIME=FILE` names that file on
-  a machine without a network.
-- **To run one**: nothing but FUSE; without it (in a container) `app.AppImage --appimage-extract-and-run`, or
-  `APPIMAGE_EXTRACT_AND_RUN=1`. Arguments that begin with `--appimage-` are the runtime's.
-- **glibc**: an AppImage does not carry it. The program needs that of the machine it, or its shvm, was built on, or a later one; the build
-  prints which. To serve older systems, build on the oldest of them, in a container say.
-- **The C++ library** is linked in, in a `native` program as with `--static-cxx`; a `bundle` always has it.
-- **Libraries of `snakehead.ffi`** that are files are in it. Another library that one of them needs is not found there.
-  A shared library file of `build(libraries=...)` is an error, in an `.app` too: link the static one. One that the linker found by
-  its name must be where the program runs, and the build names it.
-- **Licences: whoever distributes the AppImage passes on `THIRD-PARTY-NOTICES.txt`**, which is beside it and inside it
-  (`usr/share/doc/`). AppImage's runtime is a program of its own at the front of the file, and has libfuse linked in, under the
-  LGPL 2.1: the notices have that licence's text and say where the sources of the runtime and of libfuse are.
-
-**`.app`** (macOS): the directory `Star Chart.app`. **No Mac has run one**: there is none where Snakehead is developed or in its CI, and
-the tests check only its files and its `Info.plist`. A native build on macOS is as untested.
-
-- It needs `name`, `identifier` and `version` (one to three numbers with dots) of `application(...)`; the icon becomes an `.icns` file.
-- `terminal=True` is an error: a program that the Finder starts has no terminal. Ship the executable itself.
-- The libraries of `snakehead.ffi` that are files are beside the executable, in `Contents/MacOS`. A `native` program's reports have no Python lines.
-- **Signing.** On a Mac the build signs it ad hoc, without a certificate, which an arm64 Mac needs to start it at all; another
-  Mac still warns of an unknown developer. On another system (a `bundle` with a macOS `shvm`) it is left unsigned, and the build prints
-  the command to run on a Mac. The build never asks for a certificate or a password. With a Developer ID of your own, sign the
-  libraries first in the same way, then:
-
-```bash
-codesign --force --options runtime --timestamp --sign "Developer ID Application: NAME (TEAM)" "Star Chart.app"
-ditto -c -k --keepParent "Star Chart.app" chart.zip
-xcrun notarytool submit chart.zip --keychain-profile PROFILE --wait
-xcrun stapler staple "Star Chart.app"
-```
-
-**Data files.** `application(data=["images", "levels/first.txt"])` names files and directories, from the project file's
-directory. The program finds them as under CPython, `Path(__file__).parent / "images"`, by what `__file__` is:
-
-- `snakehead run` and a dev build of `native` or `wasm`: the source's own path, absolute, as CPython gives it. Nothing is
-  copied, and such a build is not one to move.
-- A build to be moved (`--release`, `bytecode`, `bundle`, and what is packed): the place where the source would be beside the data,
-  which the build lays beside the executable (or the `.shbc`, or the `.js`), in an `.AppImage`'s `usr/share/<program>` or in an `.app`'s
-  `Contents/Resources`. The program finds it from its own file, wherever that was moved. Ship the data with it: without
-  it, opening a file is a FileNotFoundError that names the place. An executable in a `bin/` looks in `../share/<program>` first, where
-  there is one, as an installed program does.
-- The path on the build machine is not in what is built to be moved, but for a `native` build's debug information: `--no-debug` leaves
-  that out.
-- `wasm` in a browser: `__file__` is in the root of Emscripten's own file system, and the build puts no data there.
+`--kind=native` (the default), `bytecode`, `bundle` or `wasm` says what `build` makes, and `--pack` puts the
+result into an AppImage or an `.app`: [Packaging and platforms](packaging.md).
 
 ## The register VM and the REPL
 

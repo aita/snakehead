@@ -194,12 +194,32 @@ construct Snakehead does not support, at its line. See [Common errors](errors.md
 
 ## 4. Types
 
-The programs above have hints. Without them Snakehead infers the types, and `annotate` writes them into
-your source:
+The programs above have hints. Without them Snakehead infers the types. Save this as `no_hints.py`:
+
+<!-- from: examples/no_hints.py -->
+```python
+def total(prices):
+    result = 0
+    for price in prices:
+        result += price
+    return result
+
+
+def label(value):
+    if value > 100:
+        return "large"
+    return "small"
+
+
+amount = total([30, 50, 40])
+print(amount, label(amount))
+```
+
+`annotate` writes the types into your source:
 
 ```bash
-snakehead annotate --diff expenses.py     # show the change
-snakehead annotate expenses.py            # make it
+snakehead annotate --diff no_hints.py     # show the change
+snakehead annotate no_hints.py            # make it
 ```
 
 [Programs without type hints](no-hints.md) says what happens when no type can be found.
@@ -213,9 +233,7 @@ someone, or time, add `--release`:
 snakehead build main.py --release
 ```
 
-It prints the program's path, `build/<compiler>-linux-release/main.exe` on Linux. Beside it is
-`THIRD-PARTY-NOTICES.txt`: **give that file to whoever gets the program**, as the licences of what is linked
-into it ask for.
+It prints the program's path, `build/<compiler>-linux-release/main.exe` on Linux.
 
-What the other computer needs, a single file for the register VM, WebAssembly and `.AppImage` are in
-[Packaging and platforms](packaging.md).
+What to give with it (there is a licence file that must go along), what the other computer needs, a single
+file for the register VM, WebAssembly and `.AppImage` are in [Packaging and platforms](packaging.md).

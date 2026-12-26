@@ -573,9 +573,8 @@ module was the root.
   the copy in the `snakehead` package). `runtime/THIRD-PARTY-NOTICES.txt` is
   edited by hand and names every adapted piece with its source and changes; `tools/notices.py` puts it
   into `runtime/src/notices.cpp` and the package. `tests/notices_test.py` checks that they are current,
-  `tests/spdx_test.py` that the files named and the files' own licence lines agree. Whoever ships
-  a program keeps the file with it (the licences ask for the notices in binary
-  distributions).
+  `tests/spdx_test.py` that the files named and the files' own licence lines agree. What to do with the file:
+  [packaging.md](packaging.md#what-to-give-to-someone-else).
 
 ## Modules that are not there
 

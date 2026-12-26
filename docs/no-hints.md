@@ -61,10 +61,15 @@ no_hints.py: ok
      return "small"
 ```
 
+`annotate` also writes `snakehead.hints`, beside `snakehead.build` or else beside the program. It records
+the hints that `annotate` wrote, so that a later run may find them again where the calls changed. A hint you
+edit is yours and stays. **Commit the file with the source**; it is also one of a build's inputs.
+
 Types come from the calls, so:
 
-- A function without hints that nothing calls is not compiled, and you get a warning. In a module without an
-  `if __name__ == "__main__":` block it is an error instead.
+- A function without hints that nothing calls is not compiled. Where the module's
+  `if __name__ == "__main__":` block calls a function, as `main()`, that is a warning. Without such a call it
+  is an error, also with a block that only runs other statements.
 - A function called with two types may become generic or take a union; where neither fits, it is an
   error at the call.
 
