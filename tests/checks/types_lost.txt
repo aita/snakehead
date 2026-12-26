@@ -1,4 +1,4 @@
-80 programs lose every type
+84 programs lose every type
 dyn_compressed_files: an Any value where only T was seen
 dyn_operator: getattr() or setattr() of a name computed
 dyn_vars_loop: getattr() or setattr() of a name computed
@@ -41,14 +41,18 @@ dyntuple: an Any value where only T was seen
 dynunset: getattr() or setattr() of a name computed
 dynvalueclasses: getattr() or setattr() of a name computed
 enum_dynamic: an Any value where only T was seen
+field_ranges_by_name: getattr() or setattr() of a name computed
 io_dynamic_stored: getattr() or setattr() of a name computed
 lentlists: a T made into an Any
 lentlists_refusals: a T made into an Any
 log_dynamic: iterating a tuple whose items have no one type
+own_private_names_dynamic: getattr() or setattr() of a name computed
+own_private_places_dynamic: getattr() or setattr() of a name computed
 ownlists: getattr() or setattr() of a name computed
 std_argparse: getattr() or setattr() of a name computed
 std_struct_dynamic: a T made into an Any would be another object
 stdliblists: an Any value where only T was seen
+stored_names_std: getattr() or setattr() of a name computed
 threads_dynamic_shared: getattr() or setattr() of a name computed
 threads_setattr_names: getattr() or setattr() of a name computed
 typesonly: unknown function f

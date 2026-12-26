@@ -9,6 +9,7 @@
 //         below it
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -356,7 +357,7 @@ struct Field : Object {
     static const py::Descriptor descriptor;
     str name{};
     py::member<Animal> pet{};
-    Int size{};
+    std::int64_t size{};
 
     // L36: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(str name);
@@ -581,7 +582,7 @@ struct Cat : Object {
 struct Callback : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int callback{};
+    std::int64_t callback{};
 
     // L115: def __init__(self) -> None:
     SNK_SMALL void init_();
