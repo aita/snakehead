@@ -6848,6 +6848,7 @@ and std_float fs target (x : expr) =
   | TIter t, TList _ -> fst (iter_source fs (expect_ty x.loc ~target:(TList t) x))   (* a list still being inferred too *)
   | TIter _, (TTupleOf _ | TStr) -> fst (iter_source fs x)
   | TIter _, TClass _ when Dunders.find x.ty "__iter__" <> None -> fst (iter_source fs x)
+  | TIter TAny, TAny when dynamic_now () -> dyn "iter" (TIter TAny) x.loc [ x ]   (* iter() of it, walked as the function walks *)
   | TIter t, TAny when dynamic_now () && dyn_reads_as (TList t) ->   (* any iterable of dynamic code: its values *)
     fst (iter_source fs (dyn_to x.loc ~target:(TList t) (dyn "builtin:list" TAny x.loc [ x ])))
   | TIter t, TTuple ts -> (
@@ -8650,8 +8651,9 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
           if not (open_ p) && not (assignable ~target:p t) then error a.loc "expected %s, got %s" (ty_name p) (ty_name t)
           else if open_ p then error a.loc "expected %s, got %s" (ty_name (subst p)) (ty_name t)) in
   let item_ty = function TTupleOf t -> t | t -> t in
-  (* a value of dynamic code for an Iterable parameter of a standard module: a list of its items *)
-  let any_items loc x = fst (iter_source fs (dyn_to loc ~target:(TList TAny) (dyn "builtin:list*1" TAny loc [ x ]))) in
+  (* a value of dynamic code for an Iterable parameter of a standard module: iter() of it, as CPython's function calls it. (Not a list
+     of its items: something else may hold the iterator, and go on where the function stopped; or it has no end.) *)
+  let any_items loc x = dyn "iter" (TIter TAny) loc [ x ] in
   (* a lambda whose parameter types are still open, or a generic function given as a value, is
      checked after the other arguments, which may fix them (takewhile(lambda x: x < 5, xs)); the
      arguments keep their order otherwise *)
