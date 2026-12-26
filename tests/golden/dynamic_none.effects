@@ -2,7 +2,7 @@ noisy: noraise; noalloc
 said: noraise; noalloc
 Vec.__init__: noraise; noalloc
 Vec.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 21 runs a dynamic operation, which may do anything
-Vec.__radd__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 runs a dynamic operation, which may do anything
+Vec.__radd__: noraise; may allocate: line 24 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 Vec.__lt__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 runs a dynamic operation, which may do anything
 Vec.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 30 runs a dynamic operation, which may do anything
 Item.__init__: noraise; noalloc

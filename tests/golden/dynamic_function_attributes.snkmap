@@ -31,5 +31,5 @@ f 62 66 4 other
 g 88
 89 14 run = other
 94 30 print(A().run(), B().run(), Fast(True).run(), Fast(False).run())
-f 70 110 1 <module>
-114 0 
+f 70 114 1 <module>
+118 0 

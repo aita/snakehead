@@ -1613,7 +1613,7 @@ struct Site {
     std::uint32_t size;
     std::uint32_t hash;
     mutable std::atomic<const Answer*> last{&no_answer};
-    mutable std::atomic<const Descriptor*> found{&no_type};   // the type that method_there last found to have the method
+    mutable std::atomic<const Descriptor*> native{&no_type};   // the type of the runtime's own that method_there found to have the method
     template <std::size_t N>
     constexpr Site(const char (&n)[N]) : name(n), size(N - 1), hash(name_hash(std::string_view(n, N - 1))) {}
 };
@@ -1624,6 +1624,30 @@ SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
     if (o.type() == a->reads) [[likely]]
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return getattr_of(s, o);
+}
+// o.m where the program gives the name one type alone: the value checked to be of it
+template <class T>
+SNAKEHEAD_INLINE T attr_as(const Site& s, Any o)
+{
+    const Any v = getattr(s, o);
+    if (raised()) [[unlikely]]
+        return unfilled<T>();
+    if constexpr (std::is_same_v<T, Int>)
+        return to_int(v);
+    else if constexpr (std::is_same_v<T, double>)
+        return to_float(v);
+    else if constexpr (std::is_same_v<T, bool>)
+        return to_bool(v);
+    else if constexpr (std::is_same_v<T, bytes>)
+        return to_bytes(v);
+    else
+        return to_str(v);
+}
+template <class C>
+SNAKEHEAD_INLINE C* object_attr(const Site& s, Any o, bool optional)
+{
+    const Any v = getattr(s, o);
+    return raised() ? nullptr : to_object<C>(v, optional);
 }
 // o.m of a call o.m(...), before its arguments run: any other value than a class's has its method looked up at the call
 Any method_held_of(const Site& s, Any o);
@@ -1638,7 +1662,7 @@ SNAKEHEAD_INLINE Any method_held(const Site& s, Any o)
 Any method_there_of(const Site& s, Any o);
 SNAKEHEAD_INLINE Any method_there(const Site& s, Any o)
 {
-    if (o.type() == s.found.load(std::memory_order_relaxed)) [[likely]]
+    if (o.type() == s.last.load(std::memory_order_acquire)->calls || o.type() == s.native.load(std::memory_order_relaxed)) [[likely]]
         return o;
     return method_there_of(s, o);
 }

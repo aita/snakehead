@@ -50,22 +50,20 @@ SNK_SMALL bool U::eq_(Any o)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
-            SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) tmp_3);
+            SNK_ROOTS(this, o, (Int) tmp_1, (Int) tmp_3);
     // L12: return isinstance(o, U) and self.a == o.a and self.b == o.b
     bool and_1 = py::any_is_object<U>(o);  SNK_GC();
     if (and_1) {
-        Any snk_u = py::box(this->a);  SNK_KEEP(snk_u); SNK_GC();
-        Any tmp_1 = py::dyn::is_exactly<U>(o) ? py::box(py::dyn::as_a<U>(o)->a)
-                : py::dyn::getattr(site_a_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-        bool tmp_2 = py::dyn::eq(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(12);
-        and_1 = tmp_2;
+        Int tmp_1 = this->a;  SNK_KEEP(tmp_1);
+        Int tmp_2 = py::dyn::is_exactly<U>(o) ? py::dyn::as_a<U>(o)->a
+                : py::dyn::attr_as<Int>(site_a_1, o);  SNK_CHECK(12);
+        and_1 = tmp_1 == tmp_2;
     }
     if (and_1) {
-        Any snk_u_1 = py::box(this->b);  SNK_KEEP(snk_u_1); SNK_GC();
-        Any tmp_3 = py::dyn::is_exactly<U>(o) ? py::box(py::dyn::as_a<U>(o)->b)
-                : py::dyn::getattr(site_b_1, o);  SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
-        bool tmp_4 = py::dyn::eq(snk_u_1, tmp_3);  SNK_CHECK(12);
-        and_1 = tmp_4;
+        Int tmp_3 = this->b;  SNK_KEEP(tmp_3);
+        Int tmp_4 = py::dyn::is_exactly<U>(o) ? py::dyn::as_a<U>(o)->b
+                : py::dyn::attr_as<Int>(site_b_1, o);  SNK_CHECK(12);
+        and_1 = tmp_3 == tmp_4;
     }
     return and_1;
 }

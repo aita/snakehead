@@ -566,7 +566,8 @@ and hint_spelled (u : unit_in) (t : ty) : string =
 
 (* A function value's type: its one signature over its instances. *)
 and function_type key : ty =
-  let insts = List.filter (fun (i : Implicit.inst) -> i.fkey = key && i.done_) !Implicit.order in
+  let key = Implicit.group key in
+  let insts = List.filter (fun (i : Implicit.inst) -> Implicit.group i.fkey = key && i.done_) !Implicit.order in
   let sigs = List.sort_uniq compare (List.map (fun (i : Implicit.inst) ->
       ty_name (TFunc (List.map snd i.args, Option.value i.ret ~default:TNone))) insts) in
   match (insts, sigs) with
@@ -1035,6 +1036,16 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
     if Sys.getenv_opt "SNAKEHEAD_INFER_STATS" <> None then
       prerr_endline (Printf.sprintf "inference: %d runs, %d instances, %d reused, %.3f s of CPU" !runs (List.length !Implicit.order)
                        !Implicit.reused_total (Sys.time () -. t0));
+    (* the functions of a group give the join of their results *)
+    if Hashtbl.length Implicit.grouped_with > 0 then begin
+      let of_group = List.filter (fun (i : Implicit.inst) -> i.done_ && (Hashtbl.mem Implicit.grouped_with i.fkey || Implicit.group i.fkey <> i.fkey
+                                                                         || Hashtbl.fold (fun _ g any -> any || g = i.fkey) Implicit.grouped_with false)) !Implicit.order in
+      List.iter (fun (i : Implicit.inst) ->
+          let family = List.filter (fun (j : Implicit.inst) -> Implicit.group j.fkey = Implicit.group i.fkey) of_group in
+          match join_all (List.map (fun (j : Implicit.inst) -> Option.value j.ret ~default:TNone) family) with
+          | Some t -> List.iter (fun (j : Implicit.inst) -> j.ret <- Some t) family
+          | None -> ()) of_group
+    end;
     (* the unannotated functions never called (D7): a warning, and not compiled *)
     let unannotated fi = List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method:fi.imethod fi.idef) in
     (* every one in the program's modules; a nested one only where the function it is in ran *)

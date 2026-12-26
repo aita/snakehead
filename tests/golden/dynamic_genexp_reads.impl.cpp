@@ -359,14 +359,14 @@ bool _genexpr_112_12_gen::body_1(Any& out)
                 return false;
             }
             // L112: (x + self.n + k for x in [1, 2])
-            tmp_2 = py::dyn::is_exactly<C>(_gen_self) ? py::box(py::dyn::as_a<C>(_gen_self)->n)
-                    : py::dyn::getattr(site_n_1, _gen_self);
+            tmp_2 = py::dyn::is_exactly<C>(_gen_self) ? py::dyn::as_a<C>(_gen_self)->n
+                    : py::dyn::attr_as<Int>(site_n_1, _gen_self);
             if (py::raised()) {
                 py::tb_here(&fn_, 112);
                 tstate_1 = 0;
                 return false;
             }
-            tmp_3 = py::dyn::add(x, tmp_2);
+            tmp_3 = py::dyn::add(x, py::box(tmp_2));
             if (py::raised()) {
                 py::tb_here(&fn_, 112);
                 tstate_1 = 0;

@@ -241,7 +241,7 @@ let is_dyn_operation f =
 let reach_of (g : C.expr) =
   match g with
   | C.Id f when List.mem f dyn_quiet || starts "snakehead::dyn::is_a" f || starts "snakehead::dyn::is_exactly" f || starts "snakehead::dyn::as_a<" f -> Quiet
-  | C.Id f when is_dyn_operation f -> Steps
+  | C.Id f when is_dyn_operation f || starts "snakehead::dyn::attr_as<" f || starts "snakehead::dyn::object_attr<" f -> Steps
   | C.Lined (k, _) when k = C.mark_pure || (k = C.mark_quiet && not !on_cycle) -> Quiet
   | C.Lined (k, _) when k = C.mark_quiet -> Steps
   | C.Lined (k, _) when k = C.mark_int -> Quiet

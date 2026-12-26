@@ -357,8 +357,12 @@ void snk_h_top()
             : py::dyn::getattr(site_seen_3, dynamic_bare_hints::b);
             SNK_KEEP(held82_4); SNK_CHECK(82);
     py::print_in_turn(held82, held82_2, held82_3, held82_4);  SNK_CHECK_GC(82);
-    py::dyn::setattr(site_items_2, dynamic_bare_hints::b,
-            py::box(list<Any>{py::box(str("other"))}));  SNK_CHECK_GC(83);
+    static_cast<void>(py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
+            ? static_cast<void>(py::dyn::as_a<Bag>(dynamic_bare_hints::b)->items =
+            py::stored<list<Any>>(py::dyn::as_a<Bag>(dynamic_bare_hints::b),
+            list<Any>{py::box(str("other"))}))
+            : py::dyn::setattr(site_items_2, dynamic_bare_hints::b,
+            py::box(list<Any>{py::box(str("other"))})));  SNK_CHECK_GC(83);
     // L84: b.items.append(4)
     Any tmp_9 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
             ? py::box(py::dyn::as_a<Bag>(dynamic_bare_hints::b)->items)

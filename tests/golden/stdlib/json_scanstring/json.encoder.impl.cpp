@@ -1004,7 +1004,9 @@ Any JSONEncoder::_chunks(Any o)
     Writer_* _writer_1 = py::init_rooted(py::make<Writer_>(), py::box(this));
             SNK_KEEP(_writer_1); SNK_CHECK(182);
     writer = py::box(_writer_1);  SNK_KEEP(writer);
-    static_cast<void>(py::dyn::is_exactly_plainly<Writer_>(writer)
+    static_cast<void>(py::dyn::is_exactly_plainly<::snk::json::_encode::PlainEncoder>(writer)
+            ? (py::dyn::as_a<::snk::json::_encode::PlainEncoder>(writer)->value(o, Int(0)) , Any())
+            : py::dyn::is_exactly_plainly<Writer_>(writer)
             ? (py::dyn::as_a<Writer_>(writer)->value(o, py::box(Int(0))) , Any())
             : py::dyn::callmethod(site_value_1, writer, {o, py::box(Int(0))}));
             SNK_DROP(_writer_1, o); SNK_CHECK(183);

@@ -194,7 +194,13 @@ str Formatter::formatTime(Any record, Optional<str> datefmt)
         Any tmp_1 = py::dyn::is_exactly<LogRecord>(record)
                 ? py::dyn::as_a<LogRecord>(record)->created
                 : py::dyn::getattr(site_created_1, record);  SNK_KEEP(tmp_1); SNK_CHECK(118);
-        Any tmp_2 = py::dyn::callmethod(site_strftime_1, tmp_1, {py::box(*datefmt)});
+        Any tmp_2 = py::dyn::is_exactly_plainly<::snk::datetime::snk_h_type_date>(tmp_1)
+                ? py::box(py::dyn::as_a<::snk::datetime::snk_h_type_date>(tmp_1)->strftime(
+                *datefmt)) : py::dyn::is_exactly_plainly<::snk::datetime::snk_h_type_time>(tmp_1)
+                ? py::box(py::dyn::as_a<::snk::datetime::snk_h_type_time>(tmp_1)->strftime(
+                *datefmt)) : py::dyn::is_exactly_plainly<::snk::datetime::datetime>(tmp_1)
+                ? py::box(py::dyn::as_a<::snk::datetime::datetime>(tmp_1)->strftime(*datefmt))
+                : py::dyn::callmethod(site_strftime_1, tmp_1, {py::box(*datefmt)});
                 SNK_DROP(tmp_1); SNK_CHECK(118);
         str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(118);
         return tmp_3;
@@ -204,8 +210,16 @@ str Formatter::formatTime(Any record, Optional<str> datefmt)
     Any snk_u = py::box(str("%s,%03d"));  SNK_KEEP(snk_u);
     Any tmp_4 = py::dyn::is_exactly<LogRecord>(record) ? py::dyn::as_a<LogRecord>(record)->created
             : py::dyn::getattr(site_created_2, record);  SNK_KEEP(tmp_4); SNK_CHECK(119);
-    Any tmp_5 = py::dyn::callmethod(site_strftime_2, tmp_4, {py::box(str("%Y-%m-%d %H:%M:%S"))});
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(119);
+    Any tmp_5 = py::dyn::is_exactly_plainly<::snk::datetime::snk_h_type_date>(tmp_4)
+            ? py::box(py::dyn::as_a<::snk::datetime::snk_h_type_date>(tmp_4)->strftime(
+            str("%Y-%m-%d %H:%M:%S")))
+            : py::dyn::is_exactly_plainly<::snk::datetime::snk_h_type_time>(tmp_4)
+            ? py::box(py::dyn::as_a<::snk::datetime::snk_h_type_time>(tmp_4)->strftime(
+            str("%Y-%m-%d %H:%M:%S")))
+            : py::dyn::is_exactly_plainly<::snk::datetime::datetime>(tmp_4)
+            ? py::box(py::dyn::as_a<::snk::datetime::datetime>(tmp_4)->strftime(
+            str("%Y-%m-%d %H:%M:%S"))) : py::dyn::callmethod(site_strftime_2, tmp_4,
+            {py::box(str("%Y-%m-%d %H:%M:%S"))});  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(119);
     Any tmp_6 = py::dyn::is_exactly<LogRecord>(record) ? py::dyn::as_a<LogRecord>(record)->msecs
             : py::dyn::getattr(site_msecs_1, record);
             SNK_KEEP(tmp_6); SNK_DROP(record); SNK_CHECK(119);
@@ -500,11 +514,8 @@ Int Logger::getEffectiveLevel()
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(220);
         if (tmp_2) {
             // L221: return logger.level
-            Any tmp_3 = py::dyn::is_exactly<Logger>(logger) ? py::dyn::as_a<Logger>(logger)->level
-                    : py::dyn::is_a<Handler>(logger) ? py::dyn::as_a<Handler>(logger)->level
-                    : py::dyn::getattr(site_level_2, logger);  SNK_CHECK(221);
-            Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(221);
-            return tmp_4;
+            Int tmp_3 = py::dyn::attr_as<Int>(site_level_2, logger);  SNK_CHECK(221);
+            return tmp_3;
         }
         logger = py::dyn::is_exactly<Logger>(logger) ? py::dyn::as_a<Logger>(logger)->parent
                 : py::dyn::getattr(site_parent_1, logger);  SNK_KEEP(logger); SNK_CHECK(222);

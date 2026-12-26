@@ -406,8 +406,10 @@ void main()
                 SNK_TRY {
                     SNK_TRY {
                         f = _dyn_with_got_34_17;  SNK_KEEP(f);
-                        py::dyn::callmethod(site_write_1, f, {py::box(str("é\n"))});
-                                SNK_CHECK(35);
+                        static_cast<void>(py::dyn::is_a_plainly<::snk::io::TextIOBase>(f)
+                                ? py::box(py::dyn::as_a<::snk::io::TextIOBase>(f)->write(
+                                str("é\n"))) : py::dyn::callmethod(site_write_1, f,
+                                {py::box(str("é\n"))}));  SNK_CHECK(35);
                     } SNK_EXCEPT(BaseException, _dyn_with_e_34_17) {
                         _dyn_with_left_34_17 = true;
                         // L34: with open_(path, "wt", encoding="latin-1") as f:   # (compresslevel
@@ -560,8 +562,10 @@ void main()
                                     SNK_DROP(tmp_20); SNK_CHECK(47);
                             py::print(tmp_21);
                         } else {
-                            py::dyn::callmethod(site_write_2, f, {py::box(str("é\n"))});
-                                    SNK_CHECK(49);
+                            static_cast<void>(py::dyn::is_a_plainly<::snk::io::TextIOBase>(f)
+                                    ? py::box(py::dyn::as_a<::snk::io::TextIOBase>(f)->write(
+                                    str("é\n"))) : py::dyn::callmethod(site_write_2, f,
+                                    {py::box(str("é\n"))}));  SNK_CHECK(49);
                         }
                     } SNK_EXCEPT(BaseException, _dyn_with_e_45_17) {
                         _dyn_with_left_45_17 = true;

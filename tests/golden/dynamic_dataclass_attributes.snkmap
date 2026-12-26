@@ -209,31 +209,31 @@ f 205 254 47 generated
 257 74 def swap(o):
 267 75 o.other = o.b
 270 76 return o.other, hasattr(o, "b"), o.get(), o
-f 258 275 74 swap
-278 88 def refused(o):
-284 89 for name in ("a", "b", "k"):
-287 90 try:
-288 91 setattr(o, name, 1)
-l 288 290
-292 93 print(type(e).__name__, e)
-l 291 295
-299 94 print(o, o.k)
-f 279 301 88 refused
-304 5 import copy
-320 0 
-336 12 kind = "k"
-338 13 level = 0
-340 19 kind = "m"
-342 23 kind = "p"
-344 24 level = 0
-347 35 for c in (L, M, P):
-363 36 print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
-382 43 kind = "g"
-384 44 level = 0
-387 56 generated(G())
-390 57 print(M(5), M(5) == M(5))
-396 79 print(swap(A(3)))
-399 85 k = 2
-402 97 refused(F())
-f 305 403 1 <module>
-407 5 import copy
+f 258 276 74 swap
+279 88 def refused(o):
+285 89 for name in ("a", "b", "k"):
+288 90 try:
+289 91 setattr(o, name, 1)
+l 289 291
+293 93 print(type(e).__name__, e)
+l 292 296
+300 94 print(o, o.k)
+f 280 302 88 refused
+305 5 import copy
+321 0 
+337 12 kind = "k"
+339 13 level = 0
+341 19 kind = "m"
+343 23 kind = "p"
+345 24 level = 0
+348 35 for c in (L, M, P):
+364 36 print(sets(c()), c.kind, c().level, hasattr(c(), "zz"))
+383 43 kind = "g"
+385 44 level = 0
+388 56 generated(G())
+391 57 print(M(5), M(5) == M(5))
+397 79 print(swap(A(3)))
+400 85 k = 2
+403 97 refused(F())
+f 306 404 1 <module>
+408 5 import copy

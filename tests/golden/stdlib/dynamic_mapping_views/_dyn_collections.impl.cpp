@@ -1456,9 +1456,7 @@ Any OrderedDict::copy()
     Any new_ = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, new_);
     new_ = _dyn_collections::_new(py::box(py::type_of(this)), tuple_of<Any>());
             SNK_KEEP(new_); SNK_CHECK(349);
-    // L350: new.update(self)
-    Any tmp_1 = py::box(this);  SNK_CHECK(350);
-    py::dyn::callmethod(site_update_1, new_, {tmp_1});  SNK_CHECK(350);
+    py::dyn::callmethod(site_update_1, new_, {py::box(this)});  SNK_CHECK(350);
     return new_;
 }
 
@@ -1523,9 +1521,7 @@ Any OrderedDict::snk_u_ZuZuror_Zu(Any other)
     new_ = _dyn_collections::_new(py::box(py::type_of(this)), tuple_of<Any>());
             SNK_KEEP(new_); SNK_CHECK(366);
     py::dyn::callmethod(site_update_1, new_, {other});  SNK_DROP(other); SNK_CHECK(367);
-    // L368: new.update(self)
-    Any tmp_3 = py::box(this);  SNK_CHECK(368);
-    py::dyn::callmethod(site_update_2, new_, {tmp_3});  SNK_CHECK(368);
+    py::dyn::callmethod(site_update_2, new_, {py::box(this)});  SNK_CHECK(368);
     return new_;
 }
 

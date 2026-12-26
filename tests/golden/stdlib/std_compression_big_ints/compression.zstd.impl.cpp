@@ -229,7 +229,9 @@ bytes ZstdFile::_rest()
     if (or_1) {
         value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1);
     } else {
-        Any tmp_3 = py::dyn::callmethod(site_flush_1, c, {py::box(Int(2))});  SNK_CHECK(118);
+        Any tmp_3 = py::dyn::is_exactly_plainly<::snk::_zstd::ZstdCompressor>(c)
+                ? py::box(py::dyn::as_a<::snk::_zstd::ZstdCompressor>(c)->flush(Int(2)))
+                : py::dyn::callmethod(site_flush_1, c, {py::box(Int(2))});  SNK_CHECK(118);
         value_1 = tmp_3;  SNK_KEEP(value_1);
     }
     bytes tmp_4 = py::dyn::to_bytes(value_1);  SNK_CHECK(118);
@@ -299,7 +301,9 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(Int mode)
     }
     // L146: self._fp.write(c.flush(mode))
     ::snk::io::BinaryBase_* self_1 = this->_fp;  SNK_KEEP(self_1);
-    Any tmp_3 = py::dyn::callmethod(site_flush_1, c, {py::box(mode)});
+    Any tmp_3 = py::dyn::is_exactly_plainly<::snk::_zstd::ZstdCompressor>(c)
+            ? py::box(py::dyn::as_a<::snk::_zstd::ZstdCompressor>(c)->flush(mode))
+            : py::dyn::callmethod(site_flush_1, c, {py::box(mode)});
             SNK_KEEP(tmp_3); SNK_DROP(mode); SNK_CHECK_GC(146);
     bytes tmp_4 = py::dyn::to_bytes(tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(146);
     self_1->write(tmp_4);  SNK_DROP(self_1, tmp_4); SNK_CHECK(146);

@@ -805,9 +805,7 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
                     str("Compressed data ended before the end-of-stream marker was reached"))),
                     401);
         }
-        // L402: data = decomp.unused_data
-        Any tmp_5 = py::dyn::getattr(site_unused_data_1, decomp);  SNK_CHECK(402);
-        data = py::dyn::to_bytes(tmp_5);  SNK_KEEP(data); SNK_CHECK(402);
+        data = py::dyn::attr_as<bytes>(site_unused_data_1, decomp);  SNK_KEEP(data); SNK_CHECK(402);
         if (py::len(data) == 0) {
             break;
         }

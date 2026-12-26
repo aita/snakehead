@@ -47,17 +47,29 @@ let families name =
           if (m == mine || (List.mem m.mod_name mine.imports && not (Syntax.Ast_walk.is_private c.cname))) && List.for_all ordinary (c :: below c)
           then Some c else None) first)
 
-(* a method that takes its arguments as they come, all Anys, by position *)
-let plain nargs (me : meth) =
+(* An argument that was boxed for the call by name: its type, and itself *)
+type typed = (ty * C.expr) option
+(* Whether a value of the type [t] goes as it is where one of [target] does: of one type, or an object of a class below *)
+let goes ~(target : ty) (t : ty) =
+  equal_ty target t
+  || (match target, t with
+      | (TClass _ | TOptional (TClass _)), (TClass _ | TOptional (TClass _)) -> Semantic.Types.assignable ~target t
+      | _ -> false)
+
+(* a method that takes its arguments as they come, by position: each an Any, or [typed] of the parameter's type *)
+let plain (typed : typed list) (me : meth) =
   me.mhost = None && me.mmono = [] && me.mast.decorators = [] && me.mast.type_params = [] && shown_own me.mname = me.mname
-  && not (Semantic.Decl.is_bridge me) && List.length me.msig.params = nargs
-  && List.for_all2 (fun (p : param) l -> p.pty = TAny && (p.pkind = Positional || p.pkind = PosOnly) && Dyn_conv.lent_text l TAny "x" = Some "x")
-    me.msig.params (Semantic.Given.meth_lents me)
+  && not (Semantic.Decl.is_bridge me) && List.length me.msig.params = List.length typed
+  && List.for_all2 (fun (p : param) (l, x) -> (p.pkind = Positional || p.pkind = PosOnly) && match p.pty, x with
+      | TAny, _ -> Dyn_conv.lent_text l TAny "x" = Some "x"
+      | t, Some (u, _) -> goes ~target:t u
+      | _, None -> false)
+    me.msig.params (List.combine (Semantic.Given.meth_lents me) typed)
 
 (* a value read twice with nothing of the program's between *)
 let rec settled (o : C.expr) = match o with
   | C.Id s -> not (String.contains s '(')
-  | C.Arrow (b, _) -> settled b
+  | C.Arrow (b, _) | C.Call (C.Id "snakehead::box", [ b ]) -> settled b
   | _ -> false
 
 let asks (o : C.expr) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not (Syntax.Threads.atomic_fields ()) && settled o
@@ -82,32 +94,41 @@ let boxed ?field (t : ty) (x : C.expr) =
               wrap (C.Call (C.Id (String.sub text start (String.length text - start)), [ x ])) (String.sub text 0 start) (depth - 1) in
         wrap x (String.sub text 0 at) depth)
 
-let as_class (c : cls) (o : C.expr) = C.Call (C.Id (Printf.sprintf "snakehead::dyn::as_a<%s>" (cls_cpp c)), [ o ])
+(* [of_]: the type of the object, where it was boxed for the look-up *)
+let as_class ~(of_ : ty) (c : cls) (o : C.expr) = match o with
+  | C.Call (C.Id "snakehead::box", [ (C.Id p as x) ]) when p <> "this" && (match of_ with TClass _ | TOptional (TClass _) -> true | _ -> false) -> C.Call (C.Id (Printf.sprintf "static_cast<%s*>" (cls_cpp c)), [ x ])   (* (an object of a class above) *)
+  | _ -> C.Call (C.Id (Printf.sprintf "snakehead::dyn::as_a<%s>" (cls_cpp c)), [ o ])
 
 (* what [does] gives for each family, asked for in turn, those of one class first; [general] for any other value *)
-let choose ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.expr option) =
+let choose ~of_ ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.expr -> C.expr option) =
   match if asks o then families name else None with
   | None -> general
   | Some cs ->
-    let alone, more = List.partition (fun (c : cls) -> c.subclasses = []) cs in
-    List.fold_right (fun (c : cls) rest -> match does c with
+    (* (of an object whose class is known, those that it may be of) *)
+    let may_be (c : cls) = match of_ with
+      | TClass k | TOptional (TClass k) -> k == c || List.memq k (above c) || List.memq c (above k)
+      | _ -> true in
+    let alone, more = List.partition (fun (c : cls) -> c.subclasses = []) (List.filter may_be cs) in
+    List.fold_right (fun (c : cls) rest -> match does c (as_class ~of_ c o) with
         | None -> rest
         | Some x ->
           let test = (if c.subclasses = [] then "is_exactly" else "is_a") ^ (if plainly then "_plainly" else "") in
           C.Cond (C.Call (C.Id (Printf.sprintf "snakehead::dyn::%s<%s>" test (cls_cpp c)), [ o ]), x, rest)) (alone @ more) general
 
 (* o.name(args): [general] is the call by name *)
-let call (o : C.expr) name (args : C.expr list) (general : C.expr) =
+let call ?(of_ = TAny) (o : C.expr) name (args : (C.expr * typed) list) (general : C.expr) =
+  let typed = List.map snd args in
   if String.starts_with ~prefix:"__" name then general
-  else choose ~plainly:true o name general (fun c ->
+  else choose ~of_ ~plainly:true o name general (fun c self ->
       match own_method c name with
       (* (typed code's class, of whose subclasses' objects some keep attributes set later: [plainly] does not see those) *)
       | Some _ when not (List.exists Dyn_conv.carries_extras (c :: above c)) && List.exists Dyn_conv.carries_extras (below c) -> None
-      | Some me when plain (List.length args) me && own_field c name = None && not (own_attr c name)
+      | Some me when plain typed me && own_field c name = None && not (own_attr c name)
                      && List.for_all (fun (d : cls) -> match own_method d name with
                          | None -> not (has d name)
-                         | Some below -> me.mvirtual && plain (List.length args) below && below.msig.ret = me.msig.ret && own_field d name = None && not (own_attr d name)) (below c) ->
-        boxed me.msig.ret (C.Call (C.Arrow (as_class c o, Semantic.Names.cpp name), args))
+                         | Some below -> me.mvirtual && plain typed below && List.for_all2 (fun (p : param) (q : param) -> p.pty = q.pty) me.msig.params below.msig.params && below.msig.ret = me.msig.ret && own_field d name = None && not (own_attr d name)) (below c) ->
+        boxed me.msig.ret (C.Call (C.Arrow (self, Semantic.Names.cpp name),
+                                      List.map2 (fun (p : param) (x, typed) -> match p.pty, typed with TAny, _ | _, None -> x | _, Some (_, x) -> x) me.msig.params args))
       | _ -> None)
 
 (* a field that is always there, and that no class below has another meaning for *)
@@ -117,19 +138,30 @@ let field_of (c : cls) name =
     (match bit_field c name with Some (g, _) when not (is_defaultable g name) -> None | _ -> Some f)
   | _ -> None
 
-let member (c : cls) (o : C.expr) (f : field) = C.Arrow (as_class c o, Semantic.Names.cpp f.fname)
+let member (self : C.expr) (f : field) = C.Arrow (self, Semantic.Names.cpp f.fname)
 
 (* o.name *)
-let read (o : C.expr) name (general : C.expr) =
-  choose ~plainly:false o name general (fun c ->
+let read ?(of_ = TAny) (o : C.expr) name (general : C.expr) =
+  choose ~of_ ~plainly:false o name general (fun c self ->
       Option.bind (field_of c name) (fun (f : field) ->
-          boxed ~field:true f.fty (member c o f)))
+          boxed ~field:true f.fty (member self f)))
 
-(* o.name = v, of a field that takes any value *)
-let store (o : C.expr) name (v : C.expr) (general : C.expr) =
-  choose ~plainly:false o name general (fun c ->
-      match field_of c name with
-      | Some { fty = TAny; _ } as f when not c.frozen && not (List.exists (fun (d : cls) -> d.frozen) (below c)) ->
+(* o.name where every field of the name is of the type [t]: the value as it is; [general] gives one of that type too *)
+let read_as ?(of_ = TAny) (t : ty) (o : C.expr) name (general : C.expr) =
+  choose ~of_ ~plainly:false o name general (fun c self ->
+      Option.bind (field_of c name) (fun (f : field) -> if not (equal_ty f.fty t) then None
+        else match t with
+          | TClass _ | TOptional _ -> Some (C.Call (C.Id (Printf.sprintf "static_cast<%s>" (cty t)), [ member self f ]))
+          | _ -> Some (member self f)))
+
+(* o.name = v, of a field that takes any value, or of [typed] v's type *)
+let store ?(of_ = TAny) ?(typed : typed) (o : C.expr) name (v : C.expr) (general : C.expr) =
+  choose ~of_ ~plainly:false o name general (fun c self ->
+      let frozen = c.frozen || List.exists (fun (d : cls) -> d.frozen) (below c) in
+      let set (f : field) x =
         Some (C.Call (C.Id "static_cast<void>",
-                      [ C.Bin ("=", member c o (Option.get f), C.Call (C.Id "snakehead::stored<snakehead::Any>", [ as_class c o; v ])) ]))
+                      [ C.Bin ("=", member self f, C.Call (C.Id (Printf.sprintf "snakehead::stored<%s>" (cty f.fty)), [ self; x ])) ])) in
+      match field_of c name, typed with
+      | Some ({ fty = TAny; _ } as f), _ when not frozen -> set f v
+      | Some f, Some (t, x) when not frozen && goes ~target:f.fty t -> set f x
       | _ -> None)

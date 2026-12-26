@@ -208,6 +208,35 @@ becomes a new object each time (`is` tells), so a name that would is an `Any` to
 parameters where an operator may call it (`__add__` with anything). A name an except clause unbinds, or a closure may read
 before it is assigned, is an `Any` from the start: only an `Any` can be held unbound.
 
+### Functions kept in one place
+
+`self.fn = f`, a parameter or a list that is given several functions without hints: they are a group (`Implicit.grouped`), of one type.
+
+- A call of the value may be of any of them, so each function of the group gets the types of the arguments, as if it were called
+  by its name, and the call gives the join of their results.
+- The groups are found in the inference runs and kept from one to the next. A function that comes to its group after a call of it is
+  checked with that call's types once every module has been.
+- Functions that have no one type (another number of parameters, results that do not join) end as before: the checker finds the
+  error, and its names are Anys.
+
+### An attribute that one class has
+
+`o.pending` of an Any `o` gives an Any, which spreads to all that it is stored in. Where the whole program shows what the name can be, it has a type:
+
+- **Whose name it is** (`Whose`, `Check.whose`): every class that defines it, in its body or by `self.pending = v`, has one type for it, one that an Any
+  holds as it is (a number, a str, an object, or None beside one). Not a name that an object of a built-in type answers to (`Whose.built_in`), nor
+  any name of a program that has `setattr` with a computed name, `vars()` or `__dict__`, or that is typed at the prompt.
+- **Of an object of a class that lacks it** (`d.count` of a `d` that is any of four data classes below `Record`): so too, asked of the classes below that
+  one alone. A built-in type's names count for nothing there.
+- **A read** is the same look-up as it runs, so an object without the name says AttributeError. Its value is checked to be of the type. The C++
+  asks for the few classes first (`Known_classes.read_as`), reads the field itself, and else goes by `attr_as` or `object_attr`.
+- **A store** (`o.pending = v`) settles the field's type as one to an object of the class does. An object of another class may be given
+  the name too: `v` is of the type, or the fields of the name are Anys (`Anys.Set`), and then the reads are.
+- **A call** (`o.step(p)`) where one method, with those that override it, has the name: its parameters take what the call gives, and
+  the call gives its result.
+
+`tests/whose_random_test.py` compares random classes, holders and functions with CPython.
+
 ## 4. Containers
 
 A `list[int]` and a `list[Any]` have different layouts, on both back ends, and one becomes the other

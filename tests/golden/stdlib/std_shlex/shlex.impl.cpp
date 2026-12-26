@@ -1872,9 +1872,15 @@ list<str> split(str s, bool comments, bool posix)
     shlex* shlex_1 = py::init_rooted(py::make<shlex>(), py::box(s), Any(), posix, py::box(false));
             SNK_KEEP(shlex_1); SNK_CHECK(346);
     lex = py::box(shlex_1);  SNK_KEEP(lex);
-    py::dyn::setattr(site_whitespace_split_1, lex, py::box(true));  SNK_CHECK(347);
+    static_cast<void>(py::dyn::is_exactly<shlex>(lex)
+            ? static_cast<void>(py::dyn::as_a<shlex>(lex)->whitespace_split =
+            py::stored<bool>(py::dyn::as_a<shlex>(lex), true))
+            : py::dyn::setattr(site_whitespace_split_1, lex, py::box(true)));  SNK_CHECK(347);
     if (!comments) {
-        py::dyn::setattr(site_commenters_1, lex, py::box(str("")));  SNK_CHECK(349);
+        static_cast<void>(py::dyn::is_exactly<shlex>(lex)
+                ? static_cast<void>(py::dyn::as_a<shlex>(lex)->commenters =
+                py::stored<str>(py::dyn::as_a<shlex>(lex), str("")))
+                : py::dyn::setattr(site_commenters_1, lex, py::box(str(""))));  SNK_CHECK(349);
     }
     // L350: return list(lex)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {lex});

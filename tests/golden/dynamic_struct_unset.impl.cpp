@@ -72,7 +72,9 @@ Any T::go()
 
     static constinit const py::dyn::Site site_take_1{"take"};  SNK_ROOTS(this, (Any) tmp_1);
     // L33: return self.take(D, "<h")
-    Any tmp_1 = py::dyn::callmethod(site_take_1, py::box(this),
+    Any tmp_1 = py::dyn::is_exactly_plainly<T>(py::box(this))
+            ? py::dyn::as_a<T>(py::box(this))->take(dynamic_struct_unset::D, py::box(str("<h")))
+            : py::dyn::callmethod(site_take_1, py::box(this),
             {dynamic_struct_unset::D, py::box(str("<h"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     return tmp_1;
 }
@@ -687,7 +689,9 @@ void snk_h_top()
     T* t_2 = dynamic_struct_unset::t;  SNK_KEEP(t_2);
     py::dyn::setattr(site_take_1, py::box(t_2), tmp_3);  SNK_CHECK_GC(34);
     T* t_3 = dynamic_struct_unset::t;  SNK_KEEP(t_3);
-    Any tmp_4 = py::dyn::callmethod(site_take_2, py::box(t_3),
+    Any tmp_4 = py::dyn::is_exactly_plainly<T>(py::box(t_3))
+            ? static_cast<T*>(t_3)->take(dynamic_struct_unset::D, py::box(str("<h")))
+            : py::dyn::callmethod(site_take_2, py::box(t_3),
             {dynamic_struct_unset::D, py::box(str("<h"))});  SNK_KEEP(tmp_4); SNK_CHECK_GC(34);
     py::print(tmp_4);  SNK_CHECK_GC(34);
 

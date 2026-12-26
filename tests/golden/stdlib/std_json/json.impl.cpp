@@ -396,8 +396,10 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
         // L321: return _default_decoder.decode(s)
         SNK_REQUIRE(py::var_is_set(json::snk_h_set_Zudefault_decoder, py::FaultKind::NameError,
                 "name '_default_decoder' is not defined"), 321);
-        Any tmp_1 = py::dyn::callmethod(site_decode_1, json::_default_decoder, {py::box(s)});
-                SNK_CHECK(321);
+        Any tmp_1 = py::dyn::is_exactly_plainly<json::decoder::JSONDecoder>(json::_default_decoder)
+                ? py::dyn::as_a<json::decoder::JSONDecoder>(json::_default_decoder)->decode(s)
+                : py::dyn::callmethod(site_decode_1, json::_default_decoder, {py::box(s)});
+                SNK_KEEP(s); SNK_CHECK(321);
         return tmp_1;
     }
     if (cls.is_none()) {
@@ -426,7 +428,9 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
             SNK_KEEP(tmp_4);
             SNK_DROP(cls, kw, object_hook, object_pairs_hook, parse_constant, parse_float);
             SNK_DROP(parse_int, tmp_2, tmp_3); SNK_CHECK(334);
-    Any tmp_5 = py::dyn::callmethod(site_decode_2, tmp_4, {py::box(s)});  SNK_CHECK(334);
+    Any tmp_5 = py::dyn::is_exactly_plainly<json::decoder::JSONDecoder>(tmp_4)
+            ? py::dyn::as_a<json::decoder::JSONDecoder>(tmp_4)->decode(s)
+            : py::dyn::callmethod(site_decode_2, tmp_4, {py::box(s)});  SNK_KEEP(s); SNK_CHECK(334);
     return tmp_5;
 }
 

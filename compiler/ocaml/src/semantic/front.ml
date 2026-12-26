@@ -980,6 +980,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
       Dynamic.note_bases ~dynamic ast.body;
+      Whose.note ast.body;
       let ast =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
@@ -3269,7 +3270,7 @@ and dynamic_copies () =
       end) !all_classes
 
 and load_program_once ~again ~project source : program =
-  Dynamic.forget_stored ();
+  Dynamic.forget_stored (); Whose.reset ();
   Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
   Hashtbl.reset mod_files;
   Log_calls.reset ();

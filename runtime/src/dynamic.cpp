@@ -1258,8 +1258,12 @@ void attribute_store_error(const Any& a, std::string_view name)
 {
     const std::string_view type = type_name(a);
     for (const std::string_view plain : {"NoneType", "int", "float", "bool", "str", "bytes", "bytearray", "list", "tuple", "dict", "set", "frozenset", "range"})
-        if (type == plain)
+        if (type == plain) {
+            const bool data = a.kind() == Kind::Int || a.kind() == Kind::Bool || a.kind() == Kind::Float || type == "range";   // (n.real and the like: other words)
+            if (!data && has_builtin_method(type, name))
+                return raise_built(FaultKind::AttributeError, [&] { return quoted(a) + " object attribute '" + std::string(name) + "' is read-only"; });
             return missing_attribute(a, name, " and no __dict__ for setting new attributes");
+        }
     missing_attribute(a, name, "");
 }
 
@@ -7860,12 +7864,10 @@ Any there(const Any& o, std::string_view name)
 Any method_there_of(const Site& s, Any o)
 {
     if (has_table(o)) {
-        if (const Answer::What w = answer_of(s, o)->what; w != Answer::Nothing && w != Answer::Asked) {
-            s.found.store(o.type(), std::memory_order_relaxed);
+        if (const Answer::What w = answer_of(s, o)->what; w != Answer::Nothing && w != Answer::Asked)
             return o;
-        }
     } else if (o.kind() != Kind::Type && has_builtin_method(type_name(o), std::string_view(s.name, s.size))) {
-        s.found.store(o.type(), std::memory_order_relaxed);
+        s.native.store(o.type(), std::memory_order_relaxed);
         return o;
     }
     return there(o, std::string_view(s.name, s.size));

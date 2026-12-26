@@ -98,11 +98,15 @@ void snk_h_top()
             SNK_KEEP(held30_2); SNK_CHECK_GC(30);
 
     Fast* fast_1 = py::init_rooted(py::make<Fast>(), true);  SNK_KEEP(fast_1); SNK_CHECK_GC(30);
-    Any held30_3 = py::dyn::callmethod(site_run_3, py::box(fast_1), {});
+    Any held30_3 = py::dyn::is_exactly_plainly<Fast>(py::box(fast_1))
+            ? py::box(static_cast<Fast*>(fast_1)->run())
+            : py::dyn::callmethod(site_run_3, py::box(fast_1), {});
             SNK_KEEP(held30_3); SNK_DROP(fast_1); SNK_CHECK_GC(30);
 
     Fast* fast_2 = py::init_rooted(py::make<Fast>(), false);  SNK_KEEP(fast_2); SNK_CHECK_GC(30);
-    Any held30_4 = py::dyn::callmethod(site_run_4, py::box(fast_2), {});
+    Any held30_4 = py::dyn::is_exactly_plainly<Fast>(py::box(fast_2))
+            ? py::box(static_cast<Fast*>(fast_2)->run())
+            : py::dyn::callmethod(site_run_4, py::box(fast_2), {});
             SNK_KEEP(held30_4); SNK_DROP(fast_2); SNK_CHECK_GC(30);
 
     py::print_in_turn(held30, held30_2, held30_3, held30_4);

@@ -1562,7 +1562,7 @@ let rec expect_placeholder (loc : A.loc) ~target (e : expr) : expr =
     | Implicit.PRet i -> bind ("the result of " ^ Implicit.short i.fkey) i.binding (fun t -> i.binding <- Some t)
     | Implicit.PYield i -> bind ("what " ^ Implicit.short i.fkey ^ " yields") i.yields (fun t -> i.yields <- Some t)
     | Implicit.PPartial _ -> settle loc target e.ty; e
-    | Implicit.PFunc _ -> e)
+    | Implicit.PFunc _ -> (match e.ty with TVar m when m <> n -> ignore (Implicit.grouped n m) | _ -> ()); e)
   | TFunc (ps, r) when Implicit.is_placeholder e.ty -> (
     match e.ty with
     | TVar n -> (
@@ -2228,4 +2228,5 @@ let masked_shift (e : expr) (a : expr) (b : expr) =
 
 let () =
   Implicit.equal_hook := equal_ty;
+  Implicit.joins_functions := mixed_now;
   Implicit.union_hook := (fun ts -> union_ty A.no_loc (List.map (fun t -> (A.no_loc, t)) ts))

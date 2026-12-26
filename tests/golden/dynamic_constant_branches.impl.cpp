@@ -354,13 +354,11 @@ Any lambda_closure_0::operator()(Any p)
 {
     SNK_DEF("<lambda>", 9, Any);
 
-    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(p, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(p, (Int) tmp_1);
     // L9: p.v + 1
-    Any tmp_1 = py::dyn::is_exactly<P>(p) ? py::box(py::dyn::as_a<P>(p)->v)
-            : py::dyn::getattr(site_v_1, p);  SNK_KEEP(tmp_1); SNK_DROP(p); SNK_CHECK_GC(9);
-    Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(1)));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
-    return tmp_2;
+    Int tmp_1 = py::dyn::is_exactly<P>(p) ? py::dyn::as_a<P>(p)->v
+            : py::dyn::attr_as<Int>(site_v_1, p);  SNK_KEEP(tmp_1); SNK_DROP(p); SNK_CHECK_GC(9);
+    return py::box(tmp_1 + 1);
 }
 
 // dynamic_constant_branches.py's top, which the initialisation runs.

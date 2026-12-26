@@ -42,7 +42,6 @@ GAPS = {
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/identity_containers": "typed code that would change a copy of a list is a TypeError (docs/differences.md)",
-    "cases/int_big_containers": "range() past 64 bits is an OverflowError yet",
     "cases/recursion_limit_deep": "a recursion as deep as this is a RecursionError on the VM; compiled, a field that is a union is a TypeError yet",
     "cases/std_copy": "a change of a list that typed code copied is a TypeError (docs/differences.md)",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",

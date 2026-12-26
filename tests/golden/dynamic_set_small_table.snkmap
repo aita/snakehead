@@ -36,22 +36,22 @@ f 91 99 25 show
 f 102 109 34 cut
 112 30 def main():
 121 31 s = {K(1), K(2), K(3)}
-141 32 t = {K(3), K(1)}
-149 34 def cut():
-151 38 ACT.append(cut)
-153 39 show(K(3) in s, s)
-159 40 ACT.append(cut)
-161 41 s.add(K(4))
-165 42 show(s)
-167 43 d = {K(1): 1, K(2): 2, K(3): 3}
-179 44 show(d == d, d != d)
-184 45 s.update(d)
-185 46 show(s)
-187 47 show(set(d), frozenset(d))
-f 113 194 30 main
-197 0 
-203 21 ACT = []
-205 22 LOG = []
-207 50 main()
-f 198 208 1 <module>
-212 0 
+140 32 t = {K(3), K(1)}
+148 34 def cut():
+150 38 ACT.append(cut)
+152 39 show(K(3) in s, s)
+158 40 ACT.append(cut)
+160 41 s.add(K(4))
+163 42 show(s)
+165 43 d = {K(1): 1, K(2): 2, K(3): 3}
+177 44 show(d == d, d != d)
+182 45 s.update(d)
+183 46 show(s)
+185 47 show(set(d), frozenset(d))
+f 113 192 30 main
+195 0 
+201 21 ACT = []
+203 22 LOG = []
+205 50 main()
+f 196 206 1 <module>
+210 0 

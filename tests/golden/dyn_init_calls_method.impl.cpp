@@ -103,14 +103,13 @@ SNK_SMALL void Sheets::_read(Any data)
     static constinit const py::dyn::Site site_width_1{"width"};
     // L32: self.names.append(data)
     SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 1, "names"), 32);
-            SNK_ROOTS(this, data, (Any) snk_u);
+            SNK_ROOTS(this, data, (Int) tmp_1);
     py::dyn::callmethod(site_append_1,
             py::get_field(this, &Sheets::names, &Sheets::fields_set_, 1, "names"), {data});
             SNK_CHECK_GC(32);
     // L33: self.width = len(data)
-    Int tmp_1 = py::dyn::len(data);  SNK_DROP(data); SNK_CHECK(33);
-    Any snk_u = py::box(tmp_1);  SNK_KEEP(snk_u); SNK_GC();
-    py::dyn::setattr(site_width_1, py::box(this), snk_u);  SNK_DROP(snk_u); SNK_CHECK_GC(33);
+    Int tmp_1 = py::dyn::len(data);  SNK_KEEP(tmp_1); SNK_DROP(data); SNK_CHECK(33);
+    py::dyn::setattr(site_width_1, py::box(this), py::box(tmp_1));  SNK_CHECK_GC(33);
 }
 
 // L35: def get(self, k):
@@ -355,17 +354,23 @@ Any peek(Any o)
     SNK_DEF("peek", 51, Any);
 
     static constinit const py::dyn::Site site_last_1{"last"};
-    Any result = {};  SNK_ROOTS(o, result, (Any) tmp_1, (str) tmp_2);
+    Any result = {};
+    bool returning = false;  SNK_ROOTS(o, result, (Int) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L53: return o.last
-        Any tmp_1 = py::dyn::getattr(site_last_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
-        result = tmp_1;  SNK_KEEP(result);
+        Int tmp_1 = py::dyn::attr_as<Int>(site_last_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
+        result = py::box(tmp_1);  SNK_KEEP(result); SNK_GC();
+        returning = true;
     } SNK_EXCEPT(AttributeError, e) {
+        returning = false;
         // L55: return str(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(55);
         result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
-    } SNK_END_TRY
-    return result;
+        returning = true;
+    } SNK_END_GUARD  SNK_DROP(o); SNK_PASS();
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
 }
 
 // dyn_init_calls_method.py's top, which the initialisation runs.

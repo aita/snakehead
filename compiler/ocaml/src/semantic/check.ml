@@ -2728,12 +2728,13 @@ and field_access fs loc (b : expr) attr =
             frame_summary_attribute loc c attr;
             (* dynamic code: looked up when it runs (a class attribute of the object's class) *)
             if dynamic_now () && unboxable b.ty = None then
-              if attr = "__class__" then dyn "builtin:type" TAny loc [ to_any loc b ] else dyn ("getattr:" ^ attr) TAny loc [ b ]
+              if attr = "__class__" then dyn "builtin:type" TAny loc [ to_any loc b ] else read_by_name fs loc b attr
             else (of_inner_class loc c attr; error loc "%s has no attribute %s" c.cname attr)))))
   | TOptional (TClass _) | TOptional TTraceback -> error loc "this value may be None: test `is not None` first"
   | TTraceback -> traceback_attribute loc b attr
   | TAny when dynamic_now () && attr = "__class__" -> dyn "builtin:type" TAny loc [ b ]
-  | TAny when dynamic_now () -> dyn ("getattr:" ^ attr) TAny loc [ b ]
+  | TAny when dynamic_now () ->
+    read_by_name fs loc b attr
   (* typed code's Color.RED, of an Enum of dynamic code: an object of the class *)
   | TType (TClass c) when not (dynamic_now ()) && Dynamic.is_enum_class c && String.length attr > 0 && attr.[0] <> '_' ->
     for_dynamic (fun () -> dyn_to loc ~target:(TClass c) (dyn ("getattr:" ^ attr) TAny loc [ to_any loc b ]))
@@ -8215,7 +8216,10 @@ and method_call_of fs loc (f : A.expr) (b : expr) shown attr args kws =
     error loc "\"%s\" has no attribute \"%s\"" (ty_name b.ty) attr
   | TOptional _ -> error loc "this value may be None: test `is not None` first"
   | TAny | TType _ when dynamic_now () ->
-    if b.ty = TAny && (Dynamic.is_stored attr || Hashtbl.mem Dynamic.getters attr) then stored_call fs loc b attr args kws else method_by_name fs loc b attr args kws
+    if b.ty = TAny && (Dynamic.is_stored attr || Hashtbl.mem Dynamic.getters attr) then stored_call fs loc b attr args kws
+    else (match if b.ty = TAny then method_of_name fs loc f b attr args kws else None with
+        | Some x -> x
+        | None -> method_by_name fs loc b attr args kws)
   | TAny -> any_use loc ("calling its method " ^ attr)
   | TUnion ts when not (List.mem TNone (union_left given ts)) -> union_method fs loc f given b ts attr args kws
   | t -> error loc "%s has no method %s" (ty_name t) attr
@@ -8289,8 +8293,109 @@ and stored_call fs loc (b : expr) attr args kws =
     Hashtbl.replace fs.vars r.vname r;
     mk (Comp ([ held; mk_stmt (Assign (r, call)) loc ], r)) TAny loc
 
+(* A type whose values an Any holds as they are, so that what is read back is what was put in *)
+and kept_in_any (t : ty) = match t with
+  | TInt | TFloat | TBool | TStr | TBytes -> true
+  | TClass c | TOptional (TClass c) -> not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && unboxable (TClass c) = None
+  | _ -> !Implicit.active && Implicit.is_placeholder t
+
+(* The classes that may answer to the name [attr] of [b], where the whole program says which: those that define it (Whose), all
+   declared by now, of an object of a class that has it not those below that class. None where an object that is of none of them
+   may have it with a value of another kind *)
+and whose (b : expr) attr : cls list =
+  let above = match b.ty with TClass c -> Some (generic_of c) | _ -> None in
+  if !Dynamic.any_stored || !Dynamic.any_own_stored || !Dynamic.late_names || !Whose.by_dict || Hashtbl.mem Anys.reached Anys.Any_set
+     || (match above with None -> Whose.is_built_in attr | Some c -> String.starts_with ~prefix:"__" attr || subclass c Exceptions.base_exc) then []
+  else
+    let names = Hashtbl.find_all Whose.definers attr in
+    let own (c : cls) = c.fields <> [] && List.exists (fun (f : field) -> f.fname = attr) c.fields || List.exists (fun (m : meth) -> m.mname = attr) c.methods in
+    let here = List.filter (fun (c : cls) -> generic_of c == c && (List.mem c.cname names || own c)) !all_classes in
+    let plain (c : cls) = List.mem c.cname names && c.tparams = [] && c.chost = None && not c.cbuiltin in
+    match above with
+    | None -> if List.length here = List.length names && List.for_all plain here then here else []
+    | Some c ->
+      (* (one of a module that imports this one is not declared yet: by its name and its bases') *)
+      let count n l = List.length (List.filter (( = ) n) l) in
+      let later = List.filter (fun n -> count n names > count n (List.map (fun (k : cls) -> k.cname) here)) names in
+      let own = Syntax.Nested.own_name in
+      let below = List.filter (fun k -> derives k c) here in
+      if List.exists (fun n -> Dynamic.derives (own n) (own c.cname)) later || not (List.for_all plain below) then [] else below
+
+(* o.attr of an Any [b] where each class that has the name gives it one type: that type, and the fields. What is read is
+   looked up as it runs, and checked to be of it: what else of the program stores the name stores that type
+   (store_by_name), or makes the field an Any (Anys.Set) *)
+and field_by_name fs loc (b : expr) attr : (ty * (cls * field) list) option =
+  let field (c : cls) =
+    ensure_fields fs.menv c ~reader:fs;
+    if find_field c attr = None && field_of_implicit_init c attr = None then None else
+    let x = field_access fs loc { b with ty = TClass c } attr in
+    let x = match x.e with NotNone (x, _) | NarrowedAs (x, _, None, _) -> x | _ -> x in
+    match find_field c attr with
+    | Some f when not (has_class_value c attr) && kept_in_any x.ty -> Some (x.ty, (c, f))
+    | _ -> None in
+  if not (mixed_now ()) || Dynamic.is_class_stored attr then None
+  else match whose b attr with
+    | [] -> None
+    | cs -> (
+      match (try Anys.tried (fun () -> Anys.unreached (fun () -> List.map field cs)) with Syntax.Diag.Error _ -> [ None ]) with
+      | Some (t, _) :: _ as all when List.for_all (function Some (u, _) -> equal_ty t u | None -> false) all -> Some (t, List.map (fun x -> snd (Option.get x)) all)
+      | _ -> None)
+
+and read_by_name fs loc (b : expr) attr =
+  let name = "getattr:" ^ attr in
+  match field_by_name fs loc b attr with
+  | None -> dyn name TAny loc [ b ]
+  | Some (t, _) ->
+    let x = Anys.unreached (fun () -> dyn name TAny loc [ b ]) in
+    if !Implicit.active then { x with ty = t } else dyn_to loc ~target:t x
+
+(* [x] stored under such a name, by an Any: whether it is of the fields' type, which it settles where an inference run looks for it *)
+and store_by_name fs loc (b : expr) attr (value : A.expr) : expr option =
+  match field_by_name fs loc b attr with
+  | None -> None
+  | Some (t, fields) ->
+    let x = check_expr fs ~expected:t value in
+    let same (u : ty) = equal_ty t u || (match t with TClass _ | TOptional _ -> assignable ~target:t u | _ -> false) in
+    if !Implicit.active then begin
+      let y = unwiden x in
+      if Implicit.mentions_placeholder t || Implicit.mentions_placeholder y.ty then begin
+        List.iter (fun ((_ : cls), (f : field)) -> ignore (expect_placeholder value.loc ~target:f.fty y)) fields;
+        Some x
+      end else if same y.ty then Some x else None
+    end
+    else if same (unwiden x).ty then Some x else None
+
+(* b.attr(...) of an Any where one method of the program, with those that override it, has the name: its parameters take what
+   the call gives, and the call gives what it returns. None where the call goes by what is found as it runs alone *)
+and method_of_name fs loc (f : A.expr) (b : expr) attr args kws =
+  let rec top (c : cls) = match c.base with Some b when find_method b attr <> None -> top b | _ -> c in
+  let plain = List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws in
+  if not (mixed_now () && plain) || Dynamic.is_stored attr then None
+  else match whose b attr with
+    | [] -> None
+    | c :: rest ->
+      let c = top c in
+      (match find_method c attr with
+       | Some m when List.for_all (fun d -> top d == c) rest && not (is_property m) && not (is_class_level m) && m.mast.type_params = [] && not (method_overloads c m <> None) -> (
+           let known = { b with ty = TClass c } in
+           let call () = object_method_call fs loc f known c attr args kws in
+           let ps = m.msig.params in
+           let given (p : param) i = i < List.length args || List.exists (fun (k : A.keyword) -> k.arg = Some p.pname) kws in
+           let fits = List.length args + List.length kws <= List.length ps && List.for_all Fun.id (List.mapi (fun i p -> given p i || p.pdefault <> None) ps)
+                      && List.for_all (fun (k : A.keyword) -> List.exists (fun p -> Some p.pname = k.arg) ps) kws in
+           match if not fits then None
+             (* (an error in the body is the body's own, which says what names to add) *)
+             else if !Implicit.active && implicit_meth m then Some (Anys.unreached call)
+             else (try Some (Anys.tried (fun () -> Anys.unreached call)) with Syntax.Diag.Error _ -> None) with
+           | Some r when (r.ty = TNone || kept_in_any r.ty)
+                      && (!Implicit.active || List.for_all (fun (p : param) -> p.pty = TAny || kept_in_any p.pty) m.msig.params) ->
+             let x = method_by_name ~noted:false fs loc b attr args kws in
+             if r.ty = TNone || r.ty = TAny then Some x else if !Implicit.active then Some { x with ty = r.ty } else Some (dyn_to loc ~target:r.ty x)
+           | _ -> None)
+       | _ -> None)
+
 (* b.attr(...) of an Any in dynamic code: the method found by its name as it runs *)
-and method_by_name fs loc (b : expr) attr args kws =
+and method_by_name ?(noted = true) fs loc (b : expr) attr args kws =
     (* g.throw(ValueError): an exception of the class, made here *)
     let args = match attr, args with
       | "throw", [ ({ desc = A.Name n; _ } as a : A.expr) ] when lookup_local fs n = None
@@ -8300,7 +8405,8 @@ and method_by_name fs loc (b : expr) attr args kws =
     if List.exists (fun (k : A.keyword) -> k.arg = None) kws then error loc "** arguments in a call of an Any's method are not supported yet";
     let kw_names = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
     let spec = attr ^ (if kws = [] then "" else "/" ^ String.concat "," kw_names) in
-    dyn ("callmethod:" ^ spec) TAny loc
+    let made = if noted then dyn else fun op ty loc args -> Anys.unreached (fun () -> dyn op ty loc args) in
+    made ("callmethod:" ^ spec) TAny loc
       ((having_method loc b attr args kws :: List.map (fun a -> as_bound (check_any fs a)) args) @ List.map (fun (k : A.keyword) -> as_bound (check_any fs k.value)) kws)
 
 (* b.attr(...) found by the object's class when it runs *)
@@ -8645,6 +8751,10 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
   | None -> (
     match find_field c attr with
     | Some { fty = TFunc _; _ } -> call_value fs loc (field_access fs f.loc b attr) args kws   (* a field holding a function *)
+    (* (one whose types are inferred, in a dynamic module) *)
+    | Some { fty; _ } when !Implicit.active && mixed_now () && (match but_none fty with Some t -> function_placeholder t | None -> function_placeholder fty) ->
+      let v = field_access fs f.loc b attr in
+      placeholder_call fs loc { v with ty = Option.value (but_none v.ty) ~default:v.ty } args kws
     | Some { fty; _ } when types_looked_for () && (match but_none fty with Some (TFunc _) -> true | _ -> false)
                            && not (spreads_args args kws) ->
       none_call fs loc (field_access fs f.loc b attr) args kws
@@ -8657,7 +8767,8 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
       method_call fs loc f (dunder_of fs loc b c "_dict" [] ~order:[ 0 ]) attr args kws
     (* a method the class lacks: a class below it may have it, or it is CPython's AttributeError *)
     | _ when mixed_now () && unboxable b.ty = None ->
-      if Dynamic.is_stored attr then stored_call fs loc b attr args kws else dyn_method_call fs loc b attr args kws
+      if Dynamic.is_stored attr then stored_call fs loc b attr args kws
+      else (match method_of_name fs loc f b attr args kws with Some x -> x | None -> dyn_method_call fs loc b attr args kws)
     | _ -> of_inner_class loc c attr; error loc "%s has no method %s" c.cname attr)
 
 (* o.x of an attribute of the class that objects are given one of too: the object's where it is set,
@@ -11322,11 +11433,28 @@ and implicit_method_call fs loc (b : expr) (m : meth) args kws =
 
 (* A function value whose types are inferred: a placeholder type, each call of it an instance. *)
 and function_value key name (call : A.loc -> ty list -> ty) =
-  if not (Hashtbl.mem Implicit.fvalues key) then
-    Hashtbl.replace Implicit.fvalues key { Implicit.fv_call = call; fv_sig = (fun () -> None); fv_name = name };
-  let n = "?fn:" ^ key in
-  Hashtbl.replace Implicit.placeholders n (Implicit.PFunc key);
-  TVar n
+  let own = { Implicit.fv_call = call; fv_sig = (fun () -> None); fv_name = name } in
+  let any_of g = { own with fv_call = fun loc tys ->
+      let g = Implicit.group g in
+      if not (List.mem (loc, tys) (Hashtbl.find_all Implicit.group_calls g)) then Hashtbl.add Implicit.group_calls g (loc, tys);
+      let given = List.filter_map (fun (k, (v : Implicit.fvalue)) ->
+          if Implicit.group k = g then Some (v.fv_call loc tys) else None) (List.rev !Implicit.functions) in
+      let first = List.hd given in
+      Option.value (List.fold_left (fun t r -> Option.bind t (fun t -> Implicit.join t r)) (Some first) given) ~default:first } in
+  let g = Implicit.group key in
+  if not (List.mem_assoc key !Implicit.functions) then begin
+    Implicit.functions := (key, own) :: !Implicit.functions;
+    (* (what called the others before this one was there: once every module has been checked) *)
+    List.iter (fun (loc, tys) -> Implicit.postponed := (fun () -> ignore (call loc tys)) :: !Implicit.postponed) (Hashtbl.find_all Implicit.group_calls g)
+  end;
+  List.iter (fun k ->
+      if not (Hashtbl.mem Implicit.fvalues k) then Hashtbl.replace Implicit.fvalues k (any_of k);
+      Hashtbl.replace Implicit.placeholders ("?fn:" ^ k) (Implicit.PFunc k)) [ key; g ];
+  TVar ("?fn:" ^ g)
+
+and function_placeholder = function
+  | TVar n -> (match Hashtbl.find_opt Implicit.placeholders n with Some (Implicit.PFunc _) -> true | _ -> false)
+  | _ -> false
 
 and placeholder_call fs loc (c : expr) args kws =
   if kws <> [] then error loc "a function value takes no keyword arguments";
@@ -12309,7 +12437,9 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
         | A.Subscript (b, { desc = A.Slice _; _ }) -> Dunders.find (check_expr fs b).ty "__getitem__" <> None
         | A.Subscript (b, _) when Dunders.find (check_expr fs b).ty "__getitem__" <> None -> true
         (* an Any of dynamic code: known when it runs whether += changes it in place (a list's) *)
-        | A.Attribute _ when dynamic_now () -> (check_expr_ fs target).ty = TAny
+        | A.Attribute _ when dynamic_now () ->
+          let t = check_expr_ fs target in
+          t.ty = TAny || (match t.e with Call (Builtin { bk = Dyn _ | DynTo _; _ }, _, _) -> true | _ -> false)
         | A.Subscript (b, { desc = d; _ }) when dynamic_now () && (match d with A.Slice _ -> false | _ -> true)
                                                && ((check_expr_ fs b).ty = TAny || (check_expr_ fs target).ty = TAny
                                                    || ((check_expr_ fs b).ty = TByteArray && dyn_any [ as_bound (check_expr fs value) ])) -> true
@@ -14990,12 +15120,19 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
     | NotNone (x, _) | UnionGet (({ e = Field _; _ } as x), _) | NarrowedAs (x, _, None, _)
     | Call (Builtin { bk = AnyGet _; _ }, [ ({ e = Field _; _ } as x) ], _) -> x
     | _ -> t in
+  let t = match t.e with Call (Builtin { bk = DynTo _; _ }, [ ({ e = Call (Builtin { bk = Dyn spec; _ }, _, _); _ } as x) ], _) when spec = "getattr:" ^ f -> x | _ -> t in
   let prop_set () =
     match t.e with
     | Call (Builtin { bk = Dyn _; _ }, [ obj ], _) ->
       if f = "__class__" || f = "__dict__" then error loc "assigning %s is not supported: an object keeps the class and the fields it was made with" f;
-      let x = as_bound (check_any fs value) in
-      one (ExprStmt (dyn_ordered ("setattr:" ^ f) TNone loc [ obj; x ] [ 1; 0 ]))
+      let of_class = match obj.e with Call (Builtin { bk = AnyBox; _ }, [ ({ ty = TClass _; _ } as o) ], _) -> o | _ -> obj in
+      (* (None is told by the store itself, in its own words) *)
+      let obj = match of_class.e with NotNone (o, _) when of_class != obj -> to_any obj.loc o | _ -> obj in
+      (match store_by_name fs loc of_class f value with
+       | Some x -> one (ExprStmt (Anys.unreached (fun () -> dyn_ordered ("setattr:" ^ f) TNone loc [ obj; x ] [ 1; 0 ])))
+       | None ->
+         let x = as_bound (check_any fs value) in
+         one (ExprStmt (dyn_ordered ("setattr:" ^ f) TNone loc [ obj; x ] [ 1; 0 ])))
     | Call (Method m, [ obj ], _) ->
       let setter = Option.get (property_setter m) in
       let pty = member_ty (match obj.ty with TClass c -> c | _ -> m.mcls) m.msig.ret in

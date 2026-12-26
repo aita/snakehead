@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_any_at_one_place {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::fn, py::str;
+using py::Any, py::Int, py::Object, py::bytes, py::fn, py::str;
 
 }  // namespace snk::dynamic_any_at_one_place
 
@@ -48,14 +48,14 @@ struct Ix : Object {
 struct Buf : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    bytearray b{};
+    Any b{};
     Any xs{};
     str t{};
     bytes raw{};
     Any dyn_attrs_{};
 
     // L24: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    void init_(Int n);
 
     // L30: def at(self, i):
     SNK_SMALL Any at(Any i);
@@ -64,10 +64,10 @@ struct Buf : Object {
     SNK_SMALL Any item(Any i);
 
     // L36: def ch(self, i):
-    SNK_SMALL Any ch(Any i);
+    SNK_SMALL str ch(Any i);
 
     // L39: def by(self, i):
-    SNK_SMALL Any by(Any i);
+    SNK_SMALL Int by(Any i);
 
     // L42: def put(self, i, v):
     SNK_SMALL Any put(Any i, Any v);
@@ -82,13 +82,13 @@ struct Buf : Object {
     Any cut3(Any lo, Any hi, Any st);
 
     // L56: def fill(self, lo, hi, v):
-    SNK_SMALL bytearray fill(Any lo, Any hi, Any v);
+    SNK_SMALL Any fill(Any lo, Any hi, Any v);
 
     // L60: def add(self, i, v):
-    bytearray add(Any i, Any v);
+    SNK_SMALL Any add(Any i, Any v);
 
     // L64: def add1(self, v):
-    bytearray add1(Any v);
+    SNK_SMALL Any add1(Any v);
 
     // L68: def has(self, v):
     Any has(Any v);
@@ -316,9 +316,7 @@ inline const bool snk_dyn_Ix_registered_ = py::dyn::register_class(&snk_dyn_Ix_)
 
 // the names of class Buf for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Buf_fields_[] = {
-    {"b", [](Object* o) -> Any { return py::box(static_cast<Buf*>(o)->b); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytearray(v);
-        if (py::raised()) return; static_cast<Buf*>(o)->b = py::stored<bytearray>(o, x); }},
+    py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<Buf*>(o)->b; }),
     py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<Buf*>(o)->xs; }),
     {"t", [](Object* o) -> Any { return py::box(static_cast<Buf*>(o)->t); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
@@ -354,11 +352,11 @@ inline const py::dyn::Method snk_dyn_Buf_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Buf*>(o)->item(a[0]); }},
     {"ch", snk_dyn_Buf_params3_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Buf*>(o)->ch(a[0]);
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Buf*>(o)->ch(a[0])); }},
     {"by", snk_dyn_Buf_params4_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Buf*>(o)->by(a[0]);
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Buf*>(o)->by(a[0])); }},
     {"put", snk_dyn_Buf_params5_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Buf*>(o)->put(a[0], a[1]); }},
@@ -373,13 +371,13 @@ inline const py::dyn::Method snk_dyn_Buf_methods_[] = {
          return static_cast<Buf*>(o)->cut3(a[0], a[1], a[2]); }},
     {"fill", snk_dyn_Buf_params9_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Buf*>(o)->fill(a[0], a[1], a[2])); }},
+         return static_cast<Buf*>(o)->fill(a[0], a[1], a[2]); }},
     {"add", snk_dyn_Buf_params10_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Buf*>(o)->add(a[0], a[1])); }},
+         return static_cast<Buf*>(o)->add(a[0], a[1]); }},
     {"add1", snk_dyn_Buf_params11_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Buf*>(o)->add1(a[0])); }},
+         return static_cast<Buf*>(o)->add1(a[0]); }},
     {"has", snk_dyn_Buf_params12_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Buf*>(o)->has(a[0]); }},

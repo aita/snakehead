@@ -767,7 +767,6 @@ struct _genexpr_435_20_gen final : Generator<Any, py::NoneType, py::NoneType> {
     Any k;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
-    Any snk_u;
     Any tmp_3;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;

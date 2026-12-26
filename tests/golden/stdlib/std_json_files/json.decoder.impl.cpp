@@ -183,7 +183,9 @@ Any JSONDecoder::decode(str s)
             // L367: obj = scanner.value(scanner.space(0))
             Any tmp_2 = py::dyn::method_there(site_value_1, scanner);
                     SNK_KEEP(tmp_2); SNK_CHECK(367);
-            Any tmp_3 = py::dyn::callmethod(site_space_1, scanner, {py::box(Int(0))});
+            Any tmp_3 = py::dyn::is_exactly_plainly<::snk::json::_scan::Scanner>(scanner)
+                    ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(scanner)->space(Int(0)))
+                    : py::dyn::callmethod(site_space_1, scanner, {py::box(Int(0))});
                     SNK_CHECK(367);
             Any tmp_4 = py::dyn::callmethod(site_value_2, tmp_2, {tmp_3});
                     SNK_DROP(tmp_2); SNK_CHECK(367);
@@ -199,7 +201,9 @@ Any JSONDecoder::decode(str s)
             str tmp_6 = py::dyn::to_str(boolop);  SNK_KEEP(tmp_6); SNK_DROP(boolop); SNK_CHECK(369);
             Any tmp_7 = py::dyn::method_there(site_place_1, scanner);
                     SNK_KEEP(tmp_7); SNK_CHECK(369);
-            Any tmp_8 = py::dyn::callmethod(site_place_2, tmp_7, {py::box(e->pos)});
+            Any tmp_8 = py::dyn::is_exactly_plainly<::snk::json::_scan::Scanner>(tmp_7)
+                    ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(tmp_7)->place(e->pos))
+                    : py::dyn::callmethod(site_place_2, tmp_7, {py::box(e->pos)});
                     SNK_DROP(tmp_7); SNK_CHECK(369);
             Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(369);
             JSONDecodeError* jsondecodeerror_1 =
@@ -309,7 +313,9 @@ Any JSONDecoder::scan_once(Any s, Any idx)
             // L390: raise StopIteration(scanner.place(e.pos)) from None
             Any tmp_7 = py::dyn::method_there(site_place_1, scanner);
                     SNK_KEEP(tmp_7); SNK_CHECK(390);
-            Any tmp_8 = py::dyn::callmethod(site_place_2, tmp_7, {py::box(e->pos)});
+            Any tmp_8 = py::dyn::is_exactly_plainly<::snk::json::_scan::Scanner>(tmp_7)
+                    ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(tmp_7)->place(e->pos))
+                    : py::dyn::callmethod(site_place_2, tmp_7, {py::box(e->pos)});
                     SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(390);
             SNK_RAISE(py::with_cause(py::exception_with<StopIteration>(tmp_8), nullptr), 390);
         }
@@ -318,7 +324,9 @@ Any JSONDecoder::scan_once(Any s, Any idx)
         str tmp_9 = py::dyn::to_str(s);  SNK_KEEP(tmp_9); SNK_CHECK(391);
         Any tmp_10 = py::dyn::method_there(site_place_3, scanner);
                 SNK_KEEP(tmp_10); SNK_CHECK(391);
-        Any tmp_11 = py::dyn::callmethod(site_place_4, tmp_10, {py::box(e->pos)});
+        Any tmp_11 = py::dyn::is_exactly_plainly<::snk::json::_scan::Scanner>(tmp_10)
+                ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(tmp_10)->place(e->pos))
+                : py::dyn::callmethod(site_place_4, tmp_10, {py::box(e->pos)});
                 SNK_DROP(tmp_10); SNK_CHECK(391);
         Int tmp_12 = py::dyn::to_int(tmp_11);  SNK_KEEP(tmp_12); SNK_CHECK(391);
         JSONDecodeError* jsondecodeerror_1 =
@@ -464,7 +472,9 @@ Any py_scanstring(Any s, Any end, Any strict)
         str msg = e->msg;  SNK_KEEP(msg);
         str tmp_10 = py::dyn::to_str(s);  SNK_KEEP(tmp_10); SNK_CHECK(87);
         Any tmp_11 = py::dyn::method_there(site_place_1, scanner);  SNK_KEEP(tmp_11); SNK_CHECK(87);
-        Any tmp_12 = py::dyn::callmethod(site_place_2, tmp_11, {py::box(e->pos)});
+        Any tmp_12 = py::dyn::is_exactly_plainly<::snk::json::_scan::Scanner>(tmp_11)
+                ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(tmp_11)->place(e->pos))
+                : py::dyn::callmethod(site_place_2, tmp_11, {py::box(e->pos)});
                 SNK_DROP(tmp_11); SNK_CHECK(87);
         Int tmp_13 = py::dyn::to_int(tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(87);
         JSONDecodeError* jsondecodeerror_1 =

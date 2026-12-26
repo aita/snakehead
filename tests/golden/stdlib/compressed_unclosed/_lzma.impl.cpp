@@ -746,7 +746,9 @@ bytes compress(bytes data, Int format, Int check, Optional<Int> preset, Optional
             SNK_DROP(check, format, preset); SNK_CHECK(377);
     comp = py::box(lzmacompressor_1);  SNK_KEEP(comp);
     // L378: return comp.compress(data) + comp.flush()
-    Any tmp_1 = py::dyn::callmethod(site_compress_1, comp, {py::box(data)});
+    Any tmp_1 = py::dyn::is_exactly_plainly<LZMACompressor>(comp)
+            ? py::box(py::dyn::as_a<LZMACompressor>(comp)->compress(data))
+            : py::dyn::callmethod(site_compress_1, comp, {py::box(data)});
             SNK_KEEP(tmp_1); SNK_DROP(data); SNK_CHECK(378);
     Any tmp_2 = py::dyn::callmethod(site_flush_1, comp, {});  SNK_CHECK(378);
     Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(378);
@@ -805,9 +807,7 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
                     str("Compressed data ended before the end-of-stream marker was reached"))),
                     401);
         }
-        // L402: data = decomp.unused_data
-        Any tmp_5 = py::dyn::getattr(site_unused_data_1, decomp);  SNK_CHECK(402);
-        data = py::dyn::to_bytes(tmp_5);  SNK_KEEP(data); SNK_CHECK(402);
+        data = py::dyn::attr_as<bytes>(site_unused_data_1, decomp);  SNK_KEEP(data); SNK_CHECK(402);
         if (py::len(data) == 0) {
             break;
         }

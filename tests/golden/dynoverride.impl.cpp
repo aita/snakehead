@@ -505,7 +505,7 @@ void snk_h_top()
                     (Any) tmp_7, (Any) held107, (Any) held107_2, (Any) held107_3,
                     (::snk::bases::T*) tmp_8, (::snk::bases::U*) tmp_9, (Any) tmp_10,
                     (Any) held113_3, (Any) held113_4, (Any) tmp_11, (Any) held113_5, (V*) self_1,
-                    (Any) tmp_12, (str) tmp_13, (Any) tmp_14, (Any) snk_u, (str) tmp_15, (Any) x_1,
+                    (Any) tmp_12, (str) tmp_13, (Any) tmp_14, (str) tmp_15, (Any) x_1,
                     (Any) held123, (Any) held123_2, (Any) held123_3, (::snk::bases::T*) tmp_16);
     py::stack<::snk::bases::Base> base_obj;  SNK_KEEP(base_obj);
     py::stack<::snk::bases::Item> item_obj;  SNK_KEEP(item_obj);
@@ -686,9 +686,9 @@ void snk_h_top()
         // L119: [V(1)][0].off(1, 2, 3)
         Any tmp_14 = py::box(py::init(py::make<V>(), py::box(Int(1))));
                 SNK_KEEP(tmp_14); SNK_CHECK_GC(119);
-        Any snk_u = list<Any>{tmp_14}.unchecked(0);  SNK_KEEP(snk_u); SNK_DROP(tmp_14);
-        py::dyn::callmethod(site_off_4, snk_u, {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-                SNK_DROP(snk_u); SNK_CHECK_GC(119);
+        py::dyn::callmethod(site_off_4, list<Any>{tmp_14}.unchecked(0),
+                {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
+                SNK_DROP(tmp_14); SNK_CHECK_GC(119);
     } SNK_EXCEPT(TypeError, e) {
         // L121: print(e)
         str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(121);

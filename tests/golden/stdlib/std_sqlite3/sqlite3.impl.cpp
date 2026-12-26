@@ -1246,8 +1246,10 @@ void Cursor::_run_locked(str sql, Any sets, bool many)
     _drop();  SNK_CHECK(610);
     SNK_TRY {
         // L612: statement = connection._statement_of(sql)
-        Any tmp_1 = py::dyn::callmethod(site_statement_of_1, connection, {py::box(sql)});
-                SNK_KEEP(tmp_1); SNK_CHECK(612);
+        Any tmp_1 = py::dyn::is_exactly_plainly<Connection>(connection)
+                ? py::box(py::dyn::as_a<Connection>(connection)->_statement_of(sql))
+                : py::dyn::callmethod(site_statement_of_1, connection, {py::box(sql)});
+                SNK_KEEP(tmp_1, sql); SNK_CHECK(612);
         statement = tmp_1;  SNK_KEEP(statement);
         // L613: self._statement = statement
         Statement_* tmp_2 = py::dyn::to_object<Statement_>(statement, true);
