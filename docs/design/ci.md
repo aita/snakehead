@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: a proposal, nothing of it is built** (2026-12-26). Times are machine minutes of 0.3's last green full run (88 jobs,
+**Status: a proposal; of it only what needs no decision is built (the steps, below)** (2026-12-26). Times are machine minutes of 0.3's last green full run (88 jobs,
 913 minutes, 87 of waiting) and of 90 runs since 23 December; *est.* marks what is computed or guessed. 0.4 has no green
 full run yet. GitHub runs 20 of our jobs at once, so 913 minutes take 46 at the least; three days ago the full set was 160.
 
@@ -23,7 +23,8 @@ full run yet. GitHub runs 20 of our jobs at once, so 913 minutes take 46 at the 
 - a seventh of all, another one each push, on three machines (18): MSVC (its two forms in turn), WebAssembly (at times GCC), and
   clang with `--all-threads --stress`.
 
-The compiler's job must shrink from 3-7 minutes to 2: a cache for its opam packages, and `dune test` and `snakehead-formal` in a job of their own.
+The compiler's job must shrink from 3-7 minutes to 2: most of it is opam and the system's packages it asks for, so the whole switch is kept. (`dune test`
+takes 4 seconds, `snakehead-formal` 14: a job of their own would save nothing.)
 
 **night** has `front-end-slow`, `selfhost`, `corpus-msvc-modules`, `corpus-wasm` and the small jobs every time; `corpus-msvc`, `threads-*`,
 `corpus-gcc` and the clang variants in three turns. So each job runs within three nights on which `0.4` moved.
@@ -61,7 +62,9 @@ ends in a check of its own, `Release result`, with a line for each job: ran here
 `--assert-ranges`, `--assert-wrapping`, `--no-opt`, `--poison-freed`, `--one-thread` and `--share-at-call`, in 17 to 79 runs each, **never** found
 a program that no other corpus job found. `--store-entry` did in 5 runs, `--stress` in 2, `--modules` in 2, `--all-threads` in 1; GCC in 1.
 
-- `--assert-ranges --poison-freed --store-entry` become one build: 55 minutes to about 22 (*est.*; first tried with a planted fault of each kind).
+- `--poison-freed` was `corpus-clang` run again: the dev profile's debug checks fill freed cells already, and the runtime's preprocessed text is the same
+  byte for byte. It goes. `--assert-ranges --store-entry` become one build, `corpus-clang-checks`: 55 minutes to about 22 (*est.*).
+  `tests/planted_test.py` plants a fault of each kind in a copy of the runtime, and each is found with all the checks on.
 - The three with `--stress` stay apart, as they collect or publish at different places. The others stay as they are, in the nights' turns.
 
 ## The slowest jobs

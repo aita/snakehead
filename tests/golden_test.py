@@ -19,10 +19,13 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import os
 import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
+from itertools import repeat
 from pathlib import Path
 
 import shard
@@ -79,11 +82,55 @@ def golden_path(golden_dir: Path, program: str, name: str) -> Path:
     return golden_dir / name
 
 
+def one(snakehead: Path, run: tuple[str, list[str], Path, bool], update: bool) -> tuple[int, list[str]]:
+    """Generates one program and compares its files with the golden ones, or writes them: how many differ, and how."""
+    source, form, golden_dir, effects = run
+    failed, said = 0, []
+    with tempfile.TemporaryDirectory() as tmp:
+        program = Path(source).stem
+        # (the ordinary classes held by value: as `build` compiles them)
+        values = ["--values"] if program.startswith("value_classes") else []
+        cmd = [str(snakehead), "cpp", str(ROOT / source), "-o", tmp, *form, *values]
+        # the files it wrote: a .cppm for each module, the entry point, the source map
+        written = [Path(ln).name for ln in subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.splitlines()]
+        if effects:
+            # the effects report, without check's closing "FILE: ok"
+            r = subprocess.run([str(snakehead), "check", "--no-ast-compare", "--effects", str(ROOT / source)],
+                               check=True, capture_output=True, text=True)
+            report = [ln for ln in r.stdout.splitlines() if not ln.endswith(": ok")]
+            Path(tmp, program + ".effects").write_bytes("".join(ln + "\n" for ln in report).encode("utf-8"))
+            written.append(program + ".effects")
+        for name in written:
+            got = Path(tmp, name).read_bytes()
+            if name.endswith(CPP_SUFFIXES):
+                bad = reserved_identifiers(got.decode("utf-8"))
+                if bad:
+                    failed += 1
+                    said.append(f"{source} {name}: identifiers C++ reserves: {', '.join(sorted(bad)[:20])}")
+            golden = golden_path(golden_dir, program, name)
+            golden.parent.mkdir(parents=True, exist_ok=True)
+            if update:
+                golden_dir.mkdir(parents=True, exist_ok=True)
+                # keep the checkout's line ends (git's core.autocrlf makes them CRLF on
+                # Windows): an unchanged golden then shows no diff
+                eol = b"\r\n" if b"\r\n" in (golden.read_bytes() if golden.exists() else b"") else b"\n"
+                golden.write_bytes(got.replace(b"\r\n", b"\n").replace(b"\n", eol))
+            # A checkout may turn the golden files' LF into CRLF (core.autocrlf), as
+            # stubgen --check allows for its stubs.
+            elif not golden.exists() or golden.read_bytes().replace(b"\r", b"") != got:
+                failed += 1
+                old = golden.read_text(encoding="utf-8").splitlines() if golden.exists() else []
+                diff = difflib.unified_diff(old, got.decode("utf-8").splitlines(), str(golden), "generated", lineterm="")
+                said.append("\n".join(list(diff)[:60]))
+    return failed, said
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names by their paths, one a line (tests/affected.py)")
+    ap.add_argument("-j", type=int, default=os.cpu_count() or 1, metavar="J", help="programs at once (default: the processors)")
     args = ap.parse_args()
     failed = 0
     runs = [(source, ["--modules"], GOLDEN, True) for source in PROGRAMS]
@@ -93,43 +140,12 @@ def main() -> int:
         if unknown := names - {r[0] for r in runs}:
             ap.error(f"--programs: no golden program is {', '.join(sorted(unknown))}")
         runs = [r for r in runs if r[0] in names]
-    for source, form, golden_dir, effects in runs:
-        with tempfile.TemporaryDirectory() as tmp:
-            program = Path(source).stem
-            # (the ordinary classes held by value: as `build` compiles them)
-            values = ["--values"] if program.startswith("value_classes") else []
-            cmd = [str(args.snakehead), "cpp", str(ROOT / source), "-o", tmp, *form, *values]
-            # the files it wrote: a .cppm for each module, the entry point, the source map
-            written = [Path(ln).name for ln in subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.splitlines()]
-            if effects:
-                # the effects report, without check's closing "FILE: ok"
-                r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--effects", str(ROOT / source)],
-                                   check=True, capture_output=True, text=True)
-                report = [ln for ln in r.stdout.splitlines() if not ln.endswith(": ok")]
-                Path(tmp, program + ".effects").write_bytes("".join(ln + "\n" for ln in report).encode("utf-8"))
-                written.append(program + ".effects")
-            for name in written:
-                got = Path(tmp, name).read_bytes()
-                if name.endswith(CPP_SUFFIXES):
-                    bad = reserved_identifiers(got.decode("utf-8"))
-                    if bad:
-                        failed += 1
-                        print(f"{source} {name}: identifiers C++ reserves: {', '.join(sorted(bad)[:20])}")
-                golden = golden_path(golden_dir, program, name)
-                golden.parent.mkdir(parents=True, exist_ok=True)
-                if args.update:
-                    golden_dir.mkdir(parents=True, exist_ok=True)
-                    # keep the checkout's line ends (git's core.autocrlf makes them CRLF on
-                    # Windows): an unchanged golden then shows no diff
-                    eol = b"\r\n" if b"\r\n" in (golden.read_bytes() if golden.exists() else b"") else b"\n"
-                    golden.write_bytes(got.replace(b"\r\n", b"\n").replace(b"\n", eol))
-                # A checkout may turn the golden files' LF into CRLF (core.autocrlf), as
-                # stubgen --check allows for its stubs.
-                elif not golden.exists() or golden.read_bytes().replace(b"\r", b"") != got:
-                    failed += 1
-                    old = golden.read_text(encoding="utf-8").splitlines() if golden.exists() else []
-                    diff = difflib.unified_diff(old, got.decode("utf-8").splitlines(), str(golden), "generated", lineterm="")
-                    print("\n".join(list(diff)[:60]))
+    # (processes: a program's files are read by this test's own Python for about as long as the compiler takes)
+    with ProcessPoolExecutor(args.j) as pool:
+        for wrong, said in pool.map(one, repeat(args.snakehead), runs, repeat(args.update), chunksize=8):
+            failed += wrong
+            for text in said:
+                print(text)
     if args.update:
         print(f"updated {GOLDEN}")
         return 1 if failed else 0

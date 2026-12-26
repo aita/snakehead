@@ -235,7 +235,9 @@ python tests/corpus_test.py --no-opt                # the same without the rewri
 python tests/corpus_test.py --shard K/N             # one of N parts of the list, for several machines or several processes at once
                                                     # (expect_test and infer_roundtrip_test take it too: tests/shard.py)
 python tests/corpus_test.py --poison-freed          # the same with every freed cell filled with a pattern (eager
-                                                    # freeing's test: a value read after it was given back shows)
+                                                    # freeing's test: a value read after it was given back shows): of use with
+                                                    # --release, as the dev profile's debug checks fill them anyway
+python tests/planted_test.py                        # --store-entry and --assert-ranges in one build: each finds a fault planted for it
 python tests/cpython_survey.py [--engine vm,cpp] [--only test_int]  # CPython 3.14's own test methods, one by one: a measure,
                                                     # not a pass or fail (docs/cpython-survey.md)
 python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py

@@ -209,7 +209,14 @@ JOBS = [
     expect("clang-stress", FULL, LLVM, "--stress"),
     corpus("clang", FAST, LLVM, "--cc", "clang", machines=3),
     corpus("clang-modules", FULL, LLVM, "--cc", "clang", "--modules", machines=3),
-    corpus("clang-assert-ranges", FULL, LLVM, "--cc", "clang", "--assert-ranges"),
+    # two checks in one build: every proven range checked where it runs, and every store through the store entry, a shared
+    # cycle at the end (tests/planted_test.py: each still finds its fault beside the other). The programs with threads,
+    # whose store entry is always on, take the ranges alone. (Freed cells are filled in every dev build)
+    Job("corpus-clang-checks", FULL, LLVM, [
+        py("tests/planted_test.py"),
+        py("tests/corpus_test.py", "--cc", "clang", "--store-entry", "--assert-ranges", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--assert-ranges", sharded=True),
+    ], 2),
     corpus("clang-assert-wrapping", FULL, LLVM, "--cc", "clang", "--assert-wrapping"),
     # the program as written, without the rewrites of the HIR (docs/design/hir-opt.md): the other corpus jobs
     # and the VM's below run it rewritten
@@ -221,8 +228,6 @@ JOBS = [
     Job("vm-corpus-mini", FULL, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
     Job("vm-corpus-no-opt", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
     Job("vm-asan", FULL, LLVM, [py("tests/vm_test.py", "--sanitize", "address", "--gc", "mini")]),
-    corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
-    corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
     # every program as one that imports threading: a store into a shared object that does not publish is fatal
     corpus("clang-all-threads", FULL, LLVM, "--cc", "clang", "--all-threads", "--stress", machines=4),

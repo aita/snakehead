@@ -559,23 +559,21 @@ let prune_cache root =
    C++ it was made from, which it was compiled from there (so that its debug information names files
    that stay, not one program's build directory, and it is the same for every program). The C++
    of most standard modules is the same in every program; the key holds all of it, and what every object
-   is keyed by. Clang and GCC, the header form. *)
-let std_cache_root (t : Toolchain.t) ~modules =
-  match t.kind with
-  | Msvc _ -> None
-  | _ when modules -> None
-  | _ -> Option.map (fun root -> Filename.concat root "std") (cache_root ())
+   is keyed by. The header form. *)
+let std_cache_root ~modules =
+  if modules then None else Option.map (fun root -> Filename.concat root "std") (cache_root ())
 
 let digest_file f =
   if Sys.file_exists f && not (Sys.is_directory f) then Digest.to_hex (Digest.file f) else "-"
 
 let norm_path p = String.lowercase_ascii (String.map (fun c -> if c = '\\' then '/' else c) p)
 
-(* The runtime's cache directory for this build, or None (MSVC's IFC has no name this enumerates;
-   with no cache directory). *)
+(* The runtime's cache directory for this build, or None (the module form with MSVC, whose IFC has no name this
+   enumerates; with no cache directory). *)
 let runtime_cache_dir (t : Toolchain.t) ~runtime ~newest ~modules ~vm =
   match (t.kind, cache_root ()) with
-  | Msvc _, _ | _, None -> None
+  | Msvc _, _ when modules -> None
+  | _, None -> None
   | _, Some root ->
     let identity = String.concat "\n"
         [ Toolchain.flags_key t; "modules " ^ string_of_bool modules ^ vm;
@@ -753,10 +751,11 @@ let runtime_jobs ?(modules = true) ?vm ?runtime_time ?pch (t : Toolchain.t) ~run
         prune_cache (Filename.dirname c) in
     (List.map (fun (o, _, _) -> o) units, List.map (fun (_, s, _) -> s) units, List.concat_map (fun (_, _, j) -> j) units, publish)
 
-(* The runtime's headers as one precompiled header (clang's -include-pch), built once per
+(* The runtime's headers as one precompiled header (clang's -include-pch, MSVC's /Yu), built once per
    toolchain, profile and flags in the shared cache and used by every unit of the header form:
    the units would each parse the runtime's ~9,000 lines otherwise (COMPILER.md "Build speed").
-   Returns it (when one is used), and the job that compiles it into the build directory. *)
+   Returns it (when one is used), the job that compiles it into the build directory, and what the key of a unit
+   that uses it must hold of it ("" but for MSVC). *)
 
 (* The time and the size of each header a precompiled header read: clang refuses it once one is another,
    and the system's headers (a package's update) are in no key. *)
@@ -780,7 +779,7 @@ let headers_current file =
 
 let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
   match t.kind with
-  | Toolchain.Clang _ ->
+  | Toolchain.Clang _ | Toolchain.Msvc _ ->
     let newest = match runtime_time with Some x -> x | None -> runtime_mtime runtime in
     (* the headers every generated unit of the header form includes (its .hpp) *)
     let preamble =
@@ -795,42 +794,53 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
           Printf.sprintf "newest %.6f" newest; "defines " ^ String.concat " " defines;
           "preamble " ^ Summary.digest preamble; "snakehead " ^ digest_file Sys.executable_name ]) in
     let kf = pch ^ ".key" and headers = pch ^ ".headers" in
+    let object_ = Toolchain.pch_object t pch in
+    (* MSVC: which compile made it. The linker takes the debug information of a unit that used the header from the
+       object of that very compile, so the units' keys hold this *)
+    let signature = if object_ = None then None else Some (pch ^ ".made") in
+    (* what one is *)
+    let parts = Option.to_list object_ @ Option.to_list signature @ [ pch ] in
     let cache = match cache_root () with
       | Some r -> Some (Filename.concat (Filename.concat r "pch") (String.sub key 0 24))
       | None -> None in
     (* the header the PCH is compiled from stays where the PCH is cached: a PCH records the path of its
        source and clang refuses it once that file is gone, which a build directory (or a temporary one)
-       does not survive (nor one that was written again since: its key holds the file's time) *)
+       does not survive (nor one that was written again since: its key holds the file's time). MSVC looks at
+       neither: there it is in the build directory *)
     let src = match cache with
-      | Some c -> Toolchain.mkdir_p c; Filename.concat c "snakehead-pch.hpp"
-      | None -> Filename.concat dir "snakehead-pch.hpp" in
+      | Some c -> Toolchain.mkdir_p c; Filename.concat (if object_ = None then c else dir) Toolchain.pch_header
+      | None -> Filename.concat dir Toolchain.pch_header in
     write_if_changed src preamble;
     Option.iter mark_used cache;
-    let made = Option.value (mtime src) ~default:0.0 in
+    let made = if object_ = None then Option.value (mtime src) ~default:0.0 else 0.0 in
     let stamp = Printf.sprintf "%s\nheader %.6f" key made in
-    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp && headers_current headers in
+    let usable () = List.for_all Sys.file_exists parts && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp && headers_current headers in
+    (* (MSVC's parts are of one compile, also where two builds put theirs into the cache at once) *)
+    let locked c f = if object_ = None then f () else Toolchain.with_lock ~quiet:true c f in
     (* (the list after what it is of: a build that reads between the two compiles its own) *)
     let publish () =
       match cache with
       | Some c ->
-        List.iter (fun f -> copy_file_atomic f (Filename.concat c (Filename.basename f))) [ pch; headers ];
+        locked c (fun () -> List.iter (fun f -> copy_file_atomic f (Filename.concat c (Filename.basename f))) (parts @ [ headers ]));
         prune_cache (Filename.dirname c)
       | None -> () in
     if not (usable ()) then begin
       (match cache with
        | Some c ->
-         let cf = Filename.concat c "snakehead-pch.pch" in
-         let ch = Filename.concat c (Filename.basename headers) in
-         if (match mtime cf with Some t -> t >= made | None -> false) && headers_current ch then begin
-           copy_file_atomic ch headers;
-           copy_file_atomic cf pch;
-           if Sys.file_exists pch then Toolchain.write_file_atomic kf stamp
-         end
+         let cached f = Filename.concat c (Filename.basename f) in
+         locked c (fun () ->
+             if (match mtime (cached pch) with Some t -> t >= made | None -> false)
+             && List.for_all (fun f -> Sys.file_exists (cached f)) parts && headers_current (cached headers) then begin
+               copy_file_atomic (cached headers) headers;
+               List.iter (fun f -> copy_file_atomic (cached f) f) parts;
+               if List.for_all Sys.file_exists parts then Toolchain.write_file_atomic kf stamp
+             end)
        | None -> ());
       if not (usable ()) && Sys.file_exists kf then Sys.remove kf
     end;
-    if usable () then (Some pch, [])
+    if usable () then (Some pch, [], Option.fold ~none:"" ~some:Syntax.Parse.read_file signature)
     else
+      let made_by = if signature = None then "" else Printf.sprintf "pch made %.6f %d" (Unix.gettimeofday ()) (Unix.getpid ()) in
       let steps = Toolchain.pch_steps t ~include_dir:(Filename.concat runtime "include")
           ~extra_includes:[]
           ~defines:("SNAKEHEAD_NO_MODULES" :: defines) src pch in
@@ -839,9 +849,10 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
          (Some pch, [ Jobs.job ~label:"compile (runtime) snakehead-pch.hpp" ~provides:[ pch_name ]
                         ~on_success:(fun () ->
                             Toolchain.write_file_atomic headers (headers_text t (pch ^ ".d"));
-                            Toolchain.write_file_atomic kf stamp; publish ()) step ])
-       | [] -> (None, []))
-  | Toolchain.Gcc _ | Toolchain.Msvc _ | Toolchain.Emscripten _ -> (None, [])
+                            Option.iter (fun f -> Toolchain.write_file_atomic f made_by) signature;
+                            Toolchain.write_file_atomic kf stamp; publish ()) step ], made_by)
+       | [] -> (None, [], ""))
+  | Toolchain.Gcc _ | Toolchain.Emscripten _ -> (None, [], "")
 
 (* snakehead stubgen: each .snkstub's stub, generated with clang (module interfaces
    importing `snakehead` read the runtime module built for that clang), with the project's
@@ -1181,8 +1192,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     let natives = List.map (Native.find t ~runtime ~mode:libs ~cache:(cache_root ()) ~dir) (Native.needed ()) in
     write_if_changed natives_file (String.concat "" (List.filter_map (fun (n : Native.found) -> if n.inside then Some (n.lib.name ^ "\n") else None) natives));
     (* the header form (the default): the runtime's headers precompiled, once per build *)
-    let pch, pch_jobs =
-      if modules then (None, [])
+    let pch, pch_jobs, pch_made =
+      if modules then (None, [], "")
       else runtime_pch ~runtime_time t ~runtime ~defines:project.defines ~dir in
     (* (not on Windows, where some of the runtime's sources read windows.h before its headers; nor with defines of the
        project's, which the runtime is not compiled with) *)
@@ -1244,7 +1255,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
       obj in
     (* what every object depends on: the toolchain and its profile, the build's form, the runtime and the host's
        C++ (its sources, the headers beside them and the hand-written main) *)
-    let env_key = String.concat "\n" (object_opts @ List.map2 (fun r s -> r ^ " " ^ s) runtime_objs runtime_stamps) in
+    let env_key = String.concat "\n" (object_opts @ (if pch_made = "" then [] else [ pch_made ]) @ List.map2 (fun r s -> r ^ " " ^ s) runtime_objs runtime_stamps) in
     let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
     (* two units must not write one object: the linker would drop one (the header form rejects
        the file-name collision of a <program>_main module; the module form names the files apart
@@ -1363,7 +1374,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
               let engine = Semantic.Stdmods.is_engine name in
               let pch = if engine && t.profile = Toolchain.Dev then None else pch in
               (* a standard module: its object from the shared cache, or compiled there *)
-              let shared = match std_cache_root t ~modules with
+              let shared = match std_cache_root ~modules with
                 | Some root when Semantic.Stdmods.is_std_module name ->
                   let text d = let _, h, c = List.find (fun (n, _, _) -> n = d) g.headers in (d, h, c) in
                   let hs = List.map text (List.sort_uniq compare (closure name)) in
@@ -1380,6 +1391,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                      Some d
                    with Sys_error _ | Unix.Unix_error _ -> None)
                 | _ -> None in
+              (* (an object that other programs link has no debug information in this build's precompiled header) *)
+              let pch = if shared <> None && Toolchain.pch_object t "" <> None then None else pch in
               Some (compile ?shared ~engine ~key:(key (Summary.digest h :: Summary.digest c :: Printf.sprintf "engine %b" engine :: deps_of (closure name))) ?pch ~waits:[] file (o name))) module_files in
     let host_others = List.map (fun src -> compile ~key:(key [ src ]) ~generated:false ~waits:all_bmis src (obj_of src)) others in
     (* snakehead.ffi: the C translation unit of each generated module the program imports
@@ -1446,7 +1459,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     Syntax.Timing.phase "compile" (fun () -> Jobs.run ?count:jobs ~explain (pch_jobs @ runtime_jobs @ native_jobs @ List.rev !jobs_rev));
     publish_runtime ();
     let compiled = !compiled || runtime_jobs <> [] || native_jobs <> [] in
-    let objs = scripts @ (main_obj :: register_objs) @ host_interfaces @ host_others @ ffi_objs @ native_objs @ runtime_objs in
+    let objs = scripts @ (main_obj :: register_objs) @ host_interfaces @ host_others @ ffi_objs @ native_objs @ runtime_objs
+               @ Option.to_list (Option.bind pch (Toolchain.pch_object t)) in
     Syntax.Timing.phase "link" (fun () ->
         let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t ~libraries ~undefined ~as_needed :: String.concat " " undefined
                                                              :: List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
