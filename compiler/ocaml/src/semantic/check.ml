@@ -9060,7 +9060,12 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
             if compare (tower t) (tower b) > 0 then bound := (n, t) :: List.remove_assoc n !bound
           | Some b -> error a.loc "expected %s, got %s" (ty_name b) (ty_name t))
       ~leaf:(fun p t ->
-          if not (open_ p) && not (assignable ~target:p t) then error a.loc "expected %s, got %s" (ty_name p) (ty_name t)
+          (* a list or a dict of no known type in dynamic code: its items are Anys *)
+          let items = match p with TList (TVar n) | TDict (TStr, TVar n) when t = TAny && dynamic_now () && not (tower_param n) && open_ p -> Some n | _ -> None in
+          if Option.is_some items then
+            let n = Option.get items in
+            (if not (List.mem_assoc n !bound) then bound := (n, TAny) :: !bound)
+          else if not (open_ p) && not (assignable ~target:p t) then error a.loc "expected %s, got %s" (ty_name p) (ty_name t)
           else if open_ p then error a.loc "expected %s, got %s" (ty_name (subst p)) (ty_name t)) in
   let item_ty = function TTupleOf t -> t | t -> t in
   (* a value of dynamic code for an Iterable parameter of a standard module: a list of its items *)

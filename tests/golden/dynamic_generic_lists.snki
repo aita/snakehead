@@ -1,0 +1,12 @@
+snakehead-interface 1
+module dynamic_generic_lists (dynamic_generic_lists.py)
+imports random
+class D: heap
+  field xs: Any
+  field r: Any
+  def __init__(xs: Any) -> None: may raise IndexError, RecursionError; may allocate; escapes xs
+  def pick() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def mix() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface ef1c68b965dd89609ead6c19324682ef
