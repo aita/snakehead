@@ -90,6 +90,8 @@ def main() -> int:
     # import cycles, each from its own directory too (not the one without hints, which
     # cycles_test.py checks the inferred hints of)
     for d in sorted(p for p in (ROOT / "tests" / "cycles").iterdir() if p.is_dir() and not (p / "inferred.txt").exists()):
+        if all(is_dynamic(p) for p in d.rglob("*.py")):
+            continue
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, []))
     groups.append(("tests/cache/farm", sorted((ROOT / "tests" / "cache" / "farm").glob("*.py")), ROOT / "tests" / "cache" / "farm", []))
     groups.append(("tests/escapes", sorted((ROOT / "tests" / "escapes").glob("*.py")), ROOT / "tests" / "escapes", []))
