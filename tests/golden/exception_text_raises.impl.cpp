@@ -69,8 +69,7 @@ void show(Exception* e)
                     // L25: print(e, after("b"))
                     Int print_arg1 = exception_text_raises::after("b");
                             SNK_KEEP(print_arg1); SNK_CHECK(25);
-                    str print_text0 = py::exception_str(e);  SNK_CHECK(25);
-                    py::print(print_text0, print_arg1);  SNK_CHECK(25);
+                    py::print(py::text_of_exception(e), print_arg1);  SNK_CHECK(25);
                 } else if (k == 4) {
                     str x = exception_text_raises::quiet(e);  SNK_CHECK(27);
                     exception_text_raises::after(x);  SNK_CHECK(28);

@@ -336,8 +336,7 @@ void Runtime::init_(Int k, Op* o, list<Op*> os, list<Int> ns)
     // L183: print(o, f"{o}")
     str _format_1 = o->format_("");  SNK_CHECK(183);
     str print_arg1 = py::format(_format_1);  SNK_KEEP(print_arg1); SNK_GC();
-    str print_text0 = o->str_();  SNK_DROP(o); SNK_CHECK(183);
-    py::print(print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(183);
+    py::print(py::text_of(o), print_arg1);  SNK_DROP(o, print_arg1); SNK_CHECK_GC(183);
 }
 
 // L187: def __init__(self, k: int) -> None:

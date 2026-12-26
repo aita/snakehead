@@ -211,7 +211,7 @@ void show(::snk::snakehead_slice::slice* s)
                     (Int) part_range_stop, (Int) part_range_step, (Int) part_range_at_42_80_from_1,
                     (Int) part_range_at_42_80_to_1,
                     (py::RangeLoop<true>) part_range_at_42_80_range_1,
-                    (Int) part_range_at_42_80_big_1);
+                    (Int) part_range_at_42_80_big_1, (list<Int>) print_arg6);
             SNK_KEEP(held, slice_1);
     bool print_arg4 = s->eq_(slice_1);  SNK_KEEP(slice_1); SNK_GC();
     // L42: print(s, start, stop, step, s == slice(1, 2), s != slice(1, 2), [i for i in
@@ -270,10 +270,9 @@ void show(::snk::snakehead_slice::slice* s)
             }
         }
     }
-    list<Int> print_arg6 = comp;  SNK_DROP(comp);
-    str print_text0 = s->str_();  SNK_DROP(s); SNK_CHECK(42);
-    py::print(print_text0, start, stop, step, print_arg4, print_arg5, print_arg6);
-            SNK_CHECK_GC(42);
+    list<Int> print_arg6 = comp;  SNK_KEEP(print_arg6); SNK_DROP(comp);
+    py::print(py::text_of(s), start, stop, step, print_arg4, print_arg5, print_arg6);
+            SNK_DROP(s, print_arg6); SNK_CHECK_GC(42);
 }
 
 // L45: def noisy(n: int) -> int:

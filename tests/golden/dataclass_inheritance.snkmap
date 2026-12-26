@@ -57,8 +57,8 @@ g 283
 g 297
 313 92 def show(s: Shape) -> None:
 318 93 print(s, s.describe())
-f 314 321 92 show
-324 96 def main() -> None:
+f 314 320 92 show
+323 96 def main() -> None:
 348 97 s = Shape("blob")
 349 98 p = Polygon("tri")
 351 99 q = Square("sq", 4, "green", 2.0, 3.0)
@@ -77,4 +77,4 @@ f 314 321 92 show
 412 112 root = Node(1)
 413 113 leaf = Leaf(2, root, 0.5)
 416 114 print(leaf, leaf.parent, Leaf(3, leaf))
-f 325 427 96 main
+f 324 426 96 main

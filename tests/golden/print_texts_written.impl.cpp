@@ -85,12 +85,7 @@ void go(R* a, R* b)
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
                 if (k == 0) {
-                    // L28: print("a", a, "b", b, "c")
-                    py::print_with(" ", " ", "a");
-                    str print_text1 = a->str_();  SNK_CHECK(28);
-                    py::print_with(" ", " ", print_text1, "b");  SNK_CHECK(28);
-                    str print_text3 = b->str_();  SNK_CHECK(28);
-                    py::print(print_text3, "c");  SNK_CHECK(28);
+                    py::print("a", py::text_of(a), "b", py::text_of(b), "c");  SNK_CHECK(28);
                 } else if (k == 1) {
                     // L30: print("l", [a], (b, 1), {1: a}, sep="-", end="!\n")
                     Any held30 = py::box(list<Any>{py::box(a)});  SNK_KEEP(held30);
@@ -98,30 +93,21 @@ void go(R* a, R* b)
                             SNK_KEEP(held30_2);
                     Any held30_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
                             {py::box(Int(1)), py::box(a)});  SNK_KEEP(held30_3); SNK_CHECK(30);
-                    py::print_with("-", "-", "l");
-                    py::print_with("-", "-", held30);  SNK_DROP(held30); SNK_CHECK(30);
-                    py::print_with("-", "-", held30_2);  SNK_DROP(held30_2); SNK_CHECK(30);
-                    py::print_with("-", "!\n", held30_3);  SNK_DROP(held30_3); SNK_CHECK(30);
+                    py::print_in_turn_with("-", "!\n", "l", held30, held30_2, held30_3);
+                            SNK_DROP(held30, held30_2, held30_3); SNK_CHECK(30);
                 } else if (k == 2) {
                     // L32: print(a, [b], b, a.n)
                     Any print_arg1 = py::box(list<Any>{py::box(b)});  SNK_KEEP(print_arg1);
                     Int print_arg3 = a->n;  SNK_KEEP(print_arg3);
-                    str print_text0 = a->str_();  SNK_CHECK(32);
-                    py::print_with(" ", " ", print_text0);  SNK_CHECK(32);
-                    str print_text1_2 = py::format(print_arg1);  SNK_DROP(print_arg1);
-                    py::print_with(" ", " ", print_text1_2);  SNK_CHECK(32);
-                    str print_text2 = b->str_();  SNK_CHECK(32);
-                    py::print(print_text2, print_arg3);  SNK_CHECK(32);
+                    py::print_in_turn(py::text_of(a), print_arg1, py::text_of(b), print_arg3);
+                            SNK_DROP(print_arg1); SNK_CHECK(32);
                 } else if (k == 3) {
-                    // L34: print("x", a, sep="")
-                    py::print_with("", "", "x");
-                    str print_text1_3 = a->str_();  SNK_CHECK(34);
-                    py::print_with("", "\n", print_text1_3);  SNK_CHECK(34);
+                    py::print_with("", "\n", "x", py::text_of(a));  SNK_CHECK(34);
                 } else if (k == 4) {
                     // L36: print("x", 1, 2, [a, b], end="\n\n")
                     Any held36 = py::box(list<Any>{py::box(a), py::box(b)});  SNK_KEEP(held36);
-                    py::print_with(" ", " ", "x", 1, 2);
-                    py::print_with(" ", "\n\n", held36);  SNK_DROP(held36); SNK_CHECK(36);
+                    py::print_in_turn_with(" ", "\n\n", "x", 1, 2, held36);
+                            SNK_DROP(held36); SNK_CHECK(36);
                 } else {
                     // L38: print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{}
                     //         {}".format(a, b))
@@ -144,12 +130,10 @@ void go(R* a, R* b)
                     str _format_3 = a->format_("");  SNK_CHECK(38);
                     str _format_4 = b->format_("");  SNK_CHECK(38);
                     str print_arg4 = py::format(_format_3, " ", _format_4);  SNK_KEEP(print_arg4);
-                    py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK(38);
-                    str print_text1_4 = b->str_();  SNK_CHECK(38);
-                    py::print_with(" ", " ", print_text1_4, print_arg2);
-                            SNK_DROP(print_arg2); SNK_CHECK(38);
-                    py::print(print_arg3_2, print_arg4);
-                            SNK_DROP(print_arg3_2, print_arg4); SNK_CHECK(38);
+                    py::print_in_turn(print_arg0, py::text_of(b), print_arg2, print_arg3_2,
+                            print_arg4);
+                            SNK_DROP(print_arg0, print_arg2, print_arg3_2, print_arg4);
+                            SNK_CHECK(38);
                 }
             } SNK_EXCEPT(ValueError, e) {
                 py::print("|", py::text_of_exception(e));  SNK_CHECK(40);
@@ -175,10 +159,8 @@ void snk_h_top()
     Any held47 = py::box(print_texts_written::xs);  SNK_KEEP(held47); SNK_GC();
     Any held47_2 = print_texts_written::xs.unchecked(0);  SNK_KEEP(held47_2);
     Any held47_3 = print_texts_written::xs.unchecked(1);  SNK_KEEP(held47_3);
-    py::print_with(" ", " ", "m");  SNK_GC();
-    py::print_with(" ", " ", held47);  SNK_DROP(held47); SNK_CHECK_GC(47);
-    py::print_with(" ", " ", held47_2);  SNK_DROP(held47_2); SNK_CHECK_GC(47);
-    py::print_with(" ", "\n", held47_3);  SNK_DROP(held47_3); SNK_CHECK_GC(47);
+    py::print_in_turn("m", held47, held47_2, held47_3);
+            SNK_DROP(held47, held47_2, held47_3); SNK_CHECK_GC(47);
 }
 
 // The module's initialisation (print_texts_written.py's top): it runs once, at the first import of

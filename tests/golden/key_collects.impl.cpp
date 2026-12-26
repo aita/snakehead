@@ -396,7 +396,7 @@ void main()
             (list<Int>) tmp_3, (Item*) tmp_4, (Int) snk_u_2, (Item*) tmp_5, (list<Item*>) fresh_6,
             (Item*) tmp_6, (Int) snk_u_4, (str) tmp_7, (str) value_1, (str) value_2, (str) value_3,
             (str) tmp_8, (str) value_4, (Item*) snk_u_7, (str) value_5, (Item*) snk_u_8,
-            (Item*) tmp_9, (list<Item*>) ys, (str) print_arg1, (str) print_text0, (Item*) tmp_10,
+            (Item*) tmp_9, (list<Item*>) ys, (str) print_arg1, (Item*) tmp_10,
             (list<list<Int>>) nested);
 
     list<Item*> xs = key_collects::fresh(12);  SNK_KEEP(xs); SNK_CHECK_GC(74);
@@ -489,8 +489,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L91: print(e, names(ys))
         str print_arg1 = key_collects::names(ys);  SNK_KEEP(print_arg1); SNK_CHECK(91);
-        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(91);
-        py::print(print_text0, print_arg1);  SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(91);
+        py::print(py::text_of_exception(e), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(91);
     } SNK_END_TRY
     SNK_TRY {
         // L93: print(min(ys, key=raising).name)

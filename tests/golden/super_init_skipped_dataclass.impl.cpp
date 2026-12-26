@@ -101,8 +101,9 @@ list<str> names(Pair* p)
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Maybe>) maybe_obj, (Pair*) p, (Pair*) a,
-            (Pair*) b, (Pair*) c, (Pair*) d, (str) tmp_1);
+    SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Maybe>) maybe_obj, (Pair*) p,
+            (list<str>) print_arg2, (Pair*) a, (Pair*) b, (list<str>) print_arg2_2, (Pair*) c,
+            (list<str>) print_arg2_3, (Pair*) d, (str) tmp_1);
 
     py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
     py::stack<Maybe> maybe_obj;  SNK_KEEP(maybe_obj);
@@ -111,18 +112,19 @@ void main()
     // L35: print(p, p == Pair(3, "c"), names(p))
     bool eq_1 = p->eq_(py::init_rooted(pair_obj.make(), 3, "c"));  SNK_CHECK_GC(35);
     bool print_arg1 = eq_1;
-    list<str> print_arg2 = super_init_skipped_dataclass::names(p);  SNK_CHECK(35);
-    str print_text0 = p->str_();  SNK_DROP(p); SNK_CHECK(35);
-    py::print(print_text0, print_arg1, print_arg2);  SNK_CHECK_GC(35);
+    list<str> print_arg2 = super_init_skipped_dataclass::names(p);
+            SNK_KEEP(print_arg2); SNK_CHECK(35);
+    py::print(py::text_of(p), print_arg1, print_arg2);  SNK_DROP(p, print_arg2); SNK_CHECK_GC(35);
     Pair* a = py::init(py::make<Maybe>(), true);  SNK_KEEP(a); SNK_CHECK(36);
     Pair* b = py::init(maybe_obj.make(), true);  SNK_KEEP(b); SNK_CHECK_GC(37);
     // L38: print(a, a == b, names(a))
     // L38: print(a, a == b, names(a))
     bool eq_2 = a->eq_(b);  SNK_KEEP(b); SNK_CHECK(38);
     bool print_arg1_2 = eq_2;
-    list<str> print_arg2_2 = super_init_skipped_dataclass::names(a);  SNK_CHECK(38);
-    str print_text0_2 = a->str_();  SNK_CHECK(38);
-    py::print(print_text0_2, print_arg1_2, print_arg2_2);  SNK_CHECK_GC(38);
+    list<str> print_arg2_2 = super_init_skipped_dataclass::names(a);
+            SNK_KEEP(print_arg2_2); SNK_CHECK(38);
+    py::print(py::text_of(a), print_arg1_2, print_arg2_2);
+            SNK_DROP(print_arg2_2); SNK_CHECK_GC(38);
     Pair* c = py::init(py::make<Maybe>(), false);  SNK_KEEP(c); SNK_CHECK(39);
     // L40: print(hasattr(c, "x"), hasattr(c, "y"), names(c))
     bool snk_u = py::field_is_set(c, &Pair::fields_set_, 0);
@@ -136,9 +138,10 @@ void main()
     // L43: print(c, c == a, names(c))
     bool eq_3 = c->eq_(a);  SNK_DROP(a); SNK_CHECK(43);
     bool print_arg1_3 = eq_3;
-    list<str> print_arg2_3 = super_init_skipped_dataclass::names(c);  SNK_CHECK(43);
-    str print_text0_3 = c->str_();  SNK_DROP(c); SNK_CHECK(43);
-    py::print(print_text0_3, print_arg1_3, print_arg2_3);  SNK_CHECK_GC(43);
+    list<str> print_arg2_3 = super_init_skipped_dataclass::names(c);
+            SNK_KEEP(print_arg2_3); SNK_CHECK(43);
+    py::print(py::text_of(c), print_arg1_3, print_arg2_3);
+            SNK_DROP(c, print_arg2_3); SNK_CHECK_GC(43);
     Pair* d = py::init(py::make<Maybe>(), false);  SNK_KEEP(d); SNK_CHECK(44);
     py::set_field(d, &Pair::y, &Pair::fields_set_, 1, &Pair::fields_order_, 1) =
             py::stored<str>(d, "z");

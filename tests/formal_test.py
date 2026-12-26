@@ -159,7 +159,6 @@ INTERP_GAPS = {
     "tests/cases/default_text_raises.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/exception_text_raises.py": "the text of an int past 4300 digits is no error inside an exception's args, and an OSError the program makes shows them as a tuple",
     "tests/cases/element_errors.py": "an index past 64 bits is an index out of range, with that text",
-    "tests/cases/text_dunders_raise_caught.py": "a print() one of whose values raises has written nothing of those before it",
     "tests/cases/int_text_limit.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/int_text_order.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/map_stop_iteration.py": "a StopIteration of map()'s function does not end the loop",
@@ -199,6 +198,8 @@ UNTYPED = {
     ("tests/cases/threads_racefree_marks.py", "main"): "a comprehension's list",
     **{(f"tests/cases/{f}.py", "_argument"): "a comprehension's list, in subprocess"
        for f in ("os_putenv", "some_systems", "std_subprocess", "std_subprocess_failed", "std_subprocess_timeout", "std_subprocess_types", "threads_children")},
+    ("tests/cases/dynamic_raise_value.py", "pick"): "a list display of values of several types, in dynamic code",
+    ("tests/cases/dyn_fields_typed.py", "Base.loop"): "n, a parameter no call of the program gives",
     **{("tests/cases/dynamic_types_kept.py", f"smaller[{a}, {b}]"): "the parameters of an instance no call of the program makes"
        for a in ("bool", "float", "int", "str") for b in ("bool", "float", "int", "str")
        if (a, b) not in (("int", "bool"), ("int", "float"), ("str", "str"), ("bool", "int"), ("float", "int"))},
@@ -220,7 +221,8 @@ UNTYPED = {
 # a function of dynamic code, one instance for each call's types, whose result the compiler has as Any.
 DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
             ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
-            ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"),
+            ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"), ("dynamic_raise_value.py", "$init"),
+            ("recursion_defaults.py", "through"),   # (None, the one value acc has; the compiler has Any)
             ("dynamic_list_of_tuples.py", "dl"), ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),

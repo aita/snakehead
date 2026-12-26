@@ -170,11 +170,9 @@ void snk_h_top()
     py::dyn::setattr(site_c_1, dyn_vars_loop::n, py::box(Int(3)));  SNK_CHECK_GC(43);
     // L44: print(pairs(n), pairs(N()))
     Any held44 = dyn_vars_loop::pairs(dyn_vars_loop::n);  SNK_KEEP(held44); SNK_CHECK(44);
-    // L44: print(pairs(n), pairs(N()))
     N* n_2 = py::init_rooted(py::make<N>(), dict<str, Any>());  SNK_KEEP(n_2); SNK_CHECK_GC(44);
     Any held44_2 = dyn_vars_loop::pairs(py::box(n_2));  SNK_KEEP(held44_2); SNK_CHECK_GC(44);
-    py::print_with(" ", " ", held44);  SNK_CHECK_GC(44);
-    py::print_with(" ", "\n", held44_2);  SNK_CHECK_GC(44);
+    py::print_in_turn(held44, held44_2);  SNK_CHECK_GC(44);
     // L45: m = M()
     M* m_1 = py::init_rooted(py::make<M>());  SNK_KEEP(m_1); SNK_CHECK_GC(45);
     dyn_vars_loop::m = py::stored_global<Any>(py::box(m_1));  SNK_GC();
@@ -185,11 +183,9 @@ void snk_h_top()
     py::dyn::setattr(site_a_1, dyn_vars_loop::m, py::box(str("changed")));  SNK_CHECK_GC(48);
     // L49: print(pairs(m), pairs(M()))
     Any held49 = dyn_vars_loop::pairs(dyn_vars_loop::m);  SNK_KEEP(held49); SNK_CHECK(49);
-    // L49: print(pairs(m), pairs(M()))
     M* m_2 = py::init_rooted(py::make<M>());  SNK_KEEP(m_2); SNK_CHECK_GC(49);
     Any held49_2 = dyn_vars_loop::pairs(py::box(m_2));  SNK_KEEP(held49_2); SNK_CHECK_GC(49);
-    py::print_with(" ", " ", held49);  SNK_CHECK_GC(49);
-    py::print_with(" ", "\n", held49_2);  SNK_CHECK_GC(49);
+    py::print_in_turn(held49, held49_2);  SNK_CHECK_GC(49);
     // L50: k = K()
     K* k_1 = py::init_rooted(py::make<K>());  SNK_KEEP(k_1); SNK_CHECK_GC(50);
     dyn_vars_loop::k = py::stored_global<Any>(py::box(k_1));  SNK_GC();
@@ -200,8 +196,7 @@ void snk_h_top()
             SNK_KEEP(held52); SNK_CHECK(52);
     Any held52_2 = dyn_vars_loop::pairs(py::box(py::init_rooted(py::make<P>(), 1, "y")));
             SNK_KEEP(held52_2); SNK_CHECK_GC(52);
-    py::print_with(" ", " ", held52);  SNK_CHECK_GC(52);
-    py::print_with(" ", "\n", held52_2);  SNK_CHECK_GC(52);
+    py::print_in_turn(held52, held52_2);  SNK_CHECK_GC(52);
     // L53: for name in vars(n):
     //          print(name)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "vars", {dyn_vars_loop::n});
@@ -315,6 +310,7 @@ void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
     py::trace(t, this->y);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");

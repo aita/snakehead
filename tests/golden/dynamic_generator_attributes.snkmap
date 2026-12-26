@@ -1,0 +1,76 @@
+snakehead-sourcemap 1
+file dynamic_generator_attributes.cppm dynamic_generator_attributes.py
+29 34 class It:
+45 6 def plain():
+69 60 def values():
+98 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+134 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+182 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+189 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+g 208
+209 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+g 211
+212 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+file dynamic_generator_attributes.impl.cpp dynamic_generator_attributes.py
+29 35 def __iter__(self):
+31 36 return self
+35 38 def __next__(self):
+37 39 return 1
+53 7 n = 0
+54 8 while n < 3:
+56 9 yield n
+61 10 n += 1
+64 11 return "end"
+c 44 70 6 plain
+110 61 print((yield 1))
+135 62 yield 2
+146 63 yield 3
+c 100 159 60 values
+199 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+c 193 223 31 _genexpr_31_27_gen
+c 227 259 31 _genexpr_31_27_gen
+302 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+c 296 326 49 _genexpr_49_50_gen
+c 330 362 49 _genexpr_49_50_gen
+400 14 def sends(g):
+415 15 out = []
+419 16 try:
+420 17 g.send(1)
+l 420 421
+423 19 out.append(str(e))
+l 422 426
+428 20 out.append(g.send(None))
+431 21 out.append(g.send(5))
+435 22 out.append(g.send("x"))
+438 23 for _ in range(2):
+439 24 try:
+440 25 g.send(3)
+l 440 441
+443 27 out.append((e.value, e.args))
+l 442 447
+449 28 return out
+f 401 450 14 sends
+453 42 def has(x):
+461 44 [hasattr(x, n) for n in ("send", "throw", "close", "__next__", "zz")],
+471 43 return (
+472 45 getattr(x, "send", None) is None,
+474 43 return (
+475 45 getattr(x, "send", None) is None,
+476 43 return (
+f 454 477 42 has
+480 52 def bound(x):
+488 53 s = x.send
+493 54 print(next(x), s(3), x.close.__name__)
+498 55 c = x.close
+499 56 c()
+501 57 print(list(x))
+f 481 504 52 bound
+506 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+f 507 511 31 _genexpr_31_27
+513 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+f 514 518 49 _genexpr_49_50
+521 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+551 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+577 66 bound(values())
+f 522 580 1 <module>
+584 31 print(sends(plain()), sends(x for x in [4, 5, 6]))

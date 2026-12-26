@@ -90,11 +90,8 @@ void show(str what, Any value)
 
     static constinit const py::dyn::Site site_clear_1{"clear"};
     // L32: print(what, value, LOG)
-    Any held32 = value;
-    Any held32_2 = dynamic_dict_or::LOG;  SNK_ROOTS(held32, held32_2);
-    py::print_with(" ", " ", what);  SNK_CHECK_GC(32);
-    py::print_with(" ", " ", held32);  SNK_DROP(held32); SNK_CHECK_GC(32);
-    py::print_with(" ", "\n", held32_2);  SNK_DROP(held32_2); SNK_CHECK_GC(32);
+    Any held32 = dynamic_dict_or::LOG;  SNK_ROOTS(what, value, held32);
+    py::print_in_turn(what, value, held32);  SNK_DROP(held32, value, what); SNK_CHECK_GC(32);
     py::dyn::callmethod(site_clear_1, dynamic_dict_or::LOG, {});  SNK_CHECK(33);
 }
 
@@ -115,16 +112,16 @@ void main()
     Any s = py::dyn::unbound();  SNK_CHECK(37);
     Any t = py::dyn::unbound();  SNK_CHECK(37);
             SNK_ROOTS_GROUPS((b, d, e, s, t, (Any) a, (Any) held39, (Any) held39_2, (Any) held39_3,
-                    (Any) held39_4, (Any) held39_5, (Any) tmp_1, (str) tmp_2, (K*) k_1, (Any) tmp_3,
-                    (Any) snk_u, (K*) k_2, (Any) tmp_4, (Any) snk_u_1, (K*) k_3, (Any) tmp_5,
-                    (K*) k_4, (Any) tmp_6, (Any) snk_u_2, (K*) k_5, (Any) tmp_7, (Any) tmp_8,
-                    (K*) k_6, (Any) tmp_9, (Any) tmp_10, (K*) k_7, (Any) tmp_11, (Any) tmp_12,
-                    (K*) k_8, (Any) tmp_13, (Any) tmp_14, (K*) k_9, (Any) tmp_15, (Any) snk_u_3,
-                    (K*) k_10, (Any) tmp_16, (Any) snk_u_4, (K*) k_11, (Any) tmp_17, (Any) tmp_18,
-                    (K*) k_12, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (K*) k_13, (Any) tmp_23,
-                    (str) tmp_24, (K*) k_14, (Any) tmp_25, (K*) k_15, (Any) tmp_26, (K*) k_16,
-                    (Any) tmp_27, (K*) k_17, (Any) tmp_28, (K*) k_18, (Any) tmp_29, (K*) k_19,
-                    (Any) tmp_30), ((Any) tmp_31, (list<Any>) comp, (Any) tmp_34));
+                    (Any) held39_4, (Any) tmp_1, (str) tmp_2, (K*) k_1, (Any) tmp_3, (Any) snk_u,
+                    (K*) k_2, (Any) tmp_4, (Any) snk_u_1, (K*) k_3, (Any) tmp_5, (K*) k_4,
+                    (Any) tmp_6, (Any) snk_u_2, (K*) k_5, (Any) tmp_7, (Any) tmp_8, (K*) k_6,
+                    (Any) tmp_9, (Any) tmp_10, (K*) k_7, (Any) tmp_11, (Any) tmp_12, (K*) k_8,
+                    (Any) tmp_13, (Any) tmp_14, (K*) k_9, (Any) tmp_15, (Any) snk_u_3, (K*) k_10,
+                    (Any) tmp_16, (Any) snk_u_4, (K*) k_11, (Any) tmp_17, (Any) tmp_18, (K*) k_12,
+                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (K*) k_13, (Any) tmp_23, (str) tmp_24,
+                    (K*) k_14, (Any) tmp_25, (K*) k_15, (Any) tmp_26, (K*) k_16, (Any) tmp_27,
+                    (K*) k_17, (Any) tmp_28, (K*) k_18, (Any) tmp_29, (K*) k_19, (Any) tmp_30,
+                    (Any) tmp_31), ((list<Any>) comp, (Any) tmp_34));
     Any a = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(Int(2)), py::box(str("x")), py::box(Int(3))});
             SNK_KEEP(a); SNK_CHECK_GC(37);
@@ -135,13 +132,8 @@ void main()
     Any held39 = py::dyn::bit_or(a, b);  SNK_KEEP(held39); SNK_CHECK(39);
     Any held39_2 = py::dyn::bit_or(b, a);  SNK_KEEP(held39_2); SNK_CHECK(39);
     Any held39_3 = a;  SNK_KEEP(held39_3);
-    Any held39_4 = b;  SNK_KEEP(held39_4);
-    Any held39_5 = py::dyn::bit_or(a, a);  SNK_KEEP(held39_5); SNK_CHECK(39);
-    py::print_with(" ", " ", held39);  SNK_CHECK_GC(39);
-    py::print_with(" ", " ", held39_2);  SNK_CHECK_GC(39);
-    py::print_with(" ", " ", held39_3);  SNK_CHECK_GC(39);
-    py::print_with(" ", " ", held39_4);  SNK_CHECK_GC(39);
-    py::print_with(" ", "\n", held39_5);  SNK_CHECK_GC(39);
+    Any held39_4 = py::dyn::bit_or(a, a);  SNK_KEEP(held39_4); SNK_CHECK(39);
+    py::print_in_turn(held39, held39_2, held39_3, b, held39_4);  SNK_CHECK_GC(39);
     SNK_TRY {
         // L41: print(a | 3)
         Any tmp_1 = py::dyn::bit_or(a, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
@@ -269,11 +261,11 @@ void main()
             SNK_KEEP(tmp_34); SNK_DROP(a, b, d, e, k_1, k_10, k_11, k_12);
             SNK_DROP(k_14, k_15, k_16, k_17, k_18, k_19, k_2, k_3);
             SNK_DROP(k_4, k_5, k_6, k_7, k_8, k_9, s, comp);
-            SNK_DROP(held39, held39_2, held39_3, held39_4, held39_5, snk_u, snk_u_1, snk_u_2);
-            SNK_DROP(snk_u_3, snk_u_4, t, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
-            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_20, tmp_21, tmp_25, tmp_26);
-            SNK_DROP(tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(66);
+            SNK_DROP(held39, held39_2, held39_3, held39_4, snk_u, snk_u_1, snk_u_2, snk_u_3);
+            SNK_DROP(snk_u_4, t, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_20, tmp_21, tmp_25, tmp_26, tmp_27);
+            SNK_DROP(tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_4, tmp_5, tmp_6);
+            SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(66);
     py::print(tmp_34);  SNK_DROP(tmp_34); SNK_CHECK_GC(66);
 }
 

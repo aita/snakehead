@@ -173,7 +173,7 @@ void main()
                     (Any) _dyn_op_29_4, (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_1,
                     (list<Any>) comp_2, (Any) tmp_10, (list<Any>) comp_3, (Any) tmp_12,
                     (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) snk_u_2,
-                    (Any) held67_2, (Any) held67_3, (Any) held67_4, (Any) held67_5);
+                    (Any) held67);
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(24);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -623,16 +623,8 @@ void main()
                         SNK_DROP(comp_2, comp_3, snk_u_2, tmp_10, tmp_12, tmp_13, tmp_14, tmp_15);
                         SNK_DROP(tmp_16); SNK_CHECK(66);
                 // L67: print(op, act, s, t, r)
-                Any held67 = op;
-                Any held67_2 = act;  SNK_KEEP(held67_2);
-                Any held67_3 = s->value;  SNK_KEEP(held67_3);
-                Any held67_4 = t;  SNK_KEEP(held67_4);
-                Any held67_5 = r;  SNK_KEEP(held67_5);
-                py::print_with(" ", " ", held67);  SNK_CHECK(67);
-                py::print_with(" ", " ", held67_2);  SNK_DROP(held67_2); SNK_CHECK(67);
-                py::print_with(" ", " ", held67_3);  SNK_DROP(held67_3); SNK_CHECK(67);
-                py::print_with(" ", " ", held67_4);  SNK_DROP(held67_4); SNK_CHECK(67);
-                py::print_with(" ", "\n", held67_5);  SNK_DROP(held67_5); SNK_CHECK(67);
+                Any held67 = s->value;  SNK_KEEP(held67);
+                py::print_in_turn(op, act, held67, t, r);  SNK_DROP(held67); SNK_CHECK(67);
             }
         }
     }

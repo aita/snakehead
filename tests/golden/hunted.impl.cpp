@@ -649,8 +649,7 @@ void self_holding_dataclass()
     bool print_arg2 = py::py_contains(b->kids, item_1);  SNK_CHECK_GC(237);
     Int print_arg3 = py::py_count(b->kids, py::init_rooted(py::make<Twig>(), 1, list<Twig*>()));
             SNK_KEEP(print_arg3); SNK_CHECK_GC(237);
-    str print_text0 = a->str_();  SNK_CHECK(237);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3);  SNK_CHECK_GC(237);
+    py::print(py::text_of(a), print_arg1, print_arg2, print_arg3);  SNK_CHECK_GC(237);
     // L238: b.kids[1].kids[0].v = 4
     Twig* item_2 = nullptr;
     SNK_REQUIRE(b->kids.item(1, item_2), 238);

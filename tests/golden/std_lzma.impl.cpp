@@ -483,8 +483,8 @@ void main()
                         bool print_arg1 = d->needs_input;
                         bool print_arg2 = d->eof;
                         Int print_arg3 = d->check;  SNK_KEEP(print_arg3);
-                        str print_text0 = py::exception_str(e);  SNK_CHECK(103);
-                        py::print(print_text0, print_arg1, print_arg2, print_arg3);  SNK_CHECK(103);
+                        py::print(py::text_of_exception(e), print_arg1, print_arg2, print_arg3);
+                                SNK_CHECK(103);
                     } SNK_END_TRY
                     d->decompress(packed, -1);  SNK_CHECK(104);
                 } else if (turn == 6) {

@@ -168,8 +168,7 @@ void main()
     // L33: print(h.send(None), next(h))
     Any held33 = py::dyn::callmethod(site_send_4, h, {Any()});  SNK_KEEP(held33); SNK_CHECK_GC(33);
     Any held33_2 = py::dyn::run(py::dyn::Op(42), "", {h});  SNK_KEEP(held33_2); SNK_CHECK_GC(33);
-    py::print_with(" ", " ", held33);  SNK_CHECK_GC(33);
-    py::print_with(" ", "\n", held33_2);  SNK_CHECK_GC(33);
+    py::print_in_turn(held33, held33_2);  SNK_CHECK_GC(33);
     SNK_TRY {
         py::dyn::run(py::dyn::Op(42), "", {h});  SNK_CHECK_GC(35);
     } SNK_EXCEPT(StopIteration, e) {

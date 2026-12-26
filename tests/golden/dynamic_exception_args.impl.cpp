@@ -106,28 +106,23 @@ void snk_h_top()
                 // L23: print(e.args, e.args[1], len(e.args))
                 Any held23 = py::dyn::getattr(site_args_1, py::box(e));
                         SNK_KEEP(held23); SNK_CHECK(23);
-                // L23: print(e.args, e.args[1], len(e.args))
                 Any tmp_1 = py::dyn::getattr(site_args_2, py::box(e));
                         SNK_KEEP(tmp_1); SNK_CHECK(23);
                 Any held23_2 = py::dyn::getitem(tmp_1, py::box(Int(1)));
                         SNK_KEEP(held23_2); SNK_CHECK(23);
-                // L23: print(e.args, e.args[1], len(e.args))
                 Any tmp_2 = py::dyn::getattr(site_args_3, py::box(e));
                         SNK_KEEP(tmp_2); SNK_CHECK(23);
                 Int held23_3 = py::dyn::len(tmp_2);  SNK_KEEP(held23_3); SNK_CHECK(23);
-                py::print_with(" ", " ", held23);  SNK_CHECK(23);
-                py::print_with(" ", "\n", held23_2, held23_3);  SNK_CHECK(23);
+                py::print_in_turn(held23, held23_2, held23_3);  SNK_CHECK(23);
                 // L24: a = e.args
                 Any tmp_3 = py::dyn::getattr(site_args_4, py::box(e));
                         SNK_KEEP(tmp_3); SNK_CHECK(24);
                 dynamic_exception_args::a = py::stored_global<Any>(tmp_3);  SNK_CHECK(24);
                 dynamic_exception_args::snk_h_set_a = true;
                 // L25: print(a, repr(e), [x for x in e.args])
-                // L25: print(a, repr(e), [x for x in e.args])
                 Any a_1 = dynamic_exception_args::a;  SNK_KEEP(a_1);
                 Any held25 = a_1;  SNK_KEEP(held25);
                 str held25_2 = py::exception_repr(e);  SNK_KEEP(held25_2); SNK_CHECK(25);
-                // L25: print(a, repr(e), [x for x in e.args])
                 list<Any> comp;  SNK_KEEP(comp);
                 Any x;  SNK_KEEP(x);
                 Any tmp_4 = py::dyn::getattr(site_args_5, py::box(e));
@@ -140,9 +135,8 @@ void snk_h_top()
                 }
                         SNK_DROP(generator_1, x); SNK_CHECK(25);
                 Any held25_3 = py::box(comp);  SNK_KEEP(held25_3); SNK_DROP(comp);
-                py::print_with(" ", " ", held25, held25_2);
-                        SNK_DROP(held25, held25_2); SNK_CHECK(25);
-                py::print_with(" ", "\n", held25_3);  SNK_DROP(held25_3); SNK_CHECK(25);
+                py::print_in_turn(held25, held25_2, held25_3);
+                        SNK_DROP(held25, held25_2, held25_3); SNK_CHECK(25);
                 // L26: x, y = e.args
                 Any tmp_6 = py::dyn::getattr(site_args_6, py::box(e));
                         SNK_KEEP(tmp_6); SNK_CHECK(26);

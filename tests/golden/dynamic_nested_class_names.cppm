@@ -42,6 +42,7 @@ struct snk_u_OuterZpItem : Object {
     static const py::Descriptor descriptor;
     Int k{};
     Int n{};
+    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Int k, Int n = 0);
@@ -205,7 +206,8 @@ inline const py::dyn::DataField snk_dyn_snk_u_OuterZpItem_data_[] = {
 };
 inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpItem_{&snk_u_OuterZpItem::descriptor,
         snk_dyn_snk_u_OuterZpItem_fields_, 2, nullptr, 0, snk_dyn_snk_u_OuterZpItem_attrs_, 1,
-        nullptr, snk_dyn_snk_u_OuterZpItem_init_, 2,
+        [](Object* o) -> Any* { return &static_cast<snk_u_OuterZpItem*>(o)->dyn_attrs_; },
+        snk_dyn_snk_u_OuterZpItem_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
         if (py::raised()) return Any();

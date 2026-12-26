@@ -306,22 +306,18 @@ void snk_h_top()
 
             dynamic_declined_by_name::snk_h_set_a = true;
             // L48: print(div(a, 1), div(a, a), add(a, 1))
-            // L48: print(div(a, 1), div(a, a), add(a, 1))
             A* a_3 = dynamic_declined_by_name::a;
             Any held48 = dynamic_declined_by_name::div<Int>(a_3, 1);
                     SNK_KEEP(held48); SNK_CHECK(48);
-            // L48: print(div(a, 1), div(a, a), add(a, 1))
             A* a_4 = dynamic_declined_by_name::a;
             A* a_5 = dynamic_declined_by_name::a;
             Any held48_2 = dynamic_declined_by_name::div<A*>(a_4, a_5);
                     SNK_KEEP(held48_2); SNK_CHECK(48);
-            // L48: print(div(a, 1), div(a, a), add(a, 1))
             A* a_6 = dynamic_declined_by_name::a;
             Any held48_3 = dynamic_declined_by_name::add(a_6, 1);
                     SNK_KEEP(held48_3); SNK_CHECK(48);
-            py::print_with(" ", " ", held48);  SNK_DROP(held48); SNK_CHECK(48);
-            py::print_with(" ", " ", held48_2);  SNK_DROP(held48_2); SNK_CHECK(48);
-            py::print_with(" ", "\n", held48_3);  SNK_DROP(held48_3); SNK_CHECK(48);
+            py::print_in_turn(held48, held48_2, held48_3);
+                    SNK_DROP(held48, held48_2, held48_3); SNK_CHECK(48);
         }
     }
 
@@ -368,24 +364,18 @@ void snk_h_top()
     Any held101_2 = dynamic_declined_by_name::lt(py::init(py::make<M>(), py::box(Int(1))), nullptr);
             SNK_KEEP(held101_2); SNK_CHECK_GC(101);
 
-
-    // L101: print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
     M* self_1 = py::init(py::make<M>(), py::box(Int(1)));  SNK_KEEP(self_1); SNK_GC();
     Any tmp_6 = py::box(py::init(py::make<M>(), py::box(Int(1))));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(101);
     bool held101_3 = self_1->snk_u_ZuZule_Zu(tmp_6);  SNK_DROP(self_1, tmp_6); SNK_CHECK(101);
 
-    // L101: print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
     Any tmp_7 = py::box(py::init(py::make<M>(), py::box(Int(1))));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(101);
     Any held101_4 = dynamic_declined_by_name::le(tmp_7, py::box(Int(4)));
             SNK_KEEP(held101_4); SNK_DROP(tmp_7); SNK_CHECK_GC(101);
 
-    py::print_with(" ", " ", held101);  SNK_DROP(held101); SNK_CHECK_GC(101);
-
-    py::print_with(" ", " ", held101_2, held101_3);  SNK_DROP(held101_2); SNK_CHECK_GC(101);
-
-    py::print_with(" ", "\n", held101_4);  SNK_DROP(held101_4); SNK_CHECK_GC(101);
+    py::print_in_turn(held101, held101_2, held101_3, held101_4);
+            SNK_DROP(held101_2, held101_4, held101); SNK_CHECK_GC(101);
 
     {
         auto&& held_3 = list<M*>{py::init(py::make<M>(), py::box(Int(1)))};
@@ -404,12 +394,10 @@ void snk_h_top()
             // L110: print(f(3), f(M(1)))
             Any held110 = py::dyn::call(dynamic_declined_by_name::f, {py::box(Int(3))});
                     SNK_KEEP(held110); SNK_CHECK(110);
-            // L110: print(f(3), f(M(1)))
             Any tmp_9 = py::box(py::init(py::make<M>(), py::box(Int(1))));  SNK_CHECK(110);
             Any held110_2 = py::dyn::call(dynamic_declined_by_name::f, {tmp_9});
                     SNK_KEEP(held110_2); SNK_CHECK(110);
-            py::print_with(" ", " ", held110);  SNK_DROP(held110); SNK_CHECK(110);
-            py::print_with(" ", "\n", held110_2);  SNK_DROP(held110_2); SNK_CHECK(110);
+            py::print_in_turn(held110, held110_2);  SNK_DROP(held110, held110_2); SNK_CHECK(110);
         }
     }
 }

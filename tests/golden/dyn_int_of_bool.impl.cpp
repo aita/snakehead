@@ -85,15 +85,8 @@ void snk_h_top()
 
     Any held16_6 = dyn_int_of_bool::f(py::box(str("x")));  SNK_KEEP(held16_6); SNK_CHECK_GC(16);
 
-    py::print_with(" ", " ", held16);  SNK_DROP(held16); SNK_CHECK_GC(16);
-
-    py::print_with(" ", " ", held16_2);  SNK_DROP(held16_2); SNK_CHECK_GC(16);
-
-    py::print_with(" ", " ", held16_3, held16_4);  SNK_DROP(held16_3); SNK_CHECK_GC(16);
-
-    py::print_with(" ", " ", held16_5);  SNK_DROP(held16_5); SNK_CHECK_GC(16);
-
-    py::print_with(" ", "\n", held16_6);  SNK_DROP(held16_6); SNK_CHECK_GC(16);
+    py::print_in_turn(held16, held16_2, held16_3, held16_4, held16_5, held16_6);
+            SNK_DROP(held16_2, held16_3, held16_5, held16_6, held16); SNK_CHECK_GC(16);
     // L17: print(g(True), g(False), g(7), g(2.0))
     str g_1 = dyn_int_of_bool::g(py::box(true));  SNK_KEEP(g_1); SNK_CHECK_GC(17);
     str g_2 = dyn_int_of_bool::g(py::box(false));  SNK_KEEP(g_2); SNK_CHECK_GC(17);

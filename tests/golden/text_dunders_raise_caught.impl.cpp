@@ -113,13 +113,11 @@ void show(Int k)
     if (k == 0) {
         // L36: print("x", [Bad()], 2)
         list<Bad*> held36{py::make<Bad>()};  SNK_KEEP(held36);
-        py::print_with(" ", " ", "x");  SNK_GC();
-        py::print_with(" ", "\n", held36, 2);  SNK_DROP(held36); SNK_CHECK_GC(36);
+        py::print_in_turn("x", held36, 2);  SNK_DROP(held36); SNK_CHECK_GC(36);
     } else if (k == 1) {
         // L38: print("x", {1: Bad()})
         dict<Int, Bad*> held38 = dict<Int, Bad*>{{1, py::make<Bad>()}};  SNK_KEEP(held38);
-        py::print_with(" ", " ", "x");  SNK_GC();
-        py::print_with(" ", "\n", held38);  SNK_DROP(held38); SNK_CHECK_GC(38);
+        py::print_in_turn("x", held38);  SNK_DROP(held38); SNK_CHECK_GC(38);
     } else if (k == 2) {
         // L40: print(str((1, Bad())))
         str tmp_1 = str(py::repr_text(std::pair<Int, Bad*>{1, py::make<Bad>()}));

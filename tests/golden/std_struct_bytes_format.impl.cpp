@@ -68,12 +68,8 @@ void main()
     Int print_arg6 = ::snk::struct_::calcsize(
             std::variant<bytes, str>{std::in_place_index<1>, "<h"});
             SNK_KEEP(print_arg6); SNK_CHECK(12);
-    py::print_with(" ", " ", a, print_arg1);  SNK_CHECK_GC(12);
-    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2);
-    py::print(print_text2, print_arg3, print_arg4, print_arg5, print_arg6);
-            SNK_DROP(print_arg3, print_arg4); SNK_CHECK_GC(12);
-    // L13: print(struct.unpack(F, b"\x01\x02")[0] + 1, struct.pack(b"<h", 3),
-    //         [struct.Struct("=i2H")])
+    py::print(a, print_arg1, py::text_of(print_arg2), print_arg3, print_arg4, print_arg5,
+            print_arg6);  SNK_DROP(print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(12);
     // L13: print(struct.unpack(F, b"\x01\x02")[0] + 1, struct.pack(b"<h", 3),
     //         [struct.Struct("=i2H")])
     bytes part_struct_buffer_2 = py::bytes_literal<"\001\002">();
@@ -82,8 +78,6 @@ void main()
     std::int64_t part_struct_item = py::structs::read_int(part_struct_buffer_2, part_struct_at_2, 2,
             false).value();  SNK_DROP(part_struct_buffer_2);
     Int held13 = py::small(part_struct_item + 1);  SNK_KEEP(held13);
-    // L13: print(struct.unpack(F, b"\x01\x02")[0] + 1, struct.pack(b"<h", 3),
-    //         [struct.Struct("=i2H")])
     bytearray part_struct_out_2 = bytearray::of_count(2);
             SNK_KEEP(part_struct_out_2); SNK_CHECK_GC(13);
     Int _int_2 = ::snk::struct_::_int(3, "h", 2, true);  SNK_CHECK(13);
@@ -91,15 +85,12 @@ void main()
     bytes part_struct_struct_3 = bytes::of_view(part_struct_out_2);
             SNK_KEEP(part_struct_struct_3); SNK_DROP(part_struct_out_2); SNK_GC();
     bytes held13_2 = part_struct_struct_3;  SNK_KEEP(held13_2); SNK_DROP(part_struct_struct_3);
-    // L13: print(struct.unpack(F, b"\x01\x02")[0] + 1, struct.pack(b"<h", 3),
-    //         [struct.Struct("=i2H")])
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "=i2H"});
             SNK_KEEP(struct_1); SNK_CHECK_GC(13);
     list<::snk::struct_::Struct*> held13_3{struct_1};  SNK_KEEP(held13_3); SNK_DROP(struct_1);
-    py::print_with(" ", " ", held13, held13_2);  SNK_DROP(held13_2); SNK_CHECK_GC(13);
-    py::print_with(" ", "\n", held13_3);  SNK_DROP(held13_3); SNK_CHECK_GC(13);
+    py::print_in_turn(held13, held13_2, held13_3);  SNK_DROP(held13_2, held13_3); SNK_CHECK_GC(13);
     str f = str("<i") + str(std::string_view("\000", 1));  SNK_KEEP(f); SNK_GC();
     SNK_TRY {
         // L16: print(struct.calcsize(f))

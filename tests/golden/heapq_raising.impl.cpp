@@ -147,7 +147,7 @@ void tried(str what)
 {
     SNK_DEF("tried", 43, void);
     SNK_ROOTS(what, (list<Job*>) heap, (Job*) _heappop_objects_1, (Job*) _heapreplace_objects_1,
-            (Job*) _heappushpop_objects_1, (str) print_text1);
+            (Job*) _heappushpop_objects_1);
 
     list<Job*> heap = heapq_raising::jobs();  SNK_KEEP(heap); SNK_CHECK_GC(44);
     SNK_TRY {
@@ -187,10 +187,7 @@ void tried(str what)
             ::snk::heapq::_heapify_objects<Job*>(heap, lambda_closure_4{});  SNK_CHECK(58);
         }
     } SNK_EXCEPT(ValueError, e) {
-        // L60: print(what, e, end=": ")
-        py::print_with(" ", " ", what);  SNK_CHECK_GC(60);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(60);
-        py::print_with(" ", ": ", print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(60);
+        py::print_with(" ", ": ", what, py::text_of_exception(e));  SNK_CHECK_GC(60);
     } SNK_END_GUARD  SNK_DROP(what); SNK_PASS();
     // L61: print(names(heap))
     list<str> names_1 = heapq_raising::names(heap);  SNK_DROP(heap); SNK_CHECK(61);
@@ -230,10 +227,9 @@ void grown(str how, Int n)
     SNK_DEF("grown", 64, void);
 
     list<Grows*> comp;
-            SNK_ROOTS(how, n, comp, (str) print_arg0, (str) print_text1, (list<Grows*>) comp_2,
-                    (Grows*) _heappop_objects_1, (str) print_arg0_2, (str) print_text1_2,
-                    (list<Grows*>) comp_3, (Grows*) _heappushpop_objects_1, (str) print_arg0_3,
-                    (str) print_text1_3);
+            SNK_ROOTS(how, n, comp, (str) print_arg0, (list<Grows*>) comp_2,
+                    (Grows*) _heappop_objects_1, (str) print_arg0_2, (list<Grows*>) comp_3,
+                    (Grows*) _heappushpop_objects_1, (str) print_arg0_3);
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(65);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -251,9 +247,8 @@ void grown(str how, Int n)
         // L70: print(type(e).__name__, e, len(held))
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         std::int64_t print_arg2 = py::len(heapq_raising::held).value();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(70);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(70);
-        py::print(print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(70);
+        py::print(print_arg0, py::text_of_exception(e), print_arg2);
+                SNK_DROP(print_arg0); SNK_CHECK_GC(70);
     } SNK_END_TRY
     list<Grows*> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t k_2 = 0; k_2 < 6; ) {  SNK_GC_POLL(71);
@@ -276,9 +271,8 @@ void grown(str how, Int n)
         // L76: print(type(e).__name__, e, len(held))
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
         std::int64_t print_arg2_2 = py::len(heapq_raising::held).value();
-        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(76);
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(76);
-        py::print(print_text1_2, print_arg2_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(76);
+        py::print(print_arg0_2, py::text_of_exception(e), print_arg2_2);
+                SNK_DROP(print_arg0_2); SNK_CHECK_GC(76);
     } SNK_END_TRY
     list<Grows*> comp_3;  SNK_KEEP(comp_3);
     for (std::int64_t k_3 = 0; k_3 < 6; ) {  SNK_GC_POLL(77);
@@ -304,9 +298,8 @@ void grown(str how, Int n)
         // L82: print(type(e).__name__, e, len(held))
         str print_arg0_3 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_3); SNK_GC();
         std::int64_t print_arg2_3 = py::len(heapq_raising::held).value();
-        py::print_with(" ", " ", print_arg0_3);  SNK_DROP(print_arg0_3); SNK_CHECK_GC(82);
-        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(82);
-        py::print(print_text1_3, print_arg2_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(82);
+        py::print(print_arg0_3, py::text_of_exception(e), print_arg2_3);
+                SNK_DROP(print_arg0_3); SNK_CHECK_GC(82);
     } SNK_END_TRY
 }
 

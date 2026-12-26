@@ -121,6 +121,33 @@ def sum_(iterable, /, start=0):
     return sum(iterable, start)
 
 
+def delegate_(it):
+    """`yield from` an iterator with a send(), a throw() or a close() that is no generator of dynamic code, as PEP 380 has it."""
+    given = None
+    thrown = None
+    while True:
+        try:
+            if thrown is not None:
+                if not hasattr(it, "throw"):
+                    raise thrown
+                value = it.throw(thrown)
+            elif given is None:
+                value = next(it)
+            else:
+                value = it.send(given)
+        except StopIteration as stop:
+            return stop.value
+        thrown = None
+        try:
+            given = yield value
+        except GeneratorExit:
+            if hasattr(it, "close"):
+                it.close()
+            raise
+        except BaseException as e:
+            thrown = e
+
+
 def bind_(name, names, kinds, given, defaults, args, keywords, module):
     """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
     letter each (p before a /, n, * for *args, k after a *, K for **kwargs), `given` 1 where it has

@@ -422,18 +422,19 @@ inline const py::dyn::Method snk_dyn_Random_methods_[] = {
     {"_start", snk_dyn_Random_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<Optional<Int>>(a[0], "int | None");
-        if (py::raised()) return Any(); static_cast<Random*>(o)->_start(a0_); return Any(); }},
+        if (py::raised()) return Any(); static_cast<Random*>(o)->Random::_start(a0_); return Any();
+        }},
     {"seed", snk_dyn_Random_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
-        static_cast<Random*>(o)->seed(a0_); return Any(); }},
+        static_cast<Random*>(o)->Random::seed(a0_); return Any(); }},
     {"_init_by_array", snk_dyn_Random_params3_, 1, nullptr},
     {"_next", nullptr, 0, nullptr},
     {"random", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Random*>(o)->random()); }},
+         return py::box(static_cast<Random*>(o)->Random::random()); }},
     {"getrandbits", snk_dyn_Random_params6_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();

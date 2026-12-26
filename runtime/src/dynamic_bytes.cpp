@@ -773,12 +773,12 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         if (!a.keywords({"tabsize"}))
             return true;
         const Any* tab = a.get(0, "tabsize");
-        const std::int64_t size = tab == nullptr ? 8 : sized(*tab);
+        const Int size = tab == nullptr ? Int(8) : taken(*tab, need_whole(*tab, host));
         if (raised())
             return true;
         if (size > INT32_MAX || size < INT32_MIN)
             return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C int"), true;
-        return give(like(self, expanded(s, size)));
+        return give(like(self, expanded(s, size.value())));
     }
     if (name == "translate") {
         const Any *table = a.get(0, "table"), *removed = a.get(1, "delete");

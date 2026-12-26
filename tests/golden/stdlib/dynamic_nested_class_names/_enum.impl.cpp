@@ -1072,7 +1072,7 @@ SNK_SMALL Any StrEnum::snk_u_ZuZuiter_Zu()
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L270: return iter(self._value_)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter", {this->_value_});  SNK_CHECK(270);
+    Any tmp_1 = py::dyn::iterator_of(this->_value_);  SNK_CHECK(270);
     return tmp_1;
 }
 

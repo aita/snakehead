@@ -38,7 +38,7 @@ void f(Any x)
 {
     SNK_DEF("f", 10, void);
     SNK_ROOTS(x, (str) print_arg0, (str) print_arg1, (Any) print_arg3, (str) tmp_1,
-            (str) print_arg4, (Any) print_arg5, (str) print_text2);
+            (str) print_arg4, (Any) print_arg5);
 
     SNK_TRY {
         // L12: raise ValueError(x)
@@ -53,13 +53,10 @@ void f(Any x)
         str print_arg4 = py::format(tmp_1);  SNK_KEEP(print_arg4); SNK_GC();
         Any print_arg5 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(e)});
                 SNK_KEEP(print_arg5); SNK_DROP(tmp_1); SNK_CHECK_GC(14);
-        py::print_with(" ", " ", print_arg0, print_arg1);
-                SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(14);
-        str print_text2 = py::exception_own_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(14);
-        py::print_with(" ", " ", print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(14);
-        py::print_with(" ", " ", print_arg3, print_arg4);
-                SNK_DROP(print_arg3, print_arg4); SNK_CHECK_GC(14);
-        py::print(print_arg5);  SNK_DROP(print_arg5); SNK_CHECK_GC(14);
+        py::print_in_turn(print_arg0, print_arg1, py::own_text_of_exception(e), print_arg3,
+                print_arg4, print_arg5);
+                SNK_DROP(print_arg0, print_arg1, print_arg3, print_arg4, print_arg5);
+                SNK_CHECK_GC(14);
     } SNK_END_TRY
 }
 
@@ -85,9 +82,8 @@ void snk_h_top()
             SNK_KEEP(print_arg1); SNK_GC();
     str print_arg2 = py::exception_with<L>(py::box(str("c")))->repr_();
             SNK_KEEP(print_arg2); SNK_GC();
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(21);
-    py::print(print_arg1, print_arg2);  SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(21);
+    py::print_in_turn(py::text_of(print_arg0), print_arg1, print_arg2);
+            SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK_GC(21);
 }
 
 // The module's initialisation (dynamic_exception_in_args.py's top): it runs once, at the first

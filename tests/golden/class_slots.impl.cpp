@@ -159,7 +159,7 @@ void main()
             (Q*) q_2, (str) print_arg2, (Free*) free_1, (str) print_arg3, (One*) one_1,
             (list<Int>) print_arg4, (Int) print_arg5, (Int) print_arg6, (Node<Int>*) n, (Int) snk_u,
             (Optional<Int>) value_1, (D*) print_arg0, (Err*) err_1, (Int) print_arg1_3,
-            (Int) print_arg2_2, (str) print_text0_3);
+            (Int) print_arg2_2);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
@@ -189,9 +189,8 @@ void main()
     list<Int> print_arg4 = one_1->only;  SNK_KEEP(print_arg4); SNK_DROP(one_1);
     Int print_arg5 = empty_obj.make()->f();  SNK_KEEP(print_arg5); SNK_GC();
     Int print_arg6 = py::init(square_obj.make(), 4)->area();  SNK_KEEP(print_arg6); SNK_GC();
-    str print_text0 = p->str_();  SNK_DROP(p); SNK_CHECK(97);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6);
-            SNK_DROP(print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(97);
+    py::print(py::text_of(p), print_arg1, print_arg2, print_arg3, print_arg4, print_arg5,
+            print_arg6);  SNK_DROP(p, print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(97);
     Node<Int>* n = py::init(node_obj.make(), 1, py::init(py::make<Node<Int>>(), 2, nullptr));
             SNK_KEEP(n); SNK_GC();
     // L99: print(n.value, n.next.value if n.next is not None else None)
@@ -209,8 +208,7 @@ void main()
     D* print_arg0 = py::init_rooted(d_obj.make(), 1, "b");  SNK_KEEP(print_arg0); SNK_GC();
     bool print_arg1_2 = py::init_rooted(d_obj_1.make(), 1,
             "b")->eq_(py::init_rooted(d_obj_2.make(), 1, "b"));  SNK_GC();
-    str print_text0_2 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(100);
-    py::print(print_text0_2, print_arg1_2);  SNK_CHECK_GC(100);
+    py::print(py::text_of(print_arg0), print_arg1_2);  SNK_DROP(print_arg0); SNK_CHECK_GC(100);
     SNK_TRY {
         // L102: raise Err(4)
         Err* err_1 = py::init_rooted(py::make<Err>(), 4);  SNK_KEEP(err_1); SNK_CHECK_GC(102);
@@ -219,9 +217,7 @@ void main()
         // L104: print(e, e.code, e.extra)
         Int print_arg1_3 = e->code;  SNK_KEEP(print_arg1_3);
         Int print_arg2_2 = e->extra;  SNK_KEEP(print_arg2_2);
-        str print_text0_3 = py::exception_str(e);  SNK_KEEP(print_text0_3); SNK_CHECK_GC(104);
-        py::print(print_text0_3, print_arg1_3, print_arg2_2);
-                SNK_DROP(print_text0_3); SNK_CHECK_GC(104);
+        py::print(py::text_of_exception(e), print_arg1_3, print_arg2_2);  SNK_CHECK_GC(104);
     } SNK_END_TRY
 }
 

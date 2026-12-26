@@ -1,0 +1,161 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 124 def delegate_(it):
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+34 142 given = yield value
+59 125 """`yield from` an iterator with a send(), a throw() or a close() that is no generator of dynamic code, as PEP 380 has it."""
+69 126 given = None
+70 127 thrown = None
+71 128 while True:
+72 129 try:
+73 130 if thrown is not None:
+74 131 if not hasattr(it, "throw"):
+86 132 raise thrown
+96 133 value = it.throw(thrown)
+103 134 elif given is None:
+104 135 value = next(it)
+112 137 value = it.send(given)
+l 73 120
+122 139 return stop.value
+l 121 124
+125 129 try:
+129 140 thrown = None
+132 141 try:
+141 144 if hasattr(it, "close"):
+145 145 it.close()
+148 146 raise
+152 141 try:
+156 148 thrown = e
+file dynamic_yield_from.cppm dynamic_yield_from.py
+31 42 class It:
+50 56 class It2(It):
+76 6 def gen():
+126 19 def outer(g):
+172 25 def drop(g):
+216 87 def flat(x):
+257 95 def two(x):
+307 101 def three(x):
+335 109 def catches(x):
+390 116 def bad():
+g 442
+443 116 def bad():
+g 445
+446 116 def bad():
+g 448
+449 116 def bad():
+g 464
+465 116 def bad():
+g 467
+468 116 def bad():
+g 470
+471 116 def bad():
+file dynamic_yield_from.impl.cpp dynamic_yield_from.py
+30 43 def __init__(self):
+32 44 self.n = 0
+36 46 def __iter__(self):
+38 47 return self
+42 49 def __next__(self):
+46 50 self.n += 1
+47 51 if self.n > 3:
+49 52 raise StopIteration("res", 1)
+51 53 return self.n
+f 43 52 49 __next__
+55 57 def send(self, v):
+59 58 return ["sent", v]
+f 56 60 57 send
+63 60 def throw(self, e):
+68 61 return ["thrown", repr(e)]
+f 64 73 60 throw
+76 63 def close(self):
+80 64 print("It2 closed")
+f 77 81 63 close
+97 9 while len(got) < 5:
+112 10 try:
+121 13 got.append(repr(e))
+134 10 try:
+c 87 142 6 gen
+152 11 got.append((yield len(got)))
+c 146 177 6 gen
+191 7 got = []
+209 8 try:
+217 15 print("closed", got)
+223 8 try:
+230 16 return got
+c 181 236 6 gen
+283 20 r = yield from g
+c 277 315 19 outer
+395 21 print("r", r)
+402 22 yield r
+c 319 415 19 outer
+458 26 yield from g
+c 452 490 25 drop
+c 494 570 25 drop
+613 89 for y in x:
+619 90 yield from flat(y)
+c 607 641 87 flat
+659 88 if isinstance(x, (list, tuple)):
+685 89 for y in x:
+705 92 yield x
+c 645 719 87 flat
+762 97 b = yield from x
+c 756 794 95 two
+808 96 a = yield from flat(x)
+839 97 b = yield from x
+907 98 return a, b
+c 798 913 95 two
+960 102 print((yield from two(x)))
+c 950 992 101 three
+1028 111 yield from x
+c 1022 1091 109 catches
+c 1095 1133 109 catches
+1148 110 try:
+1158 113 yield "caught", str(e), repr(e.__context__)
+c 1137 1189 109 catches
+1238 117 yield 1
+1247 118 try:
+1248 119 int("z")
+l 1248 1253
+1255 121 raise ValueError("mine")
+l 1254 1257
+c 1228 1261 116 bad
+1288 29 def use(g, *vs):
+1304 30 out = []
+1306 31 try:
+1308 32 out.append(next(g))
+1313 33 for v in vs:
+1318 34 out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
+l 1307 1329
+1330 36 out.append(type(e).__name__)
+1333 37 out.append(repr(e.__context__))
+l 1330 1337
+1338 38 g.close()
+1339 39 return out
+f 1289 1340 29 use
+1343 0 
+1376 67 for f in (outer, drop):
+g 1383
+1384 67 for f in (outer, drop):
+g 1392
+1393 67 for f in (outer, drop):
+1406 68 print(use(f(gen()), "a", None, KeyError("k"), 3, 4, 5, 6))
+1417 69 print(use(f(gen()), "a", ValueError("k"), 3))
+1427 70 print(use(f([1, 2, 3]), None, "x"))
+1434 71 print(use(f([1, 2, 3]), None, IndexError(1)))
+1444 72 print(use(f([1, 2]), None, None, None))
+1451 73 print(use(f({"a": 1}), None))
+1459 74 print(use(f(5)))
+1465 75 g = f(gen())
+1469 76 next(g)
+1471 77 print(g.close())
+1475 78 print(list(g))
+1483 79 for c in (It, It2):
+1495 80 print(use(outer(c()), None, None, None))
+1502 81 print(use(outer(c()), 1, KeyError(2)))
+1511 82 g = drop(c())
+1514 83 next(g)
+1517 84 g.close()
+1523 105 print(list(flat([1, [2, (3, "a"), []], [[None]]])))
+1533 106 print(list(three([1, [2]])))
+1541 124 print(list(catches(bad())))
+f 1344 1547 1 <module>
+1551 0 

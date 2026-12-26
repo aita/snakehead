@@ -99,7 +99,7 @@ inline const py::dyn::Method snk_dyn_A_methods_[] = {
     {"c", snk_dyn_A_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(1))) : a[1]);
-        if (py::raised()) return Any(); static_cast<A*>(o)->c(a[0], a1_); return Any(); }},
+        if (py::raised()) return Any(); static_cast<A*>(o)->c(a[0], a1_); return Any(); }, true},
 };
 inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 3,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
