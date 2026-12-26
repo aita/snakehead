@@ -264,7 +264,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "range_nested_big.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> values{0, 5, std::int64_t{9223372036854775806},
+    snakehead::list<snakehead::Int> values{0, 5,
+                                           snakehead::int_constant<std::int64_t{9223372036854775806}>(),
                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }())};

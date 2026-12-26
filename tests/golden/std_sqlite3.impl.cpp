@@ -319,10 +319,10 @@ void values(::snk::sqlite3::Connection* con)
     snakehead::Any tmp_4 = snakehead::box(snakehead::Int(-1));
     snakehead::shadow::root<4>(snk_roots_, tmp_4);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_5 = snakehead::box(snakehead::Int(std::int64_t{9223372036854775807}));
+    snakehead::Any tmp_5 = snakehead::box(snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<5>(snk_roots_, tmp_5);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_6 = snakehead::box(snakehead::Int((-std::int64_t{9223372036854775807} - 1)));
+    snakehead::Any tmp_6 = snakehead::box(snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>());
     snakehead::shadow::root<6>(snk_roots_, tmp_6);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_7 = snakehead::box(0.1);

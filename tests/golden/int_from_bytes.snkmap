@@ -11,29 +11,29 @@ f 20 27 6 told
 f 31 38 11 order
 41 16 def main() -> None:
 63 17 for b in [b"", b"\x00", b"\x7f", b"\x80", b"\xff\xfe", bytes(range(1, 9)), b"\xff" * 8, b"\x80" + b"\x00" * 7, bytes(range(200, 220))]:
-122 19 int.from_bytes(b),
-126 20 int.from_bytes(b, "little"),
-130 21 int.from_bytes(b, "big", signed=True),
-134 22 int.from_bytes(b, byteorder="little", signed=True),
-138 18 print(
-139 19 int.from_bytes(b),
-140 20 int.from_bytes(b, "little"),
-141 21 int.from_bytes(b, "big", signed=True),
-142 22 int.from_bytes(b, byteorder="little", signed=True),
-143 18 print(
-147 24 print(int.from_bytes(bytearray(b"\x01\x02"), "big"), int.from_bytes([1, 2, 3], "little"), int.from_bytes((4, 5), "big"))
-177 25 print(int.from_bytes(byteorder=order("little", "order"), bytes=told(b"\x01\x00", "bytes")))
-195 26 for n in [0, 1, -1, 127, -128, 2**63, -(2**63), 2**200 + 7, -(2**200)]:
-208 27 print(int.from_bytes(n.to_bytes(26, "big", signed=True), "big", signed=True) == n)
-217 28 try:
-221 29 print(int.from_bytes([1, 256], "big"))
-l 218 235
-239 31 print(e)
-l 236 247
-248 28 try:
-249 32 header = b"\x00\x00\x01\x02rest"
-252 33 size = int.from_bytes(header[:4], "big")
-257 34 print(size, size + 1, list(range(size))[-1])
-f 42 308 16 main
-311 37 main()
-f 312 319 1 <module>
+124 19 int.from_bytes(b),
+128 20 int.from_bytes(b, "little"),
+132 21 int.from_bytes(b, "big", signed=True),
+136 22 int.from_bytes(b, byteorder="little", signed=True),
+140 18 print(
+141 19 int.from_bytes(b),
+142 20 int.from_bytes(b, "little"),
+143 21 int.from_bytes(b, "big", signed=True),
+144 22 int.from_bytes(b, byteorder="little", signed=True),
+145 18 print(
+149 24 print(int.from_bytes(bytearray(b"\x01\x02"), "big"), int.from_bytes([1, 2, 3], "little"), int.from_bytes((4, 5), "big"))
+181 25 print(int.from_bytes(byteorder=order("little", "order"), bytes=told(b"\x01\x00", "bytes")))
+201 26 for n in [0, 1, -1, 127, -128, 2**63, -(2**63), 2**200 + 7, -(2**200)]:
+213 27 print(int.from_bytes(n.to_bytes(26, "big", signed=True), "big", signed=True) == n)
+222 28 try:
+226 29 print(int.from_bytes([1, 256], "big"))
+l 223 241
+245 31 print(e)
+l 242 254
+255 28 try:
+256 32 header = b"\x00\x00\x01\x02rest"
+259 33 size = int.from_bytes(header[:4], "big")
+265 34 print(size, size + 1, list(range(size))[-1])
+f 42 317 16 main
+320 37 main()
+f 321 328 1 <module>

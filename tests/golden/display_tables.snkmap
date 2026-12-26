@@ -69,13 +69,13 @@ l 523 535
 f 210 537 85 main
 540 7 CODES = {
 548 19 WIDE: list[int] = [0, 1, -1, 2**31 - 1, 2**31, -(2**31), 2**62, 2**63 - 1, -(2**63)]
-558 20 BIG: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 2**64, -(2**70)]
-568 21 RATIOS = [0.5, -0.0, 1e300, float(3), -2.5, 1e-7, 3.0, 100000.0]
-581 22 MIXED: list[float] = [1, 2.5, -3, 4, 5, 6, 7, 8]
-589 23 LIMITS = [float("inf"), float("-inf"), float("nan"), 0.0, 1.0, 2.0, 3.0, 4.0]
-602 24 FLAGS = [True, False, True, True, False, False, True, False]
-615 25 NUL = ["a\0b", "c", "d", "e", "f", "g", "h", "i"]
-f 541 624 1 <module>
-627 7 CODES = {
-646 85 def main() -> None:
-651 139 main()
+557 20 BIG: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 2**64, -(2**70)]
+567 21 RATIOS = [0.5, -0.0, 1e300, float(3), -2.5, 1e-7, 3.0, 100000.0]
+580 22 MIXED: list[float] = [1, 2.5, -3, 4, 5, 6, 7, 8]
+588 23 LIMITS = [float("inf"), float("-inf"), float("nan"), 0.0, 1.0, 2.0, 3.0, 4.0]
+601 24 FLAGS = [True, False, True, True, False, False, True, False]
+614 25 NUL = ["a\0b", "c", "d", "e", "f", "g", "h", "i"]
+f 541 623 1 <module>
+626 7 CODES = {
+645 85 def main() -> None:
+650 139 main()

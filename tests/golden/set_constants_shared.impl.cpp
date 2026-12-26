@@ -328,9 +328,9 @@ void snk_h_top()
                      snakehead::set_constant<snakehead::Int>({std::int64_t{-2305843009213693952}, 8, 16}));
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::set_constant<snakehead::Int>({std::int64_t{9223372036854775807}, 8, 16}),
-                     snakehead::set_constant<snakehead::Int>({std::int64_t{9223372036854775807}, 8, 16}),
-                     snakehead::set_constant<snakehead::Int>({std::int64_t{9223372036854775807}, 8, 16}));
+    snakehead::print(snakehead::set_constant<snakehead::Int>({snakehead::int_constant<std::int64_t{9223372036854775807}>(), 8, 16}),
+                     snakehead::set_constant<snakehead::Int>({snakehead::int_constant<std::int64_t{9223372036854775807}>(), 8, 16}),
+                     snakehead::set_constant<snakehead::Int>({snakehead::int_constant<std::int64_t{9223372036854775807}>(), 8, 16}));
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
     // L72: print(

@@ -108,14 +108,13 @@ void main()
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{std::int64_t{2305843009213693952},
                                                             std::int64_t{2305843009213693951},
-                                                            std::int64_t{9223372036854775807},
-                                                            (-std::int64_t{9223372036854775807} - 1),
+                                                            snakehead::int_constant<std::int64_t{9223372036854775807}>(),
+                                                            snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {5u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}}; return snakehead::bigint::constant_int(k); }()),
                                                             -1, -2};
         snakehead::shadow::root<4>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
         for (snakehead::Int h : snk_held_1) {
             snakehead::shadow::root<5>(snk_roots_, h);
             snakehead::shadow::safe_point();
@@ -142,6 +141,7 @@ void main()
     }
     snakehead::dict<W*, snakehead::Int> d = snk_h_comp_30_8;
     snakehead::shadow::root<8>(snk_roots_, d);
+    snakehead::shadow::unroot<6>(snk_roots_);
     // L31: print(d[W(2**70)], d[W(2**63)], W(2**62) in d, len({W(-1), W(2**64)}), len({U(1, 2), U(1, 2)}))
     snakehead::Int item_1{};
     SNK_REQUIRE(d.item(snakehead::init(snakehead::make<W>(), ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())), item_1),
@@ -155,6 +155,7 @@ void main()
     snakehead::shadow::safe_point();
     bool snk_u = d.contains(snakehead::init(w_obj_1.make(),
                                             snakehead::int_constant<std::int64_t{4611686018427387904}>()));
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_1 = snakehead::len(snakehead::set<W*>{snakehead::init(snakehead::make<W>(), -1),
                                                                snakehead::init(snakehead::make<W>(), ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()))});

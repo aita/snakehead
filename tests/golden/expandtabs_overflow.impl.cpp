@@ -27,7 +27,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L6: print("a\tb".expandtabs(2**63 - 1))
-            snakehead::str tmp_1 = snakehead::str("a\tb").expandtabs(std::int64_t{9223372036854775807});
+            snakehead::str tmp_1 = snakehead::str("a\tb").expandtabs(snakehead::int_constant<std::int64_t{9223372036854775807}>());
             snakehead::shadow::root<0>(snk_roots_, tmp_1);
             SNK_CHECK(6);
             snakehead::shadow::safe_point();

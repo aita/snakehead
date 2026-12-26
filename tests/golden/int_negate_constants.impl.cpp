@@ -35,12 +35,9 @@ snakehead::list<snakehead::Int> g(snakehead::Int n)
     snakehead::Int floordiv_1{};
     SNK_REQUIRE(snakehead::own::floordiv<2>(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()), n + 8, floordiv_1),
                 11);
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, floordiv_1);
     return snakehead::list<snakehead::Int>{snakehead::own::neg(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) + n),
                                            snakehead::own::neg(n * ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 12u}}; return snakehead::bigint::constant_int(k); }())),
-                                           snakehead::own::neg((-std::int64_t{9223372036854775807} - 1) - n),
+                                           snakehead::own::neg(snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>() - n),
                                            snakehead::own::neg(snakehead::Int::from_u64(n.low_bits())),
                                            snakehead::own::neg(floordiv_1),
                                            snakehead::own::neg(snakehead::own::neg(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()) + n))};

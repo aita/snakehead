@@ -3023,7 +3023,7 @@ void t10()
             // L271: b = struct.pack('<h p3B q d', -32768, b'\xf8\xedj', 0, 0, 1, -9223372036854775808, 1e-7)
             snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
                                                            snakehead::str>{std::in_place_index<1>, "<h p3B q d"},
-                                                           snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(-32768)), snakehead::box(snakehead::bytes_literal<"\370\355j">()), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int((-std::int64_t{9223372036854775807} - 1))), snakehead::box(1e-7)});
+                                                           snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(-32768)), snakehead::box(snakehead::bytes_literal<"\370\355j">()), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>()), snakehead::box(1e-7)});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(271);
             snakehead::shadow::safe_point();
@@ -3129,7 +3129,7 @@ void t10()
             ::snk::struct_::pack_into(std::variant<snakehead::bytes,
                                       snakehead::str>{std::in_place_index<1>, "<h p3B q d"}, tmp_7,
                                       snakehead::box(snakehead::Int(40)),
-                                      snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(-32768)), snakehead::box(snakehead::bytes_literal<"\370\355j">()), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int((-std::int64_t{9223372036854775807} - 1))), snakehead::box(1e-7)});
+                                      snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(-32768)), snakehead::box(snakehead::bytes_literal<"\370\355j">()), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>()), snakehead::box(1e-7)});
             snakehead::shadow::unroot<14>(snk_roots_);
             SNK_CHECK(280);
             snakehead::shadow::safe_point();

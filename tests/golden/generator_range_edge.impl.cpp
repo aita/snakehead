@@ -24,7 +24,7 @@ bool cut::body_1(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"cut", "generator_range_edge.py", 6};
     switch (tstate_1) {
     case 0:
-        i_from_1 = snakehead::Int(std::int64_t{9223372036854775805});
+        i_from_1 = snakehead::int_constant<std::int64_t{9223372036854775805}>();
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         for (; i_range_1.next(i); ) {
@@ -168,7 +168,7 @@ bool inside::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        i_from_1 = snakehead::Int(std::int64_t{9223372036854775805});
+        i_from_1 = snakehead::int_constant<std::int64_t{9223372036854775805}>();
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::safe_point();
@@ -246,7 +246,7 @@ void main()
     // L25: print(list(cut(2**63 - 1)))
     snakehead::list<snakehead::Int> snk_h_comp_25_15;
     snakehead::Int snk_h_elt_25_15;
-    ::snk::generator_range_edge::cut* cut_1 = snakehead::make<::snk::generator_range_edge::cut>(std::int64_t{9223372036854775807});
+    ::snk::generator_range_edge::cut* cut_1 = snakehead::make<::snk::generator_range_edge::cut>(snakehead::int_constant<std::int64_t{9223372036854775807}>());
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::generator_range_edge::cut*, snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::generator_range_edge::cut*, snakehead::Int,

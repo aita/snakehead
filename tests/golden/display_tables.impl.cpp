@@ -552,9 +552,8 @@ void snk_h_top()
                                                                                                                             std::int64_t{2147483648},
                                                                                                                             -std::int64_t{2147483648},
                                                                                                                             snakehead::int_constant<std::int64_t{4611686018427387904}>(),
-                                                                                                                            std::int64_t{9223372036854775807},
-                                                                                                                            (-std::int64_t{9223372036854775807} - 1)});
-    snakehead::shadow::safe_point();
+                                                                                                                            snakehead::int_constant<std::int64_t{9223372036854775807}>(),
+                                                                                                                            snakehead::int_constant<(-std::int64_t{9223372036854775807} - 1)>()});
     ::snk::display_tables::BIG = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
                                                                                                                            2,
                                                                                                                            3,

@@ -13,12 +13,12 @@ l 49 69
 f 21 71 6 show
 74 13 def main() -> None:
 83 14 for n in [
-97 31 for length in [0, 1, 2, 8, 9, 16]:
-104 32 show(n, length, "little", False)
-106 33 show(n, length, "little", True)
-108 34 show(n, length, "big", False)
-110 35 show(n, length, "big", True)
-116 36 show(5, -1, "big", False)
+96 31 for length in [0, 1, 2, 8, 9, 16]:
+103 32 show(n, length, "little", False)
+105 33 show(n, length, "little", True)
+107 34 show(n, length, "big", False)
+109 35 show(n, length, "big", True)
+115 36 show(5, -1, "big", False)
 118 37 show(5, 2**63, "big", False)
 122 38 show(5, -(2**70), "big", False)
 132 40 (5).to_bytes(),
@@ -30,8 +30,8 @@ f 21 71 6 show
 150 41 (513).to_bytes(3),
 151 42 (513).to_bytes(byteorder="little", length=2),
 152 43 True.to_bytes(2, "big"),
-157 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
-161 45 print(
-162 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
-164 45 print(
-f 75 172 13 main
+161 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
+165 45 print(
+166 46 len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
+169 45 print(
+f 75 178 13 main
