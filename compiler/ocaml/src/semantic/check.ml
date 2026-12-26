@@ -11932,7 +11932,9 @@ and check_stmt fs (st : A.stmt) : stmt list =
        if Typed_loops.refuse l && !Dynamic.why then prerr_endline (Printf.sprintf "line %d: this loop is written once, for: %s" l.line m);
        Typed_loops.dropped := true;
        check_stmt fs loop)
-  | None -> Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
+  | None ->
+    if Lazy.force Syntax.Check_counts.enabled then Syntax.Check_counts.statement ~std:(Stdmods.in_std_module ()) !cur_mod st.sloc.line st.sloc.col;
+    Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
 
 (* The attributes of locals that evaluating [e] reads whatever its values are: (d, n) of d.n *)
 and surely_read (e : A.expr) : (string * string) list =
@@ -12802,7 +12804,7 @@ and object_attribute _fs loc (o : cls) f =
     error loc "%s is assigned on the class %s elsewhere: giving an object one of its own too is not supported yet" f o.cname;
   if k.ckind <> CKPlain || k.dataclass || k.value || (!Class_consts.open_ended && not (Stdmods.is_std_module k.cmod)) then
     error loc "%s is a constant of the class %s: assigning it through an object is not supported yet (name the class, %s.%s)" f o.cname o.cname f;
-  Class_consts.make_instance_attribute k.cmod k.cname f
+  Class_consts.make_instance_attribute ~standard:(Stdmods.in_std_module ()) k.cmod k.cname f
 
 (* What the name [n] of a class is: `cls` in a class method of a class that none derives from is that class *)
 and only_class fs loc n =
@@ -15531,8 +15533,13 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     let t = (unwiden (check_expr fs value)).ty in
     (match Implicit.join fld.fty t with
      | Some j when not (equal_ty j fld.fty) ->
-       Implicit.set_partial ("field@" ^ (generic_of c).cmod ^ "." ^ c.cname ^ "." ^ f ^ "#join") (ty_name j);
-       raise Implicit.Restart
+       (* (for the class that has the field, which is where the next run reads it; what is recorded already helped nothing) *)
+       let owner = Option.value (field_owner c f) ~default:(generic_of c) in
+       let key = "field@" ^ owner.cmod ^ "." ^ owner.cname ^ "." ^ f ^ "#join" in
+       if Implicit.find_partial key <> Some (ty_name j) then begin
+         Implicit.set_partial key (ty_name j);
+         raise Implicit.Restart
+       end
      | _ -> ());
     let classy = function TClass k | TOptional (TClass k) -> not k.cbuiltin | _ -> false in
     if classy t && classy fld.fty then

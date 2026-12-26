@@ -1094,7 +1094,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
           | None -> ())
       | exception (Implicit.Restart | Implicit.Settled) ->
         Implicit.active := false;
-        if n > 500 then failwith "type inference did not settle";
+        if n > 500 then (incr Syntax.Check_counts.unsettled; failwith "type inference did not settle");
         loop (n + 1) reuse
       | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
       (* (no function of that name was under way: what checked it stopped before its end) *)

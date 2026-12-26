@@ -3198,7 +3198,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     incr runs;
     Anys.coarse := !runs > 30;
     Typed_loops.dropped := false;
-    match load_program_once ~again ~project source with
+    match load_program_once ~first:(!runs = 1) ~again ~project source with
     (* (what was one name for a field and a method are two in the next) *)
     | _ when !Syntax.Own_member.found -> Check.same_name := None; go true
     | exception (Syntax.Diag.Error _ | Failure _) when !Syntax.Own_member.found -> Check.same_name := None; go true
@@ -3264,6 +3264,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Unchecked.warn ~reported p;
     Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
     if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
+    if Lazy.force Syntax.Check_counts.enabled then Syntax.Check_counts.report ();
     p in
   (* (one name for a field and a method stays an error with every name an Any, which may fail for that sooner) *)
   let fail e = match !Check.same_name with
@@ -3299,7 +3300,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       Anys.flow_blamed := []; Anys.flow_failed := false; Typed_loops.dropped := false;
       Anys.upgrading := true; incr Flow.loads;
       let rec load again n =
-        match load_program_once ~again ~project source with
+        match load_program_once ~first:false ~again ~project source with
         | p ->
           if Hashtbl.length Anys.some > 0 then (dynamic_copies (); ignore (Anys.close ()));
           if !Typed_loops.dropped || !Anys.flow_failed || !Anys.flow_blamed <> [] then None
@@ -3393,14 +3394,15 @@ and dynamic_copies () =
                       Anys.reach (Anys.Result_of m.mname)) c.methods
       end) !all_classes
 
-and load_program_once ~again ~project source : program =
+and load_program_once ~first ~again ~project source : program =
+  incr Syntax.Check_counts.loads;
   Dynamic.forget_stored (); Whose.reset ();
   Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
+  Class_consts.reset ~again ~first;
+  Def_defaults.reset ~again ~standard:(fun file -> not first && Stdmods.in_dir file);
   Hashtbl.reset mod_files;
   Log_calls.reset ();
-  Class_consts.reset ~again;
   Syntax.Own_member.found := false;
-  Def_defaults.reset ~again;
   Syntax.Place.project_dir := Option.map Filename.dirname project.pfile;
   through_object := [];
   closing := []; loading_types := [];
@@ -3603,6 +3605,7 @@ and load_program_once ~again ~project source : program =
       let s = match given_or_made u.path with Some (s, _) -> s | None -> Syntax.Parse.read_file u.path in
       Hashtbl.replace sources u.path s; s in
   let check_all ~(dropped : string list) (asts : A.module_ list) =
+    incr Syntax.Check_counts.checks;
     if !Anys.imports_asked then raise Anys.Widened;
     reset_check ();
     Anys.start_run ();
