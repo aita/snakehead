@@ -532,6 +532,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `default_factory`, `hash` or `metadata`; a `Template` has no `delimiter`, `idpattern` or `braceidpattern`, and no class derives
   from it. A method of a standard class called by its name for an operand it does not take, `d.__sub__(5)`, is a TypeError, where
   CPython's gives NotImplemented (`d - 5` is CPython's TypeError). `"%d" % x` of a Decimal or a Fraction is a TypeError.
+- In dynamic code a class below `dict` or `list` holds one (`stdlib/_dyn_bases.py`): typed code, which takes a `list[int]`, takes
+  no object of it (a TypeError; give it `list(x)`), and `copy.copy()` of one is a TypeError. In typed code such a class is an error.
 - A `Protocol` in dynamic code is an ordinary class, and a hint that names one says nothing, as in CPython
   (`Syntax.Dyn_protocols`). `isinstance(x, P)` of a `@runtime_checkable` one is a compile-time error in another module than
   P's, in a tuple of classes, and of an `x` that is no name or attribute; so is `P()`, which is CPython's TypeError.

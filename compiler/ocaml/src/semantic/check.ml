@@ -1440,9 +1440,9 @@ and is_slice_object fs (i : A.expr) =
 (* The class of dynamic code's slice objects (stdlib/_dyn_slice.py), where a class of the program has one of the
    methods [names], which may take one; the module imports it when the program is loaded again *)
 and slice_maker fs loc names =
-  let takes (c : cls) = not c.cbuiltin && not (Stdmods.is_std_module c.cmod) && List.exists (fun (m : meth) -> List.mem m.mname names) c.methods in
+  let takes (c : cls) = not c.cbuiltin && (c.cmod = "_dyn_bases" || not (Stdmods.is_std_module c.cmod)) && List.exists (fun (m : meth) -> List.mem m.mname names) c.methods in
   if Stdmods.in_std_module () || not (!Dynamic.late_names || List.exists takes !all_classes) then None else Some (to_any loc (mk (TypeRef (TClass (dynamic_slice_class loc))) (TType (TClass (dynamic_slice_class loc))) loc))
-and slices_in_use () = Hashtbl.mem pctx.module_globals "_dyn_slice" && not (Stdmods.in_std_module ())
+and slices_in_use () = !cur_mod = "_dyn_bases" || (Hashtbl.mem pctx.module_globals "_dyn_slice" && not (Stdmods.in_std_module ()))
 and dynamic_slice_class loc =
   Class_consts.need_slices ();
   match Option.bind (Hashtbl.find_opt pctx.module_globals "_dyn_slice") (fun g -> Hashtbl.find_opt g "slice") with
@@ -6453,10 +6453,11 @@ and builtin_isinstance fs loc args kws =
     (* the types known when it runs *)
     dyn "builtin:isinstance" TBool loc [ as_bound (check_any fs a); as_bound (check_any fs t) ]
   (* (a defaultdict is a dict too, by its class, and a NamedTuple a tuple: the runtime's question) *)
-  | [ a; ({ desc = A.Name ("dict" | "tuple" as n); _ } as t) ], [] when dynamic_now () && builtin_name fs n && dyn_any [ check_expr fs a ] ->
+  | [ a; ({ desc = A.Name ("dict" | "tuple" | "list" as n); _ } as t) ], []
+    when dynamic_now () && builtin_name fs n && (n <> "list" || Hashtbl.mem pctx.module_globals "_dyn_bases") && dyn_any [ check_expr fs a ] ->
     let x = as_bound (check_expr fs a) in
     let asked = dyn "builtin:isinstance_builtin" TBool loc [ x; mk (Str n) TStr t.loc ] in
-    if n = "dict" && plain_read x then mk (Or [ isinstance_one fs loc a t; asked ]) TBool loc else asked
+    if n <> "tuple" && plain_read x then mk (Or [ isinstance_one fs loc a t; asked ]) TBool loc else asked
   | [ a; t ], [] -> isinstance_one fs loc a t
   | _ -> error loc "isinstance() takes a value and a type"
 
@@ -13467,6 +13468,9 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
       | TAny when dynamic_now () ->
         (* a list, a tuple, a range, a deque (and a NamedTuple): collections.abc.Sequence's here *)
         ([ MTest (a_or (List.map (fun n -> isinstance path n l) [ a_name "list" l; a_name "tuple" l; A.mk (A.Constant (A.Str "<sequence>")) l ]) l) ], TAny)
+      (* (a class below list: stdlib/_dyn_bases.py) *)
+      | TClass c when dynamic_now () && List.exists (fun (k : cls) -> k.cname = "ListObject" && k.cmod = "_dyn_bases") (strict_ancestors c) ->
+        ([ MLet (a_assign (Hidden.part "sequence" l) (a_call "list" [ path ] l) l, false) ], TList TAny)
       | TStr -> error l "a sequence pattern never matches a str (CPython does not match a str as a sequence)"
       | t -> error l "a sequence pattern matches a list or a tuple, never a %s" (ty_name t) in
     let index i = A.mk (A.Subscript (path, if i >= 0 then a_int i l else A.mk (A.UnaryOp (A.USub, a_int (-i) l)) l)) l in

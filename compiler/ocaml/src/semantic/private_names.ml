@@ -9,6 +9,12 @@ let names = [
   (("_bz2", "BZ2Decompressor"),
    ("",
     "_input _stream"));
+  (("_dyn_bases", "DictObject"),
+   ("_held _snk_start",
+    "_d"));
+  (("_dyn_bases", "ListObject"),
+   ("_snk_start",
+    "_l"));
   (("_dyn_collections", "ChainMap"),
    ("_merged",
     ""));

@@ -1099,6 +1099,70 @@ let note_given (body : A.stmt list) =
     | _ -> stmt None None None s in
   List.iter (stmt None None None) body
 
+(* field(default_factory=lambda: e) in a class of dynamic code: a function of the module before the class, which a call of the class
+   that is known as it runs, T( **d), calls too *)
+let named_factories (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.ClassDef c ->
+        let made = ref [] in
+        let factory n (k : A.keyword) = match k.arg, k.value.desc with
+          | Some "default_factory", A.Lambda ({ posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kwarg = None; _ } as fargs, e) ->
+            let fname = Printf.sprintf "_snk_factory_%s_%s" c.cname n in
+            let at = { s.sloc with A.col = s.sloc.col + 2 + List.length !made } in   (* (before the class for who asks by line) *)
+            made := { A.sloc = at; s = A.FunctionDef { A.fname; fargs; body = [ { A.sloc = e.loc; s = A.Return (Some e) } ]; decorators = []; returns = None;
+                                                                type_params = []; is_async = false } } :: !made;
+            Ctxmgr.name_source fname at.line "<lambda>";
+            { k with value = { k.value with desc = A.Name fname } }
+          | _ -> k in
+        let cbody = List.map (fun (b : A.stmt) -> match b.s with
+            | A.AnnAssign (({ desc = A.Name n; _ } as t), a, Some ({ desc = A.Call (f, args, kws); _ } as v), simple) ->
+              { b with s = A.AnnAssign (t, a, Some { v with desc = A.Call (f, args, List.map (factory n) kws) }, simple) }
+            | _ -> b) c.cbody in
+        List.rev !made @ [ { s with s = A.ClassDef { c with cbody } } ]
+      | _ -> [ s ]) body
+
+(* A class below dict or list derives from a class of stdlib/_dyn_bases.py that holds one:
+
+       class D(dict):                                class D(_snk_dict_base):
+           def __init__(self, n):          -->           def __init__(self, n):
+               dict.__init__(self)                           self._snk_start()
+                                                             _snk_dict_base.__init__(self)
+
+   (_snk_start: the empty dict that dict.__new__ makes, for an __init__ that does not call the base's) *)
+let builtin_bases (body : A.stmt list) =
+  let kinds = [ ("dict", ("DictObject", "_snk_dict_base")); ("list", ("ListObject", "_snk_list_base")) ] in
+  let kinds = List.filter (fun (n, _) -> not (Syntax.Implicit_import.binds n body)) kinds in
+  let used = ref [] in
+  let rec base (b : A.expr) = match b.desc with
+    | A.Name n when List.mem_assoc n kinds ->
+      if not (List.mem n !used) then used := n :: !used;
+      { b with desc = A.Name (snd (List.assoc n kinds)) }
+    | A.Subscript ({ desc = A.Name n; _ } as b, _) when List.mem_assoc n kinds -> base b
+    | _ -> b in
+  let rec stmt (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      let own = Syntax.Nested.own_name c.cname in
+      let mine = List.filter (fun (n, _) -> below own n) kinds in
+      if mine = [] then { s with s = A.ClassDef { c with cbody = List.map stmt c.cbody } }
+      else
+        let held (e : A.expr) = match e.desc with
+          | A.Call ({ desc = A.Attribute (({ desc = A.Name n; _ } as b), m); _ } as f, (_ :: _ as args), kws) when List.mem_assoc n mine ->
+            { e with desc = A.Call ({ f with desc = A.Attribute (base b, m) }, args, kws) }
+          | _ -> e in
+        let started (b : A.stmt) = match b.s with
+          | A.FunctionDef ({ fname = "__init__"; fargs; body; _ } as f) ->
+            (match fargs.posonlyargs @ fargs.args with
+             | self :: _ ->
+               let e desc = A.mk desc b.sloc in
+               let start = { b with s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name self.name), "_snk_start")), [], []))) } in
+               { b with s = A.FunctionDef { f with body = start :: body } }
+             | [] -> b)
+          | _ -> b in
+        { s with s = A.ClassDef { c with bases = List.map base c.bases; cbody = List.map (fun b -> stmt (Ctxmgr.map_stmt held (started b))) c.cbody } }
+    | _ -> Ast_walk.map_blocks (List.map stmt) s in
+  let body = List.map stmt body in
+  List.fold_left (fun body n -> let cls, as_ = List.assoc n kinds in Syntax.Implicit_import.add ~m:"_dyn_bases" ~as_ cls body) body !used
+
 let class_attrs (body : A.stmt list) =
   let bound_before n (s : A.stmt) =
     let rec to_s = function x :: rest when x != s -> x :: to_s rest | _ -> [] in
@@ -1659,7 +1723,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   note_stores ~std:(Stdmods.in_dir p) m.body;
   if not (Stdmods.in_dir p) then note_given m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) body))))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else named_factories (builtin_bases body))))))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;

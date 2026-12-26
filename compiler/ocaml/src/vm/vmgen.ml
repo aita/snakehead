@@ -4486,7 +4486,16 @@ let compile_dc_init file (c : cls) =
    | None -> ());
   abc fc "RET0" 0 0 0;
   (* its parameters' names and defaults, for dynamic code's calls of the class (a default_factory's
-     value is none of the image's constants: such a call must pass it) *)
+     value is none of the image's constants) *)
+  if Hashtbl.length Semantic.Types.dynamic_mods > 0 then
+    (* (what makes one, which such a call finds by its name: bind_args in runtime/vm/dynamic.inc) *)
+    List.iter (fun (f : field) -> match f.fopts.ffactory_x with
+        | Some e ->
+          let made = new_fc ~echo:false in
+          let r = expr made e in
+          abc made "RET" r 0 0;
+          emit_func ~link:(dc_init_link c ^ "$default_" ^ f.fname) ~shown:"__init__" ~file ~defloc:f.floc ~nparams:0 ~ret:f.fty made
+        | None -> ()) inits;
   let params = if Hashtbl.length Semantic.Types.dynamic_mods = 0 then [] else
       List.map (fun (p : param) ->
           if not (Semantic.Decl.is_factory_default p.pdefault) then p

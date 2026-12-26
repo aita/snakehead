@@ -14,7 +14,9 @@ class ObjectDict(DictBase):
 
     def _held(self):
         d = vars(self._of)
-        return {name.removeprefix("_snk_cached_"): d[name] for name in d}   # (a cached_property's value by its own name)
+        # (a cached_property's value by its own name; without the dict or the list that a class below one holds)
+        held = "_d" if isinstance(self._of, dict) else "_l" if isinstance(self._of, list) else ""
+        return {name.removeprefix("_snk_cached_"): d[name] for name in d if name != held}
 
     def __len__(self):
         return len(self._held())

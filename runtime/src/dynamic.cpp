@@ -5925,7 +5925,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     if (is("isinstance_builtin")) {   // isinstance(x, tuple / object / range / set)
         const std::string_view t = str_of(x[1]).view();
         return Any::of_bool(t == "object" || (t == "tuple" && (is_tuple(x[0]) || instance_of(x[0], builtin_type(t))))
-                            || (t == "dict" && (is_dict(x[0]) || instance_of(x[0], builtin_type(t)))) || (t == "range" && is_range(x[0])) || (t == "<sequence>" && is_sequence(x[0])) || (t == "set" && is_set(x[0]) && !is_frozenset(x[0]))
+                            || (t == "dict" && (is_dict(x[0]) || instance_of(x[0], builtin_type(t)))) || (t == "list" && (is_list(x[0]) || instance_of(x[0], builtin_type(t)))) || (t == "range" && is_range(x[0])) || (t == "<sequence>" && is_sequence(x[0])) || (t == "set" && is_set(x[0]) && !is_frozenset(x[0]))
                             || (t == "frozenset" && is_frozenset(x[0])) || (t == "bytes" && is_bytes(x[0])) || (t == "bytearray" && is_bytearray(x[0]))
                             || (t == "type" && x[0].kind() == Kind::Type));
     }
@@ -6855,6 +6855,15 @@ bool collections_class(const Any& v, std::string_view base)
     return false;
 }
 
+// ... from ListObject of stdlib/_dyn_bases.py, as a class below list does
+bool below_list(const Descriptor* d)
+{
+    for (; d != nullptr; d = d->base)
+        if (d->module != nullptr && std::strcmp(d->module, "_dyn_bases") == 0 && type_short_name(d) == std::string_view("ListObject"))
+            return true;
+    return false;
+}
+
 bool own_member_value(const Any& a, Any& out)
 {
     const Field* f = find_field(a, "_value_");
@@ -6892,6 +6901,8 @@ bool instance_of(const Any& a, const Descriptor* t)
         return true;
     // a defaultdict, a Counter, an OrderedDict: a dict's subclasses in CPython
     if (a.object() != nullptr && !known(a) && t == builtin_type("dict") && collections_class(a, "DictBase"))
+        return true;
+    if (a.object() != nullptr && !known(a) && t == builtin_type("list") && below_list(a.type()))
         return true;
     return a.object() != nullptr && !known(a) && is_subtype(a.type(), t);
 }
@@ -6932,6 +6943,8 @@ bool subclass_of(const Descriptor* d, const Descriptor* t)
     if (t == &PlainObject::descriptor || d == t || (d == &bool_type && t == &int_type))
         return true;
     // the classes that CPython derives from a built-in type (instance_of)
+    if (t == builtin_type("list") && below_list(d))
+        return true;
     for (const Descriptor* b = d; b != nullptr; b = b->base) {
         if (b->module == nullptr)
             continue;

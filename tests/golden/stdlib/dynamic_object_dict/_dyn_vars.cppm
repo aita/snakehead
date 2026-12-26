@@ -39,76 +39,76 @@ struct ObjectDict : ::snk::_dyn_collections::DictBase {
     // L15: def _held(self):
     Any _held() override;
 
-    // L19: def __len__(self):
+    // L21: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu() override;
 
-    // L22: def __iter__(self):
+    // L24: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu() override;
 
-    // L25: def __reversed__(self):
+    // L27: def __reversed__(self):
     SNK_SMALL Any snk_u_ZuZureversed_Zu() override;
 
-    // L28: def __contains__(self, key):
+    // L30: def __contains__(self, key):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any key) override;
 
-    // L31: def __eq__(self, other):
+    // L33: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other) override;
 
-    // L34: def keys(self):
+    // L36: def keys(self):
     SNK_SMALL Any keys() override;
 
-    // L37: def values(self):
+    // L39: def values(self):
     SNK_SMALL Any values() override;
 
-    // L40: def items(self):
+    // L42: def items(self):
     SNK_SMALL Any items() override;
 
-    // L43: def get(self, key, default=None):
+    // L45: def get(self, key, default=None):
     SNK_SMALL Any get(Any key, Any default_ = Any()) override;
 
-    // L46: def __setitem__(self, key, value):
+    // L48: def __setitem__(self, key, value):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any key, Any value) override;
 
-    // L49: def __delitem__(self, key):
+    // L51: def __delitem__(self, key):
     void snk_u_ZuZudelitem_Zu(Any key) override;
 
-    // L54: def __getitem__(self, key):
+    // L56: def __getitem__(self, key):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any key) override;
 
-    // L57: def __repr__(self):
+    // L59: def __repr__(self):
     SNK_SMALL str repr_();
 
-    // L60: def __or__(self, other):
+    // L62: def __or__(self, other):
     SNK_SMALL Any snk_u_ZuZuor_Zu(Any other);
 
-    // L63: def __ror__(self, other):
+    // L65: def __ror__(self, other):
     SNK_SMALL Any snk_u_ZuZuror_Zu(Any other);
 
-    // L66: def __ior__(self, other):
+    // L68: def __ior__(self, other):
     SNK_SMALL Any snk_u_ZuZuior_Zu(Any other);
 
-    // L70: def copy(self):
+    // L72: def copy(self):
     SNK_SMALL Any copy();
 
-    // L73: def setdefault(self, key, default=None):
+    // L75: def setdefault(self, key, default=None):
     SNK_SMALL Any setdefault(Any key, Any default_ = Any()) override;
 
-    // L80: def pop(self, key, *default):
+    // L82: def pop(self, key, *default):
     Any pop(Any key, tuple_of<Any> _dyn_default) override;
 
-    // L89: def popitem(self):
+    // L91: def popitem(self):
     Any popitem() override;
 
-    // L95: def clear(self):
+    // L97: def clear(self):
     void clear() override;
 
-    // L99: def update(self, other=None, /, **kwds):
+    // L101: def update(self, other=None, /, **kwds):
     void update(Any other, dict<str, Any> _dyn_kwds) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L108: def object_dict(of):
+// L110: def object_dict(of):
 Any object_dict(Any of);
 
 // the names of class ObjectDict for dynamic code (snakehead::dyn::ClassTable)

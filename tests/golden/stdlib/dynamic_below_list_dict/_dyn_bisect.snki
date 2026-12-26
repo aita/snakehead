@@ -1,0 +1,7 @@
+snakehead-interface 1
+module _dyn_bisect (../../stdlib/_dyn_bisect.py)
+imports 
+def insort_right(a: Any, x: Any, lo: Any, hi: Any, key: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, copy.Error; may allocate; escapes a, x, lo, hi, key
+def bisect_right(a: Any, x: Any, lo: Any, hi: Any, key: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, copy.Error; may allocate; escapes a, x, lo, hi, key
+def insort(a: Any, x: Any, lo: Any, hi: Any, key: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, copy.Error; may allocate; escapes a, x, lo, hi, key
+cpp-interface 0dbf4ca9bafd604599d983457f808bf2

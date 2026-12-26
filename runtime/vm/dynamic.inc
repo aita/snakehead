@@ -1994,6 +1994,7 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
     // (CPython names the missing positional ones first; the keyword-only ones only when none is)
     Names missing;
     bool kwonly_missing = true;
+    list<Word> kept;   // (what a default_factory made, while the next one runs)
     for (std::uint32_t i = 0; i < np; i++) {
         if (set[i])
             continue;
@@ -2015,6 +2016,14 @@ Few<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args, std::ui
         case 8: out[i] = from_any(snakehead::Any::of_type(&snakehead::dyn::omitted)); break;   // (one computed when the def ran)
         case 9: out[i] = box_dynamic(*f->image->globals[p->u(0)], f->image, p->u(1)); break;
         default:
+            // a dataclass's default_factory (Vmgen.compile_dc_init)
+            if (const Func* const make = find_named(linker.funcs, std::string(f->name) + "$default_" + std::string(p->name))) {
+                const Word made = call_function(make, nullptr, 0);
+                if (raised())
+                    return out;
+                kept.append(out[i] = box_dynamic(made, make->image, make->rtype - 1));
+                break;
+            }
             return throw_text<TypeError>(std::string(shown) + "(): the default of '" + std::string(p->name)
                                   + "' is not a constant, which Snakehead passes in a direct call only"), out;
         }
@@ -6776,6 +6785,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
     if (name == "isinstance_builtin") {   // isinstance(x, tuple / object / range / type): a typed bool
         const std::string_view t = as_str(x[1]).view();
         return wi(t == "object" || (t == "tuple" && (is_tuple_w(x[0]) || is_namedtuple_w(x[0]) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t))))
+                          || (t == "list" && ((any_kind(x[0]) == A_OBJ && is_list_object(x[0].p)) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t))))
                           || (t == "dict" && (is_dict_w(x[0]) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t)))) || (t == "range" && is_range(x[0])) || (t == "<sequence>" && (is_range(x[0]) || snakehead::dyn::is_sequence(to_any(x[0]))))
                           || (t == "set" && is_set(x[0]) && !is_frozenset_object(x[0].p))
                           || (t == "frozenset" && is_set(x[0]) && is_frozenset_object(x[0].p))
