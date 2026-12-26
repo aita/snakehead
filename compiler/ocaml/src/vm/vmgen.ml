@@ -1631,8 +1631,9 @@ and arith fc ~fresh loc ty o (a : expr) (b : expr) d =
   | _ when fixed_width loc ty <> None -> fixed_call fc loc (Option.get (fixed_width loc ty)) (fixed_opcode loc o) a (Some b) d
   | TStr, A.Add -> let ra = chain_operand fc ~fresh a d in let rb = expr fc b in abc fc "CONCAT" d ra rb
   | TStr, A.Mult ->
-    let s, n = if base_ty a.ty = TStr then (a, b) else (b, a) in
-    let ra = expr fc s in let rb = expr fc n in abc fc "STRMUL" d ra rb
+    (* (n * s: each evaluated in turn) *)
+    let ra = expr fc a in let rb = expr fc b in
+    if base_ty a.ty = TStr then abc fc "STRMUL" d ra rb else abc fc "STRMUL" d rb ra
   | TTuple _, A.Add ->
     (* t + u of fixed tuples: a tuple of their items *)
     let ra = expr fc a in let rb = expr fc b in
@@ -1656,10 +1657,10 @@ and arith fc ~fresh loc ty o (a : expr) (b : expr) d =
     word fc (native "list.extend");
     abc fc "MOV" d t 0
   | (TList _ | TTupleOf _), A.Mult ->
-    let l, n = match base_ty a.ty with TList _ | TTupleOf _ -> (a, b) | _ -> (b, a) in
     let base = temps loc fc 2 in
-    into fc l base;
-    into fc n (base + 1);
+    (match base_ty a.ty with
+     | TList _ | TTupleOf _ -> into fc a base; into fc b (base + 1)
+     | _ -> into fc a (base + 1); into fc b base);
     abx fc "CALLN" base 2;
     word fc (native "list.repeat");
     if base <> d then abc fc "MOV" d base 0

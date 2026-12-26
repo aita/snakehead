@@ -2,6 +2,19 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
 
+## What you will notice
+
+Most programs meet few of the differences below. The ones to know first:
+
+- An `int` where a `float` is expected becomes a float, and prints as `2.0`.
+- A file or a generator that is let go of is closed later than in CPython. Use `with`.
+- A set is not iterated in its own order: write `sorted(s)`.
+- Printing an object needs `__repr__` or `__str__`.
+- A traceback has no `^^^^` lines, and leaves out library frames.
+
+Snakehead warns at the place in your code where it can see a difference (`[cpython-diff]`,
+`[cpython-may-diff]`): [Warnings](#warnings), and [Options](options.md#warnings) to set or silence them.
+
 ## Differences from CPython (documented)
 
 - An int where a float is expected is converted to a float (SPEC.md 8.1 item 14), with a
@@ -71,12 +84,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **An object of C with a destructor** (`ffi.gc`) that the program lets go of is ended after the collection
   that finds it, or at the program's end, the last made first, where CPython's cffi ends it as its last
   reference goes; `with` and `ffi.release()` end it at once on both sides
-  ([hosts.md](hosts.md); `tests/ffi/destructors_end.py`).
+  ([ffi.md](ffi.md); `tests/ffi/destructors_end.py`).
 - **A C library that `ffi.dlopen` opened** and the program lets go of without `ffi.dlclose` stays open until
   the process ends, where cffi closes it as its last reference goes. A function of a closed one, kept in a variable,
   raises `ffi.error` when it is called, where cffi calls into memory that is gone; on Windows a bare name is
   looked for in the safe directories alone, never the current one or `PATH`
-  ([hosts.md](hosts.md), "snakehead.ffi").
+  ([ffi.md](ffi.md)).
 - **`sys.path` starts empty**, where CPython's holds the program's directory, `PYTHONPATH` and the standard library:
   `importlib.import_module` finds the modules imported already, the program's own that `build(register=...)` names, and
   then, in a directory that the program added, `NAME.shbc`, not `NAME.py` ([usage.md](usage.md), "Modules loaded while a program
@@ -146,7 +159,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
   `dict.__repr__` goes on over the changed table.
 - `__file__` of a build to be moved (`--release`, `--kind=bytecode`, `--kind=bundle`, `--pack`) is where the source would be beside
-  the files laid with the program, not where it was compiled ([usage.md](usage.md), "Packing a program"). Another
+  the files laid with the program, not where it was compiled ([packaging.md](packaging.md#packing-a-program)). Another
   module's (`m.__file__`) is not supported.
 - On the register VM (`snakehead vm`, `--kind=bytecode`) a program that ends in `if __name__ == "__main__": main()` starts at
   `main`, so an uncaught exception's report has no line of `<module>` above it (`tests/build_kinds_test.py`).
