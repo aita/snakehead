@@ -3586,6 +3586,24 @@ and as_family fs loc (k : cls) (x : expr) =
   | TClass _ -> { x with ty = TClass k }
   | _ -> x
 
+(* a < b < c of dynamic code: each pair is an operation, which may raise and run code; b is evaluated once, and c only
+   where a < b *)
+and dyn_chain fs loc xs ops =
+  let pair op x y = dyn (dyn_cmpop op) TBool loc [ x; y ] in
+  let rec go k prev xs ops = match xs, ops with
+    | [ x ], [ op ] -> pair op prev x
+    | x :: xs, op :: ops ->
+      bind_first fs (Printf.sprintf "chained_%d" k) loc x (fun x -> mk (And [ pair op prev x; go (k + 1) x xs ops ]) TBool loc)
+    | _ -> assert false in
+  let rec plain (x : expr) = plain_read x || match x.e with
+    | Int _ | Float _ | Bool _ | Str _ | None_ -> true
+    | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> plain y
+    | _ -> false in
+  match List.map (fun (x : expr) -> to_any x.loc x) xs with
+  | first :: ((_ :: _ :: _) as rest) when not (plain first && List.for_all plain rest) -> bind_first fs "chained_0" loc first (fun first -> go 1 first rest ops)
+  | first :: rest -> go 1 first rest ops
+  | [] -> assert false
+
 (* The same of operands already checked *)
 and compare_checked fs loc ops xs =
   let one s = [ mk_stmt s loc ] in
@@ -3620,11 +3638,11 @@ and compare_checked fs loc ops xs =
   (* lists and tuples of Anys in dynamic code ([1] < [2], (a, b) == t): compared as Anys *)
   | _ when dynamic_now () && dyn_boxable xs
            && List.exists (fun (x : expr) -> match x.ty with TList TAny | TDict (TStr, TAny) | TTuple _ -> true | _ -> false) xs ->
-    mk (Chain (List.map (fun (x : expr) -> to_any x.loc x) xs, ops)) TBool loc
+    dyn_chain fs loc xs ops
   | _ when List.exists (fun (x : expr) -> x.ty = TAny) xs ->
     (* a < b < c in dynamic code: each pair compared as Anys (the VM's Chain runs a dynamic
        comparison for operands of type Any) *)
-    if dynamic_now () then mk (Chain (List.map (fun (x : expr) -> to_any x.loc x) xs, ops)) TBool loc
+    if dynamic_now () then dyn_chain fs loc xs ops
     else any_use loc "comparing it"
   | [ (A.Is | A.IsNot) as op ], [ x; y ] when identity_class x.ty <> None && identity_class y.ty <> None ->
     (* a is b of objects: the same object (pointers compared; __eq__ is not called) *)
@@ -3860,7 +3878,7 @@ and compare_checked fs loc ops xs =
        mk (And (pairs xs ops)) TBool loc
      | _ -> mk (Chain (xs, ops)) TBool loc)) with
     | r -> r
-    | exception Exit -> mk (Chain (List.map (fun (x : expr) -> to_any x.loc x) xs, ops)) TBool loc
+    | exception Exit -> dyn_chain fs loc xs ops
 
 (* x op y, an order, of an x of class [c], which has a method for it: x.__lt__(y), or y's mirrored
    y.__gt__(x) where y's class turns out to be a proper subclass of x's, even one that only inherits

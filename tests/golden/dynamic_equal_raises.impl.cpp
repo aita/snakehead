@@ -217,15 +217,15 @@ Any lambda_closure_4::operator()()
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS((Any) tmp_1, (Any) snk_u, (Any) tmp_2, (Any) snk_u_1);
 
     // L53: [E(1)] < [e]
     Any tmp_1 = py::box(py::init(py::make<E>(), 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
-    Any tmp_2 = py::box(list<Any>{tmp_1});  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_GC();
-    bool chain_1 = false;
-    Any tmp_3 = py::box(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(53);
-    chain_1 = py::dyn::lt(tmp_2, py::box(list<Any>{tmp_3}));  SNK_DROP(tmp_2, tmp_3); SNK_GC();
-    return py::box(chain_1);
+    Any snk_u = py::box(list<Any>{tmp_1});  SNK_KEEP(snk_u); SNK_DROP(tmp_1); SNK_GC();
+    Any tmp_2 = py::box(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(53);
+    Any snk_u_1 = py::box(list<Any>{tmp_2});  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2); SNK_GC();
+    bool tmp_3 = py::dyn::lt(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(53);
+    return py::box(tmp_3);
 }
 
 Any lambda_closure_6::operator()()
@@ -271,15 +271,15 @@ Any lambda_closure_8::operator()()
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 58, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<lambda>", 58, Any);  SNK_ROOTS((Any) tmp_1, (Any) snk_u, (Any) tmp_2, (Any) snk_u_1);
 
     // L58: [E(1)] == [e]
     Any tmp_1 = py::box(py::init(py::make<E>(), 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
-    Any tmp_2 = py::box(list<Any>{tmp_1});  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_GC();
-    bool chain_1 = false;
-    Any tmp_3 = py::box(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(58);
-    chain_1 = py::dyn::eq(tmp_2, py::box(list<Any>{tmp_3}));  SNK_DROP(tmp_2, tmp_3); SNK_GC();
-    return py::box(chain_1);
+    Any snk_u = py::box(list<Any>{tmp_1});  SNK_KEEP(snk_u); SNK_DROP(tmp_1); SNK_GC();
+    Any tmp_2 = py::box(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(58);
+    Any snk_u_1 = py::box(list<Any>{tmp_2});  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2); SNK_GC();
+    bool tmp_3 = py::dyn::eq(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(58);
+    return py::box(tmp_3);
 }
 
 Any lambda_closure_10::operator()(Any x)

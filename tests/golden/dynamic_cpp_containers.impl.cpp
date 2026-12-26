@@ -98,9 +98,9 @@ void pairs()
             py::box(std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(str("a")), py::box(2.5)}));
             SNK_CHECK_GC(11);
     bool held11_5 = py::dyn::lt(py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(3))}));  SNK_GC();
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(3))}));  SNK_CHECK_GC(11);
     bool held11_6 = py::dyn::gt(py::box(std::tuple<Any>{py::box(Int(2))}),
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(9))}));  SNK_GC();
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(9))}));  SNK_CHECK_GC(11);
     py::print_with(" ", " ", held11);  SNK_GC();
     py::print_with(" ", " ", held11_2);  SNK_CHECK_GC(11);
     py::print_with(" ", "\n", held11_3, held11_4, held11_5, held11_6);  SNK_CHECK_GC(11);
