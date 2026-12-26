@@ -1,6 +1,9 @@
 # Programs of several modules
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+How a program of several files is put together. In short: give the compiler the first module, and it finds
+what that imports beside it, as CPython does ([tutorial](tutorial.md#2-several-files)). Packages, relative
+imports and `from m import *` work. A module elsewhere is found through `build(paths=[...])` or
+`SNAKEHEADPATH`. The rest of this page is the rules in detail.
 
 A program is its first module, the file given (or a package directory's `__main__.py`, which
 CPython runs as `python -m package`: the package's `__init__.py` runs first, as that command

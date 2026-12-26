@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* cdata, the C values of snakehead.ffi (docs/hosts.md, "snakehead.ffi"): the operations of a
+(* cdata, the C values of snakehead.ffi (docs/ffi.md, "snakehead.ffi"): the operations of a
    generated module's `ffi` (new, NULL, cast, string, buffer, sizeof) and of the values its `lib`
    gives, checked. cffi decides everything about a cdata when the program runs, from its C type;
    here the C type is known when compiling: each has a class record of the compiler's own, as a
