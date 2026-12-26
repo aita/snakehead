@@ -4958,10 +4958,18 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
       | Some (GTyping ("replace" | "astuple" | "asdict" | "fields" | "field" | "InitVar" | "KW_ONLY" | "ClassVar")) -> true
       | _ -> false) -> dataclass_fn fs loc n args kws
   | A.Name n when global_of fs n = Some (GTyping "assert_never") -> assert_never fs loc args kws
-  (* assert_type(x, T): x (whether it is a T is a type checker's question) *)
+  (* assert_type(x, T): x, whose type is T and no other, as a type checker has it *)
   | A.Name n when global_of fs n = Some (GTyping "assert_type") ->
     (match args, kws with
-     | [ x; _ ], [] -> check_expr fs x
+     | [ x; t ], [] ->
+       let x = check_expr fs x in
+       if not (dynamic_now () || !Implicit.active || never_runs fs.narrowed) then begin
+         let u = ann_ty fs.menv t in
+         let found = Option.value (List.assq_opt x fctx.narrowed_reads) ~default:(unwiden x).ty in
+         if not (is_exhausted fs x || same_to_a_checker found u) then
+           error loc "Expression is of type \"%s\", not \"%s\"" (ty_name found) (ty_name u)
+       end;
+       x
      | _ -> error loc "assert_type() takes a value and a type")
   | A.Name n when global_of fs n = Some (GTyping "cast") -> typing_cast fs loc args kws
   | A.Name n when global_of fs n = Some (GTyping "get_type_hints") -> get_type_hints fs loc args kws
@@ -9309,6 +9317,14 @@ and td_key (c : cls) (k : A.expr) =
     | Some i -> (List.nth fields i, i)
     | None -> error k.loc "TypedDict %s has no key \"%s\"" c.cname n)
   | _ -> error k.loc "a TypedDict's key must be a str literal (each key has its own type)"
+
+(* ... that is written or deleted *)
+and td_written (c : cls) (k : A.expr) =
+  let f, i = td_key c k in
+  let g = generic_of c in
+  if Hashtbl.mem Types.read_only (g.cmod, g.cname, f.fname) then
+    error k.loc "ReadOnly TypedDict key \"%s\" of %s is mutated: a type checker refuses it (CPython takes it)" f.fname c.cname;
+  (f, i)
 
 (* A TypedDict read more than once (d.get(k), "k" in d of a required key): a name or a field *)
 and td_simple (d : expr) what =
@@ -14926,7 +14942,7 @@ and del_item fs loc (t : A.expr) =
   | A.Subscript (dv, kx) when (match (check_expr fs dv).ty with TClass c -> is_typeddict c | _ -> false) ->
     let d = check_expr fs dv in
     let c = match d.ty with TClass c -> c | _ -> assert false in
-    let f, i = td_key c kx in
+    let f, i = td_written c kx in
     if td_required c f.fname then error kx.loc "the key \"%s\" of %s is required: it cannot be deleted" f.fname c.cname;
     one (ExprStmt (call_rt (td_fact ~fails:true ~level:Heap ~writes:true "snakehead::del_key") TNone loc
                      [ d; mk (Int (Int64.of_int i)) TInt loc; mk (Str f.fname) TStr loc ]))
@@ -15980,7 +15996,7 @@ and assign_item_ fs loc (target : A.expr) (value : A.expr) =
     (* d["k"] = v of a TypedDict: its field (a key not required is added, last, if missing) *)
     let d = check_expr fs dv in
     let c = match d.ty with TClass c -> c | _ -> assert false in
-    let f, i = td_key c kx in
+    let f, i = td_written c kx in
     let t = member_ty c f.fty in
     let x = into true (fun () -> expect_ty value.loc ~target:t (check_expr fs ~expected:t value)) in   (* (a TypedDict's are written) *)
     let obj = if td_required c f.fname then d

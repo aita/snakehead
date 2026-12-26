@@ -629,6 +629,9 @@ let rec type_is_of menv (r : A.expr) = match r.desc with
    each use a dynamic operation (Dyn) that only the register VM runs. *)
 let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
+(* The keys of TypedDicts that are ReadOnly[...]: the class's module and name, the key. Lifetime: one program *)
+let read_only : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
+
 let rec ann_ty menv (e : A.expr) : ty =
   let of_typing n = Hashtbl.find_opt menv.globals n = Some (GTyping n) in
   (* a Protocol says nothing in dynamic code, as in CPython (Syntax.Dyn_protocols) *)
@@ -1914,6 +1917,34 @@ let rec tuple_fits ~target (t : ty) =
   | TTupleOf a, TTuple bs -> List.for_all (item a) bs
   | TTuple a, TTuple b -> List.length a = List.length b && List.for_all2 item a b
   | _ -> false
+
+(* Whether a value of type [t] may be a [u] and no other type to a type checker too, for assert_type(). What the two
+   do not tell apart alike is let through: an Any and an object are one type here, and a Literal or an Enum's member is
+   its base where mypy's inference may have either. *)
+let rec same_to_a_checker (t : ty) (u : ty) =
+  let all a b = List.length a = List.length b && List.for_all2 same_to_a_checker a b in
+  let members = function
+    | TUnion ts -> Some ts
+    | TOptional t -> Some [ t; TNone ]
+    | TMaybe t -> Some [ t; TAny ]
+    | _ -> None in
+  equal_ty t u
+  || match (t, u) with
+  | TLiteral (a, xs), TLiteral (b, ys) -> equal_ty a b && List.for_all (fun x -> List.mem x ys) xs && List.for_all (fun y -> List.mem y xs) ys
+  | TLiteral (a, _), b | b, TLiteral (a, _) when (match b with TUnion _ | TOptional _ -> false | _ -> true) -> same_to_a_checker a b
+  | (TUnion _ | TOptional _ | TMaybe _), _ | _, (TUnion _ | TOptional _ | TMaybe _) ->
+    let ts = Option.value (members t) ~default:[ t ] and us = Option.value (members u) ~default:[ u ] in
+    List.for_all (fun t -> List.exists (same_to_a_checker t) us) ts && List.for_all (fun u -> List.exists (fun t -> same_to_a_checker t u) ts) us
+  | TClass a, TClass b -> generic_of a == generic_of b && all a.targs b.targs
+  | TList a, TList b | TSet a, TSet b | TFrozenSet a, TFrozenSet b | TTupleOf a, TTupleOf b | TIter a, TIter b | TType a, TType b
+  | TCoro a, TCoro b | TJob a, TJob b -> same_to_a_checker a b
+  | TDict (a, b), TDict (c, d) -> all [ a; b ] [ c; d ]
+  | TTuple a, TTuple b -> all a b
+  | TFunc (a, r), TFunc (b, s) -> all (r :: a) (s :: b)
+  | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TAny | TClass _ | TEnum _ | TList _ | TSet _ | TFrozenSet _ | TDict _
+    | TTuple _ | TTupleOf _ | TFunc _), (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TAny | TClass _ | TEnum _ | TList _
+    | TSet _ | TFrozenSet _ | TDict _ | TTuple _ | TTupleOf _ | TFunc _) -> false
+  | _ -> true
 
 (* Whether None may be stored where a [target] is expected. *)
 let takes_none t = match base_ty t with

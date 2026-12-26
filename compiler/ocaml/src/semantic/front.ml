@@ -998,6 +998,7 @@ and load_unit ?(again = false) st (u : unit_) =
             ~own:(fun m -> find_file st m <> None && not (Stdmods.is_std_module m) && not (Hashtbl.mem st.units m))
             ~std:(fun m n -> m = "re" && not (Hashtbl.mem st.units "_dyn_re") && List.mem n [ "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ])
             (Syntax.Module_stores.settable ~md:u.pyname ~apart:false ast) in
+      if not dynamic then Syntax.Final_names.module_ ast;
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       let ast = if marked then Anys.with_type_imports u.path (if dynamic then Dropped_hints.without u.path ast else ast) else ast in
@@ -3777,7 +3778,7 @@ and load_program_once ~first ~again ~project source : program =
       let id, site, vars, gens = !snapshot in
       next_id := id; next_site := site; Context.pctx.var_count <- vars; Context.pctx.generic_count <- gens;
       reset_by_id ();
-      Context.pctx.instances <- []; Hashtbl.reset Context.pctx.module_globals;
+      Context.pctx.instances <- []; Hashtbl.reset Types.read_only; Hashtbl.reset Syntax.Typing_forms.declared_twice; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hir.bridges := [];
       Context.match_narrowing := []; Narrow.always_so := []; reset_generic_tables (); Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];

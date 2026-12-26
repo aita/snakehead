@@ -1,0 +1,48 @@
+snakehead-sourcemap 1
+file override_more_forms.cppm override_more_forms.py
+29 5 class Node:
+46 16 class Total(Node):
+75 27 class Twice(Total):
+92 35 class Loud(Node):
+file override_more_forms.impl.cpp override_more_forms.py
+28 6 def visit(self, value: int) -> object:
+32 7 return value
+f 29 33 6 visit
+36 9 def size(self, n: int) -> int:
+38 10 return n
+42 12 def text(self, n: int) -> str:
+47 13 return f"node {n}"
+f 43 49 12 text
+52 17 def visit(self, value: int, depth: int = 1) -> int:
+65 18 return value * depth
+69 20 def size(self, n: int, *more: int) -> int:
+86 21 return n + sum(more)
+f 83 87 20 size
+90 23 def text(self, n: object) -> str:
+105 24 return "an int" if isinstance(n, int) else "another"
+f 102 106 23 text
+109 17 def visit(self, value: int, depth: int = 1) -> int:
+131 28 def size(self, n: int, *more: int) -> int:
+136 29 return super().size(n, *more) * 2
+f 132 138 28 size
+141 31 def visit(self, value: int, depth: int = 5) -> int:
+145 32 return super().visit(value, depth) + 1
+f 142 146 31 visit
+149 31 def visit(self, value: int, depth: int = 5) -> int:
+173 36 def size(self, n: int, step: int = 3, *more: int, loud: bool = False) -> int:
+191 37 if loud:
+192 38 print("size", n, step, more)
+194 39 return n + step
+f 188 195 36 size
+198 42 def through(node: Node) -> str:
+202 43 v = node.visit(4)
+204 44 seen = v if isinstance(v, int) else -1
+214 45 return f"{seen} {node.size(2)} {node.text(7)}"
+f 199 220 42 through
+223 48 nodes: list[Node] = [Node(), Total(), Twice(), Loud()]
+242 49 for node in nodes:
+248 50 print(through(node))
+255 51 print(Total().size(1, 2, 3), Twice().size(1, 2, 3), Total().text("x"), Total().visit(3, 3), Twice().visit(3))
+268 52 print(Loud().size(1, 2, 9, loud=True))
+f 224 271 1 <module>
+275 48 nodes: list[Node] = [Node(), Total(), Twice(), Loud()]

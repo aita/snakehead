@@ -61,10 +61,18 @@ let checked_closed check body set =
     Fun.protect ~finally:(fun () -> Defassign.close := false) check;
     set (close_ifs body)
 
+(* A function whose result is Never or NoReturn may not reach its end, as mypy has it *)
+let never_ends ~md ~name loc body =
+  if Hashtbl.mem Decl.never_returns (md, name, loc) && not (Hashtbl.mem Types.dynamic_mods md) && Defassign.completes body then
+    Syntax.Diag.error loc "Implicit return in function which does not return: %s can reach its end" name
+
 (* (a generic function's instances only: in its body, which has them one after the other, what follows one that always
    returns is not reached. The body is made of theirs again where one of them was written anew.) *)
 let rec check_func (f : func) =
-  if f.mono = [] then checked_closed (fun () -> Defassign.check_func f) f.body (fun b -> f.body <- b)
+  if f.mono = [] then begin
+    checked_closed (fun () -> Defassign.check_func f) f.body (fun b -> f.body <- b);
+    never_ends ~md:f.fmod ~name:f.name f.floc_ f.body
+  end
   else begin
     let before = List.map (fun (_, (g : func)) -> g.body) f.mono in
     List.iter (fun (_, g) -> check_func g) f.mono;
@@ -72,7 +80,11 @@ let rec check_func (f : func) =
   end
 
 let rec check_meth (m : meth) =
-  if m.mmono = [] then checked_closed (fun () -> Defassign.check_meth m) m.mbody (fun b -> m.mbody <- b)
+  if m.mmono = [] then begin
+    checked_closed (fun () -> Defassign.check_meth m) m.mbody (fun b -> m.mbody <- b);
+    if m.mcls.ckind <> CKProtocol && not (Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key m.mcls m.mname)) then
+      never_ends ~md:m.mcls.cmod ~name:m.mname m.mloc m.mbody
+  end
   else begin
     let before = List.map (fun (_, (g : meth)) -> g.mbody) m.mmono in
     List.iter (fun (_, g) -> check_meth g) m.mmono;

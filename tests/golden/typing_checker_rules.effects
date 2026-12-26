@@ -1,0 +1,8 @@
+Box.__init__: noraise; noalloc
+stop: may raise ValueError, SystemExit; noalloc
+twice: noraise; may allocate: line 42 allocates a str where Text is str
+size: noraise; noalloc
+local: noraise; noalloc
+types: may raise KeyError, TypeError; may allocate: line 77 allocates a list
+$init: may raise KeyError, TypeError, SystemExit, AssertionError; may allocate: line 12 allocates a list
+$start: may raise KeyError, TypeError, SystemExit, AssertionError; may allocate: line 12 calls $init, which allocates a list (line 12)
