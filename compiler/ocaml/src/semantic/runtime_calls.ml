@@ -25,6 +25,16 @@ let classes_in (t : ty) =
   go t;
   List.rev !seen
 
+(* Whether the text of a value of type [t] may run code of the program's: a __str__ or a __repr__ *)
+let runs_text (t : ty) =
+  let rec enum = function
+    | TEnum en -> en.estr <> None || en.erepr <> None
+    | TList x | TTupleOf x | TOptional x | TMaybe x | TSet x | TFrozenSet x -> enum x
+    | TDict (k, v) | TDictView (_, k, v) -> enum k || enum v
+    | TTuple xs | TUnion xs -> List.exists enum xs
+    | _ -> false in
+  Types.mentions_any t || enum t || List.exists (fun (c : cls) -> not c.cbuiltin) (classes_in t)
+
 (* The classes whose methods [names] an operation on a value of type [t] may run: of a type parameter's order,
    those that Ordered admits *)
 let classes_for names (t : ty) =

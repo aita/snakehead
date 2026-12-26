@@ -89,30 +89,30 @@ f 124 163 99 main
 170 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
 175 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
 181 14 import sizes
-188 16 from state import Flaky
-190 18 name = "module"
-191 19 count: list[int] = [1, 2, 3]
-192 20 BASE: int = 3
-193 21 NEXT: Final = BASE + 1
-194 22 PICK: Callable[[int], int] = lambda n: n * 2
-195 23 DOUBLE: Final = SIZE * 2
-196 24 TRIPLE: Final = sizes.SIZE * 3
-197 25 NOTHING: list[int] | None = None
-199 26 KINDS: frozenset[str] = frozenset(["a", "b"])
-203 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
-205 56 CALLBACKS: list[Callable[[], int]] = [helper]
-207 57 ONE = Point(1)
-208 58 BY_NAME = {"one": ONE}
-211 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
-215 60 STATE: list[int] = [1, 2]
-216 61 LATE: list[int] = [3, 4, 5]
-217 62 ORIGIN: list[int] = [0]
-219 63 FROM_HANDLER: int = HANDLERS["a"]()
-223 64 FROM_CALLBACK: int = CALLBACKS[0]()
-227 72 NO_LATER = no_later()
-230 91 LATE_COUNT = late_count()
-233 113 if __name__ == "__main__":
-235 115 AFTER = log("after the main guard")
-f 182 237 1 <module>
-241 14 import sizes
-260 99 def main() -> None:
+187 16 from state import Flaky
+189 18 name = "module"
+190 19 count: list[int] = [1, 2, 3]
+191 20 BASE: int = 3
+192 21 NEXT: Final = BASE + 1
+193 22 PICK: Callable[[int], int] = lambda n: n * 2
+194 23 DOUBLE: Final = SIZE * 2
+195 24 TRIPLE: Final = sizes.SIZE * 3
+196 25 NOTHING: list[int] | None = None
+197 26 KINDS: frozenset[str] = frozenset(["a", "b"])
+200 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
+202 56 CALLBACKS: list[Callable[[], int]] = [helper]
+203 57 ONE = Point(1)
+204 58 BY_NAME = {"one": ONE}
+207 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
+211 60 STATE: list[int] = [1, 2]
+212 61 LATE: list[int] = [3, 4, 5]
+213 62 ORIGIN: list[int] = [0]
+215 63 FROM_HANDLER: int = HANDLERS["a"]()
+219 64 FROM_CALLBACK: int = CALLBACKS[0]()
+223 72 NO_LATER = no_later()
+226 91 LATE_COUNT = late_count()
+229 113 if __name__ == "__main__":
+231 115 AFTER = log("after the main guard")
+f 182 233 1 <module>
+237 14 import sizes
+256 99 def main() -> None:

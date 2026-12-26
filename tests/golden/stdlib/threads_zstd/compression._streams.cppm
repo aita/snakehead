@@ -32,44 +32,46 @@ import snakehead_files;
 namespace snk::compression::_streams {
 
 namespace py = snakehead;
-using py::Any, py::EOFError, py::Int, py::Object, py::Optional, py::bytes, py::str;
+using py::Any, py::BaseException, py::EOFError, py::Generator, py::Int, py::Iterator, py::Object,
+        py::Optional, py::bytes, py::str;
 
 }  // namespace snk::compression::_streams
 
 export namespace snk::compression::_streams {
 
+struct CompressedFile;
 EOFError* end_of_file();
 
-// L55: class Decoder:
+// L56: class Decoder:
 // A module's decompressor, of one stream, for a DecompressReader.
 struct Decoder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L58: def decompress(self, data: bytes, max_length: int) -> bytes:
+    // L59: def decompress(self, data: bytes, max_length: int) -> bytes:
     virtual bytes decompress(bytes data, Int max_length);
 
-    // L61: def ended(self) -> bool:
+    // L62: def ended(self) -> bool:
     virtual bool ended();
 
-    // L64: def needs_input(self) -> bool:
+    // L65: def needs_input(self) -> bool:
     virtual bool needs_input();
 
-    // L67: def unused_data(self) -> bytes:
+    // L68: def unused_data(self) -> bytes:
     virtual bytes unused_data();
 
-    // L70: def another(self) -> "Decoder":
+    // L71: def another(self) -> "Decoder":
     // a new one, for the stream after this one's
     virtual Decoder* another();
 
-    // L74: def follows(self, data: bytes, max_length: int) -> bytes | None:
+    // L75: def follows(self, data: bytes, max_length: int) -> bytes | None:
     // decompress() of what follows another stream: None where it is no stream, and is ignored
     SNK_SMALL Optional<bytes> follows(bytes data, Int max_length);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L79: class DecompressReader:
+// L80: class DecompressReader:
 // The bytes of a compressed file, which may be several streams, from one after the other.
 struct DecompressReader : Object {
     static const py::GcType gc_type;
@@ -82,48 +84,48 @@ struct DecompressReader : Object {
     bytes _data{};
     Int _at{};
 
-    // L84: def __init__(self, fp: _BinaryBase, decoder: Decoder) -> None:
+    // L85: def __init__(self, fp: _BinaryBase, decoder: Decoder) -> None:
     SNK_SMALL void init_(::snk::io::BinaryBase_* fp, Decoder* decoder);
 
-    // L93: def more(self, size: int) -> bytes:
+    // L94: def more(self, size: int) -> bytes:
     // At most size bytes (-1: any number, never 0) from the streams; none at the end of the last.
     bytes more(Int size);
 
-    // L123: def rewind(self) -> None:
+    // L124: def rewind(self) -> None:
     void rewind();
 
-    // L131: def _fill(self) -> bool:
+    // L132: def _fill(self) -> bool:
     // More bytes ahead, after the ones there; False at the end.
     SNK_SMALL bool _fill();
 
-    // L140: def _next(self, n: int) -> bytes:
+    // L141: def _next(self, n: int) -> bytes:
     SNK_SMALL bytes _next(Int n);
 
-    // L145: def read(self, size: int) -> bytes:
+    // L146: def read(self, size: int) -> bytes:
     bytes read(Int size);
 
-    // L165: def read1(self, size: int) -> bytes:
+    // L166: def read1(self, size: int) -> bytes:
     bytes read1(Int size);
 
-    // L172: def peek(self) -> bytes:
+    // L173: def peek(self) -> bytes:
     bytes peek();
 
-    // L177: def readline(self, limit: int) -> bytes:
+    // L178: def readline(self, limit: int) -> bytes:
     bytes readline(Int limit);
 
-    // L192: def tell(self) -> int:
+    // L193: def tell(self) -> int:
     SNK_SMALL Int tell();
 
-    // L195: def seekable(self) -> bool:
+    // L196: def seekable(self) -> bool:
     bool seekable();
 
-    // L198: def seek(self, offset: int, whence: int) -> int:
+    // L199: def seek(self, offset: int, whence: int) -> int:
     Int seek(Int offset, Int whence);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L226: class CompressedFile(io.BufferedIOBase):
+// L235: class CompressedFile(io.BufferedIOBase):
 // GzipFile, BZ2File, LZMAFile and ZstdFile: a file of bytes over the compressed one, _fp.
 struct CompressedFile : ::snk::io::BufferedIOBase {
     static const py::GcType gc_type;
@@ -133,138 +135,115 @@ struct CompressedFile : ::snk::io::BufferedIOBase {
     py::member<DecompressReader> _reader{};
     Int _written{};
     bool _wrote{};
+    Iterator<py::NoneType>* _finisher{};
 
-    // L229: def __init__(self, fp: _BinaryBase, owned: bool) -> None:
     SNK_SMALL void init_(::snk::io::BinaryBase_* fp, bool owned);
 
-    // L237: def _abandon(self) -> None:
-    // closed, with nothing more written: what __init__() does before it raises
+    SNK_SMALL void _finish_when_dropped();
+
     SNK_SMALL void _abandon();
 
-    // L245: def _packed(self, data: bytes) -> bytes:
     virtual bytes _packed(bytes data);
 
-    // L248: def _rest(self) -> bytes:
-    // the end of the stream
     virtual bytes _rest();
 
-    // L252: def _check_not_closed(self) -> None:
     void _check_not_closed();
 
-    // L256: def _reading(self) -> DecompressReader:
     DecompressReader* _reading();
 
-    // L263: def close(self) -> None:
-    // Flush and close the file.
-    //
-    // May be called more than once without error. Once the file is
-    // closed, any other operation on it will raise a ValueError.
     void close() override;
 
-    // L282: def name(self) -> str:
     str name();
 
-    // L292: def mode(self) -> str:
     virtual str mode();
 
-    // L295: def fileno(self) -> int:
-    // Return the file descriptor for the underlying file.
     Int fileno() override;
 
-    // L300: def seekable(self) -> bool:
-    // Return whether the file supports seeking.
     bool seekable() override;
 
-    // L306: def readable(self) -> bool:
-    // Return whether the file was opened for reading.
     SNK_SMALL bool readable() override;
 
-    // L311: def writable(self) -> bool:
-    // Return whether the file was opened for writing.
     SNK_SMALL bool writable() override;
 
-    // L316: def peek(self, size: int = -1, /) -> bytes:
-    // Return buffered data without advancing the file position.
-    //
-    // Always returns at least one byte of data, unless at EOF.
-    // The exact number of bytes returned is unspecified.
     SNK_SMALL bytes peek(Int size = -1);
 
-    // L324: def read(self, size: int | None = -1) -> bytes:
-    // Read up to size uncompressed bytes from the file.
-    //
-    // If size is negative or omitted, read until EOF is reached.
-    // Returns b"" if the file is already at EOF.
     bytes read(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    // L332: def read1(self, size: int | None = -1) -> bytes:
-    // Read up to size uncompressed bytes, while trying to avoid
-    // making multiple reads from the underlying stream. Reads up to a
-    // buffer's worth of data if size is negative.
-    //
-    // Returns b"" if the file is at EOF.
     SNK_SMALL bytes read1(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    // L342: def readline(self, size: int | None = -1) -> bytes:
-    // Read a line of uncompressed bytes from the file.
-    //
-    // The terminating newline (if present) is retained. If size is
-    // non-negative, no more than size bytes will be read (in which
-    // case the line may be incomplete). Returns b'' if already at EOF.
     SNK_SMALL bytes readline(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    // L351: def write(self, data: bytes) -> int:
-    // Write a bytes object to the file.
-    //
-    // Returns the number of uncompressed bytes written, which is
-    // always the length of data in bytes. Note that due to buffering,
-    // the file on disk may not reflect the data written until close()
-    // is called.
     Int write(bytes data) override;
 
-    // L366: def flush(self) -> None:
     void flush() override;
 
-    // L369: def seek(self, offset: int, whence: int = 0) -> int:
-    // Change the file position.
-    //
-    // The new position is specified by offset, relative to the
-    // position indicated by whence. Possible values for whence are:
-    //
-    // 0: start of stream (default): offset must not be negative
-    // 1: current stream position
-    // 2: end of stream; offset must not be positive
-    //
-    // Returns the new file position.
-    //
-    // Note that seeking is emulated, so depending on the parameters,
-    // this operation may be extremely slow.
     Int seek(Int offset, Int whence = 0) override;
 
-    // L392: def tell(self) -> int:
-    // Return the current file position.
     SNK_SMALL Int tell() override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L19: def end_of_file() -> EOFError:
+}  // namespace snk::compression::_streams
+
+namespace snk::compression::_streams {
+
+// L227: def _finishing(file: "CompressedFile") -> Iterator[None]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _finishing final : Generator<py::NoneType, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = true;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    CompressedFile* file = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
+
+    explicit _finishing(CompressedFile* file);
+
+    // L229: try (finally): the body, to its next yield (false when it ends)
+    bool body_1(py::NoneType& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(py::NoneType& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(py::NoneType& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(py::NoneType& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+}  // namespace snk::compression::_streams
+
+export namespace snk::compression::_streams {
+
+// L20: def end_of_file() -> EOFError:
 SNK_SMALL EOFError* end_of_file();
 
-// L23: def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
+// L24: def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
 // The file given, or the one of that name, opened: mode is of bytes, and not known when it is
 //         compiled.
 SNK_SMALL ::snk::io::BinaryBase_* underlying(
         std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str> file,
         str mode);
 
-// L31: def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None,
+// L32: def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None,
 //         quote: str) -> bool:
 // Whether an open() with these arguments gives a file of text.
 bool check_text(str mode, Optional<str> encoding, Optional<str> errors, Optional<str> newline,
         str quote);
 
-// L46: def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str |
+// L47: def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str |
 //         None) -> io.TextIOWrapper:
 // The file as one of text; it is closed where that is refused, as nothing else holds it.
 ::snk::io::TextIOWrapper* as_text(CompressedFile* file, Optional<str> encoding,
@@ -446,16 +425,19 @@ inline const py::dyn::Field snk_dyn_CompressedFile_fields_[] = {
         [](Object* o) -> Any { return py::box(py::load(static_cast<CompressedFile*>(o)->_wrote)); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         py::store(static_cast<CompressedFile*>(o)->_wrote, x); }, true},
+    {"_finisher",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute '_finisher' of a 'CompressedFile'"), Any(); }, nullptr},
 };
 inline const py::dyn::Param snk_dyn_CompressedFile_params0_[] =
         {{"fp", 0, false}, {"owned", 0, false}};
-inline const py::dyn::Param snk_dyn_CompressedFile_params2_[] = {{"data", 0, false}};
-inline const py::dyn::Param snk_dyn_CompressedFile_params11_[] = {{"size", 1, true}};
-inline const py::dyn::Param snk_dyn_CompressedFile_params12_[] = {{"size", 0, true}};
+inline const py::dyn::Param snk_dyn_CompressedFile_params3_[] = {{"data", 0, false}};
+inline const py::dyn::Param snk_dyn_CompressedFile_params12_[] = {{"size", 1, true}};
 inline const py::dyn::Param snk_dyn_CompressedFile_params13_[] = {{"size", 0, true}};
 inline const py::dyn::Param snk_dyn_CompressedFile_params14_[] = {{"size", 0, true}};
-inline const py::dyn::Param snk_dyn_CompressedFile_params15_[] = {{"data", 0, false}};
-inline const py::dyn::Param snk_dyn_CompressedFile_params17_[] =
+inline const py::dyn::Param snk_dyn_CompressedFile_params15_[] = {{"size", 0, true}};
+inline const py::dyn::Param snk_dyn_CompressedFile_params16_[] = {{"data", 0, false}};
+inline const py::dyn::Param snk_dyn_CompressedFile_params18_[] =
         {{"offset", 0, false}, {"whence", 0, true}};
 inline const py::dyn::Method snk_dyn_CompressedFile_methods_[] = {
     {"__init__", snk_dyn_CompressedFile_params0_, 2,
@@ -463,10 +445,13 @@ inline const py::dyn::Method snk_dyn_CompressedFile_methods_[] = {
          const auto a0_ = py::dyn::to_object<::snk::io::BinaryBase_>(a[0], false);
         const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
         static_cast<CompressedFile*>(o)->init_(a0_, a1_); return Any(); }},
+    {"_finish_when_dropped", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<CompressedFile*>(o)->_finish_when_dropped(); return Any(); }},
     {"_abandon", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<CompressedFile*>(o)->_abandon(); return Any(); }},
-    {"_packed", snk_dyn_CompressedFile_params2_, 1,
+    {"_packed", snk_dyn_CompressedFile_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<CompressedFile*>(o)->_packed(a0_)); }},
@@ -494,37 +479,37 @@ inline const py::dyn::Method snk_dyn_CompressedFile_methods_[] = {
     {"writable", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<CompressedFile*>(o)->writable()); }},
-    {"peek", snk_dyn_CompressedFile_params11_, 1,
+    {"peek", snk_dyn_CompressedFile_params12_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(-1) : py::dyn::to_int(a[0]));
         if (py::raised()) return Any(); return py::box(static_cast<CompressedFile*>(o)->peek(a0_));
         }},
-    {"read", snk_dyn_CompressedFile_params12_, 1,
+    {"read", snk_dyn_CompressedFile_params13_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
         return py::box(static_cast<CompressedFile*>(o)->read(a0_)); }},
-    {"read1", snk_dyn_CompressedFile_params13_, 1,
+    {"read1", snk_dyn_CompressedFile_params14_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
         return py::box(static_cast<CompressedFile*>(o)->read1(a0_)); }},
-    {"readline", snk_dyn_CompressedFile_params14_, 1,
+    {"readline", snk_dyn_CompressedFile_params15_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::some, -1})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
         return py::box(static_cast<CompressedFile*>(o)->readline(a0_)); }},
-    {"write", snk_dyn_CompressedFile_params15_, 1,
+    {"write", snk_dyn_CompressedFile_params16_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<CompressedFile*>(o)->write(a0_)); }},
     {"flush", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<CompressedFile*>(o)->flush(); return Any(); }},
-    {"seek", snk_dyn_CompressedFile_params17_, 2,
+    {"seek", snk_dyn_CompressedFile_params18_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
@@ -543,7 +528,7 @@ inline const py::dyn::Field snk_dyn_CompressedFile_attrs_[] = {
 inline const py::dyn::Param snk_dyn_CompressedFile_init_[] =
         {{"fp", 0, false}, {"owned", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_CompressedFile_{&CompressedFile::descriptor,
-        snk_dyn_CompressedFile_fields_, 5, snk_dyn_CompressedFile_methods_, 19,
+        snk_dyn_CompressedFile_fields_, 6, snk_dyn_CompressedFile_methods_, 20,
         snk_dyn_CompressedFile_attrs_, 2, nullptr, snk_dyn_CompressedFile_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<::snk::io::BinaryBase_>(a[0], false);

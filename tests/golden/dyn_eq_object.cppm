@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dyn_eq_object {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dyn_eq_object
 
@@ -26,13 +26,13 @@ export namespace snk::dyn_eq_object {
 struct Named : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any name{};
+    str name{};
     Any dyn_attrs_{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L6: def __init__(self, name):
-    SNK_SMALL void init_(Any name);
+    SNK_SMALL void init_(str name);
 
     // L9: def __eq__(self, other: object) -> bool:
     virtual bool eq_(Any other);
@@ -75,18 +75,18 @@ struct Declines : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any values{};
 inline Any x{};
-inline Any d{};
+inline list<Any> values = list<Any>::of_object(nullptr);
+inline Declines* d{};
 
 // L36: def ask(x, values):
-void ask(Any x, Any values);
+void ask(Any x, list<Any> values);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, values);
     py::trace(tracer, x);
+    py::trace(tracer, values);
     py::trace(tracer, d);
 }
 
@@ -102,14 +102,17 @@ void snk_h_start();
 
 // the names of class Named for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Named_fields_[] = {
-    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Named*>(o)->name; }),
+    {"name", [](Object* o) -> Any { return py::box(static_cast<Named*>(o)->name); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Named*>(o)->name = py::stored<str>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_Named_params0_[] = {{"name", 0, false}};
 inline const py::dyn::Param snk_dyn_Named_params1_[] = {{"other", 0, false}};
 inline const py::dyn::Method snk_dyn_Named_methods_[] = {
     {"__init__", snk_dyn_Named_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Named*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Named*>(o)->init_(a0_); return Any(); }},
     {"__eq__", snk_dyn_Named_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Named*>(o)->eq_(a[0])); }},
@@ -121,9 +124,9 @@ inline const py::dyn::Param snk_dyn_Named_init_[] = {{"name", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, snk_dyn_Named_fields_, 1,
         snk_dyn_Named_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Named*>(o)->dyn_attrs_; }, snk_dyn_Named_init_,
-        1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Named>(), a[0]))); },
+        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Named>(), a0_))); },
         "Named.__init__", 0, nullptr, 0, &py::dyn::clone_object<Named>};
 inline const bool snk_dyn_Named_registered_ = py::dyn::register_class(&snk_dyn_Named_);
 
@@ -140,8 +143,9 @@ inline const py::dyn::Method snk_dyn_Louder_methods_[] = {
 inline const py::dyn::Param snk_dyn_Louder_init_[] = {{"name", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Louder_{&Louder::descriptor, nullptr, 0,
         snk_dyn_Louder_methods_, 2, nullptr, 0, nullptr, snk_dyn_Louder_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Louder>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Louder>(), a0_))); },
         "Named.__init__", 0, nullptr, 0, &py::dyn::clone_object<Louder>};
 inline const bool snk_dyn_Louder_registered_ = py::dyn::register_class(&snk_dyn_Louder_);
 

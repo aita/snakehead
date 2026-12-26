@@ -183,8 +183,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::sizes::snk_h_init();
-            SNK_ROOTS((frozenset<str>) tmp_1, (list<Point*>) tmp_2, (fn<Int()>) item_1,
-                    (fn<Int()>) item_2);
+            SNK_ROOTS((list<Point*>) tmp_1, (fn<Int()>) item_1, (fn<Int()>) item_2);
     ::snk::state_::snk_h_init();  SNK_CHECK_GC(16);
 
     initorder::name = py::stored_global<str>("module");
@@ -195,23 +194,20 @@ void snk_h_top()
     initorder::DOUBLE = py::stored_global<Int>(::snk::sizes::SIZE * 2);
     initorder::TRIPLE = py::stored_global<Int>(::snk::sizes::SIZE * 3);
     initorder::NOTHING = py::stored_global<Optional<list<Int>>>(Optional<list<Int>>{py::nothing});
-    // L26: KINDS: frozenset[str] = frozenset(["a", "b"])
-    frozenset<str> tmp_1 = py::frozenset_of(list<str>{"a", "b"});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    initorder::KINDS = py::stored_global<frozenset<str>>(tmp_1);  SNK_CHECK(26);
+    initorder::KINDS = py::stored_global<frozenset<str>>(py::frozenset_of(list<str>{"a", "b"}));
+            SNK_GC();
 
     initorder::HANDLERS = py::stored_global<dict<str, fn<Int()>>>(
             dict<str, fn<Int()>>{{"a", lambda_closure_1{}}});
     initorder::CALLBACKS = py::stored_global<list<fn<Int()>>>(list<fn<Int()>>{initorder::helper});
-            SNK_DROP(tmp_1);
     initorder::ONE = py::stored_global<Point*>(py::init(py::make<Point>(), 1));
     initorder::BY_NAME = py::stored_global<dict<str, Point*>>(
             dict<str, Point*>{{"one", initorder::ONE}});
     // L59: SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
     list<Point*> snk_u = list<Point*>{py::init(py::make<Point>(), 2), initorder::ONE};
     fn<Int(Point*)> snk_u_1 = lambda_closure_2{};
-    list<Point*> tmp_2 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_2); SNK_CHECK_GC(59);
-    initorder::SORTED = py::stored_global<list<Point*>>(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(59);
+    list<Point*> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
+    initorder::SORTED = py::stored_global<list<Point*>>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(59);
     initorder::STATE = py::stored_global<list<Int>>(list<Int>{1, 2});
     initorder::LATE = py::stored_global<list<Int>>(list<Int>{3, 4, 5});
     initorder::ORIGIN = py::stored_global<list<Int>>(list<Int>{0});

@@ -161,34 +161,40 @@ void snk_h_top()
             list<V*>{py::init(py::make<V>(), 3, "c"), py::init(py::make<V>(), 1, "a"),
             py::init(py::make<V>(), 3, "d"), py::init(py::make<V>(), 2, "b"),
             py::init(py::make<Loud>(), 3, "l"), py::init(py::make<V>(), 1, "z")});
-            SNK_ROOTS((Int) outer_1, (str) snk_u, (str) outer_3, (D*) outer_4, (str) _str_1,
-                    (str) snk_u_1, (str) snk_u_2, (std::pair<double, double>) ends_1, (str) snk_u_3,
-                    (Int) larger_2, (str) larger_3, (V*) least_1, (str) snk_u_4, (Int) least_2,
+            SNK_ROOTS((Int) print_arg0, (str) print_arg1, (str) print_arg2, (D*) print_arg3,
+                    (str) snk_u, (str) snk_u_1, (std::pair<double, double>) ends_1, (str) snk_u_2,
+                    (Int) larger_2, (str) larger_3, (V*) least_1, (str) snk_u_3, (Int) least_2,
                     (list<str>) comp, (py::shadow::ErasedWide) held, (V*) v,
                     (list<Int>) only_ints_1, (SubBag<V*>*) subbag_1,
-                    (py::shadow::ErasedWide) held_2, (V*) v_item_1, (str) snk_u_6,
-                    (list<str>) comp_2, (list<V*>) take_1, (V*) v_2, (str) tmp_1, (str) tmp_2);
+                    (py::shadow::ErasedWide) held_2, (V*) v_item_1, (str) snk_u_5,
+                    (list<str>) comp_2, (list<V*>) take_1, (V*) v_2, (str) print_text1,
+                    (str) print_text1_2);
     // L92: print(
     //          outer([3, 1, 2]),
     //          outer(vs).tag,
     //          outer(["b", "a"]),
     //          outer([D(1, "x"), D(0, "y"), D(1, "a")]),
     //      )
-    Int outer_1 = ordered_sorting::outer<Int>(list<Int>{3, 1, 2});
-            SNK_KEEP(outer_1); SNK_CHECK_GC(93);
-    V* outer_2 = ordered_sorting::outer<V*>(ordered_sorting::vs);  SNK_CHECK(94);
-    str snk_u =
-            outer_2->tag;  SNK_KEEP(snk_u);
-    str outer_3 = ordered_sorting::outer<str>(list<str>{"b", "a"});
-            SNK_KEEP(outer_3); SNK_CHECK(95);
-    D* outer_4 = ordered_sorting::outer<D*>(
+    Int print_arg0 = ordered_sorting::outer<Int>(list<Int>{3, 1, 2});
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(92);
+    // L92: print(
+    //          outer([3, 1, 2]),
+    //          outer(vs).tag,
+    //          outer(["b", "a"]),
+    //          outer([D(1, "x"), D(0, "y"), D(1, "a")]),
+    //      )
+    V* outer_1 = ordered_sorting::outer<V*>(ordered_sorting::vs);  SNK_CHECK(94);
+    str print_arg1 =
+            outer_1->tag;  SNK_KEEP(print_arg1);
+    str print_arg2 = ordered_sorting::outer<str>(list<str>{"b", "a"});
+            SNK_KEEP(print_arg2); SNK_CHECK(92);
+    D* print_arg3 = ordered_sorting::outer<D*>(
             list<D*>{py::init_rooted(py::make<D>(), 1, "x"), py::init_rooted(py::make<D>(), 0, "y"),
-            py::init_rooted(py::make<D>(), 1, "a")});  SNK_KEEP(outer_4); SNK_CHECK_GC(96);
-    str _str_1 = outer_4->str_();  SNK_KEEP(_str_1); SNK_DROP(outer_4); SNK_CHECK(96);
-    py::print(
-            py::line_arg(outer_1), snk_u,
-            py::line_arg(outer_3),
-            py::line_arg(_str_1));  SNK_DROP(_str_1, outer_3, snk_u); SNK_CHECK_GC(96);
+            py::init_rooted(py::make<D>(), 1, "a")});  SNK_KEEP(print_arg3); SNK_CHECK_GC(92);
+    py::print_with(" ", " ", print_arg0, print_arg1, print_arg2);
+            SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(92);
+    str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(92);
+    py::print(print_text3);  SNK_CHECK_GC(92);
     // L98: lo, hi = ends(vs)
     std::pair<V*, V*> values_1 = ordered_sorting::ends<V*>(ordered_sorting::vs);  SNK_CHECK(98);
     ordered_sorting::lo = py::stored_global<V*>(values_1.first);
@@ -201,34 +207,34 @@ void snk_h_top()
     //          larger(4, 5),
     //          larger("a", "b"),
     //      )
+    str snk_u =
+            ordered_sorting::lo->tag;  SNK_KEEP(snk_u);
     str snk_u_1 =
-            ordered_sorting::lo->tag;  SNK_KEEP(snk_u_1);
-    str snk_u_2 =
-            ordered_sorting::hi->tag;  SNK_KEEP(snk_u_2);
+            ordered_sorting::hi->tag;  SNK_KEEP(snk_u_1);
     std::pair<double, double> ends_1 = ordered_sorting::ends<double>(list<double>{2.5, 1.5});
             SNK_KEEP(ends_1); SNK_CHECK(102);
     V* larger_1 = ordered_sorting::larger<V*>(py::init(py::make<V>(), 1, "p"),
             py::init(py::make<V>(), 1, "q"));  SNK_CHECK(103);
-    str snk_u_3 =
-            larger_1->tag;  SNK_KEEP(snk_u_3);
+    str snk_u_2 =
+            larger_1->tag;  SNK_KEEP(snk_u_2);
     Int larger_2 = ordered_sorting::larger<Int>(4, 5);  SNK_KEEP(larger_2); SNK_CHECK(104);
     str larger_3 = ordered_sorting::larger<str>("a", "b");  SNK_KEEP(larger_3); SNK_CHECK(105);
-    py::print(snk_u_1, snk_u_2,
-            py::line_arg(ends_1), snk_u_3,
+    py::print(snk_u, snk_u_1,
+            py::line_arg(ends_1), snk_u_2,
             py::line_arg(larger_2),
             py::line_arg(larger_3));
-            SNK_DROP(ends_1, larger_3, snk_u_1, snk_u_2, snk_u_3); SNK_CHECK_GC(105);
+            SNK_DROP(ends_1, larger_3, snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(105);
     // L107: print(least(vs[:0], V(9, "dflt")).tag, least([1, 0], 7), least(vs, vs[0]).tag)
     V* least_1 = ordered_sorting::least<V*>(ordered_sorting::vs.slice(0, 0),
             py::init(py::make<V>(), 9, "dflt"));  SNK_KEEP(least_1); SNK_CHECK_GC(107);
-    str snk_u_4 = least_1->tag;  SNK_KEEP(snk_u_4); SNK_DROP(least_1);
+    str snk_u_3 = least_1->tag;  SNK_KEEP(snk_u_3); SNK_DROP(least_1);
     Int least_2 = ordered_sorting::least<Int>(list<Int>{1, 0}, 7);
             SNK_KEEP(least_2); SNK_CHECK(107);
     V* item_1 = nullptr;
     SNK_REQUIRE(ordered_sorting::vs.item(0, item_1), 107);
     V* least_3 = ordered_sorting::least<V*>(ordered_sorting::vs, item_1);  SNK_CHECK(107);
-    str snk_u_5 = least_3->tag;
-    py::print(snk_u_4, least_2, snk_u_5);  SNK_DROP(snk_u_4); SNK_CHECK_GC(107);
+    str snk_u_4 = least_3->tag;
+    py::print(snk_u_3, least_2, snk_u_4);  SNK_DROP(snk_u_3); SNK_CHECK_GC(107);
     ordered_sorting::down<V*>(ordered_sorting::vs);  SNK_CHECK(108);
     // L109: print([v.tag for v in vs], only_ints([1, 3, 2]), only_ints([(1, "a"), (2, "b")]))
     list<str> comp;  SNK_KEEP(comp);
@@ -265,7 +271,7 @@ void snk_h_top()
     }
     // L116: print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
     V* low_1 = ordered_sorting::b->low();  SNK_CHECK(116);
-    str snk_u_6 = low_1->tag;  SNK_KEEP(snk_u_6);
+    str snk_u_5 = low_1->tag;  SNK_KEEP(snk_u_5);
     list<str> comp_2;  SNK_KEEP(comp_2);
     list<V*> take_1 = ordered_sorting::b->take();  SNK_KEEP(take_1); SNK_CHECK(116);
     for (V* v_2 : take_1) {  SNK_KEEP(v_2); SNK_GC_POLL(116);
@@ -273,16 +279,17 @@ void snk_h_top()
     }
             SNK_DROP(take_1);
     V* top_1 = ordered_sorting::b->top();  SNK_CHECK(116);
-    str snk_u_7 = top_1->tag;
-    py::print(snk_u_6, comp_2, snk_u_7);  SNK_DROP(comp_2, snk_u_6); SNK_CHECK_GC(116);
+    str snk_u_6 = top_1->tag;
+    py::print(snk_u_5, comp_2, snk_u_6);  SNK_DROP(comp_2, snk_u_5); SNK_CHECK_GC(116);
     SNK_TRY {
         ordered_sorting::middle<V*>(list<V*>{py::init(py::make<V>(), 1, ""),
                 py::init(py::make<Bad>(), 2, ""), py::init(py::make<Bad>(), 3, "")});
                 SNK_CHECK(118);
     } SNK_EXCEPT(ValueError, e) {
         // L120: print("ValueError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
-        py::print("ValueError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(120);
+        py::print_with(" ", " ", "ValueError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(120);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(120);
     } SNK_END_TRY
     SNK_TRY {
         ordered_sorting::empty = py::stored_global<list<V*>>(list<V*>());  SNK_GC();
@@ -292,8 +299,9 @@ void snk_h_top()
         ordered_sorting::ends<V*>(empty_1);  SNK_CHECK(123);
     } SNK_EXCEPT(ValueError, e) {
         // L125: print("ValueError", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(125);
-        py::print("ValueError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(125);
+        py::print_with(" ", " ", "ValueError");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(125);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(125);
     } SNK_END_TRY
 }
 

@@ -222,8 +222,7 @@ void main()
     SNK_DEF("main", 69, void);
     SNK_ROOTS((py::stack<Parser>) parser_obj, (py::stack<Parser>) parser_obj_1,
             (py::stack<Row>) row_obj, (Int) positive_1, (Int) number_1,
-            (py::shadow::ErasedWide) held, (Optional<Int>) x, (str) tmp_2, (list<Int>) a,
-            (dict<str, Int>) b, (tuple_of<Int>) c, (set<Int>) d, (frozenset<Int>) tmp_3,
+            (py::shadow::ErasedWide) held, (Optional<Int>) x, (str) print_text1_2,
             (list<str>) old_1, (list<Int>) comp, (Int) elt, (typing_names::numbers*) numbers_1,
             (Row*) row);
 
@@ -246,8 +245,9 @@ void main()
                 py::print(positive_2);  SNK_CHECK(73);
             } SNK_EXCEPT(ValueError, e) {
                 // L75: print("ValueError", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(75);
-                py::print("ValueError", tmp_1);  SNK_CHECK(75);
+                py::print_with(" ", " ", "ValueError");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(75);
+                py::print(print_text1);  SNK_CHECK(75);
             } SNK_END_TRY
         }
     }
@@ -255,17 +255,14 @@ void main()
         py::init(parser_obj_1.make(), "x")->number();  SNK_CHECK_GC(77);
     } SNK_EXCEPT(py::SyntaxError, e) {
         // L79: print("SyntaxError", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(79);
-        py::print("SyntaxError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(79);
+        py::print_with(" ", " ", "SyntaxError");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(79);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(79);
     } SNK_END_TRY
     // L80: print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
-    list<Int> a = list<Int>{1};  SNK_KEEP(a);
-    dict<str, Int> b = dict<str, Int>{{"a", 2}};  SNK_KEEP(b);
-    tuple_of<Int> c = tuple_of<Int>{1, 2};  SNK_KEEP(c);
-    set<Int> d = set<Int>{1};  SNK_KEEP(d);
-    frozenset<Int> tmp_3 = py::frozenset_of(set<Int>{1});  SNK_KEEP(tmp_3); SNK_CHECK_GC(80);
-    list<str> old_1 = typing_names::old(a, b, c, d, &Parser::descriptor, tmp_3, "t");
-            SNK_KEEP(old_1); SNK_DROP(b, c, d, tmp_3); SNK_CHECK(80);
+    list<str> old_1 = typing_names::old(list<Int>{1}, dict<str, Int>{{"a", 2}}, tuple_of<Int>{1, 2},
+            set<Int>{1}, &Parser::descriptor, py::frozenset_of(set<Int>{1}), "t");
+            SNK_KEEP(old_1); SNK_CHECK_GC(80);
     py::print(old_1, typing_names::literal("lit"));  SNK_DROP(old_1); SNK_CHECK_GC(80);
     py::print(
             typing_names::kind(std::variant<double, Int, str, std::monostate>{
@@ -279,7 +276,7 @@ void main()
             typing_names::some(std::variant<Int, str, std::monostate>{std::in_place_index<2>}),
             typing_names::some(std::variant<Int, str, std::monostate>{std::in_place_index<1>, "a"}),
             typing_names::some(std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1}));
-            SNK_DROP(a); SNK_CHECK_GC(81);
+            SNK_CHECK_GC(81);
     std::int64_t n = py::len("abc").value();
     // L83: print(n, list(numbers()))
     list<Int> comp;  SNK_KEEP(comp);

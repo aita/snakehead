@@ -105,7 +105,7 @@ template <class T> bool Num<T>::eq_(Num<T>* other)
 {
     SNK_DEF("__eq__", 24, bool);
 
-    return this->v == other->v;
+    return py::py_eq<T>(this->v, other->v);
 }
 
 template <class T> void Num<T>::trace_fields(py::Tracer& t) const

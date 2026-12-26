@@ -25,7 +25,7 @@ import snakehead;
 namespace snk::noalloc_generic_local {
 
 namespace py = snakehead;
-using py::Int, py::bytearray, py::bytes, py::dict, py::frozenset, py::list, py::set, py::str;
+using py::Int, py::bytearray, py::bytes, py::dict, py::list, py::set, py::str;
 
 // L51: def __init__(self, x: int) -> None:
 SNK_SMALL void Point::init_(Int x)
@@ -54,10 +54,8 @@ void main()
     list<Int> x{1};
     list<Int> y{2};
     Int n = 0;
-            SNK_ROOTS(x, y, n, (dict<str, Int>) a, (frozenset<Int>) tmp_1,
-                    (std::tuple<dict<str, Int>, frozenset<Int>, std::pair<list<Int>, Int>>) snk_u,
-                    (dict<str, Int>) a_1, (frozenset<Int>) tmp_2, (std::variant<list<Int>, str>) u,
-                    (std::variant<list<Int>, str>) v, (list<list<Int>>) comp, (list<Int>) elt,
+            SNK_ROOTS(x, y, n, (std::variant<list<Int>, str>) u, (std::variant<list<Int>, str>) v,
+                    (list<list<Int>>) comp, (list<Int>) elt,
                     (noalloc_generic_local::both<list<Int>>*) both_1, (list<str>) comp_2,
                     (str) elt_2, (noalloc_generic_local::both<str>*) both_2, (list<Int>) comp_3,
                     (Point*) p, (noalloc_generic_local::both<Point*>*) both_3);
@@ -92,19 +90,10 @@ void main()
             py::init(py::make<Point>(), 2), false)->x);  SNK_CHECK_GC(73);
     py::print(noalloc_generic_local::longer(x, y),
             noalloc_generic_local::longer(list<Int>{1, 2}, y));  SNK_CHECK_GC(74);
-    // L75: print(
-    //          swapped({"a": 1}, frozenset([4]), y, True),
-    //          swapped({"b": 1}, frozenset([5]), "k", False),
-    //      )
-    dict<str, Int> a = dict<str, Int>{{"a", 1}};  SNK_KEEP(a);
-    frozenset<Int> tmp_1 = py::frozenset_of(list<Int>{4});  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
-    std::tuple<dict<str, Int>, frozenset<Int>, std::pair<list<Int>, Int>> snk_u =
-            noalloc_generic_local::swapped<list<Int>>(a,
-            py::line_arg(tmp_1), y, true);  SNK_KEEP(snk_u); SNK_DROP(a, tmp_1);
-    dict<str, Int> a_1 = dict<str, Int>{{"b", 1}};  SNK_KEEP(a_1);
-    frozenset<Int> tmp_2 = py::frozenset_of(list<Int>{5});  SNK_KEEP(tmp_2); SNK_CHECK_GC(77);
-    py::print(snk_u, noalloc_generic_local::swapped<str>(a_1,
-            py::line_arg(tmp_2), "k", false));  SNK_DROP(a_1, snk_u, tmp_2); SNK_CHECK_GC(77);
+    py::print(noalloc_generic_local::swapped<list<Int>>(dict<str, Int>{{"a", 1}},
+            py::frozenset_of(list<Int>{4}), y, true),
+            noalloc_generic_local::swapped<str>(dict<str, Int>{{"b", 1}},
+            py::frozenset_of(list<Int>{5}), "k", false));  SNK_CHECK_GC(75);
     std::variant<list<Int>, str> u =
             std::variant<list<Int>, str>{std::in_place_index<0>, list<Int>{3}};  SNK_KEEP(u);
     std::variant<list<Int>, str> v = std::variant<list<Int>, str>{std::in_place_index<1>, "w"};

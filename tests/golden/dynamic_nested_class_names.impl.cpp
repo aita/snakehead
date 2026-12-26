@@ -45,7 +45,7 @@ void Sub::init_(Int k, Int n, Int z)
 void attempt(fn<Any()> f)
 {
     SNK_DEF("attempt", 34, void);
-    SNK_ROOTS(f, (Any) result_1, (str) snk_u, (str) snk_u_1, (str) tmp_1);
+    SNK_ROOTS(f, (Any) result_1, (str) print_arg0, (str) print_arg1, (str) print_text2);
 
     SNK_TRY {
         // L36: print(f())
@@ -53,10 +53,12 @@ void attempt(fn<Any()> f)
         py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(36);
     } SNK_EXCEPT(Exception, e) {
         // L38: print(type(e).__name__, type(e).__qualname__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str snk_u_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_1); SNK_GC();
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-        py::print(snk_u, snk_u_1, tmp_1);  SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(38);
+        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
+        str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
+        py::print_with(" ", " ", print_arg0, print_arg1);
+                SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(38);
+        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(38);
+        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(38);
     } SNK_END_TRY
 }
 
@@ -99,7 +101,8 @@ void main()
             SNK_ROOTS(color, (py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj,
                     (py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj_1, (Any) tmp_1,
                     (py::shadow::ErasedWide) held, (Any) x, (Any) snk_u, (str) tmp_2, (str) snk_u_1,
-                    (Any) tmp_3, (str) tmp_4, (str) snk_u_2, (str) snk_u_3, (str) tmp_8);
+                    (Any) tmp_3, (str) tmp_4, (str) print_arg0, (str) print_arg1,
+                    (str) print_text2);
     py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj;  SNK_KEEP(outer_item_deep_obj);
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj_1;  SNK_KEEP(outer_item_deep_obj_1);
@@ -147,10 +150,12 @@ void main()
         SNK_RAISE(py::exception_with<snk_u_OuterZpError>(py::box(str("last"))), 50);
     } SNK_EXCEPT(snk_u_OuterZpError, e) {
         // L52: print(type(e).__name__, type(e).__qualname__, e)
-        str snk_u_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_2); SNK_GC();
-        str snk_u_3 = py::type_attr_qualname(py::type_of(e));  SNK_KEEP(snk_u_3); SNK_GC();
-        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
-        py::print(snk_u_2, snk_u_3, tmp_8);  SNK_DROP(snk_u_2, snk_u_3, tmp_8); SNK_CHECK_GC(52);
+        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
+        str print_arg1 = py::type_attr_qualname(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
+        py::print_with(" ", " ", print_arg0, print_arg1);
+                SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(52);
+        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(52);
+        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(52);
     } SNK_END_TRY
 }
 

@@ -1,1 +1,1 @@
-main: may raise ValueError, KeyError, IndexError; may allocate: line 12 allocates a dict
+main: may raise KeyError, IndexError; may allocate: line 12 allocates a dict

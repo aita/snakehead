@@ -3015,7 +3015,7 @@ Any decode_closure_0::operator()(Any s)
 
     static constinit const py::dyn::Site site_decode_1{"decode"};
     Any msg = py::dyn::unbound();  SNK_CHECK(1334);
-            SNK_ROOTS_IN(py::ctx(), s, msg, (Any) snk_u, (str) tmp_3);
+            SNK_ROOTS_IN(py::ctx(), s, msg, (str) tmp_3, (str) tmp_4);
     // L1334: if not isinstance(s, (bytes, bytearray)):
     //            msg = ('all arguments must be bytes, not %s (%r)' %
     //                   (type(s).__name__, s))
@@ -3033,19 +3033,19 @@ Any decode_closure_0::operator()(Any s)
     if (!or_1) {
         // L1335: msg = ('all arguments must be bytes, not %s (%r)' %
         //               (type(s).__name__, s))
-        Any snk_u = py::box(str("all arguments must be bytes, not %s (%r)"));  SNK_KEEP(snk_u);
         str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {s}));
                 SNK_KEEP(tmp_3); SNK_CHECK(1336);
-        Any snk_u_1 = py::box(std::pair<Any, Any>{py::box(
-                py::line_arg(tmp_3)), s});  SNK_DROP(tmp_3);
-        msg = py::dyn::mod(snk_u, snk_u_1);  SNK_KEEP(msg); SNK_DROP(snk_u); SNK_CHECK(1336);
+        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {s}));
+                SNK_KEEP(tmp_4); SNK_CHECK(1336);
+        msg = py::box(py::format("all arguments must be bytes, not ",
+                py::line_arg(tmp_3), " (", tmp_4, ")"));  SNK_KEEP(msg); SNK_DROP(tmp_3, tmp_4);
         // L1337: raise TypeError(msg)
         SNK_RAISE(py::exception_with<TypeError>(msg), 1337);
     }
             SNK_DROP(msg);
     // L1338: return s.decode('latin-1')
-    Any tmp_4 = py::dyn::callmethod(site_decode_1, s, {py::box(str("latin-1"))});  SNK_CHECK(1338);
-    return tmp_4;
+    Any tmp_5 = py::dyn::callmethod(site_decode_1, s, {py::box(str("latin-1"))});  SNK_CHECK(1338);
+    return tmp_5;
 }
 
 diff_bytes::diff_bytes(Any dfunc, Any a, Any b, bytes fromfile, bytes tofile, bytes fromfiledate,
@@ -5013,21 +5013,20 @@ bool Differ_Zudump::snk_h_step(Any& out)
         // L916: """Generate comparison results for a same-tagged range."""
         tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
         i = tmp_1;
-        tmp_4 = py::box(py::dyn::index_value(lo));  SNK_LEAVE_PASS();
-        tmp_5 = py::dyn::to_int(tmp_4);  SNK_LEAVE_PASS();
-        _dyn_i_917_8_from_1 = tmp_5;
-        tmp_6 = py::box(py::dyn::index_value(hi));  SNK_LEAVE_PASS();
-        tmp_7 = py::dyn::to_int(tmp_6);  SNK_LEAVE_PASS();
-        _dyn_i_917_8_to_1 = tmp_7;
+        tmp_5 = py::box(py::dyn::index_value(lo));  SNK_LEAVE_PASS();
+        tmp_6 = py::dyn::to_int(tmp_5);  SNK_LEAVE_PASS();
+        _dyn_i_917_8_from_1 = tmp_6;
+        tmp_7 = py::box(py::dyn::index_value(hi));  SNK_LEAVE_PASS();
+        tmp_8 = py::dyn::to_int(tmp_7);  SNK_LEAVE_PASS();
+        _dyn_i_917_8_to_1 = tmp_8;
         _dyn_i_917_8_range_1 = py::RangeLoop<true>(_dyn_i_917_8_from_1, _dyn_i_917_8_to_1, 1);
         for (; _dyn_i_917_8_range_1.next(_dyn_i_917_8); ) {
             i = py::box(_dyn_i_917_8);
             // L918: yield '%s %s' % (tag, x[i])
-            snk_u = py::box(str("%s %s"));
-            tmp_2 = py::dyn::getitem(x, i);  SNK_LEAVE_PASS();
-            snk_u_1 = py::box(std::pair<Any, Any>{tag, tmp_2});
-            tmp_3 = py::dyn::mod(snk_u, snk_u_1);  SNK_LEAVE_PASS();
-            out = tmp_3;  SNK_KEEP(out);
+            tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tag}));  SNK_LEAVE_PASS();
+            tmp_3 = py::dyn::getitem(x, i);  SNK_LEAVE_PASS();
+            tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_3}));  SNK_LEAVE_PASS();
+            out = py::box(py::format(tmp_2, " ", tmp_4));  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
@@ -6174,9 +6173,11 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                                     btags = tmp_75;
                                 } else {
                                     // L1014: raise ValueError('unknown tag %r' % (tag,))
-                                    tmp_76 = py::dyn::mod(py::box(str("unknown tag %r")),
-                                            py::box(std::tuple<Any>{tag}));  SNK_LEAVE_PASS();
-                                    py::raise(py::exception_with<ValueError>(tmp_76));
+                                    tmp_76 = py::dyn::as_str(
+                                            py::dyn::run(py::dyn::Op(30), "", {tag}));
+                                            SNK_LEAVE_PASS();
+                                    py::raise(py::exception_with<ValueError>(
+                                            py::box(py::format("unknown tag ", tmp_76))));
                                     state = -1;
                                     return py::raised_out(this);
                                 }
@@ -6340,13 +6341,13 @@ bool Differ_compare::body_1(str& out)
                             g = py::dyn::from_iterator(_dump_3);
                         } else {
                             // L911: raise ValueError('unknown tag %r' % (tag,))
-                            tmp_14 = py::dyn::mod(py::box(str("unknown tag %r")),
-                                    py::box(std::tuple<Any>{tag}));
+                            tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tag}));
                             if (py::raised()) {
                                 tstate_1 = 0;
                                 return false;
                             }
-                            py::raise(py::exception_with<ValueError>(tmp_14));
+                            py::raise(py::exception_with<ValueError>(
+                                    py::box(py::format("unknown tag ", tmp_14))));
                             tstate_1 = 0;
                             return false;
                         }
@@ -9027,43 +9028,50 @@ Any HtmlDiff::_format_line(Any side, Any flag, Any linenum, Any text)
     static constinit const py::dyn::Site site_replace_4{"replace"};
     static constinit const py::dyn::Site site_rstrip_1{"rstrip"};
     Any id = py::dyn::unbound();  SNK_CHECK(1922);
-            SNK_ROOTS_IN(py::ctx(), this, side, linenum, text, id, (Any) snk_u, (Any) tmp_3,
-                    (Any) tmp_5, (Any) tmp_6);
+            SNK_ROOTS_IN(py::ctx(), this, side, flag, linenum, text, id, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3, (str) tmp_4, (str) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
+                    (str) tmp_9, (str) tmp_10, (str) tmp_11);
     SNK_TRY {
         // L1930: linenum = '%d' % linenum
-        Any tmp_1 = py::dyn::mod(py::box(str("%d")), linenum);  SNK_CHECK(1930);
+        Any tmp_1 = py::dyn::mod(py::box(str("%d")), linenum);  SNK_KEEP(tmp_1); SNK_CHECK(1930);
         linenum = tmp_1;  SNK_KEEP(linenum);
         // L1931: id = ' id="%s%s"' % (self._prefix[side],linenum)
-        Any snk_u = py::box(str(" id=\"%s%s\""));  SNK_KEEP(snk_u);
-        Any tmp_2 = py::dyn::getattr(site_prefix_1, py::box(this));  SNK_CHECK(1931);
+        Any tmp_2 = py::dyn::getattr(site_prefix_1, py::box(this));
+                SNK_KEEP(tmp_2); SNK_CHECK(1931);
         Any tmp_3 = py::dyn::getitem(tmp_2, side);  SNK_KEEP(tmp_3); SNK_CHECK(1931);
-        Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_3, linenum});  SNK_DROP(tmp_3);
-        Any tmp_4 = py::dyn::mod(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(1931);
-        id = tmp_4;  SNK_KEEP(id);
+        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_3}));
+                SNK_KEEP(tmp_4); SNK_CHECK(1931);
+        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {linenum}));
+                SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(1931);
+        id = py::box(py::format(" id=\"", tmp_4, tmp_5, "\""));
+                SNK_KEEP(id); SNK_DROP(tmp_4, tmp_5);
     } SNK_EXCEPT(TypeError) {
         id = py::box(str(""));  SNK_KEEP(id);
-    } SNK_END_GUARD  SNK_DROP(side); SNK_PASS();
+    } SNK_END_TRY
     // L1936: text=text.replace("&","&amp;").replace(">","&gt;").replace("<","&lt;")
-    Any tmp_5 = py::dyn::callmethod(site_replace_1, text,
-            {py::box(str("&")), py::box(str("&amp;"))});  SNK_KEEP(tmp_5); SNK_CHECK(1936);
-    Any tmp_6 = py::dyn::callmethod(site_replace_2, tmp_5,
-            {py::box(str(">")), py::box(str("&gt;"))});
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(1936);
-    text = py::dyn::callmethod(site_replace_3, tmp_6, {py::box(str("<")), py::box(str("&lt;"))});
-            SNK_KEEP(text); SNK_DROP(tmp_6); SNK_CHECK(1936);
+    Any tmp_6 = py::dyn::callmethod(site_replace_1, text,
+            {py::box(str("&")), py::box(str("&amp;"))});  SNK_KEEP(tmp_6); SNK_CHECK(1936);
+    Any tmp_7 = py::dyn::callmethod(site_replace_2, tmp_6,
+            {py::box(str(">")), py::box(str("&gt;"))});  SNK_KEEP(tmp_7); SNK_CHECK(1936);
+    text = py::dyn::callmethod(site_replace_3, tmp_7, {py::box(str("<")), py::box(str("&lt;"))});
+            SNK_KEEP(text); SNK_CHECK(1936);
 
     // L1939: text = text.replace(' ','&nbsp;').rstrip()
-    Any tmp_7 = py::dyn::callmethod(site_replace_4, text,
-            {py::box(str(" ")), py::box(str("&nbsp;"))});  SNK_CHECK(1939);
-    text = py::dyn::callmethod(site_rstrip_1, tmp_7, {});  SNK_KEEP(text); SNK_CHECK(1939);
-
+    Any tmp_8 = py::dyn::callmethod(site_replace_4, text,
+            {py::box(str(" ")), py::box(str("&nbsp;"))});  SNK_KEEP(tmp_8); SNK_CHECK(1939);
+    text = py::dyn::callmethod(site_rstrip_1, tmp_8, {});  SNK_KEEP(text); SNK_CHECK(1939);
     // L1941: return '<td class="diff_header"%s>%s</td><td nowrap="nowrap">%s</td>' \ (end of line)
     //               % (id,linenum,text)
-    Any tmp_8 =
-            py::dyn::mod(
-            py::box(str("<td class=\"diff_header\"%s>%s</td><td nowrap=\"nowrap\">%s</td>")),
-            py::box(std::tuple<Any, Any, Any>{id, linenum, text}));  SNK_CHECK(1941);
-    return tmp_8;
+    str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {id}));
+            SNK_KEEP(tmp_9); SNK_CHECK(1942);
+
+    str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {linenum}));
+            SNK_KEEP(tmp_10); SNK_CHECK(1942);
+    str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {text}));
+            SNK_KEEP(tmp_11); SNK_DROP(flag, id, linenum, side, text, tmp_6, tmp_7, tmp_8);
+            SNK_CHECK(1942);
+    return py::box(py::format("<td class=\"diff_header\"",
+            py::line_arg(tmp_9), ">", tmp_10, "</td><td nowrap=\"nowrap\">", tmp_11, "</td>"));
 }
 
 // L1944: def _make_prefix(self):
@@ -9311,9 +9319,9 @@ str HtmlDiff::make_table(Any fromlines, Any tolines, str fromdesc, str todesc, b
                     (Int) _dyn_i_2050_8_from_1, (Int) tmp_2, (Int) _dyn_i_2050_8_to_1,
                     (py::RangeLoop<true>) _dyn_i_2050_8_range_1, (Int) _dyn_i_2050_8_big_1,
                     (Any) tmp_3, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) snk_u, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
-                    (Any) tmp_15, (str) tmp_16, (Any) snk_u_2, (Any) tmp_17, (Any) tmp_18,
-                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23);
+                    (Any) tmp_11, (str) tmp_12, (Any) tmp_13, (str) tmp_14, (Any) tmp_15,
+                    (str) tmp_16, (Any) snk_u, (Any) tmp_17, (Any) tmp_18, (Any) tmp_20,
+                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23);
 
     _make_prefix();  SNK_CHECK(2022);
 
@@ -9438,18 +9446,18 @@ str HtmlDiff::make_table(Any fromlines, Any tolines, str fromdesc, str todesc, b
         //            '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
         //            '<th class="diff_next"><br /></th>',
         //            '<th colspan="2" class="diff_header">%s</th>' % todesc)
-        Any snk_u = py::box(str("<thead><tr>%s%s%s%s</tr></thead>"));  SNK_KEEP(snk_u);
-        Any tmp_11 = py::box(str("<th class=\"diff_next\"><br /></th>"));  SNK_KEEP(tmp_11);
-        Any tmp_12 = py::dyn::mod(py::box(str("<th colspan=\"2\" class=\"diff_header\">%s</th>")),
-                py::box(fromdesc));  SNK_KEEP(tmp_12); SNK_CHECK(2062);
-        Any tmp_13 = py::box(str("<th class=\"diff_next\"><br /></th>"));  SNK_KEEP(tmp_13);
-        Any tmp_14 = py::dyn::mod(py::box(str("<th colspan=\"2\" class=\"diff_header\">%s</th>")),
-                py::box(todesc));  SNK_KEEP(tmp_14); SNK_CHECK(2064);
-        Any snk_u_1 = py::box(std::tuple<Any, Any, Any, Any>{tmp_11,
-                tmp_12, tmp_13,
-                tmp_14});  SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14);
-        header_row = py::dyn::mod(snk_u, snk_u_1);
-                SNK_KEEP(header_row); SNK_DROP(snk_u); SNK_CHECK(2064);
+        Any tmp_11 = py::dyn::mod(py::box(str("<th colspan=\"2\" class=\"diff_header\">%s</th>")),
+                py::box(fromdesc));  SNK_KEEP(tmp_11); SNK_CHECK(2062);
+        str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_11}));
+                SNK_KEEP(tmp_12); SNK_CHECK(2062);
+        Any tmp_13 = py::dyn::mod(py::box(str("<th colspan=\"2\" class=\"diff_header\">%s</th>")),
+                py::box(todesc));  SNK_KEEP(tmp_13); SNK_CHECK(2064);
+        str tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_13}));
+                SNK_KEEP(tmp_14); SNK_DROP(tmp_11, tmp_13); SNK_CHECK(2064);
+        header_row = py::box(py::format("<thead><tr>", "<th class=\"diff_next\"><br /></th>",
+                py::line_arg(tmp_12), "<th class=\"diff_next\"><br /></th>",
+                py::line_arg(tmp_14), "</tr></thead>"));
+                SNK_KEEP(header_row); SNK_DROP(tmp_12, tmp_14);
     } else {
         header_row = py::box(str(""));  SNK_KEEP(header_row);
     }
@@ -9462,16 +9470,16 @@ str HtmlDiff::make_table(Any fromlines, Any tolines, str fromdesc, str todesc, b
             SNK_KEEP(tmp_15); SNK_CHECK(2068);
     str tmp_16 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {s}));
             SNK_KEEP(tmp_16); SNK_CHECK(2069);
-    Any snk_u_2 = py::box(
-            py::line_arg(tmp_16));  SNK_KEEP(snk_u_2);
+    Any snk_u = py::box(
+            py::line_arg(tmp_16));  SNK_KEEP(snk_u);
     Any tmp_17 = py::dyn::getattr(site_prefix_1, py::box(this));  SNK_KEEP(tmp_17); SNK_CHECK(2071);
     Any tmp_18 = py::dyn::getitem(tmp_17, py::box(Int(1)));  SNK_KEEP(tmp_18); SNK_CHECK(2071);
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "dict/data_rows,header_row,prefix",
-            {snk_u_2, header_row,
+            {snk_u, header_row,
             tmp_18});
             SNK_DROP(_collect_lines_1, _convert_flags_1, _tab_newline_replace_1, context_lines);
             SNK_DROP(diffs, flaglist, fmt, fromdesc, fromlines, fromlist, header_row, i);
-            SNK_DROP(next_href, next_id, numlines, s, snk_u_2, tmp_16, tmp_17, tmp_18);
+            SNK_DROP(next_href, next_id, numlines, s, snk_u, tmp_16, tmp_17, tmp_18);
             SNK_DROP(todesc, tolines, tolist, values_1, values_2, values_3); SNK_CHECK(2071);
     table = py::dyn::mod(tmp_15, tmp_19);  SNK_KEEP(table); SNK_DROP(tmp_15); SNK_CHECK(2071);
 
@@ -9569,23 +9577,21 @@ list<str> get_close_matches(str word, Any possibilities, Int n, double cutoff)
     Any result = py::dyn::unbound();  SNK_CHECK(708);
     Any s = py::dyn::unbound();  SNK_CHECK(708);
     Any x = py::dyn::unbound();  SNK_CHECK(708);
-            SNK_ROOTS_IN(py::ctx(), word, possibilities, n, result, s, x,
+            SNK_ROOTS_IN(py::ctx(), word, possibilities, n, result, s, x, (str) value_1,
                     (SequenceMatcher*) sequencematcher_1, (Any) _dyn_x_743_4,
-                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) tmp_6,
-                    (Any) tmp_8, (Any) tmp_10, (Any) tmp_11, (list<str>) comp, (Any) item753_18,
+                    (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1, (Any) tmp_2, (Any) tmp_4,
+                    (Any) tmp_6, (Any) tmp_8, (Any) tmp_9, (list<str>) comp, (Any) item753_18,
                     (Iterator<Any>*) generator_2, (py::shadow::ErasedWide) held);
 
     if (!(n > 0)) {
         // L737: raise ValueError("n must be > 0: %r" % (n,))
-        Any tmp_1 = py::dyn::mod(py::box(str("n must be > 0: %r")),
-                py::box(std::tuple<Any>{py::box(n)}));  SNK_CHECK(737);
-        SNK_RAISE(py::exception_with<ValueError>(tmp_1), 737);
+        str value_1 = py::format("n must be > 0: ", n);  SNK_KEEP(value_1); SNK_CHECK(737);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 737);
     }
     if (!(0.0 <= cutoff && cutoff <= 1.0)) {
         // L739: raise ValueError("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
-        Any tmp_2 = py::dyn::mod(py::box(str("cutoff must be in [0.0, 1.0]: %r")),
-                py::box(std::tuple<Any>{py::box(cutoff)}));  SNK_CHECK(739);
-        SNK_RAISE(py::exception_with<ValueError>(tmp_2), 739);
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(py::format("cutoff must be in [0.0, 1.0]: ", cutoff))), 739);
     }
     result = py::box(list<Any>());  SNK_KEEP(result);
     // L741: s = SequenceMatcher()
@@ -9601,9 +9607,9 @@ list<str> get_close_matches(str word, Any possibilities, Int n, double cutoff)
     //              s.quick_ratio() >= cutoff and \ (end of line)
     //              s.ratio() >= cutoff:
     //               result.append((s.ratio(), x))
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {possibilities}));
-            SNK_KEEP(tmp_3); SNK_CHECK(743);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
+    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {possibilities}));
+            SNK_KEEP(tmp_1); SNK_CHECK(743);
+    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_x_743_4)) {  SNK_KEEP(_dyn_x_743_4);
         x = _dyn_x_743_4;  SNK_KEEP(x);
         py::dyn::callmethod(site_set_seq1_1, s, {x});  SNK_CHECK(744);
@@ -9611,26 +9617,26 @@ list<str> get_close_matches(str word, Any possibilities, Int n, double cutoff)
         //          s.quick_ratio() >= cutoff and \ (end of line)
         //          s.ratio() >= cutoff:
         //           result.append((s.ratio(), x))
-        Any tmp_4 = py::dyn::callmethod(site_real_quick_ratio_1, s, {});
-                SNK_KEEP(tmp_4); SNK_CHECK(745);
-        bool tmp_5 = py::dyn::ge(tmp_4, py::box(cutoff));  SNK_DROP(tmp_4); SNK_CHECK(745);
-        if (tmp_5) {
-            Any tmp_6 = py::dyn::callmethod(site_quick_ratio_1, s, {});
-                    SNK_KEEP(tmp_6); SNK_CHECK(746);
-            bool tmp_7 = py::dyn::ge(tmp_6, py::box(cutoff));  SNK_DROP(tmp_6); SNK_CHECK(746);
+        Any tmp_2 = py::dyn::callmethod(site_real_quick_ratio_1, s, {});
+                SNK_KEEP(tmp_2); SNK_CHECK(745);
+        bool tmp_3 = py::dyn::ge(tmp_2, py::box(cutoff));  SNK_DROP(tmp_2); SNK_CHECK(745);
+        if (tmp_3) {
+            Any tmp_4 = py::dyn::callmethod(site_quick_ratio_1, s, {});
+                    SNK_KEEP(tmp_4); SNK_CHECK(746);
+            bool tmp_5 = py::dyn::ge(tmp_4, py::box(cutoff));  SNK_DROP(tmp_4); SNK_CHECK(746);
             if (
-                    tmp_7) {
-                Any tmp_8 = py::dyn::callmethod(site_ratio_1, s, {});
-                        SNK_KEEP(tmp_8); SNK_CHECK(747);
-                bool tmp_9 = py::dyn::ge(tmp_8, py::box(cutoff));  SNK_DROP(tmp_8); SNK_CHECK(747);
+                    tmp_5) {
+                Any tmp_6 = py::dyn::callmethod(site_ratio_1, s, {});
+                        SNK_KEEP(tmp_6); SNK_CHECK(747);
+                bool tmp_7 = py::dyn::ge(tmp_6, py::box(cutoff));  SNK_DROP(tmp_6); SNK_CHECK(747);
                 if (
-                        tmp_9) {
+                        tmp_7) {
                     // L748: result.append((s.ratio(), x))
-                    Any tmp_10 = py::dyn::callmethod(site_ratio_2, s, {});
-                            SNK_KEEP(tmp_10); SNK_CHECK(748);
+                    Any tmp_8 = py::dyn::callmethod(site_ratio_2, s, {});
+                            SNK_KEEP(tmp_8); SNK_CHECK(748);
                     py::dyn::callmethod(site_append_1, result,
-                            {py::box(std::pair<Any, Any>{tmp_10, x})});
-                            SNK_DROP(tmp_10); SNK_CHECK(748);
+                            {py::box(std::pair<Any, Any>{tmp_8, x})});
+                            SNK_DROP(tmp_8); SNK_CHECK(748);
                 }
             }
         }
@@ -9638,23 +9644,23 @@ list<str> get_close_matches(str word, Any possibilities, Int n, double cutoff)
             SNK_KEEP(_dyn_x_743_4); SNK_CHECK(743);
 
     // L751: result = sorted(result, reverse=True)[:n]
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "sorted/reverse", {result, py::box(true)});
-            SNK_KEEP(tmp_11); SNK_CHECK(751);
-    result = py::dyn::run(py::dyn::Op(44), "", {tmp_11, Any(), py::box(n), Any()});
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted/reverse", {result, py::box(true)});
+            SNK_KEEP(tmp_9); SNK_CHECK(751);
+    result = py::dyn::run(py::dyn::Op(44), "", {tmp_9, Any(), py::box(n), Any()});
             SNK_KEEP(result); SNK_CHECK(751);
     list<str> comp;  SNK_KEEP(comp);
     Any item753_18;  SNK_KEEP(item753_18);
     // L753: [x for score, x in result]
-    Iterator<Any>* tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {result}));
+    Iterator<Any>* tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {result}));
             SNK_DROP(_dyn_x_743_4, generator_1, n, possibilities, result, s, sequencematcher_1);
-            SNK_DROP(tmp_11, tmp_3, word, x); SNK_CHECK(753);
-    Iterator<Any>* generator_2 = tmp_12;  SNK_KEEP(generator_2);
+            SNK_DROP(tmp_1, tmp_9, word, x); SNK_CHECK(753);
+    Iterator<Any>* generator_2 = tmp_10;  SNK_KEEP(generator_2);
     while (generator_2->next(item753_18)) {  SNK_KEEP(item753_18);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item753_18, 2));  SNK_KEEP(held);
         auto& [score, x_2] = held;  SNK_CHECK(753);
         // L753: [x for score, x in result]
-        str tmp_13 = py::dyn::to_str(x_2);  SNK_CHECK(753);
-        comp.append(tmp_13);
+        str tmp_11 = py::dyn::to_str(x_2);  SNK_CHECK(753);
+        comp.append(tmp_11);
     }
             SNK_KEEP(item753_18); SNK_CHECK(753);
     return comp;
@@ -9845,10 +9851,10 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
             SNK_ROOTS_IN(py::ctx(), a, b, _dyn_args, (Any) args, (Any) arg, (Any) tmp_2,
-                    (Any) snk_u, (Any) tmp_3, (str) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_9,
-                    (Any) snk_u_2, (Any) tmp_10, (str) tmp_11, (Any) tmp_12, (Any) tmp_13,
-                    (Any) snk_u_4, (Any) tmp_16, (Any) snk_u_5, (Any) tmp_19, (Any) _dyn_arg_1317_4,
-                    (Iterator<Any>*) generator_1);
+                    (Any) tmp_3, (str) tmp_4, (Any) tmp_5, (str) tmp_6, (Any) tmp_8, (Any) tmp_9,
+                    (str) tmp_10, (Any) tmp_11, (str) tmp_12, (Any) snk_u, (Any) tmp_14,
+                    (Any) snk_u_1, (Any) tmp_17, (Any) _dyn_arg_1317_4, (Iterator<Any>*) tmp_19,
+                    (Iterator<Any>*) generator_1, (str) tmp_20);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
     Any arg = py::dyn::unbound();  SNK_KEEP(arg); SNK_CHECK(1305);
@@ -9861,78 +9867,75 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
         if (!py::any_is_str(tmp_2)) {
             // L1306: raise TypeError('lines to compare must be str, not %s (%r)' %
             //                        (type(a[0]).__name__, a[0]))
-            Any snk_u = py::box(str("lines to compare must be str, not %s (%r)"));  SNK_KEEP(snk_u);
             Any tmp_3 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK(1307);
             str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_3}));
-                    SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(1307);
-            Any tmp_5 = py::box(
-                    py::line_arg(tmp_4));  SNK_KEEP(tmp_5); SNK_DROP(tmp_4);
-            Any tmp_6 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(tmp_6); SNK_CHECK(1307);
-            Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_5, tmp_6});  SNK_DROP(tmp_5, tmp_6);
-            Any tmp_7 = py::dyn::mod(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(1307);
-            SNK_RAISE(py::exception_with<TypeError>(tmp_7), 1306);
+                    SNK_KEEP(tmp_4); SNK_CHECK(1307);
+            Any tmp_5 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(tmp_5); SNK_CHECK(1307);
+            str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_5}));
+                    SNK_KEEP(tmp_6); SNK_CHECK(1307);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("lines to compare must be str, not ",
+                    py::line_arg(tmp_4), " (", tmp_6, ")"))), 1306);
         }
                 SNK_DROP(tmp_2);
     }
     // L1308: if b and not isinstance(b[0], str):
     //            raise TypeError('lines to compare must be str, not %s (%r)' %
     //                            (type(b[0]).__name__, b[0]))
-    bool tmp_8 = py::dyn::truth(b);  SNK_CHECK(1308);
-    if (tmp_8) {
-        Any tmp_9 = py::dyn::getitem(b, py::box(Int(0)));  SNK_KEEP(tmp_9); SNK_CHECK(1308);
-        if (!py::any_is_str(tmp_9)) {
+    bool tmp_7 = py::dyn::truth(b);  SNK_CHECK(1308);
+    if (tmp_7) {
+        Any tmp_8 = py::dyn::getitem(b, py::box(Int(0)));  SNK_KEEP(tmp_8); SNK_CHECK(1308);
+        if (!py::any_is_str(tmp_8)) {
             // L1309: raise TypeError('lines to compare must be str, not %s (%r)' %
             //                        (type(b[0]).__name__, b[0]))
-            Any snk_u_2 = py::box(str("lines to compare must be str, not %s (%r)"));
-                    SNK_KEEP(snk_u_2);
-            Any tmp_10 = py::dyn::getitem(b, py::box(Int(0)));  SNK_KEEP(tmp_10); SNK_CHECK(1310);
-            str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_10}));
-                    SNK_KEEP(tmp_11); SNK_DROP(tmp_10); SNK_CHECK(1310);
-            Any tmp_12 = py::box(
-                    py::line_arg(tmp_11));  SNK_KEEP(tmp_12); SNK_DROP(tmp_11);
-            Any tmp_13 = py::dyn::getitem(b, py::box(Int(0)));  SNK_KEEP(tmp_13); SNK_CHECK(1310);
-            Any snk_u_3 = py::box(std::pair<Any, Any>{tmp_12, tmp_13});  SNK_DROP(tmp_12, tmp_13);
-            Any tmp_14 = py::dyn::mod(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK(1310);
-            SNK_RAISE(py::exception_with<TypeError>(tmp_14), 1309);
+            Any tmp_9 = py::dyn::getitem(b, py::box(Int(0)));  SNK_KEEP(tmp_9); SNK_CHECK(1310);
+            str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_9}));
+                    SNK_KEEP(tmp_10); SNK_CHECK(1310);
+            Any tmp_11 = py::dyn::getitem(b, py::box(Int(0)));  SNK_KEEP(tmp_11); SNK_CHECK(1310);
+            str tmp_12 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_11}));
+                    SNK_KEEP(tmp_12); SNK_CHECK(1310);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("lines to compare must be str, not ",
+                    py::line_arg(tmp_10), " (", tmp_12, ")"))), 1309);
         }
-                SNK_DROP(tmp_9);
+                SNK_DROP(tmp_8);
     }
     if (py::any_is_str(a)) {
         // L1312: raise TypeError('input must be a sequence of strings, not %s' %
         //                        type(a).__name__)
-        Any snk_u_4 = py::box(str("input must be a sequence of strings, not %s"));
-                SNK_KEEP(snk_u_4);
-        Any tmp_15 = py::dyn::run(py::dyn::Op(49), "type", {a});  SNK_CHECK(1313);
-        Any tmp_16 = py::dyn::getattr(site_name_1, tmp_15);  SNK_KEEP(tmp_16); SNK_CHECK(1313);
-        Any tmp_17 = py::dyn::mod(snk_u_4,
-                py::line_arg(tmp_16));  SNK_DROP(snk_u_4, tmp_16); SNK_CHECK(1313);
-        SNK_RAISE(py::exception_with<TypeError>(tmp_17), 1312);
+        Any snk_u = py::box(str("input must be a sequence of strings, not %s"));  SNK_KEEP(snk_u);
+        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "type", {a});  SNK_CHECK(1313);
+        Any tmp_14 = py::dyn::getattr(site_name_1, tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(1313);
+        Any tmp_15 = py::dyn::mod(snk_u,
+                py::line_arg(tmp_14));  SNK_DROP(snk_u, tmp_14); SNK_CHECK(1313);
+        SNK_RAISE(py::exception_with<TypeError>(tmp_15), 1312);
     }
     if (py::any_is_str(b)) {
         // L1315: raise TypeError('input must be a sequence of strings, not %s' %
         //                        type(b).__name__)
-        Any snk_u_5 = py::box(str("input must be a sequence of strings, not %s"));
-                SNK_KEEP(snk_u_5);
-        Any tmp_18 = py::dyn::run(py::dyn::Op(49), "type", {b});  SNK_CHECK(1316);
-        Any tmp_19 = py::dyn::getattr(site_name_2, tmp_18);  SNK_KEEP(tmp_19); SNK_CHECK(1316);
-        Any tmp_20 = py::dyn::mod(snk_u_5,
-                py::line_arg(tmp_19));  SNK_DROP(snk_u_5, tmp_19); SNK_CHECK(1316);
-        SNK_RAISE(py::exception_with<TypeError>(tmp_20), 1315);
+        Any snk_u_1 = py::box(str("input must be a sequence of strings, not %s"));
+                SNK_KEEP(snk_u_1);
+        Any tmp_16 = py::dyn::run(py::dyn::Op(49), "type", {b});  SNK_CHECK(1316);
+        Any tmp_17 = py::dyn::getattr(site_name_2, tmp_16);  SNK_KEEP(tmp_17); SNK_CHECK(1316);
+        Any tmp_18 = py::dyn::mod(snk_u_1,
+                py::line_arg(tmp_17));  SNK_DROP(snk_u_1, tmp_17); SNK_CHECK(1316);
+        SNK_RAISE(py::exception_with<TypeError>(tmp_18), 1315);
     }
     Any _dyn_arg_1317_4;  SNK_KEEP(_dyn_arg_1317_4);
     // L1317: for arg in args:
     //            if not isinstance(arg, str):
     //                raise TypeError('all arguments must be str, not: %r' % (arg,))
-    Iterator<Any>* tmp_21 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {args}));
-            SNK_DROP(_dyn_args, a, args, b); SNK_CHECK(1317);
-    Iterator<Any>* generator_1 = tmp_21;  SNK_KEEP(generator_1);
+    Iterator<Any>* tmp_19 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {args}));
+            SNK_KEEP(tmp_19); SNK_CHECK(1317);
+    Iterator<Any>* generator_1 = tmp_19;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_arg_1317_4)) {  SNK_KEEP(_dyn_arg_1317_4);
         arg = _dyn_arg_1317_4;  SNK_KEEP(arg);
         if (!py::any_is_str(arg)) {
             // L1319: raise TypeError('all arguments must be str, not: %r' % (arg,))
-            Any tmp_22 = py::dyn::mod(py::box(str("all arguments must be str, not: %r")),
-                    py::box(std::tuple<Any>{arg}));  SNK_CHECK(1319);
-            SNK_RAISE(py::exception_with<TypeError>(tmp_22), 1319);
+            str tmp_20 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {arg}));
+                    SNK_KEEP(tmp_20); SNK_CHECK(1319);
+            SNK_RAISE(py::exception_with<TypeError>(
+                    py::box(py::format("all arguments must be str, not: ", tmp_20))), 1319);
         }
     }
             SNK_KEEP(_dyn_arg_1317_4); SNK_CHECK(1317);
@@ -11043,17 +11046,16 @@ void Differ_Zudump::trace_fields(py::Tracer& t) const
     py::trace(t, this->i);
     py::trace(t, this->_dyn_i_917_8);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
-    py::trace(t, this->_dyn_i_917_8_from_1);
     py::trace(t, this->tmp_6);
+    py::trace(t, this->_dyn_i_917_8_from_1);
     py::trace(t, this->tmp_7);
+    py::trace(t, this->tmp_8);
     py::trace(t, this->_dyn_i_917_8_to_1);
     py::trace(t, this->_dyn_i_917_8_range_1);
-    py::trace(t, this->snk_u);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->snk_u_1);
     py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
 }
 
 SNK_GENERATOR_TABLES(Differ_Zudump, "Differ__dump");

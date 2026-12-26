@@ -644,7 +644,8 @@ void spreads()
 // L116: def errors() -> None:
 void errors()
 {
-    SNK_DEF("errors", 116, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2, (str) tmp_3);
+    SNK_DEF("errors", 116, void);
+    SNK_ROOTS((str) print_text1, (str) print_text1_2, (str) print_text1_3);
 
     SNK_TRY {
         // L118: print(find("a", "", "b"))
@@ -653,8 +654,9 @@ void errors()
         py::print(find_1);  SNK_CHECK_GC(118);
     } SNK_EXCEPT(ValueError, e) {
         // L120: print("ValueError:", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
-        py::print("ValueError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(120);
+        py::print_with(" ", " ", "ValueError:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(120);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(120);
     } SNK_END_TRY
     SNK_TRY {
         // L122: print(sum(1, 2, 2**70))
@@ -669,8 +671,9 @@ void errors()
         py::print(sum_1);  SNK_CHECK_GC(122);
     } SNK_EXCEPT(OverflowError, e) {
         // L124: print("OverflowError:", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(124);
-        py::print("OverflowError:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(124);
+        py::print_with(" ", " ", "OverflowError:");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(124);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(124);
     } SNK_END_TRY
     SNK_TRY {
         // L126: print(sum(1, *[2**70, 1]))
@@ -685,8 +688,9 @@ void errors()
         py::print(sum_2);  SNK_CHECK_GC(126);
     } SNK_EXCEPT(OverflowError, e) {
         // L128: print("OverflowError:", e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(128);
-        py::print("OverflowError:", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(128);
+        py::print_with(" ", " ", "OverflowError:");  SNK_GC();
+        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(128);
+        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(128);
     } SNK_END_TRY
     // L129: print(sum(1, 2**62))
     std::int64_t sum_3 = py::host_call(controls::sum, 1,

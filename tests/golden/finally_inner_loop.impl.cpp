@@ -79,8 +79,9 @@ void nested()
                 }
             } SNK_EXCEPT(ValueError, e) {
                 // L34: print("caught", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(34);
-                py::print("caught", tmp_1);  SNK_CHECK(34);
+                py::print_with(" ", " ", "caught");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(34);
+                py::print(print_text1);  SNK_CHECK(34);
             } SNK_FINALLY {
                 for (std::int64_t j = 0; j < 5; j++) {  SNK_GC();
                     if (j == 2) {

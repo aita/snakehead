@@ -118,7 +118,7 @@ def main() -> None:
     print(e == e, e != e, g == g, [e] == [e], [D(a, 1)] == [D(a, 1)])
     print(T((a, 1), n) == T((a, 1), N(a, 1)), T((a, 1), n) == T((b, 1), n))
     nan = float("nan")
-    print((nan,) == (float("nan"),), F(nan) == F(float("nan")), F(1.0) == F(1.0))
+    print((nan,) == (nan,), F(nan) == F(nan), F(1.0) == F(1.0))
 
 
 main()

@@ -22,6 +22,8 @@ using py::Any, py::Int, py::Object;
 
 export namespace snk::dynamic_declined_by_name {
 
+inline constexpr const char* snk_file_ = "dynamic_declined_by_name.py";
+
 // L7: class A:
 struct A : Object {
     static const py::GcType gc_type;
@@ -47,7 +49,7 @@ struct A : Object {
 };
 
 // L25: class T:
-struct T : Object {
+struct snk_h_type_T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
@@ -99,14 +101,35 @@ inline bool snk_h_set_Zudyn_x_86_0{};
 inline M* o{};
 inline bool snk_h_set_o{};
 
-// L35: def div(a, b):
-SNK_SMALL Any div(Any a, Any b);
+template <class T> Any div(A* a, T b);
+
+template <> inline Any div<Int>(A* a, Int b)
+{
+    SNK_DEF("div", 35, Any);  SNK_ROOTS(b, (Any) tmp_1, (Any) tmp_2);
+
+    // L36: return a / b
+    Any tmp_1 = py::box(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    Any tmp_2 = py::dyn::truediv(tmp_1, py::box(b));
+            SNK_KEEP(tmp_2); SNK_DROP(b, tmp_1); SNK_CHECK_GC(36);
+    return tmp_2;
+}
+
+template <> inline Any div<A*>(A* a, A* b)
+{
+    SNK_DEF("div", 35, Any);  SNK_ROOTS(b, (Any) tmp_1, (Any) tmp_2);
+
+    // L36: return a / b
+    Any tmp_1 = py::box(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    Any tmp_2 = py::box(b);  SNK_KEEP(tmp_2); SNK_DROP(b); SNK_CHECK_GC(36);
+    Any tmp_3 = py::dyn::truediv(tmp_1, tmp_2);  SNK_CHECK(36);
+    return tmp_3;
+}
 
 // L39: def add(a, b):
 SNK_SMALL Any add(A* a, Int b);
 
 // L43: def less(a, b):
-SNK_SMALL bool less(T* a, T* b);
+SNK_SMALL bool less(snk_h_type_T* a, snk_h_type_T* b);
 
 // L82: def eq(a, b):
 SNK_SMALL Any eq(Any a, Any b);
@@ -179,16 +202,17 @@ inline const py::dyn::Param snk_dyn_T_params1_[] = {{"o", 0, false}};
 inline const py::dyn::Method snk_dyn_T_methods_[] = {
     {"__eq__", snk_dyn_T_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<T*>(o)->eq_(a[0])); }},
+         return py::box(static_cast<snk_h_type_T*>(o)->eq_(a[0])); }},
     {"__lt__", snk_dyn_T_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<T*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+         return py::box(static_cast<snk_h_type_T*>(o)->snk_u_ZuZult_Zu(a[0])); }},
 };
-inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_T_{&snk_h_type_T::descriptor, nullptr, 0,
+        snk_dyn_T_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<snk_h_type_T*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
-        &py::dyn::clone_object<T>};
+         return py::box(static_cast<const Object*>(py::make<snk_h_type_T>())); }, "T", 0, nullptr,
+        0, &py::dyn::clone_object<snk_h_type_T>};
 inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 // the names of class M for dynamic code (snakehead::dyn::ClassTable)

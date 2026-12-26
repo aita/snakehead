@@ -127,7 +127,7 @@ Any words(Any text)
 // L37: def main():
 void main()
 {
-    SNK_LARGE_FRAME(274472, void);
+    SNK_LARGE_FRAME(286712, void);
     SNK_DEF("main", 37, void);
 
     static constinit const py::dyn::Site site_upper_1{"upper"};
@@ -177,10 +177,10 @@ void main()
                     (Any) tmp_87, (Any) tmp_88, (Any) tmp_89, (Any) tmp_90, (Any) tmp_91,
                     (Any) tmp_92, (Any) tmp_93, (Any) tmp_95, (Any) tmp_96, (Any) tmp_97,
                     (Any) tmp_98, (Any) tmp_99, (Any) tmp_100, (Any) tmp_101, (Any) tmp_102,
-                    (Any) tmp_103, (str) tmp_105, (Any) tmp_106, (str) tmp_107, (Any) tmp_108,
-                    (str) tmp_109, (str) tmp_111, (Any) tmp_112, (str) tmp_113, (str) tmp_115,
-                    (Any) tmp_116, (str) tmp_117, (Any) tmp_118, (str) tmp_119, (Int) tmp_120,
-                    (str) tmp_121));
+                    (Any) tmp_103, (str) print_text1, (Any) tmp_105, (str) print_text1_2,
+                    (Any) tmp_106, (str) print_text1_3, (str) print_text1_4, (Any) tmp_108,
+                    (str) print_text1_5, (str) print_text1_6, (Any) tmp_110, (str) print_text1_7,
+                    (Any) tmp_111, (str) print_text1_8, (Int) tmp_112, (str) print_text1_9));
     x = py::box(Int(7));  SNK_KEEP(x); SNK_GC();
     y = py::box(Int(2));  SNK_KEEP(y); SNK_GC();
     // L40: print(x / y, x // y, x % y, -x, x ** 2, x ** -1, area(3, 4.5), abs(-2.5))
@@ -458,75 +458,83 @@ void main()
         py::print(tmp_104);  SNK_CHECK_GC(87);
     } SNK_EXCEPT(TypeError, e) {
         // L89: print("TypeError:", e)
-        str tmp_105 = py::exception_str(e);  SNK_KEEP(tmp_105); SNK_CHECK_GC(89);
-        py::print("TypeError:", tmp_105);  SNK_DROP(tmp_105); SNK_CHECK_GC(89);
+        py::print_with(" ", " ", "TypeError:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(89);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(89);
     } SNK_END_TRY
     SNK_TRY {
         // L91: print(xs[10])
-        Any tmp_106 = py::dyn::getitem(xs, py::box(Int(10)));  SNK_KEEP(tmp_106); SNK_CHECK_GC(91);
-        py::print(tmp_106);  SNK_DROP(tmp_106); SNK_CHECK_GC(91);
+        Any tmp_105 = py::dyn::getitem(xs, py::box(Int(10)));  SNK_KEEP(tmp_105); SNK_CHECK_GC(91);
+        py::print(tmp_105);  SNK_DROP(tmp_105); SNK_CHECK_GC(91);
     } SNK_EXCEPT(IndexError, e) {
         // L93: print("IndexError:", e)
-        str tmp_107 = py::exception_str(e);  SNK_KEEP(tmp_107); SNK_CHECK_GC(93);
-        py::print("IndexError:", tmp_107);  SNK_DROP(tmp_107); SNK_CHECK_GC(93);
+        py::print_with(" ", " ", "IndexError:");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(93);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(93);
     } SNK_END_TRY
     SNK_TRY {
         // L95: print(d["dog"])
-        Any tmp_108 = py::dyn::getitem(d, py::box(str("dog")));
-                SNK_KEEP(tmp_108); SNK_CHECK_GC(95);
-        py::print(tmp_108);  SNK_DROP(tmp_108); SNK_CHECK_GC(95);
+        Any tmp_106 = py::dyn::getitem(d, py::box(str("dog")));
+                SNK_KEEP(tmp_106); SNK_CHECK_GC(95);
+        py::print(tmp_106);  SNK_DROP(tmp_106); SNK_CHECK_GC(95);
     } SNK_EXCEPT(KeyError, e) {
         // L97: print("KeyError:", e)
-        str tmp_109 = py::exception_str(e);  SNK_KEEP(tmp_109); SNK_CHECK_GC(97);
-        py::print("KeyError:", tmp_109);  SNK_DROP(tmp_109); SNK_CHECK_GC(97);
+        py::print_with(" ", " ", "KeyError:");  SNK_GC();
+        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(97);
+        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(97);
     } SNK_END_TRY
     SNK_TRY {
         // L99: print(x < s)
-        bool tmp_110 = py::dyn::lt(x, s);  SNK_CHECK(99);
-        py::print(tmp_110);  SNK_GC();
+        bool tmp_107 = py::dyn::lt(x, s);  SNK_CHECK(99);
+        py::print(tmp_107);  SNK_GC();
     } SNK_EXCEPT(TypeError, e) {
         // L101: print("TypeError:", e)
-        str tmp_111 = py::exception_str(e);  SNK_KEEP(tmp_111); SNK_CHECK_GC(101);
-        py::print("TypeError:", tmp_111);  SNK_DROP(tmp_111); SNK_CHECK_GC(101);
+        py::print_with(" ", " ", "TypeError:");  SNK_GC();
+        str print_text1_4 = py::exception_str(e);  SNK_KEEP(print_text1_4); SNK_CHECK_GC(101);
+        py::print(print_text1_4);  SNK_DROP(print_text1_4); SNK_CHECK_GC(101);
     } SNK_END_TRY
     SNK_TRY {
         // L103: print(x / 0)
-        Any tmp_112 = py::dyn::truediv(x, py::box(Int(0)));  SNK_KEEP(tmp_112); SNK_CHECK_GC(103);
-        py::print(tmp_112);  SNK_DROP(tmp_112); SNK_CHECK_GC(103);
+        Any tmp_108 = py::dyn::truediv(x, py::box(Int(0)));  SNK_KEEP(tmp_108); SNK_CHECK_GC(103);
+        py::print(tmp_108);  SNK_DROP(tmp_108); SNK_CHECK_GC(103);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L105: print("ZeroDivisionError:", e)
-        str tmp_113 = py::exception_str(e);  SNK_KEEP(tmp_113); SNK_CHECK_GC(105);
-        py::print("ZeroDivisionError:", tmp_113);  SNK_DROP(tmp_113); SNK_CHECK_GC(105);
+        py::print_with(" ", " ", "ZeroDivisionError:");  SNK_GC();
+        str print_text1_5 = py::exception_str(e);  SNK_KEEP(print_text1_5); SNK_CHECK_GC(105);
+        py::print(print_text1_5);  SNK_DROP(print_text1_5); SNK_CHECK_GC(105);
     } SNK_END_TRY
     SNK_TRY {
         // L107: print(s.nope())
-        Any tmp_114 = py::dyn::callmethod(site_nope_1, s, {});  SNK_CHECK(107);
-        py::print(tmp_114);  SNK_CHECK_GC(107);
+        Any tmp_109 = py::dyn::callmethod(site_nope_1, s, {});  SNK_CHECK(107);
+        py::print(tmp_109);  SNK_CHECK_GC(107);
     } SNK_EXCEPT(AttributeError, e) {
         // L109: print("AttributeError:", e)
-        str tmp_115 = py::exception_str(e);  SNK_KEEP(tmp_115); SNK_CHECK_GC(109);
-        py::print("AttributeError:", tmp_115);  SNK_DROP(tmp_115); SNK_CHECK_GC(109);
+        py::print_with(" ", " ", "AttributeError:");  SNK_GC();
+        str print_text1_6 = py::exception_str(e);  SNK_KEEP(print_text1_6); SNK_CHECK_GC(109);
+        py::print(print_text1_6);  SNK_DROP(print_text1_6); SNK_CHECK_GC(109);
     } SNK_END_TRY
     SNK_TRY {
         // L111: print(sorted([1, "a"]))
-        Any tmp_116 = py::dyn::run(py::dyn::Op(49), "sorted",
+        Any tmp_110 = py::dyn::run(py::dyn::Op(49), "sorted",
                 {py::box(list<Any>{py::box(Int(1)), py::box(str("a"))})});
-                SNK_KEEP(tmp_116); SNK_CHECK_GC(111);
-        py::print(tmp_116);  SNK_DROP(tmp_116); SNK_CHECK_GC(111);
+                SNK_KEEP(tmp_110); SNK_CHECK_GC(111);
+        py::print(tmp_110);  SNK_DROP(tmp_110); SNK_CHECK_GC(111);
     } SNK_EXCEPT(TypeError, e) {
         // L113: print("TypeError:", e)
-        str tmp_117 = py::exception_str(e);  SNK_KEEP(tmp_117); SNK_CHECK_GC(113);
-        py::print("TypeError:", tmp_117);  SNK_DROP(tmp_117); SNK_CHECK_GC(113);
+        py::print_with(" ", " ", "TypeError:");  SNK_GC();
+        str print_text1_7 = py::exception_str(e);  SNK_KEEP(print_text1_7); SNK_CHECK_GC(113);
+        py::print(print_text1_7);  SNK_DROP(print_text1_7); SNK_CHECK_GC(113);
     } SNK_END_TRY
     SNK_TRY {
         // L115: print(max([]))
-        Any tmp_118 = py::dyn::run(py::dyn::Op(49), "max", {py::box(list<Any>())});
-                SNK_KEEP(tmp_118); SNK_CHECK_GC(115);
-        py::print(tmp_118);  SNK_DROP(tmp_118); SNK_CHECK_GC(115);
+        Any tmp_111 = py::dyn::run(py::dyn::Op(49), "max", {py::box(list<Any>())});
+                SNK_KEEP(tmp_111); SNK_CHECK_GC(115);
+        py::print(tmp_111);  SNK_DROP(tmp_111); SNK_CHECK_GC(115);
     } SNK_EXCEPT(ValueError, e) {
         // L117: print("ValueError:", e)
-        str tmp_119 = py::exception_str(e);  SNK_KEEP(tmp_119); SNK_CHECK_GC(117);
-        py::print("ValueError:", tmp_119);  SNK_DROP(tmp_119); SNK_CHECK_GC(117);
+        py::print_with(" ", " ", "ValueError:");  SNK_GC();
+        str print_text1_8 = py::exception_str(e);  SNK_KEEP(print_text1_8); SNK_CHECK_GC(117);
+        py::print(print_text1_8);  SNK_DROP(print_text1_8); SNK_CHECK_GC(117);
     } SNK_END_GUARD
             SNK_DROP(_dyn_k_75_4, area_1, ch, d, describe_1, describe_2, describe_3, generator_1);
             SNK_DROP(i, k, n, s, snk_u, tmp_1, tmp_10, tmp_100);
@@ -542,12 +550,13 @@ void main()
             SNK_DROP(tmp_98, tmp_99, total_1, v, vals, x, xs, y); SNK_DROP(ys, zs); SNK_PASS();
     SNK_TRY {
         // L119: print(int("x1"))
-        Int tmp_120 = py::parse_int("x1");  SNK_KEEP(tmp_120); SNK_CHECK_GC(119);
-        py::print(tmp_120);  SNK_CHECK_GC(119);
+        Int tmp_112 = py::parse_int("x1");  SNK_KEEP(tmp_112); SNK_CHECK_GC(119);
+        py::print(tmp_112);  SNK_CHECK_GC(119);
     } SNK_EXCEPT(ValueError, e) {
         // L121: print("ValueError:", e)
-        str tmp_121 = py::exception_str(e);  SNK_KEEP(tmp_121); SNK_CHECK_GC(121);
-        py::print("ValueError:", tmp_121);  SNK_DROP(tmp_121); SNK_CHECK_GC(121);
+        py::print_with(" ", " ", "ValueError:");  SNK_GC();
+        str print_text1_9 = py::exception_str(e);  SNK_KEEP(print_text1_9); SNK_CHECK_GC(121);
+        py::print(print_text1_9);  SNK_DROP(print_text1_9); SNK_CHECK_GC(121);
     } SNK_END_TRY
     SNK_LARGE_FRAME_END();
 }

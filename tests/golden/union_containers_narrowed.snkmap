@@ -95,23 +95,23 @@ f 258 270 114 of_dicts
 294 123 print(strs({"a": 1, "b": 2}), strs(5))
 301 124 print(objects({"a": A(3)}), objects(A(4)), objects(None))
 313 125 print(first({1: A(1), 2: A(2)}), first({1: A(1)}), first(None))
-328 126 print(by_class({A(1): 9}), by_class(B(3)), by_class(7))
-339 127 print(two({True: 1}, {A(1): 2}), two({True: 1}, {A(1): 3}), two(None, None))
-351 128 print(grown({1, 2}), grown(None), set_or_int({1, 2}), set_or_int(5))
-361 129 print(frozen(frozenset(["a"])), frozen(None))
-368 130 print(frozen_or_str(frozenset(["a"])), frozen_or_str("a"), frozen_or_str(None))
+330 126 print(by_class({A(1): 9}), by_class(B(3)), by_class(7))
+341 127 print(two({True: 1}, {A(1): 2}), two({True: 1}, {A(1): 3}), two(None, None))
+353 128 print(grown({1, 2}), grown(None), set_or_int({1, 2}), set_or_int(5))
+363 129 print(frozen(frozenset(["a"])), frozen(None))
+369 130 print(frozen_or_str(frozenset(["a"])), frozen_or_str("a"), frozen_or_str(None))
 377 131 print(either_set(frozenset({"a", "b"})), either_set({1}), either_set(None))
-388 132 print(same({1, 2}, {2, 1}), same({1}, {2}), same({1}, 1))
-405 134 pair(({"a": 1}, 2)),
-409 135 pair(None),
-412 136 pair_or_str(({1: 5}, 2)),
-417 137 pair_or_str((None, 3)),
-421 138 pair_or_str("x"),
-424 133 print(
-425 134 pair(({"a": 1}, 2)),
-426 135 pair(None),
-427 136 pair_or_str(({1: 5}, 2)),
-428 137 pair_or_str((None, 3)),
-429 138 pair_or_str("x"),
-431 140 print(of_dicts([{1: 8}]), of_dicts(3))
-f 274 437 120 main
+387 132 print(same({1, 2}, {2, 1}), same({1}, {2}), same({1}, 1))
+404 134 pair(({"a": 1}, 2)),
+408 135 pair(None),
+411 136 pair_or_str(({1: 5}, 2)),
+416 137 pair_or_str((None, 3)),
+420 138 pair_or_str("x"),
+423 133 print(
+424 134 pair(({"a": 1}, 2)),
+425 135 pair(None),
+426 136 pair_or_str(({1: 5}, 2)),
+427 137 pair_or_str((None, 3)),
+428 138 pair_or_str("x"),
+430 140 print(of_dicts([{1: 8}]), of_dicts(3))
+f 274 436 120 main

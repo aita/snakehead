@@ -14,47 +14,47 @@ file exit_arguments.impl.cpp exit_arguments.py
 47 18 return False
 49 20 shown = tb is not None or exc_type.__name__ == "GeneratorExit"
 51 21 print(self.name, exc_type, exc_type.__name__, repr(exc), shown)
-57 22 return self.name == "swallow"
-f 39 58 14 __exit__
-61 26 def __enter__(self) -> "Quiet":
-63 27 return self
-68 29 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-72 31 if tb is not None:
-73 32 print("traceback")
-f 69 76 29 __exit__
-88 37 yield 1
-98 38 yield 2
-c 82 110 35 numbers
-124 36 with Manager("in generator"):
-c 114 140 35 numbers
-174 41 def main() -> None:
-182 42 with Manager("swallow"):
-186 43 raise KeyError("x")
-l 184 187
-189 42 with Manager("swallow"):
-190 44 with Manager("plain"):
-193 45 print("body")
-l 192 194
-196 44 with Manager("plain"):
-197 46 try:
-198 47 with Manager("keep"):
-202 48 raise ValueError("y")
-l 200 203
-205 47 with Manager("keep"):
-l 198 206
-208 50 print("outside", e)
-l 207 210
-211 51 with Quiet():
-214 52 print(1)
-l 213 215
-217 51 with Quiet():
-219 53 for n in numbers():
-222 54 print(n)
-l 221 225
-l 226 227
-228 55 g = numbers()
-231 56 print(next(g))
-233 57 g.close()
-f 175 234 41 main
-237 60 main()
-f 238 242 1 <module>
+58 22 return self.name == "swallow"
+f 39 59 14 __exit__
+62 26 def __enter__(self) -> "Quiet":
+64 27 return self
+69 29 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+73 31 if tb is not None:
+74 32 print("traceback")
+f 70 77 29 __exit__
+89 37 yield 1
+99 38 yield 2
+c 83 111 35 numbers
+125 36 with Manager("in generator"):
+c 115 141 35 numbers
+175 41 def main() -> None:
+183 42 with Manager("swallow"):
+187 43 raise KeyError("x")
+l 185 188
+190 42 with Manager("swallow"):
+191 44 with Manager("plain"):
+194 45 print("body")
+l 193 195
+197 44 with Manager("plain"):
+198 46 try:
+199 47 with Manager("keep"):
+203 48 raise ValueError("y")
+l 201 204
+206 47 with Manager("keep"):
+l 199 207
+209 50 print("outside", e)
+l 208 212
+213 51 with Quiet():
+216 52 print(1)
+l 215 217
+219 51 with Quiet():
+221 53 for n in numbers():
+224 54 print(n)
+l 223 227
+l 228 229
+230 55 g = numbers()
+233 56 print(next(g))
+235 57 g.close()
+f 176 236 41 main
+239 60 main()
+f 240 244 1 <module>

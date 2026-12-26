@@ -470,15 +470,16 @@ std::uint64_t hash_key(const AnyKey& k) { return static_cast<std::uint64_t>(py_h
 #endif
 
 bool dyn_compare(DOp op, Word a, Word b);
+bool same_nan(Word a, Word b);
 // keys equal as CPython's dict compares them: the same object, or == (a class's __eq__)
 #if SNAKEHEAD_VM_BORDER
 bool key_equal(const AnyKey& a, const AnyKey& b)
 {
     SNAKEHEAD_VM_WALK();
-    return a.w.u == b.w.u || dyn_compare(DOp::Eq, a.w, b.w);
+    return a.w.u == b.w.u || dyn_compare(DOp::Eq, a.w, b.w) || same_nan(a.w, b.w);
 }
 #else
-bool key_equal(const AnyKey& a, const AnyKey& b) { return a.w.u == b.w.u || dyn_compare(DOp::Eq, a.w, b.w); }
+bool key_equal(const AnyKey& a, const AnyKey& b) { return a.w.u == b.w.u || dyn_compare(DOp::Eq, a.w, b.w) || same_nan(a.w, b.w); }
 #endif
 
 bool same_object(const AnyKey& a, const AnyKey& b) { return a.w.u == b.w.u; }
@@ -513,7 +514,7 @@ int dicts_equal(Object* a, Object* b)
         return 0;
     const auto same = [&](Word key, Word value, const std::int64_t* hash) {
         const Word* other = in(b, key, hash);
-        return other != nullptr && any_equal(value, *other);
+        return other != nullptr && any_same(value, *other);
     };
     if (is_a_dict(a)) {
         const auto& entries = static_cast<VDictA*>(a)->table.entries;
@@ -852,26 +853,6 @@ bool hash_of(Word w, std::int64_t* out, const char** bad)
     return true;
 }
 
-// A nan, alone or in a tuple: stored as no key or element (as the typed containers': str.hpp, key_ok).
-// CPython finds one only as the same float object, which a float here does not tell
-bool has_nan(Word w)
-{
-    const int k = any_kind(w);
-    if (k == A_FLOAT)
-        return std::isnan(any_float(w));
-    w = as_tuple_w(w);
-    if (raised())
-        return false;
-    if (k != A_OBJ || !is_tuple_object(w.p))
-        return false;
-    for (std::int64_t i = 0, n = tuple_size(w.p); i < n; i++)
-        if (has_nan(fields_of(w.p)[i]))
-            return true;
-        else if (raised())
-            return false;
-    return false;
-}
-
 // hash(w) as a dict key or set element (`as`): CPython's TypeError for an unhashable one
 std::int64_t py_hash(Word w, const char* as)
 {
@@ -880,14 +861,6 @@ std::int64_t py_hash(Word w, const char* as)
     if (!hash_of(w, &h, &bad))
         return throw_text<TypeError>(as == nullptr ? std::string("unhashable type: '") + bad + "'" : std::string("cannot use '") + any_type_name(w) + "' as a " + as + " (unhashable type: '" + bad + "')"), 0;
     return h;
-}
-
-bool key_ok(const AnyKey& k)
-{
-    if (!has_nan(k.w)) [[likely]]
-        return !raised();
-    snakehead::detail::raise_nan_key();
-    return false;
 }
 
 // the built-in hash()
@@ -899,8 +872,6 @@ std::int64_t hash_builtin(Word w)
         return throw_text<TypeError>(std::string("unhashable type: '") + bad + "'"), 0;
     if (raised())
         return 0;
-    if (has_nan(w))
-        return throw_text<ValueError>("cannot hash a nan"), 0;
     return h;
 }
 
@@ -929,7 +900,7 @@ again:   // from the start when an __eq__ made the table anew or changed the slo
             if (t[2 * j + 1].i == h && k.u != SLOT_DUMMY) {
                 if (k.u == key.u)
                     return j;
-                const bool equal = any_equal(k, key);
+                const bool equal = any_same(k, key);
                 if (raised())
                     return 0;
                 if (!same_table(s, table, mask) || (t = st(s))[2 * j].u != k.u)
@@ -1022,7 +993,7 @@ again:   // (as set_lookkey's; an equal element ends the search first, as in CPy
                 break;
             }
             if (t[2 * j + 1].i == h) {
-                if (k.u == key.u || any_equal(k, key) || raised())
+                if (k.u == key.u || any_same(k, key) || raised())
                     return;   // there already
                 if (!same_table(s, table, mask) || (t = st(s))[2 * j].u != k.u)
                     goto again;
@@ -1059,8 +1030,6 @@ void set_add(Object* s, Word key)
 {
     const std::int64_t h = hash_element(key);
     if (raised())
-        return;
-    if (!key_ok(AnyKey{key}))
         return;
     set_add_h(s, key, h);
 }
@@ -2360,8 +2329,9 @@ Object* list_of_tuple(Object* t)
 
 bool dyn_compare(DOp op, Word a, Word b);
 
-// two items of containers: the same object, or == (PyObject_RichCompareBool)
-bool item_equal(Word a, Word b) { return (any_kind(a) == A_OBJ && a.u == b.u) || dyn_compare(DOp::Eq, a, b); }
+// two items of containers: the same object, or == (PyObject_RichCompareBool); of two floats the same nan too, by its bits
+bool same_nan(Word a, Word b) { return any_kind(a) == A_FLOAT && any_kind(b) == A_FLOAT && snakehead::detail::same_float(any_float(a), any_float(b)); }
+bool item_equal(Word a, Word b) { return (any_kind(a) == A_OBJ && a.u == b.u) || dyn_compare(DOp::Eq, a, b) || same_nan(a, b); }
 
 // < <= > >= of two lists or two tuples: by their first unequal elements, else their lengths
 bool seq_compare(DOp op, Object* a, Object* b)
@@ -2375,7 +2345,7 @@ bool seq_compare(DOp op, Object* a, Object* b)
         return false;
     for (std::int64_t i = 0; i < size(a) && i < size(b); i++) {   // (as they are now: an __eq__ may shorten one)
         const Word x = at(a, i), y = at(b, i);
-        if (!any_equal(x, y))
+        if (!any_same(x, y))
             return !raised() && dyn_compare(op, x, y);
     }
     const std::int64_t n = size(a), m = size(b);
@@ -2727,7 +2697,7 @@ bool dyn_compare(DOp op, Word a, Word b)
         for (const std::uint32_t f : ordered->eq_fields) {
             const Word x1 = box_dynamic(field_value(a.p, f), ca->image, ca->field_types[f]);
             const Word y1 = raised() ? Word() : box_dynamic(field_value(b.p, f), cb->image, cb->field_types[f]);
-            if (raised() || !any_equal(x1, y1))
+            if (raised() || !any_same(x1, y1))
                 return !raised() && dyn_compare(op, x1, y1);
         }
         return op == DOp::Le || op == DOp::Ge;
@@ -2744,7 +2714,7 @@ bool dyn_compare(DOp op, Word a, Word b)
         for (const std::uint32_t f : ca->eq_fields) {
             const Word p = box_as(field_value(a.p, f), ca->image, ca->field_types[f]);
             const Word q = box_as(field_value(b.p, f), ca->image, ca->field_types[f]);
-            if (!any_equal(p, q))
+            if (!any_same(p, q))
                 return !raised() && dyn_compare(op, p, q);
         }
         return op == DOp::Le || op == DOp::Ge;
@@ -2818,13 +2788,13 @@ bool dyn_contains(Word c, Word x)
                 return false;
             if (is_dict_a(d)) {
                 const Word* v = dict_a(d).find(AnyKey{fields_of(x.p)[0]});
-                return v != nullptr && !raised() && any_equal(*v, fields_of(x.p)[1]);
+                return v != nullptr && !raised() && any_same(*v, fields_of(x.p)[1]);
             }
             if (!dyn_contains(d, fields_of(x.p)[0]))
                 return false;
             {
                 const Word v = dyn_getitem(d, fields_of(x.p)[0]);
-                return !raised() && any_equal(v, fields_of(x.p)[1]);
+                return !raised() && any_same(v, fields_of(x.p)[1]);
             }
         }
     }
@@ -6000,6 +5970,16 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             const std::string what(as_str(x[1]).view()), type(any_type_name(a));
             return throw_text<TypeError>(what + (what == "string" ? " indices must be integers, not '" + type + "'" : " indices must be integers or slices, not " + type)), Word();
         }
+        return any_kind(a) == A_BOOL ? box_int(index_of(a)) : a;
+    }
+    if (name == "slice_bound") {   // a bound of a slice of a typed value: (x, the bound where x is None)
+        if (any_kind(x[0]) == A_NONE)
+            return x[1];
+        const Word a = indexed(x[0]);
+        if (raised())
+            return Word();
+        if (any_kind(a) != A_INT && any_kind(a) != A_BOOL)
+            return throw_text<TypeError>("slice indices must be integers or None or have an __index__ method"), Word();
         return any_kind(a) == A_BOOL ? box_int(index_of(a)) : a;
     }
     if (name == "index_of") {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s

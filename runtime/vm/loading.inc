@@ -283,7 +283,7 @@ Object* search_path()
     return slot.p;
 }
 
-#if !defined(SNAKEHEAD_GC_MINI)
+#if SNAKEHEAD_VM_OWN_ROOTS
 // What this file holds outside the heap: the modules' objects and sys.path (the mini collector scans the C heap)
 void trace_modules(Tracer& t) noexcept
 {

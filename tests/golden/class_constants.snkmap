@@ -62,26 +62,26 @@ f 241 255 112 make
 321 128 print(make(1).names, make(0).sides, make(1).SCALE)
 328 129 i = Item("a")
 330 130 print(i, i.ok(), Item("c", 2).ok(), Item.rate, i.names, Item.KINDS)
-336 131 st: Stack[int] = Stack()
-338 132 print([st.push(k) for k in range(5)], st.items, Stack.LIMIT, st.kind)
-348 133 errors: list[AppError] = [AppError("x"), NotFound("y")]
-350 134 for e in errors:
-352 135 print(type(e).__name__, e, e.code, e.text)
-f 259 359 117 main
-362 20 print("before")
-372 26 names = ["shape"]
-374 30 made = noisy("Shape")
-377 31 weights: ClassVar[dict[str, float]] = {"a": 1.0}
-379 32 note: ClassVar[str | None] = None
-381 33 pair = (1, "x")
-383 37 all_names = names + [area_unit]
-386 38 squares = [i * i for i in range(big // 5)]
-393 56 print("after")
-394 61 names = ["triangle", "tri"]
-396 67 names = Triangle.names + ["right"]
-399 77 KINDS: ClassVar[tuple[str, ...]] = ("a", "b")
-401 80 names = ["item"]
-403 138 main()
-405 139 print(Right().describe(), [t.sides for t in [Shape(), Triangle()]])
-f 363 418 1 <module>
-422 20 print("before")
+337 131 st: Stack[int] = Stack()
+339 132 print([st.push(k) for k in range(5)], st.items, Stack.LIMIT, st.kind)
+349 133 errors: list[AppError] = [AppError("x"), NotFound("y")]
+351 134 for e in errors:
+353 135 print(type(e).__name__, e, e.code, e.text)
+f 259 360 117 main
+363 20 print("before")
+373 26 names = ["shape"]
+375 30 made = noisy("Shape")
+378 31 weights: ClassVar[dict[str, float]] = {"a": 1.0}
+380 32 note: ClassVar[str | None] = None
+382 33 pair = (1, "x")
+384 37 all_names = names + [area_unit]
+387 38 squares = [i * i for i in range(big // 5)]
+394 56 print("after")
+395 61 names = ["triangle", "tri"]
+397 67 names = Triangle.names + ["right"]
+400 77 KINDS: ClassVar[tuple[str, ...]] = ("a", "b")
+402 80 names = ["item"]
+404 138 main()
+406 139 print(Right().describe(), [t.sides for t in [Shape(), Triangle()]])
+f 364 419 1 <module>
+423 20 print("before")

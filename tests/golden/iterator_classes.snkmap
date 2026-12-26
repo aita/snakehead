@@ -1,59 +1,61 @@
 snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
-68 48 def count(start: int = 0, step: int = 1) -> Iterator[int]:
-98 335 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
-151 337 taken = 0
-152 338 at = start
-153 339 while True:
-154 340 while taken < at:
-156 341 skipped = _advance(it)
-158 342 if not skipped:
-159 343 return
-162 344 taken += 1
-164 345 if stop != -1 and taken >= stop:
-165 346 return
-169 347 found = _take(it)
-171 348 if len(found) == 0:
-172 349 return
-175 350 taken += 1
-176 351 old = at
-177 352 at += step
-178 353 if at < old or (stop != -1 and at > stop):
-179 354 at = stop
-182 355 yield found[0]
-245 298 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
-249 313 count = len(args)
-252 314 if count < 1:
-254 315 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-257 316 if count > 3:
-259 317 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-262 318 start: int | None = None if count == 1 else args[0]
-263 319 stop: int | None = args[0] if count == 1 else args[1]
-264 320 step: int | None = None if count < 3 else args[2]
-265 321 if stop is not None and stop < 0:
-266 323 if stop == -1:
-269 324 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-277 325 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-282 326 first = 0 if start is None else start
-283 327 by = 1 if step is None else step
-284 328 if first < 0:
-287 329 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-292 330 if by < 1:
-294 331 raise ValueError("Step for islice() must be a positive integer or None.")
-298 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-306 358 def _advance[T](it: Iterator[T]) -> bool:
-313 359 for _ in it:
-315 360 return True
-318 361 return False
-322 364 def _take[T](it: Iterator[T]) -> list[T]:
-329 365 for x in it:
-331 366 return [x]
-334 367 return []
+68 60 def count(start: int = 0, step: int = 1) -> Iterator[int]:
+98 347 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+151 349 taken = 0
+152 350 at = start
+153 351 while True:
+154 352 while taken < at:
+156 353 skipped = _advance(it)
+158 354 if not skipped:
+159 355 return
+162 356 taken += 1
+164 357 if stop != -1 and taken >= stop:
+165 358 return
+169 359 found = _take(it)
+171 360 if len(found) == 0:
+172 361 return
+175 362 taken += 1
+176 363 old = at
+177 364 at += step
+178 365 if at < old or (stop != -1 and at > stop):
+179 366 at = stop
+182 367 yield found[0]
+249 310 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+253 325 count = len(args)
+256 326 if count < 1:
+258 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+261 328 if count > 3:
+263 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+266 330 start: int | None = None if count == 1 else args[0]
+267 331 stop: int | None = args[0] if count == 1 else args[1]
+268 332 step: int | None = None if count < 3 else args[2]
+269 333 if stop is not None and (stop < 0 or not _fits(stop)):
+270 335 if stop == -1 or not _fits(stop):
+273 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+281 337 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+286 338 first = 0 if start is None else start
+287 339 by = 1 if step is None else step
+288 340 if first < 0 or not _fits(first):
+291 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+296 342 if by < 1 or not _fits(by):
+298 343 raise ValueError("Step for islice() must be a positive integer or None.")
+302 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+310 370 def _advance[T](it: Iterator[T]) -> bool:
+317 371 for _ in it:
+319 372 return True
+322 373 return False
+326 376 def _take[T](it: Iterator[T]) -> list[T]:
+333 377 for x in it:
+335 378 return [x]
+338 379 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
-60 58 n = start
-61 59 while True:
-63 60 yield n
-67 61 n += step
+60 70 n = start
+61 71 while True:
+63 72 yield n
+67 73 n += step
+98 46 def _fits(n: int) -> bool:
+100 48 return -sys.maxsize - 1 <= n <= sys.maxsize
 file iterator_classes.cppm iterator_classes.py
 60 7 class Count:
 78 22 class Doubled(Count):
@@ -174,13 +176,13 @@ l 662 663
 670 86 print(x)
 l 666 673
 675 88 print("caught", e)
-l 674 677
-678 89 shared: Count = Doubled(2)
-680 90 print([x for x in shared])
-l 686 690
-l 691 692
-f 441 694 60 main
-697 3 import itertools
-701 93 main()
-f 698 702 1 <module>
-706 3 import itertools
+l 674 678
+679 89 shared: Count = Doubled(2)
+681 90 print([x for x in shared])
+l 687 691
+l 692 693
+f 441 695 60 main
+698 3 import itertools
+702 93 main()
+f 699 703 1 <module>
+707 3 import itertools

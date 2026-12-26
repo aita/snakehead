@@ -171,10 +171,10 @@ f 126 374 38 work
 412 34 table = {"a": 1, 2: "b", None: 0.5}
 417 35 box = [box, Named("n"), {"k": [1, None]}]
 427 59 ts = [Thread(target=work, args=(k,)) for k in range(4)]
-447 60 for t in ts:
+446 60 for t in ts:
 454 61 t.start()
 458 62 for t in ts:
-465 63 t.join()
-471 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
-f 378 491 1 <module>
-495 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+467 63 t.join()
+473 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
+f 378 493 1 <module>
+497 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""

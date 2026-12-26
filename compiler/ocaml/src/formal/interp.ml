@@ -1616,7 +1616,10 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
        let tup v = xp F.PTuple (List.map (fun (f : field) -> as_val (F.Field (v, ci, field_index c f)) f.fty) compared) in
        (* a subclass's object compared with its base's is not modelled (CPython: NotImplemented) *)
        push pre (F.If (xp (F.PCmp F.Eq0) [ xp F.PTypeName [ va ]; xp F.PTypeName [ vb ] ], [], [ F.ExprStmt (F.Neg (F.Bool true)) ]));
-       compare op (tup va) (tup vb)
+       if is_namedtuple c then compare op (tup va) (tup vb)
+       else
+         (* (one dataclass object is not less than itself, whatever its fields say) *)
+         F.IfExp (xp F.PIs [ va; vb ], F.Bool (op = Syntax.Ast.LtE || op = Syntax.Ast.GtE), compare op (tup va) (tup vb))
      | _ -> assert false)
   | Compare (op, a, b) ->
     (* an int the checker promoted (the ToFloat at the int's own place) compares exactly; an
@@ -3081,6 +3084,9 @@ and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
    | _ -> ());
   F.Local r
 
+(* Two items of a container are the same nan or equal, as `in` asks it *)
+and same_item (a : F.expr) (b : F.expr) : F.expr = xp F.PContains [ a; xp F.PTuple [ b ] ]
+
 (* == of two values of type t that may hold objects with a user __eq__, as CPython's
    containers compare their items (PyObject_RichCompareBool: the same object is equal, else
    ==): lists by length first, tuples item by item, dicts by each key's value *)
@@ -3089,7 +3095,8 @@ and deep_eq env ctx pre (t : ty) (a : F.expr) (b : F.expr) : F.expr =
   let r = fresh ctx in
   let eqs t x y = let sub = ref [] in let e = deep_eq env ctx sub t x y in (List.rev !sub, e) in
   (match t with
-   | _ when not (user_eq t) -> push pre (F.Assign (r, xp (F.PCmp F.Eq0) [ a; b ]))
+   (* (an item: a nan is the same as a nan, as `in` takes it) *)
+   | _ when not (user_eq t) -> push pre (F.Assign (r, same_item a b))
    | TClass _ | TOptional (TClass _) ->
      (* the same object; None against an object: the object's __eq__ with None *)
      let sub = ref [] in
@@ -6299,7 +6306,7 @@ and translate_plain env (k : key) : F.func =
         | TUnion _
         | TAny
         | TType _
-        | TLiteral _ | TMaybe _ -> [ F.If (xp (F.PCmp F.Eq0) [ x; y ], [], no) ] in
+        | TLiteral _ | TMaybe _ -> [ F.If (same_item x y, [], no) ] in
       F.If (xp F.PContains [ str f.fname; ka ],
             F.If (xp F.PContains [ str f.fname; kb ], [], no) :: same, []) in
     let checks = List.map check (layout c) in
@@ -6345,6 +6352,8 @@ and translate_plain env (k : key) : F.func =
         let by = read sub (F.Local 1) f in
         push sub (F.Assign (y, by));
         let eq = match f.fty with
+          (* (a NamedTuple is a tuple: its items are asked for the same object, or nan, first) *)
+          | t when is_namedtuple c -> deep_eq env ctx sub t (F.Local x) (F.Local y)
           | TClass _ | TOptional (TClass _) when user_eq f.fty -> rich_eq env ctx sub ~ne:false f.fty f.fty (F.Local x) (F.Local y)
           | t when user_eq t -> deep_eq env ctx sub t (F.Local x) (F.Local y)
           | TInt
@@ -6495,7 +6504,7 @@ let meta env (c : cls) : F.cmeta =
     (* == from the fields: the nearest dataclass's generated __eq__ (where it does not compare
        them all, or the class has more, data_eq_custom writes it out: KDataEq) *)
     m_eq = List.exists (fun (k : cls) -> k.dataclass && k.deq) mro;
-    m_tuple = is_namedtuple c;
+    m_tuple = is_namedtuple c || c.value;
     m_mro = List.map (cls_index env) mro;
     m_xbase = xbase;
     m_vt = Hashtbl.fold (fun k v acc -> (k, v) :: acc) vt [] }

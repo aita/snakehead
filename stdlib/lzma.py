@@ -144,6 +144,8 @@ class LZMAFile(CompressedFile):
                 self._abandon()
                 raise
             self._reader = DecompressReader(self._fp, decoder)
+        else:
+            self._finish_when_dropped()
 
     def __enter__(self) -> "LZMAFile":
         self._check_closed()

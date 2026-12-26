@@ -524,8 +524,9 @@ void main()
                 py::print(code_4 == U'é');  SNK_DROP(code_4);
             } SNK_EXCEPT(IndexError, e) {
                 // L131: print("IndexError", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(131);
-                py::print("IndexError", tmp_1);  SNK_CHECK(131);
+                py::print_with(" ", " ", "IndexError");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(131);
+                py::print(print_text1);  SNK_CHECK(131);
             } SNK_END_TRY
         }
     }

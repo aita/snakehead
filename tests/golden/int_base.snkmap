@@ -26,11 +26,11 @@ f 39 45 14 parse
 131 32 print(parse("10", 1))
 l 130 133
 135 34 print("value", e)
-l 134 137
-138 35 for s in ["8", "0b2", "0x", "1__0", "_1", "0x_", "0123", "0o7"]:
-154 36 try:
-156 37 print(int(s, 0) if s != "0o7" else int(s, 16))
-l 155 165
-167 39 print("value", e)
-l 166 169
-f 49 172 18 main
+l 134 138
+139 35 for s in ["8", "0b2", "0x", "1__0", "_1", "0x_", "0123", "0o7"]:
+155 36 try:
+157 37 print(int(s, 0) if s != "0o7" else int(s, 16))
+l 156 166
+168 39 print("value", e)
+l 167 171
+f 49 174 18 main

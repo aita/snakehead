@@ -226,6 +226,7 @@ PROGRAMS += [
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
     # hasattr() of a module of the program's, answered when compiling
     ("hasnames", "tests/modules/hasnames/hasnames.py", "tests/modules/hasnames/hasnames.py", []),
+    ("importraise", "tests/modules/importraise/importraise.py", "tests/modules/importraise/importraise.py", []),
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
@@ -389,6 +390,10 @@ PROGRAMS += [
     ("dynprop", "tests/modules/dynprop/dynprop.py", "tests/modules/dynprop/dynprop.py", []),
     # methods without hints that override a typed module's
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
+    # methods that give None alone, overridden with a value in another module, and in the same one
+    ("dynnone", "tests/modules/dynnone/dynnone.py", "tests/modules/dynnone/dynnone.py", []),
+    ("dynnone_one", "tests/modules/dynnone/dynnone_one.py", "tests/modules/dynnone/dynnone_one.py", []),
+    ("dynnone_typed", "tests/modules/dynnone/dynnone_typed.py", "tests/modules/dynnone/dynnone_typed.py", []),
     ("dynbaseinit", "tests/modules/dynbaseinit/dynbaseinit.py", "tests/modules/dynbaseinit/dynbaseinit.py", []),
     ("dynnesteddict", "tests/modules/dynnesteddict/dynnesteddict.py", "tests/modules/dynnesteddict/dynnesteddict.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
@@ -798,52 +803,28 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "[3, 2, 9] True\n"
         "0\n",
     ),
-    # a nan stored as a key or an element is a ValueError here (docs/builtins.md, "Dicts and sets")
-    "nan_elements_dynamic": (
-        "False none gone False False\n"
-        "2 1\n"
-        "KeyError nan\n"
-        "KeyError nan\n"
-        "False none gone False False\n"
-        "2 1\n"
-        "KeyError (1, nan)\n"
-        "KeyError (1, nan)\n"
-        "False none gone False False\n"
-        "2 1\n"
-        "KeyError 2.5\n"
-        "KeyError 2.5\n"
-        "2\n"
-        "1\n"
-        "1 1\n"
-        "ValueError: cannot use a nan as a dict key or a set element\n"
-        "ValueError: cannot use a nan as a dict key or a set element\n"
-        "ValueError: cannot use a nan as a dict key or a set element\n"
-        "ValueError: cannot use a nan as a dict key or a set element\n"
-        "ValueError: cannot use a nan as a dict key or a set element\n"
-        "ValueError: cannot use a nan as a dict key or a set element\n"
-        "ValueError: cannot use a nan as a dict key or a set element\n"
-        "ValueError: cannot use a nan as a dict key or a set element\n",
-        "False none gone False False\n"
-        "2 1\n"
-        "KeyError nan\n"
-        "KeyError nan\n"
-        "False none gone False False\n"
-        "2 1\n"
-        "KeyError (1, nan)\n"
-        "KeyError (1, nan)\n"
-        "False none gone False False\n"
-        "2 1\n"
-        "KeyError 2.5\n"
-        "KeyError 2.5\n"
-        "2\n"
-        "1\n"
-        "1 1\n"
-        "2\n"
-        "1\n"
-        "1 1\n"
-        "2\n"
-        "1\n"
-        "1 1\n",
+    # two nans made apart are one item where their bits are, as in PyPy (SPEC.md 4.3 row 8a)
+    "nan_tuples_by_value": (
+        "[(1.0, 2), (nan, 1), (0.5, 3), (nan, 0)]\n"
+        "[(1.0, 2), (nan, 1), (0.5, 3), (nan, 0)]\n"
+        "[(1.0, 2), (nan, 1), (0.5, 3), (nan, 0)]\n"
+        "(0.5, 3) (1.0, 2)\n"
+        "(nan, 0) (0.5, 3)\n"
+        "(nan, 2) (1.0, 1)\n"
+        "True False True True False\n"
+        "False False True True False\n"
+        "True True True True 1\n"
+        "True True\n",
+        "[(1.0, 2), (nan, 1), (0.5, 3), (nan, 0)]\n"
+        "[(1.0, 2), (nan, 1), (0.5, 3), (nan, 0)]\n"
+        "[(1.0, 2), (nan, 1), (0.5, 3), (nan, 0)]\n"
+        "(0.5, 3) (1.0, 2)\n"
+        "(nan, 0) (0.5, 3)\n"
+        "(nan, 2) (1.0, 1)\n"
+        "True False True True False\n"
+        "False False False False False\n"
+        "False True False True 0\n"
+        "False True\n",
     ),
 }
 
@@ -1056,6 +1037,8 @@ def main() -> int:
                          "from program to program (SNAKEHEAD_SHARE_AT sets which), as a first start() there does")
     ap.add_argument("--racy", action="store_true",
                     help="build with --threads=racy (SPEC.md 5.3 T2): only the programs that synchronise all they share, which say so in their text; with --all-threads, those of one thread as well")
+    ap.add_argument("--gc-steps", action="store_true", help="with --gc-mini: its marks and sweeps by steps, each mark checked by a whole one "
+                    "(docs/design/mini-steps.md)")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help="build with the mini collector (--gc mini) in an arena of BYTES (default "
                          f"{MINI_ARENA}), so that it collects often; clang and GCC")
@@ -1121,6 +1104,7 @@ def main() -> int:
         build_env = {**base, "SNAKEHEAD_CLANG_FLAGS": (base.get("SNAKEHEAD_CLANG_FLAGS", "")
                      + f" -DSNAKEHEAD_GC_MINI -DSNAKEHEAD_GC_MINI_ARENA={args.gc_mini}u"
                      + (f" -DSNAKEHEAD_GC_MINI_LARGE_ARENA={args.gc_mini_large}u" if args.gc_mini_large else "")
+                     + (" -DSNAKEHEAD_GC_MINI_STEPS" if args.gc_steps else "")
                      + ("" if args.gc_mini_grow else " -DSNAKEHEAD_GC_MINI_NO_GROW")).strip()}
     rows = ["| program | toolchain | stdout | exit status | exception | report |", "|---|---|---|---|---|---|"]
     ok = True
@@ -1190,6 +1174,7 @@ def main() -> int:
                          + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "") + (f"-{args.sanitize}" if args.sanitize else "")
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
+                         + ("-steps" if args.gc_steps else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
                          + ("-checks" if checks or args.debug_checks else "")
                          + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + (f"-int{args.int}" if args.int else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)

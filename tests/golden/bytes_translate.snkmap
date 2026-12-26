@@ -6,26 +6,26 @@ file bytes_translate.impl.cpp bytes_translate.py
 32 4 print(data.translate(table))
 l 31 34
 36 6 print("ValueError", e)
-l 35 38
-f 27 39 2 attempt
-42 7 def pair(a: bytes, b: bytearray) -> None:
-46 8 try:
-48 9 print(len(bytes.maketrans(a, b)))
-l 47 50
-52 11 print("ValueError", e)
-l 51 54
-f 43 55 7 pair
-58 12 def main() -> None:
-64 13 t = bytes.maketrans(b"abc", b"xyz")
-68 14 print(b"aabbcc".translate(t), b"abcd".translate(None, b"bd"), b"abcd".translate(t, delete=b"a"))
-74 15 b = bytearray(b"abc\x00\xff")
-76 16 print(b.translate(t), b, b.translate(None), b.translate(bytearray(t), b"\xff"))
-81 17 attempt(t[:255], b"")
-82 18 attempt(t, b"")
-83 19 pair(b"ab", bytearray(b"x"))
-85 20 pair(b"aa", bytearray(b"xy"))
-87 21 u = bytearray.maketrans(b"aa", b"xy")
-90 22 print(isinstance(u, bytes), b"aba".translate(u))
-f 59 93 12 main
-96 23 main()
-f 97 101 1 <module>
+l 35 39
+f 27 40 2 attempt
+43 7 def pair(a: bytes, b: bytearray) -> None:
+47 8 try:
+49 9 print(len(bytes.maketrans(a, b)))
+l 48 51
+53 11 print("ValueError", e)
+l 52 56
+f 44 57 7 pair
+60 12 def main() -> None:
+66 13 t = bytes.maketrans(b"abc", b"xyz")
+70 14 print(b"aabbcc".translate(t), b"abcd".translate(None, b"bd"), b"abcd".translate(t, delete=b"a"))
+76 15 b = bytearray(b"abc\x00\xff")
+78 16 print(b.translate(t), b, b.translate(None), b.translate(bytearray(t), b"\xff"))
+83 17 attempt(t[:255], b"")
+84 18 attempt(t, b"")
+85 19 pair(b"ab", bytearray(b"x"))
+87 20 pair(b"aa", bytearray(b"xy"))
+89 21 u = bytearray.maketrans(b"aa", b"xy")
+92 22 print(isinstance(u, bytes), b"aba".translate(u))
+f 61 95 12 main
+98 23 main()
+f 99 103 1 <module>

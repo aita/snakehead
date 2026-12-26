@@ -291,13 +291,13 @@ f 1412 1429 229 at_the_limit
 1464 245 p.put([], 2)
 l 1464 1465
 1467 247 print("IndexError", e)
-l 1466 1469
-1471 248 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
-1476 249 print(str(Text()), repr(Shown()), str(Shown()))
-1480 250 sys.setrecursionlimit(200)
-1482 251 print(base - deepest(0, p, 0))
-1484 252 sys.setrecursionlimit(1000)
-1486 253 print(deepest(0, p, 0) == base, bottom())
-1490 254 sys.setrecursionlimit(100_000)
-1492 255 print(bottom(), ended(0))
-f 1433 1495 237 main
+l 1466 1470
+1472 248 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
+1477 249 print(str(Text()), repr(Shown()), str(Shown()))
+1481 250 sys.setrecursionlimit(200)
+1483 251 print(base - deepest(0, p, 0))
+1485 252 sys.setrecursionlimit(1000)
+1487 253 print(deepest(0, p, 0) == base, bottom())
+1491 254 sys.setrecursionlimit(100_000)
+1493 255 print(bottom(), ended(0))
+f 1433 1496 237 main

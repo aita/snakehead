@@ -73,15 +73,16 @@ Tally* tally(str name, Int n)
 // L26: def show(f: Future[Tally]) -> None:
 void show(py::Future<Tally*>* f)
 {
-    SNK_DEF("show", 26, void);  SNK_ROOTS(f, (Tally*) t, (str) tmp_1);
+    SNK_DEF("show", 26, void);  SNK_ROOTS(f, (Tally*) t, (str) print_text1);
 
     SNK_TRY {
         Tally* t = f->result();  SNK_KEEP(t); SNK_CHECK_GC(28);
         py::print(t->name, t->total);  SNK_DROP(t); SNK_CHECK_GC(29);
     } SNK_EXCEPT(Refused, e) {
         // L31: print("refused", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-        py::print("refused", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+        py::print_with(" ", " ", "refused");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(31);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(31);
     } SNK_END_TRY
 }
 

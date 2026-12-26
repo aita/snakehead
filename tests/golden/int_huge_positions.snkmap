@@ -135,14 +135,14 @@ f 39 121 11 bounds
 328 140 print(f"{1.5:{n}}")
 f 125 333 35 attempt
 336 143 def main() -> None:
-341 144 for sign in (1, -1):
-345 145 bounds(big(sign))
-347 146 for k in range(49):
-350 147 try:
-352 148 attempt(k, big(sign))
-l 351 354
-357 150 print(k, sign, type(e).__name__, e)
-l 356 360
+340 144 for sign in (1, -1):
+344 145 bounds(big(sign))
+346 146 for k in range(49):
+349 147 try:
+351 148 attempt(k, big(sign))
+l 350 353
+356 150 print(k, sign, type(e).__name__, e)
+l 355 360
 f 337 365 143 main
 368 156 def rounds() -> None:
 372 157 n = 7 * 10**100001
@@ -152,20 +152,20 @@ f 369 2900 156 rounds
 2907 165 xs: list[int] = []
 2908 166 ba = bytearray()
 2909 167 for k in range(4):
-2910 168 try:
-2911 169 if k == 0:
-2912 170 xs.pop()
-2913 171 elif k == 1:
-2914 172 xs.pop(3)
-2915 173 elif k == 2:
-2916 174 ba.pop()
-2918 176 ba.pop(0)
-l 2911 2920
-2922 178 print(k, e)
-l 2921 2924
-f 2904 2926 164 empty_pops
-2929 153 main()
-2935 161 rounds()
-2937 181 empty_pops()
-f 2930 2938 1 <module>
-2942 153 main()
+2912 168 try:
+2913 169 if k == 0:
+2914 170 xs.pop()
+2915 171 elif k == 1:
+2916 172 xs.pop(3)
+2917 173 elif k == 2:
+2918 174 ba.pop()
+2920 176 ba.pop(0)
+l 2913 2922
+2924 178 print(k, e)
+l 2923 2927
+f 2904 2930 164 empty_pops
+2933 153 main()
+2939 161 rounds()
+2941 181 empty_pops()
+f 2934 2942 1 <module>
+2946 153 main()

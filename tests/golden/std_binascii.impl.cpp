@@ -35,8 +35,9 @@ void show(bytes data)
                 py::print(data, a2b_base64_1);
             } SNK_EXCEPT(::snk::binascii::Error, e) {
                 // L10: print(data, e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(10);
-                py::print(data, tmp_1);  SNK_CHECK(10);
+                py::print_with(" ", " ", data);
+                str print_text1 = py::exception_str(e);  SNK_CHECK(10);
+                py::print(print_text1);  SNK_CHECK(10);
             } SNK_END_TRY
         }
     }

@@ -9,10 +9,10 @@ class Counter: heap
   def __len__() -> int: noalloc
   def __iter__() -> Iterator[K]: may allocate
   def __reversed__() -> Iterator[K]: may allocate
-  def __contains__(key: K) -> bool: may raise ValueError; noalloc
-  def __getitem__(key: K) -> int: may raise ValueError; noalloc; escapes key
-  def __setitem__(key: K, value: int) -> None: may raise ValueError; may allocate; escapes key, value
-  def __delitem__(elem: K) -> None: may raise ValueError, IndexError, KeyError; noalloc; escapes elem
+  def __contains__(key: K) -> bool: noalloc
+  def __getitem__(key: K) -> int: noalloc; escapes key
+  def __setitem__(key: K, value: int) -> None: may allocate; escapes key, value
+  def __delitem__(elem: K) -> None: may raise IndexError, KeyError; noalloc; escapes elem
   def total() -> int: may allocate
   def most_common(n: int | None) -> list[tuple[K, int]]: may raise ValueError; may allocate; escapes n
   def elements() -> Iterator[K]: may allocate; escapes self
@@ -22,21 +22,21 @@ class Counter: heap
   def copy() -> Counter[K]: may raise ValueError, RuntimeError; may allocate
   def __copy__() -> Counter[K]: may raise ValueError, RuntimeError; may allocate
   def __repr__() -> str: may raise ValueError; may allocate
-  def __eq__(other: Counter[K]) -> bool: may raise RuntimeError, ValueError; noalloc
-  def __le__(other: Counter[K]) -> bool: may raise RuntimeError, ValueError; noalloc
-  def __lt__(other: Counter[K]) -> bool: may raise RuntimeError, ValueError; noalloc
-  def __ge__(other: Counter[K]) -> bool: may raise RuntimeError, ValueError; noalloc
-  def __gt__(other: Counter[K]) -> bool: may raise RuntimeError, ValueError; noalloc
-  def __add__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError; may allocate
-  def __sub__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError; may allocate
-  def __or__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError; may allocate
-  def __and__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError; may allocate
-  def __pos__() -> Counter[K]: may raise RuntimeError, ValueError; may allocate
-  def __neg__() -> Counter[K]: may raise RuntimeError, ValueError; may allocate
-  def _keep_positive() -> Counter[K]: may raise ValueError, IndexError, KeyError; may allocate; escapes self
-  def __iadd__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
-  def __isub__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
-  def __ior__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
-  def __iand__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate; escapes self
+  def __eq__(other: Counter[K]) -> bool: may raise RuntimeError; noalloc
+  def __le__(other: Counter[K]) -> bool: may raise RuntimeError; noalloc
+  def __lt__(other: Counter[K]) -> bool: may raise RuntimeError; noalloc
+  def __ge__(other: Counter[K]) -> bool: may raise RuntimeError; noalloc
+  def __gt__(other: Counter[K]) -> bool: may raise RuntimeError; noalloc
+  def __add__(other: Counter[K]) -> Counter[K]: may raise ValueError, RuntimeError; may allocate
+  def __sub__(other: Counter[K]) -> Counter[K]: may raise ValueError, RuntimeError; may allocate
+  def __or__(other: Counter[K]) -> Counter[K]: may raise ValueError, RuntimeError; may allocate
+  def __and__(other: Counter[K]) -> Counter[K]: may raise ValueError, RuntimeError; may allocate
+  def __pos__() -> Counter[K]: may raise ValueError, RuntimeError; may allocate
+  def __neg__() -> Counter[K]: may raise ValueError, RuntimeError; may allocate
+  def _keep_positive() -> Counter[K]: may raise IndexError, KeyError; may allocate; escapes self
+  def __iadd__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, IndexError, KeyError; may allocate; escapes self
+  def __isub__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, IndexError, KeyError; may allocate; escapes self
+  def __ior__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, IndexError, KeyError; may allocate; escapes self
+  def __iand__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, IndexError, KeyError; may allocate; escapes self
 def Counter_elements[K](self: Counter[K]) -> Iterator[K]: generator; noalloc; escapes self
-cpp-interface b9a2c9c5df8df976aa62d4e051b3773f
+cpp-interface 60cd046e3408045f2f67980b97174d2b

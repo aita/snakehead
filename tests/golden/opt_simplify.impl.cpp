@@ -281,8 +281,9 @@ void instances()
                 py::print(scaled_3);
             } SNK_EXCEPT(OverflowError, e) {
                 // L100: print("OverflowError", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(100);
-                py::print("OverflowError", tmp_1);  SNK_CHECK(100);
+                py::print_with(" ", " ", "OverflowError");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(100);
+                py::print(print_text1);  SNK_CHECK(100);
             } SNK_END_TRY
         }
     }

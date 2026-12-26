@@ -39,19 +39,19 @@ f 84 99 36 total
 110 46 print(t.amount, t.unit, (t - parts[0]).amount)
 l 108 117
 119 48 print("mismatch:", e)
-l 118 121
-122 50 print("done")
-l 122 123
-f 103 124 43 show
-127 53 yen = Money(100, "JPY")
-133 54 show([yen, Money(5, "JPY"), Money(7, "JPY")])
-135 55 show([yen, Money(5, "USD"), Money(7, "JPY")])
-137 56 show([Tagged(1, "JPY"), Money(0, "JPY")])
-139 57 show([Tagged(1, "JPY"), Money(2, "USD")])
-141 58 try:
-143 59 print(yen * yen)
-l 142 145
-147 61 print(e)
-l 146 149
-f 128 150 1 <module>
-154 53 yen = Money(100, "JPY")
+l 118 122
+123 50 print("done")
+l 123 124
+f 103 125 43 show
+128 53 yen = Money(100, "JPY")
+134 54 show([yen, Money(5, "JPY"), Money(7, "JPY")])
+136 55 show([yen, Money(5, "USD"), Money(7, "JPY")])
+138 56 show([Tagged(1, "JPY"), Money(0, "JPY")])
+140 57 show([Tagged(1, "JPY"), Money(2, "USD")])
+142 58 try:
+144 59 print(yen * yen)
+l 143 146
+148 61 print(e)
+l 147 150
+f 129 151 1 <module>
+155 53 yen = Money(100, "JPY")

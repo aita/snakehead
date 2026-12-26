@@ -56,23 +56,23 @@ l 265 266
 273 42 for k in ks:
 l 269 274
 276 45 print("RuntimeError:", err)
-l 275 278
-279 46 try:
-283 47 for k, v in zip(ks, vs):
-292 48 del d[k]
-l 287 295
-l 296 297
-l 280 298
-300 50 print("RuntimeError:", err, len(d))
-l 299 304
-305 51 try:
-308 52 for k in reversed(d.keys()):
-312 53 d.pop(k)
-l 311 315
-l 316 317
-l 306 318
-320 55 print("RuntimeError:", err, len(d))
-l 319 324
-f 36 325 4 main
-328 58 main()
-f 329 333 1 <module>
+l 275 279
+280 46 try:
+284 47 for k, v in zip(ks, vs):
+293 48 del d[k]
+l 288 296
+l 297 298
+l 281 299
+301 50 print("RuntimeError:", err, len(d))
+l 300 305
+306 51 try:
+309 52 for k in reversed(d.keys()):
+313 53 d.pop(k)
+l 312 316
+l 317 318
+l 307 319
+321 55 print("RuntimeError:", err, len(d))
+l 320 325
+f 36 326 4 main
+329 58 main()
+f 330 334 1 <module>

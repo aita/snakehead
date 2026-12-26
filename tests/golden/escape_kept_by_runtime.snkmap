@@ -53,24 +53,24 @@ f 91 99 35 __str__
 212 63 if how == 21:
 213 64 r = R(n)
 215 65 print("a", r, sep=str(T(n)))
-219 66 return repr(r)
-222 67 if how == 22: return str((R(n), 1))
-228 68 return ""
-f 103 229 40 use
-232 71 def burn(n: int) -> int:
-237 72 k = R(n * 1000)
-239 73 return k.n if n == 0 else burn(n - 1) + k.n
-f 233 247 71 burn
-250 76 def main() -> None:
-258 77 for how in range(23):
-262 78 s, d, fs, xs = {K(1), K(2)}, {K(1): 1, K(4): 2}, frozenset([K(3)]), [K(5), K(6)]
+220 66 return repr(r)
+223 67 if how == 22: return str((R(n), 1))
+229 68 return ""
+f 103 230 40 use
+233 71 def burn(n: int) -> int:
+238 72 k = R(n * 1000)
+240 73 return k.n if n == 0 else burn(n - 1) + k.n
+f 234 248 71 burn
+251 76 def main() -> None:
+259 77 for how in range(23):
+263 78 s, d, fs, xs = {K(1), K(2)}, {K(1): 1, K(4): 2}, frozenset([K(3)]), [K(5), K(6)]
 272 79 KEPT.clear()
 274 80 print(how, use(how, how, s, d, fs, xs))
 277 81 burn(20)
 279 82 print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
 301 83 REPR.clear()
 302 84 STR.clear()
-f 251 305 76 main
+f 252 305 76 main
 308 4 KEPT: list["K"] = []
 313 5 REPR: list["R"] = []
 314 6 STR: list["T"] = []

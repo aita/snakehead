@@ -65,7 +65,7 @@ template <class K, class V> dict<K, V> _merged(list<dict<K, V>> maps);
 
 export namespace snk::collections {
 
-// L1010: class chainmap_keys[K, V]:
+// L1025: class chainmap_keys[K, V]:
 // What ChainMap.keys() gives: a live view of its keys.
 template <class K, class V>
 struct chainmap_keys : Object {
@@ -110,7 +110,7 @@ template <class K,
         py::type_id("collections", "chainmap_keys"), py::Kind::Class, 0,
         py::object_offset_of<chainmap_keys<K, V>>};
 
-// L1034: class chainmap_values[K, V]:
+// L1049: class chainmap_values[K, V]:
 // What ChainMap.values() gives: a live view of its values.
 template <class K, class V>
 struct chainmap_values : Object {
@@ -155,7 +155,7 @@ template <class K,
         py::type_id("collections", "chainmap_values"), py::Kind::Class, 0,
         py::object_offset_of<chainmap_values<K, V>>};
 
-// L1058: class chainmap_items[K, V]:
+// L1073: class chainmap_items[K, V]:
 // What ChainMap.items() gives: a live view of its (key, value) pairs.
 template <class K, class V>
 struct chainmap_items : Object {
@@ -200,7 +200,7 @@ template <class K,
         py::type_id("collections", "chainmap_items"), py::Kind::Class, 0,
         py::object_offset_of<chainmap_items<K, V>>};
 
-// L1083: class ChainMap[K, V]:
+// L1098: class ChainMap[K, V]:
 // A ChainMap groups multiple dicts (or other mappings) together
 // to create a single, updateable view.
 //
@@ -220,99 +220,99 @@ struct ChainMap : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    // L1096: def __init__(self, *maps: dict[K, V]) -> None:
+    // L1111: def __init__(self, *maps: dict[K, V]) -> None:
     // Initialize a ChainMap by setting *maps* to the given mappings.
     // If no mappings are provided, a single empty dictionary is used.
     void init_(tuple_of<dict<K, V>> maps);
 
-    // L1105: def _dict(self) -> dict[K, V]:
+    // L1120: def _dict(self) -> dict[K, V]:
     dict<K, V> _dict();
 
-    // L1108: def _as_dict(self) -> dict[K, V]:
+    // L1123: def _as_dict(self) -> dict[K, V]:
     dict<K, V> _as_dict();
 
-    // L1111: def __getitem__(self, key: K, /) -> V:
+    // L1126: def __getitem__(self, key: K, /) -> V:
     V snk_u_ZuZugetitem_Zu(K key);
 
-    // L1117: def get(self, key: K, default: V | None = None) -> V | None:
+    // L1132: def get(self, key: K, default: V | None = None) -> V | None:
     Optional<V> get(K key, Optional<V> default_ = snakehead::Optional<V>{snakehead::nothing});
 
-    // L1123: def __len__(self) -> int:
+    // L1138: def __len__(self) -> int:
     Int snk_u_ZuZulen_Zu();
 
-    // L1126: def __iter__(self) -> Iterator[K]:
+    // L1141: def __iter__(self) -> Iterator[K]:
     Iterator<K>* snk_u_ZuZuiter_Zu();
 
-    // L1129: def __contains__(self, key: K, /) -> bool:
+    // L1144: def __contains__(self, key: K, /) -> bool:
     bool snk_u_ZuZucontains_Zu(K key);
 
-    // L1135: def __bool__(self) -> bool:
+    // L1150: def __bool__(self) -> bool:
     bool snk_u_ZuZubool_Zu();
 
-    // L1141: def __repr__(self) -> str:
+    // L1156: def __repr__(self) -> str:
     str repr_();
 
-    // L1149: def keys(self) -> chainmap_keys[K, V]:
+    // L1164: def keys(self) -> chainmap_keys[K, V]:
     chainmap_keys<K, V>* keys();
 
-    // L1152: def values(self) -> chainmap_values[K, V]:
+    // L1167: def values(self) -> chainmap_values[K, V]:
     chainmap_values<K, V>* values();
 
-    // L1155: def items(self) -> chainmap_items[K, V]:
+    // L1170: def items(self) -> chainmap_items[K, V]:
     chainmap_items<K, V>* items();
 
-    // L1158: def _with(self, maps: list[dict[K, V]]) -> "ChainMap[K, V]":
+    // L1173: def _with(self, maps: list[dict[K, V]]) -> "ChainMap[K, V]":
     // a ChainMap of the list's mappings, themselves
     ChainMap<K, V>* _with(list<dict<K, V>> maps);
 
-    // L1164: def copy(self) -> "ChainMap[K, V]":
+    // L1179: def copy(self) -> "ChainMap[K, V]":
     // New ChainMap or subclass with a new copy of maps[0] and refs to maps[1:]
     ChainMap<K, V>* copy();
 
-    // L1170: def __copy__(self) -> "ChainMap[K, V]":
+    // L1185: def __copy__(self) -> "ChainMap[K, V]":
     ChainMap<K, V>* snk_u_ZuZucopy_Zu();
 
-    // L1173: def new_child(self, m: dict[K, V] | None = None) -> "ChainMap[K, V]":
+    // L1188: def new_child(self, m: dict[K, V] | None = None) -> "ChainMap[K, V]":
     // New ChainMap with a new map followed by all previous maps.
     // If no map is provided, an empty dict is used.
     ChainMap<K, V>* new_child(Optional<dict<K, V>> m =
             snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing});
 
-    // L1183: def parents(self) -> "ChainMap[K, V]":
+    // L1198: def parents(self) -> "ChainMap[K, V]":
     // New ChainMap from maps[1:].
     ChainMap<K, V>* parents();
 
-    // L1191: def __setitem__(self, key: K, value: V, /) -> None:
+    // L1206: def __setitem__(self, key: K, value: V, /) -> None:
     void snk_u_ZuZusetitem_Zu(K key, V value);
 
-    // L1194: def __delitem__(self, key: K, /) -> None:
+    // L1209: def __delitem__(self, key: K, /) -> None:
     void snk_u_ZuZudelitem_Zu(K key);
 
-    // L1199: def popitem(self) -> tuple[K, V]:
+    // L1214: def popitem(self) -> tuple[K, V]:
     // Remove and return an item pair from maps[0]. Raise KeyError if maps[0] is empty.
     std::pair<K, V> popitem();
 
-    // L1205: def pop(self, key: K, /) -> V:
+    // L1220: def pop(self, key: K, /) -> V:
     // Remove *key* from maps[0] and return its value.
     V pop(K key);
 
-    // L1211: def setdefault(self, key: K, default: V, /) -> V:
+    // L1226: def setdefault(self, key: K, default: V, /) -> V:
     V setdefault(K key, V default_);
 
-    // L1217: def update(self, other: dict[K, V], /) -> None:
+    // L1232: def update(self, other: dict[K, V], /) -> None:
     void update(dict<K, V> other);
 
-    // L1220: def clear(self) -> None:
+    // L1235: def clear(self) -> None:
     // Clear maps[0], leaving maps[1:] intact.
     void clear();
 
-    // L1224: def __eq__(self, other: object) -> bool:
+    // L1239: def __eq__(self, other: object) -> bool:
     bool eq_(ChainMap<K, V>* other);
 
-    // L1229: def __or__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
+    // L1244: def __or__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
     ChainMap<K, V>* snk_u_ZuZuor_Zu(dict<K, V> value);
 
-    // L1234: def __ior__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
+    // L1249: def __ior__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
     ChainMap<K, V>* snk_u_ZuZuior_Zu(dict<K, V> value);
 
     void trace_fields(py::Tracer& t) const;
@@ -324,7 +324,7 @@ template <class K, class V> str ChainMap<K, V>::str_()
     return repr_();
 }
 
-// L1096: def __init__(self, *maps: dict[K, V]) -> None:
+// L1111: def __init__(self, *maps: dict[K, V]) -> None:
 // Initialize a ChainMap by setting *maps* to the given mappings.
 // If no mappings are provided, a single empty dictionary is used.
 template <class K, class V> void ChainMap<K, V>::init_(tuple_of<dict<K, V>> maps)
@@ -340,108 +340,97 @@ template <class K, class V> void ChainMap<K, V>::init_(tuple_of<dict<K, V>> maps
     }
 }
 
-// L1105: def _dict(self) -> dict[K, V]:
+// L1120: def _dict(self) -> dict[K, V]:
 template <class K, class V> dict<K, V> ChainMap<K, V>::_dict()
 {
     SNK_LIB_FRAME(dict<K, V>);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1106: return _merged(self.maps)
-    dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);  SNK_CHECK(1106);
+    // L1121: return _merged(self.maps)
+    dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);  SNK_CHECK(1121);
     return _merged_1;
 }
 
-// L1108: def _as_dict(self) -> dict[K, V]:
+// L1123: def _as_dict(self) -> dict[K, V]:
 template <class K, class V> dict<K, V> ChainMap<K, V>::_as_dict()
 {
     SNK_LIB_FRAME(dict<K, V>);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1109: return _merged(self.maps)
-    dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);  SNK_CHECK(1109);
+    // L1124: return _merged(self.maps)
+    dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);  SNK_CHECK(1124);
     return _merged_1;
 }
 
-// L1111: def __getitem__(self, key: K, /) -> V:
+// L1126: def __getitem__(self, key: K, /) -> V:
 template <class K, class V> V ChainMap<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
     SNK_LIB_FRAME(V);
 
     for (dict<K, V> mapping : this->maps) {
-        // L1113: if key in mapping:
-        //            return mapping[key]
-        bool tmp_1 = mapping.contains(key);  SNK_CHECK(1113);
-        if (tmp_1) {
-            // L1114: return mapping[key]
+        if (mapping.contains(key)) {
+            // L1129: return mapping[key]
             V item_1 = py::unfilled<V>();
-            SNK_REQUIRE(mapping.item(key, item_1), 1114);
+            SNK_REQUIRE(mapping.item(key, item_1), 1129);
             return item_1;
         }
     }
-    // L1115: return self.maps[0][key]  # not there: the dict's own KeyError, as CPython's
+    // L1130: return self.maps[0][key]  # not there: the dict's own KeyError, as CPython's
     //         __missing__ raises
     dict<K, V> item_2 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(this->maps.item(0, item_2), 1115);
+    SNK_REQUIRE(this->maps.item(0, item_2), 1130);
     V item_3 = py::unfilled<V>();
-    SNK_REQUIRE(item_2.item(key, item_3), 1115);
+    SNK_REQUIRE(item_2.item(key, item_3), 1130);
     return item_3;
 }
 
-// L1117: def get(self, key: K, default: V | None = None) -> V | None:
+// L1132: def get(self, key: K, default: V | None = None) -> V | None:
 template <class K, class V> Optional<V> ChainMap<K, V>::get(K key, Optional<V> default_)
 {
     SNK_LIB_FRAME(Optional<V>);
 
     for (dict<K, V> mapping : this->maps) {
-        // L1119: if key in mapping:
-        //            return mapping[key]
-        bool tmp_1 = mapping.contains(key);  SNK_CHECK(1119);
-        if (tmp_1) {
-            // L1120: return mapping[key]
+        if (mapping.contains(key)) {
+            // L1135: return mapping[key]
             V item_1 = py::unfilled<V>();
-            SNK_REQUIRE(mapping.item(key, item_1), 1120);
+            SNK_REQUIRE(mapping.item(key, item_1), 1135);
             return Optional<V>{py::some, item_1};
         }
     }
     return default_;
 }
 
-// L1123: def __len__(self) -> int:
+// L1138: def __len__(self) -> int:
 template <class K, class V> Int ChainMap<K, V>::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1124: return len(_merged(self.maps))
-    dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);  SNK_CHECK(1124);
+    // L1139: return len(_merged(self.maps))
+    dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);  SNK_CHECK(1139);
     return py::len(_merged_1);
 }
 
-// L1126: def __iter__(self) -> Iterator[K]:
+// L1141: def __iter__(self) -> Iterator[K]:
 template <class K, class V> Iterator<K>* ChainMap<K, V>::snk_u_ZuZuiter_Zu()
 {
     SNK_LIB_FRAME(Iterator<K>*);  SNK_ROOTS_IN(py::ctx(), this, (dict<K, V>) _merged_1);
 
-    // L1127: return iter(list(_merged(self.maps)))
+    // L1142: return iter(list(_merged(self.maps)))
     dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);
-            SNK_KEEP(_merged_1); SNK_CHECK(1127);
+            SNK_KEEP(_merged_1); SNK_CHECK(1142);
     return py::iter_list(_merged_1.keys_view().list());
 }
 
-// L1129: def __contains__(self, key: K, /) -> bool:
+// L1144: def __contains__(self, key: K, /) -> bool:
 template <class K, class V> bool ChainMap<K, V>::snk_u_ZuZucontains_Zu(K key)
 {
-    SNK_LIB_FRAME(bool);
-
     for (dict<K, V> mapping : this->maps) {
-        // L1131: if key in mapping:
-        //            return True
-        bool tmp_1 = mapping.contains(key);  SNK_CHECK(1131);
-        if (tmp_1) {
+        if (mapping.contains(key)) {
             return true;
         }
     }
     return false;
 }
 
-// L1135: def __bool__(self) -> bool:
+// L1150: def __bool__(self) -> bool:
 template <class K, class V> bool ChainMap<K, V>::snk_u_ZuZubool_Zu()
 {
     for (dict<K, V> mapping : this->maps) {
@@ -452,7 +441,7 @@ template <class K, class V> bool ChainMap<K, V>::snk_u_ZuZubool_Zu()
     return false;
 }
 
-// L1141: def __repr__(self) -> str:
+// L1156: def __repr__(self) -> str:
 template <class K, class V> str ChainMap<K, V>::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -465,47 +454,47 @@ template <class K, class V> str ChainMap<K, V>::repr_()
         if (py::len(text) != 0) {
             text = py::own::append(text, text_room, ", ");  SNK_KEEP(text);
         }
-        // L1146: text += repr(m)
-        str tmp_1 = str(repr_text(m));  SNK_CHECK(1146);
+        // L1161: text += repr(m)
+        str tmp_1 = str(repr_text(m));  SNK_CHECK(1161);
         text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text);
     }
     return py::format("ChainMap(", text, ")");
 }
 
-// L1149: def keys(self) -> chainmap_keys[K, V]:
+// L1164: def keys(self) -> chainmap_keys[K, V]:
 template <class K, class V> chainmap_keys<K, V>* ChainMap<K, V>::keys()
 {
     return py::init(py::make<chainmap_keys<K, V>>(), this);
 }
 
-// L1152: def values(self) -> chainmap_values[K, V]:
+// L1167: def values(self) -> chainmap_values[K, V]:
 template <class K, class V> chainmap_values<K, V>* ChainMap<K, V>::values()
 {
     return py::init(py::make<chainmap_values<K, V>>(), this);
 }
 
-// L1155: def items(self) -> chainmap_items[K, V]:
+// L1170: def items(self) -> chainmap_items[K, V]:
 template <class K, class V> chainmap_items<K, V>* ChainMap<K, V>::items()
 {
     return py::init(py::make<chainmap_items<K, V>>(), this);
 }
 
-// L1158: def _with(self, maps: list[dict[K, V]]) -> "ChainMap[K, V]":
+// L1173: def _with(self, maps: list[dict[K, V]]) -> "ChainMap[K, V]":
 // a ChainMap of the list's mappings, themselves
 template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::_with(list<dict<K, V>> maps)
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
 
-    // L1160: made = ChainMap(maps[0])
+    // L1175: made = ChainMap(maps[0])
     dict<K, V> item_1 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_1), 1160);  SNK_ROOTS_IN(py::ctx(), this, maps, item_1);
+    SNK_REQUIRE(maps.item(0, item_1), 1175);  SNK_ROOTS_IN(py::ctx(), this, maps, item_1);
     ChainMap<K, V>* made = py::init_rooted(py::make<ChainMap<K, V>>(),
             tuple_of<dict<K, V>>{item_1});
     made->maps = py::stored<list<dict<K, V>>>(made, maps);
     return made;
 }
 
-// L1164: def copy(self) -> "ChainMap[K, V]":
+// L1179: def copy(self) -> "ChainMap[K, V]":
 // New ChainMap or subclass with a new copy of maps[0] and refs to maps[1:]
 template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::copy()
 {
@@ -513,27 +502,26 @@ template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::copy()
     SNK_ROOTS_IN(py::ctx(), this, (list<dict<K, V>>) maps, (dict<K, V>) item_1);
 
     list<dict<K, V>> maps = this->maps.copy();  SNK_KEEP(maps);
-    // L1167: maps[0] = dict(maps[0])
+    // L1182: maps[0] = dict(maps[0])
     dict<K, V> item_1 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(maps.item(0, item_1), 1167);  SNK_KEEP(item_1);
-    dict<K, V> tmp_1 = item_1.copy();  SNK_DROP(item_1); SNK_CHECK(1167);
-    SNK_REQUIRE(maps.put(0, tmp_1), 1167);
-    // L1168: return self._with(maps)
-    ChainMap<K, V>* _with_1 = _with(maps);  SNK_CHECK(1168);
+    SNK_REQUIRE(maps.item(0, item_1), 1182);  SNK_KEEP(item_1);
+    SNK_REQUIRE(maps.put(0, item_1.copy()), 1182);  SNK_DROP(item_1);
+    // L1183: return self._with(maps)
+    ChainMap<K, V>* _with_1 = _with(maps);  SNK_CHECK(1183);
     return _with_1;
 }
 
-// L1170: def __copy__(self) -> "ChainMap[K, V]":
+// L1185: def __copy__(self) -> "ChainMap[K, V]":
 template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZucopy_Zu()
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1171: return self.copy()
-    ChainMap<K, V>* copy_1 = copy();  SNK_CHECK(1171);
+    // L1186: return self.copy()
+    ChainMap<K, V>* copy_1 = copy();  SNK_CHECK(1186);
     return copy_1;
 }
 
-// L1173: def new_child(self, m: dict[K, V] | None = None) -> "ChainMap[K, V]":
+// L1188: def new_child(self, m: dict[K, V] | None = None) -> "ChainMap[K, V]":
 // New ChainMap with a new map followed by all previous maps.
 // If no map is provided, an empty dict is used.
 template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::new_child(Optional<dict<K, V>> m)
@@ -545,12 +533,12 @@ template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::new_child(Optional<d
         first = *m;  SNK_KEEP(first);
     }
             SNK_DROP(m);
-    // L1180: return self._with([first] + self.maps)
-    ChainMap<K, V>* _with_1 = _with(list<dict<K, V>>{first} + this->maps);  SNK_CHECK(1180);
+    // L1195: return self._with([first] + self.maps)
+    ChainMap<K, V>* _with_1 = _with(list<dict<K, V>>{first} + this->maps);  SNK_CHECK(1195);
     return _with_1;
 }
 
-// L1183: def parents(self) -> "ChainMap[K, V]":
+// L1198: def parents(self) -> "ChainMap[K, V]":
 // New ChainMap from maps[1:].
 template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::parents()
 {
@@ -562,170 +550,165 @@ template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::parents()
         dict<K, V> empty;
         rest.append(empty);
     }
-    // L1189: return self._with(rest)
-    ChainMap<K, V>* _with_1 = _with(rest);  SNK_CHECK(1189);
+    // L1204: return self._with(rest)
+    ChainMap<K, V>* _with_1 = _with(rest);  SNK_CHECK(1204);
     return _with_1;
 }
 
-// L1191: def __setitem__(self, key: K, value: V, /) -> None:
+// L1206: def __setitem__(self, key: K, value: V, /) -> None:
 template <class K, class V> void ChainMap<K, V>::snk_u_ZuZusetitem_Zu(K key, V value)
 {
     SNK_LIB_FRAME(void);
 
-    // L1192: self.maps[0][key] = value
+    // L1207: self.maps[0][key] = value
     dict<K, V> item_1 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(this->maps.item(0, item_1), 1192);
-    item_1.set(key, value);  SNK_CHECK(1192);
+    SNK_REQUIRE(this->maps.item(0, item_1), 1207);
+    item_1.set(key, value);
 }
 
-// L1194: def __delitem__(self, key: K, /) -> None:
+// L1209: def __delitem__(self, key: K, /) -> None:
 template <class K, class V> void ChainMap<K, V>::snk_u_ZuZudelitem_Zu(K key)
 {
     SNK_LIB_FRAME(void);
 
-    // L1195: if key not in self.maps[0]:
+    // L1210: if key not in self.maps[0]:
     //            raise KeyError("Key not found in the first mapping")  # (without the key: a K has
     //         no repr here)
     dict<K, V> item_1 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(this->maps.item(0, item_1), 1195);
-    bool tmp_1 = !item_1.contains(key);  SNK_CHECK(1195);
-    if (tmp_1) {
-        // L1196: raise KeyError("Key not found in the first mapping")  # (without the key: a K has
+    SNK_REQUIRE(this->maps.item(0, item_1), 1210);
+    if (!item_1.contains(key)) {
+        // L1211: raise KeyError("Key not found in the first mapping")  # (without the key: a K has
         //         no repr here)
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("Key not found in the first mapping"))),
-                1196);
+                1211);
     }
-    // L1197: del self.maps[0][key]
+    // L1212: del self.maps[0][key]
     dict<K, V> item_2 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(this->maps.item(0, item_2), 1197);
-    item_2.erase(key);  SNK_CHECK(1197);
+    SNK_REQUIRE(this->maps.item(0, item_2), 1212);
+    item_2.erase(key);  SNK_CHECK(1212);
 }
 
-// L1199: def popitem(self) -> tuple[K, V]:
+// L1214: def popitem(self) -> tuple[K, V]:
 // Remove and return an item pair from maps[0]. Raise KeyError if maps[0] is empty.
 template <class K, class V> std::pair<K, V> ChainMap<K, V>::popitem()
 {
     SNK_LIB_FRAME(std::pair<K, V>);
 
-    // L1201: if not self.maps[0]:
+    // L1216: if not self.maps[0]:
     //            raise KeyError("No keys found in the first mapping.")
     dict<K, V> item_1 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(this->maps.item(0, item_1), 1201);
+    SNK_REQUIRE(this->maps.item(0, item_1), 1216);
     if (py::len(item_1) == 0) {
-        // L1202: raise KeyError("No keys found in the first mapping.")
+        // L1217: raise KeyError("No keys found in the first mapping.")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("No keys found in the first mapping."))),
-                1202);
+                1217);
     }
-    // L1203: return self.maps[0].popitem()
-    std::pair<K, V> tmp_1 = this->maps.unchecked(0).popitem();  SNK_CHECK(1203);
+    // L1218: return self.maps[0].popitem()
+    std::pair<K, V> tmp_1 = this->maps.unchecked(0).popitem();  SNK_CHECK(1218);
     return tmp_1;
 }
 
-// L1205: def pop(self, key: K, /) -> V:
+// L1220: def pop(self, key: K, /) -> V:
 // Remove *key* from maps[0] and return its value.
 template <class K, class V> V ChainMap<K, V>::pop(K key)
 {
     SNK_LIB_FRAME(V);
 
-    // L1207: if key not in self.maps[0]:
+    // L1222: if key not in self.maps[0]:
     //            raise KeyError("Key not found in the first mapping")  # (without the key: a K has
     //         no repr here)
     dict<K, V> item_1 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(this->maps.item(0, item_1), 1207);
-    bool tmp_1 = !item_1.contains(key);  SNK_CHECK(1207);
-    if (tmp_1) {
-        // L1208: raise KeyError("Key not found in the first mapping")  # (without the key: a K has
+    SNK_REQUIRE(this->maps.item(0, item_1), 1222);
+    if (!item_1.contains(key)) {
+        // L1223: raise KeyError("Key not found in the first mapping")  # (without the key: a K has
         //         no repr here)
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("Key not found in the first mapping"))),
-                1208);
+                1223);
     }
-    // L1209: return self.maps[0].pop(key)
+    // L1224: return self.maps[0].pop(key)
     dict<K, V> item_2 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(this->maps.item(0, item_2), 1209);
-    V tmp_2 = item_2.pop(key);  SNK_CHECK(1209);
-    return tmp_2;
+    SNK_REQUIRE(this->maps.item(0, item_2), 1224);
+    V tmp_1 = item_2.pop(key);  SNK_CHECK(1224);
+    return tmp_1;
 }
 
-// L1211: def setdefault(self, key: K, default: V, /) -> V:
+// L1226: def setdefault(self, key: K, default: V, /) -> V:
 template <class K, class V> V ChainMap<K, V>::setdefault(K key, V default_)
 {
     SNK_LIB_FRAME(V);
 
-    // L1212: if key in self:
-    //            return self[key]
-    bool _contains_1 = snk_u_ZuZucontains_Zu(key);  SNK_CHECK(1212);
-    if (_contains_1) {
-        // L1213: return self[key]
-        V _getitem_1 = snk_u_ZuZugetitem_Zu(key);  SNK_CHECK(1213);
+    if (snk_u_ZuZucontains_Zu(key)) {
+        // L1228: return self[key]
+        V _getitem_1 = snk_u_ZuZugetitem_Zu(key);  SNK_CHECK(1228);
         return _getitem_1;
     }
-    // L1214: self.maps[0][key] = default
+    // L1229: self.maps[0][key] = default
     dict<K, V> item_1 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(this->maps.item(0, item_1), 1214);
-    item_1.set(key, default_);  SNK_CHECK(1214);
+    SNK_REQUIRE(this->maps.item(0, item_1), 1229);
+    item_1.set(key, default_);
     return default_;
 }
 
-// L1217: def update(self, other: dict[K, V], /) -> None:
+// L1232: def update(self, other: dict[K, V], /) -> None:
 template <class K, class V> void ChainMap<K, V>::update(dict<K, V> other)
 {
     SNK_LIB_FRAME(void);
 
-    // L1218: self.maps[0].update(other)
+    // L1233: self.maps[0].update(other)
     dict<K, V> item_1 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(this->maps.item(0, item_1), 1218);  SNK_ROOTS_IN(py::ctx(), item_1);
-    item_1.update(other);  SNK_CHECK(1218);
+    SNK_REQUIRE(this->maps.item(0, item_1), 1233);  SNK_ROOTS_IN(py::ctx(), item_1);
+    item_1.update(other);
 }
 
-// L1220: def clear(self) -> None:
+// L1235: def clear(self) -> None:
 // Clear maps[0], leaving maps[1:] intact.
 template <class K, class V> void ChainMap<K, V>::clear()
 {
     SNK_LIB_FRAME(void);
 
-    // L1222: self.maps[0].clear()
+    // L1237: self.maps[0].clear()
     dict<K, V> item_1 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(this->maps.item(0, item_1), 1222);
+    SNK_REQUIRE(this->maps.item(0, item_1), 1237);
     item_1.clear();
 }
 
-// L1224: def __eq__(self, other: object) -> bool:
+// L1239: def __eq__(self, other: object) -> bool:
 template <class K, class V> bool ChainMap<K, V>::eq_(ChainMap<K, V>* other)
 {
     SNK_LIB_FRAME(bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other, (dict<K, V>) _merged_1);
-    // L1227: return _merged(self.maps) == _merged(other.maps)
+    // L1242: return _merged(self.maps) == _merged(other.maps)
     dict<K, V> _merged_1 = collections::_merged<K, V>(this->maps);
-            SNK_KEEP(_merged_1); SNK_CHECK(1227);
+            SNK_KEEP(_merged_1); SNK_CHECK(1242);
     dict<K, V> _merged_2 = collections::_merged<K, V>(other->maps);
-            SNK_DROP(other); SNK_CHECK(1227);
+            SNK_DROP(other); SNK_CHECK(1242);
     return py::py_eq(_merged_1, _merged_2);
 }
 
-// L1229: def __or__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
+// L1244: def __or__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
 template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZuor_Zu(dict<K, V> value)
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
     SNK_ROOTS_IN(py::ctx(), this, value, (ChainMap<K, V>*) m, (dict<K, V>) item_1);
 
-    ChainMap<K, V>* m = copy();  SNK_KEEP(m); SNK_CHECK(1230);
-    // L1231: m.maps[0].update(value)
+    ChainMap<K, V>* m = copy();  SNK_KEEP(m); SNK_CHECK(1245);
+    // L1246: m.maps[0].update(value)
     dict<K, V> item_1 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(m->maps.item(0, item_1), 1231);  SNK_KEEP(item_1);
-    item_1.update(value);  SNK_CHECK(1231);
+    SNK_REQUIRE(m->maps.item(0, item_1), 1246);  SNK_KEEP(item_1);
+    item_1.update(value);
     return m;
 }
 
-// L1234: def __ior__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
+// L1249: def __ior__(self, value: dict[K, V], /) -> "ChainMap[K, V]":
 template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZuior_Zu(dict<K, V> value)
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
 
-    // L1235: self.maps[0].update(value)
+    // L1250: self.maps[0].update(value)
     dict<K, V> item_1 = py::unfilled<dict<K, V>>();
-    SNK_REQUIRE(this->maps.item(0, item_1), 1235);  SNK_ROOTS_IN(py::ctx(), this, item_1);
-    item_1.update(value);  SNK_CHECK(1235);
+    SNK_REQUIRE(this->maps.item(0, item_1), 1250);  SNK_ROOTS_IN(py::ctx(), this, item_1);
+    item_1.update(value);
     return this;
 }
 
@@ -744,7 +727,7 @@ template <class K, class V> const py::Descriptor ChainMap<K, V>::descriptor{"col
 
 namespace snk::collections {
 
-// L1000: def _chain_values[K, V](cm: "ChainMap[K, V]", keys: Iterator[K]) -> Iterator[V]:
+// L1015: def _chain_values[K, V](cm: "ChainMap[K, V]", keys: Iterator[K]) -> Iterator[V]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class K, class V>
 struct _chain_values final : Generator<V, py::NoneType, py::NoneType> {
@@ -766,7 +749,7 @@ struct _chain_values final : Generator<V, py::NoneType, py::NoneType> {
 
     _chain_values(ChainMap<K, V>* cm, Iterator<K>* keys);
 
-    // L1001: for: the body, to its next yield (false when it ends)
+    // L1016: for: the body, to its next yield (false when it ends)
     bool body_1(V& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -792,13 +775,13 @@ template <class K, class V> _chain_values<K, V>::_chain_values(ChainMap<K, V>* c
 {
 }
 
-// L1001: for: the body, to its next yield (false when it ends)
+// L1016: for: the body, to its next yield (false when it ends)
 template <class K, class V> bool _chain_values<K, V>::body_1(V& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(key)) {
-            // L1002: yield cm[key]
+            // L1017: yield cm[key]
             _getitem_1 = cm->snk_u_ZuZugetitem_Zu(key);
             if (py::raised()) {
                 tstate_1 = 0;
@@ -831,7 +814,7 @@ template <class K, class V> bool _chain_values<K, V>::snk_h_step(V& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L1001: for key in keys:
+        // L1016: for key in keys:
         generator_1 = keys;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -889,7 +872,7 @@ template <class K, class V> const py::Descriptor _chain_values<K, V>::descriptor
         nullptr, &_chain_values<K, V>::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<_chain_values<K, V>>};
 
-// L1005: def _chain_items[K, V](cm: "ChainMap[K, V]", keys: Iterator[K]) -> Iterator[tuple[K, V]]:
+// L1020: def _chain_items[K, V](cm: "ChainMap[K, V]", keys: Iterator[K]) -> Iterator[tuple[K, V]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class K, class V>
 struct _chain_items final : Generator<std::pair<K, V>, py::NoneType, py::NoneType> {
@@ -911,7 +894,7 @@ struct _chain_items final : Generator<std::pair<K, V>, py::NoneType, py::NoneTyp
 
     _chain_items(ChainMap<K, V>* cm, Iterator<K>* keys);
 
-    // L1006: for: the body, to its next yield (false when it ends)
+    // L1021: for: the body, to its next yield (false when it ends)
     bool body_1(std::pair<K, V>& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -936,13 +919,13 @@ template <class K, class V> _chain_items<K, V>::_chain_items(ChainMap<K, V>* cm,
 {
 }
 
-// L1006: for: the body, to its next yield (false when it ends)
+// L1021: for: the body, to its next yield (false when it ends)
 template <class K, class V> bool _chain_items<K, V>::body_1(std::pair<K, V>& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(key)) {
-            // L1007: yield (key, cm[key])
+            // L1022: yield (key, cm[key])
             _getitem_1 = cm->snk_u_ZuZugetitem_Zu(key);
             if (py::raised()) {
                 tstate_1 = 0;
@@ -975,7 +958,7 @@ template <class K, class V> bool _chain_items<K, V>::snk_h_step(std::pair<K, V>&
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L1006: for key in keys:
+        // L1021: for key in keys:
         generator_1 = keys;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -1037,43 +1020,39 @@ template <class K, class V> const py::Descriptor _chain_items<K, V>::descriptor{
 
 export namespace snk::collections {
 
-// L1013: def __init__(self, cm: "ChainMap[K, V]") -> None:
+// L1028: def __init__(self, cm: "ChainMap[K, V]") -> None:
 template <class K, class V> void chainmap_keys<K, V>::init_(ChainMap<K, V>* cm)
 {
     this->_cm = cm;
 }
 
-// L1016: def __len__(self) -> int:
+// L1031: def __len__(self) -> int:
 template <class K, class V> Int chainmap_keys<K, V>::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1017: return len(self._cm)
-    Int _len_1 = this->_cm->snk_u_ZuZulen_Zu();  SNK_CHECK(1017);
+    // L1032: return len(self._cm)
+    Int _len_1 = this->_cm->snk_u_ZuZulen_Zu();  SNK_CHECK(1032);
     return _len_1;
 }
 
-// L1019: def __iter__(self) -> Iterator[K]:
+// L1034: def __iter__(self) -> Iterator[K]:
 template <class K, class V> Iterator<K>* chainmap_keys<K, V>::snk_u_ZuZuiter_Zu()
 {
     SNK_LIB_FRAME(Iterator<K>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1020: return iter(self._cm)
-    Iterator<K>* _iter_1 = this->_cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(1020);
+    // L1035: return iter(self._cm)
+    Iterator<K>* _iter_1 = this->_cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(1035);
     return _iter_1;
 }
 
-// L1022: def __contains__(self, key: K, /) -> bool:
+// L1037: def __contains__(self, key: K, /) -> bool:
 template <class K, class V> bool chainmap_keys<K, V>::snk_u_ZuZucontains_Zu(K key)
 {
-    SNK_LIB_FRAME(bool);
-
-    // L1023: return key in self._cm
-    bool _contains_1 = this->_cm->snk_u_ZuZucontains_Zu(key);  SNK_CHECK(1023);
-    return _contains_1;
+    return this->_cm->snk_u_ZuZucontains_Zu(key);
 }
 
-// L1025: def __repr__(self) -> str:
+// L1040: def __repr__(self) -> str:
 template <class K, class V> str chainmap_keys<K, V>::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -1089,53 +1068,53 @@ template <class K, class V> str chainmap_keys<K, V>::repr_()
             if (py::len(text) != 0) {
                 text = py::own::append(text, text_room, ", ");  SNK_KEEP(text);
             }
-            // L1030: text += repr(m)
-            str tmp_1 = str(repr_text(m));  SNK_CHECK(1030);
+            // L1045: text += repr(m)
+            str tmp_1 = str(repr_text(m));  SNK_CHECK(1045);
             text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text);
         }
     }
     return py::format("KeysView(ChainMap(", text, "))");
 }
 
-// L1037: def __init__(self, cm: "ChainMap[K, V]") -> None:
+// L1052: def __init__(self, cm: "ChainMap[K, V]") -> None:
 template <class K, class V> void chainmap_values<K, V>::init_(ChainMap<K, V>* cm)
 {
     this->_cm = cm;
 }
 
-// L1040: def __len__(self) -> int:
+// L1055: def __len__(self) -> int:
 template <class K, class V> Int chainmap_values<K, V>::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1041: return len(self._cm)
-    Int _len_1 = this->_cm->snk_u_ZuZulen_Zu();  SNK_CHECK(1041);
+    // L1056: return len(self._cm)
+    Int _len_1 = this->_cm->snk_u_ZuZulen_Zu();  SNK_CHECK(1056);
     return _len_1;
 }
 
-// L1043: def __iter__(self) -> Iterator[V]:
+// L1058: def __iter__(self) -> Iterator[V]:
 template <class K, class V> Iterator<V>* chainmap_values<K, V>::snk_u_ZuZuiter_Zu()
 {
     SNK_LIB_FRAME(Iterator<V>*);
 
-    // L1044: return _chain_values(self._cm, iter(self._cm))
+    // L1059: return _chain_values(self._cm, iter(self._cm))
     ChainMap<K, V>* cm = this->_cm;  SNK_ROOTS_IN(py::ctx(), this, cm);
-    Iterator<K>* _iter_1 = this->_cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(1044);
+    Iterator<K>* _iter_1 = this->_cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(1059);
     return py::make<collections::_chain_values<K, V>>(cm, _iter_1);
 }
 
-// L1046: def __contains__(self, value: V, /) -> bool:
+// L1061: def __contains__(self, value: V, /) -> bool:
 template <class K, class V> bool chainmap_values<K, V>::snk_u_ZuZucontains_Zu(V value)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, value, (dict<K, V>) _merged_1);
 
-    // L1047: return value in list(_merged(self._cm.maps).values())
+    // L1062: return value in list(_merged(self._cm.maps).values())
     dict<K, V> _merged_1 = collections::_merged<K, V>(this->_cm->maps);
-            SNK_KEEP(_merged_1); SNK_CHECK(1047);
+            SNK_KEEP(_merged_1); SNK_CHECK(1062);
     return py::py_contains(_merged_1.values_view().list(), value);
 }
 
-// L1049: def __repr__(self) -> str:
+// L1064: def __repr__(self) -> str:
 template <class K, class V> str chainmap_values<K, V>::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -1151,61 +1130,60 @@ template <class K, class V> str chainmap_values<K, V>::repr_()
             if (py::len(text) != 0) {
                 text = py::own::append(text, text_room, ", ");  SNK_KEEP(text);
             }
-            // L1054: text += repr(m)
-            str tmp_1 = str(repr_text(m));  SNK_CHECK(1054);
+            // L1069: text += repr(m)
+            str tmp_1 = str(repr_text(m));  SNK_CHECK(1069);
             text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text);
         }
     }
     return py::format("ValuesView(ChainMap(", text, "))");
 }
 
-// L1061: def __init__(self, cm: "ChainMap[K, V]") -> None:
+// L1076: def __init__(self, cm: "ChainMap[K, V]") -> None:
 template <class K, class V> void chainmap_items<K, V>::init_(ChainMap<K, V>* cm)
 {
     this->_cm = cm;
 }
 
-// L1064: def __len__(self) -> int:
+// L1079: def __len__(self) -> int:
 template <class K, class V> Int chainmap_items<K, V>::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1065: return len(self._cm)
-    Int _len_1 = this->_cm->snk_u_ZuZulen_Zu();  SNK_CHECK(1065);
+    // L1080: return len(self._cm)
+    Int _len_1 = this->_cm->snk_u_ZuZulen_Zu();  SNK_CHECK(1080);
     return _len_1;
 }
 
-// L1067: def __iter__(self) -> Iterator[tuple[K, V]]:
+// L1082: def __iter__(self) -> Iterator[tuple[K, V]]:
 template <class K, class V> Iterator<std::pair<K, V>>* chainmap_items<K, V>::snk_u_ZuZuiter_Zu()
 {
     SNK_LIB_FRAME(Iterator<std::pair<K, V>>*);
 
-    // L1068: return _chain_items(self._cm, iter(self._cm))
+    // L1083: return _chain_items(self._cm, iter(self._cm))
     ChainMap<K, V>* cm = this->_cm;  SNK_ROOTS_IN(py::ctx(), this, cm);
-    Iterator<K>* _iter_1 = this->_cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(1068);
+    Iterator<K>* _iter_1 = this->_cm->snk_u_ZuZuiter_Zu();  SNK_CHECK(1083);
     return py::make<collections::_chain_items<K, V>>(cm, _iter_1);
 }
 
-// L1070: def __contains__(self, item: tuple[K, V], /) -> bool:
+// L1085: def __contains__(self, item: tuple[K, V], /) -> bool:
 template <class K, class V> bool chainmap_items<K, V>::snk_u_ZuZucontains_Zu(std::pair<K, V> item)
 {
     SNK_LIB_FRAME(bool);
 
     auto held = item;
     auto& [key, value] = held;
-    // L1072: return key in self._cm and value in [self._cm[key]]
-    bool _contains_1 = this->_cm->snk_u_ZuZucontains_Zu(key);  SNK_CHECK(1072);
-    bool and_1 = _contains_1;
+    // L1087: return key in self._cm and value in [self._cm[key]]
+    bool and_1 = this->_cm->snk_u_ZuZucontains_Zu(key);
             SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (V) _getitem_1);
             SNK_KEEP(held);
     if (and_1) {
-        V _getitem_1 = this->_cm->snk_u_ZuZugetitem_Zu(key);  SNK_KEEP(_getitem_1); SNK_CHECK(1072);
+        V _getitem_1 = this->_cm->snk_u_ZuZugetitem_Zu(key);  SNK_KEEP(_getitem_1); SNK_CHECK(1087);
         and_1 = py::py_contains(list<V>{_getitem_1}, value);
     }
     return and_1;
 }
 
-// L1074: def __repr__(self) -> str:
+// L1089: def __repr__(self) -> str:
 template <class K, class V> str chainmap_items<K, V>::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -1221,8 +1199,8 @@ template <class K, class V> str chainmap_items<K, V>::repr_()
             if (py::len(text) != 0) {
                 text = py::own::append(text, text_room, ", ");  SNK_KEEP(text);
             }
-            // L1079: text += repr(m)
-            str tmp_1 = str(repr_text(m));  SNK_CHECK(1079);
+            // L1094: text += repr(m)
+            str tmp_1 = str(repr_text(m));  SNK_CHECK(1094);
             text = py::own::append(text, text_room, tmp_1);  SNK_KEEP(text);
         }
     }
@@ -1233,7 +1211,7 @@ template <class K, class V> str chainmap_items<K, V>::repr_()
 
 namespace snk::collections {
 
-// L992: def _merged[K, V](maps: list[dict[K, V]]) -> dict[K, V]:
+// L1007: def _merged[K, V](maps: list[dict[K, V]]) -> dict[K, V]:
 // the keys in CPython's order (the last mapping's first), each with the first mapping's value
 template <class K, class V> dict<K, V> _merged(list<dict<K, V>> maps)
 {
@@ -1242,13 +1220,13 @@ template <class K, class V> dict<K, V> _merged(list<dict<K, V>> maps)
     dict<K, V> d;
     dict<K, V> mapping = py::unset<dict<K, V>>();
             SNK_ROOTS_IN(py::ctx(), d, mapping, (Iterator<dict<K, V>>*) generator_1);
-    // L995: for mapping in reversed(maps):
-    //           d.update(mapping)
+    // L1010: for mapping in reversed(maps):
+    //            d.update(mapping)
     Iterator<dict<K, V>>* generator_1 = py::reversed_list(maps);  SNK_KEEP(generator_1);
     while (generator_1->next(mapping)) {  SNK_KEEP(mapping);
-        d.update(mapping);  SNK_CHECK(996);
+        d.update(mapping);
     }
-            SNK_KEEP(mapping); SNK_CHECK(995);
+            SNK_KEEP(mapping); SNK_CHECK(1010);
     return d;
 }
 

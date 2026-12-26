@@ -59,15 +59,15 @@ f 100 155 51 main
 162 77 return sorted(s)
 f 159 163 76 signs
 166 9 BOX = Box()
-180 34 CLEAR = Clear()
-184 72 main()
-187 80 a = {0.0, 1.0}
-190 81 b = {-0.0, 1.0}
-193 82 c = {-0.0}
-197 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
-220 84 a &= c
-223 85 print(signs(a))
-226 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
-232 87 print(sorted(f))
-f 167 233 1 <module>
-237 9 BOX = Box()
+179 34 CLEAR = Clear()
+183 72 main()
+185 80 a = {0.0, 1.0}
+186 81 b = {-0.0, 1.0}
+187 82 c = {-0.0}
+190 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
+212 84 a &= c
+215 85 print(signs(a))
+217 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
+220 87 print(sorted(f))
+f 167 221 1 <module>
+225 9 BOX = Box()

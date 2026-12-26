@@ -173,7 +173,7 @@ void snk_h_top()
             (::snk::collections::deque<str>*) deque_1, (py::shadow::ErasedWide) held,
             (str) w_item_1, (list<str>) bfs_1, (::snk::collections::deque<Int>*) deque_2,
             (::snk::collections::deque<std::pair<Int, str>>*) deque_3, (Node*) node_1,
-            (::snk::collections::deque<Node*>*) self_1, (Node*) node_2,
+            (::snk::collections::deque<Node*>*) self_1, (Node*) node_2, (Node*) print_arg0_2,
             (::snk::collections::deque<Optional<Int>>*) deque_4,
             (::snk::collections::deque<Optional<Int>>*) print_arg0_3, (Int) print_arg2,
             (Optional<Int>) print_arg3, (Optional<Int>) print_arg4, (str) print_text0_3,
@@ -187,7 +187,7 @@ void snk_h_top()
             (::snk::collections::defaultdict<str, ::snk::collections::deque<str>*>*) defaultdict_1,
             (py::shadow::ErasedWide) held_2, (str) w_item_2,
             (::snk::collections::deque<str>*) self_2,
-            (dict<str, ::snk::collections::deque<str>*>) tmp_1, (Int) _len_1,
+            (dict<str, ::snk::collections::deque<str>*>) tmp_1, (Int) _len_1, (str) _getitem_4,
             (::snk::collections::deque<Int>*) print_arg0_6, (Iterator<str>*) _iter_2,
             (::snk::collections::deque<str>*) print_arg1_6, (list<str>) comp, (str) elt_2,
             (Iterator<str>*) generator_2, (::snk::collections::deque<str>*) print_arg2_2,
@@ -251,11 +251,11 @@ void snk_h_top()
     Node* node_2 = py::init_rooted(py::make<Node>(), "kid");  SNK_KEEP(node_2); SNK_CHECK_GC(56);
     self_1->append(node_2);  SNK_DROP(node_2, self_1); SNK_CHECK(56);
     // L57: print(n, n.kids[0].name)
-    Node* print_arg0_2 = std_collections::n;
+    Node* print_arg0_2 = std_collections::n;  SNK_KEEP(print_arg0_2);
     // L57: print(n, n.kids[0].name)
     Node* _getitem_1 = std_collections::n->kids->snk_u_ZuZugetitem_Zu(0);  SNK_CHECK(57);
     str print_arg1_2 = _getitem_1->name;
-    str print_text0_2 = print_arg0_2->str_();  SNK_CHECK(57);
+    str print_text0_2 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(57);
     py::print(print_text0_2, print_arg1_2);  SNK_CHECK_GC(57);
     // L58: opt: deque[int | None] = deque([1, None, 2])
     ::snk::collections::deque<Optional<Int>>* deque_4 =
@@ -376,9 +376,11 @@ void snk_h_top()
     Int _len_1 = std_collections::HISTORY->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_CHECK(70);
     if (_len_1 != 0) {
         // L71: a, b = HISTORY[0], HISTORY[-1]
-        str _getitem_4 = std_collections::HISTORY->snk_u_ZuZugetitem_Zu(0);  SNK_CHECK(71);
+        str _getitem_4 = std_collections::HISTORY->snk_u_ZuZugetitem_Zu(0);
+                SNK_KEEP(_getitem_4); SNK_CHECK(71);
         str _getitem_5 = std_collections::HISTORY->snk_u_ZuZugetitem_Zu(-1);  SNK_CHECK(71);
         std::pair<str, str> values_1 = std::pair<str, str>{_getitem_4, _getitem_5};
+                SNK_DROP(_getitem_4);
         std_collections::a = py::stored_global<str>(values_1.first);
         std_collections::b = py::stored_global<str>(values_1.second);
         std_collections::snk_h_set_a = true;
@@ -423,10 +425,13 @@ void snk_h_top()
             py::init_rooted(deque_obj_4.make(), _reversed_1, Optional<Int>{py::nothing});
             SNK_KEEP(print_arg3_2); SNK_DROP(_reversed_1); SNK_CHECK_GC(74);
     str print_text0_6 = print_arg0_6->str_();  SNK_DROP(print_arg0_6); SNK_CHECK(74);
+    py::print_with(" ", " ", print_text0_6);  SNK_CHECK_GC(74);
     str print_text1 = print_arg1_6->str_();  SNK_DROP(print_arg1_6); SNK_CHECK(74);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(74);
     str print_text2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(74);
+    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(74);
     str print_text3 = print_arg3_2->str_();  SNK_DROP(print_arg3_2); SNK_CHECK(74);
-    py::print(print_text0_6, print_text1, print_text2, print_text3);  SNK_CHECK_GC(74);
+    py::print(print_text3);  SNK_CHECK_GC(74);
 }
 
 // The module's initialisation (std_collections.py's top): it runs once, at the first import of the

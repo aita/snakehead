@@ -147,9 +147,9 @@ void builtins()
     auto& [a, b] = held;
             SNK_ROOTS((py::shadow::ErasedWide) held, (std::pair<Int, Int>) tmp_1,
                     (std::pair<Int, Int>) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6,
-                    (Int) tmp_8, (Int) snk_u, (Int) tmp_9, (Int) snk_u_1, (Int) tmp_10,
-                    (list<str>) tmp_11, (str) tmp_12, (str) tmp_13, (str) formatted, (str) value_1,
-                    (list<Int>) comp, (list<Int>) comp_2, (list<Int>) comp_3);
+                    (Int) tmp_8, (Int) snk_u, (Int) tmp_9, (list<str>) tmp_10, (str) tmp_11,
+                    (str) tmp_12, (str) formatted, (str) value_1, (list<Int>) comp,
+                    (list<Int>) comp_2, (list<Int>) comp_3);
             SNK_KEEP(held);
     // L56: print(divmod(a, b), divmod(a, -b), pow(2, 10), pow(3, 4, 5), pow(2, -1, 5))
     std::pair<Int, Int> tmp_1 = py::divmod_int(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
@@ -168,27 +168,24 @@ void builtins()
             py::format(py::format_int(8, "#o")), py::format(py::format_int(42, ">6")),
             py::format(py::format_int(255, "x")), py::format(py::fixed(1234.5, 2)));
             SNK_CHECK_GC(58);
-    // L59: print(hash(42), hash(2.0), hash(True), hash((1, 2)))
-    Int snk_u = py::hash_int(42);  SNK_KEEP(snk_u);
-    Int tmp_9 = py::hash_float(2.0);  SNK_KEEP(tmp_9); SNK_CHECK(59);
-    py::print(snk_u, tmp_9, py::hash_bool(true), py::hash_tuple(std::pair<Int, Int>{1, 2}));
-            SNK_CHECK_GC(59);
+    py::print(py::hash_int(42), py::hash_float(2.0), py::hash_bool(true),
+            py::hash_tuple(std::pair<Int, Int>{1, 2}));  SNK_CHECK_GC(59);
     // L60: print(min(3, 1, 2), max([4, 9, 2]), sorted([3, 1, 2], reverse=True))
-    Int snk_u_1 = py::min_of<Int>(py::min_of<Int>(3, 1), 2);  SNK_KEEP(snk_u_1);
-    Int tmp_10 = py::list_max(list<Int>{4, 9, 2});  SNK_KEEP(tmp_10); SNK_CHECK_GC(60);
-    py::print(snk_u_1, tmp_10, py::sorted(list<Int>{3, 1, 2}, true));  SNK_CHECK_GC(60);
+    Int snk_u = py::min_of<Int>(py::min_of<Int>(3, 1), 2);  SNK_KEEP(snk_u);
+    Int tmp_9 = py::list_max(list<Int>{4, 9, 2});  SNK_KEEP(tmp_9); SNK_CHECK_GC(60);
+    py::print(snk_u, tmp_9, py::sorted(list<Int>{3, 1, 2}, true));  SNK_CHECK_GC(60);
     // L61: print(sorted(["bbb", "a", "cc"], key=len), min(["bbb", "a", "cc"], key=len), max(["bbb",
     //         "a"], key=len))
-    list<str> snk_u_2 = list<str>{"bbb", "a", "cc"};
-    fn<Int(str)> snk_u_3 = lambda_closure_0{};
-    list<str> tmp_11 = py::sorted_by(snk_u_2, snk_u_3, false);  SNK_KEEP(tmp_11); SNK_CHECK_GC(61);
-    list<str> snk_u_4 = list<str>{"bbb", "a", "cc"};
-    fn<Int(str)> snk_u_5 = lambda_closure_1{};
-    str tmp_12 = py::list_min_by(snk_u_4, snk_u_5);  SNK_KEEP(tmp_12); SNK_CHECK_GC(61);
-    list<str> snk_u_6 = list<str>{"bbb", "a"};
-    fn<Int(str)> snk_u_7 = lambda_closure_2{};
-    str tmp_13 = py::list_max_by(snk_u_6, snk_u_7);  SNK_KEEP(tmp_13); SNK_CHECK_GC(61);
-    py::print(tmp_11, tmp_12, tmp_13);  SNK_DROP(tmp_11, tmp_12, tmp_13); SNK_CHECK_GC(61);
+    list<str> snk_u_1 = list<str>{"bbb", "a", "cc"};
+    fn<Int(str)> snk_u_2 = lambda_closure_0{};
+    list<str> tmp_10 = py::sorted_by(snk_u_1, snk_u_2, false);  SNK_KEEP(tmp_10); SNK_CHECK_GC(61);
+    list<str> snk_u_3 = list<str>{"bbb", "a", "cc"};
+    fn<Int(str)> snk_u_4 = lambda_closure_1{};
+    str tmp_11 = py::list_min_by(snk_u_3, snk_u_4);  SNK_KEEP(tmp_11); SNK_CHECK_GC(61);
+    list<str> snk_u_5 = list<str>{"bbb", "a"};
+    fn<Int(str)> snk_u_6 = lambda_closure_2{};
+    str tmp_12 = py::list_max_by(snk_u_5, snk_u_6);  SNK_KEEP(tmp_12); SNK_CHECK_GC(61);
+    py::print(tmp_10, tmp_11, tmp_12);  SNK_DROP(tmp_10, tmp_11, tmp_12); SNK_CHECK_GC(61);
     // L62: print("%(name)s" % {"name": "x"}, "%s %d" % ("a", 2), "%5.2f" % 3.14159)
     dict<str, str> arg0 = dict<str, str>{{"name", "x"}};
     str item_1{};
@@ -199,11 +196,11 @@ void builtins()
     // L63: print("{0[1]}-{0[0]}-{p[x]}".format([10, 20], p={"x": 99}))
     list<Int> arg0_2{10, 20};
     dict<str, Int> arg1 = dict<str, Int>{{"x", 99}};
-    Int tmp_14 = arg0_2.unchecked(1);
-    Int tmp_15 = arg0_2.unchecked(0);
+    Int tmp_13 = arg0_2.unchecked(1);
+    Int tmp_14 = arg0_2.unchecked(0);
     Int item_2{};
     SNK_REQUIRE(arg1.item("x", item_2), 63);
-    str value_1 = py::format(tmp_14, "-", tmp_15, "-", item_2);
+    str value_1 = py::format(tmp_13, "-", tmp_14, "-", item_2);
             SNK_KEEP(value_1); SNK_CHECK_GC(63);
     str formatted_2 = value_1;  SNK_DROP(value_1);
     py::print(formatted_2);  SNK_CHECK_GC(63);

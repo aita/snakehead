@@ -65,8 +65,9 @@ void assigned_each_pass(list<str> words)
             py::print(tmp_2);  SNK_CHECK(32);
         } SNK_EXCEPT(ValueError, e) {
             // L34: print("caught", e)
-            str tmp_3 = py::exception_str(e);  SNK_CHECK(34);
-            py::print("caught", tmp_3);  SNK_CHECK(34);
+            py::print_with(" ", " ", "caught");
+            str print_text1 = py::exception_str(e);  SNK_CHECK(34);
+            py::print(print_text1);  SNK_CHECK(34);
         } SNK_END_GUARD  SNK_DROP(e); SNK_PASS();
     }
 }

@@ -375,8 +375,9 @@ void main()
     bool print_arg2 = p->eq_(py::init_rooted(point_obj_2.make(), 1, 5));  SNK_GC();
     bool print_arg3 = !p->eq_(p2);  SNK_KEEP(p2);
     str print_text0 = p->str_();  SNK_CHECK(132);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(132);
     str print_text1 = p2->str_();  SNK_DROP(p2); SNK_CHECK(132);
-    py::print(print_text0, print_text1, print_arg2, print_arg3);  SNK_CHECK_GC(132);
+    py::print(print_text1, print_arg2, print_arg3);  SNK_CHECK_GC(132);
     Bag* bag = py::init_rooted(bag_obj.make(), list<Int>(), "bag");  SNK_KEEP(bag); SNK_GC();
     bag->items.append(1);
     // L135: print(bag, Bag([1, 2], "b").items)

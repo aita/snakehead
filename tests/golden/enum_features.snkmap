@@ -35,26 +35,26 @@ f 34 51 61 describe
 169 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
 176 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
 182 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
-194 94 print(Perm(8))
-f 55 199 70 main
-202 29 def parse(s: str) -> "Color":
-207 30 return Color[s.upper()]
-f 203 213 29 Color_parse
-216 33 def first(cls) -> "Color":
-220 34 for c in cls:
-221 35 return c
-223 36 return cls.RED
-f 217 224 33 Color_first
-227 39 def count(cls) -> int:
-229 40 return len(cls)
-233 43 def warm(self) -> bool:
-235 44 return self is Color.RED
-239 46 def mix(self, other: "Color") -> str:
-243 47 return self.name + "+" + other.name
-f 240 244 46 Color_mix
-247 54 def __str__(self) -> str:
-251 55 return self.name.lower()
-f 248 252 54 Suit_str_
-255 57 def __repr__(self) -> str:
-259 58 return "Suit(" + self.value + ")"
-f 256 260 57 Suit_repr_
+195 94 print(Perm(8))
+f 55 200 70 main
+203 29 def parse(s: str) -> "Color":
+208 30 return Color[s.upper()]
+f 204 214 29 Color_parse
+217 33 def first(cls) -> "Color":
+221 34 for c in cls:
+222 35 return c
+224 36 return cls.RED
+f 218 225 33 Color_first
+228 39 def count(cls) -> int:
+230 40 return len(cls)
+234 43 def warm(self) -> bool:
+236 44 return self is Color.RED
+240 46 def mix(self, other: "Color") -> str:
+244 47 return self.name + "+" + other.name
+f 241 245 46 Color_mix
+248 54 def __str__(self) -> str:
+252 55 return self.name.lower()
+f 249 253 54 Suit_str_
+256 57 def __repr__(self) -> str:
+260 58 return "Suit(" + self.value + ")"
+f 257 261 57 Suit_repr_

@@ -150,6 +150,9 @@ INTERP_GAPS = {
     "tests/cases/str_padding_huge.py": "a width past 64 bits",
     "tests/cases/slice_big.py": "the text of the error of an index past 64 bits",
     "tests/cases/places_in_lists.py": "the text of the error of an index past 64 bits",
+    "tests/cases/shift_past_memory.py": "a shift by a count that no memory has room for: the interpreter's own big ints stop there",
+    # not the interpreter's gap: what Snakehead does where CPython does otherwise (SPEC.md 4.3 row 8a)
+    "tests/cases/nan_tuples_by_value.py": "two nans made apart are the same in containers, as in the compiled program",
     "tests/cases/lines_of_operations.py": "a traceback's line of an operation on a later line of its statement is the statement's",
     "tests/cases/opt_lines.py": "a traceback's line of an operation on a later line of its statement is the statement's",
     "tests/cases/int_text_pieces.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
@@ -195,9 +198,10 @@ UNTYPED = {
     ("tests/cases/sum_objects.py", "$init"): "locals of the compiler's own for a sum() of objects",
     ("tests/cases/threads_racefree_marks.py", "main"): "a comprehension's list",
     **{(f"tests/cases/{f}.py", "_argument"): "a comprehension's list, in subprocess"
-       for f in ("some_systems", "std_subprocess", "std_subprocess_failed", "std_subprocess_types", "threads_children")},
-    **{(f"tests/cases/{f}.py", f"{c}._make"): "iterable, a parameter no call of the program gives"
-       for f, c in (("dynamic_namedtuple", "Q"), ("dynamic_namedtuple", "M"), ("dynamic_namedtuple_values", "P"))},
+       for f in ("os_putenv", "some_systems", "std_subprocess", "std_subprocess_failed", "std_subprocess_timeout", "std_subprocess_types", "threads_children")},
+    **{("tests/cases/dynamic_types_kept.py", f"smaller[{a}, {b}]"): "the parameters of an instance no call of the program makes"
+       for a in ("bool", "float", "int", "str") for b in ("bool", "float", "int", "str")
+       if (a, b) not in (("int", "bool"), ("int", "float"), ("str", "str"), ("bool", "int"), ("float", "int"))},
     ("tests/cases/union_methods.py", "kinds"): "k, the results of a union's members",
     ("tests/cases/union_methods.py", "both"): "locals of the compiler's own for a method called on a union",
     ("tests/cases/union_methods.py", "$init"): "locals of the compiler's own for a method called on a union",
@@ -212,10 +216,11 @@ UNTYPED = {
 # in dynamic code, an *args of the base class's); and
 # `[x]` after `x: int | None = 4`, where a declaration tells the compiler nothing of x; and
 # a lambda given where dynamic code takes any, whose result the compiler has as Any, or where a Callable's result
-# is a union, which the compiler takes for the lambda's own.
+# is a union, which the compiler takes for the lambda's own; and
+# a function of dynamic code, one instance for each call's types, whose result the compiler has as Any.
 DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
             ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
-            ("struct_memoryview.py", "lambda (value)"),
+            ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"),
             ("dynamic_list_of_tuples.py", "dl"), ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),

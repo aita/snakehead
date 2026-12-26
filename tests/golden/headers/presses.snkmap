@@ -93,38 +93,38 @@ f 548 556 112 <lambda>
 636 113 print(f([1.0, 2.0], 2.0), f(4.0, 0.5))
 f 561 642 102 spreads
 645 116 def errors() -> None:
-649 117 try:
-651 118 print(find("a", "", "b"))
-l 650 654
-656 120 print("ValueError:", e)
-l 655 658
-659 121 try:
-661 122 print(sum(1, 2, 2**70))
-l 660 670
-672 124 print("OverflowError:", e)
-l 671 674
-675 125 try:
-677 126 print(sum(1, *[2**70, 1]))
-l 676 686
-688 128 print("OverflowError:", e)
-l 687 690
-692 129 print(sum(1, 2**62))
-f 646 697 116 errors
-701 132 def derived() -> None:
-705 134 c = Controls()
-706 135 combos = [Combo(["down"] * n) for n in (2, 3, 1)]
-724 136 for more in (0, 20):
-728 137 combos += [Combo(["up"]) for _ in range(more)]
-760 138 best = c.longest(*combos)
-764 139 print(best is combos[1], best.text() if best is not None else "none")
-782 140 best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos, *(combos[0], combos[1]))
-794 141 print(best.text() if best is not None else "none")
-f 702 805 132 derived
-808 144 def main() -> None:
-812 145 buttons()
-813 146 constructors()
-814 147 numbers()
-815 148 derived()
-816 149 spreads()
-817 150 errors()
-f 809 818 144 main
+650 117 try:
+652 118 print(find("a", "", "b"))
+l 651 655
+657 120 print("ValueError:", e)
+l 656 660
+661 121 try:
+663 122 print(sum(1, 2, 2**70))
+l 662 672
+674 124 print("OverflowError:", e)
+l 673 677
+678 125 try:
+680 126 print(sum(1, *[2**70, 1]))
+l 679 689
+691 128 print("OverflowError:", e)
+l 690 694
+696 129 print(sum(1, 2**62))
+f 646 701 116 errors
+705 132 def derived() -> None:
+709 134 c = Controls()
+710 135 combos = [Combo(["down"] * n) for n in (2, 3, 1)]
+728 136 for more in (0, 20):
+732 137 combos += [Combo(["up"]) for _ in range(more)]
+764 138 best = c.longest(*combos)
+768 139 print(best is combos[1], best.text() if best is not None else "none")
+786 140 best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos, *(combos[0], combos[1]))
+798 141 print(best.text() if best is not None else "none")
+f 706 809 132 derived
+812 144 def main() -> None:
+816 145 buttons()
+817 146 constructors()
+818 147 numbers()
+819 148 derived()
+820 149 spreads()
+821 150 errors()
+f 813 822 144 main

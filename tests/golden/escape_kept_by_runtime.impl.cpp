@@ -213,8 +213,9 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
         R* r = py::init(py::make<R>(), n);  SNK_KEEP(r);
         // L65: print("a", r, sep=str(T(n)))
         str print_sep = py::init(py::make<T>(), n)->str_();  SNK_KEEP(print_sep); SNK_CHECK_GC(65);
+        py::print_with(print_sep, print_sep, "a");  SNK_CHECK_GC(65);
         str print_text1 = r->str_();  SNK_CHECK(65);
-        py::print_with(print_sep, "\n", "a", print_text1);  SNK_DROP(print_sep); SNK_CHECK_GC(65);
+        py::print_with(print_sep, "\n", print_text1);  SNK_DROP(print_sep); SNK_CHECK_GC(65);
         // L66: return repr(r)
         str tmp_8 = str(repr_text(r));  SNK_KEEP(tmp_8); SNK_DROP(r); SNK_CHECK_GC(66);
         return tmp_8;
@@ -264,7 +265,6 @@ void main()
             dict<K*, Int> tmp_2 = dict<K*, Int>{{py::init(py::make<K>(), 1), 1},
                     {py::init(py::make<K>(), 4), 2}};  SNK_KEEP(tmp_2);
             frozenset<K*> tmp_3 = py::frozenset_of(list<K*>{py::init(py::make<K>(), 3)});
-                    SNK_CHECK(78);
             auto held = std::tuple<set<K*>, dict<K*, Int>, frozenset<K*>, list<K*>>{tmp_1, tmp_2,
                     tmp_3, list<K*>{py::init(py::make<K>(), 5), py::init(py::make<K>(), 6)}};
                     SNK_KEEP(held); SNK_DROP(tmp_1, tmp_2);

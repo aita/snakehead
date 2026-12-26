@@ -177,42 +177,42 @@ f 477 560 225 order
 577 244 for i in range(5):
 580 245 body.move(Vec(float(i), 1.0, 0.5))
 584 246 print(body.at, body.last, body.trail, len(body.trail), body.trail[2].y)
-592 247 if body.last is not None:
-594 248 print(body.last.unit(), -body.last)
-602 249 print(ORIGIN, ORIGIN.unit())
-605 250 print(far(Ray(ORIGIN, Vec(1.0, 2.0, 3.0)), 6))
-608 251 b = Big(3, False)
-609 252 kept: list[Big] = []
-610 253 for i in range(1, 40):
-613 254 b = b.times(i * 1000003)
-614 255 kept.append(b)
-618 256 print(b.n, b.on, sum(k.n for k in kept), kept[10].n)
-623 257 v, g = pair(7)
-625 258 print(v, g.n, g == Big(7, False), g == Big(8, True))
-626 259 a, c = Money(250), Money(99)
-629 260 print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
-647 261 s = Bare(1.5, 2.5).swapped()
-648 262 print(s.a, s.b)
-649 263 try:
-651 264 print(fails(1.0))
-654 265 print(fails(-1.0))
-l 650 656
-658 267 print(e)
-l 657 660
-661 268 grid = [[Vec(float(i), float(j)) for j in range(3)] for i in range(3)]
-677 269 grid[1][1] = grid[0][2]
-681 270 print(grid[1][1], sum((p.dot(p) for row in grid for p in row), 0.0))
-702 271 for how in range(3):
-705 272 Slot().read(how)
-708 273 names = {"a": v, "b": ORIGIN}
-711 274 names["c"] = names["a"] + Vec(1.0, 1.0, 1.0)
-715 275 print(names["c"], len(names))
-718 276 lists()
-719 277 order()
-f 564 720 242 main
-723 5 import math
-729 131 ORIGIN = Vec(0.0, 0.0)
-731 207 now = Pt(1)
-733 280 main()
-f 724 734 1 <module>
-738 5 import math
+602 247 if body.last is not None:
+604 248 print(body.last.unit(), -body.last)
+612 249 print(ORIGIN, ORIGIN.unit())
+615 250 print(far(Ray(ORIGIN, Vec(1.0, 2.0, 3.0)), 6))
+618 251 b = Big(3, False)
+619 252 kept: list[Big] = []
+620 253 for i in range(1, 40):
+623 254 b = b.times(i * 1000003)
+624 255 kept.append(b)
+628 256 print(b.n, b.on, sum(k.n for k in kept), kept[10].n)
+633 257 v, g = pair(7)
+635 258 print(v, g.n, g == Big(7, False), g == Big(8, True))
+636 259 a, c = Money(250), Money(99)
+639 260 print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
+658 261 s = Bare(1.5, 2.5).swapped()
+659 262 print(s.a, s.b)
+660 263 try:
+662 264 print(fails(1.0))
+665 265 print(fails(-1.0))
+l 661 667
+669 267 print(e)
+l 668 671
+672 268 grid = [[Vec(float(i), float(j)) for j in range(3)] for i in range(3)]
+688 269 grid[1][1] = grid[0][2]
+692 270 print(grid[1][1], sum((p.dot(p) for row in grid for p in row), 0.0))
+713 271 for how in range(3):
+716 272 Slot().read(how)
+719 273 names = {"a": v, "b": ORIGIN}
+722 274 names["c"] = names["a"] + Vec(1.0, 1.0, 1.0)
+726 275 print(names["c"], len(names))
+729 276 lists()
+730 277 order()
+f 564 731 242 main
+734 5 import math
+740 131 ORIGIN = Vec(0.0, 0.0)
+742 207 now = Pt(1)
+744 280 main()
+f 735 745 1 <module>
+749 5 import math

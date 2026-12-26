@@ -144,8 +144,7 @@ void snk_h_top()
     type_statement::type_ = 3;
     type_statement::type_ += 1;
     type_statement::type_ = py::stored_global<Int>(type_statement::type_);
-            SNK_ROOTS((Int) snk_u, (Int) twice_1, (str) first_1,
-                    (list<std::variant<Circle*, Rect*>>) put_1);
+            SNK_ROOTS((Int) snk_u, (Int) twice_1, (str) first_1);
     py::print(type_statement::type_);  SNK_CHECK_GC(71);
     type_statement::c = py::stored_global<Circle*>(py::init_rooted(py::make<Circle>(), 1.0));
             SNK_GC();
@@ -169,13 +168,12 @@ void snk_h_top()
             py::init(py::make<Held>(),
             dict<str, std::pair<Int, str>>{{"a", std::pair<Int, str>{1, "x"}}}));
     // L75: print(h.put("b", (2, "y")), h.t, size(1), size(1.5))
-    list<std::variant<Circle*, Rect*>> put_1 =
-            type_statement::h->put("b", std::pair<Int, str>{2, "y"});
-            SNK_KEEP(put_1); SNK_CHECK(75);
-    py::print(put_1, type_statement::h->t,
-            type_statement::size(std::variant<double, Int>{std::in_place_index<1>, 1}),
-            type_statement::size(std::variant<double, Int>{std::in_place_index<0>, 1.5}));
-            SNK_DROP(put_1); SNK_CHECK_GC(75);
+    list<std::variant<Circle*, Rect*>> held75 =
+            type_statement::h->put("b", std::pair<Int, str>{2, "y"});  SNK_CHECK(75);
+    dict<str, std::pair<Int, str>> held75_2 = type_statement::h->t;
+    str held75_3 = type_statement::size(std::variant<double, Int>{std::in_place_index<1>, 1});
+    str held75_4 = type_statement::size(std::variant<double, Int>{std::in_place_index<0>, 1.5});
+    py::print(held75, held75_2, held75_3, held75_4);  SNK_CHECK_GC(75);
 }
 
 // The module's initialisation (type_statement.py's top): it runs once, at the first import of the

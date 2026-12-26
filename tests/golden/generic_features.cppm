@@ -170,7 +170,7 @@ template <class T> T biggest(T a, T b)
 {
     SNK_DEF("biggest", 57, T);
 
-    return a > b ? a : b;
+    return py::py_gt<T>(a, b) ? a : b;
 }
 
 // L61: def pad[T](xs: list[T], fill: T, n: int = 3) -> list[T]:

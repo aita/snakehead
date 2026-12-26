@@ -90,6 +90,7 @@ class BZ2File(CompressedFile):
             self._reader = DecompressReader(self._fp, _Bz2Decoder())
         else:
             self._compressor = BZ2Compressor(compresslevel)
+            self._finish_when_dropped()
 
     def __enter__(self) -> "BZ2File":
         self._check_closed()

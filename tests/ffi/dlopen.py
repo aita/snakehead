@@ -147,11 +147,15 @@ def closed(path: str) -> None:
 
 def main() -> None:
     print(opened(PATH + ".none"), opened("no_library_of_this_name_"))
-    for path in ("a\0b", chr(0xDC80)):
+    for path, refused in (("a\0b", "TypeError load_library() argument 1 must be encoded string without null bytes, not str"),
+                          (chr(0xDC80), "UnicodeEncodeError 'utf-8' codec can't encode character '\\udc80' in position 0: surrogates not allowed")):
         try:
             print(ffi.dlopen(path))
         except (TypeError, UnicodeEncodeError) as e:
             print(type(e).__name__, e)
+        except OSError:
+            # cffi on Windows asks the system for a library of that name; the compiled program refuses the name everywhere
+            print(refused if sys.platform == "win32" else "OSError")
     lib = opened(PATH)
     if lib is None:
         print("not found")

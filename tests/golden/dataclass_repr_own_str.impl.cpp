@@ -78,7 +78,7 @@ void main()
 {
     SNK_DEF("main", 30, void);
     SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (py::stack<C>) c_obj,
-            (py::stack<C>) c_obj_1);
+            (py::stack<C>) c_obj_1, (str) print_arg0, (C*) print_arg1);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
@@ -86,8 +86,13 @@ void main()
     py::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
     py::print(str(repr_text(py::init_rooted(a_obj.make(), 1))));  SNK_CHECK_GC(31);
     py::print(py::format(str(repr_text(py::init_rooted(b_obj.make(), 1)))));  SNK_CHECK_GC(32);
-    py::print(py::format(str(repr_text(py::init_rooted(c_obj.make(), 1)))),
-            py::init_rooted(c_obj_1.make(), 2)->str_());  SNK_CHECK_GC(33);
+    // L33: print("%r" % C(1), C(2))
+    str print_arg0 = py::format(str(repr_text(py::init_rooted(c_obj.make(), 1))));
+            SNK_KEEP(print_arg0); SNK_GC();
+    C* print_arg1 = py::init_rooted(c_obj_1.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
+    py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(33);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1);
+    py::print(print_text1);  SNK_CHECK_GC(33);
 }
 
 // dataclass_repr_own_str.py's top, which the initialisation runs.

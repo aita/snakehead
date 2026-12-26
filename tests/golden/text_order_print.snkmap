@@ -1,0 +1,31 @@
+snakehead-sourcemap 1
+file text_order_print.cppm text_order_print.py
+52 3 class A:
+71 14 class H:
+file text_order_print.impl.cpp text_order_print.py
+g 27
+g 33
+39 15 def __init__(self) -> None:
+43 16 self.u: A | int = A("u")
+45 17 self.k: list[A] = [A("k")]
+46 18 self.o: A | None = A("o")
+f 40 47 15 __init__
+50 4 def __init__(self, n: str) -> None:
+52 5 self.n = n
+56 7 def __repr__(self) -> str:
+61 8 log.append(self.n)
+62 10 g = A(self.n + "'")
+63 11 return f"A{self.n}"
+f 57 64 7 __repr__
+67 21 log: list[str] = []
+77 22 g = A("g")
+79 23 h = H()
+82 24 print(h.k, h.u, g, h.o, len(log))
+100 25 print(g, h.u, sep="-", end="!\n")
+110 26 print([g], g, h.k[0], sep="".join([str(g), "+"]))
+129 27 print(log)
+130 28 xs: list[A | int] = [g, 1, g]
+135 29 print(xs, g)
+143 30 print(f"{h.k} {h.u} {g} {h.o} {len(log)}")
+f 68 151 1 <module>
+155 21 log: list[str] = []

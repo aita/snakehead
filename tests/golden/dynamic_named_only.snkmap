@@ -1,0 +1,135 @@
+snakehead-sourcemap 1
+file operator_.cppm ../../stdlib/operator.py
+file operator_.impl.cpp ../../stdlib/operator.py
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+37 341 class methodcaller:
+g 71
+72 341 class methodcaller:
+g 76
+77 341 class methodcaller:
+g 79
+80 341 class methodcaller:
+file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
+30 349 def __init__(self, name, /, *args, **kwargs):
+37 350 self._name = name
+38 351 if not isinstance(self._name, str):
+40 352 raise TypeError("method name must be a string")
+42 353 self._args = args
+43 354 self._kwargs = kwargs
+47 356 def __call__(self, obj, /):
+52 357 return getattr(obj, self._name)(*self._args, **self._kwargs)
+63 359 def __repr__(self):
+72 360 args = [repr(self._name)]
+83 361 args.extend([repr(a) for a in self._args])
+96 362 args.extend([f"{k}={v!r}" for k, v in self._kwargs.items()])
+116 363 return f"operator.methodcaller({', '.join(args)})"
+file dynamic_named_only.cppm dynamic_named_only.py
+29 7 class Tool:
+79 58 class Sub(Tool):
+g 139
+140 58 class Sub(Tool):
+g 142
+143 58 class Sub(Tool):
+g 145
+146 58 class Sub(Tool):
+g 148
+149 58 class Sub(Tool):
+g 151
+152 58 class Sub(Tool):
+g 154
+155 58 class Sub(Tool):
+g 157
+158 58 class Sub(Tool):
+g 160
+161 58 class Sub(Tool):
+g 163
+164 58 class Sub(Tool):
+g 166
+167 58 class Sub(Tool):
+g 169
+170 58 class Sub(Tool):
+g 189
+190 58 class Sub(Tool):
+file dynamic_named_only.impl.cpp dynamic_named_only.py
+29 8 def __init__(self, n):
+33 9 self.n = n
+34 10 self.log = [n]
+f 30 35 8 __init__
+38 12 def by_str(self, x):
+42 13 self.log = x
+43 14 return "by_str"
+f 39 44 12 by_str
+47 16 def by_caller(self, x):
+51 17 self.n = x
+52 18 return "by_caller"
+f 48 53 16 by_caller
+56 21 def size(self):
+58 22 return self.n
+62 25 def size(self, v):
+64 26 self.n = v
+68 28 def key(self, x):
+73 29 self.n = str(x)
+77 30 return -x
+f 69 79 28 key
+82 32 def __len__(self):
+86 33 self.n = 4.5
+87 34 return 3
+f 83 88 32 __len__
+91 36 def __contains__(self, x):
+95 37 self.log = None
+96 38 return True
+f 92 97 36 __contains__
+100 40 def hook(self):
+104 41 return "base"
+f 101 105 40 hook
+108 43 def run_hook(self):
+113 44 return self.hook()
+f 109 115 43 run_hook
+118 47 def never(x):
+123 48 Tool.shared = x
+f 119 124 47 never
+127 50 def nor_this(self, x):
+131 51 self.n = [x]
+132 52 self.nor_that(x)
+f 128 133 50 nor_this
+136 54 def nor_that(self, x):
+143 55 self.log = {x: self.nor_this}
+f 137 148 54 nor_that
+151 59 def hook(self):
+155 60 self.n = None
+156 61 return "sub"
+f 152 157 59 hook
+160 64 def unused(x):
+164 66 count = [x]
+f 161 165 64 unused
+168 69 def handler(x):
+173 71 count = str(x)
+176 72 return x
+f 169 177 69 handler
+180 75 def last(xs):
+185 76 return len(xs) - 1
+f 181 187 75 last
+190 4 import operator
+216 0 
+222 79 count = 1
+223 80 rest = [1, 2, 3]
+226 81 del rest[last(rest)]
+229 82 print(rest)
+231 83 t = Tool(2)
+235 84 print(t.n, t.log, count)
+242 85 print(getattr(t, "by_str")("new"), t.log)
+249 86 print(operator.methodcaller("by_caller", 1.5)(t), t.n, t.size)
+259 87 t.size = "large"
+261 88 print(t.size, sorted([1, 3, 2], key=t.key), t.n)
+273 89 print(len(t), t.n, 5 in t, t.log)
+283 90 print(Sub(1).run_hook(), t.run_hook())
+290 91 table = {"h": handler}
+g 297
+298 91 table = {"h": handler}
+303 92 print(table["h"](7), count, hasattr(t, "never"), hasattr(t, "missing"))
+313 94 case Tool(hook=h):
+323 95 print(h())
+f 191 332 1 <module>
+336 4 import operator

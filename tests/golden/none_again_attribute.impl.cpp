@@ -53,7 +53,8 @@ SNK_SMALL void Holder::clear()
 void main()
 {
     SNK_DEF("main", 22, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (Holder*) h, (str) tmp_1, (str) tmp_2, (str) tmp_3);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (Holder*) h, (str) print_text1, (str) print_text1_2,
+            (str) print_text1_3);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     Holder* h = py::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(23);
@@ -68,8 +69,9 @@ void main()
             py::print(py::not_none(h->item)->name);  SNK_CHECK_GC(28);
         } SNK_EXCEPT(AttributeError, e) {
             // L30: print("AttributeError:", e)
-            str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
-            py::print("AttributeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(30);
+            py::print_with(" ", " ", "AttributeError:");  SNK_GC();
+            str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(30);
+            py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(30);
         } SNK_END_TRY
     }
     h->item = py::init(py::make<Item>(), "b");
@@ -84,8 +86,9 @@ void main()
             py::print(py::not_none(h->item)->describe());  SNK_CHECK_GC(36);
         } SNK_EXCEPT(AttributeError, e) {
             // L38: print("AttributeError:", e)
-            str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-            py::print("AttributeError:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(38);
+            py::print_with(" ", " ", "AttributeError:");  SNK_GC();
+            str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(38);
+            py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(38);
         } SNK_END_TRY
     }
     h->item = py::init(py::make<Item>(), "c");
@@ -97,8 +100,9 @@ void main()
             py::not_none(h->item)->name = py::stored<str>(py::not_none(h->item), "d");
         } SNK_EXCEPT(AttributeError, e) {
             // L45: print("AttributeError:", e)
-            str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(45);
-            py::print("AttributeError:", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(45);
+            py::print_with(" ", " ", "AttributeError:");  SNK_GC();
+            str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(45);
+            py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(45);
         } SNK_END_TRY
     }
 }

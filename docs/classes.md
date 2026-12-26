@@ -100,6 +100,15 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   overrides a typed one the same way: the bridge boxes the arguments and reads the result as the
   typed method's (a value of another type is a TypeError there); dynamic code's own calls, found by
   name, reach the method behind it (`tests/modules/dynoverride`).
+  A method of dynamic code that gives None alone is a C++ `void` function, unless a class of the program,
+  in whatever module, overrides it with one that gives a value: what calls it may then get the other's, so
+  the result of each method of the family is an Any (`Decl.gives_more`; the program is loaded once more
+  with it). So it is in one module for methods whose results differ otherwise and whose parameters do
+  not; where the parameters differ too, a call, typed code's as well, finds the method by name and none of them is
+  virtual.
+  A typed module's `-> None` stays as its hint says, and dynamic code looks a call of such a method up by
+  name. At the REPL's prompt, where a later chunk may override any, the properties, static and class methods
+  that give None alone give an Any. Tests: `tests/modules/dynnone`.
 - In dynamic code an `__init__` may use `self` (call a method, pass it on) before it has assigned every field. Such a
   class is `init_skipped` (`Decl.init_shape`; below): each of its fields has a bit, and a read of one that is not there
   yet is CPython's AttributeError: a test of the bit at every read of a field of that class, and a store of it at every
@@ -261,9 +270,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   - Hashing: a dataclass with `eq` and `frozen` (or `unsafe_hash=True`) and no `__hash__` of
     its own hashes the fields `__eq__` compares (or those with `hash=True`) as CPython's tuple
     of them would agree: it is a dict key and set element (`hash_key` beside the class calls
-    `snakehead::hash_fields`), and `in` on such a set or dict works. Its fields must be ints, strs,
-    bools, Enums, objects hashable themselves, or unions and tuples of those; a float field is rejected yet (CPython finds
-    a nan only as the same object). An explicit `__hash__` with `unsafe_hash=True` is
+    `snakehead::hash_fields`), and `in` on such a set or dict works. Its fields must be ints, floats, strs,
+    bools, Enums, objects hashable themselves, or unions and tuples of those. An explicit `__hash__` with `unsafe_hash=True` is
     CPython's TypeError.
   - `replace(obj, **changes)` checks the keywords against the fields in `__init__` (a field
     with `init=False` is CPython's ValueError, as is a missing InitVar without a default) and
@@ -384,7 +392,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.
 - A frozen dataclass without a `__hash__` of its own is a dict key and a set element by its
   fields, as the `__hash__` `@dataclass(frozen=True)` makes: `hash_key`, `key_equal` (its
-  `eq_`) and `check_key` (a nan field faults, as a nan key does) beside the class, written for
+  `eq_`) beside the class, written for
   the classes some key or element type reaches (`cls.hashed`).
 - `__str__`, `__repr__` and `__format__` of one's own (`def __str__(self) -> str`,
   `def __format__(self, spec: str) -> str`), in frozen value dataclasses too: `print`, `str()`
