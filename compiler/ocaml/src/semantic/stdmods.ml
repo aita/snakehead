@@ -177,7 +177,19 @@ let missing_abstract (c : Hir.cls) =
       Some (Printf.sprintf "Can't instantiate abstract class %s without an implementation for abstract methods %s" c.cname
               (String.concat ", " (List.map (fun m -> "'" ^ m ^ "'") ms)))
 
-let check_instantiable loc (c : Hir.cls) = Option.iter (fun msg -> Syntax.Diag.error loc "%s" msg) (missing_abstract c)
+(* The methods that a class leaves out of a Protocol it names among its bases, by the same key: the Protocol's name (Decl.leave_out) *)
+let left_out : (string, string) Hashtbl.t = Hashtbl.create 8
+
+let check_instantiable loc (c : Hir.cls) =
+  let rec whose (k : Hir.cls) n = match Hashtbl.find_opt left_out (abstract_key k n), k.base with
+    | Some p, _ -> Some p
+    | None, Some b -> whose b n
+    | None, None -> None in
+  match unimplemented (match c.origin with Some g -> g | None -> c) with
+  | n :: _ when whose c n <> None ->
+    Syntax.Diag.error loc "%s cannot be made: it has no %s of its own, which the Protocol %s among its bases leaves without a body (as mypy; CPython makes the object, whose %s gives None)"
+      c.cname n (Option.get (whose c n)) n
+  | _ -> Option.iter (fun msg -> Syntax.Diag.error loc "%s" msg) (missing_abstract c)
 
 (* Whether CPython checks it too: [c] derives from abc.ABC. *)
 let rec checks_abstract (c : Hir.cls) =
@@ -196,6 +208,10 @@ let trivial_abstract_body (body : A.stmt list) =
         msg := m; true
       | _ -> false) body in
   if ok then Some !msg else None
+
+(* Whether it only returns None, as CPython runs it: docstring, `...` and pass *)
+let gives_none (body : A.stmt list) =
+  List.for_all (fun (s : A.stmt) -> match s.s with A.Expr { desc = A.Constant (A.Str _ | A.Ellipsis); _ } | A.Pass -> true | _ -> false) body
 
 (* -- modules Snakehead does not support -------------------------------------------------- *)
 

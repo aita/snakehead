@@ -3075,7 +3075,7 @@ let judged_ignores (p : program) =
 
 (* The tables of a load that name its classes: the instances of generic Protocols, the Protocols among bases, TypeIs *)
 let reset_generic_tables () =
-  Types.protocol_instances := []; Decl.named_protocols := []; Hashtbl.reset Types.protocols_ready;
+  Types.protocol_instances := []; Decl.named_protocols := []; Decl.made_of_named := []; Hashtbl.reset Stdmods.left_out; Hashtbl.reset Types.protocols_ready;
   Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is
 
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is

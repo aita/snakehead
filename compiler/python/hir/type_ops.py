@@ -211,6 +211,25 @@ def find_field(c: Cls, name: str) -> FieldRec | None:
     return None if g.base is None else find_field(g.base, name)
 
 
+def taken_as(wanted: str, kind: str) -> bool:
+    """Whether a parameter of the kind takes what a caller may give one of the kind wanted (their names apart)."""
+    if wanted in ("var_args", "var_keywords") or kind in ("var_args", "var_keywords"):
+        return wanted == kind
+    return kind != "positional_only" if wanted == "keyword_only" else kind != "keyword_only"
+
+
+def how_taken(kind: str) -> str:
+    match kind:
+        case "keyword_only":
+            return "taken by keyword alone"
+        case "positional_only":
+            return "taken by position alone"
+        case "positional":
+            return "taken by position too"
+        case _:
+            return "one of any number"
+
+
 def is_property(m: Meth) -> bool:
     return m.is_property or m.user_property
 
@@ -1028,6 +1047,11 @@ class Types:
         params = [self.member_type(c, q.ty) for q in own.params]
         result = self.member_type(c, own.result)
         wanted = [q.ty for q in m.params]
+        if len(params) == len(wanted):
+            for q, r in zip(m.params, own.params):
+                if not taken_as(q.kind, r.kind):
+                    how = (how_taken(r.kind), how_taken(q.kind))
+                    return f"the parameter {r.name} of its method {m.name} is {how[0]}, where {proto.name}'s {q.name} is {how[1]}"
         if params == wanted and not is_property(own) and (result == m.result or self.narrower(m.result, result)):
             for q, r in zip(m.params, own.params):
                 if q.default is not None and r.default is None:

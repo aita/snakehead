@@ -2071,6 +2071,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/field_ranges_threads.py::Shared.run": THREAD_TARGETS,
     "tests/cases/std_math_prod.py::total": "called with an empty list alone, which gives no item type",
     "tests/cases/super_init_skipped_word_edges.py::count": BASE_CLASS_PARAMETER,
+    "tests/cases/exception_own_attributes.py::outside": BASE_CLASS_PARAMETER,
     'tests/cases/class_declared_fields.py::Box.__init__': GENERIC_CLASSES,
     'tests/cases/module_forms.py::C.__enter__': 'a method called through a Protocol or by a with statement alone needs its result',
     'tests/cases/module_forms.py::C.__exit__': 'a method that only a with statement calls is not inferred',
@@ -2097,6 +2098,8 @@ NOT_ASKED = {
     "tests/cases/isinstance_members_below.py": "as type_is.py",
     "tests/cases/break_in_loop_else.py": "as narrowing_after_while.py",
     "tests/cases/protocol_values_equal.py": "as protocol_generic.py",
+    "tests/cases/protocol_either.py": "as protocol_generic.py",
+    "tests/cases/protocol_left_out.py": "as protocol_generic.py",
     "tests/corpus/dunder_raises.py": "special methods that raise, each called by an operator or by the runtime alone",
 }
 

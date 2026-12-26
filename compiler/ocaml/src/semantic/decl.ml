@@ -938,6 +938,28 @@ let protocol_bases : (cls * (cls * A.loc) list) list ref = ref []
 (* The Protocols that a class which is none names among its bases: the file, the place, the class and the Protocol. Lifetime: a load *)
 let named_protocols : (string * A.loc * cls * cls) list ref = ref []
 
+(* The methods that a class leaves out of a Protocol it names, whose bodies there give nothing: abstract ones of its own, so that an
+   object of it cannot be made and a class below may have them, as mypy takes it. One that returns None is there as CPython's is. *)
+let leave_out (cls : cls) =
+  if not (Hashtbl.mem Types.dynamic_mods cls.cmod) then
+    List.iter (fun (_, _, k, (p : cls)) ->
+        if k == cls then List.iter (fun (pm : meth) ->
+            if find_method cls pm.mname = None then begin
+              let params = List.map (fun (q : param) -> { q with pvar = new_var q.pname q.pty }) pm.msig.params in
+              let mast = if pm.msig.ret = TNone then { pm.mast with body = [ { A.s = A.Pass; sloc = pm.mloc } ] } else pm.mast in
+              cls.methods <- cls.methods @ [ { pm with mcls = cls; mast; msig = { pm.msig with params }; moverrides = []; mvirtual = false } ];
+              if pm.msig.ret <> TNone then begin
+                Hashtbl.replace Stdmods.abstract (Stdmods.abstract_key cls pm.mname) ();
+                Hashtbl.replace Stdmods.left_out (Stdmods.abstract_key cls pm.mname) p.cname
+              end
+            end) p.methods) (List.rev !named_protocols)
+
+(* Where an object of a class that names Protocols, or of one below it, is made (Check.construct): it must have their attributes *)
+let made_of_named : (string * A.loc * cls) list ref = ref []
+let note_made loc (c : cls) =
+  let rec named (k : cls) = List.exists (fun (_, _, x, _) -> x == generic_of k) !named_protocols || (match k.base with Some b -> named b | None -> false) in
+  if !named_protocols <> [] && named c then made_of_named := (!Syntax.Diag.file, loc, c) :: !made_of_named
+
 let named_protocol menv (b : A.expr) = match b.desc with
   | A.Name n -> Hashtbl.find_opt menv.globals n = Some (GTyping "Protocol")
   | _ -> false
@@ -2214,7 +2236,8 @@ let overrides classes =
             error m.mloc "Cannot override final attribute \"%s\" (previously declared in base class \"%s\")" m.mname bm.mcls.cname
           | Some _ -> ()
           | None ->
-            if Hashtbl.mem override_methods (Stdmods.abstract_key cls m.mname) && not (List.mem m.mname object_methods) then
+            let of_protocol = List.exists (fun (_, _, k, (p : cls)) -> k == cls && find_method p m.mname <> None) !named_protocols in
+            if Hashtbl.mem override_methods (Stdmods.abstract_key cls m.mname) && not (List.mem m.mname object_methods || of_protocol) then
               error m.mloc "Method \"%s\" is marked as an override, but no base method was found with this name" m.mname)
         cls.methods) classes;
   List.iter (fun (cls, _, _) ->
@@ -2250,6 +2273,12 @@ let overrides classes =
                   if bm.mname = m.mname then m
                   else behind_bridges cls b bm m in
                 let fits = overrides_signature seen m.msig || implicit bm.msig || implicit m.msig in
+                (* a call that gives them by their names would give each the other's value (mypy: the same error) *)
+                if fits && not (Hashtbl.mem dynamic_mods cls.cmod) then
+                  List.iteri (fun i (q : param) ->
+                      if q.pkind = Positional && List.exists (fun (j, (r : param)) -> j <> i && r.pname = q.pname) (List.mapi (fun j r -> (j, r)) m.msig.params) then
+                        error m.mloc "%s overrides %s.%s with its parameters in another order: %s is at another place, so a call that gives it by name and one that does not would differ"
+                          (shown_own m.mname) bm.mcls.cname (shown_own m.mname) q.pname) seen.params;
                 let more = not fits && gives_more seen bm m in
                 (* (one that gives an Any, as dynamic code's do once gives_more found them, is overridden through a bridge) *)
                 let bridged = seen.ret = TAny && overrides_signature { seen with ret = m.msig.ret } m.msig in
@@ -2547,6 +2576,13 @@ let check_protocol_calls () =
   if not !Implicit.active then List.iter (fun (file, loc, (c : cls), (p : cls)) ->
       if c.tparams = [] && not (Hashtbl.mem Types.dynamic_mods c.cmod) then
         match Types.conform_error c p with
+        (* (a class below may have it) *)
+        | Some why when String.starts_with ~prefix:"it has no attribute" why ->
+          List.iter (fun (file, loc, (k : cls)) ->
+              if k == c || List.memq c (List.map generic_of (strict_ancestors k)) then
+                match Types.conform_error k p with
+                | Some why -> Syntax.Diag.file := file; error loc "%s cannot be made: it names the Protocol %s among its bases and has not what it asks for: %s" k.cname p.cname why
+                | None -> ()) (List.rev !made_of_named)
         | Some why -> Syntax.Diag.file := file; error loc "%s names the Protocol %s among its bases and has not what it asks for: %s" c.cname p.cname why
         | None -> ()) (List.rev !named_protocols);
   List.iter (fun ((pm : meth), left_out, by_keyword, loc, file) ->
@@ -2575,7 +2611,7 @@ let check_protocol_calls () =
           if is_protocol m.mcls then List.iter from m.moverrides
           else begin same m; List.iter below (generic_of m.mcls).subclasses end
         end in
-      List.iter from pm.moverrides) (List.rev !protocol_calls)
+      if is_protocol pm.mcls then List.iter from pm.moverrides else from pm) (List.rev !protocol_calls)
 
 (* -- cls(...) in a class method ------------------------------------------------------- *)
 

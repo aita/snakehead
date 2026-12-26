@@ -7557,6 +7557,7 @@ and call_global fs ?expected loc n args kws =
       let args, kws = if std then mapping_args fs loc (ctor_params c) args kws else (args, kws) in
       check_positional loc c args;
       Stdmods.check_instantiable loc c;
+      note_made loc c;
       let tys, xs, order, _ = infer_generic fs ~home:c.cmod ~ctor:true loc c.cname c.tparams (ctor_params c) TNone args kws in
       let i = instantiate c tys in
       let xs = fill_factories i (ctor_params i) xs in
@@ -7575,6 +7576,7 @@ and call_global fs ?expected loc n args kws =
     (* an exception class of the program's with no __init__: BaseException's takes any positional
        arguments, its args (SPEC.md 4.2) *)
     Stdmods.check_instantiable loc c;
+    note_made loc c;
     if kws <> [] then error loc "%s() takes no keyword arguments (CPython raises TypeError)" c.cname;
     let xs = List.map (fun (a : A.expr) -> exception_arg (check_expr fs ~expected:TAny a)) args in
     let site = fresh_site () in
@@ -8100,6 +8102,13 @@ and super_call ?(read = false) fs loc attr args kws =
       match (fs.outer, lookup_local fs "self") with
       | None, Some { vty = TClass c; _ } when List.mem "self" fs.param_names -> c
       | _ -> error loc "super() outside a method is not supported (CPython raises RuntimeError)") in
+  let of_protocol = List.find_map (fun (_, _, k, (p : cls)) ->
+      if k == generic_of c && not (match c.base with Some b -> find_method b attr <> None | None -> false) then find_method p attr else None) (List.rev !named_protocols) in
+  match of_protocol with
+  | Some m when m.msig.ret = TNone && args = [] && kws = [] && not read -> mk None_ TNone loc   (* (its `...`, as CPython runs it) *)
+  | Some m ->
+    error loc "super().%s of %s's: the Protocol leaves it without a body, so there is nothing to call (mypy: unsafe; CPython gives None)" attr m.mcls.cname
+  | None ->
   let b = match c.base with
     | Some b when not b.cbuiltin -> b
     | _ -> error loc "%s has no base class with a method %s (CPython raises AttributeError)" c.cname attr in
@@ -8111,6 +8120,8 @@ and super_call ?(read = false) fs loc attr args kws =
   | Some m when read && not (is_property m) -> error loc "super().%s of a method as a value is not supported yet: call it" attr
   | Some m when m.mhost <> None && Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key m.mcls attr) ->
     error loc "super().%s() of an abstract host method: it has no implementation to call (CPython raises NotImplementedError or runs the stub's body)" attr
+  | Some m when not (dynamic_now ()) && m.msig.ret <> TNone && Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key m.mcls attr) && Stdmods.gives_none m.mast.body ->
+    error loc "super().%s of an abstract method without a body: it gives None in CPython, no %s (as mypy: give %s.%s a body)" attr (ty_name m.msig.ret) m.mcls.cname attr
   | Some m when implicit_meth m -> error loc "super().%s() of a method without hints is not supported yet: annotate %s.%s" attr m.mcls.cname attr
   | Some m when m.mast.type_params <> [] -> error loc "super().%s() of a generic method is not supported yet" attr
   | Some m when fctx.binding <> Instance && not (is_class_level m) ->
@@ -8410,9 +8421,9 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
     (* an argument left out whose default an override below gives otherwise: the receiver's
        class's default, through the trampoline (Decl.default_trampolines) *)
     let left_out = List.mapi (fun i (p : param) -> match p.pdefault with Some d -> List.nth xs i == d | None -> false) params in
-    if is_protocol m.mcls then begin
+    if is_protocol m.mcls || (kws <> [] && not (is_class_level m)) then begin   (* (what stands for another method's default: default_trampolines) *)
       let places f = List.filter_map Fun.id (List.mapi (fun i (p : param) -> if f i p then Some i else None) params) in
-      let left = places (fun i _ -> List.nth left_out i) and named = places (fun _ p -> List.exists (fun (k : A.keyword) -> k.arg = Some p.pname) kws) in
+      let left = if is_protocol m.mcls then places (fun i _ -> List.nth left_out i) else [] and named = places (fun _ p -> List.exists (fun (k : A.keyword) -> k.arg = Some p.pname) kws) in
       if left <> [] || named <> [] then protocol_calls := (m, left, named, loc, !Syntax.Diag.file) :: !protocol_calls
     end;
     let varying = varying_defaults m in
@@ -10446,6 +10457,7 @@ and type_call fs loc (t : expr) (k : cls) (args : A.expr list) (kws : A.keyword 
 and construct fs loc (c : cls) args kws =
   if is_protocol c then error loc "%s is a Protocol: it cannot be made" c.cname;
   Stdmods.check_instantiable loc c;
+  note_made loc c;
   match find_method c "__init__" with
   | Some m when implicit_meth m ->
     let tys = implicit_args ~fkey:((generic_of m.mcls).cmod ^ "." ^ m.mcls.cname ^ "." ^ m.mname) fs loc c.cname m.msig.params args kws in
@@ -15224,6 +15236,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
       with_method m @@ fun () -> with_binding (method_binding m) @@ fun () ->
       with_self_type (m.mname <> "__init__" && signature_names_self m.msig) @@ fun () ->
       match (Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key c m.mname), Stdmods.trivial_abstract_body m.mast.body) with
+      | true, Some _ when m.msig.ret = TNone && Stdmods.gives_none m.mast.body -> []
       | true, Some msg ->
         (* an abstract method that only says so: NotImplementedError where it runs (super()) *)
         let loc = m.mloc in
@@ -16636,6 +16649,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let menv = menv () in
     protocol_members !classes;
     List.iter (fun (c, _, _) -> if is_protocol c && c.tparams <> [] then Types.protocol_ready c) !classes;
+    List.iter (fun (c, _, _) -> leave_out c) !classes;
     check_bases !classes;
     overrides !classes;
     dynamic_instances !classes;

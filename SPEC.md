@@ -315,7 +315,7 @@ All are catchable exceptions with the reference CPython's class, `args` and mess
 | A dict or set changed while it is iterated | `RuntimeError` |
 | `send()` of a value to a generator that has not started; resuming one that is running; a `close()` answered by a `yield` (7.4) | `TypeError`; `ValueError`; `RuntimeError` |
 | A field read before it is set (4.2, Construction); an attribute by a computed name that the object does not have (3.6) | `AttributeError` |
-| An abstract method's body (`raise NotImplementedError`) | `NotImplementedError` |
+| An abstract method's body (`raise NotImplementedError`; `...` gives None, where the method returns None, and `super().m()` of any other is a compile-time error) | `NotImplementedError` |
 | `ord()` of a str whose length is not 1, and the like | `TypeError` |
 | Use of `None`, operand types | excluded by the type system, except a narrowed field that is `None` again (row 11 of the table below); the classes exist for user code |
 | `assert` | `AssertionError` (below) |

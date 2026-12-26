@@ -1,4 +1,4 @@
-# error: 9:9: F names the Protocol R among its bases and has not what it asks for: it has no method read
+# error: 14:7: F cannot be made: it has no read of its own, which the Protocol R among its bases leaves without a body
 from typing import Protocol
 
 
