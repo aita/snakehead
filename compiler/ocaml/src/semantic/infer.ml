@@ -551,6 +551,7 @@ and hint_spelled (u : unit_in) (t : ty) : string =
   | TSet t -> "set[" ^ h t ^ "]"
   | TFrozenSet t -> "frozenset[" ^ h t ^ "]"
   | TUnion ts -> String.concat " | " (List.map h ts)
+  | TType t -> "type[" ^ h t ^ "]"
   | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map h ps) ^ "], " ^ h r ^ "]"
   | TAny when Hashtbl.mem Types.mixed_mods u.cname -> "Any"
   | TAny -> raise (Unwritable "it would be Any, which inference never writes")
@@ -955,6 +956,15 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
     Hashtbl.reset modules_of;
     List.iter (fun (u : unit_in) -> Hashtbl.replace modules_of u.cname u) units;
     Hashtbl.reset stub_classes;
+    Hashtbl.reset Implicit.based_on;
+    let rec bases (s : A.stmt) = match s.s with
+      | A.ClassDef c ->
+        List.iter (fun b -> Option.iter (fun n ->
+            let n = List.hd (List.rev (String.split_on_char '.' n)) in
+            Hashtbl.replace Implicit.based_on n (1 + Option.value (Hashtbl.find_opt Implicit.based_on n) ~default:0)) (W.dotted_name b)) c.bases;
+        List.iter bases c.cbody
+      | _ -> List.iter (List.iter bases) (W.blocks s) in
+    List.iter (fun (u : unit_in) -> List.iter bases u.ast.body) units;
     List.iter (fun (sp : Project.stubspec) ->
         if Sys.file_exists sp.output then
           List.iter (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Hashtbl.replace stub_classes c.cname c | _ -> ())

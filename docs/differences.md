@@ -206,7 +206,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or a class below one that gives only some objects an attribute sets its own after it, it is a `TypeError` that says so.
 - `s |= t`, `s.update(t)` and `d.update(e)` of a set or a dict of dynamic code that threads share add one element at a time,
   as the elements may be of any type, whose `__eq__` may run: another thread may see a part of them there, where CPython
-  adds numbers and strings all at once. (A list's operations are one step for the others.)
+  adds numbers and strings all at once; and `s ^ t` reads one after the other. (A list's operations are one step for the others.)
 - An OrderedDict changed while dynamic code iterates over it raises a dict's `RuntimeError` ("dictionary changed size
   during iteration"), and `move_to_end()` during the iteration raises none.
 - A bool that dynamic code gives to typed code as an `int` (an argument, a field, an item of a `list[int]`) arrives
@@ -527,7 +527,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   values (`y * w + x` in a flat grid), what holds of every element (the rows of a grid all of one
   length), what a function gives back; no hoisting of loop-invariant conversions.
 - Classes beyond the supported part: printing an object without `__str__`, `__repr__` or a
-  generated `__repr__` (CPython shows its address: rejected, as is printing a
+  generated `__repr__` in typed code (CPython shows its address: rejected; dynamic code shows one too, another in each run; so is printing a
   `@dataclass(repr=False)` object; so is `repr()` of a declared type whose class has only
   `__str__`, even where a subclass adds `__repr__`), a format spec on an object whose class has
   no `__format__` of its own or inherited (even where a subclass has one), a union or a

@@ -961,10 +961,10 @@ and check_binop_expr fs ?expected loc (a : A.expr) op (b : A.expr) =
   (* each operand checked once (checking makes closures, and a chain of | would take
      exponential time), then the operator chosen by their types; the right one first, as
      before (the order a closure lists its captures in) *)
-  let y = check_expr fs b in
-  (* ([0] * n where a list[int] is expected: dynamic code's display is else one of Anys) *)
-  let held = match expected with Some (TList t) when dynamic_now () && op = A.Mult && t <> TAny && list_display a -> expected | _ -> None in
-  let x = check_expr fs ?expected:held a in
+  (* ([0] * n where a list[int] is expected: dynamic code's display is else one of Anys; [None] * n where a list[T | None] is) *)
+  let held e = match expected with Some (TList t) when op = A.Mult && t <> TAny && list_display e && (dynamic_now () || takes_none t) -> expected | _ -> None in
+  let y = check_expr fs ?expected:(held b) b in
+  let x = check_expr fs ?expected:(held a) a in
   let y = beside_any fs x b y in
   let x = beside_any fs y a x in
   let flag = match (x.ty, y.ty) with TEnum en, _ | _, TEnum en -> is_flag en | _ -> false in
@@ -5037,6 +5037,7 @@ and builtin_fn fs loc ~typed n args kws =
         | ("int" | "float"), (TNone | TList _ | TTuple _ | TTupleOf _ | TDict _ | TFunc _ | TClass _) -> true
         | "abs", (TNone | TStr | TList _ | TTuple _ | TTupleOf _ | TDict _ | TFunc _ | TClass _) -> true
         | ("str" | "repr"), TFunc _ -> true
+        | ("str" | "repr"), _ -> as_text ~as_repr:(n = "repr") x != x
         | _ -> false in
       let x = if refused && dyn_boxable [ x ] then to_any loc x else x in
       if x.ty <> TAny then None
@@ -5362,6 +5363,7 @@ and builtin_print fs loc args (kws : A.keyword list) =
       (* a list[Any] or a tuple of Anys of dynamic code: printed as an Any *)
       let x = if dynamic_now () && x.ty <> TAny && (mentions_any x.ty || x.ty = TTupleOf TAny) && dyn_boxable [ x ] then to_any x.loc x else x in
       (* an Any of dynamic code: its text made by print, after every argument, as for a value *)
+      let x = as_text x in
       if not (dyn_any [ x ]) then (no_any x "printing it"; printable_check a.A.loc x.ty);
       x) args in
   let texts = List.map via_str vals in
@@ -7038,6 +7040,14 @@ and reflect_fn fs loc f (args : A.expr list) (kws : A.keyword list) =
   | "get_dict", _ -> error loc "reflect.get_dict() takes an object, a name, the key type and the value type"
   | ("items" | "entries"), _ -> error loc "reflect.%s() is reflection's step 2: not supported yet" f
   | _ -> error loc "snakehead.reflect has no function %s" f
+
+(* A value whose text dynamic code asks for and typed code has none of (an object of a class without a __repr__, in a
+   list or a dataclass too): an Any, whose text is made when it runs, with the object's address as CPython's *)
+and as_text ?(as_repr = false) (x : expr) =
+  if not (dynamic_now ()) || dyn_any [ x ] || not (dyn_boxable [ x ]) then x
+  else match Builtins.printable_now ~try_:true ~as_repr x.loc x.ty with
+    | () -> x
+    | exception Syntax.Diag.Error _ -> to_any x.loc x
 
 (* vars(x) of dynamic code: with it, the classes whose attributes' order is not known (Dynamic.unordered), each
    " " after it; at the prompt, where every class keeps a record of the order, "* " first *)
@@ -9429,6 +9439,9 @@ and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
   (* an Any of dynamic code: its str() or repr(), formatted as a str (without either, format()'s:
      a class's __format__) *)
   let v', conv = if dyn_any [ v' ] then (dyn (if conv = 114 then "repr" else if conv = 115 then "str" else "format:") TStr v'.loc [ v' ], 0) else (v', conv) in
+  let v', conv = match as_text ~as_repr:(conv = 114) v' with
+    | x when x == v' -> (v', conv)
+    | x -> (dyn (if conv = 114 then "repr" else if conv = 115 then "str" else "format:") TStr x.loc [ x ], 0) in
   no_any v' "formatting it";
   (* an exception (or None) formats as the str of its str() or repr() (SPEC.md 4.2) *)
   let v', conv = if exc_class v'.ty <> None then (exc_text ~repr:(conv = 114) loc v', 0) else (v', conv) in
@@ -10753,7 +10766,7 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
    the types), its result what its returns give. A recursive call before any return is known
    waits (Implicit.Pending): the statement is left out, and the run starts over with the result
    of the returns that did not wait. *)
-and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen ?declared (tys : ty list) : ty =
+and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen ?declared ?no_vote (tys : ty list) : ty =
   let key = fkey ^ "(" ^ String.concat ", " (List.map ty_name tys) ^ ")" in
   Implicit.note_called fkey;
   if Anys.lost ("result:" ^ key) then error loc "%s" Anys.cascade;
@@ -10762,25 +10775,51 @@ and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~
   | Some _ -> (
     match Implicit.find_guess key with
     | Some text -> parse_ty ~at:loc menv text
+    (* (a procedure on a cycle of calls: no `return x` in it, whatever the calls give) *)
+    | None when not is_gen && not (gives_value body) -> TNone
     | None -> raise (Implicit.Pending key))
   | None -> (
     match reuse_instance key with
     | Some r -> r
-    | None when not !Implicit.recording -> fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~self_cls ~in_init ~body ~params ~is_gen ?declared tys
+    | None when not !Implicit.recording -> fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~self_cls ~in_init ~body ~params ~is_gen ?declared ?no_vote tys
     | None ->
       let fr = Implicit.push_frame () in
       let mark = reuse_mark () and order0 = !Implicit.order in
-      let r = (try fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~self_cls ~in_init ~body ~params ~is_gen ?declared tys
+      let r = (try fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~self_cls ~in_init ~body ~params ~is_gen ?declared ?no_vote tys
                with ex -> Implicit.pop_frame fr; raise ex) in
       Implicit.pop_frame fr;
       record_instance key fr ~mark ~order0 r;
       r)
 
+(* Whether a function's body has a `return x` or ends in a raise (what follows no path gives nothing) *)
+and gives_value (body : A.stmt list) =
+  let rec returns (s : A.stmt) = match s.s with
+    | A.Return (Some { desc = A.Constant A.None_; _ }) -> false
+    | A.Return (Some _) -> true
+    | A.FunctionDef _ | A.ClassDef _ -> false
+    | _ -> List.exists (List.exists returns) (W.blocks s) in
+  List.exists returns body || (match List.rev body with { A.s = A.Raise _; _ } :: _ -> true | _ -> false)
+
+(* What a `return e` that waits on a recursive call gives, by the part of e that does not: an arm of a conditional
+   expression, an operand, an argument of max(). A guess, which the next run checks as it does each *)
+and known_part fs (e : A.expr) : ty option =
+  let some_of xs = List.find_map (known_part fs) xs in
+  match (unwiden (check_expr fs e)).ty with
+  | t -> if Implicit.mentions_placeholder t || t = TNone then None else Some t
+  | exception (Implicit.Pending _ | Syntax.Diag.Error _ | Implicit.Unfilled _) -> (
+    match e.desc with
+    | A.IfExp (_, a, b) -> some_of [ a; b ]
+    | A.BoolOp (_, xs) -> some_of xs
+    | A.BinOp (a, (A.Add | A.Sub | A.Mult | A.BitOr | A.BitAnd | A.BitXor), b) -> some_of [ a; b ]
+    | A.UnaryOp ((A.USub | A.UAdd | A.Invert), a) -> known_part fs a
+    | A.Call ({ desc = A.Name ("max" | "min" | "abs"); _ }, xs, []) -> some_of xs
+    | _ -> None)
+
 and no_end : 'a. A.loc -> string -> 'a = fun loc name ->
   error loc "this call, on a cycle of calls, passes %s an ever larger type: each type is a function of its own when compiled, and there is no end of them" name
 
 (* The instance's body checked (template_instance). *)
-and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen ?declared (tys : ty list) : ty =
+and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen ?declared ?(no_vote = fun () -> None) (tys : ty list) : ty =
     if endless fkey tys then no_end loc name;
     let i = { Implicit.key; fkey; args = List.map2 (fun p t -> (p.pname, t)) params tys; call_line = loc.A.line; binding = (if mixed_now () && declared = Some TAny then declared else None);
               ret = None; done_ = false; skipped = false; yields = None; partials = Hashtbl.create 2 } in
@@ -10800,7 +10839,8 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
        with_binding (if self_cls = None then function_binding params else fctx.binding) @@ fun () ->
        let fs' = make_scope ~function_scope:true menv ~self_cls ~ret ~in_init ~gen_elt:gen ps body in
        (match self_cls with Some c when in_init -> init_shape c body | _ -> ());
-       ignore (with_body_context menv [] (fun () -> share_targets (check_block fs' body)))
+       ignore (with_body_context menv [] (fun () -> share_targets (check_block fs' body)));
+       if i.binding = None && not i.skipped then i.binding <- no_vote ()
      with ex ->
        (* (an error in the body is one of its module's file) *)
        let file = !Syntax.Diag.file in
@@ -10817,6 +10857,8 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
       | Some t when Implicit.find_guess key <> Some (ty_name t) ->
         Implicit.set_guess key (ty_name t); raise Implicit.Restart
       | Some _ -> error loc "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
+      | None when Implicit.find_guess key = None && Hashtbl.mem Implicit.parts key ->
+        Implicit.set_guess key (ty_name (Hashtbl.find Implicit.parts key)); raise Implicit.Restart
       | None -> error loc "cannot infer the result of %s: every return waits on a recursive call; add a hint, e.g. `-> int`" name
     end;
     (match Implicit.find_guess key with
@@ -10940,7 +10982,40 @@ and instantiate_method fs loc (m : meth) tys =
   with_self_type (m.mname <> "__init__" && signature_names_self m.msig) @@ fun () ->
   template_instance loc ~fkey:(md ^ "." ^ c.cname ^ "." ^ m.mname) ~name:(c.cname ^ "." ^ m.mname)
     ~menv:(module_menv fs md) ~mod_name:md ~self_cls:(Some c) ~in_init:(m.mname = "__init__") ~body:m.mast.body
-    ~params:m.msig.params ~is_gen:false ~declared:m.msig.ret tys
+    ~params:m.msig.params ~is_gen:false ~declared:m.msig.ret ~no_vote:(fun () -> given_by_family fs loc m tys) tys
+
+(* What a method of dynamic code that only raises gives: it has no result of its own, so it says nothing of what a call
+   of one of its family gives. The first below it, or else above, that gives something says it; None: none does *)
+and given_by_family fs loc (m : meth) tys : ty option =
+  let raises (m : meth) = match List.rev m.mast.body with
+    | { A.s = A.Raise _; _ } :: _ ->
+      let rec returns (s : A.stmt) = (match s.s with A.Return _ -> true | A.FunctionDef _ | A.ClassDef _ -> false | _ -> List.exists (List.exists returns) (Syntax.Ast_walk.blocks s)) in
+      not (List.exists returns m.mast.body)
+    (* (an abstract one without a body: no class that leaves it so is made (Stdmods.missing_abstract), and none asks super() for it) *)
+    | body -> Hashtbl.mem Stdmods.abstract (Stdmods.abstract_key m.mcls m.mname)
+              && List.for_all (fun (s : A.stmt) -> match s.s with A.Pass | A.Expr { desc = A.Constant _; _ } -> true | _ -> false) body in
+  let md = (generic_of m.mcls).cmod in
+  if m.mast.returns <> None || m.mname = "__init__" || not (Hashtbl.mem mixed_mods md || Hashtbl.mem marked_mods md) || not (raises m) then None
+  else begin
+    let own (c : cls) = List.find_opt (fun (x : meth) -> x.mname = m.mname) c.methods in
+    let rec below (c : cls) = List.concat_map (fun (k : cls) -> Option.to_list (own k) @ below k) c.subclasses in
+    let rec above (c : cls) = match c.base with Some b -> Option.to_list (own (generic_of b)) @ above (generic_of b) | None -> [] in
+    let rec asks (e : A.expr) = (match e.desc with
+        | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, _, _) | A.Attribute _; _ }, n) -> n = m.mname
+        | A.Attribute ({ desc = A.Name c; _ }, n) -> n = m.mname && c <> "self"
+        | _ -> false) || List.exists asks (W.children e) in
+    let rec runs (s : A.stmt) = List.exists asks (W.stmt_exprs s) || List.exists (List.exists runs) (W.blocks s) in
+    if List.exists (fun (o : meth) -> List.exists runs o.mast.body) (below m.mcls) then None else
+    let rec awaited (c : cls) = Option.value (Hashtbl.find_opt Implicit.based_on c.cname) ~default:0 > List.length c.subclasses || List.exists awaited c.subclasses in
+    match List.find_map (fun (o : meth) ->
+        if raises o || List.length o.msig.params <> List.length tys then None
+        else if implicit_meth o then Some (instantiate_method fs loc o tys)
+        else if Implicit.mentions_placeholder o.msig.ret then None
+        else Some o.msig.ret) (below m.mcls @ above m.mcls) with
+    | None when not !Implicit.all_declared && awaited m.mcls ->
+      raise (Implicit.Unfilled (m.mloc, Printf.sprintf "%s.%s only raises: its result is that of a class not declared yet" m.mcls.cname m.mname, !Syntax.Diag.file))
+    | found -> found
+  end
 
 (* A call of an implicit method: its instance, and the same instance of each override (an
    override family shares one signature). *)
@@ -11003,13 +11078,21 @@ and closure_instance loc key (tys : ty list) (names : string list) (check : Impl
 
 and place_key (loc : A.loc) = Printf.sprintf "%s:%d:%d" !cur_mod loc.line loc.col
 
+(* [None] * n, [None, None], [None for _ in range(n)]: a list of T | None, whose T the first store of another value says *)
+and nones (v : A.expr) = match v.desc with
+  | A.List (_ :: _ as xs) -> List.for_all (fun (x : A.expr) -> x.desc = A.Constant A.None_) xs
+  | A.BinOp (a, A.Mult, b) -> nones a || nones b
+  | A.ListComp ({ desc = A.Constant A.None_; _ }, _) -> true
+  | _ -> false
+
+and empty_container (v : A.expr) = match v.desc with
+  | A.List [] | A.Dict ([], []) | A.Call ({ desc = A.Name ("list" | "dict" | "set"); _ }, [], []) -> true
+  | _ -> nones v
+
 (* `name = []`, `{}`, `set()` or `None` without a hint: a partial type, settled by its first use
    (mypy's partial types). [key] names its record, [stmt] the statement a hint would go on. *)
-and partial_value fs (value : A.expr) ~key ~(stmt : A.loc) ~target : expr option =
-  let empty = match value.desc with
-    | A.List [] | A.Dict ([], []) | A.Constant A.None_ -> true
-    | A.Call ({ desc = A.Name ("list" | "dict" | "set"); _ }, [], []) -> true
-    | _ -> false in
+and partial_value ?(none_first = false) fs (value : A.expr) ~key ~(stmt : A.loc) ~target : expr option =
+  let empty = value.desc = A.Constant A.None_ || empty_container value in
   if not (!Implicit.active && empty) then None
   else begin
     (* each part (an element, a key, a value, what replaces None) settled on its own *)
@@ -11020,11 +11103,15 @@ and partial_value fs (value : A.expr) ~key ~(stmt : A.loc) ~target : expr option
       | None -> incr Implicit.unresolved; Implicit.fresh_var "p" (Implicit.PPartial (k, kind)) in
     let t = match value.desc with
       | A.Constant A.None_ -> part "none"
+      | _ when nones value -> TList (part "none")
       | A.List [] | A.Call ({ desc = A.Name "list"; _ }, _, _) -> TList (part "elt")
       | A.Dict _ | A.Call ({ desc = A.Name "dict"; _ }, _, _) -> TDict (part "key", part "value")
       | _ -> TSet (part "elt") in
-    if not (Implicit.mentions_placeholder t) then begin
-      Implicit.hints := (!cur_mod, stmt, target, t, (match Implicit.current () with Some i -> i.key | None -> "")) :: !Implicit.hints;
+    let whole = if none_first then or_none t else t in
+    if not (Implicit.mentions_placeholder t) then
+      Implicit.hints := (!cur_mod, stmt, target, whole, (match Implicit.current () with Some i -> i.key | None -> "")) :: !Implicit.hints;
+    if none_first then Some (mk None_ whole value.loc)
+    else if not (Implicit.mentions_placeholder t) then begin
       Some { (expect_ty value.loc ~target:t (check_expr fs ~expected:t value)) with ty = t }
     end else
       match value.desc with
@@ -11196,7 +11283,13 @@ and check_stmt_settled fs (st : A.stmt) : stmt list =
     let file = !Syntax.Diag.file in
     try check_stmt_ fs st with
     | Implicit.Pending k when (match Implicit.current () with Some i -> i.key = k | None -> false) ->
-      (Option.get (Implicit.current ())).skipped <- true; []
+      let i = Option.get (Implicit.current ()) in
+      i.skipped <- true;
+      (match st.s with
+       | A.Return (Some e) when i.binding = None && not (Hashtbl.mem Implicit.parts k) && Implicit.find_guess k = None ->
+         Option.iter (Hashtbl.replace Implicit.parts k) (known_part fs e)
+       | _ -> ());
+      []
     | (Syntax.Diag.Error _ | Implicit.Unfilled _) as ex
       when !Implicit.unresolved > 0 && (match ex with Implicit.Unfilled _ -> not !Implicit.in_root | _ -> true) ->
       (* a partial type not settled yet may be why: left out until it is, and what it is in is checked again *)
@@ -11387,6 +11480,7 @@ and comp_statement fs (st : A.stmt) =
       Some (pre @ check_stmt fs { st with s = rebuild (A.mk (A.Name name) v.loc) })
     | None -> None in
   match st.s with
+  | A.Assign ([ _ ], ({ desc = A.ListComp _; _ } as v)) when !Implicit.active && nones v -> None   (* (partial_value's) *)
   | A.Assign ([ ({ desc = A.Name n; _ } as t) ], v) ->
     comp_value v (Option.map (fun (x : var) -> x.vty) (lookup_local fs n)) (fun v -> A.Assign ([ t ], v))
   | A.Assign ([ ({ desc = A.Attribute _; _ } as t) ], v) when comp_form v <> None && not (dynamic_now ()) ->
@@ -14339,7 +14433,14 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     let c = Option.get fs.self_cls in
     no_host_shadow loc c f;
     let key = "field@" ^ (generic_of c).cmod ^ "." ^ c.cname ^ "." ^ f in
-    let x = match partial_value fs value ~key ~stmt:loc ~target:("self." ^ f) with
+    (* (self.xs = None, and self.xs = [] in another method: that list, or None) *)
+    let filled = if value.desc <> A.Constant A.None_ || not !Implicit.active then None else
+        let rec stored (s : A.stmt) = match s.s with
+          | A.Assign ([ { desc = A.Attribute ({ desc = A.Name "self"; _ }, g); _ } ], v) when g = f && empty_container v -> Some v
+          | A.FunctionDef _ | A.ClassDef _ -> None
+          | _ -> List.find_map (List.find_map stored) (W.blocks s) in
+        List.find_map (fun (m : meth) -> List.find_map stored m.mast.body) c.methods in
+    let x = match partial_value ~none_first:(filled <> None) fs (Option.value filled ~default:value) ~key ~stmt:loc ~target:("self." ^ f) with
       | Some x -> x
       | None -> unwiden (check_expr fs value) in
     (* the join of what the implicit __init__'s instances assign (mypy's join: T | None, the
@@ -16104,23 +16205,26 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
          | Operator (_, _, m, _, _) -> meth m
          | _ -> ());   (* (a Comp's statements: [body]) *)
         List.iter (expr ~direct who) (children x)
+      (* the code of a function or a method of another module: what called it had that module's function or object, so
+         that the import has run, in whatever function it is *)
+      and follow who md (b : stmt list) =
+        let saved = !reader and ran = !local_inited in
+        reader := md;
+        if md <> mod_name then local_inited := (match Hashtbl.find_opt mod_inits md with Some g -> imported_by ran g | None -> md :: ran);
+        scoped who b;
+        reader := saved;
+        local_inited := ran
       and func (f : func) =
         if (match init with Some i -> f != i | None -> true) && first_visit (func_key f) then begin
           let who = if f.name = "lambda" then "a lambda" else f.name ^ "()" in
           uses who f.fmod f.floc_;
-          let saved = !reader in
-          reader := f.fmod;
-          scoped who f.body;
-          reader := saved
+          follow who f.fmod f.body
         end
       and meth (m : meth) =
         if first_visit (meth_key m) then begin
           let who = m.mcls.cname ^ "." ^ m.mname ^ "()" in
           uses who m.mcls.cmod m.mloc;
-          let saved = !reader in
-          reader := m.mcls.cmod;
-          scoped who m.mbody;
-          reader := saved;
+          follow who m.mcls.cmod m.mbody;
           (* a dataclass's generated __init__ runs its __post_init__ *)
           if is_dinit m then Option.iter meth (find_method m.mcls "__post_init__");
           (* a default __format__ is str(self), a default __str__ repr(self) *)

@@ -949,8 +949,10 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   on the written hints, does.
 - **Runs start over.** What a run cannot settle at once it records in `Implicit` and starts
   again: a recursive call before any return is known (`Implicit.Pending`: the statement is left
-  out, and the next run uses the returns that did not wait), a partial type settled by its first
-  use (`x = None`, `xs = []`, `{}`, `set()`, a parameter whose default is None, an empty container
+  out, and the next run uses the returns that did not wait, or the part of one that did not: an arm of a
+  conditional expression, an operand of `+`, `or` or `max()`, `Check.known_part`; a function with no `return x`
+  gives None at once), a partial type settled by its first
+  use (`xs = [None] * n`: a list of `T | None`; `x = None`, `xs = []`, `{}`, `set()`, a parameter whose default is None, an empty container
   passed where another call gives the type). While a partial type is unsettled, a statement
   that fails is left out (and its blocks still checked); the first such error is reported if
   the run ends without settling it.

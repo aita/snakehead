@@ -177,7 +177,13 @@ dynamic module an attribute, a method call, an index, a call or an operator on o
 None (`Hir.NotNone`), which raises CPython's error where CPython does: once the index, the arguments of a function
 or the other operand are evaluated. So no name becomes an `Any` for it; typed code keeps asking for the test. An operator
 whose operand is of a class stays as it was where the class's own method would be given the None, and a value of more
-types than `T | None` is not one of these.
+types than `T | None` is not one of these. So is an item of `[None] * n`, `[None, None]` or `[None for _ in range(n)]`:
+the first store of another value says T. A field that is None first and `[]`, `{}` or one of these in another method is that
+list or dict, or None.
+
+**What says nothing of a result** (`Check.given_by_family`). A method whose body only raises, and an abstract one without a
+body that no subclass asks `super()` for, gives what the first method below it gives, or else the one above. No object of a
+class that leaves the abstract one so can be made, which the checker says already.
 
 ## 3. What the program does not show
 
