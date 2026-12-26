@@ -1585,6 +1585,7 @@ and member_of_reg fc loc r m d =
   match base_ty m with
   | TUnion _ | TOptional _ -> if r <> d then abc fc "MOV" d r 0
   | TClass c when not c.cbuiltin -> abc fc "UNBOX" d r 3; word fc (classref c); word fc 0
+  | TInt -> abc fc "UNBOX" d r 6; word fc (type_index loc m); word fc 0   (* (a bool that dynamic code gave: the int it is) *)
   | _ -> abc fc "UNBOX" d r 2; word fc (type_index loc m); word fc 0
 
 (* xs += ys and xs *= n of a list: the list itself extended or repeated, as list.__iadd__ and

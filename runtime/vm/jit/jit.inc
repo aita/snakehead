@@ -783,7 +783,7 @@ JH(h_unbox)
 {
     const std::string where = ip[2] != 0 ? as_str_text(im->consts[ip[2] - 1]) : std::string();
     Word v;
-    if (!any_unbox(R[opB(ins)], im, (opC(ins) & 1) != 0, ip[1], (opC(ins) & 2) != 0, ip[2] != 0 ? where.c_str() : nullptr, &v))
+    if (!any_unbox(R[opB(ins)], im, (opC(ins) & 1) != 0, ip[1], (opC(ins) & 2) != 0, ip[2] != 0 ? where.c_str() : nullptr, &v, (opC(ins) & 4) != 0))
         return 1;
     R[opA(ins)] = v;
     return 0;

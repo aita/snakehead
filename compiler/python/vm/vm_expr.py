@@ -981,6 +981,10 @@ def member_of_reg(g: Gen, code: Code, line: int, r: int, m: Ty, d: int) -> None:
             code.abc(UNBOX, d, r, 3)
             code.word(classref(g, g.program.classes[c]))
             code.word(0)
+        case TInt():
+            code.abc(UNBOX, d, r, 6)  # (a bool that dynamic code gave: the int it is)
+            code.word(type_index(g, m, line))
+            code.word(0)
         case _:
             code.abc(UNBOX, d, r, 2)
             code.word(type_index(g, m, line))

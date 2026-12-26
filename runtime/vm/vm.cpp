@@ -5417,8 +5417,9 @@ const char* any_expected(const Image* im, bool cls, std::uint32_t what)
 }
 
 // R[A] = an Any read as `what` (UNBOX): true with the value in *out; false with TypeError
-// pending (snakehead.narrow()'s text when `narrow`), as the C++ path's unbox_* and narrow_any_*
-bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narrow, const char* where, Word* out)
+// pending (snakehead.narrow()'s text when `narrow`), as the C++ path's unbox_* and narrow_any_*. `member`: of a union,
+// which a bool of dynamic code is in as it was given: narrowed to int it is that int
+bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narrow, const char* where, Word* out, bool member = false)
 {
     const AnyKind k = any_kind(w);
     bool ok = false;
@@ -5429,6 +5430,10 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
         switch (im->types[what].tag) {
         case T_INT:
             ok = k == A_INT;
+            if (member && k == A_BOOL) {
+                *out = wI(w.u == anyw::true_ ? 1 : 0);
+                return true;
+            }
             if (Word x; !ok && k == A_OBJ && enum_prim(w, false, &x))
                 ok = true, w = x;
             if (ok)
@@ -8599,7 +8604,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             Word out;
             const std::string field_text = where != 0 ? as_str_text(im->consts[where - 1]) : std::string();
             if (!any_unbox(R[opB(ins)], im, (opC(ins) & 1) != 0, what, (opC(ins) & 2) != 0,
-                           where != 0 ? field_text.c_str() : nullptr, &out))
+                           where != 0 ? field_text.c_str() : nullptr, &out, (opC(ins) & 4) != 0))
                 return {false, {}};
             R[a] = out;
             break;
