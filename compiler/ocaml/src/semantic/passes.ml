@@ -29,13 +29,14 @@ let rec close_ifs (b : stmt list) : stmt list = List.concat_map (fun (s : stmt) 
     match s.s with
     | If (c, body, []) when Hashtbl.mem Defassign.closed s.id ->
       let body = close_ifs body in
-      let holds = match Hashtbl.find Defassign.covering s.id with
+      let tested, name = Hashtbl.find Defassign.covering s.id in
+      let holds = match tested with
         | Own v -> not (v.boxed || v.vglobal <> None) && test_only c
         | Still -> not !Syntax.Threads.on && (match c.e with Compare (_, a, b) -> test_only ~field:true a && test_only ~field:true b | _ -> false)
         | Shared -> (match c.e with Bool true -> true | _ -> false) in
       if holds then body
       else begin
-        let text = "a value changed between the tests of its type: none of them holds" in
+        let text = Printf.sprintf "no branch matched: %s changed between the tests of it" name in
         let stop = Builtins.call_builtin AssertFail TNone s.sloc [ { e = Str text; ty = TStr; loc = s.sloc } ] in
         [ { s with s = If (c, body, [ Guards.mk_stmt (ExprStmt stop) s.sloc ]) } ]
       end

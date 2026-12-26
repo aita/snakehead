@@ -1,4 +1,4 @@
-# expect: AssertionError: a value changed between the tests of its type: none of them holds
+# expect: AssertionError: no branch matched: self.v changed between the tests of it
 """Tests of a field that leave no other type, with a call between them that changes it: mypy takes the end of the function
 for unreachable, and CPython returns None from a function of a str. Snakehead stops there (SPEC.md 4.3 row 10a)."""
 

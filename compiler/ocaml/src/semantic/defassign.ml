@@ -62,7 +62,7 @@ let with_breaks f =
 let quiet = ref false
 
 (* The ifs without an else whose test cannot fail, as the tests before leave no other value (`elif c is Color.BLUE:`
-   after RED and GREEN; Check.check_if), by the statement's id, each with what may change the value between the tests.
+   after RED and GREEN; Check.check_if), by the statement's id, each with what may change the value between the tests, and its name.
    mypy takes
    the path past one for dead. Here it is a path of the program, as in the C++, unless a function is refused with it:
    then Passes.definite_assignment checks the function again with [close], and writes an else where one was needed
@@ -71,7 +71,7 @@ type tested =
   | Own of var   (* a local: no other code, unless functions share it *)
   | Still        (* a field, and no code runs between: another thread *)
   | Shared       (* a field: any code that ran between *)
-let covering : (int, tested) Hashtbl.t = Hashtbl.create 16
+let covering : (int, tested * string) Hashtbl.t = Hashtbl.create 16
 let close = ref false
 let closed : (int, unit) Hashtbl.t = Hashtbl.create 16
 
