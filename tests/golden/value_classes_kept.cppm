@@ -593,34 +593,34 @@ SNK_SMALL bool through(Any o);
 SNK_SMALL void neverin();
 
 // L256: def neverindex() -> None:
-SNK_SMALL void neverindex();
+void neverindex();
 
-// L262: def nevercount() -> None:
+// L266: def nevercount() -> None:
 SNK_SMALL void nevercount();
 
-// L267: def neverremoved() -> None:
-SNK_SMALL void neverremoved();
+// L271: def neverremoved() -> None:
+void neverremoved();
 
-// L274: def neverkey() -> None:
-SNK_SMALL void neverkey();
+// L282: def neverkey() -> None:
+void neverkey();
 
-// L280: def nevermember() -> None:
-SNK_SMALL void nevermember();
+// L288: def nevermember() -> None:
+void nevermember();
 
-// L287: def neverlist() -> None:
+// L295: def neverlist() -> None:
 SNK_SMALL void neverlist();
 
-// L292: def nevertuple() -> None:
+// L300: def nevertuple() -> None:
 SNK_SMALL void nevertuple();
 
-// L361: Made print(make(4).x) bs:
+// L369: Made print(make(4).x) bs:
 struct lambda_closure_0 {
     Made operator()(Int snk_h_shorter_arg0);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L297: def main() -> None:
+// L305: def main() -> None:
 void main();
 
 // value_classes_kept.py's top, which the initialisation runs.
@@ -630,7 +630,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L382: main()
+// L390: main()
 void snk_h_start();
 
 }  // namespace snk::value_classes_kept

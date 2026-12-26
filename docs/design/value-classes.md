@@ -77,6 +77,12 @@ Everything else drops the class. What that covers, by name:
 it, its own `is`, `in` and keys with it. So each such class goes through the walk and the limit of size as `V` does, and is in the
 report; where it must stay an object, `V` does.
 
+**An `__eq__` that may say that an object is not equal to itself.** CPython's containers ask whether two items are the same object
+before they ask `==`, so `n in [n]` is True whatever `n`'s `__eq__` answers. A value has no identity to ask for: a class is held by value, a
+frozen dataclass and a NamedTuple too, only if its own `__eq__` is sure of an object and itself (`compiler/ocaml/src/semantic/own_eq.ml`): `isinstance()`
+of the class and `==` of the same fields of both that are no floats, in a tuple too, or of the same sum of int fields. With any other
+`__eq__` it is an object. (Comparing the fields' bits first was tried: it finds `K(1) in [K(1)]`, two objects of which CPython says no.)
+
 A property that is stored to, and an `__eq__` or `__ne__` whose other operand stays an `object` (it would be boxed), drop the class as well.
 
 ## Size
@@ -141,9 +147,12 @@ users, as any change of a class's layout does. In the dev profile the classes ar
 - `tests/cases/value_classes.py`: the allowed uses, and what an expression read before a call in it changed the list, field or variable.
 - `tests/cases/value_classes_kept.py`: a class for each use that needs an object. Each was forced to be a value, with a compiler changed
   for that: the stores, `is`, `in` and keys of a class without an `__eq__`, a Protocol, `isinstance()` of an `Any` and a subclass are then refused
-  by the checker, so a gap in the walk there ends in the first check's program. The silent ones are the containers of a class with an
-  `__eq__` of its own (`in`, `index()`, `count()`, `remove()`, a key, a member, `==` of two lists or tuples): each prints another line or
-  raises. `Typed` (`type(v)`), `Holds` and `Text` show nothing: the first is kept without need, the others have a field that is no value.
+  by the checker, so a gap in the walk there ends in the first check's program. The silent ones were the containers of a class with an
+  `__eq__` of its own (`in`, `index()`, `count()`, `remove()`, a key, a member, `==` of two lists or tuples): each printed another line or
+  raised. No class with such an `__eq__` is a value now (below), so none is left. `tests/formal_test.py` does this at each run
+  (`snakehead-formal interp --hold CLASS`). `Typed` (`type(v)`), `Holds` and `Text` show nothing: the first is kept without need, the others have a field that is no value.
 - `tests/cases/value_classes_held.py`: what holds one.
+- `tests/formal_test.py --corpus`: the verified checks and the interpreter on each program with its classes held by value
+  (`snakehead-formal check --values`, `interp --values`).
 - `tests/checks/values`: the report of the three. Their golden files are written with `--values`.
 - `corpus_test.py` and `expect_test.py` build with `SNAKEHEAD_VALUE_CLASSES=check`: 85 classes of the test programs are values.
