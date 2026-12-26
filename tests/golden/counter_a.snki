@@ -2,4 +2,4 @@ snakehead-interface 1
 module counter_a (counter_a.py)
 imports counter_b
 def $init() -> None: may raise RecursionError; noalloc
-cpp-interface 667c09d47654a8bc2ac56c3225b6fb99
+cpp-interface b5b7e7cf61335b7e8daecbe4d0ab00d1

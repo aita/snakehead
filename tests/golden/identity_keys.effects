@@ -15,6 +15,6 @@ $value_Repo$_note: noraise; may allocate: line 17 calls $cached_Repo$_note, whic
 $info_Repo$_note: noraise; may allocate: line 17 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_Repo$_note: noraise; noalloc
 Box.__init__: noraise; noalloc
-main: may raise KeyError, IndexError, ValueError; may allocate: line 43 allocates a Repo object (it escapes: stored in a literal at line 43)
-$init: may raise KeyError, IndexError, ValueError; may allocate: line 12 allocates a dict
-$start: may raise KeyError, IndexError, ValueError; may allocate: line 1 calls $init, which allocates a dict (line 12)
+main: may raise KeyError, IndexError; may allocate: line 43 allocates a Repo object (it escapes: stored in a literal at line 43)
+$init: may raise KeyError, IndexError; may allocate: line 12 allocates a dict
+$start: may raise KeyError, IndexError; may allocate: line 1 calls $init, which allocates a dict (line 12)

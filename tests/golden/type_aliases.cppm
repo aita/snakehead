@@ -19,11 +19,14 @@ import snakehead;
 
 namespace snk::type_aliases {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -35,7 +38,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -48,67 +51,64 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::type_aliases {
 
 // L5: class Ship:
-struct Ship : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
+struct Ship : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
 
     // L6: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: class Box[T]:
 template <class T>
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T item{};
 
     // L11: def __init__(self, item: T) -> None:
     void init_(T item);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L11: def __init__(self, item: T) -> None:
 template <class T> void Box<T>::init_(T item)
 {
-    this->item = snakehead::stored<T>(this, item);
+    this->item = py::stored<T>(this, item);
 }
 
-template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->item);
+    py::trace(t, this->item);
 }
 
-template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-                                                           &snakehead::trace_object<Box<T>>,
-                                                           nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-                                                                  "__main__",
-                                                                  snakehead::type_id("__main__", "Box"),
-                                                                  snakehead::Kind::Class, 0,
-                                                                  snakehead::object_offset_of<Box<T>>};
+template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
+        nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        py::object_offset_of<Box<T>>};
 
 // L29: def add(a: Vec, b: Vec) -> Vec:
 SNK_SMALL std::pair<double, double> add(std::pair<double, double> a, std::pair<double, double> b);
 
 // L33: def length(path: Path) -> float:
-double length(snakehead::list<std::pair<double, double>> path);
+double length(list<std::pair<double, double>> path);
 
 // L40: def first(ships: list[Target]) -> Optional[Ship]:
-SNK_SMALL Ship* first(snakehead::list<Ship*> ships);
+SNK_SMALL Ship* first(list<Ship*> ships);
 
 // L46: def describe(s: MaybeShip) -> str:
-SNK_SMALL snakehead::str describe(Ship* s);
+SNK_SMALL str describe(Ship* s);
 
 // L52: def show(x: Score) -> str:
-SNK_SMALL snakehead::str show(std::variant<snakehead::Int, snakehead::str> x);
+SNK_SMALL str show(std::variant<Int, str> x);
 
 // L58: def mode_name(m: Mode) -> str:
-SNK_SMALL snakehead::str mode_name(snakehead::str m);
+SNK_SMALL str mode_name(str m);
 
 // L62: def main() -> None:
 void main();

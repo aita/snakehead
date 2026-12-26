@@ -1,9 +1,0 @@
-snakehead-interface 1
-module gc (../../stdlib/gc.py)
-imports 
-def _hold(held: bool) -> None: noalloc
-def _held() -> bool: noalloc
-def enable() -> None: noalloc
-def disable() -> None: noalloc
-def isenabled() -> bool: noalloc
-cpp-interface e8decfb603bc6c45c153c8a647d2c12d

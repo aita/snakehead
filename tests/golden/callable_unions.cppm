@@ -13,137 +13,134 @@ export module callable_unions;
 
 import snakehead;
 
+namespace snk::callable_unions {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::bytes, py::fn, py::str;
+
+}  // namespace snk::callable_unions
+
 export namespace snk::callable_unions {
 
-snakehead::str hexa(snakehead::Int n);
+str hexa(Int n);
 
 // L24: class Adder:
-struct Adder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int by{};
-    std::variant<snakehead::fn<snakehead::str(snakehead::Int)>, snakehead::str> show{};
+struct Adder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int by{};
+    std::variant<fn<str(Int)>, str> show{};
 
     // L25: def __init__(self, by: int) -> None:
-    SNK_SMALL void init_(snakehead::Int by);
+    SNK_SMALL void init_(Int by);
 
     // L29: def text(self, n: int) -> str:
-    SNK_SMALL snakehead::str text(snakehead::Int n);
+    SNK_SMALL str text(Int n);
 
     // L32: def shown(self, n: int) -> str:
-    SNK_SMALL snakehead::str shown(snakehead::Int n);
+    SNK_SMALL str shown(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L37: class Holder[S: (str, bytes)]:
 template <class S>
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     S s{};
 
     // L38: def __init__(self, s: S) -> None:
     void init_(S s);
 
-    S put(std::variant<snakehead::fn<S(Holder<S>*)>, S> r);
+    S put(std::variant<fn<S(Holder<S>*)>, S> r);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L38: def __init__(self, s: S) -> None:
 template <class S> void Holder<S>::init_(S s)
 {
-    this->s = snakehead::stored<S>(this, s);
+    this->s = py::stored<S>(this, s);
 }
 
-template <class S> void Holder<S>::trace_fields(snakehead::Tracer& t) const
+template <class S> void Holder<S>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->s);
+    py::trace(t, this->s);
 }
 
-template <class S> const snakehead::GcType Holder<S>::gc_type{sizeof(Holder<S>),
-                                                              &snakehead::trace_object<Holder<S>>,
-                                                              nullptr, false, 0,
-                                                              &Holder<S>::descriptor};
-template <class S> const snakehead::Descriptor Holder<S>::descriptor{"Holder", nullptr,
-                                                                     &Holder<S>::gc_type,
-                                                                     "__main__",
-                                                                     snakehead::type_id("__main__", "Holder"),
-                                                                     snakehead::Kind::Class, 0,
-                                                                     snakehead::object_offset_of<Holder<S>>};
+template <class S> const py::GcType Holder<S>::gc_type{sizeof(Holder<S>),
+        &py::trace_object<Holder<S>>, nullptr, false, 0, &Holder<S>::descriptor};
+template <class S> const py::Descriptor Holder<S>::descriptor{"Holder", nullptr,
+        &Holder<S>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class, 0,
+        py::object_offset_of<Holder<S>>};
 // L41: def put(self, r: S | Callable[["Holder[S]"], S]) -> S:
-template <> snakehead::str Holder<snakehead::str>::put(std::variant<snakehead::fn<snakehead::str(Holder<snakehead::str>*)>,
-                                                       snakehead::str> r);
+template <> str Holder<str>::put(std::variant<fn<str(Holder<str>*)>, str> r);
 // L41: def put(self, r: S | Callable[["Holder[S]"], S]) -> S:
-template <> snakehead::bytes Holder<snakehead::bytes>::put(std::variant<snakehead::fn<snakehead::bytes(Holder<snakehead::bytes>*)>,
-                                                           snakehead::bytes> r);
+template <> bytes Holder<bytes>::put(std::variant<fn<bytes(Holder<bytes>*)>, bytes> r);
 
 // L6: def sub(repl: str | Callable[[int], str], n: int) -> str:
-SNK_SMALL snakehead::str sub(std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
-                             snakehead::str> repl, snakehead::Int n);
+SNK_SMALL str sub(std::variant<fn<str(Int)>, str> repl, Int n);
 
 // L12: def opt(f: str | Callable[[int], str] | None = None) -> str:
-SNK_SMALL snakehead::str opt(std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
-                             snakehead::str,
-                             std::monostate> f = std::variant<snakehead::fn<snakehead::str(snakehead::Int)>,
-                             snakehead::str, std::monostate>{std::in_place_index<2>});
+SNK_SMALL str opt(std::variant<fn<str(Int)>, str, std::monostate> f =
+        std::variant<fn<str(Int)>, str, std::monostate>{std::in_place_index<2>});
 
 // L20: def hexa(n: int) -> str:
-SNK_SMALL snakehead::str hexa(snakehead::Int n);
+SNK_SMALL str hexa(Int n);
 
 // L47: def twice(h: Holder[str]) -> str:
-SNK_SMALL snakehead::str twice(Holder<snakehead::str>* h);
+SNK_SMALL str twice(Holder<str>* h);
 
 // L53: lambda i:
 struct lambda_closure_0 {
-    snakehead::Int k;
-    snakehead::str operator()(snakehead::Int i);
+    Int k;
+    str operator()(Int i);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L53: str
 struct lambda_closure_1 {
-    snakehead::str operator()(snakehead::Int snk_h_shorter_arg0);
+    str operator()(Int snk_h_shorter_arg0);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L58: str
 struct lambda_closure_2 {
-    snakehead::str operator()(snakehead::Int snk_h_shorter_arg0);
+    str operator()(Int snk_h_shorter_arg0);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L58: lambda n:
 struct lambda_closure_3 {
-    snakehead::str operator()(snakehead::Int n);
+    str operator()(Int n);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L65: lambda n:
 struct lambda_closure_4 {
-    snakehead::Int k;
-    snakehead::str operator()(snakehead::Int n);
+    Int k;
+    str operator()(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L67: lambda h:
 struct lambda_closure_5 {
-    snakehead::str operator()(Holder<snakehead::str>* h);
+    str operator()(Holder<str>* h);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L68: lambda h:
 struct lambda_closure_6 {
-    snakehead::bytes operator()(Holder<snakehead::bytes>* h);
+    bytes operator()(Holder<bytes>* h);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L51: def main() -> None:
@@ -152,7 +149,8 @@ void main();
 // callable_unions.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (callable_unions.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (callable_unions.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L71: main()

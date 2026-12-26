@@ -8,7 +8,8 @@
 //
 // Each function names a variable as a hidden local was named before (_comp_17_12: its line, column)
 // beside the construct making it; new_spellings uses today's C++ names. comp_nested is (the
-// hidden list hid the program's in C++). Host properties' hidden locals need a host class: not here.
+// hidden list hid the program's in C++). Host properties' hidden locals need a host class: not
+//         here.
 module;
 
 #include <tuple>
@@ -21,7 +22,10 @@ import snakehead;
 
 namespace snk::hidden_names {
 
-snakehead::str _key_value();
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::dict, py::list, py::str;
+
+str _key_value();
 
 }  // namespace snk::hidden_names
 
@@ -29,90 +33,93 @@ export namespace snk::hidden_names {
 
 // L77: @dataclass
 // L78: class Point:
-struct Point : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x{};
-    snakehead::Int y{};
+struct Point : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+    Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, snakehead::Int y);
+    void init_(Int x, Int y);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L124: def two(n: int) -> Iterator[tuple[int, int]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct two final : snakehead::Generator<std::pair<snakehead::Int, snakehead::Int>, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct two final : Generator<std::pair<Int, Int>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::Int k;
-    snakehead::Int k_from_1;
-    snakehead::Int k_to_1;
-    snakehead::RangeLoop<true> k_range_1;
+    Int n;
+    Int k;
+    Int k_from_1;
+    Int k_to_1;
+    py::RangeLoop<true> k_range_1;
 
-    explicit two(snakehead::Int n);
+    explicit two(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(std::pair<snakehead::Int, snakehead::Int>& out);
+    bool snk_h_step(std::pair<Int, Int>& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<snakehead::Int, snakehead::Int>& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<Int, Int>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(std::pair<snakehead::Int, snakehead::Int>& out) override;
+    bool next(std::pair<Int, Int>& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L137: def inner() -> Generator[int, None, str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::str> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct inner final : Generator<Int, py::NoneType, str> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
 
     inner();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L142: def outer() -> Generator[int, None, str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::str> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct outer final : Generator<Int, py::NoneType, str> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::str result_145_12;
-    snakehead::str snk_h_result_145_12;
-    ::snk::hidden_names::inner* inner_1 = nullptr;
+    str result_145_12;
+    str snk_h_result_145_12;
+    hidden_names::inner* inner_1 = nullptr;
 
     outer();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L12: def comp_nested() -> None:
@@ -131,31 +138,30 @@ void unpacked_item();
 void formatted();
 
 // L56: def reversed_start(a: int, n: int) -> None:
-void reversed_start(snakehead::Int a, snakehead::Int n);
+void reversed_start(Int a, Int n);
 
 // L65: def any_all(xs: list[int]) -> None:
-void any_all(snakehead::list<snakehead::Int> xs);
+void any_all(list<Int> xs);
 
 // L74: len
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::str snk_h_key);
+    Int operator()(str snk_h_key);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L71: def sort_key(xs: list[str]) -> None:
-void sort_key(snakehead::list<snakehead::str> xs);
+void sort_key(list<str> xs);
 
 // L83: def subject_and_parts(p: Point, q: tuple[int, int], d: dict[str, int]) -> None:
-void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
-                       snakehead::dict<snakehead::str, snakehead::Int> d);
+void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d);
 
 }  // namespace snk::hidden_names
 
 namespace snk::hidden_names {
 
 // L109: def _key_value() -> str:
-SNK_SMALL snakehead::str _key_value();
+SNK_SMALL str _key_value();
 
 }  // namespace snk::hidden_names
 
@@ -171,7 +177,7 @@ void gen_item();
 void suspend_result();
 
 // L153: def nested_parts(xs: list[list[int]]) -> None:
-void nested_parts(snakehead::list<snakehead::list<snakehead::Int>> xs);
+void nested_parts(list<list<Int>> xs);
 
 // L163: def main() -> None:
 void main();

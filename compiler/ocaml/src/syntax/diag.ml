@@ -44,42 +44,83 @@ let format ~file (loc : Ast.loc) msg =
   let loc = Ast.written loc in
   Printf.sprintf "%s:%d:%d: error: %s" file loc.line (loc.col + 1) msg
 
-(* -- warnings: compiled code that differs from CPython, or that always raises ---------- *)
+(* -- warnings: compiled code that differs from CPython, or that is likely broken --------- *)
 
-(* Where the compiled program does what CPython would not: [Diff], it certainly differs (an int
-   converted where a float is expected prints 2.0); [May_diff], it may, depending on the run (a
-   recursion's depth). Each prints as "WHERE: warning: differs from CPython: WHAT [cpython-diff]"
-   or "WHERE: warning: may differ from CPython: WHAT [cpython-may-diff]", then a hint line that
-   says how to write it so that it matches. [Raises]: code that raises whenever it runs, as it
-   does in CPython (a read the order of initialisation shows always fails, D1): "WHERE: warning: always raises: WHAT [always-raises]". *)
-type tag = Diff | May_diff | Raises
+(* The kinds of warnings, by the tag each is printed with. [Diff]: the compiled program certainly does
+   what CPython would not (an int converted where a float is expected prints 2.0); [May_diff]: it may,
+   depending on the run (a recursion's depth). [Raises]: code that raises whenever it runs, as it does in
+   CPython (a read the order of initialisation shows always fails, D1). [Unused_ignore]: an ignore comment
+   that silences nothing. [Untyped]: a name of dynamic code whose type inference leaves open (Untyped).
+   [Unchecked_any]: an operation of dynamic code on an Any that nothing has narrowed (Unchecked).
+   [Never_called]: a function without hints that nothing calls, so that it is not compiled (Infer, D7). Each prints as "WHERE: warning: HEADING: WHAT [NAME]", then a hint line that says
+   what to write instead. *)
+type tag = Diff | May_diff | Raises | Unused_ignore | Untyped | Unchecked_any | Never_called
 
-let tag_name = function Diff -> "cpython-diff" | May_diff -> "cpython-may-diff" | Raises -> "always-raises"
-
-(* Each tag on its own: printed (the default), off, or an error that stops the build. *)
+(* Each tag on its own: printed, off, or an error that stops the build. *)
 type mode = Warn | Off | As_error
 
-let diff_mode = ref Warn
-let may_diff_mode = ref Warn
-let raises_mode = ref Warn
-let mode_of = function Diff -> !diff_mode | May_diff -> !may_diff_mode | Raises -> !raises_mode
+(* [pedantic]: --pedantic makes it an error (docs/design/pedantic.md, 4.2) *)
+type kind = { tag : tag; name : string; heading : string; default : mode; pedantic : bool }
 
-(* A command-line option of the warnings, set: --no-cpython-diff-warnings,
-   --cpython-diff-warnings=error|warn|off, the same for cpython-may-diff and always-raises.
-   false: not one. *)
-let warning_option arg =
-  let set tag m = (match tag with Diff -> diff_mode := m | May_diff -> may_diff_mode := m | Raises -> raises_mode := m); true in
-  let value = function "error" -> Some As_error | "warn" -> Some Warn | "off" -> Some Off | _ -> None in
-  let prefixed p = String.length arg > String.length p && String.sub arg 0 (String.length p) = p in
-  let rest p = String.sub arg (String.length p) (String.length arg - String.length p) in
-  List.exists (fun tag ->
-      let n = tag_name tag in
-      if arg = "--no-" ^ n ^ "-warnings" then set tag Off
-      else if prefixed ("--" ^ n ^ "-warnings=") then
-        match value (rest ("--" ^ n ^ "-warnings=")) with
-        | Some m -> set tag m
-        | None -> prerr_endline ("snakehead: error: " ^ arg ^ ": expected error, warn or off"); exit 2
-      else false) [ Diff; May_diff; Raises ]
+let kinds = [
+  { tag = Diff; name = "cpython-diff"; heading = "differs from CPython"; default = Warn; pedantic = false };
+  { tag = May_diff; name = "cpython-may-diff"; heading = "may differ from CPython"; default = Warn; pedantic = false };
+  { tag = Raises; name = "always-raises"; heading = "always raises"; default = Warn; pedantic = true };
+  { tag = Unused_ignore; name = "unused-ignore"; heading = "unused ignore"; default = Off; pedantic = true };
+  { tag = Untyped; name = "untyped"; heading = "no type found"; default = Off; pedantic = true };
+  { tag = Unchecked_any; name = "unchecked-any"; heading = "unchecked Any"; default = Off; pedantic = true };
+  { tag = Never_called; name = "never-called"; heading = "never called"; default = Warn; pedantic = false };
+]
+
+let kind_of tag = List.find (fun k -> k.tag = tag) kinds
+let tag_name tag = (kind_of tag).name
+let tag_named name = Option.map (fun k -> k.tag) (List.find_opt (fun k -> k.name = name) kinds)
+let tag_names = List.map (fun k -> k.name) kinds
+
+(* What the command line says, and what the project file does (warnings(...), build(pedantic=True)). A tag's own
+   mode wins over --pedantic, whichever is said where; of two that say the same thing, the command line's wins. *)
+type settings = { mutable modes : (tag * mode) list; mutable pedantic : bool option }
+let command = { modes = []; pedantic = None }
+let project = { modes = []; pedantic = None }
+
+(* A module of the program's own has a place of its own between the two ([own], by the file as errors name it: noted as
+   the module is parsed). In any other, one of stdlib/ or of an installed package, a tag keeps its default: no option
+   raises it there, as the code is not the program's to mend; one that turns it off does so there too. *)
+let own : (string, settings) Hashtbl.t = Hashtbl.create 8
+
+let mode_by levels tag =
+  match List.find_map (fun s -> List.assoc_opt tag s.modes) levels with
+  | Some m -> m
+  | None ->
+    let k = kind_of tag in
+    if k.pedantic && List.find_map (fun s -> s.pedantic) levels = Some true then As_error else k.default
+
+(* The mode for the program: of what no module says otherwise *)
+let mode_of tag = mode_by [ command; project ] tag
+
+let mode_in file tag =
+  match Hashtbl.find_opt own file with
+  | Some module_ -> mode_by [ command; module_; project ] tag
+  | None when file = "" -> mode_of tag
+  | None -> if mode_of tag = Off then Off else (kind_of tag).default
+
+(* Whether any module of the program has the tag *)
+let anywhere tag = mode_of tag <> Off || Hashtbl.fold (fun file _ found -> found || mode_in file tag <> Off) own false
+
+let mode_named = function "error" -> Some As_error | "warn" -> Some Warn | "off" -> Some Off | _ -> None
+let mode_name = function As_error -> "error" | Warn -> "warn" | Off -> "off"
+
+(* No warning at all, whatever the project says (the tests' tools) *)
+let quiet = ref false
+let all_off () = quiet := true; command.modes <- List.map (fun k -> (k.tag, Off)) kinds
+
+(* A warning of no tag, about a comment for the compiler: printed at once, once for a place *)
+let remarked : (string * Ast.loc, unit) Hashtbl.t = Hashtbl.create 4
+let remark ~file (loc : Ast.loc) text =
+  if not (!quiet || Hashtbl.mem remarked (file, loc)) then begin
+    Hashtbl.replace remarked (file, loc) ();
+    prerr_endline (Printf.sprintf "%s:%d:%d: warning: %s" file loc.line (loc.col + 1) text)
+  end
 
 (* [once]: a cause that does not depend on the site (math's ulps, the hash of a str), printed once
    per build, at its first site, with how many more sites it has; None: one warning per site. *)
@@ -92,42 +133,27 @@ let reset_warnings () = warnings := []
 (* [what] differs from CPython at [loc], of the file being checked; [hint] says what to write. *)
 let warn ?once tag loc ~hint fmt =
   Printf.ksprintf (fun what ->
-      if mode_of tag <> Off then begin
+      if mode_in !file tag <> Off then begin
         let w = { wfile = !file; wloc = loc; wtag = tag; what = show_names what; hint; once } in
-        if not (List.mem w !warnings) then warnings := w :: !warnings
+        (* (each once: given) *)
+        warnings := w :: !warnings
       end) fmt
 
-(* `# snakehead: ignore[TAG, ...]` on a line silences the warnings of those tags there. *)
-let ignored_on =
-  let lines = Hashtbl.create 4 in
-  fun (w : warning) ->
-    let text =
-      match Hashtbl.find_opt lines w.wfile with
-      | Some t -> t
-      | None ->
-        let t = try In_channel.with_open_bin w.wfile In_channel.input_all |> String.split_on_char '\n' |> Array.of_list
-          with Sys_error _ -> [||] in
-        Hashtbl.replace lines w.wfile t; t in
-    w.wloc.line >= 1 && w.wloc.line <= Array.length text &&
-    let line = text.(w.wloc.line - 1) in
-    let marker = "# snakehead: ignore[" in
-    let rec find i =
-      if i + String.length marker > String.length line then false
-      else if String.sub line i (String.length marker) = marker then
-        match String.index_from_opt line i ']' with
-        | Some j ->
-          let start = i + String.length marker in
-          List.mem (tag_name w.wtag) (List.map String.trim (String.split_on_char ',' (String.sub line start (j - start))))
-          || find (i + 1)
-        | None -> false
-      else find (i + 1) in
-    find 0
+(* `# snakehead: ignore[TAG, ...]` on a line silences the warnings of those tags there: one of these for each
+   tag of each such comment, at the tag's place. By the file as errors name it; filled as each module is
+   parsed (Ignores). [own]: in a module of the program's own; [within]: the lines of the header of the
+   function or the class it is in, whose body is not checked where nothing reaches it. *)
+type ignore_ = { itag : tag; at : Ast.loc; own : bool; within : (int * int) option }
+let ignores : (string, ignore_ list) Hashtbl.t = Hashtbl.create 8
+
+let ignores_at file tag (loc : Ast.loc) =
+  List.filter (fun i -> i.itag = tag && i.at.line = loc.line) (Option.value (Hashtbl.find_opt ignores file) ~default:[])
+let ignored_by (w : warning) = ignores_at w.wfile w.wtag w.wloc
 
 let format_warning ~severity (w : warning) =
   let where = if w.wloc = Ast.no_loc then w.wfile else Printf.sprintf "%s:%d:%d" w.wfile w.wloc.line (w.wloc.col + 1) in
   Printf.sprintf "%s: %s: %s: %s [%s]\n  hint: %s" where severity
-    (match w.wtag with Diff -> "differs from CPython" | May_diff -> "may differ from CPython" | Raises -> "always raises")
-    w.what (tag_name w.wtag) w.hint
+    (kind_of w.wtag).heading w.what (tag_name w.wtag) w.hint
 
 (* The checked program's warnings, printed in the order of their files and places, after the
    last run of the checker; those of a tag made an error are printed as errors, the last of them
@@ -145,14 +171,41 @@ let warned = ref false
 let printed : (string, unit) Hashtbl.t option ref = ref None
 let once_a_build () = printed := Some (Hashtbl.create 16)
 
-let flush_warnings ~default =
-  let ws = List.map (fun w -> if w.wfile = "" then { w with wfile = default } else w) !warnings in
+(* The ignores of [judged], a file and one of its ignores, that silence none of [ws] and are of a tag that is
+   not off (what an ignore of one that is off would silence is not known) *)
+let unused_ignores judged ws =
+  let find judged ws =
+    let used = List.concat_map (fun w -> List.map (fun i -> (w.wfile, i)) (ignored_by w)) ws in
+    List.filter_map (fun (file, i) ->
+        if mode_in file Unused_ignore = Off || mode_in file i.itag = Off || List.mem (file, i) used then None
+        else Some { wfile = file; wloc = i.at; wtag = Unused_ignore; once = None;
+                    what = Printf.sprintf "no %s warning is given on this line" (tag_name i.itag);
+                    hint = "take the tag out of the comment, or put the comment on the line that the warning names" }) judged in
+  if not (anywhere Unused_ignore) then []
+  else begin
+    let own, others = List.partition (fun (_, i) -> i.itag = Unused_ignore) judged in
+    let found = find others ws in
+    (* (an ignore[unused-ignore] is judged by those, and not silenced by itself) *)
+    List.filter (fun w -> ignored_by w = []) found @ find own found
+  end
+
+(* The warnings given, each once, the first given first *)
+let given ~default =
+  let seen = Hashtbl.create 64 in
+  List.filter (fun w ->
+      let key = (w.wfile, w.wloc, w.wtag, w.what, w.hint, w.once) in
+      not (Hashtbl.mem seen key) && (Hashtbl.replace seen key (); true))
+    (List.rev_map (fun w -> if w.wfile = "" then { w with wfile = default } else w) !warnings)
+
+(* The same as they are to be shown: in the order of their places *)
+let take_warnings ~judged ~default =
+  let ws = List.rev (given ~default) in
   (* a copy's (Ast.copied) once, at the place in the file *)
   let ws = List.fold_left (fun acc w ->
       let at = { w with wloc = Ast.written w.wloc } in
       if at.wloc <> w.wloc && (List.mem at ws || List.mem at acc) then acc else at :: acc) [] ws |> List.rev in
   warnings := [];
-  let ws = List.filter (fun w -> not (ignored_on w)) ws in
+  let ws = List.filter (fun w -> ignored_by w = []) ws @ unused_ignores judged ws in
   let ws = List.filter_map (fun w -> !warning_view w) ws in
   let ws = List.sort (fun a b -> compare (a.wfile, a.wloc.line, a.wloc.col, a.what) (b.wfile, b.wloc.line, b.wloc.col, b.what)) ws in
   (* one warning per cause that does not depend on the site: its first, with the count of the rest *)
@@ -165,12 +218,20 @@ let flush_warnings ~default =
           if rest = [] then Some w
           else Some { w with what = Printf.sprintf "%s (and %d more site%s)" w.what (List.length rest) (if List.length rest = 1 then "" else "s") }
         | _ -> None) ws in
+  ws
+
+let print_warning w =
+  let text = format_warning ~severity:"warning" w in
+  match !printed with
+  | Some seen when Hashtbl.mem seen text -> ()
+  | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text
+
+(* [judged]: the ignores that silence nothing unless a warning says otherwise (unused_ignores) *)
+let flush_warnings ?(judged = []) ~default () =
+  let ws = take_warnings ~judged ~default in
   warned := ws <> [];
-  let errors = List.filter (fun w -> mode_of w.wtag = As_error) ws in
-  let print text = match !printed with
-    | Some seen when Hashtbl.mem seen text -> ()
-    | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text in
-  List.iter (fun w -> if mode_of w.wtag = Warn then print (format_warning ~severity:"warning" w)) ws;
+  let errors = List.filter (fun w -> mode_in w.wfile w.wtag = As_error) ws in
+  List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w) ws;
   match List.rev errors with
   | [] -> ()
   | first :: earlier ->
@@ -180,6 +241,15 @@ let flush_warnings ~default =
     (* as an Error: "WHERE: error: " is printed before the rest *)
     let prefix = (if first.wloc = Ast.no_loc then first.wfile else Printf.sprintf "%s:%d:%d" first.wfile first.wloc.line (first.wloc.col + 1)) ^ ": error: " in
     raise (Error (first.wloc, String.sub msg (String.length prefix) (String.length msg - String.length prefix)))
+
+(* The warnings [f] gives, shown before the error of a program that does not compile, which they may explain *)
+let warn_before_error ~default f =
+  let saved = !file in
+  warnings := [];
+  f ();
+  List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w else prerr_endline (format_warning ~severity:"error" w))
+    (take_warnings ~judged:[] ~default);
+  file := saved
 
 (* [f ()] without the warnings it gives: a probe whose code is not compiled. *)
 let quietly f =

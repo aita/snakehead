@@ -5,4 +5,4 @@ def lines(size: int) -> None: may raise ValueError, Exception, UnicodeEncodeErro
 def main() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
-cpp-interface 426b5dd917114f02dbf300ca9b569cf8
+cpp-interface 17677ee392f7423ce3d3277b8e73c027

@@ -30,7 +30,6 @@
 #include <map>
 #include <mutex>
 #include <set>
-#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -235,6 +234,104 @@ struct Stack {
     }
 };
 
+/* The identity numbers of a heap's objects, by address: open addressing in one block, as each lookup of
+ * an object in a set or a dict asks here. A number is odd, so an entry's number of 0 is none (free
+ * where the address is 0 too, else a dropped one's). */
+class Numbers {
+public:
+    bool empty() const noexcept { return live == 0; }
+    /* The number of key, 0 where it has none; the caller fills it (at once: the place moves). */
+    std::uint64_t &of(std::uintptr_t key)
+    {
+        if ((taken + 1) * 4 > slots.size() * 3) [[unlikely]]
+            rebuild();
+        std::size_t free = none;
+        for (std::size_t i = place(key);; i = (i + 1) & (slots.size() - 1)) {
+            Slot &s = slots[i];
+            if (s.key == key && s.number != 0) [[likely]]
+                return s.number;
+            if (s.number == 0) {
+                if (free == none)
+                    free = i;
+                if (s.key == 0)
+                    break;
+            }
+        }
+        Slot &s = slots[free];
+        taken += s.key == 0 ? 1 : 0;
+        ++live;
+        s.key = key;
+        return s.number;
+    }
+    void erase(std::uintptr_t key) noexcept
+    {
+        if (live == 0)
+            return;
+        for (std::size_t i = place(key); slots[i].key != 0; i = (i + 1) & (slots.size() - 1))
+            if (slots[i].key == key && slots[i].number != 0) {
+                slots[i].number = 0;
+                --live;
+                return;
+            }
+    }
+    /* Drops the entries that keep(address) is false of. */
+    template <class F>
+    void drop_unless(F keep) noexcept
+    {
+        if (live == 0)
+            return;
+        for (Slot &s : slots)
+            if (s.number != 0 && !keep(s.key)) {
+                s.number = 0;
+                --live;
+            }
+        if (live == 0)
+            clear();
+    }
+    void take(Numbers &from)
+    {
+        for (const Slot &s : from.slots)
+            if (s.number != 0)
+                of(s.key) = s.number;
+        from.clear();
+    }
+    void clear() noexcept
+    {
+        slots = {};
+        live = taken = 0;
+    }
+
+private:
+    struct Slot {
+        std::uintptr_t key = 0;
+        std::uint64_t number = 0;
+    };
+    static constexpr std::size_t none = ~std::size_t{0};
+    std::vector<Slot> slots;      /* a power of two */
+    std::size_t live = 0, taken = 0;   /* taken: the dropped ones' slots too */
+    std::size_t place(std::uintptr_t key) const noexcept
+    {
+        const std::uint64_t h = static_cast<std::uint64_t>(key) * 0x9e3779b97f4a7c15ULL;
+        return static_cast<std::size_t>(h >> 32) & (slots.size() - 1);
+    }
+    void rebuild()
+    {
+        std::size_t n = 16;
+        while (n < live * 2 + 2)
+            n *= 2;
+        std::vector<Slot> old(n);
+        old.swap(slots);
+        taken = live;
+        for (const Slot &s : old)
+            if (s.number != 0) {
+                std::size_t i = place(s.key);
+                while (slots[i].key != 0)
+                    i = (i + 1) & (n - 1);
+                slots[i] = s;
+            }
+    }
+};
+
 /* A heap's records: made at its first use (the default heap's may be first used
  * by a static initializer of another translation unit, adding a root tracer). */
 struct Records {
@@ -254,7 +351,7 @@ struct Records {
     std::vector<Object *> finalizables;
     /* identity(): the numbers given to this heap's objects, by address (the
      * heap's thread's alone, no lock), and the block of numbers it gives from */
-    std::unordered_map<std::uintptr_t, std::uint64_t> ids;
+    Numbers ids;
     std::uint64_t id_next = 0;
     std::uint64_t id_end = 0;
     /* Objects handed over (Type::keep) and not taken yet: roots. */
@@ -607,7 +704,23 @@ void fill_freed(void *, std::size_t) noexcept {}
 
 /* The least cap of the spares. */
 constexpr std::uint64_t spare_floor = std::uint64_t{1} << 20;
-constexpr std::uint64_t mark_floor = std::uint64_t{1} << 20;  /* what counts as live when less is, for a mark's due */
+/* What counts as live when less is, for a mark's due and its room. */
+constexpr std::uint64_t mark_floor = std::uint64_t{1} << 20;
+
+/* A mark is due once this many times what is live was allocated: 2, or what SNAKEHEAD_GC_PACE says (0.25 to 16; 1 is the
+ * pace of 0.3, with less memory and more marks). */
+double pace() noexcept
+{
+    static const double times = [] {
+        const char *text = std::getenv("SNAKEHEAD_GC_PACE");
+        if (text == nullptr || *text == '\0')
+            return 2.0;
+        char *end = nullptr;
+        const double given = std::strtod(text, &end);
+        return *end == '\0' && given >= 0.25 && given <= 16.0 ? given : 2.0;
+    }();
+    return times;
+}
 
 /* A spare of `bytes` bytes, zeroed (null: none). */
 void *take_spare(Records &r, std::size_t bytes) noexcept
@@ -857,6 +970,8 @@ namespace {
 Records &make_records(Heap &h) noexcept
 {
     h.records = new Records;
+    /* (above what is there when a mark starts, at any pace) */
+    h.records->settings.heap_limit = std::max(h.records->settings.heap_limit, pace() + 2.0);
     h.state.id = take_id();
     open_owner(h);
     return *h.records;
@@ -990,6 +1105,99 @@ void Tracer::mark(const Object *o) noexcept
     h.records->grey.push(const_cast<Object *>(o));
 }
 
+#if defined(SNAKEHEAD_GC_CONSERVATIVE)
+/* -- words of no known kind (conservative.hpp) -- */
+namespace conservative {
+namespace {
+
+/* A word of the C stack, the space between two variables included. (Under AddressSanitizer, whose stack is then the
+ * thread's own, with the locals in it: as mini.cpp.) */
+#if defined(__clang__) || defined(__GNUC__)
+__attribute__((noinline, no_sanitize("address")))
+#endif
+std::uintptr_t word_at(std::uintptr_t a) noexcept { return *reinterpret_cast<const std::uintptr_t *>(a); }
+
+/* The taken cell of h that a, an address of any alignment, is in: the object's header and the cell's
+ * end; null: none. */
+struct Taken {
+    Object *object = nullptr;
+    std::uintptr_t end = 0;
+};
+Taken taken_at(Heap &h, std::uintptr_t a) noexcept
+{
+    if ((detail::entry_of(reinterpret_cast<const void *>(a)) & id_mask) != h.state.id || h.state.id < detail::first_heap_id)
+        return {};
+    const Records &r = *h.records;
+    /* a large object first: only a run's first page has a header */
+    if (auto it = r.larges.upper_bound(a); it != r.larges.begin()) {
+        --it;
+        if (a - it->first < it->second.size)
+            return {reinterpret_cast<Object *>(it->first + it->second.offset), it->first + it->second.size};
+        if (it->second.size > medium_max && a - it->first < (it->second.size + page_size) / page_size * page_size)
+            return {};  /* (past its end, in its last page) */
+    }
+    const std::uintptr_t base = a & ~(page_size - 1);
+    if (a < base + page_header)
+        return {};
+    const auto *pg = reinterpret_cast<const PageHeader *>(base);
+    const std::size_t i = detail::cell_index(pg, a - base - page_header);
+    if (pg->kind != detail::PageKind::small || i >= pg->cells || (pg->alloc[i >> 6] >> (i & 63) & 1) == 0)
+        return {};
+    const std::uintptr_t cell = base + page_header + i * pg->cell;
+    const bool shifted = (pg->shifted[i >> 6] >> (i & 63) & 1) != 0;
+    return {reinterpret_cast<Object *>(cell + (shifted ? header_after_vtable : 0)), cell + pg->cell};
+}
+
+}  // namespace
+
+bool is_object(const void *p) noexcept
+{
+    const auto a = reinterpret_cast<std::uintptr_t>(p);
+    const Object *const o = taken_at(*detail::current, a).object;
+    /* (a T* of a type with a vtable points before the header) */
+    return o != nullptr && (o == p || reinterpret_cast<std::uintptr_t>(o) - header_after_vtable == a);
+}
+
+const Object *object_of(std::uintptr_t word) noexcept
+{
+    /* an object's address, or one's plus 1 (a big int's word) */
+    const std::uintptr_t a = (word & 3) == 1 ? word - 1 : word;
+    if ((a & 7) != 0)
+        return nullptr;
+    const Object *const o = taken_at(*detail::current, a).object;
+    return o != nullptr && is_object(reinterpret_cast<const void *>(a)) ? o : nullptr;
+}
+
+void mark_range(Tracer &t, const void *lo, const void *hi, const Type *block) noexcept
+{
+    Heap &h = *detail::current;
+    const auto one = [&](std::uintptr_t a) {
+        const Taken k = taken_at(h, a);
+        if (k.object == nullptr || k.object->type == nullptr)   /* (a cell just taken) */
+            return;
+        t.mark(k.object);
+        if (k.object->type == block && k.object != lo)   /* (a container's elements: its owner traces them, which may be gone) */
+            for (const std::uintptr_t *w = reinterpret_cast<const std::uintptr_t *>(k.object) + 1; reinterpret_cast<std::uintptr_t>(w + 1) <= k.end; w++)
+                if (const Object *const o = object_of(*w); o != nullptr)
+                    t.mark(o);
+    };
+    std::uintptr_t before = 0;
+    for (auto a = (reinterpret_cast<std::uintptr_t>(lo) + sizeof(void *) - 1) & ~std::uintptr_t{sizeof(void *) - 1};
+         a + sizeof(void *) <= reinterpret_cast<std::uintptr_t>(hi); a += sizeof(void *)) {
+        const std::uintptr_t w = word_at(a);
+        if (w == before)
+            continue;
+        before = w;
+        if ((detail::entry_of(reinterpret_cast<const void *>(w)) & id_mask) != h.state.id)
+            continue;
+        one(w);
+        one(w - 1);   /* (one past an object's end is an address of it) */
+    }
+}
+
+}  // namespace conservative
+#endif
+
 bool contains(Heap &h, const void *p) noexcept
 {
     /* the side table names the heap of every page, the pages of a run included */
@@ -1098,15 +1306,15 @@ Status identity(const Object *o, std::uint64_t *out) noexcept
         return Status::not_owned;
     Records &r = records(h);
     const auto key = reinterpret_cast<std::uintptr_t>(o);
-    auto [it, made] = r.ids.try_emplace(key, 0);
-    if (made) {
+    std::uint64_t &number = r.ids.of(key);
+    if (number == 0) {
         if (r.id_next == r.id_end) [[unlikely]] {
             r.id_next = g_id_blocks.fetch_add(1, std::memory_order_relaxed) * id_block;
             r.id_end = r.id_next + id_block;
         }
-        it->second = 2 * r.id_next++ + 1;
+        number = 2 * r.id_next++ + 1;
     }
-    *out = it->second;
+    *out = number;
     return Status::ok;
 }
 
@@ -1169,6 +1377,12 @@ void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
         r.sweep_bytes += live * pg->cell;
     }
     pg->swept = r.sweep_number;
+}
+
+/* What is live, as the limit takes it. */
+std::uint64_t live_floor(const Records &r) noexcept
+{
+    return r.totals.live_bytes > mark_floor ? r.totals.live_bytes : mark_floor;
 }
 
 /* What the room of a mark and of a sweep is a half of: what was live, less what was allocated during
@@ -1305,9 +1519,11 @@ void end_sweep(Heap &h, Records &r) noexcept
         r.made_during = detail::allocated(h.state) - r.mark_began;
         r.totals.pages = r.pages.size();
         /* After a mass death (a level unloaded) the spares are trimmed to what is
-         * live now (at least 1 MiB): the rest goes back to the system, a few per
-         * slice, the sweep going on until it has. */
-        const std::uint64_t cap = r.sweep_bytes > spare_floor ? r.sweep_bytes : spare_floor;
+         * live now (at least 1 MiB), and to what the limit leaves beside it: the rest goes back to the
+         * system, a few per slice, the sweep going on until it has. */
+        const std::uint64_t floor = r.sweep_bytes > spare_floor ? r.sweep_bytes : spare_floor;
+        const double left = r.settings.heap_limit * static_cast<double>(live_floor(r)) - static_cast<double>(r.sweep_bytes);
+        const std::uint64_t cap = left < static_cast<double>(floor) ? static_cast<std::uint64_t>(std::max(left, 0.0)) : floor;
         for (auto it = r.spares.end(); r.reusable_bytes > cap && it != r.spares.begin();) {
             --it;
             auto &[size, blocks] = *it;
@@ -1473,6 +1689,15 @@ bool is_marked(Records &, const Object *o) noexcept
     return bits != nullptr && test_bit(bits->shared, c);
 }
 
+/* How much is allocated before a mark: pace() times what is live, and at least as many MiB in the program's own heap.
+ * A thread's or a job's waits for no more than 1 MiB of a small one: there may be many of them. */
+std::uint64_t mark_after(const Heap &h, const Records &r) noexcept
+{
+    const double times = pace();
+    const double least = &h == &detail::the_default_heap.heap || times < 1.0 ? times : 1.0;
+    return static_cast<std::uint64_t>(std::max(times * static_cast<double>(r.totals.live_bytes), least * static_cast<double>(mark_floor)));
+}
+
 void start_mark(Heap &h, Records &r) noexcept
 {
     r.mark_steps = 0;
@@ -1480,7 +1705,7 @@ void start_mark(Heap &h, Records &r) noexcept
     const std::uint64_t since = detail::allocated(h.state) - r.allocated_at_cycle;
     r.in_use = r.totals.live_bytes + since;
     /* (more than was due, when the program made so much at once) */
-    const std::uint64_t burst = since > r.totals.live_bytes ? since - r.totals.live_bytes : 0;
+    const std::uint64_t due = mark_after(h, r), burst = since > due ? since - due : 0;
     r.room = std::max(room_base(r), burst) / 2;
     r.mark_began = detail::allocated(h.state);
     r.room_end = detail::allocated(h.state) + r.room;
@@ -1711,12 +1936,7 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
         fs[kept++] = fs[i];
     fs.resize(kept);
     /* the identity numbers of the objects the sweep will free */
-    for (auto it = r.ids.begin(); it != r.ids.end();) {
-        if (is_marked(r, reinterpret_cast<const Object *>(it->first)))
-            ++it;
-        else
-            it = r.ids.erase(it);
-    }
+    r.ids.drop_unless([&r](std::uintptr_t o) { return is_marked(r, reinterpret_cast<const Object *>(o)); });
     r.totals.collections += 1;
     r.cycle_allocated = detail::allocated(s) - r.allocated_at_cycle;
     r.allocated_at_cycle = detail::allocated(s);
@@ -1739,18 +1959,23 @@ Status finish_mark(Heap &h, Records &r, KeepBudget &b) noexcept
     return st;
 }
 
-/* The least heap at which a mark starts, and against which the limit is set. */
-
-std::uint64_t live_floor(const Records &r) noexcept
+/* What this heap holds over its limit: above 1, over it. The spares too: memory the heap holds (a spare taken counts as
+ * allocated, no longer as a spare). */
+double own_pressure(const Heap &h, const Records &r) noexcept
 {
-    return r.totals.live_bytes > mark_floor ? r.totals.live_bytes : mark_floor;
+    const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
+                                            r.reusable_bytes + r.stale_bytes);
+    return heap / (r.settings.heap_limit * static_cast<double>(live_floor(r)));
 }
 
-/* A mark is due once as much was allocated as is live (at least 1 MiB), or
- * while the shared cycle under way waits for one of this heap. */
+/* A mark is due once mark_after() was allocated, or
+ * while the shared cycle under way waits for one of this heap, or where the heap is over its limit and has something
+ * new: a host may take steps until it is not (over_heap_limit()). */
 bool mark_due(const Heap &h, const Records &r) noexcept
 {
-    return r.test_mode || h.state.mark_asked || detail::allocated(h.state) - r.allocated_at_cycle >= live_floor(r) || owes_mark(h);
+    if (detail::allocated(h.state) != r.allocated_at_cycle && own_pressure(h, r) > 1.0)
+        return true;
+    return r.test_mode || h.state.mark_asked || detail::allocated(h.state) - r.allocated_at_cycle >= mark_after(h, r) || owes_mark(h);
 }
 
 std::int64_t steady_now(void *) noexcept
@@ -1982,7 +2207,7 @@ void plan_step(Heap &h, const Records &r) noexcept
     else if (s.marking || s.sweeping || walk_pending(h, r) || owes_mark(h))
         detail::set_step_at(s, now + step_quantum);
     else
-        detail::set_step_at(s, r.allocated_at_cycle + live_floor(r));
+        detail::set_step_at(s, r.allocated_at_cycle + mark_after(h, r));
     detail::settle_step(s);
 }
 
@@ -1997,7 +2222,7 @@ void plan_within(Heap &h, const Records &r) noexcept
 {
     detail::State &s = h.state;
     if (!s.marking && !s.sweeping && !walk_pending(h, r) && !owes_mark(h)) {
-        detail::set_step_at(s, r.allocated_at_cycle + live_floor(r));
+        detail::set_step_at(s, r.allocated_at_cycle + mark_after(h, r));
         detail::settle_step(s);
         return;
     }
@@ -2455,7 +2680,7 @@ Status adopt_heap(Heap &from) noexcept
     r.rescans.insert(r.rescans.end(), f.rescans.begin(), f.rescans.end());
     r.finalizables.insert(r.finalizables.end(), f.finalizables.begin(), f.finalizables.end());
     r.kept.insert(r.kept.end(), f.kept.begin(), f.kept.end());
-    r.ids.merge(f.ids);  /* (different memory: no key is in both) */
+    r.ids.take(f.ids);  /* (different memory: no key is in both) */
     r.totals.live_objects += f.totals.live_objects;
     r.totals.live_bytes += f.totals.live_bytes;
     r.totals.pages = r.pages.size();
@@ -2678,11 +2903,7 @@ bool over_heap_limit() noexcept
 {
     const Heap &h = *detail::current;
     const Records &r = records(*detail::current);
-    const double live = static_cast<double>(live_floor(r));
-    /* the spares too: memory the heap holds (a spare taken counts as allocated, no longer as a spare) */
-    const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
-                                            r.reusable_bytes + r.stale_bytes);
-    if (heap > r.settings.heap_limit * live)
+    if (own_pressure(h, r) > 1.0)
         return true;
     /* the shared heap over its limit L_s, while its cycle waits for this heap's mark (N5) */
     return owes_mark(h) && pressure_of_shared() > 1.0;
@@ -2692,10 +2913,7 @@ double heap_pressure() noexcept
 {
     const Heap &h = *detail::current;
     const Records &r = records(*detail::current);
-    const double live = static_cast<double>(live_floor(r));
-    const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
-                                            r.reusable_bytes + r.stale_bytes);
-    const double own = heap / (r.settings.heap_limit * live);
+    const double own = own_pressure(h, r);
     if (owes_mark(h)) {
         const double of_shared = pressure_of_shared();
         return own > of_shared ? own : of_shared;

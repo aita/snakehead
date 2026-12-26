@@ -12,45 +12,53 @@ export module percent_order;
 
 import snakehead;
 
+namespace snk::percent_order {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::percent_order
+
 export namespace snk::percent_order {
 
 // L8: class A:
-struct A : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct A : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
-    SNK_SMALL snakehead::str str_();
+    SNK_SMALL str str_();
 
-    SNK_SMALL snakehead::str repr_();
+    SNK_SMALL str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::Int g{};
-inline snakehead::Int shown{};
+inline Int g{};
+inline Int shown{};
 inline A* a{};
 inline A* b{};
-inline std::tuple<A*, snakehead::Int, A*> t{};
-inline snakehead::str fmt{};
+inline std::tuple<A*, Int, A*> t{};
+inline str fmt{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, g);
-    snakehead::trace(snk_h_tracer, shown);
-    snakehead::trace(snk_h_tracer, a);
-    snakehead::trace(snk_h_tracer, b);
-    snakehead::trace(snk_h_tracer, t);
-    snakehead::trace(snk_h_tracer, fmt);
+    py::trace(tracer, g);
+    py::trace(tracer, shown);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
+    py::trace(tracer, t);
+    py::trace(tracer, fmt);
 }
 
 // percent_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (percent_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (percent_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: g = 65 shown = 0 class A:

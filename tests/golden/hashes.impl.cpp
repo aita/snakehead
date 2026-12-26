@@ -17,69 +17,59 @@ import snakehead;
 
 namespace snk::hashes {
 
+namespace py = snakehead;
+using py::Int, py::bytes, py::dict, py::list, py::str;
+
+constexpr const char* snk_file_ = "hashes.py";
+
 // L5: def numbers() -> None:
 void numbers()
 {
-    static constexpr snakehead::Function fn_{"numbers", "hashes.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int);
+    SNK_DEF("numbers", 5, void);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2, (Int) snk_u);
+
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1, -1, -2, std::int64_t{2147483648},
-                                                            std::int64_t{2305843009213693950},
-                                                            std::int64_t{2305843009213693951},
-                                                            std::int64_t{2305843009213693952},
-                                                            std::int64_t{-2305843009213693951},
-                                                            -std::int64_t{2305843009213693952},
-                                                            snakehead::int_constant<std::int64_t{4611686018427387904}>(),
-                                                            std::int64_t{9223372036854775807},
-                                                            (-std::int64_t{9223372036854775807} - 1),
-                                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()),
-                                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<7> k{&snakehead::bigint::Big::gc_type, 7, -7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()),
-                                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<5> k{&snakehead::bigint::Big::gc_type, 5, 5, {0u, 668304384u, 172751547u, 175927511u, 7523u}}; return snakehead::bigint::constant_int(k); }())};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
-        for (snakehead::Int n : snk_held_1) {
-            snakehead::shadow::root<1>(snk_roots_, n);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(6);
-            snakehead::print(snakehead::hash_int(n));
-            SNK_CHECK(7);
+        auto&& held = list<Int>{0, 1, -1, -2, std::int64_t{2147483648},
+                std::int64_t{2305843009213693950}, std::int64_t{2305843009213693951},
+                std::int64_t{2305843009213693952}, std::int64_t{-2305843009213693951},
+                -std::int64_t{2305843009213693952},
+                py::int_constant<std::int64_t{4611686018427387904}>(),
+                std::int64_t{9223372036854775807}, (-std::int64_t{9223372036854775807} - 1),
+                (
+                []() noexcept { static constexpr py::bigint::Constant<3> k{
+                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return py::bigint::constant_int(k);
+                }()),
+                (
+                []() noexcept { static constexpr py::bigint::Constant<7> k{
+                &py::bigint::Big::gc_type, 7, -7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
+                return py::bigint::constant_int(k); }()),
+                (
+                []() noexcept { static constexpr py::bigint::Constant<5> k{
+                &py::bigint::Big::gc_type, 5, 5, {0u, 668304384u, 172751547u, 175927511u, 7523u}};
+                return py::bigint::constant_int(k); }())};  SNK_KEEP(held); SNK_GC();
+        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(6);
+            py::print(py::hash_int(n));  SNK_CHECK(7);
         }
     }
     double x;
-    // L8: for x in [0.0, -0.0, 1.0, -1.0, -2.0, 0.5, -0.1, 3.14, 1e16, 2.0**61, -(2.0**61), 2.0**62 + 2.0**12, 1e300, -1e-300, 5e-324, 2.2250738585072014e-308]:
+    // L8: for x in [0.0, -0.0, 1.0, -1.0, -2.0, 0.5, -0.1, 3.14, 1e16, 2.0**61, -(2.0**61), 2.0**62
+    //         + 2.0**12, 1e300, -1e-300, 5e-324, 2.2250738585072014e-308]:
     //         print(hash(x), hash(-x))
     double fpow_1{};
-    SNK_REQUIRE(snakehead::fpow(2.0, 61.0, fpow_1), 8);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(py::fpow(2.0, 61.0, fpow_1), 8);  SNK_GC();
     double fpow_2{};
-    SNK_REQUIRE(snakehead::fpow(2.0, 61.0, fpow_2), 8);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(py::fpow(2.0, 61.0, fpow_2), 8);  SNK_GC();
     double fpow_3{};
-    SNK_REQUIRE(snakehead::fpow(2.0, 62.0, fpow_3), 8);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(py::fpow(2.0, 62.0, fpow_3), 8);  SNK_GC();
     double fpow_4{};
-    SNK_REQUIRE(snakehead::fpow(2.0, 12.0, fpow_4), 8);
-    snakehead::shadow::safe_point();
+    SNK_REQUIRE(py::fpow(2.0, 12.0, fpow_4), 8);  SNK_GC();
     {
-        auto&& snk_held_2 = snakehead::list<double>{0.0, -0.0, 1.0, -1.0, -2.0, 0.5, -0.1, 3.14,
-                                                    1e16, fpow_1, -fpow_2, fpow_3 + fpow_4, 1e300,
-                                                    -1e-300, 5e-324, 2.2250738585072014e-308};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
-        for (double x_item_1 : snk_held_2) {
-            snakehead::shadow::safe_point();
-            x = x_item_1;
-            SNK_SAFEPOINT(8);
-            // L9: print(hash(x), hash(-x))
-            snakehead::Int tmp_1 = snakehead::hash_float(x);
-            SNK_CHECK(9);
-            snakehead::Int tmp_2 = snakehead::hash_float(-x);
-            SNK_CHECK(9);
-            snakehead::print(tmp_1, tmp_2);
-            SNK_CHECK(9);
+        auto&& held_2 = list<double>{0.0, -0.0, 1.0, -1.0, -2.0, 0.5, -0.1, 3.14, 1e16, fpow_1,
+                -fpow_2, fpow_3 + fpow_4, 1e300, -1e-300, 5e-324, 2.2250738585072014e-308};
+                SNK_KEEP(held_2);
+        for (double x_item_1 : held_2) {  SNK_GC();
+            x = x_item_1;  SNK_POLL(8);
+            py::print(py::hash_float(x), py::hash_float(-x));  SNK_CHECK(9);
         }
     }
     x = 1.0;
@@ -87,66 +77,33 @@ void numbers()
     for (std::int64_t i = 0; i < 1000; i++) {
         x *= 2.0;
         y /= 2.0;
-        if (snakehead::mod64(i, 7) == 0) {
-            snakehead::shadow::safe_point();
-            // L16: print(hash(x), hash(y * 3.0))
-            snakehead::Int tmp_3 = snakehead::hash_float(x);
-            SNK_CHECK(16);
-            snakehead::Int tmp_4 = snakehead::hash_float(y * 3.0);
-            SNK_CHECK(16);
-            snakehead::print(tmp_3, tmp_4);
-            SNK_CHECK(16);
+        if (py::mod64(i, 7) == 0) {  SNK_GC();
+            py::print(py::hash_float(x), py::hash_float(y * 3.0));  SNK_CHECK(16);
         }
     }
-    // L17: print(hash(float("inf")), hash(float("-inf")), hash(True), hash(12345678901.0) == hash(12345678901))
-    double tmp_5 = snakehead::parse_float("inf");
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_6 = snakehead::hash_float(tmp_5);
-    snakehead::shadow::root<3>(snk_roots_, tmp_6);
-    SNK_CHECK(17);
-    double tmp_7 = snakehead::parse_float("-inf");
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_8 = snakehead::hash_float(tmp_7);
-    snakehead::shadow::root<4>(snk_roots_, tmp_8);
-    SNK_CHECK(17);
-    snakehead::Int snk_u = snakehead::hash_bool(true);
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_9 = snakehead::hash_float(12345678901.0);
-    snakehead::shadow::root<6>(snk_roots_, tmp_9);
-    SNK_CHECK(17);
-    snakehead::print(tmp_6, tmp_8, snk_u, tmp_9 == snakehead::hash_int(std::int64_t{12345678901}));
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
-    snakehead::shadow::root<3>(snk_roots_, tmp_6);
-    snakehead::shadow::root<4>(snk_roots_, tmp_8);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
+    // L17: print(hash(float("inf")), hash(float("-inf")), hash(True), hash(12345678901.0) ==
+    //         hash(12345678901))
+    double tmp_1 = py::parse_float("inf");  SNK_CHECK_GC(17);
+    Int snk_u = py::hash_float(tmp_1);  SNK_KEEP(snk_u);
+    double tmp_2 = py::parse_float("-inf");  SNK_CHECK_GC(17);
+    py::print(snk_u, py::hash_float(tmp_2), py::hash_bool(true),
+            py::hash_float(12345678901.0) == py::hash_int(std::int64_t{12345678901}));
+            SNK_CHECK_GC(17);
 }
 
 // L20: def texts() -> None:
 void texts()
 {
-    static constexpr snakehead::Function fn_{"texts", "hashes.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str, snakehead::Int,
-              snakehead::bytes);
+    SNK_DEF("texts", 20, void);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) unit, (py::shadow::ErasedWide) held_2, (Int) n,
+            (str) s, (Int) snk_u, (bytes) tmp_1);
+
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::str>{"a", "é", "aé", "漢", "a漢", "😀",
-                                                            "aé漢😀", "ÿ", "Ā", "￿", "𐀀",
-                                                            snakehead::str(std::string_view("\000", 1)),
-                                                            "\177"};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_3);
-        snakehead::shadow::safe_point();
-        for (snakehead::str unit : snk_held_3) {
-            snakehead::shadow::root<1>(snk_roots_, unit);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(22);
+        auto&& held = list<str>{"a", "é", "aé", "漢", "a漢", "😀", "aé漢😀", "ÿ", "Ā",
+                "￿", "𐀀", str(std::string_view("\000", 1)), "\177"};  SNK_KEEP(held); SNK_GC();
+        for (str unit : held) {  SNK_KEEP(unit); SNK_GC_POLL(22);
             {
-                auto&& snk_held_4 = [] {
+                auto&& held_2 = [] {
                     static constexpr std::int32_t snk_rows_[] = {
                         0,
                         1,
@@ -162,32 +119,16 @@ void texts()
                         17,
                         40,
                     };
-                    return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
-                }();
-                snakehead::shadow::root<2>(snk_roots_, snk_held_4);
-                for (snakehead::Int n : snk_held_4) {
-                    snakehead::shadow::root<3>(snk_roots_, n);
-                    snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(23);
+                    return py::of_rows<list<Int>>(snk_rows_);
+                }();  SNK_KEEP(held_2);
+                for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(23);
                     // L24: s = unit * n
-                    snakehead::str value_1 = unit * n;
-                    SNK_CHECK(24);
-                    snakehead::str s = value_1;
-                    snakehead::shadow::root<4>(snk_roots_, s);
+                    str value_1 = unit * n;  SNK_CHECK(24);
+                    str s = value_1;  SNK_KEEP(s);
                     // L25: print(hash(s), hash(s.encode("utf-8")))
-                    snakehead::Int snk_u = snakehead::hash_str(s);
-                    snakehead::shadow::root<5>(snk_roots_, snk_u);
-                    snakehead::shadow::root<4>(snk_roots_, s);
-                    snakehead::bytes tmp_1 = snakehead::encode_utf8(s);
-                    snakehead::shadow::root<6>(snk_roots_, tmp_1);
-                    snakehead::shadow::root<4>(snk_roots_, s);
-                    snakehead::shadow::unroot<4>(snk_roots_);
-                    SNK_CHECK(25);
-                    snakehead::print(snk_u, snakehead::hash_bytes(tmp_1));
-                    snakehead::shadow::root<5>(snk_roots_, snk_u);
-                    snakehead::shadow::root<6>(snk_roots_, tmp_1);
-                    snakehead::shadow::unroot<6>(snk_roots_);
-                    SNK_CHECK(25);
+                    Int snk_u = py::hash_str(s);  SNK_KEEP(snk_u);
+                    bytes tmp_1 = py::encode_utf8(s);  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK(25);
+                    py::print(snk_u, py::hash_bytes(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK(25);
                 }
             }
         }
@@ -197,133 +138,55 @@ void texts()
 // L28: def groups() -> None:
 void groups()
 {
-    static constexpr snakehead::Function fn_{"groups", "hashes.py", 28};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L29: print(hash((1, 2)), hash((-1, 0)), hash((1.5, "a", True)), hash((1, (2, 3))), hash(("", "é", 0)))
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::frozenset<snakehead::Int>, snakehead::Int,
-              snakehead::frozenset<snakehead::str>, snakehead::Int,
-              snakehead::frozenset<snakehead::Int>, snakehead::Int,
-              snakehead::frozenset<snakehead::Int>, snakehead::dict<std::pair<snakehead::Int,
-              snakehead::str>, snakehead::Int>, snakehead::dict<std::pair<snakehead::Int,
-              snakehead::str>, snakehead::Int>, std::pair<snakehead::Int, snakehead::str>);
-    snakehead::Int snk_u = snakehead::hash_tuple(std::pair<snakehead::Int, snakehead::Int>{1, 2});
-    snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_u_1 = snakehead::hash_tuple(std::pair<snakehead::Int,
-                                                   snakehead::Int>{-1, 0});
-    snakehead::shadow::root<1>(snk_roots_, snk_u_1);
-    snakehead::shadow::safe_point();
-    snakehead::Int tmp_1 = snakehead::hash_tuple(std::tuple<double, snakehead::str,
-                                                 bool>{1.5, "a", true});
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snk_u_1, tmp_1,
-                     snakehead::hash_tuple(std::pair<snakehead::Int, std::pair<snakehead::Int, snakehead::Int>>{1, std::pair<snakehead::Int, snakehead::Int>{2, 3}}),
-                     snakehead::hash_tuple(std::tuple<snakehead::str, snakehead::str, snakehead::Int>{"", "é", 0}));
-    snakehead::shadow::root<0>(snk_roots_, snk_u);
-    snakehead::shadow::root<1>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    // L30: print(hash(frozenset([1, 2, 3])), hash(frozenset(["a", "é"])), hash(frozenset([0])), hash(frozenset([-1, 2**61])))
-    snakehead::frozenset<snakehead::Int> tmp_2 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{1,
-                                                                                                         2,
-                                                                                                         3});
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_u_2 = snakehead::hash_frozenset(tmp_2);
-    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::frozenset<snakehead::str> tmp_3 = snakehead::frozenset_of(snakehead::list<snakehead::str>{"a",
-                                                                                                         "é"});
-    snakehead::shadow::root<5>(snk_roots_, tmp_3);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_u_3 = snakehead::hash_frozenset(tmp_3);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<5>(snk_roots_, tmp_3);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::frozenset<snakehead::Int> tmp_4 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{0});
-    snakehead::shadow::root<7>(snk_roots_, tmp_4);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_u_4 = snakehead::hash_frozenset(tmp_4);
-    snakehead::shadow::root<8>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<7>(snk_roots_, tmp_4);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::frozenset<snakehead::Int> tmp_5 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{-1,
-                                                                                                         std::int64_t{2305843009213693952}});
-    snakehead::shadow::root<9>(snk_roots_, tmp_5);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_2, snk_u_3, snk_u_4, snakehead::hash_frozenset(tmp_5));
-    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<8>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<9>(snk_roots_, tmp_5);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(30);
-    snakehead::shadow::safe_point();
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> snk_h_comp_31_11;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_31_11);
-    for (std::int64_t snk_h_v_i_31_11 = 0; snk_h_v_i_31_11 < 50; snk_h_v_i_31_11++) {
-        snakehead::shadow::safe_point();
-        snk_h_comp_31_11.set(std::pair<snakehead::Int,
-                             snakehead::str>{snk_h_v_i_31_11, snakehead::to_str(snakehead::Int(snk_h_v_i_31_11))},
-                             snk_h_v_i_31_11);
+    SNK_DEF("groups", 28, void);
+    SNK_ROOTS((dict<std::pair<Int, str>, Int>) comp, (dict<std::pair<Int, str>, Int>) seen,
+            (std::pair<Int, str>) k);
+
+    py::print(py::hash_tuple(std::pair<Int, Int>{1, 2}), py::hash_tuple(std::pair<Int, Int>{-1, 0}),
+            py::hash_tuple(std::tuple<double, str, bool>{1.5, "a", true}),
+            py::hash_tuple(std::pair<Int, std::pair<Int, Int>>{1, std::pair<Int, Int>{2, 3}}),
+            py::hash_tuple(std::tuple<str, str, Int>{"", "é", 0}));  SNK_CHECK_GC(29);
+    py::print(py::hash_frozenset(py::frozenset_of(list<Int>{1, 2, 3})),
+            py::hash_frozenset(py::frozenset_of(list<str>{"a", "é"})),
+            py::hash_frozenset(py::frozenset_of(list<Int>{0})),
+            py::hash_frozenset(py::frozenset_of(list<Int>{-1, std::int64_t{2305843009213693952}})));
+            SNK_CHECK_GC(30);
+    dict<std::pair<Int, str>, Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
+        comp.set(std::pair<Int, str>{i, py::to_str(Int(i))}, i);
     }
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> seen = snk_h_comp_31_11;
-    snakehead::shadow::root<11>(snk_roots_, seen);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    dict<std::pair<Int, str>, Int> seen = comp;  SNK_KEEP(seen); SNK_DROP(comp);
     // L32: print(sum(hash(k) % 1000 for k in seen))
-    std::int64_t snk_h_sum_of_comp_32_13 = 0;
-    for (std::pair<snakehead::Int, snakehead::str> snk_h_v_k_32_13 : seen) {
-        snakehead::shadow::root<12>(snk_roots_, snk_h_v_k_32_13);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(32);
-        snk_h_sum_of_comp_32_13 += (snakehead::hash_tuple(snk_h_v_k_32_13) % 1000).value();
-        snakehead::shadow::root<12>(snk_roots_, snk_h_v_k_32_13);
+    std::int64_t sum_of_comp = 0;
+    for (std::pair<Int, str> k : seen) {  SNK_KEEP(k); SNK_GC_POLL(32);
+        sum_of_comp += (py::hash_tuple(k) % 1000).value();
     }
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::print(snk_h_sum_of_comp_32_13);
-    SNK_CHECK(32);
-    snakehead::shadow::safe_point();
+            SNK_DROP(seen);
+    py::print(sum_of_comp);  SNK_CHECK_GC(32);
 }
 
 // hashes.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "hashes.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::hashes::numbers();
-    SNK_CHECK(35);
-    snakehead::shadow::safe_point();
-    ::snk::hashes::texts();
-    SNK_CHECK(36);
-    ::snk::hashes::groups();
-    SNK_CHECK(37);
+    SNK_DEF("<module>", 1, void);
+
+    hashes::numbers();  SNK_CHECK_GC(35);
+    hashes::texts();  SNK_CHECK(36);
+    hashes::groups();  SNK_CHECK(37);
 }
 
-// The module's initialisation (hashes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (hashes.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -331,8 +194,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::hashes::snk_h_init();
-    SNK_CHECK(35);
+
+    hashes::snk_h_init();  SNK_CHECK(35);
 }
 
 }  // namespace snk::hashes

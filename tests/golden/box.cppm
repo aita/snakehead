@@ -18,11 +18,14 @@ import snakehead;
 
 namespace snk::box {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -34,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -47,76 +50,102 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::box {
 
 // L7: class Box:
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::str, std::monostate> _level{};
-    snakehead::Int stores{};
-    snakehead::Any anything{};
-    snakehead::Any dyn_attrs_{};
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<str> _level{};
+    Int stores{};
+    Any anything{};
+    Any dyn_attrs_{};
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L14: def level(self) -> str | None:
-    virtual std::variant<snakehead::str, std::monostate> level();
+    virtual Optional<str> level();
 
     // L18: def level(self, value: str | None) -> None:
-    virtual void snk_h_set_level(std::variant<snakehead::str, std::monostate> value);
+    virtual void snk_h_set_level(Optional<str> value);
 
     // L25: def fixed(self) -> int:
-    SNK_SMALL snakehead::Int fixed();
+    SNK_SMALL Int fixed();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class Loud(Box):
 struct Loud : Box {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L31: def level(self) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> level() override;
+    SNK_SMALL Optional<str> level() override;
 
     // L35: def level(self, value: str | None) -> None:
-    SNK_SMALL void snk_h_set_level(std::variant<snakehead::str, std::monostate> value) override;
+    SNK_SMALL void snk_h_set_level(Optional<str> value) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L40: def store(o: Any, value: Any) -> None:
-SNK_SMALL void store(snakehead::Any o, snakehead::Any value);
+SNK_SMALL void store(Any o, Any value);
 
 // L44: def by_name(o: Any, name: str, value: Any) -> None:
-SNK_SMALL void by_name(snakehead::Any o, snakehead::str name, snakehead::Any value);
+SNK_SMALL void by_name(Any o, str name, Any value);
 
 // L48: def row(n: int) -> Any:
-snakehead::Any row(snakehead::Int n);
+Any row(Int n);
 
 // L52: def other(n: int) -> Any:
-SNK_SMALL snakehead::Any other(snakehead::Int n);
+SNK_SMALL Any other(Int n);
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Box_fields_[] = {
-    {"_level", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Box*>(o)->_level); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v, "str | None"); if (snakehead::raised()) return; static_cast<Box*>(o)->_level = snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true},
-    {"stores", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Box*>(o)->stores); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_int(v); if (snakehead::raised()) return; static_cast<Box*>(o)->stores = snakehead::stored<snakehead::Int>(o, x); }, true},
-    snakehead::dyn::any_field("anything", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Box*>(o)->anything; }),
+inline const py::dyn::Field snk_dyn_Box_fields_[] = {
+    {"_level", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->_level); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
+        static_cast<Box*>(o)->_level = py::stored<Optional<str>>(o, x); }, true},
+    {"stores", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->stores); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Box*>(o)->stores = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("anything",
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->anything; }),
 };
-inline const snakehead::dyn::Method snk_dyn_Box_methods_[] = {
-    {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Box*>(o)->init_(); return snakehead::Any(); }},
+inline const py::dyn::Method snk_dyn_Box_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_();
+        return Any(); }},
 };
-inline const snakehead::dyn::Field snk_dyn_Box_attrs_[] = {
-    {"level", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Box*>(o)->level()); }, &snakehead::dyn::property_set, false, nullptr, nullptr, [](snakehead::Object* o, const snakehead::Any& v) { const auto x_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v, "str | None"); if (!snakehead::raised()) static_cast<Box*>(o)->snk_h_set_level(x_); }},
-    {"fixed", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Box*>(o)->fixed()); }, &snakehead::dyn::property_set},
+inline const py::dyn::Field snk_dyn_Box_attrs_[] = {
+    {"level", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->level()); },
+        &py::dyn::property_set, false, nullptr, nullptr,
+        [](Object* o, const Any& v) { const auto x_ =
+        py::dyn::to_union<Optional<str>>(v, "str | None");
+        if (!py::raised()) static_cast<Box*>(o)->snk_h_set_level(x_); }},
+    {"fixed", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->fixed()); },
+        &py::dyn::property_set},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 3, snk_dyn_Box_methods_, 1, snk_dyn_Box_attrs_, 2, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Box>()))); }, "Box.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Box>};
-inline const bool snk_dyn_Box_registered_ = snakehead::dyn::register_class(&snk_dyn_Box_);
+inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 3,
+        snk_dyn_Box_methods_, 1, snk_dyn_Box_attrs_, 2,
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Box>()))); }, "Box.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<Box>};
+inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 // the names of class Loud for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Loud_attrs_[] = {
-    {"level", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Loud*>(o)->level()); }, &snakehead::dyn::property_set, false, nullptr, nullptr, [](snakehead::Object* o, const snakehead::Any& v) { const auto x_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v, "str | None"); if (!snakehead::raised()) static_cast<Loud*>(o)->snk_h_set_level(x_); }},
+inline const py::dyn::Field snk_dyn_Loud_attrs_[] = {
+    {"level", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Loud*>(o)->level()); },
+        &py::dyn::property_set, false, nullptr, nullptr,
+        [](Object* o, const Any& v) { const auto x_ =
+        py::dyn::to_union<Optional<str>>(v, "str | None");
+        if (!py::raised()) static_cast<Loud*>(o)->snk_h_set_level(x_); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Loud_attrs_, 1, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Loud>()))); }, "Box.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Loud>};
-inline const bool snk_dyn_Loud_registered_ = snakehead::dyn::register_class(&snk_dyn_Loud_);
+inline const py::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Loud_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Loud>()))); }, "Box.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<Loud>};
+inline const bool snk_dyn_Loud_registered_ = py::dyn::register_class(&snk_dyn_Loud_);
 
 }  // namespace snk::box

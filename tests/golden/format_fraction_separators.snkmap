@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file format_fraction_separators.cppm format_fraction_separators.py
 file format_fraction_separators.impl.cpp format_fraction_separators.py
-17 3 def show(x: float, spec: str) -> str:
-25 4 return f"{x:{spec}}"
-f 18 32 3 show
-35 7 def main() -> None:
-40 8 x = 1234567.891234567
-43 9 print(f"{x:,.6_f} {x:.4,e} {x:._f} {x:.9_g} {x:030_.7,f} {x:.3_%} {x:._} {x:.12,}")
-53 10 print(f"{x:.>20.1f} {5:.>6} {'ab':.<5}")
-58 11 for spec in [",.6_f", ".4,e", "._f", "030_.7,f", ".1_f", ".0,f", "#.0_f", "+.,"]:
-78 12 print(spec, show(x, spec), show(-0.000123456789, spec), show(float("inf"), spec))
-f 36 97 7 main
-100 15 main()
-f 101 108 1 <module>
+23 3 def show(x: float, spec: str) -> str:
+28 4 return f"{x:{spec}}"
+f 24 31 3 show
+34 7 def main() -> None:
+38 8 x = 1234567.891234567
+40 9 print(f"{x:,.6_f} {x:.4,e} {x:._f} {x:.9_g} {x:030_.7,f} {x:.3_%} {x:._} {x:.12,}")
+44 10 print(f"{x:.>20.1f} {5:.>6} {'ab':.<5}")
+46 11 for spec in [",.6_f", ".4,e", "._f", "030_.7,f", ".1_f", ".0,f", "#.0_f", "+.,"]:
+63 12 print(spec, show(x, spec), show(-0.000123456789, spec), show(float("inf"), spec))
+f 35 72 7 main
+75 15 main()
+f 76 80 1 <module>

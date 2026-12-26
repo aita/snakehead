@@ -73,7 +73,7 @@ constexpr int chain = 20;
 Node* make_chain(std::int64_t seed)
 {
     Node* head = nullptr;
-    SNK_ROOTS(ctx(), Node*);
+    SNK_ROOT_SLOTS(ctx(), Node*);
     for (int i = 0; i < chain; ++i) {
         Node* n = make<Node>();
         n->value = seed + i;
@@ -96,7 +96,7 @@ void check_chain(const Node* n)
 // Publishes chains over the others' under the lock, and reads what they published.
 void churn(std::int64_t id, int rounds)
 {
-    SNK_ROOTS(ctx(), Node*, Node*);
+    SNK_ROOT_SLOTS(ctx(), Node*, Node*);
     for (int i = 0; i < rounds; ++i) {
         Node* mine = shadow::root<0>(snk_roots_, make_chain(id * 1000000 + i * 100));
         shadow::safe_point();
@@ -124,7 +124,7 @@ struct Waits {
     bool rooted;
     void operator()() const
     {
-        SNK_ROOTS(ctx(), Node*);
+        SNK_ROOT_SLOTS(ctx(), Node*);
         Node* mine = shadow::root<0>(snk_roots_, make_chain(7));
         const Unrooted held(!rooted);
         CHECK(threading::lock_acquire(gate, true, -1));
@@ -144,7 +144,7 @@ Thread* spawn(fn<void()> f)
 
 void run_churn(int n, int rounds)
 {
-    SNK_ROOTS(ctx(), list<Thread*>);
+    SNK_ROOT_SLOTS(ctx(), list<Thread*>);
     list<Thread*> ts = shadow::root<0>(snk_roots_, list<Thread*>());
     for (int i = 0; i < n; ++i)
         ts.append(spawn(Churn{i + 1, rounds}));
@@ -191,7 +191,7 @@ void body()
     // a thread blocked with its references in roots: collected where it waits
     CHECK(threading::lock_acquire(gate, true, -1));
     {
-        SNK_ROOTS(ctx(), Thread*);
+        SNK_ROOT_SLOTS(ctx(), Thread*);
         Thread* t = shadow::root<0>(snk_roots_, spawn(Waits{true}));
         run_churn(3, 1500);
         const std::uint64_t before = threading::pause_stats().stops;
@@ -206,7 +206,7 @@ void body()
     // one that waits under a frame of the runtime's: every stop is withdrawn while it does
     CHECK(threading::lock_acquire(gate, true, -1));
     {
-        SNK_ROOTS(ctx(), Thread*);
+        SNK_ROOT_SLOTS(ctx(), Thread*);
         Thread* t = shadow::root<0>(snk_roots_, spawn(Waits{false}));
         while ((Int::of_word(threading::word_of(gate->_state).load()).value() & 2) == 0)   // (until it waits)
             time::sleep_seconds(0.001);
@@ -221,7 +221,7 @@ void body()
     // a job's heap (its result not taken yet, or the job running) holds up no cycle: it refers to
     // nothing of the shared heap that could go
     {
-        SNK_ROOTS(ctx(), Future<list<str>>*, Future<Int>*);
+        SNK_ROOT_SLOTS(ctx(), Future<list<str>>*, Future<Int>*);
         Future<list<str>>* const f = shadow::root<0>(snk_roots_, submit_job(&words, Int(1000)));
         Future<Int>* const slow = shadow::root<1>(snk_roots_, submit_job(&waits_for_go, Int(1)));
         while (!f->done())

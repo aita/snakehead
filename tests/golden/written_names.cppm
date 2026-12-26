@@ -19,41 +19,47 @@ export module written_names;
 
 import snakehead;
 
+namespace snk::written_names {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::str;
+
+}  // namespace snk::written_names
+
 export namespace snk::written_names {
 
 // L13: class Words(TypedDict):
-struct Words : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str text{};
-    snakehead::str sep{};
-    snakehead::Int i{};
-    snakehead::Int keys{};
-    snakehead::KeyOrder<4> keys_;
+struct Words : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str text{};
+    str sep{};
+    Int i{};
+    Int keys{};
+    py::KeyOrder<4> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Words(snakehead::KeyOrder<4> snk_h_keys, snakehead::str text, snakehead::str sep,
-          snakehead::Int i, snakehead::Int keys);
+    Words(py::KeyOrder<4> snk_h_keys, str text, str sep, Int i, Int keys);
 
     // (a dict's repr, in the order of its keys)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (== of dicts: the same keys, with equal values)
     bool eq_(const Words* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L20: @dataclass(order=True)
 // L21: class Pair:
-struct Pair : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int snk_u_this_{};
-    snakehead::Int other{};
+struct Pair : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int snk_u_this_{};
+    Int other{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int snk_u_this_, snakehead::Int other);
+    void init_(Int snk_u_this_, Int other);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Pair* snk_h_other) const;
@@ -70,46 +76,46 @@ struct Pair : snakehead::Object {
     // (the __ge__ @dataclass(order=True) generates)
     bool ge_(const Pair* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L26: @dataclass
 // L27: class Base:
-struct Base : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int other_{};
+struct Base : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int other_{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int other_);
+    void init_(Int other_);
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Base* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: @dataclass
 // L32: class Derived(Base):
 struct Derived : Base {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int other{};
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int other{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int other_, snakehead::Int other);
+    void init_(Int other_, Int other);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Base* snk_h_other_) const override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L36: class Point(NamedTuple):
 struct Point {
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int x;
-    snakehead::Int other;
+    static const py::Descriptor descriptor;
+    Int x;
+    Int other;
 
     // (tuple order: the first field that differs decides)
     bool lt_(const Point& snk_h_other) const;
@@ -117,36 +123,36 @@ struct Point {
     // (tuple order: the first field that differs decides)
     bool le_(const Point& snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<snakehead::Int, snakehead::Int> as_tuple_(const Point& o) { return {o.x,
-                                                                                     o.other}; }
-inline std::uint64_t hash_key(const Point& o) { return snakehead::hash_key(as_tuple_(o)); }
+inline std::pair<Int, Int> as_tuple_(const Point& o) { return {o.x, o.other}; }
+inline std::uint64_t hash_key(const Point& o) { return py::hash_key(as_tuple_(o)); }
 inline bool key_equal(const Point& a,
-                      const Point& b) { return snakehead::key_equal(as_tuple_(a), as_tuple_(b)); }
+        const Point& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L41: def counter(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct counter final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct counter final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::Int resume;
+    Int n;
+    Int resume;
 
-    explicit counter(snakehead::Int n);
+    explicit counter(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L48: def main() -> None:

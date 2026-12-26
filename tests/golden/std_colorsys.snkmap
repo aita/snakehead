@@ -1,122 +1,122 @@
 snakehead-sourcemap 1
 file colorsys.cppm ../../stdlib/colorsys.py
 file colorsys.impl.cpp ../../stdlib/colorsys.py
-42 45 def rgb_to_yiq(r: float, g: float, b: float) -> tuple[float, float, float]:
-44 46 y = 0.30*r + 0.59*g + 0.11*b
-45 47 i = 0.74*(r-y) - 0.27*(b-y)
-46 48 q = 0.48*(r-y) + 0.41*(b-y)
-47 49 return (y, i, q)
-51 51 def yiq_to_rgb(y: float, i: float, q: float) -> tuple[float, float, float]:
-53 56 r = y + 0.9468822170900693*i + 0.6235565819861433*q
-54 57 g = y - 0.27478764629897834*i - 0.6356910791873801*q
-55 58 b = y - 1.1085450346420322*i + 1.7090069284064666*q
-56 60 if r < 0.0:
-57 61 r = 0.0
-59 62 if g < 0.0:
-60 63 g = 0.0
-62 64 if b < 0.0:
-63 65 b = 0.0
-65 66 if r > 1.0:
-66 67 r = 1.0
-68 68 if g > 1.0:
-69 69 g = 1.0
-71 70 if b > 1.0:
-72 71 b = 1.0
-74 72 return (r, g, b)
-78 80 def rgb_to_hls(r: float, g: float, b: float) -> tuple[float, float, float]:
-81 81 maxc = max(r, g, b)
-82 82 minc = min(r, g, b)
-83 83 sumc = (maxc+minc)
-84 84 rangec = (maxc-minc)
-85 85 l = sumc/2.0
-86 86 if minc == maxc:
-87 87 return 0.0, l, 0.0
-90 88 if l <= 0.5:
-92 89 s = rangec / sumc
-97 91 s = rangec / (2.0-maxc-minc)  # Not always 2.0-sumc: gh-106498.
-102 92 rc = (maxc-r) / rangec
-106 93 gc = (maxc-g) / rangec
-110 94 bc = (maxc-b) / rangec
-114 95 if r == maxc:
-115 96 h = bc-gc
-116 97 elif g == maxc:
-117 98 h = 2.0+rc-bc
-119 100 h = 4.0+gc-rc
-121 101 h = (h/6.0) % 1.0
-122 102 return h, l, s
-126 104 def hls_to_rgb(h: float, l: float, s: float) -> tuple[float, float, float]:
-128 105 if s == 0.0:
-129 106 return l, l, l
-132 107 if l <= 0.5:
-133 108 m2 = l * (1.0+s)
-135 110 m2 = l+s-(l*s)
-137 111 m1 = 2.0*l - m2
-138 112 return (_v(m1, m2, h+ONE_THIRD), _v(m1, m2, h), _v(m1, m2, h-ONE_THIRD))
-147 114 def _v(m1: float, m2: float, hue: float) -> float:
-149 115 hue = hue % 1.0
-150 116 if hue < ONE_SIXTH:
-151 117 return m1 + (m2-m1)*hue*6.0
-153 118 if hue < 0.5:
-154 119 return m2
-156 120 if hue < TWO_THIRD:
-157 121 return m1 + (m2-m1)*(TWO_THIRD-hue)*6.0
-159 122 return m1
-167 130 def rgb_to_hsv(r: float, g: float, b: float) -> tuple[float, float, float]:
-170 131 maxc = max(r, g, b)
-171 132 minc = min(r, g, b)
-172 133 rangec = (maxc-minc)
-173 134 v = maxc
-174 135 if minc == maxc:
-175 136 return 0.0, 0.0, v
-178 137 s = rangec / maxc
-182 138 rc = (maxc-r) / rangec
-186 139 gc = (maxc-g) / rangec
-190 140 bc = (maxc-b) / rangec
-194 141 if r == maxc:
-195 142 h = bc-gc
-196 143 elif g == maxc:
-197 144 h = 2.0+rc-bc
-199 146 h = 4.0+gc-rc
-201 147 h = (h/6.0) % 1.0
-202 148 return h, s, v
-206 150 def hsv_to_rgb(h: float, s: float, v: float) -> tuple[float, float, float]:
-209 151 if s == 0.0:
-210 152 return v, v, v
-212 153 i = int(h*6.0) # XXX assume int() truncates!
-215 154 f = (h*6.0) - i
-218 155 p = v*(1.0 - s)
-219 156 q = v*(1.0 - s*f)
-220 157 t = v*(1.0 - s*(1.0-f))
-221 158 i = i%6
-222 159 if i == 0:
-223 160 return v, t, p
-225 161 if i == 1:
-226 162 return q, v, p
-228 163 if i == 2:
-229 164 return p, v, t
-231 165 if i == 3:
-232 166 return p, q, v
-234 167 if i == 4:
-235 168 return t, p, v
-237 169 if i == 5:
-238 170 return v, p, q
-241 171 raise AssertionError  # (i % 6 is one of the above)
+46 45 def rgb_to_yiq(r: float, g: float, b: float) -> tuple[float, float, float]:
+48 46 y = 0.30*r + 0.59*g + 0.11*b
+49 47 i = 0.74*(r-y) - 0.27*(b-y)
+50 48 q = 0.48*(r-y) + 0.41*(b-y)
+51 49 return (y, i, q)
+55 51 def yiq_to_rgb(y: float, i: float, q: float) -> tuple[float, float, float]:
+57 56 r = y + 0.9468822170900693*i + 0.6235565819861433*q
+58 57 g = y - 0.27478764629897834*i - 0.6356910791873801*q
+59 58 b = y - 1.1085450346420322*i + 1.7090069284064666*q
+61 60 if r < 0.0:
+62 61 r = 0.0
+64 62 if g < 0.0:
+65 63 g = 0.0
+67 64 if b < 0.0:
+68 65 b = 0.0
+70 66 if r > 1.0:
+71 67 r = 1.0
+73 68 if g > 1.0:
+74 69 g = 1.0
+76 70 if b > 1.0:
+77 71 b = 1.0
+79 72 return (r, g, b)
+83 80 def rgb_to_hls(r: float, g: float, b: float) -> tuple[float, float, float]:
+87 81 maxc = max(r, g, b)
+88 82 minc = min(r, g, b)
+89 83 sumc = (maxc+minc)
+90 84 rangec = (maxc-minc)
+91 85 l = sumc/2.0
+92 86 if minc == maxc:
+93 87 return 0.0, l, 0.0
+96 88 if l <= 0.5:
+98 89 s = rangec / sumc
+103 91 s = rangec / (2.0-maxc-minc)  # Not always 2.0-sumc: gh-106498.
+108 92 rc = (maxc-r) / rangec
+112 93 gc = (maxc-g) / rangec
+116 94 bc = (maxc-b) / rangec
+120 95 if r == maxc:
+121 96 h = bc-gc
+122 97 elif g == maxc:
+123 98 h = 2.0+rc-bc
+125 100 h = 4.0+gc-rc
+127 101 h = (h/6.0) % 1.0
+128 102 return h, l, s
+132 104 def hls_to_rgb(h: float, l: float, s: float) -> tuple[float, float, float]:
+134 105 if s == 0.0:
+135 106 return l, l, l
+138 107 if l <= 0.5:
+139 108 m2 = l * (1.0+s)
+141 110 m2 = l+s-(l*s)
+143 111 m1 = 2.0*l - m2
+144 112 return (_v(m1, m2, h+ONE_THIRD), _v(m1, m2, h), _v(m1, m2, h-ONE_THIRD))
+153 114 def _v(m1: float, m2: float, hue: float) -> float:
+155 115 hue = hue % 1.0
+156 116 if hue < ONE_SIXTH:
+157 117 return m1 + (m2-m1)*hue*6.0
+159 118 if hue < 0.5:
+160 119 return m2
+162 120 if hue < TWO_THIRD:
+163 121 return m1 + (m2-m1)*(TWO_THIRD-hue)*6.0
+165 122 return m1
+173 130 def rgb_to_hsv(r: float, g: float, b: float) -> tuple[float, float, float]:
+177 131 maxc = max(r, g, b)
+178 132 minc = min(r, g, b)
+179 133 rangec = (maxc-minc)
+180 134 v = maxc
+181 135 if minc == maxc:
+182 136 return 0.0, 0.0, v
+185 137 s = rangec / maxc
+189 138 rc = (maxc-r) / rangec
+193 139 gc = (maxc-g) / rangec
+197 140 bc = (maxc-b) / rangec
+201 141 if r == maxc:
+202 142 h = bc-gc
+203 143 elif g == maxc:
+204 144 h = 2.0+rc-bc
+206 146 h = 4.0+gc-rc
+208 147 h = (h/6.0) % 1.0
+209 148 return h, s, v
+213 150 def hsv_to_rgb(h: float, s: float, v: float) -> tuple[float, float, float]:
+217 151 if s == 0.0:
+218 152 return v, v, v
+220 153 i = int(h*6.0) # XXX assume int() truncates!
+222 154 f = (h*6.0) - i
+225 155 p = v*(1.0 - s)
+226 156 q = v*(1.0 - s*f)
+227 157 t = v*(1.0 - s*(1.0-f))
+228 158 i = i%6
+229 159 if i == 0:
+230 160 return v, t, p
+232 161 if i == 1:
+233 162 return q, v, p
+235 163 if i == 2:
+236 164 return p, v, t
+238 165 if i == 3:
+239 166 return p, q, v
+241 167 if i == 4:
+242 168 return t, p, v
+244 169 if i == 5:
+245 170 return v, p, q
+248 171 raise AssertionError  # (i % 6 is one of the above)
 file std_colorsys.cppm std_colorsys.py
 file std_colorsys.impl.cpp std_colorsys.py
-19 2 import colorsys
-24 4 values = [0.0, 0.1, 0.25, 1 / 3, 0.5, 0.75, 0.9999, 1.0, 1.5, -0.25]
-36 5 for a in values:
-44 6 for b in values:
-52 7 for c in values:
-62 8 out = [colorsys.rgb_to_yiq(a, b, c), colorsys.yiq_to_rgb(a, b, c), colorsys.hls_to_rgb(a, b, c),
-80 9 colorsys.hsv_to_rgb(a, b, c)]
-87 8 out = [colorsys.rgb_to_yiq(a, b, c), colorsys.yiq_to_rgb(a, b, c), colorsys.hls_to_rgb(a, b, c),
-88 9 colorsys.hsv_to_rgb(a, b, c)]
-89 8 out = [colorsys.rgb_to_yiq(a, b, c), colorsys.yiq_to_rgb(a, b, c), colorsys.hls_to_rgb(a, b, c),
-93 10 if a >= 0 and b >= 0 and c >= 0 and max(a, b, c) <= 1.0:
-105 11 out.append(colorsys.rgb_to_hls(a, b, c))
-115 12 out.append(colorsys.rgb_to_hsv(a, b, c))
-129 13 print(out)
-139 14 print(colorsys.rgb_to_hsv(1.0, 0.0, 0.0), colorsys.hsv_to_rgb(2.0, 1.0, 1.0))
-f 20 145 1 <module>
-148 2 import colorsys
+24 2 import colorsys
+28 4 values = [0.0, 0.1, 0.25, 1 / 3, 0.5, 0.75, 0.9999, 1.0, 1.5, -0.25]
+32 5 for a in values:
+37 6 for b in values:
+42 7 for c in values:
+50 8 out = [colorsys.rgb_to_yiq(a, b, c), colorsys.yiq_to_rgb(a, b, c), colorsys.hls_to_rgb(a, b, c),
+65 9 colorsys.hsv_to_rgb(a, b, c)]
+70 8 out = [colorsys.rgb_to_yiq(a, b, c), colorsys.yiq_to_rgb(a, b, c), colorsys.hls_to_rgb(a, b, c),
+74 9 colorsys.hsv_to_rgb(a, b, c)]
+75 8 out = [colorsys.rgb_to_yiq(a, b, c), colorsys.yiq_to_rgb(a, b, c), colorsys.hls_to_rgb(a, b, c),
+79 10 if a >= 0 and b >= 0 and c >= 0 and max(a, b, c) <= 1.0:
+91 11 out.append(colorsys.rgb_to_hls(a, b, c))
+101 12 out.append(colorsys.rgb_to_hsv(a, b, c))
+115 13 print(out)
+124 14 print(colorsys.rgb_to_hsv(1.0, 0.0, 0.0), colorsys.hsv_to_rgb(2.0, 1.0, 1.0))
+f 25 129 1 <module>
+133 2 import colorsys

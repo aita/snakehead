@@ -1,0 +1,3 @@
+expanded: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
+$init: may raise NameError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 13 allocates a bytearray
+$start: may raise NameError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 13 calls $init, which allocates a bytearray (line 13)

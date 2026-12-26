@@ -1,67 +1,65 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-21 91 def ord_(c, /):
-27 92 return ord(c)
+27 91 def ord_(c, /):
+32 92 return ord(c)
 file dynamic_sort_changed.cppm dynamic_sort_changed.py
-17 4 def key(x):
-28 12 def key(x):
+25 4 def key(x):
+36 12 def key(x):
 file dynamic_sort_changed.impl.cpp dynamic_sort_changed.py
-17 4 def key(x):
-27 5 if len(xs) < 9:
+23 4 def key(x):
+30 5 if len(xs) < 9:
 32 6 xs.append(100)
-37 7 return -x
-f 18 40 4 key
-48 3 def grow(xs):
-53 4 def key(x):
-59 8 return key
-g 61
-62 8 return key
-f 49 68 3 grow
-70 12 def key(x):
-78 13 xs.clear()
-82 14 return -x
-f 71 85 12 key
-93 11 def clear(xs):
-98 12 def key(x):
-104 15 return key
-g 106
-107 15 return key
-f 94 113 11 clear
-116 18 def bad(x):
-125 19 if x == 2:
-130 20 raise KeyError("two")
-133 21 return x
-f 117 134 18 bad
-137 24 def main():
-142 25 for make in [grow, clear]:
-g 161
-162 25 for make in [grow, clear]:
-g 167
-168 25 for make in [grow, clear]:
-179 26 xs = [3, 1, 2]
-181 27 try:
-185 28 xs.sort(key=make(xs))
-191 29 print("sorted", xs)
-l 182 194
-198 31 print(e, xs)
-l 195 203
-204 27 try:
-207 32 xs = [3, 1, 2]
-210 33 try:
-214 34 xs.sort(key=bad)
-g 216
-217 34 xs.sort(key=bad)
-l 211 224
-228 36 print(repr(e), xs)
-l 225 238
-239 33 try:
-240 37 xs.sort(reverse=True)
-244 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-g 262
-263 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-f 138 286 24 main
-289 0 
-294 41 main()
-f 290 297 1 <module>
-300 0 
+35 7 return -x
+f 24 37 4 key
+40 3 def grow(xs):
+44 4 def key(x):
+46 8 return key
+g 50
+51 8 return key
+f 41 53 3 grow
+55 12 def key(x):
+60 13 xs.clear()
+62 14 return -x
+f 56 64 12 key
+67 11 def clear(xs):
+71 12 def key(x):
+73 15 return key
+g 77
+78 15 return key
+f 68 80 11 clear
+83 18 def bad(x):
+89 19 if x == 2:
+92 20 raise KeyError("two")
+94 21 return x
+f 84 95 18 bad
+98 24 def main():
+102 25 for make in [grow, clear]:
+g 121
+122 25 for make in [grow, clear]:
+g 129
+130 25 for make in [grow, clear]:
+135 26 xs = [3, 1, 2]
+137 27 try:
+139 28 xs.sort(key=make(xs))
+142 29 print("sorted", xs)
+l 138 143
+145 31 print(e, xs)
+l 144 147
+150 32 xs = [3, 1, 2]
+152 33 try:
+154 34 xs.sort(key=bad)
+g 160
+161 34 xs.sort(key=bad)
+l 153 163
+165 36 print(repr(e), xs)
+l 164 167
+168 37 xs.sort(reverse=True)
+170 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+g 185
+186 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+f 99 192 24 main
+195 0 
+199 41 main()
+f 196 200 1 <module>
+204 0 

@@ -13,36 +13,43 @@ export module snakehead_types;
 
 import snakehead;
 
+namespace snk::snakehead_types {
+
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::snakehead_types
+
 export namespace snk::snakehead_types {
 
+inline constexpr const char* snk_file_ = "snakehead_types.py";
+
 // L12: class Quiet:
-struct Quiet : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Quiet : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L13: def __enter__(self) -> i32:
     SNK_SMALL std::int32_t enter_();
 
-    // L16: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
-    SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException* value,
-                         snakehead::Traceback* tb);
+    // L16: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb:
+    //         TracebackType | None) -> bool:
+    SNK_SMALL bool exit_(const py::Descriptor*, BaseException* value, py::Traceback* tb);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L20: def largest[T: Ordered](xs: list[T]) -> T:
-template <class T> T largest(snakehead::list<T> xs)
+template <class T> T largest(list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"largest", "snakehead_types.py", 20};
-    SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_DEF("largest", 20, T);
+
     // L21: best = xs[0]
-    T item_1 = snakehead::unfilled<T>();
+    T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 21);
     T best = item_1;
-    for (T x : xs) {
-        SNK_SAFEPOINT(22);
-        if (best < x) {
+    for (T x : xs) {  SNK_POLL(22);
+        if (py::py_lt<T>(best, x)) {
             best = x;
         }
     }
@@ -53,7 +60,7 @@ template <class T> T largest(snakehead::list<T> xs)
 SNK_SMALL std::int32_t same(std::int32_t x);
 
 // L32: def pick(n: int) -> int | str:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str> pick(snakehead::Int n);
+SNK_SMALL std::variant<Int, str> pick(Int n);
 
 // L36: def main() -> None:
 void main();
@@ -61,7 +68,8 @@ void main();
 // snakehead_types.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (snakehead_types.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (snakehead_types.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: import heapq from types import TracebackType from snakehead import u8

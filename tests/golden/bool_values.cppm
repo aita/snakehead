@@ -18,11 +18,14 @@ import snakehead;
 
 namespace snk::bool_values {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::list, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -34,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -47,48 +50,46 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::bool_values {
 
 // L6: class Named:
-struct Named : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::str, std::monostate> name{};
+struct Named : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<str> name{};
 
     // L7: def __init__(self, name: str | None) -> None:
-    SNK_SMALL void init_(std::variant<snakehead::str, std::monostate> name);
+    SNK_SMALL void init_(Optional<str> name);
 
     // L10: def label(self) -> str:
-    snakehead::str label();
+    str label();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: class Tree:
-struct Tree : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<Named> leaf{};
+struct Tree : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<Named> leaf{};
 
     // L34: def __init__(self, leaf: Named | None) -> None:
     SNK_SMALL void init_(Named* leaf);
 
     // L37: def text(self) -> str:
-    SNK_SMALL snakehead::str text();
+    SNK_SMALL str text();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L14: def said(s: str) -> str:
-SNK_SMALL snakehead::str said(snakehead::str s);
+SNK_SMALL str said(str s);
 
 // L19: def first(xs: list[int] | None) -> list[int]:
-SNK_SMALL snakehead::list<snakehead::Int> first(std::variant<snakehead::list<snakehead::Int>,
-                                                std::monostate> xs);
+SNK_SMALL list<Int> first(Optional<list<Int>> xs);
 
 // L23: def limit(n: int | None) -> int:
-SNK_SMALL snakehead::Int limit(std::variant<snakehead::Int, std::monostate> n);
+SNK_SMALL Int limit(Optional<Int> n);
 
 // L43: def found(n: Named | None, s: str | None, k: int | None) -> str:
-snakehead::str found(Named* n, std::variant<snakehead::str, std::monostate> s,
-                     std::variant<snakehead::Int, std::monostate> k);
+str found(Named* n, Optional<str> s, Optional<Int> k);
 
 // L55: def main() -> None:
 void main();

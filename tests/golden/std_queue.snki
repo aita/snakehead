@@ -1,11 +1,11 @@
 snakehead-interface 1
 module std_queue (std_queue.py)
 imports threading queue
-def alone() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, UnicodeEncodeError, RecursionError; may allocate
-def orders() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, UnicodeEncodeError, queue.Empty, RecursionError; may allocate
-def shut() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, RecursionError; may allocate
+def alone() -> None: may raise OverflowError, ValueError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, UnicodeEncodeError, RecursionError; may allocate
+def orders() -> None: may raise OverflowError, ValueError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, UnicodeEncodeError, queue.Empty, RecursionError; may allocate
+def shut() -> None: may raise OverflowError, ValueError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, RecursionError; may allocate
 def worker() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.Empty, TypeError, KeyError, IndexError, queue.ShutDown, queue.Full, RecursionError; may allocate
 def threads() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, RecursionError; may allocate
-def $init() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, UnicodeEncodeError, RecursionError; may allocate
-def $start() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface c0af07de273eb24be28859f5b860d429
+def $init() -> None: may raise OverflowError, ValueError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, UnicodeEncodeError, RecursionError; may allocate
+def $start() -> None: may raise OverflowError, ValueError, KeyboardInterrupt, AssertionError, RuntimeError, queue.ShutDown, queue.Full, TypeError, KeyError, IndexError, queue.Empty, UnicodeEncodeError, RecursionError; may allocate
+cpp-interface 0f9775f3b5dfc667afa755f3fc6e93b0

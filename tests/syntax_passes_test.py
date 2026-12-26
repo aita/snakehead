@@ -34,7 +34,7 @@ SUSPENSIONS = [
     "a.b < (yield)", "a < b < (yield)", "(yield) < a.b < c.d", "[a.b, (yield), c.d]", "(a.b, *(yield), c.d)", "{a.b, (yield)}", "{a.b: (yield 1), c.d: (yield 2)}", "{**a, 'k': (yield)}",
     "a.b[(yield)]", "a.b[c.d:(yield):e.f]", "a[:(yield)]", "a[(yield 1):(yield 2)]", "(yield).x", "f'{a.b}x{(yield)!r:>{w}}{c.d}'", "f'{a:{(yield)}}'", "(n := (yield))", "f(n, (n := g(a.b)), (yield), n)",
     "f(lambda: n, (n := 1), (yield))", "f(n, [n], -1, 'x', (n := 1), (yield))", "f(super(), super().x, (yield))", "[(yield) for x in y]", "lambda: (yield)", "f(*a.b, **(yield))",
-    "f(operand_1, a.b, (yield), awaited_2, sent_1)", "f('operand_1', a.b, (yield))", "f('x.operand_1 + (', a.b, (yield))", "f('x.operand_1', a.b, (yield))", "f(operand_1.x, a.b, (yield))",
+    "f(operand_1, a.b, (yield), awaited_2, sent_1)", "f('operand_1', a.b, (yield))", "f('x.operand_1 + (', a.b, (yield))", "f('x.operand_1', a.b, (yield))", "f('lambda x: operand_1', a.b, (yield))", "f('[x for operand_1 in y]', a.b, (yield))", "f(' operand_1', a.b, (yield))", "f(operand_1.x, a.b, (yield))",
 ]
 STATEMENTS = [
     "S", "x = S", "x = y.z = S", "x[S] = 1", "x, y = S", "x: int = S", "x.y: int = S", "x[S]: int = 1", "x += S", "x.y += S", "x[a.b] += S", "x[S] += 1", "x[a.b, c] += S",
@@ -49,6 +49,8 @@ CONTEXT_MANAGERS = [
         ("", "", "contextmanager", "a, b=1, *c, d, e=2, **g", "Iterator[int]", "'''doc'''\n    yield 1"), (" as cm", "", "cm", "a, /, b", "Generator[int, None, None]", "yield"),
         ("", "", "contextmanager", "", "Iterator[None]", "yield"), ("", "", "contextmanager", "", "t.Iterator[a.b]", "x = yield 1"), ("", "", "contextmanager", "", "Generator[int]", "yield 1"),
         ("", "", "contextmanager", "", "Generator[int, str, None]", "yield 1"), ("", "", "contextmanager", "", "Generator[int, a.b | None, list[x, 1]]", "yield 1"), ("", "", "contextmanager", "", "Generator[int, None]", "yield 1"),
+        *(("", "", "contextmanager", "", hint, "yield 1") for hint in (
+            "'Iterator[int]'", "Iterator['a.b | None']", "'Iterator[\\'a.b\\']'", "'Generator[int, \\'str\\', None]'", "'Iterator[int'", "'a \\\\ \u00e9\\t\\1\\\"'", "''", "'  Iterator[int]'")),
         ("", "", "contextmanager", "", "int", "yield 1"), ("", "", "contextmanager", "", "x()[int]", "yield 1"), ("", "", "contextmanager", "", "Iterable[int]", "yield 1"), ("", "", "contextmanager", "", "Iterator[int]", "pass"),
         ("", "@other\n", "contextmanager", "", "Iterator[int]", "yield 1"), ("", "_contextmanager_f = _contextmanager_f_2 = 1\n", "contextmanager", "", "Iterator[int]", "yield 1"),
         (", nullcontext", "", "contextmanager", "", "Iterator[int]", "with nullcontext(): yield 1"), ("", "'''doc'''\n", "contextmanager", "", "Iterator[int]", "yield from g()"),
@@ -108,6 +110,10 @@ CASES = [*CONTEXT_MANAGERS, *THREADS, *DECORATORS, *KEPT, *CACHES, *DYNAMIC] + [
     "def f(x, x): pass\n", "def f(x, *, x): pass\n", "def f(x, *x): pass\n", "def f(*x, **x): pass\n", "def f(x, /, x): pass\n", "lambda x, x: 1\n", "class C:\n    def f(self, a, self): pass\n",
     "try: pass\nexcept: pass\nexcept E: pass\n", "try: pass\nexcept E: pass\nexcept: pass\n", "def f[T: 1()](): pass\n", "class C[T: 1()]: pass\n", "@1()\ndef f(): pass\n", "def f(x: 1() = 2()) -> 3(): pass\n",
     "match x:\n    case C(y) if 1(): pass\n", "match 1():\n    case 1: pass\n", "with 1() as 2[0]: pass\n", "x: 1() = 2()\n", "x[1()]: int = 2()\n", "raise 1() from 2()\n", "return 1()\n", "(1()[0] := 2)\n",
+    *(f"def f(x, y):\n    for j in y:\n        try: pass\n        finally:\n            {s.replace('K', k)}\n" for k in ("return 1()", "break", "continue", "pass") for s in (
+        "K", "if x: K", "if x: pass\n            else: K", "for i in y: K", "for i in y: pass\n            else: K", "while x: K", "while x: pass\n            else: K", "with x: K", "def g(): K",
+        "try: K\n            except E: pass", "try: pass\n            except E: K", "try: pass\n            finally: K", "for i in y:\n                try: K\n                finally: K",
+        "match x:\n                case 1: K", "async def g():\n                try: K\n                finally: K", "class C:\n                def m(self): K")),
     # private names
     "class C:\n    __x = 1\n    __y__ = 2\n    __ = 3\n    ___ = 4\n    def __m(self, __a, *__b, __c=__d, **__e):\n        self.__x = __a.__f(__k=__v)\n        global __g\n        return lambda __p: __p\n",
     "class __C:\n    __x = 1\nclass _:\n    __x = 1\nclass ___:\n    __x = 1\n", "class A:\n    class __B(__D, metaclass=__M):\n        __x: __T = __v\n    def f(self):\n        class E:\n            __y = __z\n",
@@ -186,16 +192,11 @@ def main() -> int:
         for what, cmd in ports.items():
             ok &= run_all(cmd, what, [f"{out / f'{i}.tree'} {out / f'{i}.{what}'}\n" for i in parsed])
             differ = 0
-            not_ported: Counter[str] = Counter()
             for i in parsed:
                 got = out / f"{i}.{what}"
                 a = (out / f"{i}.ocaml").read_bytes()
                 b = got.read_bytes() if got.exists() else b"(nothing)"
                 if a == b:
-                    continue
-                before, _, why = b.rpartition(b" not ported: ")
-                if before and a.startswith(before + b" "):  # the same up to there
-                    not_ported[why.decode().strip()] += 1
                     continue
                 differ += 1
                 if differ <= 20:
@@ -203,8 +204,7 @@ def main() -> int:
                     k = next((i for i, (x, y) in enumerate(zip(la, lb)) if x != y), min(len(la), len(lb)))
                     print(f"FAIL {what}, {sources[i][0]}:\n  want {b' '.join(la[k:k + 1])[:400]!r}\n  got  {b' '.join(lb[k:k + 1])[:400]!r}")
             ok &= differ == 0
-            print(f"{what}: {len(parsed) - differ - not_ported.total()} of {len(parsed)} programs the same, {differ} differ"
-                  + "".join(f", {n} need {why}" for why, n in not_ported.items()))
+            print(f"{what}: {len(parsed) - differ} of {len(parsed)} programs the same, {differ} differ")
     print("syntax passes: the same trees" if ok else "syntax passes: FAILED")
     return 0 if ok else 1
 

@@ -1,70 +1,67 @@
 snakehead-sourcemap 1
 file generator_value_loops.cppm generator_value_loops.py
 0 60 main()
-25 7 class Shape:
-35 15 class Square(Shape):
-46 24 def count(n: int) -> Generator[int, None, None]:
-73 29 def doubled(src: Iterator[int]) -> Iterator[int]:
-107 37 def all_corners(shapes: list[Shape]) -> Iterator[int]:
-145 8 def corners(self) -> Iterator[int]:
-179 16 def corners(self) -> Iterator[int]:
+33 7 class Shape:
+43 15 class Square(Shape):
+54 24 def count(n: int) -> Generator[int, None, None]:
+82 29 def doubled(src: Iterator[int]) -> Iterator[int]:
+117 37 def all_corners(shapes: list[Shape]) -> Iterator[int]:
+156 8 def corners(self) -> Iterator[int]:
+191 16 def corners(self) -> Iterator[int]:
 file generator_value_loops.impl.cpp generator_value_loops.py
 0 60 main()
-59 25 for i in range(n):
-70 26 yield i
-c 47 84 24 count
-136 30 for x in src:
-141 31 yield x * 2
-150 32 if x == 1:
-151 33 break
-c 130 162 29 doubled
-179 30 for x in src:
-193 34 yield -1
-c 166 206 29 doubled
-266 39 for c in sh.corners():
-271 40 yield c + 1
-280 41 if c == 90:
-281 42 break
-c 260 292 37 all_corners
-308 38 for sh in shapes:
-320 39 for c in sh.corners():
-c 296 343 37 all_corners
-408 10 yield 0
-c 402 420 8 Shape_corners
-438 9 try:
-448 12 print("shape done")
-450 9 try:
-c 424 460 8 Shape_corners
-523 18 for i in range(4):
-525 19 yield i * 90
-c 518 538 16 Square_corners
-556 17 try:
-566 21 print("square done")
-568 17 try:
-c 542 578 16 Square_corners
-635 8 def corners(self) -> Iterator[int]:
-f 636 641 8 corners
-644 16 def corners(self) -> Iterator[int]:
-f 645 650 16 corners
-653 45 def main() -> None:
-658 46 src = count(4)
-660 47 for v in doubled(src):
-676 48 print("doubled", v)
-l 670 683
-l 684 688
-690 47 for v in doubled(src):
-692 49 print("left", next(src))
-702 50 shapes: list[Shape] = [Shape(), Square()]
-706 51 for c in all_corners(shapes):
-715 52 print("all", c)
-l 709 721
-l 722 726
-728 51 for c in all_corners(shapes):
-729 53 for c in all_corners(shapes):
-739 54 print("first", c)
-742 55 break
-l 733 746
-l 747 751
-753 53 for c in all_corners(shapes):
-754 56 print("end")
-f 654 756 45 main
+40 25 for i in range(n):
+45 26 yield i
+c 31 54 24 count
+90 30 for x in src:
+95 31 yield x * 2
+104 32 if x == 1:
+105 33 break
+c 84 116 29 doubled
+130 30 for x in src:
+143 34 yield -1
+c 120 155 29 doubled
+198 39 for c in sh.corners():
+203 40 yield c + 1
+212 41 if c == 90:
+213 42 break
+c 192 224 37 all_corners
+237 38 for sh in shapes:
+243 39 for c in sh.corners():
+c 228 256 37 all_corners
+299 10 yield 0
+c 293 311 8 Shape_corners
+326 9 try:
+334 12 print("shape done")
+335 9 try:
+c 315 344 8 Shape_corners
+388 18 for i in range(4):
+390 19 yield i * 90
+c 383 403 16 Square_corners
+418 17 try:
+426 21 print("square done")
+427 17 try:
+c 407 436 16 Square_corners
+472 8 def corners(self) -> Iterator[int]:
+f 473 477 8 corners
+480 16 def corners(self) -> Iterator[int]:
+f 481 485 16 corners
+488 45 def main() -> None:
+492 46 src = count(4)
+494 47 for v in doubled(src):
+500 48 print("doubled", v)
+l 499 503
+l 504 505
+507 49 print("left", next(src))
+509 50 shapes: list[Shape] = [Shape(), Square()]
+511 51 for c in all_corners(shapes):
+515 52 print("all", c)
+l 514 518
+l 519 520
+521 53 for c in all_corners(shapes):
+526 54 print("first", c)
+527 55 break
+l 525 530
+l 531 532
+533 56 print("end")
+f 489 534 45 main

@@ -4,10 +4,10 @@ imports contextlib
 def boom(n: int) -> int: may raise ValueError, RecursionError; noalloc; escapes n
 def a(x: int | str, n: int) -> str: may raise ValueError, RecursionError; may allocate; escapes x, n
 def b(x: int | None, n: int) -> int: may raise ValueError, RecursionError; may allocate; escapes n
-def _contextmanager_logged(name: str) -> Generator[str, None, None]: generator; may raise UnicodeEncodeError, ValueError, RecursionError, RuntimeError, BaseException; may allocate; escapes name
+def _contextmanager_logged(name: str) -> Generator[str, None, None]: generator; may raise ValueError, RecursionError, UnicodeEncodeError, RuntimeError, BaseException; may allocate; escapes name
 def logged(name: str) -> _GeneratorContextManager[str]: may raise RecursionError; may allocate; escapes name
 def c(n: int) -> int: may raise RecursionError, UnicodeEncodeError, RuntimeError, BaseException, ValueError; may allocate; escapes n
 def d(n: int) -> int: may raise RecursionError, UnicodeEncodeError, RuntimeError, BaseException, ValueError; may allocate; escapes n
 def $init() -> None: may raise ValueError, RecursionError, RuntimeError, BaseException, NameError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, RecursionError, RuntimeError, BaseException, NameError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface b96f80d4f01bb993c0fd183697a18847
+cpp-interface 8e09b02b857b339a9542a2a389cfcbea

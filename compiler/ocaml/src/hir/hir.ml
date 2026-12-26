@@ -1126,8 +1126,7 @@ let td_required c name = match (generic_of c).ckind with CKTypedDict nr -> not (
 let nt_order_used : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
 
 (* A NamedTuple whose fields order it as a tuple does (<, <=, >, >=): ints, floats, strs and
-   bools, or Literals of them. A float compares by value (SPEC.md 4.3 row 8: a nan equals
-   nothing, where CPython takes the same nan object as equal to itself). *)
+   bools, or Literals of them. A nan is the same as one of its bits (SPEC.md 4.3 row 8). *)
 let nt_ordered c =
   is_namedtuple c && List.for_all (fun f -> match f.fty with TInt | TFloat | TStr | TBool | TLiteral ((TInt | TStr | TBool), _) -> true | _ -> false) c.fields
 
@@ -1510,6 +1509,9 @@ let rec own_exprs (b : stmt list) =
   List.concat_map (fun (s : stmt) -> stmt_exprs s @ List.concat_map own_exprs (stmt_blocks s)) b
 let rec iter_own_stmt f (s : stmt) = f s; List.iter (List.iter (iter_own_stmt f)) (stmt_blocks s)
 
+(* The parameters of the lambda that Check.check_lambda puts around one with defaults that are no constants *)
+let lambda_default = "_dyn_default_"
+
 (* The names CPython gives a module's closures as values (their __qualname__): the function, the
    method (Class.m) or the closure whose body holds each, then ".<locals>." and its own name
    (<lambda> for a lambda). *)
@@ -1526,11 +1528,15 @@ let closure_qualnames (m : module_) : (func * string) list =
         | _ -> []) m.items in
   let memo = ref [] in
   let rec qual (c : func) =
+    let around = lazy (List.find_opt (fun (g : func) -> g != c && holds g.body c) inner) in
     match List.assq_opt c !memo with
     | Some q -> q
+    (* (a lambda inside the one that holds its defaults: that one's name) *)
+    | None when (match Lazy.force around with Some { fsig = { params = p :: _; _ }; _ } -> String.starts_with ~prefix:lambda_default p.pname | _ -> false) ->
+        qual (Option.get (Lazy.force around))
     | None ->
         let parent =
-          match List.find_opt (fun (g : func) -> g != c && holds g.body c) inner with
+          match Lazy.force around with
           | Some g -> Some (qual g)
           | None -> (
               match List.find_opt (fun (body, _) -> holds body c) outers with

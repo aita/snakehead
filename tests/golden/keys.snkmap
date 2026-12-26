@@ -3,36 +3,36 @@ file keys.cppm keys.py
 0 46 main()
 file keys.impl.cpp keys.py
 0 46 main()
-25 11 def main() -> None:
-30 12 d: dict[float, str] = {}
-31 13 d[0.5] = "half"
-33 14 d[0.0] = "zero"
-35 15 d[-0.0] = "minus zero"
-37 16 d[1e300 * 10] = "inf"
+30 11 def main() -> None:
+34 12 d: dict[float, str] = {}
+35 13 d[0.5] = "half"
+36 14 d[0.0] = "zero"
+37 15 d[-0.0] = "minus zero"
+38 16 d[1e300 * 10] = "inf"
 39 17 d[2.5] = "x"
-42 18 print(d, len(d), 0.5 in d, -0.0 in d, d.get(3.0, "none"), d[0.0])
-75 19 del d[0.5]
-79 20 print(d, d.pop(2.5), d)
-90 21 grid: dict[tuple[int, int], str] = {(0, 0): "origin", (1, 2): "a"}
-93 22 grid[(2, 1)] = "b"
-94 23 grid[1, 2] = "c"
-96 24 print(grid, (1, 2) in grid, (2, 2) in grid, grid[(2, 1)])
-106 25 for key, name in grid.items():
-115 26 print(key, name)
-119 27 seen: set[tuple[int, str]] = set()
-121 28 seen.add((1, "a"))
-123 29 seen.add((1, "a"))
-125 30 seen.add((0, "b"))
-127 31 print(len(seen), sorted(seen), (0, "b") in seen)
-132 32 fs = {1.5, -0.0, 0.0, 2.25, 1.5}
-136 33 print(sorted(fs), len(fs))
-139 34 counts = {(x % 2, x % 3): x for x in range(10)}
-149 35 print(counts)
-152 36 sides: dict[tuple[Side, float], int] = {(Side.LEFT, 0.5): 1}
-156 37 sides[(Side.RIGHT, 0.5)] = 2
-159 38 print(len(sides), sides[(Side.LEFT, 0.5)], sorted({(a, b, a + b) for a in range(2) for b in range(2)}))
-191 39 tri = {(1, 2.5, "x"): True}
-198 40 print(tri, tri.get((1, 2.5, "x"), False), tri.get((1, 2.5, "y"), False))
-209 41 sq = {x / 2: x * x for x in range(5)}
-220 42 print(sq, sq.setdefault(9.5, 0), sq)
-f 26 230 11 main
+41 18 print(d, len(d), 0.5 in d, -0.0 in d, d.get(3.0, "none"), d[0.0])
+56 19 del d[0.5]
+58 20 print(d, d.pop(2.5), d)
+60 21 grid: dict[tuple[int, int], str] = {(0, 0): "origin", (1, 2): "a"}
+63 22 grid[(2, 1)] = "b"
+64 23 grid[1, 2] = "c"
+66 24 print(grid, (1, 2) in grid, (2, 2) in grid, grid[(2, 1)])
+72 25 for key, name in grid.items():
+76 26 print(key, name)
+79 27 seen: set[tuple[int, str]] = set()
+80 28 seen.add((1, "a"))
+81 29 seen.add((1, "a"))
+82 30 seen.add((0, "b"))
+83 31 print(len(seen), sorted(seen), (0, "b") in seen)
+85 32 fs = {1.5, -0.0, 0.0, 2.25, 1.5}
+86 33 print(sorted(fs), len(fs))
+87 34 counts = {(x % 2, x % 3): x for x in range(10)}
+92 35 print(counts)
+93 36 sides: dict[tuple[Side, float], int] = {(Side.LEFT, 0.5): 1}
+95 37 sides[(Side.RIGHT, 0.5)] = 2
+98 38 print(len(sides), sides[(Side.LEFT, 0.5)], sorted({(a, b, a + b) for a in range(2) for b in range(2)}))
+114 39 tri = {(1, 2.5, "x"): True}
+117 40 print(tri, tri.get((1, 2.5, "x"), False), tri.get((1, 2.5, "y"), False))
+120 41 sq = {x / 2: x * x for x in range(5)}
+125 42 print(sq, sq.setdefault(9.5, 0), sq)
+f 31 126 11 main

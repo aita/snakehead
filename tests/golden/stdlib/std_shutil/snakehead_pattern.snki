@@ -7,12 +7,12 @@ class Piece: heap
   field ranges: list[tuple[str, str]]
   def __init__(kind: int, chars: str, ranges: list[tuple[str, str]]) -> None: noalloc; escapes kind, chars, ranges
   def takes(c: str) -> bool: noalloc
-def _set(stuff: str) -> Piece: may raise IndexError, KeyError, ValueError; may allocate; escapes stuff
+def _set(stuff: str) -> Piece: may raise IndexError, KeyError; may allocate; escapes stuff
 class Pattern: heap
   field _sep: str
   field _fold: bool
   field _pieces: list[Piece]
-  def __init__(pattern: str, fold: bool, sep: str) -> None: may raise IndexError, KeyError, ValueError; may allocate; escapes pattern, fold, sep
+  def __init__(pattern: str, fold: bool, sep: str) -> None: may raise IndexError, KeyError; may allocate; escapes pattern, fold, sep
   def matches(name: str) -> bool: may raise IndexError; may allocate
 def $init() -> None: noalloc
-cpp-interface b75fd27fda46ff9a119908ced9bf0624
+cpp-interface c6dfb62f13169c64081f898d4a10bec1

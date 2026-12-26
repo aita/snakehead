@@ -14,6 +14,12 @@ export module std_json_files;
 
 import snakehead;
 
+namespace snk::std_json_files {
+
+namespace py = snakehead;
+
+}  // namespace snk::std_json_files
+
 export namespace snk::std_json_files {
 
 // L8: def main() -> None:
@@ -22,7 +28,8 @@ void main();
 // std_json_files.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_json_files.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_json_files.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L3: import io import json import pathlib def main() -> None:

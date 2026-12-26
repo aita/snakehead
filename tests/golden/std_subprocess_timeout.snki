@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_subprocess_timeout (std_subprocess_timeout.py)
+imports subprocess
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, ImportError, NameError, subprocess.SubprocessError, RecursionError, KeyboardInterrupt, BaseException, AttributeError, OSError, subprocess.CalledProcessError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, ImportError, NameError, subprocess.SubprocessError, RecursionError, KeyboardInterrupt, BaseException, AttributeError, OSError, subprocess.CalledProcessError, UnicodeEncodeError; may allocate
+cpp-interface a9a1ab7f3f455245313697ad40bc84f8
