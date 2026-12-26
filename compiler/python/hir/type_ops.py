@@ -211,6 +211,10 @@ def find_field(c: Cls, name: str) -> FieldRec | None:
     return None if g.base is None else find_field(g.base, name)
 
 
+def is_property(m: Meth) -> bool:
+    return m.is_property or m.user_property
+
+
 def has_class_value(c: Cls, name: str) -> bool:
     """Whether the class binds the name of a field of its objects too."""
     owner = field_owner(c, name)
@@ -973,6 +977,12 @@ class Types:
     def field_error(self, c: Cls, proto: Cls, f: FieldRec) -> str:
         own = find_field(c, f.name)
         if own is None:
+            given = find_method(c, f.name)
+            if given is not None and is_property(given):
+                return (
+                    f"its {f.name} is a property, where {proto.name}'s is an attribute, which can be assigned too "
+                    f"(declare it in {proto.name} as a property to read it only)"
+                )
             return f"it has no attribute {f.name}"
         if has_class_value(c, f.name):
             return f"its attribute {f.name} is the class's where the object has none, which is not supported yet"
@@ -982,14 +992,46 @@ class Types:
         names = (ty_name(self.p, t), ty_name(self.p, f.ty))
         return f"its attribute {f.name} is of type {names[0]}, where {proto.name}'s is of type {names[1]}"
 
+    def property_error(self, c: Cls, proto: Cls, m: Meth) -> str:
+        """A property of the Protocol, which is only read: a property of the class or a field gives it, of its type or of a
+        class below it (an object where one or None is expected too)."""
+        own = find_method(c, m.name)
+        held = find_field(c, m.name)
+        if own is not None and not is_property(own):
+            return f"its {m.name} is a method, where {proto.name}'s is a property"
+        if own is None and held is not None and has_class_value(c, m.name):
+            return f"its attribute {m.name} is the class's where the object has none, which is not supported yet"
+        if own is None and held is None:
+            return f"it has no attribute {m.name}"
+        t = self.member_type(c, own.result if own is not None else held.ty if held is not None else m.result)
+        if self.read_as(m.result, t):
+            return ""
+        what = "property" if own is not None else "attribute"
+        names = (ty_name(self.p, t), ty_name(self.p, m.result))
+        return f"its {what} {m.name} is of type {names[0]}, where {proto.name}'s is of type {names[1]}"
+
+    def read_as(self, wanted: Ty, t: Ty) -> bool:
+        if t == wanted or self.narrower(wanted, t):
+            return True
+        match wanted, t:
+            case (TOptional(TClass() as b), TOptional(TClass() as d)) | (TOptional(TClass() as b), (TClass() as d)):
+                return b == d or self.narrower(b, d)
+            case _:
+                return False
+
     def method_error(self, c: Cls, proto: Cls, m: Meth) -> str:
+        if is_property(m):
+            return self.property_error(c, proto, m)
         own = find_method(c, m.name)
         if own is None:
             return f"it has no method {m.name}"
         params = [self.member_type(c, q.ty) for q in own.params]
         result = self.member_type(c, own.result)
         wanted = [q.ty for q in m.params]
-        if params == wanted and (result == m.result or self.narrower(m.result, result)):
+        if params == wanted and not is_property(own) and (result == m.result or self.narrower(m.result, result)):
+            for q, r in zip(m.params, own.params):
+                if q.default is not None and r.default is None:
+                    return f"the parameter {r.name} of its method {m.name} has no default value, where {proto.name}'s {q.name} has one"
             return ""
         mine = self.signature(params, result)
         return f"its method {m.name} is {mine}, where {proto.name}'s is {self.signature(wanted, m.result)}"
