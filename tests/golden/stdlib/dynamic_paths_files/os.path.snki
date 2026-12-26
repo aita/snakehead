@@ -1,0 +1,20 @@
+snakehead-interface 1
+module os.path (../../stdlib/os/path.py)
+imports snakehead_sys ntpath posixpath snakehead_files snakehead_osbase
+def normcase(s: PathLike | str) -> str: may allocate; escapes s
+def isabs(s: PathLike | str) -> bool: may allocate; escapes s
+def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate; escapes a
+def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
+def splitdrive(p: PathLike | str) -> tuple[str, str]: may allocate; escapes p
+def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
+def basename(p: PathLike | str) -> str: may allocate; escapes p
+def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
+def ismount(path: PathLike | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError; may allocate; escapes path
+def expanduser(path: PathLike | str) -> str: may allocate; escapes path
+def expandvars(path: PathLike | str) -> str: may allocate; escapes path
+def normpath(path: PathLike | str) -> str: may raise ValueError; may allocate; escapes path
+def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes path
+def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, KeyError; may allocate; escapes filename
+def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes path, start
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface accea2321c688d4fd55b438aa96640fc

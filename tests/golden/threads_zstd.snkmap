@@ -218,250 +218,252 @@ g 1876
 1877 2164 def __next__(self) -> str:
 g 1880
 1881 2164 def __next__(self) -> str:
-g 1938
-1939 2164 def __next__(self) -> str:
-g 1941
-1942 2164 def __next__(self) -> str:
-g 1944
-1945 2164 def __next__(self) -> str:
-g 1947
-1948 2164 def __next__(self) -> str:
-g 1950
-1951 2164 def __next__(self) -> str:
-g 1953
-1954 2164 def __next__(self) -> str:
-g 1956
-1957 2164 def __next__(self) -> str:
-g 1959
-1960 2164 def __next__(self) -> str:
-g 1962
-1963 2164 def __next__(self) -> str:
-g 1965
-1966 2164 def __next__(self) -> str:
-g 1968
-1969 2164 def __next__(self) -> str:
+g 1937
+1938 2164 def __next__(self) -> str:
+g 1946
+1947 2164 def __next__(self) -> str:
+g 1949
+1950 2164 def __next__(self) -> str:
+g 1952
+1953 2164 def __next__(self) -> str:
+g 1955
+1956 2164 def __next__(self) -> str:
+g 1958
+1959 2164 def __next__(self) -> str:
+g 1961
+1962 2164 def __next__(self) -> str:
+g 1964
+1965 2164 def __next__(self) -> str:
+g 1967
+1968 2164 def __next__(self) -> str:
+g 1970
+1971 2164 def __next__(self) -> str:
 g 1973
 1974 2164 def __next__(self) -> str:
 g 1976
 1977 2164 def __next__(self) -> str:
-g 1982
-1983 2164 def __next__(self) -> str:
-g 1986
-1987 2164 def __next__(self) -> str:
+g 1981
+1982 2164 def __next__(self) -> str:
+g 1984
+1985 2164 def __next__(self) -> str:
 g 1990
 1991 2164 def __next__(self) -> str:
 g 1994
 1995 2164 def __next__(self) -> str:
 g 1998
 1999 2164 def __next__(self) -> str:
-g 2004
-2005 2164 def __next__(self) -> str:
-g 2007
-2008 2164 def __next__(self) -> str:
-g 2010
-2011 2164 def __next__(self) -> str:
-g 2014
-2015 2164 def __next__(self) -> str:
+g 2002
+2003 2164 def __next__(self) -> str:
+g 2006
+2007 2164 def __next__(self) -> str:
+g 2012
+2013 2164 def __next__(self) -> str:
+g 2015
+2016 2164 def __next__(self) -> str:
 g 2018
 2019 2164 def __next__(self) -> str:
-g 2021
-2022 2164 def __next__(self) -> str:
-g 2025
-2026 2164 def __next__(self) -> str:
+g 2022
+2023 2164 def __next__(self) -> str:
+g 2026
+2027 2164 def __next__(self) -> str:
 g 2029
 2030 2164 def __next__(self) -> str:
-g 2032
-2033 2164 def __next__(self) -> str:
-g 2036
-2037 2164 def __next__(self) -> str:
-g 2083
-2084 2164 def __next__(self) -> str:
-g 2088
-2089 2164 def __next__(self) -> str:
-g 2092
-2093 2164 def __next__(self) -> str:
-g 2095
-2096 2164 def __next__(self) -> str:
-g 2098
-2099 2164 def __next__(self) -> str:
-g 2101
-2102 2164 def __next__(self) -> str:
-g 2104
-2105 2164 def __next__(self) -> str:
-g 2107
-2108 2164 def __next__(self) -> str:
-g 2110
-2111 2164 def __next__(self) -> str:
-g 2113
-2114 2164 def __next__(self) -> str:
-g 2116
-2117 2164 def __next__(self) -> str:
-g 2120
-2121 2164 def __next__(self) -> str:
-g 2123
-2124 2164 def __next__(self) -> str:
+g 2033
+2034 2164 def __next__(self) -> str:
+g 2037
+2038 2164 def __next__(self) -> str:
+g 2040
+2041 2164 def __next__(self) -> str:
+g 2044
+2045 2164 def __next__(self) -> str:
+g 2100
+2101 2164 def __next__(self) -> str:
+g 2105
+2106 2164 def __next__(self) -> str:
+g 2109
+2110 2164 def __next__(self) -> str:
+g 2112
+2113 2164 def __next__(self) -> str:
+g 2115
+2116 2164 def __next__(self) -> str:
+g 2118
+2119 2164 def __next__(self) -> str:
+g 2121
+2122 2164 def __next__(self) -> str:
+g 2124
+2125 2164 def __next__(self) -> str:
 g 2127
 2128 2164 def __next__(self) -> str:
-g 2171
-2172 2164 def __next__(self) -> str:
-g 2177
-2178 2164 def __next__(self) -> str:
-g 2180
-2181 2164 def __next__(self) -> str:
-g 2183
-2184 2164 def __next__(self) -> str:
-g 2186
-2187 2164 def __next__(self) -> str:
-g 2189
-2190 2164 def __next__(self) -> str:
-g 2192
-2193 2164 def __next__(self) -> str:
-g 2196
-2197 2164 def __next__(self) -> str:
-g 2199
-2200 2164 def __next__(self) -> str:
+g 2130
+2131 2164 def __next__(self) -> str:
+g 2133
+2134 2164 def __next__(self) -> str:
+g 2137
+2138 2164 def __next__(self) -> str:
+g 2140
+2141 2164 def __next__(self) -> str:
+g 2144
+2145 2164 def __next__(self) -> str:
+g 2188
+2189 2164 def __next__(self) -> str:
+g 2194
+2195 2164 def __next__(self) -> str:
+g 2197
+2198 2164 def __next__(self) -> str:
+g 2200
+2201 2164 def __next__(self) -> str:
 g 2203
 2204 2164 def __next__(self) -> str:
-g 2207
-2208 2164 def __next__(self) -> str:
+g 2206
+2207 2164 def __next__(self) -> str:
+g 2209
+2210 2164 def __next__(self) -> str:
 g 2213
 2214 2164 def __next__(self) -> str:
-g 2217
-2218 2164 def __next__(self) -> str:
-g 2223
-2224 2164 def __next__(self) -> str:
-g 2227
-2228 2164 def __next__(self) -> str:
-g 2232
-2233 2164 def __next__(self) -> str:
-g 2238
-2239 2164 def __next__(self) -> str:
-g 2242
-2243 2164 def __next__(self) -> str:
-g 2248
-2249 2164 def __next__(self) -> str:
-g 2251
-2252 2164 def __next__(self) -> str:
-g 2280
-2281 2164 def __next__(self) -> str:
-g 2286
-2287 2164 def __next__(self) -> str:
-g 2289
-2290 2164 def __next__(self) -> str:
-g 2292
-2293 2164 def __next__(self) -> str:
-g 2295
-2296 2164 def __next__(self) -> str:
-g 2298
-2299 2164 def __next__(self) -> str:
-g 2302
-2303 2164 def __next__(self) -> str:
-g 2308
-2309 2164 def __next__(self) -> str:
-g 2311
-2312 2164 def __next__(self) -> str:
-g 2344
-2345 2164 def __next__(self) -> str:
-g 2350
-2351 2164 def __next__(self) -> str:
-g 2354
-2355 2164 def __next__(self) -> str:
-g 2359
-2360 2164 def __next__(self) -> str:
-g 2366
-2367 2164 def __next__(self) -> str:
-g 2370
-2371 2164 def __next__(self) -> str:
-g 2373
-2374 2164 def __next__(self) -> str:
+g 2216
+2217 2164 def __next__(self) -> str:
+g 2220
+2221 2164 def __next__(self) -> str:
+g 2224
+2225 2164 def __next__(self) -> str:
+g 2230
+2231 2164 def __next__(self) -> str:
+g 2234
+2235 2164 def __next__(self) -> str:
+g 2240
+2241 2164 def __next__(self) -> str:
+g 2244
+2245 2164 def __next__(self) -> str:
+g 2249
+2250 2164 def __next__(self) -> str:
+g 2255
+2256 2164 def __next__(self) -> str:
+g 2259
+2260 2164 def __next__(self) -> str:
+g 2265
+2266 2164 def __next__(self) -> str:
+g 2268
+2269 2164 def __next__(self) -> str:
+g 2297
+2298 2164 def __next__(self) -> str:
+g 2303
+2304 2164 def __next__(self) -> str:
+g 2306
+2307 2164 def __next__(self) -> str:
+g 2309
+2310 2164 def __next__(self) -> str:
+g 2312
+2313 2164 def __next__(self) -> str:
+g 2315
+2316 2164 def __next__(self) -> str:
+g 2319
+2320 2164 def __next__(self) -> str:
+g 2325
+2326 2164 def __next__(self) -> str:
+g 2328
+2329 2164 def __next__(self) -> str:
+g 2361
+2362 2164 def __next__(self) -> str:
+g 2367
+2368 2164 def __next__(self) -> str:
+g 2371
+2372 2164 def __next__(self) -> str:
 g 2376
 2377 2164 def __next__(self) -> str:
-g 2379
-2380 2164 def __next__(self) -> str:
-g 2382
-2383 2164 def __next__(self) -> str:
-g 2388
-2389 2164 def __next__(self) -> str:
+g 2383
+2384 2164 def __next__(self) -> str:
+g 2387
+2388 2164 def __next__(self) -> str:
+g 2390
+2391 2164 def __next__(self) -> str:
 g 2393
 2394 2164 def __next__(self) -> str:
-g 2400
-2401 2164 def __next__(self) -> str:
+g 2396
+2397 2164 def __next__(self) -> str:
+g 2399
+2400 2164 def __next__(self) -> str:
 g 2405
 2406 2164 def __next__(self) -> str:
-g 2535
-2536 2164 def __next__(self) -> str:
+g 2410
+2411 2164 def __next__(self) -> str:
+g 2417
+2418 2164 def __next__(self) -> str:
+g 2422
+2423 2164 def __next__(self) -> str:
 g 2552
 2553 2164 def __next__(self) -> str:
-g 2555
-2556 2164 def __next__(self) -> str:
-g 2558
-2559 2164 def __next__(self) -> str:
-g 2561
-2562 2164 def __next__(self) -> str:
-g 2570
-2571 2164 def __next__(self) -> str:
-g 2573
-2574 2164 def __next__(self) -> str:
-g 2576
-2577 2164 def __next__(self) -> str:
-g 2579
-2580 2164 def __next__(self) -> str:
-g 2582
-2583 2164 def __next__(self) -> str:
-g 2585
-2586 2164 def __next__(self) -> str:
-g 2588
-2589 2164 def __next__(self) -> str:
-g 2591
-2592 2164 def __next__(self) -> str:
+g 2569
+2570 2164 def __next__(self) -> str:
+g 2572
+2573 2164 def __next__(self) -> str:
+g 2575
+2576 2164 def __next__(self) -> str:
+g 2578
+2579 2164 def __next__(self) -> str:
+g 2587
+2588 2164 def __next__(self) -> str:
+g 2590
+2591 2164 def __next__(self) -> str:
+g 2593
+2594 2164 def __next__(self) -> str:
 g 2596
 2597 2164 def __next__(self) -> str:
 g 2599
 2600 2164 def __next__(self) -> str:
 g 2602
 2603 2164 def __next__(self) -> str:
+g 2605
+2606 2164 def __next__(self) -> str:
 g 2608
 2609 2164 def __next__(self) -> str:
 g 2613
 2614 2164 def __next__(self) -> str:
-g 2617
-2618 2164 def __next__(self) -> str:
-g 2622
-2623 2164 def __next__(self) -> str:
-g 2626
-2627 2164 def __next__(self) -> str:
-g 2629
-2630 2164 def __next__(self) -> str:
-g 2632
-2633 2164 def __next__(self) -> str:
-g 2635
-2636 2164 def __next__(self) -> str:
+g 2616
+2617 2164 def __next__(self) -> str:
+g 2619
+2620 2164 def __next__(self) -> str:
+g 2625
+2626 2164 def __next__(self) -> str:
+g 2630
+2631 2164 def __next__(self) -> str:
+g 2634
+2635 2164 def __next__(self) -> str:
 g 2639
 2640 2164 def __next__(self) -> str:
-g 2642
-2643 2164 def __next__(self) -> str:
+g 2643
+2644 2164 def __next__(self) -> str:
 g 2646
 2647 2164 def __next__(self) -> str:
 g 2649
 2650 2164 def __next__(self) -> str:
-g 2655
-2656 2164 def __next__(self) -> str:
-g 2660
-2661 2164 def __next__(self) -> str:
+g 2652
+2653 2164 def __next__(self) -> str:
+g 2656
+2657 2164 def __next__(self) -> str:
+g 2659
+2660 2164 def __next__(self) -> str:
+g 2663
+2664 2164 def __next__(self) -> str:
 g 2666
 2667 2164 def __next__(self) -> str:
-g 2721
-2722 2164 def __next__(self) -> str:
-g 2725
-2726 2164 def __next__(self) -> str:
-g 2728
-2729 2164 def __next__(self) -> str:
-g 2731
-2732 2164 def __next__(self) -> str:
-g 2734
-2735 2164 def __next__(self) -> str:
+g 2672
+2673 2164 def __next__(self) -> str:
+g 2677
+2678 2164 def __next__(self) -> str:
+g 2683
+2684 2164 def __next__(self) -> str:
 g 2738
 2739 2164 def __next__(self) -> str:
+g 2742
+2743 2164 def __next__(self) -> str:
+g 2745
+2746 2164 def __next__(self) -> str:
+g 2748
+2749 2164 def __next__(self) -> str:
+g 2751
+2752 2164 def __next__(self) -> str:
+g 2755
+2756 2164 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1653 101 def __init__(self) -> None:
 1655 102 self._closed = False

@@ -14,6 +14,13 @@ $init: noraise; noalloc
 [../../stdlib/gc.py]
 _collect: noraise; noalloc
 collect: may raise ValueError; noalloc
+[../../stdlib/_dyn_dataclasses.py]
+Field.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet; may allocate: line 18 runs a dynamic operation, which may do anything
+Field.__repr__: may raise TypeError; noalloc
+_names: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet; may allocate: line 28 runs a dynamic operation, which may do anything
+fields: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet; may allocate: line 42 runs a dynamic operation, which may do anything
+replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet; may allocate: line 133 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet; may allocate: line 80 runs a dynamic operation, which may do anything
 [dynamic_class_called.py]
 churn: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet; may allocate: line 12 runs a dynamic operation, which may do anything
 N.__init__: noraise; noalloc
@@ -34,5 +41,5 @@ Stored.__init__: may raise TypeError, AttributeError, ValueError, IndexError, Ke
 Stored.__copy__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet; may allocate: line 111 allocates a Stored object (it escapes: returned at line 111)
 Stored.__deepcopy__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet; may allocate: line 114 calls deepcopy, which runs a dynamic operation, which may do anything (line 118)
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet, BaseException; may allocate: line 121 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet, BaseException; may allocate: line 71 makes an object of what it stores as Any, which allocates
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet, BaseException; may allocate: line 5 calls $init, which makes an object of what it stores as Any, which allocates (line 71)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet, BaseException; may allocate: line 8 calls $init, which runs a dynamic operation, which may do anything (line 80)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Failed, Quiet, BaseException; may allocate: line 5 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 80)

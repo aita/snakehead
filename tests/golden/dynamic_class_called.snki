@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_class_called (dynamic_class_called.py)
-imports copy gc
+imports copy gc _dyn_dataclasses
 def churn(n: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes n
 class N: heap
   field n: Any
@@ -48,4 +48,4 @@ class Stored: heap
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface e5046a4922429fadd1ac01d68f0fd3ba
+cpp-interface 02317389e7376c1bcd3f3f00fd49901c

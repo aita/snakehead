@@ -285,7 +285,10 @@ bool InList::snk_u_ZuZult_Zu(Any o)
     auto held = std::pair<InList*, InList*>{inlist_1, inlist_2};
             SNK_KEEP(held); SNK_DROP(inlist_1);
     auto& [x, y] = held;
-    return py::dyn::lt(py::box(list<Any>{py::box(x)}), py::box(list<Any>{py::box(y)}));
+    // L121: return [x] < [y]
+    bool tmp_4 = py::dyn::lt(py::box(list<Any>{py::box(x)}), py::box(list<Any>{py::box(y)}));
+            SNK_CHECK_GC(121);
+    return tmp_4;
 }
 
 // L123: def __gt__(self, o):
@@ -323,8 +326,10 @@ bool InTuple::snk_u_ZuZult_Zu(Any o)
     auto held = std::pair<InTuple*, InTuple*>{intuple_1, intuple_2};
             SNK_KEEP(held); SNK_DROP(intuple_1);
     auto& [x, y] = held;
-    return py::dyn::lt(py::box(std::pair<Any, Any>{py::box(x), py::box(Int(1))}),
-            py::box(std::pair<Any, Any>{py::box(y), py::box(Int(2))}));
+    // L135: return (x, 1) < (y, 2)
+    bool tmp_4 = py::dyn::lt(py::box(std::pair<Any, Any>{py::box(x), py::box(Int(1))}),
+            py::box(std::pair<Any, Any>{py::box(y), py::box(Int(2))}));  SNK_CHECK_GC(135);
+    return tmp_4;
 }
 
 // L139: def __init__(self, n):
@@ -652,7 +657,7 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 180, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 180, Any);
     SNK_ROOTS((py::stack<InList>) inlist_obj, (py::stack<InList>) inlist_obj_1,
             (InList*) part_ordered, (InList*) part_ordered_with);
 
@@ -670,7 +675,7 @@ Any lambda_closure_8::operator()()
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 181, Any);
+    SNK_DEF_RECURSIVE("<lambda>", 181, Any);
     SNK_ROOTS((py::stack<InTuple>) intuple_obj, (py::stack<InTuple>) intuple_obj_1);
 
     py::stack<InTuple> intuple_obj;  SNK_KEEP(intuple_obj);

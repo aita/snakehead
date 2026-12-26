@@ -17,14 +17,15 @@ module;
 module dynamic_class_called;
 
 import snakehead;
+import _dyn_dataclasses;
 import copy;
 import gc;
 
 namespace snk::dynamic_class_called {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::TypeError, py::list,
-        py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::TypeError, py::dict,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_class_called.py";
 
@@ -396,10 +397,9 @@ void main()
                     (Any) print_arg1_2, (Stored*) stored_1, (Any) copy_1, (Any) held140,
                     (Any) deepcopy_1, (Any) held140_2, (Any) tmp_14, (Any) copy_2, (Any) held140_3,
                     (Any) held143, (Any) held143_2, (Any) a, (Any) churn_1, (Any) b, (Data*) data_1,
-                    (Any) a_1, (Any) churn_2, (Any) b_1, (Data*) part_replaced,
-                    (Data*) part_replaced_result, (Any) held145, (Any) copy_3, (Any) held145_2,
-                    (Any) deepcopy_2, (Any) held145_3, (Copied*) copied_1, (Any) x,
-                    (Any) deepcopy_3);
+                    (Any) a_1, (Any) churn_2, (Any) b_1, (Data*) data_2, (Any) obj, (Any) replace_1,
+                    (Any) held145, (Any) copy_3, (Any) held145_2, (Any) deepcopy_2, (Any) held145_3,
+                    (Copied*) copied_1, (Any) x, (Any) deepcopy_3);
     // L121: print(type(K0)([N(9)][0]).x.n)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {dynamic_class_called::K0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
@@ -510,20 +510,21 @@ void main()
             SNK_KEEP(churn_1); SNK_CHECK_GC(144);
     Any b = py::box(list<Any>{churn_1});  SNK_KEEP(b); SNK_DROP(churn_1); SNK_GC();
     Data* data_1 = py::init_rooted(py::make<Data>(), a, b);
-            SNK_KEEP(data_1); SNK_DROP(a, b); SNK_CHECK_GC(144);
+            SNK_KEEP(data_1); SNK_DROP(b); SNK_CHECK_GC(144);
     d = py::box(data_1);  SNK_KEEP(d); SNK_DROP(data_1); SNK_GC();
     // L145: print(replace(Data("d"), a=["e"]).c, copy.copy(d).b, copy.deepcopy(d).c)
     Any a_1 = py::box(str("d"));  SNK_KEEP(a_1); SNK_GC();
     Any churn_2 = dynamic_class_called::churn(py::box(Int(20)));
             SNK_KEEP(churn_2); SNK_CHECK_GC(145);
     Any b_1 = py::box(list<Any>{churn_2});  SNK_KEEP(b_1); SNK_DROP(churn_2); SNK_GC();
-    Data* part_replaced = py::init_rooted(py::make<Data>(), a_1, b_1);
-            SNK_KEEP(part_replaced); SNK_DROP(a_1, b_1); SNK_CHECK_GC(145);
-    Data* part_replaced_result = py::init_rooted(py::make<Data>(),
-            py::box(list<Any>{py::box(str("e"))}), part_replaced->b);
-            SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_CHECK_GC(145);
-    Any held145 = py::dyn::getattr(site_c_1, py::box(part_replaced_result));
-            SNK_KEEP(held145); SNK_DROP(part_replaced_result); SNK_CHECK_GC(145);
+    Data* data_2 = py::init_rooted(py::make<Data>(), a_1, b_1);
+            SNK_KEEP(data_2); SNK_DROP(a_1, b_1); SNK_CHECK_GC(145);
+    Any obj = py::box(data_2);  SNK_KEEP(obj); SNK_DROP(data_2); SNK_GC();
+    Any replace_1 = ::snk::_dyn_dataclasses::replace(obj,
+            dict<str, Any>{{"a", py::box(list<Any>{py::box(str("e"))})}});
+            SNK_KEEP(replace_1); SNK_DROP(a, obj); SNK_CHECK_GC(145);
+    Any held145 = py::dyn::getattr(site_c_1, replace_1);
+            SNK_KEEP(held145); SNK_DROP(replace_1); SNK_CHECK(145);
     Any copy_3 = ::snk::copy::copy(d);  SNK_KEEP(copy_3); SNK_CHECK(145);
     Any held145_2 = py::dyn::is_exactly<Data>(copy_3) ? py::dyn::as_a<Data>(copy_3)->b
             : py::dyn::getattr(site_b_1, copy_3);
@@ -552,6 +553,7 @@ void snk_h_top()
     ::snk::copy::snk_h_init();  SNK_ROOTS((K*) k_1);
     dynamic_class_called::snk_u_Zudyncls_PairZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_class_called::K0 = py::stored_global<Any>(Any());  SNK_GC();
+    ::snk::_dyn_dataclasses::snk_h_init();  SNK_CHECK(8);
 
     dynamic_class_called::snk_u_Zudyncls_PairZd_Zufields =
             py::stored_global<Any>(py::box(

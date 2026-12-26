@@ -168,6 +168,50 @@ file gc.impl.cpp ../../stdlib/gc.py
 49 59 if generation < 0 or generation > 2:
 51 60 raise ValueError("invalid generation")
 54 61 _collect()
+file _dyn_dataclasses.cppm ../../stdlib/_dyn_dataclasses.py
+37 15 class Field:
+g 103
+104 15 class Field:
+g 106
+107 15 class Field:
+file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
+35 16 def __init__(self, name, options):
+39 17 self.name = name
+43 18 self.init = options & 8 != 0
+47 19 self.repr = options & 1 != 0
+51 20 self.compare = options & 2 != 0
+55 21 self.kw_only = options & 16 != 0
+62 23 def __repr__(self):
+67 24 raise TypeError("the text of a dataclasses.Field is not supported by Snakehead yet")
+76 27 def _names(obj):
+80 28 """The names of the fields of an object of a dataclass, or None"""
+84 29 if isinstance(obj, type):
+88 30 return None
+90 31 found = _dataclass_fields(obj)
+93 32 return None if found is None else found[::2]
+110 41 def fields(class_or_instance):
+114 42 """Return a tuple describing the fields of this dataclass.
+119 47 found = _dataclass_fields(class_or_instance)
+121 48 if found is None:
+123 49 raise TypeError("must be called with a dataclass type or instance")
+128 50 return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
+171 132 def replace(obj, /, **changes):
+187 133 """Return a new object replacing specified fields with new values.
+190 137 if _names(obj) is None:
+193 138 raise TypeError("replace() should be called on dataclass instances")
+208 139 for f in fields(obj):
+221 140 if not f.init:
+229 142 if f.name in changes:
+237 143 raise TypeError(f"field {f.name} is declared with "
+247 146 continue
+251 147 if f.name not in changes:
+257 148 changes[f.name] = getattr(obj, f.name)
+269 149 return type(obj)(**changes)
+281 12 import copy
+286 0 
+290 80 def asdict(obj, *, dict_factory=dict):
+296 119 def astuple(obj, *, tuple_factory=tuple):
+303 12 import copy
 file dynamic_class_called.cppm dynamic_class_called.py
 32 19 class N:
 46 32 class K:
@@ -212,87 +256,87 @@ g 461
 g 464
 465 105 class Stored:
 file dynamic_class_called.impl.cpp dynamic_class_called.py
-32 33 def __init__(self, x):
-37 34 if x is not None:
-38 35 x.m()
-42 36 self.x = x
-f 33 43 33 __init__
-46 40 def __init__(self, x, *more, key=None):
-51 41 churn(50)
-53 42 self.x = [x, len(more), key]
-56 43 churn(50)
-f 47 57 40 __init__
-60 47 def __init__(self, x):
-64 48 churn(20)
-65 49 super().__init__(x, 1, 2, key="k")
-68 50 self.y = str(x)
-f 61 71 47 __init__
-74 54 def __init__(self, what):
-78 55 churn(20)
-80 56 super().__init__(what + "!")
-82 57 self.what = what
-83 58 churn(20)
-f 75 84 54 __init__
-95 66 def __post_init__(self):
-100 67 churn(20)
-101 68 self.c = [self.a]
-f 96 102 66 __post_init__
-112 71 Pair = namedtuple("Pair", "a b")
-f 113 128 71 _make
-f 132 144 71 __repr__
-147 75 def __init__(self, x):
-151 76 churn(5)
-152 77 self.x = [x]
-f 148 153 75 __init__
-156 79 def __deepcopy__(self, memo):
-160 80 churn(5)
-166 81 made = type(self)(copy.deepcopy(self.x, memo))
-180 82 churn(5)
-181 83 return made
-f 157 182 79 __deepcopy__
-185 88 def __init__(self, x):
-189 89 self.x = [x]
-190 90 churn(50)
-f 186 191 88 __init__
-194 94 def __init__(self, x):
-198 95 if x is not None:
-199 96 churn(x)
-f 195 202 94 __init__
-205 100 def __init__(self, what):
-210 101 super().__init__(what + "?")
-213 102 churn(20)
-f 206 214 100 __init__
-217 106 def __init__(self, x):
-221 107 self.x = [x]
-222 108 churn(5)
-f 218 223 106 __init__
-226 110 def __copy__(self):
-233 111 return type(self)(self.x)
-f 227 247 110 __copy__
-250 113 def __deepcopy__(self, memo):
-258 114 return type(self)(copy.deepcopy(self.x, memo))
-f 251 272 113 __deepcopy__
-275 20 def __init__(self, n):
-277 21 self.n = n
-281 23 def m(self):
-285 24 if self.n == 0:
-291 25 return 1
-294 26 x = [N(self.n - 1)][0]
-297 27 type(K0)(x)
-301 28 type(K0)(x)
-304 29 return 1
-f 282 305 23 m
-308 11 def churn(n):
-312 12 t = 0
-320 13 for i in range(n):
-339 14 t += len([i, str(i)])
-351 13 for i in range(n):
-353 14 t += len([i, str(i)])
-361 15 gc.collect()
-362 16 return t
-f 309 363 11 churn
-366 120 def main():
-383 121 print(type(K0)([N(9)][0]).x.n)
+33 33 def __init__(self, x):
+38 34 if x is not None:
+39 35 x.m()
+43 36 self.x = x
+f 34 44 33 __init__
+47 40 def __init__(self, x, *more, key=None):
+52 41 churn(50)
+54 42 self.x = [x, len(more), key]
+57 43 churn(50)
+f 48 58 40 __init__
+61 47 def __init__(self, x):
+65 48 churn(20)
+66 49 super().__init__(x, 1, 2, key="k")
+69 50 self.y = str(x)
+f 62 72 47 __init__
+75 54 def __init__(self, what):
+79 55 churn(20)
+81 56 super().__init__(what + "!")
+83 57 self.what = what
+84 58 churn(20)
+f 76 85 54 __init__
+96 66 def __post_init__(self):
+101 67 churn(20)
+102 68 self.c = [self.a]
+f 97 103 66 __post_init__
+113 71 Pair = namedtuple("Pair", "a b")
+f 114 129 71 _make
+f 133 145 71 __repr__
+148 75 def __init__(self, x):
+152 76 churn(5)
+153 77 self.x = [x]
+f 149 154 75 __init__
+157 79 def __deepcopy__(self, memo):
+161 80 churn(5)
+167 81 made = type(self)(copy.deepcopy(self.x, memo))
+181 82 churn(5)
+182 83 return made
+f 158 183 79 __deepcopy__
+186 88 def __init__(self, x):
+190 89 self.x = [x]
+191 90 churn(50)
+f 187 192 88 __init__
+195 94 def __init__(self, x):
+199 95 if x is not None:
+200 96 churn(x)
+f 196 203 94 __init__
+206 100 def __init__(self, what):
+211 101 super().__init__(what + "?")
+214 102 churn(20)
+f 207 215 100 __init__
+218 106 def __init__(self, x):
+222 107 self.x = [x]
+223 108 churn(5)
+f 219 224 106 __init__
+227 110 def __copy__(self):
+234 111 return type(self)(self.x)
+f 228 248 110 __copy__
+251 113 def __deepcopy__(self, memo):
+259 114 return type(self)(copy.deepcopy(self.x, memo))
+f 252 273 113 __deepcopy__
+276 20 def __init__(self, n):
+278 21 self.n = n
+282 23 def m(self):
+286 24 if self.n == 0:
+292 25 return 1
+295 26 x = [N(self.n - 1)][0]
+298 27 type(K0)(x)
+302 28 type(K0)(x)
+305 29 return 1
+f 283 306 23 m
+309 11 def churn(n):
+313 12 t = 0
+321 13 for i in range(n):
+340 14 t += len([i, str(i)])
+352 13 for i in range(n):
+354 14 t += len([i, str(i)])
+362 15 gc.collect()
+363 16 return t
+f 310 364 11 churn
+367 120 def main():
+384 121 print(type(K0)([N(9)][0]).x.n)
 413 122 for make in [Late, Below, Copied, First, Stored]:
 419 123 made = make(7)
 420 124 churn(20)
@@ -319,12 +363,13 @@ l 474 479
 499 143 print(pair, pair._replace(b=[3]))
 508 144 d = Data("d")
 516 145 print(replace(Data("d"), a=["e"]).c, copy.copy(d).b, copy.deepcopy(d).c)
-538 146 print(copy.deepcopy(Copied("z")).x)
-f 367 545 120 main
-548 5 import copy
-553 0 
-556 71 Pair = namedtuple("Pair", "a b")
-561 117 K0 = K(None)
-564 149 main()
-f 549 565 1 <module>
-569 5 import copy
+539 146 print(copy.deepcopy(Copied("z")).x)
+f 368 546 120 main
+549 5 import copy
+554 0 
+556 8 from dataclasses import dataclass, field, replace
+558 71 Pair = namedtuple("Pair", "a b")
+563 117 K0 = K(None)
+566 149 main()
+f 550 567 1 <module>
+571 5 import copy

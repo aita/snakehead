@@ -336,13 +336,13 @@ inline const py::dyn::Method snk_dyn_Data_methods_[] = {
 };
 inline const py::dyn::Param snk_dyn_Data_init_[] = {{"a", 0, false}, {"b", 0, true}};
 inline const py::dyn::DataField snk_dyn_Data_data_[] = {
-    {"a", 7},
-    {"b", 7},
+    {"a", 15},
+    {"b", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Data_{&Data::descriptor, snk_dyn_Data_fields_, 2,
         snk_dyn_Data_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Data*>(o)->dyn_attrs_; }, snk_dyn_Data_init_, 2,
-        nullptr, "Data.__init__", 3, snk_dyn_Data_data_, 2, &py::dyn::clone_object<Data>};
+        nullptr, "Data.__init__", 131, snk_dyn_Data_data_, 2, &py::dyn::clone_object<Data>};
 inline const bool snk_dyn_Data_registered_ = py::dyn::register_class(&snk_dyn_Data_);
 
 // the names of class Pair for dynamic code (snakehead::dyn::ClassTable)
@@ -368,8 +368,8 @@ inline const py::dyn::Field snk_dyn_Pair_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_Pair_init_[] = {{"a", 0, false}, {"b", 0, false}};
 inline const py::dyn::DataField snk_dyn_Pair_data_[] = {
-    {"a", 7},
-    {"b", 7},
+    {"a", 15},
+    {"b", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_fields_, 2,
         snk_dyn_Pair_methods_, 2, snk_dyn_Pair_attrs_, 1, nullptr, snk_dyn_Pair_init_, 2,

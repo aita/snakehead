@@ -279,7 +279,7 @@ Any parse_basic_str(Any src, Any pos, Any multiline);
 Any parse_value(Any src, Any pos, Any parse_float);
 
 // L707: def is_unicode_scalar_value(codepoint):
-SNK_SMALL Any is_unicode_scalar_value(Any codepoint);
+Any is_unicode_scalar_value(Any codepoint);
 
 // L723: def safe_parse_float(float_str):
 struct safe_parse_float_closure_2 {
