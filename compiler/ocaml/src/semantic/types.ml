@@ -752,7 +752,7 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript ({ desc = A.Name "dict"; _ }, _) -> error e.loc "write dict[K, V] or set[T]"
   | A.Subscript ({ desc = A.Name "Annotated"; _ }, _) when annotated_parts menv e <> None -> (
     match Option.get (annotated_parts menv e) with
-    (* a cdata: the first extra says its C type (docs/hosts.md, "snakehead.ffi") *)
+    (* a cdata: the first extra says its C type (docs/ffi.md, "snakehead.ffi") *)
     | { desc = A.Attribute ({ desc = A.Name r; _ }, "CData"); _ }, x :: _ when ffi_module menv r <> None -> (
       match x.desc with
       | A.Constant (A.Str text) -> !cdata_annotation (Option.get (ffi_module menv r)) x.loc text
