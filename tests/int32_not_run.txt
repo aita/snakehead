@@ -187,3 +187,4 @@ vm_dynamic_set_constants: hash() is a 32-bit machine's, and an order or a compar
 vm_dynamic_sets: ints past 32 bits
 wrap_i64_big: ints past 32 bits
 fstring_counter_and_call: ints past 64 bits
+std_hashlib_small_ints: ints past 32 bits
