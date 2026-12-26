@@ -8419,6 +8419,9 @@ Any getitem_other(Any a, Any key)
     }
     return getitem_rest(a, key);
 }
+Any empty_set() { return settled(set_any(new_set())); }
+void include(const Any& set, const Any& element) { set_add(static_cast<SetObj*>(set.object_unchecked()), element); }
+
 Any getitem_rest(Any a, Any key)
 {
     if (a.type() == &StrObject::descriptor && two_small(key, key)) {

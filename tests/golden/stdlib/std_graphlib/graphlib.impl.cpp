@@ -594,7 +594,7 @@ Any TopologicalSorter::_find_cycle()
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_8, (Any) tmp_9, (Int) tmp_13, (Any) tmp_17);
     stack = py::box(list<Any>());  SNK_KEEP(stack);
     itstack = py::box(list<Any>());  SNK_KEEP(itstack);
-    seen = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(seen); SNK_CHECK(220);
+    seen = py::dyn::empty_set();  SNK_KEEP(seen); SNK_CHECK(220);
     node2stacki = py::dyn::run(py::dyn::Op(49), "dict_of", {});
             SNK_KEEP(node2stacki); SNK_CHECK(221);
     Any _dyn_node_223_8;  SNK_KEEP(_dyn_node_223_8);

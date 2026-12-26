@@ -320,8 +320,6 @@ void snk_h_top()
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
     py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
-    static constinit const py::dyn::Site site_add_1{"add"};
-    static constinit const py::dyn::Site site_add_2{"add"};
     dynamic_types_kept::PAIR = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::snk_h_default_sameZd_t = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::mixed = py::stored_global<Any>(py::dyn::unbound());
@@ -810,7 +808,7 @@ void snk_h_top()
         // L115: print(one, len(set(one[i] for i in range(3))), len(dict((one[i], i) for i in
         //         range(3))), len({one[i] for i in range(2)}))
         Any one_1 = dynamic_types_kept::one;  SNK_KEEP(one_1);
-        Any comp_14 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp_14); SNK_CHECK(115);
+        Any comp_14 = py::dyn::empty_set();  SNK_KEEP(comp_14); SNK_CHECK(115);
         bool part_running_3 = false;
         SNK_TRY {
             for (std::int64_t i_6 = 0; i_6 < 3; i_6++) {  SNK_GC();
@@ -819,7 +817,7 @@ void snk_h_top()
                 Any part_element = py::dyn::getitem(one_2, py::box(Int(i_6)));
                         SNK_DROP(one_2); SNK_CHECK(115);
                 part_running_3 = false;
-                py::dyn::callmethod(site_add_1, comp_14, {part_element});  SNK_CHECK(115);
+                py::dyn::include(comp_14, part_element);  SNK_CHECK(115);
                 part_running_3 = true;
             }
         } SNK_EXCEPT(StopIteration, part_stop_3) {
@@ -831,7 +829,8 @@ void snk_h_top()
                     py::box(str("generator raised StopIteration"))), part_stop_3), 115);
         } SNK_END_TRY
         Int tmp_23 = py::dyn::len(comp_14);  SNK_KEEP(tmp_23); SNK_CHECK(115);
-        Any comp_15 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_15); SNK_CHECK(115);
+        Any comp_15 = py::dyn::run(py::dyn::Op(49), "dict", {});
+                SNK_KEEP(comp_15); SNK_DROP(comp_14); SNK_CHECK(115);
         bool part_running_4 = false;
         SNK_TRY {
             for (std::int64_t i_7 = 0; i_7 < 3; i_7++) {  SNK_GC();
@@ -853,14 +852,13 @@ void snk_h_top()
                     py::with_cause(py::exception_with<RuntimeError>(
                     py::box(str("generator raised StopIteration"))), part_stop_4), 115);
         } SNK_END_TRY
-        Int tmp_24 = py::dyn::len(comp_15);  SNK_KEEP(tmp_24); SNK_CHECK(115);
-        Any comp_16 = py::dyn::run(py::dyn::Op(49), "set", {});
-                SNK_KEEP(comp_16); SNK_DROP(comp_14, comp_15); SNK_CHECK(115);
+        Int tmp_24 = py::dyn::len(comp_15);  SNK_KEEP(tmp_24); SNK_DROP(comp_15); SNK_CHECK(115);
+        Any comp_16 = py::dyn::empty_set();  SNK_KEEP(comp_16); SNK_CHECK(115);
         for (std::int64_t i_8 = 0; i_8 < 2; i_8++) {  SNK_GC();
             Any one_4 = dynamic_types_kept::one;  SNK_KEEP(one_4);
             Any tmp_25 = py::dyn::getitem(one_4, py::box(Int(i_8)));
                     SNK_DROP(one_4); SNK_CHECK(115);
-            py::dyn::callmethod(site_add_2, comp_16, {tmp_25});  SNK_CHECK(115);
+            py::dyn::include(comp_16, tmp_25);  SNK_CHECK(115);
         }
         Int tmp_26 = py::dyn::len(comp_16);  SNK_DROP(comp_16); SNK_CHECK(115);
         py::print(one_1, tmp_23, tmp_24, tmp_26);  SNK_DROP(one_1); SNK_CHECK(115);

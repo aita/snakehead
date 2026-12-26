@@ -7,7 +7,7 @@
 open Hir
 module Rewrite = Rewrite
 
-let rewrites : Rewrite.t list = [ Simplify.rewrite; Fuse.rewrite; Concat.rewrite; Probe.rewrite ]
+let rewrites : Rewrite.t list = [ Simplify.rewrite; Fuse.rewrite; Concat.rewrite; Probe.rewrite; Bounds.rewrite ]
 
 (* -- the switches ------------------------------------------------------------------ *)
 
@@ -26,9 +26,10 @@ let names ~where text =
   ns
 
 (* What to leave out: the command line's --no-opt[=NAMES] ([Some ""]: all), then the environment's
-   SNAKEHEAD_NO_OPT (1: all; 0 or empty: not set), then the project's build(opt=...). *)
-let configure ~(command : string option) ~(project : Semantic.Project.opt) =
-  off := (match (command, Sys.getenv_opt "SNAKEHEAD_NO_OPT", project) with
+   SNAKEHEAD_NO_OPT (1: all; 0 or empty: not set), then the project's build(opt=...). [small]: a build for size
+   (--size=small), which has no loop twice. *)
+let configure ~small ~(command : string option) ~(project : Semantic.Project.opt) =
+  off := (if small then [ Bounds.rewrite.name ] else []) @ (match (command, Sys.getenv_opt "SNAKEHEAD_NO_OPT", project) with
       | Some "", _, _ -> all
       | Some text, _, _ -> names ~where:"--no-opt" text
       | None, Some "1", _ -> all

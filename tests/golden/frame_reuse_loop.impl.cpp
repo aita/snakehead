@@ -134,16 +134,16 @@ void plain()
 void fresh()
 {
     SNK_DEF("fresh", 60, void);
-    SNK_ROOTS((py::stack<Peek>) peek_obj, (py::stack<Sub>) sub_obj, (Peek*) p, (Int) i, (Sub*) s);
+    SNK_ROOTS((py::stack<Peek>) peek_obj, (py::stack<Sub>) sub_obj, (Peek*) p, (Sub*) s);
 
     py::stack<Peek> peek_obj;  SNK_KEEP(peek_obj);
     py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
     Peek* p = py::init(peek_obj.make(), nullptr, -1);  SNK_KEEP(p); SNK_CHECK_GC(61);
-    Int i = 0;  SNK_KEEP(i);
+    std::int64_t i = 0;
     while (i < 4) {  SNK_GC_POLL(63);
-        p = py::init(py::make<Peek>(), p, i);  SNK_KEEP(p); SNK_CHECK(64);
+        p = py::init(py::make<Peek>(), p, py::small(i));  SNK_KEEP(p); SNK_CHECK(64);
         py::print(p->k, p->seen);  SNK_CHECK(65);
-        i += 1;  SNK_KEEP(i);
+        i += 1;
     }
             SNK_DROP(p);
     Sub* s = py::init(sub_obj.make(), nullptr, 9);  SNK_KEEP(s); SNK_CHECK_GC(67);

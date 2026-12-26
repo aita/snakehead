@@ -222,7 +222,7 @@ Any sample(Any population, Any k)
             }
         }
     } else {
-        selected = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(selected); SNK_CHECK(44);
+        selected = py::dyn::empty_set();  SNK_KEEP(selected); SNK_CHECK(44);
         // L45: for i in range(k):
         //          j = random.randrange(n)
         //          while j in selected:

@@ -1488,7 +1488,7 @@ template <class T> Iterator<tuple_of<T>>* permutations(Iterator<T>* iterable,
             SNK_DROP(generator_1, x); SNK_CHECK(491);
     list<T> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
     std::int64_t n = py::len(pool).value();
-    Int k = r == none ? Int(n) : *r;  SNK_KEEP(k);
+    Int k = r == none ? py::small(n) : *r;  SNK_KEEP(k);
     if (k < 0) {
         // L495: raise ValueError("r must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 495);

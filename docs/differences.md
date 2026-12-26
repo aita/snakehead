@@ -370,7 +370,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   without calling it, takes the object as a Protocol, or calls it with arguments or for a result that it cannot pass through the look-up,
   a compile-time error says so.
 - An object of a dynamic class below a typed exception class, or of a dynamic `@dataclass(slots=True)` below a typed dataclass, takes no attribute
-  that its classes do not set: `o.run = f` raises AttributeError. One of a dynamic class below a typed class has no `__dict__` either.
+  that its classes do not set: `o.run = f` raises AttributeError.
 - `is` of two ints, two floats or two complex numbers of dynamic code compares their values, as PyPy's does: `x + 1 is y + 1` is True
   where the sums are equal, and CPython's answer depends on what it keeps (small ints, a constant used twice).
 - **A `sqlite3` cursor dropped in the middle of its rows** (`con.execute("select v from t").fetchone()`) holds its

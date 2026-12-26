@@ -43,33 +43,33 @@ f 153 162 36 keyed
 169 41 return {k: [(k, a)] for k in range(2)}
 f 166 176 40 dl
 179 44 def sets(a):
-184 45 return {(a, k) for k in range(1)}
-f 180 192 44 sets
-195 48 def default():
-199 49 return [("a b".split(), 1) for _ in range(1)]
-f 196 207 48 default
-210 52 def typed(n: int):
-214 53 xs = [i for i in range(n)]
-246 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
-273 55 zs = [(xs, n, None, 1.5, True)]
-279 56 return (ys, zs)
-f 211 282 52 typed
-285 79 def annotated(n: int):
-289 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
-320 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
-351 82 return [ys, n, fs, (ys, fs)]
-f 286 361 79 annotated
-364 0 
-380 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
-410 68 print(r)
-415 69 q = Q(3)
-417 70 q.add("s")
-419 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-430 72 s = f(1, 2)
-432 73 s[0] = (0, 0)
-434 74 s.append(None)
-437 75 for x in s:
-444 76 print(x)
-450 85 print(annotated(2))
-f 365 452 1 <module>
-456 0 
+183 45 return {(a, k) for k in range(1)}
+f 180 188 44 sets
+191 48 def default():
+195 49 return [("a b".split(), 1) for _ in range(1)]
+f 192 203 48 default
+206 52 def typed(n: int):
+210 53 xs = [i for i in range(n)]
+242 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
+269 55 zs = [(xs, n, None, 1.5, True)]
+275 56 return (ys, zs)
+f 207 278 52 typed
+281 79 def annotated(n: int):
+285 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
+316 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
+347 82 return [ys, n, fs, (ys, fs)]
+f 282 357 79 annotated
+360 0 
+376 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
+406 68 print(r)
+411 69 q = Q(3)
+413 70 q.add("s")
+415 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
+426 72 s = f(1, 2)
+428 73 s[0] = (0, 0)
+430 74 s.append(None)
+433 75 for x in s:
+440 76 print(x)
+446 85 print(annotated(2))
+f 361 448 1 <module>
+452 0 

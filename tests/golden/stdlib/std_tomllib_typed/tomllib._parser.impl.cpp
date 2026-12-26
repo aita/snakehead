@@ -200,9 +200,9 @@ void Flags::set(Any key, Any flag, Any recursive)
         if (tmp_4) {
             // L213: cont[k] = {"flags": set(), "recursive_flags": set(), "nested": {}}
             Any snk_u = py::box(str("flags"));  SNK_KEEP(snk_u);
-            Any tmp_5 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_5); SNK_CHECK(213);
+            Any tmp_5 = py::dyn::empty_set();  SNK_KEEP(tmp_5); SNK_CHECK(213);
             Any snk_u_1 = py::box(str("recursive_flags"));  SNK_KEEP(snk_u_1);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_6); SNK_CHECK(213);
+            Any tmp_6 = py::dyn::empty_set();  SNK_KEEP(tmp_6); SNK_CHECK(213);
             Any snk_u_2 = py::box(str("nested"));  SNK_KEEP(snk_u_2);
             Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
                     SNK_KEEP(tmp_7); SNK_CHECK(213);
@@ -224,9 +224,9 @@ void Flags::set(Any key, Any flag, Any recursive)
     if (tmp_10) {
         // L216: cont[key_stem] = {"flags": set(), "recursive_flags": set(), "nested": {}}
         Any snk_u_3 = py::box(str("flags"));  SNK_KEEP(snk_u_3);
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_11); SNK_CHECK(216);
+        Any tmp_11 = py::dyn::empty_set();  SNK_KEEP(tmp_11); SNK_CHECK(216);
         Any snk_u_4 = py::box(str("recursive_flags"));  SNK_KEEP(snk_u_4);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_12); SNK_CHECK(216);
+        Any tmp_12 = py::dyn::empty_set();  SNK_KEEP(tmp_12); SNK_CHECK(216);
         Any snk_u_5 = py::box(str("nested"));  SNK_KEEP(snk_u_5);
         Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
                 SNK_KEEP(tmp_13); SNK_CHECK(216);

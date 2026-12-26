@@ -289,7 +289,6 @@ void groups()
 
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_discard_1{"discard"};
-    static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_union_1{"union"};
     static constinit const py::dyn::Site site_intersection_1{"intersection"};
     static constinit const py::dyn::Site site_intersection_2{"intersection"};
@@ -323,12 +322,12 @@ void groups()
             SNK_CHECK_GC(57);
     Any held57_5 = py::dyn::run(py::dyn::Op(49), "sorted", {s});
             SNK_KEEP(held57_5); SNK_CHECK_GC(57);
-    Any held57_6 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(held57_6); SNK_CHECK_GC(57);
+    Any held57_6 = py::dyn::empty_set();  SNK_KEEP(held57_6); SNK_CHECK_GC(57);
     Any held57_7 = py::dyn::run(py::dyn::Op(49), "set", {py::box(str("aa"))});
             SNK_KEEP(held57_7); SNK_CHECK_GC(57);
-    Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK_GC(57);
+    Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK_GC(57);
     for (std::int64_t x = 0; x < 10; x++) {  SNK_GC();
-        py::dyn::callmethod(site_add_2, comp, {py::box(Int(py::mod64(x, 3)))});  SNK_CHECK(57);
+        py::dyn::include(comp, py::box(Int(py::mod64(x, 3))));  SNK_CHECK(57);
     }
     py::print_in_turn(held57, held57_2, held57_3, held57_4, held57_5, held57_6, held57_7, comp);
             SNK_CHECK_GC(57);
@@ -362,7 +361,7 @@ void groups()
             SNK_KEEP(tmp_4); SNK_CHECK_GC(61);
     c = py::dyn::run(py::dyn::Op(49), "set", {tmp_4});  SNK_KEEP(c); SNK_CHECK_GC(61);
     // L62: c -= {0} if False else set()
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(62);
+    Any tmp_5 = py::dyn::empty_set();  SNK_KEEP(tmp_5); SNK_CHECK_GC(62);
     c = py::dyn::isub(c, tmp_5);  SNK_KEEP(c); SNK_CHECK(62);
     // L63: c.difference_update(range(0, 20, 2))
     Any tmp_6 = py::dyn::method_there(site_difference_update_1, c);  SNK_KEEP(tmp_6); SNK_CHECK(63);

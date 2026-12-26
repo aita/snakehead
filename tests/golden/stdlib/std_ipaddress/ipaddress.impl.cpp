@@ -1139,37 +1139,49 @@ Int _v6_from_string(str text)
 str _v6_to_string(Int ip, Int count)
 {
     list<str> comp;
-    // L367: [f"{ip >> (16 * (count - 1 - i)) & 0xFFFF:x}" for i in range(count)]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = count;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), ip, count, comp, i_from_1, i_to_1,
+            SNK_ROOTS_IN(py::ctx(), ip, count, comp, (Int) i_from_1, (Int) i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<str>) hextets,
                     (Int) index_from_1, (Int) index_to_1, (py::RangeLoop<true>) index_range_1,
                     (Int) index_big_1, (list<str>) head, (list<str>) tail);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
+    // ints within these bounds: the loop in 64 bits; any other: the loop as written
+    if (py::within<58>(ip) && py::within<58>(count)) {
+        std::int64_t ip_2 = ip.value();
+        std::int64_t count_2 = count.value();
+        for (std::int64_t i = 0; i < count_2; i++) {
             comp.append(
-                    py::format(
-                    py::format_int(static_cast<std::int64_t>(
-                    py::own::low_bits(py::rshift(ip,
-                    py::own::mul<2>(Int(16), py::own::sub<1>(count - 1, i_big_1)))) & 65535ULL),
+                    py::format(py::format_int(py::rshift64(ip_2, 16 * (count_2 - 1 - i)) & 65535,
                     "x")));
         }
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            comp.append(
-                    py::format(
-                    py::format_int(static_cast<std::int64_t>(
-                    py::own::low_bits(py::rshift(ip,
-                    py::own::mul<2>(Int(16), py::own::sub<1>(count - 1,
-                    py::small(i))))) & 65535ULL), "x")));
+        // L367: [f"{ip >> (16 * (count - 1 - i)) & 0xFFFF:x}" for i in range(count)]
+        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+        Int i_to_1 = count;  SNK_KEEP(i_to_1);
+        std::int64_t i_a_1 = 0;
+        std::int64_t i_b_1 = 0;
+        bool i_cut_1 = false;
+        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+                SNK_KEEP(i_from_1, i_to_1);
+        if (i_cut_1) {
+            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                    SNK_KEEP(i_range_1);
+            Int i_big_1;  SNK_KEEP(i_big_1);
+            for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
+                comp.append(
+                        py::format(py::format_int(
+                        static_cast<std::int64_t>(
+                        py::own::low_bits(py::rshift(ip,
+                        py::own::mul<2>(Int(16), py::own::sub<1>(count - 1, i_big_1)))) & 65535ULL),
+                        "x")));
+            }
+        } else {
+            for (std::int64_t i_2 = i_a_1; i_2 < i_b_1; i_2++) {
+                comp.append(
+                        py::format(py::format_int(
+                        static_cast<std::int64_t>(
+                        py::own::low_bits(py::rshift(ip,
+                        py::own::mul<2>(Int(16), py::own::sub<1>(count - 1,
+                        py::small(i_2))))) & 65535ULL), "x")));
+            }
         }
     }
             SNK_DROP(count, ip);

@@ -685,7 +685,7 @@ let () =
       | Some s, _ | None, Some s -> Syntax.Int_mode.set s
       | None, None -> Syntax.Int_mode.set Syntax.Int_mode.Big
     end;
-    Opt.configure ~command:o.no_opt ~project:project.opt;
+    Opt.configure ~small:(Option.value o.small ~default:project.small) ~command:o.no_opt ~project:project.opt;
     let libs = Option.value (Option.bind (match o.libs with Some _ -> o.libs | None -> project.libs) Driver.Native.mode_of) ~default:Driver.Native.Auto in
     match cmd with
     | "check" ->

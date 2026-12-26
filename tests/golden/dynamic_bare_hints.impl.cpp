@@ -31,11 +31,11 @@ SNK_SMALL void Bag::init_(list<Any> items)
     this->items = py::stored<list<Any>>(this, items);
             SNK_ROOTS(this, items, (Any) tmp_1, (Any) tmp_2);
     // L17: self.seen = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    this->seen = py::stored<Any>(this, tmp_1);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
+            SNK_KEEP(tmp_1); SNK_DROP(items); SNK_CHECK_GC(17);
+    this->seen = py::stored<Any>(this, tmp_1);  SNK_DROP(tmp_1);
     // L18: self.names: set = set()
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set", {});
-            SNK_KEEP(tmp_2); SNK_DROP(items, tmp_1); SNK_CHECK_GC(18);
+    Any tmp_2 = py::dyn::empty_set();  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
     this->names = py::stored<Any>(this, tmp_2);  SNK_DROP(tmp_2);
     this->one = py::stored<tuple_of<Any>>(this, tuple_of<Any>{py::box(Int(1)), py::box(str("a"))});
             SNK_GC();

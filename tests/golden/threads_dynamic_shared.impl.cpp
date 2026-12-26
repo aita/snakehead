@@ -457,7 +457,7 @@ void snk_h_top()
     py::store_global(threads_dynamic_shared::t, py::stored_global<Any>(py::dyn::unbound()));
 
     // L11: SEEN = set()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    Any tmp_1 = py::dyn::empty_set();  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     py::store_global(threads_dynamic_shared::SEEN, py::stored_global<Any>(tmp_1));  SNK_CHECK(11);
     py::store_global(threads_dynamic_shared::OBJ, py::stored_global<Thing*>(py::make<Thing>()));
     // L13: TABLE = {}

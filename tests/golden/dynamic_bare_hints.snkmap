@@ -402,7 +402,7 @@ file dynamic_bare_hints.impl.cpp dynamic_bare_hints.py
 27 15 def __init__(self, items: list) -> None:
 31 16 self.items = items
 34 17 self.seen = {}
-37 18 self.names: set = set()
+38 18 self.names: set = set()
 40 19 self.one: tuple = (1, "a")
 f 28 42 15 __init__
 60 29 class Point(NamedTuple):
