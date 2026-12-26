@@ -1,0 +1,56 @@
+snakehead-sourcemap 1
+file text_order_later.cppm text_order_later.py
+54 3 class Box:
+72 24 class Pop:
+file text_order_later.impl.cpp text_order_later.py
+g 28
+34 4 def __init__(self) -> None:
+36 5 self.n = 1
+40 7 def __str__(self) -> str:
+46 8 return f"Box{self.n}"
+f 41 48 7 __str__
+g 51
+57 25 def __str__(self) -> str:
+62 26 xs.append("b")
+63 27 fs.append(2.5)
+64 28 bs.append(False)
+65 29 ns.append(2)
+67 30 ls[0].append(7)
+70 31 ba.append(65)
+71 32 d["b"] = 2
+72 33 s.add(2)
+73 34 box.n += 1
+74 35 return "p"
+f 58 75 25 __str__
+78 52 def grow() -> int:
+80 53 xs.append("c")
+81 54 return 3
+85 11 xs: list[str] = ["a"]
+114 12 fs: list[float] = [1.5]
+115 13 bs: list[bool] = [True]
+116 14 ns: list[int] = [1]
+117 15 ls: list[list[int]] = [[1]]
+118 16 ba = bytearray(b"x")
+120 17 d: dict[str, int] = {"a": 1}
+121 18 s: set[int] = {1}
+122 19 t: tuple[list[int], int] = (ns, 1)
+124 20 box = Box()
+125 21 opt: list[str] | None = xs
+129 38 print(f"{xs} {Pop()}")
+133 39 print(f"{fs} {Pop()}")
+137 40 print(f"{bs} {Pop()}")
+141 41 print(f"{ns} {Pop()}")
+145 42 print(f"{ls} {Pop()}")
+149 43 print(f"{ba} {Pop()}")
+153 44 print(f"{d} {Pop()}")
+157 45 print(f"{sorted(s)} {s} {Pop()}")
+163 46 print(f"{t} {Pop()}")
+167 47 print(f"{box} {Pop()} {box}")
+173 48 print(f"{opt} {len(xs)} {Pop()} {len(xs)}")
+180 49 print(f"{xs!r:>40} {Pop()!s:>3} {xs}")
+187 57 xs = ["a"]
+189 58 print(f"{xs} {grow()}")
+195 59 print(f"{xs} {grow() + 1:>4} {xs}")
+201 60 print(f"{xs} {grow() / 2:.2f} {xs}")
+f 86 207 1 <module>
+211 11 xs: list[str] = ["a"]
