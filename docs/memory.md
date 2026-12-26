@@ -6,7 +6,7 @@ You do not free memory: a garbage collector does. Three things differ from CPyth
 references:
 
 - **Objects are not freed the moment you let go of them.** Close files and other resources with `with`, not
-  by dropping them ([Differences](differences.md#when-generators-files-and-objects-are-closed)).
+  by dropping them ([Differences](differences.md#what-you-will-notice)).
 - **There is no `__del__`:**
 
   <!-- from: examples/err_del.err -->
