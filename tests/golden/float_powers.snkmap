@@ -1,0 +1,31 @@
+snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+43 181 def pow(x: float, y: float, /) -> float:
+55 46 inf: Final = float("inf")
+64 47 nan: Final = float("nan")
+71 46 inf: Final = float("inf")
+file float_powers.cppm float_powers.py
+file float_powers.impl.cpp float_powers.py
+20 8 def p(a: float, b: float) -> str:
+28 9 try:
+32 10 return str(a ** b)
+l 29 37
+41 12 return str(e)
+l 38 46
+47 9 try:
+f 21 49 8 p
+52 15 def q(a: float, b: float) -> str:
+60 16 try:
+64 17 return str(math.pow(a, b))
+l 61 68
+72 19 return str(e)
+l 69 77
+78 16 try:
+f 53 80 15 q
+83 3 import math
+94 5 inf = float("inf")
+101 22 for a in (0.0, -0.0, 1.0, 0.5, inf, -inf, float("nan")):
+114 23 print([p(a, b) for b in (inf, -inf, -1.0, -2.0, 0.0, float("nan"))], [q(a, b) for b in (inf, -inf, -1.0)])
+f 84 158 1 <module>
+161 3 import math

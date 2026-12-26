@@ -1,0 +1,8 @@
+snakehead-interface 1
+module float_powers (float_powers.py)
+imports math
+def p(a: float, b: float) -> str: may raise OverflowError, ValueError, RecursionError; may allocate
+def q(a: float, b: float) -> str: may raise OverflowError, ValueError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, UnicodeEncodeError, NameError, OverflowError, RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, UnicodeEncodeError, NameError, OverflowError, RecursionError, KeyboardInterrupt; may allocate
+cpp-interface 5a939c982a34c9f8335b51fc14edf807

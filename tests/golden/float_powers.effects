@@ -1,0 +1,8 @@
+[../../stdlib/math.py]
+pow: may raise ValueError, OverflowError; noalloc
+$init: may raise ValueError; noalloc
+[float_powers.py]
+p: may raise OverflowError; may allocate: line 10 allocates a str
+q: may raise OverflowError; may allocate: line 17 allocates a str
+$init: may raise ValueError, NameError, OverflowError; may allocate: line 22 allocates a list
+$start: may raise ValueError, NameError, OverflowError; may allocate: line 3 calls $init, which allocates a list (line 22)
