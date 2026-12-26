@@ -1,34 +1,27 @@
 snakehead-interface 1
 module value_dataclass_own_eq (value_dataclass_own_eq.py)
 imports math
-class Never: heap dataclass frozen
+class Never: value dataclass frozen
   field x: int
   dataclass eq repr; init(x: int)
   def __eq__(other: Never) -> bool: noalloc
   def __hash__() -> int: noalloc
-class Close: heap dataclass frozen
+class Close: value dataclass frozen
   field at: float
   dataclass eq repr; init(at: float)
   def __eq__(other: Close) -> bool: noalloc
   def __hash__() -> int: noalloc
-class Signed: heap dataclass frozen
+class Signed: value dataclass frozen
   field pair: Close
   field v: float
   dataclass eq repr; init(pair: Close, v: float)
   def __eq__(other: Signed) -> bool: may raise RecursionError; noalloc
   def __hash__() -> int: noalloc
-class Plain: value dataclass frozen
-  field x: int
-  field y: int
-  field note: float
-  dataclass eq repr; init(x: int, y: int, note: float = 0x1p-1)
-  def __eq__(other: Plain) -> bool: may raise RecursionError; noalloc
-  def __hash__() -> int: noalloc
-class Two: heap dataclass frozen
+class Two: value dataclass frozen
   field a: Never
   field b: int
   dataclass eq hash repr; init(a: Never, b: int)
-class Point: heap dataclass frozen
+class Point: value dataclass frozen
   field x: int
   field y: int
   dataclass eq repr; init(x: int, y: int)
@@ -45,4 +38,4 @@ def signed() -> None: may raise ValueError, RecursionError; may allocate
 def point() -> None: may raise KeyError, ValueError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, UnicodeEncodeError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, UnicodeEncodeError, KeyError, RecursionError; may allocate
-cpp-interface 4c6d520e13bd192645629ed080ab37f9
+cpp-interface ad39a78a395dd8dcd2ee5fba8b949fc7

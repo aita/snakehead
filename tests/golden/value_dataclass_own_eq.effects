@@ -8,14 +8,12 @@ Close.__eq__: noraise; noalloc
 Close.__hash__: noraise; noalloc
 Signed.__eq__: noraise; noalloc
 Signed.__hash__: noraise; noalloc
-Plain.__eq__: noraise; noalloc
-Plain.__hash__: noraise; noalloc
 Point.__eq__: noraise; noalloc
 Point.__hash__: noraise; noalloc
 Hashed.__hash__: noraise; noalloc
-never: may raise ValueError, KeyError; may allocate: line 88 allocates a Never object (it escapes: stored in a literal at line 89)
-close: may raise KeyError; may allocate: line 104 allocates a Close object (it escapes: passed to a built-in at line 105)
-signed: may raise ValueError; may allocate: line 111 allocates a Close object (it escapes: passed to Signed(), which keeps it at line 111)
-point: may raise KeyError, ValueError; may allocate: line 118 allocates a Never object (it escapes: passed to Two(), which keeps it at line 118)
-$init: may raise ValueError, KeyError; may allocate: line 126 calls never, which allocates a Never object (it escapes: stored in a literal at line 89) (line 88)
-$start: may raise ValueError, KeyError; may allocate: line 6 calls $init, which calls never, which allocates a Never object (it escapes: stored in a literal at line 89) (line 88)
+never: may raise ValueError, KeyError; may allocate: line 73 allocates a list
+close: may raise KeyError; may allocate: line 86 allocates a list
+signed: may raise ValueError; may allocate: line 93 allocates a list
+point: may raise KeyError, ValueError; may allocate: line 100 allocates a list
+$init: may raise ValueError, KeyError; may allocate: line 107 calls never, which allocates a list (line 73)
+$start: may raise ValueError, KeyError; may allocate: line 5 calls $init, which calls never, which allocates a list (line 73)
