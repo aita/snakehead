@@ -15,4 +15,4 @@ def give(n: int) -> Never | None: noalloc; escapes n
 def main() -> None: may raise KeyError, ValueError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, KeyError, RecursionError; may allocate
-cpp-interface c6987c357a3a4a711158fa9e9f63892c
+cpp-interface d67a7c2d1c19349eda3728c8686a5750

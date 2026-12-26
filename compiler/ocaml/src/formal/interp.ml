@@ -1616,7 +1616,10 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
        let tup v = xp F.PTuple (List.map (fun (f : field) -> as_val (F.Field (v, ci, field_index c f)) f.fty) compared) in
        (* a subclass's object compared with its base's is not modelled (CPython: NotImplemented) *)
        push pre (F.If (xp (F.PCmp F.Eq0) [ xp F.PTypeName [ va ]; xp F.PTypeName [ vb ] ], [], [ F.ExprStmt (F.Neg (F.Bool true)) ]));
-       compare op (tup va) (tup vb)
+       if is_namedtuple c then compare op (tup va) (tup vb)
+       else
+         (* (one dataclass object is not less than itself, whatever its fields say) *)
+         F.IfExp (xp F.PIs [ va; vb ], F.Bool (op = Syntax.Ast.LtE || op = Syntax.Ast.GtE), compare op (tup va) (tup vb))
      | _ -> assert false)
   | Compare (op, a, b) ->
     (* an int the checker promoted (the ToFloat at the int's own place) compares exactly; an
@@ -3071,7 +3074,7 @@ and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
     | `Count -> [ F.Assign (r, xp (F.PBin F.Add) [ F.Local r; int 1 ]) ] in
   let cl = fresh ctx in
   push pre (F.Assign (cl, c));
-  push pre (F.ListLoop (it, cl, k, [ F.If (xp F.PIs [ F.Local it; x ], on_hit, stmts_of hit_pre @ [ F.If (hit_e, on_hit, []) ]);
+  push pre (F.ListLoop (it, cl, k, [ F.If (same_object env elt (F.Local it) x, on_hit, stmts_of hit_pre @ [ F.If (hit_e, on_hit, []) ]);
                                      F.Assign (n, xp (F.PBin F.Add) [ F.Local n; int 1 ]) ]));
   (match kind with
    | `Index -> push pre (F.If (xp (F.PCmp F.Eq0) [ F.Local r; int (-1) ],
@@ -3081,6 +3084,26 @@ and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
    | _ -> ());
   F.Local r
 
+(* Whether two values of type t (each a local) are the same object, as a container asks before their ==. One held by value has no
+   identity: two whose fields have the same bits are the same (a nan is any other, 0.0 is not -0.0), as compiled code takes them. *)
+and same_object env (t : ty) (a : F.expr) (b : F.expr) : F.expr =
+  match[@warning "-4"] t with
+  | TClass c when (canon c).value ->
+    let c = canon c in
+    List.fold_left (fun e (f : field) ->
+        let of_ o = F.Field (o, cls_index env c, field_index c f) in
+        let same = match[@warning "-4"] f.fty with
+          | TClass _ -> same_object env f.fty (of_ a) (of_ b)
+          | TFloat | TFixed F32 -> let text o = F.X (F.XShow true, [ of_ o ]) in xp (F.PCmp F.Eq0) [ text a; text b ]
+          | _ -> same_item (of_ a) (of_ b) in
+        if e = F.Bool true then same else F.And (e, same)) (F.Bool true) (layout c)
+  | TOptional (TClass c as t) when (canon c).value ->
+    F.IfExp (F.Or (xp F.PIs [ a; F.None_ ], xp F.PIs [ b; F.None_ ]), xp F.PIs [ a; b ], same_object env t a b)
+  | _ -> xp F.PIs [ a; b ]
+
+(* Two items of a container are the same nan or equal, as `in` asks it *)
+and same_item (a : F.expr) (b : F.expr) : F.expr = xp F.PContains [ a; xp F.PTuple [ b ] ]
+
 (* == of two values of type t that may hold objects with a user __eq__, as CPython's
    containers compare their items (PyObject_RichCompareBool: the same object is equal, else
    ==): lists by length first, tuples item by item, dicts by each key's value *)
@@ -3089,12 +3112,13 @@ and deep_eq env ctx pre (t : ty) (a : F.expr) (b : F.expr) : F.expr =
   let r = fresh ctx in
   let eqs t x y = let sub = ref [] in let e = deep_eq env ctx sub t x y in (List.rev !sub, e) in
   (match t with
-   | _ when not (user_eq t) -> push pre (F.Assign (r, xp (F.PCmp F.Eq0) [ a; b ]))
+   (* (an item: a nan is the same as a nan, as `in` takes it) *)
+   | _ when not (user_eq t) -> push pre (F.Assign (r, same_item a b))
    | TClass _ | TOptional (TClass _) ->
      (* the same object; None against an object: the object's __eq__ with None *)
      let sub = ref [] in
      let e = rich_eq env ctx sub ~ne:false t t a b in
-     push pre (F.If (xp F.PIs [ a; b ], [ F.Assign (r, F.Bool true) ], stmts_of sub @ [ F.Assign (r, e) ]))
+     push pre (F.If (same_object env t a b, [ F.Assign (r, F.Bool true) ], stmts_of sub @ [ F.Assign (r, e) ]))
    | TOptional t' ->
      let st, e = eqs t' a b in
      push pre (F.If (xp F.PIs [ a; b ], [ F.Assign (r, F.Bool true) ],
@@ -3344,7 +3368,7 @@ and user_lookup env ctx pre ~is_set (kt : ty) (c : F.expr) (tab : F.expr) (hx : 
   let eq_pre, eq_e = let sub = ref [] in let e = rich_eq env ctx sub ~ne:false kt kt ith x in (stmts_of sub, e) in
   push pre (F.ListLoop (it, l, k,
     [ F.If (xp F.PContains [ ith; tab ], [], [ stuck ]);
-      F.If (xp F.PIs [ ith; x ], (F.If (xp (F.PCmp F.NotEq) [ xp F.PGetItem [ tab; ith ]; hx ], [ stuck ], []) :: hit), []);
+      F.If (same_object env kt ith x, (F.If (xp (F.PCmp F.NotEq) [ xp F.PGetItem [ tab; ith ]; hx ], [ stuck ], []) :: hit), []);
       F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ tab; ith ]; hx ],
             [ F.Assign (cnt, xp (F.PBin F.Add) [ F.Local cnt; int 1 ]);
               (* a set's probes run linearly for nine slots, then jump: past that its order is the table's *)
@@ -6099,15 +6123,15 @@ and translate_plain env (k : key) : F.func =
                         F.X (F.XShow true, [ F.Field (F.Local 0, ci, 1) ]); str ">" ])) ] }
   | KFlagOf e ->
     (* the value's member, or a new combination named by its members of one bit in the order
-       of their bits (bits no member has as a number); None when it has none of their bits *)
+       they are defined (bits no member has as a number); None when it has none of their bits *)
     let ci = enum_index env e in
     let d = F.Global (flags_global env ci) in
     let r = 1 and parts = 2 and rest = 3 in
-    let bits = List.sort (fun a b -> Z.compare (fst a) (fst b))
-        (List.filter_map (fun k -> let v = flag_value e k in
-                           (* the first member of that value *)
-                           if index_of (fun a (_, b) -> (match b with EInt x -> Z.equal (Z.of_int64 x) a | (EStr _) -> false)) v e.members = Some k
-                           then Some (v, fst (List.nth e.members k)) else None) (canonical_index e)) in
+    let bits =
+      List.filter_map (fun k -> let v = flag_value e k in
+                        (* the first member of that value *)
+                        if index_of (fun a (_, b) -> (match b with EInt x -> Z.equal (Z.of_int64 x) a | (EStr _) -> false)) v e.members = Some k
+                        then Some (v, fst (List.nth e.members k)) else None) (canonical_index e) in
     let band a b = xp (F.PBin F.BitAnd) [ a; b ] in
     let name = [ F.Assign (parts, F.ListLit (F.TNone, [])); F.Assign (rest, F.Local 0) ]
                @ List.map (fun (bv, n) ->
@@ -6299,7 +6323,7 @@ and translate_plain env (k : key) : F.func =
         | TUnion _
         | TAny
         | TType _
-        | TLiteral _ | TMaybe _ -> [ F.If (xp (F.PCmp F.Eq0) [ x; y ], [], no) ] in
+        | TLiteral _ | TMaybe _ -> [ F.If (same_item x y, [], no) ] in
       F.If (xp F.PContains [ str f.fname; ka ],
             F.If (xp F.PContains [ str f.fname; kb ], [], no) :: same, []) in
     let checks = List.map check (layout c) in
@@ -6345,6 +6369,8 @@ and translate_plain env (k : key) : F.func =
         let by = read sub (F.Local 1) f in
         push sub (F.Assign (y, by));
         let eq = match f.fty with
+          (* (a NamedTuple is a tuple: its items are asked for the same object, or nan, first) *)
+          | t when is_namedtuple c -> deep_eq env ctx sub t (F.Local x) (F.Local y)
           | TClass _ | TOptional (TClass _) when user_eq f.fty -> rich_eq env ctx sub ~ne:false f.fty f.fty (F.Local x) (F.Local y)
           | t when user_eq t -> deep_eq env ctx sub t (F.Local x) (F.Local y)
           | TInt
@@ -6382,7 +6408,7 @@ and translate_plain env (k : key) : F.func =
         stmts_of sub @ [ F.If (eq, [], [ F.Return (Some (F.Bool false)) ]) ]) compared in
     let same = xp (F.PCmp F.Eq0) [ xp F.PTypeName [ F.Local 0 ]; xp F.PTypeName [ F.Local 1 ] ] in
     { F.fparams = [ F.TNone; F.TNone ]; fextra = List.init (ctx.n - 2) (fun _ -> F.TNone); fret = F.TNone;
-      fbody = [ F.If (xp F.PIs [ F.Local 0; F.Local 1 ], [ F.Return (Some (F.Bool true)) ], []);
+      fbody = [ F.If (same_object env (TClass c) (F.Local 0) (F.Local 1), [ F.Return (Some (F.Bool true)) ], []);
                 F.If (same, stmts_of pre @ checks @ [ F.Return (Some (F.Bool true)) ],
                       [ F.Return (Some (xp F.PIs [ F.Local 0; F.Local 1 ])) ]) ] }
   | KDefault "__eq__" -> { F.fparams = [ F.TNone; F.TNone ]; fextra = []; fret = F.TNone; fbody = [ F.Return (Some (xp (F.PCmp F.Eq0) [ F.Local 0; F.Local 1 ])) ] }
@@ -6495,7 +6521,7 @@ let meta env (c : cls) : F.cmeta =
     (* == from the fields: the nearest dataclass's generated __eq__ (where it does not compare
        them all, or the class has more, data_eq_custom writes it out: KDataEq) *)
     m_eq = List.exists (fun (k : cls) -> k.dataclass && k.deq) mro;
-    m_tuple = is_namedtuple c;
+    m_tuple = is_namedtuple c || c.value;
     m_mro = List.map (cls_index env) mro;
     m_xbase = xbase;
     m_vt = Hashtbl.fold (fun k v acc -> (k, v) :: acc) vt [] }
