@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""The programs the documentation shows do what it says.
+"""The programs the documentation shows do what it says. By default each runs under CPython and on the
+register VM; --build compiles it too.
 
 A program is docs/examples/NAME.py, or a directory docs/examples/NAME/ whose first module is
 main.py. (CPython runs a directory's *_build.py first, cffi's; without cffi it does not run that
@@ -17,9 +18,9 @@ program.) What it does is written beside it:
 In a page, a line `<!-- from: examples/FILE -->` before a fenced block says that the block is that
 file. The test fails where the two differ.
 
-    python tests/docs_examples_test.py [--snakehead PATH] [--release] [--update] [NAME ...]
+    python tests/docs_examples_test.py [--snakehead PATH] [--build] [--release] [--update] [NAME ...]
 
---update writes the expected files from what Snakehead does now (CPython is still compared).
+--release is --build in the release profile. --update writes the expected files from what Snakehead does now (CPython is still compared).
 """
 
 from __future__ import annotations
@@ -88,9 +89,10 @@ def run(argv: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
 
 
 class Program:
-    def __init__(self, name: str, work: Path, snakehead: str, release: bool, update: bool) -> None:
+    def __init__(self, name: str, work: Path, snakehead: str, compiled: bool, release: bool, update: bool) -> None:
         self.name = name
         self.snakehead = snakehead
+        self.compiled = compiled
         self.release = release
         self.update = update
         package = (EXAMPLES / name).is_dir()
@@ -162,6 +164,8 @@ class Program:
             self.ran(run([sys.executable, self.file, *self.args], self.cwd), "CPython")
         if self.name not in NOT_ON_VM:
             self.ran(run([sh, "vm", "--run", self.file, "-o", f"{self.build}.shbc", *self.vm_args()], self.cwd), "vm --run")
+        if not self.compiled:
+            return self.bad
         options = ["--release"] if self.release else []
         p = run([sh, "build", self.file, "-o", str(self.build), *options], self.cwd)
         if p.returncode:
@@ -178,6 +182,7 @@ class Program:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", default=str(MAIN))
+    ap.add_argument("--build", action="store_true")
     ap.add_argument("--release", action="store_true")
     ap.add_argument("--update", action="store_true")
     ap.add_argument("-j", type=int, default=os.cpu_count() or 1)
@@ -189,7 +194,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "examples"
         shutil.copytree(EXAMPLES, work)
-        all_ = [Program(n, work, snakehead, args.release, args.update) for n in names]
+        all_ = [Program(n, work, snakehead, args.build or args.release, args.release, args.update) for n in names]
         # the first of them alone: it builds the VM
         results = [all_[0].test()] if all_ else []
         with ThreadPoolExecutor(args.j) as pool:
