@@ -349,7 +349,7 @@ SNK_SMALL Any of_object(Any o)
 }
 
 // L56: def say(x):
-SNK_SMALL Any say(Any x)
+Any say(Any x)
 {
     SNK_DEF("say", 56, Any);  SNK_ROOTS(x, (Any) value_1, (str) tmp_2);
 
@@ -363,12 +363,12 @@ SNK_SMALL Any say(Any x)
     } else {
         value_1 = x;  SNK_KEEP(value_1);
     }
-    py::print("say", value_1);  SNK_DROP(value_1); SNK_CHECK_GC(57);
+    py::print_in_turn("say", value_1);  SNK_DROP(value_1); SNK_CHECK_GC(57);
     return x;
 }
 
 // L61: def call(xs):
-Any call(Any xs)
+SNK_SMALL Any call(Any xs)
 {
     SNK_DEF("call", 61, Any);
     SNK_ROOTS(xs, (Any) tmp_1, (Any) say_1, (Any) snk_u, (Any) say_2, (Any) tmp_2, (Any) tmp_3);
@@ -431,7 +431,7 @@ void snk_h_top()
                     (fn<Iterator<Any>*(Any)>) _genexpr_65_62, (Any) tmp_25,
                     (Iterator<Any>*) result_1, (Any) genexpr_65_62, (py::shadow::ErasedWide) held,
                     (Any) _dyn_xs_65_0_item_1, (Any) snk_u_7, (Any) snk_u_8, (Any) tmp_26,
-                    (Any) tmp_27), ((Any) tmp_28));
+                    (Any) held70), ((Any) held70_2));
     dynamic_spread_order::names = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_spread_order::d = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_spread_order::m = py::stored_global<Any>(Any());  SNK_GC();
@@ -602,7 +602,7 @@ void snk_h_top()
 
     Any held48_4 = dynamic_spread_order::names;  SNK_KEEP(held48_4);
 
-    py::print(held48, held48_2, held48_3, held48_4);  SNK_CHECK_GC(48);
+    py::print_in_turn(held48, held48_2, held48_3, held48_4);  SNK_CHECK_GC(48);
 
     // L65: for xs in (["a"], ("b", "c"), "de", {"k": 1}, {"s"}, Items(), (x for x in ["g"]), [], 5,
     //         None):
@@ -656,11 +656,11 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_26); SNK_CHECK_GC(70);
-    Any tmp_27 = py::dyn::run(py::dyn::Op(49), "max/key", {snk_u_7, snk_u_8, tmp_26});
-            SNK_KEEP(tmp_27); SNK_CHECK_GC(70);
-    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "sorted/reverse",
+    Any held70 = py::dyn::run(py::dyn::Op(49), "max/key", {snk_u_7, snk_u_8, tmp_26});
+            SNK_KEEP(held70); SNK_CHECK_GC(70);
+    Any held70_2 = py::dyn::run(py::dyn::Op(49), "sorted/reverse",
             {py::box(list<Any>{py::box(Int(2)), py::box(Int(1))}), py::box(true)});
-            SNK_KEEP(tmp_28);
+            SNK_KEEP(held70_2);
             SNK_DROP(_genexpr_65_62, grow_1, grow_2, grow_3, grow_4, grow_5, grow_6, put_1);
             SNK_DROP(result_1, held32_2, held32, held33_2, held33, held34_2, held34, held35_2);
             SNK_DROP(held35, held36_2, held36, held37_2, held37, held48_2, held48_3, held48_4);
@@ -668,7 +668,7 @@ void snk_h_top()
             SNK_DROP(snk_u_7, snk_u_8, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
             SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_2, tmp_25, tmp_26, tmp_3);
             SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(70);
-    py::print(tmp_27, tmp_28);  SNK_DROP(tmp_27, tmp_28); SNK_CHECK_GC(70);
+    py::print_in_turn(held70, held70_2);  SNK_DROP(held70_2, held70); SNK_CHECK_GC(70);
 }
 
 // The module's initialisation (dynamic_spread_order.py's top): it runs once, at the first import of

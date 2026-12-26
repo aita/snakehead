@@ -425,8 +425,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (L*) _dyn_o_37_0_item_1, (L*) _dyn_o_37_0_1,
             (py::shadow::ErasedWide) held_2, (Q*) q_item_1, (Q*) q_1, (list<Any>) g_1,
-            (py::shadow::ErasedWide) held_3, (P*) s_item_1, (P*) s_1, (Any) k_1, (Any) k_2,
-            (str) tmp_1);
+            (py::shadow::ErasedWide) held_3, (P*) s_item_1, (P*) s_1, (Any) held129,
+            (Any) held129_2, (str) tmp_1);
 
     dynamic_class_lambdas::o = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_class_lambdas::snk_u_Zudyncls_VZd_x = py::stored_global<Any>(Any());  SNK_GC();
@@ -486,9 +486,13 @@ void snk_h_top()
     }
 
     // L129: print(k(S()), k(T()))
-    Any k_1 = dynamic_class_lambdas::k(py::box(py::make<S>()));  SNK_KEEP(k_1); SNK_CHECK_GC(129);
-    Any k_2 = dynamic_class_lambdas::k(py::box(py::make<T>()));  SNK_KEEP(k_2); SNK_CHECK_GC(129);
-    py::print(k_1, k_2);  SNK_DROP(k_1, k_2); SNK_CHECK_GC(129);
+    Any held129 = dynamic_class_lambdas::k(py::box(py::make<S>()));
+            SNK_KEEP(held129); SNK_CHECK_GC(129);
+
+    Any held129_2 = dynamic_class_lambdas::k(py::box(py::make<T>()));
+            SNK_KEEP(held129_2); SNK_CHECK_GC(129);
+
+    py::print_in_turn(held129, held129_2);  SNK_DROP(held129_2, held129); SNK_CHECK_GC(129);
     SNK_TRY {
         dynamic_class_lambdas::k(py::box(py::make<V>()));  SNK_CHECK_GC(131);
     } SNK_EXCEPT(TypeError, e) {

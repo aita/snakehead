@@ -33,11 +33,11 @@ f 69 77 26 show
 f 81 89 30 of_a
 92 34 def of_b(s: B):
 100 35 print(s.label(), s.label("-"), s.label(end="+"))
-f 93 107 34 of_b
-110 38 for o in (B(), C(), D()):
-127 39 show(o)
-130 40 of_a(o)
-133 41 of_b(o)
-138 42 print([x.label() for x in [A(), B(), C(), D()]])
-f 111 148 1 <module>
-152 38 for o in (B(), C(), D()):
+f 93 108 34 of_b
+111 38 for o in (B(), C(), D()):
+128 39 show(o)
+131 40 of_a(o)
+134 41 of_b(o)
+139 42 print([x.label() for x in [A(), B(), C(), D()]])
+f 112 149 1 <module>
+153 38 for o in (B(), C(), D()):

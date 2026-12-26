@@ -185,8 +185,8 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Steps>) steps_obj, (py::stack<Steps>) steps_obj_1, (Any) by_name_1,
-            (Any) by_place_1);
+    SNK_ROOTS((py::stack<Steps>) steps_obj, (py::stack<Steps>) steps_obj_1, (Any) held44,
+            (Any) held44_2);
 
     py::stack<Steps> steps_obj;  SNK_KEEP(steps_obj);
     py::stack<Steps> steps_obj_1;  SNK_KEEP(steps_obj_1);
@@ -198,10 +198,12 @@ void snk_h_top()
     recursion_defaults::main();  SNK_CHECK(30);
 
     // L44: print(Steps().by_name(1), Steps().by_place(1))
-    Any by_name_1 = steps_obj.make()->by_name(1, Any());  SNK_KEEP(by_name_1); SNK_CHECK_GC(44);
-    Any by_place_1 = steps_obj_1.make()->by_place(py::box(Int(1)), Any());
-            SNK_KEEP(by_place_1); SNK_CHECK_GC(44);
-    py::print(by_name_1, by_place_1);  SNK_DROP(by_name_1, by_place_1); SNK_CHECK_GC(44);
+    Any held44 = steps_obj.make()->by_name(1, Any());  SNK_KEEP(held44); SNK_CHECK_GC(44);
+
+    Any held44_2 = steps_obj_1.make()->by_place(py::box(Int(1)), Any());
+            SNK_KEEP(held44_2); SNK_CHECK_GC(44);
+
+    py::print_in_turn(held44, held44_2);  SNK_DROP(held44_2, held44); SNK_CHECK_GC(44);
 }
 
 // The module's initialisation (recursion_defaults.py's top): it runs once, at the first import of

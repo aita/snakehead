@@ -1,5 +1,5 @@
 [../../stdlib/_dyn_builtins.py]
-bind_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 152 runs a dynamic operation, which may do anything
+bind_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 158 runs a dynamic operation, which may do anything
 [dyn_none_values.py]
 B.bench: may raise NotImplementedError; noalloc
 B.verify: may raise NotImplementedError; noalloc

@@ -150,10 +150,10 @@ SNK_SMALL Any of_value(Any f);
 SNK_SMALL Any of_object(Any o);
 
 // L56: def say(x):
-SNK_SMALL Any say(Any x);
+Any say(Any x);
 
 // L61: def call(xs):
-Any call(Any xs);
+SNK_SMALL Any call(Any xs);
 
 // L65: (x for x in ["g"])
 struct _genexpr_65_62_closure_0 {
