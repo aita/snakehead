@@ -566,7 +566,7 @@ let is_enum (c : A.classdef) =
            RED = 1                     def low(self): ...
            BLUE = auto()    -->    Color.__members__ = {}
            def low(self): ...      Color.RED = Color._add_(Color.__members__, <member>(Color, "RED", 1))
-                                   Color.BLUE = Color._add_(Color.__members__, <member>(Color, "BLUE", Color._auto_(Color.__members__)))
+                                   Color.BLUE = Color._add_(Color.__members__, <member>(Color, "BLUE", Color._auto_(Color.__members__, "BLUE", 1)))
 
    (each Color.x its module variable, as every class attribute's). <member>(C, ...) makes the
    object, where C(...) looks a member up by its value; so do the runtime's operations on the class
@@ -738,6 +738,53 @@ let canonical (members : (string * A.expr) list) =
       seen := (n, v) :: !seen;
       (n, first) :: acc) [] members |> List.rev
 
+(* The class statement for E = Enum("E", names), where [base] says whether the function called is an Enum without
+   members: names a str of them, a list or a tuple of them, of (name, value) pairs, or a dict. A name without a value has
+   what auto() gives, the first `start`: made_auto(start). *)
+let made_auto = "<auto>"
+let made_enum base (s : A.stmt) : A.stmt =
+  match s.s with
+  | A.Assign ([ { desc = A.Name target; loc } ], { desc = A.Call (f, (({ desc = A.Constant (A.Str n); loc = nl } :: more) as args), kws); _ })
+    when (List.length args > 1 || kws <> []) && base f ->
+    let bad l = Syntax.Diag.error l "an Enum made by a call takes the name it is assigned to and its members' names, both written here, and start=" in
+    if n <> target then Syntax.Diag.error nl "Enum(%S, ...) assigned to %s: another name than its own is not supported yet" n target;
+    let start = ref (A.mk (A.Constant (A.Int "1")) loc) and named = ref None in
+    List.iter (fun (k : A.keyword) -> match k.arg, k.value.desc with
+        | Some "start", A.Constant (A.Int _) -> start := k.value
+        | Some "names", _ when more = [] -> named := Some k.value
+        | _ -> bad k.kloc) kws;
+    let names = match more, !named with
+      | [ x ], None | [], Some x -> x
+      | _ -> bad loc in
+    let str (e : A.expr) = match e.desc with A.Constant (A.Str s) -> (s, e.loc) | _ -> bad e.loc in
+    let auto l = A.mk (A.Call (A.mk (A.Name made_auto) l, [ !start ], [])) l in
+    (* (read in the module, where the class body's names are its members: so a literal) *)
+    let rec literal (v : A.expr) = match v.desc with
+      | A.Constant _ -> true
+      | A.UnaryOp (_, x) -> literal x
+      | A.Tuple xs | A.List xs -> List.for_all literal xs
+      | _ -> false in
+    let given (k, (v : A.expr)) = if literal v then (str k, v) else bad v.loc in
+    let alone e = let n, l = str e in ((n, l), auto l) in
+    let members = match names.desc with
+      | A.Constant (A.Str s) ->
+        String.map (function ',' | '\t' | '\n' -> ' ' | c -> c) s |> String.split_on_char ' ' |> List.filter (( <> ) "")
+        |> List.map (fun n -> ((n, names.loc), auto names.loc))
+      | A.List (({ desc = A.List _ | A.Tuple _; _ } :: _) as xs) | A.Tuple (({ desc = A.List _ | A.Tuple _; _ } :: _) as xs) ->
+        List.map (fun (x : A.expr) -> match x.desc with A.List [ k; v ] | A.Tuple [ k; v ] -> given (k, v) | _ -> bad x.loc) xs
+      | A.List xs | A.Tuple xs -> List.map alone xs
+      | A.Dict (ks, vs) when List.for_all Option.is_some ks -> List.map2 (fun k v -> given (Option.get k, v)) ks vs
+      | _ -> bad names.loc in
+    let is_name n =
+      n <> "" && n <> "mro" && not (n.[0] >= '0' && n.[0] <= '9') && not (String.starts_with ~prefix:"__" n) && not (n.[0] = '_' && n.[String.length n - 1] = '_')
+      && String.for_all (function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | c -> Char.code c >= 128) n in
+    let body = List.map (fun ((n, l), v) ->
+        if not (is_name n) then Syntax.Diag.error l "%S as an Enum's member is not supported" n;
+        { A.s = A.Assign ([ A.mk (A.Name n) l ], v); sloc = l }) members in
+    { s with s = A.ClassDef { A.cname = target; bases = [ f ]; keywords = []; cdecorators = []; ctype_params = [];
+                              cbody = if body = [] then [ { s with s = A.Pass } ] else body } }
+  | _ -> s
+
 let enums (body : A.stmt list) =
   let names, modules, body = enum_imports body in
   if names = [] && modules = [] then body
@@ -751,7 +798,9 @@ let enums (body : A.stmt list) =
       | A.Attribute ({ desc = A.Name m; _ }, ("Flag" | "IntFlag" as k)) when List.mem m modules ->
         Syntax.Diag.error b.loc "%s.%s: write `from enum import %s`" m k k
       | _ -> None in
+    let memberless (f : A.expr) = base f <> None && (match f.desc with A.Name n -> not (Hashtbl.mem has_members n) | _ -> true) in
     List.concat_map (fun (s : A.stmt) ->
+        let s = made_enum memberless s in
         match s.s with
         | A.ClassDef c when List.exists (fun b -> base b <> None) c.bases ->
           let inherited = List.exists (fun b -> base b = Some true) c.bases in
@@ -804,7 +853,8 @@ let enums (body : A.stmt list) =
               let own = class_scope v in
               let v = Ctxmgr.map_expr (fun (e : A.expr) -> match e.desc with
                   | A.Name x when List.mem x !seen && List.mem e.loc own -> mk (A.Attribute (var x e.loc, "_value_")) e.loc   (* a member named in the body: its value *)
-                  | A.Call ({ desc = A.Name "auto" | A.Attribute ({ desc = A.Name _; _ }, "auto"); _ }, [], []) -> hook "_auto_" e.loc [ var members e.loc ]
+                  | A.Call ({ desc = A.Name "auto" | A.Attribute ({ desc = A.Name _; _ }, "auto"); _ }, [], []) -> hook "_auto_" e.loc [ var members e.loc; mk (A.Constant (A.Str n)) e.loc; mk (A.Constant (A.Int "1")) e.loc ]
+                  | A.Call ({ desc = A.Name m; _ }, [ start ], []) when m = made_auto -> hook "_auto_" e.loc [ var members e.loc; mk (A.Constant (A.Str n)) e.loc; start ]
                   | _ -> e) v in
               if List.mem n !seen then Syntax.Diag.error l "'%s' already defined as a member of %s (CPython raises TypeError)" n c.cname;
               seen := n :: !seen;

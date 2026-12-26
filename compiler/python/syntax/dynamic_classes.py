@@ -349,6 +349,86 @@ def tuple_fields(ss: list[Stmt]) -> list[tuple[str, Expr]]:
 # -- Enums --------------------------------------------------------------------------------------------------------------
 
 
+MADE_AUTO = "<auto>"  # MADE_AUTO(start): the value of a member that a call names without one
+
+
+def bad_enum(at: Loc) -> SourceError:
+    what = "an Enum made by a call takes the name it is assigned to and its members' names, both written here, and start="
+    return SourceError(at, what)
+
+
+def only_literals(x: Expr) -> bool:
+    match x.e:
+        case Constant():
+            return True
+        case UnaryOp(_, y):
+            return only_literals(y)
+        case Tuple(xs) | List(xs):
+            return all(only_literals(y) for y in xs)
+        case _:
+            return False
+
+
+def is_member_name(n: str) -> bool:
+    if n == "" or n == "mro" or n.startswith("__") or n[0] in "0123456789" or (n[0] == "_" and n[-1] == "_"):
+        return False
+    return all(c == "_" or ord(c) >= 128 or (c.isalnum() and c.isascii()) for c in n)
+
+
+def made_members(at: Loc, more: list[Expr], kws: list[Keyword]) -> list[tuple[str, Expr, Expr]]:
+    """Each member that a call names, where its name is, and its value."""
+    start = At(at).e(Constant("int", b"1"))
+    names = more[0] if len(more) == 1 else None
+    for k in kws:
+        match k.value.e:
+            case Constant("int", _) if k.arg == "start":
+                start = k.value
+            case _ if k.arg == "names" and len(more) == 0:
+                names = k.value
+            case _:
+                raise bad_enum(k.loc)
+    if names is None:
+        raise bad_enum(at)
+    out: list[tuple[str, Expr, Expr]] = []
+
+    def add(n: str | None, x: Expr, value: Expr | None) -> None:
+        if n is None:
+            raise bad_enum(x.loc)
+        if value is None:
+            m = At(x.loc)
+            value = m.call(m.name(MADE_AUTO), [start])
+        elif not only_literals(value):  # (read in the module, where the class body's names are its members)
+            raise bad_enum(value.loc)
+        out.append((n, x, value))
+
+    match names.e:
+        case Constant("str", text):
+            spaced = text.decode("utf-8").replace(",", " ").replace("\t", " ").replace("\n", " ")
+            for n in spaced.split(" "):
+                if n != "":
+                    add(n, names, None)
+        case List([Expr(e=List() | Tuple()), *_] as xs) | Tuple([Expr(e=List() | Tuple()), *_] as xs):
+            for x in xs:
+                match x.e:
+                    case List([named, value]) | Tuple([named, value]):
+                        add(text_of(named), named, value)
+                    case _:
+                        raise bad_enum(x.loc)
+        case List(xs) | Tuple(xs):
+            for x in xs:
+                add(text_of(x), x, None)
+        case Dict(keys, values) if all(k is not None for k in keys):
+            for key, v in zip(keys, values):
+                if key is not None:
+                    add(text_of(key), key, v)
+        case _:
+            raise bad_enum(names.loc)
+    for n, x, _ in out:
+        if not is_member_name(n):
+            raise SourceError(x.loc, f'"{n}" as an Enum\'s member is not supported')
+    return out
+
+
 class Enums:
     """The Enum classes of a module so far, by what it calls them."""
 
@@ -406,13 +486,40 @@ class Enums:
         if len(self.names) == 0 and len(self.modules) == 0:
             return body
         out: list[Stmt] = []
-        for s in body:
+        for given in body:
+            s = self.called(given)
             match s.s:
                 case ClassDef() as c if any(self.is_base(b) for b in c.bases):
                     out.extend(self.enum(c, s.loc))
                 case _:
                     out.append(s)
         return out
+
+    def memberless(self, f: Expr) -> bool:
+        if not self.is_base(f):
+            return False
+        match f.e:
+            case Name(n):
+                return n not in self.has_members
+            case _:
+                return True
+
+    def called(self, s: Stmt) -> Stmt:
+        """The class statement for E = Enum("E", names); another statement as it is."""
+        match s.s:
+            case Assign([Expr(e=Name(target)) as t], Expr(e=Call(f, [Expr(e=Constant("str", text)) as first, *more], kws))):
+                if (len(more) == 0 and len(kws) == 0) or not self.memberless(f):
+                    return s
+                n = text.decode("utf-8")
+                if n != target:
+                    what = f'Enum("{n}", ...) assigned to {target}: another name than its own is not supported yet'
+                    raise SourceError(first.loc, what)
+                body = [Stmt(Assign([name_expr(m, x.loc)], v), x.loc) for m, x, v in made_members(t.loc, more, kws)]
+                if len(body) == 0:
+                    body.append(Stmt(Simple("Pass"), s.loc))
+                return Stmt(ClassDef(target, [f], [], body, [], []), s.loc)
+            case _:
+                return s
 
     def enum(self, c: ClassDef, loc: Loc) -> list[Stmt]:
         for b in c.bases:
@@ -446,6 +553,7 @@ class EnumClass:
         self.name = name
         self.has_init = has_init
         self.scope: list[Loc] = []
+        self.making = ""  # the member whose value is written
         self.members: list[tuple[str, Expr, Loc]] = []
         self.seen: Names = {}
 
@@ -507,11 +615,19 @@ class EnumClass:
             case Name(n) if n in self.seen and x.loc in self.scope:  # a member named in the body: its value
                 return m.attribute(m.name(class_attr(self.name, n)), "_value_")
             case Call(Expr(e=Name("auto") | Attribute(Expr(e=Name()), "auto")), [], []):
-                return m.call(m.attribute(m.name(self.name), "_auto_"), [m.name(class_attr(self.name, MEMBERS))])
+                return self.auto(m, m.e(Constant("int", b"1")))
+            case Call(Expr(e=Name(made)), [start], []) if made == MADE_AUTO:
+                return self.auto(m, start)
             case _:
                 return x
 
+    def auto(self, m: At, start: Expr) -> Expr:
+        """The value of auto(), `start` where it is the first."""
+        given = [m.name(class_attr(self.name, MEMBERS)), m.text(self.making), start]
+        return m.call(m.attribute(m.name(self.name), "_auto_"), given)
+
     def made(self, n: str, given: Expr, loc: Loc) -> list[Stmt]:
+        self.making = n
         self.scope = class_scope(given)
         v = Mapper(self.value).expr(given)
         if n in self.seen:
