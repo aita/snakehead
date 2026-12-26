@@ -3051,7 +3051,7 @@ void typed_put(const TypedTable* t, const Any& key, const Any& v, const char* as
         return raised() ? void() : t->kind->put(t->of, held, v);
     if (raised())
         return;
-    const std::string what = t->kind->slot != nullptr ? type_name(key) : std::string(type_name(key)) + ": " + type_name(v);
+    const std::string what = t->kind->slot != nullptr ? type_name(key) : std::string(type_name(v)) + " at a key that is a " + type_name(key);
     return refusal(std::string("a ") + t->text + " takes no " + what + " (typed code holds it, whose hint gives the types in it)");
 }
 // (value: null of a set)
@@ -5706,6 +5706,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
         if (native_bound(f)->self.kind() == Kind::Type) {   // str.upper(s)
             const Descriptor* t = native_bound(f)->self.type_value();
             if (const Method* const own = m.name == "_make" && namedtuple_of(t) != nullptr ? nullptr : find_member(t, m.name).method; own != nullptr) {   // C.m(o, ...), C a class of the program
+                if (const ClassTable* const c = table_of(t); own->class_level && c != nullptr && c->itself != nullptr)
+                    return call_bound(c->itself(), own, args, s.npos, s.kw.data(), s.nkw, held);
                 if (own->class_level)
                     return refusal("a static or class method of a class that is a value is not supported in dynamic code yet: name the class"), Any();
                 if (s.npos == 0)
@@ -6247,6 +6249,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error(std::string("attribute name must be string, not '") + tp_name(x[1]) + "'"), Any();
         if (object_setattr(x[0], str_of(x[1]).view(), x[2], name == "__put__"))
             return Any();
+        if (x[0].kind() == Kind::Type)
+            return eval(Op::SetAttr, str_of(x[1]).view(), {x[0], x[2]});
         if (!has_table(x[0]))
             return not_yet(std::string("setattr() of a '") + type_name(x[0]) + "'"), Any();
         note_fixed(x[0], str_of(x[1]).view());
@@ -8225,6 +8229,13 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::SetAttr:
         if (object_setattr(x[0], name, x[1]))
             return Any();
+        if (x[0].kind() == Kind::Type)   // a class's own variable (Dyn_tables, loaded); a base's stays
+            if (const ClassTable* const t = table_of(x[0].type_value()); t != nullptr)
+                for (std::uint16_t i = 0; i < t->nattrs; i++)
+                    if (name == t->attrs[i].name && t->attrs[i].set != nullptr && t->attrs[i].set != &property_set)
+                        return t->attrs[i].set(nullptr, x[1]), Any();
+        if (x[0].kind() == Kind::Type)
+            return refusal("setting the attribute '" + std::string(name) + "' of the class '" + std::string(type_attr_name(x[0].type_value()).view()) + "' is not supported by Snakehead yet"), Any();
         if (is_bound(x[0]))
             return raise_built(FaultKind::AttributeError, [&] {
                 return "'method' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes";

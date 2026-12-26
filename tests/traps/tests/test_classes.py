@@ -58,6 +58,31 @@ def test_class_method():
     assert app.Base.make().n == 9
 
 
+def test_class_method_of_subclass():
+    assert app.Square.named() == "Square!" and app.Shape.named(end="?") == "Shape?"
+
+
+def test_class_method_of_wrong_class():
+    assert app.Square.named() == "Shape!"
+
+
+def test_class_method_arguments():
+    try:
+        app.Square.named(1, 2)
+    except TypeError as e:
+        assert str(e) == "Shape.named() takes from 1 to 2 positional arguments but 3 were given"
+    else:
+        raise AssertionError
+
+
+def test_name_that_the_program_imports():
+    assert app.ABC is not None and issubclass_of(app.Square(), app.Shape)
+
+
+def issubclass_of(x, c):
+    return isinstance(x, c)
+
+
 def test_set_on_class():
     app.Base.kind = "new"
     assert app.Base(1).show() == "new1"

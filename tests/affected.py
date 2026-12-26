@@ -165,6 +165,8 @@ SUITES = [
           r"tests/image_listing", args="--fuzz 2000"),
     suite("test_command", 90, r"compiler/ocaml/src/(vm/|syntax/loaded|semantic/(loading|front|infer|dynamic)|driver/(tests|exports|build)|lower/dyn_tables|cli/(test_cmd|main))", r"runtime/vm/",
           r"runtime/src/dynamic", r"stdlib/importlib", r"tests/(tested|traps|names)/", r"tools/absent_names", r"runtime/src/(absent_names|errors)", args="--dev"),
+    suite("pytested", 120, r"compiler/ocaml/src/(vm/|semantic/(loading|front|dynamic|class_consts|enum_twins)|driver/(tests|exports|build)|lower/dyn_tables|cli/(test_cmd|main|vm_cmd))", r"runtime/vm/",
+          r"runtime/src/dynamic", r"stdlib/(importlib|snakehead_test/)", r"tests/pytested/", args="--dev"),
     suite("ffi", 330, r"compiler/ocaml/src/(semantic/(ffi|cdef|cdata_)|lower/ffi_cpp)", DRIVER, r"runtime/(src|include/snakehead)/ffi", r"tests/ffi/", args="--cc clang"),
     suite("expect", 420, r"tests/expect/", args=""),
     suite("expect-part", 80, CPP, RUNTIME, STDLIB, script="tests/expect_test.py", args="--shard 1/6", part="5 of 6 parts of expect_test"),

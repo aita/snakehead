@@ -1630,7 +1630,17 @@ struct ClassTable {
     Any (*clone)(const Object* o) = nullptr;
     // whether its objects may have attributes that border::hooks alone know (a class of a VM's program)
     bool asks = false;
+    // the class as the object that its static and class methods run on when they are called on it (class_object); null: none is
+    Any (*itself)() = nullptr;
 };
+template <class T>
+Any class_itself()
+{
+    if constexpr (BoxedValue<T>)
+        return box(T{});
+    else
+        return box(static_cast<const Object*>(class_object<T>()));
+}
 template <class T>
 Any clone_object(const Object* o)
 {

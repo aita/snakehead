@@ -244,6 +244,7 @@ type opts = {
   mutable jobs : int option;
   mutable vm_run : bool;  (** vm --run *)
   mutable vm_module : bool;  (** vm --module: a module for importlib.import_module *)
+  mutable vm_for_tests : bool;  (** ... which is a test file (Tests.rewrite) *)
   mutable vm_uses : string option;  (** vm --uses PATH *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
@@ -301,6 +302,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "dump-cpp-tree" -> Driver.Tree_dump.path := value
   | "run" -> o.vm_run <- true
   | "module" -> o.vm_module <- true
+  | "for-tests" -> o.vm_for_tests <- true
   | "uses" -> o.vm_uses <- value
   | "device" -> o.device <- value
   | "from-hir" -> o.from_hir <- true
@@ -348,10 +350,22 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "write-record" -> o.write_record <- value
   | _ -> if not (Syntax.Options.set_warnings Syntax.Diag.command option value) then failwith ("--" ^ option.name ^ ": an option that nothing takes")
 
+(* The options of `test` that are pytest's, and the rest without them and the other words that are its own *)
+let no_test_options = { Driver.Tests.go_on = false; expression = None; stop_at_first = false }
+let rec test_words : string list -> Driver.Tests.options * string list = function
+  | "-k" :: e :: rest -> let o, r = test_words rest in ({ o with Driver.Tests.expression = Some (Option.value o.Driver.Tests.expression ~default:e) }, r)
+  | [ "-k" ] -> failwith "-k needs an expression"
+  | "-x" :: rest -> let o, r = test_words rest in ({ o with stop_at_first = true }, r)
+  | "--continue-on-collection-errors" :: rest -> let o, r = test_words rest in ({ o with go_on = true }, r)
+  | ("--native" | "--each-file") :: rest -> test_words rest
+  | "--" :: rest -> (no_test_options, "--" :: rest)
+  | a :: rest -> let o, r = test_words rest in (o, a :: r)
+  | [] -> (no_test_options, [])
+
 let parse_opts ?tests args =
   let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
-            vm_run = false; vm_module = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false;
+            vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false;
             show_options = false; given = []; from_comment = [] } in
   let rec go args =
     match args with
@@ -603,7 +617,8 @@ let () =
     | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
   let native = cmd = "test" && List.mem "--native" rest in
-  let o = if cmd = "test" then parse_opts ~tests:[] (List.filter (fun a -> a <> "--native" && a <> "--each-file" && a <> "--continue-on-collection-errors") rest) else parse_opts rest in
+  let test_options, test_rest = if cmd = "test" then test_words rest else (no_test_options, rest) in
+  let o = if cmd = "test" then parse_opts ~tests:[] test_rest else parse_opts rest in
   (* (a VM image runs on any system) *)
   if cmd <> "vm" then
     Syntax.Implicit_import.target :=
@@ -769,7 +784,7 @@ let () =
       if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
       if o.gc <> None && not o.vm_run then
         failwith "--gc is of the VM that runs the program, not of its image: give it with --run";
-      if o.vm_module then Vm_cmd.vm_module ~project ~out:o.out file else
+      if o.vm_module then Vm_cmd.vm_module ~project ~for_tests:o.vm_for_tests ~out:o.out file else
       let project = if o.vm_run then Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project else project in
       Vm_cmd.vm ?program ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
     | "hir" ->
@@ -856,10 +871,18 @@ let () =
       if native then begin
         compile_with_gc o;
         let release = Option.value o.release ~default:true in
+        (* (what was built before without `re` is built again: said, as a change of a test does not build else) *)
+        let with_re = Filename.concat build_dir "with-re" in
+        if t.regexps && not (Sys.file_exists with_re) then begin
+          if Sys.file_exists (Filename.concat build_dir "plan.txt") then
+            prerr_endline "note: a test file imports pytest now, so the program that runs the tests is built again, once, with `re` for pytest.raises(match=)";
+          Driver.Toolchain.mkdir_p build_dir;
+          Out_channel.with_open_bin with_re ignore
+        end;
         let tc = toolchain ~release:true ~small:project.small ~static_cxx:project.static_cxx ?cpu:project.cpu o ~build_dir in
         (match tc.kind with Driver.Toolchain.Emscripten _ -> failwith "test --native runs the program here: not with --cc wasm" | _ -> ());
         let exe = Driver.Build.build tc ~project:t.project ?runtime:o.runtime ~explain:o.explain ~modules:false ~libs ?jobs:o.jobs ~build_dir t.source in
-        Test_cmd.run ~t ~dir:build_dir ~each:(List.mem "--each-file" rest) ~go_on:(List.mem "--continue-on-collection-errors" rest) (exe, [])
+        Test_cmd.run ~t ~dir:build_dir ~each:(List.mem "--each-file" rest) ~options:test_options (exe, [])
           ~note:(Some (Printf.sprintf "note: tested: the C++ of a %s build made for tests. It keeps functions that the shipped program may leave out, and holds by reference classes that that one may hold by value (docs/usage.md, \"Tests\")"
                          (if release then "release" else "dev")))
       end
@@ -869,7 +892,7 @@ let () =
         let image = Kinds.image ~kind:"bytecode" ~project t.source in
         let out = Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir t.source image in
         let shvm = Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading:true ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") () in
-        Test_cmd.run ~t ~dir:build_dir ~each:(List.mem "--each-file" rest) ~go_on:(List.mem "--continue-on-collection-errors" rest) (shvm, [ out ]) ~note:None
+        Test_cmd.run ~t ~dir:build_dir ~each:(List.mem "--each-file" rest) ~options:test_options (shvm, [ out ]) ~note:None
       end
     | _ -> prerr_string usage; exit 2
   with

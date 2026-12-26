@@ -312,6 +312,7 @@ python tests/selfhost_test.py [--compiled]          # compiler/python/: the port
                                                     # generator) give what the OCaml ones give, byte for byte
 python tests/vm_test.py [--corpus] [--repl]         # the register VM against CPython; the REPL's sessions (--repl: those alone)
 python tests/test_command_test.py [--native | --vm] [--dev]  # snakehead test: each test's verdict as CPython's, or refused by name
+python tests/pytested_test.py [--native | --vm] [--dev]  # its pytest core: the same names, order and outcomes as the real pytest's
 python tests/border_test.py [--release] [--stress]  # a program compiled to C++ with the VM in it: values passed both ways
 python tests/repl_tty_test.py [NAME ...] [--show]   # the REPL in a pseudo-terminal: keys typed, the screen compared (not on Windows)
 python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]

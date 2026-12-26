@@ -4689,14 +4689,17 @@ let emit_class (c : cls) =
         u32 b (List.length o.fmeta); List.iter (fun (key, v) -> str b key; tag_value b f.floc v) o.fmeta) listed
   end;
   (* the names of its other members (methods, class variables, InitVars), each with its kind:
-     1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property, 6 a static or class method *)
+     1 a method, 2 a ClassVar, 3 an InitVar with a class default, 4 one without, 5 a property, 6 a static or class method,
+     7 a class's variable that the program sets, in a build for tests (dynamic.inc, dyn_setattr), 8 there too `__slots__` and the
+     names in it (refused_slot) *)
   let members =
     let rec up (k : cls) acc =
       let g = generic_of k in
       let own = List.filter_map (fun (m : meth) -> if m.mname.[0] = '_' && String.length m.mname > 1 && m.mname.[1] = '_' || Semantic.Names.is_hidden m.mname then None
                                     else Some (m.mname, if is_user_property m then 5 else if is_class_level m then 6 else 1)) g.methods
                 @ List.filter_map (fun (f : field) -> if f.fopts.finitvar then Some (f.fname, if f.fdefault <> None then 3 else 4) else None) g.dfields
-                @ List.map (fun (k : Hir.const) -> (k.Hir.kname, 2)) g.classvars @ List.map (fun (n, _) -> (n, 2)) g.moved in
+                @ List.map (fun (k : Hir.const) -> (k.Hir.kname, 2)) g.classvars @ List.map (fun (n, h) -> (n, if !Semantic.Context.test_names <> None && Hashtbl.mem Hir.rebound_vars (g.cmod, h) then 7 else 2)) g.moved
+                @ (if !Semantic.Context.test_names <> None then List.map (fun n -> (n, 8)) (Semantic.Decl.slot_names g) else []) in
       let own = List.map (fun (n, k) ->
           (* a ClassVar's or an InitVar's class default: a constant and its type, as getattr reads it *)
           let value = match k with
@@ -4776,6 +4779,8 @@ let exports_table ~name (p : program) =
               | Semantic.Front.Module m -> (3, const_index (KStr m), line)
               | Unnamed | Unseen -> (5, 0, 0)
               | Defined (cname, x) ->
+                (* (an Enum of typed code: the form that dynamic code has of it) *)
+                let cname = if Hashtbl.mem Semantic.Enum_twins.has (cname, x) then Semantic.Enum_twins.twin_cname cname else cname in
                 let link = !private_link (device_module cname ^ "." ^ device_name cname x) in
                 match Hashtbl.find_opt !img.globals.idx link with
                 | Some g -> (0, g, line)

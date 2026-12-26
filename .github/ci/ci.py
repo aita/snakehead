@@ -184,6 +184,7 @@ JOBS = [
         py("tests/loading_test.py", "--compiled", "--stress", "--fuzz", "0", "--corpus", "40"),
         # the program's tests on the VM, and against its compiled C++
         py("tests/test_command_test.py"),
+        py("tests/pytested_test.py"),
     ]),
     Job("ffi-linux", FAST, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),

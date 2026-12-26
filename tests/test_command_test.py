@@ -33,12 +33,10 @@ HERE = ROOT / "tests" / "tested"
 BOTH = {
     "test_async": "a generator that says not what it yields",
     "test_bad": "it does not compile as a module that is loaded",
-    "test_setup": "setup_function() is not run around the tests yet",
     "test_probed": "module 'inv' has no attribute '_unnamed' that a loaded module can use",
     "test_instance": "setting the attribute 'other' of a 'Box', which keeps its attributes in fixed places",
     "test_fixture": "it takes arguments (tmp_path), and there are no fixtures yet",
     "test_yields": "it is a generator function",
-    "TestBox": "a class of tests is not run yet",
     "test_made": "it is not a function or a class that the file defines",
     "test_sort": "typed code changes this list, which it takes as list[int]: it would change a copy",
     "test_generic": "module 'shop' has no attribute 'first' that a loaded module can use",
@@ -53,7 +51,7 @@ REFUSED = {
            "test_method": "a dict[str, int] read by dynamic code is not supported yet",
            "test_swallowed_method": "a dict[str, int] read by dynamic code is not supported yet"},
     "native": {**BOTH,
-               "test_setmethod": "an attribute of a 'type' does not run on the C++ path yet",
+               "test_setmethod": "setting the attribute 'total' of the class",
                "test_setvar": "'RATE' of the module 'shop' cannot be set by a loaded module in a program compiled to C++",
                "test_swallowed": "'LIMIT' of the module 'inv' cannot be set by a loaded module in a program compiled to C++"},
 }
@@ -71,8 +69,10 @@ try:
 except BaseException as e:
     report(sys.argv[2], e)
 else:
-    for name, f in list(vars(m).items()):
-        if name.startswith("test_") and isinstance(f, types.FunctionType):
+    tests = [(n, f) for n, f in vars(m).items() if n.startswith("test_") and isinstance(f, types.FunctionType)]
+    tests += [(c + "::" + n, getattr(k(), n)) for c, k in vars(m).items() if c.startswith("Test") for n in vars(k) if n.startswith("test")]
+    for name, f in tests:
+        if True:
             try:
                 f()
             except BaseException as e:
@@ -107,8 +107,8 @@ TRAPS = ROOT / "tests" / "traps"
 # those that are refused: on both, on the VM alone, against the C++ alone
 TRAPS_BOTH = {"test_seen", "test_not_seen", "test_changed_by_test", "test_changed_after", "test_changed_by_call", "test_inside", "test_inner",
               "test_in_dict", "test_length", "test_loop", "test_kept_twice", "test_kept_twice_seen", "test_loop_with_change", "test_unpacked", "test_sum", "test_text", "test_slice", "test_sorted", "test_same_tuple", "test_no_tuple",
-              "test_too_large", "test_too_large_in_list", "test_property", "test_no_property", "test_set_on_class", "test_set_on_object",
-              "test_static_method", "test_class_method", "test_lambda", "Tests"}
+              "test_too_large", "test_too_large_in_list", "test_property", "test_no_property", "test_set_on_object",
+              "test_lambda"}
 for _name in ["setattr", "setattr_computed", "dict_item", "dict_update", "vars_item", "call_setattr", "object_setattr", "has_dict", "mro", "class_dict", "function_defaults",
               "module_vars"]:
     TRAPS_BOTH |= {f"test_{_name}", f"test_{_name}_raises"}
@@ -178,14 +178,15 @@ def compare_traps(mode: str, output: str, want: list[tuple[str, str, str]]) -> N
 # there or refused, never missed
 NAMES = ROOT / "tests" / "names"
 THINGS = {"object": "app.Plain(1)", "type": "app.Plain", "function": "app.push", "method": "app.Plain(1).push", "module": "app", "exception": "app.Bad(1)", "exception_type": "app.Bad",
-          "dataclass": "app.Data()", "dataclass_type": "app.Data", "enum": "app.Color.RED", "enum_type": "app.Color"}
+          "dataclass": "app.Data()", "dataclass_type": "app.Data", "enum": "app.Color.RED", "enum_type": "app.Color",
+          "slotted": "app.Slotted(1)", "slotted_type": "app.Slotted", "derived": "app.Derived(1)", "derived_type": "app.Derived", "row": "app.Row()", "row_type": "app.Row"}
 ASK = """
 import sys
 sys.path.insert(0, ".")
 import app
 for kind, thing in %r.items():
     x = eval(thing)
-    for name in sorted(set(dir(x)) | (set(dir(type(x))) if isinstance(x, type) else set())):
+    for name in sorted({n for n in dir(x) if hasattr(x, n)} | (set(dir(type(x))) if isinstance(x, type) else set())):
         print(kind, name)
 """
 
@@ -233,10 +234,10 @@ def verdicts(output: str) -> dict[str, Verdicts]:
         if re.fullmatch(r"tests[/\\]test_\w+\.py", line):
             now = files.setdefault(Path(line).stem, {})
             name = ""
-        elif m := re.fullmatch(r"(ok|FAILED|refused) +(\w+)(?: \(the file\))?(?:: (.*))?", line):
+        elif m := re.fullmatch(r"(ok|FAILED|ERROR|refused) +([\w:]*\w)(?: \(the file\))?(?:: (.*))?", line):
             name = m[2]
-            now[name] = (m[1], m[3] or "")
-        elif re.fullmatch(r"\d+ passed, \d+ failed, \d+ refused", line) or line.startswith("note: "):
+            now[name] = (m[1].replace("ERROR", "FAILED"), m[3] or "")
+        elif re.fullmatch(r"\d+ passed, \d+ failed, \d+ refused.*", line) or line.startswith("note: "):
             name = ""
         elif name and now[name][0] == "FAILED":
             now[name] = ("FAILED", now[name][1] + line + "\n")
@@ -331,7 +332,7 @@ def main() -> int:
             code, output = run(snakehead, traps, "app.py", "tests/test_state.py", str(raises), *options)
             check(code == 2 and "Interrupted: 1 error during collection" in output and "test_second" not in output, f"{mode}: a file that raises: {code}\n{output}")
             code, output = run(snakehead, traps, "app.py", "tests/test_state.py", str(raises), "--continue-on-collection-errors", *options)
-            check(code == 1 and "test_second" in output and "FAILED   test_raises (the file)" in output, f"{mode}: --continue-on-collection-errors: {code}\n{output}")
+            check(code == 1 and "test_second" in output and "ERROR    test_raises (the file)" in output, f"{mode}: --continue-on-collection-errors: {code}\n{output}")
             raises.write_text("import app\n")
             code, output = run(snakehead, traps, "app.py", str(raises), *options)
             check(code == 5, f"{mode}: no tests: exit status {code}\n{output}")
