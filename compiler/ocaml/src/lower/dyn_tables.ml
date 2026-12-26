@@ -30,7 +30,7 @@ let reached = Dyn_conv.reached
 
 (* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the root
    of a chain of plain classes (no exception, no dataclass that is frozen or has slots), as Vmgen.carries_attrs. *)
-let carries_extras (c : cls) = dynamic c && c.base = None && not (c.dataclass && (c.frozen || c.dslots)) && c.tparams = []
+let carries_extras (c : cls) = dynamic c && c.base = None && not (c.dataclass && (c.frozen || c.dslots)) && c.tparams = [] && Semantic.Decl.family_has_dict c
 
 let box_text = Dyn_conv.box_text
 let lent_text = Dyn_conv.lent_text
@@ -269,7 +269,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
       then Printf.sprintf "&snakehead::dyn::clone_object<%s>" cn else "nullptr" in
     let data = if c.dataclass then dc_fields c else [] in
     let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in
-    let generated = if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder); (16, is_namedtuple c); (32, c.frozen) ] in
+    let generated = bits [ (64, not (Semantic.Decl.has_dict c)) ] lor if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder); (16, is_namedtuple c); (32, c.frozen) ] in
     let data_decl, data_ref = array "data" "DataField" (List.map (fun (f : field) ->
         Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f) ])) data) in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in

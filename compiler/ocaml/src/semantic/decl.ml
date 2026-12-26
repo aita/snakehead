@@ -800,10 +800,13 @@ let rec has_dict (c : cls) =
   || (declared_slots g = None && not g.dslots && not bare)
   || (match g.base with Some b -> has_dict b | None -> false)
 
+(* Whether an object of [c], or of a class below it, has a __dict__ *)
+let rec family_has_dict (c : cls) = has_dict c || List.exists family_has_dict (generic_of c).subclasses
+
 let declare_slots (cls : cls) (c : A.classdef) =
   let key = (cls.cmod, cls.cname) in
   Hashtbl.remove slots key;
-  if not (dynamic_now ()) then   (* (dynamic code's is a class attribute: Class_consts) *)
+  (* (dynamic code's is a class attribute as well: Dynamic.class_attrs) *)
   match List.filter_map (fun s -> Option.map (fun v -> (s, v)) (slots_value s)) c.cbody with
   | [] -> ()
   | _ :: ((s : A.stmt), _) :: _ -> error s.sloc "__slots__ is given twice in class %s" cls.cname
@@ -1653,7 +1656,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       match s.s with
       | A.Expr { desc = A.Constant (A.Str _); _ } when i = 0 -> []
       | A.Pass -> []
-      | _ when slots_value s <> None && not (dynamic_now ()) -> []
+      | _ when slots_value s <> None -> []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) when cls.ckind <> CKPlain && cls.ckind <> CKNamedTuple ->
         (* a TypedDict's key, maybe Required[T] or NotRequired[T]; a Protocol's attribute *)
         let td = cls.ckind <> CKProtocol in

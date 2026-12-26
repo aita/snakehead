@@ -3836,6 +3836,8 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
             return throw_text<AttributeError>("'" + short_name(c) + "' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes");
         if (c->frozen)
             return throw_text<snakehead::FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
+        if (c->slots)
+            return snakehead::dyn::namedtuple_set_error(short_name(c), name, false, has_method(v, name) || class_attr(c, name) != nullptr);
     }
     return snakehead::dyn::attribute_error(to_any(v), name);
 }

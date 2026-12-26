@@ -836,6 +836,26 @@ let special_def loc n =
       { A.s = A.FunctionDef { A.fname = n; fargs; body = [ { A.s = (if n = "__setitem__" || n = "__delitem__" then A.Expr (mk call) else A.Return (Some (mk call))); sloc = loc } ]; decorators = []; returns = None;
                               type_params = []; is_async = false }; sloc = loc }) given
 
+(* A class's __slots__, which is an attribute, as a statement of its own too (Decl.declare_slots): without the names that
+   say nothing of a store, and none at all where one is a __dict__. A slot that no method of the class sets is a field that is
+   not set yet. *)
+let slots_of (c : A.classdef) =
+  let any loc = A.mk (A.Name "Any") loc in
+  let set = List.concat_map (fun (b : A.stmt) -> match b.s with A.FunctionDef f -> assigned_fields ~surely:false f.body | _ -> []) c.cbody in
+  List.concat_map (fun (b : A.stmt) -> match b.s with
+      | A.Assign ([ ({ desc = A.Name "__slots__"; _ } as t) ], v) | A.AnnAssign (({ desc = A.Name "__slots__"; _ } as t), _, Some v, _) ->
+        let names = match v.desc with A.Tuple xs | A.List xs | A.Set xs -> xs | _ -> [ v ] in
+        let is n (x : A.expr) = x.desc = A.Constant (A.Str n) in
+        if List.exists (is "__dict__") names then []
+        else
+          let names = List.filter (fun x -> not (is "__weakref__" x)) names in
+          { b with s = A.Assign ([ t ], A.mk (A.Tuple names) v.loc) }
+          :: List.filter_map (fun (x : A.expr) -> match x.desc with
+              | A.Constant (A.Str n) when not (List.mem n set) && not (String.starts_with ~prefix:"__" n) ->
+                Some { b with s = A.AnnAssign (A.mk (A.Name n) x.loc, any x.loc, None, true) }
+              | _ -> None) names
+      | _ -> []) c.cbody
+
 let class_attrs (body : A.stmt list) =
   let bound_before n (s : A.stmt) =
     let rec to_s = function x :: rest when x != s -> x :: to_s rest | _ -> [] in
@@ -866,6 +886,7 @@ let class_attrs (body : A.stmt list) =
               Syntax.Diag.error b.sloc "%s = None in a class (the operation taken away) is not supported yet" n
             | A.Assign ([ { desc = A.Name n; _ } ], v) -> Left (n, v, b.sloc)
             | _ -> Right b) c.cbody in
+        let rest = slots_of c @ rest in
         List.iter (fun (n, _, (at : A.loc)) ->
             List.iter (fun (b : A.stmt) -> match b.s with
                 | A.FunctionDef f when f.fname = n && compare (b.sloc.line, b.sloc.col) (at.line, at.col) < 0 ->

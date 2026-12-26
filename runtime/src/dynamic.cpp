@@ -1749,8 +1749,15 @@ void field_set(const Field* f, Object* o, const Any& v)
 }
 
 // where v keeps the attributes set after __init__, or null
+bool has_no_dict(const Descriptor* type)
+{
+    const ClassTable* t = table_of(type);
+    return t != nullptr && (t->generated & no_dict) != 0;
+}
 Any* extras_of(const Any& v)
 {
+    if (has_no_dict(v.type()))   // (its base may keep them for another class below it)
+        return nullptr;
     for (const Descriptor* d = v.type(); d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && t->extras != nullptr)
             return t->extras(v.object());
@@ -2129,7 +2136,7 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
     a->of_tuple = namedtuple_of(type) != nullptr;
     const auto offset_of = [&](const Any* at) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(at) - reinterpret_cast<const char*>(o)); };
     for (const Descriptor* d = type; d != nullptr; d = d->base)
-        if (const ClassTable* t = table_of(d); t != nullptr && t->extras != nullptr) {
+        if (const ClassTable* t = table_of(d); t != nullptr && t->extras != nullptr && !has_no_dict(type)) {
             a->extras = offset_of(t->extras(o));
             break;
         } else if (t != nullptr && t->asks)
@@ -2586,6 +2593,8 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
             return no_new_attribute(type_name(v), name), true;
         if (const ClassTable* t = table_of(v.type()); t != nullptr && (t->generated & data_frozen) != 0)
             return raise_frozen(name), true;
+        if (has_no_dict(v.type()))
+            return namedtuple_set_error(type_name(v), name, false, find_member(v, name).table != nullptr), true;
         return false;
     }
     if (load(*slot).is_none())

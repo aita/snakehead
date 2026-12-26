@@ -458,6 +458,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   makes, is an object there that behaves as a tuple (`isinstance(p, tuple)`, unpacking, `==`, slices).
   `x.__dict__` and `vars(x)` are an object there that reads and sets x's attributes (`stdlib/_dyn_vars.py`): those `__init__` sets come
   first in it, whatever their order, and what it gives to iterate over is a copy; it removes none, and has none of a class.
+  `__slots__` is obeyed there: another name set is the AttributeError as it runs, or an error at compile time where a method of
+  the class sets it on `self`; its names are written out in the class.
   Not yet there: a class derived from `dict`, `list`, `int` or `str`, and `namedtuple()` with names that
   are not written in the call, or assigned to another name than its own.
 - In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`), but

@@ -223,7 +223,7 @@ inline const py::dyn::ClassTable snk_dyn_SL_{&SL::descriptor, snk_dyn_SL_fields_
         snk_dyn_SL_methods_, 1, snk_dyn_SL_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<SL*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<SL>()))); }, "SL.__init__", 0,
+         return py::box(static_cast<const Object*>(py::init(py::make<SL>()))); }, "SL.__init__", 64,
         nullptr, 0, &py::dyn::clone_object<SL>};
 inline const bool snk_dyn_SL_registered_ = py::dyn::register_class(&snk_dyn_SL_);
 

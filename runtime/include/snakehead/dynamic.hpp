@@ -1073,7 +1073,7 @@ struct DataField {
     std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash
 };
 enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8,
-                                 data_tuple_bit = 16, data_frozen = 32 };   // (order: over the fields of eq; the last two: a NamedTuple, a frozen dataclass)
+                                 data_tuple_bit = 16, data_frozen = 32, no_dict = 64 };   // (order: over the fields of eq; the last three: a NamedTuple, a frozen dataclass, any class whose objects have slots alone)
 
 struct ClassTable {
     const Descriptor* type;
