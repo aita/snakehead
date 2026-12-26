@@ -70,7 +70,9 @@ void t0()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L15: print(s.unpack(b), s.size, struct.calcsize('b'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(15);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(15);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(15);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "b"});  SNK_CHECK(15);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(15);
@@ -202,7 +204,9 @@ void t1()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L41: print(s.unpack(b), s.size, struct.calcsize('<l3s 1cs'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(41);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(41);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<l3s 1cs"});  SNK_CHECK(41);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(41);
@@ -336,7 +340,9 @@ void t2()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L67: print(s.unpack(b), s.size, struct.calcsize('<1lqs0Q'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(67);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(67);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(67);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<1lqs0Q"});  SNK_CHECK(67);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(67);
@@ -469,7 +475,9 @@ void t3()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L93: print(s.unpack(b), s.size, struct.calcsize('<0q1b 1xBc'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(93);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(93);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(93);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<0q1b 1xBc"});  SNK_CHECK(93);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(93);
@@ -600,7 +608,9 @@ void t4()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L119: print(s.unpack(b), s.size, struct.calcsize('= 0e B'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(119);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(119);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(119);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "= 0e B"});  SNK_CHECK(119);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(119);
@@ -736,7 +746,9 @@ void t5()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L145: print(s.unpack(b), s.size, struct.calcsize('> 3Q'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(145);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(145);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(145);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "> 3Q"});  SNK_CHECK(145);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(145);
@@ -872,7 +884,9 @@ void t6()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L171: print(s.unpack(b), s.size, struct.calcsize('@ 1f'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(171);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(171);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(171);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "@ 1f"});  SNK_CHECK(171);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(171);
@@ -1004,7 +1018,9 @@ void t7()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L197: print(s.unpack(b), s.size, struct.calcsize('>1?i 0d'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(197);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(197);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(197);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, ">1?i 0d"});  SNK_CHECK(197);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(197);
@@ -1135,7 +1151,9 @@ void t8()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L223: print(s.unpack(b), s.size, struct.calcsize('<0le'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(223);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(223);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(223);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<0le"});  SNK_CHECK(223);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(223);
@@ -1272,7 +1290,9 @@ void t9()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L249: print(s.unpack(b), s.size, struct.calcsize('=3i?h b'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(249);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(249);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(249);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "=3i?h b"});  SNK_CHECK(249);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(249);
@@ -1413,7 +1433,9 @@ void t10()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L275: print(s.unpack(b), s.size, struct.calcsize('<h p3B q d'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(275);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(275);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(275);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"});  SNK_CHECK(275);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(275);
@@ -1547,7 +1569,9 @@ void t11()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L301: print(s.unpack(b), s.size, struct.calcsize('!3xB'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(301);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(301);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(301);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "!3xB"});  SNK_CHECK(301);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(301);
@@ -1680,7 +1704,9 @@ void t12()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L327: print(s.unpack(b), s.size, struct.calcsize('=1l2d2I3p'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(327);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(327);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(327);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "=1l2d2I3p"});  SNK_CHECK(327);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(327);
@@ -1814,7 +1840,9 @@ void t13()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L353: print(s.unpack(b), s.size, struct.calcsize('>B l2h2e'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(353);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(353);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(353);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, ">B l2h2e"});  SNK_CHECK(353);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(353);
@@ -1951,7 +1979,9 @@ void t14()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L379: print(s.unpack(b), s.size, struct.calcsize('=0f1b3e1Qx'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(379);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(379);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(379);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "=0f1b3e1Qx"});  SNK_CHECK(379);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(379);
@@ -2092,7 +2122,9 @@ void t15()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L405: print(s.unpack(b), s.size, struct.calcsize('<?2d2h b3p'))
         Any tmp_6 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_6); SNK_CHECK(405);
-        Any tmp_7 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_7); SNK_CHECK(405);
+        Any tmp_7 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_7); SNK_CHECK_GC(405);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<?2d2h b3p"});  SNK_CHECK(405);
         py::print(tmp_6, tmp_7, calcsize_1);  SNK_DROP(tmp_6, tmp_7); SNK_CHECK_GC(405);
@@ -2237,7 +2269,9 @@ void t16()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L431: print(s.unpack(b), s.size, struct.calcsize('< I2Lq3Q'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(431);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(431);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(431);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "< I2Lq3Q"});  SNK_CHECK(431);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(431);
@@ -2378,7 +2412,9 @@ void t17()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L457: print(s.unpack(b), s.size, struct.calcsize('<2I0s i 2e'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(457);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(457);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(457);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<2I0s i 2e"});  SNK_CHECK(457);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(457);
@@ -2513,7 +2549,9 @@ void t18()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L483: print(s.unpack(b), s.size, struct.calcsize('=p2qh ?'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(483);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(483);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(483);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "=p2qh ?"});  SNK_CHECK(483);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(483);
@@ -2646,7 +2684,9 @@ void t19()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L509: print(s.unpack(b), s.size, struct.calcsize('@0ef'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(509);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(509);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(509);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "@0ef"});  SNK_CHECK(509);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(509);
@@ -2779,7 +2819,9 @@ void t20()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L535: print(s.unpack(b), s.size, struct.calcsize('<?BQ'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(535);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(535);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(535);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<?BQ"});  SNK_CHECK(535);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(535);
@@ -2913,7 +2955,9 @@ void t21()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L561: print(s.unpack(b), s.size, struct.calcsize('?h1si'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(561);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(561);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(561);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "?h1si"});  SNK_CHECK(561);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(561);
@@ -3045,7 +3089,9 @@ void t22()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L587: print(s.unpack(b), s.size, struct.calcsize('@1x0fexe'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(587);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(587);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(587);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "@1x0fexe"});  SNK_CHECK(587);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(587);
@@ -3181,7 +3227,9 @@ void t23()
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L613: print(s.unpack(b), s.size, struct.calcsize('>0?B'))
         Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(613);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(613);
+        Any tmp_4 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(613);
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, ">0?B"});  SNK_CHECK(613);
         py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(613);

@@ -184,8 +184,10 @@ Any sets(Any a)
     static constinit const py::dyn::Site site_add_1{"add"};  SNK_ROOTS(a, (Any) comp);
     Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK_GC(45);
     for (std::int64_t k = 0; k < 1; k++) {  SNK_GC();
-        py::dyn::callmethod(site_add_1, comp, {py::box(std::pair<Any, Any>{a, py::box(Int(k))})});
-                SNK_CHECK(45);
+        static_cast<void>(py::dyn::is_exactly_plainly<Q>(comp)
+                ? (py::dyn::as_a<Q>(comp)->add(py::box(std::pair<Any, Any>{a, py::box(Int(k))})) ,
+                Any()) : py::dyn::callmethod(site_add_1, comp,
+                {py::box(std::pair<Any, Any>{a, py::box(Int(k))})}));  SNK_CHECK(45);
     }
     return comp;
 }

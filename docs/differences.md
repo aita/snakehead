@@ -238,6 +238,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   have the same bits: of `K(x: float)`, `K(n) == K(n)` is True of a nan `n` in C++, where CPython, and the register VM, have two objects and False.
 - `sum()`, `min()`, `max()` and `frozenset()` of a generator expression in dynamic code, and `bytes()` and `bytearray()` of any iterator, take all its
   values before they use the first: where one raises, or runs code of its own, the later values have been made already. A set or a dict takes them one at a time.
+- An operator of an `IntEnum`'s member in dynamic code that raises names the member's value, not its class, and the operator without its `=`:
+  `E.A &= 1.5` says `unsupported operand type(s) for &: 'int' and 'float'`, where CPython says `for &=: 'E' and 'float'`. `stdlib/_enum.py` computes with the value.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` (`send() to this
   generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).

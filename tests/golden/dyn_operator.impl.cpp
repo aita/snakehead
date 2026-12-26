@@ -39,8 +39,9 @@ SNK_SMALL Any V::operator+(Any o)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L15: return V(self.x + o.x)
-    Any snk_u = this->x;  SNK_ROOTS(snk_u, (Any) tmp_1, (Any) tmp_2);
-    Any tmp_1 = py::dyn::getattr(site_x_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    Any snk_u = this->x;  SNK_ROOTS(o, snk_u, (Any) tmp_1, (Any) tmp_2);
+    Any tmp_1 = py::dyn::is_exactly<V>(o) ? py::dyn::as_a<V>(o)->x : py::dyn::getattr(site_x_1, o);
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(15);
     Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(snk_u, tmp_1); SNK_CHECK(15);
     return py::box(py::init(py::make<V>(), tmp_2));
 }
@@ -51,9 +52,10 @@ SNK_SMALL Any V::snk_u_ZuZuiadd_Zu(Any o)
     SNK_DEF("__iadd__", 17, Any);
 
     static constinit const py::dyn::Site site_x_1{"x"};
-    Any aug_item18_8 = this->x;  SNK_ROOTS(this, aug_item18_8, (Any) tmp_1);
+    Any aug_item18_8 = this->x;  SNK_ROOTS(this, o, aug_item18_8, (Any) tmp_1);
     // L18: self.x += o.x
-    Any tmp_1 = py::dyn::getattr(site_x_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+    Any tmp_1 = py::dyn::is_exactly<V>(o) ? py::dyn::as_a<V>(o)->x : py::dyn::getattr(site_x_1, o);
+            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(18);
     aug_item18_8 = py::dyn::iadd(aug_item18_8, tmp_1);
             SNK_KEEP(aug_item18_8); SNK_DROP(tmp_1); SNK_CHECK(18);
     this->x = py::stored<Any>(this, aug_item18_8);  SNK_DROP(aug_item18_8);

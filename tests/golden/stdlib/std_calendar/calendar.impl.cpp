@@ -2482,7 +2482,9 @@ SNK_SMALL Int firstweekday()
 
     static constinit const py::dyn::Site site_getfirstweekday_1{"getfirstweekday"};
     // L603: return c.getfirstweekday()
-    Any tmp_1 = py::dyn::callmethod(site_getfirstweekday_1, calendar::c, {});  SNK_CHECK(603);
+    Any tmp_1 = py::dyn::is_a_plainly<Calendar>(calendar::c)
+            ? py::box(py::dyn::as_a<Calendar>(calendar::c)->getfirstweekday())
+            : py::dyn::callmethod(site_getfirstweekday_1, calendar::c, {});  SNK_CHECK(603);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(603);
     return tmp_2;
 }

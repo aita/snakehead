@@ -593,8 +593,12 @@ void made_again()
                 py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK(109);
             } SNK_END_TRY
             // L110: print(s.format, s.size, s.pack(1, 2))
-            Any tmp_1 = py::dyn::getattr(site_format_1, s);  SNK_KEEP(tmp_1); SNK_CHECK(110);
-            Any tmp_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_2); SNK_CHECK(110);
+            Any tmp_1 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                    ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->format)
+                    : py::dyn::getattr(site_format_1, s);  SNK_KEEP(tmp_1); SNK_CHECK(110);
+            Any tmp_2 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
+                    ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
+                    : py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_2); SNK_CHECK(110);
             Any tmp_3 = py::dyn::callmethod(site_pack_1, s, {py::box(Int(1)), py::box(Int(2))});
                     SNK_CHECK(110);
             py::print(tmp_1, tmp_2, tmp_3);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(110);

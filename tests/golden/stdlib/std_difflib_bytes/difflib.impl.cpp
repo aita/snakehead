@@ -5947,7 +5947,9 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
             j = py::box(_dyn_j_969_8);
             // L970: cruncher.set_seq2(b[j])
             tmp_34 = py::dyn::getitem(b, j);  SNK_LEAVE_PASS();
-            py::dyn::callmethod(site_set_seq2_1, cruncher, {tmp_34});  SNK_LEAVE_PASS();
+            static_cast<void>(py::dyn::is_exactly_plainly<SequenceMatcher>(cruncher)
+                    ? (py::dyn::as_a<SequenceMatcher>(cruncher)->set_seq2(tmp_34) , Any())
+                    : py::dyn::callmethod(site_set_seq2_1, cruncher, {tmp_34}));  SNK_LEAVE_PASS();
             // L973: aequiv = alo + (j - blo)
             tmp_35 = py::dyn::sub(j, blo);  SNK_LEAVE_PASS();
             tmp_36 = py::dyn::add(alo, tmp_35);  SNK_LEAVE_PASS();
@@ -5984,7 +5986,10 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                 i = _dyn_i_979_12;
                 // L980: cruncher.set_seq1(a[i])
                 tmp_45 = py::dyn::getitem(a, i);  SNK_LEAVE_PASS();
-                py::dyn::callmethod(site_set_seq1_1, cruncher, {tmp_45});  SNK_LEAVE_PASS();
+                static_cast<void>(py::dyn::is_exactly_plainly<SequenceMatcher>(cruncher)
+                        ? (py::dyn::as_a<SequenceMatcher>(cruncher)->set_seq1(tmp_45) , Any())
+                        : py::dyn::callmethod(site_set_seq1_1, cruncher, {tmp_45}));
+                        SNK_LEAVE_PASS();
                 // L983: if (crqr() > best_ratio
                 //             and cqr() > best_ratio
                 //             and cr() > best_ratio):
@@ -6061,7 +6066,10 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
             if (tmp_55) {
                 atags = py::box(str(""));
                 btags = py::box(str(""));
-                py::dyn::callmethod(site_set_seqs_1, cruncher, {aelt, belt});  SNK_LEAVE_PASS();
+                static_cast<void>(py::dyn::is_exactly_plainly<SequenceMatcher>(cruncher)
+                        ? (py::dyn::as_a<SequenceMatcher>(cruncher)->set_seqs(aelt, belt) , Any())
+                        : py::dyn::callmethod(site_set_seqs_1, cruncher, {aelt, belt}));
+                        SNK_LEAVE_PASS();
                 // L1001: for tag, ai1, ai2, bj1, bj2 in cruncher._opcodes():
                 //            la, lb = ai2 - ai1, bj2 - bj1
                 //            if tag == 'replace':
@@ -6076,7 +6084,9 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                 //                btags += ' ' * lb
                 //            else:
                 //                raise ValueError('unknown tag %r' % (tag,))
-                tmp_56 = py::dyn::callmethod(site_opcodes_1, cruncher, {});  SNK_LEAVE_PASS();
+                tmp_56 = py::dyn::is_exactly_plainly<SequenceMatcher>(cruncher)
+                        ? py::dyn::as_a<SequenceMatcher>(cruncher)->_opcodes()
+                        : py::dyn::callmethod(site_opcodes_1, cruncher, {});  SNK_LEAVE_PASS();
                 tmp_57 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_56}));
                         SNK_LEAVE_PASS();
                 generator_2 = tmp_57;
@@ -6608,7 +6618,9 @@ bool Differ_compare::snk_h_step(str& out)
                 true);  SNK_LEAVE_PASS();
         cruncher = py::box(sequencematcher_1);
         // L901: for tag, alo, ahi, blo, bhi in cruncher._opcodes():
-        tmp_8 = py::dyn::callmethod(site_opcodes_1, cruncher, {});  SNK_LEAVE_PASS();
+        tmp_8 = py::dyn::is_exactly_plainly<SequenceMatcher>(cruncher)
+                ? py::dyn::as_a<SequenceMatcher>(cruncher)->_opcodes()
+                : py::dyn::callmethod(site_opcodes_1, cruncher, {});  SNK_LEAVE_PASS();
         tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_8}));  SNK_LEAVE_PASS();
         generator_1 = tmp_9;
     case 1:;
@@ -9584,7 +9596,9 @@ list<str> get_close_matches(str word, Any possibilities, Int n, double cutoff)
             py::init_rooted(py::make<SequenceMatcher>(), Any(), py::box(str("")), py::box(str("")),
             true);  SNK_KEEP(sequencematcher_1); SNK_CHECK(741);
     s = py::box(sequencematcher_1);  SNK_KEEP(s);
-    py::dyn::callmethod(site_set_seq2_1, s, {py::box(word)});  SNK_CHECK(742);
+    static_cast<void>(py::dyn::is_exactly_plainly<SequenceMatcher>(s)
+            ? (py::dyn::as_a<SequenceMatcher>(s)->set_seq2(py::box(word)) , Any())
+            : py::dyn::callmethod(site_set_seq2_1, s, {py::box(word)}));  SNK_CHECK(742);
     Any _dyn_x_743_4;  SNK_KEEP(_dyn_x_743_4);
     // L743: for x in possibilities:
     //           s.set_seq1(x)
@@ -9597,27 +9611,37 @@ list<str> get_close_matches(str word, Any possibilities, Int n, double cutoff)
     Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_x_743_4)) {  SNK_KEEP(_dyn_x_743_4);
         x = _dyn_x_743_4;  SNK_KEEP(x);
-        py::dyn::callmethod(site_set_seq1_1, s, {x});  SNK_CHECK(744);
+        static_cast<void>(py::dyn::is_exactly_plainly<SequenceMatcher>(s)
+                ? (py::dyn::as_a<SequenceMatcher>(s)->set_seq1(x) , Any())
+                : py::dyn::callmethod(site_set_seq1_1, s, {x}));  SNK_KEEP(x); SNK_CHECK(744);
         // L745: if s.real_quick_ratio() >= cutoff and \ (end of line)
         //          s.quick_ratio() >= cutoff and \ (end of line)
         //          s.ratio() >= cutoff:
         //           result.append((s.ratio(), x))
-        Any tmp_2 = py::dyn::callmethod(site_real_quick_ratio_1, s, {});
+        Any tmp_2 = py::dyn::is_exactly_plainly<SequenceMatcher>(s)
+                ? py::box(py::dyn::as_a<SequenceMatcher>(s)->real_quick_ratio())
+                : py::dyn::callmethod(site_real_quick_ratio_1, s, {});
                 SNK_KEEP(tmp_2); SNK_CHECK(745);
         bool tmp_3 = py::dyn::ge(tmp_2, py::box(cutoff));  SNK_DROP(tmp_2); SNK_CHECK(745);
         if (tmp_3) {
-            Any tmp_4 = py::dyn::callmethod(site_quick_ratio_1, s, {});
+            Any tmp_4 = py::dyn::is_exactly_plainly<SequenceMatcher>(s)
+                    ? py::box(py::dyn::as_a<SequenceMatcher>(s)->quick_ratio())
+                    : py::dyn::callmethod(site_quick_ratio_1, s, {});
                     SNK_KEEP(tmp_4); SNK_CHECK(746);
             bool tmp_5 = py::dyn::ge(tmp_4, py::box(cutoff));  SNK_DROP(tmp_4); SNK_CHECK(746);
             if (
                     tmp_5) {
-                Any tmp_6 = py::dyn::callmethod(site_ratio_1, s, {});
+                Any tmp_6 = py::dyn::is_exactly_plainly<SequenceMatcher>(s)
+                        ? py::box(py::dyn::as_a<SequenceMatcher>(s)->ratio())
+                        : py::dyn::callmethod(site_ratio_1, s, {});
                         SNK_KEEP(tmp_6); SNK_CHECK(747);
                 bool tmp_7 = py::dyn::ge(tmp_6, py::box(cutoff));  SNK_DROP(tmp_6); SNK_CHECK(747);
                 if (
                         tmp_7) {
                     // L748: result.append((s.ratio(), x))
-                    Any tmp_8 = py::dyn::callmethod(site_ratio_2, s, {});
+                    Any tmp_8 = py::dyn::is_exactly_plainly<SequenceMatcher>(s)
+                            ? py::box(py::dyn::as_a<SequenceMatcher>(s)->ratio())
+                            : py::dyn::callmethod(site_ratio_2, s, {});
                             SNK_KEEP(tmp_8); SNK_CHECK(748);
                     py::dyn::callmethod(site_append_1, result,
                             {py::box(std::pair<Any, Any>{tmp_8, x})});

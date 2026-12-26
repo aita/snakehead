@@ -72,13 +72,15 @@ bool K::eq_(Any other)
     static constinit const py::dyn::Site site_x_2{"x"};
     // L24: LOG.append((self.x, other.x))
     Any tmp_1 = this->x;  SNK_ROOTS(this, other, tmp_1, (Any) tmp_2, (Any) snk_u);
-    Any tmp_2 = py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
+    Any tmp_2 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
+            : py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
     py::dyn::callmethod(site_append_1, dynamic_dict_or::LOG,
             {py::box(std::pair<Any, Any>{tmp_1, tmp_2})});
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(24);
     // L25: return self.x == other.x
     Any snk_u = this->x;  SNK_KEEP(snk_u);
-    Any tmp_3 = py::dyn::getattr(site_x_2, other);  SNK_DROP(other); SNK_CHECK(25);
+    Any tmp_3 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
+            : py::dyn::getattr(site_x_2, other);  SNK_DROP(other); SNK_CHECK(25);
     bool tmp_4 = py::dyn::eq(snk_u, tmp_3);  SNK_CHECK(25);
     return tmp_4;
 }

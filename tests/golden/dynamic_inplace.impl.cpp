@@ -126,8 +126,10 @@ void main()
     v = py::dyn::isub(v, py::box(Int(2)));  SNK_KEEP(v); SNK_CHECK_GC(38);
     v = py::dyn::arith(py::dyn::Op(61), v, py::box(Int(7)));  SNK_KEEP(v); SNK_CHECK_GC(39);
     // L40: print(v.x, w.x)
-    Any tmp_2 = py::dyn::getattr(site_x_1, v);  SNK_KEEP(tmp_2); SNK_CHECK(40);
-    Any tmp_3 = py::dyn::getattr(site_x_2, w);  SNK_KEEP(tmp_3); SNK_CHECK(40);
+    Any tmp_2 = py::dyn::is_exactly<V>(v) ? py::dyn::as_a<V>(v)->x : py::dyn::getattr(site_x_1, v);
+            SNK_KEEP(tmp_2); SNK_CHECK(40);
+    Any tmp_3 = py::dyn::is_exactly<V>(w) ? py::dyn::as_a<V>(w)->x : py::dyn::getattr(site_x_2, w);
+            SNK_KEEP(tmp_3); SNK_CHECK(40);
     py::print(tmp_2, tmp_3);  SNK_CHECK_GC(40);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), Any()};
