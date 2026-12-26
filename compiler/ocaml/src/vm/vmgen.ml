@@ -68,7 +68,7 @@ type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict o
            | DUnion of int list   (* a parameter's: a union, by its members' types *)
            | DProtocol of int * int list   (* a parameter's: a Protocol, its name and its members (member_words) *)
            | DType   (* a type object: its descriptor's address *)
-           | DBytes of int   (* an Any word that holds a bytes (1) or a bytearray (2) *)
+           | DBytes of int   (* an Any word that holds a bytes (1), a bytearray (2), an array of ints (3) or of floats (4) *)
            | DEnum of int * int * (int * int) list * int * int * int   (* (.., what its members are known by to dynamic code + 1: Enum_twins) *)
                (* its name, kind, members' (name, value) consts, its own __str__'s and __repr__'s funcrefs + 1 (0 none) *)
 
@@ -598,7 +598,7 @@ let rec type_index loc (t : ty) : int =
     | TJob _ | TExecutor -> DAny
     | TTraceback -> DAny   (* (the shared runtime's entry, an object an Any word holds as it is) *)
     | TBytes -> DBytes 1 | TByteArray -> DBytes 2   (* (its object, which an Any word holds as it is: vm.cpp's any_text...) *)
-    | TArray _ -> DAny   (* (its object, which an Any word holds as it is) *)
+    | TArray t -> DBytes (if t = TInt then 3 else 4)
     | TUnion ts when union_ok t -> any_of loc ts
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with

@@ -9,6 +9,15 @@ typecodes b B h H i I l L q Q, `array<double>` for f d. The typecode, and so the
 object's own: each element access switches on it. The elements lie side by side, for struct,
 `bytes()` and a C API.
 
+## Arrays in dynamic code
+
+An `Any` holds the array itself, by reference, so that `self.data = array('d', [0]) * n` of a field whose type is not known, an
+array in a list or a dict of mixed values, and one given to a function without hints work as in CPython.
+`runtime/src/dynamic_array.cpp` has its operators, methods and constructor for both engines, with CPython's results and errors; what a
+value of the program gives (the items of an iterable, `__index__`, `__float__`, `==`) it asks of the engine through `ArrayHost`.
+Read back as an `array[int]` or an `array[float]`, the typecode is tested. bytes and bytearray operations take an array's bytes, as they
+take any buffer in CPython. Refused where they run: `fromfile`, `tofile`, `buffer_info`, `fromunicode`, `tounicode`.
+
 ## Speed
 
 Nanoseconds an element over 64,000 elements, the best of 9 runs on one cloud machine, clang 18,

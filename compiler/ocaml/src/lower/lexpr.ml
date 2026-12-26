@@ -1234,6 +1234,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     let f = match t with
       | TDict (TStr, TAny) when l = LRead -> "to_dict_read"
       | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str" | TBytes -> "to_bytes" | TByteArray -> "to_bytearray"
+      | TArray t -> Printf.sprintf "to_array<%s>" (cty t)
       | TGen (TAny, TAny, TAny) -> "to_generator"
       | TList TAny -> "to_list"
       | TTupleOf TAny -> "to_tuple"

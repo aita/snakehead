@@ -166,6 +166,7 @@ extern "C++" {
 #include "../src/core_unicode.cpp"
 #include "../src/dynamic.cpp"
 #include "../src/dynamic_bytes.cpp"
+#include "../src/dynamic_array.cpp"
 #include "../src/dynamic_str.cpp"
 #include "../src/errors.cpp"
 #include "../src/interrupt.cpp"
