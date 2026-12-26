@@ -17,11 +17,14 @@ import snakehead;
 
 namespace snk::union_bytes {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::Optional, py::bytearray, py::bytes, py::dict, py::list, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -33,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -46,50 +49,50 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::union_bytes {
 
 // L17: class H:
-struct H : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::bytes, std::monostate> data{};
-    std::variant<snakehead::bytearray, snakehead::Int> buf{};
+struct H : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Optional<bytes> data{};
+    std::variant<bytearray, Int> buf{};
 
     // L18: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L22: def put(self, b: bytes) -> None:
-    SNK_SMALL void put(snakehead::bytes b);
+    SNK_SMALL void put(bytes b);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
-inline snakehead::dict<snakehead::bytes, snakehead::bytes> d = snakehead::dict<snakehead::bytes, snakehead::bytes>::of_object(nullptr);
-inline std::variant<snakehead::bytes, std::monostate> v = std::variant<snakehead::bytes, std::monostate>{std::monostate{}};
+inline dict<bytes, bytes> d = dict<bytes, bytes>::of_object(nullptr);
+inline Optional<bytes> v = Optional<bytes>{std::monostate{}};
 inline H* h{};
-inline snakehead::list<std::variant<snakehead::bytes, std::monostate>> xs = snakehead::list<std::variant<snakehead::bytes, std::monostate>>::of_object(nullptr);
-inline snakehead::dict<snakehead::Int, snakehead::bytearray> e = snakehead::dict<snakehead::Int, snakehead::bytearray>::of_object(nullptr);
-inline std::variant<snakehead::bytearray, std::monostate> w = std::variant<snakehead::bytearray, std::monostate>{std::monostate{}};
+inline list<Optional<bytes>> xs = list<Optional<bytes>>::of_object(nullptr);
+inline dict<Int, bytearray> e = dict<Int, bytearray>::of_object(nullptr);
+inline Optional<bytearray> w = Optional<bytearray>{std::monostate{}};
 
 // L3: def show(x: bytes | None) -> str:
-SNK_SMALL snakehead::str show(std::variant<snakehead::bytes, std::monostate> x);
+SNK_SMALL str show(Optional<bytes> x);
 
 // L9: def many(x: bytes | str | int | None) -> str:
-SNK_SMALL snakehead::str many(std::variant<snakehead::bytes, snakehead::Int, snakehead::str,
-                              std::monostate> x);
+SNK_SMALL str many(std::variant<bytes, Int, str, std::monostate> x);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, d);
-    snakehead::trace(snk_h_tracer, v);
-    snakehead::trace(snk_h_tracer, h);
-    snakehead::trace(snk_h_tracer, xs);
-    snakehead::trace(snk_h_tracer, e);
-    snakehead::trace(snk_h_tracer, w);
+    py::trace(tracer, d);
+    py::trace(tracer, v);
+    py::trace(tracer, h);
+    py::trace(tracer, xs);
+    py::trace(tracer, e);
+    py::trace(tracer, w);
 }
 
 // union_bytes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (union_bytes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (union_bytes.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L27: d:

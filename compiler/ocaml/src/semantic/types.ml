@@ -393,7 +393,7 @@ let rec hash_or_eq_below (c : cls) =
                                 || List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__hash__") k.methods) (generic_of c).subclasses
 
 (* What can be a dict key or a set element yet: values whose CPython equality is what the
-   runtime compares (a float nan, which CPython finds only as the same object, fails); a
+   runtime compares (a float nan by its bits); a
    tuple of them too, nested or not; an object by its own __hash__ (and __eq__); a union of
    members no value of one compares equal to a value of another (an IntEnum member equals its
    int, as 1 == 1.0). *)
@@ -407,12 +407,11 @@ let rec hashable = function
         | TClass c -> hashed_by_fields c
         | TInt | TFloat | TStr | TBool | TEnum _ | TFixed _ -> true
         | _ -> false) ts
-  | TTupleOf (TFloat | TFixed F32) -> false   (* (a nan in one: check_key looks at a fixed tuple's items only) *)
   | TTupleOf t -> hashable (TTuple [ t ])
   | TFrozenSet _ -> true   (* its elements are hashable already *)
   | TClass c when is_namedtuple c ->
     (* by its fields, as a tuple (snakehead::hash_key of its as_tuple_) *)
-    List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
+    List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TFloat | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
   | TClass c -> find_method c "__hash__" <> None || identity_root c <> None || (generic_of c).dhash   (* the __hash__ @dataclass generates *)
   (* of those values and of frozen dataclasses, each hashed by its fields *)
   | TUnion ts ->
@@ -518,6 +517,10 @@ let cdata_class : (string -> cls option) ref = ref (fun _ -> None)
    name it (Cdata_check) *)
 let cdata_annotation : (string -> A.loc -> string -> ty) ref = ref (fun _ _ _ -> TAny)
 let cdata_c_type : (string -> cls -> string option) ref = ref (fun _ _ -> None)
+
+(* What the generated module's ffi.dlopen gives, Annotated[Any, ffi.dlopen]; and whether a class is it *)
+let library_type : (string -> A.loc -> ty) ref = ref (fun _ _ -> TAny)
+let is_library_of : (string -> cls -> bool) ref = ref (fun _ _ -> false)
 
 (* The generated module whose `ffi` a name of the module is *)
 let ffi_module menv r = match Hashtbl.find_opt menv.globals r with Some (GModule (MCffi (cm, false))) -> Some cm | _ -> None
@@ -744,6 +747,9 @@ let rec ann_ty menv (e : A.expr) : ty =
       match x.desc with
       | A.Constant (A.Str text) -> !cdata_annotation (Option.get (ffi_module menv r)) x.loc text
       | _ -> error x.loc "Annotated[%s.CData, ...] takes the C type as a literal string: Annotated[%s.CData, \"int *\"]" r r)
+    (* a library that ffi.dlopen opened *)
+    | { desc = A.Name "Any"; _ }, [ { desc = A.Attribute ({ desc = A.Name r; _ }, "dlopen"); loc } ] when ffi_module menv r <> None ->
+      !library_type (Option.get (ffi_module menv r)) loc
     | t, _ -> ann_ty menv t)
   | A.Attribute ({ desc = A.Name r; _ }, "Kind") when is_reflect_module menv r -> TEnum Reflect_types.kind_enum
   | A.Attribute ({ desc = A.Name r; _ }, "FieldInfo") when is_reflect_module menv r -> TClass Reflect_types.field_info
@@ -811,9 +817,13 @@ and type_param_bounds menv (tps : A.type_param list) =
   let plain (b : A.expr) =
     let t = ann_ty menv b in
     if has_type_var t then error b.loc "a bound that names a type parameter is not supported yet";
+    let rec one = function
+      | TInt | TFloat | TStr | TBool | TBytes | TByteArray | TClass _ -> true
+      | TTuple (_ :: _ as ts) -> List.for_all one ts
+      | _ -> false in
     (match t with
-     | TInt | TFloat | TStr | TBool | TBytes | TByteArray | TClass _ -> ()
-     | t -> error b.loc "a bound of type %s is not supported yet (a class, int, float, str, bool, bytes or bytearray is)" (ty_name t));
+     | t when one t -> ()
+     | t -> error b.loc "a bound of type %s is not supported yet (a class, int, float, str, bool, bytes, bytearray or a tuple of those is)" (ty_name t));
     t in
   List.filter_map (fun (t : A.type_param) ->
       match t.tbound with
@@ -1006,8 +1016,9 @@ let enum_as_value (e : expr) =
 (* -- Any ----------------------------------------------------------------------------- *)
 
 (* Using an Any before narrowing it: an error (specification 3.2: stricter than mypy, by design). *)
+let any_use_text = "an Any value must be narrowed before "   (* (Unchecked says it of dynamic code) *)
 let any_use loc what =
-  error loc "an Any value must be narrowed before %s: test isinstance(x, T) first, as for object (Snakehead is stricter than mypy here)" what
+  error loc "%s%s: test isinstance(x, T) first, as for object (Snakehead is stricter than mypy here)" any_use_text what
 
 let no_any (x : expr) what = if x.ty = TAny then any_use x.loc what
 
@@ -1232,6 +1243,12 @@ let rec hinted_number (e : expr) = hinted_value e || match e.e with
   | Neg x -> hinted_number x
   | Arith (_, a, b) -> hinted_number a && hinted_number b
   | _ -> false
+(* Whether a function's parameters take whatever a call of dynamic code gives, and the variables of the nested defs
+   that do (assigned once: Check.nested_def) *)
+let takes_anys (ps : param list) =
+  List.for_all (fun p -> match p.pkind with VarArgs -> p.pty = TTupleOf TAny | KwArgs -> p.pty = TDict (TStr, TAny) | _ -> p.pty = TAny) ps
+let any_defs : (int, unit) Hashtbl.t = Hashtbl.create 8
+
 let to_any loc (e : expr) =
   if mixed_now () then begin
     if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
@@ -1245,13 +1262,16 @@ let to_any loc (e : expr) =
     (* (its parameters' names and defaults are known where it is made) *)
     | (Local _ | Field _ | Index _ | Call _ | CallValue _ | IfExp _ | Or _ | And _ | NotNone _ | UnionGet _), TFunc _ when not (hinted_value e) ->
       error loc "a %s made into an Any" (ty_name e.ty)
+    (* (star parameters of Anys are what any call gives them) *)
+    | Closure { fsig; _ }, _ when takes_anys fsig.params -> ()
+    | Local v, _ when Hashtbl.mem any_defs v.vid -> ()
     | _, TFunc (ps, _) when List.exists (fun p -> p <> TAny) ps -> error loc "a function of %s made into an Any" (ty_name e.ty)
     | _ -> ()
   end;
   match (e.e, e.ty) with
   | _, TAny -> e
   (* a method as a value: the one dynamic code reads, equal to another read of it *)
-  | BoundMethod (o, m), _ when mixed_now () && unboxable o.ty = None ->
+  | BoundMethod (o, m), _ when dynamic_now () && unboxable o.ty = None ->
     Builtin_facts.call (Dyn ("getattr:" ^ m.mname)) TAny loc [ Builtin_facts.call_ AnyBox TAny o.loc [ o ] [ 0 ] ]
   (* an Any narrowed by isinstance, stored as Any again: its box as it is (a bool narrowed to int
      stays a bool, an object keeps its own class) *)
@@ -1278,6 +1298,15 @@ let to_any loc (e : expr) =
         let info = { b.info with balloc = Some (Printf.sprintf "puts a %s into a box, which allocates" c.cname) } in
         { x with e = Call (Builtin { b with info }, xs, order) }
       | _ -> x))
+
+(* The types that to_any takes in dynamic code *)
+let boxed_in_dynamic (t : ty) =
+  match t with
+  | TList (TTuple ts) when List.for_all dyn_tuple_item ts -> true
+  | TList e -> unboxable e = None
+  | TTuple ts when List.for_all dyn_tuple_item ts -> true
+  | TFunc _ | TGen _ | TIter _ -> true
+  | t -> unboxable t = None
 
 (* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
 let note_reach op (args : expr list) =
@@ -1398,6 +1427,11 @@ let rec deep_copied (t : ty) =
      | TTuple ts -> List.for_all deep_copied ts
      | TUnion _ -> dyn_reads_as t
      | _ -> false
+
+(* An Any where a type is expected, and the test that narrows it (Unchecked too) *)
+let any_place_text target = Printf.sprintf "an Any value where %s is expected" (ty_name target)
+let any_test target =
+  Printf.sprintf "isinstance(x, %s)" (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
 
 let dyn_to loc ~target (e : expr) =
   (* a union: the value checked to be of one of its members' types first *)
@@ -1705,8 +1739,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     expect_ty loc ~target (Builtin_facts.call_ (AnyGet (TTupleOf TAny)) (TTupleOf TAny) loc [ e ] [ 0 ])
   | _ when e.ty = TAny && !any_checked && any_reads_as target -> Builtin_facts.call_ (AnyGet target) target loc [ e ] [ 0 ]
   | _ when e.ty = TAny ->
-    error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"
-      (ty_name target) (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
+    error loc "%s: narrow it first (%s); Any never flows into a typed place unchecked" (any_place_text target) (any_test target)
   | TClass { chost = Some _; _ }, _ when (match e.ty with TClass { chost = Some _; _ } -> not (equal_ty target e.ty) && !cdata_converted target e <> None | _ -> false) ->
     Option.get (!cdata_converted target e)
   | TOptional (TClass { chost = Some _; _ } as t), _ when (match e.ty with TClass { chost = Some _; _ } -> not (equal_ty t e.ty) && !cdata_converted t e <> None | _ -> false) ->

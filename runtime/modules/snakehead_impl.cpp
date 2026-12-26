@@ -67,6 +67,7 @@ module;
 #include <unistd.h>
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>   // place.cpp
+#include <TargetConditionals.h>   // ffi.cpp
 #endif
 #endif
 #endif

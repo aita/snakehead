@@ -20,75 +20,52 @@ import snakehead;
 
 namespace snk::protocols {
 
-// (the attributes: references to the object's own fields)
-Shape::Shape(snakehead::str& name) : name(name) {}
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::list, py::str;
 
 // (the attributes: references to the object's own fields)
-Named::Named(snakehead::str& name) : name(name) {}
+Shape::Shape(str& name) : name(name) {}
+
+// (the attributes: references to the object's own fields)
+Named::Named(str& name) : name(name) {}
 
 // L24: def __init__(self, side: float) -> None:
 SNK_SMALL void Square::init_(double side)
 {
-    name = snakehead::stored<snakehead::str>(this, "square");
+    this->name = py::stored<str>(this, "square");
     this->side = side;
 }
 
 // L28: def area(self) -> float:
 double Square::area()
 {
-    return side * side;
+    return this->side * this->side;
 }
 
 // L31: def scale(self, k: float) -> None:
 SNK_SMALL void Square::scale(double k)
 {
-    side *= k;
+    this->side *= k;
 }
-
-void Square::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->side);
-}
-
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>, nullptr,
-                                        false, 0, &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"Square", nullptr, &Square::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Square"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Square>};
 
 // (the __init__ @dataclass generates)
-void Circle::init_(snakehead::str name, double r)
+void Circle::init_(str name, double r)
 {
-    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->name = py::stored<str>(this, name);
     this->r = r;
 }
 
 // L40: def area(self) -> float:
 SNK_SMALL double Circle::area()
 {
-    return 3.0 * r * r;
+    return 3.0 * this->r * this->r;
 }
 
 // L43: def scale(self, k: float) -> None:
 SNK_SMALL void Circle::scale(double k)
 {
-    r *= k;
+    this->r *= k;
 }
-
-void Circle::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-    snakehead::trace(t, this->r);
-}
-
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>, nullptr,
-                                        false, 0, &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "Circle"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<Circle>};
 
 // L48: def area(self) -> float:
 SNK_SMALL double Ring::area()
@@ -96,103 +73,48 @@ SNK_SMALL double Ring::area()
     return 1.0;
 }
 
-void Ring::trace_fields(snakehead::Tracer& t) const
-{
-    Square::trace_fields(t);
-}
-
-const snakehead::GcType Ring::gc_type{sizeof(Ring), &snakehead::trace_object<Ring>,
-                                      Square::gc_type.finalize, false, 0, &Ring::descriptor};
-const snakehead::Descriptor Ring::descriptor{"Ring", &Square::descriptor, &Ring::gc_type,
-                                             "__main__", snakehead::type_id("__main__", "Ring"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Ring>, 1,
-                                             snakehead::ancestors<Square>};
-
-void TooBig::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType TooBig::gc_type{sizeof(TooBig), &snakehead::trace_object<TooBig>, nullptr,
-                                        false, 0, &TooBig::descriptor};
-const snakehead::Descriptor TooBig::descriptor{"TooBig", &snakehead::Exception::descriptor,
-                                               &TooBig::gc_type, "__main__",
-                                               snakehead::type_id("__main__", "TooBig"),
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<TooBig>, 2,
-                                               snakehead::ancestors<snakehead::BaseException,
-                                               snakehead::Exception>};
-
 // L57: def __init__(self) -> None:
 SNK_SMALL void Fragile::init_()
 {
-    name = snakehead::stored<snakehead::str>(this, "fragile");
+    this->name = py::stored<str>(this, "fragile");
 }
 
 // L60: def area(self) -> float:
 double Fragile::area()
 {
-    static constexpr snakehead::Function fn_{"area", "protocols.py", 60};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("area", 60, double);
+
     // L61: raise TooBig()
-    SNK_RAISE(snakehead::make<TooBig>(), 61);
+    SNK_RAISE(py::make<TooBig>(), 61);
 }
 
 // L63: def scale(self, k: float) -> None:
 SNK_SMALL void Fragile::scale(double k) {}
 
-void Fragile::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-}
-
-const snakehead::GcType Fragile::gc_type{sizeof(Fragile), &snakehead::trace_object<Fragile>,
-                                         nullptr, false, 0, &Fragile::descriptor};
-const snakehead::Descriptor Fragile::descriptor{"Fragile", nullptr, &Fragile::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Fragile"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Fragile>};
-
 // L68: def __init__(self, main: Shape) -> None:
 SNK_SMALL void Scene::init_(Shape* main)
 {
-    static constexpr snakehead::Function fn_{"__init__", "protocols.py", 68};
-    SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_DEF("__init__", 68, void);
+
     this->main = main;
-    all = snakehead::stored<snakehead::list<Shape*>>(this, snakehead::list<Shape*>{main});
+    this->all = py::stored<list<Shape*>>(this, list<Shape*>{main});
 }
 
 // L72: def add(self, s: Shape) -> None:
 SNK_SMALL void Scene::add(Shape* s)
 {
-    all.append(s);
+    this->all.append(s);
 }
-
-void Scene::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->main);
-    snakehead::trace(t, this->all);
-}
-
-const snakehead::GcType Scene::gc_type{sizeof(Scene), &snakehead::trace_object<Scene>, nullptr,
-                                       false, 0, &Scene::descriptor};
-const snakehead::Descriptor Scene::descriptor{"Scene", nullptr, &Scene::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Scene"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Scene>};
 
 // L90: def total(shapes: list[Shape]) -> float:
-double total(snakehead::list<Shape*> shapes)
+double total(list<Shape*> shapes)
 {
-    static constexpr snakehead::Function fn_{"total", "protocols.py", 90};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("total", 90, double);
+
     double t = 0.0;
-    for (Shape* s : shapes) {
-        SNK_SAFEPOINT(92);
+    for (Shape* s : shapes) {  SNK_POLL(92);
         // L93: t += s.area()
-        double area_1 = s->area();
-        SNK_CHECK(93);
+        double area_1 = s->area();  SNK_CHECK(93);
         t += area_1;
     }
     return t;
@@ -201,104 +123,107 @@ double total(snakehead::list<Shape*> shapes)
 // L104: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "protocols.py", 104};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Scene>, snakehead::stack<Fragile>, Square*,
-              Circle*, snakehead::str, snakehead::str, snakehead::str, Scene*, Shape*,
-              snakehead::str, snakehead::list<Shape*>);
-    snakehead::stack<Scene> scene_obj;
-    snakehead::shadow::root<0>(snk_roots_, scene_obj);
-    snakehead::stack<Fragile> fragile_obj;
-    snakehead::shadow::root<1>(snk_roots_, fragile_obj);
-    Square* sq = snakehead::init(snakehead::make<Square>(), 2.0);
-    snakehead::shadow::root<2>(snk_roots_, sq);
-    Circle* c = snakehead::init_rooted(snakehead::make<Circle>(), "circle", 1.0);
-    snakehead::shadow::root<3>(snk_roots_, c);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 104, void);
+    SNK_ROOTS((py::stack<Scene>) scene_obj, (py::stack<Fragile>) fragile_obj, (Square*) sq,
+            (Circle*) c, (str) describe_1, (str) describe_2, (str) label_1, (Scene*) scene,
+            (Shape*) first, (str) label_3, (list<Shape*>) shapes);
+
+    py::stack<Scene> scene_obj;  SNK_KEEP(scene_obj);
+    py::stack<Fragile> fragile_obj;  SNK_KEEP(fragile_obj);
+    Square* sq = py::init(py::make<Square>(), 2.0);  SNK_KEEP(sq);
+    Circle* c = py::init_rooted(py::make<Circle>(), "circle", 1.0);  SNK_KEEP(c); SNK_GC();
     // L107: print(describe(sq), describe(c), label(sq), label(c))
-    snakehead::str describe_1 = ::snk::protocols::describe<Square*>(sq);
-    snakehead::shadow::root<4>(snk_roots_, describe_1);
-    SNK_CHECK(107);
-    snakehead::str describe_2 = ::snk::protocols::describe<Circle*>(c);
-    snakehead::shadow::root<5>(snk_roots_, describe_2);
-    SNK_CHECK(107);
-    snakehead::str label_1 = ::snk::protocols::label<Square*>(sq);
-    snakehead::shadow::root<6>(snk_roots_, label_1);
-    SNK_CHECK(107);
-    snakehead::str label_2 = ::snk::protocols::label<Circle*>(c);
-    SNK_CHECK(107);
-    snakehead::print(describe_1, describe_2, label_1, label_2);
-    snakehead::shadow::root<4>(snk_roots_, describe_1);
-    snakehead::shadow::root<5>(snk_roots_, describe_2);
-    snakehead::shadow::root<6>(snk_roots_, label_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(107);
-    snakehead::shadow::safe_point();
-    Scene* scene = snakehead::init_rooted(scene_obj.make(), snakehead::make<Shape_of<Square*>>(sq));
-    snakehead::shadow::root<7>(snk_roots_, scene);
-    SNK_CHECK(108);
-    snakehead::shadow::safe_point();
-    scene->add(snakehead::make<Shape_of<Circle*>>(c));
-    scene->add(snakehead::make<Shape_of<Ring*>>(snakehead::init(snakehead::make<Ring>(), 5.0)));
+    str describe_1 = protocols::describe<Square*>(sq);  SNK_KEEP(describe_1); SNK_CHECK(107);
+    str describe_2 = protocols::describe<Circle*>(c);  SNK_KEEP(describe_2); SNK_CHECK(107);
+    str label_1 = protocols::label<Square*>(sq);  SNK_KEEP(label_1); SNK_CHECK(107);
+    str label_2 = protocols::label<Circle*>(c);  SNK_CHECK(107);
+    py::print(describe_1, describe_2, label_1, label_2);
+            SNK_DROP(describe_1, describe_2, label_1); SNK_CHECK_GC(107);
+    Scene* scene = py::init_rooted(scene_obj.make(), py::make<Shape_of<Square*>>(sq));
+            SNK_KEEP(scene); SNK_CHECK_GC(108);
+    scene->add(py::make<Shape_of<Circle*>>(c));
+    scene->add(py::make<Shape_of<Ring*>>(py::init(py::make<Ring>(), 5.0)));
     // L111: print(total(scene.all), describe(scene.main))
-    double total_1 = ::snk::protocols::total(scene->all);
-    SNK_CHECK(111);
-    snakehead::str describe_3 = ::snk::protocols::describe<Shape*>(scene->main);
-    SNK_CHECK(111);
-    snakehead::print(total_1, describe_3);
-    SNK_CHECK(111);
-    snakehead::shadow::safe_point();
-    Shape* g = ::snk::protocols::grow<Circle*>(c);
-    SNK_CHECK(112);
+    double total_1 = protocols::total(scene->all);  SNK_CHECK(111);
+    str describe_3 = protocols::describe<Shape*>(scene->main);  SNK_CHECK(111);
+    py::print(total_1, describe_3);  SNK_CHECK_GC(111);
+    Shape* g = protocols::grow<Circle*>(c);  SNK_CHECK(112);
     // L113: print(g.name, c.name, c.r, g.area())
-    snakehead::str snk_u = g->name;
-    snakehead::str snk_u_1 = c->name;
-    double snk_u_2 = c->r;
-    snakehead::shadow::unroot<3>(snk_roots_);
-    double area_1 = g->area();
-    SNK_CHECK(113);
-    snakehead::print(snk_u, snk_u_1, snk_u_2, area_1);
-    SNK_CHECK(113);
-    snakehead::shadow::safe_point();
+    str snk_u = g->name;
+    str snk_u_1 = c->name;
+    double snk_u_2 = c->r;  SNK_DROP(c);
+    double area_1 = g->area();  SNK_CHECK(113);
+    py::print(snk_u, snk_u_1, snk_u_2, area_1);  SNK_CHECK_GC(113);
     // L114: first: Shape = scene.all[0]
     Shape* item_1 = nullptr;
-    SNK_REQUIRE(scene->all.item(0, item_1), 114);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    Shape* first = item_1;
-    snakehead::shadow::root<8>(snk_roots_, first);
+    SNK_REQUIRE(scene->all.item(0, item_1), 114);  SNK_DROP(scene);
+    Shape* first = item_1;  SNK_KEEP(first);
     // L115: print(label(first), describe(first))
-    snakehead::str label_3 = ::snk::protocols::label<Shape*>(first);
-    snakehead::shadow::root<9>(snk_roots_, label_3);
-    SNK_CHECK(115);
-    snakehead::str describe_4 = ::snk::protocols::describe<Shape*>(first);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(115);
-    snakehead::print(label_3, describe_4);
-    snakehead::shadow::root<9>(snk_roots_, label_3);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(115);
-    snakehead::shadow::safe_point();
+    str label_3 = protocols::label<Shape*>(first);  SNK_KEEP(label_3); SNK_CHECK(115);
+    str describe_4 = protocols::describe<Shape*>(first);  SNK_DROP(first); SNK_CHECK(115);
+    py::print(label_3, describe_4);  SNK_DROP(label_3); SNK_CHECK_GC(115);
     // L116: print(safe_area(Fragile()), safe_area(sq))
-    double safe_area_1 = ::snk::protocols::safe_area<Fragile*>(snakehead::init(fragile_obj.make()));
-    SNK_CHECK(116);
-    snakehead::shadow::safe_point();
-    double safe_area_2 = ::snk::protocols::safe_area<Square*>(sq);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(116);
-    snakehead::print(safe_area_1, safe_area_2);
-    snakehead::shadow::safe_point();
-    snakehead::list<Shape*> shapes{snakehead::make<Shape_of<Square*>>(snakehead::init(snakehead::make<Square>(), 1.0)),
-                                   snakehead::make<Shape_of<Fragile*>>(snakehead::init(snakehead::make<Fragile>()))};
-    snakehead::shadow::root<10>(snk_roots_, shapes);
+    double safe_area_1 = protocols::safe_area<Fragile*>(py::init(fragile_obj.make()));
+            SNK_CHECK_GC(116);
+    double safe_area_2 = protocols::safe_area<Square*>(sq);  SNK_DROP(sq); SNK_CHECK(116);
+    py::print(safe_area_1, safe_area_2);  SNK_GC();
+    list<Shape*> shapes{py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 1.0)),
+            py::make<Shape_of<Fragile*>>(py::init(py::make<Fragile>()))};  SNK_KEEP(shapes);
     // L118: print(safe_area(shapes[1]), len(shapes))
-    double safe_area_3 = ::snk::protocols::safe_area<Shape*>(shapes.unchecked(1));
-    SNK_CHECK(118);
-    snakehead::print(safe_area_3, snakehead::len(shapes));
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::safe_point();
+    double safe_area_3 = protocols::safe_area<Shape*>(shapes.unchecked(1));  SNK_CHECK(118);
+    py::print(safe_area_3, py::len(shapes));  SNK_DROP(shapes); SNK_GC();
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Square::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+    py::trace(t, this->side);
+}
+
+SNK_CLASS_TABLES(Square, "Square", "__main__");
+
+void Circle::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+    py::trace(t, this->r);
+}
+
+SNK_CLASS_TABLES(Circle, "Circle", "__main__");
+
+void Ring::trace_fields(py::Tracer& t) const
+{
+    Square::trace_fields(t);
+}
+
+const py::GcType Ring::gc_type{sizeof(Ring), &py::trace_object<Ring>, Square::gc_type.finalize,
+        false, 0, &Ring::descriptor};
+const py::Descriptor Ring::descriptor{"Ring", &Square::descriptor, &Ring::gc_type, "__main__",
+        py::type_id("__main__", "Ring"), py::Kind::Class, 0, py::object_offset_of<Ring>, 1,
+        py::ancestors<Square>};
+
+void TooBig::trace_fields(py::Tracer&) const {}
+
+const py::GcType TooBig::gc_type{sizeof(TooBig), &py::trace_object<TooBig>, nullptr, false, 0,
+        &TooBig::descriptor};
+const py::Descriptor TooBig::descriptor{"TooBig", &Exception::descriptor, &TooBig::gc_type,
+        "__main__", py::type_id("__main__", "TooBig"), py::Kind::Class, 0,
+        py::object_offset_of<TooBig>, 2, py::ancestors<BaseException, Exception>};
+
+void Fragile::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->name);
+}
+
+SNK_CLASS_TABLES(Fragile, "Fragile", "__main__");
+
+void Scene::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->main);
+    py::trace(t, this->all);
+}
+
+SNK_CLASS_TABLES(Scene, "Scene", "__main__");
 
 }  // namespace snk::protocols

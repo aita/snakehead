@@ -19,4 +19,4 @@ class Point: value dataclass frozen
   def scaled(x: T) -> T: may raise OverflowError; may allocate
   def tagged(v: V, x: T) -> T: may raise OverflowError, RecursionError; may allocate; escapes v
 def local_use() -> None: may raise ValueError, RecursionError, OverflowError; may allocate
-cpp-interface 157149b8fc6b82fa3e02fe3dc681e87c
+cpp-interface 1e81305c208ab39f44ca027695f31f92

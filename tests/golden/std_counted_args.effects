@@ -2,11 +2,12 @@
 reduce: may raise TypeError, ValueError; may allocate: line 53 calls _take, which resumes a generator, which may do anything (line 63)
 _take: may raise ValueError; may allocate: line 63 resumes a generator, which may do anything
 [../../stdlib/itertools.py]
-count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
-islice: may raise TypeError, ValueError; may allocate: line 332 creates a generator, which allocates its frame
-_islice: may raise ValueError; may allocate: line 335 is a generator, whose call allocates its frame
-_advance: may raise ValueError; may allocate: line 359 resumes a generator, which may do anything
-_take: may raise ValueError; may allocate: line 365 resumes a generator, which may do anything
+_fits: noraise; noalloc
+count: noraise; may allocate: line 60 is a generator, whose call allocates its frame
+islice: may raise TypeError, ValueError; may allocate: line 344 creates a generator, which allocates its frame
+_islice: may raise ValueError; may allocate: line 347 is a generator, whose call allocates its frame
+_advance: may raise ValueError; may allocate: line 371 resumes a generator, which may do anything
+_take: may raise ValueError; may allocate: line 377 resumes a generator, which may do anything
 [std_counted_args.py]
 add: noraise; may allocate: line 12 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 main: may raise TypeError, ValueError; may allocate: line 16 allocates a list

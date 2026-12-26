@@ -13,16 +13,23 @@ export module order_reflected;
 
 import snakehead;
 
+namespace snk::order_reflected {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::order_reflected
+
 export namespace snk::order_reflected {
 
 // L8: class Version:
-struct Version : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Version : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L12: def __lt__(self, other: "Version") -> bool:
     virtual bool snk_u_ZuZult_Zu(Version* other);
@@ -36,21 +43,21 @@ struct Version : snakehead::Object {
     // L23: def __ge__(self, other: "Version") -> bool:
     SNK_SMALL bool snk_u_ZuZuge_Zu(Version* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L27: class Same(Version):
 struct Same : Version {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: class Dev(Version):
 struct Dev : Version {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L32: def __lt__(self, other: Version) -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Version* other) override;
@@ -58,25 +65,25 @@ struct Dev : Version {
     // L35: def __gt__(self, other: Version) -> bool:
     SNK_SMALL bool snk_u_ZuZugt_Zu(Version* other) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L39: class Nightly(Dev):
 struct Nightly : Dev {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L43: class Alone:
-struct Alone : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int n{};
+struct Alone : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
 
     // L44: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(snakehead::Int n);
+    SNK_SMALL void init_(Int n);
 
     // L47: def __lt__(self, other: "Alone") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Alone* other);
@@ -84,90 +91,93 @@ struct Alone : snakehead::Object {
     // L50: def __gt__(self, other: "Alone") -> bool:
     SNK_SMALL bool snk_u_ZuZugt_Zu(Alone* other);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L54: def made(n: int, dev: bool) -> Version:
-SNK_SMALL Version* made(snakehead::Int n, bool dev);
+SNK_SMALL Version* made(Int n, bool dev);
 
 // L59: def shown(vs: list[Version]) -> str:
-snakehead::str shown(snakehead::list<Version*> vs);
+str shown(list<Version*> vs);
 
 // L71: orted(vs)
 struct lambda_closure_0 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L72: orted(vs, reverse=True)
 struct lambda_closure_1 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L73: in(vs).n
 struct lambda_closure_2 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L73: ax(vs).n
 struct lambda_closure_3 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L73: in(vs[0], vs[1]).n
 struct lambda_closure_4 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L73: ax(vs[0], vs[1]).n
 struct lambda_closure_5 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-// L76: eapq.heappush(heap, x) print(shown(heap)) print(shown([heapq.heappop(heap) for _ in vs])) vs.sort() print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4))) print(Alone(1) < Alone(2), Alone(1) > Alone(2)) main()
+// L76: eapq.heappush(heap, x) print(shown(heap)) print(shown([heapq.heappop(heap) for _ in vs]))
+//         vs.sort() print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
+//         print(Alone(1) < Alone(2), Alone(1) > Alone(2)) main()
 struct lambda_closure_6 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L78: eapq.heappop(heap) for _ in vs
 struct lambda_closure_7 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-// L79: s.sort() print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4))) print(Alone(1) < Alone(2), Alone(1) > Alone(2)) main()
+// L79: s.sort() print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
+//         print(Alone(1) < Alone(2), Alone(1) > Alone(2)) main()
 struct lambda_closure_8 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L80: isect.bisect_left(vs, Version(2))
 struct lambda_closure_9 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L80: isect.bisect_right(vs, Dev(4))
 struct lambda_closure_10 {
     bool operator()(Version* snk_h_left, Version* snk_h_right);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L63: def main() -> None:
@@ -176,7 +186,8 @@ void main();
 // order_reflected.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (order_reflected.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (order_reflected.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L4: import bisect import heapq class Version:

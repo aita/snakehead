@@ -11,4 +11,4 @@ def patterns() -> None: may raise ValueError, KeyboardInterrupt, IndexError, re.
 def errors() -> None: may raise ValueError, KeyboardInterrupt, IndexError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, Exception, re.PatternError; may allocate
 def $init() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, Exception, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, IndexError, KeyError, RecursionError, TypeError, AssertionError, re.PatternError, RuntimeError, UnicodeEncodeError, MemoryError, OverflowError, Exception, LookupError, UnicodeDecodeError, ZeroDivisionError; may allocate
-cpp-interface 0e6d62ab1611183e733df7b41df8d411
+cpp-interface a4d6adca0685773449408f16ab4c37e0

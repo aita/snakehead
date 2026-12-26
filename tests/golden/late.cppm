@@ -14,26 +14,34 @@ export module late;
 
 import snakehead;
 
+namespace snk::late {
+
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+}  // namespace snk::late
+
 export namespace snk::late {
 
-inline snakehead::list<snakehead::str> WORDS = snakehead::list<snakehead::str>::of_object(nullptr);
+inline list<str> WORDS = list<str>::of_object(nullptr);
 
 // L8: def longest() -> int:
-snakehead::Int longest();
+Int longest();
 
 // L12: def count() -> int:
-SNK_SMALL snakehead::Int count();
+SNK_SMALL Int count();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, WORDS);
+    py::trace(tracer, WORDS);
 }
 
 // late.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (late.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (late.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::late

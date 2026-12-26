@@ -1,30 +1,30 @@
 snakehead-sourcemap 1
 file protocol_or_str.cppm protocol_or_str.py
-71 10 class Here:
-86 18 class There(Here):
+75 10 class Here:
+90 18 class There(Here):
 file protocol_or_str.impl.cpp protocol_or_str.py
-20 11 def __init__(self, name: str) -> None:
-22 12 self.name = name
-26 14 def __fspath__(self) -> str:
-28 15 return "/" + self.name
-44 19 def __fspath__(self) -> str:
-51 20 return super().__fspath__() + "/there"
-f 45 52 19 __fspath__
-68 23 def path_of(p: str | PathLike) -> str:
-75 24 if isinstance(p, str):
-76 25 return p
-79 26 return p.__fspath__()
-f 69 86 23 path_of
-89 29 def second(a: str, p: str | PathLike | None = None) -> str:
-96 30 return a if p is None else a + path_of(p)
-f 91 115 29 second
-118 33 def main() -> None:
-123 34 kept: list[str | PathLike] = ["s", Here("in"), There("list")]
-134 35 print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
-167 36 for p in kept:
-172 37 print(path_of(p))
-178 38 like: PathLike = Here("direct")
-182 39 print(like.__fspath__(), path_of(like))
-f 119 194 33 main
-197 42 main()
-f 198 205 1 <module>
+25 11 def __init__(self, name: str) -> None:
+27 12 self.name = name
+31 14 def __fspath__(self) -> str:
+33 15 return "/" + self.name
+37 19 def __fspath__(self) -> str:
+41 20 return super().__fspath__() + "/there"
+f 38 42 19 __fspath__
+45 23 def path_of(p: str | PathLike) -> str:
+49 24 if isinstance(p, str):
+50 25 return p
+53 26 return p.__fspath__()
+f 46 56 23 path_of
+59 29 def second(a: str, p: str | PathLike | None = None) -> str:
+64 30 return a if p is None else a + path_of(p)
+f 60 73 29 second
+76 33 def main() -> None:
+80 34 kept: list[str | PathLike] = ["s", Here("in"), There("list")]
+90 35 print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
+109 36 for p in kept:
+111 37 print(path_of(p))
+115 38 like: PathLike = Here("direct")
+118 39 print(like.__fspath__(), path_of(like))
+f 77 123 33 main
+126 42 main()
+f 127 131 1 <module>

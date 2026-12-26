@@ -1,35 +1,35 @@
 snakehead-sourcemap 1
 file with_field.cppm with_field.py
 0 39 main()
-19 5 class Gate:
-37 17 class Holder:
+26 5 class Gate:
+45 17 class Holder:
 file with_field.impl.cpp with_field.py
 0 39 main()
-19 6 def __init__(self) -> None:
-21 7 self.n = 0
-25 9 def __enter__(self) -> bool:
-27 10 self.n += 1
-28 11 return True
-32 13 def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
-34 14 self.n -= 1
-51 18 def __init__(self, g: Gate) -> None:
-53 19 self.g = g
-57 21 def use(self) -> int:
-68 22 with self.g:
-72 23 first = self.g.n
-73 24 old = self.g
-74 25 self.g = Gate()
-l 71 75
-77 22 with self.g:
-79 26 return first * 10 + old.n + self.g.n
-f 58 80 21 use
-95 29 def main() -> None:
-104 30 g = Gate()
-106 31 h = Holder(g)
-110 32 print(h.use(), g.n)
-116 33 with h.g as entered:
-121 34 print(entered, h.g.n)
-l 119 124
-126 33 with h.g as entered:
-127 35 print(h.g.n)
-f 96 130 29 main
+24 6 def __init__(self) -> None:
+26 7 self.n = 0
+30 9 def __enter__(self) -> bool:
+32 10 self.n += 1
+33 11 return True
+38 13 def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+40 14 self.n -= 1
+45 18 def __init__(self, g: Gate) -> None:
+47 19 self.g = g
+51 21 def use(self) -> int:
+57 22 with self.g:
+60 23 first = self.g.n
+61 24 old = self.g
+62 25 self.g = Gate()
+l 59 63
+65 22 with self.g:
+66 26 return first * 10 + old.n + self.g.n
+f 52 67 21 use
+70 29 def main() -> None:
+77 30 g = Gate()
+78 31 h = Holder(g)
+80 32 print(h.use(), g.n)
+82 33 with h.g as entered:
+85 34 print(entered, h.g.n)
+l 84 86
+88 33 with h.g as entered:
+89 35 print(h.g.n)
+f 71 90 29 main

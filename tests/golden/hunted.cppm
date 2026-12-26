@@ -20,13 +20,19 @@ export module hunted;
 
 import snakehead;
 
+namespace snk::hunted {
+
+namespace py = snakehead;
+using py::Generator, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
+
+}  // namespace snk::hunted
+
 export namespace snk::hunted {
 
 // L12: class Perm(Flag):
 enum class Perm : std::int64_t { R = 1, W = 2, X = 4 };
-inline constexpr snakehead::Descriptor Perm_type_{"Perm", nullptr, nullptr, "__main__",
-                                                  snakehead::type_id("__main__", "Perm"),
-                                                  snakehead::Kind::Enum};
+inline constexpr py::Descriptor Perm_type_{"Perm", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Perm"), py::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Perm, 3> enum_members_(Perm)
@@ -34,39 +40,41 @@ inline constexpr std::array<Perm, 3> enum_members_(Perm)
     return {Perm::R, Perm::W, Perm::X};
 }
 
-inline snakehead::Int enum_value_(Perm c) { return static_cast<std::int64_t>(c); }
+inline Int enum_value_(Perm c) { return static_cast<std::int64_t>(c); }
 
 // a member's name, or its members' joined by | (bits no member has as a number); empty for none
 inline std::string enum_flag_name_(Perm c)
 {
     constexpr std::int64_t values[] = {1, 2, 4};
     constexpr const char* names[] = {"R", "W", "X"};
-    return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 3);
+    return py::flag_name(static_cast<std::int64_t>(c), values, names, 3);
 }
 
-inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Perm c)
+inline Optional<str> enum_name_or_none_(Perm c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
         return std::monostate{};
-    return snakehead::str(name);
+    return str(name);
 }
 
-// Perm(value): the value when its bits are members', -1 otherwise (then the caller raises ValueError)
-inline std::int64_t enum_index_(Perm, snakehead::Int value)
+// Perm(value): the value when its bits are members', -1 otherwise (then the caller raises
+//         ValueError)
+inline std::int64_t enum_index_(Perm, Int value)
 {
     return (value.value() & ~std::int64_t{7}) == 0 ? value.value() : -1;
 }
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Perm, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Perm, Int value, int)
 {
     static std::string message;
-    message = "<flag 'Perm'> invalid value " + snakehead::to_text(value);
+    message = "<flag 'Perm'> invalid value " + py::to_text(value);
     const auto length = [](std::int64_t x) {
         int n = 0;
-        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
+        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x)
+        : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
             ++n;
         return n;
     };
@@ -86,7 +94,7 @@ inline std::int64_t enum_index_(Perm, snakehead::Int value)
 }
 
 // Perm[name]: the member's value, -1 for none (then the caller raises KeyError)
-inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
+inline std::int64_t enum_name_index_(Perm, const str& name)
 {
     if (name == "R")
         return 1;
@@ -98,51 +106,53 @@ inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
 }
 
 // combinations
-inline Perm operator|(Perm a,
-                      Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
-inline Perm operator&(Perm a,
-                      Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
-inline Perm operator^(Perm a,
-                      Perm b) { return static_cast<Perm>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
+inline Perm operator|(Perm a, Perm b) {
+         return static_cast<Perm>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
+inline Perm operator&(Perm a, Perm b) {
+         return static_cast<Perm>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
+inline Perm operator^(Perm a, Perm b) {
+         return static_cast<Perm>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
 inline Perm enum_invert_(Perm a) { return static_cast<Perm>(static_cast<std::int64_t>(a) ^ 7); }
 inline bool enum_contains_(Perm whole,
-                           Perm part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) == static_cast<std::int64_t>(part); }
+        Perm part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
+        static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
-inline snakehead::list<Perm> enum_value_members_(Perm v)
+inline list<Perm> enum_value_members_(Perm v)
 {
-    snakehead::list<Perm> out;
+    list<Perm> out;
     for (Perm c : enum_members_(Perm{}))
         if (enum_contains_(v, c))
             out.append(c);
     return out;
 }
-inline snakehead::Int enum_bit_count_(Perm v)
+inline Int enum_bit_count_(Perm v)
 {
     std::int64_t n = 0;
-    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0; bits &= bits - 1)
+    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
+        bits &= bits - 1)
         ++n;
     return n;
 }
 
-inline std::string to_text(Perm c) { std::string name = enum_flag_name_(c); return name.empty() ? std::string("Perm(") + snakehead::to_text(enum_value_(c)) + ")" : std::string("Perm.") + name; }
+inline std::string to_text(Perm c) { std::string name = enum_flag_name_(c);
+        return name.empty() ? std::string("Perm(") + py::to_text(enum_value_(c)) + ")"
+        : std::string("Perm.") + name; }
 
 inline std::string repr_text(Perm c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Perm") + (name.empty() ? "" : "." + name) + ": " +
-snakehead::to_text(enum_value_(c)) +
-">";
+        py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Perm c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
+inline std::uint64_t hash_key(Perm c) { return py::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Perm a, Perm b) { return a == b; }
 
 // L18: class Bits(IntFlag):
 enum class Bits : std::int64_t { ONE = 1, TWO = 2 };
-inline constexpr snakehead::Descriptor Bits_type_{"Bits", nullptr, nullptr, "__main__",
-                                                  snakehead::type_id("__main__", "Bits"),
-                                                  snakehead::Kind::Enum};
+inline constexpr py::Descriptor Bits_type_{"Bits", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Bits"), py::Kind::Enum};
 
 // the members of one bit, which iteration and len() count
 inline constexpr std::array<Bits, 2> enum_members_(Bits)
@@ -150,41 +160,42 @@ inline constexpr std::array<Bits, 2> enum_members_(Bits)
     return {Bits::ONE, Bits::TWO};
 }
 
-inline snakehead::Int enum_value_(Bits c) { return static_cast<std::int64_t>(c); }
+inline Int enum_value_(Bits c) { return static_cast<std::int64_t>(c); }
 
 // a member's name, or its members' joined by | (bits no member has as a number); empty for none
 inline std::string enum_flag_name_(Bits c)
 {
     constexpr std::int64_t values[] = {1, 2};
     constexpr const char* names[] = {"ONE", "TWO"};
-    return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 2);
+    return py::flag_name(static_cast<std::int64_t>(c), values, names, 2);
 }
 
-inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Bits c)
+inline Optional<str> enum_name_or_none_(Bits c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
         return std::monostate{};
-    return snakehead::str(name);
+    return str(name);
 }
 
-// Bits(value): any value of no negative bits, -1 for a negative one (then the caller raises ValueError)
-inline std::int64_t enum_index_(Bits, snakehead::Int value)
+// Bits(value): any value of no negative bits, -1 for a negative one (then the caller raises
+//         ValueError)
+inline std::int64_t enum_index_(Bits, Int value)
 {
     return value.value() >= 0 ? value.value() : -1;
 }
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Bits, snakehead::Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Bits, Int value, int)
 {
     static std::string message;
-    message = "<flag 'Bits'> invalid value " + snakehead::to_text(value);
+    message = "<flag 'Bits'> invalid value " + py::to_text(value);
     return message.c_str();
 }
 
 // Bits[name]: the member's value, -1 for none (then the caller raises KeyError)
-inline std::int64_t enum_name_index_(Bits, const snakehead::str& name)
+inline std::int64_t enum_name_index_(Bits, const str& name)
 {
     if (name == "ONE")
         return 1;
@@ -194,45 +205,47 @@ inline std::int64_t enum_name_index_(Bits, const snakehead::str& name)
 }
 
 // combinations
-inline Bits operator|(Bits a,
-                      Bits b) { return static_cast<Bits>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
-inline Bits operator&(Bits a,
-                      Bits b) { return static_cast<Bits>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
-inline Bits operator^(Bits a,
-                      Bits b) { return static_cast<Bits>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
-inline Bits enum_invert_(Bits a) { return static_cast<Bits>(snakehead::flag_invert(static_cast<std::int64_t>(a),
-                                                                                   3)); }
+inline Bits operator|(Bits a, Bits b) {
+         return static_cast<Bits>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
+inline Bits operator&(Bits a, Bits b) {
+         return static_cast<Bits>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
+inline Bits operator^(Bits a, Bits b) {
+         return static_cast<Bits>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
+inline Bits enum_invert_(Bits a) {
+         return static_cast<Bits>(py::flag_invert(static_cast<std::int64_t>(a), 3)); }
 inline bool enum_contains_(Bits whole,
-                           Bits part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) == static_cast<std::int64_t>(part); }
+        Bits part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
+        static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
-inline snakehead::list<Bits> enum_value_members_(Bits v)
+inline list<Bits> enum_value_members_(Bits v)
 {
-    snakehead::list<Bits> out;
+    list<Bits> out;
     for (Bits c : enum_members_(Bits{}))
         if (enum_contains_(v, c))
             out.append(c);
     return out;
 }
-inline snakehead::Int enum_bit_count_(Bits v)
+inline Int enum_bit_count_(Bits v)
 {
     std::int64_t n = 0;
-    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0; bits &= bits - 1)
+    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
+        bits &= bits - 1)
         ++n;
     return n;
 }
 
-inline std::string to_text(Bits c) { return snakehead::to_text(enum_value_(c)); }  // str() of an IntFlag value: its value
+inline std::string to_text(Bits c) { return py::to_text(enum_value_(c)); } 
+        // str() of an IntFlag value: its value
 
 inline std::string repr_text(Bits c)
 {
     std::string name = enum_flag_name_(c);
     return std::string("<Bits") + (name.empty() ? "" : "." + name) + ": " +
-snakehead::to_text(enum_value_(c)) +
-">";
+        py::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Bits c) { return snakehead::hash_key(static_cast<std::int64_t>(c)); }
+inline std::uint64_t hash_key(Bits c) { return py::hash_key(static_cast<std::int64_t>(c)); }
 inline bool key_equal(Bits a, Bits b) { return a == b; }
 
 }  // namespace snk::hunted
@@ -243,7 +256,7 @@ template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -255,7 +268,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -271,169 +284,171 @@ constexpr std::int64_t LOWEST = (-std::int64_t{9223372036854775807} - 1);
 
 // L23: @dataclass
 // L24: class Item:
-struct Item : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
+struct Item : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int v);
+    void init_(Int v);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Item* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L100: class Perms:
-struct Perms : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Perms : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     Perm p{};
-    snakehead::list<Perm> all{};
+    list<Perm> all{};
 
     // L101: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L122: @dataclass
 // L123: class Link:
-struct Link : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
-    snakehead::member<Link> nxt{};
+struct Link : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
+    py::member<Link> nxt{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int v, Link* nxt = nullptr);
+    void init_(Int v, Link* nxt = nullptr);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L140: class Shade:
-struct Shade : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Shade : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L141: def name(self) -> str:
-    virtual snakehead::str name();
+    virtual str name();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L145: class Light(Shade):
 struct Light : Shade {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L146: def name(self) -> str:
-    SNK_SMALL snakehead::str name() override;
+    SNK_SMALL str name() override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L150: class Dark(Shade):
 struct Dark : Shade {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L187: class Tree:
-struct Tree : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    std::variant<snakehead::list<Tree*>, std::monostate> kids{};
-    std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> tags{};
+struct Tree : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Optional<list<Tree*>> kids{};
+    Optional<dict<str, Int>> tags{};
 
     // L188: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L193: def reset(self) -> None:
     SNK_SMALL void reset();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L226: @dataclass
 // L227: class Twig:
-struct Twig : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int v{};
-    snakehead::list<Twig*> kids{};
+struct Twig : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int v{};
+    list<Twig*> kids{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int v, snakehead::list<Twig*> kids);
+    void init_(Int v, list<Twig*> kids);
 
     // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
+    str repr_() const;
 
     // (object.__str__: its __repr__)
-    snakehead::str str_();
+    str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Twig* snk_h_other) const;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L242: def accumulate() -> Generator[int, int | None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct accumulate final : snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct accumulate final : Generator<Int, Optional<Int>, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int total;
-    std::variant<snakehead::Int, std::monostate> x;
+    Int total;
+    Optional<Int> x;
 
     accumulate();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L252: def accumulate_twice() -> Generator[int, int | None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct accumulate_twice final : snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct accumulate_twice final : Generator<Int, Optional<Int>, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    ::snk::hunted::accumulate* inner_1 = nullptr;
+    hunted::accumulate* inner_1 = nullptr;
 
     accumulate_twice();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L28: def narrowed_updates() -> None:
 void narrowed_updates();
 
 // L54: def drop(xs: list[Item], x: Item) -> int:
-SNK_SMALL snakehead::Int drop(snakehead::list<Item*> xs, Item* x);
+SNK_SMALL Int drop(list<Item*> xs, Item* x);
 
 // L59: def removed_between_reads() -> None:
 void removed_between_reads();
@@ -454,10 +469,10 @@ void flag_updates();
 void narrowed_in_values();
 
 // L154: def shade_of(k: int) -> Shade:
-SNK_SMALL Shade* shade_of(snakehead::Int k);
+SNK_SMALL Shade* shade_of(Int k);
 
 // L158: def maybe_shade(k: int) -> Shade | None:
-SNK_SMALL Shade* maybe_shade(snakehead::Int k);
+SNK_SMALL Shade* maybe_shade(Int k);
 
 // L162: def subclass_branches() -> None:
 void subclass_branches();
@@ -484,7 +499,7 @@ void self_holding_dataclass();
 void none_sent();
 
 // L264: def triangle(n: int) -> list[list[int]]:
-snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n);
+list<list<Int>> triangle(Int n);
 
 // L272: def negative_literal_index() -> None:
 SNK_SMALL void negative_literal_index();

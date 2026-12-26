@@ -16,176 +16,157 @@ import snakehead;
 
 namespace snk::score {
 
-void Board::trace_fields(snakehead::Tracer&) const {}
+namespace py = snakehead;
+using py::Generator, py::Int, py::fn, py::list, py::str;
 
-const snakehead::GcType Board::gc_type{sizeof(Board), nullptr, nullptr, false, 0,
-                                       &Board::descriptor};
-const snakehead::Descriptor Board::descriptor{"score.Board", nullptr, &Board::gc_type, "score",
-                                              snakehead::type_id("score", "Board"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Board>};
+constexpr const char* snk_file_ = "score.py";
 
 // L38: def reset(self) -> None:
 void Board::reset()
 {
-    static constexpr snakehead::Function fn_{"reset", "score.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::score::SCORE = 0;
-    ::snk::score::HISTORY = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0});
+    SNK_DEF("reset", 38, void);
+
+    score::SCORE = 0;
+    score::HISTORY = py::stored_global<list<Int>>(list<Int>{0});
 }
 
-ticker::ticker(snakehead::Int n) : n(n) {}
+ticker::ticker(Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool ticker::snk_h_step(snakehead::Int& out)
+bool ticker::snk_h_step(Int& out)
 {
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"ticker", "score.py", 21};
-    const int snk_h_resume = state;
-    state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, out);
-    switch (snk_h_resume) {
-    case snakehead::running_state:
-        return snakehead::detail::already_running();
+    SNK_PART_OF("ticker", 21);
+
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
     case 0:
-        _from_1 = snakehead::Int(0);
+        _from_1 = Int(0);
         _to_1 = n;
-        _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
-        snakehead::shadow::safe_point();
-        for (; _range_1.next(_); ) {
-            snakehead::shadow::safe_point();
-            if (!SNK_POLL()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            ::snk::score::TICKS += 1;
-            ::snk::score::TICKS = snakehead::stored_global<snakehead::Int>(::snk::score::TICKS);
+        _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_GC();
+        for (; _range_1.next(_); ) {  SNK_GC(); SNK_LEAVE_POLL();
+            score::TICKS += 1;
+            score::TICKS = py::stored_global<Int>(score::TICKS);
             // L25: yield TICKS
-            snakehead::shadow::root<1>(snk_roots_, out = ::snk::score::TICKS);
+            out = score::TICKS;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 25);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
+        case 1:;  SNK_LEAVE_CHECK(25);
         }
-        snakehead::shadow::safe_point();
+                SNK_GC();
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool ticker::snk_h_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool ticker::snk_h_next(Int& out)
 {
-    if (!snakehead::resume()) {
-        if (state != snakehead::running_state)
+    if (!py::resume()) {
+        if (state != py::running_state)
             state = -1;
         return false;
     }
-    snakehead::activation depth_;
-    snakehead::resuming(this);
-    return snakehead::suspending(this, snk_h_step(out));
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool ticker::next(snakehead::Int& out)
+bool ticker::next(Int& out)
 {
-    snakehead::Unrooted unrooted_;
-    snakehead::RunningLink running_;
-    snakehead::link_running(this, running_);
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    snakehead::unlink_running(running_);
+    py::unlink_running(running_);
     return yielded_;
 }
 
-void ticker::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
-    snakehead::trace(t, this->n);
-    snakehead::trace(t, this->_);
-    snakehead::trace(t, this->_from_1);
-    snakehead::trace(t, this->_to_1);
-    snakehead::trace(t, this->_range_1);
-}
-
-const snakehead::GcType ticker::gc_type{sizeof(ticker), &snakehead::trace_object<ticker>, nullptr,
-                                        true, 0, &ticker::descriptor};
-const snakehead::Descriptor ticker::descriptor{"ticker", nullptr, &ticker::gc_type, nullptr, 0,
-                                               snakehead::Kind::Class, 0,
-                                               snakehead::object_offset_of<ticker>};
-
 // L10: def add(n: int) -> None:
-SNK_SMALL void add(snakehead::Int n)
+SNK_SMALL void add(Int n)
 {
-    ::snk::score::SCORE += n;
-    ::snk::score::SCORE = snakehead::stored_global<snakehead::Int>(::snk::score::SCORE);
-    ::snk::score::HISTORY.append(::snk::score::SCORE);
+    score::SCORE += n;
+    score::SCORE = py::stored_global<Int>(score::SCORE);
+    score::HISTORY.append(score::SCORE);
 }
 
 // L16: def rename(s: str) -> None:
-SNK_SMALL void rename(snakehead::str s)
+SNK_SMALL void rename(str s)
 {
-    ::snk::score::NAME = snakehead::stored_global<snakehead::str>(s);
+    score::NAME = py::stored_global<str>(s);
 }
 
 void bump_closure_0::operator()()
 {
-    ::snk::score::TICKS += 10;
-    ::snk::score::TICKS = snakehead::stored_global<snakehead::Int>(::snk::score::TICKS);
+    score::TICKS += 10;
+    score::TICKS = py::stored_global<Int>(score::TICKS);
 }
 
-void bump_closure_0::trace_fields(snakehead::Tracer&) const {}
-
 // L28: def counter() -> int:
-snakehead::Int counter()
+Int counter()
 {
-    static constexpr snakehead::Function fn_{"counter", "score.py", 28};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::fn<void()> bump = bump_closure_0{};
-    SNK_ROOTS(depth_.context(), snakehead::fn<void()>);
-    snakehead::shadow::root<0>(snk_roots_, bump);
-    bump();
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return ::snk::score::TICKS;
+    SNK_DEF("counter", 28, Int);
+
+    fn<void()> bump = bump_closure_0{};  SNK_ROOTS(bump);
+
+    bump();  SNK_DROP(bump); SNK_GC();
+    return score::TICKS;
 }
 
 // score.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "score.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::score::SCORE = 0;
-    ::snk::score::HISTORY = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
-    snakehead::shadow::safe_point();
-    ::snk::score::NAME = snakehead::stored_global<snakehead::str>("none");
-    ::snk::score::TICKS = 0;
+    SNK_DEF("<module>", 1, void);
+
+    score::SCORE = 0;
+    score::HISTORY = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    score::NAME = py::stored_global<str>("none");
+    score::TICKS = 0;
 }
 
-// The module's initialisation (score.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (score.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Board::trace_fields(py::Tracer&) const {}
+
+const py::GcType Board::gc_type{sizeof(Board), nullptr, nullptr, false, 0, &Board::descriptor};
+const py::Descriptor Board::descriptor{"score.Board", nullptr, &Board::gc_type, "score",
+        py::type_id("score", "Board"), py::Kind::Class, 0, py::object_offset_of<Board>};
+
+void ticker::trace_fields(py::Tracer& t) const
+{
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->n);
+    py::trace(t, this->_);
+    py::trace(t, this->_from_1);
+    py::trace(t, this->_to_1);
+    py::trace(t, this->_range_1);
+}
+
+SNK_GENERATOR_TABLES(ticker, "ticker");
+
+void bump_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::score

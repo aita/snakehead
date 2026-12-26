@@ -14,6 +14,12 @@ export module std_sys_maxsize;
 
 import snakehead;
 
+namespace snk::std_sys_maxsize {
+
+namespace py = snakehead;
+
+}  // namespace snk::std_sys_maxsize
+
 export namespace snk::std_sys_maxsize {
 
 // L7: def main() -> None:

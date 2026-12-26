@@ -190,8 +190,7 @@ VALUE_ERROR = frozenset(
         "set_slice", "erase_slice", "append", "insert", "snakehead::list_min", "snakehead::list_max", "snakehead::list_min_by",
         "snakehead::list_max_by", "snakehead::min_by", "snakehead::max_by", "rsplit", "partition", "rpartition", "rindex",
         "snakehead::sorted_by", "sort_by", "snakehead::sorted_less", "sort_less", "snakehead::list_min_less",
-        "snakehead::list_max_less", "snakehead::frozenset_of", "snakehead::hash_float", "snakehead::hash_tuple",
-        "snakehead::hash_frozenset",
+        "snakehead::list_max_less",
     ]
 )  # fmt: skip
 
@@ -281,27 +280,6 @@ def nonzero(x: Expr) -> bool:
 
 
 # -- types ------------------------------------------------------------------------------------
-
-
-def hashes_float(t: Ty) -> bool:
-    """Whether a key of type t may be a nan, which the runtime refuses to hash."""
-    match t:
-        case TFloat() | TVar():
-            return True
-        case TTuple(ts) | TUnion(ts):
-            return any(hashes_float(x) for x in ts)
-        case TTupleOf(x) | TOptional(x):
-            return hashes_float(x)
-        case _:
-            return False
-
-
-def keyed_by_float(t: Ty) -> bool:
-    match t:
-        case TDict(k, _) | TSet(k) | TFrozenSet(k):
-            return hashes_float(k)
-        case _:
-            return False
 
 
 def repeated_ty(t: Ty) -> bool:
@@ -852,14 +830,12 @@ class Effects:
                 return []
             case "snakehead::len_result":  # a negative __len__
                 return self.err("ValueError")
-            case "snakehead::delitem_u64" | "popitem":
+            case "snakehead::delitem_u64" | "popitem" | "snakehead::key_check" | "snakehead::del_key":
                 return self.err("KeyError")
-            case "snakehead::key_check" | "snakehead::del_key":
-                return self.err("KeyError", "ValueError")
             case "snakehead::free_var":
                 return self.err("NameError")
             case "pop" | "erase":
-                return self.err("IndexError", "KeyError", "ValueError")
+                return self.err("IndexError", "KeyError")
             case "remove":
                 return self.err("ValueError", "KeyError")
             case "clear" | "snakehead::list_fsum" | "snakehead::sorted" | "sort" | "snakehead::py_contains" | "snakehead::py_count":
@@ -886,6 +862,12 @@ class Effects:
             return self.err("TypeError")
         if name.startswith("snakehead::format_"):
             return self.err("ValueError")
+        if name.startswith("snakehead::ffi::dlopen"):
+            return self.err("OSError", "TypeError", "UnicodeEncodeError", "MemoryError")
+        if name == "snakehead::ffi::dlclose":
+            return self.err("Exception")
+        if name.startswith("snakehead::ffi::library_function"):
+            return self.err("Exception", "MemoryError")
         if name.startswith("snakehead::ffi::"):
             return self.err("IndexError", "RuntimeError", "OverflowError", "TypeError", "ValueError", "MemoryError")
         if name.startswith("snakehead::array_"):
@@ -911,13 +893,13 @@ class Effects:
         match b:
             case Builtin("assert_fail"):
                 return self.err("AssertionError")
-            case Builtin("enum_of" | "executor_new" | "parse_int" | "parse_int_base" | "parse_float" | "chr" | "pow_mod" | "hash" | "frozenset"):
+            case Builtin("enum_of" | "executor_new" | "parse_int" | "parse_int_base" | "parse_float" | "chr" | "pow_mod"):
                 return self.err("ValueError")
             case Builtin("enum_named"):
                 return self.err("KeyError")
             case Builtin("store_fixed") | Builtin("round_digits", _, TFloat()):
                 return self.err("OverflowError")
-            case Builtin("generator_op" | "job_op"):
+            case Builtin("generator_op" | "job_op" | "hash"):  # (what the __hash__ of a class given for a T raises: runtime_calls_raise)
                 return []
             case Builtin("job_submit"):
                 return self.err("RuntimeError")
@@ -928,7 +910,7 @@ class Effects:
             case Builtin("divmod"):
                 return self.err("ZeroDivisionError")
             case Builtin("del_item"):
-                return self.err("IndexError", "KeyError", "ValueError")
+                return self.err("IndexError", "KeyError")
             case Builtin("any_get"):
                 return self.err("TypeError", "AttributeError")
             case Builtin("dynamic"):
@@ -1207,7 +1189,7 @@ class Effects:
 
     def argument_raises(self, x: Expr, b: Builtin, xs: list[Expr]) -> list[Cls]:
         """What a built-in raises for its arguments' values, its own table apart: the text of an int past 4300 digits, an
-        int past the machine's, a nan as a key."""
+        int past the machine's."""
         shown = b.form == "function" and b.cpp in EXCEPTION_TEXTS
         if b.op in ("print", "str", "repr"):
             shown = shown or any(self.exception_in_text(y.ty) for y in xs)
@@ -1224,8 +1206,6 @@ class Effects:
             out = union(out, self.format_raises(xs[1:]))
         if any(not self.fits_word(y) for y in word_arguments(b, xs)):
             out = union(out, self.err("OverflowError"))
-        if (len(xs) > 1 and keyed_by_float(xs[0].ty)) or (len(xs) > 0 and keyed_by_float(x.ty)):
-            out = union(out, self.err("ValueError"))
         return union(before, out)
 
     def format_raises(self, spec: list[Expr]) -> list[Cls]:
@@ -1276,8 +1256,8 @@ class Effects:
                 return self.err("OverflowError") if self.float_overflows(y) else []
             case Index(a, _):
                 match a.ty:
-                    case TDict(k, _):
-                        return self.err("KeyError", "ValueError") if hashes_float(k) else self.err("KeyError")
+                    case TDict():
+                        return self.err("KeyError")
                     case TList() | TStr() | TTuple() | TTupleOf() | TBytes() | TByteArray() | TArray():
                         return self.err("IndexError")
                     case _:
@@ -1623,9 +1603,8 @@ class Effects:
             case AugField(o, f, op, x):
                 unset = self.err("AttributeError") if self.checked_field(o, f) else []
                 return union(unset, self.arith_raises(op, f.ty, x))
-            case AugIndex(Expr(ty=TDict(kt, vt)), k, op, x):
-                read = self.err("KeyError", "ValueError") if hashes_float(kt) else self.err("KeyError")
-                return union(union(read, self.arith_raises(op, vt, x)), self.dunders_raise(KEY_DUNDERS, k))
+            case AugIndex(Expr(ty=TDict(_, vt)), k, op, x):
+                return union(union(self.err("KeyError"), self.arith_raises(op, vt, x)), self.dunders_raise(KEY_DUNDERS, k))
             case AugIndex(Expr(ty=TList(t)), _, op, x):
                 return union(self.err("IndexError"), self.arith_raises(op, t, x))
             case AugIndex(Expr(ty=TByteArray()), _, op, x):
@@ -1634,8 +1613,8 @@ class Effects:
                 return union(self.err("IndexError", "OverflowError"), self.arith_raises(op, t, x))
             case AugIndex(_, _, op, x):
                 return union(self.err("IndexError", "KeyError"), self.arith_raises(op, TAny(), x))
-            case SetIndex(Expr(ty=TDict(kt, _)), k, _):
-                return union(self.dunders_raise(KEY_DUNDERS, k), self.err("ValueError") if hashes_float(kt) else [])
+            case SetIndex(Expr(ty=TDict()), k, _):
+                return self.dunders_raise(KEY_DUNDERS, k)
             case SetIndex(Expr(ty=TList()), _, _):
                 return self.err("IndexError")
             case SetIndex(Expr(ty=TByteArray()), _, _):
@@ -1808,6 +1787,9 @@ class Effects:
                 if made is not None:
                     out.append(NMeth(made))
             case Call(CBuiltin(Builtin("generator_op")), _):
+                out.append(NSet(RESUMED_BY_CALL))
+            case Call(CBuiltin(Builtin(cpp="snakehead::heap::collect")), _):
+                # gc.collect(): the cleanups of the generators that it finds dropped
                 out.append(NSet(RESUMED_BY_CALL))
             case Call(CBuiltin(Builtin(cpp="snakehead::ffi::release")), _):
                 # ffi.release: a destructor, which may call the program as any C function

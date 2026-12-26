@@ -118,7 +118,7 @@ SNK_SMALL bytes LZMACompressor::compress(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(261);  SNK_ROOTS_IN(py::ctx(), data, reply);
+    Any reply = py::dyn::unbound();  SNK_CHECK(261);  SNK_ROOTS_IN(py::ctx(), this, data, reply);
     reply = py::lzma::compress(this->_stream, data, false);  SNK_KEEP(reply); SNK_CHECK(268);
     _lzma::snk_u_Zuraise(reply);  SNK_CHECK(269);
     // L270: return _data(reply)

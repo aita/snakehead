@@ -27,4 +27,4 @@ def t22() -> None: may raise ValueError, MemoryError, UnicodeEncodeError, TypeEr
 def t23() -> None: may raise ValueError, MemoryError, UnicodeEncodeError, TypeError, ZeroDivisionError, RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, MemoryError, RecursionError, KeyboardInterrupt, Exception; may allocate
 def $start() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, MemoryError, RecursionError, KeyboardInterrupt, Exception; may allocate
-cpp-interface 452fcf566e29a5fde623882a2418e985
+cpp-interface 44261878f19523e5ddf5daff4aaa9455

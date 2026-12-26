@@ -92,6 +92,8 @@ let rec has_return (s : stmt) = (match s.s with Return _ -> true | _ -> false) |
 let late_fields (c : cls) =
   let class_values = List.filter_map (fun (f : field) -> if is_instance_attribute c f.fname then Some f.fname else None) c.fields in
   match own_init c with
+  (* (the fields an ordinary class without an __init__ declares, `x: T` in its body) *)
+  | None when not c.dataclass && c.ckind = CKPlain -> List.map (fun (f : field) -> f.fname) c.fields
   | None -> class_values
   | Some m ->
     let base_sees = match c.base with Some b when not b.cbuiltin && b.chost = None -> construction_sees_self b | Some b -> b.chost <> None | None -> false in

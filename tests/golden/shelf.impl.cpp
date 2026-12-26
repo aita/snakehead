@@ -6,7 +6,8 @@
 //
 // Imports beyond `import m` and `from m import x` (SPEC.md 7.2): `from m import *` with and
 // without __all__, imports inside functions, locals named like imported modules, `import ... as`
-// of a built-in module, and a module found on snakehead.build's paths (../shared, which CPython finds
+// of a built-in module, and a module found on snakehead.build's paths (../shared, which CPython
+//         finds
 // on PYTHONPATH). The last line raises KeyError in tools.py, uncaught.
 module;
 
@@ -23,209 +24,150 @@ import tools;
 
 namespace snk::shelf {
 
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
+
+constexpr const char* snk_file_ = "shelf.py";
+
 // L13: def count_items(tools: list[int]) -> int:
 // A parameter named like an imported module: tools is the list here.
-snakehead::Int count_items(snakehead::list<snakehead::Int> tools)
+Int count_items(list<Int> tools)
 {
-    static constexpr snakehead::Function fn_{"count_items", "shelf.py", 13};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::Int total = 0;
-    for (snakehead::Int t : tools) {
-        snakehead::shadow::safe_point_with(tools, total, t);
-        SNK_SAFEPOINT(16);
-        total = snakehead::own::add<1>(total, t);
+    SNK_DEF("count_items", 13, Int);
+
+    Int total = 0;
+    for (Int t : tools) {  SNK_GC_WITH(tools, total, t); SNK_POLL(16);
+        total = py::own::add<1>(total, t);
     }
-    return total + snakehead::len(tools);
+    return total + py::len(tools);
 }
 
 // L21: def shadowed() -> int:
 // A local named like an imported module.
-SNK_SMALL snakehead::Int shadowed()
+SNK_SMALL Int shadowed()
 {
-    static constexpr snakehead::Function fn_{"shadowed", "shelf.py", 21};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::list<snakehead::Int> measures{1, 2, 3};
+    SNK_DEF("shadowed", 21, Int);
+
+    list<Int> measures{1, 2, 3};
     measures.append(4);
-    return snakehead::len(measures);
+    return py::len(measures);
 }
 
 // L28: def lazy_area(w: float, h: float) -> float:
 SNK_SMALL double lazy_area(double w, double h)
 {
-    static constexpr snakehead::Function fn_{"lazy_area", "shelf.py", 28};
-    SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_DEF("lazy_area", 28, double);
+
     return ::snk::measures::area(w, h);
 }
 
 // L34: def lazy_root(x: float) -> float:
 SNK_SMALL double lazy_root(double x)
 {
-    static constexpr snakehead::Function fn_{"lazy_root", "shelf.py", 34};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    ::snk::math::snk_h_init();
-    SNK_CHECK(35);
+    SNK_DEF("lazy_root", 34, double);
+
+    ::snk::math::snk_h_init();  SNK_CHECK(35);
+
     // L37: return math.sqrt(x) + m.sqrt(x + 9.0)
-    double tmp_1 = snakehead::math::sqrt(x);
-    SNK_CHECK(37);
-    double tmp_2 = snakehead::math::sqrt(x + 9.0);
-    SNK_CHECK(37);
+    double tmp_1 = py::math::sqrt(x);  SNK_CHECK(37);
+    double tmp_2 = py::math::sqrt(x + 9.0);  SNK_CHECK(37);
     return tmp_1 + tmp_2;
 }
 
 // L40: def lazy_module(n: int) -> int:
-SNK_SMALL snakehead::Int lazy_module(snakehead::Int n)
+SNK_SMALL Int lazy_module(Int n)
 {
-    static constexpr snakehead::Function fn_{"lazy_module", "shelf.py", 40};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("lazy_module", 40, Int);
+
     return ::snk::tools::double_(n) + ::snk::tools::triple(n);
 }
 
-snakehead::Int inner_closure_0::operator()(snakehead::Int k)
+Int inner_closure_0::operator()(Int k)
 {
-    static constexpr snakehead::Function fn_{"inner", "shelf.py", 49};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("inner", 49, Int);
+
     return ::snk::colors::mix(k, n);
 }
 
-void inner_closure_0::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-}
-
 // L46: def nested(n: int) -> int:
-snakehead::Int nested(snakehead::Int n)
+Int nested(Int n)
 {
-    static constexpr snakehead::Function fn_{"nested", "shelf.py", 46};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::fn<snakehead::Int(snakehead::Int)> inner = inner_closure_0{n};
+    SNK_DEF("nested", 46, Int);
+
+    fn<Int(Int)> inner = inner_closure_0{n};  SNK_ROOTS(inner, (Int) result_1);
     // L52: return inner(1)
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, inner);
-    snakehead::Int result_1 = inner(snakehead::Int(1));
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
+
+    Int result_1 = inner(Int(1));  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(52);
     return result_1;
 }
 
 // L55: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "shelf.py", 55};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::tools::Counter>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::str>,
-              snakehead::shadow::ErasedWide, snakehead::str);
-    snakehead::stack<::snk::tools::Counter> counter_obj;
-    snakehead::shadow::root<0>(snk_roots_, counter_obj);
-    snakehead::print(::snk::colors::RED, ::snk::colors::GREEN,
-                     ::snk::colors::mix(::snk::colors::RED, ::snk::colors::GREEN),
-                     ::snk::colors::Shade::DARK, enum_value_(::snk::colors::Shade::LIGHT));
-    SNK_CHECK(56);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 55, void);
+    SNK_ROOTS((py::stack<::snk::tools::Counter>) counter_obj, (Int) snk_u, (Int) snk_u_1,
+            (Int) bump_1, (Int) count_items_1, (Int) shadowed_1, (Int) lazy_module_1,
+            (list<Int>) comp, (list<str>) comp_2, (py::shadow::ErasedWide) held, (str) measures);
+
+    py::stack<::snk::tools::Counter> counter_obj;  SNK_KEEP(counter_obj);
+    py::print(::snk::colors::RED, ::snk::colors::GREEN,
+            ::snk::colors::mix(::snk::colors::RED, ::snk::colors::GREEN),
+            ::snk::colors::Shade::DARK, enum_value_(::snk::colors::Shade::LIGHT));
+            SNK_CHECK_GC(56);
     // L57: print(double(4), triple(2), Counter(3).bump(), tools.double(5))
-    snakehead::Int snk_u = ::snk::tools::double_(4);
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::Int snk_u_1 = ::snk::tools::triple(2);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
-    snakehead::Int bump_1 = snakehead::init(counter_obj.make(), 3)->bump();
-    snakehead::shadow::root<3>(snk_roots_, bump_1);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snk_u_1, bump_1, ::snk::tools::double_(5));
-    snakehead::shadow::root<3>(snk_roots_, bump_1);
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
-    SNK_CHECK(57);
-    snakehead::shadow::safe_point();
-    // L58: print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
-    snakehead::Int count_items_1 = ::snk::shelf::count_items(snakehead::list<snakehead::Int>{1, 2,
-                                                                                             3});
-    snakehead::shadow::root<4>(snk_roots_, count_items_1);
-    SNK_CHECK(58);
-    snakehead::Int shadowed_1 = ::snk::shelf::shadowed();
-    snakehead::shadow::root<5>(snk_roots_, shadowed_1);
-    SNK_CHECK(58);
-    double lazy_area_1 = ::snk::shelf::lazy_area(2.0, 3.5);
-    SNK_CHECK(58);
-    double lazy_root_1 = ::snk::shelf::lazy_root(16.0);
-    SNK_CHECK(58);
-    snakehead::Int lazy_module_1 = ::snk::shelf::lazy_module(21);
-    snakehead::shadow::root<6>(snk_roots_, lazy_module_1);
-    SNK_CHECK(58);
-    snakehead::Int nested_1 = ::snk::shelf::nested(4);
-    SNK_CHECK(58);
-    snakehead::print(count_items_1, shadowed_1, lazy_area_1, lazy_root_1, lazy_module_1, nested_1);
-    snakehead::shadow::root<4>(snk_roots_, count_items_1);
-    snakehead::shadow::root<6>(snk_roots_, lazy_module_1);
-    snakehead::shadow::root<5>(snk_roots_, shadowed_1);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
+    Int snk_u = ::snk::tools::double_(4);  SNK_KEEP(snk_u);
+    Int snk_u_1 = ::snk::tools::triple(2);  SNK_KEEP(snk_u_1);
+    Int bump_1 = py::init(counter_obj.make(), 3)->bump();  SNK_KEEP(bump_1); SNK_CHECK_GC(57);
+    py::print(snk_u, snk_u_1, bump_1, ::snk::tools::double_(5));  SNK_CHECK_GC(57);
+    // L58: print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0),
+    //         lazy_module(21), nested(4))
+    Int count_items_1 = shelf::count_items(list<Int>{1, 2, 3});
+            SNK_KEEP(count_items_1); SNK_CHECK(58);
+    Int shadowed_1 = shelf::shadowed();  SNK_KEEP(shadowed_1); SNK_CHECK(58);
+    double lazy_area_1 = shelf::lazy_area(2.0, 3.5);  SNK_CHECK(58);
+    double lazy_root_1 = shelf::lazy_root(16.0);  SNK_CHECK(58);
+    Int lazy_module_1 = shelf::lazy_module(21);  SNK_KEEP(lazy_module_1); SNK_CHECK(58);
+    Int nested_1 = shelf::nested(4);  SNK_CHECK(58);
+    py::print(count_items_1, shadowed_1, lazy_area_1, lazy_root_1, lazy_module_1, nested_1);
+            SNK_CHECK_GC(58);
     // L59: print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
-    snakehead::list<snakehead::Int> snk_h_comp_59_10;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_59_10);
-    for (std::int64_t snk_h_v_tools_59_10 = 0; snk_h_v_tools_59_10 < 3; snk_h_v_tools_59_10++) {
-        snakehead::shadow::safe_point();
-        snk_h_comp_59_10.append(snakehead::small(snk_h_v_tools_59_10 * 2));
+    list<Int> comp;  SNK_KEEP(comp);
+    for (std::int64_t tools = 0; tools < 3; tools++) {  SNK_GC();
+        comp.append(py::small(tools * 2));
     }
-    snakehead::list<snakehead::str> snk_h_comp_59_45;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_59_45);
+    list<str> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& snk_held_1 = snakehead::str("ab").chars();
-        snakehead::shadow::root<9>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
-        for (snakehead::str snk_h_v_measures_59_45 : snk_held_1) {
-            snakehead::shadow::root<10>(snk_roots_, snk_h_v_measures_59_45);
-            snakehead::shadow::safe_point();
-            SNK_SAFEPOINT(59);
-            snk_h_comp_59_45.append(snk_h_v_measures_59_45);
+        auto&& held = str("ab").chars();  SNK_KEEP(held); SNK_GC();
+        for (str measures : held) {  SNK_KEEP(measures); SNK_GC_POLL(59);
+            comp_2.append(measures);
         }
     }
-    snakehead::print(snk_h_comp_59_10, snk_h_comp_59_45);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_59_10);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_59_45);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(59);
-    snakehead::shadow::safe_point();
-    snakehead::print(::snk::measures::UNIT, ::snk::measures::area(1.0, 2.0),
-                     ::snk::measures::Box{2.0}.volume());
-    snakehead::shadow::safe_point();
-    ::snk::tools::lookup("missing");
-    SNK_CHECK(61);
+    py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(59);
+    py::print(::snk::measures::UNIT, ::snk::measures::area(1.0, 2.0),
+            ::snk::measures::Box{2.0}.volume());  SNK_GC();
+    ::snk::tools::lookup("missing");  SNK_CHECK(61);
 }
 
 // shelf.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "shelf.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::math::snk_h_init();
-    SNK_CHECK(5);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::math::snk_h_init();  SNK_CHECK(5);
 }
 
-// The module's initialisation (shelf.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (shelf.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -233,10 +175,16 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::shelf::snk_h_init();
-    SNK_CHECK(55);
-    ::snk::shelf::main();
-    SNK_CHECK(65);
+
+    shelf::snk_h_init();  SNK_CHECK(55);
+    shelf::main();  SNK_CHECK(65);
+}
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void inner_closure_0::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
 }
 
 }  // namespace snk::shelf

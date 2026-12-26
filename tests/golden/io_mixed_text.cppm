@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Reads, seeks and writes of one text file in every order, with buffers of several sizes, line ends and
+// Reads, seeks and writes of one text file in every order, with buffers of several sizes, line ends
+//         and
 // encodings: each result and the position, as CPython's. (A write or a truncate() follows a seek.)
 module;
 
@@ -19,11 +20,14 @@ import snakehead;
 
 namespace snk::io_mixed_text {
 
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::str;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::str_text;
+        using py::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -35,7 +39,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using snakehead::repr_text;
+        using py::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -47,30 +51,36 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::io_mixed_text {
 
-inline snakehead::str PATH{};
-inline snakehead::list<snakehead::str> TEXT_ = snakehead::list<snakehead::str>::of_object(nullptr);
+inline str PATH{};
+inline list<str> TEXT_ = list<str>::of_object(nullptr);
 
 // L12: def mixed(size: int, newline: str | None, encoding: str, seed: int) -> None:
-void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> newline,
-           snakehead::str encoding, snakehead::Int seed);
+void mixed(Int size, Optional<str> newline, str encoding, Int seed);
 
 // L49: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, PATH);
-    snakehead::trace(snk_h_tracer, TEXT_);
+    py::trace(tracer, PATH);
+    py::trace(tracer, TEXT_);
 }
 
 // io_mixed_text.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_mixed_text.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (io_mixed_text.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """Reads, seeks and writes of one text file in every order, with buffers of several sizes, line ends and encodings: each result and the position, as CPython's. (A write or a truncate() follows a seek.)""" import binascii import os import random os.makedirs("build", exist_ok=True) PATH = "build/io_mixed_text.tmp" TEXT = ["one line\n", "é and ü\r\n", "\n", "日本語の行\n", "ends\rhere\r", "\r\n", "x" * 90 + "\n", "🙂\n"] def mixed(size: int, newline: str | None, encoding: str, seed: int) -> None:
+// L1: """Reads, seeks and writes of one text file in every order, with buffers of several sizes,
+//         line ends and encodings: each result and the position, as CPython's. (A write or a
+//         truncate() follows a seek.)""" import binascii import os import random
+//         os.makedirs("build", exist_ok=True) PATH = "build/io_mixed_text.tmp" TEXT = ["one
+//         line\n", "é and ü\r\n", "\n", "日本語の行\n", "ends\rhere\r", "\r\n", "x" * 90 +
+//         "\n", "🙂\n"] def mixed(size: int, newline: str | None, encoding: str, seed: int) ->
+//         None:
 void snk_h_start();
 
 }  // namespace snk::io_mixed_text

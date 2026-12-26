@@ -13,6 +13,12 @@ export module std_hmac;
 
 import snakehead;
 
+namespace snk::std_hmac {
+
+namespace py = snakehead;
+
+}  // namespace snk::std_hmac
+
 export namespace snk::std_hmac {
 
 // L7: def main() -> None:
@@ -21,7 +27,8 @@ void main();
 // std_hmac.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_hmac.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_hmac.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L3: import hashlib import hmac def main() -> None:

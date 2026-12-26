@@ -3,66 +3,56 @@ file range_limits.cppm range_limits.py
 0 74 main()
 file range_limits.impl.cpp range_limits.py
 0 74 main()
-24 13 def forward(start: int, stop: int, step: int) -> list[int]:
-30 14 out: list[int] = []
-41 15 if step == 3:
-42 16 for i in range(start, stop, 3):
-52 17 out.append(i)
-55 18 elif step == -3:
-56 19 for i in range(start, stop, -3):
-66 20 out.append(i)
-69 21 elif step > 0:
-70 22 for i in range(start, stop, HI):
-81 23 out.append(i)
-85 25 for i in range(start, stop, LO):
-100 26 out.append(i)
-104 27 return out
-f 26 105 13 forward
-108 30 def backward(start: int, stop: int) -> list[int]:
-113 31 return [i for i in reversed(range(start, stop))]
-f 109 174 30 backward
-177 34 def backward_by(start: int, stop: int, step: int) -> list[int]:
-183 35 out: list[int] = []
-196 36 if step == 2:
-199 37 for i in reversed(range(start, stop, 2)):
-226 38 out.append(i)
-238 37 for i in reversed(range(start, stop, 2)):
-243 38 out.append(i)
-248 39 elif step == -1:
-251 40 for i in reversed(range(start, stop, -1)):
-277 41 out.append(i)
-289 40 for i in reversed(range(start, stop, -1)):
-294 41 out.append(i)
-299 42 elif step > 0:
-302 43 for i in reversed(range(start, stop, HI)):
-329 44 out.append(i)
-341 43 for i in reversed(range(start, stop, HI)):
-347 44 out.append(i)
-355 46 for i in reversed(range(start, stop, LO)):
-382 47 out.append(i)
-394 46 for i in reversed(range(start, stop, LO)):
-400 47 out.append(i)
-406 48 return out
-f 179 407 34 backward_by
-410 51 def main() -> None:
-427 52 xs = [0] * (2 + len(sys.argv))
-435 54 big: list[int] = []
-440 55 for i in range(1, len(xs), HI):
-465 56 big.append(i)
-471 55 for i in range(1, len(xs), HI):
-477 56 big.append(i)
-481 57 print(big)
-487 58 print(forward(HI - 7, HI, 3), forward(LO + 7, LO, -3))
-502 59 print(forward(0, HI, 1), forward(-5, HI, 1), forward(5, LO, -1), forward(0, LO, -1))
-531 60 print(backward(LO, LO + 5), backward(HI - 5, HI), backward(LO, LO + 1), backward(HI - 1, HI))
-556 61 print(backward_by(HI, HI - 10, -1), backward_by(LO + 10, LO, -1))
-571 62 print(backward_by(LO, LO + 9, 2), backward_by(HI - 9, HI, 2))
-586 63 print(backward_by(LO + 5, HI, 9), backward_by(HI, LO, -9), backward_by(LO, HI, 9))
-608 64 print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
-627 65 total = 0
-631 66 for i in reversed(range(LO, LO + 5)):
-650 67 total += 1
-656 68 for i in reversed(range(len(xs))):
-676 69 total += i
-680 70 print(total)
-f 411 684 51 main
+29 13 def forward(start: int, stop: int, step: int) -> list[int]:
+33 14 out: list[int] = []
+38 15 if step == 3:
+39 16 for i in range(start, stop, 3):
+44 17 out.append(i)
+47 18 elif step == -3:
+48 19 for i in range(start, stop, -3):
+53 20 out.append(i)
+56 21 elif step > 0:
+57 22 for i in range(start, stop, HI):
+63 23 out.append(i)
+67 25 for i in range(start, stop, LO):
+73 26 out.append(i)
+77 27 return out
+f 30 78 13 forward
+81 30 def backward(start: int, stop: int) -> list[int]:
+85 31 return [i for i in reversed(range(start, stop))]
+f 82 116 30 backward
+119 34 def backward_by(start: int, stop: int, step: int) -> list[int]:
+123 35 out: list[int] = []
+131 36 if step == 2:
+134 37 for i in reversed(range(start, stop, 2)):
+145 38 out.append(i)
+160 39 elif step == -1:
+163 40 for i in reversed(range(start, stop, -1)):
+174 41 out.append(i)
+189 42 elif step > 0:
+192 43 for i in reversed(range(start, stop, HI)):
+204 44 out.append(i)
+223 46 for i in reversed(range(start, stop, LO)):
+236 47 out.append(i)
+253 48 return out
+f 120 254 34 backward_by
+257 51 def main() -> None:
+270 52 xs = [0] * (2 + len(sys.argv))
+273 54 big: list[int] = []
+277 55 for i in range(1, len(xs), HI):
+291 56 big.append(i)
+304 57 print(big)
+306 58 print(forward(HI - 7, HI, 3), forward(LO + 7, LO, -3))
+314 59 print(forward(0, HI, 1), forward(-5, HI, 1), forward(5, LO, -1), forward(0, LO, -1))
+325 60 print(backward(LO, LO + 5), backward(HI - 5, HI), backward(LO, LO + 1), backward(HI - 1, HI))
+340 61 print(backward_by(HI, HI - 10, -1), backward_by(LO + 10, LO, -1))
+348 62 print(backward_by(LO, LO + 9, 2), backward_by(HI - 9, HI, 2))
+356 63 print(backward_by(LO + 5, HI, 9), backward_by(HI, LO, -9), backward_by(LO, HI, 9))
+366 64 print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
+373 65 total = 0
+376 66 for i in reversed(range(LO, LO + 5)):
+385 67 total += 1
+391 68 for i in reversed(range(len(xs))):
+400 69 total += i
+404 70 print(total)
+f 258 405 51 main

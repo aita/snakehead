@@ -120,6 +120,30 @@
   "status": 0,
   "stdout": "[1000, 1000, 1000, 1000] 4001 104000\n40000\n4002\n4005 144000\n"
  },
+ "dlopen": {
+  "error": "OSError: cannot load library 'TINY.none",
+  "line": 176,
+  "status": 1,
+  "stdout": "OSError cannot load library 'TINY.none' None\nOSError cannot load library 'no_library_of_this_name_' None\nNone None\nTypeError load_library() argument 1 must be encoded string without null bytes, not str\nUnicodeEncodeError 'utf-8' codec can't encode character '\\udc80' in position 0: surrogates not allowed\n<Lib object for 'TINY'> True True 1\n-50 255 1099511627777 4294967295\n9223372036854775808 18446744073709551615 -128\n2.5 10.5 False b'Q' 4294967294\n77 12 -9223372036854775807 1 -1 80 3\nOverflowError integer 300 does not fit 'uint8_t'\nOverflowError can't convert negative number to unsigned\nOverflowError int too big to convert\nOverflowError can't convert negative number to unsigned\nOverflowError integer 200 does not fit 'signed char'\nOverflowError int too big to convert\nOverflowError integer 4294967296 does not fit 'uint32_t'\nOverflowError can't convert negative number to unsigned\nTypeError initializer for ctype 'char' must be a bytes of length 1, not bytes\nb'hello from C' b'=b' True\n10 5\n3 4 7 11\n11 22 [1, 7, 8] 28\n12 4 8 4294967295 -5 7\n0 -4 4294967296\n7 True True\n[77, 77]\nTrue\nRuntimeError cannot call null pointer pointer from cdata 'int(*)()'\nbox 5\nbox 6\n190\nffi.error symbol 'tiny_absent' not found in library 'TINY' <class 'ffi.error'> error True\nsymbol 'tiny_nowhere' not found in library 'TINY'\nffi symbol 'tiny_absent' not found in library 'TINY'\n42 1\n3\n<Lib object for 'TINY'> 12\nffi.error library 'TINY' has been closed\nFalse 77\n"
+ },
+ "dlopen_optional": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "42\nwithout OSError\nTrue\nend\n"
+ },
+ "dlopen_race": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "0 3\n"
+ },
+ "dlopen_threads": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "19800 240\n"
+ },
  "edges": {
   "error": "",
   "line": 0,

@@ -1,61 +1,57 @@
 snakehead-sourcemap 1
 file set_dunder_calls.cppm set_dunder_calls.py
-23 5 class K:
+31 5 class K:
 file set_dunder_calls.impl.cpp set_dunder_calls.py
-22 8 def __init__(self, n: int, h: int) -> None:
-24 9 self.n = n
-25 10 self.h = h
-29 12 def __hash__(self) -> int:
-34 13 print("hash", self.n)
-36 14 if self.h == 99:
-38 15 raise ValueError("no hash")
-41 16 return self.h
-f 30 42 12 __hash__
-45 18 def __eq__(self, other: object) -> bool:
-50 21 print("eq", self.n, other.n)
-52 22 if self.n + other.n == 100:
-54 23 raise KeyError("no eq")
+28 8 def __init__(self, n: int, h: int) -> None:
+30 9 self.n = n
+31 10 self.h = h
+35 12 def __hash__(self) -> int:
+39 13 print("hash", self.n)
+40 14 if self.h == 99:
+42 15 raise ValueError("no hash")
+44 16 return self.h
+f 36 45 12 __hash__
+48 18 def __eq__(self, other: object) -> bool:
+52 21 print("eq", self.n, other.n)
+53 22 if self.n + other.n == 100:
+55 23 raise KeyError("no eq")
 57 24 return self.n == other.n
-f 46 58 18 __eq__
-74 27 def main() -> None:
-90 28 s: set[K] = set()
-92 29 a, b, c = K(1, 5), K(2, 5), K(3, 13)
-97 30 for k in [a, b, c, a, K(1, 5)]:
-105 31 s.add(k)
-109 32 print(len(s))
-115 33 print(a in s, K(2, 5) in s, K(7, 7) in s)
-126 34 s.discard(b)
-129 35 s.discard(K(3, 13))
-133 36 print(len(s))
-137 37 try:
-140 38 s.add(K(4, 99))
-l 138 143
-147 40 print("VE", e)
-l 144 156
-157 37 try:
-159 41 print(len(s))
-163 42 try:
-166 43 s.add(K(99, 5))
-l 164 169
-173 45 print("KE", e)
-l 170 182
-183 42 try:
-185 46 print(len(s))
-189 47 try:
-192 48 s.remove(K(5, 5))
-l 190 195
-198 50 print("gone", type(e).__name__)
-l 196 201
-202 47 try:
-203 51 try:
-207 52 print(K(99, 5) in s)
-l 204 212
-216 54 print("KE", e)
-l 213 225
-226 51 try:
-227 55 t = {a, K(8, 6)}
-231 56 u = s | t
-238 57 print(len(u), len(s & t), len(t - s), len(s ^ t))
-f 75 271 27 main
-274 60 main()
-f 275 282 1 <module>
+f 49 58 18 __eq__
+61 27 def main() -> None:
+72 28 s: set[K] = set()
+73 29 a, b, c = K(1, 5), K(2, 5), K(3, 13)
+76 30 for k in [a, b, c, a, K(1, 5)]:
+79 31 s.add(k)
+81 32 print(len(s))
+86 33 print(a in s, K(2, 5) in s, K(7, 7) in s)
+90 34 s.discard(b)
+91 35 s.discard(K(3, 13))
+93 36 print(len(s))
+95 37 try:
+96 38 s.add(K(4, 99))
+l 96 97
+98 40 print("VE", e)
+l 98 99
+101 41 print(len(s))
+103 42 try:
+104 43 s.add(K(99, 5))
+l 104 105
+106 45 print("KE", e)
+l 106 107
+109 46 print(len(s))
+111 47 try:
+112 48 s.remove(K(5, 5))
+l 112 113
+114 50 print("gone", type(e).__name__)
+l 114 115
+116 51 try:
+118 52 print(K(99, 5) in s)
+l 117 120
+121 54 print("KE", e)
+l 121 122
+123 55 t = {a, K(8, 6)}
+125 56 u = s | t
+128 57 print(len(u), len(s & t), len(t - s), len(s ^ t))
+f 62 136 27 main
+139 60 main()
+f 140 144 1 <module>

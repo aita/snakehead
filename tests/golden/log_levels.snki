@@ -5,6 +5,6 @@ class Out: heap
   def write(s: str) -> int: may raise UnicodeEncodeError, RecursionError; noalloc
 def each(what: str) -> None: may raise UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate
-def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
+def $init() -> None: may raise IndexError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, TypeError, RuntimeError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface fc1646e98bf0b62bc122c47aac6d1ef4
+cpp-interface 08be5fb20af42a44b0d083be00ae41c2

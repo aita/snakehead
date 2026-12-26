@@ -1,0 +1,24 @@
+snakehead-interface 1
+module gc_freeze_protocol (gc_freeze_protocol.py)
+imports gc
+class Named: heap
+  field unit: str
+  field parts: list[int]
+  def size() -> int: virtual; may raise RecursionError; noalloc; overridden in gc_freeze_protocol.Bag, gc_freeze_protocol.Rope
+class Bag: heap
+  field unit: str
+  field parts: list[int]
+  def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
+  def size() -> int: noalloc
+class Rope: heap
+  field pad: int
+  field parts: list[int]
+  field unit: str
+  def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
+  def size() -> int: may allocate
+def rename(xs: list[Named], turn: int) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes turn
+def churn() -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, Exception, RecursionError, ValueError, IndexError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, Exception, RecursionError, ValueError, IndexError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, Exception, RecursionError, ValueError, IndexError; may allocate
+cpp-interface ad920e8f15902686d9a2d1db9f97fb04

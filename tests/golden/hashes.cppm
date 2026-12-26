@@ -14,6 +14,12 @@ export module hashes;
 
 import snakehead;
 
+namespace snk::hashes {
+
+namespace py = snakehead;
+
+}  // namespace snk::hashes
+
 export namespace snk::hashes {
 
 // L5: def numbers() -> None:
@@ -28,7 +34,8 @@ void groups();
 // hashes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (hashes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (hashes.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L35: numbers() texts() groups()

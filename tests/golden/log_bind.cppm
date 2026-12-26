@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.log: loggers with values of their own, the order of equal keys, and what a call says of its place.
+// snakehead.log: loggers with values of their own, the order of equal keys, and what a call says of
+//         its place.
 module;
 
 #include <variant>
@@ -15,67 +16,75 @@ export module log_bind;
 import snakehead;
 import _snakehead_log;
 
+namespace snk::log_bind {
+
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::dict, py::str;
+
+}  // namespace snk::log_bind
+
 export namespace snk::log_bind {
 
 // L8: class Out:
-struct Out : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Out : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L9: def write(self, s: str, /) -> int:
-    SNK_SMALL snakehead::Int write(snakehead::str s);
+    SNK_SMALL Int write(str s);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L14: class Server:
-struct Server : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::member<::snk::_snakehead_log::Logger> log{};
+struct Server : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    py::member<::snk::_snakehead_log::Logger> log{};
 
     // L15: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L18: def serve(self, n: int) -> None:
-    void serve(snakehead::Int n);
+    void serve(Int n);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L50: def numbers(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct numbers final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    snakehead::Int n;
-    snakehead::Int i;
-    std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_52_39_;
-    snakehead::Int i_from_1;
-    snakehead::Int i_to_1;
-    snakehead::RangeLoop<true> i_range_1;
+    Int n;
+    Int i;
+    Optional<dict<str, Any>> made_52_39_;
+    Int i_from_1;
+    Int i_to_1;
+    py::RangeLoop<true> i_range_1;
 
-    explicit numbers(snakehead::Int n);
+    explicit numbers(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L23: def order() -> None:
 void order();
 
 // L34: def calls(n: int) -> int:
-SNK_SMALL snakehead::Int calls(snakehead::Int n);
+SNK_SMALL Int calls(Int n);
 
 // L39: def evaluated() -> None:
 void evaluated();
@@ -84,14 +93,14 @@ void evaluated();
 struct inner_closure_0 {
     void operator()();
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L61: lambda m:
 struct lambda_closure_1 {
-    void operator()(snakehead::str m);
+    void operator()(str m);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L56: def places() -> None:
@@ -106,7 +115,8 @@ void main();
 // log_bind.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_bind.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_bind.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L5: from snakehead import log class Out:

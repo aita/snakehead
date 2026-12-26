@@ -15,10 +15,17 @@ export module tuple_of_ops;
 
 import snakehead;
 
+namespace snk::tuple_of_ops {
+
+namespace py = snakehead;
+using py::Int, py::tuple_of;
+
+}  // namespace snk::tuple_of_ops
+
 export namespace snk::tuple_of_ops {
 
 // L5: def collect(*args: int) -> tuple[int, ...]:
-SNK_SMALL snakehead::tuple_of<snakehead::Int> collect(snakehead::tuple_of<snakehead::Int> args);
+SNK_SMALL tuple_of<Int> collect(tuple_of<Int> args);
 
 // L9: def main() -> None:
 void main();
@@ -26,7 +33,8 @@ void main();
 // tuple_of_ops.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (tuple_of_ops.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tuple_of_ops.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L25: main()

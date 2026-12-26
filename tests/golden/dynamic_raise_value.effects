@@ -1,0 +1,8 @@
+E.__init__: noraise; may allocate: line 5 allocates the exception's args
+P.error: noraise; may allocate: line 11 allocates a E object (an exception)
+P.go: may raise E, IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; noalloc
+pick: may raise IndexError; may allocate: line 22 allocates a KeyError
+again: may raise IndexError; noalloc
+caused: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, E; may allocate: line 47 runs a dynamic operation, which may do anything
+$init: may raise NameError, IndexError, AttributeError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException, TypeError, E; may allocate: line 29 allocates a str
+$start: may raise NameError, IndexError, AttributeError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException, TypeError, E; may allocate: line 25 calls $init, which allocates a str (line 29)

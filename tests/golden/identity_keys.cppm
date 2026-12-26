@@ -19,30 +19,36 @@ export module identity_keys;
 import snakehead;
 import functools;
 
+namespace snk::identity_keys {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::str;
+
+}  // namespace snk::identity_keys
+
 export namespace snk::identity_keys {
 
 struct Repo;
-snakehead::str snk_h_cached_RepoZd_load(snakehead::Int snk_h_how, Repo* snk_h_self,
-                                        snakehead::Int k);
+str snk_h_cached_RepoZd_load(Int snk_h_how, Repo* snk_h_self, Int k);
 ::snk::functools::CacheInfo* snk_h_info_RepoZd_note();
-void snk_h_cached_RepoZd_note(snakehead::Int snk_h_how, Repo* snk_h_self);
+void snk_h_cached_RepoZd_note(Int snk_h_how, Repo* snk_h_self);
 void snk_h_clear_RepoZd_note();
 
 // L7: class Repo:
-struct Repo : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int loads{};
+struct Repo : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int loads{};
 
     // L8: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L12: @cache def load(self, k: int) -> str:
-    SNK_SMALL snakehead::str _cached_identity_keys_4_Repo_load(snakehead::Int k);
+    SNK_SMALL str _cached_identity_keys_4_Repo_load(Int k);
 
     // L12: cache def load(self, k: int) -> str:
-    SNK_SMALL snakehead::str load(snakehead::Int k);
+    SNK_SMALL str load(Int k);
 
     // L17: @cache def note(self) -> "None":
     SNK_SMALL void _cached_identity_keys_4_Repo_note();
@@ -51,79 +57,83 @@ struct Repo : snakehead::Object {
     SNK_SMALL void note();
 
     // L21: def forget(self) -> int:
-    SNK_SMALL snakehead::Int forget();
+    SNK_SMALL Int forget();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Repo* o) { return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o))); }
+inline std::uint64_t hash_key(Repo* o) {
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Repo* a, Repo* b) { return a == b; }
+inline void hashes_by_identity(Repo*) {}
 
 // L29: class Sub(Repo):
 struct Sub : Repo {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
-inline std::uint64_t hash_key(Node* o) { return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o))); }
+inline std::uint64_t hash_key(Node* o) {
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Node* a, Node* b) { return a == b; }
+inline void hashes_by_identity(Node*) {}
 
 // L37: class Box[T]:
 template <class T>
-struct Box : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Box : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T x{};
 
     // L38: def __init__(self, x: T) -> None:
     void init_(T x);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L38: def __init__(self, x: T) -> None:
 template <class T> void Box<T>::init_(T x)
 {
-    this->x = snakehead::stored<T>(this, x);
+    this->x = py::stored<T>(this, x);
 }
 
-template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->x);
+    py::trace(t, this->x);
 }
 
-template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
-                                                           &snakehead::trace_object<Box<T>>,
-                                                           nullptr, false, 0, &Box<T>::descriptor};
-template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-                                                                  "__main__",
-                                                                  snakehead::type_id("__main__", "Box"),
-                                                                  snakehead::Kind::Class, 0,
-                                                                  snakehead::object_offset_of<Box<T>>};
-template <class T> inline std::uint64_t hash_key(Box<T>* o) { return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o))); }
+template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
+        nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        py::object_offset_of<Box<T>>};
+template <class T> inline std::uint64_t hash_key(Box<T>* o) {
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 template <class T> inline bool key_equal(Box<T>* a, Box<T>* b) { return a == b; }
+template <class T> inline void hashes_by_identity(Box<T>*) {}
 
-inline snakehead::dict<std::tuple<snakehead::Int, Repo*, snakehead::Int>, snakehead::str> snk_h_cache_RepoZd_load = snakehead::dict<std::tuple<snakehead::Int, Repo*, snakehead::Int>, snakehead::str>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_RepoZd_load{};
-inline snakehead::Int snk_h_misses_RepoZd_load{};
-inline snakehead::dict<std::pair<snakehead::Int, Repo*>, bool> snk_h_cache_RepoZd_note = snakehead::dict<std::pair<snakehead::Int, Repo*>, bool>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_RepoZd_note{};
-inline snakehead::Int snk_h_misses_RepoZd_note{};
+inline dict<std::tuple<Int, Repo*, Int>, str> snk_h_cache_RepoZd_load =
+        dict<std::tuple<Int, Repo*, Int>, str>::of_object(nullptr);
+inline Int snk_h_hits_RepoZd_load{};
+inline Int snk_h_misses_RepoZd_load{};
+inline dict<std::pair<Int, Repo*>, bool> snk_h_cache_RepoZd_note =
+        dict<std::pair<Int, Repo*>, bool>::of_object(nullptr);
+inline Int snk_h_hits_RepoZd_note{};
+inline Int snk_h_misses_RepoZd_note{};
 
 // L12: e def load(self, k: int) -> str:
-snakehead::str snk_h_cached_RepoZd_load(snakehead::Int snk_h_how, Repo* snk_h_self,
-                                        snakehead::Int k);
+str snk_h_cached_RepoZd_load(Int snk_h_how, Repo* snk_h_self, Int k);
 
 // L12: def load(self, k: int) -> str:
-snakehead::str snk_h_value_RepoZd_load(Repo* snk_h_self, snakehead::Int k);
+str snk_h_value_RepoZd_load(Repo* snk_h_self, Int k);
 
 // L12: def load(self, k: int) -> str:
 ::snk::functools::CacheInfo* snk_h_info_RepoZd_load();
@@ -132,7 +142,7 @@ snakehead::str snk_h_value_RepoZd_load(Repo* snk_h_self, snakehead::Int k);
 void snk_h_clear_RepoZd_load();
 
 // L17: e def note(self) -> "None":
-void snk_h_cached_RepoZd_note(snakehead::Int snk_h_how, Repo* snk_h_self);
+void snk_h_cached_RepoZd_note(Int snk_h_how, Repo* snk_h_self);
 
 // L17: def note(self) -> "None":
 void snk_h_value_RepoZd_note(Repo* snk_h_self);
@@ -147,23 +157,25 @@ void snk_h_clear_RepoZd_note();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_cache_RepoZd_load);
-    snakehead::trace(snk_h_tracer, snk_h_hits_RepoZd_load);
-    snakehead::trace(snk_h_tracer, snk_h_misses_RepoZd_load);
-    snakehead::trace(snk_h_tracer, snk_h_cache_RepoZd_note);
-    snakehead::trace(snk_h_tracer, snk_h_hits_RepoZd_note);
-    snakehead::trace(snk_h_tracer, snk_h_misses_RepoZd_note);
+    py::trace(tracer, snk_h_cache_RepoZd_load);
+    py::trace(tracer, snk_h_hits_RepoZd_load);
+    py::trace(tracer, snk_h_misses_RepoZd_load);
+    py::trace(tracer, snk_h_cache_RepoZd_note);
+    py::trace(tracer, snk_h_hits_RepoZd_note);
+    py::trace(tracer, snk_h_misses_RepoZd_note);
 }
 
 // identity_keys.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (identity_keys.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (identity_keys.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
-// L1: """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of cached methods by their identity.""" from functools import cache class Repo:
+// L1: """Objects of classes without a __hash__ or an __eq__: dict keys, set elements and self of
+//         cached methods by their identity.""" from functools import cache class Repo:
 void snk_h_start();
 
 }  // namespace snk::identity_keys

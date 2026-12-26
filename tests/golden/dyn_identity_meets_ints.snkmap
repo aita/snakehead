@@ -1,0 +1,46 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+27 45 def hash_(obj, /):
+32 46 return hash(obj)
+file dyn_identity_meets_ints.cppm dyn_identity_meets_ints.py
+27 4 class Node:
+40 9 class Same(Node):
+g 89
+90 9 class Same(Node):
+g 105
+106 9 class Same(Node):
+g 108
+109 9 class Same(Node):
+file dyn_identity_meets_ints.impl.cpp dyn_identity_meets_ints.py
+27 5 def __init__(self, n):
+29 6 self.n = n
+33 10 def __eq__(self, other):
+40 11 return isinstance(other, Node) and other.n == 1
+f 34 47 10 __eq__
+50 13 def __hash__(self):
+55 14 return self.n
+f 51 57 13 __hash__
+60 0 
+81 17 nodes = [Node(1) for _ in range(50)]
+96 18 d = {Same(i): i for i in range(60)}
+110 19 s = set(d)
+114 20 print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
+l 117 132
+l 133 139
+l 145 160
+l 161 167
+175 21 for x in nodes:
+183 22 d[x] = -1
+185 23 s.add(x)
+188 21 for x in nodes:
+190 24 print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
+l 194 202
+l 203 206
+212 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
+l 215 242
+l 243 249
+g 270
+271 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
+f 61 281 1 <module>
+285 0 

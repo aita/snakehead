@@ -1,76 +1,75 @@
 snakehead-sourcemap 1
 file abc.cppm ../../stdlib/abc.py
-35 22 class ABC:
-60 30 def abstractmethod[F](funcobj: F, /) -> F:
-62 49 return funcobj
+43 22 class ABC:
+68 30 def abstractmethod[F](funcobj: F, /) -> F:
+70 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file class_slots.cppm class_slots.py
-52 6 class P:
-71 17 class Q(P):
-88 29 class Free(P):
-100 37 class One:
-112 44 class Empty:
-124 53 class Shape(ABC):
-135 60 class Square(Shape):
-150 70 class Node[T]:
-164 73 def __init__(self, value: T, next: "Node[T] | None" = None) -> None:
-166 74 self.value = value
-167 75 self.next = next
-188 79 class D:
-210 85 class Err(Exception):
+55 6 class P:
+74 17 class Q(P):
+91 29 class Free(P):
+103 37 class One:
+115 44 class Empty:
+127 53 class Shape(ABC):
+138 60 class Square(Shape):
+153 70 class Node[T]:
+167 73 def __init__(self, value: T, next: "Node[T] | None" = None) -> None:
+169 74 self.value = value
+170 75 self.next = next
+187 79 class D:
+209 85 class Err(Exception):
 file class_slots.impl.cpp class_slots.py
-g 24
-30 9 def __init__(self, x: int, y: int) -> None:
-32 10 self.x = x
-33 11 self.y = y
-37 13 def __repr__(self) -> str:
-46 14 return f"P({self.x}, {self.y})"
-f 38 51 13 __repr__
-67 20 def __init__(self) -> None:
-72 21 super().__init__(1, 2)
-73 22 self.z = 3
-74 23 self.__secret = "s"
-f 68 75 20 __init__
-78 25 def tell(self) -> str:
-80 26 return self.__secret
-98 32 def __init__(self) -> None:
-103 33 super().__init__(5, 6)
-104 34 self.more = "more"
-f 99 105 32 __init__
-122 40 def __init__(self) -> None:
-127 41 self.only = [1]
-f 123 129 40 __init__
-144 49 def f(self) -> int:
-146 50 return self.LIMIT
-159 57 def area(self) -> int: ...
-f 160 166 57 area
-183 63 def __init__(self, side: int) -> None:
-185 64 self.side = side
-189 66 def area(self) -> int:
-191 67 return self.side ** 2
-g 216
-g 222
-g 228
-247 88 def __init__(self, code: int) -> None:
-256 89 super().__init__(f"code {code}")
-265 90 self.code = code
-266 91 self.extra = code + 1
-f 248 267 88 __init__
-285 94 def main() -> None:
-319 95 p = P(1, 2)
-322 96 p.x += 4
-325 97 print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
-379 98 n = Node(1, Node(2))
-384 99 print(n.value, n.next.value if n.next is not None else None)
-403 100 print(D(1, "b"), D(1, "b") == D(1, "b"))
-415 101 try:
-419 102 raise Err(4)
-l 416 424
-428 104 print(e, e.code, e.extra)
-l 425 444
-445 101 try:
-f 286 446 94 main
-449 2 from abc import ABC, abstractmethod
-454 107 main()
-f 450 457 1 <module>
-460 2 from abc import ABC, abstractmethod
+g 30
+36 9 def __init__(self, x: int, y: int) -> None:
+38 10 self.x = x
+39 11 self.y = y
+43 13 def __repr__(self) -> str:
+49 14 return f"P({self.x}, {self.y})"
+f 44 52 13 __repr__
+55 20 def __init__(self) -> None:
+59 21 super().__init__(1, 2)
+60 22 self.z = 3
+61 23 self.__secret = "s"
+f 56 62 20 __init__
+65 25 def tell(self) -> str:
+67 26 return self.__secret
+71 32 def __init__(self) -> None:
+75 33 super().__init__(5, 6)
+76 34 self.more = "more"
+f 72 77 32 __init__
+80 40 def __init__(self) -> None:
+84 41 self.only = [1]
+f 81 85 40 __init__
+88 49 def f(self) -> int:
+90 50 return self.LIMIT
+94 57 def area(self) -> int: ...
+f 95 100 57 area
+103 63 def __init__(self, side: int) -> None:
+105 64 self.side = side
+109 66 def area(self) -> int:
+111 67 return self.side ** 2
+g 122
+g 128
+g 134
+140 88 def __init__(self, code: int) -> None:
+145 89 super().__init__(f"code {code}")
+147 90 self.code = code
+148 91 self.extra = code + 1
+f 141 149 88 __init__
+152 94 def main() -> None:
+175 95 p = P(1, 2)
+176 96 p.x += 4
+179 97 print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
+194 98 n = Node(1, Node(2))
+197 99 print(n.value, n.next.value if n.next is not None else None)
+208 100 print(D(1, "b"), D(1, "b") == D(1, "b"))
+212 101 try:
+214 102 raise Err(4)
+l 213 216
+218 104 print(e, e.code, e.extra)
+l 217 221
+f 153 222 94 main
+225 2 from abc import ABC, abstractmethod
+229 107 main()
+f 226 230 1 <module>
+234 2 from abc import ABC, abstractmethod

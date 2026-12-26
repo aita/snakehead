@@ -61,7 +61,7 @@ void BZ2Compressor::init_(Int compresslevel)
 // flush() method to finish the compression process.
 SNK_SMALL bytes BZ2Compressor::compress(bytes data)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), data, (Any) reply);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, data, (Any) reply);
 
     Any reply = py::bz2::compress(this->_stream, data, false);  SNK_KEEP(reply); SNK_CHECK(101);
     _bz2::_check(reply);  SNK_CHECK(102);

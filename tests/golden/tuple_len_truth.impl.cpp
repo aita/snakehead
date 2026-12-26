@@ -16,40 +16,41 @@ import snakehead;
 
 namespace snk::tuple_len_truth {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
+constexpr const char* snk_file_ = "tuple_len_truth.py";
+
 // L4: def main() -> None:
 SNK_SMALL void main()
 {
-    static constexpr snakehead::Function fn_{"main", "tuple_len_truth.py", 4};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    std::tuple<snakehead::Int, snakehead::str, double> p = std::tuple<snakehead::Int, snakehead::str, double>{1,
-                                                                                                              "a",
-                                                                                                              2.5};
+    SNK_DEF("main", 4, void);
+
+    std::tuple<Int, str, double> p = std::tuple<Int, str, double>{1, "a", 2.5};
     std::tuple<> q = std::tuple<>{};
-    snakehead::print(2, false, true, 3, true, 0, false, 0, true);
+    py::print(2, false, true, 3, true, 0, false, 0, true);
 }
 
 // tuple_len_truth.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "tuple_len_truth.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::tuple_len_truth::main();
-    SNK_CHECK(10);
+    SNK_DEF("<module>", 1, void);
+
+    tuple_len_truth::main();  SNK_CHECK(10);
 }
 
-// The module's initialisation (tuple_len_truth.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tuple_len_truth.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -57,8 +58,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::tuple_len_truth::snk_h_init();
-    SNK_CHECK(10);
+
+    tuple_len_truth::snk_h_init();  SNK_CHECK(10);
 }
 
 }  // namespace snk::tuple_len_truth

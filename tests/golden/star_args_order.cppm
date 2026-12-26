@@ -4,9 +4,11 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// f(a, *xs, g(xs)): the items of a list spread into *args are taken before the arguments after it run,
+// f(a, *xs, g(xs)): the items of a list spread into *args are taken before the arguments after it
+//         run,
 // as CPython takes them, whatever those do to the list; but f(*xs, k=g(xs)), the list the only
-// positional argument, takes them after the keywords. A list no later argument changes is read as it is
+// positional argument, takes them after the keywords. A list no later argument changes is read as
+//         it is
 // (the C++ of plain_calls has no copy).
 module;
 
@@ -16,69 +18,74 @@ export module star_args_order;
 
 import snakehead;
 
+namespace snk::star_args_order {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str, py::tuple_of;
+
+}  // namespace snk::star_args_order
+
 export namespace snk::star_args_order {
 
-snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str x);
-snakehead::str join(snakehead::tuple_of<snakehead::str> a);
+str grow(list<str> xs, str x);
+str join(tuple_of<str> a);
 
 // L36: class Row:
-struct Row : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::list<snakehead::str> cells{};
+struct Row : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<str> cells{};
 
     // L37: def __init__(self, *cells: str, last: str = "") -> None:
-    SNK_SMALL void init_(snakehead::tuple_of<snakehead::str> cells, snakehead::str last = "");
+    SNK_SMALL void init_(tuple_of<str> cells, str last = "");
 
     // L40: def with_(self, *more: str) -> str:
-    SNK_SMALL snakehead::str with_(snakehead::tuple_of<snakehead::str> more);
+    SNK_SMALL str with_(tuple_of<str> more);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L44: class Wide(Row):
 struct Wide : Row {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     // L45: def __init__(self, names: list[str]) -> None:
-    SNK_SMALL void init_(snakehead::list<snakehead::str> names);
+    SNK_SMALL void init_(list<str> names);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L7: def grow(xs: list[str], x: str) -> str:
-SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str x);
+SNK_SMALL str grow(list<str> xs, str x);
 
 // L12: def quiet(x: str) -> str:
-SNK_SMALL snakehead::str quiet(snakehead::str x);
+SNK_SMALL str quiet(str x);
 
 // L16: def join(*a: str) -> str:
-SNK_SMALL snakehead::str join(snakehead::tuple_of<snakehead::str> a);
+SNK_SMALL str join(tuple_of<str> a);
 
 // L20: def ended(first: str, *a: str, end: str = "") -> str:
-SNK_SMALL snakehead::str ended(snakehead::str first, snakehead::tuple_of<snakehead::str> a,
-                               snakehead::str end = "");
+SNK_SMALL str ended(str first, tuple_of<str> a, str end = "");
 
 // L24: def only(*a: str, start: str = "", end: str = "") -> str:
-SNK_SMALL snakehead::str only(snakehead::tuple_of<snakehead::str> a, snakehead::str start = "",
-                              snakehead::str end = "");
+SNK_SMALL str only(tuple_of<str> a, str start = "", str end = "");
 
 // L28: def total(*a: int) -> int:
-SNK_SMALL snakehead::Int total(snakehead::tuple_of<snakehead::Int> a);
+SNK_SMALL Int total(tuple_of<Int> a);
 
 // L32: def pop(xs: list[int]) -> int:
-SNK_SMALL snakehead::Int pop(snakehead::list<snakehead::Int> xs);
+SNK_SMALL Int pop(list<Int> xs);
 
 // L49: def plain_calls(names: list[str]) -> None:
-void plain_calls(snakehead::list<snakehead::str> names);
+void plain_calls(list<str> names);
 
 // L58: def renew(row: Row, x: str) -> str:
 // Changes the list of the row, then gives the row another.
-SNK_SMALL snakehead::str renew(Row* row, snakehead::str x);
+SNK_SMALL str renew(Row* row, str x);
 
 // L65: def keywords(names: list[str]) -> None:
-void keywords(snakehead::list<snakehead::str> names);
+void keywords(list<str> names);
 
 // L73: def main() -> None:
 void main();
@@ -86,7 +93,8 @@ void main();
 // star_args_order.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (star_args_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (star_args_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L94: main()
