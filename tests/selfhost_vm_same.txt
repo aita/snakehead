@@ -952,6 +952,7 @@ rep_tb_shared
 rep_traceback_module
 rep_user_str
 rep_user_str_fails
+repeat_order
 replace_of_expression
 replace_rebinding
 repos

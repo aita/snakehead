@@ -9,8 +9,8 @@
            xs: list[int] = dc.field()        xs: list[int] = field()
 
    so that what reads these names after it (the passes, the checker) has one form of them. A name the module has for
-   something else where it is read cannot be imported this way: an error. Not of dynamic code, whose modules are
-   values (Semantic.Dynamic). *)
+   something else where it is read cannot be imported this way: an error. Of dynamic code, whose modules are
+   values (Semantic.Dynamic), typing, dataclasses and types alone. *)
 
 module A = Ast
 module W = Ast_walk
@@ -50,11 +50,11 @@ let bindings (body : A.stmt list) =
   List.iter stmt body;
   names
 
-let module_ (m : A.module_) : A.module_ =
+let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
   let tops = top m.body in
-  let named = List.concat_map bound_by tops in
+  let named = List.filter (fun (_, md) -> not dynamic || List.mem md [ "typing"; "dataclasses"; "types" ]) (List.concat_map bound_by tops) in
   if List.for_all (fun (_, md) -> md = "collections") named
-     && not (List.exists (fun (s : A.stmt) -> match s.s with A.Import als -> List.exists (fun (a : A.alias) -> a.aname = "collections.abc") als | _ -> false) tops)
+     && (dynamic || not (List.exists (fun (s : A.stmt) -> match s.s with A.Import als -> List.exists (fun (a : A.alias) -> a.aname = "collections.abc") als | _ -> false) tops))
   then m
   else begin
     let is_import (s : A.stmt) = match s.s with A.Import _ | A.ImportFrom _ -> true | _ -> false in

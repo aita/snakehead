@@ -17,13 +17,7 @@
 // overrides, and datetime's replace(), +, fromordinal() and others do): a datetime is not passed
 // where a date is expected, and isinstance(d, date) is False of one. Combine them through date()
 // and combine().
-// - The module has no overloaded methods and no reflected operators yet: d1 - d2 takes two
-// dates (or two datetimes) and gives a timedelta, so write d - delta as d + -delta; write
-// delta + d as d + delta and 2 * delta as delta * 2; of timedeltas, // takes an int (and gives a
-// timedelta) and / takes a timedelta (and gives a float).
-// - Dates, datetimes and timedeltas have no order for sorted(), list.sort(), min() and max() yet:
-// pass a key (key=date.toordinal is not a value here: key=lambda d: d.toordinal()).
-// - abs() of a timedelta is not supported yet.
+// - sorted() does not take tuples with a date, a datetime or a timedelta in them yet.
 // - strftime() is the module's own, with the C locale's names (the directives of C99 and glibc's
 // %C %e %g %G %h %k %l %P %s %u %V, and the flags -, _, 0, ^ and a width).
 // - now(), today(), fromtimestamp(), timestamp() and astimezone() read the C library's local time.
@@ -35,7 +29,7 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: typed, without __new__, pickling and __slots__; datetime is not derived from date;
-// the operators take one type each; strftime() is written here instead of the C library's;
+// strftime() is written here instead of the C library's;
 // local time comes from two functions of the runtime.
 module;
 
@@ -74,7 +68,9 @@ std::tuple<Int, Int, Int> _isoweek_to_gregorian(Int year, Int week, Int day);
 void _check_ordinal(Int n);
 void _check_date_fields(Int year, Int month, Int day);
 void _check_time_fields(Int hour, Int minute, Int second, Int microsecond, Int fold);
+Int _divide_and_round(Int a, Int b);
 void _check_span(double us);
+Int _divided(Int n, double x);
 Int _scaled(Int n, double x);
 str _class_name(str name);
 str _wrap_strftime(str format, Int year, Int month, Int day, Int hour, Int minute, Int second,
@@ -119,7 +115,7 @@ constexpr std::int64_t DI4Y_ = 1461;
 
 export namespace snk::datetime {
 
-// L709: class timedelta:
+// L726: class timedelta:
 // Difference between two datetime values.
 //
 // timedelta(days=0, seconds=0, microseconds=0, milliseconds=0, minutes=0, hours=0, weeks=0)
@@ -174,13 +170,27 @@ struct timedelta : Object {
 
     timedelta* operator*(std::variant<double, Int> other);
 
+    SNK_SMALL timedelta* snk_u_ZuZurmul_Zu(std::variant<double, Int> other);
+
     SNK_SMALL Int _to_microseconds();
 
-    SNK_SMALL timedelta* snk_u_ZuZufloordiv_Zu(Int other);
+    std::variant<Int, timedelta*> snk_u_ZuZufloordiv_Zu(std::variant<Int, timedelta*> other);
 
-    SNK_SMALL double operator/(timedelta* other);
+    SNK_SMALL Int _floordiv_by_timedelta(timedelta* other);
+
+    SNK_SMALL timedelta* _floordiv_by_int(Int other);
+
+    std::variant<double, timedelta*> operator/(std::variant<double, Int, timedelta*> other);
+
+    SNK_SMALL double _truediv_by_timedelta(timedelta* other);
+
+    SNK_SMALL timedelta* _truediv_by_float(double other);
+
+    timedelta* _truediv_by_int(Int other);
 
     timedelta* snk_u_ZuZumod_Zu(timedelta* other);
+
+    std::pair<Int, timedelta*> snk_u_ZuZudivmod_Zu(timedelta* other);
 
     SNK_SMALL bool eq_(timedelta* other);
 
@@ -207,7 +217,7 @@ struct timedelta : Object {
 inline std::uint64_t hash_key(timedelta* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(timedelta* a, timedelta* b) { return py::py_eq(a, b); }
 
-// L901: class IsoCalendarDate(NamedTuple):
+// L952: class IsoCalendarDate(NamedTuple):
 struct IsoCalendarDate {
     static const py::Descriptor descriptor;
     using value_box_ = void;   // (dynamic code holds it in a snakehead::ValueBox)
@@ -215,7 +225,7 @@ struct IsoCalendarDate {
     Int week;
     Int weekday;
 
-    // L906: def __repr__(self) -> str:
+    // L957: def __repr__(self) -> str:
     SNK_SMALL str repr_() const;
 
     void trace_fields(py::Tracer& t) const;
@@ -226,7 +236,7 @@ inline std::uint64_t hash_key(const IsoCalendarDate& o) { return py::hash_key(as
 inline bool key_equal(const IsoCalendarDate& a,
         const IsoCalendarDate& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
-// L910: class date:
+// L961: class date:
 // date(year, month, day) --> date object
 struct snk_h_type_date : Object {
     static const py::GcType gc_type;
@@ -293,7 +303,14 @@ struct snk_h_type_date : Object {
 
     snk_h_type_date* operator+(timedelta* other);
 
-    SNK_SMALL timedelta* operator-(snk_h_type_date* other);
+    SNK_SMALL snk_h_type_date* snk_u_ZuZuradd_Zu(timedelta* other);
+
+    std::variant<snk_h_type_date*, timedelta*> operator-(
+            std::variant<snk_h_type_date*, timedelta*> other);
+
+    SNK_SMALL timedelta* _sub_by_date(snk_h_type_date* other);
+
+    SNK_SMALL snk_h_type_date* _sub_by_timedelta(timedelta* other);
 
     SNK_SMALL snk_h_type_date* snk_h_get0_max();
 
@@ -306,7 +323,7 @@ struct snk_h_type_date : Object {
 inline std::uint64_t hash_key(snk_h_type_date* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(snk_h_type_date* a, snk_h_type_date* b) { return py::py_eq(a, b); }
 
-// L1117: class tzinfo:
+// L1181: class tzinfo:
 // Abstract base class for time zone info objects.
 struct snk_h_type_tzinfo : Object {
     static const py::GcType gc_type;
@@ -325,7 +342,7 @@ struct snk_h_type_tzinfo : Object {
     void trace_fields(py::Tracer&) const;
 };
 
-// L1154: class timezone(tzinfo):
+// L1218: class timezone(tzinfo):
 // Fixed offset from UTC implementation of tzinfo.
 struct timezone : snk_h_type_tzinfo {
     static const py::GcType gc_type;
@@ -364,7 +381,7 @@ struct timezone : snk_h_type_tzinfo {
 inline std::uint64_t hash_key(timezone* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(timezone* a, timezone* b) { return py::py_eq(a, b); }
 
-// L1225: class time:
+// L1289: class time:
 // time([hour[, minute[, second[, microsecond[, tzinfo]]]]]) --> a time object
 //
 // All arguments are optional. tzinfo may be None, or an instance of
@@ -451,7 +468,7 @@ struct snk_h_type_time : Object {
 inline std::uint64_t hash_key(snk_h_type_time* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(snk_h_type_time* a, snk_h_type_time* b) { return py::py_eq(a, b); }
 
-// L1450: class datetime:
+// L1514: class datetime:
 // datetime(year, month, day[, hour[, minute[, second[, microsecond[,tzinfo]]]]])
 //
 // The year, month and day arguments are required. tzinfo may be None, or an
@@ -575,7 +592,13 @@ struct datetime : Object {
 
     datetime* operator+(timedelta* other);
 
-    timedelta* operator-(datetime* other);
+    SNK_SMALL datetime* snk_u_ZuZuradd_Zu(timedelta* other);
+
+    std::variant<datetime*, timedelta*> operator-(std::variant<datetime*, timedelta*> other);
+
+    SNK_SMALL datetime* _sub_by_timedelta(timedelta* other);
+
+    timedelta* _sub_by_datetime(datetime* other);
 
     Int hash_();
 
@@ -619,89 +642,93 @@ inline timedelta* snk_h_class_datetimeZd_resolution{};
 
 namespace snk::datetime {
 
-// L73: def _local_offset(t: int, /) -> int:
+// L67: def _local_offset(t: int, /) -> int:
 SNK_SMALL Int _local_offset(Int t);
 
-// L77: def _local_name(t: int, /) -> str:
+// L71: def _local_name(t: int, /) -> str:
 SNK_SMALL str _local_name(Int t);
 
-// L80: def _is_leap(year: int) -> bool:
+// L74: def _is_leap(year: int) -> bool:
 // year -> 1 if leap year, else 0.
 SNK_SMALL bool _is_leap(Int year);
 
-// L85: def _days_before_year(year: int) -> int:
+// L79: def _days_before_year(year: int) -> int:
 // year -> number of days before January 1st of year.
 SNK_SMALL Int _days_before_year(Int year);
 
-// L91: def _days_in_month(year: int, month: int) -> int:
+// L85: def _days_in_month(year: int, month: int) -> int:
 // year, month -> number of days in that month in that year.
 SNK_SMALL Int _days_in_month(Int year, Int month);
 
-// L98: def _days_before_month(year: int, month: int) -> int:
+// L92: def _days_before_month(year: int, month: int) -> int:
 // year, month -> number of days in year preceding first day of month.
 SNK_SMALL Int _days_before_month(Int year, Int month);
 
-// L103: def _ymd2ord(year: int, month: int, day: int) -> int:
+// L97: def _ymd2ord(year: int, month: int, day: int) -> int:
 // year, month, day -> ordinal, considering 01-Jan-0001 as day 1.
 Int _ymd2ord(Int year, Int month, Int day);
 
-// L113: def _ord2ymd(n: int) -> tuple[int, int, int]:
+// L107: def _ord2ymd(n: int) -> tuple[int, int, int]:
 // ordinal -> (year, month, day), considering 01-Jan-0001 as day 1.
 std::tuple<Int, Int, Int> _ord2ymd(Int n);
 
-// L134: def _isoweek1monday(year: int) -> int:
+// L128: def _isoweek1monday(year: int) -> int:
 // the ordinal of the Monday starting week 1 of year
 SNK_SMALL Int _isoweek1monday(Int year);
 
-// L145: def _isoweek_to_gregorian(year: int, week: int, day: int) -> tuple[int, int, int]:
+// L139: def _isoweek_to_gregorian(year: int, week: int, day: int) -> tuple[int, int, int]:
 std::tuple<Int, Int, Int> _isoweek_to_gregorian(Int year, Int week, Int day);
 
-// L165: def _check_ordinal(n: int) -> None:
+// L159: def _check_ordinal(n: int) -> None:
 void _check_ordinal(Int n);
 
-// L173: def _check_date_fields(year: int, month: int, day: int) -> None:
+// L167: def _check_date_fields(year: int, month: int, day: int) -> None:
 void _check_date_fields(Int year, Int month, Int day);
 
-// L183: def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fold: int) ->
+// L177: def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fold: int) ->
 //         None:
 void _check_time_fields(Int hour, Int minute, Int second, Int microsecond, Int fold);
 
-// L196: def _divide_and_round(a: int, b: int) -> int:
+// L190: def _divide_and_round(a: int, b: int) -> int:
 // divide a by b and round result to the nearest integer
 //
 // When the ratio is exactly half-way between two integers,
 // the even integer is returned.
 SNK_SMALL Int _divide_and_round(Int a, Int b);
 
-// L210: def _ratio(x: float) -> tuple[int, int]:
+// L204: def _ratio(x: float) -> tuple[int, int]:
 // float.as_integer_ratio(), the denominator a power of two
 std::pair<Int, Int> _ratio(double x);
 
-// L228: def _check_span(us: float) -> None:
+// L222: def _check_span(us: float) -> None:
 // An int of 64 bits holds a timedelta's microseconds up to 2**63: an error past that, not what
 //         wraps.
 void _check_span(double us);
 
-// L234: def _scaled(n: int, x: float) -> int:
+// L228: def _divided(n: int, x: float) -> int:
+// n / x rounded to the nearest int, a half to even
+Int _divided(Int n, double x);
+
+// L251: def _scaled(n: int, x: float) -> int:
 // n * x rounded to the nearest int, a half to even
 Int _scaled(Int n, double x);
 
-// L267: def _class_name(name: str) -> str:
+// L284: def _class_name(name: str) -> str:
 // a class's name in repr(): with the module for this module's own
 SNK_SMALL str _class_name(str name);
 
-// L276: def _pad(text: str, width: int, pad: str) -> str:
+// L293: def _pad(text: str, width: int, pad: str) -> str:
 str _pad(str text, Int width, str pad);
 
-// L285: def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str:
+// L302: def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str:
 // glibc's padding of a number: to at least digits, or the width given; - pads nothing but to
 // a width, with spaces
 str _number(Int value, Int digits, str fill, str flag, Int width);
 
-// L297: def _text(value: str, flag: str, width: int) -> str:
+// L314: def _text(value: str, flag: str, width: int) -> str:
 SNK_SMALL str _text(str value, str flag, Int width);
 
-// L303: def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
+// L320: def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
 //         second: int, microsecond: int, offset: timedelta | None, zone: str) -> str:
 // CPython's own pass over the format, two characters at a time: %f, %z, %:z and %Z, and a
 // plain %Y, %G, %C and %F of a year below 1000, which it pads; the rest goes to the C library's
@@ -709,67 +736,67 @@ SNK_SMALL str _text(str value, str flag, Int width);
 str _wrap_strftime(str format, Int year, Int month, Int day, Int hour, Int minute, Int second,
         Int microsecond, timedelta* offset, str zone);
 
-// L341: def _iso_week(ordinal: int, year: int) -> tuple[int, int]:
+// L358: def _iso_week(ordinal: int, year: int) -> tuple[int, int]:
 // (ISO year, ISO week) of a day of the calendar year
 std::pair<Int, Int> _iso_week(Int ordinal, Int year);
 
-// L353: def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: int, second:
+// L370: def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: int, second:
 //         int) -> str:
 // glibc's strftime() in the C locale, with no time zone
 str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, Int second);
 
-// L495: def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
+// L512: def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
 str _format_time(Int hh, Int mm, Int ss, Int us, str timespec);
 
-// L512: def _format_offset(off: timedelta | None, sep: str) -> str:
+// L529: def _format_offset(off: timedelta | None, sep: str) -> str:
 str _format_offset(timedelta* off, str sep);
 
-// L533: def _is_ascii_digit(c: str) -> bool:
+// L550: def _is_ascii_digit(c: str) -> bool:
 SNK_SMALL bool _is_ascii_digit(str c);
 
-// L537: def _digits(s: str, pos: int, count: int) -> int:
+// L554: def _digits(s: str, pos: int, count: int) -> int:
 // the int of the count ASCII digits at pos (CPython's C parser takes nothing else)
 Int _digits(str s, Int pos, Int count);
 
-// L550: def _find_isoformat_datetime_separator(dtstr: str) -> int:
+// L567: def _find_isoformat_datetime_separator(dtstr: str) -> int:
 Int _find_isoformat_datetime_separator(str dtstr);
 
-// L585: def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
+// L602: def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
 std::tuple<Int, Int, Int> _parse_isoformat_date(str dtstr);
 
-// L614: def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
+// L631: def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
 // HH[:?MM[:?SS[{.,}fff[fff]]]] as CPython's C parser reads it: the four numbers, and whether
 // something is left over (an error, but for the time before a time zone)
 std::pair<list<Int>, bool> _parse_hh_mm_ss_ff(str tstr);
 
-// L652: def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo |
+// L669: def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo |
 //         None, bool]:
 // (hour, minute, second, microsecond, tzinfo, the hour was 24); alone: a time with no date
 std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(str tstr,
         bool alone);
 
-// L700: def _check_finite(x: float) -> None:
+// L717: def _check_finite(x: float) -> None:
 void _check_finite(double x);
 
-// L1093: def _floor_seconds(timestamp: int | float) -> int:
+// L1157: def _floor_seconds(timestamp: int | float) -> int:
 Int _floor_seconds(std::variant<double, Int> timestamp);
 
-// L1105: def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
+// L1169: def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
 timedelta* _check_utc_offset(timedelta* offset);
 
-// L1429: def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
+// L1493: def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
 // replace()'s tzinfo argument: True (the default) keeps the old one
 snk_h_type_tzinfo* _replaced_tz(std::variant<bool, snk_h_type_tzinfo*, std::monostate> new_,
         snk_h_type_tzinfo* old);
 
-// L1440: def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
+// L1504: def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
 SNK_SMALL bool _same_offset(timedelta* a, timedelta* b);
 
-// L1919: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
+// L1996: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
 // the datetime t seconds after 1970-01-01 00:00
 datetime* _from_seconds(Int t, Int us, snk_h_type_tzinfo* tz, Int fold);
 
-// L1930: def _mktime(t: int, fold: int) -> int:
+// L2007: def _mktime(t: int, fold: int) -> int:
 // the POSIX time of the local time t seconds after 1970-01-01 00:00
 Int _mktime(Int t, Int fold);
 
@@ -832,7 +859,7 @@ inline const py::dyn::Param snk_dyn_timedelta_params3_[] = {{"fmt", 0, false}};
 inline const py::dyn::Param snk_dyn_timedelta_params5_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_timedelta_params6_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_timedelta_params10_[] = {{"other", 0, false}};
-inline const py::dyn::Param snk_dyn_timedelta_params12_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params11_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_timedelta_params13_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_timedelta_params14_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_timedelta_params15_[] = {{"other", 0, false}};
@@ -840,6 +867,13 @@ inline const py::dyn::Param snk_dyn_timedelta_params16_[] = {{"other", 0, false}
 inline const py::dyn::Param snk_dyn_timedelta_params17_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_timedelta_params18_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_timedelta_params19_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params20_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params21_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params22_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params23_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params24_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params25_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_timedelta_params26_[] = {{"other", 0, false}};
 inline const py::dyn::Method snk_dyn_timedelta_methods_[] = {
     {"__init__", snk_dyn_timedelta_params0_, 7,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -910,44 +944,77 @@ inline const py::dyn::Method snk_dyn_timedelta_methods_[] = {
          const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
         if (py::raised()) return Any(); return py::box(static_cast<timedelta*>(o)->operator*(a0_));
         }},
+    {"__rmul__", snk_dyn_timedelta_params11_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
+        if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->snk_u_ZuZurmul_Zu(a0_)); }},
     {"_to_microseconds", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<timedelta*>(o)->_to_microseconds()); }},
-    {"__floordiv__", snk_dyn_timedelta_params12_, 1,
+    {"__floordiv__", snk_dyn_timedelta_params13_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<timedelta*>(o)->snk_u_ZuZufloordiv_Zu(a0_)); }},
-    {"__truediv__", snk_dyn_timedelta_params13_, 1,
+         const auto a0_ = py::dyn::to_union<std::variant<Int, timedelta*>>(a[0], "int | timedelta");
+        if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<timedelta*>(o)->snk_u_ZuZufloordiv_Zu(a0_)); }},
+    {"_floordiv_by_timedelta", snk_dyn_timedelta_params14_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
-        if (py::raised()) return Any(); return py::box(static_cast<timedelta*>(o)->operator/(a0_));
-        }},
-    {"__mod__", snk_dyn_timedelta_params14_, 1,
+        if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->_floordiv_by_timedelta(a0_)); }},
+    {"_floordiv_by_int", snk_dyn_timedelta_params15_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->_floordiv_by_int(a0_)); }},
+    {"__truediv__", snk_dyn_timedelta_params16_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<double, Int, timedelta*>>(a[0],
+        "float | int | timedelta"); if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<timedelta*>(o)->operator/(a0_)); }},
+    {"_truediv_by_timedelta", snk_dyn_timedelta_params17_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->_truediv_by_timedelta(a0_)); }},
+    {"_truediv_by_float", snk_dyn_timedelta_params18_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->_truediv_by_float(a0_)); }},
+    {"_truediv_by_int", snk_dyn_timedelta_params19_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->_truediv_by_int(a0_)); }},
+    {"__mod__", snk_dyn_timedelta_params20_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
         if (py::raised()) return Any();
         return py::box(static_cast<timedelta*>(o)->snk_u_ZuZumod_Zu(a0_)); }},
-    {"__eq__", snk_dyn_timedelta_params15_, 1,
+    {"__divmod__", snk_dyn_timedelta_params21_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<timedelta*>(o)->snk_u_ZuZudivmod_Zu(a0_)); }},
+    {"__eq__", snk_dyn_timedelta_params22_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          if (!py::any_is_object<timedelta>(a[0])) return Any::of_type(&py::dyn::not_implemented);
         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false); if (py::raised()) return Any();
         return py::box(static_cast<timedelta*>(o)->eq_(a0_)); }},
-    {"__lt__", snk_dyn_timedelta_params16_, 1,
+    {"__lt__", snk_dyn_timedelta_params23_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
         if (py::raised()) return Any();
         return py::box(static_cast<timedelta*>(o)->snk_u_ZuZult_Zu(a0_)); }},
-    {"__le__", snk_dyn_timedelta_params17_, 1,
+    {"__le__", snk_dyn_timedelta_params24_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
         if (py::raised()) return Any();
         return py::box(static_cast<timedelta*>(o)->snk_u_ZuZule_Zu(a0_)); }},
-    {"__gt__", snk_dyn_timedelta_params18_, 1,
+    {"__gt__", snk_dyn_timedelta_params25_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
         if (py::raised()) return Any();
         return py::box(static_cast<timedelta*>(o)->snk_u_ZuZugt_Zu(a0_)); }},
-    {"__ge__", snk_dyn_timedelta_params19_, 1,
+    {"__ge__", snk_dyn_timedelta_params26_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
         if (py::raised()) return Any();
@@ -972,7 +1039,7 @@ inline const py::dyn::Param snk_dyn_timedelta_init_[] =
         {{"days", 0, true}, {"seconds", 0, true}, {"microseconds", 0, true},
         {"milliseconds", 0, true}, {"minutes", 0, true}, {"hours", 0, true}, {"weeks", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_timedelta_{&timedelta::descriptor,
-        snk_dyn_timedelta_fields_, 3, snk_dyn_timedelta_methods_, 22, snk_dyn_timedelta_attrs_, 3,
+        snk_dyn_timedelta_fields_, 3, snk_dyn_timedelta_methods_, 29, snk_dyn_timedelta_attrs_, 3,
         nullptr, snk_dyn_timedelta_init_, 7,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])
@@ -1030,9 +1097,9 @@ inline const py::dyn::Method snk_dyn_IsoCalendarDate_methods_[] = {
 inline const py::dyn::Param snk_dyn_IsoCalendarDate_init_[] =
         {{"year", 0, false}, {"week", 0, false}, {"weekday", 0, false}};
 inline const py::dyn::DataField snk_dyn_IsoCalendarDate_data_[] = {
-    {"year", 7},
-    {"week", 7},
-    {"weekday", 7},
+    {"year", 15},
+    {"week", 15},
+    {"weekday", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_IsoCalendarDate_{&IsoCalendarDate::descriptor,
         snk_dyn_IsoCalendarDate_fields_, 3, snk_dyn_IsoCalendarDate_methods_, 1, nullptr, 0,
@@ -1077,6 +1144,9 @@ inline const py::dyn::Param snk_dyn_date_params21_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_date_params22_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_date_params24_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_date_params25_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params26_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params27_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_date_params28_[] = {{"other", 0, false}};
 inline const py::dyn::Method snk_dyn_date_methods_[] = {
     {"__init__", snk_dyn_date_params0_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -1187,11 +1257,26 @@ inline const py::dyn::Method snk_dyn_date_methods_[] = {
          const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
         if (py::raised()) return Any();
         return py::box(static_cast<snk_h_type_date*>(o)->operator+(a0_)); }},
-    {"__sub__", snk_dyn_date_params25_, 1,
+    {"__radd__", snk_dyn_date_params25_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->snk_u_ZuZuradd_Zu(a0_)); }},
+    {"__sub__", snk_dyn_date_params26_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<snk_h_type_date*, timedelta*>>(a[0],
+        "date | timedelta"); if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<snk_h_type_date*>(o)->operator-(a0_)); }},
+    {"_sub_by_date", snk_dyn_date_params27_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<snk_h_type_date>(a[0], false);
         if (py::raised()) return Any();
-        return py::box(static_cast<snk_h_type_date*>(o)->operator-(a0_)); }},
+        return py::box(static_cast<snk_h_type_date*>(o)->_sub_by_date(a0_)); }},
+    {"_sub_by_timedelta", snk_dyn_date_params28_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<snk_h_type_date*>(o)->_sub_by_timedelta(a0_)); }},
 };
 inline const py::dyn::Field snk_dyn_date_attrs_[] = {
     {"year", [](Object* o) -> Any { return py::box(static_cast<snk_h_type_date*>(o)->year()); },
@@ -1204,7 +1289,7 @@ inline const py::dyn::Field snk_dyn_date_attrs_[] = {
 inline const py::dyn::Param snk_dyn_date_init_[] =
         {{"year", 0, false}, {"month", 0, false}, {"day", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_date_{&snk_h_type_date::descriptor, snk_dyn_date_fields_,
-        3, snk_dyn_date_methods_, 26, snk_dyn_date_attrs_, 3, nullptr, snk_dyn_date_init_, 3,
+        3, snk_dyn_date_methods_, 29, snk_dyn_date_attrs_, 3, nullptr, snk_dyn_date_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
         if (py::raised()) return Any();
@@ -1568,6 +1653,9 @@ inline const py::dyn::Param snk_dyn_datetime_params35_[] =
         {{"other", 0, false}, {"allow_mixed", 0, false}};
 inline const py::dyn::Param snk_dyn_datetime_params36_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_datetime_params37_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params38_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params39_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_datetime_params40_[] = {{"other", 0, false}};
 inline const py::dyn::Method snk_dyn_datetime_methods_[] = {
     {"__init__", snk_dyn_datetime_params0_, 9,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -1753,10 +1841,25 @@ inline const py::dyn::Method snk_dyn_datetime_methods_[] = {
          const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
         if (py::raised()) return Any(); return py::box(static_cast<datetime*>(o)->operator+(a0_));
         }},
-    {"__sub__", snk_dyn_datetime_params37_, 1,
+    {"__radd__", snk_dyn_datetime_params37_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->snk_u_ZuZuradd_Zu(a0_)); }},
+    {"__sub__", snk_dyn_datetime_params38_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<datetime*, timedelta*>>(a[0],
+        "datetime | timedelta"); if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<datetime*>(o)->operator-(a0_)); }},
+    {"_sub_by_timedelta", snk_dyn_datetime_params39_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<timedelta>(a[0], false);
+        if (py::raised()) return Any();
+        return py::box(static_cast<datetime*>(o)->_sub_by_timedelta(a0_)); }},
+    {"_sub_by_datetime", snk_dyn_datetime_params40_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<datetime>(a[0], false); if (py::raised()) return Any();
-        return py::box(static_cast<datetime*>(o)->operator-(a0_)); }},
+        return py::box(static_cast<datetime*>(o)->_sub_by_datetime(a0_)); }},
     {"__hash__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<datetime*>(o)->hash_()); }},
@@ -1786,7 +1889,7 @@ inline const py::dyn::Param snk_dyn_datetime_init_[] =
         {"minute", 0, true}, {"second", 0, true}, {"microsecond", 0, true}, {"tzinfo", 0, true},
         {"fold", 2, true}};
 inline const py::dyn::ClassTable snk_dyn_datetime_{&datetime::descriptor, snk_dyn_datetime_fields_,
-        9, snk_dyn_datetime_methods_, 39, snk_dyn_datetime_attrs_, 9, nullptr,
+        9, snk_dyn_datetime_methods_, 42, snk_dyn_datetime_attrs_, 9, nullptr,
         snk_dyn_datetime_init_, 9,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_int(a[2]);

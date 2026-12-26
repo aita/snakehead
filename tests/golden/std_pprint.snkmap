@@ -64,10 +64,10 @@ file pprint.impl.cpp ../../stdlib/pprint.py
 118 120 return self.obj < other.obj
 l 117 123
 126 122 return ((str(type(self.obj)), id(self.obj)) < \
-135 123 (str(type(other.obj)), id(other.obj)))
-141 122 return ((str(type(self.obj)), id(self.obj)) < \
-142 123 (str(type(other.obj)), id(other.obj)))
-143 122 return ((str(type(self.obj)), id(self.obj)) < \
+134 123 (str(type(other.obj)), id(other.obj)))
+140 122 return ((str(type(self.obj)), id(self.obj)) < \
+141 123 (str(type(other.obj)), id(other.obj)))
+142 122 return ((str(type(self.obj)), id(self.obj)) < \
 l 124 150
 151 119 try:
 185 146 def __init__(self, indent: Any = 1, width: Any = 80, depth: int | None = None, stream: Any = None, *,

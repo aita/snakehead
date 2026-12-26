@@ -1,0 +1,14 @@
+snakehead-interface 1
+module dynamic_contextmanager (dynamic_contextmanager.py)
+imports _dyn_contextlib contextlib time
+def _decorated_cd(x: Any, log: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, log
+class R: heap
+  field n: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+  def _contextmanager_hold() -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self
+  def hold(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, _dyn_args, _dyn_kwds
+def _decorated_sup() -> Generator[Any, Any, Any]: generator; may raise RecursionError; noalloc
+def R__contextmanager_hold(self: R) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate
+cpp-interface 9ec26b6be39e6e1d68301439eb126c00

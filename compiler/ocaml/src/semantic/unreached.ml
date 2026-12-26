@@ -22,7 +22,7 @@ type unit_in = {
 exception Open   (* a name may be computed *)
 
 (* What gives the names an object or a module has, or takes one that is computed *)
-let listing = [ "dir"; "vars"; "globals"; "locals"; "eval"; "exec"; "__dict__"; "getmembers"; "find_type" ]
+let listing = [ "dir"; "vars"; "_dyn_vars_of"; "globals"; "locals"; "eval"; "exec"; "__dict__"; "getmembers"; "find_type" ]
 let by_name = [ "getattr"; "setattr"; "hasattr"; "delattr"; "attrgetter"; "methodcaller" ]
 
 (* Methods that the runtime calls on an object it is given (print(file=o), dict(o)), or CPython's classes on theirs *)

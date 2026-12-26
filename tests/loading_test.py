@@ -8,7 +8,7 @@
   the images `snakehead vm --module` makes: the output is the same.
 - What is refused, and with what message: a module's image for another VM, of another module, cut or changed; a module of
   the program's that it does not export; what `vm --module` does not compile; a program compiled to C++.
-- The programs of tests/cases (every Kth: --corpus) as modules: what compiles, the VM's check accepts, or it names what
+- The programs of tests/cases (one in K, by the name: --corpus) as modules: what compiles, the VM's check accepts, or it names what
   a loaded module may not use.
 - Those of them that it accepts are imported by a program: they print what they do under CPython.
 - With --compiled, the programs that load are compiled to C++ and hold the VM; the rest is the same.
@@ -32,6 +32,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -75,7 +76,7 @@ sys.path.insert(0, sys.argv[1])
 importlib.import_module(sys.argv[2])
 """
 NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y and list[X] as values, throw() and close(), ...)
-    "str_padding_huge", "alias_beside_module_var", "dataclass_key_object_field", "dict_get_union", "dynamic_exit", "exit_object_parameters", "exit_star_args",
+    "str_padding_huge", "alias_beside_module_var", "dataclass_key_object_field", "dict_get_union", "dynamic_exit", "exit_object_parameters", "exit_star_args", "features_generics_unions",
     "functools_cache", "generator_throw_context", "global_narrowed_again", "heapq_raising", "int_big_containers", "int_huge_positions",
     "map_goes_on", "match_or_nested", "match_or_tested", "module_var_augmented_unassigned", "narrow_unions",
     "numeric_bound", "numeric_class", "order_reflected", "range_nested_big", "recursion_caught", "sorting_objects", "star_args_order",
@@ -392,7 +393,8 @@ class Suite:
     def corpus(self, every: int) -> list[Path]:
         d = self.out / "corpus"
         d.mkdir()
-        files = sorted((ROOT / "tests" / "cases").glob("*.py"))[::every]
+        # (one in every: by its name, so that a new case moves no other one in or out of the sample)
+        files = [f for f in sorted((ROOT / "tests" / "cases").glob("*.py")) if zlib.crc32(f.stem.encode()) % every == 0]
 
         def one(f: Path) -> tuple[Path | None, str]:
             image = d / f"{f.stem}.shbc"

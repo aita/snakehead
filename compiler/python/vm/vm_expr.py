@@ -1184,10 +1184,13 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
             rb = expr(g, code, b)
             code.abc(CONCAT, d, ra, rb)
         case TStr() if op == "mult":
-            s, n = (a, b) if is_str(a.ty) else (b, a)
-            ra = expr(g, code, s)
-            rb = expr(g, code, n)
-            code.abc(STRMUL, d, ra, rb)
+            # (n * s: each evaluated in turn)
+            ra = expr(g, code, a)
+            rb = expr(g, code, b)
+            if is_str(a.ty):
+                code.abc(STRMUL, d, ra, rb)
+            else:
+                code.abc(STRMUL, d, rb, ra)
         case TArray() if op == "add":
             vm_dyn.bytes_native(g, code, line, "arr.add", [a, b], [0, 1], d)
         case TArray() if op == "mult":
@@ -1237,10 +1240,13 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
             native(g, code, base, 2, "list.extend")
             code.abc(MOV, d, made, 0)
         case TList() | TTupleOf() if op == "mult":
-            xs, times = (b, a) if is_int(a.ty) or is_bool(a.ty) else (a, b)
             base = code.temps(2, line)
-            into(g, code, xs, base)
-            into(g, code, times, base + 1)
+            if is_int(a.ty) or is_bool(a.ty):
+                into(g, code, a, base + 1)
+                into(g, code, b, base)
+            else:
+                into(g, code, a, base)
+                into(g, code, b, base + 1)
             native(g, code, base, 2, "list.repeat")
             code.move(d, base)
         case _:

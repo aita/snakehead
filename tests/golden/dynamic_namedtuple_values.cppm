@@ -177,8 +177,8 @@ inline const py::dyn::Field snk_dyn_P_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_P_init_[] = {{"a", 0, false}, {"b", 0, true}};
 inline const py::dyn::DataField snk_dyn_P_data_[] = {
-    {"a", 7},
-    {"b", 7},
+    {"a", 15},
+    {"b", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
         snk_dyn_P_methods_, 1, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
@@ -215,8 +215,8 @@ inline const py::dyn::Method snk_dyn_Q_methods_[] = {
 };
 inline const py::dyn::Param snk_dyn_Q_init_[] = {{"k", 0, false}, {"items", 0, true}};
 inline const py::dyn::DataField snk_dyn_Q_data_[] = {
-    {"k", 7},
-    {"items", 1},
+    {"k", 15},
+    {"items", 9},
 };
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2,
         snk_dyn_Q_methods_, 4, nullptr, 0,
@@ -225,7 +225,7 @@ inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>())) : a[1]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a0_, a1_))); },
-        "Q.__init__", 11, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
+        "Q.__init__", 139, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
 inline const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_namedtuple_values

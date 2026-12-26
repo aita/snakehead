@@ -11,8 +11,8 @@ its exact sum (Shewchuk's partials, then its rounding correction).
 The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
 argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
 arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
-taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
-depends on the arguments': int or float).
+taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0, where
+CPython gives the int 1. Not yet: sumprod() (a result whose type depends on the arguments': int or float).
 
 Adapted from CPython 3.14's Modules/mathmodule.c: fsum() (math_fsum, after Shewchuk and Raymond
 Hettinger's msum recipe), isqrt() (math_isqrt, Mark Dickinson's algorithm), isclose()
@@ -36,7 +36,7 @@ __all__ = [
     "cos", "cosh", "degrees", "dist", "e", "erf", "erfc", "exp", "exp2", "expm1", "fabs", "factorial",
     "floor", "fma", "fmod", "frexp", "fsum", "gamma", "gcd", "hypot", "inf", "isclose", "isfinite",
     "isinf", "isnan", "isqrt", "lcm", "ldexp", "lgamma", "log", "log10", "log1p", "log2", "modf",
-    "nan", "nextafter", "perm", "pi", "pow", "radians", "remainder", "sin", "sinh", "sqrt", "tan",
+    "nan", "nextafter", "perm", "pi", "pow", "prod", "radians", "remainder", "sin", "sinh", "sqrt", "tan",
     "tanh", "tau", "trunc", "ulp",
 ]
 
@@ -593,6 +593,20 @@ def isclose(a: float, b: float, *, rel_tol: float = 1e-09, abs_tol: float = 0.0)
         return False
     diff = fabs(b - a)
     return diff <= fabs(rel_tol * b) or diff <= fabs(rel_tol * a) or diff <= abs_tol
+
+
+def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:
+    """Calculate the product of all the elements in the input iterable.
+
+    The default start value for the product is 1.
+
+    When the iterable is empty, return the start value.  This function is
+    intended specifically for use with numeric values and may reject
+    non-numeric types.
+    """
+    for x in iterable:
+        start = start * x
+    return start
 
 
 def fsum(seq: Iterable[float], /) -> float:

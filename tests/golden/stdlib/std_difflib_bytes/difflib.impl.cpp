@@ -8752,8 +8752,8 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     Any line2 = py::dyn::unbound();  SNK_CHECK(1818);
             SNK_ROOTS(this, data_list, line_num, text, size, max, i, n, mark, line1, line2,
                     (Any) tmp_4, (Any) tmp_5, (Int) i_2, (Int) max_2, (Int) n_2, (Int) size_2,
-                    (Int) value_1, (Int) value_2, (Int) value_3, (Any) tmp_16, (Any) tmp_18,
-                    (Any) tmp_21);
+                    (Int) value_1, (Int) value_2, (Int) value_3, (Any) tmp_18, (Any) tmp_20,
+                    (Any) tmp_23);
     // L1827: if not line_num:
     //            data_list.append((line_num,text))
     //            return
@@ -8820,19 +8820,21 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
                 SNK_REQUIRE(tmp_9.item(i_2, item_2), 1844);
                 value_1 = item_2;  SNK_KEEP(value_1);
             }
-            if (py::dyn::eq(py::box(value_1), py::box(str(std::string_view("\000", 1))))) {
+            bool tmp_10 = py::dyn::eq(py::box(value_1), py::box(str(std::string_view("\000", 1))));
+                    SNK_CHECK(1844);
+            if (tmp_10) {
                 i_2 += 1;  SNK_KEEP(i_2);
                 // L1846: mark = text[i]
                 Int value_2;  SNK_KEEP(value_2);
                 if (py::any_is_bytes(text)) {
-                    bytes tmp_10 = py::unbox_bytes(text, nullptr);  SNK_CHECK(1846);
+                    bytes tmp_11 = py::unbox_bytes(text, nullptr);  SNK_CHECK(1846);
                     Int item_3{};
-                    SNK_REQUIRE(tmp_10.item(i_2, item_3), 1846);
+                    SNK_REQUIRE(tmp_11.item(i_2, item_3), 1846);
                     value_2 = item_3;  SNK_KEEP(value_2);
                 } else {
-                    bytearray tmp_11 = py::unbox_bytearray(text, nullptr);  SNK_CHECK(1846);
+                    bytearray tmp_12 = py::unbox_bytearray(text, nullptr);  SNK_CHECK(1846);
                     Int item_4{};
-                    SNK_REQUIRE(tmp_11.item(i_2, item_4), 1846);
+                    SNK_REQUIRE(tmp_12.item(i_2, item_4), 1846);
                     value_2 = item_4;  SNK_KEEP(value_2);
                 }
                 mark = py::box(value_2);  SNK_KEEP(mark);
@@ -8846,17 +8848,18 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
                 //            n += 1
                 Int value_3;  SNK_KEEP(value_3);
                 if (py::any_is_bytes(text)) {
-                    bytes tmp_12 = py::unbox_bytes(text, nullptr);  SNK_CHECK(1848);
+                    bytes tmp_13 = py::unbox_bytes(text, nullptr);  SNK_CHECK(1848);
                     Int item_5{};
-                    SNK_REQUIRE(tmp_12.item(i_2, item_5), 1848);
+                    SNK_REQUIRE(tmp_13.item(i_2, item_5), 1848);
                     value_3 = item_5;  SNK_KEEP(value_3);
                 } else {
-                    bytearray tmp_13 = py::unbox_bytearray(text, nullptr);  SNK_CHECK(1848);
+                    bytearray tmp_14 = py::unbox_bytearray(text, nullptr);  SNK_CHECK(1848);
                     Int item_6{};
-                    SNK_REQUIRE(tmp_13.item(i_2, item_6), 1848);
+                    SNK_REQUIRE(tmp_14.item(i_2, item_6), 1848);
                     value_3 = item_6;  SNK_KEEP(value_3);
                 }
-                if (py::dyn::eq(py::box(value_3), py::box(str("\001")))) {
+                bool tmp_15 = py::dyn::eq(py::box(value_3), py::box(str("\001")));  SNK_CHECK(1848);
+                if (tmp_15) {
                     i_2 += 1;  SNK_KEEP(i_2);
                     mark = py::box(str(""));  SNK_KEEP(mark);
                 } else {
@@ -8879,11 +8882,11 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
         //                i += 1
         //                n += 1
         while (true) {  SNK_GC();
-            bool tmp_14 = py::dyn::lt(n, max);  SNK_CHECK(1843);
-            bool and_1 = tmp_14;
+            bool tmp_16 = py::dyn::lt(n, max);  SNK_CHECK(1843);
+            bool and_1 = tmp_16;
             if (and_1) {
-                bool tmp_15 = py::dyn::lt(i, size);  SNK_CHECK(1843);
-                and_1 = tmp_15;
+                bool tmp_17 = py::dyn::lt(i, size);  SNK_CHECK(1843);
+                and_1 = tmp_17;
             }
             if (!and_1)
                 break;  SNK_POLL(1843);
@@ -8897,10 +8900,10 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
             //        else:
             //            i += 1
             //            n += 1
-            Any tmp_16 = py::dyn::getitem(text, i);  SNK_KEEP(tmp_16); SNK_CHECK(1844);
-            bool tmp_17 = py::dyn::eq(tmp_16, py::box(str(std::string_view("\000", 1))));
-                    SNK_DROP(tmp_16); SNK_CHECK(1844);
-            if (tmp_17) {
+            Any tmp_18 = py::dyn::getitem(text, i);  SNK_KEEP(tmp_18); SNK_CHECK(1844);
+            bool tmp_19 = py::dyn::eq(tmp_18, py::box(str(std::string_view("\000", 1))));
+                    SNK_DROP(tmp_18); SNK_CHECK(1844);
+            if (tmp_19) {
                 i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1845);
                 mark = py::dyn::getitem(text, i);  SNK_KEEP(mark); SNK_CHECK(1846);
                 i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1847);
@@ -8911,10 +8914,10 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
                 //        else:
                 //            i += 1
                 //            n += 1
-                Any tmp_18 = py::dyn::getitem(text, i);  SNK_KEEP(tmp_18); SNK_CHECK(1848);
-                bool tmp_19 = py::dyn::eq(tmp_18, py::box(str("\001")));
-                        SNK_DROP(tmp_18); SNK_CHECK(1848);
-                if (tmp_19) {
+                Any tmp_20 = py::dyn::getitem(text, i);  SNK_KEEP(tmp_20); SNK_CHECK(1848);
+                bool tmp_21 = py::dyn::eq(tmp_20, py::box(str("\001")));
+                        SNK_DROP(tmp_20); SNK_CHECK(1848);
+                if (tmp_21) {
                     i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1849);
                     mark = py::box(str(""));  SNK_KEEP(mark);
                 } else {
@@ -8933,13 +8936,13 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     // L1862: if mark:
     //            line1 = line1 + '\1'
     //            line2 = '\0' + mark + line2
-    bool tmp_20 = py::dyn::truth(mark);  SNK_CHECK(1862);
-    if (tmp_20) {
+    bool tmp_22 = py::dyn::truth(mark);  SNK_CHECK(1862);
+    if (tmp_22) {
         line1 = py::dyn::add(line1, py::box(str("\001")));  SNK_KEEP(line1); SNK_CHECK_GC(1863);
         // L1864: line2 = '\0' + mark + line2
-        Any tmp_21 = py::dyn::add(py::box(str(std::string_view("\000", 1))), mark);
-                SNK_KEEP(tmp_21); SNK_CHECK_GC(1864);
-        line2 = py::dyn::add(tmp_21, line2);  SNK_KEEP(line2); SNK_DROP(tmp_21); SNK_CHECK(1864);
+        Any tmp_23 = py::dyn::add(py::box(str(std::string_view("\000", 1))), mark);
+                SNK_KEEP(tmp_23); SNK_CHECK_GC(1864);
+        line2 = py::dyn::add(tmp_23, line2);  SNK_KEEP(line2); SNK_DROP(tmp_23); SNK_CHECK(1864);
     }
             SNK_DROP(mark);
 

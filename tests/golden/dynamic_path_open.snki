@@ -1,0 +1,7 @@
+snakehead-interface 1
+module dynamic_path_open (dynamic_path_open.py)
+imports pathlib tempfile
+def go(p: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, BaseException, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyboardInterrupt, UnicodeEncodeError; may allocate; escapes p
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, KeyboardInterrupt; may allocate
+cpp-interface d19573f81eff815ee0e31459dbf66705

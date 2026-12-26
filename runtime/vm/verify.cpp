@@ -99,11 +99,11 @@ struct BuiltinRule {
 constexpr std::uint8_t many = 255;
 constexpr BuiltinRule builtin_rules[] = {
     {"all", 0, many, 'a'}, {"any", 0, many, 'a'}, {"bin", 0, many, 'a'}, {"bound", 2, 2, 'a'}, {"bool", 0, many, 'a'}, {"bytearray", 0, many, 'a'},
-    {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'}, {"declined", 0, 0, 'b'}, {"delegates", 1, 1, 'b'}, {"dict", 0, many, 'a'},
+    {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'}, {"dataclass_fields", 1, 1, 'a'}, {"declined", 0, 0, 'b'}, {"delegates", 1, 1, 'b'}, {"dict", 0, many, 'a'},
     {"dict_of", 0, many, 'a'}, {"digits_of", 1, 1, 'a'}, {"divmod", 0, many, 'a'}, {"enumerate", 0, many, 'a'}, {"filter", 0, many, 'a'}, {"float", 0, many, 'a'},
-    {"float_result", 2, 2, 'a'}, {"floor", 1, 1, 'a'}, {"format", 0, many, 'a'}, {"free", 2, 2, 'a'}, {"frozenset", 0, 1, 'a'},
+    {"float_result", 2, 2, 'a'}, {"floor", 1, 1, 'a'}, {"format", 0, many, 'a'}, {"free", 2, 2, 'a'}, {"frozenset", 0, 1, 'a'}, {"fspath", 1, 1, 'a'},
     {"getattr", 0, many, 'a'}, {"hasattr", 0, many, 'a'}, {"hash", 1, 1, 'a'}, {"hex", 0, many, 'a'}, {"id", 0, many, 'a'}, {"index_of", 1, 1, 'a'},
-    {"int", 0, many, 'a'}, {"isinstance", 2, 2, 'b'}, {"isinstance_builtin", 2, 2, 'b'}, {"iter", 0, many, 'a'}, {"list", 0, many, 'a'},
+    {"int", 0, many, 'a'}, {"isinstance", 2, 2, 'b'}, {"isinstance_builtin", 2, 2, 'b'}, {"issubclass", 2, 2, 'b'}, {"iter", 0, many, 'a'}, {"list", 0, many, 'a'},
     {"map", 0, many, 'a'}, {"max", 0, many, 'a'}, {"method_held", 2, 2, 'a'}, {"min", 0, many, 'a'}, {"module_attribute", 2, 2, 'a'}, {"notimplemented", 0, 0, 'a'}, {"object", 0, many, 'a'},
     {"oct", 0, many, 'a'}, {"omitted", 0, 0, 'a'}, {"ord", 0, many, 'a'}, {"pow", 0, many, 'a'}, {"range", 0, many, 'a'}, {"reversed", 0, many, 'a'},
     {"round", 0, many, 'a'}, {"seq_index", 2, 2, 'a'}, {"set", 0, many, 'a'}, {"set_of", 0, many, 'a'}, {"set_ofc", 0, many, 'a'},
@@ -1539,13 +1539,13 @@ struct Verifier {
                 const std::string_view what = name.substr(0, star), mask = name.substr(star + 1);
                 std::uint32_t used = 0;
                 const bool pairs = what == "dict" || what == "kwargs";
-                need(pairs || what == "list" || what == "tuple" || what == "set", "an unknown display");
+                need(pairs || what == "list" || what == "args" || what == "tuple" || what == "set", "an unknown display");
                 for (const char m : mask) {
                     need(m == '0' || m == '1', "a display's items are marked wrongly");
                     used += pairs && m == '0' ? 2 : 1;
                 }
                 need(used == n, "a display with another number of items");
-                out = what == "kwargs" ? Val{V_KWARGS, 0, 0} : what == "list" ? ref(s_list_any) : any();
+                out = what == "kwargs" ? Val{V_KWARGS, 0, 0} : what == "list" || what == "args" ? ref(s_list_any) : any();
             } else {
                 const std::string_view f = name.substr(0, name.find('/'));
                 const auto* rule = std::find_if(std::begin(builtin_rules), std::end(builtin_rules), [&](const BuiltinRule& k) { return k.name == f; });
