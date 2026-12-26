@@ -143,38 +143,38 @@ f 147 192 53 sets
 239 71 ts = [(n, 1), (2.0, 2)]
 244 72 print((n, 1) in ts, ts.index((n, 1)), ts.count((n, 1)), (n, 2) in ts, ts == [(n, 1), (2.0, 2)])
 263 73 print((n, 1) == (n, 1), (n, 1) != (n, 1), ((n,), 1) == ((n,), 1), Vec(n, 1) == Vec(n, 1))
-275 74 v = (n, 1.0)
-277 75 print(n in v, v == (n, 1.0), v.index(n), v.count(n))
-283 76 os = [None, n]
-284 77 us = ["a", n]
-286 78 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
-297 79 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
-306 80 print(n == n, n != n, Box(n) == Box(n))
-f 196 313 66 lists
-316 83 def main() -> None:
-324 84 n = float("nan")
-325 85 dicts(n)
-326 86 sets(n)
-327 87 lists(n)
-328 88 half(n)
-329 89 half(n)
-330 90 pair(n, 1)
-331 91 pair(n, 1)
-332 92 pair(n, 2)
-334 93 print(calls, half.cache_info(), pair.cache_info())
-341 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
-f 317 354 83 main
-357 5 from functools import cache, lru_cache
-362 0 
-365 9 class Vec(NamedTuple):
-369 19 calls: list[str] = []
-372 22 @lru_cache(maxsize=2)
-g 381
-382 22 @lru_cache(maxsize=2)
-387 28 @cache
-g 393
-394 28 @cache
-f 358 398 1 <module>
-402 5 from functools import cache, lru_cache
-421 83 def main() -> None:
-426 98 main()
+276 74 v = (n, 1.0)
+278 75 print(n in v, v == (n, 1.0), v.index(n), v.count(n))
+284 76 os = [None, n]
+285 77 us = ["a", n]
+287 78 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
+299 79 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
+308 80 print(n == n, n != n, Box(n) == Box(n))
+f 196 315 66 lists
+318 83 def main() -> None:
+326 84 n = float("nan")
+327 85 dicts(n)
+328 86 sets(n)
+329 87 lists(n)
+330 88 half(n)
+331 89 half(n)
+332 90 pair(n, 1)
+333 91 pair(n, 1)
+334 92 pair(n, 2)
+336 93 print(calls, half.cache_info(), pair.cache_info())
+343 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
+f 319 356 83 main
+359 5 from functools import cache, lru_cache
+364 0 
+367 9 class Vec(NamedTuple):
+371 19 calls: list[str] = []
+374 22 @lru_cache(maxsize=2)
+g 383
+384 22 @lru_cache(maxsize=2)
+389 28 @cache
+g 395
+396 28 @cache
+f 360 400 1 <module>
+404 5 from functools import cache, lru_cache
+423 83 def main() -> None:
+428 98 main()

@@ -196,8 +196,8 @@ inline const py::dyn::Field snk_dyn_Q_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}, {"b", 0, true}};
 inline const py::dyn::DataField snk_dyn_Q_data_[] = {
-    {"a", 7},
-    {"b", 7},
+    {"a", 15},
+    {"b", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2,
         snk_dyn_Q_methods_, 1, snk_dyn_Q_attrs_, 1, nullptr, snk_dyn_Q_init_, 2,
@@ -216,14 +216,14 @@ inline const py::dyn::Field snk_dyn_F_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_F_init_[] = {{"x", 0, false}};
 inline const py::dyn::DataField snk_dyn_F_data_[] = {
-    {"x", 7},
+    {"x", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 1, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_F_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<F>(), a0_))); }, "F.__init__",
-        39, snk_dyn_F_data_, 1, &py::dyn::clone_object<F>};
+        167, snk_dyn_F_data_, 1, &py::dyn::clone_object<F>};
 inline const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
 
 }  // namespace snk::dynamic_namedtuple_class

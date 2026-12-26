@@ -33,4 +33,4 @@ def isinf(x: float) -> bool: noalloc
 def isfinite(x: float) -> bool: noalloc
 def _bit_length(n: int) -> int: noalloc; escapes n
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 972018057dc6a4fc0d6d666cfa2898fd
+cpp-interface 830074dfb06ea938392fcd3020519ba0

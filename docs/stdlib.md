@@ -36,9 +36,9 @@ module was the root.
 | Module | Works | Narrower | Missing: compiler (what for) | Missing: stdlib |
 |---|---|---|---|---|
 | `typing`, `dataclasses`, `enum`, `collections.abc` | the language-support parts (their own sections), `Flag` | `replace`, `asdict`, `astuple` (of a variable, of a class without subclasses; `asdict` of fields of one type, `astuple` of no lists, dicts or other objects: Dataclasses, beyond the supported part) | `types.SimpleNamespace` (no class for it) | |
-| `math` | every function and constant but `prod` and `sumprod` (a `stdlib/` module, libm through `@cpp`) | `dist`, `fsum` (floats) | `prod`, `sumprod` (an int or a float result by the arguments' types: generic overloads); `floor`, `ceil`, `trunc`, `log` as values (an overloaded function as a value) | |
-| `random` | the module's functions and `Random`: `seed(int)`, `random`, `getrandbits`, `randbytes`, `randint`, `randrange`, `choice`, `shuffle`, `sample`, `choices` and the distributions (a `stdlib/` module; the same sequences as CPython's for an int seed) | `choice`, `shuffle` and `choices` take a list (`random.choice(list(s))` for a str), `sample` any iterable (a range is made into a list first) | `choice` of a str (generic overloads), `sample`, `choice` from dynamic code (generic methods) | `seed()` of a str or bytes (it needs SHA-512), `getstate`/`setstate`, `SystemRandom`, `counts=` of `sample` |
-| `datetime` | `date`, `time`, `datetime`, `timedelta`, `timezone`, `tzinfo`, `UTC` (a `stdlib/` module; 227 of the 507 tests that run) | `datetime` is no subclass of `date`; `d - delta` is `d + -delta`, `delta + d` is `d + delta`; no `sorted()` of tuples with one of them | overrides with another signature | overloaded and reflected operators, `strptime`, `timetuple`, pickling |
+| `math` | every function and constant but `sumprod` (a `stdlib/` module, libm through `@cpp`) | `dist`, `fsum` (floats); `prod` (ints or floats) | `sumprod` (an int or a float result by the arguments' types: generic overloads); `floor`, `ceil`, `trunc`, `log` as values (an overloaded function as a value) | |
+| `random` | the module's functions and `Random`: `seed(int)`, `random`, `getrandbits`, `randbytes`, `randint`, `randrange`, `choice`, `shuffle`, `sample`, `choices` and the distributions (a `stdlib/` module; the same sequences as CPython's for an int seed) | `choice`, `choices` and `sample` make a list of a str or a tuple first, `sample` of a range too; `shuffle` takes a list | `sample`, `choice` from dynamic code (generic methods) | `seed()` of a str or bytes (it needs SHA-512), `getstate`/`setstate`, `SystemRandom`, `counts=` of `sample` |
+| `datetime` | `date`, `time`, `datetime`, `timedelta`, `timezone`, `tzinfo`, `UTC` (a `stdlib/` module; 227 of the 507 tests that run) | `datetime` is no subclass of `date`; no `sorted()` of tuples with one of them | overrides with another signature | `strptime`, `timetuple`, pickling |
 | `decimal` | `Decimal` (from an int, a str, a float, a Decimal or `as_tuple()`'s form, `from_float`, `from_number`), `+ - * / // %` and `divmod`, comparisons, `hash`, `round`, `str`, `repr`, `quantize`, `normalize`, `to_integral_value`, `to_integral_exact`, `compare`, `compare_total`, `max`, `min`, `**`, `sqrt`, `exp`, `ln`, `log10`, format specifications (`f"{d:,.2f}"`), `as_tuple`, `fma`, `scaleb`, `shift`, `rotate`, the logical and `next_*` operations and the rest of its methods; `Context` (`prec`, `rounding`, `Emin`, `Emax`, `capitals`, `clamp`, `flags`, `traps`, its operation methods), the signals, `getcontext`, `setcontext`, `localcontext`, one context a thread (a typed `stdlib/` module with `_pydecimal`'s arithmetic, the results, flags and exceptions CPython's C `decimal` gives: 34,179 cases of CPython's `decimaltestdata` and random operations agree; 30 of the 99 tests of `test_decimal`'s classes that are tried; 1000 additions, multiplications and divisions of 28 digits take 0.28, 0.35 and 0.54 ms in a release build, CPython 3.14's C module 0.07, 0.08 and 0.12 on the same machine) | in dynamic code `ctx.prec = 5` and `ctx.traps[Inexact] = True` are errors; an exception has one base (`DivisionByZero` is no `DecimalException`, `Overflow` no `Rounded`, `FloatOperation` no `TypeError`); `flags` and `traps` are no dicts; `localcontext(prec=...)` takes no `flags` or `traps`; needs ints of any size (not `--no-bigint`) |  | `pow()` of three arguments (`Context.power` has it), `Decimal()` of a list, `from_float` of a subclass (it gives a `Decimal`) |
 | `array` | `array` of the typecodes b B h H i I l L q Q (`array[int]`) and f d (`array[float]`): the constructor from an iterable, bytes or another array, items, slices, `+`, `*`, comparisons, `in`, `append`, `extend`, `insert`, `pop`, `remove`, `index`, `count`, `reverse`, `byteswap`, `clear`, `tolist`, `fromlist`, `tobytes`, `frombytes`, `typecode`, `itemsize`; `typecodes` (built in: `Array_check`, `snakehead::array`; design/array.md) | the typecode is a constant, since the type of the items is told by it when compiling | `fromfile`, `tofile`, `buffer_info`; an array as `Any`, or given to a job | `u` and `w` (text: keep a str) |
 | `struct` | `pack`, `unpack`, `unpack_from`, `pack_into`, `iter_unpack`, `calcsize`, `error` and `Struct` (a `stdlib/` module). In typed code a format is a constant, which the compiler reads (`struct_expand.ml`): `unpack("<4sI", b)` is a `tuple[bytes, int]`, its bounds tested once and its items read where they lie, and a wrong count or type of `pack`'s values is a compile-time error. `unpack_from("<I", b, i)[0]` makes no tuple: one test and one load, and the load alone where the place is proven. The buffer of `unpack`, `unpack_from` and `pack_into` may be an `array`, whose bytes they are, in typed code. Dynamic code takes any format, when it runs | the format is written in the call or is a module variable assigned once (`HEADER = struct.Struct("<4sI")`); `iter_unpack` reads its records at once | `Struct` in a local or a field, `*values`, `l`, `L`, `n`, `N` and `P` in native mode (the target's sizes; `=l` works), a format without items unpacked, more than 255 items of one code, `iter_unpack` of a bytearray or an array, an array in dynamic code (no `Any` holds one) | |
@@ -97,7 +97,7 @@ module was the root.
 
 ## Module by module
 
-- `math`: all of CPython 3.14's `math` but `prod` and `sumprod`. The float functions are
+- `math`: all of CPython 3.14's `math` but `sumprod`; `prod()` of no floats is 1.0, where CPython gives the int 1. The float functions are
   libm's through the runtime (`snakehead::math`; libm's differences are accepted
   environment differences; `gamma` and `lgamma` are CPython's own, over libm's `exp`, `log`, `pow` and `sin`), with mathmodule.c's errors and 3.14's messages: a ValueError for
   a domain error (`expected a nonnegative input, got -1.0`, `math domain error`), an
@@ -140,10 +140,6 @@ module was the root.
   - `datetime` is not a subclass of `date`: a datetime is not passed where a date is expected,
     and `isinstance(d, date)` is False of one (no error). An override may not change the
     signature of the method it overrides, and datetime's `replace()`, `+` and others do.
-  - The module does not use overloaded methods or reflected operators yet: `d1 - d2` takes two
-    dates (or two datetimes), so `d - delta` is written `d + -delta`; `delta + d` is written
-    `d + delta`, and `2 * delta` `delta * 2`; of timedeltas, `//` takes an int (and gives a
-    timedelta) and `/` a timedelta (and gives a float).
   - No `sorted()` of tuples with one of them in it.
   - `==` of a `timedelta | None` (what `utcoffset()` gives) and a timedelta: narrow it first.
   - Dynamic code passing an int to a `int | float` parameter (`timedelta(microseconds=n)`)
@@ -160,8 +156,9 @@ module was the root.
   MT19937 (`random()` is the C++ function's call itself, as before), a `Random` of one's own
   keeps its state in the module. `seed(n)` takes an int of any size; without a seed the runtime
   seeds from the clocks, so two runs differ. `choice`, `shuffle`, `sample`, `choices` are
-  generic over a list's items; a `range(...)` or a tuple given to `sample` is a list first
-  (CPython takes a range as it is, so a huge one costs memory here).
+  generic over a list's items; a str or a tuple given to `choice`, `choices` or `sample`, and a `range(...)` given to
+  `sample`, is a list first (CPython takes it as it is, so a huge range costs memory there). Dynamic code's take any value with a
+  length and an item at each index (`stdlib/_dyn_random.py`).
   Dynamic code finds a `Random`'s generic methods by name too: a generic method of a standard
   module's class has an instance for Anys in a program with dynamic code
   (`Decl.dynamic_instances`, `tests/vm/cases/dynamic_generic_methods.py`). Tests:
@@ -281,7 +278,8 @@ module was the root.
     costs O(1) amortised (one in a while moves half the items, where CPython's blocks never
     move any), indexing O(1) anywhere (CPython's O(n) in the middle), and no removed item is
     kept alive. `d.extend(d)` takes the items d had (the compiler calls `_iter_of` for an
-    argument of the receiver's class). Not yet: `< <= > >=`.
+    argument of the receiver's class). Not yet: `< <= > >=`. Dynamic code has one of its own
+    (`stdlib/_dyn_collections.py`), with items of any types and the order.
     `bench/collections/deque_bench.py`, nanoseconds per operation, the release build and
     CPython 3.14.6 in brackets, the best of 18 runs each on one (noisy) cloud machine, clang
     18: queue 9.2 (40.0), fill_drain 15.4 (61.8), both_ends 10.2 (37.4), window 10.2 (17.6),
@@ -358,7 +356,9 @@ module was the root.
 - `statistics` (a `stdlib/` module; Standard modules): the averages (`mean`, `fmean`,
   `geometric_mean`, `harmonic_mean`, `median`, `median_low`, `median_high`, `median_grouped`, `mode`,
   `multimode`), the spread (`quantiles`, `variance`, `pvariance`, `stdev`, `pstdev`) and
-  `covariance`, `correlation`, `linear_regression`, of floats, and `NormalDist`; `tests/modules/std_statistics_spread/`, `std_statistics_normal/`.
+  `covariance`, `correlation`, `linear_regression`, of floats, and `NormalDist`. In dynamic code the averages, the
+  spread and `quantiles` are of ints, floats, Fractions and Decimals, whose types the results keep, and `mode` of any
+  values (`stdlib/_dyn_statistics.py`, `tests/modules/dynamic_statistics/`); `tests/modules/std_statistics_spread/`, `std_statistics_normal/`.
 - `textwrap`: CPython 3.14's `wrap`, `fill`, `shorten`, `TextWrapper`, `dedent` and `indent`, the
   words split by hand as its regular expressions split them.
 - `re` ([design/re.md](design/re.md)): CPython 3.14's module. The parser and the compiler of patterns
@@ -370,7 +370,8 @@ module was the root.
   (`re.compile()` of one too), the compiler counts the groups (`Re_groups`) and it gives a
   `list[str]`, or a `list[tuple[str, ...]]` with two groups or more; `split()` of one without
   groups gives a `list[str]`. A variable or a result annotated with another type mypy accepts
-  (`list[tuple[str, str]]`) takes it, each item tested. `tests/cases/std_re.py`,
+  (`list[tuple[str, str]]`) takes it, each item tested. Dynamic code has functions, a `Pattern` and a
+  `Match` of its own (`stdlib/_dyn_re.py`), which are of str or of bytes as it runs. `tests/cases/std_re.py`,
   `std_re_types.py`.
 - `concurrent.futures`: `ThreadPoolExecutor`, `Future`, `wait` and `as_completed` over `threading`
   ([concurrency.md](concurrency.md), "Thread pools"), or `InterpreterPoolExecutor` (Jobs, there): one of the two in a program.

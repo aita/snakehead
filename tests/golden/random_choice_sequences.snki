@@ -1,0 +1,7 @@
+snakehead-interface 1
+module random_choice_sequences (random_choice_sequences.py)
+imports random
+def f() -> str: may raise RecursionError; noalloc
+def $init() -> None: may raise ValueError, IndexError, OverflowError, TypeError, RecursionError, ZeroDivisionError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, IndexError, OverflowError, TypeError, RecursionError, ZeroDivisionError, UnicodeEncodeError; may allocate
+cpp-interface 71743288009c4c8496974b5d7334d540

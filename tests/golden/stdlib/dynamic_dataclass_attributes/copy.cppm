@@ -65,7 +65,6 @@
 // copyreg and no weak references.
 module;
 
-#include <cstddef>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -78,8 +77,6 @@ namespace snk::copy {
 namespace py = snakehead;
 using py::Any, py::Exception, py::Object, py::dict, py::str;
 
-// reflection's string pool: the names in this module's member tables (N6)
-inline constexpr char reflect_pool_[] = "";
 Any _reduced(Any x, Any how);
 Any _deepcopy(Any x, Any memo);
 Any _deepcopy_list(Any x, Any memo);
@@ -100,16 +97,6 @@ struct Error : Exception {
 
     void trace_fields(py::Tracer&) const;
 };
-// Error's member table (step 1)
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Winvalid-offsetof"
-#endif
-inline constexpr py::TypeTable Error_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
-        nullptr, 0, nullptr, 0, 1};
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
 
 inline Any error{};
 inline Any snk_u_ZuZuall_Zu{};

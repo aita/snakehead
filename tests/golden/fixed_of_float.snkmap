@@ -1,30 +1,30 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-48 380 def _floor(x: float, /) -> int: ...
-58 384 def _ceil(x: float, /) -> int: ...
-68 388 def _trunc(x: float, /) -> int: ...
-85 399 def floor(x: int | float, /) -> int:
-89 404 if isinstance(x, int):
-90 405 return x
-93 406 return _floor(x)
-101 413 def ceil(x: int | float, /) -> int:
-105 418 if isinstance(x, int):
-106 419 return x
-109 420 return _ceil(x)
-117 427 def trunc(x: int | float, /) -> int:
-121 432 if isinstance(x, int):
-122 433 return x
-125 434 return _trunc(x)
-134 525 def _nextafter(x: float, y: float, /) -> float: ...
-140 529 def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
-160 532 def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
-164 540 if steps is None:
-165 541 return _nextafter(x, y)
-168 542 return _nextafter_steps(x, y, steps)
-173 46 inf: Final = float("inf")
-181 47 nan: Final = float("nan")
-187 46 inf: Final = float("inf")
+50 380 def _floor(x: float, /) -> int: ...
+60 384 def _ceil(x: float, /) -> int: ...
+70 388 def _trunc(x: float, /) -> int: ...
+87 399 def floor(x: int | float, /) -> int:
+91 404 if isinstance(x, int):
+92 405 return x
+95 406 return _floor(x)
+103 413 def ceil(x: int | float, /) -> int:
+107 418 if isinstance(x, int):
+108 419 return x
+111 420 return _ceil(x)
+119 427 def trunc(x: int | float, /) -> int:
+123 432 if isinstance(x, int):
+124 433 return x
+127 434 return _trunc(x)
+136 525 def _nextafter(x: float, y: float, /) -> float: ...
+142 529 def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
+162 532 def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
+166 540 if steps is None:
+167 541 return _nextafter(x, y)
+170 542 return _nextafter_steps(x, y, steps)
+175 46 inf: Final = float("inf")
+183 47 nan: Final = float("nan")
+189 46 inf: Final = float("inf")
 file fixed_of_float.cppm fixed_of_float.py
 0 65 main()
 file fixed_of_float.impl.cpp fixed_of_float.py
