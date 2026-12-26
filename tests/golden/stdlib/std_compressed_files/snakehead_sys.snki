@@ -17,4 +17,4 @@ class float_info: heap
   def __init__() -> None: noalloc
   def __repr__() -> str: may raise ValueError; may allocate
 def $init() -> None: may allocate
-cpp-interface 941c255471c25e013e5cb75e93a8f4df
+cpp-interface 6f85a9a503e2ee6dec45238c9480d53d

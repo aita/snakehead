@@ -83,4 +83,4 @@ def decompress(data: bytes, zstd_dict: Any, options: dict[int, int] | None) -> b
 def CompressionParameter_bounds(self: CompressionParameter) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _lzma.LZMAError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes self
 def DecompressionParameter_bounds(self: DecompressionParameter) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _lzma.LZMAError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface 8aced3e9408653ca89c1d04c28f3be8a
+cpp-interface 47af7a061f41dbfac096a372ead8c22f

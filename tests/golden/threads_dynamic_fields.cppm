@@ -76,7 +76,7 @@ inline const snakehead::dyn::Field snk_dyn_Node_attrs_[] = {
     {"count", [](snakehead::Object* ) -> snakehead::Any { return snakehead::load_global(::snk::threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count); }, [](snakehead::Object* , const snakehead::Any& v) { snakehead::store_global(::snk::threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count, snakehead::stored_global<snakehead::Any>(v)); }, false, nullptr, nullptr, nullptr, nullptr, &::snk::threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count},
 };
 inline const snakehead::dyn::Param snk_dyn_Node_init_[] = {{"v", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 7, snk_dyn_Node_methods_, 1, snk_dyn_Node_attrs_, 1, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Node>(), a[0]))); }, "Node.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Node>};
+inline const snakehead::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 7, snk_dyn_Node_methods_, 1, snk_dyn_Node_attrs_, 1, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Node>(), a[0]))); }, "Node.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Node>};
 inline const bool snk_dyn_Node_registered_ = snakehead::dyn::register_class(&snk_dyn_Node_);
 
 }  // namespace snk::threads_dynamic_fields

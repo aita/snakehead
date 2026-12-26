@@ -232,7 +232,7 @@ inline const snakehead::dyn::Field snk_dyn_Prefix_p_fields_[] = {
 inline const snakehead::dyn::Method snk_dyn_Prefix_p_methods_[] = {
     {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Prefix_*>(o)->init_(); return snakehead::Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Prefix_p_{&Prefix_::descriptor, snk_dyn_Prefix_p_fields_, 3, snk_dyn_Prefix_p_methods_, 1, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Prefix_>()))); }, "_Prefix.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Prefix_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Prefix_p_{&Prefix_::descriptor, snk_dyn_Prefix_p_fields_, 3, snk_dyn_Prefix_p_methods_, 1, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Prefix_>()))); }, "_Prefix.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Prefix_>};
 inline const bool snk_dyn_Prefix_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Prefix_p_);
 
 // the names of class _Dis for dynamic code (snakehead::dyn::ClassTable)
@@ -253,7 +253,7 @@ inline const snakehead::dyn::Method snk_dyn_Dis_p_methods_[] = {
     {"dis", snk_dyn_Dis_p_params3_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); const auto a1_ = snakehead::dyn::to_int(a[1]); if (snakehead::raised()) return snakehead::Any(); static_cast<Dis_*>(o)->dis(a0_, a1_); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Dis_p_init_[] = {{"code", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Dis_p_{&Dis_::descriptor, snk_dyn_Dis_p_fields_, 4, snk_dyn_Dis_p_methods_, 4, nullptr, 0, nullptr, snk_dyn_Dis_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[0], [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> { return snakehead::dyn::to_list_int(v); }); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Dis_>(), a0_))); }, "_Dis.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Dis_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Dis_p_{&Dis_::descriptor, snk_dyn_Dis_p_fields_, 4, snk_dyn_Dis_p_methods_, 4, nullptr, 0, nullptr, snk_dyn_Dis_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[0], [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> { return snakehead::dyn::to_list_int(v); }); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Dis_>(), a0_))); }, "_Dis.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Dis_>};
 inline const bool snk_dyn_Dis_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Dis_p_);
 
 }  // namespace snk::re::_compiler

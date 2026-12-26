@@ -452,7 +452,7 @@ inline const snakehead::dyn::Method snk_dyn_Lock_methods_[] = {
     {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(o)->enter_()); }},
     {"__exit__", snk_dyn_Lock_params5_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { snakehead::detail::run_exit(static_cast<Lock*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, snk_dyn_Lock_fields_, 1, snk_dyn_Lock_methods_, 6, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Lock>()))); }, "Lock.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Lock>};
+inline const snakehead::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, snk_dyn_Lock_fields_, 1, snk_dyn_Lock_methods_, 6, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Lock>()))); }, "Lock.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Lock>};
 inline const bool snk_dyn_Lock_registered_ = snakehead::dyn::register_class(&snk_dyn_Lock_);
 
 // the names of class RLock for dynamic code (snakehead::dyn::ClassTable)
@@ -475,7 +475,7 @@ inline const snakehead::dyn::Method snk_dyn_RLock_methods_[] = {
     {"_release_save", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->_release_save()); }},
     {"_is_owned", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<RLock*>(o)->_is_owned()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_RLock_{&RLock::descriptor, snk_dyn_RLock_fields_, 3, snk_dyn_RLock_methods_, 9, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<RLock>()))); }, "RLock.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<RLock>};
+inline const snakehead::dyn::ClassTable snk_dyn_RLock_{&RLock::descriptor, snk_dyn_RLock_fields_, 3, snk_dyn_RLock_methods_, 9, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<RLock>()))); }, "RLock.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<RLock>};
 inline const bool snk_dyn_RLock_registered_ = snakehead::dyn::register_class(&snk_dyn_RLock_);
 
 // the names of class Condition for dynamic code (snakehead::dyn::ClassTable)
@@ -504,7 +504,7 @@ inline const snakehead::dyn::Method snk_dyn_Condition_methods_[] = {
     {"notify_all", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Condition*>(o)->notify_all(); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Condition_init_[] = {{"lock", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Condition_{&Condition::descriptor, snk_dyn_Condition_fields_, 3, snk_dyn_Condition_methods_, 11, nullptr, 0, nullptr, snk_dyn_Condition_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<Lock*, RLock*, std::monostate>>(std::variant<Lock*, RLock*, std::monostate>{std::in_place_index<2>}) : snakehead::dyn::to_union<std::variant<Lock*, RLock*, std::monostate>>(a[0], "Lock | RLock | None")); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Condition>(), a0_))); }, "Condition.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Condition>};
+inline const snakehead::dyn::ClassTable snk_dyn_Condition_{&Condition::descriptor, snk_dyn_Condition_fields_, 3, snk_dyn_Condition_methods_, 11, nullptr, 0, nullptr, snk_dyn_Condition_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<Lock*, RLock*, std::monostate>>(std::variant<Lock*, RLock*, std::monostate>{std::in_place_index<2>}) : snakehead::dyn::to_union<std::variant<Lock*, RLock*, std::monostate>>(a[0], "Lock | RLock | None")); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Condition>(), a0_))); }, "Condition.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Condition>};
 inline const bool snk_dyn_Condition_registered_ = snakehead::dyn::register_class(&snk_dyn_Condition_);
 
 // the names of class Event for dynamic code (snakehead::dyn::ClassTable)
@@ -520,7 +520,7 @@ inline const snakehead::dyn::Method snk_dyn_Event_methods_[] = {
     {"clear", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Event*>(o)->clear(); return snakehead::Any(); }},
     {"wait", snk_dyn_Event_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<std::variant<double, std::monostate>>(std::variant<double, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[0], "float | None")); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Event*>(o)->wait(a0_)); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Event_{&Event::descriptor, snk_dyn_Event_fields_, 2, snk_dyn_Event_methods_, 5, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Event>()))); }, "Event.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Event>};
+inline const snakehead::dyn::ClassTable snk_dyn_Event_{&Event::descriptor, snk_dyn_Event_fields_, 2, snk_dyn_Event_methods_, 5, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Event>()))); }, "Event.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Event>};
 inline const bool snk_dyn_Event_registered_ = snakehead::dyn::register_class(&snk_dyn_Event_);
 
 // the names of class Thread for dynamic code (snakehead::dyn::ClassTable)
