@@ -408,7 +408,8 @@ python .github/ci/ci.py run runtime-clang --repeat 20
 
 - **When it runs** (docs/design/ci.md). `push`, on every push to `0.3` or `0.4` without `[skip ci]`: the front end, the formal checks,
   the runtime's tests, the corpus and the expected stops with clang in the header form, the VM, the build cache and
-  `snakehead.ffi`. `night-1`, `night-2`, `night-3`, by turns each night on which the branch moved: what often fails or takes little, and a third
+  `snakehead.ffi`; and in the jobs `sample-*`, for MSVC, WebAssembly, GCC, the module form and the debug checks, the programs whose own files
+  changed since the last green push, with a seventh of all, another one each push. `night-1`, `night-2`, `night-3`, by turns each night on which the branch moved: what often fails or takes little, and a third
   of the long jobs (`TURN`). `release`, for a commit to be tagged: the push set, and when that is green all the others. `full`: every job
   at once. A push to another branch runs nothing unless its last commit asks.
 - **The night** is started by `.github/workflows/night.yml` on `main` (GitHub schedules only the default branch's workflows), which has `.github/ci/night.sh`

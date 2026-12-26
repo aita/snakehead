@@ -4,6 +4,7 @@
     python .github/ci/ci.py list                        # every job, its sets and its commands
     python .github/ci/ci.py run JOB [--shard K/N] [--repeat R] [-j J]   # what the CI runs, here
     python .github/ci/ci.py times RUN                   # tests/corpus_times.txt, from the logs of a run (needs gh)
+    python .github/ci/ci.py sample                      # the programs of the sample-* jobs on this push (build/ci-plan)
     python .github/ci/ci.py report DIR                  # what failed in a run, each once, from its jobs' files
     python .github/ci/ci.py matrix                      # the workflow's matrix, from its event
 
@@ -29,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import io
 import json
 import os
 import re
@@ -37,6 +39,7 @@ import subprocess
 import sys
 import threading
 import time
+import zipfile
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -49,6 +52,7 @@ import shard  # noqa: E402
 
 RELEASE_BRANCHES = ("0.2", "0.3", "0.4")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 PUSH = "push"                    # at once, on every push to a release branch: under about 12 minutes of waiting
+SAMPLE = "sample"                # with it: of the other toolchains and variants the programs that changed, and a part in turn
 NIGHT = "night"                  # every night on which the branch moved: what often fails, or takes little
 TURN = ("night-1", "night-2", "night-3")   # one of these a night, beside NIGHT: about as long as each other
 BY_HAND = "by hand"              # in no set: runs only where its name is asked for
@@ -85,6 +89,9 @@ class Command:
     argv: tuple[str, ...]
     sharded: bool = False      # takes --shard K/N (tests/shard.py)
     env: tuple[tuple[str, str], ...] = ()
+    # of a SAMPLE job: not every program but those whose own files changed, and on the pushes n with n % turn[0] in
+    # turn[1:] a part (PARTS) of all, another one each push (sample(), below)
+    turn: tuple[int, ...] = ()
 
     def __str__(self) -> str:
         return " ".join([*(f"{k}={v}" for k, v in self.env), *self.argv])
@@ -92,6 +99,11 @@ class Command:
 
 def py(*argv: str, sharded: bool = False, **env: str) -> Command:
     return Command(("python", *argv), sharded, tuple(env.items()))
+
+
+def some(*options: str, turn: tuple[int, ...]) -> Command:
+    """corpus_test on the programs of a SAMPLE job."""
+    return Command(("python", "tests/corpus_test.py", *options), True, (), turn)
 
 
 @dataclass(frozen=True)
@@ -321,16 +333,28 @@ JOBS = [
     ]),
     expect("wasm", NIGHT, WASM, "--cc", "wasm"),
     corpus("wasm", NIGHT, WASM, "--cc", "wasm", machines=4),
+    # on each push, of what else runs by night (docs/design/ci.md): each of the two takes a part of all in its turn
+    Job("sample-msvc", SAMPLE, MSVC, [
+        some("--cc", "msvc", turn=(2, 0)),
+        some("--cc", "msvc", "--modules", turn=(2, 1)),
+    ]),
+    Job("sample-wasm", SAMPLE, WASM, [some("--cc", "wasm", turn=(1, 0))]),
+    Job("sample-linux", SAMPLE, LLVM, [
+        some("--cc", "clang", "--all-threads", "--stress", turn=(4, 0, 1, 2)),
+        some("--cc", "gcc", turn=(4, 3)),
+        some("--cc", "clang", "--modules", turn=(1,)),
+        some("--cc", "clang", "--store-entry", "--assert-ranges", turn=(1,)),
+    ]),
     # the microcontroller boards still build (gba, qemu-mps2; not the PlayStation's or the Pico's): nothing is run
     Job("boards", BY_HAND, BOARDS, [py("tests/mcu_build_test.py")]),
 ]
-assert len({j.name for j in JOBS}) == len(JOBS) and {j.set for j in JOBS} == {PUSH, NIGHT, *TURN, BY_HAND}
+assert len({j.name for j in JOBS}) == len(JOBS) and {j.set for j in JOBS} == {PUSH, SAMPLE, NIGHT, *TURN, BY_HAND}
 
 
 # -- the matrix --------------------------------------------------------------------------------
 
 SETS: dict[str, tuple[str, ...]] = {
-    PUSH: (PUSH,), "fast": (PUSH,), **{t: (NIGHT, t) for t in TURN}, FULL: (PUSH, NIGHT, *TURN), RELEASE: (PUSH, NIGHT, *TURN)}
+    PUSH: (PUSH, SAMPLE), "fast": (PUSH, SAMPLE), **{t: (NIGHT, t) for t in TURN}, FULL: (PUSH, NIGHT, *TURN), RELEASE: (PUSH, NIGHT, *TURN)}   # (what SAMPLE has is in the others whole)
 
 
 def select(words: str) -> tuple[list[Job], int]:
@@ -378,12 +402,67 @@ def matrix() -> int:
     outputs = {"systems": json.dumps(sorted({j.tools.os for j in jobs})),
                "matrix": json.dumps({"include": first}),
                "later": json.dumps({"include": later}) if later else "",
+               "sample": json.dumps(any(j.set == SAMPLE for j in jobs)),
                "whole": json.dumps(whole),
                "parallel": str(AT_NIGHT if set(words.split()) & set(TURN) else 256)}
     with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a", encoding="utf-8") as f:
         f.writelines(f"{k}={v}\n" for k, v in outputs.items())
     print("\n".join([*(str(e["title"]) for e in first), *(f"{e['title']} (later)" for e in later)]))
     return 0
+
+
+# -- the programs of a push ----------------------------------------------------------------------
+
+PLAN = ROOT / "build" / "ci-plan"
+PARTS = 7
+
+
+def last_plans(branch: str) -> tuple[int, str]:
+    """How many pushes of [branch] had a sample before this one, and the last commit whose run was green ("": none).
+    Each run leaves its number in an artifact, push-plan."""
+    def api(path: str) -> bytes:
+        return subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/{path}"], capture_output=True, check=True).stdout
+
+    kept = [a for a in json.loads(api("artifacts?name=push-plan&per_page=100"))["artifacts"] if a["workflow_run"]["head_branch"] == branch]
+    kept.sort(key=lambda a: a["created_at"], reverse=True)
+    number = 0
+    if kept and not kept[0]["expired"]:
+        with zipfile.ZipFile(io.BytesIO(api(f"artifacts/{kept[0]['id']}/zip"))) as z:
+            number = int(json.loads(z.read("plan.json"))["number"]) + 1
+    for a in kept[:20]:
+        if json.loads(api(f"runs/{a['workflow_run']['id']}"))["conclusion"] == "success":
+            return number, a["workflow_run"]["head_sha"]
+    return number, ""
+
+
+def sample() -> int:
+    """Writes PLAN: the programs whose own files changed since the last green push, and the part whose turn it is."""
+    import affected
+    import corpus_test
+    branch = os.environ.get("CI_BRANCH", "")
+    number, base = last_plans(branch)
+    if not base and branch not in RELEASE_BRANCHES:   # (a branch's first: what differs from the newest release branch's last)
+        base = next((b for r in reversed(RELEASE_BRANCHES) if (b := last_plans(r)[1])), "")
+    changed: list[str] = []
+    if base and subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", base], cwd=ROOT).returncode == 0:
+        paths = affected.changed_paths(base)
+        lines = affected.table_lines(base, paths)
+        changed = [p.name for p in affected.programs() if "cpp" in p.paths and affected.concerned(p, paths, lines)]
+    every = [p[0] for p in corpus_test.PROGRAMS]
+    write_plan(number, changed, every[number % PARTS::PARTS])
+    print(f"push {number} of {branch}: part {number % PARTS + 1} of {PARTS}; {len(changed)} programs changed since {base[:12] or '(no green push is known)'}: {' '.join(changed)}")
+    return 0
+
+
+def write_plan(number: int, changed: list[str], part: list[str]) -> None:
+    PLAN.mkdir(parents=True, exist_ok=True)
+    (PLAN / "plan.json").write_text(json.dumps({"number": number, "changed": changed, "part": part}), encoding="utf-8")
+
+
+def chosen(c: Command) -> list[str]:
+    """The programs of a SAMPLE job's command on this push."""
+    plan = json.loads((PLAN / "plan.json").read_text(encoding="utf-8"))
+    return sorted({*plan["changed"], *(plan["part"] if plan["number"] % c.turn[0] in c.turn[1:] else [])})
 
 
 # -- running a job -----------------------------------------------------------------------------
@@ -396,7 +475,16 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int) -> int:
         argv = [sys.executable, *c.argv[1:]]
         # (PYTHONUTF8: what the tests' CPython prints is compared as UTF-8, on Windows too)
         env = {**os.environ, "PYTHONUTF8": "1", **dict(c.env)}
-        if c.sharded:
+        if c.turn:
+            names = chosen(c)
+            if not names:
+                print(f"nothing to run on this push: {c}", flush=True)
+                continue
+            file = PLAN / f"programs-{job.commands.index(c)}.txt"
+            file.write_text("\n".join(names) + "\n", encoding="utf-8")
+            lanes = min(parallel, len(names))
+            work += [(f"{c} (of {len(names)} programs) --shard {k}/{lanes}", [*argv, "--programs", str(file), "--shard", f"{k}/{lanes}"], env) for k in range(1, lanes + 1)]
+        elif c.sharded:
             # part K/N as the parts K/NJ, (K+N)/NJ, (K+2N)/NJ ...
             for s in (shard.Shard(part.k + part.n * i, part.n * parallel) for i in range(parallel)):
                 work.append((f"{c} --shard {s.k}/{s.n}", [*argv, "--shard", f"{s.k}/{s.n}"], env))
@@ -530,6 +618,7 @@ def main() -> int:
     sub = ap.add_subparsers(dest="what", required=True)
     sub.add_parser("list")
     sub.add_parser("matrix")
+    sub.add_parser("sample")
     t = sub.add_parser("times")
     t.add_argument("run")
     o = sub.add_parser("report")
@@ -542,6 +631,8 @@ def main() -> int:
     args = ap.parse_args()
     if args.what == "matrix":
         return matrix()
+    if args.what == "sample":
+        return sample()
     if args.what == "report":
         return report(args.directory)
     if args.what == "times":

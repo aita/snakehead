@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,21 +44,22 @@ def names(matrix: str) -> set[str]:
 def sets(tmp: Path) -> None:
     push, full = plan(tmp, "0.4", "x"), plan(tmp, "work", "x\n\nCI-Jobs: full")
     every = names(full["matrix"])
+    part = {n for n in names(push["matrix"]) if n.startswith("sample-")}   # (their programs are in the other jobs, with all others)
     expect("corpus-clang" in names(push["matrix"]) and "corpus-msvc" not in names(push["matrix"]) and push["later"] == "", "a push to 0.4 is the push set")
     expect(push["whole"] == "false" and full["whole"] == "true" and full["later"] == "", "the full set at once may be tagged, a push may not")
     release = plan(tmp, "0.4", "Version 0.4.0\n\nCI-Jobs: release")
-    expect(names(release["matrix"]) == names(push["matrix"]) and names(release["matrix"]) | names(release["later"]) == every and release["whole"] == "true",
+    expect(bool(part) and names(release["matrix"]) == names(push["matrix"]) - part and names(release["matrix"]) | names(release["later"]) == every and release["whole"] == "true",
            "a release is the push set, then all the others")
     expect(names(plan(tmp, "0.4", "x\n\nCI-Jobs: corpus-gcc")["matrix"]) == names(push["matrix"]), "on a release branch no push has less than the push set")
     expect(names(plan(tmp, "work", "x\n\nCI-Jobs: corpus-gcc")["matrix"]) == {"corpus-gcc"}, "on another branch a job by name")
     nights = [names(plan(tmp, "0.4", "", f"night-{k}")["matrix"]) for k in (1, 2, 3)]
-    expect(names(push["matrix"]) | nights[0] | nights[1] | nights[2] == every, "the pushes and three nights have every job")
+    expect(names(push["matrix"]) - part | nights[0] | nights[1] | nights[2] == every, "the pushes and three nights have every job")
     every_but_one = plan(tmp, "0.4", "", " ".join(sorted(every - {"docs"})))
     expect(every_but_one["whole"] == "false", "a run without one job may not be tagged")
     expect(plan(tmp, "work", "x\n\nCI-Jobs: no-such-job") == {}, "a job that is not there is an error")
 
 
-def stub(tmp: Path, answers: dict[str, str]) -> dict[str, str]:
+def stub(tmp: Path, answers: dict[str, str], files: dict[str, Path] = {}) -> dict[str, str]:
     """An environment whose gh gives, for a path that holds a key of [answers], that JSON through the call's --jq; what it posts is kept."""
     bin_dir = tmp / "bin"
     bin_dir.mkdir(exist_ok=True)
@@ -70,8 +72,15 @@ args = sys.argv[1:]
 if "POST" in args:
     open({str(tmp / 'posted')!r}, "a").write(" ".join(args) + "\\n")
     sys.exit()
+for key, file in {({k: str(f) for k, f in files.items()})!r}.items():
+    if key in args[1]:
+        sys.stdout.buffer.write(open(file, "rb").read())
+        sys.exit()
 for key, answer in json.load(open({str(tmp / 'answers.json')!r})).items():
     if key in args[1]:
+        if "--jq" not in args:
+            print(answer)
+            sys.exit()
         sys.exit(subprocess.run(["jq", "-r", args[args.index("--jq") + 1]], input=answer, text=True).returncode)
 sys.exit("no answer: " + args[1])
 """, encoding="utf-8")
@@ -137,9 +146,55 @@ def reports(tmp: Path) -> None:
     expect("| bytes_words | corpus-gcc, corpus-msvc |\n| lists | corpus-gcc |" in r.stdout, f"the report names each failure once, with its jobs: {r.stdout}{r.stderr}")
 
 
+def samples(tmp: Path) -> None:
+    """The programs of the sample jobs: which changed since the last green push, and every part of all in turn."""
+    def git(*argv: str) -> str:
+        return subprocess.run(["git", *argv], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
+
+    base = git("rev-parse", "HEAD")
+    runs = [(4, "success", "0" * 40, "other"), (3, "failure", "1" * 40, "0.4"), (2, "success", base, "0.4"), (1, "success", "2" * 40, "0.4")]
+    zipped = tmp / "plan.zip"
+    with zipfile.ZipFile(zipped, "w") as z:
+        z.writestr("plan.json", json.dumps({"number": 11}))
+    env = stub(tmp, {"artifacts?name=push-plan": json.dumps({"artifacts": [
+        {"id": k, "expired": False, "created_at": f"2026-01-0{k}", "workflow_run": {"id": k, "head_branch": branch, "head_sha": sha}} for k, _, sha, branch in runs]}),
+        **{f"actions/runs/{k}": json.dumps({"conclusion": how}) for k, how, _, _ in runs}}, {"artifacts/3/zip": zipped})
+    # (in a clone: other tests read this tree's programs at the same time)
+    tree = tmp / "tree"
+    subprocess.run(["git", "clone", "-q", "--depth", "1", ROOT.as_uri(), str(tree)], check=True)
+    shutil.copytree(ROOT / ".github", tree / ".github", dirs_exist_ok=True)
+    for f in (ROOT / "tests").glob("*.py"):
+        shutil.copy(f, tree / "tests")
+    program = tree / "tests" / "cases" / "bytes_words.py"
+    program.write_bytes(program.read_bytes() + b"\n# (changed by ci_test.py)\n")
+    r = subprocess.run([sys.executable, str(tree / ".github" / "ci" / "ci.py"), "sample"], cwd=tree, env={**env, "CI_BRANCH": "0.4"}, capture_output=True, text=True)
+    number, changed = 0, []
+    if r.returncode == 0:
+        got = json.loads((tree / "build" / "ci-plan" / "plan.json").read_text(encoding="utf-8"))
+        number, changed = got["number"], got["changed"]
+    expect(number == 12 and "bytes_words" in changed and len(changed) < 20,
+           f"push 12 of 0.4 takes the program that changed since the last green push: {number}, {changed}\n{r.stdout}{r.stderr[-2000:]}")
+    sys.path[:0] = [str(CI), str(ROOT / "tests")]
+    import ci
+    import corpus_test
+    everything = [p[0] for p in corpus_test.PROGRAMS]
+    ci.PLAN = tmp / "ci-plan"
+    seen: dict[str, set[str]] = {}
+    for number in range(4 * ci.PARTS):
+        ci.write_plan(number, ["changed_one"], everything[number % ci.PARTS::ci.PARTS])
+        for job in ci.JOBS:
+            for c in job.commands if job.set == ci.SAMPLE else []:
+                chosen = ci.chosen(c)
+                expect("changed_one" in chosen, f"a changed program runs with {c}")
+                seen.setdefault(str(c), set()).update(chosen)
+    for command, programs in seen.items():
+        some = [c.turn for job in ci.JOBS for c in job.commands if str(c) == command and c.turn][0]
+        expect(len(some) == 1 or programs >= set(everything), f"in {4 * ci.PARTS} pushes {command} has every program")
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
-        for part in (sets, tag, night, reports):
+        for part in (sets, tag, night, reports, samples):
             here = Path(tmp, part.__name__)
             here.mkdir()
             part(here)

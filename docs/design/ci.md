@@ -92,7 +92,7 @@ On `0.3` and `0.4` nothing, or `[skip ci]`. For a release `CI-Jobs: release` in 
 ## The steps
 
 1. **Built.** The sets, the compiler's job, `Release result` and `tag.sh`, the report, the night's starter. A push no longer runs the full set.
-2. Changed programs on every toolchain, the seventh, parts by time, `threads-msvc` without its dev half.
+2. **Built.** Changed programs on every toolchain, the seventh, parts by time, `threads-msvc` without its dev half.
 3. Keys for jobs, then for programs; `verify`; the weekly run.
 4. The three checks in one build; the precompiled header for MSVC.
 
