@@ -7078,6 +7078,13 @@ static char pairs_of(const Any& a, DynPair pair, void* data)
 {
     if (is_set(a))
         return 's';
+    for (const Descriptor* d = a.object() == nullptr || known(a) ? nullptr : a.type(); d != nullptr; d = d->base)
+        if (d->module != nullptr && std::strcmp(d->module, "_enum") == 0) {   // (stdlib/_enum.py)
+            if (pair != nullptr)
+                if (Any name; object_getattr(a, "_name_", name) && !raised())
+                    pair(data, of_str(str(std::string(type_name(a)))), name);
+            return 'e';
+        }
     if (successor_of(a) != nullptr) {
         if (pair != nullptr)
             for (auto [k, v] : sdict_of(a).stable().items())
