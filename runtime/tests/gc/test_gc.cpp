@@ -1207,6 +1207,37 @@ TEST(gc_pages_that_die_in_two_steps_are_vacant)
     }
 }
 
+/* A step without a time box doubles its budget as a sweep goes on, which is for the pages it looks at: of the pages with
+ * nothing left it gives back a few, each a call of the system's. */
+TEST(gc_vacant_pages_go_back_a_few_a_step)
+{
+    snakehead::gc::Heap heap;
+    snakehead::gc::Heap::Scope here(heap);
+    static const Type plain{0, nullptr};
+    for (std::size_t made = 0; made < std::size_t{96} << 20; made += 512) {
+        void *cell = nullptr;
+        CHECK(snakehead::gc::allocate(512, &cell) == Status::ok);
+        const Type *type = &plain;
+        std::memcpy(cell, &type, sizeof type);
+        CHECK(snakehead::gc::adopt(cell, static_cast<snakehead::gc::Object *>(cell)) == Status::ok);
+    }
+    /* (the vacant pages are among the spare bytes, as they are now) */
+    std::uint64_t most = 0, highest = 0, before = 0;
+    for (int k = 0; k < 100000; ++k) {
+        CHECK(snakehead::gc::collect_step() == Status::ok);
+        const std::uint64_t now = snakehead::gc::stats().spare_bytes / snakehead::gc::page_size;
+        if (now < before)
+            most = std::max(most, before - now);
+        highest = std::max(highest, now);
+        if (now <= 16 && highest > 1000)
+            break;
+        before = now;
+    }
+    CHECK(highest > 1000);
+    CHECK(before <= 100);
+    CHECK(most > 0 && most <= 32);
+}
+
 /* A root may name an object that release() gave back, until its slot is written again (a shadow frame's): no mark takes
  * it for an object, neither while its class holds the cell nor after the cell is taken again with others; and the
  * object made in it since is marked and traced as any. */

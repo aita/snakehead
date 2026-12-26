@@ -1768,6 +1768,10 @@ void end_sweep(Heap &h, Records &r) noexcept
     }
 }
 
+/* The most vacant pages that one step gives back: each takes some microseconds, where a page swept takes a fraction of
+ * one, and a step's budget doubles as its sweep goes on (step_once()). */
+constexpr std::int64_t vacant_a_step = 32;
+
 /* Up to `budget` pages (-1: all that are left), after the stale spares and the
  * large objects (each taking one of the budget). */
 void sweep_some(Heap &h, Records &r, std::int64_t budget) noexcept
@@ -1791,7 +1795,7 @@ void sweep_some(Heap &h, Records &r, std::int64_t budget) noexcept
         if (budget < 0)
             free_stale(r, -1);
         if (sweep_done(r))
-            release_vacant(r, budget);
+            release_vacant(r, budget < 0 ? -1 : std::min(budget, vacant_a_step));
         end_sweep(h, r);
     }
 }
