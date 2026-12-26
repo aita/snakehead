@@ -1600,7 +1600,10 @@ and settle loc (target : ty) (t : ty) =
     | TVar n, t -> (
       match Hashtbl.find_opt Implicit.placeholders n with
       | Some (Implicit.PPartial (key, kind)) when not (Implicit.mentions_placeholder t) && t <> TNone ->
-        let t = if kind = "none" then union_ty loc [ (loc, t); (loc, TNone) ] else t in
+        (* (a list of `list[Any] | None` would be copied to become an Any, as a function that fills one with what it gives itself
+           makes it do: a list of Anys) *)
+        let nested = match t with TList TAny | TDict (_, TAny) | TTupleOf TAny -> mixed_now () | _ -> false in
+        let t = if kind = "none" then if nested then TAny else union_ty loc [ (loc, t); (loc, TNone) ] else t in
         Implicit.set_partial key (ty_name t);
         if mixed_now () then (Implicit.settled_some := true; raise Implicit.Settled) else raise Implicit.Restart
       | _ -> ())
