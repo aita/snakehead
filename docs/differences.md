@@ -245,6 +245,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A dataclass held by value (a frozen one, and one that `snakehead check --values` names) is the same as another whose fields
   have the same bits: of `K(x: float)`, `K(n) == K(n)` is True of a nan `n` in C++, where CPython, and the register VM, have two objects and False.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
+- `open(p)` in dynamic code takes a `str` where the type of `p` is not known when compiling: a `Path`, `bytes` or a descriptor there is a `TypeError`
+  (`expected str, got Path`), so `open(str(p))`.
 - `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` (`send() to this
   generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)

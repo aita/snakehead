@@ -226,6 +226,7 @@ PROGRAMS += [
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
     # hasattr() of a module of the program's, answered when compiling
     ("hasnames", "tests/modules/hasnames/hasnames.py", "tests/modules/hasnames/hasnames.py", []),
+    ("hastypes", "tests/modules/hastypes/hastypes.py", "tests/modules/hastypes/hastypes.py", []),
     ("importraise", "tests/modules/importraise/importraise.py", "tests/modules/importraise/importraise.py", []),
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
@@ -392,6 +393,7 @@ PROGRAMS += [
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
     # abstract methods and ones that only raise: a call gives what the others of the family give
     ("dynabstract", "tests/modules/dynabstract/abstract.py", "tests/modules/dynabstract/abstract.py", []),
+    ("dynhost", "tests/modules/dynhost/dynhost.py", "tests/modules/dynhost/dynhost.py", []),
     # methods that give None alone, overridden with a value in another module, and in the same one
     ("dynnone", "tests/modules/dynnone/dynnone.py", "tests/modules/dynnone/dynnone.py", []),
     ("dynnone_one", "tests/modules/dynnone/dynnone_one.py", "tests/modules/dynnone/dynnone_one.py", []),

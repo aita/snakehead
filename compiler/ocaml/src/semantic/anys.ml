@@ -137,7 +137,7 @@ let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.res
    objects another module makes): imported for its types alone, by a name of ours, as `if TYPE_CHECKING:`
    does (Infer asks for it, and the program is loaded again). By the module's path. *)
 let type_imports : (string, string * string) Hashtbl.t = Hashtbl.create 4
-let imports_asked = ref false
+let imports_asked = ref false   (* (or something else that wants the program loaded again) *)
 let type_name (m, c) = "_dyn_type_" ^ String.map (fun ch -> if ch = '.' then '_' else ch) m ^ "_" ^ c
 let ask_import path from =
   if not (List.mem from (Hashtbl.find_all type_imports path)) then (Hashtbl.add type_imports path from; imports_asked := true)

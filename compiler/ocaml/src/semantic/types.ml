@@ -1237,7 +1237,10 @@ let rec fresh (e : expr) =
     List.for_all (fun (x : expr) -> (match x.ty with TInt | TFloat | TStr | TBool | TBytes -> true | t -> (equal_ty t e.ty && flat) || not (holds t))) xs
   | _ -> false
 (* ... or of a type that a hint gives (a typed module's result too): copied, as docs/differences.md says *)
-let hinted_value (e : expr) = hinted_place e || match e.e with
+let hinted_temps : (int, unit) Hashtbl.t = Hashtbl.create 16   (* the compiler's own names that hold one for a moment: an item of a loop, a part of an unpacking *)
+let rec hinted_value (e : expr) = hinted_place e || match e.e with
+  | Local v -> Hashtbl.mem hinted_temps v.vid
+  | Index (x, _) -> hinted_value x
   | Call (Func f, _, _) ->
     (not (Hashtbl.mem mixed_mods f.fmod)) || (match f.fast.body with st :: _ -> Hashtbl.mem hinted_rets (f.fmod, st.sloc) | [] -> false)
   | Call (Method m, _, _) ->
@@ -1255,9 +1258,34 @@ let takes_anys (ps : param list) =
   List.for_all (fun p -> match p.pkind with VarArgs -> p.pty = TTupleOf TAny | KwArgs -> p.pty = TDict (TStr, TAny) | _ -> p.pty = TAny) ps
 let any_defs : (int, unit) Hashtbl.t = Hashtbl.create 8
 
+(* Whether the program asks which object a value is, `x is y` or id(x), of values that may be tuples (once seen, so for
+   all later loads), and whether this load made typed tuples into Anys because it was not known to: a new
+   object each time, which nothing else shows of a tuple of plain values *)
+let identity_asked = ref false
+let tuples_made = ref false
+let note_identity () =
+  if not !identity_asked && not (Stdmods.is_std_module !cur_mod && not (String.ends_with ~suffix:"_dyn_operator" !cur_mod)) then begin
+    identity_asked := true;
+    if !tuples_made then Anys.imports_asked := true
+  end
+let rec may_be_tuple = function
+  | TAny | TTuple _ | TTupleOf _ -> true
+  | TOptional t | TMaybe t -> may_be_tuple t
+  | TUnion ts -> List.exists may_be_tuple ts
+  | _ -> false
+(* (not one that may hold a container, whose repr could lead back to the tuple) *)
+let rec plain_tuple = function
+  | TTuple ts -> List.for_all plain_tuple ts
+  | TTupleOf t | TOptional t -> plain_tuple t
+  | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ -> true
+  | _ -> false
+let loop_over : expr option ref = ref None   (* what the loop being checked iterates over *)
 (* `a = b = (1, x)`: the held tuple, the Any that every target of an Any takes (CPython has one
    tuple there: `a is b`), and how many took it *)
 let one_box : (var * var * int ref) option ref = ref None
+let note_temp (v : var) (from : expr) =
+  (* (`_dyn_` ones are Dynamic's) *)
+  if (String.starts_with ~prefix:"$" v.vname || String.starts_with ~prefix:"_dyn_" v.vname) && hinted_value from then Hashtbl.replace hinted_temps v.vid ()
 let to_any loc (e : expr) =
   match (e.e, !one_box) with
   | Local v, Some (held, box, taken) when v == held -> incr taken; { e with e = Local box; ty = TAny }
@@ -1266,6 +1294,7 @@ let to_any loc (e : expr) =
     if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
     match (e.e, e.ty) with
     (* (its identity: `is`, and a repr that leads back to it, see a new one each time) *)
+    | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) && plain_tuple e.ty && not !identity_asked -> tuples_made := true
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) -> error loc "a %s made into an Any would be another object" (ty_name e.ty)
     | _, TFunc (_, r) when copied r -> error loc "a function of %s made into an Any" (ty_name e.ty)
     | FuncRef f, _ -> Hashtbl.replace Anys.reached (Value f.name) ()

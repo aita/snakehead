@@ -3635,6 +3635,9 @@ and as_family fs loc (k : cls) (x : expr) =
 (* The same of operands already checked *)
 and compare_checked fs loc ops xs =
   let one s = [ mk_stmt s loc ] in
+  List.iteri (fun k op -> match op with
+      | A.Is | A.IsNot when Types.may_be_tuple (List.nth xs k).ty && Types.may_be_tuple (List.nth xs (k + 1)).ty -> Types.note_identity ()
+      | _ -> ()) ops;
   match (ops, xs) with
   | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ] when Cdata_check.is_cdata x.ty || Cdata_check.is_cdata y.ty ->
     Cdata_check.compare loc op x y
@@ -4978,6 +4981,7 @@ and settled_types () = not (!Implicit.active && !Implicit.unresolved > 0)
 
 and builtin_fn fs loc ~typed n args kws =
   let one () = match simple_args fs loc n args kws 1 with [ x ] -> x | _ -> assert false in
+  if n = "id" then Types.note_identity ();
   let empty_literal = match args with
     | [ { desc = A.List [] | A.Tuple [] | A.Dict ([], []); _ } ] -> kws = []
     | [ { desc = A.Call ({ desc = A.Name (("list" | "set" | "dict" | "tuple") as c); _ }, [], []); _ } ] -> kws = [] && builtin_name fs c
@@ -8795,7 +8799,7 @@ and overload_call ?self ?name fs loc (fn : func) (args : A.expr list) kws =
   let takes_file = opens_file fn in
   let pos = match pos with
     | x :: rest when x.ty = TAny && dynamic_now () && fn.name = "open" && std && not takes_file ->
-      expect_ty x.loc ~target:TStr x :: rest
+      into true (fun () -> expect_ty x.loc ~target:TStr x) :: rest
     | _ -> pos in
   let picked () =
     overload_pick ~skip:(if self = None then 0 else 1) fs loc (Option.value name ~default:fn.name) ~std (List.map fst (Hashtbl.find overloads (func_key fn))) fn.fsig pos named
@@ -8814,7 +8818,7 @@ and overload_call ?self ?name fs loc (fn : func) (args : A.expr list) kws =
     List.iter (fun (n, _) -> if not (List.exists (fun p -> p.pname = n) params) then error loc "open() has no parameter %s" n) named;
     let slots = List.mapi (fun i p ->
         match (List.nth_opt pos i, List.assoc_opt p.pname named, p.pdefault) with
-        | Some x, _, _ | None, Some x, _ -> expect_ty x.loc ~target:p.pty x
+        | Some x, _, _ | None, Some x, _ -> into true (fun () -> expect_ty x.loc ~target:p.pty x)
         | None, None, Some d -> d
         | None, None, None -> error loc "missing argument %s" p.pname) params in
     to_any loc (mk (Call (Func any, slots, List.init (List.length params) Fun.id)) any.fsig.ret loc)
@@ -8963,7 +8967,7 @@ and overload_pick ?(skip = 0) fs loc name ~std (sigs : signature list) (impl : s
   let index nm = Option.get (List.find_index (fun (p : param) -> p.pname = nm) params) in
   let slots = List.map (fun (p : param) ->
       match List.assoc_opt p.pname given with
-      | Some x -> expect_ty x.loc ~target:p.pty x
+      | Some x -> if std then into true (fun () -> expect_ty x.loc ~target:p.pty x) else expect_ty x.loc ~target:p.pty x
       | None -> (match p.pdefault with Some d -> d | None -> error loc "missing argument %s" p.pname)) params in
   let order = List.map (fun (nm, _) -> index nm) given in
   let order = order @ List.filter (fun i -> not (List.mem i order)) (List.init (List.length params) Fun.id) in
@@ -12438,19 +12442,22 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
     | [] -> false in
   let orelse = [] in
   let name, body = loop_target fs loc target source_body in
+  loop_over := None;
   (* the loop variable, of the element type [ty]; then the loop ([make]) of it and the body *)
   let loop ty make =
     match target.desc, (if fs.comp_state = None then lookup_local fs name else None) with
     | A.Name _, Some v when fs.comp_state = None && not (equal_ty v.vty ty)
-                              && (assignable ~target:v.vty ty || member_of_union ~target:v.vty ty || (v.vty = TAny && mixed_now ())) ->
+                              && (assignable ~target:v.vty ty || member_of_union ~target:v.vty ty || (v.vty = TAny && dynamic_now ())) ->
       (* a variable of a wider type (`for v in ["b"]` of a `v: str | None`, or an Any of dynamic code): assigned from
          a hidden one *)
       let item = Hidden.item target.loc in
       let first_line = { loc with end_line = loc.line; end_col = loc.col } in
       let var = declare_var fs target.loc item ty in
+      Option.iter (note_temp var) !loop_over;
       loop_body fs loc ({ A.s = A.Assign ([ target ], A.mk (A.Name item) target.loc); sloc = first_line } :: body) (make var)
     | _ ->
     let var = declare_var fs target.loc name ty in
+    Option.iter (note_temp var) !loop_over;
     loop_body fs loc body (make var) in
   (* a range whose step dynamic code computes: its object, iterated *)
   let computed_step = function
@@ -12627,6 +12634,7 @@ and range_args fs loc (args : A.expr list) =
 and for_iterate fs (iter : A.expr) loop (it : expr) =
   let it = enum_class_value fs (settle (Raises "'NoneType' object is not iterable") it) in
   let it = match it.ty with TSet _ -> as_seq it | _ -> it in
+  loop_over := Some it;
   match it.ty with
   | TList t -> loop t (fun var b -> ForList (var, it, b))
   | TTupleOf t -> loop t (fun var b -> ForList (var, as_seq it, b))
@@ -14426,6 +14434,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     let x = into (match known with Some v -> hinted_var v | None -> false) (fun () ->
         check_expr fs ?expected:(Option.map (fun (v : var) -> v.vty) known) value) in
     let var, x = assign_var fs loc n x in
+    note_temp var x;
     one (Assign (var, x))
   | A.Attribute (b, f) when is_self fs b && fs.in_init && find_field (Option.get fs.self_cls) f = None
                             && const_owner (Option.get fs.self_cls) f = None
@@ -15027,11 +15036,13 @@ and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
       | _ -> false in
     let held = List.mapi (fun k ((n : A.expr), t) -> if differs n t then Some (Hidden.unpacked n.loc k) else None) (List.combine names ts) in
     let vars =
-      List.map2 (fun ((n : A.expr), t) held ->
-          match (n.desc, held) with
-          | _, Some h -> Hashtbl.replace fs.local_names h (); declare_var fs n.loc h t
-          | A.Name n', None -> declare_var fs n.loc n' t
-          | _ -> error n.loc "only names are supported when unpacking") (List.combine names ts) held
+      List.mapi (fun k (((n : A.expr), t), held) ->
+          let v = match (n.desc, held) with
+            | _, Some h -> Hashtbl.replace fs.local_names h (); declare_var fs n.loc h t
+            | A.Name n', None -> declare_var fs n.loc n' t
+            | _ -> error n.loc "only names are supported when unpacking" in
+          note_temp v (match x.e with TupleLit xs when List.length xs = List.length names -> List.nth xs k | _ -> x);
+          v) (List.combine (List.combine names ts) held)
     in
     let unpack = one (Unpack (vars, x)) in   (* (made first: ids go up in the order statements run) *)
     unpack @ List.concat (List.map2 (fun (n : A.expr) -> Option.fold ~none:[] ~some:(fun h -> assign_part fs loc n (a_name h n.loc))) names held)

@@ -99,6 +99,8 @@ type unit_ = {
   mutable parsed : A.module_;  (** the module as parsed (without its __future__ imports), for a second pass *)
   defs0 : (string, A.stmt) Hashtbl.t;  (** [defs] before its imports are walked, for a second pass *)
   mutable stack_at : string list;  (** the modules being loaded when it was, itself first (a second pass sees the same) *)
+  mutable types_at : string list;  (** ... and those of them whose `if TYPE_CHECKING:` imports were *)
+  mutable types_only : string list;  (** the names that only its `if TYPE_CHECKING:` blocks import *)
 }
 
 (* Modules Snakehead knows itself, and the first parts of their names. *)
@@ -280,7 +282,7 @@ let relative_to dir file =
 let new_unit ~pyname ~cname ~path ~display ~rel ~package ast =
   { pyname; cname; path; display; rel; package; ast; defs = Hashtbl.create 16; names = Hashtbl.create 16;
     aliases = Hashtbl.create 8; exported = Hashtbl.create 4; deps = []; top_lines = Hashtbl.create 16; foreign = Hashtbl.create 4;
-    parsed = ast; defs0 = Hashtbl.create 16; stack_at = [] }
+    parsed = ast; defs0 = Hashtbl.create 16; stack_at = []; types_at = []; types_only = [] }
 
 (* The imports that closed an import cycle, in the order the loader met them: the importing
    module's and the imported module's Python names, the importing file and the import's
@@ -534,6 +536,40 @@ let top_use (u : unit_) n =
 (* Whether module [m] is still being loaded by a module that [u]'s loading started (a package
    whose __init__.py imports the submodule [u]): not [u] itself. *)
 let still_loading st (u : unit_) m = m <> u.pyname && List.mem m st.stack
+
+(* The modules whose `if TYPE_CHECKING:` imports are being loaded *)
+let loading_types : string list ref = ref []
+
+(* Whether [m], still being loaded, is so for the types of its `if TYPE_CHECKING:` block alone: when the
+   program runs, none of its imports leads to [u], so that it is whole where [u] asks *)
+let for_types_alone st (u : unit_) m =
+  let seen = Hashtbl.create 8 in
+  let rec leads n =
+    n = u.pyname || not (Hashtbl.mem seen n) && begin
+      Hashtbl.replace seen n ();
+      match find_file st n, Hashtbl.find_opt st.units n with
+      | None, _ -> false
+      | Some (path, _), _ when Stdmods.in_dir path -> false
+      | _, None -> true   (* (not read yet: it may) *)
+      | _, Some v -> List.exists leads (imported v)
+    end
+  and imported (v : unit_) =
+    let rec every (b : A.stmt list) = List.concat_map (fun (s : A.stmt) ->
+        (match s.s with
+         | A.Import aliases -> List.map (fun (a : A.alias) -> a.aname) aliases
+         | A.ImportFrom (m, names, level) ->
+           let parts = String.split_on_char '.' (Option.value v.package ~default:"") in
+           let base = if level = 0 then "" else String.concat "." (List.filteri (fun j _ -> j <= List.length parts - level) parts) in
+           let from = match m with Some m when base = "" -> m | Some m -> base ^ "." ^ m | None -> base in
+           from :: List.map (fun (a : A.alias) -> from ^ "." ^ a.aname) names
+         | A.FunctionDef f -> every f.body
+         | A.ClassDef c -> every c.cbody
+         | _ -> []) @ List.concat_map every (W.blocks s)) b in
+    (* (a.b.c runs a and a.b too) *)
+    List.concat_map (fun n ->
+        let parts = String.split_on_char '.' n in
+        List.mapi (fun i _ -> String.concat "." (List.filteri (fun j _ -> j <= i) parts)) parts) (every v.parsed.body) in
+  List.mem m !loading_types && (match Hashtbl.find_opt st.units m with Some v -> not (List.exists leads (imported v)) | None -> false)
 
 (* Whether `from absolute import names` in [u] takes only submodules of a package still being
    loaded (`from . import b` in pkg/a.py while pkg/__init__.py imports a): CPython imports each
@@ -849,7 +885,7 @@ and load_unit ?(again = false) st (u : unit_) =
   Syntax.Diag.file := u.display;
   let ast =
     if again then begin
-      st.stack <- u.stack_at;
+      st.stack <- u.stack_at; loading_types := u.types_at;
       Hashtbl.reset u.defs;
       Hashtbl.iter (Hashtbl.replace u.defs) u.defs0;
       Hashtbl.filter_map_inplace (fun (c, _, _) uses -> if c = u.cname then None else Some uses) W.top_uses;
@@ -859,7 +895,7 @@ and load_unit ?(again = false) st (u : unit_) =
     else begin
       Hashtbl.replace st.units u.pyname u;
       st.stack <- u.pyname :: st.stack;
-      u.stack_at <- st.stack;
+      u.stack_at <- st.stack; u.types_at <- !loading_types;
       Hashtbl.replace st.provisional u.pyname ();
       let source () =
         let src, parsed = match given_or_made u.path with
@@ -974,6 +1010,7 @@ and load_unit ?(again = false) st (u : unit_) =
           | _ -> [ s ]) ast.body in
       u.parsed <- { A.body = parsed };
       u.ast <- ast;
+      u.types_only <- Hashtbl.fold (fun n () acc -> n :: acc) (W.type_only_names ast.body) [];
       ast
     end in
 
@@ -1132,7 +1169,8 @@ and load_unit ?(again = false) st (u : unit_) =
            checker but none is run, so their markers are dropped. The standard modules' imports
            move to the module's top, where the checker binds them (a typing name emits nothing);
            the block stays, with its imports taken out, for the checker to read. *)
-        let hoisted = List.concat_map (fun (st : A.stmt) ->
+        loading_types := u.pyname :: !loading_types;
+        let hoisted = Fun.protect ~finally:(fun () -> loading_types := List.tl !loading_types) @@ fun () -> List.concat_map (fun (st : A.stmt) ->
             match st.s with
             | A.Import _ | A.ImportFrom _ ->
               List.filter (fun (r : A.stmt) -> match r.s with A.Import _ | A.ImportFrom _ -> true | _ -> false)
@@ -1217,7 +1255,7 @@ and load_unit ?(again = false) st (u : unit_) =
   statement_defs ~again:true u u.ast.body;
   u.ast <- { body = u.ast.body @ st.hoisted };
   st.hoisted <- saved_hoisted;
-  if again then st.stack <- []
+  if again then (st.stack <- []; loading_types := [])
   else begin
     st.stack <- List.tl st.stack;
     st.order <- st.order @ [ u ]
@@ -1535,7 +1573,8 @@ and module_has st (u : unit_) (env : env) m x loc =
   match find_file st m with
   | _ when module_of env (m ^ "." ^ x) <> None -> true   (* (a submodule that is imported) *)
   | Some (path, _) when not (Stdmods.in_dir path) ->
-    if still_loading st u m then unsure "it is being imported (an import cycle), and what it defines by then is not known when compiling";
+    let whole = not (still_loading st u m) || for_types_alone st u m in
+    if not whole then unsure "it is being imported (an import cycle), and what it defines by then is not known when compiling";
     let v = require st u m loc in
     let rec binds (s : A.stmt) = W.def_name s = Some x || (match s.s with
         | A.Assign (ts, _) -> List.exists (fun (t : A.expr) -> List.mem x (W.target_names t)) ts
@@ -1543,7 +1582,9 @@ and module_has st (u : unit_) (env : env) m x loc =
         | _ -> false) in
     let dropped (s : A.stmt) = match s.s with A.Delete ts -> List.exists (fun (t : A.expr) -> t.desc = A.Name x) ts | _ -> false in
     if List.exists dropped v.ast.body then unsure (Printf.sprintf "whether %s is there still is known only when the program runs" x);
-    if List.exists binds v.ast.body || Hashtbl.mem v.names x || Hashtbl.mem v.aliases x then true
+    let imports (s : A.stmt) = List.mem x (W.import_names s) in
+    if List.mem x v.types_only then false
+    else if List.exists binds v.ast.body || List.exists imports v.ast.body || Hashtbl.mem v.names x || Hashtbl.mem v.aliases x then true
     else if List.mem x [ "__name__"; "__file__"; "__doc__"; "__dict__"; "__spec__"; "__loader__"; "__package__"; "__builtins__" ] then true
     else if Hashtbl.mem v.defs x then unsure (Printf.sprintf "whether %s is assigned is known only when the program runs" x)
     else false
@@ -3072,7 +3113,7 @@ let forget_sources () =
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
-  Anys.reset (); Types.typed_rules := false; Types.typed_takes := false;
+  Anys.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
   Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false; Const_params.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
@@ -3086,6 +3127,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
       else if !Anys.trial then (Anys.trial := false; go false)
+      else if !Anys.imports_asked then go false   (* (the program asks for an identity: Types.note_identity) *)
       else p
     | exception Class_consts.Load_again ->
       (* (with fewer copies other functions are called: what was reached is asked again) *)
@@ -3155,7 +3197,7 @@ and load_program_once ~again ~project source : program =
   Def_defaults.reset ~again;
   Syntax.Place.project_dir := Option.map Filename.dirname project.pfile;
   through_object := [];
-  closing := [];
+  closing := []; loading_types := [];
   cycle_rejected := None;
   Guards.reset ();
   Hashtbl.reset fn_copies;
@@ -3321,7 +3363,7 @@ and load_program_once ~again ~project source : program =
     if !Anys.imports_asked then raise Anys.Widened;
     reset_check ();
     Anys.start_run ();
-    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
+    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_temps; Types.tuples_made := false; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
     Syntax.Implicit_import.warn_unclosed ();

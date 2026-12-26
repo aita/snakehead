@@ -120,6 +120,10 @@ Else the first of these that adds any (`Anys.widen`):
 5. in the functions around it: those it names, that name it or are of its class, then those around them;
 6. in the program.
 
+A typed tuple made into an Any is a new object each time, which only `x is y` of two values that may be tuples or `id(x)` can
+tell. A program that asks neither (`Types.note_identity`) lets a tuple of plain values go into one; where the first
+such question is met after that, the program is loaded again with every tuple held as one object.
+
 The last step is the old mode, so whatever compiled still does, and the runs end: each adds at least one of
 finitely many names. Of 428 programs of the tests that compile with their hints taken out, it is reached by 4. A name that only a
 def, a class or an import binds, a comprehension's variable and an attribute that no code assigns are never added.
