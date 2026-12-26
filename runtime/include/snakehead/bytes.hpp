@@ -50,6 +50,8 @@ struct ByteArrayObject : ContainerObject {
 };
 
 namespace detail {
+// s, `times` times, to `out`
+void write_repeated(std::uint8_t* out, std::string_view s, std::size_t times);
 // One more (or, with -1, one fewer) buffer lent of o's bytes, a bytearray or an array: counted by its
 // address, which alone is read when a buffer ends (the same collection may have freed o).
 void count_lent(const Object* o, int change);
@@ -824,7 +826,7 @@ public:
     // deletes them: ValueError otherwise)
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, ByteView values) const
     {
-        if (!replace_slice(start, stop, 1, std::string(values.view()))) [[unlikely]]
+        if (!replace_slice(start, stop, 1, values.view())) [[unlikely]]
             detail::raise_lent();
     }
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, ByteView values) const
@@ -871,13 +873,10 @@ public:
             count = copy.size() * static_cast<std::uint64_t>(times > 0 ? times : 0);
         if (count != copy.size() && detail::held_fast(a.o_))
             return false;
-        a.o_->items.clear();
-        a.o_->items.reserve(static_cast<std::size_t>(count));
+        a.o_->items.assign(static_cast<std::size_t>(count), std::uint8_t{0});
         if (count == 0)
             return true;
-        for (std::int64_t k = 0; k < times; ++k)
-            a.o_->items.insert(a.o_->items.end(), reinterpret_cast<const std::uint8_t*>(copy.data()),
-                               reinterpret_cast<const std::uint8_t*>(copy.data()) + copy.size());
+        detail::write_repeated(&*a.o_->items.begin(), copy, static_cast<std::size_t>(times));
         return true;
     }
 
@@ -936,7 +935,8 @@ private:
     static bytearray make_count(Int n);
     static bytearray make_ints(const list<Int>& xs);
     static std::string extended_slice_message(std::int64_t given, std::int64_t positions);
-    bool replace_slice(Bound start, Bound stop, Int step, const std::string& values) const;
+    // (values: with step 1 they may be this bytearray's own)
+    bool replace_slice(Bound start, Bound stop, Int step, std::string_view values) const;
     // the place index names, or -1 (the bytearray's lock held)
     SNAKEHEAD_INLINE std::int64_t position(std::int64_t i) const { return position_in(i, o_->items.size()); }
     // the same by the length shown: -1 of a shared one
@@ -990,14 +990,18 @@ A operator+(const A& a, const B& b)
     return A::from(out);
 }
 namespace detail {
-// b * n (of_bytes) and ba * n: SPEC.md 4.3's memory rule, its error left pending
-std::string repeat_bytes(std::string_view s, Int times, bool of_bytes);
+// b * n and ba * n: SPEC.md 4.3's memory rule, its error left pending
+bytes repeat_bytes(std::string_view s, Int times);
+std::string repeat_bytearray(std::string_view s, Int times);
 }
 template <class A>
     requires is_byte_seq<A>
 SNAKEHEAD_INLINE A operator*(const A& a, Int times)
 {
-    return A::from(detail::repeat_bytes(a.view(), times, std::is_same_v<A, bytes>));
+    if constexpr (std::is_same_v<A, bytes>)
+        return detail::repeat_bytes(a.view(), times);
+    else
+        return A::from(detail::repeat_bytearray(a.view(), times));
 }
 template <class A>
     requires is_byte_seq<A>

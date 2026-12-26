@@ -322,7 +322,7 @@ std::string bytearray::extended_slice_message(std::int64_t given, std::int64_t p
     return "attempt to assign bytes of size " + std::to_string(given) + " to extended slice of size " + std::to_string(positions);
 }
 
-bool bytearray::replace_slice(Bound start, Bound stop, Int step, const std::string& values) const
+bool bytearray::replace_slice(Bound start, Bound stop, Int step, std::string_view values) const
 {
     const LockedWrite hold(o_);
     const auto n = static_cast<std::int64_t>(o_->items.size());
@@ -331,7 +331,12 @@ bool bytearray::replace_slice(Bound start, Bound stop, Int step, const std::stri
     if (r.step != 1 && r.count != static_cast<std::int64_t>(values.size())) [[unlikely]]
         return true;   // (another thread resized it since the count was checked)
     if (r.step == 1) {
-        if (static_cast<std::int64_t>(values.size()) != r.count && detail::held_fast(o_)) [[unlikely]]
+        if (static_cast<std::int64_t>(values.size()) == r.count) {   // as many: in place
+            if (r.count != 0)
+                std::memmove(&o_->items[static_cast<std::size_t>(r.start)], v, values.size());
+            return true;
+        }
+        if (detail::held_fast(o_)) [[unlikely]]
             return false;
         const std::int64_t lo = r.start, hi = r.start + r.count;
         std::vector<std::uint8_t> next(o_->items.begin(), o_->items.begin() + lo);
@@ -711,19 +716,36 @@ std::int64_t compare_bytes(std::string_view a, std::string_view b)
     return c < 0 ? -1 : (c > 0 ? 1 : 0);
 }
 
-std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
+namespace {
+// The rounds of s * times (0: nothing to make, or the error of its size is pending). CPython: a bytes past
+// 2**63 - 1 is an OverflowError, a bytearray's a MemoryError
+std::size_t repeat_rounds(std::string_view s, Int times, bool of_bytes)
 {
     std::int64_t n;
     if (!detail::count_fits(times, n) || n <= 0 || s.empty())
-        return std::string();
-    // CPython: a bytes past 2**63 - 1 is an OverflowError, a bytearray's a MemoryError
+        return 0;
     const std::uint64_t count = request_bytes(s.size(), static_cast<std::uint64_t>(n));
-    if (!bytes_fit(count, of_bytes ? std::uint64_t{INT64_MAX} : UINT64_MAX, "repeated bytes are too long")) [[unlikely]]
-        return std::string();
-    std::string out;
-    out.reserve(s.size() * static_cast<std::size_t>(n));
-    for (std::int64_t k = 0; k < n; ++k)
-        out += s;
+    return bytes_fit(count, of_bytes ? std::uint64_t{INT64_MAX} : UINT64_MAX, "repeated bytes are too long") ? static_cast<std::size_t>(n) : 0;
+}
+}  // namespace
+
+void write_repeated(std::uint8_t* out, std::string_view s, std::size_t times) { snk_bytes_repeat(reinterpret_cast<char*>(out), s.data(), s.size(), times); }
+
+bytes repeat_bytes(std::string_view s, Int times)
+{
+    const std::size_t n = repeat_rounds(s, times, true);
+    if (n == 0)
+        return bytes(std::string_view());
+    BytesObject* const o = new_zero_bytes(s.size() * n);
+    snk_bytes_repeat(reinterpret_cast<char*>(o->data()), s.data(), s.size(), n);
+    return bytes::of_object(o);
+}
+
+std::string repeat_bytearray(std::string_view s, Int times)
+{
+    std::string out(s.size() * repeat_rounds(s, times, false), '\0');
+    if (!out.empty())
+        snk_bytes_repeat(out.data(), s.data(), s.size(), out.size() / s.size());
     return out;
 }
 
