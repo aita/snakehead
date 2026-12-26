@@ -44,10 +44,10 @@ Instructions of one operation on a dict or a set of dynamic code, before and aft
 | `d.get(k)` | 343 | 341 |
 | `x in s` | 383 | 373 |
 | `s.add(x)` | 225 | 227 |
-| `len(d)` | 60 | 62 |
+| `len(d)` | 60 | 64 |
 | `d is s` | 97 | 100 |
-| a step of `for k in d`, of `for x in s` | 139, 163 | 149, 168 |
-| `d[k] = v; d.pop(k)` | 1184 | 1210 |
+| a step of `for k in d`, of `for x in s` | 157, 163 | 150, 157 |
+| `d[k] = v; d.pop(k)` | 1184 | 1160 |
 
 A program without dynamic code has the C++ it had. One with it grows where a class or a function has such a type, and what was a refusal is now an entry.
 

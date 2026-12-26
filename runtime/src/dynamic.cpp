@@ -1479,6 +1479,9 @@ struct TableIter final : DynIterator {
     int mode = 0;            // of a dict: 0 the keys, 1 the values, 2 the items
     bool back = false;       // reversed(): from the entry index down to the first
     bool typed = false;      // `index` is a place of the TypedTable's
+    // what `over` was when the walk began, asked once: the step looks at the table of that form as long as it has the size it
+    // had then. One that typed code took meanwhile (become, take_strs) left it empty
+    enum Form : std::uint8_t { Any_form, Own_dict, Own_set } form = Any_form;
     std::int64_t index = 0, used = 0, left = 0;
     bool next(Any& out) override;
     void trace_fields(Tracer& t) const { trace(t, over); }
@@ -3937,7 +3940,7 @@ enum class TableStep : std::uint8_t { found, ended, size_changed, keys_changed }
 
 // a step over the entries of a dict's table (CPython's dictiter)
 template <class T, class KeyAny>
-TableStep dict_iter_next(TableIter& it, const T& t, KeyAny key_any, Any& key, Any& value)
+SNK_AT_ONCE TableStep dict_iter_next(TableIter& it, const T& t, KeyAny key_any, Any& key, Any& value)
 {
     if (it.used != t.used) {
         it.used = -1;   // (it raises again at a later step)
@@ -3965,7 +3968,7 @@ TableStep dict_iter_next(TableIter& it, const T& t, KeyAny key_any, Any& key, An
     return TableStep::found;
 }
 
-TableStep set_iter_next(TableIter& it, const SetObj* s, Any& key)   // (CPython's setiter)
+SNK_AT_ONCE TableStep set_iter_next(TableIter& it, const SetObj* s, Any& key)   // (CPython's setiter)
 {
     if (it.used != s->used) {
         it.used = -1;
@@ -4012,21 +4015,41 @@ TableStep typed_iter_next(TableIter& it, const TypedTable* t, bool set, Any& key
     return TableStep::found;
 }
 
-// ... of one that typed code may hold, in either form
+// ... of whatever it walks: one that typed code may hold, in either form, or one whose size changed since the walk began
 struct Stepped {
-    TableStep step;
+    TableStep step = TableStep::ended;
     Any key, value;
 };
 #if defined(__clang__) || defined(__GNUC__)
 [[gnu::noinline]]
 #endif
-Stepped held_iter_next(TableIter& it, const Any& from, bool set)
+Stepped any_iter_next(TableIter& it, const Any& from)
 {
-    Any key, value;
-    const auto strs = set ? std::nullopt : strs_of(from);
-    const TableStep step = strs ? dict_iter_next(it, strs->object()->table, [](const str& k) { return of_str(k); }, key, value)
-                                : typed_iter_next(it, typed_of(from), set, key, value);
-    return {step, key, value};
+    Stepped r;
+    if (it.over.is_none())
+        return r;
+    if (is_set(from)) {
+        SetObj* const own = set_write(from);
+        r.step = own != nullptr ? set_iter_next(it, own, r.key) : typed_iter_next(it, typed_of(from), true, r.key, r.value);
+    } else if (const auto own = own_dict(from))
+        r.step = dict_iter_next(it, own->object()->table, [](const AnyKey& k) { return k.a; }, r.key, r.value);
+    else if (const auto strs = strs_of(from))
+        r.step = dict_iter_next(it, strs->object()->table, [](const str& k) { return of_str(k); }, r.key, r.value);
+    else
+        r.step = typed_iter_next(it, typed_of(from), false, r.key, r.value);
+    return r;
+}
+
+// what a step gives, or its error
+SNK_AT_ONCE bool stepped(const TableIter& it, const Any& from, TableStep step, const Any& key, const Any& value, Any& out)
+{
+    if (step == TableStep::found) [[likely]]
+        return out = it.mode == 0 ? key : it.mode == 1 ? value : tuple_any(list<Any>{key, value}), true;
+    if (step == TableStep::size_changed)
+        raise_built(FaultKind::RuntimeError, [&] { return std::string(is_set(from) ? "Set" : "dictionary") + " changed size during iteration"; });
+    else if (step == TableStep::keys_changed)
+        raise_kind(FaultKind::RuntimeError, "dictionary keys changed during iteration", 40);
+    return false;
 }
 
 bool TableIter::next(Any& out)
@@ -4034,35 +4057,23 @@ bool TableIter::next(Any& out)
     const Any from = load(over);
     if (from.is_none())
         return false;
-    bool set = false;
     Any key, value;
-    TableStep step = TableStep::ended;
+    TableStep step;
     {
-        const LockedPair hold(this, from.object());
-        if (!over.is_none()) {   // (first what dynamic code alone holds)
-            if (const auto own = own_dict(from)) {
-                step = dict_iter_next(*this, own->object()->table, [](const AnyKey& k) { return k.a; }, key, value);
-            } else {
-                set = is_set(from);
-                if (SetObj* const s = set ? set_write(from) : nullptr; s != nullptr) {
-                    step = set_iter_next(*this, s, key);
-                } else {
-                    const Stepped r = held_iter_next(*this, from, set);
-                    step = r.step;
-                    key = r.key;
-                    value = r.value;
-                }
-            }
+        Object* const o = from.object_unchecked();
+        const LockedPair hold(this, o);
+        if (form == Own_dict && !over.is_none() && static_cast<DictObject<AnyKey, Any>*>(o)->table.used == used) [[likely]] {
+            step = dict_iter_next(*this, static_cast<DictObject<AnyKey, Any>*>(o)->table, [](const AnyKey& k) { return k.a; }, key, value);
+        } else if (form == Own_set && !over.is_none() && static_cast<SetObj*>(o)->used == used) [[likely]] {
+            step = set_iter_next(*this, static_cast<SetObj*>(o), key);
+        } else {
+            const Stepped r = any_iter_next(*this, from);
+            step = r.step;
+            key = r.key;
+            value = r.value;
         }
     }
-    if (step == TableStep::size_changed)
-        return raise_built(FaultKind::RuntimeError, [&] { return std::string(set ? "Set" : "dictionary") + " changed size during iteration"; }), false;
-    if (step == TableStep::keys_changed)
-        return raise_kind(FaultKind::RuntimeError, "dictionary keys changed during iteration", 40), false;
-    if (step == TableStep::ended)
-        return false;
-    out = set || mode == 0 ? key : mode == 1 ? value : tuple_any(list<Any>{key, value});
-    return true;
+    return stepped(*this, from, step, key, value, out);
 }
 
 // iter(v): an iterator itself; a list's or a tuple's items live; a range's; a dict's, a
@@ -4112,12 +4123,25 @@ Any make_iter(const Any& v, bool stepped = true)
 {
     if (v.type() == list_desc() || is_plain_tuple(v)) [[likely]]
         return seq_iter(v);
-    if (is_set(v) || is_dict(v) || view_kind(v) >= 0) {
+    const bool set = is_set(v);
+    if (const int view = set ? 0 : view_kind(v); set || view >= 0 || is_dict(v)) {
         TableIter* it = make<TableIter>();
-        it->over = stored_new(it, view_kind(v) >= 0 ? view_dict(v) : v);
-        it->mode = view_kind(v) >= 0 ? view_kind(v) : 0;
+        it->over = stored_new(it, !set && view >= 0 ? view_dict(v) : v);
+        it->mode = std::max(view, 0);
         it->typed = v.type() == &TypedTable::descriptor;   // (of one that became one: at its first step)
-        it->used = it->left = is_set(v) ? set_size(v) : dict_len(it->over);
+        // (an empty one has its size when typed code took it, too: asked at each step)
+        if (set) {
+            on_set(v, either{[&](SetObj* s) { it->used = set_len(s), it->form = it->used != 0 ? TableIter::Own_set : TableIter::Any_form; },
+                             [&](TypedTable* t) { it->used = t->kind->size(t->of); }});
+        } else {
+            const auto own = own_dict(it->over);
+            it->used = own ? own->size().value() : 0;
+            if (it->used != 0)
+                it->form = TableIter::Own_dict;
+            else
+                it->used = dict_len(it->over);
+        }
+        it->left = it->used;
         return Any::of_object(&TableIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(it)));
     }
     if (is_iter(v))
