@@ -28,7 +28,7 @@ import snakehead;
 namespace snk::_dyn_heapq {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::tuple_of;
 
 }  // namespace snk::_dyn_heapq
 
@@ -76,30 +76,29 @@ struct merge final : Generator<Any, Any, Any> {
     Any _dyn_order_354_4;
     Any _dyn_iterable_354_4;
     Int _dyn_i_361_8;
-    Iterator<Any>* tmp_1 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
+    py::dyn::Loop loop_1;
     std::pair<Any, Any> values_1;
+    Any tmp_1;
     Any tmp_2;
-    Any tmp_3;
-    bool tmp_4;
-    Any tmp_5;
+    bool tmp_3;
+    Any tmp_4;
     Any value_1;
-    Any tmp_6;
-    bool tmp_7;
+    Any tmp_5;
+    bool tmp_6;
     Int _dyn_i_361_8_from_1;
-    Int tmp_11;
+    Int tmp_10;
     Int _dyn_i_361_8_to_1;
     py::RangeLoop<true> _dyn_i_361_8_range_1;
+    Any tmp_7;
     Any tmp_8;
-    Any tmp_9;
     Any _entry_less_1;
-    bool tmp_10;
-    Any tmp_12;
+    bool tmp_9;
+    Any tmp_11;
     std::tuple<Any, Any, Any, Any> values_2;
-    Any tmp_13;
-    bool tmp_14;
+    Any tmp_12;
+    bool tmp_13;
     Any value_2;
-    Any tmp_15;
+    Any tmp_14;
 
     merge(tuple_of<Any> _dyn_iterables, Any key = Any(), Any reverse = py::box(false));
 

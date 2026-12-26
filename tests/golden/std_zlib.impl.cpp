@@ -685,12 +685,7 @@ void snk_h_top()
     bytes tmp_1 = py::bytes_literal<"Snakehead compiles a typed subset of Python to C++. ">() * 6;
             SNK_KEEP(tmp_1); SNK_GC();
 
-    list<Int> comp;  SNK_KEEP(comp);
-
-    for (std::int64_t elt = 0; elt < 256; elt++) {  SNK_GC();
-
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 256, 1);  SNK_KEEP(comp); SNK_GC();
     bytes tmp_2 = bytes::of_ints(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_CHECK_GC(7);
     std_zlib::TEXT_ = py::stored_global<bytes>(tmp_1 + tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_GC();
     // L8: STREAM = bytes.fromhex(

@@ -710,10 +710,10 @@ void snk_h_top()
                     (list<std::pair<Int, str>>) swapped_1, (Int) price_1, (Int) price_2,
                     (Int) maybe_1, (Int) maybe_2, (Int) ov1_maybe_1, (list<Int>) comp_3,
                     (Int) ov2_maybe_1, (str) ov2_words_1, (str) words_1, (str) ov1_words_1,
-                    (list<Int>) comp_4, (Int) elt_4, (read_params::doubled*) doubled_1,
-                    (list<Int>) comp_5, (Int) elt_5,
+                    (list<Int>) comp_4, (Int) elt, (read_params::doubled*) doubled_1,
+                    (list<Int>) comp_5, (Int) elt_2,
                     (read_params::snk_h_ov1_doubled*) ov1_doubled_1, (list<Int>) comp_6,
-                    (Int) elt_6, (list<Int>) comp_7,
+                    (Int) elt_3, (list<Int>) comp_7,
                     (read_params::snk_h_ov2_doubled*) ov2_doubled_1, (list<Int>) comp_8,
                     (Iterator<Int>*) xs_1, (Int) ov2_count_1, (Bag*) bag_1, (Bag*) add_all_1,
                     (Bag*) self_1, (list<Int>) comp_9, (Bag*) ov2_add_all_1, (list<Int>) snk_u_2,
@@ -732,10 +732,7 @@ void snk_h_top()
             SNK_KEEP(ov1_total_1); SNK_CHECK(101);
     Int ov2_total_1 = read_params::snk_h_ov2_total(py::make<read_params::numbers>());
             SNK_KEEP(ov2_total_1); SNK_CHECK(102);
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 5; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 5, 1);  SNK_KEEP(comp); SNK_GC();
     Int ov2_total_2 = read_params::snk_h_ov2_total(py::iter_list(comp));
             SNK_KEEP(ov2_total_2); SNK_DROP(comp); SNK_CHECK_GC(103);
     Int ov2_total_3 = read_params::snk_h_ov2_total(py::iter_view(read_params::d.keys_view()));
@@ -791,10 +788,7 @@ void snk_h_top()
     list<std::pair<Int, bool>> ov3_pairs_1 =
             read_params::snk_h_ov3_pairs<Int, bool>(tuple_of<Int>{1, 2}, list<bool>{true, false});
             SNK_KEEP(ov3_pairs_1); SNK_CHECK(116);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (std::int64_t elt_2 = 0; elt_2 < 2; elt_2++) {  SNK_GC();
-        comp_2.append(py::small(elt_2));
-    }
+    list<Int> comp_2 = py::range_list(0, 2, 1);  SNK_KEEP(comp_2); SNK_GC();
     Iterator<Int>* xs = py::iter_list(comp_2);  SNK_KEEP(xs); SNK_DROP(comp_2); SNK_GC();
     Iterator<Int>* ys = py::make<read_params::numbers>();
     list<std::pair<Int, Int>> ov8_pairs_1 = read_params::snk_h_ov8_pairs<Int, Int>(xs, ys);
@@ -844,10 +838,7 @@ void snk_h_top()
             SNK_KEEP(maybe_2); SNK_CHECK(127);
     Int ov1_maybe_1 = read_params::snk_h_ov1_maybe(tuple_of<Int>{5});
             SNK_KEEP(ov1_maybe_1); SNK_CHECK(128);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
-    for (std::int64_t elt_3 = 0; elt_3 < 4; elt_3++) {  SNK_GC();
-        comp_3.append(py::small(elt_3));
-    }
+    list<Int> comp_3 = py::range_list(0, 4, 1);  SNK_KEEP(comp_3); SNK_GC();
     Int ov2_maybe_1 = read_params::snk_h_ov2_maybe(py::iter_list(comp_3));
             SNK_KEEP(ov2_maybe_1); SNK_DROP(comp_3); SNK_CHECK_GC(129);
     str ov2_words_1 = read_params::snk_h_ov2_words(py::iter_list(str("abc").chars()), "-");
@@ -871,43 +862,37 @@ void snk_h_top()
     //           count(range(10), lambda n: n % 3 == 0),
     //       )
     list<Int> comp_4;  SNK_KEEP(comp_4);
-    Int elt_4;  SNK_KEEP(elt_4);
+    Int elt;  SNK_KEEP(elt);
     read_params::doubled* doubled_1 = py::make<read_params::doubled>(list<Int>{1, 2});
             SNK_KEEP(doubled_1);
-    while (doubled_1->snk_h_next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(135);
-        comp_4.append(elt_4);
+    while (doubled_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(135);
+        comp_4.append(elt);
     }
-            SNK_KEEP(elt_4); SNK_DROP(doubled_1); SNK_CHECK(135);
+            SNK_KEEP(elt); SNK_DROP(doubled_1); SNK_CHECK(135);
     list<Int> comp_5;  SNK_KEEP(comp_5);
-    Int elt_5;  SNK_KEEP(elt_5);
+    Int elt_2;  SNK_KEEP(elt_2);
     read_params::snk_h_ov1_doubled* ov1_doubled_1 =
             py::make<read_params::snk_h_ov1_doubled>(tuple_of<Int>{3});  SNK_KEEP(ov1_doubled_1);
-    while (ov1_doubled_1->snk_h_next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(136);
-        comp_5.append(elt_5);
+    while (ov1_doubled_1->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(136);
+        comp_5.append(elt_2);
     }
-            SNK_KEEP(elt_5); SNK_DROP(ov1_doubled_1); SNK_CHECK(136);
+            SNK_KEEP(elt_2); SNK_DROP(ov1_doubled_1); SNK_CHECK(136);
     list<Int> comp_6;  SNK_KEEP(comp_6);
-    Int elt_6;  SNK_KEEP(elt_6);
-    list<Int> comp_7;  SNK_KEEP(comp_7);
-    for (std::int64_t elt_7 = 0; elt_7 < 3; elt_7++) {  SNK_GC();
-        comp_7.append(py::small(elt_7));
-    }
+    Int elt_3;  SNK_KEEP(elt_3);
+    list<Int> comp_7 = py::range_list(0, 3, 1);  SNK_KEEP(comp_7); SNK_GC();
     read_params::snk_h_ov2_doubled* ov2_doubled_1 =
             py::make<read_params::snk_h_ov2_doubled>(
             py::make<read_params::snk_h_ov2_doubled>(py::iter_list(comp_7)));
             SNK_KEEP(ov2_doubled_1); SNK_DROP(comp_7); SNK_GC();
     SNK_TRY {
-        while (ov2_doubled_1->snk_h_next(elt_6)) {  SNK_KEEP(elt_6); SNK_GC_POLL(137);
-            comp_6.append(elt_6);
+        while (ov2_doubled_1->snk_h_next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(137);
+            comp_6.append(elt_3);
         }
-                SNK_KEEP(elt_6); SNK_CHECK(137);
+                SNK_KEEP(elt_3); SNK_CHECK(137);
     } SNK_FINALLY {
         py::close_generator(ov2_doubled_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(ov2_doubled_1); SNK_PASS();
-    list<Int> comp_8;  SNK_KEEP(comp_8);
-    for (std::int64_t elt_8 = 0; elt_8 < 10; elt_8++) {  SNK_GC();
-        comp_8.append(py::small(elt_8));
-    }
+    list<Int> comp_8 = py::range_list(0, 10, 1);  SNK_KEEP(comp_8); SNK_GC();
     Iterator<Int>* xs_1 = py::iter_list(comp_8);  SNK_KEEP(xs_1); SNK_DROP(comp_8); SNK_GC();
     fn<bool(Int)> keep = lambda_closure_1{};
     Int ov2_count_1 = read_params::snk_h_ov2_count(xs_1, keep);
@@ -921,10 +906,7 @@ void snk_h_top()
     Bag* ov1_add_all_1 = add_all_1->snk_h_ov1_add_all(tuple_of<Int>{3});
             SNK_DROP(add_all_1); SNK_CHECK(140);
     Bag* self_1 = ov1_add_all_1;  SNK_KEEP(self_1);
-    list<Int> comp_9;  SNK_KEEP(comp_9);
-    for (std::int64_t elt_9 = 4; elt_9 < 6; elt_9++) {  SNK_GC();
-        comp_9.append(py::small(elt_9));
-    }
+    list<Int> comp_9 = py::range_list(4, 6, 1);  SNK_KEEP(comp_9); SNK_GC();
     Bag* ov2_add_all_1 = self_1->snk_h_ov2_add_all(py::iter_list(comp_9));
             SNK_KEEP(ov2_add_all_1); SNK_DROP(self_1, comp_9); SNK_CHECK_GC(140);
     read_params::b = py::stored_global<Bag*>(ov2_add_all_1);

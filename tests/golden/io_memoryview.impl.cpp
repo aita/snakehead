@@ -256,10 +256,7 @@ void read(str path, bytearray a)
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
             std::in_place_index<2>, path}});  SNK_KEEP(path_1); SNK_CHECK_GC(30);
     ::snk::pathlib::Path* self_1 = path_1;  SNK_KEEP(self_1); SNK_DROP(path_1);
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 100; elt < 130; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(100, 130, 1);  SNK_KEEP(comp); SNK_GC();
     bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(30);
     self_1->write_bytes(tmp_1);  SNK_DROP(self_1, tmp_1); SNK_CHECK(30);
     ::snk::io::BufferedReader* f;
@@ -583,10 +580,7 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "x"}});
                 SNK_KEEP(path);
         // L78: written(path, bytearray(range(1, 13)))
-        list<Int> comp;  SNK_KEEP(comp);
-        for (std::int64_t elt = 1; elt < 13; elt++) {  SNK_GC();
-            comp.append(py::small(elt));
-        }
+        list<Int> comp = py::range_list(1, 13, 1);  SNK_KEEP(comp); SNK_GC();
         bytearray tmp_1 = bytearray::of_ints(comp);
                 SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(78);
         io_memoryview::written(path, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(78);
@@ -595,18 +589,12 @@ void main()
         io_memoryview::read(path, tmp_2);  SNK_DROP(path, tmp_2); SNK_CHECK(79);
     } SNK_END_WITH  SNK_PASS();
     // L80: in_memory(bytearray(range(8)))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (std::int64_t elt_2 = 0; elt_2 < 8; elt_2++) {  SNK_GC();
-        comp_2.append(py::small(elt_2));
-    }
+    list<Int> comp_2 = py::range_list(0, 8, 1);  SNK_KEEP(comp_2); SNK_GC();
     bytearray tmp_3 = bytearray::of_ints(comp_2);
             SNK_KEEP(tmp_3); SNK_DROP(comp_2); SNK_CHECK_GC(80);
     io_memoryview::in_memory(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(80);
     // L81: others(bytearray(range(50, 80)))
-    list<Int> comp_3;  SNK_KEEP(comp_3);
-    for (std::int64_t elt_3 = 50; elt_3 < 80; elt_3++) {  SNK_GC();
-        comp_3.append(py::small(elt_3));
-    }
+    list<Int> comp_3 = py::range_list(50, 80, 1);  SNK_KEEP(comp_3); SNK_GC();
     bytearray tmp_4 = bytearray::of_ints(comp_3);
             SNK_KEEP(tmp_4); SNK_DROP(comp_3); SNK_CHECK_GC(81);
     io_memoryview::others(tmp_4);  SNK_CHECK(81);

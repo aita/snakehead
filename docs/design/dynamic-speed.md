@@ -210,6 +210,22 @@ becomes a new object each time (`is` tells), so a name that would is an `Any` to
 parameters where an operator may call it (`__add__` with anything). A name an except clause unbinds, or a closure may read
 before it is assigned, is an `Any` from the start: only an `Any` can be held unbound.
 
+### Attributes that no `__init__` sets
+
+`self.color = c` in another method, `square.used = False` in a function: the class says nothing of them, so an object keeps them in a
+dictionary of its own, and every name that meets one is an `Any`. Where all the values that a run of the search stores into such an
+attribute have one type, the next load declares it a field of the class (`semantic/late_fields.ml`), as `color: int` in the class's body
+does: one that may be read before it is set, which is CPython's `AttributeError`. What is put into an empty list, set or dict in it
+says what its items are. What that run had made an `Any` for want of the field is a name with a type again.
+
+It is a guess that the next load judges: a statement that speaks of the attribute and fails takes the declaration away before anything
+else is made an `Any` for it. Left alone are a name that a class above or below sets in its `__init__` or has in its body, an attribute with values of several types, one that a computed `setattr()` may store
+into, one with the name of a method, and every attribute of a program that asks for all of an object's (`vars(o)`, `o.__dict__`), whose order only
+the dictionary has. `SNAKEHEAD_LATE_FIELDS=0` leaves it out, for a comparison.
+
+go of pyperformance: 158 of 161 names were `Any`s, 9 of 154 are; 324 ms -> 59 (CPython 384). The engine of section 9: 830 `Any`s -> 737, 3% fewer
+instructions, 2.5 s more of the checker's time.
+
 ### Functions kept in one place
 
 `self.fn = f`, a parameter or a list that is given several functions without hints: they are a group (`Implicit.grouped`), of one type.
@@ -289,6 +305,24 @@ by copying. A copy that anything else can see is a wrong program. So:
 6. Typed dicts and sets go both ways as one object ([typed-tables.md](typed-tables.md)).
 
 A `list[Any]` in a name of that type is still fast to index: the list and the index are known, the element is not.
+
+### `for` over a value of unknown type
+
+`for x in v` is a `snakehead::dyn::Loop` in the function's frame, and `loop.next(x)` each step. A list, a tuple, a set and
+a range are read by place, as they are at that step (a list that grows is walked to its new end, a set whose size changed
+is CPython's RuntimeError); anything else by the iterator that `iter(v)` gives. A generator with a `yield` in the loop's
+body keeps an iterator object in its own.
+
+### Sets
+
+A slot of a set's table is 24 bytes, so that a new set's 8 slots are an object of the collector's small sizes. Where the
+elements that share a hash are small ints or the same str, a search, `<=`, `-` and `&` ask none of the program's code. The
+order of the elements is CPython's.
+
+### `list(range(...))`
+
+One call, `snakehead::range_list`, or `snakehead::dyn::range_list`, which raises first what CPython raises for more than a list
+can hold. The analyses, and the VM, have it as the loop it is.
 
 ### A test of the class where the compiler knows the few
 
@@ -416,6 +450,9 @@ it is the same code either way.
 **Measured** on the engine: 99.2 million instructions a frame become 59.1, near the 57 of the hints by hand; five loops are written twice, 0.8% more
 machine code, 0.9% more of the VM's image, 6% more time of the compiler before C++. Of the 326 dynamic programs of the tests two change.
 `tests/typed_loops_random_test.py` compares random loops with CPython.
+
+**For ints within a bound**: the copy's ints are machine integers where the range pass can prove them, by a second test at its head
+([hir-opt.md](hir-opt.md), "bounds").
 
 **What it does not reach**: a loop whose values come out of lists, attributes or calls (`fannkuch`, `nbody`, `chaos` of pyperformance): nothing that comes
 in at the head says what those are, so they stay `Any`s. That needs a test where the value is read.
@@ -615,7 +652,9 @@ The tests' programs with every hint taken out (428 compile in dynamic mode): of 
 and 2,614 were before a name's blame stopped at its operation (0.4). A canvas that draws columns, boxes and blends into a
 bytearray (`tests/cases/dynamic_canvas.py`): 1 of 55, and 42 of 60 before.
 
-Checking the engine takes 3.1 s (open: at most three times a check with every name an `Any`, which took 0.4 s).
+Checking the engine takes 3.1 s (open: at most three times a check with every name an `Any`, which took 0.4 s). Most of it is loading the
+program again: each round of the search for its `Any`s (section 2) checks every module from its tree, 22 times for a 10,000-line game,
+at 0.45 s each. A round that checks only the functions that a new `Any` can reach is left to do.
 
 ## 10. What the classes' tables hold in the program (open)
 

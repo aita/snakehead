@@ -213,7 +213,7 @@ Int some(Optional<tuple_of<Optional<Int>>> t)
                 }
             }
         }
-        value_1 = Int(sum_of_comp);
+        value_1 = py::small(sum_of_comp);
     }
     return value_1;
 }

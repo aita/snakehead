@@ -3187,7 +3187,7 @@ let extra_loads = ref 0
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Whose.no_proof;
-  Anys.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
+  Anys.reset (); Late_fields.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
   Check.same_name := None;
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := Flow.first () && not (Flow.off ()); Anys.flow_first := !Flow.all_names;
@@ -3199,6 +3199,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought;
   let runs = ref 0 in
   let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
+  (* whether the statement of a failure, or its message, speaks of an attribute `.f` *)
+  let speaks (file, (l : A.loc), m, _) f =
+    let l = A.written l in
+    Late_fields.text_speaks m f || Hashtbl.fold (fun _ (d, (t : A.module_)) any -> any || (d = file && Late_fields.statement_speaks t l f)) Anys.trees false in
   (* (the order turned round: the names with the solver's hint that an error of the load is about lose it) *)
   let laid_back = ref 0 and waves = ref 0 in
   let lay_back e =
@@ -3221,6 +3225,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     incr runs;
     Anys.coarse := !runs > 30;
     Typed_loops.dropped := false;
+    Late_fields.start_run ();
+    let as_before = Anys.kept () in
+    let once_more () = as_before (); last_reach := None; last_unreached := None in
     match load_program_once ~first:(!runs = 1) ~again ~project source with
     | _ when lay_back None -> go false
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e) when lay_back (Some e) -> go false
@@ -3228,6 +3235,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | _ when !Syntax.Own_member.found -> Check.same_name := None; go true
     | exception (Syntax.Diag.Error _ | Failure _) when !Syntax.Own_member.found -> Check.same_name := None; go true
     | _ when !Typed_loops.dropped -> go again
+    | _ when Late_fields.more Anys.trees -> once_more (); go false
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
       else if !Anys.trial then (Anys.trial := false; go false)
@@ -3253,6 +3261,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       if Const_params.failures (List.map (fun (f, l, m, _) -> (f, l, m)) !Anys.failures) then begin
         Const_params.forgotten := false; last_reach := None; last_unreached := None;
         go true
+      end else
+      if Late_fields.rejects speaks (List.rev !Anys.failures) || Late_fields.more Anys.trees then begin
+        once_more ();
+        go false
       end else
       let failures = Anys.first (List.rev !Anys.failures) in
       if !Dynamic.why then

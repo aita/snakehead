@@ -144,7 +144,7 @@ bool running::snk_h_step(Int& out)
                 }
             }
                     SNK_GC();
-            value_1 = Int(snk_h_len_of_comp_128_14);
+            value_1 = py::small(snk_h_len_of_comp_128_14);
         } else {
             value_1 = Int(0);
         }

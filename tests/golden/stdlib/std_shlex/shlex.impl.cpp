@@ -35,8 +35,8 @@ import snakehead;
 namespace snk::shlex {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::NotImplementedError, py::Optional, py::RuntimeError,
-        py::StopIteration, py::ValueError, py::bytes, py::list, py::none, py::str;
+using py::Any, py::Int, py::NotImplementedError, py::Optional, py::RuntimeError, py::StopIteration,
+        py::ValueError, py::bytes, py::list, py::none, py::str;
 using py::operator*;
 
 // L30: def __init__(self, text):
@@ -1896,19 +1896,17 @@ str join(Any split_command)
     // L355: return ' '.join(quote(arg) for arg in split_command)
     list<str> comp;
     bool part_running = false;
-            SNK_ROOTS_IN(py::ctx(), split_command, comp, (Any) arg, (Iterator<Any>*) generator_1);
+            SNK_ROOTS_IN(py::ctx(), split_command, comp, (Any) arg, (py::dyn::Loop) loop_1);
     SNK_TRY {
         Any arg;  SNK_KEEP(arg);
-        Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {split_command}));
-                SNK_CHECK(355);
-        Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-        while (generator_1->next(arg)) {  SNK_KEEP(arg);
+        py::dyn::Loop loop_1 = py::dyn::loop(split_command);  SNK_KEEP(loop_1); SNK_CHECK(355);
+        while (loop_1.next(arg)) {  SNK_KEEP(arg);
             part_running = true;
-            str tmp_2 = py::dyn::to_str(arg);  SNK_CHECK(355);
-            str quote_1 = ::snk::shlex::quote(tmp_2);  SNK_CHECK(355);
+            str tmp_1 = py::dyn::to_str(arg);  SNK_CHECK(355);
+            str quote_1 = ::snk::shlex::quote(tmp_1);  SNK_CHECK(355);
             comp.append(quote_1);
         }
-                SNK_DROP(generator_1, arg); SNK_CHECK(355);
+                SNK_DROP(loop_1, arg); SNK_CHECK(355);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
             py::raise(part_stop);  SNK_PASS();

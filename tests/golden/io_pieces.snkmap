@@ -2336,43 +2336,43 @@ l 367 392
 l 349 393
 398 54 with open(PATH, "wb") as w:
 411 55 w.write(bytes([i for i in range(200)]) * 200)
-l 407 418
-423 56 with io.BufferedRandom(io.FileIO(PATH, "r+b"), 64) as g:
-433 57 print(len(g.read(200)), g.seek(-3, 1), len(g.read1(50)), g.raw.tell())
-440 58 b = bytearray(100)
-442 59 print(g.readinto(b), g.seek(2, 1), len(g.read1(50)), g.raw.tell())
-l 429 448
-462 61 with open(PATH, "w+", encoding="utf-8-sig") as t:
-475 62 t.write("abc\n")
-476 63 t.seek(0)
-478 64 print(repr(t.read()))
-480 65 t.seek(0)
-481 66 t.write("x")
-482 67 t.seek(0)
-484 68 print(repr(t.read()))
-486 69 t.seek(0)
-487 70 at = t.tell()
-489 71 print(at, repr(t.read(2)), t.tell())
-493 72 t.seek(at)
-494 73 t.write("yz")
-l 472 495
-498 74 with open(PATH, "rb") as f:
-511 75 print(f.read())
-l 507 513
-518 76 with open(PATH, "a+", encoding="utf-8-sig") as t:
-531 77 t.write("more")
-532 78 t.seek(0)
-533 79 t.write("again")
-l 528 534
-537 80 with open(PATH, "rb") as f:
-550 81 print(f.read())
-l 546 552
-553 82 os.remove(PATH)
-f 79 555 21 main
-558 1 """What a text layer takes of its buffer where the buffer is small, reads of far more than a file has, and
-563 4 import os
-565 6 os.makedirs("build", exist_ok=True)
-567 7 PATH = "build/io_pieces.tmp"
-569 85 main()
-f 559 570 1 <module>
-574 1 """What a text layer takes of its buffer where the buffer is small, reads of far more than a file has, and
+l 407 415
+420 56 with io.BufferedRandom(io.FileIO(PATH, "r+b"), 64) as g:
+430 57 print(len(g.read(200)), g.seek(-3, 1), len(g.read1(50)), g.raw.tell())
+437 58 b = bytearray(100)
+439 59 print(g.readinto(b), g.seek(2, 1), len(g.read1(50)), g.raw.tell())
+l 426 445
+459 61 with open(PATH, "w+", encoding="utf-8-sig") as t:
+472 62 t.write("abc\n")
+473 63 t.seek(0)
+475 64 print(repr(t.read()))
+477 65 t.seek(0)
+478 66 t.write("x")
+479 67 t.seek(0)
+481 68 print(repr(t.read()))
+483 69 t.seek(0)
+484 70 at = t.tell()
+486 71 print(at, repr(t.read(2)), t.tell())
+490 72 t.seek(at)
+491 73 t.write("yz")
+l 469 492
+495 74 with open(PATH, "rb") as f:
+508 75 print(f.read())
+l 504 510
+515 76 with open(PATH, "a+", encoding="utf-8-sig") as t:
+528 77 t.write("more")
+529 78 t.seek(0)
+530 79 t.write("again")
+l 525 531
+534 80 with open(PATH, "rb") as f:
+547 81 print(f.read())
+l 543 549
+550 82 os.remove(PATH)
+f 79 552 21 main
+555 1 """What a text layer takes of its buffer where the buffer is small, reads of far more than a file has, and
+560 4 import os
+562 6 os.makedirs("build", exist_ok=True)
+564 7 PATH = "build/io_pieces.tmp"
+566 85 main()
+f 556 567 1 <module>
+571 1 """What a text layer takes of its buffer where the buffer is small, reads of far more than a file has, and

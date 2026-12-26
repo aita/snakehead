@@ -191,7 +191,7 @@ void snk_h_top()
     bool tmp_8 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_7, dynamic_set_looked_for::s}));
             SNK_CHECK_GC(13);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_9); SNK_CHECK_GC(13);
+    Any tmp_9 = py::dyn::empty_set();  SNK_KEEP(tmp_9); SNK_CHECK_GC(13);
     bool tmp_10 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_9, dynamic_set_looked_for::s}));
             SNK_CHECK_GC(13);
@@ -244,7 +244,7 @@ void snk_h_top()
     Int held14_4 = py::dyn::len(dynamic_set_looked_for::s);  SNK_KEEP(held14_4); SNK_CHECK(14);
     Any tmp_28 = py::dyn::method_there(site_remove_1, dynamic_set_looked_for::s);
             SNK_KEEP(tmp_28); SNK_CHECK(14);
-    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_29); SNK_CHECK_GC(14);
+    Any tmp_29 = py::dyn::empty_set();  SNK_KEEP(tmp_29); SNK_CHECK_GC(14);
     Any held14_5 = py::dyn::callmethod(site_remove_2, tmp_28, {tmp_29});
             SNK_KEEP(held14_5); SNK_CHECK(14);
     Int held14_6 = py::dyn::len(dynamic_set_looked_for::s);  SNK_KEEP(held14_6); SNK_CHECK(14);

@@ -16,14 +16,14 @@ l 54 58
 71 24 if value is _missing:
 74 25 raise TypeError("reduce() of empty iterable with no initial value")
 78 27 value = initial
-83 28 for element in it:
-88 29 value = function(value, element)
-91 30 return value
-95 0 
-105 13 _missing = object()
-108 16 def reduce(function, iterable, initial=_missing, /):
-112 33 _kwd_mark = (object(),)
-119 0 
+84 28 for element in it:
+87 29 value = function(value, element)
+90 30 return value
+94 0 
+104 13 _missing = object()
+107 16 def reduce(function, iterable, initial=_missing, /):
+111 33 _kwd_mark = (object(),)
+118 0 
 file heapq.cppm ../../stdlib/heapq.py
 file heapq.impl.cpp ../../stdlib/heapq.py
 file _dyn_heapq.cppm ../../stdlib/_dyn_heapq.py
@@ -33,31 +33,31 @@ file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 52 344 """Merge multiple sorted inputs into a single sorted output.
 60 353 heads = []
 61 354 for order, iterable in enumerate(iterables):
-78 355 it = iter(iterable)
-81 356 value = next(it, _done)
-85 357 if value is not _done:
-88 358 heads.append((value if key is None else key(value), order, value, it))
-100 354 for order, iterable in enumerate(iterables):
-113 359 while heads:
-117 360 best = 0
-118 361 for i in range(1, len(heads)):
-126 362 if _entry_less(heads[i], heads[best], reverse):
-131 363 best = i
-135 364 _, order, value, it = heads[best]
-145 365 yield value
-151 366 value = next(it, _done)
-157 367 if value is _done:
-159 368 del heads[best]
-162 370 heads[best] = (value if key is None else key(value), order, value, it)
-201 334 def _entry_less(a, b, reverse):
-208 336 if a[0] < b[0]:
-213 337 return not reverse
-218 338 if b[0] < a[0]:
-222 339 return reverse
-226 340 return a[1] < b[1]
-237 0 
-244 331 _done = object()
-250 0 
+77 355 it = iter(iterable)
+80 356 value = next(it, _done)
+84 357 if value is not _done:
+87 358 heads.append((value if key is None else key(value), order, value, it))
+99 354 for order, iterable in enumerate(iterables):
+112 359 while heads:
+116 360 best = 0
+117 361 for i in range(1, len(heads)):
+125 362 if _entry_less(heads[i], heads[best], reverse):
+130 363 best = i
+134 364 _, order, value, it = heads[best]
+144 365 yield value
+150 366 value = next(it, _done)
+156 367 if value is _done:
+158 368 del heads[best]
+161 370 heads[best] = (value if key is None else key(value), order, value, it)
+200 334 def _entry_less(a, b, reverse):
+207 336 if a[0] < b[0]:
+212 337 return not reverse
+217 338 if b[0] < a[0]:
+221 339 return reverse
+225 340 return a[1] < b[1]
+236 0 
+243 331 _done = object()
+249 0 
 file itertools.cppm ../../stdlib/itertools.py
 61 430 class _TeeData[T]:
 107 60 def count(start: int = 0, step: int = 1) -> Iterator[int]:
@@ -224,20 +224,20 @@ file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 229 88 def groupby(iterable, key=None):
 277 109 def starmap(function, iterable, /):
 318 115 def zip_longest(*iterables, fillvalue=None):
-g 392
-393 115 def zip_longest(*iterables, fillvalue=None):
-g 396
-397 115 def zip_longest(*iterables, fillvalue=None):
-g 399
-400 115 def zip_longest(*iterables, fillvalue=None):
-g 402
-403 115 def zip_longest(*iterables, fillvalue=None):
-g 430
-431 115 def zip_longest(*iterables, fillvalue=None):
-g 433
-434 115 def zip_longest(*iterables, fillvalue=None):
-g 436
-437 115 def zip_longest(*iterables, fillvalue=None):
+g 391
+392 115 def zip_longest(*iterables, fillvalue=None):
+g 395
+396 115 def zip_longest(*iterables, fillvalue=None):
+g 398
+399 115 def zip_longest(*iterables, fillvalue=None):
+g 401
+402 115 def zip_longest(*iterables, fillvalue=None):
+g 429
+430 115 def zip_longest(*iterables, fillvalue=None):
+g 432
+433 115 def zip_longest(*iterables, fillvalue=None):
+g 435
+436 115 def zip_longest(*iterables, fillvalue=None):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 46 23 for element in it:
 48 24 total = total + element if func is None else func(total, element)
@@ -275,53 +275,53 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 556 115 def zip_longest(*iterables, fillvalue=None):
 557 116 """Return a zip_longest object whose .__next__() method returns a tuple where
 563 119 its = [iter(it) for it in iterables]
-575 120 live = len(its)
-578 121 over = [False] * live
-593 122 while live:
-597 123 values = []
-598 124 for i in range(len(its)):
-604 125 value = fillvalue
-611 126 if not over[i]:
-615 127 value = next(its[i], _missing)
-623 128 if value is _missing:
-625 129 over[i] = True
-627 130 live -= 1
-629 131 value = fillvalue
-632 132 values.append(value)
-636 133 if live:
-639 134 yield tuple(values)
-671 34 def __init__(self, *iterables):
-676 35 self._snk_items = _chained(iterables)
-681 38 def from_iterable(iterable):
-686 39 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
-687 40 c = chain()
-688 41 c._snk_items = _chained(iterable)
-694 42 return c
-698 44 def __iter__(self):
-700 45 return self
-704 47 def __next__(self):
-709 48 return next(self._snk_items)
-718 58 def __init__(self, it, key):
-720 59 self.it = it
-721 60 self.key = key
-722 61 self.value = None
-723 62 self.now = None
-724 63 self.target = None
-725 65 self.same = False
-726 66 self.id = 0
-727 67 self.more = True
-731 69 def advance(self):
-735 70 value = next(self.it, _missing)
-744 71 if value is _missing:
-746 72 self.more = False
-748 74 self.value = value
-750 75 self.now = value if self.key is None else self.key(value)
-758 76 self.same = False
-763 78 def in_group(self):
-769 79 return self.more and (self.same or self.now in (self.target,))   # (one object equals itself, and a nan one of its bits)
-790 0 
-797 11 _missing = object()
-803 0 
+574 120 live = len(its)
+577 121 over = [False] * live
+592 122 while live:
+596 123 values = []
+597 124 for i in range(len(its)):
+603 125 value = fillvalue
+610 126 if not over[i]:
+614 127 value = next(its[i], _missing)
+622 128 if value is _missing:
+624 129 over[i] = True
+626 130 live -= 1
+628 131 value = fillvalue
+631 132 values.append(value)
+635 133 if live:
+638 134 yield tuple(values)
+670 34 def __init__(self, *iterables):
+675 35 self._snk_items = _chained(iterables)
+680 38 def from_iterable(iterable):
+685 39 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
+686 40 c = chain()
+687 41 c._snk_items = _chained(iterable)
+693 42 return c
+697 44 def __iter__(self):
+699 45 return self
+703 47 def __next__(self):
+708 48 return next(self._snk_items)
+717 58 def __init__(self, it, key):
+719 59 self.it = it
+720 60 self.key = key
+721 61 self.value = None
+722 62 self.now = None
+723 63 self.target = None
+724 65 self.same = False
+725 66 self.id = 0
+726 67 self.more = True
+730 69 def advance(self):
+734 70 value = next(self.it, _missing)
+743 71 if value is _missing:
+745 72 self.more = False
+747 74 self.value = value
+749 75 self.now = value if self.key is None else self.key(value)
+757 76 self.same = False
+762 78 def in_group(self):
+768 79 return self.more and (self.same or self.now in (self.target,))   # (one object equals itself, and a nan one of its bits)
+789 0 
+796 11 _missing = object()
+802 0 
 file operator_.cppm ../../stdlib/operator.py
 file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
@@ -372,137 +372,137 @@ f 335 342 116 <lambda>
 f 345 351 126 <lambda>
 354 25 def f():
 358 26 h = gen()
-416 27 for x in itertools.islice(h, 3):
-425 28 break
-l 423 428
-l 429 430
-432 29 show("islice break", h, x)
-435 30 h = gen()
-438 31 show("islice", h, list(itertools.islice(h, 3)))
-447 32 h = gen()
-450 33 show("islice step", h, list(itertools.islice(h, 0, 4, 2)))
-459 34 h = gen()
-462 35 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
-470 36 h = gen()
-475 37 for x in itertools.dropwhile(lambda x: x < 2, h):
-483 38 break
-l 481 486
-l 487 488
-490 39 show("dropwhile", h, x)
-493 40 h = gen()
-498 41 for x in itertools.pairwise(h):
-505 42 break
-l 503 508
-l 509 510
-512 43 show("pairwise", h, x)
-515 44 h = gen()
-520 45 for x in itertools.batched(h, 2):
-528 46 break
-l 526 531
-l 532 533
-535 47 show("batched", h, x)
-538 48 h = gen()
-543 49 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
-552 50 break
-l 550 555
-l 556 557
-559 51 show("filterfalse", h, x)
-562 52 h = gen()
-567 53 for x in itertools.cycle(h):
-574 54 break
-l 572 577
-l 578 579
-581 55 show("cycle", h, x)
-584 56 h = gen()
-589 57 for x in itertools.chain(h, [9]):
-598 58 break
-602 59 show("chain", h, x)
-605 60 h = gen()
-610 61 for x in itertools.chain.from_iterable([h, [9]]):
-618 62 break
-622 63 show("from_iterable", h, x)
-625 64 h = gen()
-628 65 for x in itertools.accumulate(h):
-636 66 if x == 1:
-638 67 break
-l 632 642
-l 643 644
-646 68 show("accumulate", h, x)
-649 69 h = gen()
-652 70 for x in itertools.zip_longest(h, [1]):
-658 71 break
-662 72 show("zip_longest", h, x)
-665 73 h = gen()
-670 74 for x in itertools.starmap(operator.add, zip(h, h)):
-g 676
-677 74 for x in itertools.starmap(operator.add, zip(h, h)):
-684 75 break
-l 682 687
-l 688 689
-691 76 show("starmap", h, x)
-694 77 h = gen()
-697 78 a, b = itertools.tee(h)
-716 79 show("tee", h, (next(a), next(a), next(b)))
-722 80 h = gen()
-727 81 for k, g in itertools.groupby(h, lambda x: x // 2):
-g 731
-732 81 for k, g in itertools.groupby(h, lambda x: x // 2):
-740 82 break
-744 83 show("groupby", h, (k, list(g)))
-751 84 h = gen()
-754 85 for x in heapq.merge(h, [3]):
-760 86 break
-764 87 show("merge", h, x)
-767 88 h = gen()
-772 89 for x in zip(h, [1, 2]):
-783 91 show("zip", h, x)
-786 92 h = gen()
-791 93 for x in map(str, h):
-800 94 break
-804 95 show("map", h, x)
-807 96 h = gen()
-812 97 for x in filter(None, h):
-819 98 break
-823 99 show("filter", h, x)
-826 100 h = gen()
-828 101 for x in enumerate(h):
-839 102 break
-843 103 show("enumerate", h, x)
-846 104 h = gen()
-851 105 for x in (y + 1 for y in h):
-861 106 break
-865 107 show("genexp", h, x)
-868 108 h = gen()
-871 109 show("any", h, any(x == 2 for x in h))
-l 875 888
-l 889 895
-898 110 h = gen()
-901 111 show("all", h, all(x < 2 for x in h))
-l 905 918
-l 919 925
-928 112 h = gen()
-931 113 show("in", h, 2 in h)
-936 114 h = gen()
-938 115 try:
-940 116 functools.reduce(lambda a, b: a // (2 - b), h)
-g 945
-946 116 functools.reduce(lambda a, b: a // (2 - b), h)
-l 939 949
-950 118 show("reduce", h, None)
-l 950 951
-952 119 h = gen()
-954 120 try:
-956 121 a, b = h
-l 955 960
-961 123 show("unpack", h, None)
-l 961 962
-963 124 h = endless()
-966 125 show("endless", h, list(itertools.islice(h, 3)))
-976 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
-f 355 1006 25 f
-1009 3 import functools
-1014 4 import heapq
-1015 5 import itertools
-1017 129 f()
-f 1010 1018 1 <module>
-1022 3 import functools
+412 27 for x in itertools.islice(h, 3):
+421 28 break
+l 419 424
+l 425 426
+428 29 show("islice break", h, x)
+431 30 h = gen()
+434 31 show("islice", h, list(itertools.islice(h, 3)))
+443 32 h = gen()
+446 33 show("islice step", h, list(itertools.islice(h, 0, 4, 2)))
+455 34 h = gen()
+458 35 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
+466 36 h = gen()
+471 37 for x in itertools.dropwhile(lambda x: x < 2, h):
+479 38 break
+l 477 482
+l 483 484
+486 39 show("dropwhile", h, x)
+489 40 h = gen()
+494 41 for x in itertools.pairwise(h):
+501 42 break
+l 499 504
+l 505 506
+508 43 show("pairwise", h, x)
+511 44 h = gen()
+516 45 for x in itertools.batched(h, 2):
+524 46 break
+l 522 527
+l 528 529
+531 47 show("batched", h, x)
+534 48 h = gen()
+539 49 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
+548 50 break
+l 546 551
+l 552 553
+555 51 show("filterfalse", h, x)
+558 52 h = gen()
+563 53 for x in itertools.cycle(h):
+570 54 break
+l 568 573
+l 574 575
+577 55 show("cycle", h, x)
+580 56 h = gen()
+585 57 for x in itertools.chain(h, [9]):
+591 58 break
+595 59 show("chain", h, x)
+598 60 h = gen()
+603 61 for x in itertools.chain.from_iterable([h, [9]]):
+609 62 break
+613 63 show("from_iterable", h, x)
+616 64 h = gen()
+619 65 for x in itertools.accumulate(h):
+627 66 if x == 1:
+629 67 break
+l 623 633
+l 634 635
+637 68 show("accumulate", h, x)
+640 69 h = gen()
+643 70 for x in itertools.zip_longest(h, [1]):
+649 71 break
+653 72 show("zip_longest", h, x)
+656 73 h = gen()
+661 74 for x in itertools.starmap(operator.add, zip(h, h)):
+g 667
+668 74 for x in itertools.starmap(operator.add, zip(h, h)):
+675 75 break
+l 673 678
+l 679 680
+682 76 show("starmap", h, x)
+685 77 h = gen()
+688 78 a, b = itertools.tee(h)
+707 79 show("tee", h, (next(a), next(a), next(b)))
+713 80 h = gen()
+718 81 for k, g in itertools.groupby(h, lambda x: x // 2):
+g 722
+723 81 for k, g in itertools.groupby(h, lambda x: x // 2):
+731 82 break
+735 83 show("groupby", h, (k, list(g)))
+742 84 h = gen()
+745 85 for x in heapq.merge(h, [3]):
+751 86 break
+755 87 show("merge", h, x)
+758 88 h = gen()
+763 89 for x in zip(h, [1, 2]):
+772 91 show("zip", h, x)
+775 92 h = gen()
+780 93 for x in map(str, h):
+787 94 break
+791 95 show("map", h, x)
+794 96 h = gen()
+799 97 for x in filter(None, h):
+804 98 break
+808 99 show("filter", h, x)
+811 100 h = gen()
+813 101 for x in enumerate(h):
+822 102 break
+826 103 show("enumerate", h, x)
+829 104 h = gen()
+834 105 for x in (y + 1 for y in h):
+842 106 break
+846 107 show("genexp", h, x)
+849 108 h = gen()
+852 109 show("any", h, any(x == 2 for x in h))
+l 856 867
+l 868 874
+877 110 h = gen()
+880 111 show("all", h, all(x < 2 for x in h))
+l 884 895
+l 896 902
+905 112 h = gen()
+908 113 show("in", h, 2 in h)
+913 114 h = gen()
+915 115 try:
+917 116 functools.reduce(lambda a, b: a // (2 - b), h)
+g 922
+923 116 functools.reduce(lambda a, b: a // (2 - b), h)
+l 916 926
+927 118 show("reduce", h, None)
+l 927 928
+929 119 h = gen()
+931 120 try:
+933 121 a, b = h
+l 932 937
+938 123 show("unpack", h, None)
+l 938 939
+940 124 h = endless()
+943 125 show("endless", h, list(itertools.islice(h, 3)))
+953 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
+f 355 982 25 f
+985 3 import functools
+990 4 import heapq
+991 5 import itertools
+993 129 f()
+f 986 994 1 <module>
+998 3 import functools

@@ -186,6 +186,12 @@ let with_type_imports path (m : A.module_) : A.module_ =
      | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> { body = doc :: added @ rest }
      | body -> { body = added @ body })
 
+(* What was an Any at a time, to be so again: a run whose cause is mended adds none (Late_fields) *)
+let kept () =
+  let copy t = Hashtbl.copy t and back t old = Hashtbl.reset t; Hashtbl.iter (Hashtbl.replace t) old in
+  let ns = copy names and cs = copy causes in
+  fun () -> back names ns; back causes cs; Hashtbl.reset added
+
 let reset () = reset_names (); Hashtbl.reset type_imports; imports_asked := false
 
 let at (l : A.loc) = (l.line, l.col)

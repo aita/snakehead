@@ -21,8 +21,8 @@ import _dyn_vars;
 namespace snk::dynamic_object_dict {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::KeyError, py::Object, py::RuntimeError, py::StopIteration,
-        py::dict, py::fn, py::list, py::str;
+using py::Any, py::Int, py::KeyError, py::Object, py::RuntimeError, py::StopIteration, py::dict,
+        py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_object_dict.py";
 
@@ -66,8 +66,8 @@ str Bag::repr_()
     list<str> comp;
     bool part_running = false;
             SNK_ROOTS(this, comp, (Any) item18_67, (Any) tmp_1, (Any) object_dict_1, (Any) tmp_2,
-                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held, (str) tmp_4, (str) tmp_5);
+                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (str) tmp_3,
+                    (str) tmp_4);
     SNK_TRY {
         Any item18_67;  SNK_KEEP(item18_67);
         Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
@@ -75,20 +75,18 @@ str Bag::repr_()
                 SNK_KEEP(object_dict_1); SNK_CHECK(18);
         Any tmp_2 = py::dyn::callmethod(site_items_1, object_dict_1, {});
                 SNK_KEEP(tmp_2); SNK_CHECK(18);
-        Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
-        Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-        while (generator_1->next(item18_67)) {  SNK_KEEP(item18_67); SNK_GC_POLL(18);
+        py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(18);
+        while (loop_1.next(item18_67)) {  SNK_KEEP(item18_67); SNK_GC_POLL(18);
             part_running = true;
             auto held = py::dyn::as_pair(py::dyn::unpacked(item18_67, 2));  SNK_KEEP(held);
             auto& [k, v] = held;  SNK_CHECK(18);
-            str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
+            str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
+                    SNK_KEEP(tmp_3); SNK_CHECK(18);
+            str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
                     SNK_KEEP(tmp_4); SNK_CHECK(18);
-            str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
-                    SNK_KEEP(tmp_5); SNK_CHECK(18);
-            comp.append(py::format(tmp_4, "=", tmp_5));  SNK_DROP(tmp_4, tmp_5);
+            comp.append(py::format(tmp_3, "=", tmp_4));  SNK_DROP(tmp_3, tmp_4);
         }
-                SNK_DROP(generator_1, object_dict_1, item18_67, tmp_1, tmp_2, tmp_3); SNK_CHECK(18);
+                SNK_DROP(loop_1, object_dict_1, item18_67, tmp_1, tmp_2); SNK_CHECK_GC(18);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
             py::raise(part_stop);  SNK_PASS(); SNK_GC();
@@ -165,21 +163,20 @@ void snk_h_top()
     static constinit const py::dyn::Site site_update_2{"update"};
             SNK_ROOTS_GROUPS(((C*) c_1, (Any) held8, (C*) c_2, (Any) f_1, (Any) tmp_1,
                     (Any) held8_2, (Any) held8_3, (Any) item9_4, (Any) object_dict_1, (Any) tmp_2,
-                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) k_1, (Any) v_1,
-                    (Any) f_2, (Any) tmp_4, (Any) snk_u, (Any) d_1, (Any) snk_u_1, (Any) d_2,
-                    (Any) held12, (Any) held12_2, (Any) d_3, (Int) held12_3, (Any) snk_u_2,
-                    (Any) d_4, (Any) d_5, (Any) held12_5, (Any) d_6, (Any) held12_6, (Any) d_7,
-                    (Any) held12_7, (Any) d_8, (Any) tmp_5, (Any) held12_8, (Any) d_9, (Any) tmp_6,
-                    (Any) d_10, (Any) d_11, (Any) d_12, (Any) held12_11, (Any) d_13, (Any) held13,
-                    (Any) held13_2, (Any) d_14, (Bag*) bag_1, (Any) tmp_8, (Any) b_1, (Any) b_2,
-                    (Any) held21, (Any) b_3, (Bag*) bag_2, (Any) tmp_9, (Any) b_4, (Bag*) bag_3,
-                    (Any) tmp_10, (Any) b_5, (Any) held21_4, (Any) b_6, (Any) object_dict_2,
-                    (Int) held21_5, (Any) tmp_11, (Any) tmp_12, (Any) b_7),
-                    ((Any) object_dict_3, (Any) tmp_13, (Any) held23, (Any) snk_u_3, (Any) b_8,
-                    (Any) object_dict_4, (Any) held23_2, (Any) tmp_14, (Any) tmp_15, (Any) b_9,
-                    (Any) object_dict_5, (Any) tmp_16, (Any) held23_3, (Any) b_10,
-                    (Any) object_dict_6, (Any) tmp_17, (Any) held23_4, (Bag*) bag_4, (Any) tmp_18,
-                    (Any) tmp_19));
+                    (py::dyn::Loop) loop_1, (Any) k_1, (Any) v_1, (Any) f_2, (Any) tmp_3,
+                    (Any) snk_u, (Any) d_1, (Any) snk_u_1, (Any) d_2, (Any) held12, (Any) held12_2,
+                    (Any) d_3, (Int) held12_3, (Any) snk_u_2, (Any) d_4, (Any) d_5, (Any) held12_5,
+                    (Any) d_6, (Any) held12_6, (Any) d_7, (Any) held12_7, (Any) d_8, (Any) tmp_4,
+                    (Any) held12_8, (Any) d_9, (Any) tmp_5, (Any) d_10, (Any) d_11, (Any) d_12,
+                    (Any) held12_11, (Any) d_13, (Any) held13, (Any) held13_2, (Any) d_14,
+                    (Bag*) bag_1, (Any) tmp_7, (Any) b_1, (Any) b_2, (Any) held21, (Any) b_3,
+                    (Bag*) bag_2, (Any) tmp_8, (Any) b_4, (Bag*) bag_3, (Any) tmp_9, (Any) b_5,
+                    (Any) held21_4, (Any) b_6, (Any) object_dict_2, (Int) held21_5, (Any) tmp_10,
+                    (Any) tmp_11, (Any) b_7, (Any) object_dict_3),
+                    ((Any) tmp_12, (Any) held23, (Any) snk_u_3, (Any) b_8, (Any) object_dict_4,
+                    (Any) held23_2, (Any) tmp_13, (Any) tmp_14, (Any) b_9, (Any) object_dict_5,
+                    (Any) tmp_15, (Any) held23_3, (Any) b_10, (Any) object_dict_6, (Any) tmp_16,
+                    (Any) held23_4, (Bag*) bag_4, (Any) tmp_17, (Any) tmp_18));
     ::snk::_dyn_vars::snk_h_init();  SNK_GC();
     dynamic_object_dict::c = py::stored_global<Any>(py::dyn::unbound());
     dynamic_object_dict::b = py::stored_global<Any>(py::dyn::unbound());
@@ -202,10 +199,8 @@ void snk_h_top()
             SNK_KEEP(object_dict_1); SNK_CHECK(9);
     Any tmp_2 = py::dyn::callmethod(site_items_1, object_dict_1, {});
             SNK_KEEP(tmp_2); SNK_CHECK(9);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(item9_4)) {  SNK_KEEP(item9_4); SNK_GC_POLL(9);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(9);
+    while (loop_1.next(item9_4)) {  SNK_KEEP(item9_4); SNK_GC_POLL(9);
         // L9: for k, v in c.__dict__.items(): print(k, v)
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item9_4, 2));
                 SNK_CHECK(9);
@@ -217,11 +212,11 @@ void snk_h_top()
         Any v_1 = dynamic_object_dict::v;  SNK_KEEP(v_1);
         py::print_in_turn(k_1, v_1);  SNK_DROP(k_1, v_1); SNK_CHECK(9);
     }
-            SNK_KEEP(item9_4); SNK_CHECK(9);
+            SNK_KEEP(item9_4); SNK_CHECK_GC(9);
     // L10: d = f(c)[0]
     Any f_2 = dynamic_object_dict::f(dynamic_object_dict::c);  SNK_KEEP(f_2); SNK_CHECK(10);
-    Any tmp_4 = py::dyn::getitem(f_2, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(10);
-    dynamic_object_dict::d = py::stored_global<Any>(tmp_4);  SNK_CHECK(10);
+    Any tmp_3 = py::dyn::getitem(f_2, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
+    dynamic_object_dict::d = py::stored_global<Any>(tmp_3);  SNK_CHECK(10);
     dynamic_object_dict::snk_h_set_d = true;
     // L11: d["a"] = "new"; d["w"] = 9
     Any snk_u = py::box(str("new"));  SNK_KEEP(snk_u); SNK_GC();
@@ -253,23 +248,23 @@ void snk_h_top()
     Any held12_7 = py::dyn::run(py::dyn::Op(49), "dict*1", {d_7});
             SNK_KEEP(held12_7); SNK_CHECK_GC(12);
     Any d_8 = dynamic_object_dict::d;  SNK_KEEP(d_8);
-    Any tmp_5 = py::dyn::callmethod(site_values_1, d_8, {});  SNK_KEEP(tmp_5); SNK_CHECK(12);
-    Any held12_8 = py::dyn::run(py::dyn::Op(49), "list", {tmp_5});
+    Any tmp_4 = py::dyn::callmethod(site_values_1, d_8, {});  SNK_KEEP(tmp_4); SNK_CHECK(12);
+    Any held12_8 = py::dyn::run(py::dyn::Op(49), "list", {tmp_4});
             SNK_KEEP(held12_8); SNK_CHECK_GC(12);
     Any d_9 = dynamic_object_dict::d;  SNK_KEEP(d_9);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(str("new")), py::box(str("b")), py::box(str("x")),
             py::box(str("z")), py::box(Int(5)), py::box(str("w")), py::box(Int(9))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(12);
-    bool held12_9 = py::dyn::eq(d_9, tmp_6);  SNK_CHECK(12);
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
+    bool held12_9 = py::dyn::eq(d_9, tmp_5);  SNK_CHECK(12);
     Any d_10 = dynamic_object_dict::d;  SNK_KEEP(d_10);
     bool or_1 = py::any_is_dict(d_10);  SNK_GC();
     if (!or_1) {
         Any d_11 = dynamic_object_dict::d;  SNK_KEEP(d_11);
-        bool tmp_7 =
+        bool tmp_6 =
                 py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
                 {d_11, py::box(str("dict"))}));  SNK_DROP(d_11); SNK_CHECK_GC(12);
-        or_1 = tmp_7;
+        or_1 = tmp_6;
     }
     bool held12_10 = or_1;
     Any d_12 = dynamic_object_dict::d;  SNK_KEEP(d_12);
@@ -295,8 +290,8 @@ void snk_h_top()
     Bag* bag_1 = py::init_rooted(py::make<Bag>(),
             dict<str, Any>{{"x", py::box(Int(1))}, {"y", py::box(str("a"))}});
             SNK_KEEP(bag_1); SNK_CHECK_GC(20);
-    Any tmp_8 = py::box(bag_1);  SNK_KEEP(tmp_8); SNK_CHECK_GC(20);
-    dynamic_object_dict::b = py::stored_global<Any>(tmp_8);  SNK_CHECK(20);
+    Any tmp_7 = py::box(bag_1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(20);
+    dynamic_object_dict::b = py::stored_global<Any>(tmp_7);  SNK_CHECK(20);
     dynamic_object_dict::snk_h_set_b = true;
     // L21: print(b, b.x, b == Bag(x=1, y="a"), b == Bag(x=1), vars(b), len(vars(b)))
     Any b_1 = dynamic_object_dict::b;  SNK_KEEP(b_1);
@@ -306,13 +301,13 @@ void snk_h_top()
     Bag* bag_2 = py::init_rooted(py::make<Bag>(),
             dict<str, Any>{{"x", py::box(Int(1))}, {"y", py::box(str("a"))}});
             SNK_KEEP(bag_2); SNK_CHECK_GC(21);
-    Any tmp_9 = py::box(bag_2);  SNK_KEEP(tmp_9); SNK_CHECK_GC(21);
-    bool held21_2 = py::dyn::eq(b_3, tmp_9);  SNK_CHECK(21);
+    Any tmp_8 = py::box(bag_2);  SNK_KEEP(tmp_8); SNK_CHECK_GC(21);
+    bool held21_2 = py::dyn::eq(b_3, tmp_8);  SNK_CHECK(21);
     Any b_4 = dynamic_object_dict::b;  SNK_KEEP(b_4);
     Bag* bag_3 = py::init_rooted(py::make<Bag>(), dict<str, Any>{{"x", py::box(Int(1))}});
             SNK_KEEP(bag_3); SNK_CHECK_GC(21);
-    Any tmp_10 = py::box(bag_3);  SNK_KEEP(tmp_10); SNK_CHECK_GC(21);
-    bool held21_3 = py::dyn::eq(b_4, tmp_10);  SNK_CHECK(21);
+    Any tmp_9 = py::box(bag_3);  SNK_KEEP(tmp_9); SNK_CHECK_GC(21);
+    bool held21_3 = py::dyn::eq(b_4, tmp_9);  SNK_CHECK(21);
     Any b_5 = dynamic_object_dict::b;  SNK_KEEP(b_5);
     Any held21_4 = ::snk::_dyn_vars::object_dict(b_5);  SNK_KEEP(held21_4); SNK_CHECK(21);
     Any b_6 = dynamic_object_dict::b;  SNK_KEEP(b_6);
@@ -321,7 +316,7 @@ void snk_h_top()
     py::print_in_turn(b_1, held21, held21_2, held21_3, held21_4, held21_5);  SNK_CHECK_GC(21);
     // L23: print(g(**b.__dict__), "%(x)s" % b.__dict__, "{x}{y}".format(**vars(b)), vars(b) | {"q":
     //         1})
-    Any tmp_11 =
+    Any tmp_10 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_object_dict::g>,
             fn<Any(dict<str, Any>)>>(dynamic_object_dict::g,
             []() -> const py::dyn::FuncInfo* {
@@ -329,42 +324,42 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"g", ps, 1}; return &info; }(),
             [](const fn<Any(dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any(); return f(a0_);
-            });  SNK_KEEP(tmp_11); SNK_CHECK_GC(23);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_12); SNK_CHECK_GC(23);
+            });  SNK_KEEP(tmp_10); SNK_CHECK_GC(23);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(23);
     Any b_7 = dynamic_object_dict::b;  SNK_KEEP(b_7);
     Any object_dict_3 = ::snk::_dyn_vars::object_dict(b_7);  SNK_KEEP(object_dict_3); SNK_CHECK(23);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {object_dict_3});
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(23);
-    Any held23 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_11, tmp_12, tmp_13});
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {object_dict_3});
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(23);
+    Any held23 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_10, tmp_11, tmp_12});
             SNK_KEEP(held23); SNK_CHECK_GC(23);
     Any snk_u_3 = py::box(str("%(x)s"));  SNK_KEEP(snk_u_3); SNK_GC();
     Any b_8 = dynamic_object_dict::b;  SNK_KEEP(b_8);
     Any object_dict_4 = ::snk::_dyn_vars::object_dict(b_8);  SNK_KEEP(object_dict_4); SNK_CHECK(23);
     Any held23_2 = py::dyn::mod(snk_u_3, object_dict_4);  SNK_KEEP(held23_2); SNK_CHECK(23);
-    Any tmp_14 = py::dyn::method_there(site_format_1, py::box(str("{x}{y}")));
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(23);
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_15); SNK_CHECK_GC(23);
+    Any tmp_13 = py::dyn::method_there(site_format_1, py::box(str("{x}{y}")));
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(23);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_14); SNK_CHECK_GC(23);
     Any b_9 = dynamic_object_dict::b;  SNK_KEEP(b_9);
     Any object_dict_5 = ::snk::_dyn_vars::object_dict(b_9);  SNK_KEEP(object_dict_5); SNK_CHECK(23);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {object_dict_5});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(23);
-    Any held23_3 = py::dyn::run(py::dyn::Op(36), "format/*", {tmp_14, tmp_15, tmp_16});
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {object_dict_5});
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(23);
+    Any held23_3 = py::dyn::run(py::dyn::Op(36), "format/*", {tmp_13, tmp_14, tmp_15});
             SNK_KEEP(held23_3); SNK_CHECK_GC(23);
     Any b_10 = dynamic_object_dict::b;  SNK_KEEP(b_10);
     Any object_dict_6 = ::snk::_dyn_vars::object_dict(b_10);
             SNK_KEEP(object_dict_6); SNK_CHECK(23);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("q")), py::box(Int(1))});
-            SNK_KEEP(tmp_17); SNK_DROP(b_1, b_10, b_2, b_3, b_4, b_5, b_6, b_7);
+    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("q")), py::box(Int(1))});
+            SNK_KEEP(tmp_16); SNK_DROP(b_1, b_10, b_2, b_3, b_4, b_5, b_6, b_7);
             SNK_DROP(b_8, b_9, bag_1, bag_2, bag_3, c_1, c_2, d_1);
             SNK_DROP(d_10, d_12, d_13, d_2, d_3, d_4, d_5, d_6);
-            SNK_DROP(d_7, d_8, d_9, f_1, f_2, generator_1, object_dict_1, object_dict_2);
+            SNK_DROP(d_7, d_8, d_9, f_1, f_2, loop_1, object_dict_1, object_dict_2);
             SNK_DROP(object_dict_3, object_dict_4, object_dict_5, held12_2, held12_11, held12_5);
             SNK_DROP(held12_6, held12_7, held12_8, held12, held13_2, held13, held21_4, held21);
             SNK_DROP(held8_2, held8_3, held8, item9_4, snk_u, snk_u_1, snk_u_2, snk_u_3);
-            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
-            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(23);
-    Any held23_4 = py::dyn::bit_or(object_dict_6, tmp_17);
-            SNK_KEEP(held23_4); SNK_DROP(object_dict_6, tmp_17); SNK_CHECK(23);
+            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_2);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(23);
+    Any held23_4 = py::dyn::bit_or(object_dict_6, tmp_16);
+            SNK_KEEP(held23_4); SNK_DROP(object_dict_6, tmp_16); SNK_CHECK(23);
     py::print_in_turn(held23, held23_2, held23_3, held23_4);
             SNK_DROP(held23_2, held23_3, held23, held23_4); SNK_CHECK_GC(23);
     // L24: e2 = Bag(); e2.__dict__.update(b.__dict__)
@@ -373,13 +368,13 @@ void snk_h_top()
     dynamic_object_dict::e2 = py::stored_global<Bag*>(bag_4);  SNK_DROP(bag_4); SNK_CHECK(24);
     dynamic_object_dict::snk_h_set_e2 = true;
     Bag* e2_1 = dynamic_object_dict::e2;
-    Any tmp_18 = py::box(e2_1);  SNK_KEEP(tmp_18); SNK_CHECK_GC(24);
-    Any object_dict_7 = ::snk::_dyn_vars::object_dict(tmp_18);  SNK_DROP(tmp_18); SNK_CHECK(24);
-    Any tmp_19 = py::dyn::method_there(site_update_1, object_dict_7);
-            SNK_KEEP(tmp_19); SNK_CHECK(24);
+    Any tmp_17 = py::box(e2_1);  SNK_KEEP(tmp_17); SNK_CHECK_GC(24);
+    Any object_dict_7 = ::snk::_dyn_vars::object_dict(tmp_17);  SNK_DROP(tmp_17); SNK_CHECK(24);
+    Any tmp_18 = py::dyn::method_there(site_update_1, object_dict_7);
+            SNK_KEEP(tmp_18); SNK_CHECK(24);
     Any b_11 = dynamic_object_dict::b;
     Any object_dict_8 = ::snk::_dyn_vars::object_dict(b_11);  SNK_CHECK(24);
-    py::dyn::callmethod(site_update_2, tmp_19, {object_dict_8});  SNK_DROP(tmp_19); SNK_CHECK(24);
+    py::dyn::callmethod(site_update_2, tmp_18, {object_dict_8});  SNK_DROP(tmp_18); SNK_CHECK(24);
     // L25: print(e2)
     Bag* e2_2 = dynamic_object_dict::e2;
     str _str_1 = e2_2->str_();  SNK_CHECK(25);

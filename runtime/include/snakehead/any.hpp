@@ -480,8 +480,8 @@ public:
     SNAKEHEAD_INLINE bool item(I index, Int& out) const   // (as list's)
     {
         if (any_is_bytes(any_)) [[likely]]
-            return bytes::of_object(static_cast<BytesObject*>(any_.object())).item(index, out);
-        return bytearray::of_object(static_cast<ByteArrayObject*>(any_.object())).item(index, out);
+            return bytes::of_object(static_cast<BytesObject*>(any_.object_unchecked())).item(index, out);
+        return bytearray::of_object(static_cast<ByteArrayObject*>(any_.object_unchecked())).item(index, out);
     }
 
 private:
