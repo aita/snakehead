@@ -1,7 +1,7 @@
 # `--pedantic`: compile errors for code that is likely broken
 
 Status: **decided**, 2026-12-09, and the tags `untyped` and `unchecked-any` (sections 2.7 and 2.8) on 2026-12-25; a part of 0.4.
-Steps 1 to 4 are built, but for 3b; section 7 is the order of the steps.
+Steps 1 to 4 are built; section 7 is the order of the steps.
 
 Snakehead's baseline is mypy `--strict` (SPEC.md 3.1). Today the compiler warns with three
 tags (`cpython-diff`, `cpython-may-diff`, `always-raises`; SPEC.md 8.1, COMPILER.md
@@ -333,6 +333,11 @@ same tag, as "functions nothing calls".
   the project file says what the preset is less there.
 - What follows from an `Any` that the program wrote is not reported by `untyped`: else the escape of 2.7 would only move
   the report to the next name.
+- `unchecked-any` reads the operations off the checked program: each operation on an `Any` is a node of its own there, and what
+  typed code allows is none. So it is no side effect of the checker and needs no list of what is refused, only the words for
+  each operation, which `tests/pedantic_test.py` holds against typed code's errors. Where a program is refused typed code names the first
+  operation of `config["port"] + 1`; so does this.
+- `narrow(T, x)` takes a class by its name; `narrow(list[int], x)` is refused.
 - An ignore is judged (C8) only where its tag is not off and its code was checked, in the program's own modules.
 
 ## 5. Decisions
@@ -373,7 +378,7 @@ Sizes: **S** under a day, **M** one to three days, **L** more. Each step updates
 | 2 | (built) **B16**: a method defined twice in a class is a compile error | S | — |
 | 3 | (built) **Tag machinery**: `Diag.tag` generalised to a list of tags with name, heading and default; `--pedantic` / `--no-pedantic`; per-tag options winning over pedantic; `build(pedantic=True)` and `warnings(...)` in snakehead.build; unknown ignore tag an error (C9); `unused-ignore` (C8); `tests/pedantic_test.py` | M | — |
 | 3a | (built) **`untyped`** (2.7) | M | 3 |
-| 3b | **`unchecked-any`** (2.8) | S to M | 3, 3a |
+| 3b | (built) **`unchecked-any`** (2.8) | S to M | 3, 3a |
 | 4 | (built, but for C6) **`never-called`**: the D7 warning moved into the machinery (tag, ignore, options) | S | 3 |
 | 5 | **`unused-value`** (B1, B2, B3): the statement's type and `Levels` in `Check` | S | 3 |
 | 6 | **`unreachable`** (C1 from `Defassign`; A8 handler order) | M | 3 |

@@ -3117,7 +3117,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Syntax.Diag.file := file in
   let finish p =
     never_called ();
-    Untyped.warn p;
+    let reported = Untyped.warn p in
+    Unchecked.warn ~reported p;
     Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
     if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
     p in

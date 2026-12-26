@@ -388,6 +388,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   | `always-raises` | always raises | warn | error |
   | `unused-ignore` | unused ignore | off | error |
   | `untyped` | no type found | off | error |
+  | `unchecked-any` | unchecked Any | off | error |
   | `never-called` | never called | warn | warn |
 
 - `cpython-diff` is where the behaviour certainly differs, and `cpython-may-diff`
@@ -410,6 +411,16 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   unbound; an attribute whose name is computed. A name whose value is another's has that one's cause. Not reported: what
   follows from an `Any` that the program wrote, so that `x: Any` settles `x` and all that comes of it; a
   function that nothing calls; the result of a lambda, which has no name; `stdlib/` and installed packages.
+- `unchecked-any` (`compiler/ocaml/src/semantic/unchecked.ml`): typed code's rule for an `Any` (types.md, "Any") in dynamic code. An
+  attribute, a call, an index, an operator, a comparison, a loop, a condition, printing, and a place where another type is
+  expected are reported where the value is an `Any`; so is what looks at the items of a container of them (`sorted(xs)`,
+  `print(xs)`). Binding it, passing it on as an `Any`, putting it in a list or a dict, `is None`, `isinstance()`, a class pattern
+  and `snakehead.types.narrow(T, x)` are not. The checker makes each operation on an `Any` a node of its own, so the
+  program that was checked says where they are, and nothing is checked twice. A name that `isinstance()` or a pattern tested on
+  every way to a place counts as tested there (`tested.ml`); the items of a tested dict or list are `Any`s again. Of `x.a.b` the first
+  operation is reported. One on a name that `untyped` reports is not, unless that tag is off. Limits: `narrow()` takes a class
+  by its name (`narrow(list, x)`, not `narrow(list[int], x)`); after a test of several types (`isinstance(x, (int, float))`) `x + 1` is let
+  through, but its result is an `Any`.
 - `never-called`: a function or method without hints that nothing in the program calls, so that it is not compiled (types.md,
   "Inference"), at the `def` of each. Where the program has an error, it is given
   before that, as it may explain it. Dynamic code gives none.

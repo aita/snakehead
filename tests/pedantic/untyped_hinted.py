@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
 # pedantic_test: --untyped-warnings=warn
-# The program of untyped.py with a hint where it reports a name: nothing is left to report
+# pedantic_test: --unchecked-any-warnings=off
+# The program of untyped.py with a hint where it reports a name: no name is left to report, and what is done with the
+# Anys that are written now is `unchecked-any`'s
 import json
 from typing import Any
 

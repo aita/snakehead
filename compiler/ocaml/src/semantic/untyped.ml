@@ -349,6 +349,37 @@ let add_warnings (p : program) =
         (if f.n.ty = TAny then "is an Any" else "holds Anys")
         (if more = 0 then "" else Printf.sprintf ", and %d more name%s with it" more (if more = 1 then "" else "s"))
         (why f c)) (List.rev !order);
-  Syntax.Diag.file := file
+  Syntax.Diag.file := file;
+  (* whether the value of the expression at a place comes from one of the names reported, or is what such a report names *)
+  fun display (l : A.loc) ->
+    Hashtbl.fold (fun c _ found -> found || match c with Value (file, at, _, _) -> file = display && at = l | _ -> false) groups false
+    || match List.find_opt (fun src -> src.display = display) (List.map snd own) with
+    | None -> false
+    | Some src ->
+      match Anys.find src.path None [] src.tree.body l with
+      | None -> false
+      | Some (s, fns) ->
+        let all = List.concat_map every (W.own_exprs s) in
+        (* a comprehension's variable: from what it goes over *)
+        let over = List.concat_map (fun (e : A.expr) -> match e.desc with
+            | A.ListComp (_, gs) | A.SetComp (_, gs) | A.GeneratorExp (_, gs) | A.DictComp (_, _, gs) ->
+              List.concat_map (fun (g : A.comprehension) -> List.map (fun n -> (n, g.iter)) (W.target_names g.target)) gs
+            | _ -> []) all in
+        let is_reported k = is_open k && (match answer k with Written -> false | _ -> true) in
+        let rec from depth (e : A.expr) =
+          depth < 20 && match e.desc with
+          | A.Name n when List.mem_assoc n over -> from (depth + 1) (List.assoc n over)
+          | A.Name n -> is_reported (name_key src.path fns n)
+          | A.Attribute (o, x) -> is_reported (Anys.attribute src.path fns o x) || from (depth + 1) o
+          | A.Subscript (o, _) -> from (depth + 1) o
+          | A.Call ({ desc = (A.Name n | A.Attribute (_, n)) as f; _ }, args, _) ->
+            List.exists (fun (_, fn) -> List.exists is_reported (Anys.result fn)) (Hashtbl.find_all called n)
+            || (match f with A.Attribute (o, _) -> from (depth + 1) o | _ -> not (Hashtbl.mem called n) && List.exists (from (depth + 1)) args)
+          | A.Constant _ | A.Lambda _ | A.Compare _ -> false
+          | _ -> List.exists (from (depth + 1)) (W.children e) in
+        match List.find_opt (fun (e : A.expr) -> e.loc = l) all with
+        | Some e -> from 0 e
+        | None -> false
 
-let warn p = if Syntax.Diag.mode_of Syntax.Diag.Untyped <> Off then add_warnings p
+(* What it gives says of a place whether the Any there was reported *)
+let warn p = if Syntax.Diag.mode_of Syntax.Diag.Untyped <> Off then add_warnings p else fun _ _ -> false

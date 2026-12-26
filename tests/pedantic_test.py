@@ -20,7 +20,67 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "tests" / "pedantic"
 
-TAGS = ["cpython-diff", "cpython-may-diff", "always-raises", "unused-ignore", "untyped", "never-called"]
+TAGS = ["cpython-diff", "cpython-may-diff", "always-raises", "unused-ignore", "untyped", "unchecked-any", "never-called"]
+
+# What is done with an Any (x, the items of xs and of d; s a str, i an int, li a list[int]): refused in typed code, and by
+# --unchecked-any-warnings=error in dynamic code
+REFUSED = [
+    "x.a", "x.a = 1", "x()", "x(1, k=2)", "x.m()", "x.m(s)", "x[0]", "x[1:2]", "x[0] = 1", "x[1:2] = [1]", "del x[0]", "x + 1", "1 + x", "-x", "~x", "x @ x",
+    "x += 1", "x == 1", "x != s", "1 < x", "1 in x", "x in xs", "x in li", "for q in x: pass", "if x: pass", "while x: break", "not x", "x and 1", "r = x or 1",
+    "r = 1 if x else 2", "assert x", "print(x)", "print(s, x)", "f'{x}'", "f'{x!r}'", "f'{x:>3}'", "'%s' % x", "'{}'.format(x)", "str(x)", "repr(x)", "int(x)",
+    "float(x)", "bool(x)", "len(x)", "abs(x)", "list(x)", "tuple(x)", "set(x)", "dict(x)", "sorted(x)", "sum(x)", "min(x)", "max(x, 1)", "iter(x)", "next(x)",
+    "enumerate(x)", "zip(x, li)", "reversed(x)", "map(str, x)", "round(x)", "divmod(x, 2)", "pow(x, 2)", "hash(x)", "id(x)", "type(x)", "getattr(x, 'a')",
+    "getattr(x, 'a', 1)", "setattr(x, 'a', 1)", "hasattr(x, 'a')", "n: int = x", "n: str = x", "n: C = x", "n: int | None = x", "n: list[int] = x", "li.append(x)",
+    "takes(x)", "C(x)", "math.sqrt(x)", "s.startswith(x)", "li[x]", "s[x]", "d[x]", "a, b = x", "a, *b = x", "[*x]", "{**x}", "with x: pass", "{x}", "{x: 1}",
+    "xs[0] + 1", "xs[0].a", "xs[0]()", "d['k'] + 1", "d['k']['j']", "[q + 1 for q in xs]", "[q for q in x]", "json.loads(s)['a']", "x.a.b", "x[0][1]",
+    "print(xs)", "print(d)", "print([x])", "print({'a': x})", "print((1, x))", "str(xs)", "f'{xs}'", "sorted(xs)", "max(xs)", "sum(xs)", "all(xs)", "xs.index(1)",
+    "xs.count(1)", "xs.remove(1)", "xs.sort()", "xs == xs", "d == d", "xs < xs", "(1, x) == (1, x)", "1 in xs", "set(xs)",
+    "match x:\n        case 1: pass\n        case _: pass", "match x:\n        case {'a': 1}: pass\n        case _: pass",
+    "if x is not None:\n        x + 1", "if isinstance(x, dict):\n        x['k'] + 1", "if isinstance(x, list):\n        for q in x: q.a",
+    "if isinstance(x, dict):\n        print(x)", "if isinstance(x, int):\n        x = xs[0]\n        x + 1",
+]
+ALLOWED = [
+    "r = x", "r = [x]", "r = (x, 1)", "r = {'a': x}", "r = [x, *xs]", "xs.append(x)", "xs[0] = x", "d['k'] = x", "takes_any(x)", "json.dumps(x)", "copy.copy(x)", "return x",
+    "x is None", "x is not None", "isinstance(x, int)", "isinstance(x, (int, str))", "isinstance(x, C)", "narrow(int, x) + 1", "narrow(C, x).v", "narrow(dict, x)['k']",
+    "len(xs)", "len(d)", "xs[0]", "d['k']", "xs + xs", "xs[:]", "xs.reverse()", "for q in xs: pass", "for k, q in d.items(): pass", "if xs: pass", "list(xs)", "xs[0] is None",
+    "print([1, 2])", "print({'a': 1})", "print((1, 'a'))", "sorted([1, 2.5])", "print([len(s), i])", "takes_any([1, 2])",
+    "match x:\n        case int(): pass\n        case C(): pass\n        case None: pass\n        case _: pass",
+    "match x:\n        case [a, *b]: pass\n        case {'a': a}: pass\n        case _: pass",
+    "if isinstance(x, int):\n        x + 1", "if isinstance(x, dict):\n        x['k']\n        len(x)", "if not isinstance(x, dict):\n        return None\n    x['k']",
+]
+PROGRAM = """from __future__ import annotations
+import copy
+import json
+import math
+from typing import Any
+from snakehead.types import narrow
+
+
+class C:
+    def __init__(self, v: int) -> None:
+        self.v: int = v
+
+
+def takes(n: int) -> None:
+    pass
+
+
+def takes_any(n: Any) -> None:
+    pass
+
+
+def f(x: Any, xs: list[Any], d: dict[str, Any], s: str, i: int, li: list[int]) -> Any:
+    {code}
+    return None
+
+
+def main() -> None:
+    f(1, [1], {}, "", 1, [1])
+
+
+if __name__ == "__main__":
+    main()
+"""
 
 # A project file, options, and what the error says
 WRONG = [
@@ -95,9 +155,34 @@ def main() -> int:
             if r.returncode == 0 or error not in r.stderr:
                 print(f"FAIL {text!r} {options}: expected an error with {error!r}, got (exit {r.returncode})\n{r.stderr}")
                 failed += 1
+        def operation(job: tuple[int, str, bool]) -> str | None:
+            """What is wrong with the answer for an operation, in typed code and in dynamic code with the option."""
+            k, code, allowed = job
+            for mark, options in (("# typed", []), ("# snakehead: dynamic", ["--unchecked-any-warnings=error"])):
+                path = Path(tmp) / f"op{k}.py"
+                path.write_text(f"{mark}\n" + PROGRAM.replace("{code}", code), encoding="utf-8")
+                (Path(tmp) / "snakehead.build").write_text("", encoding="utf-8")
+                r = run(args.snakehead, "check", "--no-ast-compare", str(path), *options)
+                if (r.returncode == 0) != allowed or (options and not allowed and "[unchecked-any]" not in r.stderr):
+                    return f"{code!r} ({mark}): expected it to be {'allowed' if allowed else 'refused'}, got (exit {r.returncode})\n{r.stderr}"
+                # the words are typed code's, where that has some for an Any there
+                text = "an Any value must be narrowed before "
+                if not options:
+                    typed = r.stderr
+                elif text in typed and text not in r.stderr and "the Any values in " not in r.stderr:
+                    return f"{code!r}: typed code says\n{typed}and dynamic code\n{r.stderr}"
+            return None
+
+        (Path(tmp) / "snakehead.build").write_text("", encoding="utf-8")
+        operations = [(k, code, k >= len(REFUSED)) for k, code in enumerate(REFUSED + ALLOWED)]
+        with ThreadPoolExecutor(4) as pool:
+            for wrong in pool.map(operation, operations):
+                if wrong is not None:
+                    print(f"FAIL {wrong}")
+                    failed += 1
     if args.update:
         print(f"updated {CASES}")
-    total = 2 * len(cases) + len(WRONG)
+    total = 2 * len(cases) + len(WRONG) + len(operations)
     print(f"{total - failed} of {total} checks of --pedantic as expected")
     return 1 if failed else 0
 
