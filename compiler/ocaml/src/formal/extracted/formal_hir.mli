@@ -1339,6 +1339,16 @@ val fact_eqb : fact -> fact -> bool
 
 val forget : int -> fact list -> fact list
 
+val kind_ok : fact list -> int -> kind -> bool
+
+val all_kinds : kind list
+
+val dead : fact list -> bool
+
+val holds : fact list -> fact -> bool
+
+val fmem : fact -> fact list -> bool
+
 val meet : fact list -> fact list -> fact list
 
 val narrow : bool -> expr -> fact list
@@ -1349,19 +1359,11 @@ val tkinds : ty -> kind list
 
 val kind_ty : kind -> ty option
 
-val kind_ok : fact list -> int -> kind -> bool
-
 val compat : fact list -> int -> ty -> bool
 
 val live_from : kind list -> int -> fact list -> fact list -> fact list
 
 val live : kind list -> int -> fact list -> fact list
-
-val all_kinds : kind list
-
-val dead : fact list -> bool
-
-val holds : fact list -> fact -> bool
 
 val is_class : ty -> bool
 
@@ -1370,6 +1372,10 @@ val shown : int -> ty -> fact list
 val told : int -> ty -> ty -> fact list
 
 val assign_narrow : int -> ty -> ty -> fact list -> fact list
+
+val breaks : stmt -> bool
+
+val while_out : expr -> stmt list -> fact list -> fact list
 
 val assigned_stmt : stmt -> int list
 
@@ -1392,8 +1398,6 @@ val join : ty -> ty -> ty option
 val mem : int -> int list -> bool
 
 val inter_nat : int list -> int list -> int list
-
-val fmem : fact -> fact list -> bool
 
 val incl_b : fact list -> fact list -> bool
 
@@ -2134,7 +2138,7 @@ val defs : stm -> int list
 
 val leaves : stm -> bool
 
-val breaks : stm -> bool
+val breaks0 : stm -> bool
 
 val range_var : range -> range -> Big_int_Z.big_int -> range
 
@@ -2473,7 +2477,7 @@ val without0 : int list -> int -> lterm option list -> lterm option list
 
 val forget0 : st -> changes -> st
 
-type after_ = { normal : st option; breaks0 : st list; conts : st list;
+type after_ = { normal : st option; breaks1 : st list; conts : st list;
                 failed : int list }
 
 type tested = { yes : st option; no : st option; cfailed : int list }

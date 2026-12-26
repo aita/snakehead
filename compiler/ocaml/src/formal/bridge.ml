@@ -2113,7 +2113,54 @@ and stmts_of env ls (s : stmt) : F.stmt list =
   | SuperInit
   | BaseInit _ -> [ stmt env ls s ]
 
-and block env ls l = List.concat_map (stmts env ls) l
+(* What every break of a loop gives a value has one after the loop's else, where the flag (Context.Hidden.broke) says that a break
+   ended it. The verified analysis of raises does not follow flags: such a name is given a value there by the compiler's word,
+   an opaque one of its type, as what a | pattern captures is. *)
+and block env ls (l : stmt list) =
+  match[@warning "-4"] l with
+  | ({ s = ForRange (_, _, _, _, body) | ForList (_, _, body) | ForIter (_, _, body) | While (_, body); _ } as loop)
+    :: ({ s = If ({ e = Not { e = Local b; _ }; _ }, _, []); _ } as last) :: rest when Semantic.Context.Hidden.is_broke b.vname ->
+    let target = match[@warning "-4"] loop.s with ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> [ v ] | _ -> [] in
+    let given = List.filter (fun (v : var) -> v.vglobal = None && not v.boxed && v != b) (Option.value (at_breaks target body) ~default:[]) in
+    let asked = List.filter (fun (v : var) -> List.exists (exists_stmt (fun s -> List.exists (exists_expr (fun (x : expr) ->
+        match[@warning "-4"] x.e with Local w -> w == v | _ -> false)) (stmt_exprs s))) rest) given in
+    if asked <> [] && env.opq = 0 then outside "a name that every break of a loop gives a value";
+    let after = List.map (function
+        | F.If (c, e, []) -> F.If (c, e, List.map (fun (v : var) -> F.Assign (local env ls v, F.X (F.XOpaque (ty env v.vty, [], [], []), []))) asked)
+        | s -> s) (stmts env ls last) in
+    let first = stmts env ls loop in
+    first @ after @ block env ls rest
+  | s :: rest -> let first = stmts env ls s in first @ block env ls rest
+  | [] -> []
+
+(* The locals that a loop's [body] has given a value at each of its own breaks, those of [set] among them; None: it has none *)
+and at_breaks (set : var list) (body : stmt list) : var list option =
+  let both a b = match a, b with
+    | None, o | o, None -> o
+    | Some a, Some b -> Some (List.filter (fun v -> List.memq v b) a) in
+  let found = ref None in
+  (* what is assigned after the statements; None: nothing runs on *)
+  let rec run set (l : stmt list) : var list option =
+    match[@warning "-4"] l with
+    | [] -> Some set
+    | { s = ForRange (v, _, _, _, b) | ForList (v, _, b) | ForIter (v, _, b); _ } :: { s = If ({ e = Not { e = Local f; _ }; _ }, e, []); _ } :: rest
+      when Semantic.Context.Hidden.is_broke f.vname -> on (both (at_breaks (v :: set) b) (run set e)) rest
+    | s :: rest -> on (step set s) rest
+  and on st rest = Option.bind st (fun set -> run set rest)
+  and step set (s : stmt) : var list option =
+    match[@warning "-4"] s.s with
+    | Assign (v, _) -> Some (v :: set)
+    | If (_, a, b) -> let a = run set a in both a (run set b)
+    | Break -> found := both !found (Some set); None
+    | Continue | Return _ | Raise _ -> None
+    (* (a finally that breaks or goes on itself is followed from what held before) *)
+    | Try (b, hs, o, f) ->
+      let ran = on (run set b) o in
+      let after = List.fold_left (fun acc h -> both acc (run set h.hbody)) ran hs in
+      (match run set f with None -> None | Some _ -> after)
+    | _ -> Some set in
+  ignore (run set body);
+  !found
 
 (* [e] yielded: a row of the generator's *)
 and yielded env ls (e : F.expr) =
