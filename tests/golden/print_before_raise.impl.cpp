@@ -77,7 +77,7 @@ void snk_h_top()
             (std::pair<Int, Int>) args_1, (X*) x_1, (std::pair<Int, Int>) args_2, (Int) k_1,
             (X*) print_arg3, (X*) a_1, (Int) k_2, (X*) print_arg3_2, (X*) a_2, (Int) k_3,
             (X*) print_arg0, (Int) print_arg1, (X*) print_arg2, (str) print_sep, (str) print_end,
-            (Int) k_4, (X*) print_arg1_2, (X*) a_4, (X*) b_6);
+            (Int) k_4, (X*) print_arg1_2, (X*) a_4, (str) print_text0_2, (X*) b_6);
 
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
@@ -199,11 +199,11 @@ void snk_h_top()
                                         // L38: print(a, b, file=sys.stdout)
                                         X* a_4 = print_before_raise::a;  SNK_KEEP(a_4);
                                         str print_text0_2 = a_4->str_();
-                                                SNK_DROP(a_4); SNK_CHECK(38);
-                                        py::print_with(" ", " ", print_text0_2);  SNK_CHECK(38);
-                                        str print_text1_2 = print_arg1_2->str_();
-                                                SNK_DROP(print_arg1_2); SNK_CHECK(38);
-                                        py::print(print_text1_2);  SNK_CHECK(38);
+                                                SNK_KEEP(print_text0_2); SNK_DROP(a_4);
+                                                SNK_CHECK(38);
+                                        py::print(print_text0_2, py::text_of(print_arg1_2));
+                                                SNK_DROP(print_arg1_2, print_text0_2);
+                                                SNK_CHECK(38);
                                     } else {
                                         // L40: print(f"{a}{b}", b)
                                         // L40: print(f"{a}{b}", b)
@@ -215,18 +215,15 @@ void snk_h_top()
                                         py::print_with(" ", " ", print_arg0_2);  SNK_CHECK(40);
                                         // L40: print(f"{a}{b}", b)
                                         X* b_6 = print_before_raise::b;  SNK_KEEP(b_6);
-                                        str print_text1_3 = b_6->str_();
+                                        str print_text1_2 = b_6->str_();
                                                 SNK_DROP(b_6); SNK_CHECK(40);
-                                        py::print(print_text1_3);  SNK_CHECK(40);
+                                        py::print(print_text1_2);  SNK_CHECK(40);
                                     }
                                 }
                             }
                         }
                     } SNK_EXCEPT(ValueError, e) {
-                        // L42: print("|", e)
-                        py::print_with(" ", " ", "|");
-                        str print_text1_4 = py::exception_str(e);  SNK_CHECK(42);
-                        py::print(print_text1_4);  SNK_CHECK(42);
+                        py::print("|", py::text_of_exception(e));  SNK_CHECK(42);
                     } SNK_END_TRY
                 }
             }

@@ -97,8 +97,7 @@ void main()
     SNK_ROOTS((py::stack<Temp>) temp_obj, (py::stack<Temp>) temp_obj_1,
             (py::stack<Temp>) temp_obj_2, (py::stack<Range>) range_obj,
             (py::stack<Range>) range_obj_1, (py::stack<Range>) range_obj_2,
-            (py::stack<Range>) range_obj_3, (Temp*) t, (Range*) r, (str) print_text1, (Range*) x,
-            (Range*) y);
+            (py::stack<Range>) range_obj_3, (Temp*) t, (Range*) r, (Range*) x, (Range*) y);
 
     py::stack<Temp> temp_obj;  SNK_KEEP(temp_obj);
     py::stack<Temp> temp_obj_1;  SNK_KEEP(temp_obj_1);
@@ -122,10 +121,7 @@ void main()
     SNK_TRY {
         py::init(range_obj_1.make(), -1);  SNK_CHECK_GC(40);
     } SNK_EXCEPT(ValueError, e) {
-        // L42: print("caught", e)
-        py::print_with(" ", " ", "caught");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(42);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(42);
+        py::print("caught", py::text_of_exception(e));  SNK_CHECK_GC(42);
     } SNK_END_TRY
     Range* x = py::init(range_obj_2.make(), 3);  SNK_KEEP(x); SNK_CHECK_GC(44);
     Range* y = py::init(range_obj_3.make(), 3);  SNK_KEEP(y); SNK_CHECK_GC(45);
@@ -134,8 +130,8 @@ void main()
     bool print_arg3 = x->eq_(r);  SNK_DROP(r);
     str print_text0_3 = x->str_();  SNK_DROP(x); SNK_CHECK(46);
     py::print_with(" ", " ", print_text0_3);  SNK_CHECK_GC(46);
-    str print_text1_2 = y->str_();  SNK_DROP(y); SNK_CHECK(46);
-    py::print(print_text1_2, print_arg2, print_arg3);  SNK_CHECK_GC(46);
+    str print_text1 = y->str_();  SNK_DROP(y); SNK_CHECK(46);
+    py::print(print_text1, print_arg2, print_arg3);  SNK_CHECK_GC(46);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

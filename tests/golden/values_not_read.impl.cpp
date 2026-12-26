@@ -176,7 +176,8 @@ void failing(Int k, Int z, str s, list<Int> xs, dict<str, Int> d, list<std::pair
 void main()
 {
     SNK_DEF("main", 86, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (bytearray) b);
+    SNK_ROOTS((str) print_arg1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (bytearray) b, (str) print_arg0);
 
     for (std::int64_t k = 0; k < 7; ) {  SNK_GC_POLL(87);
         const std::int64_t k_end_1 = py::range_block_end(k, 7, 1);
@@ -188,10 +189,9 @@ void main()
                         std::pair<Int, str>{2, "b"}});  SNK_CHECK(89);
             } SNK_EXCEPT_OF(Exception, (KeyError, IndexError, ZeroDivisionError), e) {
                 // L91: print(k, type(e).__name__, e)
-                str print_arg1 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", k, print_arg1);  SNK_CHECK(91);
-                str print_text2 = py::exception_str(e);  SNK_CHECK(91);
-                py::print(print_text2);  SNK_CHECK(91);
+                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+                py::print(k, print_arg1, py::text_of_exception(e));
+                        SNK_DROP(print_arg1); SNK_CHECK(91);
             } SNK_END_TRY
         }
     }
@@ -208,10 +208,9 @@ void main()
                 py::print(b);
             } SNK_EXCEPT_OF(Exception, (IndexError, ValueError), e) {
                 // L98: print(type(e).__name__, e)
-                str print_arg0 = py::type_attr_name(py::type_of(e));
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(98);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(98);
-                py::print(print_text1);  SNK_CHECK(98);
+                str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::text_of_exception(e));
+                        SNK_DROP(print_arg0); SNK_CHECK(98);
             } SNK_END_GUARD  SNK_DROP(b); SNK_PASS();
         }
     }

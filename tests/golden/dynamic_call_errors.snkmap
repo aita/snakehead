@@ -49,7 +49,7 @@ g 175
 241 51 print(args, kw, "ok")
 l 234 242
 244 53 print(args, kw, e)
-l 243 250
-f 67 257 41 main
-260 56 main()
-f 261 265 1 <module>
+l 243 249
+f 67 256 41 main
+259 56 main()
+f 260 264 1 <module>

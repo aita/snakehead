@@ -8049,12 +8049,12 @@ l 84 91
 l 96 98
 100 23 print(e, e.pos, e.lineno, e.colno, e.msg)
 l 99 107
-109 25 print("ValueError", e)
-l 108 112
-f 32 113 7 main
-116 1 """tomllib called from typed code."""
-122 3 import os
-123 4 import tomllib
-125 28 main()
-f 117 126 1 <module>
-130 1 """tomllib called from typed code."""
+108 25 print("ValueError", e)
+l 108 109
+f 32 110 7 main
+113 1 """tomllib called from typed code."""
+119 3 import os
+120 4 import tomllib
+122 28 main()
+f 114 123 1 <module>
+127 1 """tomllib called from typed code."""

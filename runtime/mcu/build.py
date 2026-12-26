@@ -286,6 +286,8 @@ def main() -> int:
         if r.returncode != 0:
             sys.stderr.write(r.stderr)
             return 1
+        # (docs/design/freeze.md: what a program that calls it needs of the runtime, and no other has)
+        freezes = any(re.search(r"\bheap::freeze\(", f.read_text(encoding="utf-8")) for f in gen.glob("*.cpp"))
         # (docs/design/native-libs.md: the C libraries are linked by snakehead build alone)
         for made in gen.glob("*.cpp"):
             if made.stem in profiles.NATIVE and f"snakehead::{made.stem}::" in made.read_text():
@@ -317,6 +319,8 @@ def main() -> int:
 
     b = (bare_setup(a.board, a.arena, a.gc_measure, a.stats, a.vm, libstdcxx) if bare
          else board_setup(a.board, freertos, a.arena, a.gc_measure, a.cpu))
+    if not a.vm and freezes:
+        b["cflags"].append("-DSNAKEHEAD_GC_FREEZE")
     if a.gc_steps:
         b["cflags"].append("-DSNAKEHEAD_GC_MINI_STEPS")
     cflags: list[str] = b["cflags"]

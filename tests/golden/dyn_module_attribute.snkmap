@@ -10,15 +10,15 @@ file dyn_module_attribute.impl.cpp dyn_module_attribute.py
 33 8 try:
 34 9 if k == 0:
 36 10 return math.nope(print("not run"))
-46 11 if k == 1:
-48 12 return math.nope.more
-l 34 56
-59 14 return str(e)
-l 57 62
-63 8 try:
-f 26 66 7 f
-69 4 import math
-75 17 for k in range(3):
-83 18 print(f(k))
-f 70 88 1 <module>
-92 4 import math
+47 11 if k == 1:
+49 12 return math.nope.more
+l 34 57
+60 14 return str(e)
+l 58 63
+64 8 try:
+f 26 67 7 f
+70 4 import math
+76 17 for k in range(3):
+84 18 print(f(k))
+f 71 89 1 <module>
+93 4 import math

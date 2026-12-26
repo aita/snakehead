@@ -21,7 +21,7 @@ import itertools;
 namespace snk::std_islice_stop_min {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::Optional, py::ValueError, py::list, py::str, py::tuple_of;
+using py::Int, py::Iterator, py::Optional, py::ValueError, py::list, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_islice_stop_min.py";
 
@@ -31,8 +31,7 @@ void main()
     SNK_DEF("main", 7, void);
 
     list<Int> xs{1, 2, 3};
-            SNK_ROOTS(xs, (Int) x, (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_1,
-                    (str) print_text1);
+            SNK_ROOTS(xs, (Int) x, (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_1);
     std::int64_t stop = (-std::int64_t{9223372036854775807} - 1);  SNK_GC();
     SNK_TRY {
         Int x;  SNK_KEEP(x);
@@ -51,10 +50,7 @@ void main()
             py::close_generator(generator_1);  SNK_GC();
         } SNK_END_GUARD  SNK_CHECK(11);
     } SNK_EXCEPT(ValueError, e) {
-        // L14: print("ValueError", e)
-        py::print_with(" ", " ", "ValueError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(14);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(14);
+        py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(14);
     } SNK_END_TRY
 }
 

@@ -162,7 +162,8 @@ void main()
     // L85: b: Named = Lazy(False)
     Lazy* lazy_4 = py::init(py::make<Lazy>(), false);  SNK_CHECK(85);
     Named* b = named_of_obj_2.make(lazy_4);  SNK_KEEP(b); SNK_GC();
-    py::proto_set(Named_name_(b)) = py::stored<str>(b, "via the protocol");  SNK_GC();
+    py::proto_set(Named_name_(b)) = py::stored<str>(&py::proto_set(Named_name_(b)),
+            "via the protocol");  SNK_GC();
     // L87: print(b.name, hasattr(late, "size"))
     SNK_REQUIRE(py::proto_ready(Named_name_(b), "name"), 87);  SNK_GC();
     py::print(py::proto_get(Named_name_(b), "name"), py::field_is_set(late, &Base::fields_set_, 1));

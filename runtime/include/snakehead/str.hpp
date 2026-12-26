@@ -984,7 +984,7 @@ template <class T>
 std::string to_text(const tuple_of<T>& xs);
 
 // A Flag value's name: a member's (the first with that value), or the names of the one-bit
-// members it has in the order of their bits, joined by |, with the bits no member has as a
+// members it has in the order they are defined, joined by |, with the bits no member has as a
 // number (an IntFlag's); empty when it has no member's bit.
 inline std::string flag_name(std::int64_t v, const std::int64_t* values, const char* const* names, int n)
 {
@@ -993,17 +993,15 @@ inline std::string flag_name(std::int64_t v, const std::int64_t* values, const c
             return names[i];
     std::string out;
     std::int64_t rest = v;
-    for (int bit = 0; bit < 63; bit++) {
-        std::int64_t b = std::int64_t{1} << bit;
-        if ((v & b) == 0)
+    // the members of one bit, in the order they are defined, as CPython's (which goes by bit where the values ascend: the
+    // same order); a second name of a bit finds it taken
+    for (int i = 0; i < n; i++) {
+        const std::int64_t b = values[i];
+        if (b <= 0 || (b & (b - 1)) != 0 || (rest & b) == 0)
             continue;
-        for (int i = 0; i < n; i++)
-            if (values[i] == b) {
-                out += out.empty() ? "" : "|";
-                out += names[i];
-                rest &= ~b;
-                break;
-            }
+        out += out.empty() ? "" : "|";
+        out += names[i];
+        rest &= ~b;
     }
     if (rest == v)
         return "";
@@ -1249,13 +1247,41 @@ void escape_marks(bool on) noexcept;
 // pending, that one or what making the piece raised, the earlier writes written.
 bool print_piece(Stream stream, std::string& text, const std::string& piece);
 
+// An argument of print() whose text code of the program's may make, which may print itself or raise: an object
+// (text_of) that print() asks for the text when it comes to it, what is before it written.
+template <class T>
+struct StrOf {
+    using LateText = void;
+    T* of;
+    str text() const { return of->str_(); }
+};
+template <class T>
+    requires requires(T* o) { o->str_(); }
+StrOf<T> text_of(T* o) { return {o}; }
+
+void write_text(Stream stream, const std::string& text);
+template <class T>
+bool print_argument(Stream stream, std::string& text, const T& arg)
+{
+    if constexpr (requires { typename T::LateText; }) {
+        if (!text.empty()) {
+            write_text(stream, text);
+            text.clear();
+        }
+        const str made = arg.text();
+        return !raised() && print_piece(stream, text, std::string(made.view()));
+    } else {
+        return print_piece(stream, text, str_text(arg));
+    }
+}
+
 // print(a, b, ...) with Python's separator and end.
 template <class... Args>
 void print(const Args&... args)
 {
     std::string line;
     bool first = true;
-    if (((first ? void() : void(line += ' '), first = false, print_piece(Stream::out, line, str_text(args))) && ...))
+    if (((first ? void() : void(line += ' '), first = false, print_argument(Stream::out, line, args)) && ...))
         write_line(Stream::out, line);
 }
 
@@ -1265,7 +1291,7 @@ void print_stderr(const Args&... args)
 {
     std::string line;
     bool first = true;
-    if (((first ? void() : void(line += ' '), first = false, print_piece(Stream::err, line, str_text(args))) && ...))
+    if (((first ? void() : void(line += ' '), first = false, print_argument(Stream::err, line, args)) && ...))
         write_line(Stream::err, line);
 }
 
@@ -1313,7 +1339,7 @@ void print_to(Stream stream, const S& sep, const E& end, const Args&... args)
     const std::string between = str_text(sep);
     std::string text;
     bool first = true;
-    if ((((first || print_piece(stream, text, between)) && (first = false, print_piece(stream, text, str_text(args)))) && ...)
+    if ((((first || print_piece(stream, text, between)) && (first = false, print_argument(stream, text, args))) && ...)
         && print_piece(stream, text, str_text(end)))
         write_text(stream, text);
 }

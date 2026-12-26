@@ -193,11 +193,11 @@ void main()
                     ((::snk::collections::defaultdict<str, Int>*) m,
                     (::snk::collections::defaultdict<str, Int>*) c, (Int) print_arg3_3,
                     (std::pair<str, Int>) print_arg4_3, (Int) print_arg6_2,
-                    (::snk::collections::defaultdict<str, Int>*) print_arg2_5,
+                    (::snk::collections::defaultdict<str, Int>*) print_arg2_5, (str) print_text0_5,
                     (fn<Int()>) default_factory_1, (::snk::collections::defaultdict<str, Int>*) k2,
                     (fn<Int()>) default_factory_2,
-                    (::snk::collections::defaultdict<str, Int>*) defaultdict_1, (str) print_text1_3,
-                    (str) key, (Iterator<str>*) generator_4, (str) tmp_1,
+                    (::snk::collections::defaultdict<str, Int>*) defaultdict_1, (str) key,
+                    (Iterator<str>*) generator_4, (str) tmp_1,
                     (::snk::collections::defaultdict<std::pair<Int, Int>, str>*) t,
                     (std::pair<Int, Int>) key82_6, (str) aug_item82_4));
     py::stack<::snk::collections::defaultdict<str, Int>> defaultdict_obj;
@@ -423,9 +423,7 @@ void main()
         // L61: print("KeyError", e, n)
         py::print_with(" ", " ", "KeyError");  SNK_GC();
         str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(61);
-        py::print_with(" ", " ", print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(61);
-        str print_text2 = n->str_();  SNK_CHECK(61);
-        py::print(print_text2);  SNK_CHECK_GC(61);
+        py::print(print_text1, py::text_of(n));  SNK_DROP(print_text1); SNK_CHECK_GC(61);
     } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
     // L62: m = defaultdict(int, {"a": 1})
     fn<Int()> default_factory = lambda_closure_8{};  SNK_KEEP(default_factory);
@@ -458,10 +456,9 @@ void main()
     bool print_arg1_4 = m->default_factory == none;
     ::snk::collections::defaultdict<str, Int>* print_arg2_5 = m->snk_u_ZuZuor_Zu(c->_as_dict());
             SNK_KEEP(print_arg2_5); SNK_DROP(c); SNK_CHECK(69);
-    str print_text0_5 = m->str_();  SNK_CHECK(69);
-    py::print_with(" ", " ", print_text0_5, print_arg1_4);  SNK_CHECK_GC(69);
-    str print_text2_2 = print_arg2_5->str_();  SNK_DROP(print_arg2_5); SNK_CHECK(69);
-    py::print(print_text2_2);  SNK_CHECK_GC(69);
+    str print_text0_5 = m->str_();  SNK_KEEP(print_text0_5); SNK_CHECK(69);
+    py::print(print_text0_5, print_arg1_4, py::text_of(print_arg2_5));
+            SNK_DROP(print_arg2_5, print_text0_5); SNK_CHECK_GC(69);
     // L70: k2 = defaultdict(int, [("a", 1), ("b", 2)])
     fn<Int()> default_factory_1 = lambda_closure_9{};  SNK_KEEP(default_factory_1);
     ::snk::collections::defaultdict<str, Int>* k2 =
@@ -484,10 +481,7 @@ void main()
     SNK_TRY {
         m->snk_u_ZuZudelitem_Zu("nope");  SNK_CHECK(73);
     } SNK_EXCEPT(KeyError, e) {
-        // L75: print("KeyError", e)
-        py::print_with(" ", " ", "KeyError");  SNK_GC();
-        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(75);
-        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(75);
+        py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(75);
     } SNK_END_TRY
     SNK_TRY {
         str key;  SNK_KEEP(key);

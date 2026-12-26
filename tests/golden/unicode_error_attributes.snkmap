@@ -11,34 +11,34 @@ l 43 51
 53 12 b"ab\xc3".decode()
 l 53 54
 56 14 print(e.start, e.end, e.reason, e.object, len(e.object), e)
-l 55 68
-69 15 try:
-70 16 b"ok\x80\x81".decode("ascii")
-l 70 71
-73 18 print(e.encoding, e.start, e.end, e.reason)
-l 72 78
-79 19 try:
-80 20 "\xe9".encode("ascii")
-l 80 81
-83 22 print(e.start, e.end, e.reason, e.encoding, e.object)
-l 82 90
-91 23 try:
-92 24 "a\u20ac\u20acb".encode("latin-1")
-l 92 93
-95 26 print(e)
-97 27 if isinstance(e, UnicodeEncodeError):
-99 28 print(e.start, e.end, e.object, e.object[e.start:e.end])
-l 94 114
-115 29 try:
-117 30 print("ab" + chr(0xD800) + chr(0xDC00) + "c")
-l 116 121
-123 32 print(e.encoding, e.start, e.end, e.reason, len(e.object))
-l 122 130
-131 33 try:
-133 34 raise UnicodeEncodeError("ascii", "xé", 1, 2, "made here")
-l 132 135
-137 36 print(e.encoding, e.start, e.end, e.reason, e.object)
-l 136 144
-f 30 145 6 main
-148 39 main()
-f 149 153 1 <module>
+l 55 66
+67 15 try:
+68 16 b"ok\x80\x81".decode("ascii")
+l 68 69
+71 18 print(e.encoding, e.start, e.end, e.reason)
+l 70 76
+77 19 try:
+78 20 "\xe9".encode("ascii")
+l 78 79
+81 22 print(e.start, e.end, e.reason, e.encoding, e.object)
+l 80 88
+89 23 try:
+90 24 "a\u20ac\u20acb".encode("latin-1")
+l 90 91
+93 26 print(e)
+95 27 if isinstance(e, UnicodeEncodeError):
+97 28 print(e.start, e.end, e.object, e.object[e.start:e.end])
+l 92 112
+113 29 try:
+115 30 print("ab" + chr(0xD800) + chr(0xDC00) + "c")
+l 114 119
+121 32 print(e.encoding, e.start, e.end, e.reason, len(e.object))
+l 120 128
+129 33 try:
+131 34 raise UnicodeEncodeError("ascii", "xé", 1, 2, "made here")
+l 130 133
+135 36 print(e.encoding, e.start, e.end, e.reason, e.object)
+l 134 142
+f 30 143 6 main
+146 39 main()
+f 147 151 1 <module>

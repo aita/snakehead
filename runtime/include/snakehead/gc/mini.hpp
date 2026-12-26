@@ -122,6 +122,12 @@ void exclude_range(const void *lo, const void *hi) noexcept;
    tasks (stop_world). */
 void set_roots_known(bool known) noexcept;
 
+#if defined(SNAKEHEAD_GC_FREEZE)
+/* What is allocated now is alive until unfreeze(): how many blocks that is. */
+std::uint64_t freeze() noexcept;
+void unfreeze() noexcept;
+#endif
+
 /* Whether p could be a precise reference: null, outside the arena, or the start of an allocated
    block (its object's header). A check of a value a precise trace is about to follow. */
 bool is_reference(const void *p) noexcept;

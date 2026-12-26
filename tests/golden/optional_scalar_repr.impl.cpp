@@ -114,8 +114,8 @@ void run()
 {
     SNK_DEF("run", 34, void);
     SNK_ROOTS((str) _str_1, (str) _str_2, (str) _str_3, (str) tmp_1, (str) _str_4,
-            (Span*) print_arg0, (Span*) print_arg1, (Span*) print_arg2, (str) label_1,
-            (str) nested_1);
+            (Span*) print_arg0, (Span*) print_arg1, (Span*) print_arg2, (str) print_text1,
+            (str) label_1, (str) nested_1);
 
     // L35: print(A())
     str _str_1 = py::init_rooted(py::make<A>(), Optional<double>{py::nothing},
@@ -151,10 +151,10 @@ void run()
             SNK_KEEP(print_arg2); SNK_GC();
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(39);
     py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(39);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(39);
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(39);
-    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(39);
-    py::print(print_text2);  SNK_CHECK_GC(39);
+    str print_text1 = print_arg1->str_();
+            SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK(39);
+    py::print(print_text1, py::text_of(print_arg2));
+            SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(39);
     // L40: print(pair(), pair((3, 4)))
     Int pair_1 = optional_scalar_repr::pair(std::pair<Int, Int>{1, 2});  SNK_CHECK(40);
     Int pair_2 = optional_scalar_repr::pair(std::pair<Int, Int>{3, 4});  SNK_CHECK(40);

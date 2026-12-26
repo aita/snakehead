@@ -161,10 +161,7 @@ void main()
             SNK_TRY {
                 f.set(py::init(py::make<Key>(), py::small(i)), i);  SNK_CHECK(65);
             } SNK_EXCEPT(ValueError, err) {
-                // L67: print(i, err)
-                py::print_with(" ", " ", i);
-                str print_text1 = py::exception_str(err);  SNK_CHECK(67);
-                py::print(print_text1);  SNK_CHECK(67);
+                py::print(i, py::text_of_exception(err));  SNK_CHECK(67);
             } SNK_END_TRY
         }
     }

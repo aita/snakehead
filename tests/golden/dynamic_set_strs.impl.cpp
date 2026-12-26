@@ -26,30 +26,36 @@ constexpr const char* snk_file_ = "dynamic_set_strs.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Int) item_1);
+    SNK_ROOTS((Any) held4, (Any) held4_2, (Any) held6, (Any) held6_2, (Any) held6_3, (Int) item_1);
 
     // L4: print({"a" + "b", "c", 3}, {3, "c", "ab"})
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+    Any held4 = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(str("a") + str("b")), py::box(str("c")), py::box(Int(3))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+            SNK_KEEP(held4); SNK_CHECK_GC(4);
+
+    Any held4_2 = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(str("a") + str("b")), py::box(str("c")), py::box(Int(3))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(4);
-    py::print(tmp_1, tmp_2);  SNK_CHECK_GC(4);
+            SNK_KEEP(held4_2); SNK_CHECK_GC(4);
+
+    py::print_with(" ", " ", held4);  SNK_CHECK_GC(4);
+
+    py::print_with(" ", "\n", held4_2);  SNK_CHECK_GC(4);
     dynamic_set_strs::xs = py::stored_global<list<Any>>(
             list<Any>{py::box(str("x")), py::box(str("yy")), py::box(str("")), py::box(str("zé")),
             py::box(Int(4)), py::box(str("a longer one")),
             py::box(std::pair<Any, Any>{py::box(str("t")), py::box(Int(1))})});  SNK_GC();
     // L6: print(set(xs), hash("c"), hash(("a", "")))
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set", {py::box(dynamic_set_strs::xs)});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(str("c"))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(6);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hash",
+    Any held6 = py::dyn::run(py::dyn::Op(49), "set", {py::box(dynamic_set_strs::xs)});
+            SNK_KEEP(held6); SNK_CHECK_GC(6);
+    Any held6_2 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(str("c"))});
+            SNK_KEEP(held6_2); SNK_CHECK_GC(6);
+    Any held6_3 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{py::box(str("a")), py::box(str(""))})});
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(6);
-    py::print(tmp_3, tmp_4, tmp_5);  SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(6);
+            SNK_KEEP(held6_3); SNK_DROP(held4_2, held4); SNK_CHECK_GC(6);
+    py::print_with(" ", " ", held6);  SNK_DROP(held6); SNK_CHECK_GC(6);
+    py::print_with(" ", " ", held6_2);  SNK_DROP(held6_2); SNK_CHECK_GC(6);
+    py::print_with(" ", "\n", held6_3);  SNK_DROP(held6_3); SNK_CHECK_GC(6);
     dynamic_set_strs::d = py::stored_global<dict<str, Int>>(dict<str, Int>{{"b", 1}, {"a", 2}});
     // L8: print(d, d["a"], "b" in d)
     Int item_1{};

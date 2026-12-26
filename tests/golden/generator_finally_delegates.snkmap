@@ -45,23 +45,23 @@ c 285 351 26 outer
 403 46 for v in g:
 405 47 print(v)
 l 400 408
-410 49 print("IndexError", e)
-l 409 413
-414 50 print("--")
-f 394 415 43 run
-418 53 def main() -> None:
-424 54 run(0)
-425 55 run(5)
-426 56 d = {"a": 1}
-427 57 g = outer([1], 0)
-429 58 print(next(g))
-431 59 try:
-433 60 print(d["b"])
-l 432 436
-438 62 print("KeyError", e)
-l 437 441
-445 63 for v in g:
-447 64 print(v)
-f 419 450 53 main
-453 67 main()
-f 454 458 1 <module>
+409 49 print("IndexError", e)
+l 409 410
+411 50 print("--")
+f 394 412 43 run
+415 53 def main() -> None:
+421 54 run(0)
+422 55 run(5)
+423 56 d = {"a": 1}
+424 57 g = outer([1], 0)
+426 58 print(next(g))
+428 59 try:
+430 60 print(d["b"])
+l 429 433
+434 62 print("KeyError", e)
+l 434 435
+439 63 for v in g:
+441 64 print(v)
+f 416 444 53 main
+447 67 main()
+f 448 452 1 <module>

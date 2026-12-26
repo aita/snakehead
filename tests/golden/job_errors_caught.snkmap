@@ -30,19 +30,19 @@ l 115 118
 140 34 print(b.result() if k == 0 else c.result())
 l 139 149
 151 36 print(type(e).__name__, e)
-l 150 155
-l 122 159
-160 27 with InterpreterPoolExecutor(2) as ex:
-l 160 161
-162 37 try:
-163 38 ex.submit(bad, 1)
-l 163 165
-167 40 print(e)
-l 166 169
-170 41 n = 0
-172 42 for v in gen(5, 10**30):
-178 43 n += v
-179 44 if v > 8:
-180 45 break
-184 46 print(n)
-f 106 185 22 main
+l 150 154
+l 122 158
+159 27 with InterpreterPoolExecutor(2) as ex:
+l 159 160
+161 37 try:
+162 38 ex.submit(bad, 1)
+l 162 164
+166 40 print(e)
+l 165 168
+169 41 n = 0
+171 42 for v in gen(5, 10**30):
+177 43 n += v
+178 44 if v > 8:
+179 45 break
+183 46 print(n)
+f 106 184 22 main

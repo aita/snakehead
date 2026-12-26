@@ -202,10 +202,7 @@ void snk_h_top()
                         SNK_CHECK(12);
                 py::print(log_4);
             } SNK_EXCEPT(ValueError, e) {
-                // L14: print("log", e)
-                py::print_with(" ", " ", "log");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(14);
-                py::print(print_text1);  SNK_CHECK(14);
+                py::print("log", py::text_of_exception(e));  SNK_CHECK(14);
             } SNK_END_TRY
             SNK_TRY {
                 // L16: print(math.log2(bad))
@@ -214,10 +211,7 @@ void snk_h_top()
                         std::variant<double, Int>{std::in_place_index<1>, bad_2});  SNK_CHECK(16);
                 py::print(log2_4);
             } SNK_EXCEPT(ValueError, e) {
-                // L18: print("log2", e)
-                py::print_with(" ", " ", "log2");
-                str print_text1_2 = py::exception_str(e);  SNK_CHECK(18);
-                py::print(print_text1_2);  SNK_CHECK(18);
+                py::print("log2", py::text_of_exception(e));  SNK_CHECK(18);
             } SNK_END_TRY
             SNK_TRY {
                 // L20: print(math.log10(bad))
@@ -226,10 +220,7 @@ void snk_h_top()
                         std::variant<double, Int>{std::in_place_index<1>, bad_3});  SNK_CHECK(20);
                 py::print(log10_3);
             } SNK_EXCEPT(ValueError, e) {
-                // L22: print("log10", e)
-                py::print_with(" ", " ", "log10");
-                str print_text1_3 = py::exception_str(e);  SNK_CHECK(22);
-                py::print(print_text1_3);  SNK_CHECK(22);
+                py::print("log10", py::text_of_exception(e));  SNK_CHECK(22);
             } SNK_END_TRY
         }
     }

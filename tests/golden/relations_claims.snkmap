@@ -70,42 +70,42 @@ f 197 205 62 drain
 227 91 first = xs[i]
 230 92 return first + xs[i]
 l 226 231
-233 94 print("caught", e)
-236 95 return -1
-l 232 237
-238 90 try:
-f 221 239 88 caught
-243 98 def changed(xs: list[int], ys: list[int]) -> int:
-247 100 t = 0
-254 101 for i in range(len(ys)):
-267 102 xs.pop()
-268 103 try:
-270 104 t += ys[i]
-l 269 273
-274 106 t += 100
-l 274 275
-282 102 xs.pop()
-283 103 try:
-285 104 t += ys[i]
-l 284 288
-289 106 t += 100
-l 289 290
-294 107 return t
-f 244 295 98 changed
-298 110 def main() -> None:
-307 111 xs = [1, 3, 5, 7, 9]
-309 112 print([bisect(xs, x) for x in range(11)], bisect([], 3))
-319 113 print(between(xs, 1, 4), between(xs, 4, 4), between(xs, 0, 99), between(xs, -1, 2))
-322 114 ys = [i32(x) for x in (5, -2, 9, 0, 5)]
-331 115 insertion_sort(ys)
-333 116 print(ys, count_positive([1, -1, 2]))
-336 117 print(rotate(xs, 2), rotate(xs, -7), rotate([], 3))
-343 118 print(drain([1, 2, 3]), drain([]), spread(100, 7), spread(1, 0), spread(10**30, 7))
-351 119 r = Ring(3)
-352 120 for i in range(5):
-355 121 r.push(i)
-358 122 print(r.items, r.at)
-360 123 print(caught(xs, 2), caught(xs, -1), caught(xs, 5))
-364 124 same = [1, 2, 3, 4]
-366 125 print(changed(same, same), changed([1, 2, 3], [4, 5, 6]))
-f 299 370 110 main
+232 94 print("caught", e)
+233 95 return -1
+l 232 234
+235 90 try:
+f 221 236 88 caught
+240 98 def changed(xs: list[int], ys: list[int]) -> int:
+244 100 t = 0
+251 101 for i in range(len(ys)):
+264 102 xs.pop()
+265 103 try:
+267 104 t += ys[i]
+l 266 270
+271 106 t += 100
+l 271 272
+279 102 xs.pop()
+280 103 try:
+282 104 t += ys[i]
+l 281 285
+286 106 t += 100
+l 286 287
+291 107 return t
+f 241 292 98 changed
+295 110 def main() -> None:
+304 111 xs = [1, 3, 5, 7, 9]
+306 112 print([bisect(xs, x) for x in range(11)], bisect([], 3))
+316 113 print(between(xs, 1, 4), between(xs, 4, 4), between(xs, 0, 99), between(xs, -1, 2))
+319 114 ys = [i32(x) for x in (5, -2, 9, 0, 5)]
+328 115 insertion_sort(ys)
+330 116 print(ys, count_positive([1, -1, 2]))
+333 117 print(rotate(xs, 2), rotate(xs, -7), rotate([], 3))
+340 118 print(drain([1, 2, 3]), drain([]), spread(100, 7), spread(1, 0), spread(10**30, 7))
+348 119 r = Ring(3)
+349 120 for i in range(5):
+352 121 r.push(i)
+355 122 print(r.items, r.at)
+357 123 print(caught(xs, 2), caught(xs, -1), caught(xs, 5))
+361 124 same = [1, 2, 3, 4]
+363 125 print(changed(same, same), changed([1, 2, 3], [4, 5, 6]))
+f 296 367 110 main

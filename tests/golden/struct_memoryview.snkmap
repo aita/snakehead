@@ -778,36 +778,36 @@ l 844 845
 1190 439 text = _text(format)
 1192 440 size = _groups(text)[1]
 1195 441 at = _index(offset)
-1196 442 if not -(1 << 63) <= at < 1 << 63:
-1202 443 raise OverflowError("Python int too large to convert to C ssize_t")
-1206 444 b = _held(buffer)
-1208 445 return tuple(_items(text, b, _start(len(b), at, size)))
-1216 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
-1222 455 text = _text(format)
-1224 456 size = _groups(text)[1]
-1227 457 b = _held(buffer)
-1229 458 return _records(text, b, _multiple(len(b), size), size)
-1235 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
-1241 463 text = _text(format)
-1243 464 out = bytearray(_groups(text)[1])
-1248 465 _count("pack", _expected(text), len(values))
-1250 466 _fill(text, out, 0, values)
-1251 467 return bytes(out)
-1257 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-1264 472 text = _text(format)
-1266 473 size = _groups(text)[1]
-1270 474 _count("pack_into", _expected(text), len(values))
-1272 475 index = _index(offset)
-1273 476 if not -(1 << 63) <= index < 1 << 63:
-1279 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
-1285 478 at = _into_start(len(buffer), index, size)
-1286 479 _write_bytes(buffer, at, size, b"")
-1287 480 _fill(text, buffer, at, values)
-1291 115 _AS_INT = 0  # its __index__()
-1294 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-1295 117 _AS_BOOL = 2  # bool() of it, and of any value
-1296 118 _TYPE_NAME = 3  # the name of any value's type
-1301 115 _AS_INT = 0  # its __index__()
+1196 442 if not -sys.maxsize - 1 <= at <= sys.maxsize:
+1199 443 raise OverflowError("Python int too large to convert to C ssize_t")
+1203 444 b = _held(buffer)
+1205 445 return tuple(_items(text, b, _start(len(b), at, size)))
+1213 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+1219 455 text = _text(format)
+1221 456 size = _groups(text)[1]
+1224 457 b = _held(buffer)
+1226 458 return _records(text, b, _multiple(len(b), size), size)
+1232 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
+1238 463 text = _text(format)
+1240 464 out = bytearray(_groups(text)[1])
+1245 465 _count("pack", _expected(text), len(values))
+1247 466 _fill(text, out, 0, values)
+1248 467 return bytes(out)
+1254 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+1261 472 text = _text(format)
+1263 473 size = _groups(text)[1]
+1267 474 _count("pack_into", _expected(text), len(values))
+1269 475 index = _index(offset)
+1270 476 if not -sys.maxsize - 1 <= index <= sys.maxsize:
+1273 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
+1279 478 at = _into_start(len(buffer), index, size)
+1280 479 _write_bytes(buffer, at, size, b"")
+1281 480 _fill(text, buffer, at, values)
+1285 115 _AS_INT = 0  # its __index__()
+1288 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+1289 117 _AS_BOOL = 2  # bool() of it, and of any value
+1290 118 _TYPE_NAME = 3  # the name of any value's type
+1295 115 _AS_INT = 0  # its __index__()
 file struct_memoryview.cppm struct_memoryview.py
 44 31 error("read", lambda: struct.unpack_from("<I", v, at)[0])
 53 32 error("size", lambda: struct.unpack("<I", v[:5])[0])
@@ -825,96 +825,96 @@ file struct_memoryview.impl.cpp struct_memoryview.py
 39 11 print(what, "raised nothing")
 l 38 40
 42 13 print(what, type(e).__name__, e)
-l 41 46
-f 34 47 8 error
-50 16 def put(v: memoryview, at: int, x: int) -> int:
-55 17 struct.pack_into("<I", v, at, x)
-l 82 91
-l 92 93
-95 18 return 0
-f 51 96 16 put
-99 21 def put_two(v: memoryview, x: int, y: int) -> int:
-104 22 struct.pack_into("<BB", v, 0, x, y)
-l 131 146
-l 147 149
-151 23 return 0
-f 100 152 21 put_two
-154 31 error("read", lambda: struct.unpack_from("<I", v, at)[0])
-f 155 182 31 <lambda>
-184 32 error("size", lambda: struct.unpack("<I", v[:5])[0])
-f 185 202 32 <lambda>
-205 26 def reads(v: memoryview) -> None:
-212 27 print(struct.unpack_from("<IH", v, 2), struct.unpack_from("<I", v[4:]), struct.unpack_from("<I", v, -4), PAIR.unpack_from(v, 3))
-330 28 print(struct.unpack("<I", v[:4]), PAIR.unpack(v[1:7]), struct.unpack_from("<I", v.cast("I"), 4), struct.unpack_from(">hdB", v, 5)[0])
-402 29 print(struct.unpack_from("4s3p?", v[2:], 1))
-431 30 for at in (17, -21, -2, 2**40):
-435 31 error("read", lambda: struct.unpack_from("<I", v, at)[0])
-439 32 error("size", lambda: struct.unpack("<I", v[:5])[0])
-440 33 total = 0
-444 34 for i in range(0, len(v), 4):
-459 35 a, b = struct.unpack_from("<HH", v, i)
-487 36 total += a * b
-495 35 a, b = struct.unpack_from("<HH", v, i)
-523 36 total += a * b
-528 37 print(total)
-f 206 529 26 reads
-531 50 error("write", lambda: put(v, at, 1))
-f 532 538 50 <lambda>
-540 51 error("value", lambda: put_two(v, 9, 300))
-f 541 547 51 <lambda>
-549 53 error("large", lambda: put(v[8:], 0, 2**32))
-f 550 560 53 <lambda>
-562 54 error("read only", lambda: put(v.toreadonly(), 0, 1))
-f 563 572 54 <lambda>
-574 55 error("of a bytes", lambda: put(memoryview(b"abcdef"), 0, 1))
-f 575 589 55 <lambda>
-591 58 error("released", lambda: struct.unpack_from("<I", v)[0])
-f 592 618 58 <lambda>
-620 59 error("released", lambda: put(v, 0, 1))
-f 621 627 59 <lambda>
-630 40 def writes(a: bytearray) -> None:
-647 41 v = memoryview(a)
-653 42 struct.pack_into("<IB", v, 1, 0x11223344, 255)
-l 676 689
-l 690 692
-694 43 print(a.hex())
-696 44 struct.pack_into("<I", v[4:], 0, 7)
-l 719 720
-l 721 723
-726 45 PAIR.pack_into(v[10:], 2, 2**32 - 1, 513)
-l 752 768
-l 769 771
-774 46 struct.pack_into(">d", v.cast("I"), 12, 1.5)
-l 798 800
-l 801 803
-806 47 struct.pack_into("4sx", v, 0, b"ab")
-l 830 834
-l 835 837
-839 48 print(a.hex())
-840 49 for at in (18, -3, -30):
-844 50 error("write", lambda: put(v, at, 1))
-848 51 error("value", lambda: put_two(v, 9, 300))
-849 52 print(a.hex())
-850 53 error("large", lambda: put(v[8:], 0, 2**32))
-851 54 error("read only", lambda: put(v.toreadonly(), 0, 1))
-852 55 error("of a bytes", lambda: put(memoryview(b"abcdef"), 0, 1))
-853 56 part = v[3:]
-856 57 v.release()
-857 58 error("released", lambda: struct.unpack_from("<I", v)[0])
-858 59 error("released", lambda: put(v, 0, 1))
-859 60 put(part, 1, 5)
-860 61 print(a.hex())
-f 631 861 40 writes
-864 64 def main() -> None:
-874 65 a = bytearray(range(20))
-880 66 reads(memoryview(a))
-887 67 reads(memoryview(bytes(a)))
-894 68 reads(memoryview(b"xx" + bytes(a))[2:])
-904 69 writes(a)
-f 865 905 64 main
-908 1 """struct over a memoryview: read and written in place, a part and a cast view too."""
-913 2 import struct
-916 5 PAIR = struct.Struct("<IH")
-923 72 main()
-f 909 924 1 <module>
-928 1 """struct over a memoryview: read and written in place, a part and a cast view too."""
+l 41 45
+f 34 46 8 error
+49 16 def put(v: memoryview, at: int, x: int) -> int:
+54 17 struct.pack_into("<I", v, at, x)
+l 81 90
+l 91 92
+94 18 return 0
+f 50 95 16 put
+98 21 def put_two(v: memoryview, x: int, y: int) -> int:
+103 22 struct.pack_into("<BB", v, 0, x, y)
+l 130 145
+l 146 148
+150 23 return 0
+f 99 151 21 put_two
+153 31 error("read", lambda: struct.unpack_from("<I", v, at)[0])
+f 154 181 31 <lambda>
+183 32 error("size", lambda: struct.unpack("<I", v[:5])[0])
+f 184 201 32 <lambda>
+204 26 def reads(v: memoryview) -> None:
+211 27 print(struct.unpack_from("<IH", v, 2), struct.unpack_from("<I", v[4:]), struct.unpack_from("<I", v, -4), PAIR.unpack_from(v, 3))
+329 28 print(struct.unpack("<I", v[:4]), PAIR.unpack(v[1:7]), struct.unpack_from("<I", v.cast("I"), 4), struct.unpack_from(">hdB", v, 5)[0])
+401 29 print(struct.unpack_from("4s3p?", v[2:], 1))
+430 30 for at in (17, -21, -2, 2**40):
+434 31 error("read", lambda: struct.unpack_from("<I", v, at)[0])
+438 32 error("size", lambda: struct.unpack("<I", v[:5])[0])
+439 33 total = 0
+443 34 for i in range(0, len(v), 4):
+458 35 a, b = struct.unpack_from("<HH", v, i)
+486 36 total += a * b
+494 35 a, b = struct.unpack_from("<HH", v, i)
+522 36 total += a * b
+527 37 print(total)
+f 205 528 26 reads
+530 50 error("write", lambda: put(v, at, 1))
+f 531 537 50 <lambda>
+539 51 error("value", lambda: put_two(v, 9, 300))
+f 540 546 51 <lambda>
+548 53 error("large", lambda: put(v[8:], 0, 2**32))
+f 549 559 53 <lambda>
+561 54 error("read only", lambda: put(v.toreadonly(), 0, 1))
+f 562 571 54 <lambda>
+573 55 error("of a bytes", lambda: put(memoryview(b"abcdef"), 0, 1))
+f 574 588 55 <lambda>
+590 58 error("released", lambda: struct.unpack_from("<I", v)[0])
+f 591 617 58 <lambda>
+619 59 error("released", lambda: put(v, 0, 1))
+f 620 626 59 <lambda>
+629 40 def writes(a: bytearray) -> None:
+646 41 v = memoryview(a)
+652 42 struct.pack_into("<IB", v, 1, 0x11223344, 255)
+l 675 688
+l 689 691
+693 43 print(a.hex())
+695 44 struct.pack_into("<I", v[4:], 0, 7)
+l 718 719
+l 720 722
+725 45 PAIR.pack_into(v[10:], 2, 2**32 - 1, 513)
+l 751 767
+l 768 770
+773 46 struct.pack_into(">d", v.cast("I"), 12, 1.5)
+l 797 799
+l 800 802
+805 47 struct.pack_into("4sx", v, 0, b"ab")
+l 829 833
+l 834 836
+838 48 print(a.hex())
+839 49 for at in (18, -3, -30):
+843 50 error("write", lambda: put(v, at, 1))
+847 51 error("value", lambda: put_two(v, 9, 300))
+848 52 print(a.hex())
+849 53 error("large", lambda: put(v[8:], 0, 2**32))
+850 54 error("read only", lambda: put(v.toreadonly(), 0, 1))
+851 55 error("of a bytes", lambda: put(memoryview(b"abcdef"), 0, 1))
+852 56 part = v[3:]
+855 57 v.release()
+856 58 error("released", lambda: struct.unpack_from("<I", v)[0])
+857 59 error("released", lambda: put(v, 0, 1))
+858 60 put(part, 1, 5)
+859 61 print(a.hex())
+f 630 860 40 writes
+863 64 def main() -> None:
+873 65 a = bytearray(range(20))
+879 66 reads(memoryview(a))
+886 67 reads(memoryview(bytes(a)))
+893 68 reads(memoryview(b"xx" + bytes(a))[2:])
+903 69 writes(a)
+f 864 904 64 main
+907 1 """struct over a memoryview: read and written in place, a part and a cast view too."""
+912 2 import struct
+915 5 PAIR = struct.Struct("<IH")
+922 72 main()
+f 908 923 1 <module>
+927 1 """struct over a memoryview: read and written in place, a part and a cast view too."""

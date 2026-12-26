@@ -5,11 +5,11 @@ file dyn_sys_exit.impl.cpp dyn_sys_exit.py
 29 7 try:
 31 8 sys.exit(x)
 l 30 32
-34 10 print(repr(e.code), e.args)
-l 33 39
-f 23 40 6 leave
-43 13 for v in (0, 3, None, "text", True, 2.5, [1]):
-68 14 leave(v)
-73 15 sys.exit({"code": 4}["code"])
-f 44 76 1 <module>
-80 13 for v in (0, 3, None, "text", True, 2.5, [1]):
+35 10 print(repr(e.code), e.args)
+l 33 42
+f 23 43 6 leave
+46 13 for v in (0, 3, None, "text", True, 2.5, [1]):
+71 14 leave(v)
+76 15 sys.exit({"code": 4}["code"])
+f 47 79 1 <module>
+83 13 for v in (0, 3, None, "text", True, 2.5, [1]):

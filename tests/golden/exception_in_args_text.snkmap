@@ -43,17 +43,17 @@ f 47 52 18 __init__
 61 24 try:
 63 25 print(str(e), "|", repr(e), "|", f"{e}")
 l 62 97
-99 27 print("KeyError", k)
-l 98 102
-f 56 103 23 show
-106 1 import traceback
-122 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
-146 33 for x in errors:
-152 34 show(x)
-156 35 try:
-158 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
-l 157 163
-165 38 print("".join(traceback.format_exception_only(v)), end="")
-l 164 169
-f 107 170 1 <module>
-174 1 import traceback
+98 27 print("KeyError", k)
+l 98 99
+f 56 100 23 show
+103 1 import traceback
+119 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
+143 33 for x in errors:
+149 34 show(x)
+153 35 try:
+155 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
+l 154 160
+162 38 print("".join(traceback.format_exception_only(v)), end="")
+l 161 166
+f 104 167 1 <module>
+171 1 import traceback

@@ -5929,23 +5929,23 @@ file std_configparser.impl.cpp std_configparser.py
 l 214 235
 236 62 print(e)
 l 236 237
-239 64 print("KeyError", e)
-l 238 242
-f 40 245 34 basics
-248 67 def edit() -> None:
-257 68 c = ConfigParser()
-264 69 c["a"] = {"x": "1", "Y": "two"}
-265 70 c["DEFAULT"] = {"d": "0"}
-266 71 c.add_section("b")
-267 72 c.set("b", "k", "v%%")
-269 73 c["b"]["z"] = "%(k)s!"
-273 74 print(c.sections(), c.items("b"), c["b"]["z"])
-281 75 del c["b"]["z"]
-286 76 print(c.remove_option("a", "x"), c.remove_option("a", "x"), c.remove_section("nope"), c.options("a"))
-292 77 c.write(sys.stdout)
-295 78 c.write(sys.stdout, space_around_delimiters=False)
-297 79 del c["b"]
-299 80 print(c.sections(), c.popitem(), c.sections())
+238 64 print("KeyError", e)
+l 238 239
+f 40 242 34 basics
+245 67 def edit() -> None:
+255 68 c = ConfigParser()
+262 69 c["a"] = {"x": "1", "Y": "two"}
+263 70 c["DEFAULT"] = {"d": "0"}
+264 71 c.add_section("b")
+265 72 c.set("b", "k", "v%%")
+267 73 c["b"]["z"] = "%(k)s!"
+271 74 print(c.sections(), c.items("b"), c["b"]["z"])
+279 75 del c["b"]["z"]
+284 76 print(c.remove_option("a", "x"), c.remove_option("a", "x"), c.remove_section("nope"), c.options("a"))
+290 77 c.write(sys.stdout)
+293 78 c.write(sys.stdout, space_around_delimiters=False)
+295 79 del c["b"]
+297 80 print(c.sections(), c.popitem(), c.sections())
 303 81 for k in range(4):
 306 82 try:
 307 83 if k == 0:
@@ -5959,7 +5959,7 @@ f 40 245 34 basics
 l 307 319
 321 93 print(type(e).__name__, e)
 l 320 337
-f 249 340 67 edit
+f 246 340 67 edit
 343 96 def errors() -> None:
 349 97 for text in ["x = 1\n", "[a]\nnovalue\nother\n", "[a]\n[a]\n", "[a]\nx=1\nX=2\n", "[a]\n= 3\n",
 365 99 c = ConfigParser()

@@ -87,11 +87,10 @@ void main()
 {
     SNK_DEF("main", 23, void);
     SNK_ROOTS((py::stack<Temp>) temp_obj, (py::stack<Temp>) temp_obj_1, (Temp*) t, (str) snk_u_1,
-            (Int) snk_u_2, (str) describe_1, (str) print_text1, (str) tmp_1, (str) print_text1_2,
-            (list<str>) keys, (str) k, (Any) val, (dict<str, Any>) tmp_2,
-            (py::shadow::ErasedWide) held, (std::pair<str, Any>) item35_8, (list<str>) keys2,
-            (dict<str, Any>) tmp_3, (py::shadow::ErasedWide) held_2, (std::pair<str, Any>) item40_8,
-            (list<str>) snk_u_3, (str) tmp_4, (Temp*) v, (Temp*) u, (str) print_text1_3,
+            (Int) snk_u_2, (str) describe_1, (str) tmp_1, (list<str>) keys, (str) k, (Any) val,
+            (dict<str, Any>) tmp_2, (py::shadow::ErasedWide) held, (std::pair<str, Any>) item35_8,
+            (list<str>) keys2, (dict<str, Any>) tmp_3, (py::shadow::ErasedWide) held_2,
+            (std::pair<str, Any>) item40_8, (list<str>) snk_u_3, (str) tmp_4, (Temp*) v, (Temp*) u,
             (str) tmp_5);
 
     py::stack<Temp> temp_obj;  SNK_KEEP(temp_obj);
@@ -113,20 +112,14 @@ void main()
         SNK_REQUIRE(py::field_set_ok(t, &Temp::fields_set_, 2, "tags"), 27);
         py::print(py::get_field(t, &Temp::tags, &Temp::fields_set_, 2, "tags"));  SNK_CHECK_GC(27);
     } SNK_EXCEPT(AttributeError, e) {
-        // L29: print("read:", e)
-        py::print_with(" ", " ", "read:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(29);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(29);
+        py::print("read:", py::text_of_exception(e));  SNK_CHECK_GC(29);
     } SNK_END_TRY
     SNK_TRY {
         // L31: print(repr(t))
         str tmp_1 = str(repr_text(t));  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
     } SNK_EXCEPT(AttributeError, e) {
-        // L33: print("repr:", e)
-        py::print_with(" ", " ", "repr:");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(33);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(33);
+        py::print("repr:", py::text_of_exception(e));  SNK_CHECK_GC(33);
     } SNK_END_TRY
     list<str> keys;  SNK_KEEP(keys);
     str k;  SNK_KEEP(k);
@@ -185,10 +178,7 @@ void main()
         bool eq_2 = u->eq_(t);  SNK_KEEP(t); SNK_CHECK(51);
         py::print(eq_2);  SNK_GC();
     } SNK_EXCEPT(AttributeError, e) {
-        // L53: print("eq:", e)
-        py::print_with(" ", " ", "eq:");  SNK_GC();
-        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(53);
-        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(53);
+        py::print("eq:", py::text_of_exception(e));  SNK_CHECK_GC(53);
     } SNK_END_TRY
     py::set_field(u, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_, 1) =
             py::stored<str>(u, "z");

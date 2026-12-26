@@ -43,17 +43,17 @@ f 122 133 32 comp
 160 48 swap({1: 1, 2: 2})
 162 50 comp({1: 1, 2: 2})
 l 146 164
-166 52 print(i, x)
-l 165 169
-172 53 d = {1: 1}
-174 54 for k in d.keys():
-178 55 d[k] += 1
-179 56 if k == 1:
-180 57 break
-184 58 for k in d:
-186 59 d[k] = 7
-188 58 for k in d:
-189 60 print(d)
-f 137 190 36 main
-193 63 main()
-f 194 198 1 <module>
+165 52 print(i, x)
+l 165 166
+169 53 d = {1: 1}
+171 54 for k in d.keys():
+175 55 d[k] += 1
+176 56 if k == 1:
+177 57 break
+181 58 for k in d:
+183 59 d[k] = 7
+185 58 for k in d:
+186 60 print(d)
+f 137 187 36 main
+190 63 main()
+f 191 195 1 <module>

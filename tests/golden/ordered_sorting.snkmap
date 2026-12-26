@@ -89,46 +89,46 @@ g 111
 g 126
 g 141
 156 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]
-178 92 print(
-186 94 outer(vs).tag,
-187 92 print(
-188 94 outer(vs).tag,
-189 92 print(
-199 98 lo, hi = ends(vs)
-210 99 print(
-211 100 lo.tag,
-212 99 print(
-213 101 hi.tag,
-214 102 ends([2.5, 1.5]),
+177 92 print(
+185 94 outer(vs).tag,
+186 92 print(
+187 94 outer(vs).tag,
+188 92 print(
+196 98 lo, hi = ends(vs)
+207 99 print(
+208 100 lo.tag,
+209 99 print(
+210 101 hi.tag,
+211 102 ends([2.5, 1.5]),
+213 103 larger(V(1, "p"), V(1, "q")).tag,
+215 99 print(
 216 103 larger(V(1, "p"), V(1, "q")).tag,
-218 99 print(
-219 103 larger(V(1, "p"), V(1, "q")).tag,
-220 104 larger(4, 5),
-221 105 larger("a", "b"),
-222 99 print(
-223 102 ends([2.5, 1.5]),
-224 104 larger(4, 5),
-225 105 larger("a", "b"),
-228 107 print(least(vs[:0], V(9, "dflt")).tag, least([1, 0], 7), least(vs, vs[0]).tag)
-238 108 down(vs)
-240 109 print([v.tag for v in vs], only_ints([1, 3, 2]), only_ints([(1, "a"), (2, "b")]))
-254 110 ns = [1, 5, 3]
-255 111 down(ns)
-256 112 print(ns)
-258 113 b = SubBag[V]()
-262 114 for v in vs:
-268 115 b.add(v)
-273 116 print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
-284 117 try:
-285 118 middle([V(1), Bad(2), Bad(3)])
-l 285 288
-290 120 print("ValueError", e)
-l 289 293
-294 121 try:
-295 122 empty: list[V] = []
-298 123 ends(empty)
-l 295 300
-302 125 print("ValueError", e)
-l 301 305
-f 157 306 1 <module>
-310 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]
+217 104 larger(4, 5),
+218 105 larger("a", "b"),
+219 99 print(
+220 102 ends([2.5, 1.5]),
+221 104 larger(4, 5),
+222 105 larger("a", "b"),
+225 107 print(least(vs[:0], V(9, "dflt")).tag, least([1, 0], 7), least(vs, vs[0]).tag)
+235 108 down(vs)
+237 109 print([v.tag for v in vs], only_ints([1, 3, 2]), only_ints([(1, "a"), (2, "b")]))
+251 110 ns = [1, 5, 3]
+252 111 down(ns)
+253 112 print(ns)
+255 113 b = SubBag[V]()
+259 114 for v in vs:
+265 115 b.add(v)
+270 116 print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
+281 117 try:
+282 118 middle([V(1), Bad(2), Bad(3)])
+l 282 285
+286 120 print("ValueError", e)
+l 286 287
+288 121 try:
+289 122 empty: list[V] = []
+292 123 ends(empty)
+l 289 294
+295 125 print("ValueError", e)
+l 295 296
+f 157 297 1 <module>
+301 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]

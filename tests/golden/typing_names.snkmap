@@ -45,24 +45,24 @@ f 166 193 39 old
 214 55 def some(x: int | str | None) -> bool:
 216 56 return isinstance(x, int | None)
 220 69 def main() -> None:
-233 70 print(positive(3), Parser("12").number())
-238 71 for x in (None, -1):
-242 72 try:
-244 73 print(positive(x))
-l 243 246
-248 75 print("ValueError", e)
-l 247 251
-254 76 try:
-255 77 Parser("x").number()
-l 255 256
-258 79 print("SyntaxError", e)
-l 257 261
-263 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
-267 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
-280 82 n = assert_type(len("abc"), int)
-282 83 print(n, list(numbers()))
-290 84 row: Row = {"a": 1, "b": "x"}
-291 85 print(row["a"])
-f 221 292 69 main
-295 88 main()
-f 296 300 1 <module>
+232 70 print(positive(3), Parser("12").number())
+237 71 for x in (None, -1):
+241 72 try:
+243 73 print(positive(x))
+l 242 245
+246 75 print("ValueError", e)
+l 246 247
+250 76 try:
+251 77 Parser("x").number()
+l 251 252
+253 79 print("SyntaxError", e)
+l 253 254
+256 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
+260 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
+273 82 n = assert_type(len("abc"), int)
+275 83 print(n, list(numbers()))
+283 84 row: Row = {"a": 1, "b": "x"}
+284 85 print(row["a"])
+f 221 285 69 main
+288 88 main()
+f 289 293 1 <module>

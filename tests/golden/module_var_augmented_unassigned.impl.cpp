@@ -59,7 +59,7 @@ SNK_SMALL void h()
 // L31: def inner() -> None:
 void inner()
 {
-    SNK_DEF("inner", 31, void);  SNK_ROOTS((str) print_text1);
+    SNK_DEF("inner", 31, void);
 
     SNK_TRY {
         // L34: n *= 2
@@ -69,10 +69,7 @@ void inner()
         module_var_augmented_unassigned::n =
                 py::stored_global<Int>(module_var_augmented_unassigned::n);
     } SNK_EXCEPT(NameError, e) {
-        // L36: print("inner", e)
-        py::print_with(" ", " ", "inner");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(36);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(36);
+        py::print("inner", py::text_of_exception(e));  SNK_CHECK_GC(36);
     } SNK_END_TRY
     module_var_augmented_unassigned::n = 5;
     module_var_augmented_unassigned::snk_h_set_n = true;

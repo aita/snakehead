@@ -382,9 +382,8 @@ void main()
     Card* print_arg2 = ordered_objects::clamp<Card*>(py::init_rooted(py::make<Card>(), 1, "a"),
             py::init_rooted(py::make<Card>(), 2, "a"), py::init_rooted(py::make<Card>(), 3, "a"));
             SNK_KEEP(print_arg2); SNK_CHECK_GC(137);
-    py::print_with(" ", " ", print_arg0_2, print_arg1_2);  SNK_CHECK_GC(137);
-    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(137);
-    py::print(print_text2);  SNK_CHECK_GC(137);
+    py::print(print_arg0_2, print_arg1_2, py::text_of(print_arg2));
+            SNK_DROP(print_arg2); SNK_CHECK_GC(137);
     // L138: print(same(Version(1), Version(1)), same(Version(1), Version(2)), same(Card(1, "a"),
     //         Card(1, "a")), same(Point(1, 2), Point(1, 2)))
     std::pair<bool, bool> same_1 = ordered_objects::same<Version*>(
@@ -464,10 +463,7 @@ void main()
                         SNK_KEEP(largest_6); SNK_CHECK(151);
                 py::print(largest_6->n);  SNK_DROP(largest_6); SNK_CHECK(151);
             } SNK_EXCEPT(ValueError, e) {
-                // L153: print("raised", e)
-                py::print_with(" ", " ", "raised");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(153);
-                py::print(print_text1);  SNK_CHECK(153);
+                py::print("raised", py::text_of_exception(e));  SNK_CHECK(153);
             } SNK_END_TRY
         }
     }

@@ -525,7 +525,7 @@ class ZstdCompressor:
         actual data size.  If they do not match the compressed output data
         may be corrupted and the final chunk written may be lost.
         """
-        if size is not None and (size < 0 or size >= 18446744073709551614):
+        if size is not None and (size < 0 or ((size >> 1) + 1) >> 63 > 0):   # (>= 2**64 - 2)
             raise ValueError("size argument should be a positive int less than 18446744073709551614")
         if self.last_mode != 2:
             raise ValueError("set_pledged_input_size() method must be called when last_mode == FLUSH_FRAME")
