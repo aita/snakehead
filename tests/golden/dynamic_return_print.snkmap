@@ -34,6 +34,6 @@ f 82 108 19 g
 134 27 s[k] = k
 136 28 del s[k]
 139 29 print(s.say(k), f(k), s.__setitem__(k, k))
-151 30 print(g(1), g(T()), g(0))
-f 112 157 1 <module>
-161 0 
+153 30 print(g(1), g(T()), g(0))
+f 112 159 1 <module>
+163 0 

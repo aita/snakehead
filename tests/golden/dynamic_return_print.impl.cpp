@@ -136,7 +136,9 @@ void snk_h_top()
             py::dyn::run(py::dyn::Op(46), "", {dynamic_return_print::s, dynamic_return_print::k});
                     SNK_DROP(_dyn_k_26_0_1); SNK_CHECK(28);
             // L29: print(s.say(k), f(k), s.__setitem__(k, k))
-            Any held29 = py::dyn::callmethod(site_say_1, dynamic_return_print::s,
+            Any held29 = py::dyn::is_exactly_plainly<S>(dynamic_return_print::s)
+                    ? py::dyn::as_a<S>(dynamic_return_print::s)->say(dynamic_return_print::k)
+                    : py::dyn::callmethod(site_say_1, dynamic_return_print::s,
                     {dynamic_return_print::k});  SNK_KEEP(held29); SNK_CHECK(29);
             Any held29_2 = dynamic_return_print::f(dynamic_return_print::k);
                     SNK_KEEP(held29_2); SNK_CHECK(29);

@@ -423,11 +423,13 @@ SNK_SMALL Any k(Any o)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (L*) _dyn_o_37_0_item_1, (L*) _dyn_o_37_0_1,
-            (py::shadow::ErasedWide) held_2, (Q*) q_item_1, (Q*) q_1, (list<Any>) g_1,
-            (py::shadow::ErasedWide) held_3, (P*) s_item_1, (P*) s_1, (Any) held129,
-            (Any) held129_2, (str) tmp_1);
 
+    static constinit const py::dyn::Site site_x_1{"x"};
+    static constinit const py::dyn::Site site_y_1{"y"};
+            SNK_ROOTS((py::shadow::ErasedWide) held, (L*) _dyn_o_37_0_item_1, (L*) _dyn_o_37_0_1,
+                    (py::shadow::ErasedWide) held_2, (Q*) q_item_1, (Q*) q_1, (list<Any>) g_1,
+                    (py::shadow::ErasedWide) held_3, (P*) s_item_1, (P*) s_1, (Any) held122,
+                    (P*) s_2, (Any) held122_2, (Any) held129, (Any) held129_2, (str) tmp_1);
     dynamic_class_lambdas::o = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_class_lambdas::snk_u_Zudyncls_VZd_x = py::stored_global<Any>(Any());  SNK_GC();
 
@@ -478,10 +480,12 @@ void snk_h_top()
             dynamic_class_lambdas::snk_h_set_s = true;
             // L122: print(s.x(1), s.y())
             P* s_1 = dynamic_class_lambdas::s;  SNK_KEEP(s_1);
-            Any x_1 = s_1->x(py::box(Int(1)));  SNK_DROP(s_1); SNK_CHECK(122);
-            P* s_2 = dynamic_class_lambdas::s;
-            str y_1 = s_2->y();
-            py::print(x_1, y_1);  SNK_CHECK(122);
+            Any held122 = py::dyn::callmethod(site_x_1, py::box(s_1), {py::box(Int(1))});
+                    SNK_KEEP(held122); SNK_DROP(s_1); SNK_CHECK(122);
+            P* s_2 = dynamic_class_lambdas::s;  SNK_KEEP(s_2);
+            Any held122_2 = py::dyn::callmethod(site_y_1, py::box(s_2), {});
+                    SNK_KEEP(held122_2); SNK_DROP(s_2); SNK_CHECK(122);
+            py::print_in_turn(held122, held122_2);  SNK_DROP(held122, held122_2); SNK_CHECK(122);
         }
     }
 

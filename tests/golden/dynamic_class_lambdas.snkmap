@@ -195,18 +195,18 @@ f 397 401 103 other
 412 126 return o.x(3), hasattr(o, "x"), callable(o.x)
 f 405 420 125 k
 423 0 
-434 37 for o in [L()]:
-448 38 print(f(o))
-453 87 for q in [Q()]:
-462 88 print(g(q))
-468 118 x = None
-470 121 for s in [S(), P(), T(), U()]:
-480 122 print(s.x(1), s.y())
-489 129 print(k(S()), k(T()))
-496 130 try:
-497 131 k(V())
-l 497 498
-500 133 print(e)
-l 499 502
-f 424 503 1 <module>
-507 0 
+436 37 for o in [L()]:
+450 38 print(f(o))
+455 87 for q in [Q()]:
+464 88 print(g(q))
+470 118 x = None
+472 121 for s in [S(), P(), T(), U()]:
+482 122 print(s.x(1), s.y())
+493 129 print(k(S()), k(T()))
+500 130 try:
+501 131 k(V())
+l 501 502
+504 133 print(e)
+l 503 506
+f 424 507 1 <module>
+511 0 
