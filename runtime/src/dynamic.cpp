@@ -2284,6 +2284,18 @@ bool generated_dunder(const Any& v, std::string_view name, const Any* rest, Any&
         out = Any::of_bool(true);
         return true;
     }
+    if (eq && (t->generated & data_tuple_bit) == 0) {   // field by field (self.x == other.x and ...): one object in both is asked all the same
+        bool same = true;
+        for (std::uint16_t i = 0; same && i < t->ndata; i++)
+            if ((t->data[i].in & data_eq) != 0) {
+                const Field* f = find_field(v, t->data[i].name);
+                const Any x = field_get(f, v.object());
+                const Any y = raised() ? Any() : field_get(f, rest->object());
+                same = !raised() && equal(x, y) && !raised();
+            }
+        out = Any::of_bool(same);
+        return true;
+    }
     const Any a = data_tuple(v, t, data_eq), b = data_tuple(*rest, t, data_eq);
     out = Any::of_bool(eq ? equal(a, b)
                           : seq_compare(name == "__lt__" ? Op::Lt : name == "__le__" ? Op::Le : name == "__gt__" ? Op::Gt : Op::Ge, a, b));

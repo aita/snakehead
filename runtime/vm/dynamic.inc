@@ -2386,6 +2386,7 @@ bool dyn_compare(DOp op, Word a, Word b);
 
 // two items of containers: the same object, or == (PyObject_RichCompareBool); of two floats the same nan too, by its bits
 bool same_nan(Word a, Word b) { return any_kind(a) == A_FLOAT && any_kind(b) == A_FLOAT && snakehead::detail::same_float(any_float(a), any_float(b)); }
+bool any_eq(Word a, Word b) { return dyn_compare(DOp::Eq, a, b); }
 bool item_equal(Word a, Word b) { return (any_kind(a) == A_OBJ && a.u == b.u) || dyn_compare(DOp::Eq, a, b) || same_nan(a, b); }
 
 // < <= > >= of two lists or two tuples: by their first unequal elements, else their lengths

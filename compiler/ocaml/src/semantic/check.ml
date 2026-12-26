@@ -3359,6 +3359,7 @@ and check_in_ fs loc op (a : A.expr) (c : A.expr) (x : expr) (c' : expr) =
     | TList TAny | TTupleOf TAny when dynamic_now () -> to_any c.loc c'
     | TList _ when dyn_any [ x ] && dyn_boxable [ c' ] -> to_any c.loc c'
     | TTuple (_ :: _) when dyn_boxable [ x; c' ] -> to_any c.loc c'
+    | TList e | TTupleOf e when dynamic_now () && not (eq_comparable e) && dyn_boxable [ x; c' ] -> to_any c.loc c'
     | TStr | TBytes | TByteArray when mixed_now () && dyn_any [ x ] -> to_any c.loc c'
     | _ -> c' in
   if dyn_any [ c' ] then dyn (if op = A.NotIn then "notcontains" else "contains") TBool loc [ as_bound x; c' ] else
@@ -3626,6 +3627,8 @@ and compare_checked fs loc ops xs =
     let same = call_rt (runtime ~allocates:nothing (CFunc "snakehead::any_is")) TBool loc [ to_any x.loc x; to_any y.loc y ] in
     if op = A.IsNot then mk (Not same) TBool loc else same end
   | [ op ], [ x; y ] when dyn_any xs -> dyn (dyn_cmpop op) TBool loc [ x; y ]
+  (* objects of a dataclass with a field that is an Any, and lists of them: as the runtime compares two Anys *)
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when dynamic_now () && dyn_boxable xs && not (eq_comparable x.ty && eq_comparable y.ty) -> dyn (dyn_cmpop op) TBool loc [ x; y ]
   (* objects of two classes, or one and another value, in dynamic code: what the classes say when it runs *)
   | [ op ], [ x; y ] when (dyn_object x || dyn_object y) && x.ty <> TNone && y.ty <> TNone && not (equal_ty x.ty y.ty) && dyn_boxable xs ->
     dyn (dyn_cmpop op) TBool loc [ x; y ]

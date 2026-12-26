@@ -3496,6 +3496,7 @@ std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
 bool any_same(Word a, Word b);
 bool same_nan(Word a, Word b);
+bool any_eq(Word a, Word b);     // a == b, by dyn_compare
 int value_equal(Word a, Word b);   // dynamic.inc
 #ifndef SNAKEHEAD_VM_C_STACK_MARGIN   // (c_stack_low)
 #define SNAKEHEAD_VM_C_STACK_MARGIN 3072
@@ -4110,7 +4111,7 @@ bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct)
                     return false;
             return true;
         }
-        return direct ? any_equal(a, b) : any_same(a, b);
+        return direct ? any_eq(a, b) : any_same(a, b);   // (an object that is both is asked all the same)
     default: return a.p == b.p;
     }
 }
