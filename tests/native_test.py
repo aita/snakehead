@@ -91,25 +91,27 @@ import zlib
 from typing import Any
 
 
-def put(stream: Any, connection: Any, handle: Any) -> None:
-    """(of objects no class is known of: a store into a private field of a standard class is refused)"""
-    stream._stream = handle
-    connection._handle = handle
+def put(o: Any, name: str, handle: Any) -> None:
+    """(a private name of a standard module's is no attribute that a program reaches by its written name: a Connection takes one of the program's beside it)"""
+    try:
+        setattr(o, name, handle)
+        print("no error")
+    except AttributeError:
+        print("AttributeError")
 
 
 def tried(handle: Any) -> None:
     c = zlib.compressobj()
     con = sqlite3.connect(":memory:")
-    put(c, con, handle)
-    for step in range(5):
+    put(c, "_stream", handle)
+    put(con, "_handle", handle)
+    print(len(c.compress(b"x")), con.execute("select 1").fetchall())
+    setattr(con, "_snk_handle", handle)  # the name that the field has in the module's code
+    for step in range(3):
         try:
             if step == 0:
-                c.compress(b"x")
-            elif step == 1:
-                c.copy()
-            elif step == 2:
                 con.execute("select 1")
-            elif step == 3:
+            elif step == 1:
                 con.interrupt()
             else:
                 con.commit()
@@ -123,7 +125,7 @@ tried("a str that is long enough to be an object")
 tried(None)
 tried(sqlite3.connect(":memory:"))
 try:
-    zlib._Compress(sqlite3.connect(":memory:")._handle).flush()
+    zlib._Compress(getattr(sqlite3.connect(":memory:"), "_snk_handle")).flush()
 except TypeError:
     print("TypeError")
 # (typeshed has no such class: tests/cases/std_zlib.py cannot name it) an argument is looked at before the stream's end is
@@ -229,7 +231,7 @@ class Checks:
     def handles(self) -> None:
         for argv in (("run", "handles.py", "--cc", self.cc), ("vm", "handles.py", "--run")):
             r = self.run(*argv)
-            self.check(f"{argv[0]}: no handle of the library's in a private field is a TypeError", r.returncode == 0 and r.stdout.split() == ["TypeError"] * 21 + ["EOFError", "OverflowError"],
+            self.check(f"{argv[0]}: a private field's written name does not reach it, and no handle of the library's in it is a TypeError", r.returncode == 0 and r.stdout.splitlines() == (["AttributeError", "no error", "2 [(1,)]"] + ["TypeError"] * 3) * 4 + ["TypeError", "EOFError", "OverflowError"],
                        r.stdout + r.stderr)
 
     def damaged_cache(self) -> None:
