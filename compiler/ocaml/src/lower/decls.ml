@@ -2023,6 +2023,8 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
       | Some { e = Call (Builtin { bk = Dyn "builtin:omitted"; _ }, _, _); _ } as d -> Option.map default_cpp d
       | Some d -> (match lexpr (const_fctx ()) top_sx d with
           | [], e -> Some (Cppgen.Emit.expr e)
+          (* (a dynamic operation held first, dict(): what it raises is tested with the other arguments) *)
+          | { C.st = C.Decl (_, t, C.Eq x); _ } :: ([] | [ { C.st = C.Test _ | C.Check _; _ } ]), C.Id t' when t = t' -> Some (Cppgen.Emit.expr x)
           | _ -> None) in   (* (statements before it) *)
     let pieces =
       if not registered then pieces

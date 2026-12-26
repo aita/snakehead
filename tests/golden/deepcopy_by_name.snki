@@ -1,0 +1,13 @@
+snakehead-interface 1
+module deepcopy_by_name (deepcopy_by_name.py)
+imports copy
+class N: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __deepcopy__(memo: Any) -> N: may raise RecursionError; may allocate
+  def __copy__() -> N: may raise RecursionError; may allocate
+def go(n: int) -> N: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes n
+def deep(f: Callable[[], N]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
+cpp-interface 59900a3bbf078acdaf1c769838c919f8

@@ -16,7 +16,7 @@ let prefix = "_dyn_"
 
 (* What each has (tests/vm_test.py compares this with the files) *)
 let names = [
-  ("collections", [ "defaultdict"; "Counter"; "OrderedDict"; "ChainMap" ]);
+  ("collections", [ "deque"; "defaultdict"; "Counter"; "OrderedDict"; "ChainMap" ]);
   ("heapq", [ "heappush"; "heappop"; "heapify"; "heapreplace"; "heappushpop"; "nsmallest"; "nlargest"; "merge";
              "heappush_max"; "heappop_max"; "heapify_max"; "heapreplace_max"; "heappushpop_max" ]);
   ("bisect", [ "bisect"; "bisect_left"; "bisect_right"; "insort"; "insort_left"; "insort_right" ]);
@@ -25,6 +25,15 @@ let names = [
                  "invert"; "lshift"; "rshift"; "not_"; "truth"; "is_"; "is_not"; "concat"; "contains"; "countOf"; "indexOf"; "getitem"; "setitem";
                  "delitem"; "pow"; "inv"; "index"; "is_none"; "is_not_none"; "iadd"; "isub"; "imul"; "itruediv"; "ifloordiv"; "imod"; "ipow";
                  "ilshift"; "irshift"; "iand"; "ior"; "ixor"; "iconcat"; "itemgetter"; "attrgetter"; "methodcaller" ]);
+  ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ]);
+  ("contextlib", [ "contextmanager"; "GeneratorContextManager" ]);
+  ("math", [ "prod" ]);
+  ("string", [ "Template" ]);
+  ("random", [ "choice"; "choices"; "sample" ]);
+  ("statistics", [ "mean"; "harmonic_mean"; "median"; "median_low"; "median_high"; "mode"; "multimode"; "quantiles"; "variance"; "pvariance";
+                   "stdev"; "pstdev" ]);
+  ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
+  ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
   ("typing", [ "TypeVar" ]);
   ("itertools", [ "accumulate"; "chain"; "groupby"; "starmap"; "zip_longest" ]);
 ]
@@ -37,6 +46,9 @@ let python_name m =
 (* The other form of module [m] and the names that one has *)
 let of_std m = Option.map (fun ns -> (prefix ^ m, ns)) (List.assoc_opt m names)
 
+(* whether its classes are generic in typed code *)
+let generic m = m = "collections" || m = "re"
+
 let rec dotted (e : A.expr) = match e.desc with
   | A.Name n -> Some n
   | A.Attribute (b, n) -> Option.map (fun b -> b ^ "." ^ n) (dotted b)
@@ -48,7 +60,7 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
   (* the modules, by what the program's names for them are: `import m [as x]` and `from p import m`, in
      any block; not those the program binds again itself *)
   let bound = Hashtbl.create 4 in
-  (* the names of collections' classes, which take no type arguments here: in `c: Counter[str]` they say nothing *)
+  (* the names of the classes of collections and re, which take no type arguments here: in `c: Counter[str]` they say nothing *)
   let classes = Hashtbl.create 4 in
   let rec stmt (s : A.stmt) : A.stmt list =
     match s.s with
@@ -56,7 +68,7 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
       let from = Option.get (absolute ~level src) in
       let to_, ns = Option.value (twin from) ~default:("", []) in
       let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname ns) aliases in
-      if from = "collections" then List.iter (fun (a : A.alias) -> Hashtbl.replace classes (Option.value a.asname ~default:a.aname) ()) ours;
+      if generic from then List.iter (fun (a : A.alias) -> Hashtbl.replace classes (Option.value a.asname ~default:a.aname) ()) ours;
       let modules = List.filter_map (fun (a : A.alias) ->
           let sub = from ^ "." ^ a.aname in
           Option.map (fun (t, _) ->
@@ -83,17 +95,19 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
   let body = block m.body in
   if Hashtbl.length bound = 0 && Hashtbl.length classes = 0 then { A.body }
   else
+    let read = Hashtbl.create 4 in
     let expr (e : A.expr) = match e.desc with
       | A.Attribute (b, n) -> (
         match Option.bind (Option.bind (dotted b) (Hashtbl.find_opt bound)) twin with
         | Some (to_, ns) when List.mem n ns ->
+          Hashtbl.replace read to_ ();
           let chain = match String.split_on_char '.' to_ with
             | first :: rest -> List.fold_left (fun e x -> A.mk (A.Attribute (e, x)) b.loc) (A.mk (A.Name first) b.loc) rest
             | [] -> b in
           { e with desc = A.Attribute (chain, n) }
         | _ -> e)
       | A.Subscript ({ desc = A.Name n; _ } as b, _) when Hashtbl.mem classes n -> b
-      | A.Subscript ({ desc = A.Attribute ({ desc = A.Name m; _ }, n); _ } as b, _) when m = prefix ^ "collections" && List.mem n (List.assoc "collections" names) -> b
+      | A.Subscript ({ desc = A.Attribute ({ desc = A.Name m; _ }, n); _ } as b, _) when String.starts_with ~prefix m && generic (python_name m) && List.mem n (List.assoc (python_name m) names) -> b
       | _ -> e in
     (* (map_stmt leaves the hints) *)
     let hint = Option.map (Ctxmgr.map_expr expr) in
@@ -107,4 +121,10 @@ let module_ ?(twin = of_std) ?(absolute = fun ~level m -> if level = 0 then m el
       | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map hints c.cbody } }
       | A.AnnAssign (t, h, v, simple) -> { s with s = A.AnnAssign (t, Ctxmgr.map_expr expr h, v, simple) }
       | _ -> Ast_walk.map_blocks (List.map hints) s in
-    { A.body = List.map (fun s -> hints (Ctxmgr.map_stmt expr s)) body }
+    let body = List.map (fun s -> hints (Ctxmgr.map_stmt expr s)) body in
+    (* a standard module's other form of which the module reads no name is not imported *)
+    let kept (a : A.alias) = not (String.starts_with ~prefix a.aname) || Hashtbl.mem read a.aname in
+    let rec imports (s : A.stmt) = match s.s with
+      | A.Import als -> { s with s = A.Import (List.filter kept als) }
+      | _ -> Ast_walk.map_blocks (List.map imports) s in
+    { A.body = List.map imports body }

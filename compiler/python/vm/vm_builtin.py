@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from base.not_ported import NotPorted
 from hir.hir import (
+    BoolOp,
     Builtin,
     Call,
     CBuiltin,
@@ -14,6 +15,7 @@ from hir.hir import (
     IntLit,
     Leaf,
     ListLit,
+    Not,
     TAny,
     TArray,
     TBool,
@@ -31,6 +33,7 @@ from hir.hir import (
     TInt,
     TIter,
     TList,
+    TLiteral,
     TNone,
     TOptional,
     TStr,
@@ -80,6 +83,7 @@ from vm.vm_expr import (
     narrowed_tuple,
     native,
     read_place,
+    str_expr,
     to_str,
     typed_items,
     union_member,
@@ -468,6 +472,13 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             iterator_op(g, code, x, b.name, args, order, d)
         case "generator_op":
             generator_op(g, code, x, b.name, args, d)
+        case "any_is" if isinstance(b.of, TLiteral) and isinstance(b.of.base, TInt) and len(b.of.values) == 0:
+            # type(x) is int, as isinstance() and no bool where the program has no Enum whose members are ints
+            if any(m.dynamic and m.name == "_enum" for m in g.program.modules):
+                into(g, code, dyn("builtin:typeis", TBool(), line, [args[0], str_expr("int", line)]), d)
+            else:
+                no_bool = Expr(Not(any_is(args[0], TBool())), TBool(), line)
+                into(g, code, Expr(BoolOp([any_is(args[0], TInt()), no_bool], True), TBool(), line), d)
         case "any_is" if b.of is not None:
             c, w = any_what(g, line, b.of)
             r = expr(g, code, args[0])
@@ -500,6 +511,11 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             runtime(g, code, x, b, args, order, d)
         case op:
             raise Unsupported(f"the built-in {op} in the VM", line)
+
+
+def any_is(x: Expr, t: Ty) -> Expr:
+    b = Builtin("any_is", "", t, "form", "", False, False)
+    return Expr(Call(CBuiltin(b), [x], [0]), TBool(), x.line)
 
 
 def any_what(g: Gen, line: int, t: Ty) -> tuple[int, int]:

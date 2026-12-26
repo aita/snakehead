@@ -16,8 +16,10 @@
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
 // argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
 // arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
-// taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
-// depends on the arguments': int or float).
+// taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0,
+//         where
+// CPython gives the int 1. Not yet: sumprod() (a result whose type depends on the arguments': int
+//         or float).
 //
 // Adapted from CPython 3.14's Modules/mathmodule.c: fsum() (math_fsum, after Shewchuk and Raymond
 // Hettinger's msum recipe), isqrt() (math_isqrt, Mark Dickinson's algorithm), isclose()
@@ -351,7 +353,7 @@ SNK_SMALL bool isfinite(double x)
 
 namespace snk::math {
 
-// L712: def _bit_length(n: int) -> int:
+// L726: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL Int _bit_length(Int n)
 {

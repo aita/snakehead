@@ -1,0 +1,4 @@
+snakehead-interface 1
+module _dyn_math (../../stdlib/_dyn_math.py)
+imports 
+cpp-interface ec1bffe70409c2d0f5707d347eadc7dc

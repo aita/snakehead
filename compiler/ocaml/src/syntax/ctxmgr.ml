@@ -207,9 +207,11 @@ let rec annotation_text (e : A.expr) =
 
 (* The yield type of a @contextmanager function's annotation, and its generator's annotation:
    Iterator[Y] becomes Generator[Y, None, None]; Generator[Y, S, R] stays. *)
+let unannotated_text (fd : A.funcdef) =
+  Printf.sprintf "a @contextmanager function needs its result annotated -> Iterator[T] or -> Generator[T, None, None] (%s)" fd.fname
+
 let yield_type (fd : A.funcdef) loc =
-  let annotation_needed () =
-    error loc "a @contextmanager function needs its result annotated -> Iterator[T] or -> Generator[T, None, None] (%s)" fd.fname in
+  let annotation_needed () = error loc "%s" (unannotated_text fd) in
   let ret = match fd.returns with
     | Some { desc = A.Constant (A.Str s); loc } -> W.parse_string_annotation loc s
     | Some r -> r
@@ -305,14 +307,33 @@ let names_of (m : A.module_) =
   ignore (List.map (map_stmt note) m.body);
   t
 
+(* A decorated function without a result's annotation, by its module's file: an error, but in dynamic code, whose
+   contextmanager takes any generator function (stdlib/_dyn_contextlib.py). [module_] leaves it as it is. *)
+let unannotated : (string, A.loc * string) Hashtbl.t = Hashtbl.create 4
+
 let module_ (m : A.module_) : A.module_ =
+  Hashtbl.remove unannotated !Diag.file;
   let cm = bindings m.body "contextmanager" and nc = bindings m.body "nullcontext" in
-  let used = ref false in
+  let used = ref false and dynamic_method = ref false in
   (* every name the module spells, in any scope: a generator's name is none of them *)
   let names = lazy (names_of m) in
   let rec block ~in_class (b : A.stmt list) =
     List.concat_map (fun (s : A.stmt) ->
         match s.s with
+        | A.FunctionDef ({ returns = None; is_async = false; _ } as fd) when List.exists (fun d -> names_it cm d "contextmanager") fd.decorators ->
+          if not (Hashtbl.mem unannotated !Diag.file) then Hashtbl.replace unannotated !Diag.file (s.sloc, unannotated_text fd);
+          if in_class && List.length fd.decorators = 1 && fd.fargs.args <> [] then begin
+            (* (a method: the function that the decorator would make of it, written out) *)
+            dynamic_method := true;
+            let gname = generator_of (Lazy.force names) fd.fname and self = List.hd fd.fargs.args in
+            let e d = A.mk d s.sloc and arg name = { A.name; annotation = None; aloc = s.sloc } in
+            let made = e (A.Call (e (A.Name gcm_name), [ e (A.Attribute (e (A.Name self.name), gname)); e (A.Name "args"); e (A.Name "kwds") ], [])) in
+            let fargs = { A.posonlyargs = [ self ]; args = []; vararg = Some (arg "args"); kwonlyargs = []; kw_defaults = []; kwarg = Some (arg "kwds"); defaults = [] } in
+            let at = (List.hd fd.decorators).loc in
+            [ inner ~in_class { A.s = A.FunctionDef { fd with fname = gname; decorators = [] }; sloc = { s.sloc with line = at.line; col = at.col } };
+              { s with s = A.FunctionDef { fd with decorators = []; fargs; body = [ { A.s = A.Return (Some made); sloc = s.sloc } ] } } ]
+          end
+          else [ inner ~in_class s ]
         | A.FunctionDef fd when List.exists (fun d -> names_it cm d "contextmanager") fd.decorators ->
           used := true;
           List.map (inner ~in_class) (split ~in_class ~gname:(generator_of (Lazy.force names) fd.fname) s fd)
@@ -341,7 +362,7 @@ let module_ (m : A.module_) : A.module_ =
     let body = if has_cm then block ~in_class:false m.body else m.body in
     (* what is left of contextmanager: a use other than as a decorator *)
     let body =
-      if not has_cm then body
+      if not has_cm || Hashtbl.mem unannotated !Diag.file then body
       else begin
         let check (e : A.expr) =
           if names_it cm e "contextmanager" then error e.loc "contextmanager is supported only as a decorator (@contextmanager)";
@@ -370,12 +391,13 @@ let module_ (m : A.module_) : A.module_ =
               empty_null := true;
               { e with desc = A.Call (A.mk (A.Name null_name) f.loc, [], []) }
             | _ -> e)) body in
-    if not !used && not !empty_null then { A.body }
+    if not !used && not !empty_null && not !dynamic_method then { A.body }
     else begin
       let at = match body with s :: _ -> { s.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> A.no_loc in
       let import m aname asname = { A.s = A.ImportFrom (Some m, [ { A.aname; asname; alias_loc = at } ], 0); sloc = at } in
       let imports =
-        (if !used then [ import "contextlib" "_GeneratorContextManager" (Some gcm_name);
+        (if !dynamic_method then [ import "contextlib" "GeneratorContextManager" (Some gcm_name) ] else [])
+        @ (if !used then [ import "contextlib" "_GeneratorContextManager" (Some gcm_name);
                          import "contextlib" "_GeneratorContextManagerNone" (Some gcm_none_name);
                          import "collections.abc" generator_name None ] else [])
         @ if !empty_null then [ import "contextlib" "_NullContext" (Some null_name) ] else [] in

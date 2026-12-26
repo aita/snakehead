@@ -61,7 +61,7 @@ fabs: noraise; noalloc
 isnan: noraise; noalloc
 isinf: noraise; noalloc
 isfinite: noraise; noalloc
-fsum: may raise ValueError, RuntimeError, OverflowError; may allocate: line 603 allocates a list
+fsum: may raise ValueError, RuntimeError, OverflowError; may allocate: line 617 allocates a list
 $init: may raise ValueError; noalloc
 [threads_twice.py]
 Box.__init__: noraise; may allocate: line 12 allocates a list

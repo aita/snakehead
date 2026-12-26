@@ -217,8 +217,10 @@ void values(::snk::sqlite3::Connection* con)
     Any tmp_2 = py::box(true);  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::box(Int(0));  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::box(Int(-1));  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 = py::box(Int(std::int64_t{9223372036854775807}));  SNK_KEEP(tmp_5); SNK_GC();
-    Any tmp_6 = py::box(Int((-std::int64_t{9223372036854775807} - 1)));  SNK_KEEP(tmp_6); SNK_GC();
+    Any tmp_5 = py::box(py::int_constant<std::int64_t{9223372036854775807}>());
+            SNK_KEEP(tmp_5); SNK_GC();
+    Any tmp_6 = py::box(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>());
+            SNK_KEEP(tmp_6); SNK_GC();
     Any tmp_7 = py::box(0.1);  SNK_KEEP(tmp_7); SNK_GC();
     Any tmp_8 = py::box(-0.0);  SNK_KEEP(tmp_8); SNK_GC();
     Any tmp_9 = py::box(1e308);  SNK_KEEP(tmp_9); SNK_GC();

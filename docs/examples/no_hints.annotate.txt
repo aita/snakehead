@@ -1,0 +1,16 @@
+--- no_hints.py
++++ no_hints.py
+@@ -1,11 +1,11 @@
+-def total(prices):
++def total(prices: list[int]) -> int:
+     result = 0
+     for price in prices:
+         result += price
+     return result
+ 
+ 
+-def label(value):
++def label(value: int) -> str:
+     if value > 100:
+         return "large"
+     return "small"

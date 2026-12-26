@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // snakehead.ffi (tier 1): what generated code needs to call a C function of a module that cffi
-// generates (a build file's cdef and set_source; docs/hosts.md, "snakehead.ffi"), and cdata, the
+// generates (a build file's cdef and set_source; docs/ffi.md, "snakehead.ffi"), and cdata, the
 // C values a program holds: pointers, arrays, the memory ffi.new makes, ffi.buffer.
 //
 // On desktop, with set_source's libraries=, the generated module opens each library and looks

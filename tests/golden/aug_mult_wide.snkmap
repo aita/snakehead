@@ -32,14 +32,27 @@ f 24 29 3 __init__
 82 39 g()
 83 40 print(c.v, xs, d, c.d, n, k, G)
 84 41 big = 2**40
-85 42 for i in range(big, big + 2):
-89 43 xs[0] *= i
-92 44 c.v *= i
-93 45 d[1] *= i
-97 46 c.v *= c.wide()
-100 47 print(c.v, xs, d)
-f 53 101 20 main
-104 12 G = 3
-110 50 main()
-f 105 111 1 <module>
-115 12 G = 3
+86 42 for i in range(big, big + 2):
+90 43 xs[0] *= i
+93 44 c.v *= i
+94 45 d[1] *= i
+98 46 c.v *= c.wide()
+101 47 print(c.v, xs, d)
+102 49 for i in range(2**40, 2**40 + 2):
+104 50 ys = [3]
+105 51 ys[0] *= i
+106 52 print(ys)
+108 53 acc = [1]
+109 54 for _ in range(5):
+110 55 acc[0] *= 2**31
+111 56 print(acc[0])
+113 57 acc = [-1]
+114 58 for i in range(2**31, 2**31 + 3):
+115 59 acc[0] *= i
+116 60 acc[0] *= -1
+117 61 print(acc[0])
+f 53 119 20 main
+122 12 G = 3
+128 64 main()
+f 123 129 1 <module>
+133 12 G = 3

@@ -55,7 +55,7 @@ void main()
 
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
             SNK_ROOTS(k, (py::stack<C>) c_obj, (C*) c, (list<Int>) xs, (dict<Int, Int>) d,
-                    (fn<void()>) inner);
+                    (fn<void()>) inner, (list<Int>) acc);
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
     C* c = py::init_rooted(c_obj.make());  SNK_KEEP(c); SNK_CHECK_GC(21);
     c->v *= std::int64_t{1099511627776};
@@ -82,6 +82,7 @@ void main()
     aug_mult_wide::g();
     py::print(c->v, xs, d, c->d, n, k->value, aug_mult_wide::G);  SNK_DROP(k); SNK_CHECK_GC(40);
     std::int64_t big = std::int64_t{1099511627776};
+    std::int64_t i;
     for (std::int64_t i = big; i < big + 2; ) {  SNK_GC_POLL(42);
         const std::int64_t i_end_1 = py::range_block_end(i, big + 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -98,6 +99,23 @@ void main()
     Int wide_1 = c->wide();
     c->v = old_1 * wide_1;
     py::print(c->v, xs, d);  SNK_DROP(c, d, xs); SNK_CHECK_GC(47);
+    for (std::int64_t i = std::int64_t{1099511627776}; i < std::int64_t{1099511627778}; i++) {
+                SNK_GC();
+        list<Int> ys{3};
+        ys.set_unchecked(0, ys.unchecked(0) * i);
+        py::print(ys);  SNK_CHECK(52);
+    }
+    list<Int> acc{1};  SNK_KEEP(acc);
+    for (std::int64_t _ = 0; _ < 5; _++) {  SNK_GC();
+        acc.set_unchecked(0, acc.unchecked(0) * std::int64_t{2147483648});
+        py::print(acc.unchecked(0));  SNK_CHECK(56);
+    }
+    acc = list<Int>{-1};  SNK_KEEP(acc);
+    for (std::int64_t i = std::int64_t{2147483648}; i < std::int64_t{2147483651}; i++) {  SNK_GC();
+        acc.set_unchecked(0, acc.unchecked(0) * i);
+        acc.set_unchecked(0, acc.unchecked(0) * -1);
+        py::print(acc.unchecked(0));  SNK_CHECK(61);
+    }
 }
 
 // aug_mult_wide.py's top, which the initialisation runs.
@@ -107,7 +125,7 @@ void snk_h_top()
 
     aug_mult_wide::G = 3;
 
-    aug_mult_wide::main();  SNK_CHECK_GC(50);
+    aug_mult_wide::main();  SNK_CHECK_GC(64);
 }
 
 // The module's initialisation (aug_mult_wide.py's top): it runs once, at the first import of the

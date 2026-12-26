@@ -102,6 +102,13 @@ def program(dynamic: bool) -> str:
                  ["INTS", "[0, 1, 5, 40, 61, 62, 63, 64, 100]"])
         function("shift_error", [("a", "int"), ("n", "int")], "int", ["return a << n"], ["INTS", "[-1]"])
         function("funary", [("a", "float")], "float", ["return -a + abs(a) * 2.0 - (-(a * 1.0))"], ["FLOATS"])
+        for k, op in enumerate(COMPARE):
+            function(f"mixed{k}", [("a", "int"), ("b", "float")], "int",
+                     ["r = 0", f"if a {op} b:", "    r += 1", f"if (a + 0) {op} b:", "    r += 2", f"if a {op} (b * 1.0):", "    r += 4",
+                      f"if (a + 0) {op} (b * 1.0):", "    r += 8", f"if b {op} a:", "    r += 16", f"if (b * 1.0) {op} (a + 0):", "    r += 32",
+                      f"x = a {op} b", f"y = b {op} (a + 0)", "if x:", "    r += 64", "if y:", "    r += 128", f"while (a > 0) {op} b:", "    r += 256", "    break",
+                      "return r"], ["INTS + EXACT", "FLOATS + LARGE"])
+        function("power", [("a", "float"), ("b", "float")], "float", ["x = abs(a) ** b", "return x + abs(a * 1.0) ** (b * 1.0)"], ["FLOATS", "FLOATS"])
         function("root", [("a", "float")], "float", ["return math.sqrt(a) + math.sqrt(a * 1.0)"], ["FLOATS"])
         function("trunc", [("a", "float")], "int", ["return int(a) + int(a * 1.0)"], ["FLOATS"])
         function("floats_of", [("a", "int")], "float", ["return float(a) + float(a + 1)"], ["INTS"])
@@ -118,6 +125,9 @@ def program(dynamic: bool) -> str:
         function("steps", [("a", "int"), ("n", "int")], "int", ["t = 0", "for i in range(a, a + n):", "    t += i % 5", "for i in range(a + n, a, -1):",
                                                                 "    t += i % 7", "return t"], ["[0, -3, 2**47 - 2, 2**62 - 3]", "[0, 1, 5]"])
     out.append(f"INTS{ann('list[int]')} = [{', '.join(map(str, INTS))}]")
+    if not dynamic:   # (an int and a float side by side where a float has no longer every int)
+        out.append(f"EXACT: list[int] = [{', '.join(str(s * 2**53 + d) for s in (1, -1) for d in (-2, -1, 0, 1, 2))}]")
+        out.append(f"LARGE: list[float] = [{', '.join(f'{s}{x}' for s in ('', '-') for x in (f'{2.0**53 - 1}', f'{2.0**53}', f'{2.0**53 + 2}', f'{2.0**62}', f'{2.0**63}'))}]")
     out.append(f"FLOATS{ann('list[float]')} = [{', '.join(FLOATS)}]")
     return "\n".join(out + calls) + "\n"
 
@@ -529,6 +539,251 @@ def redefined(snakehead: Path, shvm: Path) -> int:
     return failures
 
 
+# Loops as programs have them, each a function of the number of its rounds: `leaves` runs them until they are compiled
+# and looks at which instructions the compiled code was left. Without hints, the compiler writes such a loop a second time for the
+# types its values have as a rule, so what a change of the compiler makes of one is seen here too.
+LOOPS = '''
+class Item:
+    def __init__(self, n):
+        self.n = n
+        self.next = None
+        if n % 3:
+            self.extra = n
+
+    def value(self):
+        return self.n * 2
+
+
+class Child(Item):
+    def value(self):
+        return self.n + 1
+
+
+def int_and_float(n):
+    out = []
+    v = 0.0
+    for i in range(n):
+        if i < v:
+            v -= 1.0
+        v += 0.7
+        out.append(v)
+    return len(out)
+
+
+def float_grid(n):
+    inside = 0
+    for i in range(n):
+        x = i * 0.01 - 1.5
+        y = -(i % 7) / 7
+        k = 0
+        while x * x + y * y < 4.0 and k < 3:
+            x, y = x * x - y * y + 0.1, 2.0 * x * y
+            k += 1
+        inside += k
+        inside += int(abs(y) % 2.0 // 0.5 + (x if x < 1e6 and x > 0 else 0.5) ** 0.5)
+    return inside
+
+
+def bytes_masked(n):
+    table = bytes(range(255, -1, -1))
+    data = bytearray(256)
+    for i in range(n):
+        at = i & 255
+        data[at] = table[data[at]] ^ (i >> 3 & 15)
+    return sum(data)
+
+
+def a_list(n):
+    xs = [0] * 16
+    t = 0
+    for i in range(n):
+        xs[i % 16] += i
+        t += xs[-1 - i % 16]
+        if i in xs:
+            t += 1
+    return t
+
+
+def rows(n):
+    grid = [[0] * 8 for _ in range(8)]
+    for i in range(n):
+        grid[i % 8][i // 8 % 8] += 1
+    return sum(sum(row) for row in grid)
+
+
+def a_dict(n):
+    counts = {}
+    names = ["a", "bb", "ccc", "dd"]
+    for i in range(n):
+        key = names[i % 4]
+        counts[key] = counts.get(key, 0) + 1
+        if key in counts and i % 100 == 0:
+            del counts[key]
+    return sorted(counts.items())
+
+
+def int_keys(n):
+    seen = {}
+    for i in range(n):
+        seen[i * 7 % 1000] = i
+    return len(seen), sum(v for v in seen.values()) % 1000
+
+
+def a_set(n):
+    s = set()
+    for i in range(n):
+        s.add(i % 50)
+    return len(s), len({i % 9 for i in range(n)})
+
+
+def objects(n):
+    items = [Item(3), Child(4), Item(5)]
+    t = 0
+    for i in range(n):
+        o = items[i % 3]
+        o.next = items[(i + 1) % 3]
+        t += o.value() + o.next.n
+        if o.n % 3:
+            t += o.extra
+            o.extra = i % 5
+        if o.next is None or o == items[0]:
+            t += 1
+        if isinstance(o, Child):
+            t -= 1
+    return t
+
+
+def text(n):
+    parts = []
+    t = 0
+    for i in range(n):
+        s = "x" + str(i)
+        if s[0] == "x" and "9" in s:
+            t += len(s) + int(s[1:])
+        if s < "x5":
+            parts.append(f"{i}:{s}")
+    return t, len(" ".join(parts))
+
+
+def tuples(n):
+    pairs = [(i, -i) for i in range(10)]
+    t = 0
+    for i in range(n):
+        a, b = pairs[i % 10]
+        t += a - b + pairs[i % 10][1]
+        if (a, i) < (5, 0):
+            t += 1
+    return t
+
+
+def helper(a, b=2, *, c=3):
+    return a + b * c
+
+
+def calls(n):
+    t = 0
+    for i in range(n):
+        t += helper(i) + helper(i, 1) + helper(i, c=0) + max(i, 5) + min(i, 5, 7) + abs(-i)
+    return t
+
+
+def closures(n):
+    k = 3
+
+    def add(x):
+        return x + k
+
+    t = 0
+    for i in range(n):
+        t = add(t) % 1000
+    return t
+
+
+def countdown(n):
+    while n > 0:
+        yield n
+        n -= 1
+
+
+def generated(n):
+    t = 0
+    for x in countdown(n):
+        t += x
+    return t + sum(x for x in countdown(n) if x % 2)
+
+
+def walked(n):
+    xs = list(range(n))
+    t = 0
+    for i, x in enumerate(xs):
+        t += i ^ x
+    for x in reversed(xs):
+        t += x
+    return t, sorted(xs, key=lambda x: -x)[0]
+
+
+def shifts(n):
+    x = 1
+    for i in range(n):
+        x ^= x << 13 & 0xFFFFFFFF
+        x ^= x >> 17
+        x ^= x << 5 & 0xFFFFFFFF
+        if not x & 1:
+            x |= 2
+    return x
+
+
+'''
+# The instructions at which a loop's compiled code may be left again and again: the collector's step and an interrupt are the
+# interpreter's (RET, RET0, LOOP, FORLT, FORGT)
+OFTEN = {"RET", "RET0", "LOOP", "FORLT", "FORGT"}
+# Those the compiler of jit.inc has nothing for, so that compiled code is left at each: they end a function or a program, print,
+# or make a function value. One more needs a stencil or a helper there, or a reason here.
+NOT_COMPILED = {"PRINT", "RAISE", "RERAISE", "NEWEXC", "EXCSTR", "ECHO", "BIND", "BINDV", "HALT"}
+
+
+def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
+    """No common loop leaves the compiled code at an instruction that it does not know."""
+    failures = 0
+    text = re.sub(r"/\*.*?\*/", "", (ROOT / "runtime/vm/opcodes.def").read_text(encoding="utf-8"), flags=re.S)
+    source = (ROOT / "runtime/vm/jit/jit.inc").read_text(encoding="utf-8")
+    source = source[source.index("void Compiler::instruction("):source.index("bool Compiler::run(")]
+    known = set(re.findall(r"\b(?:case |(?:I[BCJ]|F[BCJ]|U[IF])\()(\w+)", source))
+    none = {op for op in re.findall(r"OP\((\w+)\)", text) if op not in known}
+    if none != NOT_COMPILED:
+        failures += 1
+        print(f"FAIL instructions the JIT has nothing for: {sorted(none)}, expected {sorted(NOT_COMPILED)}")
+    loops = re.findall(r"^def (\w+)\(n\):", LOOPS, flags=re.M)
+    loops.remove("countdown")
+    rounds = 6000
+
+    def one(loop: str) -> str:
+        src, image = out / f"loop_{loop}.py", out / f"loop_{loop}.shbc"
+        src.write_text(f"# snakehead: dynamic\n{LOOPS}print({loop}(20))\nprint({loop}({rounds}))\n", encoding="utf-8")
+        c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+        if c.returncode != 0:
+            return f"does not compile\n{c.stderr[-2000:]}"
+        vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True, env={**os.environ, "SNAKEHEAD_VM_JIT": "stats,100"}, timeout=300)
+        py = subprocess.run([sys.executable, str(src)], capture_output=True, text=True)
+        if vm.stdout != py.stdout or vm.returncode != 0:
+            return f"exit {vm.returncode} {vm.stderr[-300:]}, prints {vm.stdout!r}, CPython {py.stdout!r}"
+        found = re.search(r"^jit: entered \d+ times; left at:([^;]*)", vm.stderr, flags=re.M)
+        if found is None:
+            return f"no figures: {vm.stderr[-300:]}"
+        # (a tenth of the rounds: more than what runs before it is compiled, or a list that grows)
+        many = {op: int(k) for op, k in re.findall(r"(\w+) (\d+)", found[1]) if op not in OFTEN and int(k) > rounds // 10}
+        return f"compiled code was left at {many} in {rounds} rounds" if many else ""
+
+    with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
+        for loop, why in zip(loops, ex.map(one, loops)):
+            if why:
+                failures += 1
+                print(f"FAIL the loop {loop}: {why}")
+    if failures == 0:
+        print(f"ok   {len(loops)} loops stay in compiled code")
+    return failures
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
@@ -588,6 +843,7 @@ def main() -> int:
     else:
         print("ok   refused (no executable memory: interpreted)")
     failures += redefined(a.snakehead, a.shvm)
+    failures += leaves(a.snakehead, a.shvm, out)
     failures += below_and_above(a.snakehead, a.shvm, out, a.seeds)
     print("ALL OK" if failures == 0 else f"{failures} FAILED")
     return 0 if failures == 0 else 1
