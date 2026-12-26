@@ -7864,10 +7864,12 @@ Any there(const Any& o, std::string_view name)
 Any method_there_of(const Site& s, Any o)
 {
     if (has_table(o)) {
-        if (const Answer::What w = answer_of(s, o)->what; w != Answer::Nothing && w != Answer::Asked)
+        if (const Answer::What w = answer_of(s, o)->what; w != Answer::Nothing && w != Answer::Asked) {
+            s.found.store(o.type(), std::memory_order_relaxed);
             return o;
+        }
     } else if (o.kind() != Kind::Type && has_builtin_method(type_name(o), std::string_view(s.name, s.size))) {
-        s.native.store(o.type(), std::memory_order_relaxed);
+        s.found.store(o.type(), std::memory_order_relaxed);
         return o;
     }
     return there(o, std::string_view(s.name, s.size));

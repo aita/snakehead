@@ -1613,7 +1613,7 @@ struct Site {
     std::uint32_t size;
     std::uint32_t hash;
     mutable std::atomic<const Answer*> last{&no_answer};
-    mutable std::atomic<const Descriptor*> native{&no_type};   // the type of the runtime's own that method_there found to have the method
+    mutable std::atomic<const Descriptor*> found{&no_type};   // the type that method_there last found to have the method
     template <std::size_t N>
     constexpr Site(const char (&n)[N]) : name(n), size(N - 1), hash(name_hash(std::string_view(n, N - 1))) {}
 };
@@ -1662,7 +1662,7 @@ SNAKEHEAD_INLINE Any method_held(const Site& s, Any o)
 Any method_there_of(const Site& s, Any o);
 SNAKEHEAD_INLINE Any method_there(const Site& s, Any o)
 {
-    if (o.type() == s.last.load(std::memory_order_acquire)->calls || o.type() == s.native.load(std::memory_order_relaxed)) [[likely]]
+    if (o.type() == s.found.load(std::memory_order_relaxed)) [[likely]]
         return o;
     return method_there_of(s, o);
 }
