@@ -170,14 +170,16 @@ What follows is the full rules.
     or in which a collection may run while its object has ints, begins with a copy of its own (`const V self = *this;`,
     `Decls.owns_self`). `tests/modules/valueplaces`.
 - An override may have another signature than its base's, where mypy takes it: a result of a
-  subclass or of one member of the base's union (`-> "B"` under `-> "A"`), parameters of wider types,
-  and more parameters, with defaults. C++ needs one signature for a virtual function, so such an
+  subclass or of one member of the base's union (`-> "B"` under `-> "A"`), or any where the base gives an `object`;
+  parameters of wider types, `object` too; and more parameters, with defaults or as a `*args`. Not an `int` where the
+  base gives a `float`: CPython keeps the int. C++ needs one signature for a virtual function, so such an
   override is two methods (`Decl.make_bridge`, `Hir.bridges`): a bridge of the base's name and
   signature, which a call through the base's type reaches and no traceback shows, and the method
   itself under a hidden name, which the bridge calls and every other call names
   (`Hir.find_method`). A class below overrides the latter, with a bridge of its own where its
   defaults differ. Not yet: static and class methods, generic classes, signatures that name Self, and
-  an override of an overloaded method. Tests: `tests/cases/override_wider.py`.
+  an override of an overloaded method. Tests: `tests/cases/override_wider.py`,
+  `override_more_forms.py`.
   A method of dynamic code (`# snakehead: dynamic`), whose parameters and result have no hints,
   overrides a typed one the same way: the bridge boxes the arguments and reads the result as the
   typed method's (a value of another type is a TypeError there); dynamic code's own calls, found by
