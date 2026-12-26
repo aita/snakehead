@@ -230,6 +230,10 @@ PROGRAMS += [
     ("importraise", "tests/modules/importraise/importraise.py", "tests/modules/importraise/importraise.py", []),
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
+    ("dynamic_protocol_modules", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", []),
+    ("dynamic_slots_family", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", []),
+    ("dynamic_class_names", "tests/modules/dynamic_class_names/dynamic_class_names.py", "tests/modules/dynamic_class_names/dynamic_class_names.py", []),
+    ("dynamic_statistics_ints", "tests/modules/dynamic_statistics_ints/dynamic_statistics_ints.py", "tests/modules/dynamic_statistics_ints/dynamic_statistics_ints.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
     ("dynshared", "tests/modules/dynshared/dynshared.py", "tests/modules/dynshared/dynshared.py", []),
     ("heldlists", "tests/modules/heldlists/heldlists.py", "tests/modules/heldlists/heldlists.py", []),
@@ -424,6 +428,9 @@ PROGRAMS += [
     # classes deriving from another module's generic classes
     ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
     ("std_decimal_rational", "tests/modules/std_decimal_rational/std_decimal_rational.py", "tests/modules/std_decimal_rational/std_decimal_rational.py", []),
+    ("dynamic_statistics", "tests/modules/dynamic_statistics/dynamic_statistics.py", "tests/modules/dynamic_statistics/dynamic_statistics.py", []),
+    ("dynamic_std_operators", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", []),
+    ("dynamic_issubclass", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", []),
     ("std_decimal_rational_dynamic", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", []),
     ("typestmt", "tests/modules/typestmt/typestmt.py", "tests/modules/typestmt/typestmt.py", []),
     ("numdecimal", "tests/modules/numdecimal/numdecimal.py", "tests/modules/numdecimal/numdecimal.py", []),

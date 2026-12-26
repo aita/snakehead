@@ -131,10 +131,10 @@ inline const py::dyn::Field snk_dyn_P_attrs_[] = {
 inline const py::dyn::Param snk_dyn_P_init_[] =
         {{"x", 0, false}, {"ys", 0, false}, {"any", 0, false}, {"z", 0, true}};
 inline const py::dyn::DataField snk_dyn_P_data_[] = {
-    {"x", 7},
-    {"ys", 7},
-    {"any", 7},
-    {"z", 7},
+    {"x", 15},
+    {"ys", 15},
+    {"any", 15},
+    {"z", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 4,
         snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 4,
@@ -159,9 +159,9 @@ inline const py::dyn::Field snk_dyn_F_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_F_init_[] = {{"p", 0, false}, {"q", 0, false}, {"d", 0, false}};
 inline const py::dyn::DataField snk_dyn_F_data_[] = {
-    {"p", 7},
-    {"q", 7},
-    {"d", 7},
+    {"p", 15},
+    {"q", 15},
+    {"d", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 3, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_F_init_, 3,
@@ -169,7 +169,7 @@ inline const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 3
          const auto a0_ = py::dyn::to_object<P>(a[0], false);
         const auto a1_ = py::dyn::to_object<P>(a[1], false); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<F>(), a0_, a1_, a[2]))); },
-        "F.__init__", 39, snk_dyn_F_data_, 3, &py::dyn::clone_object<F>};
+        "F.__init__", 167, snk_dyn_F_data_, 3, &py::dyn::clone_object<F>};
 inline const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)

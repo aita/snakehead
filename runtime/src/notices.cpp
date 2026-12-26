@@ -50,7 +50,7 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/html/parser.py: Lib/html/parser.py, Lib/_markupbase.py. Changes: type annotations; getpos and updatepos of _markupbase.ParserBase are part of the class.
 - snakehead/stdlib/configparser.py: Lib/configparser.py. Changes: written with types; no MutableMapping base; lookups through the dicts in turn.
 - snakehead/stdlib/copy.py: Lib/copy.py. Changes: dynamic code; objects copied by the runtime, field by field; no pickle protocol and no weak references.
-- snakehead/stdlib/datetime.py: Lib/_pydatetime.py, with the errors and messages of Modules/_datetimemodule.c (its isoformat parser, timedelta's rounding) where the two differ. Changes: typed, without __new__, pickling and __slots__; datetime not derived from date; the operators take one type each; strftime() written here after the C library's; local time from two functions of the runtime.
+- snakehead/stdlib/datetime.py: Lib/_pydatetime.py, with the errors and messages of Modules/_datetimemodule.c (its isoformat parser, timedelta's rounding) where the two differ. Changes: typed, without __new__, pickling and __slots__; datetime not derived from date; strftime() written here after the C library's; local time from two functions of the runtime.
 - snakehead/stdlib/random.py: Lib/random.py, with getrandbits() and the Mersenne Twister's seeding and step of Modules/_randommodule.c. Changes: typed; the module's functions call a hidden generator object; a generator of one's own keeps its state in a list; choice(), sample() and choices() of a list (sample() of any iterable); no getstate() or SystemRandom.
 - snakehead/stdlib/struct.py: the format layout, checks and messages of Modules/_struct.c. Changes: written in the Snakehead subset; the reads and writes of one item are the runtime's.
 - snakehead/stdlib/colorsys.py: Lib/colorsys.py. Changes: type annotations.
@@ -126,6 +126,13 @@ R"notice(- snakehead/stdlib/string.py: Lib/string/__init__.py (Template, its def
 - snakehead/stdlib/_dyn_functools.py: Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and Łukasz Langa; Copyright (C) 2006 Python Software Foundation). Changes: lru_cache is a class; partial has no Placeholder.
 - snakehead/stdlib/_dyn_operator.py: Lib/operator.py (itemgetter, attrgetter, methodcaller and docstrings). Changes: dynamic code.
 - snakehead/stdlib/_dyn_itertools.py: Modules/itertoolsmodule.c (docstrings). Changes: written in Python.
+- snakehead/stdlib/_dyn_contextlib.py: Lib/contextlib.py (contextmanager and _GeneratorContextManager). Changes: dynamic code; no functools.wraps.
+- snakehead/stdlib/_dyn_csv.py: Lib/csv.py (DictReader and DictWriter). Changes: dynamic code; the formatting parameters are written out.
+- snakehead/stdlib/_dyn_dataclasses.py: Lib/dataclasses.py (asdict, astuple, fields, replace and is_dataclass). Changes: dynamic code; the fields are asked of the runtime.
+- snakehead/stdlib/_dyn_random.py: Lib/random.py (choice, sample and choices, with their docstrings). Changes: dynamic code; sample() has no counts.
+- snakehead/stdlib/_dyn_statistics.py: Lib/statistics.py (the averages, the spread, quantiles, mode and multimode, with their docstrings). Changes: dynamic code; an exact sum is two ints, not a Fraction.
+- snakehead/stdlib/_dyn_string.py: Lib/string/__init__.py (Template: the messages and the docstrings). Changes: dynamic code; a scanner instead of the compiled regular expression.
+- snakehead/stdlib/_dyn_re.py: Lib/re/__init__.py and Modules/_sre/sre.c (the functions and the methods of Pattern and Match with their docstrings; Copyright (c) 1997-2001 by Secret Labs AB). Changes: dynamic code; each class holds one of stdlib/re.
 - snakehead/stdlib/re/__init__.py: Lib/re/__init__.py and Modules/_sre/sre.c (the methods of Pattern and Match with their docstrings; Copyright (c) 1997-2001 by Secret Labs AB). Changes: type annotations; Pattern and Match written in Python in the Snakehead subset, generic over str and bytes; a cache for each of the two; no Scanner, no pickling.
 - snakehead/stdlib/re/_constants.py: Lib/re/_constants.py and Modules/_sre/sre_constants.h (Copyright (c) 1998-2001 by Secret Labs AB). Changes: plain ints written out, with lists of their names, instead of named int objects made from a list; functions instead of the replacement dicts.
 - snakehead/stdlib/re/_parser.py: Lib/re/_parser.py (Copyright (c) 1998-2001 by Secret Labs AB). Changes: type annotations; the tree's (op, av) pairs as objects of one class; a bytes pattern given as its latin-1 text; no FutureWarning; no named characters; a template's literals and groups as two lists.
@@ -133,13 +140,13 @@ R"notice(- snakehead/stdlib/string.py: Lib/string/__init__.py (Template, its def
 - snakehead/stdlib/re/_engine.py: Modules/_sre/sre_lib.h (at, charset, count, match, search; Copyright (c) 1997-2001 by Secret Labs AB). Changes: written in Python in the Snakehead subset; the code linked into nodes, literals in a row as one, sets as tables; contexts as a chain of objects; places as byte offsets of UTF-8; the first bytes of a match found for more patterns.
 - snakehead/stdlib/re/_casefix.py: Lib/re/_casefix.py. Changes: a type annotation.
 - snakehead/runtime/src/math.cpp: Modules/mathmodule.c (vector_norm with DoubleLength, dl_mul and dl_fast_sum; math_nextafter_impl's steps; math_ulp; m_tgamma and m_lgamma with lanczos_sum and m_sinpi). Changes: C++ over a std::vector<double>; the steps a uint64_t already checked; gamma's and lgamma's special cases in modules.hpp; std::fma and std::nextafter.
-- snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c (math_1, is_error, loghelper's check of a float, m_tgamma's and m_lgamma's errors, math_fmod_impl, math_2 with m_remainder, math_pow_impl, math_fma_impl, math_ldexp_impl, math_frexp_impl, math_modf_impl) and Objects/longobject.c (PyLong_FromDouble's errors). Changes: C++ on doubles and 64-bit ints; an error a fault; frexp and modf as two functions each.
+)notice",
+R"notice(- snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c (math_1, is_error, loghelper's check of a float, m_tgamma's and m_lgamma's errors, math_fmod_impl, math_2 with m_remainder, math_pow_impl, math_fma_impl, math_ldexp_impl, math_frexp_impl, math_modf_impl) and Objects/longobject.c (PyLong_FromDouble's errors). Changes: C++ on doubles and 64-bit ints; an error a fault; frexp and modf as two functions each.
 - snakehead/runtime/src/core_hash.cpp: Python/pyhash.c (_Py_HashDouble, siphash13), Python/bootstrap_hash.c (lcg_urandom). Changes: a float by its bits, without a loop; words read whole; the seed's bytes made a word at a time.
 - snakehead/runtime/include/snakehead/core/hash.hpp: Python/pyhash.c, Objects/tupleobject.c (tuple_hash), Include/internal/pycore_tuple.h, Objects/setobject.c (frozenset_hash). Changes: functions of one element's hash; 64-bit constants only; live entries alone.
 - snakehead/runtime/include/snakehead/listsort.hpp: Objects/listobject.c of CPython 3.14.0 (binarysort, count_run, gallop_left, gallop_right, merge_lo, merge_hi, merge_at, powerloop, found_new_run, merge_force_collapse, merge_compute_minrun, the run loop of list_sort_impl). Changes: C++ templates over the key type, an optional value type and a less-than callable; elements moved; the merge area a std::vector; no error paths; the emptied list, the keys and the reversals for reverse=True in list.hpp.
 - snakehead/runtime/include/snakehead/int.hpp: Objects/floatobject.c (float_rem, _float_div_mod). Changes: two C++ functions; a zero divisor a fault.
-)notice",
-R"notice(- snakehead/runtime/include/snakehead/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: C++ declarations over the tagged word.
+- snakehead/runtime/include/snakehead/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: C++ declarations over the tagged word.
 - snakehead/runtime/include/snakehead/core/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: declarations of plain functions over the tagged word.
 - snakehead/runtime/src/core_bigint.cpp: Objects/longobject.c (x_add, x_sub, x_mul, k_mul, k_lopsided_mul, v_iadd, v_isub, v_lshift, v_rshift, inplace_divrem1, x_divrem, long_hash, long_true_divide, PyLong_FromDouble, long_to_decimal_string_internal, long_format_binary, long_from_binary_base, long_from_non_binary_base, long_invmod, long_pow, long_rshift1, long_bitwise, _PyLong_GCD); Lib/_pylong.py (_divmod_pos, _div2n1n, _div3n2n). Changes: free functions over spans of 30-bit digits, scratch digits on the stack or in one block, the result a tagged word or a cell of the collector's heap; the recursive division over whole digits, in place; errors returned as a status; no interrupt checks; the power by plain squaring; the decimal conversion always quadratic.
 - snakehead/runtime/src/core.cpp: Objects/sliceobject.c (PySlice_Unpack, PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase) and Python/bltinmodule.c (cs_to_double). Changes: C++ over 64-bit ints, one function for a slice's first position, step and count; the compensated sum as one loop.
@@ -276,7 +283,8 @@ trademarks or trade name in a trademark sense to endorse or promote
 products or services of Licensee, or any third party.
 
 8. By copying, installing or otherwise using Python, Licensee
-agrees to be bound by the terms and conditions of this License
+)notice",
+R"notice(agrees to be bound by the terms and conditions of this License
 Agreement.
 
 
@@ -309,8 +317,7 @@ INFRINGE ANY THIRD PARTY RIGHTS.
 4. BEOPEN SHALL NOT BE LIABLE TO LICENSEE OR ANY OTHER USERS OF THE
 SOFTWARE FOR ANY INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES OR LOSS
 AS A RESULT OF USING, MODIFYING OR DISTRIBUTING THE SOFTWARE, OR ANY
-)notice",
-R"notice(DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.
+DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.
 
 5. This License Agreement will automatically terminate upon a material
 breach of its terms and conditions.
@@ -516,7 +523,8 @@ all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+)notice",
+R"notice(FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
@@ -546,8 +554,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-)notice",
-R"notice(copies of the Software, and to permit persons to whom the Software is
+copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in

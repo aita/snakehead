@@ -1,0 +1,101 @@
+snakehead-sourcemap 1
+file dynamic_not_iterable.cppm dynamic_not_iterable.py
+34 8 t(lambda: [*x])
+42 9 t(lambda: (*x,))
+50 10 t(lambda: {*x})
+58 11 t(lambda: f(1, *x))
+66 12 def s(): xs[1:] = x
+75 14 def s2(): xs[::2] = x
+84 16 def u():
+92 19 def u2():
+100 22 t(lambda: list(x))
+108 23 t(lambda: xs + x)
+117 24 def e(): xs.extend(x)
+126 26 def e2():
+file dynamic_not_iterable.impl.cpp dynamic_not_iterable.py
+26 3 def t(g):
+30 4 try: print(g())
+l 31 34
+36 5 except TypeError as e: print(e)
+l 35 38
+f 27 39 3 t
+42 6 def f(*a): return a
+f 43 48 6 f
+50 8 t(lambda: [*x])
+f 51 57 8 <lambda>
+59 9 t(lambda: (*x,))
+f 60 66 9 <lambda>
+68 10 t(lambda: {*x})
+f 69 75 10 <lambda>
+77 11 t(lambda: f(1, *x))
+g 88
+89 11 t(lambda: f(1, *x))
+f 78 97 11 <lambda>
+99 12 def s(): xs[1:] = x
+f 100 104 12 s
+106 14 def s2(): xs[::2] = x
+f 107 111 14 s2
+113 16 def u():
+117 17 a, b = x
+f 114 124 16 u
+126 19 def u2():
+130 20 a, *b = x
+f 127 138 19 u2
+140 22 t(lambda: list(x))
+f 141 147 22 <lambda>
+149 23 t(lambda: xs + x)
+f 150 156 23 <lambda>
+158 24 def e(): xs.extend(x)
+f 159 164 24 e
+166 26 def e2():
+171 28 xs += x
+f 167 173 26 e2
+176 7 def h(x, xs):
+187 8 t(lambda: [*x])
+g 191
+192 8 t(lambda: [*x])
+195 9 t(lambda: (*x,))
+g 199
+200 9 t(lambda: (*x,))
+203 10 t(lambda: {*x})
+g 207
+208 10 t(lambda: {*x})
+211 11 t(lambda: f(1, *x))
+g 215
+216 11 t(lambda: f(1, *x))
+218 12 def s(): xs[1:] = x
+220 13 t(s)
+g 223
+224 13 t(s)
+226 14 def s2(): xs[::2] = x
+228 15 t(s2)
+g 231
+232 15 t(s2)
+234 16 def u():
+236 18 t(u)
+g 239
+240 18 t(u)
+242 19 def u2():
+244 21 t(u2)
+g 247
+248 21 t(u2)
+251 22 t(lambda: list(x))
+g 255
+256 22 t(lambda: list(x))
+259 23 t(lambda: xs + x)
+g 263
+264 23 t(lambda: xs + x)
+266 24 def e(): xs.extend(x)
+268 25 t(e)
+g 271
+272 25 t(e)
+274 26 def e2():
+276 29 t(e2)
+g 279
+280 29 t(e2)
+f 177 285 7 h
+288 30 h(1, [1, 2, 3])
+295 31 h(None, [1, 2, 3])
+298 32 h(1.5, [1, 2, 3])
+f 289 301 1 <module>
+305 30 h(1, [1, 2, 3])

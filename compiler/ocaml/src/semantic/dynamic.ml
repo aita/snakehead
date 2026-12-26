@@ -833,6 +833,71 @@ let special_def loc n =
       { A.s = A.FunctionDef { A.fname = n; fargs; body = [ { A.s = (if n = "__setitem__" || n = "__delitem__" then A.Expr (mk call) else A.Return (Some (mk call))); sloc = loc } ]; decorators = []; returns = None;
                               type_params = []; is_async = false }; sloc = loc }) given
 
+(* functools.cached_property: a property that computes its value at the first read and keeps it in an attribute of its own,
+   which vars() shows by the property's name (stdlib/_dyn_vars.py):
+
+       @cached_property              def _snk_compute_total(self): ...
+       def total(self): ...    -->   @property
+                                     def total(self):
+                                         if not hasattr(self, "_snk_cached_total"): self._snk_cached_total = self._snk_compute_total()
+                                         return self._snk_cached_total
+                                     @total.setter
+                                     def total(self, value): self._snk_cached_total = value *)
+let cached_properties (body : A.stmt list) =
+  let named = ref [] and modules = ref [] in
+  let rec imports (s : A.stmt) =
+    match s.s with
+    | A.Import als -> List.iter (fun (a : A.alias) -> if a.aname = "functools" then modules := Option.value a.asname ~default:a.aname :: !modules) als; [ s ]
+    | A.ImportFrom (Some ("functools" as m), als, 0) ->
+      let ours, rest = List.partition (fun (a : A.alias) -> a.aname = "cached_property") als in
+      List.iter (fun (a : A.alias) -> named := Option.value a.asname ~default:a.aname :: !named) ours;
+      if ours = [] then [ s ] else [ { s with s = (if rest = [] then A.Pass else A.ImportFrom (Some m, rest, 0)) } ]
+    | _ -> [ Ast_walk.map_blocks (List.concat_map imports) s ] in
+  let body = List.concat_map imports body in
+  let is_cached (d : A.expr) = match d.desc with
+    | A.Name n -> List.mem n !named
+    | A.Attribute ({ desc = A.Name m; _ }, "cached_property") -> List.mem m !modules
+    | _ -> false in
+  let rec stmt ~in_class (s : A.stmt) =
+    match s.s with
+    | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = List.concat_map (stmt ~in_class:true) c.cbody } } ]
+    | A.FunctionDef ({ decorators = [ d ]; fargs = { args = [ self ]; _ }; _ } as f) when in_class && is_cached d ->
+      let e k desc = A.mk desc { d.loc with col = d.loc.col + k } and at k = { d.loc with A.col = d.loc.col + k } in
+      let me k = e k (A.Name self.name) in
+      let kept k = e k (A.Attribute (me k, "_snk_cached_" ^ f.fname)) in
+      let compute = { s with s = A.FunctionDef { f with fname = "_snk_compute_" ^ f.fname; decorators = [] } } in
+      let get = { A.sloc = at 0; s = A.FunctionDef { f with decorators = [ e 0 (A.Name "property") ]; body = [
+          { A.sloc = at 1; s = A.If (e 1 (A.UnaryOp (A.Not, e 1 (A.Call (e 1 (A.Name "hasattr"), [ me 1; e 1 (A.Constant (A.Str ("_snk_cached_" ^ f.fname))) ], [])))),
+                                      [ { A.sloc = at 2; s = A.Assign ([ kept 2 ], e 2 (A.Call (e 2 (A.Attribute (me 2, "_snk_compute_" ^ f.fname)), [], []))) } ], []) };
+          { A.sloc = at 3; s = A.Return (Some (kept 3)) } ] } } in
+      let value = { self with name = "value" } in
+      let set = { A.sloc = at 4; s = A.FunctionDef { f with decorators = [ e 4 (A.Attribute (e 4 (A.Name f.fname), "setter")) ]; returns = None;
+                                                            fargs = { f.fargs with args = [ self; value ] };
+                                                            body = [ { A.sloc = at 5; s = A.Assign ([ kept 5 ], e 5 (A.Name "value")) } ] } } in
+      [ compute; get; set ]
+    | _ -> [ Ast_walk.map_blocks (List.concat_map (stmt ~in_class:false)) s ] in
+  if !named = [] && !modules = [] then body else List.concat_map (stmt ~in_class:false) body
+
+(* A class's __slots__, which is an attribute, as a statement of its own too (Decl.declare_slots): without the names that
+   say nothing of a store, and none at all where one is a __dict__. A slot that no method of the class sets is a field that is
+   not set yet. *)
+let slots_of (c : A.classdef) =
+  let any loc = A.mk (A.Name "Any") loc in
+  let set = List.concat_map (fun (b : A.stmt) -> match b.s with A.FunctionDef f -> assigned_fields ~surely:false f.body | _ -> []) c.cbody in
+  List.concat_map (fun (b : A.stmt) -> match b.s with
+      | A.Assign ([ ({ desc = A.Name "__slots__"; _ } as t) ], v) | A.AnnAssign (({ desc = A.Name "__slots__"; _ } as t), _, Some v, _) ->
+        let names = match v.desc with A.Tuple xs | A.List xs | A.Set xs -> xs | _ -> [ v ] in
+        let is n (x : A.expr) = x.desc = A.Constant (A.Str n) in
+        if List.exists (is "__dict__") names then []
+        else
+          let names = List.filter (fun x -> not (is "__weakref__" x)) names in
+          { b with s = A.Assign ([ t ], A.mk (A.Tuple names) v.loc) }
+          :: List.filter_map (fun (x : A.expr) -> match x.desc with
+              | A.Constant (A.Str n) when not (List.mem n set) && not (String.starts_with ~prefix:"__" n) ->
+                Some { b with s = A.AnnAssign (A.mk (A.Name n) x.loc, any x.loc, None, true) }
+              | _ -> None) names
+      | _ -> []) c.cbody
+
 let class_attrs (body : A.stmt list) =
   let bound_before n (s : A.stmt) =
     let rec to_s = function x :: rest when x != s -> x :: to_s rest | _ -> [] in
@@ -865,6 +930,7 @@ let class_attrs (body : A.stmt list) =
               Syntax.Diag.error b.sloc "%s = None in a class (the operation taken away) is not supported yet" n
             | A.Assign ([ { desc = A.Name n; _ } ], v) -> Left (n, v, b.sloc)
             | _ -> Right b) c.cbody in
+        let rest = slots_of c @ rest in
         List.iter (fun (n, _, (at : A.loc)) ->
             List.iter (fun (b : A.stmt) -> match b.s with
                 | A.FunctionDef f when f.fname = n && compare (b.sloc.line, b.sloc.col) (at.line, at.col) < 0 ->
@@ -905,7 +971,8 @@ let class_attrs (body : A.stmt list) =
 let stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let any_stored = ref false
 let any_own_stored = ref false
-let is_stored n = !any_stored || !any_own_stored || !late_names || Hashtbl.mem stored n
+(* (at the prompt a later chunk may store any; a standard module's own code calls its own methods all the same) *)
+let is_stored n = !any_stored || !any_own_stored || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n
 (* ... in a class body: what may hide a property, which goes before an object's own attribute *)
 let class_stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let is_class_stored n = !late_names || Hashtbl.mem class_stored n
@@ -1255,15 +1322,16 @@ let built_ins_module = Hir.built_ins_module
 let bind_name = "_dyn_bind"   (* its bind_, as a module that uses it imports it *)
 let bind_keyword = "<bind>"
 let delegate_name = "_dyn_delegate"   (* its delegate_, for a `yield from` (Check.delegate_any) *)
+let vars_name = "_dyn_vars_of"   (* vars(x) and x.__dict__: stdlib/_dyn_vars.py's object_dict *)
 let from_name = "<yield from>"
 let iterator_name = "<delegated>"
 let delegates_name = "<delegates>"
 let as_generator_name = "<as_generator>"
 
-let built_in_values ~known (body : A.stmt list) =
+(* The names a module binds anywhere, a parameter's among them: how many times each *)
+let bound_names (body : A.stmt list) =
   let bound = Hashtbl.create 16 in
-  let bind n = Hashtbl.replace bound n () in
-  List.iter bind known;
+  let bind n = Hashtbl.replace bound n (1 + Option.value (Hashtbl.find_opt bound n) ~default:0) in
   let args (a : A.arguments) =
     List.iter (fun (x : A.arg) -> bind x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
   let rec expr (e : A.expr) =
@@ -1288,7 +1356,66 @@ let built_in_values ~known (body : A.stmt list) =
      | _ -> ());
     List.iter (List.iter stmt) (Ast_walk.blocks s) in
   List.iter stmt body;
-  let used = ref 0 and binds = ref false and delegates = ref false in
+  bound
+
+(* A module's `T = int | str` (or Union[int, str], Optional[A]), bound once, is the alias it is meant as: isinstance(x, T) asks
+   for its members, and where no other expression reads T the assignment is `T: TypeAlias = int | str`, a hint's too.
+   (Dynamic code has no value of a union: read elsewhere, it is a TypeError as it runs.) *)
+let union_aliases (body : A.stmt list) =
+  let bound = lazy (bound_names body) in
+  let once n = Hashtbl.find_opt (Lazy.force bound) n = Some 1 in
+  let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c when once c.cname -> Some c.cname | _ -> None) body in
+  let aliases = Hashtbl.create 4 in
+  let typing (e : A.expr) n = match e.desc with A.Name m | A.Attribute ({ desc = A.Name "typing"; _ }, m) -> m = n | _ -> false in
+  (* the union [e] is, its typing forms and aliases written out; None where a member may be no type *)
+  let rec union (e : A.expr) = match e.desc with
+    | A.BinOp (a, A.BitOr, b) -> (
+      match member a, member b with
+      | Some a, Some b -> Some { e with desc = A.BinOp (a, A.BitOr, b) }
+      | _ -> None)
+    | A.Subscript (u, { desc = A.Tuple (x :: xs); _ }) when typing u "Union" ->
+      List.fold_left (fun acc x -> match acc, member x with
+          | Some a, Some b -> Some { e with A.desc = A.BinOp (a, A.BitOr, b) }
+          | _ -> None) (member x) xs
+    | A.Subscript (o, x) when typing o "Optional" ->
+      Option.map (fun a -> { e with A.desc = A.BinOp (a, A.BitOr, { x with desc = A.Constant A.None_ }) }) (member x)
+    | _ -> None
+  and member (e : A.expr) = match e.desc with
+    | A.Constant A.None_ -> Some e
+    | A.Name n when Hashtbl.mem aliases n -> Hashtbl.find_opt aliases n
+    | A.Name n when List.mem n classes || (List.mem n [ "int"; "str"; "float"; "bool"; "bytes"; "bytearray"; "list"; "dict"; "tuple"; "set"; "frozenset"; "range" ]
+                                           && not (Hashtbl.mem (Lazy.force bound) n)) -> Some e
+    | _ -> union e in
+  List.iter (fun (s : A.stmt) -> match s.s with
+      | A.Assign ([ { desc = A.Name n; _ } ], ({ desc = A.BinOp (_, A.BitOr, _) | A.Subscript _; _ } as v)) ->
+        Option.iter (fun u -> if once n then Hashtbl.replace aliases n u) (union v)
+      | _ -> ()) body;
+  if Hashtbl.length aliases = 0 then body
+  else begin
+    let rec types (t : A.expr) = match t.desc with
+      | A.Name n when Hashtbl.mem aliases n -> { (Hashtbl.find aliases n) with loc = t.loc }
+      | A.Tuple xs -> { t with desc = A.Tuple (List.map types xs) }
+      | A.BinOp (a, A.BitOr, b) -> { t with desc = A.BinOp (types a, A.BitOr, types b) }
+      | _ -> t in
+    let one (e : A.expr) = match e.desc with
+      | A.Call (({ desc = A.Name ("isinstance" | "issubclass"); _ } as f), [ x; t ], []) -> { e with desc = A.Call (f, [ x; types t ], []) }
+      | _ -> e in
+    let body = List.map (Ctxmgr.map_stmt one) body in
+    (* (the expressions, not the hints: map_stmt leaves those) *)
+    let read = Hashtbl.create 4 in
+    let is_alias (s : A.stmt) = match s.s with A.Assign ([ { desc = A.Name n; _ } ], _) -> Hashtbl.mem aliases n | _ -> false in
+    let see (e : A.expr) = (match e.desc with A.Name n when Hashtbl.mem aliases n -> Hashtbl.replace read n () | _ -> ()); e in
+    List.iter (fun s -> if not (is_alias s) then ignore (Ctxmgr.map_stmt see s)) body;
+    List.map (fun (s : A.stmt) -> match s.s with
+        | A.Assign ([ ({ desc = A.Name n; _ } as t) ], _) when is_alias s && not (Hashtbl.mem read n) ->
+          { s with s = A.AnnAssign (t, A.mk (A.Name "TypeAlias") A.no_loc, Some (Hashtbl.find aliases n), true) }
+        | _ -> s) body
+  end
+
+let built_in_values ~std ~known (body : A.stmt list) =
+  let bound = bound_names body in
+  List.iter (fun n -> Hashtbl.replace bound n 1) known;
+  let used = ref 0 and binds = ref false and delegates = ref false and vars = ref false in
   let one (e : A.expr) = match e.desc with
     | A.Name n when List.mem n built_ins && not (Hashtbl.mem bound n) -> { e with desc = A.Attribute (A.mk (A.Name built_ins_module) e.loc, n ^ "_") } |> fun e -> incr used; e
     (* (an expression's parts come first: a callee goes back to what it was) *)
@@ -1301,6 +1428,12 @@ let built_in_values ~known (body : A.stmt list) =
       when List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) a || List.exists (fun (k : A.keyword) -> k.arg = None) k ->
       binds := true;
       { e with desc = A.Call (f, a, k @ [ { A.arg = Some bind_keyword; value = A.mk (A.Name bind_name) e.loc; kloc = e.loc } ]) }
+    | A.Attribute (x, "__dict__") when not std ->
+      vars := true;
+      { e with desc = A.Call (A.mk (A.Name vars_name) e.loc, [ x ], []) }
+    | A.Call (({ desc = A.Name "vars"; _ } as f), [ ({ desc; _ } as x) ], []) when not std && not (Hashtbl.mem bound "vars") && (match desc with A.Starred _ -> false | _ -> true) ->
+      vars := true;
+      { e with desc = A.Call ({ f with desc = A.Name vars_name }, [ x ], []) }
     (* `yield from g`: with the module's delegate_ beside g, a name the loader reads as any other *)
     | A.YieldFrom g ->
       delegates := true;
@@ -1312,6 +1445,7 @@ let built_in_values ~known (body : A.stmt list) =
   (body,
    (if !used > 0 then [ import (A.Import [ alias built_ins_module None ]) ] else [])
    @ (if !binds then [ import (A.ImportFrom (Some built_ins_module, [ alias "bind_" (Some bind_name) ], 0)) ] else [])
+   @ (if !vars then [ import (A.ImportFrom (Some "_dyn_vars", [ alias "object_dict" (Some vars_name) ], 0)) ] else [])
    @ (if !delegates then [ import (A.ImportFrom (Some built_ins_module, [ alias "delegate_" (Some delegate_name) ], 0)) ] else []))
 
 (* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)
@@ -1319,7 +1453,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   path := p;
   note_stores ~std:(Stdmods.in_dir p) m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~known (base_inits (enums (own_built_ins body))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties body))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;
@@ -1362,6 +1496,11 @@ let to_int_name = "<int>"
 let to_float_name = "<float>"
 (* an Any's items, as a list of Anys, of floats, ... (Decl.dynamic_instances) *)
 let items_names = [ (Hir.TAny, "<items>"); (TFloat, "<items float>"); (TInt, "<items int>"); (TStr, "<items str>") ]
+
+(* random.choice() and choices(), a function or a method of Random, whose first argument is any value with an item at each index *)
+let chooses home name = (name = "choice" || name = "choices") && home = "random" && Stdmods.is_std_module home
+let of_sequence (a : A.expr) = A.mk (A.Call (A.mk (A.Name "<sequence>") a.loc, [ a ], [])) a.loc
+
 
 let inplace_name op = "<i" ^ op ^ ">"
 let inplace_op n =

@@ -156,8 +156,8 @@ are-we-fast-yet, milliseconds an iteration, the fastest:
 Geometric means: 1.03 of PyPy's time and 3.97 of node's (13 programs), 3.01 of the typed programs' (12); the typed
 programs take 2.26 of C++'s. The VM with its JIT takes 1.28 of the compiled programs' time, 1.27 of PyPy's, and 0.27 of
 its own without it (12). Seven programs are slower than under PyPy. Json does not build: its `json.py` takes `str()` of an
-object whose class has no `__str__` ("printing a _JsonValue is not supported yet"). Havlak fails on the VM with a
-RecursionError: `sys.setrecursionlimit(1500)` does not raise the VM's limit.
+object whose class has no `__str__` ("printing a _JsonValue is not supported yet"). Havlak failed on the VM with a
+RecursionError, since `sys.setrecursionlimit(1500)` did not raise the VM's limit; it does now.
 
 The most memory a process of five iterations holds, MB:
 

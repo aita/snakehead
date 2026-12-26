@@ -1,0 +1,32 @@
+snakehead-interface 1
+module _dyn_csv (../../stdlib/_dyn_csv.py)
+imports csv
+class _writer: heap
+  field _made: Any
+  def __init__(made: Any) -> None: noalloc; escapes made
+  def writerow(row: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error; may allocate; escapes row
+  def writerows(rows: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, MemoryError, Exception, KeyboardInterrupt, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate; escapes rows
+def writer(f: Any, dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Any: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes f, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
+class DictReader: heap
+  field _fieldnames: Any
+  field restkey: Any
+  field restval: Any
+  field reader: Any
+  field line_num: Any
+  def __init__(f: Any, fieldnames: Any, restkey: Any, restval: Any, dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error; may allocate; escapes f, fieldnames, restkey, restval, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
+  def __iter__() -> Any: noalloc; escapes self
+  def fieldnames() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, StopIteration; may allocate
+  def $set_fieldnames(value: Any) -> None: noalloc; escapes value
+  def __next__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, MemoryError, Exception, KeyboardInterrupt, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate
+class DictWriter: heap
+  field fieldnames: Any
+  field restval: Any
+  field extrasaction: Any
+  field writer: Any
+  def __init__(f: Any, fieldnames: Any, restval: Any, extrasaction: Any, dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error; may allocate; escapes f, fieldnames, restval, extrasaction, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
+  def writeheader() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error; may allocate
+  def _dict_to_list(rowdict: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, MemoryError, Exception, KeyboardInterrupt, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate; escapes rowdict
+  def writerow(rowdict: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, MemoryError, Exception, KeyboardInterrupt, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate; escapes rowdict
+  def writerows(rowdicts: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, io.UnsupportedOperation, csv._core.Error, MemoryError, Exception, KeyboardInterrupt, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate; escapes rowdicts
+def $init() -> None: may allocate
+cpp-interface ce815b5790e7849285c8803f7f4b11c5

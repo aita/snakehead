@@ -26,3 +26,10 @@ def path(parts: list[str]) -> str:
 
 def made(kind: str, parts: list[str]) -> str:
     return kind + path(parts)
+
+
+def parts_of(kind: str, name: str) -> list[str]:
+    """The parts of a name of this kind, or none."""
+    if not name.startswith(kind):
+        return []
+    return [p.replace("$S", "$") for p in name[len(kind) :].split("$_")]

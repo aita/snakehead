@@ -1,6 +1,48 @@
 # The language: built-in types and functions
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+The reference for operators, built-in types and built-in functions. It also says how they are built in C++;
+you can pass over those parts.
+
+## In short
+
+| Supported | Differs or is missing |
+|---|---|
+| `int` of any size, `float`, `bool`, `str`, `bytes`, `bytearray` | |
+| `list`, `tuple`, `dict` (in the order of insertion), `set` | a set is iterated only as `sorted(s)` |
+| comprehensions, f-strings, slices, unpacking | a generator expression only as an argument of `sum`, `max`, `sorted`, `str.join` and the like |
+| the common built-in functions | `eval`, `exec`, `globals`; `str.format` of a template that is not a literal |
+
+<!-- from: examples/builtins_tour.py -->
+```python
+def main() -> None:
+    print(2**100)
+    words = "the cat sat on the mat".split()
+    counts: dict[str, int] = {}
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+    print(counts)
+    print(sorted(set(words)))
+    print(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:2])
+    print([(i, w.upper()) for i, w in enumerate(words) if w.endswith("at")])
+    low, *rest = sorted(len(w) for w in words)
+    print(low, rest, f"{sum(rest) / len(rest):.3f}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<!-- from: examples/builtins_tour.out -->
+```
+1267650600228229401496703205376
+{'the': 2, 'cat': 1, 'sat': 1, 'on': 1, 'mat': 1}
+['cat', 'mat', 'on', 'sat', 'the']
+[('the', 2), ('cat', 1)]
+[(1, 'CAT'), (2, 'SAT'), (5, 'MAT')]
+2 [3, 3, 3, 3, 3] 3.000
+```
+
+What follows is the detail.
 
 ## Operators, assert and comprehensions
 
@@ -330,7 +372,7 @@ checked then (CPython's ValueError and message).
 
 `bytes` and `bytearray` follow CPython 3.14's behaviour and messages. A `bytes` is an
 immutable heap object laid out as a str is (`snakehead::BytesObject`: its length, then its bytes
-and a NUL, so a later `char *` of snakehead.ffi can point into it; the empty one is a null
+and a NUL, so a `char *` of snakehead.ffi can point into it; the empty one is a null
 handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteArrayObject`, a
 `HeapVec<std::uint8_t>` as a list's typed array holds its elements). Both are in
 `runtime/include/snakehead/bytes.hpp` and `runtime/src/bytes.cpp`; the checker's part is
@@ -681,7 +723,7 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   points as CPython stores them, one, two or four bytes each), **with a secret that is random for each process**: a
   program printing a str's hash gives another number each run, here and there. `SNAKEHEAD_HASH_SEED=N` (0 to
   4294967295) gives the values CPython gives under `PYTHONHASHSEED=N`, and `snakehead build --hash-seed N` builds the
-  seed in ([usage.md](usage.md)). `tests/corpus_test.py` runs both with the seed 0. A microcontroller's and a WebAssembly build have that seed.
+  seed in ([Options](options.md#the-seed-of-the-hashes)). `tests/corpus_test.py` runs both with the seed 0. A microcontroller's and a WebAssembly build have that seed.
   These are the hashes `hash()` gives, and sets; a dict of plain keys keeps its own, of another secret, which no
   program sees ([design/core-tables.md](design/core-tables.md)).
 - `issubclass(C, B)` of class names (a class is not a value in compiled code) is answered when
