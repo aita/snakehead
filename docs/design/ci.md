@@ -10,7 +10,7 @@ full run yet. GitHub runs 20 of our jobs at once, so 913 minutes take 46 at the 
 
 | | when | what | machine (*est.*) | waiting (*est.*) |
 |---|---|---|---|---|
-| **push** | a push to `0.3`, `0.4` without `[skip ci]` | below | 118 (measured) | 14 (measured) |
+| **push** | a push to `0.3`, `0.4` without `[skip ci]` | below | up to 142 (measured) | 12 to 15 (measured) |
 | **night** | `0.4` has moved | on its tip: the 257 minutes that fail often or are cheap, and a third of the other 550 | 440 | 45, of nobody |
 | **week** | Sunday's night; before a `0.N.0` | everything, nothing carried over | 866 | 60 |
 | **release** | asked for, on the commit to be tagged | what has not passed for the same inputs | 20 if only the version changed, 310 if the runtime did not, else 866 | 11, 40, 60 |
@@ -33,8 +33,8 @@ takes 4 seconds, `snakehead-formal` 14: a job of their own would save nothing.)
 
 | what changed | machine | waiting |
 |---|---|---|
-| the runtime, the driver, or anything every program sees: all of the set runs | 118 | 14, and as long as other runs hold the 20 machines |
-| nothing a job can see, but documents, benchmarks, the version | about 40 *est.*: the front end, the job that fetches, the samples | 12 *est.* |
+| the runtime, the driver, or anything every program sees: all of the set runs | 118 to 142 | 14 to 15, and as long as other runs hold the 20 machines |
+| nothing since a run, but what no job sees: 12 of 22 jobs were carried; what had failed, the job that fetches and the samples ran | 70 | 12 |
 | the compiler, where most programs' C++ stays the same | about 90 *est.*: `corpus-clang` runs the programs whose C++ changed | 12 *est.* |
 
 The first run took 139 and 29: every job waited for Windows' compiler, and `loading`, `build-clang` and `formal-corpus` took 15 each. Now Linux does not wait for
