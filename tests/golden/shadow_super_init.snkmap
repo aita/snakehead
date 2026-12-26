@@ -1,74 +1,75 @@
 snakehead-sourcemap 1
 file shadow_super_init.cppm shadow_super_init.py
 0 103 main()
-36 9 class Quiet:
-51 20 class Base:
-62 28 class Derived(Base):
-73 33 class Between(Base):
-81 37 class Below(Between):
-94 44 class Point:
-110 55 class Named(Point):
-122 59 class Placed(Point):
-133 68 class Checked:
-145 75 class Strict(Checked):
+25 9 class Quiet:
+39 20 class Base:
+50 28 class Derived(Base):
+61 33 class Between(Base):
+69 37 class Below(Between):
+82 44 class Point:
+98 55 class Named(Point):
+110 59 class Placed(Point):
+121 68 class Checked:
+133 75 class Strict(Checked):
 file shadow_super_init.impl.cpp shadow_super_init.py
 0 103 main()
-33 10 def __enter__(self) -> None:
-37 13 def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> None:
-43 29 def __init__(self, k: int) -> None:
-47 30 super().__init__(k)
-f 44 48 29 __init__
-51 38 def __init__(self, k: int) -> None:
-55 39 super().__init__(k + 1)
-56 40 self.twice = k * 2
-f 52 57 38 __init__
-77 60 def __init__(self, x: int) -> None:
-81 61 super().__init__(x, x + 1)
-f 78 82 60 __init__
-85 69 def __init__(self, k: int) -> None:
-89 70 self.k = k
-90 71 if k < 0:
-92 72 raise ValueError(text(k))
-f 86 95 69 __init__
-98 76 def __init__(self, k: int) -> None:
-102 77 self.tag = k * 3
-103 78 super().__init__(k)
-f 99 104 76 __init__
-107 21 def __init__(self, k: int) -> None:
-111 22 self.k = k
-112 23 with quiet:
-l 112 113
-114 25 print("base", k)
-f 108 115 21 __init__
-118 48 def __post_init__(self) -> None:
-122 49 with quiet:
-l 122 123
-124 51 print("point", self.x)
-f 119 125 48 __post_init__
-128 64 def text(k: int) -> str:
-133 65 return ", ".join([str(k)] * 20)
-f 129 135 64 text
-138 81 def main() -> None:
-142 82 made: list[Derived] = []
-143 83 below: list[Below] = []
-144 84 points: list[Point] = []
-150 85 for i in range(5):
-154 86 made.append(Derived(i + 100))
-158 87 below.append(Below(i + 200))
-161 88 points.append(Named(i, i * i, "n" + str(i)))
-165 89 points.append(Placed(i + 50))
-171 90 print([d.k for d in made])
-178 91 print([(b.k, b.twice) for b in below])
-185 92 print([(p.x, p.y) for p in points])
-191 93 kept: list[Strict] = []
-192 94 for i in range(4):
-195 95 try:
-197 96 kept.append(Strict(1 - i))
-l 196 200
-202 98 print("ValueError", str(e)[:8])
-l 201 204
-208 99 print([(s.k, s.tag) for s in kept])
-f 139 214 81 main
-217 17 quiet = Quiet()
-243 81 def main() -> None:
-248 103 main()
+24 10 def __enter__(self) -> None:
+27 13 def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> None:
+54 29 def __init__(self, k: int) -> None:
+59 30 super().__init__(k)
+f 55 62 29 __init__
+93 38 def __init__(self, k: int) -> None:
+101 39 super().__init__(k + 1)
+104 40 self.twice = k * 2
+f 94 105 38 __init__
+166 60 def __init__(self, x: int) -> None:
+171 61 super().__init__(x, x + 1)
+f 167 174 60 __init__
+190 69 def __init__(self, k: int) -> None:
+195 70 self.k = k
+199 71 if k < 0:
+201 72 raise ValueError(text(k))
+f 191 207 69 __init__
+222 76 def __init__(self, k: int) -> None:
+227 77 self.tag = k * 3
+228 78 super().__init__(k)
+f 223 231 76 __init__
+248 21 def __init__(self, k: int) -> None:
+253 22 self.k = k
+254 23 with quiet:
+l 254 255
+261 25 print("base", k)
+f 249 266 21 __init__
+269 48 def __post_init__(self) -> None:
+274 49 with quiet:
+l 274 275
+280 51 print("point", self.x)
+f 270 283 48 __post_init__
+286 64 def text(k: int) -> str:
+293 65 return ", ".join([str(k)] * 20)
+f 287 298 64 text
+301 81 def main() -> None:
+306 82 made: list[Derived] = []
+307 83 below: list[Below] = []
+308 84 points: list[Point] = []
+319 85 for i in range(5):
+326 86 made.append(Derived(i + 100))
+331 87 below.append(Below(i + 200))
+336 88 points.append(Named(i, i * i, "n" + str(i)))
+342 89 points.append(Placed(i + 50))
+349 90 print([d.k for d in made])
+364 91 print([(b.k, b.twice) for b in below])
+380 92 print([(p.x, p.y) for p in points])
+395 93 kept: list[Strict] = []
+397 94 for i in range(4):
+403 95 try:
+407 96 kept.append(Strict(1 - i))
+l 404 411
+415 98 print("ValueError", str(e)[:8])
+l 412 421
+422 95 try:
+426 99 print([(s.k, s.tag) for s in kept])
+f 302 441 81 main
+444 17 quiet = Quiet()
+469 81 def main() -> None:
+473 103 main()
