@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: planned; nothing is built** (checked 2026-12-25). **Decided** (2026-12-20, and again 2026-12-25): the project has a C
-compiler of its own, a front end for C that writes MIR, and its scope (section 3). When each step is done is proposed.
+compiler of its own, a front end for C that writes MIR, and its scope (section 3). When C1 and C2 are done is decided too (section 4); how `goto` is taken is proposed.
 
 ```
 C source → preprocessor → parser and types → MIR → the backends: WebAssembly, native code, C
@@ -48,6 +48,48 @@ expressions to MIR. C has what mini-C++ leaves out: pointer arithmetic, `goto`, 
 It is written in Python within Snakehead's subset, so it runs under CPython too, where its parser and preprocessor serve
 other tools. In size about 15,000 to 25,000 lines (an estimate; chibicc, a small C11 compiler, has about ten thousand).
 
+### `goto`, and jumps in MIR (proposed)
+
+C programs use `goto`, so the front end reads it. **It ends there: MIR has no jump to anywhere.** Instead of the
+experiment's graph of blocks, MIR's control flow is nested, with named labels that are only ever *left*:
+
+```
+block %done (i32) {            // leaving it: go on after it, with a value
+    loop %next (%i: i32 = 0) { // naming a loop: its next round, with new values
+        if %found { br %done %i }
+        br_if %more %next %j
+    }
+    ...
+}
+```
+
+This is Lisp's `block` and `return-from`, and WebAssembly's `block`, `loop` and `br`: the same idea twice. Lisp's `tagbody` with
+`go` is the one to leave out, being `goto` again.
+
+| | A graph of blocks (the experiment) | Nested, left by name |
+|---|---|---|
+| Python, mini-C++ | their nesting is taken apart | kept as it is |
+| WebAssembly, SPIR-V, shaders | the nesting is found again | written down directly |
+| Native code | as it is | flattened in one walk |
+| Which value is seen where | dominators are computed | by nesting |
+| Interpreter, verifier, proofs | over a graph | by recursion over a tree |
+| Inlining a function | its returns become jumps | its body is a `block`, a `return` leaves it |
+| Threading jumps, merging equal tails | easy | harder; left to the machine code's level, which has jumps |
+
+**How C's `goto` goes away.** The front end makes the graph of one function and nests it, by the walk that the experiment's WebAssembly
+writer has already (about 150 lines, "Beyond Relooper"):
+
+- forward, out of loops or to a common end (`goto fail;`): leaving a `block`. No code is copied and no variable is added;
+- backward (`goto retry;`): a `loop`;
+- `switch`, falling through included: nested blocks and a branch by table;
+- into the middle of a loop from outside (Duff's device, some state machines): the one case that nesting cannot say. A variable
+  holds the place to go to, and a `loop` with a branch by table goes there. It costs a test, and is rare.
+
+A generator that goes on inside a loop is the last case too: it stays a construct of its own, which each back end lowers.
+
+**To be tried before it is fixed:** the experiment's library, its random programs and two passes on the nested form, compared in
+size and time. Written as C, leaving two loops at once is still a forward `goto`, as C has no `break` with a name.
+
 ## 4. Steps
 
 | | Content | Needs | Measure |
@@ -58,12 +100,12 @@ other tools. In size about 15,000 to 25,000 lines (an estimate; chibicc, a small
 | **C4** | A project's C code built by it; C compiled into memory | the native backend | the ffi tests without clang |
 | **C5** | The checking interpreter as a tool; checked builds | C1 | programs with known faults |
 
-**Order (proposed).** The earlier plan put all of it last, after the native backend. C1 and C2 need no backend beyond the experiment's,
-so they can follow as soon as MIR's core is settled, after self-hosting; they also try MIR's design before it is fixed. C3
+**Order: C1 and C2 come right after self-hosting** (decided, 2026-12-26). The earlier plan put all of it last, after the native backend. C1 and C2 need no backend beyond the experiment's,
+so they follow as soon as MIR's core is settled; they also try MIR's design before it is fixed. C3
 and C4 stay after the native backend. 0.4 has none of it.
 
 ## 5. Open
 
-1. Whether C1 and C2 move forward as section 4 proposes.
+1. Whether MIR's control flow becomes nested, as section 3 proposes.
 2. Where the headers of the C library come from for a target when nothing is installed, and their licences.
 3. Whether today's `cdef()` reader is then replaced by this front end, or stays for cffi's `...` forms.
