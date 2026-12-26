@@ -49,77 +49,35 @@ SNK_SMALL Int E::hash_()
 }
 
 // L17: def nest(n: int, make):
-Any nest(Int n, fn<Any(Any)> make)
+Any nest(std::int64_t n, fn<Any(Any)> make)
 {
-    SNK_DEF("nest", 17, Any);
-    SNK_ROOTS(n, make, (Any) result_1, (Any) x, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_DEF("nest", 17, Any);  SNK_ROOTS(make, (Any) result_1, (Any) x);
 
     // L18: x = make(None)
     Any result_1 = make(Any());  SNK_KEEP(result_1); SNK_CHECK_GC(18);
     Any x = result_1;  SNK_KEEP(x); SNK_DROP(result_1);
-    // L19: for i in range(n):
-    //          x = make(x)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(19);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L20: x = make(x)
             Any result_2 = make(x);  SNK_CHECK(20);
             x = result_2;  SNK_KEEP(x);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L20: x = make(x)
-                Any result_3 = make(x);  SNK_CHECK(20);
-                x = result_3;  SNK_KEEP(x);
-            }
         }
     }
     return x;
 }
 
 // L24: def tuple_nest(n: int):
-Any tuple_nest(Int n)
+Any tuple_nest(std::int64_t n)
 {
     SNK_DEF("tuple_nest", 24, Any);
 
     Any x = py::dyn::unbound();  SNK_CHECK(25);
-    x = py::box(std::tuple<>{});  SNK_GC_WITH(n, x);
-    // L26: for _ in range(n):
-    //          x = (x,)
-    Int _from_1 = Int(0);
-    Int _to_1 = n;
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_GC_WITH(x, _range_1);
-        Int _big_1;
-        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(x, _range_1, _big_1); SNK_POLL(26);
+    x = py::box(std::tuple<>{});  SNK_GC_WITH(x);
+    for (std::int64_t _ = 0; _ < n; ) {  SNK_GC_WITH(x); SNK_POLL(26);
+        const std::int64_t _end_1 = py::range_block_end(_, n, 1);
+        for (; _ < _end_1; _++) {  SNK_GC_WITH(x);
             x = py::box(std::tuple<Any>{x});
-        }
-                SNK_GC_WITH(x);
-    } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(x); SNK_POLL(26);
-            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC_WITH(x);
-                x = py::box(std::tuple<Any>{x});
-            }
         }
     }
     return x;

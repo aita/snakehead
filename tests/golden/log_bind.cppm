@@ -8,6 +8,7 @@
 //         its place.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -46,7 +47,7 @@ struct Server : Object {
     SNK_SMALL void init_(str name);
 
     // L18: def serve(self, n: int) -> None:
-    void serve(Int n);
+    void serve(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -84,7 +85,7 @@ struct numbers final : Generator<Int, py::NoneType, py::NoneType> {
 void order();
 
 // L34: def calls(n: int) -> int:
-SNK_SMALL Int calls(Int n);
+SNK_SMALL std::int64_t calls(std::int64_t n);
 
 // L39: def evaluated() -> None:
 void evaluated();

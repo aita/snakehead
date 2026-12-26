@@ -146,9 +146,9 @@ SNK_SMALL Optional<Int> opt(bool b)
 }
 
 // L48: def either(b: bool, n: int) -> int:
-SNK_SMALL Int either(bool b, Int n)
+SNK_SMALL Int either(bool b, std::int64_t n)
 {
-    Int x = b ? py::int_constant<TOP>() : n;
+    Int x = b ? py::int_constant<TOP>() : Int(n);
     return x;
 }
 
@@ -171,40 +171,17 @@ SNK_SMALL Int aug(Int n)
 }
 
 // L67: def local(n: int) -> int:
-Int local(Int n)
+Int local(std::int64_t n)
 {
     SNK_DEF("local", 67, Int);
 
     std::int64_t m = TOP;
-    // L69: for i in range(n):
-    //          m = m * 3 % 9000000000000000000
-    //          if i == 7:
-    //              m = LOW
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(69);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(69);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             m = py::mod64(py::Wide(m) * 3, std::int64_t{9000000000000000000});
-            if (i_big_1 == 7) {
+            if (i == 7) {
                 m = LOW;
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(69);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                m = py::mod64(py::Wide(m) * 3, std::int64_t{9000000000000000000});
-                if (i == 7) {
-                    m = LOW;
-                }
             }
         }
     }
@@ -212,21 +189,21 @@ Int local(Int n)
 }
 
 // L76: def shows(n: int) -> str:
-str shows(Int n)
+str shows(std::int64_t n)
 {
     SNK_DEF("shows", 76, str);
 
     list<Int> xs{py::int_constant<TOP>(), n, py::int_constant<LOW>()};
-            SNK_ROOTS(n, xs, (list<Int>) ys, (std::pair<Int, Int>) t, (dict<Int, Int>) d,
-                    (set<Int>) s, (list<Int>) comp, (list<Int>) zs, (str) tmp_1, (str) tmp_2,
-                    (str) tmp_3, (str) tmp_4, (str) tmp_5, (str) tmp_6, (str) value_1);
+            SNK_ROOTS(xs, (list<Int>) ys, (std::pair<Int, Int>) t, (dict<Int, Int>) d, (set<Int>) s,
+                    (list<Int>) comp, (list<Int>) zs, (str) tmp_1, (str) tmp_2, (str) tmp_3,
+                    (str) tmp_4, (str) tmp_5, (str) tmp_6, (str) value_1);
     list<Int> ys = list<Int>{py::int_constant<std::int64_t{9223372036854775807}>()} * 2;
             SNK_KEEP(ys); SNK_GC();
     std::pair<Int, Int> t = std::pair<Int, Int>{py::int_constant<TOP>(), 1};  SNK_KEEP(t);
     dict<Int, Int> d = dict<Int, Int>{{py::int_constant<TOP>(), 1}, {2, py::int_constant<LOW>()}};
             SNK_KEEP(d);
     d.set(py::int_constant<MID>(), py::int_constant<TOP>());
-    set<Int> s = set<Int>{py::int_constant<TOP>(), n};  SNK_KEEP(s); SNK_DROP(n);
+    set<Int> s = set<Int>{py::int_constant<TOP>(), n};  SNK_KEEP(s);
     list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu83_9 = 0; ZuZu83_9 < 2; ZuZu83_9++) {  SNK_GC();
         comp.append(py::int_constant<TOP>());
@@ -250,7 +227,7 @@ str shows(Int n)
 }
 
 // L90: def fns(n: int) -> list[int]:
-list<Int> fns(Int n)
+list<Int> fns(std::int64_t n)
 {
     SNK_DEF("fns", 90, list<Int>);
 
@@ -260,7 +237,7 @@ list<Int> fns(Int n)
     Int tmp_1 = py::max_of<Int>(n, py::int_constant<TOP>());
     Int tmp_2 = py::min_of<Int>(n, py::int_constant<LOW>());
     Int tmp_3 = py::abs_int(py::int_constant<LOW>());
-            SNK_ROOTS(n, tmp_1, tmp_2, tmp_3, (std::pair<Int, Int>) tmp_4, (Int) tmp_5, (Int) tmp_6,
+            SNK_ROOTS(tmp_1, tmp_2, tmp_3, (std::pair<Int, Int>) tmp_4, (Int) tmp_5, (Int) tmp_6,
                     (Int) tmp_7, (Int) tmp_8);
     std::pair<Int, Int> tmp_4 = py::divmod_int(py::int_constant<TOP>(), n);
             SNK_KEEP(tmp_4); SNK_CHECK_GC(91);
@@ -277,9 +254,8 @@ list<Int> fns(Int n)
             (
             []() noexcept { static constexpr py::bigint::Constant<5> k{&py::bigint::Big::gc_type, 5,
             5, {0u, 0u, 0u, 0u, 16u}}; return py::bigint::constant_int(k); }()), tmp_6, tmp_7,
-            n + py::int_constant<TOP>(), py::int_constant<TOP>() - n, py::int_constant<TOP>(),
-            tmp_8, py::rshift(n * py::int_constant<TOP>(), Int(3)),
-                    static_cast<std::int64_t>(n.low_bits() & 9223372036854775807ULL)};
+            py::small(n) + py::int_constant<TOP>(), TOP - n, py::int_constant<TOP>(),
+            tmp_8, py::rshift(py::small(n) * py::int_constant<TOP>(), Int(3)), n & TOP};
 }
 
 Int lambda_closure_0::operator()(Int a)
@@ -293,14 +269,14 @@ Int lambda_closure_1::operator()()
 }
 
 // L95: def lam(n: int) -> int:
-Int lam(Int n)
+Int lam(std::int64_t n)
 {
     SNK_DEF("lam", 95, Int);
 
     fn<Int(Int)> f = lambda_closure_0{};
     fn<Int()> h = lambda_closure_1{};  SNK_ROOTS(f, h, (Int) tmp_1, (Int) tmp_2);
     // L98: return f(n) - h()
-    Int tmp_1 = f(n);  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_GC();
+    Int tmp_1 = f(Int(n));  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_GC();
     Int tmp_2 = h();  SNK_KEEP(tmp_2); SNK_DROP(h); SNK_GC();
     return tmp_1 - tmp_2;
 }

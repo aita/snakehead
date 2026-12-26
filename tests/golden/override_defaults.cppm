@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module override_defaults;
@@ -39,16 +40,16 @@ struct A : Object {
     virtual void show(Int x = 7);
 
     // L5: def f(self, x: int = 1, y: str = "a") -> str:
-    virtual str snk_h_dflt_f(Int snk_h_mask, Int x, str y);
+    virtual str snk_h_dflt_f(std::int64_t snk_h_mask, Int x, str y);
 
     // L8: def g(self, x: float = 1.5) -> float:
-    virtual double snk_h_dflt_g(Int snk_h_mask, double x);
+    virtual double snk_h_dflt_g(std::int64_t snk_h_mask, double x);
 
     // L11: def h(self, *, k: int = 0) -> int:
-    virtual Int snk_h_dflt_h(Int snk_h_mask, Int k);
+    virtual Int snk_h_dflt_h(std::int64_t snk_h_mask, Int k);
 
     // L14: def show(self, x: int = 7) -> None:
-    virtual void snk_h_dflt_show(Int snk_h_mask, Int x);
+    virtual void snk_h_dflt_show(std::int64_t snk_h_mask, Int x);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -71,16 +72,16 @@ struct B : A {
     SNK_SMALL void show(Int x = 8) override;
 
     // L19: def f(self, x: int = 5, y: str = "a") -> str:
-    str snk_h_dflt_f(Int snk_h_mask, Int x, str y) override;
+    str snk_h_dflt_f(std::int64_t snk_h_mask, Int x, str y) override;
 
     // L22: def g(self, x: float = 2.5) -> float:
-    SNK_SMALL double snk_h_dflt_g(Int snk_h_mask, double x) override;
+    SNK_SMALL double snk_h_dflt_g(std::int64_t snk_h_mask, double x) override;
 
     // L25: def h(self, *, k: int = 3) -> int:
-    SNK_SMALL Int snk_h_dflt_h(Int snk_h_mask, Int k) override;
+    SNK_SMALL Int snk_h_dflt_h(std::int64_t snk_h_mask, Int k) override;
 
     // L28: def show(self, x: int = 8) -> None:
-    SNK_SMALL void snk_h_dflt_show(Int snk_h_mask, Int x) override;
+    SNK_SMALL void snk_h_dflt_show(std::int64_t snk_h_mask, Int x) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -94,7 +95,7 @@ struct C : B {
     SNK_SMALL str f(Int x = 9, str y = "c") override;
 
     // L33: def f(self, x: int = 9, y: str = "c") -> str:
-    SNK_SMALL str snk_h_dflt_f(Int snk_h_mask, Int x, str y) override;
+    SNK_SMALL str snk_h_dflt_f(std::int64_t snk_h_mask, Int x, str y) override;
 
     void trace_fields(py::Tracer& t) const;
 };

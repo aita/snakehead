@@ -8,6 +8,7 @@
 // depth (snakehead::recursion_guard), others pay nothing.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module recursion;
@@ -22,9 +23,9 @@ using py::Int, py::none;
 constexpr const char* snk_file_ = "recursion.py";
 
 // L6: def __init__(self, depth: int) -> None:
-SNK_SMALL void Tree::init_(Int depth)
+SNK_SMALL void Tree::init_(std::int64_t depth)
 {
-    this->depth = py::stored<Int>(this, depth);
+    this->depth = depth;
     this->left = nullptr;
     this->right = nullptr;
 }
@@ -52,11 +53,11 @@ Int Tree::size()
 }
 
 // L22: def build(depth: int) -> Tree:
-Tree* build(Int depth)
+Tree* build(std::int64_t depth)
 {
     SNK_DEF_RECURSIVE("build", 22, Tree*);
 
-    Tree* t = py::init(py::make<Tree>(), depth);  SNK_ROOTS(depth, t, (Tree*) build_1);
+    Tree* t = py::init(py::make<Tree>(), depth);  SNK_ROOTS(t, (Tree*) build_1);
     if (depth > 0) {
         // L25: t.left = build(depth - 1)
         Tree* build_1 = recursion::build(depth - 1);  SNK_KEEP(build_1); SNK_CHECK_GC(25);
@@ -69,14 +70,14 @@ Tree* build(Int depth)
 }
 
 // L30: def fib(n: int) -> int:
-Int fib(Int n)
+Int fib(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("fib", 30, Int);
 
     if (n < 2) {
-        return n;
+        return py::small(n);
     }
-            SNK_ROOTS(n, (Int) fib_1);
+            SNK_ROOTS((Int) fib_1);
     // L33: return fib(n - 1) + fib(n - 2)
     Int fib_1 = recursion::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(33);
     Int fib_2 = recursion::fib(n - 2);  SNK_CHECK(33);
@@ -84,35 +85,33 @@ Int fib(Int n)
 }
 
 // L36: def is_even(n: int) -> bool:
-bool is_even(Int n)
+bool is_even(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("is_even", 36, bool);
 
     if (n == 0) {
         return true;
     }
-            SNK_ROOTS(n);
     // L39: return is_odd(n - 1)
-    bool is_odd_1 = recursion::is_odd(n - 1);  SNK_DROP(n); SNK_CHECK_GC(39);
+    bool is_odd_1 = recursion::is_odd(n - 1);  SNK_CHECK_GC(39);
     return is_odd_1;
 }
 
 // L42: def is_odd(n: int) -> bool:
-bool is_odd(Int n)
+bool is_odd(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("is_odd", 42, bool);
 
     if (n == 0) {
         return false;
     }
-            SNK_ROOTS(n);
     // L45: return is_even(n - 1)
-    bool is_even_1 = recursion::is_even(n - 1);  SNK_DROP(n); SNK_CHECK_GC(45);
+    bool is_even_1 = recursion::is_even(n - 1);  SNK_CHECK_GC(45);
     return is_even_1;
 }
 
 // L48: def square(n: int) -> int:
-SNK_SMALL Int square(Int n)
+SNK_SMALL std::int64_t square(std::int64_t n)
 {
     return n * n;
 }

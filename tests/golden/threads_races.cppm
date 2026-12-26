@@ -33,10 +33,10 @@ export namespace snk::threads_races {
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L13: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L16: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Key* other);
@@ -85,7 +85,7 @@ void read(Cell* c, list<str> bad);
 void spin(list<bool> flag, list<Int> out_);
 
 // L85: def churn(n: int) -> int:
-Int churn(Int n);
+Int churn(std::int64_t n);
 
 // L97: def add(k: int) -> None:
 struct add_closure_0 {

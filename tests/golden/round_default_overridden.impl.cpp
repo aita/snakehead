@@ -27,11 +27,11 @@ Int A::snk_u_ZuZuround_Zu(Int ndigits)
 }
 
 // L4: def __round__(self, ndigits: int = 1) -> int:
-Int A::snk_h_dflt_ZuZuround_Zu(Int mask, Int ndigits)
+Int A::snk_h_dflt_ZuZuround_Zu(std::int64_t mask, Int ndigits)
 {
     SNK_LIB_DEF(Int);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         ndigits = 1;
     }
     // L4: def __round__(self, ndigits: int = 1) -> int:
@@ -47,11 +47,11 @@ Int B::snk_u_ZuZuround_Zu(Int ndigits)
 }
 
 // L9: def __round__(self, ndigits: int = 7) -> int:
-Int B::snk_h_dflt_ZuZuround_Zu(Int mask, Int ndigits)
+Int B::snk_h_dflt_ZuZuround_Zu(std::int64_t mask, Int ndigits)
 {
     SNK_LIB_DEF(Int);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         ndigits = 7;
     }
     // L9: def __round__(self, ndigits: int = 7) -> int:
@@ -69,11 +69,11 @@ SNK_SMALL Int D::snk_u_ZuZuround_Zu(Int ndigits)
 }
 
 // L22: def __round__(self, ndigits: int = 2) -> int:
-SNK_SMALL Int D::snk_h_dflt_ZuZuround_Zu(Int mask, Int ndigits)
+SNK_SMALL Int D::snk_h_dflt_ZuZuround_Zu(std::int64_t mask, Int ndigits)
 {
     SNK_LIB_DEF(Int);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         ndigits = 2;
     }
     // L22: def __round__(self, ndigits: int = 2) -> int:

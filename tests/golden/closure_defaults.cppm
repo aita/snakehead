@@ -9,6 +9,7 @@
 // arguments out of the parameters' order (evaluated as written).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module closure_defaults;
@@ -25,7 +26,7 @@ using py::Int, py::fn, py::list, py::str;
 export namespace snk::closure_defaults {
 
 // L7: def trace(label: str, n: int) -> int:
-SNK_SMALL Int trace(str label, Int n);
+SNK_SMALL std::int64_t trace(str label, std::int64_t n);
 
 // L15: def g(k: int, m: int = n * 10) -> int:
 struct g_closure_0 {
@@ -64,7 +65,7 @@ struct later_closure_3 {
 };
 
 // L31: def default_read_in_closure(base: int) -> Callable[[], int]:
-fn<Int()> default_read_in_closure(Int base);
+fn<Int()> default_read_in_closure(std::int64_t base);
 
 // L42: def three(a: int, b: int, c: int = 0) -> int:
 struct three_closure_4 {

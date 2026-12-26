@@ -144,17 +144,17 @@ l 503 505
 519 85 hs = [H(0, "none"), H(1, how), H(2, how)]
 521 86 try:
 523 87 print(how, k, runs(k, hs, {H(0, "none"): 1}))
-l 522 529
-530 89 print(how, k, "stop")
+l 522 527
+528 89 print(how, k, "stop")
+l 528 529
+530 91 print(how, k, "runtime", e)
 l 530 531
-532 91 print(how, k, "runtime", e)
+532 93 print(how, k, "key")
 l 532 533
-534 93 print(how, k, "key")
-l 534 535
-541 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
-557 95 print(z is None)
-f 492 558 78 main
-561 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
-565 98 main()
-f 562 566 1 <module>
-570 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+539 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
+555 95 print(z is None)
+f 492 556 78 main
+559 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+563 98 main()
+f 560 564 1 <module>
+568 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,

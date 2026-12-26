@@ -10,6 +10,7 @@
 // already narrowed to one type.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -41,10 +42,10 @@ struct A : Object {
 struct B : A {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L13: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     // L16: def name(self) -> str:
     SNK_SMALL str name() override;
@@ -105,7 +106,7 @@ SNK_SMALL str q(std::variant<P*, str> v);
 str m4(std::variant<K*, Int> v);
 
 // L77: def m5(x: int | str) -> int:
-SNK_SMALL Int m5(std::variant<Int, str> x);
+SNK_SMALL std::int64_t m5(std::variant<Int, str> x);
 
 // L87: def k(x: int | str | None) -> str:
 SNK_SMALL str k(std::variant<Int, str, std::monostate> x);

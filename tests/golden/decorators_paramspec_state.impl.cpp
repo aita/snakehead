@@ -28,9 +28,9 @@ using py::operator*;
 constexpr const char* snk_file_ = "decorators_paramspec_state.py";
 
 // L122: def __init__(self, side: int) -> None:
-void Shape::init_(Int side)
+void Shape::init_(std::int64_t side)
 {
-    this->side = py::stored<Int>(this, side);
+    this->side = py::small(side);
 }
 
 // L125: @count def area(self) -> int:
@@ -86,14 +86,14 @@ str Shape::label()
 }
 
 // L134: @twice_at_most def scale(self, k: int) -> int:
-Int Shape::_decorated_decorators_paramspec_state_5_Shape_scale(Int k)
+Int Shape::_decorated_decorators_paramspec_state_5_Shape_scale(std::int64_t k)
 {
     this->side *= k;
     return this->side;
 }
 
 // L134: twice_at_most def scale(self, k: int) -> int:
-Int Shape::scale(Int k)
+Int Shape::scale(std::int64_t k)
 {
     SNK_DEF("wrapper", 134, Int);
 
@@ -138,9 +138,9 @@ Int Cube::area()
 namespace snk::decorators_paramspec_state {
 
 // L74: @count def add(x: int, y: int = 2, *, n: int = 0) -> int:
-SNK_SMALL Int _decorated_add(Int x, Int y, Int n)
+SNK_SMALL std::int64_t _decorated_add(std::int64_t x, std::int64_t y, std::int64_t n)
 {
-    return py::own::add<1>(x + y, n);
+    return x + y + n;
 }
 
 }  // namespace snk::decorators_paramspec_state
@@ -148,9 +148,9 @@ SNK_SMALL Int _decorated_add(Int x, Int y, Int n)
 namespace snk::decorators_paramspec_state {
 
 // L74: count def add(x: int, y: int = 2, *, n: int = 0) -> int:
-SNK_SMALL Int add(Int x, Int y, Int n)
+SNK_SMALL std::int64_t add(std::int64_t x, std::int64_t y, std::int64_t n)
 {
-    SNK_DEF("wrapper", 74, Int);
+    SNK_DEF("wrapper", 74, std::int64_t);
 
     decorators_paramspec_state::snk_u_Zudecorated_addZd_n += 1;
     decorators_paramspec_state::snk_u_Zudecorated_addZd_n =
@@ -207,11 +207,11 @@ SNK_SMALL str shout(str s)
 namespace snk::decorators_paramspec_state {
 
 // L85: @once def compute(k: int) -> int:
-SNK_SMALL Int _decorated_compute(Int k)
+SNK_SMALL std::int64_t _decorated_compute(std::int64_t k)
 {
-    SNK_DEF("compute", 85, Int);
+    SNK_DEF("compute", 85, std::int64_t);
 
-    py::print("computing", k);  SNK_CHECK(87);
+    py::print("computing", k);
     return k * k;
 }
 
@@ -220,13 +220,13 @@ SNK_SMALL Int _decorated_compute(Int k)
 namespace snk::decorators_paramspec_state {
 
 // L85: once def compute(k: int) -> int:
-SNK_SMALL Int compute(Int k)
+SNK_SMALL Int compute(std::int64_t k)
 {
     SNK_DEF("wrapper", 85, Int);
 
     if (decorators_paramspec_state::snk_u_Zudecorated_computeZd_last == none) {
         // L40: last = f(*args, **kwargs)
-        Int _decorated_compute_1 = decorators_paramspec_state::_decorated_compute(k);
+        std::int64_t _decorated_compute_1 = decorators_paramspec_state::_decorated_compute(k);
                 SNK_CHECK(40);
         decorators_paramspec_state::snk_u_Zudecorated_computeZd_last =
                 py::stored_global<Optional<Int>>(Optional<Int>{py::some, _decorated_compute_1});
@@ -283,7 +283,7 @@ double half(double x)
 namespace snk::decorators_paramspec_state {
 
 // L96: @history(limit=1, label="names") @count def name(first: str, results: int) -> str:
-SNK_SMALL str _decorated_name(str first, Int results)
+SNK_SMALL str _decorated_name(str first, std::int64_t results)
 {
     SNK_DEF_LEAF("name", 96, str);
 
@@ -293,14 +293,14 @@ SNK_SMALL str _decorated_name(str first, Int results)
 }
 
 // L97: count def name(first: str, results: int) -> str:
-SNK_SMALL str snk_u_Zudecorated_nameZd_2(str first, Int results)
+SNK_SMALL str snk_u_Zudecorated_nameZd_2(str first, std::int64_t results)
 {
     SNK_DEF("wrapper", 97, str);
 
     decorators_paramspec_state::snk_u_Zudecorated_nameZd_n += 1;
     decorators_paramspec_state::snk_u_Zudecorated_nameZd_n =
             py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_nameZd_n);
-            SNK_ROOTS(first, results);
+            SNK_ROOTS(first);
     py::print("name", "call", decorators_paramspec_state::snk_u_Zudecorated_nameZd_n);
             SNK_CHECK_GC(17);
     // L18: return f(*args, **kwargs)
@@ -323,7 +323,7 @@ Int note_closure_2::operator()(str r)
 }
 
 // L96: history(limit=1, label="names") @count def name(first: str, results: int) -> str:
-str name(str first, Int results)
+str name(str first, std::int64_t results)
 {
     SNK_DEF("wrapper", 96, str);
 
@@ -346,9 +346,9 @@ str name(str first, Int results)
 namespace snk::decorators_paramspec_state {
 
 // L102: @count def nothing(n: int) -> None:
-void _decorated_nothing(Int n)
+void _decorated_nothing(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("nothing", 102, void);  SNK_ROOTS(n);
+    SNK_DEF_RECURSIVE("nothing", 102, void);
 
     if (n > 0) {
         decorators_paramspec_state::nothing(n - 1);  SNK_CHECK_GC(105);
@@ -360,14 +360,13 @@ void _decorated_nothing(Int n)
 namespace snk::decorators_paramspec_state {
 
 // L102: count def nothing(n: int) -> None:
-void nothing(Int n)
+void nothing(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("wrapper", 102, void);
 
     decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n += 1;
     decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n =
             py::stored_global<Int>(decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n);
-            SNK_ROOTS(n);
     py::print("nothing", "call", decorators_paramspec_state::snk_u_Zudecorated_nothingZd_n);
             SNK_CHECK_GC(17);
     decorators_paramspec_state::_decorated_nothing(n);  SNK_CHECK(18);
@@ -408,9 +407,9 @@ void main()
 
     py::print(decorators_paramspec_state::order);  SNK_CHECK_GC(147);
     // L148: print(add(1), add(1, y=5), add(x=2, n=10))
-    Int add_1 = decorators_paramspec_state::add(1, 2, 0);  SNK_CHECK(148);
-    Int add_2 = decorators_paramspec_state::add(1, 5, 0);  SNK_CHECK(148);
-    Int add_3 = decorators_paramspec_state::add(2, 2, 10);  SNK_CHECK(148);
+    std::int64_t add_1 = decorators_paramspec_state::add(1, 2, 0);  SNK_CHECK(148);
+    std::int64_t add_2 = decorators_paramspec_state::add(1, 5, 0);  SNK_CHECK(148);
+    std::int64_t add_3 = decorators_paramspec_state::add(2, 2, 10);  SNK_CHECK(148);
     py::print(add_1, add_2, add_3);  SNK_CHECK_GC(148);
     // L149: print(shout("a"), shout(s="b"))
     str shout_1 = decorators_paramspec_state::shout("a");  SNK_KEEP(shout_1); SNK_CHECK(149);
@@ -458,7 +457,7 @@ Int lambda_closure_0::operator()(Shape* a0, Int a1)
 {
     SNK_DEF("<lambda>", 134, Int);
 
-    return a0->_decorated_decorators_paramspec_state_5_Shape_scale(a1);
+    return a0->_decorated_decorators_paramspec_state_5_Shape_scale(a1.value());
 }
 
 // decorators_paramspec_state.py's top, which the initialisation runs.

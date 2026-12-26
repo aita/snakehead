@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -39,7 +40,7 @@ inline Int i{};
 inline bool snk_h_set_i{};
 
 // L7: def f(n):
-ValueError* f(Int n);
+ValueError* f(std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

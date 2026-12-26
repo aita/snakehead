@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file decorators_wrappers.cppm decorators_wrappers.py
-31 9 def wrapper(s: str) -> int:
-40 8 def deco(f: Callable[[str], int]) -> Callable[[str], int]:
-76 32 g: Callable[[int], int] = lambda k: k + len(names)
-109 52 def check(x: int) -> bool:
-145 32 g: Callable[[int], int] = lambda k: k + len(names)
+32 9 def wrapper(s: str) -> int:
+41 8 def deco(f: Callable[[str], int]) -> Callable[[str], int]:
+77 32 g: Callable[[int], int] = lambda k: k + len(names)
+110 52 def check(x: int) -> bool:
+147 32 g: Callable[[int], int] = lambda k: k + len(names)
 file decorators_wrappers.impl.cpp decorators_wrappers.py
 27 9 def wrapper(s: str) -> int:
 33 10 last = ""
@@ -59,62 +59,62 @@ f 210 214 41 total
 220 32 g: Callable[[int], int] = lambda k: k + len(names)
 226 41 @timed
 231 31 names = [n for n in ("a", "b")]
-241 32 g: Callable[[int], int] = lambda k: k + len(names)
-242 33 try:
-244 34 return f(*args, **kwargs)
-l 243 246
-247 36 print("after", f.__name__, g(1))
-l 247 248
-249 33 try:
-f 227 250 41 wrapper
-257 46 @timed
-261 48 return [i * i for i in range(n)]
-f 258 286 46 squares
-292 32 g: Callable[[int], int] = lambda k: k + len(names)
-298 46 @timed
-303 31 names = [n for n in ("a", "b")]
-313 32 g: Callable[[int], int] = lambda k: k + len(names)
-314 33 try:
-316 34 return f(*args, **kwargs)
-l 315 319
-320 36 print("after", f.__name__, g(1))
-l 320 321
-322 33 try:
-f 299 323 46 wrapper
+240 32 g: Callable[[int], int] = lambda k: k + len(names)
+241 33 try:
+243 34 return f(*args, **kwargs)
+l 242 245
+246 36 print("after", f.__name__, g(1))
+l 246 247
+248 33 try:
+f 227 249 41 wrapper
+256 46 @timed
+260 48 return [i * i for i in range(n)]
+f 257 268 46 squares
+274 32 g: Callable[[int], int] = lambda k: k + len(names)
+280 46 @timed
+285 31 names = [n for n in ("a", "b")]
+295 32 g: Callable[[int], int] = lambda k: k + len(names)
+296 33 try:
+298 34 return f(*args, **kwargs)
+l 297 301
+302 36 print("after", f.__name__, g(1))
+l 302 303
+304 33 try:
+f 281 305 46 wrapper
+307 52 def check(x: int) -> bool:
+312 53 return x > 0 and f(x)
+f 308 318 52 check
+321 51 def positive(f: Callable[[int], bool]) -> Callable[[int], bool]:
 325 52 def check(x: int) -> bool:
-330 53 return x > 0 and f(x)
-f 326 336 52 check
-339 51 def positive(f: Callable[[int], bool]) -> Callable[[int], bool]:
-343 52 def check(x: int) -> bool:
-345 55 return check
-f 340 346 51 positive
-353 58 @positive
-355 60 return x % 2 == 0
-363 58 @positive
-367 53 return x > 0 and f(x)
-f 364 368 58 check
-375 71 @timed
-380 73 return f"{args} {names} {k} {g} {f}"
-f 376 383 71 clash
-389 32 g: Callable[[int], int] = lambda k: k + len(names)
-395 71 @timed
-400 31 names = [n for n in ("a", "b")]
-410 32 g: Callable[[int], int] = lambda k: k + len(names)
-411 33 try:
-413 34 return f(*args, **kwargs)
-l 412 416
-417 36 print("after", f.__name__, g(1))
-l 417 418
-419 33 try:
-f 396 420 71 wrapper
-423 24 @retry(times=2)
-433 63 print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
-439 64 print([x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
-459 65 try:
-460 66 parse("x")
-l 460 461
-462 68 print("gave up", e)
-l 462 463
-466 76 print(clash([1], "n"), clash(names="m", args=[2], f=5))
-f 424 470 1 <module>
-474 24 @retry(times=2)
+327 55 return check
+f 322 328 51 positive
+335 58 @positive
+337 60 return x % 2 == 0
+345 58 @positive
+349 53 return x > 0 and f(x)
+f 346 350 58 check
+357 71 @timed
+363 73 return f"{args} {names} {k} {g} {f}"
+f 359 366 71 clash
+372 32 g: Callable[[int], int] = lambda k: k + len(names)
+378 71 @timed
+383 31 names = [n for n in ("a", "b")]
+393 32 g: Callable[[int], int] = lambda k: k + len(names)
+394 33 try:
+396 34 return f(*args, **kwargs)
+l 395 399
+400 36 print("after", f.__name__, g(1))
+l 400 401
+402 33 try:
+f 379 403 71 wrapper
+406 24 @retry(times=2)
+416 63 print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
+422 64 print([x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
+442 65 try:
+443 66 parse("x")
+l 443 444
+445 68 print("gave up", e)
+l 445 446
+449 76 print(clash([1], "n"), clash(names="m", args=[2], f=5))
+f 407 453 1 <module>
+457 24 @retry(times=2)

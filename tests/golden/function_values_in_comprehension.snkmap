@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file function_values_in_comprehension.cppm function_values_in_comprehension.py
-25 16 class Task:
-49 35 tasks = [Task(lambda: index(xs, 2))]
-57 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
+26 16 class Task:
+50 35 tasks = [Task(lambda: index(xs, 2))]
+58 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
 file function_values_in_comprehension.impl.cpp function_values_in_comprehension.py
 24 17 def __init__(self, work: Callable[[], int]) -> None:
 26 18 self.work = work

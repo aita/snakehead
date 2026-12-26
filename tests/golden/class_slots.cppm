@@ -56,13 +56,13 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Int y{};
+    std::int64_t y{};
 
     // (object.__str__: its __repr__)
     str str_();
 
     // L9: def __init__(self, x: int, y: int) -> None:
-    SNK_SMALL void init_(Int x, Int y);
+    SNK_SMALL void init_(std::int64_t x, std::int64_t y);
 
     // L13: def __repr__(self) -> str:
     SNK_SMALL str repr_();
@@ -118,7 +118,7 @@ struct Empty : Object {
     static constexpr std::int64_t LIMIT = 3;
 
     // L49: def f(self) -> int:
-    SNK_SMALL Int f();
+    SNK_SMALL std::int64_t f();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -129,7 +129,7 @@ struct Shape : ::snk::abc::ABC {
     static const py::Descriptor descriptor;
 
     // L57: def area(self) -> int:
-    virtual Int area();
+    virtual std::int64_t area();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -138,13 +138,13 @@ struct Shape : ::snk::abc::ABC {
 struct Square : Shape {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int side{};
+    std::int64_t side{};
 
     // L63: def __init__(self, side: int) -> None:
-    SNK_SMALL void init_(Int side);
+    SNK_SMALL void init_(std::int64_t side);
 
     // L66: def area(self) -> int:
-    SNK_SMALL Int area() override;
+    SNK_SMALL std::int64_t area() override;
 
     void trace_fields(py::Tracer& t) const;
 };

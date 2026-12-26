@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -20,9 +21,9 @@ using py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "percent_order.py";
 
 // L9: def __init__(self, n: int) -> None:
-void A::init_(Int n)
+void A::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = py::small(n);
 }
 
 // L12: def __str__(self) -> str:

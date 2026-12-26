@@ -24,12 +24,12 @@ using py::Exception, py::Int, py::OverflowError, py::RecursionError, py::ValueEr
 constexpr const char* snk_file_ = "recursion_limit.py";
 
 // L7: def down(n: int) -> int:
-Int down(Int n)
+Int down(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("down", 7, Int);
 
     // L8: return 0 if n == 0 else 1 + down(n - 1)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) down_1);
+    Int value_1;  SNK_ROOTS(value_1, (Int) down_1);
     if (n == 0) {
         value_1 = Int(0);  SNK_KEEP(value_1);
     } else {
@@ -40,15 +40,14 @@ Int down(Int n)
 }
 
 // L11: def lowered(n: int) -> None:
-void lowered(Int n)
+void lowered(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("lowered", 11, void);  SNK_ROOTS(n);
+    SNK_DEF_RECURSIVE("lowered", 11, void);
 
     if (n > 0) {
         recursion_limit::lowered(n - 1);  SNK_CHECK_GC(13);
         return;
     }
-            SNK_DROP(n);
     SNK_TRY {
         py::sys::setrecursionlimit(20);  SNK_CHECK_GC(16);
     } SNK_EXCEPT(RecursionError) {

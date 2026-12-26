@@ -7,6 +7,7 @@
 // `from tools import *` binds what __all__ lists: helper is public, but not listed.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module tools;
@@ -31,7 +32,7 @@ struct Counter : Object {
     Int n{};
 
     // L18: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L21: def bump(self) -> int:
     SNK_SMALL Int bump();
@@ -40,10 +41,10 @@ struct Counter : Object {
 };
 
 // L5: def double(n: int) -> int:
-SNK_SMALL Int double_(Int n);
+SNK_SMALL std::int64_t double_(std::int64_t n);
 
 // L9: def triple(n: int) -> int:
-SNK_SMALL Int triple(Int n);
+SNK_SMALL std::int64_t triple(std::int64_t n);
 
 }  // namespace snk::tools
 

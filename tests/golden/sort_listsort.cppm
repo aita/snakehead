@@ -14,6 +14,7 @@
 // a nan in a small list: corpus_test skips it under an older CPython (the oracle's 3.12).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -48,10 +49,10 @@ struct Lcg : Object {
 
 // L24: def signature(xs: list[float]) -> int:
 // A hash of the order of xs: a nan, and each finite value, a code of its own.
-Int signature(list<double> xs);
+std::int64_t signature(list<double> xs);
 
 // L33: def index_signature(idx: list[int]) -> int:
-Int index_signature(list<Int> idx);
+std::int64_t index_signature(list<Int> idx);
 
 // L40: def make(kind: str, n: int, seed: int) -> list[float]:
 list<double> make(str kind, Int n, Int seed);

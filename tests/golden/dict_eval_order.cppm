@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -27,10 +28,10 @@ inline list<Int> xs = list<Int>::of_object(nullptr);
 inline dict<Int, list<Int>> f = dict<Int, list<Int>>::of_object(nullptr);
 
 // L3: def k(n: int) -> int:
-SNK_SMALL Int k(Int n);
+SNK_SMALL std::int64_t k(std::int64_t n);
 
 // L6: def v(n: int) -> int:
-SNK_SMALL Int v(Int n);
+SNK_SMALL std::int64_t v(std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

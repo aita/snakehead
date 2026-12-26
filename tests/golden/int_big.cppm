@@ -111,16 +111,16 @@ struct wide final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L20: def factorial(n: int) -> int:
-Int factorial(Int n);
+Int factorial(std::int64_t n);
 
 // L27: def fib(n: int) -> int:
-Int fib(Int n);
+Int fib(std::int64_t n);
 
 // L34: def churn(n: int) -> list[int]:
-list<Int> churn(Int n);
+list<Int> churn(std::int64_t n);
 
 // L41: def first(a: int, b: int, step: int) -> list[int]:
-list<Int> first(Int a, Int b, Int step);
+list<Int> first(Int a, Int b, std::int64_t step);
 
 // L68: def down(a: int, b: int) -> list[int]:
 list<Int> down(Int a, Int b);
@@ -141,7 +141,7 @@ Int walk_down(Int a, Int b, list<Int> keep);
 list<Int> leap(Int a, Int b);
 
 // L157: def first_past(a: int, b: int, limit: int) -> int:
-Int first_past(Int a, Int b, Int limit);
+Int first_past(std::int64_t a, Int b, Int limit);
 
 // L165: def edges() -> None:
 void edges();

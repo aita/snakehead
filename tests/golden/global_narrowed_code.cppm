@@ -31,12 +31,12 @@ struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr std::int64_t n = 1;
-    Int k{};
+    std::int64_t k{};
 
     // (object.__format__: str(self), for an empty spec)
     str format_(str);
 
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     SNK_SMALL str str_();
 

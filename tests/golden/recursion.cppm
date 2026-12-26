@@ -8,6 +8,7 @@
 // depth (snakehead::recursion_guard), others pay nothing.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module recursion;
@@ -23,18 +24,18 @@ using py::Int, py::Object;
 
 export namespace snk::recursion {
 
-bool is_odd(Int n);
+bool is_odd(std::int64_t n);
 
 // L5: class Tree:
 struct Tree : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int depth{};
+    std::int64_t depth{};
     py::member<Tree> left{};
     py::member<Tree> right{};
 
     // L6: def __init__(self, depth: int) -> None:
-    SNK_SMALL void init_(Int depth);
+    SNK_SMALL void init_(std::int64_t depth);
 
     // L11: def size(self) -> int:
     Int size();
@@ -43,19 +44,19 @@ struct Tree : Object {
 };
 
 // L22: def build(depth: int) -> Tree:
-Tree* build(Int depth);
+Tree* build(std::int64_t depth);
 
 // L30: def fib(n: int) -> int:
-Int fib(Int n);
+Int fib(std::int64_t n);
 
 // L36: def is_even(n: int) -> bool:
-bool is_even(Int n);
+bool is_even(std::int64_t n);
 
 // L42: def is_odd(n: int) -> bool:
-bool is_odd(Int n);
+bool is_odd(std::int64_t n);
 
 // L48: def square(n: int) -> int:
-SNK_SMALL Int square(Int n);
+SNK_SMALL std::int64_t square(std::int64_t n);
 
 // L52: def main() -> None:
 SNK_SMALL void main();

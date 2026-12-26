@@ -35,9 +35,9 @@ str R::format_(str)
 }
 
 // L8: def __init__(self, n):
-SNK_SMALL void R::init_(Int n)
+SNK_SMALL void R::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def __repr__(self):
@@ -76,9 +76,8 @@ str T::str_()
 void go(R* a, R* b)
 {
     SNK_DEF("go", 24, void);
-    SNK_ROOTS(a, b, (Any) held30, (Any) held30_2, (Any) held30_3, (Any) print_arg1,
-            (Int) print_arg3, (Any) held36, (str) print_arg0, (str) _str_1, (str) print_arg2,
-            (Any) print_arg3_2, (str) print_arg4);
+    SNK_ROOTS(a, b, (Any) held30, (Any) held30_2, (Any) held30_3, (Any) print_arg1, (Any) held36,
+            (str) print_arg0, (str) _str_1, (str) print_arg2, (Any) print_arg3_2, (str) print_arg4);
 
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(25);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
@@ -98,7 +97,7 @@ void go(R* a, R* b)
                 } else if (k == 2) {
                     // L32: print(a, [b], b, a.n)
                     Any print_arg1 = py::box(list<Any>{py::box(b)});  SNK_KEEP(print_arg1);
-                    Int print_arg3 = a->n;  SNK_KEEP(print_arg3);
+                    std::int64_t print_arg3 = a->n;
                     py::print_in_turn(py::text_of(a), print_arg1, py::text_of(b), print_arg3);
                             SNK_DROP(print_arg1); SNK_CHECK(32);
                 } else if (k == 3) {

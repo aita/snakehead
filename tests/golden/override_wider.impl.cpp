@@ -158,11 +158,11 @@ SNK_SMALL Int Square::side()
 }
 
 // L43: def label(self, sep: str = "=", end: str = ".") -> str:
-str Square::snk_h_dflt_label(Int mask, str sep)
+str Square::snk_h_dflt_label(std::int64_t mask, str sep)
 {
     SNK_LIB_DEF(str);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         sep = "=";
     }
             SNK_ROOTS(this, sep, (str) dflt_own_5_label_Square_1);
@@ -175,15 +175,15 @@ str Square::snk_h_dflt_label(Int mask, str sep)
 }
 
 // L43: def label(self, sep: str = "=", end: str = ".") -> str:
-str Square::snk_h_dflt_own_5_label_Square(Int mask, str sep, str end)
+str Square::snk_h_dflt_own_5_label_Square(std::int64_t mask, str sep, str end)
 {
     SNK_LIB_DEF(str);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         sep = "=";
     }
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
+    if ((mask & 2) != 0) {
         end = ".";
     }
             SNK_ROOTS(this, sep, end, (str) own_5_label_Square_1);
@@ -244,11 +244,11 @@ SNK_SMALL str Tile::snk_h_own_5_label_Square(str sep, str end)
 }
 
 // L64: def label(self, sep: str = "~", end: str = "!") -> str:
-SNK_SMALL str Tile::snk_h_dflt_label(Int mask, str sep)
+SNK_SMALL str Tile::snk_h_dflt_label(std::int64_t mask, str sep)
 {
     SNK_LIB_DEF(str);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         sep = "~";
     }
             SNK_ROOTS(this, sep, (str) own_5_label_Square_1);
@@ -261,15 +261,15 @@ SNK_SMALL str Tile::snk_h_dflt_label(Int mask, str sep)
 }
 
 // L64: def label(self, sep: str = "~", end: str = "!") -> str:
-SNK_SMALL str Tile::snk_h_dflt_own_5_label_Square(Int mask, str sep, str end)
+SNK_SMALL str Tile::snk_h_dflt_own_5_label_Square(std::int64_t mask, str sep, str end)
 {
     SNK_LIB_DEF(str);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         sep = "~";
     }
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
+    if ((mask & 2) != 0) {
         end = "!";
     }
             SNK_ROOTS(this, sep, end, (str) own_5_label_Square_1);
@@ -380,11 +380,11 @@ void Shape::note(Square* x)
 }
 
 // L22: def label(self, sep: str = "-") -> str:
-str Shape::snk_h_dflt_label(Int mask, str sep)
+str Shape::snk_h_dflt_label(std::int64_t mask, str sep)
 {
     SNK_LIB_DEF(str);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         sep = "-";
     }
             SNK_ROOTS(this, sep, (str) label_1);

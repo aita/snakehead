@@ -39,10 +39,10 @@ Int bad()
 }
 
 // L14: def f(k: int, n: int, z: int) -> str:
-str f(Int k, Int n, Int z)
+str f(Int k, Int n, std::int64_t z)
 {
     SNK_DEF("f", 14, str);
-    SNK_ROOTS(k, n, z, (Int) tmp_1, (str) value_1, (str) note_2, (Int) tmp_2, (str) value_2,
+    SNK_ROOTS(k, n, (Int) tmp_1, (str) value_1, (str) note_2, (Int) tmp_2, (str) value_2,
             (Int) tmp_3, (str) value_3, (str) tmp_4, (str) value_4, (str) value_5, (Int) arg1,
             (str) value_6, (str) tmp_5, (str) value_7, (str) tmp_6, (str) value_8, (str) value_9);
 
@@ -66,7 +66,7 @@ str f(Int k, Int n, Int z)
         // L20: return f"{n}{1 // z}"
         Int tmp_3 = py::int_text(n);  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
         Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(Int(1), z, floordiv_1), 20);
+        SNK_REQUIRE(py::floordiv(Int(1), py::small(z), floordiv_1), 20);
         str value_3 = py::format(tmp_3, floordiv_1);  SNK_KEEP(value_3); SNK_CHECK_GC(20);
         return value_3;
     }
@@ -81,7 +81,7 @@ str f(Int k, Int n, Int z)
     if (k == 4) {
         // L24: return f"{1 // z}{n}"
         Int floordiv_2{};
-        SNK_REQUIRE(py::floordiv(Int(1), z, floordiv_2), 24);
+        SNK_REQUIRE(py::floordiv(Int(1), py::small(z), floordiv_2), 24);
         str value_5 = py::format(floordiv_2, n);  SNK_KEEP(value_5); SNK_CHECK_GC(24);
         return value_5;
     }
@@ -111,7 +111,7 @@ str f(Int k, Int n, Int z)
     }
             SNK_DROP(k);
     // L31: return f"{n}{z}"
-    str value_9 = py::format(n, z);  SNK_KEEP(value_9); SNK_DROP(n, z); SNK_CHECK_GC(31);
+    str value_9 = py::format(n, z);  SNK_KEEP(value_9); SNK_DROP(n); SNK_CHECK_GC(31);
     return value_9;
 }
 

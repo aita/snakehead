@@ -10,6 +10,7 @@
 // raises SystemExit. No record is written, and the exception goes on from the call.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::log_values_raise {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Object, py::str;
 
 }  // namespace snk::log_values_raise
 
@@ -57,7 +58,7 @@ Any values(Leaves* last);
 SNK_SMALL str after();
 
 // L30: def one(k: int, held) -> None:
-void one(Int k, Any held);
+void one(std::int64_t k, Any held);
 
 // L47: def main() -> None:
 void main();

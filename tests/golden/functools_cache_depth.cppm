@@ -9,6 +9,7 @@
 // exception that nothing catches.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -27,7 +28,7 @@ using py::Int, py::dict;
 
 export namespace snk::functools_cache_depth {
 
-Int snk_h_cached_deep(Int snk_h_how, Int n);
+Int snk_h_cached_deep(std::int64_t snk_h_how, std::int64_t n);
 
 inline dict<std::pair<Int, Int>, Int> snk_h_cache_deep =
         dict<std::pair<Int, Int>, Int>::of_object(nullptr);
@@ -39,14 +40,14 @@ inline Int snk_h_misses_deep{};
 namespace snk::functools_cache_depth {
 
 // L7: @cache def deep(n: int) -> int:
-Int _decorated_deep(Int n);
+Int _decorated_deep(std::int64_t n);
 
 }  // namespace snk::functools_cache_depth
 
 export namespace snk::functools_cache_depth {
 
 // L7: e def deep(n: int) -> int:
-Int snk_h_cached_deep(Int snk_h_how, Int n);
+Int snk_h_cached_deep(std::int64_t snk_h_how, std::int64_t n);
 
 // L7: def deep(n: int) -> int:
 Int snk_h_value_deep(Int n);

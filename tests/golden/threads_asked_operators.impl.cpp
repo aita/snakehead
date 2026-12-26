@@ -30,9 +30,9 @@ using py::operator*;
 constexpr const char* snk_file_ = "threads_asked_operators.py";
 
 // L24: def __init__(self, n: int, xs: list[int], how: str) -> None:
-void W::init_(Int n, list<Int> xs, str how)
+void W::init_(std::int64_t n, list<Int> xs, str how)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
     py::store(this, this->xs, py::stored<list<Int>>(this, xs));
     py::store(this, this->how, py::stored<str>(this, how));
 }

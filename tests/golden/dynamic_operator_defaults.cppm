@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -26,11 +27,11 @@ export namespace snk::dynamic_operator_defaults {
 struct Money : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     Any dyn_attrs_{};
 
     // L8: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L11: def __add__(self, o, more=7):
     virtual Any snk_u_ZuZuadd_Zu(Any o, Any more = py::box(Int(7)));
@@ -104,9 +105,7 @@ void snk_h_start();
 
 // the names of class Money for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Money_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<Money*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Money*>(o)->n = py::stored<Int>(o, x); }, true},
+    {"n", [](Object* o) -> Any { return py::box(Int(static_cast<Money*>(o)->n)); }, nullptr, true},
 };
 inline const py::dyn::Param snk_dyn_Money_params0_[] = {{"n", 0, false}};
 inline const py::dyn::Param snk_dyn_Money_params1_[] = {{"o", 0, false}, {"more", 0, true}};
@@ -115,10 +114,7 @@ inline const py::dyn::Param snk_dyn_Money_params3_[] = {{"_dyn_o", 3, false}};
 inline const py::dyn::Param snk_dyn_Money_params4_[] =
         {{"o", 0, false}, {"_dyn_rest", 3, false}, {"_dyn_named", 4, false}};
 inline const py::dyn::Method snk_dyn_Money_methods_[] = {
-    {"__init__", snk_dyn_Money_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Money*>(o)->init_(a0_); return Any(); }},
+    {"__init__", snk_dyn_Money_params0_, 1, nullptr},
     {"__add__", snk_dyn_Money_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(7))) : a[1]);
@@ -143,10 +139,7 @@ inline const py::dyn::Param snk_dyn_Money_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Money_{&Money::descriptor, snk_dyn_Money_fields_, 1,
         snk_dyn_Money_methods_, 5, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Money*>(o)->dyn_attrs_; }, snk_dyn_Money_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Money>(), a0_))); },
-        "Money.__init__", 0, nullptr, 0, &py::dyn::clone_object<Money>};
+        1, nullptr, "Money.__init__", 0, nullptr, 0, &py::dyn::clone_object<Money>};
 inline const bool snk_dyn_Money_registered_ = py::dyn::register_class(&snk_dyn_Money_);
 
 // the names of class Coin for dynamic code (snakehead::dyn::ClassTable)
@@ -165,11 +158,8 @@ inline const py::dyn::Method snk_dyn_Coin_methods_[] = {
 };
 inline const py::dyn::Param snk_dyn_Coin_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Coin_{&Coin::descriptor, nullptr, 0, snk_dyn_Coin_methods_,
-        2, nullptr, 0, nullptr, snk_dyn_Coin_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Coin>(), a0_))); },
-        "Money.__init__", 0, nullptr, 0, &py::dyn::clone_object<Coin>};
+        2, nullptr, 0, nullptr, snk_dyn_Coin_init_, 1, nullptr, "Money.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Coin>};
 inline const bool snk_dyn_Coin_registered_ = py::dyn::register_class(&snk_dyn_Coin_);
 
 // the names of class Point for dynamic code (snakehead::dyn::ClassTable)

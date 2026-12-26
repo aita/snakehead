@@ -27,9 +27,9 @@ using py::Int, py::Optional, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "gc_threads.py";
 
 // L12: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L21: def work() -> None:
@@ -45,8 +45,7 @@ void work()
             {
                 auto held = py::load_global(gc_threads::lock);  SNK_KEEP(held);
                 SNK_WITH(held, 24, bool) {
-                    py::load_global(gc_threads::shared).append(
-                            py::init(py::make<Node>(), py::small(i)));
+                    py::load_global(gc_threads::shared).append(py::init(py::make<Node>(), i));
                     if (py::len(py::load_global(gc_threads::shared)) > 50) {
                         py::load_global(gc_threads::shared).clear();
                     }

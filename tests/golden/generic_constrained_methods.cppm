@@ -11,6 +11,7 @@
 // specialisation of the member template, and calls name their type arguments.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generic_constrained_methods;
@@ -66,7 +67,7 @@ struct Counter : Object {
     Int n{};
 
     // L28: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     template <class T> T add(T x);
 

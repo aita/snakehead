@@ -75,8 +75,8 @@ void Shape::init_()
     SNK_DEF("__init__", 40, void);
 
     // L41: self.count = self.sides * 2
-    Int get0_sides_1 = snk_h_get0_sides();
-    this->count = py::stored<Int>(this, get0_sides_1 * 2);
+    std::int64_t get0_sides_1 = snk_h_get0_sides();
+    this->count = get0_sides_1 * 2;
     // L42: self.seen = len(self.names)
     list<str> get0_names_1 = snk_h_get0_names();
     this->seen = py::len(get0_names_1).value();
@@ -92,7 +92,7 @@ str Shape::describe()
     list<str> get0_names_1 = snk_h_get0_names();
     str item_1{};
     SNK_REQUIRE(get0_names_1.item(0, item_1), 45);
-    Int get0_sides_1 = snk_h_get0_sides();
+    std::int64_t get0_sides_1 = snk_h_get0_sides();
             SNK_ROOTS(this, item_1, (Int) tmp_1, (str) get0_area_unit_1,
                     (Color) get0_default_color_1, (str) tmp_2, (Optional<str>) get0_note_1,
                     (str) value_1);
@@ -118,13 +118,13 @@ str Shape::info()
     list<str> get0_names_1 = snk_h_get0_names();
     str item_1{};
     SNK_REQUIRE(get0_names_1.item(-1, item_1), 49);
-    Int get0_sides_1 = snk_h_get0_sides();  SNK_ROOTS((str) value_1);
+    std::int64_t get0_sides_1 = snk_h_get0_sides();  SNK_ROOTS((str) value_1);
     str value_1 = py::format(item_1, get0_sides_1, "sh");  SNK_KEEP(value_1); SNK_CHECK_GC(49);
     return value_1;
 }
 
 // L52: def static() -> int:
-Int Shape::static_()
+std::int64_t Shape::static_()
 {
     return Shape::sides + Shape::MASK;
 }
@@ -160,7 +160,7 @@ Optional<str> Shape::snk_h_get0_note()
 }
 
 // L23: class Shape:
-Int Shape::snk_h_get0_sides()
+std::int64_t Shape::snk_h_get0_sides()
 {
     return Shape::sides;
 }
@@ -190,7 +190,7 @@ Optional<str> Triangle::snk_h_get0_note()
 }
 
 // L59: class Triangle(Shape):
-Int Triangle::snk_h_get0_sides()
+std::int64_t Triangle::snk_h_get0_sides()
 {
     return Triangle::sides;
 }
@@ -237,11 +237,11 @@ SNK_SMALL list<Int> noisy(str what)
 }
 
 // L112: def make(n: int) -> Shape:
-SNK_SMALL Shape* make(Int n)
+SNK_SMALL Shape* make(std::int64_t n)
 {
-    SNK_DEF("make", 112, Shape*);  SNK_ROOTS(n);
+    SNK_DEF("make", 112, Shape*);
 
-    py::print("make", n);  SNK_CHECK_GC(113);
+    py::print("make", n);  SNK_GC();
     // L114: return Right() if n else Plain()
     Shape* value_1;
     if (n != 0) {
@@ -261,12 +261,11 @@ void main()
     SNK_ROOTS((py::stack<Triangle>) triangle_obj, (py::stack<Plain>) plain_obj,
             (py::stack<Triangle>) triangle_obj_1, (py::stack<Item>) item_obj,
             (py::stack<Item>) item_obj_1, (py::stack<Stack<Int>>) stack_obj, (list<Shape*>) shapes,
-            (Shape*) s, (str) describe_1, (Int) snk_u, (Triangle*) triangle_2, (str) snk_u_2,
-            (Plain*) plain_2, (list<str>) get0_names_2, (Triangle*) triangle_3,
-            (list<str>) get0_names_3, (Int) get0_sides_2, (Shape*) make_3, (Item*) i,
-            (list<str>) print_arg4, (tuple_of<str>) print_arg5, (Stack<Int>*) st, (list<bool>) comp,
-            (list<AppError*>) errors, (AppError*) e, (str) print_arg0, (Int) print_arg2_2,
-            (str) print_arg3);
+            (Shape*) s, (str) describe_1, (Triangle*) triangle_2, (str) snk_u_2, (Plain*) plain_2,
+            (list<str>) get0_names_2, (Triangle*) triangle_3, (list<str>) get0_names_3,
+            (Shape*) make_3, (Item*) i, (list<str>) print_arg4, (tuple_of<str>) print_arg5,
+            (Stack<Int>*) st, (list<bool>) comp, (list<AppError*>) errors, (AppError*) e,
+            (str) print_arg0, (Int) print_arg2_2, (str) print_arg3);
 
     py::stack<Triangle> triangle_obj;  SNK_KEEP(triangle_obj);
     py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
@@ -290,11 +289,11 @@ void main()
     for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(121);
         // L122: print(s.describe(), s.count, s.seen, s.info(), type(s).names, type(s).sides)
         str describe_1 = s->describe();  SNK_KEEP(describe_1); SNK_CHECK(122);
-        Int snk_u = s->count;  SNK_KEEP(snk_u);
+        std::int64_t snk_u = s->count;
         std::int64_t snk_u_1 = s->seen;
         str info_1 = s->info();  SNK_CHECK(122);
         list<str> get0_names_1 = s->snk_h_get0_names();
-        Int get0_sides_1 = s->snk_h_get0_sides();
+        std::int64_t get0_sides_1 = s->snk_h_get0_sides();
         py::print(describe_1, snk_u, snk_u_1, info_1, get0_names_1, get0_sides_1);
                 SNK_DROP(describe_1); SNK_CHECK(122);
     }
@@ -322,7 +321,7 @@ void main()
     Shape* make_1 = class_constants::make(1);  SNK_CHECK(128);
     list<str> get0_names_3 = make_1->snk_h_get0_names();  SNK_KEEP(get0_names_3);
     Shape* make_2 = class_constants::make(0);  SNK_CHECK(128);
-    Int get0_sides_2 = make_2->snk_h_get0_sides();  SNK_KEEP(get0_sides_2);
+    std::int64_t get0_sides_2 = make_2->snk_h_get0_sides();
     Shape* make_3 = class_constants::make(1);  SNK_KEEP(make_3); SNK_CHECK(128);
     py::print(get0_names_3, get0_sides_2, make_3->snk_h_get0_SCALE());
             SNK_DROP(make_3, get0_names_3); SNK_CHECK_GC(128);
@@ -410,8 +409,8 @@ void snk_h_top()
     {
         auto&& held = list<Shape*>{shape_1, triangle_1};  SNK_KEEP(held);
         for (Shape* t : held) {  SNK_KEEP(t); SNK_GC_POLL(139);
-            Int get0_sides_1 = t->snk_h_get0_sides();
-            comp_2.append(get0_sides_1);
+            std::int64_t get0_sides_1 = t->snk_h_get0_sides();
+            comp_2.append(py::small(get0_sides_1));
         }
     }
     py::print(describe_1, comp_2);  SNK_DROP(describe_1, comp_2); SNK_CHECK_GC(139);

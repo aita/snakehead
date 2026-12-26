@@ -36,7 +36,7 @@ Int fail(Int x)
 }
 
 // L12: def fail_list(n: int) -> list[int]:
-list<Int> fail_list(Int n)
+list<Int> fail_list(std::int64_t n)
 {
     SNK_DEF("fail_list", 12, list<Int>);
 
@@ -336,22 +336,20 @@ Int none_raised(list<Int> xs)
 }
 
 // L64: def half(xs: list[float], n: int) -> float:
-double half(list<double> xs, Int n)
+double half(list<double> xs, std::int64_t n)
 {
     SNK_DEF("half", 64, double);
 
     // L65: return next((x for x in xs if x > 1), n)
-    Int part_default = n;
+    std::int64_t part_default = n;
     list<double> comp;
     for (double x : xs) {  SNK_POLL(65);
-        if (x > 1) {  SNK_GC_WITH(xs, part_default, comp);
+        if (x > 1) {  SNK_GC_WITH(xs, comp);
             comp.append(x);
             break;
         }
     }
-    double value_1{};
-    SNK_REQUIRE(py::to_float(part_default, value_1), 65);
-    double part_next = value_1;
+    double part_next = static_cast<double>(part_default);
     for (double part_found : comp) {  SNK_POLL(65);
         part_next = part_found;
     }

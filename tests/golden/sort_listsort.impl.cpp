@@ -47,9 +47,9 @@ SNK_SMALL Int Lcg::next()
 
 // L24: def signature(xs: list[float]) -> int:
 // A hash of the order of xs: a nan, and each finite value, a code of its own.
-Int signature(list<double> xs)
+std::int64_t signature(list<double> xs)
 {
-    SNK_DEF("signature", 24, Int);
+    SNK_DEF("signature", 24, std::int64_t);
 
     std::int64_t h = 0;
     for (double x : xs) {  SNK_GC_WITH(xs); SNK_POLL(27);
@@ -64,20 +64,20 @@ Int signature(list<double> xs)
         Int code = value_1;
         h = py::own::mod<1>(py::small(h * 31) + code, Int(1000000007)).value();
     }
-    return py::small(h);
+    return h;
 }
 
 // L33: def index_signature(idx: list[int]) -> int:
-Int index_signature(list<Int> idx)
+std::int64_t index_signature(list<Int> idx)
 {
-    SNK_DEF("index_signature", 33, Int);
+    SNK_DEF("index_signature", 33, std::int64_t);
 
     std::int64_t h = 0;
     for (Int i : idx) {  SNK_GC_WITH(idx, i); SNK_POLL(35);
         h = py::own::mod<1>(py::own::add<1>(py::small(h * 131) + i, Int(1)),
                 Int(1000000007)).value();
     }
-    return py::small(h);
+    return h;
 }
 
 // L40: def make(kind: str, n: int, seed: int) -> list[float]:
@@ -403,13 +403,13 @@ void big_cases()
                         py::own::add<1>(7 * n, py::len(kind)));  SNK_CHECK(109);
                 xs->value = py::stored<list<double>>(xs, make_1);  SNK_CHECK(109);
                 // L110: row.append(signature(sorted(xs)))
-                Int signature_1 = sort_listsort::signature(py::sorted(xs->value, false));
+                std::int64_t signature_1 = sort_listsort::signature(py::sorted(xs->value, false));
                         SNK_CHECK(110);
-                row.append(signature_1);
+                row.append(py::small(signature_1));
                 // L111: row.append(signature(sorted(xs, reverse=True)))
-                Int signature_2 = sort_listsort::signature(py::sorted(xs->value, true));
+                std::int64_t signature_2 = sort_listsort::signature(py::sorted(xs->value, true));
                         SNK_CHECK(111);
-                row.append(signature_2);
+                row.append(py::small(signature_2));
                 list<Int> comp;  SNK_KEEP(comp);
                 // L112: [i for i in range(n)]
                 Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
@@ -438,8 +438,9 @@ void big_cases()
                 list<Int> idx = comp;  SNK_KEEP(idx); SNK_DROP(comp);
                 idx.sort_by(lambda_closure_8{xs}, false);  SNK_CHECK(113);
                 // L114: row.append(index_signature(idx))
-                Int index_signature_1 = sort_listsort::index_signature(idx);  SNK_CHECK(114);
-                row.append(index_signature_1);
+                std::int64_t index_signature_1 = sort_listsort::index_signature(idx);
+                        SNK_CHECK(114);
+                row.append(py::small(index_signature_1));
                 list<Int> comp_2;  SNK_KEEP(comp_2);
                 // L115: [i for i in range(n)]
                 Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
@@ -468,14 +469,15 @@ void big_cases()
                 idx = comp_2;  SNK_KEEP(idx); SNK_DROP(comp_2);
                 idx.sort_by(lambda_closure_9{xs}, true);  SNK_CHECK(116);
                 // L117: row.append(index_signature(idx))
-                Int index_signature_2 = sort_listsort::index_signature(idx);
+                std::int64_t index_signature_2 = sort_listsort::index_signature(idx);
                         SNK_DROP(idx); SNK_CHECK(117);
-                row.append(index_signature_2);
+                row.append(py::small(index_signature_2));
                 list<double> ys = xs->value.copy();  SNK_KEEP(ys);
                 ys.sort(false);
                 // L120: row.append(signature(ys))
-                Int signature_3 = sort_listsort::signature(ys);  SNK_DROP(ys); SNK_CHECK(120);
-                row.append(signature_3);
+                std::int64_t signature_3 = sort_listsort::signature(ys);
+                        SNK_DROP(ys); SNK_CHECK(120);
+                row.append(py::small(signature_3));
             }
             py::print(kind, row);  SNK_DROP(row); SNK_CHECK(121);
         }
@@ -490,8 +492,7 @@ void heapq_cases()
             (list<double>) nlargest_1, (list<double>) nsmallest_2, (list<double>) nlargest_2,
             (list<double>) nsmallest_3, (list<double>) nlargest_3, (list<double>) nsmallest_4,
             (list<double>) ys, (list<double>) nsmallest_5, (list<double>) nlargest_4,
-            (list<Int>) nsmallest_6, (Lcg*) g, (Int) _, (list<double>) zs, (Int) next_2,
-            (Int) small);
+            (list<Int>) nsmallest_6, (Lcg*) g, (Int) _, (list<double>) zs, (Int) next_2);
 
     py::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
     double nan = py::parse_float("nan");  SNK_CHECK_GC(125);
@@ -563,15 +564,14 @@ void heapq_cases()
             // L141: small = signature(heapq.nsmallest(n, zs))
             list<double> nsmallest_7 = ::snk::heapq::nsmallest<double>(py::small(n),
                     py::iter_list(zs));  SNK_CHECK(141);
-            Int small = sort_listsort::signature(nsmallest_7);  SNK_KEEP(small); SNK_CHECK(141);
+            std::int64_t signature_1 = sort_listsort::signature(nsmallest_7);  SNK_CHECK(141);
+            std::int64_t small = signature_1;
             // L142: large = signature(heapq.nlargest(n, zs))
             list<double> nlargest_5 = ::snk::heapq::nlargest<double>(py::small(n),
                     py::iter_list(zs));  SNK_DROP(zs); SNK_CHECK(142);
-            Int large = sort_listsort::signature(nlargest_5);  SNK_CHECK(142);
-            total =
-                    py::own::mod<1>(py::own::add<1>(
-                    py::own::add<2>(py::small(total * 31), small * 7), large),
-                    Int(1000000007)).value();
+            std::int64_t signature_2 = sort_listsort::signature(nlargest_5);  SNK_CHECK(142);
+            std::int64_t large = signature_2;
+            total = py::mod64(total * 31 + small * 7 + large, 1000000007);
         }
     }
             SNK_DROP(g);

@@ -187,10 +187,10 @@ void walk::snk_h_release()
 
 // L21: @noraise
 // L22: def quiet(n: int) -> None:
-void quiet(Int n)
+void quiet(std::int64_t n)
 {
     SNK_DEF("quiet", 22, void);
-    SNK_ROOTS(n, (Optional<dict<str, Any>>) made_23_33_,
+    SNK_ROOTS((Optional<dict<str, Any>>) made_23_33_,
             (::snk::_snakehead_log::Logger*) logger_24_48_, (Optional<dict<str, Any>>) made_24_48_);
 
     if (py::log::on<"log_claims", 20>()) {
@@ -210,7 +210,7 @@ void quiet(Int n)
     if (py::log::on<"", 30>() && py::log::wanted(logger_24_48_->_name, 30)) {
         Optional<dict<str, Any>> made_24_48_ =
                 py::log::emit_bound(logger_24_48_->_values, logger_24_48_->_name, 30, "nor here",
-                "ns", "log_claims.py", 24, "quiet", list<Any>{py::box(n), py::box(n)});
+                "ns", "log_claims.py", 24, "quiet", list<Any>{py::box(Int(n)), py::box(Int(n))});
                 SNK_KEEP(made_24_48_); SNK_CHECK_GC(24);
         if (made_24_48_ != none) {
             ::snk::_snakehead_log::_deliver(*made_24_48_, logger_24_48_->_name, 30, "nor here",
@@ -218,7 +218,7 @@ void quiet(Int n)
         }
                 SNK_DROP(made_24_48_);
     }
-            SNK_DROP(logger_24_48_, n); SNK_GC();
+            SNK_DROP(logger_24_48_); SNK_GC();
 }
 
 // L27: def job(n: int) -> int:

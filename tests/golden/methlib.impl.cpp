@@ -7,6 +7,7 @@
 // A class with decorated methods, for a class of the same name elsewhere.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module methlib;
@@ -21,13 +22,13 @@ using py::Int;
 constexpr const char* snk_file_ = "methlib.py";
 
 // L15: @log def m(self, x: int) -> int:
-SNK_SMALL Int C::_decorated_methlib_1_C_m(Int x)
+SNK_SMALL std::int64_t C::_decorated_methlib_1_C_m(std::int64_t x)
 {
     return x + 1;
 }
 
 // L15: log def m(self, x: int) -> int:
-Int C::m(Int x)
+Int C::m(std::int64_t x)
 {
     SNK_DEF("wrapper", 15, Int);
 
@@ -36,7 +37,7 @@ Int C::m(Int x)
 }
 
 // L19: @log def n(self, x: int) -> int:
-SNK_SMALL Int C::_decorated_methlib_1_C_n(Int x)
+SNK_SMALL Int C::_decorated_methlib_1_C_n(std::int64_t x)
 {
     SNK_DEF("n", 19, Int);
 
@@ -46,7 +47,7 @@ SNK_SMALL Int C::_decorated_methlib_1_C_n(Int x)
 }
 
 // L19: log def n(self, x: int) -> int:
-SNK_SMALL Int C::n(Int x)
+SNK_SMALL Int C::n(std::int64_t x)
 {
     SNK_DEF("wrapper", 19, Int);
 

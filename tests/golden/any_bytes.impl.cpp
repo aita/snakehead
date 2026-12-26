@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -29,12 +30,12 @@ SNK_SMALL str Sq::repr_()
 }
 
 // L8: def row(n: int) -> tuple[Any, ...]:
-SNK_SMALL tuple_of<Any> row(Int n)
+SNK_SMALL tuple_of<Any> row(std::int64_t n)
 {
-    SNK_DEF("row", 8, tuple_of<Any>);  SNK_ROOTS(n);
+    SNK_DEF("row", 8, tuple_of<Any>);
 
-    return tuple_of<Any>{py::box(n), py::box(str("s")), py::box(py::bytes_literal<"\000\377">()),
-            Any(), py::box(1.5)};
+    return tuple_of<Any>{py::box(Int(n)), py::box(str("s")),
+            py::box(py::bytes_literal<"\000\377">()), Any(), py::box(1.5)};
 }
 
 // L12: def execute(sql: str, params: list[Any]) -> list[tuple[Any, ...]]:
@@ -185,7 +186,7 @@ void main()
 }
 
 // L70: def more(n: int) -> None:
-void more(Int n)
+void more(std::int64_t n)
 {
     SNK_DEF("more", 70, void);
 
@@ -195,12 +196,12 @@ void more(Int n)
             tuple_of<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<1>, "x"},
             std::variant<Int, str>{std::in_place_index<0>, n}};
     tuple_of<Shape*> c = tuple_of<Shape*>{py::make<Sq>(), py::make<Shape>()};
-            SNK_ROOTS(n, a, b, c, (list<tuple_of<Any>>) d, (Int) snk_u, (list<Int>) comp,
+            SNK_ROOTS(a, b, c, (list<tuple_of<Any>>) d, (Int) snk_u, (list<Int>) comp,
                     (tuple_of<Any>) x_2, (Optional<Int>) x);
     list<tuple_of<Any>> d = n < 0 ? list<tuple_of<Any>>{tuple_of<Any>{Any()}, tuple_of<Any>(),
             tuple_of<Any>{Any(), py::box(py::bytes_literal<"z">())}}
-            : list<tuple_of<Any>>{tuple_of<Any>{Any()}, tuple_of<Any>{py::box(n), Any()}};
-            SNK_KEEP(d); SNK_DROP(n); SNK_GC();
+            : list<tuple_of<Any>>{tuple_of<Any>{Any()}, tuple_of<Any>{py::box(Int(n)), Any()}};
+            SNK_KEEP(d); SNK_GC();
     // L75: print(a, b, len(c), [len(x) for x in d], a[2] == 5)
     Int snk_u = py::len(c);  SNK_KEEP(snk_u); SNK_DROP(c);
     list<Int> comp;  SNK_KEEP(comp);

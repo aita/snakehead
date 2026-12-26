@@ -185,7 +185,7 @@ struct Holder : Object {
     SNK_SMALL str text();
 
     // L179: def kind(self) -> int:
-    SNK_SMALL Int kind();
+    SNK_SMALL std::int64_t kind();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -203,10 +203,10 @@ str nested(std::variant<Circle*, Rect*, std::monostate> s);
 SNK_SMALL str values(std::variant<Dot, Pair*, Int, str> v);
 
 // L85: def tests(v: Circle | Rect | None) -> int:
-SNK_SMALL Int tests(std::variant<Circle*, Rect*, std::monostate> v);
+SNK_SMALL std::int64_t tests(std::variant<Circle*, Rect*, std::monostate> v);
 
 // L95: def either(v: int | str | Circle) -> int:
-SNK_SMALL Int either(std::variant<Circle*, Int, str> v);
+SNK_SMALL std::int64_t either(std::variant<Circle*, Int, str> v);
 
 // L104: def optional(n: int | None) -> int:
 SNK_SMALL Int optional(Optional<Int> n);
@@ -218,13 +218,13 @@ SNK_SMALL str colors(std::variant<Circle*, Color> c);
 SNK_SMALL str containers(std::variant<Box<Int>*, dict<str, Int>, list<Int>> v);
 
 // L140: def object_first(a: Circle | None) -> int:
-SNK_SMALL Int object_first(Circle* a);
+SNK_SMALL std::int64_t object_first(Circle* a);
 
 // L150: def object_tested(a: Circle | None) -> int:
-SNK_SMALL Int object_tested(Circle* a);
+SNK_SMALL std::int64_t object_tested(Circle* a);
 
 // L158: def number_tested(a: int | None) -> int:
-SNK_SMALL Int number_tested(Optional<Int> a);
+SNK_SMALL std::int64_t number_tested(Optional<Int> a);
 
 // L188: def main() -> None:
 void main();

@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file print_argument_line.cppm print_argument_line.py
-25 3 class R:
+26 3 class R:
 file print_argument_line.impl.cpp print_argument_line.py
-g 23
-29 4 def __init__(self, n):
-31 5 self.n = n
-35 7 def __repr__(self):
-41 8 return f"R{self.n}"
-f 36 43 7 __repr__
-46 11 def bad(n):
-50 12 if n == 2:
-52 13 raise ValueError("two")
-54 14 return R(n)
-f 47 55 11 bad
-58 17 print(
-f 59 77 1 <module>
+g 24
+30 4 def __init__(self, n):
+32 5 self.n = n
+36 7 def __repr__(self):
+42 8 return f"R{self.n}"
+f 37 44 7 __repr__
+47 11 def bad(n):
+51 12 if n == 2:
+53 13 raise ValueError("two")
+55 14 return R(n)
+f 48 56 11 bad
+59 17 print(
+f 60 78 1 <module>

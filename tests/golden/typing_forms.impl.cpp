@@ -205,7 +205,7 @@ SNK_SMALL void Scale::init_(double by)
 }
 
 // L40: def item(xs: list[str], i: SupportsIndex) -> str:
-SNK_SMALL str item(list<str> xs, Int i)
+SNK_SMALL str item(list<str> xs, std::int64_t i)
 {
     SNK_DEF_LEAF("item", 40, str);
 
@@ -216,13 +216,10 @@ SNK_SMALL str item(list<str> xs, Int i)
 }
 
 // L44: def size(x: SupportsAbs[int], y: SupportsAbs[float]) -> float:
-SNK_SMALL double size(Int x, double y)
+SNK_SMALL double size(std::int64_t x, double y)
 {
-    SNK_DEF_LEAF("size", 44, double);
-
     // L45: return abs(x) + abs(y)
-    double value_1{};
-    SNK_REQUIRE(py::to_float(py::abs_int(x), value_1), 45);
+    double value_1 = static_cast<double>(py::abs64(x));
     return value_1 + py::abs(y);
 }
 

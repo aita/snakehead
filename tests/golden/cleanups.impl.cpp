@@ -9,6 +9,7 @@
 // Cleanups that do not fault run as usual first.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module cleanups;
@@ -23,7 +24,7 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "cleanups.py";
 
 // L6: def outer(xs: list[int], zero: int) -> None:
-void outer(list<Int> xs, Int zero)
+void outer(list<Int> xs, std::int64_t zero)
 {
     SNK_DEF("outer", 6, void);
 
@@ -32,7 +33,7 @@ void outer(list<Int> xs, Int zero)
     } SNK_FINALLY {
         // L10: print("outer cleanup", 10 // zero)
         Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(Int(10), zero, floordiv_1), 10);
+        SNK_REQUIRE(py::floordiv(Int(10), py::small(zero), floordiv_1), 10);
         py::print("outer cleanup", floordiv_1);
     } SNK_END_TRY
 }

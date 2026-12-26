@@ -24,7 +24,7 @@ using py::Int, py::ZeroDivisionError, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "comprehension_key_first.py";
 
 // L5: def say(n: int, x: int) -> int:
-SNK_SMALL Int say(Int n, Int x)
+SNK_SMALL Int say(std::int64_t n, Int x)
 {
     SNK_DEF("say", 5, Int);
 

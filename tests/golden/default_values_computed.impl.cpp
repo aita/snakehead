@@ -69,15 +69,15 @@ Item* C::n(Item* item)
 }
 
 // L52: def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
-list<str> C::snk_h_dflt_m(Int mask, Int x, list<str> names)
+list<str> C::snk_h_dflt_m(std::int64_t mask, Int x, list<str> names)
 {
     SNK_LIB_DEF(list<str>);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         x = default_values_computed::snk_h_default_CZd_mZd_x;
     }
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
+    if ((mask & 2) != 0) {
         names = default_values_computed::snk_h_default_CZd_mZd_names;
     }
             SNK_ROOTS(this, x, names, (list<str>) m_1);
@@ -102,14 +102,14 @@ list<str> D::m(Int x, list<str> names)
 }
 
 // L62: def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
-list<str> D::snk_h_dflt_m(Int mask, Int x, list<str> names)
+list<str> D::snk_h_dflt_m(std::int64_t mask, Int x, list<str> names)
 {
     SNK_LIB_DEF(list<str>);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         x = default_values_computed::snk_h_default_DZd_mZd_x;
     }
-    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
+    if ((mask & 2) != 0) {
         names = default_values_computed::snk_h_default_DZd_mZd_names;
     }
             SNK_ROOTS(this, x, names, (list<str>) m_1);
@@ -120,11 +120,11 @@ list<str> D::snk_h_dflt_m(Int mask, Int x, list<str> names)
 }
 
 // L10: def noisy(n: int) -> int:
-SNK_SMALL Int noisy(Int n)
+SNK_SMALL std::int64_t noisy(std::int64_t n)
 {
-    SNK_DEF("noisy", 10, Int);
+    SNK_DEF("noisy", 10, std::int64_t);
 
-    py::print("computed", n);  SNK_CHECK(11);
+    py::print("computed", n);
     return n;
 }
 
@@ -146,9 +146,9 @@ SNK_SMALL Int g(P* p, P* q, Int k)
 }
 
 // L43: def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
-SNK_SMALL Int h(list<Int> xs, dict<str, list<Int>> d)
+SNK_SMALL std::int64_t h(list<Int> xs, dict<str, list<Int>> d)
 {
-    SNK_DEF("h", 43, Int);
+    SNK_DEF("h", 43, std::int64_t);
 
     xs.append(1);
     // L45: d["a"].append(len(xs))
@@ -159,7 +159,7 @@ SNK_SMALL Int h(list<Int> xs, dict<str, list<Int>> d)
     Int tmp_1 = py::len(xs);
     list<Int> item_2 = py::unfilled<list<Int>>();
     SNK_REQUIRE(d.item("a", item_2), 46);
-    return py::small(tmp_1.value() + py::len(item_2).value());
+    return tmp_1.value() + py::len(item_2).value();
 }
 
 // L70: def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] =
@@ -175,12 +175,12 @@ SNK_SMALL Int late(Int w, std::pair<Int, list<Int>> tup, fn<Int(Int)> up)
 }
 
 // L85: def recursive(n: int, acc: list[int] = []) -> list[int]:
-list<Int> recursive(Int n, list<Int> acc)
+list<Int> recursive(std::int64_t n, list<Int> acc)
 {
-    SNK_DEF_RECURSIVE("recursive", 85, list<Int>);  SNK_ROOTS(n, acc);
+    SNK_DEF_RECURSIVE("recursive", 85, list<Int>);  SNK_ROOTS(acc);
 
     if (n > 0) {
-        acc.append(n);
+        acc.append(py::small(n));
         default_values_computed::recursive(n - 1,
                 default_values_computed::snk_h_default_recursiveZd_acc);  SNK_CHECK_GC(88);
     }
@@ -197,10 +197,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<D>) d_obj,
-            (py::stack<D>) d_obj_1, (Int) noisy_1, (Int) noisy_2, (Int) g_1, (Int) g_2, (Int) g_3,
-            (Int) h_1, (Int) h_2, (Int) h_3, (list<str>) print_arg0, (list<str>) print_arg1,
-            (list<str>) print_arg2, (Item*) print_arg3, (Item*) n_1, (list<str>) m_1,
-            (list<str>) m_2, (Int) late_1, (Int) late_2, (list<Int>) recursive_1,
+            (py::stack<D>) d_obj_1, (Int) g_1, (Int) g_2, (Int) g_3, (list<str>) print_arg0,
+            (list<str>) print_arg1, (list<str>) print_arg2, (Item*) print_arg3, (Item*) n_1,
+            (list<str>) m_1, (list<str>) m_2, (Int) late_1, (Int) late_2, (list<Int>) recursive_1,
             (list<Int>) recursive_2, (list<Int>) recursive_3);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
@@ -229,7 +228,7 @@ void snk_h_top()
             py::stored_global<P*>(py::init(py::make<P>(), 50));
 
     // L35: noisy(1)
-    Int noisy_1 = default_values_computed::noisy(1);  SNK_KEEP(noisy_1); SNK_CHECK(35);
+    std::int64_t noisy_1 = default_values_computed::noisy(1);  SNK_CHECK(35);
     default_values_computed::snk_h_default_gZd_k = py::stored_global<Int>(noisy_1);  SNK_CHECK(35);
 
     default_values_computed::snk_h_default_hZd_xs = py::stored_global<list<Int>>(list<Int>());
@@ -240,7 +239,7 @@ void snk_h_top()
             SNK_GC();
 
     // L52: noisy(2)
-    Int noisy_2 = default_values_computed::noisy(2);  SNK_KEEP(noisy_2); SNK_CHECK(52);
+    std::int64_t noisy_2 = default_values_computed::noisy(2);  SNK_CHECK(52);
     default_values_computed::snk_h_default_CZd_mZd_x = py::stored_global<Int>(noisy_2);
             SNK_CHECK(52);
 
@@ -253,7 +252,7 @@ void snk_h_top()
     default_values_computed::snk_h_class_CZd_seen = py::stored_global<list<str>>(list<str>());
             SNK_GC();
     // L62: noisy(3)
-    Int noisy_3 = default_values_computed::noisy(3);  SNK_CHECK(62);
+    std::int64_t noisy_3 = default_values_computed::noisy(3);  SNK_CHECK(62);
     default_values_computed::snk_h_default_DZd_mZd_x = py::stored_global<Int>(noisy_3);
             SNK_CHECK(62);
     default_values_computed::snk_h_default_DZd_mZd_names =
@@ -293,13 +292,13 @@ void snk_h_top()
             default_values_computed::snk_h_default_gZd_k);
     py::print(g_1, g_2, g_3, g_4, default_values_computed::ORIGIN->n);  SNK_CHECK_GC(76);
     // L77: print(h(), h(), h([5]), h())
-    Int h_1 = default_values_computed::h(default_values_computed::snk_h_default_hZd_xs,
-            default_values_computed::snk_h_default_hZd_d);  SNK_KEEP(h_1); SNK_CHECK(77);
-    Int h_2 = default_values_computed::h(default_values_computed::snk_h_default_hZd_xs,
-            default_values_computed::snk_h_default_hZd_d);  SNK_KEEP(h_2); SNK_CHECK(77);
-    Int h_3 = default_values_computed::h(list<Int>{5},
-            default_values_computed::snk_h_default_hZd_d);  SNK_KEEP(h_3); SNK_CHECK(77);
-    Int h_4 = default_values_computed::h(default_values_computed::snk_h_default_hZd_xs,
+    std::int64_t h_1 = default_values_computed::h(default_values_computed::snk_h_default_hZd_xs,
+            default_values_computed::snk_h_default_hZd_d);  SNK_CHECK(77);
+    std::int64_t h_2 = default_values_computed::h(default_values_computed::snk_h_default_hZd_xs,
+            default_values_computed::snk_h_default_hZd_d);  SNK_CHECK(77);
+    std::int64_t h_3 = default_values_computed::h(list<Int>{5},
+            default_values_computed::snk_h_default_hZd_d);  SNK_CHECK(77);
+    std::int64_t h_4 = default_values_computed::h(default_values_computed::snk_h_default_hZd_xs,
             default_values_computed::snk_h_default_hZd_d);  SNK_CHECK(77);
     py::print(h_1, h_2, h_3, h_4);  SNK_CHECK_GC(77);
     default_values_computed::c = py::stored_global<C*>(py::make<C>());

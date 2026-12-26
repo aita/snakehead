@@ -184,9 +184,9 @@ SNK_SMALL void Slot::clear()
 }
 
 // L116: def read(self, how: int) -> None:
-void Slot::read(Int how)
+void Slot::read(std::int64_t how)
 {
-    SNK_DEF("read", 116, void);  SNK_ROOTS(this, how, (Vec) unit_1, (str) tmp_1);
+    SNK_DEF("read", 116, void);  SNK_ROOTS(this, (Vec) unit_1, (str) tmp_1);
 
     SNK_TRY {
         if (this->at != none && this->tag != none) {
@@ -234,12 +234,12 @@ SNK_SMALL void Cell::init_(const Pt& p)
 }
 
 // L134: def far(r: Ray, n: int) -> Vec:
-Vec far_(const Ray& r, Int n)
+Vec far_(const Ray& r, std::int64_t n)
 {
     SNK_DEF_RECURSIVE("far", 134, Vec);
 
     // L135: return r.at(1.0) if n == 0 else far(Ray(r.at(1.0), r.dir), n - 1)
-    Vec value_1 = py::unset<Vec>();  SNK_ROOTS(n, value_1, (Vec) far_1);
+    Vec value_1 = py::unset<Vec>();  SNK_ROOTS(value_1, (Vec) far_1);
     if (n == 0) {
         value_1 = r.at(1.0);  SNK_KEEP(value_1);
     } else {
@@ -251,14 +251,9 @@ Vec far_(const Ray& r, Int n)
 }
 
 // L138: def pair(n: int) -> tuple[Vec, Big]:
-SNK_SMALL std::pair<Vec, Big> pair(Int n)
+SNK_SMALL std::pair<Vec, Big> pair(std::int64_t n)
 {
-    SNK_DEF_LEAF("pair", 138, std::pair<Vec, Big>);
-
-    // L139: return Vec(float(n), 1.0), Big(n, True)
-    double value_1{};
-    SNK_REQUIRE(py::to_float(n, value_1), 139);
-    return {Vec{value_1, 1.0, 0.0}, Big{n, true}};
+    return {Vec{static_cast<double>(n), 1.0, 0.0}, Big{py::small(n), true}};
 }
 
 // L142: def fails(x: float) -> Vec:
@@ -444,9 +439,9 @@ void lists()
 
 // L210: def change(xs: list[Pt], c: Cell) -> int:
 // Puts other objects where the first argument was read from, and moves the list's room.
-Int change(list<Pt> xs, Cell* c)
+std::int64_t change(list<Pt> xs, Cell* c)
 {
-    SNK_DEF("change", 210, Int);
+    SNK_DEF("change", 210, std::int64_t);
 
     // L213: xs[0] = Pt(xs[0].n + 1)
     Pt item_1{};
@@ -460,11 +455,11 @@ Int change(list<Pt> xs, Cell* c)
     }
     c->p = py::stored<Pt>(c, Pt{c->p.n + 1});
     value_classes::now = py::stored_global<Pt>(Pt{value_classes::now.n + 1});
-    return py::len(xs);
+    return py::len(xs).value();
 }
 
 // L221: def show(p: Pt, k: int, q: Pt) -> None:
-SNK_SMALL void show(const Pt& p, Int k, const Pt& q)
+SNK_SMALL void show(const Pt& p, std::int64_t k, const Pt& q)
 {
     SNK_DEF("show", 221, void);
 
@@ -486,35 +481,35 @@ void order()
     Cell* c = py::init(cell_obj.make(), Pt{1});  SNK_KEEP(c); SNK_GC();
     // L229: show(xs[0], change(xs, c), xs[0])
     Pt p_1 = xs.unchecked(0);  SNK_KEEP(p_1);
-    Int change_1 = value_classes::change(xs, c);  SNK_CHECK(229);
+    std::int64_t change_1 = value_classes::change(xs, c);  SNK_CHECK(229);
     Pt item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 229);
     value_classes::show(p_1, change_1, item_1);  SNK_DROP(p_1); SNK_CHECK(229);
     // L230: show(c.p, change(xs, c), c.p)
     Pt p_2 = c->p;  SNK_KEEP(p_2);
-    Int change_2 = value_classes::change(xs, c);  SNK_CHECK(230);
+    std::int64_t change_2 = value_classes::change(xs, c);  SNK_CHECK(230);
     value_classes::show(p_2, change_2, c->p);  SNK_DROP(p_2); SNK_CHECK(230);
     // L231: show(now, change(xs, c), now)
     Pt p_3 = value_classes::now;  SNK_KEEP(p_3);
-    Int change_3 = value_classes::change(xs, c);  SNK_CHECK(231);
+    std::int64_t change_3 = value_classes::change(xs, c);  SNK_CHECK(231);
     value_classes::show(p_3, change_3, value_classes::now);  SNK_DROP(p_3); SNK_CHECK(231);
     // L232: print(xs[0].plus(change(xs, c)), c.p.plus(change(xs, c)), now.plus(change(xs, c)))
     Pt item_2{};
     SNK_REQUIRE(xs.item(0, item_2), 232);
     Pt self_1 = item_2;  SNK_KEEP(self_1);
-    Int change_4 = value_classes::change(xs, c);  SNK_CHECK(232);
-    Int snk_u = self_1.plus(change_4);  SNK_KEEP(snk_u); SNK_DROP(self_1);
+    std::int64_t change_4 = value_classes::change(xs, c);  SNK_CHECK(232);
+    Int snk_u = self_1.plus(py::small(change_4));  SNK_KEEP(snk_u); SNK_DROP(self_1);
     Pt self_2 = c->p;  SNK_KEEP(self_2);
-    Int change_5 = value_classes::change(xs, c);  SNK_CHECK(232);
-    Int snk_u_1 = self_2.plus(change_5);  SNK_KEEP(snk_u_1); SNK_DROP(self_2);
+    std::int64_t change_5 = value_classes::change(xs, c);  SNK_CHECK(232);
+    Int snk_u_1 = self_2.plus(py::small(change_5));  SNK_KEEP(snk_u_1); SNK_DROP(self_2);
     Pt self_3 = value_classes::now;  SNK_KEEP(self_3);
-    Int change_6 = value_classes::change(xs, c);  SNK_CHECK(232);
-    Int snk_u_2 = self_3.plus(change_6);  SNK_DROP(self_3);
+    std::int64_t change_6 = value_classes::change(xs, c);  SNK_CHECK(232);
+    Int snk_u_2 = self_3.plus(py::small(change_6));  SNK_DROP(self_3);
     py::print(snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(232);
     // L233: a, k, b = xs[0], change(xs, c), xs[0]
     Pt item_3{};
     SNK_REQUIRE(xs.item(0, item_3), 233);  SNK_KEEP(item_3);
-    Int change_7 = value_classes::change(xs, c);  SNK_CHECK(233);
+    std::int64_t change_7 = value_classes::change(xs, c);  SNK_CHECK(233);
     Pt item_4{};
     SNK_REQUIRE(xs.item(0, item_4), 233);
     auto held = std::tuple<Pt, Int, Pt>{item_3, change_7, item_4};
@@ -523,8 +518,8 @@ void order()
     py::print(a.n, k, b.n);  SNK_CHECK_GC(234);
     // L235: both = [xs[0], Pt(change(xs, c)), xs[0], c.p]
     Pt tmp_1 = xs.unchecked(0);  SNK_KEEP(tmp_1);
-    Int change_8 = value_classes::change(xs, c);  SNK_CHECK(235);
-    Pt pt_1 = Pt{change_8};
+    std::int64_t change_8 = value_classes::change(xs, c);  SNK_CHECK(235);
+    Pt pt_1 = Pt{py::small(change_8)};
     Pt item_5{};
     SNK_REQUIRE(xs.item(0, item_5), 235);
     list<Pt> both{tmp_1, pt_1, item_5, c->p};  SNK_KEEP(both); SNK_DROP(tmp_1);
@@ -539,12 +534,12 @@ void order()
         auto&& held_2 = xs.slice(0, 2);  SNK_KEEP(held_2); SNK_GC();
         for (const Pt& p : held_2) {  SNK_KEEP(p); SNK_GC_POLL(237);
             // L238: print(p.n, change(xs, c), p.n)
-            Int change_9 = value_classes::change(xs, c);  SNK_CHECK(238);
+            std::int64_t change_9 = value_classes::change(xs, c);  SNK_CHECK(238);
             py::print(p.n, change_9, p.n);  SNK_CHECK(238);
         }
     }
     // L239: show(xs[0] if change(xs, c) > 0 else now, change(xs, c), xs[0])
-    Int change_10 = value_classes::change(xs, c);  SNK_CHECK(239);
+    std::int64_t change_10 = value_classes::change(xs, c);  SNK_CHECK(239);
     Pt value_1 = py::unset<Pt>();  SNK_KEEP(value_1);
     if (change_10 > 0) {
         Pt item_6{};
@@ -553,7 +548,7 @@ void order()
     } else {
         value_1 = value_classes::now;  SNK_KEEP(value_1);
     }
-    Int change_11 = value_classes::change(xs, c);  SNK_CHECK(239);
+    std::int64_t change_11 = value_classes::change(xs, c);  SNK_CHECK(239);
     Pt item_7{};
     SNK_REQUIRE(xs.item(0, item_7), 239);
     value_classes::show(value_1, change_11, item_7);  SNK_CHECK(239);
@@ -714,7 +709,7 @@ void main()
     for (std::int64_t how = 0; how < 3; ) {  SNK_GC_POLL(271);
         const std::int64_t how_end_1 = py::range_block_end(how, 3, 1);
         for (; how < how_end_1; how++) {  SNK_GC();
-            py::init(py::make<Slot>())->read(py::small(how));  SNK_CHECK(272);
+            py::init(py::make<Slot>())->read(how);  SNK_CHECK(272);
         }
     }
     dict<str, Vec> names = dict<str, Vec>{{"a", v}, {"b", value_classes::ORIGIN}};

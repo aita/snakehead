@@ -439,10 +439,10 @@ file collections.impl.cpp ../../stdlib/collections.py
 71 45 fits = -sys.maxsize - 1 <= i <= sys.maxsize
 73 46 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
 file special_methods_aug.cppm special_methods_aug.py
-31 8 class V:
-55 25 class Bag:
-79 43 class Holder:
-100 61 class Outer:
+32 8 class V:
+56 25 class Bag:
+80 43 class Holder:
+101 61 class Outer:
 file special_methods_aug.impl.cpp special_methods_aug.py
 30 9 def __init__(self, n: int) -> None:
 32 10 self.n = n

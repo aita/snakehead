@@ -12,6 +12,7 @@
 // What a yield gives when next() resumed it: generator_send_type.py.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -30,9 +31,9 @@ using py::Exception, py::Generator, py::GeneratorExit, py::Int, py::KeyError, py
 constexpr const char* snk_file_ = "generator_errors.py";
 
 // L10: def __init__(self, x: int) -> None:
-SNK_SMALL void Point::init_(Int x)
+SNK_SMALL void Point::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L46: def __init__(self) -> None:

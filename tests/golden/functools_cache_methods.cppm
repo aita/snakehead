@@ -30,10 +30,10 @@ export namespace snk::functools_cache_methods {
 
 struct Node;
 struct Grid;
-Int snk_h_cached_GridZd_ways(Int snk_h_how, const Grid& snk_h_self, Int x, Int y);
-str snk_h_cached_GridZd_name(Int snk_h_how, const Grid& snk_h_self, str p, Int n);
-void snk_h_cached_GridZd_show(Int snk_h_how, const Grid& snk_h_self);
-Int snk_h_cached_NodeZd_total(Int snk_h_how, Node* snk_h_self, Int n);
+Int snk_h_cached_GridZd_ways(std::int64_t snk_h_how, const Grid& snk_h_self, Int x, Int y);
+str snk_h_cached_GridZd_name(std::int64_t snk_h_how, const Grid& snk_h_self, str p, Int n);
+void snk_h_cached_GridZd_show(std::int64_t snk_h_how, const Grid& snk_h_self);
+Int snk_h_cached_NodeZd_total(std::int64_t snk_h_how, Node* snk_h_self, Int n);
 
 // L8: @dataclass(frozen=True)
 // L9: class Grid:
@@ -77,13 +77,13 @@ inline bool key_equal(const Grid& a, const Grid& b) { return py::py_eq(a, b); }
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
     std::int64_t runs{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L32: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     // L36: def __hash__(self) -> int:
     SNK_SMALL Int hash_();
@@ -131,7 +131,7 @@ inline Int snk_h_hits_NodeZd_total{};
 inline Int snk_h_misses_NodeZd_total{};
 
 // L13: e def ways(self, x: int, y: int) -> int:
-Int snk_h_cached_GridZd_ways(Int snk_h_how, const Grid& snk_h_self, Int x, Int y);
+Int snk_h_cached_GridZd_ways(std::int64_t snk_h_how, const Grid& snk_h_self, Int x, Int y);
 
 // L13: def ways(self, x: int, y: int) -> int:
 Int snk_h_value_GridZd_ways(const Grid& snk_h_self, Int x, Int y);
@@ -143,7 +143,7 @@ Int snk_h_value_GridZd_ways(const Grid& snk_h_self, Int x, Int y);
 void snk_h_clear_GridZd_ways();
 
 // L21: cache(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
-str snk_h_cached_GridZd_name(Int snk_h_how, const Grid& snk_h_self, str p, Int n);
+str snk_h_cached_GridZd_name(std::int64_t snk_h_how, const Grid& snk_h_self, str p, Int n);
 
 // L21: ache(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
 str snk_h_value_GridZd_name(const Grid& snk_h_self, str p, Int n);
@@ -155,7 +155,7 @@ str snk_h_value_GridZd_name(const Grid& snk_h_self, str p, Int n);
 void snk_h_clear_GridZd_name();
 
 // L26: e def show(self) -> None:
-void snk_h_cached_GridZd_show(Int snk_h_how, const Grid& snk_h_self);
+void snk_h_cached_GridZd_show(std::int64_t snk_h_how, const Grid& snk_h_self);
 
 // L26: def show(self) -> None:
 void snk_h_value_GridZd_show(const Grid& snk_h_self);
@@ -167,7 +167,7 @@ void snk_h_value_GridZd_show(const Grid& snk_h_self);
 void snk_h_clear_GridZd_show();
 
 // L42: e def total(self, n: int) -> int:
-Int snk_h_cached_NodeZd_total(Int snk_h_how, Node* snk_h_self, Int n);
+Int snk_h_cached_NodeZd_total(std::int64_t snk_h_how, Node* snk_h_self, Int n);
 
 // L42: def total(self, n: int) -> int:
 Int snk_h_value_NodeZd_total(Node* snk_h_self, Int n);
@@ -179,7 +179,7 @@ Int snk_h_value_NodeZd_total(Node* snk_h_self, Int n);
 void snk_h_clear_NodeZd_total();
 
 // L53: def apply(f: Callable[[int], int], n: int) -> int:
-SNK_SMALL Int apply(fn<Int(Int)> f, Int n);
+SNK_SMALL Int apply(fn<Int(Int)> f, std::int64_t n);
 
 // L57: def main() -> None:
 void main();

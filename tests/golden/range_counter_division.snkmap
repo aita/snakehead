@@ -3,30 +3,27 @@ file range_counter_division.cppm range_counter_division.py
 file range_counter_division.impl.cpp range_counter_division.py
 25 7 def halves(n: int) -> list[float]:
 29 8 return [i / 2 for i in range(n)]
-f 26 57 7 halves
-60 11 def pairs(n: int) -> list[tuple[float, bool]]:
-64 12 return [((i + 1) / 2, i == 1) for i in range(n)]
-f 61 92 11 pairs
-95 15 def loop(n: int) -> float:
-99 16 total = 0.0
-104 17 for i in range(n):
-116 18 total += i / 4
-121 19 for j in range(i):
-133 20 total += (i + j) / 8 + j / 2
-146 18 total += i / 4
-147 19 for j in range(i):
-150 20 total += (i + j) / 8 + j / 2
-156 21 return total
-f 96 157 15 loop
-160 24 def past(a: int, b: int) -> list[float]:
-164 25 return [i / 2 for i in range(a, b)]
-f 161 180 24 past
-183 28 print(halves(4), pairs(3), loop(5))
-197 29 print(past(2**70, 2**70 + 2))
-205 30 try:
-207 31 print(past(2**1100, 2**1100 + 1))
-l 206 221
-223 33 print(e)
-l 222 225
-f 184 226 1 <module>
-230 28 print(halves(4), pairs(3), loop(5))
+f 26 37 7 halves
+40 11 def pairs(n: int) -> list[tuple[float, bool]]:
+44 12 return [((i + 1) / 2, i == 1) for i in range(n)]
+f 41 52 11 pairs
+55 15 def loop(n: int) -> float:
+59 16 total = 0.0
+60 17 for i in range(n):
+63 18 total += i / 4
+64 19 for j in range(i):
+67 20 total += (i + j) / 8 + j / 2
+72 21 return total
+f 56 73 15 loop
+76 24 def past(a: int, b: int) -> list[float]:
+80 25 return [i / 2 for i in range(a, b)]
+f 77 96 24 past
+99 28 print(halves(4), pairs(3), loop(5))
+113 29 print(past(2**70, 2**70 + 2))
+121 30 try:
+123 31 print(past(2**1100, 2**1100 + 1))
+l 122 137
+139 33 print(e)
+l 138 141
+f 100 142 1 <module>
+146 28 print(halves(4), pairs(3), loop(5))

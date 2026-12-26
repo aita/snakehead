@@ -272,6 +272,9 @@ let int_value (place : Analysis.placement) (x : expr) (c, k) =
   then (C.Call (C.Id "snakehead::small", [ c ]), KInt)
   else (c, k)
 
+(* ... where a machine integer is wanted whose every value was proven to be in [r] (a parameter, a result) *)
+let to_machine ~line r (c, k) = (proven ~line r (to64 c k) (if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])), KRaw)
+
 let as_int_k c k = if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])
 
 let small_int v = Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483647L) >= 0
@@ -1250,6 +1253,7 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
   let k = match callee with
     | Func ({ extern = Some x; _ } as f) when e.ty = TInt -> if ffi_int_result f x || Syntax.Int_mode.narrow () then KInt else KRaw
     | Method m when is_host_special m && m.mname = "__len__" && not (Syntax.Int_mode.narrow ()) -> KRaw   (* a std::int64_t len() *)
+    | _ when e.ty = TInt && Semantic.Field_ranges.gives callee <> None -> KRaw
     | _ -> int_k e in
   let raises = match e.e with Call _ -> Semantic.Effects.call_raises e <> [] | _ -> An.callee_raises callee <> [] in
   if (not top) && raises && e.ty <> TNone then begin
@@ -2485,7 +2489,9 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
   let kargs = match callee with
     | Func { extern = None; _ } | Generic ({ extern = None; _ }, _) | Method { mhost = None; _ } | GenericMethod ({ mhost = None; _ }, _)
     | Super { mhost = None; _ } | Ctor ({ chost = None; _ }, _) | Builtin { info = { bcall = CMethod "append"; _ }; _ } ->
-      List.map2 (fun x ck -> int_value fx.place x ck) args kargs
+      List.mapi (fun i (x, (c, k)) -> match Semantic.Field_ranges.takes callee i with
+          | Some r -> to_machine ~line:e.loc.line r (c, k)
+          | None -> int_value fx.place x (c, k)) (List.combine args kargs)
     | _ -> kargs in
   let cargs = List.map fst kargs in
   let mark = call_mark callee in

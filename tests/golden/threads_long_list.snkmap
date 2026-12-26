@@ -80,8 +80,8 @@ l 313 317
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_long_list.cppm threads_long_list.py
-34 9 class Node:
-68 88 pairs.sort(reverse=i % 2 == 0, key=lambda p: p[0])
+35 9 class Node:
+69 88 pairs.sort(reverse=i % 2 == 0, key=lambda p: p[0])
 file threads_long_list.impl.cpp threads_long_list.py
 33 10 def __init__(self, n: int, other: "Node | None") -> None:
 35 11 self.n = n

@@ -384,15 +384,13 @@ l 830 831
 1689 649 for _ in range(n):
 1691 650 b.append(a.pop())
 file dynamic_deque_items.cppm dynamic_deque_items.py
-33 20 class Q:
-55 23 def bfs(self, g, s):
-98 22 def push(self, x): self.d.append(x); return self
-f 99 104 22 push
-f 107 112 22 push
-g 148
-149 22 def push(self, x): self.d.append(x); return self
-g 152
-153 22 def push(self, x): self.d.append(x); return self
+34 20 class Q:
+56 23 def bfs(self, g, s):
+99 22 def push(self, x): self.d.append(x); return self
+f 100 105 22 push
+f 108 113 22 push
+g 149
+150 22 def push(self, x): self.d.append(x); return self
 file dynamic_deque_items.impl.cpp dynamic_deque_items.py
 39 24 q = deque([s]); seen = {s}
 83 25 while q:

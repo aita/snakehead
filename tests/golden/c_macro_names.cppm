@@ -29,14 +29,14 @@ export namespace snk::c_macro_names {
 struct CLOCK_REALTIME_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int EACCES_{};
+    std::int64_t EACCES_{};
     double M_E_{};
 
     // L22: def __init__(self, EPERM: int) -> None:
-    SNK_SMALL void init_(Int EPERM_);
+    SNK_SMALL void init_(std::int64_t EPERM_);
 
     // L26: def stdout(self, R_OK: int) -> int:
-    SNK_SMALL Int stdout_(Int R_OK_);
+    SNK_SMALL std::int64_t stdout_(std::int64_t R_OK_);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -69,14 +69,14 @@ namespace snk::c_macro_names {
 struct Based_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int snk_u_Zuasm{};
+    std::int64_t snk_u_Zuasm{};
     list<Int> snk_u_Zuexcept{};
 
     // L46: def __init__(self, _super: int) -> None:
-    SNK_SMALL void init_(Int snk_u_Zusuper);
+    SNK_SMALL void init_(std::int64_t snk_u_Zusuper);
 
     // L50: def _raise(self, _inline: int) -> int:
-    SNK_SMALL Int snk_u_Zuraise(Int snk_u_Zuinline);
+    SNK_SMALL Int snk_u_Zuraise(std::int64_t snk_u_Zuinline);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -92,17 +92,17 @@ inline Int SEEK_SET_{};
 inline Int PATH_MAX_{};
 
 // L12: def FLT_MAX(EOF: int, NULL: int = 7) -> int:
-SNK_SMALL Int FLT_MAX_(Int EOF_, Int NULL_ = 7);
+SNK_SMALL std::int64_t FLT_MAX_(std::int64_t EOF_, std::int64_t NULL_ = 7);
 
 // L17: def errno(stdin: int) -> int:
-SNK_SMALL Int errno_(Int stdin_);
+SNK_SMALL std::int64_t errno_(std::int64_t stdin_);
 
 }  // namespace snk::c_macro_names
 
 namespace snk::c_macro_names {
 
 // L40: def _leave(_try: int, _finally: int = 2) -> int:
-SNK_SMALL Int snk_u_Zuleave(Int snk_u_Zutry, Int snk_u_Zufinally = 2);
+SNK_SMALL std::int64_t snk_u_Zuleave(std::int64_t snk_u_Zutry, std::int64_t snk_u_Zufinally = 2);
 
 }  // namespace snk::c_macro_names
 

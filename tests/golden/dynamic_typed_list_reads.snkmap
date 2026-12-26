@@ -1,13 +1,11 @@
 snakehead-sourcemap 1
 file dynamic_typed_list_reads.cppm dynamic_typed_list_reads.py
-29 6 class C:
-45 14 class T:
+30 6 class C:
+46 14 class T:
 g 98
 99 14 class T:
-g 102
-103 14 class T:
-g 150
-151 14 class T:
+g 143
+144 14 class T:
 file dynamic_typed_list_reads.impl.cpp dynamic_typed_list_reads.py
 28 7 def __init__(self, n):
 30 8 self.n = n

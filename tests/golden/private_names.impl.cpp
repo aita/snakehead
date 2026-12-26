@@ -29,15 +29,15 @@ SNK_SMALL void P::init_()
 }
 
 // L14: def get(self) -> int:
-SNK_SMALL Int P::get()
+SNK_SMALL std::int64_t P::get()
 {
-    SNK_DEF("get", 14, Int);
+    SNK_DEF("get", 14, std::int64_t);
 
-    return py::small(this->snk_u_ZuP_Zupriv) + snk_u_ZuP_Zuhelper();
+    return this->snk_u_ZuP_Zupriv + snk_u_ZuP_Zuhelper();
 }
 
 // L17: def __helper(self) -> int:
-SNK_SMALL Int P::snk_u_ZuP_Zuhelper()
+SNK_SMALL std::int64_t P::snk_u_ZuP_Zuhelper()
 {
     return 100;
 }
@@ -55,7 +55,7 @@ SNK_SMALL str P::repr_()
 }
 
 // L23: def count(self) -> int:
-SNK_SMALL Int P::count()
+SNK_SMALL std::int64_t P::count()
 {
     return P::snk_u_ZuP_Zucount;
 }
@@ -70,22 +70,22 @@ SNK_SMALL void Q::init_()
 }
 
 // L32: def get2(self) -> int:
-SNK_SMALL Int Q::get2()
+SNK_SMALL std::int64_t Q::get2()
 {
-    return py::small(this->snk_u_ZuQ_Zupriv);
+    return this->snk_u_ZuQ_Zupriv;
 }
 
 // L35: def __helper(self) -> int:
-SNK_SMALL Int Q::snk_u_ZuQ_Zuhelper()
+SNK_SMALL std::int64_t Q::snk_u_ZuQ_Zuhelper()
 {
     return 200;
 }
 
 // L38: def peek(self, other: "Q") -> int:
-SNK_SMALL Int Q::peek(Q* other)
+SNK_SMALL std::int64_t Q::peek(Q* other)
 {
     std::int64_t base = other->snk_u_ZuP_Zupriv;
-    return py::small(other->snk_u_ZuQ_Zupriv + base);
+    return other->snk_u_ZuQ_Zupriv + base;
 }
 
 }  // namespace snk::private_names
@@ -99,9 +99,9 @@ SNK_SMALL void Under_::init_()
 }
 
 // L47: def x(self) -> int:
-SNK_SMALL Int Under_::x()
+SNK_SMALL std::int64_t Under_::x()
 {
-    return py::small(this->snk_u_ZuUnder_Zux);
+    return this->snk_u_ZuUnder_Zux;
 }
 
 }  // namespace snk::private_names
@@ -138,8 +138,8 @@ void run()
 {
     SNK_DEF("run", 60, void);
     SNK_ROOTS((py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1, (py::stack<Under_>) _under_obj,
-            (py::stack<Under_>) _under_obj_1, (py::stack<D>) d_obj, (Q*) q, (Int) get_1,
-            (Int) snk_u, (Q*) q_1, (str) tmp_1, (D*) d, (Int) print_arg0);
+            (py::stack<Under_>) _under_obj_1, (py::stack<D>) d_obj, (Q*) q, (Q*) q_1, (str) tmp_1,
+            (D*) d, (Int) print_arg0);
 
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
     py::stack<Q> q_obj_1;  SNK_KEEP(q_obj_1);
@@ -148,8 +148,8 @@ void run()
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
     Q* q = py::init(q_obj.make());  SNK_KEEP(q); SNK_CHECK_GC(61);
     // L62: print(q.get(), q.get2(), q.peek(Q()), q.count())
-    Int get_1 = q->get();  SNK_KEEP(get_1); SNK_CHECK(62);
-    Int snk_u = q->get2();  SNK_KEEP(snk_u);
+    std::int64_t get_1 = q->get();  SNK_CHECK(62);
+    std::int64_t snk_u = q->get2();
     Q* q_1 = py::init(q_obj_1.make());  SNK_KEEP(q_1); SNK_CHECK_GC(62);
     py::print(get_1, snk_u, q->peek(q_1), q->count());  SNK_DROP(q_1); SNK_CHECK_GC(62);
     // L63: print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))

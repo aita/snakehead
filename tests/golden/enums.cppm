@@ -383,7 +383,7 @@ struct Unit : Object {
 };
 
 // L60: def weight(n: int) -> int:
-SNK_SMALL Int weight(Int n);
+SNK_SMALL std::int64_t weight(std::int64_t n);
 
 // L64: def greet(s: str) -> str:
 SNK_SMALL str greet(str s);

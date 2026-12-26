@@ -8,6 +8,7 @@
 // A generator dropped inside its try or with runs its cleanups at gc.collect(), at the latest.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generator_closed_at_collect;
@@ -187,10 +188,10 @@ struct plain final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L50: def use(k: int) -> None:
-void use(Int k);
+void use(std::int64_t k);
 
 // L60: def deep(n: int) -> int:
-Int deep(Int n);
+Int deep(std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

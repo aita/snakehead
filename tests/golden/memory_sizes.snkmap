@@ -122,8 +122,8 @@ l 236 237
 f 175 238 81 byte_seqs
 241 114 def main() -> None:
 246 115 print(small_repeats())
-249 116 n = 10**18   # 8 * 10**18 bytes as list elements (10**18 bytes of a str is below 2**60)
-250 117 lists(n)
-251 118 strs(2**61)
-252 119 byte_seqs(2**61)
-f 242 253 114 main
+248 116 n = 10**18   # 8 * 10**18 bytes as list elements (10**18 bytes of a str is below 2**60)
+249 117 lists(n)
+250 118 strs(2**61)
+251 119 byte_seqs(2**61)
+f 242 252 114 main

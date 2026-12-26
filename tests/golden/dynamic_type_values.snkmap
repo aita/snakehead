@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file dynamic_type_values.cppm dynamic_type_values.py
-25 2 class P:
-38 7 class Q(P):
-g 75
-76 7 class Q(P):
+26 2 class P:
+39 7 class Q(P):
+g 76
+77 7 class Q(P):
 file dynamic_type_values.impl.cpp dynamic_type_values.py
-23 3 def __init__(self, x):
-25 4 self.x = x
-29 11 def make(t, v):
+24 3 def __init__(self, x):
+26 4 self.x = x
+30 11 def make(t, v):
 36 12 return t(v)
-f 30 52 11 make
+f 31 52 11 make
 55 0 
 65 15 t = Q
 67 16 print(t.__name__, t)

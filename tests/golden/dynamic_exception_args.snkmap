@@ -8,19 +8,19 @@ file dynamic_exception_args.impl.cpp dynamic_exception_args.py
 f 28 39 6 f
 42 12 def total(n):
 46 13 t = 0
-49 14 for i in range(n):
-60 15 t += i
-71 16 return t
-f 43 72 12 total
-75 19 for v in (0, 1, "s"):
-99 20 try:
-101 21 print(f(v), total(3))
-l 100 105
-107 23 print(e.args, e.args[1], len(e.args))
-118 24 a = e.args
-123 25 print(a, repr(e), [x for x in e.args])
-141 26 x, y = e.args
-150 27 print(x, y)
-l 106 153
-f 76 156 1 <module>
-160 19 for v in (0, 1, "s"):
+47 14 for i in range(n):
+50 15 t += i
+53 16 return t
+f 43 54 12 total
+57 19 for v in (0, 1, "s"):
+81 20 try:
+83 21 print(f(v), total(3))
+l 82 87
+89 23 print(e.args, e.args[1], len(e.args))
+100 24 a = e.args
+105 25 print(a, repr(e), [x for x in e.args])
+123 26 x, y = e.args
+132 27 print(x, y)
+l 88 135
+f 58 138 1 <module>
+142 19 for v in (0, 1, "s"):

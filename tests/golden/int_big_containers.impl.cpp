@@ -37,14 +37,14 @@ Int lambda_closure_1::operator()(Int x)
 }
 
 // L3: def attempt(k: int, a: int) -> None:
-void attempt(Int k, Int a)
+void attempt(std::int64_t k, Int a)
 {
     SNK_DEF("attempt", 3, void);
 
     list<Int> xs{a, 3, -a, a + 1, 3};
     set<Int> s = set<Int>{a, 3, a + 1};
     dict<Int, Int> d = dict<Int, Int>{{a, a}, {3, a + 1}};
-            SNK_ROOTS(k, a, xs, s, d, (list<Int>) snk_u, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3,
+            SNK_ROOTS(a, xs, s, d, (list<Int>) snk_u, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3,
                     (Int) item_1, (list<Int>) tmp_4, (Int) tmp_5, (list<Int>) tmp_6,
                     (set<Int>) tmp_7, (Int) snk_u_3, (set<Int>) comp, (Int) x_2,
                     (list<Int>) snk_u_4, (list<Int>) comp_2, (Int) x_3, (std::pair<Int, Int>) t,
@@ -240,7 +240,7 @@ void main()
                 const std::int64_t k_end_1 = py::range_block_end(k, 20, 1);
                 for (; k < k_end_1; k++) {  SNK_GC();
                     SNK_TRY {
-                        int_big_containers::attempt(py::small(k), a);  SNK_CHECK(52);
+                        int_big_containers::attempt(k, a);  SNK_CHECK(52);
                     } SNK_EXCEPT_OF(Exception, (OverflowError, ValueError, MemoryError, KeyError),
                             e) {
                         // L54: print(k, a, type(e).__name__, e)

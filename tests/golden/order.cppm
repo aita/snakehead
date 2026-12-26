@@ -14,6 +14,7 @@
 // - calls that can raise become a temporary and a check, also under `and`.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module order;
@@ -39,7 +40,7 @@ struct Counter : Object {
     SNK_SMALL void init_();
 
     // L16: def bump(self, by: int) -> int:
-    SNK_SMALL Int bump(Int by);
+    SNK_SMALL Int bump(std::int64_t by);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -53,13 +54,13 @@ struct Empty : Exception {
 };
 
 // L25: def trace(label: str, v: int) -> int:
-SNK_SMALL Int trace(str label, Int v);
+SNK_SMALL std::int64_t trace(str label, std::int64_t v);
 
 // L30: def pair(first: int, second: int) -> int:
-SNK_SMALL Int pair(Int first, Int second);
+SNK_SMALL std::int64_t pair(std::int64_t first, std::int64_t second);
 
 // L34: def must(v: int) -> int:
-Int must(Int v);
+std::int64_t must(std::int64_t v);
 
 // L40: def main() -> None:
 void main();

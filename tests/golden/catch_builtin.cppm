@@ -10,6 +10,7 @@
 // finally and a with.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module catch_builtin;
@@ -57,16 +58,16 @@ struct Manager : Object {
 Int lookup(dict<str, Int> d, str k);
 
 // L34: def element(xs: list[int], i: int) -> int:
-SNK_SMALL Int element(list<Int> xs, Int i);
+SNK_SMALL Int element(list<Int> xs, std::int64_t i);
 
 // L38: def nested(xs: list[int], i: int) -> int:
-Int nested(list<Int> xs, Int i);
+Int nested(list<Int> xs, std::int64_t i);
 
 // L46: def divide(a: int, b: int) -> int:
-Int divide(Int a, Int b);
+std::int64_t divide(std::int64_t a, std::int64_t b);
 
 // L54: def either(d: dict[str, int], xs: list[int], k: str, i: int) -> int:
-Int either(dict<str, Int> d, list<Int> xs, str k, Int i);
+Int either(dict<str, Int> d, list<Int> xs, str k, std::int64_t i);
 
 // L62: def anything(xs: list[int]) -> str:
 str anything(list<Int> xs);
@@ -75,10 +76,10 @@ str anything(list<Int> xs);
 Int broad(str s);
 
 // L77: def check(n: int) -> int:
-Int check(Int n);
+std::int64_t check(std::int64_t n);
 
 // L85: def checked(n: int) -> str:
-str checked(Int n);
+str checked(std::int64_t n);
 
 // L94: def cleanup(xs: list[int]) -> int:
 Int cleanup(list<Int> xs);
@@ -90,7 +91,7 @@ Int managed(list<Int> xs, bool swallow);
 Int outer_catches(dict<str, Int> d);
 
 // L124: def asserts(n: int) -> str:
-str asserts(Int n);
+str asserts(std::int64_t n);
 
 // L132: def main() -> None:
 void main();

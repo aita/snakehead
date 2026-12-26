@@ -103,12 +103,12 @@ void divide(list<str> out_, Int n)
 }
 
 // L24: def deep(n: int) -> int:
-Int deep(Int n)
+Int deep(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("deep", 24, Int);
 
     // L25: return 0 if n == 0 else 1 + deep(n - 1)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) deep_1);
+    Int value_1;  SNK_ROOTS(value_1, (Int) deep_1);
     if (n == 0) {
         value_1 = Int(0);  SNK_KEEP(value_1);
     } else {

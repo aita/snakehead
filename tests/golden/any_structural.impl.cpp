@@ -10,6 +10,7 @@
 // overloaded function whose implementation returns Any.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -31,12 +32,12 @@ SNK_SMALL void Shape::init_(str name)
 }
 
 // L15: def __init__(self, name: str, sides: int) -> None:
-SNK_SMALL void Polygon::init_(str name, Int sides)
+SNK_SMALL void Polygon::init_(str name, std::int64_t sides)
 {
     SNK_DEF("__init__", 15, void);
 
     Shape::init_(name);
-    this->sides = py::stored<Int>(this, sides);
+    this->sides = sides;
 }
 
 // L21: def __init__(self) -> None:

@@ -48,7 +48,7 @@ Int _decorated_fib(Int n)
 namespace snk::functools_cache {
 
 // L7: e def fib(n: int) -> int:
-Int snk_h_cached_fib(Int how, Int n)
+Int snk_h_cached_fib(std::int64_t how, Int n)
 {
     SNK_LIB_FRAME(Int);
 
@@ -134,7 +134,7 @@ SNK_SMALL str _decorated_small(Int x, str y, double z)
 namespace snk::functools_cache {
 
 // L12: cache(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
-str snk_h_cached_small(Int how, Int x, str y, double z)
+str snk_h_cached_small(std::int64_t how, Int x, str y, double z)
 {
     SNK_LIB_FRAME(str);
 
@@ -228,7 +228,7 @@ SNK_SMALL void _decorated_say(str s)
 namespace snk::functools_cache {
 
 // L18: tools.lru_cache def say(s: str) -> None:
-void snk_h_cached_say(Int how, str s)
+void snk_h_cached_say(std::int64_t how, str s)
 {
     SNK_LIB_FRAME(void);
 
@@ -301,9 +301,9 @@ void snk_h_clear_say()
 namespace snk::functools_cache {
 
 // L23: @lru_cache(maxsize=0) def zero(x: int) -> int:
-SNK_SMALL Int _decorated_zero(Int x)
+SNK_SMALL std::int64_t _decorated_zero(std::int64_t x)
 {
-    SNK_DEF("zero", 23, Int);
+    SNK_DEF("zero", 23, std::int64_t);
 
     py::print("zero");
     return x;
@@ -314,15 +314,15 @@ SNK_SMALL Int _decorated_zero(Int x)
 namespace snk::functools_cache {
 
 // L23: cache(maxsize=0) def zero(x: int) -> int:
-Int snk_h_cached_zero(Int how, Int x)
+std::int64_t snk_h_cached_zero(std::int64_t how, std::int64_t x)
 {
-    SNK_LIB_FRAME(Int);
+    SNK_LIB_FRAME(std::int64_t);
 
     functools_cache::snk_h_misses_zero += 1;
     functools_cache::snk_h_misses_zero = py::stored_global<Int>(functools_cache::snk_h_misses_zero);
 
     // L23: lru_cache(maxsize=0)
-    Int _decorated_zero_1 = functools_cache::_decorated_zero(x);  SNK_CHECK(23);
+    std::int64_t _decorated_zero_1 = functools_cache::_decorated_zero(x);  SNK_CHECK(23);
     return _decorated_zero_1;
 }
 
@@ -332,7 +332,7 @@ Int snk_h_value_zero(Int x)
     SNK_LIB_FRAME(Int);
 
     // L23: lru_cache(maxsize=0)
-    Int cached_zero_1 = functools_cache::snk_h_cached_zero(2, x);  SNK_CHECK(23);
+    std::int64_t cached_zero_1 = functools_cache::snk_h_cached_zero(2, x.value());  SNK_CHECK(23);
     return cached_zero_1;
 }
 
@@ -342,7 +342,7 @@ SNK_SMALL Int zero(Int x)
     SNK_DEF("zero", 23, Int);
 
     // L23: lru_cache(maxsize=0)
-    Int cached_zero_1 = functools_cache::snk_h_cached_zero(2, x);  SNK_CHECK(23);
+    std::int64_t cached_zero_1 = functools_cache::snk_h_cached_zero(2, x.value());  SNK_CHECK(23);
     return cached_zero_1;
 }
 
@@ -386,7 +386,7 @@ double _decorated_bad(double x)
 namespace snk::functools_cache {
 
 // L29: e def bad(x: float) -> float:
-double snk_h_cached_bad(Int how, double x)
+double snk_h_cached_bad(std::int64_t how, double x)
 {
     SNK_LIB_FRAME(double);
 

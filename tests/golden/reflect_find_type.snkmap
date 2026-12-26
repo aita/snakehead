@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file reflect_find_type.cppm reflect_find_type.py
 0 50 main()
-29 7 class Plugin:
-44 15 class Echo(Plugin):
-55 20 class Other:
+30 7 class Plugin:
+45 15 class Echo(Plugin):
+56 20 class Other:
 file reflect_find_type.impl.cpp reflect_find_type.py
 0 50 main()
 28 8 def __init__(self, n: int) -> None:

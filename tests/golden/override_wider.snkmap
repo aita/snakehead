@@ -5,10 +5,10 @@ file abc.cppm ../../stdlib/abc.py
 70 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file override_wider.cppm override_wider.py
-58 8 class Shape(ABC):
-83 32 class Square(Shape):
-136 56 class Tile(Square):
-165 68 class Mosaic(Tile):
+59 8 class Shape(ABC):
+84 32 class Square(Shape):
+137 56 class Tile(Square):
+166 68 class Mosaic(Tile):
 file override_wider.impl.cpp override_wider.py
 31 33 def grown(self, k: int, twice: bool = False) -> "Square":
 47 34 return Square(self.n + k * (2 if twice else 1))

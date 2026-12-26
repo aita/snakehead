@@ -21,10 +21,10 @@ using py::Any, py::Int, py::RuntimeError, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_set_changed_by_eq.py";
 
 // L4: def __init__(self, x, h):
-void K::init_(Int x, Int h)
+void K::init_(std::int64_t x, std::int64_t h)
 {
-    this->x = py::stored<Int>(this, x);
-    this->h = py::stored<Int>(this, h);
+    this->x = x;
+    this->h = h;
 }
 
 // L8: def __repr__(self):
@@ -41,7 +41,7 @@ str K::repr_()
 // L11: def __hash__(self):
 Int K::hash_()
 {
-    return this->h;
+    return py::small(this->h);
 }
 
 // L14: def __eq__(self, other):
@@ -63,8 +63,8 @@ bool K::eq_(Any other)
         py::dyn::call(tmp_2, {});  SNK_CHECK(16);
     }
     // L17: return self.x == other.x
-    Any snk_u = py::box(this->x);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_3 = py::dyn::is_exactly<K>(other) ? py::box(py::dyn::as_a<K>(other)->x)
+    Any snk_u = py::box(Int(this->x));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_3 = py::dyn::is_exactly<K>(other) ? py::box(Int(py::dyn::as_a<K>(other)->x))
             : py::dyn::getattr(site_x_1, other);
             SNK_KEEP(tmp_3); SNK_DROP(other); SNK_CHECK_GC(17);
     bool tmp_4 = py::dyn::eq(snk_u, tmp_3);  SNK_CHECK(17);
@@ -128,8 +128,7 @@ Any lambda_closure_4::operator()()
         for (; i < i_end_1; i++) {  SNK_GC();
             // L33: [s.add(K(100 + i, i)) for i in range(20)]
             Any snk_u = s->value;  SNK_KEEP(snk_u);
-            Any tmp_1 = py::box(py::init(py::make<K>(), py::small(100 + i), py::small(i)));
-                    SNK_CHECK(33);
+            Any tmp_1 = py::box(py::init(py::make<K>(), 100 + i, i));  SNK_CHECK(33);
             Any tmp_2 = py::dyn::callmethod(site_add_1, snk_u, {tmp_1});
                     SNK_DROP(snk_u); SNK_CHECK(33);
             comp.append(tmp_2);  SNK_CHECK(33);
@@ -184,8 +183,7 @@ Any lambda_closure_8::operator()()
         for (; i < i_end_1; i++) {  SNK_GC();
             // L33: [s.add(K(100 + i, i)) for i in range(20)]
             Any snk_u = s->value;  SNK_KEEP(snk_u);
-            Any tmp_1 = py::box(py::init(py::make<K>(), py::small(100 + i), py::small(i)));
-                    SNK_CHECK(33);
+            Any tmp_1 = py::box(py::init(py::make<K>(), 100 + i, i));  SNK_CHECK(33);
             Any tmp_2 = py::dyn::callmethod(site_add_1, snk_u, {tmp_1});
                     SNK_DROP(snk_u); SNK_CHECK(33);
             comp.append(tmp_2);  SNK_CHECK(33);
@@ -224,8 +222,7 @@ void main()
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(24);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            Any tmp_3 = py::box(py::init(py::make<K>(), py::small(i), py::small(i)));
-                    SNK_CHECK(24);
+            Any tmp_3 = py::box(py::init(py::make<K>(), i, i));  SNK_CHECK(24);
             py::dyn::callmethod(site_add_1, comp, {tmp_3});  SNK_CHECK(24);
         }
     }
@@ -274,9 +271,8 @@ void main()
                     const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
                     for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
                         // L31: {K(i, i % 3) for i in range(5)}
-                        Any tmp_7 =
-                                py::box(py::init(py::make<K>(), py::small(i_2),
-                                py::small(py::mod64(i_2, 3))));  SNK_CHECK(31);
+                        Any tmp_7 = py::box(py::init(py::make<K>(), i_2, py::mod64(i_2, 3)));
+                                SNK_CHECK(31);
                         py::dyn::callmethod(site_add_3, comp_2, {tmp_7});  SNK_CHECK(31);
                     }
                 }
@@ -287,9 +283,8 @@ void main()
                     const std::int64_t i_end_1_3 = py::range_block_end(i_3, 9, 1);
                     for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
                         // L32: {K(i, i % 3) for i in range(3, 9)}
-                        Any tmp_8 =
-                                py::box(py::init(py::make<K>(), py::small(i_3),
-                                py::small(py::mod64(i_3, 3))));  SNK_CHECK(32);
+                        Any tmp_8 = py::box(py::init(py::make<K>(), i_3, py::mod64(i_3, 3)));
+                                SNK_CHECK(32);
                         py::dyn::callmethod(site_add_4, comp_3, {tmp_8});  SNK_CHECK(32);
                     }
                 }

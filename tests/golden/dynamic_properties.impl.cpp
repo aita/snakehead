@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_properties;
@@ -20,9 +21,9 @@ using py::Any, py::AttributeError, py::Int, py::str;
 constexpr const char* snk_file_ = "dynamic_properties.py";
 
 // L3: def __init__(self, x):
-SNK_SMALL void P::init_(Int x)
+SNK_SMALL void P::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = py::small(x);
 }
 
 // L7: def double(self):
@@ -41,7 +42,7 @@ void P::bad()
 }
 
 // L40: def __init__(self, x):
-SNK_SMALL void Q::init_(Int x)
+SNK_SMALL void Q::init_(std::int64_t x)
 {
     SNK_DEF("__init__", 40, void);
 

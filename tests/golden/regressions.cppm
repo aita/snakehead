@@ -81,13 +81,13 @@ struct B : A {
 struct Later : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L28: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L31: def twice(self) -> int:
-    SNK_SMALL Int twice();
+    SNK_SMALL std::int64_t twice();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -116,11 +116,11 @@ struct Plain : Object {
 struct Link : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Link> prev{};
 
     // L125: def __init__(self, n: int, prev: "Link | None") -> None:
-    SNK_SMALL void init_(Int n, Link* prev);
+    SNK_SMALL void init_(std::int64_t n, Link* prev);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -170,7 +170,7 @@ struct Relay : Object {
     Int z{};
 
     // L212: def __init__(self, cb: Callable[[int], int], v: int) -> None:
-    SNK_SMALL void init_(fn<Int(Int)> cb, Int v);
+    SNK_SMALL void init_(fn<Int(Int)> cb, std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -205,13 +205,13 @@ struct generator_with_check final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L23: def uses_later() -> int:
-SNK_SMALL Int uses_later();
+SNK_SMALL std::int64_t uses_later();
 
 // L35: def trace(label: str, v: int) -> int:
 SNK_SMALL Int trace(str label, Int v);
 
 // L40: def comment_ends_in_backslash(n: int) -> int:
-Int comment_ends_in_backslash(Int n);
+std::int64_t comment_ends_in_backslash(std::int64_t n);
 
 // L46: def else_after_jumps() -> None:
 void else_after_jumps();
@@ -241,7 +241,7 @@ SNK_SMALL str literal_choice(bool flag);
 SNK_SMALL str narrowed_branch(B* b);
 
 // L130: def field_or_local(head: Link, fresh: bool) -> int:
-SNK_SMALL Int field_or_local(Link* head, bool fresh);
+SNK_SMALL std::int64_t field_or_local(Link* head, bool fresh);
 
 // L137: def with_plain() -> int:
 Int with_plain();
@@ -257,7 +257,7 @@ struct lambda_closure_0 {
 void main();
 
 // L169: def apply_int(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int apply_int(fn<Int(Int)> f, Int x);
+SNK_SMALL Int apply_int(fn<Int(Int)> f, std::int64_t x);
 
 // L185: lambda v:
 struct lambda_closure_1 {

@@ -8,6 +8,7 @@
 // A generator nested in a method: it may read self, as a closure does.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generator_in_method;
@@ -47,7 +48,7 @@ struct Box : Object {
     Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L10: def items(self) -> list[int]:
     list<Int> items();

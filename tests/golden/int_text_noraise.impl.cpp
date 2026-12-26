@@ -87,9 +87,9 @@ str caught(Int n)
 
 // L32: @noraise
 // L33: def counted(k: i64) -> int:
-Int counted(std::int64_t k)
+std::int64_t counted(std::int64_t k)
 {
-    SNK_DEF("counted", 33, Int);
+    SNK_DEF("counted", 33, std::int64_t);
     SNK_ROOTS((py::stack<D>) d_obj, (D*) print_arg0, (list<std::int64_t>) print_arg1);
 
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
@@ -103,7 +103,7 @@ Int counted(std::int64_t k)
     list<std::int64_t> print_arg1{k};  SNK_KEEP(print_arg1);
     py::print(py::text_of(print_arg0), print_arg1);
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(38);
-    return py::small(t);
+    return t;
 }
 
 // L52: @noraise
@@ -130,8 +130,7 @@ void bounded(Int n, list<Int> xs, str s)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) fixed_1, (str) ranged_1, (str) ranged_2, (str) caught_1, (str) caught_2,
-            (Int) counted_1);
+    SNK_ROOTS((str) fixed_1, (str) ranged_1, (str) ranged_2, (str) caught_1, (str) caught_2);
 
     // L42: print(
     //          fixed(i64(3), True, 1.5),
@@ -281,8 +280,8 @@ void snk_h_top()
             817282u}}; return py::bigint::constant_int(k); }()));
             SNK_KEEP(caught_1); SNK_CHECK(46);
     str caught_2 = int_text_noraise::caught(4);  SNK_KEEP(caught_2); SNK_CHECK(47);
-    Int counted_1 = int_text_noraise::counted(static_cast<std::int64_t>(2));
-            SNK_KEEP(counted_1); SNK_CHECK(48);
+    std::int64_t counted_1 = int_text_noraise::counted(static_cast<std::int64_t>(2));
+            SNK_CHECK(48);
 
     py::print(
             py::line_arg(fixed_1),

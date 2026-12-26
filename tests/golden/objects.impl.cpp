@@ -10,6 +10,7 @@
 // tuples and frozen value dataclasses. The last line indexes past a list (IndexError).
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -26,10 +27,10 @@ using py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "objects.py";
 
 // L10: def __init__(self, name: str, sides: int) -> None:
-SNK_SMALL void Shape::init_(str name, Int sides)
+SNK_SMALL void Shape::init_(str name, std::int64_t sides)
 {
     this->name = py::stored<str>(this, name);
-    this->sides = py::stored<Int>(this, sides);
+    this->sides = sides;
 }
 
 // L14: def describe(self) -> str:

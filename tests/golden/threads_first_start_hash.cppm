@@ -35,10 +35,10 @@ void start();
 struct W : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L27: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L30: def __hash__(self) -> int:
     SNK_SMALL Int hash_();
@@ -60,7 +60,7 @@ void grow();
 SNK_SMALL void start();
 
 // L35: def work(ws: list[W]) -> int:
-Int work(list<W*> ws);
+std::int64_t work(list<W*> ws);
 
 // L47: def main() -> None:
 void main();

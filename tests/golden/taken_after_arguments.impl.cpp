@@ -145,11 +145,11 @@ Iterator<Int>* Bag::snk_u_ZuZuiter_Zu()
 }
 
 // L6: def tr(n: int, x: int) -> int:
-SNK_SMALL Int tr(Int n, Int x)
+SNK_SMALL Int tr(std::int64_t n, Int x)
 {
     SNK_DEF("tr", 6, Int);
 
-    py::print_with(" ", "; ", "tr", n);  SNK_CHECK(7);
+    py::print_with(" ", "; ", "tr", n);
     return x;
 }
 
@@ -621,8 +621,7 @@ void main()
         const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
             Iterator<Int>* taken58_15 = py::make<taken_after_arguments::gen>(py::small(n));
-            Int arg1_of_comp_15 = taken_after_arguments::tr(py::small(n), py::small(n));
-                    SNK_CHECK(58);
+            Int arg1_of_comp_15 = taken_after_arguments::tr(n, py::small(n));  SNK_CHECK(58);
             Int sum_of_comp_5 = arg1_of_comp_15;  SNK_KEEP(sum_of_comp_5);
             Int elt_18;  SNK_KEEP(elt_18);
             Iterator<Int>* generator_11 = taken58_15;  SNK_KEEP(generator_11);

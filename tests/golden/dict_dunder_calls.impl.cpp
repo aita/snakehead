@@ -25,10 +25,10 @@ using py::Exception, py::Int, py::KeyError, py::Optional, py::ValueError, py::di
 constexpr const char* snk_file_ = "dict_dunder_calls.py";
 
 // L7: def __init__(self, x: int, h: int) -> None:
-SNK_SMALL void V::init_(Int x, Int h)
+SNK_SMALL void V::init_(std::int64_t x, std::int64_t h)
 {
-    this->x = py::stored<Int>(this, x);
-    this->h = py::stored<Int>(this, h);
+    this->x = x;
+    this->h = h;
 }
 
 // L11: def __repr__(self) -> str:
@@ -65,13 +65,13 @@ Int V::hash_()
         // L23: raise ValueError("negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 23);
     }
-    return this->h;
+    return py::small(this->h);
 }
 
 // L116: def __init__(self, x: int) -> None:
-void K::init_(Int x)
+void K::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L119: def __repr__(self) -> str:
@@ -81,7 +81,7 @@ str K::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L120: return str(self.x)
-    str tmp_1 = py::to_str(this->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
+    str tmp_1 = py::to_str(Int(this->x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
     return tmp_1;
 }
 
@@ -94,8 +94,8 @@ bool K::eq_(K* other)
     Int item_1{};
     SNK_REQUIRE(dict_dunder_calls::LOG.item(0, item_1), 123);
     dict_dunder_calls::LOG.set_unchecked(0,
-            py::own::mod<1>(py::own::add<1>(py::own::add<1>(item_1 * 31, this->x), Int(1)),
-            Int(1000003)));
+            py::own::mod<1>(py::own::add<1>(py::own::add<1>(item_1 * 31, py::small(this->x)),
+            Int(1)), Int(1000003)));
     // L124: LOG[1] += 1
     Int item_2{};
     SNK_REQUIRE(dict_dunder_calls::LOG.item(1, item_2), 124);
@@ -112,19 +112,19 @@ Int K::hash_()
     Int item_1{};
     SNK_REQUIRE(dict_dunder_calls::LOG.item(0, item_1), 128);
     dict_dunder_calls::LOG.set_unchecked(0,
-            py::own::mod<1>(py::own::add<1>(py::own::add<1>(item_1 * 37, this->x), Int(1)),
-            Int(1000003)));
+            py::own::mod<1>(py::own::add<1>(py::own::add<1>(item_1 * 37, py::small(this->x)),
+            Int(1)), Int(1000003)));
     // L129: LOG[1] += 1
     Int item_2{};
     SNK_REQUIRE(dict_dunder_calls::LOG.item(1, item_2), 129);
     SNK_REQUIRE(dict_dunder_calls::LOG.put(1, item_2 + 1), 129);
-    return py::small((this->x % 7).value() * 8);
+    return py::small(py::mod64(this->x, 7) * 8);
 }
 
 // L168: def __init__(self, x: int) -> None:
-void M::init_(Int x)
+void M::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
     this->act = 0;
 }
 
@@ -148,7 +148,7 @@ bool M::eq_(M* other)
                 // L179: NOW[0][M(100 + i)] = i
                 dict<M*, Int> item_2 = py::unfilled<dict<M*, Int>>();
                 SNK_REQUIRE(dict_dunder_calls::NOW.item(0, item_2), 179);
-                item_2.set(py::init(py::make<M>(), py::small(100 + i)), i);  SNK_CHECK(179);
+                item_2.set(py::init(py::make<M>(), 100 + i), i);  SNK_CHECK(179);
             }
         }
     } else if (act == 3) {
@@ -163,7 +163,7 @@ bool M::eq_(M* other)
 // L184: def __hash__(self) -> int:
 Int M::hash_()
 {
-    return this->x % 10;
+    return py::small(py::mod64(this->x, 10));
 }
 
 // L27: def calls() -> None:
@@ -257,7 +257,7 @@ void grows()
     for (std::int64_t i = 0; i < 12; ) {  SNK_GC_POLL(52);
         const std::int64_t i_end_1 = py::range_block_end(i, 12, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            d.set(py::init(py::make<V>(), py::small(100 + i), py::small(i)), i);  SNK_CHECK(53);
+            d.set(py::init(py::make<V>(), 100 + i, i), i);  SNK_CHECK(53);
         }
     }
     py::print();  SNK_GC();
@@ -396,7 +396,7 @@ void random_calls()
         for (; step < step_end_1; step++) {  SNK_GC();
             seed = py::mod64(seed * 1103515245 + 12345, std::int64_t{2147483648});
             std::int64_t op = py::mod64(py::floordiv64(seed, 65536), 16);
-            K* k = py::init(py::make<K>(), py::small(py::mod64(py::floordiv64(seed, 1048576), 40)));
+            K* k = py::init(py::make<K>(), py::mod64(py::floordiv64(seed, 1048576), 40));
                     SNK_KEEP(k);
             if (op < 6) {
                 d.set(k, step);  SNK_CHECK(141);
@@ -492,7 +492,7 @@ void changed()
             // L202: print(sorted([k.x for k in d]), list(d.values())[-1])
             list<Int> comp;  SNK_KEEP(comp);
             for (M* k : d) {  SNK_KEEP(k); SNK_GC_POLL(202);
-                comp.append(k->x);
+                comp.append(py::small(k->x));
             }
             comp.sort(false);
             list<Int> tmp_3 = d.values_view().list();  SNK_DROP(d); SNK_CHECK(202);

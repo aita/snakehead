@@ -23,16 +23,16 @@ namespace py = snakehead;
 using py::BaseException, py::Exception, py::Generator, py::Int, py::list, py::str;
 
 // L30: def __init__(self, kind: Kind, count: int) -> None:
-SNK_SMALL void Stock::init_(Kind kind, Int count)
+SNK_SMALL void Stock::init_(Kind kind, std::int64_t count)
 {
     this->kind = kind;
-    this->count = py::stored<Int>(this, count);
+    this->count = count;
 }
 
 // L34: def take(self, n: int) -> int:
-Int Stock::take(Int n)
+std::int64_t Stock::take(std::int64_t n)
 {
-    SNK_DEF("take", 34, Int);
+    SNK_DEF("take", 34, std::int64_t);
 
     if (n > this->count) {
         // L36: raise StockError()
@@ -198,11 +198,11 @@ void guarded::snk_h_release()
 
 // L59: @noalloc
 // L60: def clamp(n: int) -> int:
-SNK_SMALL Int clamp(Int n)
+SNK_SMALL std::int64_t clamp(std::int64_t n)
 {
-    SNK_DEF("clamp", 60, Int);
+    SNK_DEF("clamp", 60, std::int64_t);
 
-    return py::min_of<Int>(n, LIMIT);
+    return py::min_of<Int>(n, LIMIT).value();
 }
 
 // L16: def label(self) -> str:

@@ -10,6 +10,7 @@
 // the variable only for bounds proven 64-bit).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module int_range_edge;
@@ -61,7 +62,7 @@ Int walk(Int a, Int b);
 list<Int> down(Int a, Int b);
 
 // L26: def nested(n: int, m: int) -> int:
-Int nested(Int n, Int m);
+Int nested(std::int64_t n, Int m);
 
 // L39: def early(a: int, b: int) -> int:
 Int early(Int a, Int b);

@@ -9,6 +9,7 @@
 // each thread's own.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include <variant>
@@ -68,7 +69,7 @@ inline ::snk::io::BufferedWriter* RAW{};
 void writes(Int who);
 
 // L54: def garbage(turns: int) -> int:
-Int garbage(Int turns);
+Int garbage(std::int64_t turns);
 
 // L65: def main() -> None:
 void main();

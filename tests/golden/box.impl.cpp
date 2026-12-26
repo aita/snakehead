@@ -93,56 +93,30 @@ SNK_SMALL void by_name(Any o, str name, Any value)
 }
 
 // L48: def row(n: int) -> Any:
-Any row(Int n)
+Any row(std::int64_t n)
 {
     SNK_DEF("row", 48, Any);
 
     // L49: return tuple([i * i if i % 2 else str(i) for i in range(n)])
-    list<Any> comp;
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Any) value_1, (Any) tmp_2);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(49);
-            Any value_1;  SNK_KEEP(value_1);
-            if (static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) != 0) {
-                value_1 = py::box(i_big_1 * i_big_1);  SNK_KEEP(value_1);
-            } else {
-                str tmp_1 = py::to_str(i_big_1);  SNK_CHECK(49);
-                value_1 = py::box(tmp_1);  SNK_KEEP(value_1);
-            }
-            comp.append(value_1);  SNK_DROP(value_1); SNK_CHECK(49);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(49);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                comp.append(static_cast<std::int64_t>(static_cast<std::uint64_t>(i) & 1ULL) != 0
-                        ? py::box(Int(i) * Int(i)) : py::box(py::to_str(Int(i))));  SNK_CHECK(49);
-            }
+    list<Any> comp;  SNK_ROOTS(comp, (Any) tmp_1);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(49);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            comp.append(py::mod64(i, 2) != 0 ? py::box(Int(i * i)) : py::box(py::to_str(Int(i))));
+                    SNK_CHECK(49);
         }
     }
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});
-            SNK_KEEP(tmp_2); SNK_DROP(n, comp); SNK_CHECK_GC(49);
-    return tmp_2;
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});
+            SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(49);
+    return tmp_1;
 }
 
 // L52: def other(n: int) -> Any:
-SNK_SMALL Any other(Int n)
+SNK_SMALL Any other(std::int64_t n)
 {
-    SNK_DEF("other", 52, Any);  SNK_ROOTS(n);
+    SNK_DEF("other", 52, Any);
 
-    return n != 0 ? py::box(list<Any>{py::box(n)}) : Any();
+    return n != 0 ? py::box(list<Any>{py::box(Int(n))}) : Any();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

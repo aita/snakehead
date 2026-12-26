@@ -90,15 +90,15 @@ file heapq.cppm ../../stdlib/heapq.py
 file heapq.impl.cpp ../../stdlib/heapq.py
 file sort_listsort.cppm sort_listsort.py
 0 154 main()
-35 13 class Lcg:
-60 85 print(sorted(names, key=lambda s: keys[names.index(s)]))
-69 86 print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
-78 88 idx.sort(key=lambda i: keys[i])
-86 92 print(sorted(words, key=len, reverse=True), sorted(words, key=len))
-100 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
-107 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
-124 113 idx.sort(key=lambda i: xs[i])
-132 116 idx.sort(key=lambda i: xs[i], reverse=True)
+36 13 class Lcg:
+61 85 print(sorted(names, key=lambda s: keys[names.index(s)]))
+70 86 print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
+79 88 idx.sort(key=lambda i: keys[i])
+87 92 print(sorted(words, key=len, reverse=True), sorted(words, key=len))
+101 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
+108 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
+125 113 idx.sort(key=lambda i: xs[i])
+133 116 idx.sort(key=lambda i: xs[i], reverse=True)
 file sort_listsort.impl.cpp sort_listsort.py
 0 154 main()
 34 16 def __init__(self, seed: int) -> None:
@@ -210,34 +210,34 @@ f 347 354 116 <lambda>
 413 112 idx = [i for i in range(n)]
 439 113 idx.sort(key=lambda i: xs[i])
 441 114 row.append(index_signature(idx))
-443 115 idx = [i for i in range(n)]
-469 116 idx.sort(key=lambda i: xs[i], reverse=True)
-471 117 row.append(index_signature(idx))
-474 118 ys = list(xs)
-475 119 ys.sort()
-477 120 row.append(signature(ys))
-480 121 print(kind, row)
-f 358 483 103 big_cases
-486 124 def heapq_cases() -> None:
-497 125 nan = float("nan")
-498 126 xs = [3.0, nan, 1.0, 2.0, nan, 0.5]
-501 127 print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs), heapq.nlargest(9, xs))
-513 128 print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0, xs))
-522 131 ys = [3.0, float("nan"), 1.0, 2.0]
-525 132 print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
-533 133 g = Lcg(11)
-534 134 total = 0
-535 135 for _ in range(2000):
-540 136 size = 2 + g.next() % 90
-542 137 zs: list[float] = []
-543 138 for _ in range(size):
-548 139 zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
-561 140 n = 2 + g.next() % size
-564 141 small = signature(heapq.nsmallest(n, zs))
-568 142 large = signature(heapq.nlargest(n, zs))
-571 143 total = (total * 31 + small * 7 + large) % 1000000007
+444 115 idx = [i for i in range(n)]
+470 116 idx.sort(key=lambda i: xs[i], reverse=True)
+472 117 row.append(index_signature(idx))
+475 118 ys = list(xs)
+476 119 ys.sort()
+478 120 row.append(signature(ys))
+482 121 print(kind, row)
+f 358 485 103 big_cases
+488 124 def heapq_cases() -> None:
+498 125 nan = float("nan")
+499 126 xs = [3.0, nan, 1.0, 2.0, nan, 0.5]
+502 127 print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs), heapq.nlargest(9, xs))
+514 128 print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0, xs))
+523 131 ys = [3.0, float("nan"), 1.0, 2.0]
+526 132 print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
+534 133 g = Lcg(11)
+535 134 total = 0
+536 135 for _ in range(2000):
+541 136 size = 2 + g.next() % 90
+543 137 zs: list[float] = []
+544 138 for _ in range(size):
+549 139 zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
+562 140 n = 2 + g.next() % size
+565 141 small = signature(heapq.nsmallest(n, zs))
+570 142 large = signature(heapq.nlargest(n, zs))
+574 143 total = (total * 31 + small * 7 + large) % 1000000007
 578 144 print("heap paths", total)
-f 487 579 124 heapq_cases
+f 489 579 124 heapq_cases
 582 147 def main() -> None:
 586 148 small_cases()
 587 149 heapq_cases()

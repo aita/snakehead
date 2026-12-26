@@ -10,6 +10,7 @@
 // (None's own __eq__ answers NotImplemented), and so does Snakehead where its other is Any.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module eq_none_container;
@@ -19,7 +20,7 @@ import snakehead;
 namespace snk::eq_none_container {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Object;
 
 }  // namespace snk::eq_none_container
 
@@ -29,10 +30,10 @@ export namespace snk::eq_none_container {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L10: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L13: def __eq__(self, other: Any) -> bool:
     SNK_SMALL bool eq_(Any other);

@@ -29,31 +29,31 @@ constexpr std::int64_t TWO53 = std::int64_t{9007199254740992};
 constexpr std::int64_t ODD = TWO53 + 1;
 
 // L12: def same(n: int) -> bool:
-SNK_SMALL bool same(Int n);
+SNK_SMALL bool same(std::int64_t n);
 
 // L16: def count_below(lo: int, hi: int, n: int) -> int:
-Int count_below(Int lo, Int hi, Int n);
+std::int64_t count_below(std::int64_t lo, std::int64_t hi, std::int64_t n);
 
 // L24: def count_range(n: int) -> int:
-Int count_range(Int n);
+std::int64_t count_range(std::int64_t n);
 
 // L33: def literals(n: int) -> None:
-void literals(Int n);
+void literals(std::int64_t n);
 
 // L40: def limits(top: int, bottom: int) -> None:
 void limits(Int top, Int bottom);
 
 // L47: def negatives(n: int) -> None:
-SNK_SMALL void negatives(Int n);
+SNK_SMALL void negatives(std::int64_t n);
 
 // L52: def counters(n: int) -> None:
-void counters(Int n);
+void counters(std::int64_t n);
 
 // L57: def constants(n: int) -> None:
-SNK_SMALL void constants(Int n);
+SNK_SMALL void constants(std::int64_t n);
 
 // L62: def floats(n: int, m: int) -> None:
-void floats(Int n, Int m);
+void floats(std::int64_t n, std::int64_t m);
 
 // L70: def fixed(top: int) -> None:
 void fixed(Int top);

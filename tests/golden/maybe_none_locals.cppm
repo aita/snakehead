@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -24,7 +25,7 @@ using py::Int, py::Optional, py::dict, py::list, py::str;
 export namespace snk::maybe_none_locals {
 
 // L6: def lst(k: int) -> list[int] | Any:
-SNK_SMALL Optional<list<Int>> lst(Int k);
+SNK_SMALL Optional<list<Int>> lst(std::int64_t k);
 
 // L10: def dct() -> dict[str, int] | Any:
 SNK_SMALL Optional<dict<str, Int>> dct();

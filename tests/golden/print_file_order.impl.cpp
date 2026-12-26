@@ -8,6 +8,7 @@
 // print(..., file=EXPR): the values before the file, whose making may empty what they read.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -35,12 +36,12 @@ SNK_SMALL void W::init_(str name)
 }
 
 // L10: def write(self, s: str) -> int:
-SNK_SMALL Int W::write(str s)
+SNK_SMALL std::int64_t W::write(str s)
 {
-    SNK_DEF("write", 10, Int);  SNK_ROOTS(this, s);
+    SNK_DEF("write", 10, std::int64_t);  SNK_ROOTS(this, s);
 
     ::snk::os::write(1, py::bytes_literal<"">());  SNK_CHECK_GC(11);
-    return py::len(s);
+    return py::len(s).value();
 }
 
 // L15: def v(s: str) -> str:
@@ -131,8 +132,9 @@ void snk_h_top()
     str part_printed_3 = print_file_order::v("b");  SNK_KEEP(part_printed_3); SNK_CHECK(26);
     // L26: print(v("a"), v("b"), sep="-", file=W("w"))
     W* w_1 = py::init(w_obj.make(), "w");  SNK_KEEP(w_1); SNK_CHECK_GC(26);
-    Int part_wrote_2 = w_1->write(py::format(part_printed_2, "-", part_printed_3, "\n"));
+    std::int64_t write_1 = w_1->write(py::format(part_printed_2, "-", part_printed_3, "\n"));
             SNK_DROP(part_printed_3, part_printed_2, w_1); SNK_CHECK_GC(26);
+    std::int64_t part_wrote_2 = write_1;
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             print_file_order::p});  SNK_CHECK(27);
 }

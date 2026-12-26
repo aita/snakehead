@@ -9,6 +9,7 @@
 // when it was made; its first iterable is taken when it is made.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -45,11 +46,11 @@ struct lambda_closure_46 {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     Any dyn_attrs_{};
 
     // L108: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L111: def go(self, k):
     Any go(Int k_arg);
@@ -1373,7 +1374,7 @@ struct _genexpr_127_11_closure_37 {
 };
 
 // L126: def made(n):
-Any made(Int n);
+Any made(std::int64_t n);
 
 // L160: (str(e) + x for x in "bc") print(list(g)) n = 3 for q in (n + x for x in [1, 2]):
 struct _genexpr_160_12_closure_42 {
@@ -1433,17 +1434,12 @@ void snk_h_start();
 
 // the names of class C for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_C_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<C*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<C*>(o)->n = py::stored<Int>(o, x); }, true},
+    {"n", [](Object* o) -> Any { return py::box(Int(static_cast<C*>(o)->n)); }, nullptr, true},
 };
 inline const py::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
 inline const py::dyn::Param snk_dyn_C_params1_[] = {{"k", 0, false}};
 inline const py::dyn::Method snk_dyn_C_methods_[] = {
-    {"__init__", snk_dyn_C_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<C*>(o)->init_(a0_); return Any(); }},
+    {"__init__", snk_dyn_C_params0_, 1, nullptr},
     {"go", snk_dyn_C_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
@@ -1453,10 +1449,7 @@ inline const py::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
         snk_dyn_C_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<C>(), a0_))); }, "C.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<C>};
+        nullptr, "C.__init__", 0, nullptr, 0, &py::dyn::clone_object<C>};
 inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_genexp_reads

@@ -392,7 +392,7 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
   in
   walk [] 0 body;
   let decisions = Hashtbl.create 32 and raw_loops = Hashtbl.create 8 in
-  let ranges = lazy (if raw then Ranges.analyse ~fields:Field_ranges.range ~params body else Ranges.analyse ~params body) in
+  let ranges = lazy (if raw then Ranges.analyse ~fields:Field_ranges.range ~given:Field_ranges.given ~gives:Field_ranges.gives ~params body else Ranges.analyse ~params body) in
   Hashtbl.iter (fun vid occs ->
       let v = Hashtbl.find vars vid in
       let paths = List.map snd occs in
@@ -480,7 +480,7 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
      assigned (`=`) and updated by `+= -= *= &= |= ^=` and `//= %= <<= >>=` (the last tested
      where they raise, before the store) *)
   (* one with values past the small ints makes a big int where an int is wanted, which Effects knows of what the body says by itself
-     alone, without the ranges of the program's fields *)
+     alone, without the ranges of the program's fields and parameters *)
   let alone = lazy (Ranges.analyse ~params body) in
   let by_itself v = match Ranges.local (Lazy.force alone) v with Some { held = Ranges.H64; _ } -> true | _ -> false in
   if raw && !Syntax.Int_mode.bigint then

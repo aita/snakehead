@@ -33,7 +33,7 @@ struct Kept : Object {
     std::int64_t n{};
 
     // L10: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L13: def greatest(self) -> int:
     SNK_SMALL Int greatest();
@@ -51,22 +51,22 @@ struct Kept : Object {
 };
 
 // L31: def greatest(n: int) -> int:
-SNK_SMALL Int greatest(Int n);
+SNK_SMALL Int greatest(std::int64_t n);
 
 // L35: def least(n: int) -> int:
-SNK_SMALL Int least(Int n);
+SNK_SMALL Int least(std::int64_t n);
 
 // L39: def chosen(b: bool, n: int) -> int:
-SNK_SMALL Int chosen(bool b, Int n);
+SNK_SMALL Int chosen(bool b, std::int64_t n);
 
 // L44: def direct(b: bool, n: int) -> int:
-SNK_SMALL Int direct(bool b, Int n);
+SNK_SMALL Int direct(bool b, std::int64_t n);
 
 // L48: def loop(n: int) -> int:
-Int loop(Int n);
+Int loop(std::int64_t n);
 
 // L55: def both(b: bool, n: int) -> tuple[int, list[int]]:
-SNK_SMALL std::pair<Int, list<Int>> both(bool b, Int n);
+SNK_SMALL std::pair<Int, list<Int>> both(bool b, std::int64_t n);
 
 // L60: def main() -> None:
 void main();

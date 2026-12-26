@@ -99,10 +99,10 @@ struct C : Object {
     static constexpr bool R = true;
 
     // L14: class C:
-    virtual Int snk_h_get0_A();
+    virtual std::int64_t snk_h_get0_A();
 
     // L14: class C:
-    virtual Int snk_h_get0_B();
+    virtual std::int64_t snk_h_get0_B();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -115,13 +115,13 @@ struct E : C {
     static constexpr std::int64_t B = 6;
 
     // L27: def both(self) -> int:
-    SNK_SMALL Int both();
+    SNK_SMALL std::int64_t both();
 
     // L24: class E(C):
-    SNK_SMALL Int snk_h_get0_A() override;
+    SNK_SMALL std::int64_t snk_h_get0_A() override;
 
     // L24: class E(C):
-    SNK_SMALL Int snk_h_get0_B() override;
+    SNK_SMALL std::int64_t snk_h_get0_B() override;
 
     void trace_fields(py::Tracer& t) const;
 };

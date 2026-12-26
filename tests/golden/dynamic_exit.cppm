@@ -9,6 +9,7 @@
 // returns, asked while the exception is handled.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -177,7 +178,7 @@ void go(W* m);
 Any noexc(W* m);
 
 // L50: def fin(m: W):
-Int fin(W* m);
+std::int64_t fin(W* m);
 
 // L81: def callit(o):
 SNK_SMALL Any callit(Any o);

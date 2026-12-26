@@ -48,10 +48,10 @@ struct Bad : Object {
 struct Odd : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L13: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L16: def __eq__(self, o: object) -> bool:
     bool eq_(Odd* o);
@@ -85,7 +85,7 @@ struct Box : Object {
 };
 
 // L33: def show(k: int) -> None:
-void show(Int k);
+void show(std::int64_t k);
 
 // L71: def main() -> None:
 void main();

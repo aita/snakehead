@@ -7,6 +7,7 @@
 // Files left open: written at the program's end, however they are held.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -19,7 +20,7 @@ import io;
 namespace snk::io_unclosed {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::bytes, py::str;
+using py::Object, py::bytes, py::str;
 
 }  // namespace snk::io_unclosed
 
@@ -45,7 +46,7 @@ inline ::snk::io::BufferedWriter* kept{};
 
 // L19: def many(n: int) -> int:
 // More files than a process may have open, each dropped: closed as the program goes on.
-Int many(Int n);
+std::int64_t many(std::int64_t n);
 
 // L28: def main() -> None:
 void main();

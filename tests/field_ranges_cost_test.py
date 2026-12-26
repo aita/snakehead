@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""What the ranges of fields (Semantic.Field_ranges) cost the compiler on programs made to need many rounds: thousands of
+"""What the ranges of fields, parameters and results (Semantic.Field_ranges) cost the compiler on programs made to need many rounds: thousands of
 constants beside a counter, fields that wait for each other in a chain, many methods, many branches. Each program's C++
 is written within a limit far above what it takes (a tenth of a second or a few) and far below a round for each constant.
 
@@ -27,7 +27,15 @@ def programs() -> dict[str, str]:
     table = ", ".join(str((i * 2654435761 + 12345) % 2**32) for i in range(4096))
     waits = [f"self.f{i} = self.f{i - 1} + 1" for i in range(399, 0, -1)]
     methods = [f"\n    def m{i}(self) -> None:\n        self.f{i} = self.f{(i - 1) % 200} + 1" for i in range(200)]
+    # each function calls the next two with more than it was given; the last calls the first
+    ring = "\n".join(f"def f{i}(a: int, b: int = {i}) -> int:\n    if a == {i}:\n        return b\n    return f{(i + 1) % 600}(a + 1, b - a) + f{(i + 7) % 600}(a + {i % 5}, b=a)\n\n" for i in range(600))
+    chain = "\n".join(f"def g{i}(a: int) -> int:\n    return g{i + 1}(a + 1) % {1000 + i}\n\n" for i in range(800)) + "\ndef g800(a: int) -> int:\n    return a\n\n"
+    classes = "\n".join(f"class C{i}{f'(C{i - 1})' if i else ''}:\n" + "".join(
+        f"    def m{j}(self, n: int, k: int) -> int:\n        return self.m{(j + 1) % 8}(n - 1, k + {i}) if n > 0 else k % {100 + i}\n\n" for j in range(8)) + "\n" for i in range(60))
     return {
+        "600 functions that call each other with growing arguments": f"{ring}\nprint(f1(1) if len('ab') == 3 else 0)\n",
+        "800 functions in a chain": f"{chain}\nprint(g0(1))\n",
+        "60 classes that override 8 methods": f"{classes}\nprint(C5().m0(3, 1), C59().m1(2, 2))\n",
         "a table of 4096 constants beside a counter": program(2, ["self.f0 += 1", f"t = [{table}]", "self.f1 = t[n % len(t)] & 65535"]),
         "1600 remainders by other constants": program(2, ["self.f0 += 1", *(f"self.f1 = self.f0 % {1000 + 7 * i}" for i in range(1600))]),
         "a chain of 400 fields, the first a counter": program(400, [*waits, "self.f0 += 1"]),

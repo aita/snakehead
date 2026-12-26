@@ -11,6 +11,7 @@
 //         behind.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -84,7 +85,7 @@ str first(::snk::subprocess::_snk_class_Popen_str* p, str text);
 list<Int> sizes(list<::snk::subprocess::CompletedProcess<bytes>*> done);
 
 // L36: def open_files() -> int:
-Int open_files();
+std::int64_t open_files();
 
 // L47: def let_go() -> None:
 void let_go();

@@ -22,15 +22,15 @@ using py::Int, py::KeyError, py::dict;
 constexpr const char* snk_file_ = "dataclass_key_no_repr.py";
 
 // L6: def __init__(self, x: int) -> None:
-SNK_SMALL void K::init_(Int x)
+SNK_SMALL void K::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L9: def __hash__(self) -> int:
 SNK_SMALL Int K::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // L12: def __eq__(self, o: object) -> bool:

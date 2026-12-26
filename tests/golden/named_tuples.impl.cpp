@@ -215,9 +215,9 @@ bool Marked::ge_(const Marked& other) const
 }
 
 // L35: def shift(p: Point, dx: int) -> Point:
-SNK_SMALL Point shift(const Point& p, Int dx)
+SNK_SMALL Point shift(const Point& p, std::int64_t dx)
 {
-    return {p.x + dx, p.y};
+    return {p.x + py::small(dx), p.y};
 }
 
 // L39: def main() -> None:

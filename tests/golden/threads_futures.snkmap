@@ -96,8 +96,8 @@ l 313 317
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_futures.cppm threads_futures.py
 0 107 main()
-29 7 class Node:
-66 70 return sorted(xs, key=lambda x: len(pool.submit(job, x).result()))
+30 7 class Node:
+67 70 return sorted(xs, key=lambda x: len(pool.submit(job, x).result()))
 file threads_futures.impl.cpp threads_futures.py
 0 107 main()
 29 8 def __init__(self, n: int, next: Node | None) -> None:

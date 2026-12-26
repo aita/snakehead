@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file taken_after_arguments.cppm taken_after_arguments.py
-28 11 class Bag:
-42 21 def gen(n: int) -> Iterator[int]:
-70 15 def __iter__(self) -> Iterator[int]:
-108 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
-115 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
+29 11 class Bag:
+43 21 def gen(n: int) -> Iterator[int]:
+71 15 def __iter__(self) -> Iterator[int]:
+109 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
+116 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
 file taken_after_arguments.impl.cpp taken_after_arguments.py
 37 22 for i in range(n):
 41 23 print("gen", i, end="; ")
@@ -59,6 +59,6 @@ l 589 613
 615 57 print(e)
 l 614 617
 619 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
-f 205 638 40 main
-641 61 main()
-f 642 646 1 <module>
+f 205 637 40 main
+640 61 main()
+f 641 645 1 <module>

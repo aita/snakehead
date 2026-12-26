@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -126,7 +127,7 @@ template <> inline bytes first<bytes>(std::variant<Pattern<bytes>*, bytes, std::
 }
 
 // L33: def plain(x: str | bytes | Pattern[str] | Pattern[bytes]) -> int:
-SNK_SMALL Int plain(std::variant<Pattern<bytes>*, Pattern<str>*, bytes, str> x);
+SNK_SMALL std::int64_t plain(std::variant<Pattern<bytes>*, Pattern<str>*, bytes, str> x);
 
 // L41: def main() -> None:
 void main();

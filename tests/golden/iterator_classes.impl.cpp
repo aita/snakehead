@@ -29,9 +29,9 @@ using py::Generator, py::Int, py::Iterator, py::Optional, py::StopIteration, py:
 constexpr const char* snk_file_ = "iterator_classes.py";
 
 // L45: def __init__(self, n: int) -> None:
-SNK_SMALL void Bag::init_(Int n)
+SNK_SMALL void Bag::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L48: def __iter__(self) -> Count:
@@ -321,10 +321,10 @@ bool Broken_Zusnk_iterate::next(Int& out)
 }
 
 // L8: def __init__(self, stop: int) -> None:
-void Count::init_(Int stop)
+void Count::init_(std::int64_t stop)
 {
     this->i = 0;
-    this->stop = py::stored<Int>(this, stop);
+    this->stop = stop;
 }
 
 // L12: def __iter__(self) -> "Count":
@@ -338,11 +338,11 @@ Int Count::snk_u_ZuZunext_Zu()
 {
     SNK_DEF("__next__", 15, Int);
 
-    if (py::small(this->i) >= this->stop) {
+    if (this->i >= this->stop) {
         // L17: raise StopIteration
         SNK_RAISE(py::exception_with<StopIteration>(), 17);
     }
-    this->i = py::counted(this->i, 1, "Count.i");
+    this->i += 1;
     return py::small(this->i);
 }
 

@@ -12,6 +12,7 @@
 // is left to ask.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -251,21 +252,21 @@ SNK_SMALL double Vec::snk_u_ZuZurmatmul_Zu(list<Int> k) const
 }
 
 // L86: def num(n: int) -> int:
-SNK_SMALL Int num(Int n)
+SNK_SMALL std::int64_t num(std::int64_t n)
 {
-    SNK_DEF("num", 86, Int);
+    SNK_DEF("num", 86, std::int64_t);
 
-    py::print("num", n);  SNK_CHECK(87);
+    py::print("num", n);
     return n;
 }
 
 // L91: def delta(n: int) -> Delta:
-SNK_SMALL Delta* delta(Int n)
+SNK_SMALL Delta* delta(std::int64_t n)
 {
-    SNK_DEF("delta", 91, Delta*);  SNK_ROOTS(n);
+    SNK_DEF("delta", 91, Delta*);
 
-    py::print("delta", n);  SNK_CHECK_GC(92);
-    return py::init(py::make<Delta>(), n);
+    py::print("delta", n);  SNK_GC();
+    return py::init(py::make<Delta>(), py::small(n));
 }
 
 // operators_reflected.py's top, which the initialisation runs.
@@ -280,13 +281,12 @@ void snk_h_top()
             (py::stack<Delta>) delta_obj_5, (py::stack<Delta>) delta_obj_6,
             (py::stack<Delta>) delta_obj_7, (py::stack<Delta>) delta_obj_8,
             (py::stack<Delta>) delta_obj_9, (py::stack<Delta>) delta_obj_10,
-            (py::stack<Delta>) delta_obj_11, (Int) num_1, (Delta*) delta_1, (Delta*) self_1,
-            (Delta*) print_arg0, (str) print_arg1, (str) print_arg2, (Date*) _add_1, (Int) snk_u,
-            (str) _radd_1, (str) _radd_2, (Delta*) _rmul_2, (Delta*) print_arg0_2,
-            (Delta*) print_arg1_2, (Delta*) print_arg2_2, (py::shadow::ErasedWide) held,
-            (Int) bad_item_1, (Delta*) self_2, (Int) bad_1, (py::shadow::ErasedWide) held_2,
-            (Delta*) d_item_1, (Delta*) self_3, (Delta*) d_1, (Int) _floordiv_2, (str) tmp_3,
-            (Int) _floordiv_3, (str) tmp_4);
+            (py::stack<Delta>) delta_obj_11, (Delta*) delta_1, (Delta*) self_1, (Delta*) print_arg0,
+            (str) print_arg1, (str) print_arg2, (Date*) _add_1, (Int) snk_u, (str) _radd_1,
+            (str) _radd_2, (Delta*) _rmul_2, (Delta*) print_arg0_2, (Delta*) print_arg1_2,
+            (Delta*) print_arg2_2, (py::shadow::ErasedWide) held, (Int) bad_item_1, (Delta*) self_2,
+            (Int) bad_1, (py::shadow::ErasedWide) held_2, (Delta*) d_item_1, (Delta*) self_3,
+            (Delta*) d_1, (Int) _floordiv_2, (str) tmp_3, (Int) _floordiv_3, (str) tmp_4);
 
     py::stack<Delta> delta_obj;  SNK_KEEP(delta_obj);
     py::stack<Delta> delta_obj_1;  SNK_KEEP(delta_obj_1);
@@ -308,16 +308,17 @@ void snk_h_top()
     py::stack<Delta> delta_obj_11;  SNK_KEEP(delta_obj_11);
 
     // L96: print(num(2) * delta(3))
-    Int num_1 = operators_reflected::num(2);  SNK_KEEP(num_1); SNK_CHECK(96);
+    std::int64_t num_1 = operators_reflected::num(2);  SNK_CHECK(96);
     Delta* delta_1 = operators_reflected::delta(3);  SNK_KEEP(delta_1); SNK_CHECK_GC(96);
-    Delta* _rmul_1 = delta_1->snk_u_ZuZurmul_Zu(num_1);  SNK_DROP(delta_1); SNK_CHECK(96);
+    Delta* _rmul_1 = delta_1->snk_u_ZuZurmul_Zu(py::small(num_1));
+            SNK_DROP(delta_1); SNK_CHECK(96);
     str _str_1 = _rmul_1->str_();  SNK_CHECK(96);
     py::print(_str_1);  SNK_CHECK_GC(96);
     // L97: print(delta(3) * num(2))
     Delta* delta_2 = operators_reflected::delta(3);  SNK_CHECK(97);
     Delta* self_1 = delta_2;  SNK_KEEP(self_1);
-    Int num_2 = operators_reflected::num(2);  SNK_CHECK(97);
-    Delta* _mul_1 = self_1->operator*(num_2);  SNK_DROP(self_1); SNK_CHECK(97);
+    std::int64_t num_2 = operators_reflected::num(2);  SNK_CHECK(97);
+    Delta* _mul_1 = self_1->operator*(py::small(num_2));  SNK_DROP(self_1); SNK_CHECK(97);
     str _str_2 = _mul_1->str_();  SNK_CHECK(97);
     py::print(_str_2);  SNK_CHECK_GC(97);
     // L98: print(5 + Delta(2), 5 - Delta(2), "x" - Delta(3))

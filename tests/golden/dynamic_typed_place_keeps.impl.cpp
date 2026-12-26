@@ -21,9 +21,9 @@ using py::Any, py::Int, py::list;
 constexpr const char* snk_file_ = "dynamic_typed_place_keeps.py";
 
 // L9: def __init__(self, n):
-SNK_SMALL void N::init_(Int n)
+SNK_SMALL void N::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // (the __init__ @dataclass generates)
@@ -40,25 +40,27 @@ void Box::post_init_()
 }
 
 // L16: def keep(o: N) -> int:
-SNK_SMALL Int keep(N* o)
+SNK_SMALL std::int64_t keep(N* o)
 {
     dynamic_typed_place_keeps::KEPT.append(o);
     return 1;
 }
 
 // L29: def handed(k):
-SNK_SMALL Int handed(Int k)
+SNK_SMALL std::int64_t handed(std::int64_t k)
 {
-    SNK_DEF("handed", 29, Int);
+    SNK_DEF("handed", 29, std::int64_t);
 
     N* b = py::init(py::make<N>(), k + 1);
-    return dynamic_typed_place_keeps::keep(b);
+    // L31: return keep(b)
+    std::int64_t keep_1 = dynamic_typed_place_keeps::keep(b);  SNK_GC();
+    return keep_1;
 }
 
 // L34: def boxed(k):
-SNK_SMALL Int boxed(Int k)
+SNK_SMALL std::int64_t boxed(std::int64_t k)
 {
-    SNK_DEF("boxed", 34, Int);  SNK_ROOTS((py::stack<Box>) box_obj, (N*) b);
+    SNK_DEF("boxed", 34, std::int64_t);  SNK_ROOTS((py::stack<Box>) box_obj, (N*) b);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     N* b = py::init(py::make<N>(), k + 20);  SNK_KEEP(b);
@@ -66,7 +68,7 @@ SNK_SMALL Int boxed(Int k)
 }
 
 // L39: def back(k):
-SNK_SMALL N* back(Int k)
+SNK_SMALL N* back(std::int64_t k)
 {
     SNK_DEF("back", 39, N*);
 
@@ -76,9 +78,9 @@ SNK_SMALL N* back(Int k)
 }
 
 // L45: def fill(k):
-SNK_SMALL Int fill(Int k)
+SNK_SMALL std::int64_t fill(std::int64_t k)
 {
-    SNK_DEF("fill", 45, Int);
+    SNK_DEF("fill", 45, std::int64_t);
 
     py::stack<N> n_obj;
     py::stack<N> n_obj_1;
@@ -93,23 +95,22 @@ void main()
     SNK_DEF("main", 51, void);
 
     list<N*> got;
-    Int total = 0;
-            SNK_ROOTS(got, total, (Int) handed_1, (list<Any>) comp, (py::shadow::ErasedWide) held,
-                    (N*) o, (Any) held58, (list<Any>) comp_2, (N*) o_2, (Any) held58_2);
+    std::int64_t total = 0;
+            SNK_ROOTS(got, (list<Any>) comp, (py::shadow::ErasedWide) held, (N*) o, (Any) held58,
+                    (list<Any>) comp_2, (N*) o_2, (Any) held58_2);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(54);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L55: total += handed(i) + boxed(i)
-            Int handed_1 = dynamic_typed_place_keeps::handed(py::small(i));
-                    SNK_KEEP(handed_1); SNK_CHECK(55);
-            Int boxed_1 = dynamic_typed_place_keeps::boxed(py::small(i));  SNK_CHECK(55);
-            total += handed_1 + boxed_1;  SNK_KEEP(total);
+            std::int64_t handed_1 = dynamic_typed_place_keeps::handed(i);  SNK_CHECK(55);
+            std::int64_t boxed_1 = dynamic_typed_place_keeps::boxed(i);  SNK_CHECK(55);
+            total += handed_1 + boxed_1;
             // L56: got.append(back(i))
-            N* back_1 = dynamic_typed_place_keeps::back(py::small(i));  SNK_CHECK(56);
+            N* back_1 = dynamic_typed_place_keeps::back(i);  SNK_CHECK(56);
             got.append(back_1);
             // L57: total += fill(i + 100)
-            Int fill_1 = dynamic_typed_place_keeps::fill(py::small(i + 100));  SNK_CHECK(57);
-            total += fill_1;  SNK_KEEP(total);
+            std::int64_t fill_1 = dynamic_typed_place_keeps::fill(i + 100);  SNK_CHECK(57);
+            total += fill_1;
         }
     }
     // L58: print(total, [o.n for o in KEPT], [o.n for o in got])
@@ -117,13 +118,13 @@ void main()
     {
         auto&& held = dynamic_typed_place_keeps::KEPT;  SNK_KEEP(held);
         for (N* o : held) {  SNK_KEEP(o); SNK_GC_POLL(58);
-            comp.append(py::box(o->n));  SNK_CHECK(58);
+            comp.append(py::box(Int(o->n)));  SNK_CHECK(58);
         }
     }
     Any held58 = py::box(comp);  SNK_KEEP(held58); SNK_DROP(comp); SNK_GC();
     list<Any> comp_2;  SNK_KEEP(comp_2);
     for (N* o_2 : got) {  SNK_KEEP(o_2); SNK_GC_POLL(58);
-        comp_2.append(py::box(o_2->n));  SNK_CHECK(58);
+        comp_2.append(py::box(Int(o_2->n)));  SNK_CHECK(58);
     }
             SNK_DROP(got);
     Any held58_2 = py::box(comp_2);  SNK_KEEP(held58_2); SNK_DROP(comp_2); SNK_GC();

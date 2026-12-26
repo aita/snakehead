@@ -9,6 +9,7 @@
 // that never runs is checked with the declared type, and says nothing of what holds after it.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -25,7 +26,7 @@ using py::operator*;
 constexpr const char* snk_file_ = "narrowed_by_assignment_asked.py";
 
 // L11: def g(self) -> int:
-SNK_SMALL Int B::g()
+SNK_SMALL std::int64_t B::g()
 {
     return 7;
 }
@@ -126,9 +127,9 @@ SNK_SMALL void displays(std::variant<Int, str> v)
 }
 
 // L73: def subclass(p: A | None, q: A | int) -> int:
-SNK_SMALL Int subclass(A* p, std::variant<A*, Int> q)
+SNK_SMALL std::int64_t subclass(A* p, std::variant<A*, Int> q)
 {
-    SNK_DEF("subclass", 73, Int);
+    SNK_DEF("subclass", 73, std::int64_t);
 
     py::stack<B> b_obj;
     py::stack<B> b_obj_1;
@@ -139,7 +140,7 @@ SNK_SMALL Int subclass(A* p, std::variant<A*, Int> q)
 }
 
 // L80: def looked_up(d: dict[int, int], k: int) -> int:
-SNK_SMALL Int looked_up(dict<Int, Int> d, Int k)
+SNK_SMALL Int looked_up(dict<Int, Int> d, std::int64_t k)
 {
     SNK_DEF("looked_up", 80, Int);
 
@@ -175,8 +176,8 @@ void snk_h_top()
             std::variant<Int, str>{std::in_place_index<1>, "a"});
     Int snk_u_1 = narrowed_by_assignment_asked::after(
             std::variant<Int, str>{std::in_place_index<1>, "a"});
-            SNK_ROOTS(snk_u, snk_u_1, (Int) joined_1, (Int) compared_1, (Int) subclass_1,
-                    (Int) looked_up_1, (Int) looked_up_2);
+            SNK_ROOTS(snk_u, snk_u_1, (Int) joined_1, (Int) compared_1, (Int) looked_up_1,
+                    (Int) looked_up_2);
     Int joined_1 = narrowed_by_assignment_asked::joined(
             std::variant<Int, str>{std::in_place_index<1>, "a"});
             SNK_KEEP(joined_1); SNK_CHECK_GC(96);
@@ -192,9 +193,8 @@ void snk_h_top()
     // L101: print(compared(None, None), subclass(None, 1), floats(None))
     Int compared_1 = narrowed_by_assignment_asked::compared(nullptr, Optional<Int>{py::nothing});
             SNK_KEEP(compared_1); SNK_CHECK(101);
-    Int subclass_1 = narrowed_by_assignment_asked::subclass(nullptr,
-            std::variant<A*, Int>{std::in_place_index<1>, 1});
-            SNK_KEEP(subclass_1); SNK_CHECK(101);
+    std::int64_t subclass_1 = narrowed_by_assignment_asked::subclass(nullptr,
+            std::variant<A*, Int>{std::in_place_index<1>, 1});  SNK_CHECK(101);
     py::print(compared_1, subclass_1,
             narrowed_by_assignment_asked::floats(Optional<double>{py::nothing}));
             SNK_CHECK_GC(101);

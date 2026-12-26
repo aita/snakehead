@@ -25,9 +25,9 @@ using py::Exception, py::Int, py::OverflowError, py::bytes, py::fn, py::list, py
 constexpr const char* snk_file_ = "int_big_conversions.py";
 
 // L6: def big(n: int) -> int:
-SNK_SMALL Int big(Int n)
+SNK_SMALL Int big(std::int64_t n)
 {
-    return py::int_constant<(-std::int64_t{9223372036854775807} - 1)>() - n;
+    return py::int_constant<(-std::int64_t{9223372036854775807} - 1)>() - py::small(n);
 }
 
 // L10: def huge() -> int:

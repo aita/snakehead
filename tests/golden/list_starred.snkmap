@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file list_starred.cppm list_starred.py
 0 221 main()
-28 8 class A:
-44 13 class B:
-60 33 class C(A):
-76 22 def count(n: int) -> Iterator[int]:
+29 8 class A:
+45 13 class B:
+61 33 class C(A):
+77 22 def count(n: int) -> Iterator[int]:
 file list_starred.impl.cpp list_starred.py
 0 221 main()
 g 32

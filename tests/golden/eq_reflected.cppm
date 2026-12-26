@@ -61,7 +61,7 @@ export namespace snk::eq_reflected {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
@@ -69,7 +69,7 @@ struct Base : Object {
     virtual bool ne_(Any other);
 
     // L15: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L18: def __hash__(self) -> int:
     virtual Int hash_();
@@ -121,12 +121,12 @@ struct Deep : Sub {
 struct Left : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L46: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L49: def __eq__(self, other: Any) -> bool:
     SNK_SMALL bool eq_(Any other);

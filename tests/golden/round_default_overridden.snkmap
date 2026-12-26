@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file round_default_overridden.cppm round_default_overridden.py
-25 3 class A:
-39 8 class B(A):
-53 17 class C(B):
-61 21 class D(B):
+26 3 class A:
+40 8 class B(A):
+54 17 class C(B):
+62 21 class D(B):
 file round_default_overridden.impl.cpp round_default_overridden.py
 24 4 def __round__(self, ndigits: int = 1) -> int:
 26 5 return ndigits

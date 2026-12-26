@@ -27,16 +27,15 @@ using py::Any, py::EOFError, py::Exception, py::Int, py::Optional, py::OverflowE
 constexpr const char* snk_file_ = "std_lzma.py";
 
 // L8: def tried(data: bytes, format: int = lzma.FORMAT_AUTO, memlimit: int | None = None) -> str:
-str tried(bytes data, Int format, Optional<Int> memlimit)
+str tried(bytes data, std::int64_t format, Optional<Int> memlimit)
 {
     SNK_DEF("tried", 8, str);
 
     str result = {};
-            SNK_ROOTS(data, format, memlimit, result, (bytes) decompress_1, (str) tmp_1,
-                    (str) tmp_2);
+            SNK_ROOTS(data, memlimit, result, (bytes) decompress_1, (str) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L10: return f"{len(lzma.decompress(data, format, memlimit))} bytes"
-        bytes decompress_1 = ::snk::_lzma::decompress(data, format, memlimit,
+        bytes decompress_1 = ::snk::_lzma::decompress(data, py::small(format), memlimit,
                 Optional<list<Any>>{py::nothing});  SNK_KEEP(decompress_1); SNK_CHECK_GC(10);
         result = py::format(py::len(decompress_1), " bytes");
                 SNK_KEEP(result); SNK_DROP(decompress_1); SNK_GC();
@@ -50,19 +49,19 @@ str tried(bytes data, Int format, Optional<Int> memlimit)
 }
 
 // L15: def chain(filters: list[Any] | None, format: int = lzma.FORMAT_RAW) -> str:
-str chain(Optional<list<Any>> filters, Int format)
+str chain(Optional<list<Any>> filters, std::int64_t format)
 {
     SNK_DEF("chain", 15, str);
-    SNK_ROOTS(filters, format, (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
-            (str) result, (::snk::_lzma::LZMACompressor*) c, (bytes) compress_1, (bytes) flush_1,
-            (bytes) packed, (bytes) back, (str) tmp_1, (str) tmp_2);
+    SNK_ROOTS(filters, (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj, (str) result,
+            (::snk::_lzma::LZMACompressor*) c, (bytes) compress_1, (bytes) flush_1, (bytes) packed,
+            (bytes) back, (str) tmp_1, (str) tmp_2);
 
     py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;  SNK_KEEP(lzmacompressor_obj);
     str result = {};  SNK_KEEP(result);
     SNK_TRY {
         ::snk::_lzma::LZMACompressor* c =
-                py::init_rooted(lzmacompressor_obj.make(), format, -1, Optional<Int>{py::nothing},
-                filters);  SNK_KEEP(c); SNK_CHECK_GC(17);
+                py::init_rooted(lzmacompressor_obj.make(), py::small(format), -1,
+                Optional<Int>{py::nothing}, filters);  SNK_KEEP(c); SNK_CHECK_GC(17);
         // L18: packed = c.compress(b"0123456789" * 90) + c.flush()
         bytes compress_1 = c->compress(py::bytes_literal<"0123456789">() * 90);
                 SNK_KEEP(compress_1); SNK_CHECK_GC(18);
@@ -72,7 +71,7 @@ str chain(Optional<list<Any>> filters, Int format)
         bytes back;  SNK_KEEP(back);
         if (format == ::snk::_lzma::FORMAT_RAW) {
             // L20: back = lzma.decompress(packed, format, filters=filters)
-            bytes decompress_1 = ::snk::_lzma::decompress(packed, format,
+            bytes decompress_1 = ::snk::_lzma::decompress(packed, py::small(format),
                     Optional<Int>{py::nothing}, filters);  SNK_CHECK(20);
             back = decompress_1;  SNK_KEEP(back);
         } else {

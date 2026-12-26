@@ -22,15 +22,15 @@ using py::Any, py::BaseException, py::Exception, py::IndexError, py::Int, py::Ke
 constexpr const char* snk_file_ = "exception_args_outlive.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void K::init_(Int n)
+SNK_SMALL void K::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L12: def __init__(self, k: K, m: int) -> None:
 SNK_SMALL void Own::init_(K* k, Int m)
 {
-    this->m = py::stored<Int>(this, k->n + m);
+    this->m = py::stored<Int>(this, py::small(k->n) + m);
 }
 
 // L17: def __init__(self, k: K) -> None:
@@ -42,10 +42,10 @@ SNK_SMALL void Sup::init_(K* k)
 }
 
 // L29: def f(i: int, how: int) -> None:
-void f(Int i, Int how)
+void f(std::int64_t i, std::int64_t how)
 {
     SNK_DEF("f", 29, void);
-    SNK_ROOTS(i, how, (K*) arg_1, (Sup*) sup_1, (K*) arg_2, (K*) k, (IndexError*) e);
+    SNK_ROOTS((K*) arg_1, (Sup*) sup_1, (K*) arg_2, (K*) k, (IndexError*) e);
 
     if (how == 0) {
         // L30: raise ValueError(K(i))
@@ -106,16 +106,16 @@ void f(Int i, Int how)
 }
 
 // L47: def g(i: int) -> int:
-Int g(Int i)
+Int g(std::int64_t i)
 {
-    SNK_DEF_RECURSIVE("g", 47, Int);  SNK_ROOTS(i, (py::stack<K>) k_obj, (K*) k, (Int) value_1);
+    SNK_DEF_RECURSIVE("g", 47, Int);  SNK_ROOTS((py::stack<K>) k_obj, (K*) k, (Int) value_1);
 
     py::stack<K> k_obj;  SNK_KEEP(k_obj);
     K* k = py::init(k_obj.make(), i);  SNK_KEEP(k); SNK_GC();
     // L49: return k.n * 3 + 1 if i < 5 else g(i - 1) + 1
     Int value_1;  SNK_KEEP(value_1);
     if (i < 5) {
-        value_1 = py::own::add<1>(k->n * 3, Int(1));  SNK_KEEP(value_1);
+        value_1 = Int(k->n * 3 + 1);  SNK_KEEP(value_1);
     } else {
         Int g_1 = exception_args_outlive::g(i - 1);  SNK_CHECK(49);
         value_1 = g_1 + 1;  SNK_KEEP(value_1);
@@ -160,7 +160,7 @@ void main()
                 const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
                     SNK_TRY {
-                        exception_args_outlive::f(py::small(i), py::small(how));  SNK_CHECK(63);
+                        exception_args_outlive::f(i, how);  SNK_CHECK(63);
                     } SNK_EXCEPT_OF(Exception, (Exception, StopIteration), e) {
                         Int s = exception_args_outlive::g(30);  SNK_KEEP(s); SNK_CHECK(65);
                         // L66: print(how, s, [show(a) for a in e.args])

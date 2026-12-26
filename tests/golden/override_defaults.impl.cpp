@@ -51,14 +51,14 @@ void A::show(Int x)
 }
 
 // L5: def f(self, x: int = 1, y: str = "a") -> str:
-str A::snk_h_dflt_f(Int mask, Int x, str y)
+str A::snk_h_dflt_f(std::int64_t mask, Int x, str y)
 {
     SNK_LIB_DEF(str);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         x = 1;
     }
-    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
+    if ((mask & 2) != 0) {
         y = "a";
     }
             SNK_ROOTS(this, x, y, (str) f_1);
@@ -69,11 +69,11 @@ str A::snk_h_dflt_f(Int mask, Int x, str y)
 }
 
 // L8: def g(self, x: float = 1.5) -> float:
-double A::snk_h_dflt_g(Int mask, double x)
+double A::snk_h_dflt_g(std::int64_t mask, double x)
 {
     SNK_LIB_DEF(double);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         x = 1.5;
     }
 
@@ -81,11 +81,11 @@ double A::snk_h_dflt_g(Int mask, double x)
 }
 
 // L11: def h(self, *, k: int = 0) -> int:
-Int A::snk_h_dflt_h(Int mask, Int k)
+Int A::snk_h_dflt_h(std::int64_t mask, Int k)
 {
     SNK_LIB_DEF(Int);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         k = 0;
     }
 
@@ -93,11 +93,11 @@ Int A::snk_h_dflt_h(Int mask, Int k)
 }
 
 // L14: def show(self, x: int = 7) -> None:
-void A::snk_h_dflt_show(Int mask, Int x)
+void A::snk_h_dflt_show(std::int64_t mask, Int x)
 {
     SNK_LIB_DEF(void);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         x = 7;
     }
 
@@ -135,14 +135,14 @@ SNK_SMALL void B::show(Int x)
 }
 
 // L19: def f(self, x: int = 5, y: str = "a") -> str:
-str B::snk_h_dflt_f(Int mask, Int x, str y)
+str B::snk_h_dflt_f(std::int64_t mask, Int x, str y)
 {
     SNK_LIB_DEF(str);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         x = 5;
     }
-    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
+    if ((mask & 2) != 0) {
         y = "a";
     }
             SNK_ROOTS(this, x, y, (str) f_1);
@@ -153,11 +153,11 @@ str B::snk_h_dflt_f(Int mask, Int x, str y)
 }
 
 // L22: def g(self, x: float = 2.5) -> float:
-SNK_SMALL double B::snk_h_dflt_g(Int mask, double x)
+SNK_SMALL double B::snk_h_dflt_g(std::int64_t mask, double x)
 {
     SNK_LIB_DEF(double);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         x = 2.5;
     }
 
@@ -165,11 +165,11 @@ SNK_SMALL double B::snk_h_dflt_g(Int mask, double x)
 }
 
 // L25: def h(self, *, k: int = 3) -> int:
-SNK_SMALL Int B::snk_h_dflt_h(Int mask, Int k)
+SNK_SMALL Int B::snk_h_dflt_h(std::int64_t mask, Int k)
 {
     SNK_LIB_DEF(Int);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         k = 3;
     }
 
@@ -177,11 +177,11 @@ SNK_SMALL Int B::snk_h_dflt_h(Int mask, Int k)
 }
 
 // L28: def show(self, x: int = 8) -> None:
-SNK_SMALL void B::snk_h_dflt_show(Int mask, Int x)
+SNK_SMALL void B::snk_h_dflt_show(std::int64_t mask, Int x)
 {
     SNK_LIB_DEF(void);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         x = 8;
     }
 
@@ -199,14 +199,14 @@ SNK_SMALL str C::f(Int x, str y)
 }
 
 // L33: def f(self, x: int = 9, y: str = "c") -> str:
-SNK_SMALL str C::snk_h_dflt_f(Int mask, Int x, str y)
+SNK_SMALL str C::snk_h_dflt_f(std::int64_t mask, Int x, str y)
 {
     SNK_LIB_DEF(str);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         x = 9;
     }
-    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
+    if ((mask & 2) != 0) {
         y = "c";
     }
             SNK_ROOTS(this, x, y, (str) f_1);

@@ -48,9 +48,9 @@ str Bad::repr_()
 }
 
 // L13: def __init__(self, n: int) -> None:
-SNK_SMALL void Odd::init_(Int n)
+SNK_SMALL void Odd::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L16: def __eq__(self, o: object) -> bool:
@@ -100,11 +100,11 @@ str Box::str_()
 }
 
 // L33: def show(k: int) -> None:
-void show(Int k)
+void show(std::int64_t k)
 {
     SNK_DEF("show", 33, void);
-    SNK_ROOTS(k, (py::stack<Bad>) bad_obj, (py::stack<Box>) box_obj, (list<Bad*>) held36,
-            (dict<Int, Bad*>) held38, (str) tmp_1, (str) _format_1, (str) value_1, (str) _str_1,
+    SNK_ROOTS((py::stack<Bad>) bad_obj, (py::stack<Box>) box_obj, (list<Bad*>) held36,
+            (dict<Int, Bad*>) held38, (str) tmp_1, (str) _format_1, (str) _str_1,
             (dict<Odd*, Int>) tmp_3, (Int) item_1, (Int) tmp_6, (Int) tmp_7, (str) tmp_8,
             (str) tmp_11);
 
@@ -126,9 +126,7 @@ void show(Int k)
     } else if (k == 3) {
         // L42: print(f"a{Bad()}b{k}")
         str _format_1 = bad_obj.make()->format_("");  SNK_KEEP(_format_1); SNK_CHECK_GC(42);
-        str value_1 = py::format("a", _format_1, "b", k);
-                SNK_KEEP(value_1); SNK_DROP(_format_1); SNK_CHECK_GC(42);
-        py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(42);
+        py::print(py::format("a", _format_1, "b", k));  SNK_DROP(_format_1); SNK_CHECK_GC(42);
     } else if (k == 4) {
         // L44: print(Box(Bad(), 1))
         str _str_1 = py::init_rooted(box_obj.make(), py::make<Bad>(), 1)->str_();
@@ -136,9 +134,9 @@ void show(Int k)
         py::print(_str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(44);
     } else if (k == 5) {
         // L46: print([Odd(3)] == [Odd(3)])
-        bool value_2 = py::py_eq(list<Odd*>{py::init(py::make<Odd>(), 3)},
+        bool value_1 = py::py_eq(list<Odd*>{py::init(py::make<Odd>(), 3)},
                 list<Odd*>{py::init(py::make<Odd>(), 3)});  SNK_CHECK_GC(46);
-        py::print(value_2);  SNK_GC();
+        py::print(value_1);  SNK_GC();
     } else if (k == 6) {
         // L48: print(Odd(1) in [Odd(3)])
         bool tmp_2 = py::py_contains(list<Odd*>{py::init(py::make<Odd>(), 3)},
@@ -202,7 +200,7 @@ void main()
         const std::int64_t k_end_1 = py::range_block_end(k, 19, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
-                text_dunders_raise_caught::show(py::small(k));  SNK_CHECK(74);
+                text_dunders_raise_caught::show(k);  SNK_CHECK(74);
             } SNK_EXCEPT(Exception, e) {
                 py::print();
                 // L77: print(k, type(e).__name__, e)

@@ -13,6 +13,7 @@
 // parameter or a comprehension variable of the same name is a name of its own.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module type_checking_annotations;
@@ -46,7 +47,7 @@ struct Page : Object {
 inline ::snk::string::Template* shown{};
 
 // L27: def shifted(math: int) -> int:
-SNK_SMALL Int shifted(Int math);
+SNK_SMALL std::int64_t shifted(std::int64_t math);
 
 // L31: def squares() -> list[int]:
 list<Int> squares();

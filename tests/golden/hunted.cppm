@@ -448,7 +448,7 @@ struct accumulate_twice final : Generator<Int, Optional<Int>, py::NoneType> {
 void narrowed_updates();
 
 // L54: def drop(xs: list[Item], x: Item) -> int:
-SNK_SMALL Int drop(list<Item*> xs, Item* x);
+SNK_SMALL std::int64_t drop(list<Item*> xs, Item* x);
 
 // L59: def removed_between_reads() -> None:
 void removed_between_reads();
@@ -469,10 +469,10 @@ void flag_updates();
 void narrowed_in_values();
 
 // L154: def shade_of(k: int) -> Shade:
-SNK_SMALL Shade* shade_of(Int k);
+SNK_SMALL Shade* shade_of(std::int64_t k);
 
 // L158: def maybe_shade(k: int) -> Shade | None:
-SNK_SMALL Shade* maybe_shade(Int k);
+SNK_SMALL Shade* maybe_shade(std::int64_t k);
 
 // L162: def subclass_branches() -> None:
 void subclass_branches();
@@ -499,7 +499,7 @@ void self_holding_dataclass();
 void none_sent();
 
 // L264: def triangle(n: int) -> list[list[int]]:
-list<list<Int>> triangle(Int n);
+list<list<Int>> triangle(std::int64_t n);
 
 // L272: def negative_literal_index() -> None:
 SNK_SMALL void negative_literal_index();

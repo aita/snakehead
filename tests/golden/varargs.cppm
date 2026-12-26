@@ -13,6 +13,7 @@
 // (IndexError).
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -68,7 +69,7 @@ struct Base : Object {
     static const py::Descriptor descriptor;
 
     // L107: def area(self, *, scale: int = 1) -> int:
-    virtual Int area(Int scale = 1);
+    virtual std::int64_t area(std::int64_t scale = 1);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -79,7 +80,7 @@ struct Child : Base {
     static const py::Descriptor descriptor;
 
     // L112: def area(self, *, scale: int = 1) -> int:
-    SNK_SMALL Int area(Int scale = 1) override;
+    SNK_SMALL std::int64_t area(std::int64_t scale = 1) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -150,10 +151,10 @@ str describe(str label, tuple_of<double> values, str sep = ", ", double scale = 
 void show(tuple_of<str> args);
 
 // L30: def clamp(x: int, /, lo: int = 0, hi: int = 10) -> int:
-SNK_SMALL Int clamp(Int x, Int lo = 0, Int hi = 10);
+SNK_SMALL std::int64_t clamp(std::int64_t x, std::int64_t lo = 0, std::int64_t hi = 10);
 
 // L34: def window(*, width: int, height: int = 2) -> int:
-SNK_SMALL Int window(Int width, Int height = 2);
+SNK_SMALL std::int64_t window(std::int64_t width, std::int64_t height = 2);
 
 // L38: def stats(*xs: int) -> tuple[int, int, int]:
 SNK_SMALL std::tuple<Int, Int, Int> stats(tuple_of<Int> xs);
@@ -171,7 +172,7 @@ SNK_SMALL Int forward(tuple_of<Int> xs);
 list<str> counts(tuple_of<str> words);
 
 // L59: def pick(xs: tuple[int, ...], i: int) -> int:
-SNK_SMALL Int pick(tuple_of<Int> xs, Int i);
+SNK_SMALL Int pick(tuple_of<Int> xs, std::int64_t i);
 
 // L86: def biggest[T: (int, str)](first: T, *more: T) -> T:
 template <class T> T biggest(T first, tuple_of<T> more)
@@ -200,7 +201,7 @@ SNK_SMALL str point(Int x, Int y, Int z = 0);
 SNK_SMALL str head_tail(Int first, tuple_of<Int> others);
 
 // L116: def order(tag: str) -> int:
-SNK_SMALL Int order(str tag);
+SNK_SMALL std::int64_t order(str tag);
 
 // L124: def add(*xs: int, extra: int = 0) -> int:
 struct add_closure_0 {

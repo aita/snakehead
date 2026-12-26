@@ -9,6 +9,7 @@
 // methods, what changing one while it is iterated does, and the errors.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -66,7 +67,7 @@ struct P : Object {
 void show(str what, ::snk::collections::deque<Int>* d);
 
 // L29: def mutate(how: int) -> None:
-void mutate(Int how);
+void mutate(std::int64_t how);
 
 // L61: def errors() -> None:
 void errors();

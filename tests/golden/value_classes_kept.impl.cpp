@@ -373,9 +373,9 @@ bool each::next(Counted*& out)
 }
 
 // L233: def set_x(o: Stored, x: int) -> None:
-SNK_SMALL void set_x(Stored* o, Int x)
+SNK_SMALL void set_x(Stored* o, std::int64_t x)
 {
-    o->x = py::stored<Int>(o, x);
+    o->x = py::small(x);
 }
 
 // L247: def through(o: object) -> bool:

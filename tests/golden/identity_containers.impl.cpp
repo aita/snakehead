@@ -9,6 +9,7 @@
 // a field, an item, one narrowed from None, a module's.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -33,7 +34,7 @@ void Box::init_(list<Int> items, Optional<dict<str, Int>> names)
 }
 
 // L14: def grown(xs: list[int], n: int) -> list[int]:
-SNK_SMALL list<Int> grown(list<Int> xs, Int n)
+SNK_SMALL list<Int> grown(list<Int> xs, std::int64_t n)
 {
     SNK_DEF("grown", 14, list<Int>);
 

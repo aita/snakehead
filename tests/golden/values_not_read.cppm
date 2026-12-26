@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include <variant>
@@ -27,26 +28,27 @@ export namespace snk::values_not_read {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     py::member<P> o{};
 
     // L4: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L9: def g(n: int) -> int:
-SNK_SMALL Int g(Int n);
+SNK_SMALL std::int64_t g(std::int64_t n);
 
 // L13: def f(a: int, b: int, t: tuple[int, str], p: P, xs: list[int], q: int | str, fl: float, d:
 //         dict[str, P], ys: list[tuple[int, P]]) -> None:
-void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int, str> q, double fl,
-        dict<str, P*> d, list<std::pair<Int, P*>> ys);
+void f(std::int64_t a, std::int64_t b, std::pair<Int, str> t, P* p, list<Int> xs,
+        std::variant<Int, str> q, double fl, dict<str, P*> d, list<std::pair<Int, P*>> ys);
 
 // L69: def failing(k: int, z: int, s: str, xs: list[int], d: dict[str, int], ys: list[tuple[int,
 //         str]]) -> None:
-void failing(Int k, Int z, str s, list<Int> xs, dict<str, Int> d, list<std::pair<Int, str>> ys);
+void failing(std::int64_t k, std::int64_t z, str s, list<Int> xs, dict<str, Int> d,
+        list<std::pair<Int, str>> ys);
 
 // L86: def main() -> None:
 void main();

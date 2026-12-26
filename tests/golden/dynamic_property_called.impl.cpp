@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -21,9 +22,9 @@ using py::Any, py::Int, py::TypeError, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_property_called.py";
 
 // L9: def __init__(self, n):
-SNK_SMALL void C::init_(Int n)
+SNK_SMALL void C::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L13: def f(self):
@@ -66,7 +67,8 @@ Any lambda_closure_0::operator()(Any x)
     SNK_DEF("<lambda>", 18, Any);  SNK_ROOTS(x, (Any) tmp_1);
 
     // L18: x * self.n
-    Any tmp_1 = py::dyn::mul(x, py::box(self_->n));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(18);
+    Any tmp_1 = py::dyn::mul(x, py::box(Int(self_->n)));
+            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(18);
     return tmp_1;
 }
 

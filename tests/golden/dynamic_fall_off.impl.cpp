@@ -21,24 +21,24 @@ using py::Any, py::Int, py::ValueError, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_fall_off.py";
 
 // L26: def __init__(self, v):
-SNK_SMALL void Box::init_(Int v)
+SNK_SMALL void Box::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L29: def get(self, want):
-SNK_SMALL Any Box::get(Int want)
+SNK_SMALL Any Box::get(std::int64_t want)
 {
     SNK_DEF("get", 29, Any);
 
     if (want != 0) {
-        return py::box(this->v);
+        return py::box(Int(this->v));
     }
     return Any();
 }
 
 // L5: def sign(x):
-SNK_SMALL Any sign(Int x)
+SNK_SMALL Any sign(std::int64_t x)
 {
     SNK_DEF("sign", 5, Any);
 
@@ -51,7 +51,7 @@ SNK_SMALL Any sign(Int x)
 }
 
 // L12: def find(xs, y):
-Any find(list<Int> xs, Int y)
+Any find(list<Int> xs, std::int64_t y)
 {
     SNK_DEF("find", 12, Any);
 
@@ -68,7 +68,7 @@ Any find(list<Int> xs, Int y)
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_POLL(13);
-            if (xs.unchecked(i_big_1.value()) == y) {
+            if (xs.unchecked(i_big_1.value()) == py::small(y)) {
                 return py::box(i_big_1);
             }
         }
@@ -76,7 +76,7 @@ Any find(list<Int> xs, Int y)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(13);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
-                if (xs.unchecked(i) == y) {
+                if (xs.unchecked(i) == py::small(y)) {
                     return py::box(Int(i));
                 }
             }

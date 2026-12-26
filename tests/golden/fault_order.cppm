@@ -8,6 +8,7 @@
 // printed, then reading ys[5] faults (IndexError).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module fault_order;
@@ -17,14 +18,13 @@ import snakehead;
 namespace snk::fault_order {
 
 namespace py = snakehead;
-using py::Int;
 
 }  // namespace snk::fault_order
 
 export namespace snk::fault_order {
 
 // L5: def say(v: int) -> int:
-SNK_SMALL Int say(Int v);
+SNK_SMALL std::int64_t say(std::int64_t v);
 
 // L10: def main() -> None:
 SNK_SMALL void main();

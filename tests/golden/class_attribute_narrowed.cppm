@@ -64,10 +64,10 @@ struct Node : Object {
     std::variant<Int, str> tag{};
     list<Int> items{};
     bool ready{};
-    Int v{};
+    std::int64_t v{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void link(Node* n);
 
@@ -79,7 +79,7 @@ struct Node : Object {
 
     Int tagged();
 
-    void add(Int x);
+    void add(std::int64_t x);
 
     virtual bool snk_h_get0_ready();
 

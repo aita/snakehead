@@ -23,9 +23,9 @@ using py::Any, py::Int, py::Iterator, py::RuntimeError, py::StopIteration, py::f
 constexpr const char* snk_file_ = "dyn_identity_meets_ints.py";
 
 // L5: def __init__(self, n):
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L10: def __eq__(self, other):
@@ -38,7 +38,7 @@ SNK_SMALL bool Same::eq_(Any other)
     // L11: return isinstance(other, Node) and other.n == 1
     bool and_1 = py::any_is_object<Node>(other);  SNK_GC();
     if (and_1) {
-        Any tmp_1 = py::dyn::is_a<Node>(other) ? py::box(py::dyn::as_a<Node>(other)->n)
+        Any tmp_1 = py::dyn::is_a<Node>(other) ? py::box(Int(py::dyn::as_a<Node>(other)->n))
                 : py::dyn::getattr(site_n_1, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
         bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(1)));  SNK_DROP(tmp_1); SNK_CHECK_GC(11);
         and_1 = tmp_2;
@@ -49,7 +49,7 @@ SNK_SMALL bool Same::eq_(Any other)
 // L13: def __hash__(self):
 SNK_SMALL Int Same::hash_()
 {
-    return this->n;
+    return py::small(this->n);
 }
 
 // dyn_identity_meets_ints.py's top, which the initialisation runs.
@@ -92,8 +92,7 @@ void snk_h_top()
         const std::int64_t i_end_1 = py::range_block_end(i, 60, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L18: {Same(i): i for i in range(60)}
-            Any tmp_2 = py::box(py::init(py::make<Same>(), py::small(i)));
-                    SNK_KEEP(tmp_2); SNK_CHECK(18);
+            Any tmp_2 = py::box(py::init(py::make<Same>(), i));  SNK_KEEP(tmp_2); SNK_CHECK(18);
             py::dyn::setitem(comp_2, tmp_2, py::box(Int(i)));  SNK_DROP(tmp_2); SNK_CHECK(18);
         }
     }

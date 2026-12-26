@@ -27,13 +27,11 @@ using py::BaseException, py::Int, py::list, py::str, py::tuple_of;
 constexpr const char* snk_file_ = "threads_top_targets.py";
 
 // L12: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 12, void);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("__init__", 12, void);  SNK_ROOTS(this);
 
-    // L13: self.text = "node " + str(n)
-    str value_1 = py::format("node ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
-    py::store(this, this->text, py::stored<str>(this, value_1));
+    py::store(this, this->text, py::stored<str>(this, py::format("node ", n)));  SNK_GC();
 }
 
 // L15: def __enter__(self) -> "Node":
@@ -53,43 +51,16 @@ SNK_SMALL bool Node::exit_(BaseException*)
 }
 
 // L22: def churn(n: int) -> int:
-Int churn(Int n)
+std::int64_t churn(std::int64_t n)
 {
-    SNK_DEF("churn", 22, Int);
+    SNK_DEF("churn", 22, std::int64_t);
 
-    Int total = 0;
-    // L24: for i in range(n):
-    //          xs = [str(i), str(i + 1), str(i + 2)]
-    //          total += len(xs[1])
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1, (str) tmp_2);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(24);
-            // L25: xs = [str(i), str(i + 1), str(i + 2)]
-            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(25);
-            str tmp_2 = py::to_str(i_big_1 + 1);  SNK_KEEP(tmp_2); SNK_CHECK(25);
-            str tmp_3 = py::to_str(i_big_1 + 2);  SNK_CHECK(25);
-            list<str> xs{tmp_1, tmp_2, tmp_3};  SNK_DROP(tmp_1, tmp_2);
-            total = py::own::add<1>(total, py::len(xs.unchecked(1)));  SNK_KEEP(total);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(24);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                list<str> xs{py::to_str(Int(i)), py::to_str(Int(i) + 1), py::to_str(Int(i) + 2)};
-                total = py::own::add<1>(total, py::len(xs.unchecked(1)));  SNK_KEEP(total);
-            }
+    std::int64_t total = 0;
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(24);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            list<str> xs{py::to_str(Int(i)), py::to_str(Int(i + 1)), py::to_str(Int(i + 2))};
+            total += py::len(xs.unchecked(1)).value();
         }
     }
     return total;

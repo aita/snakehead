@@ -8,6 +8,7 @@
 // As threads_unshared_more, of a type parameter that the class above has in a function's type only.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -22,21 +23,21 @@ namespace py = snakehead;
 using py::Int, py::Optional, py::fn, py::list, py::str;
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void C::init_(Int n)
+SNK_SMALL void C::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L13: def __init__(self, n: int) -> None:
-SNK_SMALL void Free::init_(Int n)
+SNK_SMALL void Free::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L41: def num(c: C) -> int:
 SNK_SMALL Int num(C* c)
 {
-    return py::load(c->n);
+    return py::small(py::load(c->n));
 }
 
 // L45: def go(b: Base[list[int]]) -> None:

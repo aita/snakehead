@@ -9,6 +9,7 @@
 // `cls`, on type(x) and through super(); overridden; inherited; as values; generators.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module class_level_methods;
@@ -42,7 +43,7 @@ struct Temperature : Object {
 
     // L17: def names(n: int, sep: str = ",") -> str:
     // a default and a keyword
-    virtual str names(Int n, str sep = ",");
+    virtual str names(std::int64_t n, str sep = ",");
 
     // L22: def from_fahrenheit(cls, f: float) -> "Temperature":
     SNK_SMALL Temperature* from_fahrenheit(double f);
@@ -51,7 +52,7 @@ struct Temperature : Object {
     SNK_SMALL Temperature* zero();
 
     // L30: def many(cls, n: int) -> "list[Temperature]":
-    list<Temperature*> many(Int n);
+    list<Temperature*> many(std::int64_t n);
 
     // L38: def show(self) -> str:
     SNK_SMALL str show();
@@ -76,7 +77,7 @@ struct Reading : Temperature {
     SNK_SMALL void init_(double degrees, str label = "r", Int scale = 2);
 
     // L48: def names(n: int, sep: str = ",") -> str:
-    SNK_SMALL str names(Int n, str sep = ",") override;
+    SNK_SMALL str names(std::int64_t n, str sep = ",") override;
 
     // L42: class Reading(Temperature):
     SNK_SMALL Temperature* snk_h_new_0_Temperature_1_label(double snk_h_maker_arg0,
@@ -259,17 +260,17 @@ struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int start{};
-    Int step{};
+    std::int64_t step{};
 
     SNK_SMALL void init_(Int start);
 
     SNK_SMALL static Int clamp(Int n);
 
-    SNK_SMALL Int default_step();
+    SNK_SMALL std::int64_t default_step();
 
-    SNK_SMALL static Iterator<Int>* upto(Int n);
+    SNK_SMALL static Iterator<Int>* upto(std::int64_t n);
 
-    SNK_SMALL Iterator<str>* named(Int n);
+    SNK_SMALL Iterator<str>* named(std::int64_t n);
 
     virtual Counter* snk_h_new_0_Counter_1(Int snk_h_maker_arg0);
 
@@ -376,7 +377,7 @@ struct Counter_named final : Generator<str, py::NoneType, py::NoneType> {
 };
 
 // L178: def apply(f: Callable[[int], int], n: int) -> int:
-SNK_SMALL Int apply(fn<Int(Int)> f, Int n);
+SNK_SMALL Int apply(fn<Int(Int)> f, std::int64_t n);
 
 // L182: def attempt(make: Callable[[], Temperature]) -> None:
 void attempt(fn<Temperature*()> make);

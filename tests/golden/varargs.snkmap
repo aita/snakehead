@@ -1,22 +1,22 @@
 snakehead-sourcemap 1
 file varargs.cppm varargs.py
 0 167 main()
-38 63 class Part:
-50 68 class Logger:
-66 106 class Base:
-77 111 class Child(Base):
-89 81 def squares(*ns: int) -> Iterator[int]:
-116 76 def numbers(self, *ns: int) -> Iterator[str]:
-177 86 def biggest[T: (int, str)](first: T, *more: T) -> T:
-181 87 best = first
-182 88 for m in more:
-183 89 if m > best:
-184 90 best = m
-187 91 return best
-f 178 188 86 biggest
-191 94 def count_all[T](*items: T) -> int:
-193 95 return len(items)
-206 124 def add(*xs: int, extra: int = 0) -> int:
+39 63 class Part:
+51 68 class Logger:
+67 106 class Base:
+78 111 class Child(Base):
+90 81 def squares(*ns: int) -> Iterator[int]:
+117 76 def numbers(self, *ns: int) -> Iterator[str]:
+178 86 def biggest[T: (int, str)](first: T, *more: T) -> T:
+182 87 best = first
+183 88 for m in more:
+184 89 if m > best:
+185 90 best = m
+188 91 return best
+f 179 189 86 biggest
+192 94 def count_all[T](*items: T) -> int:
+194 95 return len(items)
+207 124 def add(*xs: int, extra: int = 0) -> int:
 file varargs.impl.cpp varargs.py
 0 167 main()
 31 64 def __init__(self, text: str) -> None:
@@ -127,5 +127,5 @@ f 356 371 121 nested
 544 159 shapes: list[Base] = [Base(), Child()]
 546 160 print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
 560 162 print(describe("order", float(order("ab")), float(order("cde")), scale=float(order("f"))))
-573 163 print(pick((1, 2), 2))
-f 375 575 130 main
+570 163 print(pick((1, 2), 2))
+f 375 572 130 main

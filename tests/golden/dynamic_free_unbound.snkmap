@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file dynamic_free_unbound.cppm dynamic_free_unbound.py
-25 3 def rd():
-33 17 print(rd(), (lambda: e)())
-44 27 def up():
-55 51 def rd():
+26 3 def rd():
+34 17 print(rd(), (lambda: e)())
+45 27 def up():
+56 51 def rd():
 file dynamic_free_unbound.impl.cpp dynamic_free_unbound.py
 23 3 def rd():
 28 4 return e
@@ -19,65 +19,65 @@ l 56 59
 l 60 63
 64 10 if c:
 65 11 e = 5
-68 12 try:
-70 13 print(rd())
-l 69 72
-74 15 print(type(x).__name__, x)
-l 73 77
-78 16 e = 6
-80 17 print(rd(), (lambda: e)())
-f 43 83 2 f
-85 27 def up():
-90 29 e += 1
-94 30 return e
-f 86 95 27 up
-98 24 def g():
-104 25 e = 1
-110 27 def up():
-113 32 print(up())
-115 33 try:
-117 34 raise ValueError("a")
-l 116 118
-119 35 except ValueError as e:
-l 120 121
-l 122 126
-l 119 127
-128 37 try:
-130 38 print(up())
-l 129 132
-134 40 print(type(x).__name__, x)
-l 133 136
-137 41 try:
-139 42 print([e for _ in range(2)])
-l 138 145
-147 44 print(type(x).__name__, x)
-l 146 150
-f 99 151 24 g
-153 51 def rd():
-158 52 return e
-f 154 160 51 rd
-163 48 def h():
-169 49 e = 5
-174 51 def rd():
-177 54 print(rd())
-179 55 try:
-181 56 raise ValueError("x")
-l 180 182
-183 57 except ValueError as e:
-186 58 print(e)
-l 184 188
-191 57 except ValueError as e:
-l 189 193
-l 183 194
-195 59 try:
-197 60 print(rd())
-l 196 199
-200 62 print("NameError", x)
-l 200 201
-f 164 202 48 h
-205 20 f(1)
-210 21 f(0)
-212 47 g()
-214 65 h()
-f 206 215 1 <module>
-219 20 f(1)
+67 12 try:
+69 13 print(rd())
+l 68 71
+73 15 print(type(x).__name__, x)
+l 72 76
+77 16 e = 6
+79 17 print(rd(), (lambda: e)())
+f 43 82 2 f
+84 27 def up():
+89 29 e += 1
+93 30 return e
+f 85 94 27 up
+97 24 def g():
+103 25 e = 1
+109 27 def up():
+112 32 print(up())
+114 33 try:
+116 34 raise ValueError("a")
+l 115 117
+118 35 except ValueError as e:
+l 119 120
+l 121 125
+l 118 126
+127 37 try:
+129 38 print(up())
+l 128 131
+133 40 print(type(x).__name__, x)
+l 132 135
+136 41 try:
+138 42 print([e for _ in range(2)])
+l 137 144
+146 44 print(type(x).__name__, x)
+l 145 149
+f 98 150 24 g
+152 51 def rd():
+157 52 return e
+f 153 159 51 rd
+162 48 def h():
+168 49 e = 5
+173 51 def rd():
+176 54 print(rd())
+178 55 try:
+180 56 raise ValueError("x")
+l 179 181
+182 57 except ValueError as e:
+185 58 print(e)
+l 183 187
+190 57 except ValueError as e:
+l 188 192
+l 182 193
+194 59 try:
+196 60 print(rd())
+l 195 198
+199 62 print("NameError", x)
+l 199 200
+f 163 201 48 h
+204 20 f(1)
+209 21 f(0)
+211 47 g()
+213 65 h()
+f 205 214 1 <module>
+218 20 f(1)

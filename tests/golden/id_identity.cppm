@@ -8,6 +8,7 @@
 // same for one object, different for two that are alive together, as CPython's.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::id_identity {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list;
+using py::Object, py::list;
 
 }  // namespace snk::id_identity
 
@@ -28,16 +29,16 @@ export namespace snk::id_identity {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def fill(into: list[Node], n: int) -> None:
-void fill(list<Node*> into, Int n);
+void fill(list<Node*> into, std::int64_t n);
 
 // L15: def main() -> None:
 void main();

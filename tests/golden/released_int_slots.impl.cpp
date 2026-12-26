@@ -22,61 +22,61 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "released_int_slots.py";
 
 // L7: def __init__(self, v: int) -> None:
-SNK_SMALL void A::init_(Int v)
+SNK_SMALL void A::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L10: def m(self) -> int:
-Int A::m()
+std::int64_t A::m()
 {
     return this->v;
 }
 
 // L15: def __init__(self, v: int) -> None:
-SNK_SMALL void B::init_(Int v)
+SNK_SMALL void B::init_(std::int64_t v)
 {
     SNK_DEF("__init__", 15, void);
 
     A::init_(v);
-    this->b = py::stored<Int>(this, v);
-    this->b2 = py::stored<Int>(this, v);
+    this->b = v;
+    this->b2 = v;
 }
 
 // L20: def m(self) -> int:
-Int B::m()
+std::int64_t B::m()
 {
     return this->b + 1;
 }
 
 // L25: def __init__(self, v: int) -> None:
-SNK_SMALL void C::init_(Int v)
+SNK_SMALL void C::init_(std::int64_t v)
 {
     SNK_DEF("__init__", 25, void);
 
     B::init_(v);  SNK_CHECK(26);
-    this->c = py::stored<Int>(this, v);
-    this->c2 = py::stored<Int>(this, v);
+    this->c = v;
+    this->c2 = v;
 }
 
 // L30: def m(self) -> int:
-Int C::m()
+std::int64_t C::m()
 {
     return this->c + 2;
 }
 
 // L35: def __init__(self, v: int) -> None:
-SNK_SMALL void D::init_(Int v)
+SNK_SMALL void D::init_(std::int64_t v)
 {
     SNK_DEF("__init__", 35, void);
 
     C::init_(v);  SNK_CHECK(36);
-    this->d = py::stored<Int>(this, v);
-    this->d2 = py::stored<Int>(this, v);
+    this->d = v;
+    this->d2 = v;
 }
 
 // L40: def m(self) -> int:
-SNK_SMALL Int D::m()
+SNK_SMALL std::int64_t D::m()
 {
     return this->d + 3;
 }
@@ -100,19 +100,19 @@ Int Keep::f(Int v)
     for (std::int64_t i = 0; i < 70; ) {  SNK_GC_POLL(52);
         const std::int64_t i_end_1 = py::range_block_end(i, 70, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            this->keep.append(py::init(py::make<A>(), py::small(i)));
+            this->keep.append(py::init(py::make<A>(), i));
             // L54: self.keep.append(B(i))
             list<A*> snk_u = this->keep;
-            B* b_1 = py::init(py::make<B>(), py::small(i));  SNK_CHECK(54);
+            B* b_1 = py::init(py::make<B>(), i);  SNK_CHECK(54);
             snk_u.append(b_1);
             if (!this->many) {
                 // L56: self.keep.append(C(i))
                 list<A*> snk_u_1 = this->keep;
-                C* c_1 = py::init(py::make<C>(), py::small(i));  SNK_CHECK(56);
+                C* c_1 = py::init(py::make<C>(), i);  SNK_CHECK(56);
                 snk_u_1.append(c_1);
                 // L57: self.keep.append(D(i))
                 list<A*> snk_u_2 = this->keep;
-                D* d_1 = py::init(py::make<D>(), py::small(i));  SNK_CHECK(57);
+                D* d_1 = py::init(py::make<D>(), i);  SNK_CHECK(57);
                 snk_u_2.append(d_1);
             }
         }
@@ -122,7 +122,7 @@ Int Keep::f(Int v)
         for (std::int64_t i_2 = 0; i_2 < 30000; ) {  SNK_GC_POLL(59);
             const std::int64_t i_end_1_2 = py::range_block_end(i_2, 30000, 1);
             for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-                comp.append(py::init(py::make<A>(), py::small(i_2)));
+                comp.append(py::init(py::make<A>(), i_2));
             }
         }
         this->t = py::stored<list<A*>>(this, comp);
@@ -136,24 +136,24 @@ Int Keep::f(Int v)
     // L63: return v + self.keep[self.n].m() * 0
     A* item_1 = nullptr;
     SNK_REQUIRE(this->keep.item(this->n, item_1), 63);
-    Int m_1 = item_1->m();
-    return py::own::add<2>(v, m_1 * 0);
+    std::int64_t m_1 = item_1->m();
+    return v + py::small(m_1 * 0);
 }
 
 // L75: def __init__(self, v: int) -> None:
-SNK_SMALL void Five::init_(Int v)
+SNK_SMALL void Five::init_(std::int64_t v)
 {
-    this->a = py::stored<Int>(this, v);
-    this->b = py::stored<Int>(this, v);
-    this->c = py::stored<Int>(this, v);
-    this->d = py::stored<Int>(this, v);
-    this->e = py::stored<Int>(this, v);
+    this->a = v;
+    this->b = v;
+    this->c = v;
+    this->d = v;
+    this->e = v;
 }
 
 // L84: def __init__(self, v: int) -> None:
-SNK_SMALL void One::init_(Int v)
+SNK_SMALL void One::init_(std::int64_t v)
 {
-    this->a = py::stored<Int>(this, v);
+    this->a = v;
 }
 
 // L89: def __init__(self) -> None:
@@ -184,7 +184,7 @@ Int Pages::heavy(Int q)
     for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_POLL(102);
         const std::int64_t i_end_1 = py::range_block_end(i, 20000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp.append(py::init(py::make<Five>(), py::small(i)));
+            comp.append(py::init(py::make<Five>(), i));
         }
     }
     this->five = py::stored<list<Five*>>(this, comp);  SNK_DROP(comp);
@@ -195,7 +195,7 @@ Int Pages::heavy(Int q)
     for (std::int64_t i_2 = 0; i_2 < 20000; ) {  SNK_GC_POLL(106);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 20000, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            comp_2.append(py::init(py::make<One>(), py::small(i_2)));
+            comp_2.append(py::init(py::make<One>(), i_2));
         }
     }
     this->one = py::stored<list<One*>>(this, comp_2);  SNK_DROP(comp_2);
@@ -205,28 +205,14 @@ Int Pages::heavy(Int q)
 }
 
 // L66: def products(a: int, k: Keep, rounds: int) -> int:
-Int products(Int a, Keep* k, Int rounds)
+Int products(Int a, Keep* k, std::int64_t rounds)
 {
     SNK_DEF("products", 66, Int);
 
-    Int t = 0;
-    // L68: for _ in range(rounds):
-    //          q = a * a * k.f(a) * k.f(a)
-    //          t += k.f(q)
-    Int _from_1 = Int(0);
-    Int _to_1 = rounds;
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(a, k, t, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (Int) tmp_1, (Int) tmp_2);
-    if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(68);
+    Int t = 0;  SNK_ROOTS(a, k, t, (Int) tmp_1);
+    for (std::int64_t _ = 0; _ < rounds; ) {  SNK_GC_POLL(68);
+        const std::int64_t _end_1 = py::range_block_end(_, rounds, 1);
+        for (; _ < _end_1; _++) {  SNK_GC();
             // L69: q = a * a * k.f(a) * k.f(a)
             Int f_1 = k->f(a);  SNK_CHECK(69);
             Int tmp_1 = py::own::mul<1>(a * a, f_1);  SNK_KEEP(tmp_1);
@@ -235,21 +221,6 @@ Int products(Int a, Keep* k, Int rounds)
             // L70: t += k.f(q)
             Int f_3 = k->f(q);  SNK_CHECK(70);
             t = py::own::add<1>(t, f_3);  SNK_KEEP(t);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(68);
-            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC();
-                // L69: q = a * a * k.f(a) * k.f(a)
-                Int f_4 = k->f(a);  SNK_CHECK(69);
-                Int tmp_2 = py::own::mul<1>(a * a, f_4);  SNK_KEEP(tmp_2);
-                Int f_5 = k->f(a);  SNK_CHECK(69);
-                Int q = py::own::mul<1>(tmp_2, f_5);
-                // L70: t += k.f(q)
-                Int f_6 = k->f(q);  SNK_CHECK(70);
-                t = py::own::add<1>(t, f_6);  SNK_KEEP(t);
-            }
         }
     }
     return t;

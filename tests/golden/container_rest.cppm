@@ -311,7 +311,7 @@ struct Oops : Exception {
 Int middle(Int n);
 
 // L52: def count(n: int) -> int:
-SNK_SMALL Int count(Int n);
+SNK_SMALL std::int64_t count(std::int64_t n);
 
 // L57: def equality() -> None:
 void equality();

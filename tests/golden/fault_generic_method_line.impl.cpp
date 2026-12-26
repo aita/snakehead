@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module fault_generic_method_line;
@@ -15,12 +16,12 @@ import snakehead;
 namespace snk::fault_generic_method_line {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 // L6: def __init__(self, a: int) -> None:
-SNK_SMALL void Box::init_(Int a)
+SNK_SMALL void Box::init_(std::int64_t a)
 {
-    this->a = py::stored<Int>(this, a);
+    this->a = a;
 }
 
 // L15: def main() -> None:

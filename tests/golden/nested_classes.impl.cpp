@@ -282,17 +282,18 @@ void Tree::init_()
 }
 
 // L37: def add(self, v: int) -> Node:
-snk_u_TreeZpNode* Tree::add(Int v)
+snk_u_TreeZpNode* Tree::add(std::int64_t v)
 {
-    SNK_DEF("add", 37, snk_u_TreeZpNode*);  SNK_ROOTS(this, v, (snk_u_TreeZpError*) tree_error_1);
+    SNK_DEF("add", 37, snk_u_TreeZpNode*);  SNK_ROOTS(this, (snk_u_TreeZpError*) tree_error_1);
 
     if (v < 0) {
         // L39: raise self.Error(v)
-        snk_u_TreeZpError* tree_error_1 = py::init_rooted(py::make<snk_u_TreeZpError>(), v);
+        snk_u_TreeZpError* tree_error_1 =
+                py::init_rooted(py::make<snk_u_TreeZpError>(), py::small(v));
                 SNK_KEEP(tree_error_1); SNK_CHECK_GC(39);
         SNK_RAISE(tree_error_1, 39);
     }
-    this->root = this->make(v);  SNK_DROP(v); SNK_GC();
+    this->root = this->make(Int(v));  SNK_GC();
     // L41: return self.root
     SNK_REQUIRE(py::not_none_ok(this->root, "field 'root' of 'Tree'", "Tree.Node"), 41);  SNK_GC();
     return py::not_none(this->root);
@@ -307,11 +308,9 @@ Iterator<Int>* Tree::values()
 }
 
 // L50: def single(cls, v: int) -> Node:
-snk_u_TreeZpNode* Tree::single(Int v)
+snk_u_TreeZpNode* Tree::single(std::int64_t v)
 {
-    SNK_ROOTS_IN(py::ctx(), v);
-
-    return py::init_rooted(py::make<snk_u_TreeZpNode>(), v, nullptr, nullptr);
+    return py::init_rooted(py::make<snk_u_TreeZpNode>(), py::small(v), nullptr, nullptr);
 }
 
 // L35: lambda v:
@@ -360,7 +359,7 @@ void main()
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(133);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            t->add(py::small(i));  SNK_CHECK(134);
+            t->add(i);  SNK_CHECK(134);
         }
     }
     if (!(t->root != none)) {

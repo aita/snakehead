@@ -9,6 +9,7 @@
 //         it before that.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -68,10 +69,10 @@ export namespace snk::noalloc_generic_local {
 struct Point : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L51: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };

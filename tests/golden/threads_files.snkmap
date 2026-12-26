@@ -2482,8 +2482,8 @@ l 1876 1889
 1919 44 tempdir: str | None = None
 1925 19 import os
 file threads_files.cppm threads_files.py
-33 21 class Reader(threading.Thread):
-50 36 class Own(threading.Thread):
+34 21 class Reader(threading.Thread):
+51 36 class Own(threading.Thread):
 file threads_files.impl.cpp threads_files.py
 36 22 def __init__(self, fd: int) -> None:
 40 23 super().__init__()
@@ -2527,64 +2527,60 @@ f 189 210 13 writes
 213 54 def garbage(turns: int) -> int:
 217 55 kept: list[list[int]] = []
 218 56 n = 0
-224 57 for i in range(turns):
-237 58 kept.append([i, i + 1])
-238 59 if len(kept) > 100:
-239 60 n += len(kept)
-240 61 kept = []
-248 58 kept.append([i, i + 1])
-249 59 if len(kept) > 100:
-250 60 n += len(kept)
-251 61 kept = []
-256 62 return n
-f 214 257 54 garbage
-260 65 def main() -> None:
-264 66 writers = [threading.Thread(target=writes, args=(w,)) for w in range(4)]
-290 67 for t in writers:
-292 68 t.start()
-294 69 for t in writers:
-296 70 t.join()
-298 71 SHARED.close()
-299 72 RAW.close()
-303 73 with open(os.path.join(ROOT, "shared.txt"), encoding="utf-8") as f:
-320 74 lines = f.read().splitlines()
-l 317 322
-325 75 print(len(lines), sorted(lines) == sorted(f"{w} {i} {'x' * (i % 90)}" for w in range(4) for i in range(500)))
-347 76 with open(os.path.join(ROOT, "raw.bin"), "rb") as b:
-364 77 data = b.read()
-l 361 366
-368 78 print(len(data), [data.count(bytes([w])) for w in range(4)])
-378 81 r, w = os.pipe()
-380 82 reader = Reader(r)
-381 83 reader.start()
-383 84 print(garbage(30000))
-385 85 os.write(w, b"first")
-387 86 print(garbage(30000))
-395 87 with open(w, "w", encoding="utf-8") as out:
-406 88 for i in range(300):
-409 89 out.write(f"line {i}\n")
-410 90 if i % 50 == 0:
-411 91 out.flush()
-412 92 garbage(1000)
-l 404 416
-417 93 reader.join()
-419 94 print(reader.whole, len(reader.lines), reader.lines[0], reader.lines[-1])
-427 96 own = [Own(i) for i in range(4)]
-442 97 for o in own:
-444 98 o.start()
-446 99 for o in own:
-448 100 o.join()
-451 101 print([o.total for o in own], sorted(os.listdir(ROOT)))
-463 102 for name in ["shared.txt", "raw.bin"]:
-466 103 os.remove(os.path.join(ROOT, name))
-475 104 os.rmdir(ROOT)
-f 261 477 65 main
-480 1 """Files in a program with threads: one that several write, a wait for a pipe that holds up no collection, and
-488 4 import os
-489 5 import tempfile
-492 8 ROOT = tempfile.mkdtemp()
-497 9 SHARED = open(os.path.join(ROOT, "shared.txt"), "w", encoding="utf-8")
-514 10 RAW = open(os.path.join(ROOT, "raw.bin"), "wb")
-531 107 main()
-f 481 532 1 <module>
-536 1 """Files in a program with threads: one that several write, a wait for a pipe that holds up no collection, and
+219 57 for i in range(turns):
+222 58 kept.append([i, i + 1])
+223 59 if len(kept) > 100:
+224 60 n += len(kept)
+225 61 kept = []
+229 62 return n
+f 214 230 54 garbage
+233 65 def main() -> None:
+237 66 writers = [threading.Thread(target=writes, args=(w,)) for w in range(4)]
+263 67 for t in writers:
+265 68 t.start()
+267 69 for t in writers:
+269 70 t.join()
+271 71 SHARED.close()
+272 72 RAW.close()
+276 73 with open(os.path.join(ROOT, "shared.txt"), encoding="utf-8") as f:
+293 74 lines = f.read().splitlines()
+l 290 295
+298 75 print(len(lines), sorted(lines) == sorted(f"{w} {i} {'x' * (i % 90)}" for w in range(4) for i in range(500)))
+320 76 with open(os.path.join(ROOT, "raw.bin"), "rb") as b:
+337 77 data = b.read()
+l 334 339
+341 78 print(len(data), [data.count(bytes([w])) for w in range(4)])
+351 81 r, w = os.pipe()
+353 82 reader = Reader(r)
+354 83 reader.start()
+356 84 print(garbage(30000))
+358 85 os.write(w, b"first")
+360 86 print(garbage(30000))
+368 87 with open(w, "w", encoding="utf-8") as out:
+379 88 for i in range(300):
+382 89 out.write(f"line {i}\n")
+383 90 if i % 50 == 0:
+384 91 out.flush()
+385 92 garbage(1000)
+l 377 389
+390 93 reader.join()
+392 94 print(reader.whole, len(reader.lines), reader.lines[0], reader.lines[-1])
+400 96 own = [Own(i) for i in range(4)]
+415 97 for o in own:
+417 98 o.start()
+419 99 for o in own:
+421 100 o.join()
+424 101 print([o.total for o in own], sorted(os.listdir(ROOT)))
+436 102 for name in ["shared.txt", "raw.bin"]:
+439 103 os.remove(os.path.join(ROOT, name))
+448 104 os.rmdir(ROOT)
+f 234 450 65 main
+453 1 """Files in a program with threads: one that several write, a wait for a pipe that holds up no collection, and
+461 4 import os
+462 5 import tempfile
+465 8 ROOT = tempfile.mkdtemp()
+470 9 SHARED = open(os.path.join(ROOT, "shared.txt"), "w", encoding="utf-8")
+487 10 RAW = open(os.path.join(ROOT, "raw.bin"), "wb")
+504 107 main()
+f 454 505 1 <module>
+509 1 """Files in a program with threads: one that several write, a wait for a pipe that holds up no collection, and

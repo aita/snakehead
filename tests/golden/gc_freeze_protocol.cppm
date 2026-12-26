@@ -8,6 +8,7 @@
 // A frozen object whose field is assigned through a Protocol keeps what it was given.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -83,7 +84,7 @@ struct Bag : Object {
     list<Int> parts{};
 
     // L15: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L19: def size(self) -> int:
     SNK_SMALL Int size();
@@ -95,12 +96,12 @@ struct Bag : Object {
 struct Rope : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int pad{};
+    std::int64_t pad{};
     list<Int> parts{};
     str unit{};
 
     // L24: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L29: def size(self) -> int:
     SNK_SMALL Int size();
@@ -109,10 +110,10 @@ struct Rope : Object {
 };
 
 // L33: def rename(xs: list[Named], turn: int) -> None:
-void rename(list<Named*> xs, Int turn);
+void rename(list<Named*> xs, std::int64_t turn);
 
 // L39: def churn() -> int:
-Int churn();
+std::int64_t churn();
 
 // L45: def main() -> None:
 void main();

@@ -54,7 +54,7 @@ struct Base : Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L19: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L24: def describe(self) -> str:
     virtual str describe();
@@ -96,7 +96,7 @@ struct Tried : Base {
     bool ok{};
 
     // L51: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -120,10 +120,10 @@ struct Quiet : Object {
 struct Within : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int extra{};
+    std::int64_t extra{};
 
     // L72: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -148,7 +148,7 @@ template <class T> void Holder<T>::init_(T item, bool ready)
 
     this->items = py::stored<list<T>>(this, list<T>{item});  SNK_ROOTS(this);
     if (ready) {
-        Base::init_(py::len(this->items));  SNK_CHECK_GC(82);
+        Base::init_(py::len(this->items).value());  SNK_CHECK_GC(82);
     }
 }
 
@@ -213,13 +213,13 @@ struct D : C {
 struct Checked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     list<str> names{};
     list<Int> tail{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L110: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L116: def check(self) -> None:
     virtual void check();
@@ -245,7 +245,7 @@ struct Lazy : Picky {
     list<str> mine{};
 
     // L128: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -254,7 +254,7 @@ struct Lazy : Picky {
 SNK_SMALL str show(Base* b);
 
 // L138: def churn(count: int) -> None:
-void churn(Int count);
+void churn(std::int64_t count);
 
 // L161: def main() -> None:
 void main();

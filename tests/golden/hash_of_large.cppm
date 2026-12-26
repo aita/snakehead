@@ -26,11 +26,11 @@ export namespace snk::hash_of_large {
 struct U : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
-    Int b{};
+    std::int64_t a{};
+    std::int64_t b{};
 
     // L3: def __init__(self, a: int, b: int) -> None:
-    SNK_SMALL void init_(Int a, Int b);
+    SNK_SMALL void init_(std::int64_t a, std::int64_t b);
 
     // L7: def __hash__(self) -> int:
     SNK_SMALL Int hash_();

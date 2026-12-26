@@ -1,58 +1,58 @@
 snakehead-sourcemap 1
 file generic_param_unions.cppm generic_param_unions.py
-29 5 class Pattern[S: (str, bytes)]:
-44 6 def __init__(self, text: S) -> None:
-46 7 self.text: S = text
-65 15 def compiled[S: (str, bytes)](p: S | Pattern[S]) -> Pattern[S]:
-69 16 if isinstance(p, Pattern):
-70 17 return p
-72 18 return Pattern(p)
-f 66 73 15 compiled
-77 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
-82 22 return len(compiled(p).text) * 100 + len(s)
-f 78 85 21 size
-87 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
-92 22 return len(compiled(p).text) * 100 + len(s)
-f 88 95 21 size
-99 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
-103 26 if p is None:
-104 27 return other
-107 28 if isinstance(p, Pattern):
-108 29 return p.text[:1]
-110 30 return p[:1]
-f 100 111 25 first
-113 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
-118 26 if p is None:
-119 27 return other
-122 28 if isinstance(p, Pattern):
-123 29 return p.text[:1]
-125 30 return p[:1]
-f 115 126 25 first
+30 5 class Pattern[S: (str, bytes)]:
+45 6 def __init__(self, text: S) -> None:
+47 7 self.text: S = text
+66 15 def compiled[S: (str, bytes)](p: S | Pattern[S]) -> Pattern[S]:
+70 16 if isinstance(p, Pattern):
+71 17 return p
+73 18 return Pattern(p)
+f 67 74 15 compiled
+78 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
+83 22 return len(compiled(p).text) * 100 + len(s)
+f 79 86 21 size
+88 21 def size[S: (str, bytes)](p: S | Pattern[S], s: S) -> int:
+93 22 return len(compiled(p).text) * 100 + len(s)
+f 89 96 21 size
+100 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
+104 26 if p is None:
+105 27 return other
+108 28 if isinstance(p, Pattern):
+109 29 return p.text[:1]
+111 30 return p[:1]
+f 101 112 25 first
+114 25 def first[S: (str, bytes)](p: S | Pattern[S] | None, other: S) -> S:
+119 26 if p is None:
+120 27 return other
+123 28 if isinstance(p, Pattern):
+124 29 return p.text[:1]
+126 30 return p[:1]
+f 116 127 25 first
 file generic_param_unions.impl.cpp generic_param_unions.py
-23 9 def same(self, other: "S | Pattern[S]") -> bool:
-25 10 if isinstance(other, Pattern):
-26 11 return self.text == other.text
-28 12 return self.text == other
-32 9 def same(self, other: "S | Pattern[S]") -> bool:
-34 10 if isinstance(other, Pattern):
-35 11 return self.text == other.text
-37 12 return self.text == other
-41 33 def plain(x: str | bytes | Pattern[str] | Pattern[bytes]) -> int:
-43 34 if isinstance(x, str):
-44 35 return 1
-46 36 if isinstance(x, bytes):
-47 37 return 2
-49 38 return 3
-53 41 def main() -> None:
-62 42 a = compiled("xy")
-65 43 b = compiled(b"xyz")
-69 44 print(a.text, b.text, compiled(a) is a, compiled(b).text)
-80 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
-94 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
-101 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
-116 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
-124 49 u: str | Pattern[str] = a
-127 50 print(compiled(u) is a)
-f 54 130 41 main
-133 53 main()
-f 134 138 1 <module>
+24 9 def same(self, other: "S | Pattern[S]") -> bool:
+26 10 if isinstance(other, Pattern):
+27 11 return self.text == other.text
+29 12 return self.text == other
+33 9 def same(self, other: "S | Pattern[S]") -> bool:
+35 10 if isinstance(other, Pattern):
+36 11 return self.text == other.text
+38 12 return self.text == other
+42 33 def plain(x: str | bytes | Pattern[str] | Pattern[bytes]) -> int:
+44 34 if isinstance(x, str):
+45 35 return 1
+47 36 if isinstance(x, bytes):
+48 37 return 2
+50 38 return 3
+54 41 def main() -> None:
+63 42 a = compiled("xy")
+66 43 b = compiled(b"xyz")
+70 44 print(a.text, b.text, compiled(a) is a, compiled(b).text)
+81 45 print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
+95 46 print(a.same("xy"), a.same(Pattern("x")), b.same(b"xyz"), b.same(b))
+102 47 print(first(None, "z"), first(a, "z"), first(b"pq", b"z"), first(b, b"z"))
+117 48 print(plain("a"), plain(b"a"), plain(a), plain(b))
+125 49 u: str | Pattern[str] = a
+128 50 print(compiled(u) is a)
+f 55 131 41 main
+134 53 main()
+f 135 139 1 <module>

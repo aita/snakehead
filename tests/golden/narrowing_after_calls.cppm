@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -78,7 +79,7 @@ struct B : A {
     SNK_SMALL str name() override;
 
     // L26: def only(self) -> int:
-    SNK_SMALL Int only();
+    SNK_SMALL std::int64_t only();
 
     void trace_fields(py::Tracer& t) const;
 };

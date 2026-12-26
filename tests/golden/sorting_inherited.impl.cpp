@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module sorting_inherited;
@@ -20,9 +21,9 @@ using py::Int, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "sorting_inherited.py";
 
 // L4: def __init__(self, n: int) -> None:
-SNK_SMALL void Base::init_(Int n)
+SNK_SMALL void Base::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L7: def __lt__(self, other: "Base") -> bool:
@@ -32,7 +33,7 @@ SNK_SMALL bool Base::snk_u_ZuZult_Zu(Base* other)
 }
 
 // L16: def __init__(self, n: int, name: str) -> None:
-SNK_SMALL void B::init_(Int n, str name)
+SNK_SMALL void B::init_(std::int64_t n, str name)
 {
     SNK_DEF("__init__", 16, void);
 
@@ -90,27 +91,27 @@ void main()
     list<A*> xs{py::init(py::make<A>(), 3), py::init(py::make<A>(), 1), py::init(py::make<A>(), 2)};
     // L23: print([x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
     list<Int> comp;
-            SNK_ROOTS(xs, comp, (list<A*>) tmp_1, (A*) x, (A*) tmp_2, (Int) snk_u_1, (A*) tmp_3,
+            SNK_ROOTS(xs, comp, (list<A*>) tmp_1, (A*) x, (A*) tmp_2, (A*) tmp_3,
                     (list<Int>) comp_2, (A*) x_2, (list<str>) comp_3, (list<B*>) tmp_4, (B*) x_3,
                     (list<Int>) comp_4, (list<Base*>) tmp_5, (Base*) x_4);
     list<A*> tmp_1 = py::sorted_less(xs, lambda_closure_0{}, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
     for (A* x : tmp_1) {  SNK_KEEP(x); SNK_GC_POLL(23);
-        comp.append(x->n);
+        comp.append(py::small(x->n));
     }
             SNK_DROP(tmp_1);
     A* tmp_2 = py::list_min_less(xs, lambda_closure_1{});  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
-    Int snk_u_1 = tmp_2->n;  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2);
+    std::int64_t snk_u_1 = tmp_2->n;  SNK_DROP(tmp_2);
     list<A*> snk_u = list<A*>{py::init(py::make<A>(), 1), py::init(py::make<A>(), 5)};
     fn<bool(A*, A*)> snk_u_2 = lambda_closure_2{};
     A* tmp_3 = py::list_max_less(snk_u, snk_u_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    Int snk_u_3 = tmp_3->n;  SNK_DROP(tmp_3);
+    std::int64_t snk_u_3 = tmp_3->n;  SNK_DROP(tmp_3);
     py::print(comp, snk_u_1, snk_u_3);  SNK_DROP(comp); SNK_CHECK_GC(23);
     xs.sort_less(lambda_closure_3{}, true);  SNK_CHECK_GC(24);
     // L25: print([x.n for x in xs])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (A* x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(25);
-        comp_2.append(x_2->n);
+        comp_2.append(py::small(x_2->n));
     }
             SNK_DROP(xs);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(25);
@@ -135,7 +136,7 @@ void main()
     list<Base*> tmp_5 = py::sorted_less(mixed, lambda_closure_5{}, false);
             SNK_KEEP(tmp_5); SNK_CHECK_GC(28);
     for (Base* x_4 : tmp_5) {  SNK_KEEP(x_4); SNK_GC_POLL(28);
-        comp_4.append(x_4->n);
+        comp_4.append(py::small(x_4->n));
     }
             SNK_DROP(tmp_5);
     py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(28);

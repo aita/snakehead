@@ -1,41 +1,41 @@
 snakehead-sourcemap 1
 file dynamic_exit.cppm dynamic_exit.py
-29 4 class T:
-41 10 class W:
-60 22 class V(W):
-71 88 class Mixed:
-86 98 class Bools:
-101 108 class Nones:
-116 128 class Keep:
-141 59 def gen(m: W):
-g 210
-211 59 def gen(m: W):
-g 229
-230 59 def gen(m: W):
-g 232
-233 59 def gen(m: W):
-g 235
-236 59 def gen(m: W):
-g 252
-253 59 def gen(m: W):
-g 268
-269 59 def gen(m: W):
-g 271
-272 59 def gen(m: W):
-g 288
-289 59 def gen(m: W):
-g 291
-292 59 def gen(m: W):
-g 307
-308 59 def gen(m: W):
-g 310
-311 59 def gen(m: W):
-g 329
-330 59 def gen(m: W):
-g 332
-333 59 def gen(m: W):
-g 335
-336 59 def gen(m: W):
+30 4 class T:
+42 10 class W:
+61 22 class V(W):
+72 88 class Mixed:
+87 98 class Bools:
+102 108 class Nones:
+117 128 class Keep:
+142 59 def gen(m: W):
+g 211
+212 59 def gen(m: W):
+g 230
+231 59 def gen(m: W):
+g 233
+234 59 def gen(m: W):
+g 236
+237 59 def gen(m: W):
+g 253
+254 59 def gen(m: W):
+g 269
+270 59 def gen(m: W):
+g 272
+273 59 def gen(m: W):
+g 289
+290 59 def gen(m: W):
+g 292
+293 59 def gen(m: W):
+g 308
+309 59 def gen(m: W):
+g 311
+312 59 def gen(m: W):
+g 330
+331 59 def gen(m: W):
+g 333
+334 59 def gen(m: W):
+g 336
+337 59 def gen(m: W):
 file dynamic_exit.impl.cpp dynamic_exit.py
 30 5 def __bool__(self):
 34 6 print("asked")

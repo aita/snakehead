@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file registry.cppm registry.py
-26 4 class Player:
+27 4 class Player:
 file registry.impl.cpp registry.py
-24 5 def __init__(self, name: str) -> None:
-26 6 self.name = name
-27 7 REGISTRY.append(self)
-31 10 def log(what: str) -> int:
-33 11 EVENTS.append(what)
-34 12 return len(EVENTS)
-38 23 def bump() -> None:
-43 24 items.append(len(items) + LEVELS[2])
-f 39 47 23 bump
-50 15 EVENTS: list[str] = []
-55 16 REGISTRY: list[Player] = []
-56 17 LEVELS: tuple[int, ...] = (1, 2, 3)
-57 18 items: list[int] = [1, 2]
-58 19 HERO = Player("hero")
-61 20 FIRST = log("registry")
-f 51 63 1 <module>
-67 15 EVENTS: list[str] = []
+25 5 def __init__(self, name: str) -> None:
+27 6 self.name = name
+28 7 REGISTRY.append(self)
+32 10 def log(what: str) -> int:
+34 11 EVENTS.append(what)
+35 12 return len(EVENTS)
+39 23 def bump() -> None:
+44 24 items.append(len(items) + LEVELS[2])
+f 40 48 23 bump
+51 15 EVENTS: list[str] = []
+56 16 REGISTRY: list[Player] = []
+57 17 LEVELS: tuple[int, ...] = (1, 2, 3)
+58 18 items: list[int] = [1, 2]
+59 19 HERO = Player("hero")
+62 20 FIRST = log("registry")
+f 52 64 1 <module>
+68 15 EVENTS: list[str] = []
 file rules.cppm rules.py
 file rules.impl.cpp rules.py
-25 8 def rule_count() -> int:
-27 9 return len(RULES) + DONE
-31 2 import registry
-37 4 RULES = {"levels": len(registry.LEVELS), "players": len(registry.REGISTRY)}
-41 5 DONE = registry.log("rules")
-f 32 43 1 <module>
-47 2 import registry
+26 8 def rule_count() -> int:
+28 9 return len(RULES) + DONE
+32 2 import registry
+38 4 RULES = {"levels": len(registry.LEVELS), "players": len(registry.REGISTRY)}
+42 5 DONE = registry.log("rules")
+f 33 44 1 <module>
+48 2 import registry
 file lazy.cppm lazy.py
 file lazy.impl.cpp lazy.py
 25 5 def made() -> list[int]:
@@ -40,24 +40,24 @@ f 35 43 1 <module>
 47 2 import registry
 file tables.cppm tables.py
 0 61 main()
-32 15 class Vec:
-41 29 class Walker:
+33 15 class Vec:
+42 29 class Walker:
 file tables.impl.cpp tables.py
 0 61 main()
-32 30 def __init__(self) -> None:
-34 31 self.at = ORIGIN
-38 33 def where(self) -> str:
-43 34 return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
-f 39 50 33 where
-53 37 def area() -> int:
-58 38 return SIZES[0] * SIZES[1] + _hidden[0]
-f 54 62 37 area
-65 41 def counted() -> int:
-69 42 import lazy
-70 43 lazy.calls.append(len(lazy.calls))
-71 44 return len(lazy.calls)
-f 66 72 41 counted
-75 47 def main() -> None:
+33 30 def __init__(self) -> None:
+35 31 self.at = ORIGIN
+39 33 def where(self) -> str:
+44 34 return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
+f 40 51 33 where
+54 37 def area() -> int:
+59 38 return SIZES[0] * SIZES[1] + _hidden[0]
+f 55 63 37 area
+66 41 def counted() -> int:
+70 42 import lazy
+71 43 lazy.calls.append(len(lazy.calls))
+72 44 return len(lazy.calls)
+f 67 73 41 counted
+76 47 def main() -> None:
 82 48 print(registry.EVENTS)
 83 49 registry.items.append(3)
 84 50 bump()
@@ -68,7 +68,7 @@ f 66 72 41 counted
 98 55 print(RULES, rule_count())
 100 56 print(counted(), counted())
 103 57 print(registry.EVENTS)
-f 76 104 47 main
+f 77 104 47 main
 107 9 import registry
 113 11 from rules import RULES, rule_count
 115 20 ORIGIN = Vec(1, 2)

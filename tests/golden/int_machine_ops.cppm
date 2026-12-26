@@ -31,25 +31,25 @@ export namespace snk::int_machine_ops {
 Int floors();
 
 // L20: def by_constant() -> int:
-Int by_constant();
+std::int64_t by_constant();
 
 // L28: def hashing(s: str) -> int:
-Int hashing(str s);
+std::int64_t hashing(str s);
 
 // L36: def shifts() -> int:
-Int shifts();
+std::int64_t shifts();
 
 // L44: def powers() -> int:
 Int powers();
 
 // L56: def divide(a: int, b: int) -> int:
-SNK_SMALL Int divide(Int a, Int b);
+SNK_SMALL Int divide(Int a, std::int64_t b);
 
 // L61: def zero(n: int) -> str:
-str zero(Int n);
+str zero(std::int64_t n);
 
 // L72: def negative_count(n: int) -> str:
-str negative_count(Int n);
+str negative_count(std::int64_t n);
 
 // L83: def updates(n: int) -> str:
 str updates(Int n);

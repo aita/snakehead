@@ -1,18 +1,14 @@
 snakehead-sourcemap 1
 file dynamic_canvas.cppm dynamic_canvas.py
-29 11 class Canvas:
-g 121
-122 11 class Canvas:
-g 130
-131 11 class Canvas:
-g 137
-138 11 class Canvas:
-g 144
-145 11 class Canvas:
-g 153
-154 11 class Canvas:
-g 162
-163 11 class Canvas:
+30 11 class Canvas:
+g 122
+123 11 class Canvas:
+g 131
+132 11 class Canvas:
+g 139
+140 11 class Canvas:
+g 149
+150 11 class Canvas:
 file dynamic_canvas.impl.cpp dynamic_canvas.py
 28 12 def __init__(self, w=W, h=H):
 32 13 self.w = w
@@ -36,59 +32,59 @@ f 46 60 18 clear
 88 41 base = (y0 * w + x) * 3
 89 42 for y in range(y0, y1):
 98 43 c = int(tex[(int(v) & 15) * size + u] * shade)
-106 44 if c > 255:
-107 45 c = 255
-109 46 buf[base] = c
-110 47 buf[base + 1] = c >> 1
-111 48 buf[base + 2] = c >> 2
-112 49 base += w * 3
-113 50 v += step
-f 64 117 31 column
-120 52 def rect(self, x0, y0, x1, y1, rgb):
-124 53 x0 = max(0, x0)
-125 54 y0 = max(0, y0)
-126 55 x1 = min(self.w, x1)
-127 56 y1 = min(self.h, y1)
-128 57 r, g, b = rgb
-130 58 for y in range(y0, y1):
-137 59 i = (y * self.w + x0) * 3
-138 60 for _ in range(x0, x1):
-146 61 self.buf[i] = r
-147 62 self.buf[i + 1] = g
-148 63 self.buf[i + 2] = b
-149 64 i += 3
-f 121 155 52 rect
-158 66 def blend(self, x, y, rgb, a):
-162 67 i = (y * self.w + x) * 3
-164 68 for k in range(3):
-166 69 old = self.buf[i + k]
-170 70 self.buf[i + k] = min(255, max(0, int(old + (rgb[k] - old) * a)))
-f 159 179 66 blend
-182 72 def total(self):
-186 73 s = 0
-187 74 for b in self.buf:
-188 75 s += b
-190 76 return s
-f 183 191 72 total
-194 79 def main():
-201 80 c = Canvas()
-205 81 tex = bytes((i * 7) & 255 for i in range(256))
-210 82 c.clear((1, 2, 3))
-216 83 for x in range(c.w):
-230 84 dist = 1.0 + x / 16.0
-234 85 half = 20.0 / dist
-238 86 c.column(x, 20.0 - half, 20.0 + half, tex, x & 15, 1.0 / dist)
-243 87 c.depth[x] = dist
-248 88 c.rect(-2, 30, 10, 60, (9, 8, 7))
-249 89 c.blend(3, 3, (200, 100, 50), 0.5)
-251 90 print(label, c.total(), c.w, c.h, len(c.buf), c.buf[300], c.depth[5])
-f 195 261 79 main
-264 0 
-270 5 W = 64
-271 6 H = 40
-272 7 label = 0
-273 8 label = "canvas"
-274 12 def __init__(self, w=W, h=H):
-279 93 main()
-f 265 280 1 <module>
-284 0 
+105 44 if c > 255:
+106 45 c = 255
+108 46 buf[base] = c
+109 47 buf[base + 1] = c >> 1
+110 48 buf[base + 2] = c >> 2
+111 49 base += w * 3
+112 50 v += step
+f 64 116 31 column
+119 52 def rect(self, x0, y0, x1, y1, rgb):
+123 53 x0 = max(0, x0)
+124 54 y0 = max(0, y0)
+125 55 x1 = min(self.w, x1)
+126 56 y1 = min(self.h, y1)
+127 57 r, g, b = rgb
+129 58 for y in range(y0, y1):
+136 59 i = (y * self.w + x0) * 3
+137 60 for _ in range(x0, x1):
+145 61 self.buf[i] = r
+146 62 self.buf[i + 1] = g
+147 63 self.buf[i + 2] = b
+148 64 i += 3
+f 120 154 52 rect
+157 66 def blend(self, x, y, rgb, a):
+161 67 i = (y * self.w + x) * 3
+163 68 for k in range(3):
+165 69 old = self.buf[i + k]
+169 70 self.buf[i + k] = min(255, max(0, int(old + (rgb[k] - old) * a)))
+f 158 178 66 blend
+181 72 def total(self):
+185 73 s = 0
+186 74 for b in self.buf:
+187 75 s += b
+189 76 return s
+f 182 190 72 total
+193 79 def main():
+200 80 c = Canvas()
+204 81 tex = bytes((i * 7) & 255 for i in range(256))
+209 82 c.clear((1, 2, 3))
+215 83 for x in range(c.w):
+229 84 dist = 1.0 + x / 16.0
+233 85 half = 20.0 / dist
+237 86 c.column(x, 20.0 - half, 20.0 + half, tex, x & 15, 1.0 / dist)
+241 87 c.depth[x] = dist
+246 88 c.rect(-2, 30, 10, 60, (9, 8, 7))
+247 89 c.blend(3, 3, (200, 100, 50), 0.5)
+249 90 print(label, c.total(), c.w, c.h, len(c.buf), c.buf[300], c.depth[5])
+f 194 259 79 main
+262 0 
+268 5 W = 64
+269 6 H = 40
+270 7 label = 0
+271 8 label = "canvas"
+272 12 def __init__(self, w=W, h=H):
+277 93 main()
+f 263 278 1 <module>
+282 0 

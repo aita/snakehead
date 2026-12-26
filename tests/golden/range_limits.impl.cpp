@@ -26,13 +26,13 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "range_limits.py";
 
 // L13: def forward(start: int, stop: int, step: int) -> list[int]:
-list<Int> forward(Int start, Int stop, Int step)
+list<Int> forward(Int start, Int stop, std::int64_t step)
 {
     SNK_DEF("forward", 13, list<Int>);
 
     list<Int> out_;
     Int i;
-            SNK_ROOTS(start, stop, step, out_, i, (py::RangeLoop<true>) i_range_1,
+            SNK_ROOTS(start, stop, out_, i, (py::RangeLoop<true>) i_range_1,
                     (py::RangeLoop<false>) i_range_2, (py::RangeLoop<true>) i_range_3,
                     (Int) i_from_4, (Int) i_to_4, (py::RangeLoop<false>) i_range_4);
     if (step == 3) {
@@ -116,13 +116,13 @@ list<Int> backward(Int start, Int stop)
 }
 
 // L34: def backward_by(start: int, stop: int, step: int) -> list[int]:
-list<Int> backward_by(Int start, Int stop, Int step)
+list<Int> backward_by(Int start, Int stop, std::int64_t step)
 {
     SNK_DEF("backward_by", 34, list<Int>);
 
     list<Int> out_;
     std::int64_t i;
-            SNK_ROOTS(start, stop, step, out_, (Int) i_from_1, (Int) i_to_1, (Int) i_by_1,
+            SNK_ROOTS(start, stop, out_, (Int) i_from_1, (Int) i_to_1, (Int) i_by_1,
                     (py::RangeLoop<false>) i_range_1, (Int) i_big_1, (Int) i_from_2, (Int) i_to_2,
                     (Int) i_by_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (Int) i_from_3,
                     (Int) i_to_3, (Int) i_by_3, (py::RangeLoop<false>) i_range_3, (Int) i_big_3,

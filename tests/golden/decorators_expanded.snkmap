@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file decorators_expanded.cppm decorators_expanded.py
-35 14 def wrapper(x: int) -> int:
-47 22 def inner(x: int) -> int:
-57 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+36 14 def wrapper(x: int) -> int:
+48 22 def inner(x: int) -> int:
+58 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 file decorators_expanded.impl.cpp decorators_expanded.py
 28 14 def wrapper(x: int) -> int:
 33 15 return f(f(x))

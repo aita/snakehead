@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module delete_.errno_;
@@ -14,10 +15,9 @@ import snakehead;
 namespace snk::delete_::errno_ {
 
 namespace py = snakehead;
-using py::Int;
 
 // L1: def code() -> int:
-SNK_SMALL Int code()
+SNK_SMALL std::int64_t code()
 {
     return 5;
 }

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module assert_empty_text;
@@ -25,7 +26,7 @@ inline Int SNK_OUT_{};
 inline Int SNK_ROOTS_{};
 
 // L6: def SNK_LOW(SNK_EMPTY_MEMBER: int) -> int:
-SNK_SMALL Int SNK_LOW_(Int SNK_EMPTY_MEMBER_);
+SNK_SMALL std::int64_t SNK_LOW_(std::int64_t SNK_EMPTY_MEMBER_);
 
 // L11: def check(ok: bool, text: str) -> None:
 void check(bool ok, str text);

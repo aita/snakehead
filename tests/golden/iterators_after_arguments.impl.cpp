@@ -99,12 +99,12 @@ bool It_Zusnk_iterate::next(Int& out)
 }
 
 // L7: def __init__(self, n: int) -> None:
-void It::init_(Int n)
+void It::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 7, void);
 
-    py::print("init", n);  SNK_CHECK(8);
-    this->n = py::stored<Int>(this, n);
+    py::print("init", n);
+    this->n = n;
 }
 
 // L11: def __iter__(self) -> "It":
@@ -127,7 +127,7 @@ Int It::snk_u_ZuZunext_Zu()
         SNK_RAISE(py::exception_with<StopIteration>(), 18);
     }
     this->n -= 1;
-    return this->n;
+    return py::small(this->n);
 }
 
 // L15: def __next__(self) -> int:
@@ -139,11 +139,11 @@ Iterator<Int>* It::_snk_iterate()
 }
 
 // L23: def f(n: int) -> list[int]:
-SNK_SMALL list<Int> f(Int n)
+SNK_SMALL list<Int> f(std::int64_t n)
 {
-    SNK_DEF("f", 23, list<Int>);  SNK_ROOTS(n);
+    SNK_DEF("f", 23, list<Int>);
 
-    py::print("f", n);  SNK_CHECK_GC(24);
+    py::print("f", n);  SNK_GC();
     return list<Int>{n, n};
 }
 

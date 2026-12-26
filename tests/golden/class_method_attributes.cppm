@@ -9,6 +9,7 @@
 //         that none derives from.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::class_method_attributes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Object;
 
 }  // namespace snk::class_method_attributes
 
@@ -32,7 +33,7 @@ struct Counter : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    Any add(Int by = 1);
+    Any add(std::int64_t by = 1);
 
     SNK_SMALL void reset();
 
@@ -59,7 +60,7 @@ struct Registry : Object {
     Any dyn_attrs_{};
 
     // L35: def add(cls, key):
-    SNK_SMALL void add(Int key);
+    SNK_SMALL void add(std::int64_t key);
 
     // L39: def show(cls):
     Any show();
@@ -122,10 +123,7 @@ void snk_h_start();
 // the names of class Counter for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Param snk_dyn_Counter_params0_[] = {{"by", 0, true}};
 inline const py::dyn::Method snk_dyn_Counter_methods_[] = {
-    {"add", snk_dyn_Counter_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
-        if (py::raised()) return Any(); return static_cast<Counter*>(o)->add(a0_); }, true},
+    {"add", snk_dyn_Counter_params0_, 1, nullptr, true},
     {"reset", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Counter*>(o)->reset();
         return Any(); }, true},
@@ -173,10 +171,7 @@ inline const bool snk_dyn_Single_registered_ = py::dyn::register_class(&snk_dyn_
 // the names of class Registry for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Param snk_dyn_Registry_params0_[] = {{"key", 0, false}};
 inline const py::dyn::Method snk_dyn_Registry_methods_[] = {
-    {"add", snk_dyn_Registry_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Registry*>(o)->add(a0_); return Any(); }, true},
+    {"add", snk_dyn_Registry_params0_, 1, nullptr, true},
     {"show", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Registry*>(o)->show(); }, true},

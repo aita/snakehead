@@ -26,11 +26,11 @@ using py::Int, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "global_narrowed_silent.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void N::init_(Int n)
+SNK_SMALL void N::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 8, void);
 
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->hits = 0;
     this->name = py::stored<str>(this, "nm");
     this->xs = py::stored<list<Int>>(this, list<Int>{1, 2, 3});
@@ -68,7 +68,7 @@ Int f1(N* a)
             t += m;
         }
         py::print(k, s, py::len(ys), std::get<0>(p) > 0);  SNK_DROP(p, s, ys); SNK_CHECK_GC(38);
-        return global_narrowed_silent::cur->n + py::small(t);
+        return py::small(global_narrowed_silent::cur->n + t);
     }
     return 0;
 }
@@ -82,19 +82,19 @@ Int f2(N* a)
     if (global_narrowed_silent::cur != none) {
         Int t = 0;
         for (std::int64_t i = 0; i < 3; i++) {  SNK_GC_WITH(a, t);
-            t = py::own::add<3>(t, py::small(i) * global_narrowed_silent::cur->n);
+            t = py::own::add<1>(t, Int(i * global_narrowed_silent::cur->n));
         }
         {
             auto held = a->xs;
             for (Int x : held) {  SNK_GC_WITH(a, t, held, x); SNK_POLL(50);
-                t = py::own::add<3>(t, x + global_narrowed_silent::cur->n);
+                t = py::own::add<3>(t, x + py::small(global_narrowed_silent::cur->n));
             }
         }
         while (t < 100) {  SNK_GC_WITH(a, t); SNK_POLL(52);
-            t = py::own::add<1>(t, global_narrowed_silent::cur->n);
+            t = py::own::add<1>(t, Int(global_narrowed_silent::cur->n));
             a->hits = py::counted(a->hits, 1, "N.hits");
         }
-        return global_narrowed_silent::cur->n + t;
+        return py::small(global_narrowed_silent::cur->n) + t;
     }
     return 0;
 }

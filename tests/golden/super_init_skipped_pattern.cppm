@@ -45,11 +45,11 @@ export namespace snk::super_init_skipped_pattern {
 struct Say : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L22: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -58,10 +58,10 @@ struct Say : Object {
 struct Quiet : Say {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L27: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };

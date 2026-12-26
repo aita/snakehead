@@ -6,4 +6,4 @@ class C(methlib.C): heap
   def m(x: int) -> int: may raise RecursionError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, RecursionError; may allocate
-cpp-interface 36aa607f6ab851b2799918bb6bc17151
+cpp-interface e1f20ecae6abb8840fdb6d54870f7a27

@@ -2380,36 +2380,36 @@ l 2704 2719
 2729 48 import os
 2734 8 """Subprocesses with accessible I/O streams
 file some_systems.cppm some_systems.py
-29 31 class Runner:
+30 31 class Runner:
 file some_systems.impl.cpp some_systems.py
-31 32 def start(self) -> int:
-35 33 import subprocess as sp
-38 35 return sp.PIPE
-f 32 39 32 start
-42 16 def caught() -> str:
-48 18 import subprocess as sp
-49 19 from subprocess import PIPE
-50 17 try:
-51 18 import subprocess as sp
-52 19 from subprocess import PIPE
-l 51 53
-55 21 return str(e)
-l 54 58
-59 17 try:
-61 22 return "" if [sp.PIPE, PIPE] == [-1, -1] else "?"
-f 43 63 16 caught
-66 25 def lazy() -> int:
-70 26 from subprocess import call
-74 28 return call([])
-f 67 92 25 lazy
-95 38 def told() -> str:
+32 32 def start(self) -> int:
+36 33 import subprocess as sp
+39 35 return sp.PIPE
+f 33 40 32 start
+43 16 def caught() -> str:
+49 18 import subprocess as sp
+50 19 from subprocess import PIPE
+51 17 try:
+52 18 import subprocess as sp
+53 19 from subprocess import PIPE
+l 52 54
+56 21 return str(e)
+l 55 59
+60 17 try:
+62 22 return "" if [sp.PIPE, PIPE] == [-1, -1] else "?"
+f 44 64 16 caught
+67 25 def lazy() -> int:
+71 26 from subprocess import call
+75 28 return call([])
+f 68 93 25 lazy
+96 38 def told() -> str:
 102 39 try:
 104 40 return "" if Runner().start() == -1 else "?"
 l 103 106
 108 42 return str(e)
 l 107 110
 111 39 try:
-f 96 112 38 told
+f 97 112 38 told
 115 45 def main() -> None:
 120 46 print(missing in KNOWN, caught() == missing, told() == missing)
 126 47 try:

@@ -222,12 +222,12 @@ bool lambda_closure_7::operator()(Grows* left, Grows* right)
 }
 
 // L64: def grown(how: str, n: int) -> None:
-void grown(str how, Int n)
+void grown(str how, std::int64_t n)
 {
     SNK_DEF("grown", 64, void);
 
     list<Grows*> comp;
-            SNK_ROOTS(how, n, comp, (str) print_arg0, (list<Grows*>) comp_2,
+            SNK_ROOTS(how, comp, (str) print_arg0, (list<Grows*>) comp_2,
                     (Grows*) _heappop_objects_1, (str) print_arg0_2, (list<Grows*>) comp_3,
                     (Grows*) _heappushpop_objects_1, (str) print_arg0_3);
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(65);
@@ -239,7 +239,7 @@ void grown(str how, Int n)
     heapq_raising::held.set_slice(nullptr, nullptr, comp);  SNK_DROP(comp); SNK_CHECK_GC(65);
     SNK_TRY {
         // L67: heapq.heappush(held, Grows(n, how))
-        Grows* item = py::init(py::make<Grows>(), n, how);
+        Grows* item = py::init(py::make<Grows>(), py::small(n), how);
         fn<bool(Grows*, Grows*)> less = lambda_closure_5{};
         ::snk::heapq::_heappush_objects<Grows*>(heapq_raising::held, item, less);  SNK_CHECK(67);
         py::print("pushed");  SNK_GC();
@@ -288,7 +288,7 @@ void grown(str how, Int n)
     item_2->how = py::stored<str>(item_2, how);  SNK_DROP(how);
     SNK_TRY {
         // L80: print(heapq.heappushpop(held, Grows(n)).n)
-        Grows* item_3 = py::init(py::make<Grows>(), n, "");
+        Grows* item_3 = py::init(py::make<Grows>(), py::small(n), "");
         fn<bool(Grows*, Grows*)> less_1 = lambda_closure_7{};
         Grows* _heappushpop_objects_1 =
                 ::snk::heapq::_heappushpop_objects<Grows*>(heapq_raising::held, item_3, less_1);

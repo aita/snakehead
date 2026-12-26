@@ -10,6 +10,7 @@
 // halfway leaves open: nothing.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -23,7 +24,6 @@ import snakehead;
 namespace snk::std_subprocess_failed {
 
 namespace py = snakehead;
-using py::Int;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -60,7 +60,7 @@ void empty();
 void shown();
 
 // L38: def start(case: int) -> None:
-void start(Int case_);
+void start(std::int64_t case_);
 
 // L55: def leaks() -> None:
 void leaks();

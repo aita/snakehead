@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generic_value_order;
@@ -27,10 +28,10 @@ inline constexpr const char* snk_file_ = "generic_value_order.py";
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L11: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L14: def __lt__(self, o: "V") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(V* o);

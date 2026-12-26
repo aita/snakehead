@@ -29,9 +29,9 @@ using py::Int, py::Object, py::dict, py::str;
 export namespace snk::identity_keys {
 
 struct Repo;
-str snk_h_cached_RepoZd_load(Int snk_h_how, Repo* snk_h_self, Int k);
+str snk_h_cached_RepoZd_load(std::int64_t snk_h_how, Repo* snk_h_self, std::int64_t k);
 ::snk::functools::CacheInfo* snk_h_info_RepoZd_note();
-void snk_h_cached_RepoZd_note(Int snk_h_how, Repo* snk_h_self);
+void snk_h_cached_RepoZd_note(std::int64_t snk_h_how, Repo* snk_h_self);
 void snk_h_clear_RepoZd_note();
 
 // L7: class Repo:
@@ -45,7 +45,7 @@ struct Repo : Object {
     SNK_SMALL void init_(str name);
 
     // L12: @cache def load(self, k: int) -> str:
-    SNK_SMALL str _cached_identity_keys_4_Repo_load(Int k);
+    SNK_SMALL str _cached_identity_keys_4_Repo_load(std::int64_t k);
 
     // L12: cache def load(self, k: int) -> str:
     SNK_SMALL str load(Int k);
@@ -130,7 +130,7 @@ inline Int snk_h_hits_RepoZd_note{};
 inline Int snk_h_misses_RepoZd_note{};
 
 // L12: e def load(self, k: int) -> str:
-str snk_h_cached_RepoZd_load(Int snk_h_how, Repo* snk_h_self, Int k);
+str snk_h_cached_RepoZd_load(std::int64_t snk_h_how, Repo* snk_h_self, std::int64_t k);
 
 // L12: def load(self, k: int) -> str:
 str snk_h_value_RepoZd_load(Repo* snk_h_self, Int k);
@@ -142,7 +142,7 @@ str snk_h_value_RepoZd_load(Repo* snk_h_self, Int k);
 void snk_h_clear_RepoZd_load();
 
 // L17: e def note(self) -> "None":
-void snk_h_cached_RepoZd_note(Int snk_h_how, Repo* snk_h_self);
+void snk_h_cached_RepoZd_note(std::int64_t snk_h_how, Repo* snk_h_self);
 
 // L17: def note(self) -> "None":
 void snk_h_value_RepoZd_note(Repo* snk_h_self);

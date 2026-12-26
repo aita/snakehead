@@ -1,0 +1,46 @@
+most: noraise; noalloc
+past: noraise; noalloc
+least: noraise; may allocate: line 20 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+twice: noraise; may allocate: line 24 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+far: noraise; may allocate: line 28 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+count: noraise; may allocate: line 35 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+down: noraise; may allocate: line 40 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+up: noraise; may allocate: line 47 makes an int that has no range (`c` is a parameter of plain int), which may be a big int, which allocates
+fact: noraise; may allocate: line 51 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+even: noraise; may allocate: line 55 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+odd: noraise; may allocate: line 59 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+box: noraise; may allocate: line 66 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+halves: noraise; may allocate: line 72 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+adder: noraise; may allocate: line 78 makes a function value, which allocates
+nested: noraise; may allocate: line 85 makes a function value, which allocates
+value: noraise; may allocate: line 95 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+both: noraise; may allocate: line 99 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+apply: noraise; may allocate: line 103 calls a function value, which may do anything
+numbers: noraise; may allocate: line 106 is a generator, whose call allocates its frame
+Shape.__init__: noraise; noalloc
+Shape.area: noraise; may allocate: line 120 makes an int that has no range (`self.w` is a field of plain int), which may be a big int, which allocates
+Shape.grow: noraise; may allocate: line 123 makes an int that has no range (`self.w` is a field of plain int), which may be a big int, which allocates
+Shape.name: noraise; may allocate: line 128 allocates a str
+Shape.fixed: noraise; may allocate: line 132 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Shape.size: noraise; may allocate: line 136 makes an int that has no range (`self.w` is a field of plain int), which may be a big int, which allocates
+Shape.__len__: noraise; noalloc
+Shape.__getitem__: noraise; may allocate: line 142 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Shape.__add__: noraise; may allocate: line 145 makes an int that has no range (`self.w` is a field of plain int), which may be a big int, which allocates
+Square.__init__: noraise; may allocate: line 150 makes an int that has no range (`w` is a parameter of plain int), which may be a big int, which allocates
+Square.area: noraise; may allocate: line 153 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Square.name: noraise; may allocate: line 156 allocates a str
+Cube.area: noraise; may allocate: line 161 makes an int that has no range (`self.w` is a field of plain int), which may be a big int, which allocates
+Other.__init__: noraise; noalloc
+Other.made: noraise; may allocate: line 172 allocates a Other object (it escapes: returned at line 172)
+Other.area: noraise; may allocate: line 175 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Guard.__enter__: noraise; noalloc
+Guard.__exit__: noraise; noalloc
+tried: noraise; may allocate: line 191 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+inside: noraise; may allocate: line 199 allocates a Guard object (it escapes: kept by its __enter__ or __exit__ at line 199)
+raises: may raise ValueError; noalloc
+flag: noraise; may allocate: line 212 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+main: may raise ValueError, OverflowError; may allocate: line 216 calls least, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 20)
+$init: may raise ValueError, OverflowError; may allocate: line 241 calls main, which calls least, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 20)
+$start: may raise ValueError, OverflowError; may allocate: line 241 calls $init, which calls main, which calls least, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 20)
+add (line 78): noraise; may allocate: line 79 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+inner (line 85): noraise; may allocate: line 86 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

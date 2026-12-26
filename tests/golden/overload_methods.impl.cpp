@@ -9,6 +9,7 @@
 // that takes its arguments, and gives its type; one implementation, as of an overloaded function.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -113,20 +114,20 @@ SNK_SMALL std::variant<Date*, Delta*> Date::operator-(std::variant<Date*, Delta*
 }
 
 // L49: def replace(self, day: int | None = None, times: int = 1) -> "Date | None":
-SNK_SMALL Date* Date::replace(Optional<Int> day, Int times)
+SNK_SMALL Date* Date::replace(Optional<Int> day, std::int64_t times)
 {
     SNK_DEF("replace", 49, Date*);
 
-    return day == none ? nullptr : py::init(py::make<Date>(), *day * times);
+    return day == none ? nullptr : py::init(py::make<Date>(), *day * py::small(times));
 }
 
 // L54: def __init__(self, day: int, hour: int) -> None:
-SNK_SMALL void Stamp::init_(Int day, Int hour)
+SNK_SMALL void Stamp::init_(std::int64_t day, std::int64_t hour)
 {
     SNK_DEF("__init__", 54, void);
 
     Date::init_(day);
-    this->hour = py::stored<Int>(this, hour);
+    this->hour = hour;
 }
 
 // L58: def back(self) -> int:
@@ -160,12 +161,12 @@ SNK_SMALL std::variant<Vec, double> Vec::operator*(std::variant<Vec, double> k) 
 }
 
 // L92: def at(n: int) -> Date:
-SNK_SMALL Date* at(Int n)
+SNK_SMALL Date* at(std::int64_t n)
 {
-    SNK_DEF("at", 92, Date*);  SNK_ROOTS(n);
+    SNK_DEF("at", 92, Date*);
 
-    py::print("at", n);  SNK_CHECK_GC(93);
-    return py::init(py::make<Date>(), n);
+    py::print("at", n);  SNK_GC();
+    return py::init(py::make<Date>(), py::small(n));
 }
 
 // overload_methods.py's top, which the initialisation runs.

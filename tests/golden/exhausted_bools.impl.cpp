@@ -8,6 +8,7 @@
 //         too.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::exhausted_bools {
 
 namespace py = snakehead;
-using py::Int, py::Optional, py::list, py::none, py::str;
+using py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "exhausted_bools.py";
@@ -45,9 +46,9 @@ SNK_SMALL str Switch::text()
 }
 
 // L7: def matched(b: bool) -> int:
-SNK_SMALL Int matched(bool b)
+SNK_SMALL std::int64_t matched(bool b)
 {
-    SNK_DEF("matched", 7, Int);
+    SNK_DEF("matched", 7, std::int64_t);
 
     if (b) {
         return 1;
@@ -60,9 +61,9 @@ SNK_SMALL Int matched(bool b)
 }
 
 // L17: def tested(b: bool) -> int:
-SNK_SMALL Int tested(bool b)
+SNK_SMALL std::int64_t tested(bool b)
 {
-    SNK_DEF("tested", 17, Int);
+    SNK_DEF("tested", 17, std::int64_t);
 
     if (b) {
         return 1;
@@ -90,9 +91,9 @@ SNK_SMALL str not_first(bool b)
 }
 
 // L34: def none_first(b: bool | None) -> int:
-SNK_SMALL Int none_first(Optional<bool> b)
+SNK_SMALL std::int64_t none_first(Optional<bool> b)
 {
-    SNK_DEF("none_first", 34, Int);
+    SNK_DEF("none_first", 34, std::int64_t);
 
     if (b == none) {
         return 2;
@@ -107,9 +108,9 @@ SNK_SMALL Int none_first(Optional<bool> b)
 }
 
 // L46: def none_last(b: bool | None) -> int:
-SNK_SMALL Int none_last(Optional<bool> b)
+SNK_SMALL std::int64_t none_last(Optional<bool> b)
 {
-    SNK_DEF("none_last", 46, Int);
+    SNK_DEF("none_last", 46, std::int64_t);
 
     if (b.index() == 0 && *b) {
         return 1;
@@ -143,9 +144,8 @@ SNK_SMALL str among(std::variant<bool, double, str> b)
 void main()
 {
     SNK_DEF("main", 85, void);
-    SNK_ROOTS((py::stack<Switch>) switch_obj, (py::shadow::ErasedWide) held, (Int) matched_1,
-            (Int) tested_1, (str) not_first_1, (Int) none_first_1, (Int) none_last_1, (str) among_1,
-            (Int) none_first_2, (Int) none_last_2, (str) among_2);
+    SNK_ROOTS((py::stack<Switch>) switch_obj, (py::shadow::ErasedWide) held, (str) not_first_1,
+            (str) among_1, (str) among_2);
 
     py::stack<Switch> switch_obj;  SNK_KEEP(switch_obj);
     {
@@ -153,13 +153,13 @@ void main()
         for (bool b : held) {  SNK_GC_POLL(86);
             // L87: print(matched(b), tested(b), not_first(b), none_first(b), none_last(b),
             //         among(b), Switch(b).text())
-            Int matched_1 = exhausted_bools::matched(b);  SNK_KEEP(matched_1); SNK_CHECK(87);
-            Int tested_1 = exhausted_bools::tested(b);  SNK_KEEP(tested_1); SNK_CHECK(87);
+            std::int64_t matched_1 = exhausted_bools::matched(b);  SNK_CHECK(87);
+            std::int64_t tested_1 = exhausted_bools::tested(b);  SNK_CHECK(87);
             str not_first_1 = exhausted_bools::not_first(b);  SNK_KEEP(not_first_1); SNK_CHECK(87);
-            Int none_first_1 = exhausted_bools::none_first(Optional<bool>{py::some, b});
-                    SNK_KEEP(none_first_1); SNK_CHECK(87);
-            Int none_last_1 = exhausted_bools::none_last(Optional<bool>{py::some, b});
-                    SNK_KEEP(none_last_1); SNK_CHECK(87);
+            std::int64_t none_first_1 = exhausted_bools::none_first(Optional<bool>{py::some, b});
+                    SNK_CHECK(87);
+            std::int64_t none_last_1 = exhausted_bools::none_last(Optional<bool>{py::some, b});
+                    SNK_CHECK(87);
             str among_1 = exhausted_bools::among(
                     std::variant<bool, double, str>{std::in_place_index<0>, b});
                     SNK_KEEP(among_1); SNK_CHECK(87);
@@ -169,10 +169,10 @@ void main()
         }
     }
     // L88: print(none_first(None), none_last(None), among(2.5), among("s"))
-    Int none_first_2 = exhausted_bools::none_first(Optional<bool>{py::nothing});
-            SNK_KEEP(none_first_2); SNK_CHECK(88);
-    Int none_last_2 = exhausted_bools::none_last(Optional<bool>{py::nothing});
-            SNK_KEEP(none_last_2); SNK_CHECK(88);
+    std::int64_t none_first_2 = exhausted_bools::none_first(Optional<bool>{py::nothing});
+            SNK_CHECK(88);
+    std::int64_t none_last_2 = exhausted_bools::none_last(Optional<bool>{py::nothing});
+            SNK_CHECK(88);
     str among_2 = exhausted_bools::among(
             std::variant<bool, double, str>{std::in_place_index<1>, 2.5});
             SNK_KEEP(among_2); SNK_CHECK_GC(88);

@@ -26,13 +26,13 @@ using py::Int, py::ValueError, py::list, py::str;
 constexpr const char* snk_file_ = "list_slice_parts.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def turned(xs: list[int], k: int) -> list[int]:
-SNK_SMALL list<Int> turned(list<Int> xs, Int k)
+SNK_SMALL list<Int> turned(list<Int> xs, std::int64_t k)
 {
     SNK_DEF("turned", 11, list<Int>);  SNK_ROOTS(xs);
 
@@ -54,9 +54,9 @@ list<Int> parts(list<Int> xs, list<Int> ys, Int a, Int b, Int c, Int d)
 }
 
 // L25: def nodes(xs: list[Node], k: int) -> list[int]:
-list<Int> nodes(list<Node*> xs, Int k)
+list<Int> nodes(list<Node*> xs, std::int64_t k)
 {
-    SNK_DEF("nodes", 25, list<Int>);  SNK_ROOTS(xs, k, (Node*) kept, (list<Int>) comp, (Node*) x);
+    SNK_DEF("nodes", 25, list<Int>);  SNK_ROOTS(xs, (Node*) kept, (list<Int>) comp, (Node*) x);
 
     xs.set_part(nullptr, k, xs, k - 1, nullptr, -1);  SNK_CHECK_GC(26);
     xs.set_slice(1, 3, list<Node*>{py::init(py::make<Node>(), 100),
@@ -70,15 +70,14 @@ list<Int> nodes(list<Node*> xs, Int k)
         const std::int64_t i_end_1 = py::range_block_end(i, 300, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             xs.set_part(k, nullptr, xs, 0, k, 1);  SNK_CHECK(31);
-            xs.set_slice(-1, nullptr, list<Node*>{py::init(py::make<Node>(), py::small(i))}.slice(0,
+            xs.set_slice(-1, nullptr, list<Node*>{py::init(py::make<Node>(), i)}.slice(0,
                     py::int_constant<std::int64_t{9223372036854775807}>()));  SNK_CHECK(32);
         }
     }
-            SNK_DROP(k);
     // L33: return [x.n for x in xs] + [kept.n]
     list<Int> comp;  SNK_KEEP(comp);
     for (Node* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(33);
-        comp.append(x->n);
+        comp.append(py::small(x->n));
     }
             SNK_DROP(xs);
     return comp + list<Int>{kept->n};
@@ -165,7 +164,7 @@ void main()
     for (std::int64_t i = 0; i < 8; ) {  SNK_GC_POLL(42);
         const std::int64_t i_end_1 = py::range_block_end(i, 8, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp_4.append(py::init(py::make<Node>(), py::small(i)));
+            comp_4.append(py::init(py::make<Node>(), i));
         }
     }
     list<Int> nodes_1 = list_slice_parts::nodes(comp_4, 4);  SNK_DROP(comp_4); SNK_CHECK(42);

@@ -9,6 +9,7 @@
 //         swallowed.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module exit_returns_int;
@@ -31,7 +32,7 @@ struct Tries : Object {
     Int left{};
 
     // L5: def __init__(self, left: int) -> None:
-    SNK_SMALL void init_(Int left);
+    SNK_SMALL void init_(std::int64_t left);
 
     // L8: def __enter__(self) -> int:
     SNK_SMALL Int enter_();

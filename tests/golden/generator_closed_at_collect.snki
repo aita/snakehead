@@ -14,4 +14,4 @@ def use(k: int) -> None: may raise KeyboardInterrupt, RecursionError, UnicodeEnc
 def deep(n: int) -> int: may raise KeyboardInterrupt, RecursionError, UnicodeEncodeError, StopIteration, ValueError, MemoryError, OverflowError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, StopIteration, ValueError, RecursionError, UnicodeEncodeError, MemoryError, OverflowError, NameError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, StopIteration, ValueError, RecursionError, UnicodeEncodeError, MemoryError, OverflowError, NameError; may allocate
-cpp-interface db6d9e2c36a0cf09a04844cc0989d07c
+cpp-interface dfaf19cd22389f2a000b45f986d7152a

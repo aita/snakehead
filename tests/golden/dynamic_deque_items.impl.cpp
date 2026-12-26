@@ -158,11 +158,11 @@ void Q::init_(Any it)
 }
 
 // L23: def bfs(self, g, s):
-Iterator<Any>* Q::bfs(Any g, Int s)
+Iterator<Any>* Q::bfs(Any g, std::int64_t s)
 {
     SNK_DEF("bfs", 23, Iterator<Any>*);
 
-    return py::make<dynamic_deque_items::Q_bfs>(this, g, s);
+    return py::make<dynamic_deque_items::Q_bfs>(this, g, py::small(s));
 }
 
 // L9: def f(d, x):

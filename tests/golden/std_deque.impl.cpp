@@ -73,10 +73,10 @@ void show(str what, ::snk::collections::deque<Int>* d)
 }
 
 // L29: def mutate(how: int) -> None:
-void mutate(Int how)
+void mutate(std::int64_t how)
 {
     SNK_DEF("mutate", 29, void);
-    SNK_ROOTS(how, (::snk::collections::deque<Int>*) d, (Int) x, (Iterator<Int>*) generator_1);
+    SNK_ROOTS((::snk::collections::deque<Int>*) d, (Int) x, (Iterator<Int>*) generator_1);
 
     ::snk::collections::deque<Int>* d =
             py::init_rooted(py::make<::snk::collections::deque<Int>>(),
@@ -597,7 +597,7 @@ void main()
     for (std::int64_t how = 0; how < 11; ) {  SNK_GC_POLL(189);
         const std::int64_t how_end_1 = py::range_block_end(how, 11, 1);
         for (; how < how_end_1; how++) {  SNK_GC();
-            std_deque::mutate(py::small(how));  SNK_CHECK(190);
+            std_deque::mutate(how);  SNK_CHECK(190);
         }
     }
     std_deque::errors();  SNK_CHECK(191);

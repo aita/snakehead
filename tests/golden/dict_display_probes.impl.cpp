@@ -35,23 +35,23 @@ bool P::eq_(const P* other) const
 }
 
 // L7: def __init__(self, x: int, h: int) -> None:
-void K::init_(Int x, Int h)
+void K::init_(std::int64_t x, std::int64_t h)
 {
-    this->x = py::stored<Int>(this, x);
-    this->h = py::stored<Int>(this, h);
+    this->x = x;
+    this->h = h;
 }
 
 // L11: def __hash__(self) -> int:
 Int K::hash_()
 {
-    return this->h;
+    return py::small(this->h);
 }
 
 // L14: def __eq__(self, o: object) -> bool:
 bool K::eq_(K* o)
 {
     py::Unrooted unrooted_;
-    dict_display_probes::LOG.append(py::own::add<1>(this->x * 100, o->x));
+    dict_display_probes::LOG.append(py::small(this->x * 100 + o->x));
     return this->x == o->x;
 }
 
@@ -83,8 +83,7 @@ void main()
     for (std::int64_t i = 0; i < 9; ) {  SNK_GC_POLL(40);
         const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp.set(py::init_rooted(py::make<P>(), py::init(py::make<K>(), py::small(i), 1), 1),
-                    i);
+            comp.set(py::init_rooted(py::make<P>(), py::init(py::make<K>(), i, 1), 1), i);
         }
     }
     dict<P*, Int> d2 = comp;  SNK_DROP(comp);

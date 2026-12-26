@@ -43,65 +43,65 @@ f 156 161 37 next_value
 169 66 return 0
 171 69 return k
 175 72 def evaluated_once(n: int) -> str:
-179 73 match next_value(n):
-180 74 case 10:
-181 75 return "ten"
-182 76 case 20:
-183 77 return "twenty"
-185 78 case other:
-187 79 return f"other {other}"
-f 176 190 72 evaluated_once
-193 82 def run(commands: list[Move | Say | Quit]) -> tuple[int, int, int]:
-197 83 x = 0
-198 84 y = 0
-199 85 code = 0
-202 86 for c in commands:
-203 87 match c:
-204 88 case Move(dx=0, dy=0):
-205 89 continue
-206 90 case Move(dx, dy):
-209 91 x += dx
-210 92 y += dy
-213 93 case Say(text) if text == "":
-217 94 print("(silence)")
-220 93 case Say(text) if text == "":
-221 95 case Say(text):
-223 96 print("say", text)
-225 97 case Quit(code=code):
-226 98 break
-232 99 return (x, y, code)
-f 194 233 82 run
-236 115 def nested(v: int | str | None, w: int | None) -> str:
-240 116 match v:
-241 117 case int(n) if n > 0:
-245 119 case None:
-247 120 return f"positive {n}, no w"
-251 121 case m:
-253 122 return f"positive {n}, w {m}"
-260 117 case int(n) if n > 0:
-261 123 case int():
-262 124 return "not positive"
-263 125 case str(s):
-265 126 return "text " + s
-267 128 return "none"
-271 116 match v:
-f 237 272 115 nested
-275 131 def level(lv: Level) -> str:
-277 133 case Level.LOW:
-278 134 return "low"
-280 136 return "high"
-285 139 def main() -> None:
-295 140 m = Machine()
-296 141 for _ in range(6):
-300 142 print(m.step())
-304 143 print(guard_binds(7), guard_binds(700))
-306 144 print(evaluated_once(1), evaluated_once(2), evaluated_once(3))
-315 145 print(run([Move(1, 2), Move(0, 0), Say(""), Say("hi"), Move(3, 3), Quit(4), Move(100, 100)]))
-333 146 print(run([Move(1, 1)]))
-338 147 out: list[str] = []
-340 148 for t in tokens(["(", "a", "+", "12", ")", "-"]):
-346 149 out.append(t)
-349 150 print(out)
-352 151 print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None, None))
-369 152 print(level(Level.LOW), level(Level.HIGH))
-f 286 370 139 main
+186 73 match next_value(n):
+188 74 case 10:
+189 75 return "ten"
+190 76 case 20:
+191 77 return "twenty"
+193 78 case other:
+194 79 return f"other {other}"
+f 176 196 72 evaluated_once
+199 82 def run(commands: list[Move | Say | Quit]) -> tuple[int, int, int]:
+203 83 x = 0
+204 84 y = 0
+205 85 code = 0
+208 86 for c in commands:
+209 87 match c:
+210 88 case Move(dx=0, dy=0):
+211 89 continue
+212 90 case Move(dx, dy):
+215 91 x += dx
+216 92 y += dy
+219 93 case Say(text) if text == "":
+223 94 print("(silence)")
+226 93 case Say(text) if text == "":
+227 95 case Say(text):
+229 96 print("say", text)
+231 97 case Quit(code=code):
+232 98 break
+238 99 return (x, y, code)
+f 200 239 82 run
+242 115 def nested(v: int | str | None, w: int | None) -> str:
+246 116 match v:
+247 117 case int(n) if n > 0:
+251 119 case None:
+253 120 return f"positive {n}, no w"
+257 121 case m:
+259 122 return f"positive {n}, w {m}"
+266 117 case int(n) if n > 0:
+267 123 case int():
+268 124 return "not positive"
+269 125 case str(s):
+271 126 return "text " + s
+273 128 return "none"
+277 116 match v:
+f 243 278 115 nested
+281 131 def level(lv: Level) -> str:
+283 133 case Level.LOW:
+284 134 return "low"
+286 136 return "high"
+291 139 def main() -> None:
+301 140 m = Machine()
+302 141 for _ in range(6):
+306 142 print(m.step())
+310 143 print(guard_binds(7), guard_binds(700))
+312 144 print(evaluated_once(1), evaluated_once(2), evaluated_once(3))
+321 145 print(run([Move(1, 2), Move(0, 0), Say(""), Say("hi"), Move(3, 3), Quit(4), Move(100, 100)]))
+339 146 print(run([Move(1, 1)]))
+344 147 out: list[str] = []
+346 148 for t in tokens(["(", "a", "+", "12", ")", "-"]):
+352 149 out.append(t)
+355 150 print(out)
+358 151 print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None, None))
+375 152 print(level(Level.LOW), level(Level.HIGH))
+f 292 376 139 main

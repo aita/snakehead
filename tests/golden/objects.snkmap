@@ -1,68 +1,68 @@
 snakehead-sourcemap 1
 file objects.cppm objects.py
 0 90 main()
-31 9 class Shape:
-47 18 class Square(Shape):
-62 27 class Labelled(Square):
-84 40 class Point:
-107 46 class Segment:
-131 56 class Team:
-151 62 class Vec:
+32 9 class Shape:
+48 18 class Square(Shape):
+63 27 class Labelled(Square):
+85 40 class Point:
+108 46 class Segment:
+132 56 class Team:
+152 62 class Vec:
 file objects.impl.cpp objects.py
 0 90 main()
-29 10 def __init__(self, name: str, sides: int) -> None:
-31 11 self.name = name
-32 12 self.sides = sides
-36 14 def describe(self) -> str:
-41 15 return self.name + " with " + str(self.sides) + " sides"
-f 37 44 14 describe
-47 19 def __init__(self, size: float) -> None:
-51 20 super().__init__("square", 4)
-52 21 self.size = size
-f 48 53 19 __init__
-56 23 def area(self) -> float:
-58 24 return self.size * self.size
-g 62
-68 28 def __init__(self, size: float, label: str) -> None:
-72 29 super().__init__(size)
-73 30 self.label = label
-f 69 74 28 __init__
-77 32 def __str__(self) -> str:
-82 33 return "<" + self.label + ">"
-f 78 83 32 __str__
-86 35 def __repr__(self) -> str:
-91 36 return "Labelled(" + repr(self.label) + ")"
-f 87 92 35 __repr__
-g 102
-g 108
-g 114
-g 128
-g 140
-146 51 def __str__(self) -> str:
-152 52 return f"{self.a.x},{self.a.y}->{self.b.x},{self.b.y}"
-f 147 155 51 __str__
-g 165
-g 171
-g 177
-g 183
-189 67 def main() -> None:
-208 68 s = Square(3.0)
-210 69 print(s.describe(), s.area())
-212 70 lab = Labelled(2.0, "box")
-214 71 print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
-228 72 p, q = Point(1, 2), Point(1, 2)
-232 73 print(p == q, p != q, p == Point(2, 1), p)
-236 74 seg = Segment(p, Point(3, 4))
-238 75 other = Segment(Point(1, 2), Point(3, 4))
-241 76 print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
-248 77 nan_seg = Segment(p, q, float("nan"))
-252 78 print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
-256 79 t = (1, "a", 2.5)
-257 80 pair = ("x", Point(0, 0))
-260 81 print(t, pair, (7,), [(1, 2), (3, 4)], repr(t), str(pair))
-268 82 v = Vec(0.5, -1.0)
-269 83 print(v, [v], Vec(1.0, 2.0) == Vec(1.0, 2.0), v == Vec(0.5, 1.0))
-272 84 print(Team([p, Point(5, 6)], (9, "z")))
-276 85 xs = [1]
-278 86 print(xs[len(sys.argv) + 1])
-f 190 281 67 main
+30 10 def __init__(self, name: str, sides: int) -> None:
+32 11 self.name = name
+33 12 self.sides = sides
+37 14 def describe(self) -> str:
+42 15 return self.name + " with " + str(self.sides) + " sides"
+f 38 45 14 describe
+48 19 def __init__(self, size: float) -> None:
+52 20 super().__init__("square", 4)
+53 21 self.size = size
+f 49 54 19 __init__
+57 23 def area(self) -> float:
+59 24 return self.size * self.size
+g 63
+69 28 def __init__(self, size: float, label: str) -> None:
+73 29 super().__init__(size)
+74 30 self.label = label
+f 70 75 28 __init__
+78 32 def __str__(self) -> str:
+83 33 return "<" + self.label + ">"
+f 79 84 32 __str__
+87 35 def __repr__(self) -> str:
+92 36 return "Labelled(" + repr(self.label) + ")"
+f 88 93 35 __repr__
+g 103
+g 109
+g 115
+g 129
+g 141
+147 51 def __str__(self) -> str:
+153 52 return f"{self.a.x},{self.a.y}->{self.b.x},{self.b.y}"
+f 148 156 51 __str__
+g 166
+g 172
+g 178
+g 184
+190 67 def main() -> None:
+209 68 s = Square(3.0)
+211 69 print(s.describe(), s.area())
+213 70 lab = Labelled(2.0, "box")
+215 71 print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
+229 72 p, q = Point(1, 2), Point(1, 2)
+233 73 print(p == q, p != q, p == Point(2, 1), p)
+237 74 seg = Segment(p, Point(3, 4))
+239 75 other = Segment(Point(1, 2), Point(3, 4))
+242 76 print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
+249 77 nan_seg = Segment(p, q, float("nan"))
+253 78 print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
+257 79 t = (1, "a", 2.5)
+258 80 pair = ("x", Point(0, 0))
+261 81 print(t, pair, (7,), [(1, 2), (3, 4)], repr(t), str(pair))
+269 82 v = Vec(0.5, -1.0)
+270 83 print(v, [v], Vec(1.0, 2.0) == Vec(1.0, 2.0), v == Vec(0.5, 1.0))
+273 84 print(Team([p, Point(5, 6)], (9, "z")))
+277 85 xs = [1]
+279 86 print(xs[len(sys.argv) + 1])
+f 191 282 67 main

@@ -156,13 +156,13 @@ struct Stock : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Kind kind{};
-    Int count{};
+    std::int64_t count{};
 
     // L30: def __init__(self, kind: Kind, count: int) -> None:
-    SNK_SMALL void init_(Kind kind, Int count);
+    SNK_SMALL void init_(Kind kind, std::int64_t count);
 
     // L34: def take(self, n: int) -> int:
-    Int take(Int n);
+    std::int64_t take(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -248,7 +248,7 @@ template <class T> T pick(list<T> xs, Int i)
 
 // L59: @noalloc
 // L60: def clamp(n: int) -> int:
-SNK_SMALL Int clamp(Int n);
+SNK_SMALL std::int64_t clamp(std::int64_t n);
 
 // L16: def label(self) -> str:
 SNK_SMALL str Kind_label(Kind self);

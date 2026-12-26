@@ -7,6 +7,7 @@
 // gc.freeze(): what is alive stays, and what the program changes of it keeps what it refers to.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -71,7 +72,7 @@ list<str> names(Node* node);
 
 // L27: def churn() -> int:
 // Garbage that takes the place of what was freed, and a collection.
-Int churn();
+std::int64_t churn();
 
 // L45: def step() -> Node:
 struct step_closure_0 {

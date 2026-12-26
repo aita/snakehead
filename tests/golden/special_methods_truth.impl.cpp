@@ -26,9 +26,9 @@ using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "special_methods_truth.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void A::init_(Int n)
+SNK_SMALL void A::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = py::small(n);
 }
 
 // L10: def __len__(self) -> int:

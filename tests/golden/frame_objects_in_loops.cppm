@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -150,22 +151,22 @@ struct f8 final : Generator<Int, py::NoneType, py::NoneType> {
 SNK_SMALL Node* ident(Node* n);
 
 // L40: def pick(a: Node, b: Node, k: int) -> Node:
-Node* pick(Node* a, Node* b, Int k);
+Node* pick(Node* a, Node* b, std::int64_t k);
 
 // L47: def f1() -> int:
 Int f1();
 
 // L56: def f2(k: int) -> list[int]:
-list<Int> f2(Int k);
+list<Int> f2(std::int64_t k);
 
 // L70: def f3(k: int) -> list[int]:
-list<Int> f3(Int k);
+list<Int> f3(std::int64_t k);
 
 // L81: def f4(k: int) -> list[int]:
-list<Int> f4(Int k);
+list<Int> f4(std::int64_t k);
 
 // L95: def f5(k: int) -> list[int]:
-list<Int> f5(Int k);
+list<Int> f5(std::int64_t k);
 
 // L108: lambda:
 struct lambda_closure_0 {
@@ -179,34 +180,34 @@ struct lambda_closure_0 {
 fn<Int()> bumper(Node* c);
 
 // L111: def f6(k: int) -> list[int]:
-list<Int> f6(Int k);
+list<Int> f6(std::int64_t k);
 
 // L123: def f7(k: int) -> int:
-Int f7(Int k);
+Int f7(std::int64_t k);
 
 // L144: def f9(k: int, depth: int) -> int:
-Int f9(Int k, Int depth);
+Int f9(Int k, std::int64_t depth);
 
 // L165: def f10(k: int) -> str:
-str f10(Int k);
+str f10(std::int64_t k);
 
 // L182: def f11(k: int) -> list[int]:
-list<Int> f11(Int k);
+list<Int> f11(std::int64_t k);
 
 // L196: def f12(k: int) -> list[int]:
-list<Int> f12(Int k);
+list<Int> f12(std::int64_t k);
 
 // L212: def f13(k: int) -> int:
-Int f13(Int k);
+Int f13(std::int64_t k);
 
 // L221: def f14(k: int) -> list[int]:
-list<Int> f14(Int k);
+list<Int> f14(std::int64_t k);
 
 // L234: def f15(k: int) -> list[int]:
-list<Int> f15(Int k);
+list<Int> f15(std::int64_t k);
 
 // L257: def f16(k: int) -> list[int]:
-list<Int> f16(Int k);
+list<Int> f16(std::int64_t k);
 
 // L269: def main() -> None:
 void main();

@@ -894,87 +894,53 @@ l 151 155
 f 67 158 18 words
 161 33 def mapped(rounds: int) -> None:
 165 34 seen: set[str] = set()
-190 35 for k in range(rounds):
-216 36 m = mmap.mmap(-1, 4096)
-220 37 m[:] = b"\7" * 4096
-231 38 v = memoryview(m)
-236 39 w = v.cast("I")
-237 40 out = [""] * 3
-241 41 threads = [threading.Thread(target=items, args=(v, out, 0)), threading.Thread(target=items, args=(v, out, 1)),
-255 42 threading.Thread(target=words, args=(v, w, out, 2))]
-262 41 threads = [threading.Thread(target=items, args=(v, out, 0)), threading.Thread(target=items, args=(v, out, 1)),
-263 42 threading.Thread(target=words, args=(v, w, out, 2))]
-265 43 for t in threads:
-267 44 t.start()
-271 45 for _ in range(k * 50):
-286 47 v.release()
-287 48 w.release()
-288 49 while True:
-290 50 try:
-291 51 m.close()   # (the memory is gone, whoever was reading)
-292 52 break
-l 291 293
-l 294 295
-296 50 try:
-299 55 for t in threads:
-301 56 t.join()
-304 57 seen |= set(out)
-312 36 m = mmap.mmap(-1, 4096)
-316 37 m[:] = b"\7" * 4096
-328 38 v = memoryview(m)
-333 39 w = v.cast("I")
-335 40 out = [""] * 3
-339 41 threads = [threading.Thread(target=items, args=(v, out, 0)), threading.Thread(target=items, args=(v, out, 1)),
-355 42 threading.Thread(target=words, args=(v, w, out, 2))]
-362 41 threads = [threading.Thread(target=items, args=(v, out, 0)), threading.Thread(target=items, args=(v, out, 1)),
-363 42 threading.Thread(target=words, args=(v, w, out, 2))]
-365 43 for t in threads:
-367 44 t.start()
-371 45 for _ in range(k * 50):
-392 47 v.release()
-393 48 w.release()
-394 49 while True:
-396 50 try:
-397 51 m.close()   # (the memory is gone, whoever was reading)
-398 52 break
-l 397 399
-l 400 401
-402 50 try:
-405 55 for t in threads:
-407 56 t.join()
-410 57 seen |= set(out)
-415 58 print(sorted(seen))
-f 162 416 33 mapped
-419 61 def of_bytes(rounds: int) -> None:
-423 62 seen: set[str] = set()
-438 63 data = bytearray(b"\7" * 1025)
-453 64 for whole in (memoryview(bytes(data)), memoryview(data)):
-481 65 for k in range(rounds):
-494 66 w = whole[1:]
-497 67 out = ["", ""]
-498 68 threads = [threading.Thread(target=items, args=(w, out, i)) for i in range(2)]
-516 69 for t in threads:
-519 70 t.start()
-523 71 for _ in range(k * 50):
-538 73 w.release()
-539 74 for t in threads:
-542 75 t.join()
-545 76 seen |= set(out)
-553 66 w = whole[1:]
-556 67 out = ["", ""]
-557 68 threads = [threading.Thread(target=items, args=(w, out, i)) for i in range(2)]
-577 69 for t in threads:
-580 70 t.start()
-584 71 for _ in range(k * 50):
-605 73 w.release()
-606 74 for t in threads:
-609 75 t.join()
-612 76 seen |= set(out)
-621 77 print(sorted(seen))
-f 420 622 61 of_bytes
-625 1 """Views that threads read while another releases them, and closes the mapping or resizes the bytearray."""
-631 2 import mmap
-633 80 mapped(60)
-634 81 of_bytes(30)
-f 626 635 1 <module>
-639 1 """Views that threads read while another releases them, and closes the mapping or resizes the bytearray."""
+173 35 for k in range(rounds):
+176 36 m = mmap.mmap(-1, 4096)
+180 37 m[:] = b"\7" * 4096
+191 38 v = memoryview(m)
+196 39 w = v.cast("I")
+197 40 out = [""] * 3
+201 41 threads = [threading.Thread(target=items, args=(v, out, 0)), threading.Thread(target=items, args=(v, out, 1)),
+215 42 threading.Thread(target=words, args=(v, w, out, 2))]
+222 41 threads = [threading.Thread(target=items, args=(v, out, 0)), threading.Thread(target=items, args=(v, out, 1)),
+223 42 threading.Thread(target=words, args=(v, w, out, 2))]
+225 43 for t in threads:
+227 44 t.start()
+229 45 for _ in range(k * 50):
+234 47 v.release()
+235 48 w.release()
+236 49 while True:
+238 50 try:
+239 51 m.close()   # (the memory is gone, whoever was reading)
+240 52 break
+l 239 241
+l 242 243
+244 50 try:
+247 55 for t in threads:
+249 56 t.join()
+252 57 seen |= set(out)
+256 58 print(sorted(seen))
+f 162 257 33 mapped
+260 61 def of_bytes(rounds: int) -> None:
+264 62 seen: set[str] = set()
+274 63 data = bytearray(b"\7" * 1025)
+289 64 for whole in (memoryview(bytes(data)), memoryview(data)):
+304 65 for k in range(rounds):
+307 66 w = whole[1:]
+310 67 out = ["", ""]
+311 68 threads = [threading.Thread(target=items, args=(w, out, i)) for i in range(2)]
+329 69 for t in threads:
+332 70 t.start()
+334 71 for _ in range(k * 50):
+339 73 w.release()
+340 74 for t in threads:
+343 75 t.join()
+346 76 seen |= set(out)
+354 77 print(sorted(seen))
+f 261 355 61 of_bytes
+358 1 """Views that threads read while another releases them, and closes the mapping or resizes the bytearray."""
+364 2 import mmap
+366 80 mapped(60)
+367 81 of_bytes(30)
+f 359 368 1 <module>
+372 1 """Views that threads read while another releases them, and closes the mapping or resizes the bytearray."""

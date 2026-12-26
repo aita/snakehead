@@ -8,6 +8,7 @@
 // a T where a T is needed, where None raises what CPython does.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -126,19 +127,19 @@ struct names final : Generator<Optional<str>, py::NoneType, py::NoneType> {
 SNK_SMALL Optional<str> text(Int x);
 
 // L28: def number(x: int) -> int | Any:
-SNK_SMALL Optional<Int> number(Int x);
+SNK_SMALL Optional<Int> number(std::int64_t x);
 
 // L32: def node(x: int) -> Node | Any:
-SNK_SMALL Node* node(Int x);
+SNK_SMALL Node* node(std::int64_t x);
 
 // L36: def words(x: int) -> list[str] | Any:
-SNK_SMALL Optional<list<str>> words(Int x);
+SNK_SMALL Optional<list<str>> words(std::int64_t x);
 
 // L40: def length(s: str) -> int:
-SNK_SMALL Int length(str s);
+SNK_SMALL std::int64_t length(str s);
 
 // L44: def pick(x: int) -> str:
-SNK_SMALL str pick(Int x);
+SNK_SMALL str pick(std::int64_t x);
 
 // L53: def same[T](x: T) -> T:
 template <class T> T same(T x)
@@ -165,17 +166,17 @@ template <class N> str shown(N n)
 }
 
 // L65: def generic(x: int) -> None:
-void generic(Int x);
+void generic(std::int64_t x);
 
 // L75: def uses(x: int) -> None:
-void uses(Int x);
+void uses(std::int64_t x);
 
 // L99: def errors(x: int) -> None:
-void errors(Int x);
+void errors(std::int64_t x);
 
 // L181: def passed(x: int) -> None:
 // Snakehead's own text: CPython finds the None later, or never.
-void passed(Int x);
+void passed(std::int64_t x);
 
 // L198: def main() -> None:
 void main();

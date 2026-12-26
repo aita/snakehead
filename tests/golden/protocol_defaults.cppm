@@ -10,6 +10,7 @@
 // argument is given, by position, they are those of the call.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module protocol_defaults;
@@ -96,7 +97,7 @@ struct A : Object {
     SNK_SMALL Int named(Int a, Int b = 1, Int c = 2);
 
     // L12: def go(self, x: int, y: int = 5) -> int:
-    virtual Int snk_h_dflt_go(Int snk_h_mask, Int x, Int y);
+    virtual Int snk_h_dflt_go(std::int64_t snk_h_mask, std::int64_t x, Int y);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -110,7 +111,7 @@ struct C : A {
     SNK_SMALL Int go(Int x, Int y = 7) override;
 
     // L20: def go(self, x: int, y: int = 7) -> int:
-    Int snk_h_dflt_go(Int snk_h_mask, Int x, Int y) override;
+    Int snk_h_dflt_go(std::int64_t snk_h_mask, std::int64_t x, Int y) override;
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -225,7 +225,7 @@ Color Color_first()
 }
 
 // L39: def count(cls) -> int:
-SNK_SMALL Int Color_count()
+SNK_SMALL std::int64_t Color_count()
 {
     return 3;
 }

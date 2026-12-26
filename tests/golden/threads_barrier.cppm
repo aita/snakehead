@@ -7,6 +7,7 @@
 // threading.Barrier: rounds of several threads, the action, abort, reset, a timeout, the errors.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -48,10 +49,10 @@ void check_rounds();
 void waits(::snk::threading::Barrier* barrier, Optional<double> timeout);
 
 // L67: def until_waiting(barrier: Barrier, n: int) -> None:
-void until_waiting(::snk::threading::Barrier* barrier, Int n);
+void until_waiting(::snk::threading::Barrier* barrier, std::int64_t n);
 
 // L72: def start(barrier: Barrier, n: int, timeout: float | None = None) -> list[Thread]:
-list<::snk::threading::Thread*> start(::snk::threading::Barrier* barrier, Int n,
+list<::snk::threading::Thread*> start(::snk::threading::Barrier* barrier, std::int64_t n,
         Optional<double> timeout = Optional<double>{py::nothing});
 
 // L79: def check_abort() -> None:

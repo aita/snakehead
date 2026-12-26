@@ -8,6 +8,7 @@
 // A limit that one thread lowers holds in another for the next call, whatever its depth was.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -31,15 +32,15 @@ SNK_SMALL void Flag::init_()
 }
 
 // L12: def leaf(n: int) -> int:
-SNK_SMALL Int leaf(Int n)
+SNK_SMALL std::int64_t leaf(std::int64_t n)
 {
     return n + 1;
 }
 
 // L16: def step(n: int) -> int:
-SNK_SMALL Int step(Int n)
+SNK_SMALL std::int64_t step(std::int64_t n)
 {
-    SNK_DEF("step", 16, Int);
+    SNK_DEF("step", 16, std::int64_t);
 
     return threads_limit_lowered::leaf(n) + 1;
 }
@@ -48,7 +49,7 @@ SNK_SMALL Int step(Int n)
 void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_)
 {
     SNK_DEF_RECURSIVE("wait_deep", 20, void);
-    SNK_ROOTS(n, deep, told, out_, (Int) step_1, (str) tmp_1, (str) tmp_2);
+    SNK_ROOTS(n, deep, told, out_, (str) tmp_1, (str) tmp_2);
 
     if (n > 0) {
         threads_limit_lowered::wait_deep(n - 1, deep, told, out_);  SNK_CHECK_GC(22);
@@ -56,8 +57,8 @@ void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_)
     }
             SNK_DROP(n);
     // L24: out.append(str(step(1)))
-    Int step_1 = threads_limit_lowered::step(1);  SNK_KEEP(step_1); SNK_CHECK_GC(24);
-    str tmp_1 = py::to_str(step_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+    std::int64_t step_1 = threads_limit_lowered::step(1);  SNK_CHECK_GC(24);
+    str tmp_1 = py::to_str(Int(step_1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
     out_.append(tmp_1);  SNK_DROP(tmp_1);
     deep->set();  SNK_DROP(deep); SNK_CHECK(25);
     while (!py::load(told->on)) {  SNK_POLL(26);
@@ -65,8 +66,8 @@ void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_)
             SNK_DROP(told);
     SNK_TRY {
         // L30: out.append(str(step(2)))
-        Int step_2 = threads_limit_lowered::step(2);  SNK_CHECK(30);
-        str tmp_2 = py::to_str(step_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(30);
+        std::int64_t step_2 = threads_limit_lowered::step(2);  SNK_CHECK(30);
+        str tmp_2 = py::to_str(Int(step_2));  SNK_KEEP(tmp_2); SNK_CHECK_GC(30);
         out_.append(tmp_2);
     } SNK_EXCEPT(RecursionError, e) {
         out_.append(py::type_attr_name(py::type_of(e)));  SNK_GC();

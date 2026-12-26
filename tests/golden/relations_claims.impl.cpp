@@ -28,7 +28,7 @@ using py::IndexError, py::Int, py::list;
 constexpr const char* snk_file_ = "relations_claims.py";
 
 // L77: def __init__(self, size: int) -> None:
-SNK_SMALL void Ring::init_(Int size)
+SNK_SMALL void Ring::init_(std::int64_t size)
 {
     SNK_DEF("__init__", 77, void);
 
@@ -40,14 +40,14 @@ SNK_SMALL void Ring::init_(Int size)
 
 // L81: @noraise
 // L82: def push(self, x: int) -> None:
-SNK_SMALL void Ring::push(Int x)
+SNK_SMALL void Ring::push(std::int64_t x)
 {
     // L83: if 0 <= self.at < len(self.items):
     //          self.items[self.at] = x
     //          self.at = (self.at + 1) % len(self.items)
     std::int64_t tmp_1 = this->at;
     if (0 <= tmp_1 && tmp_1 < py::len(this->items)) {
-        this->items.set_unchecked(this->at, x);
+        this->items.set_unchecked(this->at, py::small(x));
         this->at = py::mod64(this->at + 1, py::len(this->items).value());
     }
 }
@@ -55,29 +55,29 @@ SNK_SMALL void Ring::push(Int x)
 // L8: @noraise
 // L9: @noalloc
 // L10: def bisect(xs: list[int], x: int) -> int:
-Int bisect(list<Int> xs, Int x)
+std::int64_t bisect(list<Int> xs, std::int64_t x)
 {
-    SNK_DEF("bisect", 10, Int);
+    SNK_DEF("bisect", 10, std::int64_t);
 
     auto [lo, hi] = std::pair<Int, Int>{0, py::len(xs)};
     while (lo < hi) {  SNK_POLL(12);
         std::int64_t mid = py::floordiv64(lo.value() + hi.value(), 2);
-        if (xs.unchecked(mid) < x) {
+        if (xs.unchecked(mid) < py::small(x)) {
             lo = py::small(mid + 1);
         } else {
             hi = py::small(mid);
         }
     }
-    return lo;
+    return lo.value();
 }
 
 // L21: @noraise
 // L22: @noalloc
 // L23: def between(xs: list[int], lo: int, hi: int) -> int:
-SNK_SMALL Int between(list<Int> xs, Int lo, Int hi)
+SNK_SMALL Int between(list<Int> xs, std::int64_t lo, std::int64_t hi)
 {
-    if (0 <= lo && lo < hi && hi <= py::len(xs)) {
-        return xs.unchecked(lo.value());
+    if (0 <= lo && lo < hi && py::small(hi) <= py::len(xs)) {
+        return xs.unchecked(lo);
     }
     return -1;
 }
@@ -135,9 +135,9 @@ void insertion_sort(list<std::int32_t> xs)
 // L41: @noraise
 // L42: @noalloc
 // L43: def count_positive(xs: list[int]) -> int:
-Int count_positive(list<Int> xs)
+std::int64_t count_positive(list<Int> xs)
 {
-    SNK_DEF("count_positive", 43, Int);
+    SNK_DEF("count_positive", 43, std::int64_t);
 
     std::int64_t n = 0;
     std::int64_t i = 0;
@@ -147,17 +147,17 @@ Int count_positive(list<Int> xs)
         }
         i += 1;
     }
-    return py::small(n);
+    return n;
 }
 
 // L53: @noraise
 // L54: def rotate(xs: list[int], k: int) -> list[int]:
-list<Int> rotate(list<Int> xs, Int k)
+list<Int> rotate(list<Int> xs, std::int64_t k)
 {
     SNK_DEF("rotate", 54, list<Int>);
 
     list<Int> comp;
-    for (Int ZuZu55_10 : xs) {  SNK_GC_WITH(xs, k, comp); SNK_POLL(55);
+    for (Int ZuZu55_10 : xs) {  SNK_GC_WITH(xs, comp); SNK_POLL(55);
         comp.append(0);
     }
     list<Int> out_ = comp;
@@ -171,20 +171,19 @@ list<Int> rotate(list<Int> xs, Int k)
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, k, out_, i_range_1);
+                SNK_GC_WITH(xs, out_, i_range_1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(xs, k, out_, i_range_1, i_big_1); SNK_POLL(56);
-            out_.set_unchecked(py::own::mod<1>(i_big_1 + k, py::len(xs)).value(),
+                    SNK_GC_WITH(xs, out_, i_range_1, i_big_1); SNK_POLL(56);
+            out_.set_unchecked(py::mod64(i_big_1.value() + k, py::len(xs).value()),
                     xs.unchecked(i_big_1.value()));
         }
                 SNK_GC_WITH(out_);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, k, out_); SNK_POLL(56);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(56);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, k, out_);
-                out_.set_unchecked(py::own::mod<1>(py::small(i) + k, py::len(xs)).value(),
-                        xs.unchecked(i));
+            for (; i < i_end_1; i++) {
+                out_.set_unchecked(py::mod64(i + k, py::len(xs).value()), xs.unchecked(i));
             }
         }
     }
@@ -206,22 +205,22 @@ Int drain(list<Int> xs)
 
 // L69: @noraise
 // L70: def spread(total: int, parts: int) -> int:
-SNK_SMALL Int spread(Int total, Int parts)
+SNK_SMALL Int spread(Int total, std::int64_t parts)
 {
     if (parts <= 0) {
         return 0;
     }
-    return py::own::add<3>(py::own::add<3>(py::floordiv(total, parts), total % parts),
-            py::rshift(total, parts));
+    return py::own::add<3>(py::own::add<3>(py::floordiv(total, py::small(parts)),
+            total % py::small(parts)), py::rshift(total, py::small(parts)));
 }
 
 // L88: def caught(xs: list[int], i: int) -> int:
 // An index that is not proven still raises, and one after it is.
-Int caught(list<Int> xs, Int i)
+Int caught(list<Int> xs, std::int64_t i)
 {
     SNK_DEF("caught", 88, Int);
 
-    Int result = 0;  SNK_ROOTS(xs, i, result);
+    Int result = 0;  SNK_ROOTS(xs, result);
     SNK_TRY {
         // L91: first = xs[i]
         Int item_1{};
@@ -295,7 +294,7 @@ Int changed(list<Int> xs, list<Int> ys)
 void main()
 {
     SNK_DEF("main", 110, void);
-    SNK_ROOTS((py::stack<Ring>) ring_obj, (list<Int>) xs, (list<Int>) comp, (Int) bisect_2,
+    SNK_ROOTS((py::stack<Ring>) ring_obj, (list<Int>) xs, (list<Int>) comp,
             (list<std::int32_t>) comp_2, (py::shadow::ErasedWide) held, (Int) x_2,
             (list<Int>) rotate_1, (list<Int>) rotate_2, (list<Int>) rotate_3, (Int) drain_1,
             (Int) drain_2, (Ring*) r, (Int) caught_1, (Int) caught_2, (Int) changed_1);
@@ -307,11 +306,11 @@ void main()
     for (std::int64_t x = 0; x < 11; ) {  SNK_GC_POLL(112);
         const std::int64_t x_end_1 = py::range_block_end(x, 11, 1);
         for (; x < x_end_1; x++) {  SNK_GC();
-            Int bisect_1 = relations_claims::bisect(xs, py::small(x));  SNK_CHECK(112);
-            comp.append(bisect_1);
+            std::int64_t bisect_1 = relations_claims::bisect(xs, x);  SNK_CHECK(112);
+            comp.append(py::small(bisect_1));
         }
     }
-    Int bisect_2 = relations_claims::bisect(list<Int>(), 3);  SNK_KEEP(bisect_2); SNK_CHECK_GC(112);
+    std::int64_t bisect_2 = relations_claims::bisect(list<Int>(), 3);  SNK_CHECK_GC(112);
     py::print(comp, bisect_2);  SNK_DROP(comp); SNK_CHECK_GC(112);
     py::print(relations_claims::between(xs, 1, 4), relations_claims::between(xs, 4, 4),
             relations_claims::between(xs, 0, 99), relations_claims::between(xs, -1, 2));
@@ -327,7 +326,8 @@ void main()
     list<std::int32_t> ys = comp_2;  SNK_DROP(comp_2);
     relations_claims::insertion_sort(ys);  SNK_CHECK(115);
     // L116: print(ys, count_positive([1, -1, 2]))
-    Int count_positive_1 = relations_claims::count_positive(list<Int>{1, -1, 2});  SNK_CHECK(116);
+    std::int64_t count_positive_1 = relations_claims::count_positive(list<Int>{1, -1, 2});
+            SNK_CHECK(116);
     py::print(ys, count_positive_1);  SNK_CHECK_GC(116);
     // L117: print(rotate(xs, 2), rotate(xs, -7), rotate([], 3))
     list<Int> rotate_1 = relations_claims::rotate(xs, 2);  SNK_KEEP(rotate_1); SNK_CHECK(117);
@@ -349,7 +349,7 @@ void main()
     for (std::int64_t i = 0; i < 5; ) {  SNK_POLL(120);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {
-            r->push(py::small(i));
+            r->push(i);
         }
     }
     py::print(r->items, r->at);  SNK_DROP(r); SNK_CHECK_GC(122);

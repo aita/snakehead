@@ -10,6 +10,7 @@
 //         header.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generator_method_later;
@@ -33,9 +34,9 @@ struct Bag;
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     SNK_SMALL Iterator<Int>* each();
 
@@ -98,10 +99,8 @@ struct Bag_each final : Generator<Int, py::NoneType, py::NoneType> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Bag* self = nullptr;
-    Int i;
-    Int i_from_1;
-    Int i_to_1;
-    py::RangeLoop<true> i_range_1;
+    std::int64_t i = 0;
+    std::int64_t i_stop_1;
 
     explicit Bag_each(Bag* self);
 

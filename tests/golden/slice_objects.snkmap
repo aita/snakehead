@@ -44,8 +44,8 @@ g 32
 146 67 first, last, step = self.indices(length)
 147 68 return first if first >= 0 else -length - 1, last if last >= 0 else -length - 1, step
 file slice_objects.cppm slice_objects.py
-57 5 class Row:
-79 26 class Text:
+58 5 class Row:
+80 26 class Text:
 file slice_objects.impl.cpp slice_objects.py
 34 6 def __init__(self, d: list[int]) -> None:
 36 7 self.d = d

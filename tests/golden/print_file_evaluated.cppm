@@ -8,6 +8,7 @@
 // print(..., file=EXPR) evaluates its values and keywords, then makes the texts.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -19,7 +20,7 @@ import io;
 namespace snk::print_file_evaluated {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
+using py::Object, py::str;
 
 }  // namespace snk::print_file_evaluated
 
@@ -29,10 +30,10 @@ export namespace snk::print_file_evaluated {
 struct X : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L10: def __str__(self) -> str:
     SNK_SMALL str str_();
@@ -44,10 +45,10 @@ inline ::snk::io::StringIO* o{};
 inline X* x{};
 
 // L15: def ev(n: int) -> int:
-SNK_SMALL Int ev(Int n);
+SNK_SMALL std::int64_t ev(std::int64_t n);
 
 // L23: def out(n: int) -> io.StringIO:
-SNK_SMALL ::snk::io::StringIO* out_(Int n);
+SNK_SMALL ::snk::io::StringIO* out_(std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

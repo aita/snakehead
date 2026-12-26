@@ -7,6 +7,7 @@
 // Files the program never names: closed when the statement or the loop is done with them.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -34,7 +35,7 @@ SNK_SMALL Int free();
 str first(str path);
 
 // L22: def fails(n: int) -> str:
-str fails(Int n);
+str fails(std::int64_t n);
 
 // L28: def loops(path: str) -> None:
 void loops(str path);

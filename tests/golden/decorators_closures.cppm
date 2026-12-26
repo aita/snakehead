@@ -8,6 +8,7 @@
 // Closures in the wrappers of a decorator on several functions: each function has its own.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_closures;
@@ -221,7 +222,7 @@ struct lambda_closure_12 {
 };
 
 // L78: scaled(1) def a(x: int) -> int:
-Int a(Int x);
+Int a(std::int64_t x);
 
 }  // namespace snk::decorators_closures
 
@@ -249,7 +250,7 @@ struct lambda_closure_14 {
 };
 
 // L83: scaled(100) def b(x: int) -> int:
-Int b(Int x);
+Int b(std::int64_t x);
 
 }  // namespace snk::decorators_closures
 
@@ -270,7 +271,7 @@ struct lambda_closure_15 {
 };
 
 // L88: ordered def up(x: int) -> int:
-Int up(Int x);
+Int up(std::int64_t x);
 
 }  // namespace snk::decorators_closures
 
@@ -291,7 +292,7 @@ struct lambda_closure_16 {
 };
 
 // L93: ordered def down(x: int) -> int:
-Int down(Int x);
+Int down(std::int64_t x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

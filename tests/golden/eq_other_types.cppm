@@ -8,6 +8,7 @@
 // evaluated.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -30,10 +31,10 @@ inline constexpr const char* snk_file_ = "eq_other_types.py";
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L12: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(A* other);
@@ -45,10 +46,10 @@ struct A : Object {
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L19: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L22: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(B* other);

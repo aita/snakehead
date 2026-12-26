@@ -42,9 +42,9 @@ Int A::p()
 }
 
 // L17: def s(x: int) -> int:
-Int A::s(Int x)
+std::int64_t A::s(std::int64_t x)
 {
-    SNK_DEF("s", 17, Int);
+    SNK_DEF("s", 17, std::int64_t);
 
     // L17: def s(x: int) -> int: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 17);
@@ -73,7 +73,7 @@ SNK_SMALL Int B::p()
 }
 
 // L33: def s(x: int) -> int:
-SNK_SMALL Int B::s(Int x)
+SNK_SMALL std::int64_t B::s(std::int64_t x)
 {
     return x + 1;
 }
@@ -93,7 +93,7 @@ SNK_SMALL void use(A* a)
 
     // L38: print(a.p, a.s(3))
     Int p_1 = a->p();  SNK_CHECK(38);
-    Int s_1 = a->s(3);  SNK_CHECK(38);
+    std::int64_t s_1 = a->s(3);  SNK_CHECK(38);
     py::print(p_1, s_1);  SNK_CHECK(38);
 }
 

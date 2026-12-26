@@ -26,12 +26,12 @@ using py::Any, py::Int, py::Iterator, py::TypeError, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_lambda_defaults.py";
 
 // L42: def __init__(self, n):
-void A::init_(Int n)
+void A::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 42, void);
 
     Any k = py::dyn::unbound();  SNK_CHECK(43);
-            SNK_ROOTS(this, n, k, (Any) tmp_1, (py::shadow::ErasedWide) held, (str) _dyn_k_44_8,
+            SNK_ROOTS(this, k, (Any) tmp_1, (py::shadow::ErasedWide) held, (str) _dyn_k_44_8,
                     (fn<Any(Any, Any)>) tmp_2, (Any) result_1, (Any) tmp_3, (fn<Any(Any)>) tmp_4,
                     (Any) result_2, (Any) tmp_5);
     // L43: self.fs = {}
@@ -54,7 +54,7 @@ void A::init_(Int n)
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(46);
     fn<Any(Any)> tmp_4 = lambda_closure_20{};  SNK_KEEP(tmp_4);
-    Any result_2 = tmp_4(py::box(n));  SNK_KEEP(result_2); SNK_CHECK_GC(46);
+    Any result_2 = tmp_4(py::box(Int(n)));  SNK_KEEP(result_2); SNK_CHECK_GC(46);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "sorted/key", {tmp_3, result_2});
             SNK_KEEP(tmp_5); SNK_DROP(k, result_2, tmp_1, tmp_3, tmp_4); SNK_CHECK_GC(46);
     py::set_field(this, &A::order, &A::fields_set_, 1) = py::stored<Any>(this, tmp_5);
@@ -475,20 +475,20 @@ Any lambda_closure_14::operator()(Any _dyn_default_29_8_0, Any _dyn_default_29_8
 }
 
 // L27: def shared(n):
-std::pair<Any, Any> shared(Int n)
+std::pair<Any, Any> shared(std::int64_t n)
 {
     SNK_DEF("shared", 27, std::pair<Any, Any>);
 
     // L28: g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
     fn<Any(Any, Any)> tmp_1 = lambda_closure_11{};
-            SNK_ROOTS(n, tmp_1, (Any) result_1, (Any) g, (fn<Any(Any, Any)>) tmp_2, (Any) result_2);
-    Any result_1 = tmp_1(py::box(list<Any>()), py::box(n + 1));
+            SNK_ROOTS(tmp_1, (Any) result_1, (Any) g, (fn<Any(Any, Any)>) tmp_2, (Any) result_2);
+    Any result_1 = tmp_1(py::box(list<Any>()), py::box(Int(n + 1)));
             SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(28);
     Any g = result_1;  SNK_KEEP(g); SNK_DROP(result_1);
     // L29: h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
     fn<Any(Any, Any)> tmp_2 = lambda_closure_14{};  SNK_KEEP(tmp_2);
-    Any result_2 = tmp_2(py::box(list<Any>()), py::box(n + 1));
-            SNK_KEEP(result_2); SNK_DROP(n, tmp_2); SNK_CHECK_GC(29);
+    Any result_2 = tmp_2(py::box(list<Any>()), py::box(Int(n + 1)));
+            SNK_KEEP(result_2); SNK_DROP(tmp_2); SNK_CHECK_GC(29);
     Any h = result_2;
     return {g, h};
 }

@@ -160,13 +160,13 @@ SNK_SMALL bool two(Optional<dict<bool, Int>> d, Optional<dict<A*, Int>> e)
 }
 
 // L63: def grown(s: set[int] | None) -> int:
-SNK_SMALL Int grown(Optional<set<Int>> s)
+SNK_SMALL std::int64_t grown(Optional<set<Int>> s)
 {
-    SNK_DEF("grown", 63, Int);  SNK_ROOTS(s);
+    SNK_DEF("grown", 63, std::int64_t);  SNK_ROOTS(s);
 
     if (s != none) {
         (*s).add(7);  SNK_GC();
-        return py::small(py::len(*s).value() + ((*s).contains(7) ? Int(1) : Int(0)).value());
+        return py::len(*s).value() + ((*s).contains(7) ? Int(1) : Int(0)).value();
     }
     return -1;
 }
@@ -189,21 +189,21 @@ SNK_SMALL bool frozen(Optional<frozenset<str>> s)
 }
 
 // L80: def frozen_or_str(s: frozenset[str] | str | None) -> int:
-SNK_SMALL Int frozen_or_str(std::variant<frozenset<str>, str, std::monostate> s)
+SNK_SMALL std::int64_t frozen_or_str(std::variant<frozenset<str>, str, std::monostate> s)
 {
     if (s.index() == 0) {
-        return py::len(*std::get_if<0>(&s));
+        return py::len(*std::get_if<0>(&s)).value();
     }
-    return s == none ? Int(0) : Int(-1);
+    return (s == none ? Int(0) : Int(-1)).value();
 }
 
 // L86: def either_set(s: frozenset[str] | set[int] | None) -> int:
-SNK_SMALL Int either_set(std::variant<frozenset<str>, set<Int>, std::monostate> s)
+SNK_SMALL std::int64_t either_set(std::variant<frozenset<str>, set<Int>, std::monostate> s)
 {
     if (s.index() == 0) {
-        return py::len(*std::get_if<0>(&s));
+        return py::len(*std::get_if<0>(&s)).value();
     } else if (s.index() == 1) {
-        return py::small(-py::len(*std::get_if<1>(&s)).value());
+        return -py::len(*std::get_if<1>(&s)).value();
     } else {
         return 0;
     }
@@ -275,9 +275,8 @@ void main()
     SNK_DEF("main", 120, void);
     SNK_ROOTS((py::stack<A>) a_obj, (dict<Int, Int>) shared, (Int) ints_1, (Int) ints_2,
             (Int) strs_1, (Int) objects_1, (Int) objects_2, (A*) print_arg0, (A*) print_arg1,
-            (A*) print_arg2, (Int) by_class_1, (Int) by_class_2, (Int) grown_1, (Int) grown_2,
-            (Int) pair_1, (Int) pair_2, (Int) pair_or_str_1, (Int) pair_or_str_2,
-            (Int) pair_or_str_3);
+            (A*) print_arg2, (Int) by_class_1, (Int) by_class_2, (Int) pair_1, (Int) pair_2,
+            (Int) pair_or_str_1, (Int) pair_or_str_2, (Int) pair_or_str_3);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     dict<Int, Int> shared = dict<Int, Int>{{1, 2}};  SNK_KEEP(shared);
@@ -346,10 +345,10 @@ void main()
             Optional<dict<A*, Int>>{py::nothing});  SNK_CHECK(127);
     py::print(two_1, two_2, two_3);  SNK_GC();
     // L128: print(grown({1, 2}), grown(None), set_or_int({1, 2}), set_or_int(5))
-    Int grown_1 = union_containers_narrowed::grown(Optional<set<Int>>{py::some, set<Int>{1, 2}});
-            SNK_KEEP(grown_1); SNK_CHECK(128);
-    Int grown_2 = union_containers_narrowed::grown(Optional<set<Int>>{py::nothing});
-            SNK_KEEP(grown_2); SNK_CHECK(128);
+    std::int64_t grown_1 = union_containers_narrowed::grown(
+            Optional<set<Int>>{py::some, set<Int>{1, 2}});  SNK_CHECK(128);
+    std::int64_t grown_2 = union_containers_narrowed::grown(Optional<set<Int>>{py::nothing});
+            SNK_CHECK(128);
     py::print(grown_1, grown_2,
             union_containers_narrowed::set_or_int(
             std::variant<Int, set<Int>>{std::in_place_index<1>, set<Int>{1, 2}}),

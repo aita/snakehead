@@ -45,15 +45,15 @@ struct Base : Object {
 
     SNK_SMALL void rename(str s);
 
-    void add(Int n);
+    void add(std::int64_t n);
 
     str show();
 
-    virtual Int snk_h_get0_count();
+    virtual std::int64_t snk_h_get0_count();
 
     virtual str snk_h_get0_label();
 
-    virtual Int snk_h_get0_sides();
+    virtual std::int64_t snk_h_get0_sides();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -66,13 +66,13 @@ struct Low : Base {
     static constexpr std::int64_t snk_h_value_sides = 2;
 
     // L26: class Low(Base):
-    SNK_SMALL Int snk_h_get0_count() override;
+    SNK_SMALL std::int64_t snk_h_get0_count() override;
 
     // L26: class Low(Base):
     SNK_SMALL str snk_h_get0_label() override;
 
     // L26: class Low(Base):
-    SNK_SMALL Int snk_h_get0_sides() override;
+    SNK_SMALL std::int64_t snk_h_get0_sides() override;
 
     void trace_fields(py::Tracer& t) const;
 };

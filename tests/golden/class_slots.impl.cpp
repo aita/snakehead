@@ -33,10 +33,10 @@ str P::str_()
 }
 
 // L9: def __init__(self, x: int, y: int) -> None:
-SNK_SMALL void P::init_(Int x, Int y)
+SNK_SMALL void P::init_(std::int64_t x, std::int64_t y)
 {
-    this->x = py::stored<Int>(this, x);
-    this->y = py::stored<Int>(this, y);
+    this->x = py::small(x);
+    this->y = y;
 }
 
 // L13: def __repr__(self) -> str:
@@ -85,30 +85,30 @@ SNK_SMALL void One::init_()
 }
 
 // L49: def f(self) -> int:
-SNK_SMALL Int Empty::f()
+SNK_SMALL std::int64_t Empty::f()
 {
     return Empty::LIMIT;
 }
 
 // L57: def area(self) -> int:
-Int Shape::area()
+std::int64_t Shape::area()
 {
-    SNK_DEF("area", 57, Int);
+    SNK_DEF("area", 57, std::int64_t);
 
     // L57: def area(self) -> int: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 57);
 }
 
 // L63: def __init__(self, side: int) -> None:
-SNK_SMALL void Square::init_(Int side)
+SNK_SMALL void Square::init_(std::int64_t side)
 {
-    this->side = py::stored<Int>(this, side);
+    this->side = side;
 }
 
 // L66: def area(self) -> int:
-SNK_SMALL Int Square::area()
+SNK_SMALL std::int64_t Square::area()
 {
-    return py::ipow(this->side, 2);
+    return py::pow64(this->side, 2);
 }
 
 // (the __init__ @dataclass generates)
@@ -157,9 +157,8 @@ void main()
             (py::stack<Square>) square_obj, (py::stack<Node<Int>>) node_obj, (py::stack<D>) d_obj,
             (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2, (P*) p, (Q*) q_1, (Q*) q_2,
             (str) print_arg2, (Free*) free_1, (str) print_arg3, (One*) one_1,
-            (list<Int>) print_arg4, (Int) print_arg5, (Int) print_arg6, (Node<Int>*) n, (Int) snk_u,
-            (Optional<Int>) value_1, (D*) print_arg0, (Err*) err_1, (Int) print_arg1_3,
-            (Int) print_arg2_2);
+            (list<Int>) print_arg4, (Node<Int>*) n, (Int) snk_u, (Optional<Int>) value_1,
+            (D*) print_arg0, (Err*) err_1, (Int) print_arg1_3, (Int) print_arg2_2);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
@@ -187,8 +186,8 @@ void main()
     // L97: print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
     One* one_1 = py::init_rooted(one_obj.make());  SNK_KEEP(one_1); SNK_CHECK_GC(97);
     list<Int> print_arg4 = one_1->only;  SNK_KEEP(print_arg4); SNK_DROP(one_1);
-    Int print_arg5 = empty_obj.make()->f();  SNK_KEEP(print_arg5); SNK_GC();
-    Int print_arg6 = py::init(square_obj.make(), 4)->area();  SNK_KEEP(print_arg6); SNK_GC();
+    std::int64_t print_arg5 = empty_obj.make()->f();  SNK_GC();
+    std::int64_t print_arg6 = py::init(square_obj.make(), 4)->area();  SNK_GC();
     py::print(py::text_of(p), print_arg1, print_arg2, print_arg3, print_arg4, print_arg5,
             print_arg6);  SNK_DROP(p, print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(97);
     Node<Int>* n = py::init(node_obj.make(), 1, py::init(py::make<Node<Int>>(), 2, nullptr));

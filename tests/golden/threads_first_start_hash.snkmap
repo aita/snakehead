@@ -113,16 +113,16 @@ f 70 83 19 start
 f 87 115 35 work
 118 47 def main() -> None:
 122 48 w = W(1)
-126 49 print(work([w]))
-129 50 STOP[0] = True
-130 51 for t in STARTED:
-133 52 t.join()
-136 53 print(len(STARTED))
-f 119 137 47 main
-140 2 """The first thread is started by a __hash__ that a built-in calls in the middle of a loop which stores into a
-146 7 TABLE: list[int] = [0] * 8
-148 8 STOP: list[bool] = [False]
-150 9 STARTED: list[Thread] = []
-154 56 main()
-f 141 155 1 <module>
-159 2 """The first thread is started by a __hash__ that a built-in calls in the middle of a loop which stores into a
+125 49 print(work([w]))
+128 50 STOP[0] = True
+129 51 for t in STARTED:
+132 52 t.join()
+135 53 print(len(STARTED))
+f 119 136 47 main
+139 2 """The first thread is started by a __hash__ that a built-in calls in the middle of a loop which stores into a
+145 7 TABLE: list[int] = [0] * 8
+147 8 STOP: list[bool] = [False]
+149 9 STARTED: list[Thread] = []
+153 56 main()
+f 140 154 1 <module>
+158 2 """The first thread is started by a __hash__ that a built-in calls in the middle of a loop which stores into a

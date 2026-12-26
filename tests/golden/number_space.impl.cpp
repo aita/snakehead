@@ -42,11 +42,11 @@ str as_int(str s)
 }
 
 // L12: def as_base(s: str, base: int) -> str:
-str as_base(str s, Int base)
+str as_base(str s, std::int64_t base)
 {
     SNK_DEF("as_base", 12, str);
 
-    str result = {};  SNK_ROOTS(s, base, result, (Int) tmp_1, (str) tmp_2, (str) tmp_3);
+    str result = {};  SNK_ROOTS(s, result, (Int) tmp_1, (str) tmp_2, (str) tmp_3);
     SNK_TRY {
         // L14: return str(int(s, base))
         Int tmp_1 = py::parse_int_base(s, base);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);

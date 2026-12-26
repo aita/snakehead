@@ -24,9 +24,9 @@ using py::Any, py::Int, py::Iterator, py::ValueError, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_exception_args.py";
 
 // L6: def f(x):
-Int f(Any x)
+std::int64_t f(Any x)
 {
-    SNK_DEF("f", 6, Int);  SNK_ROOTS(x);
+    SNK_DEF("f", 6, std::int64_t);  SNK_ROOTS(x);
 
     // L7: if x:
     //         raise ValueError("a", x)
@@ -39,33 +39,15 @@ Int f(Any x)
 }
 
 // L12: def total(n):
-Int total(Int n)
+std::int64_t total(std::int64_t n)
 {
-    SNK_DEF("total", 12, Int);
+    SNK_DEF("total", 12, std::int64_t);
 
-    Int t = 0;
-    // L14: for i in range(n):
-    //          t += i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(t, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(t, i_range_1, i_big_1); SNK_POLL(14);
-            t = py::own::add<1>(t, i_big_1);
-        }
-                SNK_GC_WITH(t);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(t); SNK_POLL(14);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
-                t = py::own::add<1>(t, Int(i));
-            }
+    std::int64_t t = 0;
+    for (std::int64_t i = 0; i < n; ) {  SNK_POLL(14);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {
+            t += i;
         }
     }
     return t;
@@ -82,9 +64,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_args_4{"args"};
     static constinit const py::dyn::Site site_args_5{"args"};
     static constinit const py::dyn::Site site_args_6{"args"};
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) v_item_1, (Int) f_1, (Any) held23,
-                    (Any) tmp_1, (Any) held23_2, (Any) tmp_2, (Int) held23_3, (Any) tmp_3,
-                    (Any) a_1, (Any) held25, (str) held25_2, (list<Any>) comp, (Any) x, (Any) tmp_4,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) v_item_1, (Any) held23, (Any) tmp_1,
+                    (Any) held23_2, (Any) tmp_2, (Int) held23_3, (Any) tmp_3, (Any) a_1,
+                    (Any) held25, (str) held25_2, (list<Any>) comp, (Any) x, (Any) tmp_4,
                     (Iterator<Any>*) generator_1, (Any) held25_3, (Any) tmp_6);
 
     {
@@ -99,8 +81,8 @@ void snk_h_top()
             SNK_TRY {
                 // L21: print(f(v), total(3))
                 Any v_1 = dynamic_exception_args::v;
-                Int f_1 = dynamic_exception_args::f(v_1);  SNK_KEEP(f_1); SNK_CHECK(21);
-                Int total_1 = dynamic_exception_args::total(3);  SNK_CHECK(21);
+                std::int64_t f_1 = dynamic_exception_args::f(v_1);  SNK_CHECK(21);
+                std::int64_t total_1 = dynamic_exception_args::total(3);  SNK_CHECK(21);
                 py::print(f_1, total_1);  SNK_CHECK(21);
             } SNK_EXCEPT(ValueError, e) {
                 // L23: print(e.args, e.args[1], len(e.args))

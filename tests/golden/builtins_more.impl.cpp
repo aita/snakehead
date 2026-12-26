@@ -155,11 +155,11 @@ void numbers::snk_h_release()
 }
 
 // L30: def noisy(x: int) -> int:
-SNK_SMALL Int noisy(Int x)
+SNK_SMALL std::int64_t noisy(std::int64_t x)
 {
-    SNK_DEF("noisy", 30, Int);
+    SNK_DEF("noisy", 30, std::int64_t);
 
-    py::print("noisy", x);  SNK_CHECK(31);
+    py::print("noisy", x);
     return x;
 }
 
@@ -422,8 +422,8 @@ void arithmetic()
     py::print(tmp_6, tmp_7, tmp_8, tmp_9, tmp_10);
             SNK_DROP(tmp_10, tmp_6, tmp_7, tmp_8, tmp_9); SNK_GC();
     // L84: q, r = divmod(noisy(17), noisy(5))
-    Int noisy_1 = builtins_more::noisy(17);  SNK_CHECK(84);
-    Int noisy_2 = builtins_more::noisy(5);  SNK_CHECK(84);
+    std::int64_t noisy_1 = builtins_more::noisy(17);  SNK_CHECK(84);
+    std::int64_t noisy_2 = builtins_more::noisy(5);  SNK_CHECK(84);
     auto held = py::divmod_int(noisy_1, noisy_2);  SNK_KEEP(held); SNK_GC();
     auto& [q, r] = held;  SNK_CHECK(84);
     py::print(q, r);  SNK_CHECK_GC(85);
@@ -610,11 +610,10 @@ void iterators()
             SNK_ROOTS_GROUPS((xs, seen, x, (Iterator<Int>*) generator_1, (Int) i_from_1,
                     (Int) i_to_1, (Int) i_by_1, (Int) i_from_2, (Int) i_to_2, (Int) i_by_2,
                     (Int) i_from_3, (Int) i_to_3, (Int) i_by_3, (Int) i_from_4, (Int) i_to_4,
-                    (Int) i_by_4, (py::RangeLoop<false>) i_range_1, (Int) i_big_1, (Int) i_from_5,
-                    (Int) i_to_5, (Int) i_by_5, (py::RangeLoop<false>) i_range_2, (Int) i_big_2,
-                    (list<Int>) comp, (Int) i_from_1_2, (Int) i_to_1_2, (Int) i_by_1_2,
-                    (list<Int>) comp_2, (Int) elt, (Iterator<Int>*) generator_2, (list<str>) comp_3,
-                    (str) elt_2, (Iterator<str>*) generator_3, (list<str>) comp_4, (str) c,
+                    (Int) i_by_4, (Int) i_from_5, (Int) i_to_5, (Int) i_by_5, (list<Int>) comp,
+                    (Int) i_from_1_2, (Int) i_to_1_2, (Int) i_by_1_2, (list<Int>) comp_2, (Int) elt,
+                    (Iterator<Int>*) generator_2, (list<str>) comp_3, (str) elt_2,
+                    (Iterator<str>*) generator_3, (list<str>) comp_4, (str) c,
                     (Iterator<str>*) generator_4, (list<Int>) comp_5, (Int) elt_3,
                     (Iterator<Int>*) generator_5, (list<Int>) comp_6, (Int) elt_4,
                     (Iterator<Int>*) generator_6, (list<str>) comp_7, (str) elt_5,
@@ -624,10 +623,10 @@ void iterators()
                     (Iterator<Int>*) generator_9, (list<Int>) comp_9, (Int) elt_8,
                     (Iterator<Int>*) generator_10, (list<Int>) comp_10, (Int) elt_9,
                     (Iterator<Int>*) generator_11, (list<str>) comp_11, (str) elt_10,
-                    (fn<str(str)>) snk_u_2, (Iterator<str>*) tmp_2),
-                    ((Iterator<str>*) generator_12, (Int) max_of_comp, (Int) elt_11,
-                    (fn<Int(Int)>) snk_u_3, (Iterator<Int>*) generator_13, (Int) min_of_comp,
-                    (Int) elt_12, (Iterator<Int>*) generator_14, (Iterator<bool>*) generator_15,
+                    (fn<str(str)>) snk_u_2, (Iterator<str>*) tmp_2, (Iterator<str>*) generator_12,
+                    (Int) max_of_comp, (Int) elt_11, (fn<Int(Int)>) snk_u_3),
+                    ((Iterator<Int>*) generator_13, (Int) min_of_comp, (Int) elt_12,
+                    (Iterator<Int>*) generator_14, (Iterator<bool>*) generator_15,
                     (Iterator<bool>*) generator_16, (list<str>) comp_14, (str) elt_15,
                     (fn<str(Int)>) snk_u_4, (Iterator<str>*) tmp_3, (Iterator<str>*) generator_17,
                     (str) snk_u_5, (set<Int>) comp_15, (Int) elt_16, (Iterator<Int>*) generator_18,
@@ -645,9 +644,10 @@ void iterators()
                     (Iterator<Int>*) generator_26, (Iterator<Int>*) generator_27,
                     (Iterator<Int>*) g, (Iterator<Int>*) generator_28, (Int) tmp_12,
                     (list<Int>) comp_21, (Int) elt_21, (Iterator<Int>*) generator_29,
-                    (Iterator<Int>*) rs), ((list<Int>) comp_22, (Int) elt_22,
-                    (Iterator<Int>*) generator_30, (list<Int>) grow, (Int) v_item_1,
-                    (list<Int>) comp_23, (Int) elt_23, (Iterator<Int>*) generator_31));
+                    (Iterator<Int>*) rs, (list<Int>) comp_22, (Int) elt_22,
+                    (Iterator<Int>*) generator_30, (list<Int>) grow),
+                    ((Int) v_item_1, (list<Int>) comp_23, (Int) elt_23,
+                    (Iterator<Int>*) generator_31));
     // L116: for x in reversed(xs):
     //           seen.append(x)
     Iterator<Int>* generator_1 = py::reversed_list(xs);  SNK_KEEP(generator_1); SNK_GC();
@@ -703,65 +703,42 @@ void iterators()
         }
     }
             SNK_GC();
-    Int start126_22 = builtins_more::noisy(4);  SNK_CHECK(126);
     // L126: for i in reversed(range(noisy(4), 1)):
     //           print("never", i)
-    Int i_from_4 = start126_22;  SNK_KEEP(i_from_4);
+    std::int64_t noisy_1 = builtins_more::noisy(4);  SNK_CHECK(126);
+    std::int64_t start126_22 = noisy_1;
+    // L126: for i in reversed(range(noisy(4), 1)):
+    //           print("never", i)
+    Int i_from_4 = Int(start126_22);  SNK_KEEP(i_from_4);
     Int i_to_4 = Int(1);  SNK_KEEP(i_to_4);
     Int i_by_4 = Int(1);  SNK_KEEP(i_by_4);
-    const bool i_past_1 = py::range_past(i_from_4, i_to_4, i_by_4);  SNK_GC();
-    if (i_past_1) {
-        py::RangeLoop<false> i_range_1 =
-                py::RangeLoop<false>(py::range_last(i_from_4, i_to_4, i_by_4), i_from_4 - i_by_4,
-                -1);  SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(126);
-            py::print("never", i_big_1);  SNK_CHECK(127);
+    std::uint64_t i_left_4 = py::range_count(i_from_4, i_to_4, i_by_4);  SNK_GC();
+    for (std::int64_t i = py::range_last(i_from_4, i_to_4, i_by_4).value(); i_left_4 != 0; ) {
+                SNK_GC_POLL(126);
+        std::uint64_t i_block_4 = py::range_block_steps(i_left_4);
+        i_left_4 -= i_block_4;
+        for (; i_block_4-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
+            py::print("never", i);
         }
-                SNK_GC();
-    } else {
-        std::uint64_t i_left_4 = py::range_count(i_from_4, i_to_4, i_by_4);  SNK_GC();
-        for (std::int64_t i = py::range_last(i_from_4, i_to_4, i_by_4).value(); i_left_4 != 0; ) {
-                    SNK_GC_POLL(126);
-            std::uint64_t i_block_4 = py::range_block_steps(i_left_4);
-            i_left_4 -= i_block_4;
-            for (; i_block_4-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
-                py::print("never", i);
-            }
-        }
-                SNK_GC();
     }
+            SNK_GC();
     std::int64_t start128_22 = py::len(xs).value() - 6;
     // L128: for i in reversed(range(len(xs) - 6, noisy(4))):
     //           seen.append(i)
-    Int noisy_1 = builtins_more::noisy(4);  SNK_CHECK(128);
+    std::int64_t noisy_2 = builtins_more::noisy(4);  SNK_CHECK(128);
     Int i_from_5 = Int(start128_22);  SNK_KEEP(i_from_5);
-    Int i_to_5 = noisy_1;  SNK_KEEP(i_to_5);
+    Int i_to_5 = Int(noisy_2);  SNK_KEEP(i_to_5);
     Int i_by_5 = Int(1);  SNK_KEEP(i_by_5);
-    const bool i_past_2 = py::range_past(i_from_5, i_to_5, i_by_5);  SNK_GC();
-    if (i_past_2) {
-        py::RangeLoop<false> i_range_2 =
-                py::RangeLoop<false>(py::range_last(i_from_5, i_to_5, i_by_5), i_from_5 - i_by_5,
-                -1);  SNK_KEEP(i_range_2); SNK_GC();
-        Int i_big_2;  SNK_KEEP(i_big_2);
-        for (; i_range_2.next(i_big_2); ) {
-                    SNK_KEEP(i_big_2); SNK_KEEP_MOVED(i_range_2); SNK_GC_POLL(128);
-            seen.append(i_big_2);
+    std::uint64_t i_left_5 = py::range_count(i_from_5, i_to_5, i_by_5);  SNK_GC();
+    for (std::int64_t i = py::range_last(i_from_5, i_to_5, i_by_5).value(); i_left_5 != 0; ) {
+                SNK_GC_POLL(128);
+        std::uint64_t i_block_5 = py::range_block_steps(i_left_5);
+        i_left_5 -= i_block_5;
+        for (; i_block_5-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
+            seen.append(i);
         }
-                SNK_GC();
-    } else {
-        std::uint64_t i_left_5 = py::range_count(i_from_5, i_to_5, i_by_5);  SNK_GC();
-        for (std::int64_t i = py::range_last(i_from_5, i_to_5, i_by_5).value(); i_left_5 != 0; ) {
-                    SNK_GC_POLL(128);
-            std::uint64_t i_block_5 = py::range_block_steps(i_left_5);
-            i_left_5 -= i_block_5;
-            for (; i_block_5-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
-                seen.append(i);
-            }
-        }
-                SNK_GC();
     }
+            SNK_GC();
     // L130: print(seen, [i * i for i in reversed(range(4))])
     list<Int> comp;  SNK_KEEP(comp);
     Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);

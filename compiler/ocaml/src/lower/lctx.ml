@@ -42,6 +42,7 @@ type fctx = {
   m : module_;
   src : source;
   ret : ty;
+  ret_range : Semantic.Ranges.range option;  (** the result is a machine integer of this range (Semantic.Field_ranges) *)
   self_cls : cls option;
   names : (string, unit) Hashtbl.t;  (** C++ names in use *)
   shadow : (string, unit) Hashtbl.t;  (** member names a local or parameter hides *)

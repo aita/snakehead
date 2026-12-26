@@ -83,9 +83,9 @@ str part(list<std::pair<Int, str>> xs, Int i)
 }
 
 // L27: def near(xs: list[int], i: int, d: dict[int, int]) -> int:
-Int near_(list<Int> xs, Int i, dict<Int, Int> d)
+std::int64_t near_(list<Int> xs, std::int64_t i, dict<Int, Int> d)
 {
-    SNK_DEF("near", 27, Int);
+    SNK_DEF("near", 27, std::int64_t);
 
     std::int64_t n = 0;
     // L29: if i > 0 and xs[i - 1] == 0:
@@ -97,10 +97,10 @@ Int near_(list<Int> xs, Int i, dict<Int, Int> d)
             n += 1;
         }
     }
-            SNK_ROOTS(xs, i, d, (Int) item_2);
+            SNK_ROOTS(xs, d, (Int) item_2);
     // L31: if i < len(xs) - 1 and xs[i + 1] == 0 and i in d and d[i] > 1:
     //          n += 10
-    if (i < py::small(py::len(xs).value() - 1)) {
+    if (i < py::len(xs).value() - 1) {
         Int item_2{};
         SNK_REQUIRE(xs.item(i + 1, item_2), 31);  SNK_KEEP(item_2);
         if (item_2 == 0 && d.contains(i)) {
@@ -116,19 +116,19 @@ Int near_(list<Int> xs, Int i, dict<Int, Int> d)
     //          n += 100
     Int item_4{};
     SNK_REQUIRE(xs.item(i, item_4), 33);
-    if (item_4 == 0 && i >= 0 && xs[-i.value()] == 0) {
+    if (item_4 == 0 && i >= 0 && xs[-i] == 0) {
         n += 100;
     }
     Int m;
     // L35: if i > 1 and (m := xs[i - 2]) > 0 and m < 9:
     //          n += m * 1000
     if (i > 1) {
-        m = xs.unchecked(i.value() - 2);
+        m = xs.unchecked(i - 2);
         if (m > 0 && m < 9) {
             n += m.value() * 1000;
         }
     }
-    return py::small(n);
+    return n;
 }
 
 // L40: def main() -> None:
@@ -195,18 +195,18 @@ void main()
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(50);
-            Int near_1 = places_in_lists::near_(ys, i_big_1,
+            std::int64_t near_1 = places_in_lists::near_(ys, i_big_1.value(),
                     dict<Int, Int>{{2, 2}, {4, 1}, {1, 7}});  SNK_CHECK(50);
-            comp_2.append(near_1);
+            comp_2.append(py::small(near_1));
         }
                 SNK_GC();
     } else {
         for (std::int64_t i_2 = i_a_1; i_2 < i_b_1; ) {  SNK_GC_POLL(50);
             const std::int64_t i_end_1 = py::range_block_end(i_2, i_b_1, 1);
             for (; i_2 < i_end_1; i_2++) {  SNK_GC();
-                Int near_2 = places_in_lists::near_(ys, py::small(i_2),
+                std::int64_t near_2 = places_in_lists::near_(ys, i_2,
                         dict<Int, Int>{{2, 2}, {4, 1}, {1, 7}});  SNK_CHECK(50);
-                comp_2.append(near_2);
+                comp_2.append(py::small(near_2));
             }
         }
     }

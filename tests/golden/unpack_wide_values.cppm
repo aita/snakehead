@@ -9,6 +9,7 @@
 //         for one.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -81,10 +82,10 @@ inline Nine NINE{};
 inline Four FOUR{};
 
 // L43: def make(n: int) -> tuple[Node, Nine]:
-SNK_SMALL std::pair<Node*, Nine> make(Int n);
+SNK_SMALL std::pair<Node*, Nine> make(std::int64_t n);
 
 // L47: def nested(n: int) -> tuple[Node, tuple[Node, Pair]]:
-SNK_SMALL std::pair<Node*, std::pair<Node*, Pair>> nested(Int n);
+SNK_SMALL std::pair<Node*, std::pair<Node*, Pair>> nested(std::int64_t n);
 
 // L51: def main() -> None:
 void main();

@@ -9,6 +9,7 @@
 // the change.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module replace_rebinding;
@@ -47,7 +48,7 @@ struct P : Object {
 inline P* origin{};
 
 // L16: def move() -> int:
-SNK_SMALL Int move();
+SNK_SMALL std::int64_t move();
 
 // L25: def change() -> int:
 struct change_closure_0 {

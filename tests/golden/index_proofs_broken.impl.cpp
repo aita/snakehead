@@ -29,10 +29,10 @@ str Popper::format_(str)
 }
 
 // L10: def __init__(self, xs: list[int], n: int) -> None:
-SNK_SMALL void Popper::init_(list<Int> xs, Int n)
+SNK_SMALL void Popper::init_(list<Int> xs, std::int64_t n)
 {
     this->xs = py::stored<list<Int>>(this, xs);
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L14: def cut(self) -> None:
@@ -159,7 +159,7 @@ bool popping::next(Int& out)
 }
 
 // L53: def by(k: int, xs: list[int], p: Popper, f: Callable[[int], int]) -> int:
-Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
+Int by(std::int64_t k, list<Int> xs, Popper* p, fn<Int(Int)> f)
 {
     SNK_DEF("by", 53, Int);
 
@@ -168,7 +168,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
     list<Popper*> ps{p};
     // L57: d = {p: 1} if k == 100 else {Popper([], 1): 1}
     dict<Popper*, Int> value_1 = py::unset<dict<Popper*, Int>>();
-            SNK_ROOTS(k, xs, p, f, t, ys, ps, value_1, (dict<Popper*, Int>) tmp_2,
+            SNK_ROOTS(xs, p, f, t, ys, ps, value_1, (dict<Popper*, Int>) tmp_2,
                     (dict<Popper*, Int>) d, (Iterator<Int>*) g, (Int) i,
                     (py::RangeLoop<true>) i_range_1, (py::RangeLoop<true>) i_range_2,
                     (py::RangeLoop<true>) i_range_3, (str) _format_1,
@@ -708,7 +708,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
 }
 
 // L196: def strs(k: int, s: str, n: int) -> str:
-str strs(Int k, str s, Int n)
+str strs(std::int64_t k, str s, Int n)
 {
     SNK_DEF("strs", 196, str);
 
@@ -716,7 +716,7 @@ str strs(Int k, str s, Int n)
     std::uint64_t out_room = 0;
     out_room = 0;
     str out_ = "";
-    std::int64_t m = py::len(s).value();  SNK_ROOTS(k, s, n, out_);
+    std::int64_t m = py::len(s).value();  SNK_ROOTS(s, n, out_);
     for (std::int64_t i = 0; i < m; ) {  SNK_GC_POLL(199);
         const std::int64_t i_end_1 = py::range_block_end(i, m, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -772,14 +772,13 @@ void main()
                 comp.append(py::small(i * i + 1));
             }
             xs->value = py::stored<list<Int>>(xs, comp);  SNK_DROP(comp);
-            Popper* p = py::init(py::make<Popper>(), xs->value, py::small(k));  SNK_KEEP(p);
+            Popper* p = py::init(py::make<Popper>(), xs->value, k);  SNK_KEEP(p);
 
             fn<Int(Int)> cut = cut_closure_0{xs};  SNK_KEEP(cut);
 
             SNK_TRY {
                 // L223: print(k, by(k, xs, p, cut), xs)
-                Int by_1 = index_proofs_broken::by(py::small(k), xs->value, p, cut);
-                        SNK_CHECK(223);
+                Int by_1 = index_proofs_broken::by(k, xs->value, p, cut);  SNK_CHECK(223);
                 py::print(k, by_1, xs->value);  SNK_CHECK(223);
             } SNK_EXCEPT(IndexError, e) {
                 // L225: print(k, e, xs)
@@ -798,8 +797,7 @@ void main()
                 for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(227);
                     SNK_TRY {
                         // L229: print(strs(k, "ab漢def", n))
-                        str strs_1 = index_proofs_broken::strs(py::small(k), "ab漢def", n);
-                                SNK_CHECK(229);
+                        str strs_1 = index_proofs_broken::strs(k, "ab漢def", n);  SNK_CHECK(229);
                         py::print(strs_1);  SNK_CHECK(229);
                     } SNK_EXCEPT(IndexError, e) {
                         py::print(k, n, py::text_of_exception(e));  SNK_CHECK(231);

@@ -29,9 +29,9 @@ struct K : Object {
     static const py::Descriptor descriptor;
     Int n{};
     Int h{};
-    Int pops{};
+    std::int64_t pops{};
 
-    SNK_SMALL void init_(Int n, Int h, Int pops);
+    SNK_SMALL void init_(Int n, Int h, std::int64_t pops);
 
     SNK_SMALL Int hash_();
 
@@ -46,7 +46,7 @@ inline dict<K*, str> D = dict<K*, str>::of_object(nullptr);
 inline list<str> LOG = list<str>::of_object(nullptr);
 
 // L29: def fill(n: int, pops: int) -> None:
-void fill(Int n, Int pops);
+void fill(std::int64_t n, std::int64_t pops);
 
 // L38: def main() -> None:
 void main();

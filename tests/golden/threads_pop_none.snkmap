@@ -248,7 +248,7 @@ l 769 773
 803 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_pop_none.cppm threads_pop_none.py
 0 56 main()
-30 6 class Node:
+31 6 class Node:
 file threads_pop_none.impl.cpp threads_pop_none.py
 0 56 main()
 30 7 def __init__(self, v: int) -> None:

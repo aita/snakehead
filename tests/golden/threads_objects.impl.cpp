@@ -66,10 +66,10 @@ SNK_SMALL void Account::init_(str owner)
 }
 
 // L23: def pay(self, n: int, who: str) -> None:
-void Account::pay(Int n, str who)
+void Account::pay(std::int64_t n, str who)
 {
     SNK_DEF("pay", 23, void);
-    SNK_ROOTS(this, n, who, (py::shadow::ErasedWide) held, (Optional<str>) note);
+    SNK_ROOTS(this, who, (py::shadow::ErasedWide) held, (Optional<str>) note);
 
     {
         auto held = py::load(this->lock);  SNK_KEEP(held);
@@ -77,15 +77,13 @@ void Account::pay(Int n, str who)
             py::store(this, this->balance, py::stored<Int>(this, py::load(this->balance) + n));
             py::load(this->history).append(std::pair<Int, str>{n, who});
             py::store(this, this->note, py::stored<Optional<str>>(this,
-                    n % 3 != 0 ? Optional<str>{py::some, who} : Optional<str>{py::nothing}));
-            // L28: self.last = Point(n, n / 2, who)
-            double truediv_1{};
-            SNK_REQUIRE(py::truediv(n, 2, truediv_1), 28);
-            py::store(this, this->last, py::init_rooted(py::make<Point>(), n, truediv_1, who));
-                    SNK_GC();
+                    py::mod64(n, 3) != 0 ? Optional<str>{py::some, who}
+                    : Optional<str>{py::nothing}));
+            py::store(this, this->last, py::init_rooted(py::make<Point>(), py::small(n),
+                    py::truediv(n, 2), who));  SNK_GC();
         } SNK_END_WITH  SNK_GC();
     }
-            SNK_DROP(n, who); SNK_PASS();
+            SNK_DROP(who); SNK_PASS();
     Optional<str> note = py::load(this->note);  SNK_KEEP(note);
     if (note != none) {
         if (!(py::len(*note) > 0)) {
@@ -96,16 +94,14 @@ void Account::pay(Int n, str who)
 }
 
 // L35: def __init__(self, account: Account, n: int) -> None:
-SNK_SMALL void Worker::init_(Account* account, Int n)
+SNK_SMALL void Worker::init_(Account* account, std::int64_t n)
 {
-    SNK_DEF("__init__", 35, void);  SNK_ROOTS(this, account, n, (str) value_1);
+    SNK_DEF("__init__", 35, void);  SNK_ROOTS(this, account);
 
-    // L36: super().__init__(name=f"worker-{n}")
-    str value_1 = py::format("worker-", n);  SNK_KEEP(value_1); SNK_CHECK_GC(36);
-    ::snk::threading::Thread::init_(nullptr, Optional<str>{py::some, value_1}, "");
-            SNK_DROP(value_1); SNK_CHECK(36);
+    ::snk::threading::Thread::init_(nullptr, Optional<str>{py::some, py::format("worker-", n)}, "");
+            SNK_CHECK_GC(36);
     py::store(this, this->account, account);  SNK_DROP(account);
-    py::store(this, this->n, py::stored<Int>(this, n));  SNK_DROP(n);
+    py::store(this->n, n);
     py::store(this, this->seen, py::stored<dict<str, Int>>(this, dict<str, Int>()));  SNK_GC();
 }
 
@@ -124,12 +120,12 @@ void Worker::run()
 }
 
 // L48: def __init__(self, size: int) -> None:
-SNK_SMALL void Queue::init_(Int size)
+SNK_SMALL void Queue::init_(std::int64_t size)
 {
-    SNK_DEF("__init__", 48, void);  SNK_ROOTS(this, size);
+    SNK_DEF("__init__", 48, void);  SNK_ROOTS(this);
 
     py::store(this, this->items, py::stored<list<str>>(this, list<str>()));  SNK_GC();
-    py::store(this, this->size, py::stored<Int>(this, size));  SNK_DROP(size);
+    py::store(this->size, size);
     py::store(this, this->cond, py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
             std::in_place_index<2>}));  SNK_GC();
@@ -144,7 +140,8 @@ void Queue::put(str s)
     {
         auto held = py::load(this->cond);  SNK_KEEP(held);
         SNK_WITH(held, 55, bool) {
-            while (py::len(py::load(this->items)) >= py::load(this->size)) {  SNK_GC_POLL(56);
+            while (py::len(py::load(this->items)) >= py::small(py::load(this->size))) {
+                        SNK_GC_POLL(56);
                 py::load(this->cond)->wait(Optional<double>{py::nothing});  SNK_CHECK(57);
             }
             py::load(this->items).append(s);
@@ -298,8 +295,7 @@ void main()
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L115: [Worker(a, i) for i in range(1, 5)]
-            Worker* worker_1 = py::init_rooted(py::make<Worker>(), a, py::small(i));
-                    SNK_CHECK(115);
+            Worker* worker_1 = py::init_rooted(py::make<Worker>(), a, i);  SNK_CHECK(115);
             comp.append(worker_1);
         }
     }

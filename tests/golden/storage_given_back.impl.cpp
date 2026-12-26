@@ -23,17 +23,17 @@ using py::Int, py::ValueError, py::ZeroDivisionError, py::dict, py::list, py::st
 constexpr const char* snk_file_ = "storage_given_back.py";
 
 // L4: def strs(z: str, one: int, zero: int) -> None:
-void strs(str z, Int one, Int zero)
+void strs(str z, std::int64_t one, std::int64_t zero)
 {
     SNK_DEF("strs", 4, void);
 
     std::uint64_t s_room = 0;
     s_room = 0;
     str s = "abc漢";
-            SNK_ROOTS(z, one, zero, s, (str) value_1, (str) a, (str) b, (str) c, (str) d, (str) e,
-                    (str) f, (str) g, (str) h, (list<str>) xs, (str) i, (str) j, (str) k, (str) l,
-                    (str) m, (str) n, (str) p, (str) q, (str) t, (dict<str, str>) u, (str) v,
-                    (str) w, (str) x, (list<str>) tmp_1, (str) y, (std::tuple<str, str, str>) tmp_2,
+            SNK_ROOTS(z, s, (str) value_1, (str) a, (str) b, (str) c, (str) d, (str) e, (str) f,
+                    (str) g, (str) h, (list<str>) xs, (str) i, (str) j, (str) k, (str) l, (str) m,
+                    (str) n, (str) p, (str) q, (str) t, (dict<str, str>) u, (str) v, (str) w,
+                    (str) x, (list<str>) tmp_1, (str) y, (std::tuple<str, str, str>) tmp_2,
                     (str) aa, (std::pair<str, Int>) bb, (str) cc, (str) dd, (str) ee);
     s = py::own::append(s, s_room, z, "d");  SNK_KEEP(s); SNK_GC();
     // L7: a = s * one
@@ -69,7 +69,7 @@ void strs(str z, Int one, Int zero)
     str n = py::own::share(s, s_room).join(list<str>{"only"});  SNK_KEEP(n); SNK_GC();
     str p = str("").join(list<str>{py::own::share(s, s_room)});  SNK_KEEP(p); SNK_GC();
     s = py::own::append(s, s_room, "f");  SNK_KEEP(s); SNK_GC();
-    str q = py::own::share(s, s_room).ljust(zero);  SNK_KEEP(q); SNK_DROP(zero); SNK_CHECK_GC(38);
+    str q = py::own::share(s, s_room).ljust(zero);  SNK_KEEP(q); SNK_GC();
     s = py::own::append(s, s_room, "g");  SNK_KEEP(s); SNK_GC();
     str t = py::max_of<str>(py::own::share(s, s_room), z);  SNK_KEEP(t); SNK_GC();
     s = py::own::append(s, s_room, "h");  SNK_KEEP(s); SNK_GC();
@@ -78,7 +78,7 @@ void strs(str z, Int one, Int zero)
     s = py::own::append(s, s_room, "i");  SNK_KEEP(s); SNK_GC();
     str v = py::own::share(s, s_room).removeprefix("zzz");  SNK_KEEP(v); SNK_GC();
     s = py::own::append(s, s_room, "j");  SNK_KEEP(s); SNK_GC();
-    str w = py::own::share(s, s_room).zfill(one);  SNK_KEEP(w); SNK_DROP(one); SNK_CHECK_GC(46);
+    str w = py::own::share(s, s_room).zfill(one);  SNK_KEEP(w); SNK_GC();
     s = py::own::append(s, s_room, "k");  SNK_KEEP(s); SNK_GC();
     str x = py::own::share(s, s_room).expandtabs();  SNK_KEEP(x); SNK_GC();
     s = py::own::append(s, s_room, "l");  SNK_KEEP(s); SNK_GC();
@@ -212,58 +212,58 @@ str raising(list<str> xs, str z)
 }
 
 // L121: def ints(a: int, n1: int, n0: int) -> None:
-void ints(Int a, Int n1, Int n0)
+void ints(Int a, std::int64_t n1, std::int64_t n0)
 {
     SNK_DEF("ints", 121, void);
 
     Int held = a;
-    Int x = a + n0;
+    Int x = a + py::small(n0);
     x += n0;
-    Int y = x * n1;
+    Int y = x * py::small(n1);
     y -= n0;
     // L127: z = a**n1
     Int ipow_1{};
-    SNK_REQUIRE(py::ipow(a, n1, ipow_1), 127);
+    SNK_REQUIRE(py::ipow(a, py::small(n1), ipow_1), 127);
     Int z = ipow_1;
     z += n1;
     // L129: w = a // n1
     Int floordiv_1{};
-    SNK_REQUIRE(py::floordiv(a, n1, floordiv_1), 129);
+    SNK_REQUIRE(py::floordiv(a, py::small(n1), floordiv_1), 129);
     Int w = floordiv_1;
     w += n1;
     // L131: v = a << n0
     Int lshift_1{};
-    SNK_REQUIRE(py::lshift(a, n0, lshift_1), 131);
+    SNK_REQUIRE(py::lshift(a, py::small(n0), lshift_1), 131);
     Int v = lshift_1;
     v += n1;
     // L133: u = a >> n0
     Int rshift_1{};
-    SNK_REQUIRE(py::rshift(a, n0, rshift_1), 133);
+    SNK_REQUIRE(py::rshift(a, py::small(n0), rshift_1), 133);
     Int u = rshift_1;
     u = u ^ Int(n1);
-    Int t = a | n0;
+    Int t = a | py::small(n0);
     t += n1;
     Int s = a & a;
     s += n1;
     // L139: r = a % (a + n1)
     Int mod_1{};
-    SNK_REQUIRE(py::own::mod<2>(a, a + n1, mod_1), 139);
+    SNK_REQUIRE(py::own::mod<2>(a, a + py::small(n1), mod_1), 139);
     Int r = mod_1;
     r += n1;
     Int q = -a;
     q = -q;
     q += n1;
-    Int p = a ^ n0;
+    Int p = a ^ py::small(n0);
     p *= p;
     py::print(held == a, x, y, z, w, v, u, t, s, r, q, p, a);  SNK_CHECK(146);
 }
 
 // L149: def int_errors(a: int, zero: int) -> None:
-void int_errors(Int a, Int zero)
+void int_errors(Int a, std::int64_t zero)
 {
     SNK_DEF("int_errors", 149, void);
 
-    Int x = a + 1;  SNK_ROOTS(a, zero, x);
+    Int x = a + 1;  SNK_ROOTS(a, x);
     SNK_TRY {
         x = x * a;  SNK_KEEP(x);
         Int r_1{};
@@ -283,77 +283,38 @@ void int_errors(Int a, Int zero)
     SNK_TRY {
         // L162: x = x % zero
         Int mod_1{};
-        SNK_REQUIRE(py::mod(x, zero, mod_1), 162);
+        SNK_REQUIRE(py::mod(x, py::small(zero), mod_1), 162);
         x = mod_1;  SNK_KEEP(x);
     } SNK_EXCEPT(ZeroDivisionError) {
         x = x - 1;  SNK_KEEP(x);
-    } SNK_END_GUARD  SNK_DROP(zero); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     py::print(x);  SNK_CHECK_GC(165);
 }
 
 // L168: def fibs(n: int) -> tuple[int, int]:
-std::pair<Int, Int> fibs(Int n)
+std::pair<Int, Int> fibs(std::int64_t n)
 {
     SNK_DEF("fibs", 168, std::pair<Int, Int>);
 
     auto held = std::pair<Int, Int>{0, 1};
     auto& [a, b] = held;
     Int p = 0;
-    // L171: for i in range(n):
-    //           a, b = b, a + b
-    //           if i % 50 == 7:
-    //               p = a
-    //           if i == n - 3:
-    //               break
-    //           p = p + b
-    //           b, a = b, a
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(n, held, p, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(n, held, p, i_range_1, i_big_1); SNK_POLL(171);
-            // L172: a, b = b, a + b
-            std::pair<Int, Int> values_3 = std::pair<Int, Int>{b, a + b};
-            a = values_3.first;
-            b = values_3.second;
-            if (i_big_1 % 50 == 7) {
-                p = a;
-            }
-            if (i_big_1 == n - 3) {
-                break;
-            }
-            p = p + b;
-            // L178: b, a = b, a
-            std::pair<Int, Int> values_4 = std::pair<Int, Int>{b, a};
-            b = values_4.first;
-            a = values_4.second;
+    for (std::int64_t i = 0; i < n; i++) {  SNK_GC_WITH(held, p); SNK_POLL(171);
+        // L172: a, b = b, a + b
+        std::pair<Int, Int> values_1 = std::pair<Int, Int>{b, a + b};
+        a = values_1.first;
+        b = values_1.second;
+        if (py::mod64(i, 50) == 7) {
+            p = a;
         }
-                SNK_GC_WITH(held, p);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_GC_WITH(n, held, p); SNK_POLL(171);
-            // L172: a, b = b, a + b
-            std::pair<Int, Int> values_1 = std::pair<Int, Int>{b, a + b};
-            a = values_1.first;
-            b = values_1.second;
-            if (Int(i) % 50 == 7) {
-                p = a;
-            }
-            if (i == n - 3) {
-                break;
-            }
-            p = p + b;
-            // L178: b, a = b, a
-            std::pair<Int, Int> values_2 = std::pair<Int, Int>{b, a};
-            b = values_2.first;
-            a = values_2.second;
+        if (i == n - 3) {
+            break;
         }
+        p = p + b;
+        // L178: b, a = b, a
+        std::pair<Int, Int> values_2 = std::pair<Int, Int>{b, a};
+        b = values_2.first;
+        a = values_2.second;
     }
     return {a, p};
 }

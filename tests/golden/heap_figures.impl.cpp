@@ -24,46 +24,24 @@ using py::Int, py::list, py::none;
 constexpr const char* snk_file_ = "heap_figures.py";
 
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->next = nullptr;
 }
 
 // L14: def build(n: int) -> Node:
-Node* build(Int n)
+Node* build(std::int64_t n)
 {
     SNK_DEF("build", 14, Node*);
 
     Node* first = py::init(py::make<Node>(), 0);
-    // L16: for i in range(1, n):
-    //          node = Node(i)
-    //          node.next = first
-    //          first = node
-    Int i_from_1 = Int(1);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(first, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(first, i_range_1, i_big_1); SNK_POLL(16);
-            Node* node = py::init(py::make<Node>(), i_big_1);
+    for (std::int64_t i = 1; i < n; ) {  SNK_GC_WITH(first); SNK_POLL(16);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(first);
+            Node* node = py::init(py::make<Node>(), i);
             node->next = first;
             first = node;
-        }
-                SNK_GC_WITH(first);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(first); SNK_POLL(16);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(first);
-                Node* node = py::init(py::make<Node>(), i);
-                node->next = first;
-                first = node;
-            }
         }
     }
     return first;
@@ -76,7 +54,7 @@ Int total(Node* node)
 
     Int t = 0;
     while (node != none) {  SNK_GC_WITH(node, t); SNK_POLL(25);
-        t = py::own::add<1>(t, node->n);
+        t = py::own::add<1>(t, Int(node->n));
         node = node->next;
     }
     return t;

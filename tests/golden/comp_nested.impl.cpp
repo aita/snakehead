@@ -20,9 +20,9 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "comp_nested.py";
 
 // L3: def size(xs: list[int]) -> int:
-SNK_SMALL Int size(list<Int> xs)
+SNK_SMALL std::int64_t size(list<Int> xs)
 {
-    return py::len(xs);
+    return py::len(xs).value();
 }
 
 // L7: def main() -> None:
@@ -34,23 +34,10 @@ void main()
     //         [len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
     //     )
     list<Int> comp;
-            SNK_ROOTS(comp, (list<Int>) comp_2, (Int) c11_from_1, (list<Int>) comp_3,
-                    (Int) c10_from_1, (list<Int>) comp_4, (Int) c9_from_1, (list<Int>) comp_5,
-                    (Int) c8_from_1, (list<Int>) comp_6, (Int) c7_from_1, (list<Int>) comp_7,
-                    (Int) c6_from_1, (list<Int>) comp_8, (Int) c5_from_1, (list<Int>) comp_9,
-                    (Int) c4_from_1, (list<Int>) comp_10, (Int) c3_from_1, (list<Int>) comp_11,
-                    (Int) c2_from_1, (list<Int>) comp_12, (Int) c1_from_1, (list<Int>) comp_13,
-                    (Int) c1_to_1, (py::RangeLoop<true>) c1_range_1, (Int) c1_big_1, (Int) c2_to_1,
-                    (py::RangeLoop<true>) c2_range_1, (Int) c2_big_1, (Int) c3_to_1,
-                    (py::RangeLoop<true>) c3_range_1, (Int) c3_big_1, (Int) c4_to_1,
-                    (py::RangeLoop<true>) c4_range_1, (Int) c4_big_1, (Int) c5_to_1,
-                    (py::RangeLoop<true>) c5_range_1, (Int) c5_big_1, (Int) c6_to_1,
-                    (py::RangeLoop<true>) c6_range_1, (Int) c6_big_1, (Int) c7_to_1,
-                    (py::RangeLoop<true>) c7_range_1, (Int) c7_big_1, (Int) c8_to_1,
-                    (py::RangeLoop<true>) c8_range_1, (Int) c8_big_1, (Int) c9_to_1,
-                    (py::RangeLoop<true>) c9_range_1, (Int) c9_big_1, (Int) c10_to_1,
-                    (py::RangeLoop<true>) c10_range_1, (Int) c10_big_1, (Int) c11_to_1,
-                    (py::RangeLoop<true>) c11_range_1, (Int) c11_big_1);
+            SNK_ROOTS(comp, (list<Int>) comp_2, (list<Int>) comp_3, (list<Int>) comp_4,
+                    (list<Int>) comp_5, (list<Int>) comp_6, (list<Int>) comp_7, (list<Int>) comp_8,
+                    (list<Int>) comp_9, (list<Int>) comp_10, (list<Int>) comp_11,
+                    (list<Int>) comp_12, (list<Int>) comp_13);
     for (std::int64_t a17 = 0; a17 < 1; ) {  SNK_GC_POLL(9);
         const std::int64_t a17_end_1 = py::range_block_end(a17, 1, 1);
         for (; a17 < a17_end_1; a17++) {  SNK_GC();
@@ -445,293 +432,106 @@ void main()
     //         [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3]))]) > 1 else [2, 3])
     //      )
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    Int c11_from_1 = Int(0);  SNK_KEEP(c11_from_1);
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    Int c10_from_1 = Int(0);  SNK_KEEP(c10_from_1);
     list<Int> comp_4;  SNK_KEEP(comp_4);
-    Int c9_from_1 = Int(0);  SNK_KEEP(c9_from_1);
     list<Int> comp_5;  SNK_KEEP(comp_5);
-    Int c8_from_1 = Int(0);  SNK_KEEP(c8_from_1);
     list<Int> comp_6;  SNK_KEEP(comp_6);
-    Int c7_from_1 = Int(0);  SNK_KEEP(c7_from_1);
     list<Int> comp_7;  SNK_KEEP(comp_7);
-    Int c6_from_1 = Int(0);  SNK_KEEP(c6_from_1);
     list<Int> comp_8;  SNK_KEEP(comp_8);
-    Int c5_from_1 = Int(0);  SNK_KEEP(c5_from_1);
     list<Int> comp_9;  SNK_KEEP(comp_9);
-    Int c4_from_1 = Int(0);  SNK_KEEP(c4_from_1);
     list<Int> comp_10;  SNK_KEEP(comp_10);
-    Int c3_from_1 = Int(0);  SNK_KEEP(c3_from_1);
     list<Int> comp_11;  SNK_KEEP(comp_11);
-    Int c2_from_1 = Int(0);  SNK_KEEP(c2_from_1);
     list<Int> comp_12;  SNK_KEEP(comp_12);
-    Int c1_from_1 = Int(0);  SNK_KEEP(c1_from_1);
     list<Int> comp_13;  SNK_KEEP(comp_13);
     for (std::int64_t c0 = 0; c0 < 1; c0++) {  SNK_GC();
         comp_13.append(py::small(c0));
     }
-    Int c1_to_1 = comp_nested::size(comp_nested::size(comp_13) > 1 ? list<Int>{1}
-            : list<Int>{2, 3});  SNK_KEEP(c1_to_1); SNK_DROP(comp_13);
-    std::int64_t c1_a_1 = 0;
-    std::int64_t c1_b_1 = 0;
-    bool c1_cut_1 = false;
-    py::range_bounds(c1_from_1, c1_to_1, 1, c1_a_1, c1_b_1, nullptr, &c1_cut_1);
-            SNK_KEEP(c1_from_1, c1_to_1);
-    if (c1_cut_1) {
-        py::RangeLoop<true> c1_range_1 = py::RangeLoop<true>(c1_from_1, c1_to_1, 1);
-                SNK_KEEP(c1_range_1); SNK_GC();
-        Int c1_big_1;  SNK_KEEP(c1_big_1);
-        for (; c1_range_1.next(c1_big_1); ) {
-                    SNK_KEEP(c1_big_1); SNK_KEEP_MOVED(c1_range_1); SNK_GC_POLL(15);
-            comp_12.append(c1_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t c1 = c1_a_1; c1 < c1_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t c1_end_1 = py::range_block_end(c1, c1_b_1, 1);
-            for (; c1 < c1_end_1; c1++) {  SNK_GC();
-                comp_12.append(c1);
-            }
+    std::int64_t c1_stop_1 = comp_nested::size(comp_nested::size(comp_13) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_DROP(comp_13);
+    for (std::int64_t c1 = 0; c1 < c1_stop_1; ) {  SNK_GC_POLL(15);
+        const std::int64_t c1_end_1 = py::range_block_end(c1, c1_stop_1, 1);
+        for (; c1 < c1_end_1; c1++) {  SNK_GC();
+            comp_12.append(py::small(c1));
         }
     }
-    Int c2_to_1 = comp_nested::size(comp_nested::size(comp_12) > 1 ? list<Int>{1}
-            : list<Int>{2, 3});  SNK_KEEP(c2_to_1); SNK_DROP(comp_12);
-    std::int64_t c2_a_1 = 0;
-    std::int64_t c2_b_1 = 0;
-    bool c2_cut_1 = false;
-    py::range_bounds(c2_from_1, c2_to_1, 1, c2_a_1, c2_b_1, nullptr, &c2_cut_1);
-            SNK_KEEP(c2_from_1, c2_to_1);
-    if (c2_cut_1) {
-        py::RangeLoop<true> c2_range_1 = py::RangeLoop<true>(c2_from_1, c2_to_1, 1);
-                SNK_KEEP(c2_range_1); SNK_GC();
-        Int c2_big_1;  SNK_KEEP(c2_big_1);
-        for (; c2_range_1.next(c2_big_1); ) {
-                    SNK_KEEP(c2_big_1); SNK_KEEP_MOVED(c2_range_1); SNK_GC_POLL(15);
-            comp_11.append(c2_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t c2 = c2_a_1; c2 < c2_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t c2_end_1 = py::range_block_end(c2, c2_b_1, 1);
-            for (; c2 < c2_end_1; c2++) {  SNK_GC();
-                comp_11.append(c2);
-            }
+    std::int64_t c2_stop_1 = comp_nested::size(comp_nested::size(comp_12) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_DROP(comp_12);
+    for (std::int64_t c2 = 0; c2 < c2_stop_1; ) {  SNK_GC_POLL(15);
+        const std::int64_t c2_end_1 = py::range_block_end(c2, c2_stop_1, 1);
+        for (; c2 < c2_end_1; c2++) {  SNK_GC();
+            comp_11.append(py::small(c2));
         }
     }
-    Int c3_to_1 = comp_nested::size(comp_nested::size(comp_11) > 1 ? list<Int>{1}
-            : list<Int>{2, 3});  SNK_KEEP(c3_to_1); SNK_DROP(comp_11);
-    std::int64_t c3_a_1 = 0;
-    std::int64_t c3_b_1 = 0;
-    bool c3_cut_1 = false;
-    py::range_bounds(c3_from_1, c3_to_1, 1, c3_a_1, c3_b_1, nullptr, &c3_cut_1);
-            SNK_KEEP(c3_from_1, c3_to_1);
-    if (c3_cut_1) {
-        py::RangeLoop<true> c3_range_1 = py::RangeLoop<true>(c3_from_1, c3_to_1, 1);
-                SNK_KEEP(c3_range_1); SNK_GC();
-        Int c3_big_1;  SNK_KEEP(c3_big_1);
-        for (; c3_range_1.next(c3_big_1); ) {
-                    SNK_KEEP(c3_big_1); SNK_KEEP_MOVED(c3_range_1); SNK_GC_POLL(15);
-            comp_10.append(c3_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t c3 = c3_a_1; c3 < c3_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t c3_end_1 = py::range_block_end(c3, c3_b_1, 1);
-            for (; c3 < c3_end_1; c3++) {  SNK_GC();
-                comp_10.append(c3);
-            }
+    std::int64_t c3_stop_1 = comp_nested::size(comp_nested::size(comp_11) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_DROP(comp_11);
+    for (std::int64_t c3 = 0; c3 < c3_stop_1; ) {  SNK_GC_POLL(15);
+        const std::int64_t c3_end_1 = py::range_block_end(c3, c3_stop_1, 1);
+        for (; c3 < c3_end_1; c3++) {  SNK_GC();
+            comp_10.append(py::small(c3));
         }
     }
-    Int c4_to_1 = comp_nested::size(comp_nested::size(comp_10) > 1 ? list<Int>{1}
-            : list<Int>{2, 3});  SNK_KEEP(c4_to_1); SNK_DROP(comp_10);
-    std::int64_t c4_a_1 = 0;
-    std::int64_t c4_b_1 = 0;
-    bool c4_cut_1 = false;
-    py::range_bounds(c4_from_1, c4_to_1, 1, c4_a_1, c4_b_1, nullptr, &c4_cut_1);
-            SNK_KEEP(c4_from_1, c4_to_1);
-    if (c4_cut_1) {
-        py::RangeLoop<true> c4_range_1 = py::RangeLoop<true>(c4_from_1, c4_to_1, 1);
-                SNK_KEEP(c4_range_1); SNK_GC();
-        Int c4_big_1;  SNK_KEEP(c4_big_1);
-        for (; c4_range_1.next(c4_big_1); ) {
-                    SNK_KEEP(c4_big_1); SNK_KEEP_MOVED(c4_range_1); SNK_GC_POLL(15);
-            comp_9.append(c4_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t c4 = c4_a_1; c4 < c4_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t c4_end_1 = py::range_block_end(c4, c4_b_1, 1);
-            for (; c4 < c4_end_1; c4++) {  SNK_GC();
-                comp_9.append(c4);
-            }
+    std::int64_t c4_stop_1 = comp_nested::size(comp_nested::size(comp_10) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_DROP(comp_10);
+    for (std::int64_t c4 = 0; c4 < c4_stop_1; ) {  SNK_GC_POLL(15);
+        const std::int64_t c4_end_1 = py::range_block_end(c4, c4_stop_1, 1);
+        for (; c4 < c4_end_1; c4++) {  SNK_GC();
+            comp_9.append(py::small(c4));
         }
     }
-    Int c5_to_1 = comp_nested::size(comp_nested::size(comp_9) > 1 ? list<Int>{1} : list<Int>{2, 3});
-            SNK_KEEP(c5_to_1); SNK_DROP(comp_9);
-    std::int64_t c5_a_1 = 0;
-    std::int64_t c5_b_1 = 0;
-    bool c5_cut_1 = false;
-    py::range_bounds(c5_from_1, c5_to_1, 1, c5_a_1, c5_b_1, nullptr, &c5_cut_1);
-            SNK_KEEP(c5_from_1, c5_to_1);
-    if (c5_cut_1) {
-        py::RangeLoop<true> c5_range_1 = py::RangeLoop<true>(c5_from_1, c5_to_1, 1);
-                SNK_KEEP(c5_range_1); SNK_GC();
-        Int c5_big_1;  SNK_KEEP(c5_big_1);
-        for (; c5_range_1.next(c5_big_1); ) {
-                    SNK_KEEP(c5_big_1); SNK_KEEP_MOVED(c5_range_1); SNK_GC_POLL(15);
-            comp_8.append(c5_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t c5 = c5_a_1; c5 < c5_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t c5_end_1 = py::range_block_end(c5, c5_b_1, 1);
-            for (; c5 < c5_end_1; c5++) {  SNK_GC();
-                comp_8.append(c5);
-            }
+    std::int64_t c5_stop_1 = comp_nested::size(comp_nested::size(comp_9) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_DROP(comp_9);
+    for (std::int64_t c5 = 0; c5 < c5_stop_1; ) {  SNK_GC_POLL(15);
+        const std::int64_t c5_end_1 = py::range_block_end(c5, c5_stop_1, 1);
+        for (; c5 < c5_end_1; c5++) {  SNK_GC();
+            comp_8.append(py::small(c5));
         }
     }
-    Int c6_to_1 = comp_nested::size(comp_nested::size(comp_8) > 1 ? list<Int>{1} : list<Int>{2, 3});
-            SNK_KEEP(c6_to_1); SNK_DROP(comp_8);
-    std::int64_t c6_a_1 = 0;
-    std::int64_t c6_b_1 = 0;
-    bool c6_cut_1 = false;
-    py::range_bounds(c6_from_1, c6_to_1, 1, c6_a_1, c6_b_1, nullptr, &c6_cut_1);
-            SNK_KEEP(c6_from_1, c6_to_1);
-    if (c6_cut_1) {
-        py::RangeLoop<true> c6_range_1 = py::RangeLoop<true>(c6_from_1, c6_to_1, 1);
-                SNK_KEEP(c6_range_1); SNK_GC();
-        Int c6_big_1;  SNK_KEEP(c6_big_1);
-        for (; c6_range_1.next(c6_big_1); ) {
-                    SNK_KEEP(c6_big_1); SNK_KEEP_MOVED(c6_range_1); SNK_GC_POLL(15);
-            comp_7.append(c6_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t c6 = c6_a_1; c6 < c6_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t c6_end_1 = py::range_block_end(c6, c6_b_1, 1);
-            for (; c6 < c6_end_1; c6++) {  SNK_GC();
-                comp_7.append(c6);
-            }
+    std::int64_t c6_stop_1 = comp_nested::size(comp_nested::size(comp_8) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_DROP(comp_8);
+    for (std::int64_t c6 = 0; c6 < c6_stop_1; ) {  SNK_GC_POLL(15);
+        const std::int64_t c6_end_1 = py::range_block_end(c6, c6_stop_1, 1);
+        for (; c6 < c6_end_1; c6++) {  SNK_GC();
+            comp_7.append(py::small(c6));
         }
     }
-    Int c7_to_1 = comp_nested::size(comp_nested::size(comp_7) > 1 ? list<Int>{1} : list<Int>{2, 3});
-            SNK_KEEP(c7_to_1); SNK_DROP(comp_7);
-    std::int64_t c7_a_1 = 0;
-    std::int64_t c7_b_1 = 0;
-    bool c7_cut_1 = false;
-    py::range_bounds(c7_from_1, c7_to_1, 1, c7_a_1, c7_b_1, nullptr, &c7_cut_1);
-            SNK_KEEP(c7_from_1, c7_to_1);
-    if (c7_cut_1) {
-        py::RangeLoop<true> c7_range_1 = py::RangeLoop<true>(c7_from_1, c7_to_1, 1);
-                SNK_KEEP(c7_range_1); SNK_GC();
-        Int c7_big_1;  SNK_KEEP(c7_big_1);
-        for (; c7_range_1.next(c7_big_1); ) {
-                    SNK_KEEP(c7_big_1); SNK_KEEP_MOVED(c7_range_1); SNK_GC_POLL(15);
-            comp_6.append(c7_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t c7 = c7_a_1; c7 < c7_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t c7_end_1 = py::range_block_end(c7, c7_b_1, 1);
-            for (; c7 < c7_end_1; c7++) {  SNK_GC();
-                comp_6.append(c7);
-            }
+    std::int64_t c7_stop_1 = comp_nested::size(comp_nested::size(comp_7) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_DROP(comp_7);
+    for (std::int64_t c7 = 0; c7 < c7_stop_1; ) {  SNK_GC_POLL(15);
+        const std::int64_t c7_end_1 = py::range_block_end(c7, c7_stop_1, 1);
+        for (; c7 < c7_end_1; c7++) {  SNK_GC();
+            comp_6.append(py::small(c7));
         }
     }
-    Int c8_to_1 = comp_nested::size(comp_nested::size(comp_6) > 1 ? list<Int>{1} : list<Int>{2, 3});
-            SNK_KEEP(c8_to_1); SNK_DROP(comp_6);
-    std::int64_t c8_a_1 = 0;
-    std::int64_t c8_b_1 = 0;
-    bool c8_cut_1 = false;
-    py::range_bounds(c8_from_1, c8_to_1, 1, c8_a_1, c8_b_1, nullptr, &c8_cut_1);
-            SNK_KEEP(c8_from_1, c8_to_1);
-    if (c8_cut_1) {
-        py::RangeLoop<true> c8_range_1 = py::RangeLoop<true>(c8_from_1, c8_to_1, 1);
-                SNK_KEEP(c8_range_1); SNK_GC();
-        Int c8_big_1;  SNK_KEEP(c8_big_1);
-        for (; c8_range_1.next(c8_big_1); ) {
-                    SNK_KEEP(c8_big_1); SNK_KEEP_MOVED(c8_range_1); SNK_GC_POLL(15);
-            comp_5.append(c8_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t c8 = c8_a_1; c8 < c8_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t c8_end_1 = py::range_block_end(c8, c8_b_1, 1);
-            for (; c8 < c8_end_1; c8++) {  SNK_GC();
-                comp_5.append(c8);
-            }
+    std::int64_t c8_stop_1 = comp_nested::size(comp_nested::size(comp_6) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_DROP(comp_6);
+    for (std::int64_t c8 = 0; c8 < c8_stop_1; ) {  SNK_GC_POLL(15);
+        const std::int64_t c8_end_1 = py::range_block_end(c8, c8_stop_1, 1);
+        for (; c8 < c8_end_1; c8++) {  SNK_GC();
+            comp_5.append(py::small(c8));
         }
     }
-    Int c9_to_1 = comp_nested::size(comp_nested::size(comp_5) > 1 ? list<Int>{1} : list<Int>{2, 3});
-            SNK_KEEP(c9_to_1); SNK_DROP(comp_5);
-    std::int64_t c9_a_1 = 0;
-    std::int64_t c9_b_1 = 0;
-    bool c9_cut_1 = false;
-    py::range_bounds(c9_from_1, c9_to_1, 1, c9_a_1, c9_b_1, nullptr, &c9_cut_1);
-            SNK_KEEP(c9_from_1, c9_to_1);
-    if (c9_cut_1) {
-        py::RangeLoop<true> c9_range_1 = py::RangeLoop<true>(c9_from_1, c9_to_1, 1);
-                SNK_KEEP(c9_range_1); SNK_GC();
-        Int c9_big_1;  SNK_KEEP(c9_big_1);
-        for (; c9_range_1.next(c9_big_1); ) {
-                    SNK_KEEP(c9_big_1); SNK_KEEP_MOVED(c9_range_1); SNK_GC_POLL(15);
-            comp_4.append(c9_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t c9 = c9_a_1; c9 < c9_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t c9_end_1 = py::range_block_end(c9, c9_b_1, 1);
-            for (; c9 < c9_end_1; c9++) {  SNK_GC();
-                comp_4.append(c9);
-            }
+    std::int64_t c9_stop_1 = comp_nested::size(comp_nested::size(comp_5) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_DROP(comp_5);
+    for (std::int64_t c9 = 0; c9 < c9_stop_1; ) {  SNK_GC_POLL(15);
+        const std::int64_t c9_end_1 = py::range_block_end(c9, c9_stop_1, 1);
+        for (; c9 < c9_end_1; c9++) {  SNK_GC();
+            comp_4.append(py::small(c9));
         }
     }
-    Int c10_to_1 = comp_nested::size(comp_nested::size(comp_4) > 1 ? list<Int>{1}
-            : list<Int>{2, 3});  SNK_KEEP(c10_to_1); SNK_DROP(comp_4);
-    std::int64_t c10_a_1 = 0;
-    std::int64_t c10_b_1 = 0;
-    bool c10_cut_1 = false;
-    py::range_bounds(c10_from_1, c10_to_1, 1, c10_a_1, c10_b_1, nullptr, &c10_cut_1);
-            SNK_KEEP(c10_from_1, c10_to_1);
-    if (c10_cut_1) {
-        py::RangeLoop<true> c10_range_1 = py::RangeLoop<true>(c10_from_1, c10_to_1, 1);
-                SNK_KEEP(c10_range_1); SNK_GC();
-        Int c10_big_1;  SNK_KEEP(c10_big_1);
-        for (; c10_range_1.next(c10_big_1); ) {
-                    SNK_KEEP(c10_big_1); SNK_KEEP_MOVED(c10_range_1); SNK_GC_POLL(15);
-            comp_3.append(c10_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t c10 = c10_a_1; c10 < c10_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t c10_end_1 = py::range_block_end(c10, c10_b_1, 1);
-            for (; c10 < c10_end_1; c10++) {  SNK_GC();
-                comp_3.append(c10);
-            }
+    std::int64_t c10_stop_1 = comp_nested::size(comp_nested::size(comp_4) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_DROP(comp_4);
+    for (std::int64_t c10 = 0; c10 < c10_stop_1; ) {  SNK_GC_POLL(15);
+        const std::int64_t c10_end_1 = py::range_block_end(c10, c10_stop_1, 1);
+        for (; c10 < c10_end_1; c10++) {  SNK_GC();
+            comp_3.append(py::small(c10));
         }
     }
-    Int c11_to_1 = comp_nested::size(comp_nested::size(comp_3) > 1 ? list<Int>{1}
-            : list<Int>{2, 3});  SNK_KEEP(c11_to_1); SNK_DROP(comp_3);
-    std::int64_t c11_a_1 = 0;
-    std::int64_t c11_b_1 = 0;
-    bool c11_cut_1 = false;
-    py::range_bounds(c11_from_1, c11_to_1, 1, c11_a_1, c11_b_1, nullptr, &c11_cut_1);
-            SNK_KEEP(c11_from_1, c11_to_1);
-    if (c11_cut_1) {
-        py::RangeLoop<true> c11_range_1 = py::RangeLoop<true>(c11_from_1, c11_to_1, 1);
-                SNK_KEEP(c11_range_1); SNK_GC();
-        Int c11_big_1;  SNK_KEEP(c11_big_1);
-        for (; c11_range_1.next(c11_big_1); ) {
-                    SNK_KEEP(c11_big_1); SNK_KEEP_MOVED(c11_range_1); SNK_GC_POLL(15);
-            comp_2.append(c11_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t c11 = c11_a_1; c11 < c11_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t c11_end_1 = py::range_block_end(c11, c11_b_1, 1);
-            for (; c11 < c11_end_1; c11++) {  SNK_GC();
-                comp_2.append(c11);
-            }
+    std::int64_t c11_stop_1 = comp_nested::size(comp_nested::size(comp_3) > 1 ? list<Int>{1}
+            : list<Int>{2, 3});  SNK_DROP(comp_3);
+    for (std::int64_t c11 = 0; c11 < c11_stop_1; ) {  SNK_GC_POLL(15);
+        const std::int64_t c11_end_1 = py::range_block_end(c11, c11_stop_1, 1);
+        for (; c11 < c11_end_1; c11++) {  SNK_GC();
+            comp_2.append(py::small(c11));
         }
     }
     py::print(comp_nested::size(comp_nested::size(comp_2) > 1 ? list<Int>{1} : list<Int>{2, 3}));

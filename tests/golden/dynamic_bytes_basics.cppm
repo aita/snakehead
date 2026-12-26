@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -16,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_bytes_basics {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::bytearray, py::bytes;
+using py::Any, py::bytearray, py::bytes;
 
 }  // namespace snk::dynamic_bytes_basics
 
@@ -30,7 +31,7 @@ inline bool snk_h_set_c{};
 inline bytes e{};
 
 // L22: def f(x: bytes) -> int:
-SNK_SMALL Int f(bytes x);
+SNK_SMALL std::int64_t f(bytes x);
 
 // L26: def g(x: bytearray) -> None:
 SNK_SMALL void g(bytearray x);

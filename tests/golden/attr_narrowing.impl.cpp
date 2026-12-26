@@ -46,9 +46,9 @@ SNK_SMALL double Circle::area()
 }
 
 // L27: def __init__(self, v: int) -> None:
-SNK_SMALL void Leaf::init_(Int v)
+SNK_SMALL void Leaf::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L32: def __init__(self, leaf: Leaf | None) -> None:
@@ -84,9 +84,9 @@ SNK_SMALL void Top::init_(Leaf* leaf, str mode)
 }
 
 // L55: def leaf_value(self) -> int:
-SNK_SMALL Int Top::leaf_value()
+SNK_SMALL std::int64_t Top::leaf_value()
 {
-    SNK_DEF_LEAF("leaf_value", 55, Int);
+    SNK_DEF_LEAF("leaf_value", 55, std::int64_t);
 
     if (this->mid->leaf != none) {
         // L57: return self.mid.leaf.v
@@ -97,9 +97,9 @@ SNK_SMALL Int Top::leaf_value()
 }
 
 // L60: def leaf_or_zero(self) -> int:
-SNK_SMALL Int Top::leaf_or_zero()
+SNK_SMALL std::int64_t Top::leaf_or_zero()
 {
-    SNK_DEF_LEAF("leaf_or_zero", 60, Int);
+    SNK_DEF_LEAF("leaf_or_zero", 60, std::int64_t);
 
     if (this->mid->leaf == none) {
         return 0;
@@ -141,9 +141,9 @@ SNK_SMALL Int Top::tag_length()
 }
 
 // L75: def speed(self) -> int:
-SNK_SMALL Int Top::speed()
+SNK_SMALL std::int64_t Top::speed()
 {
-    SNK_DEF("speed", 75, Int);
+    SNK_DEF("speed", 75, std::int64_t);
 
     if (this->mode == "walk") {
         return attr_narrowing::walk_speed(this->mode);
@@ -158,9 +158,9 @@ SNK_SMALL Int Top::speed()
 }
 
 // L85: def deep_speed(self) -> int:
-SNK_SMALL Int Top::deep_speed()
+SNK_SMALL std::int64_t Top::deep_speed()
 {
-    SNK_DEF("deep_speed", 85, Int);
+    SNK_DEF("deep_speed", 85, std::int64_t);
 
     if (this->cfg->mode == "walk" || this->cfg->mode == "run") {
         return attr_narrowing::on_land(this->cfg->mode);
@@ -197,9 +197,9 @@ SNK_SMALL str Top::not_swimming()
 }
 
 // L140: def __init__(self, v: int, next: "Node | None") -> None:
-SNK_SMALL void Node::init_(Int v, Node* next)
+SNK_SMALL void Node::init_(std::int64_t v, Node* next)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
     this->next = next;
 }
 
@@ -210,9 +210,9 @@ SNK_SMALL void Cursor::init_(Node* at)
 }
 
 // L149: def walk_to_end(self) -> int:
-Int Cursor::walk_to_end()
+std::int64_t Cursor::walk_to_end()
 {
-    SNK_DEF("walk_to_end", 149, Int);
+    SNK_DEF("walk_to_end", 149, std::int64_t);
 
     while (this->at->next != none) {  SNK_POLL(151);
         // L152: self.at = self.at.next
@@ -223,15 +223,15 @@ Int Cursor::walk_to_end()
 }
 
 // L101: def walk_speed(m: Literal["walk"]) -> int:
-SNK_SMALL Int walk_speed(str m)
+SNK_SMALL std::int64_t walk_speed(str m)
 {
-    return py::len(m);
+    return py::len(m).value();
 }
 
 // L105: def on_land(m: Literal["run", "walk"]) -> int:
-SNK_SMALL Int on_land(str m)
+SNK_SMALL std::int64_t on_land(str m)
 {
-    return py::small(py::len(m).value() * 2);
+    return py::len(m).value() * 2;
 }
 
 // L109: def low_name(g: Literal[Gear.LOW]) -> str:
@@ -275,7 +275,7 @@ SNK_SMALL Int through_union(std::variant<Mid*, Int> x)
             // L127: return x.leaf.v
             Leaf* value_1 = (*std::get_if<0>(&x))->leaf;
             SNK_REQUIRE(py::not_none_attr_ok(value_1, "v"), 127);
-            return py::not_none(value_1)->v;
+            return py::small(py::not_none(value_1)->v);
         }
         return 0;
     }
@@ -283,9 +283,9 @@ SNK_SMALL Int through_union(std::variant<Mid*, Int> x)
 }
 
 // L132: def chained(t: Top) -> int:
-SNK_SMALL Int chained(Top* t)
+SNK_SMALL std::int64_t chained(Top* t)
 {
-    SNK_DEF_LEAF("chained", 132, Int);
+    SNK_DEF_LEAF("chained", 132, std::int64_t);
 
     // L134: if t.mid.leaf is not None and t.mid.leaf.v > 2:
     //           return t.mid.leaf.v
@@ -301,9 +301,9 @@ SNK_SMALL Int chained(Top* t)
 }
 
 // L156: def leaf_else(t: Top) -> int:
-SNK_SMALL Int leaf_else(Top* t)
+SNK_SMALL std::int64_t leaf_else(Top* t)
 {
-    SNK_DEF_LEAF("leaf_else", 156, Int);
+    SNK_DEF_LEAF("leaf_else", 156, std::int64_t);
 
     if (t->mid->leaf == none) {
         return -1;
@@ -315,9 +315,9 @@ SNK_SMALL Int leaf_else(Top* t)
 }
 
 // L163: def assigned_path(t: Top) -> int:
-SNK_SMALL Int assigned_path(Top* t)
+SNK_SMALL std::int64_t assigned_path(Top* t)
 {
-    SNK_DEF("assigned_path", 163, Int);
+    SNK_DEF("assigned_path", 163, std::int64_t);
 
     t->mid->leaf = py::init(py::make<Leaf>(), 8);
     // L166: return t.mid.leaf.v
@@ -342,9 +342,9 @@ str survives_plain_code(Top* t, list<Int> xs)
 }
 
 // L179: def one_constant(t: Top) -> int:
-SNK_SMALL Int one_constant(Top* t)
+SNK_SMALL std::int64_t one_constant(Top* t)
 {
-    SNK_DEF("one_constant", 179, Int);
+    SNK_DEF("one_constant", 179, std::int64_t);
 
     if (t->mode == "walk") {
         return attr_narrowing::walk_speed(t->mode);
@@ -359,7 +359,7 @@ SNK_SMALL str leaving_branch_runs_code(Top* t)
 
     if (t->mode == "swim") {
         // L188: print("swimming", t.leaf_value())
-        Int leaf_value_1 = t->leaf_value();  SNK_CHECK(188);
+        std::int64_t leaf_value_1 = t->leaf_value();  SNK_CHECK(188);
         py::print("swimming", leaf_value_1);  SNK_CHECK_GC(188);
         return "s";
     }
@@ -370,14 +370,14 @@ SNK_SMALL str leaving_branch_runs_code(Top* t)
 }
 
 // L193: def elif_after_call(t: Top) -> int:
-SNK_SMALL Int elif_after_call(Top* t)
+SNK_SMALL std::int64_t elif_after_call(Top* t)
 {
-    SNK_DEF("elif_after_call", 193, Int);
+    SNK_DEF("elif_after_call", 193, std::int64_t);
 
     if (t->mode == "swim") {
         t->mid->leaf = nullptr;
         // L197: return t.leaf_value()
-        Int leaf_value_1 = t->leaf_value();  SNK_CHECK(197);
+        std::int64_t leaf_value_1 = t->leaf_value();  SNK_CHECK(197);
         return leaf_value_1;
     } else if (t->mode == "run") {
         return 8;
@@ -392,20 +392,19 @@ void show(Top* t)
     SNK_DEF("show", 204, void);
 
     // L205: print(t.leaf_value(), t.leaf_or_zero(), t.radius(), t.tag_length())
-    Int leaf_value_1 = t->leaf_value();  SNK_CHECK(205);
-    Int leaf_or_zero_1 = t->leaf_or_zero();  SNK_CHECK(205);
+    std::int64_t leaf_value_1 = t->leaf_value();  SNK_CHECK(205);
+    std::int64_t leaf_or_zero_1 = t->leaf_or_zero();  SNK_CHECK(205);
     double radius_1 = t->radius();  SNK_CHECK(205);
     Int tag_length_1 = t->tag_length();  SNK_CHECK(205);
-            SNK_ROOTS(t, (Int) speed_1, (Int) deep_speed_1, (str) gear_name_1,
-                    (str) not_swimming_1);
+            SNK_ROOTS(t, (str) gear_name_1, (str) not_swimming_1);
     py::print(leaf_value_1, leaf_or_zero_1, radius_1, tag_length_1);  SNK_CHECK_GC(205);
     // L206: print(t.speed(), t.deep_speed(), t.gear_name(), t.not_swimming(), early(t), chained(t))
-    Int speed_1 = t->speed();  SNK_KEEP(speed_1); SNK_CHECK(206);
-    Int deep_speed_1 = t->deep_speed();  SNK_KEEP(deep_speed_1); SNK_CHECK(206);
+    std::int64_t speed_1 = t->speed();  SNK_CHECK(206);
+    std::int64_t deep_speed_1 = t->deep_speed();  SNK_CHECK(206);
     str gear_name_1 = t->gear_name();  SNK_KEEP(gear_name_1); SNK_CHECK(206);
     str not_swimming_1 = t->not_swimming();  SNK_KEEP(not_swimming_1); SNK_CHECK(206);
     str early_1 = attr_narrowing::early(t);  SNK_CHECK(206);
-    Int chained_1 = attr_narrowing::chained(t);  SNK_CHECK(206);
+    std::int64_t chained_1 = attr_narrowing::chained(t);  SNK_CHECK(206);
     py::print(speed_1, deep_speed_1, gear_name_1, not_swimming_1, early_1, chained_1);
             SNK_DROP(gear_name_1, not_swimming_1); SNK_CHECK_GC(206);
     if (t->mid->leaf != none) {
@@ -429,20 +428,18 @@ void more(Top* t)
     SNK_DEF("more", 213, void);
 
     // L214: print(leaf_else(t), survives_plain_code(t, [1, 2]), one_constant(t))
-    Int leaf_else_1 = attr_narrowing::leaf_else(t);  SNK_CHECK(214);
-            SNK_ROOTS(t, leaf_else_1, (str) survives_plain_code_1, (str) leaving_branch_runs_code_1,
-                    (Int) elif_after_call_1);
+    std::int64_t leaf_else_1 = attr_narrowing::leaf_else(t);  SNK_CHECK(214);
+            SNK_ROOTS(t, (str) survives_plain_code_1, (str) leaving_branch_runs_code_1);
     str survives_plain_code_1 = attr_narrowing::survives_plain_code(t, list<Int>{1, 2});
             SNK_KEEP(survives_plain_code_1); SNK_CHECK_GC(214);
-    Int one_constant_1 = attr_narrowing::one_constant(t);  SNK_CHECK(214);
+    std::int64_t one_constant_1 = attr_narrowing::one_constant(t);  SNK_CHECK(214);
     py::print(leaf_else_1, survives_plain_code_1, one_constant_1);
             SNK_DROP(survives_plain_code_1); SNK_CHECK_GC(214);
     // L215: print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
     str leaving_branch_runs_code_1 = attr_narrowing::leaving_branch_runs_code(t);
             SNK_KEEP(leaving_branch_runs_code_1); SNK_CHECK(215);
-    Int elif_after_call_1 = attr_narrowing::elif_after_call(t);
-            SNK_KEEP(elif_after_call_1); SNK_CHECK(215);
-    Int assigned_path_1 = attr_narrowing::assigned_path(t);  SNK_DROP(t); SNK_CHECK(215);
+    std::int64_t elif_after_call_1 = attr_narrowing::elif_after_call(t);  SNK_CHECK(215);
+    std::int64_t assigned_path_1 = attr_narrowing::assigned_path(t);  SNK_DROP(t); SNK_CHECK(215);
     py::print(leaving_branch_runs_code_1, elif_after_call_1, assigned_path_1);
             SNK_DROP(leaving_branch_runs_code_1); SNK_CHECK_GC(215);
 }
@@ -452,7 +449,7 @@ void main()
 {
     SNK_DEF("main", 218, void);
     SNK_ROOTS((py::stack<Cursor>) cursor_obj, (Top*) top_1, (Top*) top_2, (Top*) top_3,
-            (py::shadow::ErasedWide) held, (Top*) t, (Int) walk_to_end_1);
+            (py::shadow::ErasedWide) held, (Top*) t);
 
     py::stack<Cursor> cursor_obj;  SNK_KEEP(cursor_obj);
     // L219: for t in [Top(Leaf(3), "walk"), Top(None, "run"), Top(Leaf(7), "swim")]:
@@ -472,10 +469,9 @@ void main()
         }
     }
     // L222: print(Cursor(Node(1, Node(2, Node(3, None)))).walk_to_end())
-    Int walk_to_end_1 = py::init(cursor_obj.make(),
+    std::int64_t walk_to_end_1 = py::init(cursor_obj.make(),
             py::init(py::make<Node>(), 1, py::init(py::make<Node>(), 2,
-            py::init(py::make<Node>(), 3, nullptr))))->walk_to_end();
-            SNK_KEEP(walk_to_end_1); SNK_CHECK_GC(222);
+            py::init(py::make<Node>(), 3, nullptr))))->walk_to_end();  SNK_CHECK_GC(222);
     py::print(walk_to_end_1);  SNK_CHECK_GC(222);
 }
 

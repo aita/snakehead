@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module opt_len_conversions;
@@ -22,7 +23,7 @@ using py::Int, py::list, py::str;
 export namespace snk::opt_len_conversions {
 
 // L4: def tried(k: int, xs: list[int]) -> str:
-str tried(Int k, list<Int> xs);
+str tried(std::int64_t k, list<Int> xs);
 
 // L25: def main() -> None:
 void main();

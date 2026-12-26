@@ -25,7 +25,7 @@ using py::Int, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "class_attribute_defaults.py";
 
 // L26: class Low(Base):
-SNK_SMALL Int Low::snk_h_get0_count()
+SNK_SMALL std::int64_t Low::snk_h_get0_count()
 {
     return Low::snk_h_value_count;
 }
@@ -37,7 +37,7 @@ SNK_SMALL str Low::snk_h_get0_label()
 }
 
 // L26: class Low(Base):
-SNK_SMALL Int Low::snk_h_get0_sides()
+SNK_SMALL std::int64_t Low::snk_h_get0_sides()
 {
     return Low::snk_h_value_sides;
 }
@@ -84,7 +84,7 @@ void Base::rename(str s)
 }
 
 // L19: def add(self, n: int) -> None:
-void Base::add(Int n)
+void Base::add(std::int64_t n)
 {
     SNK_DEF("add", 19, void);
 
@@ -97,7 +97,7 @@ void Base::add(Int n)
         attribute_value_4 = snk_h_get0_count();
     }
     py::set_field(this, &Base::count, &Base::fields_set_, 0) =
-            py::stored<Int>(this, attribute_value_4 + n);
+            py::stored<Int>(this, attribute_value_4 + py::small(n));
 }
 
 // L22: def show(self) -> str:
@@ -160,7 +160,7 @@ str Base::show()
 }
 
 // L5: class Base:
-Int Base::snk_h_get0_count()
+std::int64_t Base::snk_h_get0_count()
 {
     return snk_h_class_BaseZd_count;
 }
@@ -172,7 +172,7 @@ str Base::snk_h_get0_label()
 }
 
 // L5: class Base:
-Int Base::snk_h_get0_sides()
+std::int64_t Base::snk_h_get0_sides()
 {
     return snk_h_class_BaseZd_sides;
 }

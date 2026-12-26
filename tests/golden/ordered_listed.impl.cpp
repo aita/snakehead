@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module ordered_listed;
@@ -102,9 +103,9 @@ bool D::ge_(const D* other) const
 }
 
 // L15: def __init__(self, n: int) -> None:
-SNK_SMALL void V::init_(Int n)
+SNK_SMALL void V::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L18: def __lt__(self, other: "V") -> bool:
@@ -134,8 +135,7 @@ SNK_SMALL bool V::snk_u_ZuZuge_Zu(V* other)
 // ordered_listed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) print_arg0, (D*) print_arg1, (Int) print_arg2, (Int) snk_u);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) print_arg0, (D*) print_arg1);
 
     // L47: print(
     //          of_list([3, 1, 2]),
@@ -159,8 +159,8 @@ void snk_h_top()
             list<V*>{py::init(py::make<V>(), 5), py::init(py::make<V>(), 1),
             py::init(py::make<V>(), 3)});  SNK_CHECK(50);
 
-    Int print_arg2 =
-            of_list_1->n;  SNK_KEEP(print_arg2);
+    std::int64_t print_arg2 =
+            of_list_1->n;
 
     py::print(print_arg0, py::text_of(print_arg1), print_arg2);
             SNK_DROP(print_arg1); SNK_CHECK_GC(47);
@@ -168,10 +168,10 @@ void snk_h_top()
     W* of_bound_1 = ordered_listed::of_bound<W*>(
             list<W*>{py::init(py::make<W>(), 5), py::init(py::make<W>(), 1),
             py::init(py::make<W>(), 3)});  SNK_CHECK(52);
-    Int snk_u = of_bound_1->n;  SNK_KEEP(snk_u);
+    std::int64_t snk_u = of_bound_1->n;
     V* of_bound_2 = ordered_listed::of_bound<V*>(
             list<V*>{py::init(py::make<V>(), 9), py::init(py::make<V>(), 2)});  SNK_CHECK(52);
-    Int snk_u_1 = of_bound_2->n;
+    std::int64_t snk_u_1 = of_bound_2->n;
     py::print(snk_u, snk_u_1);  SNK_CHECK_GC(52);
 }
 

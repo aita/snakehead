@@ -576,7 +576,7 @@ template <class T> T pick(T a, T b)
 }
 
 // L233: def set_x(o: Stored, x: int) -> None:
-SNK_SMALL void set_x(Stored* o, Int x);
+SNK_SMALL void set_x(Stored* o, std::int64_t x);
 
 // L243: def named(o: Named) -> int:
 template <Named_protocol Named_o> Int named(Named_o o)

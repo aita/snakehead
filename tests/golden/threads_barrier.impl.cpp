@@ -167,40 +167,26 @@ void waits(::snk::threading::Barrier* barrier, Optional<double> timeout)
 }
 
 // L67: def until_waiting(barrier: Barrier, n: int) -> None:
-void until_waiting(::snk::threading::Barrier* barrier, Int n)
+void until_waiting(::snk::threading::Barrier* barrier, std::int64_t n)
 {
-    SNK_DEF("until_waiting", 67, void);  SNK_ROOTS(barrier, n);
+    SNK_DEF("until_waiting", 67, void);  SNK_ROOTS(barrier);
 
-    while (barrier->n_waiting() < n) {  SNK_POLL(68);
+    while (barrier->n_waiting() < py::small(n)) {  SNK_POLL(68);
     }
 }
 
 // L72: def start(barrier: Barrier, n: int, timeout: float | None = None) -> list[Thread]:
-list<::snk::threading::Thread*> start(::snk::threading::Barrier* barrier, Int n,
+list<::snk::threading::Thread*> start(::snk::threading::Barrier* barrier, std::int64_t n,
         Optional<double> timeout)
 {
     SNK_DEF("start", 72, list<::snk::threading::Thread*>);
 
     list<::snk::threading::Thread*> comp;
-    // L73: [Thread(target=waits, args=(barrier, timeout)) for _ in range(n)]
-    Int ZuZu73_14_from_1 = Int(0);
-    Int ZuZu73_14_to_1 = n;
-    std::int64_t ZuZu73_14_a_1 = 0;
-    std::int64_t ZuZu73_14_b_1 = 0;
-    bool ZuZu73_14_cut_1 = false;
-    py::range_bounds(ZuZu73_14_from_1, ZuZu73_14_to_1, 1, ZuZu73_14_a_1, ZuZu73_14_b_1, nullptr,
-            &ZuZu73_14_cut_1);
-            SNK_ROOTS(barrier, comp, ZuZu73_14_from_1, ZuZu73_14_to_1,
-                    (py::RangeLoop<true>) ZuZu73_14_range_1, (Int) ZuZu73_14_big_1,
-                    (fn<void()>) _call2_1, (fn<void()>) _call2_2,
+            SNK_ROOTS(barrier, comp, (fn<void()>) _call2_1,
                     (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t);
-    if (ZuZu73_14_cut_1) {
-        py::RangeLoop<true> ZuZu73_14_range_1 =
-                py::RangeLoop<true>(ZuZu73_14_from_1, ZuZu73_14_to_1, 1);
-                SNK_KEEP(ZuZu73_14_range_1); SNK_GC();
-        Int ZuZu73_14_big_1;  SNK_KEEP(ZuZu73_14_big_1);
-        for (; ZuZu73_14_range_1.next(ZuZu73_14_big_1); ) {
-                    SNK_KEEP(ZuZu73_14_big_1); SNK_KEEP_MOVED(ZuZu73_14_range_1); SNK_GC_POLL(73);
+    for (std::int64_t ZuZu73_14 = 0; ZuZu73_14 < n; ) {  SNK_GC_POLL(73);
+        const std::int64_t ZuZu73_14_end_1 = py::range_block_end(ZuZu73_14, n, 1);
+        for (; ZuZu73_14 < ZuZu73_14_end_1; ZuZu73_14++) {  SNK_GC();
             // L73: [Thread(target=waits, args=(barrier, timeout)) for _ in range(n)]
             fn<void()> _call2_1 =
                     ::snk::threading::_call2<::snk::threading::Barrier*, Optional<double>>(
@@ -209,22 +195,6 @@ list<::snk::threading::Thread*> start(::snk::threading::Barrier* barrier, Int n,
                     py::init_rooted(py::make<::snk::threading::Thread>(), _call2_1,
                     Optional<str>{py::nothing}, "waits");  SNK_DROP(_call2_1); SNK_CHECK(73);
             comp.append(thread_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t ZuZu73_14 = ZuZu73_14_a_1; ZuZu73_14 < ZuZu73_14_b_1; ) {
-                    SNK_GC_POLL(73);
-            const std::int64_t ZuZu73_14_end_1 = py::range_block_end(ZuZu73_14, ZuZu73_14_b_1, 1);
-            for (; ZuZu73_14 < ZuZu73_14_end_1; ZuZu73_14++) {  SNK_GC();
-                // L73: [Thread(target=waits, args=(barrier, timeout)) for _ in range(n)]
-                fn<void()> _call2_2 =
-                        ::snk::threading::_call2<::snk::threading::Barrier*, Optional<double>>(
-                        threads_barrier::waits, barrier, timeout);  SNK_KEEP(_call2_2);
-                ::snk::threading::Thread* thread_2 =
-                        py::init_rooted(py::make<::snk::threading::Thread>(), _call2_2,
-                        Optional<str>{py::nothing}, "waits");  SNK_DROP(_call2_2); SNK_CHECK(73);
-                comp.append(thread_2);
-            }
         }
     }
             SNK_DROP(barrier);

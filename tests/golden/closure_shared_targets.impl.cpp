@@ -252,12 +252,12 @@ fn<str()> with_targets()
 }
 
 // L86: def fail(code: int) -> None:
-void fail(Int code)
+void fail(std::int64_t code)
 {
     SNK_DEF("fail", 86, void);
 
     // L87: raise Oops(code)
-    Oops* oops_1 = py::init(py::make<Oops>(), code);  SNK_CHECK(87);
+    Oops* oops_1 = py::init(py::make<Oops>(), py::small(code));  SNK_CHECK(87);
     SNK_RAISE(oops_1, 87);
 }
 
@@ -282,7 +282,7 @@ list<Int> except_targets()
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
-                closure_shared_targets::fail(py::small(k + 7));  SNK_CHECK(94);
+                closure_shared_targets::fail(k + 7);  SNK_CHECK(94);
             } SNK_EXCEPT(Oops, e_value) {
                 e->value = py::stored<Oops*>(e, e_value);
                 clause_e->value = true;

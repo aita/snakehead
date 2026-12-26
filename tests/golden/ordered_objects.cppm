@@ -76,10 +76,10 @@ struct Beta : Version {
 struct Strict : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L45: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L48: def check(self, other: "Strict") -> None:
     void check(Strict* other);

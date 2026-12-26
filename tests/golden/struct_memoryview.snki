@@ -9,4 +9,4 @@ def writes(a: bytearray) -> None: may raise TypeError, OverflowError, ValueError
 def main() -> None: may raise ValueError, TypeError, ZeroDivisionError, struct.error, IndexError, NotImplementedError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, OverflowError, MemoryError, Exception; may allocate
 def $init() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, IndexError, NotImplementedError, RecursionError, KeyboardInterrupt, OverflowError, MemoryError, Exception; may allocate
 def $start() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, IndexError, NotImplementedError, RecursionError, KeyboardInterrupt, OverflowError, MemoryError, Exception; may allocate
-cpp-interface 0622d850e011172383acb5bca58d942b
+cpp-interface 2f68cba19553420650b6a26e6bfa5d4e

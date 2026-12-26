@@ -73,7 +73,7 @@ struct Child : Base {
     void describe() override;
 
     // L41: def grow(self, k: int) -> None:
-    SNK_SMALL void grow(Int k);
+    SNK_SMALL void grow(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };

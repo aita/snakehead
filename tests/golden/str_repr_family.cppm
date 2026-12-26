@@ -292,7 +292,7 @@ struct Leaf : Middle {
 struct Money : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int cents{};
+    std::int64_t cents{};
 
     // (object.__str__: its __repr__)
     virtual str str_();
@@ -301,7 +301,7 @@ struct Money : Object {
     virtual str format_(str);
 
     // L78: def __init__(self, cents: int) -> None:
-    SNK_SMALL void init_(Int cents);
+    SNK_SMALL void init_(std::int64_t cents);
 
     // L81: def __repr__(self) -> str:
     SNK_SMALL str repr_();

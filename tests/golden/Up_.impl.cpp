@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module Up_;
@@ -14,10 +15,9 @@ import snakehead;
 namespace snk::Up_ {
 
 namespace py = snakehead;
-using py::Int;
 
 // L1: def thrice(x: int) -> int:
-SNK_SMALL Int thrice(Int x)
+SNK_SMALL std::int64_t thrice(std::int64_t x)
 {
     return x * 3;
 }

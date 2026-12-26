@@ -62,7 +62,7 @@ SNK_SMALL list<std::pair<Int, std::pair<str, double>>> pairs()
 }
 
 // L21: def noted(calls: list[str], s: str, v: int) -> int:
-SNK_SMALL Int noted(list<str> calls, str s, Int v)
+SNK_SMALL std::int64_t noted(list<str> calls, str s, std::int64_t v)
 {
     calls.append(s);
     return v;
@@ -241,13 +241,17 @@ void main()
     str q = "same";
     str r = "same";
     py::print(q, r);  SNK_CHECK_GC(65);
-    Int chained66_4 = assign_targets::noted(calls, "once", py::len(xs));
-    Int m = chained66_4;
-    Int k = chained66_4;
+    // L66: m = k = noted(calls, "once", len(xs))
+    std::int64_t noted_1 = assign_targets::noted(calls, "once", py::len(xs).value());
+    std::int64_t chained66_4 = noted_1;
+    std::int64_t m = chained66_4;
+    std::int64_t k = chained66_4;
     py::print(m, k, calls);  SNK_CHECK_GC(67);
-    Int chained68_4 = assign_targets::noted(calls, "again", 7);
-    b->hits = py::stored<Int>(b, chained68_4);
-    SNK_REQUIRE(xs.put(1, chained68_4), 68);
+    // L68: b.hits = xs[1] = noted(calls, "again", 7)
+    std::int64_t noted_2 = assign_targets::noted(calls, "again", 7);
+    std::int64_t chained68_4 = noted_2;
+    b->hits = py::small(chained68_4);
+    SNK_REQUIRE(xs.put(1, py::small(chained68_4)), 68);
     py::print(b->hits, xs, calls);  SNK_DROP(b, calls, xs); SNK_CHECK_GC(69);
     std::pair<Int, Int> chained70_4 = std::pair<Int, Int>{1, 2};
     std::pair<Int, Int> t1 = chained70_4;

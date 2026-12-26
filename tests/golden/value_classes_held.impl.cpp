@@ -30,9 +30,9 @@ using py::Any, py::Int, py::dict, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "value_classes_held.py";
 
 // L10: def __init__(self, x: int) -> None:
-SNK_SMALL void V1::init_(Int x)
+SNK_SMALL void V1::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L13: def __eq__(self, other: object) -> bool:
@@ -44,7 +44,7 @@ SNK_SMALL bool V1::eq_(V1* other)
 // L16: def __hash__(self) -> int:
 SNK_SMALL Int V1::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // (the __init__ @dataclass generates)
@@ -61,9 +61,9 @@ bool B1::eq_(const B1* other) const
 }
 
 // L34: def __init__(self, x: int) -> None:
-SNK_SMALL void V2::init_(Int x)
+SNK_SMALL void V2::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L37: def __eq__(self, other: object) -> bool:
@@ -75,7 +75,7 @@ SNK_SMALL bool V2::eq_(V2* other)
 // L40: def __hash__(self) -> int:
 SNK_SMALL Int V2::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // (the __init__ @dataclass generates)
@@ -92,9 +92,9 @@ bool B2::eq_(const B2* other) const
 }
 
 // L58: def __init__(self, x: int) -> None:
-SNK_SMALL void V3::init_(Int x)
+SNK_SMALL void V3::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L61: def __eq__(self, other: object) -> bool:
@@ -106,7 +106,7 @@ SNK_SMALL bool V3::eq_(V3* other)
 // L64: def __hash__(self) -> int:
 SNK_SMALL Int V3::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // (the __init__ @dataclass generates)
@@ -123,9 +123,9 @@ bool B3::eq_(const B3* other) const
 }
 
 // L82: def __init__(self, x: int) -> None:
-SNK_SMALL void V4::init_(Int x)
+SNK_SMALL void V4::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L85: def __eq__(self, other: object) -> bool:
@@ -137,7 +137,7 @@ SNK_SMALL bool V4::eq_(V4* other)
 // L88: def __hash__(self) -> int:
 SNK_SMALL Int V4::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // (the __init__ @dataclass generates)
@@ -154,9 +154,9 @@ bool B4::eq_(const B4* other) const
 }
 
 // L105: def __init__(self, x: int) -> None:
-SNK_SMALL void V5::init_(Int x)
+SNK_SMALL void V5::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L108: def __eq__(self, other: object) -> bool:
@@ -168,7 +168,7 @@ SNK_SMALL bool V5::eq_(V5* other)
 // L111: def __hash__(self) -> int:
 SNK_SMALL Int V5::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // (the __init__ @dataclass generates)
@@ -185,9 +185,9 @@ bool B5::eq_(const B5* other) const
 }
 
 // L129: def __init__(self, x: int) -> None:
-SNK_SMALL void V6::init_(Int x)
+SNK_SMALL void V6::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L132: def __eq__(self, other: object) -> bool:
@@ -199,7 +199,7 @@ SNK_SMALL bool V6::eq_(V6* other)
 // L135: def __hash__(self) -> int:
 SNK_SMALL Int V6::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // (the __init__ @dataclass generates)
@@ -216,9 +216,9 @@ bool B6::eq_(const B6* other) const
 }
 
 // L153: def __init__(self, x: int) -> None:
-SNK_SMALL void V7::init_(Int x)
+SNK_SMALL void V7::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L156: def __eq__(self, other: object) -> bool:
@@ -230,7 +230,7 @@ SNK_SMALL bool V7::eq_(V7* other)
 // L159: def __hash__(self) -> int:
 SNK_SMALL Int V7::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // (the __init__ @dataclass generates)
@@ -247,9 +247,9 @@ bool B7::eq_(const B7* other) const
 }
 
 // L177: def __init__(self, x: int) -> None:
-SNK_SMALL void V8::init_(Int x)
+SNK_SMALL void V8::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L180: def __eq__(self, other: object) -> bool:
@@ -261,7 +261,7 @@ SNK_SMALL bool V8::eq_(V8* other)
 // L183: def __hash__(self) -> int:
 SNK_SMALL Int V8::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // (the __init__ @dataclass generates)
@@ -278,13 +278,13 @@ bool B8::eq_(const B8* other) const
 }
 
 // L201: def __init__(self, x: int) -> None:
-SNK_SMALL void Plain::init_(Int x)
+SNK_SMALL void Plain::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L204: def get(self) -> int:
-SNK_SMALL Int Plain::get()
+SNK_SMALL std::int64_t Plain::get()
 {
     return this->x;
 }
@@ -297,9 +297,9 @@ void Is::init_(Plain* v, Int n)
 }
 
 // L215: def __init__(self, x: int) -> None:
-SNK_SMALL void NotEqual::init_(Int x)
+SNK_SMALL void NotEqual::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L218: def __eq__(self, other: object) -> bool:
@@ -315,15 +315,15 @@ SNK_SMALL bool NotEqual::ne_(Any other)
 }
 
 // L226: def __init__(self, x: int) -> None:
-SNK_SMALL void Hashed::init_(Int x)
+SNK_SMALL void Hashed::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L229: def __hash__(self) -> int:
 SNK_SMALL Int Hashed::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // (the __init__ @dataclass generates)
@@ -339,15 +339,15 @@ bool Key::eq_(const Key* other) const
 }
 
 // L239: def __init__(self, x: int) -> None:
-SNK_SMALL void Hashed2::init_(Int x)
+SNK_SMALL void Hashed2::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L242: def __hash__(self) -> int:
 SNK_SMALL Int Hashed2::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // (the __init__ @dataclass generates)
@@ -363,15 +363,15 @@ SNK_SMALL Int OwnKey::hash_()
 }
 
 // L255: def __init__(self, x: int) -> None:
-SNK_SMALL void Setter::init_(Int x)
+SNK_SMALL void Setter::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L259: def y(self) -> int:
 SNK_SMALL Int Setter::y()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // L263: def y(self, y: int) -> None:

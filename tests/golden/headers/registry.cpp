@@ -19,10 +19,10 @@ void Player::init_(str name)
 }
 
 // L10: def log(what: str) -> int:
-SNK_SMALL Int log(str what)
+SNK_SMALL std::int64_t log(str what)
 {
     registry::EVENTS.append(what);
-    return py::len(registry::EVENTS);
+    return py::len(registry::EVENTS).value();
 }
 
 // L23: def bump() -> None:
@@ -49,7 +49,7 @@ void snk_h_top()
     registry::HERO = py::stored_global<Player*>(py::init_rooted(py::make<Player>(), "hero"));
             SNK_GC();
     // L20: FIRST = log("registry")
-    Int log_1 = registry::log("registry");
+    std::int64_t log_1 = registry::log("registry");
     registry::FIRST = py::stored_global<Int>(log_1);
 }
 

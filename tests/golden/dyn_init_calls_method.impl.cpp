@@ -147,7 +147,7 @@ SNK_SMALL Any Sheets::get(Any k)
 }
 
 // L78: def __init__(self, n):
-SNK_SMALL void Sub::init_(Int n)
+SNK_SMALL void Sub::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 78, void);  SNK_ROOTS(this);
 
@@ -245,11 +245,11 @@ SNK_SMALL void C::start(bool f)
 }
 
 // L135: def __init__(self, n):
-SNK_SMALL void A::init_(Int n)
+SNK_SMALL void A::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 135, void);
 
-    py::set_field(this, &A::n, &A::fields_set_, 0) = py::stored<Int>(this, n);  SNK_ROOTS(this);
+    py::set_field(this, &A::n, &A::fields_set_, 0) = py::small(n);  SNK_ROOTS(this);
     setup();  SNK_CHECK_GC(137);
     py::set_field(this, &A::done, &A::fields_set_, 1) = true;
 }
@@ -300,13 +300,13 @@ Any Reg::show()
 }
 
 // L64: def __init__(self, n):
-void Reg::init_(Int n)
+void Reg::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 64, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    py::set_field(this, &Reg::n, &Reg::fields_set_, 0) = py::stored<Int>(this, n);
-            SNK_ROOTS(this, n, (Any) held67, (Any) held67_2, (Any) held70, (Any) held70_2);
+    py::set_field(this, &Reg::n, &Reg::fields_set_, 0) = py::small(n);
+            SNK_ROOTS(this, (Any) held67, (Any) held67_2, (Any) held70, (Any) held70_2);
     py::dyn::callmethod(site_append_1, dyn_init_calls_method::snk_u_Zudyncls_RegZd_all,
             {py::box(this)});  SNK_CHECK_GC(66);
     // L67: print(peek(self), self.show())
@@ -314,8 +314,7 @@ void Reg::init_(Int n)
     Any held67_2 = show();  SNK_KEEP(held67_2); SNK_CHECK(67);
     py::print_in_turn(held67, held67_2);  SNK_DROP(held67, held67_2); SNK_CHECK_GC(67);
     reset();  SNK_CHECK(68);
-    py::set_field(this, &Reg::last, &Reg::fields_set_, 1) = py::stored<Int>(this, n * 2);
-            SNK_DROP(n);
+    py::set_field(this, &Reg::last, &Reg::fields_set_, 1) = py::small(n * 2);
     // L70: print(peek(self), self.show())
     Any held70 = dyn_init_calls_method::peek(py::box(this));  SNK_KEEP(held70); SNK_CHECK_GC(70);
     Any held70_2 = show();  SNK_KEEP(held70_2); SNK_CHECK(70);

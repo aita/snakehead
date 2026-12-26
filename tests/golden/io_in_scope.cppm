@@ -9,6 +9,7 @@
 // is in scope, used again or not, however many collections run.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include <variant>
@@ -23,7 +24,7 @@ import tempfile;
 namespace snk::io_in_scope {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::Object, py::fn, py::str;
+using py::Generator, py::Iterator, py::Object, py::fn, py::str;
 
 }  // namespace snk::io_in_scope
 
@@ -157,7 +158,7 @@ struct workdir final : Generator<str, py::NoneType, py::NoneType> {
 
 // L13: def work() -> int:
 // Allocates enough for several collections, in few steps (a collection at each, in the stress run).
-Int work();
+std::int64_t work();
 
 // L21: def new_dir(prefix: str) -> tempfile.TemporaryDirectory[str]:
 SNK_SMALL ::snk::tempfile::TemporaryDirectory* new_dir(str prefix);

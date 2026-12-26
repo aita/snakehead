@@ -2104,47 +2104,47 @@ l 50 51
 52 10 try:
 f 31 53 9 tried
 57 20 def member(data: bytes, flag: int, extra: bytes) -> bytes:
-64 22 body = zlib.compressobj(wbits=-15)
-67 23 raw = body.compress(data) + body.flush()
-72 24 return b"\x1f\x8b\x08" + bytes([flag]) + b"\0\0\0\0\0\xff" + extra + raw + zlib.crc32(data).to_bytes(4, "little") + len(data).to_bytes(4, "little")
-f 58 82 20 member
-85 27 def main() -> None:
-100 28 rng = random.Random(5)
-103 29 for size in (0, 1, 100, 5000, 70000):
-107 30 data = bytes([rng.randrange(1 + size % 250) for _ in range(size)])
-140 31 for level in (0, 1, 6, 9):
-143 32 packed = gzip.compress(data, level, mtime=1234567890.75)
-148 33 print(size, level, packed[:10], gzip.decompress(packed) == data, zlib.decompress(packed, wbits=31) == data)
-161 34 text = b"some text, some more text\n" * 40
-163 35 packed = gzip.compress(text)
-166 36 print(packed[:10], gzip.compress(text, mtime=0) == packed)
-173 37 print(gzip.decompress(packed + packed) == text * 2, gzip.decompress(packed + b"\0" * 9 + packed + b"\0") == text * 2)
-183 38 print(gzip.decompress(b""), tried(b"\0"), tried(packed + b"rest"), tried(b"\x1f"), tried(b"PK\x03\x04"))
-195 39 fields = {4: b"\x03\0abc", 8: b"name.txt\0", 16: b"a comment\0", 2: b"\0\0"}
-198 40 for flag in range(0, 32, 2):
-202 41 extra = b"".join([fields[bit] for bit in (4, 8, 16, 2) if flag & bit])
-215 42 whole = member(text, flag, extra)
-219 43 print(flag, tried(whole), tried(whole[:10 + len(extra)]), tried(whole[:9 + len(extra)]))
-228 44 for cut in (2, 9, 10, 15, len(packed) - 9, len(packed) - 8, len(packed) - 1):
-233 45 print(str(cut) if cut < 20 else "end", tried(packed[:cut]))
-244 46 for at in (0, 1, 2, len(packed) - 8, len(packed) - 1):
-250 47 print(str(at) if at < 20 else "end", tried(packed[:at] + bytes([packed[at] ^ 1]) + packed[at + 1:]))
-269 48 for bad in (-1, 2**32):
-272 49 try:
-274 50 gzip.compress(text, mtime=bad)
-l 273 278
-280 52 print(e)
-l 279 282
-285 53 try:
-286 54 gzip.compress(text, 10)
-l 286 287
-289 56 print(e)
-l 288 291
-f 86 292 27 main
-295 3 import gzip
-300 4 import random
-301 5 import struct
-302 6 import zlib
-304 59 main()
-f 296 305 1 <module>
-309 3 import gzip
+63 22 body = zlib.compressobj(wbits=-15)
+66 23 raw = body.compress(data) + body.flush()
+71 24 return b"\x1f\x8b\x08" + bytes([flag]) + b"\0\0\0\0\0\xff" + extra + raw + zlib.crc32(data).to_bytes(4, "little") + len(data).to_bytes(4, "little")
+f 58 80 20 member
+83 27 def main() -> None:
+98 28 rng = random.Random(5)
+101 29 for size in (0, 1, 100, 5000, 70000):
+105 30 data = bytes([rng.randrange(1 + size % 250) for _ in range(size)])
+138 31 for level in (0, 1, 6, 9):
+141 32 packed = gzip.compress(data, level, mtime=1234567890.75)
+146 33 print(size, level, packed[:10], gzip.decompress(packed) == data, zlib.decompress(packed, wbits=31) == data)
+159 34 text = b"some text, some more text\n" * 40
+161 35 packed = gzip.compress(text)
+164 36 print(packed[:10], gzip.compress(text, mtime=0) == packed)
+171 37 print(gzip.decompress(packed + packed) == text * 2, gzip.decompress(packed + b"\0" * 9 + packed + b"\0") == text * 2)
+181 38 print(gzip.decompress(b""), tried(b"\0"), tried(packed + b"rest"), tried(b"\x1f"), tried(b"PK\x03\x04"))
+193 39 fields = {4: b"\x03\0abc", 8: b"name.txt\0", 16: b"a comment\0", 2: b"\0\0"}
+196 40 for flag in range(0, 32, 2):
+200 41 extra = b"".join([fields[bit] for bit in (4, 8, 16, 2) if flag & bit])
+213 42 whole = member(text, flag, extra)
+216 43 print(flag, tried(whole), tried(whole[:10 + len(extra)]), tried(whole[:9 + len(extra)]))
+225 44 for cut in (2, 9, 10, 15, len(packed) - 9, len(packed) - 8, len(packed) - 1):
+230 45 print(str(cut) if cut < 20 else "end", tried(packed[:cut]))
+241 46 for at in (0, 1, 2, len(packed) - 8, len(packed) - 1):
+247 47 print(str(at) if at < 20 else "end", tried(packed[:at] + bytes([packed[at] ^ 1]) + packed[at + 1:]))
+266 48 for bad in (-1, 2**32):
+269 49 try:
+271 50 gzip.compress(text, mtime=bad)
+l 270 275
+277 52 print(e)
+l 276 279
+282 53 try:
+283 54 gzip.compress(text, 10)
+l 283 284
+286 56 print(e)
+l 285 288
+f 84 289 27 main
+292 3 import gzip
+297 4 import random
+298 5 import struct
+299 6 import zlib
+301 59 main()
+f 293 302 1 <module>
+306 3 import gzip

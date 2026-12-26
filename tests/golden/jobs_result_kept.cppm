@@ -8,6 +8,7 @@
 // What a job gave stays until result() takes it, whatever the caller's collections free meanwhile.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module jobs_result_kept;
@@ -46,7 +47,7 @@ SNK_SMALL str label(str name, Int n);
 Int broken(str name);
 
 // L25: def churn(n: int) -> int:
-Int churn(Int n);
+std::int64_t churn(std::int64_t n);
 
 // L34: def main() -> None:
 void main();

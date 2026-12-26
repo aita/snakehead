@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module except_as_leaving;
@@ -15,17 +16,16 @@ import snakehead;
 namespace snk::except_as_leaving {
 
 namespace py = snakehead;
-using py::Int;
 
 }  // namespace snk::except_as_leaving
 
 export namespace snk::except_as_leaving {
 
 // L1: def g() -> int:
-Int g();
+std::int64_t g();
 
 // L12: def h() -> int:
-Int h();
+std::int64_t h();
 
 // except_as_leaving.py's top, which the initialisation runs.
 void snk_h_top();

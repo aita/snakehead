@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file init_dispatch.cppm init_dispatch.py
 0 154 main()
-35 10 class Base:
-50 19 class Derived(Base):
-63 35 def grow(k: int) -> int:
-70 28 class Widget:
-90 47 class BigWidget(Widget):
-104 55 class Named:
-119 64 class Special(Named):
-131 70 class Shape:
-151 82 class Square(Shape):
-166 89 class Circle(Shape):
-177 94 class Root:
-192 103 class Middle(Root):
-207 112 class Leaf(Middle):
-218 122 class Box:
-230 127 class Counted:
-242 132 class FromOrder(Counted):
-253 137 class FromComprehension(Counted):
+36 10 class Base:
+51 19 class Derived(Base):
+64 35 def grow(k: int) -> int:
+71 28 class Widget:
+91 47 class BigWidget(Widget):
+105 55 class Named:
+120 64 class Special(Named):
+132 70 class Shape:
+152 82 class Square(Shape):
+167 89 class Circle(Shape):
+178 94 class Root:
+193 103 class Middle(Root):
+208 112 class Leaf(Middle):
+219 122 class Box:
+231 127 class Counted:
+243 132 class FromOrder(Counted):
+254 137 class FromComprehension(Counted):
 file init_dispatch.impl.cpp init_dispatch.py
 0 154 main()
 30 11 def __init__(self) -> None:

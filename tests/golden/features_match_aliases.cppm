@@ -152,7 +152,7 @@ str mapping(dict<str, Int> d);
 SNK_SMALL str pair(std::pair<Int, Int> v);
 
 // L111: def mode(m: Mode) -> int:
-SNK_SMALL Int mode(str m);
+SNK_SMALL std::int64_t mode(str m);
 
 // L121: def main() -> None:
 void main();

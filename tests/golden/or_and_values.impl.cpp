@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -22,25 +23,25 @@ using py::operator*;
 constexpr const char* snk_file_ = "or_and_values.py";
 
 // L5: def __init__(self, n: int, next: "C | None" = None) -> None:
-SNK_SMALL void C::init_(Int n, C* next)
+SNK_SMALL void C::init_(std::int64_t n, C* next)
 {
     SNK_DEF("__init__", 5, void);
 
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->next = next;  SNK_ROOTS(this);
     this->tags = py::stored<list<str>>(this, list<str>());  SNK_GC();
 }
 
 // L12: def __init__(self, n: int) -> None:
-SNK_SMALL void Sized::init_(Int n)
+SNK_SMALL void Sized::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L15: def __len__(self) -> int:
 SNK_SMALL Int Sized::snk_u_ZuZulen_Zu()
 {
-    return this->n;
+    return py::small(this->n);
 }
 
 // L22: def get(xs: list[int]) -> list[int]:
@@ -97,24 +98,24 @@ SNK_SMALL list<Int> both(list<Int> xs, list<Int> ys)
 }
 
 // L51: def boolean(a: int, b: int) -> bool:
-SNK_SMALL bool boolean(Int a, Int b)
+SNK_SMALL bool boolean(std::int64_t a, std::int64_t b)
 {
     return a > 1 || b > 1;
 }
 
 // L55: def name_len(c: C | None) -> int:
-SNK_SMALL Int name_len(C* c)
+SNK_SMALL std::int64_t name_len(C* c)
 {
-    SNK_DEF("name_len", 55, Int);
+    SNK_DEF("name_len", 55, std::int64_t);
 
     C* r = c != none && c != none ? static_cast<C*>(c->next) : c;
-    return r == none ? Int(-1) : r->n;
+    return (r == none ? Int(-1) : Int(r->n)).value();
 }
 
 // L60: def sized(a: Sized, b: Sized) -> int:
-SNK_SMALL Int sized(Sized* a, Sized* b)
+SNK_SMALL std::int64_t sized(Sized* a, Sized* b)
 {
-    SNK_DEF("sized", 60, Int);
+    SNK_DEF("sized", 60, std::int64_t);
 
     // L61: return (a or b).n
     Int tmp_1 = py::len_result(a->snk_u_ZuZulen_Zu());  SNK_CHECK(61);
@@ -126,9 +127,8 @@ void main()
 {
     SNK_DEF("main", 64, void);
     SNK_ROOTS((py::stack<C>) c_obj, (py::stack<Sized>) sized_obj, (py::stack<Sized>) sized_obj_1,
-            (py::stack<Sized>) sized_obj_2, (py::stack<Sized>) sized_obj_3, (C*) k, (Int) snk_u,
-            (C*) node_2, (Int) name_len_1, (Int) name_len_2, (C*) c_1, (C*) c_2, (Int) sized_1,
-            (Int) sized_2, (list<Int>) part_operand, (list<Int>) part_chosen,
+            (py::stack<Sized>) sized_obj_2, (py::stack<Sized>) sized_obj_3, (C*) k, (C*) node_2,
+            (C*) c_1, (C*) c_2, (list<Int>) part_operand, (list<Int>) part_chosen,
             (list<Int>) part_operand_2, (list<Int>) value_1, (list<Int>) part_operand_3,
             (list<Int>) part_chosen_3, (list<Int>) xs, (dict<str, Int>) d, (dict<str, Int>) e,
             (list<str>) old_1, (list<str>) part_chosen_5, (list<str>) snk_u_1, (list<Int>) comp,
@@ -150,7 +150,7 @@ void main()
     C* k = py::init_rooted(py::make<C>(), 1, nullptr);  SNK_KEEP(k); SNK_CHECK_GC(67);
     // L68: print(node(None).n, node(k) is k)
     C* node_1 = or_and_values::node(nullptr);  SNK_CHECK(68);
-    Int snk_u = node_1->n;  SNK_KEEP(snk_u);
+    std::int64_t snk_u = node_1->n;
     C* node_2 = or_and_values::node(k);  SNK_KEEP(node_2); SNK_CHECK(68);
     py::print(snk_u, py::same_object(node_2, k));  SNK_DROP(node_2); SNK_CHECK_GC(68);
     py::print(or_and_values::first("", "", "c"), or_and_values::first("", "b", "c"),
@@ -163,17 +163,17 @@ void main()
             or_and_values::both(list<Int>{1}, list<Int>()));  SNK_CHECK_GC(71);
     py::print(or_and_values::boolean(1, 2), or_and_values::boolean(0, 0));  SNK_GC();
     // L73: print(name_len(None), name_len(k), name_len(C(1, C(5))))
-    Int name_len_1 = or_and_values::name_len(nullptr);  SNK_KEEP(name_len_1); SNK_CHECK(73);
-    Int name_len_2 = or_and_values::name_len(k);  SNK_KEEP(name_len_2); SNK_CHECK(73);
+    std::int64_t name_len_1 = or_and_values::name_len(nullptr);  SNK_CHECK(73);
+    std::int64_t name_len_2 = or_and_values::name_len(k);  SNK_CHECK(73);
     C* c_1 = py::init_rooted(py::make<C>(), 5, nullptr);  SNK_KEEP(c_1); SNK_CHECK_GC(73);
     C* c_2 = py::init_rooted(c_obj.make(), 1, c_1);  SNK_KEEP(c_2); SNK_DROP(c_1); SNK_CHECK_GC(73);
-    Int name_len_3 = or_and_values::name_len(c_2);  SNK_DROP(c_2); SNK_CHECK(73);
+    std::int64_t name_len_3 = or_and_values::name_len(c_2);  SNK_DROP(c_2); SNK_CHECK(73);
     py::print(name_len_1, name_len_2, name_len_3);  SNK_CHECK_GC(73);
     // L74: print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
-    Int sized_1 = or_and_values::sized(py::init(sized_obj.make(), 0),
-            py::init(sized_obj_1.make(), 2));  SNK_KEEP(sized_1); SNK_CHECK_GC(74);
-    Int sized_2 = or_and_values::sized(py::init(sized_obj_2.make(), 3),
-            py::init(sized_obj_3.make(), 2));  SNK_KEEP(sized_2); SNK_CHECK_GC(74);
+    std::int64_t sized_1 = or_and_values::sized(py::init(sized_obj.make(), 0),
+            py::init(sized_obj_1.make(), 2));  SNK_CHECK_GC(74);
+    std::int64_t sized_2 = or_and_values::sized(py::init(sized_obj_2.make(), 3),
+            py::init(sized_obj_3.make(), 2));  SNK_CHECK_GC(74);
     py::print(sized_1, sized_2);  SNK_CHECK_GC(74);
     // L75: print(get([]) or [8], get([4]) or get([5]), calls)
     list<Int> part_operand = or_and_values::get(list<Int>());  SNK_KEEP(part_operand); SNK_GC();

@@ -66,7 +66,7 @@ str V::repr_() const
 }
 
 // L27: def color(k: int) -> Color | Any:
-SNK_SMALL Optional<Color> color(Int k)
+SNK_SMALL Optional<Color> color(std::int64_t k)
 {
     SNK_DEF("color", 27, Optional<Color>);
 
@@ -74,15 +74,15 @@ SNK_SMALL Optional<Color> color(Int k)
 }
 
 // L31: def val(k: int) -> V | Any:
-SNK_SMALL Optional<V> val(Int k)
+SNK_SMALL Optional<V> val(std::int64_t k)
 {
     SNK_DEF("val", 31, Optional<V>);
 
-    return k != 0 ? Optional<V>{py::some, V{k, 1.5}} : Optional<V>{py::nothing};
+    return k != 0 ? Optional<V>{py::some, V{py::small(k), 1.5}} : Optional<V>{py::nothing};
 }
 
 // L35: def pair(k: int) -> tuple[int, str] | Any:
-SNK_SMALL Optional<std::pair<Int, str>> pair(Int k)
+SNK_SMALL Optional<std::pair<Int, str>> pair(std::int64_t k)
 {
     SNK_DEF("pair", 35, Optional<std::pair<Int, str>>);
 
@@ -91,7 +91,7 @@ SNK_SMALL Optional<std::pair<Int, str>> pair(Int k)
 }
 
 // L39: def fl(k: int) -> float | Any:
-SNK_SMALL Optional<double> fl(Int k)
+SNK_SMALL Optional<double> fl(std::int64_t k)
 {
     SNK_DEF("fl", 39, Optional<double>);
 
@@ -99,7 +99,7 @@ SNK_SMALL Optional<double> fl(Int k)
 }
 
 // L43: def boolean(k: int) -> bool | Any:
-SNK_SMALL Optional<bool> boolean(Int k)
+SNK_SMALL Optional<bool> boolean(std::int64_t k)
 {
     SNK_DEF("boolean", 43, Optional<bool>);
 
@@ -128,11 +128,11 @@ SNK_SMALL Optional<str> text(Int k)
 }
 
 // L55: def kind(k: int) -> str:
-SNK_SMALL str kind(Int k)
+SNK_SMALL str kind(std::int64_t k)
 {
     SNK_DEF("kind", 55, str);
 
-    Optional<str> subject = maybe_none_kinds::text(k);  SNK_CHECK(56);
+    Optional<str> subject = maybe_none_kinds::text(py::small(k));  SNK_CHECK(56);
     if (subject == none) {
         return "none";
     } else {
@@ -193,12 +193,12 @@ Optional<str> lambda_closure_2::operator()(Int q)
 }
 
 // L72: def run(k: int) -> None:
-void run(Int k)
+void run(std::int64_t k)
 {
     SNK_DEF("run", 72, void);
 
     py::Cell<Optional<str>>* t = py::make<py::Cell<Optional<str>>>();
-            SNK_ROOTS(k, t, (Optional<Color>) color_1, (Optional<Color>) color_3,
+            SNK_ROOTS(t, (Optional<Color>) color_1, (Optional<Color>) color_3,
                     (Optional<Color>) color_4, (str) snk_u_1, (Optional<Color>) color_5,
                     (str) tmp_1, (Optional<V>) val_1, (Int) snk_u_2, (Optional<V>) val_3,
                     (str) tmp_2, (Optional<std::pair<Int, str>>) pair_1,
@@ -293,7 +293,7 @@ void run(Int k)
         py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(90);
     } SNK_END_TRY
     SNK_TRY {
-        py::fn<Int(Int)> f = maybe_none_kinds::fn(k);  SNK_KEEP(f); SNK_CHECK_GC(92);
+        py::fn<Int(Int)> f = maybe_none_kinds::fn(py::small(k));  SNK_KEEP(f); SNK_CHECK_GC(92);
         // L93: print(f(3))
         SNK_REQUIRE(py::not_none_or(f, "'NoneType' object is not callable"), 93);  SNK_GC();
         py::print(py::not_none(f)(Int(3)));  SNK_DROP(f); SNK_CHECK_GC(93);
@@ -311,7 +311,7 @@ void run(Int k)
         py::print("true");  SNK_GC();
     }
     // L98: t = text(k)
-    Optional<str> text_1 = maybe_none_kinds::text(k);  SNK_CHECK(98);
+    Optional<str> text_1 = maybe_none_kinds::text(py::small(k));  SNK_CHECK(98);
     t->value = py::stored<Optional<str>>(t, text_1);  SNK_CHECK(98);
 
     py::fn<str()> inner = inner_closure_1{t};  SNK_KEEP(inner);
@@ -345,7 +345,7 @@ void run(Int k)
             SNK_DROP(print_arg0, print_arg2); SNK_CHECK_GC(104);
     py::fn<Optional<str>(Int)> g = lambda_closure_2{};  SNK_KEEP(g);
     // L106: print(g(k), [y for y in map(text, [0, 1, k])])
-    Optional<str> result_2 = g(k);  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(106);
+    Optional<str> result_2 = g(Int(k));  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(106);
     list<Optional<str>> comp;  SNK_KEEP(comp);
     Optional<str> y;  SNK_KEEP(y);
     Iterator<Optional<str>>* tmp_7 =
@@ -387,7 +387,7 @@ void run(Int k)
             SNK_KEEP(tup); SNK_DROP(t);
     py::print(tup, std::get<0>(tup) == none);  SNK_DROP(tup); SNK_CHECK_GC(116);
     // L117: s = {text(k), "u"}
-    Optional<str> text_2 = maybe_none_kinds::text(k);  SNK_DROP(k); SNK_CHECK(117);
+    Optional<str> text_2 = maybe_none_kinds::text(py::small(k));  SNK_CHECK(117);
     set<Optional<str>> s = set<Optional<str>>{text_2, Optional<str>{py::some, "u"}};  SNK_KEEP(s);
     py::print(py::len(s));  SNK_DROP(s); SNK_GC();
     list<Optional<str>> comp_2;  SNK_KEEP(comp_2);

@@ -8,6 +8,7 @@
 // limit and to the end of the native stack, they work, and the recursion ends in RecursionError.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module recursion_leaf;
@@ -157,7 +158,7 @@ double fall(Int n, Point* p, const Large& x);
 //         most of what
 // is free where a RecursionError is caught at the end of the native stack: it tests the stack
 //         itself too.
-Int wide(Int k);
+Int wide(std::int64_t k);
 
 // L152: def ended(n: int) -> int:
 Int ended(Int n);
@@ -183,10 +184,10 @@ struct lambda_closure_0 {
 
 // L196: def deepest(kind: int, p: Point, depth: int) -> int:
 // The depth the recursion reaches with a call of this kind at each.
-Int deepest(Int kind, Point* p, Int depth);
+Int deepest(std::int64_t kind, Point* p, Int depth);
 
 // L222: def many_leaves(n: int) -> int:
-Int many_leaves(Int n);
+Int many_leaves(std::int64_t n);
 
 // L229: def at_the_limit(depth: int, p: Point) -> str:
 // Out of room by one: the error's own text, and an index error of a leaf before it.

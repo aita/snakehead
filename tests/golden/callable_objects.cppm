@@ -8,6 +8,7 @@
 // Objects whose class has a __call__: called, and given where a Callable is expected.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -31,7 +32,7 @@ struct Add : Object {
     Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L9: def __call__(self, x: int, y: int = 0) -> int:
     SNK_SMALL Int snk_u_ZuZucall_Zu(Int x, Int y = 0);
@@ -80,7 +81,7 @@ inline Add* a{};
 SNK_SMALL Int apply(fn<Int(Int)> f);
 
 // L34: def make(n: int) -> Add:
-SNK_SMALL Add* make(Int n);
+SNK_SMALL Add* make(std::int64_t n);
 
 // L39: def either(g: Add | Callable[[int], int]) -> int:
 SNK_SMALL Int either(std::variant<Add*, fn<Int(Int)>> g);

@@ -7,6 +7,7 @@
 // memoryview.cast(): a view's bytes as ints of a size, and back.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <type_traits>
@@ -32,10 +33,10 @@ export namespace snk::memoryview_cast {
 void error(str what, fn<Any()> f);
 
 // L14: def store(v: memoryview, i: int, x: int) -> int:
-SNK_SMALL Int store(::snk::snakehead_memoryview::memoryview* v, Int i, Int x);
+SNK_SMALL std::int64_t store(::snk::snakehead_memoryview::memoryview* v, Int i, Int x);
 
 // L19: def put(v: memoryview, x: bytes | memoryview) -> int:
-SNK_SMALL Int put(::snk::snakehead_memoryview::memoryview* v,
+SNK_SMALL std::int64_t put(::snk::snakehead_memoryview::memoryview* v,
         std::variant<bytes, ::snk::snakehead_memoryview::memoryview*> x);
 
 // L30: lambda:

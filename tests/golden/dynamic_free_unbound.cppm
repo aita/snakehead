@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_free_unbound;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_free_unbound {
 
 namespace py = snakehead;
-using py::Any, py::Int;
+using py::Any;
 
 }  // namespace snk::dynamic_free_unbound
 
@@ -38,7 +39,7 @@ struct lambda_closure_1 {
 };
 
 // L2: def f(c):
-void f(Int c);
+void f(std::int64_t c);
 
 // L27: def up():
 struct up_closure_2 {

@@ -22,4 +22,4 @@ def alone(n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionErro
 def halves(n: int) -> int: may raise ZeroDivisionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 def raised(n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise StopIteration, ValueError, TypeError, KeyboardInterrupt, RecursionError, OverflowError, ZeroDivisionError; may allocate
-cpp-interface 33a4f7d7360e36cd47e079e591540424
+cpp-interface 3c8c4e9db00dccfec4136341a6c32766

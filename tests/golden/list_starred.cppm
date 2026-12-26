@@ -7,6 +7,7 @@
 // [a, *xs, b]: what a star gives is copied where it is written.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -100,19 +101,19 @@ struct count final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L17: def grow(xs: list[int]) -> int:
-SNK_SMALL Int grow(list<Int> xs);
+SNK_SMALL std::int64_t grow(list<Int> xs);
 
 // L28: def chain(n: int) -> list[int]:
 list<Int> chain(Int n);
 
 // L37: def side(xs: list[int], n: int) -> list[int]:
-SNK_SMALL list<Int> side(list<Int> xs, Int n);
+SNK_SMALL list<Int> side(list<Int> xs, std::int64_t n);
 
 // L43: def parts() -> None:
 void parts();
 
 // L55: def many(xs: list[int]) -> int:
-Int many(list<Int> xs);
+std::int64_t many(list<Int> xs);
 
 // L203: def main() -> None:
 void main();

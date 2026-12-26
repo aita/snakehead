@@ -63,7 +63,7 @@ SNK_SMALL str B::name()
 }
 
 // L26: def only(self) -> int:
-SNK_SMALL Int B::only()
+SNK_SMALL std::int64_t B::only()
 {
     return 5;
 }
@@ -216,15 +216,15 @@ SNK_SMALL str nm(H* h)
 // L74: def n4(h: H, f: Callable[[], int]) -> str:
 SNK_SMALL str n4(H* h, fn<Int()> f)
 {
-    SNK_DEF("n4", 74, str);  SNK_ROOTS(h, f, (Int) x, (Int) tmp_1, (str) value_1, (str) name_1);
+    SNK_DEF("n4", 74, str);  SNK_ROOTS(h, f, (str) value_1, (str) name_1);
 
     if (py::is<B>(h->a)) {
         // L76: x = h.a.only()
         SNK_REQUIRE((py::narrowed_ok<B, A>(h->a, "field 'a' of 'H'", "only", false)), 76);
-        Int x = py::narrowed_cast<B, A>(h->a)->only();  SNK_KEEP(x);
+        std::int64_t x = py::narrowed_cast<B, A>(h->a)->only();
         f();  SNK_CHECK_GC(77);
         // L78: return f"{x} {nm(h)}"
-        Int tmp_1 = py::int_text(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+        std::int64_t tmp_1 = x;
         str nm_1 = narrowing_after_calls::nm(h);  SNK_CHECK(78);
         str value_1 = py::format(tmp_1, " ", nm_1);  SNK_KEEP(value_1); SNK_CHECK_GC(78);
         return value_1;

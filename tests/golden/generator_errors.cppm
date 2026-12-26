@@ -12,6 +12,7 @@
 // What a yield gives when next() resumed it: generator_send_type.py.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -61,10 +62,10 @@ void show(Point* p);
 struct Point : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L10: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -8,6 +8,7 @@
 //         with its text.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -29,10 +30,10 @@ export namespace snk::element_errors {
 SNK_SMALL Int get(list<Int> xs, Int i);
 
 // L9: def put(xs: list[int], i: int, v: int) -> None:
-SNK_SMALL void put(list<Int> xs, Int i, Int v);
+SNK_SMALL void put(list<Int> xs, std::int64_t i, std::int64_t v);
 
 // L13: def aug(xs: list[int], i: int, v: int) -> None:
-SNK_SMALL void aug(list<Int> xs, Int i, Int v);
+SNK_SMALL void aug(list<Int> xs, std::int64_t i, std::int64_t v);
 
 // L17: def daug(d: dict[str, int], k: str) -> None:
 SNK_SMALL void daug(dict<str, Int> d, str k);
@@ -41,20 +42,21 @@ SNK_SMALL void daug(dict<str, Int> d, str k);
 SNK_SMALL void daug2(dict<str, list<Int>> d, str k);
 
 // L25: def text(s: str, i: int) -> bool:
-SNK_SMALL bool text(str s, Int i);
+SNK_SMALL bool text(str s, std::int64_t i);
 
 // L29: def key(d: dict[tuple[int, float], str], k: int, f: float) -> str:
-SNK_SMALL str key(dict<std::pair<Int, double>, str> d, Int k, double f);
+SNK_SMALL str key(dict<std::pair<Int, double>, str> d, std::int64_t k, double f);
 
 // L33: def tup(t: tuple[int, ...], i: int) -> int:
-SNK_SMALL Int tup(tuple_of<Int> t, Int i);
+SNK_SMALL Int tup(tuple_of<Int> t, std::int64_t i);
 
 // L37: def by(b: bytearray, i: int, v: int) -> int:
-SNK_SMALL Int by(bytearray b, Int i, Int v);
+SNK_SMALL Int by(bytearray b, std::int64_t i, std::int64_t v);
 
 // L43: def one(n: int, xs: list[int], big: int, d: dict[str, int], e: dict[str, list[int]], b:
 //         bytearray,) -> None:
-void one(Int n, list<Int> xs, Int big, dict<str, Int> d, dict<str, list<Int>> e, bytearray b);
+void one(std::int64_t n, list<Int> xs, Int big, dict<str, Int> d, dict<str, list<Int>> e,
+        bytearray b);
 
 // L83: def main() -> None:
 void main();

@@ -9,6 +9,7 @@
 // changes the dict and keeps its size.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -43,7 +44,7 @@ inline bool snk_h_set_a{};
 inline bool snk_h_set_b{};
 
 // L5: def churn(d: dict[int, int], n: int) -> None:
-void churn(dict<Int, Int> d, Int n);
+void churn(dict<Int, Int> d, std::int64_t n);
 
 // L19: def again(d: dict[str, int], times: int) -> None:
 void again(dict<str, Int> d, Int times);

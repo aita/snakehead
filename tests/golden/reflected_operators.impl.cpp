@@ -8,6 +8,7 @@
 // A built-in value on the left of an operator: the class's __radd__ and its like.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module reflected_operators;
@@ -73,21 +74,21 @@ SNK_SMALL double Money::snk_u_ZuZurmul_Zu(double other)
 }
 
 // L25: def said(n: int) -> int:
-SNK_SMALL Int said(Int n)
+SNK_SMALL std::int64_t said(std::int64_t n)
 {
-    SNK_DEF("said", 25, Int);
+    SNK_DEF("said", 25, std::int64_t);
 
-    py::print("left", n);  SNK_CHECK(26);
+    py::print("left", n);
     return n;
 }
 
 // L30: def made(n: int) -> Money:
-SNK_SMALL Money* made(Int n)
+SNK_SMALL Money* made(std::int64_t n)
 {
-    SNK_DEF("made", 30, Money*);  SNK_ROOTS(n);
+    SNK_DEF("made", 30, Money*);
 
-    py::print("right", n);  SNK_CHECK_GC(31);
-    return py::init(py::make<Money>(), n);
+    py::print("right", n);  SNK_GC();
+    return py::init(py::make<Money>(), py::small(n));
 }
 
 // L35: def main() -> None:
@@ -95,7 +96,7 @@ void main()
 {
     SNK_DEF("main", 35, void);
     SNK_ROOTS((py::stack<Money>) money_obj, (Money*) m, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
-            (Int) said_1, (Money*) made_1, (Int) snk_u_3, (Int) said_2);
+            (Money*) made_1, (Int) snk_u_3);
 
     py::stack<Money> money_obj;  SNK_KEEP(money_obj);
     Money* m = py::init(money_obj.make(), 5);  SNK_KEEP(m); SNK_GC();
@@ -109,13 +110,13 @@ void main()
     double _rmul_1 = m->snk_u_ZuZurmul_Zu(1.5);  SNK_DROP(m); SNK_CHECK(37);
     py::print(snk_u, snk_u_1, snk_u_2, _rtruediv_1, _rmul_1);  SNK_CHECK_GC(37);
     // L38: print((said(1) + made(2)).cents, said(9) - made(4))
-    Int said_1 = reflected_operators::said(1);  SNK_KEEP(said_1); SNK_CHECK(38);
+    std::int64_t said_1 = reflected_operators::said(1);  SNK_CHECK(38);
     Money* made_1 = reflected_operators::made(2);  SNK_KEEP(made_1); SNK_CHECK(38);
-    Money* _radd_2 = made_1->snk_u_ZuZuradd_Zu(said_1);  SNK_DROP(made_1); SNK_CHECK(38);
+    Money* _radd_2 = made_1->snk_u_ZuZuradd_Zu(py::small(said_1));  SNK_DROP(made_1); SNK_CHECK(38);
     Int snk_u_3 = _radd_2->cents;  SNK_KEEP(snk_u_3);
-    Int said_2 = reflected_operators::said(9);  SNK_KEEP(said_2); SNK_CHECK(38);
+    std::int64_t said_2 = reflected_operators::said(9);  SNK_CHECK(38);
     Money* made_2 = reflected_operators::made(4);  SNK_CHECK(38);
-    Int snk_u_4 = made_2->snk_u_ZuZursub_Zu(said_2);
+    Int snk_u_4 = made_2->snk_u_ZuZursub_Zu(py::small(said_2));
     py::print(snk_u_3, snk_u_4);  SNK_CHECK_GC(38);
 }
 

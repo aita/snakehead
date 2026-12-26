@@ -57,19 +57,19 @@ g 134
 148 91 self.extra = code + 1
 f 141 149 88 __init__
 152 94 def main() -> None:
-175 95 p = P(1, 2)
-176 96 p.x += 4
-179 97 print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
-194 98 n = Node(1, Node(2))
-197 99 print(n.value, n.next.value if n.next is not None else None)
-208 100 print(D(1, "b"), D(1, "b") == D(1, "b"))
-212 101 try:
-214 102 raise Err(4)
-l 213 216
-218 104 print(e, e.code, e.extra)
-l 217 221
-f 153 222 94 main
-225 2 from abc import ABC, abstractmethod
-229 107 main()
-f 226 230 1 <module>
-234 2 from abc import ABC, abstractmethod
+174 95 p = P(1, 2)
+175 96 p.x += 4
+178 97 print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
+193 98 n = Node(1, Node(2))
+196 99 print(n.value, n.next.value if n.next is not None else None)
+207 100 print(D(1, "b"), D(1, "b") == D(1, "b"))
+211 101 try:
+213 102 raise Err(4)
+l 212 215
+217 104 print(e, e.code, e.extra)
+l 216 220
+f 153 221 94 main
+224 2 from abc import ABC, abstractmethod
+228 107 main()
+f 225 229 1 <module>
+233 2 from abc import ABC, abstractmethod

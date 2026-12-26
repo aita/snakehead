@@ -36,9 +36,9 @@ str Loud::str_()
 }
 
 // L25: def __init__(self, n: int) -> None:
-SNK_SMALL void Loud::init_(Int n)
+SNK_SMALL void Loud::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L28: def __repr__(self) -> str:
@@ -66,9 +66,9 @@ bool Loud::snk_u_ZuZult_Zu(Loud* other)
 }
 
 // L37: def __init__(self, n: int) -> None:
-SNK_SMALL void Picky::init_(Int n)
+SNK_SMALL void Picky::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L40: def __gt__(self, other: "Picky") -> bool:
@@ -229,9 +229,9 @@ bool Point::ge_(const Point& other) const
 }
 
 // L11: def __init__(self, n: int, tag: str = "") -> None:
-void V::init_(Int n, str tag)
+void V::init_(std::int64_t n, str tag)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->tag = py::stored<str>(this, tag);
 }
 
@@ -272,14 +272,16 @@ list<V*> fresh(Int n)
                 SNK_GC_WITH(comp, i_range_1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(59);
-            comp.append(py::init(py::make<V>(), py::own::mod<1>(i_big_1 * 7919, Int(101)), ""));
+            comp.append(py::init(py::make<V>(), py::own::mod<1>(i_big_1 * 7919, Int(101)).value(),
+                    ""));
         }
                 SNK_GC_WITH(comp);
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(59);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
-                comp.append(py::init(py::make<V>(), py::own::mod<1>(Int(i) * 7919, Int(101)), ""));
+                comp.append(py::init(py::make<V>(),
+                        py::own::mod<1>(Int(i) * 7919, Int(101)).value(), ""));
             }
         }
     }
@@ -488,13 +490,12 @@ void snk_h_top()
             (Int) n_item_1, (Int) n_2, (Int) snk_u_4, (list<Int>) comp, (list<V*>) ys_1, (V*) y,
             (list<Int>) comp_2, (list<V*>) fresh_2, (V*) y_2, (list<Loud*>) print_arg0_3,
             (Loud*) print_arg1_3, (Loud*) print_arg2_2, (str) value_2, (str) print_text0_2,
-            (list<Int>) comp_3, (list<Picky*>) tmp_2, (Picky*) p, (Picky*) tmp_3, (Int) snk_u_6,
-            (Picky*) tmp_4, (list<Picky*>) snk_u_8, (list<Picky*>) tmp_5, (Picky*) tmp_6,
-            (V*) tmp_7, (str) tmp_8, (list<V*>) fresh_4, (fn<bool(V*, V*)>) snk_u_12,
-            (V*) print_arg0_4, (list<V*>) fresh_5, (fn<bool(V*, V*)>) snk_u_13, (V*) print_arg1_4,
-            (list<Card*>) print_arg0_5, (Card*) print_arg1_5, (fn<bool(Card*, Card*)>) snk_u_14,
-            (Card*) print_arg2_3, (str) value_3, (str) print_text0_3, (list<Point>) held94,
-            (Point) held95);
+            (list<Int>) comp_3, (list<Picky*>) tmp_2, (Picky*) p, (Picky*) tmp_3, (Picky*) tmp_4,
+            (list<Picky*>) snk_u_8, (list<Picky*>) tmp_5, (Picky*) tmp_6, (V*) tmp_7, (str) tmp_8,
+            (list<V*>) fresh_4, (fn<bool(V*, V*)>) snk_u_12, (V*) print_arg0_4, (list<V*>) fresh_5,
+            (fn<bool(V*, V*)>) snk_u_13, (V*) print_arg1_4, (list<Card*>) print_arg0_5,
+            (Card*) print_arg1_5, (fn<bool(Card*, Card*)>) snk_u_14, (Card*) print_arg2_3,
+            (str) value_3, (str) print_text0_3, (list<Point>) held94, (Point) held95);
 
     py::stack<V> v_obj;  SNK_KEEP(v_obj);
     py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
@@ -574,14 +575,14 @@ void snk_h_top()
             list<Int> comp;  SNK_KEEP(comp);
             list<V*> ys_1 = sorting_objects::ys;  SNK_KEEP(ys_1);
             for (V* y : ys_1) {  SNK_KEEP(y); SNK_GC_POLL(72);
-                comp.append(y->n);
+                comp.append(py::small(y->n));
             }
                     SNK_DROP(ys_1);
             list<Int> comp_2;  SNK_KEEP(comp_2);
             Int n_3 = sorting_objects::n;
             list<V*> fresh_2 = sorting_objects::fresh(n_3);  SNK_KEEP(fresh_2); SNK_CHECK(72);
             for (V* y_2 : fresh_2) {  SNK_KEEP(y_2); SNK_GC_POLL(72);
-                comp_2.append(y_2->n);
+                comp_2.append(py::small(y_2->n));
             }
                     SNK_DROP(fresh_2);
             comp_2.sort(false);
@@ -619,15 +620,15 @@ void snk_h_top()
     list<Picky*> tmp_2 = py::sorted_less(sorting_objects::ps, lambda_closure_12{}, false);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(77);
     for (Picky* p : tmp_2) {  SNK_KEEP(p); SNK_GC_POLL(77);
-        comp_3.append(p->n);
+        comp_3.append(py::small(p->n));
     }
             SNK_DROP(tmp_2);
     Picky* tmp_3 = py::list_max_less(sorting_objects::ps, lambda_closure_13{});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(77);
-    Int snk_u_6 = tmp_3->n;  SNK_KEEP(snk_u_6); SNK_DROP(tmp_3);
+    std::int64_t snk_u_6 = tmp_3->n;  SNK_DROP(tmp_3);
     Picky* tmp_4 = py::list_min_less(sorting_objects::ps, lambda_closure_14{});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(77);
-    Int snk_u_7 = tmp_4->n;  SNK_DROP(tmp_4);
+    std::int64_t snk_u_7 = tmp_4->n;  SNK_DROP(tmp_4);
     py::print(comp_3, snk_u_6, snk_u_7);  SNK_DROP(comp_3); SNK_CHECK_GC(77);
     SNK_TRY {
         // L79: print(len(sorted(ps + [Picky(13)])))

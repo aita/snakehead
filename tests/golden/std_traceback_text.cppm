@@ -9,6 +9,7 @@
 // a closure, a cause's chain, assert, an augmented subscript and format_exc().
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -47,7 +48,7 @@ list<Int> lines(py::Traceback* tb);
 list<str> strip(list<str> parts);
 
 // L27: def down(n: int) -> int:
-Int down(Int n);
+Int down(std::int64_t n);
 
 // L46: def inner(x: int) -> int:
 struct inner_closure_0 {

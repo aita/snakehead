@@ -33,10 +33,10 @@ list<Int> s_of(K* a, K* b);
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L17: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L20: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(K* other);
@@ -109,7 +109,7 @@ SNK_SMALL Int tick(str s);
 SNK_SMALL Int now();
 
 // L52: def size(xs: list[str]) -> int:
-SNK_SMALL Int size(list<str> xs);
+SNK_SMALL std::int64_t size(list<str> xs);
 
 // L56: def ints(a: int, b: int, c: int) -> str:
 SNK_SMALL str ints(Int a, Int b, Int c);

@@ -27,12 +27,12 @@ export namespace snk::dynamic_hash_of_large {
 struct U : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
-    Int b{};
+    std::int64_t a{};
+    std::int64_t b{};
     Any dyn_attrs_{};
 
     // L4: def __init__(self, a, b):
-    SNK_SMALL void init_(Int a, Int b);
+    SNK_SMALL void init_(std::int64_t a, std::int64_t b);
 
     // L8: def __hash__(self):
     SNK_SMALL Int hash_();
@@ -78,20 +78,13 @@ void snk_h_start();
 
 // the names of class U for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_U_fields_[] = {
-    {"a", [](Object* o) -> Any { return py::box(static_cast<U*>(o)->a); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<U*>(o)->a = py::stored<Int>(o, x); }, true},
-    {"b", [](Object* o) -> Any { return py::box(static_cast<U*>(o)->b); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<U*>(o)->b = py::stored<Int>(o, x); }, true},
+    {"a", [](Object* o) -> Any { return py::box(Int(static_cast<U*>(o)->a)); }, nullptr, true},
+    {"b", [](Object* o) -> Any { return py::box(Int(static_cast<U*>(o)->b)); }, nullptr, true},
 };
 inline const py::dyn::Param snk_dyn_U_params0_[] = {{"a", 0, false}, {"b", 0, false}};
 inline const py::dyn::Param snk_dyn_U_params2_[] = {{"o", 0, false}};
 inline const py::dyn::Method snk_dyn_U_methods_[] = {
-    {"__init__", snk_dyn_U_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        if (py::raised()) return Any(); static_cast<U*>(o)->init_(a0_, a1_); return Any(); }},
+    {"__init__", snk_dyn_U_params0_, 2, nullptr},
     {"__hash__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<U*>(o)->hash_()); }},
@@ -103,10 +96,7 @@ inline const py::dyn::Param snk_dyn_U_init_[] = {{"a", 0, false}, {"b", 0, false
 inline const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 2,
         snk_dyn_U_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<U*>(o)->dyn_attrs_; }, snk_dyn_U_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<U>(), a0_, a1_))); },
-        "U.__init__", 0, nullptr, 0, &py::dyn::clone_object<U>};
+        nullptr, "U.__init__", 0, nullptr, 0, &py::dyn::clone_object<U>};
 inline const bool snk_dyn_U_registered_ = py::dyn::register_class(&snk_dyn_U_);
 
 // the names of class W for dynamic code (snakehead::dyn::ClassTable)

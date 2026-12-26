@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module function_values_in_comprehension;
@@ -37,7 +38,7 @@ struct Task : Object {
 };
 
 // L8: def index(xs: list[int], n: int) -> int:
-SNK_SMALL Int index(list<Int> xs, Int n);
+SNK_SMALL Int index(list<Int> xs, std::int64_t n);
 
 // L12: def parse(text: str) -> int:
 SNK_SMALL Int parse(str text);

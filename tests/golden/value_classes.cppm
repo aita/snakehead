@@ -9,6 +9,7 @@
 // (docs/design/value-classes.md).
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -186,7 +187,7 @@ struct Slot : Object {
     SNK_SMALL void clear();
 
     // L116: def read(self, how: int) -> None:
-    void read(Int how);
+    void read(std::int64_t how);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -228,10 +229,10 @@ inline Vec ORIGIN{};
 inline Pt now{};
 
 // L134: def far(r: Ray, n: int) -> Vec:
-Vec far_(const Ray& r, Int n);
+Vec far_(const Ray& r, std::int64_t n);
 
 // L138: def pair(n: int) -> tuple[Vec, Big]:
-SNK_SMALL std::pair<Vec, Big> pair(Int n);
+SNK_SMALL std::pair<Vec, Big> pair(std::int64_t n);
 
 // L142: def fails(x: float) -> Vec:
 Vec fails(double x);
@@ -277,10 +278,10 @@ void lists();
 
 // L210: def change(xs: list[Pt], c: Cell) -> int:
 // Puts other objects where the first argument was read from, and moves the list's room.
-Int change(list<Pt> xs, Cell* c);
+std::int64_t change(list<Pt> xs, Cell* c);
 
 // L221: def show(p: Pt, k: int, q: Pt) -> None:
-SNK_SMALL void show(const Pt& p, Int k, const Pt& q);
+SNK_SMALL void show(const Pt& p, std::int64_t k, const Pt& q);
 
 // L225: def order() -> None:
 // What was read before a call in the same expression is what it was then.

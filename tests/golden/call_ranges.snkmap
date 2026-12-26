@@ -1,0 +1,174 @@
+snakehead-sourcemap 1
+file call_ranges.cppm call_ranges.py
+28 114 class Shape:
+65 148 class Square(Shape):
+82 159 class Cube(Square):
+94 164 class Other:
+112 181 class Guard:
+127 106 def numbers(n: int, k: int = 3) -> Iterator[int]:
+195 78 def add(x: int) -> int:
+206 85 def inner(x: int) -> int:
+file call_ranges.impl.cpp call_ranges.py
+25 115 def __init__(self, w: int, h: int = 2) -> None:
+27 116 self.w = w
+28 117 self.h = h
+32 119 def area(self, k: int) -> int:
+34 120 return (self.w * self.h * k) % 1000
+38 122 def grow(self, by: int) -> None:
+40 123 self.w += by
+41 124 if self.w > 500:
+42 125 self.w = 0
+47 127 def name(self, n: int) -> str:
+52 128 return f"shape {n}"
+f 48 54 127 name
+57 131 def fixed(n: int) -> int:
+59 132 return n * 5
+63 135 def size(self) -> int:
+65 136 return self.w + 1
+69 138 def __len__(self) -> int:
+71 139 return 5
+75 141 def __getitem__(self, i: int) -> int:
+77 142 return i * 10
+81 144 def __add__(self, n: int) -> int:
+83 145 return self.w + n
+87 149 def __init__(self, w: int) -> None:
+91 150 super().__init__(w + 1, w)
+f 88 92 149 __init__
+95 152 def area(self, k: int) -> int:
+99 153 return super().area(k + 1) + 1
+f 96 100 152 area
+103 155 def name(self, n: int) -> str:
+108 156 return f"square {n}" + super().name(n * 2)
+f 104 112 155 name
+115 160 def area(self, k: int) -> int:
+117 161 return self.w * k
+121 167 def __init__(self, n: int = 4) -> None:   # (the class is a value too, in a class method's call: an int)
+123 168 self.n = n
+127 171 def made(cls, n: int) -> Other:
+131 172 return Other(n)
+f 128 132 171 made
+135 174 def area(self, k: int) -> int:
+137 175 return k + 2**70
+144 182 def __enter__(self) -> Guard:
+146 183 return self
+150 185 def __exit__(self, *a: object) -> None:
+154 186 print("left")
+f 151 156 185 __exit__
+171 107 for i in range(n):
+176 108 yield i * k
+c 162 185 106 numbers
+212 11 def most(n: int) -> int:
+214 12 return n
+218 15 def past(n: int) -> int:             # (one past them: an int)
+220 16 return n
+224 19 def least(n: int) -> int:
+226 20 return n - 0
+230 23 def twice(n: int) -> int:            # (the parameter fits, the result does not)
+232 24 return n * 2
+236 27 def far(n: int) -> int:              # (nor does either)
+238 28 return n**3 % 2**70
+245 34 def count(n: int) -> int:            # n != 1 ends it
+250 35 return 1 if n == 1 else (count(n - 1) + 1) % 1000
+f 246 258 34 count
+261 38 def down(n: int, step: int = 1) -> int:
+265 39 if n != 0:
+267 40 return down(n - step, step=step) & 255
+270 41 return 77
+f 262 271 38 down
+274 44 def up(c: int) -> int:
+278 45 if c == 7:
+279 46 return 0
+283 47 return up(c + 1) + 1
+f 275 285 44 up
+288 50 def fact(n: int) -> int:             # (the result has no bound)
+293 51 return 1 if n < 2 else n * fact(n - 1)
+f 289 301 50 fact
+304 54 def even(n: int) -> bool:
+309 55 return True if n == 0 else odd(n - 1)
+f 305 317 54 even
+320 58 def odd(n: int) -> bool:
+325 59 return False if n == 0 else even(n - 1)
+f 321 333 58 odd
+336 65 def box(x: int, lo: int = -10, hi: int = 10, *, by: int = 1) -> int:
+340 66 return min(max(x * by, lo), hi)
+f 337 341 65 box
+344 69 def halves(n: int) -> int:
+348 70 steps = 0
+349 71 while n > 1:
+350 72 n //= 2
+351 73 steps += 1
+353 74 return steps
+f 345 354 69 halves
+356 78 def add(x: int) -> int:
+358 79 return x + k
+362 77 def adder(k: int) -> Callable[[int], int]:
+366 78 def add(x: int) -> int:
+368 81 return add
+f 363 369 77 adder
+371 85 def inner(x: int) -> int:
+373 86 return x * k
+377 84 def nested(k: int) -> int:
+381 85 def inner(x: int) -> int:
+384 88 return inner(3) + inner(4)
+f 378 387 84 nested
+390 94 def value(n: int) -> int:
+392 95 return n + 1
+396 98 def both(n: int) -> int:
+398 99 return n - 1
+402 102 def apply(f: Callable[[int], int], n: int) -> int:
+406 103 return f(n)
+f 403 407 102 apply
+410 189 def tried(a: int, b: int) -> int:
+415 190 try:
+417 191 return a // b
+l 416 420
+421 193 return -1
+l 421 422
+423 195 print("finally", a, b)
+l 423 424
+425 190 try:
+f 411 426 189 tried
+429 198 def inside(a: int) -> int:
+435 199 with Guard():
+438 200 if a > 2:
+439 201 return a % 7
+l 437 443
+445 199 with Guard():
+448 202 return 9
+f 430 449 198 inside
+452 205 def raises(n: int) -> int:
+456 206 if n > 3:
+458 207 raise ValueError(n)
+460 208 return n
+f 453 461 205 raises
+464 211 def flag(b: bool, n: int) -> int:
+468 212 return n + b
+f 465 469 211 flag
+472 215 def main() -> None:
+491 216 print(most(2**62 - 1), most(-(2**62)), past(2**62), past(2**62 - 1), least(-(2**62)), most(2**62 - 1) + 1)
+497 217 print(twice(2**62 - 1), twice(-(2**62)), twice(3), far(2**62), far(-5))
+503 218 print(count(1), count(300), down(0), down(9), down(8, step=2), up(3), up(0), fact(25), even(10), odd(7))
+517 219 print(box(5), box(50), box(-50), box(3, by=4), box(1, hi=0), box(9, -1, 3), box(hi=2, x=7))
+526 220 print(halves(100), halves(1), adder(3)(4), adder(10)(2**70), nested(5))
+541 221 print(value(1), apply(value, 2**80), both(2), apply(both, 3), list(numbers(4)), sum(numbers(3, k=2**60)))
+573 222 for s in [Shape(3), Square(4), Cube(5), Shape(6, h=6)]:
+580 223 s.grow(3)
+583 224 print(s.w, s.h, s.area(2), s.area(k=3), s.name(1), s.fixed(2), s.size, len(s), s[2**65], s + 1)
+598 225 s.grow(499)
+599 226 print(s.w)
+604 227 print(Other().area(1), Other.made(2**65).n, Other().n, Square(1).area(1) * 2**62, [Shape.fixed(i) for i in range(3)])
+625 228 print(tried(7, 2), tried(1, 0), inside(1), inside(40))
+630 229 try:
+632 230 print(raises(2) + raises(4))
+l 631 635
+636 232 print("ValueError", e)
+l 636 637
+640 233 print(flag(True, 3), flag(n=4, b=False), max(count(5), count(6)), str(count(3)), f"{down(3):05d}", {count(2): up(6)}, (up(5), [up(4)]))
+658 234 n = count(9)
+659 235 n *= 2**62
+662 236 print(n, count(4) ** 100 % 1000007, -count(2), ~down(1), count(3) / 2, count(3) == 3.0, hash(count(8)), bool(up(7)))
+677 237 x = most(5) if n else past(6)
+679 238 print(x, x + n, count(2) + count(3) << 61, count(2) << 70)
+f 473 684 215 main
+687 241 main()
+f 688 692 1 <module>

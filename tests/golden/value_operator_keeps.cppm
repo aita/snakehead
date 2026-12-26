@@ -10,6 +10,7 @@
 // the function that makes it, given to the operator there or to a function that hands it on.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module value_operator_keeps;
@@ -29,10 +30,10 @@ export namespace snk::value_operator_keeps {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -55,22 +56,22 @@ struct V {
 inline list<Node*> KEPT = list<Node*>::of_object(nullptr);
 
 // L30: def add(k: int) -> int:
-SNK_SMALL Int add(Int k);
+SNK_SMALL Int add(std::int64_t k);
 
 // L35: def hand(v: V, o: Node) -> int:
 SNK_SMALL Int hand(const V& v, Node* o);
 
 // L39: def handed(k: int) -> int:
-SNK_SMALL Int handed(Int k);
+SNK_SMALL Int handed(std::int64_t k);
 
 // L44: def back(k: int) -> Node:
-SNK_SMALL Node* back(Int k);
+SNK_SMALL Node* back(std::int64_t k);
 
 // L49: def read(k: int) -> int:
-SNK_SMALL Int read(Int k);
+SNK_SMALL Int read(std::int64_t k);
 
 // L54: def fill(k: int) -> int:
-SNK_SMALL Int fill(Int k);
+SNK_SMALL std::int64_t fill(std::int64_t k);
 
 // L61: def main() -> None:
 void main();

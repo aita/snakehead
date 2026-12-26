@@ -9,6 +9,7 @@
 //         Anys.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -19,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_when_run_mixed {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::fn, py::list;
+using py::Any, py::fn, py::list;
 
 }  // namespace snk::dynamic_when_run_mixed
 
@@ -29,10 +30,10 @@ inline list<Any> mix = list<Any>::of_object(nullptr);
 inline Any m{};
 
 // L8: def p(a, b):
-SNK_SMALL Any p(Int a, Int b);
+SNK_SMALL Any p(std::int64_t a, std::int64_t b);
 
 // L12: def ip(x, e):
-SNK_SMALL Any ip(Any x, Int e);
+SNK_SMALL Any ip(Any x, std::int64_t e);
 
 // L17: def code(f):
 Any code(fn<void()> f);

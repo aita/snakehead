@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module fault_raise_end_of_if;
@@ -15,18 +16,18 @@ import snakehead;
 namespace snk::fault_raise_end_of_if {
 
 namespace py = snakehead;
-using py::Int, py::ValueError, py::str;
+using py::ValueError, py::str;
 
 // L6: def __init__(self, a: int) -> None:
-SNK_SMALL void Box::init_(Int a)
+SNK_SMALL void Box::init_(std::int64_t a)
 {
-    this->a = py::stored<Int>(this, a);
+    this->a = a;
 }
 
 // L9: def get(self, limit: int) -> int:
-Int Box::get(Int limit)
+std::int64_t Box::get(std::int64_t limit)
 {
-    SNK_DEF("get", 9, Int);
+    SNK_DEF("get", 9, std::int64_t);
 
     if (this->a > limit) {
         // L11: raise ValueError("too big")
@@ -44,14 +45,14 @@ void main()
     py::stack<Pair<str>> pair_obj;
     Box* b = py::init(box_obj.make(), 5);
     // L28: print(b.get(10))
-    Int get_1 = b->get(10);  SNK_CHECK(28);
+    std::int64_t get_1 = b->get(10);  SNK_CHECK(28);
     py::print(get_1);  SNK_CHECK(28);
     Pair<str>* p = py::init(pair_obj.make(), "x", 3);
     // L30: print(p.first(5))
     str first_1 = p->first(5);  SNK_CHECK(30);
     py::print(first_1);  SNK_CHECK(30);
     // L31: print(b.get(5))
-    Int get_2 = b->get(5);  SNK_CHECK(31);
+    std::int64_t get_2 = b->get(5);  SNK_CHECK(31);
     py::print(get_2);  SNK_CHECK(31);
     // L32: print(p.first(1))
     str first_2 = p->first(1);  SNK_CHECK(32);

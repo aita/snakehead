@@ -68,9 +68,9 @@ SNK_SMALL void B::init_()
 }
 
 // L25: def m(self, k: int, times: int = 2) -> int:
-SNK_SMALL Int B::m(Int k, Int times)
+SNK_SMALL Int B::m(Int k, std::int64_t times)
 {
-    return k * times;
+    return k * py::small(times);
 }
 
 // L28: def show(self, *xs: int, sep: str = "+") -> None:
@@ -89,7 +89,7 @@ void B::show(tuple_of<Int> xs, str sep)
 }
 
 // L31: def kind(self) -> int:
-SNK_SMALL Int B::kind()
+SNK_SMALL std::int64_t B::kind()
 {
     return 7;
 }
@@ -181,11 +181,11 @@ Int Pair::step()
 }
 
 // L43: def noisy(k: int) -> int:
-SNK_SMALL Int noisy(Int k)
+SNK_SMALL std::int64_t noisy(std::int64_t k)
 {
-    SNK_DEF("noisy", 43, Int);
+    SNK_DEF("noisy", 43, std::int64_t);
 
-    py::print("arg", k);  SNK_CHECK(44);
+    py::print("arg", k);
     return k;
 }
 
@@ -209,7 +209,7 @@ Int f(std::variant<A*, B*> x)
                     (Int) held_value55_10, (std::variant<A*, B*>) part_union_object_2,
                     (A*) part_union_member0_2, (B*) part_union_member1_2, (Int) held_value56_12,
                     (std::variant<A*, B*>) part_union_object_3, (A*) part_union_member0_3,
-                    (B*) part_union_member1_3, (Int) noisy_1, (Int) noisy_2);
+                    (B*) part_union_member1_3);
     if (part_union_object.index() == 0) {
         A* part_union_member0 = *std::get_if<0>(&part_union_object);
                 SNK_KEEP(part_union_member0); SNK_GC();
@@ -254,11 +254,11 @@ Int f(std::variant<A*, B*> x)
     // L57: x.show(1, noisy(2), sep="/")
     if (x.index() == 0) {
         // L57: x.show(1, noisy(2), sep="/")
-        Int noisy_1 = union_methods::noisy(2);  SNK_KEEP(noisy_1); SNK_CHECK(57);
+        std::int64_t noisy_1 = union_methods::noisy(2);  SNK_CHECK(57);
         (*std::get_if<0>(&x))->show(tuple_of<Int>{1, noisy_1}, "/");  SNK_CHECK_GC(57);
     } else {
         // L57: x.show(1, noisy(2), sep="/")
-        Int noisy_2 = union_methods::noisy(2);  SNK_KEEP(noisy_2); SNK_CHECK(57);
+        std::int64_t noisy_2 = union_methods::noisy(2);  SNK_CHECK(57);
         (*std::get_if<1>(&x))->show(tuple_of<Int>{1, noisy_2}, "/");  SNK_CHECK_GC(57);
     }
     py::NoneType part_union_none = nullptr;
@@ -406,10 +406,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (Int) f_1, (Int) f_2,
-            (std::variant<A*, B*>) part_union, (Int) noisy_1, (Int) noisy_2, (Int) noisy_3,
-            (Int) noisy_4, (std::variant<A*, B*>) part_union_2, (Int) value_1, (Int) noisy_5,
-            (Int) noisy_6, (Int) held_value100_15, (std::variant<A*, B*>) part_union_object,
-            (A*) part_union_member0, (B*) part_union_member1, (str) both_1, (str) both_2,
+            (std::variant<A*, B*>) part_union, (std::variant<A*, B*>) part_union_2, (Int) value_1,
+            (std::variant<A*, B*>) part_union_object, (A*) part_union_member0,
+            (B*) part_union_member1, (str) both_1, (str) both_2,
             (std::variant<A*, B*>) part_union_object_2, (A*) part_union_member0_2,
             (B*) part_union_member1_2, (Int) one_1, (Int) one_2, (Int) one_3, (Int) step_1);
 
@@ -430,14 +429,14 @@ void snk_h_top()
     // L98: make(True).show(noisy(1), noisy(2))
     if (part_union.index() == 0) {
         // L98: make(True).show(noisy(1), noisy(2))
-        Int noisy_1 = union_methods::noisy(1);  SNK_KEEP(noisy_1); SNK_CHECK(98);
-        Int noisy_2 = union_methods::noisy(2);  SNK_KEEP(noisy_2); SNK_CHECK(98);
+        std::int64_t noisy_1 = union_methods::noisy(1);  SNK_CHECK(98);
+        std::int64_t noisy_2 = union_methods::noisy(2);  SNK_CHECK(98);
         (*std::get_if<0>(&part_union))->show(tuple_of<Int>{noisy_1, noisy_2}, "-");
                 SNK_CHECK_GC(98);
     } else {
         // L98: make(True).show(noisy(1), noisy(2))
-        Int noisy_3 = union_methods::noisy(1);  SNK_KEEP(noisy_3); SNK_CHECK(98);
-        Int noisy_4 = union_methods::noisy(2);  SNK_KEEP(noisy_4); SNK_CHECK(98);
+        std::int64_t noisy_3 = union_methods::noisy(1);  SNK_CHECK(98);
+        std::int64_t noisy_4 = union_methods::noisy(2);  SNK_CHECK(98);
         (*std::get_if<1>(&part_union))->show(tuple_of<Int>{noisy_3, noisy_4}, "+");
                 SNK_CHECK_GC(98);
     }
@@ -449,28 +448,30 @@ void snk_h_top()
             SNK_KEEP(part_union_2); SNK_CHECK(99);
     Int value_1;  SNK_KEEP(value_1);
     if (part_union_2.index() == 0) {
-        Int noisy_5 = union_methods::noisy(3);  SNK_KEEP(noisy_5); SNK_CHECK(99);
-        value_1 = (*std::get_if<0>(&part_union_2))->m(noisy_5);  SNK_KEEP(value_1); SNK_GC();
+        std::int64_t noisy_5 = union_methods::noisy(3);  SNK_CHECK(99);
+        value_1 = (*std::get_if<0>(&part_union_2))->m(py::small(noisy_5));
+                SNK_KEEP(value_1); SNK_GC();
     } else {
-        Int noisy_6 = union_methods::noisy(3);  SNK_KEEP(noisy_6); SNK_CHECK(99);
-        value_1 = (*std::get_if<1>(&part_union_2))->m(noisy_6, 2);  SNK_KEEP(value_1); SNK_GC();
+        std::int64_t noisy_6 = union_methods::noisy(3);  SNK_CHECK(99);
+        value_1 = (*std::get_if<1>(&part_union_2))->m(py::small(noisy_6), 2);
+                SNK_KEEP(value_1); SNK_GC();
     }
             SNK_DROP(part_union_2);
     Int part_union_result_2 = value_1;
     py::print(part_union_result_2);  SNK_CHECK_GC(99);
-    Int held_value100_15 = union_methods::noisy(9);  SNK_KEEP(held_value100_15); SNK_CHECK(100);
+    // L100: make(True).n = noisy(9)
+    std::int64_t noisy_7 = union_methods::noisy(9);  SNK_CHECK(100);
+    std::int64_t held_value100_15 = noisy_7;
     std::variant<A*, B*> part_union_object = union_methods::make(true);
             SNK_KEEP(part_union_object); SNK_CHECK(100);
     if (part_union_object.index() == 0) {
         A* part_union_member0 = *std::get_if<0>(&part_union_object);
                 SNK_KEEP(part_union_member0); SNK_GC();
-        part_union_member0->n = py::stored<Int>(part_union_member0, held_value100_15);
-                SNK_DROP(part_union_member0);
+        part_union_member0->n = py::small(held_value100_15);  SNK_DROP(part_union_member0);
     } else {
         B* part_union_member1 = *std::get_if<1>(&part_union_object);
                 SNK_KEEP(part_union_member1); SNK_GC();
-        part_union_member1->n = py::stored<Int>(part_union_member1, held_value100_15);
-                SNK_DROP(part_union_member1);
+        part_union_member1->n = py::small(held_value100_15);  SNK_DROP(part_union_member1);
     }
             SNK_DROP(part_union_object);
     union_methods::kinds(list<std::variant<A*, B*, C*>>{

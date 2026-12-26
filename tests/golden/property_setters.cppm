@@ -105,7 +105,7 @@ struct Account : Object {
 SNK_SMALL Account* note(str s, Account* a);
 
 // L75: def five() -> int:
-SNK_SMALL Int five();
+SNK_SMALL std::int64_t five();
 
 // L80: def main() -> None:
 void main();

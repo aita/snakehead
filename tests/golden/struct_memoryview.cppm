@@ -8,6 +8,7 @@
 // struct over a memoryview: read and written in place, a part and a cast view too.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -35,10 +36,10 @@ inline ::snk::struct_::Struct* PAIR{};
 void error(str what, fn<Any()> f);
 
 // L16: def put(v: memoryview, at: int, x: int) -> int:
-Int put(::snk::snakehead_memoryview::memoryview* v, Int at, Int x);
+std::int64_t put(::snk::snakehead_memoryview::memoryview* v, Int at, std::int64_t x);
 
 // L21: def put_two(v: memoryview, x: int, y: int) -> int:
-Int put_two(::snk::snakehead_memoryview::memoryview* v, Int x, Int y);
+std::int64_t put_two(::snk::snakehead_memoryview::memoryview* v, std::int64_t x, std::int64_t y);
 
 // L31: lambda:
 struct lambda_closure_0 {

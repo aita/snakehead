@@ -13,13 +13,13 @@ namespace snk::shapes_a {
 constexpr const char* snk_file_ = "shapes_a.py";
 
 // L7: def area(self) -> int:
-Int Shape::area()
+std::int64_t Shape::area()
 {
     return 0;
 }
 
 // L17: def make_square(n: int) -> shapes_b.Square:
-SNK_SMALL ::snk::shapes_b::Square* make_square(Int n)
+SNK_SMALL ::snk::shapes_b::Square* make_square(std::int64_t n)
 {
     SNK_DEF("make_square", 17, ::snk::shapes_b::Square*);
 
@@ -37,7 +37,7 @@ SNK_SMALL str describe(Shape* s)
 
     // L26: return shapes_b.label(s) + " of area " + str(s.area())
     str label_1 = ::snk::shapes_b::label(s);  SNK_KEEP(label_1); SNK_CHECK_GC(26);
-    Int area_1 = s->area();  SNK_DROP(s);
+    std::int64_t area_1 = s->area();  SNK_DROP(s);
     str value_1 = py::format(label_1, " of area ", area_1);
             SNK_KEEP(value_1); SNK_DROP(label_1); SNK_CHECK_GC(26);
     return value_1;
@@ -53,8 +53,8 @@ Int total_area()
         auto held = shapes_a::registry;
         for (Shape* s : held) {  SNK_GC_WITH(total, held, s); SNK_POLL(31);
             // L32: total += s.area()
-            Int area_1 = s->area();
-            total = py::own::add<1>(total, area_1);
+            std::int64_t area_1 = s->area();
+            total = py::own::add<1>(total, Int(area_1));
         }
     }
     return total;

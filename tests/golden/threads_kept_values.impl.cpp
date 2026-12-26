@@ -71,9 +71,9 @@ SNK_SMALL Int two_names(Node* a, Node* b)
 }
 
 // L45: def set_n(a: Node, n: int) -> int:
-SNK_SMALL Int set_n(Node* a, Int n)
+SNK_SMALL std::int64_t set_n(Node* a, std::int64_t n)
 {
-    py::store(a, a->n, py::stored<Int>(a, n));
+    py::store(a, a->n, py::small(n));
     return n;
 }
 
@@ -86,9 +86,9 @@ SNK_SMALL Int through_calls(Node* a)
     py::store(a, a->n, snk_kept_1);
     Int total = snk_kept_1;
     // L53: total += set_n(a, 7) + a.n
-    Int set_n_1 = threads_kept_values::set_n(a, 7);
+    std::int64_t set_n_1 = threads_kept_values::set_n(a, 7);
     py::kept_t<decltype(a->n)> snk_kept_2 = py::load(a->n);
-    total += set_n_1 + snk_kept_2;
+    total += py::small(set_n_1) + snk_kept_2;
     total += snk_kept_2;
     py::store(a, a->n, 9);
     threads_kept_values::set_n(a, 11);
@@ -136,19 +136,18 @@ SNK_SMALL Int chain(Node* a)
 }
 
 // L80: def branches(a: Node, k: int) -> int:
-Int branches(Node* a, Int k)
+Int branches(Node* a, std::int64_t k)
 {
-    SNK_DEF("branches", 80, Int);  SNK_ROOTS(a, k, (py::stack<Node>) node_obj, (Int) out_);
+    SNK_DEF("branches", 80, Int);  SNK_ROOTS(a, (py::stack<Node>) node_obj, (Int) out_);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::kept_t<decltype(a->n)> snk_kept_1 = k;
-    py::store(a, a->n, py::stored<Int>(a, snk_kept_1));
+    py::kept_t<decltype(a->n)> snk_kept_1 = py::small(k);
+    py::store(a, a->n, snk_kept_1);
     if (k > 2) {
         py::store(a, a->n, py::stored<Int>(a, snk_kept_1 + 1));
     } else if (k == 1) {
         a = py::init(node_obj.make(), 50, 0.0);  SNK_KEEP(a); SNK_GC();
     }
-            SNK_DROP(k);
     Int out_ = py::load(a->n);  SNK_KEEP(out_);
     for (std::int64_t _ = 0; _ < 3; _++) {  SNK_GC();
         out_ = py::own::add<1>(out_ * 2, py::load(a->n));  SNK_KEEP(out_);
@@ -160,16 +159,16 @@ Int branches(Node* a, Int k)
 }
 
 // L94: def poll(s: Shared) -> int:
-Int poll(Shared* s)
+std::int64_t poll(Shared* s)
 {
-    SNK_DEF("poll", 94, Int);
+    SNK_DEF("poll", 94, std::int64_t);
 
     Int turns = 0;
     py::store(s->done, py::load(s->done));  SNK_ROOTS(s, turns);
     while (!py::load(s->done)) {  SNK_GC_POLL(97);
         turns = py::own::add<1>(turns, Int(1));  SNK_KEEP(turns);
     }
-    return turns >= 0 ? Int(1) : Int(0);
+    return (turns >= 0 ? Int(1) : Int(0)).value();
 }
 
 // L102: def poll_counted(s: Shared) -> bool:
@@ -346,8 +345,8 @@ void main()
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(160);
         const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            Int branches_1 = threads_kept_values::branches(py::init(node_obj_1.make(), 0, 0.0),
-                    py::small(k));  SNK_CHECK(160);
+            Int branches_1 = threads_kept_values::branches(py::init(node_obj_1.make(), 0, 0.0), k);
+                    SNK_CHECK(160);
             comp.append(branches_1);
         }
     }
@@ -361,7 +360,7 @@ void main()
             SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(162);
     t->start();  SNK_CHECK(163);
     // L164: print(poll(s))
-    Int poll_1 = threads_kept_values::poll(s);  SNK_CHECK(164);
+    std::int64_t poll_1 = threads_kept_values::poll(s);  SNK_CHECK(164);
     py::print(poll_1);  SNK_CHECK_GC(164);
     t->join(Optional<double>{py::nothing});  SNK_CHECK(165);
     // L166: t = Thread(target=answer, args=(s,))

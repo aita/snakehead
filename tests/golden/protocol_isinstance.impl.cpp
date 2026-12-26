@@ -8,6 +8,7 @@
 // isinstance() of a value held as a Protocol: it asks the object, which it narrows to its class.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module protocol_isinstance;
@@ -23,14 +24,12 @@ using py::Int, py::Object, py::list, py::str, py::tuple_of;
 Named::Named(str& name) : name(name) {}
 
 // L18: def __init__(self, side: int) -> None:
-SNK_SMALL void Square::init_(Int side)
+SNK_SMALL void Square::init_(std::int64_t side)
 {
     SNK_DEF("__init__", 18, void);
 
-    this->side = py::stored<Int>(this, side);  SNK_ROOTS(this, (str) value_1);
-    // L20: self.name = f"square {side}"
-    str value_1 = py::format("square ", side);  SNK_KEEP(value_1); SNK_CHECK_GC(20);
-    this->name = py::stored<str>(this, value_1);
+    this->side = py::small(side);  SNK_ROOTS(this);
+    this->name = py::stored<str>(this, py::format("square ", side));  SNK_GC();
 }
 
 // L22: def area(self) -> int:

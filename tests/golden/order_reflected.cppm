@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -95,7 +96,7 @@ struct Alone : Object {
 };
 
 // L54: def made(n: int, dev: bool) -> Version:
-SNK_SMALL Version* made(Int n, bool dev);
+SNK_SMALL Version* made(std::int64_t n, bool dev);
 
 // L59: def shown(vs: list[Version]) -> str:
 str shown(list<Version*> vs);

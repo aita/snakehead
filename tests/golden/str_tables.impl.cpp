@@ -34,22 +34,20 @@ void Point::init_(Int x, double y, str name)
 }
 
 // L13: def label(n: int) -> str:
-SNK_SMALL str label(Int n)
+SNK_SMALL str label(std::int64_t n)
 {
-    SNK_DEF("label", 13, str);  SNK_ROOTS(n, (str) value_1);
+    SNK_DEF("label", 13, str);
 
-    py::print("label", n);  SNK_CHECK_GC(14);
-    // L15: return f"#{n}"
-    str value_1 = py::format("#", n);  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(15);
-    return value_1;
+    py::print("label", n);  SNK_GC();
+    return py::format("#", n);
 }
 
 // L18: def pair(a: int) -> tuple[int, str]:
-SNK_SMALL std::pair<Int, str> pair(Int a)
+SNK_SMALL std::pair<Int, str> pair(std::int64_t a)
 {
-    SNK_DEF("pair", 18, std::pair<Int, str>);  SNK_ROOTS(a);
+    SNK_DEF("pair", 18, std::pair<Int, str>);
 
-    py::print("pair", a);  SNK_CHECK_GC(19);
+    py::print("pair", a);  SNK_GC();
     // L20: return (a, label(a))
     str label_1 = str_tables::label(a);  SNK_CHECK(20);
     return {a, label_1};

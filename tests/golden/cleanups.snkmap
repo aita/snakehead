@@ -3,25 +3,25 @@ file cleanups.cppm cleanups.py
 0 29 main()
 file cleanups.impl.cpp cleanups.py
 0 29 main()
-26 6 def outer(xs: list[int], zero: int) -> None:
-30 7 try:
-31 8 inner(xs)
-l 31 32
-34 10 print("outer cleanup", 10 // zero)
-l 33 37
-f 27 38 6 outer
-41 13 def inner(xs: list[int]) -> None:
-45 14 try:
-47 15 print(xs[5])
-l 46 50
-51 17 print("inner cleanup", len(xs))
-l 51 52
-f 42 53 13 inner
-56 20 def main() -> None:
-60 21 try:
-61 22 print("calm", 7 // 1)
-l 61 62
-63 24 print("calm cleanup")
-l 63 64
-65 25 outer([1, 2], 0)
-f 57 66 20 main
+27 6 def outer(xs: list[int], zero: int) -> None:
+31 7 try:
+32 8 inner(xs)
+l 32 33
+35 10 print("outer cleanup", 10 // zero)
+l 34 38
+f 28 39 6 outer
+42 13 def inner(xs: list[int]) -> None:
+46 14 try:
+48 15 print(xs[5])
+l 47 51
+52 17 print("inner cleanup", len(xs))
+l 52 53
+f 43 54 13 inner
+57 20 def main() -> None:
+61 21 try:
+62 22 print("calm", 7 // 1)
+l 62 63
+64 24 print("calm cleanup")
+l 64 65
+66 25 outer([1, 2], 0)
+f 58 67 20 main

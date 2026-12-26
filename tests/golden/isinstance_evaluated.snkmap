@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file isinstance_evaluated.cppm isinstance_evaluated.py
-27 4 class Node:
-39 9 class Leaf(Node):
+28 4 class Node:
+40 9 class Leaf(Node):
 file isinstance_evaluated.impl.cpp isinstance_evaluated.py
-25 5 def __init__(self, n: int) -> None:
-27 6 self.n = n
-31 13 def made(n: int) -> Node:
-35 14 print("made", n)
-36 15 return Leaf(n) if n > 1 else Node(n)
-f 32 38 13 made
-41 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
-56 19 if not isinstance(made(3), Node):
-58 20 print("never")
-f 42 60 1 <module>
-64 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
+26 5 def __init__(self, n: int) -> None:
+28 6 self.n = n
+32 13 def made(n: int) -> Node:
+36 14 print("made", n)
+37 15 return Leaf(n) if n > 1 else Node(n)
+f 33 39 13 made
+42 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
+57 19 if not isinstance(made(3), Node):
+59 20 print("never")
+f 43 61 1 <module>
+65 18 print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))

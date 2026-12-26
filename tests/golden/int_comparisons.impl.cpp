@@ -24,57 +24,47 @@ using py::Int;
 constexpr const char* snk_file_ = "int_comparisons.py";
 
 // L12: def same(n: int) -> bool:
-SNK_SMALL bool same(Int n)
+SNK_SMALL bool same(std::int64_t n)
 {
     return n == std::int64_t{9007199254740993};
 }
 
 // L16: def count_below(lo: int, hi: int, n: int) -> int:
-Int count_below(Int lo, Int hi, Int n)
+std::int64_t count_below(std::int64_t lo, std::int64_t hi, std::int64_t n)
 {
-    SNK_DEF("count_below", 16, Int);
+    SNK_DEF("count_below", 16, std::int64_t);
 
-    Int c = 0;
-    Int i_from_1 = lo;
-    Int i_to_1 = hi;
-    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            SNK_GC_WITH(n, c, i_range_1);
-    {
-        Int i;
-        for (; i_range_1.next(i); ) {  SNK_GC_WITH(n, c, i_range_1, i); SNK_POLL(18);
+    std::int64_t c = 0;
+    for (std::int64_t i = lo; i < hi; ) {  SNK_POLL(18);
+        const std::int64_t i_end_1 = py::range_block_end(i, hi, 1);
+        for (; i < i_end_1; i++) {
             if (i < n) {
-                c = py::own::add<1>(c, Int(1));
+                c += 1;
             }
         }
-                SNK_GC_WITH(c);
     }
     return c;
 }
 
 // L24: def count_range(n: int) -> int:
-Int count_range(Int n)
+std::int64_t count_range(std::int64_t n)
 {
-    SNK_DEF("count_range", 24, Int);
+    SNK_DEF("count_range", 24, std::int64_t);
 
-    Int c = 0;
-    Int i_from_1 = n - 3;
-    Int i_to_1 = n;
-    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            SNK_GC_WITH(c, i_range_1);
-    {
-        Int i;
-        for (; i_range_1.next(i); ) {  SNK_GC_WITH(c, i_range_1, i); SNK_POLL(27);
+    std::int64_t c = 0;
+    for (std::int64_t i = n - 3; i < n; ) {  SNK_POLL(27);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {
             if (i != std::int64_t{9007199254740993}) {
-                c = py::own::add<1>(c, Int(1));
+                c += 1;
             }
         }
-                SNK_GC_WITH(c);
     }
     return c;
 }
 
 // L33: def literals(n: int) -> None:
-void literals(Int n)
+void literals(std::int64_t n)
 {
     SNK_DEF("literals", 33, void);
 
@@ -105,7 +95,7 @@ void limits(Int top, Int bottom)
 }
 
 // L47: def negatives(n: int) -> None:
-SNK_SMALL void negatives(Int n)
+SNK_SMALL void negatives(std::int64_t n)
 {
     SNK_DEF("negatives", 47, void);
 
@@ -115,18 +105,17 @@ SNK_SMALL void negatives(Int n)
 }
 
 // L52: def counters(n: int) -> None:
-void counters(Int n)
+void counters(std::int64_t n)
 {
     SNK_DEF("counters", 52, void);
 
     for (std::int64_t i = TWO53 - 1; i < TWO53 + 3; i++) {
-        py::print(i, py::small(i) == n, py::small(i) < n, n > py::small(i), py::small(i) >= n,
-                n != py::small(i));
+        py::print(i, i == n, i < n, n > i, i >= n, n != i);
     }
 }
 
 // L57: def constants(n: int) -> None:
-SNK_SMALL void constants(Int n)
+SNK_SMALL void constants(std::int64_t n)
 {
     SNK_DEF("constants", 57, void);
 
@@ -137,28 +126,21 @@ SNK_SMALL void constants(Int n)
 }
 
 // L62: def floats(n: int, m: int) -> None:
-void floats(Int n, Int m)
+void floats(std::int64_t n, std::int64_t m)
 {
     SNK_DEF("floats", 62, void);
 
     // L63: print(m == float(n), m > float(n), float(n) < m, float(n) == n, m != 2.0**53)
-    double value_1{};
-    SNK_REQUIRE(py::to_float(n, value_1), 63);
-    double value_2{};
-    SNK_REQUIRE(py::to_float(n, value_2), 63);
-    double value_3{};
-    SNK_REQUIRE(py::to_float(n, value_3), 63);
-    double value_4{};
-    SNK_REQUIRE(py::to_float(n, value_4), 63);
     double fpow_1{};
     SNK_REQUIRE(py::fpow(2.0, 53.0, fpow_1), 63);
-    py::print(m == value_1, m > value_2, value_3 < m, value_4 == n, m != fpow_1);
+    py::print(Int(m) == static_cast<double>(n), Int(m) > static_cast<double>(n),
+            static_cast<double>(n) < Int(m), static_cast<double>(n) == Int(n), Int(m) != fpow_1);
     // L64: print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == 2.0**53, -m <
     //         -9007199254740992.0)
     double fpow_2{};
     SNK_REQUIRE(py::fpow(2.0, 53.0, fpow_2), 64);
-    py::print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == fpow_2,
-            -m < -9007199254740992.0);
+    py::print(Int(m) >= 9007199254740992.0, 9007199254740992.0 >= Int(m), Int(n) == fpow_2,
+            Int(-m) < -9007199254740992.0);
     std::int64_t big = std::int64_t{9223372036854775807};
     py::print(Int(big) == 9.223372036854775807e18, Int(big) < 9.223372036854775807e18,
             Int(big) > 9.2e18);
@@ -197,22 +179,22 @@ void main()
 
     std::int64_t n = std::int64_t{9007199254740992};
     // L82: print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
-    bool snk_u = int_comparisons::same(py::small(n));
-    bool snk_u_1 = int_comparisons::same(py::small(n + 1));  SNK_ROOTS((Int) count_below_1);
-    Int count_below_1 = int_comparisons::count_below(py::small(n - 2), py::small(n + 4),
-            py::small(n + 1));  SNK_KEEP(count_below_1); SNK_CHECK_GC(82);
-    Int count_range_1 = int_comparisons::count_range(py::small(n + 2));  SNK_CHECK(82);
+    bool snk_u = int_comparisons::same(n);
+    bool snk_u_1 = int_comparisons::same(n + 1);
+    std::int64_t count_below_1 = int_comparisons::count_below(n - 2, n + 4, n + 1);
+            SNK_CHECK_GC(82);
+    std::int64_t count_range_1 = int_comparisons::count_range(n + 2);  SNK_CHECK(82);
     py::print(snk_u, snk_u_1, count_below_1, count_range_1);  SNK_CHECK_GC(82);
-    int_comparisons::literals(py::small(n));  SNK_CHECK(83);
-    int_comparisons::literals(py::small(n + 2));  SNK_CHECK(84);
+    int_comparisons::literals(n);  SNK_CHECK(83);
+    int_comparisons::literals(n + 2);  SNK_CHECK(84);
     std::int64_t top = std::int64_t{9223372036854775807};
     int_comparisons::limits(top, -top - 1);  SNK_CHECK(86);
-    int_comparisons::negatives(py::small(-n));  SNK_CHECK(87);
-    int_comparisons::negatives(py::small(-n - 1));  SNK_CHECK(88);
-    int_comparisons::counters(py::small(n + 1));  SNK_CHECK(89);
-    int_comparisons::constants(py::small(n));  SNK_CHECK(90);
-    int_comparisons::constants(py::small(n + 1));  SNK_CHECK(91);
-    int_comparisons::floats(py::small(n), py::small(n + 1));  SNK_CHECK(92);
+    int_comparisons::negatives(-n);  SNK_CHECK(87);
+    int_comparisons::negatives(-n - 1);  SNK_CHECK(88);
+    int_comparisons::counters(n + 1);  SNK_CHECK(89);
+    int_comparisons::constants(n);  SNK_CHECK(90);
+    int_comparisons::constants(n + 1);  SNK_CHECK(91);
+    int_comparisons::floats(n, n + 1);  SNK_CHECK(92);
     int_comparisons::fixed(top);  SNK_CHECK(93);
 }
 

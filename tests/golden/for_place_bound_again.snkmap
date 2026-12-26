@@ -1,78 +1,78 @@
 snakehead-sourcemap 1
 file for_place_bound_again.cppm for_place_bound_again.py
 0 88 main()
-30 5 class Node:
-42 10 class World:
-60 30 class Pile[T]:
-76 31 def __init__(self, xs: list[T]) -> None:
-78 32 self.xs = xs
-82 34 def walk(self) -> list[T]:
-86 35 out: list[T] = []
-87 36 for x in self.xs:
-90 37 self.xs = [x]
-91 38 out.append(x)
-94 39 return out
-f 83 95 34 walk
+31 5 class Node:
+43 10 class World:
+61 30 class Pile[T]:
+77 31 def __init__(self, xs: list[T]) -> None:
+79 32 self.xs = xs
+83 34 def walk(self) -> list[T]:
+87 35 out: list[T] = []
+88 36 for x in self.xs:
+91 37 self.xs = [x]
+92 38 out.append(x)
+95 39 return out
+f 84 96 34 walk
 file for_place_bound_again.impl.cpp for_place_bound_again.py
 0 88 main()
 25 6 def __init__(self, v: int) -> None:
 27 7 self.v = v
 31 11 def __init__(self, n: int) -> None:
 35 12 self.events = [Node(i) for i in range(n)]
-f 32 61 11 __init__
-64 14 def run(self) -> int:
-68 15 t = 0
-69 16 for e in self.events:
-72 17 self.events = [Node(e.v + 1)]
-74 18 pad = [e.v] * 4
-75 19 t += e.v + len(pad)
-78 20 return t
-f 65 79 14 run
-82 22 def big(self) -> int:
-86 23 t = 1
-87 24 for e in self.events:
-90 25 self.events = []
-91 26 t = t * 10**9 + e.v
-94 27 return t
-f 83 95 22 big
-98 42 def local() -> int:
-102 43 xs = [Node(i) for i in range(1, 9)]
-110 44 t = 0
-111 45 for x in xs:
-114 46 xs = [Node(5)]
-115 47 t = t * 10**3 + x.v
-118 48 return t + len(xs)
-f 99 119 42 local
-122 51 def numbered() -> int:
-126 52 xs = [Node(i) for i in range(1, 9)]
-134 53 t = 0
-135 54 for i, x in enumerate(xs):
-142 55 xs = [Node(5)]
-143 56 t = t * 10**3 + x.v * (i + 1)
-146 57 return t + len(xs)
-f 123 147 51 numbered
-150 60 def keys() -> str:
-155 61 d = {str(i): Node(i) for i in range(8)}
-164 62 t = ""
-166 63 for k in d:
-169 64 d = {k + "a": Node(1)}
-170 65 t += k
-173 63 for k in d:
-174 66 return t + str(len(d))
-f 151 175 60 keys
-178 72 def of_module() -> int:
-182 74 t = 0
-183 75 for x in shared:
-186 76 shared = [Node(7)]
-188 77 t = t * 10**3 + x.v
-191 78 return t
-f 179 192 72 of_module
-195 81 def main() -> None:
-206 82 print(World(3000).run(), World(8).big())
-212 83 print(Pile([str(i) * 3 for i in range(9)]).walk())
-221 84 print(local(), numbered(), keys(), of_module())
-f 196 226 81 main
-229 69 shared = [Node(i) for i in range(1, 9)]
-f 230 245 1 <module>
-268 81 def main() -> None:
-273 88 main()
+f 32 43 11 __init__
+46 14 def run(self) -> int:
+50 15 t = 0
+51 16 for e in self.events:
+54 17 self.events = [Node(e.v + 1)]
+56 18 pad = [e.v] * 4
+57 19 t += e.v + len(pad)
+60 20 return t
+f 47 61 14 run
+64 22 def big(self) -> int:
+68 23 t = 1
+69 24 for e in self.events:
+72 25 self.events = []
+73 26 t = t * 10**9 + e.v
+76 27 return t
+f 65 77 22 big
+80 42 def local() -> int:
+84 43 xs = [Node(i) for i in range(1, 9)]
+92 44 t = 0
+93 45 for x in xs:
+96 46 xs = [Node(5)]
+97 47 t = t * 10**3 + x.v
+100 48 return t + len(xs)
+f 81 101 42 local
+104 51 def numbered() -> int:
+108 52 xs = [Node(i) for i in range(1, 9)]
+116 53 t = 0
+117 54 for i, x in enumerate(xs):
+124 55 xs = [Node(5)]
+125 56 t = t * 10**3 + x.v * (i + 1)
+128 57 return t + len(xs)
+f 105 129 51 numbered
+132 60 def keys() -> str:
+137 61 d = {str(i): Node(i) for i in range(8)}
+146 62 t = ""
+148 63 for k in d:
+151 64 d = {k + "a": Node(1)}
+152 65 t += k
+155 63 for k in d:
+156 66 return t + str(len(d))
+f 133 157 60 keys
+160 72 def of_module() -> int:
+164 74 t = 0
+165 75 for x in shared:
+168 76 shared = [Node(7)]
+170 77 t = t * 10**3 + x.v
+173 78 return t
+f 161 174 72 of_module
+177 81 def main() -> None:
+188 82 print(World(3000).run(), World(8).big())
+194 83 print(Pile([str(i) * 3 for i in range(9)]).walk())
+203 84 print(local(), numbered(), keys(), of_module())
+f 178 208 81 main
+211 69 shared = [Node(i) for i in range(1, 9)]
+f 212 227 1 <module>
+250 81 def main() -> None:
+255 88 main()

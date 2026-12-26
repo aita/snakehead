@@ -27,9 +27,9 @@ export namespace snk::dataclass_key_object_field {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     SNK_SMALL bool eq_(K* other);
 

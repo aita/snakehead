@@ -24,9 +24,9 @@ using py::Int, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "closure_defaults.py";
 
 // L7: def trace(label: str, n: int) -> int:
-SNK_SMALL Int trace(str label, Int n)
+SNK_SMALL std::int64_t trace(str label, std::int64_t n)
 {
-    SNK_DEF("trace", 7, Int);
+    SNK_DEF("trace", 7, std::int64_t);
 
     py::print("  eval", label);  SNK_CHECK(8);
     return n;
@@ -90,11 +90,11 @@ Int later_closure_3::operator()()
 }
 
 // L31: def default_read_in_closure(base: int) -> Callable[[], int]:
-fn<Int()> default_read_in_closure(Int base)
+fn<Int()> default_read_in_closure(std::int64_t base)
 {
     SNK_DEF("default_read_in_closure", 31, fn<Int()>);
 
-    Int add_extra_default = base * 2;
+    std::int64_t add_extra_default = base * 2;
     fn<Int(Int, Int)> add = add_closure_2{};
 
     fn<Int()> later = later_closure_3{add, add_extra_default};
@@ -115,15 +115,15 @@ Int keywords_in_order_written()
     fn<Int(Int, Int, Int)> three = three_closure_4{};
 
     // L45: x = three(c=trace("c", 3), a=trace("a", 1), b=trace("b", 2))
-    Int trace_1 = closure_defaults::trace("c", 3);  SNK_CHECK(45);
-    Int trace_2 = closure_defaults::trace("a", 1);  SNK_CHECK(45);
-    Int trace_3 = closure_defaults::trace("b", 2);  SNK_CHECK(45);
-            SNK_ROOTS(three, (Int) x, (Int) trace_4, (Int) trace_5, (Int) y);
-    Int x = three(trace_2, trace_3, trace_1);  SNK_KEEP(x); SNK_GC();
+    std::int64_t trace_1 = closure_defaults::trace("c", 3);  SNK_CHECK(45);
+    std::int64_t trace_2 = closure_defaults::trace("a", 1);  SNK_CHECK(45);
+    std::int64_t trace_3 = closure_defaults::trace("b", 2);  SNK_CHECK(45);
+            SNK_ROOTS(three, (Int) x, (Int) y);
+    Int x = three(Int(trace_2), Int(trace_3), Int(trace_1));  SNK_KEEP(x); SNK_GC();
     // L46: y = three(b=trace("b", 5), a=trace("a", 4))
-    Int trace_4 = closure_defaults::trace("b", 5);  SNK_KEEP(trace_4); SNK_CHECK(46);
-    Int trace_5 = closure_defaults::trace("a", 4);  SNK_KEEP(trace_5); SNK_CHECK(46);
-    Int y = three(trace_5, trace_4, Int(0));  SNK_KEEP(y); SNK_DROP(three); SNK_GC();
+    std::int64_t trace_4 = closure_defaults::trace("b", 5);  SNK_CHECK(46);
+    std::int64_t trace_5 = closure_defaults::trace("a", 4);  SNK_CHECK(46);
+    Int y = three(Int(trace_5), Int(trace_4), Int(0));  SNK_KEEP(y); SNK_DROP(three); SNK_GC();
     return x + y;
 }
 

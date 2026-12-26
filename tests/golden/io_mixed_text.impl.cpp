@@ -32,10 +32,10 @@ using py::Int, py::Optional, py::bytes, py::list, py::str;
 constexpr const char* snk_file_ = "io_mixed_text.py";
 
 // L12: def mixed(size: int, newline: str | None, encoding: str, seed: int) -> None:
-void mixed(Int size, Optional<str> newline, str encoding, Int seed)
+void mixed(Int size, Optional<str> newline, str encoding, std::int64_t seed)
 {
     SNK_DEF("mixed", 12, void);
-    SNK_ROOTS(size, newline, encoding, seed, (::snk::random::Random*) rng,
+    SNK_ROOTS(size, newline, encoding, (::snk::random::Random*) rng,
             (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) w, (list<str>) seen,
             (list<Int>) places, (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) f,
             (Int) op, (Int) n, (str) got, (Int) tmp_3, (bytes) data,
@@ -190,7 +190,7 @@ void mixed(Int size, Optional<str> newline, str encoding, Int seed)
     Int snk_u_1 = py::len(data);  SNK_KEEP(snk_u_1);
     Int crc32_2 = ::snk::binascii::crc32(data, 0);  SNK_DROP(data); SNK_CHECK(46);
     py::print(size, snk_u, encoding, seed, crc32_1, snk_u_1, crc32_2);
-            SNK_DROP(encoding, seed, size, snk_u); SNK_CHECK_GC(46);
+            SNK_DROP(encoding, size, snk_u); SNK_CHECK_GC(46);
 }
 
 // L49: def main() -> None:
@@ -215,7 +215,7 @@ void main()
                             for (std::int64_t seed = 0; seed < 3; ) {  SNK_GC_POLL(53);
                                 const std::int64_t seed_end_1 = py::range_block_end(seed, 3, 1);
                                 for (; seed < seed_end_1; seed++) {  SNK_GC();
-                                    io_mixed_text::mixed(size, newline, encoding, py::small(seed));
+                                    io_mixed_text::mixed(size, newline, encoding, seed);
                                             SNK_CHECK(54);
                                 }
                             }

@@ -105,24 +105,24 @@ SNK_SMALL std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> w
 }
 
 // L47: def shifted(a: int, n: int) -> int:
-SNK_SMALL Int shifted(Int a, Int n)
+SNK_SMALL std::int64_t shifted(Int a, Int n)
 {
-    SNK_DEF_LEAF("shifted", 47, Int);
+    SNK_DEF_LEAF("shifted", 47, std::int64_t);
 
     // L48: return (a << n) & 0xFFFFFFFF
     Int lshift_masked_1{};
     SNK_REQUIRE(py::lshift_masked(a, n, std::int64_t{4294967295}, lshift_masked_1), 48);
-    return lshift_masked_1;
+    return lshift_masked_1.value();
 }
 
 // L51: def one_value(a: int) -> int:
 // The mask of a value on its own, held as a machine integer after it.
-SNK_SMALL Int one_value(Int a)
+SNK_SMALL std::int64_t one_value(Int a)
 {
     std::int64_t low = static_cast<std::int64_t>(a.low_bits() & 255ULL);
     std::int64_t high = static_cast<std::int64_t>(
             py::own::low_bits(py::rshift(a, Int(8))) & 255ULL);
-    return py::small(low * 256 + high - (low > high ? Int(low) : Int(0)).value());
+    return low * 256 + high - (low > high ? Int(low) : Int(0)).value();
 }
 
 // L58: def main() -> None:
@@ -166,18 +166,18 @@ void main()
     {
         auto&& held_3 = list<Int>{0, 1, 31, 32, 63, 64, 200};  SNK_KEEP(held_3);
         for (Int n : held_3) {  SNK_KEEP(n); SNK_GC_POLL(63);
-            Int shifted_1 = int_low_bits::shifted(5, n);  SNK_CHECK(63);
-            comp.append(shifted_1);
+            std::int64_t shifted_1 = int_low_bits::shifted(5, n);  SNK_CHECK(63);
+            comp.append(py::small(shifted_1));
         }
     }
-    Int shifted_2 = int_low_bits::shifted(
+    std::int64_t shifted_2 = int_low_bits::shifted(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             -3, {1u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), 3);  SNK_CHECK(63);
     py::print(comp, shifted_2);  SNK_DROP(comp); SNK_CHECK_GC(63);
     SNK_TRY {
         // L65: print(shifted(1, -1))
-        Int shifted_3 = int_low_bits::shifted(1, -1);  SNK_CHECK(65);
+        std::int64_t shifted_3 = int_low_bits::shifted(1, -1);  SNK_CHECK(65);
         py::print(shifted_3);  SNK_CHECK_GC(65);
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(67);

@@ -1,25 +1,25 @@
 snakehead-sourcemap 1
 file noraise_dict_pop.cppm noraise_dict_pop.py
 file noraise_dict_pop.impl.cpp noraise_dict_pop.py
-27 8 def taken(d: dict[int, int], k: int) -> int:
-31 9 return d.pop(k, 0)
-f 28 32 8 taken
-36 13 def added(s: set[int], k: int) -> int:
-40 14 s.add(k)
-41 15 return len(s)
-f 37 42 13 added
-45 18 def at(xs: list[int], i: int) -> int:
-50 19 try:
-52 20 return xs.pop(i)
-l 51 54
-55 22 return -1
-l 55 56
-57 19 try:
-f 46 58 18 at
-61 25 def main() -> None:
-65 26 d = {2**70: 5, 1: 2}
-71 27 print(taken(d, 2**70), taken(d, 2**71), d)
+28 8 def taken(d: dict[int, int], k: int) -> int:
+32 9 return d.pop(k, 0)
+f 29 33 8 taken
+37 13 def added(s: set[int], k: int) -> int:
+41 14 s.add(k)
+42 15 return len(s)
+f 38 43 13 added
+46 18 def at(xs: list[int], i: int) -> int:
+51 19 try:
+53 20 return xs.pop(i)
+l 52 55
+56 22 return -1
+l 56 57
+58 19 try:
+f 47 59 18 at
+62 25 def main() -> None:
+66 26 d = {2**70: 5, 1: 2}
+72 27 print(taken(d, 2**70), taken(d, 2**71), d)
 82 28 print(added({1}, 2**70), at([1, 2], 0))
-f 62 89 25 main
-92 31 main()
-f 93 97 1 <module>
+f 63 88 25 main
+91 31 main()
+f 92 96 1 <module>

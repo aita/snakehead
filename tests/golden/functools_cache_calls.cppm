@@ -122,9 +122,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::functools_cache_calls {
 
-Int snk_h_cached_deep(Int snk_h_how, Int n);
-Int snk_h_cached_again(Int snk_h_how, Int n);
-Int snk_h_cached_fail(Int snk_h_how, Int n);
+Int snk_h_cached_deep(std::int64_t snk_h_how, std::int64_t n);
+Int snk_h_cached_again(std::int64_t snk_h_how, Int n);
+Int snk_h_cached_fail(std::int64_t snk_h_how, std::int64_t n);
 
 inline dict<std::pair<Int, Int>, Int> snk_h_cache_deep =
         dict<std::pair<Int, Int>, Int>::of_object(nullptr);
@@ -155,14 +155,14 @@ inline Int snk_h_misses_fail{};
 namespace snk::functools_cache_calls {
 
 // L13: @cache def deep(n: int) -> int:
-Int _decorated_deep(Int n);
+Int _decorated_deep(std::int64_t n);
 
 }  // namespace snk::functools_cache_calls
 
 export namespace snk::functools_cache_calls {
 
 // L13: e def deep(n: int) -> int:
-Int snk_h_cached_deep(Int snk_h_how, Int n);
+Int snk_h_cached_deep(std::int64_t snk_h_how, std::int64_t n);
 
 // L13: def deep(n: int) -> int:
 Int snk_h_value_deep(Int n);
@@ -188,7 +188,7 @@ SNK_SMALL list<Int> _decorated_pick(Color c, std::pair<Int, str> xs, bool flag =
 export namespace snk::functools_cache_calls {
 
 // L18: cache(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
-list<Int> snk_h_cached_pick(Int snk_h_how, Color c, std::pair<Int, str> xs, bool flag);
+list<Int> snk_h_cached_pick(std::int64_t snk_h_how, Color c, std::pair<Int, str> xs, bool flag);
 
 // L18: ache(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
 list<Int> snk_h_value_pick(Color c, std::pair<Int, str> xs, bool flag);
@@ -214,7 +214,7 @@ Int _decorated_again(Int n);
 export namespace snk::functools_cache_calls {
 
 // L24: cache(maxsize=1) def again(n: int) -> int:
-Int snk_h_cached_again(Int snk_h_how, Int n);
+Int snk_h_cached_again(std::int64_t snk_h_how, Int n);
 
 // L24: ache(maxsize=1) def again(n: int) -> int:
 Int snk_h_value_again(Int n);
@@ -241,7 +241,7 @@ SNK_SMALL Optional<str> _decorated_maybe(Optional<str> s,
 export namespace snk::functools_cache_calls {
 
 // L30: e def maybe(s: str | None, k: int | None = None) -> str | None:
-Optional<str> snk_h_cached_maybe(Int snk_h_how, Optional<str> s, Optional<Int> k);
+Optional<str> snk_h_cached_maybe(std::int64_t snk_h_how, Optional<str> s, Optional<Int> k);
 
 // L30: def maybe(s: str | None, k: int | None = None) -> str | None:
 Optional<str> snk_h_value_maybe(Optional<str> s, Optional<Int> k);
@@ -260,14 +260,14 @@ void snk_h_clear_maybe();
 namespace snk::functools_cache_calls {
 
 // L36: @cache def now() -> int:
-SNK_SMALL Int _decorated_now();
+SNK_SMALL std::int64_t _decorated_now();
 
 }  // namespace snk::functools_cache_calls
 
 export namespace snk::functools_cache_calls {
 
 // L36: e def now() -> int:
-Int snk_h_cached_now(Int snk_h_how);
+Int snk_h_cached_now(std::int64_t snk_h_how);
 
 // L36: def now() -> int:
 Int snk_h_value_now();
@@ -282,7 +282,7 @@ SNK_SMALL Int now();
 void snk_h_clear_now();
 
 // L42: def apply(f: Callable[[int], int], n: int) -> int:
-SNK_SMALL Int apply(fn<Int(Int)> f, Int n);
+SNK_SMALL Int apply(fn<Int(Int)> f, std::int64_t n);
 
 // L46: def main() -> None:
 void main();
@@ -292,14 +292,14 @@ void main();
 namespace snk::functools_cache_calls {
 
 // L63: @cache def fail(n: int) -> int:
-Int _decorated_fail(Int n);
+Int _decorated_fail(std::int64_t n);
 
 }  // namespace snk::functools_cache_calls
 
 export namespace snk::functools_cache_calls {
 
 // L63: e def fail(n: int) -> int:
-Int snk_h_cached_fail(Int snk_h_how, Int n);
+Int snk_h_cached_fail(std::int64_t snk_h_how, std::int64_t n);
 
 // L63: def fail(n: int) -> int:
 Int snk_h_value_fail(Int n);

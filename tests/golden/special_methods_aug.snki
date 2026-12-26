@@ -37,4 +37,4 @@ def plain() -> None: may raise RecursionError, ValueError, RuntimeError, KeyErro
 def main() -> None: may raise ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, OverflowError, TypeError; may allocate
 def $init() -> None: may raise OverflowError, ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
 def $start() -> None: may raise OverflowError, ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
-cpp-interface 114aef997bf1a64bdcccbef722d29f09
+cpp-interface 15e67bb56f85fdbc964c6832ea7a86a6

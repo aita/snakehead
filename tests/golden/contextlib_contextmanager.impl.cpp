@@ -1406,15 +1406,17 @@ void Account::init_(Int balance)
 }
 
 // L136: contextmanager def transaction(self, amount: int) -> Iterator[int]:
-Generator<Int, py::NoneType, py::NoneType>* Account::_contextmanager_transaction(Int amount)
+Generator<Int, py::NoneType, py::NoneType>* Account::_contextmanager_transaction(
+        std::int64_t amount)
 {
     SNK_DEF("transaction", 136, Generator<Int, py::NoneType, py::NoneType>*);
 
-    return py::make<contextlib_contextmanager::Account_Zucontextmanager_transaction>(this, amount);
+    return py::make<contextlib_contextmanager::Account_Zucontextmanager_transaction>(this,
+            py::small(amount));
 }
 
 // L137: def transaction(self, amount: int) -> Iterator[int]:
-::snk::contextlib::GeneratorContextManager_<Int>* Account::transaction(Int amount)
+::snk::contextlib::GeneratorContextManager_<Int>* Account::transaction(std::int64_t amount)
 {
     SNK_DEF("transaction", 137, ::snk::contextlib::GeneratorContextManager_<Int>*);
     SNK_ROOTS(this, (Generator<Int, py::NoneType, py::NoneType>*) _contextmanager_transaction_1);
@@ -1510,12 +1512,14 @@ SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* stubborn()
 }
 
 // L78: def counted(start: int, step: int = 1, *, label: str = "n") -> Iterator[int]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* counted(Int start, Int step, str label)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* counted(std::int64_t start,
+        std::int64_t step, str label)
 {
     SNK_DEF("counted", 78, ::snk::contextlib::GeneratorContextManager_<Int>*);
 
     return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(),
-            py::make<contextlib_contextmanager::_contextmanager_counted>(start, step, label));
+            py::make<contextlib_contextmanager::_contextmanager_counted>(py::small(start),
+            py::small(step), label));
 }
 
 // L89: def dotted() -> Iterator[str]:
@@ -1650,19 +1654,18 @@ void nested(str prefix)
 }
 
 // L155: def returns() -> int:
-Int returns()
+std::int64_t returns()
 {
-    SNK_DEF("returns", 155, Int);
+    SNK_DEF("returns", 155, std::int64_t);
 
-    Int result = 0;
-    bool returning = false;
-            SNK_ROOTS(result, (::snk::contextlib::GeneratorContextManager_<str>*) tag_1);
+    std::int64_t result = 0;
+    bool returning = false;  SNK_ROOTS((::snk::contextlib::GeneratorContextManager_<str>*) tag_1);
     // L156: with tag("ret"):
     //           return 1
     ::snk::contextlib::GeneratorContextManager_<str>* tag_1 = contextlib_contextmanager::tag("ret");
             SNK_KEEP(tag_1); SNK_CHECK_GC(156);
     SNK_WITH_ASKED(tag_1, 156, str) {
-        result = 1;  SNK_KEEP(result);
+        result = 1;
         returning = true;
     } SNK_SUPPRESSED {
         returning = false;
@@ -1949,7 +1952,7 @@ void main()
         py::close_generator(inside_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(inside_1, s); SNK_PASS();
     // L241: print(returns())
-    Int returns_1 = contextlib_contextmanager::returns();  SNK_CHECK(241);
+    std::int64_t returns_1 = contextlib_contextmanager::returns();  SNK_CHECK(241);
     py::print(returns_1);  SNK_CHECK_GC(241);
     for (std::int64_t k = 0; k < 3; k++) {  SNK_GC();
         bool breaking = false;

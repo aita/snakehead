@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include <variant>
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::any_bytes_tuples {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Object, py::list, py::str;
 
 }  // namespace snk::any_bytes_tuples
 
@@ -34,7 +35,7 @@ struct Box : Object {
     SNK_SMALL void init_(Any v);
 
     // L47: def size(self) -> int:
-    SNK_SMALL Int size();
+    SNK_SMALL std::int64_t size();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -46,7 +47,7 @@ str kind(Any x);
 str matched(Any x);
 
 // L36: def parts(n: int) -> list[Any]:
-list<Any> parts(Int n);
+list<Any> parts(std::int64_t n);
 
 // L55: def main() -> None:
 void main();

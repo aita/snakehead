@@ -19,16 +19,16 @@ f 55 60 24 __eq__
 63 27 def __hash__(self) -> int:
 65 28 return 2
 69 31 def give(n: int) -> Never | None:
-73 32 return Never(n) if n else None
-77 35 def main() -> None:
-83 36 n = Never(1)
-84 37 print({n: "two"} == {n: "two"}, {n: "two"} == {n: "three"}, {n} == {n})
-87 38 a, b = Signed(0.0), Signed(-0.0)
-91 39 print(len({a, b, a}), {a: 1, b: 2}[b], len({n, Never(1)}))
-98 40 o = give(1)
-101 41 print(o in [o], [o, None].index(o), [o] == [o], (o, 1) == (o, 1), give(0) in [o], give(1) in [o])
-f 78 110 35 main
-113 5 import math
-119 44 main()
-f 114 120 1 <module>
-124 5 import math
+71 32 return Never(n) if n else None
+75 35 def main() -> None:
+81 36 n = Never(1)
+82 37 print({n: "two"} == {n: "two"}, {n: "two"} == {n: "three"}, {n} == {n})
+85 38 a, b = Signed(0.0), Signed(-0.0)
+89 39 print(len({a, b, a}), {a: 1, b: 2}[b], len({n, Never(1)}))
+96 40 o = give(1)
+99 41 print(o in [o], [o, None].index(o), [o] == [o], (o, 1) == (o, 1), give(0) in [o], give(1) in [o])
+f 76 108 35 main
+111 5 import math
+117 44 main()
+f 112 118 1 <module>
+122 5 import math

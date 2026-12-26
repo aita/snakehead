@@ -9,6 +9,7 @@
 // is not an int literal (ValueError).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module parsing;
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::parsing {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
+using py::Object, py::list, py::str;
 
 }  // namespace snk::parsing
 
@@ -28,10 +29,10 @@ export namespace snk::parsing {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L8: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };

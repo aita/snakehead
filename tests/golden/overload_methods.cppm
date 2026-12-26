@@ -9,6 +9,7 @@
 // that takes its arguments, and gives its type; one implementation, as of an overloaded function.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -70,7 +71,7 @@ struct Date : Object {
     SNK_SMALL std::variant<Date*, Delta*> operator-(std::variant<Date*, Delta*> other);
 
     // L49: def replace(self, day: int | None = None, times: int = 1) -> "Date | None":
-    SNK_SMALL Date* replace(Optional<Int> day = Optional<Int>{py::nothing}, Int times = 1);
+    SNK_SMALL Date* replace(Optional<Int> day = Optional<Int>{py::nothing}, std::int64_t times = 1);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -79,10 +80,10 @@ struct Date : Object {
 struct Stamp : Date {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int hour{};
+    std::int64_t hour{};
 
     // L54: def __init__(self, day: int, hour: int) -> None:
-    SNK_SMALL void init_(Int day, Int hour);
+    SNK_SMALL void init_(std::int64_t day, std::int64_t hour);
 
     // L58: def back(self) -> int:
     SNK_SMALL Int back();
@@ -163,7 +164,7 @@ inline Stamp* s{};
 inline Shelf<str>* shelf{};
 
 // L92: def at(n: int) -> Date:
-SNK_SMALL Date* at(Int n);
+SNK_SMALL Date* at(std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

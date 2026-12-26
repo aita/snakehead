@@ -8,6 +8,7 @@
 // evaluated.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -21,9 +22,9 @@ namespace py = snakehead;
 using py::Int, py::list;
 
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void A::init_(Int n)
+SNK_SMALL void A::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L12: def __eq__(self, other: object) -> bool:
@@ -33,9 +34,9 @@ SNK_SMALL bool A::eq_(A* other)
 }
 
 // L19: def __init__(self, n: int) -> None:
-SNK_SMALL void B::init_(Int n)
+SNK_SMALL void B::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L22: def __eq__(self, other: object) -> bool:

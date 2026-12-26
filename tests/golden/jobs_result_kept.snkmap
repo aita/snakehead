@@ -8,7 +8,7 @@ file gc.impl.cpp ../../stdlib/gc.py
 54 61 _collect()
 file jobs_result_kept.cppm jobs_result_kept.py
 0 52 main()
-27 7 class Tally:
+28 7 class Tally:
 file jobs_result_kept.impl.cpp jobs_result_kept.py
 0 52 main()
 27 8 def __init__(self, name: str, parts: list[int]) -> None:
@@ -25,29 +25,29 @@ f 68 74 17 label
 f 78 83 21 broken
 86 25 def churn(n: int) -> int:
 90 26 total = 0
-94 27 for turn in range(3):
-97 28 rows = [[str(i), str(i * turn)] for i in range(n)]
-127 29 gc.collect()
-128 30 total += len(rows)
-131 31 return total
-f 87 132 25 churn
-135 34 def main() -> None:
-143 35 with InterpreterPoolExecutor(max_workers=1) as ex:
-146 36 tallies: list[Future[Tally]] = [ex.submit(tally, f"job {i}", 5 + i) for i in range(20)]
-155 37 labels = [ex.submit(label, f"text {i}", i) for i in range(20)]
-164 38 bad = ex.submit(broken, "luck")
-168 39 print(churn(500))
-170 40 for t in tallies:
-171 41 got = t.result()
-172 42 print(got.name, sum(got.parts), end="; ")
-176 43 print()
-178 44 print([x.result() for x in labels])
-185 45 try:
-186 46 bad.result()
-l 186 187
-188 48 print("ValueError:", e)
-l 188 189
-l 145 190
-191 35 with InterpreterPoolExecutor(max_workers=1) as ex:
-l 191 192
-f 136 193 34 main
+91 27 for turn in range(3):
+94 28 rows = [[str(i), str(i * turn)] for i in range(n)]
+102 29 gc.collect()
+103 30 total += len(rows)
+106 31 return total
+f 87 107 25 churn
+110 34 def main() -> None:
+118 35 with InterpreterPoolExecutor(max_workers=1) as ex:
+121 36 tallies: list[Future[Tally]] = [ex.submit(tally, f"job {i}", 5 + i) for i in range(20)]
+130 37 labels = [ex.submit(label, f"text {i}", i) for i in range(20)]
+139 38 bad = ex.submit(broken, "luck")
+143 39 print(churn(500))
+145 40 for t in tallies:
+146 41 got = t.result()
+147 42 print(got.name, sum(got.parts), end="; ")
+151 43 print()
+153 44 print([x.result() for x in labels])
+160 45 try:
+161 46 bad.result()
+l 161 162
+163 48 print("ValueError:", e)
+l 163 164
+l 120 165
+166 35 with InterpreterPoolExecutor(max_workers=1) as ex:
+l 166 167
+f 111 168 34 main

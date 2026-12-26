@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file score.cppm score.py
-26 37 class Board:
-42 21 def ticker(n: int) -> Iterator[int]:
-75 29 def bump() -> None:
+27 37 class Board:
+43 21 def ticker(n: int) -> Iterator[int]:
+76 29 def bump() -> None:
 file score.impl.cpp score.py
 25 38 def reset(self) -> None:
 29 40 SCORE = 0

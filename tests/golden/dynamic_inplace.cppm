@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_inplace;
@@ -20,7 +21,7 @@ using py::Any, py::Int, py::Object, py::list;
 
 export namespace snk::dynamic_inplace {
 
-Int pick();
+std::int64_t pick();
 
 // L55: class Holder:
 struct Holder : Object {
@@ -60,7 +61,7 @@ struct V : Object {
 void main();
 
 // L50: def pick():
-SNK_SMALL Int pick();
+SNK_SMALL std::int64_t pick();
 
 // dynamic_inplace.py's top, which the initialisation runs.
 void snk_h_top();

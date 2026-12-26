@@ -13,6 +13,7 @@
 // base's __init__ that reaches a subclass's __eq__ override through `self == self`.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module init_dispatch_more;
@@ -43,14 +44,14 @@ struct lambda_closure_0 {
 struct Lam : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     Int out_{};
 
     // L11: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(std::int64_t n);
 
     // L17: def step(self) -> int:
-    virtual Int step();
+    virtual std::int64_t step();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -61,7 +62,7 @@ struct BigLam : Lam {
     static const py::Descriptor descriptor;
 
     // L22: def step(self) -> int:
-    SNK_SMALL Int step() override;
+    SNK_SMALL std::int64_t step() override;
 
     void trace_fields(py::Tracer& t) const;
 };

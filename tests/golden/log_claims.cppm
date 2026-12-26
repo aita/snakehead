@@ -80,7 +80,7 @@ struct walk final : Generator<Int, py::NoneType, py::NoneType> {
 
 // L21: @noraise
 // L22: def quiet(n: int) -> None:
-void quiet(Int n);
+void quiet(std::int64_t n);
 
 // L27: def job(n: int) -> int:
 Int job(Int n);

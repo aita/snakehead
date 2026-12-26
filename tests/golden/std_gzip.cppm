@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -16,7 +17,7 @@ import snakehead;
 namespace snk::std_gzip {
 
 namespace py = snakehead;
-using py::Int, py::bytes, py::str;
+using py::bytes, py::str;
 
 }  // namespace snk::std_gzip
 
@@ -27,7 +28,7 @@ str tried(bytes data);
 
 // L20: def member(data: bytes, flag: int, extra: bytes) -> bytes:
 // a member whose header has the fields of flag
-bytes member(bytes data, Int flag, bytes extra);
+bytes member(bytes data, std::int64_t flag, bytes extra);
 
 // L27: def main() -> None:
 void main();

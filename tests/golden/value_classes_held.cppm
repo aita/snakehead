@@ -59,10 +59,10 @@ export namespace snk::value_classes_held {
 struct V1 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L10: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L13: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(V1* other);
@@ -96,10 +96,10 @@ struct B1 : Object {
 struct V2 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L34: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L37: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(V2* other);
@@ -133,10 +133,10 @@ struct B2 : Object {
 struct V3 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L58: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L61: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(V3* other);
@@ -170,10 +170,10 @@ struct B3 : Object {
 struct V4 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L82: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L85: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(V4* other);
@@ -207,10 +207,10 @@ inline std::pair<list<V4*>, Int> as_tuple_(const B4* o) { return {o->v, o->n}; }
 struct V5 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L105: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L108: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(V5* other);
@@ -244,10 +244,10 @@ struct B5 : Object {
 struct V6 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L129: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L132: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(V6* other);
@@ -287,10 +287,10 @@ inline bool key_equal(B6* a, B6* b) { return py::py_eq(a, b); }
 struct V7 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L153: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L156: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(V7* other);
@@ -324,10 +324,10 @@ struct B7 : Object {
 struct V8 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L177: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L180: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(V8* other);
@@ -361,13 +361,13 @@ struct B8 : Object {
 struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L201: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L204: def get(self) -> int:
-    SNK_SMALL Int get();
+    SNK_SMALL std::int64_t get();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -390,10 +390,10 @@ struct Is : Object {
 struct NotEqual : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L215: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L218: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(NotEqual* other);
@@ -408,10 +408,10 @@ struct NotEqual : Object {
 struct Hashed : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L226: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L229: def __hash__(self) -> int:
     SNK_SMALL Int hash_();
@@ -447,10 +447,10 @@ inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 struct Hashed2 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L239: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L242: def __hash__(self) -> int:
     SNK_SMALL Int hash_();
@@ -482,10 +482,10 @@ inline bool key_equal(OwnKey* a, OwnKey* b) { return py::py_eq(a, b); }
 struct Setter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L255: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L259: def y(self) -> int:
     SNK_SMALL Int y();

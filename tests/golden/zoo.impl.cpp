@@ -140,25 +140,25 @@ void guarded::snk_h_release()
 
 // L29: @noalloc
 // L30: def capped(n: int) -> int:
-SNK_SMALL Int capped(Int n)
+SNK_SMALL std::int64_t capped(std::int64_t n)
 {
-    SNK_DEF("capped", 30, Int);
+    SNK_DEF("capped", 30, std::int64_t);
 
     if (n < 1 || n > 1000) {
         return 0;
     }
     // L33: return max(clamp(n), inventory.clamp(n - 1))
-    Int clamp_1 = ::snk::inventory::clamp(n);  SNK_CHECK(33);
-    Int clamp_2 = ::snk::inventory::clamp(py::small(n.value() - 1));  SNK_CHECK(33);
-    return py::max_of<Int>(clamp_1, clamp_2);
+    std::int64_t clamp_1 = ::snk::inventory::clamp(n);  SNK_CHECK(33);
+    std::int64_t clamp_2 = ::snk::inventory::clamp(n - 1);  SNK_CHECK(33);
+    return py::max_of<Int>(clamp_1, clamp_2).value();
 }
 
 // L36: def take_all(stocks: list[Stock], n: int) -> int:
-Int take_all(list<::snk::inventory::Stock*> stocks, Int n)
+std::int64_t take_all(list<::snk::inventory::Stock*> stocks, std::int64_t n)
 {
-    SNK_DEF("take_all", 36, Int);
+    SNK_DEF("take_all", 36, std::int64_t);
 
-    std::int64_t failures = 0;  SNK_ROOTS(stocks, n, (::snk::inventory::Stock*) s);
+    std::int64_t failures = 0;  SNK_ROOTS(stocks, (::snk::inventory::Stock*) s);
     for (::snk::inventory::Stock* s : stocks) {  SNK_KEEP(s); SNK_GC_POLL(38);
         SNK_TRY {
             s->take(n);  SNK_CHECK(40);
@@ -166,7 +166,7 @@ Int take_all(list<::snk::inventory::Stock*> stocks, Int n)
             failures += 1;
         } SNK_END_TRY
     }
-    return py::small(failures);
+    return failures;
 }
 
 // L46: def main() -> None:
@@ -219,7 +219,7 @@ void main()
             SNK_KEEP(c_2); SNK_DROP(counts_1); SNK_CHECK(55);
     list<Int> left = comp;  SNK_KEEP(left); SNK_DROP(comp);
     // L56: print(take_all(stocks, 2), left)
-    Int take_all_1 = zoo::take_all(stocks, 2);  SNK_CHECK(56);
+    std::int64_t take_all_1 = zoo::take_all(stocks, 2);  SNK_CHECK(56);
     py::print(take_all_1, left);  SNK_DROP(left); SNK_CHECK_GC(56);
     // L57: print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW <
     //         Priority.HIGH)
@@ -242,8 +242,8 @@ void main()
             SNK_DROP(a, b); SNK_CHECK(58);
     py::print(pick_1, pick_2, ::snk::inventory::LIMIT, ::snk::inventory::LIMIT);  SNK_CHECK_GC(58);
     // L59: print(capped(9), capped(2))
-    Int capped_1 = zoo::capped(9);  SNK_CHECK(59);
-    Int capped_2 = zoo::capped(2);  SNK_CHECK(59);
+    std::int64_t capped_1 = zoo::capped(9);  SNK_CHECK(59);
+    std::int64_t capped_2 = zoo::capped(2);  SNK_CHECK(59);
     py::print(capped_1, capped_2);  SNK_CHECK_GC(59);
     Int c;  SNK_KEEP(c);
     ::snk::inventory::guarded* guarded_1 = py::make<::snk::inventory::guarded>(stocks);

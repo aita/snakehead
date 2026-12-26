@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module assert_empty_text;
@@ -20,9 +21,9 @@ using py::AssertionError, py::Int, py::ValueError, py::str;
 constexpr const char* snk_file_ = "assert_empty_text.py";
 
 // L6: def SNK_LOW(SNK_EMPTY_MEMBER: int) -> int:
-SNK_SMALL Int SNK_LOW_(Int SNK_EMPTY_MEMBER_)
+SNK_SMALL std::int64_t SNK_LOW_(std::int64_t SNK_EMPTY_MEMBER_)
 {
-    Int SNK_ENTER_ = SNK_EMPTY_MEMBER_ + 1;
+    std::int64_t SNK_ENTER_ = SNK_EMPTY_MEMBER_ + 1;
     return SNK_ENTER_;
 }
 

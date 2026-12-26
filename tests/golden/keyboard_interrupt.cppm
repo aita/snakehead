@@ -10,6 +10,7 @@
 // does after Ctrl+C (killed by SIGINT; STATUS_CONTROL_C_EXIT on Windows).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module keyboard_interrupt;
@@ -19,7 +20,7 @@ import snakehead;
 namespace snk::keyboard_interrupt {
 
 namespace py = snakehead;
-using py::Int, py::KeyboardInterrupt, py::str;
+using py::KeyboardInterrupt, py::str;
 
 }  // namespace snk::keyboard_interrupt
 
@@ -34,10 +35,10 @@ struct Stop : KeyboardInterrupt {
 };
 
 // L10: def work(n: int) -> int:
-Int work(Int n);
+std::int64_t work(std::int64_t n);
 
 // L19: def guarded(n: int) -> str:
-str guarded(Int n);
+str guarded(std::int64_t n);
 
 // L28: def main() -> None:
 void main();

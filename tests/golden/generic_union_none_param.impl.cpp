@@ -11,6 +11,7 @@
 // type parameter bound to a union (int | str, int | None) makes T | None one flat union.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -28,13 +29,13 @@ using py::Int, py::Optional, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "generic_union_none_param.py";
 
 // L51: def __init__(self, v: int) -> None:
-SNK_SMALL void Node::init_(Int v)
+SNK_SMALL void Node::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L20: def maybe(n: int) -> int | None:
-SNK_SMALL Optional<Int> maybe(Int n)
+SNK_SMALL Optional<Int> maybe(std::int64_t n)
 {
     if (n > 2) {
         return Optional<Int>{py::some, n * 10};
@@ -43,7 +44,7 @@ SNK_SMALL Optional<Int> maybe(Int n)
 }
 
 // L36: def is_or_s(n: int) -> int | str:
-SNK_SMALL std::variant<Int, str> is_or_s(Int n)
+SNK_SMALL std::variant<Int, str> is_or_s(std::int64_t n)
 {
     if (n > 1) {
         return std::variant<Int, str>{std::in_place_index<0>, n};
@@ -52,7 +53,7 @@ SNK_SMALL std::variant<Int, str> is_or_s(Int n)
 }
 
 // L42: def is_s_or_none(n: int) -> int | str | None:
-SNK_SMALL std::variant<Int, str, std::monostate> is_s_or_none(Int n)
+SNK_SMALL std::variant<Int, str, std::monostate> is_s_or_none(std::int64_t n)
 {
     if (n > 2) {
         return std::variant<Int, str, std::monostate>{std::in_place_index<0>, n};
@@ -64,7 +65,7 @@ SNK_SMALL std::variant<Int, str, std::monostate> is_s_or_none(Int n)
 }
 
 // L55: def maybe_node(n: int) -> Node | None:
-SNK_SMALL Node* maybe_node(Int n)
+SNK_SMALL Node* maybe_node(std::int64_t n)
 {
     SNK_DEF("maybe_node", 55, Node*);
 

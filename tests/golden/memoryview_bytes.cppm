@@ -8,6 +8,7 @@
 // memoryview of a bytes and of a bytearray: items, parts, stores, what it answers, its end.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -61,7 +62,7 @@ void error(str what, fn<Any()> f);
 Int total(::snk::snakehead_memoryview::memoryview* v);
 
 // L21: def fill(v: memoryview, n: int) -> None:
-void fill(::snk::snakehead_memoryview::memoryview* v, Int n);
+void fill(::snk::snakehead_memoryview::memoryview* v, std::int64_t n);
 
 // L31: lambda:
 struct lambda_closure_0 {

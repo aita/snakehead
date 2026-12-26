@@ -91,6 +91,9 @@ class CppPrinter:
             kept = self.fields.proven[at]
             module, name, field = at
             self.out.append(f"field {module}.{name}.{field}: {bounds(kept.settled)}; {bounds(kept.held)}")
+        for slot in sorted(self.fields.calls, key=lambda k: (k[0], k[1], len(k[2]), k[2])):
+            kind, owner, place = slot
+            self.out.append(f"{kind} {owner} {place}: {bounds(self.fields.calls[slot].held)}")
         for at in sorted(self.fields.counters):
             module, name, field = at
             self.out.append(f"counter {module}.{name}.{field}: {bounds(self.fields.counters[at])}")
@@ -132,7 +135,7 @@ class CppPrinter:
         self.out.append(f"locals of {key}")
         self.out.append(f"  mentions {ids(every)}")
         self.out.append(f"  given {ids(given)}")
-        place = Place(Ranges(FOLDING.ints), self.p.enums, given, generator, body, self.fields.range)
+        place = Place(Ranges(FOLDING.ints), self.p.enums, given, generator, body, self.fields.range, self.fields.given, self.fields.gives)
         place.run()
         for i in sorted(place.decisions):
             kind, at = place.decisions[i]

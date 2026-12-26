@@ -67,7 +67,7 @@ from hir.hir import (
 )
 from hir.type_names import ty_key
 from semantic.names import cpp, escape, join
-from semantic.range_walk import Analysis, FieldRange, Info
+from semantic.range_walk import Analysis, FieldRange, GivenRange, Info, ResultRange
 from semantic.ranges import WORD, Range, Ranges
 from syntax.pyast import Loc
 
@@ -217,9 +217,13 @@ class Place:
         generator: bool,
         body: list[Stmt],
         fields: FieldRange | None = None,
+        ranges_given: GivenRange | None = None,
+        gives: ResultRange | None = None,
     ) -> None:
         self.ranges = ranges
         self.fields = fields
+        self.ranges_given = ranges_given  # the parameters' and the calls' results' over the whole program
+        self.gives = gives
         self.enums = enums
         self.params = params
         self.generator = generator
@@ -279,7 +283,16 @@ class Place:
 
     def analysis(self) -> Analysis:
         if self.analysed is None:
-            made = Analysis(self.ranges, self.enums, lambda line, col: "", self.params, self.body, self.fields)
+            made = Analysis(
+                self.ranges,
+                self.enums,
+                lambda line, col: "",
+                self.params,
+                self.body,
+                self.fields,
+                self.ranges_given,
+                self.gives,
+            )
             self.analysed = made
             return made
         return self.analysed
@@ -402,8 +415,8 @@ class Place:
                     v.raw = True
 
     def by_itself(self, v: Var) -> bool:
-        """Whether the body alone, without the ranges of the program's fields, says that the local is a machine integer: one
-        past the small ints makes a big int where an int is wanted, which Effects knows of these alone."""
+        """Whether the body alone, without the ranges of the program's fields and parameters, says that the local is a
+        machine integer: one past the small ints makes a big int where an int is wanted, which Effects knows of these alone."""
         if self.alone is None:
             self.alone = Analysis(self.ranges, self.enums, lambda line, col: "", self.params, self.body)
         return any(r.var is v and r.info.held == WORD for r in self.alone.locals)

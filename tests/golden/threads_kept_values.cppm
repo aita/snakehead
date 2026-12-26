@@ -12,6 +12,7 @@
 // an object that another thread published in between.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -70,7 +71,7 @@ inline Int BIG{};
 SNK_SMALL Int two_names(Node* a, Node* b);
 
 // L45: def set_n(a: Node, n: int) -> int:
-SNK_SMALL Int set_n(Node* a, Int n);
+SNK_SMALL std::int64_t set_n(Node* a, std::int64_t n);
 
 // L50: def through_calls(a: Node) -> int:
 SNK_SMALL Int through_calls(Node* a);
@@ -82,10 +83,10 @@ SNK_SMALL bool big(Node* a);
 SNK_SMALL Int chain(Node* a);
 
 // L80: def branches(a: Node, k: int) -> int:
-Int branches(Node* a, Int k);
+Int branches(Node* a, std::int64_t k);
 
 // L94: def poll(s: Shared) -> int:
-Int poll(Shared* s);
+std::int64_t poll(Shared* s);
 
 // L102: def poll_counted(s: Shared) -> bool:
 bool poll_counted(Shared* s);

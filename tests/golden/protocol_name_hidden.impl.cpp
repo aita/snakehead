@@ -22,16 +22,16 @@ using py::Int, py::list, py::str;
 snk_h_type_Named::snk_h_type_Named(str& Named) : Named(Named) {}
 
 // L13: def __init__(self, n: int) -> None:
-SNK_SMALL void Sq::init_(Int n)
+SNK_SMALL void Sq::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->Named = py::stored<str>(this, "sq");
 }
 
 // L17: def area(self) -> int:
 SNK_SMALL Int Sq::area()
 {
-    return this->n * this->n;
+    return py::small(this->n * this->n);
 }
 
 // L22: def __init__(self) -> None:
@@ -55,14 +55,14 @@ Int tot(list<snk_h_type_Shape*> xs)
 }
 
 // L30: def loc(Shape: int) -> int:
-SNK_SMALL Int loc(Int Shape)
+SNK_SMALL Int loc(std::int64_t Shape)
 {
-    SNK_DEF("loc", 30, Int);  SNK_ROOTS(Shape, (Int) tot_1);
+    SNK_DEF("loc", 30, Int);  SNK_ROOTS((Int) tot_1);
 
     // L31: return tot([Sq(Shape)])
     Int tot_1 = protocol_name_hidden::tot(
             list<snk_h_type_Shape*>{py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), Shape))});
-            SNK_KEEP(tot_1); SNK_DROP(Shape); SNK_CHECK_GC(31);
+            SNK_KEEP(tot_1); SNK_CHECK_GC(31);
     return tot_1;
 }
 

@@ -21,17 +21,17 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "int_negate_constants.py";
 
 // L3: def f(a: int, b: int) -> int:
-SNK_SMALL Int f(Int a, Int b)
+SNK_SMALL Int f(Int a, std::int64_t b)
 {
-    Int x = 9 + b;
-    if (x <= py::small((b % 5).value() + 10)) {
+    Int x = py::small(9 + b);
+    if (x <= py::small(py::mod64(b, 5) + 10)) {
         py::replace(x,
                 py::own::neg(
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 202u}};
                 return py::bigint::constant_int(k); }()) +
-                (a > b ? py::int_constant<std::int64_t{4611686018427387904}>()
+                (a > py::small(b) ? py::int_constant<std::int64_t{4611686018427387904}>()
                 : (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return py::bigint::constant_int(k);

@@ -47,39 +47,37 @@ str Pixel::str_()
 }
 
 // L30: def __init__(self, hp: int) -> None:
-SNK_SMALL void Unit::init_(Int hp)
+SNK_SMALL void Unit::init_(std::int64_t hp)
 {
     SNK_DEF("__init__", 30, void);
 
-    this->hp = static_cast<std::int32_t>(
-            static_cast<std::uint32_t>(static_cast<std::int64_t>(hp.low_bits())));
+    this->hp = static_cast<std::int32_t>(static_cast<std::uint32_t>(hp));
     this->speed = static_cast<float>(0.1);
     this->mass = 2.5;
 }
 
 // L35: def hit(self, damage: int) -> None:
-SNK_SMALL void Unit::hit(Int damage)
+SNK_SMALL void Unit::hit(std::int64_t damage)
 {
     SNK_DEF("hit", 35, void);
 
     std::int32_t left = py::fixed_sub<std::int32_t>(this->hp,
-            static_cast<std::int32_t>(static_cast<std::uint32_t>(
-            static_cast<std::int64_t>(damage.low_bits()))));
+            static_cast<std::int32_t>(static_cast<std::uint32_t>(damage)));
     this->hp = static_cast<std::int64_t>(left) > 0 ? left : static_cast<std::int32_t>(0);
 }
 
 // L40: def channel(v: u8, by: int) -> u8:
-SNK_SMALL std::uint8_t channel(std::uint8_t v, Int by)
+SNK_SMALL std::uint8_t channel(std::uint8_t v, std::int64_t by)
 {
     SNK_DEF("channel", 40, std::uint8_t);
 
-    Int s = py::small(static_cast<std::int64_t>(v)) + by;
+    std::int64_t s = static_cast<std::int64_t>(v) + by;
     return static_cast<std::uint8_t>(
-            static_cast<std::int64_t>((s < 255 ? s : Int(255)).low_bits()));
+            static_cast<std::int64_t>((s < 255 ? Int(s) : Int(255)).low_bits()));
 }
 
 // L45: def brighter(p: Pixel, by: int) -> Pixel:
-Pixel* brighter(Pixel* p, Int by)
+Pixel* brighter(Pixel* p, std::int64_t by)
 {
     SNK_DEF("brighter", 45, Pixel*);
 
@@ -111,11 +109,11 @@ SNK_SMALL std::uint16_t halve(std::uint16_t v)
 }
 
 // L60: def big(n: int) -> i64:
-SNK_SMALL std::int64_t big(Int n)
+SNK_SMALL std::int64_t big(std::int64_t n)
 {
     SNK_DEF("big", 60, std::int64_t);
 
-    return static_cast<std::int64_t>(n.low_bits() * 1000000ULL);
+    return n * 1000000;
 }
 
 // L64: def main() -> None:

@@ -8,6 +8,7 @@
 //         a close().
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -30,7 +31,7 @@ export namespace snk::mmap_unix {
 void error(str what, fn<Any()> f);
 
 // L16: def put(m: mmap.mmap, i: int, x: int) -> int:
-SNK_SMALL Int put(::snk::mmap::mmap* m, Int i, Int x);
+SNK_SMALL std::int64_t put(::snk::mmap::mmap* m, std::int64_t i, std::int64_t x);
 
 // L22: lambda:
 struct lambda_closure_0 {

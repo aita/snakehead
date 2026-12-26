@@ -8,6 +8,7 @@
 //         collect_for).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module heap_figures;
@@ -28,17 +29,17 @@ export namespace snk::heap_figures {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Node> next{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L14: def build(n: int) -> Node:
-Node* build(Int n);
+Node* build(std::int64_t n);
 
 // L23: def total(node: Node | None) -> int:
 Int total(Node* node);

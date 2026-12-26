@@ -52,11 +52,11 @@ str X::str_()
 }
 
 // L17: def ev(n: int) -> int:
-SNK_SMALL Int ev(Int n)
+SNK_SMALL std::int64_t ev(std::int64_t n)
 {
-    SNK_DEF("ev", 17, Int);
+    SNK_DEF("ev", 17, std::int64_t);
 
-    py::print("ev", n);  SNK_CHECK(18);
+    py::print("ev", n);
     return n;
 }
 
@@ -76,8 +76,8 @@ void snk_h_top()
     SNK_ROOTS((py::shadow::ErasedWide) held, (std::pair<Int, Int>) args_item_1,
             (std::pair<Int, Int>) args_1, (X*) x_1, (std::pair<Int, Int>) args_2, (Int) k_1,
             (X*) print_arg3, (X*) a_1, (Int) k_2, (X*) print_arg3_2, (X*) a_2, (Int) k_3,
-            (X*) print_arg0, (Int) print_arg1, (X*) print_arg2, (str) print_sep, (str) print_end,
-            (Int) k_4, (X*) print_arg1_2, (X*) a_4, (X*) b_6);
+            (X*) print_arg0, (X*) print_arg2, (str) print_sep, (str) print_end, (Int) k_4,
+            (X*) print_arg1_2, (X*) a_4, (X*) b_6);
 
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
@@ -159,18 +159,19 @@ void snk_h_top()
                                     // L36: print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
                                     X* a_3 = print_before_raise::a;
                                     X* print_arg0 = a_3;  SNK_KEEP(print_arg0);
-                                    Int print_arg1 = print_before_raise::ev(3);
-                                            SNK_KEEP(print_arg1); SNK_CHECK(36);
+                                    // L36: print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
+                                    std::int64_t ev_1 = print_before_raise::ev(3);  SNK_CHECK(36);
+                                    std::int64_t print_arg1 = ev_1;
                                     // L36: print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
                                     X* b_3 = print_before_raise::b;
                                     X* print_arg2 = b_3;  SNK_KEEP(print_arg2);
                                     // L36: print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
-                                    Int ev_1 = print_before_raise::ev(4);  SNK_CHECK(36);
-                                    str print_sep = py::to_str(ev_1);
+                                    std::int64_t ev_2 = print_before_raise::ev(4);  SNK_CHECK(36);
+                                    str print_sep = py::to_str(Int(ev_2));
                                             SNK_KEEP(print_sep); SNK_CHECK(36);
                                     // L36: print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
-                                    Int ev_2 = print_before_raise::ev(5);  SNK_CHECK(36);
-                                    str value_1 = py::format(ev_2, "\n");  SNK_CHECK(36);
+                                    std::int64_t ev_3 = print_before_raise::ev(5);  SNK_CHECK(36);
+                                    str value_1 = py::format(ev_3, "\n");  SNK_CHECK(36);
                                     str print_end = value_1;  SNK_KEEP(print_end);
                                     py::print_with(print_sep, print_end, py::text_of(print_arg0),
                                             print_arg1, py::text_of(print_arg2));

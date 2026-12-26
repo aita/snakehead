@@ -3264,58 +3264,58 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 600 128 from ._compiler import dis, make_code
 file maybe_none_locals.cppm maybe_none_locals.py
 file maybe_none_locals.impl.cpp maybe_none_locals.py
-26 6 def lst(k: int) -> list[int] | Any:
-30 7 return [1, k]
-f 27 31 6 lst
-34 10 def dct() -> dict[str, int] | Any:
-38 11 return {"a": 1}
-f 35 39 10 dct
-42 14 def tup() -> tuple[int, str] | Any:
-46 15 return (1, "x")
-f 43 47 14 tup
-50 18 def num() -> int | Any:
-54 19 return 5
-f 51 55 18 num
-58 22 def flo() -> float | Any:
-62 23 return 2.5
-f 59 63 22 flo
-66 26 def main() -> None:
-77 27 m = re.match("(a)", "ab")
-80 28 assert m is not None
-83 29 g = m.group(1)
-86 30 s: str = g
-88 31 print(s)
-89 32 r = ""
-91 33 r = g
-93 34 print(r)
-94 35 q = lst(2)
-96 36 a, b = q
-118 37 print(a, b)
-119 38 for c, d in [q]:
-146 39 print(c, d)
-151 40 xs: list[int] = q
-153 41 print(xs)
-154 42 e = dct()
-156 43 f: dict[str, int] = e
-158 44 print(f)
-159 45 h = tup()
-161 46 i: tuple[int, str] = h
-164 47 j, k = h
-167 48 print(i, j, k)
-168 49 n = num()
-170 50 o: int = n
-172 51 p = 0
-174 52 p = n
-176 53 print(o, p + 1)
-177 54 u = flo()
-179 55 v: float = u
-181 56 w = 0.0
-183 57 w = u
-185 58 print(v, w)
-187 59 s = m.group(1)
-191 60 print(s)
-f 67 192 26 main
-195 2 import re
-201 63 main()
-f 196 202 1 <module>
-206 2 import re
+27 6 def lst(k: int) -> list[int] | Any:
+31 7 return [1, k]
+f 28 32 6 lst
+35 10 def dct() -> dict[str, int] | Any:
+39 11 return {"a": 1}
+f 36 40 10 dct
+43 14 def tup() -> tuple[int, str] | Any:
+47 15 return (1, "x")
+f 44 48 14 tup
+51 18 def num() -> int | Any:
+55 19 return 5
+f 52 56 18 num
+59 22 def flo() -> float | Any:
+63 23 return 2.5
+f 60 64 22 flo
+67 26 def main() -> None:
+78 27 m = re.match("(a)", "ab")
+81 28 assert m is not None
+84 29 g = m.group(1)
+87 30 s: str = g
+89 31 print(s)
+90 32 r = ""
+92 33 r = g
+94 34 print(r)
+95 35 q = lst(2)
+97 36 a, b = q
+119 37 print(a, b)
+120 38 for c, d in [q]:
+147 39 print(c, d)
+152 40 xs: list[int] = q
+154 41 print(xs)
+155 42 e = dct()
+157 43 f: dict[str, int] = e
+159 44 print(f)
+160 45 h = tup()
+162 46 i: tuple[int, str] = h
+165 47 j, k = h
+168 48 print(i, j, k)
+169 49 n = num()
+171 50 o: int = n
+173 51 p = 0
+175 52 p = n
+177 53 print(o, p + 1)
+178 54 u = flo()
+180 55 v: float = u
+182 56 w = 0.0
+184 57 w = u
+186 58 print(v, w)
+188 59 s = m.group(1)
+192 60 print(s)
+f 68 193 26 main
+196 2 import re
+202 63 main()
+f 197 203 1 <module>
+207 2 import re

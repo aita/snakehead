@@ -9,6 +9,7 @@
 // too, and class methods called before a subclass's class statement.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module class_level_final;
@@ -33,11 +34,11 @@ struct A : Object {
 
     SNK_SMALL void init_(Int x);
 
-    SNK_SMALL A* make(Int x);
+    SNK_SMALL A* make(std::int64_t x);
 
-    SNK_SMALL A* own(Int x);
+    SNK_SMALL A* own(std::int64_t x);
 
-    SNK_SMALL Int count();
+    SNK_SMALL std::int64_t count();
 
     virtual A* copy();
 
@@ -105,7 +106,7 @@ struct Shape : ::snk::abc::ABC {
     SNK_SMALL Shape* another();
 
     // L61: def sides(self) -> int:
-    virtual Int sides();
+    virtual std::int64_t sides();
 
     // L54: def unit(cls) -> Self:
     virtual Shape* snk_h_new_1_Shape_0();
@@ -120,7 +121,7 @@ struct Square : Shape {
     static const py::Descriptor descriptor;
 
     // L66: def sides(self) -> int:
-    SNK_SMALL Int sides() override;
+    SNK_SMALL std::int64_t sides() override;
 
     // L65: class Square(Shape):
     SNK_SMALL Shape* snk_h_new_1_Shape_0() override;

@@ -1,68 +1,68 @@
 snakehead-sourcemap 1
 file callable_objects.cppm callable_objects.py
-28 5 class Add:
-43 14 class Shout:
-54 19 class Whisper(Shout):
-65 24 class Holder:
-89 54 print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
-104 55 print(list(filter(lambda x: x > 1, [1, 2, 3])))
-111 59 print(either(Add(1)), either(lambda x: x + 1))
-118 60 g: Callable[[int, int], int] = make(7)
-136 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
+29 5 class Add:
+44 14 class Shout:
+55 19 class Whisper(Shout):
+66 24 class Holder:
+90 54 print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
+105 55 print(list(filter(lambda x: x > 1, [1, 2, 3])))
+112 59 print(either(Add(1)), either(lambda x: x + 1))
+119 60 g: Callable[[int, int], int] = make(7)
+137 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
 file callable_objects.impl.cpp callable_objects.py
-26 6 def __init__(self, n: int) -> None:
-28 7 self.n = n
-32 9 def __call__(self, x: int, y: int = 0) -> int:
-34 10 self.n += 1
-35 11 return x + y + self.n
-39 15 def __call__(self, s: str) -> str:
-43 16 return s.upper()
-f 40 44 15 __call__
-47 20 def __call__(self, s: str) -> str:
-51 21 return s.lower()
-f 48 52 20 __call__
-55 25 def __init__(self, a: Add, f: Callable[[str], str]) -> None:
-57 26 self.a = a
-58 27 self.f = f
-62 30 def apply(f: Callable[[int], int]) -> int:
-67 31 return f(1)
-f 63 69 30 apply
-72 34 def make(n: int) -> Add:
-76 35 print("make", n)
-77 36 return Add(n)
-f 73 78 34 make
-81 39 def either(g: Add | Callable[[int], int]) -> int:
-86 40 return g(100)
-f 82 96 39 either
-98 54 print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
-f 99 103 54 <lambda>
-f 106 110 54 <lambda>
-112 55 print(list(filter(lambda x: x > 1, [1, 2, 3])))
-117 59 print(either(Add(1)), either(lambda x: x + 1))
-122 60 g: Callable[[int, int], int] = make(7)
-f 123 128 60 <lambda>
-f 131 135 60 <lambda>
-138 48 def main() -> None:
-153 49 s: Shout = Whisper()
-154 50 h = Holder(Add(10), s)
-157 51 print(h.a(5), h.f("Abc"), s("Xyz"))
-161 52 hs: list[Callable[[str], str]] = [Shout(), Whisper(), s]
-165 53 print([f("Mixed") for f in hs])
-173 54 print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
-189 55 print(list(filter(lambda x: x > 1, [1, 2, 3])))
-199 56 m: Add | None = Add(1)
-200 57 if m is not None:
-202 58 print(m(1))
-207 59 print(either(Add(1)), either(lambda x: x + 1))
-215 60 g: Callable[[int, int], int] = make(7)
-221 61 print(g(1, 2), g(1, 2))
-f 139 224 48 main
-226 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
-f 227 231 44 <lambda>
-f 234 238 44 <lambda>
-241 43 a = Add(3)
-247 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
-256 45 print(make(5)(1), a.__call__(4))
-261 64 main()
-f 242 262 1 <module>
-266 43 a = Add(3)
+27 6 def __init__(self, n: int) -> None:
+29 7 self.n = n
+33 9 def __call__(self, x: int, y: int = 0) -> int:
+35 10 self.n += 1
+36 11 return x + y + self.n
+40 15 def __call__(self, s: str) -> str:
+44 16 return s.upper()
+f 41 45 15 __call__
+48 20 def __call__(self, s: str) -> str:
+52 21 return s.lower()
+f 49 53 20 __call__
+56 25 def __init__(self, a: Add, f: Callable[[str], str]) -> None:
+58 26 self.a = a
+59 27 self.f = f
+63 30 def apply(f: Callable[[int], int]) -> int:
+68 31 return f(1)
+f 64 70 30 apply
+73 34 def make(n: int) -> Add:
+77 35 print("make", n)
+78 36 return Add(n)
+f 74 79 34 make
+82 39 def either(g: Add | Callable[[int], int]) -> int:
+87 40 return g(100)
+f 83 97 39 either
+99 54 print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
+f 100 104 54 <lambda>
+f 107 111 54 <lambda>
+113 55 print(list(filter(lambda x: x > 1, [1, 2, 3])))
+118 59 print(either(Add(1)), either(lambda x: x + 1))
+123 60 g: Callable[[int, int], int] = make(7)
+f 124 129 60 <lambda>
+f 132 136 60 <lambda>
+139 48 def main() -> None:
+154 49 s: Shout = Whisper()
+155 50 h = Holder(Add(10), s)
+158 51 print(h.a(5), h.f("Abc"), s("Xyz"))
+162 52 hs: list[Callable[[str], str]] = [Shout(), Whisper(), s]
+166 53 print([f("Mixed") for f in hs])
+174 54 print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
+190 55 print(list(filter(lambda x: x > 1, [1, 2, 3])))
+200 56 m: Add | None = Add(1)
+201 57 if m is not None:
+203 58 print(m(1))
+208 59 print(either(Add(1)), either(lambda x: x + 1))
+216 60 g: Callable[[int, int], int] = make(7)
+222 61 print(g(1, 2), g(1, 2))
+f 140 225 48 main
+227 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
+f 228 232 44 <lambda>
+f 235 239 44 <lambda>
+242 43 a = Add(3)
+248 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
+257 45 print(make(5)(1), a.__call__(4))
+262 64 main()
+f 243 263 1 <module>
+267 43 a = Add(3)

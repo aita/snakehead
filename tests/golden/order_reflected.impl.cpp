@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -89,13 +90,13 @@ SNK_SMALL bool Alone::snk_u_ZuZugt_Zu(Alone* other)
 }
 
 // L54: def made(n: int, dev: bool) -> Version:
-SNK_SMALL Version* made(Int n, bool dev)
+SNK_SMALL Version* made(std::int64_t n, bool dev)
 {
-    SNK_DEF("made", 54, Version*);  SNK_ROOTS(n);
+    SNK_DEF("made", 54, Version*);
 
-    py::print("made", n);  SNK_CHECK_GC(55);
-    return dev ? static_cast<Version*>(py::init(py::make<Dev>(), n))
-            : py::init(py::make<Version>(), n);
+    py::print("made", n);  SNK_GC();
+    return dev ? static_cast<Version*>(py::init(py::make<Dev>(), py::small(n)))
+            : py::init(py::make<Version>(), py::small(n));
 }
 
 // L59: def shown(vs: list[Version]) -> str:

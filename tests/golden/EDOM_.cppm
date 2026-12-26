@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module EDOM_;
@@ -14,7 +15,7 @@ import snakehead;
 namespace snk::EDOM_ {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Object;
 
 }  // namespace snk::EDOM_
 
@@ -24,15 +25,15 @@ export namespace snk::EDOM_ {
 struct Err : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L1: def code() -> int:
-SNK_SMALL Int code();
+SNK_SMALL std::int64_t code();
 
 }  // namespace snk::EDOM_

@@ -2428,8 +2428,8 @@ l 313 317
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_children.cppm threads_children.py
-59 9 class Runs(threading.Thread):
-75 24 class Waits(threading.Thread):
+60 9 class Runs(threading.Thread):
+76 24 class Waits(threading.Thread):
 file threads_children.impl.cpp threads_children.py
 36 10 def __init__(self, who: int) -> None:
 40 11 super().__init__()
@@ -2456,38 +2456,34 @@ f 136 144 30 run
 147 34 def garbage(turns: int) -> int:
 151 35 kept: list[list[int]] = []
 152 36 n = 0
-158 37 for i in range(turns):
-171 38 kept.append([i, i + 1])
-172 39 if len(kept) > 100:
-173 40 n += len(kept)
-174 41 kept = []
-182 38 kept.append([i, i + 1])
-183 39 if len(kept) > 100:
-184 40 n += len(kept)
-185 41 kept = []
-190 42 return n
-f 148 191 34 garbage
-194 45 def main() -> None:
-198 46 threads = [Runs(k) for k in range(4)]
-214 47 for t in threads:
-216 48 t.start()
-219 49 print(garbage(20_000))
-221 50 for t in threads:
-223 51 t.join()
-226 52 print([t.right for t in threads])
-234 53 child = Popen(["sh", "-c", "sleep 0.2; exit 5"])
-255 54 waits = [Waits(child) for _ in range(4)]
-266 55 for w in waits:
-268 56 w.start()
-271 57 print(garbage(20_000))
-273 58 for w in waits:
-275 59 w.join()
-278 60 print([w.code for w in waits], child.returncode)
-f 195 286 45 main
-289 1 """Children that several threads start, talk to and wait for at once: each has its own, and one is waited
-295 4 import subprocess
-296 5 import threading
-297 6 from subprocess import PIPE, Popen
-299 63 main()
-f 290 300 1 <module>
-304 1 """Children that several threads start, talk to and wait for at once: each has its own, and one is waited
+153 37 for i in range(turns):
+156 38 kept.append([i, i + 1])
+157 39 if len(kept) > 100:
+158 40 n += len(kept)
+159 41 kept = []
+163 42 return n
+f 148 164 34 garbage
+167 45 def main() -> None:
+171 46 threads = [Runs(k) for k in range(4)]
+187 47 for t in threads:
+189 48 t.start()
+192 49 print(garbage(20_000))
+194 50 for t in threads:
+196 51 t.join()
+199 52 print([t.right for t in threads])
+207 53 child = Popen(["sh", "-c", "sleep 0.2; exit 5"])
+228 54 waits = [Waits(child) for _ in range(4)]
+239 55 for w in waits:
+241 56 w.start()
+244 57 print(garbage(20_000))
+246 58 for w in waits:
+248 59 w.join()
+251 60 print([w.code for w in waits], child.returncode)
+f 168 259 45 main
+262 1 """Children that several threads start, talk to and wait for at once: each has its own, and one is waited
+268 4 import subprocess
+269 5 import threading
+270 6 from subprocess import PIPE, Popen
+272 63 main()
+f 263 273 1 <module>
+277 1 """Children that several threads start, talk to and wait for at once: each has its own, and one is waited

@@ -42,45 +42,24 @@ SNK_SMALL Int Box::size()
 }
 
 // L24: def make(n: int) -> list[Node | None]:
-list<Node*> make(Int n)
+list<Node*> make(std::int64_t n)
 {
     SNK_DEF("make", 24, list<Node*>);
 
     list<Node*> comp;
-    // L25: [None for _ in range(n)]
-    Int ZuZu25_11_from_1 = Int(0);
-    Int ZuZu25_11_to_1 = n;
-    std::int64_t ZuZu25_11_a_1 = 0;
-    std::int64_t ZuZu25_11_b_1 = 0;
-    bool ZuZu25_11_cut_1 = false;
-    py::range_bounds(ZuZu25_11_from_1, ZuZu25_11_to_1, 1, ZuZu25_11_a_1, ZuZu25_11_b_1, nullptr,
-            &ZuZu25_11_cut_1);
-    if (ZuZu25_11_cut_1) {
-        py::RangeLoop<true> ZuZu25_11_range_1 =
-                py::RangeLoop<true>(ZuZu25_11_from_1, ZuZu25_11_to_1, 1);
-                SNK_GC_WITH(comp, ZuZu25_11_range_1);
-        Int ZuZu25_11_big_1;
-        for (; ZuZu25_11_range_1.next(ZuZu25_11_big_1); ) {
-                    SNK_GC_WITH(comp, ZuZu25_11_range_1, ZuZu25_11_big_1); SNK_POLL(25);
+    for (std::int64_t ZuZu25_11 = 0; ZuZu25_11 < n; ) {  SNK_GC_WITH(comp); SNK_POLL(25);
+        const std::int64_t ZuZu25_11_end_1 = py::range_block_end(ZuZu25_11, n, 1);
+        for (; ZuZu25_11 < ZuZu25_11_end_1; ZuZu25_11++) {  SNK_GC_WITH(comp);
             comp.append(none);
-        }
-                SNK_GC_WITH(comp);
-    } else {
-        for (std::int64_t ZuZu25_11 = ZuZu25_11_a_1; ZuZu25_11 < ZuZu25_11_b_1; ) {
-                    SNK_GC_WITH(comp); SNK_POLL(25);
-            const std::int64_t ZuZu25_11_end_1 = py::range_block_end(ZuZu25_11, ZuZu25_11_b_1, 1);
-            for (; ZuZu25_11 < ZuZu25_11_end_1; ZuZu25_11++) {  SNK_GC_WITH(comp);
-                comp.append(none);
-            }
         }
     }
     return comp;
 }
 
 // L28: def count(xs: list[Node | None]) -> int:
-Int count(list<Node*> xs)
+std::int64_t count(list<Node*> xs)
 {
-    SNK_DEF("count", 28, Int);
+    SNK_DEF("count", 28, std::int64_t);
 
     // L29: return len([x for x in xs if x is not None])
     std::int64_t len_of_comp = 0;
@@ -89,7 +68,7 @@ Int count(list<Node*> xs)
             len_of_comp += 1;
         }
     }
-    return py::small(len_of_comp);
+    return len_of_comp;
 }
 
 // L32: def twice(x: int) -> int:
@@ -110,11 +89,11 @@ void main()
 
     list<Node*> slots = comprehension_none::make(3);  SNK_KEEP(slots); SNK_CHECK_GC(37);
     // L38: print(slots, count(slots))
-    Int count_1 = comprehension_none::count(slots);  SNK_CHECK(38);
+    std::int64_t count_1 = comprehension_none::count(slots);  SNK_CHECK(38);
     py::print(slots, count_1);  SNK_CHECK(38);
     SNK_REQUIRE(slots.put(1, py::init_rooted(py::make<Node>(), 5)), 39);  SNK_GC(); SNK_GC();
     // L40: print(slots, count(slots))
-    Int count_2 = comprehension_none::count(slots);  SNK_CHECK(40);
+    std::int64_t count_2 = comprehension_none::count(slots);  SNK_CHECK(40);
     py::print(slots, count_2);  SNK_DROP(slots); SNK_CHECK_GC(40);
 
     list<list<Node*>> comp;  SNK_KEEP(comp);
@@ -212,7 +191,7 @@ void main()
     for (std::int64_t ZuZu61_16 = 0; ZuZu61_16 < 4; ZuZu61_16++) {  SNK_GC();
         comp_8.append(none);
     }
-    Int count_3 = comprehension_none::count(comp_8);  SNK_DROP(comp_8); SNK_CHECK(61);
+    std::int64_t count_3 = comprehension_none::count(comp_8);  SNK_DROP(comp_8); SNK_CHECK(61);
     py::print(count_3);  SNK_CHECK_GC(61);
 }
 

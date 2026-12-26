@@ -9,6 +9,7 @@
 // encodings: each result and the position, as CPython's. (A write or a truncate() follows a seek.)
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -55,7 +56,7 @@ inline str PATH{};
 inline list<str> TEXT_ = list<str>::of_object(nullptr);
 
 // L12: def mixed(size: int, newline: str | None, encoding: str, seed: int) -> None:
-void mixed(Int size, Optional<str> newline, str encoding, Int seed);
+void mixed(Int size, Optional<str> newline, str encoding, std::int64_t seed);
 
 // L49: def main() -> None:
 void main();

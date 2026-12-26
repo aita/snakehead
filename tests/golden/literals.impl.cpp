@@ -45,9 +45,9 @@ str Job::str_()
 }
 
 // L20: def speed(m: Literal["fast", "slow"]) -> int:
-SNK_SMALL Int speed(str m)
+SNK_SMALL std::int64_t speed(str m)
 {
-    SNK_DEF("speed", 20, Int);
+    SNK_DEF("speed", 20, std::int64_t);
 
     if (m == "fast") {
         return 10;
@@ -60,7 +60,7 @@ SNK_SMALL Int speed(str m)
 }
 
 // L29: def pick(n: int) -> Literal["fast", "slow"]:
-SNK_SMALL str pick(Int n)
+SNK_SMALL str pick(std::int64_t n)
 {
     if (n > 2) {
         return "fast";
@@ -125,15 +125,15 @@ void main()
 
     str m = "fast";
     // L75: print(m, speed(m), speed("slow"))
-    Int speed_1 = literals::speed(m);  SNK_CHECK(75);
-    Int speed_2 = literals::speed("slow");  SNK_CHECK(75);
+    std::int64_t speed_1 = literals::speed(m);  SNK_CHECK(75);
+    std::int64_t speed_2 = literals::speed("slow");  SNK_CHECK(75);
             SNK_ROOTS((str) x, (py::shadow::ErasedWide) held, (Color) c,
                     (py::shadow::ErasedWide) held_2, (Int) d, (str) value_1, (Job*) j,
                     (list<str>) modes, (list<Int>) comp, (str) k, (Int) level, (str) choice);
     py::print(m, speed_1, speed_2);  SNK_CHECK_GC(75);
     str x = literals::pick(5);  SNK_KEEP(x);
     // L77: print(x, speed(x))
-    Int speed_3 = literals::speed(x);  SNK_CHECK(77);
+    std::int64_t speed_3 = literals::speed(x);  SNK_CHECK(77);
     py::print(x, speed_3);  SNK_CHECK_GC(77);
     x = literals::pick(1);  SNK_KEEP(x);
     py::print(x, py::len(x), x.upper());  SNK_DROP(x); SNK_CHECK_GC(79);
@@ -168,15 +168,15 @@ void main()
     j->mode = py::stored<str>(j, "fast");
     // L89: print(j.mode, speed(j.mode))
     str snk_u = j->mode;
-    Int speed_4 = literals::speed(j->mode);  SNK_DROP(j); SNK_CHECK(89);
+    std::int64_t speed_4 = literals::speed(j->mode);  SNK_DROP(j); SNK_CHECK(89);
     py::print(snk_u, speed_4);  SNK_CHECK_GC(89);
     list<str> modes{"fast", "slow"};  SNK_KEEP(modes);
     modes.append("fast");
     // L92: print(modes, [speed(k) for k in modes])
     list<Int> comp;  SNK_KEEP(comp);
     for (str k : modes) {  SNK_KEEP(k); SNK_GC_POLL(92);
-        Int speed_5 = literals::speed(k);  SNK_CHECK(92);
-        comp.append(speed_5);
+        std::int64_t speed_5 = literals::speed(k);  SNK_CHECK(92);
+        comp.append(py::small(speed_5));
     }
     py::print(modes, comp);  SNK_DROP(modes, comp); SNK_CHECK_GC(92);
     dict<str, Int> counts = dict<str, Int>{{"fast", 0}};

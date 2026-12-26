@@ -52,28 +52,28 @@ f 168 175 70 late
 f 179 188 85 recursive
 190 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
 196 6 W = 3
-212 7 H: int = W * 2
-214 18 def __init__(self, n: int = W) -> None:
-217 28 ORIGIN = P(1)
-219 31 def f(w: int = W, h: int = H + 1) -> int:
-225 35 def g(p: P = ORIGIN, *, q: "P | None" = P(50), k: int = noisy(1)) -> int:
-235 43 def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
-243 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
-250 56 def n(self, item: Item = Item("i", [])) -> Item:
-253 50 seen: list[str] = []
-256 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
-262 66 W = 9
-263 67 H = 0
-265 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
-276 75 print(f(), f(1), f(h=2), P().n)
-283 76 print(g(), g(), g(P(9)), g(q=None), ORIGIN.n)
-296 77 print(h(), h(), h([5]), h())
-305 78 c = C()
-307 79 print(c.m(), c.m(5), c.m(names=[]), c.n(), c.n() is c.n())
-329 80 print(D().m(), D().m(), c.m())
-337 81 W = 100
-339 82 print(late(), late(1), late())
-349 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
-353 92 print(recursive(3), recursive(2), recursive(1, []))
-f 197 363 1 <module>
-367 6 W = 3
+211 7 H: int = W * 2
+213 18 def __init__(self, n: int = W) -> None:
+216 28 ORIGIN = P(1)
+218 31 def f(w: int = W, h: int = H + 1) -> int:
+224 35 def g(p: P = ORIGIN, *, q: "P | None" = P(50), k: int = noisy(1)) -> int:
+234 43 def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
+242 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
+249 56 def n(self, item: Item = Item("i", [])) -> Item:
+252 50 seen: list[str] = []
+255 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
+261 66 W = 9
+262 67 H = 0
+264 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
+275 75 print(f(), f(1), f(h=2), P().n)
+282 76 print(g(), g(), g(P(9)), g(q=None), ORIGIN.n)
+295 77 print(h(), h(), h([5]), h())
+304 78 c = C()
+306 79 print(c.m(), c.m(5), c.m(names=[]), c.n(), c.n() is c.n())
+328 80 print(D().m(), D().m(), c.m())
+336 81 W = 100
+338 82 print(late(), late(1), late())
+348 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
+352 92 print(recursive(3), recursive(2), recursive(1, []))
+f 197 362 1 <module>
+366 6 W = 3

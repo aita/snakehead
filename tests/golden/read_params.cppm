@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -503,10 +504,10 @@ str snk_h_ov1_words(tuple_of<str> xs, str sep = "-");
 str snk_h_ov2_words(Iterator<str>* xs, str sep = "-");
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-Int count(list<Int> xs, fn<bool(Int)> keep);
+std::int64_t count(list<Int> xs, fn<bool(Int)> keep);
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-Int snk_h_ov1_count(tuple_of<Int> xs, fn<bool(Int)> keep);
+std::int64_t snk_h_ov1_count(tuple_of<Int> xs, fn<bool(Int)> keep);
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
 Int snk_h_ov2_count(Iterator<Int>* xs, fn<bool(Int)> keep);

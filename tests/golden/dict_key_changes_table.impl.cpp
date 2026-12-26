@@ -30,9 +30,9 @@ void Box::init_()
 }
 
 // L13: def __init__(self, n: int, name: str) -> None:
-void Key::init_(Int n, str name)
+void Key::init_(std::int64_t n, str name)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->name = py::stored<str>(this, name);
 }
 
@@ -48,8 +48,7 @@ bool Key::eq_(Key* other)
             const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 dict_key_changes_table::BOX->d.set(
-                        py::init(py::make<Key>(), py::small(1000 + i), py::format("x", i)), i);
-                        SNK_CHECK(21);
+                        py::init(py::make<Key>(), 1000 + i, py::format("x", i)), i);  SNK_CHECK(21);
             }
         }
     }
@@ -59,7 +58,7 @@ bool Key::eq_(Key* other)
 // L24: def __hash__(self) -> int:
 Int Key::hash_()
 {
-    return py::small(static_cast<std::int64_t>(this->n.low_bits() & 7ULL));
+    return py::small(py::mod64(this->n, 8));
 }
 
 // L29: def __init__(self) -> None:
@@ -72,9 +71,9 @@ void Clear::init_()
 }
 
 // L38: def __init__(self, n: int) -> None:
-void Key2::init_(Int n)
+void Key2::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L41: def __eq__(self, other: object) -> bool:
@@ -107,8 +106,7 @@ void main()
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(53);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            d.set(py::init(py::make<Key>(), py::small(8 * i), py::format("k", i)), i);
-                    SNK_CHECK(54);
+            d.set(py::init(py::make<Key>(), 8 * i, py::format("k", i)), i);  SNK_CHECK(54);
         }
     }
     dict_key_changes_table::BOX->armed = true;
@@ -128,7 +126,7 @@ void main()
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(61);
         const std::int64_t i_end_2 = py::range_block_end(i, 5, 1);
         for (; i < i_end_2; i++) {  SNK_GC();
-            e.set(py::init(py::make<Key2>(), py::small(i)), i);  SNK_CHECK(62);
+            e.set(py::init(py::make<Key2>(), i), i);  SNK_CHECK(62);
         }
     }
     dict_key_changes_table::CLEAR->armed = true;
@@ -139,7 +137,7 @@ void main()
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(65);
         const std::int64_t i_end_3 = py::range_block_end(i, 5, 1);
         for (; i < i_end_3; i++) {  SNK_GC();
-            e.set(py::init(py::make<Key2>(), py::small(i)), i);  SNK_CHECK(66);
+            e.set(py::init(py::make<Key2>(), i), i);  SNK_CHECK(66);
         }
     }
     dict_key_changes_table::CLEAR->armed = true;
@@ -148,7 +146,7 @@ void main()
     Int tmp_6 = py::len(e);  SNK_KEEP(tmp_6); SNK_CHECK(69);
     list<Int> comp;  SNK_KEEP(comp);
     for (Key2* k : e) {  SNK_KEEP(k); SNK_GC_POLL(69);
-        comp.append(k->n);
+        comp.append(py::small(k->n));
     }
             SNK_DROP(e);
     py::print(tmp_6, comp);  SNK_DROP(comp); SNK_CHECK_GC(69);

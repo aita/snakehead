@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -93,7 +94,7 @@ struct Bag_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L6: def tr(n: int, x: int) -> int:
-SNK_SMALL Int tr(Int n, Int x);
+SNK_SMALL Int tr(std::int64_t n, Int x);
 
 // L27: def bad() -> int:
 Int bad();

@@ -7,6 +7,7 @@
 // gc: a collection asked for, and the automatic ones held off.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module gc_module;
@@ -26,21 +27,21 @@ export namespace snk::gc_module {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Node> me{};
 
     // L12: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L17: def churn(rounds: int) -> int:
-Int churn(Int rounds);
+Int churn(std::int64_t rounds);
 
 // L26: def held(rounds: int) -> int:
 // With the collections held off, put back whatever happens.
-Int held(Int rounds);
+Int held(std::int64_t rounds);
 
 // L35: def figures() -> None:
 // Whether the collector ran, as its count of collections says.

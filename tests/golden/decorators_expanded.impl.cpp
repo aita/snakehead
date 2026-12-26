@@ -173,12 +173,12 @@ Int snk_u_Zudecorated_decZd_2(Int x)
 namespace snk::decorators_expanded {
 
 // L59: twice @add(10, m=2) def dec(x: int) -> int:
-SNK_SMALL Int dec(Int x)
+SNK_SMALL Int dec(std::int64_t x)
 {
     SNK_DEF("wrapper", 59, Int);  SNK_ROOTS((Int) _decorated_dec_2_1);
 
     // L15: return f(f(x))
-    Int _decorated_dec_2_1 = decorators_expanded::snk_u_Zudecorated_decZd_2(x);
+    Int _decorated_dec_2_1 = decorators_expanded::snk_u_Zudecorated_decZd_2(py::small(x));
             SNK_KEEP(_decorated_dec_2_1); SNK_CHECK_GC(15);
     Int _decorated_dec_2_2 = decorators_expanded::snk_u_Zudecorated_decZd_2(_decorated_dec_2_1);
             SNK_CHECK(15);
@@ -284,19 +284,19 @@ SNK_SMALL void nothing()
 namespace snk::decorators_expanded {
 
 // L81: @twice def down(n: int) -> int:
-Int _decorated_down(Int n)
+std::int64_t _decorated_down(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("down", 81, Int);
+    SNK_DEF_RECURSIVE("down", 81, std::int64_t);
 
     // L83: return 0 if n <= 0 else down(n - 1)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) down_1);
+    Int value_1;  SNK_ROOTS(value_1);
     if (n <= 0) {
         value_1 = Int(0);  SNK_KEEP(value_1);
     } else {
-        Int down_1 = decorators_expanded::down(n - 1);  SNK_KEEP(down_1); SNK_CHECK_GC(83);
-        value_1 = down_1;  SNK_KEEP(value_1);
+        std::int64_t down_1 = decorators_expanded::down(n - 1);  SNK_CHECK_GC(83);
+        value_1 = Int(down_1);  SNK_KEEP(value_1);
     }
-    return value_1;
+    return value_1.value();
 }
 
 }  // namespace snk::decorators_expanded
@@ -304,14 +304,14 @@ Int _decorated_down(Int n)
 namespace snk::decorators_expanded {
 
 // L81: twice def down(n: int) -> int:
-Int down(Int x)
+std::int64_t down(std::int64_t x)
 {
-    SNK_DEF_RECURSIVE("wrapper", 81, Int);  SNK_ROOTS((Int) _decorated_down_1);
+    SNK_DEF_RECURSIVE("wrapper", 81, std::int64_t);
 
     // L15: return f(f(x))
-    Int _decorated_down_1 = decorators_expanded::_decorated_down(x);
-            SNK_KEEP(_decorated_down_1); SNK_CHECK_GC(15);
-    Int _decorated_down_2 = decorators_expanded::_decorated_down(_decorated_down_1);  SNK_CHECK(15);
+    std::int64_t _decorated_down_1 = decorators_expanded::_decorated_down(x);  SNK_CHECK_GC(15);
+    std::int64_t _decorated_down_2 = decorators_expanded::_decorated_down(_decorated_down_1);
+            SNK_CHECK(15);
     return _decorated_down_2;
 }
 
@@ -326,7 +326,7 @@ void main()
                     (fn<Int(Int)>) g, (list<Int>) comp, (list<Int>) comp_2, (Int) elt,
                     (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1);
     Int dec_1 = decorators_expanded::dec(5);  SNK_KEEP(dec_1); SNK_CHECK_GC(87);
-    Int down_1 = decorators_expanded::down(3);  SNK_CHECK(87);
+    std::int64_t down_1 = decorators_expanded::down(3);  SNK_CHECK(87);
     py::print(inc_1, dec_1, down_1);  SNK_CHECK_GC(87);
     // L88: print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
     str area_1 = decorators_expanded::area(3, 2, tuple_of<Int>(), "cm");

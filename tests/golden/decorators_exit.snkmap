@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file decorators_exit.cppm decorators_exit.py
-29 25 class Plain:
-41 38 class One:
-55 46 class Logged:
-76 56 class Typed:
+30 25 class Plain:
+42 38 class One:
+56 46 class Logged:
+77 56 class Typed:
 file decorators_exit.impl.cpp decorators_exit.py
 27 39 def __enter__(self) -> "One":
 29 40 return self

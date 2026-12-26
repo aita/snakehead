@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_fall_off;
@@ -25,23 +26,23 @@ export namespace snk::dynamic_fall_off {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     Any dyn_attrs_{};
 
     // L26: def __init__(self, v):
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L29: def get(self, want):
-    SNK_SMALL Any get(Int want);
+    SNK_SMALL Any get(std::int64_t want);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L5: def sign(x):
-SNK_SMALL Any sign(Int x);
+SNK_SMALL Any sign(std::int64_t x);
 
 // L12: def find(xs, y):
-Any find(list<Int> xs, Int y);
+Any find(list<Int> xs, std::int64_t y);
 
 // L18: def tried(s):
 Any tried(str s);
@@ -70,30 +71,19 @@ void snk_h_start();
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Box_fields_[] = {
-    {"v", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->v); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Box*>(o)->v = py::stored<Int>(o, x); }, true},
+    {"v", [](Object* o) -> Any { return py::box(Int(static_cast<Box*>(o)->v)); }, nullptr, true},
 };
 inline const py::dyn::Param snk_dyn_Box_params0_[] = {{"v", 0, false}};
 inline const py::dyn::Param snk_dyn_Box_params1_[] = {{"want", 0, false}};
 inline const py::dyn::Method snk_dyn_Box_methods_[] = {
-    {"__init__", snk_dyn_Box_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Box*>(o)->init_(a0_); return Any(); }},
-    {"get", snk_dyn_Box_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return static_cast<Box*>(o)->get(a0_); }},
+    {"__init__", snk_dyn_Box_params0_, 1, nullptr},
+    {"get", snk_dyn_Box_params1_, 1, nullptr},
 };
 inline const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
         snk_dyn_Box_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Box>(), a0_))); },
-        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
+        nullptr, "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_fall_off

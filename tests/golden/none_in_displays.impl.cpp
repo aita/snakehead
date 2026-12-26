@@ -30,15 +30,15 @@ using py::operator*;
 constexpr const char* snk_file_ = "none_in_displays.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Shape::init_(Int n)
+SNK_SMALL void Shape::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L18: def area(s: Shape | None) -> int:
-SNK_SMALL Int area(Shape* s)
+SNK_SMALL std::int64_t area(Shape* s)
 {
-    return s == none ? Int(0) : s->n * s->n;
+    return (s == none ? Int(0) : Int(s->n * s->n)).value();
 }
 
 // L22: def main() -> None:

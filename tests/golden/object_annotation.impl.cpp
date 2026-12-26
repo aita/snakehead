@@ -9,6 +9,7 @@
 // type arguments and returns, narrowed with isinstance.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module object_annotation;
@@ -57,9 +58,9 @@ SNK_SMALL str f(Any x)
 }
 
 // L22: def g(xs: list[object]) -> int:
-SNK_SMALL Int g(list<Any> xs)
+SNK_SMALL std::int64_t g(list<Any> xs)
 {
-    return py::len(xs);
+    return py::len(xs).value();
 }
 
 // L26: def h(a: Any) -> object:
@@ -73,7 +74,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<N>) n_obj, (py::shadow::ErasedWide) held, (Int) n_1, (str) f_1, (str) f_2,
-            (str) f_3, (Int) snk_u, (str) f_4);
+            (str) f_3, (str) f_4);
 
     py::stack<N> n_obj;  SNK_KEEP(n_obj);
 
@@ -91,8 +92,8 @@ void snk_h_top()
     str f_1 = object_annotation::f(py::box(Int(1)));  SNK_KEEP(f_1); SNK_CHECK_GC(33);
     str f_2 = object_annotation::f(py::box(str("a")));  SNK_KEEP(f_2); SNK_CHECK_GC(33);
     str f_3 = object_annotation::f(py::box(1.5));  SNK_KEEP(f_3); SNK_CHECK_GC(33);
-    Int snk_u = object_annotation::g(list<Any>{py::box(Int(1)), py::box(str("b"))});
-            SNK_KEEP(snk_u); SNK_GC();
+    std::int64_t snk_u = object_annotation::g(list<Any>{py::box(Int(1)), py::box(str("b"))});
+            SNK_GC();
     str f_4 = object_annotation::f(object_annotation::h(py::box(Int(4))));
             SNK_KEEP(f_4); SNK_CHECK_GC(33);
     str f_5 = object_annotation::f(object_annotation::y);  SNK_CHECK(33);

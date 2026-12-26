@@ -21,9 +21,9 @@ using py::Any, py::Int, py::KeyError, py::dict, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "escape_kept_operands.py";
 
 // L13: def __init__(self, n: int) -> None:
-void Base::init_(Int n)
+void Base::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L16: def __eq__(self, o: object) -> bool:
@@ -39,7 +39,7 @@ Int Base::hash_()
 {
     py::Unrooted unrooted_;
     escape_kept_operands::KEPT.append(this);
-    return this->n;
+    return py::small(this->n);
 }
 
 // L26: def __lt__(self, o: "Base") -> bool:
@@ -99,15 +99,14 @@ str Derived::name()
 }
 
 // L7: def churn(n: int) -> int:
-Int churn(Int n)
+Int churn(std::int64_t n)
 {
     SNK_DEF("churn", 7, Int);
 
-    list<Int> comp;  SNK_ROOTS(n, comp);
+    list<Int> comp;  SNK_ROOTS(comp);
     for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
-        comp.append(n + py::small(i));
+        comp.append(py::small(n + i));
     }
-            SNK_DROP(n);
     list<Int> xs = comp;  SNK_DROP(comp);
     return py::list_sum(xs);
 }
@@ -200,7 +199,7 @@ SNK_SMALL str derived_name()
 }
 
 // L91: def optional_str(k: int) -> str:
-SNK_SMALL str optional_str(Int k)
+SNK_SMALL str optional_str(std::int64_t k)
 {
     SNK_DEF("optional_str", 91, str);
 
@@ -255,13 +254,13 @@ SNK_SMALL void remove()
 }
 
 // L117: def key_of(i: int) -> str:
-str key_of(Int i)
+str key_of(std::int64_t i)
 {
     SNK_DEF("key_of", 117, str);
 
     str result = {};
     bool returning = false;
-            SNK_ROOTS(i, result, (Int) look_up_1, (Any) item_1, (Any) k, (Base*) tmp_1, (Int) tmp_2,
+            SNK_ROOTS(result, (Int) look_up_1, (Any) item_1, (Any) k, (Base*) tmp_1, (Int) tmp_2,
                     (Base*) tmp_3, (str) value_1);
     SNK_TRY {
         if (i == 0) {
@@ -300,10 +299,10 @@ str key_of(Int i)
 }
 
 // L133: def show(i: int) -> None:
-void show(Int i)
+void show(std::int64_t i)
 {
     SNK_DEF("show", 133, void);
-    SNK_ROOTS(i, (list<Int>) comp, (py::shadow::ErasedWide) held, (Base*) k, (list<str>) comp_2,
+    SNK_ROOTS((list<Int>) comp, (py::shadow::ErasedWide) held, (Base*) k, (list<str>) comp_2,
             (py::shadow::ErasedWide) held_2, (Base*) k_2);
 
     escape_kept_operands::churn(i);  SNK_CHECK_GC(134);
@@ -312,7 +311,7 @@ void show(Int i)
     {
         auto&& held = escape_kept_operands::KEPT;  SNK_KEEP(held);
         for (Base* k : held) {  SNK_KEEP(k); SNK_GC_POLL(135);
-            comp.append(k->n);
+            comp.append(py::small(k->n));
         }
     }
     list<str> comp_2;  SNK_KEEP(comp_2);
@@ -324,7 +323,7 @@ void show(Int i)
             comp_2.append(name_1);
         }
     }
-    py::print(i, comp, comp_2);  SNK_DROP(i, comp, comp_2); SNK_CHECK_GC(135);
+    py::print(i, comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(135);
 }
 
 // L138: def main() -> None:
@@ -377,7 +376,7 @@ void main()
                 bool in_list_1 = escape_kept_operands::in_list();  SNK_CHECK(151);
                 py::print(in_list_1);
             }
-            escape_kept_operands::show(py::small(i));  SNK_CHECK(152);
+            escape_kept_operands::show(i);  SNK_CHECK(152);
         }
     }
     // L153: print([key_of(i) for i in range(3)])
@@ -385,7 +384,7 @@ void main()
     for (std::int64_t i_2 = 0; i_2 < 3; ) {  SNK_GC_POLL(153);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 3, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            str key_of_1 = escape_kept_operands::key_of(py::small(i_2));  SNK_CHECK(153);
+            str key_of_1 = escape_kept_operands::key_of(i_2);  SNK_CHECK(153);
             comp.append(key_of_1);
         }
     }

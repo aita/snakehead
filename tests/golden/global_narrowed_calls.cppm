@@ -9,6 +9,7 @@
 // test and the read: here one has, in every place it can.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module global_narrowed_calls;
@@ -28,11 +29,11 @@ export namespace snk::global_narrowed_calls {
 struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
-    SNK_SMALL Int go();
+    SNK_SMALL std::int64_t go();
 
     void trace_fields(py::Tracer& t) const;
 };

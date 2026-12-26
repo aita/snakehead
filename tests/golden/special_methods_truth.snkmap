@@ -500,10 +500,10 @@ file collections.impl.cpp ../../stdlib/collections.py
 71 45 fits = -sys.maxsize - 1 <= i <= sys.maxsize
 73 46 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
 file special_methods_truth.cppm special_methods_truth.py
-30 6 class A:
-45 14 class B(A):
-65 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
-72 53 f: defaultdict[str, float] = defaultdict(float)
+31 6 class A:
+46 14 class B(A):
+66 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
+73 53 f: defaultdict[str, float] = defaultdict(float)
 file special_methods_truth.impl.cpp special_methods_truth.py
 29 7 def __init__(self, n: int) -> None:
 31 8 self.n = n

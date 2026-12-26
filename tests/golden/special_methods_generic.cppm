@@ -9,6 +9,7 @@
 // and shown by a generic class's __repr__, and classes given where a Callable is expected.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -34,10 +35,10 @@ template <class T> struct Box;
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L12: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(P* other);

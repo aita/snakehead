@@ -22,14 +22,14 @@ namespace py = snakehead;
 using py::BaseException, py::Exception, py::Int, py::list, py::str;
 
 // L70: def __init__(self, name: str, n: int) -> None:
-SNK_SMALL void Named::init_(str name, Int n)
+SNK_SMALL void Named::init_(str name, std::int64_t n)
 {
-    SNK_DEF("__init__", 70, void);  SNK_ROOTS(this, name, n, (str) value_1);
+    SNK_DEF("__init__", 70, void);  SNK_ROOTS(this, name, (str) value_1);
 
     // L71: super().__init__(name * n)
     str value_1 = name * n;  SNK_KEEP(value_1); SNK_DROP(name); SNK_CHECK_GC(71);
     Box<str>::init_(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(71);
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L74: def get(self) -> str:
@@ -55,9 +55,9 @@ SNK_SMALL str Words::join()
 }
 
 // L119: def __init__(self, w: int) -> None:
-SNK_SMALL void Item::init_(Int w)
+SNK_SMALL void Item::init_(std::int64_t w)
 {
-    this->w = py::stored<Int>(this, w);
+    this->w = w;
 }
 
 // L124: def weight(self) -> int:
@@ -66,12 +66,12 @@ Int ItemBox::weight()
     SNK_DEF("weight", 124, Int);
 
     // L125: return self.item.w + sum([i.w for i in self.log])
-    Int tmp_1 = this->item->w;
-    Int sum_of_comp = 0;
-    for (Item* i : this->log) {  SNK_GC_WITH(this, tmp_1, sum_of_comp, i); SNK_POLL(125);
-        sum_of_comp = py::own::add<1>(sum_of_comp, i->w);
+    std::int64_t tmp_1 = this->item->w;
+    std::int64_t sum_of_comp = 0;
+    for (Item* i : this->log) {  SNK_POLL(125);
+        sum_of_comp += i->w;
     }
-    return tmp_1 + sum_of_comp;
+    return py::small(tmp_1 + sum_of_comp);
 }
 
 // L56: def double(self) -> int:
@@ -139,12 +139,12 @@ void main()
             (Int) snk_u_1, (list<Int>) snk_u_2, (IntBox*) tmp_1, (Int) double_2, (Box<Int>*) box_1,
             (Deep*) deep_1, (list<Box<Int>*>) boxes, (Box<Int>*) x, (str) show_3, (Int) get_2,
             (Int) total_1, (Box<Int>*) item_2, (Int) get_3, (Named*) n, (str) get_5, (str) snk_u_3,
-            (Int) snk_u_4, (str) show_4, (str) kind_1, (Stack<str>*) s, (list<str>) snk_u_5,
-            (Int) snk_u_6, (Stack<Int>*) t, (Pairs<str, double>*) p, (str) key_1, (Words*) w,
-            (str) first_2, (str) join_1, (ItemBox*) itembox_1, (str) info_1, (IntBox*) intbox_1,
-            (str) info_2, (Box<str>*) box_2, (str) info_3, (Deep*) deep_2, (Int) snk_u_7,
-            (Named*) named_1, (list<bool>) comp, (Box<Int>*) x_2, (IntBox*) intbox_2, (Int) get_6,
-            (Deep*) deep_3, (IntFault*) intfault_1, (Int) print_arg1);
+            (str) show_4, (str) kind_1, (Stack<str>*) s, (list<str>) snk_u_5, (Int) snk_u_6,
+            (Stack<Int>*) t, (Pairs<str, double>*) p, (str) key_1, (Words*) w, (str) first_2,
+            (str) join_1, (ItemBox*) itembox_1, (str) info_1, (IntBox*) intbox_1, (str) info_2,
+            (Box<str>*) box_2, (str) info_3, (Deep*) deep_2, (Int) snk_u_7, (Named*) named_1,
+            (list<bool>) comp, (Box<Int>*) x_2, (IntBox*) intbox_2, (Int) get_6, (Deep*) deep_3,
+            (IntFault*) intfault_1, (Int) print_arg1);
 
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
     py::stack<Stack<str>> stack_obj;  SNK_KEEP(stack_obj);
@@ -201,7 +201,7 @@ void main()
     // L162: print(n.get(), n.item, n.n, n.show(), Named.kind(), IntBox.kind())
     str get_5 = n->get();  SNK_KEEP(get_5); SNK_CHECK(162);
     str snk_u_3 = n->item;  SNK_KEEP(snk_u_3);
-    Int snk_u_4 = n->n;  SNK_KEEP(snk_u_4);
+    std::int64_t snk_u_4 = n->n;
     str show_4 = n->show();  SNK_KEEP(show_4); SNK_DROP(n); SNK_CHECK(162);
     str kind_1 = py::class_object<Named>()->kind();  SNK_KEEP(kind_1); SNK_GC();
     py::print(get_5, snk_u_3, snk_u_4, show_4, kind_1, py::class_object<IntBox>()->kind());

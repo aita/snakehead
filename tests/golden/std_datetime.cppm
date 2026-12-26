@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -58,7 +59,7 @@ struct Fixed : ::snk::datetime::snk_h_type_tzinfo {
     str _label{};
 
     // L8: def __init__(self, minutes: int, name: str) -> None:
-    SNK_SMALL void init_(Int minutes, str name);
+    SNK_SMALL void init_(std::int64_t minutes, str name);
 
     // L12: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
     SNK_SMALL ::snk::datetime::timedelta* utcoffset(::snk::datetime::datetime* dt) override;

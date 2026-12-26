@@ -79,7 +79,7 @@ B* B::go()
 }
 
 // L65: class B(A):
-SNK_SMALL Int B::snk_h_get1_w()
+SNK_SMALL std::int64_t B::snk_h_get1_w()
 {
     return B::w;
 }
@@ -91,36 +91,16 @@ void A::init_()
 }
 
 // L46: def each(self, k: int) -> Self:
-A* A::each(Int k)
+A* A::each(std::int64_t k)
 {
     SNK_DEF("each", 46, A*);
 
     fn<void(Int)> add = add_closure_0{this};
-    fn<A*()> f = lambda_closure_1{this};
-    // L50: for i in range(k):
-    //          add(i)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = k;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(add, f, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(50);
-            add(i_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(50);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                add(Int(i));
-            }
+    fn<A*()> f = lambda_closure_1{this};  SNK_ROOTS(add, f);
+    for (std::int64_t i = 0; i < k; ) {  SNK_GC_POLL(50);
+        const std::int64_t i_end_1 = py::range_block_end(i, k, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            add(Int(i));
         }
     }
             SNK_DROP(add);
@@ -164,7 +144,7 @@ void main()
 {
     SNK_DEF("main", 72, void);
     SNK_ROOTS((E*) of_1, (F*) tmp_1, (F*) tmp_2, (str) tmp_3, (Box<Int>*) b, (Int) snk_u,
-            (Int) snk_u_1, (Int) snk_u_4, (B*) tmp_4, (Int) snk_u_5);
+            (Int) snk_u_1, (Int) snk_u_4, (B*) tmp_4);
 
     SNK_TRY {
         // L74: raise F.of(3).tagged("note")
@@ -196,7 +176,7 @@ void main()
     Int snk_u_4 = go_1->v;  SNK_KEEP(snk_u_4);
     A* each_1 = py::init(py::make<B>())->each(2);  SNK_CHECK(80);
     B* tmp_4 = py::narrow_object<B, A>(each_1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(80);
-    Int snk_u_5 = tmp_4->snk_h_get1_w();  SNK_KEEP(snk_u_5); SNK_DROP(tmp_4);
+    std::int64_t snk_u_5 = tmp_4->snk_h_get1_w();  SNK_DROP(tmp_4);
     py::print(snk_u_4, snk_u_5, std::get<1>(py::init(py::make<A>())->pair()));  SNK_CHECK_GC(80);
 }
 

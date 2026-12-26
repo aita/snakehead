@@ -276,11 +276,11 @@ void show(::snk::snakehead_slice::slice* s)
 }
 
 // L45: def noisy(n: int) -> int:
-SNK_SMALL Int noisy(Int n)
+SNK_SMALL std::int64_t noisy(std::int64_t n)
 {
-    SNK_DEF("noisy", 45, Int);
+    SNK_DEF("noisy", 45, std::int64_t);
 
-    py::print("noisy", n);  SNK_CHECK(46);
+    py::print("noisy", n);
     return n;
 }
 
@@ -552,11 +552,11 @@ void main()
             r->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<1>, slice_3});
             SNK_KEEP(_getitem_4); SNK_DROP(slice_3); SNK_CHECK(77);
-    Int noisy_1 = slice_objects::noisy(0);  SNK_CHECK(77);
+    std::int64_t noisy_1 = slice_objects::noisy(0);  SNK_CHECK(77);
     Optional<Int> a = Optional<Int>{py::some, noisy_1};
-    Int noisy_2 = slice_objects::noisy(3);  SNK_CHECK(77);
+    std::int64_t noisy_2 = slice_objects::noisy(3);  SNK_CHECK(77);
     Optional<Int> tmp_1 = Optional<Int>{py::some, noisy_2};
-    Int noisy_3 = slice_objects::noisy(2);  SNK_CHECK(77);
+    std::int64_t noisy_3 = slice_objects::noisy(2);  SNK_CHECK(77);
     Optional<Int> tmp_2 = Optional<Int>{py::some, noisy_3};
     tuple_of<Optional<Int>> rest = tuple_of<Optional<Int>>{tmp_1, tmp_2};
     ::snk::snakehead_slice::slice* slice_4 =

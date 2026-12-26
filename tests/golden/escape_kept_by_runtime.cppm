@@ -28,9 +28,9 @@ export namespace snk::escape_kept_by_runtime {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     Int hash_();
 
@@ -45,7 +45,7 @@ inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -53,7 +53,7 @@ struct R : Object {
     // (object.__format__: str(self), for an empty spec)
     str format_(str);
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     SNK_SMALL str repr_();
 
@@ -64,12 +64,12 @@ struct R : Object {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // (object.__format__: str(self), for an empty spec)
     str format_(str);
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     SNK_SMALL str str_();
 
@@ -81,10 +81,11 @@ inline list<R*> REPR = list<R*>::of_object(nullptr);
 inline list<T*> STR = list<T*>::of_object(nullptr);
 
 // L40: def use(how: int, n: int, s: set[K], d: dict[K, int], fs: frozenset[K], xs: list[K]) -> str:
-str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> xs);
+str use(std::int64_t how, std::int64_t n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs,
+        list<K*> xs);
 
 // L71: def burn(n: int) -> int:
-Int burn(Int n);
+Int burn(std::int64_t n);
 
 // L76: def main() -> None:
 void main();

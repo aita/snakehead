@@ -80,10 +80,10 @@ struct guarded final : Generator<Int, py::NoneType, py::NoneType> {
 
 // L29: @noalloc
 // L30: def capped(n: int) -> int:
-SNK_SMALL Int capped(Int n);
+SNK_SMALL std::int64_t capped(std::int64_t n);
 
 // L36: def take_all(stocks: list[Stock], n: int) -> int:
-Int take_all(list<::snk::inventory::Stock*> stocks, Int n);
+std::int64_t take_all(list<::snk::inventory::Stock*> stocks, std::int64_t n);
 
 // L46: def main() -> None:
 void main();

@@ -24,72 +24,41 @@ using py::Int, py::ValueError, py::list, py::none;
 constexpr const char* snk_file_ = "gc_module.py";
 
 // L12: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->me = this;
 }
 
 // L17: def churn(rounds: int) -> int:
-Int churn(Int rounds)
+Int churn(std::int64_t rounds)
 {
     SNK_DEF("churn", 17, Int);
 
-    Int total = 0;
-    // L19: for i in range(rounds):
-    //          node = Node(i)
-    //          assert node.me is not None
-    //          total += node.me.n
-    Int i_from_1 = Int(0);
-    Int i_to_1 = rounds;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Node*) node);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
-            Node* node = py::init(py::make<Node>(), i_big_1);  SNK_KEEP(node);
+    std::int64_t total = 0;  SNK_ROOTS((Node*) node);
+    for (std::int64_t i = 0; i < rounds; ) {  SNK_GC_POLL(19);
+        const std::int64_t i_end_1 = py::range_block_end(i, rounds, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            Node* node = py::init(py::make<Node>(), i);  SNK_KEEP(node);
             if (!(node->me != none)) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(21);
             }
             // L22: total += node.me.n
             SNK_REQUIRE(py::not_none_attr_ok(node->me, "n"), 22);
-            total = py::own::add<1>(total, py::not_none(node->me)->n);
-                    SNK_KEEP(total); SNK_DROP(node);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                Node* node = py::init(py::make<Node>(), i);  SNK_KEEP(node);
-                if (!(node->me != none)) {
-                    py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(21);
-                }
-                // L22: total += node.me.n
-                SNK_REQUIRE(py::not_none_attr_ok(node->me, "n"), 22);
-                total = py::own::add<1>(total, py::not_none(node->me)->n);
-                        SNK_KEEP(total); SNK_DROP(node);
-            }
+            total += py::not_none(node->me)->n;  SNK_DROP(node);
         }
     }
-    return total;
+    return py::small(total);
 }
 
 // L26: def held(rounds: int) -> int:
 // With the collections held off, put back whatever happens.
-Int held(Int rounds)
+Int held(std::int64_t rounds)
 {
     SNK_DEF("held", 26, Int);
 
     Int result = 0;
-    ::snk::gc::disable();  SNK_ROOTS(rounds, result, (Int) churn_1);
+    ::snk::gc::disable();  SNK_ROOTS(result, (Int) churn_1);
     SNK_TRY {
         // L30: return churn(rounds)
         Int churn_1 = gc_module::churn(rounds);  SNK_KEEP(churn_1); SNK_CHECK_GC(30);
@@ -138,7 +107,7 @@ void main()
     for (std::int64_t i = 0; i < 100; ) {  SNK_GC_POLL(54);
         const std::int64_t i_end_1 = py::range_block_end(i, 100, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp.append(py::init(py::make<Node>(), py::small(i)));
+            comp.append(py::init(py::make<Node>(), i));
         }
     }
     list<Node*> keep = comp;  SNK_KEEP(keep); SNK_DROP(comp);

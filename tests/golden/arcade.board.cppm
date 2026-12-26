@@ -7,6 +7,7 @@
 // A board of cells; its size comes from the package.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module arcade.board;
@@ -32,10 +33,10 @@ struct Board : Object {
     void init_();
 
     // L11: def put(self, row: int, col: int, value: int) -> None:
-    SNK_SMALL void put(Int row, Int col, Int value);
+    SNK_SMALL void put(std::int64_t row, std::int64_t col, std::int64_t value);
 
     // L14: def get(self, row: int, col: int) -> int:
-    SNK_SMALL Int get(Int row, Int col);
+    SNK_SMALL Int get(std::int64_t row, std::int64_t col);
 
     // L17: def score(self) -> int:
     SNK_SMALL Int score();

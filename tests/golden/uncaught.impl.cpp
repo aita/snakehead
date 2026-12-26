@@ -30,14 +30,14 @@ SNK_SMALL void Shape::init_(str name)
 }
 
 // L12: def __init__(self, size: int) -> None:
-SNK_SMALL void Square::init_(Int size)
+SNK_SMALL void Square::init_(std::int64_t size)
 {
     SNK_DEF("__init__", 12, void);
 
     Shape::init_("rect");
     this->name = py::stored<str>(this, "square");
     this->sides = 4;
-    this->size = py::stored<Int>(this, size);
+    this->size = size;
 }
 
 // L20: def __init__(self, code: int) -> None:
@@ -50,28 +50,28 @@ SNK_SMALL void Boom::init_(Int code)
 }
 
 // L25: def inner(n: int) -> int:
-Int inner(Int n)
+std::int64_t inner(std::int64_t n)
 {
-    SNK_DEF("inner", 25, Int);
+    SNK_DEF("inner", 25, std::int64_t);
 
     if (n > 2) {
         // L27: raise Boom(n)
-        Boom* boom_1 = py::init(py::make<Boom>(), n);  SNK_CHECK(27);
+        Boom* boom_1 = py::init(py::make<Boom>(), py::small(n));  SNK_CHECK(27);
         SNK_RAISE(boom_1, 27);
     }
     return n;
 }
 
 // L31: def middle(n: int) -> int:
-Int middle(Int n)
+std::int64_t middle(std::int64_t n)
 {
-    SNK_DEF("middle", 31, Int);
+    SNK_DEF("middle", 31, std::int64_t);
 
-    Int result = 0;  SNK_ROOTS(n, result);
+    std::int64_t result = 0;
     SNK_TRY {
         // L33: return inner(n)
-        Int inner_1 = uncaught::inner(n);  SNK_CHECK(33);
-        result = inner_1;  SNK_KEEP(result);
+        std::int64_t inner_1 = uncaught::inner(n);  SNK_CHECK(33);
+        result = inner_1;
     } SNK_EXCEPT(Boom, b) {
         py::print("seen", b->code);  SNK_CHECK_GC(35);
         // L36: raise
@@ -90,10 +90,10 @@ void main()
     py::print(s->name, s->sides, s->size);  SNK_DROP(s); SNK_CHECK_GC(41);
     SNK_TRY {
         // L43: print(middle(1))
-        Int middle_1 = uncaught::middle(1);  SNK_CHECK(43);
+        std::int64_t middle_1 = uncaught::middle(1);  SNK_CHECK(43);
         py::print(middle_1);  SNK_CHECK_GC(43);
         // L44: print(middle(5))
-        Int middle_2 = uncaught::middle(5);  SNK_CHECK(44);
+        std::int64_t middle_2 = uncaught::middle(5);  SNK_CHECK(44);
         py::print(middle_2);  SNK_CHECK_GC(44);
     } SNK_FINALLY {
         py::print("cleanup");  SNK_GC();

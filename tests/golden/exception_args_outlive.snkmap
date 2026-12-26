@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file exception_args_outlive.cppm exception_args_outlive.py
-25 6 class K:
-37 11 class Own(Exception):
-49 16 class Sup(Exception):
-60 21 class Bare(Exception):
-68 25 class Sub(Own):
+26 6 class K:
+38 11 class Own(Exception):
+50 16 class Sup(Exception):
+61 21 class Bare(Exception):
+69 25 class Sub(Own):
 file exception_args_outlive.impl.cpp exception_args_outlive.py
 25 7 def __init__(self, n: int) -> None:
 27 8 self.n = n

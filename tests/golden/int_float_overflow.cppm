@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module int_float_overflow;
@@ -122,16 +123,16 @@ struct gen2 final : Generator<double, py::NoneType, py::NoneType> {
 };
 
 // L21: def fin(n: int, k: int) -> float:
-double fin(Int n, Int k);
+double fin(Int n, std::int64_t k);
 
 // L37: def withs(c: C, n: int) -> None:
 void withs(C* c, Int n);
 
 // L64: def zero(n: int, d: int) -> str:
-str zero(Int n, Int d);
+str zero(Int n, std::int64_t d);
 
 // L71: def outer(n: int, d: int) -> str:
-SNK_SMALL str outer(Int n, Int d);
+SNK_SMALL str outer(Int n, std::int64_t d);
 
 // L102: lambda n:
 struct lambda_closure_0 {

@@ -96,7 +96,7 @@ struct Tag : Object {
     SNK_SMALL Tag* held(std::variant<Int, str, std::monostate> value, Animal* animal);
 
     // L31: def scaled(cls, n: int) -> "Tag":
-    SNK_SMALL Tag* scaled(Int n);
+    SNK_SMALL Tag* scaled(std::int64_t n);
 
     // L34: def show(self) -> str:
     SNK_SMALL str show();
@@ -110,7 +110,7 @@ struct Tag : Object {
 
     // L31: def scaled(cls, n: int) -> "Tag":
     virtual Tag* snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> snk_h_maker_arg0,
-            Animal* snk_h_maker_arg1, Int snk_h_maker_arg2);
+            Animal* snk_h_maker_arg1, std::int64_t snk_h_maker_arg2);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -121,7 +121,7 @@ struct Text : Tag {
     static const py::Descriptor descriptor;
 
     // L40: def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) -> None:
-    SNK_SMALL void init_(str value, Animal* animal = nullptr, Int scale = 5);
+    SNK_SMALL void init_(str value, Animal* animal = nullptr, std::int64_t scale = 5);
 
     // L39: class Text(Tag):
     Tag* snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> snk_h_maker_arg0) override;
@@ -132,7 +132,7 @@ struct Text : Tag {
 
     // L39: class Text(Tag):
     Tag* snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> snk_h_maker_arg0,
-            Animal* snk_h_maker_arg1, Int snk_h_maker_arg2) override;
+            Animal* snk_h_maker_arg1, std::int64_t snk_h_maker_arg2) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -155,7 +155,7 @@ struct Number : Tag {
 
     // L44: class Number(Tag):
     Tag* snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> snk_h_maker_arg0,
-            Animal* snk_h_maker_arg1, Int snk_h_maker_arg2) override;
+            Animal* snk_h_maker_arg1, std::int64_t snk_h_maker_arg2) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -167,7 +167,7 @@ struct Listed : Tag {
 
     // L51: def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) ->
     //         None:
-    SNK_SMALL void init_(list<Int> value, Animal* animal = nullptr, Int scale = 1);
+    SNK_SMALL void init_(list<Int> value, Animal* animal = nullptr, std::int64_t scale = 1);
 
     // L50: class Listed(Tag):
     Tag* snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> snk_h_maker_arg0) override;
@@ -178,7 +178,7 @@ struct Listed : Tag {
 
     // L50: class Listed(Tag):
     Tag* snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> snk_h_maker_arg0,
-            Animal* snk_h_maker_arg1, Int snk_h_maker_arg2) override;
+            Animal* snk_h_maker_arg1, std::int64_t snk_h_maker_arg2) override;
 
     void trace_fields(py::Tracer& t) const;
 };

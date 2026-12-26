@@ -191,9 +191,9 @@ Int summed(tuple_of<Int> args)
 }
 
 // L54: def rebound() -> int:
-Int rebound()
+std::int64_t rebound()
 {
-    SNK_DEF("rebound", 54, Int);
+    SNK_DEF("rebound", 54, std::int64_t);
 
     std::int64_t n = py::len(star_targets_module::rest).value();
     list<Int> unpacked57_4{n, 7, 8, 9};  SNK_ROOTS(unpacked57_4);
@@ -207,7 +207,7 @@ Int rebound()
     star_targets_module::rest = py::stored_global<list<Int>>(
             unpacked57_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()));
             SNK_DROP(unpacked57_4); SNK_GC();
-    return py::small(n);
+    return n;
 }
 
 list<Int> read_closure_1::operator()()
@@ -265,8 +265,8 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held, (list<Int>) item10_4, (list<Int>) unpacked10_4,
                     (std::pair<list<Int>, Int>) values_1, (list<Int>) unpacked13_0,
                     (Int) unpacked13, (list<Int>) unpacked13_2, (list<Int>) comp, (Int) elt,
-                    (star_targets_module::g*) g_1, (Int) outer_1, (list<Int>) same_1,
-                    (Int) rebound_1, (Int) snk_u, (list<Int>) snk_u_1);
+                    (star_targets_module::g*) g_1, (Int) outer_1, (list<Int>) same_1, (Int) snk_u,
+                    (list<Int>) snk_u_1);
 
     if (py::len(unpacked6_0) < 1) {
         // L6: first, *rest = [1, 2, 3]
@@ -355,7 +355,7 @@ void snk_h_top()
     py::print(same_1, same_2);  SNK_DROP(same_1); SNK_CHECK_GC(51);
 
     // L71: print(rebound(), first, rest, shared(), rest)
-    Int rebound_1 = star_targets_module::rebound();  SNK_KEEP(rebound_1); SNK_CHECK(71);
+    std::int64_t rebound_1 = star_targets_module::rebound();  SNK_CHECK(71);
     Int snk_u = star_targets_module::first;  SNK_KEEP(snk_u);
     list<Int> snk_u_1 = star_targets_module::rest;  SNK_KEEP(snk_u_1);
     list<Int> shared_1 = star_targets_module::shared();  SNK_CHECK(71);

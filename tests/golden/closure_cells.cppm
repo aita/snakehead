@@ -125,7 +125,7 @@ struct peek_closure_1 {
 };
 
 // L10: def make_counter(start: int) -> tuple[Callable[[], int], Callable[[], int]]:
-std::pair<fn<Int()>, fn<Int()>> make_counter(Int start);
+std::pair<fn<Int()>, fn<Int()>> make_counter(std::int64_t start);
 
 // L26: def add(s: str) -> str:
 struct add_closure_2 {
@@ -158,7 +158,7 @@ struct fact_closure_4 {
 };
 
 // L44: def factorial(n: int) -> int:
-Int factorial(Int n);
+Int factorial(std::int64_t n);
 
 // L55: def fib(k: int) -> int:
 struct fib_closure_5 {
@@ -170,7 +170,7 @@ struct fib_closure_5 {
 };
 
 // L52: def fib_memo(n: int) -> int:
-Int fib_memo(Int n);
+Int fib_memo(std::int64_t n);
 
 // L67: def greet(name: str, greeting: str = "hello", times: int = 1) -> str:
 struct greet_closure_6 {
@@ -183,7 +183,7 @@ struct greet_closure_6 {
 list<str> greet_all(list<str> names);
 
 // L117: def apply_twice(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int apply_twice(fn<Int(Int)> f, Int x);
+SNK_SMALL Int apply_twice(fn<Int(Int)> f, std::int64_t x);
 
 // L148: def remember(k: int) -> None:
 struct remember_closure_7 {

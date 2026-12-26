@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <type_traits>
 #include "snakehead/check.hpp"
 
@@ -74,10 +75,10 @@ concept Shape_protocol = requires(T x) { x->area(); };
 struct Sq : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L10: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L13: def area(self) -> int:
     SNK_SMALL Int area();

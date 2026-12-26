@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -34,7 +35,7 @@ struct A : Object {
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // L8: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L11: def __eq__(self, o):
     SNK_SMALL bool eq_(Any o);
@@ -126,7 +127,7 @@ template <> inline Any div<A*>(A* a, A* b)
 }
 
 // L39: def add(a, b):
-SNK_SMALL Any add(A* a, Int b);
+SNK_SMALL Any add(A* a, std::int64_t b);
 
 // L43: def less(a, b):
 SNK_SMALL bool less(snk_h_type_T* a, snk_h_type_T* b);
@@ -172,10 +173,7 @@ inline const py::dyn::Param snk_dyn_A_params1_[] = {{"o", 0, false}};
 inline const py::dyn::Param snk_dyn_A_params2_[] = {{"o", 0, false}};
 inline const py::dyn::Param snk_dyn_A_params3_[] = {{"o", 0, false}};
 inline const py::dyn::Method snk_dyn_A_methods_[] = {
-    {"__init__", snk_dyn_A_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<A*>(o)->init_(a0_); return Any(); }},
+    {"__init__", snk_dyn_A_params0_, 1, nullptr},
     {"__eq__", snk_dyn_A_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<A*>(o)->eq_(a[0])); }},
@@ -190,10 +188,7 @@ inline const py::dyn::Param snk_dyn_A_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 1,
         snk_dyn_A_methods_, 4, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<A>(), a0_))); }, "A.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<A>};
+        nullptr, "A.__init__", 0, nullptr, 0, &py::dyn::clone_object<A>};
 inline const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)

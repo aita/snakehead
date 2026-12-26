@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module aug_mult_wide;
@@ -31,7 +32,7 @@ struct C : Object {
     SNK_SMALL void init_();
 
     // L7: def wide(self) -> int:
-    SNK_SMALL Int wide();
+    SNK_SMALL std::int64_t wide();
 
     void trace_fields(py::Tracer& t) const;
 };

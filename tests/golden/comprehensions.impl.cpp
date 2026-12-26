@@ -55,24 +55,24 @@ list<Int> Box::big()
 }
 
 // L41: def count(self, n: int) -> int:
-Int Box::count(Int n)
+std::int64_t Box::count(std::int64_t n)
 {
-    SNK_DEF("count", 41, Int);
+    SNK_DEF("count", 41, std::int64_t);
 
     // L42: return len([x for x in self.xs if x > n]) + sum(1 for x in self.xs if x < n)
     std::int64_t len_of_comp = 0;
     for (Int x : this->xs) {  SNK_POLL(42);
-        if (x > n) {
+        if (x > py::small(n)) {
             len_of_comp += 1;
         }
     }
     std::int64_t sum_of_comp = 0;
     for (Int x_2 : this->xs) {  SNK_POLL(42);
-        if (x_2 < n) {
+        if (x_2 < py::small(n)) {
             sum_of_comp += 1;
         }
     }
-    return py::small(len_of_comp + sum_of_comp);
+    return len_of_comp + sum_of_comp;
 }
 
 gen::gen(list<Int> xs) : xs(xs) {}
@@ -205,14 +205,14 @@ void main()
             (set<Int>) s, (list<Int>) snk_u_1, (Int) total, (list<list<Int>>) comp_22,
             (list<Int>) comp_23, (list<Int>) row, (Int) sum_of_comp_3, (Int) v_3, (list<Int>) ws,
             (fn<list<Int>(Int)>) f, (list<Int>) result_1, (list<Int>) comp_25, (Int) g,
-            (comprehensions::gen*) gen_1, (Box*) b, (list<Int>) big_1, (Int) count_1,
-            (list<Int>) comp_26, (list<P*>) comp_27),
-            ((Int) x_25, (P*) p, (list<list<Int>>) comp_28, (list<Int>) comp_29,
-            (Int) sum_of_comp_4, (py::shadow::ErasedWide) held_7, (list<Int>) r_2,
-            (list<Int>) comp_of, (Int) elt_3, (list<Iterator<Int>*>) comp_30,
-            (py::shadow::ErasedWide) held_8, (list<Int>) w, (Iterator<Int>*) generator_1,
-            (list<Int>) comp_of_2, (Int) elt_4, (list<Iterator<Int>*>) comp_31,
-            (py::shadow::ErasedWide) held_9, (list<Int>) w_2, (Iterator<Int>*) generator_2));
+            (comprehensions::gen*) gen_1, (Box*) b, (list<Int>) big_1, (list<Int>) comp_26,
+            (list<P*>) comp_27, (Int) x_25),
+            ((P*) p, (list<list<Int>>) comp_28, (list<Int>) comp_29, (Int) sum_of_comp_4,
+            (py::shadow::ErasedWide) held_7, (list<Int>) r_2, (list<Int>) comp_of, (Int) elt_3,
+            (list<Iterator<Int>*>) comp_30, (py::shadow::ErasedWide) held_8, (list<Int>) w,
+            (Iterator<Int>*) generator_1, (list<Int>) comp_of_2, (Int) elt_4,
+            (list<Iterator<Int>*>) comp_31, (py::shadow::ErasedWide) held_9, (list<Int>) w_2,
+            (Iterator<Int>*) generator_2));
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     list<Int> xs = [] {
@@ -546,7 +546,7 @@ void main()
     Box* b = py::init(box_obj.make(), ws);  SNK_KEEP(b); SNK_GC();
     // L82: print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
     list<Int> big_1 = b->big();  SNK_KEEP(big_1); SNK_CHECK(82);
-    Int count_1 = b->count(2);  SNK_KEEP(count_1); SNK_DROP(b); SNK_CHECK(82);
+    std::int64_t count_1 = b->count(2);  SNK_DROP(b); SNK_CHECK(82);
     list<Int> comp_26;  SNK_KEEP(comp_26);
     list<P*> comp_27;  SNK_KEEP(comp_27);
     for (Int x_25 : ws) {  SNK_KEEP(x_25); SNK_GC_POLL(82);

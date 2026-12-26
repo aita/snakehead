@@ -107,7 +107,8 @@ let call (o : C.expr) name (args : C.expr list) (general : C.expr) =
                      && List.for_all (fun (d : cls) -> match own_method d name with
                          | None -> not (has d name)
                          | Some below -> me.mvirtual && plain (List.length args) below && below.msig.ret = me.msig.ret && own_field d name = None && not (own_attr d name)) (below c) ->
-        boxed me.msig.ret (C.Call (C.Arrow (as_class c o, Semantic.Names.cpp name), args))
+        let run = C.Call (C.Arrow (as_class c o, Semantic.Names.cpp name), args) in
+        boxed me.msig.ret (if Semantic.Field_ranges.gives (Method me) <> None then C.Call (C.Id "snakehead::Int", [ run ]) else run)
       | _ -> None)
 
 (* a field that is always there, and that no class below has another meaning for *)

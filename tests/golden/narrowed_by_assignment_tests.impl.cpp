@@ -25,15 +25,15 @@ using py::operator*;
 constexpr const char* snk_file_ = "narrowed_by_assignment_tests.py";
 
 // L6: def __init__(self, v: int) -> None:
-SNK_SMALL void P::init_(Int v)
+SNK_SMALL void P::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L11: def __init__(self, v: int) -> None:
-SNK_SMALL void T::init_(Int v)
+SNK_SMALL void T::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L14: def __bool__(self) -> bool:
@@ -43,9 +43,9 @@ SNK_SMALL bool T::snk_u_ZuZubool_Zu()
 }
 
 // L18: def truth(p: P | None) -> int:
-SNK_SMALL Int truth(P* p)
+SNK_SMALL std::int64_t truth(P* p)
 {
-    SNK_DEF("truth", 18, Int);
+    SNK_DEF("truth", 18, std::int64_t);
 
     py::stack<P> p_obj;
     p = py::init(p_obj.make(), 1);
@@ -56,16 +56,16 @@ SNK_SMALL Int truth(P* p)
 }
 
 // L25: def truth2(p: T | None) -> int:
-SNK_SMALL Int truth2(T* p)
+SNK_SMALL std::int64_t truth2(T* p)
 {
-    SNK_DEF("truth2", 25, Int);
+    SNK_DEF("truth2", 25, std::int64_t);
 
     py::stack<T> t_obj;
     p = py::init(t_obj.make(), 0);
     if (p->snk_u_ZuZubool_Zu()) {
         return p->v;
     }
-    return !p->snk_u_ZuZubool_Zu() ? Int(5) : Int(6);
+    return (!p->snk_u_ZuZubool_Zu() ? Int(5) : Int(6)).value();
 }
 
 // L32: def inst(v: int | str) -> int:
@@ -89,13 +89,13 @@ SNK_SMALL Int inst2(std::variant<double, Int, str> v)
 }
 
 // L46: def mat(v: int | str | None) -> int:
-SNK_SMALL Int mat(std::variant<Int, str, std::monostate> v)
+SNK_SMALL std::int64_t mat(std::variant<Int, str, std::monostate> v)
 {
     v = std::variant<Int, str, std::monostate>{std::in_place_index<1>, "abc"};
     if (v.index() == 0) {
         return 1;
     } else if (v.index() == 1) {
-        return py::len(*std::get_if<1>(&v));
+        return py::len(*std::get_if<1>(&v)).value();
     } else {
         return 2;
     }
@@ -118,14 +118,13 @@ SNK_SMALL Int eq(std::variant<Int, str> v, P* p)
 }
 
 // L67: def tr(x: P | None) -> int:
-Int tr(P* x)
+std::int64_t tr(P* x)
 {
-    SNK_DEF("tr", 67, Int);
-    SNK_ROOTS(x, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (Int) result);
+    SNK_DEF("tr", 67, std::int64_t);  SNK_ROOTS(x, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    Int result = 0;  SNK_KEEP(result);
+    std::int64_t result = 0;
     x = py::init(p_obj.make(), 1);  SNK_KEEP(x); SNK_GC();
     SNK_TRY {
         x = nullptr;  SNK_KEEP(x);
@@ -133,10 +132,10 @@ Int tr(P* x)
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("a"))), 71);
     } SNK_EXCEPT(ValueError) {
         if (x == none) {
-            result = 7;  SNK_KEEP(result);
+            result = 7;
             return;
         }
-        result = x->v;  SNK_KEEP(result);
+        result = x->v;
     } SNK_FINALLY {
         x = py::init(p_obj_1.make(), 4);  SNK_KEEP(x); SNK_GC();
         py::print(x->v);  SNK_CHECK_GC(78);
@@ -169,15 +168,15 @@ Int loop()
 }
 
 // L95: def lam() -> int:
-SNK_SMALL Int lam()
+SNK_SMALL std::int64_t lam()
 {
-    SNK_DEF("lam", 95, Int);
+    SNK_DEF("lam", 95, std::int64_t);
 
     Optional<Int> x = Optional<Int>{py::some, 4};
     list<Optional<Int>> f{x};
     x = Optional<Int>{py::nothing};
     f.append(Optional<Int>{py::some, 8});
-    return py::len(f);
+    return py::len(f).value();
 }
 
 // L116: def k(v: int | str | None) -> int:
@@ -204,9 +203,9 @@ SNK_SMALL Int m(Optional<Int> v)
 }
 
 // L132: def n(v: int | None) -> int:
-Int n(Optional<Int> v)
+std::int64_t n(Optional<Int> v)
 {
-    SNK_DEF("n", 132, Int);
+    SNK_DEF("n", 132, std::int64_t);
 
     v = Optional<Int>{py::some, 5};
     for (std::int64_t i = 0; i < 3; i++) {
@@ -234,22 +233,20 @@ void snk_h_top()
     //           loop(),
     //           lam(),
     //       )
-    Int truth_1 = narrowed_by_assignment_tests::truth(nullptr);  SNK_CHECK(104);
-    Int truth2_1 = narrowed_by_assignment_tests::truth2(nullptr);  SNK_CHECK(105);
+    std::int64_t truth_1 = narrowed_by_assignment_tests::truth(nullptr);  SNK_CHECK(104);
+    std::int64_t truth2_1 = narrowed_by_assignment_tests::truth2(nullptr);  SNK_CHECK(105);
 
     Int snk_u = narrowed_by_assignment_tests::inst(
             std::variant<Int, str>{std::in_place_index<1>, "a"});
     Int snk_u_1 = narrowed_by_assignment_tests::inst2(
             std::variant<double, Int, str>{std::in_place_index<2>, "a"});
-    Int snk_u_2 = narrowed_by_assignment_tests::mat(
+    std::int64_t snk_u_2 = narrowed_by_assignment_tests::mat(
             std::variant<Int, str, std::monostate>{std::in_place_index<2>});
     Int eq_1 = narrowed_by_assignment_tests::eq(std::variant<Int, str>{std::in_place_index<1>, "a"},
-            nullptr);  SNK_CHECK(109);
-            SNK_ROOTS(truth_1, truth2_1, snk_u, snk_u_1, snk_u_2, eq_1, (Int) tr_1, (Int) loop_1,
-                    (Int) lam_1);
-    Int tr_1 = narrowed_by_assignment_tests::tr(nullptr);  SNK_KEEP(tr_1); SNK_CHECK_GC(110);
+            nullptr);  SNK_CHECK(109);  SNK_ROOTS(snk_u, snk_u_1, eq_1, (Int) loop_1);
+    std::int64_t tr_1 = narrowed_by_assignment_tests::tr(nullptr);  SNK_CHECK_GC(110);
     Int loop_1 = narrowed_by_assignment_tests::loop();  SNK_KEEP(loop_1); SNK_CHECK(111);
-    Int lam_1 = narrowed_by_assignment_tests::lam();  SNK_KEEP(lam_1); SNK_CHECK(112);
+    std::int64_t lam_1 = narrowed_by_assignment_tests::lam();  SNK_CHECK(112);
     py::print(
             py::line_arg(truth_1),
             py::line_arg(truth2_1), snk_u, snk_u_1, snk_u_2,
@@ -262,7 +259,7 @@ void snk_h_top()
     Int snk_u_3 = narrowed_by_assignment_tests::k(
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1});
     Int snk_u_4 = narrowed_by_assignment_tests::m(Optional<Int>{py::some, 2});
-    Int n_1 = narrowed_by_assignment_tests::n(Optional<Int>{py::some, 3});  SNK_CHECK(141);
+    std::int64_t n_1 = narrowed_by_assignment_tests::n(Optional<Int>{py::some, 3});  SNK_CHECK(141);
     py::print(snk_u_3, snk_u_4, n_1);  SNK_CHECK_GC(141);
 }
 

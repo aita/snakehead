@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -34,9 +35,9 @@ SNK_SMALL Int Out::write(str s)
 SNK_SMALL void Out::flush() {}
 
 // L15: def __init__(self, x: int) -> None:
-SNK_SMALL void Point::init_(Int x)
+SNK_SMALL void Point::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L18: def __str__(self) -> str:
@@ -51,21 +52,21 @@ SNK_SMALL str Point::str_()
 }
 
 // L28: def use(n: int, name: str) -> None:
-void use(Int n, str name)
+void use(std::int64_t n, str name)
 {
-    SNK_DEF("use", 28, void);  SNK_ROOTS(n, name);
+    SNK_DEF("use", 28, void);  SNK_ROOTS(name);
 
-    std_logging::log->debug(py::box(str("not shown %s")), tuple_of<Any>{py::box(n)},
+    std_logging::log->debug(py::box(str("not shown %s")), tuple_of<Any>{py::box(Int(n))},
             dict<str, Any>());  SNK_CHECK_GC(29);
     std_logging::log->info(py::box(str("n=%s name=%r pi=%.3f")),
-            tuple_of<Any>{py::box(n), py::box(name), py::box(3.14159)}, dict<str, Any>());
+            tuple_of<Any>{py::box(Int(n)), py::box(name), py::box(3.14159)}, dict<str, Any>());
             SNK_CHECK_GC(30);
     std_logging::log->warning(py::box(str("point %s and %d%%")),
             tuple_of<Any>{py::box(py::init(py::make<Point>(), n)), py::box(Int(50))},
             dict<str, Any>());  SNK_CHECK_GC(31);
     std_logging::log->error(py::box(str("%(a)s-%(b)s")),
-            tuple_of<Any>{py::box(dict<str, Any>{{"a", py::box(n)}, {"b", py::box(name)}})},
-            dict<str, Any>());  SNK_DROP(n, name); SNK_CHECK_GC(32);
+            tuple_of<Any>{py::box(dict<str, Any>{{"a", py::box(Int(n))}, {"b", py::box(name)}})},
+            dict<str, Any>());  SNK_DROP(name); SNK_CHECK_GC(32);
     std_logging::log->critical(py::box(str("no args 100%")), tuple_of<Any>(), dict<str, Any>());
             SNK_CHECK_GC(33);
     std_logging::log->log(25, py::box(str("custom level %s")), tuple_of<Any>{Any()},

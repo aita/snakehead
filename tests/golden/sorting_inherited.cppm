@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module sorting_inherited;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::sorting_inherited {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
+using py::Object, py::str;
 
 }  // namespace snk::sorting_inherited
 
@@ -25,10 +26,10 @@ export namespace snk::sorting_inherited {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L4: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L7: def __lt__(self, other: "Base") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Base* other);
@@ -51,7 +52,7 @@ struct B : A {
     str name{};
 
     // L16: def __init__(self, n: int, name: str) -> None:
-    SNK_SMALL void init_(Int n, str name);
+    SNK_SMALL void init_(std::int64_t n, str name);
 
     void trace_fields(py::Tracer& t) const;
 };

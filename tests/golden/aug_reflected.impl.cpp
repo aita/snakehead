@@ -22,15 +22,15 @@ using py::Generator, py::Int, py::Iterator, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "aug_reflected.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void More::init_(Int n)
+SNK_SMALL void More::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def __radd__(self, o: int) -> int:
 SNK_SMALL Int More::snk_u_ZuZuradd_Zu(Int o)
 {
-    return o + this->n;
+    return o + py::small(this->n);
 }
 
 // L14: def __rmul__(self, o: str) -> str:

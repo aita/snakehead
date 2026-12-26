@@ -25,9 +25,9 @@ using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "dict_get_union.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void P::init_(Int n)
+SNK_SMALL void P::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L13: def show(v: Value | None) -> str:
@@ -175,7 +175,7 @@ void main()
             SNK_DROP(g); SNK_CHECK_GC(41);
     dict<Int, P*> h = dict<Int, P*>{{1, py::init(py::make<P>(), 6)}, {2, nullptr}};  SNK_KEEP(h);
     P* p = h.get_or_none(1);  SNK_KEEP(p); SNK_GC();
-    py::print(p != none ? p->n : Int(0), h.get_or_none(2) == none, h.get_or_none(3) == none);
+    py::print(p != none ? Int(p->n) : Int(0), h.get_or_none(2) == none, h.get_or_none(3) == none);
             SNK_DROP(h, p); SNK_CHECK_GC(44);
 }
 

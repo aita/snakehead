@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module override_default_dropped;
@@ -30,7 +31,7 @@ struct A : Object {
     virtual double g(double x = 1.5, Int k = 2);
 
     // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
-    virtual double snk_h_dflt_g(Int snk_h_mask, double x, Int k);
+    virtual double snk_h_dflt_g(std::int64_t snk_h_mask, double x, Int k);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -44,7 +45,7 @@ struct D : A {
     SNK_SMALL double g(double x, Int k) override;
 
     // L11: def g(self, x: float, *, k: int) -> float:
-    double snk_h_dflt_g(Int snk_h_mask, double x, Int k) override;
+    double snk_h_dflt_g(std::int64_t snk_h_mask, double x, Int k) override;
 
     void trace_fields(py::Tracer& t) const;
 };

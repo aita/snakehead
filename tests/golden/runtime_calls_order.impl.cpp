@@ -24,9 +24,9 @@ using py::Int, py::dict, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "runtime_calls_order.py";
 
 // L17: def __init__(self, n: int) -> None:
-SNK_SMALL void K::init_(Int n)
+SNK_SMALL void K::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L20: def __eq__(self, other: object) -> bool:
@@ -150,9 +150,9 @@ SNK_SMALL Int now()
 }
 
 // L52: def size(xs: list[str]) -> int:
-SNK_SMALL Int size(list<str> xs)
+SNK_SMALL std::int64_t size(list<str> xs)
 {
-    return py::len(xs);
+    return py::len(xs).value();
 }
 
 // L56: def ints(a: int, b: int, c: int) -> str:
@@ -197,11 +197,11 @@ void main()
             (str) value_2, (Int) now_15, (Int) item_3, (Int) snk_u, (Int) tmp_16, (Int) now_17,
             (Int) item_4, (list<Int>) snk_u_2, (Int) now_19, (Int) now_20, (Int) now_22,
             (Int) tmp_19, (Int) now_24, (Int) tmp_20, (str) ints_4, (Int) tmp_21, (Int) now_26,
-            (set<F*>) tmp_23, (set<F*>) tmp_24, (Int) snk_u_4, (str) _str_5, (Int) tmp_25,
-            (Int) item_5, (str) _str_6, (str) value_5, (Int) tmp_27),
-            ((str) value_6, (Int) now_32, (std::tuple<Int, str, Int>) t, (str) _str_10,
-            (str) tmp_28, (list<str>) u, (str) _str_11, (str) tmp_29, (Int) tmp_30, (str) _format_4,
-            (Int) tmp_31, (str) value_7, (Int) now_39, (set<K*>) tmp_32, (set<K*>) value_8));
+            (set<F*>) tmp_23, (set<F*>) tmp_24, (str) _str_5, (Int) tmp_25, (Int) item_5,
+            (str) _str_6, (str) value_5, (Int) tmp_27, (str) value_6),
+            ((Int) now_32, (std::tuple<Int, str, Int>) t, (str) _str_10, (str) tmp_28,
+            (list<str>) u, (str) _str_11, (str) tmp_29, (Int) tmp_30, (str) _format_4, (Int) tmp_31,
+            (str) value_7, (Int) now_39, (set<K*>) tmp_32, (set<K*>) value_8));
 
     py::stack<K> k_obj;  SNK_KEEP(k_obj);
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
@@ -361,7 +361,7 @@ void main()
     Int now_27 = runtime_calls_order::now();  SNK_CHECK(87);
     py::print(eq_5, now_26, value_4, now_27);  SNK_CHECK_GC(87);
     // L88: print(size(LOG), str(a), size(LOG), sep=",")
-    Int snk_u_4 = runtime_calls_order::size(runtime_calls_order::LOG);  SNK_KEEP(snk_u_4);
+    std::int64_t snk_u_4 = runtime_calls_order::size(runtime_calls_order::LOG);
     str _str_5 = a->str_();  SNK_KEEP(_str_5); SNK_CHECK(88);
     py::print_with(",", "\n", snk_u_4, _str_5, runtime_calls_order::size(runtime_calls_order::LOG));
             SNK_DROP(_str_5); SNK_CHECK_GC(88);

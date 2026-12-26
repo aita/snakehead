@@ -7,6 +7,7 @@
 // itertools from snakehead's standard modules (stdlib/itertools.py), against CPython's.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -25,7 +26,7 @@ using py::Generator, py::Int, py::list;
 export namespace snk::std_itertools {
 
 Int larger(Int a, Int b);
-list<Int> range_list(Int n);
+list<Int> range_list(std::int64_t n);
 
 // L8: def squares() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -101,6 +102,6 @@ void main();
 SNK_SMALL Int larger(Int a, Int b);
 
 // L78: def range_list(n: int) -> list[int]:
-list<Int> range_list(Int n);
+list<Int> range_list(std::int64_t n);
 
 }  // namespace snk::std_itertools

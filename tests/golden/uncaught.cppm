@@ -41,10 +41,10 @@ struct Shape : Object {
 struct Square : Shape {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int size{};
+    std::int64_t size{};
 
     // L12: def __init__(self, size: int) -> None:
-    SNK_SMALL void init_(Int size);
+    SNK_SMALL void init_(std::int64_t size);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -62,10 +62,10 @@ struct Boom : Exception {
 };
 
 // L25: def inner(n: int) -> int:
-Int inner(Int n);
+std::int64_t inner(std::int64_t n);
 
 // L31: def middle(n: int) -> int:
-Int middle(Int n);
+std::int64_t middle(std::int64_t n);
 
 // L39: def main() -> None:
 void main();

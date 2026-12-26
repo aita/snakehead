@@ -8,6 +8,7 @@
 // next() of a generator expression: when its default is evaluated, and a StopIteration inside it.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -51,7 +52,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::next_genexp_order {
 
-list<Int> fail_list(Int n);
+list<Int> fail_list(std::int64_t n);
 
 // L14: class Box:
 struct Box : Object {
@@ -63,7 +64,7 @@ struct Box : Object {
 
     SNK_SMALL list<Int> changing();
 
-    SNK_SMALL list<Int> fresh(Int n);
+    SNK_SMALL list<Int> fresh(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -72,10 +73,10 @@ struct Box : Object {
 struct S : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L59: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -124,13 +125,13 @@ SNK_SMALL list<Int> items();
 Int fail(Int x);
 
 // L34: def fail_list(n: int) -> list[int]:
-list<Int> fail_list(Int n);
+list<Int> fail_list(std::int64_t n);
 
 // L44: def say(n: int) -> int:
-SNK_SMALL Int say(Int n);
+SNK_SMALL std::int64_t say(std::int64_t n);
 
 // L49: def pick(xs: list[int], n: int, d: int) -> int:
-Int pick(list<Int> xs, Int n, Int d);
+Int pick(list<Int> xs, std::int64_t n, std::int64_t d);
 
 // L67: def defaults(ss: list[S], t: T) -> None:
 void defaults(list<S*> ss, T* t);

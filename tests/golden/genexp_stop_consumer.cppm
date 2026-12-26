@@ -32,11 +32,11 @@ export namespace snk::genexp_stop_consumer {
 struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     str how{};
 
     // L29: def __init__(self, n: int, how: str) -> None:
-    SNK_SMALL void init_(Int n, str how);
+    SNK_SMALL void init_(std::int64_t n, str how);
 
     // L33: def __hash__(self) -> int:
     Int hash_();
@@ -134,7 +134,7 @@ SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* swallow();
 void stop();
 
 // L54: def runs(k: int, hs: list[H], d: dict[H, int]) -> str:
-str runs(Int k, list<H*> hs, dict<H*, Int> d);
+str runs(std::int64_t k, list<H*> hs, dict<H*, Int> d);
 
 // L78: def main() -> None:
 void main();

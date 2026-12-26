@@ -8,6 +8,7 @@
 // isinstance() of a value already of the class is True, and its argument runs all the same.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module isinstance_evaluated;
@@ -17,7 +18,7 @@ import snakehead;
 namespace snk::isinstance_evaluated {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Object;
 
 }  // namespace snk::isinstance_evaluated
 
@@ -27,10 +28,10 @@ export namespace snk::isinstance_evaluated {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L5: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -44,7 +45,7 @@ struct Leaf : Node {
 };
 
 // L13: def made(n: int) -> Node:
-SNK_SMALL Node* made(Int n);
+SNK_SMALL Node* made(std::int64_t n);
 
 // isinstance_evaluated.py's top, which the initialisation runs.
 void snk_h_top();

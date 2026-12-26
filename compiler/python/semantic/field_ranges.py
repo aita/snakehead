@@ -12,19 +12,30 @@ from hir.hir import (
     Assign,
     AugField,
     AugLocal,
+    BaseInit,
     BoolOp,
+    BoundMethod,
     Call,
+    Callee,
+    CallValue,
     CBuiltin,
+    CCtor,
+    CFunc,
     Chain,
+    Closure,
     Cls,
+    CMethod,
     Compare,
     ConstRef,
+    CSuper,
     Expr,
     ExprStmt,
     Field,
     FieldRec,
     FloatLit,
     Func,
+    FuncRef,
+    GenericRef,
     If,
     IfExp,
     IntLit,
@@ -56,10 +67,16 @@ from hir.hir import (
     Widen,
     add_comp_blocks,
     children,
+    find_method,
+    generic_of,
+    is_bridge,
+    is_exception_class,
+    shown_own,
     stmt_blocks,
     stmt_exprs,
     sub_blocks,
 )
+from hir.callgraph import func_key
 from hir.type_ops import field_owner
 from semantic.effects import FOLDING, Effects
 from semantic.range_walk import (
@@ -70,6 +87,8 @@ from semantic.range_walk import (
     Analysis,
     Fact,
     FieldRange,
+    GivenRange,
+    ResultRange,
     cut,
     defined_ids,
     factable,
@@ -77,7 +96,11 @@ from semantic.range_walk import (
 )
 from semantic.ranges import NEG_INF, POS_INF, Bound, Range, Ranges, fin, higher, less, lower, no_range
 
-Key = tuple[str, str, str]  # a field: its class's module, its class, its name
+# What the program stores ints into. A field: its class's module, its class, its name. A parameter: PARAM, its function's key,
+# its place among the parameters. A result: RESULT, its function's key, "". (No module has such a name.)
+Key = tuple[str, str, str]
+PARAM = "parameter"
+RESULT = "result"
 
 
 @dataclass(frozen=True)
@@ -90,6 +113,23 @@ class Kept:
 class Body:
     params: list[Param]
     body: list[Stmt]
+    owner: str | None = None  # the key of its function, where every call of that is known
+
+
+def param_key(k: str, i: int) -> Key:
+    return (PARAM, k, str(i))
+
+
+def result_key(k: str) -> Key:
+    return (RESULT, k, "")
+
+
+# What a parameter holds before a call of its function is seen: nothing
+NOTHING = Range(POS_INF, NEG_INF, "")
+
+
+def is_nothing(r: Range) -> bool:
+    return less(r.hi, r.lo)
 
 
 def key(c: Cls, f: FieldRec) -> Key | None:
@@ -118,6 +158,22 @@ def named_object(o: Expr) -> int | None:
             return v.id
         case _:
             return None
+
+
+def is_int_local(x: Expr) -> bool:
+    match x.e:
+        case Local():
+            return x.ty == TInt()
+        case _:
+            return False
+
+
+def is_class_object(x: Expr) -> bool:
+    match x.e:
+        case Call(CBuiltin(b)):
+            return b.op == "class_object"
+        case _:
+            return False
 
 
 def number(t: Ty) -> bool:
@@ -191,6 +247,249 @@ def declares(c: Cls, name: str) -> bool:
     return any(f.name == name for f in g.fields) or any(f.name == name for f in g.dfields)
 
 
+# -- the functions whose every call is known ---------------------------------------------------------------------------------
+
+
+@dataclass(eq=False)
+class Called:
+    key: str
+    params: list[Param]
+    skip: int  # how many arguments come before the parameters' (the receiver)
+
+
+@dataclass(eq=False)
+class Asked:
+    """What the program does with functions beside calling them by name: the keys of those it mentions as values, the
+    names by which dynamic code asks for a method, and whether it asks for any."""
+
+    values: dict[str, bool]
+    classes: dict[str, bool]
+    names: dict[str, bool]
+    any_method: bool = False
+    any_function: bool = False
+    any_init: bool = False
+    typed: bool = False  # type(o)
+    called: bool = False  # and a call of a value: type(o)(3)
+
+
+ANY = ("getattr", "method_held", "vars", "globals", "locals", "dir", "module_attribute", "delegates")
+
+
+def class_key(c: Cls) -> str:
+    g = generic_of(c)
+    return f"{g.module}.{g.name}"
+
+
+def own_key(m: Meth) -> str:
+    g = generic_of(m.cls)
+    return f"m:{g.module}:{g.name}.{m.name}"
+
+
+class Functions:
+    """The functions whose every call is known, by their keys; a method and those that override it share theirs."""
+
+    def __init__(self, effects: Effects, bodies: list[Body]) -> None:
+        p = effects.program
+        self.p = p
+        self.known: dict[str, list[Param]] = {}
+        self.result: dict[str, Ty] = {}
+        self.families: dict[str, str] = {}
+        self.bodies: dict[str, list[Body]] = {}
+        self.asked = Asked({}, {}, {})
+        self.library = {m.name: True for m in p.modules if "stdlib/" in m.path}
+        self.joined: dict[str, str] = {}
+        self.methods = effects.meths
+        self.functions = effects.funcs
+        self.find_families()
+        for b in bodies:
+            self.block(b.body)
+        self.find()
+
+    def top(self, k: str) -> str:
+        while k in self.joined:
+            k = self.joined[k]
+        return k
+
+    def join(self, a: str, b: str) -> None:
+        x = self.top(a)
+        y = self.top(b)
+        if x != y:
+            self.joined[x] = y
+
+    def find_families(self) -> None:
+        by_class = {(class_key(m.cls), m.name): own_key(m) for m in self.methods}
+        for m in self.methods:
+            if m.name == "__init__":
+                continue  # (each is one alone: a class's own runs, and the one above by super())
+            for c in above(m.cls):
+                at = (class_key(c), m.name)
+                if at in by_class:
+                    self.join(own_key(m), by_class[at])
+            for o in m.overrides:
+                self.join(own_key(m), own_key(o))
+        for m in self.methods:
+            self.families[own_key(m)] = self.top(own_key(m))
+
+    def family(self, m: Meth) -> str:
+        k = own_key(m)
+        return self.families.get(k, k)
+
+    # -- what is asked --
+
+    def value(self, k: str) -> None:
+        self.asked.values[k] = True
+
+    def expr(self, x: Expr) -> None:
+        match x.e:
+            case Call(CMethod(made), args) if made.static and is_class_object(args[0]):
+                for y in args[1:]:  # (C.f(3) of a static method makes no C)
+                    self.expr(y)
+                return
+            case Closure(f) | FuncRef(f) | GenericRef(f):
+                self.value(func_key(f))
+                for _, g in f.instances:
+                    self.value(func_key(g))
+            case BoundMethod(_, m):
+                self.value(self.family(m))
+            case Leaf("type_ref", _, _, TClass(i)):
+                self.asked.classes[class_key(self.p.classes[i])] = True
+            case Test("type_of"):
+                self.asked.typed = True
+            case CallValue():
+                self.asked.called = True
+            case Call(CMethod(m)) if m.name == "__init__":
+                self.asked.any_init = True  # (o.__init__(3) runs that of o's class)
+            case Call(CBuiltin(b)):
+                if b.op == "class_object":
+                    self.asked.classes[class_key(self.p.classes[b.ref])] = True
+                elif b.op == "dynamic":
+                    self.dynamic(b.name)
+            case _:
+                pass
+        for y in children(x):
+            self.expr(y)
+
+    def dynamic(self, spec: str) -> None:
+        op, _, rest = spec.partition(":")
+        name = rest.split(",")[0].split("/")[0]
+        if op == "getattr" or op == "callmethod":
+            if name == "":
+                self.asked.any_method = True
+            else:
+                self.asked.names[name] = True
+        elif op == "call":
+            self.asked.called = True
+        elif op == "builtin" and name in ANY:
+            self.asked.any_method = True
+            self.asked.any_function = True
+        elif op == "builtin" and name.startswith("type"):
+            self.asked.typed = True
+
+    def block(self, body: list[Stmt]) -> None:
+        for s in body:
+            for x in stmt_exprs(s):
+                self.expr(x)
+            for b in sub_blocks(s):
+                self.block(b)
+
+    # -- which are known --
+
+    def plain_params(self, ps: list[Param], body: list[Stmt], captured: dict[int, bool]) -> bool:
+        return len(body) > 0 and all(p.kind != "var_args" and p.kind != "kw_args" and p.var.id not in captured for p in ps)
+
+    def func_ok(self, f: Func, captured: dict[int, bool]) -> bool:
+        if f.host or f.generator or f.is_async or len(f.instances) > 0 or len(f.captures) > 0 or f.captures_self is not None:
+            return False
+        if len(f.tparams) > 0 or self.asked.any_function or f.module in self.library or func_key(f) in self.asked.values:
+            return False
+        return self.plain_params(f.params, f.body, captured)
+
+    def class_ok(self, c: Cls) -> bool:
+        if c.kind != "plain" or c.value or c.dataclass or c.builtin or c.host or c.module in self.library:
+            return False
+        if len(c.tparams) > 0 or len(c.targs) > 0 or c.origin is not None or is_exception_class(c):
+            return False
+        return all(not b.host and not b.builtin for b in above(c))
+
+    def init_ok(self, c: Cls) -> bool:
+        if self.asked.any_init or self.asked.typed and self.asked.called:
+            return False
+        return all(class_key(d) not in self.asked.classes for d in [c] + above(c) + below(c))
+
+    def meth_ok(self, m: Meth, captured: dict[int, bool], setters: list[int], protocol: dict[str, bool]) -> bool:
+        if m.host or m.is_async or len(m.instances) > 0 or len(m.tparams) > 0 or m.user_property or m.index in setters:
+            return False
+        if not self.class_ok(m.cls) or is_bridge(m) or shown_own(m.name) != m.name:
+            return False
+        if self.family(m) in self.asked.values or m.name in protocol:
+            return False
+        if m.name == "__init__":
+            if not self.init_ok(m.cls):
+                return False
+        elif m.name.startswith("__") or self.asked.any_method or m.name in self.asked.names:
+            return False
+        return self.plain_params(m.params, m.body, captured)
+
+    def find(self) -> None:
+        captured: dict[int, bool] = {}
+        for f in self.functions:
+            for v in f.captures:
+                captured[v.id] = True
+        setters = [m.setter.index for m in self.methods if m.setter is not None]
+        protocol = {m.name: True for c in self.p.classes if c.kind == "protocol" for m in c.methods}
+        for f in self.functions:
+            if self.func_ok(f, captured):
+                k = func_key(f)
+                self.known[k] = f.params
+                self.result[k] = f.result
+                self.bodies.setdefault(k, []).append(Body(f.params, f.body))
+        groups: dict[str, list[Meth]] = {}
+        for m in self.methods:
+            groups.setdefault(self.family(m), []).append(m)
+        for k, ms in groups.items():
+            first = ms[0]
+            if all(self.meth_ok(m, captured, setters, protocol) and self.same_shape(m, first) for m in ms):
+                self.known[k] = first.params
+                self.result[k] = first.result
+                self.bodies[k] = [Body(m.params, m.body) for m in ms]
+
+    def same_shape(self, a: Meth, b: Meth) -> bool:
+        """Which are ints."""
+        if (a.result == TInt()) != (b.result == TInt()) or len(a.params) != len(b.params):
+            return False
+        return all((p.ty == TInt()) == (q.ty == TInt()) for p, q in zip(a.params, b.params))
+
+    def callee(self, c: Callee) -> Called | None:
+        match c:
+            case CFunc(f):
+                return self.called(func_key(f), 0)
+            case CMethod(m) | CSuper(m):
+                return self.called(self.family(m), 1)
+            case CCtor(k):
+                init = find_method(k, "__init__")
+                return None if init is None else self.called(self.family(init), 0)
+            case _:
+                return None
+
+    def called(self, k: str, skip: int) -> Called | None:
+        return Called(k, self.known[k], skip) if k in self.known else None
+
+    def slots(self) -> list[Key]:
+        """The parameters that may be held as machine integers, plain ints that no body of the family assigns; the results."""
+        out: list[Key] = []
+        for k, bodies in self.bodies.items():
+            assigned = [defined_ids(b.body) for b in bodies]
+            for i, p in enumerate(self.known[k]):
+                if p.ty == TInt() and all(self.free(b.params[i].var, ids) for b, ids in zip(bodies, assigned)):
+                    out.append(param_key(k, i))
+            if self.result[k] == TInt():
+                out.append(result_key(k))
+        return out
+
+    def free(self, v: Var, assigned: list[int]) -> bool:
+        return v.ty == TInt() and not v.boxed and v.forward_flag is None and v.id not in assigned
+
+
 # -- what is known at a place of a body --------------------------------------------------------------------------------------
 
 
@@ -222,11 +521,24 @@ class Cuts:
     fails: Env
 
 
+def result_in(ranges: Ranges, functions: Functions, known: dict[Key, Kept], c: Callee) -> Range | None:
+    at = functions.callee(c)
+    if at is None or result_key(at.key) not in known:
+        return None
+    # (no return is seen yet: what follows the call does not run, whatever its value)
+    r = known[result_key(at.key)].held
+    return ranges.of(0, 0) if is_nothing(r) else r
+
+
 class Written:
     """The values a body gives the fields, when they hold what `known` says before it. `follow`: whether nothing sees a
     value before the body's own next step."""
 
-    def __init__(self, ranges: Ranges, effects: Effects, follow: bool, known: dict[Key, Kept], body: Body) -> None:
+    def __init__(
+        self, ranges: Ranges, effects: Effects, functions: Functions, follow: bool, known: dict[Key, Kept], body: Body
+    ) -> None:
+        self.functions = functions
+        self.owner = body.owner
         self.ranges = ranges
         self.folding = Folding(ranges.ints)
         self.effects = effects
@@ -235,10 +547,18 @@ class Written:
         self.out: dict[Key, Kept] = {}
         params = [q.var for q in body.params]
         held: FieldRange = lambda c, f: held_in(known, c, f)
-        found = Analysis(ranges, effects.program.enums, lambda line, col: "", params, body.body, held)
+        start: dict[int, Range] = {}
+        owner = body.owner
+        if owner is not None:
+            for i, v in enumerate(params):
+                if param_key(owner, i) in known:
+                    start[v.id] = known[param_key(owner, i)].held
+        given: GivenRange = lambda v: start.get(v.id)
+        gives: ResultRange = lambda c: result_in(ranges, functions, known, c)
+        found = Analysis(ranges, effects.program.enums, lambda line, col: "", params, body.body, held, given, gives)
         self.found = found.walk
         self.locals = {r.var.id: r.info.range for r in found.locals}
-        self.whole(Env({}, {}), body.body)
+        self.whole(Env({v.id: start[v.id] for v in params if v.id in start and factable(v)}, {}), body.body)
 
     def place(self, c: Cls, f: FieldRec) -> Key | None:
         return place_in(self.known, c, f)
@@ -330,9 +650,12 @@ class Written:
         zero = self.ranges.of(0, 0)
         if k in self.out:
             p = self.out[k]
-            self.out[k] = Kept(self.ranges.hull(p.settled, r) if settled else p.settled, self.ranges.hull(p.held, r))
+            self.out[k] = Kept(self.hull(p.settled, r) if settled else p.settled, self.hull(p.held, r))
         else:
             self.out[k] = Kept(r if settled else zero, r)
+
+    def hull(self, a: Range, b: Range) -> Range:
+        return hull_of(self.ranges, a, b)
 
     def settle(self, env: Env) -> Env:
         for (_, k), r in env.mine.items():
@@ -429,13 +752,34 @@ class Written:
         rb = self.value(env, b)
         return self.cut(self.cut(env, a, op, rb), b, TURNED[op], ra)
 
+    def others(self, env: Env, a: Expr, b: Expr) -> Env:
+        """Where a and b are not equal."""
+        rb = self.value(env, b)
+        ra = self.value(env, a)
+        return self.other_than(self.other_than(env, a, rb), b, ra)
+
+    def other_than(self, env: Env, x: Expr, other: Range) -> Env:
+        """A local that is not the one value of `other`: past it, where it is an end of the local's range."""
+        match x.e:
+            case Local(v) if x.ty == TInt() and factable(v) and other.full() and other.lo == other.hi:
+                n = other.lo.n
+                r = self.value(env, x)
+                lo = fin(n + 1) if r.lo == other.lo else r.lo
+                hi = fin(n - 1) if r.hi == other.lo else r.hi
+                # (n alone: the code does not run, and any range does)
+                return env.with_var(v.id, r if less(hi, lo) else self.ranges.make(lo, hi))
+            case _:
+                return env
+
     def cuts(self, env: Env, c: Expr) -> Cuts:
         """What is known where the condition holds, and where it does not."""
         if not self.quiet(c):
             return Cuts(env, env)
         match c.e:
             case Compare("ne", a, b):
-                return Cuts(env, self.pair(env, "eq", a, b))
+                return Cuts(self.others(env, a, b), self.pair(env, "eq", a, b))
+            case Compare("eq", a, b):
+                return Cuts(self.pair(env, "eq", a, b), self.others(env, a, b))
             case Compare(op, a, b) if op in TURNED:
                 fails = self.pair(env, OPPOSITE[op], a, b) if op in OPPOSITE else env
                 return Cuts(self.pair(env, op, a, b), fails)
@@ -492,6 +836,58 @@ class Written:
     def after(self, env: Env, quiet: bool) -> Env:
         return env if quiet else self.settle(env)
 
+    def passed(self, env: Env, s: Stmt) -> None:
+        """What the statement's calls store into the parameters, and a return into its function's result."""
+        before = Env(env.vars, {}).without(defined_ids([s]))
+        for x in stmt_exprs(s):
+            self.calls_in(before, x)
+        match s.s:
+            case BaseInit(m, args):
+                self.call(before, CSuper(m), args, 0)
+            case Return(y) if y is not None:
+                owner = self.owner
+                if owner is not None and result_key(owner) in self.known:
+                    self.add(result_key(owner), self.passed_value(before, y), True)
+            case _:
+                pass
+
+    def passed_value(self, env: Env, x: Expr) -> Range:
+        return self.value(env, x) if x.ty == TInt() or self.found.type_range(x.ty) is not None else no_range("")
+
+    def calls_in(self, env: Env, x: Expr) -> None:
+        """`env`: what is known of the locals there, in a branch of a conditional expression, after an `and`."""
+        match x.e:
+            case IfExp(c, a, b):
+                self.calls_in(env, c)
+                t = self.cuts(env, c)
+                self.calls_in(Env(t.holds.vars, {}), a)
+                self.calls_in(Env(t.fails.vars, {}), b)
+                return
+            case BoolOp(xs, is_and):
+                now = env
+                for y in xs:
+                    self.calls_in(now, y)
+                    t = self.cuts(now, y)
+                    now = Env(t.holds.vars if is_and else t.fails.vars, {})
+                return
+            case Call(callee, args):
+                self.call(env, callee, args, None)
+            case _:
+                pass
+        for z in children(x):
+            self.calls_in(env, z)
+
+    def call(self, env: Env, c: Callee, args: list[Expr], receivers: int | None) -> None:
+        at = self.functions.callee(c)
+        if at is None:
+            return
+        skip = at.skip if receivers is None else receivers
+        complete = len(args) == len(at.params) + skip
+        for i in range(len(at.params)):
+            if param_key(at.key, i) in self.known:
+                r = self.passed_value(env, args[i + skip]) if complete else no_range("")
+                self.add(param_key(at.key, i), r, True)
+
     def stmt(self, env: Env, s: Stmt) -> Env | None:
         comps: list[list[Stmt]] = []
         for x in stmt_exprs(s):
@@ -500,6 +896,7 @@ class Written:
             env = env.without(defined_ids(b))
         for b in comps:
             self.whole(Env(env.vars, {}), b)
+        self.passed(env, s)
         match s.s:
             case Assign(v, x):
                 env = self.after(env, self.quiet(x))
@@ -560,8 +957,13 @@ class Written:
 # -- the fixed point ---------------------------------------------------------------------------------------------------------
 
 
+def hull_of(q: Ranges, a: Range, b: Range) -> Range:
+    return b if is_nothing(a) else a if is_nothing(b) else q.hull(a, b)
+
+
 # From the third round a bound that grows goes to the next of these, and past the last there is none.
-STEPS = [-(1 << 48), -(1 << 32), -(1 << 16), -(1 << 8), (1 << 8) - 1, (1 << 16) - 1, (1 << 32) - 1, (1 << 48) - 1]
+STEPS = [0, 1, -(1 << 48), -(1 << 32), -(1 << 16), -(1 << 8), (1 << 8) - 1, (1 << 16) - 1, (1 << 32) - 1, (1 << 48) - 1]
+MOST_ENDS = 16  # ... and to the first few constants that a local is compared with by == or !=, where a recursion ends
 MOST_ROUNDS = 24  # fields may still wait for each other, one a round
 
 # A counter's longest step, and the size of a constant stored in it
@@ -594,6 +996,11 @@ class FieldRanges:
         # the fields that only count, whose ranges the program tests where it runs
         self.counters: dict[Key, Range] = {}
         self.writers: list[Writer] = []
+        # the parameters and the results of functions
+        self.calls: dict[Key, Kept] = {}
+        self.given_ranges: dict[int, Range] = {}
+        self.functions: Functions | None = None
+        self.steps = sorted(STEPS)
         self.first: dict[Key, Kept] = {}
         if self.ranges.ints.big and not self.p.reflects:
             self.solve()
@@ -603,6 +1010,16 @@ class FieldRanges:
         if k is None:
             return None
         return self.proven[k].held if k in self.proven else self.counters.get(k)
+
+    def given(self, v: Var) -> Range | None:
+        return self.given_ranges.get(v.id)
+
+    def gives(self, c: Callee) -> Range | None:
+        functions = self.functions
+        at = None if functions is None or len(self.calls) == 0 else functions.callee(c)
+        if at is None or result_key(at.key) not in self.calls:
+            return None
+        return self.calls[result_key(at.key)].held
 
     def bodies(self) -> list[Body]:
         out: list[Body] = []
@@ -662,34 +1079,55 @@ class FieldRanges:
                     self.note(key(c, f), stores)
                 case AugField(_, f, _, _, c) if f.ty == TInt():
                     self.note(key(c, f), stores)
+                case BaseInit(m):
+                    self.touched_call(CSuper(m), stores, reads)
                 case _:
                     pass
             for x in stmt_exprs(s):
-                self.touched_by(x, reads)
+                self.touched_by(x, stores, reads)
             for b in sub_blocks(s):
                 self.touched(b, stores, reads)
 
-    def touched_by(self, x: Expr, reads: list[Key]) -> None:
+    def touched_call(self, c: Callee, stores: list[Key], reads: list[Key]) -> None:
+        functions = self.functions
+        at = None if functions is None else functions.callee(c)
+        if at is not None:
+            for i in range(len(at.params)):
+                self.note(param_key(at.key, i), stores)
+            self.note(result_key(at.key), reads)
+
+    def touched_by(self, x: Expr, stores: list[Key], reads: list[Key]) -> None:
         match x.e:
             case Field(_, f, c) if f.ty == TInt():
                 self.note(key(c, f), reads)
+            case Call(callee):
+                self.touched_call(callee, stores, reads)
             case _:
                 pass
         for y in children(x):
-            self.touched_by(y, reads)
+            self.touched_by(y, stores, reads)
 
     def collect(self, known: dict[Key, Kept]) -> dict[Key, Kept]:
         q = self.ranges
+        functions = self.functions
         acc = {k: p for k, p in self.first.items() if k in known}
+        if functions is None:
+            return acc
         for w in self.writers:
             given = [known.get(k) for k in w.names]
             out = w.out
-            if out is None or w.given != given:
-                out = Written(q, self.effects, self.follow, known, w.body).out
+            owner = w.body.owner
+            # (a function that no call is seen of does nothing)
+            if owner is not None and any(
+                param_key(owner, i) in known and is_nothing(known[param_key(owner, i)].held) for i in range(len(w.body.params))
+            ):
+                out = {}
+            elif out is None or w.given != given:
+                out = Written(q, self.effects, functions, self.follow, known, w.body).out
                 w.given = given
                 w.out = out
             for k, p in out.items():
-                acc[k] = Kept(q.hull(acc[k].settled, p.settled), q.hull(acc[k].held, p.held))
+                acc[k] = Kept(hull_of(q, acc[k].settled, p.settled), hull_of(q, acc[k].held, p.held))
         return acc
 
     def holds(self, known: dict[Key, Kept]) -> bool:
@@ -699,13 +1137,13 @@ class FieldRanges:
 
     def up(self, b: Bound) -> Bound:
         """The next step from a bound that grew."""
-        for n in STEPS:
+        for n in self.steps:
             if not less(fin(n), b):
                 return fin(n)
         return POS_INF
 
     def down(self, b: Bound) -> Bound:
-        for n in reversed(STEPS):
+        for n in reversed(self.steps):
             if not less(b, fin(n)):
                 return fin(n)
         return NEG_INF
@@ -713,7 +1151,7 @@ class FieldRanges:
     def grown(self, turn: int, a: Range, b: Range) -> Range:
         if inside(b, a):
             return a
-        r = self.ranges.hull(a, b)
+        r = hull_of(self.ranges, a, b)
         if turn < 2:
             return r
         return self.ranges.make(self.down(r.lo) if less(r.lo, a.lo) else a.lo, self.up(r.hi) if less(a.hi, r.hi) else a.hi)
@@ -733,11 +1171,25 @@ class FieldRanges:
     def solve(self) -> None:
         bodies = self.bodies()
         self.candidates(bodies)
+        functions = Functions(self.effects, bodies)
+        self.functions = functions
+        fields = [k for k in self.first]
+        for k in functions.slots():
+            self.first[k] = Kept(NOTHING, NOTHING)
+        owners = {id(b.body): k for k, bs in functions.bodies.items() for b in bs}
+        for b in bodies:
+            b.owner = owners.get(id(b.body))
         if len(self.first) == 0:
             return
+        self.steps = sorted(STEPS + [n for n in self.ends(bodies) if n not in STEPS])
         for b in bodies:
             stores: list[Key] = []
             reads: list[Key] = []
+            owner = b.owner
+            if owner is not None:
+                for i in range(len(b.params)):
+                    self.note(param_key(owner, i), reads)
+                self.note(result_key(owner), stores)
             self.touched(b.body, stores, reads)
             if len(stores) > 0:
                 self.writers.append(Writer(b, stores + reads))
@@ -749,9 +1201,9 @@ class FieldRanges:
             next: dict[Key, Kept] = {}
             for k, p in known.items():
                 settled = self.grown(turn, p.settled, found[k].settled)
-                held = q.hull(settled, self.grown(turn, p.held, found[k].held))
+                held = hull_of(q, settled, self.grown(turn, p.held, found[k].held))
                 # (one past the small ints is an int as any other, and what is read of it has no range)
-                if q.small(held):
+                if is_nothing(held) or q.small(held):
                     next[k] = Kept(settled, held)
             if next == known:
                 break
@@ -761,12 +1213,45 @@ class FieldRanges:
             known = next
             turn += 1
         # once down: what the widening gave too much, where the smaller ranges hold too
-        less_ = {k: Kept(p.settled, q.hull(p.settled, p.held)) for k, p in self.collect(known).items()}
-        if self.holds(less_):
-            self.proven = less_
-        elif self.holds(known):
-            self.proven = known
+        less_ = {k: Kept(p.settled, hull_of(q, p.settled, p.held)) for k, p in self.collect(known).items()}
+        found_ = less_ if self.holds(less_) else known if self.holds(known) else {}
+        self.proven = {k: found_[k] for k in fields if k in found_}
+        self.calls = {k: p for k, p in found_.items() if k not in self.proven and not is_nothing(p.held)}
+        for b in bodies:
+            owner = b.owner
+            if owner is not None:
+                for i, param in enumerate(b.params):
+                    if param_key(owner, i) in self.calls:
+                        self.given_ranges[param.var.id] = self.calls[param_key(owner, i)].held
+                        param.var.raw = True
+        self.first = {k: self.first[k] for k in fields}
         self.counting(bodies)
+
+    def ends(self, bodies: list[Body]) -> list[int]:
+        """The constants that a local is compared with by == or !=, the first few of the program."""
+        out: list[int] = []
+        for b in bodies:
+            self.ends_in(b.body, out)
+        return out
+
+    def ends_in(self, body: list[Stmt], out: list[int]) -> None:
+        for s in body:
+            for x in stmt_exprs(s):
+                self.ends_of(x, out)
+            for b in sub_blocks(s):
+                self.ends_in(b, out)
+
+    def ends_of(self, x: Expr, out: list[int]) -> None:
+        match x.e:
+            case Compare("eq" | "ne", a, b):
+                y = b if is_int_local(a) else a if is_int_local(b) else None
+                n = None if y is None else FOLDING.const_big(y)
+                if n is not None and len(out) < MOST_ENDS and n not in out:
+                    out.append(n)
+            case _:
+                pass
+        for z in children(x):
+            self.ends_of(z, out)
 
     def counting(self, bodies: list[Body]) -> None:
         """The fields into which constants are stored, and which += and -= of small constants change."""

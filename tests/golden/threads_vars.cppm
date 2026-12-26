@@ -69,7 +69,7 @@ struct Below : Base {
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -77,7 +77,7 @@ struct Key : Object {
     // (object.__format__: str(self), for an empty spec)
     str format_(str);
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     SNK_SMALL Int hash_();
 

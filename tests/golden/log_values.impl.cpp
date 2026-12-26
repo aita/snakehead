@@ -93,28 +93,28 @@ str Quiet::repr_()
 }
 
 // L63: def optional(n: int) -> int | None:
-SNK_SMALL Optional<Int> optional(Int n)
+SNK_SMALL Optional<Int> optional(std::int64_t n)
 {
     return n > 0 ? Optional<Int>{py::some, n} : Optional<Int>{py::nothing};
 }
 
 // L67: def either(n: int) -> int | str:
-SNK_SMALL std::variant<Int, str> either(Int n)
+SNK_SMALL std::variant<Int, str> either(std::int64_t n)
 {
     return n > 0 ? std::variant<Int, str>{std::in_place_index<0>, n}
             : std::variant<Int, str>{std::in_place_index<1>, "none"};
 }
 
 // L71: def fail(depth: int) -> None:
-void fail(Int depth)
+void fail(std::int64_t depth)
 {
-    SNK_DEF_RECURSIVE("fail", 71, void);  SNK_ROOTS(depth);
+    SNK_DEF_RECURSIVE("fail", 71, void);
 
     if (depth == 0) {
         // L73: raise ValueError("bad\nvalue")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad\nvalue"))), 73);
     }
-    log_values::fail(depth - 1);  SNK_DROP(depth); SNK_CHECK_GC(74);
+    log_values::fail(depth - 1);  SNK_CHECK_GC(74);
 }
 
 // L77: def scalars() -> None:

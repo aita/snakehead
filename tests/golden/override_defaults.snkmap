@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file override_defaults.cppm override_defaults.py
-25 4 class A:
-57 18 class B(A):
-89 32 class C(B):
+26 4 class A:
+58 18 class B(A):
+90 32 class C(B):
 file override_defaults.impl.cpp override_defaults.py
 24 5 def f(self, x: int = 1, y: str = "a") -> str:
 29 6 return "A" + str(x) + y

@@ -9,6 +9,7 @@
 //         no known type.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -29,21 +30,21 @@ export namespace snk::dynamic_typed_list_places {
 struct Canvas : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
-    Int h{};
+    std::int64_t w{};
+    std::int64_t h{};
     list<Int> buf{};
 
     // L7: def __init__(self, w=4, h=2):
-    SNK_SMALL void init_(Int w = 4, Int h = 2);
+    SNK_SMALL void init_(std::int64_t w = 4, std::int64_t h = 2);
 
     // L12: def clear(self, color):
     SNK_SMALL void clear(std::tuple<Int, Int, Int> color);
 
     // L16: def row(self, x, n, color):
-    void row(Int x, Int n, std::tuple<Int, Int, Int> color);
+    void row(std::int64_t x, std::int64_t n, std::tuple<Int, Int, Int> color);
 
     // L23: def col(self, y0, n):
-    list<Int> col(Int y0, Int n);
+    list<Int> col(std::int64_t y0, std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -70,7 +71,7 @@ inline Int v{};
 inline bool snk_h_set_v{};
 
 // L36: def fill(b, at, row):
-void fill(B* b, Int at, list<Int> row);
+void fill(B* b, std::int64_t at, list<Int> row);
 
 // L46: def local(at, v):
 void local(Int at, Int v);

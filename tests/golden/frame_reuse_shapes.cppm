@@ -8,6 +8,7 @@
 // The storage of a frame object made again in a loop, in the shapes beside the plain ones.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -43,7 +44,7 @@ struct Sub : Acc {
     static const py::Descriptor descriptor;
 
     // L13: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -120,7 +121,7 @@ struct gen final : Generator<Int, py::NoneType, py::NoneType> {
 SNK_SMALL Int peek(Acc* a);
 
 // L35: def fresh(n: int) -> Acc:
-SNK_SMALL Acc* fresh(Int n);
+SNK_SMALL Acc* fresh(std::int64_t n);
 
 // L39: def through_call() -> int:
 Int through_call();
@@ -141,7 +142,7 @@ Int nested();
 Int in_while();
 
 // L101: def conditional(k: int) -> int:
-Int conditional(Int k);
+Int conditional(std::int64_t k);
 
 // L108: def two_locals() -> int:
 Int two_locals();

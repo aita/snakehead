@@ -43,22 +43,22 @@ Int Later::run()
 
 // L8: @noraise
 // L9: def low(x: int) -> int:
-Int low(Int x)
+std::int64_t low(std::int64_t x)
 {
-    SNK_DEF("low", 9, Int);
+    SNK_DEF("low", 9, std::int64_t);
 
     std::int64_t y;
     std::int64_t z;
     // L10: if (y := x & 7) > 3 and (z := y & 3) != 0:
     //          return y + z
-    y = static_cast<std::int64_t>(x.low_bits() & 7ULL);
+    y = x & 7;
     if (y > 3) {
         z = y & 3;
         if (z != 0) {
-            return py::small(y + z);
+            return y + z;
         }
     }
-    return py::small(y);
+    return y;
 }
 
 // L15: @noalloc
@@ -114,14 +114,13 @@ void late()
 // assignment_expr_effects.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Later>) later_obj, (Int) low_1, (Int) low_2, (Int) run_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<Later>) later_obj, (Int) run_1);
 
     py::stack<Later> later_obj;  SNK_KEEP(later_obj);
 
     // L40: print(low(6), low(3), sm(1.5), Later().run())
-    Int low_1 = assignment_expr_effects::low(6);  SNK_KEEP(low_1); SNK_CHECK_GC(40);
-    Int low_2 = assignment_expr_effects::low(3);  SNK_KEEP(low_2); SNK_CHECK(40);
+    std::int64_t low_1 = assignment_expr_effects::low(6);  SNK_CHECK_GC(40);
+    std::int64_t low_2 = assignment_expr_effects::low(3);  SNK_CHECK(40);
     double sm_1 = assignment_expr_effects::sm(1.5);  SNK_CHECK(40);
     Int run_1 = py::init(later_obj.make())->run();  SNK_KEEP(run_1); SNK_CHECK_GC(40);
     py::print(low_1, low_2, sm_1, run_1);  SNK_CHECK_GC(40);

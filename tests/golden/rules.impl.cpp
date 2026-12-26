@@ -7,6 +7,7 @@
 // Imported after registry by tables.py: reads registry's variables while it is initialised.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module rules;
@@ -38,7 +39,7 @@ void snk_h_top()
             dict<str, Int>{{"levels", py::len(::snk::registry::LEVELS)},
             {"players", py::len(::snk::registry::REGISTRY)}});
     // L5: DONE = registry.log("rules")
-    Int log_1 = ::snk::registry::log("rules");
+    std::int64_t log_1 = ::snk::registry::log("rules");
     rules::DONE = py::stored_global<Int>(log_1);
 }
 

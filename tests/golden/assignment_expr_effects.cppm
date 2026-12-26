@@ -42,7 +42,7 @@ struct Later : Object {
 
 // L8: @noraise
 // L9: def low(x: int) -> int:
-Int low(Int x);
+std::int64_t low(std::int64_t x);
 
 // L15: @noalloc
 // L16: def sm(x: float) -> float:

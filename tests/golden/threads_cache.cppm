@@ -31,20 +31,20 @@ using py::Int, py::Object, py::dict, py::list, py::str;
 export namespace snk::threads_cache {
 
 struct Shape;
-Int snk_h_cached_every(Int snk_h_how, Int n);
-Int snk_h_cached_ShapeZd_area(Int snk_h_how, Shape* snk_h_self, Int times);
+Int snk_h_cached_every(std::int64_t snk_h_how, std::int64_t n);
+Int snk_h_cached_ShapeZd_area(std::int64_t snk_h_how, Shape* snk_h_self, std::int64_t times);
 
 // L18: class Shape:
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int side{};
+    std::int64_t side{};
 
     // L19: def __init__(self, side: int) -> None:
-    SNK_SMALL void init_(Int side);
+    SNK_SMALL void init_(std::int64_t side);
 
     // L22: @cache def area(self, times: int) -> int:
-    SNK_SMALL Int _cached_threads_cache_5_Shape_area(Int times);
+    SNK_SMALL std::int64_t _cached_threads_cache_5_Shape_area(std::int64_t times);
 
     // L22: cache def area(self, times: int) -> int:
     SNK_SMALL Int area(Int times);
@@ -75,14 +75,14 @@ inline list<Shape*> SHAPES = list<Shape*>::of_object(nullptr);
 namespace snk::threads_cache {
 
 // L8: @lru_cache(maxsize=8) def small(n: int) -> str:
-SNK_SMALL str _decorated_small(Int n);
+SNK_SMALL str _decorated_small(std::int64_t n);
 
 }  // namespace snk::threads_cache
 
 export namespace snk::threads_cache {
 
 // L8: cache(maxsize=8) def small(n: int) -> str:
-str snk_h_cached_small(Int snk_h_how, Int n);
+str snk_h_cached_small(std::int64_t snk_h_how, std::int64_t n);
 
 // L8: ache(maxsize=8) def small(n: int) -> str:
 str snk_h_value_small(Int n);
@@ -101,14 +101,14 @@ void snk_h_clear_small();
 namespace snk::threads_cache {
 
 // L13: @cache def every(n: int) -> int:
-Int _decorated_every(Int n);
+Int _decorated_every(std::int64_t n);
 
 }  // namespace snk::threads_cache
 
 export namespace snk::threads_cache {
 
 // L13: e def every(n: int) -> int:
-Int snk_h_cached_every(Int snk_h_how, Int n);
+Int snk_h_cached_every(std::int64_t snk_h_how, std::int64_t n);
 
 // L13: def every(n: int) -> int:
 Int snk_h_value_every(Int n);
@@ -123,7 +123,7 @@ SNK_SMALL Int every(Int n);
 void snk_h_clear_every();
 
 // L22: e def area(self, times: int) -> int:
-Int snk_h_cached_ShapeZd_area(Int snk_h_how, Shape* snk_h_self, Int times);
+Int snk_h_cached_ShapeZd_area(std::int64_t snk_h_how, Shape* snk_h_self, std::int64_t times);
 
 // L22: def area(self, times: int) -> int:
 Int snk_h_value_ShapeZd_area(Shape* snk_h_self, Int times);

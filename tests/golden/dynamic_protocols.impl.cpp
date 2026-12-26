@@ -40,15 +40,15 @@ SNK_SMALL Any Named::name(Any n)
 SNK_SMALL void Sized::size() {}
 
 // L31: def __init__(self, a):
-SNK_SMALL void Sq::init_(Int a)
+SNK_SMALL void Sq::init_(std::int64_t a)
 {
-    this->a = py::stored<Int>(this, a);
+    this->a = a;
 }
 
 // L34: def area(self):
 SNK_SMALL Int Sq::area()
 {
-    return py::ipow(this->a, 2);
+    return py::small(py::pow64(this->a, 2));
 }
 
 // L39: def __init__(self):

@@ -7,11 +7,11 @@ file fast.impl.cpp fast.py
 f 31 35 1 <module>
 file pkg.slow.cppm pkg/slow.py
 file pkg.slow.impl.cpp pkg/slow.py
-22 1 def fill(n: int) -> list[int]:
-27 2 return [n] * n
-f 23 29 1 fill
-32 5 def thrice(n: int) -> int:
-34 6 return n + n + n
+23 1 def fill(n: int) -> list[int]:
+28 2 return [n] * n
+f 24 30 1 fill
+33 5 def thrice(n: int) -> int:
+35 6 return n + n + n
 file pkg.cppm pkg/__init__.py
 file pkg.impl.cpp pkg/__init__.py
 21 6 from .slow import fill as fill
@@ -1031,12 +1031,12 @@ g 315
 461 112 from json.decoder import JSONDecodeError, JSONDecoder
 file tryimport.cppm tryimport.py
 file tryimport.impl.cpp tryimport.py
-30 3 import compat
-35 5 from pkg import SPEED, fill
-36 10 run = fill
-38 13 import json
-40 17 print(json.dumps([1, 2]))
-47 19 print(HAVE_FAST, twice(4), thrice(5), compat.fast.twice(1), math.sqrt(16.0), compat.LEVEL)
-54 20 print(SPEED, fill(3), run(2))
-f 31 57 1 <module>
-61 3 import compat
+31 3 import compat
+36 5 from pkg import SPEED, fill
+37 10 run = fill
+39 13 import json
+41 17 print(json.dumps([1, 2]))
+48 19 print(HAVE_FAST, twice(4), thrice(5), compat.fast.twice(1), math.sqrt(16.0), compat.LEVEL)
+55 20 print(SPEED, fill(3), run(2))
+f 32 58 1 <module>
+62 3 import compat

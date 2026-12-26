@@ -36,7 +36,7 @@ SNK_SMALL Int _decorated_f(Int x)
 namespace snk::functools_cache_full {
 
 // L6: cache(maxsize=10000) def f(x: int) -> int:
-Int snk_h_cached_f(Int how, Int x)
+Int snk_h_cached_f(std::int64_t how, Int x)
 {
     SNK_LIB_FRAME(Int);
 

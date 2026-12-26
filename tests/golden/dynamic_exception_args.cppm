@@ -8,6 +8,7 @@
 // The args of an exception, used as a value.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_exception_args {
 
 namespace py = snakehead;
-using py::Any, py::Int;
+using py::Any;
 
 }  // namespace snk::dynamic_exception_args
 
@@ -34,10 +35,10 @@ inline bool snk_h_set_x{};
 inline bool snk_h_set_y{};
 
 // L6: def f(x):
-Int f(Any x);
+std::int64_t f(Any x);
 
 // L12: def total(n):
-Int total(Int n);
+std::int64_t total(std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -8,6 +8,7 @@
 // A built-in value on the left of an operator: the class's __radd__ and its like.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module reflected_operators;
@@ -51,10 +52,10 @@ struct Money : Object {
 };
 
 // L25: def said(n: int) -> int:
-SNK_SMALL Int said(Int n);
+SNK_SMALL std::int64_t said(std::int64_t n);
 
 // L30: def made(n: int) -> Money:
-SNK_SMALL Money* made(Int n);
+SNK_SMALL Money* made(std::int64_t n);
 
 // L35: def main() -> None:
 void main();

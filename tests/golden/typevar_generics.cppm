@@ -9,6 +9,7 @@
 //         Python 3.12.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -23,7 +24,7 @@ import snakehead;
 namespace snk::typevar_generics {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::list, py::str;
+using py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::typevar_generics
 
@@ -236,14 +237,14 @@ template <class AnyStr> AnyStr joined(AnyStr a, AnyStr b)
 namespace snk::typevar_generics {
 
 // L74: @twice def show(a: int, b: str) -> str:
-SNK_SMALL str _decorated_show(Int a, str b);
+SNK_SMALL str _decorated_show(std::int64_t a, str b);
 
 }  // namespace snk::typevar_generics
 
 export namespace snk::typevar_generics {
 
 // L74: twice def show(a: int, b: str) -> str:
-SNK_SMALL str show(Int a, str b);
+SNK_SMALL str show(std::int64_t a, str b);
 
 // L82: def main() -> None:
 void main();

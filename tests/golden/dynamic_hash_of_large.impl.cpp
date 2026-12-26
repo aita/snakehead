@@ -22,10 +22,10 @@ using py::Any, py::Int, py::list;
 constexpr const char* snk_file_ = "dynamic_hash_of_large.py";
 
 // L4: def __init__(self, a, b):
-SNK_SMALL void U::init_(Int a, Int b)
+SNK_SMALL void U::init_(std::int64_t a, std::int64_t b)
 {
-    this->a = py::stored<Int>(this, a);
-    this->b = py::stored<Int>(this, b);
+    this->a = a;
+    this->b = b;
 }
 
 // L8: def __hash__(self):
@@ -36,7 +36,7 @@ SNK_SMALL Int U::hash_()
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L9: return hash((self.a, self.b))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(std::pair<Any, Any>{py::box(this->a), py::box(this->b)})});
+            {py::box(std::pair<Any, Any>{py::box(Int(this->a)), py::box(Int(this->b))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(9);
     return tmp_2;
@@ -54,15 +54,15 @@ SNK_SMALL bool U::eq_(Any o)
     // L12: return isinstance(o, U) and self.a == o.a and self.b == o.b
     bool and_1 = py::any_is_object<U>(o);  SNK_GC();
     if (and_1) {
-        Any snk_u = py::box(this->a);  SNK_KEEP(snk_u); SNK_GC();
-        Any tmp_1 = py::dyn::is_exactly<U>(o) ? py::box(py::dyn::as_a<U>(o)->a)
+        Any snk_u = py::box(Int(this->a));  SNK_KEEP(snk_u); SNK_GC();
+        Any tmp_1 = py::dyn::is_exactly<U>(o) ? py::box(Int(py::dyn::as_a<U>(o)->a))
                 : py::dyn::getattr(site_a_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
         bool tmp_2 = py::dyn::eq(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(12);
         and_1 = tmp_2;
     }
     if (and_1) {
-        Any snk_u_1 = py::box(this->b);  SNK_KEEP(snk_u_1); SNK_GC();
-        Any tmp_3 = py::dyn::is_exactly<U>(o) ? py::box(py::dyn::as_a<U>(o)->b)
+        Any snk_u_1 = py::box(Int(this->b));  SNK_KEEP(snk_u_1); SNK_GC();
+        Any tmp_3 = py::dyn::is_exactly<U>(o) ? py::box(Int(py::dyn::as_a<U>(o)->b))
                 : py::dyn::getattr(site_b_1, o);  SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
         bool tmp_4 = py::dyn::eq(snk_u_1, tmp_3);  SNK_CHECK(12);
         and_1 = tmp_4;

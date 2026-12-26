@@ -94,37 +94,18 @@ SNK_SMALL double clamp(double v, double lo, double hi)
 
 // L64: @noalloc
 // L65: def peak(xs: list[int], n: int) -> int:
-Int peak(list<Int> xs, Int n)
+Int peak(list<Int> xs, std::int64_t n)
 {
     SNK_DEF("peak", 65, Int);
 
     Int s = 0;
-    // L67: for i in range(n):
-    //          s = max(s, xs[i])
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(67);
+    for (std::int64_t i = 0; i < n; ) {  SNK_POLL(67);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {
             // L68: s = max(s, xs[i])
             Int item_1{};
-            SNK_REQUIRE(xs.item(i_big_1, item_1), 68);
+            SNK_REQUIRE(xs.item(i, item_1), 68);
             s = py::max_of<Int>(s, item_1);
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(67);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                // L68: s = max(s, xs[i])
-                Int item_2{};
-                SNK_REQUIRE(xs.item(i, item_2), 68);
-                s = py::max_of<Int>(s, item_2);
-            }
         }
     }
     return s;
@@ -132,14 +113,14 @@ Int peak(list<Int> xs, Int n)
 
 // L72: @noraise
 // L73: def fib(n: int) -> int:
-Int fib(Int n)
+Int fib(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("fib", 73, Int);
 
     if (n < 2) {
-        return n;
+        return py::small(n);
     }
-            SNK_ROOTS(n, (Int) fib_1);
+            SNK_ROOTS((Int) fib_1);
     // L76: return fib(n - 1) + fib(n - 2)
     Int fib_1 = claims::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(76);
     Int fib_2 = claims::fib(n - 2);  SNK_CHECK(76);
@@ -148,9 +129,9 @@ Int fib(Int n)
 
 // L79: @noalloc
 // L80: def count_in(d: dict[str, int], keys: list[str]) -> int:
-Int count_in(dict<str, Int> d, list<str> keys)
+std::int64_t count_in(dict<str, Int> d, list<str> keys)
 {
-    SNK_DEF("count_in", 80, Int);
+    SNK_DEF("count_in", 80, std::int64_t);
 
     std::int64_t found = 0;
     for (str k : keys) {  SNK_POLL(82);
@@ -164,7 +145,7 @@ Int count_in(dict<str, Int> d, list<str> keys)
             }
         }
     }
-    return py::small(found);
+    return found;
 }
 
 // L89: @noraise
@@ -188,7 +169,7 @@ Int count_safe(dict<str, Int> d, list<str> keys)
 
 // L100: @noraise
 // L101: def at(xs: list[int], i: int) -> int:
-Int at(list<Int> xs, Int i)
+Int at(list<Int> xs, std::int64_t i)
 {
     SNK_DEF("at", 101, Int);
 
@@ -226,7 +207,7 @@ void main()
     Int fib_1 = claims::fib(20);  SNK_CHECK(114);
     py::print(fib_1);  SNK_CHECK_GC(114);
     // L115: print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-    Int count_in_1 = claims::count_in(dict<str, Int>{{"a", 1}, {"b", 2}},
+    std::int64_t count_in_1 = claims::count_in(dict<str, Int>{{"a", 1}, {"b", 2}},
             list<str>{"a", "c", "b", "b"});  SNK_CHECK(115);
     py::print(count_in_1);  SNK_CHECK_GC(115);
     // L116: print(count_safe({"a": 1, "b": 2}, ["a", "c", "b", "b"]))

@@ -119,7 +119,7 @@ SNK_SMALL double _decorated_half(double x);
 export namespace snk::nan_containers {
 
 // L22: cache(maxsize=2) def half(x: float) -> float:
-double snk_h_cached_half(Int snk_h_how, double x);
+double snk_h_cached_half(std::int64_t snk_h_how, double x);
 
 // L22: ache(maxsize=2) def half(x: float) -> float:
 double snk_h_value_half(double x);
@@ -138,14 +138,14 @@ void snk_h_clear_half();
 namespace snk::nan_containers {
 
 // L28: @cache def pair(x: float, n: int) -> int:
-SNK_SMALL Int _decorated_pair(double x, Int n);
+SNK_SMALL std::int64_t _decorated_pair(double x, std::int64_t n);
 
 }  // namespace snk::nan_containers
 
 export namespace snk::nan_containers {
 
 // L28: e def pair(x: float, n: int) -> int:
-Int snk_h_cached_pair(Int snk_h_how, double x, Int n);
+Int snk_h_cached_pair(std::int64_t snk_h_how, double x, std::int64_t n);
 
 // L28: def pair(x: float, n: int) -> int:
 Int snk_h_value_pair(double x, Int n);

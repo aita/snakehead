@@ -123,18 +123,18 @@ file heapq.cppm ../../stdlib/heapq.py
 378 476 _siftdown_objects(heap, startpos, pos, less)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file heapq_raising.cppm heapq_raising.py
-25 7 class Job:
-41 21 class Grows:
-63 47 heapq.heappush(heap, Job("new", 1))
-70 51 print(heapq.heappop(heap).name)
-77 54 print(heapq.heapreplace(heap, Job("new", 7)).name)
-84 56 print(heapq.heappushpop(heap, Job("new", 7)).name)
-91 58 heapq.heapify(heap)
-101 67 heapq.heappush(held, Grows(n, how))
-108 74 print(heapq.heappop(held).n)
-115 80 print(heapq.heappushpop(held, Grows(n)).n)
-126 92 heapq.heapify(good)
-133 94 print([heapq.heappop(good).name for _ in range(11)])
+26 7 class Job:
+42 21 class Grows:
+64 47 heapq.heappush(heap, Job("new", 1))
+71 51 print(heapq.heappop(heap).name)
+78 54 print(heapq.heapreplace(heap, Job("new", 7)).name)
+85 56 print(heapq.heappushpop(heap, Job("new", 7)).name)
+92 58 heapq.heapify(heap)
+102 67 heapq.heappush(held, Grows(n, how))
+109 74 print(heapq.heappop(held).n)
+116 80 print(heapq.heappushpop(held, Grows(n)).n)
+127 92 heapq.heapify(good)
+134 94 print([heapq.heappop(good).name for _ in range(11)])
 file heapq_raising.impl.cpp heapq_raising.py
 27 8 def __init__(self, name: str, pri: int | None) -> None:
 29 9 self.name = name

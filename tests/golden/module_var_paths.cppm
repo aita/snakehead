@@ -10,6 +10,7 @@
 // branch, a try's handler, a with's target, and a main guard that assigns before calling main.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module module_var_paths;
@@ -44,7 +45,7 @@ inline list<Int> WHOLE = list<Int>::of_object(nullptr);
 inline Int CFG{};
 
 // L11: def parse(s: str) -> int:
-Int parse(str s);
+std::int64_t parse(str s);
 
 // L32: def report() -> str:
 SNK_SMALL str report();

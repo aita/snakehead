@@ -474,7 +474,7 @@ void deep()
     for (std::int64_t i = 0; i < 12; ) {  SNK_GC_POLL(65);
         const std::int64_t i_end_1 = py::range_block_end(i, 12, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            e = log_limits::made(e, py::small(i));  SNK_KEEP(e); SNK_CHECK(66);
+            e = log_limits::made(e, i);  SNK_KEEP(e); SNK_CHECK(66);
         }
     }
     if (py::log::on<"log_limits", 40>()) {
@@ -491,18 +491,18 @@ void deep()
 }
 
 // L70: def made(cause: ValueError, i: int) -> ValueError:
-ValueError* made(ValueError* cause, Int i)
+ValueError* made(ValueError* cause, std::int64_t i)
 {
     SNK_DEF("made", 70, ValueError*);
 
-    ValueError* result = nullptr;  SNK_ROOTS(cause, i, result, (str) tmp_1);
+    ValueError* result = nullptr;  SNK_ROOTS(cause, result);
     SNK_TRY {
         // L72: raise ValueError(str(i)) from cause
-        str tmp_1 = py::to_str(i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
-        SNK_RAISE(py::with_cause(py::exception_with<ValueError>(py::box(tmp_1)), cause), 72);
+        SNK_RAISE(py::with_cause(py::exception_with<ValueError>(py::box(py::to_str(Int(i)))),
+                cause), 72);
     } SNK_EXCEPT(ValueError, e) {
         result = e;  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(cause, i); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(cause); py::expect_none_left(); SNK_GC();
     return result;
 }
 

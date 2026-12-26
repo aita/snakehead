@@ -9,6 +9,7 @@
 //         no OverflowError.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module noraise_dict_pop;
@@ -33,20 +34,20 @@ SNK_SMALL Int taken(dict<Int, Int> d, Int k)
 
 // L12: @noraise
 // L13: def added(s: set[int], k: int) -> int:
-SNK_SMALL Int added(set<Int> s, Int k)
+SNK_SMALL std::int64_t added(set<Int> s, Int k)
 {
-    SNK_DEF("added", 13, Int);  SNK_ROOTS(s);
+    SNK_DEF("added", 13, std::int64_t);  SNK_ROOTS(s);
 
     s.add(k);  SNK_GC();
-    return py::len(s);
+    return py::len(s).value();
 }
 
 // L18: def at(xs: list[int], i: int) -> int:
-Int at(list<Int> xs, Int i)
+Int at(list<Int> xs, std::int64_t i)
 {
     SNK_DEF("at", 18, Int);
 
-    Int result = 0;  SNK_ROOTS(xs, i, result, (Int) tmp_1);
+    Int result = 0;  SNK_ROOTS(xs, result, (Int) tmp_1);
     SNK_TRY {
         // L20: return xs.pop(i)
         Int tmp_1 = xs.pop(i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
@@ -76,14 +77,12 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 2048u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(27);
-            SNK_ROOTS((Int) added_1);
     py::print(taken_1, taken_2, d);  SNK_CHECK_GC(27);
     // L28: print(added({1}, 2**70), at([1, 2], 0))
-    Int added_1 = noraise_dict_pop::added(set<Int>{1},
+    std::int64_t added_1 = noraise_dict_pop::added(set<Int>{1},
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
-            SNK_KEEP(added_1); SNK_CHECK(28);
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(28);
     Int at_1 = noraise_dict_pop::at(list<Int>{1, 2}, 0);  SNK_CHECK(28);
     py::print(added_1, at_1);  SNK_CHECK_GC(28);
 }

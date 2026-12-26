@@ -267,7 +267,7 @@ void objects()
 }
 
 // L71: def mixed(n):
-void mixed(Int n)
+void mixed(std::int64_t n)
 {
     SNK_DEF("mixed", 71, void);
 
@@ -275,9 +275,8 @@ void mixed(Int n)
     static constinit const py::dyn::Site site_items_1{"items"};
     Any seen = py::dyn::unbound();  SNK_CHECK(72);
     Any k = py::dyn::unbound();  SNK_CHECK(72);
-            SNK_ROOTS(n, seen, k, (Any) tmp_1, (std::tuple<Any, Any, Any>) values_1, (Any) d,
-                    (Any) seed, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (Any) tmp_2, (Any) tmp_3, (Any) r, (Any) tmp_4, (Any) kind,
+            SNK_ROOTS(seen, k, (Any) tmp_1, (std::tuple<Any, Any, Any>) values_1, (Any) d,
+                    (Any) seed, (Any) tmp_2, (Any) tmp_3, (Any) r, (Any) tmp_4, (Any) kind,
                     (str) tmp_6, (Any) tmp_9, (Any) what, (Any) tmp_14, (Int) held92,
                     (Any) held92_2, (Any) tmp_15, (Any) held92_3, (Any) tmp_16, (Any) tmp_17,
                     (Any) held92_4, (list<Any>) out_, (Any) _dyn_k_95_8, (Iterator<Any>*) tmp_18,
@@ -292,38 +291,9 @@ void mixed(Int n)
     Any d = std::get<0>(values_1);  SNK_KEEP(d); SNK_GC();
     Any seed = std::get<1>(values_1);  SNK_KEEP(seed); SNK_GC();
     seen = std::get<2>(values_1);  SNK_KEEP(seen); SNK_GC();
-    // L73: for i in range(n):
-    //          seed = (seed * 1103515245 + 12345) % 2147483648
-    //          r = seed >> 8
-    //          k = r % 97
-    //          kind = r // 97 % 7
-    //          if kind < 3:
-    //              k = "k" + str(k)
-    //          elif kind == 3:
-    //              k = k + 0.0
-    //          elif kind == 4:
-    //              k = (k, "t")
-    //          what = r // 700 % 5
-    //          if what < 3:
-    //              d[k] = i
-    //          elif what == 3:
-    //              seen += k in d
-    //          elif k in d:
-    //              seen += d[k]
-    //              del d[k]
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(73);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(73);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L74: seed = (seed * 1103515245 + 12345) % 2147483648
             Any tmp_2 = py::dyn::mul(seed, py::box(Int(1103515245)));
                     SNK_KEEP(tmp_2); SNK_CHECK(74);
@@ -376,7 +346,7 @@ void mixed(Int n)
             //          del d[k]
             bool tmp_10 = py::dyn::lt(what, py::box(Int(3)));  SNK_CHECK(85);
             if (tmp_10) {
-                py::dyn::setitem(d, k, py::box(i_big_1));  SNK_CHECK(86);
+                py::dyn::setitem(d, k, py::box(Int(i)));  SNK_CHECK(86);
             } else {
                 // L87: elif what == 3:
                 //          seen += k in d
@@ -405,7 +375,6 @@ void mixed(Int n)
             }
                     SNK_DROP(kind, r, tmp_2, tmp_3, tmp_4, tmp_9, what);
         }
-                SNK_GC();
     }
     // L92: print(len(d), seen, sum(d.values()), list(d.items())[:6])
     Int held92 = py::dyn::len(d);  SNK_KEEP(held92); SNK_CHECK(92);

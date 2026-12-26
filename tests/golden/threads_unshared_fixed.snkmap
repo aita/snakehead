@@ -80,33 +80,33 @@ l 313 317
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_unshared_fixed.cppm threads_unshared_fixed.py
-30 6 class C:
-43 12 class Free:
-55 17 class Base[T]:
-68 18 def __init__(self, t: T) -> None:
-70 19 self.t = t
-85 22 class Sub[U](Base[int]):
-98 23 def __init__(self, u: U) -> None:
-102 24 super().__init__(1)
-103 25 self.u = u
-f 99 104 23 __init__
+31 6 class C:
+44 12 class Free:
+56 17 class Base[T]:
+69 18 def __init__(self, t: T) -> None:
+71 19 self.t = t
+86 22 class Sub[U](Base[int]):
+99 23 def __init__(self, u: U) -> None:
+103 24 super().__init__(1)
+104 25 self.u = u
+f 100 105 23 __init__
 file threads_unshared_fixed.impl.cpp threads_unshared_fixed.py
-25 7 def __init__(self, n: int) -> None:
-27 8 self.n = n
-28 9 self.next: C | None = None
-32 13 def __init__(self, n: int) -> None:
-34 14 self.n = n
-38 28 def go(b: Base[int]) -> None:
-42 29 print(b.t)
-f 39 43 28 go
-46 32 def main() -> None:
-53 33 b: Base[int] = Sub(C(5))
-55 34 print(Free(1).n)
-57 35 t = Thread(target=go, args=(b,))
-61 36 t.start()
-62 37 t.join()
-f 47 63 32 main
-66 1 """As threads_unshared_more, of a generic class below one instance of a generic class."""
-72 40 main()
-f 67 73 1 <module>
-77 1 """As threads_unshared_more, of a generic class below one instance of a generic class."""
+26 7 def __init__(self, n: int) -> None:
+28 8 self.n = n
+29 9 self.next: C | None = None
+33 13 def __init__(self, n: int) -> None:
+35 14 self.n = n
+39 28 def go(b: Base[int]) -> None:
+43 29 print(b.t)
+f 40 44 28 go
+47 32 def main() -> None:
+54 33 b: Base[int] = Sub(C(5))
+56 34 print(Free(1).n)
+58 35 t = Thread(target=go, args=(b,))
+62 36 t.start()
+63 37 t.join()
+f 48 64 32 main
+67 1 """As threads_unshared_more, of a generic class below one instance of a generic class."""
+73 40 main()
+f 68 74 1 <module>
+78 1 """As threads_unshared_more, of a generic class below one instance of a generic class."""

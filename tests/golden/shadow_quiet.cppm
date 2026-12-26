@@ -51,7 +51,7 @@ struct Bag : Object {
     str label{};
 
     // L18: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -66,7 +66,7 @@ struct Counter : Object {
     SNK_SMALL void init_();
 
     // L27: def bump(self, by: int) -> int:
-    virtual Int bump(Int by);
+    virtual Int bump(std::int64_t by);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -78,10 +78,10 @@ struct Loud : Counter {
     static const py::Descriptor descriptor;
 
     // L35: def bump(self, by: int) -> int:
-    Int bump(Int by) override;
+    Int bump(std::int64_t by) override;
 
     // L39: def name(self, by: int) -> str:
-    SNK_SMALL str name(Int by);
+    SNK_SMALL str name(std::int64_t by);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -109,28 +109,28 @@ SNK_SMALL str describe(Node* node);
 
 // L69: def check(node: Node, limit: int) -> int:
 // Allocates nothing but where it raises.
-Int check(Node* node, Int limit);
+Int check(Node* node, std::int64_t limit);
 
 // L76: def through_base(c: Counter, k: int) -> int:
-SNK_SMALL Int through_base(Counter* c, Int k);
+SNK_SMALL Int through_base(Counter* c, std::int64_t k);
 
 // L82: def chain(n: int) -> Node:
 // One object a step, held by the local alone, over several blocks of steps.
-Node* chain(Int n);
+Node* chain(std::int64_t n);
 
 // L90: def in_a_branch(nodes: list[Node]) -> list[Node]:
 list<Node*> in_a_branch(list<Node*> nodes);
 
 // L103: def grids(w: int, h: int) -> int:
-Int grids(Int w, Int h);
+std::int64_t grids(std::int64_t w, std::int64_t h);
 
 // L114: def big_locals(c: Counter, n: int) -> int:
 // Ints past 64 bits, which are objects, held across calls that may collect.
-Int big_locals(Counter* c, Int n);
+Int big_locals(Counter* c, std::int64_t n);
 
 // L123: def replaced(c: Counter, n: int) -> int:
 // A local assigned a new big int again and again, each held across a call that may collect.
-Int replaced(Counter* c, Int n);
+Int replaced(Counter* c, std::int64_t n);
 
 // L137: def main() -> None:
 void main();

@@ -8,6 +8,7 @@
 // however many ask at once; and a job that runs on the caller's own thread, under a key function.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -29,11 +30,11 @@ export namespace snk::threads_futures {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Node> next{};
 
     // L8: def __init__(self, n: int, next: Node | None) -> None:
-    SNK_SMALL void init_(Int n, Node* next);
+    SNK_SMALL void init_(std::int64_t n, Node* next);
 
     void trace_fields(py::Tracer& t) const;
 };

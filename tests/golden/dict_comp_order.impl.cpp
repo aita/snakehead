@@ -22,9 +22,9 @@ using py::Int, py::dict, py::str;
 constexpr const char* snk_file_ = "dict_comp_order.py";
 
 // L5: def f(s: str, x: int) -> int:
-SNK_SMALL Int f(str s, Int x)
+SNK_SMALL std::int64_t f(str s, std::int64_t x)
 {
-    SNK_DEF("f", 5, Int);
+    SNK_DEF("f", 5, std::int64_t);
 
     py::print(s, x);  SNK_CHECK(6);
     return x;
@@ -40,16 +40,16 @@ void main()
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(11);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            Int f_1 = dict_comp_order::f("k", py::small(i));  SNK_CHECK(11);
-            Int f_2 = dict_comp_order::f("v", py::small(i));  SNK_CHECK(11);
+            std::int64_t f_1 = dict_comp_order::f("k", i);  SNK_CHECK(11);
+            std::int64_t f_2 = dict_comp_order::f("v", i);  SNK_CHECK(11);
             comp.set(f_1, f_2);
         }
     }
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(11);
     dict<Int, Int> d;
     // L13: d[f("key", 1)] = f("value", 2)
-    Int f_3 = dict_comp_order::f("value", 2);  SNK_CHECK(13);
-    Int f_4 = dict_comp_order::f("key", 1);  SNK_CHECK(13);
+    std::int64_t f_3 = dict_comp_order::f("value", 2);  SNK_CHECK(13);
+    std::int64_t f_4 = dict_comp_order::f("key", 1);  SNK_CHECK(13);
     d.set(f_4, f_3);
     py::print(d);  SNK_CHECK_GC(14);
 }

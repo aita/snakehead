@@ -8,6 +8,7 @@
 // recursion's own depth per thread, and a subclass of Thread.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -54,7 +55,7 @@ struct Worker : ::snk::threading::Thread {
 void divide(list<str> out_, Int n);
 
 // L24: def deep(n: int) -> int:
-Int deep(Int n);
+Int deep(std::int64_t n);
 
 // L28: def endless(n: int) -> int:
 Int endless(Int n);

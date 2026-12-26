@@ -32,14 +32,14 @@ double A::g(double x, Int k)
 }
 
 // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
-double A::snk_h_dflt_g(Int mask, double x, Int k)
+double A::snk_h_dflt_g(std::int64_t mask, double x, Int k)
 {
     SNK_LIB_DEF(double);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
+    if ((mask & 1) != 0) {
         x = 1.5;
     }
-    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
+    if ((mask & 2) != 0) {
         k = 2;
     }
     // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
@@ -60,23 +60,23 @@ SNK_SMALL double D::g(double x, Int k)
 }
 
 // L11: def g(self, x: float, *, k: int) -> float:
-double D::snk_h_dflt_g(Int mask, double x, Int k)
+double D::snk_h_dflt_g(std::int64_t mask, double x, Int k)
 {
     SNK_LIB_DEF(double);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 3ULL) == 3) {
+    if ((mask & 3) == 3) {
         // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("D.g() missing 1 required positional argument: 'x'"))), 11);
     }
-    if (static_cast<std::int64_t>(mask.low_bits() & 3ULL) == 1) {
+    if ((mask & 3) == 1) {
         // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("D.g() missing 1 required positional argument: 'x'"))), 11);
     }
-    if (static_cast<std::int64_t>(mask.low_bits() & 3ULL) == 2) {
+    if ((mask & 3) == 2) {
         // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
         SNK_RAISE(py::exception_with<TypeError>(

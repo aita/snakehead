@@ -23,9 +23,9 @@ using py::Generator, py::Int, py::Iterator, py::fn, py::list;
 constexpr const char* snk_file_ = "generator_in_method.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void Box::init_(Int n)
+SNK_SMALL void Box::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = py::small(n);
 }
 
 // L10: def items(self) -> list[int]:

@@ -88,15 +88,15 @@ SNK_SMALL double clamp(double v, double lo, double hi);
 
 // L64: @noalloc
 // L65: def peak(xs: list[int], n: int) -> int:
-Int peak(list<Int> xs, Int n);
+Int peak(list<Int> xs, std::int64_t n);
 
 // L72: @noraise
 // L73: def fib(n: int) -> int:
-Int fib(Int n);
+Int fib(std::int64_t n);
 
 // L79: @noalloc
 // L80: def count_in(d: dict[str, int], keys: list[str]) -> int:
-Int count_in(dict<str, Int> d, list<str> keys);
+std::int64_t count_in(dict<str, Int> d, list<str> keys);
 
 // L89: @noraise
 // L90: def count_safe(d: dict[str, int], keys: list[str]) -> int:
@@ -104,7 +104,7 @@ Int count_safe(dict<str, Int> d, list<str> keys);
 
 // L100: @noraise
 // L101: def at(xs: list[int], i: int) -> int:
-Int at(list<Int> xs, Int i);
+Int at(list<Int> xs, std::int64_t i);
 
 // L108: def main() -> None:
 void main();

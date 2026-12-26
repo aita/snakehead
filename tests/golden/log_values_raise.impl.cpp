@@ -83,10 +83,10 @@ SNK_SMALL str after()
 }
 
 // L30: def one(k: int, held) -> None:
-void one(Int k, Any held)
+void one(std::int64_t k, Any held)
 {
     SNK_DEF("one", 30, void);
-    SNK_ROOTS(k, held, (py::stack<Fails>) fails_obj, (Fails*) last_33_68_,
+    SNK_ROOTS(held, (py::stack<Fails>) fails_obj, (Fails*) last_33_68_,
             (Optional<dict<str, Any>>) made_33_68_, (dict<str, Any>) tmp_1,
             (::snk::_snakehead_log::Logger*) logger_35_50_, (Optional<dict<str, Any>>) made_35_50_,
             (Any) held_37_53_, (Optional<dict<str, Any>>) made_37_53_, (list<Any>) items_39_77_,
@@ -201,7 +201,7 @@ void main()
                     SNK_DROP(values_1); SNK_CHECK(50);
             Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
             while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(50);
-                log_values_raise::one(py::small(k), v);  SNK_CHECK(51);
+                log_values_raise::one(k, v);  SNK_CHECK(51);
             }
                     SNK_DROP(generator_1, v); SNK_CHECK(50);
         }

@@ -186,9 +186,9 @@ void nested()
 }
 
 // L55: def params(__a: int, a__: int) -> int:
-SNK_SMALL Int params(Int snk_u_ZuZua, Int snk_u_a_Zu)
+SNK_SMALL std::int64_t params(std::int64_t snk_u_ZuZua, std::int64_t snk_u_a_Zu)
 {
-    return py::own::add<1>(snk_u_ZuZua * 100, snk_u_a_Zu);
+    return snk_u_ZuZua * 100 + snk_u_a_Zu;
 }
 
 }  // namespace snk::name_spellings
@@ -196,7 +196,7 @@ SNK_SMALL Int params(Int snk_u_ZuZua, Int snk_u_a_Zu)
 namespace snk::name_spellings {
 
 // L59: def _Foo() -> int:
-SNK_SMALL Int Foo_()
+SNK_SMALL std::int64_t Foo_()
 {
     return 1;
 }
@@ -206,7 +206,7 @@ SNK_SMALL Int Foo_()
 namespace snk::name_spellings {
 
 // L63: def Foo_() -> int:
-SNK_SMALL Int snk_u_Foo_()
+SNK_SMALL std::int64_t snk_u_Foo_()
 {
     return 2;
 }

@@ -65,20 +65,24 @@ str Node::leave()
 // L21: def twice(self) -> int:
 Int Node::twice()
 {
-    SNK_DEF("twice", 21, Int);  SNK_ROOTS(this, (Int) a);
+    SNK_DEF("twice", 21, Int);  SNK_ROOTS(this);
 
-    Int a = grown(1);  SNK_KEEP(a); SNK_CHECK_GC(22);
-    Int b = grown(a);  SNK_CHECK(23);
-    return py::own::add<1>(a + b, py::len(this->items));
+    // L22: a = self.grown(1)
+    std::int64_t grown_1 = grown(1);  SNK_CHECK_GC(22);
+    std::int64_t a = grown_1;
+    // L23: b = self.grown(a)
+    std::int64_t grown_2 = grown(py::small(a));  SNK_CHECK(23);
+    std::int64_t b = grown_2;
+    return py::small(a + b + py::len(this->items).value());
 }
 
 // L26: def grown(self, k: int) -> int:
-SNK_SMALL Int Node::grown(Int k)
+SNK_SMALL std::int64_t Node::grown(Int k)
 {
-    SNK_DEF("grown", 26, Int);
+    SNK_DEF("grown", 26, std::int64_t);
 
     this->items = py::stored<list<Int>>(this, this->items + list<Int>{k} * 3);  SNK_GC_WITH(this);
-    return py::len(this->items);
+    return py::len(this->items).value();
 }
 
 // L31: def main() -> None:

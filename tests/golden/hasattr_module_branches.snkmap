@@ -12,30 +12,25 @@ file hasattr_module_branches.impl.cpp hasattr_module_branches.py
 28 19 return math.tau
 32 22 def gen(n: int) -> list[int]:
 36 23 out: list[int] = []
-44 24 for i in range(n):
-55 25 if hasattr(time, "ticks_ms") and n > 1 or i == 2:
-56 26 out.append(i)
-57 27 elif n > 0 and hasattr(math, "pi") and not hasattr(math, "nope"):
-58 28 out.append(-i)
-60 30 out.append(100)
-68 25 if hasattr(time, "ticks_ms") and n > 1 or i == 2:
-69 26 out.append(i)
-70 27 elif n > 0 and hasattr(math, "pi") and not hasattr(math, "nope"):
-71 28 out.append(-i)
-73 30 out.append(100)
-78 31 return out
-f 33 79 22 gen
-82 34 def shadow() -> int:
-84 37 return 1
-88 42 def now() -> int:
-90 45 return 5
-94 48 def b() -> int:
-96 49 return time.ticks_ms() if hasattr(time, "ticks_ms") else 6
-100 3 import math
-106 7 limit = 7
-107 12 unit = "s"
-110 40 print(unit, round(tau(), 3), gen(4), shadow(), limit)
-115 52 print(now(), b())
-116 54 print("none")
-f 101 117 1 <module>
-121 3 import math
+37 24 for i in range(n):
+40 25 if hasattr(time, "ticks_ms") and n > 1 or i == 2:
+41 26 out.append(i)
+42 27 elif n > 0 and hasattr(math, "pi") and not hasattr(math, "nope"):
+43 28 out.append(-i)
+45 30 out.append(100)
+49 31 return out
+f 33 50 22 gen
+53 34 def shadow() -> int:
+55 37 return 1
+59 42 def now() -> int:
+61 45 return 5
+65 48 def b() -> int:
+67 49 return time.ticks_ms() if hasattr(time, "ticks_ms") else 6
+71 3 import math
+77 7 limit = 7
+78 12 unit = "s"
+81 40 print(unit, round(tau(), 3), gen(4), shadow(), limit)
+86 52 print(now(), b())
+87 54 print("none")
+f 72 88 1 <module>
+92 3 import math

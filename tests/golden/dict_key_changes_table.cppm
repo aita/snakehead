@@ -41,10 +41,10 @@ struct Box : Object {
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     str name{};
 
-    SNK_SMALL void init_(Int n, str name);
+    SNK_SMALL void init_(std::int64_t n, str name);
 
     bool eq_(Key* other);
 
@@ -71,9 +71,9 @@ struct Clear : Object {
 struct Key2 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     bool eq_(Key2* other);
 

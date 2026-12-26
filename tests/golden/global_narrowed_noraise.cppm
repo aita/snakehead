@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::global_narrowed_noraise {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Object;
 
 }  // namespace snk::global_narrowed_noraise
 
@@ -43,7 +43,7 @@ SNK_SMALL void set_cur();
 
 // L19: @noraise
 // L20: def f() -> int:
-SNK_SMALL Int f();
+SNK_SMALL std::int64_t f();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

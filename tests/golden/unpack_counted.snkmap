@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file unpack_counted.cppm unpack_counted.py
-28 20 class P:
-48 7 def count() -> Iterator[int]:
-77 84 f, g = map(int, "7 8".split())
+29 20 class P:
+49 7 def count() -> Iterator[int]:
+78 84 f, g = map(int, "7 8".split())
 file unpack_counted.impl.cpp unpack_counted.py
 28 21 def __init__(self) -> None:
 30 22 self.x = 0

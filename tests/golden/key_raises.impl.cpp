@@ -9,6 +9,7 @@
 // __exit__ returning a call of a None function.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module key_raises;
@@ -50,12 +51,12 @@ Int key(Int n)
 }
 
 // L13: def deep(n: int) -> int:
-Int deep(Int n)
+std::int64_t deep(Int n)
 {
-    SNK_DEF_RECURSIVE("deep", 13, Int);  SNK_ROOTS(n, (Int) deep_1);
+    SNK_DEF_RECURSIVE("deep", 13, std::int64_t);  SNK_ROOTS(n);
 
     // L14: return deep(n + 1)
-    Int deep_1 = key_raises::deep(n + 1);  SNK_KEEP(deep_1); SNK_DROP(n); SNK_CHECK_GC(14);
+    std::int64_t deep_1 = key_raises::deep(n + 1);  SNK_DROP(n); SNK_CHECK_GC(14);
     return deep_1;
 }
 
@@ -65,10 +66,10 @@ SNK_SMALL Int deep_key(Int n)
     SNK_DEF("deep_key", 17, Int);
 
     // L18: return deep(0) if n == 1 else n
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) deep_1);
+    Int value_1;  SNK_ROOTS(n, value_1);
     if (n == 1) {
-        Int deep_1 = key_raises::deep(0);  SNK_KEEP(deep_1); SNK_CHECK_GC(18);
-        value_1 = deep_1;  SNK_KEEP(value_1);
+        std::int64_t deep_1 = key_raises::deep(0);  SNK_CHECK_GC(18);
+        value_1 = Int(deep_1);  SNK_KEEP(value_1);
     } else {
         value_1 = n;  SNK_KEEP(value_1);
     }

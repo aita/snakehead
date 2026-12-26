@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module fault_continuation_arg;
@@ -26,13 +27,13 @@ SNK_SMALL str join(str a, str b)
 }
 
 // L11: def total(a: int, b: int) -> int:
-SNK_SMALL Int total(Int a, Int b)
+SNK_SMALL Int total(std::int64_t a, Int b)
 {
-    return a + b;
+    return py::small(a) + b;
 }
 
 // L15: def pick(xs: list[str], i: int) -> str:
-SNK_SMALL str pick(list<str> xs, Int i)
+SNK_SMALL str pick(list<str> xs, std::int64_t i)
 {
     SNK_DEF("pick", 15, str);
 

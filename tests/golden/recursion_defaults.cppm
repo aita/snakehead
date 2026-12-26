@@ -9,6 +9,7 @@
 //         tuple that grows.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -46,7 +47,7 @@ struct Steps : Object {
     Any dyn_attrs_{};
 
     // L37: def by_name(self, k, o=None):
-    Any by_name(Int k, Any o = Any());
+    Any by_name(std::int64_t k, Any o = Any());
 
     // L40: def by_place(self, k, o=None):
     Any by_place(Any k, Any o = Any());
@@ -104,11 +105,7 @@ inline const bool snk_dyn_Walk_registered_ = py::dyn::register_class(&snk_dyn_Wa
 inline const py::dyn::Param snk_dyn_Steps_params0_[] = {{"k", 0, false}, {"o", 0, true}};
 inline const py::dyn::Param snk_dyn_Steps_params1_[] = {{"k", 0, false}, {"o", 0, true}};
 inline const py::dyn::Method snk_dyn_Steps_methods_[] = {
-    {"by_name", snk_dyn_Steps_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any(); return static_cast<Steps*>(o)->by_name(a0_, a1_); }},
+    {"by_name", snk_dyn_Steps_params0_, 2, nullptr},
     {"by_place", snk_dyn_Steps_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);

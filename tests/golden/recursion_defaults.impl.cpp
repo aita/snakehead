@@ -9,6 +9,7 @@
 //         tuple that grows.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -43,14 +44,14 @@ Any Walk::go(Any n, Any seen)
 }
 
 // L37: def by_name(self, k, o=None):
-Any Steps::by_name(Int k, Any o)
+Any Steps::by_name(std::int64_t k, Any o)
 {
     SNK_DEF_RECURSIVE("by_name", 37, Any);
 
     // L38: return (k, o) if k > 5 else self.by_name(k=k + 1)
-    Any value_1;  SNK_ROOTS(this, k, o, value_1, (Any) by_name_1);
+    Any value_1;  SNK_ROOTS(this, o, value_1, (Any) by_name_1);
     if (k > 5) {
-        value_1 = py::box(std::pair<Any, Any>{py::box(k), o});  SNK_KEEP(value_1); SNK_GC();
+        value_1 = py::box(std::pair<Any, Any>{py::box(Int(k)), o});  SNK_KEEP(value_1); SNK_GC();
     } else {
         Any by_name_1 = by_name(k + 1, Any());  SNK_KEEP(by_name_1); SNK_CHECK_GC(38);
         value_1 = by_name_1;  SNK_KEEP(value_1);

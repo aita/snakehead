@@ -214,9 +214,9 @@ void main()
         const std::int64_t n_end_1 = py::range_block_end(n, 4, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
             // L67: print(shown(box.row(n)), shown(box.other(n)))
-            Any row_1 = ::snk::box::row(py::small(n));  SNK_CHECK(67);
+            Any row_1 = ::snk::box::row(n);  SNK_CHECK(67);
             str shown_1 = dynprop::shown(row_1);  SNK_KEEP(shown_1); SNK_CHECK(67);
-            Any other_1 = ::snk::box::other(py::small(n));  SNK_CHECK(67);
+            Any other_1 = ::snk::box::other(n);  SNK_CHECK(67);
             str shown_2 = dynprop::shown(other_1);  SNK_CHECK(67);
             py::print(shown_1, shown_2);  SNK_DROP(shown_1); SNK_CHECK(67);
         }

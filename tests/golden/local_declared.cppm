@@ -7,6 +7,7 @@
 // Locals declared before they are assigned: `x: T` alone.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -50,7 +51,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::local_declared {
 
 // L4: def pick(n: int) -> str:
-str pick(Int n);
+str pick(std::int64_t n);
 
 // L15: def first(xs: list[int]) -> int | None:
 Optional<Int> first(list<Int> xs);

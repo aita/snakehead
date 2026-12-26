@@ -9,6 +9,7 @@
 // assigned parameter: each lives in one cell, so a closure reads it as it is when it runs.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -161,7 +162,7 @@ struct lambda_closure_9 {
 fn<str()> with_targets();
 
 // L86: def fail(code: int) -> None:
-void fail(Int code);
+void fail(std::int64_t code);
 
 // L96: lambda:
 struct lambda_closure_10 {

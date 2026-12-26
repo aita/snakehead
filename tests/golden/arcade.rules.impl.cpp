@@ -39,8 +39,8 @@ Int walk(::snk::arcade::board::Board* b, list<Move> moves)
         } else {
             row += 1;
         }
-        b->put(py::small(py::mod64(row, ::snk::arcade::SIZE)),
-                py::small(py::mod64(col, ::snk::arcade::SIZE)), py::small(step));  SNK_CHECK(23);
+        b->put(py::mod64(row, ::snk::arcade::SIZE), py::mod64(col, ::snk::arcade::SIZE), step);
+                SNK_CHECK(23);
         step += 1;
     }
     // L25: return b.score()

@@ -337,11 +337,11 @@ struct Tree : Object {
 
     void init_();
 
-    snk_u_TreeZpNode* add(Int v);
+    snk_u_TreeZpNode* add(std::int64_t v);
 
     SNK_SMALL Iterator<Int>* values();
 
-    SNK_SMALL snk_u_TreeZpNode* single(Int v);
+    SNK_SMALL snk_u_TreeZpNode* single(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };

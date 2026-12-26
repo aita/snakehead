@@ -88,16 +88,16 @@ list<str> strip(list<str> parts)
 }
 
 // L27: def down(n: int) -> int:
-Int down(Int n)
+Int down(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("down", 27, Int);  SNK_ROOTS(n, (Int) down_1);
+    SNK_DEF_RECURSIVE("down", 27, Int);  SNK_ROOTS((Int) down_1);
 
     if (n == 0) {
         // L29: raise ValueError("bottom")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bottom"))), 29);
     }
     // L30: return down(n - 1) + 1
-    Int down_1 = std_traceback_text::down(n - 1);  SNK_KEEP(down_1); SNK_DROP(n); SNK_CHECK_GC(30);
+    Int down_1 = std_traceback_text::down(n - 1);  SNK_KEEP(down_1); SNK_CHECK_GC(30);
     return down_1 + 1;
 }
 

@@ -30,7 +30,7 @@ using py::BaseException, py::Exception, py::Generator, py::Int, py::Object, py::
 
 export namespace snk::shadow_roots {
 
-Int churn(Int n);
+std::int64_t churn(std::int64_t n);
 
 // L39: class Resource:
 struct Resource : Object {
@@ -199,16 +199,16 @@ struct pairs final : Generator<std::pair<str, list<Int>>, py::NoneType, py::None
 };
 
 // L13: def churn(n: int) -> int:
-Int churn(Int n);
+std::int64_t churn(std::int64_t n);
 
 // L58: def inner(i: int) -> int:
-Int inner(Int i);
+Int inner(std::int64_t i);
 
 // L65: def both(a: list[int], b: list[int]) -> int:
 SNK_SMALL Int both(list<Int> a, list<Int> b);
 
 // L69: def made(i: int) -> list[int]:
-SNK_SMALL list<Int> made(Int i);
+SNK_SMALL list<Int> made(std::int64_t i);
 
 // L75: def generators() -> int:
 Int generators();
@@ -223,13 +223,13 @@ Int excepts();
 Int calls();
 
 // L128: def big(i: int) -> int:
-SNK_SMALL Int big(Int i);
+SNK_SMALL Int big(std::int64_t i);
 
 // L133: def bigints() -> int:
 Int bigints();
 
 // L143: def dead(n: int, first: Resource) -> int:
-Int dead(Int n, Resource* first);
+Int dead(std::int64_t n, Resource* first);
 
 // L189: def nested(q: Quiet, m: Mgr, flag: bool) -> str:
 str nested(Quiet* q, Mgr* m, bool flag);
@@ -241,7 +241,7 @@ str text_first(Quiet* q, Mgr* m, bool flag);
 str replaced();
 
 // L241: def fresh(k: int) -> list[str]:
-list<str> fresh(Int k);
+list<str> fresh(std::int64_t k);
 
 // L245: def local() -> str:
 str local();

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module round_default_overridden;
@@ -30,7 +31,7 @@ struct A : Object {
     virtual Int snk_u_ZuZuround_Zu(Int ndigits = 1);
 
     // L4: def __round__(self, ndigits: int = 1) -> int:
-    virtual Int snk_h_dflt_ZuZuround_Zu(Int snk_h_mask, Int ndigits);
+    virtual Int snk_h_dflt_ZuZuround_Zu(std::int64_t snk_h_mask, Int ndigits);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -44,7 +45,7 @@ struct B : A {
     Int snk_u_ZuZuround_Zu(Int ndigits = 7) override;
 
     // L9: def __round__(self, ndigits: int = 7) -> int:
-    Int snk_h_dflt_ZuZuround_Zu(Int snk_h_mask, Int ndigits) override;
+    Int snk_h_dflt_ZuZuround_Zu(std::int64_t snk_h_mask, Int ndigits) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -66,7 +67,7 @@ struct D : B {
     SNK_SMALL Int snk_u_ZuZuround_Zu(Int ndigits = 2) override;
 
     // L22: def __round__(self, ndigits: int = 2) -> int:
-    SNK_SMALL Int snk_h_dflt_ZuZuround_Zu(Int snk_h_mask, Int ndigits) override;
+    SNK_SMALL Int snk_h_dflt_ZuZuround_Zu(std::int64_t snk_h_mask, Int ndigits) override;
 
     void trace_fields(py::Tracer& t) const;
 };

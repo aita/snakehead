@@ -22,37 +22,37 @@ l 85 91
 95 61 yield n
 c 63 107 57 gen
 134 29 def plain() -> int:
-139 30 with Res() as r:
-144 31 print(1)
-l 141 145
-147 30 with Res() as r:
-148 32 return r.n
-f 135 149 29 plain
-152 35 def swallowed() -> int:
-159 36 with N() as n:
-165 37 raise KeyError("sw")
-l 161 166
-168 36 with N() as n:
-169 38 return n + 10
-f 153 170 35 swallowed
-173 41 def maybe(flag: bool) -> int:
-180 42 with N() as n:
-185 43 if flag:
-187 44 raise KeyError("sw")
-189 45 print("ran", n * 2)
-l 182 190
-192 42 with N() as n:
-193 46 return n + 20
-f 174 194 41 maybe
-196 51 def get() -> int:
-198 52 return r.n * 3
-202 49 def shared() -> int:
-209 50 with Res() as r:
-214 51 def get() -> int:
-l 211 215
-217 50 with Res() as r:
-218 53 r.n = 5
-220 54 return get() + r.n
-f 203 222 49 shared
-225 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
-f 226 251 1 <module>
+140 30 with Res() as r:
+145 31 print(1)
+l 142 146
+148 30 with Res() as r:
+149 32 return r.n
+f 135 150 29 plain
+153 35 def swallowed() -> int:
+160 36 with N() as n:
+166 37 raise KeyError("sw")
+l 162 167
+169 36 with N() as n:
+170 38 return n + 10
+f 154 171 35 swallowed
+174 41 def maybe(flag: bool) -> int:
+181 42 with N() as n:
+186 43 if flag:
+188 44 raise KeyError("sw")
+190 45 print("ran", n * 2)
+l 183 191
+193 42 with N() as n:
+194 46 return n + 20
+f 175 195 41 maybe
+197 51 def get() -> int:
+199 52 return r.n * 3
+203 49 def shared() -> int:
+210 50 with Res() as r:
+215 51 def get() -> int:
+l 212 216
+218 50 with Res() as r:
+219 53 r.n = 5
+221 54 return get() + r.n
+f 204 223 49 shared
+226 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
+f 227 252 1 <module>

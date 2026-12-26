@@ -1,68 +1,68 @@
 snakehead-sourcemap 1
 file exhausted_bools.cppm exhausted_bools.py
-28 72 class Switch:
+29 72 class Switch:
 file exhausted_bools.impl.cpp exhausted_bools.py
-27 73 def __init__(self, on: bool) -> None:
-29 74 self.on = on
-33 76 def text(self) -> str:
-37 77 if self.on:
-38 78 return "on"
-39 79 elif not self.on:
-40 80 return "off"
-42 82 assert_never(self.on)
-f 34 45 76 text
-48 7 def matched(b: bool) -> int:
-52 9 case True:
-53 10 return 1
-54 11 case False:
-55 12 return 0
-57 14 assert_never(b)
-f 49 60 7 matched
-63 17 def tested(b: bool) -> int:
-67 18 if b:
-68 19 return 1
-69 20 elif not b:
-70 21 return 0
-72 23 assert_never(b)
-f 64 75 17 tested
-78 26 def not_first(b: bool) -> str:
-82 27 if not b:
-83 28 return "no"
-85 29 if b:
-86 30 return "yes"
-88 31 assert_never(b)
-f 79 90 26 not_first
-93 34 def none_first(b: bool | None) -> int:
-97 36 case None:
-98 37 return 2
-99 38 case True:
-100 39 return 1
-101 40 case False:
-102 41 return 0
-104 43 assert_never(b)
-f 94 107 34 none_first
-110 46 def none_last(b: bool | None) -> int:
-114 48 case True:
-115 49 return 1
-116 50 case False:
-117 51 return 0
-118 52 case None:
-119 53 return 2
-121 55 assert_never(b)
-f 111 124 46 none_last
-127 58 def among(b: bool | float | str) -> str:
-131 60 case True:
-132 61 return "yes"
-133 62 case False:
-134 63 return "no"
-135 64 case str():
-136 65 return b
-138 67 return str(b + 1)
-f 128 140 58 among
-143 85 def main() -> None:
+28 73 def __init__(self, on: bool) -> None:
+30 74 self.on = on
+34 76 def text(self) -> str:
+38 77 if self.on:
+39 78 return "on"
+40 79 elif not self.on:
+41 80 return "off"
+43 82 assert_never(self.on)
+f 35 46 76 text
+49 7 def matched(b: bool) -> int:
+53 9 case True:
+54 10 return 1
+55 11 case False:
+56 12 return 0
+58 14 assert_never(b)
+f 50 61 7 matched
+64 17 def tested(b: bool) -> int:
+68 18 if b:
+69 19 return 1
+70 20 elif not b:
+71 21 return 0
+73 23 assert_never(b)
+f 65 76 17 tested
+79 26 def not_first(b: bool) -> str:
+83 27 if not b:
+84 28 return "no"
+86 29 if b:
+87 30 return "yes"
+89 31 assert_never(b)
+f 80 91 26 not_first
+94 34 def none_first(b: bool | None) -> int:
+98 36 case None:
+99 37 return 2
+100 38 case True:
+101 39 return 1
+102 40 case False:
+103 41 return 0
+105 43 assert_never(b)
+f 95 108 34 none_first
+111 46 def none_last(b: bool | None) -> int:
+115 48 case True:
+116 49 return 1
+117 50 case False:
+118 51 return 0
+119 52 case None:
+120 53 return 2
+122 55 assert_never(b)
+f 112 125 46 none_last
+128 58 def among(b: bool | float | str) -> str:
+132 60 case True:
+133 61 return "yes"
+134 62 case False:
+135 63 return "no"
+136 64 case str():
+137 65 return b
+139 67 return str(b + 1)
+f 129 141 58 among
+144 85 def main() -> None:
 151 86 for b in (True, False):
 156 87 print(matched(b), tested(b), not_first(b), none_first(b), none_last(b), among(b), Switch(b).text())
 172 88 print(none_first(None), none_last(None), among(2.5), among("s"))
-f 144 182 85 main
+f 145 182 85 main
 185 91 main()
 f 186 190 1 <module>

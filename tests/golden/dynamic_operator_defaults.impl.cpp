@@ -22,9 +22,9 @@ using py::Any, py::Int, py::TypeError, py::dict, py::list, py::str, py::tuple_of
 constexpr const char* snk_file_ = "dynamic_operator_defaults.py";
 
 // L8: def __init__(self, n):
-SNK_SMALL void Money::init_(Int n)
+SNK_SMALL void Money::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def __add__(self, o, more=7):
@@ -33,7 +33,8 @@ Any Money::snk_u_ZuZuadd_Zu(Any o, Any more)
     SNK_DEF("__add__", 11, Any);
 
     py::Unrooted unrooted_;
-    return py::box(std::tuple<Any, Any, Any, Any>{py::box(str("add")), py::box(this->n), o, more});
+    return py::box(std::tuple<Any, Any, Any, Any>{py::box(str("add")), py::box(Int(this->n)), o,
+            more});
 }
 
 // L14: def __sub__(self, o=1):
@@ -42,7 +43,7 @@ Any Money::snk_u_ZuZusub_Zu(Any o)
     SNK_DEF("__sub__", 14, Any);
 
     py::Unrooted unrooted_;
-    return py::box(std::tuple<Any, Any, Any>{py::box(str("sub")), py::box(this->n), o});
+    return py::box(std::tuple<Any, Any, Any>{py::box(str("sub")), py::box(Int(this->n)), o});
 }
 
 // L17: def __mul__(self, *o):
@@ -53,7 +54,7 @@ SNK_SMALL Any Money::operator*(tuple_of<Any> _dyn_o)
     py::Unrooted unrooted_;
 
     Any o = py::box(_dyn_o);  SNK_GC_WITH(this, o);
-    return py::box(std::tuple<Any, Any, Any>{py::box(str("mul")), py::box(this->n), o});
+    return py::box(std::tuple<Any, Any, Any>{py::box(str("mul")), py::box(Int(this->n)), o});
 }
 
 // L20: def __truediv__(self, o, *rest, **named):
@@ -70,7 +71,7 @@ SNK_SMALL Any Money::snk_u_ZuZutruediv_Zu(Any o, tuple_of<Any> _dyn_rest, dict<s
     Any named = py::box(_dyn_named);  SNK_KEEP(named); SNK_GC();
     // L21: return ("div", self.n, o, rest, sorted(named))
     Any tmp_1 = py::box(str("div"));  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(this->n);  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_2 = py::box(Int(this->n));  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {named});
             SNK_KEEP(tmp_3); SNK_DROP(_dyn_named, _dyn_rest, named); SNK_CHECK_GC(21);
     return py::box(std::tuple<Any, Any, Any, Any, Any>{tmp_1, tmp_2, o, rest, tmp_3});
@@ -121,7 +122,8 @@ SNK_SMALL Any Coin::snk_u_ZuZuadd_Zu(Any o, Any more)
     SNK_DEF("__add__", 25, Any);
 
     py::Unrooted unrooted_;
-    return py::box(std::tuple<Any, Any, Any, Any>{py::box(str("coin")), py::box(this->n), o, more});
+    return py::box(std::tuple<Any, Any, Any, Any>{py::box(str("coin")), py::box(Int(this->n)), o,
+            more});
 }
 
 // L28: def __sub__(self, o=2):
@@ -130,7 +132,7 @@ SNK_SMALL Any Coin::snk_u_ZuZusub_Zu(Any o)
     SNK_DEF("__sub__", 28, Any);
 
     py::Unrooted unrooted_;
-    return py::box(std::tuple<Any, Any, Any>{py::box(str("coin sub")), py::box(this->n), o});
+    return py::box(std::tuple<Any, Any, Any>{py::box(str("coin sub")), py::box(Int(this->n)), o});
 }
 
 // L25: def __add__(self, o, more=8):

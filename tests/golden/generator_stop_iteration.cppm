@@ -34,13 +34,13 @@ struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t i{};
-    Int n{};
+    std::int64_t n{};
 
     // L9: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L13: def step(self) -> int:
-    Int step();
+    std::int64_t step();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -151,7 +151,7 @@ struct counting final : Generator<Int, py::NoneType, py::NoneType> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Counter* c = nullptr;
-    Int v;
+    std::int64_t v = 0;
     bool returning = false;
 
     explicit counting(Counter* c);

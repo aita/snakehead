@@ -26,23 +26,23 @@ using py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopIteration,
 constexpr const char* snk_file_ = "generator_stop_iteration.py";
 
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void Counter::init_(Int n)
+SNK_SMALL void Counter::init_(std::int64_t n)
 {
     this->i = 0;
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L13: def step(self) -> int:
-Int Counter::step()
+std::int64_t Counter::step()
 {
-    SNK_DEF("step", 13, Int);
+    SNK_DEF("step", 13, std::int64_t);
 
-    if (py::small(this->i) >= this->n) {
+    if (this->i >= this->n) {
         // L15: raise StopIteration
         SNK_RAISE(py::exception_with<StopIteration>(), 15);
     }
-    this->i = py::counted(this->i, 1, "Counter.i");
-    return py::small(this->i);
+    this->i += 1;
+    return this->i;
 }
 
 through_a_call::through_a_call() {}
@@ -315,7 +315,7 @@ bool counting::snk_h_step(Int& out)
     SNK_PART_OF("counting", 51);
 
     const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Int) step_1);
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
@@ -324,7 +324,7 @@ bool counting::snk_h_step(Int& out)
             SNK_TRY {
                 {
                     // L54: v = c.step()
-                    Int step_1 = c->step();  SNK_KEEP(step_1);
+                    std::int64_t step_1 = c->step();
                     if (py::raised()) {
                         py::tb_here(&fn_, 54);
                         return;
@@ -460,8 +460,8 @@ void main()
 
     Counter* c = py::init(counter_obj.make(), 2);  SNK_KEEP(c); SNK_GC();
     // L89: print(c.step(), c.step())
-    Int step_1 = c->step();  SNK_CHECK(89);
-    Int step_2 = c->step();  SNK_CHECK(89);
+    std::int64_t step_1 = c->step();  SNK_CHECK(89);
+    std::int64_t step_2 = c->step();  SNK_CHECK(89);
     py::print(step_1, step_2);  SNK_CHECK_GC(89);
     SNK_TRY {
         c->step();  SNK_CHECK(91);

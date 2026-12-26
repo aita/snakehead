@@ -50,11 +50,9 @@ SNK_SMALL void Box::reset()
 }
 
 // L30: def fill(self, n: int) -> int:
-Int Box::fill(Int n)
+std::int64_t Box::fill(std::int64_t n)
 {
-    SNK_DEF("fill", 30, Int);
-    SNK_ROOTS(this, n, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1);
+    SNK_DEF("fill", 30, std::int64_t);  SNK_ROOTS(this);
 
     if (this->kids == none) {
         this->kids = py::stored<Optional<list<Int>>>(this,
@@ -65,42 +63,19 @@ Int Box::fill(Int n)
                 "list|NoneType"), 35);
         (*this->kids).append(-1);  SNK_GC();
     }
-    // L36: for i in range(n):
-    //          self.kids.append(i)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(36);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(36);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L37: self.kids.append(i)
             SNK_REQUIRE(py::holds_member<0>(this->kids, "field 'kids' of 'Box'", "list",
                     "list|NoneType"), 37);
-            (*this->kids).append(i_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(36);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L37: self.kids.append(i)
-                SNK_REQUIRE(py::holds_member<0>(this->kids, "field 'kids' of 'Box'", "list",
-                        "list|NoneType"), 37);
-                (*this->kids).append(i);
-            }
+            (*this->kids).append(py::small(i));
         }
     }
     // L38: return len(self.kids)
     SNK_REQUIRE(py::holds_member<0>(this->kids, "field 'kids' of 'Box'", "list", "list|NoneType"),
             38);
-    return py::len(*this->kids);
+    return py::len(*this->kids).value();
 }
 
 // L40: def pick(self, s: bool) -> str:
@@ -148,8 +123,8 @@ Int Box::guarded(bool fail)
         // L57: n = self.leaf.v + step(fail)
         SNK_REQUIRE(py::not_none_attr_ok(this->leaf, "v"), 57);
         Int tmp_1 = py::not_none(this->leaf)->v;
-        Int step_1 = decided::step(fail);  SNK_CHECK(57);
-        py::replace(n, tmp_1 + step_1);  SNK_KEEP(n);
+        std::int64_t step_1 = decided::step(fail);  SNK_CHECK(57);
+        py::replace(n, tmp_1 + py::small(step_1));  SNK_KEEP(n);
     } SNK_EXCEPT(Oops) {
         py::replace(n, Int(-1));  SNK_KEEP(n);
     } SNK_END_TRY
@@ -261,9 +236,9 @@ str Holder::str_()
 }
 
 // L15: def step(fail: bool) -> int:
-Int step(bool fail)
+std::int64_t step(bool fail)
 {
-    SNK_DEF("step", 15, Int);
+    SNK_DEF("step", 15, std::int64_t);
 
     if (fail) {
         // L17: raise Oops()
@@ -311,11 +286,11 @@ void assigned_fields()
     SNK_DEF("assigned_fields", 82, void);
 
     Box* b = py::init(py::make<Box>());
-            SNK_ROOTS(b, (Int) fill_1, (Int) fill_2, (str) pick_1, (str) pick_2, (Int) refill_1,
-                    (Int) guarded_1, (Int) link_1, (str) tested_again_1);
+            SNK_ROOTS(b, (str) pick_1, (str) pick_2, (Int) refill_1, (Int) guarded_1, (Int) link_1,
+                    (str) tested_again_1);
     // L84: print(b.fill(3), b.fill(2), b.kids)
-    Int fill_1 = b->fill(3);  SNK_KEEP(fill_1); SNK_CHECK_GC(84);
-    Int fill_2 = b->fill(2);  SNK_KEEP(fill_2); SNK_CHECK(84);
+    std::int64_t fill_1 = b->fill(3);  SNK_CHECK_GC(84);
+    std::int64_t fill_2 = b->fill(2);  SNK_CHECK(84);
     py::print(fill_1, fill_2, decided::union_text_(b->kids));  SNK_CHECK_GC(84);
     // L85: print(b.pick(True), b.pick(False), b.val)
     str pick_1 = b->pick(true);  SNK_KEEP(pick_1); SNK_CHECK(85);
@@ -458,17 +433,17 @@ void optional_fields_printed()
 }
 
 // L153: def pick(n: int) -> list[int]:
-SNK_SMALL list<Int> pick(Int n)
+SNK_SMALL list<Int> pick(std::int64_t n)
 {
-    SNK_DEF("pick", 153, list<Int>);  SNK_ROOTS(n);
+    SNK_DEF("pick", 153, list<Int>);
 
     return n != 0 ? list<Int>{n} : list<Int>();
 }
 
 // L157: def table(n: int) -> dict[str, int]:
-SNK_SMALL dict<str, Int> table(Int n)
+SNK_SMALL dict<str, Int> table(std::int64_t n)
 {
-    SNK_DEF("table", 157, dict<str, Int>);  SNK_ROOTS(n);
+    SNK_DEF("table", 157, dict<str, Int>);
 
     return n == 0 ? dict<str, Int>() : dict<str, Int>{{"n", n}};
 }

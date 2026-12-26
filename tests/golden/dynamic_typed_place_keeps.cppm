@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_typed_place_keeps;
@@ -25,11 +26,11 @@ export namespace snk::dynamic_typed_place_keeps {
 struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     Any dyn_attrs_{};
 
     // L9: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -53,19 +54,19 @@ struct Box : Object {
 inline list<N*> KEPT = list<N*>::of_object(nullptr);
 
 // L16: def keep(o: N) -> int:
-SNK_SMALL Int keep(N* o);
+SNK_SMALL std::int64_t keep(N* o);
 
 // L29: def handed(k):
-SNK_SMALL Int handed(Int k);
+SNK_SMALL std::int64_t handed(std::int64_t k);
 
 // L34: def boxed(k):
-SNK_SMALL Int boxed(Int k);
+SNK_SMALL std::int64_t boxed(std::int64_t k);
 
 // L39: def back(k):
-SNK_SMALL N* back(Int k);
+SNK_SMALL N* back(std::int64_t k);
 
 // L45: def fill(k):
-SNK_SMALL Int fill(Int k);
+SNK_SMALL std::int64_t fill(std::int64_t k);
 
 // L51: def main():
 void main();
@@ -88,25 +89,17 @@ void snk_h_start();
 
 // the names of class N for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_N_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<N*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<N*>(o)->n = py::stored<Int>(o, x); }, true},
+    {"n", [](Object* o) -> Any { return py::box(Int(static_cast<N*>(o)->n)); }, nullptr, true},
 };
 inline const py::dyn::Param snk_dyn_N_params0_[] = {{"n", 0, false}};
 inline const py::dyn::Method snk_dyn_N_methods_[] = {
-    {"__init__", snk_dyn_N_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<N*>(o)->init_(a0_); return Any(); }},
+    {"__init__", snk_dyn_N_params0_, 1, nullptr},
 };
 inline const py::dyn::Param snk_dyn_N_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 1,
         snk_dyn_N_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<N*>(o)->dyn_attrs_; }, snk_dyn_N_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<N>(), a0_))); }, "N.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<N>};
+        nullptr, "N.__init__", 0, nullptr, 0, &py::dyn::clone_object<N>};
 inline const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)

@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file aug_mult_wide.cppm aug_mult_wide.py
-24 2 class C:
-45 33 def inner() -> None:
+25 2 class C:
+46 33 def inner() -> None:
 file aug_mult_wide.impl.cpp aug_mult_wide.py
 23 3 def __init__(self) -> None:
 27 4 self.v = 3

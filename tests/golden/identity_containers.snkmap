@@ -1,51 +1,51 @@
 snakehead-sourcemap 1
 file identity_containers.cppm identity_containers.py
 0 60 main()
-31 9 class Box:
+32 9 class Box:
 file identity_containers.impl.cpp identity_containers.py
 0 60 main()
-36 14 def grown(xs: list[int], n: int) -> list[int]:
-40 15 return xs + [n] if n > 0 else xs
-f 37 41 14 grown
-44 18 def pick(xs: list[int] | None, ys: list[int]) -> bool:
-48 19 return xs is not None and xs is ys
-f 45 49 18 pick
-52 22 def named(box: Box, d: dict[str, int]) -> bool:
-56 23 names = box.names
-57 24 return names is not None and names is d
-f 53 58 22 named
-61 27 def main() -> None:
-65 28 a = [1, 2]
-66 29 b = [1, 2]
-67 30 c = a
-71 31 print(a is b, a is not b, a == b, a is c, c is not a)
-74 32 print(grown(a, 0) is a, grown(a, 1) is a, grown(EMPTY, 0) is EMPTY)
-82 33 box = Box(a)
-84 34 print(box.items is a, box.items is b, Box().items is Box().items)
-89 35 rows = [a, b, a]
-91 36 print([r is a for r in rows], rows[0] is rows[2], rows[0] is rows[1])
-98 37 print(pick(None, a), pick(a, a), pick(b, a))
-102 38 d = {"x": 1}
-104 39 print(named(box, d))
-106 40 box.names = d
-108 41 print(named(box, d), named(box, dict(d)), d is dict(d), d is not d.copy())
-112 42 s = {1, 2}
-113 43 t = s
-114 44 t |= {3}
-115 45 u = t | {4}
-116 46 print(s is t, u is t, s)
-118 47 raw = bytearray(b"ab")
-119 48 raw2 = raw
-120 49 raw2 += b"c"
-121 50 print(raw is raw2, raw is bytearray(raw), raw)
-123 51 if a is not b and a is c:
-124 52 print("branch")
-127 53 c += [3]
-128 54 print(c is a, a)
-129 55 c = c + [4]
-130 56 print(c is a, a)
-f 62 131 27 main
-134 5 EMPTY: list[int] = []
-f 135 139 1 <module>
-162 27 def main() -> None:
-167 60 main()
+37 14 def grown(xs: list[int], n: int) -> list[int]:
+41 15 return xs + [n] if n > 0 else xs
+f 38 42 14 grown
+45 18 def pick(xs: list[int] | None, ys: list[int]) -> bool:
+49 19 return xs is not None and xs is ys
+f 46 50 18 pick
+53 22 def named(box: Box, d: dict[str, int]) -> bool:
+57 23 names = box.names
+58 24 return names is not None and names is d
+f 54 59 22 named
+62 27 def main() -> None:
+66 28 a = [1, 2]
+67 29 b = [1, 2]
+68 30 c = a
+72 31 print(a is b, a is not b, a == b, a is c, c is not a)
+75 32 print(grown(a, 0) is a, grown(a, 1) is a, grown(EMPTY, 0) is EMPTY)
+83 33 box = Box(a)
+85 34 print(box.items is a, box.items is b, Box().items is Box().items)
+90 35 rows = [a, b, a]
+92 36 print([r is a for r in rows], rows[0] is rows[2], rows[0] is rows[1])
+99 37 print(pick(None, a), pick(a, a), pick(b, a))
+103 38 d = {"x": 1}
+105 39 print(named(box, d))
+107 40 box.names = d
+109 41 print(named(box, d), named(box, dict(d)), d is dict(d), d is not d.copy())
+113 42 s = {1, 2}
+114 43 t = s
+115 44 t |= {3}
+116 45 u = t | {4}
+117 46 print(s is t, u is t, s)
+119 47 raw = bytearray(b"ab")
+120 48 raw2 = raw
+121 49 raw2 += b"c"
+122 50 print(raw is raw2, raw is bytearray(raw), raw)
+124 51 if a is not b and a is c:
+125 52 print("branch")
+128 53 c += [3]
+129 54 print(c is a, a)
+130 55 c = c + [4]
+131 56 print(c is a, a)
+f 63 132 27 main
+135 5 EMPTY: list[int] = []
+f 136 140 1 <module>
+163 27 def main() -> None:
+168 60 main()

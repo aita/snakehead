@@ -121,9 +121,9 @@ SNK_SMALL str Shown::str_()
 }
 
 // L104: def __init__(self, k: int) -> None:
-SNK_SMALL void N::init_(Int k)
+SNK_SMALL void N::init_(std::int64_t k)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
 }
 
 // L108: def p(self) -> int:
@@ -144,12 +144,12 @@ void Clearing::init_()
 }
 
 // L83: def make(cls, w: int) -> int:
-Int Clearing::make(Int w)
+Int Clearing::make(std::int64_t w)
 {
     SNK_DEF("make", 83, Int);
 
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
-            SNK_ROOTS(this, w, (Clearing*) new_0_Clearing);
+            SNK_ROOTS(this, (Clearing*) new_0_Clearing);
     if (global_narrowed_dunders::cur != none) {
         // L87: c = (cls(), cur.k)
         Clearing* new_0_Clearing = snk_h_new_0_Clearing_0();
@@ -159,7 +159,7 @@ Int Clearing::make(Int w)
                 py::not_none(global_narrowed_dunders::cur)->k};  SNK_DROP(new_0_Clearing);
         return std::get<1>(c);
     }
-    return w;
+    return py::small(w);
 }
 
 // L91: def __enter__(self) -> None:
@@ -200,9 +200,9 @@ SNK_SMALL void clear()
 }
 
 // L113: def add(a: int, b: int) -> int:
-SNK_SMALL Int add(Int a, Int b)
+SNK_SMALL Int add(Int a, std::int64_t b)
 {
-    return a + b;
+    return a + py::small(b);
 }
 
 // L123: def truth_if(w: int) -> int:
@@ -218,7 +218,7 @@ SNK_SMALL Int truth_if(Int w)
         if (_bool_1) {
             // L128: return cur.k
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 128);
-            return py::not_none(global_narrowed_dunders::cur)->k;
+            return py::small(py::not_none(global_narrowed_dunders::cur)->k);
         }
     }
     return 0;
@@ -239,7 +239,7 @@ SNK_SMALL Int truth_not(Int w)
         }
         // L138: return cur.k
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 138);
-        return py::not_none(global_narrowed_dunders::cur)->k;
+        return py::small(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -257,7 +257,7 @@ SNK_SMALL Int truth_and(Int w)
         if (_bool_1) {
             // L147: return cur.k
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 147);
-            return py::not_none(global_narrowed_dunders::cur)->k;
+            return py::small(py::not_none(global_narrowed_dunders::cur)->k);
         }
     }
     return 0;
@@ -296,7 +296,7 @@ SNK_SMALL Int truth_or(Int w)
         if (_bool_1 || true) {
             // L165: return cur.k
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 165);
-            return py::not_none(global_narrowed_dunders::cur)->k;
+            return py::small(py::not_none(global_narrowed_dunders::cur)->k);
         }
     }
     return 0;
@@ -316,7 +316,7 @@ SNK_SMALL Int truth_pass(Int w)
         }
         // L175: return cur.k
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 175);
-        return py::not_none(global_narrowed_dunders::cur)->k;
+        return py::small(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -333,7 +333,7 @@ SNK_SMALL Int truth_ifexp(Int w)
         Int value_1;
         if (_bool_1) {
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 183);
-            value_1 = py::not_none(global_narrowed_dunders::cur)->k;
+            value_1 = Int(py::not_none(global_narrowed_dunders::cur)->k);
         } else {
             value_1 = Int(0);
         }
@@ -357,7 +357,7 @@ Int truth_while(Int w)
                 break;  SNK_POLL(191);
             // L192: return cur.k
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 192);
-            return py::not_none(global_narrowed_dunders::cur)->k;
+            return py::small(py::not_none(global_narrowed_dunders::cur)->k);
         }
     }
     return 0;
@@ -375,7 +375,7 @@ SNK_SMALL Int truth_guard(Int w)
         if (_bool_1) {
             // L202: return cur.k
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 202);
-            return py::not_none(global_narrowed_dunders::cur)->k;
+            return py::small(py::not_none(global_narrowed_dunders::cur)->k);
         }
     }
     return 0;
@@ -395,7 +395,7 @@ SNK_SMALL Int truth_assert(Int w)
         }
         // L211: return cur.k
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 211);
-        return py::not_none(global_narrowed_dunders::cur)->k;
+        return py::small(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -415,7 +415,7 @@ SNK_SMALL Int truth_len(Int w)
         if (tmp_1 != 0) {
             // L220: return cur.k
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 220);
-            return py::not_none(global_narrowed_dunders::cur)->k;
+            return py::small(py::not_none(global_narrowed_dunders::cur)->k);
         }
     }
     return 0;
@@ -431,7 +431,7 @@ SNK_SMALL Int truth_bool(Int w)
         bool t = global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();  SNK_CHECK(228);
         // L229: return cur.k + t
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 229);
-        return py::not_none(global_narrowed_dunders::cur)->k + Int(t);
+        return py::small(py::not_none(global_narrowed_dunders::cur)->k + Int(t).value());
     }
     return 0;
 }
@@ -448,7 +448,7 @@ SNK_SMALL Int length(Int w)
         Int _len_1 = global_narrowed_dunders::bag->snk_u_ZuZulen_Zu();  SNK_CHECK(237);
         Int tmp_1 = py::len_result(_len_1);  SNK_KEEP(tmp_1); SNK_CHECK(237);
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 237);  SNK_GC();
-        return tmp_1 + py::not_none(global_narrowed_dunders::cur)->k;
+        return tmp_1 + py::small(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -463,7 +463,7 @@ SNK_SMALL Int index(Int w)
         // L245: return bag[0] + cur.k
         Int _getitem_1 = global_narrowed_dunders::bag->snk_u_ZuZugetitem_Zu(0);  SNK_CHECK(245);
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 245);
-        return _getitem_1 + py::not_none(global_narrowed_dunders::cur)->k;
+        return _getitem_1 + py::small(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -480,8 +480,8 @@ SNK_SMALL Int equal(Int w)
                 SNK_CHECK_GC(253);
         Int tmp_1 = eq_1 ? Int(1) : Int(0);
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 253);
-        Int tmp_2 = py::not_none(global_narrowed_dunders::cur)->k;
-        return tmp_1 + tmp_2;
+        std::int64_t tmp_2 = py::not_none(global_narrowed_dunders::cur)->k;
+        return py::small(tmp_1.value() + tmp_2);
     }
     return 0;
 }
@@ -498,8 +498,8 @@ SNK_SMALL Int contains(Int w)
                 SNK_CHECK_GC(261);
         Int tmp_1 = _contains_1 ? Int(1) : Int(0);
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 261);
-        Int tmp_2 = py::not_none(global_narrowed_dunders::cur)->k;
-        return tmp_1 + tmp_2;
+        std::int64_t tmp_2 = py::not_none(global_narrowed_dunders::cur)->k;
+        return py::small(tmp_1.value() + tmp_2);
     }
     return 0;
 }
@@ -524,7 +524,8 @@ Int loop(Int w)
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(269);
                 // L270: return cur.k + x
                 SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 270);
-                result = py::not_none(global_narrowed_dunders::cur)->k + x;  SNK_KEEP(result);
+                result = py::small(py::not_none(global_narrowed_dunders::cur)->k) + x;
+                        SNK_KEEP(result);
                 returning = true;
                 return;
             }
@@ -545,19 +546,19 @@ Int loop_later(Int w)
 
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
     if (global_narrowed_dunders::cur != none) {
-        Int t = 0;
-        for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(t); SNK_POLL(279);
+        std::int64_t t = 0;
+        for (std::int64_t i = 0; i < 3; ) {  SNK_POLL(279);
             const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
+            for (; i < i_end_1; i++) {
                 // L280: t += cur.k
                 SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 280);
-                t = py::own::add<1>(t, py::not_none(global_narrowed_dunders::cur)->k);
+                t += py::not_none(global_narrowed_dunders::cur)->k;
                 if (i == 1) {
                     global_narrowed_dunders::clear();
                 }
             }
         }
-        return t;
+        return py::small(t);
     }
     return 0;
 }
@@ -573,7 +574,7 @@ Int loop_while(Int w)
         while (i < 3) {  SNK_GC_WITH(i); SNK_POLL(292);
             // L293: i += cur.k
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 293);
-            i = py::own::add<1>(i, py::not_none(global_narrowed_dunders::cur)->k);
+            i = py::own::add<1>(i, Int(py::not_none(global_narrowed_dunders::cur)->k));
             global_narrowed_dunders::clear();
         }
         return i;
@@ -630,7 +631,7 @@ SNK_SMALL Int text(Int w)
         str s = py::format(_format_1);  SNK_KEEP(s); SNK_GC();
         // L321: return cur.k + len(s)
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 321);
-        return py::not_none(global_narrowed_dunders::cur)->k + py::len(s);
+        return py::small(py::not_none(global_narrowed_dunders::cur)->k + py::len(s).value());
     }
     return 0;
 }
@@ -661,13 +662,13 @@ Int printed(Int w)
     SNK_DEF("printed", 334, Int);
 
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
-            SNK_ROOTS((Shown*) print_arg0, (Int) print_arg1);
+            SNK_ROOTS((Shown*) print_arg0);
     if (global_narrowed_dunders::cur != none) {
         // L338: print(shown, cur.k)
         Shown* print_arg0 = global_narrowed_dunders::shown;  SNK_KEEP(print_arg0);
         // L338: print(shown, cur.k)
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 338);
-        Int print_arg1 = py::not_none(global_narrowed_dunders::cur)->k;  SNK_KEEP(print_arg1);
+        std::int64_t print_arg1 = py::not_none(global_narrowed_dunders::cur)->k;
         py::print(py::text_of(print_arg0), print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(338);
         return 0;
     }
@@ -684,7 +685,7 @@ SNK_SMALL Int enum_text(Int w)
         str s = global_narrowed_dunders::Mode_str_(Mode::FAST);  SNK_CHECK(347);
         // L348: return cur.k + len(s)
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 348);
-        return py::not_none(global_narrowed_dunders::cur)->k + py::len(s);
+        return py::small(py::not_none(global_narrowed_dunders::cur)->k + py::len(s).value());
     }
     return 0;
 }
@@ -702,7 +703,7 @@ SNK_SMALL Int enum_format(Int w)
         str s = py::format(Mode_str_1);  SNK_KEEP(s); SNK_GC();
         // L357: return cur.k + len(s)
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 357);
-        return py::not_none(global_narrowed_dunders::cur)->k + py::len(s);
+        return py::small(py::not_none(global_narrowed_dunders::cur)->k + py::len(s).value());
     }
     return 0;
 }
@@ -718,8 +719,8 @@ SNK_SMALL Int enum_same(Int w)
         str Mode_str_1 = global_narrowed_dunders::Mode_str_(Mode::FAST);  SNK_CHECK(365);
         Int tmp_1 = py::len(Mode_str_1);
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 365);
-        Int tmp_2 = py::not_none(global_narrowed_dunders::cur)->k;
-        return tmp_1 + tmp_2;
+        std::int64_t tmp_2 = py::not_none(global_narrowed_dunders::cur)->k;
+        return py::small(tmp_1.value() + tmp_2);
     }
     return 0;
 }
@@ -732,9 +733,9 @@ SNK_SMALL Int enum_property(Int w)
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
     if (global_narrowed_dunders::cur != none) {
         // L373: return Mode.FAST.rank + cur.k
-        Int Mode_rank_1 = global_narrowed_dunders::Mode_rank(Mode::FAST);  SNK_CHECK(373);
+        std::int64_t Mode_rank_1 = global_narrowed_dunders::Mode_rank(Mode::FAST);  SNK_CHECK(373);
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 373);
-        return Mode_rank_1 + py::not_none(global_narrowed_dunders::cur)->k;
+        return py::small(Mode_rank_1 + py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -746,10 +747,12 @@ SNK_SMALL Int enum_property_before(Int w)
 
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
     if (global_narrowed_dunders::cur != none) {
-        Int t = global_narrowed_dunders::Mode_rank(Mode::FAST);  SNK_CHECK(381);
+        // L381: t = Mode.FAST.rank
+        std::int64_t Mode_rank_1 = global_narrowed_dunders::Mode_rank(Mode::FAST);  SNK_CHECK(381);
+        std::int64_t t = Mode_rank_1;
         // L382: return cur.k + t
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 382);
-        return py::not_none(global_narrowed_dunders::cur)->k + t;
+        return py::small(py::not_none(global_narrowed_dunders::cur)->k + t);
     }
     return 0;
 }
@@ -765,7 +768,7 @@ SNK_SMALL Int enum_repr(Int w)
         str s = str(repr_text(Mode::FAST));  SNK_KEEP(s); SNK_GC();
         // L391: return cur.k + len(s)
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 391);
-        return py::not_none(global_narrowed_dunders::cur)->k + py::len(s);
+        return py::small(py::not_none(global_narrowed_dunders::cur)->k + py::len(s).value());
     }
     return 0;
 }
@@ -780,7 +783,7 @@ SNK_SMALL Int getter(Int w)
         // L399: return cur.p + cur.k
         Int p_1 = global_narrowed_dunders::cur->p();  SNK_CHECK(399);
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 399);
-        return p_1 + py::not_none(global_narrowed_dunders::cur)->k;
+        return p_1 + py::small(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -795,7 +798,7 @@ SNK_SMALL Int getter_before(Int w)
         Int t = global_narrowed_dunders::cur->p();  SNK_CHECK(407);
         // L408: return t + cur.k
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 408);
-        return t + py::not_none(global_narrowed_dunders::cur)->k;
+        return t + py::small(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -810,7 +813,7 @@ SNK_SMALL Int setter(Int w)
         global_narrowed_dunders::bag->snk_h_set_q(3);  SNK_CHECK(416);
         // L417: return cur.k
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 417);
-        return py::not_none(global_narrowed_dunders::cur)->k;
+        return py::small(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -826,7 +829,7 @@ SNK_SMALL Int made(Int w)
         Clearing* n = py::init(clearing_obj.make());  SNK_CHECK_GC(425);
         // L426: return cur.k
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 426);
-        return py::not_none(global_narrowed_dunders::cur)->k;
+        return py::small(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -856,7 +859,7 @@ Int lambda_closure_0::operator()()
         value_1 = Int(1);
     } else {
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 442);
-        value_1 = py::not_none(global_narrowed_dunders::cur)->k;
+        value_1 = Int(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return value_1;
 }
@@ -874,7 +877,7 @@ Int lambda_later(Int w)
         // L444: return f() + cur.k
         Int result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK(444);
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 444);  SNK_GC();
-        return result_1 + py::not_none(global_narrowed_dunders::cur)->k;
+        return result_1 + py::small(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -896,7 +899,7 @@ Int handler(Int w)
         } SNK_EXCEPT(ValueError) {
             // L456: return cur.k
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 456);
-            result = py::not_none(global_narrowed_dunders::cur)->k;  SNK_KEEP(result);
+            result = py::small(py::not_none(global_narrowed_dunders::cur)->k);  SNK_KEEP(result);
             returning = true;
         } SNK_END_TRY
         if (returning)
@@ -942,7 +945,7 @@ Int with_(Int w)
         SNK_WITH(clearing_1, 476, void) {
             // L477: return cur.k
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 477);
-            result = py::not_none(global_narrowed_dunders::cur)->k;  SNK_KEEP(result);
+            result = py::small(py::not_none(global_narrowed_dunders::cur)->k);  SNK_KEEP(result);
             returning = true;
         } SNK_END_WITH  SNK_PASS();
         if (returning)
@@ -965,7 +968,7 @@ SNK_SMALL Int else_(Int w)
         }
         // L489: return cur.k
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 489);
-        return py::not_none(global_narrowed_dunders::cur)->k;
+        return py::small(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -986,7 +989,7 @@ SNK_SMALL Int elif_(Int w)
             if (_bool_1) {
                 // L500: return cur.k
                 SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 500);
-                return py::not_none(global_narrowed_dunders::cur)->k;
+                return py::small(py::not_none(global_narrowed_dunders::cur)->k);
             }
         }
     }
@@ -1025,7 +1028,7 @@ SNK_SMALL Int augmented(Int w)
         t = py::own::add<1>(t, tmp_1);  SNK_KEEP(t);
         // L518: t += cur.k
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 518);
-        t = py::own::add<1>(t, py::not_none(global_narrowed_dunders::cur)->k);  SNK_KEEP(t);
+        t = py::own::add<1>(t, Int(py::not_none(global_narrowed_dunders::cur)->k));  SNK_KEEP(t);
         return t;
     }
     return 0;
@@ -1055,7 +1058,7 @@ Int comprehension(Int w)
             py::close_generator(generator_1);  SNK_GC();
         } SNK_END_GUARD  SNK_CHECK(527);
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 527);
-        return sum_of_comp + py::not_none(global_narrowed_dunders::cur)->k;
+        return sum_of_comp + py::small(py::not_none(global_narrowed_dunders::cur)->k);
     }
     return 0;
 }
@@ -1067,12 +1070,12 @@ SNK_SMALL Int kept(Int w)
 
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
     if (global_narrowed_dunders::cur != none) {
-        Int a = 1 + 2;
+        std::int64_t a = 1 + 2;
         bool b = a < 3 || global_narrowed_dunders::cur->k > 4;
         if (b && w >= 0) {
-            a = py::own::add<1>(a, global_narrowed_dunders::cur->k);
+            a += global_narrowed_dunders::cur->k;
         }
-        return a + global_narrowed_dunders::cur->k;
+        return py::small(a + global_narrowed_dunders::cur->k);
     }
     return 0;
 }
@@ -1095,9 +1098,9 @@ SNK_SMALL Int kept_text(Int w)
 }
 
 // L27: def rank(self) -> int:
-SNK_SMALL Int Mode_rank(Mode self)
+SNK_SMALL std::int64_t Mode_rank(Mode self)
 {
-    SNK_DEF("Mode_rank", 27, Int);
+    SNK_DEF("Mode_rank", 27, std::int64_t);
 
     global_narrowed_dunders::clear();
     return 1;

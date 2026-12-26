@@ -23,9 +23,9 @@ using py::IndexError, py::Int, py::Optional, py::ValueError, py::bytes, py::list
 constexpr const char* snk_file_ = "std_random.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void Card::init_(Int n)
+SNK_SMALL void Card::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L12: def floats(xs: list[float]) -> str:

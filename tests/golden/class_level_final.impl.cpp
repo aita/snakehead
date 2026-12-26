@@ -9,6 +9,7 @@
 // too, and class methods called before a subclass's class statement.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module class_level_final;
@@ -82,9 +83,9 @@ SNK_SMALL Shape* Shape::another()
 }
 
 // L61: def sides(self) -> int:
-Int Shape::sides()
+std::int64_t Shape::sides()
 {
-    SNK_DEF("sides", 61, Int);
+    SNK_DEF("sides", 61, std::int64_t);
 
     // L61: def sides(self) -> int: ...
     SNK_RAISE(py::exception_with<NotImplementedError>(), 61);
@@ -105,7 +106,7 @@ Shape* Shape::snk_h_new_1_Shape_0()
 }
 
 // L66: def sides(self) -> int:
-SNK_SMALL Int Square::sides()
+SNK_SMALL std::int64_t Square::sides()
 {
     return 4;
 }
@@ -123,33 +124,33 @@ void A::init_(Int x)
 }
 
 // L14: def make(cls, x: int) -> "A":
-A* A::make(Int x)
+A* A::make(std::int64_t x)
 {
     SNK_DEF("make", 14, A*);  SNK_ROOTS(this, (A*) new_0_A);
 
     // L15: return cls(x)
-    A* new_0_A = snk_h_new_0_A_1(x);  SNK_KEEP(new_0_A); SNK_CHECK_GC(15);
+    A* new_0_A = snk_h_new_0_A_1(py::small(x));  SNK_KEEP(new_0_A); SNK_CHECK_GC(15);
     return new_0_A;
 }
 
 // L18: def own(cls, x: int) -> Self:
-A* A::own(Int x)
+A* A::own(std::int64_t x)
 {
     SNK_DEF("own", 18, A*);  SNK_ROOTS(this, (A*) new_0_A);
 
     // L19: return cls(x)
-    A* new_0_A = snk_h_new_0_A_1(x);  SNK_KEEP(new_0_A); SNK_CHECK_GC(19);
+    A* new_0_A = snk_h_new_0_A_1(py::small(x));  SNK_KEEP(new_0_A); SNK_CHECK_GC(19);
     return new_0_A;
 }
 
 // L22: def count(cls) -> int:
-Int A::count()
+std::int64_t A::count()
 {
-    SNK_DEF("count", 22, Int);
+    SNK_DEF("count", 22, std::int64_t);
 
     // L23: return len(cls.names)
     list<str> get0_names_1 = snk_h_get0_names();
-    return py::len(get0_names_1);
+    return py::len(get0_names_1).value();
 }
 
 // L25: def copy(self) -> Self:
@@ -195,11 +196,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Mid>) mid_obj, (py::stack<Low>) low_obj, (A*) make_1, (str) snk_u,
-            (Int) count_1, (A*) make_2, (str) snk_u_1, (A*) own_1, (Last*) tmp_1, (str) snk_u_2,
-            (Int) count_2, (A*) make_3, (str) snk_u_3, (A*) own_2, (Low*) tmp_2, (Int) snk_u_4,
-            (Low*) low_1, (Shape*) unit_1, (Square*) tmp_3, (py::shadow::ErasedWide) held,
-            (A*) a_item_1, (A*) a_1, (A*) c_1, (A*) c_2, (A*) copy_2, (Mid*) tmp_4, (Int) snk_u_7,
-            (Low*) copy_3);
+            (A*) make_2, (str) snk_u_1, (A*) own_1, (Last*) tmp_1, (str) snk_u_2, (A*) make_3,
+            (str) snk_u_3, (A*) own_2, (Low*) tmp_2, (Int) snk_u_4, (Low*) low_1, (Shape*) unit_1,
+            (Square*) tmp_3, (py::shadow::ErasedWide) held, (A*) a_item_1, (A*) a_1, (A*) c_1,
+            (A*) c_2, (A*) copy_2, (Mid*) tmp_4, (Int) snk_u_7, (Low*) copy_3);
 
     py::stack<Mid> mid_obj;  SNK_KEEP(mid_obj);
     py::stack<Low> low_obj;  SNK_KEEP(low_obj);
@@ -209,7 +209,7 @@ void snk_h_top()
     A* make_1 = py::class_object<A>()->make(1);  SNK_KEEP(make_1); SNK_CHECK_GC(29);
     str snk_u = py::type_attr_name(py::type_of(make_1));
             SNK_KEEP(snk_u); SNK_DROP(make_1); SNK_GC();
-    Int count_1 = py::class_object<A>()->count();  SNK_KEEP(count_1); SNK_CHECK_GC(29);
+    std::int64_t count_1 = py::class_object<A>()->count();  SNK_CHECK_GC(29);
     py::print(snk_u, count_1);  SNK_DROP(snk_u); SNK_CHECK_GC(29);
     class_level_final::snk_h_class_LastZd_names = py::stored_global<list<str>>(list<str>{"l", "m"});
 
@@ -222,7 +222,7 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_DROP(own_1); SNK_CHECK_GC(70);
     str snk_u_2 = py::type_attr_name(py::type_of(tmp_1));
             SNK_KEEP(snk_u_2); SNK_DROP(tmp_1); SNK_GC();
-    Int count_2 = py::class_object<Last>()->count();  SNK_KEEP(count_2); SNK_CHECK_GC(70);
+    std::int64_t count_2 = py::class_object<Last>()->count();  SNK_CHECK_GC(70);
     py::print(snk_u_1, snk_u_2, count_2);  SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(70);
     // L71: print(type(Low.make(2)).__name__, Low.own(3).twice(), Low.low().x)
     A* make_3 = py::class_object<Low>()->make(2);  SNK_KEEP(make_3); SNK_CHECK_GC(71);
@@ -243,7 +243,7 @@ void snk_h_top()
     class_level_final::shape = py::stored_global<Shape*>(py::make<Square>());
     // L74: print(shape.another().sides())
     Shape* another_1 = class_level_final::shape->another();  SNK_CHECK(74);
-    Int sides_1 = another_1->sides();  SNK_CHECK(74);
+    std::int64_t sides_1 = another_1->sides();  SNK_CHECK(74);
     py::print(sides_1);  SNK_CHECK_GC(74);
     class_level_final::kept = py::stored_global<list<A*>>(
             list<A*>{py::init(py::make<A>(), 1), py::init(py::make<Mid>(), 3),

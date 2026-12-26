@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::int_to_float {
 
 namespace py = snakehead;
-using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
+using py::Optional, py::dict, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "int_to_float.py";
 
@@ -55,31 +55,21 @@ SNK_SMALL double scale(double v, double k)
 }
 
 // L26: def half(n: int) -> float:
-SNK_SMALL double half(Int n)
+SNK_SMALL double half(std::int64_t n)
 {
-    SNK_DEF_LEAF("half", 26, double);
-
     if (n == 0) {
         return 0.0;
     }
-    // L29: return n / 2
-    double truediv_1{};
-    SNK_REQUIRE(py::truediv(n, 2, truediv_1), 29);
-    return truediv_1;
+    return py::truediv(n, 2);
 }
 
 // L32: def maybe(n: int) -> float | None:
-SNK_SMALL Optional<double> maybe(Int n)
+SNK_SMALL Optional<double> maybe(std::int64_t n)
 {
-    SNK_DEF_LEAF("maybe", 32, Optional<double>);
-
     if (n < 0) {
         return Optional<double>{py::nothing};
     }
-    // L35: return n
-    double value_1{};
-    SNK_REQUIRE(py::to_float(n, value_1), 35);
-    return Optional<double>{py::some, value_1};
+    return Optional<double>{py::some, static_cast<double>(n)};
 }
 
 // L38: def main() -> None:

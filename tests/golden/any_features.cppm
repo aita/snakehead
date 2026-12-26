@@ -9,6 +9,7 @@
 // with isinstance(x, bool) before int.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -54,7 +55,7 @@ struct Node : Object {
     SNK_SMALL void take(Any v);
 
     // L25: def data_or(self, default: int) -> int:
-    SNK_SMALL Int data_or(Int default_);
+    SNK_SMALL Int data_or(std::int64_t default_);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -132,7 +133,7 @@ template <class T> T keep(T x)
 
 // L69: @noalloc
 // L70: def tag(n: int) -> Any:
-SNK_SMALL Any tag(Int n);
+SNK_SMALL Any tag(std::int64_t n);
 
 // L76: def maybe(n: int) -> int | str | None:
 SNK_SMALL std::variant<Int, str, std::monostate> maybe(Int n);

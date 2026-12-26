@@ -8,6 +8,7 @@
 //         reads.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -34,7 +35,7 @@ void fill(::snk::snakehead_memoryview::memoryview* v, Int k);
 void read(::snk::mmap::mmap* m, list<str> out_, Int at);
 
 // L23: def written(m: mmap.mmap, n: int) -> None:
-void written(::snk::mmap::mmap* m, Int n);
+void written(::snk::mmap::mmap* m, std::int64_t n);
 
 // L33: def main() -> None:
 void main();

@@ -115,9 +115,9 @@ list<str> names(Node* node)
 
 // L27: def churn() -> int:
 // Garbage that takes the place of what was freed, and a collection.
-Int churn()
+std::int64_t churn()
 {
-    SNK_DEF("churn", 27, Int);
+    SNK_DEF("churn", 27, std::int64_t);
     SNK_ROOTS((list<Node*>) comp, (Node*) node_1, (list<Node*>) junk, (list<str>) comp_2);
 
     ::snk::gc::collect(2);  SNK_CHECK_GC(29);
@@ -139,7 +139,7 @@ Int churn()
         comp_2.append(py::format("junk ", i_2, " ", i_2 * i_2));
     }
     list<str> texts = comp_2;
-    return py::small(py::len(junk).value() + py::len(texts).value());
+    return py::len(junk).value() + py::len(texts).value();
 }
 
 Node* step_closure_0::operator()()

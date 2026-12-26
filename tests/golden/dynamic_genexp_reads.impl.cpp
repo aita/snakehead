@@ -26,9 +26,9 @@ using py::Any, py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopI
 constexpr const char* snk_file_ = "dynamic_genexp_reads.py";
 
 // L108: def __init__(self, n):
-SNK_SMALL void C::init_(Int n)
+SNK_SMALL void C::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L111: def go(self, k):
@@ -359,7 +359,7 @@ bool _genexpr_112_12_gen::body_1(Any& out)
                 return false;
             }
             // L112: (x + self.n + k for x in [1, 2])
-            tmp_2 = py::dyn::is_exactly<C>(_gen_self) ? py::box(py::dyn::as_a<C>(_gen_self)->n)
+            tmp_2 = py::dyn::is_exactly<C>(_gen_self) ? py::box(Int(py::dyn::as_a<C>(_gen_self)->n))
                     : py::dyn::getattr(site_n_1, _gen_self);
             if (py::raised()) {
                 py::tb_here(&fn_, 112);
@@ -3769,18 +3769,18 @@ Iterator<Any>* _genexpr_127_11_closure_37::operator()(Any _gen_iter, Any n)
 }
 
 // L126: def made(n):
-Any made(Int n)
+Any made(std::int64_t n)
 {
     SNK_DEF("made", 126, Any);
 
     // L127: return (x + n for x in [1, 2])
     fn<Iterator<Any>*(Any, Any)> _genexpr_127_11 = _genexpr_127_11_closure_37{};
-            SNK_ROOTS(n, _genexpr_127_11, (Any) tmp_1, (Iterator<Any>*) result_1,
+            SNK_ROOTS(_genexpr_127_11, (Any) tmp_1, (Iterator<Any>*) result_1,
                     (Any) genexpr_127_11);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(127);
-    Iterator<Any>* result_1 = _genexpr_127_11(tmp_1, py::box(n));
-            SNK_KEEP(result_1); SNK_DROP(_genexpr_127_11, n, tmp_1); SNK_CHECK_GC(127);
+    Iterator<Any>* result_1 = _genexpr_127_11(tmp_1, py::box(Int(n)));
+            SNK_KEEP(result_1); SNK_DROP(_genexpr_127_11, tmp_1); SNK_CHECK_GC(127);
     Any genexpr_127_11 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_127_11); SNK_DROP(result_1); SNK_GC();
     return genexpr_127_11;

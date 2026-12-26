@@ -100,10 +100,10 @@ void start()
 }
 
 // L22: def mixed(mode: str, size: int, seed: int) -> None:
-void mixed(str mode, Int size, Int seed)
+void mixed(str mode, Int size, std::int64_t seed)
 {
     SNK_DEF("mixed", 22, void);
-    SNK_ROOTS(mode, size, seed, (::snk::random::Random*) rng, (list<str>) seen,
+    SNK_ROOTS(mode, size, (::snk::random::Random*) rng, (list<str>) seen,
             (::snk::io::FileIO*) fileio_1, (::snk::io::BufferedRandom*) bufferedrandom_1,
             (::snk::io::BufferedRandom*) f, (Int) op, (Int) n, (str) got, (bytes) read_1,
             (bytes) read1_1, (bytes) readline_1, (bytes) readline_2, (bytes) peek_1, (bytes) tmp_1,
@@ -303,7 +303,7 @@ void mixed(str mode, Int size, Int seed)
     bytes content_3 = io_mixed::content();  SNK_KEEP(content_3); SNK_CHECK(62);
     bytes snk_u_1 = content_3.slice(0, 30);  SNK_KEEP(snk_u_1); SNK_DROP(content_3); SNK_GC();
     py::print(mode, size, seed, crc32_1, snk_u, snk_u_1);
-            SNK_DROP(mode, seed, size, snk_u_1); SNK_CHECK_GC(62);
+            SNK_DROP(mode, size, snk_u_1); SNK_CHECK_GC(62);
 }
 
 // L65: def update() -> None:
@@ -689,7 +689,7 @@ void main()
                     for (std::int64_t seed = 0; seed < 4; ) {  SNK_GC_POLL(145);
                         const std::int64_t seed_end_1 = py::range_block_end(seed, 4, 1);
                         for (; seed < seed_end_1; seed++) {  SNK_GC();
-                            io_mixed::mixed(mode, size, py::small(seed));  SNK_CHECK(146);
+                            io_mixed::mixed(mode, size, seed);  SNK_CHECK(146);
                         }
                     }
                 }

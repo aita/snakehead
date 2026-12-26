@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -63,7 +64,7 @@ bool bad(bool x);
 void ops(bool p, bool q, Int n, str s);
 
 // L68: def divided(p: bool, zero: int) -> None:
-void divided(bool p, Int zero);
+void divided(bool p, std::int64_t zero);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

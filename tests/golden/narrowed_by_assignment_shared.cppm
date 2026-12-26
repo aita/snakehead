@@ -9,6 +9,7 @@
 // holds then.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -55,10 +56,10 @@ export namespace snk::narrowed_by_assignment_shared {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L7: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     // L10: def __bool__(self) -> bool:
     SNK_SMALL bool snk_u_ZuZubool_Zu();

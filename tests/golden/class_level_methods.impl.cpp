@@ -39,35 +39,16 @@ SNK_SMALL double Temperature::to_celsius(double f)
 
 // L17: def names(n: int, sep: str = ",") -> str:
 // a default and a keyword
-str Temperature::names(Int n, str sep)
+str Temperature::names(std::int64_t n, str sep)
 {
     SNK_DEF("names", 17, str);
 
     // L19: return sep.join(["t" + str(i) for i in range(n)])
-    list<str> comp;
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(sep, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
-            str value_1 = py::format("t", i_big_1);  SNK_CHECK(19);
-            comp.append(value_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                comp.append(py::format("t", i));
-            }
+    list<str> comp;  SNK_ROOTS(sep, comp);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(19);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            comp.append(py::format("t", i));
         }
     }
     return sep.join(comp);
@@ -97,48 +78,18 @@ SNK_SMALL Temperature* Temperature::zero()
 }
 
 // L30: def many(cls, n: int) -> "list[Temperature]":
-list<Temperature*> Temperature::many(Int n)
+list<Temperature*> Temperature::many(std::int64_t n)
 {
     SNK_DEF("many", 30, list<Temperature*>);
 
-    list<Temperature*> out_;
-    // L32: for i in range(n):
-    //          self = cls(float(i))
-    //          self.label += str(i)
-    //          out.append(self)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(this, out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Temperature*) self, (str) tmp_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(32);
-            // L33: self = cls(float(i))
-            double value_1{};
-            SNK_REQUIRE(py::to_float(i_big_1, value_1), 33);
-            Temperature* self = snk_h_new_0_Temperature_1(value_1);  SNK_KEEP(self); SNK_CHECK(33);
-            // L34: self.label += str(i)
-            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(34);
-            self->label = py::stored<str>(self, self->label + tmp_1);  SNK_DROP(tmp_1);
+    list<Temperature*> out_;  SNK_ROOTS(this, out_, (Temperature*) self);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(32);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            Temperature* self = snk_h_new_0_Temperature_1(static_cast<double>(i));
+                    SNK_KEEP(self); SNK_CHECK(33);
+            self->label = py::stored<str>(self, self->label + py::to_str(Int(i)));
             out_.append(self);  SNK_DROP(self);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(32);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                Temperature* self = snk_h_new_0_Temperature_1(static_cast<double>(i));
-                        SNK_KEEP(self); SNK_CHECK(33);
-                self->label = py::stored<str>(self, self->label + py::to_str(Int(i)));
-                out_.append(self);  SNK_DROP(self);
-            }
         }
     }
     return out_;
@@ -186,13 +137,11 @@ SNK_SMALL void Reading::init_(double degrees, str label, Int scale)
 }
 
 // L48: def names(n: int, sep: str = ",") -> str:
-SNK_SMALL str Reading::names(Int n, str sep)
+SNK_SMALL str Reading::names(std::int64_t n, str sep)
 {
-    SNK_DEF("names", 48, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("names", 48, str);
 
-    // L49: return "R" + sep + str(n)
-    str value_1 = py::format("R", sep, n);  SNK_KEEP(value_1); SNK_CHECK_GC(49);
-    return value_1;
+    return py::format("R", sep, n);
 }
 
 // L42: class Reading(Temperature):
@@ -651,10 +600,10 @@ void Counter::init_(Int start)
 {
     SNK_DEF("__init__", 136, void);
 
-    this->start = py::stored<Int>(this, clamp(start));  SNK_ROOTS(this, (Int) default_step_1);
+    this->start = py::stored<Int>(this, clamp(start));  SNK_ROOTS(this);
     // L138: self.step = self.default_step()
-    Int default_step_1 = default_step();  SNK_KEEP(default_step_1); SNK_CHECK_GC(138);
-    this->step = py::stored<Int>(this, default_step_1);
+    std::int64_t default_step_1 = default_step();  SNK_CHECK_GC(138);
+    this->step = default_step_1;
 }
 
 // L141: def clamp(n: int) -> int:
@@ -664,27 +613,27 @@ Int Counter::clamp(Int n)
 }
 
 // L145: def default_step(cls) -> int:
-Int Counter::default_step()
+std::int64_t Counter::default_step()
 {
-    SNK_DEF("default_step", 145, Int);  SNK_ROOTS(this);
+    SNK_DEF("default_step", 145, std::int64_t);  SNK_ROOTS(this);
 
-    return py::len(py::type_attr_name(py::type_of(this)));
+    return py::len(py::type_attr_name(py::type_of(this))).value();
 }
 
 // L149: def upto(n: int) -> Iterator[int]:
-Iterator<Int>* Counter::upto(Int n)
+Iterator<Int>* Counter::upto(std::int64_t n)
 {
     SNK_DEF("upto", 149, Iterator<Int>*);
 
-    return py::make<class_level_methods::Counter_upto>(n);
+    return py::make<class_level_methods::Counter_upto>(py::small(n));
 }
 
 // L154: def named(cls, n: int) -> Iterator[str]:
-Iterator<str>* Counter::named(Int n)
+Iterator<str>* Counter::named(std::int64_t n)
 {
     SNK_DEF("named", 154, Iterator<str>*);
 
-    return py::make<class_level_methods::Counter_named>(this, n);
+    return py::make<class_level_methods::Counter_named>(this, py::small(n));
 }
 
 // L154: def named(cls, n: int) -> Iterator[str]:
@@ -702,11 +651,11 @@ Counter* Counter::snk_h_new_0_Counter_1(Int maker_arg0)
 }
 
 // L178: def apply(f: Callable[[int], int], n: int) -> int:
-SNK_SMALL Int apply(fn<Int(Int)> f, Int n)
+SNK_SMALL Int apply(fn<Int(Int)> f, std::int64_t n)
 {
     SNK_DEF("apply", 178, Int);  SNK_ROOTS(f);
 
-    return f(n);
+    return f(Int(n));
 }
 
 // L182: def attempt(make: Callable[[], Temperature]) -> None:
@@ -760,12 +709,12 @@ void main()
             (str) about_1, (Shape*) build_3, (str) describe_1, (str) describe_2, (str) describe_3,
             (Point*) print_arg0, (Point*) print_arg1, (Point*) print_arg2, (Point*) print_arg3,
             (Point*) on_axis_1, (Int) snk_u_1, (Point*) on_axis_2, (Int) snk_u_2, (Vec) snk_u_3,
-            (Counter*) counter_1, (Int) snk_u_4, (Counter*) counter_2, (Int) snk_u_5, (Sub*) sub_1,
-            (Int) snk_u_6, (Sub*) sub_2, (list<Int>) comp_3, (Int) v,
+            (Counter*) counter_1, (Int) snk_u_4, (Counter*) counter_2, (Sub*) sub_1, (Int) snk_u_6,
+            (Sub*) sub_2, (list<Int>) comp_3, (Int) v,
             (class_level_methods::Counter_upto*) Counter_upto_1, (list<Int>) comp_4, (Int) v_2,
             (Sub*) sub_3, (Iterator<Int>*) generator_1, (list<str>) comp_5, (str) v_3,
-            (class_level_methods::Counter_named*) Counter_named_1, (list<str>) comp_6),
-            ((str) v_4, (class_level_methods::Counter_named*) Counter_named_2, (Int) apply_1,
+            (class_level_methods::Counter_named*) Counter_named_1, (list<str>) comp_6, (str) v_4),
+            ((class_level_methods::Counter_named*) Counter_named_2, (Int) apply_1,
             (Counter*) counter_3, (Int) apply_2, (fn<Shape*()>) maker, (Shape*) result_1,
             (ParseError*) at_1, (str) print_arg0_2, (Int) print_arg2_2, (Int) print_arg3_2));
 
@@ -898,7 +847,7 @@ void main()
     Int snk_u_4 = counter_1->start;  SNK_KEEP(snk_u_4); SNK_DROP(counter_1);
     Counter* counter_2 = py::init_rooted(counter_obj_1.make(), 3);
             SNK_KEEP(counter_2); SNK_CHECK_GC(211);
-    Int snk_u_5 = counter_2->step;  SNK_KEEP(snk_u_5); SNK_DROP(counter_2);
+    std::int64_t snk_u_5 = counter_2->step;  SNK_DROP(counter_2);
     Sub* sub_1 = py::init_rooted(sub_obj.make(), 5);  SNK_KEEP(sub_1); SNK_CHECK_GC(211);
     Int snk_u_6 = sub_1->start;  SNK_KEEP(snk_u_6); SNK_DROP(sub_1);
     Sub* sub_2 = py::init_rooted(sub_obj_1.make(), 5);  SNK_KEEP(sub_2); SNK_CHECK_GC(211);

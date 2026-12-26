@@ -9,6 +9,7 @@
 //         bytearray.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -35,10 +36,10 @@ void words(::snk::snakehead_memoryview::memoryview* v, ::snk::snakehead_memoryvi
         list<str> out_, Int at);
 
 // L33: def mapped(rounds: int) -> None:
-void mapped(Int rounds);
+void mapped(std::int64_t rounds);
 
 // L61: def of_bytes(rounds: int) -> None:
-void of_bytes(Int rounds);
+void of_bytes(std::int64_t rounds);
 
 // threads_views_released.py's top, which the initialisation runs.
 void snk_h_top();

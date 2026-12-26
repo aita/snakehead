@@ -8,6 +8,7 @@
 // Decorated methods: ParamSpec ones, ones with arguments, a stack, properties, overrides.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -31,21 +32,22 @@ struct C : Object {
     static const py::Descriptor descriptor;
     Int k{};
 
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
-    SNK_SMALL Int _decorated_decorators_methods_1_C_add(Int x, Int y = 2, Int z = 3);
+    SNK_SMALL Int _decorated_decorators_methods_1_C_add(std::int64_t x, std::int64_t y = 2,
+            std::int64_t z = 3);
 
-    virtual Int add(Int x, Int y = 2, Int z = 3);
+    virtual Int add(std::int64_t x, std::int64_t y = 2, std::int64_t z = 3);
 
-    SNK_SMALL Int _decorated_decorators_methods_1_C_m(Int x);
+    SNK_SMALL Int _decorated_decorators_methods_1_C_m(std::int64_t x);
 
-    Int m(Int x);
+    Int m(std::int64_t x);
 
-    SNK_SMALL Int _decorated_decorators_methods_1_C_both(Int x);
+    SNK_SMALL std::int64_t _decorated_decorators_methods_1_C_both(std::int64_t x);
 
-    Int snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(Int x);
+    Int snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(std::int64_t x);
 
-    SNK_SMALL Int both(Int x);
+    SNK_SMALL Int both(std::int64_t x);
 
     SNK_SMALL str _decorated_decorators_methods_1_C_name();
 
@@ -53,15 +55,15 @@ struct C : Object {
 
     SNK_SMALL Int _decorated_decorators_methods_1_C_more(Int x, Int y, tuple_of<Int> rest);
 
-    Int more(Int x);
+    Int more(std::int64_t x);
 
     SNK_SMALL str _decorated_decorators_methods_1_C_plain();
 
     SNK_SMALL str plain();
 
-    Int _decorated_decorators_methods_1_C_fact(Int n);
+    Int _decorated_decorators_methods_1_C_fact(std::int64_t n);
 
-    virtual Int fact(Int n);
+    virtual Int fact(std::int64_t n);
 
     SNK_SMALL void _decorated_decorators_methods_1_C_say();
 
@@ -80,13 +82,14 @@ struct D : C {
     static const py::Descriptor descriptor;
 
     // L89: @log def add(self, x: int, y: int = 2, *, z: int = 3) -> int:
-    SNK_SMALL Int _decorated_decorators_methods_1_D_add(Int x, Int y = 2, Int z = 3);
+    SNK_SMALL Int _decorated_decorators_methods_1_D_add(std::int64_t x, std::int64_t y = 2,
+            std::int64_t z = 3);
 
     // L89: log def add(self, x: int, y: int = 2, *, z: int = 3) -> int:
-    SNK_SMALL Int add(Int x, Int y = 2, Int z = 3) override;
+    SNK_SMALL Int add(std::int64_t x, std::int64_t y = 2, std::int64_t z = 3) override;
 
     // L93: def fact(self, n: int) -> int:
-    Int fact(Int n) override;
+    Int fact(std::int64_t n) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -97,7 +100,7 @@ struct A : ::snk::abc::ABC {
     static const py::Descriptor descriptor;
 
     // L98: @abstractmethod @log def go(self) -> int:
-    SNK_SMALL Int _decorated_decorators_methods_1_A_go();
+    SNK_SMALL std::int64_t _decorated_decorators_methods_1_A_go();
 
     // L99: log def go(self) -> int:
     virtual Int go();

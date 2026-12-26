@@ -136,7 +136,7 @@ struct Shape : Object {
     static constexpr std::int64_t MASK = 16 - 1;
     static constexpr std::int64_t big = LIMIT * 2;
     static constexpr std::int64_t double_sides = 0 + 2;
-    Int count{};
+    std::int64_t count{};
     std::int64_t seen{};
 
     SNK_SMALL void init_();
@@ -145,7 +145,7 @@ struct Shape : Object {
 
     SNK_SMALL str info();
 
-    SNK_SMALL static Int static_();
+    SNK_SMALL static std::int64_t static_();
 
     SNK_SMALL double snk_h_get0_SCALE();
 
@@ -157,7 +157,7 @@ struct Shape : Object {
 
     virtual Optional<str> snk_h_get0_note();
 
-    virtual Int snk_h_get0_sides();
+    virtual std::int64_t snk_h_get0_sides();
 
     SNK_SMALL dict<str, double> snk_h_get0_weights();
 
@@ -176,7 +176,7 @@ struct Triangle : Shape {
 
     SNK_SMALL Optional<str> snk_h_get0_note() override;
 
-    SNK_SMALL Int snk_h_get0_sides() override;
+    SNK_SMALL std::int64_t snk_h_get0_sides() override;
 
     SNK_SMALL str snk_h_get1_note();
 
@@ -320,7 +320,7 @@ inline list<str> snk_h_class_ItemZd_names = list<str>::of_object(nullptr);
 SNK_SMALL list<Int> noisy(str what);
 
 // L112: def make(n: int) -> Shape:
-SNK_SMALL Shape* make(Int n);
+SNK_SMALL Shape* make(std::int64_t n);
 
 // L117: def main() -> None:
 void main();

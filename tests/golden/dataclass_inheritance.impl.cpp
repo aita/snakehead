@@ -195,12 +195,12 @@ SNK_SMALL double Plain::area()
 }
 
 // L62: def __init__(self, name: str, depth: int) -> None:
-SNK_SMALL void Custom::init_(str name, Int depth)
+SNK_SMALL void Custom::init_(str name, std::int64_t depth)
 {
     SNK_DEF("__init__", 62, void);
 
     Polygon::init_(name, 5, "blue");
-    py::set_field(this, &Custom::depth, &Custom::fields_set_, 0) = py::stored<Int>(this, depth);
+    py::set_field(this, &Custom::depth, &Custom::fields_set_, 0) = depth;
 }
 
 // L66: def describe(self) -> str:
@@ -329,11 +329,11 @@ void main()
             (py::stack<Derived>) derived_obj_2, (py::stack<Shape>) shape_obj,
             (py::stack<Polygon>) polygon_obj, (py::stack<Leaf>) leaf_obj, (Shape*) s, (Polygon*) p,
             (Square*) q, (Tagged*) t, (Labeled*) lab, (py::shadow::ErasedWide) held, (Shape*) x,
-            (Plain*) pl, (str) print_arg2, (Custom*) c, (Int) print_arg1_2, (str) print_arg2_2,
-            (Derived*) print_arg2_3, (Shape*) shape_1, (Polygon*) polygon_1, (list<Shape*>) shapes,
-            (Shape*) item_1, (Shape*) shape_2, (Shape*) item_2, (Shape*) polygon_2,
-            (Shape*) shape_3, (Node*) root, (Leaf*) leaf, (Node*) print_arg1_4,
-            (Leaf*) print_arg2_4, (str) value_1, (str) print_text1);
+            (Plain*) pl, (str) print_arg2, (Custom*) c, (str) print_arg2_2, (Derived*) print_arg2_3,
+            (Shape*) shape_1, (Polygon*) polygon_1, (list<Shape*>) shapes, (Shape*) item_1,
+            (Shape*) shape_2, (Shape*) item_2, (Shape*) polygon_2, (Shape*) shape_3, (Node*) root,
+            (Leaf*) leaf, (Node*) print_arg1_4, (Leaf*) print_arg2_4, (str) value_1,
+            (str) print_text1);
 
     py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
     py::stack<Custom> custom_obj;  SNK_KEEP(custom_obj);
@@ -371,8 +371,7 @@ void main()
     // L107: print(c, c.depth, c.describe())
     // L107: print(c, c.depth, c.describe())
     SNK_REQUIRE(py::field_set_ok(c, &Custom::fields_set_, 0, "depth"), 107);
-    Int print_arg1_2 = py::get_field(c, &Custom::depth, &Custom::fields_set_, 0, "depth");
-            SNK_KEEP(print_arg1_2);
+    std::int64_t print_arg1_2 = py::get_field(c, &Custom::depth, &Custom::fields_set_, 0, "depth");
     str print_arg2_2 = c->describe();  SNK_KEEP(print_arg2_2);
     py::print(py::text_of(c), print_arg1_2, print_arg2_2);
             SNK_DROP(c, print_arg2_2); SNK_CHECK_GC(107);

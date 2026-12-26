@@ -9,6 +9,7 @@
 // exception that nothing catches.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -26,9 +27,9 @@ using py::Int, py::KeyError, py::Optional, py::dict, py::str;
 constexpr const char* snk_file_ = "functools_cache_depth.py";
 
 // L7: @cache def deep(n: int) -> int:
-Int _decorated_deep(Int n)
+Int _decorated_deep(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("deep", 7, Int);  SNK_ROOTS(n, (Int) cached_deep_1);
+    SNK_DEF_RECURSIVE("deep", 7, Int);  SNK_ROOTS((Int) cached_deep_1);
 
     if (n == 0) {
         // L10: raise KeyError("bottom")
@@ -36,7 +37,7 @@ Int _decorated_deep(Int n)
     }
     // L11: return 1 + deep(n - 1)
     Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n - 1);
-            SNK_KEEP(cached_deep_1); SNK_DROP(n); SNK_CHECK_GC(11);
+            SNK_KEEP(cached_deep_1); SNK_CHECK_GC(11);
     return 1 + cached_deep_1;
 }
 
@@ -45,11 +46,11 @@ Int _decorated_deep(Int n)
 namespace snk::functools_cache_depth {
 
 // L7: e def deep(n: int) -> int:
-Int snk_h_cached_deep(Int how, Int n)
+Int snk_h_cached_deep(std::int64_t how, std::int64_t n)
 {
     SNK_LIB_FRAME(Int);
 
-    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), key);
 
     if (functools_cache_depth::snk_h_cache_deep.contains(key)) {
         functools_cache_depth::snk_h_hits_deep += 1;
@@ -76,22 +77,23 @@ Int snk_h_cached_deep(Int how, Int n)
 // L7: def deep(n: int) -> int:
 Int snk_h_value_deep(Int n)
 {
-    SNK_LIB_FRAME(Int);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), n);
 
     // L7: cache
-    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n);  SNK_CHECK(7);
+
+    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n.value());  SNK_CHECK(7);
     return cached_deep_1;
 }
 
 // L7: def deep(n: int) -> int:
 SNK_SMALL Int deep(Int n)
 {
-    SNK_DEF("deep", 7, Int);  SNK_ROOTS((Int) cached_deep_1);
+    SNK_DEF("deep", 7, Int);  SNK_ROOTS(n, (Int) cached_deep_1);
 
     // L7: cache
 
-    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n);
-            SNK_KEEP(cached_deep_1); SNK_CHECK_GC(7);
+    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n.value());
+            SNK_KEEP(cached_deep_1); SNK_DROP(n); SNK_CHECK_GC(7);
     return cached_deep_1;
 }
 

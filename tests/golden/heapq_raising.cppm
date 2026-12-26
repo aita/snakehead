@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -119,7 +120,7 @@ struct lambda_closure_7 {
 };
 
 // L64: def grown(how: str, n: int) -> None:
-void grown(str how, Int n);
+void grown(str how, std::int64_t n);
 
 // L92: eapq.heapify(good) print(names(good)) print([heapq.heappop(good).name for _ in range(11)])
 //         main()

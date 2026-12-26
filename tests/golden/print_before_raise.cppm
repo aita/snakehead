@@ -8,6 +8,7 @@
 // print() writes each argument before it makes the next one's text, which may print or raise.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -52,7 +53,7 @@ inline Int k{};
 inline bool snk_h_set_k{};
 
 // L17: def ev(n: int) -> int:
-SNK_SMALL Int ev(Int n);
+SNK_SMALL std::int64_t ev(std::int64_t n);
 
 // L22: def out(n: int) -> object:
 SNK_SMALL Any out_(Int n);

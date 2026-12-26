@@ -34,10 +34,10 @@ constexpr std::int64_t STEP = 3;
 constexpr std::int64_t LIMIT = STEP * 4 + 1;
 
 // L16: def triangle(n: int) -> int:
-Int triangle(Int n);
+std::int64_t triangle(std::int64_t n);
 
 // L23: def mixed(n: int) -> float:
-double mixed(Int n);
+double mixed(std::int64_t n);
 
 // L30: def floors() -> None:
 void floors();
@@ -46,10 +46,10 @@ void floors();
 Int weighted(list<Int> xs);
 
 // L42: def last_index(xs: list[int], target: int) -> int:
-Int last_index(list<Int> xs, Int target);
+std::int64_t last_index(list<Int> xs, std::int64_t target);
 
 // L50: def countdown(n: int) -> int:
-Int countdown(Int n);
+std::int64_t countdown(std::int64_t n);
 
 // L57: def main() -> None:
 void main();

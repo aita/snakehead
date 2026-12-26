@@ -114,11 +114,11 @@ concept Named_protocol = requires(T x) { x->Named; };
 struct Sq : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     str Named{};
 
     // L13: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L17: def area(self) -> int:
     SNK_SMALL Int area();
@@ -142,7 +142,7 @@ struct Other : Object {
 Int tot(list<snk_h_type_Shape*> xs);
 
 // L30: def loc(Shape: int) -> int:
-SNK_SMALL Int loc(Int Shape);
+SNK_SMALL Int loc(std::int64_t Shape);
 
 // L34: def name(n: Named) -> str:
 template <Named_protocol Named_n> str name(Named_n n)

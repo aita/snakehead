@@ -25,9 +25,9 @@ using py::BaseException, py::Int, py::KeyError, py::OSError, py::ValueError, py:
 constexpr const char* snk_file_ = "exit_returns_int.py";
 
 // L5: def __init__(self, left: int) -> None:
-SNK_SMALL void Tries::init_(Int left)
+SNK_SMALL void Tries::init_(std::int64_t left)
 {
-    this->left = py::stored<Int>(this, left);
+    this->left = py::small(left);
 }
 
 // L8: def __enter__(self) -> int:

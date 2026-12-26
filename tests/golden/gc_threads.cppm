@@ -8,6 +8,7 @@
 //         share.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -19,7 +20,7 @@ import threading;
 namespace snk::gc_threads {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list;
+using py::Object, py::list;
 
 }  // namespace snk::gc_threads
 
@@ -29,10 +30,10 @@ export namespace snk::gc_threads {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L12: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };

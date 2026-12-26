@@ -29,12 +29,11 @@ using py::Int, py::Iterator, py::KeyError, py::Optional, py::RuntimeError, py::d
 constexpr const char* snk_file_ = "std_ordered_dict.py";
 
 // L34: def __init__(self, size: int) -> None:
-SNK_SMALL void LRU::init_(Int size)
+SNK_SMALL void LRU::init_(std::int64_t size)
 {
     SNK_DEF("__init__", 34, void);
 
-    this->size = py::stored<Int>(this, size);
-            SNK_ROOTS(this, (::snk::collections::OrderedDict<Int, str>*) ordereddict_1);
+    this->size = size;  SNK_ROOTS(this, (::snk::collections::OrderedDict<Int, str>*) ordereddict_1);
     // L36: self.items: OrderedDict[int, str] = OrderedDict()
     ::snk::collections::OrderedDict<Int, str>* ordereddict_1 =
             py::init_rooted(py::make<::snk::collections::OrderedDict<Int, str>>(), nullptr,
@@ -58,7 +57,7 @@ str LRU::get(Int k)
     str value_1 = py::format("v", k);  SNK_KEEP(value_1); SNK_CHECK_GC(42);
     str v = value_1;  SNK_KEEP(v); SNK_DROP(value_1);
     this->items->snk_u_ZuZusetitem_Zu(k, v);
-    if (this->items->snk_u_ZuZulen_Zu() > this->size) {
+    if (this->items->snk_u_ZuZulen_Zu() > py::small(this->size)) {
         this->items->popitem(false);  SNK_CHECK(45);
     }
     return v;
@@ -117,10 +116,10 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
 }
 
 // L11: def attempt(how: int) -> None:
-void attempt(Int how)
+void attempt(std::int64_t how)
 {
     SNK_DEF("attempt", 11, void);
-    SNK_ROOTS(how, (::snk::collections::OrderedDict<str, Int>*) o, (str) k,
+    SNK_ROOTS((::snk::collections::OrderedDict<str, Int>*) o, (str) k,
             (Iterator<str>*) generator_1);
 
     ::snk::collections::OrderedDict<str, Int>* o =
@@ -325,7 +324,7 @@ void main()
     for (std::int64_t f = 0; f < 6; ) {  SNK_GC_POLL(79);
         const std::int64_t f_end_1 = py::range_block_end(f, 6, 1);
         for (; f < f_end_1; f++) {  SNK_GC();
-            std_ordered_dict::attempt(py::small(f));  SNK_CHECK(80);
+            std_ordered_dict::attempt(f);  SNK_CHECK(80);
         }
     }
     SNK_TRY {

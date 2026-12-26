@@ -10,6 +10,7 @@
 // not all ASCII, long ones (which keep an index) at the edges of its steps.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -28,25 +29,25 @@ using py::Int, py::list, py::str;
 
 export namespace snk::str_index_compare {
 
-Int index_from(list<str> chars, str c, Int start);
+std::int64_t index_from(list<str> chars, str c, std::int64_t start);
 
 // L6: def kind(s: str, i: int) -> str:
-str kind(str s, Int i);
+str kind(str s, std::int64_t i);
 
 // L25: def same(s: str) -> bool:
 bool same(str s);
 
 // L47: def index_from(chars: list[str], c: str, start: int) -> int:
-Int index_from(list<str> chars, str c, Int start);
+std::int64_t index_from(list<str> chars, str c, std::int64_t start);
 
 // L54: def brackets(s: str) -> int:
 Int brackets(str s);
 
 // L69: def grow(piece: str, n: int) -> tuple[int, int, int]:
-std::tuple<Int, Int, Int> grow(str piece, Int n);
+std::tuple<Int, Int, Int> grow(str piece, std::int64_t n);
 
 // L85: def after(n: int) -> str:
-str after(Int n);
+str after(std::int64_t n);
 
 // L104: def main() -> None:
 void main();

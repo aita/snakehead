@@ -159,19 +159,19 @@ struct V {
 };
 
 // L27: def color(k: int) -> Color | Any:
-SNK_SMALL Optional<Color> color(Int k);
+SNK_SMALL Optional<Color> color(std::int64_t k);
 
 // L31: def val(k: int) -> V | Any:
-SNK_SMALL Optional<V> val(Int k);
+SNK_SMALL Optional<V> val(std::int64_t k);
 
 // L35: def pair(k: int) -> tuple[int, str] | Any:
-SNK_SMALL Optional<std::pair<Int, str>> pair(Int k);
+SNK_SMALL Optional<std::pair<Int, str>> pair(std::int64_t k);
 
 // L39: def fl(k: int) -> float | Any:
-SNK_SMALL Optional<double> fl(Int k);
+SNK_SMALL Optional<double> fl(std::int64_t k);
 
 // L43: def boolean(k: int) -> bool | Any:
-SNK_SMALL Optional<bool> boolean(Int k);
+SNK_SMALL Optional<bool> boolean(std::int64_t k);
 
 // L48: lambda x:
 struct lambda_closure_0 {
@@ -188,7 +188,7 @@ py::fn<Int(Int)> fn(Int k);
 SNK_SMALL Optional<str> text(Int k);
 
 // L55: def kind(k: int) -> str:
-SNK_SMALL str kind(Int k);
+SNK_SMALL str kind(std::int64_t k);
 
 // L64: def many(*xs: str | Any) -> int:
 Int many(tuple_of<Optional<str>> xs);
@@ -213,7 +213,7 @@ struct lambda_closure_2 {
 };
 
 // L72: def run(k: int) -> None:
-void run(Int k);
+void run(std::int64_t k);
 
 // L126: def main() -> None:
 SNK_SMALL void main();

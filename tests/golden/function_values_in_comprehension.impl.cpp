@@ -37,7 +37,7 @@ SNK_SMALL Int Task::run()
 }
 
 // L8: def index(xs: list[int], n: int) -> int:
-SNK_SMALL Int index(list<Int> xs, Int n)
+SNK_SMALL Int index(list<Int> xs, std::int64_t n)
 {
     SNK_DEF_LEAF("index", 8, Int);
 

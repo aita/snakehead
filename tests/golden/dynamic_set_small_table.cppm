@@ -30,7 +30,7 @@ struct K : Object {
     Any x{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     SNK_SMALL str repr_();
 
@@ -85,10 +85,7 @@ inline const py::dyn::Field snk_dyn_K_fields_[] = {
 inline const py::dyn::Param snk_dyn_K_params0_[] = {{"x", 0, false}};
 inline const py::dyn::Param snk_dyn_K_params3_[] = {{"other", 0, false}};
 inline const py::dyn::Method snk_dyn_K_methods_[] = {
-    {"__init__", snk_dyn_K_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<K*>(o)->init_(a0_); return Any(); }},
+    {"__init__", snk_dyn_K_params0_, 1, nullptr},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<K*>(o)->repr_()); }},
@@ -103,10 +100,7 @@ inline const py::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1,
         snk_dyn_K_methods_, 4, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<K>(), a0_))); }, "K.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<K>};
+        nullptr, "K.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};
 inline const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 
 }  // namespace snk::dynamic_set_small_table

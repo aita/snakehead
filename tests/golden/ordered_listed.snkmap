@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file ordered_listed.cppm ordered_listed.py
-27 9 class D:
-61 14 class V:
-85 31 class W(V):
-93 36 return sorted(xs)[len(xs) // 2]
-f 101 105 36 <lambda>
-110 35 def middle[T: Ordered](xs: list[T]) -> T:
-115 36 return sorted(xs)[len(xs) // 2]
-f 111 120 35 middle
-123 39 def of_list[T: (int, D, V)](xs: list[T]) -> T:
-128 40 return middle(xs)
-f 124 130 39 of_list
-133 43 def of_bound[T: V](xs: list[T]) -> T:
-138 44 return middle(xs)
-f 134 140 43 of_bound
+28 9 class D:
+62 14 class V:
+86 31 class W(V):
+94 36 return sorted(xs)[len(xs) // 2]
+f 102 106 36 <lambda>
+111 35 def middle[T: Ordered](xs: list[T]) -> T:
+116 36 return sorted(xs)[len(xs) // 2]
+f 112 121 35 middle
+124 39 def of_list[T: (int, D, V)](xs: list[T]) -> T:
+129 40 return middle(xs)
+f 125 131 39 of_list
+134 43 def of_bound[T: V](xs: list[T]) -> T:
+139 44 return middle(xs)
+f 135 141 43 of_bound
 file ordered_listed.impl.cpp ordered_listed.py
-g 27
-g 33
-g 39
-g 45
-g 60
-g 75
-g 90
-105 15 def __init__(self, n: int) -> None:
-107 16 self.n = n
-111 18 def __lt__(self, other: "V") -> bool:
-113 19 return self.n < other.n
-117 21 def __le__(self, other: "V") -> bool:
-119 22 return self.n <= other.n
-123 24 def __gt__(self, other: "V") -> bool:
-125 25 return self.n > other.n
-129 27 def __ge__(self, other: "V") -> bool:
-131 28 return self.n >= other.n
-135 47 print(
+g 28
+g 34
+g 40
+g 46
+g 61
+g 76
+g 91
+106 15 def __init__(self, n: int) -> None:
+108 16 self.n = n
+112 18 def __lt__(self, other: "V") -> bool:
+114 19 return self.n < other.n
+118 21 def __le__(self, other: "V") -> bool:
+120 22 return self.n <= other.n
+124 24 def __gt__(self, other: "V") -> bool:
+126 25 return self.n > other.n
+130 27 def __ge__(self, other: "V") -> bool:
+132 28 return self.n >= other.n
+136 47 print(
 158 50 of_list([V(5), V(1), V(3)]).n,
 162 47 print(
 163 50 of_list([V(5), V(1), V(3)]).n,
 165 47 print(
 168 52 print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
-f 136 176 1 <module>
+f 137 176 1 <module>
 180 47 print(

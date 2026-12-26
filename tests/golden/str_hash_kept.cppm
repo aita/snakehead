@@ -45,7 +45,7 @@ inline std::uint64_t hash_key(Same* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Same* a, Same* b) { return py::py_eq(a, b); }
 
 // L6: def grown(n: int) -> str:
-str grown(Int n);
+str grown(std::int64_t n);
 
 // L28: def main() -> None:
 void main();

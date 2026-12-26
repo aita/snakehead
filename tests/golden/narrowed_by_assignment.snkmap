@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file narrowed_by_assignment.cppm narrowed_by_assignment.py
-29 6 class Node:
+30 6 class Node:
 file narrowed_by_assignment.impl.cpp narrowed_by_assignment.py
 28 7 def __init__(self, k: int, nxt: "Node | None") -> None:
 32 8 self.k = k

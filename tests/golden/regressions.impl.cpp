@@ -40,13 +40,13 @@ SNK_SMALL str B::name()
 }
 
 // L28: def __init__(self, v: int) -> None:
-SNK_SMALL void Later::init_(Int v)
+SNK_SMALL void Later::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L31: def twice(self) -> int:
-SNK_SMALL Int Later::twice()
+SNK_SMALL std::int64_t Later::twice()
 {
     return this->v * 2;
 }
@@ -72,9 +72,9 @@ SNK_SMALL bool Plain::exit_(BaseException*)
 }
 
 // L125: def __init__(self, n: int, prev: "Link | None") -> None:
-SNK_SMALL void Link::init_(Int n, Link* prev)
+SNK_SMALL void Link::init_(std::int64_t n, Link* prev)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->prev = prev;
 }
 
@@ -99,14 +99,13 @@ SNK_SMALL Int Runner::run()
 }
 
 // L212: def __init__(self, cb: Callable[[int], int], v: int) -> None:
-SNK_SMALL void Relay::init_(fn<Int(Int)> cb, Int v)
+SNK_SMALL void Relay::init_(fn<Int(Int)> cb, std::int64_t v)
 {
     SNK_DEF("__init__", 212, void);
 
     this->cb = py::stored<fn<Int(Int)>>(this, cb);
     // L215: self.y = cb(int(f32(v)))
-    double value_1{};
-    SNK_REQUIRE(py::to_float(v, value_1), 215);
+    double value_1 = static_cast<double>(v);
     float rounded_1 = static_cast<float>(value_1);  SNK_ROOTS(this, cb, (Int) tmp_1);
     if (std::isinf(rounded_1) && !std::isinf(value_1)) {
         py::raise_kind(py::FaultKind::OverflowError, fixed_overflow_(value_1, "f32", 215));
@@ -186,9 +185,9 @@ bool generator_with_check::next(Int& out)
 }
 
 // L23: def uses_later() -> int:
-SNK_SMALL Int uses_later()
+SNK_SMALL std::int64_t uses_later()
 {
-    SNK_DEF("uses_later", 23, Int);
+    SNK_DEF("uses_later", 23, std::int64_t);
 
     py::stack<Later> later_obj;
     return py::init(later_obj.make(), 4)->twice();
@@ -204,9 +203,9 @@ SNK_SMALL Int trace(str label, Int v)
 }
 
 // L40: def comment_ends_in_backslash(n: int) -> int:
-Int comment_ends_in_backslash(Int n)
+std::int64_t comment_ends_in_backslash(std::int64_t n)
 {
-    SNK_DEF("comment_ends_in_backslash", 40, Int);
+    SNK_DEF("comment_ends_in_backslash", 40, std::int64_t);
 
     if (n > 0) {
         // L42: raise Stop()  # a comment ending in a backslash: C:\notes\ (end of line)
@@ -362,14 +361,14 @@ SNK_SMALL str narrowed_branch(B* b)
 }
 
 // L130: def field_or_local(head: Link, fresh: bool) -> int:
-SNK_SMALL Int field_or_local(Link* head, bool fresh)
+SNK_SMALL std::int64_t field_or_local(Link* head, bool fresh)
 {
-    SNK_DEF("field_or_local", 130, Int);
+    SNK_DEF("field_or_local", 130, std::int64_t);
 
     py::stack<Link> link_obj;
     Link* other = py::init(link_obj.make(), 9, nullptr);
     Link* pick = fresh ? other : static_cast<Link*>(head->prev);
-    return pick != none ? pick->n : Int(-1);
+    return (pick != none ? Int(pick->n) : Int(-1)).value();
 }
 
 // L137: def with_plain() -> int:
@@ -408,7 +407,7 @@ void main()
     py::stack<Relay> relay_obj;  SNK_KEEP(relay_obj);
     // L145: print(B().name(), uses_later())
     str snk_u = b_obj.make()->name();  SNK_KEEP(snk_u); SNK_GC();
-    Int uses_later_1 = regressions::uses_later();  SNK_CHECK(145);
+    std::int64_t uses_later_1 = regressions::uses_later();  SNK_CHECK(145);
     py::print(snk_u, uses_later_1);  SNK_DROP(snk_u); SNK_CHECK_GC(145);
     // L146: print(narrowed_branch(B()), narrowed_branch(None), with_plain())
     str narrowed_branch_1 = regressions::narrowed_branch(b_obj_1.make());
@@ -421,8 +420,8 @@ void main()
     Link* chain = py::init(link_obj.make(), 2, py::init(py::make<Link>(), 1, nullptr));
             SNK_KEEP(chain); SNK_GC();
     // L148: print(field_or_local(chain, True), field_or_local(chain, False))
-    Int field_or_local_1 = regressions::field_or_local(chain, true);  SNK_CHECK(148);
-    Int field_or_local_2 = regressions::field_or_local(chain, false);
+    std::int64_t field_or_local_1 = regressions::field_or_local(chain, true);  SNK_CHECK(148);
+    std::int64_t field_or_local_2 = regressions::field_or_local(chain, false);
             SNK_DROP(chain); SNK_CHECK(148);
     py::print(field_or_local_1, field_or_local_2);  SNK_CHECK_GC(148);
     SNK_TRY {
@@ -463,11 +462,11 @@ void main()
 }
 
 // L169: def apply_int(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int apply_int(fn<Int(Int)> f, Int x)
+SNK_SMALL Int apply_int(fn<Int(Int)> f, std::int64_t x)
 {
     SNK_DEF("apply_int", 169, Int);  SNK_ROOTS(f);
 
-    return f(x);
+    return f(Int(x));
 }
 
 Int lambda_closure_1::operator()(Int v)

@@ -1223,31 +1223,31 @@ l 5177 5178
 5451 2542 _stderr: TextIOWrapper | None = None
 5456 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file print_file_evaluated.cppm print_file_evaluated.py
-29 6 class X:
+30 6 class X:
 file print_file_evaluated.impl.cpp print_file_evaluated.py
-27 7 def __init__(self, n: int) -> None:
-29 8 self.n = n
-33 10 def __str__(self) -> str:
-38 11 print("str", self.n)
-40 12 return f"X{self.n}"
-f 34 42 10 __str__
-45 15 def ev(n: int) -> int:
-49 16 print("ev", n)
-50 17 return n
-f 46 51 15 ev
-54 23 def out(n: int) -> io.StringIO:
-58 24 print("file", n)
-59 25 return o
-f 55 60 23 out
-63 3 import io
-76 20 o = io.StringIO()
-82 28 x = X(1)
+28 7 def __init__(self, n: int) -> None:
+30 8 self.n = n
+34 10 def __str__(self) -> str:
+39 11 print("str", self.n)
+41 12 return f"X{self.n}"
+f 35 43 10 __str__
+46 15 def ev(n: int) -> int:
+50 16 print("ev", n)
+51 17 return n
+f 47 52 15 ev
+55 23 def out(n: int) -> io.StringIO:
+59 24 print("file", n)
+60 25 return o
+f 56 61 23 out
+64 3 import io
+75 20 o = io.StringIO()
+81 28 x = X(1)
 84 29 print(x, ev(2), file=out(3))
-92 30 print(ev(2), x, sep=str(ev(5)), file=out(3), end=str(ev(6)))
-109 31 print(x, "a", None, file=o)
-113 32 print(x, ev(7), x, file=o)
-122 33 print(file=out(4))
-125 34 print(repr(o.getvalue()))
-128 36 print("done")
-f 64 129 1 <module>
-133 3 import io
+94 30 print(ev(2), x, sep=str(ev(5)), file=out(3), end=str(ev(6)))
+112 31 print(x, "a", None, file=o)
+117 32 print(x, ev(7), x, file=o)
+127 33 print(file=out(4))
+130 34 print(repr(o.getvalue()))
+133 36 print("done")
+f 65 134 1 <module>
+138 3 import io

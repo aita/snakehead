@@ -38,9 +38,9 @@ bool Base::ne_(Any other)
 }
 
 // L15: def __init__(self, v: int) -> None:
-SNK_SMALL void Base::init_(Int v)
+SNK_SMALL void Base::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L18: def __hash__(self) -> int:
@@ -58,9 +58,9 @@ bool Base::eq_(Any other)
     // L23: return isinstance(other, Base) and self.v == other.v
     bool and_1 = py::any_is_object<Base>(other);
     if (and_1) {
-        Int tmp_1 = this->v;
+        std::int64_t tmp_1 = this->v;
         Base* tmp_2 = py::unbox_object<Base>(other, nullptr);  SNK_CHECK(23);
-        Int tmp_3 = tmp_2->v;
+        std::int64_t tmp_3 = tmp_2->v;
         and_1 = tmp_1 == tmp_3;
     }
     return and_1;
@@ -91,9 +91,9 @@ SNK_SMALL bool Ne::ne_(Any other)
 }
 
 // L46: def __init__(self, v: int) -> None:
-SNK_SMALL void Left::init_(Int v)
+SNK_SMALL void Left::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L49: def __eq__(self, other: Any) -> bool:
@@ -105,7 +105,7 @@ SNK_SMALL bool Left::eq_(Any other)
     // L51: return isinstance(other, Left) and self.v < other.v
     bool and_1 = py::any_is_object<Left>(other);
     if (and_1) {
-        Int tmp_1 = this->v;
+        std::int64_t tmp_1 = this->v;
         Left* tmp_2 = py::unbox_object<Left>(other, nullptr);  SNK_CHECK(51);
         and_1 = tmp_1 < tmp_2->v;
     }

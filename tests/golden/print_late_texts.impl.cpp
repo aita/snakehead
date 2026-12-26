@@ -22,9 +22,9 @@ using py::BaseException, py::Exception, py::Int, py::KeyError, py::ValueError, p
 constexpr const char* snk_file_ = "print_late_texts.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Loud::init_(Int n)
+SNK_SMALL void Loud::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L9: def __str__(self) -> str:
@@ -74,8 +74,8 @@ void show(Loud* a)
 {
     SNK_DEF("show", 25, void);
 
-    Int n = a->n;
-            SNK_ROOTS(a, n, (list<Int>) print_arg0, (str) value_1, (str) tmp_1, (str) value_2,
+    std::int64_t n = a->n;
+            SNK_ROOTS(a, (list<Int>) print_arg0, (str) value_1, (str) tmp_1, (str) value_2,
                     (str) tmp_2, (str) value_3, (str) tmp_3);
     SNK_TRY {
         py::print("a", n, py::text_of(a));  SNK_CHECK_GC(28);

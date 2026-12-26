@@ -51,10 +51,10 @@ struct Stop : Exception {
 struct Tree : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int value{};
+    std::int64_t value{};
     list<Tree*> kids{};
 
-    SNK_SMALL void init_(Int value, list<Tree*> kids);
+    SNK_SMALL void init_(std::int64_t value, list<Tree*> kids);
 
     Iterator<Int>* walk();
 

@@ -28,10 +28,10 @@ export namespace snk::unset_field_of_field {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L8: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     // L12: def reset(self) -> None:
     virtual void reset();
@@ -49,7 +49,7 @@ struct Late : A {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L19: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     // L26: def reset(self) -> None:
     SNK_SMALL void reset() override;
@@ -77,10 +77,10 @@ struct Holder : Object {
 struct Reader : ::snk::io::BufferedIOBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L52: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     // L59: def readable(self) -> bool:
     SNK_SMALL bool readable() override;

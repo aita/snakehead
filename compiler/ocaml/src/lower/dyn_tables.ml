@@ -193,6 +193,8 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
               (String.concat ", " (List.map (fun (p : param) ->
                    Printf.sprintf "{%s, %d, %b}" (c_string p.pname)
                      (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4 | Positional -> 0) (p.pdefault <> None)) ps)) ]) methods) in
+    (* (parameters held as machine integers: every call is known and none is dynamic code's, Semantic.Field_ranges) *)
+    let machine (ps : param list) = List.exists (fun (p : param) -> p.pvar.raw) ps in
     let method_entry i (me : meth) =
       let ps = me.msig.params in
       (* an __exit__ whose C++ takes the exception's pointers (some parameter annotated) *)
@@ -210,13 +212,14 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
       (* (the class's own, whose subclass may have another: C.m(o), and an object's is found in its class first) *)
       let own = if me.mvirtual && not c.value && not (Hir.is_class_level me) then cn ^ "::" else "" in
       let call = Printf.sprintf "%s->%s%s(%s)" cast own (cpp_name me) given in
+      let call = if Semantic.Field_ranges.gives (Method me) <> None then "snakehead::Int(" ^ call ^ ")" else call in
       let body =
         if pointers then
           (* called with its class and traceback taken from the exception, as a with calls it *)
           let run = Printf.sprintf "snakehead::detail::run_exit(%s, snakehead::dyn::to_object<snakehead::BaseException>(a[1], true))" cast in
           if me.msig.ret = TNone then Some (run ^ "; return snakehead::Any();")
           else Option.map (fun b -> "return " ^ b ^ ";") (box_text me.msig.ret run)
-        else if List.mem None args || (purpose = Dynamic_code && not (plain_method me)) || me.mmono <> [] || (purpose = Registered && (me.mast.type_params <> [] || List.length ps > max_params)) then None
+        else if machine ps || List.mem None args || (purpose = Dynamic_code && not (plain_method me)) || me.mmono <> [] || (purpose = Registered && (me.mast.type_params <> [] || List.length ps > max_params)) then None
         else if me.msig.ret = TNone then Some (held ^ call ^ "; return snakehead::Any();")
         else Option.map (fun b -> held ^ "return " ^ b ^ ";") (box_text me.msig.ret call) in
       (* a typed __eq__, whose `other: object` is the class (SPEC.md 8.1 item 28): not asked about another value *)
@@ -266,7 +269,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             match p.pdefault with
             | None -> Some x
             | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of (ctor_default p))) cparams in
-    let makes = (not c.value || value_boxes c) && not c.cbuiltin && c.chost = None && c.tparams = [] && not (List.mem None cargs)
+    let makes = not (machine cparams) && (not c.value || value_boxes c) && not c.cbuiltin && c.chost = None && c.tparams = [] && not (List.mem None cargs)
                 && not (purpose = Registered && (List.length cparams > max_params || Semantic.Stdmods.missing_abstract c <> None)) in
     let make =
       if not makes then "nullptr"

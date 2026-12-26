@@ -470,7 +470,7 @@ void dunders()
 }
 
 // L146: def helper(n: int) -> int:
-SNK_SMALL Int helper(Int n)
+SNK_SMALL std::int64_t helper(std::int64_t n)
 {
     return n * 2;
 }

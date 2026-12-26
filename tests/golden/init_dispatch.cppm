@@ -12,6 +12,7 @@
 // Also the super().__init__ arguments and initial values the one-phase constructor rejected.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module init_dispatch;
@@ -29,7 +30,7 @@ export namespace snk::init_dispatch {
 
 struct Widget;
 str label_of(Widget* w);
-Int grow_list(list<Int> xs);
+std::int64_t grow_list(list<Int> xs);
 
 // L10: class Base:
 struct Base : Object {
@@ -70,18 +71,18 @@ struct grow_closure_0 {
 struct Widget : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     str label{};
     Int size{};
 
     // L29: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(std::int64_t n);
 
     // L40: def kind(self) -> str:
     virtual str kind();
 
     // L43: def scale(self) -> int:
-    virtual Int scale();
+    virtual std::int64_t scale();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -95,7 +96,7 @@ struct BigWidget : Widget {
     SNK_SMALL str kind() override;
 
     // L51: def scale(self) -> int:
-    SNK_SMALL Int scale() override;
+    SNK_SMALL std::int64_t scale() override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -264,7 +265,7 @@ struct FromComprehension : Counted {
 SNK_SMALL str label_of(Widget* w);
 
 // L117: def grow_list(xs: list[int]) -> int:
-SNK_SMALL Int grow_list(list<Int> xs);
+SNK_SMALL std::int64_t grow_list(list<Int> xs);
 
 // L142: def main() -> None:
 void main();

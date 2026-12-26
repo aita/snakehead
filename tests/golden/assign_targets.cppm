@@ -9,6 +9,7 @@
 // once, the targets assigned from left to right).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -48,7 +49,7 @@ struct Body : Object {
 SNK_SMALL list<std::pair<Int, std::pair<str, double>>> pairs();
 
 // L21: def noted(calls: list[str], s: str, v: int) -> int:
-SNK_SMALL Int noted(list<str> calls, str s, Int v);
+SNK_SMALL std::int64_t noted(list<str> calls, str s, std::int64_t v);
 
 // L26: def scoped() -> None:
 void scoped();

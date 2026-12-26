@@ -11,6 +11,7 @@
 // arguments of generic functions.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generic_base_members;
@@ -119,10 +120,10 @@ struct IntBox : Box<Int> {
     static const py::Descriptor descriptor;
 
     // L30: def set(self, item: int) -> int:
-    SNK_SMALL Int set(Int item);
+    SNK_SMALL Int set(std::int64_t item);
 
     // L35: def add(self, x: int) -> int:
-    SNK_SMALL Int add(Int x);
+    SNK_SMALL std::int64_t add(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };

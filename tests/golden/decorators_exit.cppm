@@ -8,6 +8,7 @@
 // __enter__ and __exit__, with object and with the usual hints.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_exit;
@@ -57,7 +58,7 @@ struct Logged : Object {
     static const py::Descriptor descriptor;
 
     // L47: @log def __enter__(self) -> int:
-    SNK_SMALL Int snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu();
+    SNK_SMALL std::int64_t snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu();
 
     // L47: log def __enter__(self) -> int:
     SNK_SMALL Int enter_();
@@ -78,7 +79,7 @@ struct Typed : Object {
     static const py::Descriptor descriptor;
 
     // L57: @log def __enter__(self) -> int:
-    SNK_SMALL Int snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu();
+    SNK_SMALL std::int64_t snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu();
 
     // L57: log def __enter__(self) -> int:
     SNK_SMALL Int enter_();

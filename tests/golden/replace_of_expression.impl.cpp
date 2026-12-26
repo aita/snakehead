@@ -10,6 +10,7 @@
 // fields read after them.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module replace_of_expression;
@@ -87,7 +88,7 @@ SNK_SMALL H* ch(H* h)
 }
 
 // L33: def later(h: H) -> int:
-SNK_SMALL Int later(H* h)
+SNK_SMALL std::int64_t later(H* h)
 {
     SNK_ROOTS_IN(py::ctx(), h);
 
@@ -104,7 +105,7 @@ void snk_h_top()
             (py::stack<A>) a_obj_4, (A*) part_replaced, (A*) part_replaced_result, (A*) print_arg0,
             (A*) part_replaced_2, (A*) part_replaced_result_2, (A*) print_arg1,
             (H*) part_replaced_3, (H*) part_replaced_result_3, (H*) print_arg2, (H*) print_arg3,
-            (str) value_1, (str) value_2, (str) print_text1, (A*) part_replaced_4, (Int) later_1,
+            (str) value_1, (str) value_2, (str) print_text1, (A*) part_replaced_4,
             (A*) part_replaced_result_4, (H*) print_arg1_2, (str) value_3, (str) print_text0_2,
             (H*) part_replaced_5, (A*) part_replaced_6, (A*) part_replaced_result_5,
             (H*) part_replaced_result_6, (H*) print_arg0_3, (A*) part_replaced_7,
@@ -159,8 +160,9 @@ void snk_h_top()
     H* ch_1 = replace_of_expression::ch(replace_of_expression::h);
     A* part_replaced_4 = ch_1->a;  SNK_KEEP(part_replaced_4);
 
-    Int later_1 = replace_of_expression::later(replace_of_expression::h);  SNK_KEEP(later_1);
-    A* part_replaced_result_4 = py::init_rooted(a_obj_2.make(), later_1, part_replaced_4->y);
+    std::int64_t later_1 = replace_of_expression::later(replace_of_expression::h);
+    A* part_replaced_result_4 = py::init_rooted(a_obj_2.make(), py::small(later_1),
+            part_replaced_4->y);
             SNK_KEEP(part_replaced_result_4); SNK_DROP(part_replaced_4); SNK_GC();
 
     A* print_arg0_2 = part_replaced_result_4;  SNK_DROP(part_replaced_result_4);

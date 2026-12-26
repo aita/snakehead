@@ -32,20 +32,20 @@ SNK_SMALL void Node::init_(Int n)
 }
 
 // L43: def make(n: int) -> tuple[Node, Nine]:
-SNK_SMALL std::pair<Node*, Nine> make(Int n)
+SNK_SMALL std::pair<Node*, Nine> make(std::int64_t n)
 {
     SNK_DEF("make", 43, std::pair<Node*, Nine>);
 
-    return {py::init(py::make<Node>(), n), unpack_wide_values::NINE};
+    return {py::init(py::make<Node>(), py::small(n)), unpack_wide_values::NINE};
 }
 
 // L47: def nested(n: int) -> tuple[Node, tuple[Node, Pair]]:
-SNK_SMALL std::pair<Node*, std::pair<Node*, Pair>> nested(Int n)
+SNK_SMALL std::pair<Node*, std::pair<Node*, Pair>> nested(std::int64_t n)
 {
     SNK_DEF("nested", 47, std::pair<Node*, std::pair<Node*, Pair>>);
 
-    return {py::init(py::make<Node>(), n),
-            std::pair<Node*, Pair>{py::init(py::make<Node>(), n + 1),
+    return {py::init(py::make<Node>(), py::small(n)),
+            std::pair<Node*, Pair>{py::init(py::make<Node>(), py::small(n + 1)),
             Pair{unpack_wide_values::NINE, unpack_wide_values::FOUR}}};
 }
 

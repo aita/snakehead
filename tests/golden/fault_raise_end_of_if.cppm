@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module fault_raise_end_of_if;
@@ -27,13 +28,13 @@ inline constexpr const char* snk_file_ = "fault_raise_end_of_if.py";
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    std::int64_t a{};
 
     // L6: def __init__(self, a: int) -> None:
-    SNK_SMALL void init_(Int a);
+    SNK_SMALL void init_(std::int64_t a);
 
     // L9: def get(self, limit: int) -> int:
-    Int get(Int limit);
+    std::int64_t get(std::int64_t limit);
 
     void trace_fields(py::Tracer& t) const;
 };

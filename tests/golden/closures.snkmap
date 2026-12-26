@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file closures.cppm closures.py
 0 131 main()
-30 11 class Item:
-43 59 class Button:
-61 76 return lambda x: x * self.step + self.total
-68 79 def bump(x: int) -> None:
-75 88 inner: Callable[[], str] = lambda: prefix + name + "=" + str(self.total)
-84 87 def show(name: str) -> str:
-92 69 class Counter:
-120 28 def add(x: int) -> int:
-131 34 return lambda v: v * k
-142 38 return lambda x: g(f(x))
-157 53 def inner(j: int) -> str:
-166 52 def text(i: int) -> str:
-181 98 return lambda i: xs[i]
-192 104 print(apply_all([double, add5, lambda x: x - 1], 7))
-199 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
-214 117 b2 = Button("quit", lambda: print(greeting))
-222 119 f: Callable[[int], int] = lambda x: x * x
+31 11 class Item:
+44 59 class Button:
+62 76 return lambda x: x * self.step + self.total
+69 79 def bump(x: int) -> None:
+76 88 inner: Callable[[], str] = lambda: prefix + name + "=" + str(self.total)
+85 87 def show(name: str) -> str:
+93 69 class Counter:
+121 28 def add(x: int) -> int:
+132 34 return lambda v: v * k
+143 38 return lambda x: g(f(x))
+158 53 def inner(j: int) -> str:
+167 52 def text(i: int) -> str:
+182 98 return lambda i: xs[i]
+193 104 print(apply_all([double, add5, lambda x: x - 1], 7))
+200 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
+215 117 b2 = Button("quit", lambda: print(greeting))
+223 119 f: Callable[[int], int] = lambda x: x * x
 file closures.impl.cpp closures.py
 0 131 main()
 35 60 def __init__(self, label: str, on_click: Callable[[], None]) -> None:
@@ -118,20 +118,20 @@ f 271 275 117 <lambda>
 319 109 items = [Item("apple", 120), Item("pear", 80), Item("fig", 300)]
 322 110 limit = 100
 325 111 print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
-330 112 t = make_counter_text("row")
-332 113 print(t(3))
-334 114 b = Button("ok", say_hello)
-335 115 b.click()
-336 116 greeting = "bye"
-337 117 b2 = Button("quit", lambda: print(greeting))
-339 118 b2.click()
-340 119 f: Callable[[int], int] = lambda x: x * x
-342 120 print(f(9))
-344 121 c = Counter(3)
-345 122 add = c.adder()
-347 123 print(add(2))
-349 124 c.bump_all([1, 2])
-351 125 print(c.total, add(2), c.label()("n"))
-356 126 get = pick([1, 2, 3])
-358 127 print(get(0), get(len(sys.argv) + 5))
-f 284 362 101 main
+329 112 t = make_counter_text("row")
+331 113 print(t(3))
+333 114 b = Button("ok", say_hello)
+334 115 b.click()
+335 116 greeting = "bye"
+336 117 b2 = Button("quit", lambda: print(greeting))
+338 118 b2.click()
+339 119 f: Callable[[int], int] = lambda x: x * x
+341 120 print(f(9))
+343 121 c = Counter(3)
+344 122 add = c.adder()
+346 123 print(add(2))
+348 124 c.bump_all([1, 2])
+350 125 print(c.total, add(2), c.label()("n"))
+355 126 get = pick([1, 2, 3])
+357 127 print(get(0), get(len(sys.argv) + 5))
+f 284 361 101 main

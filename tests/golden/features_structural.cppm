@@ -221,13 +221,13 @@ template <Shape_protocol Shape_s> str describe(Shape_s s)
 }
 
 // L57: def speed(m: Mode) -> int:
-SNK_SMALL Int speed(str m);
+SNK_SMALL std::int64_t speed(str m);
 
 // L70: def double(x: int | str) -> int | str:
 SNK_SMALL std::variant<Int, str> double_(std::variant<Int, str> x);
 
 // L80: def find(k: int, missing_ok: bool = False) -> str | None:
-SNK_SMALL Optional<str> find(Int k, bool missing_ok = false);
+SNK_SMALL Optional<str> find(std::int64_t k, bool missing_ok = false);
 
 // L88: def main() -> None:
 void main();

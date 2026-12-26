@@ -275,36 +275,33 @@ void narrowed_updates()
 }
 
 // L54: def drop(xs: list[Item], x: Item) -> int:
-SNK_SMALL Int drop(list<Item*> xs, Item* x)
+SNK_SMALL std::int64_t drop(list<Item*> xs, Item* x)
 {
-    SNK_DEF("drop", 54, Int);
+    SNK_DEF("drop", 54, std::int64_t);
 
     py::py_remove(xs, x);  SNK_CHECK(55);
-    return py::len(xs);
+    return py::len(xs).value();
 }
 
 // L59: def removed_between_reads() -> None:
 void removed_between_reads()
 {
     SNK_DEF("removed_between_reads", 59, void);
-    SNK_ROOTS((list<Item*>) xs, (Int) snk_u, (Int) drop_1, (Int) tmp_1, (Int) drop_2, (Int) t,
-            (Int) tmp_4);
+    SNK_ROOTS((list<Item*>) xs, (Int) snk_u, (Int) tmp_1, (Int) t, (Int) tmp_4);
 
     list<Item*> xs{py::init_rooted(py::make<Item>(), 1), py::init_rooted(py::make<Item>(), 2),
             py::init_rooted(py::make<Item>(), 3), py::init_rooted(py::make<Item>(), 4)};
             SNK_KEEP(xs); SNK_GC();
     // L64: print(len(xs), drop(xs, Item(2)), len(xs))
     Int snk_u = py::len(xs);  SNK_KEEP(snk_u);
-    Int drop_1 = hunted::drop(xs, py::init_rooted(py::make<Item>(), 2));
-            SNK_KEEP(drop_1); SNK_CHECK_GC(64);
+    std::int64_t drop_1 = hunted::drop(xs, py::init_rooted(py::make<Item>(), 2));  SNK_CHECK_GC(64);
     py::print(snk_u, drop_1, py::len(xs));  SNK_CHECK_GC(64);
     // L65: t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
     Item* item_1 = nullptr;
     SNK_REQUIRE(xs.item(-1, item_1), 65);
     Int tmp_1 = item_1->v;  SNK_KEEP(tmp_1);
-    Int drop_2 = hunted::drop(xs, py::init_rooted(py::make<Item>(), 4));
-            SNK_KEEP(drop_2); SNK_CHECK_GC(65);
-    Int tmp_2 = py::own::add<2>(tmp_1, drop_2 * 100);
+    std::int64_t drop_2 = hunted::drop(xs, py::init_rooted(py::make<Item>(), 4));  SNK_CHECK_GC(65);
+    Int tmp_2 = tmp_1 + py::small(drop_2 * 100);
     Item* item_2 = nullptr;
     SNK_REQUIRE(xs.item(-1, item_2), 65);
     Int tmp_3 = item_2->v * 10000;
@@ -473,13 +470,13 @@ void narrowed_in_values()
 }
 
 // L154: def shade_of(k: int) -> Shade:
-SNK_SMALL Shade* shade_of(Int k)
+SNK_SMALL Shade* shade_of(std::int64_t k)
 {
     return k > 1 ? static_cast<Shade*>(py::make<Light>()) : py::make<Shade>();
 }
 
 // L158: def maybe_shade(k: int) -> Shade | None:
-SNK_SMALL Shade* maybe_shade(Int k)
+SNK_SMALL Shade* maybe_shade(std::int64_t k)
 {
     return k > 1 ? static_cast<Shade*>(py::make<Dark>()) : k == 1
             ? static_cast<Shade*>(py::make<Light>()) : nullptr;
@@ -504,7 +501,7 @@ void subclass_branches()
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(168);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            str name_2 = hunted::shade_of(py::small(k))->name();
+            str name_2 = hunted::shade_of(k)->name();
             comp.append(name_2);
         }
     }
@@ -685,60 +682,27 @@ void none_sent()
 }
 
 // L264: def triangle(n: int) -> list[list[int]]:
-list<list<Int>> triangle(Int n)
+list<list<Int>> triangle(std::int64_t n)
 {
     SNK_DEF("triangle", 264, list<list<Int>>);
 
     list<list<Int>> rows{list<Int>{1}};
-    // L266: for _ in range(n - 1):
-    //           prev = rows[-1]
-    //           rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-    Int _from_1 = Int(0);
-    Int _to_1 = n - 1;
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_GC_WITH(rows, _range_1);
-        Int _big_1;
-        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(rows, _range_1, _big_1); SNK_POLL(266);
+    for (std::int64_t _ = 0; _ < n - 1; ) {  SNK_GC_WITH(rows); SNK_POLL(266);
+        const std::int64_t _end_1 = py::range_block_end(_, n - 1, 1);
+        for (; _ < _end_1; _++) {  SNK_GC_WITH(rows);
             list<Int> prev = rows[-1];
             // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
             list<Int> tmp_1 = list<Int>{1};
             list<Int> comp;
             for (std::int64_t i = 0; i < py::len(prev).value() - 1; ) {
-                        SNK_GC_WITH(rows, _range_1, _big_1, prev, tmp_1, comp); SNK_POLL(268);
-                const std::int64_t i_end_2 = py::range_block_end(i, py::len(prev).value() - 1, 1);
-                for (; i < i_end_2; i++) {  SNK_GC_WITH(rows, _range_1, _big_1, prev, tmp_1, comp);
+                        SNK_GC_WITH(rows, prev, tmp_1, comp); SNK_POLL(268);
+                const std::int64_t i_end_1 = py::range_block_end(i, py::len(prev).value() - 1, 1);
+                for (; i < i_end_1; i++) {  SNK_GC_WITH(rows, prev, tmp_1, comp);
                     comp.append(prev.unchecked(i) + prev.unchecked(i + 1));
                 }
             }
             list<Int> tmp_2 = tmp_1 + comp;
             rows.append(tmp_2 + list<Int>{1});
-        }
-                SNK_GC_WITH(rows);
-    } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(rows); SNK_POLL(266);
-            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC_WITH(rows);
-                list<Int> prev = rows[-1];
-                // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] +
-                //         [1])
-                list<Int> tmp_3 = list<Int>{1};
-                list<Int> comp;
-                for (std::int64_t i = 0; i < py::len(prev).value() - 1; ) {
-                            SNK_GC_WITH(rows, prev, tmp_3, comp); SNK_POLL(268);
-                    const std::int64_t i_end_1 =
-                            py::range_block_end(i, py::len(prev).value() - 1, 1);
-                    for (; i < i_end_1; i++) {  SNK_GC_WITH(rows, prev, tmp_3, comp);
-                        comp.append(prev.unchecked(i) + prev.unchecked(i + 1));
-                    }
-                }
-                list<Int> tmp_4 = tmp_3 + comp;
-                rows.append(tmp_4 + list<Int>{1});
-            }
         }
     }
     return rows;

@@ -119,16 +119,16 @@ SNK_SMALL void Grid::show() const
 }
 
 // L32: def __init__(self, k: int) -> None:
-SNK_SMALL void Node::init_(Int k)
+SNK_SMALL void Node::init_(std::int64_t k)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
     this->runs = 0;
 }
 
 // L36: def __hash__(self) -> int:
 SNK_SMALL Int Node::hash_()
 {
-    return this->k;
+    return py::small(this->k);
 }
 
 // L39: def __eq__(self, o: object) -> bool:
@@ -141,7 +141,7 @@ SNK_SMALL bool Node::eq_(Node* o)
 SNK_SMALL Int Node::_cached_functools_cache_methods_4_Node_total(Int n)
 {
     this->runs = py::counted(this->runs, 1, "Node.runs");
-    return this->k + n;
+    return py::small(this->k) + n;
 }
 
 // L42: cache def total(self, n: int) -> int:
@@ -170,7 +170,7 @@ SNK_SMALL Int Leaf::go()
 }
 
 // L13: e def ways(self, x: int, y: int) -> int:
-Int snk_h_cached_GridZd_ways(Int how, const Grid& self, Int x, Int y)
+Int snk_h_cached_GridZd_ways(std::int64_t how, const Grid& self, Int x, Int y)
 {
     SNK_LIB_FRAME(Int);
 
@@ -231,7 +231,7 @@ void snk_h_clear_GridZd_ways()
 }
 
 // L21: cache(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
-str snk_h_cached_GridZd_name(Int how, const Grid& self, str p, Int n)
+str snk_h_cached_GridZd_name(std::int64_t how, const Grid& self, str p, Int n)
 {
     SNK_LIB_FRAME(str);
 
@@ -300,7 +300,7 @@ void snk_h_clear_GridZd_name()
 }
 
 // L26: e def show(self) -> None:
-void snk_h_cached_GridZd_show(Int how, const Grid& self)
+void snk_h_cached_GridZd_show(std::int64_t how, const Grid& self)
 {
     SNK_LIB_FRAME(void);
 
@@ -353,7 +353,7 @@ void snk_h_clear_GridZd_show()
 }
 
 // L42: e def total(self, n: int) -> int:
-Int snk_h_cached_NodeZd_total(Int how, Node* self, Int n)
+Int snk_h_cached_NodeZd_total(std::int64_t how, Node* self, Int n)
 {
     SNK_LIB_FRAME(Int);
 
@@ -414,12 +414,12 @@ void snk_h_clear_NodeZd_total()
 }
 
 // L53: def apply(f: Callable[[int], int], n: int) -> int:
-SNK_SMALL Int apply(fn<Int(Int)> f, Int n)
+SNK_SMALL Int apply(fn<Int(Int)> f, std::int64_t n)
 {
     SNK_DEF("apply", 53, Int);  SNK_ROOTS(f, (Int) result_1);
 
     // L54: return f(n)
-    Int result_1 = f(n);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(54);
+    Int result_1 = f(Int(n));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(54);
     return result_1;
 }
 

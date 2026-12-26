@@ -8,6 +8,7 @@
 // decision; each a small function.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -51,7 +52,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::decided {
 
-Int step(bool fail);
+std::int64_t step(bool fail);
 
 // L6: @dataclass
 // L7: class Leaf:
@@ -89,7 +90,7 @@ struct Box : Object {
     SNK_SMALL void reset();
 
     // L30: def fill(self, n: int) -> int:
-    Int fill(Int n);
+    std::int64_t fill(std::int64_t n);
 
     // L40: def pick(self, s: bool) -> str:
     SNK_SMALL str pick(bool s);
@@ -182,7 +183,7 @@ struct Holder : Object {
 };
 
 // L15: def step(fail: bool) -> int:
-Int step(bool fail);
+std::int64_t step(bool fail);
 
 // L63: def link(a: Box, b: Box) -> int:
 SNK_SMALL Int link(Box* a, Box* b);
@@ -207,10 +208,10 @@ void sorted_without_key();
 void optional_fields_printed();
 
 // L153: def pick(n: int) -> list[int]:
-SNK_SMALL list<Int> pick(Int n);
+SNK_SMALL list<Int> pick(std::int64_t n);
 
 // L157: def table(n: int) -> dict[str, int]:
-SNK_SMALL dict<str, Int> table(Int n);
+SNK_SMALL dict<str, Int> table(std::int64_t n);
 
 // L161: def nothing() -> list[str]:
 SNK_SMALL list<str> nothing();

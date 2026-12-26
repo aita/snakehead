@@ -74,14 +74,14 @@ SNK_SMALL Tag* Tag::held(std::variant<Int, str, std::monostate> value, Animal* a
 }
 
 // L31: def scaled(cls, n: int) -> "Tag":
-SNK_SMALL Tag* Tag::scaled(Int n)
+SNK_SMALL Tag* Tag::scaled(std::int64_t n)
 {
-    SNK_DEF("scaled", 31, Tag*);  SNK_ROOTS(this, n, (Tag*) new_0_Tag);
+    SNK_DEF("scaled", 31, Tag*);  SNK_ROOTS(this, (Tag*) new_0_Tag);
 
     // L32: return cls(n, None, n * 2)
     Tag* new_0_Tag = snk_h_new_0_Tag_3(
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, n}, nullptr, n * 2);
-            SNK_KEEP(new_0_Tag); SNK_DROP(n); SNK_CHECK_GC(32);
+            SNK_KEEP(new_0_Tag); SNK_CHECK_GC(32);
     return new_0_Tag;
 }
 
@@ -125,15 +125,15 @@ Tag* Tag::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> maker_
 
 // L31: def scaled(cls, n: int) -> "Tag":
 Tag* Tag::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0, Animal* maker_arg1,
-        Int maker_arg2)
+        std::int64_t maker_arg2)
 {
     SNK_LIB_DEF(Tag*);
 
-    return py::init(py::make<Tag>(), maker_arg0, maker_arg1, maker_arg2);
+    return py::init(py::make<Tag>(), maker_arg0, maker_arg1, py::small(maker_arg2));
 }
 
 // L40: def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) -> None:
-SNK_SMALL void Text::init_(str value, Animal* animal, Int scale)
+SNK_SMALL void Text::init_(str value, Animal* animal, std::int64_t scale)
 {
     SNK_DEF("__init__", 40, void);  SNK_ROOTS(value);
 
@@ -208,9 +208,9 @@ Tag* Text::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> maker
 
 // L39: class Text(Tag):
 Tag* Text::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0, Animal* maker_arg1,
-        Int maker_arg2)
+        std::int64_t maker_arg2)
 {
-    SNK_LIB_DEF(Tag*);  SNK_ROOTS(this, maker_arg0, maker_arg1, maker_arg2, (Text*) text_1);
+    SNK_LIB_DEF(Tag*);  SNK_ROOTS(this, maker_arg0, maker_arg1, (Text*) text_1);
 
     if (maker_arg0.index() == 0) {
         // L39: class Text(Tag):
@@ -235,8 +235,7 @@ Tag* Text::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0, 
     //         None:
     //              super().__init__(value + "!", animal, scale)
     Text* text_1 = py::init_rooted(py::make<Text>(), *std::get_if<1>(&maker_arg0), maker_arg1,
-            maker_arg2);
-            SNK_KEEP(text_1); SNK_DROP(maker_arg0, maker_arg1, maker_arg2); SNK_CHECK_GC(39);
+            maker_arg2);  SNK_KEEP(text_1); SNK_DROP(maker_arg0, maker_arg1); SNK_CHECK_GC(39);
     return text_1;
 }
 
@@ -331,10 +330,10 @@ Tag* Number::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> mak
 
 // L44: class Number(Tag):
 Tag* Number::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0,
-        Animal* maker_arg1, Int maker_arg2)
+        Animal* maker_arg1, std::int64_t maker_arg2)
 {
     SNK_LIB_DEF(Tag*);
-    SNK_ROOTS(this, maker_arg0, maker_arg1, maker_arg2, (Number*) number_1, (Number*) number_2);
+    SNK_ROOTS(this, maker_arg0, maker_arg1, (Number*) number_1, (Number*) number_2);
 
     if (maker_arg0.index() == 1) {
         // L44: class Number(Tag):
@@ -355,7 +354,7 @@ Tag* Number::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
         Number* number_1 = py::init(py::make<Number>(), py::union_cast<Optional<Int>>(maker_arg0),
-                nullptr, maker_arg2);  SNK_KEEP(number_1); SNK_CHECK_GC(44);
+                nullptr, py::small(maker_arg2));  SNK_KEEP(number_1); SNK_CHECK_GC(44);
         return number_1;
     }
 
@@ -367,7 +366,8 @@ Tag* Number::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
         Number* number_2 = py::init(py::make<Number>(), py::union_cast<Optional<Int>>(maker_arg0),
-                static_cast<Bird*>(maker_arg1), maker_arg2);  SNK_KEEP(number_2); SNK_CHECK_GC(44);
+                static_cast<Bird*>(maker_arg1), py::small(maker_arg2));
+                SNK_KEEP(number_2); SNK_CHECK_GC(44);
         return number_2;
     }
 
@@ -382,7 +382,7 @@ Tag* Number::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0
 }
 
 // L51: def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) -> None:
-SNK_SMALL void Listed::init_(list<Int> value, Animal* animal, Int scale)
+SNK_SMALL void Listed::init_(list<Int> value, Animal* animal, std::int64_t scale)
 {
     SNK_DEF("__init__", 51, void);
 
@@ -455,7 +455,7 @@ Tag* Listed::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> mak
 
 // L50: class Listed(Tag):
 Tag* Listed::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0,
-        Animal* maker_arg1, Int maker_arg2)
+        Animal* maker_arg1, std::int64_t maker_arg2)
 {
     SNK_LIB_DEF(Tag*);
 

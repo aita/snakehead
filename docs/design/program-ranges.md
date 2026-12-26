@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (checked 2026-12-26): step 1 of "Order of work", and the int fields of classes ("Fields, as built",
-below). Not built: parameters, results, module variables and the elements of lists; the points at the end are open for them. For 0.4.
+**Status: built in part** (checked 2026-12-26): step 1 of "Order of work", the int fields of classes, and parameters and results
+("as built", below). Not built: module variables, the elements of lists, and any of it for a program with a host; the points at the end are open for them. For 0.4.
 
 The range rules ([integers.md](integers.md) section 2)
 stop at a function's border: a parameter, a field, an element and a call's result of plain `int`
@@ -87,8 +87,64 @@ of the tests 60 get other C++. The analysis takes no time that shows in `compile
 **Tests**: `tests/cases/field_ranges*.py`; `tests/field_ranges_random_test.py`, random classes against CPython, built with `--assert-ranges`
 (each store tested) and without, and, unbuilt, thousands more whose every store under CPython must be inside the ranges found.
 
-**Not built, in the order they would pay**: a parameter's range (`self.size = size`: the disks of Towers, the elements of List); a field kept in a local over a
-body, one load and one store for many.
+**Not built**: a field kept in a local over a body, one load and one store for many (measured: slower).
+
+## Parameters and results, as built
+
+An int parameter whose every call is known, and an int result, are `std::int64_t` in the C++ signature where every value is proven to be a small int:
+
+```cpp
+void Permute::_permute(std::int64_t n)          // def _permute(self, n: int) -> None: [1, 7]
+Int fact(std::int64_t n);                       // the result has no bound
+```
+
+They are places in the same fixed point as the fields (`Field_ranges.calls`), since each feeds the other: `self.size = size` gives the field what the calls give the parameter. A call stores
+each argument into its parameter, `super().__init__(...)` too; a `return` stores into the result; both settle at once. Three things are theirs alone:
+
+- **Nothing before a call.** A parameter starts with no value at all, not with zero, and a function that no call is seen of stores nothing. So what is only called with 3 to 7 is in [3, 7].
+- **Where a recursion ends.** `if n != 1: f(n - 1)`: past a test by `==` or `!=` with a constant at an end of the range that end is one further in, and a bound that grows stops at the first 16 constants that
+  the program compares a local with so, and at 0 and 1.
+- **A family.** A method and those that override it have one range for each parameter and one for the result: a call may reach any of them. An `__init__` is alone: a class's own runs, and the one above by `super()`.
+
+**What keeps an int of any size**: a parameter that its function assigns, one a closure takes, `*args` and `**kwargs`; and all of a function that something but a call by its name may call:
+
+| | |
+|---|---|
+| a function, a lambda, a bound method that is also a value (stored, passed, a decorator's argument, a thread's target) | that function |
+| `o.f(...)` or `o.f` with `o` an `Any` | every method named `f` |
+| `getattr()` in dynamic code, `vars()`, `globals()`, `dir()`, a module as a value | every method and function |
+| a class named as a value (`k = C`, a class method of it; a static method is none); `type(o)` where values are called | its `__init__` and its family's; every `__init__` |
+| a Protocol with the method | every method of that name |
+| `__add__`, `__len__` and the other special methods, properties, generators, `async`, generic functions, `stdlib/` | that function |
+| classes that are generic, dataclasses, held by value, exceptions, below a host's; a host, `register=`, reflection, `exec`, modules loaded later | as for fields |
+
+The class tables of dynamic code have no entry for a method with such a parameter, and none that makes an object of a class whose `__init__` has one: were a way to call missed there, the call raises. A C++ call that was missed does not compile where it gives an `Int`,
+which no `std::int64_t` is made of. With `--assert-ranges` each such parameter is tested where the function starts, and each result where it returns.
+
+**Measured** (instructions of an iteration, `--release`; the two programs with hints written in): Permute 14.2M to 8.8M (-38%; 6.8M with ints of 64 bits everywhere), Queens 9.2M to 7.6M (-18%; 6.7M).
+Without hints Permute's `n` is an `Any` and gains nothing before its type is found. The analysis takes 0.1 s of the 3 s of `compiler/python/print_cpp.py`.
+
+**Tests**: `tests/cases/call_ranges.py`, `tests/call_ranges_random_test.py` (random functions and classes against CPython, with `--assert-ranges` and without), `tests/field_ranges_cost_test.py`.
+
+## A host: the next step, not built
+
+A program with a host has no range for any field, parameter or result, which shuts out the programs with a loop to make fast. Most of such a program is not in the host's reach. What is, and what would have to be left out:
+
+| A host reaches | Left out |
+|---|---|
+| the record of `register=`: the public functions and classes of the modules it names, their methods, constructors, and properties that store | those functions; of those classes, and those above and below, every field, method and `__init__` |
+| a method that overrides one of a host's class | nothing more: classes below a host's have no ranges now |
+| a function given to it (a callback) | nothing more: it is a value |
+| an object given to it as its host class | nothing more: a host's class has none of the script's fields |
+| an object given to it as an `Any`, a `list[Any]`, or as a script's class that a stub names | the fields, methods and `__init__` of the classes that may be in it: all that the program boxes, as dynamic code can store and call by name |
+| the generated headers: a host built with the program may include them and call `m::f(...)`, or store into `o->x`, without a word to the compiler | nothing can be left out by looking |
+
+The last is the one that a rule has to settle. Either the project file says so (`register=`, or a list of its own, names all that a host touches, and the rest is not the host's), or a host that includes the headers keeps today's state. Under the first a wrong host would not always be
+stopped by the C++ compiler: an `Int` does not become a `std::int64_t`, but a `std::int64_t` of any value does, and a store into a member is one too. So what the project file does not name would have to be out of the host's sight:
+not in the header it includes, which the split of a module's private part into its source can do.
+
+Beyond the program's own names a host can: run several threads (`build(host_threads=True)` says so: each store settles at once, as with threads now); call back into the script from a host function (every call settles already); return any `std::int64_t` (a host function's result
+has the range of 64 bits, which is no small int); interrupt at a safe point, which runs no code of the program; and read anything, which costs nothing. It cannot change an int in place, as an int is a value.
 
 ## What it could gain, simulated
 

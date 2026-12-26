@@ -9,6 +9,7 @@
 // type arguments and returns, narrowed with isinstance.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module object_annotation;
@@ -46,7 +47,7 @@ inline Int n{};
 SNK_SMALL str f(Any x);
 
 // L22: def g(xs: list[object]) -> int:
-SNK_SMALL Int g(list<Any> xs);
+SNK_SMALL std::int64_t g(list<Any> xs);
 
 // L26: def h(a: Any) -> object:
 SNK_SMALL Any h(Any a);

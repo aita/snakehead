@@ -637,9 +637,9 @@ str snk_h_ov2_words(Iterator<str>* xs, str sep)
 }
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-Int count(list<Int> xs, fn<bool(Int)> keep)
+std::int64_t count(list<Int> xs, fn<bool(Int)> keep)
 {
-    SNK_DEF("count", 71, Int);
+    SNK_DEF("count", 71, std::int64_t);
 
     // L72: return sum(1 for x in xs if keep(x))
     std::int64_t sum_of_comp = 0;  SNK_ROOTS(xs, keep, (Int) x);
@@ -648,13 +648,13 @@ Int count(list<Int> xs, fn<bool(Int)> keep)
             sum_of_comp += 1;
         }
     }
-    return py::small(sum_of_comp);
+    return sum_of_comp;
 }
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-Int snk_h_ov1_count(tuple_of<Int> xs, fn<bool(Int)> keep)
+std::int64_t snk_h_ov1_count(tuple_of<Int> xs, fn<bool(Int)> keep)
 {
-    SNK_DEF("count", 71, Int);
+    SNK_DEF("count", 71, std::int64_t);
 
     // L72: return sum(1 for x in xs if keep(x))
     std::int64_t sum_of_comp = 0;  SNK_ROOTS(xs, keep, (Int) x);
@@ -663,7 +663,7 @@ Int snk_h_ov1_count(tuple_of<Int> xs, fn<bool(Int)> keep)
             sum_of_comp += 1;
         }
     }
-    return py::small(sum_of_comp);
+    return sum_of_comp;
 }
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:

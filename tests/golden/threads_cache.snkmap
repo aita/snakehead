@@ -94,33 +94,33 @@ file threads_cache.impl.cpp threads_cache.py
 46 22 @cache
 f 47 51 22 area
 58 8 @lru_cache(maxsize=8)
-63 10 return "value " + str(n)
-f 59 65 8 small
-72 8 @lru_cache(maxsize=8)
-l 84 95
-l 96 97
-f 128 136 8 small
-162 13 @cache
-167 15 return n if n < 2 else every(n - 1) + n
-f 163 176 13 every
-183 13 @cache
-l 194 201
-l 202 203
+62 10 return "value " + str(n)
+f 59 63 8 small
+70 8 @lru_cache(maxsize=8)
+l 82 93
+l 94 95
+f 127 135 8 small
+161 13 @cache
+166 15 return n if n < 2 else every(n - 1) + n
+f 162 175 13 every
+182 13 @cache
+l 193 200
+l 201 202
 f 229 237 13 every
 259 22 @cache
 l 269 278
 l 279 280
-320 30 def work(seed: int, bad: list[str]) -> None:
-324 31 for i in range(1500):
-327 32 n = (i * seed) % 11
-330 33 if small(n) != "value " + str(n):
-333 34 bad.append("small")
-338 35 if every(n * 3) != (n * 3) * (n * 3 + 1) // 2:
-341 36 bad.append("every")
-344 37 s = SHAPES[(i * seed) % 20]
-350 38 if s.area(n) != s.side * s.side * n:
+322 30 def work(seed: int, bad: list[str]) -> None:
+326 31 for i in range(1500):
+329 32 n = (i * seed) % 11
+332 33 if small(n) != "value " + str(n):
+335 34 bad.append("small")
+340 35 if every(n * 3) != (n * 3) * (n * 3 + 1) // 2:
+342 36 bad.append("every")
+345 37 s = SHAPES[(i * seed) % 20]
+351 38 if s.area(n) != s.side * s.side * n:
 354 39 bad.append("area")
-f 321 359 30 work
+f 323 359 30 work
 362 42 def main() -> None:
 366 43 bad: list[str] = []
 367 44 ts = [Thread(target=work, args=(k, bad)) for k in (1, 3, 5, 7)]

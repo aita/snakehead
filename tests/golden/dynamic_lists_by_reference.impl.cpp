@@ -30,9 +30,9 @@ str C::str_()
 }
 
 // L8: def __init__(self, n):
-SNK_SMALL void C::init_(Int n)
+SNK_SMALL void C::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def __repr__(self):
@@ -42,7 +42,7 @@ SNK_SMALL str C::repr_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
     // L12: return "C%r" % self.n
-    Any tmp_1 = py::dyn::mod(py::box(str("C%r")), py::box(this->n));
+    Any tmp_1 = py::dyn::mod(py::box(str("C%r")), py::box(Int(this->n)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(12);
     return tmp_2;
@@ -61,13 +61,14 @@ SNK_SMALL void snk_h_type_T::init_()
 }
 
 // L124: def __init__(self, a):
-void Q::init_(Int a)
+void Q::init_(std::int64_t a)
 {
     SNK_DEF("__init__", 124, void);
 
     list<Any> comp;
-    for (std::int64_t i = 0; i < 2; i++) {  SNK_GC_WITH(this, a, comp);
-        comp.append(py::box(std::pair<Any, Any>{py::box(a), py::box(Int(i))}));  SNK_CHECK(125);
+    for (std::int64_t i = 0; i < 2; i++) {  SNK_GC_WITH(this, comp);
+        comp.append(py::box(std::pair<Any, Any>{py::box(Int(a)), py::box(Int(i))}));
+                SNK_CHECK(125);
     }
     this->items = py::stored<Any>(this, py::box(comp));  SNK_GC_WITH(this);
 }

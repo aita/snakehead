@@ -10,6 +10,7 @@
 // for by them all.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -88,7 +89,7 @@ struct Waits : ::snk::threading::Thread {
 };
 
 // L34: def garbage(turns: int) -> int:
-Int garbage(Int turns);
+Int garbage(std::int64_t turns);
 
 // L45: def main() -> None:
 void main();

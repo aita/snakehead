@@ -7,6 +7,7 @@
 // An operation on a shared container that ends in an error leaves it usable: its lock is let go.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -28,7 +29,7 @@ inline list<Int> LIST = list<Int>::of_object(nullptr);
 inline bytearray BYTES = bytearray::of_object(nullptr);
 
 // L9: def refuse(k: int) -> None:
-void refuse(Int k);
+void refuse(std::int64_t k);
 
 // L43: def work(out: list[str]) -> None:
 void work(list<str> out_);

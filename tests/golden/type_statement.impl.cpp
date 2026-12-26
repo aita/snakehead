@@ -7,6 +7,7 @@
 // The type statement (PEP 695): `type Name = T`.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -103,17 +104,17 @@ double total(list<std::variant<Circle*, Rect*>> xs)
 }
 
 // L42: def speed(m: Mode) -> int:
-SNK_SMALL Int speed(str m)
+SNK_SMALL std::int64_t speed(str m)
 {
-    return m == "fast" ? Int(2) : Int(1);
+    return (m == "fast" ? Int(2) : Int(1)).value();
 }
 
 // L46: def twice(f: Step, x: int) -> int:
-SNK_SMALL Int twice(fn<Int(Int)> f, Int x)
+SNK_SMALL Int twice(fn<Int(Int)> f, std::int64_t x)
 {
-    SNK_DEF("twice", 46, Int);  SNK_ROOTS(f, x);
+    SNK_DEF("twice", 46, Int);  SNK_ROOTS(f);
 
-    return f(f(x));
+    return f(f(Int(x)));
 }
 
 // L50: def first(m: Maybe = None) -> str:
@@ -144,7 +145,7 @@ void snk_h_top()
     type_statement::type_ = 3;
     type_statement::type_ += 1;
     type_statement::type_ = py::stored_global<Int>(type_statement::type_);
-            SNK_ROOTS((Int) snk_u, (Int) twice_1, (str) first_1);
+            SNK_ROOTS((Int) twice_1, (str) first_1);
     py::print(type_statement::type_);  SNK_CHECK_GC(71);
     type_statement::c = py::stored_global<Circle*>(py::init_rooted(py::make<Circle>(), 1.0));
             SNK_GC();
@@ -155,7 +156,7 @@ void snk_h_top()
             std::variant<Circle*, Rect*>{std::in_place_index<0>, type_statement::c},
             std::variant<Circle*, Rect*>{std::in_place_index<1>,
             py::init_rooted(py::make<Rect>(), 2.0, 3.0)}});  SNK_CHECK_GC(73);
-    Int snk_u = type_statement::speed("fast");  SNK_KEEP(snk_u);
+    std::int64_t snk_u = type_statement::speed("fast");
     Int twice_1 = type_statement::twice(lambda_closure_0{}, 2);  SNK_KEEP(twice_1); SNK_CHECK(73);
     str first_1 = type_statement::first(
             std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<2>});

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module closure_forward_reference;
@@ -147,7 +148,7 @@ struct is_odd_closure_7 {
 };
 
 // L51: def mutual(n: int) -> bool:
-bool mutual(Int n);
+bool mutual(std::int64_t n);
 
 // L63: def inner_fn() -> int:
 struct inner_fn_closure_8 {

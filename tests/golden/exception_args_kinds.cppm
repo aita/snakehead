@@ -9,6 +9,7 @@
 // of one nothing catches: on a board the code of such texts is linked for what a program raises.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module exception_args_kinds;
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::exception_args_kinds {
 
 namespace py = snakehead;
-using py::Exception, py::Int;
+using py::Exception;
 
 }  // namespace snk::exception_args_kinds
 
@@ -33,7 +34,7 @@ struct Odd : Exception {
 };
 
 // L10: def fail(k: int) -> None:
-void fail(Int k);
+void fail(std::int64_t k);
 
 // L36: def main() -> None:
 void main();

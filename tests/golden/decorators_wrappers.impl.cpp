@@ -206,11 +206,11 @@ Int parse(str s)
 namespace snk::decorators_wrappers {
 
 // L41: @timed def total(xs: list[int], *, start: int = 0) -> int:
-SNK_SMALL Int _decorated_total(list<Int> xs, Int start)
+SNK_SMALL Int _decorated_total(list<Int> xs, std::int64_t start)
 {
     SNK_DEF("total", 41, Int);
 
-    return py::list_sum(xs) + start;
+    return py::list_sum(xs) + py::small(start);
 }
 
 }  // namespace snk::decorators_wrappers
@@ -223,14 +223,13 @@ Int lambda_closure_2::operator()(Int k)
 }
 
 // L41: timed def total(xs: list[int], *, start: int = 0) -> int:
-Int total(list<Int> xs, Int start)
+Int total(list<Int> xs, std::int64_t start)
 {
     SNK_DEF("wrapper", 41, Int);
 
     Int result = 0;
     list<str> comp;
-            SNK_ROOTS(xs, start, result, comp, (py::shadow::ErasedWide) held, (str) n,
-                    (fn<Int(Int)>) g);
+            SNK_ROOTS(xs, result, comp, (py::shadow::ErasedWide) held, (str) n, (fn<Int(Int)>) g);
     {
         auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
         for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(31);
@@ -254,32 +253,15 @@ Int total(list<Int> xs, Int start)
 namespace snk::decorators_wrappers {
 
 // L46: @timed def squares(n: int) -> list[int]:
-list<Int> _decorated_squares(Int n)
+list<Int> _decorated_squares(std::int64_t n)
 {
     SNK_DEF("squares", 46, list<Int>);
 
     list<Int> comp;
-    // L48: [i * i for i in range(n)]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(comp, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(48);
-            comp.append(i_big_1 * i_big_1);
-        }
-                SNK_GC_WITH(comp);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(48);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
-                comp.append(Int(i) * Int(i));
-            }
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(comp); SNK_POLL(48);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
+            comp.append(py::small(i * i));
         }
     }
     return comp;
@@ -295,13 +277,13 @@ Int lambda_closure_3::operator()(Int k)
 }
 
 // L46: timed def squares(n: int) -> list[int]:
-list<Int> squares(Int n)
+list<Int> squares(std::int64_t n)
 {
     SNK_DEF("wrapper", 46, list<Int>);
 
     list<Int> result = {};
     list<str> comp;
-            SNK_ROOTS(n, result, comp, (py::shadow::ErasedWide) held, (str) Zudecorated_n,
+            SNK_ROOTS(result, comp, (py::shadow::ErasedWide) held, (str) Zudecorated_n,
                     (fn<Int(Int)>) g, (list<Int>) _decorated_squares_1);
     {
         auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
@@ -372,7 +354,8 @@ SNK_SMALL bool even(Int x)
 namespace snk::decorators_wrappers {
 
 // L71: @timed def clash(args: list[int], names: str, k: int = 1, g: int = 2, f: int = 3) -> str:
-SNK_SMALL str _decorated_clash(list<Int> args, str names, Int k, Int g, Int f)
+SNK_SMALL str _decorated_clash(list<Int> args, str names, std::int64_t k, std::int64_t g,
+        std::int64_t f)
 {
     SNK_DEF("clash", 71, str);  SNK_ROOTS((str) value_1);
 
@@ -392,13 +375,13 @@ Int lambda_closure_5::operator()(Int _decorated_k)
 }
 
 // L71: timed def clash(args: list[int], names: str, k: int = 1, g: int = 2, f: int = 3) -> str:
-str clash(list<Int> args, str names, Int k, Int g, Int f)
+str clash(list<Int> args, str names, std::int64_t k, std::int64_t g, std::int64_t f)
 {
     SNK_DEF("wrapper", 71, str);
 
     str result = {};
     list<str> comp;
-            SNK_ROOTS(args, names, k, g, f, result, comp, (py::shadow::ErasedWide) held, (str) n,
+            SNK_ROOTS(args, names, result, comp, (py::shadow::ErasedWide) held, (str) n,
                     (fn<Int(Int)>) _decorated_g, (str) _decorated_clash_1);
     {
         auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);

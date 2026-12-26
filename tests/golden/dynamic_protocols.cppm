@@ -62,11 +62,11 @@ struct Sized : Object {
 struct Sq : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    std::int64_t a{};
     Any dyn_attrs_{};
 
     // L31: def __init__(self, a):
-    SNK_SMALL void init_(Int a);
+    SNK_SMALL void init_(std::int64_t a);
 
     // L34: def area(self):
     SNK_SMALL Int area();
@@ -186,16 +186,11 @@ inline const bool snk_dyn_Sized_registered_ = py::dyn::register_class(&snk_dyn_S
 
 // the names of class Sq for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Sq_fields_[] = {
-    {"a", [](Object* o) -> Any { return py::box(static_cast<Sq*>(o)->a); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Sq*>(o)->a = py::stored<Int>(o, x); }, true},
+    {"a", [](Object* o) -> Any { return py::box(Int(static_cast<Sq*>(o)->a)); }, nullptr, true},
 };
 inline const py::dyn::Param snk_dyn_Sq_params0_[] = {{"a", 0, false}};
 inline const py::dyn::Method snk_dyn_Sq_methods_[] = {
-    {"__init__", snk_dyn_Sq_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Sq*>(o)->init_(a0_); return Any(); }},
+    {"__init__", snk_dyn_Sq_params0_, 1, nullptr},
     {"area", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Sq*>(o)->area()); }},
@@ -210,10 +205,7 @@ inline const py::dyn::Param snk_dyn_Sq_init_[] = {{"a", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Sq_{&Sq::descriptor, snk_dyn_Sq_fields_, 1,
         snk_dyn_Sq_methods_, 2, snk_dyn_Sq_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<Sq*>(o)->dyn_attrs_; }, snk_dyn_Sq_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Sq>(), a0_))); }, "Sq.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Sq>};
+        nullptr, "Sq.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sq>};
 inline const bool snk_dyn_Sq_registered_ = py::dyn::register_class(&snk_dyn_Sq_);
 
 // the names of class Ex for dynamic code (snakehead::dyn::ClassTable)

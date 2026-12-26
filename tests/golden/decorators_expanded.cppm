@@ -10,6 +10,7 @@
 // a result of None, and f.__name__.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_expanded;
@@ -25,7 +26,7 @@ using py::Int, py::fn, py::str, py::tuple_of;
 
 export namespace snk::decorators_expanded {
 
-Int down(Int x);
+std::int64_t down(std::int64_t x);
 
 inline Int snk_u_Zudecorated_decZd_n{};
 inline Int snk_u_Zudecorated_decZd_m{};
@@ -94,7 +95,7 @@ Int snk_u_Zudecorated_decZd_2(Int x);
 export namespace snk::decorators_expanded {
 
 // L59: twice @add(10, m=2) def dec(x: int) -> int:
-SNK_SMALL Int dec(Int x);
+SNK_SMALL Int dec(std::int64_t x);
 
 }  // namespace snk::decorators_expanded
 
@@ -146,14 +147,14 @@ SNK_SMALL void nothing();
 namespace snk::decorators_expanded {
 
 // L81: @twice def down(n: int) -> int:
-Int _decorated_down(Int n);
+std::int64_t _decorated_down(std::int64_t n);
 
 }  // namespace snk::decorators_expanded
 
 export namespace snk::decorators_expanded {
 
 // L81: twice def down(n: int) -> int:
-Int down(Int x);
+std::int64_t down(std::int64_t x);
 
 // L86: def main() -> None:
 void main();

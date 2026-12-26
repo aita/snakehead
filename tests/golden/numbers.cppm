@@ -9,6 +9,7 @@
 // (ZeroDivisionError) unless the divisor is a non-zero constant.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module numbers;
@@ -18,7 +19,6 @@ import snakehead;
 namespace snk::numbers {
 
 namespace py = snakehead;
-using py::Int;
 
 }  // namespace snk::numbers
 
@@ -27,7 +27,7 @@ export namespace snk::numbers {
 constexpr double HALF = 0.5;
 
 // L9: def ratio(a: int, b: int) -> float:
-SNK_SMALL double ratio(Int a, Int b);
+SNK_SMALL double ratio(std::int64_t a, std::int64_t b);
 
 // L13: def main() -> None:
 void main();

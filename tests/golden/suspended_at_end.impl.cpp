@@ -27,9 +27,9 @@ using py::Generator, py::Int, py::Iterator, py::str;
 constexpr const char* snk_file_ = "suspended_at_end.py";
 
 // L9: def __init__(self, n: int, after: "Optional[Node]") -> None:
-SNK_SMALL void Node::init_(Int n, Node* after)
+SNK_SMALL void Node::init_(std::int64_t n, Node* after)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->after = after;
 }
 
@@ -139,33 +139,15 @@ void gen::snk_h_release()
 }
 
 // L22: def chain(n: int) -> Optional[Node]:
-Node* chain(Int n)
+Node* chain(std::int64_t n)
 {
     SNK_DEF("chain", 22, Node*);
 
     Node* head = nullptr;
-    // L24: for i in range(n):
-    //          head = Node(i, head)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(head, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(head, i_range_1, i_big_1); SNK_POLL(24);
-            head = py::init(py::make<Node>(), i_big_1, head);
-        }
-                SNK_GC_WITH(head);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(head); SNK_POLL(24);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(head);
-                head = py::init(py::make<Node>(), i, head);
-            }
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(head); SNK_POLL(24);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(head);
+            head = py::init(py::make<Node>(), i, head);
         }
     }
     return head;

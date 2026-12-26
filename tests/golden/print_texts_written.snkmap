@@ -1368,14 +1368,12 @@ l 4887 4888
 5184 2542 _stderr: TextIOWrapper | None = None
 5189 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file print_texts_written.cppm print_texts_written.py
-26 7 class R:
-48 18 class T(R):
+27 7 class R:
+49 18 class T(R):
 g 88
 89 18 class T(R):
-g 92
-93 18 class T(R):
-g 108
-109 18 class T(R):
+g 101
+102 18 class T(R):
 file print_texts_written.impl.cpp print_texts_written.py
 g 26
 g 32
@@ -1392,28 +1390,28 @@ f 45 57 11 __repr__
 71 21 return "T" + repr(self)
 f 61 73 19 __str__
 76 24 def go(a, b):
-83 25 for k in range(6):
-86 26 try:
-87 27 if k == 0:
-88 28 print("a", a, "b", b, "c")
-89 29 elif k == 1:
-91 30 print("l", [a], (b, 1), {1: a}, sep="-", end="!\n")
-98 31 elif k == 2:
-100 32 print(a, [b], b, a.n)
-104 33 elif k == 3:
-105 34 print("x", a, sep="")
-106 35 elif k == 4:
-108 36 print("x", 1, 2, [a, b], end="\n\n")
-116 38 print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{} {}".format(a, b))
-l 87 138
-139 40 print("|", e)
-l 139 140
-f 77 143 24 go
-146 4 import sys
-152 43 go(R(1), R(2))
-154 44 go(T(1), R(0))
-155 45 go(R(0), T(3))
-156 46 xs = [R(4), 5]
-159 47 print("m", xs, xs[0], xs[1])
-f 147 164 1 <module>
-168 4 import sys
+82 25 for k in range(6):
+85 26 try:
+86 27 if k == 0:
+87 28 print("a", a, "b", b, "c")
+88 29 elif k == 1:
+90 30 print("l", [a], (b, 1), {1: a}, sep="-", end="!\n")
+97 31 elif k == 2:
+99 32 print(a, [b], b, a.n)
+103 33 elif k == 3:
+104 34 print("x", a, sep="")
+105 35 elif k == 4:
+107 36 print("x", 1, 2, [a, b], end="\n\n")
+115 38 print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{} {}".format(a, b))
+l 86 137
+138 40 print("|", e)
+l 138 139
+f 77 142 24 go
+145 4 import sys
+151 43 go(R(1), R(2))
+153 44 go(T(1), R(0))
+154 45 go(R(0), T(3))
+155 46 xs = [R(4), 5]
+158 47 print("m", xs, xs[0], xs[1])
+f 146 163 1 <module>
+167 4 import sys

@@ -11,6 +11,7 @@
 // holds.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -33,11 +34,11 @@ export namespace snk::threads_waits {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     std::pair<Int, list<Int>> pair{};
 
     // L12: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -60,7 +61,7 @@ SNK_SMALL void nap();
 
 // L37: def garbage() -> int:
 // Objects of the sizes that were freed, so that a freed one's place is taken again.
-Int garbage();
+std::int64_t garbage();
 
 // L49: def on_lock() -> None:
 SNK_SMALL void on_lock();

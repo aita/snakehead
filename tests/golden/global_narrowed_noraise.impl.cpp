@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::global_narrowed_noraise {
 
 namespace py = snakehead;
-using py::Int, py::none;
+using py::none;
 
 constexpr const char* snk_file_ = "global_narrowed_noraise.py";
 
@@ -38,10 +38,10 @@ SNK_SMALL void set_cur()
 
 // L19: @noraise
 // L20: def f() -> int:
-SNK_SMALL Int f()
+SNK_SMALL std::int64_t f()
 {
     if (global_narrowed_noraise::cur != none) {
-        return py::small(global_narrowed_noraise::cur->n);
+        return global_narrowed_noraise::cur->n;
     }
     return 0;
 }

@@ -99,7 +99,7 @@ inline dict<std::variant<Pair, Int>, str> T =
         dict<std::variant<Pair, Int>, str>::of_object(nullptr);
 
 // L36: def attempt(k: int, key: Key) -> str:
-str attempt(Int k, Key* key);
+str attempt(std::int64_t k, Key* key);
 
 // L63: def fail(start: Event, out: list[str]) -> None:
 void fail(::snk::threading::Event* start, list<str> out_);

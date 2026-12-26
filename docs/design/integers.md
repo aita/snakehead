@@ -1348,7 +1348,7 @@ the figures now are at the end of the section.
   have met before it: 6 instructions of the 15. The update stays a statement at its own line.
 - **Ranges of fields over the whole program** (`self.state` is always 0 to 2**31 - 1): judged here and not built, as a field would have stayed a
   word. Built since for 0.4, with the field a machine integer: [program-ranges.md](program-ranges.md), "Fields, as built". Parameters
-  and results have none yet.
+  and results have them since too.
 - **Judged and not built: one test for a whole expression**, its slow path computing it again. Each operation's tag test
   and overflow test are two predicted branches; what cost was the code behind them.
 

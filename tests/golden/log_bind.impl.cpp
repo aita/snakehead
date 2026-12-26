@@ -46,12 +46,12 @@ SNK_SMALL void Server::init_(str name)
 }
 
 // L18: def serve(self, n: int) -> None:
-void Server::serve(Int n)
+void Server::serve(std::int64_t n)
 {
     SNK_DEF("serve", 18, void);
 
     ::snk::_snakehead_log::Logger* logger_19_37_ = this->log;
-            SNK_ROOTS(this, n, logger_19_37_, (Optional<dict<str, Any>>) made_19_37_,
+            SNK_ROOTS(this, logger_19_37_, (Optional<dict<str, Any>>) made_19_37_,
                     (::snk::_snakehead_log::Logger*) logger_20_26_,
                     (::snk::_snakehead_log::Logger*) part_log_made,
                     (::snk::_snakehead_log::Logger*) logger_20_46_,
@@ -70,7 +70,7 @@ void Server::serve(Int n)
     // L20: self.log.bind(n=n).debug("not wanted")
     ::snk::_snakehead_log::Logger* logger_20_26_ = this->log;  SNK_KEEP(logger_20_26_);
     ::snk::_snakehead_log::Logger* part_log_made = logger_20_26_->_bind(py::log::converted("n", n));
-            SNK_KEEP(part_log_made); SNK_DROP(logger_20_26_, n); SNK_CHECK_GC(20);
+            SNK_KEEP(part_log_made); SNK_DROP(logger_20_26_); SNK_CHECK_GC(20);
     ::snk::_snakehead_log::Logger* logger_20_46_ = part_log_made;
             SNK_KEEP(logger_20_46_); SNK_DROP(part_log_made);
     if (py::log::on<"", 10>() && py::log::wanted(logger_20_46_->_name, 10)) {
@@ -228,11 +228,11 @@ void order()
 }
 
 // L34: def calls(n: int) -> int:
-SNK_SMALL Int calls(Int n)
+SNK_SMALL std::int64_t calls(std::int64_t n)
 {
-    SNK_DEF("calls", 34, Int);
+    SNK_DEF("calls", 34, std::int64_t);
 
-    py::print("called", n);  SNK_CHECK(35);
+    py::print("called", n);
     return n;
 }
 
@@ -241,13 +241,16 @@ void evaluated()
 {
     SNK_DEF("evaluated", 39, void);
 
-    Int a_41_44_ = log_bind::calls(1);  SNK_CHECK(41);
-    Int b_41_44_ = log_bind::calls(2);  SNK_CHECK(41);
-            SNK_ROOTS(a_41_44_, b_41_44_, (Optional<dict<str, Any>>) made_41_44_, (Int) a_42_42_,
-                    (Int) b_42_42_, (Optional<dict<str, Any>>) made_42_42_,
-                    (::snk::_snakehead_log::Logger*) logger_43_51_, (Int) a_43_51_,
-                    (Optional<dict<str, Any>>) made_43_51_, (Int) level_44_45_, (Int) a_44_45_,
-                    (Optional<dict<str, Any>>) made_44_45_, (Int) level_45_50_, (Int) a_45_50_,
+    // L41: log.debug("off", a=calls(1), b=calls(2))
+    std::int64_t calls_1 = log_bind::calls(1);  SNK_CHECK(41);
+    std::int64_t a_41_44_ = calls_1;
+    // L41: log.debug("off", a=calls(1), b=calls(2))
+    std::int64_t calls_2 = log_bind::calls(2);  SNK_CHECK(41);
+    std::int64_t b_41_44_ = calls_2;
+            SNK_ROOTS((Optional<dict<str, Any>>) made_41_44_,
+                    (Optional<dict<str, Any>>) made_42_42_,
+                    (::snk::_snakehead_log::Logger*) logger_43_51_,
+                    (Optional<dict<str, Any>>) made_43_51_, (Optional<dict<str, Any>>) made_44_45_,
                     (Optional<dict<str, Any>>) made_45_50_, (Optional<dict<str, Any>>) made_46_43_,
                     (Optional<dict<str, Any>>) made_47_28_);
     if (py::log::on<"log_bind", 10>()) {
@@ -261,8 +264,12 @@ void evaluated()
                 SNK_DROP(made_41_44_);
     }
             SNK_GC();
-    Int a_42_42_ = log_bind::calls(3);  SNK_KEEP(a_42_42_); SNK_CHECK(42);
-    Int b_42_42_ = log_bind::calls(4);  SNK_KEEP(b_42_42_); SNK_CHECK(42);
+    // L42: log.info("on", a=calls(3), b=calls(4))
+    std::int64_t calls_3 = log_bind::calls(3);  SNK_CHECK(42);
+    std::int64_t a_42_42_ = calls_3;
+    // L42: log.info("on", a=calls(3), b=calls(4))
+    std::int64_t calls_4 = log_bind::calls(4);  SNK_CHECK(42);
+    std::int64_t b_42_42_ = calls_4;
     if (py::log::on<"log_bind", 20>()) {
         Optional<dict<str, Any>> made_42_42_ =
                 py::log::emit("log_bind", 20, "on", "a b", "log_bind.py", 42, "evaluated", a_42_42_,
@@ -277,7 +284,9 @@ void evaluated()
     ::snk::_snakehead_log::Logger* logger_43_51_ =
             ::snk::_snakehead_log::_logger("quiet", py::log::converted(""));
             SNK_KEEP(logger_43_51_); SNK_GC();
-    Int a_43_51_ = log_bind::calls(5);  SNK_KEEP(a_43_51_); SNK_CHECK(43);
+    // L43: log.logger("quiet").info("off too", a=calls(5))
+    std::int64_t calls_5 = log_bind::calls(5);  SNK_CHECK(43);
+    std::int64_t a_43_51_ = calls_5;
     if (py::log::on<"", 20>() && py::log::wanted(logger_43_51_->_name, 20)) {
         Optional<dict<str, Any>> made_43_51_ =
                 py::log::emit_bound(logger_43_51_->_values, logger_43_51_->_name, 20, "off too",
@@ -289,28 +298,36 @@ void evaluated()
                 SNK_DROP(made_43_51_);
     }
             SNK_DROP(logger_43_51_); SNK_GC();
-    Int level_44_45_ = log_bind::calls(20);  SNK_KEEP(level_44_45_); SNK_CHECK(44);
-    Int a_44_45_ = log_bind::calls(6);  SNK_KEEP(a_44_45_); SNK_CHECK(44);
+    // L44: log.log(calls(20), "a level", a=calls(6))
+    std::int64_t calls_6 = log_bind::calls(20);  SNK_CHECK(44);
+    std::int64_t level_44_45_ = calls_6;
+    // L44: log.log(calls(20), "a level", a=calls(6))
+    std::int64_t calls_7 = log_bind::calls(6);  SNK_CHECK(44);
+    std::int64_t a_44_45_ = calls_7;
     if (py::log::wanted("log_bind", level_44_45_)) {
         Optional<dict<str, Any>> made_44_45_ =
                 py::log::emit("log_bind", level_44_45_, "a level", "a", "log_bind.py", 44,
                 "evaluated", a_44_45_);  SNK_KEEP(made_44_45_); SNK_GC();
         if (made_44_45_ != none) {
-            ::snk::_snakehead_log::_deliver(*made_44_45_, "log_bind", level_44_45_, "a level",
-                    "log_bind.py", 44, "evaluated");  SNK_GC();
+            ::snk::_snakehead_log::_deliver(*made_44_45_, "log_bind", py::small(level_44_45_),
+                    "a level", "log_bind.py", 44, "evaluated");  SNK_GC();
         }
                 SNK_DROP(made_44_45_);
     }
             SNK_GC();
-    Int level_45_50_ = log_bind::calls(5);  SNK_KEEP(level_45_50_); SNK_CHECK(45);
-    Int a_45_50_ = log_bind::calls(7);  SNK_KEEP(a_45_50_); SNK_CHECK(45);
+    // L45: log.log(calls(5), "a level below", a=calls(7))
+    std::int64_t calls_8 = log_bind::calls(5);  SNK_CHECK(45);
+    std::int64_t level_45_50_ = calls_8;
+    // L45: log.log(calls(5), "a level below", a=calls(7))
+    std::int64_t calls_9 = log_bind::calls(7);  SNK_CHECK(45);
+    std::int64_t a_45_50_ = calls_9;
     if (py::log::wanted("log_bind", level_45_50_)) {
         Optional<dict<str, Any>> made_45_50_ =
                 py::log::emit("log_bind", level_45_50_, "a level below", "a", "log_bind.py", 45,
                 "evaluated", a_45_50_);  SNK_KEEP(made_45_50_); SNK_GC();
         if (made_45_50_ != none) {
-            ::snk::_snakehead_log::_deliver(*made_45_50_, "log_bind", level_45_50_, "a level below",
-                    "log_bind.py", 45, "evaluated");  SNK_GC();
+            ::snk::_snakehead_log::_deliver(*made_45_50_, "log_bind", py::small(level_45_50_),
+                    "a level below", "log_bind.py", 45, "evaluated");  SNK_GC();
         }
                 SNK_DROP(made_45_50_);
     }
@@ -401,8 +418,8 @@ void places()
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(64);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            Int calls_1 = log_bind::calls(py::small(i));  SNK_CHECK(64);
-            comp.append(calls_1);
+            std::int64_t calls_1 = log_bind::calls(i);  SNK_CHECK(64);
+            comp.append(py::small(calls_1));
         }
     }
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(64);

@@ -21,9 +21,9 @@ using py::Int, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "items_contains.py";
 
 // L3: def __init__(self, x: int) -> None:
-SNK_SMALL void K::init_(Int x)
+SNK_SMALL void K::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L6: def __hash__(self) -> int:
@@ -32,7 +32,7 @@ SNK_SMALL Int K::hash_()
     SNK_DEF("__hash__", 6, Int);
 
     py::print_with(" ", "; ", "hash", this->x);  SNK_CHECK(7);
-    return this->x % 3;
+    return py::small(py::mod64(this->x, 3));
 }
 
 // L10: def __eq__(self, other: object) -> bool:
@@ -57,7 +57,7 @@ void main()
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(16);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp.set(py::init(py::make<K>(), py::small(i)), i);  SNK_CHECK(16);
+            comp.set(py::init(py::make<K>(), i), i);  SNK_CHECK(16);
         }
     }
     dict<K*, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);

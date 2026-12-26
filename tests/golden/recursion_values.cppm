@@ -10,6 +10,7 @@
 // method and its overrides (a guard is not added where there is no cycle).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module recursion_values;
@@ -26,7 +27,7 @@ using py::Int, py::Object, py::fn, py::list, py::str;
 export namespace snk::recursion_values {
 
 Int inc(Int n);
-Int apply_int(fn<Int(Int)> f, Int x);
+Int apply_int(fn<Int(Int)> f, std::int64_t x);
 Int callback(Int n);
 
 // L28: class Shape:
@@ -44,10 +45,10 @@ struct Shape : Object {
 struct Square : Shape {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int side{};
+    std::int64_t side{};
 
     // L34: def __init__(self, side: int) -> None:
-    SNK_SMALL void init_(Int side);
+    SNK_SMALL void init_(std::int64_t side);
 
     // L37: def area(self) -> int:
     SNK_SMALL Int area() override;
@@ -73,7 +74,7 @@ SNK_SMALL Int inc(Int n);
 SNK_SMALL str shout(str s);
 
 // L15: def apply_int(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int apply_int(fn<Int(Int)> f, Int x);
+SNK_SMALL Int apply_int(fn<Int(Int)> f, std::int64_t x);
 
 // L19: def apply_str(f: Callable[[str], str], x: str) -> str:
 SNK_SMALL str apply_str(fn<str(str)> f, str x);

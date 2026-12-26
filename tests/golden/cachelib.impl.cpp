@@ -77,7 +77,7 @@ SNK_SMALL Int _decorated_square(Int x, str name)
 namespace snk::cachelib {
 
 // L7: e def square(x: int, name: str = "n") -> int:
-Int snk_h_cached_square(Int how, Int x, str name)
+Int snk_h_cached_square(std::int64_t how, Int x, str name)
 {
     SNK_LIB_FRAME(Int);
 
@@ -162,7 +162,7 @@ SNK_SMALL Int snk_u_Zudecorated_Zuprivate(Int x)
 namespace snk::cachelib {
 
 // L13: cache(maxsize=1) def _private(x: int) -> int:
-Int snk_h_cached_Zuprivate(Int how, Int x)
+Int snk_h_cached_Zuprivate(std::int64_t how, Int x)
 {
     SNK_LIB_FRAME(Int);
 
@@ -258,7 +258,7 @@ SNK_SMALL Int through(Int x)
 }
 
 // L27: e def area(self, k: int = 1) -> int:
-Int snk_h_cached_ShapeZd_area(Int how, const Shape& self, Int k)
+Int snk_h_cached_ShapeZd_area(std::int64_t how, const Shape& self, Int k)
 {
     SNK_LIB_FRAME(Int);
 

@@ -7,6 +7,7 @@
 // A traceback names a decorator's wrapper, and another module's function on its line.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module decorplaces;
@@ -45,12 +46,12 @@ fn<Int(Int)> d(fn<Int(Int)> f)
 namespace snk::decorplaces {
 
 // L11: @d def f(x: int) -> int:
-SNK_SMALL Int _decorated_f(Int x)
+SNK_SMALL std::int64_t _decorated_f(std::int64_t x)
 {
-    SNK_DEF("f", 11, Int);
+    SNK_DEF("f", 11, std::int64_t);
 
     // L13: return placelib.f(x)
-    Int f_1 = ::snk::placelib::f(x);  SNK_CHECK(13);
+    std::int64_t f_1 = ::snk::placelib::f(x);  SNK_CHECK(13);
     return f_1;
 }
 
@@ -59,12 +60,12 @@ SNK_SMALL Int _decorated_f(Int x)
 namespace snk::decorplaces {
 
 // L11: d def f(x: int) -> int:
-SNK_SMALL Int f(Int x)
+SNK_SMALL std::int64_t f(std::int64_t x)
 {
-    SNK_DEF("wrapped", 11, Int);
+    SNK_DEF("wrapped", 11, std::int64_t);
 
     // L8: return f(x)
-    Int _decorated_f_1 = decorplaces::_decorated_f(x);  SNK_CHECK(8);
+    std::int64_t _decorated_f_1 = decorplaces::_decorated_f(x);  SNK_CHECK(8);
     return _decorated_f_1;
 }
 
@@ -74,10 +75,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L16: print(f(1))
-    Int f_1 = decorplaces::f(1);  SNK_CHECK(16);
+    std::int64_t f_1 = decorplaces::f(1);  SNK_CHECK(16);
     py::print(f_1);  SNK_CHECK(16);
     // L17: print(f(2))
-    Int f_2 = decorplaces::f(2);  SNK_CHECK(17);
+    std::int64_t f_2 = decorplaces::f(2);  SNK_CHECK(17);
     py::print(f_2);  SNK_CHECK(17);
 }
 

@@ -10,6 +10,7 @@
 // (checked by hand). The one-argument form and sep=/end= keep their usual output.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module print_argument_order;
@@ -19,7 +20,7 @@ import snakehead;
 namespace snk::print_argument_order {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
+using py::Object, py::str;
 
 }  // namespace snk::print_argument_order
 
@@ -29,10 +30,10 @@ export namespace snk::print_argument_order {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L10: def __str__(self) -> str:
     SNK_SMALL str str_();
@@ -41,7 +42,7 @@ struct P : Object {
 };
 
 // L15: def g() -> int:
-SNK_SMALL Int g();
+SNK_SMALL std::int64_t g();
 
 // L20: def main() -> None:
 void main();

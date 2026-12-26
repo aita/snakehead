@@ -26,10 +26,10 @@ export namespace snk::eq_asked {
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L4: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L7: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(V* other);

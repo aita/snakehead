@@ -93,13 +93,13 @@ void run_off(list<str> out_)
 }
 
 // L32: def in_threads(n: int) -> None:
-void in_threads(Int n)
+void in_threads(std::int64_t n)
 {
     SNK_DEF("in_threads", 32, void);
 
     list<list<str>> comp;
     const bool comp_own_1 = comp.unshared();
-            SNK_ROOTS(n, comp, (list<list<str>>) outs, (list<::snk::threading::Thread*>) comp_2,
+            SNK_ROOTS(comp, (list<list<str>>) outs, (list<::snk::threading::Thread*>) comp_2,
                     (list<str>) out_Zu34_9, (fn<void()>) _call2_1,
                     (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
                     (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
@@ -111,13 +111,12 @@ void in_threads(Int n)
     for (list<str> out_Zu34_9 : outs) {  SNK_KEEP(out_Zu34_9); SNK_GC_POLL(34);
         // L34: [Thread(target=ask, args=(n, out)) for out in outs]
         fn<void()> _call2_1 = ::snk::threading::_call2<Int, list<str>>(threads_recursion_limit::ask,
-                n, out_Zu34_9);  SNK_KEEP(_call2_1);
+                py::small(n), out_Zu34_9);  SNK_KEEP(_call2_1);
         ::snk::threading::Thread* thread_1 =
                 py::init_rooted(py::make<::snk::threading::Thread>(), _call2_1,
                 Optional<str>{py::nothing}, "ask");  SNK_DROP(_call2_1); SNK_CHECK(34);
         comp_2.append(thread_1);
     }
-            SNK_DROP(n);
     list<::snk::threading::Thread*> ts = comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();

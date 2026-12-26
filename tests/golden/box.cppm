@@ -7,6 +7,7 @@
 // A class of dynamic code with a property that has a setter, and tuples it gives.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -94,10 +95,10 @@ SNK_SMALL void store(Any o, Any value);
 SNK_SMALL void by_name(Any o, str name, Any value);
 
 // L48: def row(n: int) -> Any:
-Any row(Int n);
+Any row(std::int64_t n);
 
 // L52: def other(n: int) -> Any:
-SNK_SMALL Any other(Int n);
+SNK_SMALL Any other(std::int64_t n);
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Box_fields_[] = {

@@ -1,46 +1,46 @@
 snakehead-sourcemap 1
 file format_spec_runtime.cppm format_spec_runtime.py
 file format_spec_runtime.impl.cpp format_spec_runtime.py
-23 5 def big(k: int) -> int:
-25 6 return (1 << 70) + k
-31 9 def main() -> None:
-35 10 specs = [
-111 17 for spec in specs:
-112 18 out: list[str] = []
-113 19 try:
-115 20 out.append(format(-1234567, spec))
-l 114 117
-119 22 out.append(str(e))
-l 118 121
-122 23 try:
-124 24 out.append(format(big(5), spec))
-l 123 127
-129 26 out.append(str(e))
-l 128 131
-132 27 try:
-134 28 out.append(format(True, spec))
-l 133 136
-138 30 out.append(str(e))
-l 137 140
-141 31 try:
-143 32 out.append(format(-1234.56789012, spec))
-l 142 146
-148 34 out.append(str(e))
-l 147 150
-151 35 try:
-153 36 out.append(f"{1.797e308:{spec}}"[:40])
-l 152 156
-158 38 out.append(str(e))
-l 157 160
-161 39 try:
-163 40 out.append(format("héy", spec))
-l 162 165
-167 42 out.append(str(e))
-l 166 169
-170 43 print(repr(spec))
-171 44 for line in out:
-172 45 print("   ", repr(line))
-177 46 print(f"{1234.56789012:.7_f} {0.5:.,f} {12345.678:,.5,f}")
-f 32 179 9 main
-182 49 main()
-f 183 187 1 <module>
+24 5 def big(k: int) -> int:
+26 6 return (1 << 70) + k
+32 9 def main() -> None:
+36 10 specs = [
+112 17 for spec in specs:
+113 18 out: list[str] = []
+114 19 try:
+116 20 out.append(format(-1234567, spec))
+l 115 118
+120 22 out.append(str(e))
+l 119 122
+123 23 try:
+125 24 out.append(format(big(5), spec))
+l 124 128
+130 26 out.append(str(e))
+l 129 132
+133 27 try:
+135 28 out.append(format(True, spec))
+l 134 137
+139 30 out.append(str(e))
+l 138 141
+142 31 try:
+144 32 out.append(format(-1234.56789012, spec))
+l 143 147
+149 34 out.append(str(e))
+l 148 151
+152 35 try:
+154 36 out.append(f"{1.797e308:{spec}}"[:40])
+l 153 157
+159 38 out.append(str(e))
+l 158 161
+162 39 try:
+164 40 out.append(format("héy", spec))
+l 163 166
+168 42 out.append(str(e))
+l 167 170
+171 43 print(repr(spec))
+172 44 for line in out:
+173 45 print("   ", repr(line))
+178 46 print(f"{1234.56789012:.7_f} {0.5:.,f} {12345.678:,.5,f}")
+f 33 180 9 main
+183 49 main()
+f 184 188 1 <module>

@@ -12,4 +12,4 @@ def equal() -> None: may raise ValueError, MemoryError, TypeError, NotImplemente
 def main() -> None: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception, KeyboardInterrupt, RecursionError, UnicodeEncodeError, MemoryError; may allocate
 def $init() -> None: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception, KeyboardInterrupt, RecursionError, UnicodeEncodeError, MemoryError; may allocate
 def $start() -> None: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception, KeyboardInterrupt, RecursionError, UnicodeEncodeError, MemoryError; may allocate
-cpp-interface 4b25620e5781bc51d6b06ee3b57c4d07
+cpp-interface d7ebfcb674eca6bb13eb80cc7ceccbf5

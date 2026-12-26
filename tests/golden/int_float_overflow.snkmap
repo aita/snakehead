@@ -6,10 +6,10 @@ file math.impl.cpp ../../stdlib/math.py
 68 47 nan: Final = float("nan")
 74 46 inf: Final = float("inf")
 file int_float_overflow.cppm int_float_overflow.py
-25 8 class C:
-45 43 def gen(n: int) -> Iterator[float]:
-81 52 def gen2(n: int) -> Iterator[float]:
-137 102 f: Callable[[int], float] = lambda n: n / 2 + 1
+26 8 class C:
+46 43 def gen(n: int) -> Iterator[float]:
+82 52 def gen2(n: int) -> Iterator[float]:
+138 102 f: Callable[[int], float] = lambda n: n / 2 + 1
 file int_float_overflow.impl.cpp int_float_overflow.py
 26 9 def __init__(self) -> None:
 30 10 self.x = 1.0

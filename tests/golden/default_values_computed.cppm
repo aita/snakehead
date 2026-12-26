@@ -67,7 +67,7 @@ struct C : Object {
 
     SNK_SMALL Item* n(Item* item);
 
-    virtual list<str> snk_h_dflt_m(Int snk_h_mask, Int x, list<str> names);
+    virtual list<str> snk_h_dflt_m(std::int64_t snk_h_mask, Int x, list<str> names);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -79,7 +79,7 @@ struct D : C {
 
     SNK_SMALL list<str> m(Int x, list<str> names) override;
 
-    SNK_SMALL list<str> snk_h_dflt_m(Int snk_h_mask, Int x, list<str> names) override;
+    SNK_SMALL list<str> snk_h_dflt_m(std::int64_t snk_h_mask, Int x, list<str> names) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -109,7 +109,7 @@ inline C* c{};
 inline list<Int> snk_h_default_recursiveZd_acc = list<Int>::of_object(nullptr);
 
 // L10: def noisy(n: int) -> int:
-SNK_SMALL Int noisy(Int n);
+SNK_SMALL std::int64_t noisy(std::int64_t n);
 
 // L31: def f(w: int = W, h: int = H + 1) -> int:
 SNK_SMALL Int f(Int w, Int h);
@@ -118,14 +118,14 @@ SNK_SMALL Int f(Int w, Int h);
 SNK_SMALL Int g(P* p, P* q, Int k);
 
 // L43: def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
-SNK_SMALL Int h(list<Int> xs, dict<str, list<Int>> d);
+SNK_SMALL std::int64_t h(list<Int> xs, dict<str, list<Int>> d);
 
 // L70: def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] =
 //         lambda v: v + W) -> int:
 SNK_SMALL Int late(Int w, std::pair<Int, list<Int>> tup, fn<Int(Int)> up);
 
 // L85: def recursive(n: int, acc: list[int] = []) -> list[int]:
-list<Int> recursive(Int n, list<Int> acc);
+list<Int> recursive(std::int64_t n, list<Int> acc);
 
 // L70: lambda v:
 struct lambda_closure_0 {

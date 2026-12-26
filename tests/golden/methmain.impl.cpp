@@ -7,6 +7,7 @@
 // A decorated method that overrides one of another module's class of the same name.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module methmain;
@@ -22,7 +23,7 @@ using py::Int;
 constexpr const char* snk_file_ = "methmain.py";
 
 // L16: @mine def m(self, x: int) -> int:
-SNK_SMALL Int C::_decorated_methmain_1_C_m(Int x)
+SNK_SMALL Int C::_decorated_methmain_1_C_m(std::int64_t x)
 {
     SNK_DEF("m", 16, Int);
 
@@ -32,7 +33,7 @@ SNK_SMALL Int C::_decorated_methmain_1_C_m(Int x)
 }
 
 // L16: mine def m(self, x: int) -> int:
-SNK_SMALL Int C::m(Int x)
+SNK_SMALL Int C::m(std::int64_t x)
 {
     SNK_DEF("wrapper", 16, Int);
 

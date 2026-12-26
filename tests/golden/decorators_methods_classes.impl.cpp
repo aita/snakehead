@@ -173,15 +173,15 @@ Int Grand::_decorated_decorators_methods_classes_5_Grand_fail()
 }
 
 // L97: chk def fail(self) -> int:
-SNK_SMALL Int Grand::fail()
+SNK_SMALL std::int64_t Grand::fail()
 {
-    SNK_DEF("wrapper", 97, Int);
+    SNK_DEF("wrapper", 97, std::int64_t);
 
     py::print("fail");
     // L12: return f(*args, **kwargs)
     Int _decorated_decorators_methods_classes_5_Grand_fail_1 =
             _decorated_decorators_methods_classes_5_Grand_fail();  SNK_CHECK(12);
-    return _decorated_decorators_methods_classes_5_Grand_fail_1;
+    return _decorated_decorators_methods_classes_5_Grand_fail_1.value();
 }
 
 Int inner_closure_1::operator()(P2* a, P2* b)

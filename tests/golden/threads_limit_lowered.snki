@@ -10,4 +10,4 @@ def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None: may rais
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
-cpp-interface d54af8b674762f4b7da3256ce265e96f
+cpp-interface cbe1088c9471a73ea220041ef00a6a2f

@@ -8,6 +8,7 @@
 // deques of items of several types.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -40,7 +41,7 @@ struct Q : Object {
 
     template <class T> Q* push(T x);
 
-    SNK_SMALL Iterator<Any>* bfs(Any g, Int s);
+    SNK_SMALL Iterator<Any>* bfs(Any g, std::int64_t s);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -148,10 +149,7 @@ inline const py::dyn::Method snk_dyn_Q_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         if (py::raised()) return Any(); static_cast<Q*>(o)->init_(a0_); return Any(); }},
-    {"bfs", snk_dyn_Q_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        return py::dyn::from_iterator(static_cast<Q*>(o)->bfs(a[0], a1_)); }},
+    {"bfs", snk_dyn_Q_params1_, 2, nullptr},
 };
 inline const py::dyn::Param snk_dyn_Q_init_[] = {{"it", 0, true}};
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,

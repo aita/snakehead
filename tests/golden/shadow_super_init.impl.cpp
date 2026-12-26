@@ -40,7 +40,7 @@ SNK_SMALL bool Quiet::exit_(BaseException*)
 }
 
 // L29: def __init__(self, k: int) -> None:
-SNK_SMALL void Derived::init_(Int k)
+SNK_SMALL void Derived::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 29, void);
 
@@ -48,12 +48,12 @@ SNK_SMALL void Derived::init_(Int k)
 }
 
 // L38: def __init__(self, k: int) -> None:
-SNK_SMALL void Below::init_(Int k)
+SNK_SMALL void Below::init_(std::int64_t k)
 {
-    SNK_DEF("__init__", 38, void);  SNK_ROOTS(this, k);
+    SNK_DEF("__init__", 38, void);  SNK_ROOTS(this);
 
     Base::init_(k + 1);  SNK_CHECK_GC(39);
-    this->twice = py::stored<Int>(this, k * 2);
+    this->twice = k * 2;
 }
 
 // (the __init__ @dataclass generates)
@@ -74,7 +74,7 @@ void Named::init_(Int x, Int y, str name)
 }
 
 // L60: def __init__(self, x: int) -> None:
-SNK_SMALL void Placed::init_(Int x)
+SNK_SMALL void Placed::init_(std::int64_t x)
 {
     SNK_DEF("__init__", 60, void);
 
@@ -82,11 +82,11 @@ SNK_SMALL void Placed::init_(Int x)
 }
 
 // L69: def __init__(self, k: int) -> None:
-void Checked::init_(Int k)
+void Checked::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 69, void);
 
-    this->k = py::stored<Int>(this, k);  SNK_ROOTS(this, k, (str) text_1);
+    this->k = k;  SNK_ROOTS(this, (str) text_1);
     if (k < 0) {
         // L72: raise ValueError(text(k))
         str text_1 = shadow_super_init::text(k);  SNK_KEEP(text_1); SNK_CHECK_GC(72);
@@ -95,23 +95,23 @@ void Checked::init_(Int k)
 }
 
 // L76: def __init__(self, k: int) -> None:
-SNK_SMALL void Strict::init_(Int k)
+SNK_SMALL void Strict::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 76, void);
 
-    this->tag = py::stored<Int>(this, k * 3);
+    this->tag = k * 3;
     Checked::init_(k);  SNK_CHECK_GC(78);
 }
 
 // L21: def __init__(self, k: int) -> None:
-void Base::init_(Int k)
+void Base::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 21, void);
 
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
     py::with_(shadow_super_init::quiet, [&](void) {
-    });  SNK_ROOTS(this, k); py::expect_none_left(); SNK_GC();
-    py::print("base", k);  SNK_DROP(k); SNK_CHECK_GC(25);
+    });  SNK_ROOTS(this); py::expect_none_left(); SNK_GC();
+    py::print("base", k);  SNK_GC();
 }
 
 // L48: def __post_init__(self) -> None:
@@ -125,13 +125,11 @@ void Point::post_init_()
 }
 
 // L64: def text(k: int) -> str:
-SNK_SMALL str text(Int k)
+SNK_SMALL str text(std::int64_t k)
 {
-    SNK_DEF("text", 64, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("text", 64, str);
 
-    // L65: return ", ".join([str(k)] * 20)
-    str tmp_1 = py::to_str(k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
-    return str(", ").join(list<str>{tmp_1} * 20);
+    return str(", ").join(list<str>{py::to_str(Int(k))} * 20);
 }
 
 // L81: def main() -> None:
@@ -151,26 +149,24 @@ void main()
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L86: made.append(Derived(i + 100))
-            Derived* derived_1 = py::init_rooted(py::make<Derived>(), py::small(i + 100));
-                    SNK_CHECK(86);
+            Derived* derived_1 = py::init_rooted(py::make<Derived>(), i + 100);  SNK_CHECK(86);
             made.append(derived_1);
             // L87: below.append(Below(i + 200))
-            Below* below_1 = py::init_rooted(py::make<Below>(), py::small(i + 200));  SNK_CHECK(87);
+            Below* below_1 = py::init_rooted(py::make<Below>(), i + 200);  SNK_CHECK(87);
             below.append(below_1);
             // L88: points.append(Named(i, i * i, "n" + str(i)))
             Named* named_1 = py::init_rooted(py::make<Named>(), py::small(i), py::small(i * i),
                     py::format("n", i));  SNK_CHECK(88);
             points.append(named_1);
             // L89: points.append(Placed(i + 50))
-            Placed* placed_1 = py::init_rooted(py::make<Placed>(), py::small(i + 50));
-                    SNK_CHECK(89);
+            Placed* placed_1 = py::init_rooted(py::make<Placed>(), i + 50);  SNK_CHECK(89);
             points.append(placed_1);
         }
     }
     // L90: print([d.k for d in made])
     list<Int> comp;  SNK_KEEP(comp);
     for (Derived* d : made) {  SNK_KEEP(d); SNK_GC_POLL(90);
-        comp.append(d->k);
+        comp.append(py::small(d->k));
     }
             SNK_DROP(made);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(90);
@@ -194,8 +190,7 @@ void main()
         for (; i < i_end_2; i++) {  SNK_GC();
             SNK_TRY {
                 // L96: kept.append(Strict(1 - i))
-                Strict* strict_1 = py::init_rooted(py::make<Strict>(), py::small(1 - i));
-                        SNK_CHECK(96);
+                Strict* strict_1 = py::init_rooted(py::make<Strict>(), 1 - i);  SNK_CHECK(96);
                 kept.append(strict_1);
             } SNK_EXCEPT(ValueError, e) {
                 // L98: print("ValueError", str(e)[:8])

@@ -12,6 +12,7 @@
 // UnicodeEncodeError over its positions; and a str literal holding surrogates.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include "snakehead/check.hpp"
@@ -33,10 +34,10 @@ export namespace snk::runtime_hunt {
 struct Boom : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int i{};
+    std::int64_t i{};
 
     // L103: def __init__(self, i: int) -> None:
-    SNK_SMALL void init_(Int i);
+    SNK_SMALL void init_(std::int64_t i);
 
     // L106: def __repr__(self) -> str:
     SNK_SMALL str repr_();

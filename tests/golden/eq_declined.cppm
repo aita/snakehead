@@ -123,12 +123,12 @@ struct Draft : Object {
 struct Odd : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // L50: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L53: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Odd* other);

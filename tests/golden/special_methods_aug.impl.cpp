@@ -151,7 +151,7 @@ SNK_SMALL void Outer::init_()
 }
 
 // L71: def bump() -> int:
-SNK_SMALL Int bump()
+SNK_SMALL std::int64_t bump()
 {
     special_methods_aug::i += 1;
     special_methods_aug::i = py::stored_global<Int>(special_methods_aug::i);
@@ -159,9 +159,9 @@ SNK_SMALL Int bump()
 }
 
 // L77: def swap(h: Holder) -> int:
-SNK_SMALL Int swap(Holder* h)
+SNK_SMALL std::int64_t swap(Holder* h)
 {
-    SNK_DEF("swap", 77, Int);  SNK_ROOTS(h, (::snk::collections::Counter<str>*) counter_1);
+    SNK_DEF("swap", 77, std::int64_t);  SNK_ROOTS(h, (::snk::collections::Counter<str>*) counter_1);
 
     // L78: h.c = Counter()
     ::snk::collections::Counter<str>* counter_1 =
@@ -267,7 +267,7 @@ void once()
     Int key114_6 = special_methods_aug::i;
     Int aug_item114_4 = b->snk_u_ZuZugetitem_Zu(key114_6);  SNK_CHECK(114);
     // L114: b[i] += bump()
-    Int bump_1 = special_methods_aug::bump();
+    std::int64_t bump_1 = special_methods_aug::bump();
     aug_item114_4 += bump_1;
     b->snk_u_ZuZusetitem_Zu(key114_6, aug_item114_4);  SNK_CHECK(114);
     py::print(b->xs, special_methods_aug::i);  SNK_DROP(b); SNK_CHECK_GC(115);

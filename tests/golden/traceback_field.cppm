@@ -7,6 +7,7 @@
 // Objects that refer to a traceback alone: it lives as long as they do.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -17,7 +18,7 @@ import snakehead;
 namespace snk::traceback_field {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
+using py::Object, py::list, py::str;
 
 }  // namespace snk::traceback_field
 
@@ -49,13 +50,13 @@ struct Late : Report {
 };
 
 // L19: def fail(n: int) -> None:
-void fail(Int n);
+void fail(std::int64_t n);
 
 // L23: def report(n: int) -> Report:
-Report* report(Int n);
+Report* report(std::int64_t n);
 
 // L33: def churn(n: int) -> int:
-Int churn(Int n);
+std::int64_t churn(std::int64_t n);
 
 // L42: def names(tb: TracebackType) -> list[str]:
 list<str> names(py::Traceback* tb);

@@ -54,12 +54,11 @@ str tried(bytes data)
 
 // L20: def member(data: bytes, flag: int, extra: bytes) -> bytes:
 // a member whose header has the fields of flag
-bytes member(bytes data, Int flag, bytes extra)
+bytes member(bytes data, std::int64_t flag, bytes extra)
 {
     SNK_DEF("member", 20, bytes);
-    SNK_ROOTS(data, flag, extra, (::snk::zlib::Compress_*) body, (bytes) compress_1,
-            (bytes) flush_1, (bytes) raw, (bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3,
-            (bytes) tmp_4, (bytes) tmp_5);
+    SNK_ROOTS(data, extra, (::snk::zlib::Compress_*) body, (bytes) compress_1, (bytes) flush_1,
+            (bytes) raw, (bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5);
 
     ::snk::zlib::Compress_* body = ::snk::zlib::compressobj(-1, 8, -15, 8, 0,
             py::bytes_literal<"">());  SNK_KEEP(body); SNK_CHECK_GC(22);
@@ -70,8 +69,7 @@ bytes member(bytes data, Int flag, bytes extra)
     // L24: return b"\x1f\x8b\x08" + bytes([flag]) + b"\0\0\0\0\0\xff" + extra + raw +
     //         zlib.crc32(data).to_bytes(4, "little") + len(data).to_bytes(4, "little")
     bytes tmp_1 = py::bytes_literal<"\037\213\010">();  SNK_KEEP(tmp_1); SNK_GC();
-    bytes tmp_2 = bytes::of_ints(list<Int>{flag});
-            SNK_KEEP(tmp_2); SNK_DROP(flag); SNK_CHECK_GC(24);
+    bytes tmp_2 = bytes::of_ints(list<Int>{flag});  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
     bytes tmp_3 = tmp_1 + tmp_2 + py::bytes_literal<"\000\000\000\000\000\377">() + extra + raw;
             SNK_KEEP(tmp_3); SNK_DROP(extra, raw, tmp_1, tmp_2); SNK_GC();
     bytes tmp_4 = py::int_to_bytes(::snk::zlib::crc32(data, 0), 4, "little", false);
@@ -212,8 +210,7 @@ void main()
                 }
             }
             bytes extra = snk_u_5.join(comp_2);  SNK_KEEP(extra); SNK_DROP(comp_2, snk_u_5);
-            bytes whole = std_gzip::member(text, py::small(flag), extra);
-                    SNK_KEEP(whole); SNK_CHECK(42);
+            bytes whole = std_gzip::member(text, flag, extra);  SNK_KEEP(whole); SNK_CHECK(42);
             // L43: print(flag, tried(whole), tried(whole[:10 + len(extra)]), tried(whole[:9 +
             //         len(extra)]))
             str tried_5 = std_gzip::tried(whole);  SNK_KEEP(tried_5); SNK_CHECK(43);

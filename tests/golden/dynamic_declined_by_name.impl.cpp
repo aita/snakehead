@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -19,11 +20,11 @@ namespace py = snakehead;
 using py::Any, py::Int, py::TypeError, py::list, py::str;
 
 // L8: def __init__(self, n):
-SNK_SMALL void A::init_(Int n)
+SNK_SMALL void A::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 8, void);
 
-    this->n = py::stored<Any>(this, py::box(n));
+    this->n = py::stored<Any>(this, py::box(Int(n)));
 }
 
 // L11: def __eq__(self, o):
@@ -191,14 +192,14 @@ SNK_SMALL bool M::snk_u_ZuZule_Zu(Any o)
 }
 
 // L39: def add(a, b):
-SNK_SMALL Any add(A* a, Int b)
+SNK_SMALL Any add(A* a, std::int64_t b)
 {
-    SNK_DEF("add", 39, Any);  SNK_ROOTS(b, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("add", 39, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L40: return a + b
     Any tmp_1 = py::box(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-    Any tmp_2 = py::dyn::add(tmp_1, py::box(b));
-            SNK_KEEP(tmp_2); SNK_DROP(b, tmp_1); SNK_CHECK_GC(40);
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(b)));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(40);
     return tmp_2;
 }
 

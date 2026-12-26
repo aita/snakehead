@@ -25,9 +25,9 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "value_operator_keeps.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L19: def __add__(self, o: Node) -> int:
@@ -36,7 +36,7 @@ Int V::operator+(Node* o) const
     py::Unrooted unrooted_;
     const V self = *this;
     value_operator_keeps::KEPT.append(o);
-    return self.x + o->n;
+    return self.x + py::small(o->n);
 }
 
 // L23: def __sub__(self, o: Node) -> Node:
@@ -48,16 +48,16 @@ Node* V::operator-(Node* o) const
 // L26: def __mul__(self, o: Node) -> int:
 Int V::operator*(Node* o) const
 {
-    return this->x * o->n;
+    return this->x * py::small(o->n);
 }
 
 // L30: def add(k: int) -> int:
-SNK_SMALL Int add(Int k)
+SNK_SMALL Int add(std::int64_t k)
 {
     SNK_DEF("add", 30, Int);
 
-    Node* b = py::init(py::make<Node>(), k + 1);  SNK_ROOTS(k, b);
-    return V{k} + b;
+    Node* b = py::init(py::make<Node>(), k + 1);  SNK_ROOTS(b);
+    return V{py::small(k)} + b;
 }
 
 // L35: def hand(v: V, o: Node) -> int:
@@ -69,40 +69,40 @@ SNK_SMALL Int hand(const V& v, Node* o)
 }
 
 // L39: def handed(k: int) -> int:
-SNK_SMALL Int handed(Int k)
+SNK_SMALL Int handed(std::int64_t k)
 {
     SNK_DEF("handed", 39, Int);
 
-    Node* b = py::init(py::make<Node>(), k + 20);  SNK_ROOTS(k, (Int) hand_1);
+    Node* b = py::init(py::make<Node>(), k + 20);  SNK_ROOTS(b, (Int) hand_1);
     // L41: return hand(V(k), b)
-    Int hand_1 = value_operator_keeps::hand(V{k}, b);
-            SNK_KEEP(hand_1); SNK_DROP(k); SNK_CHECK_GC(41);
+    Int hand_1 = value_operator_keeps::hand(V{py::small(k)}, b);
+            SNK_KEEP(hand_1); SNK_DROP(b); SNK_CHECK_GC(41);
     return hand_1;
 }
 
 // L44: def back(k: int) -> Node:
-SNK_SMALL Node* back(Int k)
+SNK_SMALL Node* back(std::int64_t k)
 {
     SNK_DEF("back", 44, Node*);
 
-    Node* b = py::init(py::make<Node>(), k + 40);  SNK_ROOTS(k, b);
-    return V{k} - b;
+    Node* b = py::init(py::make<Node>(), k + 40);  SNK_ROOTS(b);
+    return V{py::small(k)} - b;
 }
 
 // L49: def read(k: int) -> int:
-SNK_SMALL Int read(Int k)
+SNK_SMALL Int read(std::int64_t k)
 {
     SNK_DEF("read", 49, Int);
 
     py::stack<Node> node_obj;
     Node* b = py::init(node_obj.make(), k + 60);
-    return V{k} * b;
+    return V{py::small(k)} * b;
 }
 
 // L54: def fill(k: int) -> int:
-SNK_SMALL Int fill(Int k)
+SNK_SMALL std::int64_t fill(std::int64_t k)
 {
-    SNK_DEF("fill", 54, Int);
+    SNK_DEF("fill", 54, std::int64_t);
 
     py::stack<Node> node_obj;
     py::stack<Node> node_obj_1;
@@ -110,7 +110,7 @@ SNK_SMALL Int fill(Int k)
     Node* a = py::init(node_obj.make(), k * 7);
     Node* b = py::init(node_obj_1.make(), k * 11);
     Node* c = py::init(node_obj_2.make(), k * 13);
-    return py::own::add<1>(a->n + b->n, c->n);
+    return a->n + b->n + c->n;
 }
 
 // L61: def main() -> None:
@@ -126,15 +126,15 @@ void main()
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L65: total += add(i) + handed(i) + read(i)
-            Int add_1 = value_operator_keeps::add(py::small(i));  SNK_KEEP(add_1); SNK_CHECK(65);
-            Int handed_1 = value_operator_keeps::handed(py::small(i));  SNK_CHECK(65);
-            Int read_1 = value_operator_keeps::read(py::small(i));  SNK_CHECK(65);
+            Int add_1 = value_operator_keeps::add(i);  SNK_KEEP(add_1); SNK_CHECK(65);
+            Int handed_1 = value_operator_keeps::handed(i);  SNK_CHECK(65);
+            Int read_1 = value_operator_keeps::read(i);  SNK_CHECK(65);
             total += py::own::add<1>(add_1 + handed_1, read_1);  SNK_KEEP(total);
             // L66: nodes.append(back(i))
-            Node* back_1 = value_operator_keeps::back(py::small(i));  SNK_CHECK(66);
+            Node* back_1 = value_operator_keeps::back(i);  SNK_CHECK(66);
             nodes.append(back_1);
             // L67: total += fill(i + 100)
-            Int fill_1 = value_operator_keeps::fill(py::small(i + 100));  SNK_CHECK(67);
+            Int fill_1 = value_operator_keeps::fill(i + 100);  SNK_CHECK(67);
             total += fill_1;  SNK_KEEP(total);
         }
     }
@@ -143,12 +143,12 @@ void main()
     {
         auto&& held = value_operator_keeps::KEPT;  SNK_KEEP(held);
         for (Node* p : held) {  SNK_KEEP(p); SNK_GC_POLL(68);
-            comp.append(p->n);
+            comp.append(py::small(p->n));
         }
     }
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (Node* p_2 : nodes) {  SNK_KEEP(p_2); SNK_GC_POLL(68);
-        comp_2.append(p_2->n);
+        comp_2.append(py::small(p_2->n));
     }
             SNK_DROP(nodes);
     py::print(total, comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(68);

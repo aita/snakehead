@@ -3,21 +3,19 @@ file enumerate_big_start.cppm enumerate_big_start.py
 file enumerate_big_start.impl.cpp enumerate_big_start.py
 29 5 def churn(n: int) -> int:
 33 6 total = 0
-37 7 for i in range(n):
-52 8 total += len([str(i), str(i + 1)])
-56 9 total += ((1 << 90) + i) % 7
-68 8 total += len([str(i), str(i + 1)])
-71 9 total += ((1 << 90) + i) % 7
-80 10 return total
-f 30 81 5 churn
-84 13 def main() -> None:
-89 14 it = enumerate(["a", "b", "c", "d"], (1 << 80) + 5)
-95 15 total = 0
-96 16 for _ in range(4):
-99 17 n, x = next(it)
-102 18 total += churn(30)
-104 19 print(n, x)
-108 20 print(total > 0)
-f 85 109 13 main
-112 23 main()
-f 113 117 1 <module>
+34 7 for i in range(n):
+37 8 total += len([str(i), str(i + 1)])
+38 9 total += ((1 << 90) + i) % 7
+45 10 return total
+f 30 46 5 churn
+49 13 def main() -> None:
+54 14 it = enumerate(["a", "b", "c", "d"], (1 << 80) + 5)
+60 15 total = 0
+61 16 for _ in range(4):
+64 17 n, x = next(it)
+67 18 total += churn(30)
+69 19 print(n, x)
+73 20 print(total > 0)
+f 50 74 13 main
+77 23 main()
+f 78 82 1 <module>

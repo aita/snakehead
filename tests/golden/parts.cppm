@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::parts {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
+using py::Object, py::str;
 
 }  // namespace snk::parts
 
@@ -28,12 +28,12 @@ export namespace snk::parts {
 struct Part : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     str label{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L11: def describe(self) -> str:
     virtual str describe();

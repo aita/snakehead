@@ -77,108 +77,54 @@ Int check(Int n)
 }
 
 // L39: def total(limit: int) -> int:
-Int total(Int limit)
+Int total(std::int64_t limit)
 {
     SNK_DEF("total", 39, Int);
 
-    Int s = 0;
-    // L41: for i in range(limit):
-    //          try:
-    //              s += check(i)
-    //          except Worse as e:
-    //              print("worse", e.code)
-    //              if e.code > 10:
-    //                  break
-    //              continue
-    //          except Oops as e:
-    //              print("oops", e.code)
-    //          else:
-    //              print("fine", i)
-    //          finally:
-    //              s += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = limit;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC();
-            bool breaking_1 = false;
-            bool continuing_1 = false;  SNK_POLL(41);
-            SNK_TRY {
-                // L43: s += check(i)
-                Int check_1 = errors::check(i_big_1);  SNK_CHECK(43);
-                s += check_1;  SNK_KEEP(s);
-            } SNK_EXCEPT(Worse, e) {
-                py::print("worse", e->code);  SNK_CHECK(45);
-                if (e->code > 10) {
-                    breaking_1 = true;
-                    return;
-                }
-                continuing_1 = true;
-            } SNK_EXCEPT(Oops, e) {
-                py::print("oops", e->code);  SNK_CHECK(50);
-            } SNK_ELSE {
-                py::print("fine", i_big_1);  SNK_CHECK(52);
-            } SNK_FINALLY {
-                s += 1;  SNK_KEEP(s);
-            } SNK_END_TRY
-            if (breaking_1)
-                break;
-            if (continuing_1)
-                continue;
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_GC();
-            bool breaking = false;
-            bool continuing = false;  SNK_POLL(41);
-            SNK_TRY {
-                // L43: s += check(i)
-                Int check_2 = errors::check(i);  SNK_CHECK(43);
-                s += check_2;  SNK_KEEP(s);
-            } SNK_EXCEPT(Worse, e) {
-                py::print("worse", e->code);  SNK_CHECK(45);
-                if (e->code > 10) {
-                    breaking = true;
-                    return;
-                }
-                continuing = true;
-            } SNK_EXCEPT(Oops, e) {
-                py::print("oops", e->code);  SNK_CHECK(50);
-            } SNK_ELSE {
-                py::print("fine", i);
-            } SNK_FINALLY {
-                s += 1;  SNK_KEEP(s);
-            } SNK_END_TRY
-            if (breaking)
-                break;
-            if (continuing)
-                continue;
-        }
+    Int s = 0;  SNK_ROOTS(s);
+    for (std::int64_t i = 0; i < limit; i++) {  SNK_GC();
+        bool breaking = false;
+        bool continuing = false;  SNK_POLL(41);
+        SNK_TRY {
+            // L43: s += check(i)
+            Int check_1 = errors::check(py::small(i));  SNK_CHECK(43);
+            s += check_1;  SNK_KEEP(s);
+        } SNK_EXCEPT(Worse, e) {
+            py::print("worse", e->code);  SNK_CHECK(45);
+            if (e->code > 10) {
+                breaking = true;
+                return;
+            }
+            continuing = true;
+        } SNK_EXCEPT(Oops, e) {
+            py::print("oops", e->code);  SNK_CHECK(50);
+        } SNK_ELSE {
+            py::print("fine", i);
+        } SNK_FINALLY {
+            s += 1;  SNK_KEEP(s);
+        } SNK_END_TRY
+        if (breaking)
+            break;
+        if (continuing)
+            continue;
     }
     return s;
 }
 
 // L58: def first_big(xs: list[int], bound: int) -> int:
-Int first_big(list<Int> xs, Int bound)
+Int first_big(list<Int> xs, std::int64_t bound)
 {
     SNK_DEF("first_big", 58, Int);
 
     Int result = 0;
     bool returning = false;
-            SNK_ROOTS(xs, bound, result, (py::shadow::ErasedWide) held, (Scope*) sc, (Int) x);
+            SNK_ROOTS(xs, result, (py::shadow::ErasedWide) held, (Scope*) sc, (Int) x);
     {
         auto&& held = py::init(py::make<Scope>(), "search");  SNK_KEEP(held);
         SNK_WITH(held, 59, Scope* sc) {
                     SNK_KEEP(sc);
             for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(60);
-                if (x > bound) {
+                if (x > py::small(bound)) {
                     result = x * py::small(sc->depth);  SNK_KEEP(result); SNK_GC_BIG(result);
                     returning = true;
                     return;

@@ -80,7 +80,7 @@ l 313 317
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_first_start_repr.cppm threads_first_start_repr.py
-34 26 class W:
+35 26 class W:
 file threads_first_start_repr.impl.cpp threads_first_start_repr.py
 31 27 def __init__(self, n: int) -> None:
 33 28 self.n = n
@@ -113,16 +113,16 @@ f 70 83 19 start
 f 87 114 35 work
 117 47 def main() -> None:
 121 48 w = W(1)
-125 49 print(work([w]))
-128 50 STOP[0] = True
-129 51 for t in STARTED:
-132 52 t.join()
-135 53 print(len(STARTED))
-f 118 136 47 main
-139 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
-145 7 TABLE: list[int] = [0] * 8
-147 8 STOP: list[bool] = [False]
-149 9 STARTED: list[Thread] = []
-153 56 main()
-f 140 154 1 <module>
-158 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
+124 49 print(work([w]))
+127 50 STOP[0] = True
+128 51 for t in STARTED:
+131 52 t.join()
+134 53 print(len(STARTED))
+f 118 135 47 main
+138 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
+144 7 TABLE: list[int] = [0] * 8
+146 8 STOP: list[bool] = [False]
+148 9 STARTED: list[Thread] = []
+152 56 main()
+f 139 153 1 <module>
+157 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a

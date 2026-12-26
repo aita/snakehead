@@ -39,7 +39,7 @@ SNK_SMALL bool One::exit_(BaseException* exc_given)
 }
 
 // L47: @log def __enter__(self) -> int:
-SNK_SMALL Int Logged::snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu()
+SNK_SMALL std::int64_t Logged::snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu()
 {
     return 5;
 }
@@ -50,9 +50,9 @@ SNK_SMALL Int Logged::enter_()
     SNK_DEF("w", 47, Int);
 
     py::print("in", "__enter__");
-    Int r = snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu();
+    std::int64_t r = snk_u_Zudecorated_decorators_exit_6_Logged_ZuZuenter_Zu();
     py::print("out", "__enter__");
-    return r;
+    return py::small(r);
 }
 
 // L51: @log def __exit__(self, a: object, b: object, c: object) -> None:
@@ -82,7 +82,7 @@ SNK_SMALL bool Logged::exit_(const py::Descriptor* a_given, BaseException* b_giv
 }
 
 // L57: @log def __enter__(self) -> int:
-SNK_SMALL Int Typed::snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu()
+SNK_SMALL std::int64_t Typed::snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu()
 {
     return 6;
 }
@@ -93,9 +93,9 @@ SNK_SMALL Int Typed::enter_()
     SNK_DEF("w", 57, Int);
 
     py::print("in", "__enter__");
-    Int r = snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu();
+    std::int64_t r = snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuenter_Zu();
     py::print("out", "__enter__");
-    return r;
+    return py::small(r);
 }
 
 // L61: @log def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:

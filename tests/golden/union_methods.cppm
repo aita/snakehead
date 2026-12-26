@@ -7,6 +7,7 @@
 // A method call, an attribute and an assignment of one on a union whose members all have it.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -83,13 +84,13 @@ struct B : Object {
     SNK_SMALL void init_();
 
     // L25: def m(self, k: int, times: int = 2) -> int:
-    SNK_SMALL Int m(Int k, Int times = 2);
+    SNK_SMALL Int m(Int k, std::int64_t times = 2);
 
     // L28: def show(self, *xs: int, sep: str = "+") -> None:
     void show(tuple_of<Int> xs, str sep = "+");
 
     // L31: def kind(self) -> int:
-    SNK_SMALL Int kind();
+    SNK_SMALL std::int64_t kind();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -128,7 +129,7 @@ struct Pair : Object {
 inline std::variant<A*, B*> top{};
 
 // L43: def noisy(k: int) -> int:
-SNK_SMALL Int noisy(Int k);
+SNK_SMALL std::int64_t noisy(std::int64_t k);
 
 // L48: def make(b: bool) -> A | B:
 SNK_SMALL std::variant<A*, B*> make(bool b);

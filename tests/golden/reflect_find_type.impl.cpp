@@ -51,7 +51,7 @@ SNK_SMALL str Echo::run()
 }
 
 // L27: def helper() -> int:
-SNK_SMALL Int helper()
+SNK_SMALL std::int64_t helper()
 {
     return 1;
 }

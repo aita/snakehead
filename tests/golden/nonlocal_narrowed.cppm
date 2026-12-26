@@ -60,10 +60,10 @@ export namespace snk::nonlocal_narrowed {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L10: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -72,10 +72,10 @@ struct Node : Object {
 struct Big : Node {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
+    std::int64_t w{};
 
     // L15: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };

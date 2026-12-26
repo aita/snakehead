@@ -153,7 +153,7 @@ struct A : Object {
 
     SNK_SMALL void init_();
 
-    A* each(Int k);
+    A* each(std::int64_t k);
 
     SNK_SMALL A* pick(A* other = nullptr);
 
@@ -172,7 +172,7 @@ struct B : A {
     B* go();
 
     // L65: class B(A):
-    SNK_SMALL Int snk_h_get1_w();
+    SNK_SMALL std::int64_t snk_h_get1_w();
 
     void trace_fields(py::Tracer& t) const;
 };

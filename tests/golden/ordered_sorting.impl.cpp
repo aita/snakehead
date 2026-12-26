@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -18,9 +19,9 @@ namespace py = snakehead;
 using py::Int, py::ValueError, py::list, py::str;
 
 // L9: def __init__(self, n: int, tag: str = "") -> None:
-SNK_SMALL void V::init_(Int n, str tag)
+SNK_SMALL void V::init_(std::int64_t n, str tag)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->tag = py::stored<str>(this, tag);
 }
 

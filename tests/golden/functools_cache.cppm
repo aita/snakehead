@@ -7,6 +7,7 @@
 // functools.cache and lru_cache: what is one key, maxsize, cache_info() and cache_clear().
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -26,7 +27,7 @@ using py::Int, py::dict, py::fn, py::str;
 
 export namespace snk::functools_cache {
 
-Int snk_h_cached_fib(Int snk_h_how, Int n);
+Int snk_h_cached_fib(std::int64_t snk_h_how, Int n);
 
 inline dict<std::pair<Int, Int>, Int> snk_h_cache_fib =
         dict<std::pair<Int, Int>, Int>::of_object(nullptr);
@@ -66,7 +67,7 @@ Int _decorated_fib(Int n);
 export namespace snk::functools_cache {
 
 // L7: e def fib(n: int) -> int:
-Int snk_h_cached_fib(Int snk_h_how, Int n);
+Int snk_h_cached_fib(std::int64_t snk_h_how, Int n);
 
 // L7: def fib(n: int) -> int:
 Int snk_h_value_fib(Int n);
@@ -92,7 +93,7 @@ SNK_SMALL str _decorated_small(Int x, str y = "a", double z = 1.0);
 export namespace snk::functools_cache {
 
 // L12: cache(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
-str snk_h_cached_small(Int snk_h_how, Int x, str y, double z);
+str snk_h_cached_small(std::int64_t snk_h_how, Int x, str y, double z);
 
 // L12: ache(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
 str snk_h_value_small(Int x, str y, double z);
@@ -118,7 +119,7 @@ SNK_SMALL void _decorated_say(str s);
 export namespace snk::functools_cache {
 
 // L18: tools.lru_cache def say(s: str) -> None:
-void snk_h_cached_say(Int snk_h_how, str s);
+void snk_h_cached_say(std::int64_t snk_h_how, str s);
 
 // L18: ools.lru_cache def say(s: str) -> None:
 void snk_h_value_say(str s);
@@ -137,14 +138,14 @@ void snk_h_clear_say();
 namespace snk::functools_cache {
 
 // L23: @lru_cache(maxsize=0) def zero(x: int) -> int:
-SNK_SMALL Int _decorated_zero(Int x);
+SNK_SMALL std::int64_t _decorated_zero(std::int64_t x);
 
 }  // namespace snk::functools_cache
 
 export namespace snk::functools_cache {
 
 // L23: cache(maxsize=0) def zero(x: int) -> int:
-Int snk_h_cached_zero(Int snk_h_how, Int x);
+std::int64_t snk_h_cached_zero(std::int64_t snk_h_how, std::int64_t x);
 
 // L23: ache(maxsize=0) def zero(x: int) -> int:
 Int snk_h_value_zero(Int x);
@@ -170,7 +171,7 @@ double _decorated_bad(double x);
 export namespace snk::functools_cache {
 
 // L29: e def bad(x: float) -> float:
-double snk_h_cached_bad(Int snk_h_how, double x);
+double snk_h_cached_bad(std::int64_t snk_h_how, double x);
 
 // L29: def bad(x: float) -> float:
 double snk_h_value_bad(double x);

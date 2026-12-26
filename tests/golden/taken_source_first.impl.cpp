@@ -29,16 +29,16 @@ SNK_SMALL void H::init_()
 }
 
 // L18: def swap(self) -> int:
-SNK_SMALL Int H::swap()
+SNK_SMALL std::int64_t H::swap()
 {
-    SNK_DEF("swap", 18, Int);
+    SNK_DEF("swap", 18, std::int64_t);
 
     this->xs = py::stored<list<Int>>(this, list<Int>{10, 20});
     return 0;
 }
 
 // L8: def set_n(v: int) -> int:
-SNK_SMALL Int set_n(Int v)
+SNK_SMALL std::int64_t set_n(std::int64_t v)
 {
     taken_source_first::N = py::stored_global<Int>(v);
     return 0;
@@ -70,7 +70,7 @@ void main()
     py::Cell<list<Int>>* ys = py::make<py::Cell<list<Int>>>();
             SNK_ROOTS(ys, (py::stack<H>) h_obj, (py::stack<H>) h_obj_1, (py::stack<H>) h_obj_2,
                     (py::stack<H>) h_obj_3, (H*) h, (list<Int>) taken25_26, (Int) sum_of_comp,
-                    (Int) x, (Int) arg1_of_comp_2, (Int) max_of_comp, (Int) x_from_1, (Int) x_to_1,
+                    (Int) x, (Int) max_of_comp, (Int) x_from_1, (Int) x_to_1,
                     (py::RangeLoop<true>) x_range_1, (Int) x_big_1, (Iterator<Int>*) taken28_17,
                     (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1,
                     (Iterator<Int>*) taken30_17, (list<Int>) comp_2, (Int) elt_2,
@@ -84,8 +84,9 @@ void main()
     H* h = py::init_rooted(h_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(24);
     // L25: print(sum((x for x in h.xs), h.swap()))
     list<Int> taken25_26 = h->xs;  SNK_KEEP(taken25_26);
-    Int arg1_of_comp = h->swap();  SNK_CHECK(25);
-    Int sum_of_comp = arg1_of_comp;  SNK_KEEP(sum_of_comp);
+    std::int64_t swap_1 = h->swap();  SNK_CHECK(25);
+    std::int64_t arg1_of_comp = swap_1;
+    Int sum_of_comp = py::small(arg1_of_comp);  SNK_KEEP(sum_of_comp);
     for (Int x : taken25_26) {  SNK_KEEP(x); SNK_POLL(25);
         sum_of_comp += x;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
@@ -94,7 +95,8 @@ void main()
     py::print(taken_items25_10);  SNK_CHECK_GC(25);
     // L26: print(max((x for x in range(N)), default=set_n(6)))
     Int taken26_32 = taken_source_first::N;
-    Int arg1_of_comp_2 = taken_source_first::set_n(6);  SNK_KEEP(arg1_of_comp_2);
+    std::int64_t set_n_1 = taken_source_first::set_n(6);
+    std::int64_t arg1_of_comp_2 = set_n_1;
     Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
     bool seen_of_comp = false;
     Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
@@ -132,15 +134,15 @@ void main()
         }
     }
     if (!seen_of_comp) {
-        max_of_comp = arg1_of_comp_2;  SNK_KEEP(max_of_comp);
+        max_of_comp = py::small(arg1_of_comp_2);  SNK_KEEP(max_of_comp);
     }
     Int taken_items26_10 = max_of_comp;
     py::print(taken_items26_10);  SNK_CHECK_GC(26);
     h = py::init_rooted(h_obj_1.make());  SNK_KEEP(h); SNK_CHECK_GC(27);
     // L28: print(sorted(iter(h.xs), reverse=h.swap() == 1))
     Iterator<Int>* taken28_17 = py::iter_list(h->xs);  SNK_KEEP(taken28_17); SNK_GC();
-    Int swap_1 = h->swap();  SNK_CHECK(28);
-    bool arg1_of_comp_3 = swap_1 == 1;
+    std::int64_t swap_2 = h->swap();  SNK_CHECK(28);
+    bool arg1_of_comp_3 = swap_2 == 1;
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* generator_1 = taken28_17;  SNK_KEEP(generator_1); SNK_DROP(taken28_17);
@@ -154,8 +156,8 @@ void main()
     h = py::init_rooted(h_obj_2.make());  SNK_KEEP(h); SNK_CHECK_GC(29);
     // L30: print(sorted(reversed(h.xs), reverse=h.swap() == 1))
     Iterator<Int>* taken30_17 = py::reversed_list(h->xs);  SNK_KEEP(taken30_17); SNK_GC();
-    Int swap_2 = h->swap();  SNK_CHECK(30);
-    bool arg1_of_comp_4 = swap_2 == 1;
+    std::int64_t swap_3 = h->swap();  SNK_CHECK(30);
+    bool arg1_of_comp_4 = swap_3 == 1;
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* generator_2 = taken30_17;  SNK_KEEP(generator_2); SNK_DROP(taken30_17);
@@ -171,8 +173,8 @@ void main()
     fn<Int(Int)> snk_u = lambda_closure_1{};  SNK_KEEP(snk_u);
     Iterator<Int>* taken32_17 = py::map_iter(snk_u, py::iter_list(h->xs));
             SNK_KEEP(taken32_17); SNK_DROP(snk_u); SNK_GC();
-    Int swap_3 = h->swap();  SNK_DROP(h); SNK_CHECK(32);
-    bool arg1_of_comp_5 = swap_3 == 1;
+    std::int64_t swap_4 = h->swap();  SNK_DROP(h); SNK_CHECK(32);
+    bool arg1_of_comp_5 = swap_4 == 1;
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
     Iterator<Int>* generator_3 = taken32_17;  SNK_KEEP(generator_3); SNK_DROP(taken32_17);
@@ -208,9 +210,9 @@ void main()
 }
 
 // L45: def grow(d: dict[int, int]) -> int:
-SNK_SMALL Int grow(dict<Int, Int> d)
+SNK_SMALL std::int64_t grow(dict<Int, Int> d)
 {
-    SNK_DEF("grow", 45, Int);
+    SNK_DEF("grow", 45, std::int64_t);
 
     d.set(9, 9);
     return 0;
@@ -233,8 +235,9 @@ void snk_h_top()
         // L52: print(sum((k for k in d.keys()), grow(d)))
         Iterator<Int>* taken52_26 = py::iter_view(taken_source_first::d.keys_view());
                 SNK_KEEP(taken52_26); SNK_GC();
-        Int arg1_of_comp = taken_source_first::grow(taken_source_first::d);  SNK_CHECK(52);
-        Int sum_of_comp = arg1_of_comp;  SNK_KEEP(sum_of_comp);
+        std::int64_t grow_1 = taken_source_first::grow(taken_source_first::d);  SNK_CHECK(52);
+        std::int64_t arg1_of_comp = grow_1;
+        Int sum_of_comp = py::small(arg1_of_comp);  SNK_KEEP(sum_of_comp);
         Int k;  SNK_KEEP(k);
         Iterator<Int>* generator_1 = taken52_26;  SNK_KEEP(generator_1); SNK_DROP(taken52_26);
         while (generator_1->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(52);
@@ -253,8 +256,9 @@ void snk_h_top()
         // L57: print(sum((k for k in d), grow(d)))
         Iterator<Int>* taken57_26 = py::iter_view(taken_source_first::d.keys_view());
                 SNK_KEEP(taken57_26); SNK_GC();
-        Int arg1_of_comp_2 = taken_source_first::grow(taken_source_first::d);  SNK_CHECK(57);
-        Int sum_of_comp_2 = arg1_of_comp_2;  SNK_KEEP(sum_of_comp_2);
+        std::int64_t grow_2 = taken_source_first::grow(taken_source_first::d);  SNK_CHECK(57);
+        std::int64_t arg1_of_comp_2 = grow_2;
+        Int sum_of_comp_2 = py::small(arg1_of_comp_2);  SNK_KEEP(sum_of_comp_2);
         Int k_2;  SNK_KEEP(k_2);
         Iterator<Int>* generator_2 = taken57_26;  SNK_KEEP(generator_2); SNK_DROP(taken57_26);
         while (generator_2->next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(57);

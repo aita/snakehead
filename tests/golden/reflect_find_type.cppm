@@ -10,6 +10,7 @@
 // and the class found is constructed by calling it.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module reflect_find_type;
@@ -62,7 +63,7 @@ struct Other : Object {
 inline Int LIMIT{};
 
 // L27: def helper() -> int:
-SNK_SMALL Int helper();
+SNK_SMALL std::int64_t helper();
 
 // L31: def load(name: str) -> None:
 void load(str name);

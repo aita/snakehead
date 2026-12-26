@@ -30,6 +30,6 @@ l 100 103
 107 37 print((value := 4), show())
 f 87 112 28 late
 115 40 print(low(6), low(3), sm(1.5), Later().run())
-128 41 late()
-f 116 129 1 <module>
-133 40 print(low(6), low(3), sm(1.5), Later().run())
+127 41 late()
+f 116 128 1 <module>
+132 40 print(low(6), low(3), sm(1.5), Later().run())

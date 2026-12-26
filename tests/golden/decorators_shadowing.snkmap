@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file decorators_shadowing.cppm decorators_shadowing.py
-40 9 def helper(n: int) -> int:
-47 8 def inner(x: int) -> int:
-55 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-65 22 g: Callable[[int], int] = lambda n: n * 2
-72 21 def inner(x: int) -> int:
-81 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-92 32 def inner(x: int) -> int:
-101 31 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-112 43 def risky(s: str) -> str:
-119 42 def inner(x: int) -> int:
-128 41 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-139 59 def helper(f: int) -> int:
-146 58 def inner(x: int) -> int:
-157 69 def inner(x: int) -> int:
-166 68 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-177 83 def inner(x: int) -> int:
-187 82 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-299 108 def show() -> None:
+41 9 def helper(n: int) -> int:
+48 8 def inner(x: int) -> int:
+56 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+66 22 g: Callable[[int], int] = lambda n: n * 2
+73 21 def inner(x: int) -> int:
+82 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+93 32 def inner(x: int) -> int:
+102 31 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+113 43 def risky(s: str) -> str:
+120 42 def inner(x: int) -> int:
+129 41 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+140 59 def helper(f: int) -> int:
+147 58 def inner(x: int) -> int:
+158 69 def inner(x: int) -> int:
+167 68 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+178 83 def inner(x: int) -> int:
+188 82 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+300 108 def show() -> None:
 file decorators_shadowing.impl.cpp decorators_shadowing.py
 27 9 def helper(n: int) -> int:
 29 10 return n + 1

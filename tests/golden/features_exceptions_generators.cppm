@@ -12,6 +12,7 @@
 // assert, and narrowing by assert. The last statement is a failing assert (AssertionError).
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -297,10 +298,10 @@ struct throwing final : Generator<Int, py::NoneType, py::NoneType> {
 SNK_SMALL ::snk::contextlib::GeneratorContextManager_<str>* tag(str name);
 
 // L46: def risky(n: int) -> int:
-Int risky(Int n);
+std::int64_t risky(std::int64_t n);
 
 // L54: def catch(n: int) -> str:
-str catch_(Int n);
+str catch_(std::int64_t n);
 
 // L69: def chain() -> None:
 void chain();

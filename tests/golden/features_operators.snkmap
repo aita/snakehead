@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file features_operators.cppm features_operators.py
-43 61 print(sorted(["bbb", "a", "cc"], key=len), min(["bbb", "a", "cc"], key=len), max(["bbb", "a"], key=len))
+44 61 print(sorted(["bbb", "a", "cc"], key=len), min(["bbb", "a", "cc"], key=len), max(["bbb", "a"], key=len))
 file features_operators.impl.cpp features_operators.py
 30 8 def noisy(x: int) -> int:
 34 9 print("noisy", x)

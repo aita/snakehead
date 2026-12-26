@@ -79,24 +79,24 @@ bool S::eq_(const S* other) const
 }
 
 // L12: def __init__(self, x: int) -> None:
-void K::init_(Int x)
+void K::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L15: def __hash__(self) -> int:
 Int K::hash_()
 {
     py::Unrooted unrooted_;
-    dataclass_hash_fields::LOG.append(1000 + this->x);
-    return py::small(static_cast<std::int64_t>(this->x.low_bits() & 1ULL));
+    dataclass_hash_fields::LOG.append(py::small(1000 + this->x));
+    return py::small(py::mod64(this->x, 2));
 }
 
 // L19: def __eq__(self, o: object) -> bool:
 bool K::eq_(K* o)
 {
     py::Unrooted unrooted_;
-    dataclass_hash_fields::LOG.append(py::own::add<1>(this->x * 100, o->x));
+    dataclass_hash_fields::LOG.append(py::small(this->x * 100 + o->x));
     return this->x == o->x;
 }
 
@@ -112,8 +112,8 @@ void main()
     for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(55);
         const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp.set(py::init_rooted(py::make<P>(), py::init(py::make<K>(), py::small(i)),
-                    py::small(i), py::to_str(Int(i)), std::pair<Int, str>{i, "a"}, i > 2), i);
+            comp.set(py::init_rooted(py::make<P>(), py::init(py::make<K>(), i), py::small(i),
+                    py::to_str(Int(i)), std::pair<Int, str>{i, "a"}, i > 2), i);
         }
     }
     dict<P*, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
@@ -131,7 +131,7 @@ void main()
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 12, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
             comp_2.set(py::init_rooted(py::make<T>(), py::small(i_2),
-                    py::init(py::make<K>(), py::small(py::mod64(i_2, 3)))), i_2);
+                    py::init(py::make<K>(), py::mod64(i_2, 3))), i_2);
         }
     }
     dict<T*, Int> t = comp_2;  SNK_KEEP(t); SNK_DROP(comp_2);
@@ -143,7 +143,7 @@ void main()
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
             comp_3.set(py::init_rooted(py::make<N>(),
                     py::init_rooted(py::make<T>(), py::small(i_3),
-                    py::init(py::make<K>(), py::small(py::mod64(i_3, 3))))), i_3);
+                    py::init(py::make<K>(), py::mod64(i_3, 3)))), i_3);
         }
     }
     dict<N*, Int> n = comp_3;  SNK_KEEP(n); SNK_DROP(comp_3);

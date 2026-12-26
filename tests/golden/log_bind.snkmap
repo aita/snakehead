@@ -177,11 +177,11 @@ l 646 647
 736 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
 745 185 _made: Final[list[_BuiltIn]] = []
 file log_bind.cppm log_bind.py
-29 8 class Out:
-40 14 class Server:
-56 50 def numbers(n: int) -> Iterator[int]:
-93 57 def inner() -> None:
-100 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
+30 8 class Out:
+41 14 class Server:
+57 50 def numbers(n: int) -> Iterator[int]:
+94 57 def inner() -> None:
+101 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
 file log_bind.impl.cpp log_bind.py
 29 9 def write(self, s: str, /) -> int:
 34 10 print("{" + s[s.index(",") + 1:], end="")
@@ -213,45 +213,45 @@ f 152 228 23 order
 236 36 return n
 f 232 237 34 calls
 240 39 def evaluated() -> None:
-244 41 log.debug("off", a=calls(1), b=calls(2))
-264 42 log.info("on", a=calls(3), b=calls(4))
-277 43 log.logger("quiet").info("off too", a=calls(5))
-292 44 log.log(calls(20), "a level", a=calls(6))
-305 45 log.log(calls(5), "a level below", a=calls(7))
-318 46 log.log(log.WARNING + 5, "between two")
-330 47 log.log(60, "above all")
-f 241 341 39 evaluated
-343 57 def inner() -> None:
-347 58 log.info("nested")
-f 344 358 57 inner
-360 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
-f 361 375 61 <lambda>
-378 56 def places() -> None:
-382 57 def inner() -> None:
-387 60 inner()
-388 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
-389 62 f("passed")
-391 63 print(sum(numbers(2)))
-400 64 print([calls(i) for i in range(2)])
-409 65 (log
-f 379 420 56 places
-423 70 def tested() -> None:
-429 71 print(log.enabled(log.DEBUG), log.enabled(log.INFO), log.enabled(25))
-433 72 q = log.logger("quiet")
-437 73 print(q.enabled(log.INFO), q.enabled(log.ERROR), log.logger("quiet.er").enabled(30), log.logger("quieter").enabled(20))
-444 74 if log.enabled(log.INFO):
-445 75 log.info("guarded")
-f 424 458 70 tested
-461 78 def main() -> None:
-470 79 log.configure(sink=log.Json(Out()), levels={"quiet": log.ERROR}, values={"service": "shop", "x": 0})
-481 80 Server("one").serve(1)
-484 81 order()
-485 82 evaluated()
-486 83 places()
-487 84 tested()
-f 462 488 78 main
-491 5 from snakehead import log
-496 88 main()
-497 89 log.info("at the module's top")
-f 492 508 1 <module>
-512 5 from snakehead import log
+245 41 log.debug("off", a=calls(1), b=calls(2))
+268 42 log.info("on", a=calls(3), b=calls(4))
+284 43 log.logger("quiet").info("off too", a=calls(5))
+302 44 log.log(calls(20), "a level", a=calls(6))
+319 45 log.log(calls(5), "a level below", a=calls(7))
+335 46 log.log(log.WARNING + 5, "between two")
+347 47 log.log(60, "above all")
+f 241 358 39 evaluated
+360 57 def inner() -> None:
+364 58 log.info("nested")
+f 361 375 57 inner
+377 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
+f 378 392 61 <lambda>
+395 56 def places() -> None:
+399 57 def inner() -> None:
+404 60 inner()
+405 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
+406 62 f("passed")
+408 63 print(sum(numbers(2)))
+417 64 print([calls(i) for i in range(2)])
+426 65 (log
+f 396 437 56 places
+440 70 def tested() -> None:
+446 71 print(log.enabled(log.DEBUG), log.enabled(log.INFO), log.enabled(25))
+450 72 q = log.logger("quiet")
+454 73 print(q.enabled(log.INFO), q.enabled(log.ERROR), log.logger("quiet.er").enabled(30), log.logger("quieter").enabled(20))
+461 74 if log.enabled(log.INFO):
+462 75 log.info("guarded")
+f 441 475 70 tested
+478 78 def main() -> None:
+487 79 log.configure(sink=log.Json(Out()), levels={"quiet": log.ERROR}, values={"service": "shop", "x": 0})
+498 80 Server("one").serve(1)
+501 81 order()
+502 82 evaluated()
+503 83 places()
+504 84 tested()
+f 479 505 78 main
+508 5 from snakehead import log
+513 88 main()
+514 89 log.info("at the module's top")
+f 509 525 1 <module>
+529 5 from snakehead import log

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -16,17 +17,17 @@ import snakehead;
 namespace snk::format_spec_checks {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 }  // namespace snk::format_spec_checks
 
 export namespace snk::format_spec_checks {
 
 // L4: def one(k: int, spec: str) -> str:
-str one(Int k, str spec);
+str one(std::int64_t k, str spec);
 
 // L19: def mix(h: int, r: str) -> int:
-Int mix(Int h, str r);
+std::int64_t mix(std::int64_t h, str r);
 
 // L23: def main() -> None:
 void main();

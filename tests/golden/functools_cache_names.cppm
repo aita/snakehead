@@ -8,6 +8,7 @@
 // Names of functools and of the built-ins that a cached function's module uses for its own.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -27,16 +28,16 @@ using py::Int, py::Object, py::dict, py::str;
 
 export namespace snk::functools_cache_names {
 
-Int len(str x);
+std::int64_t len(str x);
 
 // L31: class C:
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int cache{};
+    std::int64_t cache{};
 
     // L32: def __init__(self, cache: int) -> None:
-    SNK_SMALL void init_(Int cache);
+    SNK_SMALL void init_(std::int64_t cache);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -55,14 +56,14 @@ inline Int snk_h_misses_h{};
 namespace snk::functools_cache_names {
 
 // L7: @lru_cache(maxsize=2) def f(len: int, int_: str = "a") -> int:
-SNK_SMALL Int _decorated_f(Int len, str snk_u_int_ = "a");
+SNK_SMALL std::int64_t _decorated_f(std::int64_t len, str snk_u_int_ = "a");
 
 }  // namespace snk::functools_cache_names
 
 export namespace snk::functools_cache_names {
 
 // L7: cache(maxsize=2) def f(len: int, int_: str = "a") -> int:
-Int snk_h_cached_f(Int snk_h_how, Int len, str snk_u_int_);
+Int snk_h_cached_f(std::int64_t snk_h_how, std::int64_t len, str snk_u_int_);
 
 // L7: ache(maxsize=2) def f(len: int, int_: str = "a") -> int:
 Int snk_h_value_f(Int len, str snk_u_int_);
@@ -81,14 +82,14 @@ void snk_h_clear_f();
 namespace snk::functools_cache_names {
 
 // L12: @cache def h(x: str) -> int:
-SNK_SMALL Int _decorated_h(str x);
+SNK_SMALL std::int64_t _decorated_h(str x);
 
 }  // namespace snk::functools_cache_names
 
 export namespace snk::functools_cache_names {
 
 // L12: e def h(x: str) -> int:
-Int snk_h_cached_h(Int snk_h_how, str x);
+Int snk_h_cached_h(std::int64_t snk_h_how, str x);
 
 // L12: def h(x: str) -> int:
 Int snk_h_value_h(str x);
@@ -103,10 +104,10 @@ SNK_SMALL Int h(str x);
 void snk_h_clear_h();
 
 // L17: def len(x: str) -> int:
-SNK_SMALL Int len(str x);
+SNK_SMALL std::int64_t len(str x);
 
 // L21: def g(cache: dict[int, int], k: int) -> int:
-SNK_SMALL Int g(dict<Int, Int> cache, Int k);
+SNK_SMALL Int g(dict<Int, Int> cache, std::int64_t k);
 
 // L25: def local() -> int:
 Int local();

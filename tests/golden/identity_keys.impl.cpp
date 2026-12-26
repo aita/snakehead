@@ -34,25 +34,23 @@ SNK_SMALL void Repo::init_(str name)
 }
 
 // L12: @cache def load(self, k: int) -> str:
-SNK_SMALL str Repo::_cached_identity_keys_4_Repo_load(Int k)
+SNK_SMALL str Repo::_cached_identity_keys_4_Repo_load(std::int64_t k)
 {
     SNK_DEF("load", 12, str);
 
-    this->loads = py::counted(this->loads, 1, "Repo.loads");  SNK_ROOTS(this, (str) value_1);
-    // L15: return self.name + str(k)
-    str value_1 = py::format(this->name, k);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
-    return value_1;
+    this->loads = py::counted(this->loads, 1, "Repo.loads");  SNK_ROOTS(this);
+    return py::format(this->name, k);
 }
 
 // L12: cache def load(self, k: int) -> str:
 SNK_SMALL str Repo::load(Int k)
 {
-    SNK_DEF("load", 12, str);  SNK_ROOTS((str) cached_RepoZd_load_1);
+    SNK_DEF("load", 12, str);  SNK_ROOTS(this, k, (str) cached_RepoZd_load_1);
 
     // L12: cache
 
-    str cached_RepoZd_load_1 = identity_keys::snk_h_cached_RepoZd_load(3, this, k);
-            SNK_KEEP(cached_RepoZd_load_1); SNK_CHECK_GC(12);
+    str cached_RepoZd_load_1 = identity_keys::snk_h_cached_RepoZd_load(3, this, k.value());
+            SNK_KEEP(cached_RepoZd_load_1); SNK_DROP(k); SNK_CHECK_GC(12);
     return cached_RepoZd_load_1;
 }
 
@@ -85,12 +83,12 @@ SNK_SMALL Int Repo::forget()
 }
 
 // L12: e def load(self, k: int) -> str:
-str snk_h_cached_RepoZd_load(Int how, Repo* self, Int k)
+str snk_h_cached_RepoZd_load(std::int64_t how, Repo* self, std::int64_t k)
 {
     SNK_LIB_FRAME(str);
 
     std::tuple<Int, Repo*, Int> key = std::tuple<Int, Repo*, Int>{how, self, k};
-            SNK_ROOTS_IN(py::ctx(), self, k, key, (str) item_1);
+            SNK_ROOTS_IN(py::ctx(), self, key, (str) item_1);
 
     if (identity_keys::snk_h_cache_RepoZd_load.contains(key)) {
         identity_keys::snk_h_hits_RepoZd_load += 1;
@@ -118,10 +116,12 @@ str snk_h_cached_RepoZd_load(Int how, Repo* self, Int k)
 // L12: def load(self, k: int) -> str:
 str snk_h_value_RepoZd_load(Repo* self, Int k)
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), self, k);
 
     // L12: cache
-    str cached_RepoZd_load_1 = identity_keys::snk_h_cached_RepoZd_load(3, self, k);  SNK_CHECK(12);
+
+    str cached_RepoZd_load_1 = identity_keys::snk_h_cached_RepoZd_load(3, self, k.value());
+            SNK_CHECK(12);
     return cached_RepoZd_load_1;
 }
 
@@ -144,7 +144,7 @@ void snk_h_clear_RepoZd_load()
 }
 
 // L17: e def note(self) -> "None":
-void snk_h_cached_RepoZd_note(Int how, Repo* self)
+void snk_h_cached_RepoZd_note(std::int64_t how, Repo* self)
 {
     SNK_LIB_FRAME(void);
 

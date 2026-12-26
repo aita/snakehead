@@ -9,6 +9,7 @@
 // where it stands (the statements after it do not run), with CPython's exception and text.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -26,7 +27,7 @@ using py::Int, py::fn, py::str;
 export namespace snk::int_big_conversions {
 
 // L6: def big(n: int) -> int:
-SNK_SMALL Int big(Int n);
+SNK_SMALL Int big(std::int64_t n);
 
 // L10: def huge() -> int:
 SNK_SMALL Int huge();

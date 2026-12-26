@@ -7,6 +7,7 @@
 // Sets of ints changed at random, printed: the table's history shows in the order.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -27,10 +28,10 @@ export namespace snk::set_order {
 struct Rng : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L5: def __init__(self, seed: int) -> None:
-    SNK_SMALL void init_(Int seed);
+    SNK_SMALL void init_(std::int64_t seed);
 
     // L8: def below(self, n: int) -> int:
     SNK_SMALL Int below(Int n);
@@ -39,10 +40,10 @@ struct Rng : Object {
 };
 
 // L13: def digest(s: set[int]) -> int:
-Int digest(set<Int> s);
+std::int64_t digest(set<Int> s);
 
 // L20: def run(seed: int, span: int, steps: int) -> None:
-void run(Int seed, Int span, Int steps);
+void run(std::int64_t seed, Int span, std::int64_t steps);
 
 // L62: def main() -> None:
 void main();

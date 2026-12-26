@@ -34,15 +34,15 @@ bool Key::ne_(Any other)
 }
 
 // L10: def __init__(self, v: int) -> None:
-SNK_SMALL void Key::init_(Int v)
+SNK_SMALL void Key::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L13: def __hash__(self) -> int:
 SNK_SMALL Int Key::hash_()
 {
-    return this->v % 3;
+    return py::small(py::mod64(this->v, 3));
 }
 
 // L16: def __eq__(self, other: Any) -> bool:
@@ -52,7 +52,7 @@ SNK_SMALL bool Key::eq_(Any other)
 
     if (py::any_is_object<Key>(other)) {
         // L18: return self.v == other.v
-        Int tmp_1 = this->v;
+        std::int64_t tmp_1 = this->v;
         Key* tmp_2 = py::unbox_object<Key>(other, nullptr);  SNK_CHECK(18);
         return tmp_1 == tmp_2->v;
     }
@@ -67,7 +67,7 @@ SNK_SMALL bool Ne::ne_(Any other)
     py::print("ne called");
     if (py::any_is_object<Key>(other)) {
         // L26: return self.v != other.v
-        Int tmp_1 = this->v;
+        std::int64_t tmp_1 = this->v;
         Key* tmp_2 = py::unbox_object<Key>(other, nullptr);  SNK_CHECK(26);
         return tmp_1 != tmp_2->v;
     }

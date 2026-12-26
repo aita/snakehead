@@ -32,10 +32,10 @@ export namespace snk::list_of_containers {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L4: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L7: def __eq__(self, o: object) -> bool:
     SNK_SMALL bool eq_(K* o);
@@ -52,10 +52,10 @@ inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L51: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L54: def __eq__(self, o: object) -> bool:
     SNK_SMALL bool eq_(N* o);

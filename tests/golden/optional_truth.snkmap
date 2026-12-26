@@ -1,60 +1,60 @@
 snakehead-sourcemap 1
 file optional_truth.cppm optional_truth.py
 0 72 main()
-54 5 class Node:
+55 5 class Node:
 file optional_truth.impl.cpp optional_truth.py
 0 72 main()
-29 6 def __init__(self, name: str, next: "Node | None") -> None:
-31 7 self.name = name
-32 8 self.next = next
-36 11 def give(s: str | None) -> str | None:
-40 12 print("give", s)
-41 13 return s
-f 37 42 11 give
-45 16 def names(n: Node | None) -> list[str]:
-49 17 out: list[str] = []
-50 18 while n:
-51 19 out.append(n.name)
-52 20 n = n.next
-54 21 return out
-f 46 55 16 names
-58 24 def second(n: Node | None) -> str:
-64 25 if n and n.next and n.next.name:
-68 26 return n.next.name
-72 27 return "none"
-f 59 73 24 second
-76 30 def text(s: str | None) -> str:
-80 31 assert s
-84 32 return s.upper()
-f 77 85 30 text
-88 35 def size(s: str | None) -> int:
-90 36 return len(s) if s else -1
-94 39 def early(s: str | None, k: int | None) -> int:
-96 40 if not s or not k:
-97 41 return 0
-99 42 return len(s) * k
-103 45 def picked(xs: list[str | None]) -> list[str]:
-107 46 return [x.upper() for x in xs if x]
-f 104 114 45 picked
-117 49 def main() -> None:
-126 50 n = Node("a", Node("b", None))
-129 51 print(names(n), names(None), second(n), second(n.next), second(None))
-137 52 print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3), early("ab", None))
-146 53 try:
-147 54 text("")
-l 147 148
-149 56 print("assert")
-l 149 150
-152 57 print(picked(["a", None, "", "b"]))
-156 58 r = "old"
-158 59 r = give(None) or r
-164 60 r = give("new") or r
-169 61 print(r)
-170 62 k = 3
-171 63 k = k and k - 1
-172 64 k = 0 or k
-173 65 print(k)
-174 66 last: str | None = "z"
-176 67 last = last and give(last + "!")
-186 68 print(last)
-f 118 187 49 main
+30 6 def __init__(self, name: str, next: "Node | None") -> None:
+32 7 self.name = name
+33 8 self.next = next
+37 11 def give(s: str | None) -> str | None:
+41 12 print("give", s)
+42 13 return s
+f 38 43 11 give
+46 16 def names(n: Node | None) -> list[str]:
+50 17 out: list[str] = []
+51 18 while n:
+52 19 out.append(n.name)
+53 20 n = n.next
+55 21 return out
+f 47 56 16 names
+59 24 def second(n: Node | None) -> str:
+65 25 if n and n.next and n.next.name:
+69 26 return n.next.name
+73 27 return "none"
+f 60 74 24 second
+77 30 def text(s: str | None) -> str:
+81 31 assert s
+85 32 return s.upper()
+f 78 86 30 text
+89 35 def size(s: str | None) -> int:
+91 36 return len(s) if s else -1
+95 39 def early(s: str | None, k: int | None) -> int:
+97 40 if not s or not k:
+98 41 return 0
+100 42 return len(s) * k
+104 45 def picked(xs: list[str | None]) -> list[str]:
+108 46 return [x.upper() for x in xs if x]
+f 105 115 45 picked
+118 49 def main() -> None:
+127 50 n = Node("a", Node("b", None))
+130 51 print(names(n), names(None), second(n), second(n.next), second(None))
+138 52 print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3), early("ab", None))
+147 53 try:
+148 54 text("")
+l 148 149
+150 56 print("assert")
+l 150 151
+153 57 print(picked(["a", None, "", "b"]))
+157 58 r = "old"
+159 59 r = give(None) or r
+165 60 r = give("new") or r
+170 61 print(r)
+171 62 k = 3
+172 63 k = k and k - 1
+173 64 k = 0 or k
+174 65 print(k)
+175 66 last: str | None = "z"
+177 67 last = last and give(last + "!")
+187 68 print(last)
+f 119 188 49 main

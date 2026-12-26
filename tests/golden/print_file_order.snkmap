@@ -2065,29 +2065,29 @@ l 1664 1677
 1803 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
 1810 19 from io import open as fdopen
 file print_file_order.cppm print_file_order.py
-30 6 class W:
+31 6 class W:
 file print_file_order.impl.cpp print_file_order.py
-30 7 def __init__(self, name: str) -> None:
-34 8 print("make", name)
-f 31 35 7 __init__
-38 10 def write(self, s: str) -> int:
-42 11 os.write(1, b"")
-43 12 return len(s)
-f 39 44 10 write
-47 15 def v(s: str) -> str:
-51 16 print("value", s)
-52 17 return s
-f 48 53 15 v
-56 1 """print(..., file=EXPR): the values before the file, whose making may empty what they read."""
-68 3 import os
-70 20 os.makedirs("build", exist_ok=True)
-72 21 p = "build/cfg"
-75 22 with open(p, "w") as f:
-87 23 f.write("a1b1")
-l 84 88
-91 24 print(open(p).read().replace("1", "3"), end="", file=open(p, "w"))
-117 25 print(open(p).read())
-130 26 print(v("a"), v("b"), sep="-", file=W("w"))
-136 27 os.remove(p)
-f 57 138 1 <module>
-142 1 """print(..., file=EXPR): the values before the file, whose making may empty what they read."""
+31 7 def __init__(self, name: str) -> None:
+35 8 print("make", name)
+f 32 36 7 __init__
+39 10 def write(self, s: str) -> int:
+43 11 os.write(1, b"")
+44 12 return len(s)
+f 40 45 10 write
+48 15 def v(s: str) -> str:
+52 16 print("value", s)
+53 17 return s
+f 49 54 15 v
+57 1 """print(..., file=EXPR): the values before the file, whose making may empty what they read."""
+69 3 import os
+71 20 os.makedirs("build", exist_ok=True)
+73 21 p = "build/cfg"
+76 22 with open(p, "w") as f:
+88 23 f.write("a1b1")
+l 85 89
+92 24 print(open(p).read().replace("1", "3"), end="", file=open(p, "w"))
+118 25 print(open(p).read())
+131 26 print(v("a"), v("b"), sep="-", file=W("w"))
+138 27 os.remove(p)
+f 58 140 1 <module>
+144 1 """print(..., file=EXPR): the values before the file, whose making may empty what they read."""

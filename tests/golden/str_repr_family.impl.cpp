@@ -128,9 +128,9 @@ str Money::format_(str)
 }
 
 // L78: def __init__(self, cents: int) -> None:
-SNK_SMALL void Money::init_(Int cents)
+SNK_SMALL void Money::init_(std::int64_t cents)
 {
-    this->cents = py::stored<Int>(this, cents);
+    this->cents = cents;
 }
 
 // L81: def __repr__(self) -> str:

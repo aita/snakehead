@@ -7,6 +7,7 @@
 // Files the program never names: closed when the statement or the loop is done with them.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -87,13 +88,13 @@ str first(str path)
 }
 
 // L22: def fails(n: int) -> str:
-str fails(Int n)
+str fails(std::int64_t n)
 {
     SNK_DEF("fails", 22, str);
 
     if (n > 0) {
         // L24: raise ValueError(n)
-        SNK_RAISE(py::exception_with<ValueError>(py::box(n)), 24);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(Int(n))), 24);
     }
     return "x";
 }

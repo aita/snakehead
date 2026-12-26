@@ -28,55 +28,43 @@ SNK_SMALL void show(list<str> xs)
 }
 
 // L9: def one(s: str, t: str, n: int, k: int) -> None:
-void one(str s, str t, Int n, Int k)
+void one(str s, str t, std::int64_t n, std::int64_t k)
 {
     SNK_DEF("one", 9, void);
-    SNK_ROOTS(s, t, n, k, (list<str>) tmp_1, (list<str>) tmp_2, (list<str>) tmp_3,
-            (list<str>) tmp_4, (list<str>) tmp_5, (str) tmp_6, (str) tmp_7, (str) tmp_8,
-            (str) tmp_9, (str) tmp_10, (str) tmp_11, (str) tmp_12, (str) tmp_13, (str) tmp_14,
-            (str) value_1, (str) value_2, (py::shadow::ErasedWide) held, (Int) step, (str) part,
-            (str) whole);
+    SNK_ROOTS(s, t, (list<str>) tmp_1, (list<str>) tmp_2, (list<str>) tmp_3, (str) tmp_4,
+            (str) tmp_5, (str) tmp_6, (str) tmp_7, (str) tmp_8, (str) tmp_9, (str) value_1,
+            (str) value_2, (py::shadow::ErasedWide) held, (Int) step, (str) part, (str) whole);
 
     str_sized::show(s.split());  SNK_CHECK_GC(10);
-    // L11: show(s.split(None, n))
-    list<str> tmp_1 = s.split_whitespace(n, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    str_sized::show(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(11);
-    // L12: show(s.rsplit(None, n))
-    list<str> tmp_2 = s.split_whitespace(n, true);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-    str_sized::show(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(12);
+    str_sized::show(s.split_whitespace(n, false));  SNK_CHECK_GC(11);
+    str_sized::show(s.split_whitespace(n, true));  SNK_CHECK_GC(12);
     str_sized::show(s.splitlines());  SNK_CHECK_GC(13);
     str_sized::show(s.splitlines(true));  SNK_CHECK_GC(14);
     if (py::len(t) != 0) {
         // L16: show(s.split(t))
-        list<str> tmp_3 = s.split(t);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-        str_sized::show(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(16);
+        list<str> tmp_1 = s.split(t);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+        str_sized::show(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(16);
         // L17: show(s.split(t, n))
-        list<str> tmp_4 = s.split(t, n);  SNK_KEEP(tmp_4); SNK_CHECK_GC(17);
-        str_sized::show(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(17);
+        list<str> tmp_2 = s.split(t, n);  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
+        str_sized::show(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(17);
         // L18: show(s.rsplit(t, n))
-        list<str> tmp_5 = s.rsplit(t, n);  SNK_KEEP(tmp_5); SNK_CHECK_GC(18);
-        str_sized::show(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(18);
+        list<str> tmp_3 = s.rsplit(t, n);  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+        str_sized::show(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(18);
     }
-    // L19: show([s.replace("", t), s.replace("", t, n), s.replace(t, "é-", n), s.strip(t),
-    //         s.lstrip(t), s.rstrip(t)])
-    str tmp_6 = s.replace("", t);  SNK_KEEP(tmp_6); SNK_GC();
-    str tmp_7 = s.replace("", t, n);  SNK_KEEP(tmp_7); SNK_CHECK_GC(19);
-    str tmp_8 = s.replace(t, "é-", n);  SNK_KEEP(tmp_8); SNK_CHECK_GC(19);
-    str_sized::show(list<str>{tmp_6, tmp_7, tmp_8, s.strip(t), s.lstrip(t), s.rstrip(t)});
-            SNK_DROP(tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(19);
+    str_sized::show(list<str>{s.replace("", t), s.replace("", t, n), s.replace(t, "é-", n),
+            s.strip(t), s.lstrip(t), s.rstrip(t)});  SNK_CHECK_GC(19);
     // L20: show([s.expandtabs(n), s.expandtabs(), s.center(k), s.ljust(k, "é"), s.rjust(k,
     //         "😀"), s.zfill(k), s * n, t * k])
-    str tmp_9 = s.expandtabs(n);  SNK_KEEP(tmp_9); SNK_CHECK_GC(20);
-    str tmp_10 = s.expandtabs();  SNK_KEEP(tmp_10); SNK_GC();
-    str tmp_11 = s.center(k);  SNK_KEEP(tmp_11); SNK_CHECK_GC(20);
-    str tmp_12 = s.ljust(k, "é");  SNK_KEEP(tmp_12); SNK_CHECK_GC(20);
-    str tmp_13 = s.rjust(k, "😀");  SNK_KEEP(tmp_13); SNK_CHECK_GC(20);
-    str tmp_14 = s.zfill(k);  SNK_KEEP(tmp_14); SNK_CHECK_GC(20);
+    str tmp_4 = s.expandtabs(n);  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+    str tmp_5 = s.expandtabs();  SNK_KEEP(tmp_5); SNK_GC();
+    str tmp_6 = s.center(k);  SNK_KEEP(tmp_6); SNK_GC();
+    str tmp_7 = s.ljust(k, "é");  SNK_KEEP(tmp_7); SNK_CHECK_GC(20);
+    str tmp_8 = s.rjust(k, "😀");  SNK_KEEP(tmp_8); SNK_CHECK_GC(20);
+    str tmp_9 = s.zfill(k);  SNK_KEEP(tmp_9); SNK_GC();
     str value_1 = s * n;  SNK_KEEP(value_1); SNK_CHECK_GC(20);
     str value_2 = t * k;  SNK_KEEP(value_2); SNK_DROP(t); SNK_CHECK_GC(20);
-    str_sized::show(list<str>{tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, value_1, value_2});
-            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_9, value_1, value_2);
-            SNK_CHECK(20);
+    str_sized::show(list<str>{tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, value_1, value_2});
+            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, value_1, value_2); SNK_CHECK(20);
     str_sized::show(list<str>{s.upper(), s.lower(), s.title(), s.capitalize(), s.swapcase()});
             SNK_CHECK_GC(21);
     {
@@ -152,8 +140,7 @@ void main()
                 }
             }
             str_sized::one(py::own::share(s, s_room), py::own::share(t, t_room),
-                    py::small(py::mod64(i, 7) - 1), py::small(py::mod64(i, 31)));
-                    SNK_DROP(s, t); SNK_CHECK(40);
+                    py::mod64(i, 7) - 1, py::mod64(i, 31));  SNK_DROP(s, t); SNK_CHECK(40);
         }
     }
 }

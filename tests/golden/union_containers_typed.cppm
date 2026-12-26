@@ -246,40 +246,40 @@ inline bool snk_h_set_x{};
 inline Optional<list<E>> bb = Optional<list<E>>{std::monostate{}};
 
 // L22: def a(n: int) -> list[tuple[int, str]] | None:
-SNK_SMALL Optional<list<std::pair<Int, str>>> a(Int n);
+SNK_SMALL Optional<list<std::pair<Int, str>>> a(std::int64_t n);
 
 // L26: def b(n: int) -> list[E] | None:
-SNK_SMALL Optional<list<E>> b(Int n);
+SNK_SMALL Optional<list<E>> b(std::int64_t n);
 
 // L30: def c(n: int) -> dict[str, E] | None:
-SNK_SMALL Optional<dict<str, E>> c(Int n);
+SNK_SMALL Optional<dict<str, E>> c(std::int64_t n);
 
 // L34: def d(n: int) -> dict[E, int] | int:
-SNK_SMALL std::variant<dict<E, Int>, Int> d(Int n);
+SNK_SMALL std::variant<dict<E, Int>, Int> d(std::int64_t n);
 
 // L38: def e(n: int) -> dict[str, tuple[int, float]] | None:
-SNK_SMALL Optional<dict<str, std::pair<Int, double>>> e(Int n);
+SNK_SMALL Optional<dict<str, std::pair<Int, double>>> e(std::int64_t n);
 
 // L42: def g(n: int) -> list[list[tuple[E, int]]] | str:
-SNK_SMALL std::variant<list<list<std::pair<E, Int>>>, str> g(Int n);
+SNK_SMALL std::variant<list<list<std::pair<E, Int>>>, str> g(std::int64_t n);
 
 // L46: def h(n: int) -> list[I] | None:
-SNK_SMALL Optional<list<I>> h(Int n);
+SNK_SMALL Optional<list<I>> h(std::int64_t n);
 
 // L50: def i(n: int) -> list[S] | None:
-SNK_SMALL Optional<list<S>> i(Int n);
+SNK_SMALL Optional<list<S>> i(std::int64_t n);
 
 // L54: def j(n: int) -> set[E] | None:
-SNK_SMALL Optional<set<E>> j(Int n);
+SNK_SMALL Optional<set<E>> j(std::int64_t n);
 
 // L58: def k(n: int) -> list[E | None] | None:
-SNK_SMALL Optional<list<Optional<E>>> k(Int n);
+SNK_SMALL Optional<list<Optional<E>>> k(std::int64_t n);
 
 // L62: def m(n: int) -> list[bool] | None:
-SNK_SMALL Optional<list<bool>> m(Int n);
+SNK_SMALL Optional<list<bool>> m(std::int64_t n);
 
 // L66: def o(n: int) -> tuple[list[E], bool] | None:
-SNK_SMALL Optional<std::pair<list<E>, bool>> o(Int n);
+SNK_SMALL Optional<std::pair<list<E>, bool>> o(std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -24,7 +24,7 @@ using py::Int;
 constexpr const char* snk_file_ = "numbers.py";
 
 // L9: def ratio(a: int, b: int) -> float:
-SNK_SMALL double ratio(Int a, Int b)
+SNK_SMALL double ratio(std::int64_t a, std::int64_t b)
 {
     SNK_DEF_LEAF("ratio", 9, double);
 
@@ -41,7 +41,7 @@ void main()
 
     std::int64_t big = std::int64_t{9007199254740993};
     // L15: print(ratio(big, 3), ratio(18014398509481983, 9007199254740991), ratio(1, 3))
-    double ratio_1 = numbers::ratio(py::small(big), 3);  SNK_CHECK(15);
+    double ratio_1 = numbers::ratio(big, 3);  SNK_CHECK(15);
     double ratio_2 = numbers::ratio(std::int64_t{18014398509481983},
             std::int64_t{9007199254740991});  SNK_CHECK(15);
     double ratio_3 = numbers::ratio(1, 3);  SNK_CHECK(15);

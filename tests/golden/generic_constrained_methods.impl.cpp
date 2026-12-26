@@ -11,6 +11,7 @@
 // specialisation of the member template, and calls name their type arguments.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module generic_constrained_methods;
@@ -23,9 +24,9 @@ namespace py = snakehead;
 using py::Int, py::list, py::str;
 
 // L28: def __init__(self, n: int) -> None:
-SNK_SMALL void Counter::init_(Int n)
+SNK_SMALL void Counter::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = py::small(n);
 }
 
 // L36: def main() -> None:

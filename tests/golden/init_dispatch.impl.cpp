@@ -50,13 +50,13 @@ SNK_SMALL str Derived::describe()
 }
 
 // L29: def __init__(self, n: int) -> None:
-void Widget::init_(Int n)
+void Widget::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 29, void);
 
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->label = py::stored<str>(this, "");
-    this->size = 0;  SNK_ROOTS(this, n, (str) label_of_1, (fn<Int(Int)>) grow, (Int) result_1);
+    this->size = 0;  SNK_ROOTS(this, (str) label_of_1, (fn<Int(Int)>) grow, (Int) result_1);
     // L33: self.label = label_of(self)
     str label_of_1 = init_dispatch::label_of(this);  SNK_KEEP(label_of_1); SNK_CHECK_GC(33);
     this->label = py::stored<str>(this, label_of_1);  SNK_DROP(label_of_1);
@@ -64,7 +64,7 @@ void Widget::init_(Int n)
     fn<Int(Int)> grow = grow_closure_0{this};  SNK_KEEP(grow);
 
     // L38: self.size = grow(n)
-    Int result_1 = grow(n);  SNK_KEEP(result_1); SNK_DROP(grow, n); SNK_CHECK_GC(38);
+    Int result_1 = grow(Int(n));  SNK_KEEP(result_1); SNK_DROP(grow); SNK_CHECK_GC(38);
     this->size = py::stored<Int>(this, result_1);
 }
 
@@ -75,7 +75,7 @@ str Widget::kind()
 }
 
 // L43: def scale(self) -> int:
-Int Widget::scale()
+std::int64_t Widget::scale()
 {
     return 1;
 }
@@ -87,7 +87,7 @@ SNK_SMALL str BigWidget::kind()
 }
 
 // L51: def scale(self) -> int:
-SNK_SMALL Int BigWidget::scale()
+SNK_SMALL std::int64_t BigWidget::scale()
 {
     return 10;
 }
@@ -205,9 +205,9 @@ SNK_SMALL void Box::init_(list<Int> xs)
 
     // L124: self.n = xs[0] + grow_list(xs)
     Int item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 124);  SNK_ROOTS(this, item_1, (Int) grow_list_1);
-    Int grow_list_1 = init_dispatch::grow_list(xs);  SNK_KEEP(grow_list_1); SNK_GC();
-    this->n = py::stored<Int>(this, item_1 + grow_list_1);
+    SNK_REQUIRE(xs.item(0, item_1), 124);  SNK_ROOTS(this, item_1);
+    std::int64_t grow_list_1 = init_dispatch::grow_list(xs);  SNK_GC();
+    this->n = py::stored<Int>(this, item_1 + py::small(grow_list_1));
 }
 
 // L128: def __init__(self, n: int) -> None:
@@ -223,9 +223,9 @@ SNK_SMALL void FromOrder::init_(list<Int> xs)
 
     // L134: super().__init__(xs[0] + grow_list(xs))
     Int item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 134);  SNK_ROOTS(this, item_1, (Int) grow_list_1);
-    Int grow_list_1 = init_dispatch::grow_list(xs);  SNK_KEEP(grow_list_1); SNK_GC();
-    Counted::init_(item_1 + grow_list_1);  SNK_GC();
+    SNK_REQUIRE(xs.item(0, item_1), 134);  SNK_ROOTS(this, item_1);
+    std::int64_t grow_list_1 = init_dispatch::grow_list(xs);  SNK_GC();
+    Counted::init_(item_1 + py::small(grow_list_1));  SNK_GC();
 }
 
 // L138: def __init__(self, xs: list[int]) -> None:
@@ -247,8 +247,8 @@ Int grow_closure_0::operator()(Int k)
     SNK_DEF("grow", 35, Int);
 
     // L36: return self.scale() * k
-    Int scale_1 = self_->scale();
-    return scale_1 * k;
+    std::int64_t scale_1 = self_->scale();
+    return py::small(scale_1) * k;
 }
 
 // L24: def label_of(w: "Widget") -> str:
@@ -262,10 +262,10 @@ SNK_SMALL str label_of(Widget* w)
 }
 
 // L117: def grow_list(xs: list[int]) -> int:
-SNK_SMALL Int grow_list(list<Int> xs)
+SNK_SMALL std::int64_t grow_list(list<Int> xs)
 {
     xs.append(1);
-    return py::len(xs);
+    return py::len(xs).value();
 }
 
 // L142: def main() -> None:

@@ -34,21 +34,21 @@ void Board::init_()
 }
 
 // L11: def put(self, row: int, col: int, value: int) -> None:
-SNK_SMALL void Board::put(Int row, Int col, Int value)
+SNK_SMALL void Board::put(std::int64_t row, std::int64_t col, std::int64_t value)
 {
     SNK_DEF_LEAF("put", 11, void);
 
-    SNK_REQUIRE(this->cells.put(py::own::add<1>(row * Int(::snk::arcade::SIZE), col), value), 12);
+    SNK_REQUIRE(this->cells.put(row * ::snk::arcade::SIZE + col, py::small(value)), 12);
 }
 
 // L14: def get(self, row: int, col: int) -> int:
-SNK_SMALL Int Board::get(Int row, Int col)
+SNK_SMALL Int Board::get(std::int64_t row, std::int64_t col)
 {
     SNK_DEF_LEAF("get", 14, Int);
 
     // L15: return self.cells[row * SIZE + col]
     Int item_1{};
-    SNK_REQUIRE(this->cells.item(py::own::add<1>(row * Int(::snk::arcade::SIZE), col), item_1), 15);
+    SNK_REQUIRE(this->cells.item(row * ::snk::arcade::SIZE + col, item_1), 15);
     return item_1;
 }
 

@@ -8,6 +8,7 @@
 // refuses, a lower limit, a higher one.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module recursion_limit;
@@ -24,10 +25,10 @@ using py::Int;
 export namespace snk::recursion_limit {
 
 // L7: def down(n: int) -> int:
-Int down(Int n);
+Int down(std::int64_t n);
 
 // L11: def lowered(n: int) -> None:
-void lowered(Int n);
+void lowered(std::int64_t n);
 
 // L21: def main() -> None:
 void main();

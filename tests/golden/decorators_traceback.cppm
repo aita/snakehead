@@ -9,6 +9,7 @@
 // function's; the last exception is uncaught.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_traceback;
@@ -76,7 +77,7 @@ SNK_SMALL Int _decorated_other(Int x);
 export namespace snk::decorators_traceback {
 
 // L39: def show(f: Callable[[int], int], x: int) -> None:
-void show(fn<Int(Int)> f, Int x);
+void show(fn<Int(Int)> f, std::int64_t x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

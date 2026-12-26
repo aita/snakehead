@@ -10,6 +10,7 @@
 // checked (CPython raises AttributeError or TypeError there).
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -25,13 +26,13 @@ using py::AttributeError, py::Int, py::TypeError, py::none, py::str;
 constexpr const char* snk_file_ = "global_narrowed_again.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void C::init_(Int n)
+SNK_SMALL void C::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def low(self) -> int:
-SNK_SMALL Int D::low()
+SNK_SMALL std::int64_t D::low()
 {
     return -this->n;
 }
@@ -54,14 +55,14 @@ str kept()
     global_narrowed_again::LAST = py::stored_global<C*>(py::init(py::make<C>(), 1));
     global_narrowed_again::U = py::stored_global<std::variant<Int, str, std::monostate>>(
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 5});
-            SNK_ROOTS(result, (Int) n, (str) tmp_1);
+            SNK_ROOTS(result, (str) tmp_1);
     if (global_narrowed_again::LAST != none) {
-        Int n = global_narrowed_again::LAST->n;  SNK_KEEP(n);
+        std::int64_t n = global_narrowed_again::LAST->n;
         global_narrowed_again::clear();
         SNK_TRY {
             // L33: return str(LAST.n)
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_again::LAST, "n"), 33);
-            str tmp_1 = py::to_str(py::not_none(global_narrowed_again::LAST)->n);
+            str tmp_1 = py::to_str(Int(py::not_none(global_narrowed_again::LAST)->n));
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
             result = tmp_1;  SNK_KEEP(result);
             returning = true;
@@ -76,25 +77,24 @@ str kept()
 }
 
 // L39: def sub() -> int:
-Int sub()
+std::int64_t sub()
 {
-    SNK_DEF("sub", 39, Int);
+    SNK_DEF("sub", 39, std::int64_t);
 
-    Int result = 0;
+    std::int64_t result = 0;
     bool returning = false;
     global_narrowed_again::LAST = py::stored_global<C*>(py::init(py::make<D>(), 4));
-            SNK_ROOTS(result, (Int) k);
     if (py::is<D>(global_narrowed_again::LAST)) {
         // L43: k = LAST.low()
         SNK_REQUIRE((py::narrowed_ok<D, C>(global_narrowed_again::LAST, nullptr, "low", false)),
                 43);
-        Int k = py::narrowed_cast<D, C>(global_narrowed_again::LAST)->low();  SNK_KEEP(k);
+        std::int64_t k = py::narrowed_cast<D, C>(global_narrowed_again::LAST)->low();
         global_narrowed_again::clear();
         SNK_TRY {
             // L46: return LAST.low()
             SNK_REQUIRE((py::narrowed_ok<D, C>(global_narrowed_again::LAST, nullptr, "low", false)),
                     46);
-            result = py::narrowed_cast<D, C>(global_narrowed_again::LAST)->low();  SNK_KEEP(result);
+            result = py::narrowed_cast<D, C>(global_narrowed_again::LAST)->low();
             returning = true;
         } SNK_EXCEPT(AttributeError, e) {
             returning = false;
@@ -152,7 +152,7 @@ void snk_h_top()
     str kept_1 = global_narrowed_again::kept();  SNK_CHECK(53);
     py::print(kept_1);  SNK_CHECK_GC(53);
     // L54: print(sub())
-    Int sub_1 = global_narrowed_again::sub();  SNK_CHECK(54);
+    std::int64_t sub_1 = global_narrowed_again::sub();  SNK_CHECK(54);
     py::print(sub_1);  SNK_CHECK_GC(54);
     global_narrowed_again::LAST = py::stored_global<C*>(py::init(py::make<C>(), 2));
     if (global_narrowed_again::LAST != none) {

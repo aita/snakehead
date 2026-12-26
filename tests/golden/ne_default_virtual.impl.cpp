@@ -11,6 +11,7 @@
 // takes Any, and a __ne__ that takes object and narrows it to the base class.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module ne_default_virtual;
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::ne_default_virtual {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list;
+using py::Any, py::list;
 
 constexpr const char* snk_file_ = "ne_default_virtual.py";
 
@@ -31,9 +32,9 @@ bool Base::ne_(Any other)
 }
 
 // L10: def __init__(self, v: int) -> None:
-SNK_SMALL void Base::init_(Int v)
+SNK_SMALL void Base::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L13: def __eq__(self, other: object) -> bool:
@@ -50,7 +51,7 @@ SNK_SMALL bool Sub::ne_(Any other)
     py::print("Sub.__ne__");
     if (py::any_is_object<Base>(other)) {
         // L23: return self.v != other.v
-        Int tmp_1 = this->v;
+        std::int64_t tmp_1 = this->v;
         Base* tmp_2 = py::unbox_object<Base>(other, nullptr);  SNK_CHECK(23);
         return tmp_1 != tmp_2->v;
     }
@@ -64,9 +65,9 @@ bool AnyBase::ne_(Any other)
 }
 
 // L32: def __init__(self, v: int) -> None:
-SNK_SMALL void AnyBase::init_(Int v)
+SNK_SMALL void AnyBase::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L35: def __eq__(self, other: Any) -> bool:
@@ -76,7 +77,7 @@ SNK_SMALL bool AnyBase::eq_(Any other)
 
     if (py::any_is_object<AnyBase>(other)) {
         // L37: return self.v == other.v
-        Int tmp_1 = this->v;
+        std::int64_t tmp_1 = this->v;
         AnyBase* tmp_2 = py::unbox_object<AnyBase>(other, nullptr);  SNK_CHECK(37);
         return tmp_1 == tmp_2->v;
     }
@@ -92,7 +93,7 @@ bool Typed::ne_(Any other)
     // L44: return not isinstance(other, AnyBase) or self.v != other.v
     bool or_1 = !py::any_is_object<AnyBase>(other);
     if (!or_1) {
-        Int tmp_1 = this->v;
+        std::int64_t tmp_1 = this->v;
         AnyBase* tmp_2 = py::unbox_object<AnyBase>(other, nullptr);  SNK_CHECK(44);
         or_1 = tmp_1 != tmp_2->v;
     }

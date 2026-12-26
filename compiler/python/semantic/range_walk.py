@@ -22,6 +22,7 @@ from hir.hir import (
     BoolOp,
     Builtin,
     Call,
+    Callee,
     CallValue,
     CBuiltin,
     Chain,
@@ -327,6 +328,8 @@ class Value:
 
 Text = Callable[[int, int], str]
 FieldRange = Callable[[Cls, FieldRec], Range | None]  # a field's range over the whole program (field_ranges.py)
+GivenRange = Callable[[Var], Range | None]  # a parameter's, where every call of the function is known
+ResultRange = Callable[[Callee], Range | None]  # a call's result
 
 
 class Walk:
@@ -336,6 +339,8 @@ class Walk:
         self.ranges = ranges
         self.enums = enums
         self.fields = fields
+        self.param_range: GivenRange | None = None
+        self.gives: ResultRange | None = None
         self.ints: Ints = ranges.ints
         self.folding = Folding(ranges.ints)
         self.text = text
@@ -396,6 +401,10 @@ class Walk:
     def field_range(self, c: Cls, f: FieldRec) -> Range | None:
         fields = self.fields
         return None if fields is None or f.ty != TInt() else fields(c, f)
+
+    def result_range(self, c: Callee) -> Range | None:
+        gives = self.gives
+        return None if gives is None else gives(c)
 
     def fixed(self, r: Range) -> Info:
         return Info(r, self.ranges.held(r))
@@ -496,6 +505,10 @@ class Walk:
                 return self.fixed(self.ranges.neg(ia.range)) if folded is None else self.point(folded)
             case Call(CBuiltin(made), args):
                 return self.builtin(facts, x, made, args)
+            case Call(callee, args) if x.ty == TInt() and self.result_range(callee) is not None:
+                self.each(facts, args)
+                r = self.result_range(callee)
+                return self.by_type(x) if r is None else self.fixed(r)
             case Widen(y):
                 i = self.expr(facts, y)
                 r = self.type_range(y.ty)
@@ -599,7 +612,11 @@ class Walk:
             return Info(no_range(""), TAGGED)
         name = f"`{v.name}`"
         base = no_range(name + " is a local of the enclosing function")
-        if v.is_global:
+        given = self.param_range
+        known = None if given is None or v.is_global or v.boxed or v.id not in self.params else given(v)
+        if known is not None:
+            base = known
+        elif v.is_global:
             base = no_range(name + " is a module variable")
         elif v.boxed:
             base = no_range(name + " is shared with a closure that assigns it")
@@ -610,7 +627,7 @@ class Walk:
         elif v.id in self.locals:
             base = no_range(name + " has no range")
         r = cut(facts, v.id, base) if factable(v) else base
-        i = Info(r, self.ranges.held(r) if v.id in self.env and v.id in self.machine else TAGGED)
+        i = Info(r, self.ranges.held(r) if known is not None or v.id in self.env and v.id in self.machine else TAGGED)
         if self.report and (r.lo != base.lo or r.hi != base.hi):
             self.reads.append(Value(line, col, i))
         return i
@@ -1031,10 +1048,14 @@ class Analysis:
         params: list[Var],
         body: list[Stmt],
         fields: FieldRange | None = None,
+        given: GivenRange | None = None,
+        gives: ResultRange | None = None,
     ) -> None:
         self.ranges = ranges
         self.body = body
         self.walk = Walk(ranges, text, enums, fields)
+        self.walk.param_range = given
+        self.walk.gives = gives
         self.order: list[int] = []  # the analysed locals, by their first definitions
         self.deps: dict[int, list[int]] = {}
         self.how: dict[int, How] = {}

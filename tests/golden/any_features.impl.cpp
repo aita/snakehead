@@ -48,7 +48,7 @@ SNK_SMALL void Node::take(Any v)
 }
 
 // L25: def data_or(self, default: int) -> int:
-SNK_SMALL Int Node::data_or(Int default_)
+SNK_SMALL Int Node::data_or(std::int64_t default_)
 {
     SNK_DEF("data_or", 25, Int);
 
@@ -57,7 +57,7 @@ SNK_SMALL Int Node::data_or(Int default_)
         Int tmp_1 = py::unbox_int(this->data, "field 'data' of 'Node'");  SNK_CHECK(27);
         return tmp_1;
     }
-    return default_;
+    return py::small(default_);
 }
 
 values::values() {}
@@ -166,12 +166,12 @@ str kind_of(Any v)
 
 // L69: @noalloc
 // L70: def tag(n: int) -> Any:
-SNK_SMALL Any tag(Int n)
+SNK_SMALL Any tag(std::int64_t n)
 {
     SNK_DEF("tag", 70, Any);
 
     if (n > 0) {
-        return py::box(n);
+        return py::box(Int(n));
     }
     return Any();
 }

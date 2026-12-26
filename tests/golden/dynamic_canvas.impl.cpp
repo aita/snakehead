@@ -60,7 +60,7 @@ void Canvas::clear(std::tuple<Int, Int, Int> rgb)
 }
 
 // L31: def column(self, x, top, bottom, tex, u, shade):
-void Canvas::column(Int x, double top, double bottom, bytes tex, Int u, double shade)
+void Canvas::column(Int x, double top, double bottom, bytes tex, std::int64_t u, double shade)
 {
     SNK_DEF("column", 31, void);
 
@@ -89,17 +89,16 @@ void Canvas::column(Int x, double top, double bottom, bytes tex, Int u, double s
     Int y_from_1 = y0;
     Int y_to_1 = y1;
     py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
-            SNK_GC_WITH(this, tex, u, w, buf, base, y_range_1);
+            SNK_GC_WITH(this, tex, w, buf, base, y_range_1);
     {
         Int y;
         for (; y_range_1.next(y); ) {
-                    SNK_GC_WITH(this, tex, u, w, buf, base, y_range_1, y); SNK_POLL(42);
+                    SNK_GC_WITH(this, tex, w, buf, base, y_range_1, y); SNK_POLL(42);
             // L43: c = int(tex[(int(v) & 15) * size + u] * shade)
             Int tmp_3 = py::to_int(v);  SNK_CHECK(43);
             Int item_1{};
-            SNK_REQUIRE(
-                    tex.item(py::small(static_cast<std::int64_t>(tmp_3.low_bits() & 15ULL) * size) +
-                    u, item_1), 43);
+            SNK_REQUIRE(tex.item(static_cast<std::int64_t>(tmp_3.low_bits() & 15ULL) * size + u,
+                    item_1), 43);
             double value_2{};
             SNK_REQUIRE(py::to_float(item_1, value_2), 43);
             Int c = py::to_int(value_2 * shade);  SNK_CHECK(43);
@@ -155,11 +154,11 @@ void Canvas::rect(Int x0, Int y0, Int x1, Int y1, std::tuple<Int, Int, Int> rgb)
 }
 
 // L66: def blend(self, x, y, rgb, a):
-void Canvas::blend(Int x, Int y, std::tuple<Int, Int, Int> rgb, double a)
+void Canvas::blend(std::int64_t x, std::int64_t y, std::tuple<Int, Int, Int> rgb, double a)
 {
     SNK_DEF("blend", 66, void);
 
-    Int i = py::own::mul<1>(py::own::add<1>(y * this->w, x), Int(3));
+    Int i = py::own::mul<1>(py::own::add<1>(py::small(y) * this->w, py::small(x)), Int(3));
             SNK_ROOTS(this, rgb, i, (Int) old);
     for (std::int64_t k = 0; k < 3; k++) {  SNK_GC();
         // L69: old = self.buf[i + k]
@@ -238,8 +237,7 @@ void main()
             double div_2{};
             SNK_REQUIRE(py::div(1.0, dist, div_2), 86);
             c->column(x_big_1, 20.0 - half, 20.0 + half, tex,
-                    py::small(static_cast<std::int64_t>(x_big_1.low_bits() & 15ULL)), div_2);
-                    SNK_CHECK(86);
+                    static_cast<std::int64_t>(x_big_1.low_bits() & 15ULL), div_2);  SNK_CHECK(86);
             SNK_REQUIRE(c->depth.put(x_big_1, dist), 87);
         }
                 SNK_GC();

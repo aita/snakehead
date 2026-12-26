@@ -22,9 +22,9 @@ using py::Any, py::Int, py::Iterator, py::bytearray, py::bytes, py::list, py::st
 constexpr const char* snk_file_ = "dynamic_bytes_basics.py";
 
 // L22: def f(x: bytes) -> int:
-SNK_SMALL Int f(bytes x)
+SNK_SMALL std::int64_t f(bytes x)
 {
-    return py::len(x);
+    return py::len(x).value();
 }
 
 // L26: def g(x: bytearray) -> None:
@@ -52,10 +52,10 @@ void snk_h_top()
                     (Any) tmp_2, (Any) held14, (Int) held14_2, (Any) held14_3, (Any) held14_4,
                     (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) held19,
                     (Any) held19_2, (Any) held19_3, (Any) held19_4, (Any) held19_5, (Any) held19_6,
-                    (bytes) tmp_8, (Int) snk_u, (bytearray) tmp_12, (str) tmp_13, (Any) tmp_15,
-                    (Any) tmp_16, (Any) tmp_18, (Any) tmp_19, (bytes) held35, (Any) held35_6,
-                    (Any) held35_7, (bytes) held36, (bytes) held36_2, (Any) held36_3,
-                    (Any) held36_4, (Any) held36_5, (Any) held36_6);
+                    (bytes) tmp_8, (bytearray) tmp_12, (str) tmp_13, (Any) tmp_15, (Any) tmp_16,
+                    (Any) tmp_18, (Any) tmp_19, (bytes) held35, (Any) held35_6, (Any) held35_7,
+                    (bytes) held36, (bytes) held36_2, (Any) held36_3, (Any) held36_4,
+                    (Any) held36_5, (Any) held36_6);
     dynamic_bytes_basics::name = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_bytes_basics::ba = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_bytes_basics::name = py::stored_global<Any>(py::box(py::bytes_literal<"POSS">()));
@@ -150,7 +150,7 @@ void snk_h_top()
     // L30: print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba,
     //         bytearray))
     bytes tmp_8 = py::dyn::to_bytes(dynamic_bytes_basics::name);  SNK_KEEP(tmp_8); SNK_CHECK_GC(30);
-    Int snk_u = dynamic_bytes_basics::f(tmp_8);  SNK_KEEP(snk_u);
+    std::int64_t snk_u = dynamic_bytes_basics::f(tmp_8);
     bool tmp_9 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
             {dynamic_bytes_basics::name, py::box(str("bytes"))}));  SNK_CHECK_GC(30);

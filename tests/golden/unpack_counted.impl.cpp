@@ -112,13 +112,13 @@ std::pair<Int, Int> size(str s)
 }
 
 // L31: def attempt(k: int) -> None:
-void attempt(Int k)
+void attempt(std::int64_t k)
 {
     SNK_DEF("attempt", 31, void);
 
     list<Int> xs{1, 2, 3};
-            SNK_ROOTS(k, xs, (tuple_of<Int>) t, (dict<str, Int>) d, (list<Int>) one, (Int) a,
-                    (Int) b, (list<Int>) unpacked38_12, (list<Int>) unpacked40_12,
+            SNK_ROOTS(xs, (tuple_of<Int>) t, (dict<str, Int>) d, (list<Int>) one, (Int) a, (Int) b,
+                    (list<Int>) unpacked38_12, (list<Int>) unpacked40_12,
                     (tuple_of<Int>) unpacked42_12, (str) c, (str) e, (dict<str, Int>) unpacked44_12,
                     (list<str>) items44_12, (str) part_item, (list<Int>) items46_12,
                     (list<Int>) items48_12, (Iterator<Int>*) unpacked50_12, (list<Int>) items50_12,
@@ -437,7 +437,7 @@ void attempt(Int k)
             }
                     SNK_DROP(c, e);
         }
-        py::print("no error", k);  SNK_CHECK_GC(61);
+        py::print("no error", k);  SNK_GC();
     } SNK_EXCEPT(ValueError, err) {
         py::print(k, py::text_of_exception(err));  SNK_CHECK_GC(63);
     } SNK_END_TRY
@@ -706,7 +706,7 @@ void main()
     for (std::int64_t z = 0; z < 12; ) {  SNK_GC_POLL(90);
         const std::int64_t z_end_1 = py::range_block_end(z, 12, 1);
         for (; z < z_end_1; z++) {  SNK_GC();
-            unpack_counted::attempt(py::small(z));  SNK_CHECK(91);
+            unpack_counted::attempt(z);  SNK_CHECK(91);
         }
     }
 }

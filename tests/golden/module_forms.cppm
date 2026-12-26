@@ -228,10 +228,10 @@ struct C : Object {
 struct Clock : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int t{};
+    std::int64_t t{};
 
     // L67: def __init__(self, t: int) -> None:
-    SNK_SMALL void init_(Int t);
+    SNK_SMALL void init_(std::int64_t t);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -290,7 +290,7 @@ list<Int> snk_h_ov1_apply(fn<Int(Int)> f, tuple_of<Int> xs);
 list<Int> snk_h_ov2_apply(fn<Int(Int)> f, Iterator<Int>* xs);
 
 // L57: def shadow(t: list[int], field: int) -> int:
-SNK_SMALL Int shadow(list<Int> t, Int field);
+SNK_SMALL Int shadow(list<Int> t, std::int64_t field);
 
 // L83: def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
 template <R_protocol R_r> str go(R_r r, Int u, str m)

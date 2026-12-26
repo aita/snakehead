@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -26,12 +27,12 @@ export namespace snk::or_and_values {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<C> next{};
     list<str> tags{};
 
     // L5: def __init__(self, n: int, next: "C | None" = None) -> None:
-    SNK_SMALL void init_(Int n, C* next = nullptr);
+    SNK_SMALL void init_(std::int64_t n, C* next = nullptr);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -40,10 +41,10 @@ struct C : Object {
 struct Sized : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L12: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L15: def __len__(self) -> int:
     SNK_SMALL Int snk_u_ZuZulen_Zu();
@@ -75,13 +76,13 @@ SNK_SMALL str last(str a, str b, str c);
 SNK_SMALL list<Int> both(list<Int> xs, list<Int> ys);
 
 // L51: def boolean(a: int, b: int) -> bool:
-SNK_SMALL bool boolean(Int a, Int b);
+SNK_SMALL bool boolean(std::int64_t a, std::int64_t b);
 
 // L55: def name_len(c: C | None) -> int:
-SNK_SMALL Int name_len(C* c);
+SNK_SMALL std::int64_t name_len(C* c);
 
 // L60: def sized(a: Sized, b: Sized) -> int:
-SNK_SMALL Int sized(Sized* a, Sized* b);
+SNK_SMALL std::int64_t sized(Sized* a, Sized* b);
 
 // L64: def main() -> None:
 void main();

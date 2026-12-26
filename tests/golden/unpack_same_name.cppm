@@ -8,6 +8,7 @@
 // A name given twice in one unpacking (`_, x, _ = f()`): the last value stays, as in CPython.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -42,7 +43,7 @@ inline Int _{};
 inline str first{};
 
 // L10: def three(n: int) -> tuple[int, str, float]:
-SNK_SMALL std::tuple<Int, str, double> three(Int n);
+SNK_SMALL std::tuple<Int, str, double> three(std::int64_t n);
 
 // L15: def ints() -> tuple[int, int, int]:
 SNK_SMALL std::tuple<Int, Int, Int> ints();

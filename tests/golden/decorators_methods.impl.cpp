@@ -26,7 +26,8 @@ using py::operator*;
 constexpr const char* snk_file_ = "decorators_methods.py";
 
 // L89: @log def add(self, x: int, y: int = 2, *, z: int = 3) -> int:
-SNK_SMALL Int D::_decorated_decorators_methods_1_D_add(Int x, Int y, Int z)
+SNK_SMALL Int D::_decorated_decorators_methods_1_D_add(std::int64_t x, std::int64_t y,
+        std::int64_t z)
 {
     SNK_DEF("add", 89, Int);
 
@@ -36,7 +37,7 @@ SNK_SMALL Int D::_decorated_decorators_methods_1_D_add(Int x, Int y, Int z)
 }
 
 // L89: log def add(self, x: int, y: int = 2, *, z: int = 3) -> int:
-SNK_SMALL Int D::add(Int x, Int y, Int z)
+SNK_SMALL Int D::add(std::int64_t x, std::int64_t y, std::int64_t z)
 {
     SNK_DEF("wrapper", 89, Int);
 
@@ -47,7 +48,7 @@ SNK_SMALL Int D::add(Int x, Int y, Int z)
 }
 
 // L93: def fact(self, n: int) -> int:
-Int D::fact(Int n)
+Int D::fact(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("fact", 93, Int);  SNK_ROOTS(this, (Int) fact_1);
 
@@ -57,7 +58,7 @@ Int D::fact(Int n)
 }
 
 // L98: @abstractmethod @log def go(self) -> int:
-SNK_SMALL Int A::_decorated_decorators_methods_1_A_go()
+SNK_SMALL std::int64_t A::_decorated_decorators_methods_1_A_go()
 {
     return 5;
 }
@@ -68,9 +69,9 @@ Int A::go()
     SNK_DEF("wrapper", 99, Int);
 
     py::print("call", "go");
-    Int r = _decorated_decorators_methods_1_A_go();
+    std::int64_t r = _decorated_decorators_methods_1_A_go();
     py::print("done", "go");
-    return r;
+    return py::small(r);
 }
 
 // L105: @log def go(self) -> int:
@@ -95,19 +96,19 @@ SNK_SMALL Int B::go()
 }
 
 // L45: def __init__(self, k: int) -> None:
-void C::init_(Int k)
+void C::init_(std::int64_t k)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = py::small(k);
 }
 
 // L48: @log def add(self, x: int, y: int = 2, *, z: int = 3) -> int:
-Int C::_decorated_decorators_methods_1_C_add(Int x, Int y, Int z)
+Int C::_decorated_decorators_methods_1_C_add(std::int64_t x, std::int64_t y, std::int64_t z)
 {
-    return py::own::add<1>(py::own::add<1>(this->k + x, y), z);
+    return py::own::add<1>(py::own::add<1>(this->k + py::small(x), py::small(y)), py::small(z));
 }
 
 // L48: log def add(self, x: int, y: int = 2, *, z: int = 3) -> int:
-Int C::add(Int x, Int y, Int z)
+Int C::add(std::int64_t x, std::int64_t y, std::int64_t z)
 {
     SNK_DEF("wrapper", 48, Int);
 
@@ -118,14 +119,14 @@ Int C::add(Int x, Int y, Int z)
 }
 
 // L52: @times(3) def m(self, x: int) -> int:
-Int C::_decorated_decorators_methods_1_C_m(Int x)
+Int C::_decorated_decorators_methods_1_C_m(std::int64_t x)
 {
     this->k += 1;
-    return x + this->k;
+    return py::small(x) + this->k;
 }
 
 // L52: times(3) def m(self, x: int) -> int:
-Int C::m(Int x)
+Int C::m(std::int64_t x)
 {
     SNK_DEF("inner", 52, Int);
 
@@ -140,18 +141,18 @@ Int C::m(Int x)
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_GC_WITH(this, x, t, _range_1);
+                SNK_GC_WITH(this, t, _range_1);
         Int _big_1;
-        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(this, x, t, _range_1, _big_1); SNK_POLL(23);
+        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(this, t, _range_1, _big_1); SNK_POLL(23);
             // L24: t += f(c, x)
             Int _decorated_decorators_methods_1_C_m_1 = _decorated_decorators_methods_1_C_m(x);
             t = py::own::add<1>(t, _decorated_decorators_methods_1_C_m_1);
         }
                 SNK_GC_WITH(this, t);
     } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(this, x, t); SNK_POLL(23);
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(this, t); SNK_POLL(23);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC_WITH(this, x, t);
+            for (; _ < _end_1; _++) {  SNK_GC_WITH(this, t);
                 // L24: t += f(c, x)
                 Int _decorated_decorators_methods_1_C_m_2 = _decorated_decorators_methods_1_C_m(x);
                 t = py::own::add<1>(t, _decorated_decorators_methods_1_C_m_2);
@@ -162,13 +163,13 @@ Int C::m(Int x)
 }
 
 // L57: @log @times(2) def both(self, x: int) -> int:
-Int C::_decorated_decorators_methods_1_C_both(Int x)
+std::int64_t C::_decorated_decorators_methods_1_C_both(std::int64_t x)
 {
     return x * 10;
 }
 
 // L58: times(2) def both(self, x: int) -> int:
-Int C::snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(Int x)
+Int C::snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(std::int64_t x)
 {
     SNK_DEF("inner", 58, Int);
 
@@ -183,17 +184,17 @@ Int C::snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(Int x)
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_GC_WITH(this, x, t, _range_1);
+                SNK_GC_WITH(this, t, _range_1);
         Int _big_1;
-        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(this, x, t, _range_1, _big_1); SNK_POLL(23);
-            t = py::own::add<1>(t, _decorated_decorators_methods_1_C_both(x));
+        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(this, t, _range_1, _big_1); SNK_POLL(23);
+            t = py::own::add<1>(t, Int(_decorated_decorators_methods_1_C_both(x)));
         }
                 SNK_GC_WITH(this, t);
     } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(this, x, t); SNK_POLL(23);
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(this, t); SNK_POLL(23);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC_WITH(this, x, t);
-                t = py::own::add<1>(t, _decorated_decorators_methods_1_C_both(x));
+            for (; _ < _end_1; _++) {  SNK_GC_WITH(this, t);
+                t = py::own::add<1>(t, Int(_decorated_decorators_methods_1_C_both(x)));
             }
         }
     }
@@ -201,13 +202,12 @@ Int C::snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(Int x)
 }
 
 // L57: log @times(2) def both(self, x: int) -> int:
-Int C::both(Int x)
+Int C::both(std::int64_t x)
 {
-    SNK_DEF("wrapper", 57, Int);  SNK_ROOTS(this, x, (Int) r);
+    SNK_DEF("wrapper", 57, Int);  SNK_ROOTS(this, (Int) r);
 
     py::print("call", "inner");  SNK_GC();
-    Int r = snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(x);
-            SNK_KEEP(r); SNK_DROP(x); SNK_CHECK(12);
+    Int r = snk_u_Zudecorated_decorators_methods_1_C_bothZd_2(x);  SNK_KEEP(r); SNK_CHECK(12);
     py::print("done", "inner");  SNK_GC();
     return r;
 }
@@ -253,7 +253,7 @@ Int C::_decorated_decorators_methods_1_C_more(Int x, Int y, tuple_of<Int> rest)
 }
 
 // L67: times(1) def more(self, x: int, y: int = 7, *rest: int) -> int:
-Int C::more(Int x)
+Int C::more(std::int64_t x)
 {
     SNK_DEF("inner", 67, Int);
 
@@ -266,15 +266,16 @@ Int C::more(Int x)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(this, x, t, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            SNK_ROOTS(this, t, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(23);
-            t = py::own::add<1>(t, _decorated_decorators_methods_1_C_more(x, 7, tuple_of<Int>()));
-                    SNK_KEEP(t);
+            t =
+                    py::own::add<1>(t, _decorated_decorators_methods_1_C_more(py::small(x), 7,
+                    tuple_of<Int>()));  SNK_KEEP(t);
         }
                 SNK_GC();
     } else {
@@ -282,7 +283,7 @@ Int C::more(Int x)
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
                 t =
-                        py::own::add<1>(t, _decorated_decorators_methods_1_C_more(x, 7,
+                        py::own::add<1>(t, _decorated_decorators_methods_1_C_more(py::small(x), 7,
                         tuple_of<Int>()));  SNK_KEEP(t);
             }
         }
@@ -312,28 +313,28 @@ str C::plain()
 }
 
 // L75: @log def fact(self, n: int) -> int:
-Int C::_decorated_decorators_methods_1_C_fact(Int n)
+Int C::_decorated_decorators_methods_1_C_fact(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("fact", 75, Int);
 
     // L77: return 1 if n <= 1 else n * self.fact(n - 1)
-    Int value_1;  SNK_ROOTS(this, n, value_1, (Int) fact_1);
+    Int value_1;  SNK_ROOTS(this, value_1, (Int) fact_1);
     if (n <= 1) {
         value_1 = Int(1);  SNK_KEEP(value_1);
     } else {
         Int fact_1 = fact(n - 1);  SNK_KEEP(fact_1); SNK_CHECK_GC(77);
-        value_1 = n * fact_1;  SNK_KEEP(value_1);
+        value_1 = py::small(n) * fact_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L75: log def fact(self, n: int) -> int:
-Int C::fact(Int n)
+Int C::fact(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("wrapper", 75, Int);  SNK_ROOTS(this, n, (Int) r);
+    SNK_DEF_RECURSIVE("wrapper", 75, Int);  SNK_ROOTS(this, (Int) r);
 
     py::print("call", "fact");  SNK_GC();
-    Int r = _decorated_decorators_methods_1_C_fact(n);  SNK_KEEP(r); SNK_DROP(n); SNK_CHECK(12);
+    Int r = _decorated_decorators_methods_1_C_fact(n);  SNK_KEEP(r); SNK_CHECK(12);
     py::print("done", "fact");  SNK_GC();
     return r;
 }
@@ -519,14 +520,14 @@ Int lambda_closure_0::operator()(C* a0, Int a1)
 {
     SNK_DEF("<lambda>", 52, Int);
 
-    return a0->_decorated_decorators_methods_1_C_m(a1);
+    return a0->_decorated_decorators_methods_1_C_m(a1.value());
 }
 
 Int lambda_closure_1::operator()(C* a0, Int a1)
 {
     SNK_DEF("<lambda>", 58, Int);
 
-    return a0->_decorated_decorators_methods_1_C_both(a1);
+    return a0->_decorated_decorators_methods_1_C_both(a1.value());
 }
 
 str lambda_closure_2::operator()(C* a0)

@@ -25,13 +25,13 @@ using py::AttributeError, py::Int, py::Optional, py::fn, py::list, py::none, py:
 constexpr const char* snk_file_ = "threads_none.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L10: def twice(self) -> int:
-SNK_SMALL Int Node::twice()
+SNK_SMALL std::int64_t Node::twice()
 {
     return py::load(this->n) * 2;
 }

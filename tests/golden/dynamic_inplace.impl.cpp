@@ -63,8 +63,8 @@ void main()
     SNK_ROOTS((py::stack<Holder>) holder_obj, (Any) d, (Any) e, (Any) v, (Any) w, (Any) t,
             (py::set<Int>) s, (py::set<Int>) a, (Any) tmp_1, (list<Int>) xs, (list<Int>) ys,
             (list<py::set<Int>>) q, (py::set<Int>) r, (py::set<Int>) old_1, (Holder*) h,
-            (Int) pick_1, (Int) target_1, (py::set<Int>) item_1, (py::set<Int>) old_2, (Any) held40,
-            (Any) held40_2, (py::shadow::ErasedWide) held, (Any) bad, (Any) tmp_2);
+            (py::set<Int>) item_1, (py::set<Int>) old_2, (Any) held40, (Any) held40_2,
+            (py::shadow::ErasedWide) held, (Any) bad, (Any) tmp_2);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     static constinit const py::dyn::Site site_x_1{"x"};
@@ -107,8 +107,8 @@ void main()
     h->xs += list<Int>{2};  SNK_GC();
     py::print(h->s, h->xs, py::py_eq(h->first, h->xs));  SNK_CHECK_GC(27);
     // L28: q[pick()] |= {6}
-    Int pick_1 = dynamic_inplace::pick();  SNK_KEEP(pick_1); SNK_CHECK(28);
-    Int target_1 = pick_1;  SNK_KEEP(target_1);
+    std::int64_t pick_1 = dynamic_inplace::pick();  SNK_CHECK(28);
+    std::int64_t target_1 = pick_1;
     py::set<Int> item_1 = py::unfilled<py::set<Int>>();
     SNK_REQUIRE(q.item(target_1, item_1), 28);  SNK_KEEP(item_1);
     py::set<Int> old_2 = item_1;  SNK_KEEP(old_2);
@@ -161,9 +161,9 @@ void main()
 }
 
 // L50: def pick():
-SNK_SMALL Int pick()
+SNK_SMALL std::int64_t pick()
 {
-    SNK_DEF("pick", 50, Int);
+    SNK_DEF("pick", 50, std::int64_t);
 
     py::print("pick");
     return 0;

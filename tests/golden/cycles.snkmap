@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file walker.cppm walker.py
-28 6 class Bad(Exception):
-36 10 class Node:
+29 6 class Bad(Exception):
+37 10 class Node:
 file walker.impl.cpp walker.py
-26 11 def __init__(self, n: int) -> None:
-28 12 self.n = n
-32 14 def visit(self, depth: int) -> int:
-34 15 return depth + self.n
-38 18 def walk(node: Node, depth: int) -> int:
-42 19 if depth > 3:
-43 20 return depth
-47 21 return node.visit(depth + 1)
-f 39 50 18 walk
+27 11 def __init__(self, n: int) -> None:
+29 12 self.n = n
+33 14 def visit(self, depth: int) -> int:
+35 15 return depth + self.n
+39 18 def walk(node: Node, depth: int) -> int:
+43 19 if depth > 3:
+44 20 return depth
+48 21 return node.visit(depth + 1)
+f 40 50 18 walk
 53 24 def countdown(n: int) -> int:
 57 25 if n < 0:
 59 26 raise Bad()
 61 27 if n == 0:
 62 28 return 0
 66 29 return countdown(n - 1)
-f 54 69 24 countdown
-72 32 def leaf(n: int) -> int:
-74 33 return n + 1
-78 36 def twice(n: int) -> int:
-82 37 return leaf(leaf(n))
-f 79 83 36 twice
+f 54 68 24 countdown
+71 32 def leaf(n: int) -> int:
+73 33 return n + 1
+77 36 def twice(n: int) -> int:
+81 37 return leaf(leaf(n))
+f 78 82 36 twice
 file cycles.cppm cycles.py
 0 81 main()
 35 10 class Other(Exception):

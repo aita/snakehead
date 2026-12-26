@@ -63,9 +63,9 @@ SNK_SMALL list<Int> masked(Int x, Int n)
 }
 
 // L32: def calls(log: list[int], v: int) -> int:
-SNK_SMALL Int calls(list<Int> log, Int v)
+SNK_SMALL std::int64_t calls(list<Int> log, std::int64_t v)
 {
-    log.append(v);
+    log.append(py::small(v));
     return v;
 }
 
@@ -109,9 +109,9 @@ void main()
 {
     SNK_DEF("main", 46, void);
     SNK_ROOTS((py::stack<Rng>) rng_obj, (py::stack<Rng>) rng_obj_1, (py::shadow::ErasedWide) held,
-            (Int) x, (py::shadow::ErasedWide) held_2, (Int) n, (list<Int>) log, (Int) calls_1,
-            (Int) lshift_masked_1, (Int) calls_3, (Rng*) rng, (list<Int>) comp, (list<Int>) comp_2,
-            (Int) b, (py::shadow::ErasedWide) held_3, (Int) a, (py::shadow::ErasedWide) held_4,
+            (Int) x, (py::shadow::ErasedWide) held_2, (Int) n, (list<Int>) log,
+            (Int) lshift_masked_1, (Rng*) rng, (list<Int>) comp, (list<Int>) comp_2, (Int) b,
+            (py::shadow::ErasedWide) held_3, (Int) a, (py::shadow::ErasedWide) held_4,
             (Int) b_item_1, (py::shadow::ErasedWide) held_5, (Int) b_item_2, (list<Int>) lowest_1);
 
     py::stack<Rng> rng_obj;  SNK_KEEP(rng_obj);
@@ -152,15 +152,16 @@ void main()
     list<Int> log;  SNK_KEEP(log);
     // L54: print((calls(log, 3) << calls(log, 4)) & M32, M32 & (calls(log, 5) << calls(log, 6)),
     //         log)
-    Int calls_1 = masked_shift::calls(log, 3);  SNK_KEEP(calls_1);
-    Int calls_2 = masked_shift::calls(log, 4);
+    std::int64_t calls_1 = masked_shift::calls(log, 3);
+    std::int64_t calls_2 = masked_shift::calls(log, 4);
     Int lshift_masked_1{};
-    SNK_REQUIRE(py::lshift_masked(calls_1, calls_2, std::int64_t{4294967295}, lshift_masked_1), 54);
-            SNK_KEEP(lshift_masked_1);
-    Int calls_3 = masked_shift::calls(log, 5);  SNK_KEEP(calls_3);
-    Int calls_4 = masked_shift::calls(log, 6);
+    SNK_REQUIRE(py::lshift_masked(Int(calls_1), Int(calls_2), std::int64_t{4294967295},
+            lshift_masked_1), 54);  SNK_KEEP(lshift_masked_1);
+    std::int64_t calls_3 = masked_shift::calls(log, 5);
+    std::int64_t calls_4 = masked_shift::calls(log, 6);
     Int lshift_masked_2{};
-    SNK_REQUIRE(py::lshift_masked(calls_3, calls_4, std::int64_t{4294967295}, lshift_masked_2), 54);
+    SNK_REQUIRE(py::lshift_masked(Int(calls_3), Int(calls_4), std::int64_t{4294967295},
+            lshift_masked_2), 54);
     py::print(lshift_masked_1, lshift_masked_2, log);  SNK_DROP(log); SNK_CHECK_GC(54);
     py::print(101130240 & -256, -256 & -101130240, std::int64_t{4611686018427387904} & LOW);
             SNK_GC();

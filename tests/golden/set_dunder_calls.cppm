@@ -31,11 +31,11 @@ export namespace snk::set_dunder_calls {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
-    Int h{};
+    std::int64_t n{};
+    std::int64_t h{};
 
     // L8: def __init__(self, n: int, h: int) -> None:
-    SNK_SMALL void init_(Int n, Int h);
+    SNK_SMALL void init_(std::int64_t n, std::int64_t h);
 
     // L12: def __hash__(self) -> int:
     Int hash_();

@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file loop_over_made_list.cppm loop_over_made_list.py
 0 29 main()
-28 6 class Item:
+29 6 class Item:
 file loop_over_made_list.impl.cpp loop_over_made_list.py
 0 29 main()
-26 7 def __init__(self, n: int) -> None:
-28 8 self.n = n
-32 11 def show(item: Item) -> str:
-37 12 return f"item {item.n}"
-f 33 40 11 show
-43 15 def main() -> None:
-47 16 xs = [Item(1), Item(2)]
-48 17 ys = [Item(3), Item(4)]
-53 18 for item in xs + ys:
-58 19 print(show(item))
-64 20 for item in xs * 2:
-68 21 print(show(item))
-72 22 for item in xs if len(ys) > 5 else ys + xs:
-77 23 print(show(item))
-82 24 for name in sorted({"a", "b"} | {"c"}):
-85 25 print(name + "!")
-f 44 88 15 main
+27 7 def __init__(self, n: int) -> None:
+29 8 self.n = n
+33 11 def show(item: Item) -> str:
+38 12 return f"item {item.n}"
+f 34 41 11 show
+44 15 def main() -> None:
+48 16 xs = [Item(1), Item(2)]
+49 17 ys = [Item(3), Item(4)]
+54 18 for item in xs + ys:
+59 19 print(show(item))
+65 20 for item in xs * 2:
+69 21 print(show(item))
+73 22 for item in xs if len(ys) > 5 else ys + xs:
+78 23 print(show(item))
+83 24 for name in sorted({"a", "b"} | {"c"}):
+86 25 print(name + "!")
+f 45 89 15 main

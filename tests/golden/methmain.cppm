@@ -7,6 +7,7 @@
 // A decorated method that overrides one of another module's class of the same name.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module methmain;
@@ -29,10 +30,10 @@ struct C : ::snk::methlib::C {
     static const py::Descriptor descriptor;
 
     // L16: @mine def m(self, x: int) -> int:
-    SNK_SMALL Int _decorated_methmain_1_C_m(Int x);
+    SNK_SMALL Int _decorated_methmain_1_C_m(std::int64_t x);
 
     // L16: mine def m(self, x: int) -> int:
-    SNK_SMALL Int m(Int x) override;
+    SNK_SMALL Int m(std::int64_t x) override;
 
     void trace_fields(py::Tracer& t) const;
 };

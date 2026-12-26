@@ -9,6 +9,7 @@
 // an x that may be None already.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -58,7 +59,7 @@ SNK_SMALL str Sub::name()
 }
 
 // L28: def pair(k: int) -> tuple[str, int | None]:
-SNK_SMALL std::pair<str, Optional<Int>> pair(Int k)
+SNK_SMALL std::pair<str, Optional<Int>> pair(std::int64_t k)
 {
     if (k == 0) {
         return {"a", Optional<Int>{py::nothing}};
@@ -81,17 +82,15 @@ SNK_SMALL str show(std::pair<str, std::variant<A, B*, std::monostate>> t)
 }
 
 // L39: def maybe(k: int) -> tuple[A | B, str] | None:
-SNK_SMALL Optional<std::pair<std::variant<A, B*>, str>> maybe(Int k)
+SNK_SMALL Optional<std::pair<std::variant<A, B*>, str>> maybe(std::int64_t k)
 {
-    SNK_ROOTS_IN(py::ctx(), k);
-
     return k == 0 ? Optional<std::pair<std::variant<A, B*>, str>>{py::nothing}
             : Optional<std::pair<std::variant<A, B*>, str>>{py::some,
             k == 1
             ? std::pair<std::variant<A, B*>, str>{
             std::variant<A, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), "q")}, "s"}
-            : std::pair<std::variant<A, B*>, str>{std::variant<A, B*>{std::in_place_index<0>, A{k}},
-            "t"}};
+            : std::pair<std::variant<A, B*>, str>{
+            std::variant<A, B*>{std::in_place_index<0>, A{py::small(k)}}, "t"}};
 }
 
 // L43: def main() -> None:

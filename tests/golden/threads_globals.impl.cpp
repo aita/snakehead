@@ -180,12 +180,12 @@ void loops()
 }
 
 // L45: def box(n: int) -> Iterator[Box]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Box*>* box(Int n)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Box*>* box(std::int64_t n)
 {
     SNK_DEF("box", 45, ::snk::contextlib::GeneratorContextManager_<Box*>*);
 
     return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Box*>>(),
-            py::make<threads_globals::_contextmanager_box>(n));
+            py::make<threads_globals::_contextmanager_box>(py::small(n)));
 }
 
 // L49: def withs() -> None:
@@ -199,8 +199,8 @@ void withs()
         for (; i < i_end_1; i++) {  SNK_GC();
             // L52: with box(i) as held:
             //          pass
-            ::snk::contextlib::GeneratorContextManager_<Box*>* box_1 =
-                    threads_globals::box(py::small(i));  SNK_KEEP(box_1); SNK_CHECK(52);
+            ::snk::contextlib::GeneratorContextManager_<Box*>* box_1 = threads_globals::box(i);
+                    SNK_KEEP(box_1); SNK_CHECK(52);
             SNK_WITH(box_1, 52, Box* held_value) {
                         SNK_KEEP(held_value);
                 py::store_global(threads_globals::held, py::stored_global<Box*>(held_value));

@@ -9,6 +9,7 @@
 //         that none derives from.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -25,19 +26,19 @@ using py::Any, py::AttributeError, py::Int, py::str;
 constexpr const char* snk_file_ = "class_method_attributes.py";
 
 // L35: def add(cls, key):
-SNK_SMALL void Registry::add(Int key)
+SNK_SMALL void Registry::add(std::int64_t key)
 {
     SNK_DEF("add", 35, void);
 
     static constinit const py::dyn::Site site_tag_1{"tag"};
     static constinit const py::dyn::Site site_entries_1{"entries"};
-            SNK_ROOTS(this, key, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
     // L36: cls.entries[key] = cls.tag
     Any tmp_1 = py::dyn::getattr(site_tag_1, py::box(py::type_of(this)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
     Any tmp_2 = py::dyn::getattr(site_entries_1, py::box(py::type_of(this)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
-    py::dyn::setitem(tmp_2, py::box(key), tmp_1);  SNK_DROP(key, tmp_1, tmp_2); SNK_CHECK_GC(36);
+    py::dyn::setitem(tmp_2, py::box(Int(key)), tmp_1);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(36);
 }
 
 // L39: def show(cls):
@@ -76,16 +77,16 @@ SNK_SMALL Any Registry::missing()
 }
 
 // L10: def add(cls, by=1):
-Any Counter::add(Int by)
+Any Counter::add(std::int64_t by)
 {
     SNK_DEF("add", 10, Any);
 
     static constinit const py::dyn::Site site_label_1{"label"};
     static constinit const py::dyn::Site site_total_1{"total"};
-            SNK_ROOTS(this, by, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L11: cls.total += by
-    Any tmp_1 = py::dyn::iadd(class_method_attributes::snk_u_Zudyncls_CounterZd_total, py::box(by));
-            SNK_KEEP(tmp_1); SNK_DROP(by); SNK_CHECK_GC(11);
+    Any tmp_1 = py::dyn::iadd(class_method_attributes::snk_u_Zudyncls_CounterZd_total,
+            py::box(Int(by)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     class_method_attributes::snk_u_Zudyncls_CounterZd_total = py::stored_global<Any>(tmp_1);
             SNK_DROP(tmp_1); SNK_CHECK(11);
     // L12: cls.label = cls.label + "+"

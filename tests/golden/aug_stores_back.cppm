@@ -38,10 +38,10 @@ struct C : Object {
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L78: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L81: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Key* other);

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <type_traits>
 #include "snakehead/check.hpp"
 
@@ -19,15 +20,15 @@ namespace py = snakehead;
 using py::Int, py::fn;
 
 // L10: def __init__(self, n: int) -> None:
-SNK_SMALL void Sq::init_(Int n)
+SNK_SMALL void Sq::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L13: def area(self) -> int:
 SNK_SMALL Int Sq::area()
 {
-    return this->n * this->n;
+    return py::small(this->n * this->n);
 }
 
 // L17: def main() -> None:

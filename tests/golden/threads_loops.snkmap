@@ -120,111 +120,108 @@ f 96 109 28 items
 112 45 def churn(k: int) -> int:
 116 46 kept: list[str] = []
 117 47 for i in range(k):
-136 48 kept.append(f"{i}")
-138 49 if len(kept) > 20:
-139 50 kept.clear()
-147 48 kept.append(f"{i}")
-148 49 if len(kept) > 20:
-149 50 kept.clear()
-154 51 return len(kept)
-f 113 155 45 churn
-158 54 def check(x: Item) -> int:
-163 55 assert x.word == f"w{x.n}"
-169 56 return 1
-f 159 170 54 check
-173 59 def replaces(rounds: int) -> None:
-184 61 for i in range(rounds):
-198 62 with s.lock:
-202 63 s.xs = items(i)
-206 64 s.a = items(i + 1)
-210 65 s.cm = Gate(i)
-213 66 gx = items(i + 2)
-l 200 216
-218 62 with s.lock:
-219 67 churn(5)
-226 62 with s.lock:
-231 63 s.xs = items(i)
-236 64 s.a = items(i + 1)
-241 65 s.cm = Gate(i)
-244 66 gx = items(i + 2)
-l 229 247
-249 62 with s.lock:
-250 67 churn(5)
-f 174 254 59 replaces
-257 70 def reads(rounds: int, out: list[int]) -> None:
-261 71 n = 0
-279 72 for i in range(rounds):
-303 73 even = i % 2 == 0
-305 74 for x in s.xs if even else gx:
-311 75 n += check(x)
-313 76 churn(3)
-316 77 for x in s.a if even else s.a + s.a:
-323 78 n += check(x) * (2 if even else 1)
-325 79 churn(3)
-328 80 for x in gx:
-333 81 n += check(x)
-337 82 for k, x in enumerate(s.xs):
-348 83 n += check(x) + k * 0
-353 84 with s.cm:
-356 85 churn(3)
-l 355 357
-359 84 with s.cm:
-360 86 with s.cm as got:
-364 87 n += 1 if got >= 0 else 0
-365 88 churn(3)
-l 362 366
-368 86 with s.cm as got:
-375 73 even = i % 2 == 0
-377 74 for x in s.xs if even else gx:
-383 75 n += check(x)
-385 76 churn(3)
-388 77 for x in s.a if even else s.a + s.a:
-395 78 n += check(x) * (2 if even else 1)
-397 79 churn(3)
-400 80 for x in gx:
-405 81 n += check(x)
-409 82 for k, x in enumerate(s.xs):
-421 83 n += check(x) + k * 0
-426 84 with s.cm:
-430 85 churn(3)
-l 429 431
-433 84 with s.cm:
-434 86 with s.cm as got:
-439 87 n += 1 if got >= 0 else 0
-440 88 churn(3)
-l 437 441
-443 86 with s.cm as got:
-447 89 with s.lock:
-450 90 out.append(n)
-l 449 451
-453 89 with s.lock:
-f 258 454 70 reads
-457 93 def own() -> int:
-461 94 n = 0
-464 95 for x in s.a:
-467 96 s.a = []
-469 97 churn(30)
-471 98 n += check(x)
-475 99 with s.cm:
-479 100 s.cm = Gate(9)
-482 101 churn(30)
-l 477 483
-485 99 with s.cm:
-486 102 return n
-f 458 487 93 own
-490 105 def main() -> None:
-494 106 out: list[int] = []
-497 107 ts = [Thread(target=reads, args=(150, out)) for _ in range(3)] + [Thread(target=replaces, args=(400,))]
-522 108 for t in ts:
-524 109 t.start()
-526 110 for t in ts:
-528 111 t.join()
-532 112 print(out, own(), s.cm.n, s.cm.inside)
-f 491 536 105 main
-539 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
-546 41 gx: list[Item] = items(0)
-549 42 s = State()
-f 540 551 1 <module>
-555 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
-571 105 def main() -> None:
-576 116 main()
+121 48 kept.append(f"{i}")
+122 49 if len(kept) > 20:
+123 50 kept.clear()
+127 51 return len(kept)
+f 113 128 45 churn
+131 54 def check(x: Item) -> int:
+136 55 assert x.word == f"w{x.n}"
+142 56 return 1
+f 132 143 54 check
+146 59 def replaces(rounds: int) -> None:
+157 61 for i in range(rounds):
+171 62 with s.lock:
+175 63 s.xs = items(i)
+179 64 s.a = items(i + 1)
+183 65 s.cm = Gate(i)
+186 66 gx = items(i + 2)
+l 173 189
+191 62 with s.lock:
+192 67 churn(5)
+199 62 with s.lock:
+204 63 s.xs = items(i)
+209 64 s.a = items(i + 1)
+214 65 s.cm = Gate(i)
+217 66 gx = items(i + 2)
+l 202 220
+222 62 with s.lock:
+223 67 churn(5)
+f 147 227 59 replaces
+230 70 def reads(rounds: int, out: list[int]) -> None:
+234 71 n = 0
+252 72 for i in range(rounds):
+276 73 even = i % 2 == 0
+278 74 for x in s.xs if even else gx:
+284 75 n += check(x)
+286 76 churn(3)
+289 77 for x in s.a if even else s.a + s.a:
+296 78 n += check(x) * (2 if even else 1)
+298 79 churn(3)
+301 80 for x in gx:
+306 81 n += check(x)
+310 82 for k, x in enumerate(s.xs):
+321 83 n += check(x) + k * 0
+326 84 with s.cm:
+329 85 churn(3)
+l 328 330
+332 84 with s.cm:
+333 86 with s.cm as got:
+337 87 n += 1 if got >= 0 else 0
+338 88 churn(3)
+l 335 339
+341 86 with s.cm as got:
+348 73 even = i % 2 == 0
+350 74 for x in s.xs if even else gx:
+356 75 n += check(x)
+358 76 churn(3)
+361 77 for x in s.a if even else s.a + s.a:
+368 78 n += check(x) * (2 if even else 1)
+370 79 churn(3)
+373 80 for x in gx:
+378 81 n += check(x)
+382 82 for k, x in enumerate(s.xs):
+394 83 n += check(x) + k * 0
+399 84 with s.cm:
+403 85 churn(3)
+l 402 404
+406 84 with s.cm:
+407 86 with s.cm as got:
+412 87 n += 1 if got >= 0 else 0
+413 88 churn(3)
+l 410 414
+416 86 with s.cm as got:
+420 89 with s.lock:
+423 90 out.append(n)
+l 422 424
+426 89 with s.lock:
+f 231 427 70 reads
+430 93 def own() -> int:
+434 94 n = 0
+437 95 for x in s.a:
+440 96 s.a = []
+442 97 churn(30)
+444 98 n += check(x)
+448 99 with s.cm:
+452 100 s.cm = Gate(9)
+455 101 churn(30)
+l 450 456
+458 99 with s.cm:
+459 102 return n
+f 431 460 93 own
+463 105 def main() -> None:
+467 106 out: list[int] = []
+470 107 ts = [Thread(target=reads, args=(150, out)) for _ in range(3)] + [Thread(target=replaces, args=(400,))]
+495 108 for t in ts:
+497 109 t.start()
+499 110 for t in ts:
+501 111 t.join()
+505 112 print(out, own(), s.cm.n, s.cm.inside)
+f 464 509 105 main
+512 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
+519 41 gx: list[Item] = items(0)
+522 42 s = State()
+f 513 524 1 <module>
+528 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
+544 105 def main() -> None:
+549 116 main()

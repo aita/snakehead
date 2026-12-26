@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -60,19 +61,19 @@ struct gen final : Generator<Int, Int, py::NoneType> {
 Int f(Int a);
 
 // L12: def boom(a: int) -> int:
-Int boom(Int a);
+std::int64_t boom(std::int64_t a);
 
 // L19: def fs(a: str) -> str:
 SNK_SMALL str fs(str a);
 
 // L24: def anyf(a: int) -> int | str | None:
-SNK_SMALL std::variant<Int, str, std::monostate> anyf(Int a);
+SNK_SMALL std::variant<Int, str, std::monostate> anyf(std::int64_t a);
 
 // L37: def cmp(a: int) -> bool:
 SNK_SMALL bool cmp(Int a);
 
 // L41: def excl(a: int, n: int) -> int:
-Int excl(Int a, Int n);
+Int excl(Int a, std::int64_t n);
 
 // L54: def handler(a: int) -> int:
 Int handler(Int a);
@@ -90,7 +91,7 @@ SNK_SMALL double fl(Int a);
 Int loop(Int a);
 
 // L85: def grow(n: int) -> str:
-str grow(Int n);
+str grow(std::int64_t n);
 
 // L96: def pairs(a: int) -> list[int]:
 list<Int> pairs(Int a);
@@ -107,19 +108,19 @@ struct lambda_closure_0 {
 Int lam(Int a);
 
 // L105: def par(n: int) -> int:
-Int par(Int n);
+Int par(std::int64_t n);
 
 // L112: def pair(n: int) -> int:
-Int pair(Int n);
+Int pair(std::int64_t n);
 
 // L119: def alone(n: int) -> int:
-Int alone(Int n);
+Int alone(std::int64_t n);
 
 // L130: def halves(n: int) -> int:
-Int halves(Int n);
+Int halves(std::int64_t n);
 
 // L140: def raised(n: int) -> int:
-Int raised(Int n);
+Int raised(std::int64_t n);
 
 // L151: def main() -> None:
 void main();

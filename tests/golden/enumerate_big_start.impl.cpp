@@ -26,55 +26,20 @@ using py::Int, py::Iterator, py::list, py::str;
 constexpr const char* snk_file_ = "enumerate_big_start.py";
 
 // L5: def churn(n: int) -> int:
-Int churn(Int n)
+std::int64_t churn(std::int64_t n)
 {
-    SNK_DEF("churn", 5, Int);
+    SNK_DEF("churn", 5, std::int64_t);
 
-    Int total = 0;
-    // L7: for i in range(n):
-    //         total += len([str(i), str(i + 1)])
-    //         total += ((1 << 90) + i) % 7
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(7);
-            // L8: total += len([str(i), str(i + 1)])
-            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(8);
-            str tmp_2 = py::to_str(i_big_1 + 1);  SNK_CHECK(8);
-            total = py::own::add<1>(total, py::len(list<str>{tmp_1, tmp_2}));
-                    SNK_KEEP(total); SNK_DROP(tmp_1);
-            total = py::own::add<3>(total,
-                    py::own::mod<1>(
+    std::int64_t total = 0;
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(7);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            total += py::len(list<str>{py::to_str(Int(i)), py::to_str(Int(i + 1))}).value();
+            total += py::own::mod<1>(
                     (
                     []() noexcept { static constexpr py::bigint::Constant<4> k{
                     &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
-                    return py::bigint::constant_int(k); }()) + i_big_1, Int(7)));  SNK_KEEP(total);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(7);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                total = py::own::add<1>(total,
-                        py::len(list<str>{py::to_str(Int(i)), py::to_str(Int(i) + 1)}));
-                        SNK_KEEP(total);
-                total = py::own::add<3>(total,
-                        py::own::mod<1>(
-                        (
-                        []() noexcept { static constexpr py::bigint::Constant<4> k{
-                        &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}};
-                        return py::bigint::constant_int(k); }()) + i, Int(7)));  SNK_KEEP(total);
-            }
+                    return py::bigint::constant_int(k); }()) + py::small(i), Int(7)).value();
         }
     }
     return total;
@@ -84,7 +49,7 @@ Int churn(Int n)
 void main()
 {
     SNK_DEF("main", 13, void);
-    SNK_ROOTS((Iterator<std::pair<Int, str>>*) it, (Int) total, (py::shadow::ErasedWide) held);
+    SNK_ROOTS((Iterator<std::pair<Int, str>>*) it, (py::shadow::ErasedWide) held);
 
     Iterator<std::pair<Int, str>>* it =
             py::enumerate_iter(py::iter_list(list<str>{"a", "b", "c", "d"}),
@@ -92,15 +57,15 @@ void main()
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {5u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()));
             SNK_KEEP(it); SNK_GC();
-    Int total = 0;  SNK_KEEP(total);
+    std::int64_t total = 0;
     for (std::int64_t _ = 0; _ < 4; ) {  SNK_GC_POLL(16);
         const std::int64_t _end_1 = py::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
             auto held = py::next_or_stop(it);  SNK_KEEP(held);
             auto& [n, x] = held;  SNK_CHECK(17);
             // L18: total += churn(30)
-            Int churn_1 = enumerate_big_start::churn(30);  SNK_CHECK(18);
-            total = py::own::add<1>(total, churn_1);  SNK_KEEP(total);
+            std::int64_t churn_1 = enumerate_big_start::churn(30);  SNK_CHECK(18);
+            total += churn_1;
             py::print(n, x);  SNK_CHECK(19);
         }
     }

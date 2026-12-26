@@ -111,8 +111,8 @@ l 310 311
 421 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
 427 45 _RECURSIVE_CUTOFF = 3
 file std_traceback_text.cppm std_traceback_text.py
-29 33 class Temp:
-53 46 def inner(x: int) -> int:
+30 33 class Temp:
+54 46 def inner(x: int) -> int:
 file std_traceback_text.impl.cpp std_traceback_text.py
 30 34 def __init__(self, c: float) -> None:
 32 35 self.c = c

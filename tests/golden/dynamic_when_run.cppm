@@ -10,6 +10,7 @@
 // that nothing else makes dynamic code.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -20,17 +21,17 @@ import snakehead;
 namespace snk::dynamic_when_run {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::fn;
+using py::Any, py::fn;
 
 }  // namespace snk::dynamic_when_run
 
 export namespace snk::dynamic_when_run {
 
 // L9: def p(a, b):
-SNK_SMALL Any p(Int a, Int b);
+SNK_SMALL Any p(std::int64_t a, std::int64_t b);
 
 // L13: def ip(x, e):
-SNK_SMALL Any ip(Any x, Int e);
+SNK_SMALL Any ip(Any x, std::int64_t e);
 
 // L18: def code(f):
 Any code(fn<void()> f);

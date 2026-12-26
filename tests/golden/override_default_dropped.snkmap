@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file override_default_dropped.cppm override_default_dropped.py
-25 5 class A:
-39 10 class D(A):
+26 5 class A:
+40 10 class D(A):
 file override_default_dropped.impl.cpp override_default_dropped.py
 24 6 def g(self, x: float = 1.5, *, k: int = 2) -> float:
 29 7 return x + k

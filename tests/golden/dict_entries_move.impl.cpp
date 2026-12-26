@@ -25,11 +25,11 @@ using py::Int, py::RuntimeError, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "dict_entries_move.py";
 
 // L5: def churn(d: dict[int, int], n: int) -> None:
-void churn(dict<Int, Int> d, Int n)
+void churn(dict<Int, Int> d, std::int64_t n)
 {
     SNK_DEF("churn", 5, void);
 
-    list<Int> seen;  SNK_ROOTS(d, n, seen, (Int) k, (str) tmp_1);
+    list<Int> seen;  SNK_ROOTS(d, seen, (Int) k, (str) tmp_1);
     SNK_TRY {
         for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(8);
             seen.append(k);
@@ -37,14 +37,14 @@ void churn(dict<Int, Int> d, Int n)
                 break;
             }
             d.erase(k);  SNK_CHECK(12);
-            d.set(k + n, k);
+            d.set(k + py::small(n), k);
         }
                 SNK_CHECK(8);
     } SNK_EXCEPT(RuntimeError, e) {
         // L15: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(15);
-    } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
+    } SNK_END_TRY
     py::print(seen, d);  SNK_DROP(d, seen); SNK_CHECK_GC(16);
 }
 

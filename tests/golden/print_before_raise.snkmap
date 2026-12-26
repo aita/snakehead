@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file print_before_raise.cppm print_before_raise.py
-28 6 class X:
+29 6 class X:
 file print_before_raise.impl.cpp print_before_raise.py
 g 27
 33 7 def __init__(self, n: int) -> None:
@@ -29,11 +29,11 @@ f 65 70 22 out
 141 34 print("a", 1, a, b, sep="-", end="!\n")
 156 35 elif k == 2:
 160 36 print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
-184 37 elif k == 3:
-188 38 print(a, b, file=sys.stdout)
-197 40 print(f"{a}{b}", b)
-l 107 210
-211 42 print("|", e)
-l 211 212
-f 74 217 1 <module>
-221 27 for args in [(1, 2), (1, 0), (0, 1)]:
+185 37 elif k == 3:
+189 38 print(a, b, file=sys.stdout)
+198 40 print(f"{a}{b}", b)
+l 107 211
+212 42 print("|", e)
+l 212 213
+f 74 218 1 <module>
+222 27 for args in [(1, 2), (1, 0), (0, 1)]:

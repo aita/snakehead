@@ -37,13 +37,13 @@ template <class T> struct Bag;
 struct Point : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // (object.__str__: its __repr__)
     str str_();
 
     // L10: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L13: def __repr__(self) -> str:
     SNK_SMALL str repr_();

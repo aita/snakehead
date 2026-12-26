@@ -36,7 +36,7 @@ struct Node : Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L12: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L15: def __enter__(self) -> "Node":
     SNK_SMALL Node* enter_();
@@ -54,7 +54,7 @@ inline str word{};
 inline Node* node{};
 
 // L22: def churn(n: int) -> int:
-Int churn(Int n);
+std::int64_t churn(std::int64_t n);
 
 // L30: def seen() -> str:
 SNK_SMALL str seen();

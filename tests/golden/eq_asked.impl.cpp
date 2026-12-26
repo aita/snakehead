@@ -22,9 +22,9 @@ using py::operator*;
 constexpr const char* snk_file_ = "eq_asked.py";
 
 // L4: def __init__(self, n: int) -> None:
-SNK_SMALL void V::init_(Int n)
+SNK_SMALL void V::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L7: def __eq__(self, other: object) -> bool:
@@ -52,25 +52,24 @@ Optional<bool> V::snk_h_eq_object(Any other)
     py::print_with(" ", " ", "eq");
     if (py::any_is_object<V>(other)) {
         // L10: return self.n == other.n
-        Int tmp_1 = this->n;
+        std::int64_t tmp_1 = this->n;
         V* tmp_2 = py::unbox_object<V>(other, nullptr);  SNK_CHECK(10);
         return Optional<bool>{py::some, tmp_1 == tmp_2->n};
     }
     if (py::any_is_bool(other)) {
         // L12: return self.n == other
-        Int tmp_3 = this->n;
+        std::int64_t tmp_3 = this->n;
         bool tmp_4 = py::unbox_bool(other, nullptr);  SNK_CHECK(12);
-        return Optional<bool>{py::some, tmp_3 == Int(tmp_4)};
+        return Optional<bool>{py::some, py::small(tmp_3) == Int(tmp_4)};
     } else if (py::any_is_int(other)) {
         // L12: return self.n == other
-        Int tmp_5 = this->n;
+        std::int64_t tmp_5 = this->n;
         Int tmp_6 = py::unbox_int(other, nullptr);  SNK_CHECK(12);
-        return Optional<bool>{py::some, tmp_5 == tmp_6};
+        return Optional<bool>{py::some, py::small(tmp_5) == tmp_6};
     }
     if (py::any_is_float(other)) {
         // L14: return float(self.n) == other
-        double value_1{};
-        SNK_REQUIRE(py::to_float(this->n, value_1), 14);
+        double value_1 = static_cast<double>(this->n);
         double tmp_7 = py::unbox_float(other, nullptr);  SNK_CHECK(14);
         return Optional<bool>{py::some, value_1 == tmp_7};
     }

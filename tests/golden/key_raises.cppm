@@ -9,6 +9,7 @@
 // __exit__ returning a call of a None function.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module key_raises;
@@ -45,7 +46,7 @@ struct Quiet : Object {
 Int key(Int n);
 
 // L13: def deep(n: int) -> int:
-Int deep(Int n);
+std::int64_t deep(Int n);
 
 // L17: def deep_key(n: int) -> int:
 SNK_SMALL Int deep_key(Int n);

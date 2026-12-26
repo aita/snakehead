@@ -8,6 +8,7 @@
 // Closures in the wrappers of a decorator on several functions: each function has its own.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module decorators_closures;
@@ -324,7 +325,7 @@ Int lambda_closure_12::operator()(Int q)
 }
 
 // L78: scaled(1) def a(x: int) -> int:
-Int a(Int x)
+Int a(std::int64_t x)
 {
     SNK_DEF("w", 78, Int);
 
@@ -332,7 +333,7 @@ Int a(Int x)
 
     fn<Int(Int)> g = lambda_closure_12{};  SNK_ROOTS(inner, g, (Int) result_1, (Int) result_2);
     // L36: return inner(x) + g(0)
-    Int result_1 = inner(x);  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(36);
+    Int result_1 = inner(Int(x));  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(36);
     Int result_2 = g(Int(0));  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(36);
     return result_1 + result_2;
 }
@@ -364,7 +365,7 @@ Int lambda_closure_14::operator()(Int q)
 }
 
 // L83: scaled(100) def b(x: int) -> int:
-Int b(Int x)
+Int b(std::int64_t x)
 {
     SNK_DEF("w", 83, Int);
 
@@ -372,7 +373,7 @@ Int b(Int x)
 
     fn<Int(Int)> g = lambda_closure_14{};  SNK_ROOTS(inner, g, (Int) result_1, (Int) result_2);
     // L36: return inner(x) + g(0)
-    Int result_1 = inner(x);  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(36);
+    Int result_1 = inner(Int(x));  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(36);
     Int result_2 = g(Int(0));  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(36);
     return result_1 + result_2;
 }
@@ -399,16 +400,16 @@ Int lambda_closure_15::operator()(Int q)
 }
 
 // L88: ordered def up(x: int) -> int:
-Int up(Int x)
+Int up(std::int64_t x)
 {
     SNK_DEF("w", 88, Int);
 
     // L45: print(sorted([3, 1, 2, x], key=lambda q: f(q)))
     list<Int> snk_u = list<Int>{3, 1, 2, x};
-    fn<Int(Int)> snk_u_1 = lambda_closure_15{};  SNK_ROOTS(x, (list<Int>) tmp_1);
+    fn<Int(Int)> snk_u_1 = lambda_closure_15{};  SNK_ROOTS((list<Int>) tmp_1);
     list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
     py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(45);
-    return decorators_closures::_decorated_up(x);
+    return decorators_closures::_decorated_up(py::small(x));
 }
 
 }  // namespace snk::decorators_closures
@@ -433,16 +434,16 @@ Int lambda_closure_16::operator()(Int q)
 }
 
 // L93: ordered def down(x: int) -> int:
-Int down(Int x)
+Int down(std::int64_t x)
 {
     SNK_DEF("w", 93, Int);
 
     // L45: print(sorted([3, 1, 2, x], key=lambda q: f(q)))
     list<Int> snk_u = list<Int>{3, 1, 2, x};
-    fn<Int(Int)> snk_u_1 = lambda_closure_16{};  SNK_ROOTS(x, (list<Int>) tmp_1);
+    fn<Int(Int)> snk_u_1 = lambda_closure_16{};  SNK_ROOTS((list<Int>) tmp_1);
     list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
     py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(45);
-    return decorators_closures::_decorated_down(x);
+    return decorators_closures::_decorated_down(py::small(x));
 }
 
 // decorators_closures.py's top, which the initialisation runs.

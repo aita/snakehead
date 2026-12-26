@@ -57,7 +57,7 @@ str caught(Int n);
 
 // L32: @noraise
 // L33: def counted(k: i64) -> int:
-Int counted(std::int64_t k);
+std::int64_t counted(std::int64_t k);
 
 // L52: @noraise
 // L53: def bounded(n: int, xs: list[int], s: str) -> None:

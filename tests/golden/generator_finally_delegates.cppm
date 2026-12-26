@@ -10,6 +10,7 @@
 // after a normal end.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generator_finally_delegates;
@@ -139,7 +140,7 @@ struct outer final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L43: def run(i: int) -> None:
-void run(Int i);
+void run(std::int64_t i);
 
 // L53: def main() -> None:
 void main();

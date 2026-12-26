@@ -70,7 +70,7 @@ void Sys::adv(double dt)
 }
 
 // L25: def loop(self, n):
-Any Base::loop(Int n)
+Any Base::loop(std::int64_t n)
 {
     SNK_DEF("loop", 25, Any);
 
@@ -79,37 +79,16 @@ Any Base::loop(Int n)
 }
 
 // L30: def loop(self, n):
-Any NB::loop(Int n)
+Any NB::loop(std::int64_t n)
 {
-    SNK_DEF("loop", 30, Any);
-    SNK_ROOTS(this, n, (py::stack<Sys>) sys_obj, (Sys*) s, (Int) _from_1, (Int) _to_1,
-            (py::RangeLoop<true>) _range_1, (Int) _big_1, (Body*) item_1);
+    SNK_DEF("loop", 30, Any);  SNK_ROOTS(this, (py::stack<Sys>) sys_obj, (Sys*) s, (Body*) item_1);
 
     py::stack<Sys> sys_obj;  SNK_KEEP(sys_obj);
     Sys* s = py::init_rooted(sys_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(31);
-    // L32: for _ in range(n):
-    //          s.adv(0.5)
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = n;  SNK_KEEP(_to_1);
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
-    if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(32);
+    for (std::int64_t _ = 0; _ < n; ) {  SNK_POLL(32);
+        const std::int64_t _end_1 = py::range_block_end(_, n, 1);
+        for (; _ < _end_1; _++) {
             s->adv(0.5);  SNK_CHECK(33);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_POLL(32);
-            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {
-                s->adv(0.5);  SNK_CHECK(33);
-            }
         }
     }
     // L34: return self._ok(s.bodies[1].x, n)
@@ -119,7 +98,7 @@ Any NB::loop(Int n)
 }
 
 // L36: def _ok(self, r, n):
-SNK_SMALL bool NB::_ok(double r, Int n)
+SNK_SMALL bool NB::_ok(double r, std::int64_t n)
 {
     return n != 1 && r != 0.0;
 }

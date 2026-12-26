@@ -7,6 +7,7 @@
 // next() of a generator expression: the loops end at the first element.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -79,10 +80,10 @@ SNK_SMALL Int seen(Int n);
 K* find(list<K*> ks, str name);
 
 // L21: def first_over(xs: list[int], n: int) -> int:
-Int first_over(list<Int> xs, Int n);
+Int first_over(list<Int> xs, std::int64_t n);
 
 // L25: def pair(xs: list[list[int]], n: int) -> tuple[int, int] | None:
-Optional<std::pair<Int, Int>> pair(list<list<Int>> xs, Int n);
+Optional<std::pair<Int, Int>> pair(list<list<Int>> xs, std::int64_t n);
 
 // L32: def bump(x: int) -> bool:
 SNK_SMALL bool bump(Int x);

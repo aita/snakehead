@@ -11,6 +11,7 @@
 // type parameter bound to a union (int | str, int | None) makes T | None one flat union.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -58,10 +59,10 @@ export namespace snk::generic_union_none_param {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L51: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -85,7 +86,7 @@ template <class T> T lst(Optional<list<T>> xs, T d)
 }
 
 // L20: def maybe(n: int) -> int | None:
-SNK_SMALL Optional<Int> maybe(Int n);
+SNK_SMALL Optional<Int> maybe(std::int64_t n);
 
 // L26: def first[T](x: T | None) -> T | None:
 template <class T> Optional<T> first(Optional<T> x)
@@ -103,13 +104,13 @@ template <class T> T later(T d, Optional<T> x)
 }
 
 // L36: def is_or_s(n: int) -> int | str:
-SNK_SMALL std::variant<Int, str> is_or_s(Int n);
+SNK_SMALL std::variant<Int, str> is_or_s(std::int64_t n);
 
 // L42: def is_s_or_none(n: int) -> int | str | None:
-SNK_SMALL std::variant<Int, str, std::monostate> is_s_or_none(Int n);
+SNK_SMALL std::variant<Int, str, std::monostate> is_s_or_none(std::int64_t n);
 
 // L55: def maybe_node(n: int) -> Node | None:
-SNK_SMALL Node* maybe_node(Int n);
+SNK_SMALL Node* maybe_node(std::int64_t n);
 
 // L61: def node_text(n: Node | None) -> str:
 SNK_SMALL str node_text(Node* n);

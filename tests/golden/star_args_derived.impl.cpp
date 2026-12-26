@@ -9,6 +9,7 @@
 // call's own tuple, so what the function gets is no list[Base] that is a list[Derived] elsewhere.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -36,12 +37,12 @@ str Animal::says()
 }
 
 // L14: def __init__(self, name: str, lives: int) -> None:
-SNK_SMALL void Cat::init_(str name, Int lives)
+SNK_SMALL void Cat::init_(str name, std::int64_t lives)
 {
     SNK_DEF("__init__", 14, void);
 
     Animal::init_(name);
-    this->lives = py::stored<Int>(this, lives);
+    this->lives = lives;
 }
 
 // L18: def says(self) -> str:

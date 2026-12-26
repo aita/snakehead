@@ -9,6 +9,7 @@
 // and shown by a generic class's __repr__, and classes given where a Callable is expected.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -22,9 +23,9 @@ namespace py = snakehead;
 using py::Int, py::Iterator, py::fn, py::list, py::str;
 
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void P::init_(Int n)
+SNK_SMALL void P::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L12: def __eq__(self, other: object) -> bool:
@@ -100,16 +101,16 @@ void main()
             (py::stack<Table<str, fn<Int(Int)>>>) table_obj,
             (py::stack<Table<str, Int>>) table_obj_1,
             (py::stack<Table<str, list<Int>>>) table_obj_2, (Box<P*>*) ps, (Int) index_1,
-            (Int) count_1, (Int) tmp_1, (Int) snk_u, (Box<D*>*) ds, (Int) print_arg2,
-            (list<Int>) comp, (D*) d, (Iterator<D*>*) generator_1, (list<Int>) print_arg4,
-            (Box<str>*) print_arg0, (Box<Box<Int>*>*) print_arg1_2,
-            (Box<std::pair<Int, double>>*) print_arg2_2, (Box<Int>*) ns, (Int) sum_of_comp,
-            (Int) elt, (Iterator<Int>*) generator_2, (Int) print_arg1_3, (list<Int>) comp_2,
-            (Int) elt_2, (Box<Int>*) part_sized, (Iterator<Int>*) part_sized_iter,
-            (Iterator<Int>*) generator_3, (list<Int>) print_arg2_3, (Table<str, fn<Int(Int)>>*) fs,
-            (fn<Int(Int)>) _getitem_2, (Int) snk_u_2, (Table<str, Int>*) counts,
-            (Table<str, list<Int>>*) lists, (list<Int>) alias, (list<Int>) aug_item96_4,
-            (fn<str()>) make, (fn<str(Int)>) convert, (str) snk_u_3, (str) result_1);
+            (Int) count_1, (Int) tmp_1, (Box<D*>*) ds, (Int) print_arg2, (list<Int>) comp, (D*) d,
+            (Iterator<D*>*) generator_1, (list<Int>) print_arg4, (Box<str>*) print_arg0,
+            (Box<Box<Int>*>*) print_arg1_2, (Box<std::pair<Int, double>>*) print_arg2_2,
+            (Box<Int>*) ns, (Int) sum_of_comp, (Int) elt, (Iterator<Int>*) generator_2,
+            (Int) print_arg1_3, (list<Int>) comp_2, (Int) elt_2, (Box<Int>*) part_sized,
+            (Iterator<Int>*) part_sized_iter, (Iterator<Int>*) generator_3,
+            (list<Int>) print_arg2_3, (Table<str, fn<Int(Int)>>*) fs, (fn<Int(Int)>) _getitem_2,
+            (Int) snk_u_2, (Table<str, Int>*) counts, (Table<str, list<Int>>*) lists,
+            (list<Int>) alias, (list<Int>) aug_item96_4, (fn<str()>) make, (fn<str(Int)>) convert,
+            (str) snk_u_3, (str) result_1);
 
     py::stack<Box<D*>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -129,9 +130,9 @@ void main()
     Int count_1 = ps->count(py::init(py::make<P>(), 2));  SNK_KEEP(count_1); SNK_CHECK(82);
     Int tmp_1 = py::len_result(ps->snk_u_ZuZulen_Zu());  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
     P* _getitem_1 = ps->snk_u_ZuZugetitem_Zu(0);  SNK_CHECK(82);
-    Int snk_u = _getitem_1->n;  SNK_KEEP(snk_u);
+    std::int64_t snk_u = _getitem_1->n;
     P* first_1 = special_methods_generic::first<P*>(ps);  SNK_DROP(ps); SNK_CHECK(82);
-    Int snk_u_1 = first_1->n;
+    std::int64_t snk_u_1 = first_1->n;
     py::print(_contains_1, _contains_2, index_1, count_1, tmp_1, snk_u, snk_u_1);  SNK_CHECK_GC(82);
     Box<D*>* ds = py::init(py::make<Box<D*>>(),
             list<D*>{py::init_rooted(py::make<D>(), 1, "a"),

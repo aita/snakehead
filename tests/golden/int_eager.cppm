@@ -72,34 +72,34 @@ struct gen final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L13: def accumulate(n: int) -> int:
-Int accumulate(Int n);
+Int accumulate(std::int64_t n);
 
 // L22: def accumulate_aug(n: int) -> int:
-Int accumulate_aug(Int n);
+Int accumulate_aug(std::int64_t n);
 
 // L31: def doubled(n: int) -> int:
-Int doubled(Int n);
+Int doubled(std::int64_t n);
 
 // L38: def finally_after_return(k: int) -> int:
-Int finally_after_return(Int k);
+Int finally_after_return(std::int64_t k);
 
 // L57: def with_after_return(k: int) -> int:
-Int with_after_return(Int k);
+Int with_after_return(std::int64_t k);
 
 // L64: def chained(a: int, b: int) -> bool:
-SNK_SMALL bool chained(Int a, Int b);
+SNK_SMALL bool chained(Int a, std::int64_t b);
 
 // L69: def keyed(a: int, b: int) -> dict[int, int]:
-SNK_SMALL dict<Int, Int> keyed(Int a, Int b);
+SNK_SMALL dict<Int, Int> keyed(Int a, std::int64_t b);
 
 // L76: def tupled(a: int, b: int) -> tuple[int, int]:
 SNK_SMALL std::pair<Int, Int> tupled(Int a, Int b);
 
 // L81: def aliased(k: int) -> list[int]:
-SNK_SMALL list<Int> aliased(Int k);
+SNK_SMALL list<Int> aliased(std::int64_t k);
 
 // L91: def stored(k: int) -> list[int]:
-list<Int> stored(Int k);
+list<Int> stored(std::int64_t k);
 
 // L102: def f() -> int:
 struct f_closure_0 {
@@ -110,61 +110,61 @@ struct f_closure_0 {
 };
 
 // L100: def captured(k: int) -> int:
-Int captured(Int k);
+Int captured(std::int64_t k);
 
 // L108: def counts(k: int) -> list[int]:
-list<Int> counts(Int k);
+list<Int> counts(std::int64_t k);
 
 // L117: def squares(a: int, b: int) -> int:
-SNK_SMALL Int squares(Int a, Int b);
+SNK_SMALL Int squares(Int a, std::int64_t b);
 
 // L121: def shrinking(k: int) -> list[int]:
-list<Int> shrinking(Int k);
+list<Int> shrinking(std::int64_t k);
 
 // L141: def inplace(n: int) -> int:
-Int inplace(Int n);
+Int inplace(std::int64_t n);
 
 // L151: def fib(n: int) -> int:
-Int fib(Int n);
+Int fib(std::int64_t n);
 
 // L162: def moved_then_read(k: int, flag: bool) -> int:
-SNK_SMALL Int moved_then_read(Int k, bool flag);
+SNK_SMALL Int moved_then_read(std::int64_t k, bool flag);
 
 // L171: def moved_in_loop(n: int) -> int:
-Int moved_in_loop(Int n);
+Int moved_in_loop(std::int64_t n);
 
 // L182: def moved_then_break(n: int) -> int:
-Int moved_then_break(Int n);
+Int moved_then_break(std::int64_t n);
 
 // L194: def declared_in_loop(n: int) -> int:
-Int declared_in_loop(Int n);
+Int declared_in_loop(std::int64_t n);
 
 // L203: def divided(k: int) -> int:
-SNK_SMALL Int divided(Int k);
+SNK_SMALL Int divided(std::int64_t k);
 
 // L210: def divided_by_zero(k: int) -> str:
-str divided_by_zero(Int k);
+str divided_by_zero(std::int64_t k);
 
 // L218: def large(n: int) -> int:
-Int large(Int n);
+std::int64_t large(std::int64_t n);
 
 // L235: def fib_pairs(n: int) -> int:
-Int fib_pairs(Int n);
+Int fib_pairs(std::int64_t n);
 
 // L244: def rotations(n: int) -> list[int]:
-list<Int> rotations(Int n);
+list<Int> rotations(std::int64_t n);
 
 // L257: def raising(n: int) -> list[int]:
-list<Int> raising(Int n);
+list<Int> raising(std::int64_t n);
 
 // L271: def held_elsewhere(n: int) -> list[int]:
-list<Int> held_elsewhere(Int n);
+list<Int> held_elsewhere(std::int64_t n);
 
 // L282: def packed(bits: int) -> int:
-Int packed(Int bits);
+Int packed(std::int64_t bits);
 
 // L293: def masked_or(n: int) -> int:
-Int masked_or(Int n);
+std::int64_t masked_or(std::int64_t n);
 
 // L302: def main() -> None:
 void main();

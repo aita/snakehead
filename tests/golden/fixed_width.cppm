@@ -71,19 +71,19 @@ struct Unit : Object {
     double mass{};
 
     // L30: def __init__(self, hp: int) -> None:
-    SNK_SMALL void init_(Int hp);
+    SNK_SMALL void init_(std::int64_t hp);
 
     // L35: def hit(self, damage: int) -> None:
-    SNK_SMALL void hit(Int damage);
+    SNK_SMALL void hit(std::int64_t damage);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L40: def channel(v: u8, by: int) -> u8:
-SNK_SMALL std::uint8_t channel(std::uint8_t v, Int by);
+SNK_SMALL std::uint8_t channel(std::uint8_t v, std::int64_t by);
 
 // L45: def brighter(p: Pixel, by: int) -> Pixel:
-Pixel* brighter(Pixel* p, Int by);
+Pixel* brighter(Pixel* p, std::int64_t by);
 
 // L49: def total(xs: list[i32]) -> int:
 Int total(list<std::int32_t> xs);
@@ -92,7 +92,7 @@ Int total(list<std::int32_t> xs);
 SNK_SMALL std::uint16_t halve(std::uint16_t v);
 
 // L60: def big(n: int) -> i64:
-SNK_SMALL std::int64_t big(Int n);
+SNK_SMALL std::int64_t big(std::int64_t n);
 
 // L64: def main() -> None:
 void main();

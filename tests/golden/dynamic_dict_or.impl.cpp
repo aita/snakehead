@@ -28,11 +28,11 @@ void P::init_(Any a, Int b)
 }
 
 // L13: def __init__(self, x):
-void K::init_(Int x)
+void K::init_(std::int64_t x)
 {
     SNK_DEF("__init__", 13, void);
 
-    this->x = py::stored<Any>(this, py::box(x));
+    this->x = py::stored<Any>(this, py::box(Int(x)));
 }
 
 // L16: def __repr__(self):

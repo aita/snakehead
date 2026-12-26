@@ -79,11 +79,11 @@ void Child::describe()
 }
 
 // L41: def grow(self, k: int) -> None:
-SNK_SMALL void Child::grow(Int k)
+SNK_SMALL void Child::grow(std::int64_t k)
 {
     SNK_DEF("grow", 41, void);
 
-    py::set_field(this, &Child::late, &Child::fields_set_, 0) = py::stored<Int>(this, k);
+    py::set_field(this, &Child::late, &Child::fields_set_, 0) = py::small(k);
     py::set_field(this, &Child::items, &Child::fields_set_, 1) =
             py::stored<list<Int>>(this, list<Int>{k});
 }

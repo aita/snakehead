@@ -8,6 +8,7 @@
 // keep it, so the next import runs its top again.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module flaky;
@@ -26,7 +27,7 @@ export namespace snk::flaky {
 inline Int VALUE{};
 
 // L6: def check() -> int:
-Int check();
+std::int64_t check();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

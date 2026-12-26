@@ -12,6 +12,7 @@
 // raises and the local keeps the old one.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module frame_reuse_loop;
@@ -74,10 +75,10 @@ struct Peek : Object {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L35: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -86,10 +87,10 @@ struct Base : Object {
 struct Sub : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int last{};
+    std::int64_t last{};
 
     // L40: def __init__(self, prev: "Sub | None", k: int) -> None:
-    SNK_SMALL void init_(Sub* prev, Int k);
+    SNK_SMALL void init_(Sub* prev, std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -107,7 +108,7 @@ struct Even : Object {
 };
 
 // L20: def larger(a: Acc | None, k: int) -> int:
-SNK_SMALL Int larger(Acc* a, Int k);
+SNK_SMALL Int larger(Acc* a, std::int64_t k);
 
 // L45: def plain() -> None:
 void plain();

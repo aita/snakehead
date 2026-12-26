@@ -33,14 +33,14 @@ inline constexpr const char* snk_file_ = "dynamic_lists_by_reference.py";
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();
 
     // L8: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L11: def __repr__(self):
     SNK_SMALL str repr_();
@@ -73,7 +73,7 @@ struct Q : Object {
     Any dyn_attrs_{};
 
     // L124: def __init__(self, a):
-    void init_(Int a);
+    void init_(std::int64_t a);
 
     // L127: def add(self, x):
     SNK_SMALL void add(Any x);
@@ -266,16 +266,11 @@ void snk_h_start();
 
 // the names of class C for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_C_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<C*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<C*>(o)->n = py::stored<Int>(o, x); }, true},
+    {"n", [](Object* o) -> Any { return py::box(Int(static_cast<C*>(o)->n)); }, nullptr, true},
 };
 inline const py::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
 inline const py::dyn::Method snk_dyn_C_methods_[] = {
-    {"__init__", snk_dyn_C_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<C*>(o)->init_(a0_); return Any(); }},
+    {"__init__", snk_dyn_C_params0_, 1, nullptr},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<C*>(o)->repr_()); }},
@@ -284,10 +279,7 @@ inline const py::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
         snk_dyn_C_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<C>(), a0_))); }, "C.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<C>};
+        nullptr, "C.__init__", 0, nullptr, 0, &py::dyn::clone_object<C>};
 inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
@@ -363,10 +355,7 @@ inline const py::dyn::Field snk_dyn_Q_fields_[] = {
 inline const py::dyn::Param snk_dyn_Q_params0_[] = {{"a", 0, false}};
 inline const py::dyn::Param snk_dyn_Q_params1_[] = {{"x", 0, false}};
 inline const py::dyn::Method snk_dyn_Q_methods_[] = {
-    {"__init__", snk_dyn_Q_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Q*>(o)->init_(a0_); return Any(); }},
+    {"__init__", snk_dyn_Q_params0_, 1, nullptr},
     {"add", snk_dyn_Q_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Q*>(o)->add(a[0]);
         return Any(); }},
@@ -375,10 +364,7 @@ inline const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,
         snk_dyn_Q_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a0_))); }, "Q.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Q>};
+        nullptr, "Q.__init__", 0, nullptr, 0, &py::dyn::clone_object<Q>};
 inline const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_lists_by_reference

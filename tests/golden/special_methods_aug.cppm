@@ -10,6 +10,7 @@
 // that no test narrows (a global, a property, a call).
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -113,10 +114,10 @@ inline Bag* g{};
 inline ::snk::collections::deque<Int>* q{};
 
 // L71: def bump() -> int:
-SNK_SMALL Int bump();
+SNK_SMALL std::int64_t bump();
 
 // L77: def swap(h: Holder) -> int:
-SNK_SMALL Int swap(Holder* h);
+SNK_SMALL std::int64_t swap(Holder* h);
 
 // L82: def replace(h: Holder) -> list[int]:
 SNK_SMALL list<Int> replace(Holder* h);

@@ -257,46 +257,46 @@ file threads_reads.cppm threads_reads.py
 48 13 class Lists:
 66 29 class Random:
 86 38 def one[T](xs: list[T], make: list[T], r: Random) -> None:
-90 40 k = r.below(16)
-92 41 x = make[r.below(len(make))]
-96 42 n = len(xs)
-97 43 if n < 40:
-98 44 xs.extend(make)
-99 45 elif n > 400:
-100 46 del xs[60:]
-101 47 elif k == 0:
-102 48 xs.append(x)
-103 49 elif k == 1:
-104 50 xs.pop()
-105 51 elif k == 2:
-107 52 xs.pop(r.below(n))
-109 53 elif k == 3:
-111 54 xs.insert(r.below(n), x)
-113 55 elif k == 4:
-115 56 del xs[r.below(n)]
-117 57 elif k == 5:
-119 58 xs[r.below(n)] = x
-121 59 elif k == 6:
-122 60 xs.reverse()
-123 61 elif k == 7:
-124 62 xs[:] = make
-125 63 elif k == 8:
-126 64 a = r.below(n - 20)
-127 65 xs[a : a + 20] = make[:10]
-128 66 elif k == 9:
-129 67 xs[0:20:2] = make[:10]
-130 68 elif k == 10:
-131 69 del xs[::3]
-132 70 elif k == 11:
-133 71 xs.clear()
-134 72 xs.extend(make)
-135 73 elif k == 12:
-136 74 xs *= 2
-137 75 elif k == 13:
-138 76 xs += make[:5]
-141 78 xs[r.below(n)] = xs[r.below(n)]
-f 87 147 38 one
-150 103 ALL.nodes.sort(key=lambda n: -n.v)
+91 40 k = r.below(16)
+94 41 x = make[r.below(len(make))]
+98 42 n = len(xs)
+99 43 if n < 40:
+100 44 xs.extend(make)
+101 45 elif n > 400:
+102 46 del xs[60:]
+103 47 elif k == 0:
+104 48 xs.append(x)
+105 49 elif k == 1:
+106 50 xs.pop()
+107 51 elif k == 2:
+109 52 xs.pop(r.below(n))
+111 53 elif k == 3:
+113 54 xs.insert(r.below(n), x)
+115 55 elif k == 4:
+117 56 del xs[r.below(n)]
+119 57 elif k == 5:
+121 58 xs[r.below(n)] = x
+123 59 elif k == 6:
+124 60 xs.reverse()
+125 61 elif k == 7:
+126 62 xs[:] = make
+127 63 elif k == 8:
+129 64 a = r.below(n - 20)
+131 65 xs[a : a + 20] = make[:10]
+132 66 elif k == 9:
+133 67 xs[0:20:2] = make[:10]
+134 68 elif k == 10:
+135 69 del xs[::3]
+136 70 elif k == 11:
+137 71 xs.clear()
+138 72 xs.extend(make)
+139 73 elif k == 12:
+140 74 xs *= 2
+141 75 elif k == 13:
+142 76 xs += make[:5]
+145 78 xs[r.below(n)] = xs[r.below(n)]
+f 87 151 38 one
+154 103 ALL.nodes.sort(key=lambda n: -n.v)
 file threads_reads.impl.cpp threads_reads.py
 0 164 main()
 29 8 def __init__(self, v: int) -> None:

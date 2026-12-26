@@ -17,57 +17,57 @@ f 25 30 4 __init__
 46 19 BOX.armed = False
 47 20 for i in range(200):   # the table is made again while it is searched
 50 21 BOX.d[Key(1000 + i, "x" + str(i))] = i
-56 22 return isinstance(other, Key) and self.n == other.n and self.name == other.name
-f 41 57 17 __eq__
-60 24 def __hash__(self) -> int:
-62 25 return self.n % 8
-66 29 def __init__(self) -> None:
-70 30 self.d: dict[Key2, int] = {}
-71 31 self.armed = False
-f 67 72 29 __init__
-75 38 def __init__(self, n: int) -> None:
-77 39 self.n = n
-81 41 def __eq__(self, other: object) -> bool:
-85 42 if CLEAR.armed:
-86 43 CLEAR.armed = False
-87 44 CLEAR.d.clear()
-89 45 return isinstance(other, Key2) and self.n == other.n
-f 82 90 41 __eq__
-93 47 def __hash__(self) -> int:
-95 48 return 1
-99 51 def main() -> None:
-103 52 d = BOX.d
-107 53 for i in range(5):
-110 54 d[Key(8 * i, "k" + str(i))] = i
-114 55 BOX.armed = True
-116 56 print(d.get(Key(32, "k4"), -1), len(d))
-119 57 BOX.armed = True
-120 58 d[Key(40, "new")] = 7
-122 59 print(len(d), d[Key(40, "new")])
-127 60 e = CLEAR.d
-128 61 for i in range(5):
-131 62 e[Key2(i)] = i
-134 63 CLEAR.armed = True
-136 64 print(e.get(Key2(4), -1), len(e))
-139 65 for i in range(5):
-142 66 e[Key2(i)] = i
-145 67 CLEAR.armed = True
-146 68 e[Key2(3)] = 9
-148 69 print(len(e), [k.n for k in e])
-f 100 155 51 main
-158 76 def signs(s: set[float]) -> list[float]:
-162 77 return sorted(s)
-f 159 163 76 signs
-166 9 BOX = Box()
-179 34 CLEAR = Clear()
-183 72 main()
-185 80 a = {0.0, 1.0}
-186 81 b = {-0.0, 1.0}
-187 82 c = {-0.0}
-190 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
-212 84 a &= c
-215 85 print(signs(a))
-217 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
-220 87 print(sorted(f))
-f 167 221 1 <module>
-225 9 BOX = Box()
+55 22 return isinstance(other, Key) and self.n == other.n and self.name == other.name
+f 41 56 17 __eq__
+59 24 def __hash__(self) -> int:
+61 25 return self.n % 8
+65 29 def __init__(self) -> None:
+69 30 self.d: dict[Key2, int] = {}
+70 31 self.armed = False
+f 66 71 29 __init__
+74 38 def __init__(self, n: int) -> None:
+76 39 self.n = n
+80 41 def __eq__(self, other: object) -> bool:
+84 42 if CLEAR.armed:
+85 43 CLEAR.armed = False
+86 44 CLEAR.d.clear()
+88 45 return isinstance(other, Key2) and self.n == other.n
+f 81 89 41 __eq__
+92 47 def __hash__(self) -> int:
+94 48 return 1
+98 51 def main() -> None:
+102 52 d = BOX.d
+106 53 for i in range(5):
+109 54 d[Key(8 * i, "k" + str(i))] = i
+112 55 BOX.armed = True
+114 56 print(d.get(Key(32, "k4"), -1), len(d))
+117 57 BOX.armed = True
+118 58 d[Key(40, "new")] = 7
+120 59 print(len(d), d[Key(40, "new")])
+125 60 e = CLEAR.d
+126 61 for i in range(5):
+129 62 e[Key2(i)] = i
+132 63 CLEAR.armed = True
+134 64 print(e.get(Key2(4), -1), len(e))
+137 65 for i in range(5):
+140 66 e[Key2(i)] = i
+143 67 CLEAR.armed = True
+144 68 e[Key2(3)] = 9
+146 69 print(len(e), [k.n for k in e])
+f 99 153 51 main
+156 76 def signs(s: set[float]) -> list[float]:
+160 77 return sorted(s)
+f 157 161 76 signs
+164 9 BOX = Box()
+177 34 CLEAR = Clear()
+181 72 main()
+183 80 a = {0.0, 1.0}
+184 81 b = {-0.0, 1.0}
+185 82 c = {-0.0}
+188 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
+210 84 a &= c
+213 85 print(signs(a))
+215 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
+218 87 print(sorted(f))
+f 165 219 1 <module>
+223 9 BOX = Box()

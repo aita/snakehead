@@ -7,6 +7,7 @@
 // x op= o where only o's class has the method, the reflected one: x = x op o, as CPython runs it.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module aug_reflected;
@@ -29,10 +30,10 @@ struct Tail;
 struct More : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L11: def __radd__(self, o: int) -> int:
     SNK_SMALL Int snk_u_ZuZuradd_Zu(Int o);

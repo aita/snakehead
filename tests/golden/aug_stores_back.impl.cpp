@@ -30,9 +30,9 @@ SNK_SMALL void C::init_()
 }
 
 // L78: def __init__(self, x: int) -> None:
-SNK_SMALL void Key::init_(Int x)
+SNK_SMALL void Key::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L81: def __eq__(self, other: object) -> bool:
@@ -44,7 +44,7 @@ SNK_SMALL bool Key::eq_(Key* other)
 // L84: def __hash__(self) -> int:
 SNK_SMALL Int Key::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // L118: def __init__(self) -> None:

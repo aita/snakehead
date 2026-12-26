@@ -16,6 +16,7 @@
 // - a parameter named like a field: the field is this->x.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module classes;
@@ -71,12 +72,12 @@ struct Item : Object {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int size{};
+    std::int64_t size{};
     list<Item*> items{};
     bool opened{};
 
     // L34: def __init__(self, size: int) -> None:
-    SNK_SMALL void init_(Int size);
+    SNK_SMALL void init_(std::int64_t size);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -86,10 +87,10 @@ struct Shelf : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Box*> boxes{};
-    Int total{};
+    std::int64_t total{};
 
     // L41: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -98,13 +99,13 @@ struct Shelf : Object {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int tag{};
+    std::int64_t tag{};
 
     // L49: def __init__(self, tag: int) -> None:
-    SNK_SMALL void init_(Int tag);
+    SNK_SMALL void init_(std::int64_t tag);
 
     // L52: def describe(self) -> int:
-    SNK_SMALL Int describe();
+    SNK_SMALL std::int64_t describe();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -115,7 +116,7 @@ struct Derived : Base {
     static const py::Descriptor descriptor;
 
     // L57: def twice(self) -> int:
-    SNK_SMALL Int twice();
+    SNK_SMALL std::int64_t twice();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -130,7 +131,7 @@ struct Cursor : Object {
     SNK_SMALL void init_();
 
     // L65: def move(self, x: int) -> int:
-    SNK_SMALL Int move(Int x);
+    SNK_SMALL Int move(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -12,6 +12,7 @@
 // element that was ever taken out is looked at again after others were made.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -58,7 +59,7 @@ SNK_SMALL Node* fresh(Int n);
 SNK_SMALL Int whole(Node* x);
 
 // L33: def churn(k: int) -> Node:
-Node* churn(Int k);
+Node* churn(std::int64_t k);
 
 // L40: def moves(k: int) -> None:
 // One list, every thread: each takes elements out of it, holds them for a while and puts them back.

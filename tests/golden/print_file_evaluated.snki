@@ -9,4 +9,4 @@ def ev(n: int) -> int: may raise ValueError, RecursionError; noalloc; escapes n
 def out(n: int) -> StringIO: may raise ValueError, RecursionError; noalloc
 def $init() -> None: may raise ValueError, RecursionError, MemoryError, OverflowError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, MemoryError, OverflowError, UnicodeEncodeError; may allocate
-cpp-interface ef50c8f5f7459b48372c24e5913d79c9
+cpp-interface 9dba6ecae928fa4eeb88264c43dfd78c

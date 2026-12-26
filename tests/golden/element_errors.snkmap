@@ -31,56 +31,56 @@ f 102 109 33 tup
 118 40 return b[i]
 f 113 119 37 by
 123 43 def one(
-127 51 none: dict[tuple[int, float], str] = {}
-128 53 case 1:
-129 54 get(xs, 5)
-130 55 case 2:
-131 56 get(xs, big)
-132 57 case 3:
-133 58 put(xs, -9, 1)
-134 59 case 4:
-135 60 aug(xs, 3, 1)
-136 61 case 5:
-137 62 daug(d, "z")
-138 63 case 6:
-139 64 daug2(e, "y")
-140 65 case 7:
-141 66 text("a", 4)
-142 67 case 8:
-143 68 key(none, 1, 2.0)
-144 69 case 9:
-146 70 key(none, 1, float("inf"))
-148 71 case 10:
-149 72 tup((1, 2), 2)
-150 73 case 11:
-151 74 by(b, 0, 256)
-152 75 case 12:
-153 76 by(b, 3, 2)
-154 77 case 13:
-155 78 by(b, 0, 255)
-158 80 print(b"a"[xs[1]])
-f 124 165 43 one
-168 83 def main() -> None:
-172 84 xs = [1, 2, 3]
-173 85 big = 10**30
-178 86 print(get(xs, -1))
-182 87 aug(xs, 1, 5)
-183 88 put(xs, 0, 9)
-184 89 print(xs)
-185 90 d = {"a": 1}
-186 91 daug(d, "a")
-188 92 print(d, text("xa", 1))
-190 93 e = {"k": [0]}
-191 94 daug2(e, "k")
-192 95 print(e)
-193 96 b = bytearray(b"abc")
-195 97 print(by(b, 0, 7))
-197 98 for n in range(1, 15):
-200 99 try:
-201 100 one(n, xs, big, d, e, b)
-l 201 202
-204 102 print(n, type(x).__name__, x, repr(x))
-l 203 208
-f 169 211 83 main
-214 105 main()
-f 215 219 1 <module>
+128 51 none: dict[tuple[int, float], str] = {}
+129 53 case 1:
+130 54 get(xs, 5)
+131 55 case 2:
+132 56 get(xs, big)
+133 57 case 3:
+134 58 put(xs, -9, 1)
+135 59 case 4:
+136 60 aug(xs, 3, 1)
+137 61 case 5:
+138 62 daug(d, "z")
+139 63 case 6:
+140 64 daug2(e, "y")
+141 65 case 7:
+142 66 text("a", 4)
+143 67 case 8:
+144 68 key(none, 1, 2.0)
+145 69 case 9:
+147 70 key(none, 1, float("inf"))
+149 71 case 10:
+150 72 tup((1, 2), 2)
+151 73 case 11:
+152 74 by(b, 0, 256)
+153 75 case 12:
+154 76 by(b, 3, 2)
+155 77 case 13:
+156 78 by(b, 0, 255)
+159 80 print(b"a"[xs[1]])
+f 125 166 43 one
+169 83 def main() -> None:
+173 84 xs = [1, 2, 3]
+174 85 big = 10**30
+179 86 print(get(xs, -1))
+183 87 aug(xs, 1, 5)
+184 88 put(xs, 0, 9)
+185 89 print(xs)
+186 90 d = {"a": 1}
+187 91 daug(d, "a")
+189 92 print(d, text("xa", 1))
+191 93 e = {"k": [0]}
+192 94 daug2(e, "k")
+193 95 print(e)
+194 96 b = bytearray(b"abc")
+196 97 print(by(b, 0, 7))
+198 98 for n in range(1, 15):
+201 99 try:
+202 100 one(n, xs, big, d, e, b)
+l 202 203
+205 102 print(n, type(x).__name__, x, repr(x))
+l 204 209
+f 170 212 83 main
+215 105 main()
+f 216 220 1 <module>

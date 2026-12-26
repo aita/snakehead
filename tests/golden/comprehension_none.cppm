@@ -9,6 +9,7 @@
 //         expected.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module comprehension_none;
@@ -98,10 +99,10 @@ struct Box : Object {
 };
 
 // L24: def make(n: int) -> list[Node | None]:
-list<Node*> make(Int n);
+list<Node*> make(std::int64_t n);
 
 // L28: def count(xs: list[Node | None]) -> int:
-Int count(list<Node*> xs);
+std::int64_t count(list<Node*> xs);
 
 // L32: def twice(x: int) -> int:
 SNK_SMALL Int twice(Int x);

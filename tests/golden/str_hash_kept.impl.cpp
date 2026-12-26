@@ -56,59 +56,26 @@ SNK_SMALL bool Same::eq_(Any other)
 }
 
 // L6: def grown(n: int) -> str:
-str grown(Int n)
+str grown(std::int64_t n)
 {
     SNK_DEF("grown", 6, str);
 
     std::uint64_t s_room = 0;
     s_room = 0;
-    str s = "k";
-    // L8: for i in range(n):
-    //         s += str(i % 10)
-    //         if hash(s) != hash("k" + "0123456789"[: i + 1]):
-    //             print("wrong", i)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Any) tmp_1, (Any) tmp_4);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(8);
-            s = py::own::append(s, s_room, py::to_str(i_big_1 % 10));  SNK_KEEP(s);
+    str s = "k";  SNK_ROOTS(s, (Any) tmp_1);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(8);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            s = py::own::append(s, s_room, py::to_str(Int(py::mod64(i, 10))));  SNK_KEEP(s);
             // L10: if hash(s) != hash("k" + "0123456789"[: i + 1]):
             //          print("wrong", i)
             Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(py::own::share(s, s_room))});
                     SNK_KEEP(tmp_1); SNK_CHECK(10);
             Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hash",
-                    {py::box("k" + str("0123456789").slice(0, i_big_1 + 1))});  SNK_CHECK(10);
+                    {py::box("k" + str("0123456789").slice(0, i + 1))});  SNK_CHECK(10);
             bool tmp_3 = py::dyn::ne(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(10);
             if (tmp_3) {
-                py::print("wrong", i_big_1);  SNK_CHECK(11);
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(8);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                s = py::own::append(s, s_room, py::to_str(Int(i) % 10));  SNK_KEEP(s);
-                // L10: if hash(s) != hash("k" + "0123456789"[: i + 1]):
-                //          print("wrong", i)
-                Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hash",
-                        {py::box(py::own::share(s, s_room))});  SNK_KEEP(tmp_4); SNK_CHECK(10);
-                Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hash",
-                        {py::box("k" + str("0123456789").slice(0, Int(i) + 1))});  SNK_CHECK(10);
-                bool tmp_6 = py::dyn::ne(tmp_4, tmp_5);  SNK_DROP(tmp_4); SNK_CHECK(10);
-                if (tmp_6) {
-                    py::print("wrong", i);
-                }
+                py::print("wrong", i);
             }
         }
     }

@@ -607,9 +607,9 @@ SNK_SMALL ::snk::contextlib::GeneratorContextManager_<str>* tag(str name)
 }
 
 // L46: def risky(n: int) -> int:
-Int risky(Int n)
+std::int64_t risky(std::int64_t n)
 {
-    SNK_DEF("risky", 46, Int);  SNK_ROOTS(n, (NotFound*) notfound_1);
+    SNK_DEF("risky", 46, std::int64_t);  SNK_ROOTS((NotFound*) notfound_1);
 
     if (n < 0) {
         // L48: raise ValueError("negative")
@@ -621,24 +621,21 @@ Int risky(Int n)
                 SNK_KEEP(notfound_1); SNK_CHECK_GC(50);
         SNK_RAISE(notfound_1, 50);
     }
-    return py::floordiv(Int(100), n);
+    return py::floordiv64(100, n);
 }
 
 // L54: def catch(n: int) -> str:
-str catch_(Int n)
+str catch_(std::int64_t n)
 {
     SNK_DEF("catch", 54, str);
 
     str result = {};
     bool returning = false;
-    Int r;
-            SNK_ROOTS(n, result, r, (Int) risky_1, (str) tmp_1, (str) tmp_2, (str) tmp_3,
-                    (str) value_1);
+    std::int64_t r;  SNK_ROOTS(result, (str) tmp_1, (str) tmp_2, (str) tmp_3);
     SNK_TRY {
         // L56: r = risky(n)
-        Int risky_1 = features_exceptions_generators::risky(n);
-                SNK_KEEP(risky_1); SNK_CHECK_GC(56);
-        r = risky_1;  SNK_KEEP(r);
+        std::int64_t risky_1 = features_exceptions_generators::risky(n);  SNK_CHECK_GC(56);
+        r = risky_1;
     } SNK_EXCEPT(NotFound, e) {
         // L58: return "notfound " + e.key + " " + str(e)
         str tmp_1 = e->key;  SNK_KEEP(tmp_1);
@@ -655,13 +652,11 @@ str catch_(Int n)
         result = "other";  SNK_KEEP(result);
         returning = true;
     } SNK_ELSE {
-        // L64: return "ok " + str(r)
-        str value_1 = py::format("ok ", r);  SNK_KEEP(value_1); SNK_CHECK_GC(64);
-        result = value_1;  SNK_KEEP(result); SNK_DROP(value_1);
+        result = py::format("ok ", r);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_FINALLY {
-        py::print("finally", n);  SNK_CHECK_GC(66);
-    } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
+        py::print("finally", n);  SNK_GC();
+    } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
     py::unreachable();  SNK_GC();

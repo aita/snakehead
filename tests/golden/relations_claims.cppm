@@ -37,11 +37,11 @@ struct Ring : Object {
     std::int64_t at{};
 
     // L77: def __init__(self, size: int) -> None:
-    SNK_SMALL void init_(Int size);
+    SNK_SMALL void init_(std::int64_t size);
 
     // L81: @noraise
     // L82: def push(self, x: int) -> None:
-    SNK_SMALL void push(Int x);
+    SNK_SMALL void push(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -49,12 +49,12 @@ struct Ring : Object {
 // L8: @noraise
 // L9: @noalloc
 // L10: def bisect(xs: list[int], x: int) -> int:
-Int bisect(list<Int> xs, Int x);
+std::int64_t bisect(list<Int> xs, std::int64_t x);
 
 // L21: @noraise
 // L22: @noalloc
 // L23: def between(xs: list[int], lo: int, hi: int) -> int:
-SNK_SMALL Int between(list<Int> xs, Int lo, Int hi);
+SNK_SMALL Int between(list<Int> xs, std::int64_t lo, std::int64_t hi);
 
 // L29: @noraise
 // L30: @noalloc
@@ -64,11 +64,11 @@ void insertion_sort(list<std::int32_t> xs);
 // L41: @noraise
 // L42: @noalloc
 // L43: def count_positive(xs: list[int]) -> int:
-Int count_positive(list<Int> xs);
+std::int64_t count_positive(list<Int> xs);
 
 // L53: @noraise
 // L54: def rotate(xs: list[int], k: int) -> list[int]:
-list<Int> rotate(list<Int> xs, Int k);
+list<Int> rotate(list<Int> xs, std::int64_t k);
 
 // L61: @noraise
 // L62: def drain(xs: list[int]) -> int:
@@ -76,11 +76,11 @@ Int drain(list<Int> xs);
 
 // L69: @noraise
 // L70: def spread(total: int, parts: int) -> int:
-SNK_SMALL Int spread(Int total, Int parts);
+SNK_SMALL Int spread(Int total, std::int64_t parts);
 
 // L88: def caught(xs: list[int], i: int) -> int:
 // An index that is not proven still raises, and one after it is.
-Int caught(list<Int> xs, Int i);
+Int caught(list<Int> xs, std::int64_t i);
 
 // L98: def changed(xs: list[int], ys: list[int]) -> int:
 // ys may be xs: its length is not known after the pop().

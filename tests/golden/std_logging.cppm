@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -40,10 +41,10 @@ struct Out : Object {
 struct Point : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L15: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L18: def __str__(self) -> str:
     SNK_SMALL str str_();
@@ -61,7 +62,7 @@ inline Any named{};
 inline bool snk_h_set_named{};
 
 // L28: def use(n: int, name: str) -> None:
-void use(Int n, str name);
+void use(std::int64_t n, str name);
 
 // L71: def through(one: logging.Logger) -> None:
 SNK_SMALL void through(::snk::logging::Logger* one);
@@ -107,26 +108,18 @@ inline const bool snk_dyn_Out_registered_ = py::dyn::register_class(&snk_dyn_Out
 
 // the names of class Point for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Point_fields_[] = {
-    {"x", [](Object* o) -> Any { return py::box(static_cast<Point*>(o)->x); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Point*>(o)->x = py::stored<Int>(o, x); }, true},
+    {"x", [](Object* o) -> Any { return py::box(Int(static_cast<Point*>(o)->x)); }, nullptr, true},
 };
 inline const py::dyn::Param snk_dyn_Point_params0_[] = {{"x", 0, false}};
 inline const py::dyn::Method snk_dyn_Point_methods_[] = {
-    {"__init__", snk_dyn_Point_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Point*>(o)->init_(a0_); return Any(); }},
+    {"__init__", snk_dyn_Point_params0_, 1, nullptr},
     {"__str__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Point*>(o)->str_()); }},
 };
 inline const py::dyn::Param snk_dyn_Point_init_[] = {{"x", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 1,
-        snk_dyn_Point_methods_, 2, nullptr, 0, nullptr, snk_dyn_Point_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Point>(), a0_))); },
+        snk_dyn_Point_methods_, 2, nullptr, 0, nullptr, snk_dyn_Point_init_, 1, nullptr,
         "Point.__init__", 0, nullptr, 0, &py::dyn::clone_object<Point>};
 inline const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 

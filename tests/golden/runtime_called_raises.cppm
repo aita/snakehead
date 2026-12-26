@@ -39,14 +39,14 @@ struct Bad : Exception {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     bool bad{};
 
     // (object.__str__: its __repr__)
     str str_();
 
     // L13: def __init__(self, n: int, bad: bool = False) -> None:
-    SNK_SMALL void init_(Int n, bool bad = false);
+    SNK_SMALL void init_(std::int64_t n, bool bad = false);
 
     // L17: def __eq__(self, o: object) -> bool:
     bool eq_(K* o);

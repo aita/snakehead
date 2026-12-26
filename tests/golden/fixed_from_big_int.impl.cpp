@@ -21,13 +21,13 @@ using py::Exception, py::Int, py::OverflowError, py::ValueError, py::dict, py::l
 constexpr const char* snk_file_ = "fixed_from_big_int.py";
 
 // L6: def f(k: int, v: int) -> str:
-str f(Int k, Int v)
+str f(std::int64_t k, Int v)
 {
     SNK_DEF("f", 6, str);
 
     std::uint64_t c = static_cast<std::uint64_t>(
             static_cast<std::int64_t>(v.low_bits() & 18446744073709551615ULL));
-    std::uint64_t d = static_cast<std::uint64_t>(7);  SNK_ROOTS(k, v, (str) tmp_1);
+    std::uint64_t d = static_cast<std::uint64_t>(7);  SNK_ROOTS(v, (str) tmp_1);
     if (k == 0) {
         return py::to_str(Int::from_u64(c) + 1);
     }
@@ -96,7 +96,7 @@ str f(Int k, Int v)
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
                 }())), py::cmp_eq(v, c));
     }
-            SNK_DROP(k, v);
+            SNK_DROP(v);
     // L30: return str(max(int(c), 3))
     str tmp_1 = py::to_str(py::max_of<Int>(Int::from_u64(c), 3));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
@@ -125,7 +125,7 @@ void main()
                 for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(35);
                     SNK_TRY {
                         // L37: print(k, v, f(k, v))
-                        str f_1 = fixed_from_big_int::f(py::small(k), v);  SNK_CHECK(37);
+                        str f_1 = fixed_from_big_int::f(k, v);  SNK_CHECK(37);
                         py::print(k, v, f_1);  SNK_CHECK(37);
                     } SNK_EXCEPT(OverflowError, e) {
                         py::print(k, v, py::text_of_exception(e));  SNK_CHECK(39);

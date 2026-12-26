@@ -229,7 +229,7 @@ void at(bytes data, Int i)
 }
 
 // L40: def add(out: bytearray, n: int) -> None:
-void add(bytearray out_, Int n)
+void add(bytearray out_, std::int64_t n)
 {
     SNK_DEF("add", 40, void);
 
@@ -237,7 +237,7 @@ void add(bytearray out_, Int n)
     //          struct.pack_into("<I", out, i, (struct.unpack_from("<I", out, i)[0] + n) &
     //         0xFFFFFFFF)
     std::int64_t i_stop_1 = py::len(out_).value() - 3;
-            SNK_ROOTS(out_, n, (bytearray) part_struct_buffer);
+            SNK_ROOTS(out_, (bytearray) part_struct_buffer);
     for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(41);
         const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 4);
         for (; i < i_end_1; i += 4) {  SNK_GC();
@@ -259,9 +259,7 @@ void add(bytearray out_, Int n)
             }
             std::int64_t part_struct_item =
                     py::structs::read_uint(part_struct_buffer_2, part_struct_at, 4, true).value();
-            std::int64_t part_struct_value1 =
-                    static_cast<std::int64_t>(static_cast<std::uint64_t>(part_struct_item) +
-                    n.low_bits() & 4294967295ULL);
+            std::int64_t part_struct_value1 = part_struct_item + n & std::int64_t{4294967295};
             std::int64_t part_struct_at_2 = part_struct_offset;
             py::structs::write_int(part_struct_buffer, part_struct_at_2, 4, true,
                     part_struct_value1);  SNK_DROP(part_struct_buffer);

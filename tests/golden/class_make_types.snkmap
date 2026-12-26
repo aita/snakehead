@@ -39,11 +39,11 @@ f 90 107 34 show
 140 41 super().__init__(value + "!", animal, scale)
 f 137 142 40 __init__
 145 39 class Text(Tag):
-244 45 def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
-248 46 wings = animal.wings if animal is not None else 0
-249 47 super().__init__(-value if value is not None else None, animal, scale + wings)
-f 245 252 45 __init__
-255 44 class Number(Tag):
+243 45 def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
+247 46 wings = animal.wings if animal is not None else 0
+248 47 super().__init__(-value if value is not None else None, animal, scale + wings)
+f 244 251 45 __init__
+254 44 class Number(Tag):
 385 51 def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) -> None:
 389 52 super().__init__(sum(value))
 f 386 391 51 __init__

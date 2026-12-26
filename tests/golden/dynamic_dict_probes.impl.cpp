@@ -22,16 +22,16 @@ using py::Any, py::Int, py::list;
 constexpr const char* snk_file_ = "dynamic_dict_probes.py";
 
 // L4: def __init__(self, x, h):
-void K::init_(Int x, Int h)
+void K::init_(std::int64_t x, std::int64_t h)
 {
-    this->x = py::stored<Int>(this, x);
-    this->h = py::stored<Int>(this, h);
+    this->x = x;
+    this->h = h;
 }
 
 // L8: def __hash__(self):
 Int K::hash_()
 {
-    return this->h;
+    return py::small(this->h);
 }
 
 // L11: def __eq__(self, o):
@@ -39,17 +39,17 @@ bool K::eq_(Any o)
 {
     SNK_DEF("__eq__", 11, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (Int) tmp_1, (K*) tmp_2, (Int) tmp_4, (K*) tmp_5);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (K*) tmp_2, (K*) tmp_5);
     if (py::any_is_object<K>(o)) {
         // L13: LOG.append(self.x * 100 + o.x)
-        Int tmp_1 = this->x * 100;  SNK_KEEP(tmp_1);
+        std::int64_t tmp_1 = this->x * 100;
         K* tmp_2 = py::unbox_object<K>(o, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-        Int tmp_3 = tmp_2->x;  SNK_DROP(tmp_2);
-        dynamic_dict_probes::LOG.append(py::own::add<1>(tmp_1, tmp_3));
+        std::int64_t tmp_3 = tmp_2->x;  SNK_DROP(tmp_2);
+        dynamic_dict_probes::LOG.append(py::small(tmp_1 + tmp_3));
         // L14: return self.x == o.x
-        Int tmp_4 = this->x;  SNK_KEEP(tmp_4);
+        std::int64_t tmp_4 = this->x;
         K* tmp_5 = py::unbox_object<K>(o, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
-        Int tmp_6 = tmp_5->x;  SNK_DROP(tmp_5);
+        std::int64_t tmp_6 = tmp_5->x;  SNK_DROP(tmp_5);
         return tmp_4 == tmp_6;
     }
             SNK_DROP(o); SNK_GC();
@@ -134,8 +134,7 @@ void main()
         const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L31: {(K(i, 1), 1): i for i in range(9)}
-            Any tmp_12 = py::box(py::init(py::make<K>(), py::small(i), 1));
-                    SNK_KEEP(tmp_12); SNK_CHECK(31);
+            Any tmp_12 = py::box(py::init(py::make<K>(), i, 1));  SNK_KEEP(tmp_12); SNK_CHECK(31);
             Any snk_u_18 = py::box(std::pair<Any, Any>{tmp_12, py::box(Int(1))});
                     SNK_KEEP(snk_u_18); SNK_DROP(tmp_12);
             py::dyn::setitem(comp, snk_u_18, py::box(Int(i)));  SNK_DROP(snk_u_18); SNK_CHECK(31);

@@ -1,11 +1,9 @@
 snakehead-sourcemap 1
 file dynamic_typed_place_keeps.cppm dynamic_typed_place_keeps.py
-25 8 class N:
-39 22 class Box:
-g 98
-99 22 class Box:
-g 120
-121 22 class Box:
+26 8 class N:
+40 22 class Box:
+g 113
+114 22 class Box:
 file dynamic_typed_place_keeps.impl.cpp dynamic_typed_place_keeps.py
 24 9 def __init__(self, n):
 26 10 self.n = n
@@ -16,32 +14,32 @@ file dynamic_typed_place_keeps.impl.cpp dynamic_typed_place_keeps.py
 46 18 return 1
 50 29 def handed(k):
 54 30 b = N(k + 1)
-55 31 return keep(b)
-f 51 56 29 handed
-59 34 def boxed(k):
-64 35 b = N(k + 20)
-65 36 return Box(b).o.n
-f 60 66 34 boxed
-69 39 def back(k):
-73 40 b = N(k + 50)
-74 41 c: N = b
-75 42 return c
-f 70 76 39 back
-79 45 def fill(k):
-85 46 a: N = N(k * 7)
-86 47 b: N = N(k * 11)
-87 48 return a.n + b.n
-f 80 88 45 fill
-91 51 def main():
-95 52 got = []
-96 53 total = 0
-99 54 for i in range(4):
-103 55 total += handed(i) + boxed(i)
-108 56 got.append(back(i))
-111 57 total += fill(i + 100)
-116 58 print(total, [o.n for o in KEPT], [o.n for o in got])
-f 92 131 51 main
-134 13 KEPT = []
-140 61 main()
-f 135 141 1 <module>
-145 13 KEPT = []
+56 31 return keep(b)
+f 51 58 29 handed
+61 34 def boxed(k):
+66 35 b = N(k + 20)
+67 36 return Box(b).o.n
+f 62 68 34 boxed
+71 39 def back(k):
+75 40 b = N(k + 50)
+76 41 c: N = b
+77 42 return c
+f 72 78 39 back
+81 45 def fill(k):
+87 46 a: N = N(k * 7)
+88 47 b: N = N(k * 11)
+89 48 return a.n + b.n
+f 82 90 45 fill
+93 51 def main():
+97 52 got = []
+98 53 total = 0
+101 54 for i in range(4):
+105 55 total += handed(i) + boxed(i)
+109 56 got.append(back(i))
+112 57 total += fill(i + 100)
+117 58 print(total, [o.n for o in KEPT], [o.n for o in got])
+f 94 132 51 main
+135 13 KEPT = []
+141 61 main()
+f 136 142 1 <module>
+146 13 KEPT = []

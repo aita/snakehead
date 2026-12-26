@@ -7,4 +7,4 @@ def written(m: mmap, n: int) -> None: may raise TypeError, Exception, ValueError
 def main() -> None: may raise OverflowError, ValueError, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, KeyboardInterrupt, RecursionError, NotImplementedError, BufferError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, KeyboardInterrupt, RecursionError, NotImplementedError, BufferError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, KeyboardInterrupt, RecursionError, NotImplementedError, BufferError, UnicodeEncodeError; may allocate
-cpp-interface d342ed9f9ebd5dc90667f411209d4722
+cpp-interface 0f1d075d66f2bd87d728229aeb28fc20

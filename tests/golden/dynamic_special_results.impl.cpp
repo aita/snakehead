@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_special_results;
@@ -25,7 +26,7 @@ SNK_SMALL void A::init_(Any n)
     SNK_DEF("__init__", 13, void);
 
     this->n = py::stored<Any>(this, n);
-    this->i = py::stored<Int>(this, dynamic_special_results::pick(1));
+    this->i = dynamic_special_results::pick(1);
 }
 
 // L17: def __len__(self):
@@ -44,8 +45,8 @@ SNK_SMALL double A::snk_u_ZuZufloat_Zu()
     SNK_DEF("__float__", 20, double);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L21: return self.i
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "float_result", {py::box(this), py::box(this->i)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "float_result",
+            {py::box(this), py::box(Int(this->i))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     double tmp_2 = py::dyn::to_float(tmp_1);  SNK_CHECK(21);
     return tmp_2;
 }
@@ -69,7 +70,7 @@ SNK_SMALL Int C::snk_u_ZuZulen_Zu()
 }
 
 // L8: def pick(x):
-SNK_SMALL Int pick(Int x)
+SNK_SMALL std::int64_t pick(std::int64_t x)
 {
     return x;
 }

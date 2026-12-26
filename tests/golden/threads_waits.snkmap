@@ -256,7 +256,7 @@ file time.impl.cpp ../../stdlib/time.py
 39 78 def sleep(secs: int | float, /) -> None:
 file threads_waits.cppm threads_waits.py
 0 155 main()
-33 11 class Node:
+34 11 class Node:
 file threads_waits.impl.cpp threads_waits.py
 0 155 main()
 33 12 def __init__(self, n: int) -> None:

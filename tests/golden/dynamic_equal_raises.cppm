@@ -50,10 +50,10 @@ inline std::uint64_t hash_key(E* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(E* a, E* b) { return py::py_eq(a, b); }
 
 // L17: def nest(n: int, make):
-Any nest(Int n, fn<Any(Any)> make);
+Any nest(std::int64_t n, fn<Any(Any)> make);
 
 // L24: def tuple_nest(n: int):
-Any tuple_nest(Int n);
+Any tuple_nest(std::int64_t n);
 
 // L31: def tried(f):
 Any tried(fn<Any()> f);

@@ -22,11 +22,11 @@ using py::Any, py::Int, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_set_small_table.py";
 
 // L4: def __init__(self, x):
-void K::init_(Int x)
+void K::init_(std::int64_t x)
 {
     SNK_DEF("__init__", 4, void);
 
-    this->x = py::stored<Any>(this, py::box(x));
+    this->x = py::stored<Any>(this, py::box(Int(x)));
 }
 
 // L7: def __repr__(self):

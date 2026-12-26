@@ -10,6 +10,7 @@
 // tests/expect/raise covers the stops themselves.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module raise_fault;
@@ -41,7 +42,7 @@ double checked_sqrt(double x)
 }
 
 // L19: def kind(n: int) -> str:
-str kind(Int n)
+str kind(std::int64_t n)
 {
     SNK_DEF("kind", 19, str);
 

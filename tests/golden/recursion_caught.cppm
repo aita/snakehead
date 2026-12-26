@@ -29,7 +29,7 @@ using py::BaseException, py::Generator, py::Int, py::Object, py::fn, py::list, p
 export namespace snk::recursion_caught {
 
 Int down(Int n);
-Int helper(Int n);
+std::int64_t helper(std::int64_t n);
 
 // L28: class Walker:
 struct Walker : Object {
@@ -187,7 +187,7 @@ void key_function();
 void dunders();
 
 // L146: def helper(n: int) -> int:
-SNK_SMALL Int helper(Int n);
+SNK_SMALL std::int64_t helper(std::int64_t n);
 
 // L150: def close_runs_code() -> None:
 SNK_SMALL void close_runs_code();

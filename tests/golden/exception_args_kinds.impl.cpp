@@ -25,9 +25,9 @@ using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::Valu
 constexpr const char* snk_file_ = "exception_args_kinds.py";
 
 // L10: def fail(k: int) -> None:
-void fail(Int k)
+void fail(std::int64_t k)
 {
-    SNK_DEF("fail", 10, void);  SNK_ROOTS(k, (dict<Int, Int>) d);
+    SNK_DEF("fail", 10, void);  SNK_ROOTS((dict<Int, Int>) d);
 
     if (k == 0) {
         // L12: raise KeyError("a")
@@ -88,7 +88,7 @@ void main()
         const std::int64_t k_end_1 = py::range_block_end(k, 11, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
-                exception_args_kinds::fail(py::small(k));  SNK_CHECK(39);
+                exception_args_kinds::fail(k);  SNK_CHECK(39);
             } SNK_EXCEPT(Exception, e) {
                 // L41: print(k, str(e), repr(e))
                 str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK(41);

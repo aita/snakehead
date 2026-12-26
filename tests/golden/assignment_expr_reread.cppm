@@ -9,6 +9,7 @@
 // property set through a call.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -33,7 +34,7 @@ struct P : Object {
     Int _v{};
 
     // L36: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L40: def v(self) -> int:
     SNK_SMALL Int v();
@@ -53,7 +54,7 @@ struct Holder : Object {
     py::member<P> box{};
 
     // L68: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -68,10 +69,10 @@ str t(Int x);
 void comps(list<Int> xs);
 
 // L49: def make(k: int) -> P:
-SNK_SMALL P* make(Int k);
+SNK_SMALL P* make(std::int64_t k);
 
 // L54: def num(k: int) -> int:
-SNK_SMALL Int num(Int k);
+SNK_SMALL std::int64_t num(std::int64_t k);
 
 // L74: def texts() -> None:
 void texts();

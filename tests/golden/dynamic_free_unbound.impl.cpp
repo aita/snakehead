@@ -39,7 +39,7 @@ Any lambda_closure_1::operator()()
 }
 
 // L2: def f(c):
-void f(Int c)
+void f(std::int64_t c)
 {
     SNK_DEF("f", 2, void);
 
@@ -49,8 +49,8 @@ void f(Int c)
     Any tmp_1 = py::dyn::unbound();  SNK_CHECK(3);
     e->value = py::stored<Any>(e, tmp_1);  SNK_CHECK(3);
     fn<Any()> rd = rd_closure_0{e};
-            SNK_ROOTS(c, e, rd, (Any) result_1, (str) print_arg0, (Any) result_2,
-                    (str) print_arg0_2, (Any) result_3, (Any) result_4);
+            SNK_ROOTS(e, rd, (Any) result_1, (str) print_arg0, (Any) result_2, (str) print_arg0_2,
+                    (Any) result_3, (Any) result_4);
 
     SNK_TRY {
         // L7: print(rd())
@@ -64,7 +64,6 @@ void f(Int c)
     if (c != 0) {
         e->value = py::stored<Any>(e, py::box(Int(5)));  SNK_GC();
     }
-            SNK_DROP(c);
     SNK_TRY {
         // L13: print(rd())
         Any result_2 = rd();  SNK_KEEP(result_2); SNK_CHECK_GC(13);

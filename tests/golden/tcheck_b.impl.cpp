@@ -7,6 +7,7 @@
 // The runtime half of the cycle: b imports a, whose import of b is for types only.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module tcheck_b.cycle_;
@@ -17,17 +18,17 @@ import tcheck_shapes;
 namespace snk::tcheck_b {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 constexpr const char* snk_file_ = "tcheck_b.py";
 
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void B::init_(Int n)
+SNK_SMALL void B::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 9, void);
 
     ::snk::tcheck_shapes::Shape::init_(n);
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L13: def text(self) -> str:

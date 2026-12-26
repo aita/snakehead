@@ -44,104 +44,49 @@ SNK_SMALL str two(list<Int> a)
 }
 
 // L13: def pieces(names: list[str], upto: int) -> list[str]:
-list<str> pieces(list<str> names, Int upto)
+list<str> pieces(list<str> names, std::int64_t upto)
 {
     SNK_DEF("pieces", 13, list<str>);
 
     list<str> out_;
-    // L15: for i in range(upto):
-    //          out.append(f"{i} {two([i, 2])}")
-    //          out.append(str(i) + "/" + one(i))
-    //          if f"{i}{one(i)}" == str(i) + two([i])[:1]:
-    //              out.append(f"{one(i)}{i}{[i, len(names)]}{one(i + 1)}")
-    Int i_from_1 = Int(0);
-    Int i_to_1 = upto;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(names, out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (str) value_3, (Int) tmp_4, (str) two_2,
-                    (str) value_4, (str) one_3, (Int) tmp_5, (str) tmp_6, (Int) tmp_7, (Int) tmp_8,
-                    (Int) tmp_9, (str) value_8, (Int) tmp_10, (str) two_4, (str) value_9,
-                    (str) one_7, (Int) tmp_11, (str) tmp_12);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
+            SNK_ROOTS(names, out_, (str) value_3, (str) two_2, (str) value_4, (str) one_3,
+                    (str) tmp_6);
+    for (std::int64_t i = 0; i < upto; ) {  SNK_GC_POLL(15);
+        const std::int64_t i_end_1 = py::range_block_end(i, upto, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L16: out.append(f"{i} {two([i, 2])}")
-            Int tmp_1 = py::int_text(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(16);
-            str two_1 = fstring_counter_and_call::two(list<Int>{i_big_1, 2});  SNK_CHECK(16);
+            std::int64_t tmp_1 = i;
+            str two_1 = fstring_counter_and_call::two(list<Int>{i, 2});  SNK_CHECK(16);
             str value_1 = py::format(tmp_1, " ", two_1);  SNK_CHECK(16);
             out_.append(value_1);
             // L17: out.append(str(i) + "/" + one(i))
-            Int tmp_2 = py::int_text(i_big_1);  SNK_KEEP(tmp_2); SNK_CHECK(17);
-            str one_1 = fstring_counter_and_call::one(i_big_1);  SNK_CHECK(17);
+            std::int64_t tmp_2 = i;
+            str one_1 = fstring_counter_and_call::one(py::small(i));  SNK_CHECK(17);
             str value_2 = py::format(tmp_2, "/", one_1);  SNK_CHECK(17);
             out_.append(value_2);
             // L18: if f"{i}{one(i)}" == str(i) + two([i])[:1]:
             //          out.append(f"{one(i)}{i}{[i, len(names)]}{one(i + 1)}")
-            Int tmp_3 = py::int_text(i_big_1);  SNK_KEEP(tmp_3); SNK_CHECK(18);
-            str one_2 = fstring_counter_and_call::one(i_big_1);  SNK_CHECK(18);
+            std::int64_t tmp_3 = i;
+            str one_2 = fstring_counter_and_call::one(py::small(i));  SNK_CHECK(18);
             str value_3 = py::format(tmp_3, one_2);  SNK_KEEP(value_3); SNK_CHECK(18);
-            Int tmp_4 = py::int_text(i_big_1);  SNK_KEEP(tmp_4); SNK_CHECK(18);
-            str two_2 = fstring_counter_and_call::two(list<Int>{i_big_1});
+            std::int64_t tmp_4 = i;
+            str two_2 = fstring_counter_and_call::two(list<Int>{i});
                     SNK_KEEP(two_2); SNK_CHECK(18);
             str value_4 = py::format(tmp_4, two_2.slice(0, 1));
                     SNK_KEEP(value_4); SNK_DROP(two_2); SNK_CHECK(18);
             if (value_3 == value_4) {
                 // L19: out.append(f"{one(i)}{i}{[i, len(names)]}{one(i + 1)}")
-                str one_3 = fstring_counter_and_call::one(i_big_1);  SNK_KEEP(one_3); SNK_CHECK(19);
-                Int tmp_5 = py::int_text(i_big_1);  SNK_KEEP(tmp_5); SNK_CHECK(19);
-                str tmp_6 = str(repr_text(list<Int>{i_big_1, py::len(names)}));
+                str one_3 = fstring_counter_and_call::one(py::small(i));
+                        SNK_KEEP(one_3); SNK_CHECK(19);
+                std::int64_t tmp_5 = i;
+                str tmp_6 = str(repr_text(list<Int>{i, py::len(names)}));
                         SNK_KEEP(tmp_6); SNK_CHECK(19);
-                str one_4 = fstring_counter_and_call::one(i_big_1 + 1);  SNK_CHECK(19);
+                str one_4 = fstring_counter_and_call::one(py::small(i + 1));  SNK_CHECK(19);
                 str value_5 = py::format(one_3, tmp_5, tmp_6, one_4);
                         SNK_DROP(one_3, tmp_6); SNK_CHECK(19);
                 out_.append(value_5);
             }
                     SNK_DROP(value_3, value_4);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L16: out.append(f"{i} {two([i, 2])}")
-                Int tmp_7 = py::int_text(i);  SNK_KEEP(tmp_7);
-                str two_3 = fstring_counter_and_call::two(list<Int>{i, 2});  SNK_CHECK(16);
-                str value_6 = py::format(tmp_7, " ", two_3);  SNK_CHECK(16);
-                out_.append(value_6);
-                // L17: out.append(str(i) + "/" + one(i))
-                Int tmp_8 = py::int_text(i);  SNK_KEEP(tmp_8);
-                str one_5 = fstring_counter_and_call::one(i);  SNK_CHECK(17);
-                str value_7 = py::format(tmp_8, "/", one_5);  SNK_CHECK(17);
-                out_.append(value_7);
-                // L18: if f"{i}{one(i)}" == str(i) + two([i])[:1]:
-                //          out.append(f"{one(i)}{i}{[i, len(names)]}{one(i + 1)}")
-                Int tmp_9 = py::int_text(i);  SNK_KEEP(tmp_9);
-                str one_6 = fstring_counter_and_call::one(i);  SNK_CHECK(18);
-                str value_8 = py::format(tmp_9, one_6);  SNK_KEEP(value_8); SNK_CHECK(18);
-                Int tmp_10 = py::int_text(i);  SNK_KEEP(tmp_10);
-                str two_4 = fstring_counter_and_call::two(list<Int>{i});
-                        SNK_KEEP(two_4); SNK_CHECK(18);
-                str value_9 = py::format(tmp_10, two_4.slice(0, 1));
-                        SNK_KEEP(value_9); SNK_DROP(two_4); SNK_CHECK(18);
-                if (value_8 == value_9) {
-                    // L19: out.append(f"{one(i)}{i}{[i, len(names)]}{one(i + 1)}")
-                    str one_7 = fstring_counter_and_call::one(i);  SNK_KEEP(one_7); SNK_CHECK(19);
-                    Int tmp_11 = py::int_text(i);  SNK_KEEP(tmp_11);
-                    str tmp_12 = str(repr_text(list<Int>{i, py::len(names)}));
-                            SNK_KEEP(tmp_12); SNK_CHECK(19);
-                    str one_8 = fstring_counter_and_call::one(Int(i) + 1);  SNK_CHECK(19);
-                    str value_10 = py::format(one_7, tmp_11, tmp_12, one_8);
-                            SNK_DROP(one_7, tmp_12); SNK_CHECK(19);
-                    out_.append(value_10);
-                }
-                        SNK_DROP(value_8, value_9);
-            }
         }
     }
     return out_;

@@ -32,7 +32,7 @@ constexpr std::int64_t BASE = 16;
 SNK_SMALL Int base_zero(str s);
 
 // L14: def parse(s: str, base: int) -> int:
-SNK_SMALL Int parse(str s, Int base);
+SNK_SMALL Int parse(str s, std::int64_t base);
 
 // L18: def main() -> None:
 void main();

@@ -9,6 +9,7 @@
 // its own too.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module comprehension_key_first;
@@ -25,7 +26,7 @@ using py::Int;
 export namespace snk::comprehension_key_first {
 
 // L5: def say(n: int, x: int) -> int:
-SNK_SMALL Int say(Int n, Int x);
+SNK_SMALL Int say(std::int64_t n, Int x);
 
 // comprehension_key_first.py's top, which the initialisation runs.
 void snk_h_top();

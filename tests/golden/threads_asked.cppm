@@ -42,7 +42,7 @@ struct Cell : Object {
     Int v{};
 
     // L11: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -75,7 +75,7 @@ Int nested(list<Cell*> cells);
 
 // L58: def tolerant(xs: list[int], rounds: int) -> tuple[int, int]:
 // Reads under a bound that the other thread breaks: a value it put there, or IndexError.
-std::pair<Int, Int> tolerant(list<Int> xs, Int rounds);
+std::pair<Int, Int> tolerant(list<Int> xs, std::int64_t rounds);
 
 // L82: def shorten(box: Box) -> None:
 void shorten(Box* box);
@@ -88,13 +88,13 @@ SNK_SMALL void give_deeper(list<Int> xs, bool really);
 
 // L102: def shares_by_field(own: list[int], go: Event) -> int:
 // The list is the thread's own as the loop starts, and shared by its first step.
-Int shares_by_field(list<Int> own, ::snk::threading::Event* go);
+std::int64_t shares_by_field(list<Int> own, ::snk::threading::Event* go);
 
 // L117: def shares_by_call(own: list[int], go: Event) -> int:
-Int shares_by_call(list<Int> own, ::snk::threading::Event* go);
+std::int64_t shares_by_call(list<Int> own, ::snk::threading::Event* go);
 
 // L131: def shares_by_start(own: list[int]) -> int:
-Int shares_by_start(list<Int> own);
+std::int64_t shares_by_start(list<Int> own);
 
 // L149: def clear_slowly(xs: list[int]) -> None:
 void clear_slowly(list<Int> xs);
@@ -113,20 +113,21 @@ Int shares_by_closure(list<Int> own);
 // L173: def tables(d: dict[int, int], names: dict[str, int], cells: dict[int, Cell], out:
 //         list[int], n: int) -> int:
 // Each operation that takes the answer, on dicts of the thread's own or shared ones.
-Int tables(dict<Int, Int> d, dict<str, Int> names, dict<Int, Cell*> cells, list<Int> out_, Int n);
+Int tables(dict<Int, Int> d, dict<str, Int> names, dict<Int, Cell*> cells, list<Int> out_,
+        std::int64_t n);
 
 // L195: def fill(box: Box, n: int) -> None:
 void fill(Box* box, Int n);
 
 // L200: def shares_a_dict(own: dict[int, int], go: Event) -> int:
 // The dict is shared by the loop's first step, and another thread takes its keys out.
-Int shares_a_dict(dict<Int, Int> own, ::snk::threading::Event* go);
+std::int64_t shares_a_dict(dict<Int, Int> own, ::snk::threading::Event* go);
 
 // L215: def take_out(go: Event) -> None:
 void take_out(::snk::threading::Event* go);
 
 // L223: def shares_and_grows(own: list[int], go: Event) -> int:
-Int shares_and_grows(list<Int> own, ::snk::threading::Event* go);
+std::int64_t shares_and_grows(list<Int> own, ::snk::threading::Event* go);
 
 // L232: def grow(go: Event) -> None:
 void grow(::snk::threading::Event* go);
@@ -135,7 +136,7 @@ void grow(::snk::threading::Event* go);
 void drain_when(::snk::threading::Event* go);
 
 // L246: def with_drain(which: int) -> int:
-Int with_drain(Int which);
+std::int64_t with_drain(std::int64_t which);
 
 // L256: def main() -> None:
 void main();

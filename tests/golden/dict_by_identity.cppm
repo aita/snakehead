@@ -54,10 +54,10 @@ export namespace snk::dict_by_identity {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L4: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -86,7 +86,7 @@ inline dict<Node*, Int> e = dict<Node*, Int>::of_object(nullptr);
 inline set<Node*> seen = set<Node*>::of_object(nullptr);
 
 // L12: def fill(d: dict[Node, int], n: int) -> list[Node]:
-list<Node*> fill(dict<Node*, Int> d, Int n);
+list<Node*> fill(dict<Node*, Int> d, std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

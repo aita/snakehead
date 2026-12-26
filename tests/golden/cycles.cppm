@@ -29,7 +29,7 @@ using py::Exception, py::Int, py::Object;
 
 export namespace snk::cycles {
 
-Int pong(Int n);
+std::int64_t pong(Int n);
 
 // L10: class Other(Exception):
 struct Other : Exception {
@@ -45,7 +45,7 @@ struct Deep : ::snk::walker::Node {
     static const py::Descriptor descriptor;
 
     // L15: def visit(self, depth: int) -> int:
-    Int visit(Int depth) override;
+    Int visit(std::int64_t depth) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -56,7 +56,7 @@ struct Shallow : ::snk::walker::Node {
     static const py::Descriptor descriptor;
 
     // L20: def visit(self, depth: int) -> int:
-    SNK_SMALL Int visit(Int depth) override;
+    SNK_SMALL Int visit(std::int64_t depth) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -71,7 +71,7 @@ struct Counter : Object {
     SNK_SMALL void init_();
 
     // L46: def down(self, n: int) -> int:
-    Int down(Int n);
+    Int down(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -80,11 +80,11 @@ struct Counter : Object {
 struct Chain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Chain> next{};
 
     // L54: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(std::int64_t n);
 
     // L60: def length(self) -> int:
     Int length();
@@ -93,13 +93,13 @@ struct Chain : Object {
 };
 
 // L24: def ping(n: int) -> int:
-Int ping(Int n);
+std::int64_t ping(Int n);
 
 // L32: def pong(n: int) -> int:
-Int pong(Int n);
+std::int64_t pong(Int n);
 
 // L38: def caller(n: int) -> int:
-SNK_SMALL Int caller(Int n);
+SNK_SMALL Int caller(std::int64_t n);
 
 // L65: def main() -> None:
 void main();

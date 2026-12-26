@@ -40,26 +40,13 @@ void B::verify(Any r)
 }
 
 // L11: def loop(self, n):
-bool B::loop(Int n)
+bool B::loop(std::int64_t n)
 {
-    SNK_DEF("loop", 11, bool);
+    SNK_DEF("loop", 11, bool);  SNK_ROOTS(this);
 
-    // L12: for _ in range(n):
-    //          if not self.verify(self.bench()):
-    //              return False
-    Int _from_1 = Int(0);
-    Int _to_1 = n;
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(this, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
-    if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(12);
+    for (std::int64_t _ = 0; _ < n; ) {  SNK_GC_POLL(12);
+        const std::int64_t _end_1 = py::range_block_end(_, n, 1);
+        for (; _ < _end_1; _++) {  SNK_GC();
             // L13: if not self.verify(self.bench()):
             //          return False
             bench();  SNK_CHECK(13);
@@ -69,23 +56,6 @@ bool B::loop(Int n)
             bool tmp_1 = py::dyn::truth(shorter_value_2);  SNK_CHECK(13);
             if (!tmp_1) {
                 return false;
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(12);
-            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC();
-                // L13: if not self.verify(self.bench()):
-                //          return False
-                bench();  SNK_CHECK(13);
-                Any shorter_value = Any();
-                verify(shorter_value);  SNK_CHECK(13);
-                Any shorter_value_2 = Any();
-                bool tmp_2 = py::dyn::truth(shorter_value_2);  SNK_CHECK(13);
-                if (!tmp_2) {
-                    return false;
-                }
             }
         }
     }

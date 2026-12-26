@@ -15,4 +15,4 @@ def leaves() -> None: may raise IndexError, KeyError, ValueError, SystemExit, Ru
 def main() -> None: may raise ValueError, SystemExit, RuntimeError, KeyboardInterrupt, RecursionError, IndexError, KeyError, UnicodeEncodeError, TypeError; may allocate
 def $init() -> None: may raise IndexError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, SystemExit, RuntimeError, KeyboardInterrupt, IndexError, KeyError, UnicodeEncodeError, TypeError; may allocate
-cpp-interface 3eea148b60c60d85175494840e5b2fa3
+cpp-interface 637befc4555cebecb76427c2bc8c08b3

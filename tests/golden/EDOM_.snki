@@ -5,4 +5,4 @@ def code() -> int: noalloc
 class Err: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
-cpp-interface 256bdaff82b7249543aefaf7054a7616
+cpp-interface a1dc60eed79a4885374d4c865e11fda8

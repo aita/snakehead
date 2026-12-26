@@ -93,11 +93,11 @@ std::tuple<std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t>
 }
 
 // L31: def failing(x: float, how: int) -> str:
-str failing(double x, Int how)
+str failing(double x, std::int64_t how)
 {
     SNK_DEF("failing", 31, str);
 
-    str result = {};  SNK_ROOTS(how, result, (str) tmp_6, (str) tmp_7);
+    str result = {};  SNK_ROOTS(result, (str) tmp_6, (str) tmp_7);
     SNK_TRY {
         if (how == 0) {
             // L34: return str(i32(math.floor(x)))
@@ -242,13 +242,13 @@ void main()
         for (; how < how_end_1; how++) {  SNK_GC();
             // L61: print(failing(math.nan, how), "|", failing(math.inf, how), "|",
             //         failing(-math.inf, how), "|", failing(-3.5, how))
-            str failing_1 = fixed_of_float::failing(::snk::math::nan, py::small(how));
+            str failing_1 = fixed_of_float::failing(::snk::math::nan, how);
                     SNK_KEEP(failing_1); SNK_CHECK(61);
-            str failing_2 = fixed_of_float::failing(::snk::math::inf, py::small(how));
+            str failing_2 = fixed_of_float::failing(::snk::math::inf, how);
                     SNK_KEEP(failing_2); SNK_CHECK(61);
-            str failing_3 = fixed_of_float::failing(-::snk::math::inf, py::small(how));
+            str failing_3 = fixed_of_float::failing(-::snk::math::inf, how);
                     SNK_KEEP(failing_3); SNK_CHECK(61);
-            str failing_4 = fixed_of_float::failing(-3.5, py::small(how));  SNK_CHECK(61);
+            str failing_4 = fixed_of_float::failing(-3.5, how);  SNK_CHECK(61);
             py::print(failing_1, "|", failing_2, "|", failing_3, "|", failing_4);
                     SNK_DROP(failing_1, failing_2, failing_3); SNK_CHECK(61);
         }

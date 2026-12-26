@@ -228,11 +228,11 @@ l 788 789
 896 185 _made: Final[list[_BuiltIn]] = []
 file log_limits.cppm log_limits.py
 0 117 main()
-59 10 class Out:
-70 92 class Leaves:
-83 33 log.configure(levels={}, sink=kept.append)
-99 36 log.configure(sink=log.tee((HUGE, kept.append), (-HUGE, log.Json(Out()))))
-121 60 log.configure(sink=log.pipe(log.tee((0, seen.append), (0, log.Json(Out()))), lambda r: r.with_values(more=nested(64))))
+60 10 class Out:
+71 92 class Leaves:
+84 33 log.configure(levels={}, sink=kept.append)
+100 36 log.configure(sink=log.tee((HUGE, kept.append), (-HUGE, log.Json(Out()))))
+122 60 log.configure(sink=log.pipe(log.tee((0, seen.append), (0, log.Json(Out()))), lambda r: r.with_values(more=nested(64))))
 file log_limits.impl.cpp log_limits.py
 0 117 main()
 34 11 def write(self, s: str, /) -> int:

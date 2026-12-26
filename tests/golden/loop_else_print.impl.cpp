@@ -24,7 +24,7 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "loop_else_print.py";
 
 // L7: def find(xs: list[int], x: int) -> int:
-Int find(list<Int> xs, Int x)
+Int find(list<Int> xs, std::int64_t x)
 {
     SNK_DEF("find", 7, Int);
 
@@ -45,7 +45,7 @@ Int find(list<Int> xs, Int x)
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_POLL(8);
-            if (xs.unchecked(i_big_1.value()) == x) {
+            if (xs.unchecked(i_big_1.value()) == py::small(x)) {
                 py::print("found at", i_big_1);  SNK_CHECK(10);
                 broke8_4 = true;
                 break;
@@ -53,7 +53,7 @@ Int find(list<Int> xs, Int x)
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_POLL(8);
-            if (xs.unchecked(i) == x) {
+            if (xs.unchecked(i) == py::small(x)) {
                 py::print("found at", i);
                 broke8_4 = true;
                 break;
@@ -69,13 +69,13 @@ Int find(list<Int> xs, Int x)
 }
 
 // L17: def first_square_above(n: int) -> int:
-Int first_square_above(Int n)
+std::int64_t first_square_above(std::int64_t n)
 {
-    SNK_DEF("first_square_above", 17, Int);
+    SNK_DEF("first_square_above", 17, std::int64_t);
 
     std::int64_t k = 0;
     bool broke19_4 = false;
-    while (py::small(k * k) <= n) {  SNK_POLL(19);
+    while (k * k <= n) {  SNK_POLL(19);
         k += 1;
         if (k > 100) {
             broke19_4 = true;
@@ -85,7 +85,7 @@ Int first_square_above(Int n)
     if (!broke19_4) {
         py::print("found without a break");
     }
-    return py::small(k * k);
+    return k * k;
 }
 
 // L28: def main() -> None:
@@ -101,7 +101,7 @@ void main()
                     (list<Int>) none, (Int) x, (Int) n);
     py::print(find_1, find_2);  SNK_CHECK_GC(29);
     // L30: print(first_square_above(10))
-    Int first_square_above_1 = loop_else_print::first_square_above(10);  SNK_CHECK(30);
+    std::int64_t first_square_above_1 = loop_else_print::first_square_above(10);  SNK_CHECK(30);
     py::print(first_square_above_1);  SNK_CHECK_GC(30);
     {
         auto&& held = list<list<Int>>{list<Int>{1, 2}, list<Int>{3, 4}};  SNK_KEEP(held);

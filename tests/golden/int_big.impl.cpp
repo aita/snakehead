@@ -135,131 +135,65 @@ bool wide::next(Int& out)
 }
 
 // L20: def factorial(n: int) -> int:
-Int factorial(Int n)
+Int factorial(std::int64_t n)
 {
     SNK_DEF("factorial", 20, Int);
 
     Int r = 1;
-    // L22: for i in range(2, n + 1):
-    //          r *= i
-    Int i_from_1 = Int(2);
-    Int i_to_1 = n + 1;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(r, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(r, i_range_1, i_big_1); SNK_POLL(22);
-            r = py::own::mul<1>(r, i_big_1);
-        }
-                SNK_GC_WITH(r);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(r); SNK_POLL(22);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(r);
-                r = py::own::mul<1>(r, Int(i));
-            }
+    for (std::int64_t i = 2; i < n + 1; ) {  SNK_GC_WITH(r); SNK_POLL(22);
+        const std::int64_t i_end_1 = py::range_block_end(i, n + 1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(r);
+            r = py::own::mul<1>(r, Int(i));
         }
     }
     return r;
 }
 
 // L27: def fib(n: int) -> int:
-Int fib(Int n)
+Int fib(std::int64_t n)
 {
     SNK_DEF("fib", 27, Int);
 
     auto held = std::pair<Int, Int>{0, 1};
     auto& [a, b] = held;
-    // L29: for _ in range(n):
-    //          a, b = b, a + b
-    Int _from_1 = Int(0);
-    Int _to_1 = n;
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_GC_WITH(held, _range_1);
-        Int _big_1;
-        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(held, _range_1, _big_1); SNK_POLL(29);
+    for (std::int64_t _ = 0; _ < n; ) {  SNK_GC_WITH(held); SNK_POLL(29);
+        const std::int64_t _end_1 = py::range_block_end(_, n, 1);
+        for (; _ < _end_1; _++) {  SNK_GC_WITH(held);
             // L30: a, b = b, a + b
-            const Int item_3 = b;
-            const Int item_4 = a + b;
-            py::replace(a, item_3);
-            b = item_4;
-        }
-                SNK_GC_WITH(held);
-    } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(held); SNK_POLL(29);
-            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC_WITH(held);
-                // L30: a, b = b, a + b
-                const Int item_1 = b;
-                const Int item_2 = a + b;
-                py::replace(a, item_1);
-                b = item_2;
-            }
+            const Int item_1 = b;
+            const Int item_2 = a + b;
+            py::replace(a, item_1);
+            b = item_2;
         }
     }
     return a;
 }
 
 // L34: def churn(n: int) -> list[int]:
-list<Int> churn(Int n)
+list<Int> churn(std::int64_t n)
 {
     SNK_DEF("churn", 34, list<Int>);
 
     list<Int> xs;
-    // L36: for i in range(n):
-    //          xs.append(BIG + i if i % 2 == 0 else BIG)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(xs, i_range_1, i_big_1); SNK_POLL(36);
-            xs.append(static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) == 0
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(xs); SNK_POLL(36);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs);
+            xs.append(py::mod64(i, 2) == 0
                     ? (
                     []() noexcept { static constexpr py::bigint::Constant<4> k{
                     &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}};
-                    return py::bigint::constant_int(k); }()) + i_big_1
+                    return py::bigint::constant_int(k); }()) + py::small(i)
                     : (
                     []() noexcept { static constexpr py::bigint::Constant<4> k{
                     &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}};
                     return py::bigint::constant_int(k); }()));
-        }
-                SNK_GC_WITH(xs);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs); SNK_POLL(36);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs);
-                xs.append(static_cast<std::int64_t>(static_cast<std::uint64_t>(i) & 1ULL) == 0
-                        ? (
-                        []() noexcept { static constexpr py::bigint::Constant<4> k{
-                        &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}};
-                        return py::bigint::constant_int(k); }()) + i
-                        : (
-                        []() noexcept { static constexpr py::bigint::Constant<4> k{
-                        &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}};
-                        return py::bigint::constant_int(k); }()));
-            }
         }
     }
     return xs;
 }
 
 // L41: def first(a: int, b: int, step: int) -> list[int]:
-list<Int> first(Int a, Int b, Int step)
+list<Int> first(Int a, Int b, std::int64_t step)
 {
     SNK_DEF("first", 41, list<Int>);
 
@@ -902,22 +836,38 @@ list<Int> leap(Int a, Int b)
 }
 
 // L157: def first_past(a: int, b: int, limit: int) -> int:
-Int first_past(Int a, Int b, Int limit)
+Int first_past(std::int64_t a, Int b, Int limit)
 {
     SNK_DEF("first_past", 157, Int);
 
-    Int i_from_1 = a;
+    // L159: for i in range(a, b):
+    //           if i > limit:
+    //               return i
+    Int i_from_1 = Int(a);
     Int i_to_1 = b;
-    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            SNK_GC_WITH(limit, i_range_1);
-    {
-        Int i;
-        for (; i_range_1.next(i); ) {  SNK_GC_WITH(limit, i_range_1, i); SNK_POLL(159);
-            if (i > limit) {
-                return i;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_GC_WITH(limit, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(limit, i_range_1, i_big_1); SNK_POLL(159);
+            if (i_big_1 > limit) {
+                return i_big_1;
             }
         }
                 SNK_GC();
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(159);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                if (i > limit) {
+                    return i;
+                }
+            }
+        }
     }
     return -1;
 }

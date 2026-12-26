@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::threads_unshared_bound {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Object;
 
 }  // namespace snk::threads_unshared_bound
 
@@ -57,10 +57,10 @@ struct Bound : Object {
 struct Own : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L20: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };

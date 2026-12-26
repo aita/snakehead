@@ -603,83 +603,74 @@ l 495 509
 file queue.impl.cpp ../../stdlib/queue.py
 37 15 import threading
 file threads_alone.cppm threads_alone.py
-29 13 class Item:
+30 13 class Item:
 file threads_alone.impl.cpp threads_alone.py
 30 14 def __init__(self, n: int) -> None:
 32 15 self.n = n
 33 16 self.next: Item | None = None
 37 19 def fill(n: int) -> int:
 41 21 kept: Item | None = None
-50 22 for i in range(n):
-65 23 with LOCK:
-68 24 row = TABLE.setdefault(i % 10, [])
-70 25 row.append(i)
-71 26 LAST = row
-l 67 74
-76 23 with LOCK:
-77 27 item = Item(i)
-78 28 item.next = kept if i % 50 else None
-79 29 kept = item
-86 23 with LOCK:
-89 24 row = TABLE.setdefault(i % 10, [])
-91 25 row.append(i)
-92 26 LAST = row
-l 88 95
-97 23 with LOCK:
-98 27 item = Item(i)
-99 28 item.next = kept if i % 50 else None
-100 29 kept = item
-104 30 total = 0
-105 31 while kept is not None:
-106 32 total += kept.n
-107 33 kept = kept.next
-110 34 if LAST is not None:
-112 35 total += len(LAST)
-116 36 return total
-f 38 117 19 fill
-120 39 def waits() -> list[bool]:
-132 40 done = Event()
-134 41 out = [done.wait(0.001)]
-136 42 done.set()
-138 43 out.append(done.wait())
-140 44 changed = Condition()
-144 45 with changed:
-146 46 out.append(changed.wait(0.001))
-148 47 changed.notify_all()
-l 144 149
-150 48 again = RLock()
-151 49 with again, again:
-154 50 out.append(again.acquire(blocking=False))
-156 51 again.release()
-l 152 157
-l 151 158
-160 52 out.append(LOCK.acquire(timeout=0.01))
-163 53 out.append(LOCK.acquire(timeout=0.01))
-165 54 LOCK.release()
-166 55 try:
-167 56 LOCK.release()
-l 167 168
-170 58 print(e)
-l 169 172
-173 59 return out
-f 121 174 39 waits
-177 62 def queued() -> int:
-184 63 q: queue.Queue[int] = queue.Queue(maxsize=3)
-186 64 for i in range(3):
-189 65 q.put(i)
-192 66 try:
-193 67 q.put(3, block=False)
-l 193 194
-195 69 print("full")
-l 195 196
-198 70 return q.get() + q.get() + q.get()
-f 178 202 62 queued
-205 4 import queue
-212 5 import threading
-214 8 LOCK = threading.Lock()
-217 9 TABLE: dict[int, list[int]] = {}
-219 10 LAST: list[int] | None = None
-223 73 print(fill(5000), sum(len(row) for row in TABLE.values()))
-239 74 print(waits(), queued(), threading.get_ident() == threading.get_ident())
-f 206 244 1 <module>
-248 4 import queue
+44 22 for i in range(n):
+47 23 with LOCK:
+50 24 row = TABLE.setdefault(i % 10, [])
+52 25 row.append(i)
+53 26 LAST = row
+l 49 56
+58 23 with LOCK:
+59 27 item = Item(i)
+60 28 item.next = kept if i % 50 else None
+61 29 kept = item
+64 30 total = 0
+65 31 while kept is not None:
+66 32 total += kept.n
+67 33 kept = kept.next
+70 34 if LAST is not None:
+72 35 total += len(LAST)
+76 36 return total
+f 38 77 19 fill
+80 39 def waits() -> list[bool]:
+92 40 done = Event()
+94 41 out = [done.wait(0.001)]
+96 42 done.set()
+98 43 out.append(done.wait())
+100 44 changed = Condition()
+104 45 with changed:
+106 46 out.append(changed.wait(0.001))
+108 47 changed.notify_all()
+l 104 109
+110 48 again = RLock()
+111 49 with again, again:
+114 50 out.append(again.acquire(blocking=False))
+116 51 again.release()
+l 112 117
+l 111 118
+120 52 out.append(LOCK.acquire(timeout=0.01))
+123 53 out.append(LOCK.acquire(timeout=0.01))
+125 54 LOCK.release()
+126 55 try:
+127 56 LOCK.release()
+l 127 128
+130 58 print(e)
+l 129 132
+133 59 return out
+f 81 134 39 waits
+137 62 def queued() -> int:
+144 63 q: queue.Queue[int] = queue.Queue(maxsize=3)
+146 64 for i in range(3):
+149 65 q.put(i)
+152 66 try:
+153 67 q.put(3, block=False)
+l 153 154
+155 69 print("full")
+l 155 156
+158 70 return q.get() + q.get() + q.get()
+f 138 162 62 queued
+165 4 import queue
+172 5 import threading
+174 8 LOCK = threading.Lock()
+177 9 TABLE: dict[int, list[int]] = {}
+179 10 LAST: list[int] | None = None
+183 73 print(fill(5000), sum(len(row) for row in TABLE.values()))
+199 74 print(waits(), queued(), threading.get_ident() == threading.get_ident())
+f 166 204 1 <module>
+208 4 import queue

@@ -90,7 +90,7 @@ inline std::uint64_t hash_key(Mode c) { return py::hash_key(Int(static_cast<int>
 inline bool key_equal(Mode a, Mode b) { return a == b; }
 void clear();
 str Mode_str_(Mode self);
-Int Mode_rank(Mode self);
+std::int64_t Mode_rank(Mode self);
 
 // L32: class Bag:
 struct Bag : Object {
@@ -156,7 +156,7 @@ struct Clearing : Object {
 
     SNK_SMALL void init_();
 
-    SNK_SMALL Int make(Int w);
+    SNK_SMALL Int make(std::int64_t w);
 
     SNK_SMALL void enter_();
 
@@ -171,10 +171,10 @@ struct Clearing : Object {
 struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L104: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     // L108: def p(self) -> int:
     SNK_SMALL Int p();
@@ -193,7 +193,7 @@ inline bool snk_h_set_f{};
 SNK_SMALL void clear();
 
 // L113: def add(a: int, b: int) -> int:
-SNK_SMALL Int add(Int a, Int b);
+SNK_SMALL Int add(Int a, std::int64_t b);
 
 // L123: def truth_if(w: int) -> int:
 SNK_SMALL Int truth_if(Int w);
@@ -341,7 +341,7 @@ SNK_SMALL Int kept(Int w);
 SNK_SMALL Int kept_text(Int w);
 
 // L27: def rank(self) -> int:
-SNK_SMALL Int Mode_rank(Mode self);
+SNK_SMALL std::int64_t Mode_rank(Mode self);
 
 // L18: def __str__(self) -> str:
 SNK_SMALL str Mode_str_(Mode self);

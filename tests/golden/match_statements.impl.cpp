@@ -53,10 +53,10 @@ void Circle::init_(Point* center, double r)
 }
 
 // L35: def __init__(self, w: int, h: int) -> None:
-SNK_SMALL void Box::init_(Int w, Int h)
+SNK_SMALL void Box::init_(std::int64_t w, std::int64_t h)
 {
-    this->w = py::stored<Int>(this, w);
-    this->h = py::stored<Int>(this, h);
+    this->w = w;
+    this->h = h;
 }
 
 // L40: def http(status: int) -> str:
@@ -167,8 +167,7 @@ str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> s)
     bool matched = false;
             SNK_ROOTS(s, (Int) x, (Int) y, (str) value_1, (Point*) part_start, (Point*) end,
                     (str) value_2, (Point*) part_start_2, (Point*) part_end, (Int) x1, (Int) x2,
-                    (str) value_3, (Point*) c, (str) value_4, (Circle*) circle, (Int) w, (Int) h,
-                    (str) value_5);
+                    (str) value_3, (Point*) c, (str) value_4, (Circle*) circle);
     if (s == none) {
         return "nothing";
     } else if (s.index() == 3) {
@@ -226,12 +225,9 @@ str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> s)
                             Circle* circle = *std::get_if<1>(&s);  SNK_KEEP(circle); SNK_GC();
                             return py::format("circle of ", circle->r);
                         } else {
-                            Int w = (*std::get_if<0>(&s))->w;  SNK_KEEP(w); SNK_GC();
-                            Int h = (*std::get_if<0>(&s))->h;  SNK_KEEP(h); SNK_GC();
-                            // L103: return f"box {w}x{h}"
-                            str value_5 = py::format("box ", w, "x", h);
-                                    SNK_KEEP(value_5); SNK_CHECK_GC(103);
-                            return value_5;
+                            std::int64_t w = (*std::get_if<0>(&s))->w;  SNK_GC();
+                            std::int64_t h = (*std::get_if<0>(&s))->h;  SNK_GC();
+                            return py::format("box ", w, "x", h);
                         }
                     }
                 }

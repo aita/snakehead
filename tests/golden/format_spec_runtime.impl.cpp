@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module format_spec_runtime;
@@ -20,11 +21,11 @@ using py::Exception, py::Int, py::OverflowError, py::ValueError, py::list, py::s
 constexpr const char* snk_file_ = "format_spec_runtime.py";
 
 // L5: def big(k: int) -> int:
-SNK_SMALL Int big(Int k)
+SNK_SMALL Int big(std::int64_t k)
 {
     return (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) + k;
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) + py::small(k);
 }
 
 // L9: def main() -> None:

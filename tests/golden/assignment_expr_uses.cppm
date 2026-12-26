@@ -156,7 +156,7 @@ struct Sub : Base {
     SNK_SMALL str name() override;
 
     // L32: def only(self) -> int:
-    SNK_SMALL Int only();
+    SNK_SMALL std::int64_t only();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -264,19 +264,19 @@ template <class T> list<T> ident(T a, T b)
 }
 
 // L56: def make(k: int) -> Base | None:
-SNK_SMALL Base* make(Int k);
+SNK_SMALL Base* make(std::int64_t k);
 
 // L60: def lit(k: int) -> Literal["a", "b"]:
-SNK_SMALL str lit(Int k);
+SNK_SMALL str lit(std::int64_t k);
 
 // L71: def matcher(v: int) -> str:
-str matcher(Int v);
+str matcher(std::int64_t v);
 
 // L81: def early(xs: list[int]) -> int:
 Int early(list<Int> xs);
 
 // L98: def loop_else(xs: list[int], want: int) -> str:
-str loop_else(list<Int> xs, Int want);
+str loop_else(list<Int> xs, std::int64_t want);
 
 // L111: def show() -> None:
 struct show_closure_0 {

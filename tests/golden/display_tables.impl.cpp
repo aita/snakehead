@@ -140,20 +140,20 @@ std::tuple<list<std::int32_t>, list<std::uint8_t>, list<std::uint64_t>> fixed()
 }
 
 // L68: def noisy(n: int) -> int:
-SNK_SMALL Int noisy(Int n)
+SNK_SMALL std::int64_t noisy(std::int64_t n)
 {
-    SNK_DEF("noisy", 68, Int);
+    SNK_DEF("noisy", 68, std::int64_t);
 
-    py::print("noisy", n);  SNK_CHECK(69);
+    py::print("noisy", n);
     return n;
 }
 
 // L73: def total(xs: list[int], start: int) -> int:
-SNK_SMALL Int total(list<Int> xs, Int start)
+SNK_SMALL Int total(list<Int> xs, std::int64_t start)
 {
     SNK_DEF("total", 73, Int);
 
-    return py::list_sum(xs) + start;
+    return py::list_sum(xs) + py::small(start);
 }
 
 // L77: def rows_of_words() -> list[list[str]]:
@@ -197,8 +197,8 @@ void main()
             (py::shadow::ErasedWide) held_2, (str) s, (dict<std::pair<Int, Int>, str>) grid_1,
             (dict<std::pair<Int, Int>, str>) grid_2, (std::pair<Int, Int>) item_1, (Table*) table_1,
             (Table*) table_2, (py::shadow::ErasedWide) held_3, (list<list<Int>>) seen,
-            (Int) noisy_2, (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
-            (str) tmp_1, (str) tmp_3);
+            (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (str) tmp_1,
+            (str) tmp_3);
 
     py::print(display_tables::CODES, py::len(display_tables::CODES));  SNK_CHECK_GC(86);
     py::print(display_tables::WIDE, display_tables::BIG);  SNK_CHECK_GC(87);
@@ -287,9 +287,9 @@ void main()
         };
         return py::of_rows<list<Int>>(snk_rows_);
     }();
-    Int noisy_1 = display_tables::noisy(5);  SNK_CHECK(106);
+    std::int64_t noisy_1 = display_tables::noisy(5);  SNK_CHECK(106);
     Int total_1 = display_tables::total(xs, noisy_1);  SNK_CHECK(106);
-    Int noisy_2 = display_tables::noisy(1);  SNK_KEEP(noisy_2); SNK_CHECK(106);
+    std::int64_t noisy_2 = display_tables::noisy(1);  SNK_CHECK(106);
     py::print(total_1, list<Int>{noisy_2, 2, 3, 4, 5, 6, 7, 8});  SNK_CHECK_GC(106);
     py::print([] {
         static constexpr std::int32_t snk_rows_[] = {
@@ -411,7 +411,7 @@ void main()
             };
             return py::of_rows<list<Int>>(snk_rows_);
         }();
-        Int noisy_3 = display_tables::noisy(9);  SNK_CHECK(133);
+        std::int64_t noisy_3 = display_tables::noisy(9);  SNK_CHECK(133);
         Int item_5{};
         SNK_REQUIRE(tmp_2.item(noisy_3, item_5), 133);
         py::print(item_5);  SNK_CHECK_GC(133);

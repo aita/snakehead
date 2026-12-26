@@ -57,18 +57,18 @@ SNK_SMALL Int Peek::look(Peek* other)
 }
 
 // L35: def __init__(self, k: int) -> None:
-SNK_SMALL void Base::init_(Int k)
+SNK_SMALL void Base::init_(std::int64_t k)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
 }
 
 // L40: def __init__(self, prev: "Sub | None", k: int) -> None:
-SNK_SMALL void Sub::init_(Sub* prev, Int k)
+SNK_SMALL void Sub::init_(Sub* prev, std::int64_t k)
 {
     SNK_DEF("__init__", 40, void);
 
     Base::init_(k);
-    this->last = py::stored<Int>(this, prev != none ? prev->k : Int(0));
+    this->last = (prev != none ? Int(prev->k) : Int(0)).value();
 }
 
 // L83: def __init__(self, n: int) -> None:
@@ -84,9 +84,9 @@ void Even::init_(Int n)
 }
 
 // L20: def larger(a: Acc | None, k: int) -> int:
-SNK_SMALL Int larger(Acc* a, Int k)
+SNK_SMALL Int larger(Acc* a, std::int64_t k)
 {
-    return a == none ? k : a->n + k;
+    return a == none ? Int(k) : a->n + py::small(k);
 }
 
 // L45: def plain() -> None:
@@ -114,8 +114,7 @@ void plain()
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(51);
         const std::int64_t i_end_2 = py::range_block_end(i, 4, 1);
         for (; i < i_end_2; i++) {  SNK_GC();
-            b = py::init(py::make<Acc>(), frame_reuse_loop::larger(b, py::small(i)), b->name);
-                    SNK_KEEP(b);
+            b = py::init(py::make<Acc>(), frame_reuse_loop::larger(b, i), b->name);  SNK_KEEP(b);
             py::print(b->n, b->name);  SNK_CHECK(53);
         }
     }
@@ -150,7 +149,7 @@ void fresh()
     for (std::int64_t j = 1; j < 4; ) {  SNK_GC_POLL(68);
         const std::int64_t j_end_1 = py::range_block_end(j, 4, 1);
         for (; j < j_end_1; j++) {  SNK_GC();
-            s = py::init(py::make<Sub>(), s, py::small(j));  SNK_KEEP(s); SNK_CHECK(69);
+            s = py::init(py::make<Sub>(), s, j);  SNK_KEEP(s); SNK_CHECK(69);
             py::print(s->k, s->last);  SNK_CHECK(70);
         }
     }

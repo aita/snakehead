@@ -7,11 +7,11 @@ file gc.impl.cpp ../../stdlib/gc.py
 51 60 raise ValueError("invalid generation")
 54 61 _collect()
 file generator_closed_at_collect.cppm generator_closed_at_collect.py
-27 9 class C:
-52 20 def inner(n: int) -> Iterator[int]:
-88 28 def g(n: int) -> Iterator[int]:
-134 38 def bad() -> Iterator[int]:
-168 45 def plain() -> Iterator[int]:
+28 9 class C:
+53 20 def inner(n: int) -> Iterator[int]:
+89 28 def g(n: int) -> Iterator[int]:
+135 38 def bad() -> Iterator[int]:
+169 45 def plain() -> Iterator[int]:
 file generator_closed_at_collect.impl.cpp generator_closed_at_collect.py
 27 10 def __init__(self, n: str) -> None:
 29 11 self.n = n
@@ -51,34 +51,34 @@ c 328 357 38 bad
 c 396 428 45 plain
 455 50 def use(k: int) -> None:
 459 51 its = [g(i) for i in range(k)]
-487 52 for it in its:
-488 53 next(it)
-491 54 b = bad()
-492 55 next(b)
-493 56 p = plain()
-494 57 next(p)   # (the VM's collector may still see the last generator that ran)
-f 456 495 50 use
-498 60 def deep(n: int) -> int:
-502 61 if n == 0:
-503 62 use(1)
-504 63 gc.collect()
-505 64 x = len(log)
-506 65 return x
-509 66 s = "s" * n
-511 67 r = deep(n - 1)
-512 68 return r + len(s)
-f 499 513 60 deep
-516 3 import gc
-520 6 log: list[str] = []
-522 71 use(1)
-523 72 gc.collect()
-524 73 print(sorted(log))
-525 74 log.clear()
-527 75 print(deep(5), sorted(log))
-529 76 for i in range(3):
-534 77 n = len(log)
-537 78 use(2)
-538 79 gc.collect()
-540 80 print(len(log) - n)
-f 517 545 1 <module>
-549 3 import gc
+467 52 for it in its:
+468 53 next(it)
+471 54 b = bad()
+472 55 next(b)
+473 56 p = plain()
+474 57 next(p)   # (the VM's collector may still see the last generator that ran)
+f 456 475 50 use
+478 60 def deep(n: int) -> int:
+482 61 if n == 0:
+483 62 use(1)
+484 63 gc.collect()
+485 64 x = len(log)
+486 65 return x
+489 66 s = "s" * n
+491 67 r = deep(n - 1)
+492 68 return r + len(s)
+f 479 493 60 deep
+496 3 import gc
+500 6 log: list[str] = []
+502 71 use(1)
+503 72 gc.collect()
+504 73 print(sorted(log))
+505 74 log.clear()
+507 75 print(deep(5), sorted(log))
+509 76 for i in range(3):
+514 77 n = len(log)
+517 78 use(2)
+518 79 gc.collect()
+520 80 print(len(log) - n)
+f 497 525 1 <module>
+529 3 import gc

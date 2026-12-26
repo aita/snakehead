@@ -35,20 +35,20 @@ SNK_SMALL Int A::named(Int a, Int b, Int c)
 }
 
 // L12: def go(self, x: int, y: int = 5) -> int:
-Int A::snk_h_dflt_go(Int mask, Int x, Int y)
+Int A::snk_h_dflt_go(std::int64_t mask, std::int64_t x, Int y)
 {
     SNK_LIB_DEF(Int);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {
+    if ((mask & 1) == 1) {
         // L12: def go(self, x: int, y: int = 5) -> int:
         //          return x - y
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("A.go() missing 1 required positional argument: 'x'"))), 12);
     }
-    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
+    if ((mask & 2) != 0) {
         y = 5;
     }
-    return go(x, y);
+    return go(py::small(x), y);
 }
 
 // L20: def go(self, x: int, y: int = 7) -> int:
@@ -58,20 +58,20 @@ SNK_SMALL Int C::go(Int x, Int y)
 }
 
 // L20: def go(self, x: int, y: int = 7) -> int:
-Int C::snk_h_dflt_go(Int mask, Int x, Int y)
+Int C::snk_h_dflt_go(std::int64_t mask, std::int64_t x, Int y)
 {
     SNK_LIB_DEF(Int);
 
-    if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {
+    if ((mask & 1) == 1) {
         // L20: def go(self, x: int, y: int = 7) -> int:
         //          return x - 2 * y
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("C.go() missing 1 required positional argument: 'x'"))), 20);
     }
-    if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
+    if ((mask & 2) != 0) {
         y = 7;
     }
-    return go(x, y);
+    return go(py::small(x), y);
 }
 
 // protocol_defaults.py's top, which the initialisation runs.

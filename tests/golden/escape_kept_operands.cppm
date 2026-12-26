@@ -26,11 +26,11 @@ export namespace snk::escape_kept_operands {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     bool eq_(Base* o);
 
@@ -64,7 +64,7 @@ struct Derived : Base {
 inline list<Base*> KEPT = list<Base*>::of_object(nullptr);
 
 // L7: def churn(n: int) -> int:
-Int churn(Int n);
+Int churn(std::int64_t n);
 
 // L51: def eq() -> bool:
 SNK_SMALL bool eq();
@@ -94,7 +94,7 @@ SNK_SMALL void derived_print();
 SNK_SMALL str derived_name();
 
 // L91: def optional_str(k: int) -> str:
-SNK_SMALL str optional_str(Int k);
+SNK_SMALL str optional_str(std::int64_t k);
 
 // L96: def in_list() -> bool:
 SNK_SMALL bool in_list();
@@ -109,10 +109,10 @@ SNK_SMALL void look_up_twice();
 SNK_SMALL void remove();
 
 // L117: def key_of(i: int) -> str:
-str key_of(Int i);
+str key_of(std::int64_t i);
 
 // L133: def show(i: int) -> None:
-void show(Int i);
+void show(std::int64_t i);
 
 // L138: def main() -> None:
 void main();

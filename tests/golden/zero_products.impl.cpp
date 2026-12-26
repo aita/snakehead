@@ -23,9 +23,9 @@ using py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "zero_products.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Counter::init_(Int n)
+SNK_SMALL void Counter::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L10: def total(xs: list[int]) -> int:

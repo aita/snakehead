@@ -23,11 +23,11 @@ using py::Int, py::none, py::str;
 constexpr const char* snk_file_ = "unset_field_of_field.py";
 
 // L8: def __init__(self, k: int) -> None:
-SNK_SMALL void A::init_(Int k)
+SNK_SMALL void A::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 8, void);
 
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
     reset();  SNK_CHECK(10);
 }
 
@@ -35,15 +35,15 @@ SNK_SMALL void A::init_(Int k)
 void A::reset() {}
 
 // L19: def __init__(self, k: int) -> None:
-SNK_SMALL void Late::init_(Int k)
+SNK_SMALL void Late::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 19, void);
 
     A::init_(k);  SNK_CHECK(20);
-    py::set_field(this, &Late::x, &Late::fields_set_, 1) = py::stored<Int>(this, k);
+    py::set_field(this, &Late::x, &Late::fields_set_, 1) = py::small(k);
     py::set_field(this, &Late::y, &Late::fields_set_, 2) = py::stored<str>(this, "s");
     if (k > 2) {
-        py::set_field(this, &Late::d, &Late::fields_set_, 0) = py::stored<Int>(this, k);
+        py::set_field(this, &Late::d, &Late::fields_set_, 0) = py::small(k);
     }
 }
 
@@ -56,7 +56,7 @@ SNK_SMALL void Late::reset()
 }
 
 // L52: def __init__(self, k: int) -> None:
-SNK_SMALL void Reader::init_(Int k)
+SNK_SMALL void Reader::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 52, void);
 
@@ -65,7 +65,7 @@ SNK_SMALL void Reader::init_(Int k)
     } else {
         ::snk::io::IOBase::init_();
     }
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
 }
 
 // L59: def readable(self) -> bool:

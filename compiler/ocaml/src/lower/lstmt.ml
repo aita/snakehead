@@ -246,7 +246,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
        __init__ is made in two phases) *)
     let arr = Array.of_list xs in
     let copies = Semantic.Levels.callee_level (Method bm) = Heap in   (* (Lexpr.may_store) *)
-    let pre, cs = seq ~copies fx sx (List.map (fun i -> (arr.(i), "", false)) order) in
+    let pre, cs = seq_k ~copies fx sx (List.map (fun i -> (arr.(i), "", false)) order) in
+    let cs = List.map2 (fun i (c, k) -> match Semantic.Field_ranges.takes (Super bm) (i + 1) with
+        | Some r -> fst (to_machine ~line:s.sloc.line r (c, k)) | None -> c) order cs in
     let by_param = Array.make (Array.length arr) (C.Id "") in
     List.iteri (fun k i -> by_param.(i) <- List.nth cs k) order;
     let call = C.Call (C.Id (cls_cpp (match fx.self_cls with Some c -> as_seen_from c bm.mcls | None -> bm.mcls) ^ "::init_"), Array.to_list by_param) in
@@ -1248,6 +1250,13 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
         (C.s (C.ExprS (C.Bin ("=", C.Id fx.returning_name, C.Id "true"))) :: exit_stmt fx sx)
     end
   | _ ->
+  match (fx.ret_range, x) with
+  | Some r, Some v ->
+    (* a result that is a machine integer *)
+    let pre, c, k = lexpr_k fx sx v in
+    let c, _ = to_machine ~line:s.sloc.line r (c, k) in
+    lreturned fx sx s pre c split
+  | _ ->
   if not sx.in_lambda then begin
     match x with
     | None -> [ C.s ~src:s.id (C.Return (if fx.is_exit then Some (C.Id "false") else None)) ]
@@ -1275,17 +1284,22 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
        | _ -> split pre [ C.s (C.Return (Some init)) ])
   end else begin
     (* inside a guard's lambda: keep the value, leave the lambda *)
-    let pre, value = match x with
-      | None -> ([], None)
-      | Some x -> let p, e = lexpr_int fx sx x in (p, Some e)
-    in
-    let set_result = match value with
-      | Some v -> fx.need_result <- true; [ C.s (C.ExprS (C.Bin ("=", C.Id fx.result_name, v))) ]
-      | None -> []
-    in
-    let set_flag = if sx.in_tail && sx.guard_depth = 1 then [] else (fx.need_returning <- true; [ C.s (C.ExprS (C.Bin ("=", C.Id fx.returning_name, C.Id "true"))) ]) in
-    split pre (set_result @ set_flag @ [ C.s (C.Return None) ])
+    match x with
+    | None -> left_lambda fx sx [] None split
+    | Some x -> let p, e = lexpr_int fx sx x in left_lambda fx sx p (Some e) split
   end
+
+and left_lambda fx sx pre value split =
+  let set_result = match value with
+    | Some v -> fx.need_result <- true; [ C.s (C.ExprS (C.Bin ("=", C.Id fx.result_name, v))) ]
+    | None -> []
+  in
+  let set_flag = if sx.in_tail && sx.guard_depth = 1 then [] else (fx.need_returning <- true; [ C.s (C.ExprS (C.Bin ("=", C.Id fx.returning_name, C.Id "true"))) ]) in
+  split pre (set_result @ set_flag @ [ C.s (C.Return None) ])
+
+(* return of a value lowered already *)
+and lreturned fx sx (_ : stmt) pre c split =
+  if sx.in_lambda then left_lambda fx sx pre (Some c) split else split pre [ C.s (C.Return (Some c)) ]
 
 (* try/except/else/finally and with: guards whose bodies are lambdas. *)
 and lguard fx sx (s : stmt) =

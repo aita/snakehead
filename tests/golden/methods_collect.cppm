@@ -213,7 +213,7 @@ struct Loud : Object {
     Int n{};
 
     // L266: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L269: def said(self, what: str, r: bool) -> bool:
     SNK_SMALL bool said(str what, bool r);
@@ -285,10 +285,10 @@ inline bool key_equal(Loud* a, Loud* b) { return py::py_eq(a, b); }
 struct Vague : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L353: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L356: def __lt__(self, other: "Vague") -> bool:
     SNK_SMALL bool snk_u_ZuZult_Zu(Vague* other);
@@ -458,7 +458,7 @@ SNK_SMALL Int called(Num* a);
 Num* largest(list<Num*> xs);
 
 // L250: def made(n: int) -> Row:
-SNK_SMALL Row* made(Int n);
+SNK_SMALL Row* made(std::int64_t n);
 
 template <class T> T chosen(T a, T b);
 
@@ -491,7 +491,7 @@ SNK_SMALL bool loud_ne(Loud* a, Loud* b);
 SNK_SMALL bool loud_eq(Loud* a, Loud* b);
 
 // L405: def loud_true(a: Loud) -> int:
-SNK_SMALL Int loud_true(Loud* a);
+SNK_SMALL std::int64_t loud_true(Loud* a);
 
 // L409: def loud_not(a: Loud) -> bool:
 SNK_SMALL bool loud_not(Loud* a);
@@ -500,7 +500,7 @@ SNK_SMALL bool loud_not(Loud* a);
 SNK_SMALL Int loud_len(Loud* a);
 
 // L417: def loud_in(a: Loud, k: int) -> bool:
-SNK_SMALL bool loud_in(Loud* a, Int k);
+SNK_SMALL bool loud_in(Loud* a, std::int64_t k);
 
 // L421: def loud_hash(a: Loud) -> int:
 SNK_SMALL Int loud_hash(Loud* a);

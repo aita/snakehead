@@ -28,15 +28,15 @@ using py::operator*;
 constexpr const char* snk_file_ = "dict_pop_none.py";
 
 // L13: def __init__(self, n: int) -> None:
-SNK_SMALL void Box::init_(Int n)
+SNK_SMALL void Box::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L18: def __init__(self, n: int) -> None:
-SNK_SMALL void Key::init_(Int n)
+SNK_SMALL void Key::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L21: def __hash__(self) -> int:
@@ -48,7 +48,7 @@ Int Key::hash_()
         // L23: raise ValueError("no hash")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("no hash"))), 23);
     }
-    return this->n;
+    return py::small(this->n);
 }
 
 // L26: def __eq__(self, other: object) -> bool:

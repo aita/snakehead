@@ -70,7 +70,7 @@ void numbers();
 void objects();
 
 // L71: def mixed(n):
-void mixed(Int n);
+void mixed(std::int64_t n);
 
 // L103: def grown():
 void grown();

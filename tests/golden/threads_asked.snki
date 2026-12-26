@@ -34,4 +34,4 @@ def with_drain(which: int) -> int: may raise KeyboardInterrupt, RuntimeError, Re
 def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, Exception; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, TypeError, KeyError, Exception; may allocate
-cpp-interface e35c158a02b11e3d58c4a77a490f754d
+cpp-interface 0ac1936ebd19689706ed59d34dd01675

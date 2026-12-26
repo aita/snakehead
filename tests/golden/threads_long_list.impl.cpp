@@ -57,11 +57,11 @@ SNK_SMALL Int whole(Node* x)
 }
 
 // L33: def churn(k: int) -> Node:
-Node* churn(Int k)
+Node* churn(std::int64_t k)
 {
     SNK_DEF("churn", 33, Node*);  SNK_ROOTS((Node*) last);
 
-    Node* last = threads_long_list::fresh(k);  SNK_KEEP(last); SNK_CHECK_GC(34);
+    Node* last = threads_long_list::fresh(py::small(k));  SNK_KEEP(last); SNK_CHECK_GC(34);
     for (std::int64_t i = 0; i < 6; ) {  SNK_GC_POLL(35);
         const std::int64_t i_end_1 = py::range_block_end(i, 6, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -108,7 +108,7 @@ void moves(Int k)
                             SNK_DROP(tmp_3);
                 }
             }
-            threads_long_list::churn(py::small(i));  SNK_CHECK(58);
+            threads_long_list::churn(i);  SNK_CHECK(58);
         }
     }
             SNK_DROP(k);
@@ -148,7 +148,7 @@ void slices(Int k)
         for (; i < i_end_1; i++) {  SNK_GC();
             list<Node*> cut = mine.slice(10, 40);  SNK_KEEP(cut);
             mine.erase_slice(10, 40);  SNK_CHECK(69);
-            threads_long_list::churn(py::small(i));  SNK_CHECK(70);
+            threads_long_list::churn(i);  SNK_CHECK(70);
             // L71: total += sum([whole(x) for x in cut])
             Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
             const bool cut_own_1 = cut.unshared();
@@ -172,7 +172,7 @@ void slices(Int k)
             SNK_REQUIRE(mine.item(580, item_5), 75);
             Node* gone = item_5;  SNK_KEEP(gone);
             mine.set_slice(570, 590, mine.slice(570, 580) + mine.slice(581, 589));  SNK_CHECK(76);
-            threads_long_list::churn(py::small(i));  SNK_CHECK(77);
+            threads_long_list::churn(i);  SNK_CHECK(77);
             // L78: total += whole(gone)
             Int whole_2 = threads_long_list::whole(gone);  SNK_DROP(gone); SNK_CHECK(78);
             total += whole_2;  SNK_KEEP(total);
@@ -181,7 +181,7 @@ void slices(Int k)
             SNK_REQUIRE(mine.item(-1, item_6), 79);
             Node* last = item_6;  SNK_KEEP(last);
             mine.erase_slice(-1, -61, -2);  SNK_CHECK(80);
-            threads_long_list::churn(py::small(i));  SNK_CHECK(81);
+            threads_long_list::churn(i);  SNK_CHECK(81);
             // L82: total += whole(last)
             Int whole_3 = threads_long_list::whole(last);  SNK_DROP(last); SNK_CHECK(82);
             total += whole_3;  SNK_KEEP(total);
@@ -245,7 +245,7 @@ void slices(Int k)
                 list<Node*> again = mine.slice(0,
                         py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(again);
                 mine.clear();
-                threads_long_list::churn(py::small(i));  SNK_CHECK(95);
+                threads_long_list::churn(i);  SNK_CHECK(95);
                 // L96: total += whole(kept)
                 Int whole_5 = threads_long_list::whole(kept);  SNK_DROP(kept); SNK_CHECK(96);
                 total += whole_5;  SNK_KEEP(total);

@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file locals.cppm locals.py
 0 78 main()
-33 11 class Node:
+34 11 class Node:
 file locals.impl.cpp locals.py
 0 78 main()
 32 12 def __init__(self, value: int) -> None:
@@ -34,29 +34,26 @@ f 75 86 38 last_even
 89 46 def chain(n: int) -> Node:
 93 47 head = Node(0)
 94 48 cur = head
-99 49 for i in range(1, n):
-111 50 nxt = Node(i)
-112 51 cur.next = nxt
-113 52 cur = nxt
-120 50 nxt = Node(i)
-121 51 cur.next = nxt
-122 52 cur = nxt
-126 53 return head
-f 90 127 46 chain
-130 56 def total(node: Node | None) -> int:
-134 57 s = 0
-135 58 while node is not None:
-136 59 s += node.value
-137 60 node = node.next
-139 61 return s
-f 131 140 56 total
-143 64 def first_value(node: Node | None) -> int:
-145 65 if node is not None:
-146 66 return node.value
-148 67 return -1
-152 70 def main() -> None:
-157 71 print(sign(-3), sign(0), sign(8))
-158 72 lo, hi = bounds([4, -2, 9, 0])
-161 73 print(lo, hi, last_even([1, 3, 4, 5]))
-164 74 print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
-f 153 171 70 main
+95 49 for i in range(1, n):
+98 50 nxt = Node(i)
+99 51 cur.next = nxt
+100 52 cur = nxt
+103 53 return head
+f 90 104 46 chain
+107 56 def total(node: Node | None) -> int:
+111 57 s = 0
+112 58 while node is not None:
+113 59 s += node.value
+114 60 node = node.next
+116 61 return s
+f 108 117 56 total
+120 64 def first_value(node: Node | None) -> int:
+122 65 if node is not None:
+123 66 return node.value
+125 67 return -1
+129 70 def main() -> None:
+134 71 print(sign(-3), sign(0), sign(8))
+135 72 lo, hi = bounds([4, -2, 9, 0])
+138 73 print(lo, hi, last_even([1, 3, 4, 5]))
+141 74 print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
+f 130 148 70 main

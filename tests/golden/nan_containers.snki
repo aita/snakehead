@@ -28,4 +28,4 @@ def lists(n: float) -> None: may raise ValueError, KeyError, OverflowError, Inde
 def main() -> None: may raise ValueError, KeyError, IndexError, RecursionError, UnicodeEncodeError, TypeError, OverflowError, RuntimeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, KeyError, IndexError, UnicodeEncodeError, TypeError, OverflowError, RuntimeError; may allocate
-cpp-interface 5ef5a73e41f20b3a37630e4f68af8209
+cpp-interface 0f59c921d7b2458673decfb838a43e88

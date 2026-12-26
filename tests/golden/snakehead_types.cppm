@@ -60,7 +60,7 @@ template <class T> T largest(list<T> xs)
 SNK_SMALL std::int32_t same(std::int32_t x);
 
 // L32: def pick(n: int) -> int | str:
-SNK_SMALL std::variant<Int, str> pick(Int n);
+SNK_SMALL std::variant<Int, str> pick(std::int64_t n);
 
 // L36: def main() -> None:
 void main();

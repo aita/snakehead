@@ -24,9 +24,9 @@ using py::Int, py::Iterator, py::dict, py::list, py::set;
 constexpr const char* snk_file_ = "id_numbers.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L10: def main() -> None:
@@ -45,7 +45,7 @@ void main()
     for (std::int64_t i = 0; i < 100; ) {  SNK_GC_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 100, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            xs.append(py::init(py::make<Node>(), py::small(i)));
+            xs.append(py::init(py::make<Node>(), i));
         }
     }
     Node* local = py::init(node_obj.make(), -1);  SNK_KEEP(local); SNK_GC();

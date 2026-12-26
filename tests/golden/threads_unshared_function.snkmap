@@ -80,50 +80,50 @@ l 313 317
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_unshared_function.cppm threads_unshared_function.py
-30 7 class C:
-42 12 class Free:
-54 17 class Base[T]:
-70 18 def __init__(self, t: T) -> None:
-72 19 self.t = t
-76 21 def look(self) -> int:
-78 22 return 0
-93 25 class Pair[A](Base[list[A]]):
-106 26 def __init__(self, a: A) -> None:
-110 27 super().__init__([a])
-111 28 self.a = a
-f 107 112 26 __init__
-127 31 class Fn[U](Base[Callable[[U], int]]):
-143 32 def __init__(self, f: Callable[[U], int], u: U) -> None:
-147 33 super().__init__(f)
-148 34 self.u = u
-f 144 149 32 __init__
-152 36 def look(self) -> int:
-156 37 f = self.t
-157 38 return f(self.u)
-f 153 158 36 look
+31 7 class C:
+43 12 class Free:
+55 17 class Base[T]:
+71 18 def __init__(self, t: T) -> None:
+73 19 self.t = t
+77 21 def look(self) -> int:
+79 22 return 0
+94 25 class Pair[A](Base[list[A]]):
+107 26 def __init__(self, a: A) -> None:
+111 27 super().__init__([a])
+112 28 self.a = a
+f 108 113 26 __init__
+128 31 class Fn[U](Base[Callable[[U], int]]):
+144 32 def __init__(self, f: Callable[[U], int], u: U) -> None:
+148 33 super().__init__(f)
+149 34 self.u = u
+f 145 150 32 __init__
+153 36 def look(self) -> int:
+157 37 f = self.t
+158 38 return f(self.u)
+f 154 159 36 look
 file threads_unshared_function.impl.cpp threads_unshared_function.py
-25 8 def __init__(self, n: int) -> None:
-27 9 self.n = n
-31 13 def __init__(self, n: int) -> None:
-33 14 self.n = n
-37 41 def num(c: C) -> int:
-39 42 return c.n
-43 45 def go(b: Base[list[int]]) -> None:
-47 46 print(b.t)
-f 44 48 45 go
-51 49 def go2(b: Base[Callable[[C], int]]) -> None:
-56 50 print(b.look())
-f 52 58 49 go2
-61 53 def main() -> None:
-70 54 print(Free(1).n)
-71 55 p: Base[list[int]] = Pair(3)
-72 56 f: Base[Callable[[C], int]] = Fn(num, C(4))
-75 57 ts = [Thread(target=go, args=(p,)), Thread(target=go2, args=(f,))]
-88 58 for t in ts:
-89 59 t.start()
-90 60 t.join()
-f 62 92 53 main
-95 1 """As threads_unshared_more, of a type parameter that the class above has in a function's type only."""
-101 63 main()
-f 96 102 1 <module>
-106 1 """As threads_unshared_more, of a type parameter that the class above has in a function's type only."""
+26 8 def __init__(self, n: int) -> None:
+28 9 self.n = n
+32 13 def __init__(self, n: int) -> None:
+34 14 self.n = n
+38 41 def num(c: C) -> int:
+40 42 return c.n
+44 45 def go(b: Base[list[int]]) -> None:
+48 46 print(b.t)
+f 45 49 45 go
+52 49 def go2(b: Base[Callable[[C], int]]) -> None:
+57 50 print(b.look())
+f 53 59 49 go2
+62 53 def main() -> None:
+71 54 print(Free(1).n)
+72 55 p: Base[list[int]] = Pair(3)
+73 56 f: Base[Callable[[C], int]] = Fn(num, C(4))
+76 57 ts = [Thread(target=go, args=(p,)), Thread(target=go2, args=(f,))]
+89 58 for t in ts:
+90 59 t.start()
+91 60 t.join()
+f 63 93 53 main
+96 1 """As threads_unshared_more, of a type parameter that the class above has in a function's type only."""
+102 63 main()
+f 97 103 1 <module>
+107 1 """As threads_unshared_more, of a type parameter that the class above has in a function's type only."""

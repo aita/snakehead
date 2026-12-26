@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -35,10 +36,10 @@ struct Box : Object {
 };
 
 // L10: def pick(boxes: list[Box], i: int) -> Box:
-SNK_SMALL Box* pick(list<Box*> boxes, Int i);
+SNK_SMALL Box* pick(list<Box*> boxes, std::int64_t i);
 
 // L14: def run(steps: int) -> int:
-Int run(Int steps);
+Int run(std::int64_t steps);
 
 // L36: def main() -> None:
 SNK_SMALL void main();

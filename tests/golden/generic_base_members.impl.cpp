@@ -11,6 +11,7 @@
 // arguments of generic functions.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module generic_base_members;
@@ -23,21 +24,21 @@ namespace py = snakehead;
 using py::Int, py::list, py::none, py::str;
 
 // L30: def set(self, item: int) -> int:
-SNK_SMALL Int IntBox::set(Int item)
+SNK_SMALL Int IntBox::set(std::int64_t item)
 {
     SNK_DEF("set", 30, Int);
 
-    this->item = py::stored<Int>(this, item);
+    this->item = py::small(item);
     Int size = this->size();
     return size;
 }
 
 // L35: def add(self, x: int) -> int:
-SNK_SMALL Int IntBox::add(Int x)
+SNK_SMALL std::int64_t IntBox::add(std::int64_t x)
 {
     list<Int> items = this->items;
-    items.append(x);
-    return py::len(items);
+    items.append(py::small(x));
+    return py::len(items).value();
 }
 
 // L42: def __init__(self) -> None:
@@ -98,7 +99,7 @@ void snk_h_top()
     // L84: print(b.set(5), b.item, b.add(3), b.items)
     Int set_1 = generic_base_members::b->set(5);  SNK_KEEP(set_1); SNK_CHECK(84);
     Int snk_u = generic_base_members::b->item;  SNK_KEEP(snk_u);
-    Int add_1 = generic_base_members::b->add(3);
+    std::int64_t add_1 = generic_base_members::b->add(3);
     py::print(set_1, snk_u, add_1, generic_base_members::b->items);  SNK_CHECK_GC(84);
     // L85: late = Late()
     Late* late_1 = py::init_rooted(py::make<Late>());  SNK_KEEP(late_1); SNK_CHECK_GC(85);

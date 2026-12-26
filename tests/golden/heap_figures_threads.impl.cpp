@@ -114,14 +114,12 @@ void work(Int n)
 }
 
 // L35: def late(n: int) -> str:
-SNK_SMALL str late(Int n)
+SNK_SMALL str late(std::int64_t n)
 {
-    SNK_DEF("late", 35, str);
-    SNK_ROOTS(n, (py::stack<Node>) node_obj, (Node*) kept, (str) value_1);
+    SNK_DEF("late", 35, str);  SNK_ROOTS((py::stack<Node>) node_obj, (Node*) kept, (str) value_1);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    Node* kept = py::init_rooted(node_obj.make(), n);
-            SNK_KEEP(kept); SNK_DROP(n); SNK_CHECK_GC(37);
+    Node* kept = py::init_rooted(node_obj.make(), py::small(n));  SNK_KEEP(kept); SNK_CHECK_GC(37);
     // L39: return f"{bisect.bisect_left([1, 2, 3], 2)} {kept.xs}"
     Int bisect_left_1 = ::snk::bisect::bisect_left<Int>(list<Int>{1, 2, 3}, 2, 0,
             Optional<Int>{py::nothing});  SNK_CHECK(39);

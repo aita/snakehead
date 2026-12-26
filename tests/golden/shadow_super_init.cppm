@@ -14,6 +14,7 @@
 // themselves: a with statement, or a call in what they raise.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -30,7 +31,7 @@ using py::BaseException, py::Int, py::Object, py::str;
 
 export namespace snk::shadow_super_init {
 
-str text(Int k);
+str text(std::int64_t k);
 
 // L9: class Quiet:
 struct Quiet : Object {
@@ -51,9 +52,9 @@ struct Quiet : Object {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
-    void init_(Int k);
+    void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -64,7 +65,7 @@ struct Derived : Base {
     static const py::Descriptor descriptor;
 
     // L29: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -81,10 +82,10 @@ struct Between : Base {
 struct Below : Between {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int twice{};
+    std::int64_t twice{};
 
     // L38: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -124,7 +125,7 @@ struct Placed : Point {
     static const py::Descriptor descriptor;
 
     // L60: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -133,10 +134,10 @@ struct Placed : Point {
 struct Checked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L69: def __init__(self, k: int) -> None:
-    void init_(Int k);
+    void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -145,10 +146,10 @@ struct Checked : Object {
 struct Strict : Checked {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int tag{};
+    std::int64_t tag{};
 
     // L76: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -156,7 +157,7 @@ struct Strict : Checked {
 inline Quiet* quiet{};
 
 // L64: def text(k: int) -> str:
-SNK_SMALL str text(Int k);
+SNK_SMALL str text(std::int64_t k);
 
 // L81: def main() -> None:
 void main();

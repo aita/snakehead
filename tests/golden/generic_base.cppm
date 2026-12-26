@@ -101,10 +101,10 @@ struct IntBox : Box<Int> {
 struct Named : Box<str> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L70: def __init__(self, name: str, n: int) -> None:
-    SNK_SMALL void init_(str name, Int n);
+    SNK_SMALL void init_(str name, std::int64_t n);
 
     // L74: def get(self) -> str:
     SNK_SMALL str get() override;
@@ -278,10 +278,10 @@ struct Words : Lists<str> {
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
+    std::int64_t w{};
 
     // L119: def __init__(self, w: int) -> None:
-    SNK_SMALL void init_(Int w);
+    SNK_SMALL void init_(std::int64_t w);
 
     void trace_fields(py::Tracer& t) const;
 };

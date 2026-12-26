@@ -42,24 +42,22 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 463 198 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
 482 199 return values
 file dyn_none_values.cppm dyn_none_values.py
-27 4 class B:
-45 18 class S(B):
-59 26 class T(S):
-70 41 class U(T):
-g 98
-99 41 class U(T):
-g 101
-102 41 class U(T):
-g 104
-105 41 class U(T):
-g 119
-120 41 class U(T):
-g 122
-123 41 class U(T):
-g 136
-137 41 class U(T):
-g 150
-151 41 class U(T):
+28 4 class B:
+46 18 class S(B):
+60 26 class T(S):
+71 41 class U(T):
+g 99
+100 41 class U(T):
+g 102
+103 41 class U(T):
+g 117
+118 41 class U(T):
+g 120
+121 41 class U(T):
+g 134
+135 41 class U(T):
+g 148
+149 41 class U(T):
 file dyn_none_values.impl.cpp dyn_none_values.py
 25 5 def bench(self):
 30 6 raise NotImplementedError
@@ -68,39 +66,37 @@ f 26 31 5 bench
 39 9 raise NotImplementedError
 f 35 40 8 verify
 43 11 def loop(self, n):
-50 12 for _ in range(n):
-65 13 if not self.verify(self.bench()):
-71 14 return False
-81 13 if not self.verify(self.bench()):
-87 14 return False
-92 15 return True
-f 44 93 11 loop
-96 19 def verify(self, r):
-100 20 print("v", r)
-f 97 101 19 verify
-104 22 def bench(self):
-108 23 print("b")
-f 105 109 22 bench
-112 27 def go(self, xs):
-127 28 for x in xs:
-133 29 if self.verify(super().bench()) or self.verify(self.bench()):
-148 30 return 1
-154 31 return self.verify(super().bench()), self.verify(super().bench()), [super().verify(*xs), super().verify(*xs)]
-f 113 194 27 go
-197 42 def many(self, k):
-201 43 a = super().bench()
-213 44 b = super().bench()
-218 45 if k and not super().verify(super().bench()):
-226 46 a = [super().verify(i) for i in range(k)]
-262 47 while k and super().verify(show(show(k))) is None:
-276 48 k -= 1
-280 49 return a, b, super().bench() or show(show(1)) or self.verify(super().bench())
-f 198 300 42 many
-303 37 def show(x):
-307 38 print("s", x)
-f 304 308 37 show
+47 12 for _ in range(n):
+52 13 if not self.verify(self.bench()):
+58 14 return False
+62 15 return True
+f 44 63 11 loop
+66 19 def verify(self, r):
+70 20 print("v", r)
+f 67 71 19 verify
+74 22 def bench(self):
+78 23 print("b")
+f 75 79 22 bench
+82 27 def go(self, xs):
+97 28 for x in xs:
+103 29 if self.verify(super().bench()) or self.verify(self.bench()):
+118 30 return 1
+124 31 return self.verify(super().bench()), self.verify(super().bench()), [super().verify(*xs), super().verify(*xs)]
+f 83 164 27 go
+167 42 def many(self, k):
+171 43 a = super().bench()
+183 44 b = super().bench()
+188 45 if k and not super().verify(super().bench()):
+196 46 a = [super().verify(i) for i in range(k)]
+232 47 while k and super().verify(show(show(k))) is None:
+246 48 k -= 1
+250 49 return a, b, super().bench() or show(show(1)) or self.verify(super().bench())
+f 168 270 42 many
+273 37 def show(x):
+277 38 print("s", x)
+f 274 278 37 show
+281 0 
+293 34 print(S().loop(2), T().go([1]))
+302 52 print(U().many(2), U().many(0))
+f 282 307 1 <module>
 311 0 
-323 34 print(S().loop(2), T().go([1]))
-332 52 print(U().many(2), U().many(0))
-f 312 337 1 <module>
-341 0 

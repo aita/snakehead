@@ -25,12 +25,12 @@ using py::Exception, py::Int, py::KeyError, py::OSError, py::ValueError, py::dic
 constexpr const char* snk_file_ = "exception_text_raises.py";
 
 // L5: def after(s: str) -> int:
-SNK_SMALL Int after(str s)
+SNK_SMALL std::int64_t after(str s)
 {
-    SNK_DEF("after", 5, Int);
+    SNK_DEF("after", 5, std::int64_t);
 
     py::print("after", py::len(s));
-    return py::len(s);
+    return py::len(s).value();
 }
 
 // L10: def quiet(e: Exception) -> str:
@@ -46,7 +46,7 @@ SNK_SMALL str quiet(Exception* e)
 // L14: def show(e: Exception) -> None:
 void show(Exception* e)
 {
-    SNK_DEF("show", 14, void);  SNK_ROOTS(e, (Int) print_arg1, (dict<str, Int>) d);
+    SNK_DEF("show", 14, void);  SNK_ROOTS(e, (dict<str, Int>) d);
 
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(15);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
@@ -62,13 +62,14 @@ void show(Exception* e)
                 } else if (k == 2) {
                     // L23: print(f"{e} {after('a')}")
                     str tmp_2 = py::exception_str(e);  SNK_CHECK(23);
-                    Int after_1 = exception_text_raises::after("a");  SNK_CHECK(23);
+                    std::int64_t after_1 = exception_text_raises::after("a");  SNK_CHECK(23);
                     str value_1 = py::format(tmp_2, " ", after_1);  SNK_CHECK(23);
                     py::print(value_1);  SNK_CHECK(23);
                 } else if (k == 3) {
                     // L25: print(e, after("b"))
-                    Int print_arg1 = exception_text_raises::after("b");
-                            SNK_KEEP(print_arg1); SNK_CHECK(25);
+                    // L25: print(e, after("b"))
+                    std::int64_t after_2 = exception_text_raises::after("b");  SNK_CHECK(25);
+                    std::int64_t print_arg1 = after_2;
                     py::print(py::text_of_exception(e), print_arg1);  SNK_CHECK(25);
                 } else if (k == 4) {
                     str x = exception_text_raises::quiet(e);  SNK_CHECK(27);

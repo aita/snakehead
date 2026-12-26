@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file unpacked_in_loops.cppm unpacked_in_loops.py
 0 42 main()
-26 5 class Box:
+27 5 class Box:
 file unpacked_in_loops.impl.cpp unpacked_in_loops.py
 0 42 main()
 25 6 def __init__(self, n: int) -> None:
@@ -13,36 +13,23 @@ f 32 39 10 pick
 46 15 boxes = [Box(1), Box(2), Box(3)]
 48 16 sets: list[set[int]] = [{1, 2}, {2, 3}, {3, 4}]
 49 17 total = 0
-65 18 for step in range(steps):
-82 19 a, b = sets[step % 3], sets[(step + 1) % 3]
-87 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
-93 21 if step % 2 == 0:
-94 22 a |= b
-95 23 p = pick(boxes, 2)
-97 25 a ^= b
-98 26 q = pick(boxes, 0)
-100 27 for k in range(step % 4):
-106 28 x, y = Box(k), Box(step)
-109 29 x = Box(x.n + y.n)
-110 30 total += x.n
-113 31 total += len(a) + p.n * q.n
-115 32 boxes[step % 3] = p
-122 19 a, b = sets[step % 3], sets[(step + 1) % 3]
-127 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
-133 21 if step % 2 == 0:
-134 22 a |= b
-135 23 p = pick(boxes, 2)
-137 25 a ^= b
-138 26 q = pick(boxes, 0)
-140 27 for k in range(step % 4):
-147 28 x, y = Box(k), Box(step)
-150 29 x = Box(x.n + y.n)
-151 30 total += x.n
-154 31 total += len(a) + p.n * q.n
-156 32 boxes[step % 3] = p
-160 33 return total
-f 43 161 14 run
-164 36 def main() -> None:
-169 37 print(run(7))
-172 38 print(run(40))
-f 165 174 36 main
+52 18 for step in range(steps):
+55 19 a, b = sets[step % 3], sets[(step + 1) % 3]
+59 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
+65 21 if step % 2 == 0:
+66 22 a |= b
+67 23 p = pick(boxes, 2)
+69 25 a ^= b
+70 26 q = pick(boxes, 0)
+72 27 for k in range(step % 4):
+75 28 x, y = Box(k), Box(step)
+78 29 x = Box(x.n + y.n)
+79 30 total += x.n
+82 31 total += len(a) + p.n * q.n
+84 32 boxes[step % 3] = p
+87 33 return total
+f 43 88 14 run
+91 36 def main() -> None:
+96 37 print(run(7))
+99 38 print(run(40))
+f 92 101 36 main

@@ -10,6 +10,7 @@
 // here 3, from the last line.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -40,7 +41,7 @@ void leave(std::variant<Int, str, std::monostate> code)
 }
 
 // L19: def classify(n: int) -> str:
-str classify(Int n)
+str classify(std::int64_t n)
 {
     SNK_DEF("classify", 19, str);
 

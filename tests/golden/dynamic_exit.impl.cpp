@@ -341,15 +341,15 @@ Any noexc(W* m)
 }
 
 // L50: def fin(m: W):
-Int fin(W* m)
+std::int64_t fin(W* m)
 {
-    SNK_DEF("fin", 50, Int);
+    SNK_DEF("fin", 50, std::int64_t);
 
-    Int result = 0;
-    bool returning = false;  SNK_ROOTS(m, result);
+    std::int64_t result = 0;
+    bool returning = false;  SNK_ROOTS(m);
     SNK_WITH_ASKED(m, 51, W*) {
         SNK_TRY {
-            result = 1;  SNK_KEEP(result);
+            result = 1;
             returning = true;
         } SNK_FINALLY {
             // L55: raise ValueError("f")
@@ -416,7 +416,7 @@ void snk_h_top()
             SNK_ROOTS((py::stack<Mixed>) mixed_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
                     (py::shadow::ErasedWide) held, (Any) r_item_1, (Any) r_1, (Any) r_2,
-                    (Any) noexc_1, (Any) noexc_2, (Int) fin_1, (list<Int>) comp, (Int) elt,
+                    (Any) noexc_1, (Any) noexc_2, (list<Int>) comp, (Int) elt,
                     (dynamic_exit::gen*) gen_1, (list<Int>) comp_2, (Int) elt_2,
                     (dynamic_exit::gen*) gen_2, (str) tmp_9, (str) tmp_10, (Any) tmp_11,
                     (Any) held85, (Any) held85_2, (py::shadow::ErasedWide) held_2,
@@ -465,8 +465,8 @@ void snk_h_top()
             SNK_KEEP(noexc_2); SNK_CHECK_GC(70);
     py::print(noexc_2.is_none());  SNK_DROP(noexc_2); SNK_GC();
     // L71: print(fin(W(1)))
-    Int fin_1 = dynamic_exit::fin(py::init(py::make<W>(), py::box(Int(1))));
-            SNK_KEEP(fin_1); SNK_CHECK_GC(71);
+    std::int64_t fin_1 = dynamic_exit::fin(py::init(py::make<W>(), py::box(Int(1))));
+            SNK_CHECK_GC(71);
     py::print(fin_1);  SNK_CHECK_GC(71);
     // L72: print(list(gen(W("x"))))
     list<Int> comp;  SNK_KEEP(comp);

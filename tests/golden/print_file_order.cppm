@@ -8,6 +8,7 @@
 // print(..., file=EXPR): the values before the file, whose making may empty what they read.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -20,7 +21,7 @@ import io;
 namespace snk::print_file_order {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
+using py::Object, py::str;
 
 }  // namespace snk::print_file_order
 
@@ -35,7 +36,7 @@ struct W : Object {
     SNK_SMALL void init_(str name);
 
     // L10: def write(self, s: str) -> int:
-    SNK_SMALL Int write(str s);
+    SNK_SMALL std::int64_t write(str s);
 
     void trace_fields(py::Tracer&) const;
 };

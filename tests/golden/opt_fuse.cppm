@@ -112,11 +112,11 @@ struct lambda_closure_0 {
 void ints(list<Int> xs);
 
 // L33: def big(n: int) -> None:
-void big(Int n);
+void big(std::int64_t n);
 
 // L38: def kept(n: int) -> None:
 // Large results that outlive the local the comprehension gives (which the next round assigns).
-void kept(Int n);
+void kept(std::int64_t n);
 
 // L52: def floats(xs: list[float]) -> None:
 void floats(list<double> xs);
@@ -125,7 +125,7 @@ void floats(list<double> xs);
 void strs(list<str> xs);
 
 // L64: def later() -> int:
-SNK_SMALL Int later();
+SNK_SMALL std::int64_t later();
 
 // L69: def effects() -> None:
 void effects();

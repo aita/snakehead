@@ -31,22 +31,22 @@ SNK_SMALL void Box::init_(Any v)
 }
 
 // L47: def size(self) -> int:
-SNK_SMALL Int Box::size()
+SNK_SMALL std::int64_t Box::size()
 {
-    SNK_DEF("size", 47, Int);  SNK_ROOTS(this, (list<Any>) tmp_1, (bytes) tmp_2);
+    SNK_DEF("size", 47, std::int64_t);  SNK_ROOTS(this, (list<Any>) tmp_1, (bytes) tmp_2);
 
     if (py::any_is_tuple(this->v)) {
         // L49: return len(self.v)
         list<Any> tmp_1 = py::unbox_tuple(this->v, "field 'v' of 'Box'");
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
-        return py::len(tmp_1);
+        return py::len(tmp_1).value();
     }
             SNK_GC();
     if (py::any_is_bytes(this->v)) {
         // L51: return -len(self.v)
         bytes tmp_2 = py::unbox_bytes(this->v, "field 'v' of 'Box'");
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(51);
-        return py::small(-py::len(tmp_2).value());
+        return -py::len(tmp_2).value();
     }
             SNK_GC();
     return 0;
@@ -134,43 +134,18 @@ str matched(Any x)
 }
 
 // L36: def parts(n: int) -> list[Any]:
-list<Any> parts(Int n)
+list<Any> parts(std::int64_t n)
 {
     SNK_DEF("parts", 36, list<Any>);
 
-    list<Any> out_;
-    // L38: for i in range(n):
-    //          out.append((str(i), b"x" * i))
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1, (bytes) value_1, (str) tmp_2, (bytes) value_2);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(38);
+    list<Any> out_;  SNK_ROOTS(out_, (str) tmp_1, (bytes) value_1);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(38);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L39: out.append((str(i), b"x" * i))
-            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(39);
-            bytes value_1 = py::bytes_literal<"x">() * i_big_1;  SNK_KEEP(value_1); SNK_CHECK(39);
+            str tmp_1 = py::to_str(Int(i));  SNK_KEEP(tmp_1);
+            bytes value_1 = py::bytes_literal<"x">() * i;  SNK_KEEP(value_1); SNK_CHECK(39);
             out_.append(py::box(std::pair<str, bytes>{tmp_1, value_1}));  SNK_DROP(tmp_1, value_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(38);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L39: out.append((str(i), b"x" * i))
-                str tmp_2 = py::to_str(Int(i));  SNK_KEEP(tmp_2);
-                bytes value_2 = py::bytes_literal<"x">() * i;  SNK_KEEP(value_2); SNK_CHECK(39);
-                out_.append(py::box(std::pair<str, bytes>{tmp_2, value_2}));
-                        SNK_DROP(tmp_2, value_2);
-            }
         }
     }
     return out_;
@@ -186,8 +161,7 @@ void main()
             (str) kind_7, (str) kind_8, (str) kind_9, (str) kind_10, (str) kind_11, (str) kind_12,
             (str) kind_13, (str) matched_1, (str) matched_2, (str) matched_3, (str) matched_4,
             (list<Any>) parts_1, (Any) p, (Any) item_1, (py::shadow::ErasedWide) held,
-            (str) kind_14, (Int) size_1, (Int) size_2, (Int) size_3, (dict<str, Any>) d,
-            (str) kind_16, (str) tmp_3);
+            (str) kind_14, (dict<str, Any>) d, (str) kind_16, (str) tmp_3);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -264,12 +238,11 @@ void main()
     }
             SNK_DROP(parts_1);
     // L67: print(Box((1, 2)).size(), Box(b"abc").size(), Box("x").size())
-    Int size_1 = py::init(box_obj.make(), py::box(std::pair<Int, Int>{1, 2}))->size();
-            SNK_KEEP(size_1); SNK_CHECK_GC(67);
-    Int size_2 = py::init(box_obj_1.make(), py::box(py::bytes_literal<"abc">()))->size();
-            SNK_KEEP(size_2); SNK_CHECK_GC(67);
-    Int size_3 = py::init(box_obj_2.make(), py::box(str("x")))->size();
-            SNK_KEEP(size_3); SNK_CHECK_GC(67);
+    std::int64_t size_1 = py::init(box_obj.make(), py::box(std::pair<Int, Int>{1, 2}))->size();
+            SNK_CHECK_GC(67);
+    std::int64_t size_2 = py::init(box_obj_1.make(), py::box(py::bytes_literal<"abc">()))->size();
+            SNK_CHECK_GC(67);
+    std::int64_t size_3 = py::init(box_obj_2.make(), py::box(str("x")))->size();  SNK_CHECK_GC(67);
     py::print(size_1, size_2, size_3);  SNK_CHECK_GC(67);
     dict<str, Any> d = dict<str, Any>{{"b", py::box(py::bytes_literal<"1">())},
             {"t", py::box(std::pair<Int, Int>{1, 2})}};  SNK_KEEP(d); SNK_GC();

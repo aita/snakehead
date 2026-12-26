@@ -288,10 +288,10 @@ file collections.impl.cpp ../../stdlib/collections.py
 71 45 fits = -sys.maxsize - 1 <= i <= sys.maxsize
 73 46 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
 file gc_freeze.cppm gc_freeze.py
-28 10 class Node:
-45 35 def numbers() -> Iterator[Node]:
-77 45 def step() -> Node:
-88 83 nodes.sort(key=lambda k: -k.n)
+29 10 class Node:
+46 35 def numbers() -> Iterator[Node]:
+78 45 def step() -> Node:
+89 83 nodes.sort(key=lambda k: -k.n)
 file gc_freeze.impl.cpp gc_freeze.py
 30 11 def __init__(self, n: int, next: Node | None = None) -> None:
 34 12 self.n = n

@@ -8,6 +8,7 @@
 // Names of a decorator bound again inside its wrapper, and arguments its tests narrow.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -59,7 +60,7 @@ struct deco_closure_2 {
 };
 
 // L6: def times(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> times(Int n);
+fn<fn<Int(Int)>(fn<Int(Int)>)> times(std::int64_t n);
 
 // L22: lambda n:
 struct lambda_closure_3 {
@@ -216,45 +217,45 @@ SNK_SMALL Int _decorated_d(Int x);
 SNK_SMALL Int _decorated_caught_one(Int x);
 
 // L148: @opt("a") @opt(None) def e(x: int) -> int:
-SNK_SMALL Int _decorated_e(Int x);
+SNK_SMALL std::int64_t _decorated_e(std::int64_t x);
 
 // L149: opt(None) def e(x: int) -> int:
-SNK_SMALL Int snk_u_Zudecorated_eZd_2(Int x);
+SNK_SMALL std::int64_t snk_u_Zudecorated_eZd_2(std::int64_t x);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
 // L148: opt("a") @opt(None) def e(x: int) -> int:
-SNK_SMALL Int e(Int x);
+SNK_SMALL std::int64_t e(std::int64_t x);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
 // L154: @limit(0) def g(x: int) -> int:
-SNK_SMALL Int _decorated_g(Int x);
+SNK_SMALL std::int64_t _decorated_g(std::int64_t x);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
 // L154: limit(0) def g(x: int) -> int:
-SNK_SMALL Int g(Int x);
+SNK_SMALL Int g(std::int64_t x);
 
 }  // namespace snk::decorators_shadowing
 
 namespace snk::decorators_shadowing {
 
 // L159: @limit(2, scale=2.5) def h(x: int) -> int:
-SNK_SMALL Int _decorated_h(Int x);
+SNK_SMALL std::int64_t _decorated_h(std::int64_t x);
 
 }  // namespace snk::decorators_shadowing
 
 export namespace snk::decorators_shadowing {
 
 // L159: limit(2, scale=2.5) def h(x: int) -> int:
-SNK_SMALL Int h(Int x);
+SNK_SMALL Int h(std::int64_t x);
 
 }  // namespace snk::decorators_shadowing
 

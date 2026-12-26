@@ -12,6 +12,7 @@
 // is left to ask.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -158,10 +159,10 @@ inline Delta* d{};
 inline bool snk_h_set_d{};
 
 // L86: def num(n: int) -> int:
-SNK_SMALL Int num(Int n);
+SNK_SMALL std::int64_t num(std::int64_t n);
 
 // L91: def delta(n: int) -> Delta:
-SNK_SMALL Delta* delta(Int n);
+SNK_SMALL Delta* delta(std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

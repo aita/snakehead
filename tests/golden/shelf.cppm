@@ -11,6 +11,7 @@
 // on PYTHONPATH). The last line raises KeyError in tools.py, uncaught.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module shelf;
@@ -32,7 +33,7 @@ Int count_items(list<Int> tools);
 
 // L21: def shadowed() -> int:
 // A local named like an imported module.
-SNK_SMALL Int shadowed();
+SNK_SMALL std::int64_t shadowed();
 
 // L28: def lazy_area(w: float, h: float) -> float:
 SNK_SMALL double lazy_area(double w, double h);
@@ -41,7 +42,7 @@ SNK_SMALL double lazy_area(double w, double h);
 SNK_SMALL double lazy_root(double x);
 
 // L40: def lazy_module(n: int) -> int:
-SNK_SMALL Int lazy_module(Int n);
+SNK_SMALL std::int64_t lazy_module(std::int64_t n);
 
 // L49: def inner(k: int) -> int:
 struct inner_closure_0 {

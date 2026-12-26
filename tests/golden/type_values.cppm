@@ -146,7 +146,7 @@ struct Factory : Object {
 SNK_SMALL const py::Descriptor* pick(str name);
 
 // L42: def make(t: type[Shape], n: int) -> Shape:
-Shape* make(const py::Descriptor* t, Int n);
+Shape* make(const py::Descriptor* t, std::int64_t n);
 
 // L46: def main() -> None:
 void main();

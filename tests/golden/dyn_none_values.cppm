@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::dyn_none_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Object;
 
 }  // namespace snk::dyn_none_values
 
@@ -36,7 +37,7 @@ struct B : Object {
     virtual void verify(Any r);
 
     // L11: def loop(self, n):
-    bool loop(Int n);
+    bool loop(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -100,10 +101,7 @@ inline const py::dyn::Method snk_dyn_B_methods_[] = {
     {"verify", snk_dyn_B_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B*>(o)->B::verify(a[0]);
         return Any(); }},
-    {"loop", snk_dyn_B_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<B*>(o)->loop(a0_)); }},
+    {"loop", snk_dyn_B_params2_, 1, nullptr},
 };
 inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 3,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; }, nullptr, 0,

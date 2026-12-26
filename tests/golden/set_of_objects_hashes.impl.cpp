@@ -25,9 +25,9 @@ using py::Int, py::dict, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "set_of_objects_hashes.py";
 
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void Known::init_(Int n)
+SNK_SMALL void Known::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // (the __repr__ @dataclass generates)
@@ -43,9 +43,9 @@ bool Fields::eq_(const Fields& other) const
 }
 
 // L19: def __init__(self, n: int) -> None:
-SNK_SMALL void Hashed::init_(Int n)
+SNK_SMALL void Hashed::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L22: def __hash__(self) -> int:
@@ -80,7 +80,7 @@ void main()
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(32);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp.append(py::init(py::make<Known>(), py::small(i)));
+            comp.append(py::init(py::make<Known>(), i));
         }
     }
     list<Known*> items = comp;  SNK_KEEP(items); SNK_DROP(comp);
@@ -101,8 +101,7 @@ void main()
     for (std::int64_t i_3 = 0; i_3 < n; ) {  SNK_GC_POLL(35);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, n, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
-            comp_4.add(py::init(py::make<Hashed>(), py::small(py::mod64(i_3, 30000))));
-                    SNK_CHECK(35);
+            comp_4.add(py::init(py::make<Hashed>(), py::mod64(i_3, 30000)));  SNK_CHECK(35);
         }
     }
     set<Hashed*> hashed = comp_4;  SNK_KEEP(hashed); SNK_DROP(comp_4);

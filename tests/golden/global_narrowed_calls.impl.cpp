@@ -24,13 +24,13 @@ using py::AttributeError, py::Int, py::fn, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "global_narrowed_calls.py";
 
 // L6: def __init__(self, n: int) -> None:
-void N::init_(Int n)
+void N::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L9: def go(self) -> int:
-Int N::go()
+std::int64_t N::go()
 {
     global_narrowed_calls::cur = py::stored_global<N*>(nullptr);
     return this->n;
@@ -73,7 +73,7 @@ SNK_SMALL Int a1()
         if (clear_2) {
             // L35: return cur.n
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_calls::cur, "n"), 35);
-            return py::not_none(global_narrowed_calls::cur)->n;
+            return py::small(py::not_none(global_narrowed_calls::cur)->n);
         }
     }
     return 0;
@@ -86,10 +86,12 @@ SNK_SMALL Int a2()
 
     global_narrowed_calls::cur = py::stored_global<N*>(py::init(py::make<N>(), 3));
     if (global_narrowed_calls::cur != none) {
-        Int k = global_narrowed_calls::cur->go();
+        // L43: k = cur.go()
+        std::int64_t go_1 = global_narrowed_calls::cur->go();
+        std::int64_t k = go_1;
         // L44: return k + cur.n
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_calls::cur, "n"), 44);
-        return k + py::not_none(global_narrowed_calls::cur)->n;
+        return py::small(k + py::not_none(global_narrowed_calls::cur)->n);
     }
     return 0;
 }
@@ -100,21 +102,21 @@ Int a3()
     SNK_DEF("a3", 48, Int);
 
     global_narrowed_calls::cur = py::stored_global<N*>(py::init(py::make<N>(), 4));
-    Int t = 0;
+    std::int64_t t = 0;
     if (global_narrowed_calls::cur != none) {
-        for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(t); SNK_POLL(53);
+        for (std::int64_t i = 0; i < 3; ) {  SNK_POLL(53);
             const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
+            for (; i < i_end_1; i++) {
                 // L54: t += cur.n
                 SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_calls::cur, "n"), 54);
-                t = py::own::add<1>(t, py::not_none(global_narrowed_calls::cur)->n);
+                t += py::not_none(global_narrowed_calls::cur)->n;
                 if (i == 1) {
                     global_narrowed_calls::clear();
                 }
             }
         }
     }
-    return t;
+    return py::small(t);
 }
 
 // L60: def a4() -> int:
@@ -125,9 +127,9 @@ SNK_SMALL Int a4()
     global_narrowed_calls::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
     if (global_narrowed_calls::cur != none) {
         // L64: return cur.go() + cur.n
-        Int go_1 = global_narrowed_calls::cur->go();
+        std::int64_t go_1 = global_narrowed_calls::cur->go();
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_calls::cur, "n"), 64);
-        return go_1 + py::not_none(global_narrowed_calls::cur)->n;
+        return py::small(go_1 + py::not_none(global_narrowed_calls::cur)->n);
     }
     return 0;
 }
@@ -146,7 +148,7 @@ SNK_SMALL Int a5()
     }
     // L75: return cur.n
     SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_calls::cur, "n"), 75);
-    return py::not_none(global_narrowed_calls::cur)->n;
+    return py::small(py::not_none(global_narrowed_calls::cur)->n);
 }
 
 // L78: def a6() -> int:
@@ -156,12 +158,12 @@ Int a6()
 
     global_narrowed_calls::cur = py::stored_global<N*>(py::init(py::make<N>(), 7));
     while (global_narrowed_calls::cur != none) {  SNK_POLL(81);
-        Int t = global_narrowed_calls::cur->n;
+        std::int64_t t = global_narrowed_calls::cur->n;
         global_narrowed_calls::clear();
         // L84: t += cur.n
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_calls::cur, "n"), 84);
-        t += py::not_none(global_narrowed_calls::cur)->n;  SNK_GC_BIG_WITH(t, t);
-        return t;
+        t += py::not_none(global_narrowed_calls::cur)->n;
+        return py::small(t);
     }
     return 0;
 }

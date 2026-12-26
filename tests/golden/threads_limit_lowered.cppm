@@ -8,6 +8,7 @@
 // A limit that one thread lowers holds in another for the next call, whatever its depth was.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -39,10 +40,10 @@ struct Flag : Object {
 };
 
 // L12: def leaf(n: int) -> int:
-SNK_SMALL Int leaf(Int n);
+SNK_SMALL std::int64_t leaf(std::int64_t n);
 
 // L16: def step(n: int) -> int:
-SNK_SMALL Int step(Int n);
+SNK_SMALL std::int64_t step(std::int64_t n);
 
 // L20: def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
 void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_);

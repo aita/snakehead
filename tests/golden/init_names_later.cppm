@@ -34,7 +34,7 @@ struct Bag : Object {
     Iterator<Int>* items{};
     py::member<Tag> tag{};
 
-    SNK_SMALL void init_(Int n, Int step = 10);
+    SNK_SMALL void init_(std::int64_t n, std::int64_t step = 10);
 
     SNK_SMALL Int take();
 

@@ -37,7 +37,7 @@ struct A : ::snk::abc::ABC {
     virtual Int p();
 
     // L17: def s(x: int) -> int:
-    virtual Int s(Int x);
+    virtual std::int64_t s(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -58,7 +58,7 @@ struct B : A {
     SNK_SMALL Int p() override;
 
     // L33: def s(x: int) -> int:
-    SNK_SMALL Int s(Int x) override;
+    SNK_SMALL std::int64_t s(std::int64_t x) override;
 
     // L25: def make(cls) -> "A":
     SNK_SMALL B* snk_h_new_2_B_0();

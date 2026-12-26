@@ -7,4 +7,4 @@ def mapped(rounds: int) -> None: may raise OverflowError, ValueError, Exception,
 def of_bytes(rounds: int) -> None: may raise TypeError, Exception, ValueError, ZeroDivisionError, KeyboardInterrupt, RuntimeError, RecursionError, IndexError, OverflowError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, ZeroDivisionError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, ZeroDivisionError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface 4678df2fbd7e9803a5ded89c716e41dc
+cpp-interface c123c426665156f2a5db3a36b10c1232

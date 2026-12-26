@@ -9,6 +9,7 @@
 //         fields'.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -42,13 +43,13 @@ struct Canvas : Object {
     void clear(std::tuple<Int, Int, Int> rgb);
 
     // L31: def column(self, x, top, bottom, tex, u, shade):
-    void column(Int x, double top, double bottom, bytes tex, Int u, double shade);
+    void column(Int x, double top, double bottom, bytes tex, std::int64_t u, double shade);
 
     // L52: def rect(self, x0, y0, x1, y1, rgb):
     void rect(Int x0, Int y0, Int x1, Int y1, std::tuple<Int, Int, Int> rgb);
 
     // L66: def blend(self, x, y, rgb, a):
-    void blend(Int x, Int y, std::tuple<Int, Int, Int> rgb, double a);
+    void blend(std::int64_t x, std::int64_t y, std::tuple<Int, Int, Int> rgb, double a);
 
     // L72: def total(self):
     Int total();
@@ -133,13 +134,7 @@ inline const py::dyn::Method snk_dyn_Canvas_methods_[] = {
         py::dyn::to_int(py::dyn::item(t, 1)), py::dyn::to_int(py::dyn::item(t, 2))};
         }(py::dyn::tuple_sized(a[0], 3, "tuple[int, int, int]")); if (py::raised()) return Any();
         static_cast<Canvas*>(o)->clear(a0_); return Any(); }},
-    {"column", snk_dyn_Canvas_params2_, 6,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_float(a[1]);
-        const auto a2_ = py::dyn::to_float(a[2]); const auto a3_ = py::dyn::to_bytes(a[3]);
-        const auto a4_ = py::dyn::to_int(a[4]); const auto a5_ = py::dyn::to_float(a[5]);
-        if (py::raised()) return Any();
-        static_cast<Canvas*>(o)->column(a0_, a1_, a2_, a3_, a4_, a5_); return Any(); }},
+    {"column", snk_dyn_Canvas_params2_, 6, nullptr},
     {"rect", snk_dyn_Canvas_params3_, 5,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
@@ -149,15 +144,7 @@ inline const py::dyn::Method snk_dyn_Canvas_methods_[] = {
         py::dyn::to_int(py::dyn::item(t, 1)), py::dyn::to_int(py::dyn::item(t, 2))};
         }(py::dyn::tuple_sized(a[4], 3, "tuple[int, int, int]")); if (py::raised()) return Any();
         static_cast<Canvas*>(o)->rect(a0_, a1_, a2_, a3_, a4_); return Any(); }},
-    {"blend", snk_dyn_Canvas_params4_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        const auto a2_ = [](const Any& t) {
-         return std::tuple<Int, Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
-        py::dyn::to_int(py::dyn::item(t, 1)), py::dyn::to_int(py::dyn::item(t, 2))};
-        }(py::dyn::tuple_sized(a[2], 3, "tuple[int, int, int]"));
-        const auto a3_ = py::dyn::to_float(a[3]); if (py::raised()) return Any();
-        static_cast<Canvas*>(o)->blend(a0_, a1_, a2_, a3_); return Any(); }},
+    {"blend", snk_dyn_Canvas_params4_, 4, nullptr},
     {"total", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Canvas*>(o)->total()); }},

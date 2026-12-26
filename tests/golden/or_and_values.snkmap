@@ -1,43 +1,43 @@
 snakehead-sourcemap 1
 file or_and_values.cppm or_and_values.py
-26 4 class C:
-40 11 class Sized:
+27 4 class C:
+41 11 class Sized:
 file or_and_values.impl.cpp or_and_values.py
-25 5 def __init__(self, n: int, next: "C | None" = None) -> None:
-29 6 self.n = n
-30 7 self.next = next
-31 8 self.tags: list[str] = []
-f 26 32 5 __init__
-35 12 def __init__(self, n: int) -> None:
-37 13 self.n = n
-41 15 def __len__(self) -> int:
-43 16 return self.n
-47 22 def get(xs: list[int]) -> list[int]:
-49 23 calls.append("get")
-50 24 return xs
-54 27 def text(s: str | None, d: str = "dflt") -> str:
-56 28 return s or d
-60 31 def num(n: int | None) -> int:
-62 32 return n or 7
-66 35 def node(c: C | None) -> C:
-71 36 return c or C(99)
-f 67 79 35 node
-82 39 def first(a: str, b: str, c: str) -> str:
-84 40 return a or b or c
-88 43 def last(a: str, b: str, c: str) -> str:
-90 44 return a and b and c
-94 47 def both(xs: list[int], ys: list[int]) -> list[int]:
-96 48 return xs and ys
-100 51 def boolean(a: int, b: int) -> bool:
-102 52 return a > 1 or b > 1
-106 55 def name_len(c: C | None) -> int:
-110 56 r = c and c.next
-111 57 return -1 if r is None else r.n
-f 107 112 55 name_len
-115 60 def sized(a: Sized, b: Sized) -> int:
-120 61 return (a or b).n
-f 116 122 60 sized
-125 64 def main() -> None:
+26 5 def __init__(self, n: int, next: "C | None" = None) -> None:
+30 6 self.n = n
+31 7 self.next = next
+32 8 self.tags: list[str] = []
+f 27 33 5 __init__
+36 12 def __init__(self, n: int) -> None:
+38 13 self.n = n
+42 15 def __len__(self) -> int:
+44 16 return self.n
+48 22 def get(xs: list[int]) -> list[int]:
+50 23 calls.append("get")
+51 24 return xs
+55 27 def text(s: str | None, d: str = "dflt") -> str:
+57 28 return s or d
+61 31 def num(n: int | None) -> int:
+63 32 return n or 7
+67 35 def node(c: C | None) -> C:
+72 36 return c or C(99)
+f 68 80 35 node
+83 39 def first(a: str, b: str, c: str) -> str:
+85 40 return a or b or c
+89 43 def last(a: str, b: str, c: str) -> str:
+91 44 return a and b and c
+95 47 def both(xs: list[int], ys: list[int]) -> list[int]:
+97 48 return xs and ys
+101 51 def boolean(a: int, b: int) -> bool:
+103 52 return a > 1 or b > 1
+107 55 def name_len(c: C | None) -> int:
+111 56 r = c and c.next
+112 57 return -1 if r is None else r.n
+f 108 113 55 name_len
+116 60 def sized(a: Sized, b: Sized) -> int:
+121 61 return (a or b).n
+f 117 123 60 sized
+126 64 def main() -> None:
 143 65 print(text(None), text(""), text("x"), text(None, "q"))
 147 66 print(num(None), num(0), num(3))
 150 67 k = C(1)
@@ -65,7 +65,7 @@ f 116 122 60 sized
 238 89 print("cond")
 241 90 while (xs and xs.pop()):
 242 91 print("popped", xs)
-f 126 245 64 main
+f 127 245 64 main
 248 19 calls: list[str] = []
 254 94 main()
 f 249 255 1 <module>

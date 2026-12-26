@@ -9,6 +9,7 @@
 //         Anys.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -24,22 +25,22 @@ using py::Any, py::Int, py::SystemExit, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_when_run_mixed.py";
 
 // L8: def p(a, b):
-SNK_SMALL Any p(Int a, Int b)
+SNK_SMALL Any p(std::int64_t a, std::int64_t b)
 {
-    SNK_DEF("p", 8, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
+    SNK_DEF("p", 8, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L9: return a**b
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(9);
+    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(a)), py::box(Int(b)));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     return tmp_1;
 }
 
 // L12: def ip(x, e):
-SNK_SMALL Any ip(Any x, Int e)
+SNK_SMALL Any ip(Any x, std::int64_t e)
 {
-    SNK_DEF("ip", 12, Any);  SNK_ROOTS(x, e);
+    SNK_DEF("ip", 12, Any);  SNK_ROOTS(x);
 
-    x = py::dyn::arith(py::dyn::Op(57), x, py::box(e));  SNK_KEEP(x); SNK_DROP(e); SNK_CHECK_GC(13);
+    x = py::dyn::arith(py::dyn::Op(57), x, py::box(Int(e)));  SNK_KEEP(x); SNK_CHECK_GC(13);
     return x;
 }
 

@@ -173,9 +173,9 @@ bool workdir::next(str& out)
 
 // L13: def work() -> int:
 // Allocates enough for several collections, in few steps (a collection at each, in the stress run).
-Int work()
+std::int64_t work()
 {
-    SNK_DEF("work", 13, Int);
+    SNK_DEF("work", 13, std::int64_t);
 
     std::int64_t total = 0;
     for (std::int64_t i = 0; i < 200; i++) {  SNK_GC();
@@ -183,7 +183,7 @@ Int work()
         bytes tmp_1 = bytes::of_count(1000000 + i);  SNK_CHECK(17);
         total += py::len(tmp_1).value();
     }
-    return py::small(total);
+    return total;
 }
 
 // L21: def new_dir(prefix: str) -> tempfile.TemporaryDirectory[str]:

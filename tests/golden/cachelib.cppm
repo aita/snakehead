@@ -28,7 +28,7 @@ using py::Int, py::dict, py::str;
 export namespace snk::cachelib {
 
 struct Shape;
-Int snk_h_cached_ShapeZd_area(Int snk_h_how, const Shape& snk_h_self, Int k);
+Int snk_h_cached_ShapeZd_area(std::int64_t snk_h_how, const Shape& snk_h_self, Int k);
 
 // L23: @dataclass(frozen=True)
 // L24: class Shape:
@@ -80,7 +80,7 @@ SNK_SMALL Int _decorated_square(Int x, str name = "n");
 export namespace snk::cachelib {
 
 // L7: e def square(x: int, name: str = "n") -> int:
-Int snk_h_cached_square(Int snk_h_how, Int x, str name);
+Int snk_h_cached_square(std::int64_t snk_h_how, Int x, str name);
 
 // L7: def square(x: int, name: str = "n") -> int:
 Int snk_h_value_square(Int x, str name);
@@ -106,7 +106,7 @@ SNK_SMALL Int snk_u_Zudecorated_Zuprivate(Int x);
 export namespace snk::cachelib {
 
 // L13: cache(maxsize=1) def _private(x: int) -> int:
-Int snk_h_cached_Zuprivate(Int snk_h_how, Int x);
+Int snk_h_cached_Zuprivate(std::int64_t snk_h_how, Int x);
 
 // L13: ache(maxsize=1) def _private(x: int) -> int:
 Int snk_h_value_Zuprivate(Int x);
@@ -132,7 +132,7 @@ void snk_h_clear_Zuprivate();
 SNK_SMALL Int through(Int x);
 
 // L27: e def area(self, k: int = 1) -> int:
-Int snk_h_cached_ShapeZd_area(Int snk_h_how, const Shape& snk_h_self, Int k);
+Int snk_h_cached_ShapeZd_area(std::int64_t snk_h_how, const Shape& snk_h_self, Int k);
 
 // L27: def area(self, k: int = 1) -> int:
 Int snk_h_value_ShapeZd_area(const Shape& snk_h_self, Int k);

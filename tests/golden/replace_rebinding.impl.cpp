@@ -9,6 +9,7 @@
 // the change.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module replace_rebinding;
@@ -42,7 +43,7 @@ str P::str_()
 }
 
 // L16: def move() -> int:
-SNK_SMALL Int move()
+SNK_SMALL std::int64_t move()
 {
     replace_rebinding::origin = py::stored_global<P*>(py::init_rooted(py::make<P>(), 50, 60));
     return 9;
@@ -80,15 +81,15 @@ P* local()
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (P*) part_replaced, (Int) move_1, (P*) part_replaced_result,
-            (P*) print_arg0, (P*) print_arg1, (P*) print_arg2);
+    SNK_ROOTS((py::stack<P>) p_obj, (P*) part_replaced, (P*) part_replaced_result, (P*) print_arg0,
+            (P*) print_arg1, (P*) print_arg2);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     // L34: print(replace(origin, x=move()), origin, local())
     // L34: print(replace(origin, x=move()), origin, local())
     P* part_replaced = replace_rebinding::origin;  SNK_KEEP(part_replaced);
-    Int move_1 = replace_rebinding::move();  SNK_KEEP(move_1); SNK_GC();
-    P* part_replaced_result = py::init_rooted(p_obj.make(), move_1, part_replaced->y);
+    std::int64_t move_1 = replace_rebinding::move();  SNK_GC();
+    P* part_replaced_result = py::init_rooted(p_obj.make(), py::small(move_1), part_replaced->y);
             SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();
     P* print_arg0 = part_replaced_result;  SNK_KEEP(print_arg0); SNK_DROP(part_replaced_result);
     P* print_arg1 = replace_rebinding::origin;  SNK_KEEP(print_arg1);

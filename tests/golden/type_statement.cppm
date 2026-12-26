@@ -7,6 +7,7 @@
 // The type statement (PEP 695): `type Name = T`.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -84,10 +85,10 @@ SNK_SMALL double area(std::variant<Circle*, Rect*> s);
 double total(list<std::variant<Circle*, Rect*>> xs);
 
 // L42: def speed(m: Mode) -> int:
-SNK_SMALL Int speed(str m);
+SNK_SMALL std::int64_t speed(str m);
 
 // L46: def twice(f: Step, x: int) -> int:
-SNK_SMALL Int twice(fn<Int(Int)> f, Int x);
+SNK_SMALL Int twice(fn<Int(Int)> f, std::int64_t x);
 
 // L50: def first(m: Maybe = None) -> str:
 SNK_SMALL str first(std::variant<Circle*, Rect*, std::monostate> m =

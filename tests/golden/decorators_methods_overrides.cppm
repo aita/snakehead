@@ -8,6 +8,7 @@
 // An abstract decorated method without a body, and overrides that are not decorated.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_methods_overrides;
@@ -30,7 +31,7 @@ struct Base : ::snk::abc::ABC {
     static const py::Descriptor descriptor;
 
     // L15: @abstractmethod @loud def m(self, x: int) -> str:
-    virtual str m(Int x);
+    virtual str m(std::int64_t x);
 
     // L19: @abstractmethod @loud def n(self) -> str:
     str _decorated_decorators_methods_overrides_4_Base_n();
@@ -47,7 +48,7 @@ struct Impl : Base {
     static const py::Descriptor descriptor;
 
     // L26: def m(self, x: int) -> str:
-    SNK_SMALL str m(Int x) override;
+    SNK_SMALL str m(std::int64_t x) override;
 
     // L29: @loud def n(self) -> str:
     SNK_SMALL str _decorated_decorators_methods_overrides_4_Impl_n();
@@ -64,10 +65,10 @@ struct A : Object {
     static const py::Descriptor descriptor;
 
     // L45: @plus def m(self, x: int) -> int:
-    SNK_SMALL Int _decorated_decorators_methods_overrides_1_A_m(Int x);
+    SNK_SMALL std::int64_t _decorated_decorators_methods_overrides_1_A_m(std::int64_t x);
 
     // L45: plus def m(self, x: int) -> int:
-    virtual Int m(Int x);
+    virtual Int m(std::int64_t x);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -78,7 +79,7 @@ struct B : A {
     static const py::Descriptor descriptor;
 
     // L51: def m(self, x: int, /) -> int:
-    SNK_SMALL Int m(Int x) override;
+    SNK_SMALL Int m(std::int64_t x) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -89,7 +90,7 @@ struct C : A {
     static const py::Descriptor descriptor;
 
     // L56: def m(self, x: int) -> int:
-    SNK_SMALL Int m(Int x) override;
+    SNK_SMALL Int m(std::int64_t x) override;
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -9,6 +9,7 @@
 //         itself.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module genexp_stop_iteration;
@@ -31,7 +32,7 @@ inline bool snk_h_set_k{};
 Int fail(Int x);
 
 // L12: def fail_list(n: int) -> list[int]:
-list<Int> fail_list(Int n);
+list<Int> fail_list(std::int64_t n);
 
 // L18: def runs(k: int) -> str:
 str runs(Int k);
@@ -45,7 +46,7 @@ SNK_SMALL bool big(Int x);
 Int none_raised(list<Int> xs);
 
 // L64: def half(xs: list[float], n: int) -> float:
-double half(list<double> xs, Int n);
+double half(list<double> xs, std::int64_t n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

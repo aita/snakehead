@@ -2048,7 +2048,7 @@ l 1664 1677
 1740 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
 1747 19 from io import open as fdopen
 file io_unclosed.cppm io_unclosed.py
-29 11 class Log:
+30 11 class Log:
 file io_unclosed.impl.cpp io_unclosed.py
 30 12 def __init__(self, path: str) -> None:
 40 13 self.file = open(path, "ab")
@@ -2058,43 +2058,41 @@ f 31 51 12 __init__
 f 55 59 15 add
 63 19 def many(n: int) -> int:
 67 21 total = 0
-71 22 for i in range(n):
-86 23 f = open(path, "rb")
-98 24 total += len(f.read(2))
-107 23 f = open(path, "rb")
-119 24 total += len(f.read(2))
-124 25 return total
-f 64 125 19 many
-128 28 def main() -> None:
-140 29 kept.write(b"kept\n")
-141 30 kept.flush()
-142 31 log = Log(path)
-143 32 log.add(b"log\n")
-144 33 log.file.flush()
-146 34 print(many(3000))
-150 35 with open(path, "rb") as f:
-162 36 print(f.read())
-l 159 164
-165 37 log.add(b"at the end\n")
-166 38 try:
-168 39 open(path + ".none", "rb")
-l 167 180
-182 41 print(e)
-l 181 184
-185 42 raw = io.FileIO(path)
-188 43 fd = raw.fileno()
-189 44 raw.close()
-190 45 try:
-192 46 open(fd, "rb")
-l 191 203
-204 48 print(type(e).__name__)   # (its text on Windows is CPython's own: WinError 6)
-l 204 205
-f 129 206 28 main
-209 1 """Files left open: written at the program's end, however they are held."""
-214 4 import os
-216 6 os.makedirs("build", exist_ok=True)
-218 7 path = "build/io_unclosed.tmp"
-220 8 kept = open(path, "wb")
-232 51 main()
-f 210 233 1 <module>
-237 1 """Files left open: written at the program's end, however they are held."""
+68 22 for i in range(n):
+72 23 f = open(path, "rb")
+84 24 total += len(f.read(2))
+88 25 return total
+f 64 89 19 many
+92 28 def main() -> None:
+104 29 kept.write(b"kept\n")
+105 30 kept.flush()
+106 31 log = Log(path)
+107 32 log.add(b"log\n")
+108 33 log.file.flush()
+110 34 print(many(3000))
+114 35 with open(path, "rb") as f:
+126 36 print(f.read())
+l 123 128
+129 37 log.add(b"at the end\n")
+130 38 try:
+132 39 open(path + ".none", "rb")
+l 131 144
+146 41 print(e)
+l 145 148
+149 42 raw = io.FileIO(path)
+152 43 fd = raw.fileno()
+153 44 raw.close()
+154 45 try:
+156 46 open(fd, "rb")
+l 155 167
+168 48 print(type(e).__name__)   # (its text on Windows is CPython's own: WinError 6)
+l 168 169
+f 93 170 28 main
+173 1 """Files left open: written at the program's end, however they are held."""
+178 4 import os
+180 6 os.makedirs("build", exist_ok=True)
+182 7 path = "build/io_unclosed.tmp"
+184 8 kept = open(path, "wb")
+196 51 main()
+f 174 197 1 <module>
+201 1 """Files left open: written at the program's end, however they are held."""

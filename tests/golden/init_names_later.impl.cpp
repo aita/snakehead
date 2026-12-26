@@ -94,11 +94,12 @@ bool numbers::next(Int& out)
 }
 
 // L7: def __init__(self, n: int, step: int = 10) -> None:
-void Bag::init_(Int n, Int step)
+void Bag::init_(std::int64_t n, std::int64_t step)
 {
     SNK_DEF("__init__", 7, void);
 
-    this->items = py::stored<Iterator<Int>*>(this, py::make<init_names_later::numbers>(n, step));
+    this->items = py::stored<Iterator<Int>*>(this,
+            py::make<init_names_later::numbers>(py::small(n), py::small(step)));
     this->tag = py::init(py::make<Tag>(), "bag");
 }
 

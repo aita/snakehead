@@ -8,6 +8,7 @@
 // An abstract decorated method without a body, and overrides that are not decorated.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module decorators_methods_overrides;
@@ -23,7 +24,7 @@ using py::Int, py::NotImplementedError, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "decorators_methods_overrides.py";
 
 // L15: @abstractmethod @loud def m(self, x: int) -> str:
-str Base::m(Int x)
+str Base::m(std::int64_t x)
 {
     SNK_DEF("m", 15, str);
 
@@ -54,13 +55,11 @@ str Base::n()
 }
 
 // L26: def m(self, x: int) -> str:
-SNK_SMALL str Impl::m(Int x)
+SNK_SMALL str Impl::m(std::int64_t x)
 {
-    SNK_DEF("m", 26, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("m", 26, str);
 
-    // L27: return str(x)
-    str tmp_1 = py::to_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    return tmp_1;
+    return py::to_str(Int(x));
 }
 
 // L29: @loud def n(self) -> str:
@@ -78,21 +77,21 @@ SNK_SMALL str Impl::n()
 }
 
 // L45: @plus def m(self, x: int) -> int:
-SNK_SMALL Int A::_decorated_decorators_methods_overrides_1_A_m(Int x)
+SNK_SMALL std::int64_t A::_decorated_decorators_methods_overrides_1_A_m(std::int64_t x)
 {
     return x;
 }
 
 // L45: plus def m(self, x: int) -> int:
-Int A::m(Int x)
+Int A::m(std::int64_t x)
 {
     SNK_DEF("w", 45, Int);
 
-    return _decorated_decorators_methods_overrides_1_A_m(x) + 1;
+    return py::small(_decorated_decorators_methods_overrides_1_A_m(x) + 1);
 }
 
 // L51: def m(self, x: int, /) -> int:
-SNK_SMALL Int B::m(Int x)
+SNK_SMALL Int B::m(std::int64_t x)
 {
     SNK_DEF("m", 51, Int);
 
@@ -102,9 +101,9 @@ SNK_SMALL Int B::m(Int x)
 }
 
 // L56: def m(self, x: int) -> int:
-SNK_SMALL Int C::m(Int x)
+SNK_SMALL Int C::m(std::int64_t x)
 {
-    return x * 100;
+    return py::small(x * 100);
 }
 
 Int w_closure_1::operator()(A* a, Int x)
@@ -130,7 +129,7 @@ Int lambda_closure_0::operator()(A* a0, Int a1)
 {
     SNK_DEF("<lambda>", 45, Int);
 
-    return a0->_decorated_decorators_methods_overrides_1_A_m(a1);
+    return a0->_decorated_decorators_methods_overrides_1_A_m(a1.value());
 }
 
 // decorators_methods_overrides.py's top, which the initialisation runs.

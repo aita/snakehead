@@ -1,49 +1,49 @@
 snakehead-sourcemap 1
 file none_yielded.cppm none_yielded.py
-28 6 class Node:
-53 14 def nodes() -> Iterator[Node | None]:
-77 21 def sent() -> Generator[Node | None, Node | None, Node | None]:
-101 29 def beats() -> Iterator[None]:
-125 47 def returned(n: int) -> Generator[int, int | None, int]:
-150 53 def outer() -> Iterator[int]:
+29 6 class Node:
+54 14 def nodes() -> Iterator[Node | None]:
+78 21 def sent() -> Generator[Node | None, Node | None, Node | None]:
+102 29 def beats() -> Iterator[None]:
+126 47 def returned(n: int) -> Generator[int, int | None, int]:
+151 53 def outer() -> Iterator[int]:
 file none_yielded.impl.cpp none_yielded.py
-g 27
-33 7 def __init__(self, n: int) -> None:
-35 8 self.n = n
-39 10 def __repr__(self) -> str:
-45 11 return f"Node({self.n})"
-f 40 47 10 __repr__
-63 15 yield None
-73 16 yield Node(1)
-82 17 last: Node | None = None
-84 18 yield last
-c 53 96 14 nodes
-136 22 got = yield None
-146 23 print("got", got)
-153 24 got = yield Node(2)
-163 25 print("got", got)
-170 26 return None
-c 126 176 21 sent
-215 30 print("first")
-217 31 yield
-226 32 print("second")
-228 33 yield None
-c 206 240 29 beats
-280 49 got = yield n
-291 50 return n if got is None else got
-c 270 297 47 returned
-337 54 r = yield from returned(3)
-351 55 yield r + 1
-c 327 363 53 outer
-390 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
-436 37 g = sent()
-439 38 print(next(g), g.send(Node(5)))
-443 39 count = 0
-444 40 for _ in beats():
-447 41 count += 1
-452 42 print(count, [1 for _ in beats()], sum(2 for _ in beats()), any(True for _ in beats()))
-476 43 h = beats()
-477 44 next(h, None)
-480 58 print(list(outer()))
-f 391 492 1 <module>
-496 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
+g 28
+34 7 def __init__(self, n: int) -> None:
+36 8 self.n = n
+40 10 def __repr__(self) -> str:
+46 11 return f"Node({self.n})"
+f 41 48 10 __repr__
+64 15 yield None
+74 16 yield Node(1)
+83 17 last: Node | None = None
+85 18 yield last
+c 54 97 14 nodes
+137 22 got = yield None
+147 23 print("got", got)
+154 24 got = yield Node(2)
+164 25 print("got", got)
+171 26 return None
+c 127 177 21 sent
+216 30 print("first")
+218 31 yield
+227 32 print("second")
+229 33 yield None
+c 207 241 29 beats
+281 49 got = yield n
+292 50 return n if got is None else got
+c 271 298 47 returned
+338 54 r = yield from returned(3)
+352 55 yield r + 1
+c 328 364 53 outer
+391 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
+437 37 g = sent()
+440 38 print(next(g), g.send(Node(5)))
+444 39 count = 0
+445 40 for _ in beats():
+448 41 count += 1
+453 42 print(count, [1 for _ in beats()], sum(2 for _ in beats()), any(True for _ in beats()))
+477 43 h = beats()
+478 44 next(h, None)
+481 58 print(list(outer()))
+f 392 493 1 <module>
+497 36 print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)

@@ -9,6 +9,7 @@
 // one member of the base's union, parameters of wider types, and more parameters with defaults.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -74,7 +75,7 @@ struct Shape : ::snk::abc::ABC {
 
     virtual void note(Square* x);
 
-    virtual str snk_h_dflt_label(Int snk_h_mask, str sep);
+    virtual str snk_h_dflt_label(std::int64_t snk_h_mask, str sep);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -124,10 +125,10 @@ struct Square : Shape {
     SNK_SMALL Int side();
 
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
-    str snk_h_dflt_label(Int snk_h_mask, str sep) override;
+    str snk_h_dflt_label(std::int64_t snk_h_mask, str sep) override;
 
     // L43: def label(self, sep: str = "=", end: str = ".") -> str:
-    virtual str snk_h_dflt_own_5_label_Square(Int snk_h_mask, str sep, str end);
+    virtual str snk_h_dflt_own_5_label_Square(std::int64_t snk_h_mask, str sep, str end);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -153,10 +154,10 @@ struct Tile : Square {
     SNK_SMALL str snk_h_own_5_label_Square(str sep = "~", str end = "!") override;
 
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
-    SNK_SMALL str snk_h_dflt_label(Int snk_h_mask, str sep) override;
+    SNK_SMALL str snk_h_dflt_label(std::int64_t snk_h_mask, str sep) override;
 
     // L64: def label(self, sep: str = "~", end: str = "!") -> str:
-    SNK_SMALL str snk_h_dflt_own_5_label_Square(Int snk_h_mask, str sep, str end) override;
+    SNK_SMALL str snk_h_dflt_own_5_label_Square(std::int64_t snk_h_mask, str sep, str end) override;
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -11,18 +11,16 @@ g 148
 149 53 class Bag(Sized):
 g 163
 164 53 class Bag(Sized):
-g 196
-197 53 class Bag(Sized):
-g 200
-201 53 class Bag(Sized):
-g 226
-227 53 class Bag(Sized):
-g 229
-230 53 class Bag(Sized):
-g 232
-233 53 class Bag(Sized):
-g 253
-254 53 class Bag(Sized):
+g 195
+196 53 class Bag(Sized):
+g 218
+219 53 class Bag(Sized):
+g 221
+222 53 class Bag(Sized):
+g 224
+225 53 class Bag(Sized):
+g 245
+246 53 class Bag(Sized):
 file dynamic_protocols.impl.cpp dynamic_protocols.py
 24 11 def area(self): ...
 f 25 29 11 area

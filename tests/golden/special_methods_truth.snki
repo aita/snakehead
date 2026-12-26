@@ -13,4 +13,4 @@ def opt(d: deque[int] | None) -> str: may raise RecursionError; noalloc
 def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate
 def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate
-cpp-interface 1b3205c16071567e265708df3dc65c6c
+cpp-interface 5ddff16271708ec8f4ed6622b64b6142

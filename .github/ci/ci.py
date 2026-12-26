@@ -260,12 +260,14 @@ JOBS = [
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/field_ranges_random_test.py", "--seed", "1", "--count", "20"),
+        py("tests/call_ranges_random_test.py", "--seed", "1", "--count", "30"),
         py("tests/escape_forms_test.py", "--build"),
     ]),
     Job("random-gcc", FULL, GCC, [
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--cc", "gcc", "--release"),
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20", "--cc", "gcc", "--release", "--no-assert"),
         py("tests/field_ranges_random_test.py", "--seed", "1", "--count", "20", "--cc", "gcc", "--release", "--no-assert"),
+        py("tests/call_ranges_random_test.py", "--seed", "1", "--count", "15", "--cc", "gcc", "--release"),
     ]),
     # Linux, GCC (the header form)
     Job("runtime-gcc", FULL, GCC, [

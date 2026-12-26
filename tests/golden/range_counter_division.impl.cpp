@@ -22,133 +22,49 @@ using py::Int, py::OverflowError, py::list, py::str;
 constexpr const char* snk_file_ = "range_counter_division.py";
 
 // L7: def halves(n: int) -> list[float]:
-list<double> halves(Int n)
+list<double> halves(std::int64_t n)
 {
     SNK_DEF("halves", 7, list<double>);
 
     list<double> comp;
-    // L8: [i / 2 for i in range(n)]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(comp, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(8);
-            // L8: [i / 2 for i in range(n)]
-            double truediv_1{};
-            SNK_REQUIRE(py::truediv(i_big_1, 2, truediv_1), 8);
-            comp.append(truediv_1);
-        }
-                SNK_GC_WITH(comp);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(8);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
-                comp.append(py::truediv(i, 2));
-            }
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(comp); SNK_POLL(8);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
+            comp.append(py::truediv(i, 2));
         }
     }
     return comp;
 }
 
 // L11: def pairs(n: int) -> list[tuple[float, bool]]:
-list<std::pair<double, bool>> pairs(Int n)
+list<std::pair<double, bool>> pairs(std::int64_t n)
 {
     SNK_DEF("pairs", 11, list<std::pair<double, bool>>);
 
     list<std::pair<double, bool>> comp;
-    // L12: [((i + 1) / 2, i == 1) for i in range(n)]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(comp, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(12);
-            // L12: [((i + 1) / 2, i == 1) for i in range(n)]
-            double truediv_1{};
-            SNK_REQUIRE(py::truediv(i_big_1 + 1, 2, truediv_1), 12);
-            comp.append(std::pair<double, bool>{truediv_1, i_big_1 == 1});
-        }
-                SNK_GC_WITH(comp);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(12);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
-                comp.append(std::pair<double, bool>{py::truediv(Int(i) + 1, 2), i == 1});
-            }
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(comp); SNK_POLL(12);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
+            comp.append(std::pair<double, bool>{py::truediv(i + 1, 2), i == 1});
         }
     }
     return comp;
 }
 
 // L15: def loop(n: int) -> float:
-double loop(Int n)
+double loop(std::int64_t n)
 {
     SNK_DEF("loop", 15, double);
 
     double total = 0.0;
-    // L17: for i in range(n):
-    //          total += i / 4
-    //          for j in range(i):
-    //              total += (i + j) / 8 + j / 2
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(17);
-            // L18: total += i / 4
-            double truediv_1{};
-            SNK_REQUIRE(py::truediv(i_big_1, 4, truediv_1), 18);
-            total += truediv_1;
-            // L19: for j in range(i):
-            //          total += (i + j) / 8 + j / 2
-            Int j_from_1 = Int(0);
-            Int j_to_1 = i_big_1;
-            std::int64_t j_a_1 = 0;
-            std::int64_t j_b_1 = 0;
-            bool j_cut_1 = false;
-            py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-            {
-                py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                Int j_big_1;
-                for (; j_range_1.next(j_big_1); ) {
-                            SNK_GC_WITH(i_range_1, i_big_1, j_range_1, j_big_1); SNK_POLL(19);
-                    // L20: total += (i + j) / 8 + j / 2
-                    double truediv_2{};
-                    SNK_REQUIRE(py::truediv(i_big_1 + j_big_1, 8, truediv_2), 20);
-                    double truediv_3{};
-                    SNK_REQUIRE(py::truediv(j_big_1, 2, truediv_3), 20);
-                    total += truediv_2 + truediv_3;
-                }
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(17);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                total += py::truediv(i, 4);
-                for (std::int64_t j = 0; j < i; ) {  SNK_GC_POLL(19);
-                    const std::int64_t j_end_1 = py::range_block_end(j, i, 1);
-                    for (; j < j_end_1; j++) {  SNK_GC();
-                        total += py::truediv(Int(i) + j, 8) + py::truediv(j, 2);
-                    }
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(17);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            total += py::truediv(i, 4);
+            for (std::int64_t j = 0; j < i; ) {  SNK_GC_POLL(19);
+                const std::int64_t j_end_1 = py::range_block_end(j, i, 1);
+                for (; j < j_end_1; j++) {  SNK_GC();
+                    total += py::truediv(i + j, 8) + py::truediv(j, 2);
                 }
             }
         }

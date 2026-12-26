@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module int_negate_constants;
@@ -27,7 +28,7 @@ inline Int n{};
 inline bool snk_h_set_n{};
 
 // L3: def f(a: int, b: int) -> int:
-SNK_SMALL Int f(Int a, Int b);
+SNK_SMALL Int f(Int a, std::int64_t b);
 
 // L10: def g(n: int) -> list[int]:
 list<Int> g(Int n);

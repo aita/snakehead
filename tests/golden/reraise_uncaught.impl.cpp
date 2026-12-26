@@ -9,6 +9,7 @@
 // reported at its first raise, with its args and its cause set by `from`.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module reraise_uncaught;
@@ -32,14 +33,15 @@ void rethrow()
 }
 
 // L9: def check(n: int) -> int:
-Int check(Int n)
+std::int64_t check(std::int64_t n)
 {
-    SNK_DEF("check", 9, Int);
+    SNK_DEF("check", 9, std::int64_t);
 
     if (n > 1) {
         // L11: raise ValueError("too big", n) from KeyError(n)
-        ValueError* snk_u = py::exception_with<ValueError>(py::box(str("too big")), py::box(n));
-        KeyError* snk_u_1 = py::exception_with<KeyError>(py::box(n));
+        ValueError* snk_u = py::exception_with<ValueError>(py::box(str("too big")),
+                py::box(Int(n)));
+        KeyError* snk_u_1 = py::exception_with<KeyError>(py::box(Int(n)));
         SNK_RAISE(py::with_cause(snk_u, snk_u_1), 11);
     }
     return n;
@@ -51,7 +53,8 @@ void main()
     SNK_DEF("main", 15, void);
 
     // L16: print(check(1))
-    Int check_1 = reraise_uncaught::check(1);  SNK_CHECK(16);  SNK_ROOTS((str) tmp_1, (str) tmp_2);
+    std::int64_t check_1 = reraise_uncaught::check(1);  SNK_CHECK(16);
+            SNK_ROOTS((str) tmp_1, (str) tmp_2);
     py::print(check_1);  SNK_CHECK_GC(16);
     SNK_TRY {
         reraise_uncaught::check(5);  SNK_CHECK(18);

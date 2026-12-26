@@ -25,7 +25,7 @@ using py::Int, py::dict, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "assignment_expr_comprehensions.py";
 
 // L6: def f(x: int) -> int:
-SNK_SMALL Int f(Int x)
+SNK_SMALL std::int64_t f(std::int64_t x)
 {
     return x * x;
 }
@@ -60,7 +60,7 @@ void main()
     for (std::int64_t x = 0; x < 6; ) {  SNK_GC_POLL(12);
         const std::int64_t x_end_1 = py::range_block_end(x, 6, 1);
         for (; x < x_end_1; x++) {  SNK_GC();
-            y = assignment_expr_comprehensions::f(py::small(x));  SNK_KEEP(held);
+            y = assignment_expr_comprehensions::f(x);  SNK_KEEP(held);
             if (static_cast<std::int64_t>(y.low_bits() & 1ULL) == 0) {
                 comp.append(y);
             }

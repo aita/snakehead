@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -68,7 +69,7 @@ struct Box : Object {
     SNK_SMALL void init_(std::variant<bytes, str, std::monostate> v);
 
     // L8: def size(self) -> int:
-    SNK_SMALL Int size();
+    SNK_SMALL std::int64_t size();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -145,10 +146,10 @@ SNK_SMALL std::variant<bytes, str> flip(std::variant<bytes, str> x);
 SNK_SMALL str matched(std::variant<bytearray, bytes, Int, str> x);
 
 // L51: def default(x: bytes | None = None) -> int:
-SNK_SMALL Int default_(Optional<bytes> x = Optional<bytes>{py::nothing});
+SNK_SMALL std::int64_t default_(Optional<bytes> x = Optional<bytes>{py::nothing});
 
 // L55: def optional(n: int) -> bytes | None:
-SNK_SMALL Optional<bytes> optional(Int n);
+SNK_SMALL Optional<bytes> optional(std::int64_t n);
 
 // L59: def join[T: (str, bytes)](a: T, b: T) -> T:
 template <class T> T join(T a, T b)

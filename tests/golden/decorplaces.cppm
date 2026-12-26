@@ -7,6 +7,7 @@
 // A traceback names a decorator's wrapper, and another module's function on its line.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorplaces;
@@ -38,14 +39,14 @@ fn<Int(Int)> d(fn<Int(Int)> f);
 namespace snk::decorplaces {
 
 // L11: @d def f(x: int) -> int:
-SNK_SMALL Int _decorated_f(Int x);
+SNK_SMALL std::int64_t _decorated_f(std::int64_t x);
 
 }  // namespace snk::decorplaces
 
 export namespace snk::decorplaces {
 
 // L11: d def f(x: int) -> int:
-SNK_SMALL Int f(Int x);
+SNK_SMALL std::int64_t f(std::int64_t x);
 
 // decorplaces.py's top, which the initialisation runs.
 void snk_h_top();

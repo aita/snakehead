@@ -126,34 +126,15 @@ bool Spins::snk_u_ZuZucontains_Zu(Int i)
 }
 
 // L27: def make(n: int, base: int) -> list[Node]:
-list<Node*> make(Int n, Int base)
+list<Node*> make(std::int64_t n, Int base)
 {
     SNK_DEF("make", 27, list<Node*>);
 
-    list<Node*> comp;
-    // L28: [Node(base + i) for i in range(n)]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(base, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(28);
-            comp.append(py::init(py::make<Node>(), base + i_big_1));
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(28);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                comp.append(py::init(py::make<Node>(), base + i));
-            }
+    list<Node*> comp;  SNK_ROOTS(base, comp);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(28);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            comp.append(py::init(py::make<Node>(), base + py::small(i)));
         }
     }
     return comp;

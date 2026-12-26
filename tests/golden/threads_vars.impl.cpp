@@ -67,9 +67,9 @@ str Below::act()
 }
 
 // L61: def __init__(self, n: int) -> None:
-void Key::init_(Int n)
+void Key::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L64: def __hash__(self) -> int:

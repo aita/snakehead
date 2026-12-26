@@ -9,6 +9,7 @@
 //         classes.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -33,10 +34,10 @@ SNK_SMALL std::variant<A*, B*> op(str p, str mode, Optional<str> enc)
 }
 
 // L28: def must(n: int | str, *, k: int = 1) -> int | str:
-SNK_SMALL std::variant<Int, str> must(std::variant<Int, str> n, Int k)
+SNK_SMALL std::variant<Int, str> must(std::variant<Int, str> n, std::int64_t k)
 {
     return n.index() == 1 ? n : std::variant<Int, str>{std::in_place_index<0>,
-            *std::get_if<0>(&n) + k};
+            *std::get_if<0>(&n) + py::small(k)};
 }
 
 // L32: def main() -> None:

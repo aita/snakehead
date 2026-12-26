@@ -10,6 +10,7 @@
 // and other decorators that do on methods.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -27,7 +28,7 @@ using py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
 
 export namespace snk::decorators_paramspec_state {
 
-void nothing(Int n);
+void nothing(std::int64_t n);
 
 // L121: class Shape:
 struct Shape : Object {
@@ -35,7 +36,7 @@ struct Shape : Object {
     static const py::Descriptor descriptor;
     Int side{};
 
-    SNK_SMALL void init_(Int side);
+    SNK_SMALL void init_(std::int64_t side);
 
     SNK_SMALL Int _decorated_decorators_paramspec_state_5_Shape_area();
 
@@ -45,9 +46,9 @@ struct Shape : Object {
 
     SNK_SMALL str label();
 
-    SNK_SMALL Int _decorated_decorators_paramspec_state_5_Shape_scale(Int k);
+    SNK_SMALL Int _decorated_decorators_paramspec_state_5_Shape_scale(std::int64_t k);
 
-    SNK_SMALL Int scale(Int k);
+    SNK_SMALL Int scale(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -90,14 +91,14 @@ inline Int snk_u_Zudecorated_CubeZd_areaZd_n{};
 namespace snk::decorators_paramspec_state {
 
 // L74: @count def add(x: int, y: int = 2, *, n: int = 0) -> int:
-SNK_SMALL Int _decorated_add(Int x, Int y = 2, Int n = 0);
+SNK_SMALL std::int64_t _decorated_add(std::int64_t x, std::int64_t y = 2, std::int64_t n = 0);
 
 }  // namespace snk::decorators_paramspec_state
 
 export namespace snk::decorators_paramspec_state {
 
 // L74: count def add(x: int, y: int = 2, *, n: int = 0) -> int:
-SNK_SMALL Int add(Int x, Int y = 2, Int n = 0);
+SNK_SMALL std::int64_t add(std::int64_t x, std::int64_t y = 2, std::int64_t n = 0);
 
 }  // namespace snk::decorators_paramspec_state
 
@@ -121,14 +122,14 @@ SNK_SMALL str shout(str s);
 namespace snk::decorators_paramspec_state {
 
 // L85: @once def compute(k: int) -> int:
-SNK_SMALL Int _decorated_compute(Int k);
+SNK_SMALL std::int64_t _decorated_compute(std::int64_t k);
 
 }  // namespace snk::decorators_paramspec_state
 
 export namespace snk::decorators_paramspec_state {
 
 // L85: once def compute(k: int) -> int:
-SNK_SMALL Int compute(Int k);
+SNK_SMALL Int compute(std::int64_t k);
 
 }  // namespace snk::decorators_paramspec_state
 
@@ -156,10 +157,10 @@ double half(double x);
 namespace snk::decorators_paramspec_state {
 
 // L96: @history(limit=1, label="names") @count def name(first: str, results: int) -> str:
-SNK_SMALL str _decorated_name(str first, Int results);
+SNK_SMALL str _decorated_name(str first, std::int64_t results);
 
 // L97: count def name(first: str, results: int) -> str:
-SNK_SMALL str snk_u_Zudecorated_nameZd_2(str first, Int results);
+SNK_SMALL str snk_u_Zudecorated_nameZd_2(str first, std::int64_t results);
 
 }  // namespace snk::decorators_paramspec_state
 
@@ -173,21 +174,21 @@ struct note_closure_2 {
 };
 
 // L96: history(limit=1, label="names") @count def name(first: str, results: int) -> str:
-str name(str first, Int results);
+str name(str first, std::int64_t results);
 
 }  // namespace snk::decorators_paramspec_state
 
 namespace snk::decorators_paramspec_state {
 
 // L102: @count def nothing(n: int) -> None:
-void _decorated_nothing(Int n);
+void _decorated_nothing(std::int64_t n);
 
 }  // namespace snk::decorators_paramspec_state
 
 export namespace snk::decorators_paramspec_state {
 
 // L102: count def nothing(n: int) -> None:
-void nothing(Int n);
+void nothing(std::int64_t n);
 
 // L111: def wrapper(s: "Shape", k: int) -> int:
 struct wrapper_closure_3 {

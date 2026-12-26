@@ -14,6 +14,7 @@
 // with its defaults; a function of the program named like the generator the rewrite makes.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module contextlib_contextmanager;
@@ -44,9 +45,10 @@ struct Account : Object {
 
     SNK_SMALL void init_(Int balance);
 
-    SNK_SMALL Generator<Int, py::NoneType, py::NoneType>* _contextmanager_transaction(Int amount);
+    SNK_SMALL Generator<Int, py::NoneType, py::NoneType>* _contextmanager_transaction(
+            std::int64_t amount);
 
-    SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* transaction(Int amount);
+    SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* transaction(std::int64_t amount);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -688,8 +690,8 @@ SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* twice();
 SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* stubborn();
 
 // L78: def counted(start: int, step: int = 1, *, label: str = "n") -> Iterator[int]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* counted(Int start, Int step = 1,
-        str label = "n");
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* counted(std::int64_t start,
+        std::int64_t step = 1, str label = "n");
 
 // L84: def first[T](items: list[T]) -> Iterator[T]:
 template <class T> ::snk::contextlib::GeneratorContextManager_<T>* first(list<T> items)
@@ -755,7 +757,7 @@ struct captured_closure_3 {
 void nested(str prefix);
 
 // L155: def returns() -> int:
-Int returns();
+std::int64_t returns();
 
 // L161: def show(e: BaseException) -> None:
 void show(BaseException* e);

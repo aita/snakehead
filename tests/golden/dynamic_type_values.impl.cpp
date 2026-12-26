@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_type_values;
@@ -26,20 +27,19 @@ SNK_SMALL void P::init_(Any x)
 }
 
 // L11: def make(t, v):
-P* make(const py::Descriptor* t, Int v)
+P* make(const py::Descriptor* t, std::int64_t v)
 {
-    SNK_DEF("make", 11, P*);
-    SNK_ROOTS(v, (P*) tcall_value, (const py::Descriptor*) tcall_type, (Int) tcall_arg0);
+    SNK_DEF("make", 11, P*);  SNK_ROOTS((P*) tcall_value, (const py::Descriptor*) tcall_type);
 
     P* tcall_value;
     // L12: return t(v)
     const py::Descriptor* tcall_type = t;  SNK_KEEP(tcall_type);
-    Int tcall_arg0 = v;  SNK_KEEP(tcall_arg0);
+    std::int64_t tcall_arg0 = v;
     if (tcall_type == &Q::descriptor) {
-        tcall_value = py::init(py::make<Q>(), py::box(tcall_arg0));
+        tcall_value = py::init(py::make<Q>(), py::box(Int(tcall_arg0)));
                 SNK_KEEP(tcall_value); SNK_GC();
     } else if (tcall_type == &P::descriptor) {
-        tcall_value = py::init(py::make<P>(), py::box(tcall_arg0));
+        tcall_value = py::init(py::make<P>(), py::box(Int(tcall_arg0)));
                 SNK_KEEP(tcall_value); SNK_GC();
     } else {
         SNK_RAISE(py::exception_with<TypeError>(

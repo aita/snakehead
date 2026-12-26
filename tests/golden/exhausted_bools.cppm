@@ -8,6 +8,7 @@
 //         too.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::exhausted_bools {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::str;
+using py::Object, py::Optional, py::str;
 
 }  // namespace snk::exhausted_bools
 
@@ -40,19 +41,19 @@ struct Switch : Object {
 };
 
 // L7: def matched(b: bool) -> int:
-SNK_SMALL Int matched(bool b);
+SNK_SMALL std::int64_t matched(bool b);
 
 // L17: def tested(b: bool) -> int:
-SNK_SMALL Int tested(bool b);
+SNK_SMALL std::int64_t tested(bool b);
 
 // L26: def not_first(b: bool) -> str:
 SNK_SMALL str not_first(bool b);
 
 // L34: def none_first(b: bool | None) -> int:
-SNK_SMALL Int none_first(Optional<bool> b);
+SNK_SMALL std::int64_t none_first(Optional<bool> b);
 
 // L46: def none_last(b: bool | None) -> int:
-SNK_SMALL Int none_last(Optional<bool> b);
+SNK_SMALL std::int64_t none_last(Optional<bool> b);
 
 // L58: def among(b: bool | float | str) -> str:
 SNK_SMALL str among(std::variant<bool, double, str> b);

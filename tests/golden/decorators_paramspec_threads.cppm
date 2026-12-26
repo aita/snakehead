@@ -8,6 +8,7 @@
 // ParamSpec decorators whose variables several threads use, one assigned in a block.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -43,28 +44,28 @@ inline Int done{};
 namespace snk::decorators_paramspec_threads {
 
 // L40: @locked def work(k: int) -> None:
-SNK_SMALL void _decorated_work(Int k);
+SNK_SMALL void _decorated_work(std::int64_t k);
 
 }  // namespace snk::decorators_paramspec_threads
 
 export namespace snk::decorators_paramspec_threads {
 
 // L40: locked def work(k: int) -> None:
-void work(Int k);
+void work(std::int64_t k);
 
 }  // namespace snk::decorators_paramspec_threads
 
 namespace snk::decorators_paramspec_threads {
 
 // L46: @locked def other(k: int, pair: int, total: str) -> str:
-SNK_SMALL str _decorated_other(Int k, Int pair, str total);
+SNK_SMALL str _decorated_other(std::int64_t k, std::int64_t pair, str total);
 
 }  // namespace snk::decorators_paramspec_threads
 
 export namespace snk::decorators_paramspec_threads {
 
 // L46: locked def other(k: int, pair: int, total: str) -> str:
-str other(Int k, Int pair, str total);
+str other(std::int64_t k, std::int64_t pair, str total);
 
 // L54: def run() -> None:
 void run();

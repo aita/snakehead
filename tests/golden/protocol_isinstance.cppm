@@ -8,6 +8,7 @@
 // isinstance() of a value held as a Protocol: it asks the object, which it narrows to its class.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module protocol_isinstance;
@@ -130,7 +131,7 @@ struct Square : Object {
     str name{};
 
     // L18: def __init__(self, side: int) -> None:
-    SNK_SMALL void init_(Int side);
+    SNK_SMALL void init_(std::int64_t side);
 
     // L22: def area(self) -> int:
     virtual Int area();

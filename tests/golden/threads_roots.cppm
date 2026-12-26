@@ -15,6 +15,7 @@
 //         let go.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -117,7 +118,7 @@ inline list<Node*> EMPTY = list<Node*>::of_object(nullptr);
 inline list<Box*> SHARED = list<Box*>::of_object(nullptr);
 
 // L27: def make(n: int, base: int) -> list[Node]:
-list<Node*> make(Int n, Int base);
+list<Node*> make(std::int64_t n, Int base);
 
 // L31: def total(xs: list[Node]) -> int:
 Int total(list<Node*> xs);

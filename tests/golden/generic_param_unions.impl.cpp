@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -38,7 +39,7 @@ template <> bool Pattern<bytes>::same(std::variant<Pattern<bytes>*, bytes> other
 }
 
 // L33: def plain(x: str | bytes | Pattern[str] | Pattern[bytes]) -> int:
-SNK_SMALL Int plain(std::variant<Pattern<bytes>*, Pattern<str>*, bytes, str> x)
+SNK_SMALL std::int64_t plain(std::variant<Pattern<bytes>*, Pattern<str>*, bytes, str> x)
 {
     if (x.index() == 3) {
         return 1;

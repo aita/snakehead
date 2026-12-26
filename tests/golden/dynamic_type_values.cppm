@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_type_values;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_type_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Object;
 
 }  // namespace snk::dynamic_type_values
 
@@ -46,7 +47,7 @@ inline Any t{};
 inline Any d{};
 
 // L11: def make(t, v):
-P* make(const py::Descriptor* t, Int v);
+P* make(const py::Descriptor* t, std::int64_t v);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
