@@ -646,15 +646,15 @@ Int str::find(const str& part) const
     const std::size_t at = find_in(view(), part.view());
     if (at == std::string_view::npos)
         return -1;
-    return all_ascii() ? static_cast<std::int64_t>(at) : code_points(view().substr(0, at));
+    return Int::fit(all_ascii() ? static_cast<std::int64_t>(at) : code_points(view().substr(0, at)));
 }
 
 Int str::count(const str& part) const
 {
     const std::string_view t = view(), p = part.view();
     if (p.empty())
-        return size().value() + 1;
-    return count_in(t, p);
+        return Int::fit(size().value() + 1);
+    return Int::fit(count_in(t, p));
 }
 
 str str::replace(const str& old, const str& replacement) const
@@ -938,7 +938,7 @@ Int str::rfind(const str& part) const
     const auto at = rfind_in(view(), part.view());
     if (at == std::string_view::npos)
         return -1;
-    return all_ascii() ? static_cast<std::int64_t>(at) : code_points(view().substr(0, at));
+    return Int::fit(all_ascii() ? static_cast<std::int64_t>(at) : code_points(view().substr(0, at)));
 }
 
 Int str::find(const str& part, Bound start, Bound end) const
@@ -954,7 +954,7 @@ Int str::find(const str& part, Bound start, Bound end) const
     if (at == std::string_view::npos)
         return -1;
     // (an ASCII text's bytes are its code points)
-    return a + (all_ascii() ? static_cast<std::int64_t>(at) : code_points(t.substr(from, at)));
+    return Int::fit(a + (all_ascii() ? static_cast<std::int64_t>(at) : code_points(t.substr(from, at))));
 }
 
 Int str::rfind(const str& part, Bound start, Bound end) const
@@ -970,7 +970,7 @@ Int str::rfind(const str& part, Bound start, Bound end) const
     if (at == std::string_view::npos)
         return -1;
     // (an ASCII text's bytes are its code points)
-    return a + (all_ascii() ? static_cast<std::int64_t>(at) : code_points(t.substr(from, at)));
+    return Int::fit(a + (all_ascii() ? static_cast<std::int64_t>(at) : code_points(t.substr(from, at))));
 }
 
 Int str::count(const str& part, Bound start, Bound end) const
@@ -981,10 +981,10 @@ Int str::count(const str& part, Bound start, Bound end) const
     if (a > n || b < a)
         return 0;
     if (part.view().empty())
-        return b - a + 1;
+        return Int::fit(b - a + 1);
     const std::string_view t = view();
     const std::size_t from = offset_of(*this, a), to = offset_of(*this, b);
-    return count_in(t.substr(from, to - from), part.view());
+    return Int::fit(count_in(t.substr(from, to - from), part.view()));
 }
 
 bool str::startswith(const str& prefix, Bound start, Bound end) const

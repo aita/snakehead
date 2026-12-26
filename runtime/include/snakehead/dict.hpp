@@ -3462,7 +3462,7 @@ SNAKEHEAD_INLINE Int py_index(const list<T>& given, const std::type_identity_t<T
     const std::int64_t i = detail::first_equal(xs, 0, x);
     if (i < 0 && !raised()) [[unlikely]]   // (an __eq__ may have raised)
         raise_kind(FaultKind::ValueError, "list.index(x): x not in list");
-    return i;
+    return Int::fit(i);
 }
 
 template <class T>
@@ -3473,7 +3473,7 @@ Int py_count(const list<T>& given, const std::type_identity_t<T>& x)
     std::int64_t n = 0;
     for (std::int64_t i = 0; (i = detail::first_equal(xs, i, x)) >= 0; i++)
         ++n;
-    return n;
+    return Int::fit(n);
 }
 
 template <class T>
