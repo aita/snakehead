@@ -110,9 +110,10 @@ let in_def_time = ref false
 
 (* [f] runs with [in_def_time] set (a default, a field's default, a constant's value). *)
 let at_def_time f =
-  let saved = !in_def_time in
+  let saved = !in_def_time and scope = !Types.scope in
   in_def_time := true;
-  Fun.protect ~finally:(fun () -> in_def_time := saved) f
+  Types.scope := None;   (* (no body to hold a part of the value in) *)
+  Fun.protect ~finally:(fun () -> in_def_time := saved; Types.scope := scope) f
 
 let factory_default : expr = { e = None_; ty = TNone; loc = A.no_loc }
 

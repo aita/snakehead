@@ -1769,6 +1769,23 @@ let rec items_settle ~target (t : ty) =
   | TDict (k, a), TDict (k', b) -> equal_ty k k' && (not (equal_ty a b)) && one a b
   | _ -> false
 
+(* Whether a tuple of type [t] is one of type [target] whose items are held otherwise: a tuple[int, int] where a
+   tuple[object, ...] is expected, a tuple[Dog, ...] where a tuple[Animal, ...] is. A tuple never changes, so a tuple
+   of the converted items stands for it. (Not an int's as a float: CPython keeps the int.) *)
+let rec tuple_fits ~target (t : ty) =
+  let item a b =
+    equal_ty a b || assignable ~target:a b || tuple_fits ~target:a b
+    || (match a with
+        | TAny -> b <> TAny && unboxable b = None
+        | TOptional a -> b = TNone || assignable ~target:a b || tuple_fits ~target:a b
+        | TUnion ts -> List.exists (fun a -> assignable ~target:a b || tuple_fits ~target:a b) ts
+        | _ -> false) in
+  match (target, t) with
+  | TTupleOf a, TTupleOf b -> item a b
+  | TTupleOf a, TTuple bs -> List.for_all (item a) bs
+  | TTuple a, TTuple b -> List.length a = List.length b && List.for_all2 item a b
+  | _ -> false
+
 (* Whether None may be stored where a [target] is expected. *)
 let takes_none t = match base_ty t with
   | TNone | TOptional _ | TMaybe _ | TAny -> true
@@ -1910,6 +1927,14 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     mk (Pack (List.map (fun x -> (expect_ty loc ~target:t x, false)) xs)) target e.loc
   | TTupleOf t, _ when (match e.ty with TTuple us -> List.for_all (equal_ty t) us | _ -> false) ->
     mk (Pack [ (e, true) ]) target e.loc
+  | TTuple ts, TupleLit xs when not (dynamic_now ()) && not (equal_ty target e.ty) && tuple_fits ~target e.ty ->
+    mk (TupleLit (List.map2 (fun t x -> expect_ty loc ~target:t x) ts xs)) target e.loc
+  | (TTuple _ | TTupleOf _), _ when not (dynamic_now ()) && not (equal_ty target e.ty) && tuple_fits ~target e.ty ->
+    (match !settled_items loc target e with Some x -> x | None -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty))
+  | TOptional t, _ when not (dynamic_now ()) && not (equal_ty t e.ty) && tuple_fits ~target:t e.ty ->
+    expect_ty loc ~target (expect_ty loc ~target:t e)
+  | TUnion ts, _ when not (dynamic_now ()) && not (List.exists (equal_ty e.ty) ts) && List.exists (fun t -> tuple_fits ~target:t e.ty) ts ->
+    expect_ty loc ~target (expect_ty loc ~target:(List.find (fun t -> tuple_fits ~target:t e.ty) ts) e)
   | TLiteral (b, ls), _ -> (
     (* a value of a Literal type where one is expected: a constant among its values, or a value
        of a Literal type of some of them (read where a test narrowed it) *)

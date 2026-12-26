@@ -17527,6 +17527,16 @@ let () =
             (ty_name e.ty) (ty_name target) (ty_name target) in
       match target, e.ty with
       | TList t, TList _ -> must_be_fresh (); Some (held (items t))
+      | TTupleOf _, TTuple ts when not checked && not (dynamic_now ()) ->
+        (* (a local's own items, read where it is) *)
+        let held k = match e.e with
+          | Local v when not v.boxed && v.vglobal = None && equal_ty v.vty e.ty && (match lookup_local fs v.vname with Some w -> w == v | None -> false) ->
+            k (A.mk (A.Name v.vname) l)
+          | _ -> held k in
+        Some (held (fun xs ->
+            check_expr fs ~expected:target
+              (A.mk (A.Tuple (List.mapi (fun k _ -> A.mk (A.Subscript (xs, A.mk (A.Constant (A.Int (string_of_int k))) l)) l) ts)) l)
+            |> expect_ty loc ~target))
       | TTupleOf t, (TTupleOf _ | TTuple _) ->
         Some (held (fun xs ->
             let xs = match e.ty with
