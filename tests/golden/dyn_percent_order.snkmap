@@ -23,11 +23,11 @@ f 62 78 19 __repr__
 92 48 print("%a %s" % (x, y), "%r %5s" % (y, x), "%s %s" % (x, [x, y]), "%.1s%s" % (x, None))
 f 82 154 47 f
 157 0 
-172 4 g = 65
-173 5 shown = 0
-174 26 a = A(0)
-176 27 b = A(1)
-179 28 print("%s %s %s" % (a, g, [b]))
+163 4 g = 65
+164 5 shown = 0
+165 26 a = A(0)
+167 27 b = A(1)
+178 28 print("%s %s %s" % (a, g, [b]))
 203 29 print("%s %s %d" % (a, g, g))
 213 30 print("%s %d" % (a, a.n))
 223 31 print("%s %s" % (a, a.n))

@@ -833,7 +833,8 @@ void snk_h_top()
     static constinit const snakehead::dyn::Site site_append_2{"append"};
     ::snk::dynamic_lists_by_reference::p = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::dynamic_lists_by_reference::n = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, Q*, snakehead::Any);
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, Q*, snakehead::Any,
+              snakehead::Any, snakehead::Any);
     ::snk::dynamic_lists_by_reference::main();
     SNK_CHECK(111);
     snakehead::shadow::safe_point();
@@ -879,12 +880,22 @@ void snk_h_top()
     SNK_CHECK(0);
     snakehead::shadow::safe_point();
     // L138: print(p, n, q.items)
+    snakehead::Any snk_h_held138_6_4 = ::snk::dynamic_lists_by_reference::p;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_held138_6_4);
+    // L138: n, q.items)
     snakehead::Any n_2 = ::snk::dynamic_lists_by_reference::n;
-    snakehead::shadow::root<4>(snk_roots_, n_2);
-    snakehead::print(::snk::dynamic_lists_by_reference::p, n_2,
-                     snakehead::box(::snk::dynamic_lists_by_reference::q->items));
-    snakehead::shadow::root<4>(snk_roots_, n_2);
+    snakehead::Any snk_h_held138_9_5 = n_2;
+    snakehead::shadow::root<5>(snk_roots_, snk_h_held138_9_5);
+    snakehead::Any snk_h_held138_12_6 = snakehead::box(::snk::dynamic_lists_by_reference::q->items);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_held138_12_6);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_h_held138_6_4, snk_h_held138_9_5, snk_h_held138_12_6);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_held138_12_6);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_held138_6_4);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_held138_9_5);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(138);
     snakehead::shadow::safe_point();
 }

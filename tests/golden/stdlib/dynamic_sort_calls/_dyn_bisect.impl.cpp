@@ -44,7 +44,7 @@ snakehead::Any bisect_right(snakehead::Any a, snakehead::Any x, snakehead::Any l
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
                   43);
     }
-    // L44: if hi is None or hi == -1:   # (-1: "not given" of _bisectmodule.c)
+    // L44: if hi is None or hi == -1:   # (-1: the C module reads it as not given)
     //          hi = len(a)
     bool or_1 = hi.is_none();
     if (!or_1) {
@@ -160,7 +160,7 @@ snakehead::Any bisect_left(snakehead::Any a, snakehead::Any x, snakehead::Any lo
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
                   97);
     }
-    // L98: if hi is None or hi == -1:   # (-1: "not given" of _bisectmodule.c)
+    // L98: if hi is None or hi == -1:   # (-1: the C module reads it as not given)
     //          hi = len(a)
     bool or_1 = hi.is_none();
     if (!or_1) {

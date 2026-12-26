@@ -152,11 +152,10 @@ void snk_h_top()
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     static constinit const snakehead::dyn::Site site_append_2{"append"};
+    ::snk::dyn_any_text_order::seen = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dyn_any_text_order::g = snakehead::stored_global<A*>(nullptr);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any, A*, snakehead::Any);
-    ::snk::dyn_any_text_order::seen = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dyn_any_text_order::g = snakehead::stored_global<A*>(nullptr);
     ::snk::dyn_any_text_order::seen = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>()));
     snakehead::shadow::safe_point();
     ::snk::dyn_any_text_order::g = snakehead::stored_global<A*>(snakehead::init(snakehead::make<A>(),

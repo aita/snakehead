@@ -12,24 +12,24 @@ f 25 31 26 g
 63 6 print(name[0], name[1:3], len(name), name[-1], name[::-1])
 95 7 d = {name: 1, b"x": 2}
 103 8 print(d[b"POSS"], d.get(b"x"), d.get(b"q"), b"x" in d, d)
-128 9 ba = bytearray(b"hello")
-130 10 ba[0] = 72
-134 11 ba[1:3] = b"EYA"
-138 12 ba.append(33)
-143 13 ba += b"??"
-151 14 print(ba, len(ba), ba[1], bytes(ba))
-172 15 for c in name:
-185 16 print(c, end=" ")
-189 15 for c in name:
-190 17 print()
-193 18 print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
-212 19 print(name.lower(), name.find(b"S"), name.decode(), name.hex(), name + b"!", name * 2)
-250 30 print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba, bytearray))
-276 31 g(ba)
-283 32 print(ba, type(name).__name__, type(ba) is bytearray)
-298 33 print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
-324 34 e = b""
-327 35 print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
-351 36 print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name), sorted(name), max(name))
-f 35 422 1 <module>
-425 0 
+134 9 ba = bytearray(b"hello")
+136 10 ba[0] = 72
+140 11 ba[1:3] = b"EYA"
+144 12 ba.append(33)
+149 13 ba += b"??"
+157 14 print(ba, len(ba), ba[1], bytes(ba))
+178 15 for c in name:
+191 16 print(c, end=" ")
+195 15 for c in name:
+196 17 print()
+199 18 print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
+218 19 print(name.lower(), name.find(b"S"), name.decode(), name.hex(), name + b"!", name * 2)
+256 30 print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba, bytearray))
+282 31 g(ba)
+289 32 print(ba, type(name).__name__, type(ba) is bytearray)
+304 33 print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
+330 34 e = b""
+333 35 print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
+357 36 print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name), sorted(name), max(name))
+f 35 429 1 <module>
+432 0 

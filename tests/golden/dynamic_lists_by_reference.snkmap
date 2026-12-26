@@ -139,14 +139,14 @@ f 713 756 115 pairs
 764 120 return [i for i in range(n)]
 f 760 824 119 ints
 827 0 
-837 111 main()
-841 131 p = pairs("ab")
-848 132 p.append(3)
-853 133 n = ints(3)
-862 134 n.append("x")
-869 135 q = Q(1)
-876 136 q.add(7)
-878 137 q.items[0] = None
-882 138 print(p, n, q.items)
-f 828 890 1 <module>
-893 0 
+838 111 main()
+842 131 p = pairs("ab")
+849 132 p.append(3)
+854 133 n = ints(3)
+863 134 n.append("x")
+870 135 q = Q(1)
+877 136 q.add(7)
+879 137 q.items[0] = None
+883 138 print(p, n, q.items)
+f 828 901 1 <module>
+904 0 

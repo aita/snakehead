@@ -28,13 +28,36 @@ class Lengthy(Sized): heap
   def reset() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
 class Kinds: heap
   def plain() -> Any: may raise RecursionError; noalloc
-  def named() -> Any: may raise RecursionError; may allocate
+  def named() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
   def __len__() -> int: noalloc
   def go() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
 def put(o: Any, name: Any, v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o, name, v
 class Kept: heap
   def total() -> Any: may raise RecursionError; noalloc
   def go() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+class A: heap
+  def run() -> Any: may raise RecursionError; noalloc
+class B.run: heap
+  field k: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+  def __repr__() -> str: noalloc
+class B(A): heap
+def other(self: Any) -> Any: may raise RecursionError; noalloc
+class E(A): heap
+  field run: Any
+  def __init__(f: Any) -> None: noalloc; escapes f
+def go(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+class Base: heap
+  def go() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+  def take() -> Any: may raise RecursionError; noalloc
+class K2(Base): heap
+  field take: Any
+  def __init__() -> None: may raise RecursionError; may allocate
+class K3(Base): heap
+class Field(A): heap
+  field held: Any
+  field run: Any
+  def __init__(f: Any) -> None: noalloc; escapes f
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 0f3e7257fdbfa92789368fc05e610ee1
+cpp-interface 83bfb624846ffae415b4a3c750fa9a72

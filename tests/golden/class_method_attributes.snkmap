@@ -57,14 +57,14 @@ l 382 394
 395 64 try:
 f 272 396 55 main
 399 0 
-419 6 total = 0
-421 7 label = "c"
-423 21 _one = None
-426 31 entries = {}
-432 32 tag = "R"
-434 48 tag = "S"
-437 52 entries = {}
-f 400 444 1 <module>
-447 0 
-466 55 def main():
-471 71 main()
+412 6 total = 0
+414 7 label = "c"
+416 21 _one = None
+419 31 entries = {}
+425 32 tag = "R"
+427 48 tag = "S"
+430 52 entries = {}
+f 400 437 1 <module>
+440 0 
+459 55 def main():
+464 71 main()

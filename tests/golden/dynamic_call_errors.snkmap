@@ -47,8 +47,8 @@ g 167
 269 51 print(args, kw, "ok")
 l 253 273
 277 53 print(args, kw, e)
-l 274 283
-284 49 try:
-f 81 291 41 main
-294 56 main()
-f 295 302 1 <module>
+l 274 297
+298 49 try:
+f 81 305 41 main
+308 56 main()
+f 309 316 1 <module>

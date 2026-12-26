@@ -311,5 +311,6 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
   end
 
 let class_decls ~cpp_name ~default_of mod_vars (c : cls) =
-  if is_protocol c || not (dynamic c || reached c) then []   (* (no object is of a Protocol: each is of its own class) *)
+  (* no object is of a Protocol (each is of its own class), and a generic class is a template: it has no descriptor of its own *)
+  if is_protocol c || c.tparams <> [] || not (dynamic c || reached c) then []
   else (let text, _, _ = class_table ~purpose:Dynamic_code ~cpp_name ~default_of mod_vars c in [ text ])
