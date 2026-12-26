@@ -98,8 +98,16 @@ def main() -> int:
     parser.add_argument("--tsan", action="store_true", help="build with ThreadSanitizer (gcc or clang)")
     parser.add_argument("--out", type=Path, default=SNAKEHEAD / "build" / "gc_tests",
                         help="where to build (default: snakehead/build/gc_tests)")
+    parser.add_argument("--seeds", type=int, help="run the random test alone (test_gc_random.cpp), over so many seeds")
+    parser.add_argument("--steps", type=int, help="with --seeds: the steps of each (default: 6000)")
+    parser.add_argument("--first", type=int, help="with --seeds: the first (default: 1)")
     parser.add_argument("names", nargs="*", help="run only these tests")
     ns = parser.parse_args()
+    if ns.seeds is not None:
+        ns.names = ["gc_random_marking_against_a_walk"]
+        for name in ("seeds", "steps", "first"):
+            if (value := getattr(ns, name)) is not None:
+                os.environ["SNAKEHEAD_GC_" + name.upper()] = str(value)
     exe = build(ns.out / ("tsan" if ns.tsan else "sanitized" if ns.sanitize else "plain"),
                 sanitize=ns.sanitize, tsan=ns.tsan)
     result = run(exe, ns.names)
