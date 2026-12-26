@@ -3,12 +3,12 @@ file dynamic_call_errors.cppm dynamic_call_errors.py
 27 29 class A:
 63 42 def inner(q, *, w):
 70 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 94
-95 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 97
-98 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 100
-101 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 102
+103 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 105
+106 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 108
+109 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
 file dynamic_call_errors.impl.cpp dynamic_call_errors.py
 25 30 def m(self, a, *, k=1):
 28 33 def n(self):
@@ -22,34 +22,35 @@ f 41 47 13 f2
 56 25 def f5(count, name_of, /, data, verbose=False):
 58 42 def inner(q, *, w):
 60 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-66 41 def main():
-73 42 def inner(q, *, w):
-86 45 a = A()
-97 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 102
+f 61 65 46 <lambda>
+73 41 def main():
+80 42 def inner(q, *, w):
+85 45 a = A()
 103 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 111
-112 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 124
-125 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 135
-136 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 144
-145 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 156
-157 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 168
-169 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 108
+109 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 117
+118 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 130
+131 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 141
+142 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 150
+151 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 162
+163 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
 g 174
 175 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-181 47 for args in ((), (1,), (1, 2), (1, 2, 3)):
-197 48 for kw in ({}, {"zz": 1}, {"a": 5}, {"k": 5}, {"k": 1, "j": 2}, {"c": 1, "b": 2}, {"b": 1, "a": 2}, {"w": 1}, {"dat": 1}, {"Verbose": 1, "data": 2}, {"name_of": 1, "count": 2}):
-232 49 try:
-234 50 f(*args, **kw)
-238 51 print(args, kw, "ok")
-l 233 239
-240 53 print(args, kw, e)
-l 240 242
-f 67 249 41 main
-252 56 main()
-f 253 257 1 <module>
+g 180
+181 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+187 47 for args in ((), (1,), (1, 2), (1, 2, 3)):
+201 48 for kw in ({}, {"zz": 1}, {"a": 5}, {"k": 5}, {"k": 1, "j": 2}, {"c": 1, "b": 2}, {"b": 1, "a": 2}, {"w": 1}, {"dat": 1}, {"Verbose": 1, "data": 2}, {"name_of": 1, "count": 2}):
+236 49 try:
+238 50 f(*args, **kw)
+242 51 print(args, kw, "ok")
+l 237 243
+244 53 print(args, kw, e)
+l 244 246
+f 74 253 41 main
+256 56 main()
+f 257 261 1 <module>

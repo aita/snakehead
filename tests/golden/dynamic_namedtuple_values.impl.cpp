@@ -105,7 +105,7 @@ Any tryit(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
-    Any r;  SNK_KEEP(r);
+    Any r = py::dyn::unbound();  SNK_KEEP(r);
     SNK_TRY {
         // L34: r = f(*a, **k)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});

@@ -35,9 +35,6 @@ struct P : Object {
     // (the __init__ @dataclass generates)
     void init_(Int x);
 
-    // L7: NamedTuple
-    SNK_SMALL Any _make(Any iterable);
-
     void trace_fields(py::Tracer& t) const;
 };
 inline std::tuple<Int> as_tuple_(const P* o) { return {o->x}; }
@@ -55,12 +52,10 @@ struct C : Object {
 
 inline Any snk_u_Zudyncls_PZd_Zufields{};
 inline Any v{};
-inline Any k{};
 inline Any _dyn_v_19_0{};
 inline bool snk_h_set_Zudyn_v_19_0{};
 inline bool snk_h_set_v{};
-inline Any _dyn_k_20_4{};
-inline bool snk_h_set_Zudyn_k_20_4{};
+inline Any k{};
 inline bool snk_h_set_k{};
 inline Any _dyn_v_31_0{};
 inline bool snk_h_set_Zudyn_v_31_0{};
@@ -69,16 +64,15 @@ inline bool snk_h_set_Zudyn_v_31_0{};
 SNK_SMALL void drop(Any o, Any k);
 
 // L27: def store(o, v):
-SNK_SMALL void store(Any o, Any v);
+SNK_SMALL void store(Any o, Int v);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_PZd_Zufields);
     py::trace(tracer, v);
-    py::trace(tracer, k);
     py::trace(tracer, _dyn_v_19_0);
-    py::trace(tracer, _dyn_k_20_4);
+    py::trace(tracer, k);
     py::trace(tracer, _dyn_v_31_0);
 }
 
@@ -99,12 +93,6 @@ inline const py::dyn::Field snk_dyn_P_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
 };
-inline const py::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
-inline const py::dyn::Method snk_dyn_P_methods_[] = {
-    {"_make", snk_dyn_P_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<P*>(o)->_make(a[0]); }, true},
-};
 inline const py::dyn::Field snk_dyn_P_attrs_[] = {
     {"_fields", [](Object* ) -> Any { return dynamic_delete_refused::snk_u_Zudyncls_PZd_Zufields; },
         [](Object* , const Any& v) { dynamic_delete_refused::snk_u_Zudyncls_PZd_Zufields =
@@ -115,8 +103,8 @@ inline const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
 inline const py::dyn::DataField snk_dyn_P_data_[] = {
     {"x", 7},
 };
-inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
-        snk_dyn_P_methods_, 1, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 1,
+inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1, nullptr, 0,
+        snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<P>(), a0_))); }, "P.__new__",

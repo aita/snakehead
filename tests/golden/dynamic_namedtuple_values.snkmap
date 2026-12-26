@@ -37,7 +37,7 @@ f 80 86 25 __getitem__
 94 29 return len(self.items)
 f 90 96 28 __len__
 99 32 def tryit(f, *a, **k):
-109 33 try:
+108 33 try:
 111 34 r = f(*a, **k)
 l 110 116
 118 36 r = (type(e).__name__, str(e))

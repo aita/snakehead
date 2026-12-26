@@ -46,14 +46,12 @@ Any Money::snk_u_ZuZusub_Zu(Any o)
 }
 
 // L17: def __mul__(self, *o):
-SNK_SMALL Any Money::operator*(tuple_of<Any> _dyn_o)
+SNK_SMALL std::tuple<str, Int, Any> Money::operator*(tuple_of<Any> _dyn_o)
 {
-    SNK_DEF("__mul__", 17, Any);
+    SNK_DEF("__mul__", 17, std::tuple<str, Int, Any>);
 
-    py::Unrooted unrooted_;
-
-    Any o = py::box(_dyn_o);  SNK_GC_WITH(this, o);
-    return py::box(std::tuple<Any, Any, Any>{py::box(str("mul")), py::box(this->n), o});
+    Any o = py::box(_dyn_o);
+    return {"mul", this->n, o};
 }
 
 // L20: def __truediv__(self, o, *rest, **named):

@@ -115,7 +115,9 @@ Else the first of these that adds any (`Anys.widen`):
 1. the names the statement gives a value; before them, where the error is deeper in the statement, what the expression at its place reads;
 2. what the statement reads;
 3. the results of the functions it names; then the displays in it, each made as dynamic code's object (a tuple whose
-   identity shows is one object from the display on); then the parameters of those functions;
+   identity shows is one object from the display on); then those inside others and the calls of `set()`, `dict()` and
+   `frozenset()`, for an error about an expression with no name in it (`{"a": 1}[s]`, `set() == set()`); then the
+   parameters of those functions;
 4. every name without a hint in the function;
 5. in the functions around it: those it names, that name it or are of its class, then those around them;
 6. in the program.
@@ -125,7 +127,7 @@ tell. A program that asks neither (`Types.note_identity`) lets a tuple of plain 
 such question is met after that, the program is loaded again with every tuple held as one object.
 
 The last step is the old mode, so whatever compiled still does, and the runs end: each adds at least one of
-finitely many names. Of 428 programs of the tests that compile with their hints taken out, it is reached by 4. A name that only a
+finitely many names. Of 382 programs of the tests without hints, it is reached by 12. A name that only a
 def, a class or an import binds, a comprehension's variable and an attribute that no code assigns are never added.
 
 A function that is called with several types has its hints in several forms (`Infer.forms_of`: a type parameter, then one with

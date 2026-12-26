@@ -325,6 +325,7 @@ type comp_state = {
   cs_kind : [ `List | `First | `Set | `Dict | `Any | `All ];
   cs_elt : ty option;  (** the element (a dict's key) type expected *)
   cs_val : ty option;  (** a dict's value type expected *)
+  cs_hinted : bool;  (** these are a hint's of the source *)
   cs_name : string;
   cs_loc : A.loc;
   cs_elts : A.expr list;  (** the element; a dict's key and value *)

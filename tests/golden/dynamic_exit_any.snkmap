@@ -42,49 +42,49 @@ file dynamic_exit_any.impl.cpp dynamic_exit_any.py
 32 9 def __exit__(self, *a):
 42 10 print(len(a), a[0], repr(a[1]))
 49 11 return len(a) == 3 and a[1] is not None
-f 33 57 9 __exit__
-60 15 def __enter__(self):
-62 16 return self
-66 18 def __exit__(self, t, v: BaseException | None, tb):
-73 19 print(t, repr(v))
-75 20 return "yes"
-f 67 76 18 __exit__
-79 24 def __enter__(self):
-81 25 return self
-85 27 def __exit__(self, t, v: BaseException | None, tb: object) -> None:
-91 28 print("T", repr(v))
-f 86 94 27 __exit__
-97 31 def go(m):
-105 32 with m as x:
-115 33 print(x is m)
-119 34 raise ValueError(1)
-l 113 120
-121 32 with m as x:
-l 121 137
-l 112 138
-l 139 143
-f 98 144 31 go
-147 42 go(V())
-161 43 with V() as v:
-170 44 raise KeyError("k")
-l 167 171
-172 43 with V() as v:
-l 172 186
-l 166 187
-l 188 192
-194 45 print(quiet(V()), quiet(M()), quiet(T()))
-198 46 go(M())
-199 47 with M():
-203 48 raise OSError("o")
-l 201 204
-206 47 with M():
-208 50 o = [M(), T(), V()]
-211 51 for m in o:
-217 52 print(m.__exit__(None, None, None))
-223 53 try:
-224 54 go(T())
-l 224 225
-227 56 print("out", repr(e))
-l 226 229
-f 148 230 1 <module>
-234 42 go(V())
+f 33 56 9 __exit__
+59 15 def __enter__(self):
+61 16 return self
+65 18 def __exit__(self, t, v: BaseException | None, tb):
+72 19 print(t, repr(v))
+74 20 return "yes"
+f 66 75 18 __exit__
+78 24 def __enter__(self):
+80 25 return self
+84 27 def __exit__(self, t, v: BaseException | None, tb: object) -> None:
+90 28 print("T", repr(v))
+f 85 93 27 __exit__
+96 31 def go(m):
+104 32 with m as x:
+114 33 print(x is m)
+118 34 raise ValueError(1)
+l 112 119
+120 32 with m as x:
+l 120 136
+l 111 137
+l 138 142
+f 97 143 31 go
+146 42 go(V())
+160 43 with V() as v:
+169 44 raise KeyError("k")
+l 166 170
+171 43 with V() as v:
+l 171 185
+l 165 186
+l 187 191
+193 45 print(quiet(V()), quiet(M()), quiet(T()))
+197 46 go(M())
+198 47 with M():
+202 48 raise OSError("o")
+l 200 203
+205 47 with M():
+207 50 o = [M(), T(), V()]
+210 51 for m in o:
+216 52 print(m.__exit__(None, None, None))
+222 53 try:
+223 54 go(T())
+l 223 224
+226 56 print("out", repr(e))
+l 225 228
+f 147 229 1 <module>
+233 42 go(V())
