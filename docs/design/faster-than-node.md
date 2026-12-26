@@ -196,6 +196,12 @@ For closed programs of the are-we-fast-yet kind: yes for seven of the eight smal
 | 6. A nursery | Storage 2x, the large four **[e]** | large; hosts' pointers | after 0.5 |
 | 7. A JIT beside compiled code | unknown | large | last, if 2 and 5 leave a case |
 
+**The first experiment is done** (2026-12-26, another machine, one run at a time): with full types CD takes 45 ms against Node's 24 and Havlak
+601 against 89-110; 64-bit ints change that by 0 and 5%. Allocation and the collector are 56% of CD's instructions and, with the barriers,
+65% of Havlak's. With the collector off both take longer, although they run fewer instructions: fresh memory costs more than
+collecting, so what is missing is a small area that is used again while it is in the cache. By the rule below **step 6 moves before step 5**
+(proposed); for Havlak it may not be enough by itself, as a third of its instructions is elsewhere.
+
 **The first experiment**: Havlak and CD typed by hand and measured against Node. The small programs prove that
 types and ranges suffice where little is allocated; if the two large ones lose with full types, the nursery moves
 before the solver. Second: the solver as a Python tool over the 14 programs and duum, its types a superset of the
