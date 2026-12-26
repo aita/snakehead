@@ -85,20 +85,28 @@ Int change_closure_0::operator()()
     return 2;
 }
 
+Int longer_closure_1::operator()()
+{
+    s->value = py::stored<str>(s, s->value + "b");
+    return 2;
+}
+
 // L28: def moved(c: Counter) -> None:
 void moved(Counter* c)
 {
     SNK_DEF("moved", 28, void);
 
     py::Cell<Int>* v = py::make<py::Cell<Int>>();
+    py::Cell<str>* s = py::make<py::Cell<str>>();
     v->value = 1;
 
     fn<Int()> change = change_closure_0{v};
 
     // L36: print([v] * change(), v)
     list<Int> tmp_1 = list<Int>{v->value};
-            SNK_ROOTS(v, change, tmp_1, (Int) tmp_2, (list<Int>) value_1, (Int) tmp_3,
-                    (list<Int>) value_2);
+            SNK_ROOTS(v, s, change, tmp_1, (Int) tmp_2, (list<Int>) value_1, (Int) tmp_3,
+                    (list<Int>) value_2, (fn<Int()>) longer, (Int) tmp_4, (str) value_3,
+                    (str) tmp_5, (Int) tmp_6, (str) value_4);
     Int tmp_2 = change();  SNK_KEEP(tmp_2); SNK_GC();
     list<Int> value_1 = tmp_1 * tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
     py::print(value_1, v->value);  SNK_DROP(value_1); SNK_CHECK_GC(36);
@@ -106,61 +114,72 @@ void moved(Counter* c)
     Int tmp_3 = change();  SNK_KEEP(tmp_3); SNK_DROP(change); SNK_GC();
     list<Int> value_2 = tmp_3 * list<Int>{v->value};  SNK_KEEP(value_2); SNK_CHECK_GC(37);
     py::print(value_2, v->value);  SNK_DROP(v, value_2); SNK_CHECK_GC(37);
+    s->value = py::stored<str>(s, "a");
+
+    fn<Int()> longer = longer_closure_1{s};  SNK_KEEP(longer);
+
+    // L45: print(longer() * s, s * longer(), s)
+    Int tmp_4 = longer();  SNK_KEEP(tmp_4); SNK_GC();
+    str value_3 = tmp_4 * s->value;  SNK_KEEP(value_3); SNK_CHECK_GC(45);
+    str tmp_5 = s->value;  SNK_KEEP(tmp_5);
+    Int tmp_6 = longer();  SNK_KEEP(tmp_6); SNK_DROP(longer); SNK_GC();
+    str value_4 = tmp_5 * tmp_6;  SNK_KEEP(value_4); SNK_DROP(tmp_5); SNK_CHECK_GC(45);
+    py::print(value_3, value_4, s->value);  SNK_DROP(s, value_3, value_4); SNK_CHECK_GC(45);
 }
 
-// L40: def large(n: int) -> None:
+// L48: def large(n: int) -> None:
 void large(Int n)
 {
-    SNK_DEF("large", 40, void);  SNK_ROOTS(n, (list<Int>) value_1, (str) print_arg0);
+    SNK_DEF("large", 48, void);  SNK_ROOTS(n, (list<Int>) value_1, (str) print_arg0);
 
     SNK_TRY {
-        // L42: print(len([0] * n))
-        list<Int> value_1 = list<Int>::filled(0, n);  SNK_KEEP(value_1); SNK_CHECK_GC(42);
+        // L50: print(len([0] * n))
+        list<Int> value_1 = list<Int>::filled(0, n);  SNK_KEEP(value_1); SNK_CHECK_GC(50);
         py::print(py::len(value_1));  SNK_DROP(value_1); SNK_GC();
     } SNK_EXCEPT_OF(Exception, (MemoryError, OverflowError), e) {
-        // L44: print(type(e).__name__, e)
+        // L52: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(44);
+        py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(52);
     } SNK_END_TRY
 }
 
-// L47: def main() -> None:
+// L55: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 47, void);
+    SNK_DEF("main", 55, void);
 
     Counter* c = py::init(py::make<Counter>());
             SNK_ROOTS(c, (list<Int>) rows_1, (list<Int>) rows_2, (list<bool>) flags,
                     (list<double>) halves, (list<Optional<Int>>) empty, (list<list<Int>>) comp,
                     (list<Int>) big, (Int) next_1, (py::shadow::ErasedWide) held, (Int) n);
-    // L49: print(rows(c, 2), rows(c, -3), rows(c, 0))
-    list<Int> rows_1 = list_filled::rows(c, 2);  SNK_KEEP(rows_1); SNK_CHECK_GC(49);
-    list<Int> rows_2 = list_filled::rows(c, -3);  SNK_KEEP(rows_2); SNK_CHECK(49);
-    list<Int> rows_3 = list_filled::rows(c, 0);  SNK_CHECK(49);
-    py::print(rows_1, rows_2, rows_3);  SNK_DROP(rows_1, rows_2); SNK_CHECK_GC(49);
-    list_filled::shared(c);  SNK_CHECK(50);
-    list_filled::moved(c);  SNK_CHECK(51);
+    // L57: print(rows(c, 2), rows(c, -3), rows(c, 0))
+    list<Int> rows_1 = list_filled::rows(c, 2);  SNK_KEEP(rows_1); SNK_CHECK_GC(57);
+    list<Int> rows_2 = list_filled::rows(c, -3);  SNK_KEEP(rows_2); SNK_CHECK(57);
+    list<Int> rows_3 = list_filled::rows(c, 0);  SNK_CHECK(57);
+    py::print(rows_1, rows_2, rows_3);  SNK_DROP(rows_1, rows_2); SNK_CHECK_GC(57);
+    list_filled::shared(c);  SNK_CHECK(58);
+    list_filled::moved(c);  SNK_CHECK(59);
     list<bool> flags = list<bool>::filled(true, 4);  SNK_KEEP(flags); SNK_GC();
     list<double> halves = list<double>::filled(0.5, 3);  SNK_KEEP(halves); SNK_GC();
     Optional<Int> none = Optional<Int>{py::nothing};
     list<Optional<Int>> empty = list<Optional<Int>>::filled(none, 3);  SNK_KEEP(empty); SNK_GC();
     empty.set_unchecked(1, Optional<Int>{py::some, 4});
     py::print(flags, halves, empty, list<double>::filled(1.0, 1));
-            SNK_DROP(empty, flags, halves); SNK_CHECK_GC(57);
+            SNK_DROP(empty, flags, halves); SNK_CHECK_GC(65);
     list<list<Int>> comp;  SNK_KEEP(comp);
-    for (std::int64_t ZuZu58_11 = 0; ZuZu58_11 < 2; ZuZu58_11++) {  SNK_GC();
+    for (std::int64_t ZuZu66_11 = 0; ZuZu66_11 < 2; ZuZu66_11++) {  SNK_GC();
         comp.append(list<Int>::filled(0, 3));
     }
     list<list<Int>> grid = comp;  SNK_DROP(comp);
-    SNK_REQUIRE(grid.unchecked(1).put(2, 8), 59);
-    py::print(grid);  SNK_CHECK_GC(60);
+    SNK_REQUIRE(grid.unchecked(1).put(2, 8), 67);
+    py::print(grid);  SNK_CHECK_GC(68);
     list<Int> big = list<Int>::filled(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), 2);
             SNK_KEEP(big); SNK_GC();
-    py::print(big);  SNK_DROP(big); SNK_CHECK_GC(62);
-    // L63: for n in (0, -1, 2**61, 2**63 + c.next()):
+    py::print(big);  SNK_DROP(big); SNK_CHECK_GC(70);
+    // L71: for n in (0, -1, 2**61, 2**63 + c.next()):
     //          large(n)
     Int next_1 = c->next();  SNK_KEEP(next_1); SNK_DROP(c);
     {
@@ -169,8 +188,8 @@ void main()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
                 }()) + next_1};  SNK_KEEP(held);
-        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(63);
-            list_filled::large(n);  SNK_CHECK(64);
+        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(71);
+            list_filled::large(n);  SNK_CHECK(72);
         }
     }
 }
@@ -180,7 +199,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    list_filled::main();  SNK_CHECK_GC(67);
+    list_filled::main();  SNK_CHECK_GC(75);
 }
 
 // The module's initialisation (list_filled.py's top): it runs once, at the first import of the
@@ -198,12 +217,12 @@ void snk_h_init()
     }
 }
 
-// L67: main()
+// L75: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    list_filled::snk_h_init();  SNK_CHECK(67);
+    list_filled::snk_h_init();  SNK_CHECK(75);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -218,6 +237,11 @@ SNK_CLASS_TABLES(Counter, "Counter", "__main__");
 void change_closure_0::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
+}
+
+void longer_closure_1::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->s);
 }
 
 }  // namespace snk::list_filled

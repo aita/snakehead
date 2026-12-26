@@ -35,6 +35,14 @@ def moved(c: Counter) -> None:
 
     print([v] * change(), v)
     print(change() * [v], v)
+    s = "a"
+
+    def longer() -> int:
+        nonlocal s
+        s += "b"
+        return 2
+
+    print(longer() * s, s * longer(), s)
 
 
 def large(n: int) -> None:

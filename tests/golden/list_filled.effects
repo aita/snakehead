@@ -2,9 +2,10 @@ Counter.__init__: noraise; noalloc
 Counter.next: noraise; may allocate: line 8 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 rows: may raise MemoryError; may allocate: line 14 allocates a list
 shared: may raise MemoryError, IndexError; may allocate: line 21 allocates a list
-moved: may raise MemoryError; may allocate: line 31 makes a function value, which allocates
-large: noraise; may allocate: line 42 allocates a list
-main: may raise MemoryError, IndexError; may allocate: line 48 allocates a Counter object (it escapes: passed to shared, which keeps it at line 50)
-$init: may raise MemoryError, IndexError; may allocate: line 67 calls main, which allocates a Counter object (it escapes: passed to shared, which keeps it at line 50) (line 48)
-$start: may raise MemoryError, IndexError; may allocate: line 67 calls $init, which calls main, which allocates a Counter object (it escapes: passed to shared, which keeps it at line 50) (line 48)
+moved: may raise MemoryError, OverflowError; may allocate: line 31 makes a function value, which allocates
+large: noraise; may allocate: line 50 allocates a list
+main: may raise MemoryError, IndexError, OverflowError; may allocate: line 56 allocates a Counter object (it escapes: passed to shared, which keeps it at line 58)
+$init: may raise MemoryError, IndexError, OverflowError; may allocate: line 75 calls main, which allocates a Counter object (it escapes: passed to shared, which keeps it at line 58) (line 56)
+$start: may raise MemoryError, IndexError, OverflowError; may allocate: line 75 calls $init, which calls main, which allocates a Counter object (it escapes: passed to shared, which keeps it at line 58) (line 56)
 change (line 31): noraise; may allocate: line 33 makes an int that has no range (`v` is shared with a closure that assigns it), which may be a big int, which allocates
+longer (line 40): noraise; may allocate: line 42 allocates a str

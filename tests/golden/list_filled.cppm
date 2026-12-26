@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::list_filled {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list;
+using py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::list_filled
 
@@ -50,13 +50,21 @@ struct change_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
+// L40: def longer() -> int:
+struct longer_closure_1 {
+    py::Cell<str>* s;
+    Int operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 // L28: def moved(c: Counter) -> None:
 void moved(Counter* c);
 
-// L40: def large(n: int) -> None:
+// L48: def large(n: int) -> None:
 void large(Int n);
 
-// L47: def main() -> None:
+// L55: def main() -> None:
 void main();
 
 // list_filled.py's top, which the initialisation runs.
@@ -66,7 +74,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L67: main()
+// L75: main()
 void snk_h_start();
 
 }  // namespace snk::list_filled
