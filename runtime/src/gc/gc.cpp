@@ -1120,12 +1120,8 @@ void Tracer::mark_as(const Object *o, const Type *t) noexcept
         if (c.index >= c.page->cells || a != cells + c.index * c.page->cell)
             return;
         /* (another heap's page: its bits are for its own thread to read) */
-        if (id == heap_->state.id) {
-            if ((c.page->alloc[c.word()] & c.bit()) == 0)
-                return;
-            if (c.page->kind == detail::PageKind::small && in_class(heap_->state, c))  /* (not handed out) */
-                return;
-        }
+        if (id == heap_->state.id && (c.page->alloc[c.word()] & c.bit()) == 0)
+            return;
         if (o->type != t)
             return;
     }
