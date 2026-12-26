@@ -894,6 +894,8 @@ and reflected_binop fs loc op (a : expr) (b : expr) (cb : cls) =
     | Ok r ->
       (* CPython asks a's __op__ first: it must be one that declines *)
       let refuse (k : cls) =
+        (* (a standard module's class: CPython's declines what the types of this one do not take) *)
+        if not (Stdmods.is_std_module k.cmod) then
         error loc "CPython calls %s.%s first, which does not take this %s nor return NotImplemented: return NotImplemented there for other types" k.cname n (ty_name b.ty) in
       (match own with Some m when not (Dunders.declines_type b.ty m) -> refuse m.mcls | _ -> ());
       (match a.ty with
