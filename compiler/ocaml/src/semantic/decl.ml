@@ -2347,6 +2347,8 @@ let add_default_trampolines classes =
                  calls were checked without a trampoline *)
               let rec root (x : meth) = match script_base x with Some y -> root y | None -> x in
               let r = root m in
+              (* (a family that is called by name has no trampolines: nor are the calls through [bm] for its default) *)
+              if by_name r && not (same_defaults bm m) && loosely bm m then note_loose bm;
               if r.mcls.cmod <> cls.cmod && not (same_defaults bm m) then
                 error m.mloc "%s overrides %s.%s with different default argument values, %s being defined in another module: not supported by Snakehead yet (CPython uses the override's default; define the override in %s's module, or give it the same defaults)"
                   (shown_own m.mname) bm.mcls.cname (shown_own m.mname) r.mcls.cname r.mcls.cname
