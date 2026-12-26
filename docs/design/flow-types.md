@@ -289,13 +289,29 @@ iteration with and without:
 In time nothing beyond the noise. Two per cent of one program does not pay for a second way to choose the tests;
 `Flow.receiver` and `Flow.receiver_classes` stay, for what may ask them next.
 
-That is little, and the reason is in where Havlak's instructions are: the collector about 17% (marking, the lists
-of `Any`s traced, new buffers cleared); the operations of the container classes on their own storage, which is an
-`Any` and no list (`setitem`, `len`, the list looked for in the `Any`, identity, the general operation by its
-number: about 20%); the functions given to `for_each` and their boxes about 5%; the look-up by name at a use, which
-is all that a test of the class can take away, 3 to 4%. Giving `Vector._storage` and `Dictionary._buckets` the hint
-`list[Any]` by hand did not help either: 10% more instructions. So for these programs what a place holds is
-known, and the cost is in what holds it.
+That is little, and the reason is in where the instructions are. By function (cachegrind, two iterations, built
+with symbols), as shares of the whole:
+
+| | Havlak | DeltaBlue | Storage |
+|---|---:|---:|---:|
+| the collector and allocation | 25.3% | 13.7% | 53.4% |
+| `is` and `is not` of two `Any`s, and the other operations by number | 10.3% | 21.8% | 0 |
+| a list inside an `Any`: an object stored into an item, `len` | 7.1% | 2.8% | 16.2% |
+| arithmetic and comparison of `Any`s | 6.7% | 0 | 0 |
+| the look-up by name at a use | 2.7% | 7.8% | 0 |
+| functions given as values (`for_each(fn)`) and their boxes | 5.8% | 9.0% | 0 |
+| the program's own functions | 34.9% | 44.7% | 29.9% |
+
+- `a is b` of two `Any`s is the general operation: `dyn::run(Op(21), "", {a, b})`, the evaluator's switch, the
+  object that `is` compares looked for twice out of line, a boxed bool. `it is obj` and `self.key is key` of the
+  container classes are a fifth of DeltaBlue.
+- The store of an item into a list in an `Any` is inline for an int or a float alone; an object goes the long way
+  (`setitem_other`). That is Storage's 16%.
+- The look-up by name is all that a test of the class can take away.
+
+None of these needs the sets: a test of the tag in the runtime's own inline path costs what a test steered by the
+solver costs. Giving `Vector._storage` and `Dictionary._buckets` the hint `list[Any]` by hand did not help either
+(10% more instructions). So for these programs what a place holds is known, and the cost is in what holds it.
 
 ## 8. What comes next
 
