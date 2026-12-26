@@ -1,11 +1,11 @@
-# functions accepted: 47762
-# of them with opaque parts: 31199
-# outside the slice: 3775
+# functions accepted: 47766
+# of them with opaque parts: 31203
+# outside the slice: 3778
 # of them rejected for what the checker cannot see: 519
 # raise sets verified: 12466
-# raise sets given the compiler's: 35296
+# raise sets given the compiler's: 35300
 # raise sets not verified: 0
-# frame placements verified: 40017
+# frame placements verified: 40021
 # frame placements given the compiler's: 7745
 # frame placements not verified: 0
 # reuses in a loop verified: 45
@@ -16,23 +16,23 @@
 # allocating nothing verified: 6248
 # allocating nothing given the compiler's: 5989
 # allocating nothing not verified: 0
-# classes whose fields are set before they are read: 3943
+# classes whose fields are set before they are read: 3944
 # functions giving integers back early: 1365
 # generic functions checked once: 2163
 # generic functions checked per instance: 298
-# functions with their int ranges verified: 27980
+# functions with their int ranges verified: 27984
 # of them given bounds by relations between values that are not proven: 630
 # such bounds: 1810
 # functions with an assignment expression, their int ranges not checked: 292
-# int expressions with a range: 321232
-# functions with their int ranges verified, --int 64: 27659
-# functions with their int ranges verified, --int 32: 14007
+# int expressions with a range: 321264
+# functions with their int ranges verified, --int 64: 27663
+# functions with their int ranges verified, --int 32: 14011
 # programs run by the interpreter: 936
 # of them held to their expect line: 33
-# functions inferred the same: 50544
-# of them with something to infer: 16792
+# functions inferred the same: 50551
+# of them with something to infer: 16794
 # definitions left to the compiler's inference: 10
-# programs of tests/cases: 1083
+# programs of tests/cases: 1084
 # of them with every function in the slice and every claim verified: 476
 # of these with none given the compiler's word: 19
 # of these with no opaque part: 17
@@ -227,6 +227,7 @@ tests/cases/dynamic_bytes_objects.py: accepted 48, outside 1, raise sets 8/40, f
 tests/cases/dynamic_call_errors.py: accepted 20, outside 0, raise sets 17/3, frames 20/0, levels 9/0, no allocation 9/0, ranges 1/0
 tests/cases/dynamic_callee_keeps.py: accepted 19, outside 6, raise sets 2/17, frames 19/0, levels 2/0, no allocation 1/0, ranges 14/0
 tests/cases/dynamic_chain_raises.py: accepted 19, outside 5, raise sets 1/18, frames 19/0, levels 1/1, ranges 4/9
+tests/cases/dynamic_class_as_function.py: accepted 4, outside 3, raise sets 0/4, frames 4/0, ranges 4/0
 tests/cases/dynamic_class_call_errors.py: accepted 11, outside 1, raise sets 5/6, frames 8/3, levels 5/0, no allocation 1/0, ranges 5/0
 tests/cases/dynamic_copy_frozen.py: accepted 19, outside 0, raise sets 1/18, frames 17/2, levels 1/1, no allocation 0/1, ranges 5/0
 tests/cases/dynamic_cpp.py: accepted 7, outside 0, raise sets 0/7, frames 7/0, ranges 3/0
