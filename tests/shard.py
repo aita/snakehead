@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 """One part of a test's list: `--shard K/N` (K from 1 to N), for the slow tests.
 
-A test that takes the option runs every N-th item of its list, from the K-th: the N parts are
+A test that takes the option runs every N-th item of its list, from the K-th, or, where it says how long the
+items take, those dealt to the K-th part (the longest first, each to the part with the least so far): the N parts are
 disjoint and together are the whole list, and each takes about as long as the others. The parts run
 on different machines (the CI), or at once on one: a test's build directories are named after its
 part, as two builds into one directory wait for each other.
@@ -9,7 +10,7 @@ part, as two builds into one directory wait for each other.
 from __future__ import annotations
 
 import argparse
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import NamedTuple, TypeVar
 
@@ -20,9 +21,20 @@ class Shard(NamedTuple):
     k: int = 1
     n: int = 1
 
-    def of(self, items: Sequence[T]) -> list[T]:
-        """This part of [items]; an empty part is an error, not a test that passes."""
-        part = list(items[self.k - 1::self.n])
+    def of(self, items: Sequence[T], seconds: Callable[[T], float] | None = None) -> list[T]:
+        """This part of [items], in their order; an empty part is an error, not a test that passes.
+        [seconds]: about how long an item takes, the same answer on every machine."""
+        if seconds is None:
+            part = list(items[self.k - 1::self.n])
+        else:
+            load = [0.0] * self.n
+            mine = []
+            for i in sorted(range(len(items)), key=lambda i: (-seconds(items[i]), i)):
+                least = load.index(min(load))
+                load[least] += seconds(items[i])
+                if least == self.k - 1:
+                    mine.append(i)
+            part = [items[i] for i in sorted(mine)]
         if not part:
             raise SystemExit(f"--shard {self.k}/{self.n}: nothing to run (the list has {len(items)} items)")
         return part
