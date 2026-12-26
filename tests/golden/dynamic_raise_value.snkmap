@@ -42,16 +42,16 @@ f 110 144 45 caused
 165 27 P().go(i)
 l 164 168
 170 29 print(type(e).__name__, e, repr(e.__cause__), e.__suppress_context__)
-l 169 178
-182 36 try:
-183 37 try:
-184 38 [].pop()
+l 169 176
+180 36 try:
+181 37 try:
+182 38 [].pop()
+l 182 183
+184 40 again(z)
 l 184 185
-186 40 again(z)
-l 186 187
-l 183 188
-190 42 print(e, e.__context__)
-l 189 196
-199 54 print(caused(None), caused(KeyError(1)), caused(3))
-f 148 213 1 <module>
-217 25 for i in range(5):
+l 181 186
+188 42 print(e, e.__context__)
+l 187 193
+196 54 print(caused(None), caused(KeyError(1)), caused(3))
+f 148 207 1 <module>
+211 25 for i in range(5):

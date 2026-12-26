@@ -37,14 +37,14 @@ void t0()
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (Int) part_struct_value5_2, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (Int) tmp_11, (bytes) tmp_12,
-            (std::tuple<Int, bytes, Int, Int, Int>) part_struct_struct_5, (str) tmp_16,
+            (std::tuple<Int, bytes, Int, Int, Int>) part_struct_struct_4, (str) tmp_16,
             (str) tmp_17, (std::tuple<Int, bytes, Int, Int, Int>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
             (list<std::tuple<Int, bytes, Int, Int, Int>>) part_struct_all,
             (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Int) tmp_18, (Int) tmp_23,
-            (Iterator<std::tuple<Int, bytes, Int, Int, Int>>*) part_struct_struct_6,
+            (Iterator<std::tuple<Int, bytes, Int, Int, Int>>*) part_struct_struct_5,
             (Iterator<std::tuple<Int, bytes, Int, Int, Int>>*) generator_1, (str) tmp_28);
 
     SNK_TRY {
@@ -157,7 +157,6 @@ void t0()
         Int _int_8 = ::snk::struct_::_int(part_struct_value5_2, "Q", 8, false);  SNK_CHECK(41);
         py::structs::write_int(part_struct_buffer_3, part_struct_at_3 + 16, 8, true, _int_8);
                 SNK_DROP(part_struct_buffer_3);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L43: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -187,11 +186,11 @@ void t0()
         Int tmp_14 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 8, 8, true);
         Int tmp_15 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 16, 8, true);
                 SNK_DROP(part_struct_buffer_4);
-        std::tuple<Int, bytes, Int, Int, Int> part_struct_struct_5 =
+        std::tuple<Int, bytes, Int, Int, Int> part_struct_struct_4 =
                 std::tuple<Int, bytes, Int, Int, Int>{tmp_11, tmp_12, tmp_13, tmp_14, tmp_15};
-                SNK_KEEP(part_struct_struct_5); SNK_DROP(tmp_12);
-        str tmp_16 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_16); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(46);
+                SNK_KEEP(part_struct_struct_4); SNK_DROP(tmp_12);
+        str tmp_16 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_16); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(46);
         py::print(tmp_16);  SNK_DROP(tmp_16); SNK_CHECK_GC(46);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L48: print(e)
@@ -264,11 +263,11 @@ void t0()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<Int, bytes, Int, Int, Int>>* part_struct_struct_6 =
+        Iterator<std::tuple<Int, bytes, Int, Int, Int>>* part_struct_struct_5 =
                 py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::tuple<Int, bytes, Int, Int, Int>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::tuple<Int, bytes, Int, Int, Int>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(50);
                 py::print(x);  SNK_CHECK(51);
@@ -294,12 +293,12 @@ void t1()
             (std::pair<bytes, double>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
             (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
             (bytearray) part_struct_buffer_4, (bytes) tmp_5,
-            (std::pair<bytes, double>) part_struct_struct_5, (str) tmp_7,
+            (std::pair<bytes, double>) part_struct_struct_4, (str) tmp_7,
             (std::pair<bytes, double>) x, (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::pair<bytes, double>>) part_struct_all, (Int) part_struct_record_from_1,
             (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
             (Int) part_struct_record_big_1,
-            (Iterator<std::pair<bytes, double>>*) part_struct_struct_6,
+            (Iterator<std::pair<bytes, double>>*) part_struct_struct_5,
             (Iterator<std::pair<bytes, double>>*) generator_1, (str) tmp_12);
 
     SNK_TRY {
@@ -370,7 +369,6 @@ void t1()
                 py::bytes_literal<"\227">());  SNK_GC();
         py::structs::write_float(part_struct_buffer_3, part_struct_at_3 + 8, 8, true, 1.5);
                 SNK_DROP(part_struct_buffer_3); SNK_CHECK_GC(66);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L68: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -396,10 +394,10 @@ void t1()
                 SNK_KEEP(tmp_5); SNK_GC();
         double tmp_6 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4 + 8, 8, true);
                 SNK_DROP(part_struct_buffer_4);
-        std::pair<bytes, double> part_struct_struct_5 = std::pair<bytes, double>{tmp_5, tmp_6};
-                SNK_KEEP(part_struct_struct_5); SNK_DROP(tmp_5);
-        py::print(str(py::repr_text(part_struct_struct_5)));
-                SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(71);
+        std::pair<bytes, double> part_struct_struct_4 = std::pair<bytes, double>{tmp_5, tmp_6};
+                SNK_KEEP(part_struct_struct_4); SNK_DROP(tmp_5);
+        py::print(str(py::repr_text(part_struct_struct_4)));
+                SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(71);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L73: print(e)
         str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(73);
@@ -457,10 +455,10 @@ void t1()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::pair<bytes, double>>* part_struct_struct_6 = py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::pair<bytes, double>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+        Iterator<std::pair<bytes, double>>* part_struct_struct_5 = py::iter_list(part_struct_all);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::pair<bytes, double>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(75);
                 py::print(x);  SNK_CHECK(76);
@@ -485,12 +483,12 @@ void t2()
             (bytes) tmp_4, (std::pair<Int, bytes>) part_struct_struct_3, (Int) snk_u,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (str) print_arg0_2, (bytearray) part_struct_buffer_4, (Int) tmp_5, (bytes) tmp_6,
-            (std::pair<Int, bytes>) part_struct_struct_5, (str) tmp_7, (str) tmp_8,
+            (std::pair<Int, bytes>) part_struct_struct_4, (str) tmp_7, (str) tmp_8,
             (std::pair<Int, bytes>) x, (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::pair<Int, bytes>>) part_struct_all, (Int) part_struct_record_from_1,
             (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
             (Int) part_struct_record_big_1, (Int) tmp_9, (Int) tmp_11,
-            (Iterator<std::pair<Int, bytes>>*) part_struct_struct_6,
+            (Iterator<std::pair<Int, bytes>>*) part_struct_struct_5,
             (Iterator<std::pair<Int, bytes>>*) generator_1, (str) tmp_13);
 
     SNK_TRY {
@@ -564,7 +562,6 @@ void t2()
         py::structs::write_int(part_struct_buffer_3, part_struct_at_3, 4, false, _int_2);
         py::structs::write_pascal(part_struct_buffer_3, part_struct_at_3 + 4, 1,
                 py::bytes_literal<"X\273\277,\340">());  SNK_DROP(part_struct_buffer_3); SNK_GC();
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L93: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -588,10 +585,10 @@ void t2()
                 SNK_KEEP(tmp_5);
         bytes tmp_6 = py::structs::read_pascal(part_struct_buffer_4, part_struct_at_4 + 4, 1);
                 SNK_KEEP(tmp_6); SNK_DROP(part_struct_buffer_4); SNK_GC();
-        std::pair<Int, bytes> part_struct_struct_5 = std::pair<Int, bytes>{tmp_5, tmp_6};
-                SNK_KEEP(part_struct_struct_5); SNK_DROP(tmp_6);
-        str tmp_7 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_7); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(96);
+        std::pair<Int, bytes> part_struct_struct_4 = std::pair<Int, bytes>{tmp_5, tmp_6};
+                SNK_KEEP(part_struct_struct_4); SNK_DROP(tmp_6);
+        str tmp_7 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_7); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(96);
         py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(96);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L98: print(e)
@@ -650,10 +647,10 @@ void t2()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::pair<Int, bytes>>* part_struct_struct_6 = py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::pair<Int, bytes>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+        Iterator<std::pair<Int, bytes>>* part_struct_struct_5 = py::iter_list(part_struct_all);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::pair<Int, bytes>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(100);
                 py::print(x);  SNK_CHECK(101);
@@ -680,13 +677,13 @@ void t3()
             (Int) snk_u, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
             (bytearray) part_struct_buffer_3, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (Int) tmp_9, (Int) tmp_10, (bytes) tmp_11,
-            (std::tuple<Int, Int, bytes, Int>) part_struct_struct_5, (str) tmp_13, (str) tmp_14,
+            (std::tuple<Int, Int, bytes, Int>) part_struct_struct_4, (str) tmp_13, (str) tmp_14,
             (std::tuple<Int, Int, bytes, Int>) x, (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::tuple<Int, Int, bytes, Int>>) part_struct_all,
             (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Int) tmp_15, (Int) tmp_16, (Int) tmp_19, (Int) tmp_20,
-            (Iterator<std::tuple<Int, Int, bytes, Int>>*) part_struct_struct_6,
+            (Iterator<std::tuple<Int, Int, bytes, Int>>*) part_struct_struct_5,
             (Iterator<std::tuple<Int, Int, bytes, Int>>*) generator_1, (str) tmp_23);
 
     SNK_TRY {
@@ -787,7 +784,6 @@ void t3()
         Int _int_6 = ::snk::struct_::_int(0, "l", 4, true);  SNK_CHECK(116);
         py::structs::write_int(part_struct_buffer_3, part_struct_at_3 + 17, 4, false, _int_6);
                 SNK_DROP(part_struct_buffer_3);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L118: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -817,11 +813,11 @@ void t3()
                 SNK_KEEP(tmp_11); SNK_GC();
         Int tmp_12 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4 + 17, 4, false);
                 SNK_DROP(part_struct_buffer_4);
-        std::tuple<Int, Int, bytes, Int> part_struct_struct_5 =
+        std::tuple<Int, Int, bytes, Int> part_struct_struct_4 =
                 std::tuple<Int, Int, bytes, Int>{tmp_9, tmp_10, tmp_11, tmp_12};
-                SNK_KEEP(part_struct_struct_5); SNK_DROP(tmp_11);
-        str tmp_13 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_13); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(121);
+                SNK_KEEP(part_struct_struct_4); SNK_DROP(tmp_11);
+        str tmp_13 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_13); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(121);
         py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(121);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L123: print(e)
@@ -892,11 +888,11 @@ void t3()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<Int, Int, bytes, Int>>* part_struct_struct_6 =
+        Iterator<std::tuple<Int, Int, bytes, Int>>* part_struct_struct_5 =
                 py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::tuple<Int, Int, bytes, Int>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::tuple<Int, Int, bytes, Int>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(125);
                 py::print(x);  SNK_CHECK(126);
@@ -920,13 +916,13 @@ void t4()
             (std::tuple<double, Int, Int, Int, double, double>) part_struct_struct_3, (Int) snk_u,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (str) print_arg0_2, (bytearray) part_struct_buffer_4,
-            (std::tuple<double, Int, Int, Int, double, double>) part_struct_struct_5, (str) tmp_19,
+            (std::tuple<double, Int, Int, Int, double, double>) part_struct_struct_4, (str) tmp_19,
             (str) tmp_20, (std::tuple<double, Int, Int, Int, double, double>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
             (list<std::tuple<double, Int, Int, Int, double, double>>) part_struct_all,
             (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Iterator<std::tuple<double, Int, Int, Int, double, double>>*) part_struct_struct_6,
+            (Iterator<std::tuple<double, Int, Int, Int, double, double>>*) part_struct_struct_5,
             (Iterator<std::tuple<double, Int, Int, Int, double, double>>*) generator_1,
             (str) tmp_33);
 
@@ -1030,7 +1026,6 @@ void t4()
                 SNK_CHECK_GC(141);
         py::structs::write_float(part_struct_buffer_3, part_struct_at_3 + 24, 4, true,
                 part_struct_value6_2);  SNK_DROP(part_struct_buffer_3); SNK_CHECK_GC(141);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L143: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -1060,11 +1055,11 @@ void t4()
                 true);
         double tmp_18 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4 + 24, 4,
                 true);  SNK_DROP(part_struct_buffer_4);
-        std::tuple<double, Int, Int, Int, double, double> part_struct_struct_5 =
+        std::tuple<double, Int, Int, Int, double, double> part_struct_struct_4 =
                 std::tuple<double, Int, Int, Int, double, double>{tmp_13, tmp_14, tmp_15, tmp_16,
-                tmp_17, tmp_18};  SNK_KEEP(part_struct_struct_5);
-        str tmp_19 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_19); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(146);
+                tmp_17, tmp_18};  SNK_KEEP(part_struct_struct_4);
+        str tmp_19 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_19); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(146);
         py::print(tmp_19);  SNK_DROP(tmp_19); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L148: print(e)
@@ -1142,11 +1137,11 @@ void t4()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<double, Int, Int, Int, double, double>>* part_struct_struct_6 =
+        Iterator<std::tuple<double, Int, Int, Int, double, double>>* part_struct_struct_5 =
                 py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<double, Int, Int, Int, double, double>>* generator_1 =
-                part_struct_struct_6;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+                part_struct_struct_5;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(150);
                 py::print(x);  SNK_CHECK(151);
@@ -1169,11 +1164,11 @@ void t5()
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
             (std::tuple<Int>) part_struct_struct_3, (Int) snk_u, (str) print_arg0, (list<Int>) comp,
             (bytearray) buf, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
-            (std::tuple<Int>) part_struct_struct_5, (str) tmp_1, (str) tmp_2, (std::tuple<Int>) x,
+            (std::tuple<Int>) part_struct_struct_4, (str) tmp_1, (str) tmp_2, (std::tuple<Int>) x,
             (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::tuple<Int>>) part_struct_all, (Int) part_struct_record_from_1,
             (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
-            (Int) part_struct_record_big_1, (Iterator<std::tuple<Int>>*) part_struct_struct_6,
+            (Int) part_struct_record_big_1, (Iterator<std::tuple<Int>>*) part_struct_struct_5,
             (Iterator<std::tuple<Int>>*) generator_1, (str) tmp_3);
 
     SNK_TRY {
@@ -1232,7 +1227,6 @@ void t5()
                     _into_start_1.low_bits() & 281474976710655ULL);
         }
         py::structs::write_int(part_struct_buffer_3, part_struct_at_3, 2, true, 1);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L168: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -1252,11 +1246,11 @@ void t5()
                     SNK_CHECK(171);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        std::tuple<Int> part_struct_struct_5 =
+        std::tuple<Int> part_struct_struct_4 =
                 std::tuple<Int>{py::structs::read_int(part_struct_buffer_4, part_struct_at_4, 2,
-                true)};  SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_buffer_4);
-        str tmp_1 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_1); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(171);
+                true)};  SNK_KEEP(part_struct_struct_4); SNK_DROP(part_struct_buffer_4);
+        str tmp_1 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_1); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(171);
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L173: print(e)
@@ -1311,10 +1305,10 @@ void t5()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<Int>>* part_struct_struct_6 = py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::tuple<Int>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+        Iterator<std::tuple<Int>>* part_struct_struct_5 = py::iter_list(part_struct_all);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::tuple<Int>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(175);
                 py::print(x);  SNK_CHECK(176);
@@ -1338,13 +1332,13 @@ void t6()
             (std::tuple<double, double, Int, Int, double>) part_struct_struct_3, (Int) snk_u,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (str) print_arg0_2, (bytearray) part_struct_buffer_4,
-            (std::tuple<double, double, Int, Int, double>) part_struct_struct_5, (str) tmp_16,
+            (std::tuple<double, double, Int, Int, double>) part_struct_struct_4, (str) tmp_16,
             (str) tmp_17, (std::tuple<double, double, Int, Int, double>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
             (list<std::tuple<double, double, Int, Int, double>>) part_struct_all,
             (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Iterator<std::tuple<double, double, Int, Int, double>>*) part_struct_struct_6,
+            (Iterator<std::tuple<double, double, Int, Int, double>>*) part_struct_struct_5,
             (Iterator<std::tuple<double, double, Int, Int, double>>*) generator_1, (str) tmp_28);
 
     SNK_TRY {
@@ -1438,7 +1432,6 @@ void t6()
         py::structs::write_int(part_struct_buffer_3, part_struct_at_3 + 12, 4, true, _int_4);
         py::structs::write_float(part_struct_buffer_3, part_struct_at_3 + 16, 8, true,
                 part_struct_value5_2);  SNK_DROP(part_struct_buffer_3); SNK_CHECK_GC(191);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L193: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -1465,11 +1458,11 @@ void t6()
         Int tmp_14 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4 + 12, 4, true);
         double tmp_15 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4 + 16, 8,
                 true);  SNK_DROP(part_struct_buffer_4);
-        std::tuple<double, double, Int, Int, double> part_struct_struct_5 =
+        std::tuple<double, double, Int, Int, double> part_struct_struct_4 =
                 std::tuple<double, double, Int, Int, double>{tmp_11, tmp_12, tmp_13, tmp_14,
-                tmp_15};  SNK_KEEP(part_struct_struct_5);
-        str tmp_16 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_16); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(196);
+                tmp_15};  SNK_KEEP(part_struct_struct_4);
+        str tmp_16 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_16); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(196);
         py::print(tmp_16);  SNK_DROP(tmp_16); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L198: print(e)
@@ -1543,11 +1536,11 @@ void t6()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<double, double, Int, Int, double>>* part_struct_struct_6 =
+        Iterator<std::tuple<double, double, Int, Int, double>>* part_struct_struct_5 =
                 py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::tuple<double, double, Int, Int, double>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::tuple<double, double, Int, Int, double>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(200);
                 py::print(x);  SNK_CHECK(201);
@@ -1763,13 +1756,13 @@ void t8()
             (std::tuple<Int, double, double, double>) part_struct_struct_3, (Int) snk_u,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (str) print_arg0_2, (bytearray) part_struct_buffer_4,
-            (std::tuple<Int, double, double, double>) part_struct_struct_5, (str) tmp_13,
+            (std::tuple<Int, double, double, double>) part_struct_struct_4, (str) tmp_13,
             (str) tmp_14, (std::tuple<Int, double, double, double>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
             (list<std::tuple<Int, double, double, double>>) part_struct_all,
             (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Iterator<std::tuple<Int, double, double, double>>*) part_struct_struct_6,
+            (Iterator<std::tuple<Int, double, double, double>>*) part_struct_struct_5,
             (Iterator<std::tuple<Int, double, double, double>>*) generator_1, (str) tmp_23);
 
     SNK_TRY {
@@ -1850,7 +1843,6 @@ void t8()
                 SNK_CHECK_GC(241);
         py::structs::write_float(part_struct_buffer_3, part_struct_at_3 + 24, 8, true, 0.0);
                 SNK_DROP(part_struct_buffer_3); SNK_CHECK_GC(241);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L243: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -1877,11 +1869,11 @@ void t8()
                 true);
         double tmp_12 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4 + 24, 8,
                 true);  SNK_DROP(part_struct_buffer_4);
-        std::tuple<Int, double, double, double> part_struct_struct_5 =
+        std::tuple<Int, double, double, double> part_struct_struct_4 =
                 std::tuple<Int, double, double, double>{tmp_9, tmp_10, tmp_11, tmp_12};
-                SNK_KEEP(part_struct_struct_5);
-        str tmp_13 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_13); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(246);
+                SNK_KEEP(part_struct_struct_4);
+        str tmp_13 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_13); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(246);
         py::print(tmp_13);  SNK_DROP(tmp_13); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L248: print(e)
@@ -1950,11 +1942,11 @@ void t8()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<Int, double, double, double>>* part_struct_struct_6 =
+        Iterator<std::tuple<Int, double, double, double>>* part_struct_struct_5 =
                 py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::tuple<Int, double, double, double>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::tuple<Int, double, double, double>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(250);
                 py::print(x);  SNK_CHECK(251);
@@ -2271,12 +2263,12 @@ void t10()
             (bytes) b, (std::pair<double, Int>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
             (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (Int) part_struct_value2_2, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
-            (std::pair<double, Int>) part_struct_struct_5, (str) tmp_7, (str) tmp_8,
+            (std::pair<double, Int>) part_struct_struct_4, (str) tmp_7, (str) tmp_8,
             (std::pair<double, Int>) x, (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::pair<double, Int>>) part_struct_all, (Int) part_struct_record_from_1,
             (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
             (Int) part_struct_record_big_1,
-            (Iterator<std::pair<double, Int>>*) part_struct_struct_6,
+            (Iterator<std::pair<double, Int>>*) part_struct_struct_5,
             (Iterator<std::pair<double, Int>>*) generator_1, (str) tmp_13);
 
     SNK_TRY {
@@ -2355,7 +2347,6 @@ void t10()
         Int _int_2 = ::snk::struct_::_int(part_struct_value2_2, "Q", 8, false);  SNK_CHECK(291);
         py::structs::write_int(part_struct_buffer_3, part_struct_at_3 + 8, 8, true, _int_2);
                 SNK_DROP(part_struct_buffer_3);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L293: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -2378,10 +2369,10 @@ void t10()
         double tmp_5 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4, 4, true);
         Int tmp_6 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 8, 8, true);
                 SNK_DROP(part_struct_buffer_4);
-        std::pair<double, Int> part_struct_struct_5 = std::pair<double, Int>{tmp_5, tmp_6};
-                SNK_KEEP(part_struct_struct_5);
-        str tmp_7 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_7); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(296);
+        std::pair<double, Int> part_struct_struct_4 = std::pair<double, Int>{tmp_5, tmp_6};
+                SNK_KEEP(part_struct_struct_4);
+        str tmp_7 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_7); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(296);
         py::print(tmp_7);  SNK_DROP(tmp_7); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L298: print(e)
@@ -2440,10 +2431,10 @@ void t10()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::pair<double, Int>>* part_struct_struct_6 = py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::pair<double, Int>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+        Iterator<std::pair<double, Int>>* part_struct_struct_5 = py::iter_list(part_struct_all);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::pair<double, Int>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(300);
                 py::print(x);  SNK_CHECK(301);
@@ -2469,11 +2460,11 @@ void t11()
             (Int) part_struct_at_2, (std::tuple<bytes>) part_struct_struct_3, (Int) snk_u,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (bytes) _char_2, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
-            (std::tuple<bytes>) part_struct_struct_5, (str) tmp_1, (std::tuple<bytes>) x,
+            (std::tuple<bytes>) part_struct_struct_4, (str) tmp_1, (std::tuple<bytes>) x,
             (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::tuple<bytes>>) part_struct_all, (Int) part_struct_record_from_1,
             (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
-            (Int) part_struct_record_big_1, (Iterator<std::tuple<bytes>>*) part_struct_struct_6,
+            (Int) part_struct_record_big_1, (Iterator<std::tuple<bytes>>*) part_struct_struct_5,
             (Iterator<std::tuple<bytes>>*) generator_1, (str) tmp_2);
 
     SNK_TRY {
@@ -2540,7 +2531,6 @@ void t11()
                 SNK_KEEP(_char_2); SNK_CHECK_GC(316);
         py::structs::write_bytes(part_struct_buffer_3, part_struct_at_3, 1, _char_2);
                 SNK_DROP(_char_2, part_struct_buffer_3); SNK_GC();
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L318: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -2560,11 +2550,11 @@ void t11()
                     SNK_CHECK(321);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        std::tuple<bytes> part_struct_struct_5 =
+        std::tuple<bytes> part_struct_struct_4 =
                 std::tuple<bytes>{py::structs::read_bytes(part_struct_buffer_4, part_struct_at_4,
-                1)};  SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_buffer_4); SNK_GC();
-        py::print(str(py::repr_text(part_struct_struct_5)));
-                SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(321);
+                1)};  SNK_KEEP(part_struct_struct_4); SNK_DROP(part_struct_buffer_4); SNK_GC();
+        py::print(str(py::repr_text(part_struct_struct_4)));
+                SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(321);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L323: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(323);
@@ -2618,10 +2608,10 @@ void t11()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<bytes>>* part_struct_struct_6 = py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::tuple<bytes>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+        Iterator<std::tuple<bytes>>* part_struct_struct_5 = py::iter_list(part_struct_all);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::tuple<bytes>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(325);
                 py::print(x);  SNK_CHECK(326);
@@ -2644,12 +2634,12 @@ void t12()
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
             (std::pair<double, double>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
             (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
-            (bytearray) part_struct_buffer_4, (std::pair<double, double>) part_struct_struct_5,
+            (bytearray) part_struct_buffer_4, (std::pair<double, double>) part_struct_struct_4,
             (str) tmp_7, (std::pair<double, double>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5, (list<std::pair<double, double>>) part_struct_all,
             (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Iterator<std::pair<double, double>>*) part_struct_struct_6,
+            (Iterator<std::pair<double, double>>*) part_struct_struct_5,
             (Iterator<std::pair<double, double>>*) generator_1, (str) tmp_12);
 
     SNK_TRY {
@@ -2718,7 +2708,6 @@ void t12()
                 SNK_CHECK_GC(341);
         py::structs::write_float(part_struct_buffer_3, part_struct_at_3 + 8, 8, true,
                 part_struct_value2_2);  SNK_DROP(part_struct_buffer_3); SNK_CHECK_GC(341);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L343: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -2741,10 +2730,10 @@ void t12()
         double tmp_5 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4, 2, true);
         double tmp_6 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4 + 8, 8, true);
                 SNK_DROP(part_struct_buffer_4);
-        std::pair<double, double> part_struct_struct_5 = std::pair<double, double>{tmp_5, tmp_6};
-                SNK_KEEP(part_struct_struct_5);
-        py::print(str(py::repr_text(part_struct_struct_5)));
-                SNK_DROP(part_struct_struct_5); SNK_GC();
+        std::pair<double, double> part_struct_struct_4 = std::pair<double, double>{tmp_5, tmp_6};
+                SNK_KEEP(part_struct_struct_4);
+        py::print(str(py::repr_text(part_struct_struct_4)));
+                SNK_DROP(part_struct_struct_4); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L348: print(e)
         str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(348);
@@ -2802,10 +2791,10 @@ void t12()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::pair<double, double>>* part_struct_struct_6 = py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::pair<double, double>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+        Iterator<std::pair<double, double>>* part_struct_struct_5 = py::iter_list(part_struct_all);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::pair<double, double>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(350);
                 py::print(x);
@@ -2833,7 +2822,7 @@ void t13()
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (str) print_arg0_2, (bytearray) part_struct_buffer_4, (Int) tmp_13, (Int) tmp_14,
             (Int) tmp_15, (bytes) tmp_16, (bytes) tmp_18,
-            (std::tuple<Int, Int, Int, bytes, double, bytes>) part_struct_struct_5, (str) tmp_19,
+            (std::tuple<Int, Int, Int, bytes, double, bytes>) part_struct_struct_4, (str) tmp_19,
             (str) tmp_20, (std::tuple<Int, Int, Int, bytes, double, bytes>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
             (list<std::tuple<Int, Int, Int, bytes, double, bytes>>) part_struct_all,
@@ -2841,7 +2830,7 @@ void t13()
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Int) tmp_21, (Int) tmp_22, (Int) tmp_23, (bytes) tmp_24, (Int) tmp_27, (Int) tmp_28,
             (Int) tmp_29, (bytes) tmp_30,
-            (Iterator<std::tuple<Int, Int, Int, bytes, double, bytes>>*) part_struct_struct_6,
+            (Iterator<std::tuple<Int, Int, Int, bytes, double, bytes>>*) part_struct_struct_5,
             (Iterator<std::tuple<Int, Int, Int, bytes, double, bytes>>*) generator_1, (str) tmp_33);
 
     SNK_TRY {
@@ -2949,7 +2938,6 @@ void t13()
                 SNK_CHECK_GC(366);
         py::structs::write_bytes(part_struct_buffer_3, part_struct_at_3 + 17, 2,
                 py::bytes_literal<"">());  SNK_DROP(part_struct_buffer_3); SNK_GC();
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L368: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -2983,11 +2971,11 @@ void t13()
                 true);
         bytes tmp_18 = py::structs::read_bytes(part_struct_buffer_4, part_struct_at_4 + 17, 2);
                 SNK_KEEP(tmp_18); SNK_DROP(part_struct_buffer_4); SNK_GC();
-        std::tuple<Int, Int, Int, bytes, double, bytes> part_struct_struct_5 =
+        std::tuple<Int, Int, Int, bytes, double, bytes> part_struct_struct_4 =
                 std::tuple<Int, Int, Int, bytes, double, bytes>{tmp_13, tmp_14, tmp_15, tmp_16,
-                tmp_17, tmp_18};  SNK_KEEP(part_struct_struct_5); SNK_DROP(tmp_16, tmp_18);
-        str tmp_19 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_19); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(371);
+                tmp_17, tmp_18};  SNK_KEEP(part_struct_struct_4); SNK_DROP(tmp_16, tmp_18);
+        str tmp_19 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_19); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(371);
         py::print(tmp_19);  SNK_DROP(tmp_19); SNK_CHECK_GC(371);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L373: print(e)
@@ -3071,11 +3059,11 @@ void t13()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<Int, Int, Int, bytes, double, bytes>>* part_struct_struct_6 =
+        Iterator<std::tuple<Int, Int, Int, bytes, double, bytes>>* part_struct_struct_5 =
                 py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<Int, Int, Int, bytes, double, bytes>>* generator_1 =
-                part_struct_struct_6;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+                part_struct_struct_5;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(375);
                 py::print(x);  SNK_CHECK(376);
@@ -3098,11 +3086,11 @@ void t14()
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
             (std::tuple<double>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
             (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
-            (bytearray) part_struct_buffer_4, (std::tuple<double>) part_struct_struct_5,
+            (bytearray) part_struct_buffer_4, (std::tuple<double>) part_struct_struct_4,
             (str) tmp_1, (std::tuple<double>) x, (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::tuple<double>>) part_struct_all, (Int) part_struct_record_from_1,
             (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
-            (Int) part_struct_record_big_1, (Iterator<std::tuple<double>>*) part_struct_struct_6,
+            (Int) part_struct_record_big_1, (Iterator<std::tuple<double>>*) part_struct_struct_5,
             (Iterator<std::tuple<double>>*) generator_1, (str) tmp_2);
 
     SNK_TRY {
@@ -3167,7 +3155,6 @@ void t14()
                 py::bytes_literal<"">());  SNK_GC();
         py::structs::write_float(part_struct_buffer_3, part_struct_at_3, 4, true,
                 part_struct_value1_2);  SNK_DROP(part_struct_buffer_3); SNK_CHECK_GC(391);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L393: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -3189,11 +3176,11 @@ void t14()
                     py::small(part_struct_offset_2), 4);  SNK_CHECK(396);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        std::tuple<double> part_struct_struct_5 =
+        std::tuple<double> part_struct_struct_4 =
                 std::tuple<double>{py::structs::read_float(part_struct_buffer_4, part_struct_at_4,
-                4, true)};  SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_buffer_4);
-        py::print(str(py::repr_text(part_struct_struct_5)));
-                SNK_DROP(part_struct_struct_5); SNK_GC();
+                4, true)};  SNK_KEEP(part_struct_struct_4); SNK_DROP(part_struct_buffer_4);
+        py::print(str(py::repr_text(part_struct_struct_4)));
+                SNK_DROP(part_struct_struct_4); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L398: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(398);
@@ -3247,10 +3234,10 @@ void t14()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<double>>* part_struct_struct_6 = py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::tuple<double>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+        Iterator<std::tuple<double>>* part_struct_struct_5 = py::iter_list(part_struct_all);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::tuple<double>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(400);
                 py::print(x);
@@ -3274,13 +3261,13 @@ void t15()
             (std::tuple<Int, Int, Int, Int, double, double>) part_struct_struct_3, (Int) snk_u,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (str) print_arg0_2, (bytearray) part_struct_buffer_4,
-            (std::tuple<Int, Int, Int, Int, double, double>) part_struct_struct_5, (str) tmp_19,
+            (std::tuple<Int, Int, Int, Int, double, double>) part_struct_struct_4, (str) tmp_19,
             (str) tmp_20, (std::tuple<Int, Int, Int, Int, double, double>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
             (list<std::tuple<Int, Int, Int, Int, double, double>>) part_struct_all,
             (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Iterator<std::tuple<Int, Int, Int, Int, double, double>>*) part_struct_struct_6,
+            (Iterator<std::tuple<Int, Int, Int, Int, double, double>>*) part_struct_struct_5,
             (Iterator<std::tuple<Int, Int, Int, Int, double, double>>*) generator_1, (str) tmp_33);
 
     SNK_TRY {
@@ -3379,7 +3366,6 @@ void t15()
                 SNK_CHECK_GC(416);
         py::structs::write_float(part_struct_buffer_3, part_struct_at_3 + 6, 2, true, 65504.0);
                 SNK_DROP(part_struct_buffer_3); SNK_CHECK_GC(416);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L418: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -3407,11 +3393,11 @@ void t15()
                 true);
         double tmp_18 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4 + 6, 2,
                 true);  SNK_DROP(part_struct_buffer_4);
-        std::tuple<Int, Int, Int, Int, double, double> part_struct_struct_5 =
+        std::tuple<Int, Int, Int, Int, double, double> part_struct_struct_4 =
                 std::tuple<Int, Int, Int, Int, double, double>{tmp_13, tmp_14, tmp_15, tmp_16,
-                tmp_17, tmp_18};  SNK_KEEP(part_struct_struct_5);
-        str tmp_19 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_19); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(421);
+                tmp_17, tmp_18};  SNK_KEEP(part_struct_struct_4);
+        str tmp_19 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_19); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(421);
         py::print(tmp_19);  SNK_DROP(tmp_19); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L423: print(e)
@@ -3489,11 +3475,11 @@ void t15()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<Int, Int, Int, Int, double, double>>* part_struct_struct_6 =
+        Iterator<std::tuple<Int, Int, Int, Int, double, double>>* part_struct_struct_5 =
                 py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<Int, Int, Int, Int, double, double>>* generator_1 =
-                part_struct_struct_6;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+                part_struct_struct_5;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(425);
                 py::print(x);  SNK_CHECK(426);
@@ -3516,12 +3502,12 @@ void t16()
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
             (std::pair<double, Int>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
             (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
-            (bytearray) part_struct_buffer_4, (std::pair<double, Int>) part_struct_struct_5,
+            (bytearray) part_struct_buffer_4, (std::pair<double, Int>) part_struct_struct_4,
             (str) tmp_7, (str) tmp_8, (std::pair<double, Int>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5, (list<std::pair<double, Int>>) part_struct_all,
             (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Iterator<std::pair<double, Int>>*) part_struct_struct_6,
+            (Iterator<std::pair<double, Int>>*) part_struct_struct_5,
             (Iterator<std::pair<double, Int>>*) generator_1, (str) tmp_13);
 
     SNK_TRY {
@@ -3590,7 +3576,6 @@ void t16()
         Int _int_2 = ::snk::struct_::_int(9, "I", 4, false);  SNK_CHECK(441);
         py::structs::write_int(part_struct_buffer_3, part_struct_at_3 + 4, 4, true, _int_2);
                 SNK_DROP(part_struct_buffer_3);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L443: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -3615,10 +3600,10 @@ void t16()
         double tmp_5 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4, 4, true);
         Int tmp_6 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 4, 4, true);
                 SNK_DROP(part_struct_buffer_4);
-        std::pair<double, Int> part_struct_struct_5 = std::pair<double, Int>{tmp_5, tmp_6};
-                SNK_KEEP(part_struct_struct_5);
-        str tmp_7 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_7); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(446);
+        std::pair<double, Int> part_struct_struct_4 = std::pair<double, Int>{tmp_5, tmp_6};
+                SNK_KEEP(part_struct_struct_4);
+        str tmp_7 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_7); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(446);
         py::print(tmp_7);  SNK_DROP(tmp_7); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L448: print(e)
@@ -3677,10 +3662,10 @@ void t16()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::pair<double, Int>>* part_struct_struct_6 = py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::pair<double, Int>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+        Iterator<std::pair<double, Int>>* part_struct_struct_5 = py::iter_list(part_struct_all);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::pair<double, Int>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(450);
                 py::print(x);  SNK_CHECK(451);
@@ -3706,14 +3691,14 @@ void t17()
             (std::tuple<Int, double, bytes, Int, Int, Int>) part_struct_struct_3, (Int) snk_u,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (str) print_arg0_2, (bytearray) part_struct_buffer_4, (Int) tmp_13, (bytes) tmp_15,
-            (std::tuple<Int, double, bytes, Int, Int, Int>) part_struct_struct_5, (str) tmp_19,
+            (std::tuple<Int, double, bytes, Int, Int, Int>) part_struct_struct_4, (str) tmp_19,
             (str) tmp_20, (std::tuple<Int, double, bytes, Int, Int, Int>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
             (list<std::tuple<Int, double, bytes, Int, Int, Int>>) part_struct_all,
             (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Int) tmp_21, (Int) tmp_27,
-            (Iterator<std::tuple<Int, double, bytes, Int, Int, Int>>*) part_struct_struct_6,
+            (Iterator<std::tuple<Int, double, bytes, Int, Int, Int>>*) part_struct_struct_5,
             (Iterator<std::tuple<Int, double, bytes, Int, Int, Int>>*) generator_1, (str) tmp_33);
 
     SNK_TRY {
@@ -3828,7 +3813,6 @@ void t17()
                 SNK_CHECK(466);
         py::structs::write_int(part_struct_buffer_3, part_struct_at_3 + 15, 4, true, _int_8);
                 SNK_DROP(part_struct_buffer_3);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L468: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -3858,11 +3842,11 @@ void t17()
         Int tmp_17 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4 + 11, 4, true);
         Int tmp_18 = py::structs::read_int(part_struct_buffer_4, part_struct_at_4 + 15, 4, true);
                 SNK_DROP(part_struct_buffer_4);
-        std::tuple<Int, double, bytes, Int, Int, Int> part_struct_struct_5 =
+        std::tuple<Int, double, bytes, Int, Int, Int> part_struct_struct_4 =
                 std::tuple<Int, double, bytes, Int, Int, Int>{tmp_13, tmp_14, tmp_15, tmp_16,
-                tmp_17, tmp_18};  SNK_KEEP(part_struct_struct_5); SNK_DROP(tmp_15);
-        str tmp_19 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_19); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(471);
+                tmp_17, tmp_18};  SNK_KEEP(part_struct_struct_4); SNK_DROP(tmp_15);
+        str tmp_19 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_19); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(471);
         py::print(tmp_19);  SNK_DROP(tmp_19); SNK_CHECK_GC(471);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L473: print(e)
@@ -3940,11 +3924,11 @@ void t17()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<Int, double, bytes, Int, Int, Int>>* part_struct_struct_6 =
+        Iterator<std::tuple<Int, double, bytes, Int, Int, Int>>* part_struct_struct_5 =
                 py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::tuple<Int, double, bytes, Int, Int, Int>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::tuple<Int, double, bytes, Int, Int, Int>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(475);
                 py::print(x);  SNK_CHECK(476);
@@ -3970,13 +3954,13 @@ void t18()
             (std::tuple<double, bytes, double, double, double>) part_struct_struct_3, (Int) snk_u,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (str) print_arg0_2, (bytearray) part_struct_buffer_4, (bytes) tmp_12,
-            (std::tuple<double, bytes, double, double, double>) part_struct_struct_5, (str) tmp_16,
+            (std::tuple<double, bytes, double, double, double>) part_struct_struct_4, (str) tmp_16,
             (std::tuple<double, bytes, double, double, double>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
             (list<std::tuple<double, bytes, double, double, double>>) part_struct_all,
             (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Iterator<std::tuple<double, bytes, double, double, double>>*) part_struct_struct_6,
+            (Iterator<std::tuple<double, bytes, double, double, double>>*) part_struct_struct_5,
             (Iterator<std::tuple<double, bytes, double, double, double>>*) generator_1,
             (str) tmp_27);
 
@@ -4067,7 +4051,6 @@ void t18()
                 SNK_CHECK_GC(491);
         py::structs::write_float(part_struct_buffer_3, part_struct_at_3 + 11, 4, false, 0.1);
                 SNK_DROP(part_struct_buffer_3); SNK_CHECK_GC(491);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L493: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -4098,11 +4081,11 @@ void t18()
                 false);
         double tmp_15 = py::structs::read_float(part_struct_buffer_4, part_struct_at_4 + 11, 4,
                 false);  SNK_DROP(part_struct_buffer_4);
-        std::tuple<double, bytes, double, double, double> part_struct_struct_5 =
+        std::tuple<double, bytes, double, double, double> part_struct_struct_4 =
                 std::tuple<double, bytes, double, double, double>{tmp_11, tmp_12, tmp_13, tmp_14,
-                tmp_15};  SNK_KEEP(part_struct_struct_5); SNK_DROP(tmp_12);
-        py::print(str(py::repr_text(part_struct_struct_5)));
-                SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(496);
+                tmp_15};  SNK_KEEP(part_struct_struct_4); SNK_DROP(tmp_12);
+        py::print(str(py::repr_text(part_struct_struct_4)));
+                SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(496);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L498: print(e)
         str tmp_16 = py::exception_str(e);  SNK_KEEP(tmp_16); SNK_CHECK_GC(498);
@@ -4175,11 +4158,11 @@ void t18()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<double, bytes, double, double, double>>* part_struct_struct_6 =
+        Iterator<std::tuple<double, bytes, double, double, double>>* part_struct_struct_5 =
                 py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<double, bytes, double, double, double>>* generator_1 =
-                part_struct_struct_6;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+                part_struct_struct_5;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(500);
                 py::print(x);  SNK_CHECK(501);
@@ -4208,7 +4191,7 @@ void t19()
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (bytes) _char_3, (bytes) _char_4, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (Int) tmp_15, (Int) tmp_16, (Int) tmp_17, (Int) tmp_18, (bytes) tmp_20, (bytes) tmp_21,
-            (std::tuple<Int, Int, Int, Int, bool, bytes, bytes>) part_struct_struct_5, (str) tmp_22,
+            (std::tuple<Int, Int, Int, Int, bool, bytes, bytes>) part_struct_struct_4, (str) tmp_22,
             (str) tmp_23, (std::tuple<Int, Int, Int, Int, bool, bytes, bytes>) x,
             (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>>) part_struct_all,
@@ -4216,7 +4199,7 @@ void t19()
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Int) tmp_24, (Int) tmp_25, (Int) tmp_26, (Int) tmp_27, (bytes) tmp_29, (Int) tmp_31,
             (Int) tmp_32, (Int) tmp_33, (Int) tmp_34, (bytes) tmp_36,
-            (Iterator<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>>*) part_struct_struct_6,
+            (Iterator<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>>*) part_struct_struct_5,
             (Iterator<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>>*) generator_1,
             (str) tmp_38);
 
@@ -4352,7 +4335,6 @@ void t19()
                 SNK_KEEP(_char_4); SNK_CHECK_GC(516);
         py::structs::write_bytes(part_struct_buffer_3, part_struct_at_3 + 15, 1, _char_4);
                 SNK_DROP(_char_4, part_struct_buffer_3); SNK_GC();
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L518: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -4385,11 +4367,11 @@ void t19()
                 SNK_KEEP(tmp_20); SNK_GC();
         bytes tmp_21 = py::structs::read_bytes(part_struct_buffer_4, part_struct_at_4 + 15, 1);
                 SNK_KEEP(tmp_21); SNK_DROP(part_struct_buffer_4); SNK_GC();
-        std::tuple<Int, Int, Int, Int, bool, bytes, bytes> part_struct_struct_5 =
+        std::tuple<Int, Int, Int, Int, bool, bytes, bytes> part_struct_struct_4 =
                 std::tuple<Int, Int, Int, Int, bool, bytes, bytes>{tmp_15, tmp_16, tmp_17, tmp_18,
-                tmp_19, tmp_20, tmp_21};  SNK_KEEP(part_struct_struct_5); SNK_DROP(tmp_20, tmp_21);
-        str tmp_22 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_22); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(521);
+                tmp_19, tmp_20, tmp_21};  SNK_KEEP(part_struct_struct_4); SNK_DROP(tmp_20, tmp_21);
+        str tmp_22 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_22); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(521);
         py::print(tmp_22);  SNK_DROP(tmp_22); SNK_CHECK_GC(521);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L523: print(e)
@@ -4480,11 +4462,11 @@ void t19()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>>* part_struct_struct_6 =
+        Iterator<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>>* part_struct_struct_5 =
                 py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
         Iterator<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>>* generator_1 =
-                part_struct_struct_6;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+                part_struct_struct_5;  SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(525);
                 py::print(x);  SNK_CHECK(526);
@@ -4784,13 +4766,13 @@ void t21()
             (std::tuple<bytes, Int, Int, Int, Int>) part_struct_struct_3, (Int) snk_u,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (str) print_arg0_2, (bytearray) part_struct_buffer_4, (bytes) tmp_11,
-            (std::tuple<bytes, Int, Int, Int, Int>) part_struct_struct_5, (str) tmp_16,
+            (std::tuple<bytes, Int, Int, Int, Int>) part_struct_struct_4, (str) tmp_16,
             (str) tmp_17, (std::tuple<bytes, Int, Int, Int, Int>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
             (list<std::tuple<bytes, Int, Int, Int, Int>>) part_struct_all,
             (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Iterator<std::tuple<bytes, Int, Int, Int, Int>>*) part_struct_struct_6,
+            (Iterator<std::tuple<bytes, Int, Int, Int, Int>>*) part_struct_struct_5,
             (Iterator<std::tuple<bytes, Int, Int, Int, Int>>*) generator_1, (str) tmp_28);
 
     SNK_TRY {
@@ -4887,7 +4869,6 @@ void t21()
         Int _int_8 = ::snk::struct_::_int(8, "H", 2, false);  SNK_CHECK(566);
         py::structs::write_int(part_struct_buffer_3, part_struct_at_3 + 8, 2, false, _int_8);
                 SNK_DROP(part_struct_buffer_3);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L568: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -4916,11 +4897,11 @@ void t21()
         Int tmp_14 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 6, 2, false);
         Int tmp_15 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 8, 2, false);
                 SNK_DROP(part_struct_buffer_4);
-        std::tuple<bytes, Int, Int, Int, Int> part_struct_struct_5 =
+        std::tuple<bytes, Int, Int, Int, Int> part_struct_struct_4 =
                 std::tuple<bytes, Int, Int, Int, Int>{tmp_11, tmp_12, tmp_13, tmp_14, tmp_15};
-                SNK_KEEP(part_struct_struct_5); SNK_DROP(tmp_11);
-        str tmp_16 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_16); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(571);
+                SNK_KEEP(part_struct_struct_4); SNK_DROP(tmp_11);
+        str tmp_16 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_16); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(571);
         py::print(tmp_16);  SNK_DROP(tmp_16); SNK_CHECK_GC(571);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L573: print(e)
@@ -4993,11 +4974,11 @@ void t21()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<bytes, Int, Int, Int, Int>>* part_struct_struct_6 =
+        Iterator<std::tuple<bytes, Int, Int, Int, Int>>* part_struct_struct_5 =
                 py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::tuple<bytes, Int, Int, Int, Int>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::tuple<bytes, Int, Int, Int, Int>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(575);
                 py::print(x);  SNK_CHECK(576);
@@ -5023,11 +5004,11 @@ void t22()
             (Int) part_struct_at_2, (std::tuple<bytes>) part_struct_struct_3, (Int) snk_u,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (str) print_arg0_2, (bytearray) part_struct_buffer_4,
-            (std::tuple<bytes>) part_struct_struct_5, (str) tmp_1, (std::tuple<bytes>) x,
+            (std::tuple<bytes>) part_struct_struct_4, (str) tmp_1, (std::tuple<bytes>) x,
             (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::tuple<bytes>>) part_struct_all, (Int) part_struct_record_from_1,
             (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
-            (Int) part_struct_record_big_1, (Iterator<std::tuple<bytes>>*) part_struct_struct_6,
+            (Int) part_struct_record_big_1, (Iterator<std::tuple<bytes>>*) part_struct_struct_5,
             (Iterator<std::tuple<bytes>>*) generator_1, (str) tmp_2);
 
     SNK_TRY {
@@ -5087,7 +5068,6 @@ void t22()
         }
         py::structs::write_bytes(part_struct_buffer_3, part_struct_at_3, 0,
                 py::bytes_literal<"\3749">());  SNK_DROP(part_struct_buffer_3); SNK_GC();
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L593: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -5107,11 +5087,11 @@ void t22()
                     SNK_CHECK(596);
             part_struct_at_4 = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
         }
-        std::tuple<bytes> part_struct_struct_5 =
+        std::tuple<bytes> part_struct_struct_4 =
                 std::tuple<bytes>{py::structs::read_bytes(part_struct_buffer_4, part_struct_at_4,
-                0)};  SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_buffer_4); SNK_GC();
-        py::print(str(py::repr_text(part_struct_struct_5)));
-                SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(596);
+                0)};  SNK_KEEP(part_struct_struct_4); SNK_DROP(part_struct_buffer_4); SNK_GC();
+        py::print(str(py::repr_text(part_struct_struct_4)));
+                SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(596);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L598: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(598);
@@ -5165,10 +5145,10 @@ void t22()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<bytes>>* part_struct_struct_6 = py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::tuple<bytes>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+        Iterator<std::tuple<bytes>>* part_struct_struct_5 = py::iter_list(part_struct_all);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::tuple<bytes>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(600);
                 py::print(x);  SNK_CHECK(601);
@@ -5191,12 +5171,12 @@ void t23()
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
             (std::tuple<Int, Int, Int>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
             (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
-            (bytearray) part_struct_buffer_4, (std::tuple<Int, Int, Int>) part_struct_struct_5,
+            (bytearray) part_struct_buffer_4, (std::tuple<Int, Int, Int>) part_struct_struct_4,
             (str) tmp_10, (str) tmp_11, (std::tuple<Int, Int, Int>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5, (list<std::tuple<Int, Int, Int>>) part_struct_all,
             (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
-            (Iterator<std::tuple<Int, Int, Int>>*) part_struct_struct_6,
+            (Iterator<std::tuple<Int, Int, Int>>*) part_struct_struct_5,
             (Iterator<std::tuple<Int, Int, Int>>*) generator_1, (str) tmp_18);
 
     SNK_TRY {
@@ -5275,7 +5255,6 @@ void t23()
         Int _int_6 = ::snk::struct_::_int(4, "H", 2, false);  SNK_CHECK(616);
         py::structs::write_int(part_struct_buffer_3, part_struct_at_3 + 8, 2, true, _int_6);
                 SNK_DROP(part_struct_buffer_3);
-        bool part_struct_struct_4 = true;
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L618: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -5299,10 +5278,10 @@ void t23()
         Int tmp_8 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 4, 2, true);
         Int tmp_9 = py::structs::read_uint(part_struct_buffer_4, part_struct_at_4 + 8, 2, true);
                 SNK_DROP(part_struct_buffer_4);
-        std::tuple<Int, Int, Int> part_struct_struct_5 =
-                std::tuple<Int, Int, Int>{tmp_7, tmp_8, tmp_9};  SNK_KEEP(part_struct_struct_5);
-        str tmp_10 = str(py::repr_text(part_struct_struct_5));
-                SNK_KEEP(tmp_10); SNK_DROP(part_struct_struct_5); SNK_CHECK_GC(621);
+        std::tuple<Int, Int, Int> part_struct_struct_4 =
+                std::tuple<Int, Int, Int>{tmp_7, tmp_8, tmp_9};  SNK_KEEP(part_struct_struct_4);
+        str tmp_10 = str(py::repr_text(part_struct_struct_4));
+                SNK_KEEP(tmp_10); SNK_DROP(part_struct_struct_4); SNK_CHECK_GC(621);
         py::print(tmp_10);  SNK_DROP(tmp_10); SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L623: print(e)
@@ -5365,10 +5344,10 @@ void t23()
             }
         }
                 SNK_DROP(part_struct_buffer_5);
-        Iterator<std::tuple<Int, Int, Int>>* part_struct_struct_6 = py::iter_list(part_struct_all);
-                SNK_KEEP(part_struct_struct_6); SNK_DROP(part_struct_all); SNK_GC();
-        Iterator<std::tuple<Int, Int, Int>>* generator_1 = part_struct_struct_6;
-                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_6);
+        Iterator<std::tuple<Int, Int, Int>>* part_struct_struct_5 = py::iter_list(part_struct_all);
+                SNK_KEEP(part_struct_struct_5); SNK_DROP(part_struct_all); SNK_GC();
+        Iterator<std::tuple<Int, Int, Int>>* generator_1 = part_struct_struct_5;
+                SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_5);
         SNK_TRY {
             while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(625);
                 py::print(x);  SNK_CHECK(626);

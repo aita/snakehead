@@ -545,16 +545,16 @@ g 30
 file dynamic_nested_class_names.cppm dynamic_nested_class_names.py
 26 15 class Deep:
 40 11 class Item:
-53 19 class Color(Enum):
-61 22 class Num(IntEnum):
-69 25 class Error(Exception):
-77 9 class Outer:
-87 30 class Sub(Outer.Item):
-112 46 attempt(lambda: Outer.Color(5))
-119 47 attempt(lambda: color("a"))
-127 48 attempt(lambda: Outer.Num(5))
-g 168
-169 48 attempt(lambda: Outer.Num(5))
+54 19 class Color(Enum):
+62 22 class Num(IntEnum):
+70 25 class Error(Exception):
+78 9 class Outer:
+88 30 class Sub(Outer.Item):
+113 46 attempt(lambda: Outer.Color(5))
+120 47 attempt(lambda: color("a"))
+128 48 attempt(lambda: Outer.Num(5))
+g 169
+170 48 attempt(lambda: Outer.Num(5))
 file dynamic_nested_class_names.impl.cpp dynamic_nested_class_names.py
 24 16 def __init__(self, v):
 26 17 self.v = v
@@ -574,25 +574,25 @@ f 83 90 48 <lambda>
 93 41 def main():
 109 42 for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"), Outer.Item.Deep(1).v]:
 121 43 print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
-143 44 print(type(Outer.Item.Deep(1)).__qualname__)
-146 45 color = [Outer.Color][0]
-149 46 attempt(lambda: Outer.Color(5))
-150 47 attempt(lambda: color("a"))
-151 48 attempt(lambda: Outer.Num(5))
-152 49 try:
-154 50 raise Outer.Error("last")
-l 153 155
-157 52 print(type(e).__name__, type(e).__qualname__, e)
-l 156 161
-f 94 162 41 main
-165 6 from enum import Enum, IntEnum
-171 0 
-189 17 self.v = v
-194 19 class Color(Enum):
-198 20 RED = 1
-211 22 class Num(IntEnum):
-216 23 ONE = 1
-225 26 pass
-234 55 main()
-f 166 235 1 <module>
-239 6 from enum import Enum, IntEnum
+139 44 print(type(Outer.Item.Deep(1)).__qualname__)
+142 45 color = [Outer.Color][0]
+145 46 attempt(lambda: Outer.Color(5))
+146 47 attempt(lambda: color("a"))
+147 48 attempt(lambda: Outer.Num(5))
+148 49 try:
+150 50 raise Outer.Error("last")
+l 149 151
+153 52 print(type(e).__name__, type(e).__qualname__, e)
+l 152 157
+f 94 158 41 main
+161 6 from enum import Enum, IntEnum
+167 0 
+185 17 self.v = v
+190 19 class Color(Enum):
+194 20 RED = 1
+207 22 class Num(IntEnum):
+212 23 ONE = 1
+221 26 pass
+230 55 main()
+f 162 231 1 <module>
+235 6 from enum import Enum, IntEnum

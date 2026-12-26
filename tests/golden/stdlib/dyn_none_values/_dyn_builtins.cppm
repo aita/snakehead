@@ -28,7 +28,7 @@ using py::Any;
 
 export namespace snk::_dyn_builtins {
 
-// L124: def bind_(name, names, kinds, given, defaults, args, keywords, module):
+// L151: def bind_(name, names, kinds, given, defaults, args, keywords, module):
 Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any keywords,
         Any module_);
 

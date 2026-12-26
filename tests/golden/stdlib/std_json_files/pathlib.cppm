@@ -684,7 +684,7 @@ inline const py::dyn::Method snk_dyn_PurePath_methods_[] = {
     {"__init__", snk_dyn_PurePath_params0_, 1, nullptr},
     {"_is_windows", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<PurePath*>(o)->_is_windows()); }},
+         return py::box(static_cast<PurePath*>(o)->PurePath::_is_windows()); }},
     {"_made", snk_dyn_PurePath_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
@@ -884,10 +884,10 @@ inline const py::dyn::Param snk_dyn_Path_params46_[] = {{"target", 0, false}};
 inline const py::dyn::Method snk_dyn_Path_methods_[] = {
     {"cwd", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Path*>(o)->cwd()); }},
+         return py::box(static_cast<Path*>(o)->cwd()); }, true},
     {"home", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Path*>(o)->home()); }},
+         return py::box(static_cast<Path*>(o)->home()); }, true},
     {"stat", snk_dyn_Path_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)

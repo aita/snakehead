@@ -236,7 +236,6 @@ void parts()
     part_display_8.extend(comp_6);  SNK_DROP(comp_6); SNK_GC();
     list<A*> items = part_display_8;  SNK_KEEP(items); SNK_DROP(part_display_8);
     // L52: print(items, [A(3), *cs], [*cs, A(4)])
-    // L52: print(items, [A(3), *cs], [*cs, A(4)])
     list<A*> part_display_9{py::init_rooted(py::make<A>(), 3)};  SNK_KEEP(part_display_9); SNK_GC();
     list<A*> comp_7;  SNK_KEEP(comp_7);
     for (C* elt_4 : cs) {  SNK_KEEP(elt_4); SNK_GC_POLL(52);
@@ -244,7 +243,6 @@ void parts()
     }
     part_display_9.extend(comp_7);  SNK_DROP(comp_7); SNK_GC();
     list<A*> held52 = part_display_9;  SNK_KEEP(held52); SNK_DROP(part_display_9);
-    // L52: print(items, [A(3), *cs], [*cs, A(4)])
     list<A*> part_display_10;  SNK_KEEP(part_display_10);
     list<A*> comp_8;  SNK_KEEP(comp_8);
     for (C* elt_5 : cs) {  SNK_KEEP(elt_5); SNK_GC_POLL(52);
@@ -254,9 +252,8 @@ void parts()
     part_display_10.extend(comp_8);  SNK_DROP(comp_8); SNK_GC();
     part_display_10.extend(list<A*>{py::init_rooted(py::make<A>(), 4)});  SNK_GC();
     list<A*> held52_2 = part_display_10;  SNK_KEEP(held52_2); SNK_DROP(part_display_10);
-    py::print_with(" ", " ", items);  SNK_DROP(items); SNK_CHECK_GC(52);
-    py::print_with(" ", " ", held52);  SNK_DROP(held52); SNK_CHECK_GC(52);
-    py::print_with(" ", "\n", held52_2);  SNK_DROP(held52_2); SNK_CHECK_GC(52);
+    py::print_in_turn(items, held52, held52_2);
+            SNK_DROP(items, held52, held52_2); SNK_CHECK_GC(52);
 }
 
 // L55: def many(xs: list[int]) -> int:

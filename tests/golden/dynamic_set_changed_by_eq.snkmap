@@ -58,42 +58,42 @@ g 315
 g 321
 322 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
 324 34 ACT[:] = [acts[act]]
-327 35 x = K(77, 1)
-328 36 r = None
-329 37 try:
-330 38 if op == "add":
-332 39 s.add(x)
-336 40 elif op == "discard":
-338 41 s.discard(x)
-342 42 elif op == "in":
-344 43 r = x in s
-349 44 elif op == "|=":
-351 45 s |= t
-353 46 elif op == "&=":
-355 47 s &= t
-357 48 elif op == "-=":
-359 49 s -= t
-361 50 elif op == "^=":
-363 51 s ^= t
-365 52 elif op == "|":
-367 53 r = s | t
-369 54 elif op == "&":
-371 55 r = s & t
-373 56 elif op == "-":
-375 57 r = s - t
-377 58 elif op == "^":
-379 59 r = s ^ t
-381 60 elif op == "<=":
-383 61 r = s <= t
-387 63 r = s == t
-l 330 390
-392 65 print(e)
-l 391 394
-395 66 ACT[:] = []
-400 67 print(op, act, s, t, r)
-f 199 404 23 main
-407 0 
-413 20 ACT = []
-415 70 main()
-f 408 416 1 <module>
-420 0 
+326 35 x = K(77, 1)
+327 36 r = None
+328 37 try:
+329 38 if op == "add":
+331 39 s.add(x)
+335 40 elif op == "discard":
+337 41 s.discard(x)
+341 42 elif op == "in":
+343 43 r = x in s
+348 44 elif op == "|=":
+350 45 s |= t
+352 46 elif op == "&=":
+354 47 s &= t
+356 48 elif op == "-=":
+358 49 s -= t
+360 50 elif op == "^=":
+362 51 s ^= t
+364 52 elif op == "|":
+366 53 r = s | t
+368 54 elif op == "&":
+370 55 r = s & t
+372 56 elif op == "-":
+374 57 r = s - t
+376 58 elif op == "^":
+378 59 r = s ^ t
+380 60 elif op == "<=":
+382 61 r = s <= t
+386 63 r = s == t
+l 329 389
+391 65 print(e)
+l 390 393
+396 66 ACT[:] = []
+398 67 print(op, act, s, t, r)
+f 199 402 23 main
+405 0 
+411 20 ACT = []
+413 70 main()
+f 406 414 1 <module>
+418 0 

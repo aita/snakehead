@@ -247,7 +247,8 @@ void main()
             (py::stack<Show<Int>>) show_obj, (py::stack<Show<double>>) show_obj_1, (Box<Int>*) b,
             (Int) snk_u, (Int) snk_u_1, (str) show_1, (Box<double>*) f, (str) show_2, (Acc<Int>*) a,
             (Acc<double>*) c, (Grid<Int, Int>*) g, (Grid<double, Int>*) h, (Pair<Int>*) p,
-            (Pair<double>*) q, (Show<Int>*) s, (Show<double>*) t);
+            (Int) print_arg1, (Int) print_arg2, (Pair<double>*) q, (Show<Int>*) s,
+            (Show<double>*) t);
 
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box<double>> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -297,16 +298,14 @@ void main()
     py::print(snk_u_6, snk_u_7, total_2);  SNK_CHECK_GC(90);
     Pair<Int>* p = py::init_rooted(pair_obj.make(), 2, 3);  SNK_KEEP(p); SNK_GC();
     // L92: print(p, p.total(), p.twice())
-    Int print_arg1 = p->total();  SNK_CHECK(92);
-    Int print_arg2 = p->twice();  SNK_CHECK(92);
-    str print_text0 = p->str_();  SNK_DROP(p); SNK_CHECK(92);
-    py::print(print_text0, print_arg1, print_arg2);  SNK_CHECK_GC(92);
+    Int print_arg1 = p->total();  SNK_KEEP(print_arg1); SNK_CHECK(92);
+    Int print_arg2 = p->twice();  SNK_KEEP(print_arg2); SNK_CHECK(92);
+    py::print(py::text_of(p), print_arg1, print_arg2);  SNK_DROP(p); SNK_CHECK_GC(92);
     Pair<double>* q = py::init_rooted(pair_obj_1.make(), 1.5, 2.5);  SNK_KEEP(q); SNK_GC();
     // L94: print(q, q.total(), q.twice())
     double print_arg1_2 = q->total();  SNK_CHECK(94);
     double print_arg2_2 = q->twice();  SNK_CHECK(94);
-    str print_text0_2 = q->str_();  SNK_DROP(q); SNK_CHECK(94);
-    py::print(print_text0_2, print_arg1_2, print_arg2_2);  SNK_CHECK_GC(94);
+    py::print(py::text_of(q), print_arg1_2, print_arg2_2);  SNK_DROP(q); SNK_CHECK_GC(94);
     Show<Int>* s = py::init_rooted(show_obj.make(), -3);  SNK_KEEP(s); SNK_CHECK_GC(95);
     s->show();  SNK_CHECK(96);
     py::print(s->doubled());  SNK_DROP(s); SNK_CHECK_GC(97);

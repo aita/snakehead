@@ -43,12 +43,10 @@ Any V::exit_(tuple_of<Any> _dyn_a)
     // L10: print(len(a), a[0], repr(a[1]))
     Int held10 = py::dyn::len(a);  SNK_KEEP(held10); SNK_CHECK(10);
     Any held10_2 = py::dyn::getitem(a, py::box(Int(0)));  SNK_KEEP(held10_2); SNK_CHECK_GC(10);
-    // L10: print(len(a), a[0], repr(a[1]))
     Any tmp_1 = py::dyn::getitem(a, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     str held10_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_1}));
             SNK_KEEP(held10_3); SNK_DROP(_dyn_a, tmp_1); SNK_CHECK_GC(10);
-    py::print_with(" ", " ", held10);  SNK_CHECK_GC(10);
-    py::print_with(" ", "\n", held10_2, held10_3);  SNK_DROP(held10_2, held10_3); SNK_CHECK_GC(10);
+    py::print_in_turn(held10, held10_2, held10_3);  SNK_DROP(held10_2, held10_3); SNK_CHECK_GC(10);
     // L11: return len(a) == 3 and a[1] is not None
     Int tmp_2 = py::dyn::len(a);  SNK_CHECK(11);
     bool and_1 = tmp_2 == 3;
@@ -240,9 +238,8 @@ void snk_h_top()
             SNK_KEEP(held45_2); SNK_CHECK_GC(45);
     Any held45_3 = dynamic_exit_any::quiet(py::box(py::make<T>()));
             SNK_KEEP(held45_3); SNK_CHECK_GC(45);
-    py::print_with(" ", " ", held45);  SNK_DROP(held45); SNK_CHECK_GC(45);
-    py::print_with(" ", " ", held45_2);  SNK_DROP(held45_2); SNK_CHECK_GC(45);
-    py::print_with(" ", "\n", held45_3);  SNK_DROP(held45_3); SNK_CHECK_GC(45);
+    py::print_in_turn(held45, held45_2, held45_3);
+            SNK_DROP(held45_2, held45_3, held45); SNK_CHECK_GC(45);
     dynamic_exit_any::go(py::box(py::make<M>()));  SNK_CHECK_GC(46);
     {
         auto&& held = py::make<M>();  SNK_KEEP(held);

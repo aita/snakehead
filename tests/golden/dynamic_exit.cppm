@@ -233,7 +233,7 @@ inline const py::dyn::Method snk_dyn_W_methods_[] = {
          return py::box(static_cast<W*>(o)->enter_()); }},
     {"__exit__", snk_dyn_W_params2_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<W*>(o)->exit_(a[0], a[1], a[2]); }},
+         return static_cast<W*>(o)->W::exit_(a[0], a[1], a[2]); }},
 };
 inline const py::dyn::Param snk_dyn_W_init_[] = {{"r", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_W_{&W::descriptor, snk_dyn_W_fields_, 1,

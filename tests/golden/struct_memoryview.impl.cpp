@@ -90,7 +90,6 @@ Int put(::snk::snakehead_memoryview::memoryview* v, Int at, Int x)
     } SNK_FINALLY {
         part_struct_buffer->_packed(part_struct_offset, part_struct_data);  SNK_CHECK(17);
     } SNK_END_TRY
-    bool part_struct_struct = true;
     return 0;
 }
 
@@ -146,7 +145,6 @@ Int put_two(::snk::snakehead_memoryview::memoryview* v, Int x, Int y)
         part_struct_buffer->_packed(py::small(part_struct_offset), part_struct_data);
                 SNK_CHECK(22);
     } SNK_END_TRY
-    bool part_struct_struct = true;
     return 0;
 }
 
@@ -689,7 +687,6 @@ void writes(bytearray a)
         part_struct_buffer->_packed(py::small(part_struct_offset), part_struct_data);
                 SNK_CHECK(42);
     } SNK_END_GUARD  SNK_DROP(part_struct_buffer, part_struct_data); SNK_PASS();
-    bool part_struct_struct = true;
     py::print(a.hex());  SNK_CHECK_GC(43);
     // L44: struct.pack_into("<I", v[4:], 0, 7)
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer_2 =
@@ -720,7 +717,6 @@ void writes(bytearray a)
         part_struct_buffer_2->_packed(py::small(part_struct_offset_2), part_struct_data_2);
                 SNK_CHECK(44);
     } SNK_END_GUARD  SNK_DROP(part_struct_buffer_2); SNK_PASS();
-    bool part_struct_struct_2 = true;
     // L45: PAIR.pack_into(v[10:], 2, 2**32 - 1, 513)
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer_3 =
             v->_part(Optional<Int>{py::some, 10}, Optional<Int>{py::nothing});
@@ -768,7 +764,6 @@ void writes(bytearray a)
         part_struct_buffer_3->_packed(py::small(part_struct_offset_3), part_struct_data_3);
                 SNK_CHECK(45);
     } SNK_END_GUARD  SNK_DROP(part_struct_buffer_3, part_struct_data_3); SNK_PASS();
-    bool part_struct_struct_3 = true;
     // L46: struct.pack_into(">d", v.cast("I"), 12, 1.5)
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer_4 = v->cast("I");
             SNK_KEEP(part_struct_buffer_4); SNK_CHECK(46);
@@ -800,7 +795,6 @@ void writes(bytearray a)
         part_struct_buffer_4->_packed(py::small(part_struct_offset_4), part_struct_data_4);
                 SNK_CHECK(46);
     } SNK_END_GUARD  SNK_DROP(part_struct_buffer_4, part_struct_data_4); SNK_PASS();
-    bool part_struct_struct_4 = true;
     // L47: struct.pack_into("4sx", v, 0, b"ab")
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer_5 = v;
             SNK_KEEP(part_struct_buffer_5);
@@ -834,7 +828,6 @@ void writes(bytearray a)
         part_struct_buffer_5->_packed(py::small(part_struct_offset_5), part_struct_data_5);
                 SNK_CHECK(47);
     } SNK_END_GUARD  SNK_DROP(part_struct_buffer_5, part_struct_data_5); SNK_PASS();
-    bool part_struct_struct_5 = true;
     py::print(a.hex());  SNK_CHECK_GC(48);
     {
         auto&& held = list<Int>{18, -3, -30};  SNK_KEEP(held);

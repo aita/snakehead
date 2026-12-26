@@ -55,6 +55,7 @@ module;
 module difflib;
 
 import snakehead;
+import _dyn_builtins;
 
 namespace snk::difflib {
 
@@ -84,10 +85,9 @@ SNK_SMALL Any Match::snk_u_ZuZuiter_Zu()
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L60: return iter((self.a, self.b, self.size))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter",
-            {
+    Any tmp_1 = py::dyn::iterator_of(
             py::box(std::tuple<Any, Any, Any>{py::box(this->a), py::box(this->b),
-            py::box(this->size)})});  SNK_CHECK(60);
+            py::box(this->size)}));  SNK_CHECK(60);
     return tmp_1;
 }
 
@@ -840,7 +840,7 @@ bool unified_diff::body_2(str& out)
             }
             if (tmp_27) {
                 // L1195: for line in a[i1:i2]:
-                tmp_28 = py::dyn::run(py::dyn::Op(44), "", {a, i1, i2, Any()});
+                tmp_28 = py::dyn::getslice(a, i1, i2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
@@ -878,7 +878,7 @@ bool unified_diff::body_2(str& out)
             }
             if (tmp_33) {
                 // L1199: for line in a[i1:i2]:
-                tmp_34 = py::dyn::run(py::dyn::Op(44), "", {a, i1, i2, Any()});
+                tmp_34 = py::dyn::getslice(a, i1, i2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
@@ -915,7 +915,7 @@ bool unified_diff::body_2(str& out)
             }
             if (tmp_39) {
                 // L1202: for line in b[j1:j2]:
-                tmp_40 = py::dyn::run(py::dyn::Op(44), "", {b, j1, j2, Any()});
+                tmp_40 = py::dyn::getslice(b, j1, j2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
@@ -2041,7 +2041,7 @@ bool context_diff::body_2(str& out)
             }
             if (tmp_31) {
                 // L1286: for line in a[i1:i2]:
-                tmp_32 = py::dyn::run(py::dyn::Op(44), "", {a, i1, i2, Any()});
+                tmp_32 = py::dyn::getslice(a, i1, i2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
@@ -2149,7 +2149,7 @@ bool context_diff::body_4(str& out)
             }
             if (tmp_44) {
                 // L1295: for line in b[j1:j2]:
-                tmp_45 = py::dyn::run(py::dyn::Op(44), "", {b, j1, j2, Any()});
+                tmp_45 = py::dyn::getslice(b, j1, j2, Any());
                 if (py::raised()) {
                     tstate_4 = 0;
                     return false;
@@ -3248,6 +3248,7 @@ bool Differ_Zudump::snk_h_step(Any& out)
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
+            sent = py::none_value<decltype(sent)>();
         }
     }
     state = -1;
@@ -3289,15 +3290,23 @@ bool Differ_Zuplain_replace::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_from_932_12)) {
+        while (generator_1->next(_dyn_from_value_932_12)) {
             // L932: yield from g
-            out = _dyn_from_932_12;
+            out = _dyn_from_value_932_12;
             tstate_1 = 1;
             return true;
         case 1:;
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
+            }
+            py::take_sent<true>(_dyn_from_sent_932_12, sent, "Any");
+            if (!_dyn_from_sent_932_12.is_none()) {
+                py::dyn::callmethod(site_send_1, _dyn_from_it_932_12, {_dyn_from_sent_932_12});
+                if (py::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
             }
         }
         if (py::raised()) {
@@ -3349,17 +3358,17 @@ bool Differ_Zuplain_replace::snk_h_step(Any& out)
         if (tmp_8) {
             // L925: first  = self._dump('+', b, blo, bhi)
             _dump_1 = self->_dump(py::box(str("+")), b, blo, bhi);
-            first = py::dyn::from_iterator(_dump_1);
+            first = py::dyn::from_generator(_dump_1);
             // L926: second = self._dump('-', a, alo, ahi)
             _dump_2 = self->_dump(py::box(str("-")), a, alo, ahi);
-            second = py::dyn::from_iterator(_dump_2);
+            second = py::dyn::from_generator(_dump_2);
         } else {
             // L928: first  = self._dump('-', a, alo, ahi)
             _dump_3 = self->_dump(py::box(str("-")), a, alo, ahi);
-            first = py::dyn::from_iterator(_dump_3);
+            first = py::dyn::from_generator(_dump_3);
             // L929: second = self._dump('+', b, blo, bhi)
             _dump_4 = self->_dump(py::box(str("+")), b, blo, bhi);
-            second = py::dyn::from_iterator(_dump_4);
+            second = py::dyn::from_generator(_dump_4);
         }
 
         _dyn_g_931_8_seq_1 = list<Any>{first, second};
@@ -3370,14 +3379,39 @@ bool Differ_Zuplain_replace::snk_h_step(Any& out)
 
             g = _dyn_g_931_8;
             // L932: yield from g
-            tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {g}));  SNK_LEAVE_PASS();
-            generator_1 = tmp_9;
-        case 1:;
-            if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-                state = 1;
-                return true;
+            tmp_9 = py::dyn::iterator_of(g);  SNK_LEAVE_PASS();
+            _dyn_from_it_932_12 = tmp_9;
+            // L932: yield from g
+            tmp_10 = py::box(py::dyn::delegates(_dyn_from_it_932_12));  SNK_LEAVE_PASS();
+            tmp_11 = py::dyn::to_int(tmp_10);  SNK_LEAVE_PASS();
+            _dyn_from_kind_932_12 = tmp_11;
+            if (_dyn_from_kind_932_12 == 1) {
+                _dyn_from_it_932_12 = py::dyn::from_generator(
+                        py::make<::snk::_dyn_builtins::delegate_>(_dyn_from_it_932_12));
             }
-                    SNK_LEAVE_PASS();
+            if (_dyn_from_kind_932_12 == 0) {
+                // L932: yield from g
+                tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_dyn_from_it_932_12}));
+                        SNK_LEAVE_PASS();
+                generator_1 = tmp_12;
+            case 1:;
+                if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+                    state = 1;
+                    return true;
+                }
+                        SNK_LEAVE_PASS();
+            } else {
+                // L932: yield from g
+                inner_1 = py::dyn::to_generator(_dyn_from_it_932_12);
+            case 2:;
+                inner_1->sent = sent;
+                sent = py::none_value<decltype(sent)>();
+                if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
+                    state = 2;
+                    return true;
+                }
+                        SNK_KEEP(out); SNK_LEAVE_PASS();
+            }
         }
     }
     state = -1;
@@ -3426,15 +3460,24 @@ bool Differ_Zufancy_helper::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_from_1036_8)) {
+        while (generator_1->next(_dyn_from_value_1036_8)) {
             // L1036: yield from g
-            out = _dyn_from_1036_8;
+            out = _dyn_from_value_1036_8;
             tstate_1 = 1;
             return true;
         case 1:;
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
+            }
+            py::take_sent<true>(_dyn_from_sent_1036_8, sent, "Any");
+
+            if (!_dyn_from_sent_1036_8.is_none()) {
+                py::dyn::callmethod(site_send_1, _dyn_from_it_1036_8, {_dyn_from_sent_1036_8});
+                if (py::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
             }
         }
         if (py::raised()) {
@@ -3476,11 +3519,11 @@ bool Differ_Zufancy_helper::snk_h_step(Any& out)
             if (tmp_3) {
                 // L1030: g = self._plain_replace(a, alo, ahi, b, blo, bhi)
                 _plain_replace_1 = self->_plain_replace(a, alo, ahi, b, blo, bhi);
-                g = py::dyn::from_iterator(_plain_replace_1);
+                g = py::dyn::from_generator(_plain_replace_1);
             } else {
                 // L1032: g = self._dump('-', a, alo, ahi)
                 _dump_1 = self->_dump(py::box(str("-")), a, alo, ahi);
-                g = py::dyn::from_iterator(_dump_1);
+                g = py::dyn::from_generator(_dump_1);
             }
         } else {
             // L1033: elif blo < bhi:
@@ -3489,19 +3532,47 @@ bool Differ_Zufancy_helper::snk_h_step(Any& out)
             if (tmp_4) {
                 // L1034: g = self._dump('+', b, blo, bhi)
                 _dump_2 = self->_dump(py::box(str("+")), b, blo, bhi);
-                g = py::dyn::from_iterator(_dump_2);
+                g = py::dyn::from_generator(_dump_2);
             }
         }
 
         // L1036: yield from g
-        tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {g}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_5;
-    case 1:;
-        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-            state = 1;
-            return true;
+        tmp_5 = py::dyn::iterator_of(g);  SNK_LEAVE_PASS();
+        _dyn_from_it_1036_8 = tmp_5;
+
+        // L1036: yield from g
+        tmp_6 = py::box(py::dyn::delegates(_dyn_from_it_1036_8));  SNK_LEAVE_PASS();
+        tmp_7 = py::dyn::to_int(tmp_6);  SNK_LEAVE_PASS();
+        _dyn_from_kind_1036_8 = tmp_7;
+
+        if (_dyn_from_kind_1036_8 == 1) {
+            _dyn_from_it_1036_8 = py::dyn::from_generator(
+                    py::make<::snk::_dyn_builtins::delegate_>(_dyn_from_it_1036_8));
         }
-                SNK_LEAVE_PASS();
+
+        if (_dyn_from_kind_1036_8 == 0) {
+            // L1036: yield from g
+            tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_dyn_from_it_1036_8}));
+                    SNK_LEAVE_PASS();
+            generator_1 = tmp_8;
+        case 1:;
+            if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+                state = 1;
+                return true;
+            }
+                    SNK_LEAVE_PASS();
+        } else {
+            // L1036: yield from g
+            inner_1 = py::dyn::to_generator(_dyn_from_it_1036_8);
+        case 2:;
+            inner_1->sent = sent;
+            sent = py::none_value<decltype(sent)>();
+            if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
+                state = 2;
+                return true;
+            }
+                    SNK_KEEP(out); SNK_LEAVE_PASS();
+        }
     }
     state = -1;
     return false;
@@ -3565,6 +3636,7 @@ bool Differ_Zuqformat::snk_h_step(Any& out)
         state = 1;
         return true;
     case 1:;  SNK_LEAVE_PASS();
+        sent = py::none_value<decltype(sent)>();
         // L1058: if atags:
         //            yield f"? {atags}\n"
         tmp_4 = py::dyn::truth(atags);  SNK_LEAVE_PASS();
@@ -3575,6 +3647,7 @@ bool Differ_Zuqformat::snk_h_step(Any& out)
             state = 2;
             return true;
         case 2:;  SNK_LEAVE_PASS();
+            sent = py::none_value<decltype(sent)>();
         }
 
         // L1061: yield "+ " + bline
@@ -3583,6 +3656,7 @@ bool Differ_Zuqformat::snk_h_step(Any& out)
         state = 3;
         return true;
     case 3:;  SNK_LEAVE_PASS();
+        sent = py::none_value<decltype(sent)>();
         // L1062: if btags:
         //            yield f"? {btags}\n"
         tmp_7 = py::dyn::truth(btags);  SNK_LEAVE_PASS();
@@ -3593,6 +3667,7 @@ bool Differ_Zuqformat::snk_h_step(Any& out)
             state = 4;
             return true;
         case 4:;  SNK_LEAVE_PASS();
+            sent = py::none_value<decltype(sent)>();
         }
     }
     state = -1;
@@ -4247,6 +4322,8 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
             inner_1 = py::make<difflib::Differ_Zufancy_helper>(self, a, dump_i, best_i, b, dump_j,
                     best_j);
         case 1:;
+            inner_1->sent = sent;
+            sent = py::none_value<decltype(sent)>();
             if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                 state = 1;
                 return true;
@@ -4417,6 +4494,8 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                 // L1015: yield from self._qformat(aelt, belt, atags, btags)
                 inner_2 = py::make<difflib::Differ_Zuqformat>(self, aelt, belt, atags, btags);
             case 2:;
+                inner_2->sent = sent;
+                sent = py::none_value<decltype(sent)>();
                 if (py::delegate(inner_2, out)) {  SNK_KEEP(out);
                     state = 2;
                     return true;
@@ -4429,6 +4508,7 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
                 state = 3;
                 return true;
             case 3:;  SNK_LEAVE_PASS();
+                sent = py::none_value<decltype(sent)>();
             }
             // L1019: dump_i, dump_j = best_i + 1, best_j + 1
             tmp_78 = py::dyn::add(best_i, py::box(Int(1)));  SNK_LEAVE_PASS();
@@ -4444,6 +4524,8 @@ bool Differ_Zufancy_replace::snk_h_step(Any& out)
         //                                      b, dump_j, bhi)
         inner_3 = py::make<difflib::Differ_Zufancy_helper>(self, a, dump_i, ahi, b, dump_j, bhi);
     case 4:;
+        inner_3->sent = sent;
+        sent = py::none_value<decltype(sent)>();
         if (py::delegate(inner_3, out)) {  SNK_KEEP(out);
             state = 4;
             return true;
@@ -4518,7 +4600,7 @@ bool Differ_compare::body_1(str& out)
             if (tmp_10) {
                 // L903: g = self._fancy_replace(a, alo, ahi, b, blo, bhi)
                 _fancy_replace_1 = self->_fancy_replace(a, alo, ahi, b, blo, bhi);
-                g = py::dyn::from_iterator(_fancy_replace_1);
+                g = py::dyn::from_generator(_fancy_replace_1);
             } else {
                 // L904: elif tag == 'delete':
                 //           g = self._dump('-', a, alo, ahi)
@@ -4536,7 +4618,7 @@ bool Differ_compare::body_1(str& out)
                 if (tmp_11) {
                     // L905: g = self._dump('-', a, alo, ahi)
                     _dump_1 = self->_dump(py::box(str("-")), a, alo, ahi);
-                    g = py::dyn::from_iterator(_dump_1);
+                    g = py::dyn::from_generator(_dump_1);
                 } else {
                     // L906: elif tag == 'insert':
                     //           g = self._dump('+', b, blo, bhi)
@@ -4552,7 +4634,7 @@ bool Differ_compare::body_1(str& out)
                     if (tmp_12) {
                         // L907: g = self._dump('+', b, blo, bhi)
                         _dump_2 = self->_dump(py::box(str("+")), b, blo, bhi);
-                        g = py::dyn::from_iterator(_dump_2);
+                        g = py::dyn::from_generator(_dump_2);
                     } else {
                         // L908: elif tag == 'equal':
                         //           g = self._dump(' ', a, alo, ahi)
@@ -4566,7 +4648,7 @@ bool Differ_compare::body_1(str& out)
                         if (tmp_13) {
                             // L909: g = self._dump(' ', a, alo, ahi)
                             _dump_3 = self->_dump(py::box(str(" ")), a, alo, ahi);
-                            g = py::dyn::from_iterator(_dump_3);
+                            g = py::dyn::from_generator(_dump_3);
                         } else {
                             // L911: raise ValueError('unknown tag %r' % (tag,))
                             tmp_14 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tag}));
@@ -5180,6 +5262,7 @@ bool _line_iterator::snk_h_step(Any& out)
                     state = 1;
                     return true;
                 case 1:;  SNK_LEAVE_PASS();
+                    sent = py::none_value<decltype(sent)>();
                     continue;
                 } else {
                     // L1474: elif s.startswith('--++'):
@@ -5245,6 +5328,7 @@ bool _line_iterator::snk_h_step(Any& out)
                         state = 2;
                         return true;
                     case 2:;  SNK_LEAVE_PASS();
+                        sent = py::none_value<decltype(sent)>();
                         continue;
                     } else {
                         // L1480: elif s.startswith(('--?+', '--+', '- ')):
@@ -5363,6 +5447,7 @@ bool _line_iterator::snk_h_step(Any& out)
                                 state = 3;
                                 return true;
                             case 3:;  SNK_LEAVE_PASS();
+                                sent = py::none_value<decltype(sent)>();
                                 continue;
                             } else {
                                 // L1489: elif s.startswith('-?+'):
@@ -5416,6 +5501,7 @@ bool _line_iterator::snk_h_step(Any& out)
                                     state = 4;
                                     return true;
                                 case 4:;  SNK_LEAVE_PASS();
+                                    sent = py::none_value<decltype(sent)>();
                                     continue;
                                 } else {
                                     // L1493: elif s.startswith('-'):
@@ -5469,6 +5555,7 @@ bool _line_iterator::snk_h_step(Any& out)
                                         state = 5;
                                         return true;
                                     case 5:;  SNK_LEAVE_PASS();
+                                        sent = py::none_value<decltype(sent)>();
                                         continue;
                                     } else {
                                         // L1498: elif s.startswith('+--'):
@@ -5518,6 +5605,7 @@ bool _line_iterator::snk_h_step(Any& out)
                                             state = 6;
                                             return true;
                                         case 6:;  SNK_LEAVE_PASS();
+                                            sent = py::none_value<decltype(sent)>();
                                             continue;
                                         } else {
                                             // L1504: elif s.startswith(('+ ', '+-')):
@@ -5598,6 +5686,7 @@ bool _line_iterator::snk_h_step(Any& out)
                                                     state = 7;
                                                     return true;
                                                 case 7:;  SNK_LEAVE_PASS();
+                                                    sent = py::none_value<decltype(sent)>();
                                                     continue;
                                                 } else {
                                                     // L1513: elif s.startswith(' '):
@@ -5614,9 +5703,8 @@ bool _line_iterator::snk_h_step(Any& out)
                                                     if (tmp_43) {
                                                         // L1515: yield
                                                         //         _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                                                        tmp_44 = py::dyn::run(py::dyn::Op(44), "",
-                                                                {lines, Any(), Any(), Any()});
-                                                                SNK_LEAVE_PASS();
+                                                        tmp_44 = py::dyn::getslice(lines, Any(),
+                                                                Any(), Any());  SNK_LEAVE_PASS();
                                                         _make_line_13 =
                                                                 difflib::_make_line(tmp_44, Any(),
                                                                 py::box(Int(0)), num_lines);
@@ -5632,6 +5720,7 @@ bool _line_iterator::snk_h_step(Any& out)
                                                         state = 8;
                                                         return true;
                                                     case 8:;  SNK_LEAVE_PASS();
+                                                        sent = py::none_value<decltype(sent)>();
                                                         continue;
                                                     }
                                                 }
@@ -5662,6 +5751,7 @@ bool _line_iterator::snk_h_step(Any& out)
                 state = 9;
                 return true;
             case 9:;  SNK_LEAVE_PASS();
+                sent = py::none_value<decltype(sent)>();
             }
             // L1522: while(num_blanks_to_yield > 0):
             //            num_blanks_to_yield -= 1
@@ -5681,6 +5771,7 @@ bool _line_iterator::snk_h_step(Any& out)
                 state = 10;
                 return true;
             case 10:;  SNK_LEAVE_PASS();
+                sent = py::none_value<decltype(sent)>();
             }
             // L1525: if s.startswith('X'):
             //            return
@@ -5690,6 +5781,8 @@ bool _line_iterator::snk_h_step(Any& out)
                     SNK_LEAVE_PASS();
             tmp_50 = py::dyn::truth(tmp_49);  SNK_LEAVE_PASS();
             if (tmp_50) {
+                // L1526: return
+                returned = Any();
                 state = -1;
                 return false;
             } else {
@@ -5701,6 +5794,7 @@ bool _line_iterator::snk_h_step(Any& out)
                 state = 11;
                 return true;
             case 11:;  SNK_LEAVE_PASS();
+                sent = py::none_value<decltype(sent)>();
             }
         }
     }
@@ -5849,6 +5943,8 @@ bool _line_pair_iterator::snk_h_step(Any& out)
                         found_diff = std::get<2>(values_2);
                     }
                 } SNK_EXCEPT(StopIteration) {
+                    // L1547: return
+                    returned = Any();
                     returning = true;
                 } SNK_END_GUARD  SNK_LEAVE_PASS();
                 if (returning) {
@@ -5887,6 +5983,7 @@ bool _line_pair_iterator::snk_h_step(Any& out)
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
+            sent = py::none_value<decltype(sent)>();
         }
     }
     state = -1;
@@ -5925,15 +6022,23 @@ bool _mdiff::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_from_1599_8)) {
+        while (generator_1->next(_dyn_from_value_1599_8)) {
             // L1599: yield from line_pair_iterator
-            out = _dyn_from_1599_8;
+            out = _dyn_from_value_1599_8;
             tstate_1 = 1;
             return true;
         case 1:;
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
+            }
+            py::take_sent<true>(_dyn_from_sent_1599_8, sent, "Any");
+            if (!_dyn_from_sent_1599_8.is_none()) {
+                py::dyn::callmethod(site_send_1, _dyn_from_it_1599_8, {_dyn_from_sent_1599_8});
+                if (py::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
             }
         }
         if (py::raised()) {
@@ -5959,22 +6064,22 @@ bool _mdiff::body_2(Any& out)
         //                lines_to_write -= 1
         //            yield from_line, to_line, found_diff
         while (true) {
-            tmp_27 = py::dyn::truth(lines_to_write);
+            tmp_30 = py::dyn::truth(lines_to_write);
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (!tmp_27)
+            if (!tmp_30)
                 break;
             // L1636: from_line, to_line, found_diff = next(line_pair_iterator)
-            tmp_28 = py::dyn::run(py::dyn::Op(42), "", {line_pair_iterator});
+            tmp_31 = py::dyn::run(py::dyn::Op(42), "", {line_pair_iterator});
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
             values_3 =
                     [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
-                    py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(tmp_28, 3));
+                    py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(tmp_31, 3));
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
@@ -5986,27 +6091,27 @@ bool _mdiff::body_2(Any& out)
             //            lines_to_write = context-1
             //        else:
             //            lines_to_write -= 1
-            tmp_29 = py::dyn::truth(found_diff);
+            tmp_32 = py::dyn::truth(found_diff);
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (tmp_29) {
+            if (tmp_32) {
                 // L1639: lines_to_write = context-1
-                tmp_30 = py::dyn::sub(context, py::box(Int(1)));
+                tmp_33 = py::dyn::sub(context, py::box(Int(1)));
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                lines_to_write = tmp_30;
+                lines_to_write = tmp_33;
             } else {
                 // L1641: lines_to_write -= 1
-                tmp_31 = py::dyn::isub(lines_to_write, py::box(Int(1)));
+                tmp_34 = py::dyn::isub(lines_to_write, py::box(Int(1)));
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                lines_to_write = tmp_31;
+                lines_to_write = tmp_34;
             }
             // L1642: yield from_line, to_line, found_diff
             out = py::box(std::tuple<Any, Any, Any>{from_line, to_line, found_diff});
@@ -6017,6 +6122,7 @@ bool _mdiff::body_2(Any& out)
                 tstate_2 = 0;
                 return false;
             }
+            sent = py::none_value<decltype(sent)>();
         }
     }
     tstate_2 = 0;
@@ -6028,7 +6134,7 @@ bool _mdiff::snk_h_step(Any& out)
 {
     const int resume = state;
     state = py::running_state;
-            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_17, (std::tuple<Any, Any, Any>) values_2);
+            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_20, (std::tuple<Any, Any, Any>) values_2);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
@@ -6349,30 +6455,54 @@ bool _mdiff::snk_h_step(Any& out)
         diff_lines_iterator = py::dyn::from_iterator(
                 py::make<difflib::ndiff>(fromlines, tolines, linejunk, charjunk));
 
-        line_pair_iterator = py::dyn::from_iterator(
+        line_pair_iterator = py::dyn::from_generator(
                 py::make<difflib::_line_pair_iterator>(
-                py::dyn::from_iterator(py::make<difflib::_line_iterator>(diff_lines_iterator))));
+                py::dyn::from_generator(py::make<difflib::_line_iterator>(diff_lines_iterator))));
         if (context.is_none()) {
             // L1599: yield from line_pair_iterator
-            tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {line_pair_iterator}));
-                    SNK_LEAVE_PASS();
-            generator_1 = tmp_12;
-        case 1:;
-            if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-                state = 1;
-                return true;
+            tmp_12 = py::dyn::iterator_of(line_pair_iterator);  SNK_LEAVE_PASS();
+            _dyn_from_it_1599_8 = tmp_12;
+            // L1599: yield from line_pair_iterator
+            tmp_13 = py::box(py::dyn::delegates(_dyn_from_it_1599_8));  SNK_LEAVE_PASS();
+            tmp_14 = py::dyn::to_int(tmp_13);  SNK_LEAVE_PASS();
+            _dyn_from_kind_1599_8 = tmp_14;
+            if (_dyn_from_kind_1599_8 == 1) {
+                _dyn_from_it_1599_8 = py::dyn::from_generator(
+                        py::make<::snk::_dyn_builtins::delegate_>(_dyn_from_it_1599_8));
             }
-                    SNK_LEAVE_PASS();
+            if (_dyn_from_kind_1599_8 == 0) {
+                // L1599: yield from line_pair_iterator
+                tmp_15 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_dyn_from_it_1599_8}));
+                        SNK_LEAVE_PASS();
+                generator_1 = tmp_15;
+            case 1:;
+                if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+                    state = 1;
+                    return true;
+                }
+                        SNK_LEAVE_PASS();
+            } else {
+                // L1599: yield from line_pair_iterator
+                inner_1 = py::dyn::to_generator(_dyn_from_it_1599_8);
+            case 2:;
+                inner_1->sent = sent;
+                sent = py::none_value<decltype(sent)>();
+                if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
+                    state = 2;
+                    return true;
+                }
+                        SNK_KEEP(out); SNK_LEAVE_PASS();
+            }
         } else {
             // L1603: context += 1
-            tmp_13 = py::dyn::iadd(context, py::box(Int(1)));  SNK_LEAVE_PASS();
-            context = tmp_13;
+            tmp_16 = py::dyn::iadd(context, py::box(Int(1)));  SNK_LEAVE_PASS();
+            context = tmp_16;
             lines_to_write = py::box(Int(0));
             while (true) {
                 // L1609: index, contextLines = 0, [None]*(context)
-                tmp_15 = py::box(Int(0));
-                tmp_14 = py::dyn::mul(py::box(list<Any>{Any()}), context);  SNK_LEAVE_PASS();
-                values_1 = std::pair<Any, Any>{tmp_15, tmp_14};
+                tmp_18 = py::box(Int(0));
+                tmp_17 = py::dyn::mul(py::box(list<Any>{Any()}), context);  SNK_LEAVE_PASS();
+                values_1 = std::pair<Any, Any>{tmp_18, tmp_17};
                 index = values_1.first;
                 contextLines = values_1.second;
                 found_diff = py::box(false);
@@ -6385,22 +6515,22 @@ bool _mdiff::snk_h_step(Any& out)
                 //            contextLines[i] = (from_line, to_line, found_diff)
                 //            index += 1
                 while (true) {
-                    tmp_16 =
+                    tmp_19 =
                             py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
                             {found_diff, py::box(false)}));  SNK_LEAVE_PASS();
-                    if (!tmp_16)
+                    if (!tmp_19)
                         break;
                     SNK_TRY {
                         {
                             // L1613: from_line, to_line, found_diff = next(line_pair_iterator)
-                            Any tmp_17 = py::dyn::run(py::dyn::Op(42), "", {line_pair_iterator});
-                                    SNK_KEEP(tmp_17);
+                            Any tmp_20 = py::dyn::run(py::dyn::Op(42), "", {line_pair_iterator});
+                                    SNK_KEEP(tmp_20);
                             if (py::raised())
                                 return;
                             std::tuple<Any, Any, Any> values_2 =
                                     [](const Any& t) { return std::tuple<Any, Any, Any>{
                                     py::dyn::item(t, 0), py::dyn::item(t, 1), py::dyn::item(t, 2)};
-                                    }(py::dyn::unpacked(tmp_17, 3));  SNK_KEEP(values_2);
+                                    }(py::dyn::unpacked(tmp_20, 3));  SNK_KEEP(values_2);
                             if (py::raised())
                                 return;
                             from_line = std::get<0>(values_2);
@@ -6408,6 +6538,8 @@ bool _mdiff::snk_h_step(Any& out)
                             found_diff = std::get<2>(values_2);
                         }
                     } SNK_EXCEPT(StopIteration) {
+                        // L1615: return
+                        returned = Any();
                         returning = true;
                     } SNK_END_GUARD  SNK_LEAVE_PASS();
                     if (returning) {
@@ -6415,14 +6547,14 @@ bool _mdiff::snk_h_step(Any& out)
                         return false;
                     }
                     // L1616: i = index % context
-                    tmp_18 = py::dyn::mod(index, context);  SNK_LEAVE_PASS();
-                    i = tmp_18;
+                    tmp_21 = py::dyn::mod(index, context);  SNK_LEAVE_PASS();
+                    i = tmp_21;
                     py::dyn::setitem(contextLines, i,
                             py::box(std::tuple<Any, Any, Any>{from_line, to_line, found_diff}));
                             SNK_LEAVE_PASS();
                     // L1618: index += 1
-                    tmp_19 = py::dyn::iadd(index, py::box(Int(1)));  SNK_LEAVE_PASS();
-                    index = tmp_19;
+                    tmp_22 = py::dyn::iadd(index, py::box(Int(1)));  SNK_LEAVE_PASS();
+                    index = tmp_22;
                 }
                 // L1621: if index > context:
                 //            yield None, None, None
@@ -6430,13 +6562,14 @@ bool _mdiff::snk_h_step(Any& out)
                 //        else:
                 //            lines_to_write = index
                 //            index = 0
-                tmp_20 = py::dyn::gt(index, context);  SNK_LEAVE_PASS();
-                if (tmp_20) {
+                tmp_23 = py::dyn::gt(index, context);  SNK_LEAVE_PASS();
+                if (tmp_23) {
                     // L1622: yield None, None, None
                     out = py::box(std::tuple<Any, Any, Any>{Any(), Any(), Any()});  SNK_KEEP(out);
-                    state = 2;
+                    state = 3;
                     return true;
-                case 2:;  SNK_LEAVE_PASS();
+                case 3:;  SNK_LEAVE_PASS();
+                    sent = py::none_value<decltype(sent)>();
                     lines_to_write = context;
                 } else {
                     lines_to_write = index;
@@ -6448,37 +6581,40 @@ bool _mdiff::snk_h_step(Any& out)
                 //            yield contextLines[i]
                 //            lines_to_write -= 1
                 while (true) {
-                    tmp_21 = py::dyn::truth(lines_to_write);  SNK_LEAVE_PASS();
-                    if (!tmp_21)
+                    tmp_24 = py::dyn::truth(lines_to_write);  SNK_LEAVE_PASS();
+                    if (!tmp_24)
                         break;
                     // L1628: i = index % context
-                    tmp_22 = py::dyn::mod(index, context);  SNK_LEAVE_PASS();
-                    i = tmp_22;
+                    tmp_25 = py::dyn::mod(index, context);  SNK_LEAVE_PASS();
+                    i = tmp_25;
                     // L1629: index += 1
-                    tmp_23 = py::dyn::iadd(index, py::box(Int(1)));  SNK_LEAVE_PASS();
-                    index = tmp_23;
+                    tmp_26 = py::dyn::iadd(index, py::box(Int(1)));  SNK_LEAVE_PASS();
+                    index = tmp_26;
                     // L1630: yield contextLines[i]
-                    tmp_24 = py::dyn::getitem(contextLines, i);  SNK_LEAVE_PASS();
-                    out = tmp_24;  SNK_KEEP(out);
-                    state = 3;
+                    tmp_27 = py::dyn::getitem(contextLines, i);  SNK_LEAVE_PASS();
+                    out = tmp_27;  SNK_KEEP(out);
+                    state = 4;
                     return true;
-                case 3:;  SNK_LEAVE_PASS();
+                case 4:;  SNK_LEAVE_PASS();
+                    sent = py::none_value<decltype(sent)>();
                     // L1631: lines_to_write -= 1
-                    tmp_25 = py::dyn::isub(lines_to_write, py::box(Int(1)));  SNK_LEAVE_PASS();
-                    lines_to_write = tmp_25;
+                    tmp_28 = py::dyn::isub(lines_to_write, py::box(Int(1)));  SNK_LEAVE_PASS();
+                    lines_to_write = tmp_28;
                 }
                 // L1633: lines_to_write = context-1
-                tmp_26 = py::dyn::sub(context, py::box(Int(1)));  SNK_LEAVE_PASS();
-                lines_to_write = tmp_26;
+                tmp_29 = py::dyn::sub(context, py::box(Int(1)));  SNK_LEAVE_PASS();
+                lines_to_write = tmp_29;
                 // L1634: try:
-            case 4:;
+            case 5:;
                 if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
-                    state = 4;
+                    state = 5;
                     return true;
                 }
                 if (py::raised_is<StopIteration>()) {
                     // L1643: except StopIteration:
                     py::generator_handle(this, py::take_raised(), hprev_2);
+                    // L1645: return
+                    returned = Any();
                     state = -1;
                     return false;
                     py::generator_unhandle(this, hprev_2);
@@ -6533,7 +6669,7 @@ bool restore::body_1(str& out)
             line = _dyn_line_2108_4;
             // L2109: if line[:2] in prefixes:
             //            yield line[2:]
-            tmp_8 = py::dyn::run(py::dyn::Op(44), "", {line, Any(), py::box(Int(2)), Any()});
+            tmp_8 = py::dyn::getslice(line, Any(), py::box(Int(2)), Any());
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -6545,7 +6681,7 @@ bool restore::body_1(str& out)
             }
             if (tmp_9) {
                 // L2110: yield line[2:]
-                tmp_10 = py::dyn::run(py::dyn::Op(44), "", {line, py::box(Int(2)), Any(), Any()});
+                tmp_10 = py::dyn::getslice(line, py::box(Int(2)), Any(), Any());
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
@@ -6754,6 +6890,7 @@ bool HtmlDiff_Zuline_wrapper::body_1(Any& out)
                     tstate_1 = 0;
                     return false;
                 }
+                sent = py::none_value<decltype(sent)>();
                 continue;
             }
             // L1881: (fromline,fromtext),(toline,totext) = fromdata,todata
@@ -6866,6 +7003,7 @@ bool HtmlDiff_Zuline_wrapper::body_1(Any& out)
                     tstate_1 = 0;
                     return false;
                 }
+                sent = py::none_value<decltype(sent)>();
             }
         }
         if (py::raised()) {
@@ -8587,25 +8725,25 @@ Iterator<str>* Differ::compare(Any a, Any b)
 }
 
 // L915: def _dump(self, tag, x, lo, hi):
-Iterator<Any>* Differ::_dump(Any tag, Any x, Any lo, Any hi)
+Generator<Any, Any, Any>* Differ::_dump(Any tag, Any x, Any lo, Any hi)
 {
     return py::make<difflib::Differ_Zudump>(this, tag, x, lo, hi);
 }
 
 // L920: def _plain_replace(self, a, alo, ahi, b, blo, bhi):
-Iterator<Any>* Differ::_plain_replace(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi)
+Generator<Any, Any, Any>* Differ::_plain_replace(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi)
 {
     return py::make<difflib::Differ_Zuplain_replace>(this, a, alo, ahi, b, blo, bhi);
 }
 
 // L934: def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
-Iterator<Any>* Differ::_fancy_replace(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi)
+Generator<Any, Any, Any>* Differ::_fancy_replace(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi)
 {
     return py::make<difflib::Differ_Zufancy_replace>(this, a, alo, ahi, b, blo, bhi);
 }
 
 // L1026: def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
-Iterator<Any>* Differ::_fancy_helper(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi)
+Generator<Any, Any, Any>* Differ::_fancy_helper(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi)
 {
     return py::make<difflib::Differ_Zufancy_helper>(this, a, alo, ahi, b, blo, bhi);
 }
@@ -8624,7 +8762,7 @@ Iterator<Any>* Differ::_fancy_helper(Any a, Any alo, Any ahi, Any b, Any blo, An
 // '? \t ^ ^  ^\n'
 // '+ \tabcdefGhijkl\n'
 // '? \t ^ ^  ^\n'
-Iterator<Any>* Differ::_qformat(Any aline, Any bline, Any atags, Any btags)
+Generator<Any, Any, Any>* Differ::_qformat(Any aline, Any bline, Any atags, Any btags)
 {
     return py::make<difflib::Differ_Zuqformat>(this, aline, bline, atags, btags);
 }
@@ -8780,9 +8918,9 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     Any line1 = py::dyn::unbound();  SNK_CHECK(1818);
     Any line2 = py::dyn::unbound();  SNK_CHECK(1818);
             SNK_ROOTS(this, data_list, line_num, text, size, max, i, n, mark, line1, line2,
-                    (Int) tmp_2, (Any) tmp_4, (Any) tmp_5, (Int) i_2, (Int) max_2, (Int) n_2,
-                    (Int) size_2, (Int) value_1, (Int) value_2, (Int) value_3, (Any) tmp_16,
-                    (Any) tmp_18, (Any) tmp_21);
+                    (Any) tmp_4, (Any) tmp_5, (Int) i_2, (Int) max_2, (Int) n_2, (Int) size_2,
+                    (Int) value_1, (Int) value_2, (Int) value_3, (Any) tmp_16, (Any) tmp_18,
+                    (Any) tmp_21);
     // L1827: if not line_num:
     //            data_list.append((line_num,text))
     //            return
@@ -8794,7 +8932,7 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     }
 
     // L1832: size = len(text)
-    Int tmp_2 = py::dyn::len(text);  SNK_KEEP(tmp_2); SNK_CHECK(1832);
+    Int tmp_2 = py::dyn::len(text);  SNK_CHECK(1832);
     size = py::box(tmp_2);  SNK_KEEP(size); SNK_GC();
     max = this->_wrapcolumn;  SNK_KEEP(max);
     // L1834: if (size <= max) or ((size -(text.count('\0')*3)) <= max):
@@ -8953,12 +9091,11 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
             }
         }
     }
-            SNK_GC();
+            SNK_DROP(max, n, size); SNK_GC();
 
-    line1 = py::dyn::run(py::dyn::Op(44), "", {text, Any(), i, Any()});
-            SNK_KEEP(line1); SNK_CHECK_GC(1856);
-    line2 = py::dyn::run(py::dyn::Op(44), "", {text, i, Any(), Any()});
-            SNK_KEEP(line2); SNK_DROP(i, max, n, size, text); SNK_CHECK_GC(1857);
+    line1 = py::dyn::getslice(text, Any(), i, Any());  SNK_KEEP(line1); SNK_CHECK_GC(1856);
+    line2 = py::dyn::getslice(text, i, Any(), Any());
+            SNK_KEEP(line2); SNK_DROP(i, text); SNK_CHECK_GC(1857);
 
     // L1862: if mark:
     //            line1 = line1 + '\1'
@@ -8981,7 +9118,7 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
 }
 
 // L1872: def _line_wrapper(self,diffs):
-Iterator<Any>* HtmlDiff::_line_wrapper(Any diffs)
+Generator<Any, Any, Any>* HtmlDiff::_line_wrapper(Any diffs)
 {
     return py::make<difflib::HtmlDiff_Zuline_wrapper>(this, diffs);
 }
@@ -9389,9 +9526,8 @@ str HtmlDiff::make_table(Any fromlines, Any tolines, str fromdesc, str todesc, b
     } else {
         context_lines = Any();  SNK_KEEP(context_lines);
     }
-    diffs =
-            py::dyn::from_iterator(py::make<difflib::_mdiff>(fromlines, tolines, context_lines,
-            this->_linejunk,
+    diffs = py::dyn::from_generator(
+            py::make<difflib::_mdiff>(fromlines, tolines, context_lines, this->_linejunk,
             py::line_arg(this->_charjunk)));  SNK_KEEP(diffs);
 
     // L2037: if self._wrapcolumn:
@@ -9399,8 +9535,8 @@ str HtmlDiff::make_table(Any fromlines, Any tolines, str fromdesc, str todesc, b
     bool tmp_1 = py::dyn::truth(this->_wrapcolumn);  SNK_CHECK(2037);
     if (tmp_1) {
         // L2038: diffs = self._line_wrapper(diffs)
-        Iterator<Any>* _line_wrapper_1 = _line_wrapper(diffs);
-        diffs = py::dyn::from_iterator(_line_wrapper_1);  SNK_KEEP(diffs);
+        Generator<Any, Any, Any>* _line_wrapper_1 = _line_wrapper(diffs);
+        diffs = py::dyn::from_generator(_line_wrapper_1);  SNK_KEEP(diffs);
     }
 
     // L2041: fromlist,tolist,flaglist = self._collect_lines(diffs)
@@ -9709,8 +9845,7 @@ list<str> get_close_matches(str word, Any possibilities, Int n, double cutoff)
     // L751: result = sorted(result, reverse=True)[:n]
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted/reverse", {result, py::box(true)});
             SNK_KEEP(tmp_9); SNK_CHECK(751);
-    result = py::dyn::run(py::dyn::Op(44), "", {tmp_9, Any(), py::box(n), Any()});
-            SNK_KEEP(result); SNK_CHECK(751);
+    result = py::dyn::getslice(tmp_9, Any(), py::box(n), Any());  SNK_KEEP(result); SNK_CHECK(751);
     list<str> comp;  SNK_KEEP(comp);
     Any item753_18;  SNK_KEEP(item753_18);
     // L753: [x for score, x in result]
@@ -10082,10 +10217,9 @@ Any _make_line(Any lines, Any format_key, Any side, Any num_lines)
             SNK_ROOTS_IN(py::ctx(), lines, format_key, side, num_lines, text, markers, sub_info,
                     key, begin, end, (Any) aug_item1415_4, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_5, (Any) tmp_6, (std::pair<Any, Any>) values_1, (Any) item1427_12,
-                    (Any) tmp_7, (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held, (Any) _dyn_key_1427_8,
-                    (py::shadow::ErasedWide) held_2, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_16, (Any) tmp_19,
+                    (Any) tmp_7, (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held,
+                    (Any) _dyn_key_1427_8, (py::shadow::ErasedWide) held_2, (Any) tmp_9,
+                    (Any) tmp_11, (Any) tmp_13, (Any) tmp_14, (Any) tmp_16, (Any) tmp_19,
                     (Any) tmp_20);
     Any aug_item1415_4 = py::dyn::getitem(num_lines, side);
             SNK_KEEP(aug_item1415_4); SNK_CHECK(1415);
@@ -10097,7 +10231,7 @@ Any _make_line(Any lines, Any format_key, Any side, Any num_lines)
         Any tmp_1 = py::dyn::getitem(num_lines, side);  SNK_KEEP(tmp_1); SNK_CHECK(1419);
         Any tmp_2 = py::dyn::callmethod(site_pop_1, lines, {py::box(Int(0))});
                 SNK_KEEP(tmp_2); SNK_CHECK(1419);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(44), "", {tmp_2, py::box(Int(2)), Any(), Any()});
+        Any tmp_3 = py::dyn::getslice(tmp_2, py::box(Int(2)), Any(), Any());
                 SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(1419);
         return py::box(std::pair<Any, Any>{tmp_1, tmp_3});
     }
@@ -10136,7 +10270,7 @@ Any _make_line(Any lines, Any format_key, Any side, Any num_lines)
         Any tmp_7 = py::dyn::run(py::dyn::Op(49), "reversed", {sub_info});
                 SNK_KEEP(tmp_7); SNK_CHECK(1427);
         Iterator<Any>* tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_7}));
-                SNK_KEEP(tmp_8); SNK_CHECK(1427);
+                SNK_DROP(tmp_5, tmp_6, tmp_7, values_1); SNK_CHECK(1427);
         Iterator<Any>* generator_1 = tmp_8;  SNK_KEEP(generator_1);
         while (generator_1->next(item1427_12)) {  SNK_KEEP(item1427_12);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item1427_12, 2));  SNK_KEEP(held);
@@ -10144,35 +10278,31 @@ Any _make_line(Any lines, Any format_key, Any side, Any num_lines)
             Any _dyn_key_1427_8 = unpacked1427;  SNK_KEEP(_dyn_key_1427_8);
             auto held_2 = py::dyn::as_pair(py::dyn::unpacked(unpacked1427_2, 2));  SNK_KEEP(held_2);
             auto& [_dyn_begin_1427_8, _dyn_end_1427_8] = held_2;  SNK_CHECK(1427);
-            key = _dyn_key_1427_8;  SNK_KEEP(key);
+            key = _dyn_key_1427_8;  SNK_KEEP(key); SNK_DROP(_dyn_key_1427_8);
             begin = _dyn_begin_1427_8;  SNK_KEEP(begin);
             end = _dyn_end_1427_8;  SNK_KEEP(end);
             // L1428: text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
-            Any tmp_9 = py::dyn::run(py::dyn::Op(44), "", {text, py::box(Int(0)), begin, Any()});
+            Any tmp_9 = py::dyn::getslice(text, py::box(Int(0)), begin, Any());
                     SNK_KEEP(tmp_9); SNK_CHECK(1428);
             Any tmp_10 = py::dyn::add(tmp_9, py::box(str(std::string_view("\000", 1))));
-                    SNK_KEEP(tmp_10); SNK_CHECK(1428);
+                    SNK_DROP(tmp_9); SNK_CHECK(1428);
             Any tmp_11 = py::dyn::add(tmp_10, key);  SNK_KEEP(tmp_11); SNK_CHECK(1428);
-            Any tmp_12 = py::dyn::run(py::dyn::Op(44), "", {text, begin, end, Any()});
-                    SNK_KEEP(tmp_12); SNK_CHECK(1428);
-            Any tmp_13 = py::dyn::add(tmp_11, tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(1428);
+            Any tmp_12 = py::dyn::getslice(text, begin, end, Any());  SNK_CHECK(1428);
+            Any tmp_13 = py::dyn::add(tmp_11, tmp_12);
+                    SNK_KEEP(tmp_13); SNK_DROP(tmp_11); SNK_CHECK(1428);
             Any tmp_14 = py::dyn::add(tmp_13, py::box(str("\001")));
-                    SNK_KEEP(tmp_14); SNK_CHECK(1428);
-            Any tmp_15 = py::dyn::run(py::dyn::Op(44), "", {text, end, Any(), Any()});
-                    SNK_DROP(_dyn_key_1427_8, tmp_10, tmp_11, tmp_12, tmp_13, tmp_9);
-                    SNK_CHECK(1428);
+                    SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK(1428);
+            Any tmp_15 = py::dyn::getslice(text, end, Any(), Any());  SNK_CHECK(1428);
             text = py::dyn::add(tmp_14, tmp_15);  SNK_KEEP(text); SNK_DROP(tmp_14); SNK_CHECK(1428);
         }
-                SNK_KEEP(item1427_12); SNK_CHECK(1427);
-        text = py::dyn::run(py::dyn::Op(44), "", {text, py::box(Int(2)), Any(), Any()});
-                SNK_KEEP(text);
-                SNK_DROP(generator_1, item1427_12, tmp_5, tmp_6, tmp_7, tmp_8, values_1);
-                SNK_CHECK(1429);
+                SNK_DROP(generator_1, item1427_12); SNK_CHECK(1427);
+        text = py::dyn::getslice(text, py::box(Int(2)), Any(), Any());
+                SNK_KEEP(text); SNK_CHECK(1429);
     } else {
         // L1432: text = lines.pop(0)[2:]
         Any tmp_16 = py::dyn::callmethod(site_pop_4, lines, {py::box(Int(0))});
                 SNK_KEEP(tmp_16); SNK_CHECK(1432);
-        text = py::dyn::run(py::dyn::Op(44), "", {tmp_16, py::box(Int(2)), Any(), Any()});
+        text = py::dyn::getslice(tmp_16, py::box(Int(2)), Any(), Any());
                 SNK_KEEP(text); SNK_DROP(tmp_16); SNK_CHECK(1432);
         // L1435: if not text:
         //            text = ' '
@@ -10837,7 +10967,7 @@ const py::Descriptor diff_bytes::descriptor{"diff_bytes", nullptr, &diff_bytes::
 
 void Differ_Zudump::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->tag);
     py::trace(t, this->x);
@@ -10862,7 +10992,7 @@ SNK_GENERATOR_TABLES(Differ_Zudump, "Differ__dump");
 
 void Differ_Zuplain_replace::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->a);
     py::trace(t, this->alo);
@@ -10874,7 +11004,10 @@ void Differ_Zuplain_replace::trace_fields(py::Tracer& t) const
     py::trace(t, this->second);
     py::trace(t, this->g);
     py::trace(t, this->_dyn_g_931_8);
-    py::trace(t, this->_dyn_from_932_12);
+    py::trace(t, this->_dyn_from_it_932_12);
+    py::trace(t, this->_dyn_from_kind_932_12);
+    py::trace(t, this->_dyn_from_value_932_12);
+    py::trace(t, this->_dyn_from_sent_932_12);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
@@ -10891,9 +11024,13 @@ void Differ_Zuplain_replace::trace_fields(py::Tracer& t) const
     py::trace(t, this->_dyn_g_931_8_seq_1);
     py::trace(t, this->_dyn_g_931_8_it_1);
     py::trace(t, this->tmp_9);
+    py::trace(t, this->tmp_10);
+    py::trace(t, this->tmp_11);
+    py::trace(t, this->tmp_12);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
+    py::trace(t, this->inner_1);
 }
 
 const py::GcType Differ_Zuplain_replace::gc_type{sizeof(Differ_Zuplain_replace),
@@ -10906,7 +11043,7 @@ const py::Descriptor Differ_Zuplain_replace::descriptor{"Differ__plain_replace",
 
 void Differ_Zufancy_helper::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->a);
     py::trace(t, this->alo);
@@ -10915,7 +11052,10 @@ void Differ_Zufancy_helper::trace_fields(py::Tracer& t) const
     py::trace(t, this->blo);
     py::trace(t, this->bhi);
     py::trace(t, this->g);
-    py::trace(t, this->_dyn_from_1036_8);
+    py::trace(t, this->_dyn_from_it_1036_8);
+    py::trace(t, this->_dyn_from_kind_1036_8);
+    py::trace(t, this->_dyn_from_value_1036_8);
+    py::trace(t, this->_dyn_from_sent_1036_8);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_4);
@@ -10924,9 +11064,13 @@ void Differ_Zufancy_helper::trace_fields(py::Tracer& t) const
     py::trace(t, this->_dump_1);
     py::trace(t, this->_plain_replace_1);
     py::trace(t, this->tmp_5);
+    py::trace(t, this->tmp_6);
+    py::trace(t, this->tmp_7);
+    py::trace(t, this->tmp_8);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
+    py::trace(t, this->inner_1);
 }
 
 const py::GcType Differ_Zufancy_helper::gc_type{sizeof(Differ_Zufancy_helper),
@@ -10939,7 +11083,7 @@ const py::Descriptor Differ_Zufancy_helper::descriptor{"Differ__fancy_helper", n
 
 void Differ_Zuqformat::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->aline);
     py::trace(t, this->bline);
@@ -10961,7 +11105,7 @@ SNK_GENERATOR_TABLES(Differ_Zuqformat, "Differ__qformat");
 
 void Differ_Zufancy_replace::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->a);
     py::trace(t, this->alo);
@@ -11181,7 +11325,7 @@ const py::Descriptor ndiff::descriptor{"ndiff", nullptr, &ndiff::gc_type, nullpt
 
 void _line_iterator::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->diff_lines_iterator);
     py::trace(t, this->lines);
     py::trace(t, this->num_lines);
@@ -11270,7 +11414,7 @@ SNK_GENERATOR_TABLES(_line_iterator, "_line_iterator");
 
 void _line_pair_iterator::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->line_iterator);
     py::trace(t, this->fromlines);
     py::trace(t, this->tolines);
@@ -11303,7 +11447,7 @@ SNK_GENERATOR_TABLES(_line_pair_iterator, "_line_pair_iterator");
 
 void _mdiff::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->fromlines);
     py::trace(t, this->tolines);
     py::trace(t, this->context);
@@ -11318,7 +11462,10 @@ void _mdiff::trace_fields(py::Tracer& t) const
     py::trace(t, this->from_line);
     py::trace(t, this->to_line);
     py::trace(t, this->i);
-    py::trace(t, this->_dyn_from_1599_8);
+    py::trace(t, this->_dyn_from_it_1599_8);
+    py::trace(t, this->_dyn_from_kind_1599_8);
+    py::trace(t, this->_dyn_from_value_1599_8);
+    py::trace(t, this->_dyn_from_sent_1599_8);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
@@ -11330,31 +11477,35 @@ void _mdiff::trace_fields(py::Tracer& t) const
     py::trace(t, this->tmp_9);
     py::trace(t, this->tmp_10);
     py::trace(t, this->tmp_11);
-    py::trace(t, this->tmp_13);
-    py::trace(t, this->tmp_15);
-    py::trace(t, this->tmp_14);
-    py::trace(t, this->values_1);
     py::trace(t, this->tmp_16);
     py::trace(t, this->tmp_18);
+    py::trace(t, this->tmp_17);
+    py::trace(t, this->values_1);
     py::trace(t, this->tmp_19);
-    py::trace(t, this->tmp_20);
     py::trace(t, this->tmp_21);
     py::trace(t, this->tmp_22);
     py::trace(t, this->tmp_23);
     py::trace(t, this->tmp_24);
     py::trace(t, this->tmp_25);
     py::trace(t, this->tmp_26);
-    py::trace(t, this->tmp_12);
     py::trace(t, this->tmp_27);
     py::trace(t, this->tmp_28);
-    py::trace(t, this->values_3);
     py::trace(t, this->tmp_29);
-    py::trace(t, this->tmp_31);
+    py::trace(t, this->tmp_12);
+    py::trace(t, this->tmp_13);
+    py::trace(t, this->tmp_14);
+    py::trace(t, this->tmp_15);
     py::trace(t, this->tmp_30);
+    py::trace(t, this->tmp_31);
+    py::trace(t, this->values_3);
+    py::trace(t, this->tmp_32);
+    py::trace(t, this->tmp_34);
+    py::trace(t, this->tmp_33);
     py::trace(t, this->returning);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
+    py::trace(t, this->inner_1);
     py::trace(t, this->tstate_2);
     py::trace(t, this->hexc_2);
     py::trace(t, this->hprev_2);
@@ -11394,7 +11545,7 @@ const py::Descriptor restore::descriptor{"restore", nullptr, &restore::gc_type, 
 
 void HtmlDiff_Zuline_wrapper::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->diffs);
     py::trace(t, this->fromdata);

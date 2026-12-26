@@ -61,7 +61,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
 - **A file left open** (named, with no `with` and no `close()`; one never named, as in
-  `open(p).read()`, is closed at once) is written and closed after the collection that finds
+  `open(p).read()`, is closed at once, but not in dynamic code where its mode is known only as the program runs or a
+  function gives it) is written and closed after the collection that finds
   it unreachable, or at the program's end, where CPython closes it as its last reference goes. Until
   then another reader may see it short of its last bytes, and an error of that last write is lost
   (CPython prints it as ignored). Opening many files asks for a collection, so that a loop that
@@ -246,8 +247,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - `g.throw(cls)` in dynamic code where `cls` is a variable that holds a class, and `e.__notes__.append(...)` in dynamic code on the register VM, are a
   `TypeError` that says so: write `g.throw(ValueError)` or `g.throw(cls())`, and `e.add_note(...)`.
-- `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` (`send() to this
-  generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).
+- In dynamic code a method read from its class (`C.m`) is another object each time: `C.m is C.m` is False (`==` and a dict's
+  key are as in CPython). It takes an object of `C` or of a class below; another object, and a static or class method of a
+  class that is a value (`c = C; c.make()` where only the run knows `c`), is a `TypeError` that says so.
+- In dynamic code `yield from x` in a generator whose hint is `Iterator[...]` or a `Generator` of no `Any` walks `x`: what is
+  sent or thrown there does not reach `x`. Without the hint, or with `Generator[Any, Any, Any]`, it does, as in CPython.
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
@@ -312,6 +316,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 - In dynamic code `print()` takes the text of every argument before it writes any; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints.
+- `setattr(o, name, f)` in dynamic code, with a name made as the program runs, may put a value over a method. Typed code calls that value, but
+  where it reads the method without calling it, takes the object as a Protocol, or calls it with arguments or for a result that it cannot pass
+  through the look-up, it has the class's own method. With a name that the program writes these are compile-time errors.
 - In dynamic code the AttributeError of a method that the object does not have comes after the call's arguments ran
   (`o.nothing(f())` runs `f`); CPython raises it before them.
 - `is` of two ints, two floats or two complex numbers of dynamic code compares their values, as PyPy's does: `x + 1 is y + 1` is True

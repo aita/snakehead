@@ -38,8 +38,7 @@ void f()
     // L3: s = 5
     Any tmp_1 = py::dyn::unbound();  SNK_CHECK(3);
     s->value = py::stored<Any>(s, tmp_1);  SNK_CHECK(3);
-            SNK_ROOTS(s, (fn<Any()>) rd, (Any) result_1, (Any) print_arg1, (str) print_text0,
-                    (Any) result_2, (str) tmp_3);
+            SNK_ROOTS(s, (fn<Any()>) rd, (Any) result_1, (Any) result_2, (str) tmp_3);
     s->value = py::stored<Any>(s, py::box(Int(5)));  SNK_GC();
 
     fn<Any()> rd = rd_closure_0{s};  SNK_KEEP(rd);
@@ -53,10 +52,8 @@ void f()
             // L11: print(s, rd())
             // L11: print(s, rd())
             Any result_1 = rd();  SNK_KEEP(result_1); SNK_CHECK_GC(11);
-            Any print_arg1 = result_1;  SNK_KEEP(print_arg1); SNK_DROP(result_1);
-            str print_text0 = py::exception_str(s_2);  SNK_KEEP(print_text0); SNK_CHECK_GC(11);
-            py::print_with(" ", " ", print_text0);  SNK_DROP(print_text0); SNK_CHECK_GC(11);
-            py::print(print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(11);
+            py::print_in_turn(py::text_of_exception(s_2), result_1);
+                    SNK_DROP(result_1); SNK_CHECK_GC(11);
         } SNK_FINALLY {
             // L10: except ValueError as s:
             //          print(s, rd())

@@ -157,9 +157,7 @@ void main()
     Any held56_3 = class_method_attributes::snk_u_Zudyncls_CounterZd_total;  SNK_KEEP(held56_3);
     Any held56_4 = py::dyn::getattr(site_label_1, py::box(py::make<Counter>()));
             SNK_KEEP(held56_4); SNK_CHECK_GC(56);
-    py::print_with(" ", " ", held56);  SNK_CHECK_GC(56);
-    py::print_with(" ", " ", held56_2, held56_3);  SNK_CHECK_GC(56);
-    py::print_with(" ", "\n", held56_4);  SNK_CHECK_GC(56);
+    py::print_in_turn(held56, held56_2, held56_3, held56_4);  SNK_CHECK_GC(56);
     py::class_object<Counter>()->reset();  SNK_CHECK_GC(57);
     py::print(class_method_attributes::snk_u_Zudyncls_CounterZd_total,
             class_method_attributes::snk_u_Zudyncls_CounterZd_label);  SNK_CHECK_GC(58);
@@ -185,9 +183,8 @@ void main()
             {class_method_attributes::snk_u_Zudyncls_RegistryZd_entries,
             class_method_attributes::snk_u_Zudyncls_RegistryZd_entries}));
             SNK_DROP(get_1, get_2, held56, held56_2, held56_3, held56_4, tmp_2); SNK_CHECK_GC(63);
-    py::print_with(" ", " ", held63);  SNK_DROP(held63); SNK_CHECK_GC(63);
-    py::print_with(" ", " ", held63_2);  SNK_DROP(held63_2); SNK_CHECK_GC(63);
-    py::print_with(" ", "\n", held63_3, held63_4);  SNK_DROP(held63_3); SNK_CHECK_GC(63);
+    py::print_in_turn(held63, held63_2, held63_3, held63_4);
+            SNK_DROP(held63, held63_2, held63_3); SNK_CHECK_GC(63);
     SNK_TRY {
         py::class_object<Own>()->missing();  SNK_CHECK_GC(65);
     } SNK_EXCEPT(AttributeError, e) {

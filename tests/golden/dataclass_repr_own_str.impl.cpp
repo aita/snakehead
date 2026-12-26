@@ -90,9 +90,8 @@ void main()
     str print_arg0 = py::format(str(repr_text(py::init_rooted(c_obj.make(), 1))));
             SNK_KEEP(print_arg0); SNK_GC();
     C* print_arg1 = py::init_rooted(c_obj_1.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
-    py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(33);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1);
-    py::print(print_text1);  SNK_CHECK_GC(33);
+    py::print(print_arg0, py::text_of(print_arg1));
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(33);
 }
 
 // dataclass_repr_own_str.py's top, which the initialisation runs.

@@ -67,6 +67,7 @@ struct Box : Object {
     static const py::Descriptor descriptor;
     std::variant<double, Int> v{};
     std::variant<double, Int> w{};
+    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<double, Int> v,
@@ -121,9 +122,9 @@ template <> inline void one<Int>(Int v)
                     (str) show_default_2, (std::variant<double, Int>) snk_u,
                     (std::variant<double, Int>) result_2, (Box*) b,
                     (std::variant<double, Int>) print_arg1, (str) print_text0, (Int) print_arg1_2,
-                    (str) print_text0_2, (std::variant<double, Int>) local, (str) pair_1,
-                    (str) rest_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (py::shadow::ErasedWide) held, (Any) _dyn_f_59_4);
+                    (std::variant<double, Int>) local, (str) pair_1, (str) rest_1, (Any) tmp_1,
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (py::shadow::ErasedWide) held, (Any) _dyn_f_59_4);
     // L52: print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v),
     //         result(v))
     str show_1 = dynamic_int_or_float::show(std::variant<double, Int>{std::in_place_index<1>, v});
@@ -166,8 +167,7 @@ template <> inline void one<Int>(Int v)
     Int print_arg1_2 = *std::get_if<1>(&b->w);  SNK_KEEP(print_arg1_2); SNK_GC();
     bool print_arg2_2 = dynamic_int_or_float::back(
             std::variant<double, Int>{std::in_place_index<1>, v}).index() == 1;
-    str print_text0_2 = b->str_();  SNK_KEEP(print_text0_2); SNK_CHECK(56);
-    py::print(print_text0_2, print_arg1_2, print_arg2_2);  SNK_CHECK_GC(56);
+    py::print(py::text_of(b), print_arg1_2, print_arg2_2);  SNK_CHECK_GC(56);
     std::variant<double, Int> local = std::variant<double, Int>{std::in_place_index<1>, v};
             SNK_KEEP(local);
     // L58: print(local, pair((v, "a")), rest(v, 1, v))
@@ -260,8 +260,7 @@ template <> inline void one<Int>(Int v)
              return py::dyn::boxed(f(a[0])); });
             SNK_KEEP(tmp_6);
             SNK_DROP(b, local, pair_1, rest_1, result_2, show_1, show_default_1, show_default_2);
-            SNK_DROP(show_none_1, show_str_1, print_arg1, print_text0, print_text0_2, snk_u);
-            SNK_CHECK_GC(59);
+            SNK_DROP(show_none_1, show_str_1, print_arg1, print_text0, snk_u); SNK_CHECK_GC(59);
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6};  SNK_KEEP(held);
         for (Any _dyn_f_59_4 : held) {  SNK_KEEP(_dyn_f_59_4); SNK_GC_POLL(59);
@@ -283,7 +282,7 @@ template <> inline void one<double>(double v)
             SNK_ROOTS(f, (str) show_1, (str) show_none_1, (str) show_str_1, (str) show_default_1,
                     (str) show_default_2, (std::variant<double, Int>) snk_u,
                     (std::variant<double, Int>) result_2, (Box*) b,
-                    (std::variant<double, Int>) print_arg1, (str) print_text0, (str) print_text0_2,
+                    (std::variant<double, Int>) print_arg1, (str) print_text0,
                     (std::variant<double, Int>) local, (str) pair_1, (str) rest_1, (Any) tmp_1,
                     (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (py::shadow::ErasedWide) held, (Any) _dyn_f_59_4);
@@ -329,8 +328,7 @@ template <> inline void one<double>(double v)
     double print_arg1_2 = *std::get_if<0>(&b->w);  SNK_GC();
     bool print_arg2_2 = dynamic_int_or_float::back(
             std::variant<double, Int>{std::in_place_index<0>, v}).index() == 1;
-    str print_text0_2 = b->str_();  SNK_KEEP(print_text0_2); SNK_CHECK(56);
-    py::print(print_text0_2, print_arg1_2, print_arg2_2);  SNK_CHECK_GC(56);
+    py::print(py::text_of(b), print_arg1_2, print_arg2_2);  SNK_CHECK_GC(56);
     std::variant<double, Int> local = std::variant<double, Int>{std::in_place_index<0>, v};
             SNK_KEEP(local);
     // L58: print(local, pair((v, "a")), rest(v, 1, v))
@@ -423,8 +421,7 @@ template <> inline void one<double>(double v)
              return py::dyn::boxed(f(a[0])); });
             SNK_KEEP(tmp_6);
             SNK_DROP(b, local, pair_1, rest_1, result_2, show_1, show_default_1, show_default_2);
-            SNK_DROP(show_none_1, show_str_1, print_arg1, print_text0, print_text0_2, snk_u);
-            SNK_CHECK_GC(59);
+            SNK_DROP(show_none_1, show_str_1, print_arg1, print_text0, snk_u); SNK_CHECK_GC(59);
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6};  SNK_KEEP(held);
         for (Any _dyn_f_59_4 : held) {  SNK_KEEP(_dyn_f_59_4); SNK_GC_POLL(59);
@@ -466,7 +463,8 @@ inline const py::dyn::DataField snk_dyn_Box_data_[] = {
     {"w", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_Box_init_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; },
+        snk_dyn_Box_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
         const auto a1_ = (py::dyn::missing(a[1])

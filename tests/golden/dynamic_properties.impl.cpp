@@ -100,8 +100,7 @@ void snk_h_top()
             {dynamic_properties::p, py::box(str("double"))});  SNK_KEEP(held23); SNK_CHECK_GC(23);
     Any held23_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
             {dynamic_properties::p, py::box(str("bad"))});  SNK_KEEP(held23_2); SNK_CHECK_GC(23);
-    py::print_with(" ", " ", held23);  SNK_CHECK_GC(23);
-    py::print_with(" ", "\n", held23_2);  SNK_CHECK_GC(23);
+    py::print_in_turn(held23, held23_2);  SNK_CHECK_GC(23);
     // L24: print(getattr(p, "bad", "dflt"))
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "getattr",
             {dynamic_properties::p, py::box(str("bad")), py::box(str("dflt"))});
@@ -140,9 +139,7 @@ void snk_h_top()
     Any held49_2 = py::dyn::getattr(site_triple_1, dynamic_properties::q);
             SNK_KEEP(held49_2); SNK_CHECK(49);
     Any held49_3 = dynamic_properties::f(dynamic_properties::q);  SNK_KEEP(held49_3); SNK_CHECK(49);
-    py::print_with(" ", " ", held49);  SNK_CHECK_GC(49);
-    py::print_with(" ", " ", held49_2);  SNK_CHECK_GC(49);
-    py::print_with(" ", "\n", held49_3);  SNK_CHECK_GC(49);
+    py::print_in_turn(held49, held49_2, held49_3);  SNK_CHECK_GC(49);
     // L50: print(hasattr(q, "double"), getattr(q, "triple"))
     Any held50 = py::dyn::run(py::dyn::Op(49), "hasattr",
             {dynamic_properties::q, py::box(str("double"))});  SNK_KEEP(held50); SNK_CHECK_GC(50);
@@ -151,8 +148,7 @@ void snk_h_top()
             SNK_KEEP(held50_2);
             SNK_DROP(f_1, q_1, held23_2, held23, held49_2, held49_3, held49, tmp_1);
             SNK_DROP(tmp_2); SNK_CHECK_GC(50);
-    py::print_with(" ", " ", held50);  SNK_DROP(held50); SNK_CHECK_GC(50);
-    py::print_with(" ", "\n", held50_2);  SNK_DROP(held50_2); SNK_CHECK_GC(50);
+    py::print_in_turn(held50, held50_2);  SNK_DROP(held50_2, held50); SNK_CHECK_GC(50);
     SNK_TRY {
         py::dyn::setattr(site_double_3, dynamic_properties::q, py::box(Int(1)));  SNK_CHECK_GC(52);
     } SNK_EXCEPT(AttributeError, e) {

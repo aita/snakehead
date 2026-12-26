@@ -262,8 +262,7 @@ void main()
                         // L65: print(e, d.needs_input, d.eof)
                         bool print_arg1 = d->needs_input;
                         bool print_arg2 = d->eof;
-                        str print_text0 = py::exception_str(e);  SNK_CHECK(65);
-                        py::print(print_text0, print_arg1, print_arg2);  SNK_CHECK(65);
+                        py::print(py::text_of_exception(e), print_arg1, print_arg2);  SNK_CHECK(65);
                     } SNK_END_TRY
                     d->decompress(packed, -1);  SNK_CHECK(66);
                 } else {

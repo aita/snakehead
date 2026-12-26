@@ -85,7 +85,6 @@ void tried(bytes b, Int o)
         }
         py::structs::write_int(part_struct_buffer, part_struct_at_2, 2, true, 1);
                 SNK_DROP(part_struct_buffer);
-        bool part_struct_struct_2 = true;
         py::print("packed");  SNK_GC();
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L16: print("struct.error", str(e)[:30])

@@ -66,36 +66,36 @@ f 160 180 108 listed
 220 122 d = Bare("d")
 221 123 b.loc = 7
 223 124 print(b, where(b), hasattr(d, "loc"), hasattr(b, "loc"))
-228 125 p = Point(3, 4)
-229 126 print(p.total())
-230 127 try:
-232 128 print(p.name)
-l 231 235
-237 130 print(x)
-l 236 239
-241 131 print(listed(p))
-243 132 p.name = "p"
-246 133 print(p.name, listed(p))
-250 134 b2 = Box("s")
-251 135 print(b2.item, hasattr(b2, "size"))
-252 136 b2.size = len(b2.item)
-255 137 print(b2.size)
-258 138 c = Counted(5, 6)
-259 139 try:
-261 140 c.count += 1
-l 260 263
-265 142 print(x)
-l 264 267
-268 143 c.count = c.total()
-271 144 print(c.count)
-274 145 n = Named()
-275 146 print(n.total(), n.extra)
-276 147 try:
-278 148 raise Failure(4)
-l 277 281
-283 150 print(f, f.code)
-l 282 286
-f 184 287 115 main
-290 87 label = "shape"
-316 115 def main() -> None:
-321 154 main()
+227 125 p = Point(3, 4)
+228 126 print(p.total())
+229 127 try:
+231 128 print(p.name)
+l 230 234
+236 130 print(x)
+l 235 238
+240 131 print(listed(p))
+242 132 p.name = "p"
+245 133 print(p.name, listed(p))
+249 134 b2 = Box("s")
+250 135 print(b2.item, hasattr(b2, "size"))
+251 136 b2.size = len(b2.item)
+254 137 print(b2.size)
+257 138 c = Counted(5, 6)
+258 139 try:
+260 140 c.count += 1
+l 259 262
+264 142 print(x)
+l 263 266
+267 143 c.count = c.total()
+270 144 print(c.count)
+273 145 n = Named()
+274 146 print(n.total(), n.extra)
+275 147 try:
+277 148 raise Failure(4)
+l 276 280
+282 150 print(f, f.code)
+l 281 284
+f 184 285 115 main
+288 87 label = "shape"
+314 115 def main() -> None:
+319 154 main()

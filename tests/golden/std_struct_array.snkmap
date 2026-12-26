@@ -345,38 +345,38 @@ file std_struct_array.impl.cpp std_struct_array.py
 153 14 d = array("d", [1.5, 2.5])
 156 15 print(struct.unpack("<2d", d), struct.unpack_from("<d", d, 8))
 183 16 struct.pack_into("<d", d, 8, -0.25)
-203 17 struct.pack_into("<Hb", h, 1, 0xABCD, -1)
-237 18 struct.pack_into("5s", a, 2, b"xy")
-257 19 struct.pack_into("4p", a, -5, b"pqrst")
-279 20 struct.pack_into("<?ef", a, 8, True, 0.5, 1e10)
-303 21 print(a, h, d)
-304 22 empty = array("i")
-305 23 for f in (0, 1, 2, 3, 4, 5):
-308 24 try:
-309 25 if f == 0:
-311 26 print(struct.unpack("<i", empty))
-319 27 elif f == 1:
-321 28 struct.pack_into("<i", empty, 0, 1)
-339 29 elif f == 2:
-341 30 print(struct.unpack_from("<q", h, 1))
-359 31 elif f == 3:
-361 32 struct.pack_into("<q", h, -7, 1)
-379 33 elif f == 4:
-381 34 struct.pack_into("<H", a, 0, 70000)
-411 36 print(struct.unpack("<3h", h))
-l 309 425
-427 38 print(e)
-l 426 429
-434 39 pixels = array("I", [0]) * 4
-438 40 for i in range(4):
-442 41 struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
-498 42 print(pixels, struct.unpack("<16B", pixels))
-525 43 b = bytearray(6)
-527 44 struct.pack_into(">3sH", b, 1, b"abcdef", 513)
-545 45 print(b)
-f 30 546 9 main
-549 3 import struct
-556 6 HEADER = struct.Struct("<4sHI")
-563 48 main()
-f 550 564 1 <module>
-568 3 import struct
+202 17 struct.pack_into("<Hb", h, 1, 0xABCD, -1)
+236 18 struct.pack_into("5s", a, 2, b"xy")
+255 19 struct.pack_into("4p", a, -5, b"pqrst")
+276 20 struct.pack_into("<?ef", a, 8, True, 0.5, 1e10)
+299 21 print(a, h, d)
+300 22 empty = array("i")
+301 23 for f in (0, 1, 2, 3, 4, 5):
+304 24 try:
+305 25 if f == 0:
+307 26 print(struct.unpack("<i", empty))
+315 27 elif f == 1:
+317 28 struct.pack_into("<i", empty, 0, 1)
+334 29 elif f == 2:
+336 30 print(struct.unpack_from("<q", h, 1))
+354 31 elif f == 3:
+356 32 struct.pack_into("<q", h, -7, 1)
+373 33 elif f == 4:
+375 34 struct.pack_into("<H", a, 0, 70000)
+405 36 print(struct.unpack("<3h", h))
+l 305 419
+421 38 print(e)
+l 420 423
+428 39 pixels = array("I", [0]) * 4
+432 40 for i in range(4):
+436 41 struct.pack_into("<BBBB", pixels, i * 4, i, 2 * i, 3 * i, 255)
+492 42 print(pixels, struct.unpack("<16B", pixels))
+519 43 b = bytearray(6)
+521 44 struct.pack_into(">3sH", b, 1, b"abcdef", 513)
+538 45 print(b)
+f 30 539 9 main
+542 3 import struct
+549 6 HEADER = struct.Struct("<4sHI")
+556 48 main()
+f 543 557 1 <module>
+561 3 import struct

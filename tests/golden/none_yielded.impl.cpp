@@ -392,7 +392,6 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L36: print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
-    // L36: print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
     list<Node*> comp;
             SNK_ROOTS(comp, (Node*) elt, (none_yielded::nodes*) nodes_1, (list<Node*>) held36,
                     (list<Node*>) comp_2, (Node*) n, (none_yielded::nodes*) nodes_2,
@@ -414,7 +413,6 @@ void snk_h_top()
             SNK_DROP(nodes_1, elt); SNK_CHECK_GC(36);
     list<Node*> held36 = comp;  SNK_KEEP(held36); SNK_DROP(comp);
 
-    // L36: print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
     list<Node*> comp_2;  SNK_KEEP(comp_2);
 
     Node* n = nullptr;
@@ -430,22 +428,18 @@ void snk_h_top()
             SNK_DROP(nodes_2, n); SNK_CHECK(36);
     list<Node*> held36_2 = comp_2;  SNK_KEEP(held36_2); SNK_DROP(comp_2);
 
-    // L36: print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
     Node* tmp_1 = py::next_or_stop(py::make<none_yielded::nodes>());
             SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
     bool held36_3 = tmp_1 == none;  SNK_DROP(tmp_1);
 
-    py::print_with(" ", " ", held36);  SNK_DROP(held36); SNK_CHECK_GC(36);
-
-    py::print_with(" ", "\n", held36_2, held36_3);  SNK_DROP(held36_2); SNK_CHECK_GC(36);
+    py::print_in_turn(held36, held36_2, held36_3);  SNK_DROP(held36, held36_2); SNK_CHECK_GC(36);
     none_yielded::g = py::stored_global<Generator<Node*, Node*, Node*>*>(
             py::make<none_yielded::snk_u_sent>());
     // L38: print(next(g), g.send(Node(5)))
     Node* held38 = py::next_or_stop(none_yielded::g);  SNK_KEEP(held38); SNK_CHECK_GC(38);
     Node* held38_2 = py::send(none_yielded::g, py::init(py::make<Node>(), 5));
             SNK_KEEP(held38_2); SNK_CHECK_GC(38);
-    py::print_with(" ", " ", held38);  SNK_DROP(held38); SNK_CHECK_GC(38);
-    py::print_with(" ", "\n", held38_2);  SNK_DROP(held38_2); SNK_CHECK_GC(38);
+    py::print_in_turn(held38, held38_2);  SNK_DROP(held38_2, held38); SNK_CHECK_GC(38);
     none_yielded::count = 0;
     none_yielded::beats* beats_1 = py::make<none_yielded::beats>();  SNK_KEEP(beats_1);
     while (beats_1->snk_h_next(none_yielded::_)) {  SNK_GC_POLL(40);

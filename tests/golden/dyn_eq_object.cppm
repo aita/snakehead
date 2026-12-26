@@ -115,10 +115,10 @@ inline const py::dyn::Method snk_dyn_Named_methods_[] = {
         static_cast<Named*>(o)->init_(a0_); return Any(); }},
     {"__eq__", snk_dyn_Named_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Named*>(o)->eq_(a[0])); }},
+         return py::box(static_cast<Named*>(o)->Named::eq_(a[0])); }},
     {"__hash__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Named*>(o)->hash_()); }},
+         return py::box(static_cast<Named*>(o)->Named::hash_()); }},
 };
 inline const py::dyn::Param snk_dyn_Named_init_[] = {{"name", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, snk_dyn_Named_fields_, 1,

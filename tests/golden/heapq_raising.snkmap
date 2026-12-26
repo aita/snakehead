@@ -187,56 +187,56 @@ f 137 143 58 <lambda>
 180 56 print(heapq.heappushpop(heap, Job("new", 7)).name)
 187 58 heapq.heapify(heap)
 l 154 189
-191 60 print(what, e, end=": ")
-l 190 194
-196 61 print(names(heap))
-f 147 198 43 tried
-200 67 heapq.heappush(held, Grows(n, how))
-f 201 207 67 <lambda>
-209 74 print(heapq.heappop(held).n)
-f 210 216 74 <lambda>
-218 80 print(heapq.heappushpop(held, Grows(n)).n)
-f 219 225 80 <lambda>
-228 64 def grown(how: str, n: int) -> None:
-232 65 held[:] = [Grows(k) for k in range(6)]
-244 66 try:
-246 67 heapq.heappush(held, Grows(n, how))
-249 68 print("pushed")
-l 245 250
-252 70 print(type(e).__name__, e, len(held))
-l 251 257
-258 71 held[:] = [Grows(k) for k in range(6)]
-267 72 held[1].how = how
-270 73 try:
-272 74 print(heapq.heappop(held).n)
-l 271 275
-277 76 print(type(e).__name__, e, len(held))
-l 276 282
-283 77 held[:] = [Grows(k) for k in range(6)]
-292 78 held[0].how = how
-295 79 try:
-297 80 print(heapq.heappushpop(held, Grows(n)).n)
-l 296 303
-305 82 print(type(e).__name__, e, len(held))
-l 304 310
-f 229 311 64 grown
-313 92 heapq.heapify(good)
-f 314 320 92 <lambda>
-322 94 print([heapq.heappop(good).name for _ in range(11)])
-f 323 329 94 <lambda>
-332 85 def main() -> None:
-338 86 for what in ["push", "pop", "replace", "pushpop", "heapify"]:
-341 87 tried(what)
-344 88 for how in ["more", "none"]:
-347 89 grown(how, 1)
-348 90 grown(how, 7)
-351 91 good = [Job(str(n), n * 7 % 11) for n in range(11)]
-360 92 heapq.heapify(good)
-362 93 print(names(good))
-365 94 print([heapq.heappop(good).name for _ in range(11)])
-f 333 376 85 main
-379 4 import heapq
-383 18 held: list["Grows"] = []
-385 97 main()
-f 380 386 1 <module>
-390 4 import heapq
+190 60 print(what, e, end=": ")
+l 190 191
+193 61 print(names(heap))
+f 147 195 43 tried
+197 67 heapq.heappush(held, Grows(n, how))
+f 198 204 67 <lambda>
+206 74 print(heapq.heappop(held).n)
+f 207 213 74 <lambda>
+215 80 print(heapq.heappushpop(held, Grows(n)).n)
+f 216 222 80 <lambda>
+225 64 def grown(how: str, n: int) -> None:
+229 65 held[:] = [Grows(k) for k in range(6)]
+240 66 try:
+242 67 heapq.heappush(held, Grows(n, how))
+245 68 print("pushed")
+l 241 246
+248 70 print(type(e).__name__, e, len(held))
+l 247 252
+253 71 held[:] = [Grows(k) for k in range(6)]
+262 72 held[1].how = how
+265 73 try:
+267 74 print(heapq.heappop(held).n)
+l 266 270
+272 76 print(type(e).__name__, e, len(held))
+l 271 276
+277 77 held[:] = [Grows(k) for k in range(6)]
+286 78 held[0].how = how
+289 79 try:
+291 80 print(heapq.heappushpop(held, Grows(n)).n)
+l 290 297
+299 82 print(type(e).__name__, e, len(held))
+l 298 303
+f 226 304 64 grown
+306 92 heapq.heapify(good)
+f 307 313 92 <lambda>
+315 94 print([heapq.heappop(good).name for _ in range(11)])
+f 316 322 94 <lambda>
+325 85 def main() -> None:
+331 86 for what in ["push", "pop", "replace", "pushpop", "heapify"]:
+334 87 tried(what)
+337 88 for how in ["more", "none"]:
+340 89 grown(how, 1)
+341 90 grown(how, 7)
+344 91 good = [Job(str(n), n * 7 % 11) for n in range(11)]
+353 92 heapq.heapify(good)
+355 93 print(names(good))
+358 94 print([heapq.heappop(good).name for _ in range(11)])
+f 326 369 85 main
+372 4 import heapq
+376 18 held: list["Grows"] = []
+378 97 main()
+f 373 379 1 <module>
+383 4 import heapq

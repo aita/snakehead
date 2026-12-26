@@ -151,7 +151,7 @@ inline const py::dyn::Method snk_dyn_Base_methods_[] = {
     {"loop", snk_dyn_Base_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return static_cast<Base*>(o)->loop(a0_); }},
+        return static_cast<Base*>(o)->Base::loop(a0_); }},
 };
 inline const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,
         1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },

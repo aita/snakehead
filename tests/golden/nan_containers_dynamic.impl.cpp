@@ -160,23 +160,18 @@ void sets(Any n)
     // L56: print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
     Int held56 = py::dyn::len(s);  SNK_KEEP(held56); SNK_CHECK(56);
     bool held56_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {n, s}));  SNK_CHECK_GC(56);
-    // L56: print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(1.0), n});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
     bool held56_3 = py::dyn::eq(s, tmp_1);  SNK_CHECK(56);
-    // L56: print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {n});  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
     Any held56_4 = py::dyn::bit_and(s, tmp_2);  SNK_KEEP(held56_4); SNK_CHECK(56);
-    // L56: print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_of", {n, py::box(3.0)});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(56);
     Any tmp_4 = py::dyn::bit_or(s, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(56);
     Int held56_5 = py::dyn::len(tmp_4);  SNK_KEEP(held56_5); SNK_CHECK(56);
-    // L56: print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "set_of", {n, n});  SNK_KEEP(tmp_5); SNK_CHECK_GC(56);
     Int held56_6 = py::dyn::len(tmp_5);  SNK_KEEP(held56_6); SNK_CHECK(56);
-    py::print_with(" ", " ", held56, held56_2, held56_3);  SNK_CHECK_GC(56);
-    py::print_with(" ", "\n", held56_4, held56_5, held56_6);  SNK_CHECK_GC(56);
+    py::print_in_turn(held56, held56_2, held56_3, held56_4, held56_5, held56_6);  SNK_CHECK_GC(56);
     py::dyn::callmethod(site_remove_1, s, {n});  SNK_CHECK(57);
     py::dyn::callmethod(site_discard_1, s, {n});  SNK_CHECK(58);
     // L59: print(s, n in s, len(frozenset([n, n, 1.0])), n in frozenset([n]))
@@ -228,12 +223,9 @@ void lists(Any n)
     Any held68_3 = py::dyn::callmethod(site_count_1, xs, {n});  SNK_KEEP(held68_3); SNK_CHECK(68);
     bool held68_4 = py::dyn::eq(xs, py::box(list<Any>{py::box(1.0), n, py::box(2.0), n}));
             SNK_CHECK_GC(68);
-    // L68: print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {xs});  SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
     bool held68_5 = py::dyn::ne(xs, tmp_1);  SNK_CHECK(68);
-    py::print_with(" ", " ", held68);  SNK_GC();
-    py::print_with(" ", " ", held68_2);  SNK_CHECK_GC(68);
-    py::print_with(" ", "\n", held68_3, held68_4, held68_5);  SNK_CHECK_GC(68);
+    py::print_in_turn(held68, held68_2, held68_3, held68_4, held68_5);  SNK_CHECK_GC(68);
     py::dyn::callmethod(site_remove_1, xs, {n});  SNK_CHECK(69);
     // L70: print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
     Any held70 = xs;  SNK_KEEP(held70);
@@ -243,8 +235,7 @@ void lists(Any n)
             SNK_CHECK_GC(70);
     Any held70_4 = py::dyn::callmethod(site_count_2, xs, {py::box(2.0)});
             SNK_KEEP(held70_4); SNK_CHECK_GC(70);
-    py::print_with(" ", " ", held70, held70_2, held70_3);  SNK_CHECK_GC(70);
-    py::print_with(" ", "\n", held70_4);  SNK_CHECK_GC(70);
+    py::print_in_turn(held70, held70_2, held70_3, held70_4);  SNK_CHECK_GC(70);
     ts =
             py::box(list<Any>{py::box(std::pair<Any, Any>{n, py::box(Int(1))}),
             py::box(std::pair<Any, Any>{py::box(2.0), py::box(Int(2))})});  SNK_KEEP(ts); SNK_GC();
@@ -266,9 +257,7 @@ void lists(Any n)
             py::dyn::eq(ts,
             py::box(list<Any>{py::box(std::pair<Any, Any>{n, py::box(Int(1))}),
             py::box(std::pair<Any, Any>{py::box(2.0), py::box(Int(2))})}));  SNK_CHECK_GC(72);
-    py::print_with(" ", " ", held72);  SNK_GC();
-    py::print_with(" ", " ", held72_2);  SNK_CHECK_GC(72);
-    py::print_with(" ", "\n", held72_3, held72_4, held72_5);  SNK_CHECK_GC(72);
+    py::print_in_turn(held72, held72_2, held72_3, held72_4, held72_5);  SNK_CHECK_GC(72);
     // L73: print((n, 1) == (n, 1), (n, 1) != (n, 1), ((n,), 1) == ((n,), 1), Vec(n, 1) == Vec(n,
     //         1))
     bool snk_u = py::dyn::eq(py::box(std::pair<Any, Any>{n, py::box(Int(1))}),
@@ -290,9 +279,7 @@ void lists(Any n)
             SNK_CHECK_GC(75);
     Any held75_3 = py::dyn::callmethod(site_index_3, v, {n});  SNK_KEEP(held75_3); SNK_CHECK(75);
     Any held75_4 = py::dyn::callmethod(site_count_4, v, {n});  SNK_KEEP(held75_4); SNK_CHECK(75);
-    py::print_with(" ", " ", held75, held75_2);  SNK_GC();
-    py::print_with(" ", " ", held75_3);  SNK_CHECK_GC(75);
-    py::print_with(" ", "\n", held75_4);  SNK_CHECK_GC(75);
+    py::print_in_turn(held75, held75_2, held75_3, held75_4);  SNK_CHECK_GC(75);
     list<Any> os{Any(), n};  SNK_KEEP(os); SNK_GC();
     list<Any> us{py::box(str("a")), n};  SNK_KEEP(us); SNK_GC();
     // L78: print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
@@ -314,8 +301,7 @@ void lists(Any n)
     bool held79_3 = py::dyn::le(py::box(list<Any>{n}), py::box(list<Any>{n}));  SNK_GC();
     Any held79_4 = py::dyn::greater(py::box(list<Any>{n, py::box(1.0)}),
             py::box(list<Any>{n, py::box(2.0)}));  SNK_KEEP(held79_4); SNK_CHECK_GC(79);
-    py::print_with(" ", " ", held79, held79_2, held79_3);  SNK_GC();
-    py::print_with(" ", "\n", held79_4);  SNK_DROP(held79_4); SNK_CHECK_GC(79);
+    py::print_in_turn(held79, held79_2, held79_3, held79_4);  SNK_DROP(held79_4); SNK_CHECK_GC(79);
     // L80: print(n == n, n != n, Box(n) == Box(n))
     bool tmp_7 = py::dyn::eq(n, n);  SNK_CHECK(80);
     bool tmp_8 = py::dyn::ne(n, n);  SNK_CHECK(80);
@@ -350,9 +336,7 @@ void main()
             SNK_KEEP(held93_2); SNK_CHECK(93);
     Any held93_3 = py::dyn::callmethod(site_cache_info_2, nan_containers_dynamic::pair, {});
             SNK_KEEP(held93_3); SNK_CHECK(93);
-    py::print_with(" ", " ", held93);  SNK_CHECK_GC(93);
-    py::print_with(" ", " ", held93_2);  SNK_CHECK_GC(93);
-    py::print_with(" ", "\n", held93_3);  SNK_CHECK_GC(93);
+    py::print_in_turn(held93, held93_2, held93_3);  SNK_CHECK_GC(93);
     // L94: print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(n)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
@@ -393,7 +377,7 @@ void snk_h_top()
             fn<double(double)>>(nan_containers_dynamic::_decorated_half,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"_decorated_half", ps, 1}; return &info; }(),
+            static constexpr py::dyn::FuncInfo info{"half", ps, 1}; return &info; }(),
             [](const fn<double(double)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
             return py::box(f(a0_)); })});  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
@@ -405,7 +389,7 @@ void snk_h_top()
             fn<Int(double, Int)>>(nan_containers_dynamic::_decorated_pair,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"n", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"_decorated_pair", ps, 2}; return &info; }(),
+            static constexpr py::dyn::FuncInfo info{"pair", ps, 2}; return &info; }(),
             [](const fn<Int(double, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
             if (py::raised()) return Any(); return py::box(f(a0_, a1_)); }));
@@ -459,10 +443,9 @@ const py::Descriptor Vec::descriptor{"Vec", nullptr, &Vec::gc_type, "__main__",
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->w);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType Box::gc_type{sizeof(Box), nullptr, nullptr, false, 0, &Box::descriptor};
-const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-        py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
+SNK_CLASS_TABLES(Box, "Box", "__main__");
 
 }  // namespace snk::nan_containers_dynamic

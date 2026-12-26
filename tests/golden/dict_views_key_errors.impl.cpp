@@ -86,8 +86,7 @@ Int f(dict<K1*, Int> m)
 // dict_views_key_errors.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<K1>) k1_obj, (Int) f_1, (Int) item_1, (str) print_text0);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<K1>) k1_obj, (Int) f_1, (Int) item_1);
 
     py::stack<K1> k1_obj;  SNK_KEEP(k1_obj);
 
@@ -128,8 +127,7 @@ void snk_h_top()
         // L38: print(e, len(d))
         Int tmp_4 = py::len(dict_views_key_errors::d);  SNK_CHECK(38);
         std::int64_t print_arg1 = tmp_4.value();
-        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(38);
-        py::print(print_text0, print_arg1);  SNK_DROP(print_text0); SNK_CHECK_GC(38);
+        py::print(py::text_of_exception(e), print_arg1);  SNK_CHECK_GC(38);
     } SNK_END_TRY
 }
 

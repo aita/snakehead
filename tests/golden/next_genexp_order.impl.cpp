@@ -511,9 +511,7 @@ void main()
                         SNK_KEEP(print_arg2);
                 str print_arg3 = py::type_attr_name(py::type_of(py::exception_context(e)));
                         SNK_KEEP(print_arg3);
-                py::print_with(" ", " ", "runtime");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(101);
-                py::print(print_text1, print_arg2, print_arg3);
+                py::print("runtime", py::text_of_exception(e), print_arg2, print_arg3);
                         SNK_DROP(print_arg2, print_arg3); SNK_CHECK(101);
             } SNK_END_TRY
         }

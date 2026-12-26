@@ -17,7 +17,7 @@ import math;
 namespace snk::std_math_gamma {
 
 namespace py = snakehead;
-using py::OverflowError, py::list, py::str;
+using py::OverflowError, py::list;
 
 constexpr const char* snk_file_ = "std_math_gamma.py";
 
@@ -72,10 +72,7 @@ void main()
             double tmp_1 = py::math::gamma(x);  SNK_CHECK(11);
             py::print_with(" ", " ", x, tmp_1);
         } SNK_EXCEPT(OverflowError, e) {
-            // L13: print(x, e, end=" ")
-            py::print_with(" ", " ", x);
-            str print_text1 = py::exception_str(e);  SNK_CHECK(13);
-            py::print_with(" ", " ", print_text1);  SNK_CHECK(13);
+            py::print_with(" ", " ", x, py::text_of_exception(e));  SNK_CHECK(13);
         } SNK_END_TRY
         // L14: print(math.lgamma(x))
         double tmp_2 = py::math::lgamma(x);  SNK_CHECK(14);

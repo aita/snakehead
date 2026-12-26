@@ -49,6 +49,7 @@ struct LzmaDecoder_ : ::snk::compression::_streams::Decoder {
     Int _format{};
     Optional<list<Any>> _filters{};
     py::member<::snk::_lzma::LZMADecompressor> _stream{};
+    Any dyn_attrs_{};
 
     // L46: def __init__(self, format: int, filters: list[Any] | None) -> None:
     SNK_SMALL void init_(Int format, Optional<list<Any>> filters);
@@ -90,6 +91,7 @@ struct LZMAFile : ::snk::compression::_streams::CompressedFile {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<::snk::_lzma::LZMACompressor> _compressor{};
+    Any dyn_attrs_{};
 
     // L83: def __init__(self, filename: str | PathLike | _BinaryBase, mode: str = "r", *, format:
     //         int | None = None, check: int = -1, preset: int | None = None, filters: list[Any] |
@@ -236,7 +238,8 @@ inline const py::dyn::Method snk_dyn_LzmaDecoder_p_methods_[] = {
 inline const py::dyn::Param snk_dyn_LzmaDecoder_p_init_[] =
         {{"format", 0, false}, {"filters", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_LzmaDecoder_p_{&LzmaDecoder_::descriptor,
-        snk_dyn_LzmaDecoder_p_fields_, 3, snk_dyn_LzmaDecoder_p_methods_, 7, nullptr, 0, nullptr,
+        snk_dyn_LzmaDecoder_p_fields_, 3, snk_dyn_LzmaDecoder_p_methods_, 7, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<LzmaDecoder_*>(o)->dyn_attrs_; },
         snk_dyn_LzmaDecoder_p_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_union<Optional<list<Any>>>(a[1], "list[Any] | None");
@@ -276,8 +279,10 @@ inline const py::dyn::Param snk_dyn_LZMAFile_init_[] =
         {{"filename", 0, false}, {"mode", 0, true}, {"format", 2, true}, {"check", 2, true},
         {"preset", 2, true}, {"filters", 2, true}};
 inline const py::dyn::ClassTable snk_dyn_LZMAFile_{&LZMAFile::descriptor, snk_dyn_LZMAFile_fields_,
-        1, snk_dyn_LZMAFile_methods_, 4, nullptr, 0, nullptr, snk_dyn_LZMAFile_init_, 6, nullptr,
-        "LZMAFile.__init__", 0, nullptr, 0, &py::dyn::clone_object<LZMAFile>};
+        1, snk_dyn_LZMAFile_methods_, 4, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<LZMAFile*>(o)->dyn_attrs_; },
+        snk_dyn_LZMAFile_init_, 6, nullptr, "LZMAFile.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<LZMAFile>};
 inline const bool snk_dyn_LZMAFile_registered_ = py::dyn::register_class(&snk_dyn_LZMAFile_);
 
 }  // namespace snk::lzma

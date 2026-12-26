@@ -197,9 +197,8 @@ void snk_h_top()
                 ? py::dyn::as_a<Out>(io_dynamic_stored::o)->close
                 : py::dyn::getattr(site_close_1, io_dynamic_stored::o);
                 SNK_KEEP(held30_3); SNK_CHECK(30);
-        py::print_with(" ", " ", held30);  SNK_DROP(held30); SNK_CHECK_GC(30);
-        py::print_with(" ", " ", held30_2);  SNK_DROP(held30_2); SNK_CHECK_GC(30);
-        py::print_with(" ", "\n", held30_3);  SNK_DROP(held30_3); SNK_CHECK_GC(30);
+        py::print_in_turn(held30, held30_2, held30_3);
+                SNK_DROP(held30, held30_2, held30_3); SNK_CHECK_GC(30);
     } SNK_END_WITH  SNK_PASS();
 }
 

@@ -236,7 +236,7 @@ let is_dyn_operation f =
   starts dyn_prefix f
   && List.mem (String.sub f (String.length dyn_prefix) (String.length f - String.length dyn_prefix))
     [ "add"; "sub"; "iadd"; "isub"; "mul"; "truediv"; "floordiv"; "mod"; "bit_and"; "bit_or"; "bit_xor"; "lshift"; "rshift"; "arith"; "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "truth";
-      "len"; "neg"; "whole_of"; "number_of"; "getitem"; "setitem"; "getattr"; "method_held"; "setattr"; "callmethod"; "call"; "index_value"; "unpacked"; "lesser"; "greater"; "run" ]
+      "len"; "neg"; "whole_of"; "number_of"; "getitem"; "setitem"; "getslice"; "setslice"; "getattr"; "method_held"; "setattr"; "callmethod"; "call"; "index_value"; "unpacked"; "lesser"; "greater"; "run" ]
 
 let reach_of (g : C.expr) =
   match g with
@@ -394,6 +394,8 @@ let passed_only v (x : C.stmt) =
   sub_stmts x = []
   && (let rec ncalls (e : C.expr) = match e with
       | C.Call (C.Id f, xs) when is_root_fn f || is_access f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
+      (* (print() that makes its arguments' texts one after the other keeps none of them itself: str.hpp) *)
+      | C.Call (C.Id ("snakehead::print_in_turn" | "snakehead::print_in_turn_with" | "snakehead::print_stderr_in_turn_with"), _) -> 2
       | C.Call (g, xs) -> 1 + ncalls g + List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Id s -> if opaque s then 2 else 0
       | C.Line _ | C.Rows _ -> 0

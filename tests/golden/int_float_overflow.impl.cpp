@@ -434,10 +434,9 @@ void main()
             196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u,
             22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u,
             991945829u, 436u}}; return py::bigint::constant_int(k); }());
-            SNK_ROOTS(big, (C*) c, (list<str>) print_arg2, (str) print_text0,
-                    (int_float_overflow::gen*) gen_1, (str) tmp_1,
-                    (int_float_overflow::gen2*) gen2_1, (str) tmp_2, (list<double>) comp,
-                    (fn<double(Int)>) f, (str) tmp_3);
+            SNK_ROOTS(big, (C*) c, (list<str>) print_arg2, (int_float_overflow::gen*) gen_1,
+                    (str) tmp_1, (int_float_overflow::gen2*) gen2_1, (str) tmp_2,
+                    (list<double>) comp, (fn<double(Int)>) f, (str) tmp_3);
     C* c = py::init_rooted(py::make<C>());  SNK_KEEP(c); SNK_CHECK_GC(79);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(80);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
@@ -457,9 +456,8 @@ void main()
         // L88: print(e, c.x, c.log)
         double print_arg1 = c->x;
         list<str> print_arg2 = c->log;  SNK_KEEP(print_arg2);
-        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(88);
-        py::print(print_text0, print_arg1, print_arg2);
-                SNK_DROP(print_arg2, print_text0); SNK_CHECK_GC(88);
+        py::print(py::text_of_exception(e), print_arg1, print_arg2);
+                SNK_DROP(print_arg2); SNK_CHECK_GC(88);
     } SNK_END_GUARD  SNK_DROP(c); SNK_PASS();
     SNK_TRY {
         double x;
@@ -645,10 +643,7 @@ void more()
                             436u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(146);
                 }
             } SNK_EXCEPT(OverflowError, e) {
-                // L148: print(i, e, ys)
-                py::print_with(" ", " ", i);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(148);
-                py::print(print_text1, ys);  SNK_CHECK(148);
+                py::print(i, py::text_of_exception(e), ys);  SNK_CHECK(148);
             } SNK_END_TRY
         }
     }

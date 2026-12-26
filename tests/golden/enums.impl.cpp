@@ -158,8 +158,7 @@ void main()
     // L126: print(o, o.mode == Mode.FAST, o.mode != Mode.SAFE)
     bool print_arg1 = o->mode == Mode::FAST;
     bool print_arg2 = o->mode != Mode::SAFE;
-    str print_text0 = o->str_();  SNK_DROP(o); SNK_CHECK(126);
-    py::print(print_text0, print_arg1, print_arg2);  SNK_CHECK_GC(126);
+    py::print(py::text_of(o), print_arg1, print_arg2);  SNK_DROP(o); SNK_CHECK_GC(126);
     Tile t{2, Mode::SAFE};  SNK_KEEP(t);
     py::print(t.x, t.kind, t.kind == Mode::SAFE);  SNK_DROP(t); SNK_CHECK_GC(128);
     // L129: print(str(State.WALKING), State(10), Mode("safe"))

@@ -3751,68 +3751,68 @@ f 728 735 128 <lambda>
 815 109 struct.pack_into("<H", w, 13, 0x4142)
 l 836 837
 l 838 840
-844 110 print(m[:], w == m[:], w.tolist() == list(m[:]), struct.unpack_from("<IB", w, 7), parts.cast("b")[2], parts[:4].cast("I")[0], w.index(97))
-910 111 error("close", lambda: nothing(m.close))
-912 112 print(m.closed)
-914 113 part = w[2:4]
-917 114 w.release()
-918 115 parts.release()
-919 116 error("close with a part", lambda: nothing(m.close))
-920 117 part.release()
-921 118 m.close()
-922 119 m.close()
-924 120 print(m.closed, m)
-926 121 error("read", lambda: m[0])
-927 122 error("len", lambda: len(m))
-928 123 error("read", lambda: m.read())
-929 124 error("find", lambda: m.find(b"a"))
-930 125 error("view", lambda: memoryview(m))
-931 126 error("size", lambda: m.size())
-932 127 error("flush", lambda: nothing(lambda: m.flush()))
-933 128 error("close", lambda: nothing(r.close))
-934 129 with v:
-936 130 print(len(v.tolist()))
-l 934 938
-939 131 r.close()
-941 132 print(r.closed)
-f 739 943 97 views
-946 135 def total(m: mmap.mmap) -> int:
-954 136 v = memoryview(m)
-960 137 t = sum(v) + sum(v[2:5])
-981 138 return t
-f 947 982 135 total
-985 141 def main() -> None:
-1020 142 with tempfile.TemporaryDirectory() as d:
-1028 143 path = os.path.join(d, "x")
-1035 144 with open(path, "wb") as out:
-1047 145 out.write(b"hello\nworld\nabc")
-l 1045 1048
-1059 146 with open(path, "r+b") as f:
-1071 147 fd = f.fileno()
-1073 148 m = mmap.mmap(fd, 0)
-1077 149 reads(m)
-1078 150 writes(m)
-1079 151 made(fd)
-1080 152 accesses(fd, m)
-1082 153 print(total(m))
-1084 154 views(fd, m)
-l 1069 1085
-1089 155 with open(path, "rb") as g:
-1103 156 print(g.read())
-1106 157 m = mmap.mmap(g.fileno(), 0, access=mmap.ACCESS_READ)
-l 1100 1111
-1114 158 with memoryview(m) as v:
-1122 159 print(sum(v))
-l 1119 1132
-1133 160 m.close()
-1135 161 print(m.closed)
-l 1026 1137
-f 986 1138 141 main
-1141 2 """mmap: a file's bytes as memory, by its own methods and through a memoryview (mmap_unix.py: what Windows has not)."""
-1147 3 import mmap
-1148 4 import os
-1149 5 import struct
-1150 6 import tempfile
-1152 164 main()
-f 1142 1153 1 <module>
-1157 2 """mmap: a file's bytes as memory, by its own methods and through a memoryview (mmap_unix.py: what Windows has not)."""
+843 110 print(m[:], w == m[:], w.tolist() == list(m[:]), struct.unpack_from("<IB", w, 7), parts.cast("b")[2], parts[:4].cast("I")[0], w.index(97))
+909 111 error("close", lambda: nothing(m.close))
+911 112 print(m.closed)
+913 113 part = w[2:4]
+916 114 w.release()
+917 115 parts.release()
+918 116 error("close with a part", lambda: nothing(m.close))
+919 117 part.release()
+920 118 m.close()
+921 119 m.close()
+923 120 print(m.closed, m)
+925 121 error("read", lambda: m[0])
+926 122 error("len", lambda: len(m))
+927 123 error("read", lambda: m.read())
+928 124 error("find", lambda: m.find(b"a"))
+929 125 error("view", lambda: memoryview(m))
+930 126 error("size", lambda: m.size())
+931 127 error("flush", lambda: nothing(lambda: m.flush()))
+932 128 error("close", lambda: nothing(r.close))
+933 129 with v:
+935 130 print(len(v.tolist()))
+l 933 937
+938 131 r.close()
+940 132 print(r.closed)
+f 739 942 97 views
+945 135 def total(m: mmap.mmap) -> int:
+953 136 v = memoryview(m)
+959 137 t = sum(v) + sum(v[2:5])
+980 138 return t
+f 946 981 135 total
+984 141 def main() -> None:
+1019 142 with tempfile.TemporaryDirectory() as d:
+1027 143 path = os.path.join(d, "x")
+1034 144 with open(path, "wb") as out:
+1046 145 out.write(b"hello\nworld\nabc")
+l 1044 1047
+1058 146 with open(path, "r+b") as f:
+1070 147 fd = f.fileno()
+1072 148 m = mmap.mmap(fd, 0)
+1076 149 reads(m)
+1077 150 writes(m)
+1078 151 made(fd)
+1079 152 accesses(fd, m)
+1081 153 print(total(m))
+1083 154 views(fd, m)
+l 1068 1084
+1088 155 with open(path, "rb") as g:
+1102 156 print(g.read())
+1105 157 m = mmap.mmap(g.fileno(), 0, access=mmap.ACCESS_READ)
+l 1099 1110
+1113 158 with memoryview(m) as v:
+1121 159 print(sum(v))
+l 1118 1131
+1132 160 m.close()
+1134 161 print(m.closed)
+l 1025 1136
+f 985 1137 141 main
+1140 2 """mmap: a file's bytes as memory, by its own methods and through a memoryview (mmap_unix.py: what Windows has not)."""
+1146 3 import mmap
+1147 4 import os
+1148 5 import struct
+1149 6 import tempfile
+1151 164 main()
+f 1141 1152 1 <module>
+1156 2 """mmap: a file's bytes as memory, by its own methods and through a memoryview (mmap_unix.py: what Windows has not)."""

@@ -153,15 +153,15 @@ void one_thread()
     Any held34 = bad;  SNK_KEEP(held34);
     Int held34_2 = py::dyn::len(py::load_global(threads_dynamic_shared::SEEN));
             SNK_KEEP(held34_2); SNK_CHECK(34);
-    // L34: print(bad, len(SEEN), sorted(SEEN)[:3], len(KEYED))
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "sorted",
-            {py::load_global(threads_dynamic_shared::SEEN)});  SNK_KEEP(tmp_10); SNK_CHECK_GC(34);
-    Any held34_3 = py::dyn::run(py::dyn::Op(44), "", {tmp_10, Any(), py::box(Int(3)), Any()});
-            SNK_KEEP(held34_3); SNK_DROP(bad, i, tmp_10); SNK_CHECK_GC(34);
+            {py::load_global(threads_dynamic_shared::SEEN)});
+            SNK_KEEP(tmp_10); SNK_DROP(bad, i); SNK_CHECK_GC(34);
+    Any held34_3 = py::dyn::getslice(tmp_10, Any(), py::box(Int(3)), Any());
+            SNK_KEEP(held34_3); SNK_DROP(tmp_10); SNK_CHECK_GC(34);
     Int held34_4 = py::dyn::len(py::load_global(threads_dynamic_shared::KEYED));
             SNK_KEEP(held34_4); SNK_CHECK(34);
-    py::print_with(" ", " ", held34, held34_2);  SNK_DROP(held34); SNK_CHECK_GC(34);
-    py::print_with(" ", "\n", held34_3, held34_4);  SNK_DROP(held34_3); SNK_CHECK_GC(34);
+    py::print_in_turn(held34, held34_2, held34_3, held34_4);
+            SNK_DROP(held34, held34_3); SNK_CHECK_GC(34);
 }
 
 // L37: def change(who):
@@ -530,8 +530,7 @@ void snk_h_top()
         comp.append(py::box(py::to_str(Int(i))), py::Asked{comp_own_1});  SNK_CHECK(68);
     }
 
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(comp)});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(68);
+    Any tmp_4 = py::dyn::iterator_of(py::box(comp));  SNK_KEEP(tmp_4); SNK_CHECK_GC(68);
     py::store_global(threads_dynamic_shared::NUMBERS, py::stored_global<Any>(tmp_4));
             SNK_CHECK(68);
     // L69: COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
@@ -647,17 +646,14 @@ void snk_h_top()
     // L91: print(bad, out, len(SEEN) >= 60, OBJ.a1, OBJ.a2)
     Any held91 = py::load_global(threads_dynamic_shared::bad);  SNK_KEEP(held91);
     Any held91_2 = py::load_global(threads_dynamic_shared::out_);  SNK_KEEP(held91_2);
-    // L91: print(bad, out, len(SEEN) >= 60, OBJ.a1, OBJ.a2)
     Int tmp_16 = py::dyn::len(py::load_global(threads_dynamic_shared::SEEN));  SNK_CHECK(91);
     bool held91_3 = tmp_16 >= 60;
     Any held91_4 = py::dyn::getattr(site_a1_1, py::load_global(threads_dynamic_shared::OBJ));
             SNK_KEEP(held91_4); SNK_CHECK(91);
     Any held91_5 = py::dyn::getattr(site_a2_1, py::load_global(threads_dynamic_shared::OBJ));
             SNK_KEEP(held91_5); SNK_CHECK(91);
-    py::print_with(" ", " ", held91, held91_2, held91_3);
-            SNK_DROP(held91_2, held91); SNK_CHECK_GC(91);
-    py::print_with(" ", " ", held91_4);  SNK_DROP(held91_4); SNK_CHECK_GC(91);
-    py::print_with(" ", "\n", held91_5);  SNK_DROP(held91_5); SNK_CHECK_GC(91);
+    py::print_in_turn(held91, held91_2, held91_3, held91_4, held91_5);
+            SNK_DROP(held91_2, held91_4, held91_5, held91); SNK_CHECK_GC(91);
 }
 
 // The module's initialisation (threads_dynamic_shared.py's top): it runs once, at the first import

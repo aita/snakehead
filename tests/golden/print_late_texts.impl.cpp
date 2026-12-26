@@ -82,10 +82,7 @@ void show(Loud* a)
         // L29: print([n, 2], a)
         list<Int> print_arg0{n, 2};  SNK_KEEP(print_arg0);
         py::print(print_arg0, py::text_of(a));  SNK_DROP(print_arg0); SNK_CHECK_GC(29);
-        // L30: print("a", a, "b")
-        py::print_with(" ", " ", "a");  SNK_GC();
-        str print_text1 = a->str_();  SNK_CHECK(30);
-        py::print(print_text1, "b");  SNK_CHECK_GC(30);
+        py::print("a", py::text_of(a), "b");  SNK_CHECK_GC(30);
         py::print_stderr("e", py::text_of(a));  SNK_CHECK_GC(31);
     } SNK_EXCEPT(ValueError, e) {
         // L33: print("caught", e)
@@ -100,8 +97,8 @@ void show(Loud* a)
             str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
             value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
         }
-        str print_text1_2 = value_1;  SNK_DROP(value_1);
-        py::print(print_text1_2);  SNK_CHECK_GC(33);
+        str print_text1 = value_1;  SNK_DROP(value_1);
+        py::print(print_text1);  SNK_CHECK_GC(33);
         // L34: print("caught", e, file=sys.stderr)
         py::print_stderr_with(" ", " ", "caught");  SNK_GC();
         // L34: print("caught", e, file=sys.stderr)
@@ -114,8 +111,8 @@ void show(Loud* a)
             str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
             value_2 = tmp_2;  SNK_KEEP(value_2); SNK_DROP(tmp_2);
         }
-        str print_text1_3 = value_2;  SNK_DROP(value_2);
-        py::print_stderr(print_text1_3);  SNK_GC();
+        str print_text1_2 = value_2;  SNK_DROP(value_2);
+        py::print_stderr(print_text1_2);  SNK_GC();
         // L35: print("caught", e, sep="-")
         py::print_with("-", "-", "caught");  SNK_GC();
         // L35: print("caught", e, sep="-")
@@ -128,8 +125,8 @@ void show(Loud* a)
             str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
             value_3 = tmp_3;  SNK_KEEP(value_3); SNK_DROP(tmp_3);
         }
-        str print_text1_4 = value_3;  SNK_DROP(value_3);
-        py::print_with("-", "\n", print_text1_4);  SNK_CHECK_GC(35);
+        str print_text1_3 = value_3;  SNK_DROP(value_3);
+        py::print_with("-", "\n", print_text1_3);  SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 
@@ -209,8 +206,7 @@ void snk_h_top()
             py::print_with(" ", " ", print_arg0, print_arg1_2);  SNK_CHECK(55);
             // L55: print(at, [str(i) for i in range(3)], one)
             Loud* one_1 = print_late_texts::one;  SNK_KEEP(one_1);
-            str print_text2 = one_1->str_();  SNK_DROP(one_1); SNK_CHECK(55);
-            py::print(print_text2);  SNK_CHECK(55);
+            py::print(py::text_of(one_1));  SNK_DROP(one_1); SNK_CHECK(55);
         }
     }
 }

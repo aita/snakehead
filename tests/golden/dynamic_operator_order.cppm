@@ -131,7 +131,7 @@ inline const py::dyn::Method snk_dyn_A_methods_[] = {
          return static_cast<A*>(o)->operator+(a[0]); }},
     {"__radd__", snk_dyn_A_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<A*>(o)->snk_u_ZuZuradd_Zu(a[0]); }},
+         return static_cast<A*>(o)->A::snk_u_ZuZuradd_Zu(a[0]); }},
     {"__sub__", snk_dyn_A_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<A*>(o)->operator-(a[0]); }},

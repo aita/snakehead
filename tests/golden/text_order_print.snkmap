@@ -18,14 +18,14 @@ f 40 47 15 __init__
 63 11 return f"A{self.n}"
 f 57 64 7 __repr__
 67 21 log: list[str] = []
-77 22 g = A("g")
-79 23 h = H()
-82 24 print(h.k, h.u, g, h.o, len(log))
-100 25 print(g, h.u, sep="-", end="!\n")
-110 26 print([g], g, h.k[0], sep="".join([str(g), "+"]))
-129 27 print(log)
-130 28 xs: list[A | int] = [g, 1, g]
-135 29 print(xs, g)
-142 30 print(f"{h.k} {h.u} {g} {h.o} {len(log)}")
-f 68 150 1 <module>
-154 21 log: list[str] = []
+78 22 g = A("g")
+80 23 h = H()
+83 24 print(h.k, h.u, g, h.o, len(log))
+99 25 print(g, h.u, sep="-", end="!\n")
+108 26 print([g], g, h.k[0], sep="".join([str(g), "+"]))
+125 27 print(log)
+126 28 xs: list[A | int] = [g, 1, g]
+131 29 print(xs, g)
+138 30 print(f"{h.k} {h.u} {g} {h.o} {len(log)}")
+f 68 146 1 <module>
+150 21 log: list[str] = []

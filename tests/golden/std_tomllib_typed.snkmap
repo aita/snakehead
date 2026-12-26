@@ -78,242 +78,240 @@ g 1861
 1862 2164 def __next__(self) -> str:
 g 1864
 1865 2164 def __next__(self) -> str:
-g 1869
-1870 2164 def __next__(self) -> str:
-g 1872
-1873 2164 def __next__(self) -> str:
-g 1878
-1879 2164 def __next__(self) -> str:
-g 1906
-1907 2164 def __next__(self) -> str:
-g 1912
-1913 2164 def __next__(self) -> str:
-g 1916
-1917 2164 def __next__(self) -> str:
-g 1922
-1923 2164 def __next__(self) -> str:
-g 1929
-1930 2164 def __next__(self) -> str:
-g 1932
-1933 2164 def __next__(self) -> str:
-g 1935
-1936 2164 def __next__(self) -> str:
-g 1938
-1939 2164 def __next__(self) -> str:
-g 1941
-1942 2164 def __next__(self) -> str:
-g 1944
-1945 2164 def __next__(self) -> str:
-g 1950
-1951 2164 def __next__(self) -> str:
-g 1956
-1957 2164 def __next__(self) -> str:
-g 1963
-1964 2164 def __next__(self) -> str:
-g 1968
-1969 2164 def __next__(self) -> str:
-g 1982
-1983 2164 def __next__(self) -> str:
-g 1999
-2000 2164 def __next__(self) -> str:
-g 2005
-2006 2164 def __next__(self) -> str:
-g 2009
-2010 2164 def __next__(self) -> str:
-g 2013
-2014 2164 def __next__(self) -> str:
-g 2068
-2069 2164 def __next__(self) -> str:
-g 2071
-2072 2164 def __next__(self) -> str:
-g 2074
-2075 2164 def __next__(self) -> str:
-g 2077
-2078 2164 def __next__(self) -> str:
-g 2080
-2081 2164 def __next__(self) -> str:
-g 2083
-2084 2164 def __next__(self) -> str:
-g 2086
-2087 2164 def __next__(self) -> str:
-g 2089
-2090 2164 def __next__(self) -> str:
-g 2092
-2093 2164 def __next__(self) -> str:
-g 2095
-2096 2164 def __next__(self) -> str:
-g 2098
-2099 2164 def __next__(self) -> str:
-g 2103
-2104 2164 def __next__(self) -> str:
-g 2106
-2107 2164 def __next__(self) -> str:
-g 2112
-2113 2164 def __next__(self) -> str:
-g 2116
-2117 2164 def __next__(self) -> str:
-g 2120
-2121 2164 def __next__(self) -> str:
-g 2124
-2125 2164 def __next__(self) -> str:
-g 2128
-2129 2164 def __next__(self) -> str:
-g 2134
-2135 2164 def __next__(self) -> str:
-g 2137
-2138 2164 def __next__(self) -> str:
-g 2140
-2141 2164 def __next__(self) -> str:
-g 2144
-2145 2164 def __next__(self) -> str:
-g 2148
-2149 2164 def __next__(self) -> str:
-g 2151
-2152 2164 def __next__(self) -> str:
-g 2155
-2156 2164 def __next__(self) -> str:
-g 2159
-2160 2164 def __next__(self) -> str:
-g 2162
-2163 2164 def __next__(self) -> str:
-g 2166
-2167 2164 def __next__(self) -> str:
-g 2210
-2211 2164 def __next__(self) -> str:
-g 2215
-2216 2164 def __next__(self) -> str:
-g 2219
-2220 2164 def __next__(self) -> str:
-g 2222
-2223 2164 def __next__(self) -> str:
-g 2225
-2226 2164 def __next__(self) -> str:
-g 2228
-2229 2164 def __next__(self) -> str:
-g 2231
-2232 2164 def __next__(self) -> str:
-g 2234
-2235 2164 def __next__(self) -> str:
-g 2237
-2238 2164 def __next__(self) -> str:
-g 2240
-2241 2164 def __next__(self) -> str:
-g 2243
-2244 2164 def __next__(self) -> str:
-g 2247
-2248 2164 def __next__(self) -> str:
-g 2250
-2251 2164 def __next__(self) -> str:
-g 2254
-2255 2164 def __next__(self) -> str:
-g 2297
-2298 2164 def __next__(self) -> str:
-g 2303
-2304 2164 def __next__(self) -> str:
-g 2306
-2307 2164 def __next__(self) -> str:
-g 2309
-2310 2164 def __next__(self) -> str:
-g 2312
-2313 2164 def __next__(self) -> str:
-g 2315
-2316 2164 def __next__(self) -> str:
-g 2318
-2319 2164 def __next__(self) -> str:
-g 2322
-2323 2164 def __next__(self) -> str:
-g 2325
-2326 2164 def __next__(self) -> str:
-g 2329
-2330 2164 def __next__(self) -> str:
-g 2333
-2334 2164 def __next__(self) -> str:
-g 2339
-2340 2164 def __next__(self) -> str:
-g 2343
-2344 2164 def __next__(self) -> str:
-g 2349
-2350 2164 def __next__(self) -> str:
-g 2353
-2354 2164 def __next__(self) -> str:
-g 2358
-2359 2164 def __next__(self) -> str:
-g 2364
-2365 2164 def __next__(self) -> str:
-g 2368
-2369 2164 def __next__(self) -> str:
-g 2374
-2375 2164 def __next__(self) -> str:
-g 2377
-2378 2164 def __next__(self) -> str:
-g 2405
-2406 2164 def __next__(self) -> str:
-g 2411
-2412 2164 def __next__(self) -> str:
-g 2414
-2415 2164 def __next__(self) -> str:
-g 2417
-2418 2164 def __next__(self) -> str:
-g 2420
-2421 2164 def __next__(self) -> str:
-g 2423
-2424 2164 def __next__(self) -> str:
-g 2427
-2428 2164 def __next__(self) -> str:
-g 2433
-2434 2164 def __next__(self) -> str:
-g 2436
-2437 2164 def __next__(self) -> str:
-g 2473
-2474 2164 def __next__(self) -> str:
-g 2479
-2480 2164 def __next__(self) -> str:
-g 2482
-2483 2164 def __next__(self) -> str:
-g 2485
-2486 2164 def __next__(self) -> str:
-g 2488
-2489 2164 def __next__(self) -> str:
-g 2491
-2492 2164 def __next__(self) -> str:
-g 2494
-2495 2164 def __next__(self) -> str:
-g 2498
-2499 2164 def __next__(self) -> str:
-g 2501
-2502 2164 def __next__(self) -> str:
-g 2505
-2506 2164 def __next__(self) -> str:
-g 2510
-2511 2164 def __next__(self) -> str:
-g 2516
-2517 2164 def __next__(self) -> str:
-g 2520
-2521 2164 def __next__(self) -> str:
-g 2526
-2527 2164 def __next__(self) -> str:
-g 2531
-2532 2164 def __next__(self) -> str:
-g 2537
-2538 2164 def __next__(self) -> str:
-g 2541
-2542 2164 def __next__(self) -> str:
-g 2547
-2548 2164 def __next__(self) -> str:
-g 2550
-2551 2164 def __next__(self) -> str:
-g 2582
-2583 2164 def __next__(self) -> str:
-g 2588
-2589 2164 def __next__(self) -> str:
-g 2592
-2593 2164 def __next__(self) -> str:
-g 2597
-2598 2164 def __next__(self) -> str:
-g 2604
-2605 2164 def __next__(self) -> str:
-g 2607
-2608 2164 def __next__(self) -> str:
+g 1870
+1871 2164 def __next__(self) -> str:
+g 1873
+1874 2164 def __next__(self) -> str:
+g 1879
+1880 2164 def __next__(self) -> str:
+g 1907
+1908 2164 def __next__(self) -> str:
+g 1913
+1914 2164 def __next__(self) -> str:
+g 1917
+1918 2164 def __next__(self) -> str:
+g 1923
+1924 2164 def __next__(self) -> str:
+g 1930
+1931 2164 def __next__(self) -> str:
+g 1934
+1935 2164 def __next__(self) -> str:
+g 1937
+1938 2164 def __next__(self) -> str:
+g 1940
+1941 2164 def __next__(self) -> str:
+g 1943
+1944 2164 def __next__(self) -> str:
+g 1946
+1947 2164 def __next__(self) -> str:
+g 1952
+1953 2164 def __next__(self) -> str:
+g 1958
+1959 2164 def __next__(self) -> str:
+g 1965
+1966 2164 def __next__(self) -> str:
+g 1970
+1971 2164 def __next__(self) -> str:
+g 1984
+1985 2164 def __next__(self) -> str:
+g 2001
+2002 2164 def __next__(self) -> str:
+g 2007
+2008 2164 def __next__(self) -> str:
+g 2011
+2012 2164 def __next__(self) -> str:
+g 2015
+2016 2164 def __next__(self) -> str:
+g 2070
+2071 2164 def __next__(self) -> str:
+g 2073
+2074 2164 def __next__(self) -> str:
+g 2076
+2077 2164 def __next__(self) -> str:
+g 2079
+2080 2164 def __next__(self) -> str:
+g 2082
+2083 2164 def __next__(self) -> str:
+g 2085
+2086 2164 def __next__(self) -> str:
+g 2088
+2089 2164 def __next__(self) -> str:
+g 2091
+2092 2164 def __next__(self) -> str:
+g 2094
+2095 2164 def __next__(self) -> str:
+g 2097
+2098 2164 def __next__(self) -> str:
+g 2100
+2101 2164 def __next__(self) -> str:
+g 2105
+2106 2164 def __next__(self) -> str:
+g 2108
+2109 2164 def __next__(self) -> str:
+g 2114
+2115 2164 def __next__(self) -> str:
+g 2118
+2119 2164 def __next__(self) -> str:
+g 2122
+2123 2164 def __next__(self) -> str:
+g 2126
+2127 2164 def __next__(self) -> str:
+g 2130
+2131 2164 def __next__(self) -> str:
+g 2136
+2137 2164 def __next__(self) -> str:
+g 2139
+2140 2164 def __next__(self) -> str:
+g 2142
+2143 2164 def __next__(self) -> str:
+g 2146
+2147 2164 def __next__(self) -> str:
+g 2150
+2151 2164 def __next__(self) -> str:
+g 2153
+2154 2164 def __next__(self) -> str:
+g 2157
+2158 2164 def __next__(self) -> str:
+g 2161
+2162 2164 def __next__(self) -> str:
+g 2164
+2165 2164 def __next__(self) -> str:
+g 2168
+2169 2164 def __next__(self) -> str:
+g 2212
+2213 2164 def __next__(self) -> str:
+g 2217
+2218 2164 def __next__(self) -> str:
+g 2221
+2222 2164 def __next__(self) -> str:
+g 2224
+2225 2164 def __next__(self) -> str:
+g 2227
+2228 2164 def __next__(self) -> str:
+g 2230
+2231 2164 def __next__(self) -> str:
+g 2233
+2234 2164 def __next__(self) -> str:
+g 2236
+2237 2164 def __next__(self) -> str:
+g 2239
+2240 2164 def __next__(self) -> str:
+g 2242
+2243 2164 def __next__(self) -> str:
+g 2245
+2246 2164 def __next__(self) -> str:
+g 2249
+2250 2164 def __next__(self) -> str:
+g 2252
+2253 2164 def __next__(self) -> str:
+g 2256
+2257 2164 def __next__(self) -> str:
+g 2299
+2300 2164 def __next__(self) -> str:
+g 2305
+2306 2164 def __next__(self) -> str:
+g 2308
+2309 2164 def __next__(self) -> str:
+g 2311
+2312 2164 def __next__(self) -> str:
+g 2314
+2315 2164 def __next__(self) -> str:
+g 2317
+2318 2164 def __next__(self) -> str:
+g 2320
+2321 2164 def __next__(self) -> str:
+g 2324
+2325 2164 def __next__(self) -> str:
+g 2327
+2328 2164 def __next__(self) -> str:
+g 2331
+2332 2164 def __next__(self) -> str:
+g 2335
+2336 2164 def __next__(self) -> str:
+g 2341
+2342 2164 def __next__(self) -> str:
+g 2345
+2346 2164 def __next__(self) -> str:
+g 2351
+2352 2164 def __next__(self) -> str:
+g 2355
+2356 2164 def __next__(self) -> str:
+g 2360
+2361 2164 def __next__(self) -> str:
+g 2366
+2367 2164 def __next__(self) -> str:
+g 2370
+2371 2164 def __next__(self) -> str:
+g 2376
+2377 2164 def __next__(self) -> str:
+g 2379
+2380 2164 def __next__(self) -> str:
+g 2407
+2408 2164 def __next__(self) -> str:
+g 2413
+2414 2164 def __next__(self) -> str:
+g 2416
+2417 2164 def __next__(self) -> str:
+g 2419
+2420 2164 def __next__(self) -> str:
+g 2422
+2423 2164 def __next__(self) -> str:
+g 2425
+2426 2164 def __next__(self) -> str:
+g 2429
+2430 2164 def __next__(self) -> str:
+g 2435
+2436 2164 def __next__(self) -> str:
+g 2438
+2439 2164 def __next__(self) -> str:
+g 2475
+2476 2164 def __next__(self) -> str:
+g 2481
+2482 2164 def __next__(self) -> str:
+g 2484
+2485 2164 def __next__(self) -> str:
+g 2487
+2488 2164 def __next__(self) -> str:
+g 2490
+2491 2164 def __next__(self) -> str:
+g 2493
+2494 2164 def __next__(self) -> str:
+g 2496
+2497 2164 def __next__(self) -> str:
+g 2500
+2501 2164 def __next__(self) -> str:
+g 2503
+2504 2164 def __next__(self) -> str:
+g 2507
+2508 2164 def __next__(self) -> str:
+g 2512
+2513 2164 def __next__(self) -> str:
+g 2518
+2519 2164 def __next__(self) -> str:
+g 2522
+2523 2164 def __next__(self) -> str:
+g 2528
+2529 2164 def __next__(self) -> str:
+g 2533
+2534 2164 def __next__(self) -> str:
+g 2539
+2540 2164 def __next__(self) -> str:
+g 2543
+2544 2164 def __next__(self) -> str:
+g 2549
+2550 2164 def __next__(self) -> str:
+g 2552
+2553 2164 def __next__(self) -> str:
+g 2584
+2585 2164 def __next__(self) -> str:
+g 2590
+2591 2164 def __next__(self) -> str:
+g 2594
+2595 2164 def __next__(self) -> str:
+g 2599
+2600 2164 def __next__(self) -> str:
+g 2606
+2607 2164 def __next__(self) -> str:
 g 2610
 2611 2164 def __next__(self) -> str:
 g 2613
@@ -322,26 +320,26 @@ g 2616
 2617 2164 def __next__(self) -> str:
 g 2619
 2620 2164 def __next__(self) -> str:
-g 2625
-2626 2164 def __next__(self) -> str:
-g 2630
-2631 2164 def __next__(self) -> str:
-g 2637
-2638 2164 def __next__(self) -> str:
-g 2642
-2643 2164 def __next__(self) -> str:
-g 2753
-2754 2164 def __next__(self) -> str:
-g 2770
-2771 2164 def __next__(self) -> str:
+g 2622
+2623 2164 def __next__(self) -> str:
+g 2628
+2629 2164 def __next__(self) -> str:
+g 2633
+2634 2164 def __next__(self) -> str:
+g 2640
+2641 2164 def __next__(self) -> str:
+g 2645
+2646 2164 def __next__(self) -> str:
+g 2756
+2757 2164 def __next__(self) -> str:
 g 2773
 2774 2164 def __next__(self) -> str:
 g 2776
 2777 2164 def __next__(self) -> str:
 g 2779
 2780 2164 def __next__(self) -> str:
-g 2788
-2789 2164 def __next__(self) -> str:
+g 2782
+2783 2164 def __next__(self) -> str:
 g 2791
 2792 2164 def __next__(self) -> str:
 g 2794
@@ -356,54 +354,56 @@ g 2806
 2807 2164 def __next__(self) -> str:
 g 2809
 2810 2164 def __next__(self) -> str:
-g 2814
-2815 2164 def __next__(self) -> str:
+g 2812
+2813 2164 def __next__(self) -> str:
 g 2817
 2818 2164 def __next__(self) -> str:
 g 2820
 2821 2164 def __next__(self) -> str:
-g 2826
-2827 2164 def __next__(self) -> str:
-g 2831
-2832 2164 def __next__(self) -> str:
-g 2835
-2836 2164 def __next__(self) -> str:
-g 2840
-2841 2164 def __next__(self) -> str:
-g 2844
-2845 2164 def __next__(self) -> str:
+g 2823
+2824 2164 def __next__(self) -> str:
+g 2829
+2830 2164 def __next__(self) -> str:
+g 2834
+2835 2164 def __next__(self) -> str:
+g 2838
+2839 2164 def __next__(self) -> str:
+g 2843
+2844 2164 def __next__(self) -> str:
 g 2847
 2848 2164 def __next__(self) -> str:
 g 2850
 2851 2164 def __next__(self) -> str:
 g 2853
 2854 2164 def __next__(self) -> str:
-g 2857
-2858 2164 def __next__(self) -> str:
+g 2856
+2857 2164 def __next__(self) -> str:
 g 2860
 2861 2164 def __next__(self) -> str:
-g 2864
-2865 2164 def __next__(self) -> str:
+g 2863
+2864 2164 def __next__(self) -> str:
 g 2867
 2868 2164 def __next__(self) -> str:
-g 2873
-2874 2164 def __next__(self) -> str:
-g 2878
-2879 2164 def __next__(self) -> str:
-g 2884
-2885 2164 def __next__(self) -> str:
-g 2938
-2939 2164 def __next__(self) -> str:
-g 2942
-2943 2164 def __next__(self) -> str:
+g 2870
+2871 2164 def __next__(self) -> str:
+g 2876
+2877 2164 def __next__(self) -> str:
+g 2881
+2882 2164 def __next__(self) -> str:
+g 2887
+2888 2164 def __next__(self) -> str:
+g 2941
+2942 2164 def __next__(self) -> str:
 g 2945
 2946 2164 def __next__(self) -> str:
 g 2948
 2949 2164 def __next__(self) -> str:
 g 2951
 2952 2164 def __next__(self) -> str:
-g 2955
-2956 2164 def __next__(self) -> str:
+g 2954
+2955 2164 def __next__(self) -> str:
+g 2958
+2959 2164 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1601 101 def __init__(self) -> None:
 1603 102 self._closed = False
@@ -5943,152 +5943,152 @@ g 1223
 1224 1450 class datetime:
 g 1226
 1227 1450 class datetime:
-g 1230
-1231 1450 class datetime:
-g 1234
-1235 1450 class datetime:
-g 1238
-1239 1450 class datetime:
-g 1269
-1270 1450 class datetime:
-g 1276
-1277 1450 class datetime:
-g 1281
-1282 1450 class datetime:
-g 1284
-1285 1450 class datetime:
-g 1287
-1288 1450 class datetime:
-g 1290
-1291 1450 class datetime:
-g 1293
-1294 1450 class datetime:
-g 1297
-1298 1450 class datetime:
-g 1301
-1302 1450 class datetime:
-g 1305
-1306 1450 class datetime:
-g 1364
-1365 1450 class datetime:
-g 1375
-1376 1450 class datetime:
-g 1379
-1380 1450 class datetime:
-g 1385
-1386 1450 class datetime:
-g 1390
-1391 1450 class datetime:
-g 1395
-1396 1450 class datetime:
-g 1400
-1401 1450 class datetime:
-g 1405
-1406 1450 class datetime:
-g 1410
-1411 1450 class datetime:
-g 1413
-1414 1450 class datetime:
-g 1416
-1417 1450 class datetime:
-g 1419
-1420 1450 class datetime:
-g 1422
-1423 1450 class datetime:
-g 1427
-1428 1450 class datetime:
-g 1430
-1431 1450 class datetime:
-g 1434
-1435 1450 class datetime:
-g 1437
-1438 1450 class datetime:
-g 1441
-1442 1450 class datetime:
-g 1444
-1445 1450 class datetime:
-g 1447
-1448 1450 class datetime:
-g 1450
-1451 1450 class datetime:
-g 1572
-1573 1450 class datetime:
-g 1586
-1587 1450 class datetime:
-g 1589
-1590 1450 class datetime:
-g 1592
-1593 1450 class datetime:
-g 1595
-1596 1450 class datetime:
-g 1598
-1599 1450 class datetime:
-g 1604
-1605 1450 class datetime:
-g 1609
-1610 1450 class datetime:
-g 1612
-1613 1450 class datetime:
-g 1616
-1617 1450 class datetime:
-g 1621
-1622 1450 class datetime:
-g 1631
-1632 1450 class datetime:
-g 1635
-1636 1450 class datetime:
-g 1638
-1639 1450 class datetime:
-g 1641
-1642 1450 class datetime:
-g 1644
-1645 1450 class datetime:
-g 1676
-1677 1450 class datetime:
-g 1679
-1680 1450 class datetime:
-g 1684
-1685 1450 class datetime:
-g 1687
-1688 1450 class datetime:
-g 1693
-1694 1450 class datetime:
-g 1696
-1697 1450 class datetime:
-g 1699
-1700 1450 class datetime:
-g 1703
-1704 1450 class datetime:
-g 1707
-1708 1450 class datetime:
-g 1710
-1711 1450 class datetime:
-g 1713
-1714 1450 class datetime:
-g 1716
-1717 1450 class datetime:
-g 1719
-1720 1450 class datetime:
-g 1722
-1723 1450 class datetime:
-g 1725
-1726 1450 class datetime:
-g 1730
-1731 1450 class datetime:
-g 1734
-1735 1450 class datetime:
-g 1738
-1739 1450 class datetime:
-g 1742
-1743 1450 class datetime:
-g 1746
-1747 1450 class datetime:
-g 1751
-1752 1450 class datetime:
-g 1756
-1757 1450 class datetime:
-g 1760
-1761 1450 class datetime:
+g 1231
+1232 1450 class datetime:
+g 1235
+1236 1450 class datetime:
+g 1239
+1240 1450 class datetime:
+g 1270
+1271 1450 class datetime:
+g 1277
+1278 1450 class datetime:
+g 1282
+1283 1450 class datetime:
+g 1285
+1286 1450 class datetime:
+g 1288
+1289 1450 class datetime:
+g 1291
+1292 1450 class datetime:
+g 1294
+1295 1450 class datetime:
+g 1298
+1299 1450 class datetime:
+g 1302
+1303 1450 class datetime:
+g 1306
+1307 1450 class datetime:
+g 1365
+1366 1450 class datetime:
+g 1376
+1377 1450 class datetime:
+g 1380
+1381 1450 class datetime:
+g 1386
+1387 1450 class datetime:
+g 1391
+1392 1450 class datetime:
+g 1396
+1397 1450 class datetime:
+g 1401
+1402 1450 class datetime:
+g 1406
+1407 1450 class datetime:
+g 1411
+1412 1450 class datetime:
+g 1414
+1415 1450 class datetime:
+g 1417
+1418 1450 class datetime:
+g 1420
+1421 1450 class datetime:
+g 1423
+1424 1450 class datetime:
+g 1428
+1429 1450 class datetime:
+g 1431
+1432 1450 class datetime:
+g 1435
+1436 1450 class datetime:
+g 1438
+1439 1450 class datetime:
+g 1442
+1443 1450 class datetime:
+g 1445
+1446 1450 class datetime:
+g 1448
+1449 1450 class datetime:
+g 1451
+1452 1450 class datetime:
+g 1573
+1574 1450 class datetime:
+g 1587
+1588 1450 class datetime:
+g 1590
+1591 1450 class datetime:
+g 1593
+1594 1450 class datetime:
+g 1596
+1597 1450 class datetime:
+g 1599
+1600 1450 class datetime:
+g 1605
+1606 1450 class datetime:
+g 1610
+1611 1450 class datetime:
+g 1613
+1614 1450 class datetime:
+g 1617
+1618 1450 class datetime:
+g 1622
+1623 1450 class datetime:
+g 1632
+1633 1450 class datetime:
+g 1636
+1637 1450 class datetime:
+g 1639
+1640 1450 class datetime:
+g 1642
+1643 1450 class datetime:
+g 1645
+1646 1450 class datetime:
+g 1677
+1678 1450 class datetime:
+g 1680
+1681 1450 class datetime:
+g 1685
+1686 1450 class datetime:
+g 1688
+1689 1450 class datetime:
+g 1694
+1695 1450 class datetime:
+g 1697
+1698 1450 class datetime:
+g 1700
+1701 1450 class datetime:
+g 1704
+1705 1450 class datetime:
+g 1708
+1709 1450 class datetime:
+g 1711
+1712 1450 class datetime:
+g 1714
+1715 1450 class datetime:
+g 1717
+1718 1450 class datetime:
+g 1720
+1721 1450 class datetime:
+g 1723
+1724 1450 class datetime:
+g 1726
+1727 1450 class datetime:
+g 1731
+1732 1450 class datetime:
+g 1735
+1736 1450 class datetime:
+g 1739
+1740 1450 class datetime:
+g 1743
+1744 1450 class datetime:
+g 1747
+1748 1450 class datetime:
+g 1752
+1753 1450 class datetime:
+g 1757
+1758 1450 class datetime:
+g 1761
+1762 1450 class datetime:
 file datetime.impl.cpp ../../stdlib/datetime.py
 62 906 def __repr__(self) -> str:
 70 907 return f"datetime.IsoCalendarDate(year={self.year}, week={self.week}, weekday={self.weekday})"
@@ -7651,377 +7651,377 @@ l 811 814
 823 299 raise TOMLDecodeError(f"Expected {expect!r}", src, new_pos) from None
 l 815 833
 839 301 if not error_on.isdisjoint(src[pos:new_pos]):
-847 302 while src[pos] not in error_on:
-853 303 pos += 1
-856 304 raise TOMLDecodeError(f"Found invalid character {src[pos]!r}", src, pos)
-867 305 return new_pos
-871 308 def skip_comment(src, pos):
-876 309 try:
-878 310 char: str | None = src[pos]
-l 877 885
-886 312 char = None
-l 886 887
-888 313 if char == "#":
-892 315 src, pos + 1, "\n", error_on=ILLEGAL_COMMENT_CHARS, error_on_eof=False
-893 314 return skip_until(
-894 315 src, pos + 1, "\n", error_on=ILLEGAL_COMMENT_CHARS, error_on_eof=False
-896 314 return skip_until(
-898 317 return pos
-902 320 def skip_comments_and_array_ws(src, pos):
-906 321 while True:
-909 322 pos_before_skip = pos
-910 323 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
-912 324 pos = skip_comment(src, pos)
-915 325 if pos == pos_before_skip:
-917 326 return pos
-920 321 while True:
-924 329 def create_dict_rule(src, pos, out):
-936 330 pos += 1  # Skip "["
-942 331 pos = skip_chars(src, pos, TOML_WS)
-944 332 pos, key = parse_key(src, pos)
-952 334 if out.flags.is_(key, Flags.EXPLICIT_NEST) or out.flags.is_(key, Flags.FROZEN):
-974 335 raise TOMLDecodeError(f"Cannot declare {key} twice", src, pos)
-984 336 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
-989 337 try:
-991 338 out.data.get_or_create_nest(key)
-l 990 994
-996 340 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 995 1002
-1008 342 if not src.startswith("]", pos):
-1015 344 "Expected ']' at the end of a table declaration", src, pos
-1016 343 raise TOMLDecodeError(
-1020 344 "Expected ']' at the end of a table declaration", src, pos
-1021 343 raise TOMLDecodeError(
-1024 346 return pos + 1, key
-1029 349 def create_list_rule(src, pos, out):
-1041 350 pos += 2  # Skip "[["
-1047 351 pos = skip_chars(src, pos, TOML_WS)
-1049 352 pos, key = parse_key(src, pos)
-1057 354 if out.flags.is_(key, Flags.FROZEN):
-1066 355 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-1076 357 out.flags.unset_all(key)
-1082 359 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
-1087 360 try:
-1089 361 out.data.append_nest_to_list(key)
-l 1088 1095
-1097 363 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1096 1103
-1109 365 if not src.startswith("]]", pos):
-1116 367 "Expected ']]' at the end of an array declaration", src, pos
-1117 366 raise TOMLDecodeError(
-1121 367 "Expected ']]' at the end of an array declaration", src, pos
-1122 366 raise TOMLDecodeError(
-1125 369 return pos + 2, key
-1129 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-1141 372 def key_value_rule(
-1156 375 pos, key, value = parse_key_value_pair(src, pos, parse_float)
-1188 376 key_parent, key_stem = key[:-1], key[-1]
-1194 377 abs_key_parent = header + key_parent
-1197 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-1218 380 for cont_key in relative_path_cont_keys:
-1226 382 if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
-1237 383 raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
-1248 386 out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
-1263 388 if out.flags.is_(abs_key_parent, Flags.FROZEN):
-1276 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
-1278 389 raise TOMLDecodeError(
-1279 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
-1280 389 raise TOMLDecodeError(
-1288 393 try:
-1290 394 nest = out.data.get_or_create_nest(abs_key_parent)
-l 1289 1295
-1297 396 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1296 1303
-1306 397 if key_stem in nest:
-1310 398 raise TOMLDecodeError("Cannot overwrite a value", src, pos)
-1319 400 if isinstance(value, (dict, list)):
-1328 401 out.flags.set(header + key, Flags.FROZEN, recursive=True)
-1338 402 nest[key_stem] = value
-1339 403 return pos
-1343 406 def parse_key_value_pair(
-1347 409 pos, key = parse_key(src, pos)
-1361 410 try:
-1363 411 char: str | None = src[pos]
-l 1362 1370
-1371 413 char = None
-l 1371 1372
-1373 414 if char != "=":
-1375 415 raise TOMLDecodeError("Expected '=' after a key in a key/value pair", src, pos)
-1384 416 pos += 1
-1385 417 pos = skip_chars(src, pos, TOML_WS)
-1387 418 pos, value = parse_value(src, pos, parse_float)
-1393 419 return pos, key, value
-1397 422 def parse_key(src, pos):
-1401 423 pos, key_part = parse_key_part(src, pos)
-1412 424 key: Any = (key_part,)
-1413 425 pos = skip_chars(src, pos, TOML_WS)
-1414 426 while True:
-1416 427 try:
-1418 428 char: str | None = src[pos]
-l 1417 1425
-1426 430 char = None
-l 1426 1427
-1428 431 if char != ".":
-1429 432 return pos, key
-1432 433 pos += 1
-1433 434 pos = skip_chars(src, pos, TOML_WS)
-1435 435 pos, key_part = parse_key_part(src, pos)
-1441 436 key += (key_part,)
-1447 437 if len(key) > MAX_KEY_PARTS:
-1452 438 raise RecursionError(
-1456 441 pos = skip_chars(src, pos, TOML_WS)
-1459 426 while True:
-1463 444 def parse_key_part(src, pos):
-1467 445 try:
-1473 446 char: str | None = src[pos]
-l 1472 1480
-1481 448 char = None
-l 1481 1482
-1487 449 if char in BARE_KEY_CHARS:
-1492 450 start_pos = pos
-1493 451 pos = skip_chars(src, pos, BARE_KEY_CHARS)
-1496 452 return pos, src[start_pos:pos]
-1500 453 if char == "'":
-1502 454 return parse_literal_str(src, pos)
-1505 455 if char == '"':
-1507 456 return parse_one_line_basic_str(src, pos)
-1513 457 raise TOMLDecodeError("Invalid initial character for a key part", src, pos)
-1522 460 def parse_one_line_basic_str(src, pos):
-1526 461 pos += 1
-1528 462 return parse_basic_str(src, pos, multiline=False)
-1533 465 def parse_array(src, pos, parse_float):
-1539 466 pos += 1
-1545 467 array: list[Any] = []
-1547 469 pos = skip_comments_and_array_ws(src, pos)
-1550 470 if src.startswith("]", pos):
-1555 471 return pos + 1, array
-1558 472 while True:
-1560 473 pos, val = parse_value(src, pos, parse_float)
-1566 474 array.append(val)
-1567 475 pos = skip_comments_and_array_ws(src, pos)
-1570 477 c = src[pos : pos + 1]
-1575 478 if c == "]":
-1578 479 return pos + 1, array
-1583 480 if c != ",":
-1586 481 raise TOMLDecodeError("Unclosed array", src, pos)
-1593 482 pos += 1
-1595 484 pos = skip_comments_and_array_ws(src, pos)
-1598 485 if src.startswith("]", pos):
-1603 486 return pos + 1, array
-1608 472 while True:
-1612 489 def parse_inline_table(src, pos, parse_float):
-1620 490 pos += 1
-1636 491 nested_dict = NestedDict()
-1638 492 flags = Flags()
-1640 494 pos = skip_chars(src, pos, TOML_WS)
-1643 495 if src.startswith("}", pos):
-1648 496 return pos + 1, nested_dict.dict
-1654 497 while True:
-1656 498 pos, key, value = parse_key_value_pair(src, pos, parse_float)
-1667 499 key_parent, key_stem = key[:-1], key[-1]
-1675 500 if flags.is_(key, Flags.FROZEN):
-1683 501 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-1692 502 try:
-1694 503 nest = nested_dict.get_or_create_nest(key_parent, access_lists=False)
-l 1693 1697
-1699 505 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1698 1705
-1708 506 if key_stem in nest:
-1712 507 raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
-1722 508 nest[key_stem] = value
-1723 509 pos = skip_chars(src, pos, TOML_WS)
-1725 510 c = src[pos : pos + 1]
-1730 511 if c == "}":
-1733 512 return pos + 1, nested_dict.dict
-1741 513 if c != ",":
-1744 514 raise TOMLDecodeError("Unclosed inline table", src, pos)
-1753 515 if isinstance(value, (dict, list)):
-1761 516 flags.set(key, Flags.FROZEN, recursive=True)
-1766 517 pos += 1
-1767 518 pos = skip_chars(src, pos, TOML_WS)
-1770 497 while True:
-1774 521 def parse_basic_str_escape(
-1780 524 escape_id = src[pos : pos + 2]
-1789 525 pos += 2
-1804 526 if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
-1821 529 if escape_id != "\\\n":
-1823 530 pos = skip_chars(src, pos, TOML_WS)
-1825 531 try:
-1827 532 char = src[pos]
-l 1826 1829
-1830 534 return pos, ""
-l 1830 1832
-1833 531 try:
-1837 535 if char != "\n":
-1840 536 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
-1848 537 pos += 1
-1850 538 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
-1852 539 return pos, ""
-1858 540 if escape_id == "\\u":
-1861 541 return parse_hex_char(src, pos, 4)
-1866 542 if escape_id == "\\U":
-1869 543 return parse_hex_char(src, pos, 8)
-1872 544 try:
-1874 545 return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
-l 1873 1881
-1884 547 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
-l 1882 1890
-1891 544 try:
-1897 550 def parse_basic_str_escape_multiline(src, pos):
-1902 551 return parse_basic_str_escape(src, pos, multiline=True)
-1908 554 def parse_hex_char(src, pos, hex_len):
-1913 555 hex_str = src[pos : pos + hex_len]
-1924 556 if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
-1935 557 raise TOMLDecodeError("Invalid hex value", src, pos)
-1942 558 pos += hex_len
-1944 559 hex_int = int(str(hex_str), 16)
-1952 560 if not is_unicode_scalar_value(hex_int):
-1957 562 "Escaped character is not a Unicode scalar value", src, pos
-1958 561 raise TOMLDecodeError(
-1962 562 "Escaped character is not a Unicode scalar value", src, pos
-1963 561 raise TOMLDecodeError(
-1966 564 return pos, chr(hex_int)
-1972 567 def parse_literal_str(src, pos):
-1976 568 pos += 1  # Skip starting apostrophe
-1979 569 start_pos = pos
-1980 570 pos = skip_until(
-1983 573 return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
-1990 576 def parse_multiline_str(src, pos, *, literal):
-1997 577 pos += 3
-2005 578 if src.startswith("\n", pos):
-2009 579 pos += 1
-2026 581 if literal:
-2028 582 delim = "'"
-2029 583 end_pos = skip_until(
-2032 590 result = src[pos:end_pos]
-2034 591 pos = end_pos + 3
-2036 593 delim = '"'
-2038 594 pos, result = parse_basic_str(src, pos, multiline=True)
-2049 598 if not src.startswith(delim, pos):
-2052 599 return pos, result
-2054 600 pos += 1
-2057 601 if not src.startswith(delim, pos):
-2061 602 return pos, result + delim
-2064 603 pos += 1
-2066 604 return pos, result + (delim * 2)
-2072 607 def parse_basic_str(src, pos, *, multiline):
-2077 608 if multiline:
-2095 609 error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2096 610 parse_escapes = parse_basic_str_escape_multiline
-g 2103
-2104 610 parse_escapes = parse_basic_str_escape_multiline
-2106 612 error_on = ILLEGAL_BASIC_STR_CHARS
+846 302 while src[pos] not in error_on:
+852 303 pos += 1
+855 304 raise TOMLDecodeError(f"Found invalid character {src[pos]!r}", src, pos)
+866 305 return new_pos
+870 308 def skip_comment(src, pos):
+875 309 try:
+877 310 char: str | None = src[pos]
+l 876 884
+885 312 char = None
+l 885 886
+887 313 if char == "#":
+891 315 src, pos + 1, "\n", error_on=ILLEGAL_COMMENT_CHARS, error_on_eof=False
+892 314 return skip_until(
+893 315 src, pos + 1, "\n", error_on=ILLEGAL_COMMENT_CHARS, error_on_eof=False
+895 314 return skip_until(
+897 317 return pos
+901 320 def skip_comments_and_array_ws(src, pos):
+905 321 while True:
+908 322 pos_before_skip = pos
+909 323 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
+911 324 pos = skip_comment(src, pos)
+914 325 if pos == pos_before_skip:
+916 326 return pos
+919 321 while True:
+923 329 def create_dict_rule(src, pos, out):
+935 330 pos += 1  # Skip "["
+941 331 pos = skip_chars(src, pos, TOML_WS)
+943 332 pos, key = parse_key(src, pos)
+951 334 if out.flags.is_(key, Flags.EXPLICIT_NEST) or out.flags.is_(key, Flags.FROZEN):
+973 335 raise TOMLDecodeError(f"Cannot declare {key} twice", src, pos)
+983 336 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
+988 337 try:
+990 338 out.data.get_or_create_nest(key)
+l 989 993
+995 340 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 994 1001
+1007 342 if not src.startswith("]", pos):
+1014 344 "Expected ']' at the end of a table declaration", src, pos
+1015 343 raise TOMLDecodeError(
+1019 344 "Expected ']' at the end of a table declaration", src, pos
+1020 343 raise TOMLDecodeError(
+1023 346 return pos + 1, key
+1028 349 def create_list_rule(src, pos, out):
+1040 350 pos += 2  # Skip "[["
+1046 351 pos = skip_chars(src, pos, TOML_WS)
+1048 352 pos, key = parse_key(src, pos)
+1056 354 if out.flags.is_(key, Flags.FROZEN):
+1065 355 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
+1075 357 out.flags.unset_all(key)
+1081 359 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
+1086 360 try:
+1088 361 out.data.append_nest_to_list(key)
+l 1087 1094
+1096 363 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 1095 1102
+1108 365 if not src.startswith("]]", pos):
+1115 367 "Expected ']]' at the end of an array declaration", src, pos
+1116 366 raise TOMLDecodeError(
+1120 367 "Expected ']]' at the end of an array declaration", src, pos
+1121 366 raise TOMLDecodeError(
+1124 369 return pos + 2, key
+1128 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
+1140 372 def key_value_rule(
+1155 375 pos, key, value = parse_key_value_pair(src, pos, parse_float)
+1187 376 key_parent, key_stem = key[:-1], key[-1]
+1193 377 abs_key_parent = header + key_parent
+1196 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
+1217 380 for cont_key in relative_path_cont_keys:
+1225 382 if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
+1236 383 raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
+1247 386 out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
+1262 388 if out.flags.is_(abs_key_parent, Flags.FROZEN):
+1275 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
+1277 389 raise TOMLDecodeError(
+1278 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
+1279 389 raise TOMLDecodeError(
+1287 393 try:
+1289 394 nest = out.data.get_or_create_nest(abs_key_parent)
+l 1288 1294
+1296 396 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 1295 1302
+1305 397 if key_stem in nest:
+1309 398 raise TOMLDecodeError("Cannot overwrite a value", src, pos)
+1318 400 if isinstance(value, (dict, list)):
+1327 401 out.flags.set(header + key, Flags.FROZEN, recursive=True)
+1337 402 nest[key_stem] = value
+1338 403 return pos
+1342 406 def parse_key_value_pair(
+1346 409 pos, key = parse_key(src, pos)
+1360 410 try:
+1362 411 char: str | None = src[pos]
+l 1361 1369
+1370 413 char = None
+l 1370 1371
+1372 414 if char != "=":
+1374 415 raise TOMLDecodeError("Expected '=' after a key in a key/value pair", src, pos)
+1383 416 pos += 1
+1384 417 pos = skip_chars(src, pos, TOML_WS)
+1386 418 pos, value = parse_value(src, pos, parse_float)
+1392 419 return pos, key, value
+1396 422 def parse_key(src, pos):
+1400 423 pos, key_part = parse_key_part(src, pos)
+1411 424 key: Any = (key_part,)
+1412 425 pos = skip_chars(src, pos, TOML_WS)
+1413 426 while True:
+1415 427 try:
+1417 428 char: str | None = src[pos]
+l 1416 1424
+1425 430 char = None
+l 1425 1426
+1427 431 if char != ".":
+1428 432 return pos, key
+1431 433 pos += 1
+1432 434 pos = skip_chars(src, pos, TOML_WS)
+1434 435 pos, key_part = parse_key_part(src, pos)
+1440 436 key += (key_part,)
+1446 437 if len(key) > MAX_KEY_PARTS:
+1451 438 raise RecursionError(
+1455 441 pos = skip_chars(src, pos, TOML_WS)
+1458 426 while True:
+1462 444 def parse_key_part(src, pos):
+1466 445 try:
+1472 446 char: str | None = src[pos]
+l 1471 1479
+1480 448 char = None
+l 1480 1481
+1486 449 if char in BARE_KEY_CHARS:
+1491 450 start_pos = pos
+1492 451 pos = skip_chars(src, pos, BARE_KEY_CHARS)
+1495 452 return pos, src[start_pos:pos]
+1498 453 if char == "'":
+1500 454 return parse_literal_str(src, pos)
+1503 455 if char == '"':
+1505 456 return parse_one_line_basic_str(src, pos)
+1511 457 raise TOMLDecodeError("Invalid initial character for a key part", src, pos)
+1520 460 def parse_one_line_basic_str(src, pos):
+1524 461 pos += 1
+1526 462 return parse_basic_str(src, pos, multiline=False)
+1531 465 def parse_array(src, pos, parse_float):
+1537 466 pos += 1
+1543 467 array: list[Any] = []
+1545 469 pos = skip_comments_and_array_ws(src, pos)
+1548 470 if src.startswith("]", pos):
+1553 471 return pos + 1, array
+1556 472 while True:
+1558 473 pos, val = parse_value(src, pos, parse_float)
+1564 474 array.append(val)
+1565 475 pos = skip_comments_and_array_ws(src, pos)
+1568 477 c = src[pos : pos + 1]
+1573 478 if c == "]":
+1576 479 return pos + 1, array
+1581 480 if c != ",":
+1584 481 raise TOMLDecodeError("Unclosed array", src, pos)
+1591 482 pos += 1
+1593 484 pos = skip_comments_and_array_ws(src, pos)
+1596 485 if src.startswith("]", pos):
+1601 486 return pos + 1, array
+1605 472 while True:
+1609 489 def parse_inline_table(src, pos, parse_float):
+1617 490 pos += 1
+1633 491 nested_dict = NestedDict()
+1635 492 flags = Flags()
+1637 494 pos = skip_chars(src, pos, TOML_WS)
+1640 495 if src.startswith("}", pos):
+1645 496 return pos + 1, nested_dict.dict
+1651 497 while True:
+1653 498 pos, key, value = parse_key_value_pair(src, pos, parse_float)
+1664 499 key_parent, key_stem = key[:-1], key[-1]
+1672 500 if flags.is_(key, Flags.FROZEN):
+1680 501 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
+1689 502 try:
+1691 503 nest = nested_dict.get_or_create_nest(key_parent, access_lists=False)
+l 1690 1694
+1696 505 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 1695 1702
+1705 506 if key_stem in nest:
+1709 507 raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
+1719 508 nest[key_stem] = value
+1720 509 pos = skip_chars(src, pos, TOML_WS)
+1722 510 c = src[pos : pos + 1]
+1726 511 if c == "}":
+1729 512 return pos + 1, nested_dict.dict
+1737 513 if c != ",":
+1740 514 raise TOMLDecodeError("Unclosed inline table", src, pos)
+1749 515 if isinstance(value, (dict, list)):
+1757 516 flags.set(key, Flags.FROZEN, recursive=True)
+1762 517 pos += 1
+1763 518 pos = skip_chars(src, pos, TOML_WS)
+1766 497 while True:
+1770 521 def parse_basic_str_escape(
+1776 524 escape_id = src[pos : pos + 2]
+1784 525 pos += 2
+1799 526 if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
+1816 529 if escape_id != "\\\n":
+1818 530 pos = skip_chars(src, pos, TOML_WS)
+1820 531 try:
+1822 532 char = src[pos]
+l 1821 1824
+1825 534 return pos, ""
+l 1825 1827
+1828 531 try:
+1832 535 if char != "\n":
+1835 536 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
+1843 537 pos += 1
+1845 538 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
+1847 539 return pos, ""
+1853 540 if escape_id == "\\u":
+1856 541 return parse_hex_char(src, pos, 4)
+1861 542 if escape_id == "\\U":
+1864 543 return parse_hex_char(src, pos, 8)
+1867 544 try:
+1869 545 return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
+l 1868 1876
+1879 547 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
+l 1877 1885
+1886 544 try:
+1892 550 def parse_basic_str_escape_multiline(src, pos):
+1897 551 return parse_basic_str_escape(src, pos, multiline=True)
+1903 554 def parse_hex_char(src, pos, hex_len):
+1908 555 hex_str = src[pos : pos + hex_len]
+1918 556 if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
+1929 557 raise TOMLDecodeError("Invalid hex value", src, pos)
+1936 558 pos += hex_len
+1938 559 hex_int = int(str(hex_str), 16)
+1946 560 if not is_unicode_scalar_value(hex_int):
+1951 562 "Escaped character is not a Unicode scalar value", src, pos
+1952 561 raise TOMLDecodeError(
+1956 562 "Escaped character is not a Unicode scalar value", src, pos
+1957 561 raise TOMLDecodeError(
+1960 564 return pos, chr(hex_int)
+1966 567 def parse_literal_str(src, pos):
+1970 568 pos += 1  # Skip starting apostrophe
+1973 569 start_pos = pos
+1974 570 pos = skip_until(
+1977 573 return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
+1983 576 def parse_multiline_str(src, pos, *, literal):
+1990 577 pos += 3
+1998 578 if src.startswith("\n", pos):
+2002 579 pos += 1
+2019 581 if literal:
+2021 582 delim = "'"
+2022 583 end_pos = skip_until(
+2025 590 result = src[pos:end_pos]
+2026 591 pos = end_pos + 3
+2028 593 delim = '"'
+2030 594 pos, result = parse_basic_str(src, pos, multiline=True)
+2040 598 if not src.startswith(delim, pos):
+2043 599 return pos, result
+2045 600 pos += 1
+2048 601 if not src.startswith(delim, pos):
+2052 602 return pos, result + delim
+2055 603 pos += 1
+2057 604 return pos, result + (delim * 2)
+2063 607 def parse_basic_str(src, pos, *, multiline):
+2068 608 if multiline:
+2086 609 error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+2087 610 parse_escapes = parse_basic_str_escape_multiline
+g 2094
+2095 610 parse_escapes = parse_basic_str_escape_multiline
+2097 612 error_on = ILLEGAL_BASIC_STR_CHARS
+2098 613 parse_escapes = parse_basic_str_escape
+g 2106
 2107 613 parse_escapes = parse_basic_str_escape
-g 2115
-2116 613 parse_escapes = parse_basic_str_escape
-2120 614 result = ""
-2121 615 start_pos = pos
-2122 616 while True:
-2123 617 try:
-2125 618 char = src[pos]
-l 2124 2127
-2129 620 raise TOMLDecodeError("Unterminated string", src, pos) from None
-l 2128 2135
-2143 621 if char == '"':
-2147 622 if not multiline:
-2150 623 return pos + 1, result + src[start_pos:pos]
-2158 624 if src.startswith('"""', pos):
-2163 625 return pos + 3, result + src[start_pos:pos]
-2170 626 pos += 1
-2171 627 continue
-2179 628 if char == "\\":
-2182 629 result += src[start_pos:pos]
-2186 630 pos, parsed_escape = parse_escapes(src, pos)
-2192 631 result += parsed_escape
-2193 632 start_pos = pos
-2194 633 continue
-2198 634 if char in error_on:
-2202 635 raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
-2212 636 pos += 1
-2214 616 while True:
-2218 639 def parse_value(  # noqa: C901
-2226 642 try:
-2247 643 char: str | None = src[pos]
-l 2246 2254
-2255 645 char = None
-l 2255 2256
-2258 650 if char == '"':
-2261 651 if src.startswith('"""', pos):
-2266 652 return parse_multiline_str(src, pos, literal=False)
-2271 653 return parse_one_line_basic_str(src, pos)
-2276 656 if char == "'":
-2279 657 if src.startswith("'''", pos):
-2284 658 return parse_multiline_str(src, pos, literal=True)
-2289 659 return parse_literal_str(src, pos)
-2293 662 if char == "t":
-2296 663 if src.startswith("true", pos):
-2301 664 return pos + 4, True
-2305 665 if char == "f":
-2308 666 if src.startswith("false", pos):
-2313 667 return pos + 5, False
-2318 670 if char == "[":
-2320 671 return parse_array(src, pos, parse_float)
-2325 674 if char == "{":
-2327 675 return parse_inline_table(src, pos, parse_float)
-2333 678 datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
-2338 679 if datetime_match:
-2339 680 try:
-2341 681 datetime_obj = match_to_datetime(datetime_match)
-l 2340 2348
-2350 683 raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
-l 2349 2356
-2358 684 return datetime_match.end(), datetime_obj
-2363 685 localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
-2368 686 if localtime_match:
-2370 687 return localtime_match.end(), match_to_localtime(localtime_match)
-2380 692 number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
-2385 693 if number_match:
-2387 694 return number_match.end(), match_to_number(number_match, parse_float)
-2396 697 first_three = src[pos : pos + 3]
-2401 698 if first_three in {"inf", "nan"}:
-2407 699 return pos + 3, parse_float(first_three)
-2412 700 first_four = src[pos : pos + 4]
-2417 701 if first_four in {"-inf", "+inf", "-nan", "+nan"}:
-2425 702 return pos + 4, parse_float(first_four)
-2431 704 raise TOMLDecodeError("Invalid value", src, pos)
-2440 707 def is_unicode_scalar_value(codepoint):
-2442 708 return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
-2448 723 def safe_parse_float(float_str):
-2452 724 float_value = parse_float(float_str)
-2457 725 if isinstance(float_value, (dict, list)):
-2466 726 raise ValueError("parse_float must not return dicts or lists")
-2469 727 return float_value
-2479 711 def make_safe_parse_float(parse_float):
-2485 720 if parse_float is float:
-2490 721 return float
-2495 723 def safe_parse_float(float_str):
-2499 729 return safe_parse_float
-g 2504
-2510 8 import re
-2519 11 from ._re import (
-2520 0 
-2535 20 TYPE_CHECKING = False
-2539 21 if TYPE_CHECKING:
-2543 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
-2546 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
-l 2549 2553
-l 2554 2557
-2569 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
-2574 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
-2579 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
-2580 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2583 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
-2586 45 TOML_WS = frozenset(" \t")
-2590 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
-2597 47 BARE_KEY_CHARS = frozenset(
-2602 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
-2607 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
-2611 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
-2617 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
-2622 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
-2628 183 FROZEN = 0
-2629 186 EXPLICIT_NEST = 1
-2634 8 import re
+2111 614 result = ""
+2112 615 start_pos = pos
+2113 616 while True:
+2114 617 try:
+2116 618 char = src[pos]
+l 2115 2118
+2120 620 raise TOMLDecodeError("Unterminated string", src, pos) from None
+l 2119 2126
+2134 621 if char == '"':
+2138 622 if not multiline:
+2141 623 return pos + 1, result + src[start_pos:pos]
+2148 624 if src.startswith('"""', pos):
+2153 625 return pos + 3, result + src[start_pos:pos]
+2158 626 pos += 1
+2159 627 continue
+2167 628 if char == "\\":
+2170 629 result += src[start_pos:pos]
+2173 630 pos, parsed_escape = parse_escapes(src, pos)
+2179 631 result += parsed_escape
+2180 632 start_pos = pos
+2181 633 continue
+2185 634 if char in error_on:
+2189 635 raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
+2199 636 pos += 1
+2201 616 while True:
+2205 639 def parse_value(  # noqa: C901
+2213 642 try:
+2234 643 char: str | None = src[pos]
+l 2233 2241
+2242 645 char = None
+l 2242 2243
+2245 650 if char == '"':
+2248 651 if src.startswith('"""', pos):
+2253 652 return parse_multiline_str(src, pos, literal=False)
+2258 653 return parse_one_line_basic_str(src, pos)
+2263 656 if char == "'":
+2266 657 if src.startswith("'''", pos):
+2271 658 return parse_multiline_str(src, pos, literal=True)
+2276 659 return parse_literal_str(src, pos)
+2280 662 if char == "t":
+2283 663 if src.startswith("true", pos):
+2288 664 return pos + 4, True
+2292 665 if char == "f":
+2295 666 if src.startswith("false", pos):
+2300 667 return pos + 5, False
+2305 670 if char == "[":
+2307 671 return parse_array(src, pos, parse_float)
+2312 674 if char == "{":
+2314 675 return parse_inline_table(src, pos, parse_float)
+2320 678 datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
+2325 679 if datetime_match:
+2326 680 try:
+2328 681 datetime_obj = match_to_datetime(datetime_match)
+l 2327 2335
+2337 683 raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
+l 2336 2343
+2345 684 return datetime_match.end(), datetime_obj
+2350 685 localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
+2355 686 if localtime_match:
+2357 687 return localtime_match.end(), match_to_localtime(localtime_match)
+2367 692 number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
+2372 693 if number_match:
+2374 694 return number_match.end(), match_to_number(number_match, parse_float)
+2383 697 first_three = src[pos : pos + 3]
+2388 698 if first_three in {"inf", "nan"}:
+2394 699 return pos + 3, parse_float(first_three)
+2399 700 first_four = src[pos : pos + 4]
+2404 701 if first_four in {"-inf", "+inf", "-nan", "+nan"}:
+2412 702 return pos + 4, parse_float(first_four)
+2418 704 raise TOMLDecodeError("Invalid value", src, pos)
+2427 707 def is_unicode_scalar_value(codepoint):
+2429 708 return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
+2435 723 def safe_parse_float(float_str):
+2439 724 float_value = parse_float(float_str)
+2444 725 if isinstance(float_value, (dict, list)):
+2453 726 raise ValueError("parse_float must not return dicts or lists")
+2456 727 return float_value
+2466 711 def make_safe_parse_float(parse_float):
+2472 720 if parse_float is float:
+2477 721 return float
+2482 723 def safe_parse_float(float_str):
+2486 729 return safe_parse_float
+g 2491
+2497 8 import re
+2506 11 from ._re import (
+2507 0 
+2522 20 TYPE_CHECKING = False
+2526 21 if TYPE_CHECKING:
+2530 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
+2533 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
+l 2536 2540
+l 2541 2544
+2556 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
+2561 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
+2566 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
+2567 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+2570 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
+2573 45 TOML_WS = frozenset(" \t")
+2577 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
+2584 47 BARE_KEY_CHARS = frozenset(
+2589 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
+2594 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
+2598 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
+2604 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
+2609 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
+2615 183 FROZEN = 0
+2616 186 EXPLICIT_NEST = 1
+2621 8 import re
 file tomllib.cppm ../../stdlib/tomllib/__init__.py
 file tomllib.impl.cpp ../../stdlib/tomllib/__init__.py
 22 0 
@@ -8048,13 +8048,13 @@ l 84 91
 96 21 tomllib.loads("x = ")
 l 96 98
 100 23 print(e, e.pos, e.lineno, e.colno, e.msg)
-l 99 107
-108 25 print("ValueError", e)
-l 108 109
-f 32 110 7 main
-113 1 """tomllib called from typed code."""
-119 3 import os
-120 4 import tomllib
-122 28 main()
-f 114 123 1 <module>
-127 1 """tomllib called from typed code."""
+l 99 106
+107 25 print("ValueError", e)
+l 107 108
+f 32 109 7 main
+112 1 """tomllib called from typed code."""
+118 3 import os
+119 4 import tomllib
+121 28 main()
+f 113 122 1 <module>
+126 1 """tomllib called from typed code."""

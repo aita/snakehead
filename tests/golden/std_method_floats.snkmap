@@ -2033,6 +2033,6 @@ f 31 38 10 twice
 85 21 print(timedelta(hours=2, seconds=1.5), timedelta(1) * 2, sorted(Counter("aab")))
 l 118 122
 l 123 124
-132 22 print(R(3).twice())
-f 42 136 1 <module>
-140 4 import random
+130 22 print(R(3).twice())
+f 42 134 1 <module>
+138 4 import random

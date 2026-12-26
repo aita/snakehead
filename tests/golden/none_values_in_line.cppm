@@ -52,7 +52,7 @@ void main();
 // the names of class Base for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Method snk_dyn_Base_methods_[] = {
     {"note", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Base*>(o)->note();
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Base*>(o)->Base::note();
         return Any(); }},
 };
 inline const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,

@@ -889,11 +889,8 @@ void snk_h_top()
             SNK_DROP(part_ordered_26, part_ordered_with_26);
     bool part_order_26 = value_1;
     bool print_arg4 = part_order_26;
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(142);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(142);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(142);
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(142);
-    py::print(print_arg2, print_arg3, print_arg4);  SNK_DROP(print_arg2); SNK_CHECK_GC(142);
+    py::print_in_turn(py::text_of(print_arg0), py::text_of(print_arg1), print_arg2, print_arg3,
+            print_arg4);  SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK_GC(142);
     // L149: print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
     // L149: print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
     ByLe* largest_1 = total_ordering::largest<ByLe*>(
