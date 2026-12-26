@@ -350,7 +350,8 @@ void main()
     // L51: print(a, b, d["p"].b[0] is d["q"], d["q"].items)
     Any item_4{};
     SNK_REQUIRE(d.item("q", item_4), 51);  SNK_KEEP(item_4);
-    Any held51_4 = py::dyn::getattr(site_items_1, item_4);  SNK_KEEP(held51_4); SNK_CHECK(51);
+    Any held51_4 = py::dyn::is_exactly<Q>(item_4) ? py::dyn::as_a<Q>(item_4)->items
+            : py::dyn::getattr(site_items_1, item_4);  SNK_KEEP(held51_4); SNK_CHECK(51);
     py::print_with(" ", " ", held51);  SNK_CHECK_GC(51);
     py::print_with(" ", " ", held51_2, held51_3);  SNK_CHECK_GC(51);
     py::print_with(" ", "\n", held51_4);  SNK_CHECK_GC(51);

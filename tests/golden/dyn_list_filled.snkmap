@@ -32,11 +32,11 @@ f 98 111 21 tries
 114 0 
 131 28 c = Counter()
 135 29 print(table(4), [None] * c.next(), [c.n] * c.next(), [c] * 0)
-152 30 xs = [c] * 3
-154 31 xs[1].n = 9
-157 32 print([x.n for x in xs], xs[0] is xs[2])
-174 33 for n in (2, -1, True, "a", 1.5, None, 2**61, 2**70):
-187 34 tries(n)
-191 35 print(["ab"] * 2, [1.5] * 2, [(1, 2)] * 2, 2 * [None])
-f 115 194 1 <module>
-198 0 
+158 30 xs = [c] * 3
+160 31 xs[1].n = 9
+163 32 print([x.n for x in xs], xs[0] is xs[2])
+181 33 for n in (2, -1, True, "a", 1.5, None, 2**61, 2**70):
+194 34 tries(n)
+198 35 print(["ab"] * 2, [1.5] * 2, [(1, 2)] * 2, 2 * [None])
+f 115 201 1 <module>
+205 0 

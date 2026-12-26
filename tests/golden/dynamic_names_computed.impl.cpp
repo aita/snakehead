@@ -85,11 +85,15 @@ void snk_h_top()
     // L26: print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b, "move", 1))
     Any held26 = dynamic_names_computed::run(dynamic_names_computed::b, py::box(str("clear")),
             py::box(str("none")));  SNK_KEEP(held26); SNK_CHECK_GC(26);
-    Any held26_2 = py::dyn::getattr(site_cells_1, dynamic_names_computed::b);
+    Any held26_2 = py::dyn::is_exactly<Board>(dynamic_names_computed::b)
+            ? py::dyn::as_a<Board>(dynamic_names_computed::b)->cells
+            : py::dyn::getattr(site_cells_1, dynamic_names_computed::b);
             SNK_KEEP(held26_2); SNK_CHECK(26);
     Any held26_3 = dynamic_names_computed::run(dynamic_names_computed::b, py::box(str("name")),
             py::box(Int(5)));  SNK_KEEP(held26_3); SNK_CHECK_GC(26);
-    Any held26_4 = py::dyn::getattr(site_name_1, dynamic_names_computed::b);
+    Any held26_4 = py::dyn::is_exactly<Board>(dynamic_names_computed::b)
+            ? py::dyn::as_a<Board>(dynamic_names_computed::b)->name
+            : py::dyn::getattr(site_name_1, dynamic_names_computed::b);
             SNK_KEEP(held26_4); SNK_CHECK(26);
     Any held26_5 = dynamic_names_computed::run(dynamic_names_computed::b, py::box(str("move")),
             py::box(Int(1)));  SNK_KEEP(held26_5); SNK_CHECK_GC(26);
@@ -102,7 +106,9 @@ void snk_h_top()
             {dynamic_names_computed::b, py::box(str("na") + str("me")), Any()});
             SNK_DROP(board_1, held26_2, held26_3, held26_4, held26_5, held26); SNK_CHECK_GC(27);
     // L28: print(b.name)
-    Any tmp_1 = py::dyn::getattr(site_name_2, dynamic_names_computed::b);  SNK_CHECK(28);
+    Any tmp_1 = py::dyn::is_exactly<Board>(dynamic_names_computed::b)
+            ? py::dyn::as_a<Board>(dynamic_names_computed::b)->name
+            : py::dyn::getattr(site_name_2, dynamic_names_computed::b);  SNK_CHECK(28);
     py::print(tmp_1);  SNK_CHECK_GC(28);
 }
 

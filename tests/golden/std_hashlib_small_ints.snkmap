@@ -2015,20 +2015,20 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 1036 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
 1040 635 results.append(decomp.decompress(data))
 1047 636 if not decomp.eof:
-1052 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1058 638 data = decomp.unused_data
-1060 639 if not data:
-1061 640 break
-1065 641 return b"".join(results)
-1072 367 def bounds(self) -> tuple[int, int]:
-1077 372 return _bounds(self.value, True)
-1085 380 def bounds(self) -> tuple[int, int]:
-1090 385 return _bounds(self.value, False)
-1095 0 
-1101 150 zstd_version: str = _version()
-1105 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1112 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1117 0 
+1054 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1060 638 data = decomp.unused_data
+1064 639 if not data:
+1065 640 break
+1069 641 return b"".join(results)
+1076 367 def bounds(self) -> tuple[int, int]:
+1081 372 return _bounds(self.value, True)
+1089 380 def bounds(self) -> tuple[int, int]:
+1094 385 return _bounds(self.value, False)
+1099 0 
+1105 150 zstd_version: str = _version()
+1109 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1116 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1121 0 
 file compression._streams.cppm ../../stdlib/compression/_streams.py
 47 56 class Decoder:
 76 80 class DecompressReader:
@@ -2440,35 +2440,35 @@ l 175 178
 211 116 def _rest(self) -> bytes:
 217 117 c = self._compressor
 221 118 return b"" if c is None or c.last_mode == 2 else c.flush(2)
-239 121 def mode(self) -> str:
-241 122 return "wb" if self._reader is None and not self._closed else "rb"
-245 124 def seek(self, offset: int, whence: int = 0) -> int:
-250 125 return self._reading().seek(offset, whence)
-258 127 def flush(self, mode: int = 1) -> None:
-272 128 """Flush remaining data to the underlying stream.
-275 138 c = self._compressor
-276 139 if c is None:
-277 140 return
-280 141 self._check_not_closed()
-281 142 if mode != 1 and mode != 2:
-284 143 raise ValueError("Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK")
-292 144 if c.last_mode == mode:
-295 145 return
-298 146 self._fp.write(c.flush(mode))
-303 147 self._fp.flush()
-307 56 class ZstdFile(CompressedFile):
-322 162 def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None = None,
-329 165 """Open a Zstandard compressed file in binary or text mode.
-332 193 text = check_text(mode, encoding, errors, newline, '"')
-339 194 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
-344 195 if text:
-347 196 return as_text(binary, encoding, errors, newline)
-357 197 return binary
-368 14 import io
-372 18 from _zstd import (
-373 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-374 0 
-379 14 import io
+241 121 def mode(self) -> str:
+243 122 return "wb" if self._reader is None and not self._closed else "rb"
+247 124 def seek(self, offset: int, whence: int = 0) -> int:
+252 125 return self._reading().seek(offset, whence)
+260 127 def flush(self, mode: int = 1) -> None:
+274 128 """Flush remaining data to the underlying stream.
+277 138 c = self._compressor
+278 139 if c is None:
+279 140 return
+282 141 self._check_not_closed()
+283 142 if mode != 1 and mode != 2:
+286 143 raise ValueError("Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK")
+294 144 if c.last_mode == mode:
+299 145 return
+302 146 self._fp.write(c.flush(mode))
+307 147 self._fp.flush()
+311 56 class ZstdFile(CompressedFile):
+326 162 def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None = None,
+333 165 """Open a Zstandard compressed file in binary or text mode.
+336 193 text = check_text(mode, encoding, errors, newline, '"')
+343 194 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
+348 195 if text:
+351 196 return as_text(binary, encoding, errors, newline)
+361 197 return binary
+372 14 import io
+376 18 from _zstd import (
+377 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+378 0 
+383 14 import io
 file std_hashlib_small_ints.cppm std_hashlib_small_ints.py
 file std_hashlib_small_ints.impl.cpp std_hashlib_small_ints.py
 33 7 def main() -> None:

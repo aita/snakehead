@@ -4,43 +4,42 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 27 45 def hash_(obj, /):
 32 46 return hash(obj)
 file dyn_identity_meets_ints.cppm dyn_identity_meets_ints.py
-27 4 class Node:
-40 9 class Same(Node):
-g 89
-90 9 class Same(Node):
-g 105
-106 9 class Same(Node):
-g 108
-109 9 class Same(Node):
+26 4 class Node:
+39 9 class Same(Node):
+g 88
+89 9 class Same(Node):
+g 106
+107 9 class Same(Node):
+g 109
+110 9 class Same(Node):
 file dyn_identity_meets_ints.impl.cpp dyn_identity_meets_ints.py
-27 5 def __init__(self, n):
-29 6 self.n = n
-33 10 def __eq__(self, other):
-40 11 return isinstance(other, Node) and other.n == 1
-f 34 47 10 __eq__
+26 5 def __init__(self, n):
+28 6 self.n = n
+32 10 def __eq__(self, other):
+39 11 return isinstance(other, Node) and other.n == 1
+f 33 47 10 __eq__
 50 13 def __hash__(self):
-55 14 return self.n
-f 51 57 13 __hash__
-60 0 
-81 17 nodes = [Node(1) for _ in range(50)]
-96 18 d = {Same(i): i for i in range(60)}
-110 19 s = set(d)
-115 20 print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
-l 118 133
-l 134 140
-l 147 162
-l 163 169
-178 21 for x in nodes:
-186 22 d[x] = -1
-188 23 s.add(x)
-191 21 for x in nodes:
-193 24 print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
-l 198 206
-l 207 210
-217 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
-l 220 247
-l 248 254
-g 275
-276 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
-f 61 286 1 <module>
-290 0 
+52 14 return self.n
+56 0 
+76 17 nodes = [Node(1) for _ in range(50)]
+90 18 d = {Same(i): i for i in range(60)}
+102 19 s = set(d)
+106 20 print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
+l 109 124
+l 125 131
+l 135 150
+l 151 157
+163 21 for x in nodes:
+170 22 d[x] = -1
+174 23 s.add(x)
+177 21 for x in nodes:
+179 24 print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
+l 183 191
+l 192 195
+199 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
+l 202 229
+l 230 236
+g 255
+256 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
+f 57 265 1 <module>
+269 0 

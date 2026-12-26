@@ -412,9 +412,13 @@ let dyn_operation ?(site = fun _ -> None) ~line (spec : string) (xs : C.expr lis
   | "float", "", [ _ ] -> (f "number_of" xs, TFloat)
   | "getitem", _, _ -> (f "getitem" xs, TAny)
   | "setitem", _, _ -> (f "setitem" xs, TNone)
+  | "getattr", _, [ o ] -> let c, t = at_site "getattr" xs in (Known_classes.read o rest c, t)
   | "getattr", _, _ -> at_site "getattr" xs
+  | "setattr", _, [ o; v ] -> let c, _ = at_site "setattr" xs in (Known_classes.store o rest v c, TNone)
   | "setattr", _, _ -> let c, _ = at_site "setattr" xs in (c, TNone)
-  | "callmethod", _, o :: args when not (String.contains rest '/') -> at_site "callmethod" [ o; C.Braced (None, args) ]
+  | "callmethod", _, o :: args when not (String.contains rest '/') -> 
+    let c, t = at_site "callmethod" [ o; C.Braced (None, args) ] in
+    (Known_classes.call o rest args c, t)
   | "call", "", g :: args -> (f "call" [ g; C.Braced (None, args) ], TAny)
   | "unpack", n, _ when n <> "" && String.for_all (function '0' .. '9' -> true | _ -> false) n -> (f "unpacked" (xs @ [ C.Id n ]), TAny)
   | "builtin", "unbound", [] -> (f "unbound" [], TAny)
@@ -1107,6 +1111,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
   | CForm, (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> assert false   (* lowered by lexpr_k *)
   (* Any (snakehead::Any, runtime/include/snakehead/any.hpp): a value boxed, tested and read back *)
   | CForm, AnyBox -> box_value (List.hd args) (List.hd kargs)
+  | CForm, AnyIs (TLiteral (TInt, [])) -> C.Call (C.Id "snakehead::dyn::is_just_int", cargs)
   (* (in a program with Enums of dynamic code: an IntEnum's member is an int, a StrEnum's a str) *)
   | CForm, AnyIs ((TInt | TStr) as t) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
     C.Call (C.Id (if t = TInt then "snakehead::dyn::is_int" else "snakehead::dyn::is_str"), cargs)

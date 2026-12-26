@@ -97,9 +97,6 @@ struct Pair : Object {
     void init_(Any a, Any b);
 
     // L37: NamedTuple
-    SNK_SMALL Any _make(Any iterable);
-
-    // L37: NamedTuple
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -115,9 +112,6 @@ struct Loose : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a, Any b);
-
-    // L42: Loose = namedtuple("Loose", "a b") @dataclass(frozen=True) class Frozen:
-    SNK_SMALL Any _make(Any iterable);
 
     // L42: Loose = namedtuple("Loose", "a b") @dataclass(frozen=True) class Frozen:
     SNK_SMALL str repr_();
@@ -164,10 +158,10 @@ inline Any snk_u_Zudyncls_PairZd_Zufields{};
 inline Any snk_u_Zudyncls_LooseZd_Zufields{};
 inline Any snk_u_Zudyncls_ColorZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_ColorZd_RED{};
-inline Any a{};
-inline Any b{};
 inline Any c{};
 inline Any d{};
+inline Any a{};
+inline Any b{};
 inline Any s{};
 
 // L59: def use(xs):
@@ -183,10 +177,10 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_LooseZd_Zufields);
     py::trace(tracer, snk_u_Zudyncls_ColorZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_ColorZd_RED);
-    py::trace(tracer, a);
-    py::trace(tracer, b);
     py::trace(tracer, c);
     py::trace(tracer, d);
+    py::trace(tracer, a);
+    py::trace(tracer, b);
     py::trace(tracer, s);
 }
 
@@ -281,11 +275,7 @@ inline const py::dyn::Field snk_dyn_Pair_fields_[] = {
     py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<Pair*>(o)->a; }),
     py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<Pair*>(o)->b; }),
 };
-inline const py::dyn::Param snk_dyn_Pair_params0_[] = {{"iterable", 0, false}};
 inline const py::dyn::Method snk_dyn_Pair_methods_[] = {
-    {"_make", snk_dyn_Pair_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Pair*>(o)->_make(a[0]); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Pair*>(o)->repr_()); }},
@@ -302,7 +292,7 @@ inline const py::dyn::DataField snk_dyn_Pair_data_[] = {
     {"b", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_fields_, 2,
-        snk_dyn_Pair_methods_, 2, snk_dyn_Pair_attrs_, 1, nullptr, snk_dyn_Pair_init_, 2,
+        snk_dyn_Pair_methods_, 1, snk_dyn_Pair_attrs_, 1, nullptr, snk_dyn_Pair_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Pair>(), a[0], a[1]))); },
         "Pair.__new__", 51, snk_dyn_Pair_data_, 2, &py::dyn::clone_object<Pair>};
@@ -313,11 +303,7 @@ inline const py::dyn::Field snk_dyn_Loose_fields_[] = {
     py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<Loose*>(o)->a; }),
     py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<Loose*>(o)->b; }),
 };
-inline const py::dyn::Param snk_dyn_Loose_params0_[] = {{"iterable", 0, false}};
 inline const py::dyn::Method snk_dyn_Loose_methods_[] = {
-    {"_make", snk_dyn_Loose_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Loose*>(o)->_make(a[0]); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Loose*>(o)->repr_()); }},
@@ -334,7 +320,7 @@ inline const py::dyn::DataField snk_dyn_Loose_data_[] = {
     {"b", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_Loose_{&Loose::descriptor, snk_dyn_Loose_fields_, 2,
-        snk_dyn_Loose_methods_, 2, snk_dyn_Loose_attrs_, 1, nullptr, snk_dyn_Loose_init_, 2,
+        snk_dyn_Loose_methods_, 1, snk_dyn_Loose_attrs_, 1, nullptr, snk_dyn_Loose_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Loose>(), a[0], a[1]))); },
         "Loose.__new__", 51, snk_dyn_Loose_data_, 2, &py::dyn::clone_object<Loose>};

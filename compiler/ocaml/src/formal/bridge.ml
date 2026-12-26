@@ -1585,6 +1585,7 @@ and expr_slice env ls (x : expr) : F.expr =
     let test k = F.X (F.XIsKind k, [ expr env ls a ]) in
     match[@warning "-4"] t with
     (* isinstance(True, int) holds: an int test takes a bool too *)
+    | TLiteral (TInt, []) -> test F.VKInt
     | TInt -> F.Or (test F.VKInt, test F.VKBool)
     | TBool -> test F.VKBool
     | TFloat -> test F.VKFloat

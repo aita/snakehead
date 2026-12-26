@@ -220,7 +220,9 @@ bytes ZstdFile::_rest()
     // L118: return b"" if c is None or c.last_mode == 2 else c.flush(2)
     bool or_1 = c.is_none();
     if (!or_1) {
-        Any tmp_1 = py::dyn::getattr(site_last_mode_1, c);  SNK_KEEP(tmp_1); SNK_CHECK(118);
+        Any tmp_1 = py::dyn::is_exactly<::snk::_zstd::ZstdCompressor>(c)
+                ? py::box(py::dyn::as_a<::snk::_zstd::ZstdCompressor>(c)->last_mode)
+                : py::dyn::getattr(site_last_mode_1, c);  SNK_KEEP(tmp_1); SNK_CHECK(118);
         bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(2)));  SNK_DROP(tmp_1); SNK_CHECK(118);
         or_1 = tmp_2;
     }
@@ -289,7 +291,9 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(Int mode)
     }
     // L144: if c.last_mode == mode:
     //           return
-    Any tmp_1 = py::dyn::getattr(site_last_mode_1, c);  SNK_KEEP(tmp_1); SNK_CHECK(144);
+    Any tmp_1 = py::dyn::is_exactly<::snk::_zstd::ZstdCompressor>(c)
+            ? py::box(py::dyn::as_a<::snk::_zstd::ZstdCompressor>(c)->last_mode)
+            : py::dyn::getattr(site_last_mode_1, c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(144);
     bool tmp_2 = py::dyn::eq(tmp_1, py::box(mode));  SNK_DROP(tmp_1); SNK_CHECK_GC(144);
     if (tmp_2) {
         return;

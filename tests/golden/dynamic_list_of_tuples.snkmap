@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dynamic_list_of_tuples.cppm dynamic_list_of_tuples.py
 27 59 class Q:
-g 119
-120 59 class Q:
-g 122
-123 59 class Q:
+g 117
+118 59 class Q:
+g 121
+122 59 class Q:
 file dynamic_list_of_tuples.impl.cpp dynamic_list_of_tuples.py
 26 60 def __init__(self, a):
 30 61 self.items = [(a, i) for i in range(2)]
@@ -37,39 +37,39 @@ f 131 141 28 lol
 148 33 return ([(a, 1)], a)
 f 145 150 32 tup
 153 36 def keyed(a):
-158 37 return {k: (k, a) for k in range(2)}
-f 154 167 36 keyed
-170 40 def dl(a):
-175 41 return {k: [(k, a)] for k in range(2)}
-f 171 185 40 dl
-188 44 def sets(a):
-193 45 return {(a, k) for k in range(1)}
-f 189 200 44 sets
-203 48 def default():
-207 49 return [("a b".split(), 1) for _ in range(1)]
-f 204 215 48 default
-218 52 def typed(n: int):
-222 53 xs = [i for i in range(n)]
-254 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
-281 55 zs = [(xs, n, None, 1.5, True)]
-287 56 return (ys, zs)
-f 219 290 52 typed
-293 79 def annotated(n: int):
-297 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
-328 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
-359 82 return [ys, n, fs, (ys, fs)]
-f 294 369 79 annotated
-372 0 
-395 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
-424 68 print(r)
-428 69 q = Q(3)
-430 70 q.add("s")
-433 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-452 72 s = f(1, 2)
-455 73 s[0] = (0, 0)
-457 74 s.append(None)
-460 75 for x in s:
-469 76 print(x)
-474 85 print(annotated(2))
-f 373 476 1 <module>
-480 0 
+157 37 return {k: (k, a) for k in range(2)}
+f 154 163 36 keyed
+166 40 def dl(a):
+170 41 return {k: [(k, a)] for k in range(2)}
+f 167 177 40 dl
+180 44 def sets(a):
+185 45 return {(a, k) for k in range(1)}
+f 181 193 44 sets
+196 48 def default():
+200 49 return [("a b".split(), 1) for _ in range(1)]
+f 197 208 48 default
+211 52 def typed(n: int):
+215 53 xs = [i for i in range(n)]
+247 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
+274 55 zs = [(xs, n, None, 1.5, True)]
+280 56 return (ys, zs)
+f 212 283 52 typed
+286 79 def annotated(n: int):
+290 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
+321 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
+352 82 return [ys, n, fs, (ys, fs)]
+f 287 362 79 annotated
+365 0 
+381 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
+410 68 print(r)
+414 69 q = Q(3)
+416 70 q.add("s")
+418 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
+432 72 s = f(1, 2)
+435 73 s[0] = (0, 0)
+437 74 s.append(None)
+440 75 for x in s:
+447 76 print(x)
+453 85 print(annotated(2))
+f 366 455 1 <module>
+459 0 

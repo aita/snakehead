@@ -4355,35 +4355,35 @@ l 175 178
 211 116 def _rest(self) -> bytes:
 217 117 c = self._compressor
 221 118 return b"" if c is None or c.last_mode == 2 else c.flush(2)
-239 121 def mode(self) -> str:
-241 122 return "wb" if self._reader is None and not self._closed else "rb"
-245 124 def seek(self, offset: int, whence: int = 0) -> int:
-250 125 return self._reading().seek(offset, whence)
-258 127 def flush(self, mode: int = 1) -> None:
-272 128 """Flush remaining data to the underlying stream.
-275 138 c = self._compressor
-276 139 if c is None:
-277 140 return
-280 141 self._check_not_closed()
-281 142 if mode != 1 and mode != 2:
-284 143 raise ValueError("Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK")
-292 144 if c.last_mode == mode:
-295 145 return
-298 146 self._fp.write(c.flush(mode))
-303 147 self._fp.flush()
-307 56 class ZstdFile(CompressedFile):
-322 162 def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None = None,
-329 165 """Open a Zstandard compressed file in binary or text mode.
-332 193 text = check_text(mode, encoding, errors, newline, '"')
-339 194 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
-344 195 if text:
-347 196 return as_text(binary, encoding, errors, newline)
-357 197 return binary
-368 14 import io
-372 18 from _zstd import (
-373 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-374 0 
-379 14 import io
+241 121 def mode(self) -> str:
+243 122 return "wb" if self._reader is None and not self._closed else "rb"
+247 124 def seek(self, offset: int, whence: int = 0) -> int:
+252 125 return self._reading().seek(offset, whence)
+260 127 def flush(self, mode: int = 1) -> None:
+274 128 """Flush remaining data to the underlying stream.
+277 138 c = self._compressor
+278 139 if c is None:
+279 140 return
+282 141 self._check_not_closed()
+283 142 if mode != 1 and mode != 2:
+286 143 raise ValueError("Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK")
+294 144 if c.last_mode == mode:
+299 145 return
+302 146 self._fp.write(c.flush(mode))
+307 147 self._fp.flush()
+311 56 class ZstdFile(CompressedFile):
+326 162 def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None = None,
+333 165 """Open a Zstandard compressed file in binary or text mode.
+336 193 text = check_text(mode, encoding, errors, newline, '"')
+343 194 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
+348 195 if text:
+351 196 return as_text(binary, encoding, errors, newline)
+361 197 return binary
+372 14 import io
+376 18 from _zstd import (
+377 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+378 0 
+383 14 import io
 file dyn_compressed_files.cppm dyn_compressed_files.py
 42 40 attempt("encoding", lambda: open_(path, "rb", encoding="utf-8"))
 51 41 attempt("newline", lambda: open_(path, "rb", newline=""))
@@ -4472,16 +4472,16 @@ g 692
 726 54 f.write(b"z" * 100)
 l 723 728
 732 55 print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
-l 354 744
-f 124 745 20 main
-752 33 for open_ in (gzip.open, bz2.open, lzma.open):
-925 4 import bz2
-930 5 import gzip
-931 6 import io
-932 7 import lzma
-933 8 import os
-934 9 import tempfile
-935 10 from compression import zstd
-937 58 main()
-f 926 938 1 <module>
-942 4 import bz2
+l 354 746
+f 124 747 20 main
+754 33 for open_ in (gzip.open, bz2.open, lzma.open):
+927 4 import bz2
+932 5 import gzip
+933 6 import io
+934 7 import lzma
+935 8 import os
+936 9 import tempfile
+937 10 from compression import zstd
+939 58 main()
+f 928 940 1 <module>
+944 4 import bz2

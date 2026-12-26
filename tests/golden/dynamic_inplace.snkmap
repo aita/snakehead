@@ -63,22 +63,22 @@ f 51 57 70 __or__
 126 38 v -= 2
 127 39 v |= 7
 129 40 print(v.x, w.x)
-133 41 for bad in [1, "a", None]:
-137 42 try:
-139 43 t = {1}
-143 44 t |= bad
-146 45 print(t)
-l 138 147
-148 46 except TypeError as e:
-150 47 print("TypeError")
-l 149 151
-154 46 except TypeError as e:
-l 152 156
-l 148 157
-f 61 160 3 main
-163 50 def pick():
-167 51 print("pick")
-168 52 return 0
-f 164 169 50 pick
-172 74 main()
-f 173 177 1 <module>
+135 41 for bad in [1, "a", None]:
+139 42 try:
+141 43 t = {1}
+145 44 t |= bad
+148 45 print(t)
+l 140 149
+150 46 except TypeError as e:
+152 47 print("TypeError")
+l 151 153
+156 46 except TypeError as e:
+l 154 158
+l 150 159
+f 61 162 3 main
+165 50 def pick():
+169 51 print("pick")
+170 52 return 0
+f 166 171 50 pick
+174 74 main()
+f 175 179 1 <module>

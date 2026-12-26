@@ -64,7 +64,8 @@ bool K::eq_(Any other)
     static constinit const py::dyn::Site site_x_2{"x"};
     // L15: LOG.append((self.x, other.x))
     Any tmp_1 = this->x;  SNK_ROOTS(this, other, tmp_1, (Any) tmp_2, (Any) snk_u);
-    Any tmp_2 = py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
+    Any tmp_2 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
+            : py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
     py::dyn::callmethod(site_append_1, dynamic_set_small_table::LOG,
             {py::box(std::pair<Any, Any>{tmp_1, tmp_2})});
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(15);
@@ -79,7 +80,8 @@ bool K::eq_(Any other)
     }
     // L18: return self.x == other.x
     Any snk_u = this->x;  SNK_KEEP(snk_u);
-    Any tmp_5 = py::dyn::getattr(site_x_2, other);  SNK_DROP(other); SNK_CHECK(18);
+    Any tmp_5 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
+            : py::dyn::getattr(site_x_2, other);  SNK_DROP(other); SNK_CHECK(18);
     bool tmp_6 = py::dyn::eq(snk_u, tmp_5);  SNK_CHECK(18);
     return tmp_6;
 }

@@ -67,7 +67,7 @@ void use(Any l, Int n)
                     (Iterator<Any>*) generator_1, (Int) held29, (Any) tmp_8, (Any) tmp_9,
                     (Any) held30, (Any) tmp_10, (Any) held31, (Any) held35, (Any) tmp_11,
                     (Any) held38, (Any) tmp_12, (Any) held39, (Any) tmp_13, (Any) tmp_14,
-                    (Any) held42, (list<Any>) comp, (Any) x_2, (Iterator<Any>*) tmp_15,
+                    (Any) held42, (Any) comp, (Any) x_2, (Iterator<Any>*) tmp_15,
                     (Iterator<Any>*) generator_2, (str) tmp_16, (Any) held43, (Int) tmp_17,
                     (Int) tmp_19);
     // L23: a, b = l
@@ -238,7 +238,7 @@ void use(Any l, Int n)
     //          tuple(l),
     //          {str(x): x for x in l},
     //      )
-    list<Any> comp;  SNK_KEEP(comp);
+    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(43);
     Any x_2;  SNK_KEEP(x_2);
     Iterator<Any>* tmp_15 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {l}));
             SNK_KEEP(tmp_15); SNK_CHECK_GC(43);
@@ -246,12 +246,10 @@ void use(Any l, Int n)
     while (generator_2->next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(43);
         str tmp_16 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {x_2}));
                 SNK_KEEP(tmp_16); SNK_CHECK(43);
-        comp.append(py::box(std::pair<Any, Any>{py::box(tmp_16), x_2}));
-                SNK_DROP(tmp_16); SNK_CHECK(43);
+        py::dyn::setitem(comp, py::box(tmp_16), x_2);  SNK_DROP(tmp_16); SNK_CHECK(43);
     }
             SNK_KEEP(x_2); SNK_CHECK(43);
-    Any held43 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp)});
-            SNK_KEEP(held43); SNK_CHECK_GC(37);
+    Any held43 = comp;  SNK_KEEP(held43);
     py::print_with(" ", " ", held38);  SNK_CHECK_GC(37);
     py::print_with(" ", " ", held39, held40, held41);  SNK_CHECK_GC(37);
     py::print_with(" ", " ", held42);  SNK_CHECK_GC(37);

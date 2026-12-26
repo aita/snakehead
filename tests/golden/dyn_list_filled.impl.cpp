@@ -136,13 +136,19 @@ void snk_h_top()
     Any held29 = py::box(table_1);  SNK_KEEP(held29); SNK_GC();
     // L29: print(table(4), [None] * c.next(), [c.n] * c.next(), [c] * 0)
     Any snk_u = py::box(list<Any>{Any()});  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::callmethod(site_next_1, dyn_list_filled::c, {});
+    Any tmp_1 = py::dyn::is_exactly_plainly<Counter>(dyn_list_filled::c)
+            ? py::dyn::as_a<Counter>(dyn_list_filled::c)->next()
+            : py::dyn::callmethod(site_next_1, dyn_list_filled::c, {});
             SNK_KEEP(tmp_1); SNK_CHECK(29);
     Any held29_2 = py::dyn::mul(snk_u, tmp_1);  SNK_KEEP(held29_2); SNK_CHECK(29);
     // L29: print(table(4), [None] * c.next(), [c.n] * c.next(), [c] * 0)
-    Any tmp_2 = py::dyn::getattr(site_n_1, dyn_list_filled::c);  SNK_KEEP(tmp_2); SNK_CHECK(29);
+    Any tmp_2 = py::dyn::is_exactly<Counter>(dyn_list_filled::c)
+            ? py::dyn::as_a<Counter>(dyn_list_filled::c)->n
+            : py::dyn::getattr(site_n_1, dyn_list_filled::c);  SNK_KEEP(tmp_2); SNK_CHECK(29);
     Any snk_u_1 = py::box(list<Any>{tmp_2});  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_3 = py::dyn::callmethod(site_next_2, dyn_list_filled::c, {});
+    Any tmp_3 = py::dyn::is_exactly_plainly<Counter>(dyn_list_filled::c)
+            ? py::dyn::as_a<Counter>(dyn_list_filled::c)->next()
+            : py::dyn::callmethod(site_next_2, dyn_list_filled::c, {});
             SNK_KEEP(tmp_3); SNK_CHECK(29);
     Any held29_3 = py::dyn::mul(snk_u_1, tmp_3);  SNK_KEEP(held29_3); SNK_CHECK(29);
     Any held29_4 = py::box(list<Any>::filled(dyn_list_filled::c, 0));  SNK_KEEP(held29_4); SNK_GC();
@@ -158,7 +164,8 @@ void snk_h_top()
     {
         auto&& held = dyn_list_filled::xs;  SNK_KEEP(held);
         for (Any x : held) {  SNK_KEEP(x); SNK_GC_POLL(32);
-            Any tmp_4 = py::dyn::getattr(site_n_3, x);  SNK_CHECK(32);
+            Any tmp_4 = py::dyn::is_exactly<Counter>(x) ? py::dyn::as_a<Counter>(x)->n
+                    : py::dyn::getattr(site_n_3, x);  SNK_CHECK(32);
             comp.append(tmp_4);  SNK_CHECK(32);
         }
     }

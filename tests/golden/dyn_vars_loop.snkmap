@@ -43,20 +43,20 @@ f 108 138 35 pairs
 181 46 m.q = 2
 182 47 setattr(m, "r", [3])
 185 48 m.a = "changed"
-187 49 print(pairs(m), pairs(M()))
-194 50 k = K()
-196 51 k.extra = (1, 2)
-199 52 print(k.shown(), pairs(P(1)))
-207 53 for name in vars(n):
-216 54 print(name)
-218 53 for name in vars(n):
-221 55 for v in vars(k).values():
-233 56 print(v)
-236 57 for bad in (3, "s", [1], None):
-245 58 try:
-246 59 pairs(bad)
-l 246 247
-249 61 print(e)
-l 248 251
-f 142 254 1 <module>
-258 0 
+191 49 print(pairs(m), pairs(M()))
+198 50 k = K()
+200 51 k.extra = (1, 2)
+203 52 print(k.shown(), pairs(P(1)))
+213 53 for name in vars(n):
+222 54 print(name)
+224 53 for name in vars(n):
+227 55 for v in vars(k).values():
+239 56 print(v)
+242 57 for bad in (3, "s", [1], None):
+251 58 try:
+252 59 pairs(bad)
+l 252 253
+255 61 print(e)
+l 254 257
+f 142 260 1 <module>
+264 0 
