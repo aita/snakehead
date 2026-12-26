@@ -2458,7 +2458,7 @@ void no_new_attribute(std::string_view type, std::string_view name)
     return raise_text<AttributeError>(text.data(), text.size());
 }
 
-list<Any> values_of(const Any& v);
+list<Any> values_of(const Any& v, bool sized = false);
 // setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them);
 // put: of an object being made, as object.__setattr__ (a frozen one's too); true too where it raised
 bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put = false)
@@ -3186,7 +3186,6 @@ SetObj* set_copy(SetObj* s)
     return r;
 }
 
-list<Any> values_of(const Any& v);
 
 // room for n elements more, as set_update_dict makes it
 void set_expect(SetObj* s, std::int64_t n)
@@ -3562,7 +3561,6 @@ bool CallIter::next(Any& out)
 template <class T>
 Any iter_any(T* it) { return Any::of_object(&T::descriptor, static_cast<Object*>(static_cast<DynIterator*>(it))); }
 
-list<Any> values_of(const Any& v);
 
 // What a step over a table found, told once its lock is let go.
 enum class TableStep : std::uint8_t { found, ended, size_changed, keys_changed };
@@ -3734,8 +3732,22 @@ Any make_iter(const Any& v, bool stepped = true)
 
 // -- values, equality, order, text --
 
+// What CPython asks an object it is about to make a list of, once it has its iterator (PyObject_LengthHint): its __len__,
+// whose error is the list's but for a TypeError. False: raised.
+bool length_asked(const Any& v)
+{
+    Any r;
+    if (!dunder(v, "__len__"_site, nullptr, 0, r))
+        return true;
+    if (!raised())
+        (void)len_of(r);
+    if (raised_is<TypeError>())
+        take_raised();
+    return !raised();
+}
+
 // the values a for loop over v walks (an iterator's that are left, which it then has no more of)
-list<Any> values_of(const Any& v)
+list<Any> values_of(const Any& v, bool sized)
 {
     list<Any> out;
     if (is_seq(v)) {
@@ -3766,7 +3778,7 @@ list<Any> values_of(const Any& v)
             out.append(x);
     } else if (has_method(v, "__iter__"_site) || has_method(v, "__getitem__"_site)) {
         const Any it = make_iter(v);
-        if (!raised())
+        if (!raised() && (!sized || length_asked(v)))
             return values_of(it);
     } else if (known(v) || has_table(v) || is_func(v) || is_bound(v)) {
         not_iterable(v);
@@ -4402,7 +4414,7 @@ Spec spread_args(std::string_view spec, const Any* x, list<Any>& all)
 }
 
 // "list*01", "tuple*...", "set*...": a display, or a call's positional arguments, whose items
-// marked 1 are spread; "dict*01", "kwargs*...": a dict's, an item a key and a value (0) or a
+// marked 1 are spread ("args*1": a call's one argument *x, whose __len__ is not asked for); "dict*01", "kwargs*...": a dict's, an item a key and a value (0) or a
 // mapping (1), in a call's keyword arguments a name given twice CPython's TypeError
 Any spread_display(std::string_view name, const Any* x, std::size_t n)
 {
@@ -4466,7 +4478,7 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n)
         if (mask[i] == '0')
             items.append(x[i]);
         else
-            for (const Any& v : values_of(x[i]))
+            for (const Any& v : values_of(x[i], what != "set" && what != "args"))
                 items.append(v);
         if (raised())
             return Any();
@@ -4766,6 +4778,8 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
             return Any();
         }
         const Any it = make_iter(args[0]);   // any iterable: each value appended as it comes
+        if (!raised() && !length_asked(args[0]))
+            return Any();
         for (Any x; !raised() && next_of(it, x);)
             l.append(x);
         return Any();
@@ -5066,11 +5080,11 @@ bool view_compare(Op op, const Any& a, const Any& b)
 // f(args...) of a value: a bound method, an object whose class has __call__
 // what dynamic_bytes.cpp asks of this engine
 constexpr BytesHost bytes_host{
-    [](const Any& a, list<Any>& out) {
+    [](const Any& a, list<Any>& out, bool sized) {
         if ((known(a) && a.kind() != Kind::Str && !is_bytes_like(a)) || (has_table(a) && !has_method(a, "__iter__"_site) && !has_method(a, "__getitem__"_site))
             || is_func(a) || is_bound(a))
             return false;
-        out = values_of(a);
+        out = values_of(a, sized);
         return true;
     },
     [](const Any& a) { return indexed(a); },
@@ -5769,7 +5783,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error(std::string(name) + " expected at most 1 argument, got " + std::to_string(npos)), Any();
         if (is("tuple") && npos == 1 && is_plain_tuple(x[0]))
             return x[0];
-        const list<Any> items = npos == 0 ? list<Any>() : values_of(x[0]);
+        const list<Any> items = npos == 0 ? list<Any>() : values_of(x[0], is("list"));
         return is("tuple") ? tuple_any(items) : list_any(items);
     }
     if (is("sorted")) {
@@ -5777,7 +5791,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         if (npos != 1)
             return type_error("sorted expected 1 argument, got " + std::to_string(npos)), Any();
-        const list<Any> l = values_of(x[0]);
+        const list<Any> l = values_of(x[0], true);
         if (raised())
             return Any();
         const bool down = truth_value(kw("reverse", Any::of_bool(false)));

@@ -1015,7 +1015,7 @@ SNK_SMALL Any IntEnum::to_bytes(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L251: return self._value_.to_bytes(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(251);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(251);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(251);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "to_bytes/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(251);
     return tmp_3;
@@ -1283,7 +1283,7 @@ SNK_SMALL Any StrEnum::capitalize(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L316: return self._value_.capitalize(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(316);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(316);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(316);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "capitalize/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(316);
@@ -1302,7 +1302,7 @@ SNK_SMALL Any StrEnum::casefold(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L319: return self._value_.casefold(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(319);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(319);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(319);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "casefold/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(319);
     return tmp_3;
@@ -1320,7 +1320,7 @@ SNK_SMALL Any StrEnum::center(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L322: return self._value_.center(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(322);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(322);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(322);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "center/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(322);
     return tmp_3;
@@ -1338,7 +1338,7 @@ SNK_SMALL Any StrEnum::count(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L325: return self._value_.count(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(325);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(325);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(325);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "count/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(325);
     return tmp_3;
@@ -1356,7 +1356,7 @@ SNK_SMALL Any StrEnum::encode(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L328: return self._value_.encode(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(328);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(328);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(328);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "encode/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(328);
     return tmp_3;
@@ -1374,7 +1374,7 @@ SNK_SMALL Any StrEnum::endswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L331: return self._value_.endswith(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(331);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(331);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(331);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "endswith/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(331);
     return tmp_3;
@@ -1392,7 +1392,7 @@ SNK_SMALL Any StrEnum::expandtabs(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L334: return self._value_.expandtabs(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(334);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(334);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(334);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "expandtabs/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(334);
@@ -1411,7 +1411,7 @@ SNK_SMALL Any StrEnum::find(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L337: return self._value_.find(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(337);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(337);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(337);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "find/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(337);
     return tmp_3;
@@ -1429,7 +1429,7 @@ SNK_SMALL Any StrEnum::format(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L340: return self._value_.format(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(340);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(340);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(340);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "format/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(340);
     return tmp_3;
@@ -1447,7 +1447,7 @@ SNK_SMALL Any StrEnum::format_map(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L343: return self._value_.format_map(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(343);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(343);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(343);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "format_map/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(343);
@@ -1466,7 +1466,7 @@ SNK_SMALL Any StrEnum::index(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L346: return self._value_.index(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(346);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(346);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(346);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "index/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(346);
     return tmp_3;
@@ -1484,7 +1484,7 @@ SNK_SMALL Any StrEnum::isalnum(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L349: return self._value_.isalnum(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(349);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(349);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(349);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isalnum/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(349);
     return tmp_3;
@@ -1502,7 +1502,7 @@ SNK_SMALL Any StrEnum::isalpha(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L352: return self._value_.isalpha(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(352);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(352);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(352);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isalpha/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(352);
     return tmp_3;
@@ -1520,7 +1520,7 @@ SNK_SMALL Any StrEnum::isascii_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L355: return self._value_.isascii(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(355);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(355);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(355);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isascii/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(355);
     return tmp_3;
@@ -1538,7 +1538,7 @@ SNK_SMALL Any StrEnum::isdecimal(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L358: return self._value_.isdecimal(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(358);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(358);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(358);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isdecimal/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(358);
@@ -1557,7 +1557,7 @@ SNK_SMALL Any StrEnum::isdigit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L361: return self._value_.isdigit(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(361);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(361);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(361);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isdigit/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(361);
     return tmp_3;
@@ -1575,7 +1575,7 @@ SNK_SMALL Any StrEnum::isidentifier(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L364: return self._value_.isidentifier(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(364);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(364);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(364);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isidentifier/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(364);
@@ -1594,7 +1594,7 @@ SNK_SMALL Any StrEnum::islower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L367: return self._value_.islower(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(367);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(367);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(367);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "islower/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(367);
     return tmp_3;
@@ -1612,7 +1612,7 @@ SNK_SMALL Any StrEnum::isnumeric(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L370: return self._value_.isnumeric(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(370);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(370);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(370);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isnumeric/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(370);
@@ -1631,7 +1631,7 @@ SNK_SMALL Any StrEnum::isprintable(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L373: return self._value_.isprintable(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(373);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(373);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(373);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isprintable/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(373);
@@ -1650,7 +1650,7 @@ SNK_SMALL Any StrEnum::isspace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L376: return self._value_.isspace(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(376);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(376);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(376);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isspace/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(376);
     return tmp_3;
@@ -1668,7 +1668,7 @@ SNK_SMALL Any StrEnum::istitle(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L379: return self._value_.istitle(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(379);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(379);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(379);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "istitle/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(379);
     return tmp_3;
@@ -1686,7 +1686,7 @@ SNK_SMALL Any StrEnum::isupper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L382: return self._value_.isupper(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(382);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(382);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(382);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isupper/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(382);
     return tmp_3;
@@ -1704,7 +1704,7 @@ SNK_SMALL Any StrEnum::join(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L385: return self._value_.join(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(385);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(385);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(385);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "join/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(385);
     return tmp_3;
@@ -1722,7 +1722,7 @@ SNK_SMALL Any StrEnum::ljust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L388: return self._value_.ljust(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(388);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(388);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(388);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "ljust/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(388);
     return tmp_3;
@@ -1740,7 +1740,7 @@ SNK_SMALL Any StrEnum::lower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L391: return self._value_.lower(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(391);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(391);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(391);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "lower/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(391);
     return tmp_3;
@@ -1758,7 +1758,7 @@ SNK_SMALL Any StrEnum::lstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L394: return self._value_.lstrip(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(394);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(394);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(394);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "lstrip/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(394);
     return tmp_3;
@@ -1776,7 +1776,7 @@ SNK_SMALL Any StrEnum::partition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L397: return self._value_.partition(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(397);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(397);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(397);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "partition/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(397);
@@ -1795,7 +1795,7 @@ SNK_SMALL Any StrEnum::removeprefix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L400: return self._value_.removeprefix(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(400);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(400);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(400);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "removeprefix/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(400);
@@ -1814,7 +1814,7 @@ SNK_SMALL Any StrEnum::removesuffix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L403: return self._value_.removesuffix(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(403);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(403);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(403);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "removesuffix/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(403);
@@ -1833,7 +1833,7 @@ SNK_SMALL Any StrEnum::replace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L406: return self._value_.replace(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(406);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(406);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(406);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "replace/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(406);
     return tmp_3;
@@ -1851,7 +1851,7 @@ SNK_SMALL Any StrEnum::rfind(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L409: return self._value_.rfind(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(409);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(409);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(409);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rfind/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(409);
     return tmp_3;
@@ -1869,7 +1869,7 @@ SNK_SMALL Any StrEnum::rindex(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L412: return self._value_.rindex(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(412);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(412);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(412);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rindex/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(412);
     return tmp_3;
@@ -1887,7 +1887,7 @@ SNK_SMALL Any StrEnum::rjust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L415: return self._value_.rjust(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(415);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(415);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(415);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rjust/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(415);
     return tmp_3;
@@ -1905,7 +1905,7 @@ SNK_SMALL Any StrEnum::rpartition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L418: return self._value_.rpartition(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(418);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(418);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(418);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rpartition/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(418);
@@ -1924,7 +1924,7 @@ SNK_SMALL Any StrEnum::rsplit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L421: return self._value_.rsplit(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(421);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(421);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(421);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rsplit/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(421);
     return tmp_3;
@@ -1942,7 +1942,7 @@ SNK_SMALL Any StrEnum::rstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L424: return self._value_.rstrip(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(424);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(424);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(424);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rstrip/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(424);
     return tmp_3;
@@ -1960,7 +1960,7 @@ SNK_SMALL Any StrEnum::split(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L427: return self._value_.split(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(427);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(427);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(427);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "split/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(427);
     return tmp_3;
@@ -1978,7 +1978,7 @@ SNK_SMALL Any StrEnum::splitlines(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L430: return self._value_.splitlines(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(430);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(430);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(430);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "splitlines/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(430);
@@ -1997,7 +1997,7 @@ SNK_SMALL Any StrEnum::startswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L433: return self._value_.startswith(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(433);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(433);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(433);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "startswith/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(433);
@@ -2016,7 +2016,7 @@ SNK_SMALL Any StrEnum::strip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L436: return self._value_.strip(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(436);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(436);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(436);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "strip/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(436);
     return tmp_3;
@@ -2034,7 +2034,7 @@ SNK_SMALL Any StrEnum::swapcase(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L439: return self._value_.swapcase(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(439);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(439);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(439);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "swapcase/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(439);
     return tmp_3;
@@ -2052,7 +2052,7 @@ SNK_SMALL Any StrEnum::title(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L442: return self._value_.title(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(442);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(442);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(442);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "title/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(442);
     return tmp_3;
@@ -2070,7 +2070,7 @@ SNK_SMALL Any StrEnum::translate(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L445: return self._value_.translate(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(445);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(445);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(445);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "translate/*", {snk_u, tmp_1, tmp_2});
             SNK_CHECK(445);
@@ -2089,7 +2089,7 @@ SNK_SMALL Any StrEnum::upper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L448: return self._value_.upper(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(448);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(448);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(448);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "upper/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(448);
     return tmp_3;
@@ -2107,7 +2107,7 @@ SNK_SMALL Any StrEnum::zfill(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L451: return self._value_.zfill(*args, **kwds)
     Any snk_u = this->_value_;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(451);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK(451);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(451);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "zfill/*", {snk_u, tmp_1, tmp_2});  SNK_CHECK(451);
     return tmp_3;

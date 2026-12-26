@@ -51,7 +51,7 @@ SNK_SMALL Any methodcaller::snk_u_ZuZucall_Zu(Any obj)
     // L357: return getattr(obj, self._name)(*self._args, **self._kwargs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_name});
             SNK_KEEP(tmp_1); SNK_CHECK(357);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*1", {this->_args});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {this->_args});
             SNK_KEEP(tmp_2); SNK_CHECK(357);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_kwargs});
             SNK_KEEP(tmp_3); SNK_CHECK(357);

@@ -102,7 +102,7 @@ void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     SNK_TRY {
         // L33: print(f(*a, **k))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {a});
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(33);

@@ -1001,7 +1001,7 @@ list<Any> Random::snk_h_own_6_sample_Random(Any population, Int k)
     //           pool = list(population)
     //           return [pool[j] for j in self._sample_indices(len(pool), k)]
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {population});  SNK_CHECK(368);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {population});  SNK_CHECK(368);
     list<Any> tmp_2 = py::dyn::to_list(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(368);
     list<Any> sample_1 = sample<Any>(py::iter_list(tmp_2), k);  SNK_CHECK(368);
     return sample_1;
@@ -1027,7 +1027,7 @@ list<Any> Random::snk_h_own_7_choices_Random(list<Any> population, Any weights, 
     if (weights.is_none()) {
         value_1 = nullptr;  SNK_KEEP(value_1);
     } else {
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {weights});  SNK_CHECK(373);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {weights});  SNK_CHECK(373);
         list<double> tmp_2 = py::dyn::to_list_float(tmp_1);  SNK_CHECK(373);
         value_1 = py::iter_list(tmp_2);  SNK_KEEP(value_1);
     }
@@ -1035,7 +1035,7 @@ list<Any> Random::snk_h_own_7_choices_Random(list<Any> population, Any weights, 
     if (cum_weights.is_none()) {
         value_2 = nullptr;  SNK_KEEP(value_2);
     } else {
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*1", {cum_weights});  SNK_CHECK(373);
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "args*1", {cum_weights});  SNK_CHECK(373);
         list<double> tmp_4 = py::dyn::to_list_float(tmp_3);  SNK_CHECK(373);
         value_2 = py::iter_list(tmp_4);  SNK_KEEP(value_2);
     }

@@ -328,7 +328,7 @@ bool array_call(const Any& self, std::string_view name, const Any* args, std::si
             return bad_type("expected iterable of integers; got: 'str'"), true;
         else {
             list<Any> items;
-            if (!host.items(args[0], items))
+            if (!host.items(args[0], items, true))
                 return bad_type(std::string("can't extend bytearray with ") + type_name(args[0])), true;
             if (raised())
                 return true;
@@ -536,7 +536,7 @@ void bytes_setslice(const Any& a, const Bound& lo, const Bound& hi, Int step, co
         if (x.kind() == Kind::Str || x.kind() == Kind::Float || whole(x))
             return bad_type("can assign only bytes, buffers, or iterables of ints in range(0, 256)");
         list<Any> items;
-        if (!host.items(x, items))
+        if (!host.items(x, items, false))
             return bad_type("cannot convert " + quote(x) + " object to bytearray");
         if (raised())
             return;
@@ -621,7 +621,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         if (is_bytes_like(args[0]))
             return give(Any::of_bool(fits(byte_view(args[0]))));
         list<Any> options;
-        if (std::string_view(type_name(args[0])) != "tuple" || !host.items(args[0], options))
+        if (std::string_view(type_name(args[0])) != "tuple" || !host.items(args[0], options, false))
             return bad_type(std::string(name) + " first arg must be bytes or a tuple of bytes, not " + type_name(args[0])), true;
         for (const Any& p : options) {
             const std::string_view part = need_bytes(p);
@@ -675,7 +675,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
     }
     if (name == "join") {
         list<Any> items;
-        if (!host.items(args[0], items))
+        if (!host.items(args[0], items, false))
             return bad_type("can only join an iterable"), true;
         if (raised())
             return true;
@@ -847,7 +847,7 @@ Any bytes_new(bool array, const Any* args, std::size_t npos, const std::string_v
         return array ? box(bytearray::of_count(count)) : box(bytes::of_count(count));
     }
     list<Any> items;
-    if (!host.items(*source, items))
+    if (!host.items(*source, items, !array))
         return bad_type("cannot convert " + quote(*source) + " object to " + std::string(a.name)), Any();
     if (raised())
         return Any();
@@ -971,7 +971,7 @@ bool type_method(std::string_view type, std::string_view name, const Any* args, 
         raw = byte_view(*source);
     else {
         list<Any> items;
-        if (source->kind() == Kind::Str || !host.items(*source, items))
+        if (source->kind() == Kind::Str || !host.items(*source, items, false))
             return bad_type("cannot convert " + quote(*source) + " object to bytes"), true;
         if (raised())
             return true;

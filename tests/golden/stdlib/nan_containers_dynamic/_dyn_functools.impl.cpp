@@ -229,7 +229,7 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     this->_misses = py::stored<Any>(this, aug_item78_8);
     // L79: result = self.__wrapped__(*args, **kwds)
     Any snk_u = py::box(this);  SNK_KEEP(snk_u);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_19); SNK_CHECK(79);
+    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_19); SNK_CHECK(79);
     Any tmp_20 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
             SNK_KEEP(tmp_20); SNK_CHECK(79);
     result = py::dyn::run(py::dyn::Op(36), "__wrapped__/*", {snk_u, tmp_19, tmp_20});

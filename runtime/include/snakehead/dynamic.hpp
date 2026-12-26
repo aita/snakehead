@@ -222,7 +222,7 @@ std::string_view byte_view(const Any& a);
 // What these ask of an engine: the values of an iterable of its (false for no iterable), what an
 // object's __index__ gives (another value as it is), and an object's truth
 struct BytesHost {
-    bool (*items)(const Any& a, list<Any>& out);
+    bool (*items)(const Any& a, list<Any>& out, bool sized);   // sized: its __len__ asked for once its iterator is there
     Any (*index)(const Any& a);
     bool (*truth)(const Any& a);
 };

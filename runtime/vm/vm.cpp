@@ -3500,7 +3500,7 @@ bool hash_foreign(Word w, std::int64_t* out);
 std::string text_foreign(Word w, bool as_str);
 Word iter_foreign(Word v);
 bool next_foreign(Word it, Word* out);
-Word list_of_foreign(Word v);
+Word list_of_foreign(Word v, bool sized = false);
 bool step_foreign_dict(struct DynIter* it, Word* out);
 bool step_foreign_set(struct DynIter* it, Word* out);
 Word builtin_foreign(std::string_view spec, const Word* x, std::uint32_t n);

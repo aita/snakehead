@@ -947,10 +947,10 @@ bool next_foreign(Word it, Word* out)
     return !raised();
 }
 // What the VM reads as a list of its own: a new one, of its items now
-Word list_of_foreign(Word v)
+Word list_of_foreign(Word v, bool sized)
 {
     list<Word> out;
-    const Word xs = defer(DOp::AsList, {}, {v});
+    const Word xs = sized ? defer(DOp::Builtin, "list", {v}) : defer(DOp::AsList, {}, {v});
     if (!raised() && xs.p->type == &ListObject<Any>::gc_type)
         for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(xs.p)))
             out.append(back(x));

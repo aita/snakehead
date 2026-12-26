@@ -232,7 +232,7 @@ void main()
                             kw = _dyn_kw_48_12;  SNK_KEEP(kw);
                             SNK_TRY {
                                 // L50: f(*args, **kw)
-                                Any tmp_23 = py::dyn::run(py::dyn::Op(49), "list*1", {args});
+                                Any tmp_23 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
                                         SNK_KEEP(tmp_23); SNK_CHECK(50);
                                 Any tmp_24 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});
                                         SNK_KEEP(tmp_24); SNK_CHECK(50);

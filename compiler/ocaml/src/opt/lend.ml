@@ -23,7 +23,7 @@ let with_lent (x : expr) l = match x.e with
 
 (* a list no name holds: what makes one, and a display *)
 let rec made_here (x : expr) = match x.e with
-  | Call (Builtin { bk = Dyn ("builtin:list" | "builtin:sorted" | "boxlist" | "getslice"); _ }, _, _) -> true
+  | Call (Builtin { bk = Dyn ("builtin:list" | "builtin:args*1" | "builtin:sorted" | "boxlist" | "getslice"); _ }, _, _) -> true
   | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> Semantic.Types.fresh y
   | IfExp (_, a, b) -> made_here a && made_here b
   | ListLit _ -> Semantic.Types.fresh x
@@ -361,7 +361,7 @@ let rec levels comps (x : expr) = match x.e with
   (* (the items more than once; a __rmul__ of the program that gives a list it holds is not thought of) *)
   | Call (Builtin { bk = Dyn "mul"; _ }, [ l; _ ], _) -> min 1 (levels comps l)
   | IfExp (_, a, b) -> min (levels comps a) (levels comps b)
-  | Call (Builtin { bk = Dyn ("builtin:list" | "builtin:sorted"); _ }, _, _) -> 1
+  | Call (Builtin { bk = Dyn ("builtin:list" | "builtin:args*1" | "builtin:sorted"); _ }, _, _) -> 1
   | _ -> 0
 and scalar (x : expr) = no_list x || match x.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> scalar y | _ -> false
 and item_levels comps y = if scalar y then all_levels else levels comps y

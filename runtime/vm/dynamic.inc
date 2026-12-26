@@ -1132,7 +1132,9 @@ Object* set_copy(Object* s)
     return r;
 }
 
-Word dyn_aslist(Word v);
+
+Word dyn_aslist(Word v, bool sized = false);
+bool length_asked(Word v);
 
 // s.update(other): another set's table merged, a dict's keys, or an iterable's values
 void set_update(Object* s, Word other)
@@ -1510,7 +1512,6 @@ const snakehead::gc::Type* list_storage(const Image* im, std::uint32_t elem)
     }
 }
 
-Word dyn_aslist(Word v);
 
 const VClass* script_class(Word w);
 const Func* find_method(const VClass* c, std::string_view name);
@@ -2188,6 +2189,19 @@ std::int64_t len_of(Word out)
         return throw_text<ValueError>("__len__() should return >= 0"), 0;
     return n;
 }
+// What CPython asks an object it is about to make a list of, once it has its iterator (PyObject_LengthHint): its __len__,
+// whose error is the list's but for a TypeError. False: raised.
+bool length_asked(Word v)
+{
+    Word n;
+    if (!dunder(v, "__len__", nullptr, 0, &n))
+        return true;
+    if (!raised())
+        (void)len_of(n);
+    if (snakehead::raised_is<snakehead::TypeError>())
+        snakehead::take_raised();
+    return !raised();
+}
 
 // the truth of an object whose class has __bool__ (which must give a bool) or else __len__: 1
 // or 0, or -1 where it has neither
@@ -2851,13 +2865,13 @@ bool enum_find(Word members, Word x, Word* out)
 
 // What dynamic_bytes.cpp asks of this engine
 constexpr snakehead::dyn::BytesHost bytes_host{
-    [](const snakehead::Any& a, list<snakehead::Any>& out) {
+    [](const snakehead::Any& a, list<snakehead::Any>& out, bool sized) {
         const Word v = from_any(a);
         const bool iterable = any_kind(v) == A_OBJ && !is_bound_method(v.p) && v.p->type != &fn_class_gctype() && !is_typebox(v)
                            && (script_class(v) == nullptr || has_method(v, "__iter__") || has_method(v, "__getitem__"));
         if (!iterable)
             return false;
-        Object* l = dyn_aslist(v).p;
+        Object* l = dyn_aslist(v, sized).p;
         for (std::int64_t i = 0; !raised() && i < list_size(l); i++)
             out.append(to_any(any_of_element(l, i)));
         return true;
@@ -3654,7 +3668,6 @@ Word dyn_getattr(Word v, std::string_view name)
 }
 
 snakehead::Any shared_any(Word w);
-Word dyn_aslist(Word v);
 // (put: of an object being made, as object.__setattr__: a frozen one's too)
 void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
 {
@@ -4030,7 +4043,7 @@ Object* spread_args(const Word* first, std::uint32_t nfirst, const Word* x, Name
 Word* items_of(Object* l) { return static_cast<ListObject<Word>*>(l)->items.begin(); }
 
 // "list*01", "tuple*...", "set*...": a display, or a call's positional arguments, whose items
-// marked 1 are spread; "dict*01", "kwargs*...": a dict's, an item a key and a value (0) or a
+// marked 1 are spread ("args*1": a call's one argument *x, whose __len__ is not asked for); "dict*01", "kwargs*...": a dict's, an item a key and a value (0) or a
 // mapping (1), in a call's keyword arguments a name given twice CPython's TypeError
 Word spread_display(std::string_view name, const Word* x, std::uint32_t n)
 {
@@ -4109,7 +4122,7 @@ Word spread_display(std::string_view name, const Word* x, std::uint32_t n)
             items.append(x[i]);
             continue;
         }
-        Object* src = dyn_aslist(x[i]).p;
+        Object* src = dyn_aslist(x[i], what != "set" && what != "args").p;
         if (raised())
             return Word();
         for (std::int64_t k = 0; k < list_size(src); k++)
@@ -4606,6 +4619,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "extend" && n == 2 && kws.empty() && (is_dyniter(args[1]) || is_gen(args[1]) || script_class(args[1]) != nullptr)) {
             const auto* f = static_cast<const FieldListW*>(v.p);
             auto* it = static_cast<DynIter*>(dyn_iter(args[1], true).p);   // each value appended as it comes
+            if (!raised())
+                (void)length_asked(args[1]);
             for (Word x; !raised() && dyn_step(it, &x);)
                 if (const Word made = item_for(f, x); !raised())
                     list_append(f->of, made);
@@ -4823,7 +4838,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "extend" && n == 2) {
             if (is_dyniter(args[1]) || is_gen(args[1]) || script_class(args[1]) != nullptr) {   // each value appended as it comes
                 auto* it = static_cast<DynIter*>(dyn_iter(args[1], true).p);
-                if (raised())
+                if (raised() || !length_asked(args[1]))
                     return Word();
                 for (Word x; dyn_step(it, &x);)
                     l.append(x);
@@ -5106,7 +5121,6 @@ Word gen_send(GenObj* g, Word v)
 // for x in v of dynamic code: a DynIter, which RESUME steps (vm.cpp): a list walked by index
 // as it is now (as CPython walks it), a snapshot of a str's characters or a dict's keys, or a
 // generator, resumed one value at a time
-Word dyn_aslist(Word v);
 Word new_dyniter(Word src, DynIterKind kind, std::int64_t index)
 {
     return wp(new_dyniter_of(dyniter_class, "iterator", src, kind, index));
@@ -5378,9 +5392,9 @@ bool dyn_step(DynIter* it, Word* out)
 }
 
 // the list a for loop of dynamic code walked before DynIter, and list(x)
-Word dyn_aslist(Word v)
+Word dyn_aslist(Word v, bool sized)
 {
-    SNAKEHEAD_VM_DEFER(foreign(v), list_of_foreign(v))
+    SNAKEHEAD_VM_DEFER(foreign(v), list_of_foreign(v, sized))
     const AnyKind k = any_kind(v);
     if (k == A_OBJ && is_list_object(v.p))
         return wp(any_list_of(v.p));
@@ -5419,7 +5433,7 @@ Word dyn_aslist(Word v)
     }
     if (is_gen(v) || is_dyniter(v) || is_range(v) || has_method(v, "__iter__") || has_method(v, "__getitem__")) {   // drained
         auto* it = static_cast<DynIter*>(dyn_iter(v, true).p);
-        if (raised())
+        if (raised() || (sized && !length_asked(v)))
             return Word();
         list<Word> out;
         Word x;
@@ -5508,7 +5522,7 @@ Word dyn_unpack(Word v, std::string_view count)
 
 Word copy_list_of(Word v)
 {
-    const Word l = dyn_aslist(v);
+    const Word l = dyn_aslist(v, true);
     if (raised())
         return Word();
     if (any_kind(v) == A_OBJ && l.p == v.p) {   // the list itself: a copy
