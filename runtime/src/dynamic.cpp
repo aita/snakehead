@@ -5395,6 +5395,8 @@ constexpr BytesHost bytes_host{
 Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
 {
     if (f.kind() == Kind::Type) {   // a class: an object of it made with the arguments
+        if (is_protocol(f.type_value()))
+            return type_error("Protocols cannot be instantiated"), Any();
         const ClassTable* t = table_of(f.type_value());
         if (t == nullptr)
             if (const std::string_view of = type_short_name(f.type_value()); builtin_type(of) == f.type_value()) {
@@ -6449,6 +6451,15 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error("isinstance() arg 2 must be a type, a tuple of types, or a union"), Any();
         return Any::of_bool(instance_of(x[0], x[1].type_value()));
     }
+    if (is("protocol"))   // (P, its methods, its other members, whether it is @runtime_checkable)
+        return note_protocol(x[0].type_value(), str_of(x[1]).view(), str_of(x[2]).view(), x[3].bool_value(), [](const Any& a, std::string_view name) {
+            const Any with[3] = {a, of_str(str(name)), unbound()};
+            Spec get;
+            get.name = "getattr";
+            get.npos = 3;
+            const Any v = builtin(get, with, 3);
+            return raised() || v.type() == &unbound_desc ? 0 : v.is_none() ? 2 : 1;
+        }), Any();
     if (is("issubclass")) {
         if (x[0].kind() != Kind::Type)
             return type_error("issubclass() arg 1 must be a class"), Any();
@@ -6466,6 +6477,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (x[1].kind() != Kind::Type)
             return type_error("issubclass() arg 2 must be a class, a tuple of classes, or a union"), Any();
         const Descriptor* const d = x[0].type_value();
+        if (is_protocol(x[1].type_value()) && !subclass_of(d, x[1].type_value()))
+            return refusal("issubclass() with a Protocol is not supported in dynamic code yet"), Any();
         return Any::of_bool(subclass_of(d, x[1].type_value()) || (x[1].type_value() == &tuple_type && namedtuple_of(d) != nullptr));
     }
     if (is("reversed")) {
@@ -7041,6 +7054,58 @@ bool is_sequence(const Any& a)
     return is_range(a) || is_array(a) || (a.object() != nullptr && !known(a) && collections_class(a, "deque"));
 }
 
+namespace {
+// The Protocols noted: a list that only grows, read without a lock
+struct NotedProtocol {
+    const Descriptor* d;
+    std::vector<std::string> methods, others;
+    bool checkable;
+    int (*has)(const Any& x, std::string_view name);
+    const NotedProtocol* next;
+};
+constinit std::atomic<const NotedProtocol*> noted_protocols{nullptr};
+const NotedProtocol* noted_protocol(const Descriptor* d)
+{
+    for (const NotedProtocol* p = noted_protocols.load(std::memory_order_acquire); p != nullptr; p = p->next)
+        if (p->d == d)
+            return p;
+    return nullptr;
+}
+std::vector<std::string> words_of(std::string_view s)
+{
+    std::vector<std::string> out;
+    for (std::size_t at = 0; at < s.size();) {
+        const std::size_t end = std::min(s.find(' ', at), s.size());
+        out.emplace_back(s.substr(at, end - at));
+        at = end + 1;
+    }
+    return out;
+}
+// isinstance(a, the Protocol p), a no object of a class derived from it
+bool conforms(const Any& a, const NotedProtocol* p)
+{
+    if (!p->checkable)
+        return type_error("Instance and class checks can only be used with @runtime_checkable protocols"), false;
+    for (const Descriptor* b = p->d; b != nullptr; b = b->base)
+        if (const NotedProtocol* const q = noted_protocol(b)) {
+            for (const std::string& name : q->others)
+                if (q->has(a, name) == 0 || raised())
+                    return false;
+            for (const std::string& name : q->methods)
+                if (q->has(a, name) != 1 || raised())
+                    return false;
+        }
+    return true;
+}
+}  // namespace
+
+void note_protocol(const Descriptor* d, std::string_view methods, std::string_view others, bool checkable, int (*has)(const Any& x, std::string_view name))
+{
+    auto* const p = new NotedProtocol{d, words_of(methods), words_of(others), checkable, has, noted_protocols.load(std::memory_order_acquire)};
+    while (!noted_protocols.compare_exchange_weak(p->next, p, std::memory_order_acq_rel)) {}
+}
+bool is_protocol(const Descriptor* d) { return noted_protocols.load(std::memory_order_acquire) != nullptr && noted_protocol(d) != nullptr; }
+
 bool instance_of(const Any& a, const Descriptor* t)
 {
     if (Any x; (t == &int_type && enum_prim(a, false, x)) || (t == &StrObject::descriptor && enum_prim(a, true, x)))
@@ -7053,7 +7118,12 @@ bool instance_of(const Any& a, const Descriptor* t)
     // a defaultdict, a Counter, an OrderedDict: a dict's subclasses in CPython
     if (a.object() != nullptr && !known(a) && t == builtin_type("dict") && collections_class(a, "DictBase"))
         return true;
-    return a.object() != nullptr && !known(a) && is_subtype(a.type(), t);
+    if (a.object() != nullptr && !known(a) && is_subtype(a.type(), t))
+        return true;
+    if (noted_protocols.load(std::memory_order_relaxed) != nullptr) [[unlikely]]
+        if (const NotedProtocol* const p = noted_protocol(t))
+            return conforms(a, p);
+    return false;
 }
 
 bool operand_declined(const Descriptor* t, std::string_view name)

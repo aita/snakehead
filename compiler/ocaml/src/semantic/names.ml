@@ -56,6 +56,9 @@ let reserved name =
    snk_fn_ and snk_named_ of snakehead/check.hpp's macros, none beginning with these two). *)
 (* What a read of a name that a module does not have calls, in dynamic code (Semantic.Front.absent) *)
 let module_attribute = "module attribute"
+(* ... and to note what isinstance() looks for in a Protocol of dynamic code (Syntax.Dyn_protocols.noted) *)
+let protocol = "protocol of dynamic code"
+let protocol_instance = "isinstance of a protocol"
 
 let hidden_prefix = "snk_h_"
 let escape_prefix = "snk_u_"

@@ -570,8 +570,10 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - `Fraction(x)` of an `x` whose type is known only as the program runs takes an int, a float, a str or a Fraction; of another
   object with `as_integer_ratio()`, a Decimal, it is a TypeError.
 - A `Protocol` in dynamic code is an ordinary class, and a hint that names one says nothing, as in CPython
-  (`Syntax.Dyn_protocols`). `isinstance(x, P)` of a `@runtime_checkable` one is a compile-time error in another module than
-  P's, in a tuple of classes, and of an `x` that is no name or attribute; so is `P()`, which is CPython's TypeError.
+  (`Syntax.Dyn_protocols`). `isinstance(x, P)` of a `@runtime_checkable` one, by its name or as a value (`for p in [P, Q]`), reads the
+  members of `x`, a property's getter included, where CPython looks them up without running it. `issubclass(C, P)` is an error, and so is `P()`
+  written out, which is CPython's TypeError.
+- `memoryview()` in dynamic code compiles, and is a TypeError where it runs.
 - Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
   `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap`,
   `zip_longest`, `re`, `math.prod`, `csv.writer`, `csv.DictReader`, `csv.DictWriter`, `contextmanager`, `cached_property`,

@@ -5232,6 +5232,9 @@ and call_builtin_fn_ fs loc n args kws =
   (* (Front's, no name that a program can write) *)
   | _, [ m; x ] when n = Names.module_attribute ->
     dyn "builtin:module_attribute" TAny loc [ check_expr fs m; check_expr fs x ]
+  | _, [ x; t ] when n = Names.protocol_instance -> dyn "builtin:isinstance" TBool loc [ check_any fs x; check_any fs t ]
+  | _, p :: what when n = Names.protocol ->
+    dyn "builtin:protocol" TAny loc (check_any fs p :: List.map (fun x -> to_any loc (check_expr fs x)) what)
   | _ -> call_builtin_values fs loc n args kws
 
 (* Of dynamic code: a built-in whose result has a type where its arguments do is typed code's, which gives the same
@@ -5529,7 +5532,9 @@ and builtin_fn fs loc ~typed n args kws =
        | None ->
          error loc "%s is assigned in the enclosing function after this closure is made: a closure reads only the variables assigned before it is made (not supported yet)" n)
     | None ->
-    if List.mem n python_builtin_functions then error loc "%s() is not supported yet" n
+    (* (dynamic code's may never run: the runtime's TypeError where it does) *)
+    if n = "memoryview" && dynamic_now () && not (Syntax.Diag.is_pedantic !Syntax.Diag.file) then dyn "builtin:memoryview" TAny loc (List.map (check_any fs) args)
+    else if List.mem n python_builtin_functions then error loc "%s() is not supported yet" n
     else if List.mem n python_builtin_exceptions then
       error loc "creating the built-in exception %s is not supported: define an exception class of your own (class E(Exception))" n
     else if late_name () then undefined_name loc n   (* (its arguments are not evaluated: the name is read first) *)
@@ -6754,7 +6759,10 @@ and builtin_isinstance fs loc args kws =
   | [ a; { desc = A.Constant (A.Str "<sequence>"); _ } ], [] when dynamic_now () ->   (* (sequence_pattern's: a range, a deque) *)
     dyn "builtin:isinstance_builtin" TBool loc [ as_bound (check_expr fs a); mk (Str "<sequence>") TStr loc ]
   | [ a; t ], [] when dynamic_now () && (match t.desc with
-      | A.Name n -> not (builtin_name fs n || (lookup_local fs n = None && match global_of fs n with Some (GClass _ | GEnum _ | GTyping _) -> true | _ -> false))
+      | A.Name n -> not (builtin_name fs n || (lookup_local fs n = None && match global_of fs n with
+          | Some (GClass c) -> not (Hashtbl.mem Syntax.Dyn_protocols.names (c.cmod, c.cname))
+          | Some (GEnum _ | GTyping _) -> true
+          | _ -> false))
       | A.Tuple _ -> false
       | _ -> true) ->
     (* the types known when it runs *)
@@ -6809,7 +6817,7 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
       | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TTuple _ | TTupleOf _ | TDict _ when dyn_boxable [ x ] -> to_any x.loc x
       | _ -> x in
     (match t.A.desc with
-     | A.Name n when (match global_of fs n with Some (GClass p) -> is_protocol p || (p.cmod <> !cur_mod && Hashtbl.mem Syntax.Dyn_protocols.names (p.cmod, p.cname)) | _ -> false) ->
+     | A.Name n when (match global_of fs n with Some (GClass p) -> is_protocol p || Hashtbl.mem Syntax.Dyn_protocols.names (p.cmod, p.cname) | _ -> false) ->
        error t.A.loc "isinstance() with a Protocol is not supported: it would need the members at run time (Protocols are checked when compiling)"
      | A.Name n when (match global_of fs n with Some (GClass p) -> is_typeddict p | _ -> false) ->
        error t.A.loc "isinstance() with a TypedDict is not allowed (CPython raises TypeError): it is a dict at run time"
@@ -7914,7 +7922,7 @@ and call_global fs ?expected loc n args kws =
     if args <> [] then error loc "a TypedDict is made from keyword arguments or a dict literal";
     td_make fs loc c (List.map (fun (k : A.keyword) ->
         match k.arg with Some n -> (n, k.kloc, k.value) | None -> error k.kloc "** arguments are not supported") kws)
-  | Some (GClass c) when is_protocol c -> error loc "%s is a Protocol: it cannot be made" c.cname
+  | Some (GClass c) when is_protocol c || Hashtbl.mem Syntax.Dyn_protocols.names (c.cmod, c.cname) -> error loc "%s is a Protocol: it cannot be made" c.cname
   | Some (GClass c) when c.cbuiltin && subclass c (base_exception fs.menv) ->
     builtin_exception fs loc c args kws
   | Some (GClass c) when subclass c (base_exception fs.menv) && init_source c = `None ->

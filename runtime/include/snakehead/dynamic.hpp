@@ -286,6 +286,11 @@ Any int_to_bytes(const Any& self, const Any* args, std::size_t npos, const std::
 bool type_method(std::string_view type, std::string_view name, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw,
                  const BytesHost& host, Any& out);
 
+// A Protocol of dynamic code, noted as its class is made: isinstance(x, d) looks for its methods and its other members (names with
+// a blank between) and those of the Protocols it derives from. `has`: the engine's, whether x has the attribute (2: it is None)
+void note_protocol(const Descriptor* d, std::string_view methods, std::string_view others, bool checkable, int (*has)(const Any& x, std::string_view name));
+bool is_protocol(const Descriptor* d);
+
 // -- array.array (dynamic_array.cpp), for both engines --
 inline bool is_array(const Any& a) { return a.type() == &ArrayObject::descriptor; }
 inline bool is_buffer(const Any& a) { return is_bytes_like(a) || is_array(a); }

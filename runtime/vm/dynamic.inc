@@ -6568,6 +6568,20 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                                                any_type_name(x[0]));
         return Word();
     }
+    if (name == "protocol")   // (P, its methods, its other members, whether it is @runtime_checkable)
+        return snakehead::dyn::note_protocol(reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p), as_str(x[1]).view(), as_str(x[2]).view(),
+                                             any_truth(x[3]), [](const snakehead::Any& a, std::string_view attr) {
+            Word out;
+            const Word v = from_any(a);
+            if (!try_getattr(v, std::string(attr), &out))
+                return script_class(v) == nullptr && snakehead::dyn::builtin_attribute(a, attr) ? 1 : 0;
+            if (raised()) {   // (a property's getter: an AttributeError is "not there")
+                if (snakehead::raised_is<snakehead::AttributeError>())
+                    snakehead::take_raised();
+                return 0;
+            }
+            return any_kind(out) == A_NONE ? 2 : 1;
+        }), Word();
     if (name == "issubclass") {   // (a bool of typed code too)
         if (!is_typebox(x[0]))
             return throw_text<TypeError>("issubclass() arg 1 must be a class"), Word();
@@ -6590,7 +6604,10 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             for (const auto& [n, k] : linker.classes)
                 if (k->descp == d && k->namedtuple)
                     return wi(1);
-        return wi(snakehead::dyn::subclass_of(d, t) ? 1 : 0);
+        const bool below = snakehead::dyn::subclass_of(d, t);
+        if (!below && snakehead::dyn::is_protocol(t))
+            return throw_refused<TypeError>("issubclass() with a Protocol is not supported in dynamic code yet"), Word();
+        return wi(below ? 1 : 0);
     }
     if (name == "callable") {
         const Word v = x[0];
@@ -7175,6 +7192,8 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
             const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p);
             if (const std::string_view of = snakehead::type_short_name(d); snakehead::dyn::builtin_type(of) == d)
                 return dyn_builtin_kw(of, x + 1, n - 1, kws);
+            if (snakehead::dyn::is_protocol(d))
+                return throw_text<TypeError>("Protocols cannot be instantiated"), Word();
             if (Word members, m; enum_members(x[0], &members)) {   // an Enum: the member with that value
                 if (n != 2 || !kws.empty())
                     return throw_text<TypeError>(std::string(snakehead::type_short_name(d)) + "(...) of an Enum takes a member's value"), Word();
