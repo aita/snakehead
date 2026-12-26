@@ -151,16 +151,14 @@ void snk_h_top()
     // L44: print(tried("12"), tried("x"))
     Any held44 = dynamic_fall_off::tried("12");  SNK_KEEP(held44); SNK_CHECK(44);
     Any held44_2 = dynamic_fall_off::tried("x");  SNK_KEEP(held44_2); SNK_CHECK(44);
-    py::print_with(" ", " ", held44);  SNK_DROP(held44); SNK_CHECK_GC(44);
-    py::print_with(" ", "\n", held44_2);  SNK_DROP(held44_2); SNK_CHECK_GC(44);
+    py::print_in_turn(held44, held44_2);  SNK_DROP(held44_2, held44); SNK_CHECK_GC(44);
     // L45: print(Box(5).get(1), Box(5).get(0), outer(3))
     Any held45 = py::init(box_obj.make(), 5)->get(1);  SNK_KEEP(held45); SNK_CHECK_GC(45);
     Any held45_2 = py::init(box_obj_1.make(), 5)->get(0);  SNK_KEEP(held45_2); SNK_CHECK_GC(45);
-    // L45: print(Box(5).get(1), Box(5).get(0), outer(3))
     list<Any> outer_1 = dynamic_fall_off::outer(3);  SNK_CHECK(45);
     Any held45_3 = py::box(outer_1);  SNK_KEEP(held45_3); SNK_GC();
-    py::print_with(" ", " ", held45, held45_2);  SNK_DROP(held45_2, held45); SNK_CHECK_GC(45);
-    py::print_with(" ", "\n", held45_3);  SNK_DROP(held45_3); SNK_CHECK_GC(45);
+    py::print_in_turn(held45, held45_2, held45_3);
+            SNK_DROP(held45_2, held45_3, held45); SNK_CHECK_GC(45);
 }
 
 // The module's initialisation (dynamic_fall_off.py's top): it runs once, at the first import of the

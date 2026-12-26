@@ -238,8 +238,7 @@ void main()
                 // L54: print(e, m.closed, len(views))
                 Int tmp_1 = py::len(views);  SNK_CHECK(54);
                 std::int64_t print_arg2 = tmp_1.value();
-                str print_text0 = py::exception_str(e);  SNK_CHECK(54);
-                py::print(print_text0, print_arg1, print_arg2);  SNK_CHECK(54);
+                py::print(py::text_of_exception(e), print_arg1, print_arg2);  SNK_CHECK(54);
                 views.pop();  SNK_CHECK(55);
             } SNK_END_TRY
         }

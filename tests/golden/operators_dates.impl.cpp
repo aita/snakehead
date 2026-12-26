@@ -279,8 +279,7 @@ void snk_h_top()
             (date*) print_arg0_2, (date*) print_arg1_2, (date*) print_arg2_2,
             (std::variant<date*, timedelta*>) _sub_2, (timedelta*) print_arg3_2,
             (std::variant<date*, timedelta*>) _sub_3, (timedelta*) tmp_1, (Int) print_arg4_2,
-            (timedelta*) print_arg0_3, (timedelta*) _add_2, (timedelta*) print_arg1_3,
-            (str) print_text0_3, (str) tmp_2);
+            (timedelta*) print_arg0_3, (timedelta*) _add_2, (timedelta*) print_arg1_3, (str) tmp_2);
 
     py::stack<date> date_obj;  SNK_KEEP(date_obj);
     py::stack<date> date_obj_1;  SNK_KEEP(date_obj_1);
@@ -327,18 +326,11 @@ void snk_h_top()
     // L102: print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t)
     timedelta* _add_1 = operators_dates::t->operator+(operators_dates::t);  SNK_CHECK(102);
     bool print_arg8 = operators_dates::t->snk_u_ZuZult_Zu(_add_1);  SNK_CHECK(102);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(102);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(102);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(102);
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(102);
-    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(102);
-    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(102);
-    str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(102);
-    py::print_with(" ", " ", print_text3, print_arg4);  SNK_CHECK_GC(102);
-    str print_text5 = print_arg5->str_();  SNK_DROP(print_arg5); SNK_CHECK(102);
-    py::print_with(" ", " ", print_text5, print_arg6);  SNK_CHECK_GC(102);
-    str print_text7 = print_arg7->str_();  SNK_DROP(print_arg7); SNK_CHECK(102);
-    py::print(print_text7, print_arg8);  SNK_CHECK_GC(102);
+    py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2),
+            py::text_of(print_arg3), print_arg4, py::text_of(print_arg5), print_arg6,
+            py::text_of(print_arg7), print_arg8);
+            SNK_DROP(print_arg0, print_arg1, print_arg2, print_arg3, print_arg5, print_arg7);
+            SNK_CHECK_GC(102);
     // L103: print(d + t, t + d, d - t, d - date(1), (d - date(1)).days)
     date* print_arg0_2 = operators_dates::d->operator+(operators_dates::t);
             SNK_KEEP(print_arg0_2); SNK_CHECK(103);
@@ -366,14 +358,9 @@ void snk_h_top()
     timedelta* tmp_1 = py::overload_member<1>(_sub_3, "date.__sub__", "timedelta",
             "date|timedelta");  SNK_KEEP(tmp_1); SNK_DROP(_sub_3); SNK_CHECK_GC(103);
     Int print_arg4_2 = tmp_1->days;  SNK_KEEP(print_arg4_2); SNK_DROP(tmp_1);
-    str print_text0_2 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(103);
-    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(103);
-    str print_text1_2 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(103);
-    py::print_with(" ", " ", print_text1_2);  SNK_CHECK_GC(103);
-    str print_text2_2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(103);
-    py::print_with(" ", " ", print_text2_2);  SNK_CHECK_GC(103);
-    str print_text3_2 = print_arg3_2->str_();  SNK_DROP(print_arg3_2); SNK_CHECK(103);
-    py::print(print_text3_2, print_arg4_2);  SNK_CHECK_GC(103);
+    py::print(py::text_of(print_arg0_2), py::text_of(print_arg1_2), py::text_of(print_arg2_2),
+            py::text_of(print_arg3_2), print_arg4_2);
+            SNK_DROP(print_arg0_2, print_arg1_2, print_arg2_2, print_arg3_2); SNK_CHECK_GC(103);
     SNK_TRY {
         // L105: print(2.5 * t, (t + t) * 2)
         timedelta* print_arg0_3 = operators_dates::t->snk_u_ZuZurmul_Zu(
@@ -385,10 +372,8 @@ void snk_h_top()
         timedelta* print_arg1_3 = _add_2->operator*(
                 std::variant<double, Int>{std::in_place_index<1>, 2});
                 SNK_KEEP(print_arg1_3); SNK_DROP(_add_2); SNK_CHECK(105);
-        str print_text0_3 = print_arg0_3->str_();
-                SNK_KEEP(print_text0_3); SNK_DROP(print_arg0_3); SNK_CHECK(105);
-        py::print(print_text0_3, py::text_of(print_arg1_3));
-                SNK_DROP(print_arg1_3, print_text0_3); SNK_CHECK_GC(105);
+        py::print(py::text_of(print_arg0_3), py::text_of(print_arg1_3));
+                SNK_DROP(print_arg0_3, print_arg1_3); SNK_CHECK_GC(105);
     } SNK_EXCEPT(TypeError, e) {
         // L107: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(107);

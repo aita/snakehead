@@ -495,8 +495,8 @@ void main()
     list<Int> comp;
             SNK_ROOTS(counters, comp, (Counter*) c, (list<Node*>) comp_2, (list<Node*>) nodes,
                     (Int) sum_of_comp, (Node*) n, (Int) print_arg1, (Int) print_arg2,
-                    (str) print_text0, (list<Node*>) kept, (list<std::pair<Int, Int>>) comp_3,
-                    (Node*) k_2, (Int) tmp_1, (list<Bag*>) comp_4, (list<Bag*>) bags,
+                    (list<Node*>) kept, (list<std::pair<Int, Int>>) comp_3, (Node*) k_2,
+                    (Int) tmp_1, (list<Bag*>) comp_4, (list<Bag*>) bags,
                     (list<std::pair<str, Int>>) comp_5, (Bag*) b, (str) tmp_2, (Int) sum_of_comp_2,
                     (Node*) n_2, (list<Int>) comp_6, (Counter*) counted151_40,
                     (py::shadow::ErasedWide) held, (list<Int>) comp_7, (Counter*) c_3);
@@ -532,8 +532,7 @@ void main()
         // L144: print(e, e.node.tag, total(e.node))
         Int print_arg1 = e->node->tag;  SNK_KEEP(print_arg1);
         Int print_arg2 = shadow_quiet::total(e->node);  SNK_KEEP(print_arg2); SNK_CHECK(144);
-        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(144);
-        py::print(print_text0, print_arg1, print_arg2);  SNK_DROP(print_text0); SNK_CHECK_GC(144);
+        py::print(py::text_of_exception(e), print_arg1, print_arg2);  SNK_CHECK_GC(144);
     } SNK_END_TRY
     // L145: print(length(chain(10000)))
     Node* chain_1 = shadow_quiet::chain(10000);  SNK_CHECK(145);

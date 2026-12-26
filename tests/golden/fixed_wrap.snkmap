@@ -106,5 +106,5 @@ f 180 293 84 kept
 399 138 d = Drone()
 401 139 reflect.set(d, "armour", (1 << 40) + 7)   # kept modulo 2**32, as i32(x) is
 403 140 print(d.armour, d)
-407 141 kept()
-f 297 408 113 main
+405 141 kept()
+f 297 406 113 main

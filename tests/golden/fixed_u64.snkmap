@@ -12,17 +12,17 @@ g 40
 56 20 c.hits = u64(c.hits + n)
 f 53 58 19 bump
 61 23 def main() -> None:
-67 24 c = Counter(u64(5))
-69 25 bump(c, 10)
-70 26 c.misses = u64(2**40)
-72 27 print(c.hits, c.misses, total(c), c)
-78 28 big = u64(9223372036854775807)
-79 29 print(big, big - 1)
-80 30 w = wrap_u64(12345)
-81 31 print(w, w * 2)
-82 32 xs: list[u64] = [u64(1), u64(2)]
-84 33 xs.append(u64(3))
-85 34 print(xs[0] + xs[2], len(xs))
-87 35 n = -3
-88 36 print(u64(n), u64(n) + 4)
-f 62 91 23 main
+68 24 c = Counter(u64(5))
+70 25 bump(c, 10)
+71 26 c.misses = u64(2**40)
+73 27 print(c.hits, c.misses, total(c), c)
+77 28 big = u64(9223372036854775807)
+78 29 print(big, big - 1)
+79 30 w = wrap_u64(12345)
+80 31 print(w, w * 2)
+81 32 xs: list[u64] = [u64(1), u64(2)]
+83 33 xs.append(u64(3))
+84 34 print(xs[0] + xs[2], len(xs))
+86 35 n = -3
+87 36 print(u64(n), u64(n) + 4)
+f 62 90 23 main

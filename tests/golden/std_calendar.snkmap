@@ -2155,10 +2155,10 @@ l 102 127
 129 26 calendar.setfirstweekday(9)
 l 129 130
 132 28 print(e, e.weekday)
-l 131 135
-137 29 print(Marked(6).formatweekheader(2))
-f 30 139 11 main
-142 4 import calendar
-f 143 147 1 <module>
-165 11 def main() -> None:
-170 33 main()
+l 131 134
+136 29 print(Marked(6).formatweekheader(2))
+f 30 138 11 main
+141 4 import calendar
+f 142 146 1 <module>
+164 11 def main() -> None:
+169 33 main()

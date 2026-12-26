@@ -213,19 +213,16 @@ void main()
     py::dyn::setitem(d, tmp_20, snk_u_4);  SNK_CHECK(42);
     // L43: print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
     Any held43 = py::dyn::getitem(d, py::box(str("two")));  SNK_KEEP(held43); SNK_CHECK_GC(43);
-    // L43: print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
     Any tmp_21 = py::box(py::init(py::make<Same>(), "one"));  SNK_KEEP(tmp_21); SNK_CHECK_GC(43);
     Any held43_2 = py::dyn::getitem(d, tmp_21);  SNK_KEEP(held43_2); SNK_CHECK(43);
     Int held43_3 = py::dyn::len(d);  SNK_KEEP(held43_3); SNK_CHECK(43);
-    // L43: print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
     Any tmp_22 = py::box(py::init(py::make<Same>(), "naïve"));  SNK_KEEP(tmp_22); SNK_CHECK_GC(43);
     bool held43_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_22, d}));
             SNK_CHECK_GC(43);
     bool held43_5 = py::dyn::as_bool(
             py::dyn::run(py::dyn::Op(19), "", {py::box(str("tw") + str("o")), d}));
             SNK_CHECK_GC(43);
-    py::print_with(" ", " ", held43);  SNK_CHECK_GC(43);
-    py::print_with(" ", "\n", held43_2, held43_3, held43_4, held43_5);  SNK_CHECK_GC(43);
+    py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5);  SNK_CHECK_GC(43);
     // L44: print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" +
     //         "b"]))
     Any tmp_23 = py::dyn::run(py::dyn::Op(49), "set_ofc",

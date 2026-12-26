@@ -28,7 +28,7 @@ void run(str doc)
 {
     SNK_DEF("run", 22, void);
     SNK_ROOTS(doc, (dict<str, Any>) loads_1, (str) tmp_1, (Int) print_arg2, (Int) print_arg3,
-            (Int) print_arg4, (str) print_text1);
+            (Int) print_arg4);
 
     SNK_TRY {
         // L24: print(repr(tomllib.loads(doc)))
@@ -43,10 +43,8 @@ void run(str doc)
         Int print_arg2 = e->pos;  SNK_KEEP(print_arg2);
         Int print_arg3 = e->lineno;  SNK_KEEP(print_arg3);
         Int print_arg4 = e->colno;  SNK_KEEP(print_arg4);
-        py::print_with(" ", " ", "error");  SNK_GC();
-        str print_text1 = py::exception_own_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(26);
-        py::print(print_text1, print_arg2, print_arg3, print_arg4);
-                SNK_DROP(print_text1); SNK_CHECK_GC(26);
+        py::print("error", py::own_text_of_exception(e), print_arg2, print_arg3, print_arg4);
+                SNK_CHECK_GC(26);
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError", py::own_text_of_exception(e));  SNK_CHECK_GC(28);
     } SNK_END_TRY

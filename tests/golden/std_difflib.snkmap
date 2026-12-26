@@ -966,29 +966,29 @@ file std_difflib.impl.cpp std_difflib.py
 63 11 print(tag, i1, i2, j1, j2)
 67 12 for block in s.get_matching_blocks():
 71 13 print(block, block.a + block.size)
-75 14 longest = s.find_longest_match(0, 5)
-79 15 print(longest.size, longest)
-82 16 print(difflib.get_close_matches("appel", ["ape", "apple", "peach", "puppy"]))
-86 17 a = "one\ntwo\nthree\n".splitlines(keepends=True)
-87 18 b = "ore\ntree\nemu\n".splitlines(keepends=True)
-89 19 delta: list[str] = list(difflib.ndiff(a, b))
-l 97 101
-l 102 103
-105 20 print("".join(delta), end="")
-107 21 print("".join(difflib.restore(delta, 1)), end="")
-l 113 117
-l 118 119
-124 22 for line in difflib.unified_diff(a, b, "before", "after", n=1):
-131 23 print(line, end="")
-l 130 134
-l 135 136
-138 24 print("".join(list(difflib.context_diff(a, b, "x", "y"))), end="")
-l 146 150
-l 151 152
-156 25 print(difflib.HtmlDiff(wrapcolumn=20).make_table(a, b, "x", "y", context=True, numlines=1))
-170 26 print(len(difflib.HtmlDiff().make_file(["é\n"], ["e\n"], charset="us-ascii")))
-f 29 176 7 main
-179 4 import difflib
-f 180 184 1 <module>
-202 7 def main() -> None:
-207 30 main()
+74 14 longest = s.find_longest_match(0, 5)
+78 15 print(longest.size, longest)
+81 16 print(difflib.get_close_matches("appel", ["ape", "apple", "peach", "puppy"]))
+85 17 a = "one\ntwo\nthree\n".splitlines(keepends=True)
+86 18 b = "ore\ntree\nemu\n".splitlines(keepends=True)
+88 19 delta: list[str] = list(difflib.ndiff(a, b))
+l 96 100
+l 101 102
+104 20 print("".join(delta), end="")
+106 21 print("".join(difflib.restore(delta, 1)), end="")
+l 112 116
+l 117 118
+123 22 for line in difflib.unified_diff(a, b, "before", "after", n=1):
+130 23 print(line, end="")
+l 129 133
+l 134 135
+137 24 print("".join(list(difflib.context_diff(a, b, "x", "y"))), end="")
+l 145 149
+l 150 151
+155 25 print(difflib.HtmlDiff(wrapcolumn=20).make_table(a, b, "x", "y", context=True, numlines=1))
+169 26 print(len(difflib.HtmlDiff().make_file(["é\n"], ["e\n"], charset="us-ascii")))
+f 29 175 7 main
+178 4 import difflib
+f 179 183 1 <module>
+201 7 def main() -> None:
+206 30 main()

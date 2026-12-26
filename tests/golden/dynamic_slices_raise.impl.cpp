@@ -117,17 +117,15 @@ bool g::next(Any& out)
 // L30: def tries(f, a, v):
 void tries(Any f, Any a, Any v)
 {
-    SNK_DEF("tries", 30, void);  SNK_ROOTS(f, a, v, (str) print_arg0, (str) print_text1);
+    SNK_DEF("tries", 30, void);  SNK_ROOTS(f, a, v, (str) print_arg0);
 
     SNK_TRY {
         py::dyn::call(f, {a, v});  SNK_CHECK_GC(32);
     } SNK_EXCEPT(Exception, e) {
         // L34: print(type(e).__name__, e, a)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(34);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(34);
-        py::print_with(" ", " ", print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(34);
-        py::print(a);  SNK_CHECK_GC(34);
+        py::print_in_turn(print_arg0, py::text_of_exception(e), a);
+                SNK_DROP(print_arg0); SNK_CHECK_GC(34);
     } SNK_END_TRY
 }
 

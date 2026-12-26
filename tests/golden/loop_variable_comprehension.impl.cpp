@@ -33,8 +33,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (C*) c_item_1, (C*) print_arg0, (str) print_arg1,
-            (list<str>) comp, (py::shadow::ErasedWide) held_2, (Int) j_item_1, (list<Int>) comp_2,
-            (Int) sum_of_comp);
+            (list<str>) comp, (list<str>) print_arg2, (py::shadow::ErasedWide) held_2,
+            (Int) j_item_1, (list<Int>) comp_2, (Int) sum_of_comp);
 
     {
         auto&& held = list<C*>{py::make<C>(), py::make<C>()};  SNK_KEEP(held);
@@ -60,9 +60,9 @@ void snk_h_top()
                     comp.append(c_3->str_());
                 }
             }
-            list<str> print_arg2 = comp;  SNK_DROP(comp);
-            str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0);
-            py::print(print_text0, print_arg1, print_arg2);  SNK_DROP(print_arg1); SNK_CHECK(10);
+            list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
+            py::print(py::text_of(print_arg0), print_arg1, print_arg2);
+                    SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK(10);
         }
     }
     for (std::int64_t i_i_1 = 0; i_i_1 < 2; ) {  SNK_GC_POLL(11);

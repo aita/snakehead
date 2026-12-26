@@ -61,8 +61,7 @@ void run(list<str> args, str shortopts)
                 // L22: print(e, "|", e.opt, "|", e.msg)
                 str print_arg2 = e->opt;  SNK_KEEP(print_arg2);
                 str print_arg4 = e->msg;  SNK_KEEP(print_arg4);
-                str print_text0 = py::exception_str(e);  SNK_CHECK(22);
-                py::print(print_text0, "|", print_arg2, "|", print_arg4);
+                py::print(py::text_of_exception(e), "|", print_arg2, "|", print_arg4);
                         SNK_DROP(print_arg2, print_arg4); SNK_CHECK(22);
             } SNK_END_TRY
         }

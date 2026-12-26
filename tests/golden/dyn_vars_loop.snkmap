@@ -39,24 +39,24 @@ f 108 138 35 pairs
 166 42 n = N(a=1, b="x")
 170 43 n.c = 3
 172 44 print(pairs(n), pairs(N()))
-179 45 m = M()
-181 46 m.q = 2
-182 47 setattr(m, "r", [3])
-185 48 m.a = "changed"
-187 49 print(pairs(m), pairs(M()))
-194 50 k = K()
-196 51 k.extra = (1, 2)
-199 52 print(k.shown(), pairs(P(1)))
-207 53 for name in vars(n):
-216 54 print(name)
-218 53 for name in vars(n):
-221 55 for v in vars(k).values():
-233 56 print(v)
-236 57 for bad in (3, "s", [1], None):
-245 58 try:
-246 59 pairs(bad)
-l 246 247
-249 61 print(e)
-l 248 251
-f 142 254 1 <module>
-258 0 
+177 45 m = M()
+179 46 m.q = 2
+180 47 setattr(m, "r", [3])
+183 48 m.a = "changed"
+185 49 print(pairs(m), pairs(M()))
+190 50 k = K()
+192 51 k.extra = (1, 2)
+195 52 print(k.shown(), pairs(P(1)))
+202 53 for name in vars(n):
+211 54 print(name)
+213 53 for name in vars(n):
+216 55 for v in vars(k).values():
+228 56 print(v)
+231 57 for bad in (3, "s", [1], None):
+240 58 try:
+241 59 pairs(bad)
+l 241 242
+244 61 print(e)
+l 243 246
+f 142 249 1 <module>
+253 0 

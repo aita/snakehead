@@ -244,8 +244,7 @@ void main()
     bool print_arg1 = ::snk::snakehead_osbase::isjunction(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "none"});
             SNK_CHECK(29);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0);
-    py::print(print_text0, print_arg1);  SNK_CHECK_GC(29);
+    py::print(py::text_of(print_arg0), print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(29);
     list<str> none;  SNK_KEEP(none);
     {
         auto&& held_3 = list<list<str>>{list<str>{"/a", "b"}, none};  SNK_KEEP(held_3);

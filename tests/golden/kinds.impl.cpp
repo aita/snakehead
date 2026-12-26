@@ -156,8 +156,7 @@ void tags()
         // L61: print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
         const py::Descriptor* print_arg1 = py::type_of(t);  SNK_KEEP(print_arg1);
         bool print_arg2 = t->eq_(py::init_rooted(badge_obj.make(), "b", 2));
-        str print_text0 = t->str_();  SNK_CHECK(61);
-        py::print_with(" ", " ", print_text0);  SNK_CHECK(61);
+        py::print_with(" ", " ", py::text_of(t));  SNK_CHECK(61);
         str print_text1 = py::type_repr(print_arg1);  SNK_DROP(print_arg1);
         py::print(print_text1, print_arg2, true, ::snk::creatures::Tag::KIND);  SNK_CHECK(61);
         if (py::is<Medal>(t)) {
@@ -188,8 +187,8 @@ void tags()
     Int print_arg4 = s.x;  SNK_KEEP(print_arg4);
     // L68: print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
     str value_2 = py::format(s);  SNK_KEEP(value_2); SNK_CHECK_GC(68);
-    str print_text0_2 = value_2;  SNK_DROP(value_2);
-    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(68);
+    str print_text0 = value_2;  SNK_DROP(value_2);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(68);
     str print_text1_2 = py::type_repr(print_arg1_2);
             SNK_KEEP(print_text1_2); SNK_DROP(print_arg1_2); SNK_GC();
     py::print(print_text1_2, print_arg2_2, print_arg3, print_arg4, "creatures");

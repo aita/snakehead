@@ -107,9 +107,8 @@ str go(Int k)
     global_narrowed_others::it = py::stored_global<Iterator<Int>*>(
             py::make<global_narrowed_others::count>());
             SNK_ROOTS(k, (Int) print_arg0, (Exception*) print_arg1, (str) print_arg2, (Int) item_1,
-                    (Int) print_arg3, (str) print_arg4, (str) print_text1, (Int) tmp_1, (str) tmp_2,
-                    (E*) tcall_value, (const py::Descriptor*) tcall_type, (Int) item_2,
-                    (str) tmp_3);
+                    (Int) print_arg3, (str) print_arg4, (Int) tmp_1, (str) tmp_2, (E*) tcall_value,
+                    (const py::Descriptor*) tcall_type, (Int) item_2, (str) tmp_3);
     global_narrowed_others::ex = py::stored_global<Exception*>(
             py::exception_with<E>(py::box(str("m"))));  SNK_GC();
     global_narrowed_others::ty = py::stored_global<const py::Descriptor*>(&E::descriptor);
@@ -143,9 +142,8 @@ str go(Int k)
         SNK_REQUIRE(py::holds_member<0>(global_narrowed_others::s, nullptr, "str", "str|NoneType"),
                 46);
         str print_arg4 = (*global_narrowed_others::s).upper();  SNK_KEEP(print_arg4); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(46);
-        str print_text1 = py::exception_str(print_arg1);  SNK_KEEP(print_text1); SNK_CHECK_GC(46);
-        py::print(print_text1, print_arg2, print_arg3, print_arg4);  SNK_CHECK_GC(46);
+        py::print(print_arg0, py::text_of_exception(print_arg1), print_arg2, print_arg3,
+                print_arg4);  SNK_CHECK_GC(46);
         global_narrowed_others::clear();
         if (k == 0) {
             // L49: return str(next(it))
@@ -175,7 +173,7 @@ str go(Int k)
                     SNK_DROP(tcall_type);
             return py::type_attr_name(py::type_of(tcall_value));
         }
-                SNK_DROP(print_arg1, print_arg2, print_arg4, print_text1);
+                SNK_DROP(print_arg1, print_arg2, print_arg4);
         if (k == 3) {
             // L53: return str(xs[0])
             SNK_REQUIRE(py::holds_member<0>(global_narrowed_others::xs, nullptr, "list",
