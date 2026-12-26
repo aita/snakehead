@@ -1,0 +1,56 @@
+snakehead-interface 1
+module _dyn_re (../../stdlib/_dyn_re.py)
+imports re
+def _no_text(string: Any, of_str: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes string, of_str
+def _str(string: Any) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException; noalloc; escapes string
+def _bytes(string: Any) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException; may allocate; escapes string
+def _group(group: Any) -> Any: may raise IndexError; noalloc; escapes group
+class Match: heap
+  field re: Any
+  field string: Any
+  field _s: Match[str] | None
+  field _b: Match[bytes] | None
+  def __init__(of: Any, string: Any, s: Match[str] | None, b: Match[bytes] | None) -> None: noalloc; escapes of, string, s, b
+  def _of_b() -> Match[bytes]: may raise RuntimeError; noalloc
+  def _one(group: Any) -> Any: may raise TypeError, IndexError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes group
+  def group(_dyn_groups: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes _dyn_groups
+  def __getitem__(group: Any) -> Any: may raise TypeError, IndexError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes group
+  def groups(default: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes default
+  def groupdict(default: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes default
+  def start(group: Any) -> Any: may raise AttributeError, IndexError, TypeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes group
+  def end(group: Any) -> Any: may raise AttributeError, IndexError, TypeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes group
+  def span(group: Any) -> Any: may raise AttributeError, IndexError, TypeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes group
+  def expand(template: Any) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate; escapes template
+  def pos() -> Any: may raise AttributeError, RuntimeError; noalloc
+  def endpos() -> Any: may raise AttributeError, RuntimeError; noalloc
+  def lastindex() -> Any: may raise AttributeError, RuntimeError; noalloc
+  def lastgroup() -> Any: may raise AttributeError, RuntimeError; noalloc
+  def regs() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
+  def __repr__() -> str: may raise IndexError, ValueError, RecursionError, KeyboardInterrupt, TypeError, RuntimeError; may allocate
+def _each_str(of: Any, string: Any, found: Iterator[Match[str]]) -> Generator[Any, Any, Any]: generator; may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes of, string, found
+def _each_bytes(of: Any, string: Any, found: Iterator[Match[bytes]]) -> Generator[Any, Any, Any]: generator; may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes of, string, found
+class Pattern: heap
+  field _s: Pattern[str] | None
+  field _b: Pattern[bytes] | None
+  field groups: int
+  def __init__(s: Pattern[str] | None, b: Pattern[bytes] | None) -> None: may raise AttributeError, RuntimeError; noalloc; escapes s, b
+  def _of_b() -> Pattern[bytes]: may raise AttributeError, RuntimeError; noalloc
+  def pattern() -> Any: may raise AttributeError, RuntimeError; noalloc
+  def flags() -> Any: may raise AttributeError, RuntimeError; noalloc
+  def groupindex() -> Any: may raise AttributeError, RuntimeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
+  def _of_str(string: Any, m: Match[str] | None) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt; may allocate; escapes self, string, m
+  def _of_bytes(string: Any, m: Match[bytes] | None) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt; may allocate; escapes self, string, m
+  def match(string: Any, pos: Any, endpos: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes self, string, endpos
+  def fullmatch(string: Any, pos: Any, endpos: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes self, string, endpos
+  def search(string: Any, pos: Any, endpos: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes self, string, endpos
+  def finditer(string: Any, pos: Any, endpos: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException; may allocate; escapes self, string, endpos
+  def findall(string: Any, pos: Any, endpos: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, MemoryError, Exception; may allocate; escapes self, string, endpos
+  def split(string: Any, maxsplit: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException, MemoryError, Exception; may allocate; escapes string
+  def sub(repl: Any, string: Any, count: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes self, repl, string, count
+  def subn(repl: Any, string: Any, count: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes self, repl, string, count
+  def __eq__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt; may allocate
+  def __hash__() -> int: may raise AttributeError, RuntimeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
+  def __repr__() -> str: may raise AttributeError, ValueError, RecursionError, KeyboardInterrupt, TypeError, RuntimeError; may allocate
+def compile(pattern: Any, flags: int) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError; may allocate; escapes pattern, flags
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
+cpp-interface 69099ac0f92eb631aebf94620c34f688

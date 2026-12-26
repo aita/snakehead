@@ -1740,6 +1740,8 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out);
 bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
+// Whether a sequence pattern matches a, which is no list and no tuple: a range, a deque of dynamic code
+bool is_sequence(const Any& a);
 bool collections_class(const Any& v, std::string_view base);
 // Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
 bool enum_prim(const Any& a, bool text, Any& out);

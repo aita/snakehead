@@ -389,7 +389,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
       costs O(1) amortised (one in a while moves half the items, where CPython's blocks never
       move any), indexing O(1) anywhere (CPython's O(n) in the middle), and no removed item is
       kept alive. `d.extend(d)` takes the items d had (the compiler calls `_iter_of` for an
-      argument of the receiver's class). Not yet: `< <= > >=`.
+      argument of the receiver's class). Not yet: `< <= > >=`. Dynamic code has one of its own
+      (`stdlib/_dyn_collections.py`), with items of any types and the order.
       `bench/collections/deque_bench.py`, nanoseconds per operation, the release build and
       CPython 3.14.6 in brackets, the best of 18 runs each on one (noisy) cloud machine, clang
       18: queue 9.2 (40.0), fill_drain 15.4 (61.8), both_ends 10.2 (37.4), window 10.2 (17.6),
@@ -478,7 +479,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     (`re.compile()` of one too), the compiler counts the groups (`Re_groups`) and it gives a
     `list[str]`, or a `list[tuple[str, ...]]` with two groups or more; `split()` of one without
     groups gives a `list[str]`. A variable or a result annotated with another type mypy accepts
-    (`list[tuple[str, str]]`) takes it, each item tested. `tests/cases/std_re.py`,
+    (`list[tuple[str, str]]`) takes it, each item tested. Dynamic code has functions, a `Pattern` and a
+    `Match` of its own (`stdlib/_dyn_re.py`), which are of str or of bytes as it runs. `tests/cases/std_re.py`,
     `std_re_types.py`.
   - `concurrent.futures`: `ThreadPoolExecutor`, `Future`, `wait` and `as_completed` over `threading`
     ([concurrency.md](concurrency.md), "Thread pools"), or `InterpreterPoolExecutor` (Jobs, there): one of the two in a program.

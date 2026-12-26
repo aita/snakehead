@@ -6354,6 +6354,8 @@ and builtin_isinstance fs loc args kws =
     let tests = List.mapi (fun i t ->
         check_expr fs (A.mk (A.Call (A.mk (A.Name "isinstance") loc, [ (if i = 0 then a else walrus_name a); t ], [])) loc)) types in
     mk (Or tests) TBool loc
+  | [ a; { desc = A.Constant (A.Str "<sequence>"); _ } ], [] when dynamic_now () ->   (* (sequence_pattern's: a range, a deque) *)
+    dyn "builtin:isinstance_builtin" TBool loc [ as_bound (check_expr fs a); mk (Str "<sequence>") TStr loc ]
   | [ a; t ], [] when dynamic_now () && (match t.desc with
       | A.Name n -> not (builtin_name fs n || (lookup_local fs n = None && match global_of fs n with Some (GClass _ | GEnum _ | GTyping _) -> true | _ -> false))
       | A.Tuple _ -> false
@@ -13253,8 +13255,8 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
         | [] -> error l "a sequence pattern never matches a %s" (ty_name ty)
         | _ -> error l "a sequence pattern on a %s, which has several list or tuple members, is not supported" (ty_name ty))
       | TAny when dynamic_now () ->
-        (* a list, a tuple, a range (and a NamedTuple): collections.abc.Sequence's here *)
-        ([ MTest (a_or (List.map (fun n -> isinstance path (a_name n l) l) [ "list"; "tuple"; "range" ]) l) ], TAny)
+        (* a list, a tuple, a range, a deque (and a NamedTuple): collections.abc.Sequence's here *)
+        ([ MTest (a_or (List.map (fun n -> isinstance path n l) [ a_name "list" l; a_name "tuple" l; A.mk (A.Constant (A.Str "<sequence>")) l ]) l) ], TAny)
       | TStr -> error l "a sequence pattern never matches a str (CPython does not match a str as a sequence)"
       | t -> error l "a sequence pattern matches a list or a tuple, never a %s" (ty_name t) in
     let index i = A.mk (A.Subscript (path, if i >= 0 then a_int i l else A.mk (A.UnaryOp (A.USub, a_int (-i) l)) l)) l in
@@ -13271,6 +13273,8 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
             | A.MatchStar (Some name) ->
               let after = n - 1 - k in
               let stop = if after = 0 then None else Some (A.mk (A.UnaryOp (A.USub, a_int after l)) l) in
+              (* (a deque has no slices) *)
+              let path = match ty' with TAny -> a_call "list" [ path ] l | _ -> path in
               let rest = A.mk (A.Subscript (path, A.mk (A.Slice (Some (a_int k l), stop, None)) l)) l in
               (* (of a tuple[T, ...] too, a starred name is a list) *)
               let rest = match ty' with TTupleOf _ | TAny -> a_call "list" [ rest ] l | _ -> rest in

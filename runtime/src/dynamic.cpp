@@ -5800,7 +5800,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     if (is("isinstance_builtin")) {   // isinstance(x, tuple / object / range / set)
         const std::string_view t = str_of(x[1]).view();
         return Any::of_bool(t == "object" || (t == "tuple" && (is_tuple(x[0]) || instance_of(x[0], builtin_type(t))))
-                            || (t == "dict" && (is_dict(x[0]) || instance_of(x[0], builtin_type(t)))) || (t == "range" && is_range(x[0])) || (t == "set" && is_set(x[0]) && !is_frozenset(x[0]))
+                            || (t == "dict" && (is_dict(x[0]) || instance_of(x[0], builtin_type(t)))) || (t == "range" && is_range(x[0])) || (t == "<sequence>" && is_sequence(x[0])) || (t == "set" && is_set(x[0]) && !is_frozenset(x[0]))
                             || (t == "frozenset" && is_frozenset(x[0])) || (t == "bytes" && is_bytes(x[0])) || (t == "bytearray" && is_bytearray(x[0]))
                             || (t == "type" && x[0].kind() == Kind::Type));
     }
@@ -6708,6 +6708,11 @@ bool enum_prim(const Any& a, bool text, Any& out)
             if (type_short_name(d) == std::string_view(text ? "StrEnum" : "IntEnum"))
                 return enum_member_value(a, out);
     return false;
+}
+
+bool is_sequence(const Any& a)
+{
+    return is_range(a) || (a.object() != nullptr && !known(a) && collections_class(a, "deque"));
 }
 
 bool instance_of(const Any& a, const Descriptor* t)
