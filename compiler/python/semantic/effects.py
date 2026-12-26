@@ -1788,6 +1788,9 @@ class Effects:
                     out.append(NMeth(made))
             case Call(CBuiltin(Builtin("generator_op")), _):
                 out.append(NSet(RESUMED_BY_CALL))
+            case Call(CBuiltin(Builtin(cpp="snakehead::heap::collect")), _):
+                # gc.collect(): the cleanups of the generators that it finds dropped
+                out.append(NSet(RESUMED_BY_CALL))
             case Call(CBuiltin(Builtin(cpp="snakehead::ffi::release")), _):
                 # ffi.release: a destructor, which may call the program as any C function
                 if len(self.program.called_by_c) > 0:
