@@ -301,20 +301,30 @@ let check_type_args (p : program) =
             Syntax.Diag.warn Syntax.Diag.May_diff c.cloc ~hint:"write an __eq__ on it"
               "%s is held by a generic class or function, where it is compared as the same object: a field of it cannot be compared as CPython does" c.cname
           end) !Type_args.classes;
+  (* The instances of generic classes whose __repr__ the text of a [c] may run: its own, the one it inherits
+     (`class Ranks(Bag[Rank])`: Bag[Rank]'s), and those of the classes below, one of which the object may be *)
+  let texts (c : cls) =
+    let rec up (k : cls) =
+      k :: (if List.exists (fun (m : meth) -> m.mname = "__repr__") (generic_of k).methods then [] else match k.base with Some b -> up b | None -> []) in
+    let rec is_one (d : cls) =
+      (generic_of d == generic_of c && List.length d.targs = List.length c.targs && List.for_all2 equal_ty d.targs c.targs)
+      || (match d.base with Some b -> is_one b | None -> false) in
+    List.filter (fun (k : cls) -> k.targs <> []) (List.concat_map up (c :: List.filter is_one (List.tl (Types.subtree c)))) in
   let seen : cls list ref = ref [] in   (* a class may hold itself: @dataclass class N: c: deque["N"] *)
   let rec shown () =
     match !Type_args.printed with
-    | (_, _, c) :: rest when List.exists (fun (k : cls) -> generic_of k == generic_of c && List.for_all2 equal_ty k.targs c.targs) !seen ->
+    | (_, _, c) :: rest when List.exists (fun (k : cls) -> generic_of k == generic_of c && List.length k.targs = List.length c.targs && List.for_all2 equal_ty k.targs c.targs) !seen ->
       Type_args.printed := rest;
       shown ()
     | [] -> ()
     | (m, loc, c) :: rest ->
       Type_args.printed := rest;
       seen := c :: !seen;
-      if List.memq (generic_of c) !Type_args.showing then begin
-        enter_mod m;
-        List.iter (Builtins.printable_check loc) c.targs
-      end;
+      List.iter (fun (k : cls) ->
+          if List.memq (generic_of k) !Type_args.showing then begin
+            enter_mod m;
+            List.iter (Builtins.printable_check loc) k.targs
+          end) (texts c);
       shown () in
   shown ();
   ignore p

@@ -1835,6 +1835,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/eq_asked_more.py::convert": NARROWED_UNIONS,
     "tests/cases/eq_asked_more.py::maybe": NARROWED_UNIONS,
     "tests/cases/eq_asked_more.py::same": NARROWED_UNIONS,
+    "tests/cases/generic_base_text.py::Bag.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_base_text.py::Box.__init__": GENERIC_CLASSES,
     "tests/cases/generic_value_order.py::V.__lt__": ORDER_UNHINTED,
     "tests/cases/generic_value_order.py::V.__le__": ORDER_UNHINTED,
     "tests/cases/generic_value_order.py::V.__gt__": ORDER_UNHINTED,
