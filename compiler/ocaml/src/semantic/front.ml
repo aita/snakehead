@@ -3070,6 +3070,7 @@ let judged_ignores (p : program) =
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Anys.reset (); Types.typed_rules := false; Types.typed_takes := false; Check.same_name := None;
+  Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
   Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;

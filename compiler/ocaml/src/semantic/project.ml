@@ -274,10 +274,24 @@ let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (S
 
 let dynamic_key = function Marked -> "marked" | Every -> "every" | Named ns -> String.concat "," ns
 
+(* The installed package that a path is in: its parts, to the name after site-packages; None: in none *)
+let installed path =
+  let parts = List.filter (fun p -> p <> "" && p <> ".") (String.split_on_char '/' (String.map (fun c -> if c = '\\' then '/' else c) path)) in
+  let rec upto before = function
+    | [] -> None
+    | p :: rest -> (match upto (p :: before) rest with
+        | Some found -> Some found
+        | None when p = "site-packages" || p = "dist-packages" -> Some (List.rev (List.filteri (fun i _ -> i = 0) rest @ (p :: before)))
+        | None -> None) in
+  upto [] parts
+
+(* The first module of the program being compiled (Front.load_program): where that is an installed package's, the
+   package is the program *)
+let main_path = ref ""
+
 (* Whether a module found at [path] is the program's: no standard module, nor one of an installed package *)
 let own_module path =
-  let parts = String.split_on_char '/' (String.map (fun c -> if c = '\\' then '/' else c) path) in
-  not (Stdmods.in_dir path || List.mem "site-packages" parts || List.mem "dist-packages" parts)
+  not (Stdmods.in_dir path) && (match installed path with None -> true | package -> package = installed !main_path)
 
 (* Whether the module [name], a file at [path], is dynamic code by the option *)
 let takes_as_dynamic d ~name ~path =

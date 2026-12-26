@@ -48,7 +48,8 @@ be compiled.
 - **Why no paths or tools.** They belong to a machine and not to a program, and opening someone's file must not choose
   which program is started.
 - Installed packages and `stdlib/`: the rules of an imported module, but that the levels of their warnings stay the default,
-  whatever a comment of theirs says ([pedantic.md](pedantic.md), 4.2): their code is not the program's to mend.
+  whatever a comment of theirs says ([pedantic.md](pedantic.md), 4.2): their code is not the program's to mend. Where the package is itself
+  the program that is compiled, its modules are the program's own, and what they say counts.
 - The main file is the one the command names; with a host's own `main` it is the module of the project's entry.
 
 ## 3. Which one wins

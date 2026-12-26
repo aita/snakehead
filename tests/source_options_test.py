@@ -225,6 +225,18 @@ def others(snakehead: Path, tmp: Path) -> list[str]:
         r = run(snakehead, "check", "--no-ast-compare", "--show-options", "pack", cwd=d)
         if want not in r.stdout + r.stderr:
             wrong.append(f"a package with {words}: {r.stdout}{r.stderr}")
+    # an installed package's own levels: passed over where a program imports it, not where it is the program
+    package = d / "site-packages" / "pack"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    (package / "part.py").write_text("# snakehead: cpython-diff-warnings=error, int=64\nBIG = 2**64\n", encoding="utf-8")
+    (package / "__main__.py").write_text("# snakehead: int=64\nfrom pack.part import BIG\nprint(BIG)\n", encoding="utf-8")
+    (d / "user.py").write_text("# snakehead: int=64\nfrom pack.part import BIG\nprint(BIG)\n", encoding="utf-8")
+    (d / "snakehead.build").write_text('build(paths=["site-packages"])\n', encoding="utf-8")
+    for file, want in (("user.py", "warning: differs from CPython"), ("site-packages/pack", "error: differs from CPython")):
+        r = run(snakehead, "check", "--no-ast-compare", file, cwd=d)
+        if want not in r.stderr:
+            wrong.append(f"{file}: expected {want!r}, got (exit {r.returncode})\n{r.stdout}{r.stderr}")
     text = '"""Doc."""\n\n# snakehead: dynamic,pedantic\n# snakehead: gc=mini ,  kind=native, bytecode\nprint(1)\n'
     (d / "fmt.py").write_text(text, encoding="utf-8")
     run(snakehead, "fmt", "fmt.py", cwd=d)
