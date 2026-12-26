@@ -782,7 +782,7 @@ DYN2(DTRUEDIV, if (unlikely(y == 0)) SLOW; r = float_word(to_double(x >> 16) / t
 DYN2(DMOD, DDIVIDE(%), (void)x; (void)y; SLOW)
 DYN2(DFLOORDIV, DDIVIDE(/), (void)x; (void)y; SLOW)
 // == and != of what is no number: 1 or 0 for None and the bools, None beside a number, objects of the class the cell holds
-// (one whose == is `is`: h_dyn) and None, and strs that are one or differ in length; -1: h_dyn's
+// (one whose == is `is`: h_dyn) and None, and strs, but for long ones that begin alike; -1: h_dyn's
 AI int same_value(u64 b, u64 c)
 {
     if (b <= 7 && b == c)
@@ -799,8 +799,14 @@ AI int same_value(u64 b, u64 c)
         return -1;
     if (b == c)
         return 1;
-    // (a str's word of its size has two flags above it: StrObject)
-    return ((reinterpret_cast<const u64*>(b)[1] ^ reinterpret_cast<const u64*>(c)[1]) << 2) != 0 ? 0 : -1;
+    // (a str's word of its size has two flags above it, and its text is the fourth word on, with room for a whole word: StrObject)
+    const u64 size = reinterpret_cast<const u64*>(b)[1] << 2;
+    if (size != reinterpret_cast<const u64*>(c)[1] << 2)
+        return 0;
+    const u64 differ = reinterpret_cast<const u64*>(b)[3] ^ reinterpret_cast<const u64*>(c)[3];
+    if (size > 8 * 4)
+        return differ != 0 ? 0 : -1;
+    return size == 0 || differ << (64 - size * 2) == 0;
 }
 // objects of classes that the cell holds, all of whose == is `is`, and None
 #define SAME(NAME, IS) \
@@ -1394,6 +1400,31 @@ STENCIL(DCALLF_MORE)
         REG(A).i = t; \
         NEXT; \
     } \
+    /* ... whose type the cell holds: a list, a dict or a function that is what the type says, or an object of a class */ \
+    STENCIL(UNBOX_CELL_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        if (unlikely(!is_ref(b) || *reinterpret_cast<const u64*>(b) != reinterpret_cast<const Cell*>(H64(J_CELL))->place[0])) \
+            SLOW; \
+        t = static_cast<i64>(b); \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    /* isinstance() of an Any: the answer for the type that the cell holds, above it; no for what is no object */ \
+    STENCIL(ANYIS_CELL_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        i64 r = 0; \
+        if (is_ref(b)) { \
+            const u64 place = reinterpret_cast<const Cell*>(H64(J_CELL))->place[0]; \
+            if (unlikely(!same_class(b, place))) \
+                SLOW; \
+            r = static_cast<i64>(place >> 48); \
+        } \
+        t = r; \
+        REG(A).i = r; \
+        NEXT; \
+    } \
     /* isinstance() of an Any: what is a number of 48 bits, a float, a bool or None is known at once */ \
     STENCIL(ANYIS_INT_##B_) \
     { \
@@ -1425,5 +1456,27 @@ STENCIL(DCALLF_MORE)
         NEXT; \
     }
 BOXES(M) BOXES(T)
+// UNBOX_TYPE's, UNBOX_CELL's, ANYIS_TYPE's and ANYIS_CELL's of another type that the cell holds
+STENCIL(UNBOX_MORE)
+{
+    const u64 b = REG(B).u;
+    if (unlikely(!is_ref(b) || any_place(reinterpret_cast<const u64*>(b)) == 0))
+        SLOW;
+    t = static_cast<i64>(b);
+    REG(A).i = t;
+    NEXT;
+}
+STENCIL(ANYIS_MORE)
+{
+    const u64 b = REG(B).u;
+    if (unlikely(!is_ref(b)))
+        SLOW;
+    const u64 place = any_place(reinterpret_cast<const u64*>(b));
+    if (unlikely(place == 0))
+        SLOW;
+    t = static_cast<i64>(place >> 48);
+    REG(A).i = t;
+    NEXT;
+}
 STENCIL(BOX_FLOAT_M) { t = static_cast<i64>(float_word(REG(B).f)); REG(A).i = t; NEXT; }
 STENCIL(BOX_FLOAT_F) { t = static_cast<i64>(float_word(f)); REG(A).i = t; NEXT; }
