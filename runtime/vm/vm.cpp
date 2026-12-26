@@ -1338,18 +1338,23 @@ Object* new_object(VClass* c)
 
 #if !defined(SNAKEHEAD_VM_REGISTERS)
 #if UINTPTR_MAX > 0xffffffffu
-#define SNAKEHEAD_VM_REGISTERS 65536
+#define SNAKEHEAD_VM_REGISTERS 524288
 // CPython's recursion limit (1000), plus one: a program's start and its module's initialisation
 // are two frames here where CPython has one (<module>)
 #define SNAKEHEAD_VM_FRAMES 1001
+// ... and after a higher sys.setrecursionlimit(): the room is address space until a recursion gets there
+#define SNAKEHEAD_VM_MOST_FRAMES 50001
 // (and as many for the functions that count no depth: Func::uncounted)
-#define SNAKEHEAD_VM_FRAME_ROOM (2 * SNAKEHEAD_VM_FRAMES)
+#define SNAKEHEAD_VM_FRAME_ROOM (2 * SNAKEHEAD_VM_MOST_FRAMES)
 #else
 #define SNAKEHEAD_VM_REGISTERS 512   /* 4 KiB: the RP2040's budget (section 4.3) */
 #define SNAKEHEAD_VM_FRAMES 64
 #endif
 #endif
 
+#if !defined(SNAKEHEAD_VM_MOST_FRAMES)
+#define SNAKEHEAD_VM_MOST_FRAMES SNAKEHEAD_VM_FRAMES
+#endif
 #if !defined(SNAKEHEAD_VM_FRAME_ROOM)
 #define SNAKEHEAD_VM_FRAME_ROOM SNAKEHEAD_VM_FRAMES
 #endif
@@ -1374,7 +1379,7 @@ struct Frame {
 #endif
 };
 Frame frames[SNAKEHEAD_VM_FRAME_ROOM];
-// The frames there may be: all of them, or fewer after sys.setrecursionlimit() (frames of a limit:
+// The frames there may be, more or fewer after sys.setrecursionlimit() (frames of a limit:
 // the program's start is one more, as above); and the last one, which compiled code compares with
 int frame_limit = SNAKEHEAD_VM_FRAMES;
 Frame* frame_last = &frames[SNAKEHEAD_VM_FRAMES - 1];
@@ -3446,7 +3451,7 @@ constexpr NativeEntry native_table[] = {
         snakehead::sys::set_limit_at(iv(a[0]), static_cast<std::uint32_t>(nframes - 1));
         if (!raised()) {
             const std::uint32_t limit = snakehead::depth_limit.load(std::memory_order_relaxed);
-            frame_limit = static_cast<int>((std::min)(limit, std::uint32_t{SNAKEHEAD_VM_FRAMES - 1})) + 1;
+            frame_limit = static_cast<int>((std::min)(limit, std::uint32_t{SNAKEHEAD_VM_MOST_FRAMES - 1})) + 1;
             frame_last = &frames[frame_limit - 1];
         }
 #endif
