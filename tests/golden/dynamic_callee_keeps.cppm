@@ -46,7 +46,7 @@ struct Node : Object {
 
     Any swap(Any other);
 
-    Any many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn_more);
+    list<Any> many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn_more);
 
     SNK_SMALL list<Any> defaulted(Any a, Any b = Any(), Any c = py::box(str("c")));
 
@@ -75,7 +75,6 @@ struct Holder : Object {
 };
 
 inline Any box{};
-inline bool snk_h_set_box{};
 
 // L10: def churn(n):
 Int churn(Int n);
@@ -204,7 +203,7 @@ inline const py::dyn::Method snk_dyn_Node_methods_[] = {
          const auto a1_ = py::dyn::to_tuple(a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("z"))) : a[2]);
         const auto a3_ = py::dyn::to_dict(a[3]); if (py::raised()) return Any();
-        return static_cast<Node*>(o)->many(a[0], a1_, a2_, a3_); }},
+        return py::box(static_cast<Node*>(o)->many(a[0], a1_, a2_, a3_)); }},
     {"defaulted", snk_dyn_Node_params4_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);

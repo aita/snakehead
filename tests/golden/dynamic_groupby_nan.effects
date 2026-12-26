@@ -1,7 +1,7 @@
 [../../stdlib/itertools.py]
 [../../stdlib/_dyn_itertools.py]
 _Groups.__init__: noraise; noalloc
-_Groups.advance: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 70 runs a dynamic operation, which may do anything
+_Groups.advance: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 70 runs a dynamic operation, which may do anything
 _Groups.in_group: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 79 runs a dynamic operation, which may do anything
 _grouper: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 82 is a generator, whose call allocates its frame
 groupby: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 88 is a generator, whose call allocates its frame

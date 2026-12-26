@@ -38,13 +38,13 @@ f 105 127 36 <lambda>
 144 27 xs = [1, 2, 3]
 148 28 print([1, 2, 3][a])
 164 29 print(xs[a], "abc"[a], (4, 5)[a], xs[a:])
-186 30 xs[a] = 9
-187 31 xs[At(0)] += 5
-194 32 print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
-218 33 attempt(lambda: xs[At(7)])
-219 34 attempt(lambda: xs[pick("a")])
-220 35 attempt(lambda: "abc"[pick(1.5)])
-221 36 attempt(lambda: [1, 2][pick(None)])
-f 131 222 25 main
-225 39 main()
-f 226 230 1 <module>
+185 30 xs[a] = 9
+186 31 xs[At(0)] += 5
+193 32 print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
+217 33 attempt(lambda: xs[At(7)])
+218 34 attempt(lambda: xs[pick("a")])
+219 35 attempt(lambda: "abc"[pick(1.5)])
+220 36 attempt(lambda: [1, 2][pick(None)])
+f 131 221 25 main
+224 39 main()
+f 225 229 1 <module>

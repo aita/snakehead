@@ -161,10 +161,14 @@ inline Any snk_u_Zudyncls_ColorZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_ColorZd_RED{};
 inline Any c{};
 inline Any d{};
+inline bool snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_ColorZd_RED{};
 inline Any a{};
 inline Any b{};
-inline Any s{};
+inline bool snk_h_set_a{};
+inline bool snk_h_set_b{};
 inline bool snk_h_set_d{};
+inline Any s{};
 
 // L59: def use(xs):
 Any use(Any xs);

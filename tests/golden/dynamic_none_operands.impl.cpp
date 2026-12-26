@@ -100,7 +100,8 @@ SNK_SMALL Any by_property(Any q)
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_at_1{"at"};  SNK_ROOTS(q, (Any) tmp_1);
     // L31: return q.xs[q.at]
-    Any tmp_1 = py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+    Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
     Any tmp_2 = py::dyn::getattr(site_at_1, q);  SNK_DROP(q); SNK_CHECK(31);
     Any tmp_3 = py::dyn::getitem(tmp_1, tmp_2);  SNK_CHECK(31);
     return tmp_3;
@@ -111,9 +112,10 @@ SNK_SMALL Any by_sum(Any q, Any a, Any c)
 {
     SNK_DEF("by_sum", 34, Any);
 
-    static constinit const py::dyn::Site site_xs_1{"xs"};  SNK_ROOTS(a, c, (Any) tmp_1);
+    static constinit const py::dyn::Site site_xs_1{"xs"};  SNK_ROOTS(q, a, c, (Any) tmp_1);
     // L35: return q.xs[a + c]
-    Any tmp_1 = py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+    Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_DROP(q); SNK_CHECK_GC(35);
     Any tmp_2 = py::dyn::add(a, c);  SNK_DROP(a, c); SNK_CHECK(35);
     Any tmp_3 = py::dyn::getitem(tmp_1, tmp_2);  SNK_CHECK(35);
     return tmp_3;
@@ -124,9 +126,10 @@ SNK_SMALL Any by_object(Any q)
 {
     SNK_DEF("by_object", 38, Any);
 
-    static constinit const py::dyn::Site site_xs_1{"xs"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_xs_1{"xs"};  SNK_ROOTS(q, (Any) tmp_1, (Any) tmp_2);
     // L39: return q.xs[ONE + 1]
-    Any tmp_1 = py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_DROP(q); SNK_CHECK_GC(39);
     Any tmp_2 = py::dyn::add(py::box(dynamic_none_operands::ONE), py::box(Int(1)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
     Any tmp_3 = py::dyn::getitem(tmp_1, tmp_2);  SNK_CHECK(39);
@@ -144,9 +147,11 @@ SNK_SMALL Any by_unset(Any q)
     Any i = py::dyn::unbound();  SNK_ROOTS(q, i, (Any) tmp_1, (Int) tmp_3);
     // L43: if q.xs is not None and len(q.xs) > 5:
     //          i = 1
-    Any tmp_1 = py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
     if (!tmp_1.is_none()) {
-        Any tmp_2 = py::dyn::getattr(site_xs_2, q);  SNK_CHECK(43);
+        Any tmp_2 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+                : py::dyn::getattr(site_xs_2, q);  SNK_CHECK(43);
         Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(43);
         if (tmp_3 > 5) {
             i = py::box(Int(1));  SNK_KEEP(i); SNK_GC();
@@ -154,7 +159,8 @@ SNK_SMALL Any by_unset(Any q)
     }
             SNK_DROP(tmp_1); SNK_GC();
     // L45: return q.xs[i]
-    Any tmp_4 = py::dyn::getattr(site_xs_3, q);  SNK_DROP(q); SNK_CHECK(45);
+    Any tmp_4 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_3, q);  SNK_DROP(q); SNK_CHECK(45);
     Any tmp_5 = py::dyn::bound(i, "i");  SNK_DROP(i); SNK_CHECK(45);
     Any tmp_6 = py::dyn::getitem(tmp_4, tmp_5);  SNK_CHECK(45);
     return tmp_6;
@@ -168,10 +174,11 @@ SNK_SMALL Any by_slice(Any q, Any a, Any b)
     static constinit const py::dyn::Site site_xs_1{"xs"};
             SNK_ROOTS(q, a, b, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L49: return q.xs[a * b:b]
-    Any tmp_1 = py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
-    Any tmp_2 = py::dyn::mul(a, b);  SNK_KEEP(tmp_2); SNK_CHECK(49);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(44), "", {tmp_1, tmp_2, b, Any()});
-            SNK_KEEP(tmp_3); SNK_DROP(a, b, q, tmp_1, tmp_2); SNK_CHECK_GC(49);
+    Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_DROP(q); SNK_CHECK_GC(49);
+    Any tmp_2 = py::dyn::mul(a, b);  SNK_KEEP(tmp_2); SNK_DROP(a); SNK_CHECK(49);
+    Any tmp_3 = py::dyn::getslice(tmp_1, tmp_2, b, Any());
+            SNK_KEEP(tmp_3); SNK_DROP(b, tmp_1, tmp_2); SNK_CHECK_GC(49);
     return tmp_3;
 }
 
@@ -185,12 +192,14 @@ Any by_loop(Any q)
     // L53: return [q.xs[i] for i in range(2)], q.xs[-1]
     list<Any> comp;  SNK_ROOTS(q, comp, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC();
-        Any tmp_1 = py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK(53);
+        Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+                : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK(53);
         Any tmp_2 = py::dyn::getitem(tmp_1, py::box(Int(i)));  SNK_DROP(tmp_1); SNK_CHECK(53);
         comp.append(tmp_2);  SNK_CHECK(53);
     }
     Any tmp_3 = py::box(comp);  SNK_KEEP(tmp_3); SNK_DROP(comp); SNK_GC();
-    Any tmp_4 = py::dyn::getattr(site_xs_2, q);  SNK_KEEP(tmp_4); SNK_DROP(q); SNK_CHECK(53);
+    Any tmp_4 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_2, q);  SNK_KEEP(tmp_4); SNK_DROP(q); SNK_CHECK(53);
     Any tmp_5 = py::dyn::getitem(tmp_4, py::box(Int(-1)));
             SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(53);
     return py::box(std::pair<Any, Any>{tmp_3, tmp_5});
@@ -206,11 +215,13 @@ SNK_SMALL Any store(Any q)
     static constinit const py::dyn::Site site_xs_2{"xs"};  SNK_ROOTS(q, (Any) snk_u, (Any) tmp_1);
     // L57: q.xs[q.at] = 5
     Any snk_u = py::box(Int(5));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK(57);
+    Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK(57);
     Any tmp_2 = py::dyn::getattr(site_at_1, q);  SNK_CHECK(57);
     py::dyn::setitem(tmp_1, tmp_2, snk_u);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(57);
     // L58: return q.xs
-    Any tmp_3 = py::dyn::getattr(site_xs_2, q);  SNK_CHECK(58);
+    Any tmp_3 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_2, q);  SNK_CHECK(58);
     return tmp_3;
 }
 
@@ -223,7 +234,8 @@ SNK_SMALL void store_sum(Any q, Any a, Any c)
             SNK_ROOTS(q, a, c, (Any) snk_u, (Any) tmp_1);
     // L62: q.xs[a + c] = 1
     Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_DROP(q); SNK_CHECK(62);
+    Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_DROP(q); SNK_CHECK(62);
     Any tmp_2 = py::dyn::add(a, c);  SNK_DROP(a, c); SNK_CHECK(62);
     py::dyn::setitem(tmp_1, tmp_2, snk_u);  SNK_CHECK(62);
 }
@@ -237,7 +249,8 @@ Any change(Any q)
     static constinit const py::dyn::Site site_at_1{"at"};
     static constinit const py::dyn::Site site_xs_2{"xs"};
             SNK_ROOTS(q, (Any) object66_4, (Any) key66_9, (Any) aug_item66_4);
-    Any object66_4 = py::dyn::getattr(site_xs_1, q);  SNK_KEEP(object66_4); SNK_CHECK_GC(66);
+    Any object66_4 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(object66_4); SNK_CHECK_GC(66);
     Any key66_9 = py::dyn::getattr(site_at_1, q);  SNK_KEEP(key66_9); SNK_CHECK(66);
     Any aug_item66_4 = py::dyn::getitem(object66_4, key66_9);
             SNK_KEEP(aug_item66_4); SNK_CHECK(66);
@@ -246,7 +259,8 @@ Any change(Any q)
     py::dyn::setitem(object66_4, key66_9, aug_item66_4);
             SNK_DROP(aug_item66_4, key66_9, object66_4); SNK_CHECK(66);
     // L67: return q.xs
-    Any tmp_1 = py::dyn::getattr(site_xs_2, q);  SNK_CHECK(67);
+    Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_2, q);  SNK_CHECK(67);
     return tmp_1;
 }
 
@@ -256,8 +270,9 @@ SNK_SMALL void change_sum(Any q, Any a, Any c)
     SNK_DEF("change_sum", 70, void);
 
     static constinit const py::dyn::Site site_xs_1{"xs"};
-            SNK_ROOTS(a, c, (Any) object71_4, (Any) key71_9, (Any) aug_item71_4);
-    Any object71_4 = py::dyn::getattr(site_xs_1, q);  SNK_KEEP(object71_4); SNK_CHECK_GC(71);
+            SNK_ROOTS(q, a, c, (Any) object71_4, (Any) key71_9, (Any) aug_item71_4);
+    Any object71_4 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(object71_4); SNK_DROP(q); SNK_CHECK_GC(71);
     Any key71_9 = py::dyn::add(a, c);  SNK_KEEP(key71_9); SNK_DROP(a, c); SNK_CHECK(71);
     Any aug_item71_4 = py::dyn::getitem(object71_4, key71_9);
             SNK_KEEP(aug_item71_4); SNK_CHECK(71);
@@ -275,11 +290,13 @@ SNK_SMALL Any remove(Any q)
     static constinit const py::dyn::Site site_at_1{"at"};
     static constinit const py::dyn::Site site_xs_2{"xs"};  SNK_ROOTS(q, (Any) tmp_1, (Any) tmp_2);
     // L75: del q.xs[q.at]
-    Any tmp_1 = py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+    Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
     Any tmp_2 = py::dyn::getattr(site_at_1, q);  SNK_KEEP(tmp_2); SNK_CHECK(75);
     py::dyn::run(py::dyn::Op(46), "", {tmp_1, tmp_2});  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(75);
     // L76: return q.xs
-    Any tmp_3 = py::dyn::getattr(site_xs_2, q);  SNK_CHECK(76);
+    Any tmp_3 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_2, q);  SNK_CHECK(76);
     return tmp_3;
 }
 
@@ -291,7 +308,8 @@ SNK_SMALL void remove_sum(Any q, Any a, Any c)
     static constinit const py::dyn::Site site_xs_1{"xs"};
             SNK_ROOTS(q, a, c, (Any) tmp_1, (Any) tmp_2);
     // L80: del q.xs[a + c]
-    Any tmp_1 = py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
+    Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
+            : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
     Any tmp_2 = py::dyn::add(a, c);  SNK_KEEP(tmp_2); SNK_CHECK(80);
     py::dyn::run(py::dyn::Op(46), "", {tmp_1, tmp_2});
             SNK_DROP(a, c, q, tmp_1, tmp_2); SNK_CHECK_GC(80);

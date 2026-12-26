@@ -3,14 +3,14 @@ file itertools.cppm ../../stdlib/itertools.py
 file itertools.impl.cpp ../../stdlib/itertools.py
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 32 57 class _Groups:
-67 82 def _grouper(g, id):
-106 88 def groupby(iterable, key=None):
-g 180
-181 88 def groupby(iterable, key=None):
-g 183
-184 88 def groupby(iterable, key=None):
-g 186
-187 88 def groupby(iterable, key=None):
+66 82 def _grouper(g, id):
+105 88 def groupby(iterable, key=None):
+g 179
+180 88 def groupby(iterable, key=None):
+g 182
+183 88 def groupby(iterable, key=None):
+g 185
+186 88 def groupby(iterable, key=None):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 32 58 def __init__(self, it, key):
 34 59 self.it = it
@@ -23,29 +23,29 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 41 67 self.more = True
 45 69 def advance(self):
 49 70 value = next(self.it, _missing)
-62 71 if value is _missing:
-68 72 self.more = False
-70 74 self.value = value
-72 75 self.now = value if self.key is None else self.key(value)
-80 76 self.same = False
-85 78 def in_group(self):
-90 79 return self.more and (self.same or self.target == self.now)
-118 83 while g.id == id and g.in_group():
-130 84 yield g.value
-136 85 g.advance()
+58 71 if value is _missing:
+62 72 self.more = False
+64 74 self.value = value
+66 75 self.now = value if self.key is None else self.key(value)
+74 76 self.same = False
+79 78 def in_group(self):
+84 79 return self.more and (self.same or self.target == self.now)
+112 83 while g.id == id and g.in_group():
+127 84 yield g.value
+134 85 g.advance()
 176 89 """make an iterator that returns consecutive keys and groups from the iterable
 178 98 g = _Groups(iter(iterable), key)
 180 99 g.advance()
-188 100 while g.more:
-194 101 g.id += 1
-201 102 g.target = g.now
-203 103 g.same = True
-205 104 yield (g.target, _grouper(g, g.id))
-217 105 while g.in_group():
-222 106 g.advance()
-249 0 
-256 11 _missing = object()
-264 0 
+190 100 while g.more:
+197 101 g.id += 1
+208 102 g.target = g.now
+214 103 g.same = True
+219 104 yield (g.target, _grouper(g, g.id))
+233 105 while g.in_group():
+240 106 g.advance()
+269 0 
+276 11 _missing = object()
+282 0 
 file dynamic_groupby_nan.cppm dynamic_groupby_nan.py
 27 7 class Never:
 58 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))

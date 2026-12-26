@@ -2923,33 +2923,32 @@ l 1999 2003
 2053 44 tempdir: str | None = None
 2058 19 import os
 file io_dynamic_stored.cppm io_dynamic_stored.py
-30 8 class Out:
-g 82
-83 8 class Out:
+29 8 class Out:
+g 84
+85 8 class Out:
 file io_dynamic_stored.impl.cpp io_dynamic_stored.py
-34 9 def __init__(self, s):
-41 10 self.write = s.append
-44 11 self.read = s.pop
-46 12 self.close = 3
-f 35 47 9 __init__
-50 15 def write(p, text):
-55 16 return open(p, "w").write(text)
-f 51 77 15 write
-80 19 def put(o, n):
-84 20 setattr(o, n, 1)
-f 81 85 19 put
-88 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
-105 4 import os
-106 5 import tempfile
-107 0 
-119 23 with tempfile.TemporaryDirectory() as d:
-130 24 p = os.path.join(d, "t.txt")
-138 25 print(write(p, "one\ntwo\n"), os.path.getsize(p))
-152 26 print(open(p).read(), open(p).readlines())
-184 27 o = Out([4, 5])
-188 28 o.write(6)
-190 29 put(o, "size")
-192 30 print(o.read(), o.size, o.close)
-l 125 202
-f 89 203 1 <module>
-207 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
+33 9 def __init__(self, s):
+40 10 self.write = s.append
+43 11 self.read = s.pop
+45 12 self.close = 3
+f 34 46 9 __init__
+49 15 def write(p, text):
+59 16 return open(p, "w").write(text)
+f 50 71 15 write
+74 19 def put(o, n):
+78 20 setattr(o, n, 1)
+f 75 80 19 put
+83 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
+97 4 import os
+98 5 import tempfile
+108 23 with tempfile.TemporaryDirectory() as d:
+121 24 p = os.path.join(d, "t.txt")
+130 25 print(write(p, "one\ntwo\n"), os.path.getsize(p))
+139 26 print(open(p).read(), open(p).readlines())
+171 27 o = Out([4, 5])
+177 28 o.write(6)
+180 29 put(o, "size")
+183 30 print(o.read(), o.size, o.close)
+l 114 192
+f 84 193 1 <module>
+197 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""

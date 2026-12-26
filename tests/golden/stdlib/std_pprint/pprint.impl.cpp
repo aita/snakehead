@@ -1694,14 +1694,9 @@ SNK_SMALL void pprint(Any object, Any stream, Int indent, Int width, Optional<In
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_pprint_1{"pprint"};
-<<<<<<< HEAD
     Any printer = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), object, stream, indent, width, depth, printer);
-=======
-    Any printer = py::dyn::unbound();  SNK_CHECK(67);
             SNK_ROOTS_IN(py::ctx(), object, stream, indent, width, depth, printer,
                     (PrettyPrinter*) prettyprinter_1);
->>>>>>> a879d0893
     // L68: printer = PrettyPrinter(
     //          stream=stream, indent=indent, width=width, depth=depth,
     //          compact=compact, sort_dicts=sort_dicts,

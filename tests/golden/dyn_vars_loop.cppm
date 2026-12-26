@@ -155,6 +155,8 @@ inline Any snk_u_Zudyncls_MZd_z{};
 inline Any n{};
 inline Any m{};
 inline Any k{};
+inline bool snk_h_set_n{};
+inline bool snk_h_set_m{};
 inline bool snk_h_set_k{};
 inline Any name{};
 inline bool snk_h_set_name{};

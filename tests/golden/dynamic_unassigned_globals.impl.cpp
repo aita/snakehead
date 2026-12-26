@@ -130,21 +130,11 @@ Any t(Any f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF_LEAF("<lambda>", 59, Any);
-
-    // L59: n
-    SNK_REQUIRE(py::var_is_set(dynamic_unassigned_globals::snk_h_set_n, py::FaultKind::NameError,
-            "name 'n' is not defined"), 59);
     return dynamic_unassigned_globals::n;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF_LEAF("<lambda>", 65, Any);
-
-    // L65: zz
-    SNK_REQUIRE(py::var_is_set(dynamic_unassigned_globals::snk_h_set_zz, py::FaultKind::NameError,
-            "name 'zz' is not defined"), 65);
     return dynamic_unassigned_globals::zz;
 }
 
@@ -195,8 +185,8 @@ void snk_h_top()
                     (Any) _dyn_item_33_0_item_1, (str) tmp_6, (Any) tmp_8, (Any) unicode2_3,
                     (Any) tmp_9, (Any) unicode2_4, (Any) tmp_10, (Int) tmp_11, (Any) w_2,
                     (Any) tmp_13, (str) tmp_14, (Any) tmp_15, (Any) tried_4, (Any) count_1,
-                    (Any) n_1, (list<Any>) comp, (Any) held59, (Any) result_1, (list<Any>) comp_2,
-                    (str) tmp_17, (Any) zz_3, (Any) held65, (Any) tmp_18, (Any) held65_2,
+                    (Any) held59, (list<Any>) comp, (Any) held59_2, (Any) result_1,
+                    (list<Any>) comp_2, (str) tmp_17, (Any) held65, (Any) tmp_18, (Any) held65_2,
                     (Any) tmp_19, (Any) held75, (Any) tmp_20, (Any) held75_2, (str) tmp_21,
                     (Any) snk_u, (Any) tmp_22, (Any) tmp_23, (str) tmp_24, (Any) held81,
                     (Any) held81_2, (Any) snk_u_1, (Any) tmp_25, (Any) held81_3);
@@ -322,27 +312,23 @@ void snk_h_top()
     py::print(count_1);  SNK_CHECK_GC(55);
     while (true) {  SNK_GC_POLL(56);
         dynamic_unassigned_globals::n = py::stored_global<Any>(py::box(Int(1)));
-        dynamic_unassigned_globals::snk_h_set_n = true;
         break;
     }
     // L59: print(n, [n for _ in range(2)], (lambda: n)())
-    Any n_1 = dynamic_unassigned_globals::n;  SNK_KEEP(n_1);
+    Any held59 = dynamic_unassigned_globals::n;  SNK_KEEP(held59);
     list<Any> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu59_9 = 0; ZuZu59_9 < 2; ZuZu59_9++) {  SNK_GC();
-        Any n_2 = dynamic_unassigned_globals::n;
-        comp.append(n_2);  SNK_CHECK(59);
+        comp.append(dynamic_unassigned_globals::n);  SNK_CHECK(59);
     }
-    Any held59 = py::box(comp);  SNK_KEEP(held59); SNK_GC();
+    Any held59_2 = py::box(comp);  SNK_KEEP(held59_2); SNK_GC();
     Any result_1 = lambda_closure_0{}();  SNK_KEEP(result_1); SNK_CHECK_GC(59);
-    py::print_in_turn(n_1, held59, result_1);  SNK_CHECK_GC(59);
+    py::print_in_turn(held59, held59_2, result_1);  SNK_CHECK_GC(59);
     SNK_TRY {
         // L61: print([zz for _ in range(1)])
         list<Any> comp_2;  SNK_KEEP(comp_2);
         for (std::int64_t ZuZu61_10 = 0; ZuZu61_10 < 1; ZuZu61_10++) {  SNK_GC();
-            Any zz_1 = dynamic_unassigned_globals::zz;
-            Any tmp_16 = py::dyn::defined(zz_1, "zz");  SNK_CHECK(61);
-            Any zz_2 = tmp_16;
-            comp_2.append(zz_2);  SNK_CHECK(61);
+            Any tmp_16 = py::dyn::defined(dynamic_unassigned_globals::zz, "zz");  SNK_CHECK(61);
+            comp_2.append(tmp_16);  SNK_CHECK(61);
         }
         py::print(py::box(comp_2));  SNK_DROP(comp_2); SNK_CHECK_GC(61);
     } SNK_EXCEPT(NameError, e) {
@@ -351,10 +337,8 @@ void snk_h_top()
         py::print(tmp_17);  SNK_DROP(tmp_17); SNK_CHECK_GC(63);
     } SNK_END_TRY
     dynamic_unassigned_globals::zz = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_unassigned_globals::snk_h_set_zz = true;
     // L65: print(zz, tried(lambda: zz))
-    Any zz_3 = dynamic_unassigned_globals::zz;  SNK_KEEP(zz_3);
-    Any held65 = zz_3;  SNK_KEEP(held65);
+    Any held65 = dynamic_unassigned_globals::zz;  SNK_KEEP(held65);
     Any tmp_18 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
@@ -402,7 +386,9 @@ void snk_h_top()
     dynamic_unassigned_globals::snk_h_set_sign = true;
     // L81: print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
     Any held81 = dynamic_unassigned_globals::a;  SNK_KEEP(held81);
-    Any held81_2 = py::dyn::callmethod(site_go_2, dynamic_unassigned_globals::a, {});
+    Any held81_2 = py::dyn::is_exactly_plainly<A>(dynamic_unassigned_globals::a)
+            ? py::dyn::as_a<A>(dynamic_unassigned_globals::a)->go()
+            : py::dyn::callmethod(site_go_2, dynamic_unassigned_globals::a, {});
             SNK_KEEP(held81_2); SNK_CHECK(81);
     Any snk_u_1 = py::box(list<Any>{py::box(Int(3)), py::box(Int(1))});
             SNK_KEEP(snk_u_1); SNK_GC();
@@ -414,10 +400,10 @@ void snk_h_top()
             SNK_KEEP(tmp_25); SNK_CHECK_GC(81);
     Any held81_3 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u_1, tmp_25});
             SNK_KEEP(held81_3);
-            SNK_DROP(count_1, n_1, result_1, comp, held59, held65_2, held65, held75_2);
+            SNK_DROP(count_1, result_1, comp, held59, held59_2, held65_2, held65, held75_2);
             SNK_DROP(held75, snk_u_1, tmp_1, tmp_10, tmp_15, tmp_18, tmp_19, tmp_2);
             SNK_DROP(tmp_20, tmp_25, tmp_4, tmp_9, tried_1, tried_2, tried_3, tried_4);
-            SNK_DROP(unicode2_3, unicode2_4, zz_3); SNK_CHECK_GC(81);
+            SNK_DROP(unicode2_3, unicode2_4); SNK_CHECK_GC(81);
     py::print_in_turn(held81, held81_2, held81_3);
             SNK_DROP(held81_3, held81, held81_2); SNK_CHECK_GC(81);
 }

@@ -129,17 +129,8 @@ struct outer final : Generator<Any, Any, Any> {
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
     Any g;
-<<<<<<< HEAD
     Any r;
-    Any _dyn_from_result_20_8;
-    Any _dyn_from_it_20_8;
-    Int _dyn_from_kind_20_8;
-    Any _dyn_from_value_20_8;
-    Any _dyn_from_sent_20_8;
-=======
     Any snk_h_from_it;
-    Any r;
->>>>>>> a879d0893
     Any tmp_1;
     bool tmp_2;
     Generator<Any, Any, Any>* inner_1 = nullptr;
@@ -238,24 +229,10 @@ struct two final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any x;
     Any b;
-<<<<<<< HEAD
     Any a;
-    Any _dyn_from_result_97_8;
-    Any _dyn_from_it_97_8;
-    Int _dyn_from_kind_97_8;
-    Any _dyn_from_value_97_8;
-    Any _dyn_from_sent_97_8;
-    Any tmp_1;
-    Any tmp_2;
-    Int tmp_3;
-    Iterator<Any>* tmp_4 = nullptr;
-=======
     Any snk_h_from_it;
     Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    bool tmp_4;
->>>>>>> a879d0893
+    bool tmp_2;
     dynamic_yield_from::flat* inner_1 = nullptr;
     Generator<Any, Any, Any>* inner_2 = nullptr;
 

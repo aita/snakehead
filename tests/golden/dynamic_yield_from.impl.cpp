@@ -270,11 +270,7 @@ bool outer::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-<<<<<<< HEAD
         r = py::dyn::unbound();
-        _dyn_from_result_20_8 = Any();  SNK_GC();
-=======
->>>>>>> a879d0893
         // L20: yield from g
         tmp_1 = py::dyn::iterator_of(g);  SNK_GC();
         if (py::raised()) {
@@ -607,24 +603,15 @@ bool two::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-<<<<<<< HEAD
-        _dyn_from_it_97_8 = tmp_1;
+        snk_h_from_it = tmp_1;
         // L97: yield from x
-        tmp_2 = py::box(py::dyn::delegates(_dyn_from_it_97_8));  SNK_GC();
-=======
-        snk_h_from_it = tmp_3;
-        // L97: yield from x
-        tmp_4 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
->>>>>>> a879d0893
+        tmp_2 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 97);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-<<<<<<< HEAD
-        tmp_3 = py::dyn::to_int(tmp_2);
-=======
-        if (!tmp_4) {
+        if (!tmp_2) {
             snk_h_from_it = py::dyn::from_generator(
                     py::make<::snk::_dyn_builtins::delegate_>(snk_h_from_it));  SNK_GC();
         }
@@ -638,61 +625,12 @@ bool two::snk_h_step(Any& out)
             return true;
         }
                 SNK_KEEP(out); SNK_GC();
->>>>>>> a879d0893
         if (py::raised()) {
             py::tb_here(&fn_, 97);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-<<<<<<< HEAD
-        _dyn_from_kind_97_8 = tmp_3;
-        if (_dyn_from_kind_97_8 == 1) {
-            _dyn_from_it_97_8 = py::dyn::from_generator(
-                    py::make<::snk::_dyn_builtins::delegate_>(_dyn_from_it_97_8));  SNK_GC();
-        }
-        if (_dyn_from_kind_97_8 == 0) {
-            // L97: yield from x
-            tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_dyn_from_it_97_8}));
-                    SNK_GC();
-            if (py::raised()) {
-                py::tb_here(&fn_, 97);  SNK_GC();
-                state = -1;
-                return py::raised_out(this);
-            }
-            generator_1 = tmp_4;
-        case 2:;
-            if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-                state = 2;
-                return true;
-            }
-                    SNK_GC();
-            if (py::raised()) {
-                py::tb_here(&fn_, 97);  SNK_GC();
-                state = -1;
-                return py::raised_out(this);
-            }
-        } else {
-            // L97: yield from x
-            inner_2 = py::dyn::to_generator(_dyn_from_it_97_8);  SNK_GC();
-        case 3:;
-            inner_2->sent = sent;
-            sent = py::none_value<decltype(sent)>();  SNK_GC();
-            if (py::delegate(inner_2, out)) {  SNK_KEEP(out);
-                state = 3;
-                return true;
-            }
-                    SNK_KEEP(out); SNK_GC();
-            if (py::raised()) {
-                py::tb_here(&fn_, 97);  SNK_GC();
-                state = -1;
-                return py::raised_out(this);
-            }
-            _dyn_from_result_97_8 = inner_2->returned;
-        }
-        b = _dyn_from_result_97_8;
-=======
         b = inner_2->returned;
->>>>>>> a879d0893
         // L98: return a, b
         returned = py::box(std::pair<Any, Any>{a, b});  SNK_GC();
         state = -1;
@@ -1071,8 +1009,8 @@ void snk_h_top()
                     (const py::Descriptor*) c_2, (const py::Descriptor*) tcall_type_2, (Any) g_4,
                     (Any) tmp_24, (Any) tmp_25, (tuple_of<Any>) _dyn_vs, (Any) use_9,
                     (It*) tcall_value_3, (const py::Descriptor*) c_3,
-                    (const py::Descriptor*) tcall_type_3, (Any) g_5, (Any) tmp_26, (Any) tmp_27),
-                    ((Any) tmp_28));
+                    (const py::Descriptor*) tcall_type_3, (Any) g_5, (Any) g_6, (Any) tmp_26),
+                    ((Any) tmp_27, (Any) tmp_28));
     // L67: for f in (outer, drop):
     //          print(use(f(gen()), "a", None, KeyError("k"), 3, 4, 5, 6))
     //          print(use(f(gen()), "a", ValueError("k"), 3))
@@ -1189,15 +1127,10 @@ void snk_h_top()
             Any g_1 = dynamic_yield_from::g;  SNK_KEEP(g_1);
             py::dyn::run(py::dyn::Op(42), "", {g_1});  SNK_CHECK(76);
             // L77: print(g.close())
-<<<<<<< HEAD
             Any g_2 = dynamic_yield_from::g;  SNK_KEEP(g_2);
-            Any tmp_22 = py::dyn::callmethod(site_close_1, g_2, {});
-=======
-            Any tmp_22 = py::dyn::is_exactly_plainly<It2>(dynamic_yield_from::g)
-                    ? (py::dyn::as_a<It2>(dynamic_yield_from::g)->close() , Any())
-                    : py::dyn::callmethod(site_close_1, dynamic_yield_from::g, {});
->>>>>>> a879d0893
-                    SNK_KEEP(tmp_22); SNK_CHECK(77);
+            Any tmp_22 = py::dyn::is_exactly_plainly<It2>(g_2)
+                    ? (py::dyn::as_a<It2>(g_2)->close() , Any())
+                    : py::dyn::callmethod(site_close_1, g_2, {});  SNK_KEEP(tmp_22); SNK_CHECK(77);
             py::print(tmp_22);  SNK_CHECK(77);
             // L78: print(list(g))
             Any g_3 = dynamic_yield_from::g;  SNK_KEEP(g_3);
@@ -1274,28 +1207,20 @@ void snk_h_top()
                         82);
             }
             dynamic_yield_from::g = py::stored_global<Any>(
-<<<<<<< HEAD
                     py::dyn::from_generator(py::make<dynamic_yield_from::drop>(
                     py::box(tcall_value_3))));
             dynamic_yield_from::snk_h_set_g = true;
             // L83: next(g)
             Any g_5 = dynamic_yield_from::g;  SNK_KEEP(g_5);
-            py::dyn::run(py::dyn::Op(42), "", {g_5});
-                    SNK_DROP(_dyn_vs, c_1, c_2, c_3, g_4, g_5, tcall_type, tcall_type_2);
-                    SNK_DROP(tcall_type_3, tcall_value, tcall_value_2, tcall_value_3, tmp_24);
-                    SNK_DROP(tmp_25, use_8, use_9); SNK_CHECK(83);
+            py::dyn::run(py::dyn::Op(42), "", {g_5});  SNK_CHECK(83);
             // L84: g.close()
-            Any g_6 = dynamic_yield_from::g;  SNK_DROP(g);
-            py::dyn::callmethod(site_close_2, g_6, {});  SNK_CHECK(84);
-=======
-                    py::dyn::from_generator(py::make<dynamic_yield_from::drop>(tmp_28)));
-            py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from::g});  SNK_CHECK(83);
-            static_cast<void>(py::dyn::is_exactly_plainly<It2>(dynamic_yield_from::g)
-                    ? (py::dyn::as_a<It2>(dynamic_yield_from::g)->close() , Any())
-                    : py::dyn::callmethod(site_close_2, dynamic_yield_from::g, {}));
-                    SNK_DROP(_dyn_c_79_0_1, _dyn_vs, g, g_1, tmp_24, tmp_25, tmp_26, tmp_27);
-                    SNK_DROP(tmp_28, use_8, use_9); SNK_CHECK(84);
->>>>>>> a879d0893
+            Any g_6 = dynamic_yield_from::g;  SNK_KEEP(g_6);
+            static_cast<void>(py::dyn::is_exactly_plainly<It2>(g_6)
+                    ? (py::dyn::as_a<It2>(g_6)->close() , Any())
+                    : py::dyn::callmethod(site_close_2, g_6, {}));
+                    SNK_DROP(_dyn_vs, c_1, c_2, c_3, g, g_4, g_5, g_6);
+                    SNK_DROP(tcall_type, tcall_type_2, tcall_type_3, tcall_value, tcall_value_2);
+                    SNK_DROP(tcall_value_3, tmp_24, tmp_25, use_8, use_9); SNK_CHECK(84);
         }
     }
 
@@ -1403,17 +1328,8 @@ void outer::trace_fields(py::Tracer& t) const
 {
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->g);
-<<<<<<< HEAD
     py::trace(t, this->r);
-    py::trace(t, this->_dyn_from_result_20_8);
-    py::trace(t, this->_dyn_from_it_20_8);
-    py::trace(t, this->_dyn_from_kind_20_8);
-    py::trace(t, this->_dyn_from_value_20_8);
-    py::trace(t, this->_dyn_from_sent_20_8);
-=======
     py::trace(t, this->snk_h_from_it);
-    py::trace(t, this->r);
->>>>>>> a879d0893
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->inner_1);
@@ -1464,20 +1380,10 @@ void two::trace_fields(py::Tracer& t) const
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->x);
     py::trace(t, this->b);
-<<<<<<< HEAD
     py::trace(t, this->a);
-    py::trace(t, this->_dyn_from_result_97_8);
-    py::trace(t, this->_dyn_from_it_97_8);
-    py::trace(t, this->_dyn_from_kind_97_8);
-    py::trace(t, this->_dyn_from_value_97_8);
-    py::trace(t, this->_dyn_from_sent_97_8);
-=======
     py::trace(t, this->snk_h_from_it);
->>>>>>> a879d0893
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
     py::trace(t, this->inner_1);
     py::trace(t, this->inner_2);
 }

@@ -6,10 +6,10 @@ def named(first: Any, _dyn_rest: tuple[Any, ...], sep: Any, _dyn_more: dict[str,
 def total(n: int, xs: tuple[int, ...]) -> int: may raise RecursionError; may allocate; escapes xs
 def two(xs: Any, n: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs, n
 class Log: heap
-  field name: Any
+  field name: str
   field parts: Any
-  def __init__(name: Any, _dyn_parts: tuple[Any, ...]) -> None: may raise RecursionError; noalloc; escapes name, _dyn_parts
-  def add(_dyn_parts: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_parts
+  def __init__(name: str, _dyn_parts: tuple[Any, ...]) -> None: may raise RecursionError; noalloc; escapes name, _dyn_parts
+  def add(_dyn_parts: tuple[Any, ...]) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_parts
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface c76c39e1ef6abc1a053e8bcea99f17e6
+cpp-interface 14c0fb9a02ff86c172a3f493e2a85a36

@@ -25,4 +25,4 @@ class Bag: heap
 def Bag___iter__(self: Bag) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes self
 def $init() -> None: may raise NameError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate
 def $start() -> None: may raise NameError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate
-cpp-interface 56d83b74476ba90359d601ca2caeb599
+cpp-interface bc8954009390cf1d9447e33a4d4c07f8

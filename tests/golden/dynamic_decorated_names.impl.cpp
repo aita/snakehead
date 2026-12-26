@@ -163,13 +163,10 @@ SNK_SMALL Any register_(Any f)
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
-            SNK_ROOTS(f, (Any) snk_u);
+            SNK_ROOTS(f, (Any) tmp_1);
     // L24: registry[f.__name__] = f
-    SNK_REQUIRE(py::var_is_set(dynamic_decorated_names::snk_h_set_registry,
-            py::FaultKind::NameError, "name 'registry' is not defined"), 24);  SNK_GC();
-    Any snk_u = dynamic_decorated_names::registry;  SNK_KEEP(snk_u);
-    Any tmp_1 = py::dyn::getattr(site_name_1, f);  SNK_CHECK(24);
-    py::dyn::setitem(snk_u, tmp_1, f);  SNK_DROP(snk_u); SNK_CHECK(24);
+    Any tmp_1 = py::dyn::getattr(site_name_1, f);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+    py::dyn::setitem(dynamic_decorated_names::registry, tmp_1, f);  SNK_DROP(tmp_1); SNK_CHECK(24);
     // L25: print(f.__qualname__)
     Any tmp_2 = py::dyn::getattr(site_qualname_1, f);  SNK_CHECK(25);
     py::print(tmp_2);  SNK_CHECK_GC(25);
@@ -227,16 +224,14 @@ void snk_h_top()
     dynamic_decorated_names::registry = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) logged_1, (Any) tmp_2, (Any) tmp_3, (Any) logged_2,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) register_1, (Any) held44,
-                    (Any) held44_2, (Any) held44_3, (Any) held44_4, (Any) held44_5,
-                    (Any) registry_1, (Any) held44_6, (str) tmp_7);
+                    (Any) held44_2, (Any) held44_3, (Any) held44_4, (Any) held44_5, (Any) held44_6,
+                    (str) tmp_7);
 
     dynamic_decorated_names::log = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
 
     // L20: registry = {}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
     dynamic_decorated_names::registry = py::stored_global<Any>(tmp_1);  SNK_CHECK(20);
-
-    dynamic_decorated_names::snk_h_set_registry = true;
 
     // L29: logged("> ")
     Any logged_1 = dynamic_decorated_names::logged(py::box(str("> ")), py::box(Int(1)));
@@ -301,11 +296,10 @@ void snk_h_top()
     Any held44_5 = py::dyn::getattr(site_name_1, dynamic_decorated_names::one);
             SNK_KEEP(held44_5); SNK_CHECK(44);
 
-    Any registry_1 = dynamic_decorated_names::registry;  SNK_KEEP(registry_1);
-    Any held44_6 = py::dyn::run(py::dyn::Op(49), "list", {registry_1});
+    Any held44_6 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_decorated_names::registry});
             SNK_KEEP(held44_6);
-            SNK_DROP(logged_1, logged_2, register_1, registry_1, tmp_1, tmp_2, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(44);
+            SNK_DROP(logged_1, logged_2, register_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6); SNK_CHECK_GC(44);
 
     py::print_in_turn(held44, held44_2, held44_3, held44_4, held44_5, held44_6);
             SNK_DROP(held44_2, held44_3, held44_4, held44_5, held44_6, held44); SNK_CHECK_GC(44);

@@ -881,306 +881,6 @@ struct diff_bytes final : Generator<bytes, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-<<<<<<< HEAD
-}  // namespace snk::difflib
-
-namespace snk::difflib {
-
-// L1445: def _line_iterator(diff_lines_iterator):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct _line_iterator final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_append_1{"append"};
-    static inline constinit const py::dyn::Site site_startswith_1{"startswith"};
-    static inline constinit const py::dyn::Site site_startswith_2{"startswith"};
-    static inline constinit const py::dyn::Site site_startswith_3{"startswith"};
-    static inline constinit const py::dyn::Site site_startswith_4{"startswith"};
-    static inline constinit const py::dyn::Site site_startswith_5{"startswith"};
-    static inline constinit const py::dyn::Site site_startswith_6{"startswith"};
-    static inline constinit const py::dyn::Site site_startswith_7{"startswith"};
-    static inline constinit const py::dyn::Site site_startswith_8{"startswith"};
-    static inline constinit const py::dyn::Site site_startswith_9{"startswith"};
-    static inline constinit const py::dyn::Site site_startswith_10{"startswith"};
-    static inline constinit const py::dyn::Site site_startswith_11{"startswith"};
-    static inline constinit const py::dyn::Site site_startswith_12{"startswith"};
-    Any diff_lines_iterator;
-    Any lines;
-    Any num_lines;
-    Any num_blanks_pending;
-    Any num_blanks_to_yield;
-    Any s;
-    Any from_line;
-    Any to_line;
-    Any snk_h_v_line_1464_20;
-    list<str> snk_h_comp_1464_20;
-    std::pair<Any, Any> values_1;
-    Int tmp_1;
-    Any tmp_2;
-    Iterator<Any>* tmp_3 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    Any tmp_4;
-    str tmp_5;
-    Any tmp_6;
-    bool tmp_7;
-    Any tmp_8;
-    bool tmp_9;
-    Any tmp_10;
-    bool tmp_11;
-    Any tmp_13;
-    bool tmp_14;
-    Any tmp_16;
-    bool tmp_17;
-    Any tmp_18;
-    bool tmp_19;
-    Any tmp_20;
-    bool tmp_21;
-    Any tmp_23;
-    bool tmp_24;
-    Any tmp_27;
-    bool tmp_28;
-    Any tmp_31;
-    bool tmp_32;
-    Any tmp_35;
-    bool tmp_36;
-    Any tmp_37;
-    Any _make_line_13;
-    Any _make_line_14;
-    Any tmp_33;
-    Any tmp_34;
-    Any _make_line_12;
-    Any tmp_29;
-    Any _make_line_11;
-    std::pair<Any, Any> values_4;
-    Any tmp_30;
-    std::pair<Any, Any> values_5;
-    Any tmp_25;
-    Any tmp_26;
-    Any _make_line_10;
-    Any tmp_22;
-    Any _make_line_9;
-    Any _make_line_7;
-    Any _make_line_8;
-    Any _make_line_5;
-    Any _make_line_6;
-    Any _make_line_4;
-    std::pair<Any, Any> values_2;
-    Any tmp_15;
-    std::pair<Any, Any> values_3;
-    Any tmp_12;
-    Any _make_line_3;
-    Any _make_line_1;
-    Any _make_line_2;
-    bool tmp_38;
-    Any tmp_39;
-    bool tmp_40;
-    Any tmp_41;
-    Any tmp_42;
-    bool tmp_43;
-    Any tmp_44;
-    Any tmp_45;
-
-    explicit _line_iterator(Any diff_lines_iterator);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L1531: def _line_pair_iterator(line_iterator):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct _line_pair_iterator final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_append_1{"append"};
-    static inline constinit const py::dyn::Site site_append_2{"append"};
-    static inline constinit const py::dyn::Site site_pop_1{"pop"};
-    static inline constinit const py::dyn::Site site_pop_2{"pop"};
-    Any line_iterator;
-    Any fromlines;
-    Any tolines;
-    Any from_line;
-    Any to_line;
-    Any found_diff;
-    Any fromDiff;
-    Any to_diff;
-    Any snk_h_boolop_1555_33;
-    std::pair<Any, Any> values_1;
-    Int tmp_1;
-    bool or_1;
-    Int tmp_2;
-    Any tmp_4;
-    std::pair<Any, Any> values_3;
-    Any tmp_5;
-    std::pair<Any, Any> values_4;
-    bool tmp_6;
-    bool returning = false;
-
-    explicit _line_pair_iterator(Any line_iterator);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L1558: def _mdiff(fromlines, tolines, context=None, linejunk=None, charjunk=IS_CHARACTER_JUNK):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct _mdiff final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = true;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_send_1{"send"};
-    Any fromlines;
-    Any tolines;
-    Any context;
-    Any linejunk;
-    Any charjunk;
-    Any diff_lines_iterator;
-    Any line_pair_iterator;
-    Any lines_to_write;
-    Any index;
-    Any contextLines;
-    Any found_diff;
-    Any from_line;
-    Any to_line;
-    Any i;
-    Any _dyn_from_it_1599_8;
-    Int _dyn_from_kind_1599_8;
-    Any _dyn_from_value_1599_8;
-    Any _dyn_from_sent_1599_8;
-    Any tmp_1;
-    bool tmp_2;
-    Iterator<str>* ndiff_1 = nullptr;
-    Any tmp_7;
-    Any tmp_9;
-    Any tmp_8;
-    std::pair<Any, Any> values_1;
-    bool tmp_10;
-    Any tmp_12;
-    Any tmp_13;
-    bool tmp_14;
-    bool tmp_15;
-    Any tmp_16;
-    Any tmp_17;
-    Any tmp_18;
-    Any tmp_19;
-    Any tmp_20;
-    Any tmp_3;
-    Any tmp_4;
-    Int tmp_5;
-    Iterator<Any>* tmp_6 = nullptr;
-    bool tmp_21;
-    Any tmp_22;
-    std::tuple<Any, Any, Any> values_3;
-    bool tmp_23;
-    Any tmp_25;
-    Any tmp_24;
-    bool returning = false;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-    Generator<Any, Any, Any>* inner_1 = nullptr;
-    int tstate_2 = 0;
-    BaseException* hexc_2 = nullptr;
-    BaseException* hprev_2 = nullptr;
-
-    _mdiff(Any fromlines, Any tolines, Any context = Any(), Any linejunk = Any(),
-            Any charjunk = Any::of_type(&py::dyn::omitted));
-
-    // L1599: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // L1634: try (except): the body, to its next yield (false when it ends)
-    bool body_2(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-}  // namespace snk::difflib
-
-export namespace snk::difflib {
-
-// L2080: def restore(delta: Any, which: int) -> Iterator[str]:
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct restore final : Generator<str, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any delta;
-    Int which;
-    Any tag;
-    Any prefixes;
-    Any line;
-    Any _dyn_line_2108_4;
-    Iterator<Any>* tmp_4 = nullptr;
-    Any tmp_5;
-    bool tmp_6;
-    Any tmp_7;
-    str tmp_8;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    restore(Any delta, Int which);
-
-    // L2108: for: the body, to its next yield (false when it ends)
-    bool body_1(str& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(str& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(str& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(str& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-=======
->>>>>>> a879d0893
 // L915: def _dump(self, tag, x, lo, hi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Differ_Zudump final : Generator<Any, Any, Any> {
@@ -1240,19 +940,8 @@ struct Differ_Zuplain_replace final : Generator<Any, Any, Any> {
     Any second;
     Any g;
     Any _dyn_g_931_8;
-<<<<<<< HEAD
-    Any _dyn_from_it_932_12;
-    Int _dyn_from_kind_932_12;
-    Any _dyn_from_value_932_12;
-    Any _dyn_from_sent_932_12;
-    bool tmp_1;
-=======
     Any snk_h_from_it;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    bool tmp_4;
->>>>>>> a879d0893
+    bool tmp_1;
     bool and_1;
     bool tmp_2;
     Any tmp_3;
@@ -1264,18 +953,8 @@ struct Differ_Zuplain_replace final : Generator<Any, Any, Any> {
     Generator<Any, Any, Any>* _dump_2 = nullptr;
     list<Any> _dyn_g_931_8_seq_1;
     py::iterator_of<list<Any>> _dyn_g_931_8_it_1;
-<<<<<<< HEAD
     Any tmp_6;
-    Any tmp_7;
-    Int tmp_8;
-    Iterator<Any>* tmp_9 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-=======
-    Any tmp_9;
-    bool tmp_10;
->>>>>>> a879d0893
+    bool tmp_7;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
     Differ_Zuplain_replace(Differ* self, Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
@@ -1309,35 +988,15 @@ struct Differ_Zufancy_helper final : Generator<Any, Any, Any> {
     Any blo;
     Any bhi;
     Any g;
-<<<<<<< HEAD
-    Any _dyn_from_it_1036_8;
-    Int _dyn_from_kind_1036_8;
-    Any _dyn_from_value_1036_8;
-    Any _dyn_from_sent_1036_8;
-    bool tmp_1;
-=======
     Any snk_h_from_it;
-    Any tmp_1;
-    bool tmp_2;
-    bool tmp_4;
-    Generator<Any, Any, Any>* _dump_2 = nullptr;
->>>>>>> a879d0893
+    bool tmp_1;
     bool tmp_3;
     Generator<Any, Any, Any>* _dump_2 = nullptr;
     bool tmp_2;
     Generator<Any, Any, Any>* _dump_1 = nullptr;
     Generator<Any, Any, Any>* _plain_replace_1 = nullptr;
     Any tmp_4;
-    Any tmp_5;
-<<<<<<< HEAD
-    Int tmp_6;
-    Iterator<Any>* tmp_7 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-=======
-    bool tmp_6;
->>>>>>> a879d0893
+    bool tmp_5;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
     Differ_Zufancy_helper(Differ* self, Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
@@ -1717,57 +1376,50 @@ struct _line_iterator final : Generator<Any, Any, Any> {
     Any to_line;
     Any snk_h_v_line_1464_20;
     list<str> snk_h_comp_1464_20;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Any tmp_5;
-    Any tmp_6;
-    Any tmp_7;
     std::pair<Any, Any> values_1;
-    Int tmp_8;
-    Any tmp_9;
-    Iterator<Any>* tmp_10 = nullptr;
+    Int tmp_1;
+    Any tmp_2;
+    Iterator<Any>* tmp_3 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
-    Any tmp_11;
-    str tmp_12;
+    Any tmp_4;
+    str tmp_5;
+    Any tmp_6;
+    bool tmp_7;
+    Any tmp_8;
+    bool tmp_9;
+    Any tmp_10;
+    bool tmp_11;
     Any tmp_13;
     bool tmp_14;
-    Any tmp_15;
-    bool tmp_16;
-    Any tmp_17;
-    bool tmp_18;
+    Any tmp_16;
+    bool tmp_17;
+    Any tmp_18;
+    bool tmp_19;
     Any tmp_20;
     bool tmp_21;
     Any tmp_23;
     bool tmp_24;
-    Any tmp_25;
-    bool tmp_26;
     Any tmp_27;
     bool tmp_28;
-    Any tmp_30;
-    bool tmp_31;
-    Any tmp_34;
-    bool tmp_35;
-    Any tmp_38;
-    bool tmp_39;
-    Any tmp_42;
-    bool tmp_43;
-    Any tmp_44;
+    Any tmp_31;
+    bool tmp_32;
+    Any tmp_35;
+    bool tmp_36;
+    Any tmp_37;
     Any _make_line_13;
     Any _make_line_14;
-    Any tmp_40;
-    Any tmp_41;
+    Any tmp_33;
+    Any tmp_34;
     Any _make_line_12;
-    Any tmp_36;
+    Any tmp_29;
     Any _make_line_11;
     std::pair<Any, Any> values_4;
-    Any tmp_37;
+    Any tmp_30;
     std::pair<Any, Any> values_5;
-    Any tmp_32;
-    Any tmp_33;
+    Any tmp_25;
+    Any tmp_26;
     Any _make_line_10;
-    Any tmp_29;
+    Any tmp_22;
     Any _make_line_9;
     Any _make_line_7;
     Any _make_line_8;
@@ -1775,20 +1427,20 @@ struct _line_iterator final : Generator<Any, Any, Any> {
     Any _make_line_6;
     Any _make_line_4;
     std::pair<Any, Any> values_2;
-    Any tmp_22;
+    Any tmp_15;
     std::pair<Any, Any> values_3;
-    Any tmp_19;
+    Any tmp_12;
     Any _make_line_3;
     Any _make_line_1;
     Any _make_line_2;
-    bool tmp_45;
-    Any tmp_46;
-    bool tmp_47;
-    Any tmp_48;
-    Any tmp_49;
-    bool tmp_50;
-    Any tmp_51;
-    Any tmp_52;
+    bool tmp_38;
+    Any tmp_39;
+    bool tmp_40;
+    Any tmp_41;
+    Any tmp_42;
+    bool tmp_43;
+    Any tmp_44;
+    Any tmp_45;
 
     explicit _line_iterator(Any diff_lines_iterator);
 
@@ -1825,22 +1477,15 @@ struct _line_pair_iterator final : Generator<Any, Any, Any> {
     Any fromDiff;
     Any to_diff;
     Any snk_h_boolop_1555_33;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Any tmp_5;
-    Any tmp_6;
-    Any tmp_7;
     std::pair<Any, Any> values_1;
-    Int tmp_8;
+    Int tmp_1;
     bool or_1;
-    Int tmp_9;
-    Any tmp_11;
+    Int tmp_2;
+    Any tmp_4;
     std::pair<Any, Any> values_3;
-    Any tmp_12;
+    Any tmp_5;
     std::pair<Any, Any> values_4;
-    bool tmp_13;
+    bool tmp_6;
     bool returning = false;
 
     explicit _line_pair_iterator(Any line_iterator);
@@ -1882,38 +1527,29 @@ struct _mdiff final : Generator<Any, Any, Any> {
     Any i;
     Any snk_h_from_it;
     Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
+    bool tmp_2;
     Any tmp_5;
-    Any tmp_6;
     Any tmp_7;
-    Any tmp_8;
-    Any tmp_9;
-    Any tmp_10;
-    bool tmp_11;
-    Any tmp_14;
-    Any tmp_16;
-    Any tmp_15;
+    Any tmp_6;
     std::pair<Any, Any> values_1;
-    bool tmp_17;
-    Any tmp_19;
-    Any tmp_20;
-    bool tmp_21;
-    bool tmp_22;
-    Any tmp_23;
-    Any tmp_24;
-    Any tmp_25;
-    Any tmp_26;
-    Any tmp_27;
-    Any tmp_12;
+    bool tmp_8;
+    Any tmp_10;
+    Any tmp_11;
+    bool tmp_12;
     bool tmp_13;
-    bool tmp_28;
-    Any tmp_29;
+    Any tmp_14;
+    Any tmp_15;
+    Any tmp_16;
+    Any tmp_17;
+    Any tmp_18;
+    Any tmp_3;
+    bool tmp_4;
+    bool tmp_19;
+    Any tmp_20;
     std::tuple<Any, Any, Any> values_3;
-    bool tmp_30;
-    Any tmp_32;
-    Any tmp_31;
+    bool tmp_21;
+    Any tmp_23;
+    Any tmp_22;
     bool returning = false;
     Generator<Any, Any, Any>* inner_1 = nullptr;
     int tstate_1 = 0;
@@ -1960,14 +1596,11 @@ struct restore final : Generator<str, py::NoneType, py::NoneType> {
     Any prefixes;
     Any line;
     Any _dyn_line_2108_4;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Iterator<Any>* tmp_7 = nullptr;
-    Any tmp_8;
-    bool tmp_9;
-    Any tmp_10;
-    str tmp_11;
+    Iterator<Any>* tmp_4 = nullptr;
+    Any tmp_5;
+    bool tmp_6;
+    Any tmp_7;
+    str tmp_8;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_genexp_stop {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::fn;
 
 }  // namespace snk::dynamic_genexp_stop
 
@@ -29,7 +29,7 @@ inline Any xs{};
 Any stop(Any x);
 
 // L11: def tried(f):
-Any tried(Any f);
+Any tried(fn<Any()> f);
 
 // L20: lambda:
 struct lambda_closure_0 {

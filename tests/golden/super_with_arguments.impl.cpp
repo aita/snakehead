@@ -45,7 +45,7 @@ SNK_SMALL void T::init_(Int a, Int b)
 // L16: def name(self) -> str:
 str T::name()
 {
-    SNK_DEF("name", 16, str);
+    SNK_DEF("name", 16, str);  SNK_ROOTS(this);
 
     return S::name() + "T";
 }
@@ -53,7 +53,7 @@ str T::name()
 // L21: def name(self) -> str:
 SNK_SMALL str U::name()
 {
-    SNK_DEF("name", 21, str);  SNK_ROOTS((str) name_1);
+    SNK_DEF("name", 21, str);  SNK_ROOTS(this, (str) name_1);
 
     // L22: return super(U, self).name() + "U"
     str name_1 = T::name();  SNK_KEEP(name_1); SNK_CHECK_GC(22);

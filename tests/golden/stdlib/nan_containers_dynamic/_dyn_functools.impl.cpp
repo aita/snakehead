@@ -119,9 +119,6 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     //              key = key + item
     bool tmp_1 = py::dyn::truth(kwds);  SNK_CHECK(60);
     if (tmp_1) {
-        // L61: key = key + _kwd_mark
-        SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zukwd_mark, py::FaultKind::NameError,
-                "name '_kwd_mark' is not defined"), 61);
         key = py::dyn::add(key, _dyn_functools::_kwd_mark);  SNK_KEEP(key); SNK_CHECK(61);
         Any _dyn_item_62_12;  SNK_KEEP(_dyn_item_62_12);
         // L62: for item in kwds.items():
@@ -205,9 +202,6 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
         }
     }
     results = this->_results;  SNK_KEEP(results);
-    // L71: result = results.get(key, _missing)
-    SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zumissing, py::FaultKind::NameError,
-            "name '_missing' is not defined"), 71);
     result = py::dyn::callmethod(site_get_1, results, {key, _dyn_functools::_missing});
             SNK_KEEP(result); SNK_CHECK(71);
     // L72: if result is not _missing:
@@ -216,8 +210,6 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
     //              del results[key]
     //              results[key] = result
     //          return result
-    SNK_REQUIRE(py::var_is_set(_dyn_functools::snk_h_set_Zumissing, py::FaultKind::NameError,
-            "name '_missing' is not defined"), 72);
     bool tmp_18 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {result, _dyn_functools::_missing}));
             SNK_CHECK(72);
@@ -403,26 +395,19 @@ void snk_h_top()
     _dyn_functools::_missing = py::stored_global<Any>(py::dyn::unbound());
     _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(py::dyn::unbound());
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) _missing_1, (Any) tmp_2);
+            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
     // L13: _missing = object()
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(13);
     _dyn_functools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(13);
 
-    _dyn_functools::snk_h_set_Zumissing = true;
-
-    // L16: _missing
-    Any _missing_1 = _dyn_functools::_missing;  SNK_KEEP(_missing_1);
-    _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(_missing_1);
-
-    _dyn_functools::snk_h_set_Zudyndef_reduceZd_initial = true;
+    _dyn_functools::snk_u_Zudyndef_reduceZd_initial =
+            py::stored_global<Any>(_dyn_functools::_missing);
 
     // L33: _kwd_mark = (object(),)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(_missing_1, tmp_1); SNK_CHECK(33);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(33);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
-
-    _dyn_functools::snk_h_set_Zukwd_mark = true;
 }
 
 // The module's initialisation (../../stdlib/_dyn_functools.py's top): it runs once, at the first

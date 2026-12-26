@@ -1,0 +1,48 @@
+[../../stdlib/_dyn_builtins.py]
+len_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 68 runs a dynamic operation, which may do anything
+[dynamic_replaced_methods.py]
+Task.__init__: noraise; noalloc
+Task.total: noraise; noalloc
+Task.twice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
+patch: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 makes a function value, which allocates
+Chosen.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 runs a dynamic operation, which may do anything
+Chosen.run: noraise; noalloc
+Chosen.quick: noraise; noalloc
+Chosen.go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 runs a dynamic operation, which may do anything
+Below.run: noraise; noalloc
+Always.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 53 runs a dynamic operation, which may do anything
+Always.step: noraise; noalloc
+Always.make: noraise; noalloc
+Always.both: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 64 runs a dynamic operation, which may do anything
+Sized.__init__: noraise; noalloc
+Sized.show: noraise; noalloc
+Lengthy.size: noraise; noalloc
+Lengthy.reset: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 83 makes a function value, which allocates
+Kinds.plain: noraise; noalloc
+Kinds.named: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 97 runs a dynamic operation, which may do anything
+Kinds.__len__: noraise; noalloc
+Kinds.go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 103 runs a dynamic operation, which may do anything
+put: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 113 runs a dynamic operation, which may do anything
+Kept.total: noraise; noalloc
+Kept.go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 121 runs a dynamic operation, which may do anything
+A.run: noraise; noalloc
+B.run.__init__: noraise; noalloc
+B.run.__repr__: noraise; noalloc
+other: noraise; noalloc
+E.__init__: noraise; noalloc
+go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 138 runs a dynamic operation, which may do anything
+Base.go: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 140 runs a dynamic operation, which may do anything
+Base.take: noraise; noalloc
+K2.__init__: noraise; may allocate: line 143 makes a function value, which allocates
+Field.__init__: noraise; noalloc
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 allocates a Task object (it escapes: stored in a literal at line 19)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which allocates a Task object (it escapes: stored in a literal at line 19) (line 19)
+lambda (line 22): noraise; noalloc
+lambda (line 67): noraise; noalloc
+lambda (line 107): noraise; noalloc
+lambda (line 108): noraise; noalloc
+lambda (line 145): noraise; noalloc
+lambda (line 155): noraise; noalloc
+lambda (line 16): noraise; noalloc
+lambda (line 143): noraise; noalloc
+lambda (line 83): noraise; noalloc

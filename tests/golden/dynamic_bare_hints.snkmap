@@ -340,27 +340,27 @@ f 202 235 98 shown
 305 37 order: list = [3, "b"]
 310 77 b = Bag([1, "x", 2.5])
 315 78 b.names.add("n")
-319 79 b.names.add(3)
-323 80 b.seen["a"] = 1
-328 81 b.seen[2] = "two"
-333 82 print(b.items, sorted(b.names, key=str), b.one, b.seen)
-346 83 b.items = ["other"]
-349 84 b.items.append(4)
-353 85 print(b.items, total([1, 2, 3]))
-360 86 print(pick({"a": 1}, "a", deque([1, 2]), frozenset([1])))
-372 87 print(pick({"a": 1}, "a", collections.deque([1, 2]), frozenset({1}), (1, 2, 3)))
-387 88 xs: list = []
-390 89 xs.append(1)
-393 90 xs.append("two")
-396 91 print(xs, isinstance(xs, list), either(True), either(False))
-406 92 r = Row([1, "b"], {1: "one", "k": 2})
-414 93 r.cells.append(None)
-418 94 print(r, Point((1, "p"), ["t", 5]))
-424 95 print(pairs([(1, 2), ("a", None)], {"a": [1, "z"]}), numbered({3, 1, 2}, (1,)))
-438 104 print(shown({"a": 1}, [1, "b"]), shown(3), shown(None, "s"), shown({}, []))
-454 105 Shape.known["k"] = 1
-457 106 Shape().order.append(None)
-461 107 print(Shape.known, Shape.weights, Shape().order, collect(1, 2))
-471 108 print(r == Row([1, "b", None], {1: "one", "k": 2}), r != Row([1.0, "b", None], {True: "one", "k": 2}), r in [Row([], {}), r])
-f 239 505 1 <module>
-509 5 import collections
+321 79 b.names.add(3)
+327 80 b.seen["a"] = 1
+333 81 b.seen[2] = "two"
+339 82 print(b.items, sorted(b.names, key=str), b.one, b.seen)
+360 83 b.items = ["other"]
+363 84 b.items.append(4)
+369 85 print(b.items, total([1, 2, 3]))
+378 86 print(pick({"a": 1}, "a", deque([1, 2]), frozenset([1])))
+390 87 print(pick({"a": 1}, "a", collections.deque([1, 2]), frozenset({1}), (1, 2, 3)))
+405 88 xs: list = []
+408 89 xs.append(1)
+411 90 xs.append("two")
+414 91 print(xs, isinstance(xs, list), either(True), either(False))
+424 92 r = Row([1, "b"], {1: "one", "k": 2})
+432 93 r.cells.append(None)
+438 94 print(r, Point((1, "p"), ["t", 5]))
+444 95 print(pairs([(1, 2), ("a", None)], {"a": [1, "z"]}), numbered({3, 1, 2}, (1,)))
+458 104 print(shown({"a": 1}, [1, "b"]), shown(3), shown(None, "s"), shown({}, []))
+474 105 Shape.known["k"] = 1
+477 106 Shape().order.append(None)
+481 107 print(Shape.known, Shape.weights, Shape().order, collect(1, 2))
+491 108 print(r == Row([1, "b", None], {1: "one", "k": 2}), r != Row([1.0, "b", None], {True: "one", "k": 2}), r in [Row([], {}), r])
+f 239 525 1 <module>
+529 5 import collections

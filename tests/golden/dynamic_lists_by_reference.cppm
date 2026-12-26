@@ -85,6 +85,7 @@ inline Any p{};
 inline Any n{};
 inline bool snk_h_set_n{};
 inline Q* q{};
+inline bool snk_h_set_q{};
 
 // L24: def grow(l, v):
 SNK_SMALL Any grow(Any l, Any v);

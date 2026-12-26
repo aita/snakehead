@@ -357,7 +357,7 @@ Int _space(str s, Int end)
     if (end > py::small(size)) {
         return py::small(size);
     }
-            SNK_ROOTS_IN(py::ctx(), s, end, (str) item_1, (Any) snk_u);
+            SNK_ROOTS_IN(py::ctx(), s, end, (str) item_1);
     // L65: while end < size and s[end] in WHITESPACE_STR:
     //          end += 1
     while (true) {
@@ -365,12 +365,9 @@ Int _space(str s, Int end)
         if (and_1) {
             str item_1{};
             SNK_REQUIRE(s.item(end, item_1), 65);  SNK_KEEP(item_1);
-            Any snk_u = py::box(item_1);  SNK_KEEP(snk_u);
-            SNK_REQUIRE(py::var_is_set(decoder::snk_h_set_WHITESPACE_STR, py::FaultKind::NameError,
-                    "name 'WHITESPACE_STR' is not defined"), 65);
             bool tmp_1 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(19), "", {snk_u, decoder::WHITESPACE_STR}));
-                    SNK_DROP(item_1, snk_u); SNK_CHECK(65);
+                    py::dyn::run(py::dyn::Op(19), "", {py::box(item_1), decoder::WHITESPACE_STR}));
+                    SNK_DROP(item_1); SNK_CHECK(65);
             and_1 = tmp_1;
         }
         if (!and_1)
@@ -475,23 +472,12 @@ Any JSONObject(Any decoder, Any s, Any end)
     Any value = py::dyn::unbound();
     Any comma_idx = py::dyn::unbound();
             SNK_ROOTS(decoder, s, end, object_hook, object_pairs_hook, _ws, pairs, nextchar, result,
-<<<<<<< HEAD
-                    key, value, comma_idx, (Any) tmp_1, (str) tmp_5, (Int) tmp_6, (Int) _space_1,
-                    (Any) tmp_7, (Any) tmp_9, (Any) tmp_10, (str) tmp_12, (Int) tmp_13,
-                    (JSONDecodeError*) jsondecodeerror_1, (Any) snk_u, (Any) tmp_14, (Any) tmp_15,
-                    (std::pair<Any, Any>) values_1, (Any) tmp_16, (Any) tmp_17, (str) tmp_19,
-                    (Int) tmp_20, (Int) _space_2, (Any) tmp_21, (Any) tmp_22, (str) tmp_24,
-                    (Int) tmp_25, (Any) tmp_26, (Any) tmp_28, (Any) tmp_29, (str) tmp_31,
-                    (Any) _scan_once_1, (str) tmp_34, (Int) tmp_35, (Any) tmp_36, (str) tmp_38,
-                    (str) tmp_44, (Int) tmp_46, (str) tmp_47, (Int) tmp_48, (Int) _space_5,
-=======
                     key, value, comma_idx, (Any) tmp_1, (Any) tmp_7, (Any) tmp_9, (Any) tmp_10,
                     (str) tmp_12, (Int) tmp_13, (JSONDecodeError*) jsondecodeerror_1, (Any) tmp_14,
                     (Any) tmp_15, (std::pair<Any, Any>) values_1, (Any) tmp_16, (Any) tmp_17,
                     (Any) tmp_21, (Any) tmp_22, (str) tmp_24, (Int) tmp_25, (Any) tmp_26,
                     (Any) tmp_28, (Any) tmp_29, (str) tmp_31, (Any) _scan_once_1, (str) tmp_34,
                     (Int) tmp_35, (Any) tmp_36, (str) tmp_38, (str) tmp_44, (Int) tmp_46,
->>>>>>> a879d0893
                     (Any) tmp_49, (str) tmp_52, (Int) tmp_53, (str) tmp_54, (Int) tmp_56);
     object_hook = py::dyn::is_exactly<JSONDecoder>(decoder)
             ? py::dyn::as_a<JSONDecoder>(decoder)->object_hook
@@ -501,9 +487,6 @@ Any JSONObject(Any decoder, Any s, Any end)
             ? py::dyn::as_a<JSONDecoder>(decoder)->object_pairs_hook
             : py::dyn::getattr(site_object_pairs_hook_1, decoder);
             SNK_KEEP(object_pairs_hook); SNK_CHECK(96);
-    // L97: _ws = WHITESPACE_STR
-    SNK_REQUIRE(py::var_is_set(decoder::snk_h_set_WHITESPACE_STR, py::FaultKind::NameError,
-            "name 'WHITESPACE_STR' is not defined"), 97);  SNK_GC();
     _ws = decoder::WHITESPACE_STR;  SNK_KEEP(_ws);
     pairs = py::box(list<Any>());  SNK_KEEP(pairs); SNK_GC();
     // L101: nextchar = s[end:end + 1]
@@ -598,13 +581,6 @@ Any JSONObject(Any decoder, Any s, Any end)
     end = py::dyn::iadd(end, py::box(Int(1)));  SNK_KEEP(end); SNK_CHECK_GC(119);
     while (true) {  SNK_GC_POLL(120);
         // L121: key, end = scanstring(s, end, decoder.strict)
-<<<<<<< HEAD
-        SNK_REQUIRE(py::var_is_set(decoder::snk_h_set_scanstring, py::FaultKind::NameError,
-                "name 'scanstring' is not defined"), 121);
-        Any snk_u = decoder::scanstring;  SNK_KEEP(snk_u);
-        Any tmp_14 = py::dyn::getattr(site_strict_1, decoder);  SNK_KEEP(tmp_14); SNK_CHECK(121);
-        Any tmp_15 = py::dyn::call(snk_u, {s, end, tmp_14});  SNK_KEEP(tmp_15); SNK_CHECK(121);
-=======
         Any tmp_14 = py::dyn::is_exactly<::snk::json::_scan::Scanner>(decoder)
                 ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(decoder)->strict)
                 : py::dyn::is_exactly<JSONDecoder>(decoder)
@@ -612,7 +588,6 @@ Any JSONObject(Any decoder, Any s, Any end)
                 : py::dyn::getattr(site_strict_1, decoder);  SNK_KEEP(tmp_14); SNK_CHECK(121);
         Any tmp_15 = py::dyn::call(decoder::scanstring, {s, end, tmp_14});
                 SNK_KEEP(tmp_15); SNK_CHECK(121);
->>>>>>> a879d0893
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(tmp_15, 2));
                 SNK_KEEP(values_1); SNK_CHECK(121);
         key = values_1.first;  SNK_KEEP(key);
@@ -754,15 +729,8 @@ Any JSONObject(Any decoder, Any s, Any end)
         end = py::box(_space_5);  SNK_KEEP(end);
         // L158: nextchar = s[end:end + 1]
         Any tmp_49 = py::dyn::add(end, py::box(Int(1)));  SNK_KEEP(tmp_49); SNK_CHECK(158);
-<<<<<<< HEAD
-        nextchar = py::dyn::run(py::dyn::Op(44), "", {s, end, tmp_49, Any()});
-                SNK_KEEP(nextchar);
-                SNK_DROP(snk_u, tmp_14, tmp_15, tmp_16, tmp_17, tmp_47, tmp_49, values_1);
-                SNK_CHECK(158);
-=======
         nextchar = py::dyn::getslice(s, end, tmp_49, Any());
                 SNK_KEEP(nextchar); SNK_DROP(tmp_49); SNK_CHECK(158);
->>>>>>> a879d0893
         end = py::dyn::iadd(end, py::box(Int(1)));  SNK_KEEP(end); SNK_CHECK(159);
         // L160: if nextchar != '"':
         //           if nextchar == '}':
@@ -826,23 +794,12 @@ Any JSONArray(Any decoder, Any s, Any end)
     Any nextchar = py::dyn::unbound();
     Any value = py::dyn::unbound();
     Any comma_idx = py::dyn::unbound();
+    _ws = decoder::WHITESPACE_STR;
             SNK_ROOTS(decoder, s, end, _ws, values, nextchar, value, comma_idx, (Any) tmp_1,
-<<<<<<< HEAD
-                    (str) tmp_3, (Any) tmp_4, (Int) tmp_5, (Int) _space_1, (Any) tmp_6, (Any) tmp_8,
-                    (Any) _scan_once_1, (str) tmp_9, (Int) tmp_10, (Any) tmp_11, (str) tmp_13,
-                    (Any) tmp_14, (Int) tmp_15, (Int) _space_2, (Any) tmp_16, (str) tmp_19,
-                    (Int) tmp_21, (Any) tmp_22, (Any) tmp_24, (Any) tmp_25, (str) tmp_27,
-                    (Any) tmp_30, (str) tmp_33, (Int) tmp_34);
-    // L175: _ws = WHITESPACE_STR
-    SNK_REQUIRE(py::var_is_set(decoder::snk_h_set_WHITESPACE_STR, py::FaultKind::NameError,
-            "name 'WHITESPACE_STR' is not defined"), 175);  SNK_GC();
-    _ws = decoder::WHITESPACE_STR;  SNK_KEEP(_ws);
-=======
                     (str) tmp_3, (Any) tmp_4, (Any) tmp_6, (Any) tmp_8, (Any) _scan_once_1,
                     (str) tmp_9, (Int) tmp_10, (Any) tmp_11, (str) tmp_13, (Any) tmp_16,
                     (str) tmp_19, (Int) tmp_21, (Any) tmp_22, (Any) tmp_24, (Any) tmp_25,
                     (str) tmp_27, (Any) tmp_30, (str) tmp_33, (Int) tmp_34);
->>>>>>> a879d0893
     values = py::box(list<Any>());  SNK_KEEP(values); SNK_GC();
     // L177: nextchar = s[end:end + 1]
     Any tmp_1 = py::dyn::add(end, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(177);
@@ -1175,23 +1132,13 @@ Any _scan_once(Any decoder, Any string, Any idx)
     static constinit const py::dyn::Site site_parse_constant_1{"parse_constant"};
     static constinit const py::dyn::Site site_parse_constant_2{"parse_constant"};
     static constinit const py::dyn::Site site_parse_constant_3{"parse_constant"};
-<<<<<<< HEAD
     Any nextchar = py::dyn::unbound();
     Any m = py::dyn::unbound();
     Any end = py::dyn::unbound();
     Any real = py::dyn::unbound();
     Any text = py::dyn::unbound();
-            SNK_ROOTS(decoder, string, idx, nextchar, m, end, real, text, (Any) tmp_2, (Any) snk_u,
-                    (Any) tmp_5, (Any) tmp_9, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14,
-=======
-    Any nextchar = py::dyn::unbound();  SNK_CHECK(248);
-    Any m = py::dyn::unbound();  SNK_CHECK(248);
-    Any end = py::dyn::unbound();  SNK_CHECK(248);
-    Any real = py::dyn::unbound();  SNK_CHECK(248);
-    Any text = py::dyn::unbound();  SNK_CHECK(248);
             SNK_ROOTS(decoder, string, idx, nextchar, m, end, real, text, (Any) tmp_2, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_9, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14,
->>>>>>> a879d0893
                     (Any) tmp_16, (Any) tmp_17, (Any) tmp_19, (Any) tmp_20, (Any) tmp_22,
                     (Any) tmp_23, (Any) tmp_25, (Any) tmp_26, (Any) tmp_28, (Any) tmp_29,
                     (std::pair<Any, Any>) values_1, (Any) tmp_31, (Any) tmp_32, (Any) tmp_34,
@@ -1232,15 +1179,7 @@ Any _scan_once(Any decoder, Any string, Any idx)
     bool tmp_4 = py::dyn::eq(nextchar, py::box(str("\"")));  SNK_CHECK_GC(254);
     if (tmp_4) {
         // L255: return scanstring(string, idx + 1, decoder.strict)
-        SNK_REQUIRE(py::var_is_set(decoder::snk_h_set_scanstring, py::FaultKind::NameError,
-                "name 'scanstring' is not defined"), 255);  SNK_GC();
-        Any snk_u = decoder::scanstring;  SNK_KEEP(snk_u);
         Any tmp_5 = py::dyn::add(idx, py::box(Int(1)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(255);
-<<<<<<< HEAD
-        Any tmp_6 = py::dyn::getattr(site_strict_1, decoder);  SNK_CHECK(255);
-        Any tmp_7 = py::dyn::call(snk_u, {string, tmp_5, tmp_6});
-                SNK_DROP(snk_u, tmp_5); SNK_CHECK(255);
-=======
         Any tmp_6 = py::dyn::is_exactly<::snk::json::_scan::Scanner>(decoder)
                 ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(decoder)->strict)
                 : py::dyn::is_exactly<JSONDecoder>(decoder)
@@ -1248,7 +1187,6 @@ Any _scan_once(Any decoder, Any string, Any idx)
                 : py::dyn::getattr(site_strict_1, decoder);  SNK_KEEP(tmp_6); SNK_CHECK_GC(255);
         Any tmp_7 = py::dyn::call(decoder::scanstring, {string, tmp_5, tmp_6});
                 SNK_DROP(tmp_5, tmp_6); SNK_CHECK(255);
->>>>>>> a879d0893
         return tmp_7;
     } else {
         // L256: elif nextchar == '{':
@@ -1503,8 +1441,6 @@ void snk_h_top()
 
     decoder::WHITESPACE_STR = py::stored_global<Any>(py::box(str(" \t\n\r")));
 
-    decoder::snk_h_set_WHITESPACE_STR = true;
-
     // L91: scanstring = py_scanstring
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&decoder::py_scanstring>,
@@ -1517,8 +1453,6 @@ void snk_h_top()
              const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(true)) : a[2]);
             if (py::raised()) return Any(); return f(a[0], a[1], a2_); });  SNK_CHECK(91);
     decoder::scanstring = py::stored_global<Any>(tmp_5);  SNK_CHECK(91);
-
-    decoder::snk_h_set_scanstring = true;
 }
 
 // The module's initialisation (../../stdlib/json/decoder.py's top): it runs once, at the first

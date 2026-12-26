@@ -144,9 +144,6 @@ void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() &&
             indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys &&
             py::len(kw) == 0) {
-        // L178: iterable = _default_encoder.iterencode(obj)
-        SNK_REQUIRE(py::var_is_set(json::snk_h_set_Zudefault_encoder, py::FaultKind::NameError,
-                "name '_default_encoder' is not defined"), 178);
         iterable = py::dyn::callmethod(site_iterencode_1, json::_default_encoder, {obj});
                 SNK_KEEP(iterable); SNK_CHECK(178);
     } else {
@@ -239,17 +236,10 @@ str dumps(Any obj, bool skipkeys, bool ensure_ascii, bool check_circular, bool a
             indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys &&
             py::len(kw) == 0) {
         // L242: return _default_encoder.encode(obj)
-<<<<<<< HEAD
-        SNK_REQUIRE(py::var_is_set(json::snk_h_set_Zudefault_encoder, py::FaultKind::NameError,
-                "name '_default_encoder' is not defined"), 242);
-        Any tmp_1 = py::dyn::callmethod(site_encode_1, json::_default_encoder, {obj});
-                SNK_CHECK(242);
-=======
         Any tmp_1 = py::dyn::is_exactly_plainly<json::encoder::JSONEncoder>(json::_default_encoder)
                 ? py::box(py::dyn::as_a<json::encoder::JSONEncoder>(json::_default_encoder)->encode(
                 obj)) : py::dyn::callmethod(site_encode_1, json::_default_encoder, {obj});
                 SNK_KEEP(obj); SNK_CHECK(242);
->>>>>>> a879d0893
         str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(242);
         return tmp_2;
     }
@@ -399,8 +389,6 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
     if (cls.is_none() && object_hook.is_none() && parse_int.is_none() && parse_float.is_none() &&
             parse_constant.is_none() && object_pairs_hook.is_none() && py::len(kw) == 0) {
         // L321: return _default_decoder.decode(s)
-        SNK_REQUIRE(py::var_is_set(json::snk_h_set_Zudefault_decoder, py::FaultKind::NameError,
-                "name '_default_decoder' is not defined"), 321);
         Any tmp_1 = py::dyn::callmethod(site_decode_1, json::_default_decoder, {py::box(s)});
                 SNK_CHECK(321);
         return tmp_1;
@@ -461,14 +449,11 @@ void snk_h_top()
             Any(), Any(), Any());  SNK_KEEP(jsonencoder_1); SNK_CHECK(123);
     json::_default_encoder = py::stored_global<Any>(py::box(jsonencoder_1));
             SNK_DROP(jsonencoder_1);
-
-    json::snk_h_set_Zudefault_encoder = true;
     // L124: _default_decoder = JSONDecoder()
     json::decoder::JSONDecoder* jsondecoder_1 =
             py::init_rooted(py::make<json::decoder::JSONDecoder>(), Any(), Any(), Any(), Any(),
             true, Any());  SNK_KEEP(jsondecoder_1); SNK_CHECK(124);
     json::_default_decoder = py::stored_global<Any>(py::box(jsondecoder_1));
-    json::snk_h_set_Zudefault_decoder = true;
 }
 
 // The module's initialisation (../../stdlib/json/__init__.py's top): it runs once, at the first

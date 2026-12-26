@@ -8,20 +8,20 @@ file dynamic_vars_order.cppm dynamic_vars_order.py
 190 26 class N:
 232 39 class D2(N):
 266 45 class E(Exception):
-g 338
-339 45 class E(Exception):
-g 363
-364 45 class E(Exception):
-g 384
-385 45 class E(Exception):
-g 406
-407 45 class E(Exception):
-g 425
-426 45 class E(Exception):
-g 459
-460 45 class E(Exception):
-g 485
-486 45 class E(Exception):
+g 339
+340 45 class E(Exception):
+g 364
+365 45 class E(Exception):
+g 385
+386 45 class E(Exception):
+g 407
+408 45 class E(Exception):
+g 426
+427 45 class E(Exception):
+g 460
+461 45 class E(Exception):
+g 486
+487 45 class E(Exception):
 file dynamic_vars_order.impl.cpp dynamic_vars_order.py
 28 4 def __init__(self, k):
 32 5 self.a = 1
@@ -66,10 +66,10 @@ f 110 116 46 __init__
 125 24 print([k for k, v in vars(o).items()])
 f 120 142 23 show
 145 0 
-154 19 x = 5
-157 25 for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)
-176 38 for k in range(3): show(N(k))
-188 44 d = D2(1); d.more = 5; show(d)
-195 50 show(E(1))
-f 146 198 1 <module>
-202 0 
+155 19 x = 5
+158 25 for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)
+177 38 for k in range(3): show(N(k))
+189 44 d = D2(1); d.more = 5; show(d)
+199 50 show(E(1))
+f 146 202 1 <module>
+206 0 

@@ -16475,25 +16475,11 @@ let cmp_dunders (o : A.cmpop) =
      binds it ([defs_at]: the line of each top-level def and class);
    - a variable of another module before the import that runs that module's top (directly, or
      through the imports of a module imported above; inside a function, its own import).
+   [read_later ~line x]: whether an operation of dynamic code in the top's statement at [line] may call a function that
+   reads the variable x (Early_reads).
    [cyclic]: the module is in an import cycle, where a read of this module's variable from
    another module's code is checked at run time instead (CPython's AttributeError, PR 4c:
    Front.cycle_guards). *)
-(* The names that a module's functions, methods and lambdas read, or generator expressions *)
-let read_in_functions (body : A.stmt list) =
-  let names = Hashtbl.create 32 in
-  let rec all (e : A.expr) = (match e.desc with A.Name n -> Hashtbl.replace names n () | _ -> ()); List.iter all (W.children e) in
-  let rec inside (s : A.stmt) = List.iter all (W.own_exprs s); List.iter (List.iter inside) (W.blocks s); nested inside s
-  and nested f (s : A.stmt) = match s.s with A.FunctionDef d -> List.iter f d.body | A.ClassDef c -> List.iter f c.cbody | _ -> ()
-  and lambdas (e : A.expr) = match e.desc with A.Lambda _ | A.GeneratorExp _ -> all e | _ -> List.iter lambdas (W.children e) in
-  let rec top (s : A.stmt) =
-    List.iter lambdas (W.own_exprs s);
-    match s.s with
-    | A.FunctionDef d -> List.iter inside d.body
-    | A.ClassDef c -> List.iter top c.cbody
-    | _ -> List.iter (List.iter top) (W.blocks s) in
-  List.iter top body;
-  Hashtbl.mem names
-
 let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mod_name ?init (stmts : stmt list) (vars : var list) =
   (* the statement of the module's top a statement of the initialisation comes from (one of a
      main block's): the scope its uses are recorded under *)
@@ -16620,7 +16606,7 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
         (match x.e with
          (* (an operation of dynamic code may call any function that was made a value, or a method) *)
          | Call (Builtin { bk = Dyn op; _ }, _, _) when not (String.starts_with ~prefix:"builtin:unbound" op) ->
-           List.iter (fun (v : var) -> if read_later v.vname && not (definite v) then v.vmaybe <- true) vars
+           List.iter (fun (v : var) -> if not (definite v || v.vmaybe) && read_later ~line v.vname then v.vmaybe <- true) vars
          | Local v when (not direct) && mine v && cyclic && !reader <> mod_name -> ()
          (* (who = "": a comprehension's of the statement itself, whose reads are Defassign's too) *)
          | Local v when (not direct) && who <> "" && mine v && not (List.memq v !assigned) && unbound v -> v.vmaybe <- true
@@ -16920,7 +16906,7 @@ let restore_state s =
    that are (a member's not declared yet); [cyclic]: every member gets an initialisation (a
    member's import of another runs the other's, whichever has statements). *)
 let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?(bindings = []) ?(refresh = fun () -> [])
-    ?(foreign = []) ?(cyclic = false) ~reachable ~root ?(imports = []) ?(imported = []) (m : A.module_) =
+    ?(foreign = []) ?(cyclic = false) ?(beside = []) ~reachable ~root ?(imports = []) ?(imported = []) (m : A.module_) =
   let menv_ = ref None in
   let menv () = Option.get !menv_ in
   let top = ref None and classes = ref [] and enum_methods = ref [] and ordered = ref [] and gen_methods = ref [] in
@@ -17074,7 +17060,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
     (* (a chunk of the REPL runs after all that was typed before it, in whatever order the program has it) *)
     let in_order = not (root && !Class_consts.open_ended) in
-    if order_stmts <> [] && in_order then check_init_order ~cyclic ~read_later:(if root then read_in_functions m.body else fun _ -> true) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+    if order_stmts <> [] && in_order then check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
     (* a function that rebinds such a variable (`global x`) sets its flag too *)
     let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in
@@ -17158,7 +17144,7 @@ let check_cycle ~stubs (members : cycle_member list) : module_ list =
       Syntax.Diag.file := cm.cm_display;
       let steps, finish =
         module_phases ~mod_name:cm.cm_mod ~file:cm.cm_file ~source:cm.cm_source ~stubs ~bindings:(bound cm)
-          ~refresh:(fun () -> bound cm) ~foreign:cm.cm_foreign ~cyclic:true ~reachable:cm.cm_reachable ~root:cm.cm_root
+          ~refresh:(fun () -> bound cm) ~foreign:cm.cm_foreign ~cyclic:true ~beside:(List.filter_map (fun o -> if o == cm then None else Some o.cm_ast) members) ~reachable:cm.cm_reachable ~root:cm.cm_root
           ~imports:cm.cm_imports ~imported:cm.cm_imported cm.cm_ast in
       (cm, ref steps, finish, ref None)) members in
   let in_member (cm, _, _, state) f =

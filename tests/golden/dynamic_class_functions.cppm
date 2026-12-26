@@ -106,6 +106,7 @@ inline bool snk_h_set_Zudyn_o_69_0{};
 inline bool snk_h_set_c{};
 inline bool snk_h_set_o{};
 inline dict<str, Any> table = dict<str, Any>::of_object(nullptr);
+inline bool snk_h_set_table{};
 
 // L51: def reads(c, o):
 Any reads(Any c, Any o);

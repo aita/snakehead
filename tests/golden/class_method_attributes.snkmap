@@ -6,18 +6,18 @@ file class_method_attributes.cppm class_method_attributes.py
 56 30 class Registry:
 74 47 class Shares(Registry):
 82 51 class Own(Registry):
-g 126
-127 51 class Own(Registry):
-g 130
-131 51 class Own(Registry):
-g 156
-157 51 class Own(Registry):
-g 177
-178 51 class Own(Registry):
-g 181
-182 51 class Own(Registry):
-g 184
-185 51 class Own(Registry):
+g 127
+128 51 class Own(Registry):
+g 131
+132 51 class Own(Registry):
+g 157
+158 51 class Own(Registry):
+g 178
+179 51 class Own(Registry):
+g 182
+183 51 class Own(Registry):
+g 185
+186 51 class Own(Registry):
 file class_method_attributes.impl.cpp class_method_attributes.py
 0 71 main()
 28 35 def add(cls, key):
@@ -66,7 +66,7 @@ f 147 195 55 main
 226 32 tag = "R"
 228 48 tag = "S"
 231 52 entries = {}
-f 199 235 1 <module>
-239 0 
-258 55 def main():
-263 71 main()
+f 199 236 1 <module>
+240 0 
+259 55 def main():
+264 71 main()

@@ -1,12 +1,6 @@
 K.__init__: noraise; noalloc
-<<<<<<< HEAD
-K.__hash__: may raise TypeError; noalloc
-K.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 runs a dynamic operation, which may do anything
-main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 22 allocates a K object (it escapes: stored in a literal at line 22)
-=======
 K.__hash__: noraise; noalloc
 K.__eq__: may raise TypeError, AttributeError; may allocate: line 13 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
-main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 22 runs a dynamic operation, which may do anything
->>>>>>> a879d0893
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 22 allocates a K object (it escapes: stored in a literal at line 22)
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 18 allocates a list
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 18 calls $init, which allocates a list (line 18)

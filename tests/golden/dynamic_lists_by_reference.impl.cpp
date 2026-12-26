@@ -337,7 +337,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_append_2{"append"};
     dynamic_lists_by_reference::p = py::stored_global<Any>(py::dyn::unbound());
     dynamic_lists_by_reference::n = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) n_1, (Q*) q_1, (Any) held138, (Any) n_2, (Any) held138_2);
+            SNK_ROOTS((Any) n_1, (Q*) q_1, (Q*) q_2, (Any) snk_u, (Q*) q_3, (Any) held138,
+                    (Any) n_2, (Any) held138_2);
 
     dynamic_lists_by_reference::main();  SNK_CHECK_GC(111);
 
@@ -356,13 +357,19 @@ void snk_h_top()
     // L135: q = Q(1)
     Q* q_1 = py::init_rooted(py::make<Q>(), 1);  SNK_KEEP(q_1); SNK_CHECK_GC(135);
     dynamic_lists_by_reference::q = py::stored_global<Q*>(q_1);  SNK_DROP(q_1); SNK_CHECK(135);
-    dynamic_lists_by_reference::q->add(py::box(Int(7)));  SNK_CHECK_GC(136);
-    py::dyn::setitem(dynamic_lists_by_reference::q->items, py::box(Int(0)), Any());
-            SNK_CHECK_GC(137);
+    dynamic_lists_by_reference::snk_h_set_q = true;
+    // L136: q.add(7)
+    Q* q_2 = dynamic_lists_by_reference::q;  SNK_KEEP(q_2);
+    q_2->add(py::box(Int(7)));  SNK_DROP(q_2); SNK_CHECK_GC(136);
+    // L137: q.items[0] = None
+    Any snk_u = Any();  SNK_KEEP(snk_u); SNK_GC();
+    Q* q_3 = dynamic_lists_by_reference::q;  SNK_KEEP(q_3);
+    py::dyn::setitem(q_3->items, py::box(Int(0)), snk_u);  SNK_DROP(q_3, snk_u); SNK_CHECK_GC(137);
     // L138: print(p, n, q.items)
     Any held138 = dynamic_lists_by_reference::p;  SNK_KEEP(held138);
     Any n_2 = dynamic_lists_by_reference::n;  SNK_KEEP(n_2);
-    Any held138_2 = dynamic_lists_by_reference::q->items;  SNK_KEEP(held138_2);
+    Q* q_4 = dynamic_lists_by_reference::q;
+    Any held138_2 = q_4->items;  SNK_KEEP(held138_2);
     py::print_in_turn(held138, n_2, held138_2);
             SNK_DROP(n_2, held138_2, held138); SNK_CHECK_GC(138);
 }

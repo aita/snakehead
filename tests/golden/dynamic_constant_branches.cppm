@@ -48,6 +48,8 @@ struct C : Object {
 
 inline Any snk_u_Zudyncls_CZd_x{};
 inline Any snk_u_Zudyncls_CZd_Zuy{};
+inline bool snk_h_set_Zudyncls_CZd_x{};
+inline bool snk_h_set_Zudyncls_CZd_Zuy{};
 
 // L6: def get(o, key):
 SNK_SMALL Any get(Any o, Any key);

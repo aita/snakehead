@@ -8,7 +8,7 @@ class Own(_enum.Enum): heap
   def __repr__() -> str: noalloc
   def __str__() -> str: noalloc
 def same(x: Any) -> Any: noalloc; escapes x
-def main() -> None: may raise ValueError, RuntimeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def main() -> None: may raise ValueError, RuntimeError, NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NotImplementedError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 024f5d6950a6227cdbe87635580f6f15
+cpp-interface 7175b0113023892a5b7a057f1f88a77b

@@ -49,7 +49,8 @@ SNK_SMALL Vec* Vec::operator+(Any other)
     if (other.is_none()) {
         value_1 = py::box(Int(0));  SNK_KEEP(value_1); SNK_GC();
     } else {
-        Any tmp_1 = py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+        Any tmp_1 = py::dyn::is_exactly<Vec>(other) ? py::dyn::as_a<Vec>(other)->x
+                : py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
         value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     }
             SNK_DROP(other); SNK_GC();
@@ -78,7 +79,8 @@ SNK_SMALL bool Vec::snk_u_ZuZult_Zu(Any other)
     bool or_1 = other.is_none();  SNK_GC();
     if (!or_1) {
         Any snk_u = this->x;  SNK_KEEP(snk_u);
-        Any tmp_1 = py::dyn::getattr(site_x_1, other);  SNK_CHECK(27);
+        Any tmp_1 = py::dyn::is_exactly<Vec>(other) ? py::dyn::as_a<Vec>(other)->x
+                : py::dyn::getattr(site_x_1, other);  SNK_CHECK(27);
         bool tmp_2 = py::dyn::lt(snk_u, tmp_1);  SNK_CHECK(27);
         or_1 = tmp_2;
     }
@@ -96,7 +98,8 @@ SNK_SMALL bool Vec::eq_(Any other)
     bool and_1 = !other.is_none();  SNK_GC();
     if (and_1) {
         Any snk_u = this->x;  SNK_KEEP(snk_u);
-        Any tmp_1 = py::dyn::getattr(site_x_1, other);  SNK_CHECK(30);
+        Any tmp_1 = py::dyn::is_exactly<Vec>(other) ? py::dyn::as_a<Vec>(other)->x
+                : py::dyn::getattr(site_x_1, other);  SNK_CHECK(30);
         bool tmp_2 = py::dyn::eq(snk_u, tmp_1);  SNK_CHECK(30);
         and_1 = tmp_2;
     }
@@ -961,13 +964,16 @@ SNK_SMALL void Box::e54()
 {
     SNK_DEF("e54", 231, void);
 
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_x_1{"x"};
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L232: print((self.vec + Vec(1)).x)
     Any tmp_1 = py::box(this->vec);  SNK_KEEP(tmp_1); SNK_CHECK_GC(232);
     Any tmp_2 = py::box(py::init(py::make<Vec>(), py::box(Int(1))));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(232);
-    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(232);
-    Any tmp_4 = py::dyn::getattr(site_x_1, tmp_3);  SNK_CHECK(232);
+    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(232);
+    Any tmp_4 = py::dyn::is_exactly<Vec>(tmp_3) ? py::dyn::as_a<Vec>(tmp_3)->x
+            : py::dyn::getattr(site_x_1, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(232);
     py::print(tmp_4);  SNK_CHECK_GC(232);
 }
 
@@ -976,13 +982,16 @@ SNK_SMALL void Box::e55()
 {
     SNK_DEF("e55", 234, void);
 
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_x_1{"x"};
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L235: print((Vec(1) + self.vec).x)
     Any tmp_1 = py::box(py::init(py::make<Vec>(), py::box(Int(1))));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(235);
     Any tmp_2 = py::box(this->vec);  SNK_KEEP(tmp_2); SNK_CHECK_GC(235);
-    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(235);
-    Any tmp_4 = py::dyn::getattr(site_x_1, tmp_3);  SNK_CHECK(235);
+    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(235);
+    Any tmp_4 = py::dyn::is_exactly<Vec>(tmp_3) ? py::dyn::as_a<Vec>(tmp_3)->x
+            : py::dyn::getattr(site_x_1, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(235);
     py::print(tmp_4);  SNK_CHECK_GC(235);
 }
 

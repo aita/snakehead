@@ -25,7 +25,6 @@ export namespace snk::dynamic_decorated_names {
 
 inline Any log{};
 inline Any registry{};
-inline bool snk_h_set_registry{};
 inline Any add{};
 inline Any neg{};
 inline Any one{};

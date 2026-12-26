@@ -40,51 +40,52 @@ file _enum.impl.cpp ../../stdlib/_enum.py
 123 43 """A new member: the earlier one of its value, where it only gives that another name."""
 134 44 for m in members.values():
 143 45 if m._value_ == member._value_:
-148 46 members[member._name_] = m
-150 47 return m
-155 49 m._sort_order_ + 1
-158 48 member._sort_order_ = (
-159 49 m._sort_order_ + 1
-163 51 members[member._name_] = member
-165 52 return member
-169 55 def _auto_(members):
-178 56 """auto(): one more than the largest value so far."""
-183 57 values = []
-189 58 for m in members.values():
-197 59 if not isinstance(m._value_, (int, float)):
-205 60 raise TypeError("unable to sort non-numeric values")
-209 61 values.append(m._value_)
-214 62 return max(values) + 1 if values else 1
+150 46 members[member._name_] = m
+153 47 return m
+158 49 m._sort_order_ + 1
+162 48 member._sort_order_ = (
+165 49 m._sort_order_ + 1
+170 51 members[member._name_] = member
+173 52 return member
+177 55 def _auto_(members):
+185 56 """auto(): one more than the largest value so far."""
+190 57 values = []
+196 58 for m in members.values():
+204 59 if not isinstance(m._value_, (int, float)):
+210 60 raise TypeError("unable to sort non-numeric values")
+214 61 values.append(m._value_)
+220 62 return max(values) + 1 if values else 1
 file dynamic_class_scope.cppm dynamic_class_scope.py
 27 6 class C:
 36 18 class E(Enum):
-60 12 t = (lambda: x)()
-67 15 q = lambda x=x: x
+64 12 t = (lambda: x)()
+71 15 q = lambda x=x: x
 file dynamic_class_scope.impl.cpp dynamic_class_scope.py
 25 12 t = (lambda: x)()
-30 15 q = lambda x=x: x
-f 36 47 15 <lambda>
-g 58
-59 15 q = lambda x=x: x
-f 50 64 15 <lambda>
-67 4 from enum import Enum
-73 0 
-101 5 x = "g"
-102 7 x = 1
-103 8 y = [x for _ in range(2)]
-108 9 w = [i for i in range(x)]
-138 10 v = x
-140 11 u = {k: x for k in "a"}
-148 12 t = (lambda: x)()
-151 13 s = list(x for _ in "a")
-161 14 r = [x for x in "ab"]
-170 15 q = lambda x=x: x
-173 16 p = [(x, i) for i in (x, 2) if x]
+f 26 30 12 <lambda>
+32 15 q = lambda x=x: x
+f 38 49 15 <lambda>
+g 60
+61 15 q = lambda x=x: x
+f 52 66 15 <lambda>
+69 4 from enum import Enum
+75 0 
+90 5 x = "g"
+104 7 x = 1
+105 8 y = [x for _ in range(2)]
+110 9 w = [i for i in range(x)]
+140 10 v = x
+142 11 u = {k: x for k in "a"}
+151 12 t = (lambda: x)()
+154 13 s = list(x for _ in "a")
+163 14 r = [x for x in "ab"]
+172 15 q = lambda x=x: x
+175 16 p = [(x, i) for i in (x, 2) if x]
 188 17 print(C.y, C.w, C.v, C.u, C.t, C.s, C.r, C.q(), C.x, C.p)
 205 18 class E(Enum):
-209 19 A = 1
-216 20 B = A + 1
-227 21 D = sum([A for A in (3, 4)])
-243 22 print(list(E))
-f 68 251 1 <module>
-255 4 from enum import Enum
+210 19 A = 1
+219 20 B = A + 1
+234 21 D = sum([A for A in (3, 4)])
+252 22 print(list(E))
+f 70 260 1 <module>
+264 4 from enum import Enum

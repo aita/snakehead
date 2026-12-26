@@ -9,7 +9,6 @@
 //         file's methods.
 module;
 
-#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -47,41 +46,37 @@ SNK_SMALL void Out::init_(Any s)
 }
 
 // L15: def write(p, text):
-Any write(Any p, Any text)
+Int write(str p, str text)
 {
-    SNK_DEF("write", 15, Any);
+    SNK_DEF("write", 15, Int);
+    SNK_ROOTS(p, text,
+            (
+            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
+            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
+            (::snk::io::TextIOWrapper*) tmp_1);
 
     // L16: return open(p, "w").write(text)
-    str tmp_1 = py::dyn::to_str(p);  SNK_CHECK(16);
-            SNK_ROOTS(p, text, tmp_1,
-                    (
-                    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-                    ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-                    ::snk::io::TextIOWrapper*>) open_1, (::snk::io::TextIOWrapper*) tmp_2,
-                    (::snk::io::TextIOWrapper*) self_1);
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-            std::in_place_index<2>, tmp_1}, "w", -1, Optional<str>{py::nothing},
+            std::in_place_index<2>, p}, "w", -1, Optional<str>{py::nothing},
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-            SNK_KEEP(open_1); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
-    ::snk::io::TextIOWrapper* tmp_2 =
+            SNK_KEEP(open_1); SNK_DROP(p); SNK_CHECK_GC(16);
+    ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_2); SNK_DROP(open_1); SNK_CHECK_GC(16);
-    ::snk::io::TextIOWrapper* self_1 = tmp_2;  SNK_KEEP(self_1); SNK_DROP(tmp_2);
-    str tmp_3 = py::dyn::to_str(text);  SNK_CHECK(16);
-    Int _snk_then_close_write_1 = self_1->_snk_then_close_write(tmp_3);
-            SNK_DROP(self_1); SNK_CHECK(16);
-    return py::box(_snk_then_close_write_1);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(16);
+    Int _snk_then_close_write_1 = tmp_1->_snk_then_close_write(text);  SNK_CHECK(16);
+    return _snk_then_close_write_1;
 }
 
 // L19: def put(o, n):
-SNK_SMALL void put(Any o, Any n)
+SNK_SMALL void put(Out* o, str n)
 {
     SNK_DEF("put", 19, void);  SNK_ROOTS(o, n);
 
-    py::dyn::run(py::dyn::Op(49), "setattr", {o, n, py::box(Int(1))});  SNK_CHECK_GC(20);
+    py::dyn::run(py::dyn::Op(49), "setattr", {py::box(o), py::box(n), py::box(Int(1))});
+            SNK_DROP(n); SNK_CHECK_GC(20);
 }
 
 // io_dynamic_stored.py's top, which the initialisation runs.
@@ -90,23 +85,17 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
             (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) _dyn_as_23_38,
-            (str) tmp_1, (Any) write_1, (Any) tmp_2, (std::variant<Int, str>) tmp_3,
-            (Int) getsize_1, (str) tmp_4, (::snk::io::TextIOWrapper*) tmp_5,
-            (str) _snk_then_close_read_1, (str) tmp_6, (::snk::io::TextIOWrapper*) tmp_7,
-            (Out*) out_1, (Any) held30, (Any) held30_2, (Any) held30_3);
+            (str) d_1, (Int) write_1, (str) p_2, (str) p_3, (::snk::io::TextIOWrapper*) tmp_1,
+            (str) _snk_then_close_read_1, (str) p_4, (::snk::io::TextIOWrapper*) tmp_2,
+            (Out*) out_1, (Out*) o_1, (Out*) o_3, (Any) held30, (Out*) o_4, (Any) held30_2,
+            (Any) held30_3);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
             SNK_KEEP(temporarydirectory_obj);
-    static constinit const py::dyn::Site site_write_1{"write"};
-    static constinit const py::dyn::Site site_read_1{"read"};
     static constinit const py::dyn::Site site_size_1{"size"};
-    static constinit const py::dyn::Site site_close_1{"close"};
     ::snk::io::snk_h_init();
     ::snk::os::snk_h_init();  SNK_CHECK_GC(4);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(5);
-    io_dynamic_stored::d = py::stored_global<Any>(Any());  SNK_GC();
-    io_dynamic_stored::p = py::stored_global<Any>(Any());  SNK_GC();
-    io_dynamic_stored::o = py::stored_global<Any>(Any());  SNK_GC();
 
     // L23: with tempfile.TemporaryDirectory() as d:
     //          p = os.path.join(d, "t.txt")
@@ -125,78 +114,79 @@ void snk_h_top()
     SNK_WITH(temporarydirectory_1, 23, str _dyn_as_23_38) {
                 SNK_KEEP(_dyn_as_23_38);
 
-        io_dynamic_stored::d = py::stored_global<Any>(py::box(_dyn_as_23_38));  SNK_GC();
+        io_dynamic_stored::d = py::stored_global<str>(_dyn_as_23_38);
+
+        io_dynamic_stored::snk_h_set_d = true;
         // L24: p = os.path.join(d, "t.txt")
-        str tmp_1 = py::dyn::to_str(io_dynamic_stored::d);  SNK_KEEP(tmp_1); SNK_CHECK(24);
-        io_dynamic_stored::p = py::stored_global<Any>(
-                py::box(::snk::os::path::join(
-                std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_1},
+        str d_1 = io_dynamic_stored::d;  SNK_KEEP(d_1);
+        io_dynamic_stored::p = py::stored_global<str>(
+                ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
+                std::in_place_index<1>, d_1},
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                "t.txt"}})));  SNK_GC();
+                "t.txt"}}));  SNK_DROP(d_1);
+        io_dynamic_stored::snk_h_set_p = true;
         // L25: print(write(p, "one\ntwo\n"), os.path.getsize(p))
-        Any write_1 = io_dynamic_stored::write(io_dynamic_stored::p, py::box(str("one\ntwo\n")));
-                SNK_KEEP(write_1); SNK_CHECK_GC(25);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
-                {io_dynamic_stored::p, py::box(str("int | str")), py::box(&py::int_type),
-                py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-        std::variant<Int, str> tmp_3 = py::dyn::to_union<std::variant<Int, str>>(tmp_2,
-                "int | str");  SNK_KEEP(tmp_3); SNK_CHECK_GC(25);
+        str p_1 = io_dynamic_stored::p;
+        Int write_1 = io_dynamic_stored::write(p_1, "one\ntwo\n");
+                SNK_KEEP(write_1); SNK_CHECK(25);
+        str p_2 = io_dynamic_stored::p;  SNK_KEEP(p_2);
         Int getsize_1 = ::snk::posixpath::getsize(
-                std::visit([](const auto& x) {
-                 return std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-                std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_3));
-                SNK_KEEP(getsize_1); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(25);
-        py::print(write_1, getsize_1);  SNK_DROP(write_1); SNK_CHECK_GC(25);
+                std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
+                p_2});  SNK_DROP(p_2); SNK_CHECK(25);
+        py::print(write_1, getsize_1);  SNK_CHECK_GC(25);
         // L26: print(open(p).read(), open(p).readlines())
-        str tmp_4 = py::dyn::to_str(io_dynamic_stored::p);  SNK_KEEP(tmp_4); SNK_CHECK(26);
+        str p_3 = io_dynamic_stored::p;  SNK_KEEP(p_3);
         std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                 ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
                 ::snk::io::TextIOWrapper*> open_1 =
                 ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-                std::in_place_index<2>, tmp_4}, "r", -1, Optional<str>{py::nothing},
+                std::in_place_index<2>, p_3}, "r", -1, Optional<str>{py::nothing},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-                SNK_DROP(tmp_4); SNK_CHECK(26);
-        ::snk::io::TextIOWrapper* tmp_5 =
+                SNK_DROP(p_3); SNK_CHECK(26);
+        ::snk::io::TextIOWrapper* tmp_1 =
                 py::overload_member<4>(open_1, "open", "TextIOWrapper",
                 "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
-        str _snk_then_close_read_1 = tmp_5->_snk_then_close_read(Optional<Int>{py::some, -1});
-                SNK_KEEP(_snk_then_close_read_1); SNK_DROP(tmp_5); SNK_CHECK(26);
-        str tmp_6 = py::dyn::to_str(io_dynamic_stored::p);  SNK_KEEP(tmp_6); SNK_CHECK(26);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+        str _snk_then_close_read_1 = tmp_1->_snk_then_close_read(Optional<Int>{py::some, -1});
+                SNK_KEEP(_snk_then_close_read_1); SNK_DROP(tmp_1); SNK_CHECK(26);
+        str p_4 = io_dynamic_stored::p;  SNK_KEEP(p_4);
         std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                 ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
                 ::snk::io::TextIOWrapper*> open_2 =
                 ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-                std::in_place_index<2>, tmp_6}, "r", -1, Optional<str>{py::nothing},
+                std::in_place_index<2>, p_4}, "r", -1, Optional<str>{py::nothing},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-                SNK_DROP(tmp_6); SNK_CHECK(26);
-        ::snk::io::TextIOWrapper* tmp_7 =
+                SNK_DROP(p_4); SNK_CHECK(26);
+        ::snk::io::TextIOWrapper* tmp_2 =
                 py::overload_member<4>(open_2, "open", "TextIOWrapper",
                 "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                SNK_KEEP(tmp_7); SNK_CHECK_GC(26);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
         list<str> _snk_then_close_readlines_1 =
-                tmp_7->_snk_then_close_readlines(Optional<Int>{py::some, -1});
-                SNK_DROP(tmp_7); SNK_CHECK(26);
+                tmp_2->_snk_then_close_readlines(Optional<Int>{py::some, -1});
+                SNK_DROP(tmp_2); SNK_CHECK(26);
         py::print(_snk_then_close_read_1, _snk_then_close_readlines_1);
                 SNK_DROP(_snk_then_close_read_1); SNK_CHECK_GC(26);
         // L27: o = Out([4, 5])
         Out* out_1 = py::init_rooted(py::make<Out>(),
                 py::box(list<Any>{py::box(Int(4)), py::box(Int(5))}));
                 SNK_KEEP(out_1); SNK_CHECK_GC(27);
-        io_dynamic_stored::o = py::stored_global<Any>(py::box(out_1));  SNK_DROP(out_1); SNK_GC();
-        py::dyn::callmethod(site_write_1, io_dynamic_stored::o, {py::box(Int(6))});
-                SNK_CHECK_GC(28);
-        io_dynamic_stored::put(io_dynamic_stored::o, py::box(str("size")));  SNK_CHECK_GC(29);
+        io_dynamic_stored::o = py::stored_global<Out*>(out_1);  SNK_DROP(out_1); SNK_CHECK(27);
+        io_dynamic_stored::snk_h_set_o = true;
+        // L28: o.write(6)
+        Out* o_1 = io_dynamic_stored::o;  SNK_KEEP(o_1);
+        py::dyn::call(o_1->write, {py::box(Int(6))});  SNK_DROP(o_1); SNK_CHECK_GC(28);
+        // L29: put(o, "size")
+        Out* o_2 = io_dynamic_stored::o;
+        io_dynamic_stored::put(o_2, "size");  SNK_CHECK(29);
         // L30: print(o.read(), o.size, o.close)
-        Any held30 = py::dyn::callmethod(site_read_1, io_dynamic_stored::o, {});
-                SNK_KEEP(held30); SNK_CHECK(30);
-        Any held30_2 = py::dyn::getattr(site_size_1, io_dynamic_stored::o);
-                SNK_KEEP(held30_2); SNK_CHECK(30);
-        Any held30_3 = py::dyn::is_exactly<Out>(io_dynamic_stored::o)
-                ? py::dyn::as_a<Out>(io_dynamic_stored::o)->close
-                : py::dyn::getattr(site_close_1, io_dynamic_stored::o);
-                SNK_KEEP(held30_3); SNK_CHECK(30);
+        Out* o_3 = io_dynamic_stored::o;  SNK_KEEP(o_3);
+        Any held30 = py::dyn::call(o_3->read, {});  SNK_KEEP(held30); SNK_DROP(o_3); SNK_CHECK(30);
+        Out* o_4 = io_dynamic_stored::o;  SNK_KEEP(o_4);
+        Any held30_2 = py::dyn::getattr(site_size_1, py::box(o_4));
+                SNK_KEEP(held30_2); SNK_DROP(o_4); SNK_CHECK_GC(30);
+        Out* o_5 = io_dynamic_stored::o;
+        Any held30_3 = o_5->close;  SNK_KEEP(held30_3);
         py::print_in_turn(held30, held30_2, held30_3);
                 SNK_DROP(held30, held30_2, held30_3); SNK_CHECK_GC(30);
     } SNK_END_WITH  SNK_PASS();

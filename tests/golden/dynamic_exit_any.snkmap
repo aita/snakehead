@@ -21,58 +21,58 @@ file dynamic_exit_any.impl.cpp dynamic_exit_any.py
 34 9 def __exit__(self, *a):
 44 10 print(len(a), a[0], repr(a[1]))
 51 11 return len(a) == 3 and a[1] is not None
-f 35 59 9 __exit__
-62 15 def __enter__(self):
-64 16 return self
-68 18 def __exit__(self, t, v: BaseException | None, tb):
-75 19 print(t, repr(v))
-77 20 return "yes"
-f 69 78 18 __exit__
-81 24 def __enter__(self):
-83 25 return self
-87 27 def __exit__(self, t, v: BaseException | None, tb: object) -> None:
-93 28 print("T", repr(v))
-f 88 96 27 __exit__
-99 31 def go(m):
-106 32 with m as x:
-116 33 print(x is m)
-120 34 raise ValueError(1)
-l 114 121
-122 32 with m as x:
-l 122 136
-l 113 137
-l 138 142
-f 100 143 31 go
-146 37 def quiet(m):
-155 38 with m:
-160 39 return 5
-l 160 162
-164 38 with m:
-l 163 176
-l 159 179
-l 180 184
-f 147 188 37 quiet
-191 42 go(V())
-204 43 with V() as v:
-213 44 raise KeyError("k")
-l 210 214
-215 43 with V() as v:
-l 215 227
-l 209 228
-l 229 233
-235 45 print(quiet(V()), quiet(M()), quiet(T()))
-243 46 go(M())
-244 47 with M():
-248 48 raise OSError("o")
-l 246 249
-251 47 with M():
-253 50 o = [M(), T(), V()]
-256 51 for m in o:
-262 52 print(m.__exit__(None, None, None))
-268 53 try:
-269 54 go(T())
-l 269 270
-272 56 print("out", repr(e))
-l 271 274
-f 192 275 1 <module>
-279 42 go(V())
+f 35 58 9 __exit__
+61 15 def __enter__(self):
+63 16 return self
+67 18 def __exit__(self, t, v: BaseException | None, tb):
+74 19 print(t, repr(v))
+76 20 return "yes"
+f 68 77 18 __exit__
+80 24 def __enter__(self):
+82 25 return self
+86 27 def __exit__(self, t, v: BaseException | None, tb: object) -> None:
+92 28 print("T", repr(v))
+f 87 95 27 __exit__
+98 31 def go(m):
+105 32 with m as x:
+115 33 print(x is m)
+119 34 raise ValueError(1)
+l 113 120
+121 32 with m as x:
+l 121 135
+l 112 136
+l 137 141
+f 99 142 31 go
+145 37 def quiet(m):
+154 38 with m:
+159 39 return 5
+l 159 161
+163 38 with m:
+l 162 175
+l 158 178
+l 179 183
+f 146 187 37 quiet
+190 42 go(V())
+203 43 with V() as v:
+212 44 raise KeyError("k")
+l 209 213
+214 43 with V() as v:
+l 214 226
+l 208 227
+l 228 232
+234 45 print(quiet(V()), quiet(M()), quiet(T()))
+242 46 go(M())
+243 47 with M():
+247 48 raise OSError("o")
+l 245 248
+250 47 with M():
+252 50 o = [M(), T(), V()]
+255 51 for m in o:
+261 52 print(m.__exit__(None, None, None))
+267 53 try:
+268 54 go(T())
+l 268 269
+271 56 print("out", repr(e))
+l 270 273
+f 191 274 1 <module>
+278 42 go(V())

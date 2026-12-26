@@ -261,7 +261,8 @@ Any swap(A* o)
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_other_1{"other"};
     static constinit const py::dyn::Site site_other_2{"other"};
-            SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) get_1);
+    static constinit const py::dyn::Site site_get_1{"get"};
+            SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L75: o.other = o.b
     Any tmp_1 = py::dyn::getattr(site_b_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
     py::dyn::setattr(site_other_1, py::box(o), tmp_1);  SNK_CHECK_GC(75);
@@ -269,14 +270,8 @@ Any swap(A* o)
     Any tmp_2 = py::dyn::getattr(site_other_2, py::box(o));  SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("b"))});
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(76);
-<<<<<<< HEAD
-    Any get_1 = o->get();  SNK_KEEP(get_1); SNK_CHECK(76);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, get_1, py::box(o)});
-=======
-    Any tmp_4 = py::dyn::is_exactly_plainly<A>(o) ? py::dyn::as_a<A>(o)->get()
-            : py::dyn::callmethod(site_get_1, o, {});  SNK_KEEP(tmp_4); SNK_CHECK(76);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, tmp_4, o});
->>>>>>> a879d0893
+    Any tmp_4 = py::dyn::callmethod(site_get_1, py::box(o), {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(76);
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_2, tmp_3, tmp_4, py::box(o)});
 }
 
 // L88: def refused(o):
@@ -386,8 +381,10 @@ void snk_h_top()
     }
     dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_kind =
             py::stored_global<Any>(py::box(str("g")));  SNK_GC();
+    dynamic_dataclass_attributes::snk_h_set_Zudyncls_GZd_kind = true;
     dynamic_dataclass_attributes::snk_u_Zudyncls_GZd_level =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
+    dynamic_dataclass_attributes::snk_h_set_Zudyncls_GZd_level = true;
 
     dynamic_dataclass_attributes::generated(py::init_rooted(py::make<G>(), 0, list<Int>()));
             SNK_CHECK_GC(56);
@@ -403,6 +400,7 @@ void snk_h_top()
     py::print(swap_1);  SNK_CHECK_GC(79);
     dynamic_dataclass_attributes::snk_u_Zudyncls_FZd_k = py::stored_global<Any>(py::box(Int(2)));
             SNK_GC();
+    dynamic_dataclass_attributes::snk_h_set_Zudyncls_FZd_k = true;
 
     dynamic_dataclass_attributes::refused(py::init_rooted(py::make<F>(), 1));  SNK_CHECK_GC(97);
 }

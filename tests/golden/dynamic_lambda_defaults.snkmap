@@ -3,13 +3,13 @@ file dynamic_lambda_defaults.cppm dynamic_lambda_defaults.py
 33 45 self.fs[k] = lambda self=self, k=k: (k, len(self.fs))
 54 46 self.order = sorted(range(4), key=lambda v, n=n: (v % n, v))
 74 41 class A:
-102 9 fs.append(lambda j=i: j * 10)
-127 19 out[name] = lambda x, v=v, name=name: f"{name}:{v}:{x}"
-155 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-180 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-208 52 add = lambda x, y=n: x + y
-g 266
-267 52 add = lambda x, y=n: x + y
+100 9 fs.append(lambda j=i: j * 10)
+125 19 out[name] = lambda x, v=v, name=name: f"{name}:{v}:{x}"
+153 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+178 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+206 52 add = lambda x, y=n: x + y
+g 264
+265 52 add = lambda x, y=n: x + y
 file dynamic_lambda_defaults.impl.cpp dynamic_lambda_defaults.py
 29 42 def __init__(self, n):
 33 43 self.fs = {}
@@ -79,20 +79,20 @@ g 526
 527 52 add = lambda x, y=n: x + y
 f 518 532 52 <lambda>
 535 13 print(loop(3))
-559 23 for k, c in callbacks([("a", 1), ("b", [2])]).items():
-580 24 print(k, c(0), c(1, v=5))
-593 33 g, h = shared(1)
-602 34 print(g(1), g(2), h(1), g(1, []), h(2, k=0))
-615 35 try:
-617 36 g()
-l 616 619
-621 38 print(e)
-l 620 623
-626 49 a = A(3)
-629 50 print([f() for f in a.fs.values()], a.order)
-648 51 n = 7
-651 52 add = lambda x, y=n: x + y
-656 53 n = 8
-659 54 print(add(1), list(map(add, [1, 2])))
-f 536 671 1 <module>
-675 13 print(loop(3))
+558 23 for k, c in callbacks([("a", 1), ("b", [2])]).items():
+579 24 print(k, c(0), c(1, v=5))
+592 33 g, h = shared(1)
+597 34 print(g(1), g(2), h(1), g(1, []), h(2, k=0))
+609 35 try:
+610 36 g()
+l 610 611
+613 38 print(e)
+l 612 615
+618 49 a = A(3)
+621 50 print([f() for f in a.fs.values()], a.order)
+640 51 n = 7
+643 52 add = lambda x, y=n: x + y
+648 53 n = 8
+651 54 print(add(1), list(map(add, [1, 2])))
+f 536 662 1 <module>
+666 13 print(loop(3))

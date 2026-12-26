@@ -32,19 +32,19 @@ f 57 66 16 show
 f 70 83 19 call
 86 19 def call(o, n, *a):
 93 20 return getattr(o, n)(*a)
-f 87 98 19 call
-101 19 def call(o, n, *a):
-108 20 return getattr(o, n)(*a)
-f 102 113 19 call
-116 21 def fib(n):
-121 22 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 117 130 21 fib
-133 0 
-141 5 kind = "p"
-144 23 p = P(3)
-146 24 show(p, ["x", "items", "kind", "none"])
-150 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))
-164 26 getattr(p, "ite" + "ms").append("s")
-171 27 print(p.items, fib(10))
-f 134 174 1 <module>
-178 0 
+f 87 99 19 call
+102 19 def call(o, n, *a):
+109 20 return getattr(o, n)(*a)
+f 103 115 19 call
+118 21 def fib(n):
+123 22 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 119 132 21 fib
+135 0 
+143 5 kind = "p"
+146 23 p = P(3)
+148 24 show(p, ["x", "items", "kind", "none"])
+152 25 print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1), "twice", None))
+163 26 getattr(p, "ite" + "ms").append("s")
+170 27 print(p.items, fib(10))
+f 136 173 1 <module>
+177 0 

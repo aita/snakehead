@@ -46,17 +46,17 @@ f 92 97 21 swap
 f 101 110 22 go
 113 0 
 126 8 b = B(); b.fill()
-131 9 b.xs += b.swap()
-139 10 print(b.xs)
-142 15 b2 = B2(); b2.fill()
-145 16 b2.xs += b2.swap()
-151 17 print(b2.xs)
-153 23 b = B3(); b.fill()
-157 24 print(b.go())
-160 25 c = B3()
-162 26 try: c.xs += c.swap()
-l 163 169
-171 27 except TypeError as e: print(e, c.xs)
-l 170 174
-f 114 175 1 <module>
-179 0 
+138 9 b.xs += b.swap()
+164 10 print(b.xs)
+173 15 b2 = B2(); b2.fill()
+176 16 b2.xs += b2.swap()
+181 17 print(b2.xs)
+183 23 b = B3(); b.fill()
+195 24 print(b.go())
+200 25 c = B3()
+202 26 try: c.xs += c.swap()
+l 203 209
+211 27 except TypeError as e: print(e, c.xs)
+l 210 214
+f 114 215 1 <module>
+219 0 

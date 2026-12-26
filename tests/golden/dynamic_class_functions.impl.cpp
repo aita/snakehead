@@ -207,7 +207,7 @@ void snk_h_top()
                     (Any) held47_4, (Int) held47_5, (Any) snk_u_2, (Any) tmp_5, (Any) held48,
                     (Any) held48_2, (Any) tmp_6, (Any) held48_3, (py::shadow::ErasedWide) held,
                     (Any) item69_4, (Any) tmp_7, (Any) tmp_8, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held_2, (Any) f_2);
+                    (dict<str, Any>) table_1, (py::shadow::ErasedWide) held_2, (Any) f_2);
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     static constinit const py::dyn::Site site_twice_1{"twice"};
     static constinit const py::dyn::Site site_twice_2{"twice"};
@@ -319,10 +319,12 @@ void snk_h_top()
     dynamic_class_functions::table =
             py::stored_global<dict<str, Any>>(dict<str, Any>{{"m", tmp_7}, {"v", tmp_8}});
             SNK_DROP(tmp_7, tmp_8);
+    dynamic_class_functions::snk_h_set_table = true;
     // L72: print([f(C(7)) for f in table.values()])
     list<Any> comp;  SNK_KEEP(comp);
+    dict<str, Any> table_1 = dynamic_class_functions::table;  SNK_KEEP(table_1);
     {
-        auto&& held_2 = dynamic_class_functions::table.values();  SNK_KEEP(held_2); SNK_GC();
+        auto&& held_2 = table_1.values();  SNK_KEEP(held_2); SNK_GC();
         for (Any f_2 : held_2) {  SNK_KEEP(f_2); SNK_GC_POLL(72);
             Any tmp_9 = py::dyn::call(f_2, {py::box(py::init(py::make<C>(), py::box(Int(7))))});
                     SNK_CHECK(72);

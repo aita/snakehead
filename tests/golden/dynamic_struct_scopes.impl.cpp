@@ -452,9 +452,10 @@ void snk_h_top()
     py::print_in_turn(held10, held10_2);  SNK_DROP(held10_2, held10); SNK_CHECK_GC(10);
     dynamic_struct_scopes::snk_u_Zudyncls_CZd_F = py::stored_global<Any>(py::box(str("<i")));
             SNK_GC();
+    dynamic_struct_scopes::snk_h_set_Zudyncls_CZd_F = true;
     // L41: x = rd(D, F)
-    Any rd_1 = dynamic_struct_scopes::rd(dynamic_struct_scopes::D,
-            dynamic_struct_scopes::snk_u_Zudyncls_CZd_F);  SNK_CHECK(41);
+    Any _dyncls_C_F_1 = dynamic_struct_scopes::snk_u_Zudyncls_CZd_F;
+    Any rd_1 = dynamic_struct_scopes::rd(dynamic_struct_scopes::D, _dyncls_C_F_1);  SNK_CHECK(41);
     dynamic_struct_scopes::snk_u_Zudyncls_CZd_x = py::stored_global<Any>(rd_1);  SNK_CHECK(41);
     // L42: print(h(), i(), j(), k("<i"), l(), m(), n(["<b", 1]), n("<i"), o(), p(), C().r("<b"),
     //         C.x)

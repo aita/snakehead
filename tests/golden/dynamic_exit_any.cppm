@@ -35,7 +35,7 @@ struct V : Object {
     SNK_SMALL V* enter_();
 
     // L9: def __exit__(self, *a):
-    Any exit_(tuple_of<Any> _dyn_a);
+    bool exit_(tuple_of<Any> _dyn_a);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -109,7 +109,7 @@ inline const py::dyn::Method snk_dyn_V_methods_[] = {
     {"__exit__", snk_dyn_V_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
-        return static_cast<V*>(o)->exit_(a0_); }},
+        return py::box(static_cast<V*>(o)->exit_(a0_)); }},
 };
 inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, nullptr, 0, snk_dyn_V_methods_, 2,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, nullptr, 0,

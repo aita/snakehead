@@ -22,4 +22,4 @@ def rd(d: Any, f: Any, how: Any) -> Any: may raise TypeError, AttributeError, Va
 def $ov200_rd(d: bytes, f: str, how: Any) -> Any: may raise struct.error, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes how
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError; may allocate
-cpp-interface bcadc1597d7198ccb85882bba688333b
+cpp-interface c1844059c95e2ef25585f7a8fbf4517e

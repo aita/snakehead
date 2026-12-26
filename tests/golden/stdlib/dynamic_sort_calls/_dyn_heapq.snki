@@ -18,4 +18,4 @@ def heapify_max(x: Any) -> None: may raise TypeError, AttributeError, ValueError
 def _siftdown_max(heap: Any, startpos: Any, pos: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes heap, startpos, pos
 def _siftup_max(heap: Any, pos: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes heap, pos
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface b718378541e88ffbc0af0586e61bc8c7
+cpp-interface 7b3a035732dc4f93e487324f9e4fd10b

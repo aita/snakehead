@@ -255,6 +255,9 @@ inline Any snk_u_Zudyncls_FZd_k{};
 inline Any _dyn_c_35_0{};
 inline bool snk_h_set_Zudyn_c_35_0{};
 inline bool snk_h_set_c{};
+inline bool snk_h_set_Zudyncls_GZd_kind{};
+inline bool snk_h_set_Zudyncls_GZd_level{};
+inline bool snk_h_set_Zudyncls_FZd_k{};
 
 // L27: def sets(o):
 Any sets(Any o);

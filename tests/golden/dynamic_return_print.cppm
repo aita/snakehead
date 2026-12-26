@@ -61,6 +61,7 @@ inline Any s{};
 inline Any k{};
 inline Any _dyn_k_26_0{};
 inline bool snk_h_set_Zudyn_k_26_0{};
+inline bool snk_h_set_k{};
 
 // L16: def f(k):
 Any f(Any k);

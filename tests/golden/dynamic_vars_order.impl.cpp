@@ -150,7 +150,8 @@ void snk_h_top()
     dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((D*) d_1, (Any) tmp_1, (Base*) base_1, (Any) tmp_2, (Any) tmp_3,
                     (Lazy*) lazy_1, (Any) tmp_4, (Lazy*) lazy_2, (Any) tmp_5,
-                    (py::shadow::ErasedWide) held, (Any) o_item_1, (N*) n_1, (E*) e_1);
+                    (py::shadow::ErasedWide) held, (Any) o_item_1, (N*) n_1, (Any) snk_u, (D2*) d_2,
+                    (D2*) d_3, (E*) e_1);
     dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = py::stored_global<Any>(py::box(Int(5)));
             SNK_GC();
     // L25: for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)
@@ -187,9 +188,12 @@ void snk_h_top()
     // L44: d = D2(1); d.more = 5; show(d)
     D2* d2_1 = py::init(py::make<D2>(), 1);  SNK_CHECK(44);
     dynamic_vars_order::d = py::stored_global<D2*>(d2_1);  SNK_CHECK(44);
-    py::dyn::setattr(site_more_1, py::box(dynamic_vars_order::d), py::box(Int(5)));
-            SNK_CHECK_GC(44);
-    dynamic_vars_order::show(py::box(dynamic_vars_order::d));  SNK_CHECK_GC(44);
+    dynamic_vars_order::snk_h_set_d = true;
+    Any snk_u = py::box(Int(5));  SNK_KEEP(snk_u); SNK_GC();
+    D2* d_2 = dynamic_vars_order::d;  SNK_KEEP(d_2);
+    py::dyn::setattr(site_more_1, py::box(d_2), snk_u);  SNK_DROP(d_2, snk_u); SNK_CHECK_GC(44);
+    D2* d_3 = dynamic_vars_order::d;  SNK_KEEP(d_3);
+    dynamic_vars_order::show(py::box(d_3));  SNK_DROP(d_3); SNK_CHECK_GC(44);
     // L50: show(E(1))
     // L50: show(E(1))
     E* e_1 = py::init_rooted(py::make<E>(), 1);  SNK_KEEP(e_1); SNK_CHECK_GC(50);

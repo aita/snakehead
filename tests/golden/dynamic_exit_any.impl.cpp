@@ -31,9 +31,9 @@ SNK_SMALL V* V::enter_()
 }
 
 // L9: def __exit__(self, *a):
-Any V::exit_(tuple_of<Any> _dyn_a)
+bool V::exit_(tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("__exit__", 9, Any);
+    SNK_DEF("__exit__", 9, bool);
 
     py::Unrooted unrooted_;
             SNK_ROOTS(this, _dyn_a, (Any) a, (Int) held10, (Any) held10_2, (Any) tmp_1,
@@ -54,8 +54,7 @@ Any V::exit_(tuple_of<Any> _dyn_a)
         Any tmp_3 = py::dyn::getitem(a, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
         and_1 = !tmp_3.is_none();  SNK_DROP(tmp_3); SNK_GC();
     }
-            SNK_DROP(a);
-    return py::box(and_1);
+    return and_1;
 }
 
 // L15: def __enter__(self):

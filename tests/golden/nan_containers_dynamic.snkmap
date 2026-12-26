@@ -2,21 +2,21 @@ snakehead-sourcemap 1
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 38 36 class CacheInfo:
 61 47 class _lru_cache_wrapper:
-98 115 def decorating_function(user_function):
+95 115 def decorating_function(user_function):
+g 143
+144 115 def decorating_function(user_function):
 g 146
 147 115 def decorating_function(user_function):
-g 149
-150 115 def decorating_function(user_function):
+g 185
+186 115 def decorating_function(user_function):
 g 188
 189 115 def decorating_function(user_function):
-g 191
-192 115 def decorating_function(user_function):
+g 193
+194 115 def decorating_function(user_function):
 g 196
 197 115 def decorating_function(user_function):
 g 199
 200 115 def decorating_function(user_function):
-g 202
-203 115 def decorating_function(user_function):
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 35 37 def __init__(self, hits, misses, maxsize, currsize):
 37 38 self.hits = hits
@@ -28,69 +28,6 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 69 48 def __init__(self, function, maxsize, typed):
 74 49 self.__wrapped__ = function
 77 50 self.__name__ = function.__name__
-<<<<<<< HEAD
-79 51 self._maxsize = maxsize
-80 52 self._typed = typed
-82 53 self._results = {}
-85 54 self._hits = 0
-86 55 self._misses = 0
-90 57 def __call__(self, *args, **kwds):
-109 59 key = args
-118 60 if kwds:
-121 61 key = key + _kwd_mark
-127 62 for item in kwds.items():
-133 63 key = key + item
-143 64 if self._typed:
-146 65 key = key + tuple([type(a) for a in args])
-161 66 if kwds:
-164 67 key = key + tuple([type(v) for v in kwds.values()])
-184 68 elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
-201 69 key = key[0]
-205 70 results = self._results
-207 71 result = results.get(key, _missing)
-217 72 if result is not _missing:
-223 73 self._hits += 1
-227 74 if self._maxsize is not None:   # the last used is the last in the dict
-228 75 del results[key]
-229 76 results[key] = result
-232 77 return result
-234 78 self._misses += 1
-239 79 result = self.__wrapped__(*args, **kwds)
-245 80 if self._maxsize is None:
-246 81 results[key] = result
-252 82 elif self._maxsize > 0:
-256 83 if key not in results and len(results) >= self._maxsize:
-264 84 del results[next(iter(results))]
-272 85 results[key] = result
-275 86 return result
-280 88 def cache_info(self):
-285 90 return CacheInfo(self._hits, self._misses, self._maxsize, len(self._results))
-296 92 def cache_clear(self):
-301 94 self._results.clear()
-302 95 self._hits = 0
-303 96 self._misses = 0
-307 98 def cache_parameters(self):
-312 99 return {"maxsize": self._maxsize, "typed": self._typed}
-322 115 def decorating_function(user_function):
-327 116 return _lru_cache_wrapper(user_function, maxsize, typed)
-338 102 def lru_cache(maxsize=128, typed=False):
-346 108 if isinstance(maxsize, int):
-348 109 maxsize = max(maxsize, 0)
-350 110 elif maxsize is not None:
-354 111 if not callable(maxsize):
-359 112 raise TypeError("Expected first argument to be an integer, a callable, or None")
-364 113 return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
-370 115 def decorating_function(user_function):
-374 118 return decorating_function
-g 379
-386 121 def cache(user_function, /):
-391 123 return _lru_cache_wrapper(user_function, None, False)
-398 0 
-408 13 _missing = object()
-414 16 def reduce(function, iterable, initial=_missing, /):
-420 33 _kwd_mark = (object(),)
-429 0 
-=======
 81 51 self._maxsize = maxsize
 82 52 self._typed = typed
 84 53 self._results = {}
@@ -148,11 +85,10 @@ g 372
 379 121 def cache(user_function, /):
 384 123 return _lru_cache_wrapper(user_function, None, False)
 391 0 
-400 13 _missing = object()
-403 16 def reduce(function, iterable, initial=_missing, /):
-407 33 _kwd_mark = (object(),)
-414 0 
->>>>>>> a879d0893
+401 13 _missing = object()
+404 16 def reduce(function, iterable, initial=_missing, /):
+408 33 _kwd_mark = (object(),)
+415 0 
 file nan_containers_dynamic.cppm nan_containers_dynamic.py
 0 98 main()
 58 9 class Vec(NamedTuple):

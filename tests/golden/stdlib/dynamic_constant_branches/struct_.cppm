@@ -111,7 +111,7 @@ SNK_SMALL Int _native_pointer();
 
 export namespace snk::struct_ {
 
-// L149: def _exact(length: int, size: int) -> int:
+// L158: def _exact(length: int, size: int) -> int:
 // unpack(): the buffer is the format's size; the offset it starts at
 Int _exact(Int length, Int size);
 
@@ -119,15 +119,15 @@ Int _exact(Int length, Int size);
 
 namespace snk::struct_ {
 
-// L212: def _item_size(code: str, native: bool) -> int:
+// L221: def _item_size(code: str, native: bool) -> int:
 // the size of one item of code (0: no such code here)
 Int _item_size(str code, bool native);
 
-// L229: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+// L238: def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
 // The groups of a format, (code, count, offset, size of one item), and its size
 std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format);
 
-// L269: def _text(format: str | bytes) -> str:
+// L278: def _text(format: str | bytes) -> str:
 // A format as a str, which its errors before its first character are of
 str _text(std::variant<bytes, str> format);
 
@@ -135,7 +135,7 @@ str _text(std::variant<bytes, str> format);
 
 export namespace snk::struct_ {
 
-// L281: def calcsize(format: str | bytes, /) -> int:
+// L290: def calcsize(format: str | bytes, /) -> int:
 // Return size in bytes of the struct described by the format string.
 SNK_SMALL Int calcsize(std::variant<bytes, str> format);
 
@@ -143,17 +143,17 @@ SNK_SMALL Int calcsize(std::variant<bytes, str> format);
 
 namespace snk::struct_ {
 
-// L289: def _items(format: str, buffer: bytes, start: int) -> list[Any]:
+// L298: def _items(format: str, buffer: bytes, start: int) -> list[Any]:
 list<Any> _items(str format, bytes buffer, Int start);
 
-// L425: def _held(buffer: bytes | bytearray) -> bytes:
+// L434: def _held(buffer: bytes | bytearray) -> bytes:
 SNK_SMALL bytes _held(std::variant<bytearray, bytes> buffer);
 
 }  // namespace snk::struct_
 
 export namespace snk::struct_ {
 
-// L429: def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
+// L438: def unpack(format: str | bytes, buffer: bytes | bytearray, /) -> tuple[Any, ...]:
 // Return a tuple containing values unpacked according to the format string.
 tuple_of<Any> unpack(std::variant<bytes, str> format, std::variant<bytearray, bytes> buffer);
 

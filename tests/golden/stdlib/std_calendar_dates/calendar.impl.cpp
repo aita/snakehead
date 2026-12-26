@@ -136,45 +136,6 @@ namespace snk::calendar {
 
 Calendar_iterweekdays::Calendar_iterweekdays(Calendar* self) : self(self) {}
 
-<<<<<<< HEAD
-// L221: for: the body, to its next yield (false when it ends)
-bool Calendar_iterweekdays::body_1(Int& out)
-{
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_i_221_8)) {
-            i = _dyn_i_221_8;
-            // L222: yield i%7
-            tmp_3 = py::dyn::mod(i, py::box(Int(7)));
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            tmp_4 = py::dyn::to_int(tmp_3);
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            out = tmp_4;
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-        }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
-        }
-    }
-    tstate_1 = 0;
-    return false;
-}
-
-=======
->>>>>>> a879d0893
 // The machine: runs to the next yield (true) or to the end (false).
 bool Calendar_iterweekdays::snk_h_step(Int& out)
 {
@@ -184,22 +145,7 @@ bool Calendar_iterweekdays::snk_h_step(Int& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-<<<<<<< HEAD
         i = py::dyn::unbound();
-        // L221: for i in range(self.firstweekday, self.firstweekday + 7):
-        tmp_1 = py::dyn::run(py::dyn::Op(49), "range",
-                {py::box(self->firstweekday), py::box(self->firstweekday + 7)});  SNK_LEAVE_PASS();
-        tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_2;
-    case 1:;
-        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-=======
-        // L217: """
-        //       Return an iterator for one week of weekday numbers starting with the
-        //       configured first one.
-        //       """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        i = tmp_1;
         snk_h_part_range0_221_23 = self->firstweekday;
         snk_h_part_range1_221_42 = self->firstweekday + 7;
         _dyn_i_221_8_from_1 = snk_h_part_range0_221_23;
@@ -208,10 +154,9 @@ bool Calendar_iterweekdays::snk_h_step(Int& out)
         for (; _dyn_i_221_8_range_1.next(_dyn_i_221_8); ) {
             i = py::box(_dyn_i_221_8);
             // L222: yield i%7
-            tmp_2 = py::dyn::mod(i, py::box(Int(7)));  SNK_LEAVE_PASS();
-            tmp_3 = py::dyn::to_int(tmp_2);  SNK_LEAVE_PASS();
-            out = tmp_3;  SNK_KEEP(out);
->>>>>>> a879d0893
+            tmp_1 = py::dyn::mod(i, py::box(Int(7)));  SNK_LEAVE_PASS();
+            tmp_2 = py::dyn::to_int(tmp_1);  SNK_LEAVE_PASS();
+            out = tmp_2;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
@@ -2830,19 +2775,11 @@ void Calendar_iterweekdays::trace_fields(py::Tracer& t) const
     py::trace(t, this->snk_h_part_range0_221_23);
     py::trace(t, this->snk_h_part_range1_221_42);
     py::trace(t, this->_dyn_i_221_8);
-    py::trace(t, this->tmp_1);
     py::trace(t, this->_dyn_i_221_8_from_1);
     py::trace(t, this->_dyn_i_221_8_to_1);
     py::trace(t, this->_dyn_i_221_8_range_1);
+    py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-<<<<<<< HEAD
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
-=======
->>>>>>> a879d0893
 }
 
 SNK_GENERATOR_TABLES(Calendar_iterweekdays, "Calendar_iterweekdays");

@@ -354,9 +354,10 @@ Any lambda_closure_0::operator()(Any p)
 {
     SNK_DEF("<lambda>", 9, Any);
 
-    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(p, (Any) tmp_1, (Any) tmp_2);
     // L9: p.v + 1
-    Any tmp_1 = py::dyn::getattr(site_v_1, p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    Any tmp_1 = py::dyn::is_exactly<P>(p) ? py::box(py::dyn::as_a<P>(p)->v)
+            : py::dyn::getattr(site_v_1, p);  SNK_KEEP(tmp_1); SNK_DROP(p); SNK_CHECK_GC(9);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(1)));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
     return tmp_2;
@@ -425,8 +426,10 @@ void snk_h_top()
     py::print_in_turn(held40, held40_2, held40_3);  SNK_CHECK_GC(40);
     dynamic_constant_branches::snk_u_Zudyncls_CZd_x = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
+    dynamic_constant_branches::snk_h_set_Zudyncls_CZd_x = true;
     dynamic_constant_branches::snk_u_Zudyncls_CZd_Zuy = py::stored_global<Any>(py::box(Int(2)));
             SNK_GC();
+    dynamic_constant_branches::snk_h_set_Zudyncls_CZd_Zuy = true;
     // L48: print(pick(C(), "x"), pick(C(), "_y"), pick(3, None))
     Any held48 = dynamic_constant_branches::snk_h_ov200_pick(py::make<C>(), "x");
             SNK_KEEP(held48); SNK_CHECK(48);

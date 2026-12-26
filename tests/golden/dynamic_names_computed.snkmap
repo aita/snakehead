@@ -5,7 +5,6 @@ file dynamic_names_computed.cppm dynamic_names_computed.py
 57 19 f = getattr(board, "do_" + command, None)
 60 20 if f is None:
 61 21 return "no " + command
-<<<<<<< HEAD
 65 22 return f(arg)
 f 54 68 18 run
 70 18 def run(board, command, arg):
@@ -36,14 +35,3 @@ f 25 31 6 __init__
 70 28 print(b.name)
 f 48 71 1 <module>
 75 25 b = Board()
-=======
-66 22 return f(arg)
-f 50 68 18 run
-71 0 
-83 25 b = Board()
-86 26 print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b, "move", 1))
-101 27 setattr(b, "na" + "me", None)
-105 28 print(b.name)
-f 72 109 1 <module>
-113 0 
->>>>>>> a879d0893

@@ -74,9 +74,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_run_2{"run"};
     static constinit const py::dyn::Site site_run_3{"run"};
     static constinit const py::dyn::Site site_run_4{"run"};
+    dynamic_function_attributes::snk_u_Zudyncls_BZd_run =
+            py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) held30, (Any) held30_2, (Fast*) fast_1, (Any) held30_3,
                     (Fast*) fast_2, (Any) held30_4);
-    dynamic_function_attributes::snk_u_Zudyncls_BZd_run = py::stored_global<Any>(Any());  SNK_GC();
     // L14: run = other
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_function_attributes::other>,

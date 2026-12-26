@@ -7459,37 +7459,37 @@ file tomllib._re.impl.cpp ../../stdlib/tomllib/_re.py
 339 11 TYPE_CHECKING = False
 342 12 if TYPE_CHECKING:
 346 19 _TIME_RE_STR: str = r"([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])(?:\.([0-9]{1,6})[0-9]*)?"
-370 21 RE_NUMBER: re.Pattern[str] = re.compile(
-379 40 RE_LOCALTIME: re.Pattern[str] = re.compile(_TIME_RE_STR)
-396 41 RE_DATETIME: re.Pattern[str] = re.compile(
-411 8 from datetime import date, datetime, time, timedelta, timezone, tzinfo
+368 21 RE_NUMBER: re.Pattern[str] = re.compile(
+375 40 RE_LOCALTIME: re.Pattern[str] = re.compile(_TIME_RE_STR)
+390 41 RE_DATETIME: re.Pattern[str] = re.compile(
+403 8 from datetime import date, datetime, time, timedelta, timezone, tzinfo
 file tomllib._parser.cppm ../../stdlib/tomllib/_parser.py
 54 64 class TOMLDecodeError(ValueError):
 71 179 class Flags:
 100 237 class NestedDict:
 119 271 class Output:
-174 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-302 723 def safe_parse_float(float_str):
+159 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
+287 723 def safe_parse_float(float_str):
+g 382
+383 723 def safe_parse_float(float_str):
+g 385
+386 723 def safe_parse_float(float_str):
+g 388
+389 723 def safe_parse_float(float_str):
+g 391
+392 723 def safe_parse_float(float_str):
+g 394
+395 723 def safe_parse_float(float_str):
 g 397
 398 723 def safe_parse_float(float_str):
-g 400
-401 723 def safe_parse_float(float_str):
-g 403
-404 723 def safe_parse_float(float_str):
-g 406
-407 723 def safe_parse_float(float_str):
-g 409
-410 723 def safe_parse_float(float_str):
-g 412
-413 723 def safe_parse_float(float_str):
-g 444
-445 723 def safe_parse_float(float_str):
-g 447
-448 723 def safe_parse_float(float_str):
-g 452
-453 723 def safe_parse_float(float_str):
-g 470
-471 723 def safe_parse_float(float_str):
+g 429
+430 723 def safe_parse_float(float_str):
+g 432
+433 723 def safe_parse_float(float_str):
+g 437
+438 723 def safe_parse_float(float_str):
+g 455
+456 723 def safe_parse_float(float_str):
 file tomllib._parser.impl.cpp ../../stdlib/tomllib/_parser.py
 30 75 def __init__(self, msg: str, doc: str, pos: int) -> None:
 34 76 lineno = doc.count("\n", 0, pos) + 1
@@ -7595,143 +7595,6 @@ l 600 607
 610 121 header: Any = ()
 611 122 parse_float = make_safe_parse_float(parse_float)
 614 126 while True:
-<<<<<<< HEAD
-617 128 pos = skip_chars(src, pos, TOML_WS)
-621 138 try:
-623 139 char = src[pos]
-l 622 625
-626 141 break
-l 626 627
-628 138 try:
-633 142 if char == "\n":
-635 143 pos += 1
-636 144 continue
-654 145 if char in KEY_INITIAL_CHARS:
-660 146 pos = key_value_rule(src, pos, out, header, parse_float)
-663 147 pos = skip_chars(src, pos, TOML_WS)
-680 148 elif char == "[":
-683 149 try:
-685 150 second_char: str | None = src[pos + 1]
-l 684 694
-695 152 second_char = None
-l 695 696
-698 153 out.flags.finalize_pending()
-700 154 if second_char == "[":
-702 155 pos, header = create_list_rule(src, pos, out)
-711 157 pos, header = create_dict_rule(src, pos, out)
-721 158 pos = skip_chars(src, pos, TOML_WS)
-728 159 elif char != "#":
-731 160 raise TOMLDecodeError("Invalid statement", src, pos)
-741 163 pos = skip_comment(src, pos)
-743 166 try:
-745 167 char = src[pos]
-l 744 747
-748 169 break
-l 748 749
-750 166 try:
-756 170 if char != "\n":
-761 172 "Expected newline or end of document after a statement", src, pos
-762 171 raise TOMLDecodeError(
-766 172 "Expected newline or end of document after a statement", src, pos
-767 171 raise TOMLDecodeError(
-769 174 pos += 1
-774 176 return out.data.dict
-781 277 def skip_chars(src, pos, chars):
-785 278 try:
-788 279 while src[pos] in chars:
-795 280 pos += 1
-l 786 798
-l 799 799
-800 283 return pos
-804 286 def skip_until(
-810 294 try:
-816 295 new_pos = src.index(expect, pos)
-l 815 818
-820 297 new_pos = len(src)
-824 298 if error_on_eof:
-827 299 raise TOMLDecodeError(f"Expected {expect!r}", src, new_pos) from None
-l 819 837
-843 301 if not error_on.isdisjoint(src[pos:new_pos]):
-851 302 while src[pos] not in error_on:
-857 303 pos += 1
-860 304 raise TOMLDecodeError(f"Found invalid character {src[pos]!r}", src, pos)
-871 305 return new_pos
-875 308 def skip_comment(src, pos):
-881 309 try:
-883 310 char: str | None = src[pos]
-l 882 890
-891 312 char = None
-l 891 892
-893 313 if char == "#":
-897 315 src, pos + 1, "\n", error_on=ILLEGAL_COMMENT_CHARS, error_on_eof=False
-898 314 return skip_until(
-902 315 src, pos + 1, "\n", error_on=ILLEGAL_COMMENT_CHARS, error_on_eof=False
-903 314 return skip_until(
-906 317 return pos
-910 320 def skip_comments_and_array_ws(src, pos):
-914 321 while True:
-916 322 pos_before_skip = pos
-918 323 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
-922 324 pos = skip_comment(src, pos)
-925 325 if pos == pos_before_skip:
-927 326 return pos
-930 321 while True:
-934 329 def create_dict_rule(src, pos, out):
-946 330 pos += 1  # Skip "["
-953 331 pos = skip_chars(src, pos, TOML_WS)
-957 332 pos, key = parse_key(src, pos)
-965 334 if out.flags.is_(key, Flags.EXPLICIT_NEST) or out.flags.is_(key, Flags.FROZEN):
-983 335 raise TOMLDecodeError(f"Cannot declare {key} twice", src, pos)
-993 336 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
-999 337 try:
-1001 338 out.data.get_or_create_nest(key)
-l 1000 1003
-1005 340 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1004 1011
-1017 342 if not src.startswith("]", pos):
-1024 344 "Expected ']' at the end of a table declaration", src, pos
-1025 343 raise TOMLDecodeError(
-1029 344 "Expected ']' at the end of a table declaration", src, pos
-1030 343 raise TOMLDecodeError(
-1033 346 return pos + 1, key
-1038 349 def create_list_rule(src, pos, out):
-1050 350 pos += 2  # Skip "[["
-1057 351 pos = skip_chars(src, pos, TOML_WS)
-1061 352 pos, key = parse_key(src, pos)
-1069 354 if out.flags.is_(key, Flags.FROZEN):
-1077 355 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-1087 357 out.flags.unset_all(key)
-1090 359 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
-1096 360 try:
-1098 361 out.data.append_nest_to_list(key)
-l 1097 1100
-1102 363 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1101 1108
-1114 365 if not src.startswith("]]", pos):
-1121 367 "Expected ']]' at the end of an array declaration", src, pos
-1122 366 raise TOMLDecodeError(
-1126 367 "Expected ']]' at the end of an array declaration", src, pos
-1127 366 raise TOMLDecodeError(
-1130 369 return pos + 2, key
-1134 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-1146 372 def key_value_rule(
-1160 375 pos, key, value = parse_key_value_pair(src, pos, parse_float)
-1191 376 key_parent, key_stem = key[:-1], key[-1]
-1197 377 abs_key_parent = header + key_parent
-1200 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-1221 380 for cont_key in relative_path_cont_keys:
-1229 382 if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
-1239 383 raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
-1251 386 out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
-1265 388 if out.flags.is_(abs_key_parent, Flags.FROZEN):
-1276 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
-1278 389 raise TOMLDecodeError(
-1279 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
-1280 389 raise TOMLDecodeError(
-1288 393 try:
-1290 394 nest = out.data.get_or_create_nest(abs_key_parent)
-l 1289 1294
-=======
 616 128 pos = skip_chars(src, pos, TOML_WS)
 618 138 try:
 620 139 char = src[pos]
@@ -7806,109 +7669,107 @@ l 885 886
 897 317 return pos
 901 320 def skip_comments_and_array_ws(src, pos):
 905 321 while True:
-908 322 pos_before_skip = pos
-909 323 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
-911 324 pos = skip_comment(src, pos)
-914 325 if pos == pos_before_skip:
-916 326 return pos
-919 321 while True:
-923 329 def create_dict_rule(src, pos, out):
-935 330 pos += 1  # Skip "["
-941 331 pos = skip_chars(src, pos, TOML_WS)
-943 332 pos, key = parse_key(src, pos)
-951 334 if out.flags.is_(key, Flags.EXPLICIT_NEST) or out.flags.is_(key, Flags.FROZEN):
-973 335 raise TOMLDecodeError(f"Cannot declare {key} twice", src, pos)
-983 336 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
-988 337 try:
-990 338 out.data.get_or_create_nest(key)
-l 989 993
-995 340 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 994 1001
-1007 342 if not src.startswith("]", pos):
-1014 344 "Expected ']' at the end of a table declaration", src, pos
-1015 343 raise TOMLDecodeError(
+907 322 pos_before_skip = pos
+908 323 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
+910 324 pos = skip_comment(src, pos)
+913 325 if pos == pos_before_skip:
+915 326 return pos
+918 321 while True:
+922 329 def create_dict_rule(src, pos, out):
+934 330 pos += 1  # Skip "["
+940 331 pos = skip_chars(src, pos, TOML_WS)
+942 332 pos, key = parse_key(src, pos)
+950 334 if out.flags.is_(key, Flags.EXPLICIT_NEST) or out.flags.is_(key, Flags.FROZEN):
+976 335 raise TOMLDecodeError(f"Cannot declare {key} twice", src, pos)
+986 336 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
+993 337 try:
+995 338 out.data.get_or_create_nest(key)
+l 994 998
+1000 340 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 999 1006
+1012 342 if not src.startswith("]", pos):
 1019 344 "Expected ']' at the end of a table declaration", src, pos
 1020 343 raise TOMLDecodeError(
-1023 346 return pos + 1, key
-1028 349 def create_list_rule(src, pos, out):
-1040 350 pos += 2  # Skip "[["
-1046 351 pos = skip_chars(src, pos, TOML_WS)
-1048 352 pos, key = parse_key(src, pos)
-1056 354 if out.flags.is_(key, Flags.FROZEN):
-1065 355 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-1075 357 out.flags.unset_all(key)
-1081 359 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
-1086 360 try:
-1088 361 out.data.append_nest_to_list(key)
-l 1087 1094
-1096 363 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1095 1102
-1108 365 if not src.startswith("]]", pos):
-1115 367 "Expected ']]' at the end of an array declaration", src, pos
-1116 366 raise TOMLDecodeError(
-1120 367 "Expected ']]' at the end of an array declaration", src, pos
-1121 366 raise TOMLDecodeError(
-1124 369 return pos + 2, key
-1128 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-1140 372 def key_value_rule(
-1155 375 pos, key, value = parse_key_value_pair(src, pos, parse_float)
-1187 376 key_parent, key_stem = key[:-1], key[-1]
-1193 377 abs_key_parent = header + key_parent
-1196 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-1217 380 for cont_key in relative_path_cont_keys:
-1225 382 if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
-1236 383 raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
-1247 386 out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
-1262 388 if out.flags.is_(abs_key_parent, Flags.FROZEN):
-1275 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
-1277 389 raise TOMLDecodeError(
-1278 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
-1279 389 raise TOMLDecodeError(
-1287 393 try:
-1289 394 nest = out.data.get_or_create_nest(abs_key_parent)
-l 1288 1294
->>>>>>> a879d0893
-1296 396 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1295 1302
-1305 397 if key_stem in nest:
-1309 398 raise TOMLDecodeError("Cannot overwrite a value", src, pos)
-1318 400 if isinstance(value, (dict, list)):
-1327 401 out.flags.set(header + key, Flags.FROZEN, recursive=True)
-1337 402 nest[key_stem] = value
-1338 403 return pos
-1342 406 def parse_key_value_pair(
-1346 409 pos, key = parse_key(src, pos)
-1360 410 try:
-1362 411 char: str | None = src[pos]
-l 1361 1369
-1370 413 char = None
-l 1370 1371
-1372 414 if char != "=":
-1374 415 raise TOMLDecodeError("Expected '=' after a key in a key/value pair", src, pos)
-1383 416 pos += 1
-<<<<<<< HEAD
-1385 417 pos = skip_chars(src, pos, TOML_WS)
-1389 418 pos, value = parse_value(src, pos, parse_float)
-1395 419 return pos, key, value
-1399 422 def parse_key(src, pos):
-1403 423 pos, key_part = parse_key_part(src, pos)
-1414 424 key: Any = (key_part,)
-1416 425 pos = skip_chars(src, pos, TOML_WS)
-1419 426 while True:
-1421 427 try:
-1423 428 char: str | None = src[pos]
-l 1422 1430
-1431 430 char = None
-l 1431 1432
-1433 431 if char != ".":
-1434 432 return pos, key
-1437 433 pos += 1
-1439 434 pos = skip_chars(src, pos, TOML_WS)
-1443 435 pos, key_part = parse_key_part(src, pos)
-1449 436 key += (key_part,)
-1455 437 if len(key) > MAX_KEY_PARTS:
-1462 438 raise RecursionError(
-1469 441 pos = skip_chars(src, pos, TOML_WS)
+1024 344 "Expected ']' at the end of a table declaration", src, pos
+1025 343 raise TOMLDecodeError(
+1028 346 return pos + 1, key
+1033 349 def create_list_rule(src, pos, out):
+1045 350 pos += 2  # Skip "[["
+1051 351 pos = skip_chars(src, pos, TOML_WS)
+1053 352 pos, key = parse_key(src, pos)
+1061 354 if out.flags.is_(key, Flags.FROZEN):
+1072 355 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
+1082 357 out.flags.unset_all(key)
+1088 359 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
+1095 360 try:
+1097 361 out.data.append_nest_to_list(key)
+l 1096 1103
+1105 363 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 1104 1111
+1117 365 if not src.startswith("]]", pos):
+1124 367 "Expected ']]' at the end of an array declaration", src, pos
+1125 366 raise TOMLDecodeError(
+1129 367 "Expected ']]' at the end of an array declaration", src, pos
+1130 366 raise TOMLDecodeError(
+1133 369 return pos + 2, key
+1137 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
+1149 372 def key_value_rule(
+1163 375 pos, key, value = parse_key_value_pair(src, pos, parse_float)
+1194 376 key_parent, key_stem = key[:-1], key[-1]
+1200 377 abs_key_parent = header + key_parent
+1203 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
+1224 380 for cont_key in relative_path_cont_keys:
+1232 382 if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
+1246 383 raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
+1257 386 out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
+1275 388 if out.flags.is_(abs_key_parent, Flags.FROZEN):
+1290 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
+1292 389 raise TOMLDecodeError(
+1293 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
+1294 389 raise TOMLDecodeError(
+1302 393 try:
+1304 394 nest = out.data.get_or_create_nest(abs_key_parent)
+l 1303 1309
+1311 396 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 1310 1317
+1320 397 if key_stem in nest:
+1324 398 raise TOMLDecodeError("Cannot overwrite a value", src, pos)
+1333 400 if isinstance(value, (dict, list)):
+1342 401 out.flags.set(header + key, Flags.FROZEN, recursive=True)
+1353 402 nest[key_stem] = value
+1354 403 return pos
+1358 406 def parse_key_value_pair(
+1362 409 pos, key = parse_key(src, pos)
+1376 410 try:
+1378 411 char: str | None = src[pos]
+l 1377 1385
+1386 413 char = None
+l 1386 1387
+1388 414 if char != "=":
+1390 415 raise TOMLDecodeError("Expected '=' after a key in a key/value pair", src, pos)
+1399 416 pos += 1
+1400 417 pos = skip_chars(src, pos, TOML_WS)
+1402 418 pos, value = parse_value(src, pos, parse_float)
+1408 419 return pos, key, value
+1412 422 def parse_key(src, pos):
+1416 423 pos, key_part = parse_key_part(src, pos)
+1427 424 key: Any = (key_part,)
+1428 425 pos = skip_chars(src, pos, TOML_WS)
+1429 426 while True:
+1431 427 try:
+1433 428 char: str | None = src[pos]
+l 1432 1440
+1441 430 char = None
+l 1441 1442
+1443 431 if char != ".":
+1444 432 return pos, key
+1447 433 pos += 1
+1448 434 pos = skip_chars(src, pos, TOML_WS)
+1450 435 pos, key_part = parse_key_part(src, pos)
+1456 436 key += (key_part,)
+1462 437 if len(key) > MAX_KEY_PARTS:
+1467 438 raise RecursionError(
+1471 441 pos = skip_chars(src, pos, TOML_WS)
 1474 426 while True:
 1478 444 def parse_key_part(src, pos):
 1482 445 try:
@@ -7917,526 +7778,250 @@ l 1487 1495
 1496 448 char = None
 l 1496 1497
 1502 449 if char in BARE_KEY_CHARS:
-1509 450 start_pos = pos
-1511 451 pos = skip_chars(src, pos, BARE_KEY_CHARS)
-1516 452 return pos, src[start_pos:pos]
-1521 453 if char == "'":
-1523 454 return parse_literal_str(src, pos)
-1526 455 if char == '"':
-1528 456 return parse_one_line_basic_str(src, pos)
-1534 457 raise TOMLDecodeError("Invalid initial character for a key part", src, pos)
-1543 460 def parse_one_line_basic_str(src, pos):
-1547 461 pos += 1
-1549 462 return parse_basic_str(src, pos, multiline=False)
-1554 465 def parse_array(src, pos, parse_float):
-1560 466 pos += 1
-1566 467 array: list[Any] = []
-1568 469 pos = skip_comments_and_array_ws(src, pos)
-1571 470 if src.startswith("]", pos):
-1576 471 return pos + 1, array
-1579 472 while True:
-1581 473 pos, val = parse_value(src, pos, parse_float)
-1587 474 array.append(val)
-1588 475 pos = skip_comments_and_array_ws(src, pos)
-1591 477 c = src[pos : pos + 1]
-1596 478 if c == "]":
-1599 479 return pos + 1, array
-1604 480 if c != ",":
-1607 481 raise TOMLDecodeError("Unclosed array", src, pos)
-1614 482 pos += 1
-1616 484 pos = skip_comments_and_array_ws(src, pos)
-1619 485 if src.startswith("]", pos):
-1624 486 return pos + 1, array
-1629 472 while True:
-1633 489 def parse_inline_table(src, pos, parse_float):
-1641 490 pos += 1
-1657 491 nested_dict = NestedDict()
-1659 492 flags = Flags()
-1662 494 pos = skip_chars(src, pos, TOML_WS)
-1667 495 if src.startswith("}", pos):
-1672 496 return pos + 1, nested_dict.dict
-1676 497 while True:
-1678 498 pos, key, value = parse_key_value_pair(src, pos, parse_float)
-1689 499 key_parent, key_stem = key[:-1], key[-1]
-1697 500 if flags.is_(key, Flags.FROZEN):
-1704 501 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-1713 502 try:
-1715 503 nest = nested_dict.get_or_create_nest(key_parent, access_lists=False)
-l 1714 1718
-1720 505 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1719 1726
-1729 506 if key_stem in nest:
-1733 507 raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
-1743 508 nest[key_stem] = value
-1745 509 pos = skip_chars(src, pos, TOML_WS)
-1749 510 c = src[pos : pos + 1]
-1754 511 if c == "}":
-1757 512 return pos + 1, nested_dict.dict
-1764 513 if c != ",":
-1767 514 raise TOMLDecodeError("Unclosed inline table", src, pos)
-1776 515 if isinstance(value, (dict, list)):
-1785 516 flags.set(key, Flags.FROZEN, recursive=True)
-1792 517 pos += 1
-1794 518 pos = skip_chars(src, pos, TOML_WS)
-1799 497 while True:
-1803 521 def parse_basic_str_escape(
-1809 524 escape_id = src[pos : pos + 2]
-1818 525 pos += 2
-1833 526 if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
-1850 529 if escape_id != "\\\n":
-1853 530 pos = skip_chars(src, pos, TOML_WS)
-1857 531 try:
-1859 532 char = src[pos]
-l 1858 1861
-1862 534 return pos, ""
-l 1862 1864
-1865 531 try:
-1869 535 if char != "\n":
-1872 536 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
-1880 537 pos += 1
-1883 538 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
-1887 539 return pos, ""
-1893 540 if escape_id == "\\u":
-1896 541 return parse_hex_char(src, pos, 4)
-1901 542 if escape_id == "\\U":
-1904 543 return parse_hex_char(src, pos, 8)
+1507 450 start_pos = pos
+1508 451 pos = skip_chars(src, pos, BARE_KEY_CHARS)
+1511 452 return pos, src[start_pos:pos]
+1514 453 if char == "'":
+1516 454 return parse_literal_str(src, pos)
+1519 455 if char == '"':
+1521 456 return parse_one_line_basic_str(src, pos)
+1527 457 raise TOMLDecodeError("Invalid initial character for a key part", src, pos)
+1536 460 def parse_one_line_basic_str(src, pos):
+1540 461 pos += 1
+1542 462 return parse_basic_str(src, pos, multiline=False)
+1547 465 def parse_array(src, pos, parse_float):
+1553 466 pos += 1
+1559 467 array: list[Any] = []
+1561 469 pos = skip_comments_and_array_ws(src, pos)
+1564 470 if src.startswith("]", pos):
+1569 471 return pos + 1, array
+1572 472 while True:
+1574 473 pos, val = parse_value(src, pos, parse_float)
+1580 474 array.append(val)
+1581 475 pos = skip_comments_and_array_ws(src, pos)
+1584 477 c = src[pos : pos + 1]
+1589 478 if c == "]":
+1592 479 return pos + 1, array
+1597 480 if c != ",":
+1600 481 raise TOMLDecodeError("Unclosed array", src, pos)
+1607 482 pos += 1
+1609 484 pos = skip_comments_and_array_ws(src, pos)
+1612 485 if src.startswith("]", pos):
+1617 486 return pos + 1, array
+1621 472 while True:
+1625 489 def parse_inline_table(src, pos, parse_float):
+1633 490 pos += 1
+1649 491 nested_dict = NestedDict()
+1651 492 flags = Flags()
+1653 494 pos = skip_chars(src, pos, TOML_WS)
+1656 495 if src.startswith("}", pos):
+1661 496 return pos + 1, nested_dict.dict
+1667 497 while True:
+1669 498 pos, key, value = parse_key_value_pair(src, pos, parse_float)
+1680 499 key_parent, key_stem = key[:-1], key[-1]
+1688 500 if flags.is_(key, Flags.FROZEN):
+1698 501 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
+1707 502 try:
+1709 503 nest = nested_dict.get_or_create_nest(key_parent, access_lists=False)
+l 1708 1712
+1714 505 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 1713 1720
+1723 506 if key_stem in nest:
+1727 507 raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
+1737 508 nest[key_stem] = value
+1738 509 pos = skip_chars(src, pos, TOML_WS)
+1740 510 c = src[pos : pos + 1]
+1744 511 if c == "}":
+1747 512 return pos + 1, nested_dict.dict
+1755 513 if c != ",":
+1758 514 raise TOMLDecodeError("Unclosed inline table", src, pos)
+1767 515 if isinstance(value, (dict, list)):
+1776 516 flags.set(key, Flags.FROZEN, recursive=True)
+1783 517 pos += 1
+1784 518 pos = skip_chars(src, pos, TOML_WS)
+1787 497 while True:
+1791 521 def parse_basic_str_escape(
+1797 524 escape_id = src[pos : pos + 2]
+1805 525 pos += 2
+1820 526 if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
+1837 529 if escape_id != "\\\n":
+1839 530 pos = skip_chars(src, pos, TOML_WS)
+1841 531 try:
+1843 532 char = src[pos]
+l 1842 1845
+1846 534 return pos, ""
+l 1846 1848
+1849 531 try:
+1853 535 if char != "\n":
+1856 536 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
+1864 537 pos += 1
+1866 538 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
+1868 539 return pos, ""
+1874 540 if escape_id == "\\u":
+1877 541 return parse_hex_char(src, pos, 4)
+1882 542 if escape_id == "\\U":
+1885 543 return parse_hex_char(src, pos, 8)
+1888 544 try:
+1890 545 return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
+l 1889 1897
+1900 547 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
+l 1898 1906
 1907 544 try:
-1909 545 return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
-l 1908 1919
-1922 547 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
-l 1920 1928
-1929 544 try:
-1935 550 def parse_basic_str_escape_multiline(src, pos):
-1940 551 return parse_basic_str_escape(src, pos, multiline=True)
-1946 554 def parse_hex_char(src, pos, hex_len):
-1951 555 hex_str = src[pos : pos + hex_len]
-1962 556 if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
-1975 557 raise TOMLDecodeError("Invalid hex value", src, pos)
-1982 558 pos += hex_len
-1984 559 hex_int = int(str(hex_str), 16)
-1992 560 if not is_unicode_scalar_value(hex_int):
-1997 562 "Escaped character is not a Unicode scalar value", src, pos
-1998 561 raise TOMLDecodeError(
-2002 562 "Escaped character is not a Unicode scalar value", src, pos
-2003 561 raise TOMLDecodeError(
-2006 564 return pos, chr(hex_int)
-2012 567 def parse_literal_str(src, pos):
-2016 568 pos += 1  # Skip starting apostrophe
-2019 569 start_pos = pos
-2023 570 pos = skip_until(
-2029 573 return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
-2036 576 def parse_multiline_str(src, pos, *, literal):
-2043 577 pos += 3
-2051 578 if src.startswith("\n", pos):
-2055 579 pos += 1
-2072 581 if literal:
-2074 582 delim = "'"
-2082 583 end_pos = skip_until(
-2089 590 result = src[pos:end_pos]
-2091 591 pos = end_pos + 3
-2093 593 delim = '"'
-2095 594 pos, result = parse_basic_str(src, pos, multiline=True)
-2106 598 if not src.startswith(delim, pos):
-2109 599 return pos, result
-2111 600 pos += 1
-2114 601 if not src.startswith(delim, pos):
-2118 602 return pos, result + delim
-2121 603 pos += 1
-2123 604 return pos, result + (delim * 2)
-2129 607 def parse_basic_str(src, pos, *, multiline):
-2134 608 if multiline:
-2153 609 error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2157 610 parse_escapes = parse_basic_str_escape_multiline
-g 2164
-2165 610 parse_escapes = parse_basic_str_escape_multiline
-2168 612 error_on = ILLEGAL_BASIC_STR_CHARS
-2171 613 parse_escapes = parse_basic_str_escape
-g 2179
-2180 613 parse_escapes = parse_basic_str_escape
-2184 614 result = ""
-2185 615 start_pos = pos
-2186 616 while True:
-2187 617 try:
-2189 618 char = src[pos]
-l 2188 2191
-2193 620 raise TOMLDecodeError("Unterminated string", src, pos) from None
-l 2192 2199
-2207 621 if char == '"':
-2211 622 if not multiline:
-2214 623 return pos + 1, result + src[start_pos:pos]
-2222 624 if src.startswith('"""', pos):
-2227 625 return pos + 3, result + src[start_pos:pos]
-2234 626 pos += 1
-2235 627 continue
-2243 628 if char == "\\":
-2246 629 result += src[start_pos:pos]
-2250 630 pos, parsed_escape = parse_escapes(src, pos)
-2256 631 result += parsed_escape
-2257 632 start_pos = pos
-2258 633 continue
-2262 634 if char in error_on:
-2266 635 raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
-2276 636 pos += 1
-2278 616 while True:
-2282 639 def parse_value(  # noqa: C901
-2290 642 try:
-2311 643 char: str | None = src[pos]
-l 2310 2318
-2319 645 char = None
-l 2319 2320
-2322 650 if char == '"':
-2325 651 if src.startswith('"""', pos):
-2330 652 return parse_multiline_str(src, pos, literal=False)
-2335 653 return parse_one_line_basic_str(src, pos)
-2340 656 if char == "'":
-2343 657 if src.startswith("'''", pos):
-2348 658 return parse_multiline_str(src, pos, literal=True)
-2353 659 return parse_literal_str(src, pos)
-2357 662 if char == "t":
-2360 663 if src.startswith("true", pos):
-2365 664 return pos + 4, True
-2369 665 if char == "f":
-2372 666 if src.startswith("false", pos):
-2377 667 return pos + 5, False
-2382 670 if char == "[":
-2384 671 return parse_array(src, pos, parse_float)
-2389 674 if char == "{":
-2391 675 return parse_inline_table(src, pos, parse_float)
-2397 678 datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
-2405 679 if datetime_match:
-2406 680 try:
-2408 681 datetime_obj = match_to_datetime(datetime_match)
-l 2407 2415
-2417 683 raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
-l 2416 2423
-2425 684 return datetime_match.end(), datetime_obj
-2430 685 localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
-2438 686 if localtime_match:
-2440 687 return localtime_match.end(), match_to_localtime(localtime_match)
-2450 692 number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
-2458 693 if number_match:
-2460 694 return number_match.end(), match_to_number(number_match, parse_float)
-2469 697 first_three = src[pos : pos + 3]
-2474 698 if first_three in {"inf", "nan"}:
-2480 699 return pos + 3, parse_float(first_three)
-2485 700 first_four = src[pos : pos + 4]
-2490 701 if first_four in {"-inf", "+inf", "-nan", "+nan"}:
-2498 702 return pos + 4, parse_float(first_four)
-2504 704 raise TOMLDecodeError("Invalid value", src, pos)
-2513 707 def is_unicode_scalar_value(codepoint):
-2515 708 return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
-2521 723 def safe_parse_float(float_str):
-2525 724 float_value = parse_float(float_str)
-2529 725 if isinstance(float_value, (dict, list)):
-2538 726 raise ValueError("parse_float must not return dicts or lists")
-2541 727 return float_value
-2551 711 def make_safe_parse_float(parse_float):
-2557 720 if parse_float is float:
-2562 721 return float
-2567 723 def safe_parse_float(float_str):
-2571 729 return safe_parse_float
-g 2576
-2582 8 import re
-2594 11 from ._re import (
-2595 0 
-2610 20 TYPE_CHECKING = False
-2614 21 if TYPE_CHECKING:
-2618 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
-2623 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
-l 2626 2630
-l 2631 2634
-2648 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
-2656 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
-2664 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
-2670 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2677 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
-2684 45 TOML_WS = frozenset(" \t")
-2690 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
-2699 47 BARE_KEY_CHARS = frozenset(
-2705 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
-2712 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
-2717 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
-2725 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
-2732 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
-2742 183 FROZEN = 0
-2745 186 EXPLICIT_NEST = 1
-2751 8 import re
-=======
-1384 417 pos = skip_chars(src, pos, TOML_WS)
-1386 418 pos, value = parse_value(src, pos, parse_float)
-1392 419 return pos, key, value
-1396 422 def parse_key(src, pos):
-1400 423 pos, key_part = parse_key_part(src, pos)
-1411 424 key: Any = (key_part,)
-1412 425 pos = skip_chars(src, pos, TOML_WS)
-1413 426 while True:
-1415 427 try:
-1417 428 char: str | None = src[pos]
-l 1416 1424
-1425 430 char = None
-l 1425 1426
-1427 431 if char != ".":
-1428 432 return pos, key
-1431 433 pos += 1
-1432 434 pos = skip_chars(src, pos, TOML_WS)
-1434 435 pos, key_part = parse_key_part(src, pos)
-1440 436 key += (key_part,)
-1446 437 if len(key) > MAX_KEY_PARTS:
-1451 438 raise RecursionError(
-1455 441 pos = skip_chars(src, pos, TOML_WS)
-1458 426 while True:
-1462 444 def parse_key_part(src, pos):
-1466 445 try:
-1472 446 char: str | None = src[pos]
-l 1471 1479
-1480 448 char = None
-l 1480 1481
-1486 449 if char in BARE_KEY_CHARS:
-1491 450 start_pos = pos
-1492 451 pos = skip_chars(src, pos, BARE_KEY_CHARS)
-1495 452 return pos, src[start_pos:pos]
-1498 453 if char == "'":
-1500 454 return parse_literal_str(src, pos)
-1503 455 if char == '"':
-1505 456 return parse_one_line_basic_str(src, pos)
-1511 457 raise TOMLDecodeError("Invalid initial character for a key part", src, pos)
-1520 460 def parse_one_line_basic_str(src, pos):
-1524 461 pos += 1
-1526 462 return parse_basic_str(src, pos, multiline=False)
-1531 465 def parse_array(src, pos, parse_float):
-1537 466 pos += 1
-1543 467 array: list[Any] = []
-1545 469 pos = skip_comments_and_array_ws(src, pos)
-1548 470 if src.startswith("]", pos):
-1553 471 return pos + 1, array
-1556 472 while True:
-1558 473 pos, val = parse_value(src, pos, parse_float)
-1564 474 array.append(val)
-1565 475 pos = skip_comments_and_array_ws(src, pos)
-1568 477 c = src[pos : pos + 1]
-1573 478 if c == "]":
-1576 479 return pos + 1, array
-1581 480 if c != ",":
-1584 481 raise TOMLDecodeError("Unclosed array", src, pos)
-1591 482 pos += 1
-1593 484 pos = skip_comments_and_array_ws(src, pos)
-1596 485 if src.startswith("]", pos):
-1601 486 return pos + 1, array
-1605 472 while True:
-1609 489 def parse_inline_table(src, pos, parse_float):
-1617 490 pos += 1
-1633 491 nested_dict = NestedDict()
-1635 492 flags = Flags()
-1637 494 pos = skip_chars(src, pos, TOML_WS)
-1640 495 if src.startswith("}", pos):
-1645 496 return pos + 1, nested_dict.dict
-1651 497 while True:
-1653 498 pos, key, value = parse_key_value_pair(src, pos, parse_float)
-1664 499 key_parent, key_stem = key[:-1], key[-1]
-1672 500 if flags.is_(key, Flags.FROZEN):
-1680 501 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-1689 502 try:
-1691 503 nest = nested_dict.get_or_create_nest(key_parent, access_lists=False)
-l 1690 1694
-1696 505 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1695 1702
-1705 506 if key_stem in nest:
-1709 507 raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
-1719 508 nest[key_stem] = value
-1720 509 pos = skip_chars(src, pos, TOML_WS)
-1722 510 c = src[pos : pos + 1]
-1726 511 if c == "}":
-1729 512 return pos + 1, nested_dict.dict
-1737 513 if c != ",":
-1740 514 raise TOMLDecodeError("Unclosed inline table", src, pos)
-1749 515 if isinstance(value, (dict, list)):
-1757 516 flags.set(key, Flags.FROZEN, recursive=True)
-1762 517 pos += 1
-1763 518 pos = skip_chars(src, pos, TOML_WS)
-1766 497 while True:
-1770 521 def parse_basic_str_escape(
-1776 524 escape_id = src[pos : pos + 2]
-1784 525 pos += 2
-1799 526 if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
-1816 529 if escape_id != "\\\n":
-1818 530 pos = skip_chars(src, pos, TOML_WS)
-1820 531 try:
-1822 532 char = src[pos]
-l 1821 1824
-1825 534 return pos, ""
-l 1825 1827
-1828 531 try:
-1832 535 if char != "\n":
-1835 536 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
-1843 537 pos += 1
-1845 538 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
-1847 539 return pos, ""
-1853 540 if escape_id == "\\u":
-1856 541 return parse_hex_char(src, pos, 4)
-1861 542 if escape_id == "\\U":
-1864 543 return parse_hex_char(src, pos, 8)
-1867 544 try:
-1869 545 return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
-l 1868 1876
-1879 547 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
-l 1877 1885
-1886 544 try:
-1892 550 def parse_basic_str_escape_multiline(src, pos):
-1897 551 return parse_basic_str_escape(src, pos, multiline=True)
-1903 554 def parse_hex_char(src, pos, hex_len):
-1908 555 hex_str = src[pos : pos + hex_len]
-1918 556 if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
-1929 557 raise TOMLDecodeError("Invalid hex value", src, pos)
-1936 558 pos += hex_len
-1938 559 hex_int = int(str(hex_str), 16)
-1946 560 if not is_unicode_scalar_value(hex_int):
-1951 562 "Escaped character is not a Unicode scalar value", src, pos
-1952 561 raise TOMLDecodeError(
-1956 562 "Escaped character is not a Unicode scalar value", src, pos
-1957 561 raise TOMLDecodeError(
-1960 564 return pos, chr(hex_int)
-1966 567 def parse_literal_str(src, pos):
-1970 568 pos += 1  # Skip starting apostrophe
-1973 569 start_pos = pos
-1974 570 pos = skip_until(
-1977 573 return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
-1983 576 def parse_multiline_str(src, pos, *, literal):
-1990 577 pos += 3
-1998 578 if src.startswith("\n", pos):
-2002 579 pos += 1
-2019 581 if literal:
-2021 582 delim = "'"
-2022 583 end_pos = skip_until(
-2025 590 result = src[pos:end_pos]
-2026 591 pos = end_pos + 3
-2028 593 delim = '"'
-2030 594 pos, result = parse_basic_str(src, pos, multiline=True)
-2040 598 if not src.startswith(delim, pos):
-2043 599 return pos, result
-2045 600 pos += 1
-2048 601 if not src.startswith(delim, pos):
-2052 602 return pos, result + delim
-2055 603 pos += 1
-2057 604 return pos, result + (delim * 2)
-2063 607 def parse_basic_str(src, pos, *, multiline):
-2068 608 if multiline:
-2086 609 error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2087 610 parse_escapes = parse_basic_str_escape_multiline
-g 2094
-2095 610 parse_escapes = parse_basic_str_escape_multiline
-2097 612 error_on = ILLEGAL_BASIC_STR_CHARS
-2098 613 parse_escapes = parse_basic_str_escape
-g 2106
-2107 613 parse_escapes = parse_basic_str_escape
-2111 614 result = ""
-2112 615 start_pos = pos
-2113 616 while True:
-2114 617 try:
-2116 618 char = src[pos]
-l 2115 2118
-2120 620 raise TOMLDecodeError("Unterminated string", src, pos) from None
-l 2119 2126
-2134 621 if char == '"':
-2138 622 if not multiline:
-2141 623 return pos + 1, result + src[start_pos:pos]
-2148 624 if src.startswith('"""', pos):
-2153 625 return pos + 3, result + src[start_pos:pos]
-2158 626 pos += 1
-2159 627 continue
-2167 628 if char == "\\":
-2170 629 result += src[start_pos:pos]
-2173 630 pos, parsed_escape = parse_escapes(src, pos)
-2179 631 result += parsed_escape
-2180 632 start_pos = pos
-2181 633 continue
-2185 634 if char in error_on:
-2189 635 raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
-2199 636 pos += 1
-2201 616 while True:
-2205 639 def parse_value(  # noqa: C901
-2213 642 try:
-2234 643 char: str | None = src[pos]
-l 2233 2241
-2242 645 char = None
-l 2242 2243
-2245 650 if char == '"':
-2248 651 if src.startswith('"""', pos):
-2253 652 return parse_multiline_str(src, pos, literal=False)
-2258 653 return parse_one_line_basic_str(src, pos)
-2263 656 if char == "'":
-2266 657 if src.startswith("'''", pos):
-2271 658 return parse_multiline_str(src, pos, literal=True)
-2276 659 return parse_literal_str(src, pos)
-2280 662 if char == "t":
-2283 663 if src.startswith("true", pos):
-2288 664 return pos + 4, True
-2292 665 if char == "f":
-2295 666 if src.startswith("false", pos):
-2300 667 return pos + 5, False
-2305 670 if char == "[":
-2307 671 return parse_array(src, pos, parse_float)
-2312 674 if char == "{":
-2314 675 return parse_inline_table(src, pos, parse_float)
-2320 678 datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
-2325 679 if datetime_match:
-2326 680 try:
-2328 681 datetime_obj = match_to_datetime(datetime_match)
-l 2327 2335
-2337 683 raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
-l 2336 2343
-2345 684 return datetime_match.end(), datetime_obj
-2350 685 localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
-2355 686 if localtime_match:
-2357 687 return localtime_match.end(), match_to_localtime(localtime_match)
-2367 692 number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
-2372 693 if number_match:
-2374 694 return number_match.end(), match_to_number(number_match, parse_float)
-2383 697 first_three = src[pos : pos + 3]
-2388 698 if first_three in {"inf", "nan"}:
-2394 699 return pos + 3, parse_float(first_three)
-2399 700 first_four = src[pos : pos + 4]
-2404 701 if first_four in {"-inf", "+inf", "-nan", "+nan"}:
-2412 702 return pos + 4, parse_float(first_four)
-2418 704 raise TOMLDecodeError("Invalid value", src, pos)
-2427 707 def is_unicode_scalar_value(codepoint):
-2429 708 return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
-2435 723 def safe_parse_float(float_str):
-2439 724 float_value = parse_float(float_str)
-2444 725 if isinstance(float_value, (dict, list)):
-2453 726 raise ValueError("parse_float must not return dicts or lists")
-2456 727 return float_value
-2466 711 def make_safe_parse_float(parse_float):
-2472 720 if parse_float is float:
-2477 721 return float
-2482 723 def safe_parse_float(float_str):
-2486 729 return safe_parse_float
-g 2491
-2497 8 import re
-2506 11 from ._re import (
-2507 0 
-2522 20 TYPE_CHECKING = False
-2526 21 if TYPE_CHECKING:
-2530 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
-2533 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
-l 2536 2540
-l 2541 2544
-2556 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
-2561 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
-2566 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
-2567 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2570 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
-2573 45 TOML_WS = frozenset(" \t")
-2577 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
-2584 47 BARE_KEY_CHARS = frozenset(
-2589 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
-2594 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
-2598 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
-2604 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
-2609 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
-2615 183 FROZEN = 0
-2616 186 EXPLICIT_NEST = 1
-2621 8 import re
->>>>>>> a879d0893
+1913 550 def parse_basic_str_escape_multiline(src, pos):
+1918 551 return parse_basic_str_escape(src, pos, multiline=True)
+1924 554 def parse_hex_char(src, pos, hex_len):
+1929 555 hex_str = src[pos : pos + hex_len]
+1939 556 if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
+1950 557 raise TOMLDecodeError("Invalid hex value", src, pos)
+1957 558 pos += hex_len
+1959 559 hex_int = int(str(hex_str), 16)
+1967 560 if not is_unicode_scalar_value(hex_int):
+1972 562 "Escaped character is not a Unicode scalar value", src, pos
+1973 561 raise TOMLDecodeError(
+1977 562 "Escaped character is not a Unicode scalar value", src, pos
+1978 561 raise TOMLDecodeError(
+1981 564 return pos, chr(hex_int)
+1987 567 def parse_literal_str(src, pos):
+1991 568 pos += 1  # Skip starting apostrophe
+1994 569 start_pos = pos
+1995 570 pos = skip_until(
+1998 573 return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
+2004 576 def parse_multiline_str(src, pos, *, literal):
+2011 577 pos += 3
+2019 578 if src.startswith("\n", pos):
+2023 579 pos += 1
+2040 581 if literal:
+2042 582 delim = "'"
+2043 583 end_pos = skip_until(
+2046 590 result = src[pos:end_pos]
+2047 591 pos = end_pos + 3
+2049 593 delim = '"'
+2051 594 pos, result = parse_basic_str(src, pos, multiline=True)
+2061 598 if not src.startswith(delim, pos):
+2064 599 return pos, result
+2066 600 pos += 1
+2069 601 if not src.startswith(delim, pos):
+2073 602 return pos, result + delim
+2076 603 pos += 1
+2078 604 return pos, result + (delim * 2)
+2084 607 def parse_basic_str(src, pos, *, multiline):
+2089 608 if multiline:
+2107 609 error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+2108 610 parse_escapes = parse_basic_str_escape_multiline
+g 2115
+2116 610 parse_escapes = parse_basic_str_escape_multiline
+2118 612 error_on = ILLEGAL_BASIC_STR_CHARS
+2119 613 parse_escapes = parse_basic_str_escape
+g 2127
+2128 613 parse_escapes = parse_basic_str_escape
+2132 614 result = ""
+2133 615 start_pos = pos
+2134 616 while True:
+2135 617 try:
+2137 618 char = src[pos]
+l 2136 2139
+2141 620 raise TOMLDecodeError("Unterminated string", src, pos) from None
+l 2140 2147
+2155 621 if char == '"':
+2159 622 if not multiline:
+2162 623 return pos + 1, result + src[start_pos:pos]
+2169 624 if src.startswith('"""', pos):
+2174 625 return pos + 3, result + src[start_pos:pos]
+2179 626 pos += 1
+2180 627 continue
+2188 628 if char == "\\":
+2191 629 result += src[start_pos:pos]
+2194 630 pos, parsed_escape = parse_escapes(src, pos)
+2200 631 result += parsed_escape
+2201 632 start_pos = pos
+2202 633 continue
+2206 634 if char in error_on:
+2210 635 raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
+2220 636 pos += 1
+2222 616 while True:
+2226 639 def parse_value(  # noqa: C901
+2234 642 try:
+2255 643 char: str | None = src[pos]
+l 2254 2262
+2263 645 char = None
+l 2263 2264
+2266 650 if char == '"':
+2269 651 if src.startswith('"""', pos):
+2274 652 return parse_multiline_str(src, pos, literal=False)
+2279 653 return parse_one_line_basic_str(src, pos)
+2284 656 if char == "'":
+2287 657 if src.startswith("'''", pos):
+2292 658 return parse_multiline_str(src, pos, literal=True)
+2297 659 return parse_literal_str(src, pos)
+2301 662 if char == "t":
+2304 663 if src.startswith("true", pos):
+2309 664 return pos + 4, True
+2313 665 if char == "f":
+2316 666 if src.startswith("false", pos):
+2321 667 return pos + 5, False
+2326 670 if char == "[":
+2328 671 return parse_array(src, pos, parse_float)
+2333 674 if char == "{":
+2335 675 return parse_inline_table(src, pos, parse_float)
+2341 678 datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
+2346 679 if datetime_match:
+2347 680 try:
+2349 681 datetime_obj = match_to_datetime(datetime_match)
+l 2348 2356
+2358 683 raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
+l 2357 2364
+2366 684 return datetime_match.end(), datetime_obj
+2371 685 localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
+2376 686 if localtime_match:
+2378 687 return localtime_match.end(), match_to_localtime(localtime_match)
+2388 692 number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
+2393 693 if number_match:
+2395 694 return number_match.end(), match_to_number(number_match, parse_float)
+2404 697 first_three = src[pos : pos + 3]
+2409 698 if first_three in {"inf", "nan"}:
+2415 699 return pos + 3, parse_float(first_three)
+2420 700 first_four = src[pos : pos + 4]
+2425 701 if first_four in {"-inf", "+inf", "-nan", "+nan"}:
+2433 702 return pos + 4, parse_float(first_four)
+2439 704 raise TOMLDecodeError("Invalid value", src, pos)
+2448 707 def is_unicode_scalar_value(codepoint):
+2450 708 return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
+2456 723 def safe_parse_float(float_str):
+2460 724 float_value = parse_float(float_str)
+2464 725 if isinstance(float_value, (dict, list)):
+2473 726 raise ValueError("parse_float must not return dicts or lists")
+2476 727 return float_value
+2486 711 def make_safe_parse_float(parse_float):
+2492 720 if parse_float is float:
+2497 721 return float
+2502 723 def safe_parse_float(float_str):
+2506 729 return safe_parse_float
+g 2511
+2517 8 import re
+2526 11 from ._re import (
+2527 0 
+2542 20 TYPE_CHECKING = False
+2546 21 if TYPE_CHECKING:
+2550 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
+2553 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
+l 2556 2560
+l 2561 2564
+2576 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
+2581 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
+2586 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
+2587 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+2590 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
+2593 45 TOML_WS = frozenset(" \t")
+2597 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
+2604 47 BARE_KEY_CHARS = frozenset(
+2609 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
+2614 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
+2618 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
+2624 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
+2629 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
+2635 183 FROZEN = 0
+2638 186 EXPLICIT_NEST = 1
+2644 8 import re
 file tomllib.cppm ../../stdlib/tomllib/__init__.py
 file tomllib.impl.cpp ../../stdlib/tomllib/__init__.py
 22 0 
@@ -8446,30 +8031,30 @@ file std_tomllib_typed.cppm std_tomllib_typed.py
 file std_tomllib_typed.impl.cpp std_tomllib_typed.py
 31 7 def main() -> None:
 40 8 d = tomllib.loads('title = "x"\n[s]\nn = 3\nf = 2.5\nl = [1, 2]\nb = true\n')
-48 9 title = d["title"]
-51 10 if isinstance(title, str):
-53 11 print(title.upper())
-57 12 print("s" in d, len(d))
-58 13 os.makedirs("build", exist_ok=True)
-62 14 with open("build/std_tomllib.toml", "w") as f:
-73 15 f.write('a = [1]\n')
-l 71 74
-78 16 with open("build/std_tomllib.toml", "rb") as g:
-90 17 loaded = tomllib.load(g)
-l 87 99
-100 18 print(len(loaded), "a" in loaded)
-101 19 os.remove("build/std_tomllib.toml")
-103 20 try:
-105 21 tomllib.loads("x = ")
-l 104 111
-113 23 print(e, e.pos, e.lineno, e.colno, e.msg)
-l 112 119
-120 25 print("ValueError", e)
-l 120 121
-f 32 122 7 main
-125 1 """tomllib called from typed code."""
-131 3 import os
-132 4 import tomllib
-134 28 main()
-f 126 135 1 <module>
-139 1 """tomllib called from typed code."""
+45 9 title = d["title"]
+48 10 if isinstance(title, str):
+50 11 print(title.upper())
+54 12 print("s" in d, len(d))
+55 13 os.makedirs("build", exist_ok=True)
+59 14 with open("build/std_tomllib.toml", "w") as f:
+70 15 f.write('a = [1]\n')
+l 68 71
+75 16 with open("build/std_tomllib.toml", "rb") as g:
+87 17 loaded = tomllib.load(g)
+l 84 91
+92 18 print(len(loaded), "a" in loaded)
+93 19 os.remove("build/std_tomllib.toml")
+95 20 try:
+96 21 tomllib.loads("x = ")
+l 96 98
+100 23 print(e, e.pos, e.lineno, e.colno, e.msg)
+l 99 106
+107 25 print("ValueError", e)
+l 107 108
+f 32 109 7 main
+112 1 """tomllib called from typed code."""
+118 3 import os
+119 4 import tomllib
+121 28 main()
+f 113 122 1 <module>
+126 1 """tomllib called from typed code."""

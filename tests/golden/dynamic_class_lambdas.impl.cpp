@@ -182,14 +182,6 @@ Int L::hash_()
     return tmp_3;
 }
 
-// L42: def __radd__(self, o):
-SNK_SMALL Any R::snk_u_ZuZuradd_Zu(Any o)
-{
-    SNK_DEF("__radd__", 42, Any);
-
-    return py::box(str("radd"));
-}
-
 // L45: def __contains__(self, o):
 SNK_SMALL bool R::snk_u_ZuZucontains_Zu(Any o)
 {
@@ -379,11 +371,9 @@ Any P::x(Any a)
 }
 
 // L95: def y(self):
-SNK_SMALL Any P::y()
+SNK_SMALL str P::y()
 {
-    SNK_DEF("y", 95, Any);
-
-    return py::box(str("Py"));
+    return "Py";
 }
 
 // L113: def x(self, a):
@@ -455,17 +445,14 @@ Any f(Any o)
 }
 
 // L65: def g(q):
-Any g(Any q)
+list<Any> g(Any q)
 {
-    SNK_DEF("g", 65, Any);
+    SNK_DEF("g", 65, list<Any>);
+    SNK_ROOTS(q, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (str) tmp_4, (Any) tmp_5, (str) tmp_6,
+            (Any) tmp_7, (Int) tmp_8, (Any) tmp_9, (Any) tmp_11, (list<Int>) tmp_12, (Int) value_1,
+            (Any) tmp_14, (Int) item_1, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
+            (Any) tmp_20, (Any) tmp_21, (str) tmp_22, (Any) tmp_23, (list<Any>) r);
 
-    static constinit const py::dyn::Site site_append_1{"append"};
-    Any r = py::dyn::unbound();  SNK_CHECK(66);
-            SNK_ROOTS(q, r, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (str) tmp_4, (Any) tmp_5,
-                    (str) tmp_6, (Any) tmp_7, (Int) tmp_8, (Any) tmp_9, (Any) tmp_11,
-                    (list<Any>) tmp_12, (Int) value_1, (Any) tmp_14, (Any) item_1, (Any) tmp_16,
-                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (str) tmp_21,
-                    (Any) tmp_22);
     py::dyn::setitem(q, py::box(Int(1)), py::box(Int(2)));  SNK_CHECK_GC(66);
     py::dyn::run(py::dyn::Op(46), "", {q, py::box(Int(3))});  SNK_CHECK_GC(67);
     // L68: r = [
@@ -501,8 +488,7 @@ Any g(Any q)
     double tmp_10 = py::dyn::number_of(q);  SNK_CHECK(74);
     Any tmp_11 = py::box(
             py::line_arg(tmp_10));  SNK_KEEP(tmp_11); SNK_GC();
-    list<Any> tmp_12 = list<Any>{py::box(Int(5)), py::box(Int(6)), py::box(Int(7))};
-            SNK_KEEP(tmp_12); SNK_GC();
+    list<Int> tmp_12 = list<Int>{5, 6, 7};  SNK_KEEP(tmp_12);
     Int value_1;  SNK_KEEP(value_1);
     if (py::any_is_int(q)) {
         Int tmp_13 = py::dyn::to_int(q);  SNK_CHECK(75);
@@ -514,29 +500,30 @@ Any g(Any q)
         value_1 = tmp_15;  SNK_KEEP(value_1);
     }
             SNK_GC();
-    Any item_1{};
+    Int item_1{};
     SNK_REQUIRE(tmp_12.item(value_1, item_1), 75);  SNK_KEEP(item_1);
-    Any tmp_16 = py::dyn::neg(q);  SNK_KEEP(tmp_16); SNK_CHECK(76);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(26), "", {q});  SNK_KEEP(tmp_17); SNK_CHECK_GC(77);
-    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "reversed", {q});
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(78);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "list", {tmp_18});
+    Any tmp_16 = py::box(
+            py::line_arg(item_1));  SNK_KEEP(tmp_16); SNK_GC();
+    Any tmp_17 = py::dyn::neg(q);  SNK_KEEP(tmp_17); SNK_CHECK(76);
+    Any tmp_18 = py::dyn::run(py::dyn::Op(26), "", {q});  SNK_KEEP(tmp_18); SNK_CHECK_GC(77);
+    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "reversed", {q});
             SNK_KEEP(tmp_19); SNK_CHECK_GC(78);
-    Any tmp_20 = py::box(list<Any>{q});  SNK_KEEP(tmp_20); SNK_GC();
-    str tmp_21 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {q}));
-            SNK_KEEP(tmp_21); SNK_DROP(tmp_12, tmp_18, tmp_2, tmp_4, tmp_6); SNK_CHECK_GC(80);
-    Any tmp_22 = py::box(
-            py::line_arg(tmp_21));  SNK_KEEP(tmp_22); SNK_DROP(tmp_21); SNK_GC();
-    r = py::box(list<Any>{
-            tmp_1, tmp_3, tmp_5, tmp_7, tmp_9, tmp_11,
-            item_1,
-            tmp_16,
+    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "list", {tmp_19});
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(78);
+    Any tmp_21 = py::box(list<Any>{q});  SNK_KEEP(tmp_21); SNK_GC();
+    str tmp_22 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {q}));
+            SNK_KEEP(tmp_22); SNK_DROP(tmp_12, tmp_19, tmp_2, tmp_4, tmp_6); SNK_CHECK_GC(80);
+    Any tmp_23 = py::box(
+            py::line_arg(tmp_22));  SNK_KEEP(tmp_23); SNK_DROP(tmp_22); SNK_GC();
+    list<Any> r{
+            tmp_1, tmp_3, tmp_5, tmp_7, tmp_9, tmp_11, tmp_16,
             tmp_17,
-            tmp_19, tmp_20, tmp_22});
-            SNK_KEEP(r); SNK_DROP(item_1, tmp_1, tmp_11, tmp_16, tmp_17, tmp_19, tmp_20, tmp_22);
-            SNK_DROP(tmp_3, tmp_5, tmp_7, tmp_9); SNK_GC();
+            tmp_18,
+            tmp_20, tmp_21, tmp_23};
+            SNK_KEEP(r); SNK_DROP(tmp_1, tmp_11, tmp_16, tmp_17, tmp_18, tmp_20, tmp_21, tmp_23);
+            SNK_DROP(tmp_3, tmp_5, tmp_7, tmp_9);
     q = py::dyn::iadd(q, py::box(Int(1)));  SNK_KEEP(q); SNK_CHECK_GC(82);
-    py::dyn::callmethod(site_append_1, r, {q});  SNK_CHECK(83);
+    r.append(q);  SNK_CHECK(83);
     return r;
 }
 
@@ -549,7 +536,7 @@ SNK_SMALL Any other(Any self, Any a)
 }
 
 // L125: def k(o):
-SNK_SMALL Any k(Any o)
+Any k(P* o)
 {
     SNK_DEF("k", 125, Any);
 
@@ -557,11 +544,11 @@ SNK_SMALL Any k(Any o)
     static constinit const py::dyn::Site site_x_2{"x"};
             SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L126: return o.x(3), hasattr(o, "x"), callable(o.x)
-    Any tmp_1 = py::dyn::callmethod(site_x_1, o, {py::box(Int(3))});
+    Any tmp_1 = py::dyn::callmethod(site_x_1, py::box(o), {py::box(Int(3))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(126);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {o, py::box(str("x"))});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("x"))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(126);
-    Any tmp_3 = py::dyn::getattr(site_x_2, o);  SNK_KEEP(tmp_3); SNK_CHECK(126);
+    Any tmp_3 = py::dyn::getattr(site_x_2, py::box(o));  SNK_KEEP(tmp_3); SNK_CHECK_GC(126);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "callable", {tmp_3});
             SNK_KEEP(tmp_4); SNK_DROP(o, tmp_3); SNK_CHECK_GC(126);
     return py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_2, tmp_4});
@@ -778,110 +765,116 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_1{"y"};
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZueq_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZueq_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZulen_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZulen_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZustr_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZustr_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuadd_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuadd_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZugetitem_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZugetitem_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZucontains_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZucontains_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZucall_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZucall_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZubool_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZubool_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZult_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZult_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuiter_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuiter_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuhash_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::o = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuradd_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuradd_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZurepr_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZurepr_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuformat_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuformat_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuiadd_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuiadd_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZusetitem_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZusetitem_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZudelitem_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZudelitem_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuint_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuint_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZufloat_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZufloat_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuindex_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuindex_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuneg_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuneg_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuabs_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuabs_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuenter_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuenter_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZureversed_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZureversed_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_SZd_x = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_TZd_x = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_TZd_y = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_lambdas::snk_u_Zudyncls_VZd_x = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (py::shadow::ErasedWide) held, (Any) _dyn_o_37_0_item_1, (Any) tmp_13,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (py::shadow::ErasedWide) held, (L*) _dyn_o_37_0_item_1, (Any) tmp_13,
                     (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
                     (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23,
-                    (Any) tmp_24, (Any) tmp_25, (py::shadow::ErasedWide) held_2,
-                    (Any) _dyn_q_87_0_item_1, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
-                    (py::shadow::ErasedWide) held_3, (Any) _dyn_s_121_0_item_1, (Any) held122,
-                    (Any) held122_2, (Any) held129, (Any) held129_2, (str) tmp_29);
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZueq_Zu = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZueq_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZulen_Zu = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZulen_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZustr_Zu = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZustr_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuadd_Zu = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuadd_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZugetitem_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZugetitem_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZucontains_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZucontains_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZucall_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZucall_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZubool_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZubool_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZult_Zu = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZult_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuiter_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuiter_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuhash_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::o = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuradd_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuradd_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZurepr_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZurepr_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuformat_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuformat_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuiadd_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuiadd_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZusetitem_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZusetitem_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZudelitem_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZudelitem_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuint_Zu = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuint_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZufloat_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZufloat_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuindex_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuindex_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuneg_Zu = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuneg_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuabs_Zu = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuabs_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZuenter_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZuenter_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZureversed_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZureversed_Zu =
-            py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::q = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_SZd_x = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_TZd_x = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_TZd_y = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::snk_u_Zudyncls_VZd_x = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_lambdas::s = py::stored_global<Any>(Any());  SNK_GC();
+                    (Any) tmp_24, (Any) tmp_25, (py::shadow::ErasedWide) held_2, (Q*) q_item_1,
+                    (Q*) q_1, (list<Any>) g_1, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
+                    (py::shadow::ErasedWide) held_3, (P*) s_item_1, (P*) s_1, (Any) held122,
+                    (P*) s_2, (Any) held122_2, (Any) held129, (Any) held129_2, (str) tmp_29);
     // L7: __eq__ = lambda self, o: True
     Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
@@ -1004,22 +997,24 @@ void snk_h_top()
     dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu =
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_LZd_ZuZuhash_Zu);
 
-    // L37: for o in [L()]:
-    //          print(f(o))
-    Any tmp_12 = py::box(py::make<L>());  SNK_KEEP(tmp_12); SNK_CHECK_GC(37);
     {
-        auto&& held = list<Any>{tmp_12};  SNK_KEEP(held);
+        auto&& held = list<L*>{py::make<L>()};  SNK_KEEP(held);
 
-        for (Any _dyn_o_37_0_item_1 : held) {  SNK_KEEP(_dyn_o_37_0_item_1); SNK_GC();
+        for (L* _dyn_o_37_0_item_1 : held) {  SNK_KEEP(_dyn_o_37_0_item_1); SNK_GC();
             dynamic_class_lambdas::_dyn_o_37_0 = _dyn_o_37_0_item_1;  SNK_POLL(37);
 
 
             dynamic_class_lambdas::snk_h_set_Zudyn_o_37_0 = true;
 
-            Any _dyn_o_37_0_1 = dynamic_class_lambdas::_dyn_o_37_0;
-            dynamic_class_lambdas::o = py::stored_global<Any>(_dyn_o_37_0_1);
+            // L37: o
+            L* _dyn_o_37_0_1 = dynamic_class_lambdas::_dyn_o_37_0;
+            Any tmp_12 = py::box(_dyn_o_37_0_1);  SNK_CHECK(37);
+            dynamic_class_lambdas::o = py::stored_global<Any>(tmp_12);  SNK_CHECK(37);
+
+            dynamic_class_lambdas::snk_h_set_o = true;
             // L38: print(f(o))
-            Any f_1 = dynamic_class_lambdas::f(dynamic_class_lambdas::o);  SNK_CHECK(38);
+            Any o_1 = dynamic_class_lambdas::o;
+            Any f_1 = dynamic_class_lambdas::f(o_1);  SNK_CHECK(38);
             py::print(f_1);  SNK_CHECK(38);
         }
     }
@@ -1169,20 +1164,18 @@ void snk_h_top()
             py::stored_global<Any>(dynamic_class_lambdas::snk_u_Zudyncls_QZd_ZuZureversed_Zu);
 
     {
-        auto&& held_2 = list<Any>{py::box(py::make<Q>())};  SNK_KEEP(held_2); SNK_GC();
+        auto&& held_2 = list<Q*>{py::make<Q>()};  SNK_KEEP(held_2);
 
-        for (Any _dyn_q_87_0_item_1 : held_2) {  SNK_KEEP(_dyn_q_87_0_item_1); SNK_GC();
-            dynamic_class_lambdas::_dyn_q_87_0 = _dyn_q_87_0_item_1;  SNK_POLL(87);
+        for (Q* q_item_1 : held_2) {  SNK_KEEP(q_item_1); SNK_GC();
+            dynamic_class_lambdas::q = q_item_1;  SNK_POLL(87);
 
 
-            dynamic_class_lambdas::snk_h_set_Zudyn_q_87_0 = true;
-
-            // L87: q
-            Any _dyn_q_87_0_1 = dynamic_class_lambdas::_dyn_q_87_0;
-            dynamic_class_lambdas::q = py::stored_global<Any>(_dyn_q_87_0_1);
+            dynamic_class_lambdas::snk_h_set_q = true;
             // L88: print(g(q))
-            Any g_1 = dynamic_class_lambdas::g(dynamic_class_lambdas::q);  SNK_CHECK(88);
-            py::print(g_1);  SNK_CHECK(88);
+            Q* q_1 = dynamic_class_lambdas::q;  SNK_KEEP(q_1);
+            list<Any> g_1 = dynamic_class_lambdas::g(py::box(q_1));
+                    SNK_KEEP(g_1); SNK_DROP(q_1); SNK_CHECK(88);
+            py::print(py::box(g_1));  SNK_DROP(g_1); SNK_CHECK(88);
         }
     }
     // L100: x = lambda self, q: q * 2
@@ -1193,6 +1186,7 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_26); SNK_CHECK_GC(100);
     dynamic_class_lambdas::snk_u_Zudyncls_SZd_x = py::stored_global<Any>(tmp_26);  SNK_CHECK(100);
+    dynamic_class_lambdas::snk_h_set_Zudyncls_SZd_x = true;
     // L108: x = other
     Any tmp_27 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_class_lambdas::other>,
@@ -1203,6 +1197,7 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_27); SNK_CHECK_GC(108);
     dynamic_class_lambdas::snk_u_Zudyncls_TZd_x = py::stored_global<Any>(tmp_27);  SNK_CHECK(108);
+    dynamic_class_lambdas::snk_h_set_Zudyncls_TZd_x = true;
     // L109: y = lambda self: "Ty"
     Any tmp_28 = py::dyn::function(fn<Any(Any)>(lambda_closure_25{}),
             []() -> const py::dyn::FuncInfo* {
@@ -1216,40 +1211,38 @@ void snk_h_top()
             SNK_DROP(tmp_8, tmp_9); SNK_CHECK_GC(109);
     dynamic_class_lambdas::snk_u_Zudyncls_TZd_y = py::stored_global<Any>(tmp_28);
             SNK_DROP(tmp_28); SNK_CHECK(109);
+    dynamic_class_lambdas::snk_h_set_Zudyncls_TZd_y = true;
     dynamic_class_lambdas::snk_u_Zudyncls_VZd_x = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_class_lambdas::snk_h_set_Zudyncls_VZd_x = true;
 
     {
-        auto&& held_3 = list<Any>{py::box(py::make<S>()), py::box(py::make<P>()),
-                py::box(py::make<T>()), py::box(py::make<U>())};  SNK_KEEP(held_3); SNK_GC();
+        auto&& held_3 = list<P*>{py::make<S>(), py::make<P>(), py::make<T>(), py::make<U>()};
+                SNK_KEEP(held_3);
 
-        for (Any _dyn_s_121_0_item_1 : held_3) {  SNK_KEEP(_dyn_s_121_0_item_1); SNK_GC();
-            dynamic_class_lambdas::_dyn_s_121_0 = _dyn_s_121_0_item_1;  SNK_POLL(121);
+        for (P* s_item_1 : held_3) {  SNK_KEEP(s_item_1); SNK_GC();
+            dynamic_class_lambdas::s = s_item_1;  SNK_POLL(121);
 
 
-            dynamic_class_lambdas::snk_h_set_Zudyn_s_121_0 = true;
-
-            // L121: s
-            Any _dyn_s_121_0_1 = dynamic_class_lambdas::_dyn_s_121_0;
-            dynamic_class_lambdas::s = py::stored_global<Any>(_dyn_s_121_0_1);
+            dynamic_class_lambdas::snk_h_set_s = true;
             // L122: print(s.x(1), s.y())
-            Any held122 = py::dyn::callmethod(site_x_1, dynamic_class_lambdas::s,
-                    {py::box(Int(1))});  SNK_KEEP(held122); SNK_CHECK(122);
-            Any held122_2 = py::dyn::callmethod(site_y_1, dynamic_class_lambdas::s, {});
-                    SNK_KEEP(held122_2); SNK_CHECK(122);
+            P* s_1 = dynamic_class_lambdas::s;  SNK_KEEP(s_1);
+            Any held122 = py::dyn::callmethod(site_x_1, py::box(s_1), {py::box(Int(1))});
+                    SNK_KEEP(held122); SNK_DROP(s_1); SNK_CHECK(122);
+            P* s_2 = dynamic_class_lambdas::s;  SNK_KEEP(s_2);
+            Any held122_2 = py::dyn::callmethod(site_y_1, py::box(s_2), {});
+                    SNK_KEEP(held122_2); SNK_DROP(s_2); SNK_CHECK(122);
             py::print_in_turn(held122, held122_2);  SNK_DROP(held122, held122_2); SNK_CHECK(122);
         }
     }
 
     // L129: print(k(S()), k(T()))
-    Any held129 = dynamic_class_lambdas::k(py::box(py::make<S>()));
-            SNK_KEEP(held129); SNK_CHECK_GC(129);
+    Any held129 = dynamic_class_lambdas::k(py::make<S>());  SNK_KEEP(held129); SNK_CHECK(129);
 
-    Any held129_2 = dynamic_class_lambdas::k(py::box(py::make<T>()));
-            SNK_KEEP(held129_2); SNK_CHECK_GC(129);
+    Any held129_2 = dynamic_class_lambdas::k(py::make<T>());  SNK_KEEP(held129_2); SNK_CHECK(129);
 
     py::print_in_turn(held129, held129_2);  SNK_DROP(held129_2, held129); SNK_CHECK_GC(129);
     SNK_TRY {
-        dynamic_class_lambdas::k(py::box(py::make<V>()));  SNK_CHECK_GC(131);
+        dynamic_class_lambdas::k(py::make<V>());  SNK_CHECK(131);
     } SNK_EXCEPT(TypeError, e) {
         // L133: print(e)
         str tmp_29 = py::exception_str(e);  SNK_KEEP(tmp_29); SNK_CHECK_GC(133);

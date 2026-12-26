@@ -312,46 +312,64 @@ void snk_h_top()
             SNK_KEEP(bag_1); SNK_CHECK_GC(77);
     dynamic_bare_hints::b = py::stored_global<Any>(py::box(bag_1));  SNK_GC();
     // L78: b.names.add("n")
-    Any tmp_3 = py::dyn::getattr(site_names_1, dynamic_bare_hints::b);
+    Any tmp_3 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
+            ? py::dyn::as_a<Bag>(dynamic_bare_hints::b)->names
+            : py::dyn::getattr(site_names_1, dynamic_bare_hints::b);
             SNK_KEEP(tmp_3); SNK_CHECK(78);
     py::dyn::callmethod(site_add_1, tmp_3, {py::box(str("n"))});  SNK_CHECK_GC(78);
     // L79: b.names.add(3)
-    Any tmp_4 = py::dyn::getattr(site_names_2, dynamic_bare_hints::b);
+    Any tmp_4 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
+            ? py::dyn::as_a<Bag>(dynamic_bare_hints::b)->names
+            : py::dyn::getattr(site_names_2, dynamic_bare_hints::b);
             SNK_KEEP(tmp_4); SNK_CHECK(79);
     py::dyn::callmethod(site_add_2, tmp_4, {py::box(Int(3))});  SNK_CHECK_GC(79);
     // L80: b.seen["a"] = 1
     Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_5 = py::dyn::getattr(site_seen_1, dynamic_bare_hints::b);
-            SNK_KEEP(tmp_5); SNK_CHECK(80);
+    Any tmp_5 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
+            ? py::dyn::as_a<Bag>(dynamic_bare_hints::b)->seen
+            : py::dyn::getattr(site_seen_1, dynamic_bare_hints::b);  SNK_KEEP(tmp_5); SNK_CHECK(80);
     py::dyn::setitem(tmp_5, py::box(str("a")), snk_u);  SNK_CHECK_GC(80);
     // L81: b.seen[2] = "two"
     Any snk_u_1 = py::box(str("two"));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_6 = py::dyn::getattr(site_seen_2, dynamic_bare_hints::b);
-            SNK_KEEP(tmp_6); SNK_CHECK(81);
+    Any tmp_6 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
+            ? py::dyn::as_a<Bag>(dynamic_bare_hints::b)->seen
+            : py::dyn::getattr(site_seen_2, dynamic_bare_hints::b);  SNK_KEEP(tmp_6); SNK_CHECK(81);
     py::dyn::setitem(tmp_6, py::box(Int(2)), snk_u_1);  SNK_CHECK_GC(81);
     // L82: print(b.items, sorted(b.names, key=str), b.one, b.seen)
-    Any held82 = py::dyn::getattr(site_items_1, dynamic_bare_hints::b);
-            SNK_KEEP(held82); SNK_CHECK(82);
-    Any tmp_7 = py::dyn::getattr(site_names_3, dynamic_bare_hints::b);
+    Any held82 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
+            ? py::box(py::dyn::as_a<Bag>(dynamic_bare_hints::b)->items)
+            : py::dyn::getattr(site_items_1, dynamic_bare_hints::b);
+            SNK_KEEP(held82); SNK_CHECK_GC(82);
+    Any tmp_7 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
+            ? py::dyn::as_a<Bag>(dynamic_bare_hints::b)->names
+            : py::dyn::getattr(site_names_3, dynamic_bare_hints::b);
             SNK_KEEP(tmp_7); SNK_CHECK(82);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(82);
     Any held82_2 = py::dyn::run(py::dyn::Op(49), "sorted/key", {tmp_7, tmp_8});
             SNK_KEEP(held82_2); SNK_CHECK_GC(82);
-    Any held82_3 = py::dyn::getattr(site_one_1, dynamic_bare_hints::b);
-            SNK_KEEP(held82_3); SNK_CHECK(82);
-    Any held82_4 = py::dyn::getattr(site_seen_3, dynamic_bare_hints::b);
+    Any held82_3 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
+            ? py::box(py::dyn::as_a<Bag>(dynamic_bare_hints::b)->one)
+            : py::dyn::getattr(site_one_1, dynamic_bare_hints::b);
+            SNK_KEEP(held82_3); SNK_CHECK_GC(82);
+    Any held82_4 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
+            ? py::dyn::as_a<Bag>(dynamic_bare_hints::b)->seen
+            : py::dyn::getattr(site_seen_3, dynamic_bare_hints::b);
             SNK_KEEP(held82_4); SNK_CHECK(82);
     py::print_in_turn(held82, held82_2, held82_3, held82_4);  SNK_CHECK_GC(82);
     py::dyn::setattr(site_items_2, dynamic_bare_hints::b,
             py::box(list<Any>{py::box(str("other"))}));  SNK_CHECK_GC(83);
     // L84: b.items.append(4)
-    Any tmp_9 = py::dyn::getattr(site_items_3, dynamic_bare_hints::b);
-            SNK_KEEP(tmp_9); SNK_CHECK(84);
+    Any tmp_9 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
+            ? py::box(py::dyn::as_a<Bag>(dynamic_bare_hints::b)->items)
+            : py::dyn::getattr(site_items_3, dynamic_bare_hints::b);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(84);
     py::dyn::callmethod(site_append_1, tmp_9, {py::box(Int(4))});  SNK_CHECK_GC(84);
     // L85: print(b.items, total([1, 2, 3]))
-    Any tmp_10 = py::dyn::getattr(site_items_4, dynamic_bare_hints::b);
-            SNK_KEEP(tmp_10); SNK_CHECK(85);
+    Any tmp_10 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
+            ? py::box(py::dyn::as_a<Bag>(dynamic_bare_hints::b)->items)
+            : py::dyn::getattr(site_items_4, dynamic_bare_hints::b);
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(85);
     Int total_1 = dynamic_bare_hints::total(
             list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
             SNK_KEEP(total_1); SNK_CHECK_GC(85);
@@ -411,8 +429,10 @@ void snk_h_top()
             py::box(py::init_rooted(py::make<Row>(), cells, tmp_16,
             dynamic_bare_hints::snk_u_Zudyndef_RowZd_where)));  SNK_GC();
     // L93: r.cells.append(None)
-    Any tmp_17 = py::dyn::getattr(site_cells_1, dynamic_bare_hints::r);
-            SNK_KEEP(tmp_17); SNK_CHECK(93);
+    Any tmp_17 = py::dyn::is_exactly<Row>(dynamic_bare_hints::r)
+            ? py::box(py::dyn::as_a<Row>(dynamic_bare_hints::r)->cells)
+            : py::dyn::getattr(site_cells_1, dynamic_bare_hints::r);
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(93);
     py::dyn::callmethod(site_append_2, tmp_17, {Any()});  SNK_CHECK_GC(93);
     // L94: print(r, Point((1, "p"), ["t", 5]))
     Any held94 = dynamic_bare_hints::r;  SNK_KEEP(held94);

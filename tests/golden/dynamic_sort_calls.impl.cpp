@@ -173,7 +173,8 @@ bool Job::snk_u_ZuZult_Zu(Any other)
     //          raise ValueError("no priority")
     bool or_1 = this->pri.is_none();  SNK_GC();
     if (!or_1) {
-        Any tmp_1 = py::dyn::getattr(site_pri_1, other);  SNK_KEEP(tmp_1); SNK_CHECK(66);
+        Any tmp_1 = py::dyn::is_exactly<Job>(other) ? py::dyn::as_a<Job>(other)->pri
+                : py::dyn::getattr(site_pri_1, other);  SNK_KEEP(tmp_1); SNK_CHECK(66);
         or_1 = tmp_1.is_none();  SNK_DROP(tmp_1); SNK_GC();
     }
     if (or_1) {
@@ -182,7 +183,8 @@ bool Job::snk_u_ZuZult_Zu(Any other)
     }
     // L68: return self.pri < other.pri
     Any snk_u = this->pri;  SNK_KEEP(snk_u);
-    Any tmp_2 = py::dyn::getattr(site_pri_2, other);  SNK_DROP(other); SNK_CHECK(68);
+    Any tmp_2 = py::dyn::is_exactly<Job>(other) ? py::dyn::as_a<Job>(other)->pri
+            : py::dyn::getattr(site_pri_2, other);  SNK_DROP(other); SNK_CHECK(68);
     bool tmp_3 = py::dyn::lt(snk_u, tmp_2);  SNK_CHECK(68);
     return tmp_3;
 }
@@ -206,13 +208,8 @@ bool Grows::snk_u_ZuZult_Zu(Any other)
             SNK_ROOTS(this, other, (Int) tmp_1, (Any) snk_u);
     // L89: if len(held) < 8:
     //          held.append(self)
-    SNK_REQUIRE(py::var_is_set(dynamic_sort_calls::snk_h_set_held, py::FaultKind::NameError,
-            "name 'held' is not defined"), 89);  SNK_GC();
-    Int tmp_1 = py::dyn::len(dynamic_sort_calls::held);  SNK_KEEP(tmp_1); SNK_CHECK(89);
+    Int tmp_1 = py::dyn::len(dynamic_sort_calls::held);  SNK_KEEP(tmp_1); SNK_CHECK_GC(89);
     if (tmp_1 < 8) {
-        // L90: held.append(self)
-        SNK_REQUIRE(py::var_is_set(dynamic_sort_calls::snk_h_set_held, py::FaultKind::NameError,
-                "name 'held' is not defined"), 90);  SNK_GC();
         py::dyn::callmethod(site_append_1, dynamic_sort_calls::held, {py::box(this)});
                 SNK_CHECK_GC(90);
     }
@@ -237,13 +234,11 @@ bool C::snk_u_ZuZult_Zu(Any other)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
-            SNK_ROOTS(this, other, (Any) tmp_2, (Any) snk_u);
     // L141: count[0] += 1
-    SNK_REQUIRE(py::var_is_set(dynamic_sort_calls::snk_h_set_count, py::FaultKind::NameError,
-            "name 'count' is not defined"), 141);  SNK_GC();
     Int item_1{};
     SNK_REQUIRE(dynamic_sort_calls::count.item(0, item_1), 141);
     SNK_REQUIRE(dynamic_sort_calls::count.put(0, item_1 + 1), 141);
+            SNK_ROOTS(this, other, (Any) tmp_2, (Any) snk_u);
     // L142: if self.n == 77 and other.n > 990:
     //           raise ValueError("stop")
     bool tmp_1 = py::dyn::eq(this->n, py::box(Int(77)));  SNK_CHECK_GC(142);
@@ -362,12 +357,12 @@ void snk_h_top()
                     (Iterator<Any>*) generator_3, (Any) print_arg1, (list<Any>) comp_3, (Any) j_2,
                     (Iterator<Any>*) tmp_25, (Iterator<Any>*) generator_4, (Any) print_arg1_2,
                     (list<Any>) comp_4, (py::shadow::ErasedWide) held, (Int) n_3),
-                    ((Grows*) grows_1, (Any) held_1, (Grows*) grows_2, (list<Any>) comp_5, (Any) g,
-                    (Any) held_2, (Iterator<Any>*) tmp_27, (Iterator<Any>*) generator_5,
-                    (Any) print_arg1_3, (Rng*) rng_1, (list<Any>) comp_6, (Any) xs_1,
-                    (Iterator<Any>*) tmp_29, (Iterator<Any>*) generator_6, (Any) xs_2, (Any) tmp_30,
-                    (Any) held108, (Any) held108_2, (Any) held108_3, (Any) held108_4, (Any) xs_3,
-                    (Any) tmp_31, (Any) held112, (Any) held112_2, (Any) held112_3, (Any) held112_4,
+                    ((Grows*) grows_1, (Grows*) grows_2, (list<Any>) comp_5, (Any) g,
+                    (Iterator<Any>*) tmp_27, (Iterator<Any>*) generator_5, (Any) print_arg1_3,
+                    (Rng*) rng_1, (list<Any>) comp_6, (Any) xs_1, (Iterator<Any>*) tmp_29,
+                    (Iterator<Any>*) generator_6, (Any) xs_2, (Any) tmp_30, (Any) held108,
+                    (Any) held108_2, (Any) held108_3, (Any) held108_4, (Any) xs_3, (Any) tmp_31,
+                    (Any) held112, (Any) held112_2, (Any) held112_3, (Any) held112_4,
                     (Any) held112_5, (list<Any>) comp_7, (Any) held113, (Any) n, (Any) xs_4,
                     (Any) held113_2, (Any) n_1, (Any) xs_5, (Any) held113_3, (Any) n_2, (Any) xs_6,
                     (Any) tmp_32, (Any) held113_4, (str) tmp_33, (Rng*) rng_2, (list<Any>) comp_8,
@@ -375,17 +370,16 @@ void snk_h_top()
                     (Any) tmp_37, (Any) randrange_2, (Any) tmp_38, (Any) tmp_39, (Any) held130,
                     (Any) tmp_40, (Any) tmp_41, (Any) held130_2, (list<Any>) comp_10, (Any) tmp_42,
                     (Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) held132_2, (Any) tmp_46,
-                    (Any) tmp_47, (Any) tmp_48),
-                    ((Any) held132_3, (list<Any>) comp_11, (Any) c, (list<Any>) comp_12, (Any) z,
-                    (Iterator<Any>*) tmp_49, (Iterator<Any>*) generator_7, (Any) tmp_50,
-                    (Iterator<Any>*) tmp_51, (Iterator<Any>*) generator_8, (list<Any>) tmp_53,
-                    (Any) held147, (list<Int>) count_1, (list<Int>) held147_2, (str) tmp_54,
-                    (str) tmp_55, (list<Any>) comp_13, (Any) z_2, (Any) tmp_56,
-                    (Iterator<Any>*) tmp_57, (Iterator<Any>*) generator_9, (list<Any>) comp_14,
-                    (Any) w, (Iterator<Any>*) tmp_58, (Iterator<Any>*) generator_10, (Any) held158,
-                    (list<Int>) count_3, (list<Int>) held158_2, (Any) tmp_60, (list<Any>) comp_15,
-                    (Any) w_2, (Iterator<Any>*) tmp_61, (Iterator<Any>*) generator_11,
-                    (Any) held160));
+                    (Any) tmp_47, (Any) tmp_48, (Any) held132_3, (list<Any>) comp_11),
+                    ((Any) c, (list<Any>) comp_12, (Any) z, (Iterator<Any>*) tmp_49,
+                    (Iterator<Any>*) generator_7, (Any) tmp_50, (Iterator<Any>*) tmp_51,
+                    (Iterator<Any>*) generator_8, (list<Any>) tmp_53, (Any) held147,
+                    (list<Int>) held147_2, (str) tmp_54, (str) tmp_55, (list<Any>) comp_13,
+                    (Any) z_2, (Any) tmp_56, (Iterator<Any>*) tmp_57, (Iterator<Any>*) generator_9,
+                    (list<Any>) comp_14, (Any) w, (Iterator<Any>*) tmp_58,
+                    (Iterator<Any>*) generator_10, (Any) held158, (list<Int>) held158_2,
+                    (Any) tmp_60, (list<Any>) comp_15, (Any) w_2, (Iterator<Any>*) tmp_61,
+                    (Iterator<Any>*) generator_11, (Any) held160));
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK_GC(5);
     dynamic_sort_calls::vs = py::stored_global<Any>(py::dyn::unbound());
     dynamic_sort_calls::jobs = py::stored_global<Any>(py::dyn::unbound());
@@ -522,7 +516,8 @@ void snk_h_top()
                 SNK_KEEP(tmp_23); SNK_CHECK_GC(75);
         Iterator<Any>* generator_3 = tmp_23;  SNK_KEEP(generator_3); SNK_DROP(tmp_23);
         while (generator_3->next(j)) {  SNK_KEEP(j); SNK_GC_POLL(75);
-            Any tmp_24 = py::dyn::getattr(site_name_1, j);  SNK_CHECK(75);
+            Any tmp_24 = py::dyn::is_exactly<Job>(j) ? py::box(py::dyn::as_a<Job>(j)->name)
+                    : py::dyn::getattr(site_name_1, j);  SNK_CHECK(75);
             comp_2.append(tmp_24);  SNK_CHECK(75);
         }
                 SNK_DROP(generator_3, j); SNK_CHECK(75);
@@ -542,7 +537,8 @@ void snk_h_top()
                 SNK_KEEP(tmp_25); SNK_CHECK_GC(79);
         Iterator<Any>* generator_4 = tmp_25;  SNK_KEEP(generator_4); SNK_DROP(tmp_25);
         while (generator_4->next(j_2)) {  SNK_KEEP(j_2); SNK_GC_POLL(79);
-            Any tmp_26 = py::dyn::getattr(site_name_2, j_2);  SNK_CHECK(79);
+            Any tmp_26 = py::dyn::is_exactly<Job>(j_2) ? py::box(py::dyn::as_a<Job>(j_2)->name)
+                    : py::dyn::getattr(site_name_2, j_2);  SNK_CHECK(79);
             comp_3.append(tmp_26);  SNK_CHECK(79);
         }
                 SNK_DROP(generator_4, j_2); SNK_CHECK(79);
@@ -566,22 +562,19 @@ void snk_h_top()
     }
 
     dynamic_sort_calls::held = py::stored_global<Any>(py::box(comp_4));  SNK_GC();
-
-    dynamic_sort_calls::snk_h_set_held = true;
     SNK_TRY {
         // L96: heapq.heappush(held, Grows(1))
-        Any held_1 = dynamic_sort_calls::held;  SNK_KEEP(held_1);
         Grows* grows_2 = py::init(py::make<Grows>(), 1);  SNK_KEEP(grows_2); SNK_CHECK(96);
-        ::snk::_dyn_heapq::heappush(held_1, py::box(grows_2));
-                SNK_DROP(grows_2, held_1); SNK_CHECK_GC(96);
+        ::snk::_dyn_heapq::heappush(dynamic_sort_calls::held, py::box(grows_2));
+                SNK_DROP(grows_2); SNK_CHECK_GC(96);
     } SNK_EXCEPT(RuntimeError, e) {
         // L98: print(e, [g.n for g in held])
         // L98: print(e, [g.n for g in held])
         list<Any> comp_5;  SNK_KEEP(comp_5);
         Any g;  SNK_KEEP(g);
-        Any held_2 = dynamic_sort_calls::held;  SNK_KEEP(held_2);
-        Iterator<Any>* tmp_27 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {held_2}));
-                SNK_KEEP(tmp_27); SNK_DROP(held_2); SNK_CHECK_GC(98);
+        Iterator<Any>* tmp_27 = py::dyn::iterate(
+                py::dyn::run(py::dyn::Op(43), "", {dynamic_sort_calls::held}));
+                SNK_KEEP(tmp_27); SNK_CHECK_GC(98);
         Iterator<Any>* generator_5 = tmp_27;  SNK_KEEP(generator_5); SNK_DROP(tmp_27);
         while (generator_5->next(g)) {  SNK_KEEP(g); SNK_GC_POLL(98);
             Any tmp_28 = py::dyn::getattr(site_n_5, g);  SNK_CHECK(98);
@@ -630,15 +623,13 @@ void snk_h_top()
     dynamic_sort_calls::g = py::stored_global<Any>(tmp_30);  SNK_CHECK(106);
     ::snk::_dyn_heapq::heapify(dynamic_sort_calls::g);  SNK_CHECK(107);
     // L108: print(g[:20], heapq.heappushpop(g, 5), heapq.heapreplace(g, 50), g[:9])
-    Any held108 = py::dyn::run(py::dyn::Op(44), "",
-            {dynamic_sort_calls::g, Any(), py::box(Int(20)), Any()});
+    Any held108 = py::dyn::getslice(dynamic_sort_calls::g, Any(), py::box(Int(20)), Any());
             SNK_KEEP(held108); SNK_CHECK_GC(108);
     Any held108_2 = ::snk::_dyn_heapq::heappushpop(dynamic_sort_calls::g, py::box(Int(5)));
             SNK_KEEP(held108_2); SNK_CHECK_GC(108);
     Any held108_3 = ::snk::_dyn_heapq::heapreplace(dynamic_sort_calls::g, py::box(Int(50)));
             SNK_KEEP(held108_3); SNK_CHECK_GC(108);
-    Any held108_4 = py::dyn::run(py::dyn::Op(44), "",
-            {dynamic_sort_calls::g, Any(), py::box(Int(9)), Any()});
+    Any held108_4 = py::dyn::getslice(dynamic_sort_calls::g, Any(), py::box(Int(9)), Any());
             SNK_KEEP(held108_4); SNK_CHECK_GC(108);
     py::print_in_turn(held108, held108_2, held108_3, held108_4);  SNK_CHECK_GC(108);
     // L109: m = list(xs)
@@ -650,8 +641,7 @@ void snk_h_top()
     ::snk::_dyn_heapq::heappush_max(dynamic_sort_calls::m, py::box(Int(1000)));  SNK_CHECK_GC(111);
     // L112: print(m[:9], heapq.heappop_max(m), heapq.heapreplace_max(m, 3),
     //         heapq.heappushpop_max(m, 2), m[:9])
-    Any held112 = py::dyn::run(py::dyn::Op(44), "",
-            {dynamic_sort_calls::m, Any(), py::box(Int(9)), Any()});
+    Any held112 = py::dyn::getslice(dynamic_sort_calls::m, Any(), py::box(Int(9)), Any());
             SNK_KEEP(held112); SNK_CHECK_GC(112);
     Any held112_2 = ::snk::_dyn_heapq::heappop_max(dynamic_sort_calls::m);
             SNK_KEEP(held112_2); SNK_CHECK(112);
@@ -659,8 +649,7 @@ void snk_h_top()
             SNK_KEEP(held112_3); SNK_CHECK_GC(112);
     Any held112_4 = ::snk::_dyn_heapq::heappushpop_max(dynamic_sort_calls::m, py::box(Int(2)));
             SNK_KEEP(held112_4); SNK_CHECK_GC(112);
-    Any held112_5 = py::dyn::run(py::dyn::Op(44), "",
-            {dynamic_sort_calls::m, Any(), py::box(Int(9)), Any()});
+    Any held112_5 = py::dyn::getslice(dynamic_sort_calls::m, Any(), py::box(Int(9)), Any());
             SNK_KEEP(held112_5); SNK_CHECK_GC(112);
     py::print_in_turn(held112, held112_2, held112_3, held112_4, held112_5);  SNK_CHECK_GC(112);
     // L113: print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5,
@@ -758,7 +747,7 @@ void snk_h_top()
             SNK_KEEP(tmp_38); SNK_CHECK_GC(130);
     Any tmp_39 = py::dyn::run(py::dyn::Op(49), "sorted/key", {dynamic_sort_calls::ys, tmp_38});
             SNK_KEEP(tmp_39); SNK_CHECK_GC(130);
-    Any held130 = py::dyn::run(py::dyn::Op(44), "", {tmp_39, Any(), py::box(Int(30)), Any()});
+    Any held130 = py::dyn::getslice(tmp_39, Any(), py::box(Int(30)), Any());
             SNK_KEEP(held130); SNK_CHECK_GC(130);
     Any tmp_40 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_sort_calls::key>, fn<Any(Any)>>(
@@ -770,7 +759,7 @@ void snk_h_top()
             SNK_KEEP(tmp_40); SNK_CHECK_GC(130);
     Any tmp_41 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse",
             {dynamic_sort_calls::ys, tmp_40, py::box(true)});  SNK_KEEP(tmp_41); SNK_CHECK_GC(130);
-    Any held130_2 = py::dyn::run(py::dyn::Op(44), "", {tmp_41, Any(), py::box(Int(30)), Any()});
+    Any held130_2 = py::dyn::getslice(tmp_41, Any(), py::box(Int(30)), Any());
             SNK_KEEP(held130_2); SNK_CHECK_GC(130);
     py::print_in_turn(held130, held130_2);  SNK_CHECK_GC(130);
     list<Any> comp_10;  SNK_KEEP(comp_10);
@@ -793,7 +782,7 @@ void snk_h_top()
     bool held132 = py::dyn::eq(tmp_42, tmp_44);  SNK_CHECK(132);
     Any tmp_45 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_sort_calls::zs});
             SNK_KEEP(tmp_45); SNK_CHECK_GC(132);
-    Any held132_2 = py::dyn::run(py::dyn::Op(44), "", {tmp_45, Any(), Any(), py::box(Int(50))});
+    Any held132_2 = py::dyn::getslice(tmp_45, Any(), Any(), py::box(Int(50)));
             SNK_KEEP(held132_2); SNK_CHECK_GC(132);
     Any tmp_46 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
             SNK_KEEP(tmp_46); SNK_CHECK_GC(132);
@@ -801,11 +790,10 @@ void snk_h_top()
             SNK_KEEP(tmp_47); SNK_CHECK_GC(132);
     Any tmp_48 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_47});
             SNK_KEEP(tmp_48); SNK_CHECK_GC(132);
-    Any held132_3 = py::dyn::run(py::dyn::Op(44), "", {tmp_48, Any(), py::box(Int(9)), Any()});
+    Any held132_3 = py::dyn::getslice(tmp_48, Any(), py::box(Int(9)), Any());
             SNK_KEEP(held132_3); SNK_CHECK_GC(132);
     py::print_in_turn(held132, held132_2, held132_3);  SNK_CHECK_GC(132);
     dynamic_sort_calls::count = py::stored_global<list<Int>>(list<Int>{0});
-    dynamic_sort_calls::snk_h_set_count = true;
 
     // L147: print([c.n for c in sorted([C(z) for z in zs])][::60], count)
     list<Any> comp_11;  SNK_KEEP(comp_11);
@@ -841,8 +829,7 @@ void snk_h_top()
     list<Any> tmp_53 = comp_11.slice(nullptr, nullptr, 60);  SNK_KEEP(tmp_53); SNK_CHECK_GC(147);
     Any held147 = py::box(tmp_53);  SNK_KEEP(held147); SNK_GC();
 
-    list<Int> count_1 = dynamic_sort_calls::count;  SNK_KEEP(count_1);
-    list<Int> held147_2 = count_1;  SNK_KEEP(held147_2);
+    list<Int> held147_2 = dynamic_sort_calls::count;  SNK_KEEP(held147_2);
 
     py::print(held147, held147_2);  SNK_CHECK_GC(147);
     SNK_TRY {
@@ -854,8 +841,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L151: print(e, count)
         str tmp_54 = py::exception_str(e);  SNK_KEEP(tmp_54); SNK_CHECK_GC(151);
-        list<Int> count_2 = dynamic_sort_calls::count;
-        py::print(tmp_54, count_2);  SNK_DROP(tmp_54); SNK_CHECK_GC(151);
+        py::print(tmp_54, dynamic_sort_calls::count);  SNK_DROP(tmp_54); SNK_CHECK_GC(151);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::run(py::dyn::Op(49), "sorted",
@@ -869,8 +855,7 @@ void snk_h_top()
     list<Any> comp_13;  SNK_KEEP(comp_13);
     Any z_2;  SNK_KEEP(z_2);
     // L156: [C(z) for z in zs[:80]]
-    Any tmp_56 = py::dyn::run(py::dyn::Op(44), "",
-            {dynamic_sort_calls::zs, Any(), py::box(Int(80)), Any()});
+    Any tmp_56 = py::dyn::getslice(dynamic_sort_calls::zs, Any(), py::box(Int(80)), Any());
             SNK_KEEP(tmp_56); SNK_CHECK_GC(156);
     Iterator<Any>* tmp_57 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_56}));
             SNK_KEEP(tmp_57); SNK_CHECK_GC(156);
@@ -895,8 +880,7 @@ void snk_h_top()
     }
             SNK_KEEP(w); SNK_CHECK(158);
     Any held158 = py::box(comp_14.slice(0, 10));  SNK_KEEP(held158); SNK_GC();
-    list<Int> count_3 = dynamic_sort_calls::count;  SNK_KEEP(count_3);
-    list<Int> held158_2 = count_3;  SNK_KEEP(held158_2);
+    list<Int> held158_2 = dynamic_sort_calls::count;  SNK_KEEP(held158_2);
     py::print(held158, held158_2);  SNK_CHECK_GC(158);
     // L159: ws.sort(key=lambda w: w.n % 10)
     Any tmp_60 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
@@ -912,14 +896,14 @@ void snk_h_top()
     Iterator<Any>* tmp_61 = py::dyn::iterate(
             py::dyn::run(py::dyn::Op(43), "", {dynamic_sort_calls::ws}));
             SNK_KEEP(tmp_61);
-            SNK_DROP(count_1, count_3, dev_1, dev_2, dev_3, dev_4, generator_1, generator_10);
-            SNK_DROP(generator_2, generator_6, generator_7, generator_8, generator_9, job_1, job_2);
-            SNK_DROP(job_3, job_4, job_5, job_6, n, n_1, n_2, rng_1);
-            SNK_DROP(rng_2, shown_1, shown_2, shown_3, shown_4, comp_6, comp_7, comp_8);
-            SNK_DROP(comp_9, comp_10, comp_12, comp_11, comp_13, comp_14, comp, comp_4);
-            SNK_DROP(held108_2, held108_3, held108_4, held108, held112_2, held112_3, held112_4);
-            SNK_DROP(held112, held112_5, held113_2, held113_3, held113, held113_4, held130_2);
-            SNK_DROP(held130, held132_2, held132_3, held147_2, held147, held158_2, held158, held50);
+            SNK_DROP(dev_1, dev_2, dev_3, dev_4, generator_1, generator_10, generator_2);
+            SNK_DROP(generator_6, generator_7, generator_8, generator_9, job_1, job_2, job_3);
+            SNK_DROP(job_4, job_5, job_6, n, n_1, n_2, rng_1, rng_2);
+            SNK_DROP(shown_1, shown_2, shown_3, shown_4, comp_6, comp_7, comp_8, comp_9);
+            SNK_DROP(comp_10, comp_12, comp_11, comp_13, comp_14, comp, comp_4, held108_2);
+            SNK_DROP(held108_3, held108_4, held108, held112_2, held112_3, held112_4, held112);
+            SNK_DROP(held112_5, held113_2, held113_3, held113, held113_4, held130_2, held130);
+            SNK_DROP(held132_2, held132_3, held147_2, held147, held158_2, held158, held50);
             SNK_DROP(held50_2, held50_3, held50_4, held57, held57_2, ZuZu55_19, c, w);
             SNK_DROP(z, z_2, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
             SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21);
@@ -936,8 +920,7 @@ void snk_h_top()
     }
             SNK_DROP(generator_11, w_2); SNK_CHECK(160);
     Any held160 = py::box(comp_15.slice(0, 10));  SNK_KEEP(held160); SNK_DROP(comp_15); SNK_GC();
-    list<Int> count_4 = dynamic_sort_calls::count;
-    list<Int> held160_2 = count_4;
+    list<Int> held160_2 = dynamic_sort_calls::count;
     py::print(held160, held160_2);  SNK_DROP(held160); SNK_CHECK_GC(160);
 }
 

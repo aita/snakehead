@@ -90,9 +90,6 @@ export namespace snk::_dyn_functools {
 inline Any _missing{};
 inline Any snk_u_Zudyndef_reduceZd_initial{};
 inline Any _kwd_mark{};
-inline bool snk_h_set_Zumissing{};
-inline bool snk_h_set_Zudyndef_reduceZd_initial{};
-inline bool snk_h_set_Zukwd_mark{};
 
 // L115: def decorating_function(user_function):
 struct decorating_function_closure_0 {

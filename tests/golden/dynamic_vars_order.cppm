@@ -302,6 +302,7 @@ inline bool snk_h_set_o{};
 inline Int k{};
 inline bool snk_h_set_k{};
 inline D2* d{};
+inline bool snk_h_set_d{};
 
 // L23: def show(o):
 void show(Any o);

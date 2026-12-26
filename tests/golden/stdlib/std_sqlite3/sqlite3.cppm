@@ -515,13 +515,9 @@ struct Connection : Object {
 inline Any snk_u_ZuZuall_Zu{};
 inline str sqlite_version{};
 inline tuple_of<Any> sqlite_version_info = tuple_of<Any>(list<Any>::of_object(nullptr));
-inline bool snk_h_set_sqlite_version_info{};
 inline dict<Int, str> ERROR_NAMES_ = dict<Int, str>::of_object(nullptr);
-inline bool snk_h_set_ZuERROR_NAMES{};
 inline Any snk_h_default_CursorZd_executeZd_parameters{};
-inline bool snk_h_set_Zddefault_CursorZd_executeZd_parameters{};
 inline Any snk_h_default_ConnectionZd_executeZd_parameters{};
-inline bool snk_h_set_Zddefault_ConnectionZd_executeZd_parameters{};
 
 // L479: def __iter__(self) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -1046,7 +1042,13 @@ inline const py::dyn::Method snk_dyn_Cursor_methods_[] = {
          const auto a0_ = py::dyn::to_str(a[0]); const auto a2_ = py::dyn::to_bool(a[2]);
         if (py::raised()) return Any(); static_cast<Cursor*>(o)->_run_locked(a0_, a[1], a2_);
         return Any(); }},
-    {"execute", snk_dyn_Cursor_params8_, 2, nullptr},
+    {"execute", snk_dyn_Cursor_params8_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Any>(sqlite3::snk_h_default_CursorZd_executeZd_parameters) : a[1]);
+        if (py::raised()) return Any(); return py::box(static_cast<Cursor*>(o)->execute(a0_, a1_));
+        }},
     {"executemany", snk_dyn_Cursor_params9_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
@@ -1179,7 +1181,13 @@ inline const py::dyn::Method snk_dyn_Connection_methods_[] = {
     {"cursor", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Connection*>(o)->cursor()); }},
-    {"execute", snk_dyn_Connection_params6_, 2, nullptr},
+    {"execute", snk_dyn_Connection_params6_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Any>(sqlite3::snk_h_default_ConnectionZd_executeZd_parameters) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Connection*>(o)->execute(a0_, a1_)); }},
     {"executemany", snk_dyn_Connection_params7_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();

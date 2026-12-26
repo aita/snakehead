@@ -30,10 +30,6 @@ void at(str s, Int n)
     SNK_DEF("at", 8, void);  SNK_ROOTS(s, n, (Any) r, (str) print_arg1);
 
     SNK_TRY {
-        // L10: r = scanstring(s, n)
-        SNK_REQUIRE(py::var_is_set(::snk::json::decoder::snk_h_set_scanstring,
-                py::FaultKind::AttributeError,
-                "module 'json.decoder' has no attribute 'scanstring'"), 10);  SNK_GC();
         Any r = py::dyn::call(::snk::json::decoder::scanstring, {py::box(s), py::box(n)});
                 SNK_KEEP(r); SNK_CHECK_GC(10);
         py::print(n, r);  SNK_DROP(r); SNK_CHECK_GC(11);

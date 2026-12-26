@@ -465,21 +465,11 @@ struct Calendar_iterweekdays final : Generator<Int, py::NoneType, py::NoneType> 
     Int snk_h_part_range0_221_23;
     Int snk_h_part_range1_221_42;
     Int _dyn_i_221_8;
-    Any tmp_1;
-<<<<<<< HEAD
-    Iterator<Any>* tmp_2 = nullptr;
-    Any tmp_3;
-    Int tmp_4;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-=======
     Int _dyn_i_221_8_from_1;
     Int _dyn_i_221_8_to_1;
     py::RangeLoop<true> _dyn_i_221_8_range_1;
-    Any tmp_2;
-    Int tmp_3;
->>>>>>> a879d0893
+    Any tmp_1;
+    Int tmp_2;
 
     explicit Calendar_iterweekdays(Calendar* self);
 

@@ -192,6 +192,6 @@ $init: may raise IndexError, KeyError; may allocate: line 185 allocates a list
 Own.__repr__: noraise; noalloc
 Own.__str__: noraise; noalloc
 same: noraise; noalloc
-main: may raise ValueError, RuntimeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 39 allocates a _Std object (it escapes: passed to SupportsWrite_of(), which keeps it at line 39)
+main: may raise ValueError, RuntimeError, NameError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NotImplementedError; may allocate: line 39 allocates a _Std object (it escapes: passed to SupportsWrite_of(), which keeps it at line 39)
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 7 calls $init, which allocates a list (line 185)
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 5 calls $init, which calls $init, which allocates a list (line 185)

@@ -28,7 +28,6 @@ export namespace snk::threads_dynamic_whole {
 
 inline Any ONES{};
 inline Any TABLE{};
-inline bool snk_h_set_TABLE{};
 
 // L6: def add(start, ba, xs):
 void add(Any start, Any ba, Any xs);

@@ -979,12 +979,8 @@ Any JSONEncoder::_chunks(Any o)
 
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_out_1{"out"};
-<<<<<<< HEAD
-    Any writer = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, o, writer);
-=======
-    Any writer = py::dyn::unbound();  SNK_CHECK(182);
+    Any writer = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, o, writer, (Writer_*) _writer_1);
->>>>>>> a879d0893
     // L182: writer = _Writer(self)
     Writer_* _writer_1 = py::init_rooted(py::make<Writer_>(), py::box(this));
             SNK_KEEP(_writer_1); SNK_CHECK(182);

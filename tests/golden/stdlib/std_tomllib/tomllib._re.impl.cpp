@@ -334,8 +334,8 @@ Any match_to_number(::snk::re::Match<str>* match, Any parse_float)
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), (::snk::re::Pattern<str>*) compile_1, (str) TIME_RE_STR_1,
-            (::snk::re::Pattern<str>*) compile_2, (str) TIME_RE_STR_2);
+    SNK_ROOTS_IN(py::ctx(), (::snk::re::Pattern<str>*) compile_1,
+            (::snk::re::Pattern<str>*) compile_2);
 
     ::snk::datetime::snk_h_init();  SNK_CHECK(8);
     ::snk::re::snk_h_init();
@@ -350,8 +350,6 @@ void snk_h_top()
 
     _re::TIME_RE_STR_ = py::stored_global<str>(
             "([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])(?:\\.([0-9]{1,6})[0-9]*)?");
-
-    _re::snk_h_set_ZuTIME_RE_STR = true;
 
     // L21: RE_NUMBER: re.Pattern[str] = re.compile(
     //          r"""
@@ -378,15 +376,11 @@ void snk_h_top()
             "\n0\n(?:\n    x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*   # hex\n    |\n    b[01](?:_?[01])*                 # bin\n    |\n    o[0-7](?:_?[0-7])*               # oct\n)\n|\n[+-]?(?:0|[1-9](?:_?[0-9])*)         # dec, integer part\n(?P<floatpart>\n    (?:\\.[0-9](?:_?[0-9])*)?         # optional fractional part\n    (?:[eE][+-]?[0-9](?:_?[0-9])*)?  # optional exponent part\n)\n"},
             enum_value_(::snk::re::VERBOSE));  SNK_KEEP(compile_1); SNK_CHECK(21);
     _re::RE_NUMBER = py::stored_global<::snk::re::Pattern<str>*>(compile_1);  SNK_CHECK(21);
-
-    _re::snk_h_set_RE_NUMBER = true;
     // L40: RE_LOCALTIME: re.Pattern[str] = re.compile(_TIME_RE_STR)
-    str TIME_RE_STR_1 = _re::TIME_RE_STR_;  SNK_KEEP(TIME_RE_STR_1);
     ::snk::re::Pattern<str>* compile_2 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, TIME_RE_STR_1}, 0);  SNK_KEEP(compile_2); SNK_CHECK(40);
+            std::in_place_index<1>, _re::TIME_RE_STR_}, 0);  SNK_KEEP(compile_2); SNK_CHECK(40);
     _re::RE_LOCALTIME = py::stored_global<::snk::re::Pattern<str>*>(compile_2);  SNK_CHECK(40);
-    _re::snk_h_set_RE_LOCALTIME = true;
     // L41: RE_DATETIME: re.Pattern[str] = re.compile(
     //          rf"""
     //      ([0-9]{{4}})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])  # date, e.g. 1988-10-27
@@ -398,17 +392,15 @@ void snk_h_top()
     //      """,
     //          flags=re.VERBOSE,
     //      )
-    str TIME_RE_STR_2 = _re::TIME_RE_STR_;  SNK_KEEP(TIME_RE_STR_2);
     ::snk::re::Pattern<str>* compile_3 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>,
             py::format(
             "\n([0-9]{4})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])  # date, e.g. 1988-10-27\n(?:\n    [Tt ]\n    ",
-            TIME_RE_STR_2,
+            _re::TIME_RE_STR_,
             "\n    (?:([Zz])|([+-])([01][0-9]|2[0-3]):([0-5][0-9]))?  # optional time offset\n)?\n")},
             enum_value_(::snk::re::VERBOSE));  SNK_CHECK(41);
     _re::RE_DATETIME = py::stored_global<::snk::re::Pattern<str>*>(compile_3);  SNK_CHECK(41);
-    _re::snk_h_set_RE_DATETIME = true;
 }
 
 // The module's initialisation (../../stdlib/tomllib/_re.py's top): it runs once, at the first

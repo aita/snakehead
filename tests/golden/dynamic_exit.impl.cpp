@@ -297,12 +297,8 @@ Any noexc(W* m)
     static constinit const py::dyn::Site site_r_1{"r"};
     Any result = {};
     bool returning = false;
-<<<<<<< HEAD
-    Any x = py::dyn::unbound();  SNK_ROOTS(m, result, x, (W*) _dyn_as_41_18, (Any) tmp_2);
-=======
-    Any x = py::dyn::unbound();  SNK_CHECK(40);
+    Any x = py::dyn::unbound();
             SNK_ROOTS(m, result, x, (W*) _dyn_as_41_18, (Any) tmp_1, (Any) tmp_2);
->>>>>>> a879d0893
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         bool breaking = false;
         bool continuing = false;

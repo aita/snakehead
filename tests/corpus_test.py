@@ -398,6 +398,7 @@ PROGRAMS += [
     ("dynhost", "tests/modules/dynhost/dynhost.py", "tests/modules/dynhost/dynhost.py", []),
     ("dynstructs", "tests/modules/dynstructs/dynstructs.py", "tests/modules/dynstructs/dynstructs.py", []),
     ("dynpatched", "tests/modules/dynpatched/dynpatched.py", "tests/modules/dynpatched/dynpatched.py", []),
+    ("dynearly", "tests/modules/dynearly/dynearly.py", "tests/modules/dynearly/dynearly.py", []),
     ("dynstored", "tests/modules/dynstored/dynstored.py", "tests/modules/dynstored/dynstored.py", []),
     ("dynown", "tests/modules/dynown/dynown.py", "tests/modules/dynown/dynown.py", []),
     ("dynownattrs", "tests/modules/dynownattrs/dynownattrs.py", "tests/modules/dynownattrs/dynownattrs.py", []),

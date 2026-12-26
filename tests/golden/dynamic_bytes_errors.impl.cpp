@@ -1832,11 +1832,10 @@ Any lambda_closure_153::operator()()
 {
     SNK_DEF("<lambda>", 176, Any);
 
-    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
+    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L176: N.to_bytes()
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
-            "name 'N' is not defined"), 176);  SNK_GC();
-    Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N, {});  SNK_CHECK(176);
+    Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N, {});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(176);
     return tmp_1;
 }
 
@@ -1846,8 +1845,6 @@ Any lambda_closure_154::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L177: N.to_bytes(0)
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
-            "name 'N' is not defined"), 177);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N, {py::box(Int(0))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(177);
     return tmp_1;
@@ -1859,8 +1856,6 @@ Any lambda_closure_155::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L178: N.to_bytes(-1)
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
-            "name 'N' is not defined"), 178);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N, {py::box(Int(-1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(178);
     return tmp_1;
@@ -1905,8 +1900,6 @@ Any lambda_closure_159::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L182: N.to_bytes(v("a"))
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
-            "name 'N' is not defined"), 182);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N,
             {dynamic_bytes_errors::v(py::box(str("a")))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(182);
     return tmp_1;
@@ -1918,8 +1911,6 @@ Any lambda_closure_160::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L183: N.to_bytes(1, v(5))
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
-            "name 'N' is not defined"), 183);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N,
             {py::box(Int(1)), dynamic_bytes_errors::v(py::box(Int(5)))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(183);
@@ -1932,8 +1923,6 @@ Any lambda_closure_161::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L184: N.to_bytes(1, "x")
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
-            "name 'N' is not defined"), 184);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N,
             {py::box(Int(1)), py::box(str("x"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(184);
     return tmp_1;
@@ -1945,8 +1934,6 @@ Any lambda_closure_162::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L185: N.to_bytes(1, "big", True)
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
-            "name 'N' is not defined"), 185);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N,
             {py::box(Int(1)), py::box(str("big")), py::box(true)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(185);
@@ -1958,8 +1945,6 @@ Any lambda_closure_163::operator()()
     SNK_DEF("<lambda>", 186, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L186: N.to_bytes(foo=1)
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
-            "name 'N' is not defined"), 186);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "to_bytes/foo",
             {dynamic_bytes_errors::N, py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(186);
     return tmp_1;
@@ -1970,8 +1955,6 @@ Any lambda_closure_164::operator()()
     SNK_DEF("<lambda>", 187, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L187: N.to_bytes(length=2, byteorder="little")
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
-            "name 'N' is not defined"), 187);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "to_bytes/length,byteorder",
             {dynamic_bytes_errors::N, py::box(Int(2)), py::box(str("little"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(187);
@@ -1995,8 +1978,6 @@ Any lambda_closure_166::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L189: I.from_bytes(b"")
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 189);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {py::box(py::bytes_literal<"">())});  SNK_KEEP(tmp_1); SNK_CHECK_GC(189);
     return tmp_1;
@@ -2035,8 +2016,6 @@ Any lambda_closure_169::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L192: I.from_bytes(v("a"))
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 192);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::v(py::box(str("a")))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(192);
     return tmp_1;
@@ -2048,8 +2027,6 @@ Any lambda_closure_170::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L193: I.from_bytes(v(5))
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 193);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::v(py::box(Int(5)))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(193);
     return tmp_1;
@@ -2061,8 +2038,6 @@ Any lambda_closure_171::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L194: I.from_bytes(v([1, 2]))
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 194);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::v(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(194);
@@ -2075,8 +2050,6 @@ Any lambda_closure_172::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L195: I.from_bytes(v([1, 300]))
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 195);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::v(py::box(list<Any>{py::box(Int(1)), py::box(Int(300))}))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(195);
@@ -2089,10 +2062,6 @@ Any lambda_closure_173::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L196: I.from_bytes(AA, "x")
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 196);
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
-            "name 'AA' is not defined"), 196);  SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::AA, py::box(str("x"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(196);
     return tmp_1;
@@ -2104,10 +2073,6 @@ Any lambda_closure_174::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L197: I.from_bytes(AA, 5)
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 197);
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
-            "name 'AA' is not defined"), 197);  SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::AA, py::box(Int(5))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(197);
     return tmp_1;
@@ -2117,12 +2082,10 @@ Any lambda_closure_175::operator()()
 {
     SNK_DEF("<lambda>", 198, Any);
 
-    static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
+    static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L198: I.from_bytes()
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 198);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I, {});
-            SNK_CHECK(198);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(198);
     return tmp_1;
 }
 
@@ -2132,10 +2095,6 @@ Any lambda_closure_176::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L199: I.from_bytes(AA, "big", True)
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 199);
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
-            "name 'AA' is not defined"), 199);  SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::AA, py::box(str("big")), py::box(true)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(199);
@@ -2147,10 +2106,6 @@ Any lambda_closure_177::operator()()
     SNK_DEF("<lambda>", 200, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L200: I.from_bytes(bytes=AA, byteorder="big")
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 200);
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
-            "name 'AA' is not defined"), 200);  SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "from_bytes/bytes,byteorder",
             {dynamic_bytes_errors::I, dynamic_bytes_errors::AA, py::box(str("big"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(200);
@@ -2162,10 +2117,6 @@ Any lambda_closure_178::operator()()
     SNK_DEF("<lambda>", 201, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L201: I.from_bytes(AA, foo=1)
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 201);
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
-            "name 'AA' is not defined"), 201);  SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "from_bytes/foo",
             {dynamic_bytes_errors::I, dynamic_bytes_errors::AA, py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(201);
@@ -2178,8 +2129,6 @@ Any lambda_closure_179::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L202: I.from_bytes(None)
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 202);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I, {Any()});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(202);
     return tmp_1;
@@ -2190,39 +2139,31 @@ Any lambda_closure_180::operator()()
     SNK_DEF("<lambda>", 203, Any);
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
-            SNK_ROOTS((Any) snk_u, (list<Int>) comp, (bytes) tmp_1, (Any) snk_u_1);
     // L203: I.from_bytes(bytes(range(1, 30)))
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 203);  SNK_GC();
-    Any snk_u = dynamic_bytes_errors::I;  SNK_KEEP(snk_u);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp;  SNK_ROOTS(comp, (bytes) tmp_1, (Any) tmp_2);
     for (std::int64_t elt = 1; elt < 30; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
     bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(203);
-    Any snk_u_1 = py::box(tmp_1);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_1); SNK_GC();
-    Any tmp_2 = py::dyn::callmethod(site_from_bytes_1, snk_u, {snk_u_1});  SNK_CHECK(203);
+    Any tmp_2 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I, {py::box(tmp_1)});
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(203);
     return tmp_2;
 }
 
 Any lambda_closure_181::operator()()
 {
     SNK_DEF("<lambda>", 204, Any);
-    SNK_ROOTS((Any) snk_u, (list<Int>) comp, (bytes) tmp_1, (Any) snk_u_1, (Any) tmp_2);
 
     // L204: I.from_bytes(bytes(range(200, 230)), "little", signed=True)
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 204);  SNK_GC();
-    Any snk_u = dynamic_bytes_errors::I;  SNK_KEEP(snk_u);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp;  SNK_ROOTS(comp, (bytes) tmp_1, (Any) snk_u, (Any) tmp_2);
     for (std::int64_t elt = 200; elt < 230; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
     bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_CHECK_GC(204);
-    Any snk_u_1 = py::box(tmp_1);  SNK_KEEP(snk_u_1); SNK_GC();
+    Any snk_u = py::box(tmp_1);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_2 = py::dyn::run(py::dyn::Op(36), "from_bytes/signed",
-            {snk_u, snk_u_1, py::box(str("little")), py::box(true)});
-            SNK_KEEP(tmp_2); SNK_DROP(comp, snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(204);
+            {dynamic_bytes_errors::I, snk_u, py::box(str("little")), py::box(true)});
+            SNK_KEEP(tmp_2); SNK_DROP(comp, snk_u, tmp_1); SNK_CHECK_GC(204);
     return tmp_2;
 }
 
@@ -2232,19 +2173,16 @@ Any lambda_closure_182::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
-            SNK_ROOTS((Any) snk_u, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L205: I.from_bytes((2**80 + 7).to_bytes(12, "little"), "little") == 2**80 + 7
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
-            "name 'I' is not defined"), 205);  SNK_GC();
-    Any snk_u = dynamic_bytes_errors::I;  SNK_KEEP(snk_u);
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1,
             py::box(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {7u, 0u, 1048576u}}; return py::bigint::constant_int(k); }())),
             {py::box(Int(12)), py::box(str("little"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(205);
-    Any tmp_2 = py::dyn::callmethod(site_from_bytes_1, snk_u, {tmp_1, py::box(str("little"))});
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(205);
+    Any tmp_2 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
+            {tmp_1, py::box(str("little"))});  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(205);
     bool tmp_3 =
             py::dyn::eq(tmp_2,
             py::box(
@@ -2322,9 +2260,7 @@ Any lambda_closure_187::operator()()
     static constinit const py::dyn::Site site_upper_1{"upper"};  SNK_ROOTS((Any) tmp_1);
     // L210: bytes.upper(AA)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bytes"))});
-            SNK_KEEP(tmp_1); SNK_CHECK(210);
-    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
-            "name 'AA' is not defined"), 210);  SNK_GC(); SNK_GC();
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(210);
     Any tmp_2 = py::dyn::callmethod(site_upper_1, tmp_1, {dynamic_bytes_errors::AA});
             SNK_CHECK(210);
     return tmp_2;
@@ -2353,8 +2289,6 @@ Any lambda_closure_188::operator()()
         auto&& held = list<Any>{tmp_2, tmp_4, tmp_5};  SNK_KEEP(held);
         for (Any f : held) {  SNK_KEEP(f); SNK_GC_POLL(211);
             // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)]
-            SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
-                    "name 'AA' is not defined"), 211);
             Any tmp_6 = py::dyn::call(f, {dynamic_bytes_errors::AA});  SNK_CHECK(211);
             comp.append(tmp_6);  SNK_CHECK(211);
         }
@@ -2531,16 +2465,13 @@ void snk_h_top()
     dynamic_bytes_errors::show(154, lambda_closure_152{});  SNK_CHECK(172);
     dynamic_bytes_errors::AA = py::stored_global<Any>(
             dynamic_bytes_errors::v(py::box(py::bytes_literal<"a">())));  SNK_GC();
-    dynamic_bytes_errors::snk_h_set_AA = true;
     dynamic_bytes_errors::N = py::stored_global<Any>(dynamic_bytes_errors::v(py::box(Int(5))));
             SNK_GC();
-    dynamic_bytes_errors::snk_h_set_N = true;
     // L175: I = v(int)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(175);
     dynamic_bytes_errors::I = py::stored_global<Any>(dynamic_bytes_errors::v(tmp_1));
             SNK_DROP(tmp_1);
-    dynamic_bytes_errors::snk_h_set_I = true;
     dynamic_bytes_errors::show(201, lambda_closure_153{});  SNK_CHECK(176);
     dynamic_bytes_errors::show(202, lambda_closure_154{});  SNK_CHECK(177);
     dynamic_bytes_errors::show(203, lambda_closure_155{});  SNK_CHECK(178);

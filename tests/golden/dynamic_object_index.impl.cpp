@@ -136,8 +136,8 @@ void main()
     xs->value = py::stored<Any>(xs, py::dyn::unbound());
             SNK_ROOTS(xs, a, (list<Int>) tmp_1, (Int) value_1, (Any) tmp_3, (Int) item_1,
                     (Any) held29, (Int) value_2, (Any) tmp_6, (str) item_2, (str) held29_2,
-                    (Any) part_sliced, (Any) part_sliced_result, (Any) held29_3, (Any) held29_4,
-                    (At*) key31_7, (Any) aug_item31_4, (Any) held32, (Any) held32_2, (Any) held32_3,
+                    (Any) part_sliced, (Any) part_sliced_result, (Any) held29_3, (At*) key31_7,
+                    (Any) aug_item31_4, (Any) held32, (Any) held32_2, (Any) held32_3,
                     (Any) part_index, (Int) value_3, (Any) tmp_9, (Int) part_index_result,
                     (str) item_3, (str) held32_4);
     a = py::box(py::init(py::make<At>(), 1));  SNK_KEEP(a); SNK_GC();
@@ -176,19 +176,12 @@ void main()
     str item_2{};
     SNK_REQUIRE(str("abc").item(value_2, item_2), 29);  SNK_KEEP(item_2); SNK_GC();
     str held29_2 = item_2;  SNK_KEEP(held29_2);
-<<<<<<< HEAD
     Any part_sliced = py::box(std::pair<Int, Int>{4, 5});  SNK_KEEP(part_sliced); SNK_GC();
     Any part_sliced_result = py::dyn::getitem(part_sliced, a);
             SNK_KEEP(part_sliced_result); SNK_CHECK(29);
-    Any held29_3 = part_sliced_result;  SNK_KEEP(held29_3);
-    Any held29_4 = py::dyn::run(py::dyn::Op(44), "", {xs->value, a, Any(), Any()});
-=======
-    Any held29_3 = py::dyn::getitem(py::box(std::pair<Int, Int>{4, 5}), a);
+    Any held29_3 = py::dyn::getslice(xs->value, a, Any(), Any());
             SNK_KEEP(held29_3); SNK_CHECK_GC(29);
-    Any held29_4 = py::dyn::getslice(xs->value, a, Any(), Any());
->>>>>>> a879d0893
-            SNK_KEEP(held29_4); SNK_CHECK_GC(29);
-    py::print_in_turn(held29, held29_2, held29_3, held29_4);  SNK_CHECK_GC(29);
+    py::print_in_turn(held29, held29_2, part_sliced_result, held29_3);  SNK_CHECK_GC(29);
     py::dyn::setitem(xs->value, a, py::box(Int(9)));  SNK_CHECK_GC(30);
     At* key31_7 = py::init(py::make<At>(), 0);  SNK_KEEP(key31_7);
     Any aug_item31_4 = py::dyn::getitem(xs->value, py::box(key31_7));
@@ -213,8 +206,8 @@ void main()
         Int tmp_10 = py::dyn::to_int(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK(32);
         value_3 = tmp_10;  SNK_KEEP(value_3);
     }
-            SNK_DROP(a, item_2, aug_item31_4, held29, held29_2, held29_3, held29_4, key31_7);
-            SNK_DROP(part_index, part_sliced, part_sliced_result, tmp_1); SNK_GC();
+            SNK_DROP(a, item_2, aug_item31_4, held29, held29_2, held29_3, key31_7, part_index);
+            SNK_DROP(part_sliced, part_sliced_result, tmp_1); SNK_GC();
     Int part_index_result = value_3;  SNK_KEEP(part_index_result);
     str item_3{};
     SNK_REQUIRE(str("abc").item(part_index_result, item_3), 32);  SNK_KEEP(item_3); SNK_GC();

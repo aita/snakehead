@@ -73,16 +73,10 @@ bool K::eq_(Any other)
     }
     // L18: return self.x == other.x
     Any snk_u = this->x;  SNK_KEEP(snk_u);
-<<<<<<< HEAD
-    Any tmp_3 = py::dyn::getattr(site_x_2, other);  SNK_DROP(other); SNK_CHECK(18);
+    Any tmp_3 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
+            : py::dyn::getattr(site_x_2, other);  SNK_DROP(other); SNK_CHECK(18);
     bool tmp_4 = py::dyn::eq(snk_u, tmp_3);  SNK_CHECK(18);
     return tmp_4;
-=======
-    Any tmp_5 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
-            : py::dyn::getattr(site_x_2, other);  SNK_DROP(other); SNK_CHECK(18);
-    bool tmp_6 = py::dyn::eq(snk_u, tmp_5);  SNK_CHECK(18);
-    return tmp_6;
->>>>>>> a879d0893
 }
 
 // L25: def show(a, b=""):

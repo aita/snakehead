@@ -93,6 +93,7 @@ inline Any snk_u_Zudyncls_RegistryZd_entries{};
 inline Any snk_u_Zudyncls_RegistryZd_tag{};
 inline Any snk_u_Zudyncls_SharesZd_tag{};
 inline Any snk_u_Zudyncls_OwnZd_entries{};
+inline bool snk_h_set_Zudyncls_OwnZd_entries{};
 
 // L55: def main():
 void main();

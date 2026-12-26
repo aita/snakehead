@@ -56,7 +56,6 @@ struct Groups_ : Object {
 export namespace snk::_dyn_itertools {
 
 inline Any _missing{};
-inline bool snk_h_set_Zumissing{};
 
 }  // namespace snk::_dyn_itertools
 

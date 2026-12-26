@@ -49,16 +49,7 @@ SNK_SMALL std::pair<str, Int> call(D* o, Int n)
 {
     SNK_DEF("call", 20, std::pair<str, Int>);
 
-<<<<<<< HEAD
     return o->last(n + 1);
-=======
-    static constinit const py::dyn::Site site_last_1{"last"};  SNK_ROOTS(o, n, (Any) tmp_1);
-    // L21: return o.last(n + 1)
-    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(21);
-    Any tmp_2 = py::dyn::is_exactly_plainly<D>(o) ? py::dyn::as_a<D>(o)->last(tmp_1)
-            : py::dyn::callmethod(site_last_1, o, {tmp_1});  SNK_KEEP(tmp_1); SNK_CHECK(21);
-    return tmp_2;
->>>>>>> a879d0893
 }
 
 Any lambda_closure_0::operator()()

@@ -55,15 +55,6 @@ bool parameters_that_use::snk_h_step(list<Any>& out)
             return py::raised_out(this);
         }
         if (how == 0) {
-            // L188: cur.execute("select 1")
-            if (!py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters,
-                    py::FaultKind::AttributeError,
-                    "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'")) {
-                py::tb_here(&fn_, 188);  SNK_GC();
-                state = -1;
-                return py::raised_out(this);
-            }
-                    SNK_GC();
             cur->execute("select 1", ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
                     SNK_GC();
             if (py::raised()) {
@@ -245,11 +236,6 @@ void values(::snk::sqlite3::Connection* con)
     }
     // L39: print(rows(con.execute("select x'00ff10' is not null, typeof(x'00ff10'), 1/0, 7/2,
     //         7/2.0")))
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 39);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_1 =
             con->execute("select x'00ff10' is not null, typeof(x'00ff10'), 1/0, 7/2, 7/2.0",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
@@ -301,12 +287,6 @@ void parameters(::snk::sqlite3::Connection* con)
                 if (turn == 0) {
                     con->execute("select ?", py::box(std::pair<Int, Int>{1, 2}));  SNK_CHECK(54);
                 } else if (turn == 1) {
-                    // L56: con.execute("select ?, ?")
-                    SNK_REQUIRE(py::var_is_set(
-                            ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-                            py::FaultKind::AttributeError,
-                            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                            56);
                     con->execute("select ?, ?",
                             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                             SNK_CHECK(56);
@@ -328,22 +308,10 @@ void parameters(::snk::sqlite3::Connection* con)
                 } else if (turn == 6) {
                     con->execute("select ?", py::box(str("ab")));  SNK_CHECK(66);
                 } else if (turn == 7) {
-                    // L68: con.execute("select 1; select 2")
-                    SNK_REQUIRE(py::var_is_set(
-                            ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-                            py::FaultKind::AttributeError,
-                            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                            68);
                     con->execute("select 1; select 2",
                             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                             SNK_CHECK(68);
                 } else {
-                    // L70: con.execute("select 1 \0")
-                    SNK_REQUIRE(py::var_is_set(
-                            ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-                            py::FaultKind::AttributeError,
-                            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                            70);
                     con->execute(str(std::string_view("select 1 \000", 10)),
                             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                             SNK_CHECK(70);
@@ -360,31 +328,16 @@ void parameters(::snk::sqlite3::Connection* con)
             SNK_DROP(wrong);
     // L74: print(rows(con.execute(" /* a comment */ select 1; -- and one after it\n /* another */
     //         ")))
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 74);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_3 =
             con->execute(" /* a comment */ select 1; -- and one after it\n /* another */ ",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK(74);
     str rows_3 = std_sqlite3::rows(execute_3);  SNK_CHECK(74);
     py::print(rows_3);  SNK_CHECK_GC(74);
     // L75: print(rows(con.execute("")), con.execute("-- nothing").fetchone() is None)
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 75);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_4 =
             con->execute("", ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_CHECK(75);
     str rows_4 = std_sqlite3::rows(execute_4);  SNK_KEEP(rows_4); SNK_CHECK(75);
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 75);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_5 =
             con->execute("-- nothing",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
@@ -411,11 +364,6 @@ void cursors(::snk::sqlite3::Connection* con)
     ::snk::sqlite3::Cursor* cur = con->cursor();  SNK_KEEP(cur); SNK_CHECK_GC(79);
     py::print(cur->rowcount, std_sqlite3::union_text_(cur->lastrowid), cur->description == none,
             cur->arraysize);  SNK_CHECK_GC(80);
-    // L81: cur.execute("create table t (id integer primary key, name text unique, x real)")
-    SNK_REQUIRE(py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"), 81);
-            SNK_GC();
     cur->execute("create table t (id integer primary key, name text unique, x real)",
             ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);  SNK_CHECK_GC(81);
     // L82: print(cur.rowcount, cur.description is None, con.in_transaction)
@@ -423,11 +371,6 @@ void cursors(::snk::sqlite3::Connection* con)
     bool snk_u_1 = cur->description == none;
     bool in_transaction_1 = con->in_transaction();  SNK_CHECK(82);
     py::print(snk_u, snk_u_1, in_transaction_1);  SNK_CHECK_GC(82);
-    // L83: cur.execute("insert into t (name, x) values ('zero', 0)")
-    SNK_REQUIRE(py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"), 83);
-            SNK_GC();
     cur->execute("insert into t (name, x) values ('zero', 0)",
             ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);  SNK_CHECK_GC(83);
     // L84: print(cur.rowcount, cur.lastrowid, con.in_transaction)
@@ -456,11 +399,6 @@ void cursors(::snk::sqlite3::Connection* con)
     // L91: print(con.in_transaction)
     bool in_transaction_3 = con->in_transaction();  SNK_CHECK(91);
     py::print(in_transaction_3);  SNK_GC();
-    // L92: cur.execute("select id, name as title, x * 2 from t order by id")
-    SNK_REQUIRE(py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"), 92);
-            SNK_GC();
     cur->execute("select id, name as title, x * 2 from t order by id",
             ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);  SNK_CHECK(92);
     Optional<tuple_of<Any>> names = cur->description;  SNK_KEEP(names);
@@ -486,21 +424,9 @@ void cursors(::snk::sqlite3::Connection* con)
     list<Any> fetchall_2 = cur->fetchall();  SNK_KEEP(fetchall_2); SNK_CHECK(98);
     Int snk_u_10 = py::len(fetchall_2);  SNK_KEEP(snk_u_10);
     py::print(snk_u_6, snk_u_7, snk_u_8, snk_u_9, snk_u_10);  SNK_GC();
-    // L100: a = con.execute("select id from t order by id")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 100);
-            SNK_GC();
     ::snk::sqlite3::Cursor* a = con->execute("select id from t order by id",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_KEEP(a); SNK_CHECK(100);
-    // L101: b = con.execute("select id from t order by id")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 101);
-            SNK_GC();
     ::snk::sqlite3::Cursor* b = con->execute("select id from t order by id",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_KEEP(b); SNK_CHECK(101);
@@ -521,22 +447,12 @@ void cursors(::snk::sqlite3::Connection* con)
         }
     }
     py::print(out_);  SNK_CHECK_GC(106);
-    // L108: a.execute("select name from t where id = 2")
-    SNK_REQUIRE(py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"), 108);
-            SNK_GC();
     a->execute("select name from t where id = 2",
             ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);  SNK_CHECK(108);
     // L109: print(rows(a), rows(b))
     str rows_1 = std_sqlite3::rows(a);  SNK_KEEP(rows_1); SNK_CHECK(109);
     str rows_2 = std_sqlite3::rows(b);  SNK_KEEP(rows_2); SNK_CHECK(109);
     py::print(rows_1, rows_2);  SNK_CHECK_GC(109);
-    // L110: cur.execute("insert into t (name) values ('six') returning id, name")
-    SNK_REQUIRE(py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"), 110);
-            SNK_GC();
     cur->execute("insert into t (name) values ('six') returning id, name",
             ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);  SNK_CHECK_GC(110);
     // L111: print(rows(cur), cur.rowcount)
@@ -544,11 +460,6 @@ void cursors(::snk::sqlite3::Connection* con)
     py::print(rows_3, cur->rowcount);  SNK_CHECK_GC(111);
     con->rollback();  SNK_CHECK(112);
     // L113: print(rows(con.execute("select count(*) from t")))
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 113);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_1 =
             con->execute("select count(*) from t",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
@@ -583,13 +494,6 @@ void errors(::snk::sqlite3::Connection* con)
                 SNK_KEEP(held); SNK_GC();
         for (str sql : held) {  SNK_KEEP(sql); SNK_GC_POLL(122);
             SNK_TRY {
-                // L125: con.execute(sql)
-                SNK_REQUIRE(
-                        py::var_is_set(
-                        ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-                        py::FaultKind::AttributeError,
-                        "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                        125);
                 con->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                         SNK_CHECK(125);
                 py::print("no error");
@@ -605,13 +509,6 @@ void errors(::snk::sqlite3::Connection* con)
             } SNK_END_TRY
         }
     }
-    // L130: cur = con.execute("select abs(column1) from (values (1), (-2), (-9223372036854775808),
-    //         (4))")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 130);
-            SNK_GC();
     ::snk::sqlite3::Cursor* cur = con->execute(
             "select abs(column1) from (values (1), (-2), (-9223372036854775808), (4))",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
@@ -628,12 +525,6 @@ void errors(::snk::sqlite3::Connection* con)
     } SNK_EXCEPT(::snk::sqlite3::OperationalError, e) {
         py::print(got, py::text_of_exception(e));  SNK_CHECK_GC(136);
     } SNK_END_TRY
-    // L137: cur = con.execute("select cast(x'61ff62' as text) as c")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 137);
-            SNK_GC();
     cur = con->execute("select cast(x'61ff62' as text) as c",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_KEEP(cur); SNK_CHECK_GC(137);
@@ -694,11 +585,6 @@ void nones()
     // L158: print([v is None for v in con.execute(sql).fetchall()],
     //         len(con.execute(sql).fetchmany(2)), len([1 for _ in con.execute(sql)]))
     list<bool> comp;  SNK_KEEP(comp);
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 158);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_1 =
             con->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_KEEP(execute_1); SNK_CHECK(158);
@@ -708,11 +594,6 @@ void nones()
         comp.append(v.is_none());
     }
             SNK_DROP(fetchall_1);
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 158);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_2 =
             con->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_KEEP(execute_2); SNK_CHECK(158);
@@ -721,11 +602,6 @@ void nones()
     Int snk_u = py::len(fetchmany_1);  SNK_KEEP(snk_u);
     Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
     Any ZuZu158_100;  SNK_KEEP(ZuZu158_100);
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 158);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_3 =
             con->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_CHECK(158);
@@ -743,11 +619,7 @@ void nones()
     bool snk_u_1 = cur->row_factory.is_none();  SNK_GC();
     ::snk::sqlite3::Cursor* cursor_1 = con->cursor();
             SNK_KEEP(cursor_1); SNK_DROP(con); SNK_CHECK(160);
-    bool snk_u_2 = cursor_1->row_factory.is_none();  SNK_DROP(cursor_1);
-    SNK_REQUIRE(py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"), 160);
-            SNK_GC(); SNK_GC();
+    bool snk_u_2 = cursor_1->row_factory.is_none();  SNK_DROP(cursor_1); SNK_GC();
     ::snk::sqlite3::Cursor* execute_4 =
             cur->execute(sql, ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
             SNK_KEEP(execute_4); SNK_DROP(cur, sql); SNK_CHECK(160);
@@ -776,20 +648,8 @@ void levels()
     Optional<str> isolation_level_2 = con->isolation_level();
             SNK_KEEP(isolation_level_2); SNK_CHECK(167);
     seen.append(isolation_level_2);
-    // L168: con.execute("create table t (v int)")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 168);
-            SNK_GC();
     con->execute("create table t (v int)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(168);
-    // L169: con.execute("insert into t values (1)")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 169);
-            SNK_GC();
     con->execute("insert into t values (1)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_DROP(isolation_level_1, isolation_level_2); SNK_CHECK_GC(169);
@@ -804,11 +664,6 @@ void levels()
     py::print(in_transaction_2, isolation_level_3 == none);  SNK_DROP(isolation_level_3); SNK_GC();
     con->rollback();  SNK_CHECK(173);
     // L174: print(rows(con.execute("select v from t")))
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 174);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_1 =
             con->execute("select v from t",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK(174);
@@ -838,12 +693,6 @@ void recursion()
     ::snk::sqlite3::Connection* con =
             ::snk::sqlite3::connect(":memory:", 5.0, Optional<str>{py::some, ""}, true, 128, false);
             SNK_KEEP(con); SNK_CHECK_GC(199);
-    // L200: con.execute("create table t (v int)")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 200);
-            SNK_GC();
     con->execute("create table t (v int)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(200);
     for (std::int64_t how = 0; how < 4; ) {  SNK_GC_POLL(201);
@@ -861,12 +710,6 @@ void recursion()
                 py::print(py::text_of_exception(e), print_arg1);  SNK_CHECK(207);
             } SNK_END_TRY
             // L208: print(rows(cur.execute("select count(*) from t")))
-            SNK_REQUIRE(
-                    py::var_is_set(
-                    ::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters,
-                    py::FaultKind::AttributeError,
-                    "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"),
-                    208);
             ::snk::sqlite3::Cursor* execute_1 =
                     cur->execute("select count(*) from t",
                     ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
@@ -881,17 +724,12 @@ void recursion()
 // the first row of more, from a cursor that nothing holds afterwards
 SNK_SMALL list<str> first(::snk::sqlite3::Connection* con, str sql)
 {
-    SNK_DEF("first", 211, list<str>);  SNK_ROOTS(con, sql, (::snk::sqlite3::Cursor*) execute_1);
+    SNK_DEF("first", 211, list<str>);  SNK_ROOTS(con, (::snk::sqlite3::Cursor*) execute_1);
 
     // L213: return values_of(con.execute(sql).fetchone())
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 213);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_1 =
             con->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
-            SNK_KEEP(execute_1); SNK_DROP(con, sql); SNK_CHECK(213);
+            SNK_KEEP(execute_1); SNK_DROP(con); SNK_CHECK_GC(213);
     Any fetchone_1 = execute_1->fetchone();  SNK_DROP(execute_1); SNK_CHECK(213);
     list<str> values_of_1 = std_sqlite3::values_of(fetchone_1);  SNK_CHECK(213);
     return values_of_1;
@@ -902,9 +740,8 @@ void dropped()
 {
     SNK_DEF("dropped", 216, void);
     SNK_ROOTS((::snk::sqlite3::Connection*) a, (::snk::sqlite3::Connection*) b,
-            (py::shadow::ErasedWide) held_2, (str) name, (str) sql, (list<str>) first_1,
-            (list<str>) first_2, (list<str>) first_3, (list<str>) first_4,
-            (::snk::sqlite3::Cursor*) held, (str) tmp_1);
+            (py::shadow::ErasedWide) held_2, (str) name, (list<str>) first_1, (list<str>) first_2,
+            (list<str>) first_3, (list<str>) first_4, (::snk::sqlite3::Cursor*) held, (str) tmp_1);
 
     ::snk::sqlite3::Connection* a = ::snk::sqlite3::connect(
             "file:dropped_db?mode=memory&cache=shared", 0.0, Optional<str>{py::some, ""}, true, 128,
@@ -915,19 +752,12 @@ void dropped()
     {
         auto&& held_2 = list<str>{"t", "u", "w"};  SNK_KEEP(held_2);
         for (str name : held_2) {  SNK_KEEP(name); SNK_GC_POLL(220);
-            // L221: a.execute(f"create table {name} (v int)")
-            str sql = py::format("create table ", name, " (v int)");  SNK_KEEP(sql);
-            SNK_REQUIRE(
-                    py::var_is_set(
-                    ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-                    py::FaultKind::AttributeError,
-                    "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                    221);
-            a->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
+            a->execute(py::format("create table ", name, " (v int)"),
+                    ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                     SNK_CHECK(221);
             a->executemany(py::format("insert into ", name, " values (?)"),
                     py::box(list<Any>{py::box(std::tuple<Int>{1}), py::box(std::tuple<Int>{2}),
-                    py::box(std::tuple<Int>{3})}));  SNK_DROP(sql); SNK_CHECK(222);
+                    py::box(std::tuple<Int>{3})}));  SNK_CHECK(222);
         }
     }
     a->commit();  SNK_CHECK(223);
@@ -935,24 +765,12 @@ void dropped()
     list<str> first_1 = std_sqlite3::first(a, "select v from t");
             SNK_KEEP(first_1); SNK_CHECK(224);
     py::print(first_1);  SNK_CHECK_GC(224);
-    // L225: a.execute("drop table t")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 225);
-            SNK_GC();
     a->execute("drop table t", ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_CHECK(225);
     // L226: print(first(b, "select v from u"))
     list<str> first_2 = std_sqlite3::first(b, "select v from u");
             SNK_KEEP(first_2); SNK_CHECK(226);
     py::print(first_2);  SNK_CHECK_GC(226);
-    // L227: a.execute("insert into u values (4)")   # (another connection's)
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 227);
-            SNK_GC();
     a->execute("insert into u values (4)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(227);
     a->commit();  SNK_CHECK(228);
@@ -960,12 +778,6 @@ void dropped()
     list<str> first_3 = std_sqlite3::first(a, "select v from w");
             SNK_KEEP(first_3); SNK_CHECK(229);
     py::print(first_3);  SNK_CHECK_GC(229);
-    // L230: a.execute("vacuum")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 230);
-            SNK_GC();
     a->execute("vacuum", ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_CHECK(230);
     // L231: print(first(a, "select v from w"))
@@ -974,12 +786,6 @@ void dropped()
     py::print(first_4);  SNK_CHECK_GC(231);
     a->executescript("drop table w; create table x (v int);");
             SNK_DROP(first_1, first_2, first_3, first_4); SNK_CHECK_GC(232);
-    // L234: held = b.execute("select v from u")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 234);
-            SNK_GC();
     ::snk::sqlite3::Cursor* held = b->execute("select v from u",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_KEEP(held); SNK_CHECK(234);
@@ -988,13 +794,6 @@ void dropped()
     list<str> values_of_1 = std_sqlite3::values_of(fetchone_1);  SNK_CHECK(235);
     py::print(values_of_1);  SNK_CHECK_GC(235);
     SNK_TRY {
-        // L237: a.execute("drop table u")
-        SNK_REQUIRE(
-                py::var_is_set(
-                ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-                py::FaultKind::AttributeError,
-                "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                237);  SNK_GC();
         a->execute("drop table u", ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                 SNK_CHECK(237);
         py::print("no error");  SNK_GC();
@@ -1006,12 +805,6 @@ void dropped()
     // L241: print(rows(held))
     str rows_1 = std_sqlite3::rows(held);  SNK_DROP(held); SNK_CHECK(241);
     py::print(rows_1);  SNK_CHECK_GC(241);
-    // L242: a.execute("drop table u")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 242);
-            SNK_GC();
     a->execute("drop table u", ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_CHECK(242);
     a->close();  SNK_DROP(a); SNK_CHECK(243);
@@ -1036,11 +829,6 @@ void transactions()
             SNK_CHECK_GC(249);
     // L250: print(con.in_transaction, rows(con.execute("select sum(v) from n")))
     bool in_transaction_1 = con->in_transaction();  SNK_CHECK(250);
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 250);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_1 =
             con->execute("select sum(v) from n",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
@@ -1048,26 +836,12 @@ void transactions()
     str rows_1 = std_sqlite3::rows(execute_1);  SNK_KEEP(rows_1); SNK_CHECK(250);
     py::print(in_transaction_1, rows_1);  SNK_CHECK_GC(250);
     SNK_WITH(con, 251, ::snk::sqlite3::Connection*) {
-        // L252: con.execute("insert into n values (10)")
-        SNK_REQUIRE(
-                py::var_is_set(
-                ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-                py::FaultKind::AttributeError,
-                "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                252);  SNK_GC();
         con->execute("insert into n values (10)",
                 ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                 SNK_CHECK_GC(252);
     } SNK_END_WITH  SNK_PASS();
     SNK_TRY {
         SNK_WITH(con, 254, ::snk::sqlite3::Connection*) {
-            // L255: con.execute("insert into n values (100)")
-            SNK_REQUIRE(
-                    py::var_is_set(
-                    ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-                    py::FaultKind::AttributeError,
-                    "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                    255);  SNK_GC();
             con->execute("insert into n values (100)",
                     ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                     SNK_CHECK_GC(255);
@@ -1080,33 +854,17 @@ void transactions()
         py::print(py::text_of_exception(e), print_arg1);  SNK_CHECK_GC(258);
     } SNK_END_TRY
     // L259: print(rows(con.execute("select sum(v) from n")))
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 259);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_2 =
             con->execute("select sum(v) from n",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_KEEP(execute_2); SNK_CHECK_GC(259);
     str rows_2 = std_sqlite3::rows(execute_2);  SNK_KEEP(rows_2); SNK_CHECK(259);
     py::print(rows_2);  SNK_CHECK_GC(259);
-    // L260: con.execute("insert into n values (1000)")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 260);
-            SNK_GC();
     con->execute("insert into n values (1000)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(260);
     con->executescript("select 1;");  SNK_CHECK(261);
     con->rollback();  SNK_CHECK(262);
     // L263: print(rows(con.execute("select sum(v) from n")))
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 263);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_3 =
             con->execute("select sum(v) from n",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
@@ -1122,11 +880,6 @@ void transactions()
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(267);
     } SNK_END_TRY
     // L268: print(rows(con.execute("select sum(v) from n")))
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 268);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_4 =
             con->execute("select sum(v) from n",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
@@ -1134,31 +887,13 @@ void transactions()
     str rows_4 = std_sqlite3::rows(execute_4);  SNK_KEEP(rows_4); SNK_CHECK(268);
     py::print(rows_4);  SNK_CHECK_GC(268);
     con->snk_h_set_isolation_level(Optional<str>{py::nothing});  SNK_CHECK(269);
-    // L270: con.execute("insert into n values (7)")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 270);
-            SNK_GC();
     con->execute("insert into n values (7)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(270);
     // L271: print(con.in_transaction)
     bool in_transaction_2 = con->in_transaction();  SNK_CHECK(271);
     py::print(in_transaction_2);  SNK_GC();
-    // L272: con.execute("begin")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 272);
-            SNK_GC();
     con->execute("begin", ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_CHECK(272);
-    // L273: con.execute("insert into n values (8)")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 273);
-            SNK_GC();
     con->execute("insert into n values (8)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(273);
     // L274: print(con.in_transaction)
@@ -1166,11 +901,6 @@ void transactions()
     py::print(in_transaction_3);  SNK_GC();
     con->rollback();  SNK_CHECK(275);
     // L276: print(rows(con.execute("select sum(v) from n")))
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 276);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_5 =
             con->execute("select sum(v) from n",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
@@ -1180,12 +910,6 @@ void transactions()
     str rows_5 = std_sqlite3::rows(execute_5);  SNK_DROP(execute_5); SNK_CHECK(276);
     py::print(rows_5);  SNK_CHECK_GC(276);
     con->snk_h_set_isolation_level(Optional<str>{py::some, "IMMEDIATE"});  SNK_CHECK(277);
-    // L278: con.execute("delete from n where v < 3")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 278);
-            SNK_GC();
     con->execute("delete from n where v < 3",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK(278);
     // L279: print(con.in_transaction, con.isolation_level, con.total_changes)
@@ -1198,13 +922,6 @@ void transactions()
     con->close();  SNK_CHECK(280);
     con->close();  SNK_CHECK(281);
     SNK_TRY {
-        // L283: con.execute("select 1")
-        SNK_REQUIRE(
-                py::var_is_set(
-                ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-                py::FaultKind::AttributeError,
-                "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                283);  SNK_GC();
         con->execute("select 1", ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                 SNK_CHECK(283);
     } SNK_EXCEPT(::snk::sqlite3::ProgrammingError, e) {
@@ -1236,31 +953,12 @@ void shared()
     ::snk::sqlite3::Connection* b = ::snk::sqlite3::connect(
             "file:shared_db?mode=memory&cache=shared", 0.0, Optional<str>{py::some, ""}, true, 128,
             true);  SNK_KEEP(b); SNK_CHECK(295);
-    // L296: a.execute("create table s (v int)")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 296);
-            SNK_GC();
     a->execute("create table s (v int)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(296);
     a->commit();  SNK_CHECK(297);
-    // L298: a.execute("insert into s values (1)")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 298);
-            SNK_GC();
     a->execute("insert into s values (1)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(298);
     SNK_TRY {
-        // L300: b.execute("insert into s values (2)")
-        SNK_REQUIRE(
-                py::var_is_set(
-                ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-                py::FaultKind::AttributeError,
-                "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                300);  SNK_GC();
         b->execute("insert into s values (2)",
                 ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                 SNK_CHECK_GC(300);
@@ -1272,21 +970,10 @@ void shared()
         py::print(snk_u, tmp_1.contains("locked"));  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(303);
     } SNK_END_TRY
     a->commit();  SNK_CHECK(304);
-    // L305: b.execute("insert into s values (2)")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 305);
-            SNK_GC();
     b->execute("insert into s values (2)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(305);
     b->commit();  SNK_CHECK(306);
     // L307: print(rows(a.execute("select v from s order by v")))
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 307);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_1 =
             a->execute("select v from s order by v",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK(307);
@@ -1300,9 +987,9 @@ void shared()
 void many()
 {
     SNK_DEF("many", 312, void);
-    SNK_ROOTS((::snk::sqlite3::Connection*) con, (Int) total, (str) sql,
-            (::snk::sqlite3::Cursor*) cur, (Any) row, (Any) v, (::snk::sqlite3::Connection*) other,
-            (list<std::tuple<str>>) comp, (::snk::sqlite3::Cursor*) execute_1);
+    SNK_ROOTS((::snk::sqlite3::Connection*) con, (Int) total, (::snk::sqlite3::Cursor*) cur,
+            (Any) row, (Any) v, (::snk::sqlite3::Connection*) other, (list<std::tuple<str>>) comp,
+            (::snk::sqlite3::Cursor*) execute_1);
 
     ::snk::sqlite3::Connection* con =
             ::snk::sqlite3::connect(":memory:", 5.0, Optional<str>{py::some, ""}, true, 5, false);
@@ -1311,18 +998,10 @@ void many()
     for (std::int64_t i = 0; i < 400; ) {  SNK_GC_POLL(316);
         const std::int64_t i_end_1 = py::range_block_end(i, 400, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L317: cur = con.execute(f"select {i % 40} union all select 1000")
-            str sql = py::format("select ", py::mod64(i, 40), " union all select 1000");
-                    SNK_KEEP(sql);
-            SNK_REQUIRE(
-                    py::var_is_set(
-                    ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-                    py::FaultKind::AttributeError,
-                    "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                    317);
-            ::snk::sqlite3::Cursor* cur = con->execute(sql,
+            ::snk::sqlite3::Cursor* cur = con->execute(
+                    py::format("select ", py::mod64(i, 40), " union all select 1000"),
                     ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
-                    SNK_KEEP(cur); SNK_DROP(sql); SNK_CHECK(317);
+                    SNK_KEEP(cur); SNK_CHECK(317);
             Any row = cur->fetchone();  SNK_KEEP(row); SNK_DROP(cur); SNK_CHECK(318);
             if (py::any_is_tuple(row)) {
                 // L320: v = row[0]
@@ -1346,25 +1025,12 @@ void many()
             ::snk::sqlite3::Connection* other =
                     ::snk::sqlite3::connect(":memory:", 5.0, Optional<str>{py::some, ""}, true, 128,
                     false);  SNK_KEEP(other); SNK_CHECK(324);
-            // L325: other.execute("create table z (a)")
-            SNK_REQUIRE(
-                    py::var_is_set(
-                    ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-                    py::FaultKind::AttributeError,
-                    "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                    325);
             other->execute("create table z (a)",
                     ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                     SNK_DROP(other); SNK_CHECK(325);
             total += 1;  SNK_KEEP(total);
         }
     }
-    // L327: con.execute("create table big (id integer primary key, s text)")
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 327);
-            SNK_GC();
     con->execute("create table big (id integer primary key, s text)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(327);
     // L328: con.executemany("insert into big (s) values (?)", [("text " + str(i),) for i in
@@ -1375,11 +1041,6 @@ void many()
     }
     con->executemany("insert into big (s) values (?)", py::dyn::box_copy(comp));  SNK_CHECK_GC(328);
     // L329: print(total, rows(con.execute("select count(*), sum(length(s)), max(id) from big")))
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 329);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_1 =
             con->execute("select count(*), sum(length(s)), max(id) from big",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
@@ -1447,11 +1108,6 @@ void factories()
     //                       print(show(row[wrong]))
     //                   except IndexError as e:
     //                       print(e)
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 342);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_1 =
             con->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_KEEP(execute_1); SNK_CHECK(342);
@@ -1542,11 +1198,6 @@ void factories()
             SNK_KEEP(row); SNK_CHECK(342);
     list<::snk::sqlite3::Row*> comp_2;  SNK_KEEP(comp_2);
     // L354: [row for row in con.execute(sql).fetchall() if isinstance(row, sqlite3.Row)]
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 354);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_2 =
             con->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_KEEP(execute_2); SNK_CHECK(354);
@@ -1583,10 +1234,6 @@ void factories()
     Int tmp_16 = py::hash_result(_hash_2);  SNK_KEEP(tmp_16); SNK_GC();
     py::print(tmp_14, eq_1, eq_2, tmp_15 == tmp_16);  SNK_GC();
     // L356: print(values_of(before.execute(sql).fetchone()))   # (made before the store)
-    SNK_REQUIRE(py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"), 356);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_3 =
             before->execute(sql, ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
             SNK_KEEP(execute_3); SNK_CHECK(356);
@@ -1609,10 +1256,6 @@ void factories()
             return f(a0_, a1_); });  SNK_KEEP(tmp_17); SNK_CHECK_GC(357);
     before->row_factory = py::stored<Any>(before, tmp_17);
     // L358: got = before.execute(sql).fetchone()
-    SNK_REQUIRE(py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"), 358);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_4 =
             before->execute(sql, ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
             SNK_KEEP(execute_4); SNK_CHECK(358);
@@ -1645,11 +1288,6 @@ void factories()
     // L362: for row in con.execute("select 5"):
     //           if isinstance(row, list):
     //               print(values_of(row[0]), show(row[1]))
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 362);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_5 =
             con->execute("select 5",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK(362);
@@ -1673,11 +1311,6 @@ void factories()
             SNK_DROP(Cursor_iter_2, row); SNK_CHECK(362);
     con->row_factory = py::stored<Any>(con, Any());  SNK_GC();
     // L366: print(rows(con.execute("select 6")))
-    SNK_REQUIRE(
-            py::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters,
-            py::FaultKind::AttributeError,
-            "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"), 366);
-            SNK_GC();
     ::snk::sqlite3::Cursor* execute_6 =
             con->execute("select 6",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);

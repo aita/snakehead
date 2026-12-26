@@ -47,23 +47,15 @@ struct delegate_ final : Generator<Any, Any, Any> {
     Any _dyn_value_127_8;
     StopIteration* stop = nullptr;
     BaseException* e = nullptr;
-<<<<<<< HEAD
-    Any tmp_8;
-    bool tmp_9;
-=======
     Any tmp_1;
     Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Any tmp_5;
-    bool tmp_6;
+    bool tmp_3;
     bool and_1;
-    Any tmp_7;
-    bool tmp_8;
-    Iterator<Any>* tmp_9 = nullptr;
-    Any tmp_17;
-    bool tmp_18;
->>>>>>> a879d0893
+    Any tmp_4;
+    bool tmp_5;
+    Iterator<Any>* tmp_6 = nullptr;
+    Any tmp_14;
+    bool tmp_15;
     bool returning = false;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;

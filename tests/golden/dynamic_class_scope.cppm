@@ -17,7 +17,7 @@ import _enum;
 namespace snk::dynamic_class_scope {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Object, py::str;
 
 }  // namespace snk::dynamic_class_scope
 
@@ -40,7 +40,6 @@ struct E : ::snk::_enum::Enum {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any x{};
 inline Any snk_u_Zudyncls_CZd_x{};
 inline Any snk_u_Zudyncls_CZd_y{};
 inline Any snk_u_Zudyncls_CZd_w{};
@@ -55,6 +54,11 @@ inline Any snk_u_Zudyncls_EZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_EZd_A{};
 inline Any snk_u_Zudyncls_EZd_B{};
 inline Any snk_u_Zudyncls_EZd_D{};
+inline str x{};
+inline bool snk_h_set_Zudyncls_EZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_EZd_A{};
+inline bool snk_h_set_Zudyncls_EZd_B{};
+inline bool snk_h_set_Zudyncls_EZd_D{};
 
 // L12: lambda:
 struct lambda_closure_0 {
@@ -88,7 +92,6 @@ struct lambda_closure_3 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, x);
     py::trace(tracer, snk_u_Zudyncls_CZd_x);
     py::trace(tracer, snk_u_Zudyncls_CZd_y);
     py::trace(tracer, snk_u_Zudyncls_CZd_w);
@@ -103,6 +106,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_EZd_A);
     py::trace(tracer, snk_u_Zudyncls_EZd_B);
     py::trace(tracer, snk_u_Zudyncls_EZd_D);
+    py::trace(tracer, x);
 }
 
 // dynamic_class_scope.py's top, which the initialisation runs.

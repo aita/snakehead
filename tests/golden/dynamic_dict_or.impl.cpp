@@ -108,20 +108,12 @@ void main()
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_popitem_1{"popitem"};
     static constinit const py::dyn::Site site_isdisjoint_1{"isdisjoint"};
-<<<<<<< HEAD
+    static constinit const py::dyn::Site site_add_1{"add"};
     Any b = py::dyn::unbound();
     Any d = py::dyn::unbound();
     Any e = py::dyn::unbound();
     Any s = py::dyn::unbound();
     Any t = py::dyn::unbound();
-=======
-    static constinit const py::dyn::Site site_add_1{"add"};
-    Any b = py::dyn::unbound();  SNK_CHECK(37);
-    Any d = py::dyn::unbound();  SNK_CHECK(37);
-    Any e = py::dyn::unbound();  SNK_CHECK(37);
-    Any s = py::dyn::unbound();  SNK_CHECK(37);
-    Any t = py::dyn::unbound();  SNK_CHECK(37);
->>>>>>> a879d0893
             SNK_ROOTS_GROUPS((b, d, e, s, t, (Any) a, (Any) held39, (Any) held39_2, (Any) held39_3,
                     (Any) held39_4, (Any) tmp_1, (str) tmp_2, (K*) k_1, (Any) tmp_3, (Any) snk_u,
                     (K*) k_2, (Any) tmp_4, (Any) snk_u_1, (K*) k_3, (Any) tmp_5, (K*) k_4,
