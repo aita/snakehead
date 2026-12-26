@@ -2685,6 +2685,7 @@ constexpr NativeEntry native_table[] = {
     {"random.random", NV(x) *r = wf(snakehead::random::random()); NE},
     {"random.word", NV(x) *r = wI(snakehead::random::word()); NE},
     {"random.entropy", NV(x) *r = wI(snakehead::random::entropy()); NE},
+    {"decimal.product", NV(x) *r = of_str(snakehead::decimal::product(as_str(a[0]), as_str(a[1]))); NE},
     {"decimal.thread_number", NV(x) *r = wI(snakehead::decimal::thread_number()); NE},
     {"third_party_notices", NV(x) *r = of_str(snakehead::third_party_notices()); NE},
     // tracebacks (SPEC.md 4.2): the shared runtime's entries, added as an exception passes a frame

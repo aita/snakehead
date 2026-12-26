@@ -367,6 +367,7 @@ Int entropy();               // a seed no other call of the run has given (seed(
 SNAKEHEAD_EXPORT namespace snakehead::decimal {
 
 Int thread_number();         // a number of the calling thread's own, given to no other (getcontext())
+str product(const str& a, const str& b);   // of two numbers written in decimal digits alone, without zeros in front
 
 }  // namespace snakehead::decimal
 
