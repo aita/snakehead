@@ -286,22 +286,29 @@ class Test:
             self.fail(f"a bundle: {b.stderr[-1000:]}")
             return
         built = Path(b.stdout.strip())
-        data, image = built.read_bytes(), built.parent / ("bad" + built.suffix)
+        data = built.read_bytes()
+
+        def placed(name: str, content: bytes) -> Path:
+            """A program of a name of its own: the system may refuse a write to one that has just run (Text file busy)."""
+            image = built.parent / (name + built.suffix)
+            image.write_bytes(content)
+            image.chmod(0o755)
+            return image
+
         begin = data.rfind(b"SHBC")
-        for what, changed, error in (
+        for k, (what, changed, error) in enumerate((
                 ("whole", data, ""),
                 ("cut", data[:-3], "the program is damaged (its file is cut)"),
                 ("without its image", data[:begin], "the program is damaged (its file is cut)"),
-                ("changed", data[:-9] + bytes([data[-9] ^ 1]) + data[-8:], "the program is damaged (its bytecode is not what was built)")):
-            image.write_bytes(changed)
-            image.chmod(0o755)
+                ("changed", data[:-9] + bytes([data[-9] ^ 1]) + data[-8:], "the program is damaged (its bytecode is not what was built)"))):
+            image = placed(f"bad{k}", changed)
             r = run([str(image), str(built.parent / "nothing.shbc")], env=self.env)
             want = (0, "whole\n", "") if not error else (2, "", f"{image}: {error}\n")
             if (r.returncode, r.stdout, r.stderr) != want:
                 self.fail(f"a bundle {what}: {(r.returncode, r.stdout, r.stderr)}, not {want}")
             else:
                 print(f"ok   a bundle {what}", flush=True)
-        image.write_bytes(data)
+        image = placed("attached", data)
         self.refused("a bundle as --shvm", src, ["--kind=bundle", "--shvm", str(image)],
                      f"snakehead: error: {image}: a program is attached to it already: a bundle is made from shvm itself")
         self.refused("another program as --shvm", src, ["--kind=bundle", "--shvm", sys.executable],
@@ -310,7 +317,7 @@ class Test:
         old = bytearray(self.shvm.read_bytes())
         (version,) = struct.unpack_from("<I", old, slot + 20)
         struct.pack_into("<I", old, slot + 20, version - 1)
-        image.write_bytes(old)
+        image = placed("older", bytes(old))
         self.refused("a shvm of another image version", src, ["--kind=bundle", "--shvm", str(image)],
                      f"snakehead: error: {image}: it runs images of version {version - 1}, and this Snakehead makes version {version}")
 
